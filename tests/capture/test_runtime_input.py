@@ -1314,3 +1314,74 @@ def test_physical_controller_is_ignored_outside_focus_and_offers_to_switch(brows
     assert page.locator(".runtime-pad-target").count() == 1
     assert errors == []
     page.close()
+
+
+FOCUS_TILES = """() => Object.fromEntries([...document.querySelectorAll('.runtime-player-grid > button')].map(b => {
+  const r = b.getBoundingClientRect();
+  return [b.dataset.runtimeAuthor, {top: Math.round(r.top), left: Math.round(r.left), width: r.width, height: r.height}];
+}))"""
+
+
+def choose_focus_layout(page, value):
+    page.locator("[data-runtime-options]").click()
+    page.locator(f'[data-focus-layout="{value}"]').click()
+    page.locator("[data-runtime-close-options]").click()
+    page.wait_for_timeout(80)
+
+
+def rows_of(tiles, numbers):
+    """The tiles' top edges (one value per row) and their order from left to right."""
+    return [tiles[n]["top"] for n in numbers], sorted(numbers, key=lambda n: tiles[n]["left"])
+
+
+def test_focus_fixed_layout_places_players_by_role_with_a_on_top(browser):
+    page, errors = open_runtime(browser, "FOCUS", {"width": 390, "height": 844})
+    # Court: front 7 OPP, 4 MB, 3 OH; back 5 OH, 2 LIB, 1 SET. Rotation layout keeps zones and A below.
+    tiles = page.evaluate(FOCUS_TILES)
+    assert tiles["A"]["top"] > tiles["7"]["top"]
+    choose_focus_layout(page, "fixed")
+    assert page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.runtimeInput.preferences.v1')).runtimeFocusLayout") == "fixed"
+    tiles = page.evaluate(FOCUS_TILES)
+    tops, order = rows_of(tiles, ["3", "4", "7"])
+    assert len(set(tops)) == 1 and order == ["3", "4", "7"]  # front OH · MB · OPP
+    tops2, order2 = rows_of(tiles, ["2", "1", "5"])
+    assert len(set(tops2)) == 1 and order2 == ["2", "1", "5"]  # LIB · SETTER · back OH (pipe)
+    assert tiles["A"]["top"] < tops[0] < tops2[0]
+    assert abs(tiles["A"]["left"] - tiles["4"]["left"]) < 1  # A centered above the middle blocker
+    sizes = {(round(t["width"]), round(t["height"])) for t in tiles.values()}
+    assert len(sizes) == 1
+
+    # The controller cursor starts on the middle blocker.
+    page.evaluate(CONNECT_PAD)
+    page.wait_for_timeout(60)
+    assert pad_target(page) == "author:4"
+
+    # The choice survives a reload (back to the capture screen); rotation restores the zone layout.
+    page.evaluate("sessionStorage.setItem('volleyCapture.stage', 'capture')")
+    page.reload()
+    page.wait_for_timeout(150)
+    assert page.locator(".runtime-player-grid.runtime-focus-fixed").count() == 1
+    choose_focus_layout(page, "rotation")
+    assert page.locator(".runtime-player-grid.runtime-focus-rotation").count() == 1
+    assert errors == []
+    page.close()
+
+
+def test_focus_fixed_layout_without_libero_puts_second_middle_bottom_left(browser):
+    page, errors = open_runtime(browser, "FOCUS", {"width": 390, "height": 844})
+    page.evaluate("""() => {
+      const match = JSON.parse(localStorage.getItem('volleyCapture.match.v1'));
+      match.team.roster.find(p => p.number === 2).position = 'mb';
+      localStorage.setItem('volleyCapture.match.v1', JSON.stringify(match));
+      sessionStorage.setItem('volleyCapture.stage', 'capture');
+    }""")
+    page.reload()
+    page.wait_for_timeout(150)
+    choose_focus_layout(page, "fixed")
+    tiles = page.evaluate(FOCUS_TILES)
+    _, order = rows_of(tiles, ["3", "4", "7"])
+    assert order == ["3", "4", "7"]  # the front-row middle stays in the center
+    _, order2 = rows_of(tiles, ["2", "1", "5"])
+    assert order2 == ["2", "1", "5"]  # the back-row middle takes the libero slot
+    assert errors == []
+    page.close()

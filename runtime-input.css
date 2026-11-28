@@ -1437,6 +1437,10 @@ html[data-runtime-mode='GAMEPAD'] #historyToggle {
 }
 .runtime-prefs-card {
   width: min(94vw, 460px);
+  /* Short screens (phone landscape): the sheet scrolls instead of hiding its close button. */
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
   border: 1px solid #3f84b3;
   border-radius: 18px;
   background: #082947;

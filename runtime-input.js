@@ -11,6 +11,8 @@
     EVENTS_KEY = window.VolleyDomain.STORAGE.captureEvents;
   var MODES = ['FOCUS', 'SPEED', 'FLOW', 'GAMEPAD'];
   var FIT_MODES = ['FOCUS', 'SPEED', 'FLOW', 'GAMEPAD'];
+  // FOCUS player layout: by rotation zone (p4 p3 p2 / p5 p6 p1, A below) or fixed by role (A above, UI-CAPTURE-22).
+  var FOCUS_LAYOUTS = ['rotation', 'fixed'];
   var ACTIONS = [
     { id: 'service', code: 'SERVE', label: t('action.service'), family: 'serve' },
     { id: 'reception', code: 'RECEPTION', label: t('action.reception'), family: 'build' },
@@ -90,6 +92,10 @@
     }
     if (['vertical-down', 'vertical-up'].indexOf(raw.runtimeMatrixVerticalLayout) < 0) {
       raw.runtimeMatrixVerticalLayout = 'vertical-down';
+      changed = true;
+    }
+    if (FOCUS_LAYOUTS.indexOf(raw.runtimeFocusLayout) < 0) {
+      raw.runtimeFocusLayout = 'rotation';
       changed = true;
     }
     if (changed) writeObject(SETTINGS_KEY, raw);
@@ -180,6 +186,34 @@
     );
     render();
     refreshPrefs();
+  }
+  function setFocusLayout(value) {
+    if (FOCUS_LAYOUTS.indexOf(value) < 0) return;
+    savePrefs({ runtimeFocusLayout: value });
+    render();
+    refreshPrefs();
+  }
+  function focusLayoutOptions() {
+    return (
+      '<fieldset class="runtime-matrix-layout-options runtime-focus-layout-options"><legend>' +
+      esc(t('runtime.focusLayoutTitle')) +
+      '</legend><div>' +
+      FOCUS_LAYOUTS.map(function (value) {
+        var active = prefs.runtimeFocusLayout === value;
+        return (
+          '<button type="button" data-focus-layout="' +
+          value +
+          '" class="' +
+          (active ? 'active' : '') +
+          '" aria-pressed="' +
+          (active ? 'true' : 'false') +
+          '">' +
+          esc(t(value === 'fixed' ? 'runtime.focusLayoutFixed' : 'runtime.focusLayoutRotation')) +
+          '</button>'
+        );
+      }).join('') +
+      '</div></fieldset>'
+    );
   }
   function matrixLayoutOptions() {
     var portrait = isPortraitOrientation(),
@@ -359,15 +393,97 @@
       '</b></button>'
     );
   }
+  // Fixed FOCUS layout (UI-CAPTURE-22): six slots in reading order, whatever the rotation.
+  //   row 1: front-row outside hitter (attacks from zone 4) · middle blocker · opposite
+  //   row 2: libero (or the second middle) · setter · back-row outside hitter (pipe)
+  // courtPlayers() lists p4 p3 p2 (front row) then p5 p6 p1. Players matching no slot fill the empty ones.
+  function fixedFocusSlots(list) {
+    var slots = [null, null, null, null, null, null],
+      used = {},
+      info = list.map(function (number, index) {
+        return { number: number, role: role(player(number)), front: index < 3 };
+      });
+    function take(slot, test) {
+      if (slots[slot] != null) return;
+      for (var i = 0; i < info.length; i++) {
+        if (!used[info[i].number] && test(info[i])) {
+          slots[slot] = info[i].number;
+          used[info[i].number] = true;
+          return;
+        }
+      }
+    }
+    take(1, function (p) {
+      return p.role === 'mb' && p.front;
+    });
+    take(1, function (p) {
+      return p.role === 'mb';
+    });
+    take(2, function (p) {
+      return p.role === 'opp';
+    });
+    take(0, function (p) {
+      return p.role === 'oh' && p.front;
+    });
+    take(5, function (p) {
+      return p.role === 'oh';
+    });
+    take(0, function (p) {
+      return p.role === 'oh';
+    });
+    take(4, function (p) {
+      return p.role === 'setter';
+    });
+    take(3, function (p) {
+      return p.role === 'libero';
+    });
+    take(3, function (p) {
+      return p.role === 'mb';
+    });
+    for (var s = 0; s < slots.length; s++) {
+      take(s, function () {
+        return true;
+      });
+    }
+    return slots;
+  }
   function plainPlayers() {
+    var players = courtPlayers(),
+      tiles;
+    if (prefs.runtimeFocusLayout === 'fixed') {
+      // A on top in the middle, then the two rows of fixed slots; the controller cursor starts on the middle blocker.
+      tiles =
+        opponentButton().replace('<button ', '<button style="grid-row:1;grid-column:2" ') +
+        fixedFocusSlots(players)
+          .map(function (number, slot) {
+            if (number == null) return '';
+            return playerButton(number, false).replace(
+              '<button ',
+              '<button style="grid-row:' +
+                (2 + Math.floor(slot / 3)) +
+                ';grid-column:' +
+                (1 + (slot % 3)) +
+                '" data-focus-slot="' +
+                slot +
+                '"' +
+                (slot === 1 ? ' data-pad-default' : '') +
+                ' '
+            );
+          })
+          .join('');
+    } else {
+      tiles =
+        players
+          .map(function (n) {
+            return playerButton(n, false);
+          })
+          .join('') + opponentButton();
+    }
     return (
-      '<div class="runtime-panel is-focus"><div class="runtime-player-grid">' +
-      courtPlayers()
-        .map(function (n) {
-          return playerButton(n, false);
-        })
-        .join('') +
-      opponentButton() +
+      '<div class="runtime-panel is-focus"><div class="runtime-player-grid runtime-focus-' +
+      (prefs.runtimeFocusLayout === 'fixed' ? 'fixed' : 'rotation') +
+      '">' +
+      tiles +
       '</div>' +
       '</div>'
     );
@@ -790,6 +906,7 @@
       }).join('') +
       '</div>' +
       (state.mode === 'SPEED' ? matrixLayoutOptions() : '') +
+      (state.mode === 'FOCUS' ? focusLayoutOptions() : '') +
       '<label class="runtime-switch"><span>' +
       esc(t('runtime.highlight')) +
       '</span><input type="checkbox" data-runtime-highlight' +
@@ -1496,6 +1613,10 @@
       setMatrixLayout(target.dataset.matrixLayout);
       return;
     }
+    if (target.dataset.focusLayout) {
+      setFocusLayout(target.dataset.focusLayout);
+      return;
+    }
     if (target.dataset.runtimePrefMode) {
       setMode(target.dataset.runtimePrefMode, true);
       return;
@@ -1573,6 +1694,9 @@
   }
   function padCurrent(candidates) {
     for (var i = 0; i < candidates.length; i++) if (padKey(candidates[i]) === padTarget) return candidates[i];
+    // Default: the button marked for it (the middle blocker in the fixed layout), else the first one.
+    for (var j = 0; j < candidates.length; j++)
+      if (candidates[j].hasAttribute('data-pad-default')) return candidates[j];
     return candidates[0] || null;
   }
   function markPad() {
