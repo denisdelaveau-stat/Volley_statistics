@@ -38,6 +38,8 @@
       return (
         '<div class="away-marker ' +
         awayOutcome +
+        '" data-event-id="' +
+        esc(e.eventId == null ? '' : e.eventId) +
         '" role="img" aria-label="' +
         awayAria +
         '"><span aria-hidden="true">A</span></div>'
@@ -52,6 +54,8 @@
     return (
       '<article class="event-card home ' +
       outcome +
+      '" data-event-id="' +
+      esc(e.eventId == null ? '' : e.eventId) +
       '" title="' +
       esc(name) +
       '">' +

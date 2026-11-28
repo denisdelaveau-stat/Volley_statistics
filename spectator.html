@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0A1628">
   <title>VolleyLive · Spectateur</title>
   <link rel="stylesheet" href="spectator.css">
+  <link rel="stylesheet" href="css/spectator-effects.css">
 </head>
 <body>
 <div class="spectator-app" id="spectatorApp">
@@ -15,6 +16,7 @@
       <span class="brand-wordmark"><strong>VOLLEY</strong><strong>LIVE</strong></span>
     </a>
     <span class="visually-hidden" id="archiveBadge">LIVE</span>
+    <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="true">SOUND ON</button>
   </header>
 
   <nav class="spectator-nav" aria-label="Navigation spectateur" data-i18n-attr="aria-label:spectator.navLabel">
@@ -169,6 +171,7 @@
 <script src="js/spectator-ranking.js"></script>
 <script src="js/spectator-timeline.js"></script>
 <script src="js/spectator-graph.js"></script>
+<script src="js/spectator-effects.js"></script>
 <script src="spectator.js"></script>
 </body>
 </html>

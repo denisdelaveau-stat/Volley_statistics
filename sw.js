@@ -1,6 +1,6 @@
 /* Volley Live Capture v1.28.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-live-capture-v1.28.0-b140';
+var CACHE = 'volley-live-capture-v1.28.0-b142';
 var ASSETS = [
   './',
   'index.html',
@@ -53,6 +53,12 @@ var ASSETS = [
   'js/spectator-ranking.js',
   'js/spectator-timeline.js',
   'js/spectator-graph.js',
+  'js/spectator-effects.js',
+  'css/spectator-effects.css',
+  'sounds/kill.wav',
+  'sounds/ace.wav',
+  'sounds/block.wav',
+  'sounds/fault.wav',
   'spectator.js',
   'statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json',
   'statistics/data/reference-fixture.js',
