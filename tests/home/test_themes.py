@@ -177,3 +177,70 @@ def test_library_title_and_import_button_do_not_overlap_on_iphone_13(browser):
     assert title["x"] + title["width"] <= button["x"]
     assert errors == []
     page.close()
+
+
+def test_themes_restyle_team_management(browser):
+    expected = {"carbon": ("rgb(10, 11, 13)", "rgb(200, 169, 106)"), "cement": ("rgb(221, 225, 230)", "rgb(31, 79, 209)")}
+    for theme, (background, new_card) in expected.items():
+        page, errors = open_home(browser)
+        page.evaluate(f"localStorage.setItem('{THEME_KEY}', JSON.stringify('{theme}'))")
+        page.reload()
+        page.locator("#homeSetupCapture").click()
+        page.locator("#setupTeamManagement").click()
+        assert page.locator("#teamsScreen").evaluate("e => getComputedStyle(e).backgroundColor") == background
+        assert page.locator("#teamNew").evaluate("e => getComputedStyle(e).backgroundColor") == new_card
+        assert errors == []
+        page.close()
+
+
+def test_spectator_page_follows_the_stored_theme(browser):
+    spectator = MATCH.parents[2] / "spectator.html"
+    for theme, page_background, bar in (
+        ("night", None, "#0A1628"),
+        ("carbon", "rgb(10, 11, 13)", "#0a0b0d"),
+        ("cement", "rgb(221, 225, 230)", "#dde1e6"),
+    ):
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(spectator.as_uri())
+        page.evaluate(
+            f"t => {{ localStorage.clear(); if (t !== 'night') localStorage.setItem('{THEME_KEY}', JSON.stringify(t)); }}",
+            theme,
+        )
+        page.reload()
+        page.wait_for_timeout(100)
+        assert page.locator('meta[name="theme-color"]').get_attribute("content") == bar
+        if page_background:
+            assert theme_attribute(page) == theme
+            assert page.evaluate("getComputedStyle(document.body).backgroundColor") == page_background
+        else:
+            assert theme_attribute(page) is None
+        assert errors == []
+        page.close()
+
+
+def test_themes_restyle_the_new_match_wizard(browser):
+    expected = {"carbon": ("rgb(10, 11, 13)", "rgb(200, 169, 106)"), "cement": ("rgb(221, 225, 230)", "rgb(31, 79, 209)")}
+    for theme, (background, active_step) in expected.items():
+        page, errors = open_home(browser)
+        page.evaluate(
+            f"""t => {{ localStorage.setItem('{THEME_KEY}', JSON.stringify(t));
+              localStorage.setItem('volleyCapture.library.v1', JSON.stringify({{team: {{'Antibes U18': {{team: 'Antibes U18',
+                roster: [1, 2], info: {{1: {{name: 'Setter', pos: 'setter'}}, 2: {{name: 'Libero', pos: 'libero'}}}}}}}}}})); }}""",
+            theme,
+        )
+        page.reload()
+        page.locator("#homeSetupCapture").click()
+        page.locator("#setupMatchCapture").click()
+        page.locator("#homeNew").click()
+        assert page.locator("#setupScreen").evaluate("e => getComputedStyle(e).backgroundColor") == background
+        page.select_option("#suTeamSelect", "Antibes U18")
+        page.fill("#suOpp", "Nice")
+        page.locator("#suNext").click()
+        assert page.locator("#suS1").evaluate("e => getComputedStyle(e).backgroundColor") == active_step
+        name = page.locator(".roster-player-name").first.evaluate("e => getComputedStyle(e).color")
+        card = page.locator(".roster-player").first.evaluate("e => getComputedStyle(e).backgroundColor")
+        assert name != card
+        assert errors == []
+        page.close()

@@ -1,6 +1,6 @@
 /* VolleyLive themes: Carbone (dark) and Ciment (light). The default theme "Nuit" is the base stylesheets themselves;
    these rules apply only under html[data-theme] (set by js/shared-theme.js from Settings).
-   Scope: Home, Settings (also restyled for Nuit), the capture screen (four input modes) and the Coach View. Role colors (setter yellow, outside rose, middle
+   Scope: every screen of index.html (Settings is also restyled for Nuit) and spectator.html, which loads this file. Role colors (setter yellow, outside rose, middle
    green, opposite blue, libero grey) and status colors (green / grey / red) keep their meaning in every theme.
    Spec: docs/specs/SYS-DESIGN.md (themes). Loaded after every other stylesheet of index.html. */
 
@@ -260,7 +260,8 @@ html:not([data-theme]) #settingsScreen {
 :root #settingsScreen .su-matrix-all tr.current td {
   background: var(--th-surface-2);
 }
-:root #settingsScreen .btn-back {
+:root #settingsScreen .btn-back,
+html[data-theme] #setupScreen .btn-back {
   border: 1px solid var(--th-line-strong);
   background: var(--th-surface);
   color: var(--th-text);
@@ -715,4 +716,145 @@ html[data-theme] #matchLibraryScreen .library-filters button.active span {
 html[data-theme] .match-hub-card.mh-new {
   border-color: var(--th-accent) !important;
   box-shadow: var(--th-shadow) !important;
+}
+
+/* ------------------------------------------------------------------ Gestion des équipes (team-management.css)
+   team-management.css writes its colours as var(--tv-<role>, <Nuit colour>): Nuit needs no token. */
+html[data-theme] #teamsScreen {
+  --tv-bg: var(--th-bg);
+  --tv-panel: var(--th-surface);
+  --tv-surface: var(--th-surface-2);
+  --tv-surface-2: var(--th-surface-3);
+  --tv-line: var(--th-line-strong);
+  --tv-text: var(--th-text);
+  --tv-muted: var(--th-muted);
+  --tv-accent: var(--th-accent);
+  --tv-ink: var(--th-accent-ink);
+  --tm-bg: var(--th-bg);
+  --tm-bg-2: var(--th-bg);
+  --tm-panel: var(--th-surface);
+  --tm-panel-deep: var(--th-surface-2);
+  --tm-line: var(--th-line-strong);
+  --tm-cyan: var(--th-accent);
+  --tm-cyan-soft: var(--th-accent);
+  --tm-orange: var(--th-accent);
+  --tm-orange-light: var(--th-accent);
+  --tm-text: var(--th-text);
+  --tm-muted: var(--th-muted);
+  --tm-ink: var(--th-accent-ink);
+  background: var(--th-bg) !important;
+  color: var(--th-text);
+}
+html[data-theme] #teamsScreen .tm-new-card {
+  border-color: var(--th-accent);
+  background: var(--th-accent);
+  color: var(--th-accent-ink);
+  box-shadow: var(--th-shadow);
+}
+html[data-theme] #teamsScreen .tm-new-card .tm-action-icon {
+  border-color: color-mix(in srgb, var(--th-accent-ink) 45%, transparent);
+  color: var(--th-accent-ink);
+}
+
+/* ------------------------------------------------------------------ Vue spectateur (spectator.html, spectator.css)
+   spectator.css writes its colours as var(--sp-<role>, <Nuit colour>): Nuit needs no token. HOME green and AWAY red
+   keep their colours; on Ciment their text variants are darkened to stay readable. */
+html[data-theme]:has(#spectatorApp) {
+  --sp-page: var(--th-bg);
+  --sp-panel: var(--th-surface);
+  --sp-surface: var(--th-surface-2);
+  --sp-surface-2: var(--th-surface-3);
+  --sp-line: var(--th-line-strong);
+  --sp-text: var(--th-text);
+  --sp-muted: var(--th-muted);
+  --sp-accent: var(--th-accent);
+  --bg: var(--th-bg);
+  --panel: var(--th-surface);
+  --panel2: var(--th-surface-2);
+  --line: var(--th-line-strong);
+  --cyan: var(--th-accent);
+  --text: var(--th-text);
+  --muted: var(--th-muted);
+  --vl-bg-page: var(--th-bg);
+  --vl-bg-card: var(--th-surface);
+  --vl-border-card: var(--th-line-strong);
+  --vl-accent: var(--th-accent);
+  --vl-text-primary: var(--th-text);
+  --vl-text-secondary: var(--th-muted);
+  --vl-text-muted: var(--th-faint);
+  --vl-divider: var(--th-line);
+  --evolution-bg: var(--th-bg);
+  --evolution-panel-bg: var(--th-surface);
+  --evolution-grid-line: var(--th-line);
+  --evolution-zero-line: var(--th-muted);
+  --evolution-score-line: var(--th-accent);
+  --score-cell-neutral: var(--th-surface-2);
+  --text-primary: var(--th-text);
+  --text-secondary: var(--th-muted);
+  color: var(--th-text);
+}
+html[data-theme='cement']:has(#spectatorApp) {
+  --vl-home-momentum-text: #17763f;
+  --vl-away-momentum-text: #b0182f;
+  --sp-good: #17763f;
+}
+html[data-theme] .brand-mark,
+html[data-theme] .segment button.active {
+  background: var(--th-accent);
+  color: var(--th-accent-ink);
+}
+html[data-theme] .spectator-nav button[aria-selected='true'] {
+  text-shadow: none;
+}
+html[data-theme] .sound-toggle {
+  border-color: var(--th-line-strong);
+  background: var(--th-surface-2);
+  color: var(--th-text);
+}
+html[data-theme] .sound-toggle.off {
+  color: var(--th-muted);
+}
+html[data-theme] .live-set-status {
+  background: color-mix(in srgb, var(--sp-good, #39d477) 12%, transparent);
+}
+
+/* ------------------------------------------------------------------ Nouveau match (wizard, css/index-theme.css)
+   css/index-theme.css writes its colours as var(--ix-<role>, <Nuit colour>); only the wizard defines the tokens. Role
+   colours, status colours and the dark text on coloured keys keep their Nuit values. */
+html[data-theme] #setupScreen {
+  --ix-bg: var(--th-bg);
+  --ix-panel: var(--th-surface);
+  --ix-surface: var(--th-surface-2);
+  --ix-surface-2: var(--th-surface-3);
+  --ix-line: var(--th-line-strong);
+  --ix-text: var(--th-text);
+  --ix-muted: var(--th-muted);
+  --ix-accent: var(--th-accent);
+  background: var(--th-bg) !important;
+  color: var(--th-text);
+}
+html[data-theme] #setupScreen .su-steps span.on,
+html[data-theme] #setupScreen .setup-rotation-tabs button.active,
+html[data-theme] #setupScreen .first-rally-card .su-btn.sel {
+  border-color: var(--th-accent);
+  background: var(--th-accent);
+  color: var(--th-accent-ink);
+  box-shadow: none;
+}
+html[data-theme] #setupScreen .rotation-picker-grid button:not(.selected),
+html[data-theme] #setupScreen .libero-picker-button:not(.selected) {
+  color: var(--th-text);
+}
+html[data-theme] #setupScreen .libero-seat-name {
+  color: var(--th-text);
+}
+html[data-theme] #setupScreen .libero-seat small {
+  color: var(--th-muted);
+}
+html[data-theme] #setupScreen .roster-player {
+  background: var(--th-surface);
+  color: var(--th-text);
+}
+html[data-theme='carbon'] #setupScreen .roster-ball {
+  color: var(--th-bg);
 }
