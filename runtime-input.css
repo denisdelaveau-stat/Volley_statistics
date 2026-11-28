@@ -89,7 +89,7 @@ html.runtime-capture-active #capturePanel > .capture-head {
   border-bottom: 1px solid #27628d;
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.28);
 }
-html[data-runtime-mode="GAMEPAD"].runtime-capture-active #capturePanel > .capture-head {
+html[data-runtime-mode='GAMEPAD'].runtime-capture-active #capturePanel > .capture-head {
   border-bottom-color: var(--rt-cyan);
 }
 .runtime-brand {
@@ -100,9 +100,9 @@ html[data-runtime-mode="GAMEPAD"].runtime-capture-active #capturePanel > .captur
   font-weight: 900;
   white-space: nowrap;
 }
-html[data-runtime-mode="GAMEPAD"] .runtime-brand::after,
-html[data-runtime-mode="SPEED"] .runtime-brand::after {
-  content: "SAISIE MANUELLE";
+html[data-runtime-mode='GAMEPAD'] .runtime-brand::after,
+html[data-runtime-mode='SPEED'] .runtime-brand::after {
+  content: 'SAISIE MANUELLE';
   margin-left: 10px;
   padding: 3px 8px;
   border: 1px solid var(--rt-cyan);
@@ -1047,14 +1047,14 @@ html[data-runtime-mode='FLOW'] .runtime-footer .runtime-last {
 .runtime-gamepad-layout {
   width: 100%;
 }
-.runtime-shell[data-runtime-layout="GAMEPAD"] {
+.runtime-shell[data-runtime-layout='GAMEPAD'] {
   max-width: none;
 }
-.runtime-shell[data-runtime-layout="GAMEPAD"] .runtime-footer {
+.runtime-shell[data-runtime-layout='GAMEPAD'] .runtime-footer {
   display: none;
 }
-html[data-runtime-mode="GAMEPAD"] #gamepadCaptureIndicator,
-html[data-runtime-mode="GAMEPAD"] #historyToggle {
+html[data-runtime-mode='GAMEPAD'] #gamepadCaptureIndicator,
+html[data-runtime-mode='GAMEPAD'] #historyToggle {
   display: none !important;
 }
 .gamepad-inline-last-action {
@@ -1120,7 +1120,9 @@ html[data-runtime-mode="GAMEPAD"] #historyToggle {
 .gamepad-touch-sector path {
   stroke: #061a33;
   stroke-width: 8;
-  transition: stroke 0.12s, stroke-width 0.12s;
+  transition:
+    stroke 0.12s,
+    stroke-width 0.12s;
 }
 .gamepad-touch-sector.selected path {
   stroke: #fff;
@@ -1172,7 +1174,9 @@ html[data-runtime-mode="GAMEPAD"] #historyToggle {
   fill: #05080d;
   stroke: #061a33;
   stroke-width: 8;
-  transition: stroke 0.12s, stroke-width 0.12s;
+  transition:
+    stroke 0.12s,
+    stroke-width 0.12s;
 }
 .gamepad-touch-center text {
   fill: #fff;
@@ -1358,7 +1362,9 @@ html[data-runtime-mode="GAMEPAD"] #historyToggle {
   color: #fff;
   font-size: 18px;
   text-align: center;
-  transition: transform 0.08s, background 0.08s;
+  transition:
+    transform 0.08s,
+    background 0.08s;
 }
 .gamepad-player-circle .gamepad-bubble {
   background: var(--bubble-color);
@@ -1583,8 +1589,12 @@ html[data-runtime-mode="GAMEPAD"] #historyToggle {
   background: var(--rt-status-error);
 }
 @keyframes gamepad-progress {
-  from { width: 100%; }
-  to { width: 0; }
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0;
+  }
 }
 .gamepad-settings {
   position: fixed;
