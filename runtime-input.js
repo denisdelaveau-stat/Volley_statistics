@@ -164,20 +164,20 @@
     return !!(window.matchMedia && window.matchMedia('(orientation: portrait)').matches);
   }
   function matrixLayoutValue() {
-    return isPortraitOrientation()
-      ? prefs.runtimeMatrixVerticalLayout
-      : prefs.runtimeMatrixHorizontalLayout;
+    return isPortraitOrientation() ? prefs.runtimeMatrixVerticalLayout : prefs.runtimeMatrixHorizontalLayout;
   }
   function setMatrixLayout(value) {
     var key,
       valid = ['horizontal-right', 'horizontal-left', 'vertical-down', 'vertical-up'];
     if (valid.indexOf(value) < 0) return;
     key = value.indexOf('horizontal-') === 0 ? 'runtimeMatrixHorizontalLayout' : 'runtimeMatrixVerticalLayout';
-    savePrefs((function () {
-      var update = {};
-      update[key] = value;
-      return update;
-    })());
+    savePrefs(
+      (function () {
+        var update = {};
+        update[key] = value;
+        return update;
+      })()
+    );
     render();
     refreshPrefs();
   }
@@ -196,19 +196,21 @@
       '<fieldset class="runtime-matrix-layout-options"><legend>' +
       esc(t('runtime.matrixLayoutTitle')) +
       '</legend><div>' +
-      options.map(function (option) {
-        return (
-          '<button type="button" data-matrix-layout="' +
-          option.value +
-          '" class="' +
-          (matrixLayoutValue() === option.value ? 'active' : '') +
-          '" aria-pressed="' +
-          (matrixLayoutValue() === option.value ? 'true' : 'false') +
-          '">' +
-          esc(option.label) +
-          '</button>'
-        );
-      }).join('') +
+      options
+        .map(function (option) {
+          return (
+            '<button type="button" data-matrix-layout="' +
+            option.value +
+            '" class="' +
+            (matrixLayoutValue() === option.value ? 'active' : '') +
+            '" aria-pressed="' +
+            (matrixLayoutValue() === option.value ? 'true' : 'false') +
+            '">' +
+            esc(option.label) +
+            '</button>'
+          );
+        })
+        .join('') +
       '</div></fieldset>'
     );
   }
@@ -268,14 +270,17 @@
     return out.slice(0, 6);
   }
   function matrixCourtPlayers() {
-    var replay = window.VolleyRotation && window.VolleyRotation.replay
-        ? window.VolleyRotation.replay(M, [])
-        : null,
+    var replay = window.VolleyRotation && window.VolleyRotation.replay ? window.VolleyRotation.replay(M, []) : null,
       court = replay && window.VolleyRotation.court ? window.VolleyRotation.court(M, replay.rot, replay) : null,
       slots = ['p4', 'p3', 'p2', 'p5', 'p6', 'p1'].map(function (position) {
         return court && court[position] ? court[position].num : null;
       });
-    if (slots.some(function (number) { return number == null; })) return courtPlayers();
+    if (
+      slots.some(function (number) {
+        return number == null;
+      })
+    )
+      return courtPlayers();
     currentSetEvents().forEach(function (event) {
       if (
         (event.type === 'SUBSTITUTION' || event.eventType === 'SUBSTITUTION' || event.action === 'substitution') &&
@@ -387,34 +392,38 @@
   function actionGrid(flow, order) {
     var actions = order
       ? order.map(function (id) {
-          return ACTIONS.filter(function (action) { return action.id === id; })[0];
+          return ACTIONS.filter(function (action) {
+            return action.id === id;
+          })[0];
         })
       : ACTIONS;
     return (
       '<div class="runtime-action-grid">' +
-      actions.map(function (a) {
-        var pref = isPreferred(a.id),
-          secondary = state.author && state.author !== 'A' && prefs.runtimeHighlights && !pref,
-          disabled = flow && !state.author,
-          selected = state.action === a.id;
-        return (
-          '<button type="button" class="runtime-action family-' +
-          a.family +
-          (a.full ? ' full' : '') +
-          (pref ? ' preferred' : '') +
-          (secondary ? ' secondary' : '') +
-          (selected ? ' selected' : '') +
-          '" data-runtime-action="' +
-          a.id +
-          '"' +
-          (disabled ? ' disabled' : '') +
-          ' aria-pressed="' +
-          (selected ? 'true' : 'false') +
-          '">' +
-          esc(a.label) +
-          '</button>'
-        );
-      }).join('') +
+      actions
+        .map(function (a) {
+          var pref = isPreferred(a.id),
+            secondary = state.author && state.author !== 'A' && prefs.runtimeHighlights && !pref,
+            disabled = flow && !state.author,
+            selected = state.action === a.id;
+          return (
+            '<button type="button" class="runtime-action family-' +
+            a.family +
+            (a.full ? ' full' : '') +
+            (pref ? ' preferred' : '') +
+            (secondary ? ' secondary' : '') +
+            (selected ? ' selected' : '') +
+            '" data-runtime-action="' +
+            a.id +
+            '"' +
+            (disabled ? ' disabled' : '') +
+            ' aria-pressed="' +
+            (selected ? 'true' : 'false') +
+            '">' +
+            esc(a.label) +
+            '</button>'
+          );
+        })
+        .join('') +
       '</div>'
     );
   }
@@ -444,17 +453,10 @@
     var playerStep = state.stage === 'player',
       resultStep = state.stage === 'result',
       step = playerStep ? t('runtime.step1') : resultStep ? t('runtime.step3') : t('runtime.step2'),
-      question = playerStep
-      ? ''
-        : resultStep
-          ? t('runtime.whichResult')
-          : t('runtime.whichAction'),
+      question = playerStep ? '' : resultStep ? t('runtime.whichResult') : t('runtime.whichAction'),
       context = playerStep
         ? '<div class="runtime-focus-context" aria-hidden="true"></div>'
-        : '<div class="runtime-focus-context">' +
-          authorChip(resultStep) +
-          inlineTools(resultStep) +
-          '</div>',
+        : '<div class="runtime-focus-context">' + authorChip(resultStep) + inlineTools(resultStep) + '</div>',
       content = playerStep
         ? plainPlayers()
         : '<div class="runtime-panel">' +
@@ -497,47 +499,51 @@
       '<section class="runtime-matrix-section runtime-matrix-action-section"><h2><span>2</span> ' +
       esc(t('runtime.matrixSectionActions')) +
       '</h2><div class="runtime-matrix-action-grid">' +
-      actions.map(function (action) {
-        var selected = state.action === action.id;
-        return (
-          '<button type="button" class="runtime-matrix-action' +
-          (isMatrixPreferred(action.id) ? ' preferred' : '') +
-          (selected ? ' selected' : '') +
-          '" data-runtime-action="' +
-          action.id +
-          '" aria-pressed="' +
-          (selected ? 'true' : 'false') +
-          '">' +
-          esc(action.label) +
-          '</button>'
-        );
-      }).join('') +
+      actions
+        .map(function (action) {
+          var selected = state.action === action.id;
+          return (
+            '<button type="button" class="runtime-matrix-action' +
+            (isMatrixPreferred(action.id) ? ' preferred' : '') +
+            (selected ? ' selected' : '') +
+            '" data-runtime-action="' +
+            action.id +
+            '" aria-pressed="' +
+            (selected ? 'true' : 'false') +
+            '">' +
+            esc(action.label) +
+            '</button>'
+          );
+        })
+        .join('') +
       '</div></section>' +
       '<section class="runtime-matrix-section runtime-matrix-status-section"><h2><span>3</span> ' +
       esc(t('runtime.matrixSectionStatus')) +
       '</h2><div class="runtime-matrix-status-grid">' +
-      resultOrder.map(function (resultId) {
-        var result = resultMeta(resultId),
-          label = flowStatusLabel(resultId),
-          icon = resultId === 'error' ? '✕' : resultId === 'neutral' ? '↻' : '✓',
-          allowed = flowStatusAllowed(resultId) && !state.pending && Date.now() >= state.lockedUntil;
-        return (
-          '<button type="button" class="runtime-matrix-status ' +
-          result.css +
-          (state.matrixFlash === resultId ? ' matrix-flash' : '') +
-          '" data-runtime-result="' +
-          resultId +
-          '"' +
-          (allowed ? '' : ' disabled') +
-          ' aria-label="' +
-          esc(label) +
-          '"><b>' +
-          icon +
-          '</b><span>' +
-          esc(label) +
-          '</span></button>'
-        );
-      }).join('') +
+      resultOrder
+        .map(function (resultId) {
+          var result = resultMeta(resultId),
+            label = flowStatusLabel(resultId),
+            icon = resultId === 'error' ? '✕' : resultId === 'neutral' ? '↻' : '✓',
+            allowed = flowStatusAllowed(resultId) && !state.pending && Date.now() >= state.lockedUntil;
+          return (
+            '<button type="button" class="runtime-matrix-status ' +
+            result.css +
+            (state.matrixFlash === resultId ? ' matrix-flash' : '') +
+            '" data-runtime-result="' +
+            resultId +
+            '"' +
+            (allowed ? '' : ' disabled') +
+            ' aria-label="' +
+            esc(label) +
+            '"><b>' +
+            icon +
+            '</b><span>' +
+            esc(label) +
+            '</span></button>'
+          );
+        })
+        .join('') +
       '</div></section></section>'
     );
   }
@@ -586,23 +592,25 @@
       }).join('') +
       '</div></div><div class="runtime-flow-players">' +
       '<div class="runtime-flow-player-grid">' +
-      players.map(function (number) {
-        var p = player(number) || { number: number, position: '' };
-        var selected = String(state.author) === String(number);
-        var playerRole = role(p);
-        return (
-          '<button type="button" class="runtime-flow-player runtime-role-' +
-          esc(playerRole) +
-          (selected ? ' selected' : '') +
-          '" data-runtime-author="' +
-          esc(number) +
-          '" aria-pressed="' +
-          (selected ? 'true' : 'false') +
-          '"><b>' +
-          esc(number) +
-          '</b></button>'
-        );
-      }).join('') +
+      players
+        .map(function (number) {
+          var p = player(number) || { number: number, position: '' };
+          var selected = String(state.author) === String(number);
+          var playerRole = role(p);
+          return (
+            '<button type="button" class="runtime-flow-player runtime-role-' +
+            esc(playerRole) +
+            (selected ? ' selected' : '') +
+            '" data-runtime-author="' +
+            esc(number) +
+            '" aria-pressed="' +
+            (selected ? 'true' : 'false') +
+            '"><b>' +
+            esc(number) +
+            '</b></button>'
+          );
+        })
+        .join('') +
       '<button type="button" class="runtime-flow-player runtime-flow-opponent' +
       (state.author === 'A' ? ' selected' : '') +
       '" data-runtime-author="A" aria-pressed="' +
@@ -628,23 +636,21 @@
         event.authorSide === 'AWAY' || event.player === 'A'
           ? 'A'
           : '#' + (event.playerNumber != null ? event.playerNumber : event.player),
-    actionLabel = (actionMeta(event.action) || {}).label || '',
-    action = actionLabel
-      ? actionLabel.charAt(0).toUpperCase() + actionLabel.slice(1).toLowerCase()
-      : '',
+      actionLabel = (actionMeta(event.action) || {}).label || '',
+      action = actionLabel ? actionLabel.charAt(0).toUpperCase() + actionLabel.slice(1).toLowerCase() : '',
       actionText = action ? ' · ' + action : '';
     return t('runtime.flowLastEvent', {
       who: who,
       action: actionText,
-    status: flowStatusLabel(event.result),
+      status: flowStatusLabel(event.result),
     });
   }
   function flowStatusLabel(resultId) {
     return resultId === 'point'
-    ? t('runtime.flowStatusPoint')
-    : resultId === 'neutral'
-      ? t('runtime.flowStatusContinue')
-      : t('runtime.flowStatusError');
+      ? t('runtime.flowStatusPoint')
+      : resultId === 'neutral'
+        ? t('runtime.flowStatusContinue')
+        : t('runtime.flowStatusError');
   }
   function gamepadLayout() {
     return (
@@ -683,7 +689,8 @@
     return t('runtime.lastEvent', { who: who, action: a, result: s });
   }
   function undoDisabled() {
-    if (state.mode === 'SPEED' && (state.author || state.action)) return false;
+    // In SPEED and FLOW, Undo first clears an in-progress selection (undo()), so it stays available.
+    if ((state.mode === 'SPEED' || state.mode === 'FLOW') && (state.author || state.action)) return false;
     return !(state.mode === 'SPEED' ? currentSetEvents().length : events().length);
   }
   function modes() {
@@ -828,7 +835,13 @@
       }
       state.feedback = '';
     }
+    // Status buttons are disabled while the double-tap guard runs; render again when it ends so a selection made
+    // during the guard does not leave them disabled until the next tap.
+    clearTimeout(lockRenderTimer);
+    var lockLeft = state.lockedUntil - Date.now();
+    if (lockLeft > 0) lockRenderTimer = setTimeout(render, lockLeft + 10);
   }
+  var lockRenderTimer = null;
   function clear(toPlayer) {
     state.author = null;
     state.action = null;
@@ -848,12 +861,14 @@
     var overlay = document.getElementById('runtimePrefs');
     if (overlay) overlay.innerHTML = prefsHtml();
   }
+  // A won set locks the capture (#capturePanel.locked, js/index-capture-tools.js). CSS blocks taps on it; this also
+  // refuses keyboard or scripted selections, so no stale selection remains when the set is reopened.
+  function captureLocked() {
+    return panel.classList.contains('locked');
+  }
   function chooseAuthor(value) {
-    if (
-      state.pending ||
-      (state.mode !== 'FLOW' && state.mode !== 'SPEED' && Date.now() < state.lockedUntil)
-    )
-      return;
+    if (captureLocked()) return;
+    if (state.pending || (state.mode !== 'FLOW' && state.mode !== 'SPEED' && Date.now() < state.lockedUntil)) return;
     if (state.mode === 'FLOW' || state.mode === 'SPEED') {
       state.author = String(state.author) === String(value) ? null : String(value);
       state.error = '';
@@ -868,6 +883,7 @@
     render();
   }
   function chooseAction(value) {
+    if (captureLocked()) return;
     if (state.mode === 'FLOW' || state.mode === 'SPEED') {
       state.action = state.action === value ? null : value;
       state.error = '';
@@ -941,8 +957,7 @@
     }
     var matrixMode = state.mode === 'SPEED',
       matrixOrFlow = matrixMode || state.mode === 'FLOW',
-      opponentQuickResult =
-        matrixOrFlow && state.author === 'A' && (result === 'point' || result === 'error');
+      opponentQuickResult = matrixOrFlow && state.author === 'A' && (result === 'point' || result === 'error');
     if (!state.action && !opponentQuickResult) {
       state.error = t('runtime.errorNoAction');
       render();

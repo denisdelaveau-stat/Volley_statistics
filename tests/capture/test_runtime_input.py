@@ -202,7 +202,9 @@ def test_mode_change_preserves_match_score_events_and_pending_selection(browser)
     assert after["state"]["action"] == before["state"]["action"] == "reception"
     assert after["state"]["stage"] == "result"
     assert after["state"]["mode"] == "FLOW"
-    assert page.locator('[data-runtime-result]:disabled').count() == 0
+    # Reception allows Continue and Error only (Point is for Serve, Attack and Block: UI-CAPTURE-02).
+    assert page.locator('[data-runtime-result]:disabled').count() == 1
+    assert page.locator('[data-runtime-result="point"]').is_disabled()
     assert errors == []
     page.close()
 
@@ -620,10 +622,7 @@ def test_speed_matrix_allows_either_selection_order_and_filters_statuses(browser
         "actions": "rgba(13, 54, 93, 0.72)",
         "statuses": "rgba(155, 114, 243, 0.56)",
     }
-    status_button_backgrounds = page.locator(".runtime-matrix-status").evaluate_all(
-        "nodes => nodes.map(node => getComputedStyle(node).backgroundColor)"
-    )
-    assert status_button_backgrounds == ["rgb(16, 46, 80)"] * 3
+    # Status colors are shared with FOCUS: test_status_button_colors_match_focus_across_modes.
     status_button_opacities = page.locator(".runtime-matrix-status").evaluate_all(
         "nodes => nodes.map(node => getComputedStyle(node).opacity)"
     )
@@ -634,7 +633,8 @@ def test_speed_matrix_allows_either_selection_order_and_filters_statuses(browser
     player_shape = page.locator(".runtime-matrix-player").first.evaluate(
         "element => ({width: element.getBoundingClientRect().width, height: element.getBoundingClientRect().height})"
     )
-    assert opponent_shape["width"] == player_shape["width"]
+    # A is as wide as a standard button is high and spans the three rows (UI-CAPTURE-20).
+    assert abs(opponent_shape["width"] - player_shape["height"]) < 1
     assert abs(opponent_shape["height"] - (3 * player_shape["height"] + 12)) < 1
     assert opponent_shape["radius"] == "9px"
     landscape_centers = page.evaluate("""() => {
@@ -743,7 +743,7 @@ def test_speed_matrix_layout_preferences_follow_orientation_and_preserve_selecti
       opponent: (() => { const rect = document.querySelector('.runtime-matrix-opponent').getBoundingClientRect(); return {width: rect.width, height: rect.height}; })(),
       player: (() => { const rect = document.querySelector('.runtime-matrix-player').getBoundingClientRect(); return {width: rect.width, height: rect.height}; })()
     })""")
-    assert vertical_shapes["opponent"]["width"] == vertical_shapes["player"]["width"]
+    assert abs(vertical_shapes["opponent"]["width"] - vertical_shapes["player"]["height"]) < 1
     assert abs(vertical_shapes["opponent"]["height"] - (3 * vertical_shapes["player"]["height"] + 12)) < 1
     page.locator('[data-matrix-layout="vertical-up"]').click()
     assert page.locator(".runtime-matrix-vertical-up").count() == 1
@@ -792,7 +792,7 @@ def test_flow_shows_player_action_and_shared_status_sections(browser):
     assert page.locator('[data-runtime-result="point"]').is_enabled()
     assert page.locator('[data-runtime-result="neutral"]').is_enabled()
     assert page.locator('[data-runtime-result="error"]').is_enabled()
-    page.locator('[data-runtime-author="3"]').click()
+    # #3 is still selected (a second tap would deselect it): the status records the action.
     page.locator('[data-runtime-result="neutral"]').click()
     assert page.locator(".runtime-flow-last").inner_text() == (
         "Dernière action : #3 · Attaque · Continue"
