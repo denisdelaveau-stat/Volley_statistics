@@ -2278,6 +2278,103 @@ html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
   font-weight: 900;
 }
 
+/* Check card after a record made with the controller: full screen, PAD_CARD_MS long (runtime-input.js). */
+.runtime-pad-card[hidden] {
+  display: none;
+}
+.runtime-pad-card {
+  --pad-card-color: var(--rt-status-neutral);
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: grid;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: rgba(3, 13, 28, 0.94);
+  color: #fff;
+}
+.runtime-pad-card.positive {
+  --pad-card-color: var(--rt-status-positive);
+}
+.runtime-pad-card.error {
+  --pad-card-color: var(--rt-status-error);
+}
+.runtime-pad-card-body {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: min(100%, 460px);
+  padding: 22px 18px 28px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 22px;
+  background: #0b2a4a;
+  text-align: center;
+}
+.runtime-pad-card small {
+  color: #a9c9de;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.runtime-pad-card-player {
+  font-size: clamp(64px, 22vmin, 120px);
+  font-weight: 1000;
+  line-height: 1;
+}
+.runtime-pad-card-role {
+  color: #a9c9de;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+.runtime-pad-card-action {
+  margin-top: 6px;
+  font-size: clamp(26px, 8vmin, 40px);
+  font-weight: 900;
+}
+.runtime-pad-card-status {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--pad-card-color);
+  font-size: clamp(24px, 7vmin, 34px);
+  font-weight: 1000;
+}
+.runtime-pad-card-hint {
+  margin-top: 4px;
+  color: #a9c9de;
+  font-size: 13px;
+  font-weight: 800;
+}
+.runtime-pad-card-progress {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 6px;
+  background: var(--pad-card-color);
+  transform-origin: left;
+  animation: runtime-pad-card-progress var(--pad-card-ms, 2000ms) linear forwards;
+}
+@keyframes runtime-pad-card-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .runtime-pad-card-progress {
+    animation: none;
+  }
+}
+
 @media (max-height: 520px) and (orientation: landscape) {
   /* The controller status line takes its own row above the input area. */
   html.runtime-fit .runtime-shell:has(> .runtime-pad-status) {

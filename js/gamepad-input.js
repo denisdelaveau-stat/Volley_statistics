@@ -1,8 +1,8 @@
 /* VolleyLive gamepad support (Browser Gamepad API) and the touch GAMEPAD capture mode.
-   - Physical controller: only the FOCUS capture mode supports it (UI-CAPTURE-21). The D-pad or either stick moves the
-     cursor over the players (step 1) and the actions (step 2), VALIDATE or L1/R1/L2/R2 picks the pointed button, BACK goes one
-     step back, UNDO undoes; at the status step the POSITIVE, NEUTRAL and NEGATIVE buttons record the action. In the
-     other modes the controller does nothing (runtime-input.js offers to switch to FOCUS).
+   - Physical controller: only the FOCUS capture mode supports it (UI-CAPTURE-21). Every step (players, actions,
+     statuses) works the same way: the D-pad or either stick moves the cursor, VALIDATE (○) or L1/R1/L2/R2 picks the
+     pointed button, BACK (✕) or □ cancels and goes one step back, UNDO undoes. In the other modes the controller does
+     nothing (runtime-input.js offers to switch to FOCUS).
    - Touch GAMEPAD mode: two wheels (players, actions) and three status buttons, drawn by renderInlineCapture().
    - Setup dialog (opened from Settings): bindings, haptics. */
 (function () {
@@ -46,7 +46,6 @@
     { id: 'freeball', color: 'var(--rt-action-freeball-surface)', textColor: 'var(--role-setter-text)' },
   ];
   var INLINE_ACTIONS = ['reception', 'set', 'attack', 'block', 'defense', 'service'];
-  var STATUS_RESULTS = { POSITIVE: 'point', NEUTRAL: 'neutral', NEGATIVE: 'error' };
 
   function readObject(key, fallback) {
     try {
@@ -60,8 +59,9 @@
     localStorage.setItem(key, JSON.stringify(value));
   }
   // Version of the default bindings: a stored configuration of an older version gets the current defaults.
-  // 2: L/R validate (R1 bound, L1 L2 R2 by default), ✕ cancels and goes back (and records Error at the status step).
-  var BINDINGS_VERSION = 2;
+  // 3: every step (players, actions, statuses) is driven the same way: cursor moves, ○ (VALIDATE) and the L/R
+  //    shoulder buttons validate, ✕ (BACK) cancels and goes back. No direct status buttons any more.
+  var BINDINGS_VERSION = 3;
   function defaults() {
     return {
       version: BINDINGS_VERSION,
@@ -69,12 +69,9 @@
       mapping: 'standard',
       haptics: true,
       bindings: [
-        { group: 'control', target: 'VALIDATE', input: { type: 'button', index: 5 } },
+        { group: 'control', target: 'VALIDATE', input: { type: 'button', index: 1 } },
         { group: 'control', target: 'BACK', input: { type: 'button', index: 0 } },
         { group: 'control', target: 'UNDO', input: { type: 'button', index: 8 } },
-        { group: 'status', target: 'POSITIVE', input: { type: 'button', index: 3 } },
-        { group: 'status', target: 'NEUTRAL', input: { type: 'button', index: 1 } },
-        { group: 'status', target: 'NEGATIVE', input: { type: 'button', index: 0 } },
       ],
     };
   }
@@ -390,33 +387,17 @@
       if (rt.padMove(DPAD[index][0], DPAD[index][1])) haptic('step');
       return;
     }
-    var found = bindingsOf({ type: 'button', index: index });
-    var stage = rt.getState().stage;
-    if (stage === 'result') {
-      for (var i = 0; i < found.length; i++) {
-        if (found[i].group === 'status' && rt.padResult(STATUS_RESULTS[found[i].target])) {
-          haptic(found[i].target === 'NEGATIVE' ? 'negative' : 'record');
-          return;
-        }
-      }
-    }
-    for (var j = 0; j < found.length; j++) {
-      if (found[j].group !== 'control') continue;
-      if (found[j].target === 'VALIDATE' && stage !== 'result' && rt.padActivate()) {
-        haptic('step');
-        return;
-      }
-      if (found[j].target === 'BACK' && rt.padBack()) return;
-      if (found[j].target === 'UNDO') {
-        rt.undo();
-        return;
-      }
-    }
-    if (index === SECONDARY_BACK) {
-      rt.padBack();
-      return;
-    }
-    if (SHOULDERS.indexOf(index) >= 0 && !found.length && stage !== 'result' && rt.padActivate()) haptic('step');
+    var found = bindingsOf({ type: 'button', index: index }).filter(function (item) {
+      return item.group === 'control';
+    });
+    var target = found.length ? found[0].target : null;
+    if (!target && SHOULDERS.indexOf(index) >= 0) target = 'VALIDATE';
+    if (!target && index === SECONDARY_BACK) target = 'BACK';
+    if (target === 'VALIDATE') {
+      var recording = rt.getState().stage === 'result';
+      if (rt.padActivate()) haptic(recording ? 'record' : 'step');
+    } else if (target === 'BACK') rt.padBack();
+    else if (target === 'UNDO') rt.undo();
   }
   function processButtons(gamepad) {
     var now = Date.now();
@@ -501,9 +482,6 @@
       { group: 'control', target: 'VALIDATE', label: 'VALIDATE' },
       { group: 'control', target: 'BACK', label: 'BACK / CANCEL' },
       { group: 'control', target: 'UNDO', label: 'UNDO' },
-      { group: 'status', target: 'POSITIVE', label: 'POSITIVE ✓' },
-      { group: 'status', target: 'NEUTRAL', label: 'NEUTRAL O' },
-      { group: 'status', target: 'NEGATIVE', label: 'NEGATIVE ✕' },
     ];
     overlay.innerHTML =
       '<div class="gamepad-settings-card" role="dialog" aria-modal="true"><header><b>Controller: ' +
@@ -512,7 +490,7 @@
       (activeGamepad ? '● Connected' : '○ Not connected') +
       ' · Mapping: ' +
       escapeMarkup(activeGamepad ? activeGamepad.mapping : config.mapping) +
-      '</p><p>FOCUS only · D-pad / sticks: move · L1 R1 L2 R2: validate · □: back</p><div class="gamepad-settings-grid">' +
+      '</p><p>FOCUS only · D-pad / sticks: move · L1 R1 L2 R2: validate · □: back · same at the status step</p><div class="gamepad-settings-grid">' +
       bindingRows
         .map(function (row) {
           var input = binding(row.group, row.target);

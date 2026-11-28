@@ -543,23 +543,34 @@
       '</div>'
     );
   }
-  function resultGrid(flow) {
-    var enabled = !!(state.author && state.action) && !state.pending && Date.now() >= state.lockedUntil;
+  // FOCUS status buttons. With the fixed player layout and a controller connected, Point moves to the center and
+  // gets the controller cursor by default; Continue moves to the left (UI-CAPTURE-22).
+  function focusStatusSwapped() {
+    return prefs.runtimeFocusLayout === 'fixed' && padConnected();
+  }
+  function resultGrid() {
+    var enabled = !!(state.author && state.action) && !state.pending && Date.now() >= state.lockedUntil,
+      swapped = focusStatusSwapped(),
+      order = swapped ? ['neutral', 'point', 'error'] : ['point', 'neutral', 'error'];
     return (
       '<div class="runtime-result-grid">' +
-      RESULTS.map(function (r) {
-        return (
-          '<button type="button" class="runtime-result ' +
-          r.css +
-          '" data-runtime-result="' +
-          r.id +
-          '"' +
-          (enabled ? '' : ' disabled') +
-          '>' +
-          esc(r.label) +
-          '</button>'
-        );
-      }).join('') +
+      order
+        .map(resultMeta)
+        .map(function (r) {
+          return (
+            '<button type="button" class="runtime-result ' +
+            r.css +
+            '" data-runtime-result="' +
+            r.id +
+            '"' +
+            (swapped && r.id === 'point' ? ' data-pad-default' : '') +
+            (enabled ? '' : ' disabled') +
+            '>' +
+            esc(r.label) +
+            '</button>'
+          );
+        })
+        .join('') +
       '</div><p class="runtime-immediate">' +
       esc(t('runtime.immediate')) +
       '</p>'
@@ -576,7 +587,7 @@
       content = playerStep
         ? plainPlayers()
         : '<div class="runtime-panel">' +
-          (resultStep ? resultGrid(false) : actionGrid(false, FOCUS_ACTION_ORDER)) +
+          (resultStep ? resultGrid() : actionGrid(false, FOCUS_ACTION_ORDER)) +
           '</div>';
     return (
       '<section class="runtime-stage runtime-focus-stage' +
@@ -839,7 +850,7 @@
         '<p class="runtime-pad-status" role="status"><b>🎮 ' +
         esc(t('runtime.padConnected')) +
         '</b><span>' +
-        esc(t(state.stage === 'result' ? 'runtime.padHintStatus' : 'runtime.padHintSelect')) +
+        esc(t('runtime.padHint')) +
         '</span></p>'
       );
     return (
@@ -1669,34 +1680,40 @@
     }
   });
   // ---- Physical gamepad (js/gamepad-input.js): only FOCUS supports it (UI-CAPTURE-21).
-  // A cursor (.runtime-pad-target) marks the player or action the controller points at; moves follow the on-screen
-  // layout (nearest button in the pressed direction), so they work in portrait and landscape. The status step is
-  // answered with the status buttons of the controller.
+  // A cursor (.runtime-pad-target) marks the player, action or status the controller points at, at every step;
+  // moves follow the on-screen layout (nearest button in the pressed direction), so they work in portrait and
+  // landscape.
   var padTarget = null,
     padStage = null;
   function padConnected() {
     return !!(window.VolleyGamepad && window.VolleyGamepad.GamepadManager.getState().connected);
   }
+  // The enabled buttons of the current FOCUS step: players, actions or statuses.
   function padCandidates() {
-    if (state.mode !== 'FOCUS' || state.stage === 'result') return [];
+    if (state.mode !== 'FOCUS') return [];
     var stage = document.querySelector('#runtimeInputRoot .runtime-focus-stage');
     if (!stage) return [];
     return Array.prototype.slice
-      .call(stage.querySelectorAll('[data-runtime-author], [data-runtime-action]'))
+      .call(stage.querySelectorAll('[data-runtime-author], [data-runtime-action], [data-runtime-result]'))
       .filter(function (button) {
         return !button.disabled;
       });
   }
   function padKey(button) {
-    return button.hasAttribute('data-runtime-author')
-      ? 'author:' + button.dataset.runtimeAuthor
-      : 'action:' + button.dataset.runtimeAction;
+    if (button.hasAttribute('data-runtime-author')) return 'author:' + button.dataset.runtimeAuthor;
+    if (button.hasAttribute('data-runtime-action')) return 'action:' + button.dataset.runtimeAction;
+    return 'result:' + button.dataset.runtimeResult;
   }
   function padCurrent(candidates) {
     for (var i = 0; i < candidates.length; i++) if (padKey(candidates[i]) === padTarget) return candidates[i];
-    // Default: the button marked for it (the middle blocker in the fixed layout), else the first one.
+    // Default: a button marked data-pad-default (the middle blocker, and Point at the status step, in the fixed
+    // layout); else Attack (the center button) at the action step and Continue at the status step (an unintended
+    // validation never changes the score); else the first button.
     for (var j = 0; j < candidates.length; j++)
       if (candidates[j].hasAttribute('data-pad-default')) return candidates[j];
+    for (var k = 0; k < candidates.length; k++)
+      if (candidates[k].dataset.runtimeAction === 'attack' || candidates[k].dataset.runtimeResult === 'neutral')
+        return candidates[k];
     return candidates[0] || null;
   }
   function markPad() {
@@ -1714,6 +1731,7 @@
     current.classList.add('runtime-pad-target');
   }
   function padMove(dx, dy) {
+    if (padCard) return false;
     var candidates = padCandidates(),
       current = padCurrent(candidates);
     if (!current) return false;
@@ -1742,20 +1760,93 @@
     markPad();
     return true;
   }
+  // Picks the pointed button; a status is recorded with the controller as input source and confirmed by a
+  // full-screen check card (player, action, status) for PAD_CARD_MS. While the card is shown, BACK (✕) cancels the
+  // record and returns to the status step with the same player and action; VALIDATE closes the card at once.
+  var PAD_CARD_MS = 2000,
+    padCard = null,
+    padCardTimer = null;
   function padActivate() {
+    if (padCard) {
+      hidePadCard();
+      return true;
+    }
     var current = padCurrent(padCandidates());
     if (!current) return false;
-    current.click();
+    if (!current.hasAttribute('data-runtime-result')) {
+      current.click();
+      return true;
+    }
+    var record = { author: state.author, action: state.action, result: current.dataset.runtimeResult },
+      before = events().length;
+    commit(record.result, 'gamepad');
+    if (events().length > before) showPadCard(record);
     return true;
   }
-  function padResult(resultId) {
-    if (state.mode !== 'FOCUS' || state.stage !== 'result') return false;
-    var button = document.querySelector('#runtimeInputRoot [data-runtime-result="' + resultId + '"]');
-    if (!button || button.disabled) return false;
-    commit(resultId, 'gamepad');
-    return true;
+  function padCardElement() {
+    var card = document.getElementById('runtimePadCard');
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'runtimePadCard';
+      card.className = 'runtime-pad-card';
+      card.hidden = true;
+      card.setAttribute('role', 'status');
+      card.setAttribute('aria-live', 'assertive');
+      card.addEventListener('click', hidePadCard);
+      document.body.appendChild(card);
+    }
+    return card;
+  }
+  function showPadCard(record) {
+    var p = record.author === 'A' ? null : player(record.author),
+      a = actionMeta(record.action),
+      r = resultMeta(record.result),
+      card = padCardElement();
+    padCard = record;
+    card.className = 'runtime-pad-card ' + r.css;
+    card.style.setProperty('--pad-card-ms', PAD_CARD_MS + 'ms');
+    card.innerHTML =
+      '<div class="runtime-pad-card-body"><small>' +
+      esc(t('runtime.padCardTitle')) +
+      '</small><b class="runtime-pad-card-player">' +
+      esc(record.author === 'A' ? 'A' : '#' + record.author) +
+      '</b><span class="runtime-pad-card-role">' +
+      esc(p ? ROLE_LABEL[role(p)] || String(role(p) || '').toUpperCase() : t('runtime.opponent')) +
+      '</span><span class="runtime-pad-card-action">' +
+      esc(a ? a.label : '—') +
+      '</span><span class="runtime-pad-card-status">' +
+      esc(r.label) +
+      '</span><span class="runtime-pad-card-hint">' +
+      esc(t('runtime.padCardCancel')) +
+      '</span><i class="runtime-pad-card-progress" aria-hidden="true"></i></div>';
+    card.hidden = false;
+    clearTimeout(padCardTimer);
+    padCardTimer = setTimeout(hidePadCard, PAD_CARD_MS);
+  }
+  function hidePadCard() {
+    clearTimeout(padCardTimer);
+    padCard = null;
+    var card = document.getElementById('runtimePadCard');
+    if (card) card.hidden = true;
+  }
+  // ✕ on the check card: the record is deleted and the status step comes back with the same player and action.
+  function cancelPadCard() {
+    var record = padCard;
+    hidePadCard();
+    if (!record || typeof VC.deleteLastAction !== 'function' || !VC.deleteLastAction()) return;
+    state.author = record.author;
+    state.action = record.action;
+    state.stage = 'result';
+    state.error = '';
+    state.lockedUntil = 0;
+    state.feedback = t('runtime.undone');
+    render();
   }
   function padBack() {
+    if (padCard) {
+      cancelPadCard();
+      return true;
+    }
     if (state.mode !== 'FOCUS') return false;
     if (state.stage === 'result') goBack();
     else if (state.stage === 'action') changePlayer();
@@ -1788,7 +1879,6 @@
     // Physical gamepad, FOCUS only: each returns false when nothing was done.
     padMove: padMove,
     padActivate: padActivate,
-    padResult: padResult,
     padBack: padBack,
     // Renders again (gamepad connected or disconnected).
     refresh: render,

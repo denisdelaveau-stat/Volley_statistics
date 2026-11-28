@@ -35,7 +35,7 @@ def test_gamepad_setup_is_opened_from_settings_not_from_capture(browser):
     assert button.count() == 1
     button.click()
     assert page.locator('#gamepadSettings').is_visible()
-    assert page.locator('[data-gamepad-change]').count() == 6
+    assert page.locator('[data-gamepad-change]').count() == 3  # VALIDATE, BACK, UNDO
     # No separate controller capture screen any more: the controller drives FOCUS (UI-CAPTURE-21).
     assert page.locator('[data-gamepad-capture]').count() == 0
     assert errors == []
@@ -1231,8 +1231,10 @@ CONNECT_PAD = """() => {
 
 def pad_target(page):
     return page.evaluate(
-        "() => { const t = document.querySelector('.runtime-pad-target');"
-        " return t ? (t.dataset.runtimeAuthor ? 'author:' + t.dataset.runtimeAuthor : 'action:' + t.dataset.runtimeAction) : null; }"
+        "() => { const t = document.querySelector('.runtime-pad-target'); if (!t) return null;"
+        " if (t.dataset.runtimeAuthor) return 'author:' + t.dataset.runtimeAuthor;"
+        " if (t.dataset.runtimeAction) return 'action:' + t.dataset.runtimeAction;"
+        " return 'result:' + t.dataset.runtimeResult; }"
     )
 
 
@@ -1279,17 +1281,25 @@ def test_physical_controller_drives_the_focus_steps(browser):
         press(page, 15)
     press(page, 5)
 
-    # Step 2: move to Attack (right of Service, then down), validate.
-    assert pad_target(page) == "action:service"
-    press(page, 15)
+    # Step 2: the cursor starts on Attack, the center button; moving away and back works; ○ validates.
+    assert pad_target(page) == "action:attack"
+    press(page, 12)
+    assert pad_target(page) == "action:block"
     press(page, 13)
     assert pad_target(page) == "action:attack"
-    press(page, 5)
+    press(page, 1)
     assert page.evaluate("VLRuntimeInput.getState().stage") == "result"
-    assert "Point" in page.locator(".runtime-pad-status").inner_text()
 
-    # Step 3: △ records Point with the controller as input source.
-    press(page, 3)
+    # Step 3, driven the same way: the cursor starts on Continue; ✕ goes back to the actions.
+    assert pad_target(page) == "result:neutral"
+    press(page, 0)
+    assert page.evaluate("VLRuntimeInput.getState().stage") == "action"
+    press(page, 1)
+    assert pad_target(page) == "result:neutral"
+    # Left to Point, then ○ records it with the controller as input source.
+    press(page, 14)
+    assert pad_target(page) == "result:point"
+    press(page, 1)
     saved = events(page)[-1]
     assert saved["actionCode"] == "ATTACK"
     assert saved["status"] == "POSITIVE"
@@ -1332,15 +1342,21 @@ def test_controller_both_sticks_move_and_shoulder_buttons_validate(browser):
     assert page.evaluate(
         "VolleyGamepad.GamepadBindings.getConfig().bindings.find(b => b.target === 'BACK').input.index"
     ) == 0
+    assert page.evaluate(
+        "VolleyGamepad.GamepadBindings.getConfig().bindings.find(b => b.target === 'VALIDATE').input.index"
+    ) == 1
     # Every shoulder button validates: R2 picks the player, L1 picks the action.
     chosen = pad_target(page).split(":")[1]
     press(page, 7)
     assert page.evaluate("VLRuntimeInput.getState()")["author"] == chosen
     press(page, 4)
     assert page.evaluate("VLRuntimeInput.getState().stage") == "result"
-    for index in (5, 6):  # R1 and L2 do nothing at the status step
-        press(page, index)
-    assert events(page) == []
+    # At the status step a shoulder button validates too: L2 records the pointed status (Continue by default).
+    press(page, 6)
+    saved = events(page)
+    assert len(saved) == 1
+    assert saved[0]["status"] == "NEUTRAL"
+    assert saved[0]["inputSource"] == "gamepad"
     assert errors == []
     page.close()
 
@@ -1352,7 +1368,7 @@ def test_physical_controller_is_ignored_outside_focus_and_offers_to_switch(brows
     assert page.locator(".runtime-pad-status").count() == 0
     notice = page.locator(".runtime-pad-notice")
     assert notice.is_visible() and "seule la saisie FOCUS" in notice.inner_text()
-    for index in (0, 3, 13, 15):
+    for index in (0, 1, 3, 5, 13, 15):
         press(page, index)
     assert page.evaluate("VLRuntimeInput.getState()")["author"] is None
     assert page.evaluate("VLRuntimeInput.getState()")["action"] is None
@@ -1434,5 +1450,74 @@ def test_focus_fixed_layout_without_libero_puts_second_middle_bottom_left(browse
     assert order == ["3", "4", "7"]  # the front-row middle stays in the center
     _, order2 = rows_of(tiles, ["2", "1", "5"])
     assert order2 == ["2", "1", "5"]  # the back-row middle takes the libero slot
+    assert errors == []
+    page.close()
+
+
+def result_order(page):
+    return page.evaluate(
+        "() => [...document.querySelectorAll('.runtime-result-grid [data-runtime-result]')]"
+        ".sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)"
+        ".map(b => b.dataset.runtimeResult)"
+    )
+
+
+def test_fixed_layout_with_controller_puts_point_in_the_center_of_the_status_step(browser):
+    page, errors = open_runtime(browser, "FOCUS", {"width": 390, "height": 844})
+    # Without a controller the status order is unchanged, even in the fixed layout.
+    choose_focus_layout(page, "fixed")
+    page.locator('[data-runtime-author="3"]').click()
+    page.locator('[data-runtime-action="attack"]').click()
+    assert result_order(page) == ["point", "neutral", "error"]
+    page.evaluate(CONNECT_PAD)
+    page.wait_for_timeout(60)
+    # Fixed layout + controller: Continue left, Point center with the cursor, Error right.
+    assert result_order(page) == ["neutral", "point", "error"]
+    assert pad_target(page) == "result:point"
+    press(page, 5)
+    saved = events(page)[-1]
+    assert saved["status"] == "POSITIVE" and saved["inputSource"] == "gamepad"
+    # Rotation layout + controller: the usual order, the cursor on Continue.
+    press(page, 5)  # closes the check card at once
+    page.wait_for_timeout(520)
+    choose_focus_layout(page, "rotation")
+    press(page, 5)  # player under the cursor
+    press(page, 5)  # Attack, the default action
+    assert result_order(page) == ["point", "neutral", "error"]
+    assert pad_target(page) == "result:neutral"
+    assert errors == []
+    page.close()
+
+
+def test_controller_record_shows_a_check_card_that_cross_cancels(browser):
+    page, errors = open_runtime(browser, "FOCUS", {"width": 390, "height": 844})
+    page.evaluate(CONNECT_PAD)
+    page.wait_for_timeout(60)
+    while pad_target(page) != "author:3":
+        press(page, 15)
+    press(page, 5)  # player 3
+    press(page, 5)  # Attack (default)
+    press(page, 14)  # Continue -> Point
+    press(page, 5)
+    card = page.locator("#runtimePadCard")
+    assert card.is_visible()
+    text = card.inner_text()
+    assert "#3" in text and "ATTAQUE" in text.upper() and "POSITIF" in text.upper()
+    assert len(events(page)) == 1
+
+    # ✕ on the card: the record is cancelled and the status step comes back with #3 and Attack.
+    press(page, 0)
+    assert card.is_hidden()
+    assert events(page) == []
+    state = page.evaluate("VLRuntimeInput.getState()")
+    assert (state["author"], state["action"], state["stage"]) == ("3", "attack", "result")
+    assert page.locator('[data-runtime-result="neutral"]').is_enabled()
+
+    # A new record: the card closes by itself after 2 seconds and the record stays.
+    press(page, 5)  # Continue (cursor default)
+    assert card.is_visible()
+    page.wait_for_timeout(2150)
+    assert card.is_hidden()
+    assert len(events(page)) == 1 and events(page)[0]["status"] == "NEUTRAL"
     assert errors == []
     page.close()

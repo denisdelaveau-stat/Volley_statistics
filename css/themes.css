@@ -513,6 +513,24 @@ html[data-theme] .runtime-pad-notice button {
   color: var(--th-accent-ink);
 }
 
+html[data-theme] .runtime-pad-card {
+  background: color-mix(in srgb, var(--th-bg) 94%, transparent);
+  color: var(--th-text);
+}
+html[data-theme] .runtime-pad-card-body {
+  border-color: var(--th-line);
+  background: var(--th-surface);
+  box-shadow: var(--th-shadow);
+}
+html[data-theme] .runtime-pad-card small,
+html[data-theme] .runtime-pad-card-role,
+html[data-theme] .runtime-pad-card-hint {
+  color: var(--th-muted);
+}
+html[data-theme] .runtime-pad-card-status {
+  color: #fff;
+}
+
 /* ------------------------------------------------------------------ Ciment: stronger keys */
 html[data-theme='cement'] .runtime-player,
 html[data-theme='cement'] .runtime-matrix-player,
