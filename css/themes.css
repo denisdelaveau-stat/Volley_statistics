@@ -1,0 +1,516 @@
+/* VolleyLive themes: Carbone (dark) and Ciment (light). The default theme "Nuit" is the base stylesheets themselves;
+   these rules apply only under html[data-theme] (set by js/shared-theme.js from Settings).
+   Scope: Home, Settings and the capture screen (four input modes). Role colors (setter yellow, outside rose, middle
+   green, opposite blue, libero grey) and status colors (green / grey / red) keep their meaning in every theme.
+   Spec: docs/specs/SYS-DESIGN.md (themes). Loaded after every other stylesheet of index.html. */
+
+/* ------------------------------------------------------------------ tokens */
+html[data-theme='carbon'] {
+  --th-bg: #0a0b0d;
+  --th-bg-glow: #1a1d22;
+  --th-surface: #14161a;
+  --th-surface-2: #1b1e23;
+  --th-surface-3: #24282e;
+  --th-line: #2b2f36;
+  --th-line-strong: #3b4048;
+  --th-text: #f2f3f5;
+  --th-muted: #9aa1ab;
+  --th-faint: #6b727c;
+  --th-accent: #c8a96a;
+  --th-accent-ink: #15120b;
+  --th-score-box: #000000;
+  --th-score-ink: #f2f3f5;
+  --th-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 30px rgba(0, 0, 0, 0.45);
+  --th-key-shadow: none;
+  --th-opponent: #000000;
+  --th-opponent-line: #4a505a;
+  --th-sec-players: rgba(88, 178, 123, 0.08);
+  --th-sec-players-line: rgba(88, 178, 123, 0.38);
+  --th-sec-actions: rgba(91, 155, 213, 0.07);
+  --th-sec-actions-line: rgba(91, 155, 213, 0.34);
+  --th-sec-status: rgba(200, 169, 106, 0.08);
+  --th-sec-status-line: rgba(200, 169, 106, 0.42);
+
+  /* roles: dark tinted keys, colored edge and number */
+  --role-opp: #5b9bd5;
+  --role-opp-surface: #172331;
+  --role-opp-text: #a9cff0;
+  --role-setter: #d6b04a;
+  --role-setter-surface: #2a2414;
+  --role-setter-text: #ecd58e;
+  --role-oh: #d66a76;
+  --role-oh-surface: #2e1a1d;
+  --role-oh-text: #f0aeb5;
+  --role-mb: #58b27b;
+  --role-mb-surface: #16281e;
+  --role-mb-text: #a6dfbb;
+  --role-libero: #8c939c;
+  --role-libero-surface: #22252a;
+  --role-libero-text: #d0d4da;
+
+  --rt-action-service-surface: #172331;
+  --rt-action-reception-surface: #1d3045;
+  --rt-action-block-surface: #2e1a1d;
+  --rt-action-attack-surface: #3d2026;
+  --rt-action-set-surface: #16281e;
+  --rt-action-defense-surface: #1c3527;
+  --rt-action-freeball-surface: #2a2414;
+
+  --rt-status-positive: linear-gradient(#2a9d5c, #1f804a);
+  --rt-status-neutral: linear-gradient(#3e444d, #30353c);
+  --rt-status-error: linear-gradient(#c8444c, #a8333b);
+  --rt-status-border: rgba(255, 255, 255, 0.14);
+  --rt-cyan: var(--th-accent);
+  color-scheme: dark;
+}
+
+html[data-theme='cement'] {
+  --th-bg: #dde1e6;
+  --th-bg-glow: #e8ebef;
+  --th-surface: #eceff2;
+  --th-surface-2: #e3e7eb;
+  --th-surface-3: #d6dbe1;
+  --th-line: #c9cfd6;
+  --th-line-strong: #b5bcc5;
+  --th-text: #121519;
+  --th-muted: #5b6470;
+  --th-faint: #7d848e;
+  --th-accent: #1f4fd1;
+  --th-accent-ink: #ffffff;
+  --th-score-box: #121519;
+  --th-score-ink: #ffffff;
+  --th-shadow: 0 1px 2px rgba(18, 21, 25, 0.06), 0 8px 24px rgba(18, 21, 25, 0.06);
+  --th-key-shadow: 0 1px 2px rgba(18, 21, 25, 0.12);
+  --th-opponent: #121519;
+  --th-opponent-line: #121519;
+  --th-sec-players: #e3ebe6;
+  --th-sec-players-line: rgba(47, 158, 91, 0.45);
+  --th-sec-actions: #e2e8ef;
+  --th-sec-actions-line: rgba(47, 127, 204, 0.42);
+  --th-sec-status: #e4e6f0;
+  --th-sec-status-line: rgba(31, 79, 209, 0.38);
+
+  /* roles: saturated keys that stand out from the cement background */
+  --role-opp: #2f7fcc;
+  --role-opp-surface: #b7d6f2;
+  --role-opp-text: #072c4d;
+  --role-setter: #c99a12;
+  --role-setter-surface: #f5d877;
+  --role-setter-text: #3d2d00;
+  --role-oh: #d24b5b;
+  --role-oh-surface: #f4b3bc;
+  --role-oh-text: #4d0f19;
+  --role-mb: #2f9e5b;
+  --role-mb-surface: #ade0bf;
+  --role-mb-text: #0b3a1f;
+  --role-libero: #7b838d;
+  --role-libero-surface: #cfd4da;
+  --role-libero-text: #1f252c;
+
+  --rt-action-service-surface: #b7d6f2;
+  --rt-action-reception-surface: #8bbde9;
+  --rt-action-block-surface: #f4b3bc;
+  --rt-action-attack-surface: #ec8e9b;
+  --rt-action-set-surface: #ade0bf;
+  --rt-action-defense-surface: #80cc9c;
+  --rt-action-freeball-surface: #f5d877;
+
+  --rt-status-positive: linear-gradient(#1fa453, #168a44);
+  --rt-status-neutral: linear-gradient(#6b7480, #58616c);
+  --rt-status-error: linear-gradient(#e0434b, #c7333b);
+  --rt-status-border: rgba(18, 21, 25, 0.08);
+  --rt-cyan: var(--th-accent);
+  color-scheme: light;
+}
+
+/* ------------------------------------------------------------------ Home */
+html[data-theme] #homeScreen {
+  background: radial-gradient(120% 70% at 50% 0%, var(--th-bg-glow) 0%, var(--th-bg) 60%) !important;
+  color: var(--th-text);
+}
+html[data-theme] #homeScreen::before {
+  display: none;
+}
+html[data-theme] .home-brand {
+  text-shadow: none;
+}
+html[data-theme] .home-brand h1 {
+  color: var(--th-text);
+}
+html[data-theme] .home-brand h1 span {
+  color: var(--th-accent);
+}
+html[data-theme] .home-brand p {
+  color: var(--th-muted);
+}
+html[data-theme] .home-zone-card,
+html[data-theme] .home-zone-card.home-zone-insights {
+  border: 1px solid var(--th-line) !important;
+  background: var(--th-surface) !important;
+  color: var(--th-text) !important;
+  box-shadow: var(--th-shadow) !important;
+}
+html[data-theme] .home-zone-card.home-zone-setup {
+  border-top: 3px solid var(--th-accent) !important;
+}
+html[data-theme] .home-zone-card.home-zone-insights {
+  border-top: 3px solid var(--th-line-strong) !important;
+}
+html[data-theme] .home-zone-icon {
+  border-color: var(--th-line);
+  background: var(--th-surface-2);
+  color: var(--th-accent);
+}
+html[data-theme] .home-zone-insights .home-zone-icon {
+  color: var(--th-muted);
+}
+html[data-theme] .home-zone-kicker,
+html[data-theme] .home-zone-insights .home-zone-kicker {
+  border-color: var(--th-line-strong);
+  color: var(--th-muted);
+}
+html[data-theme] .home-zone-setup .home-zone-kicker {
+  border-color: var(--th-accent);
+  color: var(--th-accent);
+}
+html[data-theme] .home-zone-copy small {
+  color: var(--th-muted);
+}
+html[data-theme] .home-menu-card,
+html[data-theme] #homeScreen .home-settings {
+  border: 1px solid var(--th-line) !important;
+  background: var(--th-surface) !important;
+  color: var(--th-text) !important;
+  box-shadow: var(--th-shadow) !important;
+}
+html[data-theme] .home-menu-card .home-menu-icon {
+  border-color: var(--th-line) !important;
+  background: var(--th-surface-2) !important;
+  color: var(--th-text) !important;
+}
+html[data-theme] .home-menu-card small {
+  color: var(--th-muted) !important;
+}
+html[data-theme] .home-menu-card .home-chevron,
+html[data-theme] .home-zone-card .home-chevron {
+  color: var(--th-faint) !important;
+}
+html[data-theme] .home-version {
+  color: var(--th-faint);
+}
+
+/* ------------------------------------------------------------------ Settings */
+html[data-theme] #settingsScreen {
+  background: var(--th-bg);
+  color: var(--th-text);
+}
+html[data-theme] #settingsScreen .screen-sub,
+html[data-theme] #settingsScreen .field-label,
+html[data-theme] #settingsScreen .su-hint {
+  color: var(--th-muted);
+}
+html[data-theme] #settingsScreen .su-card {
+  border-color: var(--th-line);
+  background: var(--th-surface);
+  box-shadow: var(--th-shadow);
+}
+html[data-theme] #settingsScreen .su-btn {
+  border-color: var(--th-line-strong);
+  background: var(--th-surface-2);
+  color: var(--th-text);
+}
+html[data-theme] #settingsScreen .su-btn.sel,
+html[data-theme] #settingsScreen .su-format .su-btn.sel {
+  border-color: var(--th-accent);
+  background: var(--th-accent);
+  color: var(--th-accent-ink);
+}
+html[data-theme] #settingsScreen .su-link {
+  color: var(--th-accent);
+}
+html[data-theme] #settingsScreen .su-matrix {
+  color: var(--th-text);
+}
+html[data-theme] #settingsScreen .su-matrix th,
+html[data-theme] #settingsScreen .su-matrix td {
+  border-bottom-color: var(--th-line);
+}
+html[data-theme] #settingsScreen .su-matrix thead th,
+html[data-theme] #settingsScreen .su-matrix-all td small {
+  color: var(--th-muted);
+}
+html[data-theme] #settingsScreen .su-matrix td.best {
+  background: color-mix(in srgb, #2f9e5b 22%, var(--th-surface));
+  color: var(--th-text);
+}
+html[data-theme] #settingsScreen .su-matrix-all tr.current th,
+html[data-theme] #settingsScreen .su-matrix-all tr.current td {
+  background: var(--th-surface-2);
+}
+html[data-theme] #settingsScreen .btn-back {
+  border: 1px solid var(--th-line-strong);
+  background: var(--th-surface);
+  color: var(--th-text);
+}
+html[data-theme] #settingsScreen .btn-save {
+  background: var(--th-accent);
+  color: var(--th-accent-ink);
+}
+
+/* ------------------------------------------------------------------ Capture: frame */
+html[data-theme].runtime-capture-active body {
+  background: radial-gradient(120% 60% at 50% 0%, var(--th-bg-glow) 0%, var(--th-bg) 55%);
+  color: var(--th-text);
+}
+html[data-theme].runtime-capture-active #capturePanel {
+  color: var(--th-text);
+}
+html[data-theme].runtime-capture-active #capturePanel > .capture-head {
+  border-bottom: 1px solid var(--th-line);
+  background: color-mix(in srgb, var(--th-surface) 94%, transparent);
+  box-shadow: none;
+  backdrop-filter: blur(10px);
+}
+html[data-theme] .runtime-brand {
+  color: var(--th-text);
+}
+html[data-theme] .runtime-brand-ball {
+  border-color: var(--th-accent);
+  color: var(--th-accent);
+}
+html[data-theme] .runtime-brand::after {
+  border-color: var(--th-line-strong) !important;
+  color: var(--th-muted);
+}
+html[data-theme] .runtime-set {
+  color: var(--th-muted);
+}
+html[data-theme] .runtime-options-button,
+html[data-theme] .gamepad-indicator {
+  border: 1px solid var(--th-line);
+  background: var(--th-surface-2);
+  color: var(--th-text);
+}
+html[data-theme] .board .digit-box,
+html[data-theme] .board.lead .digit-box,
+html[data-theme] .board.trail .digit-box,
+html[data-theme] .board.tie .digit-box {
+  border-color: var(--th-line-strong) !important;
+  background: var(--th-score-box) !important;
+  color: var(--th-score-ink) !important;
+  box-shadow: none !important;
+}
+html[data-theme] .board .set-badge {
+  border-color: var(--th-line) !important;
+  background: var(--th-surface-3) !important;
+  color: var(--th-text) !important;
+}
+html[data-theme] .runtime-mode-tabs {
+  border: 1px solid var(--th-line);
+  background: var(--th-surface);
+  box-shadow: var(--th-shadow);
+}
+html[data-theme] .runtime-mode-tabs button {
+  color: var(--th-muted);
+}
+html[data-theme] .runtime-mode-tabs button.active {
+  background: var(--th-accent);
+  color: var(--th-accent-ink);
+  box-shadow: none;
+}
+html[data-theme] .runtime-footer {
+  border-color: var(--th-line) !important;
+  background: transparent !important;
+  color: var(--th-muted);
+}
+html[data-theme] .runtime-last b {
+  color: var(--th-text);
+}
+html[data-theme] .runtime-undo,
+html[data-theme] .runtime-sub-open,
+html[data-theme] .gamepad-inline-tool,
+html[data-theme][data-runtime-mode='FLOW'] .runtime-footer .runtime-sub-open,
+html[data-theme][data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
+  border: 1px solid var(--th-line-strong) !important;
+  background: var(--th-surface) !important;
+  color: var(--th-text) !important;
+  box-shadow: none;
+}
+html[data-theme] .stats-toggle {
+  border: 1px solid var(--th-line) !important;
+  background: var(--th-surface) !important;
+  color: var(--th-text) !important;
+}
+html[data-theme] .runtime-flow-last,
+html[data-theme] .gamepad-inline-last-action {
+  color: var(--th-muted);
+}
+
+/* ------------------------------------------------------------------ Capture: FOCUS */
+html[data-theme] .runtime-panel,
+html[data-theme] .runtime-panel.is-focus {
+  border: 1px solid var(--th-line);
+  background: var(--th-surface);
+  box-shadow: var(--th-shadow);
+}
+html[data-theme] .runtime-author-chip span {
+  border-color: var(--th-line-strong);
+  background: var(--th-surface-2);
+  color: var(--th-text);
+}
+html[data-theme] .runtime-inline-tools button {
+  border: 1px solid var(--th-line-strong);
+  background: var(--th-surface);
+  color: var(--th-text);
+}
+html[data-theme] .runtime-player {
+  border-width: 1px;
+  border-top-width: 4px;
+}
+html[data-theme] .runtime-player .number,
+html[data-theme] .runtime-matrix-player b,
+html[data-theme] .runtime-flow-player b {
+  color: var(--role-text);
+}
+html[data-theme] .runtime-opponent-tile,
+html[data-theme] .runtime-matrix-opponent,
+html[data-theme] .runtime-flow-opponent {
+  border-color: var(--th-opponent-line) !important;
+  background: var(--th-opponent) !important;
+  color: #fff !important;
+}
+html[data-theme] .runtime-result {
+  border: 1px solid var(--rt-status-border);
+}
+
+/* ------------------------------------------------------------------ Capture: BOARD */
+html[data-theme] .runtime-matrix-section {
+  border: 1px solid var(--th-line);
+  box-shadow: var(--th-shadow);
+}
+html[data-theme] .runtime-matrix-player-section {
+  border-color: var(--th-sec-players-line);
+  background: var(--th-sec-players);
+}
+html[data-theme] .runtime-matrix-action-section {
+  border-color: var(--th-sec-actions-line);
+  background: var(--th-sec-actions);
+}
+html[data-theme] .runtime-matrix-status-section {
+  border-color: var(--th-sec-status-line);
+  background: var(--th-sec-status);
+}
+html[data-theme] .runtime-matrix-player,
+html[data-theme] .runtime-matrix-action {
+  border-width: 1px;
+}
+html[data-theme] .runtime-matrix-status {
+  border: 1px solid var(--rt-status-border) !important;
+  color: #fff;
+}
+html[data-theme] .runtime-matrix-opponent.selected {
+  border-color: var(--th-accent) !important;
+}
+
+/* ------------------------------------------------------------------ Capture: POKER */
+html[data-theme] .runtime-flow-actions {
+  background: var(--th-sec-actions);
+  box-shadow:
+    inset 0 0 0 1px var(--th-sec-actions-line),
+    var(--th-shadow);
+}
+html[data-theme] .runtime-flow-action-grid {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html[data-theme] .runtime-flow-action-grid::before {
+  background: var(--th-sec-status);
+  box-shadow: inset 0 0 0 1px var(--th-sec-status-line);
+}
+html[data-theme] .runtime-flow-action,
+html[data-theme] .runtime-flow-player {
+  border-width: 1px;
+}
+html[data-theme] .runtime-flow-status {
+  border: 1px solid var(--rt-status-border) !important;
+}
+html[data-theme] .runtime-flow-status.positive {
+  background: var(--rt-status-positive) !important;
+}
+html[data-theme] .runtime-flow-status.neutral {
+  background: var(--rt-status-neutral) !important;
+}
+html[data-theme] .runtime-flow-status.error {
+  background: var(--rt-status-error) !important;
+}
+html[data-theme] .runtime-flow-players {
+  border-color: var(--th-sec-players-line);
+  background: var(--th-sec-players);
+  box-shadow: var(--th-shadow);
+}
+html[data-theme] .runtime-flow-action.selected {
+  border-color: var(--th-accent) !important;
+  outline-color: var(--th-text);
+}
+html[data-theme] .runtime-flow-player.selected,
+html[data-theme] .runtime-flow-player.runtime-flow-opponent.selected {
+  outline-color: var(--th-text);
+  box-shadow: inset 0 0 0 2px var(--th-accent);
+}
+
+/* ------------------------------------------------------------------ Capture: GAMEPAD */
+html[data-theme] .gamepad-player-circle {
+  border-color: var(--th-sec-players-line);
+  background: var(--th-sec-players);
+}
+html[data-theme] .gamepad-action-circle {
+  border-color: var(--th-sec-actions-line);
+  background: var(--th-sec-actions);
+}
+html[data-theme] .gamepad-player-circle .gamepad-wheel-disc,
+html[data-theme] .gamepad-action-circle .gamepad-wheel-disc {
+  fill: var(--th-surface);
+  stroke: var(--th-line);
+}
+html[data-theme] .gamepad-touch-sector path,
+html[data-theme] .gamepad-touch-center circle {
+  stroke: var(--th-bg);
+}
+html[data-theme] .gamepad-touch-center.gamepad-player-center circle {
+  fill: var(--th-opponent);
+}
+html[data-theme] .gamepad-touch-sector.selected path,
+html[data-theme] .gamepad-touch-center.selected circle {
+  stroke: var(--th-accent);
+  filter: none;
+}
+html[data-theme] .gamepad-inline-layout > .gamepad-inline-status {
+  border-color: var(--th-sec-status-line);
+  background: var(--th-sec-status);
+  box-shadow: var(--th-shadow);
+}
+html[data-theme] .gamepad-inline-status button {
+  border-width: 1px !important;
+  border-color: var(--rt-status-border) !important;
+}
+
+/* ------------------------------------------------------------------ Ciment: stronger keys */
+html[data-theme='cement'] .runtime-player,
+html[data-theme='cement'] .runtime-matrix-player,
+html[data-theme='cement'] .runtime-matrix-action,
+html[data-theme='cement'] .runtime-flow-action,
+html[data-theme='cement'] .runtime-flow-player {
+  border-width: 2px;
+  box-shadow: var(--th-key-shadow);
+}
+html[data-theme='cement'] .runtime-player {
+  border-top-width: 5px;
+}
+html[data-theme='cement'] .runtime-focus-stage .runtime-action {
+  border-width: 2px;
+  border-top-width: 5px;
+  box-shadow: var(--th-key-shadow);
+}
+html[data-theme='cement'] .gamepad-touch-sector path {
+  stroke: var(--th-surface);
+}
