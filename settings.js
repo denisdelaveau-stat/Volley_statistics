@@ -1,5 +1,5 @@
-/* VolleyLive Settings controller: default match format, interface language, gamepad setup and recommended
-   capture orientation per mode (js/orientation-advice.js, js/orientation-matrix.js).
+/* VolleyLive Settings controller: default match format, interface language, visual theme (js/shared-theme.js),
+   gamepad setup and recommended capture orientation per mode (js/orientation-advice.js, js/orientation-matrix.js).
    Spec: docs/specs/UI-HOME.md (Settings) */
 (function () {
   var shell = window.VolleyShell;
@@ -165,6 +165,26 @@
       '</button>'
     );
   }
+  // Visual theme (js/shared-theme.js): applied and stored as soon as it is chosen.
+  function themeCard() {
+    var theme = window.VolleyTheme;
+    if (!theme) return '';
+    return (
+      '<div class="su-card su-theme"><label class="field-label">' +
+      esc(t('settings.theme')) +
+      '</label><div class="su-format">' +
+      theme.THEMES.map(function (id) {
+        return choice(
+          'data-setting-theme',
+          id,
+          theme.current() === id,
+          t('settings.theme.' + id),
+          t('settings.theme.' + id + 'Detail')
+        );
+      }).join('') +
+      '</div></div>'
+    );
+  }
   function renderSettings() {
     var h =
       '<div class="su-card"><label class="field-label">' +
@@ -178,7 +198,9 @@
       i18n.SUPPORTED.map(function (code) {
         return choice('data-setting-language', code, language === code, t('language.' + code));
       }).join('') +
-      '</div></div><div class="su-card"><label class="field-label">' +
+      '</div></div>' +
+      themeCard() +
+      '<div class="su-card"><label class="field-label">' +
       esc(t('settings.gamepad')) +
       '</label><div class="su-format"><button type="button" class="su-btn" data-setting-gamepad>' +
       esc(t('settings.gamepadSetup')) +
@@ -205,8 +227,11 @@
       lang = e.target.closest('[data-setting-language]'),
       gamepad = e.target.closest('[data-setting-gamepad]'),
       orientation = e.target.closest('[data-setting-orientation]'),
-      orientationAll = e.target.closest('[data-setting-orientation-all]');
-    if (orientation) {
+      orientationAll = e.target.closest('[data-setting-orientation-all]'),
+      theme = e.target.closest('[data-setting-theme]');
+    if (theme) {
+      if (window.VolleyTheme.set(theme.dataset.settingTheme)) renderSettings();
+    } else if (orientation) {
       orientationView = orientationView === 'closed' ? 'device' : 'closed';
       renderSettings();
     } else if (orientationAll) {

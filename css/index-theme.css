@@ -2294,6 +2294,10 @@ h2 {
   font-size: 11px;
   opacity: 0.55;
 }
+/* Settings > Theme (settings.js) */
+.su-theme .su-format {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 /* Settings > Recommended capture orientation (settings.js) */
 .su-orientation .su-format {
   grid-template-columns: 1fr;
