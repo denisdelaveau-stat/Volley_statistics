@@ -66,6 +66,25 @@ for (const theme of ['carbon', 'cement']) {
   });
 }
 
+function coachTokens(theme) {
+  const block = CSS.match(new RegExp(`html\\[data-theme='${theme}'\\] \\.coach-app \\{([^}]*)\\}`));
+  assert.ok(block, `coach token block of ${theme}`);
+  const values = {};
+  for (const [, name, value] of block[1].matchAll(/--([\w-]+):\s*([^;]+);/g)) values[name] = value.trim();
+  return values;
+}
+
+for (const theme of ['carbon', 'cement']) {
+  test(`${theme}: Coach View status colours read on its panels (WCAG AA)`, () => {
+    const surface = tokens(theme)['th-surface'];
+    const t = coachTokens(theme);
+    for (const status of ['good', 'watch', 'bad']) {
+      const ratio = contrast(t[`cv-${status}`], surface);
+      assert.ok(ratio >= 4.5, `${theme} ${status}: ${t[`cv-${status}`]} on ${surface} = ${ratio.toFixed(2)}:1`);
+    }
+  });
+}
+
 test('the theme module accepts only night, carbon and cement and stores the choice', () => {
   const stored = {};
   const attributes = {};

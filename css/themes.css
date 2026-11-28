@@ -1,6 +1,6 @@
 /* VolleyLive themes: Carbone (dark) and Ciment (light). The default theme "Nuit" is the base stylesheets themselves;
    these rules apply only under html[data-theme] (set by js/shared-theme.js from Settings).
-   Scope: Home, Settings and the capture screen (four input modes). Role colors (setter yellow, outside rose, middle
+   Scope: Home, Settings, the capture screen (four input modes) and the Coach View. Role colors (setter yellow, outside rose, middle
    green, opposite blue, libero grey) and status colors (green / grey / red) keep their meaning in every theme.
    Spec: docs/specs/SYS-DESIGN.md (themes). Loaded after every other stylesheet of index.html. */
 
@@ -553,4 +553,79 @@ html[data-theme='cement'] .runtime-focus-stage .runtime-action {
 }
 html[data-theme='cement'] .gamepad-touch-sector path {
   stroke: var(--th-surface);
+}
+
+/* ------------------------------------------------------------------ Coach View
+   coach.css writes its colours as var(--cv-<role>, <Nuit colour>): Nuit needs no token, the themes define them here.
+   The orange court of the overview and the role colours keep their own colours. */
+html[data-theme='carbon'] .coach-app {
+  --cv-bg: var(--th-bg);
+  --cv-surface: var(--th-surface);
+  --cv-surface-2: var(--th-surface-3);
+  --cv-panel: var(--th-surface);
+  --cv-line: var(--th-line-strong);
+  --cv-text: var(--th-text);
+  --cv-muted: var(--th-muted);
+  --cv-accent: var(--th-accent);
+  --cv-ink: var(--th-accent-ink);
+  --cv-good: #4cc38a;
+  --cv-watch: #e0b54a;
+  --cv-bad: #e0606a;
+  --cv-watch-surface: #2a2414;
+  --cv-court: var(--th-surface-2);
+  --cv-court-bg: var(--th-bg);
+  --cv-app-bg: radial-gradient(circle at 78% 8%, var(--th-bg-glow), transparent 40%), var(--th-bg);
+  --cv-active: var(--th-accent);
+  --cv-active-ink: var(--th-accent-ink);
+  --cv-active-glow: none;
+  --cv-selected: var(--th-surface-3);
+}
+html[data-theme='cement'] .coach-app {
+  --cv-bg: var(--th-bg);
+  --cv-surface: var(--th-surface);
+  --cv-surface-2: var(--th-surface-3);
+  --cv-panel: var(--th-surface);
+  --cv-line: var(--th-line-strong);
+  --cv-text: var(--th-text);
+  --cv-muted: var(--th-muted);
+  --cv-accent: var(--th-accent);
+  --cv-ink: var(--th-accent-ink);
+  --cv-good: #17763f;
+  --cv-watch: #8a6300;
+  --cv-bad: #c8323c;
+  --cv-watch-surface: #f3e6bf;
+  --cv-court: var(--th-surface-2);
+  --cv-court-bg: var(--th-bg);
+  --cv-app-bg: radial-gradient(circle at 78% 8%, var(--th-bg-glow), transparent 40%), var(--th-bg);
+  --cv-active: var(--th-accent);
+  --cv-active-ink: var(--th-accent-ink);
+  --cv-active-glow: none;
+  --cv-selected: var(--th-surface-3);
+}
+html[data-theme] .coach-app,
+html[data-theme] .coach-app .live-court-view,
+html[data-theme] .coach-app .player-focus-view {
+  --coach-bg: var(--cv-bg);
+  --coach-bg2: var(--cv-surface);
+  --coach-panel: var(--cv-surface);
+  --coach-panel2: var(--cv-surface-2);
+  --coach-line: var(--cv-line);
+  --coach-cyan: var(--cv-accent);
+  --coach-cyan2: var(--cv-accent);
+  --coach-blue: var(--cv-accent);
+  --coach-text: var(--cv-text);
+  --coach-muted: var(--cv-muted);
+  --coach-yellow: var(--cv-watch);
+  --coach-green: var(--cv-good);
+  --coach-red: var(--cv-bad);
+  --coach-ink: var(--cv-ink);
+  --live-bg: var(--cv-bg);
+  --live-panel: var(--cv-surface);
+  --live-panel2: var(--cv-bg);
+  --live-line: var(--cv-line);
+  --live-cyan: var(--cv-accent);
+  --live-good: var(--cv-good);
+  --live-watch: var(--cv-watch);
+  --live-bad: var(--cv-bad);
+  --live-muted: var(--cv-muted);
 }

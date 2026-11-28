@@ -1,9 +1,13 @@
-"""Visual themes (js/shared-theme.js, css/themes.css): chosen in Settings, stored, applied on load to Home, Settings
-and the capture screen; Nuit (default) leaves the base styles untouched."""
+"""Visual themes (js/shared-theme.js, css/themes.css): chosen in Settings, stored, applied on load to Home, Settings,
+the capture screen and the Coach View; Nuit (default) leaves the base styles untouched."""
+import json
+from pathlib import Path
+
 from helpers import APP_URI
 from capture_support import open_runtime
 
 THEME_KEY = "volleyLive.theme.v1"
+MATCH = Path(__file__).resolve().parents[1] / "data" / "As_cannes_vs_Frejus_2026-11-15.capture.v1.json"
 
 
 def open_home(browser):
@@ -84,3 +88,40 @@ def test_unknown_stored_theme_falls_back_to_night(browser):
     assert page.evaluate("VolleyTheme.set('neon')") is False
     assert errors == []
     page.close()
+
+
+def test_themes_restyle_the_coach_view_and_night_keeps_its_colours(browser):
+    expected = {
+        # theme: (page background, active tab background, LIVE COURT good card border)
+        "night": ("rgb(3, 26, 51)", None, "rgb(36, 239, 158)"),
+        "carbon": ("rgb(10, 11, 13)", "rgb(200, 169, 106)", "rgb(76, 195, 138)"),
+        "cement": ("rgb(221, 225, 230)", "rgb(31, 79, 209)", "rgb(23, 118, 63)"),
+    }
+    for theme, (background, active_tab, good_border) in expected.items():
+        page = browser.new_page(viewport={"width": 1180, "height": 820})
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.goto(APP_URI)
+        page.evaluate(
+            "a => { localStorage.clear(); sessionStorage.clear();"
+            " sessionStorage.setItem('volleyAnalysis.replay.v1', JSON.stringify(a.match));"
+            f" if (a.theme !== 'night') localStorage.setItem('{THEME_KEY}', JSON.stringify(a.theme)); }}",
+            {"theme": theme, "match": json.loads(MATCH.read_text(encoding="utf-8"))},
+        )
+        page.reload()
+        page.evaluate("window.VolleyCoach.open()")
+        page.wait_for_timeout(150)
+        app = page.locator(".coach-app")
+        if theme != "night":
+            assert app.evaluate("e => getComputedStyle(e).backgroundColor") == background
+            assert page.locator(".coach-nav button.active").evaluate(
+                "e => getComputedStyle(e).backgroundColor"
+            ) == active_tab
+        else:
+            assert "rgb(2, 24, 47)" in app.evaluate("e => getComputedStyle(e).backgroundImage")
+        page.click('[data-coach-tab="live-court"]')
+        page.wait_for_timeout(150)
+        card = page.locator("[data-live-player].status-good .live-card-main").first
+        assert card.evaluate("e => getComputedStyle(e).borderTopColor") == good_border
+        assert errors == []
+        page.close()
