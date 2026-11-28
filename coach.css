@@ -15,16 +15,6 @@
   --coach-red: #ff6b6b;
   --coach-ink: #031a36;
 }
-.home-coach {
-  background: linear-gradient(135deg, #0b9fc5, #086a9a);
-  color: #fff;
-  border: 1px solid rgba(96, 225, 255, 0.7);
-}
-.home-statistics {
-  background: linear-gradient(135deg, #6d28d9, #4338ca);
-  color: #fff;
-  border: 1px solid rgba(196, 181, 253, 0.85);
-}
 .coach-app {
   position: fixed;
   inset: 0;

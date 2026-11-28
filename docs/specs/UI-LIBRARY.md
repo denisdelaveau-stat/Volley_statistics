@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-LIBRARY` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-28 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchLibrary`), `match-hub.css`, `index.html` (`#matchLibraryScreen`, `#matchInfoDialog`, `#matchHubDuplicate`) |
@@ -32,7 +32,7 @@ Reports. It is also the only place where a match JSON is imported. It never modi
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-LIBRARY-01` | The list shows the active local match, the saved and completed local matches, and the imported matches (history, max 100); a completed active match is copied once into the history. | SYS-DATA-07 |
-| `UI-LIBRARY-02` | « BIBLIOTHÈQUE DE MATCHS » shows « Choisissez un match, puis ouvrez une vue. », the « Importer » action, the filters « Tous », « En cours », « Terminés » with their counts, the list, a status legend and the action bar « Vue coach » (primary), « Spectateur », « Rapports ». | Product |
+| `UI-LIBRARY-02` | « BIBLIOTHÈQUE DE MATCHS » shows « Choisissez un match, puis ouvrez une vue. », the « Importer » action, the filters « Tous », « En cours », « Terminés » with their counts, the list, a status legend and the action bar « Vue coach » (primary), « Spectateur », « Rapports ». On a phone the title wraps on two lines and never runs under « Importer ». | Product |
 | `UI-LIBRARY-03` | Matches are sorted live first, then by match date, then by last update, newest first. | Product |
 | `UI-LIBRARY-04` | A row holds a status dot, the HOME and AWAY teams, the set score and either the current set (live) or the date (finished), plus a separate details button; rows stay on one line down to 360 px. | Product |
 | `UI-LIBRARY-05` | Empty states: « Aucun match pour l’instant. » with the import hint (Tous), « Aucun match en cours. », « Aucun match terminé. »; no demonstration data is ever added. | Product |
@@ -91,7 +91,7 @@ Texts: `library.*` keys.
 | Requirement | Verified by |
 |---|---|
 | `UI-LIBRARY-01`, `-03` | `tests/library/test_match_library.py::test_finished_filter_includes_local_and_imported_matches`, `::test_live_match_is_one_selected_row_with_fixed_action_bar` |
-| `UI-LIBRARY-02`, `-05` | `tests/library/test_match_library.py::test_empty_library_has_new_header_filters_and_disabled_actions` |
+| `UI-LIBRARY-02`, `-05` | `tests/library/test_match_library.py::test_empty_library_has_new_header_filters_and_disabled_actions`; `tests/home/test_themes.py::test_library_title_and_import_button_do_not_overlap_on_iphone_13` |
 | `UI-LIBRARY-04` | `tests/library/test_match_library.py::test_rows_stay_single_line_at_narrow_phone_width`; `tests/home/test_navigation_visual.py::test_match_library_rows_and_fixed_actions_fit_phone_and_tablet` |
 | `UI-LIBRARY-06`, `-07` | `tests/library/test_match_library.py::test_filter_and_selection_are_persisted_and_keyboard_accessible` |
 | `UI-LIBRARY-08`, `-12` to `-14` | `tests/library/test_match_library.py::test_import_validation_duplicate_and_read_only_metadata_remain_available` |
@@ -103,3 +103,4 @@ Texts: `library.*` keys.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-28 | First version; replaces the library part of `docs/VolleyLive_Match_Library_Specification.md` (texts now quoted in French). |
+| 1.1 | 2026-11-29 | The title wraps on phones instead of running under « Importer » (-02). |

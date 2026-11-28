@@ -1,6 +1,6 @@
 /* VolleyLive themes: Carbone (dark) and Ciment (light). The default theme "Nuit" is the base stylesheets themselves;
    these rules apply only under html[data-theme] (set by js/shared-theme.js from Settings).
-   Scope: Home, Settings, the capture screen (four input modes) and the Coach View. Role colors (setter yellow, outside rose, middle
+   Scope: Home, Settings (also restyled for Nuit), the capture screen (four input modes) and the Coach View. Role colors (setter yellow, outside rose, middle
    green, opposite blue, libero grey) and status colors (green / grey / red) keep their meaning in every theme.
    Spec: docs/specs/SYS-DESIGN.md (themes). Loaded after every other stylesheet of index.html. */
 
@@ -200,59 +200,72 @@ html[data-theme] .home-version {
 }
 
 /* ------------------------------------------------------------------ Settings */
-html[data-theme] #settingsScreen {
+/* Nuit has no dark Settings in the base styles: the rules below also apply to Nuit with these tokens. */
+html:not([data-theme]) #settingsScreen {
+  --th-bg: #071a34;
+  --th-surface: #0b2647;
+  --th-surface-2: #0f3156;
+  --th-line: #1b4a74;
+  --th-line-strong: #2a6293;
+  --th-text: #f5f9ff;
+  --th-muted: #a8c5e5;
+  --th-accent: #12d7f2;
+  --th-accent-ink: #031a36;
+  --th-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+:root #settingsScreen {
   background: var(--th-bg);
   color: var(--th-text);
 }
-html[data-theme] #settingsScreen .screen-sub,
-html[data-theme] #settingsScreen .field-label,
-html[data-theme] #settingsScreen .su-hint {
+:root #settingsScreen .screen-sub,
+:root #settingsScreen .field-label,
+:root #settingsScreen .su-hint {
   color: var(--th-muted);
 }
-html[data-theme] #settingsScreen .su-card {
+:root #settingsScreen .su-card {
   border-color: var(--th-line);
   background: var(--th-surface);
   box-shadow: var(--th-shadow);
 }
-html[data-theme] #settingsScreen .su-btn {
+:root #settingsScreen .su-btn {
   border-color: var(--th-line-strong);
   background: var(--th-surface-2);
   color: var(--th-text);
 }
-html[data-theme] #settingsScreen .su-btn.sel,
-html[data-theme] #settingsScreen .su-format .su-btn.sel {
+:root #settingsScreen .su-btn.sel,
+:root #settingsScreen .su-format .su-btn.sel {
   border-color: var(--th-accent);
   background: var(--th-accent);
   color: var(--th-accent-ink);
 }
-html[data-theme] #settingsScreen .su-link {
+:root #settingsScreen .su-link {
   color: var(--th-accent);
 }
-html[data-theme] #settingsScreen .su-matrix {
+:root #settingsScreen .su-matrix {
   color: var(--th-text);
 }
-html[data-theme] #settingsScreen .su-matrix th,
-html[data-theme] #settingsScreen .su-matrix td {
+:root #settingsScreen .su-matrix th,
+:root #settingsScreen .su-matrix td {
   border-bottom-color: var(--th-line);
 }
-html[data-theme] #settingsScreen .su-matrix thead th,
-html[data-theme] #settingsScreen .su-matrix-all td small {
+:root #settingsScreen .su-matrix thead th,
+:root #settingsScreen .su-matrix-all td small {
   color: var(--th-muted);
 }
-html[data-theme] #settingsScreen .su-matrix td.best {
+:root #settingsScreen .su-matrix td.best {
   background: color-mix(in srgb, #2f9e5b 22%, var(--th-surface));
   color: var(--th-text);
 }
-html[data-theme] #settingsScreen .su-matrix-all tr.current th,
-html[data-theme] #settingsScreen .su-matrix-all tr.current td {
+:root #settingsScreen .su-matrix-all tr.current th,
+:root #settingsScreen .su-matrix-all tr.current td {
   background: var(--th-surface-2);
 }
-html[data-theme] #settingsScreen .btn-back {
+:root #settingsScreen .btn-back {
   border: 1px solid var(--th-line-strong);
   background: var(--th-surface);
   color: var(--th-text);
 }
-html[data-theme] #settingsScreen .btn-save {
+:root #settingsScreen .btn-save {
   background: var(--th-accent);
   color: var(--th-accent-ink);
 }
@@ -628,4 +641,78 @@ html[data-theme] .coach-app .player-focus-view {
   --live-watch: var(--cv-watch);
   --live-bad: var(--cv-bad);
   --live-muted: var(--cv-muted);
+}
+
+/* ------------------------------------------------------------------ Préparation & saisie, Saisie de match,
+   Analyse & consultation, Bibliothèque de matchs (match-hub.css)
+   match-hub.css writes its colours as var(--mh-<role>, <Nuit colour>): Nuit needs no token. As on Home, one accent
+   replaces the orange (write) and violet (read) accents of Nuit. */
+html[data-theme] :is(#setupCaptureScreen, #insightsScreen, #matchHubScreen, #matchLibraryScreen, .match-hub-dialog) {
+  --mh-bg: var(--th-bg);
+  --mh-panel: var(--th-surface);
+  --mh-surface: var(--th-surface-2);
+  --mh-surface-2: var(--th-surface-3);
+  --mh-line: var(--th-line-strong);
+  --mh-text: var(--th-text);
+  --mh-muted: var(--th-muted);
+  --mh-accent: var(--th-accent);
+  --mh-ink: var(--th-accent-ink);
+  --mh-good: #2f9e5b;
+  --mh-watch: #c99a12;
+  --mh-bad: #d24b5b;
+  --match-hub-bg: var(--th-bg);
+  --match-hub-surface: var(--th-surface-2);
+  --match-hub-surface-strong: var(--th-surface-2);
+  --match-hub-surface-deep: var(--th-surface);
+  --match-hub-border: var(--th-line-strong);
+  --match-hub-accent: var(--th-accent);
+  --match-hub-accent-light: var(--th-accent);
+  --match-hub-text: var(--th-text);
+  --match-hub-text-secondary: var(--th-muted);
+  --match-hub-focus: var(--th-accent);
+  --nav-cyan: var(--th-accent);
+  --nav-cyan-deep: var(--th-accent);
+  --nav-violet: var(--th-line-strong);
+  --nav-violet-deep: var(--th-line-strong);
+  --nav-bg: var(--th-bg);
+  --nav-panel: var(--th-surface);
+  --nav-panel-2: var(--th-surface-2);
+  --nav-line: var(--th-line-strong);
+  --nav-text: var(--th-text);
+  --nav-muted: var(--th-muted);
+  --library-bg: var(--th-bg);
+  --library-bg-deep: var(--th-bg);
+  --library-row-hover: var(--th-surface-2);
+  --library-accent: var(--th-accent);
+  --library-accent-strong: var(--th-accent);
+  --library-accent-tint: var(--th-surface-3);
+  --library-divider: var(--th-line);
+  --library-text: var(--th-text);
+  --library-muted: var(--th-muted);
+  --library-finished: var(--th-faint);
+  color: var(--th-text);
+}
+html[data-theme] :is(#setupCaptureScreen, #insightsScreen, #matchHubScreen, #matchLibraryScreen) {
+  background: var(--th-bg) !important;
+}
+html[data-theme] .match-hub-dialog {
+  background: var(--th-surface);
+}
+html[data-theme] .library-empty button,
+html[data-theme] #matchLibraryScreen .library-open-primary,
+html[data-theme] #matchLibraryScreen .library-filters button.active,
+html[data-theme] .library-row.selected .library-check,
+html[data-theme] .mh-dialog-actions button.mh-primary {
+  border-color: var(--th-accent);
+  background: var(--th-accent);
+  color: var(--th-accent-ink);
+  box-shadow: none;
+}
+html[data-theme] #matchLibraryScreen .library-filters button.active span {
+  background: color-mix(in srgb, var(--th-accent-ink) 18%, transparent);
+  color: var(--th-accent-ink);
+}
+html[data-theme] .match-hub-card.mh-new {
+  border-color: var(--th-accent) !important;
+  box-shadow: var(--th-shadow) !important;
 }

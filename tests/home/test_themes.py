@@ -125,3 +125,55 @@ def test_themes_restyle_the_coach_view_and_night_keeps_its_colours(browser):
         assert card.evaluate("e => getComputedStyle(e).borderTopColor") == good_border
         assert errors == []
         page.close()
+
+
+def test_night_settings_are_dark(browser):
+    page, errors = open_home(browser)
+    page.locator("#homeSettings").click()
+    assert page.locator("#settingsScreen").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(7, 26, 52)"
+    assert page.locator('[data-setting-theme="night"]').evaluate(
+        "e => getComputedStyle(e).backgroundColor"
+    ) == "rgb(18, 215, 242)"
+    assert errors == []
+    page.close()
+
+
+def test_themes_restyle_setup_insights_match_hub_and_library(browser):
+    expected = {
+        # theme: (panel background of Analyse & consultation, active library filter background, its text colour)
+        "carbon": ("rgb(20, 22, 26)", "rgb(200, 169, 106)", "rgb(21, 18, 11)"),
+        "cement": ("rgb(236, 239, 242)", "rgb(31, 79, 209)", "rgb(255, 255, 255)"),
+    }
+    for theme, (panel, active_filter, active_ink) in expected.items():
+        page, errors = open_home(browser)
+        page.evaluate(f"localStorage.setItem('{THEME_KEY}', JSON.stringify('{theme}'))")
+        page.reload()
+        page.locator("#homeSetupCapture").click()
+        assert page.locator("#setupCaptureScreen").evaluate("e => getComputedStyle(e).backgroundColor") == (
+            "rgb(10, 11, 13)" if theme == "carbon" else "rgb(221, 225, 230)"
+        )
+        page.locator("#setupMatchCapture").click()
+        assert page.locator(".match-hub").evaluate("e => getComputedStyle(e).backgroundImage") == "none"
+        page.goto(APP_URI)
+        page.locator("#homeInsights").click()
+        assert page.locator("#insightsScreen .navigation-panel").evaluate(
+            "e => getComputedStyle(e).backgroundColor"
+        ) == panel
+        page.locator("#insightsMatchLibrary").click()
+        active = page.locator("#matchLibraryScreen .library-filters button.active")
+        assert active.evaluate("e => getComputedStyle(e).backgroundColor") == active_filter
+        assert active.evaluate("e => getComputedStyle(e).color") == active_ink
+        assert errors == []
+        page.close()
+
+
+def test_library_title_and_import_button_do_not_overlap_on_iphone_13(browser):
+    page, errors = open_home(browser)
+    page.locator("#homeInsights").click()
+    page.locator("#insightsMatchLibrary").click()
+    title = page.locator("#matchLibraryTitle").bounding_box()
+    button = page.locator("#matchLibraryImport").bounding_box()
+    assert page.locator("#matchLibraryTitle").evaluate("e => e.scrollWidth <= e.clientWidth")
+    assert title["x"] + title["width"] <= button["x"]
+    assert errors == []
+    page.close()
