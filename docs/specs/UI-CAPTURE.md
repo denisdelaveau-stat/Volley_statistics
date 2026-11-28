@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-CAPTURE` |
 | Status | Current |
-| Version | 1.7 |
+| Version | 1.8 |
 | Applies to | VolleyLive v1.28.0+ |
 | Last review | 2026-11-28 |
 | Source of truth | `runtime-input.js`, `runtime-input.css`, `js/index-capture-tools.js`, `js/index-capture-engine.js`, `index.html` (`#capturePanel`), `css/index-*.css` |
@@ -87,6 +87,7 @@ player wheel, a row of three status buttons and the action wheel.
 | `UI-CAPTURE-18` | « ⇄ Remplacement » opens the substitution and libero sheet (UI-SUBS). | Product |
 | `UI-CAPTURE-19` | FLOW1 uses separate blue action (`rgba(13, 54, 93, 0.72)`), violet status (`rgba(155, 114, 243, 0.56)`) and emerald player (`rgba(32, 199, 102, 0.32)`) section backgrounds. Player cards use the shared role palette. SET and DEFENCE are centered together as a pair beneath the action grid. | `TO_DO/IMG_5770.jpg`; `css/index-theme.css`; `runtime-input.css` |
 | `UI-CAPTURE-20` | SPEED+ Matrix Full shows permanent Player, Action and Status sections with the same emerald, blue and violet section backgrounds as FLOW1 and GAMEPAD. Standard player (excluding A), action (excluding Relance) and status buttons have identical dimensions in both orientations, and all three groups align on three rows. The six players form two columns of three rows; A occupies a third column, spans all three rows and is as wide as a standard button is high. The six paired actions form two columns of three rows; Relance occupies a third column, spans the same rows and has the same narrow width as A; its label reads vertically along the button. The three status buttons form one column of three rows. It supports Horizontal →, Horizontal ←, Vertical ↓ and Vertical ↑, with independent saved preferences for landscape and portrait; the matching layout activates on device rotation without clearing selections. Player and action selections toggle independently and in either order. The shared Error / Continue / Point buttons remain visible, are disabled until applicable, and use the Matrix Full action filters; opponent A may record Point or Error without an action. Substitution replaces the outgoing player's fixed tile slot, and Undo first clears an in-progress selection before undoing the latest current-set event. | `TO_DO/VolleyLive_Matrix_Full_Capture_Spec.md`; `runtime-input.js`; `runtime-input.css` |
+| `UI-CAPTURE-21` | A physical controller (Gamepad API) drives FOCUS only. While one is connected, FOCUS shows under the mode tabs « 🎮 Manette connectée » with the controls of the current step (nothing appears in the score header). Steps 1 and 2: the D-pad or the left stick moves a cursor to the nearest player or action in the pressed direction (the first button of each step by default), VALIDATE (✕ by default) picks it, BACK (○) or □ goes one step back. Step 3: POSITIVE (△), NEUTRAL (○) and NEGATIVE (✕) record Point, Continue and Error with `inputSource` `gamepad`; □ goes back to the action. UNDO (Create) undoes. In BOARD, POKER and GAMEPAD the controller does nothing and a notice offers « Passer en FOCUS ». Bindings and haptics are set in Settings (UI-HOME-13). The touch GAMEPAD mode labels its action wheel in the interface language. | Product decision |
 
 ## 5. States, errors and edge cases
 
@@ -142,6 +143,7 @@ Steps are headings; selected buttons have `aria-pressed`; the options and substi
 | `UI-CAPTURE-18` | `tests/capture/test_substitutions.py::test_substitution_is_recorded_and_the_court_updates` |
 | `UI-CAPTURE-19` | `tests/capture/test_runtime_input.py::test_flow1_matches_action_and_player_card_visuals` |
 | `UI-CAPTURE-20` | `tests/capture/test_runtime_input.py::test_speed_matrix_buttons_share_dimensions_and_action_groups_are_centered`, `::test_speed_matrix_allows_either_selection_order_and_filters_statuses`, `::test_speed_matrix_opponent_can_record_without_an_action`, `::test_speed_matrix_layout_preferences_follow_orientation_and_preserve_selection`, `::test_speed_matrix_substitution_reuses_outgoing_player_slot` |
+| `UI-CAPTURE-21` | `tests/capture/test_runtime_input.py::test_physical_controller_drives_the_focus_steps`, `::test_physical_controller_is_ignored_outside_focus_and_offers_to_switch`, `::test_gamepad_setup_is_opened_from_settings_not_from_capture` |
 
 ## 10. History
 
@@ -152,3 +154,4 @@ Steps are headings; selected buttons have `aria-pressed`; the options and substi
 | 1.2 | 2026-11-28 | Baselines FLOW1 section backgrounds, shared player-role colors and centered SET/DEFENCE placement. |
 | 1.3 | 2026-11-29 | Adds the SPEED+ Matrix Full layouts, flexible selection, status filtering and substitution-slot behavior. |
 | 1.7 | 2026-11-28 | Fit-to-screen layout for all modes; CARDS renamed POKER with translated labels; hidden step titles in FOCUS and BOARD; gamepad setup moved to Settings. |
+| 1.8 | 2026-11-28 | The physical controller drives FOCUS only (UI-CAPTURE-21); its full-screen capture view and the header indicator are removed. |

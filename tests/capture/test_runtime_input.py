@@ -35,7 +35,9 @@ def test_gamepad_setup_is_opened_from_settings_not_from_capture(browser):
     assert button.count() == 1
     button.click()
     assert page.locator('#gamepadSettings').is_visible()
-    assert page.locator('[data-gamepad-capture]').count() == 1
+    assert page.locator('[data-gamepad-change]').count() == 6
+    # No separate controller capture screen any more: the controller drives FOCUS (UI-CAPTURE-21).
+    assert page.locator('[data-gamepad-capture]').count() == 0
     assert errors == []
     page.close()
 
@@ -114,7 +116,7 @@ def test_gamepad_capture_mode_displays_dual_selectors(browser):
     page.wait_for_timeout(30)
     recorded = page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.events.v1'))")
     assert recorded[-1]["inputSource"] == "touch"
-    assert page.locator('#gamepadCaptureOverlay').is_hidden()
+    assert page.locator('#gamepadCaptureOverlay').count() == 0
     assert page.locator('.gamepad-player-circle [aria-pressed="true"]').count() == 0
     assert page.locator('.gamepad-action-circle [aria-pressed="true"]').count() == 0
     wheel_width = page.locator('.gamepad-player-circle').evaluate("(element) => element.getBoundingClientRect().width")
@@ -1211,5 +1213,104 @@ def test_role_preferences_highlight_without_reordering_or_disabling(browser):
     assert page.locator('[data-runtime-action]:disabled').count() == 0
     order = page.locator('[data-runtime-action]').evaluate_all("nodes => nodes.map(n => n.dataset.runtimeAction)")
     assert order == ["service", "reception", "set", "attack", "block", "defense", "freeball"]
+    assert errors == []
+    page.close()
+
+
+CONNECT_PAD = """() => {
+  window.__pad = {
+    id: 'Test pad', index: 0, mapping: 'standard', connected: true, axes: [0, 0, 0, 0], vibrationActuator: null,
+    buttons: Array.from({length: 18}, () => ({pressed: false, value: 0}))
+  };
+  Object.defineProperty(navigator, 'getGamepads', {value: () => [window.__pad], configurable: true});
+  const event = new Event('gamepadconnected');
+  event.gamepad = window.__pad;
+  window.dispatchEvent(event);
+}"""
+
+
+def pad_target(page):
+    return page.evaluate(
+        "() => { const t = document.querySelector('.runtime-pad-target');"
+        " return t ? (t.dataset.runtimeAuthor ? 'author:' + t.dataset.runtimeAuthor : 'action:' + t.dataset.runtimeAction) : null; }"
+    )
+
+
+def press(page, index):
+    page.evaluate(f"VolleyGamepad.pressButton({index})")
+    page.wait_for_timeout(40)
+
+
+def test_physical_controller_drives_the_focus_steps(browser):
+    page, errors = open_runtime(browser, "FOCUS", {"width": 390, "height": 844})
+    assert page.locator(".runtime-pad-status").count() == 0
+    page.evaluate(CONNECT_PAD)
+    page.wait_for_timeout(60)
+    # Status line under the mode tabs, not in the score header.
+    status = page.locator(".runtime-pad-status")
+    assert status.is_visible() and "Manette connectée" in status.inner_text()
+    tabs_bottom = page.locator(".runtime-mode-tabs").evaluate("e => e.getBoundingClientRect().bottom")
+    assert status.evaluate("e => e.getBoundingClientRect().top") >= tabs_bottom
+    assert page.locator(".capture-head .runtime-pad-status, #gamepadCaptureIndicator").count() == 0
+
+    # Step 1: the D-pad moves the cursor over the players; the real Gamepad API path is polled.
+    first = pad_target(page)
+    assert first and first.startswith("author:")
+    page.evaluate("window.__pad.buttons[15] = {pressed: true, value: 1}")
+    page.wait_for_timeout(120)
+    page.evaluate("window.__pad.buttons[15] = {pressed: false, value: 0}")
+    page.wait_for_timeout(60)
+    chosen = pad_target(page)
+    assert chosen != first and chosen.startswith("author:")
+    press(page, 0)  # validate
+    assert page.evaluate("VLRuntimeInput.getState()")["author"] == chosen.split(":")[1]
+    assert page.evaluate("VLRuntimeInput.getState().stage") == "action"
+
+    # □ goes back to the players, ✕ picks the player again.
+    press(page, 2)
+    assert page.evaluate("VLRuntimeInput.getState().stage") == "player"
+    while pad_target(page) != chosen:
+        press(page, 15)
+    press(page, 0)
+
+    # Step 2: move to Attack (right of Service, then down), validate.
+    assert pad_target(page) == "action:service"
+    press(page, 15)
+    press(page, 13)
+    assert pad_target(page) == "action:attack"
+    press(page, 0)
+    assert page.evaluate("VLRuntimeInput.getState().stage") == "result"
+    assert "Point" in page.locator(".runtime-pad-status").inner_text()
+
+    # Step 3: △ records Point with the controller as input source.
+    press(page, 3)
+    saved = events(page)[-1]
+    assert saved["actionCode"] == "ATTACK"
+    assert saved["status"] == "POSITIVE"
+    assert saved["inputSource"] == "gamepad"
+    assert saved["playerNumber"] == int(chosen.split(":")[1])
+    assert page.evaluate("VLRuntimeInput.getState().stage") == "player"
+    assert errors == []
+    page.close()
+
+
+def test_physical_controller_is_ignored_outside_focus_and_offers_to_switch(browser):
+    page, errors = open_runtime(browser, "SPEED", {"width": 390, "height": 844})
+    page.evaluate(CONNECT_PAD)
+    page.wait_for_timeout(60)
+    assert page.locator(".runtime-pad-status").count() == 0
+    notice = page.locator(".runtime-pad-notice")
+    assert notice.is_visible() and "seule la saisie FOCUS" in notice.inner_text()
+    for index in (0, 3, 13, 15):
+        press(page, index)
+    assert page.evaluate("VLRuntimeInput.getState()")["author"] is None
+    assert page.evaluate("VLRuntimeInput.getState()")["action"] is None
+    assert page.locator(".runtime-pad-target").count() == 0
+    assert events(page) == []
+    page.locator("[data-runtime-pad-focus]").click()
+    assert page.evaluate("VLRuntimeInput.getState().mode") == "FOCUS"
+    assert page.locator(".runtime-pad-status").is_visible()
+    assert page.locator(".runtime-pad-notice").count() == 0
+    assert page.locator(".runtime-pad-target").count() == 1
     assert errors == []
     page.close()

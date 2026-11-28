@@ -714,6 +714,26 @@
       '</nav>'
     );
   }
+  // Controller status, shown only while a controller is connected: in FOCUS, a line under the mode tabs with the
+  // controls of the current step; in the other modes, a notice offering to switch to FOCUS (UI-CAPTURE-21).
+  function padHtml() {
+    if (!padConnected()) return '';
+    if (state.mode === 'FOCUS')
+      return (
+        '<p class="runtime-pad-status" role="status"><b>🎮 ' +
+        esc(t('runtime.padConnected')) +
+        '</b><span>' +
+        esc(t(state.stage === 'result' ? 'runtime.padHintStatus' : 'runtime.padHintSelect')) +
+        '</span></p>'
+      );
+    return (
+      '<div class="runtime-pad-notice" role="status"><span>🎮 ' +
+      esc(t('runtime.padOnlyFocus')) +
+      '</span><button type="button" data-runtime-pad-focus>' +
+      esc(t('runtime.padSwitchFocus')) +
+      '</button></div>'
+    );
+  }
   function rootHtml() {
     var body =
       state.mode === 'FOCUS'
@@ -729,6 +749,7 @@
       state.mode +
       '">' +
       modes() +
+      padHtml() +
       body +
       '<p class="runtime-error" role="alert">' +
       esc(state.error) +
@@ -796,7 +817,7 @@
         'beforeend',
         '<div class="runtime-head-meta"><span class="runtime-set">S' +
           esc(M.currentSet || 1) +
-          '</span><button type="button" id="gamepadCaptureIndicator" class="gamepad-indicator" data-gamepad-indicator>🎮 No controller</button><button type="button" class="runtime-options-button" data-runtime-options aria-label="' +
+          '</span><button type="button" class="runtime-options-button" data-runtime-options aria-label="' +
           esc(t('runtime.optionsLabel')) +
           '">☰</button></div>'
       );
@@ -840,6 +861,7 @@
     clearTimeout(lockRenderTimer);
     var lockLeft = state.lockedUntil - Date.now();
     if (lockLeft > 0) lockRenderTimer = setTimeout(render, lockLeft + 10);
+    markPad();
   }
   var lockRenderTimer = null;
   function clear(toPlayer) {
@@ -1388,6 +1410,10 @@
   panel.addEventListener('click', function (event) {
     var target = event.target.closest('button');
     if (!target) return;
+    if (target.hasAttribute('data-runtime-pad-focus')) {
+      setMode('FOCUS', true);
+      return;
+    }
     if (target.hasAttribute('data-runtime-options')) {
       openOptions();
       return;
@@ -1521,6 +1547,98 @@
       refreshPrefs();
     }
   });
+  // ---- Physical gamepad (js/gamepad-input.js): only FOCUS supports it (UI-CAPTURE-21).
+  // A cursor (.runtime-pad-target) marks the player or action the controller points at; moves follow the on-screen
+  // layout (nearest button in the pressed direction), so they work in portrait and landscape. The status step is
+  // answered with the status buttons of the controller.
+  var padTarget = null,
+    padStage = null;
+  function padConnected() {
+    return !!(window.VolleyGamepad && window.VolleyGamepad.GamepadManager.getState().connected);
+  }
+  function padCandidates() {
+    if (state.mode !== 'FOCUS' || state.stage === 'result') return [];
+    var stage = document.querySelector('#runtimeInputRoot .runtime-focus-stage');
+    if (!stage) return [];
+    return Array.prototype.slice
+      .call(stage.querySelectorAll('[data-runtime-author], [data-runtime-action]'))
+      .filter(function (button) {
+        return !button.disabled;
+      });
+  }
+  function padKey(button) {
+    return button.hasAttribute('data-runtime-author')
+      ? 'author:' + button.dataset.runtimeAuthor
+      : 'action:' + button.dataset.runtimeAction;
+  }
+  function padCurrent(candidates) {
+    for (var i = 0; i < candidates.length; i++) if (padKey(candidates[i]) === padTarget) return candidates[i];
+    return candidates[0] || null;
+  }
+  function markPad() {
+    var marked = document.querySelectorAll('#runtimeInputRoot .runtime-pad-target');
+    for (var i = 0; i < marked.length; i++) marked[i].classList.remove('runtime-pad-target');
+    if (!padConnected()) return;
+    // A new step starts with the cursor on its first button.
+    if (state.stage !== padStage) {
+      padStage = state.stage;
+      padTarget = null;
+    }
+    var current = padCurrent(padCandidates());
+    if (!current) return;
+    padTarget = padKey(current);
+    current.classList.add('runtime-pad-target');
+  }
+  function padMove(dx, dy) {
+    var candidates = padCandidates(),
+      current = padCurrent(candidates);
+    if (!current) return false;
+    var from = current.getBoundingClientRect(),
+      fx = from.left + from.width / 2,
+      fy = from.top + from.height / 2,
+      best = null,
+      bestScore = Infinity;
+    candidates.forEach(function (button) {
+      if (button === current) return;
+      var r = button.getBoundingClientRect(),
+        vx = r.left + r.width / 2 - fx,
+        vy = r.top + r.height / 2 - fy,
+        along = vx * dx + vy * dy,
+        across = Math.abs(vx * dy - vy * dx);
+      if (along <= 1) return;
+      // Prefer buttons straight ahead: the sideways offset weighs twice the distance along the direction.
+      var score = along + 2 * across;
+      if (score < bestScore) {
+        best = button;
+        bestScore = score;
+      }
+    });
+    if (!best) return false;
+    padTarget = padKey(best);
+    markPad();
+    return true;
+  }
+  function padActivate() {
+    var current = padCurrent(padCandidates());
+    if (!current) return false;
+    current.click();
+    return true;
+  }
+  function padResult(resultId) {
+    if (state.mode !== 'FOCUS' || state.stage !== 'result') return false;
+    var button = document.querySelector('#runtimeInputRoot [data-runtime-result="' + resultId + '"]');
+    if (!button || button.disabled) return false;
+    commit(resultId, 'gamepad');
+    return true;
+  }
+  function padBack() {
+    if (state.mode !== 'FOCUS') return false;
+    if (state.stage === 'result') goBack();
+    else if (state.stage === 'action') changePlayer();
+    else return false;
+    return true;
+  }
+
   window.VLRuntimeInput = {
     setMode: setMode,
     getState: function () {
@@ -1543,5 +1661,12 @@
     openSubstitution: openSubs,
     // Records a substitution after checking FIVB Rule 15; returns false (with the reason in the sheet) when refused.
     substitute: substitute,
+    // Physical gamepad, FOCUS only: each returns false when nothing was done.
+    padMove: padMove,
+    padActivate: padActivate,
+    padResult: padResult,
+    padBack: padBack,
+    // Renders again (gamepad connected or disconnected).
+    refresh: render,
   };
 })();

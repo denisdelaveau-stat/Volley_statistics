@@ -1,4 +1,10 @@
-/* VolleyLive physical gamepad capture input (Browser Gamepad API). */
+/* VolleyLive gamepad support (Browser Gamepad API) and the touch GAMEPAD capture mode.
+   - Physical controller: only the FOCUS capture mode supports it (UI-CAPTURE-21). The D-pad or the left stick moves
+     the cursor over the players (step 1) and the actions (step 2), VALIDATE picks the pointed button, BACK goes one
+     step back, UNDO undoes; at the status step the POSITIVE, NEUTRAL and NEGATIVE buttons record the action. In the
+     other modes the controller does nothing (runtime-input.js offers to switch to FOCUS).
+   - Touch GAMEPAD mode: two wheels (players, actions) and three status buttons, drawn by renderInlineCapture().
+   - Setup dialog (opened from Settings): bindings, haptics. */
 (function () {
   'use strict';
 
@@ -23,57 +29,22 @@
     'PS',
     'Touchpad',
   ];
+  // Standard mapping: D-pad buttons, a fixed secondary "back" (□) and the left-stick axes.
+  var DPAD = { 12: [0, -1], 13: [0, 1], 14: [-1, 0], 15: [1, 0] };
+  var SECONDARY_BACK = 2;
+  var STICK_THRESHOLD = 0.6;
+  var STICK_REPEAT_MS = 260;
   var ACTIONS = [
-    {
-      id: 'service',
-      code: 'SERVE',
-      label: 'SERVE',
-      color: 'var(--rt-action-service-surface)',
-      textColor: 'var(--role-opp-text)',
-    },
-    {
-      id: 'reception',
-      code: 'RECEPTION',
-      label: 'RECEPTION',
-      color: 'var(--rt-action-reception-surface)',
-      textColor: 'var(--role-opp-text)',
-    },
-    { id: 'set', code: 'SET', label: 'SET', color: 'var(--rt-action-set-surface)', textColor: 'var(--role-mb-text)' },
-    {
-      id: 'attack',
-      code: 'ATTACK',
-      label: 'ATTACK',
-      color: 'var(--rt-action-attack-surface)',
-      textColor: 'var(--role-oh-text)',
-    },
-    {
-      id: 'block',
-      code: 'BLOCK',
-      label: 'BLOCK',
-      color: 'var(--rt-action-block-surface)',
-      textColor: 'var(--role-oh-text)',
-    },
-    {
-      id: 'defense',
-      code: 'DEFENCE',
-      label: 'DEFENCE',
-      color: 'var(--rt-action-defense-surface)',
-      textColor: 'var(--role-mb-text)',
-    },
-    {
-      id: 'freeball',
-      code: 'RELANCE',
-      label: 'FREE BALL',
-      color: 'var(--rt-action-freeball-surface)',
-      textColor: 'var(--role-setter-text)',
-    },
+    { id: 'service', color: 'var(--rt-action-service-surface)', textColor: 'var(--role-opp-text)' },
+    { id: 'reception', color: 'var(--rt-action-reception-surface)', textColor: 'var(--role-opp-text)' },
+    { id: 'set', color: 'var(--rt-action-set-surface)', textColor: 'var(--role-mb-text)' },
+    { id: 'attack', color: 'var(--rt-action-attack-surface)', textColor: 'var(--role-oh-text)' },
+    { id: 'block', color: 'var(--rt-action-block-surface)', textColor: 'var(--role-oh-text)' },
+    { id: 'defense', color: 'var(--rt-action-defense-surface)', textColor: 'var(--role-mb-text)' },
+    { id: 'freeball', color: 'var(--rt-action-freeball-surface)', textColor: 'var(--role-setter-text)' },
   ];
   var INLINE_ACTIONS = ['reception', 'set', 'attack', 'block', 'defense', 'service'];
-  var statusLabels = [
-    { id: 'positive', code: 'POSITIVE', label: 'POSITIVE', symbol: '✓' },
-    { id: 'neutral', code: 'NEUTRAL', label: 'NEUTRAL', symbol: 'O' },
-    { id: 'error', code: 'ERROR', label: 'NEGATIVE', symbol: '✕' },
-  ];
+  var STATUS_RESULTS = { POSITIVE: 'point', NEUTRAL: 'neutral', NEGATIVE: 'error' };
 
   function readObject(key, fallback) {
     try {
@@ -90,11 +61,7 @@
     return {
       controllerId: '',
       mapping: 'standard',
-      mode: 2,
-      statusVariant: 'A',
-      resultDurationMs: 2500,
       haptics: true,
-      sticks: { deadzone: 0.55, hysteresis: 0.6, invertY: false },
       bindings: [
         { group: 'control', target: 'VALIDATE', input: { type: 'button', index: 0 } },
         { group: 'control', target: 'BACK', input: { type: 'button', index: 1 } },
@@ -109,13 +76,9 @@
     var raw = readObject(STORAGE_KEY, null),
       base = defaults();
     if (!raw) return base;
-    base.mode = raw.mode === 1 ? 1 : 2;
-    base.statusVariant = raw.statusVariant === 'B' ? 'B' : 'A';
-    base.resultDurationMs = Math.max(1000, Math.min(5000, Number(raw.resultDurationMs) || 2500));
     base.haptics = typeof raw.haptics === 'boolean' ? raw.haptics : true;
     base.controllerId = raw.controllerId || '';
     base.mapping = raw.mapping || 'standard';
-    base.sticks = Object.assign(base.sticks, raw.sticks || {});
     base.bindings = Array.isArray(raw.bindings) ? raw.bindings : base.bindings;
     return base;
   }
@@ -125,18 +88,23 @@
   var activeGamepad = null;
   var previousButtons = [];
   var lastPressTime = {};
+  var stickDirection = null;
+  var stickMovedAt = 0;
   var rafId = 0;
   var playerIndex = 0;
-  var actionIndex = 0;
-  var statusIndex = 0;
-  var step = 'playerAction';
-  var resultTimer = null;
   var disconnected = false;
-  var resultData = null;
 
+  function runtime() {
+    return window.VLRuntimeInput || null;
+  }
+  function actionLabel(id) {
+    var rt = runtime(),
+      list = (rt && rt.actions) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].label;
+    return id;
+  }
   function readStoredCapture() {
-    var match = readObject(window.VolleyDomain.STORAGE.captureMatch, null);
-    return match;
+    return readObject(window.VolleyDomain.STORAGE.captureMatch, null);
   }
   function courtPlayers() {
     var match = readStoredCapture();
@@ -177,9 +145,6 @@
   }
   function roleSurface(position) {
     return 'var(--role-' + roleToken(position) + '-surface)';
-  }
-  function roleBorderColor(position) {
-    return 'var(--role-' + roleToken(position) + ')';
   }
   function roleTextColor(position) {
     return 'var(--role-' + roleToken(position) + '-text)';
@@ -235,34 +200,21 @@
     }
     return null;
   }
-  function findBindingInput(input) {
-    if (!input) return null;
-    for (var i = 0; i < config.bindings.length; i++) {
-      var candidate = config.bindings[i].input;
-      if (
-        candidate &&
-        candidate.type === input.type &&
-        candidate.index === input.index &&
-        candidate.direction === input.direction
-      )
-        return config.bindings[i];
-    }
-    return null;
+  // Every binding of a pressed input (one button may be both VALIDATE and NEGATIVE, for example).
+  function bindingsOf(input) {
+    return config.bindings.filter(function (item) {
+      var candidate = item.input;
+      return candidate && candidate.type === input.type && candidate.index === input.index;
+    });
   }
   function friendlyName(input) {
     if (!input) return 'Unassigned';
     if (input.type === 'button') {
-      if (activeGamepad && activeGamepad.mapping === 'standard')
+      if (!activeGamepad || activeGamepad.mapping === 'standard')
         return MAPPING_NAMES[input.index] || 'Button ' + input.index;
       return 'Button ' + input.index;
     }
     if (input.type === 'axis') return 'Axis ' + input.index + (input.direction < 0 ? ' −' : ' +');
-    if (input.type === 'combo')
-      return input.buttons
-        .map(function (index) {
-          return MAPPING_NAMES[index] || 'Button ' + index;
-        })
-        .join(' + ');
     return 'Unassigned';
   }
 
@@ -282,20 +234,11 @@
       } else if (typeof activeGamepad.vibrationActuator.pulse === 'function') {
         activeGamepad.vibrationActuator.pulse(pattern.weakMagnitude, pattern.duration);
       }
-    } catch (error) {}
+    } catch (error) {
+      // Vibration is optional (unsupported or refused by the browser).
+    }
   }
 
-  function ensureOverlay() {
-    var existing = document.getElementById('gamepadCaptureOverlay');
-    if (existing) return existing;
-    var overlay = document.createElement('div');
-    overlay.id = 'gamepadCaptureOverlay';
-    overlay.className = 'gamepad-capture-overlay';
-    overlay.hidden = true;
-    overlay.setAttribute('aria-live', 'polite');
-    document.body.appendChild(overlay);
-    return overlay;
-  }
   function ensureSettings() {
     var existing = document.getElementById('gamepadSettings');
     if (existing) return existing;
@@ -306,94 +249,12 @@
     document.body.appendChild(overlay);
     return overlay;
   }
-  function bubbleStyle(count, index, radius) {
-    var theta = (2 * Math.PI * index) / count - Math.PI / 2;
-    return (
-      'left:calc(50% + ' +
-      (Math.cos(theta) * radius).toFixed(1) +
-      'px);top:calc(50% + ' +
-      (Math.sin(theta) * radius).toFixed(1) +
-      'px)'
-    );
-  }
-  function needleStyle(count, index) {
-    var theta = (360 * index) / count - 90;
-    return 'transform:rotate(' + theta.toFixed(1) + 'deg)';
-  }
-  function renderPlayerCircle() {
-    var players = courtPlayers();
-    if (!players.length) {
-      players = ['#0'];
-      playerIndex = 0;
-    }
-    playerIndex = ((playerIndex % players.length) + players.length) % players.length;
-    var selectedNumber = players[playerIndex];
-    var meta = playerMeta(selectedNumber);
-    var position = String(meta.position || 'PLAYER').toUpperCase();
-    return (
-      '<div class="gamepad-circle gamepad-player-circle"><div class="gamepad-bubbles">' +
-      players
-        .map(function (number, index) {
-          var p = playerMeta(number);
-          var role = String(p.position || '').toLowerCase();
-          return (
-            '<div class="gamepad-bubble' +
-            (index === playerIndex ? ' selected' : '') +
-            '" style="' +
-            bubbleStyle(players.length, index, 118) +
-            ';--bubble-color:' +
-            roleSurface(p.position) +
-            ';--bubble-border-color:' +
-            roleBorderColor(p.position) +
-            ';--bubble-text-color:' +
-            roleTextColor(p.position) +
-            '"><b>' +
-            (role === 'libero' || role === 'lib' ? 'A' : '#' + number) +
-            '</b></div>'
-          );
-        })
-        .join('') +
-      '</div><div class="gamepad-needle" style="' +
-      needleStyle(players.length, playerIndex) +
-      '"></div><div class="gamepad-center"><b>#' +
-      selectedNumber +
-      '</b><small>' +
-      position +
-      '</small></div></div>'
-    );
-  }
-  function renderActionCircle() {
-    actionIndex = ((actionIndex % ACTIONS.length) + ACTIONS.length) % ACTIONS.length;
-    var selected = ACTIONS[actionIndex];
-    return (
-      '<div class="gamepad-circle gamepad-action-circle"><div class="gamepad-bubbles">' +
-      ACTIONS.map(function (action, index) {
-        return (
-          '<div class="gamepad-bubble' +
-          (index === actionIndex ? ' selected' : '') +
-          '" style="' +
-          bubbleStyle(ACTIONS.length, index, 118) +
-          ';--bubble-color:' +
-          action.color +
-          ';--bubble-text-color:' +
-          action.textColor +
-          '"><b>' +
-          action.label.charAt(0) +
-          '</b></div>'
-        );
-      }).join('') +
-      '</div><div class="gamepad-needle" style="' +
-      needleStyle(ACTIONS.length, actionIndex) +
-      '"></div><div class="gamepad-center"><b>' +
-      selected.label +
-      '</b></div></div>'
-    );
-  }
+
+  // ---------------------------------------------------------------- touch GAMEPAD mode (wheels)
   function renderInlinePlayerWheel() {
     var players = courtPlayers();
     if (!players.length) players = ['#0'];
-    playerIndex = ((playerIndex % players.length) + players.length) % players.length;
-    var state = window.VLRuntimeInput ? window.VLRuntimeInput.getState() : {};
+    var state = runtime() ? runtime().getState() : {};
     var opponentSelected = state.author === 'A';
     return (
       '<div class="gamepad-touch-wheel gamepad-player-circle"><svg viewBox="0 0 360 360" role="group" aria-label="Sélection du joueur">' +
@@ -440,7 +301,7 @@
     );
   }
   function renderInlineActionWheel() {
-    var state = window.VLRuntimeInput ? window.VLRuntimeInput.getState() : {};
+    var state = runtime() ? runtime().getState() : {};
     var selectedId = state.action;
     var freeballSelected = selectedId === 'freeball';
     return (
@@ -450,16 +311,16 @@
         var action = ACTIONS.filter(function (item) {
           return item.id === actionId;
         })[0];
+        var label = actionLabel(actionId);
         var point = sectorLabelPoint(index, INLINE_ACTIONS.length);
         var selected = selectedId === actionId;
-        var labelColor = action.textColor;
         return (
           '<g class="gamepad-touch-sector' +
           (selected ? ' selected' : '') +
           '" data-gamepad-action="' +
           action.id +
           '" role="button" tabindex="0" aria-label="' +
-          escapeMarkup(action.label) +
+          escapeMarkup(label) +
           '" aria-pressed="' +
           selected +
           '">' +
@@ -473,9 +334,9 @@
           '" y="' +
           point.y.toFixed(2) +
           '" fill="' +
-          labelColor +
+          action.textColor +
           '">' +
-          escapeMarkup(action.label) +
+          escapeMarkup(label) +
           '</text></g>'
         );
       }).join('') +
@@ -487,67 +348,9 @@
       '<circle cx="180" cy="180" r="52"></circle><text x="180" y="180">R</text></g></svg></div>'
     );
   }
-  function renderStatus() {
-    statusIndex = ((statusIndex % statusLabels.length) + statusLabels.length) % statusLabels.length;
-    var author = window.VLRuntimeInput ? window.VLRuntimeInput.getState().author : null;
-    var action = window.VLRuntimeInput ? window.VLRuntimeInput.getState().action : null;
-    var actionLabel = ACTIONS.filter(function (item) {
-      return item.id === action;
-    })[0];
-    return (
-      '<section class="gamepad-status-screen"><div class="gamepad-chips"><span>#' +
-      (author || '—') +
-      '</span><span>' +
-      (actionLabel ? actionLabel.label : '—') +
-      '</span></div><div class="gamepad-status-grid">' +
-      statusLabels
-        .map(function (status, index) {
-          return (
-            '<button type="button" class="gamepad-status-button ' +
-            status.id +
-            (index === statusIndex ? ' selected' : '') +
-            '" data-gamepad-status="' +
-            status.id +
-            '"><b>' +
-            status.symbol +
-            '</b><span>' +
-            status.label +
-            '</span></button>'
-          );
-        })
-        .join('') +
-      '</div></section>'
-    );
-  }
-  function renderDualPads() {
-    var overlay = ensureOverlay();
-    overlay.hidden = false;
-    overlay.innerHTML =
-      '<header class="gamepad-result-head"><button type="button" data-gamepad-back>↶ Annuler</button><div class="gamepad-brand">VolleyLive</div><button type="button" data-gamepad-settings>⚙</button></header>' +
-      (step === 'status'
-        ? renderStatus()
-        : '<div class="gamepad-pad-layout">' + renderPlayerCircle() + renderActionCircle() + '</div>') +
-      '<footer class="gamepad-controls"><span id="gamepadConnectionBadge"></span><span id="gamepadLastAction">Dernière action : —</span></footer>';
-    updateConnectionBadge();
-  }
   function renderInlineCapture() {
     var host = document.getElementById('gamepadInlineView');
     if (!host) return;
-    var runtime = window.VLRuntimeInput;
-    if (runtime) {
-      var runtimeState = runtime.getState();
-      var inlinePlayers = courtPlayers();
-      if (runtimeState.author) {
-        var selectedPlayer = inlinePlayers.indexOf(String(runtimeState.author));
-        if (selectedPlayer >= 0) playerIndex = selectedPlayer;
-      }
-      if (runtimeState.action) {
-        var selectedAction = ACTIONS.map(function (item) {
-          return item.id;
-        }).indexOf(runtimeState.action);
-        if (selectedAction >= 0) actionIndex = selectedAction;
-      }
-    }
     host.innerHTML =
       '<div class="gamepad-inline-layout">' +
       renderInlinePlayerWheel() +
@@ -559,251 +362,96 @@
       renderInlineActionWheel() +
       '</div>';
   }
-  function showResult() {
-    if (!resultData) return;
-    var status =
-      statusLabels.filter(function (item) {
-        return item.id === resultData.status;
-      })[0] || statusLabels[0];
-    var overlay = ensureOverlay();
-    overlay.hidden = false;
-    overlay.innerHTML =
-      '<section class="gamepad-result-screen ' +
-      status.id +
-      '"><small>ENTRY RECORDED</small><div class="gamepad-result-player"><b>#' +
-      (resultData.player || '—') +
-      '</b><span>' +
-      (playerMeta(resultData.player).position || 'PLAYER') +
-      '</span></div><div class="gamepad-result-action">' +
-      resultData.actionLabel +
-      '</div><div class="gamepad-result-status"><b>' +
-      status.symbol +
-      '</b><span>' +
-      status.label +
-      '</span></div><div class="gamepad-progress"><i></i></div></section>';
-  }
-  function closeResult() {
-    if (resultTimer) clearTimeout(resultTimer);
-    resultTimer = null;
-    resultData = null;
-    step = 'playerAction';
-    renderDualPads();
-  }
-  function selectStatus(statusId, inputSource) {
-    var runtime = window.VLRuntimeInput;
-    if (!runtime) return;
-    var state = runtime.getState();
+  function touchStatus(statusId) {
+    var rt = runtime();
+    if (!rt) return;
+    var state = rt.getState();
     if (!state.author || !state.action) return;
-    var status = statusLabels.filter(function (item) {
-      return item.id === statusId;
-    })[0];
-    if (!status) return;
-    var resultId = statusId === 'positive' ? 'point' : statusId === 'neutral' ? 'neutral' : 'error';
-    runtime.commit(resultId, inputSource === 'touch' ? 'touch' : 'gamepad');
-    if (inputSource === 'touch') return;
-    var action = runtime.actions.filter(function (item) {
-      return item.id === state.action;
-    })[0];
-    resultData = { player: state.author, actionLabel: action ? action.label : state.action, status: statusId };
-    haptic(statusId === 'error' ? 'negative' : 'record');
-    showResult();
-    resultTimer = setTimeout(closeResult, config.resultDurationMs);
+    rt.commit(statusId === 'positive' ? 'point' : statusId === 'neutral' ? 'neutral' : 'error', 'touch');
   }
-  function selectPlayerFromIndex(index) {
+  function touchPlayer(index) {
     var players = courtPlayers();
-    if (!players.length) return;
+    if (!players.length || !runtime()) return;
     playerIndex = ((index % players.length) + players.length) % players.length;
-    if (window.VLRuntimeInput) window.VLRuntimeInput.selectPlayer(players[playerIndex]);
-  }
-  function selectPlayer(player) {
-    if (window.VLRuntimeInput) window.VLRuntimeInput.selectPlayer(player);
-  }
-  function selectActionById(actionId) {
-    var index = ACTIONS.map(function (item) {
-      return item.id;
-    }).indexOf(actionId);
-    if (index < 0) return;
-    actionIndex = index;
-    if (window.VLRuntimeInput) window.VLRuntimeInput.selectAction(actionId);
-  }
-  function selectActionFromIndex(index) {
-    actionIndex = ((index % ACTIONS.length) + ACTIONS.length) % ACTIONS.length;
-    selectActionById(ACTIONS[actionIndex].id);
-  }
-  function validate() {
-    if (step === 'status') {
-      selectStatus(statusLabels[statusIndex].id);
-      return;
-    }
-    var runtime = window.VLRuntimeInput;
-    if (!runtime) return;
-    var state = runtime.getState();
-    if (!state.author) {
-      selectPlayerFromIndex(playerIndex);
-      state = runtime.getState();
-    }
-    if (!state.action) selectActionFromIndex(actionIndex);
-    state = runtime.getState();
-    if (state.author && state.action) {
-      if (config.statusVariant === 'B') return;
-      step = 'status';
-      haptic('step');
-      renderDualPads();
-    }
-  }
-  function goBack() {
-    var runtime = window.VLRuntimeInput;
-    if (resultData) {
-      if (typeof runtime.undo === 'function') runtime.undo();
-      closeResult();
-      return;
-    }
-    if (step === 'status') {
-      step = 'playerAction';
-      if (runtime) runtime.goBack();
-    } else if (runtime) runtime.changePlayer();
-    renderDualPads();
+    runtime().selectPlayer(players[playerIndex]);
   }
 
-  function updateConnectionBadge() {
-    var badge = document.getElementById('gamepadConnectionBadge');
-    if (badge) badge.textContent = activeGamepad ? '🎮 Connected' : '🎮 No controller';
-    var indicator = document.getElementById('gamepadCaptureIndicator');
-    if (indicator) indicator.textContent = activeGamepad ? '🎮 Connected' : '🎮 No controller';
+  // ---------------------------------------------------------------- physical controller (FOCUS only)
+  function handleButton(index) {
+    var rt = runtime();
+    if (!rt || rt.getState().mode !== 'FOCUS') return;
+    if (DPAD[index]) {
+      if (rt.padMove(DPAD[index][0], DPAD[index][1])) haptic('step');
+      return;
+    }
+    var found = bindingsOf({ type: 'button', index: index });
+    var stage = rt.getState().stage;
+    if (stage === 'result') {
+      for (var i = 0; i < found.length; i++) {
+        if (found[i].group === 'status' && rt.padResult(STATUS_RESULTS[found[i].target])) {
+          haptic(found[i].target === 'NEGATIVE' ? 'negative' : 'record');
+          return;
+        }
+      }
+    }
+    for (var j = 0; j < found.length; j++) {
+      if (found[j].group !== 'control') continue;
+      if (found[j].target === 'VALIDATE' && stage !== 'result' && rt.padActivate()) {
+        haptic('step');
+        return;
+      }
+      if (found[j].target === 'BACK' && rt.padBack()) return;
+      if (found[j].target === 'UNDO') {
+        rt.undo();
+        return;
+      }
+    }
+    if (index === SECONDARY_BACK) rt.padBack();
   }
-  function ensureIndicator() {
-    if (!panel) return;
-    var head = panel.querySelector('.capture-head');
-    if (!head) return;
-    var meta = head.querySelector('.runtime-head-meta');
-    if (!meta) return;
-    if (meta.querySelector('#gamepadCaptureIndicator')) return;
-    meta.insertAdjacentHTML(
-      'beforeend',
-      '<button type="button" id="gamepadCaptureIndicator" class="gamepad-indicator" data-gamepad-indicator>🎮 No controller</button>'
-    );
-  }
-  function processEdges(gamepad) {
+  function processButtons(gamepad) {
     var now = Date.now();
-    var count = gamepad.buttons.length;
     if (!previousButtons[activeIndex]) previousButtons[activeIndex] = [];
     var previous = previousButtons[activeIndex];
-    for (var i = 0; i < count; i++) {
+    for (var i = 0; i < gamepad.buttons.length; i++) {
       var pressed = !!(gamepad.buttons[i] && (gamepad.buttons[i].pressed || gamepad.buttons[i].value > 0.5));
       if (pressed && !previous[i]) {
         var last = lastPressTime[activeIndex + ':' + i] || 0;
         if (now - last >= 40) {
           lastPressTime[activeIndex + ':' + i] = now;
-          var b = { type: 'button', index: i };
-          handleInput(b);
+          handleButton(i);
         }
       }
       previous[i] = pressed;
     }
   }
-  function handleInput(input) {
-    if (resultData) {
-      if (input.index === 0) closeResult();
-      else if (input.index === 1) goBack();
-      return;
+  // The left stick moves the cursor like the D-pad: one step when pushed, then repeats while held.
+  function processStick(gamepad) {
+    var rt = runtime();
+    if (!rt || rt.getState().mode !== 'FOCUS') return;
+    var x = gamepad.axes[0] || 0,
+      y = gamepad.axes[1] || 0,
+      direction = null;
+    if (Math.max(Math.abs(x), Math.abs(y)) >= STICK_THRESHOLD) {
+      direction = Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : y > 0 ? 'down' : 'up';
     }
-    if (config.statusVariant === 'B') {
-      if (step === 'status') {
-        if (input.index === 3) {
-          selectStatus('positive');
-          return;
-        }
-        if (input.index === 1) {
-          selectStatus('neutral');
-          return;
-        }
-        if (input.index === 0) {
-          selectStatus('error');
-          return;
-        }
-      }
-      if (input.index === 2) {
-        goBack();
-        return;
-      }
-      if (input.index === 5) {
-        validate();
-        return;
-      }
+    var now = Date.now();
+    if (direction && (direction !== stickDirection || now - stickMovedAt >= STICK_REPEAT_MS)) {
+      var step = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }[direction];
+      if (rt.padMove(step[0], step[1])) haptic('step');
+      stickMovedAt = now;
     }
-    if (input.index === 12) {
-      selectActionFromIndex(actionIndex - 1);
-      return;
-    }
-    if (input.index === 13) {
-      selectActionFromIndex(actionIndex + 1);
-      return;
-    }
-    if (input.index === 14 || input.index === 4) {
-      selectPlayerFromIndex(playerIndex - 1);
-      return;
-    }
-    if (input.index === 15 || input.index === 5) {
-      selectPlayerFromIndex(playerIndex + 1);
-      return;
-    }
-    var found = findBindingInput(input);
-    if (found) {
-      if (found.group === 'control') {
-        if (found.target === 'VALIDATE') validate();
-        if (found.target === 'BACK') goBack();
-        if (found.target === 'UNDO') undo();
-      } else if (found.group === 'status') {
-        if (config.statusVariant === 'B') selectStatus(found.target);
-      }
-    }
-  }
-  function undo() {
-    if (window.VLRuntimeInput) window.VLRuntimeInput.undo();
-  }
-  function processSticks(gamepad) {
-    var leftX = gamepad.axes[0] || 0;
-    var leftY = (gamepad.axes[1] || 0) * (config.sticks.invertY ? -1 : 1);
-    var rightX = gamepad.axes[2] || 0;
-    var rightY = (gamepad.axes[3] || 0) * (config.sticks.invertY ? -1 : 1);
-    var deadzone = config.sticks.deadzone;
-    var previousPlayerIndex = playerIndex;
-    var previousActionIndex = actionIndex;
-    function sector(x, y, count, current) {
-      var magnitude = Math.sqrt(x * x + y * y);
-      if (magnitude < deadzone) return current;
-      var angle = (Math.atan2(y, x) * 180) / Math.PI;
-      var clockwise = (angle + 90 + 360) % 360;
-      var width = 360 / count;
-      var candidate = Math.round(clockwise / width) % count;
-      var currentAngle = (360 * current) / count;
-      var difference = Math.abs(((clockwise - currentAngle + 540) % 360) - 180);
-      if (difference > width * config.sticks.hysteresis) return candidate;
-      return current;
-    }
-    var players = courtPlayers();
-    if (players.length) playerIndex = sector(leftX, leftY, players.length, playerIndex);
-    actionIndex = sector(rightX, rightY, ACTIONS.length, actionIndex);
-    if (window.VLRuntimeInput) {
-      if (players.length && step === 'playerAction') window.VLRuntimeInput.selectPlayer(players[playerIndex]);
-      if (step === 'playerAction') window.VLRuntimeInput.selectAction(ACTIONS[actionIndex].id);
-    }
-    if (playerIndex !== previousPlayerIndex || actionIndex !== previousActionIndex) renderInlineCapture();
+    stickDirection = direction;
   }
   function poll() {
     var gamepads = navigator.getGamepads ? navigator.getGamepads() : [];
     var gp = activeIndex != null ? gamepads[activeIndex] : null;
-    if (!gp) {
-      rafId = requestAnimationFrame(poll);
-      return;
+    if (gp) {
+      activeGamepad = gp;
+      if (!handleLearnPress(gp)) {
+        processButtons(gp);
+        processStick(gp);
+      }
     }
-    activeGamepad = gp;
-    if (handleLearnPress(gp)) {
-      rafId = requestAnimationFrame(poll);
-      return;
-    }
-    processEdges(gp);
-    processSticks(gp);
     rafId = requestAnimationFrame(poll);
   }
   function onConnected(gamepad) {
@@ -815,8 +463,7 @@
     config.mapping = gamepad.mapping || 'standard';
     writeObject(STORAGE_KEY, config);
     haptic('connected');
-    updateConnectionBadge();
-    if (!resultData) renderDualPads();
+    if (runtime()) runtime().refresh();
     cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(poll);
   }
@@ -826,9 +473,10 @@
     activeGamepad = null;
     disconnected = true;
     cancelAnimationFrame(rafId);
-    updateConnectionBadge();
+    if (runtime()) runtime().refresh();
   }
 
+  // ---------------------------------------------------------------- setup dialog (Settings)
   function openSetup() {
     var overlay = ensureSettings();
     overlay.hidden = false;
@@ -842,12 +490,12 @@
     ];
     overlay.innerHTML =
       '<div class="gamepad-settings-card" role="dialog" aria-modal="true"><header><b>Controller: ' +
-      (activeGamepad ? activeGamepad.id : 'Not connected') +
+      escapeMarkup(activeGamepad ? activeGamepad.id : 'Not connected') +
       '</b><button type="button" data-gamepad-close>✕</button></header><p>Status: ' +
       (activeGamepad ? '● Connected' : '○ Not connected') +
       ' · Mapping: ' +
-      (activeGamepad ? activeGamepad.mapping : config.mapping) +
-      '</p><button type="button" class="gamepad-reset" data-gamepad-capture>Ouvrir la saisie manette</button><div class="gamepad-settings-grid">' +
+      escapeMarkup(activeGamepad ? activeGamepad.mapping : config.mapping) +
+      '</p><p>FOCUS only · D-pad / left stick: move · □: back</p><div class="gamepad-settings-grid">' +
       bindingRows
         .map(function (row) {
           var input = binding(row.group, row.target);
@@ -868,23 +516,12 @@
           );
         })
         .join('') +
-      '</div><div class="gamepad-settings-options"><label>Mode <select data-gamepad-mode><option value="2"' +
-      (config.mode === 2 ? ' selected' : '') +
-      '>2 - Dual pads</option><option value="1"' +
-      (config.mode === 1 ? ' selected' : '') +
-      '>1 - Three screens</option></select></label><label>Status <select data-gamepad-status-variant><option value="A"' +
-      (config.statusVariant === 'A' ? ' selected' : '') +
-      '>A - Dedicated</option><option value="B"' +
-      (config.statusVariant === 'B' ? ' selected' : '') +
-      '>B - Direct buttons</option></select></label><label>Duration <input type="number" min="1" max="5" value="' +
-      config.resultDurationMs / 1000 +
-      '" data-gamepad-duration></label><label>Haptics <input type="checkbox" data-gamepad-haptics' +
+      '</div><div class="gamepad-settings-options"><label>Haptics <input type="checkbox" data-gamepad-haptics' +
       (config.haptics ? ' checked' : '') +
       '></label></div><button type="button" data-gamepad-reset class="gamepad-reset">Reset to defaults</button></div>';
   }
   function closeSetup() {
-    var overlay = ensureSettings();
-    overlay.hidden = true;
+    ensureSettings().hidden = true;
   }
   function learnBinding(group, target) {
     var overlay = ensureSettings();
@@ -897,22 +534,20 @@
     var timeout = setTimeout(function () {
       var learn = overlay.querySelector('.gamepad-learn');
       if (learn) learn.remove();
+      overlay._learnBinding = null;
       openSetup();
     }, 10000);
     overlay._learnTimeout = timeout;
     overlay._learnBinding = { group: group, target: target };
   }
-
   function handleSettingClick(event) {
     var target = event.target.closest('button');
     if (!target) return;
+    var overlay = ensureSettings();
     if (target.hasAttribute('data-gamepad-close')) closeSetup();
-    if (target.hasAttribute('data-gamepad-capture')) {
-      closeSetup();
-      renderDualPads();
-    }
     if (target.hasAttribute('data-gamepad-learn-cancel')) {
-      clearTimeout(ensureSettings()._learnTimeout);
+      clearTimeout(overlay._learnTimeout);
+      overlay._learnBinding = null;
       openSetup();
     }
     if (target.dataset.gamepadChange) {
@@ -934,10 +569,6 @@
     }
   }
   function handleSettingsChange(event) {
-    if (event.target.hasAttribute('data-gamepad-mode')) config.mode = Number(event.target.value);
-    if (event.target.hasAttribute('data-gamepad-status-variant')) config.statusVariant = event.target.value;
-    if (event.target.hasAttribute('data-gamepad-duration'))
-      config.resultDurationMs = Math.max(1000, Math.min(5000, Number(event.target.value) * 1000));
     if (event.target.hasAttribute('data-gamepad-haptics')) config.haptics = event.target.checked;
     writeObject(STORAGE_KEY, config);
   }
@@ -949,24 +580,12 @@
         var previous = previousButtons[activeIndex] && previousButtons[activeIndex][i];
         if (!previous) {
           var row = overlay._learnBinding;
-          var conflict = config.bindings.filter(function (item) {
-            return item.group === row.group && item.input && item.input.type === 'button' && item.input.index === i;
-          });
-          var input = { type: 'button', index: i };
-          if (conflict.length) {
-            config.bindings = config.bindings.filter(function (item) {
-              return !(
-                item.group === row.group &&
-                item.input &&
-                item.input.type === 'button' &&
-                item.input.index === i
-              );
-            });
-          }
+          // One input per group: the button leaves any other binding of the same group.
           config.bindings = config.bindings.filter(function (item) {
-            return !(item.group === row.group && item.target === row.target);
+            var sameButton = item.input && item.input.type === 'button' && item.input.index === i;
+            return !(item.group === row.group && (sameButton || item.target === row.target));
           });
-          config.bindings.push({ group: row.group, target: row.target, input: input });
+          config.bindings.push({ group: row.group, target: row.target, input: { type: 'button', index: i } });
           clearTimeout(overlay._learnTimeout);
           overlay._learnBinding = null;
           writeObject(STORAGE_KEY, config);
@@ -978,6 +597,7 @@
     return false;
   }
 
+  // ---------------------------------------------------------------- wiring
   window.addEventListener('gamepadconnected', function (event) {
     onConnected(event.gamepad);
   });
@@ -992,15 +612,13 @@
       var status = event.target.closest('[data-gamepad-status]');
       var player = event.target.closest('[data-gamepad-player]');
       var action = event.target.closest('[data-gamepad-action]');
-      if (status)
-        selectStatus(status.dataset.gamepadStatus, status.closest('.gamepad-inline-status') ? 'touch' : 'gamepad');
+      if (status) touchStatus(status.dataset.gamepadStatus);
       if (player) {
-        if (player.dataset.gamepadPlayer === 'A') selectPlayer('A');
-        else selectPlayerFromIndex(Number(player.dataset.gamepadPlayer));
+        if (player.dataset.gamepadPlayer === 'A') {
+          if (runtime()) runtime().selectPlayer('A');
+        } else touchPlayer(Number(player.dataset.gamepadPlayer));
       }
-      if (action) selectActionById(action.dataset.gamepadAction);
-      if (event.target.closest('[data-gamepad-settings]')) openSetup();
-      if (event.target.closest('[data-gamepad-back]')) goBack();
+      if (action && runtime()) runtime().selectAction(action.dataset.gamepadAction);
     });
     panel.addEventListener('keydown', function (event) {
       if (event.key !== 'Enter' && event.key !== ' ') return;
@@ -1014,25 +632,7 @@
   var settingsOverlay = ensureSettings();
   settingsOverlay.addEventListener('click', handleSettingClick);
   settingsOverlay.addEventListener('change', handleSettingsChange);
-  ensureOverlay();
-  ensureIndicator();
-  updateConnectionBadge();
   document.addEventListener('volleylive:open-gamepad', openSetup);
-  if (panel) {
-    panel.addEventListener('click', function (event) {
-      if (event.target.closest('[data-gamepad-indicator]')) openSetup();
-    });
-  }
-
-  document.addEventListener('keydown', function (event) {
-    if (event.key === 'Enter') validate();
-    if (event.key === 'Escape') goBack();
-    if (event.key === 'a' || event.key === 'A') selectPlayerFromIndex(playerIndex - 1);
-    if (event.key === 'd' || event.key === 'D') selectPlayerFromIndex(playerIndex + 1);
-    if (event.key === 'ArrowLeft') selectActionFromIndex(actionIndex - 1);
-    if (event.key === 'ArrowRight') selectActionFromIndex(actionIndex + 1);
-    if (event.ctrlKey && event.key.toLowerCase() === 'z') undo();
-  });
 
   window.VolleyGamepad = {
     GamepadManager: {
@@ -1055,14 +655,12 @@
     },
     openSetup: openSetup,
     closeSetup: closeSetup,
-    renderDualPads: renderDualPads,
     renderInlineCapture: renderInlineCapture,
-    getStep: function () {
-      return step;
-    },
+    // Test and diagnostics hook: handles one controller button press as if it came from the Gamepad API.
+    pressButton: handleButton,
   };
   window.VLGamepad = window.VolleyGamepad;
-  if (window.VLRuntimeInput && window.VLRuntimeInput.getState().mode === 'GAMEPAD') renderInlineCapture();
+  if (runtime() && runtime().getState().mode === 'GAMEPAD') renderInlineCapture();
 
   var initial = navigator.getGamepads ? navigator.getGamepads() : [];
   for (var i = 0; i < initial.length; i++) {
