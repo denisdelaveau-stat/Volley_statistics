@@ -206,6 +206,7 @@
         name: p.name || t('spectator.playerN', { n: p.number }),
         role: role(p.role || p.position),
         teamId: p.teamId,
+        focus: p.activityFocus === true || p.focus === true,
       };
     });
     var byEvent = {},
@@ -367,6 +368,8 @@
         number: p.number,
         name: p.name || t('spectator.playerN', { n: p.number }),
         role: role(p.position || p.role),
+        // Activity Focus (set per player in the new-match wizard): timeline effects (js/spectator-effects.js).
+        focus: p.focus === true || p.activityFocus === true,
       };
     });
     var groups = groupV1(d.events || []),

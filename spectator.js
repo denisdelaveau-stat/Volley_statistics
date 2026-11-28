@@ -27,6 +27,8 @@
     renderRow = P.renderRow,
     renderGraphs = P.renderGraphs;
   var selectedSetNumber = null;
+  // Timeline effects (js/spectator-effects.js): what is loaded is history; only later updates can trigger effects.
+  var effects = window.VolleySpectatorEffects || null;
 
   function render() {
     if (!st.model) return;
@@ -90,6 +92,7 @@
     var v = VolleyStatsAdapter.validate(d);
     if (!v.valid) throw new Error(v.errors.join(' '));
     st.raw = d;
+    if (effects) effects.markHistory(d);
     localStorage.setItem(ARCHIVE_KEY, JSON.stringify(d));
     sessionStorage.setItem(window.VolleyDomain.STORAGE.analysisReplay, JSON.stringify(d));
     st.model = build(d, null);
@@ -105,6 +108,7 @@
   function init() {
     try {
       st.raw = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || 'null');
+      if (effects) effects.markHistory(st.raw);
       selectedSetNumber = null;
       st.model = st.raw ? build(st.raw, null) : emptyModel();
       selectedSetNumber = st.model.currentSet;
@@ -179,6 +183,8 @@
           st.raw = e.newValue ? JSON.parse(e.newValue) : null;
           st.model = st.raw ? build(st.raw, selectedSetNumber) : emptyModel();
           render();
+          // Live update: effects for the events seen for the first time (after render, so the cards exist).
+          if (effects && st.raw) effects.handleUpdate(st.raw, st.model);
         } catch (x) {
           fatal(x.message);
         }

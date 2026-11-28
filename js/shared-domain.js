@@ -24,6 +24,7 @@
     spectatorArchiveName: 'volleySpectator.archiveName.v1',
     spectatorTimelineOrder: 'volleySpectator.timeline.order',
     spectatorTimelineWindow: 'volleySpectator.timeline.window',
+    spectatorSound: 'volleylive.spectator.soundEnabled',
     language: 'volleyLive.language.v1',
     theme: 'volleyLive.theme.v1',
   });
