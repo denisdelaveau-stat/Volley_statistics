@@ -1262,23 +1262,29 @@ def test_physical_controller_drives_the_focus_steps(browser):
     page.wait_for_timeout(60)
     chosen = pad_target(page)
     assert chosen != first and chosen.startswith("author:")
-    press(page, 0)  # validate
+    press(page, 5)  # R1 validates
     assert page.evaluate("VLRuntimeInput.getState()")["author"] == chosen.split(":")[1]
     assert page.evaluate("VLRuntimeInput.getState().stage") == "action"
 
-    # □ goes back to the players, ✕ picks the player again.
+    # ✕ cancels and goes back to the players; □ does the same; R1 picks the player again.
+    press(page, 0)
+    assert page.evaluate("VLRuntimeInput.getState().stage") == "player"
+    assert page.evaluate("VLRuntimeInput.getState()")["author"] is None
+    while pad_target(page) != chosen:
+        press(page, 15)
+    press(page, 5)
     press(page, 2)
     assert page.evaluate("VLRuntimeInput.getState().stage") == "player"
     while pad_target(page) != chosen:
         press(page, 15)
-    press(page, 0)
+    press(page, 5)
 
     # Step 2: move to Attack (right of Service, then down), validate.
     assert pad_target(page) == "action:service"
     press(page, 15)
     press(page, 13)
     assert pad_target(page) == "action:attack"
-    press(page, 0)
+    press(page, 5)
     assert page.evaluate("VLRuntimeInput.getState().stage") == "result"
     assert "Point" in page.locator(".runtime-pad-status").inner_text()
 
@@ -1290,6 +1296,51 @@ def test_physical_controller_drives_the_focus_steps(browser):
     assert saved["inputSource"] == "gamepad"
     assert saved["playerNumber"] == int(chosen.split(":")[1])
     assert page.evaluate("VLRuntimeInput.getState().stage") == "player"
+    assert errors == []
+    page.close()
+
+
+def test_controller_both_sticks_move_and_shoulder_buttons_validate(browser):
+    page, errors = open_runtime(browser, "FOCUS", {"width": 390, "height": 844})
+    # A configuration stored by an earlier version (✕ validated, ○ went back, no version field).
+    page.evaluate("""() => {
+      localStorage.setItem('volleyCapture.gamepadConfig.v1', JSON.stringify({haptics: true, bindings: [
+        {group: 'control', target: 'VALIDATE', input: {type: 'button', index: 0}},
+        {group: 'control', target: 'BACK', input: {type: 'button', index: 1}}
+      ]}));
+      sessionStorage.setItem('volleyCapture.stage', 'capture');
+    }""")
+    page.reload()
+    page.wait_for_timeout(150)
+    page.evaluate(CONNECT_PAD)
+    page.wait_for_timeout(60)
+    start = pad_target(page)
+    # Right stick pushed right, then released: one step.
+    page.evaluate("window.__pad.axes = [0, 0, 1, 0]")
+    page.wait_for_timeout(100)
+    page.evaluate("window.__pad.axes = [0, 0, 0, 0]")
+    page.wait_for_timeout(60)
+    after_right = pad_target(page)
+    assert after_right != start
+    # Left stick pushed down: another step.
+    page.evaluate("window.__pad.axes = [0, 1, 0, 0]")
+    page.wait_for_timeout(100)
+    page.evaluate("window.__pad.axes = [0, 0, 0, 0]")
+    page.wait_for_timeout(60)
+    assert pad_target(page) not in (after_right, None)
+    # A configuration stored with the old defaults (✕ validated) gets the new ones.
+    assert page.evaluate(
+        "VolleyGamepad.GamepadBindings.getConfig().bindings.find(b => b.target === 'BACK').input.index"
+    ) == 0
+    # Every shoulder button validates: R2 picks the player, L1 picks the action.
+    chosen = pad_target(page).split(":")[1]
+    press(page, 7)
+    assert page.evaluate("VLRuntimeInput.getState()")["author"] == chosen
+    press(page, 4)
+    assert page.evaluate("VLRuntimeInput.getState().stage") == "result"
+    for index in (5, 6):  # R1 and L2 do nothing at the status step
+        press(page, index)
+    assert events(page) == []
     assert errors == []
     page.close()
 

@@ -240,7 +240,7 @@ window.VolleyI18nMessages.en = {
   'runtime.focusLayoutRotation': 'Rotation position',
   'runtime.focusLayoutFixed': 'Fixed position',
   'runtime.padConnected': 'Controller connected',
-  'runtime.padHintSelect': 'D-pad: move · ✕ select · ○ back',
+  'runtime.padHintSelect': 'D-pad / sticks: move · L R: select · ✕ back',
   'runtime.padHintStatus': '△ Point · ○ Continue · ✕ Error · □ back',
   'runtime.padOnlyFocus': 'Controller connected: only the FOCUS input supports it.',
   'runtime.padSwitchFocus': 'Switch to FOCUS',

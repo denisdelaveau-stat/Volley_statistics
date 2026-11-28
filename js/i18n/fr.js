@@ -242,7 +242,7 @@ window.VolleyI18nMessages.fr = {
   'runtime.focusLayoutRotation': 'Position de rotation',
   'runtime.focusLayoutFixed': 'Position fixe',
   'runtime.padConnected': 'Manette connectée',
-  'runtime.padHintSelect': 'Croix : déplacer · ✕ valider · ○ retour',
+  'runtime.padHintSelect': 'Croix / sticks : déplacer · L R : valider · ✕ retour',
   'runtime.padHintStatus': '△ Point · ○ Continue · ✕ Erreur · □ retour',
   'runtime.padOnlyFocus': 'Manette connectée : seule la saisie FOCUS la prend en charge.',
   'runtime.padSwitchFocus': 'Passer en FOCUS',

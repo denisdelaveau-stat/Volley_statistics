@@ -1,6 +1,6 @@
 /* VolleyLive gamepad support (Browser Gamepad API) and the touch GAMEPAD capture mode.
-   - Physical controller: only the FOCUS capture mode supports it (UI-CAPTURE-21). The D-pad or the left stick moves
-     the cursor over the players (step 1) and the actions (step 2), VALIDATE picks the pointed button, BACK goes one
+   - Physical controller: only the FOCUS capture mode supports it (UI-CAPTURE-21). The D-pad or either stick moves the
+     cursor over the players (step 1) and the actions (step 2), VALIDATE or L1/R1/L2/R2 picks the pointed button, BACK goes one
      step back, UNDO undoes; at the status step the POSITIVE, NEUTRAL and NEGATIVE buttons record the action. In the
      other modes the controller does nothing (runtime-input.js offers to switch to FOCUS).
    - Touch GAMEPAD mode: two wheels (players, actions) and three status buttons, drawn by renderInlineCapture().
@@ -32,6 +32,8 @@
   // Standard mapping: D-pad buttons, a fixed secondary "back" (□) and the left-stick axes.
   var DPAD = { 12: [0, -1], 13: [0, 1], 14: [-1, 0], 15: [1, 0] };
   var SECONDARY_BACK = 2;
+  // L1, R1, L2, R2 validate the pointed button (unless bound to something else in the setup).
+  var SHOULDERS = [4, 5, 6, 7];
   var STICK_THRESHOLD = 0.6;
   var STICK_REPEAT_MS = 260;
   var ACTIONS = [
@@ -57,14 +59,18 @@
   function writeObject(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
   }
+  // Version of the default bindings: a stored configuration of an older version gets the current defaults.
+  // 2: L/R validate (R1 bound, L1 L2 R2 by default), ✕ cancels and goes back (and records Error at the status step).
+  var BINDINGS_VERSION = 2;
   function defaults() {
     return {
+      version: BINDINGS_VERSION,
       controllerId: '',
       mapping: 'standard',
       haptics: true,
       bindings: [
-        { group: 'control', target: 'VALIDATE', input: { type: 'button', index: 0 } },
-        { group: 'control', target: 'BACK', input: { type: 'button', index: 1 } },
+        { group: 'control', target: 'VALIDATE', input: { type: 'button', index: 5 } },
+        { group: 'control', target: 'BACK', input: { type: 'button', index: 0 } },
         { group: 'control', target: 'UNDO', input: { type: 'button', index: 8 } },
         { group: 'status', target: 'POSITIVE', input: { type: 'button', index: 3 } },
         { group: 'status', target: 'NEUTRAL', input: { type: 'button', index: 1 } },
@@ -79,7 +85,7 @@
     base.haptics = typeof raw.haptics === 'boolean' ? raw.haptics : true;
     base.controllerId = raw.controllerId || '';
     base.mapping = raw.mapping || 'standard';
-    base.bindings = Array.isArray(raw.bindings) ? raw.bindings : base.bindings;
+    if (raw.version === BINDINGS_VERSION && Array.isArray(raw.bindings)) base.bindings = raw.bindings;
     return base;
   }
   var config = readConfig();
@@ -406,7 +412,11 @@
         return;
       }
     }
-    if (index === SECONDARY_BACK) rt.padBack();
+    if (index === SECONDARY_BACK) {
+      rt.padBack();
+      return;
+    }
+    if (SHOULDERS.indexOf(index) >= 0 && !found.length && stage !== 'result' && rt.padActivate()) haptic('step');
   }
   function processButtons(gamepad) {
     var now = Date.now();
@@ -425,11 +435,18 @@
     }
   }
   // The left stick moves the cursor like the D-pad: one step when pushed, then repeats while held.
+  // Both sticks move the cursor; when both are pushed, the one pushed further wins.
   function processStick(gamepad) {
     var rt = runtime();
     if (!rt || rt.getState().mode !== 'FOCUS') return;
-    var x = gamepad.axes[0] || 0,
-      y = gamepad.axes[1] || 0,
+    var axes = gamepad.axes || [],
+      lx = axes[0] || 0,
+      ly = axes[1] || 0,
+      rx = axes[2] || 0,
+      ry = axes[3] || 0,
+      useRight = Math.max(Math.abs(rx), Math.abs(ry)) > Math.max(Math.abs(lx), Math.abs(ly)),
+      x = useRight ? rx : lx,
+      y = useRight ? ry : ly,
       direction = null;
     if (Math.max(Math.abs(x), Math.abs(y)) >= STICK_THRESHOLD) {
       direction = Math.abs(x) > Math.abs(y) ? (x > 0 ? 'right' : 'left') : y > 0 ? 'down' : 'up';
@@ -495,7 +512,7 @@
       (activeGamepad ? '● Connected' : '○ Not connected') +
       ' · Mapping: ' +
       escapeMarkup(activeGamepad ? activeGamepad.mapping : config.mapping) +
-      '</p><p>FOCUS only · D-pad / left stick: move · □: back</p><div class="gamepad-settings-grid">' +
+      '</p><p>FOCUS only · D-pad / sticks: move · L1 R1 L2 R2: validate · □: back</p><div class="gamepad-settings-grid">' +
       bindingRows
         .map(function (row) {
           var input = binding(row.group, row.target);
