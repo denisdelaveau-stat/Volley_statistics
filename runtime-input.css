@@ -89,7 +89,7 @@ html.runtime-capture-active #capturePanel > .capture-head {
   border-bottom: 1px solid #27628d;
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.28);
 }
-html[data-runtime-mode="GAMEPAD"].runtime-capture-active #capturePanel > .capture-head {
+html[data-runtime-mode='GAMEPAD'].runtime-capture-active #capturePanel > .capture-head {
   border-bottom-color: var(--rt-cyan);
 }
 .runtime-brand {
@@ -100,9 +100,9 @@ html[data-runtime-mode="GAMEPAD"].runtime-capture-active #capturePanel > .captur
   font-weight: 900;
   white-space: nowrap;
 }
-html[data-runtime-mode="GAMEPAD"] .runtime-brand::after,
-html[data-runtime-mode="SPEED"] .runtime-brand::after {
-  content: "SAISIE MANUELLE";
+html[data-runtime-mode='GAMEPAD'] .runtime-brand::after,
+html[data-runtime-mode='SPEED'] .runtime-brand::after {
+  content: 'SAISIE MANUELLE';
   margin-left: 10px;
   padding: 3px 8px;
   border: 1px solid var(--rt-cyan);
@@ -183,22 +183,6 @@ html.runtime-capture-active .score-line {
   background: linear-gradient(135deg, #26caed, #62e0f6);
   color: #05203c;
   box-shadow: 0 0 16px rgba(53, 217, 255, 0.25);
-}
-.runtime-gamepad-button {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 7px;
-  min-height: 44px;
-  width: min(620px, 100%);
-  margin: -4px auto 8px;
-  border: 1px solid #3977a3;
-  border-radius: 10px;
-  background: #0d365d;
-  color: #dff5ff;
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: 0.04em;
 }
 .runtime-shell {
   max-width: 1120px;
@@ -978,7 +962,6 @@ html[data-runtime-mode='FLOW'] #historyToggle,
 html[data-runtime-mode='FLOW'] #historyPanel {
   display: none !important;
 }
-html[data-runtime-mode='FLOW'] .runtime-gamepad-button,
 html[data-runtime-mode='FLOW'] .runtime-footer .runtime-last {
   display: none;
 }
@@ -1064,17 +1047,14 @@ html[data-runtime-mode='FLOW'] .runtime-footer .runtime-last {
 .runtime-gamepad-layout {
   width: 100%;
 }
-.runtime-shell[data-runtime-layout="GAMEPAD"] {
+.runtime-shell[data-runtime-layout='GAMEPAD'] {
   max-width: none;
 }
-.runtime-shell[data-runtime-layout="GAMEPAD"] .runtime-gamepad-button {
+.runtime-shell[data-runtime-layout='GAMEPAD'] .runtime-footer {
   display: none;
 }
-.runtime-shell[data-runtime-layout="GAMEPAD"] .runtime-footer {
-  display: none;
-}
-html[data-runtime-mode="GAMEPAD"] #gamepadCaptureIndicator,
-html[data-runtime-mode="GAMEPAD"] #historyToggle {
+html[data-runtime-mode='GAMEPAD'] #gamepadCaptureIndicator,
+html[data-runtime-mode='GAMEPAD'] #historyToggle {
   display: none !important;
 }
 .gamepad-inline-last-action {
@@ -1140,7 +1120,9 @@ html[data-runtime-mode="GAMEPAD"] #historyToggle {
 .gamepad-touch-sector path {
   stroke: #061a33;
   stroke-width: 8;
-  transition: stroke 0.12s, stroke-width 0.12s;
+  transition:
+    stroke 0.12s,
+    stroke-width 0.12s;
 }
 .gamepad-touch-sector.selected path {
   stroke: #fff;
@@ -1192,7 +1174,9 @@ html[data-runtime-mode="GAMEPAD"] #historyToggle {
   fill: #05080d;
   stroke: #061a33;
   stroke-width: 8;
-  transition: stroke 0.12s, stroke-width 0.12s;
+  transition:
+    stroke 0.12s,
+    stroke-width 0.12s;
 }
 .gamepad-touch-center text {
   fill: #fff;
@@ -1378,7 +1362,9 @@ html[data-runtime-mode="GAMEPAD"] #historyToggle {
   color: #fff;
   font-size: 18px;
   text-align: center;
-  transition: transform 0.08s, background 0.08s;
+  transition:
+    transform 0.08s,
+    background 0.08s;
 }
 .gamepad-player-circle .gamepad-bubble {
   background: var(--bubble-color);
@@ -1603,8 +1589,12 @@ html[data-runtime-mode="GAMEPAD"] #historyToggle {
   background: var(--rt-status-error);
 }
 @keyframes gamepad-progress {
-  from { width: 100%; }
-  to { width: 0; }
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0;
+  }
 }
 .gamepad-settings {
   position: fixed;
@@ -1886,7 +1876,6 @@ html[data-runtime-mode="GAMEPAD"] #historyToggle {
     font-size: 10px;
   }
 }
-html[data-runtime-mode='SPEED'] .runtime-gamepad-button,
 html[data-runtime-mode='SPEED'] #gamepadCaptureIndicator {
   display: none;
 }
@@ -2272,5 +2261,475 @@ html[data-runtime-mode='SPEED'] .runtime-sub-open {
 @media (max-width: 340px) {
   .set-lineup-roles {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Fit-to-screen capture layout (modes listed in FIT_MODES, runtime-input.js).
+   The input area takes exactly the screen height left under the score header, so nothing needed during a rally
+   sits below the screen edge. Button sizes derive from that height through container queries (the stage is the
+   container) and never go below the 44 px touch minimum. On short landscape screens (phones), the mode tabs join
+   Undo and Substitution in one bottom row. */
+html.runtime-fit.runtime-capture-active {
+  --rt-fit-head: calc(max(8px, env(safe-area-inset-top, 0px)) + 57px);
+  --rt-fit-gap: 8px;
+  --rt-fit-bottom: env(safe-area-inset-bottom, 0px);
+}
+html.runtime-fit.runtime-capture-active #capturePanel > .capture-head {
+  height: var(--rt-fit-head);
+  min-height: 0;
+  margin-bottom: var(--rt-fit-gap);
+}
+html.runtime-fit.runtime-capture-active #capturePanel > .steps {
+  height: calc(100vh - var(--rt-fit-head) - var(--rt-fit-gap) - var(--rt-fit-bottom));
+  height: calc(100dvh - var(--rt-fit-head) - var(--rt-fit-gap) - var(--rt-fit-bottom));
+  min-height: 0;
+  gap: 0;
+}
+html.runtime-fit.runtime-capture-active #runtimeInputRoot {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+html.runtime-fit .runtime-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+}
+html.runtime-fit .runtime-mode-tabs {
+  flex: none;
+  width: 100%;
+  margin-bottom: var(--rt-fit-gap);
+}
+html.runtime-fit .runtime-shell > .runtime-stage {
+  flex: 1 1 0;
+  width: 100%;
+  min-height: 0;
+  container-type: size;
+}
+/* The error line floats above the bottom bar instead of reserving a row. */
+html.runtime-fit .runtime-error {
+  position: absolute;
+  bottom: 66px;
+  left: 50%;
+  z-index: 26;
+  max-width: 92%;
+  min-height: 0;
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: rgba(70, 12, 22, 0.94);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+html.runtime-fit .runtime-error:empty {
+  display: none;
+}
+html.runtime-fit .runtime-footer {
+  position: relative;
+  flex: none;
+  width: 100%;
+  margin: var(--rt-fit-gap) 0 0;
+  padding: 6px 8px;
+}
+html.runtime-fit .runtime-footer .runtime-undo,
+html.runtime-fit .runtime-footer .runtime-sub-open {
+  min-height: 44px;
+}
+
+/* Step titles ("1 · Joueur", "2 · Action", "3 · Statut") stay available to screen readers but take no room. */
+html.runtime-fit .runtime-focus-stage > .runtime-question,
+html.runtime-fit .runtime-matrix-section > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* FOCUS: one row height shared by the player, action and status steps, so buttons keep their page position.
+   Fixed parts: context 100 px, panel border and padding 23 px, two row gaps 16 px. */
+html.runtime-fit .runtime-focus-stage {
+  --rt-focus-fixed: 100px;
+  --rt-focus-row: clamp(44px, calc((100cqh - var(--rt-focus-fixed) - 39px) / 3), 120px);
+}
+html.runtime-fit .runtime-focus-stage > .runtime-focus-context,
+html.runtime-fit .runtime-focus-stage > .runtime-question {
+  flex: none;
+}
+html.runtime-fit .runtime-focus-stage > .runtime-panel {
+  height: calc(var(--rt-focus-row) * 3 + 39px);
+  min-height: 0;
+}
+html.runtime-fit .runtime-focus-stage .runtime-player-grid,
+html.runtime-fit .runtime-focus-stage .runtime-action-grid,
+html.runtime-fit .runtime-focus-stage .runtime-result-grid {
+  grid-auto-rows: var(--rt-focus-row);
+}
+html.runtime-fit .runtime-focus-stage .runtime-player,
+html.runtime-fit .runtime-focus-stage .runtime-action,
+html.runtime-fit .runtime-focus-stage .runtime-result {
+  height: var(--rt-focus-row);
+  min-height: 0;
+}
+html.runtime-fit .runtime-focus-stage .runtime-player {
+  overflow: hidden;
+}
+@container (max-height: 410px) {
+  html.runtime-fit .runtime-focus-stage .runtime-player .name {
+    display: none;
+  }
+}
+
+/* SPEED (Matrix Full): one button height for the three sections.
+   Vertical layouts stack three sections (9 rows); horizontal layouts place them side by side (3 rows).
+   Per section (title hidden): padding 12 px, border 2 px, two row gaps 12 px = 26 px. */
+html.runtime-fit .runtime-matrix {
+  gap: var(--rt-fit-gap);
+  align-content: start;
+}
+html.runtime-fit .runtime-matrix-section {
+  gap: 5px;
+  padding: 6px;
+}
+html.runtime-fit .runtime-matrix-vertical-down > .runtime-matrix-section,
+html.runtime-fit .runtime-matrix-vertical-up > .runtime-matrix-section {
+  --runtime-matrix-button-height: clamp(44px, calc((100cqh - 94px) / 9), 64px);
+}
+html.runtime-fit .runtime-matrix-horizontal-right > .runtime-matrix-section,
+html.runtime-fit .runtime-matrix-horizontal-left > .runtime-matrix-section {
+  --runtime-matrix-button-height: clamp(44px, calc((100cqh - 26px) / 3), 72px);
+}
+
+/* GAMEPAD: the wheels take the height left under the last-action line and the Undo/Substitution toolbar.
+   Side by side (wide areas): wheel = min(column, height, 360 px). Stacked (narrow areas, phone portrait): player
+   wheel, a row of three status buttons, then the action wheel. */
+html.runtime-fit .runtime-gamepad-layout {
+  display: flex;
+  flex-direction: column;
+}
+html.runtime-fit .gamepad-inline-last-action {
+  flex: none;
+}
+html.runtime-fit .gamepad-inline-toolbar {
+  flex: none;
+  margin: 8px 0;
+}
+html.runtime-fit #gamepadInlineView {
+  flex: 1 1 0;
+  min-height: 0;
+  container-type: size;
+}
+html.runtime-fit .gamepad-inline-layout {
+  grid-template-columns: minmax(0, 1fr) clamp(72px, 20cqw, 200px) minmax(0, 1fr);
+  justify-content: initial;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+}
+html.runtime-fit .gamepad-touch-wheel {
+  width: min(100%, 100cqh, 360px);
+}
+html.runtime-fit .gamepad-inline-layout > .gamepad-inline-status {
+  align-content: center;
+}
+html.runtime-fit .gamepad-inline-status button {
+  height: clamp(44px, calc((min(100cqh, 360px) - 40px) / 3), 100px);
+  min-height: 0;
+  padding: 0;
+}
+@container (max-height: 300px) {
+  html.runtime-fit .gamepad-inline-status button {
+    font-size: 36px;
+  }
+}
+@container (max-width: 599px) {
+  html.runtime-fit .gamepad-inline-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    align-content: space-evenly;
+    gap: 6px;
+  }
+  html.runtime-fit .gamepad-touch-wheel {
+    width: min(100%, calc((100cqh - 86px) / 2), 360px);
+  }
+  html.runtime-fit .gamepad-inline-layout > .gamepad-inline-status {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(100%, 360px);
+  }
+  html.runtime-fit .gamepad-inline-status button {
+    height: 56px;
+    font-size: 32px;
+  }
+}
+
+/* POKER (FLOW): the five action/status rows and the two player rows share one row height.
+   Fixed parts: last-action line 28 px, four action-row gaps 32 px, player block margin 10 px, padding 20 px,
+   border 2 px and row gap 8 px = 100 px. */
+html.runtime-fit .runtime-flow-screen {
+  --rt-flow-row: clamp(44px, calc((100cqh - 100px) / 7), 98px);
+  display: flex;
+  flex-direction: column;
+}
+html.runtime-fit .runtime-flow-last {
+  flex: none;
+  min-height: 24px;
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+html.runtime-fit .runtime-flow-actions {
+  flex: none;
+}
+html.runtime-fit .runtime-flow-action-grid {
+  grid-template-rows: repeat(5, var(--rt-flow-row));
+  gap: 8px;
+}
+html.runtime-fit .runtime-flow-action,
+html.runtime-fit .runtime-flow-status {
+  height: var(--rt-flow-row);
+  min-height: 0;
+}
+html.runtime-fit .runtime-flow-action {
+  padding: 2px 4px;
+  font-size: clamp(13px, 4cqw, 24px);
+}
+html.runtime-fit .runtime-flow-status {
+  font-size: clamp(28px, calc(var(--rt-flow-row) * 0.55), 62px);
+}
+html.runtime-fit .runtime-flow-players {
+  margin-top: 10px;
+  padding: 10px;
+}
+html.runtime-fit .runtime-flow-player-grid {
+  --runtime-flow-player-height: var(--rt-flow-row);
+  gap: 8px;
+}
+html.runtime-fit .runtime-flow-player {
+  min-height: 0;
+  padding: 0;
+}
+html.runtime-fit .runtime-flow-player b {
+  line-height: 1;
+}
+html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer {
+  gap: 0 16px;
+}
+html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-sub-open,
+html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
+  font-size: 16px;
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  /* POKER on phone landscape: three rows. Actions (with a narrow vertical Relance column and the status column
+     in the middle) on the left, players (two columns and A) on the right.
+     Fixed parts: two row gaps 16 px, section padding 16 px, borders 2 px = 34 px. */
+  html.runtime-fit .runtime-flow-screen {
+    --rt-flow-row: clamp(44px, calc((100cqh - 34px) / 3), 80px);
+    max-width: none;
+  }
+  html.runtime-fit .runtime-flow-last {
+    display: none;
+  }
+  html.runtime-fit .runtime-flow-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--rt-fit-gap);
+    align-items: start;
+    background: none;
+    box-shadow: none;
+  }
+  html.runtime-fit .runtime-flow-action-grid {
+    grid-template-columns: calc(var(--rt-flow-row) * 0.8) repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, var(--rt-flow-row));
+    padding: 8px;
+    border-radius: 16px;
+    background: rgba(13, 54, 93, 0.72);
+    box-shadow: inset 0 0 0 1px rgba(95, 142, 180, 0.62);
+  }
+  html.runtime-fit .runtime-flow-action-grid::before {
+    grid-area: 1 / 3 / 4 / 4;
+    width: calc(100% + 8px);
+    transform: none;
+  }
+  html.runtime-fit .runtime-flow-action {
+    align-self: stretch;
+    font-size: clamp(12px, 2cqw, 18px);
+  }
+  html.runtime-fit .runtime-flow-action[data-runtime-action='freeball'] {
+    grid-area: 1 / 1 / 4 / 2;
+    height: auto;
+    padding: 0;
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
+  html.runtime-fit .runtime-flow-action[data-runtime-action='attack'] {
+    grid-area: 1 / 2 / 2 / 3;
+  }
+  html.runtime-fit .runtime-flow-action[data-runtime-action='block'] {
+    grid-area: 2 / 2 / 3 / 3;
+  }
+  html.runtime-fit .runtime-flow-action[data-runtime-action='set'] {
+    grid-area: 3 / 2 / 4 / 3;
+  }
+  html.runtime-fit .runtime-flow-action[data-runtime-action='service'] {
+    grid-area: 1 / 4 / 2 / 5;
+  }
+  html.runtime-fit .runtime-flow-action[data-runtime-action='reception'] {
+    grid-area: 2 / 4 / 3 / 5;
+  }
+  html.runtime-fit .runtime-flow-action[data-runtime-action='defense'] {
+    grid-area: 3 / 4 / 4 / 5;
+  }
+  html.runtime-fit .runtime-flow-status {
+    grid-column: 3 / 4;
+  }
+  html.runtime-fit .runtime-flow-status.positive {
+    grid-row: 1;
+  }
+  html.runtime-fit .runtime-flow-status.neutral {
+    grid-row: 2;
+  }
+  html.runtime-fit .runtime-flow-status.error {
+    grid-row: 3;
+  }
+  html.runtime-fit .runtime-flow-players {
+    margin-top: 0;
+    padding: 8px;
+  }
+  html.runtime-fit .runtime-flow-player-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) var(--runtime-flow-player-height);
+    grid-template-rows: repeat(3, var(--runtime-flow-player-height));
+  }
+  html.runtime-fit .runtime-flow-opponent {
+    grid-column: 3;
+    grid-row: 1 / span 3;
+  }
+  html.runtime-fit .runtime-shell[data-runtime-layout='FLOW'] .runtime-footer {
+    display: contents;
+  }
+
+  /* GAMEPAD joins the shared bottom row: its own toolbar and last-action line give way to the footer buttons. */
+  html.runtime-fit .runtime-shell[data-runtime-layout='GAMEPAD'] .runtime-footer {
+    display: contents;
+  }
+  html.runtime-fit .gamepad-inline-last-action,
+  html.runtime-fit .gamepad-inline-toolbar {
+    display: none;
+  }
+  html.runtime-fit .runtime-shell {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'stage stage stage'
+      'undo tabs sub';
+    column-gap: var(--rt-fit-gap);
+    row-gap: var(--rt-fit-gap);
+  }
+  html.runtime-fit .runtime-shell > .runtime-stage {
+    grid-area: stage;
+  }
+  html.runtime-fit .runtime-mode-tabs {
+    grid-area: tabs;
+    align-self: center;
+    max-width: none;
+    margin: 0;
+    padding: 3px;
+  }
+  html.runtime-fit .runtime-footer {
+    display: contents;
+  }
+  html.runtime-fit .runtime-footer .runtime-last {
+    display: none;
+  }
+  html.runtime-fit .runtime-footer .runtime-undo {
+    grid-area: undo;
+    align-self: center;
+  }
+  html.runtime-fit .runtime-footer .runtime-sub-open {
+    grid-area: sub;
+    align-self: center;
+  }
+  html.runtime-fit .runtime-error {
+    bottom: 60px;
+  }
+
+  /* FOCUS: the selected-player context takes one 44 px row above the grid. */
+  html.runtime-fit .runtime-focus-stage {
+    --rt-focus-fixed: 50px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 44px auto;
+    grid-template-areas:
+      'context'
+      'panel';
+    row-gap: 6px;
+    align-content: start;
+  }
+  html.runtime-fit .runtime-focus-stage > .runtime-focus-context {
+    grid-area: context;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    height: auto;
+    min-width: 0;
+  }
+  html.runtime-fit .runtime-focus-stage .runtime-author-chip,
+  html.runtime-fit .runtime-focus-stage .runtime-inline-tools {
+    flex-wrap: nowrap;
+    min-height: 0;
+    margin: 0;
+  }
+  html.runtime-fit .runtime-focus-stage > .runtime-panel {
+    grid-area: panel;
+  }
+  html.runtime-fit .runtime-focus-stage .runtime-player {
+    padding: 2px 4px;
+  }
+  html.runtime-fit .runtime-focus-stage .runtime-player .number {
+    font-size: 26px;
+  }
+  html.runtime-fit .runtime-focus-stage .runtime-player .role,
+  html.runtime-fit .runtime-focus-stage .runtime-player .name {
+    display: none;
+  }
+
+  /* SPEED: labels shrink so the narrower phone-landscape buttons keep whole words. */
+  html.runtime-fit .runtime-matrix-horizontal-right > .runtime-matrix-section,
+  html.runtime-fit .runtime-matrix-horizontal-left > .runtime-matrix-section {
+    --runtime-matrix-button-height: clamp(44px, calc((100cqh - 26px) / 3), 60px);
+  }
+  html.runtime-fit .runtime-matrix-section {
+    padding: 5px;
+  }
+  html.runtime-fit .runtime-matrix-player-grid,
+  html.runtime-fit .runtime-matrix-action-grid,
+  html.runtime-fit .runtime-matrix-status-grid {
+    gap: 4px;
+  }
+  html.runtime-fit .runtime-matrix-action {
+    padding: 2px;
+    font-size: 11px;
+  }
+  /* Status buttons are as narrow as a player button: the symbol sits above its label. */
+  html.runtime-fit .runtime-matrix-status {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    padding: 2px 3px;
+    font-size: 11px;
+  }
+  html.runtime-fit .runtime-matrix-status b {
+    font-size: 17px;
   }
 }

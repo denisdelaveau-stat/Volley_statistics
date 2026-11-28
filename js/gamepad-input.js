@@ -3,15 +3,70 @@
   'use strict';
 
   var STORAGE_KEY = 'volleyCapture.gamepadConfig.v1';
-  var MAPPING_NAMES = ['✕', '○', '□', '△', 'L1', 'R1', 'L2', 'R2', 'Create', 'Options', 'L3', 'R3', 'D-pad Up', 'D-pad Down', 'D-pad Left', 'D-pad Right', 'PS', 'Touchpad'];
+  var MAPPING_NAMES = [
+    '✕',
+    '○',
+    '□',
+    '△',
+    'L1',
+    'R1',
+    'L2',
+    'R2',
+    'Create',
+    'Options',
+    'L3',
+    'R3',
+    'D-pad Up',
+    'D-pad Down',
+    'D-pad Left',
+    'D-pad Right',
+    'PS',
+    'Touchpad',
+  ];
   var ACTIONS = [
-    { id: 'service', code: 'SERVE', label: 'SERVE', color: 'var(--rt-action-service-surface)', textColor: 'var(--role-opp-text)' },
-    { id: 'reception', code: 'RECEPTION', label: 'RECEPTION', color: 'var(--rt-action-reception-surface)', textColor: 'var(--role-opp-text)' },
+    {
+      id: 'service',
+      code: 'SERVE',
+      label: 'SERVE',
+      color: 'var(--rt-action-service-surface)',
+      textColor: 'var(--role-opp-text)',
+    },
+    {
+      id: 'reception',
+      code: 'RECEPTION',
+      label: 'RECEPTION',
+      color: 'var(--rt-action-reception-surface)',
+      textColor: 'var(--role-opp-text)',
+    },
     { id: 'set', code: 'SET', label: 'SET', color: 'var(--rt-action-set-surface)', textColor: 'var(--role-mb-text)' },
-    { id: 'attack', code: 'ATTACK', label: 'ATTACK', color: 'var(--rt-action-attack-surface)', textColor: 'var(--role-oh-text)' },
-    { id: 'block', code: 'BLOCK', label: 'BLOCK', color: 'var(--rt-action-block-surface)', textColor: 'var(--role-oh-text)' },
-    { id: 'defense', code: 'DEFENCE', label: 'DEFENCE', color: 'var(--rt-action-defense-surface)', textColor: 'var(--role-mb-text)' },
-    { id: 'freeball', code: 'RELANCE', label: 'FREE BALL', color: 'var(--rt-action-freeball-surface)', textColor: 'var(--role-setter-text)' },
+    {
+      id: 'attack',
+      code: 'ATTACK',
+      label: 'ATTACK',
+      color: 'var(--rt-action-attack-surface)',
+      textColor: 'var(--role-oh-text)',
+    },
+    {
+      id: 'block',
+      code: 'BLOCK',
+      label: 'BLOCK',
+      color: 'var(--rt-action-block-surface)',
+      textColor: 'var(--role-oh-text)',
+    },
+    {
+      id: 'defense',
+      code: 'DEFENCE',
+      label: 'DEFENCE',
+      color: 'var(--rt-action-defense-surface)',
+      textColor: 'var(--role-mb-text)',
+    },
+    {
+      id: 'freeball',
+      code: 'RELANCE',
+      label: 'FREE BALL',
+      color: 'var(--rt-action-freeball-surface)',
+      textColor: 'var(--role-setter-text)',
+    },
   ];
   var INLINE_ACTIONS = ['reception', 'set', 'attack', 'block', 'defense', 'service'];
   var statusLabels = [
@@ -97,7 +152,7 @@
       });
     }
     if (!out.length) {
-      (match.team && match.team.roster || []).forEach(function (player) {
+      ((match.team && match.team.roster) || []).forEach(function (player) {
         if (out.length < 6 && player.present !== false) out.push(String(player.number));
       });
     }
@@ -105,7 +160,7 @@
   }
   function playerMeta(number) {
     var match = readStoredCapture();
-    var roster = match && match.team && match.team.roster || [];
+    var roster = (match && match.team && match.team.roster) || [];
     for (var i = 0; i < roster.length; i++) {
       if (String(roster[i].number) === String(number)) return roster[i];
     }
@@ -135,13 +190,14 @@
     });
   }
   function polarPoint(radius, angle) {
-    var radians = angle * Math.PI / 180;
+    var radians = (angle * Math.PI) / 180;
     return { x: 180 + Math.cos(radians) * radius, y: 180 + Math.sin(radians) * radius };
   }
   function sectorPath(index, count) {
     if (count === 1) {
-      return 'M180 0 A180 180 0 1 1 180 360 A180 180 0 1 1 180 0 Z' +
-        ' M180 125 A55 55 0 1 0 180 235 A55 55 0 1 0 180 125 Z';
+      return (
+        'M180 0 A180 180 0 1 1 180 360 A180 180 0 1 1 180 0 Z' + ' M180 125 A55 55 0 1 0 180 235 A55 55 0 1 0 180 125 Z'
+      );
     }
     var width = 360 / count;
     var center = -90 + index * width;
@@ -149,10 +205,25 @@
     var end = polarPoint(180, center + width / 2);
     var innerEnd = polarPoint(55, center + width / 2);
     var innerStart = polarPoint(55, center - width / 2);
-    return 'M' + start.x.toFixed(2) + ' ' + start.y.toFixed(2) +
-      ' A180 180 0 0 1 ' + end.x.toFixed(2) + ' ' + end.y.toFixed(2) +
-      ' L' + innerEnd.x.toFixed(2) + ' ' + innerEnd.y.toFixed(2) +
-      ' A55 55 0 0 0 ' + innerStart.x.toFixed(2) + ' ' + innerStart.y.toFixed(2) + ' Z';
+    return (
+      'M' +
+      start.x.toFixed(2) +
+      ' ' +
+      start.y.toFixed(2) +
+      ' A180 180 0 0 1 ' +
+      end.x.toFixed(2) +
+      ' ' +
+      end.y.toFixed(2) +
+      ' L' +
+      innerEnd.x.toFixed(2) +
+      ' ' +
+      innerEnd.y.toFixed(2) +
+      ' A55 55 0 0 0 ' +
+      innerStart.x.toFixed(2) +
+      ' ' +
+      innerStart.y.toFixed(2) +
+      ' Z'
+    );
   }
   function sectorLabelPoint(index, count) {
     return polarPoint(119, -90 + index * (360 / count));
@@ -168,18 +239,30 @@
     if (!input) return null;
     for (var i = 0; i < config.bindings.length; i++) {
       var candidate = config.bindings[i].input;
-      if (candidate && candidate.type === input.type && candidate.index === input.index && candidate.direction === input.direction) return config.bindings[i];
+      if (
+        candidate &&
+        candidate.type === input.type &&
+        candidate.index === input.index &&
+        candidate.direction === input.direction
+      )
+        return config.bindings[i];
     }
     return null;
   }
   function friendlyName(input) {
     if (!input) return 'Unassigned';
     if (input.type === 'button') {
-      if (activeGamepad && activeGamepad.mapping === 'standard') return MAPPING_NAMES[input.index] || ('Button ' + input.index);
+      if (activeGamepad && activeGamepad.mapping === 'standard')
+        return MAPPING_NAMES[input.index] || 'Button ' + input.index;
       return 'Button ' + input.index;
     }
     if (input.type === 'axis') return 'Axis ' + input.index + (input.direction < 0 ? ' −' : ' +');
-    if (input.type === 'combo') return input.buttons.map(function (index) { return MAPPING_NAMES[index] || ('Button ' + index); }).join(' + ');
+    if (input.type === 'combo')
+      return input.buttons
+        .map(function (index) {
+          return MAPPING_NAMES[index] || 'Button ' + index;
+        })
+        .join(' + ');
     return 'Unassigned';
   }
 
@@ -224,11 +307,17 @@
     return overlay;
   }
   function bubbleStyle(count, index, radius) {
-    var theta = ((2 * Math.PI * index) / count) - Math.PI / 2;
-    return 'left:calc(50% + ' + (Math.cos(theta) * radius).toFixed(1) + 'px);top:calc(50% + ' + (Math.sin(theta) * radius).toFixed(1) + 'px)';
+    var theta = (2 * Math.PI * index) / count - Math.PI / 2;
+    return (
+      'left:calc(50% + ' +
+      (Math.cos(theta) * radius).toFixed(1) +
+      'px);top:calc(50% + ' +
+      (Math.sin(theta) * radius).toFixed(1) +
+      'px)'
+    );
   }
   function needleStyle(count, index) {
-    var theta = ((360 * index) / count) - 90;
+    var theta = (360 * index) / count - 90;
     return 'transform:rotate(' + theta.toFixed(1) + 'deg)';
   }
   function renderPlayerCircle() {
@@ -241,22 +330,64 @@
     var selectedNumber = players[playerIndex];
     var meta = playerMeta(selectedNumber);
     var position = String(meta.position || 'PLAYER').toUpperCase();
-    return '<div class="gamepad-circle gamepad-player-circle"><div class="gamepad-bubbles">' +
-      players.map(function (number, index) {
-        var p = playerMeta(number);
-        var role = String(p.position || '').toLowerCase();
-        return '<div class="gamepad-bubble' + (index === playerIndex ? ' selected' : '') + '" style="' + bubbleStyle(players.length, index, 118) + ';--bubble-color:' + roleSurface(p.position) + ';--bubble-border-color:' + roleBorderColor(p.position) + ';--bubble-text-color:' + roleTextColor(p.position) + '"><b>' + (role === 'libero' || role === 'lib' ? 'A' : '#' + number) + '</b></div>';
-      }).join('') +
-      '</div><div class="gamepad-needle" style="' + needleStyle(players.length, playerIndex) + '"></div><div class="gamepad-center"><b>#' + selectedNumber + '</b><small>' + position + '</small></div></div>';
+    return (
+      '<div class="gamepad-circle gamepad-player-circle"><div class="gamepad-bubbles">' +
+      players
+        .map(function (number, index) {
+          var p = playerMeta(number);
+          var role = String(p.position || '').toLowerCase();
+          return (
+            '<div class="gamepad-bubble' +
+            (index === playerIndex ? ' selected' : '') +
+            '" style="' +
+            bubbleStyle(players.length, index, 118) +
+            ';--bubble-color:' +
+            roleSurface(p.position) +
+            ';--bubble-border-color:' +
+            roleBorderColor(p.position) +
+            ';--bubble-text-color:' +
+            roleTextColor(p.position) +
+            '"><b>' +
+            (role === 'libero' || role === 'lib' ? 'A' : '#' + number) +
+            '</b></div>'
+          );
+        })
+        .join('') +
+      '</div><div class="gamepad-needle" style="' +
+      needleStyle(players.length, playerIndex) +
+      '"></div><div class="gamepad-center"><b>#' +
+      selectedNumber +
+      '</b><small>' +
+      position +
+      '</small></div></div>'
+    );
   }
   function renderActionCircle() {
     actionIndex = ((actionIndex % ACTIONS.length) + ACTIONS.length) % ACTIONS.length;
     var selected = ACTIONS[actionIndex];
-    return '<div class="gamepad-circle gamepad-action-circle"><div class="gamepad-bubbles">' +
+    return (
+      '<div class="gamepad-circle gamepad-action-circle"><div class="gamepad-bubbles">' +
       ACTIONS.map(function (action, index) {
-      return '<div class="gamepad-bubble' + (index === actionIndex ? ' selected' : '') + '" style="' + bubbleStyle(ACTIONS.length, index, 118) + ';--bubble-color:' + action.color + ';--bubble-text-color:' + action.textColor + '"><b>' + action.label.charAt(0) + '</b></div>';
+        return (
+          '<div class="gamepad-bubble' +
+          (index === actionIndex ? ' selected' : '') +
+          '" style="' +
+          bubbleStyle(ACTIONS.length, index, 118) +
+          ';--bubble-color:' +
+          action.color +
+          ';--bubble-text-color:' +
+          action.textColor +
+          '"><b>' +
+          action.label.charAt(0) +
+          '</b></div>'
+        );
       }).join('') +
-      '</div><div class="gamepad-needle" style="' + needleStyle(ACTIONS.length, actionIndex) + '"></div><div class="gamepad-center"><b>' + selected.label + '</b></div></div>';
+      '</div><div class="gamepad-needle" style="' +
+      needleStyle(ACTIONS.length, actionIndex) +
+      '"></div><div class="gamepad-center"><b>' +
+      selected.label +
+      '</b></div></div>'
+    );
   }
   function renderInlinePlayerWheel() {
     var players = courtPlayers();
@@ -264,61 +395,138 @@
     playerIndex = ((playerIndex % players.length) + players.length) % players.length;
     var state = window.VLRuntimeInput ? window.VLRuntimeInput.getState() : {};
     var opponentSelected = state.author === 'A';
-    return '<div class="gamepad-touch-wheel gamepad-player-circle"><svg viewBox="0 0 360 360" role="group" aria-label="Sélection du joueur">' +
+    return (
+      '<div class="gamepad-touch-wheel gamepad-player-circle"><svg viewBox="0 0 360 360" role="group" aria-label="Sélection du joueur">' +
       '<circle class="gamepad-wheel-disc" cx="180" cy="180" r="178"></circle>' +
-      players.map(function (number, index) {
-        var point = sectorLabelPoint(index, players.length);
-        var selected = state.author != null && String(state.author) === String(number);
-        var color = roleSurface(playerMeta(number).position);
-        var labelColor = roleTextColor(playerMeta(number).position);
-        return '<g class="gamepad-touch-sector' + (selected ? ' selected' : '') + '" data-gamepad-player="' + index +
-          '" role="button" tabindex="0" aria-label="Joueur numéro ' + escapeMarkup(number) + '" aria-pressed="' + selected + '">' +
-          '<path d="' + sectorPath(index, players.length) + '" fill="' + color + '"></path>' +
-          '<text x="' + point.x.toFixed(2) + '" y="' + point.y.toFixed(2) + '" fill="' + labelColor + '">' +
-          escapeMarkup(number) + '</text></g>';
-      }).join('') +
-      '<g class="gamepad-touch-center gamepad-player-center' + (opponentSelected ? ' selected' : '') +
-      '" data-gamepad-player="A" role="button" tabindex="0" aria-label="Adversaire" aria-pressed="' + opponentSelected + '">' +
-      '<circle cx="180" cy="180" r="52"></circle><text x="180" y="180">A</text></g></svg></div>';
+      players
+        .map(function (number, index) {
+          var point = sectorLabelPoint(index, players.length);
+          var selected = state.author != null && String(state.author) === String(number);
+          var color = roleSurface(playerMeta(number).position);
+          var labelColor = roleTextColor(playerMeta(number).position);
+          return (
+            '<g class="gamepad-touch-sector' +
+            (selected ? ' selected' : '') +
+            '" data-gamepad-player="' +
+            index +
+            '" role="button" tabindex="0" aria-label="Joueur numéro ' +
+            escapeMarkup(number) +
+            '" aria-pressed="' +
+            selected +
+            '">' +
+            '<path d="' +
+            sectorPath(index, players.length) +
+            '" fill="' +
+            color +
+            '"></path>' +
+            '<text x="' +
+            point.x.toFixed(2) +
+            '" y="' +
+            point.y.toFixed(2) +
+            '" fill="' +
+            labelColor +
+            '">' +
+            escapeMarkup(number) +
+            '</text></g>'
+          );
+        })
+        .join('') +
+      '<g class="gamepad-touch-center gamepad-player-center' +
+      (opponentSelected ? ' selected' : '') +
+      '" data-gamepad-player="A" role="button" tabindex="0" aria-label="Adversaire" aria-pressed="' +
+      opponentSelected +
+      '">' +
+      '<circle cx="180" cy="180" r="52"></circle><text x="180" y="180">A</text></g></svg></div>'
+    );
   }
   function renderInlineActionWheel() {
     var state = window.VLRuntimeInput ? window.VLRuntimeInput.getState() : {};
     var selectedId = state.action;
     var freeballSelected = selectedId === 'freeball';
-    return '<div class="gamepad-touch-wheel gamepad-action-circle"><svg viewBox="0 0 360 360" role="group" aria-label="Sélection de l action">' +
+    return (
+      '<div class="gamepad-touch-wheel gamepad-action-circle"><svg viewBox="0 0 360 360" role="group" aria-label="Sélection de l action">' +
       '<circle class="gamepad-wheel-disc" cx="180" cy="180" r="178"></circle>' +
       INLINE_ACTIONS.map(function (actionId, index) {
-        var action = ACTIONS.filter(function (item) { return item.id === actionId; })[0];
+        var action = ACTIONS.filter(function (item) {
+          return item.id === actionId;
+        })[0];
         var point = sectorLabelPoint(index, INLINE_ACTIONS.length);
         var selected = selectedId === actionId;
         var labelColor = action.textColor;
-        return '<g class="gamepad-touch-sector' + (selected ? ' selected' : '') + '" data-gamepad-action="' + action.id +
-          '" role="button" tabindex="0" aria-label="' + escapeMarkup(action.label) + '" aria-pressed="' + selected + '">' +
-          '<path d="' + sectorPath(index, INLINE_ACTIONS.length) + '" fill="' + action.color + '"></path>' +
-          '<text x="' + point.x.toFixed(2) + '" y="' + point.y.toFixed(2) + '" fill="' + labelColor + '">' +
-          escapeMarkup(action.label) + '</text></g>';
+        return (
+          '<g class="gamepad-touch-sector' +
+          (selected ? ' selected' : '') +
+          '" data-gamepad-action="' +
+          action.id +
+          '" role="button" tabindex="0" aria-label="' +
+          escapeMarkup(action.label) +
+          '" aria-pressed="' +
+          selected +
+          '">' +
+          '<path d="' +
+          sectorPath(index, INLINE_ACTIONS.length) +
+          '" fill="' +
+          action.color +
+          '"></path>' +
+          '<text x="' +
+          point.x.toFixed(2) +
+          '" y="' +
+          point.y.toFixed(2) +
+          '" fill="' +
+          labelColor +
+          '">' +
+          escapeMarkup(action.label) +
+          '</text></g>'
+        );
       }).join('') +
-      '<g class="gamepad-touch-center gamepad-action-center' + (freeballSelected ? ' selected' : '') +
-      '" data-gamepad-action="freeball" role="button" tabindex="0" aria-label="Relance" aria-pressed="' + freeballSelected + '">' +
-      '<circle cx="180" cy="180" r="52"></circle><text x="180" y="180">R</text></g></svg></div>';
+      '<g class="gamepad-touch-center gamepad-action-center' +
+      (freeballSelected ? ' selected' : '') +
+      '" data-gamepad-action="freeball" role="button" tabindex="0" aria-label="Relance" aria-pressed="' +
+      freeballSelected +
+      '">' +
+      '<circle cx="180" cy="180" r="52"></circle><text x="180" y="180">R</text></g></svg></div>'
+    );
   }
   function renderStatus() {
     statusIndex = ((statusIndex % statusLabels.length) + statusLabels.length) % statusLabels.length;
     var author = window.VLRuntimeInput ? window.VLRuntimeInput.getState().author : null;
     var action = window.VLRuntimeInput ? window.VLRuntimeInput.getState().action : null;
-    var actionLabel = ACTIONS.filter(function (item) { return item.id === action; })[0];
-    return '<section class="gamepad-status-screen"><div class="gamepad-chips"><span>#' + (author || '—') + '</span><span>' + (actionLabel ? actionLabel.label : '—') + '</span></div><div class="gamepad-status-grid">' +
-      statusLabels.map(function (status, index) {
-        return '<button type="button" class="gamepad-status-button ' + status.id + (index === statusIndex ? ' selected' : '') + '" data-gamepad-status="' + status.id + '"><b>' + status.symbol + '</b><span>' + status.label + '</span></button>';
-      }).join('') +
-      '</div></section>';
+    var actionLabel = ACTIONS.filter(function (item) {
+      return item.id === action;
+    })[0];
+    return (
+      '<section class="gamepad-status-screen"><div class="gamepad-chips"><span>#' +
+      (author || '—') +
+      '</span><span>' +
+      (actionLabel ? actionLabel.label : '—') +
+      '</span></div><div class="gamepad-status-grid">' +
+      statusLabels
+        .map(function (status, index) {
+          return (
+            '<button type="button" class="gamepad-status-button ' +
+            status.id +
+            (index === statusIndex ? ' selected' : '') +
+            '" data-gamepad-status="' +
+            status.id +
+            '"><b>' +
+            status.symbol +
+            '</b><span>' +
+            status.label +
+            '</span></button>'
+          );
+        })
+        .join('') +
+      '</div></section>'
+    );
   }
   function renderDualPads() {
     var overlay = ensureOverlay();
     overlay.hidden = false;
     overlay.innerHTML =
       '<header class="gamepad-result-head"><button type="button" data-gamepad-back>↶ Annuler</button><div class="gamepad-brand">VolleyLive</div><button type="button" data-gamepad-settings>⚙</button></header>' +
-      (step === 'status' ? renderStatus() : '<div class="gamepad-pad-layout">' + renderPlayerCircle() + renderActionCircle() + '</div>') +
+      (step === 'status'
+        ? renderStatus()
+        : '<div class="gamepad-pad-layout">' + renderPlayerCircle() + renderActionCircle() + '</div>') +
       '<footer class="gamepad-controls"><span id="gamepadConnectionBadge"></span><span id="gamepadLastAction">Dernière action : —</span></footer>';
     updateConnectionBadge();
   }
@@ -334,7 +542,9 @@
         if (selectedPlayer >= 0) playerIndex = selectedPlayer;
       }
       if (runtimeState.action) {
-        var selectedAction = ACTIONS.map(function (item) { return item.id; }).indexOf(runtimeState.action);
+        var selectedAction = ACTIONS.map(function (item) {
+          return item.id;
+        }).indexOf(runtimeState.action);
         if (selectedAction >= 0) actionIndex = selectedAction;
       }
     }
@@ -351,10 +561,26 @@
   }
   function showResult() {
     if (!resultData) return;
-    var status = statusLabels.filter(function (item) { return item.id === resultData.status; })[0] || statusLabels[0];
+    var status =
+      statusLabels.filter(function (item) {
+        return item.id === resultData.status;
+      })[0] || statusLabels[0];
     var overlay = ensureOverlay();
     overlay.hidden = false;
-    overlay.innerHTML = '<section class="gamepad-result-screen ' + status.id + '"><small>ENTRY RECORDED</small><div class="gamepad-result-player"><b>#' + (resultData.player || '—') + '</b><span>' + (playerMeta(resultData.player).position || 'PLAYER') + '</span></div><div class="gamepad-result-action">' + resultData.actionLabel + '</div><div class="gamepad-result-status"><b>' + status.symbol + '</b><span>' + status.label + '</span></div><div class="gamepad-progress"><i></i></div></section>';
+    overlay.innerHTML =
+      '<section class="gamepad-result-screen ' +
+      status.id +
+      '"><small>ENTRY RECORDED</small><div class="gamepad-result-player"><b>#' +
+      (resultData.player || '—') +
+      '</b><span>' +
+      (playerMeta(resultData.player).position || 'PLAYER') +
+      '</span></div><div class="gamepad-result-action">' +
+      resultData.actionLabel +
+      '</div><div class="gamepad-result-status"><b>' +
+      status.symbol +
+      '</b><span>' +
+      status.label +
+      '</span></div><div class="gamepad-progress"><i></i></div></section>';
   }
   function closeResult() {
     if (resultTimer) clearTimeout(resultTimer);
@@ -368,12 +594,16 @@
     if (!runtime) return;
     var state = runtime.getState();
     if (!state.author || !state.action) return;
-    var status = statusLabels.filter(function (item) { return item.id === statusId; })[0];
+    var status = statusLabels.filter(function (item) {
+      return item.id === statusId;
+    })[0];
     if (!status) return;
     var resultId = statusId === 'positive' ? 'point' : statusId === 'neutral' ? 'neutral' : 'error';
     runtime.commit(resultId, inputSource === 'touch' ? 'touch' : 'gamepad');
     if (inputSource === 'touch') return;
-    var action = runtime.actions.filter(function (item) { return item.id === state.action; })[0];
+    var action = runtime.actions.filter(function (item) {
+      return item.id === state.action;
+    })[0];
     resultData = { player: state.author, actionLabel: action ? action.label : state.action, status: statusId };
     haptic(statusId === 'error' ? 'negative' : 'record');
     showResult();
@@ -389,7 +619,9 @@
     if (window.VLRuntimeInput) window.VLRuntimeInput.selectPlayer(player);
   }
   function selectActionById(actionId) {
-    var index = ACTIONS.map(function (item) { return item.id; }).indexOf(actionId);
+    var index = ACTIONS.map(function (item) {
+      return item.id;
+    }).indexOf(actionId);
     if (index < 0) return;
     actionIndex = index;
     if (window.VLRuntimeInput) window.VLRuntimeInput.selectAction(actionId);
@@ -446,7 +678,10 @@
     var meta = head.querySelector('.runtime-head-meta');
     if (!meta) return;
     if (meta.querySelector('#gamepadCaptureIndicator')) return;
-    meta.insertAdjacentHTML('beforeend', '<button type="button" id="gamepadCaptureIndicator" class="gamepad-indicator" data-gamepad-indicator>🎮 No controller</button>');
+    meta.insertAdjacentHTML(
+      'beforeend',
+      '<button type="button" id="gamepadCaptureIndicator" class="gamepad-indicator" data-gamepad-indicator>🎮 No controller</button>'
+    );
   }
   function processEdges(gamepad) {
     var now = Date.now();
@@ -474,12 +709,27 @@
     }
     if (config.statusVariant === 'B') {
       if (step === 'status') {
-        if (input.index === 3) { selectStatus('positive'); return; }
-        if (input.index === 1) { selectStatus('neutral'); return; }
-        if (input.index === 0) { selectStatus('error'); return; }
+        if (input.index === 3) {
+          selectStatus('positive');
+          return;
+        }
+        if (input.index === 1) {
+          selectStatus('neutral');
+          return;
+        }
+        if (input.index === 0) {
+          selectStatus('error');
+          return;
+        }
       }
-      if (input.index === 2) { goBack(); return; }
-      if (input.index === 5) { validate(); return; }
+      if (input.index === 2) {
+        goBack();
+        return;
+      }
+      if (input.index === 5) {
+        validate();
+        return;
+      }
     }
     if (input.index === 12) {
       selectActionFromIndex(actionIndex - 1);
@@ -522,11 +772,11 @@
     function sector(x, y, count, current) {
       var magnitude = Math.sqrt(x * x + y * y);
       if (magnitude < deadzone) return current;
-      var angle = Math.atan2(y, x) * 180 / Math.PI;
+      var angle = (Math.atan2(y, x) * 180) / Math.PI;
       var clockwise = (angle + 90 + 360) % 360;
       var width = 360 / count;
       var candidate = Math.round(clockwise / width) % count;
-      var currentAngle = (360 * current / count);
+      var currentAngle = (360 * current) / count;
       var difference = Math.abs(((clockwise - currentAngle + 540) % 360) - 180);
       if (difference > width * config.sticks.hysteresis) return candidate;
       return current;
@@ -590,12 +840,47 @@
       { group: 'status', target: 'NEUTRAL', label: 'NEUTRAL O' },
       { group: 'status', target: 'NEGATIVE', label: 'NEGATIVE ✕' },
     ];
-    overlay.innerHTML = '<div class="gamepad-settings-card" role="dialog" aria-modal="true"><header><b>Controller: ' + (activeGamepad ? activeGamepad.id : 'Not connected') + '</b><button type="button" data-gamepad-close>✕</button></header><p>Status: ' + (activeGamepad ? '● Connected' : '○ Not connected') + ' · Mapping: ' + (activeGamepad ? activeGamepad.mapping : config.mapping) + '</p><button type="button" class="gamepad-reset" data-gamepad-capture>Ouvrir la saisie manette</button><div class="gamepad-settings-grid">' +
-      bindingRows.map(function (row) {
-        var input = binding(row.group, row.target);
-        return '<div class="gamepad-binding-row"><b>' + row.label + '</b><span>' + friendlyName(input) + '</span><button type="button" data-gamepad-change="' + row.group + ':' + row.target + '">CHANGE</button><button type="button" data-gamepad-clear="' + row.group + ':' + row.target + '" class="clear">CLEAR</button></div>';
-      }).join('') +
-      '</div><div class="gamepad-settings-options"><label>Mode <select data-gamepad-mode><option value="2"' + (config.mode === 2 ? ' selected' : '') + '>2 - Dual pads</option><option value="1"' + (config.mode === 1 ? ' selected' : '') + '>1 - Three screens</option></select></label><label>Status <select data-gamepad-status-variant><option value="A"' + (config.statusVariant === 'A' ? ' selected' : '') + '>A - Dedicated</option><option value="B"' + (config.statusVariant === 'B' ? ' selected' : '') + '>B - Direct buttons</option></select></label><label>Duration <input type="number" min="1" max="5" value="' + (config.resultDurationMs / 1000) + '" data-gamepad-duration></label><label>Haptics <input type="checkbox" data-gamepad-haptics' + (config.haptics ? ' checked' : '') + '></label></div><button type="button" data-gamepad-reset class="gamepad-reset">Reset to defaults</button></div>';
+    overlay.innerHTML =
+      '<div class="gamepad-settings-card" role="dialog" aria-modal="true"><header><b>Controller: ' +
+      (activeGamepad ? activeGamepad.id : 'Not connected') +
+      '</b><button type="button" data-gamepad-close>✕</button></header><p>Status: ' +
+      (activeGamepad ? '● Connected' : '○ Not connected') +
+      ' · Mapping: ' +
+      (activeGamepad ? activeGamepad.mapping : config.mapping) +
+      '</p><button type="button" class="gamepad-reset" data-gamepad-capture>Ouvrir la saisie manette</button><div class="gamepad-settings-grid">' +
+      bindingRows
+        .map(function (row) {
+          var input = binding(row.group, row.target);
+          return (
+            '<div class="gamepad-binding-row"><b>' +
+            row.label +
+            '</b><span>' +
+            friendlyName(input) +
+            '</span><button type="button" data-gamepad-change="' +
+            row.group +
+            ':' +
+            row.target +
+            '">CHANGE</button><button type="button" data-gamepad-clear="' +
+            row.group +
+            ':' +
+            row.target +
+            '" class="clear">CLEAR</button></div>'
+          );
+        })
+        .join('') +
+      '</div><div class="gamepad-settings-options"><label>Mode <select data-gamepad-mode><option value="2"' +
+      (config.mode === 2 ? ' selected' : '') +
+      '>2 - Dual pads</option><option value="1"' +
+      (config.mode === 1 ? ' selected' : '') +
+      '>1 - Three screens</option></select></label><label>Status <select data-gamepad-status-variant><option value="A"' +
+      (config.statusVariant === 'A' ? ' selected' : '') +
+      '>A - Dedicated</option><option value="B"' +
+      (config.statusVariant === 'B' ? ' selected' : '') +
+      '>B - Direct buttons</option></select></label><label>Duration <input type="number" min="1" max="5" value="' +
+      config.resultDurationMs / 1000 +
+      '" data-gamepad-duration></label><label>Haptics <input type="checkbox" data-gamepad-haptics' +
+      (config.haptics ? ' checked' : '') +
+      '></label></div><button type="button" data-gamepad-reset class="gamepad-reset">Reset to defaults</button></div>';
   }
   function closeSetup() {
     var overlay = ensureSettings();
@@ -603,7 +888,12 @@
   }
   function learnBinding(group, target) {
     var overlay = ensureSettings();
-    overlay.querySelector('.gamepad-settings-card').insertAdjacentHTML('beforeend', '<div class="gamepad-learn" role="status">Press a button on your controller…<button type="button" data-gamepad-learn-cancel>Cancel</button></div>');
+    overlay
+      .querySelector('.gamepad-settings-card')
+      .insertAdjacentHTML(
+        'beforeend',
+        '<div class="gamepad-learn" role="status">Press a button on your controller…<button type="button" data-gamepad-learn-cancel>Cancel</button></div>'
+      );
     var timeout = setTimeout(function () {
       var learn = overlay.querySelector('.gamepad-learn');
       if (learn) learn.remove();
@@ -631,7 +921,9 @@
     }
     if (target.dataset.gamepadClear) {
       var clearParts = target.dataset.gamepadClear.split(':');
-      config.bindings = config.bindings.filter(function (item) { return !(item.group === clearParts[0] && item.target === clearParts[1]); });
+      config.bindings = config.bindings.filter(function (item) {
+        return !(item.group === clearParts[0] && item.target === clearParts[1]);
+      });
       writeObject(STORAGE_KEY, config);
       openSetup();
     }
@@ -644,7 +936,8 @@
   function handleSettingsChange(event) {
     if (event.target.hasAttribute('data-gamepad-mode')) config.mode = Number(event.target.value);
     if (event.target.hasAttribute('data-gamepad-status-variant')) config.statusVariant = event.target.value;
-    if (event.target.hasAttribute('data-gamepad-duration')) config.resultDurationMs = Math.max(1000, Math.min(5000, Number(event.target.value) * 1000));
+    if (event.target.hasAttribute('data-gamepad-duration'))
+      config.resultDurationMs = Math.max(1000, Math.min(5000, Number(event.target.value) * 1000));
     if (event.target.hasAttribute('data-gamepad-haptics')) config.haptics = event.target.checked;
     writeObject(STORAGE_KEY, config);
   }
@@ -656,14 +949,23 @@
         var previous = previousButtons[activeIndex] && previousButtons[activeIndex][i];
         if (!previous) {
           var row = overlay._learnBinding;
-          var conflict = config.bindings.filter(function (item) { return item.group === row.group && item.input && item.input.type === 'button' && item.input.index === i; });
+          var conflict = config.bindings.filter(function (item) {
+            return item.group === row.group && item.input && item.input.type === 'button' && item.input.index === i;
+          });
           var input = { type: 'button', index: i };
           if (conflict.length) {
             config.bindings = config.bindings.filter(function (item) {
-              return !(item.group === row.group && item.input && item.input.type === 'button' && item.input.index === i);
+              return !(
+                item.group === row.group &&
+                item.input &&
+                item.input.type === 'button' &&
+                item.input.index === i
+              );
             });
           }
-          config.bindings = config.bindings.filter(function (item) { return !(item.group === row.group && item.target === row.target); });
+          config.bindings = config.bindings.filter(function (item) {
+            return !(item.group === row.group && item.target === row.target);
+          });
           config.bindings.push({ group: row.group, target: row.target, input: input });
           clearTimeout(overlay._learnTimeout);
           overlay._learnBinding = null;
@@ -690,7 +992,8 @@
       var status = event.target.closest('[data-gamepad-status]');
       var player = event.target.closest('[data-gamepad-player]');
       var action = event.target.closest('[data-gamepad-action]');
-      if (status) selectStatus(status.dataset.gamepadStatus, status.closest('.gamepad-inline-status') ? 'touch' : 'gamepad');
+      if (status)
+        selectStatus(status.dataset.gamepadStatus, status.closest('.gamepad-inline-status') ? 'touch' : 'gamepad');
       if (player) {
         if (player.dataset.gamepadPlayer === 'A') selectPlayer('A');
         else selectPlayerFromIndex(Number(player.dataset.gamepadPlayer));
@@ -733,19 +1036,30 @@
 
   window.VolleyGamepad = {
     GamepadManager: {
-      getActive: function () { return activeGamepad; },
-      getState: function () { return { connected: !!activeGamepad, activeIndex: activeIndex, disconnected: disconnected }; },
+      getActive: function () {
+        return activeGamepad;
+      },
+      getState: function () {
+        return { connected: !!activeGamepad, activeIndex: activeIndex, disconnected: disconnected };
+      },
     },
     GamepadBindings: {
-      getConfig: function () { return config; },
-      save: function (next) { config = Object.assign(config, next); writeObject(STORAGE_KEY, config); },
+      getConfig: function () {
+        return config;
+      },
+      save: function (next) {
+        config = Object.assign(config, next);
+        writeObject(STORAGE_KEY, config);
+      },
       friendlyName: friendlyName,
     },
     openSetup: openSetup,
     closeSetup: closeSetup,
     renderDualPads: renderDualPads,
     renderInlineCapture: renderInlineCapture,
-    getStep: function () { return step; },
+    getStep: function () {
+      return step;
+    },
   };
   window.VLGamepad = window.VolleyGamepad;
   if (window.VLRuntimeInput && window.VLRuntimeInput.getState().mode === 'GAMEPAD') renderInlineCapture();
