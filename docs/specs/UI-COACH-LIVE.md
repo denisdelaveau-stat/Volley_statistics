@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-LIVE` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-28 |
 | Source of truth | `js/coach-live.js`, `coach-live-config.js` (`window.VolleyCoachConfig`), `coach.css` |
@@ -45,7 +45,7 @@ player; PLAYER FOCUS details one player skill by skill.
 |---|---|---|
 | `UI-COACH-LIVE-08` | « ← Terrain » returns to LIVE COURT; ‹ and › move to the previous and next player on court. | Product |
 | `UI-COACH-LIVE-09` | The player card shows number, name, role, « Poste n », status, alert, PTS, ERR and EFF; « POSITION SUR LE TERRAIN » shows the player's zone on a mini court (« Avant (4-3-2) », « Arrière (5-6-1) »). | Product |
-| `UI-COACH-LIVE-10` | Four panels ATTAQUE, BLOC, RÉCEPTION, DÉFENSE give the efficiency (« ≈ » when derived from events), its trend (last 5 compared with the 5 before), the skill counters (ATT / KILL / ERR / BLK, PTS / TOUCH / ERR, REC / POS / ERR, DIG / GOOD / ERR), the 5 last actions (oldest → newest) and an efficiency curve. | DOM-STATS-10, -13 |
+| `UI-COACH-LIVE-10` | Four panels ATTAQUE, BLOC, RÉCEPTION, DÉFENSE give the efficiency (« ≈ » when derived from events), its trend (last 5 compared with the 5 before), the skill counters (ATT / KILL / ERR / BLK, PTS / TOUCH / ERR, REC / POS / ERR, DIG / GOOD / ERR), the 5 last actions (oldest → newest) and an efficiency curve. The value takes its status colour with the Live Court thresholds (green good, yellow watch, red difficulty, neutral below the minimum sample); attack and block efficiencies are signed (« +100% »), derived rates are not; the trend circle is green when rising, red when falling, neutral when stable; the skill's own colour only marks its icon. | DOM-STATS-10, -13 |
 | `UI-COACH-LIVE-11` | Without intermediate contacts (Capture v1) or contacts in the document, curves and block values show NA with the reason (« Contacts intermédiaires absents de cet export Capture v1 », « Aucun contact disponible dans le JSON »). | Transparency |
 | `UI-COACH-LIVE-12` | Product names (LIVE COURT, PLAYER FOCUS), statistic codes and HOME / AWAY stay in English in both languages. | SYS-I18N-08 |
 
@@ -78,7 +78,7 @@ colour only. Texts: `coach.live.*` keys.
 | `UI-COACH-LIVE-02`, `-03`, `-07`, `-08`, `-09` | `tests/coach/test_live_court.py::test_live_court_focus_navigation_and_landscape_layout` |
 | `UI-COACH-LIVE-04`, `-06` | `tests/coach/test_live_court.py::test_good_watch_difficulty_and_alert_strips` |
 | `UI-COACH-LIVE-05` | `tests/coach/test_live_court.py::test_empty_landscape_is_neutral_zero_or_na` |
-| `UI-COACH-LIVE-10` | `tests/coach/test_live_court.py::test_v2_fixture_derived_pos_good_trend_last_five_and_curves` |
+| `UI-COACH-LIVE-10` | `tests/coach/test_live_court.py::test_v2_fixture_derived_pos_good_trend_last_five_and_curves`; `tests/coach/test_coach_consistency.py::test_player_focus_colours_values_by_status_not_by_skill` |
 | `UI-COACH-LIVE-11` | `tests/coach/test_live_court.py::test_capture_v1_without_intermediate_contacts_uses_na_curves` |
 | `UI-COACH-LIVE-12` | `tests/coach/test_live_court.py::test_good_watch_difficulty_and_alert_strips` (English module); manual check in French |
 
@@ -87,3 +87,4 @@ colour only. Texts: `coach.live.*` keys.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-28 | First version; replaces the LIVE COURT part of `docs/VolleyLive_Coach_View_Specification.md`. |
+| 1.1 | 2026-11-28 | PLAYER FOCUS values coloured by status, signed efficiencies, trend colour by direction (-10); the full-screen header fits iPhone landscape. |

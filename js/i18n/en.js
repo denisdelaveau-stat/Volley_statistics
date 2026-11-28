@@ -568,7 +568,6 @@ window.VolleyI18nMessages.en = {
   'coach.reference': 'Reference {n}',
   'coach.rotationsSub': 'Set {set} · tactical context',
   'coach.differential': 'differential',
-  'coach.nRallies': '{n}/{d} rallies',
   'coach.receptionsCount': '{n} receptions',
   'coach.ralliesWord': 'rallies',
   'coach.comparePlayers': 'Compare through players',

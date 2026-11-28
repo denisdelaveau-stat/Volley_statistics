@@ -570,7 +570,6 @@ window.VolleyI18nMessages.fr = {
   'coach.reference': 'Référence {n}',
   'coach.rotationsSub': 'Set {set} · contexte tactique',
   'coach.differential': 'différentiel',
-  'coach.nRallies': '{n}/{d} rallyes',
   'coach.receptionsCount': '{n} réceptions',
   'coach.ralliesWord': 'rallyes',
   'coach.comparePlayers': 'Comparer via les joueurs',

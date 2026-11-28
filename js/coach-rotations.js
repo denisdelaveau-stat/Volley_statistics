@@ -47,6 +47,9 @@
         diff: won - (rr.length - won),
         so: pct(mt.so.n, mt.so.d),
         bp: pct(mt.bp.n, mt.bp.d),
+        // Counts behind the percentages, shown under them like in the overview (UI-COACH-ROTATIONS).
+        soCount: mt.so,
+        bpCount: mt.bp,
         att: mt.att.d ? Math.round((mt.att.n * 100) / mt.att.d) : null,
         rec: pct(mt.rec.n, mt.rec.d),
         events: ev,
@@ -121,15 +124,15 @@
       kpi(
         'Side-out',
         sel.so == null ? '—' : sel.so + '%',
-        sel.total ? t('coach.nRallies', { n: sel.won, d: sel.total }) : t('coach.smallSample'),
-        status('so', sel.so, sel.total),
+        sel.soCount.d ? t('coach.nReceptions', { n: sel.soCount.n, d: sel.soCount.d }) : t('coach.smallSample'),
+        status('so', sel.so, sel.soCount.d),
         'phase'
       ) +
       kpi(
         'Break point',
         sel.bp == null ? '—' : sel.bp + '%',
-        sel.total ? t('coach.nRallies', { n: sel.won, d: sel.total }) : t('coach.smallSample'),
-        status('bp', sel.bp, sel.total),
+        sel.bpCount.d ? t('coach.nServes', { n: sel.bpCount.n, d: sel.bpCount.d }) : t('coach.smallSample'),
+        status('bp', sel.bp, sel.bpCount.d),
         'phase'
       ) +
       kpi(

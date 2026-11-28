@@ -1037,10 +1037,11 @@
   .coach-top {
     grid-template-columns: auto 1fr;
   }
+  /* Own row under the brand: a negative margin used to lay the badge over the logo on phones. */
   .coach-live {
     grid-column: 1/-1;
-    justify-self: end;
-    margin-top: -50px;
+    justify-self: center;
+    margin-top: 0;
   }
   .coach-brand {
     justify-self: center;
@@ -1991,9 +1992,23 @@
   align-items: center;
   margin: 6px;
 }
+/* The value takes its status colour (good / watch / difficulty, Live Court thresholds) and the trend circle its
+   direction colour; the skill colour only marks the icon (UI-COACH-LIVE). */
 .focus-skill-summary > strong {
   font-size: 36px;
-  color: var(--skill-color, var(--live-good));
+  color: var(--live-muted);
+}
+.focus-skill-summary > strong.tone-good {
+  color: var(--live-good);
+}
+.focus-skill-summary > strong.tone-watch {
+  color: var(--live-watch);
+}
+.focus-skill-summary > strong.tone-difficulty {
+  color: var(--live-bad);
+}
+.focus-skill-panel header > span {
+  color: var(--skill-color, var(--live-muted));
 }
 .focus-eff-trend {
   width: 38px;
@@ -2002,14 +2017,22 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  color: var(--skill-color, var(--live-good));
+  color: var(--live-muted);
   font-size: 24px;
+}
+.focus-eff-trend.up {
+  color: var(--live-good);
+}
+.focus-eff-trend.down {
+  color: var(--live-bad);
 }
 .focus-stat-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .focus-stat-grid span {
+  min-width: 0;
+  padding: 0 3px;
   text-align: center;
   font-size: 9px;
   color: #9fc4d9;
@@ -2247,5 +2270,29 @@
 @media (max-width: 1100px) and (orientation: landscape) {
   .focus-skill-summary {
     grid-template-columns: 100px 38px 1fr;
+  }
+}
+
+/* Phones: the full-screen header (LIVE COURT, PLAYER FOCUS) keeps the logo without the wordmark and narrows its
+   columns, so the rotation and phase boxes stay on screen in iPhone landscape (750 px). */
+@media (max-width: 1000px) {
+  .live-insight-header {
+    grid-template-columns: auto auto minmax(0, 1fr) 64px 88px auto;
+    gap: 6px;
+  }
+  .live-insight-brand b {
+    display: none;
+  }
+}
+/* Phones in portrait: the "last 10 points" dots shrink and wrap instead of widening the page. */
+@media (max-width: 600px) {
+  .coach-run-score {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .rally-dot {
+    flex-basis: 28px;
+    height: 28px;
+    font-size: 11px;
   }
 }
