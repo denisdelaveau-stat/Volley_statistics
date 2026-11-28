@@ -233,6 +233,10 @@
   function formatEff(v) {
     return v == null ? '<span class="metric-na">NA</span>' : (v > 0 ? '+' : '') + v + '%';
   }
+  // Side-out and break-point are rates (0-100 %), never signed, as in the overview.
+  function formatRate(v) {
+    return v == null ? '<span class="metric-na">NA</span>' : v + '%';
+  }
   function playerEffText(s) {
     return s.eff == null
       ? formatEff(null)
@@ -300,9 +304,9 @@
       '</strong><small>Phase</small></div>' +
       (includeMetrics
         ? '<div class="live-rates"><span>SO<strong>' +
-          formatEff(so) +
+          formatRate(so) +
           '</strong></span><span>BP<strong>' +
-          formatEff(bp) +
+          formatRate(bp) +
           '</strong></span></div>'
         : '') +
       '</header>'
@@ -352,6 +356,11 @@
       '</div></button>'
     );
   }
+  // LIVE COURT and PLAYER FOCUS ask to rotate only on phones held in portrait; a tablet in portrait has room for
+  // the court (UI-COACH-LIVE).
+  function needsLandscape() {
+    return innerWidth < innerHeight && innerWidth < 700;
+  }
   function rallyTimeline(rallies) {
     var last = rallies.slice(-(cfg().timelineLength || 12));
     return (
@@ -383,7 +392,7 @@
     );
   }
   function renderLiveCourt() {
-    if (innerWidth < innerHeight) {
+    if (needsLandscape()) {
       content.innerHTML =
         '<div class="live-landscape-gate"><span>↻</span><strong>' +
         esc(t('coach.live.rotate')) +
@@ -772,7 +781,7 @@
     );
   }
   function renderEmptyPlayerFocus() {
-    if (innerWidth < innerHeight) {
+    if (needsLandscape()) {
       renderLiveCourt();
       return;
     }
@@ -807,7 +816,7 @@
       renderEmptyPlayerFocus();
       return;
     }
-    if (innerWidth < innerHeight) {
+    if (needsLandscape()) {
       renderLiveCourt();
       return;
     }
@@ -915,6 +924,7 @@
   P.livePlayerCard = livePlayerCard;
   P.rallyTimeline = rallyTimeline;
   P.renderLiveCourt = renderLiveCourt;
+  P.needsLandscape = needsLandscape;
   P.focusPlayers = focusPlayers;
   P.focusNavigate = focusNavigate;
   P.focusSkillModel = focusSkillModel;

@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-LIVE` |
 | Status | Current |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-28 |
 | Source of truth | `js/coach-live.js`, `coach-live-config.js` (`window.VolleyCoachConfig`), `coach.css` |
@@ -31,8 +31,8 @@ player; PLAYER FOCUS details one player skill by skill.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-LIVE-01` | Both views need landscape: in portrait they show « Tournez l’appareil », « LIVE COURT est optimisé pour le mode paysage. » and « Retour à Vue coach ». | SYS-DESIGN-05 |
-| `UI-COACH-LIVE-02` | The header shows « VolleyLive Insight », a « VUE COACH » button (« > JOUEUR » in PLAYER FOCUS), HOME and AWAY scores with « Set n » and set dots, the rotation, the phase (RÉCEPTION / SERVICE) and, on LIVE COURT, SO and BP percentages. | Product |
+| `UI-COACH-LIVE-01` | The Coach View targets iPad, portrait and landscape. LIVE COURT and PLAYER FOCUS fill the screen height without scrolling (the court and its six cards, the 12 last rallies) and every button is at least 44 px. Only a phone held in portrait (width below 700 px) shows « Tournez l’appareil », « LIVE COURT est optimisé pour le mode paysage. » and « Retour à Vue coach »; turning the device renders the view at once. | SYS-DESIGN-04, -05; product decision (coach = iPad) |
+| `UI-COACH-LIVE-02` | The header shows « VolleyLive Insight », a « VUE COACH » button (« > JOUEUR » in PLAYER FOCUS), HOME and AWAY scores with « Set n » and set dots, the rotation, the phase (RÉCEPTION / SERVICE) and, on LIVE COURT, SO and BP rates (unsigned, as in the overview). | Product |
 | `UI-COACH-LIVE-03` | « SUR LE TERRAIN » shows the six players on court (libero included) in zones 4 3 2 / 5 6 1 under the « FILET », each card with number, name, role chip, trend arrow, PTS, ERR and EFF (« ≈ » when derived), and the status legend « ● Bon ● À surveiller ● Difficulté ». | DOM-ROTATION-06, DOM-STATS |
 | `UI-COACH-LIVE-04` | A card not in good status shows an alert strip: « n erreurs d’affilée », « n erreurs de passe », « Réception instable », « Efficacité attaque n% », « 2 erreurs de service », or the status name. | DOM-STATS-14 |
 | `UI-COACH-LIVE-05` | « 12 DERNIERS RALLYES » shows the last rallies of the set (W / L, rally number, the latest marked « Actuel »). | Product |
@@ -74,7 +74,7 @@ colour only. Texts: `coach.live.*` keys.
 
 | Requirement | Verified by |
 |---|---|
-| `UI-COACH-LIVE-01` | `tests/coach/test_live_court.py::test_live_court_requests_rotation_in_portrait` |
+| `UI-COACH-LIVE-01` | `tests/coach/test_live_court.py::test_live_court_requests_rotation_in_portrait`; `tests/coach/test_coach_consistency.py::test_live_court_on_ipad_portrait_and_rotation_from_the_phone_gate`, `::test_live_court_and_player_focus_fit_an_ipad_mini_with_44_px_targets` |
 | `UI-COACH-LIVE-02`, `-03`, `-07`, `-08`, `-09` | `tests/coach/test_live_court.py::test_live_court_focus_navigation_and_landscape_layout` |
 | `UI-COACH-LIVE-04`, `-06` | `tests/coach/test_live_court.py::test_good_watch_difficulty_and_alert_strips` |
 | `UI-COACH-LIVE-05` | `tests/coach/test_live_court.py::test_empty_landscape_is_neutral_zero_or_na` |
@@ -88,3 +88,4 @@ colour only. Texts: `coach.live.*` keys.
 |---|---|---|
 | 1.0 | 2026-11-28 | First version; replaces the LIVE COURT part of `docs/VolleyLive_Coach_View_Specification.md`. |
 | 1.1 | 2026-11-28 | PLAYER FOCUS values coloured by status, signed efficiencies, trend colour by direction (-10); the full-screen header fits iPhone landscape. |
+| 1.2 | 2026-11-28 | Coach View targets iPad: LIVE COURT and PLAYER FOCUS fit the screen in portrait and landscape with 44 px buttons; the rotate screen only on phones held in portrait and re-rendered on rotation; SO/BP unsigned (-01, -02). |

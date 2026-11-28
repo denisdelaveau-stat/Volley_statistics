@@ -326,6 +326,20 @@
       render();
     }
   });
+  // Rotating the device re-renders LIVE COURT and PLAYER FOCUS: the "rotate the device" screen gives way to the
+  // court once the phone is in landscape, and the layout follows the new size.
+  var lastLandscapeGate = null,
+    resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      if (screen.hidden || (C.view !== 'live-court' && C.view !== 'player-focus')) return;
+      var gate = P.needsLandscape();
+      if (gate === lastLandscapeGate) return;
+      lastLandscapeGate = gate;
+      render();
+    }, 120);
+  });
   window.addEventListener('popstate', function () {
     if (!screen.hidden && (C.view === 'detail' || C.view === 'player-focus')) {
       C.detailHistory = false;

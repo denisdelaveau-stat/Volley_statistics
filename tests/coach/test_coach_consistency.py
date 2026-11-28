@@ -82,3 +82,46 @@ def test_no_horizontal_overflow_on_iphone_and_badge_clear_of_brand(browser):
                 assert not overlap, viewport
             assert errors == []
             page.close()
+
+
+def test_live_court_on_ipad_portrait_and_rotation_from_the_phone_gate(browser):
+    # iPad portrait: the court shows (only phones held in portrait are asked to rotate).
+    page, errors = open_coach(browser, {"width": 820, "height": 1136})
+    page.locator('[data-coach-tab="live-court"]').click()
+    page.wait_for_timeout(120)
+    assert page.locator(".live-landscape-gate").count() == 0
+    assert page.locator(".live-player-card").count() == 6
+    page.close()
+    # Phone portrait shows the gate; turning the phone renders the court without any other action.
+    page, errors = open_coach(browser, {"width": 390, "height": 844})
+    page.locator('[data-coach-tab="live-court"]').click()
+    page.wait_for_timeout(120)
+    assert page.locator(".live-landscape-gate").count() == 1
+    page.set_viewport_size({"width": 844, "height": 390})
+    page.wait_for_timeout(300)
+    assert page.locator(".live-landscape-gate").count() == 0
+    assert page.locator(".live-player-card").count() == 6
+    assert errors == []
+    page.close()
+
+
+def test_live_court_and_player_focus_fit_an_ipad_mini_with_44_px_targets(browser):
+    for viewport in ({"width": 1133, "height": 724}, {"width": 744, "height": 1089}):
+        page, errors = open_coach(browser, viewport)
+        page.locator('[data-coach-tab="live-court"]').click()
+        page.wait_for_timeout(150)
+        for view in ("live-court", "player-focus"):
+            if view == "player-focus":
+                page.locator("[data-live-player]").last.click()
+                page.wait_for_timeout(150)
+            size = page.evaluate(
+                "() => { const s = document.getElementById('coachScreen'); return {h: s.scrollHeight, w: s.scrollWidth}; }"
+            )
+            assert size["h"] <= viewport["height"] + 2 and size["w"] <= viewport["width"], (viewport, view, size)
+            small = page.evaluate(
+                "() => [...document.querySelectorAll('#coachContent button')].map(b => b.getBoundingClientRect())"
+                ".filter(r => r.width && Math.min(r.width, r.height) < 44).length"
+            )
+            assert small == 0, (viewport, view)
+        assert errors == []
+        page.close()

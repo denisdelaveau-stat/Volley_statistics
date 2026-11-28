@@ -2296,3 +2296,238 @@
     font-size: 11px;
   }
 }
+
+/* The mode button of the full-screen header is a 44 px touch target everywhere. */
+.live-mode-pill {
+  min-height: 44px;
+}
+
+/* LIVE COURT on phones in landscape (short screens): the whole court fits the screen height (UI-COACH-LIVE).
+   Header 52 px, a thin title/legend row, the court with its six compact player cards filling what is left, and the
+   12 last rallies on one strip; the thresholds note is hidden. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .coach-live-mode #coachContent {
+    min-height: 0;
+  }
+  .live-court-view {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 16px);
+    height: calc(100dvh - 16px);
+  }
+  .live-court-view .live-insight-header {
+    flex: none;
+    min-height: 52px;
+    padding: 0 4px 4px;
+  }
+  .live-court-view .live-scoreboard {
+    min-height: 44px;
+  }
+  .live-court-view .live-scoreboard > strong {
+    font-size: 26px;
+  }
+  .live-court-view .live-header-badge,
+  .live-court-view .live-phase {
+    min-height: 44px;
+  }
+  .live-court-view .live-rates {
+    display: none;
+  }
+  .live-court-panel {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .live-section-head {
+    flex: none;
+    height: 26px;
+    padding: 0 12px;
+  }
+  .live-section-head h1 {
+    font-size: 13px;
+  }
+  .live-status-legend {
+    gap: 14px;
+    font-size: 11px;
+  }
+  .live-half-court {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+  }
+  .live-half-court::before {
+    inset: 16px 3% 4px;
+  }
+  .live-net {
+    top: 6px;
+    height: 12px;
+    border-top-width: 3px;
+  }
+  .live-net::before,
+  .live-net::after {
+    top: -4px;
+    height: 18px;
+  }
+  .live-net span {
+    display: none;
+  }
+  .live-court-grid {
+    inset: 30px 4% 6px;
+    row-gap: 14px;
+  }
+  .live-player-card {
+    width: 88%;
+    min-height: 0;
+  }
+  .live-card-main {
+    min-height: 0;
+    padding: 6px 8px 5px;
+    border-width: 2px;
+  }
+  .live-position {
+    top: -13px;
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+  /* Number and name on one line. */
+  .live-number {
+    display: inline;
+    margin-right: 6px;
+    font-size: 16px;
+  }
+  .live-card-main > b {
+    display: inline-block;
+    max-width: calc(100% - 80px);
+    margin: 0;
+    font-size: 15px;
+    vertical-align: bottom;
+  }
+  .live-card-main .live-role {
+    display: flex;
+    width: fit-content;
+    min-height: 16px;
+    margin-top: 3px;
+    padding: 1px 8px;
+    font-size: 10px;
+  }
+  .live-trend {
+    top: 5px;
+    right: 5px;
+    width: 30px;
+    height: 30px;
+    font-size: 18px;
+  }
+  .live-mini {
+    margin-top: 4px;
+  }
+  .live-mini span {
+    font-size: 9px;
+  }
+  .live-mini b {
+    font-size: 15px;
+  }
+  .live-alert-strip {
+    min-height: 18px;
+    margin: 4px -4px -2px;
+    font-size: 10px;
+  }
+  /* The 12 last rallies on one strip. */
+  .live-timeline {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    min-height: 0;
+    margin-top: 6px;
+    padding: 3px 10px;
+  }
+  .live-timeline h2 {
+    flex: none;
+    margin: 0;
+    font-size: 11px;
+  }
+  .live-rally-track {
+    flex: 1;
+    min-height: 0;
+  }
+  .live-rally {
+    min-width: 0;
+  }
+  .live-rally b {
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+    box-shadow: none;
+  }
+  .live-rally small,
+  .live-rally em,
+  .live-rally.now::after {
+    display: none;
+  }
+  .live-court-view .live-threshold-note {
+    display: none;
+  }
+}
+
+/* LIVE COURT on tablets in portrait: the court fills the screen height instead of a fixed height. */
+@media (orientation: portrait) and (min-width: 700px) {
+  .live-court-view {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 16px);
+    min-height: calc(100dvh - 16px);
+  }
+  .live-court-panel {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+  .live-half-court {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 520px;
+  }
+}
+
+/* PLAYER FOCUS navigation (back to the court, previous / next player): 44 px touch targets. */
+.focus-navigation > button,
+.focus-navigation div button {
+  min-width: 44px;
+  min-height: 44px;
+}
+/* Period and filter chips, data source actions: 44 px touch targets (iPad). */
+.coach-period button,
+.coach-filter-row button,
+.analysis-source-actions button,
+.analysis-empty-actions button {
+  min-width: 44px;
+  min-height: 44px;
+}
+/* Landscape tablets: LIVE COURT fills the screen height; PLAYER FOCUS curves are a little shorter so the four
+   skill panels fit an iPad mini. */
+@media (orientation: landscape) and (min-height: 521px) {
+  .live-court-view {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 16px);
+    height: calc(100dvh - 16px);
+  }
+  .live-court-panel {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .live-half-court {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 780px) and (min-height: 521px) {
+  .focus-curve {
+    height: 84px;
+  }
+}
