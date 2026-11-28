@@ -523,12 +523,15 @@ html[data-theme] .runtime-pad-card-body {
   box-shadow: var(--th-shadow);
 }
 html[data-theme] .runtime-pad-card small,
-html[data-theme] .runtime-pad-card-role,
 html[data-theme] .runtime-pad-card-hint {
   color: var(--th-muted);
 }
 html[data-theme] .runtime-pad-card-status {
   color: #fff;
+}
+html[data-theme] .runtime-pad-card-player.runtime-pad-card-opponent {
+  border-color: var(--th-opponent-line);
+  background: var(--th-opponent);
 }
 
 /* ------------------------------------------------------------------ Ciment: stronger keys */

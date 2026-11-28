@@ -1805,18 +1805,24 @@
     padCard = record;
     card.className = 'runtime-pad-card ' + r.css;
     card.style.setProperty('--pad-card-ms', PAD_CARD_MS + 'ms');
+    // Same colored rectangles as the capture keys: role colors for the player (black for the opponent), the action
+    // colors, and the status color.
     card.innerHTML =
       '<div class="runtime-pad-card-body"><small>' +
       esc(t('runtime.padCardTitle')) +
-      '</small><b class="runtime-pad-card-player">' +
-      esc(record.author === 'A' ? 'A' : '#' + record.author) +
-      '</b><span class="runtime-pad-card-role">' +
+      '</small><div class="runtime-pad-card-player ' +
+      (p ? 'runtime-role-' + esc(role(p)) : 'runtime-pad-card-opponent') +
+      '"><b>' +
+      esc(record.author === 'A' ? 'A' : record.author) +
+      '</b><span>' +
       esc(p ? ROLE_LABEL[role(p)] || String(role(p) || '').toUpperCase() : t('runtime.opponent')) +
-      '</span><span class="runtime-pad-card-action">' +
+      '</span></div><div class="runtime-pad-card-action" data-card-action="' +
+      esc(record.action || '') +
+      '">' +
       esc(a ? a.label : '—') +
-      '</span><span class="runtime-pad-card-status">' +
+      '</div><div class="runtime-pad-card-status">' +
       esc(r.label) +
-      '</span><span class="runtime-pad-card-hint">' +
+      '</div><span class="runtime-pad-card-hint">' +
       esc(t('runtime.padCardCancel')) +
       '</span><i class="runtime-pad-card-progress" aria-hidden="true"></i></div>';
     card.hidden = false;
@@ -1827,7 +1833,10 @@
     clearTimeout(padCardTimer);
     padCard = null;
     var card = document.getElementById('runtimePadCard');
-    if (card) card.hidden = true;
+    if (card) {
+      card.hidden = true;
+      card.innerHTML = '';
+    }
   }
   // ✕ on the check card: the record is deleted and the status step comes back with the same player and action.
   function cancelPadCard() {

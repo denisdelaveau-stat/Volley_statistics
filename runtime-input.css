@@ -24,37 +24,44 @@
   --rt-action-defense-surface: color-mix(in srgb, var(--role-mb-surface) 55%, var(--role-mb));
   --rt-action-freeball-surface: var(--role-setter-surface);
 }
-[data-runtime-action='service'] {
+[data-runtime-action='service'],
+[data-card-action='service'] {
   --runtime-action-surface: var(--rt-action-service-surface);
   --runtime-action-border: var(--role-opp);
   --runtime-action-text: var(--role-opp-text);
 }
-[data-runtime-action='reception'] {
+[data-runtime-action='reception'],
+[data-card-action='reception'] {
   --runtime-action-surface: var(--rt-action-reception-surface);
   --runtime-action-border: var(--role-opp);
   --runtime-action-text: var(--role-opp-text);
 }
-[data-runtime-action='block'] {
+[data-runtime-action='block'],
+[data-card-action='block'] {
   --runtime-action-surface: var(--rt-action-block-surface);
   --runtime-action-border: var(--role-oh);
   --runtime-action-text: var(--role-oh-text);
 }
-[data-runtime-action='attack'] {
+[data-runtime-action='attack'],
+[data-card-action='attack'] {
   --runtime-action-surface: var(--rt-action-attack-surface);
   --runtime-action-border: var(--role-oh);
   --runtime-action-text: var(--role-oh-text);
 }
-[data-runtime-action='set'] {
+[data-runtime-action='set'],
+[data-card-action='set'] {
   --runtime-action-surface: var(--rt-action-set-surface);
   --runtime-action-border: var(--role-mb);
   --runtime-action-text: var(--role-mb-text);
 }
-[data-runtime-action='defense'] {
+[data-runtime-action='defense'],
+[data-card-action='defense'] {
   --runtime-action-surface: var(--rt-action-defense-surface);
   --runtime-action-border: var(--role-mb);
   --runtime-action-text: var(--role-mb-text);
 }
-[data-runtime-action='freeball'] {
+[data-runtime-action='freeball'],
+[data-card-action='freeball'] {
   --runtime-action-surface: var(--rt-action-freeball-surface);
   --runtime-action-border: var(--role-setter);
   --runtime-action-text: var(--role-setter-text);
@@ -2320,30 +2327,52 @@ html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
-.runtime-pad-card-player {
-  font-size: clamp(64px, 22vmin, 120px);
+/* The three rectangles use the capture key colors: player role, action, status. */
+.runtime-pad-card-player,
+.runtime-pad-card-action,
+.runtime-pad-card-status {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  border-radius: 14px;
   font-weight: 1000;
+  line-height: 1.05;
+}
+.runtime-pad-card-player {
+  gap: 4px;
+  margin-top: 6px;
+  padding: 12px;
+  border: 3px solid var(--role-color, #9aa5b1);
+  background: var(--role-surface, #dce1e6);
+  color: var(--role-text, #17202a);
+}
+.runtime-pad-card-player b {
+  font-size: clamp(56px, 18vmin, 100px);
   line-height: 1;
 }
-.runtime-pad-card-role {
-  color: #a9c9de;
-  font-size: 15px;
+.runtime-pad-card-player span {
+  font-size: 16px;
   font-weight: 900;
   letter-spacing: 0.08em;
 }
+.runtime-pad-card-player.runtime-pad-card-opponent {
+  border-color: #fff;
+  background: #05080d;
+  color: #fff;
+}
 .runtime-pad-card-action {
-  margin-top: 6px;
-  font-size: clamp(26px, 8vmin, 40px);
-  font-weight: 900;
+  padding: 14px 12px;
+  border: 3px solid var(--runtime-action-border, #5f8eb4);
+  background: var(--runtime-action-surface, #0c3357);
+  color: var(--runtime-action-text, #fff);
+  font-size: clamp(26px, 8vmin, 38px);
 }
 .runtime-pad-card-status {
-  width: 100%;
-  margin-top: 8px;
-  padding: 12px;
-  border-radius: 14px;
+  padding: 14px 12px;
+  border: 1px solid var(--rt-status-border);
   background: var(--pad-card-color);
+  color: #fff;
   font-size: clamp(24px, 7vmin, 34px);
-  font-weight: 1000;
 }
 .runtime-pad-card-hint {
   margin-top: 4px;

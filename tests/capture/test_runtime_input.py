@@ -1501,8 +1501,16 @@ def test_controller_record_shows_a_check_card_that_cross_cancels(browser):
     press(page, 5)
     card = page.locator("#runtimePadCard")
     assert card.is_visible()
-    text = card.inner_text()
-    assert "#3" in text and "ATTAQUE" in text.upper() and "POSITIF" in text.upper()
+    # Colored rectangles: the player in its role colors (same as its key), the action colors, the status color.
+    player_rect = card.locator(".runtime-pad-card-player")
+    assert player_rect.inner_text().split()[0] == "3"
+    assert player_rect.evaluate("e => getComputedStyle(e).backgroundColor") == page.locator(
+        '[data-runtime-author="3"]'
+    ).evaluate("e => getComputedStyle(e).backgroundColor")
+    action_rect = card.locator('.runtime-pad-card-action[data-card-action="attack"]')
+    assert "ATTAQUE" in action_rect.inner_text().upper()
+    assert action_rect.evaluate("e => getComputedStyle(e).backgroundColor") not in ("rgba(0, 0, 0, 0)", "")
+    assert "POSITIF" in card.locator(".runtime-pad-card-status").inner_text().upper()
     assert len(events(page)) == 1
 
     # ✕ on the card: the record is cancelled and the status step comes back with #3 and Attack.
