@@ -35,7 +35,9 @@ def test_gamepad_setup_is_opened_from_settings_not_from_capture(browser):
     assert button.count() == 1
     button.click()
     assert page.locator('#gamepadSettings').is_visible()
-    assert page.locator('[data-gamepad-capture]').count() == 1
+    assert page.locator('[data-gamepad-change]').count() == 3  # VALIDATE, BACK, UNDO
+    # No separate controller capture screen any more: the controller drives FOCUS (UI-CAPTURE-21).
+    assert page.locator('[data-gamepad-capture]').count() == 0
     assert errors == []
     page.close()
 
@@ -114,7 +116,7 @@ def test_gamepad_capture_mode_displays_dual_selectors(browser):
     page.wait_for_timeout(30)
     recorded = page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.events.v1'))")
     assert recorded[-1]["inputSource"] == "touch"
-    assert page.locator('#gamepadCaptureOverlay').is_hidden()
+    assert page.locator('#gamepadCaptureOverlay').count() == 0
     assert page.locator('.gamepad-player-circle [aria-pressed="true"]').count() == 0
     assert page.locator('.gamepad-action-circle [aria-pressed="true"]').count() == 0
     wheel_width = page.locator('.gamepad-player-circle').evaluate("(element) => element.getBoundingClientRect().width")
@@ -1211,5 +1213,319 @@ def test_role_preferences_highlight_without_reordering_or_disabling(browser):
     assert page.locator('[data-runtime-action]:disabled').count() == 0
     order = page.locator('[data-runtime-action]').evaluate_all("nodes => nodes.map(n => n.dataset.runtimeAction)")
     assert order == ["service", "reception", "set", "attack", "block", "defense", "freeball"]
+    assert errors == []
+    page.close()
+
+
+CONNECT_PAD = """() => {
+  window.__pad = {
+    id: 'Test pad', index: 0, mapping: 'standard', connected: true, axes: [0, 0, 0, 0], vibrationActuator: null,
+    buttons: Array.from({length: 18}, () => ({pressed: false, value: 0}))
+  };
+  Object.defineProperty(navigator, 'getGamepads', {value: () => [window.__pad], configurable: true});
+  const event = new Event('gamepadconnected');
+  event.gamepad = window.__pad;
+  window.dispatchEvent(event);
+}"""
+
+
+def pad_target(page):
+    return page.evaluate(
+        "() => { const t = document.querySelector('.runtime-pad-target'); if (!t) return null;"
+        " if (t.dataset.runtimeAuthor) return 'author:' + t.dataset.runtimeAuthor;"
+        " if (t.dataset.runtimeAction) return 'action:' + t.dataset.runtimeAction;"
+        " return 'result:' + t.dataset.runtimeResult; }"
+    )
+
+
+def press(page, index):
+    page.evaluate(f"VolleyGamepad.pressButton({index})")
+    page.wait_for_timeout(40)
+
+
+def test_physical_controller_drives_the_focus_steps(browser):
+    page, errors = open_runtime(browser, "FOCUS", {"width": 390, "height": 844})
+    assert page.locator(".runtime-pad-status").count() == 0
+    page.evaluate(CONNECT_PAD)
+    page.wait_for_timeout(60)
+    # Status line under the mode tabs, not in the score header.
+    status = page.locator(".runtime-pad-status")
+    assert status.is_visible() and "Manette connectée" in status.inner_text()
+    tabs_bottom = page.locator(".runtime-mode-tabs").evaluate("e => e.getBoundingClientRect().bottom")
+    assert status.evaluate("e => e.getBoundingClientRect().top") >= tabs_bottom
+    assert page.locator(".capture-head .runtime-pad-status, #gamepadCaptureIndicator").count() == 0
+
+    # Step 1: the D-pad moves the cursor over the players; the real Gamepad API path is polled.
+    first = pad_target(page)
+    assert first and first.startswith("author:")
+    page.evaluate("window.__pad.buttons[15] = {pressed: true, value: 1}")
+    page.wait_for_timeout(120)
+    page.evaluate("window.__pad.buttons[15] = {pressed: false, value: 0}")
+    page.wait_for_timeout(60)
+    chosen = pad_target(page)
+    assert chosen != first and chosen.startswith("author:")
+    press(page, 5)  # R1 validates
+    assert page.evaluate("VLRuntimeInput.getState()")["author"] == chosen.split(":")[1]
+    assert page.evaluate("VLRuntimeInput.getState().stage") == "action"
+
+    # ✕ cancels and goes back to the players; □ does the same; R1 picks the player again.
+    press(page, 0)
+    assert page.evaluate("VLRuntimeInput.getState().stage") == "player"
+    assert page.evaluate("VLRuntimeInput.getState()")["author"] is None
+    while pad_target(page) != chosen:
+        press(page, 15)
+    press(page, 5)
+    press(page, 2)
+    assert page.evaluate("VLRuntimeInput.getState().stage") == "player"
+    while pad_target(page) != chosen:
+        press(page, 15)
+    press(page, 5)
+
+    # Step 2: the cursor starts on Attack, the center button; moving away and back works; ○ validates.
+    assert pad_target(page) == "action:attack"
+    press(page, 12)
+    assert pad_target(page) == "action:block"
+    press(page, 13)
+    assert pad_target(page) == "action:attack"
+    press(page, 1)
+    assert page.evaluate("VLRuntimeInput.getState().stage") == "result"
+
+    # Step 3, driven the same way: the cursor starts on Continue; ✕ goes back to the actions.
+    assert pad_target(page) == "result:neutral"
+    press(page, 0)
+    assert page.evaluate("VLRuntimeInput.getState().stage") == "action"
+    press(page, 1)
+    assert pad_target(page) == "result:neutral"
+    # Left to Point, then ○ records it with the controller as input source.
+    press(page, 14)
+    assert pad_target(page) == "result:point"
+    press(page, 1)
+    saved = events(page)[-1]
+    assert saved["actionCode"] == "ATTACK"
+    assert saved["status"] == "POSITIVE"
+    assert saved["inputSource"] == "gamepad"
+    assert saved["playerNumber"] == int(chosen.split(":")[1])
+    assert page.evaluate("VLRuntimeInput.getState().stage") == "player"
+    assert errors == []
+    page.close()
+
+
+def test_controller_both_sticks_move_and_shoulder_buttons_validate(browser):
+    page, errors = open_runtime(browser, "FOCUS", {"width": 390, "height": 844})
+    # A configuration stored by an earlier version (✕ validated, ○ went back, no version field).
+    page.evaluate("""() => {
+      localStorage.setItem('volleyCapture.gamepadConfig.v1', JSON.stringify({haptics: true, bindings: [
+        {group: 'control', target: 'VALIDATE', input: {type: 'button', index: 0}},
+        {group: 'control', target: 'BACK', input: {type: 'button', index: 1}}
+      ]}));
+      sessionStorage.setItem('volleyCapture.stage', 'capture');
+    }""")
+    page.reload()
+    page.wait_for_timeout(150)
+    page.evaluate(CONNECT_PAD)
+    page.wait_for_timeout(60)
+    start = pad_target(page)
+    # Right stick pushed right, then released: one step.
+    page.evaluate("window.__pad.axes = [0, 0, 1, 0]")
+    page.wait_for_timeout(100)
+    page.evaluate("window.__pad.axes = [0, 0, 0, 0]")
+    page.wait_for_timeout(60)
+    after_right = pad_target(page)
+    assert after_right != start
+    # Left stick pushed down: another step.
+    page.evaluate("window.__pad.axes = [0, 1, 0, 0]")
+    page.wait_for_timeout(100)
+    page.evaluate("window.__pad.axes = [0, 0, 0, 0]")
+    page.wait_for_timeout(60)
+    assert pad_target(page) not in (after_right, None)
+    # A configuration stored with the old defaults (✕ validated) gets the new ones.
+    assert page.evaluate(
+        "VolleyGamepad.GamepadBindings.getConfig().bindings.find(b => b.target === 'BACK').input.index"
+    ) == 0
+    assert page.evaluate(
+        "VolleyGamepad.GamepadBindings.getConfig().bindings.find(b => b.target === 'VALIDATE').input.index"
+    ) == 1
+    # Every shoulder button validates: R2 picks the player, L1 picks the action.
+    chosen = pad_target(page).split(":")[1]
+    press(page, 7)
+    assert page.evaluate("VLRuntimeInput.getState()")["author"] == chosen
+    press(page, 4)
+    assert page.evaluate("VLRuntimeInput.getState().stage") == "result"
+    # At the status step a shoulder button validates too: L2 records the pointed status (Continue by default).
+    press(page, 6)
+    saved = events(page)
+    assert len(saved) == 1
+    assert saved[0]["status"] == "NEUTRAL"
+    assert saved[0]["inputSource"] == "gamepad"
+    assert errors == []
+    page.close()
+
+
+def test_physical_controller_is_ignored_outside_focus_and_offers_to_switch(browser):
+    page, errors = open_runtime(browser, "SPEED", {"width": 390, "height": 844})
+    page.evaluate(CONNECT_PAD)
+    page.wait_for_timeout(60)
+    assert page.locator(".runtime-pad-status").count() == 0
+    notice = page.locator(".runtime-pad-notice")
+    assert notice.is_visible() and "seule la saisie FOCUS" in notice.inner_text()
+    for index in (0, 1, 3, 5, 13, 15):
+        press(page, index)
+    assert page.evaluate("VLRuntimeInput.getState()")["author"] is None
+    assert page.evaluate("VLRuntimeInput.getState()")["action"] is None
+    assert page.locator(".runtime-pad-target").count() == 0
+    assert events(page) == []
+    page.locator("[data-runtime-pad-focus]").click()
+    assert page.evaluate("VLRuntimeInput.getState().mode") == "FOCUS"
+    assert page.locator(".runtime-pad-status").is_visible()
+    assert page.locator(".runtime-pad-notice").count() == 0
+    assert page.locator(".runtime-pad-target").count() == 1
+    assert errors == []
+    page.close()
+
+
+FOCUS_TILES = """() => Object.fromEntries([...document.querySelectorAll('.runtime-player-grid > button')].map(b => {
+  const r = b.getBoundingClientRect();
+  return [b.dataset.runtimeAuthor, {top: Math.round(r.top), left: Math.round(r.left), width: r.width, height: r.height}];
+}))"""
+
+
+def choose_focus_layout(page, value):
+    page.locator("[data-runtime-options]").click()
+    page.locator(f'[data-focus-layout="{value}"]').click()
+    page.locator("[data-runtime-close-options]").click()
+    page.wait_for_timeout(80)
+
+
+def rows_of(tiles, numbers):
+    """The tiles' top edges (one value per row) and their order from left to right."""
+    return [tiles[n]["top"] for n in numbers], sorted(numbers, key=lambda n: tiles[n]["left"])
+
+
+def test_focus_fixed_layout_places_players_by_role_with_a_on_top(browser):
+    page, errors = open_runtime(browser, "FOCUS", {"width": 390, "height": 844})
+    # Court: front 7 OPP, 4 MB, 3 OH; back 5 OH, 2 LIB, 1 SET. Rotation layout keeps zones and A below.
+    tiles = page.evaluate(FOCUS_TILES)
+    assert tiles["A"]["top"] > tiles["7"]["top"]
+    choose_focus_layout(page, "fixed")
+    assert page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.runtimeInput.preferences.v1')).runtimeFocusLayout") == "fixed"
+    tiles = page.evaluate(FOCUS_TILES)
+    tops, order = rows_of(tiles, ["3", "4", "7"])
+    assert len(set(tops)) == 1 and order == ["3", "4", "7"]  # front OH · MB · OPP
+    tops2, order2 = rows_of(tiles, ["2", "1", "5"])
+    assert len(set(tops2)) == 1 and order2 == ["2", "1", "5"]  # LIB · SETTER · back OH (pipe)
+    assert tiles["A"]["top"] < tops[0] < tops2[0]
+    assert abs(tiles["A"]["left"] - tiles["4"]["left"]) < 1  # A centered above the middle blocker
+    sizes = {(round(t["width"]), round(t["height"])) for t in tiles.values()}
+    assert len(sizes) == 1
+
+    # The controller cursor starts on the middle blocker.
+    page.evaluate(CONNECT_PAD)
+    page.wait_for_timeout(60)
+    assert pad_target(page) == "author:4"
+
+    # The choice survives a reload (back to the capture screen); rotation restores the zone layout.
+    page.evaluate("sessionStorage.setItem('volleyCapture.stage', 'capture')")
+    page.reload()
+    page.wait_for_timeout(150)
+    assert page.locator(".runtime-player-grid.runtime-focus-fixed").count() == 1
+    choose_focus_layout(page, "rotation")
+    assert page.locator(".runtime-player-grid.runtime-focus-rotation").count() == 1
+    assert errors == []
+    page.close()
+
+
+def test_focus_fixed_layout_without_libero_puts_second_middle_bottom_left(browser):
+    page, errors = open_runtime(browser, "FOCUS", {"width": 390, "height": 844})
+    page.evaluate("""() => {
+      const match = JSON.parse(localStorage.getItem('volleyCapture.match.v1'));
+      match.team.roster.find(p => p.number === 2).position = 'mb';
+      localStorage.setItem('volleyCapture.match.v1', JSON.stringify(match));
+      sessionStorage.setItem('volleyCapture.stage', 'capture');
+    }""")
+    page.reload()
+    page.wait_for_timeout(150)
+    choose_focus_layout(page, "fixed")
+    tiles = page.evaluate(FOCUS_TILES)
+    _, order = rows_of(tiles, ["3", "4", "7"])
+    assert order == ["3", "4", "7"]  # the front-row middle stays in the center
+    _, order2 = rows_of(tiles, ["2", "1", "5"])
+    assert order2 == ["2", "1", "5"]  # the back-row middle takes the libero slot
+    assert errors == []
+    page.close()
+
+
+def result_order(page):
+    return page.evaluate(
+        "() => [...document.querySelectorAll('.runtime-result-grid [data-runtime-result]')]"
+        ".sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left)"
+        ".map(b => b.dataset.runtimeResult)"
+    )
+
+
+def test_fixed_layout_with_controller_puts_point_in_the_center_of_the_status_step(browser):
+    page, errors = open_runtime(browser, "FOCUS", {"width": 390, "height": 844})
+    # Without a controller the status order is unchanged, even in the fixed layout.
+    choose_focus_layout(page, "fixed")
+    page.locator('[data-runtime-author="3"]').click()
+    page.locator('[data-runtime-action="attack"]').click()
+    assert result_order(page) == ["point", "neutral", "error"]
+    page.evaluate(CONNECT_PAD)
+    page.wait_for_timeout(60)
+    # Fixed layout + controller: Continue left, Point center with the cursor, Error right.
+    assert result_order(page) == ["neutral", "point", "error"]
+    assert pad_target(page) == "result:point"
+    press(page, 5)
+    saved = events(page)[-1]
+    assert saved["status"] == "POSITIVE" and saved["inputSource"] == "gamepad"
+    # Rotation layout + controller: the usual order, the cursor on Continue.
+    press(page, 5)  # closes the check card at once
+    page.wait_for_timeout(520)
+    choose_focus_layout(page, "rotation")
+    press(page, 5)  # player under the cursor
+    press(page, 5)  # Attack, the default action
+    assert result_order(page) == ["point", "neutral", "error"]
+    assert pad_target(page) == "result:neutral"
+    assert errors == []
+    page.close()
+
+
+def test_controller_record_shows_a_check_card_that_cross_cancels(browser):
+    page, errors = open_runtime(browser, "FOCUS", {"width": 390, "height": 844})
+    page.evaluate(CONNECT_PAD)
+    page.wait_for_timeout(60)
+    while pad_target(page) != "author:3":
+        press(page, 15)
+    press(page, 5)  # player 3
+    press(page, 5)  # Attack (default)
+    press(page, 14)  # Continue -> Point
+    press(page, 5)
+    card = page.locator("#runtimePadCard")
+    assert card.is_visible()
+    # Colored rectangles: the player in its role colors (same as its key), the action colors, the status color.
+    player_rect = card.locator(".runtime-pad-card-player")
+    assert player_rect.inner_text().split()[0] == "3"
+    assert player_rect.evaluate("e => getComputedStyle(e).backgroundColor") == page.locator(
+        '[data-runtime-author="3"]'
+    ).evaluate("e => getComputedStyle(e).backgroundColor")
+    action_rect = card.locator('.runtime-pad-card-action[data-card-action="attack"]')
+    assert "ATTAQUE" in action_rect.inner_text().upper()
+    assert action_rect.evaluate("e => getComputedStyle(e).backgroundColor") not in ("rgba(0, 0, 0, 0)", "")
+    assert "POSITIF" in card.locator(".runtime-pad-card-status").inner_text().upper()
+    assert len(events(page)) == 1
+
+    # ✕ on the card: the record is cancelled and the status step comes back with #3 and Attack.
+    press(page, 0)
+    assert card.is_hidden()
+    assert events(page) == []
+    state = page.evaluate("VLRuntimeInput.getState()")
+    assert (state["author"], state["action"], state["stage"]) == ("3", "attack", "result")
+    assert page.locator('[data-runtime-result="neutral"]').is_enabled()
+
+    # A new record: the card closes by itself after 2 seconds and the record stays.
+    press(page, 5)  # Continue (cursor default)
+    assert card.is_visible()
+    page.wait_for_timeout(2150)
+    assert card.is_hidden()
+    assert len(events(page)) == 1 and events(page)[0]["status"] == "NEUTRAL"
     assert errors == []
     page.close()

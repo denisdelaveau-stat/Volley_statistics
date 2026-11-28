@@ -285,8 +285,7 @@ html[data-theme] .runtime-brand::after {
 html[data-theme] .runtime-set {
   color: var(--th-muted);
 }
-html[data-theme] .runtime-options-button,
-html[data-theme] .gamepad-indicator {
+html[data-theme] .runtime-options-button {
   border: 1px solid var(--th-line);
   background: var(--th-surface-2);
   color: var(--th-text);
@@ -492,6 +491,47 @@ html[data-theme] .gamepad-inline-layout > .gamepad-inline-status {
 html[data-theme] .gamepad-inline-status button {
   border-width: 1px !important;
   border-color: var(--rt-status-border) !important;
+}
+
+/* ------------------------------------------------------------------ Physical controller (FOCUS) */
+html[data-theme] .runtime-pad-status {
+  border-color: var(--th-line-strong);
+  background: var(--th-surface);
+  color: var(--th-text);
+}
+html[data-theme] .runtime-pad-status span {
+  color: var(--th-muted);
+}
+html[data-theme] .runtime-pad-notice {
+  border-color: var(--th-accent);
+  background: var(--th-surface);
+  color: var(--th-text);
+  box-shadow: var(--th-shadow);
+}
+html[data-theme] .runtime-pad-notice button {
+  background: var(--th-accent);
+  color: var(--th-accent-ink);
+}
+
+html[data-theme] .runtime-pad-card {
+  background: color-mix(in srgb, var(--th-bg) 94%, transparent);
+  color: var(--th-text);
+}
+html[data-theme] .runtime-pad-card-body {
+  border-color: var(--th-line);
+  background: var(--th-surface);
+  box-shadow: var(--th-shadow);
+}
+html[data-theme] .runtime-pad-card small,
+html[data-theme] .runtime-pad-card-hint {
+  color: var(--th-muted);
+}
+html[data-theme] .runtime-pad-card-status {
+  color: #fff;
+}
+html[data-theme] .runtime-pad-card-player.runtime-pad-card-opponent {
+  border-color: var(--th-opponent-line);
+  background: var(--th-opponent);
 }
 
 /* ------------------------------------------------------------------ Ciment: stronger keys */
