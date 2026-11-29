@@ -72,6 +72,22 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-SPECTATOR-GRAPH](UI-SPECTATOR-GRAPH.md) | Spectator View: score and fault evolution | Current |
 | [UI-SPECTATOR-RANKING](UI-SPECTATOR-RANKING.md) | Spectator View: ranking | Current |
 
+### 2.4 Drafts (not implemented, in `TO_DO/`)
+
+Written on the same template, with status Draft; a draft moves here when it is implemented.
+
+| ID | Title |
+|---|---|
+| [SYS-SYNC](../../TO_DO/SYS-SYNC.md) | Data architecture and synchronization (target) |
+| [SYS-SHARE](../../TO_DO/SYS-SHARE.md) | Real-time match sharing, accounts and share links |
+| [SYS-SUMMARY](../../TO_DO/SYS-SUMMARY.md) | Match Summary JSON |
+| [UI-REPORTS-GENERATION](../../TO_DO/UI-REPORTS-GENERATION.md) | Match report generation: interactive HTML and PDF |
+| [UI-REPORTS-SEASON](../../TO_DO/UI-REPORTS-SEASON.md) | Consolidated season report |
+| [UI-COACH-INSIGHTS](../../TO_DO/UI-COACH-INSIGHTS.md) | Coach View: Live Coach Intelligence |
+| [UI-COACH-CONFIG](../../TO_DO/UI-COACH-CONFIG.md) | Coach View: configurator and profiles |
+| [UI-COACH-HOME](../../TO_DO/UI-COACH-HOME.md) | Coach View: visual home screen |
+| [UI-COACH-OPP](../../TO_DO/UI-COACH-OPP.md) | Coach View: OPP attack share and efficiency by rotation |
+
 ## 3. Glossary
 
 | Term | Meaning |

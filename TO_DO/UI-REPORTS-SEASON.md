@@ -1,48 +1,76 @@
-# Consolidated Season Report: Specification
+# UI-REPORTS-SEASON — Consolidated season report: trends over the last N matches
 
-**Document type:** `consolidated-report`
-**Spec version:** 1.0.0
-**Input:** Match Summary JSON files, `match-summary` schema **1.x** (see *Match Summary JSON: Generic Format Specification*, v1.2.0)
-**Output:** one consolidated report (a JSON file, plus HTML and PDF rendered from it)
-**Scope:** own team only: **team overall** and **every player**
-
----
+| Field | Value |
+|---|---|
+| Spec ID | `UI-REPORTS-SEASON` (proposed; the spec moves to `docs/specs/` when it is implemented) |
+| Status | Draft |
+| Version | 1.0.1 (format `consolidated-report` 1.0.0) |
+| Applies to | Target, after VolleyLive v1.28.0 |
+| Last review | 2026-11-29 |
+| Source of truth | None yet. |
+| Related specs | SYS-SUMMARY (input, `match-summary` 1.x), SYS-SYNC §10 (season consolidation), UI-REPORTS-GENERATION (HTML / PDF rendering), UI-LIBRARY, DOM-STATS |
 
 ## 1. Purpose
 
-After each match, the user imports the latest Match Summary into the season library. The app then produces a **consolidated report** that tells the coach, for the team and for each player, which indicators are **improving**, **regressing** or **stable** over the last *N* matches, together with the overall figures of the window.
+After each match, the user imports the latest Match Summary into the season library. The app then produces a
+consolidated report telling the coach, for the team and for each player, which indicators are improving, regressing
+or stable over the last N matches, with the pooled figures of the window and the series match by match. Output: one
+consolidated JSON file, plus HTML and PDF rendered from it.
 
-| Question answered | Where |
+## 2. Scope
+
+- In scope: import and season library, configuration, window selection, metric catalogue (team, rotations P1–P6,
+  players), pooled values and series, trend algorithm, overall verdict, consolidated JSON, missing data and schema
+  versions, data quality, report layout, generation triggers, integrity checks.
+- Out of scope (v1): comparison with the previous window, opponent-adjusted trends, comparison between players of the
+  same role, forecasts; any opponent indicator.
+
+## 3. Definitions
+
+- Window value: the pooled figure over the N matches (for example the side-out rate over the last 5 matches).
+- Series: the values match by match behind a window value.
+- Trend: `IMPROVING`, `REGRESSING`, `STABLE` or `INSUFFICIENT_DATA` (`null` for neutral metrics), from the recent
+  period of K matches against the reference period (§F8).
+- Overall verdict: one trend verdict for the team or a player, from its key metrics (§F9).
+
+## 4. Requirements
+
+| ID | Requirement | Rule / source |
+|---|---|---|
+| `UI-REPORTS-SEASON-01` | The consolidated JSON is the only source of the HTML and PDF report; the renderers do no calculation. | Principle 1 |
+| `UI-REPORTS-SEASON-02` | Every figure comes from the numerators, denominators and counts of the imported summaries, never from the match documents. | Principle 2 |
+| `UI-REPORTS-SEASON-03` | A pooled value is Σ numerators ÷ Σ denominators; values are never averaged. | Principle 3 |
+| `UI-REPORTS-SEASON-04` | Same configuration and same summaries give the same report (only `generatedAt` changes). | Principle 4 |
+| `UI-REPORTS-SEASON-05` | A figure that cannot be computed is `null` with a reason; a player absent from a match shows a gap in the series, never a zero. | Principle 5 |
+| `UI-REPORTS-SEASON-06` | Below the minimum sample the trend is `INSUFFICIENT_DATA` and the window value is still shown. | Principle 6 |
+| `UI-REPORTS-SEASON-07` | Own team only: no opponent indicator; the opponent appears as a label and context of the series. | Principle 7 |
+| `UI-REPORTS-SEASON-08` | N and every threshold are parameters saved with the season and copied into each report (§F4); N is picked in the report header (3, 5, 8, 10, All, custom); filters (home / away, tags, excluded matches) apply before the last N are taken; a window smaller than requested says `WINDOW_SMALLER_THAN_REQUESTED`. | §F4, §F5 |
+| `UI-REPORTS-SEASON-09` | Importing a summary after a match updates the report without manual calculation; re-importing the same summary changes nothing; importing a corrected match replaces the previous one (duplicate `matchId`). | §F3 |
+| `UI-REPORTS-SEASON-10` | Every metric of the team, each rotation and each listed player has a window value, a series and a status. | §F6, §F7 |
+| `UI-REPORTS-SEASON-11` | A one-match spike that fails the persistence test is `STABLE` with the flag `VOLATILE`. | §F8.3 |
+| `UI-REPORTS-SEASON-12` | The team and each player have an overall verdict, reproducible from their key metrics (net score, threshold, minimum key metrics). | §F9 |
+| `UI-REPORTS-SEASON-13` | A window mixing summaries 1.1.x and 1.2.x produces `PARTIAL_COVERAGE` flags and a `MIXED_SCHEMA_VERSIONS` warning, without error. | §F11 |
+| `UI-REPORTS-SEASON-14` | The report is regenerated when a summary is imported or replaced, the configuration changes, a match is excluded or re-included, or on « Régénérer »; earlier reports are kept (date and N in the name). | §F14 |
+| `UI-REPORTS-SEASON-15` | Every integrity check of §F15 runs on generation and is stored in `dataQuality`. | §F15 |
+| `UI-REPORTS-SEASON-16` | Rotations are named P1 to P6, as in the Coach View (setter rotation at the start of the rally). | UI-COACH-ROTATIONS |
+
+## 5. States, errors and edge cases
+
+| Situation | Behaviour |
 |---|---|
-| What are our figures over the last N matches? | *Window value* of every metric (§7) |
-| Is each indicator improving, regressing or stable? | *Trend* of every metric (§8) |
-| What is the overall picture of the team / of a player? | *Overall verdict* (§9) |
-| Where does it come from? | *Series* match by match (§7, §10) |
+| Fewer matches than N | All available matches, `WINDOW_SMALLER_THAN_REQUESTED`. |
+| Player absent from a match | Gap in the series; not counted in the denominator. |
+| Metric below its sample | Window value shown, trend `INSUFFICIENT_DATA`. |
+| Mixed summary versions | `PARTIAL_COVERAGE` per metric, `MIXED_SCHEMA_VERSIONS` warning. |
+| Empty library | No report; « Importez un résumé de match ». |
 
-**Terminology.** "Overall" is used in two ways, both provided:
-- **Window value**: the pooled figure over the N matches (for example, side-out rate over the last 5 matches).
-- **Overall verdict**: one trend verdict for the team or a player, aggregated from its key metrics (§9).
+## 6. Data
 
-**Out of scope (v1):** comparison with the previous window, opponent-adjusted trends, comparison between players of the same role, forecasts.
+The format below keeps the numbering of the working spec (§F*n*).
 
----
+### F3 Import and season library
 
-## 2. Principles
-
-1. **Single source.** The consolidated JSON is the only source of the HTML and PDF report. The renderers do no calculation.
-2. **Built only from Match Summaries.** No access to the Match JSON. Every figure derives from the numerators, denominators and counts stored in the summaries.
-3. **Sum, then divide.** A pooled value is `Σ numerators / Σ denominators`. Values (`value`) are never averaged.
-4. **Deterministic.** Same configuration + same set of summaries ⇒ same report (only `generatedAt` changes).
-5. **No invented values.** A figure that cannot be computed is `null`, with a reason. A missing player match is **not** a zero.
-6. **Honest about sample size.** Below the minimum sample, the trend is `INSUFFICIENT_DATA`; the window value is still shown.
-7. **Own team only.** No opponent indicator. The opponent appears only as a label and as context.
-8. **Configurable.** The number of matches and every threshold are parameters, stored in the report.
-
----
-
-## 3. Import and season library
-
-### 3.1 Storage
+#### F3.1 Storage
 
 ```
 season/<seasonId>/summaries/<matchId>.summary.json     imported Match Summaries (read-only)
@@ -70,7 +98,7 @@ season/<seasonId>/reports/consolidated_<date>_last<N>.json | .html | .pdf
 }
 ```
 
-### 3.2 Import flow
+#### F3.2 Import flow
 
 The user imports **one summary after each match** (file selection, drag and drop, or direct hand-over from the app when the match is closed). On a successful import the report is regenerated with the saved configuration.
 
@@ -82,9 +110,9 @@ The user imports **one summary after each match** (file selection, drag and drop
 | 4. Status | `match.lifecycleStatus = "COMPLETED"` | Reject. |
 | 5. Season | `season.seasonId` equals the library `seasonId` | Warn; the user confirms or rejects. |
 | 6. Integrity | `integrity.status = "PASS"` | Import, flag the match `INTEGRITY_WARNING` in the report. |
-| 7. Duplicate | `matchId` already present | See §3.3. |
+| 7. Duplicate | `matchId` already present | See §F3.3. |
 
-### 3.3 Duplicate `matchId`
+#### F3.3 Duplicate `matchId`
 
 | Case | Action |
 |---|---|
@@ -92,13 +120,11 @@ The user imports **one summary after each match** (file selection, drag and drop
 | Different `source.sha256` and newer `generatedAt` | The match was corrected: ask the user, then **replace** the previous summary. |
 | Different `source.sha256` and older `generatedAt` | Reject, keep the current summary. |
 
-### 3.4 Chronological order
+#### F3.4 Chronological order
 
 Matches are ordered by `match.date`, then `match.startLocalTime`, then import order. Importing an older match is allowed: it is inserted at its date. The **match index** shown in the report (1, 2, 3…) is the position **inside the window**, computed at generation time. It is not stored in the summaries.
 
----
-
-## 4. Configuration
+### F4 Configuration
 
 The configuration is saved with the season and copied into every report (`config`).
 
@@ -119,27 +145,25 @@ The configuration is saved with the season and copied into every report (`config
 | `filters.homeAway` | `null` | `HOME`, `AWAY`, `NEUTRAL` or `null`. Applied **before** the last N are taken. |
 | `filters.tags` | `[]` | Keep only matches carrying **all** these tags. Applied before the last N are taken. |
 | `filters.excludeMatchIds` | `[]` | Matches left out (for example a match with a shortened lineup). |
-| `trend.recentMatches` | 3 | Size K of the *recent* period (§8.1). |
-| `trend.persistenceRatio` | 0.6667 | Share of recent matches that must confirm the movement (§8.3). |
-| `trend.thresholdOverrides` | `{}` | Map `metricId → threshold`, replaces the default of §6. |
-| `trend.minSampleOverrides` | `{}` | Map `metricId → minimum sample`, replaces the default of §6. |
-| `overall.threshold` | 0.4 | Net score needed for an overall verdict (§9). |
+| `trend.recentMatches` | 3 | Size K of the *recent* period (§F8.1). |
+| `trend.persistenceRatio` | 0.6667 | Share of recent matches that must confirm the movement (§F8.3). |
+| `trend.thresholdOverrides` | `{}` | Map `metricId → threshold`, replaces the default of §F6. |
+| `trend.minSampleOverrides` | `{}` | Map `metricId → minimum sample`, replaces the default of §F6. |
+| `overall.threshold` | 0.4 | Net score needed for an overall verdict (§F9). |
 | `overall.minKeyMetrics` | 2 | Minimum key metrics with a trend for an overall verdict. |
 | `overall.keyMetricOverrides` | `{}` | Map `role or "TEAM" → [{metricId, weight}]`. |
 | `players.minMatchesAppeared` | 1 | A player is listed if they appeared in at least this many window matches. |
 | `players.includeNeverAppeared` | `false` | List players with no appearance in the window. |
 
----
-
-## 5. Window selection
+### F5 Window selection
 
 1. Take all imported summaries with `included = true`, drop those matching `filters.excludeMatchIds`.
 2. Apply `filters.homeAway` and `filters.tags`.
-3. Order chronologically (§3.4).
+3. Order chronologically (§F3.4).
 4. `LAST_N`: keep the last `size`. `ALL`: keep everything.
 5. `effectiveSize` = number of matches kept. If it is lower than the requested `size`, the report shows `WINDOW_SMALLER_THAN_REQUESTED`.
 
-### 5.1 Reference and recent periods
+#### F5.1 Reference and recent periods
 
 Trends compare two periods **inside** the window.
 
@@ -158,19 +182,17 @@ Trends compare two periods **inside** the window.
 | 5 | 2 | 3 |
 | 6 and more | 3 | N − 3 |
 
----
+### F6 Metric catalogue
 
-## 6. Metric catalogue
-
-Every metric reads **numerator and denominator** from the Match Summary, so pooling is exact. Paths are relative to the summary root. "Per player" metrics use `players[]` entries (see Match Summary §8).
+Every metric reads **numerator and denominator** from the Match Summary, so pooling is exact. Paths are relative to the summary root. "Per player" metrics use `players[]` entries (see Match Summary §F8).
 
 - **Dir.** `↑`: higher is better. `↓`: lower is better. `○`: neutral (no value judgement: movement only).
 - **Thr.**: stable band, in absolute units of the metric (ratio units: 0.04 = 4 percentage points; per-set units: points per set). A trend requires `|delta| ≥ Thr.`
 - **Min**: minimum pooled **denominator** required in **each** period (reference and recent). Below it, the metric is `INSUFFICIENT_DATA`.
 
-Thresholds and minimums are **initial defaults to calibrate on real data**; they are configurable (§4).
+Thresholds and minimums are **initial defaults to calibrate on real data**; they are configurable (§F4).
 
-### 6.1 Team metrics (`team.*`)
+#### F6.1 Team metrics (`team.*`)
 
 | Metric id | Source path | Dir. | Thr. | Min |
 |---|---|---|---|---|
@@ -206,9 +228,9 @@ Thresholds and minimums are **initial defaults to calibrate on real data**; they
 
 For "per set" metrics the denominator is the number of sets, so *Min* is a number of sets pooled in the period.
 
-Metrics that come from Match Summary 1.2.0 blocks (`attack.byPhase`, `balance`, `keyMoments`) are computed only on the window matches that contain the block. See §11.
+Metrics that come from Match Summary 1.2.0 blocks (`attack.byPhase`, `balance`, `keyMoments`) are computed only on the window matches that contain the block. See §F11.
 
-### 6.2 Rotation metrics (`rotations[]`, P1 to P6)
+#### F6.2 Rotation metrics (`rotations[]`, P1 to P6)
 
 Computed for **each rotation** with the same algorithm. A rotation holds fewer rallies than the whole match, so thresholds are wider.
 
@@ -220,7 +242,7 @@ Computed for **each rotation** with the same algorithm. A rotation holds fewer r
 | `rotation.attack.efficiency` | `rotations[].attack.efficiency` | ↑ | 0.08 | 20 |
 | `rotation.attack.share` | `rotations[].attack.attemptShareOfTeam` | ○ | 0.04 | 30 |
 
-### 6.3 Player metrics (`players[].indicators.*`)
+#### F6.3 Player metrics (`players[].indicators.*`)
 
 Computed on each player's own actions. Only matches where the player has `appeared = true` and a non-zero denominator contribute.
 
@@ -249,24 +271,22 @@ Computed on each player's own actions. Only matches where the player has `appear
 | `onCourt.winRate` | `onCourt.rallies.winRate` | ↑ | 0.06 | 40 |
 
 Notes:
-- Player per-set metrics use the **team's** sets as denominator (Match Summary §8.1). A substitute with few sets on court may be `INSUFFICIENT_DATA`.
+- Player per-set metrics use the **team's** sets as denominator (Match Summary §F8.1). A substitute with few sets on court may be `INSUFFICIENT_DATA`.
 - `onCourt.winRate` depends on the lineup around the player. It is shown for information and is **not** a key metric of the overall verdict.
 - `attack.byPhase`, `serve.breakPoint`, `balance` and `onCourt` exist only in Match Summary 1.2.0 (and `onCourt` only if the source had per-rally lineups).
-- Attack by rotation per player (`attackByRotation`) is reported as **window values only** (§10.3), with no trend: the sample per player and rotation is too small.
+- Attack by rotation per player (`attackByRotation`) is reported as **window values only** (§F10.3), with no trend: the sample per player and rotation is too small.
 
----
-
-## 7. Computation of a metric
+### F7 Computation of a metric
 
 For each metric and each entity (team, rotation, player), let `m` be the window matches, in order, and `(nᵢ, dᵢ)` the numerator and denominator read from match `i`.
 
-### 7.1 Series
+#### F7.1 Series
 
 For each window match, one point: `{ matchIndex, matchId, numerator, denominator, value }`.
 - `value = nᵢ / dᵢ` rounded to 6 decimals, or `null` if `dᵢ = 0`.
 - A match where the entity did not appear, or where the block does not exist in that summary, gets `numerator: null, denominator: null, value: null`.
 
-### 7.2 Pooled values
+#### F7.2 Pooled values
 
 | Value | Definition |
 |---|---|
@@ -276,34 +296,32 @@ For each window match, one point: `{ matchIndex, matchId, numerator, denominator
 
 Each pooled value is stored as `{ numerator, denominator, value, matches }`, where `matches` lists the match indexes that contributed. `value` is `null` if the pooled denominator is 0.
 
----
+### F8 Trend algorithm
 
-## 8. Trend algorithm
-
-### 8.1 Statuses
+#### F8.1 Statuses
 
 | Field | Values | Meaning |
 |---|---|---|
 | `trend` | `IMPROVING`, `REGRESSING`, `STABLE`, `INSUFFICIENT_DATA` | Verdict on the metric. `null` for neutral (`○`) metrics. |
 | `movement` | `UP`, `DOWN`, `FLAT`, `null` | Raw direction of the change, independent of whether it is good. `null` when `INSUFFICIENT_DATA`. |
-| `flags` | list | `VOLATILE` (§8.3), `PARTIAL_COVERAGE` (§11). |
+| `flags` | list | `VOLATILE` (§F8.3), `PARTIAL_COVERAGE` (§F11). |
 
 The trend labels shown to the coach are **Improving**, **Regressing** and **Stable** (constant).
 
-### 8.2 Steps
+#### F8.2 Steps
 
 1. If `trendsAvailable` is false: `INSUFFICIENT_DATA`.
-2. Compute the reference and recent pooled values (§7.2).
+2. Compute the reference and recent pooled values (§F7.2).
 3. **Minimum sample.** If the pooled denominator of the reference **or** of the recent period is below *Min*, or either value is `null`: `INSUFFICIENT_DATA`.
 4. `delta = recent.value − reference.value` (kept to 6 decimals; the comparison below uses the unrounded value).
 5. **Stable band.** If `|delta| < Thr.`: `trend = STABLE`, `movement = FLAT`.
-6. Otherwise `movement = UP` if `delta > 0`, `DOWN` if `delta < 0`, then run the persistence test (§8.3).
+6. Otherwise `movement = UP` if `delta > 0`, `DOWN` if `delta < 0`, then run the persistence test (§F8.3).
    - **Persistence passed:** for a `↑` metric, `UP` is `IMPROVING` and `DOWN` is `REGRESSING`. For a `↓` metric it is the opposite. For a `○` metric, `trend` stays `null` and only `movement` is reported.
    - **Persistence failed:** `trend = STABLE` with the flag `VOLATILE`; `movement` is kept (`UP` or `DOWN`).
 
 At exactly `|delta| = Thr.` the trend is considered established.
 
-### 8.3 Persistence test
+#### F8.3 Persistence test
 
 Avoid declaring a trend because one match was exceptional.
 
@@ -315,7 +333,7 @@ Avoid declaring a trend because one match was exceptional.
 
 Result stored in `persistence`: `{ "required": 2, "observed": 2, "of": 2 }`.
 
-### 8.4 Confidence (informational)
+#### F8.4 Confidence (informational)
 
 For **proportion-type** metrics (ratios of events, such as side-out rate or ace rate), a confidence level is computed. It never changes the trend.
 
@@ -334,13 +352,11 @@ z  = delta / se
 
 Stored as `{ "z": 1.601, "level": "MEDIUM" }`. For efficiency, per-set, balance and neutral metrics, `confidence` is `null` in v1. The report shows the level as an icon or a small tag, never as a probability.
 
----
-
-## 9. Overall verdict (team, and each player)
+### F9 Overall verdict (team, and each player)
 
 One verdict per entity, built from its **key metrics**.
 
-### 9.1 Key metrics
+#### F9.1 Key metrics
 
 Default key metrics and weights (all configurable through `overall.keyMetricOverrides`):
 
@@ -356,7 +372,7 @@ Default key metrics and weights (all configurable through `overall.keyMetricOver
 
 The player role is the `role` of the **most recent** window match in which the player appeared. If the role differs between matches, the player gets the flag `ROLE_CHANGED`.
 
-### 9.2 Net score
+#### F9.2 Net score
 
 Take the key metrics whose `trend` is `IMPROVING`, `STABLE` or `REGRESSING` (`INSUFFICIENT_DATA` ones are left out).
 
@@ -376,13 +392,11 @@ S  = Σ wᵢ · sᵢ        W = Σ wᵢ        R = S / W
 
 The overall block also stores `breakdown` (counts of improving, stable, regressing and insufficient key metrics over **all** the entity's metrics, not only the key ones), `netScore` (R, 6 decimals) and `keyMetrics` (ids and statuses used).
 
----
-
-## 10. Consolidated JSON
+### F10 Consolidated JSON
 
 **File:** `season/<seasonId>/reports/consolidated_<date>_last<N>.json`
 
-### 10.1 Top-level structure
+#### F10.1 Top-level structure
 
 ```json
 {
@@ -404,16 +418,16 @@ The overall block also stores `breakdown` (counts of improving, stable, regressi
 | Key | Content |
 |---|---|
 | `source` | `seasonId`, `ourTeamId`, `ourTeamName`, `summarySchemaVersions` (versions found in the window), `summariesInLibrary`. |
-| `config` | Full configuration used (§4). |
-| `window` | Window description and match list (§10.2). |
-| `team` | `{ overall, metrics[] }` (§10.4). |
+| `config` | Full configuration used (§F4). |
+| `window` | Window description and match list (§F10.2). |
+| `team` | `{ overall, metrics[] }` (§F10.4). |
 | `rotations` | One entry per rotation: `{ rotation, metrics[] }`. Empty array if rotations are unavailable. |
-| `players` | One entry per listed player (§10.3). |
-| `highlights` | The strongest movements (§10.5). |
-| `dataQuality` | Warnings and integrity flags (§12). |
+| `players` | One entry per listed player (§F10.3). |
+| `highlights` | The strongest movements (§F10.5). |
+| `dataQuality` | Warnings and integrity flags (§F12). |
 | `calculationRules` | Embedded definitions: pooling, periods, trend steps, persistence, confidence, overall verdict. |
 
-### 10.2 `window`
+#### F10.2 `window`
 
 ```json
 "window": {
@@ -439,7 +453,7 @@ The overall block also stores `breakdown` (counts of improving, stable, regressi
 
 `period` is `REFERENCE` or `RECENT`. The result is expressed from the own team's point of view.
 
-### 10.3 `players[]`
+#### F10.3 `players[]`
 
 ```json
 {
@@ -459,7 +473,7 @@ The overall block also stores `breakdown` (counts of improving, stable, regressi
 `attackByRotationWindow` has one entry per rotation, with pooled **window** values only:
 `{ "rotation": "P1", "attempts", "kills", "efficiency": Rate, "attemptShareInRotation": Rate }`, or `null` rates when there is no attack. It is shown as information; no trend is computed.
 
-### 10.4 `MetricResult` (team, rotation and player metrics)
+#### F10.4 `MetricResult` (team, rotation and player metrics)
 
 ```json
 {
@@ -519,7 +533,7 @@ Player example (illustrative values), attack efficiency of one player over the s
 }
 ```
 
-### 10.5 `overall` and `highlights`
+#### F10.5 `overall` and `highlights`
 
 ```json
 "overall": {
@@ -549,9 +563,7 @@ Player example (illustrative values), attack efficiency of one player over the s
 - Only metrics with `trend = IMPROVING` or `REGRESSING` can appear (neutral and `INSUFFICIENT_DATA` metrics are excluded).
 - `highlights` is an index of movements; it does not rank players against each other.
 
----
-
-## 11. Rules for missing data and schema versions
+### F11 Rules for missing data and schema versions
 
 | Situation | Rule |
 |---|---|
@@ -564,9 +576,7 @@ Player example (illustrative values), attack efficiency of one player over the s
 | Same player with different `playerId` across matches | Treated as different players. The Match Summary spec requires `playerId` to be stable across the season; the import reports duplicate names with different ids in `dataQuality`. |
 | Match flagged `INTEGRITY_WARNING` | Used, and listed in `dataQuality`. |
 
----
-
-## 12. `dataQuality`
+### F12 `dataQuality`
 
 ```json
 "dataQuality": {
@@ -588,13 +598,11 @@ Player example (illustrative values), attack efficiency of one player over the s
 
 `status` is `OK` without warnings, `WARNINGS` otherwise.
 
----
-
-## 13. Report layout (HTML and PDF)
+### F13 Report layout (HTML and PDF)
 
 The HTML report follows the **Coach View** theme. The PDF is rendered from the same JSON with the same content and colours. Every value is read from the consolidated JSON.
 
-### 13.1 Visual encoding
+#### F13.1 Visual encoding
 
 | Status | Symbol | Colour | Label |
 |---|---|---|---|
@@ -607,7 +615,7 @@ The HTML report follows the **Coach View** theme. The PDF is rendered from the s
 
 The trend is always shown with **symbol + text** and never by colour alone. The ▲/▼ shows the *verdict* (a drop in an error rate is ▲ Improving), while the arithmetic delta is shown with its own sign.
 
-### 13.2 Number formatting
+#### F13.2 Number formatting
 
 | Type | Display |
 |---|---|
@@ -618,7 +626,7 @@ The trend is always shown with **symbol + text** and never by colour alone. The 
 | Delta of a `PER_SET` | Signed value, for example `+0.75` |
 | `null` | `—` |
 
-### 13.3 Header and controls
+#### F13.3 Header and controls
 
 - Team name, season, window (`from` to `to`), number of matches included.
 - **Number of matches (N)** selector: 3, 5, 8, 10, All, custom.
@@ -628,7 +636,7 @@ The trend is always shown with **symbol + text** and never by colour alone. The 
 - A banner with `dataQuality` warnings when present.
 - A match strip: one chip per window match (index, date, opponent, W/L score), coloured `REFERENCE` or `RECENT`.
 
-### 13.4 Sections
+#### F13.4 Sections
 
 | # | Section | Content |
 |---|---|---|
@@ -637,28 +645,24 @@ The trend is always shown with **symbol + text** and never by colour alone. The 
 | 3 | **Rotations** | Heatmap rotation × match for win rate, side-out, break-point and attack efficiency; trend column per rotation. |
 | 4 | **Players summary** | One row per player: number, name, role, matches played, overall verdict, key metric trends (small symbols). |
 | 5 | **Player cards** | One card per player: overall verdict, metric table, sparklines, attack by rotation (window values), serving break-point, flags. |
-| 6 | **Highlights** | Top improving and regressing movements, team and players (§10.5). |
+| 6 | **Highlights** | Top improving and regressing movements, team and players (§F10.5). |
 | 7 | **Method and data quality** | Window, periods, thresholds in use, warnings. |
 
 **Metric row (all tables):** label · window value · reference value · recent value · delta · trend (symbol + label) · confidence tag · sparkline (x-axis: match index in the window; points without value are gaps, not zeros; hover or tap shows the match, opponent and value).
 
 **Sorting inside the Players summary:** by shirt number by default; the coach can sort by role. No automatic ranking between players.
 
-### 13.5 Empty and partial states
+#### F13.5 Empty and partial states
 
 - `INSUFFICIENT_DATA` rows stay visible, show the window value and a short reason ("Reference sample too small: 9 of 15 attacks").
 - If `trendsAvailable` is false: the verdicts are replaced by "Not enough matches (4 needed)", and window values and sparklines are still displayed.
 - A player with no appearance in the window is hidden unless `players.includeNeverAppeared`.
 
----
-
-## 14. Generation triggers
+### F14 Generation triggers
 
 The report is regenerated when: a summary is imported or replaced, the configuration changes (N, K, filters, thresholds), a match is excluded or re-included, or the user clicks **Regenerate**. Previous reports are kept (file name carries the date and N).
 
----
-
-## 15. Integrity checks of the consolidated report
+### F15 Integrity checks of the consolidated report
 
 The generator runs these checks and stores them in `dataQuality`.
 
@@ -673,31 +677,46 @@ The generator runs these checks and stores them in `dataQuality`.
 | `no-opponent-data` | The file contains no opponent indicator. |
 | `team-consistency` | All window summaries share `ourTeamId`. |
 
----
+## 7. Interface
 
-## 16. Acceptance criteria
+The season library (`season.json`, §F3.1) lists the imported summaries; a generator builds the consolidated JSON from
+the configuration and the window (§F5); the HTML and PDF are rendered from it by the report pipeline
+(UI-REPORTS-GENERATION). Report header controls: N, filters, « Régénérer » (§F13.3).
 
-1. Importing one summary after a match updates the report without a manual calculation.
-2. Changing N from 5 to 8 regenerates the report with 8 matches (or all available) and adjusts K as defined in §5.1.
-3. Every metric of the team, of each rotation and of each listed player has a window value, a series and a status (`IMPROVING`, `REGRESSING`, `STABLE` or `INSUFFICIENT_DATA`; `null` for neutral metrics).
-4. Window values equal `Σ numerators / Σ denominators` computed directly from the imported summaries.
-5. A player absent from a match shows a gap in the series, never a zero.
-6. A metric below its minimum sample is not given a trend.
-7. A one-match spike that fails the persistence test yields `STABLE` with the flag `VOLATILE`.
-8. The team and each player have an overall verdict, reproducible from the key metrics.
-9. The HTML and PDF contain only values read from the consolidated JSON.
-10. A window that mixes summaries 1.1.x and 1.2.x produces `PARTIAL_COVERAGE` flags and a `MIXED_SCHEMA_VERSIONS` warning, with no error.
-11. Re-importing the same summary leaves the report unchanged; importing a corrected match replaces the previous one.
-12. The consolidated JSON contains no opponent indicator.
+## 8. Accessibility and language
 
----
+Statuses are shown with a word and a symbol, never colour alone (§F13.1); number formatting follows §F13.2;
+interface texts in French by default (SYS-I18N).
 
-## 17. Open points
+## 9. Acceptance and traceability
+
+To be written as unit tests on a library of fixture summaries when implemented.
+
+| Requirement | Verified by |
+|---|---|
+| `UI-REPORTS-SEASON-01`, `-02`, `-07` | The HTML and PDF hold only values of the consolidated JSON; the JSON has no opponent indicator. |
+| `UI-REPORTS-SEASON-03`, `-10` | Window values equal Σ numerators ÷ Σ denominators of the imported summaries; every metric has a value, a series and a status. |
+| `UI-REPORTS-SEASON-04` | Two generations give the same report except `generatedAt`. |
+| `UI-REPORTS-SEASON-05`, `-06` | A player absent from a match shows a gap, never 0; a metric below its sample has no trend. |
+| `UI-REPORTS-SEASON-08` | N from 5 to 8 regenerates with 8 matches (or all available) and adjusts K (§F5.1). |
+| `UI-REPORTS-SEASON-09`, `-14` | One import after a match updates the report; re-import changes nothing; a corrected match replaces the previous one. |
+| `UI-REPORTS-SEASON-11`, `-12` | A one-match spike yields `STABLE` / `VOLATILE`; verdicts reproducible from key metrics. |
+| `UI-REPORTS-SEASON-13` | A 1.1.x + 1.2.x window yields `PARTIAL_COVERAGE` and `MIXED_SCHEMA_VERSIONS` without error. |
+| `UI-REPORTS-SEASON-15`, `-16` | Integrity checks stored in `dataQuality`; rotations labelled P1–P6. |
+
+## 10. History
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0.0 | — | Working spec `TO_DO/Consolidated_Report_Spec.md`. |
+| 1.0.1 | 2026-11-29 | Rewritten on the spec template as `UI-REPORTS-SEASON` (format unchanged, kept in §6 with its numbering §F*n*); principles and acceptance criteria become requirements `-01` to `-16`. |
+
+### Open points
 
 | # | Point | Proposal |
 |---|---|---|
 | 1 | Thresholds and minimum samples are initial values. | Calibrate on one full season of real summaries, then fix the defaults. |
-| 2 | Opponent strength can explain a dip. | v1 shows the opponent and `homeAway` in the series. A later version could adjust for opponent level. |
-| 3 | Confidence for efficiency metrics. | A later version can compute the variance from the grade counts stored in the summaries. |
+| 2 | Opponent strength can explain a dip. | v1 shows the opponent and home / away in the series; a later version could adjust for opponent level. |
+| 3 | Confidence for efficiency metrics. | A later version can compute the variance from the stored grade counts. |
 | 4 | Comparison with the previous window of N matches. | Candidate for v1.1. |
-| 5 | Comparison between players of the same role. | Candidate for a later version; the role is already stored. |
+| 5 | Comparison between players of the same role. | Later; the role is already stored. |

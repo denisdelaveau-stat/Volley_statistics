@@ -1,52 +1,74 @@
-# Match Summary JSON: Generic Format Specification
+# SYS-SUMMARY — Match Summary JSON: format of the summary of one match
 
-**Document type:** `match-summary`
-**Spec version:** 1.2.0
-**Scope:** one file per match, **own team only** (team overall + every player)
-**Goal:** define the format of the summary of **one match**: team-overall and per-player indicators.
-**Out of scope:** consolidation over time (season aggregation, rolling averages, trends, display thresholds). It is covered by a separate specification (see §11).
-
-**Changes in 1.2.0** (additive, minor version; 1.1.x files stay readable):
-
-| Added | Section |
+| Field | Value |
 |---|---|
-| Attack and efficiency **by rotation**, team and per player | §9.1, §8.4 |
-| Attack in **side-out** and in **transition**, team and per player | §7.11 |
-| **Break-point when a player serves** (serving turns, longest serving run) | §8.5 |
-| **Total errors and balance** (points scored minus errors), team and per player | §7.12 |
-| **Streaks and key moments** (runs, late-set results, lead profile per set) | §10 |
-
----
+| Spec ID | `SYS-SUMMARY` (proposed; the spec moves to `docs/specs/` when it is implemented) |
+| Status | Draft |
+| Version | 1.2.1 (format `match-summary` 1.2.0) |
+| Applies to | Target, after VolleyLive v1.28.0 |
+| Last review | 2026-11-29 |
+| Source of truth | None yet. |
+| Related specs | SYS-JSON (match document), SYS-SYNC §9 (additive fields), UI-REPORTS-GENERATION, UI-REPORTS-SEASON, DOM-STATS, UI-COACH-SET-SUMMARY (same indicator definitions) |
 
 ## 1. Purpose
 
-A Match Summary is a **derived, frozen and versioned** JSON file. It holds the indicators of one match for the user's own team. It is generated from the Match JSON (events, rallies) and is never edited by hand.
+A Match Summary is a derived, frozen and versioned JSON file holding the indicators of one match for the user's own
+team: team overall and every player. It is generated from the match document (events, rallies), never edited by hand,
+and can always be deleted and rebuilt. Its consumers read the same values: the HTML / PDF match report (display only),
+the season consolidation (reads N summaries) and, optionally, the Coach View and the Match Library.
 
-It serves three consumers, which must all read the same values:
+## 2. Scope
 
-| Consumer | Usage |
+- In scope: file naming and generation triggers, top-level structure, `match` and `result`, common types (`Rate`,
+  `GradeCounts`), team indicators, player indicators, rotations, streaks and key moments, `calculationRules`,
+  `integrity`, JSON Schema.
+- Out of scope: consolidation over time (aggregation, rolling windows, trends, sample thresholds, absent players,
+  charts and filters: UI-REPORTS-SEASON); any indicator, player or rotation of the opponent.
+
+## 3. Definitions
+
+- `Rate`: `{numerator, denominator, value}`, `value = round(numerator / denominator, 6)` or `null` when the
+  denominator is 0.
+- `GradeCounts`: raw counts per grade `#`, `+`, `!`, `-`, `/`, `=` for a skill.
+- `playerId`: the season-level roster id, identical in every match of the season (a jersey number is an attribute).
+- Side-out / transition attack: an attack in a rally where we received / where we served or after the first attack.
+
+## 4. Requirements
+
+| ID | Requirement | Rule / source |
+|---|---|---|
+| `SYS-SUMMARY-01` | Generic: nothing about a team, player, competition or season is hard-coded; `match.ourTeamId` drives the file. | Principle 1 |
+| `SYS-SUMMARY-02` | Own team only: no indicator, player or rotation of the opponent; the opponent appears as identity (`match.opponent`) and in the score. | Principle 2 |
+| `SYS-SUMMARY-03` | Every rate is a `Rate` with numerator, denominator and value (`null` when the denominator is 0), so any consolidation recomputes rates exactly. | Principle 3 |
+| `SYS-SUMMARY-04` | Raw grade counts are stored for every skill, so a later rule can be recomputed without the match document. | Principle 4 |
+| `SYS-SUMMARY-05` | `playerId` is the season-level roster id, identical for the same player in every match of the season. | Principle 5 |
+| `SYS-SUMMARY-06` | Anything not computable is `null` with its reason in `integrity.limitations`; no invented value. | Principle 6 |
+| `SYS-SUMMARY-07` | Same source and same `schemaVersion` give the same indicators; readers accept the same major version, ignore unknown fields, and read older minor versions (1.1.x) without error. | Principle 7 |
+| `SYS-SUMMARY-08` | The file is generated or regenerated when a match is closed, imported or corrected, or on a manual recompute; stored as `season/<seasonId>/summaries/<matchId>.summary.json`, UTF-8, `.` as decimal separator. | §F3 |
+| `SYS-SUMMARY-09` | Attack by phase (side-out, transition) and by rotation sum back to the team attack totals, for the team and the players; attempt shares sum to 1. | §F7.11, §F8.4, §F9.1 |
+| `SYS-SUMMARY-10` | The players' serving break-point sums to the team break-point; serving turns stay between `total − won` and `total`. | §F8.5 |
+| `SYS-SUMMARY-11` | `errorsTotal` is the sum of the errors by skill (grade `=`), and `balance = pointsScored − errorsTotal`, for the team and each player. | §F7.12 |
+| `SYS-SUMMARY-12` | Streaks and key moments (runs for and against, late-set results, lead profile per set) are stored with their `keyMoments.parameters`, so they can be reproduced. | §F10 |
+| `SYS-SUMMARY-13` | `calculationRules` is embedded in every file with at least the keys of §F12, matching the definitions of §F6 to §F10. | §F12 |
+| `SYS-SUMMARY-14` | Every `integrity` check of §F13 passes, and every figure equals the value recomputed from the match document. | §F13 |
+| `SYS-SUMMARY-15` | HTML and PDF reports display only values read from this file. | UI-REPORTS-GENERATION |
+| `SYS-SUMMARY-16` | Indicators share their definitions with the Coach View (side-out, break point, direct errors, runs, receptions: UI-COACH-SET-SUMMARY-08), so a value is the same in the card, the summary and the report. | Single definition |
+
+## 5. States, errors and edge cases
+
+| Situation | Behaviour |
 |---|---|
-| HTML / PDF match report | Display only. No recomputation. |
-| Consolidation over time | Reads N summaries. Defined in a separate specification. |
-| Coach View / match library | Optional read of pre-computed indicators. |
+| Metric not computable (missing data) | `null` and a line in `integrity.limitations`. |
+| Denominator 0 | `value: null`, numerator and denominator kept. |
+| Older minor version | Read without error; missing blocks are absent, not zero. |
+| Integrity check failed | `integrity.status` not `PASS`, failing check listed; consumers show the warning. |
+| Match corrected | Summary regenerated; the previous one is replaced. |
 
-The summary can always be deleted and rebuilt from the Match JSON.
+## 6. Data
 
----
+The format below keeps the numbering of the working spec (§F*n*).
 
-## 2. Principles
-
-1. **Generic.** No team, player, competition or season is hard-coded. `match.ourTeamId` drives the file.
-2. **Own team only.** No indicator or player of the opponent. The opponent appears only as identity, in `match.opponent` and in the score.
-3. **Numerator and denominator always stored.** Every rate is a `Rate` triple. This allows any later consolidation to recompute rates exactly.
-4. **Raw counts stored.** Grade counts (`#`, `+`, `!`, `-`, `/`, `=`) are kept per skill so any future rule can be recomputed without the Match JSON.
-5. **Stable player identity.** `playerId` is the **season-level roster id**, identical in every match of the season. A jersey number is an attribute, not an identity.
-6. **No invented values.** Anything not computable is `null` with an explanation in `integrity.limitations`.
-7. **Deterministic and versioned.** Same source and same `schemaVersion` give the same indicators. Readers ignore unknown fields.
-
----
-
-## 3. File naming and generation
+### F3 File naming and generation
 
 ```
 season/<seasonId>/summaries/<matchId>.summary.json
@@ -55,9 +77,7 @@ season/<seasonId>/summaries/<matchId>.summary.json
 Generate or regenerate when: a match is closed, a match is imported, match events are corrected, or the user triggers a manual recompute.
 Encoding: UTF-8, `.` as decimal separator.
 
----
-
-## 4. Top-level structure
+### F4 Top-level structure
 
 ```json
 {
@@ -82,21 +102,19 @@ Encoding: UTF-8, `.` as decimal separator.
 |---|---|---|
 | `source` | yes | Provenance: `fileName`, `sha256`, `format`, `schemaVersion`, `eventCount`, `rallyCount`. The hash lets the app detect a stale summary. |
 | `season` | yes | `seasonId`, `label`, optional `competition`, `phase`. |
-| `match` | yes | Identity, tags and rules (§5). |
-| `result` | yes | Outcome and scores from the own team's point of view (§5). |
-| `team` | yes | Team-overall indicators for the whole match (§7). |
-| `bySet` | yes | Same indicators per set (§7.10). |
-| `rotations` | yes | P1 to P6 breakdown, including attack by rotation (§9). |
-| `players` | yes | One entry per roster player (§8). |
-| `keyMoments` | yes | Streaks, late-set results and lead profile (§10). |
-| `calculationRules` | yes | Definitions embedded in the file (§12). |
-| `integrity` | yes | Self-check results (§13). |
+| `match` | yes | Identity, tags and rules (§F5). |
+| `result` | yes | Outcome and scores from the own team's point of view (§F5). |
+| `team` | yes | Team-overall indicators for the whole match (§F7). |
+| `bySet` | yes | Same indicators per set (§F7.10). |
+| `rotations` | yes | P1 to P6 breakdown, including attack by rotation (§F9). |
+| `players` | yes | One entry per roster player (§F8). |
+| `keyMoments` | yes | Streaks, late-set results and lead profile (§F10). |
+| `calculationRules` | yes | Definitions embedded in the file (§F12). |
+| `integrity` | yes | Self-check results (§F13). |
 
----
+### F5 `match` and `result`
 
-## 5. `match` and `result`
-
-### 5.1 `match`
+#### F5.1 `match`
 
 | Field | Type | Req. | Usage |
 |---|---|---|---|
@@ -112,7 +130,7 @@ Encoding: UTF-8, `.` as decimal separator.
 | `rules` | `{setsToWin, setPoints, decidingSetPoints}` | yes | Context. |
 | `lifecycleStatus` | enum | yes | Must be `COMPLETED` for a final summary. |
 
-### 5.2 `result`
+#### F5.2 `result`
 
 ```json
 {
@@ -125,11 +143,9 @@ Encoding: UTF-8, `.` as decimal separator.
 }
 ```
 
----
+### F6 Common types
 
-## 6. Common types
-
-### 6.1 `Rate`
+#### F6.1 `Rate`
 
 ```json
 { "numerator": 46, "denominator": 76, "value": 0.605263 }
@@ -140,7 +156,7 @@ Encoding: UTF-8, `.` as decimal separator.
 - Percentages are never stored.
 - Efficiency numerators are signed and can be negative.
 
-### 6.2 `GradeCounts`
+#### F6.2 `GradeCounts`
 
 Always the six keys, integers ≥ 0:
 
@@ -159,11 +175,9 @@ Always the six keys, integers ≥ 0:
 
 The sum of the six counts equals the number of actions of the skill.
 
----
+### F7 Team-overall indicators (`team`)
 
-## 7. Team-overall indicators (`team`)
-
-### 7.1 Metric catalogue
+#### F7.1 Metric catalogue
 
 "Dir." is the direction considered favourable. 
 
@@ -194,13 +208,13 @@ The sum of the six counts equals the number of actions of the skill.
 | `attack.byPhase.sideOut` | `killRate`, `efficiency` | Attack after own reception (first attack of a receive rally) | `#` / attempts, (`#` − `=` − `/`) / attempts, for this phase | ↑ |
 | `attack.byPhase.transition` | `killRate`, `efficiency` | All other attacks (own serve rallies, after dig, cover or free ball) | same formulas, for this phase | ↑ |
 | `balance` | `balancePerSet` | Points from skills minus errors, per set | (points scored − errors) / sets played | ↑ |
-| `rotations[].attack` | `killRate`, `efficiency`, `attemptShareOfTeam` | Attack by rotation | see §9.1 | ↑ |
+| `rotations[].attack` | `killRate`, `efficiency`, `attemptShareOfTeam` | Attack by rotation | see §F9.1 | ↑ |
 | `scoring` | `scoringSkillPointsPerSet` | Points from attack, serve, block | (kills + aces + block points) / sets played | ↑ |
 | `scoring` | `shareOfTeamPointsFromScoringSkills` | Share of points scored through skills | scoring skill points / points scored | context |
 | `terminalActions` | `directErrorRateAmongLostRallies` | Lost rallies ending on an own direct error | direct errors / rallies lost | ↓ |
 | `score` | `pointsPerSet`, `pointsAgainstPerSet` | Points for / against per set | points / sets played | ↑ / ↓ |
 
-### 7.2 Indicator block shape
+#### F7.2 Indicator block shape
 
 Each skill block holds raw counts, the `Rate` metrics above, and `gradeCounts`. Example for `attack`:
 
@@ -219,7 +233,7 @@ Each skill block holds raw counts, the `Rate` metrics above, and `gradeCounts`. 
 }
 ```
 
-### 7.3 `rallies`, `sideOut`, `breakPoint`
+#### F7.3 `rallies`, `sideOut`, `breakPoint`
 
 ```json
 "rallies":    { "won": 95, "lost": 75, "total": 170, "winRate": { "numerator": 95, "denominator": 170, "value": 0.558824 } },
@@ -229,27 +243,27 @@ Each skill block holds raw counts, the `Rate` metrics above, and `gradeCounts`. 
 
 `sideOut.total + breakPoint.total = rallies.total`.
 
-### 7.4 `serve`
+#### F7.4 `serve`
 
 Fields: `attempts`, `aces`, `errors`, `inPlay`, `pressureServes`, `aceRate`, `errorRate`, `pressureRate`, `inPlayRate`, `acesPerSet`, `gradeCounts`.
 
-### 7.5 `reception`
+#### F7.5 `reception`
 
 Fields: `attempts`, `perfect`, `positive`, `errors`, `perfectRate`, `positiveRate`, `errorRate`, `efficiency`, `gradeCounts`.
 
-### 7.6 `attack`
+#### F7.6 `attack`
 
-Fields: `attempts`, `kills`, `unforcedErrors`, `blocked`, `errorsIncludingBlocked`, `killRate`, `errorRateIncludingBlocked`, `efficiency`, `killsPerSet`, `byPhase` (§7.11), `gradeCounts`.
+Fields: `attempts`, `kills`, `unforcedErrors`, `blocked`, `errorsIncludingBlocked`, `killRate`, `errorRateIncludingBlocked`, `efficiency`, `killsPerSet`, `byPhase` (§F7.11), `gradeCounts`.
 
-### 7.7 `block`
+#### F7.7 `block`
 
 Fields: `actions`, `points`, `positiveTouches`, `errors`, `pointRate`, `pointsPerSet`, `gradeCounts`.
 
-### 7.8 `defense`, `setting`, `freeball`
+#### F7.8 `defense`, `setting`, `freeball`
 
 Same shape: `actions`, `positive`, `errors`, `positiveRate`, `errorRate`, `gradeCounts`.
 
-### 7.9 `scoring`, `terminalActions`, `score`
+#### F7.9 `scoring`, `terminalActions`, `score`
 
 ```json
 "scoring": {
@@ -270,7 +284,7 @@ Same shape: `actions`, `positive`, `errors`, `positiveRate`, `errorRate`, `grade
 
 A **direct error** is a normalized error action whose event id equals the terminal event id of a rally lost by the own team.
 
-### 7.10 `bySet[]`
+#### F7.10 `bySet[]`
 
 ```json
 { "setNumber": 1, "indicators": { } }
@@ -278,7 +292,7 @@ A **direct error** is a normalized error action whose event id equals the termin
 
 `indicators` has the same structure as `team`, restricted to the set. Per-set denominators equal `1`. Used for set-by-set breakdowns.
 
-### 7.11 `attack.byPhase`: side-out and transition
+#### F7.11 `attack.byPhase`: side-out and transition
 
 Splits the attack block in two phases.
 
@@ -320,7 +334,7 @@ Rules:
 - `sideOut` + `transition` equals the `attack` totals for every counter (attempts, kills, unforcedErrors, blocked, each grade count).
 - The phase is derived from the event order inside each rally and from which team served. If the source cannot provide it, `byPhase` is `{ "available": false, "reason": "..." }` and `integrity.limitations` explains why.
 
-### 7.12 `balance`: total errors and balance
+#### F7.12 `balance`: total errors and balance
 
 Same block at team level, set level (`bySet`) and player level.
 
@@ -353,9 +367,7 @@ Notes:
 - The balance is **skill-based**. It is not the score differential: points given by opponent errors are not counted.
 - `errorsTotal` counts every grade `=` action. It is stored in addition to `terminalActions.directErrors` (lost rallies ending on a direct error). The two are separate counts and no equality is required.
 
----
-
-## 8. Player indicators (`players[]`)
+### F8 Player indicators (`players[]`)
 
 One entry per roster player, **including players with no action** (`appeared: false`), so that attendance is tracked.
 
@@ -381,13 +393,13 @@ One entry per roster player, **including players with no action** (`appeared: fa
 | `role` | `OH`, `OPP`, `MB`, `SET`, `LIB` or `null`. Used for position-based comparisons. |
 | `appeared` | At least one recorded action, or on court at least once. |
 | `setsWithRecordedAction` | Sets with at least one action. |
-| `onCourt` | Rally results while on court (§8.2). |
-| `attackByRotation` | Attack per rotation (§8.4). |
-| `indicators` | Skill indicators, including `attack.byPhase`, `serve` break-point (§8.5) and `balance` (§7.12). |
+| `onCourt` | Rally results while on court (§F8.2). |
+| `attackByRotation` | Attack per rotation (§F8.4). |
+| `indicators` | Skill indicators, including `attack.byPhase`, `serve` break-point (§F8.5) and `balance` (§F7.12). |
 
-### 8.1 Player metric catalogue
+#### F8.1 Player metric catalogue
 
-Blocks and formulas are the same as §7.1, computed on the player's own actions. These are the player-level metrics stored in the file.
+Blocks and formulas are the same as §F7.1, computed on the player's own actions. These are the player-level metrics stored in the file.
 
 | Block | Metric keys |
 |---|---|
@@ -405,20 +417,20 @@ Blocks and formulas are the same as §7.1, computed on the player's own actions.
 | `serve` | `breakPoint`, `pointsPerTurn`, `servingTurns`, `longestServingRun` |
 | `balance` | `errorsTotal`, `balance`, `balanceIncludingBlocked`, `balancePerSet`, `shareOfTeamErrors` |
 
-Player-specific additions to the §7 blocks:
+Player-specific additions to the §F7 blocks:
 
 | Block | Field | Definition |
 |---|---|---|
 | `attack` | `attemptShare` | `Rate`: player's attack attempts / team attack attempts. |
 | `scoring` | `shareOfTeamScoringSkillPoints` | `Rate`: player's scoring skill points / team scoring skill points. |
 | `terminalActions` | `directErrors` | Integer: rallies lost on this player's direct error. |
-| `attack.byPhase` | `attemptShareOfTeam` | `Rate`: player's phase attempts / team phase attempts (§7.11). |
-| `serve` | `breakPoint`, `servingTurns`, `pointsPerTurn`, `longestServingRun` | Break-point when this player serves (§8.5). |
-| `balance` | `shareOfTeamErrors` | `Rate`: player's errors / team errors (§7.12). |
+| `attack.byPhase` | `attemptShareOfTeam` | `Rate`: player's phase attempts / team phase attempts (§F7.11). |
+| `serve` | `breakPoint`, `servingTurns`, `pointsPerTurn`, `longestServingRun` | Break-point when this player serves (§F8.5). |
+| `balance` | `shareOfTeamErrors` | `Rate`: player's errors / team errors (§F7.12). |
 
 Player per-set values use the **team's** sets played as denominator. To compare a substitute fairly, use `onCourt.sets`.
 
-### 8.2 `onCourt` (rally-level, while the player is on court)
+#### F8.2 `onCourt` (rally-level, while the player is on court)
 
 When per-rally lineups exist:
 
@@ -438,7 +450,7 @@ Otherwise:
 "onCourt": { "available": false, "reason": "No per-rally lineup in the source." }
 ```
 
-### 8.3 Example `indicators` (illustrative values)
+#### F8.3 Example `indicators` (illustrative values)
 
 ```json
 "indicators": {
@@ -460,11 +472,11 @@ Otherwise:
 }
 ```
 
-The other blocks (`serve`, `block`, `defense`, `setting`, `freeball`, `terminalActions`, `balance`) follow §7.
+The other blocks (`serve`, `block`, `defense`, `setting`, `freeball`, `terminalActions`, `balance`) follow §F7.
 
-### 8.4 `attackByRotation` (attack share and efficiency by rotation)
+#### F8.4 `attackByRotation` (attack share and efficiency by rotation)
 
-Attack of the player in each rotation. The rotation of an attack is the own team's rotation **at the start of the rally** in which it occurs (same rule as §9). All six rotations are always listed; a rotation with no attack has `attempts: 0` and `null` rates.
+Attack of the player in each rotation. The rotation of an attack is the own team's rotation **at the start of the rally** in which it occurs (same rule as §F9). All six rotations are always listed; a rotation with no attack has `attempts: 0` and `null` rates.
 
 ```json
 "attackByRotation": {
@@ -484,12 +496,12 @@ Attack of the player in each rotation. The rotation of an attack is the own team
 | Field | Definition |
 |---|---|
 | `attempts`, `kills`, `unforcedErrors`, `blocked` | Player counts in the rotation. |
-| `killRate`, `efficiency` | Same formulas as §7.6, restricted to the rotation. |
+| `killRate`, `efficiency` | Same formulas as §F7.6, restricted to the rotation. |
 | `attemptShareInRotation` | `Rate`: player's attempts in the rotation / **team** attempts in the same rotation (the player's attack share, or solicitation, in that rotation). |
 
 The example shows one of the six rotations. When per-rally lineups are missing: `{ "available": false, "reason": "..." }`.
 
-### 8.5 Break-point when the player serves
+#### F8.5 Break-point when the player serves
 
 Added to the player's `serve` block.
 
@@ -511,11 +523,9 @@ Added to the player's `serve` block.
 
 The server of each rally is the player of its serve event. A rally without a recorded serve is reported in `integrity.limitations`.
 
-**Do not confuse** with `onCourt.breakPoint` (§8.2): that one is the team's break-point while the player is on court, whoever serves. `serve.breakPoint` counts only the rallies this player actually served. The sum of the players' `serve.breakPoint` equals the team `breakPoint`.
+**Do not confuse** with `onCourt.breakPoint` (§F8.2): that one is the team's break-point while the player is on court, whoever serves. `serve.breakPoint` counts only the rallies this player actually served. The sum of the players' `serve.breakPoint` equals the team `breakPoint`.
 
----
-
-## 9. Rotations (`rotations[]`)
+### F9 Rotations (`rotations[]`)
 
 One entry per rotation `P1` to `P6`, from the own team's rotation at the start of each rally. Used for the rotation × match heatmap.
 
@@ -532,7 +542,7 @@ One entry per rotation `P1` to `P6`, from the own team's rotation at the start o
 - The six entries sum to the team's `rallies`, `sideOut` and `breakPoint`.
 - If the source has no per-rally lineup, `rotations` is `[]` and `integrity.limitations` says why.
 
-### 9.1 `rotations[].attack`
+#### F9.1 `rotations[].attack`
 
 Each rotation entry also holds the team's attack in that rotation (mandatory when rotations are available):
 
@@ -551,13 +561,11 @@ Each rotation entry also holds the team's attack in that rotation (mandatory whe
 - The six rotations sum to the team `attack` counters.
 - The players' `attackByRotation` entries of one rotation sum to that rotation's `attack` counters.
 
----
-
-## 10. Streaks and key moments (`keyMoments`)
+### F10 Streaks and key moments (`keyMoments`)
 
 Match-level and set-level facts about momentum, from the own team's point of view.
 
-### 10.1 Parameters
+#### F10.1 Parameters
 
 Stored in the file so the values are reproducible.
 
@@ -566,7 +574,7 @@ Stored in the file so the values are reproducible.
 | `runThreshold` | 4 | Minimum length of a run of consecutive rallies won (or lost) to be counted in `runsFor` / `runsAgainst`. |
 | `lateSetOffset` | 5 | The late-set phase of a set starts when either team has reached `setPoints − lateSetOffset` points before the rally (20 in a 25-point set, 10 in a 15-point deciding set). |
 
-### 10.2 Structure
+#### F10.2 Structure
 
 ```json
 "keyMoments": {
@@ -606,7 +614,7 @@ Stored in the file so the values are reproducible.
 
 The example shows one set; a valid file has one `bySet` entry per played set.
 
-### 10.3 Definitions
+#### F10.3 Definitions
 
 | Field | Definition |
 |---|---|
@@ -614,42 +622,19 @@ The example shows one set; a valid file has one `bySet` entry per played set.
 | `longestLossStreak` | Same for rallies lost. |
 | Tie rule | If several streaks have the same length, the earliest is kept. |
 | Match-level streaks | The best of the per-set values. A streak never spans two sets. |
-| `longestServingRun` | Largest `longestServingRun.points` among players (§8.5), with the player id. `length` is the number of rallies won in a row in one serving turn. |
+| `longestServingRun` | Largest `longestServingRun.points` among players (§F8.5), with the player id. `length` is the number of rallies won in a row in one serving turn. |
 | `runsFor` / `runsAgainst` | Number of runs of at least `runThreshold` consecutive rallies won / lost. |
-| `lateSet` | Results of the rallies played in the late-set phase (§10.1). `sideOut.total + breakPoint.total = rallies.total`. The match-level block is the sum of the set blocks. |
+| `lateSet` | Results of the rallies played in the late-set phase (§F10.1). `sideOut.total + breakPoint.total = rallies.total`. The match-level block is the sum of the set blocks. |
 | `threshold` | Score from which the late-set phase starts in that set (`setPoints − lateSetOffset`, with the deciding-set value for a deciding set). |
 | `maxLead` | Largest lead (own − opponent points) reached in the set, with the score when first reached. `{ "value": 0, "score": null }` if the own team never led. |
 | `maxDeficit` | Largest deficit (opponent − own points) reached, same format. |
 | `leadChanges` | Number of times the leading team switches from one team to the other. A tie is not a lead. |
 
----
+### F12 `calculationRules`
 
-## 11. Scope boundary: consolidation over time
+Embedded in every file. Minimum keys: `rates`, `dataVolleyGrades`, `sideOut`, `breakPoint`, `attack`, `reception`, `serve`, `block`, `defenseSettingFreeball`, `scoringSkillPoints`, `terminalDirectError`, `playerOnCourt`, `attackPhase`, `attackByRotation`, `playerServeBreakPoint`, `errorBalance`, `keyMoments`. Their text matches the definitions in §F6 to §F10.
 
-This specification stops at the single-match file. A separate specification will define consolidation over time. The match summary guarantees what that specification needs:
-
-| Guarantee | Where |
-|---|---|
-| Every rate carries numerator and denominator | §6.1 |
-| Raw grade counts for every skill | §6.2 |
-| Season-stable `playerId` | §8 |
-| Match date, opponent, `homeAway`, `opponentLevel`, `tags` | §5.1 |
-| Per-set and per-rotation breakdowns | §7.10, §9 |
-| Attack by phase and by rotation, per-player serving break-point, error balance | §7.11, §8.4, §8.5, §7.12 |
-| Streaks and key moments | §10 |
-| Schema versioning (readers accept the same major version, ignore unknown fields) | §4 |
-
-The following are **not** defined here: aggregation formulas, rolling windows, trends, minimum-sample thresholds, absent-player handling, charts and filters.
-
----
-
-## 12. `calculationRules`
-
-Embedded in every file. Minimum keys: `rates`, `dataVolleyGrades`, `sideOut`, `breakPoint`, `attack`, `reception`, `serve`, `block`, `defenseSettingFreeball`, `scoringSkillPoints`, `terminalDirectError`, `playerOnCourt`, `attackPhase`, `attackByRotation`, `playerServeBreakPoint`, `errorBalance`, `keyMoments`. Their text matches the definitions in §6 to §10.
-
----
-
-## 13. `integrity`
+### F13 `integrity`
 
 ```json
 "integrity": {
@@ -680,9 +665,7 @@ Embedded in every file. Minimum keys: `rates`, `dataVolleyGrades`, `sideOut`, `b
 | `streaks-bounds` | Each streak length ≤ the points won (or lost) in its set; match-level streaks equal the best per-set value; `longestServingRun.length` equals the maximum of the players' values |
 | `late-set-consistency` | In every `lateSet`: `sideOut.total + breakPoint.total = rallies.total`; the sum of the sets equals the match-level block; `rallies.total ≤ team.rallies.total` |
 
----
-
-## 14. JSON Schema (core)
+### F14 JSON Schema (core)
 
 ```json
 {
@@ -752,17 +735,33 @@ Embedded in every file. Minimum keys: `rates`, `dataVolleyGrades`, `sideOut`, `b
 }
 ```
 
----
+## 7. Interface
 
-## 15. Acceptance criteria
+A generator function builds the summary from the match document (SYS-JSON) with the statistics functions of the app
+(DOM-STATS, `VolleySetSummary`); readers validate the JSON Schema of §F14 and check `schemaVersion` (§F4).
 
-1. The file contains **no indicator, player or rotation of the opponent**.
-2. Every `Rate` has `numerator`, `denominator`, `value` (`null` when the denominator is 0).
-3. All `integrity` checks pass, and figures equal those recomputed from the Match JSON.
-4. HTML and PDF reports display only values read from this file.
-5. `playerId` is identical for the same player across all matches of a season.
-6. A file with an older minor `schemaVersion` is read without error.
-7. Attack by phase and by rotation sum back to the team attack totals, for the team and for the players.
-8. The players' serving break-point sums to the team break-point.
-9. `errorsTotal`, `balance` and the streak values equal those recomputed from the Match JSON.
-10. `keyMoments.parameters` are stored, so `runsFor`, `runsAgainst` and `lateSet` can be reproduced.
+## 8. Accessibility and language
+
+No interface. Identifiers and enumeration values in English; labels displayed by consumers come from SYS-I18N.
+
+## 9. Acceptance and traceability
+
+To be written as unit tests on fixture matches when implemented.
+
+| Requirement | Verified by |
+|---|---|
+| `SYS-SUMMARY-01`, `-02`, `-05` | The file of a fixture match contains no opponent indicator, player or rotation; `playerId` identical across two matches of a season. |
+| `SYS-SUMMARY-03`, `-04`, `-06` | Every `Rate` has numerator, denominator, value (`null` at 0); grade counts per skill; non-computable values `null` with a limitation. |
+| `SYS-SUMMARY-07` | Two generations give identical indicators; a 1.1.x file is read without error. |
+| `SYS-SUMMARY-08` | Regeneration on close, import, correction and manual recompute. |
+| `SYS-SUMMARY-09` to `-12` | Sums by phase and rotation, serving break-point, error balance and streaks equal the values recomputed from the match document. |
+| `SYS-SUMMARY-13`, `-14` | Every integrity check passes on the fixtures; `calculationRules` has every key. |
+| `SYS-SUMMARY-15`, `-16` | The report renders only summary values; side-out, break point, errors and runs equal the end-of-set card on the same set. |
+
+## 10. History
+
+| Version | Date | Change |
+|---|---|---|
+| 1.1.0 | — | Working spec `TO_DO/Match_Summary_JSON_Format_Spec.md`. |
+| 1.2.0 | — | Attack and efficiency by rotation; attack in side-out and transition; break-point when a player serves; total errors and balance; streaks and key moments (additive; 1.1.x files stay readable). |
+| 1.2.1 | 2026-11-29 | Rewritten on the spec template as `SYS-SUMMARY` (format unchanged, kept in §6 with its numbering §F*n*); principles and acceptance criteria become requirements `-01` to `-16`; `-16` aligns the definitions with the Coach View. |
