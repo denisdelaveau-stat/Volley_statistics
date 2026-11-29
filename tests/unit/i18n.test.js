@@ -8,7 +8,17 @@ const { loadBrowserScriptsWith, ROOT } = require('./load-browser-scripts');
 
 const DICTIONARIES = ['js/i18n/fr.js', 'js/i18n/en.js'];
 // Keys built at run time from a prefix (t('language.' + code)): every key with these prefixes counts as used.
-const DYNAMIC_PREFIXES = ['language.', 'action.', 'settings.theme.'];
+// coachConfig.: labels of the configurator catalogue (needs, categories, views, steps) chosen at run time;
+// coachInsights.: titles and facts of the insights, returned as keys by the engine (js/coach-insights-model.js).
+// coachProfiles.: names of the system profiles and error / warning messages chosen at run time.
+const DYNAMIC_PREFIXES = [
+  'language.',
+  'action.',
+  'settings.theme.',
+  'coachConfig.',
+  'coachInsights.',
+  'coachProfiles.', 'coachAnalysis.',
+];
 
 function memoryStorage(values) {
   const data = { ...values };

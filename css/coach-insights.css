@@ -1,0 +1,161 @@
+/* VolleyLive Coach View — « Alertes » (UI-COACH-INSIGHTS). Severity with colour, symbol and word: critical red,
+   watch yellow, opportunity green. Text at least 13 px. */
+.ci-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin: 4px 0 12px;
+}
+.ci-title {
+  font-size: clamp(26px, 3.4vw, 34px);
+}
+.ci-title:focus {
+  outline: none;
+}
+.ci-score {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--coach-muted);
+}
+.ci-coverage {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--coach-yellow);
+  border-radius: 10px;
+  background: var(--cv-watch-surface, rgba(255, 195, 26, 0.12));
+  font-size: 14px;
+  font-weight: 700;
+}
+.ci-section {
+  margin: 18px 0 8px;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--coach-muted);
+}
+.ci-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+.ci-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  border-left-width: 6px;
+}
+.ci-card.critical {
+  border-color: var(--coach-red);
+}
+.ci-card.watch {
+  border-color: var(--coach-yellow);
+}
+.ci-card.opportunity {
+  border-color: var(--coach-green);
+}
+.ci-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.ci-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #031a36;
+}
+.ci-badge.critical {
+  background: var(--coach-red);
+}
+.ci-badge.watch {
+  background: var(--coach-yellow);
+}
+.ci-badge.opportunity {
+  background: var(--coach-green);
+}
+html[data-theme='cement'] .ci-badge {
+  color: #fff;
+}
+.ci-meta {
+  font-size: 13px;
+  color: var(--coach-muted);
+}
+.ci-card h3 {
+  margin: 0;
+  font-size: 19px;
+}
+.ci-evidence {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.ci-open {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--coach-line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--coach-text);
+  font-weight: 800;
+  cursor: pointer;
+}
+.ci-none {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.ci-waiting {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--coach-muted);
+}
+.ci-since h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.ci-since p {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+.ci-since-score {
+  font-size: 20px !important;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--coach-cyan);
+}
+.ci-history {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.ci-history li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--coach-line) 45%, transparent);
+}
+.ci-history small {
+  color: var(--coach-muted);
+}
+.ci-note {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--coach-muted);
+}

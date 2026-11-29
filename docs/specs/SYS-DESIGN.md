@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-DESIGN` |
 | Status | Current |
-| Version | 1.1 |
+| Version | 1.4 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-28 |
 | Source of truth | `css/index-theme.css` (role palette `--role-*`), `css/themes.css` and `js/shared-theme.js` (themes), `runtime-input.css`, `coach.css` (`--coach-*`), `team-management.css` (`--tm-*`), `match-hub.css`, `spectator.css` (`--vl-*`), `icons/` |
@@ -37,7 +37,7 @@ motion, so that the application looks and behaves as one product.
 | `SYS-DESIGN-06` | Animations and smooth scrolling are disabled when the system asks for reduced motion (`prefers-reduced-motion: reduce`). | WCAG 2.2 2.3.3 |
 | `SYS-DESIGN-07` | The application icons are square, opaque and borderless, derived from one master (SYS-PWA-06). | Platform rules |
 | `SYS-DESIGN-08` | Colours that carry a meaning (status, role, win or loss) are always completed by a text, a symbol or a position, never colour alone. | WCAG 2.2 1.4.1 |
-| `SYS-DESIGN-09` | Settings offers three themes, stored per device (`volleyLive.theme.v1`) and applied before the page is painted: « Nuit » (default, SYS-DESIGN-01); « Carbone » (black `#0A0B0D`, graphite surfaces `#14161A` to `#24282E`, carbon lines `#3B4048`, one champagne accent `#C8A96A`; dark role-tinted keys with the role colour on the edge and the number); « Ciment » (cement grey `#DDE1E6`, panels `#ECEFF2`, ink `#121519`, one cobalt accent `#1F4FD1`; saturated role keys with a 2 px role-coloured border). In every theme each role keeps its hue, each status (positive, neutral, error) its colour family, opponent A stays a black key, and every text/background pair meets SYS-DESIGN-03. Themes cover Home, Settings and the capture screen; the other screens keep the Nuit styles until they are converted. | Product decision |
+| `SYS-DESIGN-09` | Settings offers three themes, stored per device (`volleyLive.theme.v1`) and applied before the page is painted: « Nuit » (default, SYS-DESIGN-01); « Carbone » (black `#0A0B0D`, graphite surfaces `#14161A` to `#24282E`, carbon lines `#3B4048`, one champagne accent `#C8A96A`; dark role-tinted keys with the role colour on the edge and the number); « Ciment » (cement grey `#DDE1E6`, panels `#ECEFF2`, ink `#121519`, one cobalt accent `#1F4FD1`; saturated role keys with a 2 px role-coloured border). In every theme each role keeps its hue, each status (positive, neutral, error) its colour family, opponent A stays a black key, and every text/background pair meets SYS-DESIGN-03. Themes cover every screen: Home, Settings (dark navy with cyan in Nuit too), the capture screen, « Préparation & saisie », « Saisie de match », the « Nouveau match » wizard (tokens `--ix-*`), « Gestion des équipes » (`--tv-*`), « Analyse & consultation », the match library with its dialogs (`--mh-*`), the Coach View (`--cv-*`) and the Spectator page, which applies the stored theme before it is painted (`--sp-*`). One accent replaces the orange and violet accents of Nuit and accent buttons carry the ink colour. Those tokens fall back to the Nuit colour, so Nuit renders unchanged; the good / watch / difficulty colours keep their meaning and meet SYS-DESIGN-03 on the panels, and the orange court and role colours stay. | Product decision |
 
 Known gap (to address in a later change, not a requirement yet): colour and spacing variables are defined per area
 (`--coach-*`, `--tm-*`, `--vl-*`) and the breakpoints vary from one stylesheet to another (360, 380, 430, 480, 520,
@@ -75,7 +75,7 @@ See `SYS-DESIGN-03`, `-04`, `-06`, `-08`. Texts never live in images (except the
 | `SYS-DESIGN-06` | `tests/spectator/test_score_fault_evolution.py::test_empty_one_rally_accessibility_keyboard_touch_and_reduced_motion` |
 | `SYS-DESIGN-07` | `tests/shared/test_icon.py::test_icons_are_full_square_opaque_and_borderless` |
 | `SYS-DESIGN-08` | Manual review of each screen (status text next to colours, for example Live Court alerts and the Spectator legend) |
-| `SYS-DESIGN-09` | `tests/unit/themes.test.js` (WCAG AA pairs of Carbone and Ciment, accepted themes); `tests/home/test_themes.py::test_theme_is_chosen_in_settings_stored_and_applied_on_load`, `::test_themes_restyle_the_capture_screen_and_keep_role_meaning`, `::test_unknown_stored_theme_falls_back_to_night` |
+| `SYS-DESIGN-09` | `tests/unit/themes.test.js` (WCAG AA pairs of Carbone and Ciment, Coach View status colours, accepted themes); `tests/home/test_themes.py::test_theme_is_chosen_in_settings_stored_and_applied_on_load`, `::test_themes_restyle_the_capture_screen_and_keep_role_meaning`, `::test_themes_restyle_the_coach_view_and_night_keeps_its_colours`, `::test_themes_restyle_setup_insights_match_hub_and_library`, `::test_night_settings_are_dark`, `::test_themes_restyle_team_management`, `::test_themes_restyle_the_new_match_wizard`, `::test_spectator_page_follows_the_stored_theme`, `::test_unknown_stored_theme_falls_back_to_night` |
 
 ## 10. History
 
@@ -83,3 +83,6 @@ See `SYS-DESIGN-03`, `-04`, `-06`, `-08`. Texts never live in images (except the
 |---|---|---|
 | 1.0 | 2026-11-27 | First version; replaces `docs/ROLE_PALETTE_CONTRAST_v1.15.0.md`. |
 | 1.1 | 2026-11-28 | Adds the Carbone and Ciment themes chosen in Settings (SYS-DESIGN-09); Nuit becomes the named default theme. |
+| 1.2 | 2026-11-28 | Themes cover the Coach View through `--cv-*` tokens (SYS-DESIGN-09). |
+| 1.3 | 2026-11-29 | Themes cover Préparation & saisie, Saisie de match, Analyse & consultation and the match library (`--mh-*`); Settings is dark in Nuit (SYS-DESIGN-09). |
+| 1.4 | 2026-11-29 | Themes cover the Nouveau match wizard, Gestion des équipes and the Spectator page (SYS-DESIGN-09). |

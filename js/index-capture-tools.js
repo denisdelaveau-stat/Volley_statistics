@@ -93,6 +93,27 @@
       choice = { player: p, action: a, result: r };
       commit(p);
     };
+    // End of a set: the Coach View « Fin de set » card opens once per set (UI-COACH-SET-SUMMARY-01). The key is cleared
+    // while no set is over, so undoing the last point and scoring it again opens the card again.
+    function autoOpenSetSummary(su) {
+      var key = window.VolleyDomain.STORAGE.setSummaryShown,
+        c = su.current,
+        over = !!(c && c.winner),
+        id = over ? String((MATCH && MATCH.id) || '') + ':' + c.set : '';
+      try {
+        if (!over) {
+          sessionStorage.removeItem(key);
+          return;
+        }
+        if (sessionStorage.getItem(key) === id || !window.VolleyCoach || !window.VolleyCoach.openSetSummary) return;
+        sessionStorage.setItem(key, id);
+      } catch (error) {
+        return;
+      }
+      setTimeout(function () {
+        window.VolleyCoach.openSetSummary(c.set, 'capture');
+      }, 0);
+    }
     function renderSets() {
       var line = document.getElementById('setsLine'),
         box = document.getElementById('setOver'),
@@ -105,6 +126,7 @@
       }
       var su = VS.summary(MATCH, EVENTS);
       line.innerHTML = '';
+      autoOpenSetSummary(su);
       var c = su.current,
         t = document.getElementById('setOverTitle'),
         tx = document.getElementById('setOverText'),

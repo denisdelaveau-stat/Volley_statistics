@@ -840,6 +840,7 @@
       return {
         match: clone(raw.match),
         events: clone(raw.events),
+        timeouts: Array.isArray(raw.timeouts) ? clone(raw.timeouts) : [],
         demo: false,
         explicitContext: false,
         sourceFormat: 'volley-live-capture v1 (migration)',
@@ -880,6 +881,10 @@
         score: { team1: last ? number(last.a, 0) : 0, team2: last ? number(last.b, 0) : 0 },
         events: events,
         chartData: chartData,
+        timeouts:
+          typeof window !== 'undefined' && window.VolleyDomain && window.VolleyDomain.timeouts
+            ? window.VolleyDomain.timeouts.read(match.id, storage)
+            : [],
       };
     } catch (error) {
       return null;

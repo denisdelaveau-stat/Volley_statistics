@@ -22,6 +22,20 @@
     focusOrigin: 'live-court',
     data: null,
     sourceToken: null,
+    // End-of-set summary: displayed set, scrubber position, where « Fermer » returns ('capture' or a Coach View tab),
+    // and whether the live match is forced over a session replay.
+    summarySet: null,
+    summaryCursor: null,
+    summaryOrigin: 'overview',
+    forceLive: false,
+    // « Part & efficacité » (UI-COACH-OPP): position, player, period, scrubber, open rotation detail.
+    attackPosition: null,
+    attackPlayer: null,
+    attackPeriod: 'set',
+    attackCursor: null,
+    attackRotation: null,
+    // Visual home screen (UI-COACH-HOME): scroll position kept while a page is open.
+    homeScroll: 0,
   };
   // Rotation rules come from the shared engine (js/index-rotation.js), the same as the capture screen.
   var Rotation = window.VolleyRotation;
@@ -153,10 +167,11 @@
     return !!liveRaw();
   }
   function load() {
-    if (sessionStorage.getItem(KU) === '1') return emptyData();
+    // Opened by the capture at the end of a set: the live match, whatever replay the session holds (UI-COACH-SET-SUMMARY).
+    if (!C.forceLive && sessionStorage.getItem(KU) === '1') return emptyData();
     try {
       if (window.VolleyStatsAdapter) {
-        var replay = replayRaw(),
+        var replay = C.forceLive ? null : replayRaw(),
           raw = replay || liveRaw();
         if (raw) {
           var data = window.VolleyStatsAdapter.toCoachData(raw);
@@ -175,6 +190,7 @@
       empty: false,
       match: m,
       events: Array.isArray(e) ? e : [],
+      timeouts: window.VolleyDomain.timeouts.read(m.id),
       demo: false,
       replay: false,
       explicitContext: false,
@@ -281,6 +297,26 @@
                 .concat([current])
             )
           : current - 1;
+    // Sets won count completed sets only, the current one included once it is over (DOM-MATCH): a set just ended
+    // reads « SETS 1–1 », not « 1–0 », as on the end-of-set card.
+    var Sets = window.VolleySets,
+      events = (C.data && C.data.events) || [];
+    if (Sets && Sets.winner && events.length) {
+      var lastSet = Math.max.apply(
+        null,
+        rallies
+          .map(function (r) {
+            return r.set;
+          })
+          .concat([current])
+      );
+      for (var n = 1; n <= lastSet; n++) {
+        var w = Sets.winner(match, events, n);
+        if (w === 'team1') wonA++;
+        else if (w === 'team2') wonB++;
+      }
+      return { a: wonA, b: wonB };
+    }
     for (var s = 1; s <= max; s++) {
       var rr = rallies.filter(function (r) {
           return r.set === s;

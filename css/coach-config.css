@@ -1,0 +1,448 @@
+/* VolleyLive Coach View — configurator (UI-COACH-CONFIG) and the « PLUS » menu of the tab bar.
+   Colours from the Coach View variables (themes); touch targets at least 44 px; text at least 13 px. */
+
+/* Tab bar overflow */
+.coach-nav {
+  position: relative;
+  overflow: visible;
+}
+.cc-more {
+  position: relative;
+  display: flex;
+}
+.cc-more-toggle {
+  width: 100%;
+}
+.cc-more-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  display: grid;
+  min-width: 220px;
+  padding: 6px;
+  border: 1px solid var(--coach-line);
+  border-radius: 12px;
+  background: var(--coach-bg2, #062848);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+.cc-more-menu button {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--coach-text);
+  font-weight: 800;
+  text-align: left;
+}
+.cc-more-menu button + button {
+  border-top: 1px solid color-mix(in srgb, var(--coach-line) 45%, transparent);
+}
+
+/* Entry on the home screen */
+.ch-config {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--coach-line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--coach-text);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Configurator */
+.cc-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 12px;
+}
+.cc-title {
+  font-size: clamp(24px, 3.2vw, 32px);
+}
+.cc-title:focus {
+  outline: none;
+}
+.cc-steps {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.cc-steps button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid var(--coach-line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--coach-muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+.cc-steps button b {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--coach-panel2, rgba(2, 23, 44, 0.6));
+  color: var(--coach-text);
+}
+.cc-steps button.done {
+  color: var(--coach-text);
+}
+.cc-steps button.active {
+  border-color: var(--coach-cyan);
+  background: var(--coach-cyan);
+  color: var(--coach-ink);
+}
+.cc-steps button.active b {
+  background: var(--coach-ink);
+  color: var(--coach-cyan);
+}
+.cc-body {
+  display: grid;
+  gap: 12px;
+}
+.cc-tools {
+  display: grid;
+  gap: 8px;
+}
+.cc-tools .coach-filter-row {
+  margin: 0;
+}
+.cc-search {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--coach-line);
+  border-radius: 10px;
+  background: var(--coach-panel2, rgba(2, 23, 44, 0.6));
+  color: var(--coach-text);
+  font: inherit;
+  font-size: 15px;
+}
+.cc-cat-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+.cc-cat-head h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.cc-count {
+  font-size: 13px;
+  color: var(--coach-muted);
+}
+.cc-link {
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--coach-cyan);
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.cc-need {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 4px 0;
+  border-top: 1px solid color-mix(in srgb, var(--coach-line) 45%, transparent);
+}
+.cc-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--coach-text);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.cc-box {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--coach-line);
+  border-radius: 7px;
+  font-weight: 900;
+}
+.cc-need.on .cc-box {
+  border-color: var(--coach-cyan);
+  background: var(--coach-cyan);
+  color: var(--coach-ink);
+}
+.cc-noview {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border: 1px dashed var(--coach-muted);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--coach-muted);
+}
+.cc-need-label {
+  font-size: 15px;
+  font-weight: 700;
+}
+.cc-imp {
+  display: inline-flex;
+  gap: 4px;
+}
+.cc-imp button {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--coach-line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--coach-muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+.cc-imp button.active.imp-essential {
+  border-color: var(--coach-cyan);
+  background: var(--coach-cyan);
+  color: var(--coach-ink);
+}
+.cc-imp button.active.imp-important {
+  border-color: var(--coach-blue, #69bce9);
+  background: color-mix(in srgb, var(--coach-blue, #69bce9) 30%, transparent);
+  color: var(--coach-text);
+}
+.cc-imp button.active.imp-secondary {
+  border-color: var(--coach-muted);
+  background: color-mix(in srgb, var(--coach-muted) 22%, transparent);
+  color: var(--coach-text);
+}
+.cc-group {
+  margin: 8px 0 0;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--coach-muted);
+}
+.cc-views {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+}
+.cc-view {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+}
+.cc-view.on {
+  border-color: var(--coach-cyan);
+}
+.cc-view.future {
+  opacity: 0.6;
+  border-style: dashed;
+}
+.cc-view-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.cc-view-head strong {
+  font-size: 16px;
+}
+.cc-chip {
+  padding: 2px 8px;
+  border: 1px solid var(--coach-line);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--coach-muted);
+}
+.cc-level {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--coach-cyan);
+}
+.cc-covered {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--coach-muted);
+}
+.cc-toggle {
+  min-height: 44px;
+  border: 1px solid var(--coach-line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--coach-muted);
+  font-weight: 900;
+}
+.cc-toggle.on {
+  border-color: var(--coach-cyan);
+  background: var(--coach-cyan);
+  color: var(--coach-ink);
+}
+.cc-warning {
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--coach-yellow);
+  border-radius: 10px;
+  background: var(--cv-watch-surface, rgba(255, 195, 26, 0.12));
+  font-size: 14px;
+  font-weight: 700;
+}
+.cc-mode {
+  margin: 0;
+  font-size: 14px;
+  color: var(--coach-muted);
+}
+.cc-order {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cc-order li {
+  display: grid;
+  grid-template-columns: 30px 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--coach-line);
+  border-radius: 10px;
+  background: var(--cv-panel, rgba(7, 47, 82, 0.96));
+}
+.cc-pos {
+  font-weight: 900;
+  color: var(--coach-cyan);
+}
+.cc-prio {
+  font-size: 13px;
+  color: var(--coach-muted);
+}
+.cc-moves {
+  display: flex;
+  gap: 4px;
+}
+.cc-moves button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--coach-line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--coach-text);
+  font-size: 16px;
+}
+.cc-moves button:disabled {
+  opacity: 0.3;
+}
+.cc-summary dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+.cc-summary dt {
+  font-weight: 800;
+  color: var(--coach-muted);
+}
+.cc-summary dd {
+  margin: 0;
+  font-weight: 700;
+}
+.cc-preview h4 {
+  margin: 4px 0 6px;
+  font-size: 13px;
+  color: var(--coach-muted);
+}
+.cc-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.cc-pill {
+  padding: 8px 12px;
+  border: 1px solid var(--coach-line);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.cc-pill.home,
+.cc-pill.more {
+  color: var(--coach-muted);
+}
+.cc-more-list {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--coach-muted);
+}
+.cc-final {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.cc-save,
+.cc-next {
+  min-height: 56px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--coach-cyan);
+  color: var(--coach-ink);
+  font-size: 16px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.cc-nav {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 16px;
+}
+.cc-nav button:not(.cc-next) {
+  min-height: 56px;
+  padding: 0 22px;
+  border: 1px solid var(--coach-line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--coach-text);
+  font-weight: 800;
+}
+@media (max-width: 700px) {
+  .cc-steps {
+    grid-template-columns: repeat(5, minmax(44px, 1fr));
+  }
+  .cc-steps button {
+    font-size: 0;
+  }
+  .cc-steps button b {
+    margin: 0;
+    font-size: 13px;
+  }
+  .cc-order li {
+    grid-template-columns: 26px 1fr;
+  }
+  .cc-prio,
+  .cc-moves {
+    grid-column: 2;
+  }
+}

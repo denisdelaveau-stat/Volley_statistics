@@ -62,14 +62,34 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-LIBRARY](UI-LIBRARY.md) | Match Library | Current |
 | [UI-REPORTS](UI-REPORTS.md) | Match reports and exports | Current |
 | [UI-COACH](UI-COACH.md) | Coach View: shell, data source and overview | Current |
+| [UI-COACH-HOME](UI-COACH-HOME.md) | Coach View: visual home screen | Current |
+| [UI-COACH-CONFIG](UI-COACH-CONFIG.md) | Coach View: configurator and configurable tab bar | Current |
+| [UI-COACH-INSIGHTS](UI-COACH-INSIGHTS.md) | Coach View: Live Coach Intelligence « Alertes » | Current |
+| [UI-COACH-INSIGHTS-ADVANCED](UI-COACH-INSIGHTS-ADVANCED.md) | Coach View: advanced live analysis « Analyse » | Current |
+| [UI-COACH-PROFILES](UI-COACH-PROFILES.md) | Coach View: reusable profiles of the configuration | Current |
 | [UI-COACH-ROTATIONS](UI-COACH-ROTATIONS.md) | Coach View: rotations | Current |
 | [UI-COACH-PLAYERS](UI-COACH-PLAYERS.md) | Coach View: players and player detail | Current |
 | [UI-COACH-LIVE](UI-COACH-LIVE.md) | Coach View: LIVE COURT and PLAYER FOCUS | Current |
+| [UI-COACH-SET-SUMMARY](UI-COACH-SET-SUMMARY.md) | Coach View: end-of-set summary and timeout card | Current |
+| [UI-COACH-OPP](UI-COACH-OPP.md) | Coach View: attack share and efficiency by rotation | Current |
 | [UI-SPECTATOR](UI-SPECTATOR.md) | Spectator View: shell, navigation and set selection | Current |
 | [UI-SPECTATOR-SCORE](UI-SPECTATOR-SCORE.md) | Spectator View: live score and momentum | Current |
 | [UI-SPECTATOR-TIMELINE](UI-SPECTATOR-TIMELINE.md) | Spectator View: timeline | Current |
 | [UI-SPECTATOR-GRAPH](UI-SPECTATOR-GRAPH.md) | Spectator View: score and fault evolution | Current |
 | [UI-SPECTATOR-RANKING](UI-SPECTATOR-RANKING.md) | Spectator View: ranking | Current |
+
+### 2.4 Drafts (not implemented, in `TO_DO/`)
+
+Written on the same template, with status Draft; a draft moves here when it is implemented.
+
+| ID | Title |
+|---|---|
+| [SYS-SYNC](../../TO_DO/SYS-SYNC.md) | Data architecture and synchronization (target) |
+| [SYS-SHARE](../../TO_DO/SYS-SHARE.md) | Real-time match sharing, accounts and share links |
+| [SYS-SUMMARY](../../TO_DO/SYS-SUMMARY.md) | Match Summary JSON |
+| [UI-REPORTS-GENERATION](../../TO_DO/UI-REPORTS-GENERATION.md) | Match report generation: interactive HTML and PDF |
+| [UI-REPORTS-SEASON](../../TO_DO/UI-REPORTS-SEASON.md) | Consolidated season report |
+| [UI-COACH-PROFILES-SCOPES](../../TO_DO/UI-COACH-PROFILES-SCOPES.md) | Coach View: profile scopes, preferences, profile for a match |
 
 ## 3. Glossary
 

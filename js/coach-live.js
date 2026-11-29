@@ -233,6 +233,10 @@
   function formatEff(v) {
     return v == null ? '<span class="metric-na">NA</span>' : (v > 0 ? '+' : '') + v + '%';
   }
+  // Side-out and break-point are rates (0-100 %), never signed, as in the overview.
+  function formatRate(v) {
+    return v == null ? '<span class="metric-na">NA</span>' : v + '%';
+  }
   function playerEffText(s) {
     return s.eff == null
       ? formatEff(null)
@@ -300,9 +304,9 @@
       '</strong><small>Phase</small></div>' +
       (includeMetrics
         ? '<div class="live-rates"><span>SO<strong>' +
-          formatEff(so) +
+          formatRate(so) +
           '</strong></span><span>BP<strong>' +
-          formatEff(bp) +
+          formatRate(bp) +
           '</strong></span></div>'
         : '') +
       '</header>'
@@ -352,6 +356,11 @@
       '</div></button>'
     );
   }
+  // LIVE COURT and PLAYER FOCUS ask to rotate only on phones held in portrait; a tablet in portrait has room for
+  // the court (UI-COACH-LIVE).
+  function needsLandscape() {
+    return innerWidth < innerHeight && innerWidth < 700;
+  }
   function rallyTimeline(rallies) {
     var last = rallies.slice(-(cfg().timelineLength || 12));
     return (
@@ -383,7 +392,7 @@
     );
   }
   function renderLiveCourt() {
-    if (innerWidth < innerHeight) {
+    if (needsLandscape()) {
       content.innerHTML =
         '<div class="live-landscape-gate"><span>↻</span><strong>' +
         esc(t('coach.live.rotate')) +
@@ -686,9 +695,22 @@
       defense: t('coach.live.skillDefense'),
     }[skill];
   }
+  // Colour of a skill efficiency with the Live Court thresholds (coach-live-config.js status): good, watch or
+  // difficulty; neutral below the minimum sample. The skill identity colour stays on its icon only, so a high value
+  // is never shown in the error colour (UI-COACH-LIVE).
+  function skillTone(eff, attempts) {
+    if (eff == null || attempts < (cfg().minimumSample || 3)) return 'neutral';
+    var status = cfg().status || {},
+      difficulty = (status.difficulty || {}).efficiencyBelow,
+      watch = (status.watch || {}).efficiencyBelow;
+    if (difficulty != null && eff < difficulty) return 'difficulty';
+    if (watch != null && eff < watch) return 'watch';
+    return 'good';
+  }
   function focusPanel(s, skill, rallies) {
     var m = focusSkillModel(s, skill),
       trend = s.trend,
+      tone = skillTone(m.eff, m.events.length),
       icon = { attack: '⚡', block: '♜', reception: '◉', defense: '◆' }[skill];
     return (
       '<article class="focus-skill-panel focus-' +
@@ -698,11 +720,12 @@
       '</span><h2>' +
       skillTitle(skill) +
       '</h2><b>›</b></header><div class="focus-skill-summary"><strong class="' +
-      (m.eff == null ? 'metric-na' : '') +
+      (m.eff == null ? 'metric-na' : 'tone-' + tone) +
       '" ' +
       (m.derived ? 'title="' + esc(t('coach.live.derivedRatio')) + '"' : '') +
       '>' +
-      (m.eff == null ? 'NA' : (m.derived ? '≈' : '') + m.eff + '%') +
+      // Efficiencies (attack, block) are signed like the player card; derived reception/defence rates are not.
+      (m.eff == null ? 'NA' : m.derived ? '≈' + m.eff + '%' : (m.eff > 0 ? '+' : '') + m.eff + '%') +
       '</strong><span class="focus-eff-trend ' +
       trend +
       '" title="' +
@@ -758,7 +781,7 @@
     );
   }
   function renderEmptyPlayerFocus() {
-    if (innerWidth < innerHeight) {
+    if (needsLandscape()) {
       renderLiveCourt();
       return;
     }
@@ -793,7 +816,7 @@
       renderEmptyPlayerFocus();
       return;
     }
-    if (innerWidth < innerHeight) {
+    if (needsLandscape()) {
       renderLiveCourt();
       return;
     }
@@ -901,6 +924,7 @@
   P.livePlayerCard = livePlayerCard;
   P.rallyTimeline = rallyTimeline;
   P.renderLiveCourt = renderLiveCourt;
+  P.needsLandscape = needsLandscape;
   P.focusPlayers = focusPlayers;
   P.focusNavigate = focusNavigate;
   P.focusSkillModel = focusSkillModel;

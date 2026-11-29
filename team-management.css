@@ -50,8 +50,8 @@
   min-height: 44px;
   border: 1px solid var(--tm-line);
   border-radius: 12px;
-  background: #06233f;
-  color: #fff;
+  background: var(--tv-surface, #06233f);
+  color: var(--tv-text, #fff);
   font-size: 13px;
   font-weight: 900;
   letter-spacing: 0.02em;
@@ -81,7 +81,7 @@
 }
 .tm-heading h2 {
   margin: 0 !important;
-  color: #fff;
+  color: var(--tv-text, #fff);
   font-size: clamp(30px, 7vw, 46px) !important;
   line-height: 0.98;
   letter-spacing: -0.045em;
@@ -99,7 +99,7 @@
 .tm-card {
   border: 1px solid var(--tm-line);
   border-radius: 14px;
-  background: linear-gradient(145deg, rgba(7, 48, 84, 0.98), rgba(5, 38, 66, 0.98));
+  background: var(--tv-panel, linear-gradient(145deg, rgba(7, 48, 84, 0.98), rgba(5, 38, 66, 0.98)));
   box-shadow: 0 10px 28px rgba(0, 8, 22, 0.22);
 }
 .tm-new-card {
@@ -113,7 +113,7 @@
   border: 1px solid #ff8a45;
   border-radius: 15px;
   background: linear-gradient(120deg, var(--tm-orange-light), var(--tm-orange));
-  color: #fff;
+  color: var(--tv-text, #fff);
   text-align: left;
   box-shadow: 0 11px 26px rgba(75, 23, 0, 0.32);
   cursor: pointer;
@@ -124,7 +124,7 @@
 .tm-new-card .tm-action-icon {
   width: 48px;
   height: 48px;
-  border: 2px solid rgba(255, 255, 255, 0.82);
+  border: 2px solid var(--tv-line, rgba(255, 255, 255, 0.82));
   border-radius: 12px;
   display: grid;
   place-items: center;
@@ -141,7 +141,7 @@
 .tm-new-card small {
   display: block;
   margin-top: 3px;
-  color: #fff3ea;
+  color: var(--tv-text, #fff3ea);
   font-size: 11px;
   font-weight: 800;
 }
@@ -158,7 +158,7 @@
 }
 .tm-section-head h3 {
   margin: 0;
-  color: #fff;
+  color: var(--tv-text, #fff);
   font-size: 14px;
   letter-spacing: 0.075em;
   font-weight: 950;
@@ -175,14 +175,14 @@
 .tm-empty {
   padding: 20px 16px;
   text-align: center;
-  border: 1px dashed #397aa2;
+  border: 1px dashed var(--tv-line, #397aa2);
   border-radius: 13px;
-  background: rgba(5, 38, 66, 0.76);
+  background: var(--tv-surface, rgba(5, 38, 66, 0.76));
   color: var(--tm-muted);
 }
 .tm-empty strong {
   display: block;
-  color: #fff;
+  color: var(--tv-text, #fff);
   font-size: 17px;
 }
 .tm-empty span {
@@ -199,10 +199,10 @@
   width: 100%;
   min-height: 70px;
   padding: 10px 12px;
-  border: 1px solid #176f9f;
+  border: 1px solid var(--tv-line, #176f9f);
   border-radius: 13px;
-  background: linear-gradient(120deg, #0a3e69, #062a4b);
-  color: #fff;
+  background: var(--tv-panel, linear-gradient(120deg, #0a3e69, #062a4b));
+  color: var(--tv-text, #fff);
   text-align: left;
   cursor: pointer;
 }
@@ -215,7 +215,7 @@
 .team-management button:focus-visible,
 .team-management input:focus-visible,
 .team-management select:focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--tv-text, #fff);
   outline-offset: 3px;
 }
 .tm-team-badge {
@@ -225,7 +225,7 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #05203d;
+  background: var(--tv-surface, #05203d);
   color: var(--tm-cyan);
   font-size: 18px;
   font-weight: 950;
@@ -255,16 +255,16 @@
 .tm-team-tools button {
   width: 40px;
   height: 40px;
-  border: 1px solid #2a739e;
+  border: 1px solid var(--tv-line, #2a739e);
   border-radius: 9px;
-  background: #082c4d;
-  color: #dff5ff;
+  background: var(--tv-surface, #082c4d);
+  color: var(--tv-text, #dff5ff);
   font-weight: 900;
 }
 .tm-team-tools .tm-delete {
-  border-color: #9b4d58;
-  color: #ffb4bc;
-  background: #3c2132;
+  border-color: var(--tv-line, #9b4d58);
+  color: var(--tv-text, #ffb4bc);
+  background: var(--tv-surface, #3c2132);
 }
 .tm-import-card {
   width: 100%;
@@ -274,10 +274,10 @@
   align-items: center;
   gap: 10px;
   padding: 10px 13px;
-  border: 1px solid #36d9e9;
+  border: 1px solid var(--tv-accent, #36d9e9);
   border-radius: 13px;
-  background: linear-gradient(120deg, #073b63, #052945);
-  color: #fff;
+  background: var(--tv-panel, linear-gradient(120deg, #073b63, #052945));
+  color: var(--tv-text, #fff);
   text-align: left;
   cursor: pointer;
 }
@@ -299,7 +299,7 @@
 }
 .tm-file-note {
   margin: 6px 4px 0;
-  color: #83aac7;
+  color: var(--tv-muted, #83aac7);
   font-size: 10px;
   line-height: 1.4;
 }
@@ -321,8 +321,8 @@
   height: 44px;
   border: 1px solid var(--tm-line);
   border-radius: 11px;
-  background: #06233f;
-  color: #fff;
+  background: var(--tv-surface, #06233f);
+  color: var(--tv-text, #fff);
   font-size: 27px;
 }
 .tm-editor-head div {
@@ -330,7 +330,7 @@
 }
 .tm-editor-head h3 {
   margin: 0;
-  color: #fff;
+  color: var(--tv-text, #fff);
   font-size: 23px;
   font-weight: 950;
 }
@@ -345,7 +345,7 @@
 .tm-label {
   display: block;
   margin: 0 0 6px;
-  color: #c7def3;
+  color: var(--tv-text, #c7def3);
   font-size: 11px;
   font-weight: 900;
   letter-spacing: 0.045em;
@@ -355,23 +355,23 @@
 .tm-select {
   width: 100%;
   min-height: 48px;
-  border: 1px solid #2778a5;
+  border: 1px solid var(--tv-line, #2778a5);
   border-radius: 10px;
-  background: #041f3a;
-  color: #fff;
+  background: var(--tv-surface, #041f3a);
+  color: var(--tv-text, #fff);
   padding: 9px 11px;
   font-size: 16px;
   font-weight: 800;
 }
 .tm-input::placeholder {
-  color: #7795ad;
+  color: var(--tv-muted, #7795ad);
 }
 .tm-input:invalid {
   box-shadow: none;
 }
 .tm-help {
   margin: 6px 0 0;
-  color: #86a9c3;
+  color: var(--tv-muted, #86a9c3);
   font-size: 10px;
   line-height: 1.35;
 }
@@ -406,7 +406,7 @@
 }
 .tm-roster-head h4 {
   margin: 0;
-  color: #fff;
+  color: var(--tv-text, #fff);
   font-size: 15px;
   letter-spacing: 0.045em;
 }
@@ -419,10 +419,10 @@
 .tm-sort button {
   min-height: 34px;
   padding: 5px 9px;
-  border: 1px solid #2674a1;
+  border: 1px solid var(--tv-line, #2674a1);
   border-radius: 999px;
-  background: #062743;
-  color: #bfd8ec;
+  background: var(--tv-surface, #062743);
+  color: var(--tv-text, #bfd8ec);
   font-size: 10px;
   font-weight: 900;
   white-space: nowrap;
@@ -449,9 +449,9 @@
   gap: 9px;
   min-height: 58px;
   padding: 8px 9px;
-  border: 1px solid #17648f;
+  border: 1px solid var(--tv-line, #17648f);
   border-radius: 11px;
-  background: #062844;
+  background: var(--tv-surface, #062844);
 }
 .tm-player-number {
   width: 40px;
@@ -460,8 +460,8 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #041c35;
-  color: #fff;
+  background: var(--tv-bg, #041c35);
+  color: var(--tv-text, #fff);
   font-size: 16px;
   font-weight: 950;
 }
@@ -473,13 +473,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #fff;
+  color: var(--tv-text, #fff);
   font-size: 14px;
 }
 .tm-player-name small {
   display: block;
   margin-top: 2px;
-  color: #9cbcd3;
+  color: var(--tv-muted, #9cbcd3);
   font-size: 10px;
 }
 .tm-role-pill {
@@ -495,17 +495,17 @@
 .tm-remove-player {
   width: 36px;
   height: 36px;
-  border: 1px solid #9b4d58;
+  border: 1px solid var(--tv-line, #9b4d58);
   border-radius: 9px;
-  background: #3c2132;
-  color: #ffb4bc;
+  background: var(--tv-surface, #3c2132);
+  color: var(--tv-text, #ffb4bc);
   font-size: 20px;
   font-weight: 900;
 }
 .tm-status {
   min-height: 20px;
   margin: 0 3px;
-  color: #ffd1d6;
+  color: var(--tv-text, #ffd1d6);
   font-size: 12px;
   font-weight: 800;
 }
@@ -527,13 +527,13 @@
   font-weight: 950;
 }
 .tm-cancel {
-  border: 1px solid #3e7397;
-  background: #082b4a;
-  color: #d7eafa;
+  border: 1px solid var(--tv-line, #3e7397);
+  background: var(--tv-surface, #082b4a);
+  color: var(--tv-text, #d7eafa);
 }
 .tm-save {
   border: 1px solid var(--tm-cyan);
-  background: linear-gradient(110deg, var(--tm-cyan), #42c3ed);
+  background: linear-gradient(110deg, var(--tm-cyan), var(--tv-accent, #42c3ed));
   color: var(--tm-ink);
 }
 .tm-role-setter {

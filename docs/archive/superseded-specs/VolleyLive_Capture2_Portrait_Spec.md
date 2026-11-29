@@ -9,7 +9,7 @@
 | Version | 1.1 (baseline) |
 | Date | 28 November 2026 |
 | Owner | Denis Delaveau |
-| Visual reference | `TO_DO/IMG_5770.jpg` |
+| Visual reference | `docs/img/capture/flow1_portrait_reference.jpg` |
 | Related spec | `VolleyLive_Matrix_Full_Capture_Spec.md` (Interface 1) |
 
 ---

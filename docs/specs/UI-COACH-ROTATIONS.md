@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-ROTATIONS` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-28 |
 | Source of truth | `js/coach-rotations.js` (`rotationMetrics`, `renderRotations`), `js/coach-core.js` (`rotationTo`, `courtHTML`) |
@@ -33,7 +33,7 @@ one to watch.
 | `UI-COACH-ROTATIONS-01` | The tab shows « Analyse des rotations » and « Set n · contexte tactique », the period buttons and a phase filter « TOUT », « RÉCEPTION », « SERVICE ». | Product |
 | `UI-COACH-ROTATIONS-02` | Tabs P1…P6 select a rotation (current rotation by default); each tab is labelled with its differential for screen readers. | Accessibility |
 | `UI-COACH-ROTATIONS-03` | The court shows the line-up of the selected rotation from the current set's line-up, libero included, the libero in P1 only when the phase filter is RÉCEPTION. | DOM-LINEUP, DOM-LIBERO-04 |
-| `UI-COACH-ROTATIONS-04` | Four indicators for the selected rotation and phase: Side-out, Break point, Attaque, Réception + (DOM-STATS formulas, « Échantillon limité » when empty). | DOM-STATS |
+| `UI-COACH-ROTATIONS-04` | Four indicators for the selected rotation and phase: Side-out, Break point, Attaque, Réception + (DOM-STATS formulas, « Échantillon limité » when empty). Under each percentage, its own count, as in the overview: « n/d réceptions » for Side-out and « n/d services » for Break point (never the rallies won of the rotation). | DOM-STATS |
 | `UI-COACH-ROTATIONS-05` | « Comparaison des rotations » draws one bar per rotation with its differential (« Différentiel de rallyes gagnés / perdus »); small samples stay neutral, as the note says. | DOM-STATS |
 | `UI-COACH-ROTATIONS-06` | « Meilleure rotation » and « À surveiller » give the best and the weakest differential with « n/d rallyes »; « Comparer via les joueurs » opens the players tab. | Product |
 
@@ -60,7 +60,7 @@ Filter and tab buttons show their state; the chart has a text note. Texts: `coac
 
 | Requirement | Verified by |
 |---|---|
-| `UI-COACH-ROTATIONS-01`, `-02`, `-04` to `-06` | `tests/coach/test_coach_views.py::test_coach_navigation_live_data_and_player_detail` |
+| `UI-COACH-ROTATIONS-01`, `-02`, `-04` to `-06` | `tests/coach/test_coach_views.py::test_coach_navigation_live_data_and_player_detail`; `-04` also `tests/coach/test_coach_consistency.py::test_rotation_side_out_and_break_point_counts_match_their_percentages` |
 | `UI-COACH-ROTATIONS-03` | `tests/coach/test_coach_views.py::test_coach_courts_use_shared_saturated_role_palette`; `tests/unit/set-lineup.test.js` « the engine replays each set from its own line-up; set 1 is unchanged » |
 
 ## 10. History
@@ -68,3 +68,4 @@ Filter and tab buttons show their state; the chart has a text note. Texts: `coac
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-28 | First version; replaces the rotations part of `docs/Volley_Live_Live_Statistics_UI_Specification_v1.1.md`. |
+| 1.1 | 2026-11-28 | Side-out and Break point show their own counts (réceptions, services) under the percentage (-04). |

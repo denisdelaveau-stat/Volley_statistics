@@ -102,6 +102,7 @@
       score: { team1: p.a || 0, team2: p.b || 0 },
       events: e,
       chartData: d,
+      timeouts: window.VolleyDomain.timeouts.read(m && m.id),
     };
   }
   function saveJson() {

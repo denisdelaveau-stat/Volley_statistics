@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `UI-COACH` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.5 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-11-28 |
+| Last review | 2026-11-29 |
 | Source of truth | `coach.js` (`window.VolleyCoach`), `js/coach-core.js` (data loading, rally model, shared cards, empty states), `js/coach-overview.js`, `coach.css`, `index.html` (`#coachScreen`) |
-| Related specs | UI-COACH-ROTATIONS, UI-COACH-PLAYERS, UI-COACH-LIVE, UI-LIBRARY (entry), DOM-STATS (indicators), SYS-JSON (data), SYS-ARCH-07 (read only) |
+| Related specs | UI-COACH-HOME, UI-COACH-CONFIG, UI-COACH-ROTATIONS, UI-COACH-PLAYERS, UI-COACH-LIVE, UI-COACH-SET-SUMMARY, UI-LIBRARY (entry), DOM-STATS (indicators), SYS-JSON (data), SYS-ARCH-07 (read only) |
 
 ## 1. Purpose
 
@@ -32,10 +32,10 @@ player performance. This spec covers its shell, its data source and the overview
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-01` | The Coach View opens from the Match Library (« Vue coach », double-click or Enter on a row); « ← ACCUEIL » closes it and returns to the screen that opened it (Match Library by default), focus on its entry control. | UI-LIBRARY-09 |
-| `UI-COACH-02` | Tabs: « Vue coach » (overview), « LIVE COURT », « Équipe » (rotations), « Joueurs » and « PLAYER FOCUS », the last one visible only while a player is focused; LIVE COURT and PLAYER FOCUS are full-screen views. | Product |
+| `UI-COACH-01` | The Coach View opens from the Match Library (« Vue coach », double-click or Enter on a row), on its visual home screen (UI-COACH-HOME); « ← ACCUEIL » closes it and returns to the screen that opened it (Match Library by default), focus on its entry control. | UI-LIBRARY-09 |
+| `UI-COACH-02` | Tabs (the default bar; the coach can choose and order them, UI-COACH-CONFIG): « ⌂ » (home screen, UI-COACH-HOME), « Vue coach » (overview), « LIVE COURT », « Équipe » (rotations), « Joueurs », « Temps mort » (live match only), « Fin de set » (visible once a set is completed, UI-COACH-SET-SUMMARY) and « PLAYER FOCUS », the last one visible only while a player is focused; LIVE COURT, PLAYER FOCUS, « Temps mort » and « Fin de set » are full-screen views. | Product |
 | `UI-COACH-03` | The header shows the source: « AUCUN MATCH », « REPLAY · MATCH », « V2.1 · MATCH » or « LIVE · MATCH ». | Product |
-| `UI-COACH-04` | Nothing in the Coach View writes the active match. | SYS-ARCH-07 |
+| `UI-COACH-04` | Nothing in the Coach View writes the active match, except the timeouts recorded from the « Temps mort » card, kept in a key of their own (UI-COACH-SET-SUMMARY-26, -27). | SYS-ARCH-07 |
 
 ### 4.2 Data source
 
@@ -51,7 +51,7 @@ player performance. This spec covers its shell, its data source and the overview
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-09` | The overview shows « Vue coach » and « Détecter la dynamique du match », the period buttons (« SET n », « MATCH », « 10 DERNIERS ») and a period list. | Product |
-| `UI-COACH-10` | The score card shows both teams and the current score, « SET n · SETS a–b », and who serves (« NOTRE SERVICE » / « SERVICE ADVERSE »). | DOM-MATCH |
+| `UI-COACH-10` | The score card shows both teams and the current score, « SET n · SETS a–b » (completed sets, the current one included once it is over), and who serves (« NOTRE SERVICE » / « SERVICE ADVERSE »). | DOM-MATCH |
 | `UI-COACH-11` | Six indicator cards: Side-out, Break point, Efficacité attaque, Réception +, Service, Bloc, each with its value, sample (« n/d réceptions », « Échantillon limité »…) and status colour (DOM-STATS-01 to -07). | DOM-STATS |
 | `UI-COACH-12` | « Organisation actuelle » shows the current court (libero included) with « Passeuse en Pn ». | DOM-ROTATION-06 |
 | `UI-COACH-13` | Two insights: « À surveiller » (the rotation with the worst won − lost differential, « n/d rallyes gagnés ») and « Point fort » (the best of attack efficiency, positive reception or team momentum). | DOM-STATS |
@@ -97,3 +97,8 @@ targets at least 44 px. Texts: `coach.*` keys.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-28 | First version; replaces `docs/VolleyLive_Coach_View_Specification.md` (shell, data) and the overview part of `docs/Volley_Live_Live_Statistics_UI_Specification_v1.1.md`. |
+| 1.1 | 2026-11-29 | Adds the « Fin de set » tab (UI-COACH-02, UI-COACH-SET-SUMMARY). |
+| 1.2 | 2026-11-29 | Adds the « Temps mort » tab (UI-COACH-02); the Coach View records timeouts (UI-COACH-04). |
+| 1.3 | 2026-11-29 | UI-COACH-10: the sets won count the current set once it is over (a set just ended reads « SETS 1–1 », not « 1–0 »). |
+| 1.4 | 2026-11-29 | The Coach View opens on the visual home screen; « ⌂ » tab first (UI-COACH-01, -02, UI-COACH-HOME). |
+| 1.5 | 2026-11-29 | The tab bar can be configured (UI-COACH-02, UI-COACH-CONFIG). |

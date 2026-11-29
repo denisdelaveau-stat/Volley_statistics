@@ -1,6 +1,6 @@
 /* VolleyLive themes: Carbone (dark) and Ciment (light). The default theme "Nuit" is the base stylesheets themselves;
    these rules apply only under html[data-theme] (set by js/shared-theme.js from Settings).
-   Scope: Home, Settings and the capture screen (four input modes). Role colors (setter yellow, outside rose, middle
+   Scope: every screen of index.html (Settings is also restyled for Nuit) and spectator.html, which loads this file. Role colors (setter yellow, outside rose, middle
    green, opposite blue, libero grey) and status colors (green / grey / red) keep their meaning in every theme.
    Spec: docs/specs/SYS-DESIGN.md (themes). Loaded after every other stylesheet of index.html. */
 
@@ -200,59 +200,73 @@ html[data-theme] .home-version {
 }
 
 /* ------------------------------------------------------------------ Settings */
-html[data-theme] #settingsScreen {
+/* Nuit has no dark Settings in the base styles: the rules below also apply to Nuit with these tokens. */
+html:not([data-theme]) #settingsScreen {
+  --th-bg: #071a34;
+  --th-surface: #0b2647;
+  --th-surface-2: #0f3156;
+  --th-line: #1b4a74;
+  --th-line-strong: #2a6293;
+  --th-text: #f5f9ff;
+  --th-muted: #a8c5e5;
+  --th-accent: #12d7f2;
+  --th-accent-ink: #031a36;
+  --th-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+:root #settingsScreen {
   background: var(--th-bg);
   color: var(--th-text);
 }
-html[data-theme] #settingsScreen .screen-sub,
-html[data-theme] #settingsScreen .field-label,
-html[data-theme] #settingsScreen .su-hint {
+:root #settingsScreen .screen-sub,
+:root #settingsScreen .field-label,
+:root #settingsScreen .su-hint {
   color: var(--th-muted);
 }
-html[data-theme] #settingsScreen .su-card {
+:root #settingsScreen .su-card {
   border-color: var(--th-line);
   background: var(--th-surface);
   box-shadow: var(--th-shadow);
 }
-html[data-theme] #settingsScreen .su-btn {
+:root #settingsScreen .su-btn {
   border-color: var(--th-line-strong);
   background: var(--th-surface-2);
   color: var(--th-text);
 }
-html[data-theme] #settingsScreen .su-btn.sel,
-html[data-theme] #settingsScreen .su-format .su-btn.sel {
+:root #settingsScreen .su-btn.sel,
+:root #settingsScreen .su-format .su-btn.sel {
   border-color: var(--th-accent);
   background: var(--th-accent);
   color: var(--th-accent-ink);
 }
-html[data-theme] #settingsScreen .su-link {
+:root #settingsScreen .su-link {
   color: var(--th-accent);
 }
-html[data-theme] #settingsScreen .su-matrix {
+:root #settingsScreen .su-matrix {
   color: var(--th-text);
 }
-html[data-theme] #settingsScreen .su-matrix th,
-html[data-theme] #settingsScreen .su-matrix td {
+:root #settingsScreen .su-matrix th,
+:root #settingsScreen .su-matrix td {
   border-bottom-color: var(--th-line);
 }
-html[data-theme] #settingsScreen .su-matrix thead th,
-html[data-theme] #settingsScreen .su-matrix-all td small {
+:root #settingsScreen .su-matrix thead th,
+:root #settingsScreen .su-matrix-all td small {
   color: var(--th-muted);
 }
-html[data-theme] #settingsScreen .su-matrix td.best {
+:root #settingsScreen .su-matrix td.best {
   background: color-mix(in srgb, #2f9e5b 22%, var(--th-surface));
   color: var(--th-text);
 }
-html[data-theme] #settingsScreen .su-matrix-all tr.current th,
-html[data-theme] #settingsScreen .su-matrix-all tr.current td {
+:root #settingsScreen .su-matrix-all tr.current th,
+:root #settingsScreen .su-matrix-all tr.current td {
   background: var(--th-surface-2);
 }
-html[data-theme] #settingsScreen .btn-back {
+:root #settingsScreen .btn-back,
+html[data-theme] #setupScreen .btn-back {
   border: 1px solid var(--th-line-strong);
   background: var(--th-surface);
   color: var(--th-text);
 }
-html[data-theme] #settingsScreen .btn-save {
+:root #settingsScreen .btn-save {
   background: var(--th-accent);
   color: var(--th-accent-ink);
 }
@@ -553,4 +567,294 @@ html[data-theme='cement'] .runtime-focus-stage .runtime-action {
 }
 html[data-theme='cement'] .gamepad-touch-sector path {
   stroke: var(--th-surface);
+}
+
+/* ------------------------------------------------------------------ Coach View
+   coach.css writes its colours as var(--cv-<role>, <Nuit colour>): Nuit needs no token, the themes define them here.
+   The orange court of the overview and the role colours keep their own colours. */
+html[data-theme='carbon'] .coach-app {
+  --cv-bg: var(--th-bg);
+  --cv-surface: var(--th-surface);
+  --cv-surface-2: var(--th-surface-3);
+  --cv-panel: var(--th-surface);
+  --cv-line: var(--th-line-strong);
+  --cv-text: var(--th-text);
+  --cv-muted: var(--th-muted);
+  --cv-accent: var(--th-accent);
+  --cv-ink: var(--th-accent-ink);
+  --cv-good: #4cc38a;
+  --cv-watch: #e0b54a;
+  --cv-bad: #e0606a;
+  --cv-watch-surface: #2a2414;
+  --cv-court: var(--th-surface-2);
+  --cv-court-bg: var(--th-bg);
+  --cv-app-bg: radial-gradient(circle at 78% 8%, var(--th-bg-glow), transparent 40%), var(--th-bg);
+  --cv-active: var(--th-accent);
+  --cv-active-ink: var(--th-accent-ink);
+  --cv-active-glow: none;
+  --cv-selected: var(--th-surface-3);
+}
+html[data-theme='cement'] .coach-app {
+  --cv-bg: var(--th-bg);
+  --cv-surface: var(--th-surface);
+  --cv-surface-2: var(--th-surface-3);
+  --cv-panel: var(--th-surface);
+  --cv-line: var(--th-line-strong);
+  --cv-text: var(--th-text);
+  --cv-muted: var(--th-muted);
+  --cv-accent: var(--th-accent);
+  --cv-ink: var(--th-accent-ink);
+  --cv-good: #17763f;
+  --cv-watch: #8a6300;
+  --cv-bad: #c8323c;
+  --cv-watch-surface: #f3e6bf;
+  --cv-court: var(--th-surface-2);
+  --cv-court-bg: var(--th-bg);
+  --cv-app-bg: radial-gradient(circle at 78% 8%, var(--th-bg-glow), transparent 40%), var(--th-bg);
+  --cv-active: var(--th-accent);
+  --cv-active-ink: var(--th-accent-ink);
+  --cv-active-glow: none;
+  --cv-selected: var(--th-surface-3);
+}
+html[data-theme] .coach-app,
+html[data-theme] .coach-app .live-court-view,
+html[data-theme] .coach-app .player-focus-view {
+  --coach-bg: var(--cv-bg);
+  --coach-bg2: var(--cv-surface);
+  --coach-panel: var(--cv-surface);
+  --coach-panel2: var(--cv-surface-2);
+  --coach-line: var(--cv-line);
+  --coach-cyan: var(--cv-accent);
+  --coach-cyan2: var(--cv-accent);
+  --coach-blue: var(--cv-accent);
+  --coach-text: var(--cv-text);
+  --coach-muted: var(--cv-muted);
+  --coach-yellow: var(--cv-watch);
+  --coach-green: var(--cv-good);
+  --coach-red: var(--cv-bad);
+  --coach-ink: var(--cv-ink);
+  --live-bg: var(--cv-bg);
+  --live-panel: var(--cv-surface);
+  --live-panel2: var(--cv-bg);
+  --live-line: var(--cv-line);
+  --live-cyan: var(--cv-accent);
+  --live-good: var(--cv-good);
+  --live-watch: var(--cv-watch);
+  --live-bad: var(--cv-bad);
+  --live-muted: var(--cv-muted);
+}
+
+/* ------------------------------------------------------------------ Préparation & saisie, Saisie de match,
+   Analyse & consultation, Bibliothèque de matchs (match-hub.css)
+   match-hub.css writes its colours as var(--mh-<role>, <Nuit colour>): Nuit needs no token. As on Home, one accent
+   replaces the orange (write) and violet (read) accents of Nuit. */
+html[data-theme] :is(#setupCaptureScreen, #insightsScreen, #matchHubScreen, #matchLibraryScreen, .match-hub-dialog) {
+  --mh-bg: var(--th-bg);
+  --mh-panel: var(--th-surface);
+  --mh-surface: var(--th-surface-2);
+  --mh-surface-2: var(--th-surface-3);
+  --mh-line: var(--th-line-strong);
+  --mh-text: var(--th-text);
+  --mh-muted: var(--th-muted);
+  --mh-accent: var(--th-accent);
+  --mh-ink: var(--th-accent-ink);
+  --mh-good: #2f9e5b;
+  --mh-watch: #c99a12;
+  --mh-bad: #d24b5b;
+  --match-hub-bg: var(--th-bg);
+  --match-hub-surface: var(--th-surface-2);
+  --match-hub-surface-strong: var(--th-surface-2);
+  --match-hub-surface-deep: var(--th-surface);
+  --match-hub-border: var(--th-line-strong);
+  --match-hub-accent: var(--th-accent);
+  --match-hub-accent-light: var(--th-accent);
+  --match-hub-text: var(--th-text);
+  --match-hub-text-secondary: var(--th-muted);
+  --match-hub-focus: var(--th-accent);
+  --nav-cyan: var(--th-accent);
+  --nav-cyan-deep: var(--th-accent);
+  --nav-violet: var(--th-line-strong);
+  --nav-violet-deep: var(--th-line-strong);
+  --nav-bg: var(--th-bg);
+  --nav-panel: var(--th-surface);
+  --nav-panel-2: var(--th-surface-2);
+  --nav-line: var(--th-line-strong);
+  --nav-text: var(--th-text);
+  --nav-muted: var(--th-muted);
+  --library-bg: var(--th-bg);
+  --library-bg-deep: var(--th-bg);
+  --library-row-hover: var(--th-surface-2);
+  --library-accent: var(--th-accent);
+  --library-accent-strong: var(--th-accent);
+  --library-accent-tint: var(--th-surface-3);
+  --library-divider: var(--th-line);
+  --library-text: var(--th-text);
+  --library-muted: var(--th-muted);
+  --library-finished: var(--th-faint);
+  color: var(--th-text);
+}
+html[data-theme] :is(#setupCaptureScreen, #insightsScreen, #matchHubScreen, #matchLibraryScreen) {
+  background: var(--th-bg) !important;
+}
+html[data-theme] .match-hub-dialog {
+  background: var(--th-surface);
+}
+html[data-theme] .library-empty button,
+html[data-theme] #matchLibraryScreen .library-open-primary,
+html[data-theme] #matchLibraryScreen .library-filters button.active,
+html[data-theme] .library-row.selected .library-check,
+html[data-theme] .mh-dialog-actions button.mh-primary {
+  border-color: var(--th-accent);
+  background: var(--th-accent);
+  color: var(--th-accent-ink);
+  box-shadow: none;
+}
+html[data-theme] #matchLibraryScreen .library-filters button.active span {
+  background: color-mix(in srgb, var(--th-accent-ink) 18%, transparent);
+  color: var(--th-accent-ink);
+}
+html[data-theme] .match-hub-card.mh-new {
+  border-color: var(--th-accent) !important;
+  box-shadow: var(--th-shadow) !important;
+}
+
+/* ------------------------------------------------------------------ Gestion des équipes (team-management.css)
+   team-management.css writes its colours as var(--tv-<role>, <Nuit colour>): Nuit needs no token. */
+html[data-theme] #teamsScreen {
+  --tv-bg: var(--th-bg);
+  --tv-panel: var(--th-surface);
+  --tv-surface: var(--th-surface-2);
+  --tv-surface-2: var(--th-surface-3);
+  --tv-line: var(--th-line-strong);
+  --tv-text: var(--th-text);
+  --tv-muted: var(--th-muted);
+  --tv-accent: var(--th-accent);
+  --tv-ink: var(--th-accent-ink);
+  --tm-bg: var(--th-bg);
+  --tm-bg-2: var(--th-bg);
+  --tm-panel: var(--th-surface);
+  --tm-panel-deep: var(--th-surface-2);
+  --tm-line: var(--th-line-strong);
+  --tm-cyan: var(--th-accent);
+  --tm-cyan-soft: var(--th-accent);
+  --tm-orange: var(--th-accent);
+  --tm-orange-light: var(--th-accent);
+  --tm-text: var(--th-text);
+  --tm-muted: var(--th-muted);
+  --tm-ink: var(--th-accent-ink);
+  background: var(--th-bg) !important;
+  color: var(--th-text);
+}
+html[data-theme] #teamsScreen .tm-new-card {
+  border-color: var(--th-accent);
+  background: var(--th-accent);
+  color: var(--th-accent-ink);
+  box-shadow: var(--th-shadow);
+}
+html[data-theme] #teamsScreen .tm-new-card .tm-action-icon {
+  border-color: color-mix(in srgb, var(--th-accent-ink) 45%, transparent);
+  color: var(--th-accent-ink);
+}
+
+/* ------------------------------------------------------------------ Vue spectateur (spectator.html, spectator.css)
+   spectator.css writes its colours as var(--sp-<role>, <Nuit colour>): Nuit needs no token. HOME green and AWAY red
+   keep their colours; on Ciment their text variants are darkened to stay readable. */
+html[data-theme]:has(#spectatorApp) {
+  --sp-page: var(--th-bg);
+  --sp-panel: var(--th-surface);
+  --sp-surface: var(--th-surface-2);
+  --sp-surface-2: var(--th-surface-3);
+  --sp-line: var(--th-line-strong);
+  --sp-text: var(--th-text);
+  --sp-muted: var(--th-muted);
+  --sp-accent: var(--th-accent);
+  --bg: var(--th-bg);
+  --panel: var(--th-surface);
+  --panel2: var(--th-surface-2);
+  --line: var(--th-line-strong);
+  --cyan: var(--th-accent);
+  --text: var(--th-text);
+  --muted: var(--th-muted);
+  --vl-bg-page: var(--th-bg);
+  --vl-bg-card: var(--th-surface);
+  --vl-border-card: var(--th-line-strong);
+  --vl-accent: var(--th-accent);
+  --vl-text-primary: var(--th-text);
+  --vl-text-secondary: var(--th-muted);
+  --vl-text-muted: var(--th-faint);
+  --vl-divider: var(--th-line);
+  --evolution-bg: var(--th-bg);
+  --evolution-panel-bg: var(--th-surface);
+  --evolution-grid-line: var(--th-line);
+  --evolution-zero-line: var(--th-muted);
+  --evolution-score-line: var(--th-accent);
+  --score-cell-neutral: var(--th-surface-2);
+  --text-primary: var(--th-text);
+  --text-secondary: var(--th-muted);
+  color: var(--th-text);
+}
+html[data-theme='cement']:has(#spectatorApp) {
+  --vl-home-momentum-text: #17763f;
+  --vl-away-momentum-text: #b0182f;
+  --sp-good: #17763f;
+}
+html[data-theme] .brand-mark,
+html[data-theme] .segment button.active {
+  background: var(--th-accent);
+  color: var(--th-accent-ink);
+}
+html[data-theme] .spectator-nav button[aria-selected='true'] {
+  text-shadow: none;
+}
+html[data-theme] .sound-toggle {
+  border-color: var(--th-line-strong);
+  background: var(--th-surface-2);
+  color: var(--th-text);
+}
+html[data-theme] .sound-toggle.off {
+  color: var(--th-muted);
+}
+html[data-theme] .live-set-status {
+  background: color-mix(in srgb, var(--sp-good, #39d477) 12%, transparent);
+}
+
+/* ------------------------------------------------------------------ Nouveau match (wizard, css/index-theme.css)
+   css/index-theme.css writes its colours as var(--ix-<role>, <Nuit colour>); only the wizard defines the tokens. Role
+   colours, status colours and the dark text on coloured keys keep their Nuit values. */
+html[data-theme] #setupScreen {
+  --ix-bg: var(--th-bg);
+  --ix-panel: var(--th-surface);
+  --ix-surface: var(--th-surface-2);
+  --ix-surface-2: var(--th-surface-3);
+  --ix-line: var(--th-line-strong);
+  --ix-text: var(--th-text);
+  --ix-muted: var(--th-muted);
+  --ix-accent: var(--th-accent);
+  background: var(--th-bg) !important;
+  color: var(--th-text);
+}
+html[data-theme] #setupScreen .su-steps span.on,
+html[data-theme] #setupScreen .setup-rotation-tabs button.active,
+html[data-theme] #setupScreen .first-rally-card .su-btn.sel {
+  border-color: var(--th-accent);
+  background: var(--th-accent);
+  color: var(--th-accent-ink);
+  box-shadow: none;
+}
+html[data-theme] #setupScreen .rotation-picker-grid button:not(.selected),
+html[data-theme] #setupScreen .libero-picker-button:not(.selected) {
+  color: var(--th-text);
+}
+html[data-theme] #setupScreen .libero-seat-name {
+  color: var(--th-text);
+}
+html[data-theme] #setupScreen .libero-seat small {
+  color: var(--th-muted);
+}
+html[data-theme] #setupScreen .roster-player {
+  background: var(--th-surface);
+  color: var(--th-text);
+}
+html[data-theme='carbon'] #setupScreen .roster-ball {
+  color: var(--th-bg);
 }

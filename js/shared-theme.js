@@ -9,8 +9,10 @@
   var THEMES = ['night', 'carbon', 'cement'],
     DEFAULT = 'night',
     KEY = window.VolleyDomain.STORAGE.theme,
-    // Browser UI color (status bar) per theme.
-    BAR_COLORS = { night: '#1e2a4a', carbon: '#0a0b0d', cement: '#dde1e6' };
+    // Browser UI color (status bar) per theme; Nuit keeps the colour each page declares.
+    BAR_COLORS = { carbon: '#0a0b0d', cement: '#dde1e6' },
+    barMeta = document.querySelector('meta[name="theme-color"]'),
+    NIGHT_BAR = barMeta ? barMeta.getAttribute('content') : null;
 
   function current() {
     var stored = window.VolleyDomain.readStored(KEY, null);
@@ -21,8 +23,7 @@
     var root = document.documentElement;
     if (id === DEFAULT) root.removeAttribute('data-theme');
     else root.setAttribute('data-theme', id);
-    var bar = document.querySelector('meta[name="theme-color"]');
-    if (bar) bar.setAttribute('content', BAR_COLORS[id]);
+    if (barMeta) barMeta.setAttribute('content', id === DEFAULT ? NIGHT_BAR : BAR_COLORS[id]);
   }
 
   function set(id) {

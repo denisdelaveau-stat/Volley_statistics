@@ -30,12 +30,11 @@
     var immersive = C.view === 'live-court' || C.view === 'player-focus';
     screen.classList.toggle('coach-empty-state', !!C.data.empty);
     screen.classList.toggle('coach-live-mode', immersive);
-    screen.querySelectorAll('[data-coach-tab]').forEach(function (b) {
-      if (b.dataset.coachTab === 'player-focus') b.hidden = C.view !== 'player-focus';
-      var active = b.dataset.coachTab === C.view || (C.view === 'detail' && b.dataset.coachTab === 'players');
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
+    screen.classList.toggle('coach-summary-mode', C.view === 'set-summary' || C.view === 'timeout');
+    // Tab bar from the coach's configuration (UI-COACH-CONFIG): « ⌂ », the configured tabs that can show something for
+    // the loaded data (« Temps mort » on the live match, « Fin de set » once a set is completed), then « PLUS ».
+    C.navMoreOpen = false;
+    P.renderNav();
     var lb = document.getElementById('coachLiveLabel');
     if (lb)
       lb.textContent = C.data.empty
@@ -58,9 +57,36 @@
       C.role = 'all';
       C.player = null;
       C.skill = 'summary';
+      C.attackPosition = null;
+      C.attackPlayer = null;
+      C.attackPeriod = 'set';
+      C.attackCursor = null;
+      C.attackRotation = null;
     }
     if (!C.data.rallies) C.data.rallies = buildRallies(C.data.match, C.data.events);
     updateShell();
+    if ((C.data.empty && C.view === 'set-summary') || ((C.data.empty || C.data.replay) && C.view === 'timeout'))
+      C.view = 'overview';
+    if (C.view === 'home') {
+      P.renderHome();
+      return;
+    }
+    if (C.view === 'config') {
+      P.renderConfig();
+      return;
+    }
+    if (C.view === 'insights') {
+      P.renderInsights();
+      return;
+    }
+    if (C.view === 'profiles') {
+      P.renderProfiles();
+      return;
+    }
+    if (C.view === 'analysis') {
+      P.renderAnalysis();
+      return;
+    }
     if (C.data.empty) {
       if (C.view === 'live-court') renderLiveCourt();
       else if (C.view === 'player-focus') renderEmptyPlayerFocus();
@@ -72,15 +98,18 @@
     else if (C.view === 'rotations') renderRotations();
     else if (C.view === 'players') renderPlayers();
     else if (C.view === 'player-focus') renderPlayerFocus();
+    else if (C.view === 'set-summary' || C.view === 'timeout') P.renderSetSummary();
+    else if (C.view === 'attack') P.renderAttack();
     else renderDetail();
   }
   function focusHeading() {
     setTimeout(function () {
       var h = content.querySelector('.coach-title');
-      if (h) h.focus();
+      if (h) h.focus({ preventScroll: true });
     }, 0);
   }
-  function openCoach() {
+  function openCoach(view) {
+    if (view !== 'set-summary') C.forceLive = false;
     C.data = load();
     if (!C.data.rallies) C.data.rallies = buildRallies(C.data.match, C.data.events);
     [
@@ -97,12 +126,38 @@
       if (el) el.hidden = true;
     });
     screen.hidden = false;
-    C.view = 'overview';
+    // The Coach View opens on its visual home screen (UI-COACH-HOME).
+    C.view = view || 'home';
+    render();
+    screen.scrollTop = 0;
+    focusHeading();
+  }
+  // End-of-set summary opened by the capture when a set ends (UI-COACH-SET-SUMMARY-01): the live match, the set
+  // that just ended; « Fermer » goes back to the capture screen.
+  function openSetSummary(setNo, origin) {
+    C.forceLive = origin === 'capture';
+    C.sourceToken = null;
+    C.summaryOrigin = origin || 'overview';
+    C.summarySet = setNo || null;
+    C.summaryCursor = null;
+    openCoach('set-summary');
+  }
+  function closeSummary() {
+    if (C.summaryOrigin === 'capture') {
+      C.forceLive = false;
+      C.sourceToken = null;
+      screen.hidden = true;
+      var nb = document.getElementById('nextSetBtn');
+      if (nb && !nb.hidden) nb.focus();
+      return;
+    }
+    C.view = C.summaryOrigin || 'overview';
     render();
     screen.scrollTop = 0;
     focusHeading();
   }
   function closeCoach() {
+    C.forceLive = false;
     screen.hidden = true;
     var target =
       document.getElementById(screen.dataset.returnScreen || 'insightsScreen') || document.getElementById('homeScreen');
@@ -144,20 +199,166 @@
     reader.readAsText(file);
   });
   var legacyCoach = document.getElementById('homeCoach');
-  if (legacyCoach) legacyCoach.addEventListener('click', openCoach);
+  if (legacyCoach)
+    legacyCoach.addEventListener('click', function () {
+      openCoach();
+    });
   document.getElementById('coachHome').addEventListener('click', closeCoach);
   window.VolleyCoach = { open: openCoach, close: closeCoach, render: render };
   screen.querySelector('.coach-nav').addEventListener('click', function (e) {
+    var more = e.target.closest('[data-coach-more]');
+    if (more) {
+      P.configClick(more);
+      return;
+    }
     var b = e.target.closest('[data-coach-tab]');
     if (!b) return;
+    C.navMoreOpen = false;
+    if ((b.dataset.coachTab === 'set-summary' || b.dataset.coachTab === 'timeout') && C.view !== b.dataset.coachTab) {
+      if (C.view !== 'set-summary' && C.view !== 'timeout') C.summaryOrigin = C.view === 'detail' ? 'players' : C.view;
+      C.summarySet = null;
+      C.summaryCursor = null;
+    }
+    if (C.view === 'home') C.homeScroll = screen.scrollTop;
     C.view = b.dataset.coachTab;
     render();
-    screen.scrollTop = 0;
+    // Back on the home screen, its previous scroll position is restored (UI-COACH-HOME-05).
+    screen.scrollTop = C.view === 'home' ? C.homeScroll || 0 : 0;
     focusHeading();
   });
   content.addEventListener('click', function (e) {
     var b = e.target.closest('button,[data-player]');
     if (!b) return;
+    // Configurator (UI-COACH-CONFIG): 'render' opens it, 'render-top' changes step or leaves, 'render-keep' keeps the
+    // scroll position while the coach ticks needs or moves tabs.
+    var config = (P.analysisClick && P.analysisClick(b)) || P.profilesClick(b) || P.configClick(b);
+    if (config === true) return;
+    if (config) {
+      var top = screen.scrollTop;
+      render();
+      screen.scrollTop = config === 'render-keep' ? top : 0;
+      if (config !== 'render-keep') focusHeading();
+      return;
+    }
+    if (b.dataset.summarySet) {
+      C.summarySet = +b.dataset.summarySet;
+      C.summaryCursor = null;
+      render();
+      var chipFocus = content.querySelector('[data-summary-set="' + C.summarySet + '"]');
+      if (chipFocus) chipFocus.focus();
+      return;
+    }
+    // « Ouvrir la vue » of an insight (UI-COACH-INSIGHTS): the page, on the rotation concerned for a rotation alert.
+    if (b.dataset.insightOpen) {
+      if (b.dataset.insightRotation) C.rotation = b.dataset.insightRotation;
+      if (b.dataset.insightOpen === 'timeout') {
+        C.summaryOrigin = 'insights';
+        C.summarySet = null;
+        C.summaryCursor = null;
+      }
+      C.view = b.dataset.insightOpen;
+      render();
+      screen.scrollTop = 0;
+      focusHeading();
+      return;
+    }
+    if (b.dataset.homeOpen) {
+      var target = b.dataset.homeOpen;
+      C.homeScroll = screen.scrollTop;
+      if (target === 'attack') {
+        C.attackPosition = null;
+        C.attackPlayer = null;
+        C.attackCursor = null;
+        C.attackRotation = null;
+      }
+      if (target === 'timeout' || target === 'set-summary') {
+        C.summaryOrigin = 'home';
+        C.summarySet = null;
+        C.summaryCursor = null;
+      }
+      C.view = target;
+      render();
+      screen.scrollTop = 0;
+      focusHeading();
+      return;
+    }
+    if (b.dataset.attackOpen !== undefined) {
+      C.attackPosition = null;
+      C.attackPlayer = null;
+      C.attackCursor = null;
+      C.attackRotation = null;
+      C.view = 'attack';
+      render();
+      screen.scrollTop = 0;
+      focusHeading();
+      return;
+    }
+    if (b.dataset.attackBack !== undefined) {
+      C.view = 'players';
+      render();
+      focusHeading();
+      return;
+    }
+    if (b.dataset.attackPos && !b.disabled) {
+      C.attackPosition = b.dataset.attackPos;
+      C.attackPlayer = null;
+      C.attackCursor = null;
+      C.attackRotation = null;
+      render();
+      return;
+    }
+    if (b.dataset.attackPlayer) {
+      C.attackPlayer = b.dataset.attackPlayer;
+      C.attackCursor = null;
+      C.attackRotation = null;
+      render();
+      return;
+    }
+    if (b.dataset.attackPeriod) {
+      C.attackPeriod = b.dataset.attackPeriod;
+      C.attackCursor = null;
+      render();
+      return;
+    }
+    if (b.dataset.attackRot) {
+      C.attackRotation = C.attackRotation === +b.dataset.attackRot ? null : +b.dataset.attackRot;
+      render();
+      var row = content.querySelector('[data-attack-rot="' + b.dataset.attackRot + '"]');
+      if (row) row.focus();
+      return;
+    }
+    if (b.dataset.timeoutRecord) {
+      if (P.recordTimeout(b.dataset.timeoutRecord)) {
+        C.summaryCursor = null;
+        render();
+        var undo = content.querySelector('[data-timeout-undo]');
+        if (undo) undo.focus();
+      }
+      return;
+    }
+    if (b.dataset.timeoutUndo !== undefined) {
+      if (P.undoTimeout()) {
+        C.summaryCursor = null;
+        render();
+      }
+      return;
+    }
+    if (b.dataset.summaryClose !== undefined) {
+      closeSummary();
+      return;
+    }
+    if (b.dataset.summaryNext !== undefined) {
+      closeSummary();
+      var nextBtn = document.getElementById('nextSetBtn');
+      if (nextBtn && !nextBtn.disabled) nextBtn.click();
+      return;
+    }
+    if (b.dataset.summaryReport !== undefined) {
+      var hub = window.VolleyMatchHub,
+        raw = (!C.forceLive && P.replayRaw()) || P.liveRaw();
+      if (hub && raw) hub.openReports(hub.summaryFrom(raw, 'live'));
+      return;
+    }
     if (b.dataset.livePlayer !== undefined) {
       C.player = b.dataset.livePlayer;
       C.focusOrigin = 'live-court';
@@ -318,6 +519,27 @@
       alert(msg);
     }
   });
+  content.addEventListener('input', function (e) {
+    if (e.target.matches && e.target.matches('[data-summary-scrub]')) P.summaryScrub(e.target.value);
+    if (e.target.matches && e.target.matches('[data-attack-scrub]')) P.attackScrub(e.target.value);
+    if (e.target.matches && e.target.matches('[data-config-search]')) {
+      C.configSearch = e.target.value;
+      var top = screen.scrollTop;
+      render();
+      screen.scrollTop = top;
+      var input = content.querySelector('[data-config-search]');
+      if (input) {
+        input.focus({ preventScroll: true });
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+    }
+  });
+  // A tap outside the « PLUS » menu closes it.
+  document.addEventListener('click', function (e) {
+    if (!C.navMoreOpen || (e.target.closest && e.target.closest('.cc-more'))) return;
+    C.navMoreOpen = false;
+    P.renderNav();
+  });
   content.addEventListener('keydown', function (e) {
     var r = e.target.closest && e.target.closest('tr[data-player]');
     if (r && (e.key === 'Enter' || e.key === ' ')) {
@@ -325,6 +547,21 @@
       C.player = +r.dataset.player;
       render();
     }
+  });
+  // Rotating the device re-renders LIVE COURT and PLAYER FOCUS: the "rotate the device" screen gives way to the
+  // court once the phone is in landscape, and the layout follows the new size.
+  var lastLandscapeGate = null,
+    resizeTimer = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      if (!screen.hidden && C.data) P.renderNav();
+      if (screen.hidden || (C.view !== 'live-court' && C.view !== 'player-focus')) return;
+      var gate = P.needsLandscape();
+      if (gate === lastLandscapeGate) return;
+      lastLandscapeGate = gate;
+      render();
+    }, 120);
   });
   window.addEventListener('popstate', function () {
     if (!screen.hidden && (C.view === 'detail' || C.view === 'player-focus')) {
@@ -341,5 +578,6 @@
     render: render,
     buildRallies: buildRallies,
     metrics: metrics,
+    openSetSummary: openSetSummary,
   };
 })();

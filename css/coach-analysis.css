@@ -1,0 +1,166 @@
+/* VolleyLive Coach View — « Analyse » (UI-COACH-INSIGHTS-ADVANCED): Rally DNA patterns, position compare, history of
+   the insights. Builds on the « Alertes » styles (css/coach-insights.css); colours from the Coach View variables. */
+.an-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+.an-tabs button,
+.an-controls .coach-period button {
+  min-height: 44px;
+}
+.an-pattern {
+  border-color: var(--coach-line);
+}
+.an-pattern.watch {
+  border-color: var(--coach-yellow);
+}
+.an-pattern.opportunity {
+  border-color: var(--coach-green);
+}
+.an-pattern h3 {
+  font-size: 16px;
+  line-height: 1.35;
+}
+.an-gap {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+}
+.an-gap.negative {
+  color: var(--coach-yellow);
+}
+.an-gap.positive {
+  color: var(--coach-green);
+}
+.an-details,
+.an-unavailable {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+.an-details li,
+.an-unavailable li {
+  padding: 8px 12px;
+  border: 1px solid var(--coach-line);
+  border-radius: 10px;
+}
+.an-details small {
+  margin-left: 6px;
+  font-weight: 800;
+  color: var(--coach-muted);
+}
+.an-unavailable li {
+  color: var(--coach-muted);
+  border-style: dashed;
+}
+.an-level {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 900;
+  border: 1px solid var(--coach-line);
+  color: var(--coach-muted);
+}
+.an-positions {
+  margin: 4px 0 12px;
+}
+.an-table-wrap {
+  overflow-x: auto;
+}
+.an-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.an-table th,
+.an-table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--coach-line);
+  text-align: right;
+  white-space: nowrap;
+}
+.an-table th[scope='row'],
+.an-table thead th:first-child {
+  text-align: left;
+}
+.an-table thead th {
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--coach-muted);
+}
+.an-table small {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--coach-muted);
+}
+.an-role {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--role-color, var(--coach-muted));
+}
+.an-role.role-oh {
+  background: var(--role-oh);
+}
+.an-role.role-mb {
+  background: var(--role-mb);
+}
+.an-role.role-opp {
+  background: var(--role-opp);
+}
+.an-role.role-setter {
+  background: var(--role-setter);
+}
+.an-role.role-libero {
+  background: var(--role-libero);
+}
+.an-trend {
+  font-weight: 900;
+}
+.an-trend.up {
+  color: var(--coach-green);
+}
+.an-trend.down {
+  color: var(--coach-red);
+}
+.an-trend.flat,
+.an-trend.none {
+  color: var(--coach-muted);
+}
+.an-sets {
+  display: grid;
+  gap: 12px;
+}
+.an-set h3 {
+  margin: 0 0 6px;
+}
+.an-set h4 {
+  margin: 10px 0 6px;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--coach-muted);
+}
+.an-empty {
+  margin: 4px 0;
+  font-size: 14px;
+  color: var(--coach-muted);
+}
+.an-home {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.35;
+}

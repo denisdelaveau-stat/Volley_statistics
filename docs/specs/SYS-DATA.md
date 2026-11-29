@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.7 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-11-28 |
+| Last review | 2026-11-29 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
 | Related specs | SYS-ARCH, SYS-JSON (exported and imported documents), DOM-MATCH, DOM-LINEUP, DOM-SUBS, DOM-LIBERO, UI-* |
 
@@ -66,6 +66,12 @@ the active match (Capture v1). Nothing is sent to a server.
 | `libraryFilter` = `vl.library.filter`, `librarySelectedId` = `vl.library.selectedId` | local | Match Library | Filter and selected row |
 | `analysisReplay` = `volleyAnalysis.replay.v1`, `analysisReplaySource` = `volleyAnalysis.replay.source.v1` | session | Match Library, Coach View | Document opened in the Coach View and its file name |
 | `analysisUnloaded` = `volleyAnalysis.unloaded.v1` | session | Coach View | `1` when the coach unloaded the data |
+| `coachViewProfile` = `volleyLive.coachView.v1` | local | Coach View configurator | Configuration of the Coach View tab bar: `{schemaVersion: 1, revision, needs, excluded, includedManual, layoutMode, order, updatedAt}` (UI-COACH-CONFIG-21) |
+| `coachProfiles` = `volleyLive.coachProfiles.v1` | local | Coach View profiles | `{schemaVersion: 1, activeId, defaultId, profiles: [...]}` (UI-COACH-PROFILES §6); replaces `coachViewProfile`, migrated then removed |
+| `coachInsightsLog` = `volleyLive.coachInsightsLog.v1` | local | Coach View « Analyse » | Insights of the live match per set with the algorithm version, 20 latest matches (UI-COACH-INSIGHTS-ADVANCED §6) |
+| `coachSession` = `volleyLive.coachSession.v1` | session | Coach View profiles | `{started: true, config?}`: session started (default profile applied) and the session change |
+| `captureTimeouts` = `volleyCapture.timeouts.v1` | local | Coach View « Temps mort » | `{matchId, timeouts: [{set, team: "US" or "OPP", afterRally, scoreA, scoreB, at}]}`; ignored for another match (UI-COACH-SET-SUMMARY-27) |
+| `setSummaryShown` = `volleyLive.setSummaryShown.v1` | session | capture | `<match id>:<set>` of the last end-of-set card opened automatically (UI-COACH-SET-SUMMARY-01) |
 | `spectatorArchive` = `volleySpectator.archive.v1`, `spectatorArchiveName` = `volleySpectator.archiveName.v1` | local | Match Library | Document shown by the Spectator View and its name |
 | `spectatorTimelineOrder` = `volleySpectator.timeline.order`, `spectatorTimelineWindow` = `volleySpectator.timeline.window` | local | Spectator View | Timeline order and number of rallies shown |
 | `language` = `volleyLive.language.v1` | local | Settings | `fr` or `en` (SYS-I18N) |
@@ -145,3 +151,8 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.0 | 2026-11-27 | First version; replaces the "Storage" section of `docs/ARCHITECTURE.md` and the storage parts of the former interface specs. |
 | 1.1 | 2026-11-28 | Adds the `theme` key (`volleyLive.theme.v1`). |
 | 1.2 | 2026-11-28 | Adds the `spectatorSound` key (`volleylive.spectator.soundEnabled`). |
+| 1.3 | 2026-11-29 | Adds the `setSummaryShown` key (`volleyLive.setSummaryShown.v1`). |
+| 1.4 | 2026-11-29 | Adds the `captureTimeouts` key (`volleyCapture.timeouts.v1`). |
+| 1.5 | 2026-11-29 | Adds the `coachViewProfile` key (`volleyLive.coachView.v1`). |
+| 1.6 | 2026-11-29 | Adds the `coachProfiles` and `coachSession` keys; `coachViewProfile` is migrated into a profile then removed. |
+| 1.7 | 2026-11-29 | Adds the `coachInsightsLog` key (UI-COACH-INSIGHTS-ADVANCED). |

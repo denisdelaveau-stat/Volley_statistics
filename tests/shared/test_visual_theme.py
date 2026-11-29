@@ -34,9 +34,10 @@ def test_theme_css_preserves_orange_courts_and_coloured_actions():
     css = compact_css((root / 'index.html').read_text(encoding='utf-8') + ''.join(
         p.read_text(encoding='utf-8') for p in sorted((root / 'css').glob('index-*.css'))))
     for snippet in (
-        '#setupScreen .su-card{background:rgba(10,43,75,.9)',
-        '#setupScreen .rotation-picker{background:#102f50',
-        '#setupScreen .su-card input[type=text],#setupScreen .su-select{background:#123b60',
+        # Nuit colours, kept as the fallback of the theme tokens (SYS-DESIGN-09).
+        '#setupScreen .su-card{background:var(--ix-surface,rgba(10,43,75,.9))',
+        '#setupScreen .rotation-picker{background:var(--ix-surface,#102f50)',
+        '#setupScreen .su-card input[type=text],#setupScreen .su-select{background:var(--ix-surface-2,#123b60)',
         '.roster-court{position:relative',
         '.setup-orange-court{position:relative',
     ):
