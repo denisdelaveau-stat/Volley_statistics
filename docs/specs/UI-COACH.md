@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH` |
 | Status | Current |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `coach.js` (`window.VolleyCoach`), `js/coach-core.js` (data loading, rally model, shared cards, empty states), `js/coach-overview.js`, `coach.css`, `index.html` (`#coachScreen`) |
@@ -33,9 +33,9 @@ player performance. This spec covers its shell, its data source and the overview
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-01` | The Coach View opens from the Match Library (« Vue coach », double-click or Enter on a row); « ← ACCUEIL » closes it and returns to the screen that opened it (Match Library by default), focus on its entry control. | UI-LIBRARY-09 |
-| `UI-COACH-02` | Tabs: « Vue coach » (overview), « LIVE COURT », « Équipe » (rotations), « Joueurs », « Fin de set » (visible once a set is completed, UI-COACH-SET-SUMMARY) and « PLAYER FOCUS », the last one visible only while a player is focused; LIVE COURT, PLAYER FOCUS and « Fin de set » are full-screen views. | Product |
+| `UI-COACH-02` | Tabs: « Vue coach » (overview), « LIVE COURT », « Équipe » (rotations), « Joueurs », « Temps mort » (live match only), « Fin de set » (visible once a set is completed, UI-COACH-SET-SUMMARY) and « PLAYER FOCUS », the last one visible only while a player is focused; LIVE COURT, PLAYER FOCUS, « Temps mort » and « Fin de set » are full-screen views. | Product |
 | `UI-COACH-03` | The header shows the source: « AUCUN MATCH », « REPLAY · MATCH », « V2.1 · MATCH » or « LIVE · MATCH ». | Product |
-| `UI-COACH-04` | Nothing in the Coach View writes the active match. | SYS-ARCH-07 |
+| `UI-COACH-04` | Nothing in the Coach View writes the active match, except the timeouts recorded from the « Temps mort » card, kept in a key of their own (UI-COACH-SET-SUMMARY-26, -27). | SYS-ARCH-07 |
 
 ### 4.2 Data source
 
@@ -98,3 +98,4 @@ targets at least 44 px. Texts: `coach.*` keys.
 |---|---|---|
 | 1.0 | 2026-11-28 | First version; replaces `docs/VolleyLive_Coach_View_Specification.md` (shell, data) and the overview part of `docs/Volley_Live_Live_Statistics_UI_Specification_v1.1.md`. |
 | 1.1 | 2026-11-29 | Adds the « Fin de set » tab (UI-COACH-02, UI-COACH-SET-SUMMARY). |
+| 1.2 | 2026-11-29 | Adds the « Temps mort » tab (UI-COACH-02); the Coach View records timeouts (UI-COACH-04). |

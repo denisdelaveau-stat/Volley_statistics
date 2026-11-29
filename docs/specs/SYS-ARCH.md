@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-ARCH` |
 | Status | Current |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `index.html`, `spectator.html`, `js/`, `statistics/adapter.js`, `eslint.config.js` (global namespaces) |
@@ -45,7 +45,7 @@ and the rules every module follows. A developer reads this first.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `SYS-ARCH-07` | Only the New Match wizard and the capture write the active match; the Match Library, Coach View, Spectator View and reports read a document and never modify the active match. | Write / read separation |
+| `SYS-ARCH-07` | Only the New Match wizard and the capture write the active match; the Match Library, Coach View, Spectator View and reports read a document and never modify the active match. The one exception: the Coach View records the timeouts of the live match, in a key of their own (`volleyCapture.timeouts.v1`, UI-COACH-SET-SUMMARY-27). | Write / read separation |
 | `SYS-ARCH-08` | Score, sets, service, rotation, libero, statistics and reports are rebuilt from the recorded events; no derived value is the source of another. The chart data (`volleyCapture.chartData.v1`) and the per-event snapshots (rotation, scores) are caches written with the events. | Event sourcing |
 | `SYS-ARCH-09` | The volleyball rules live in pure modules without DOM access (`VolleySets`, `VolleyRotation`, `VolleySubstitutions`, `VolleyDomain.lineup`), shared by every screen and unit-tested in Node. | Single source of truth |
 | `SYS-ARCH-10` | `statistics/adapter.js` is the boundary for match documents (validation, Capture v1 migration, Coach and Spectator data); it also runs in Node, so it keeps its own copy of the rotation and line-up rules, kept identical by a consistency test. | SYS-JSON, DOM-ROTATION-08 |
@@ -135,3 +135,4 @@ parsed (SYS-I18N). Accessibility rules are specified per screen (UI-*) and globa
 |---|---|---|
 | 1.0 | 2026-11-27 | First version; replaces the module map and contracts of `docs/ARCHITECTURE.md` (now a pointer to this folder). |
 | 1.1 | 2026-11-29 | Load order: adds `js/coach-set-summary-model.js` and `js/coach-set-summary.js` (UI-COACH-SET-SUMMARY). |
+| 1.2 | 2026-11-29 | SYS-ARCH-07: the Coach View records the timeouts of the live match. |

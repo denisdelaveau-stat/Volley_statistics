@@ -28,6 +28,7 @@
     language: 'volleyLive.language.v1',
     theme: 'volleyLive.theme.v1',
     setSummaryShown: 'volleyLive.setSummaryShown.v1',
+    captureTimeouts: 'volleyCapture.timeouts.v1',
   });
 
   // Role labels used by the capture screens (the Coach View has its own French labels).
@@ -110,6 +111,38 @@
     }
   }
 
+  // Timeouts of the live match (UI-COACH-SET-SUMMARY-25 to -28): { matchId, timeouts: [{ set, team: 'US' | 'OPP',
+  // afterRally, scoreA, scoreB, at }] }. A key of its own: the capture rewrites the whole match object it holds in
+  // memory, so a field written there by the Coach View would be lost. Timeouts of another match are ignored.
+  function readTimeouts(matchId, storage) {
+    var stored = readStored(STORAGE.captureTimeouts, null, storage);
+    if (!stored || !matchId || stored.matchId !== matchId || !Array.isArray(stored.timeouts)) return [];
+    return stored.timeouts.slice();
+  }
+  function writeTimeouts(matchId, list, storage) {
+    (storage || window.localStorage).setItem(
+      STORAGE.captureTimeouts,
+      JSON.stringify({ matchId: matchId, timeouts: list })
+    );
+  }
+  function addTimeout(matchId, entry, storage) {
+    var list = readTimeouts(matchId, storage);
+    list.push(entry);
+    writeTimeouts(matchId, list, storage);
+    return list;
+  }
+  // Removes the last timeout of a set (a timeout recorded by mistake).
+  function removeLastTimeout(matchId, setNo, storage) {
+    var list = readTimeouts(matchId, storage);
+    for (var i = list.length - 1; i >= 0; i--)
+      if (+list[i].set === +setNo) {
+        list.splice(i, 1);
+        writeTimeouts(matchId, list, storage);
+        break;
+      }
+    return list;
+  }
+
   window.VolleyDomain = Object.freeze({
     STORAGE: STORAGE,
     readStored: readStored,
@@ -121,5 +154,6 @@
       rotationFromRoles: rotationFromRoles,
       forSet: lineupForSet,
     }),
+    timeouts: Object.freeze({ read: readTimeouts, add: addTimeout, removeLast: removeLastTimeout }),
   });
 })();

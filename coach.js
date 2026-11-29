@@ -31,10 +31,12 @@
       hasSummary = !C.data.empty && P.completedSets && P.completedSets().length > 0;
     screen.classList.toggle('coach-empty-state', !!C.data.empty);
     screen.classList.toggle('coach-live-mode', immersive);
-    screen.classList.toggle('coach-summary-mode', C.view === 'set-summary');
+    screen.classList.toggle('coach-summary-mode', C.view === 'set-summary' || C.view === 'timeout');
     screen.querySelectorAll('[data-coach-tab]').forEach(function (b) {
       if (b.dataset.coachTab === 'player-focus') b.hidden = C.view !== 'player-focus';
       if (b.dataset.coachTab === 'set-summary') b.hidden = !hasSummary;
+      // « Temps mort »: the live match only (UI-COACH-SET-SUMMARY-25).
+      if (b.dataset.coachTab === 'timeout') b.hidden = !!(C.data.empty || C.data.replay);
       var active = b.dataset.coachTab === C.view || (C.view === 'detail' && b.dataset.coachTab === 'players');
       b.classList.toggle('active', active);
       b.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -64,7 +66,8 @@
     }
     if (!C.data.rallies) C.data.rallies = buildRallies(C.data.match, C.data.events);
     updateShell();
-    if (C.data.empty && C.view === 'set-summary') C.view = 'overview';
+    if ((C.data.empty && C.view === 'set-summary') || ((C.data.empty || C.data.replay) && C.view === 'timeout'))
+      C.view = 'overview';
     if (C.data.empty) {
       if (C.view === 'live-court') renderLiveCourt();
       else if (C.view === 'player-focus') renderEmptyPlayerFocus();
@@ -76,7 +79,7 @@
     else if (C.view === 'rotations') renderRotations();
     else if (C.view === 'players') renderPlayers();
     else if (C.view === 'player-focus') renderPlayerFocus();
-    else if (C.view === 'set-summary') P.renderSetSummary();
+    else if (C.view === 'set-summary' || C.view === 'timeout') P.renderSetSummary();
     else renderDetail();
   }
   function focusHeading() {
@@ -184,8 +187,8 @@
   screen.querySelector('.coach-nav').addEventListener('click', function (e) {
     var b = e.target.closest('[data-coach-tab]');
     if (!b) return;
-    if (b.dataset.coachTab === 'set-summary' && C.view !== 'set-summary') {
-      C.summaryOrigin = C.view === 'detail' ? 'players' : C.view;
+    if ((b.dataset.coachTab === 'set-summary' || b.dataset.coachTab === 'timeout') && C.view !== b.dataset.coachTab) {
+      if (C.view !== 'set-summary' && C.view !== 'timeout') C.summaryOrigin = C.view === 'detail' ? 'players' : C.view;
       C.summarySet = null;
       C.summaryCursor = null;
     }
@@ -203,6 +206,22 @@
       render();
       var chipFocus = content.querySelector('[data-summary-set="' + C.summarySet + '"]');
       if (chipFocus) chipFocus.focus();
+      return;
+    }
+    if (b.dataset.timeoutRecord) {
+      if (P.recordTimeout(b.dataset.timeoutRecord)) {
+        C.summaryCursor = null;
+        render();
+        var undo = content.querySelector('[data-timeout-undo]');
+        if (undo) undo.focus();
+      }
+      return;
+    }
+    if (b.dataset.timeoutUndo !== undefined) {
+      if (P.undoTimeout()) {
+        C.summaryCursor = null;
+        render();
+      }
       return;
     }
     if (b.dataset.summaryClose !== undefined) {

@@ -158,3 +158,71 @@ def test_set_summary_tab_is_hidden_without_a_completed_set(browser):
     page.wait_for_timeout(100)
     assert not page.locator('[data-coach-tab="set-summary"]').is_visible()
     page.close()
+
+
+def test_timeout_card_is_the_set_card_on_the_current_set_and_records_timeouts(browser):
+    """« Temps mort »: the same card on the set being played; TM nous / TM A record timeouts (two per set), the last one
+    can be undone, and the end-of-set card then shows the counts and the marks."""
+    set2 = [i for i, e in enumerate(V1["events"]) if e["set"] == 2]
+    cut = set2[0] + 12
+    page = browser.new_page(viewport={"width": 1180, "height": 820})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(APP_URI)
+    page.evaluate(
+        "([m, ev]) => { localStorage.clear(); sessionStorage.clear();"
+        " localStorage.setItem('volleyCapture.match.v1', JSON.stringify(m));"
+        " localStorage.setItem('volleyCapture.events.v1', JSON.stringify(ev));"
+        " sessionStorage.setItem('volleyCapture.stage', 'capture'); }",
+        [V1["match"], V1["events"][:cut]],
+    )
+    page.reload()
+    page.wait_for_timeout(200)
+    page.evaluate("window.VolleyCoach.open()")
+    page.wait_for_timeout(100)
+    page.locator('[data-coach-tab="timeout"]').click()
+    page.wait_for_timeout(100)
+    assert page.locator(".ss-view .coach-title").inner_text() == "Temps mort."
+    assert page.locator(".coach-subtitle").first.inner_text().startswith("Set 2 en cours · ")
+    assert "SET EN COURS" in page.locator(".ss-result").inner_text()
+    assert page.locator("[data-summary-set]").count() == 0
+    assert "TM : non saisis" in page.locator(".ss-meta").inner_text()
+    us = page.locator('[data-timeout-record="US"]')
+    opp = page.locator('[data-timeout-record="OPP"]')
+    us.click()
+    assert "TM : NOUS 1/2 · A 0/2" in page.locator(".ss-meta").inner_text()
+    assert page.locator(".ss-timeout.us").count() == 1
+    opp.click()
+    us.click()
+    assert page.locator('[data-timeout-record="US"]').is_disabled()
+    assert "TM : NOUS 2/2 · A 1/2" in page.locator(".ss-meta").inner_text()
+    page.locator("[data-timeout-undo]").click()
+    assert "TM : NOUS 1/2 · A 1/2" in page.locator(".ss-meta").inner_text()
+    stored = page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.timeouts.v1'))")
+    assert stored["matchId"] == V1["match"]["id"]
+    assert [(x["set"], x["team"]) for x in stored["timeouts"]] == [(2, "US"), (2, "OPP")]
+    # « Retour » goes back to the Coach View tab.
+    page.locator(".ss-top [data-summary-close]").click()
+    assert page.locator('[data-coach-tab="overview"]').get_attribute("aria-selected") == "true"
+    page.evaluate("window.VolleyCoach.close()")
+    # The match file carries the timeouts.
+    saved = page.evaluate("window.VolleyMatchHub.archiveCurrent()")
+    assert len(saved["timeouts"]) == 2
+    # Finish the set: the end-of-set card shows the recorded timeouts.
+    for e in V1["events"][cut:]:
+        page.evaluate("([p, a, r]) => window.VolleyCapture.commit(p, a, r)", [e["player"], e["action"], e["result"]])
+    page.wait_for_timeout(300)
+    assert page.locator(".ss-view .coach-title").inner_text() == "Fin de set 2."
+    assert "TM : NOUS 1/2 · A 1/2" in page.locator(".ss-meta").inner_text()
+    assert page.locator(".ss-timeout").count() == 2
+    assert page.locator("[data-ss-detail]").inner_text().startswith("Rally 12 · ")
+    assert errors == []
+    page.close()
+
+
+def test_timeout_tab_is_hidden_on_a_replay(browser):
+    page, errors = open_replay(browser, {"width": 1180, "height": 820})
+    assert not page.locator('[data-coach-tab="timeout"]').is_visible()
+    assert page.locator('[data-coach-tab="set-summary"]').is_visible()
+    assert errors == []
+    page.close()

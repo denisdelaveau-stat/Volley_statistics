@@ -233,6 +233,7 @@
       match: match,
       events: storageGet(KE, []),
       chartData: storageGet(KD, []),
+      timeouts: window.VolleyDomain.timeouts.read(match.id),
     };
   }
   function summaryFrom(raw, sourceName, meta) {
