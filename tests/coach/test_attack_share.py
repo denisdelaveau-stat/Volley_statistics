@@ -36,13 +36,24 @@ def test_attack_share_view_values_period_rotations_and_chart(browser):
     assert page.locator('[data-attack-pos="opp"]').get_attribute("aria-pressed") == "true"
     assert page.locator('[data-attack-pos="setter"]').is_disabled()
     assert page.locator(".at-name").inner_text().startswith("#11 TRISTAN")
-    # Set 2 (current set): 8 of the 16 team attacks while #11 was on court; 4 kills, 4 errors.
+    # Set 2 (current set): 8 of the 16 team attacks while #11 was on court; 4 points, 4 errors.
     kpis = page.locator(".at-kpis").inner_text()
     assert "50 %" in kpis and "8 / 16 attaques de l’équipe" in kpis
-    assert "0 %" in kpis and "4 kills · 4 fautes · 0 bloqués sur 8 tentatives" in kpis
+    assert "0 %" in kpis and "4 points · 4 fautes · 0 bloqués sur 8 tentatives" in kpis
     assert "Petit échantillon" in page.locator(".at-recent").inner_text()
+    # Score line: set 2 is over, the sets read 1–1 (as on the end-of-set card).
+    assert "Sets 1–1" in page.locator(".at-score-sub").inner_text()
+    # Reference of the other attackers, after reception / transition, observation on both values.
+    assert page.locator(".at-reference").inner_text().startswith("Autres attaquants : ")
+    assert [r.inner_text().split("\t")[0] for r in page.locator(".at-split tbody th").all()] == [
+        "Après réception",
+        "Transition",
+    ]
+    assert " · efficacité récente " in page.locator(".at-observation strong").inner_text()
     # Match period: every set.
     page.locator('[data-attack-period="match"]').click()
+    assert page.locator(".at-split").count() == 2  # « Par set » with the Match period
+    assert page.locator(".at-rot.small").count() >= 1
     kpis = page.locator(".at-kpis").inner_text()
     assert "52 %" in kpis and "16 / 31" in kpis and "+25 %" in kpis
     # Rotation rows P1 to P6 in order, bars without percentage text, one live row, details on tap.

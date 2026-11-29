@@ -46,7 +46,7 @@
           onCourt: (r.onCourt || []).map(String),
           scoreUs: r.scoreA,
           scoreOpp: r.scoreB,
-          attacks: A.attacksOf(r.actions),
+          attacks: A.attacksOf(r.actions, r.serving === 'B'),
         };
       });
   }
@@ -199,9 +199,66 @@
       A.pctText(o.efficiency, true) +
       '</div><p>' +
       esc(t('attackShare.effSub', { k: o.kills, e: o.errors, b: o.blocked, n: o.attempts })) +
+      '</p><p class="at-reference">' +
+      esc(
+        t('attackShare.reference', {
+          others: A.pctText(o.othersEfficiency, true),
+          n: o.others,
+          team: A.pctText(o.teamEfficiency, true),
+        })
+      ) +
       '</p></article><p class="at-note">' +
       esc(t('attackShare.whileOnCourt')) +
       '</p></section>'
+    );
+  }
+  function splitRow(label, x) {
+    return (
+      '<tr><th scope="row">' +
+      esc(label) +
+      '</th><td>' +
+      x.attempts +
+      ' / ' +
+      x.team +
+      '</td><td class="share">' +
+      A.pctText(x.share) +
+      '</td><td class="eff">' +
+      A.pctText(x.efficiency, true) +
+      '</td><td class="ref">' +
+      A.pctText(x.othersEfficiency, true) +
+      '</td></tr>'
+    );
+  }
+  function splitTable(title, rows) {
+    return (
+      '<section class="coach-card at-split"><h3>' +
+      esc(title) +
+      '</h3><table><thead><tr><th></th><th scope="col">' +
+      esc(t('attackShare.colCounts')) +
+      '</th><th scope="col">' +
+      esc(t('attackShare.share')) +
+      '</th><th scope="col">' +
+      esc(t('attackShare.efficiency')) +
+      '</th><th scope="col">' +
+      esc(t('attackShare.colOthers')) +
+      '</th></tr></thead><tbody>' +
+      rows.join('') +
+      '</tbody></table></section>'
+    );
+  }
+  function phaseTable(m) {
+    return splitTable(t('attackShare.phaseTitle'), [
+      splitRow(t('attackShare.phaseSideOut'), m.byPhase.sideOut),
+      splitRow(t('attackShare.phaseTransition'), m.byPhase.transition),
+    ]);
+  }
+  function setTable(m) {
+    if (C.attackPeriod !== 'match' || m.bySet.length < 2) return '';
+    return splitTable(
+      t('attackShare.setsTitle'),
+      m.bySet.map(function (x) {
+        return splitRow(t('attackShare.setRow', { set: x.set }), x);
+      })
     );
   }
   function recentStrip(m) {
@@ -279,6 +336,7 @@
           return (
             '<button type="button" class="at-rot' +
             (live ? ' live' : '') +
+            (x.small ? ' small' : '') +
             (C.attackRotation === x.rotation ? ' open' : '') +
             '" data-attack-rot="' +
             x.rotation +
@@ -290,6 +348,7 @@
             x.attempts +
             ' / ' +
             x.team +
+            (x.small ? ' <abbr title="' + esc(t('attackShare.smallSample')) + '">⚠</abbr>' : '') +
             '</span>' +
             shareBar(x) +
             effBar(x) +
@@ -557,15 +616,22 @@
     );
   }
   function observationCard(m) {
-    var key = m.observation.key,
-      text = {
-        stableLower: t('attackShare.obsStableLower'),
-        stableHigher: t('attackShare.obsStableHigher'),
-        stable: t('attackShare.obsStable'),
-        shareHigher: t('attackShare.obsShareHigher'),
-        shareLower: t('attackShare.obsShareLower'),
-        none: t('attackShare.obsNone'),
-      }[key];
+    var o = m.observation,
+      key = o.key,
+      text =
+        key === 'none'
+          ? t('attackShare.obsNone')
+          : {
+              stable: t('attackShare.obsShareStable'),
+              higher: t('attackShare.obsShareHigher'),
+              lower: t('attackShare.obsShareLower'),
+            }[o.share] +
+            ' · ' +
+            {
+              stable: t('attackShare.obsEffStable'),
+              higher: t('attackShare.obsEffHigher'),
+              lower: t('attackShare.obsEffLower'),
+            }[o.efficiency];
     return (
       '<section class="coach-card at-observation"><strong>' +
       esc(text) +
@@ -604,6 +670,8 @@
     h +=
       identity(list, player, m) +
       kpis(m) +
+      phaseTable(m) +
+      setTable(m) +
       recentStrip(m) +
       rotationTable(m) +
       chartCard(m) +

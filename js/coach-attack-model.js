@@ -3,7 +3,7 @@
 
    Input rally (one per rally, in order):
      { set, number (rally number in the set), rotation: 1..6 or null, onCourt: [playerId], scoreUs, scoreOpp,
-       attacks: [{ playerId, outcome: 'KILL' | 'ERROR' | 'BLOCKED' | 'IN_PLAY' }] } */
+       attacks: [{ playerId, outcome: 'KILL' | 'ERROR' | 'BLOCKED' | 'IN_PLAY', phase: 'SIDE_OUT' | 'TRANSITION' }] } */
 (function () {
   'use strict';
   var CONFIG = {
@@ -12,16 +12,24 @@
     stableShare: 5, // share difference within ±5 points = stable
     efficiencyGap: 10, // efficiency difference over 10 points
     lastAttacks: 5,
+    rotationSample: 3, // a rotation row under 3 attempts is shown as a small sample
   };
 
   function rate(n, d) {
     return d ? n / d : null;
   }
+  function net(outcome) {
+    return outcome === 'KILL' ? 1 : outcome === 'ERROR' || outcome === 'BLOCKED' ? -1 : 0;
+  }
+  // Counts of the player and of the team on the same attacks; « others » = the team without the player, the reference
+  // the efficiency is read against (spec -22).
   function tally(list, playerId) {
-    var t = { team: 0, attempts: 0, kills: 0, errors: 0, blocked: 0, inPlay: 0 };
+    var t = { team: 0, attempts: 0, kills: 0, errors: 0, blocked: 0, inPlay: 0, teamNet: 0, net: 0 };
     list.forEach(function (a) {
       t.team++;
+      t.teamNet += net(a.outcome);
       if (a.playerId !== playerId) return;
+      t.net += net(a.outcome);
       t.attempts++;
       if (a.outcome === 'KILL') t.kills++;
       else if (a.outcome === 'ERROR') t.errors++;
@@ -30,24 +38,27 @@
     });
     t.share = rate(t.attempts, t.team);
     t.efficiency = rate(t.kills - t.errors - t.blocked, t.attempts);
+    t.teamEfficiency = rate(t.teamNet, t.team);
+    t.others = t.team - t.attempts;
+    t.othersEfficiency = rate(t.teamNet - t.net, t.others);
     return t;
   }
   function onCourt(r, playerId) {
     return !r.onCourt || r.onCourt.indexOf(playerId) >= 0;
   }
 
-  // Observation (spec -15): measured differences only, null when a value is missing.
+  // Observation (spec -15): measured differences only, both the share and the efficiency; none until the window is
+  // full or when a value is missing.
   function observation(overall, recent, cfg) {
     if (!recent || recent.attempts === 0 || overall.share == null || recent.share == null) return { key: 'none' };
     if (recent.team < cfg.recentAttacks) return { key: 'none' };
     var ds = (recent.share - overall.share) * 100,
       de = recent.efficiency == null || overall.efficiency == null ? 0 : (recent.efficiency - overall.efficiency) * 100;
-    if (Math.abs(ds) <= cfg.stableShare) {
-      if (de < -cfg.efficiencyGap) return { key: 'stableLower' };
-      if (de > cfg.efficiencyGap) return { key: 'stableHigher' };
-      return { key: 'stable' };
-    }
-    return { key: ds > 0 ? 'shareHigher' : 'shareLower' };
+    return {
+      key: 'compare',
+      share: Math.abs(ds) <= cfg.stableShare ? 'stable' : ds > 0 ? 'higher' : 'lower',
+      efficiency: Math.abs(de) <= cfg.efficiencyGap ? 'stable' : de > 0 ? 'higher' : 'lower',
+    };
   }
 
   /* input: { rallies, playerId, config } — rallies already limited to the period (set or match). */
@@ -65,7 +76,14 @@
       var on = onCourt(r, id),
         attacks = on ? r.attacks || [] : [];
       attacks.forEach(function (a) {
-        eligible.push({ playerId: a.playerId, outcome: a.outcome, rally: i + 1, rotation: r.rotation });
+        eligible.push({
+          playerId: a.playerId,
+          outcome: a.outcome,
+          phase: a.phase,
+          set: r.set,
+          rally: i + 1,
+          rotation: r.rotation,
+        });
         cum.team++;
         if (a.playerId === id) {
           cum.attempts++;
@@ -112,6 +130,36 @@
           )
         )
       );
+    byRotation.forEach(function (x) {
+      x.small = x.attempts < cfg.rotationSample;
+    });
+    // Side-out (first attack after our reception) and transition (every other attack), spec -24.
+    var byPhase = {
+      sideOut: tally(
+        eligible.filter(function (a) {
+          return a.phase === 'SIDE_OUT';
+        }),
+        id
+      ),
+      transition: tally(
+        eligible.filter(function (a) {
+          return a.phase !== 'SIDE_OUT';
+        }),
+        id
+      ),
+    };
+    // Per set, for the Match period (spec -25).
+    var bySet = sets.map(function (s) {
+      return Object.assign(
+        { set: s.set },
+        tally(
+          eligible.filter(function (a) {
+            return a.set === s.set;
+          }),
+          id
+        )
+      );
+    });
     var unknown = eligible.filter(function (a) {
       return !(a.rotation >= 1 && a.rotation <= 6);
     });
@@ -125,6 +173,8 @@
       overall: overall,
       recent: recent,
       byRotation: byRotation,
+      byPhase: byPhase,
+      bySet: bySet,
       unknownRotation: unknown.length ? tally(unknown, id) : null,
       series: series,
       spans: spans,
@@ -137,8 +187,9 @@
   }
 
   // Attacks of a rally from its actions: our attacks, Point = KILL, Error = ERROR, Continue = IN_PLAY; an attack of
-  // ours directly followed by a block point of A is BLOCKED (spec -18).
-  function attacksOf(actions) {
+  // ours directly followed by a block point of A is BLOCKED (spec -18). When A served (`received`), our first attack
+  // is a side-out attack, every other one a transition attack.
+  function attacksOf(actions, received) {
     var out = [];
     (actions || []).forEach(function (e, i) {
       if (!e || e.player === 'A' || e.player === 'T' || e.action !== 'attack') return;
@@ -146,7 +197,11 @@
         outcome = e.result === 'point' ? 'KILL' : e.result === 'error' ? 'ERROR' : 'IN_PLAY';
       if (outcome === 'IN_PLAY' && next && next.player === 'A' && next.action === 'block' && next.result === 'point')
         outcome = 'BLOCKED';
-      out.push({ playerId: String(e.player), outcome: outcome });
+      out.push({
+        playerId: String(e.player),
+        outcome: outcome,
+        phase: received && !out.length ? 'SIDE_OUT' : 'TRANSITION',
+      });
     });
     return out;
   }

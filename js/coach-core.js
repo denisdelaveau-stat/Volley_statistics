@@ -295,6 +295,26 @@
                 .concat([current])
             )
           : current - 1;
+    // Sets won count completed sets only, the current one included once it is over (DOM-MATCH): a set just ended
+    // reads « SETS 1–1 », not « 1–0 », as on the end-of-set card.
+    var Sets = window.VolleySets,
+      events = (C.data && C.data.events) || [];
+    if (Sets && Sets.winner && events.length) {
+      var lastSet = Math.max.apply(
+        null,
+        rallies
+          .map(function (r) {
+            return r.set;
+          })
+          .concat([current])
+      );
+      for (var n = 1; n <= lastSet; n++) {
+        var w = Sets.winner(match, events, n);
+        if (w === 'team1') wonA++;
+        else if (w === 'team2') wonB++;
+      }
+      return { a: wonA, b: wonB };
+    }
     for (var s = 1; s <= max; s++) {
       var rr = rallies.filter(function (r) {
           return r.set === s;

@@ -443,3 +443,54 @@ html[data-theme='cement'] .at-tokens li:not(.inplay):not(.none) {
     gap: 8px;
   }
 }
+
+/* Reference, side-out / transition and per-set tables, small rotation samples (UI-COACH-OPP-22 to -25) */
+.at-reference {
+  margin-top: 6px !important;
+  padding-top: 6px;
+  border-top: 1px solid var(--coach-line);
+  font-weight: 800;
+  color: var(--coach-text) !important;
+}
+.at-split {
+  margin-top: 12px;
+}
+.at-split table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.at-split th,
+.at-split td {
+  padding: 8px 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--coach-line) 45%, transparent);
+  text-align: right;
+}
+.at-split th:first-child {
+  text-align: left;
+}
+.at-split thead th {
+  font-size: 11px;
+  color: var(--coach-muted);
+}
+.at-split td.share {
+  font-weight: 900;
+  color: var(--role-opp);
+}
+.at-split td.eff {
+  font-weight: 900;
+  color: var(--coach-green);
+}
+.at-split td.ref {
+  color: var(--coach-muted);
+}
+.at-rot.small .at-track {
+  opacity: 0.4;
+}
+.at-rot.small abbr {
+  margin-left: 4px;
+  text-decoration: none;
+  color: var(--coach-yellow);
+}

@@ -58,7 +58,7 @@ test('recent window is the latest 10 team attacks, with its small-sample flag', 
   assert.deepEqual([r.team, r.attempts, r.collecting, r.small], [10, 4, false, true]);
   assert.equal(A.pctText(r.share), '40 %');
   assert.equal(A.pctText(r.efficiency, true), '+25 %');
-  assert.deepEqual(model.observation, { key: 'stableLower' });
+  assert.deepEqual(model.observation, { key: 'compare', share: 'stable', efficiency: 'lower' });
 });
 
 test('rotation rows, last five attacks and the chart series', () => {
@@ -102,24 +102,66 @@ test('a rally without attack carries the values forward; off-court rallies are n
   assert.deepEqual([empty.overall.share, empty.overall.efficiency, A.pctText(null)], [null, null, 'NA']);
 });
 
-test('attacks of a rally: point, error, continue, and a continue followed by a block point of A', () => {
-  const attacks = plain(
-    A.attacksOf([
-      { player: 12, action: 'attack', result: 'neutral' },
-      { player: 'A', action: 'block', result: 'point' },
-      { player: 9, action: 'attack', result: 'point' },
-      { player: 9, action: 'reception', result: 'neutral' },
-      { player: 'A', action: 'attack', result: 'point' },
-      { player: 7, action: 'attack', result: 'error' },
-      { player: 7, action: 'attack', result: 'neutral' },
-    ])
-  );
-  assert.deepEqual(attacks, [
-    { playerId: '12', outcome: 'BLOCKED' },
-    { playerId: '9', outcome: 'KILL' },
-    { playerId: '7', outcome: 'ERROR' },
-    { playerId: '7', outcome: 'IN_PLAY' },
+test('attacks of a rally: point, error, continue, a continue followed by a block point of A, and the phase', () => {
+  const actions = [
+    { player: 12, action: 'attack', result: 'neutral' },
+    { player: 'A', action: 'block', result: 'point' },
+    { player: 9, action: 'attack', result: 'point' },
+    { player: 9, action: 'reception', result: 'neutral' },
+    { player: 'A', action: 'attack', result: 'point' },
+    { player: 7, action: 'attack', result: 'error' },
+    { player: 7, action: 'attack', result: 'neutral' },
+  ];
+  assert.deepEqual(plain(A.attacksOf(actions, true)), [
+    { playerId: '12', outcome: 'BLOCKED', phase: 'SIDE_OUT' },
+    { playerId: '9', outcome: 'KILL', phase: 'TRANSITION' },
+    { playerId: '7', outcome: 'ERROR', phase: 'TRANSITION' },
+    { playerId: '7', outcome: 'IN_PLAY', phase: 'TRANSITION' },
   ]);
+  assert.equal(plain(A.attacksOf(actions, false))[0].phase, 'TRANSITION');
+});
+
+test('team reference, small rotation samples, side-out / transition and sets', () => {
+  const o = model.overall;
+  assert.deepEqual(
+    [o.others, A.pctText(o.othersEfficiency, true), A.pctText(o.teamEfficiency, true)],
+    [15, '+40 %', '+40 %']
+  );
+  assert.deepEqual(
+    model.byRotation.map((x) => x.small),
+    [true, true, true, false, true, true]
+  );
+  const list = [
+    {
+      set: 1,
+      number: 1,
+      rotation: 1,
+      onCourt: ['12'],
+      attacks: [
+        { playerId: '12', outcome: 'KILL', phase: 'SIDE_OUT' },
+        { playerId: '12', outcome: 'ERROR', phase: 'TRANSITION' },
+      ],
+    },
+    {
+      set: 2,
+      number: 1,
+      rotation: 2,
+      onCourt: ['12'],
+      attacks: [{ playerId: '9', outcome: 'KILL', phase: 'TRANSITION' }],
+    },
+  ];
+  const m = plain(A.build({ rallies: list, playerId: '12' }));
+  assert.deepEqual(
+    [m.byPhase.sideOut.attempts, m.byPhase.sideOut.team, m.byPhase.transition.attempts, m.byPhase.transition.team],
+    [1, 1, 1, 2]
+  );
+  assert.deepEqual(
+    m.bySet.map((x) => [x.set, x.attempts, x.team]),
+    [
+      [1, 2, 2],
+      [2, 0, 1],
+    ]
+  );
 });
 
 test('chart axis: 0 to +100 while efficiency stays positive, down to the lowest efficiency otherwise', () => {

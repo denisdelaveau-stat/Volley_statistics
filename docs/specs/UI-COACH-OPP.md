@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-OPP` |
 | Status | Current |
-| Version | 1.4 |
+| Version | 1.5 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `js/coach-attack-model.js` (`window.VolleyAttackShare`: formulas, windows, series), `js/coach-attack.js` (data mapping, rendering), `css/coach-attack.css`, `js/coach-players.js` (entry), `coach.js` (navigation) |
@@ -47,7 +47,7 @@ Layout reference (phone, light theme, layout only): [mockup](../img/coach/opp_ro
 |---|---|---|
 | `UI-COACH-OPP-01` | In « Joueurs », the summary of an OPP, OH or MB shows « Part & efficacité › »; it opens the view (« Joueurs » stays the selected tab) on that player; « ‹ Retour aux joueurs » goes back. Sections, in this order: score line, position selector, player and period, two cards, recent strip, impact by rotation, chart, last five attacks and observation, formulas, footer. | Product |
 | `UI-COACH-OPP-02` | Position selector OPP, OH, MB, SET, LIB in this order, in the shared role colours (SYS-DESIGN-02); role colours identify positions only, never performance; SET and LIB are disabled for now. The view opens on the position of the player chosen in « Joueurs », OPP otherwise. | SYS-DESIGN-02 |
-| `UI-COACH-OPP-03` | The identity shows number, name, position badge, « Sur le terrain » or « Sur le banc » and the current rotation; when several players hold the position, number buttons choose one. The score line shows « team score – score opponent » and « SET n · Sets a–b · service team ». | Product |
+| `UI-COACH-OPP-03` | The identity shows number, name, position badge, « Sur le terrain » or « Sur le banc » and the current rotation; when several players hold the position, number buttons choose one. The score line shows « team score – score opponent » and « SET n · Sets a–b · service team », where the sets count every completed set, the current one included once it is over (same count as the end-of-set card). | Product, DOM-MATCH |
 | `UI-COACH-OPP-04` | « Set » / « Match » keeps the player and applies to cards, recent strip, table, chart, last attacks and observation; the number of rallies analysed is shown. | UI-COACH period |
 
 ### 4.2 Indicators
@@ -55,7 +55,7 @@ Layout reference (phone, light theme, layout only): [mockup](../img/coach/opp_ro
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-OPP-05` | « PART » shows Share as a whole percent and « n / d attaques de l'équipe »; NA without team attack. | Formula §3 |
-| `UI-COACH-OPP-06` | « EFFICACITÉ » shows a signed whole percent and « k kills · e fautes · b bloqués sur n tentatives » (the denominator of the formula); `IN_PLAY` counts in attempts only; NA without attempt. Both cards say « Sur le terrain. ». | Formula §3 |
+| `UI-COACH-OPP-06` | « EFFICACITÉ » shows a signed whole percent and « k points · e fautes · b bloqués sur n tentatives » (the denominator of the formula); `IN_PLAY` counts in attempts only; NA without attempt. Both cards say « Sur le terrain. ». | Formula §3 |
 | `UI-COACH-OPP-07` | The recent strip (« Récent · 10 dernières attaques de l'équipe ») shows recent Share and Efficiency and the attempts in the window, with « Petit échantillon » under 5 attempts (value still shown); until 10 team attacks exist it reads « n attaques sur 10 en cours ». | Sample rule |
 | `UI-COACH-OPP-08` | « Impact par rotation » lists P1 to P6 in fixed order: attempts / team attacks, a Share bar (0 → 100 %, OPP blue, hatched track when NA) and an Efficiency bar diverging from a centre tick (−100 % ← 0 → +100 %, green; 0 shows the tick only; negative extends left); no percentage text in the rows; legend « Part : faible → forte · Eff. : négative ← 0 → positive ». | Readability |
 | `UI-COACH-OPP-09` | The row of the rotation on court has a blue left border, a pale highlight and a « LIVE » badge, without reordering. Tapping a row shows below the table its attempts, team attacks, kills, errors, blocked, in play, Share and Efficiency; tapping again hides it. Attacks without a known rotation are counted apart, never assigned a guessed P1–P6. | Product |
@@ -63,8 +63,8 @@ Layout reference (phone, light theme, layout only): [mockup](../img/coach/opp_ro
 | `UI-COACH-OPP-11` | Values are cumulative from the start of the period to each rally; a rally without an eligible attack carries the previous value forward (no point before the first). The chart header shows the overall values (« Part 40 % · Efficacité +40 % », « Rally 34 »), never the recent ones. | Overall ≠ recent |
 | `UI-COACH-OPP-12` | A rotation band under the plot uses the same rally scale: one block per rotation span with its label when it fits and a tooltip « Pn · rallys a à b »; the last block is blue when it is the rotation on court now, the others grey. Caption « Chaque point inclut les attaques jusqu'à ce rally. ». | Alignment |
 | `UI-COACH-OPP-13` | A « Rally » range input moves a cursor rally by rally and shows « Rally n · set s · us–them · Pk · part x · efficacité y » in a polite live region. | Product |
-| `UI-COACH-OPP-14` | « 5 dernières attaques »: the player's last five attacks, oldest to newest, as labelled tokens KILL (green), FAUTE (red), BLOQUÉ (yellow), EN JEU (grey). | SYS-DESIGN-08 |
-| `UI-COACH-OPP-15` | The observation states measured differences only: share within ±5 points is stable, then efficiency lower or higher by more than 10 points (« Part stable · efficacité récente plus basse / plus haute », « Part et efficacité stables »), else « Part récente plus haute / plus basse »; « Pas assez d'attaques récentes pour comparer » until the window is full or when a value is NA; « Petit échantillon : n tentatives récentes. » under it when relevant. | No interpretation |
+| `UI-COACH-OPP-14` | « 5 dernières attaques »: the player's last five attacks, oldest to newest, as labelled tokens POINT (green), FAUTE (red), BLOQUÉ (yellow), EN JEU (grey). | SYS-DESIGN-08 |
+| `UI-COACH-OPP-15` | The observation states measured differences only, for both values: share within ±5 points is « Part stable », else « Part récente plus haute / plus basse »; efficiency within ±10 points is « efficacité récente stable », else « plus haute / plus basse » (« Part récente plus basse · efficacité récente plus basse »); « Pas assez d'attaques récentes pour comparer » until the window is full or when a value is NA; « Petit échantillon : n tentatives récentes. » under it when relevant. | No interpretation |
 | `UI-COACH-OPP-16` | The footer gives the formulas of Share, Efficiency and « Bloqué = attaque suivie d'un point de bloc de A saisi dans le même rally ». | Transparency |
 
 ### 4.3 Data integrity and design
@@ -76,6 +76,10 @@ Layout reference (phone, light theme, layout only): [mockup](../img/coach/opp_ro
 | `UI-COACH-OPP-19` | Rates are kept unrounded and displayed to the whole percent with « + » for positive efficiency; NA is never shown as 0; bars and lines use the unrounded values. | DOM-STATS |
 | `UI-COACH-OPP-20` | The view uses the Coach View variables and themes (SYS-DESIGN-09): role OPP blue for Share, green for Efficiency, yellow for sample cautions, red for errors only; no animation. | SYS-DESIGN |
 | `UI-COACH-OPP-21` | iPad portrait and landscape, and down to 390 px: no horizontal scroll, buttons at least 44 px high, chart at least 220 px high, first and last rally labels kept, tabular numerals. | SYS-DESIGN-04, -05 |
+| `UI-COACH-OPP-22` | Under the efficiency, a reference on the same attacks: « Autres attaquants : x (n att.) · équipe : y », the efficiency of the team without the player and of the whole team, so the value can be judged. | Reference |
+| `UI-COACH-OPP-23` | A rotation row with fewer than 3 attempts is a small sample: its bars are faded and its count carries « ⚠ » (« Petit échantillon »), explained under the table. | Sample rule |
+| `UI-COACH-OPP-24` | « Après réception / transition » splits the attacks: after reception = our first attack in a rally served by A (side-out); transition = every other attack. Each row gives attempts / team attacks, Share, Efficiency and the efficiency of the other attackers. | SYS-SUMMARY (side-out / transition) |
+| `UI-COACH-OPP-25` | With the « Match » period and at least two sets, « Par set » gives the same row for each set. | Product |
 
 ## 5. States, errors and edge cases
 
@@ -117,10 +121,11 @@ keys (SYS-I18N).
 |---|---|
 | `UI-COACH-OPP-01` to `-04`, `-08`, `-09`, `-12` to `-14` | `tests/coach/test_attack_share.py::test_attack_share_view_values_period_rotations_and_chart` |
 | `UI-COACH-OPP-05` to `-07`, `-10`, `-11`, `-15`, `-19` | `tests/unit/attack-share.test.js` « overall share and efficiency of the reference state », « chart axis: 0 to +100 while efficiency stays positive, down to the lowest efficiency otherwise », « recent window is the latest 10 team attacks, with its small-sample flag », « rotation rows, last five attacks and the chart series »; `tests/coach/test_attack_share.py::test_attack_share_view_values_period_rotations_and_chart` |
-| `UI-COACH-OPP-16`, `-17` | `tests/unit/attack-share.test.js` « attacks of a rally: point, error, continue, and a continue followed by a block point of A » |
+| `UI-COACH-OPP-16`, `-17` | `tests/unit/attack-share.test.js` « attacks of a rally: point, error, continue, a continue followed by a block point of A, and the phase » |
 | `UI-COACH-OPP-18` | `tests/unit/attack-share.test.js` « a rally without attack carries the values forward; off-court rallies are not counted »; `tests/coach/test_attack_share.py::test_attack_share_view_values_period_rotations_and_chart` (#11, substituted in set 2) |
 | `UI-COACH-OPP-20` | Manual: open the view in Nuit, Carbone and Ciment on the iPad |
 | `UI-COACH-OPP-21` | `tests/coach/test_attack_share.py::test_attack_share_view_has_no_horizontal_scroll_on_ipad` |
+| `UI-COACH-OPP-22` to `-25` | `tests/unit/attack-share.test.js` « team reference, small rotation samples, side-out / transition and sets »; `tests/coach/test_attack_share.py::test_attack_share_view_values_period_rotations_and_chart` |
 
 ## 10. History
 
@@ -131,3 +136,4 @@ keys (SYS-I18N).
 | 1.2 | 2026-11-29 | Implemented; moved to `docs/specs/` as Current. OH and MB use the same view; « bloqué » detected from a block point of A following the attack; rotation details below the table; range scrubber; recent window collecting text. |
 | 1.3 | 2026-11-29 | The efficiency card gives its number of attempts (`-06`). |
 | 1.4 | 2026-11-29 | The chart axis adapts: 0 to +100 while efficiency stays positive, lower only when needed (`-10`). |
+| 1.5 | 2026-11-29 | Review: completed sets counted in the score line (`-03`); « points » instead of « kills » (`-06`, `-14`); the observation reports share and efficiency (`-15`); reference of the other attackers (`-22`); small rotation samples (`-23`); after reception / transition (`-24`); per set (`-25`). |
