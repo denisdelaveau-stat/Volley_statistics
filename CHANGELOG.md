@@ -1,5 +1,38 @@
 # Changelog
 
+## Unreleased (since v1.28.0)
+
+### Coach View
+- Visual home screen « Accueil »: one live card per page; the Coach View opens on it.
+- Configurator « Configurer la vue coach »: coach needs, recommended views, configurable tab bar with « PLUS ».
+- Reusable profiles: seven VolleyLive profiles, custom profiles, quick selector, session change, undo, export / import.
+- Live Coach Intelligence « Alertes »: at most three live insights (runs, serve target, weak rotation), « since the
+  timeout / substitution » windows and the history of the set.
+- « Analyse »: Rally DNA patterns with a sample rule, position compare with trends, insights kept with the live match.
+- End-of-set summary « Fin de set », opened at the end of each set, and the same card on the set being played
+  « Temps mort », which records timeouts.
+- « Part & efficacité »: attack share and efficiency of one attacker, by rotation, with rolling curves.
+- LIVE COURT fits the iPad screen in portrait and landscape; wrong counts and colours fixed.
+
+### Capture
+- Capture modes fit the screen (FOCUS, BOARD, GAMEPAD, POKER); orientation advice per mode in Settings.
+- Physical controller drives FOCUS; fixed role-based player layout option.
+- Matrix Full capture interface, portrait FLOW update.
+- Starting line-up per set, second libero and libero re-designation, substitutions restored (FIVB rules 7.3.2, 15,
+  19).
+
+### Spectator View and interface
+- Spectator timeline: live KILL / ACE / BLOCK / FAULT effects.
+- Themes Nuit, Carbone and Ciment, chosen in Settings, across every screen.
+- French / English interface, language chosen in Settings.
+- Home shows the branch and build number.
+
+### Code and documentation
+- Per-view modules for capture, Coach and Spectator; one domain module, one rotation engine, one libero rule.
+- ESLint and Prettier, unit tests (`node:test`), CI on GitHub Actions; HTML escaping fixed.
+- Specifications rewritten in `docs/specs/` on one template with numbered requirements traced to the tests;
+  drafts in `TO_DO/`; superseded documents in `docs/archive/`.
+
 ## v1.28.0 — FOCUS, SPEED+ and FLOW runtime input
 - Added three capture layouts on one shared event and score transaction.
 - Added direct in-capture mode switching; no runtime mode selector exists in SETTINGS.

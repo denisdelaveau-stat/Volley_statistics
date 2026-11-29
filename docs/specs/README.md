@@ -108,26 +108,32 @@ Written on the same template, with status Draft; a draft moves here when it is i
 
 ## 4. Documents replaced by this folder
 
-| Former document | Replaced by |
+| Former document (in `docs/archive/superseded-specs/`) | Replaced by |
 |---|---|
-| `docs/ARCHITECTURE.md` | SYS-ARCH, SYS-DATA, DOM-ROTATION, DOM-LIBERO, DOM-SUBS, DOM-LINEUP |
-| `docs/FUNCTIONAL_SPEC.md`, `docs/IMPLEMENTATION_SPEC.md` | DOM-MATCH, UI-WIZARD, UI-CAPTURE |
-| `docs/specification_saisie_action.md` | UI-CAPTURE |
-| `docs/VolleyLive_Navigation_Home_Specification.md` | UI-HOME |
-| `docs/VolleyLive_Team_Management_Specification.md` | UI-TEAMS |
-| `docs/VolleyLive_Match_Hub_Implementation_Specification.md`, `docs/MATCH_HUB_v1.21.0.md` | UI-HUB |
-| `docs/VolleyLive_Match_Library_Specification.md` | UI-LIBRARY, UI-REPORTS |
-| `docs/VolleyLive_Coach_View_Specification.md`, `docs/Volley_Live_Live_Statistics_UI_Specification_v1.1.md` | UI-COACH, UI-COACH-ROTATIONS, UI-COACH-PLAYERS, UI-COACH-LIVE |
-| `docs/VolleyLive_Live_Header_Momentum_Spec.md`, `docs/LIVE_HEADER_MOMENTUM_v1.19.0.md`, `docs/LIVE_SCORE_MOMENTUM_PLACEMENT_v1.19.1.md` | UI-SPECTATOR-SCORE |
-| `docs/VolleyLive_Spectator_Timeline_Specification.md` | UI-SPECTATOR-TIMELINE |
-| `docs/VolleyLive_Score_Fault_Evolution_View_Specification_v1.0.md`, `docs/SCORE_FAULT_EVOLUTION_VIEW_v1.18.0.md`, `docs/LIVE_GRAPH_UPDATE_v1.17.0.md` | UI-SPECTATOR-GRAPH |
-| `docs/VolleyLive_Spectator_Ranking_Specification.md`, `docs/ADVANCED_STATISTICS_RANKING_v1.20.0.md` | UI-SPECTATOR-RANKING |
-| `docs/VolleyLive_Statistics_Implementation_Specification.md` | DOM-STATS |
-| `docs/VolleyLive_Unified_JSON_Format_Specification.md` | SYS-JSON (the JSON Schema `volley-live.match.schema.v2.1.json` stays the normative schema) |
-| `docs/IOS_IMPLEMENTATION_SPEC.md`, `docs/INSTALL_IPHONE.md` | SYS-PWA |
-| `docs/ROLE_PALETTE_CONTRAST_v1.15.0.md` | SYS-DESIGN |
-| `tests/TEST_PLAN.md` | SYS-QA and section 9 of each spec |
+| `ARCHITECTURE_v1.28.0.md` | SYS-ARCH, SYS-DATA, DOM-ROTATION, DOM-LIBERO, DOM-SUBS, DOM-LINEUP |
+| `FUNCTIONAL_SPEC.md`, `IMPLEMENTATION_SPEC.md` | DOM-MATCH, UI-WIZARD, UI-CAPTURE |
+| `specification_saisie_action.md`, `VolleyLive_Capture2_Portrait_Spec.md`, `VolleyLive_Matrix_Full_Capture_Spec.md`, `PHYSICAL_GAMEPAD_INPUT.md` | UI-CAPTURE |
+| `VolleyLive_Navigation_Home_Specification.md` | UI-HOME |
+| `VolleyLive_Team_Management_Specification.md` | UI-TEAMS |
+| `VolleyLive_Match_Hub_Implementation_Specification.md`, `MATCH_HUB_v1.21.0.md`, `MATCH_HUB_REFERENCE_v1.21.0.png` | UI-HUB |
+| `VolleyLive_Match_Library_Specification.md` | UI-LIBRARY, UI-REPORTS |
+| `VolleyLive_Coach_View_Specification.md`, `Volley_Live_Live_Statistics_UI_Specification_v1.1.md` | UI-COACH, UI-COACH-ROTATIONS, UI-COACH-PLAYERS, UI-COACH-LIVE |
+| `VolleyLive_Mobile_Coach_View_OPP_Rotation_Spec_EN.md` | UI-COACH-OPP |
+| `VolleyLive_End_of_Set_Summary_Spec.md`, `Timeout_Card.md` | UI-COACH-SET-SUMMARY |
+| `coach_view_visual_home_screen_spec.md` | UI-COACH-HOME |
+| `VolleyLive_Specification_Unifiee_Coach_Intelligence_Coach_View_v2.0.md`, `VolleyLive_Live_Coach_Intelligence_Spec.md` | UI-COACH-CONFIG, UI-COACH-PROFILES, UI-COACH-INSIGHTS, UI-COACH-INSIGHTS-ADVANCED |
+| `VolleyLive_Live_Header_Momentum_Spec.md`, `LIVE_HEADER_MOMENTUM_v1.19.0.md`, `LIVE_SCORE_MOMENTUM_PLACEMENT_v1.19.1.md` | UI-SPECTATOR-SCORE |
+| `VolleyLive_Spectator_Timeline_Specification.md`, `Live_Timeline_Spectator_View_Spec.md`, `LIVE_TIMELINE_UPDATE_v1.16.0.md`, `LIVE_TIMELINE_LAYOUT_v1.16.1.md`, `LIVE_TIMELINE_ALIGNMENT_v1.16.2.md`, `LIVE_TIMELINE_HOME_LEFT_v1.18.1.md`, `VOLLEYLIVE_SPECTATOR_EFFECTS_SPEC.md` | UI-SPECTATOR-TIMELINE |
+| `VolleyLive_Score_Fault_Evolution_View_Specification_v1.0.md`, `SCORE_FAULT_EVOLUTION_VIEW_v1.18.0.md`, `LIVE_GRAPH_UPDATE_v1.17.0.md` | UI-SPECTATOR-GRAPH |
+| `VolleyLive_Spectator_Ranking_Specification.md`, `ADVANCED_STATISTICS_RANKING_v1.20.0.md` | UI-SPECTATOR-RANKING |
+| `VolleyLive_Statistics_Implementation_Specification.md` | DOM-STATS |
+| `VolleyLive_Unified_JSON_Format_Specification.md` | SYS-JSON (the JSON Schema `volley-live.match.schema.v2.1.json` stays the normative schema) |
+| `IOS_IMPLEMENTATION_SPEC.md`, `INSTALL_IPHONE.md` | SYS-PWA |
+| `ROLE_PALETTE_CONTRAST_v1.15.0.md` | SYS-DESIGN |
+| `TEST_PLAN_v1.26.0.md` | SYS-QA and section 9 of each spec |
+| `Match_Report_Generation.md` | UI-REPORTS-GENERATION (draft) |
+| `REALTIME_SHARING_WORKING_SPEC.md` | SYS-SHARE (draft) |
 
-A former document moves to `docs/archive/superseded-specs/` in the same commit as the spec that replaces it.
+A former document moves to `docs/archive/superseded-specs/` in the same commit as the spec that replaces it, and is listed here.
 
 Besides this folder, `docs/` keeps source material only: the normative JSON Schema (`volley-live.match.schema.v2.1.json`), reference images and screenshots, and the original Word and PDF documents the first versions were built from. They are inputs, not specifications.
