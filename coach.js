@@ -27,11 +27,14 @@
     KU = P.KU,
     content = P.content;
   function updateShell() {
-    var immersive = C.view === 'live-court' || C.view === 'player-focus';
+    var immersive = C.view === 'live-court' || C.view === 'player-focus',
+      hasSummary = !C.data.empty && P.completedSets && P.completedSets().length > 0;
     screen.classList.toggle('coach-empty-state', !!C.data.empty);
     screen.classList.toggle('coach-live-mode', immersive);
+    screen.classList.toggle('coach-summary-mode', C.view === 'set-summary');
     screen.querySelectorAll('[data-coach-tab]').forEach(function (b) {
       if (b.dataset.coachTab === 'player-focus') b.hidden = C.view !== 'player-focus';
+      if (b.dataset.coachTab === 'set-summary') b.hidden = !hasSummary;
       var active = b.dataset.coachTab === C.view || (C.view === 'detail' && b.dataset.coachTab === 'players');
       b.classList.toggle('active', active);
       b.setAttribute('aria-selected', active ? 'true' : 'false');
@@ -61,6 +64,7 @@
     }
     if (!C.data.rallies) C.data.rallies = buildRallies(C.data.match, C.data.events);
     updateShell();
+    if (C.data.empty && C.view === 'set-summary') C.view = 'overview';
     if (C.data.empty) {
       if (C.view === 'live-court') renderLiveCourt();
       else if (C.view === 'player-focus') renderEmptyPlayerFocus();
@@ -72,6 +76,7 @@
     else if (C.view === 'rotations') renderRotations();
     else if (C.view === 'players') renderPlayers();
     else if (C.view === 'player-focus') renderPlayerFocus();
+    else if (C.view === 'set-summary') P.renderSetSummary();
     else renderDetail();
   }
   function focusHeading() {
@@ -80,7 +85,8 @@
       if (h) h.focus();
     }, 0);
   }
-  function openCoach() {
+  function openCoach(view) {
+    if (view !== 'set-summary') C.forceLive = false;
     C.data = load();
     if (!C.data.rallies) C.data.rallies = buildRallies(C.data.match, C.data.events);
     [
@@ -97,12 +103,37 @@
       if (el) el.hidden = true;
     });
     screen.hidden = false;
-    C.view = 'overview';
+    C.view = view || 'overview';
+    render();
+    screen.scrollTop = 0;
+    focusHeading();
+  }
+  // End-of-set summary opened by the capture when a set ends (UI-COACH-SET-SUMMARY-01): the live match, the set
+  // that just ended; « Fermer » goes back to the capture screen.
+  function openSetSummary(setNo, origin) {
+    C.forceLive = origin === 'capture';
+    C.sourceToken = null;
+    C.summaryOrigin = origin || 'overview';
+    C.summarySet = setNo || null;
+    C.summaryCursor = null;
+    openCoach('set-summary');
+  }
+  function closeSummary() {
+    if (C.summaryOrigin === 'capture') {
+      C.forceLive = false;
+      C.sourceToken = null;
+      screen.hidden = true;
+      var nb = document.getElementById('nextSetBtn');
+      if (nb && !nb.hidden) nb.focus();
+      return;
+    }
+    C.view = C.summaryOrigin || 'overview';
     render();
     screen.scrollTop = 0;
     focusHeading();
   }
   function closeCoach() {
+    C.forceLive = false;
     screen.hidden = true;
     var target =
       document.getElementById(screen.dataset.returnScreen || 'insightsScreen') || document.getElementById('homeScreen');
@@ -144,12 +175,20 @@
     reader.readAsText(file);
   });
   var legacyCoach = document.getElementById('homeCoach');
-  if (legacyCoach) legacyCoach.addEventListener('click', openCoach);
+  if (legacyCoach)
+    legacyCoach.addEventListener('click', function () {
+      openCoach();
+    });
   document.getElementById('coachHome').addEventListener('click', closeCoach);
   window.VolleyCoach = { open: openCoach, close: closeCoach, render: render };
   screen.querySelector('.coach-nav').addEventListener('click', function (e) {
     var b = e.target.closest('[data-coach-tab]');
     if (!b) return;
+    if (b.dataset.coachTab === 'set-summary' && C.view !== 'set-summary') {
+      C.summaryOrigin = C.view === 'detail' ? 'players' : C.view;
+      C.summarySet = null;
+      C.summaryCursor = null;
+    }
     C.view = b.dataset.coachTab;
     render();
     screen.scrollTop = 0;
@@ -158,6 +197,30 @@
   content.addEventListener('click', function (e) {
     var b = e.target.closest('button,[data-player]');
     if (!b) return;
+    if (b.dataset.summarySet) {
+      C.summarySet = +b.dataset.summarySet;
+      C.summaryCursor = null;
+      render();
+      var chipFocus = content.querySelector('[data-summary-set="' + C.summarySet + '"]');
+      if (chipFocus) chipFocus.focus();
+      return;
+    }
+    if (b.dataset.summaryClose !== undefined) {
+      closeSummary();
+      return;
+    }
+    if (b.dataset.summaryNext !== undefined) {
+      closeSummary();
+      var nextBtn = document.getElementById('nextSetBtn');
+      if (nextBtn && !nextBtn.disabled) nextBtn.click();
+      return;
+    }
+    if (b.dataset.summaryReport !== undefined) {
+      var hub = window.VolleyMatchHub,
+        raw = (!C.forceLive && P.replayRaw()) || P.liveRaw();
+      if (hub && raw) hub.openReports(hub.summaryFrom(raw, 'live'));
+      return;
+    }
     if (b.dataset.livePlayer !== undefined) {
       C.player = b.dataset.livePlayer;
       C.focusOrigin = 'live-court';
@@ -318,6 +381,9 @@
       alert(msg);
     }
   });
+  content.addEventListener('input', function (e) {
+    if (e.target.matches && e.target.matches('[data-summary-scrub]')) P.summaryScrub(e.target.value);
+  });
   content.addEventListener('keydown', function (e) {
     var r = e.target.closest && e.target.closest('tr[data-player]');
     if (r && (e.key === 'Enter' || e.key === ' ')) {
@@ -355,5 +421,6 @@
     render: render,
     buildRallies: buildRallies,
     metrics: metrics,
+    openSetSummary: openSetSummary,
   };
 })();

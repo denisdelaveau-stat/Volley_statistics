@@ -1,0 +1,159 @@
+# UI-COACH-SET-SUMMARY — Coach View: end-of-set summary
+
+| Field | Value |
+|---|---|
+| Spec ID | `UI-COACH-SET-SUMMARY` |
+| Status | Current |
+| Version | 1.0 |
+| Applies to | VolleyLive v1.28.0 |
+| Last review | 2026-11-29 |
+| Source of truth | `js/coach-set-summary-model.js` (`window.VolleySetSummary`: metrics, rules, thresholds), `js/coach-set-summary.js` (data mapping, rendering), `css/coach-set-summary.css`, `coach.js` (`openSetSummary`, navigation), `js/index-capture-tools.js` (`autoOpenSetSummary`) |
+| Related specs | UI-COACH (shell, data source), UI-CAPTURE-15 (end of set), UI-SETLINEUP, UI-REPORTS, DOM-MATCH (set winner), DOM-ROTATION, DOM-STATS, SYS-DESIGN-09 (themes) |
+
+## 1. Purpose
+
+When a set ends, the coach gets one scrollable card, « Fin de set », that answers four questions in under 30
+seconds: how did the set go (score, side-out, break point, direct errors, runs), when did it turn (score gap rally by
+rally), who and where (points by cause, targeted receiver, best scorer, rotations, players), and what to change in the
+next set (up to three rule-based leads, always worded « Piste », never as a certainty). Every value is derived from
+the match events; a value the events cannot support is shown as NA, never invented.
+
+Visual reference: [card, part 1](../img/set-summary/end_set_card1.jpg),
+[part 2](../img/set-summary/end_set_card2.jpg), [part 3](../img/set-summary/end_set_card3.jpg).
+
+## 2. Scope
+
+- In scope: automatic opening at the end of a set, the « Fin de set » tab of the Coach View, every section of the
+  card, its rules and thresholds, states, colours and layout.
+- Out of scope: the match-level report (UI-REPORTS), export or sharing of the card, timeout capture (not recorded by
+  the capture yet, see `UI-COACH-SET-SUMMARY-09`), a live run alert during play, season trends.
+
+## 3. Definitions
+
+- Completed set: a set with a winner under the match rules (`VolleySets.winner`, DOM-MATCH). The set in progress is
+  never shown.
+- Rally cause: what ended the rally, read from its last action.
+
+| Code | Rally won by us | Code | Rally won by A |
+|---|---|---|---|
+| `K` | our attack Point (credited to the attacker) | `a` | our attack Error (player at fault) |
+| `S` | our serve Point, ace (credited to the server) | `s` | our serve Error |
+| `B` | our block Point (credited to the blocker) | `r` | our reception Error (receiver at fault) |
+| `E` | an Error of A | `o` | any other Error of ours (defence, set, block, relance) |
+| `W` | any other Point of ours | `k` / `c` / `b` | Point of A with action attack / serve / block |
+| | | `x` | Point of A recorded without its action |
+
+- Direct errors: rallies lost on `a`, `s`, `r` or `o`. A block point of A (`b`) is not our error.
+- Run: consecutive rallies won by the same team. Score gap: points of ours − points of A after each rally.
+- Receiver: our first player with a reception action in a rally served by A; quality ✓ (Point), O (Continue) or ✕
+  (Error).
+- Rotation Pn: the rotation of the setter at the start of the rally, as in the rest of the Coach View (DOM-ROTATION).
+
+## 4. Requirements
+
+### 4.1 Opening and navigation
+
+| ID | Requirement | Rule / source |
+|---|---|---|
+| `UI-COACH-SET-SUMMARY-01` | When the point that ends a set is recorded, the capture opens the card on that set, once: the set is remembered in `volleyLive.setSummaryShown.v1` (session) and forgotten while no set is over, so undoing the last point and scoring it again opens the card again. The card then reads the live match, even when the session holds a replay. | Product decision (D1: automatic) |
+| `UI-COACH-SET-SUMMARY-02` | The Coach View shows a « Fin de set » tab as soon as the loaded match has a completed set; it opens the card on the last completed set. Without a completed set the tab is hidden. | Product |
+| `UI-COACH-SET-SUMMARY-03` | Set chips « SET 1 », « SET 2 »… list the completed sets only; the displayed set is filled with the accent colour. Choosing another set re-renders every section and resets the scrubber. | Product |
+| `UI-COACH-SET-SUMMARY-04` | « ‹ Retour » (top left) and « Fermer » close the card: back to the capture screen when the capture opened it (the « SET N TERMINÉ » box is still shown), otherwise back to the Coach View tab that opened it. | Product |
+| `UI-COACH-SET-SUMMARY-05` | When the capture opened the card on the set that just ended and the match is not over, « Set N+1 ▶ » (2/3 of the width, 70 px high) closes the card and opens the set line-up sheet of the next set (UI-SETLINEUP, as « DÉMARRER LE SET N+1 »). After the last set of the match it reads « Rapport de match ▶ » and opens the match report dialog (UI-REPORTS). Otherwise only « Fermer » is shown, full width. | UI-CAPTURE-16 |
+| `UI-COACH-SET-SUMMARY-06` | The card writes nothing in the match: it is a view of the events. | UI-COACH-04 |
+
+### 4.2 Data
+
+| ID | Requirement | Rule / source |
+|---|---|---|
+| `UI-COACH-SET-SUMMARY-07` | Each rally of the set gives: the winner, the serving team, the rotation (§3), the cause read from its last action (§3 table), the player credited or at fault, and the receiver with its quality when A served. | SYS-JSON, DOM-ROTATION |
+| `UI-COACH-SET-SUMMARY-08` | Metrics, on the completed set only: score; side-out = rallies won when A serves ÷ rallies served by A; break point = rallies won when we serve ÷ rallies we serve; direct errors (§3) over the points of A; longest run of each team; points won by cause (K, S, B, E, W) and lost by cause (our errors, k, c, b, x); per rotation won, lost, net, side-out and break point; per player points (K + S + B), errors (a + s + r + o) and receptions with their ✓ / O / ✕ breakdown; momentum on the last 10 rallies. | DOM-STATS |
+| `UI-COACH-SET-SUMMARY-09` | The capture does not record timeouts: the banner reads « TM : non saisis » (never « 0/2 »), the chart draws no timeout mark and the scrubber starts on the last rally. A source that provides timeouts gets the counts « TM : NOUS n/2 · A n/2 », the marks (« TM nous » gold, « TM A » light blue) and a scrubber on the first timeout of ours, else of A. | No invented value |
+| `UI-COACH-SET-SUMMARY-10` | Thresholds and rules live in one configuration object (`VolleySetSummary.CONFIG`): minimum sample 5; side-out strong ≥ 60 %, watch ≥ 45 %; break point strong ≥ 40 %, watch ≥ 25 %; direct errors strong < 25 %, watch < 40 % of the points of A; longest run of A strong ≤ 2, watch 3, critical ≥ 4; run marks for A from 3 and for us from 4; lead thresholds (`-21`). | Product decision (D5) |
+
+### 4.3 Card content
+
+| ID | Requirement | Rule / source |
+|---|---|---|
+| `UI-COACH-SET-SUMMARY-11` | Sections, top to bottom, in one column at most 1080 px wide: top bar (« ‹ Retour », VOLLEY LIVE, pill « SET TERMINÉ » with a green dot when the set is won, red when lost); title « Fin de set N. » and « Bilan du set · n rallys · prépare le set N+1 » (« dernier set du match » after the last set); set chips; score banner; four KPI cards; score-gap card; points by cause; « 3 constats du set »; rotations; players; leads; actions; footer. | Reference mockup |
+| `UI-COACH-SET-SUMMARY-12` | The score banner shows « Nous » and our score in the accent colour, « – », the black « A » badge and the score of A, « SET n · SETS a–b » (sets after this set), the timeouts (`-09`) and « SET GAGNÉ » (green) or « SET PERDU » (red). | Product |
+| `UI-COACH-SET-SUMMARY-13` | KPI cards Side-out (« n/d quand A sert »), Break point (« n/d quand on sert »), Fautes directes (« n / points of A », « p % des points perdus ») and Série max (« +n / –m », « nous / A »), each with a status dot (green strong, yellow watch, red critical, grey neutral, `-10`). Under the minimum sample the value is « NA » in grey and the sub-line keeps the raw fraction. | DOM-STATS-07 |
+| `UI-COACH-SET-SUMMARY-14` | « Écart de score » (chip « RALLY PAR RALLY ») draws the gap rally by rally in an SVG (`viewBox 0 0 640 214`): range ±M with M = max(6, largest lead, largest deficit) rounded up to an even number, grid at ±M, ±M/2 and 0, a label every 10th rally with the score at that rally; area above 0 green and below 0 red (gradients), white curve; runs of A of 3 or more and of ours of 4 or more get a 5 % white band, a cap in the team colour and a label (« A 3–0 » red, « 4–0 » green) that never tint the areas; a cursor line and dot at the scrubber position. | Reference mockup |
+| `UI-COACH-SET-SUMMARY-15` | A « Rally » range input (0 to n) moves the cursor; the detail line reads « Rally i · us–them · service nous / service A · Pk · Point pour nous / Point pour A · cause [#player] » (« (récep. #p) » for an ace of A or a reception error), « Début du set · 0–0 » at 0. A legend explains green, red and the run marks. | Product |
+| `UI-COACH-SET-SUMMARY-16` | « Dynamique · 10 derniers points » shows up to 10 circles, oldest on the left: green « N » for a point of ours, red « A » for a point of A, and the counts « Nous n · A m ». | UI-COACH-14 |
+| `UI-COACH-SET-SUMMARY-17` | « Nous marquons » (Attaques ✓, Aces, Blocs, Fautes de A; « Autres » when W > 0) has green bars only; « A marque » (Nos fautes, label light red, Attaques ✓ de A, Aces de A, Blocs de A; « Non détaillés » when x > 0) has red bars only. Each chip shows the points of the team; bar width = value ÷ largest value of its card. | Colour rule |
+| `UI-COACH-SET-SUMMARY-18` | « 3 constats du set »: « Où on perd des points » (errors / points of A, « fautes sur points perdus (p %) », « Attaque a · Service s · Réception r », « · Autres o » when o > 0), red; « Qui est ciblé » (receiver with the most receptions, ties to the lowest jersey: « #n · share % », « n réceptions sur d services de A », chips ✓ / O / ✕), yellow, NA under 5 recorded receptions; « Ce qui marche » (player with the most points, ties to the lowest jersey: « #n · p pts », « x % de nos points hors fautes de A », « A nous a donné E points par ses fautes »), accent colour. | Product |
+| `UI-COACH-SET-SUMMARY-19` | « Comparaison des rotations » shows P1 to P6: a bar of width clamp(50 + net × 10, 8, 100) %, the signed net and « SO … · BP … » (a percentage from 5 rallies, the raw fraction below, « – » when none); the weakest rotation (lowest net below 0, ties to the lowest number) in yellow, the best (highest net above 0) in the accent colour. Cards « Meilleure rotation » and « À surveiller » give them with « won–lost rallys », or « — » when none qualifies. | UI-COACH-ROTATIONS |
+| `UI-COACH-SET-SUMMARY-20` | « Joueurs » lists every player with at least one event in the set (points desc, then jersey asc) with a « n affichés » chip: a 34 px jersey bubble in the role colour of the shared palette (SYS-DESIGN-02) with a 3 px white border, the role (S, OH, MB, OPP, L), points in the accent colour, errors (red from 3), receptions « n · ✓a Ob ✕c » or « – ». | SYS-DESIGN-02 |
+| `UI-COACH-SET-SUMMARY-21` | « À retenir pour le set N+1 · pistes, pas certitudes » numbers the first three leads that fire, in this order: (1) direct errors ≥ 40 % of the points of A, type = largest of attack, serve, reception (ties: attack, then serve); (2) weakest rotation with net ≤ −2; (3) targeted receiver share ≥ 40 %; (4) run of A ≥ 4; (5) best scorer ≥ 40 % of our points without the errors of A; (6) always, the best scorer and their points. Each text states the fact, then « Piste : » and a lead. | Product decision |
+| `UI-COACH-SET-SUMMARY-22` | The footer checks on every render that the causes, the rotations and the serving teams add up to the score and that the score agrees with the recorded score: « Contrôle : us + them = n rallys · causes, rotations et services cohérents ✓ », or ✕ with a « Données incohérentes » chip; the values stay visible. | Data integrity |
+| `UI-COACH-SET-SUMMARY-23` | Points of ours are green and points of A are red everywhere on the card (chart areas, run marks, momentum, cause bars); A is always the black « A » badge. The card follows the Nuit, Carbone and Ciment themes through the Coach View colours. | SYS-DESIGN-08, -09 |
+| `UI-COACH-SET-SUMMARY-24` | Up to 780 px the banner puts the set and timeout lines under the score, the KPIs go 2 × 2 and the findings stack. Up to 520 px « Retour » becomes an icon « ‹ » (44 px), cause cards, award cards and actions stack, the momentum counts move under the circles, the SO / BP text of a rotation wraps under its bar and the Fautes and Réceptions columns are hidden (D3). No horizontal page scroll from 320 px; chips and circles scroll inside their own row. | SYS-DESIGN-05 |
+
+## 5. States, errors and edge cases
+
+| Situation | Behaviour |
+|---|---|
+| No completed set | The « Fin de set » tab is hidden; if the view is reached anyway it shows « Aucun set terminé ». |
+| No match loaded | The tab is hidden; the Coach View shows its empty state (UI-COACH-15). |
+| Receiver not recorded on a rally served by A | The rally counts for the score and side-out, not for the receptions; « Qui est ciblé » counts recorded receptions only. |
+| Fewer than 5 recorded receptions | « Qui est ciblé » shows NA; lead (3) does not fire. |
+| Sample under 5 for a KPI | NA in grey, raw fraction in the sub-line. |
+| Point of A recorded without its action | Counted in « Non détaillés » (x). |
+| Set of fewer than 10 rallies | The momentum row shows every rally. |
+| No weakest or best rotation | The card shows « — ». |
+| Inconsistent events | ✕ and « Données incohérentes » in the footer; values stay visible. |
+| Card opened from a replay or the library | Read only: « Fermer » only, or « Rapport de match ▶ » after the last set. |
+
+## 6. Data
+
+Reads the Coach View data (UI-COACH-05; the live match when opened by the capture) and its rally model
+(`buildRallies`, DOM-ROTATION). Writes only the session key `volleyLive.setSummaryShown.v1` (`<match id>:<set>` of the
+last card opened by the capture, SYS-DATA). Computation is local and synchronous.
+
+## 7. Interface
+
+- Capture: `autoOpenSetSummary` in `renderSets` (`js/index-capture-tools.js`) calls
+  `window.VolleyCoach.openSetSummary(set, 'capture')`.
+- Coach View: tab `[data-coach-tab="set-summary"]` (`.set-summary-tab`); view `C.view = 'set-summary'`, screen class
+  `.coach-summary-mode` (hides the Coach View header and tabs); state `C.summarySet`, `C.summaryCursor`,
+  `C.summaryOrigin`, `C.forceLive`.
+- Card: `.ss-view`; set chips `[data-summary-set]`; close `[data-summary-close]`; next set `[data-summary-next]`;
+  report `[data-summary-report]` (`VolleyMatchHub.openReports`); scrubber `[data-summary-scrub]`; detail
+  `[data-ss-detail]`; sections `.ss-banner`, `.ss-kpis`, `.ss-gap`, `.ss-causes`, `.ss-findings`, `.ss-rotations`,
+  `.ss-awards`, `.ss-players`, `.ss-leads`, `.ss-actions`, `.ss-footer`.
+- Model: `VolleySetSummary.build({ setNo, rallies, players, timeouts, timeoutsPerSet, setsScore, config })` returns
+  every value of the card, the leads, the integrity checks and the default cursor; `gapRange`, `ratioText`,
+  `kpiStatus`, `CONFIG`.
+
+## 8. Accessibility and language
+
+Colour is never the only signal: circles carry N / A, run marks carry text, qualities carry ✓ / O / ✕, nets carry a
+sign. Touch targets are at least 44 px (actions 70 px). Every control has a 3 px white focus ring at a 3 px offset.
+The detail line is `aria-live="polite"`; the chart has `role="img"` and the label « Écart de score rally par rally »;
+the scrubber has an `aria-label`; set chips carry `aria-pressed`; the title takes the focus after opening. Nothing
+moves; reduced motion is honoured. Texts: `summary.*` keys, plus `coach.momentum10`, `coach.rotationCompare`,
+`coach.bestRotation`, `coach.watch`, `coach.players`, `coach.opponent`, `capture.colPlayer`, `common.close`.
+
+## 9. Acceptance and traceability
+
+| Requirement | Verified by |
+|---|---|
+| `UI-COACH-SET-SUMMARY-01`, `-04` to `-06` | `tests/coach/test_set_summary.py::test_card_opens_once_at_the_end_of_a_set_on_the_live_match`; `-05` « Rapport de match ▶ »: manual, finish the last set of a match in the capture and check that the report dialog opens over the card |
+| `UI-COACH-SET-SUMMARY-02`, `-03` | `tests/coach/test_set_summary.py::test_card_content_colours_scrubber_set_switch_and_integrity`, `::test_set_summary_tab_is_hidden_without_a_completed_set` |
+| `UI-COACH-SET-SUMMARY-07`, `-09`, `-11`, `-12` | `tests/coach/test_set_summary.py::test_card_content_colours_scrubber_set_switch_and_integrity` |
+| `UI-COACH-SET-SUMMARY-08`, `-17` to `-20` | `tests/unit/set-summary.test.js` « score, side-out, break point and direct errors match the fixtures », « points by cause, rotations, targeted receiver and best scorer match the fixtures », « players table, suggestions and integrity match the fixtures » |
+| `UI-COACH-SET-SUMMARY-10`, `-13`, `-14` | `tests/unit/set-summary.test.js` « KPI status boundaries, sample rule, chart range and default cursor »; `-14` rendering: manual, open a set with a run of 3 for A and check the band, cap and label above the red area |
+| `UI-COACH-SET-SUMMARY-15`, `-16` | `tests/coach/test_set_summary.py::test_card_content_colours_scrubber_set_switch_and_integrity` |
+| `UI-COACH-SET-SUMMARY-21`, `-22` | `tests/unit/set-summary.test.js` « players table, suggestions and integrity match the fixtures »; `tests/coach/test_set_summary.py::test_card_content_colours_scrubber_set_switch_and_integrity` |
+| `UI-COACH-SET-SUMMARY-23` | `tests/coach/test_set_summary.py::test_card_content_colours_scrubber_set_switch_and_integrity`; themes: manual, open the card in Carbone and Ciment |
+| `UI-COACH-SET-SUMMARY-24` | `tests/coach/test_set_summary.py::test_card_has_no_horizontal_scroll_from_320_px_to_ipad` |
+
+The fixtures of `tests/unit/set-summary.test.js` are the two demonstration sets of the original working spec
+(21–25 and 25–21, 46 rallies each, invented players): every expected value of that spec is reproduced.
+
+## 10. History
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0 | 2026-11-29 | First version; replaces the working spec `TO_DO/VolleyLive_End_of_Set_Summary_Spec.md` (archived in `docs/archive/superseded-specs/`). Decisions: D1 automatic opening; D2 rotations kept on the card; D3 columns hidden on phones; D4 a block of A is not our error; D5 thresholds in `CONFIG`. Differences from the working spec: errors other than attack, serve and reception count as « Autres » direct errors and points of A without action as « Non détaillés »; timeouts are shown as not recorded; role bubbles use the shared role palette. |

@@ -22,6 +22,12 @@
     focusOrigin: 'live-court',
     data: null,
     sourceToken: null,
+    // End-of-set summary: displayed set, scrubber position, where « Fermer » returns ('capture' or a Coach View tab),
+    // and whether the live match is forced over a session replay.
+    summarySet: null,
+    summaryCursor: null,
+    summaryOrigin: 'overview',
+    forceLive: false,
   };
   // Rotation rules come from the shared engine (js/index-rotation.js), the same as the capture screen.
   var Rotation = window.VolleyRotation;
@@ -153,10 +159,11 @@
     return !!liveRaw();
   }
   function load() {
-    if (sessionStorage.getItem(KU) === '1') return emptyData();
+    // Opened by the capture at the end of a set: the live match, whatever replay the session holds (UI-COACH-SET-SUMMARY).
+    if (!C.forceLive && sessionStorage.getItem(KU) === '1') return emptyData();
     try {
       if (window.VolleyStatsAdapter) {
-        var replay = replayRaw(),
+        var replay = C.forceLive ? null : replayRaw(),
           raw = replay || liveRaw();
         if (raw) {
           var data = window.VolleyStatsAdapter.toCoachData(raw);

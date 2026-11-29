@@ -27,6 +27,7 @@
     spectatorSound: 'volleylive.spectator.soundEnabled',
     language: 'volleyLive.language.v1',
     theme: 'volleyLive.theme.v1',
+    setSummaryShown: 'volleyLive.setSummaryShown.v1',
   });
 
   // Role labels used by the capture screens (the Coach View has its own French labels).

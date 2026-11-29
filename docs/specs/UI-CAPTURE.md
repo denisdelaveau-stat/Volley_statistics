@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-CAPTURE` |
 | Status | Current |
-| Version | 1.9 |
+| Version | 1.10 |
 | Applies to | VolleyLive v1.28.0+ |
-| Last review | 2026-11-28 |
+| Last review | 2026-11-29 |
 | Source of truth | `runtime-input.js`, `runtime-input.css`, `js/index-capture-tools.js`, `js/index-capture-engine.js`, `index.html` (`#capturePanel`), `css/index-*.css` |
 | Related specs | DOM-MATCH, DOM-ROTATION, DOM-LIBERO, UI-SUBS, UI-SETLINEUP, UI-HUB (entry), SYS-DATA (events), SYS-I18N |
 
@@ -81,7 +81,7 @@ player wheel, a row of three status buttons and the action wheel.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-CAPTURE-15` | When a set is won, a box shows « SET N TERMINÉ », the winner and the score, the sets, and « DÉMARRER LE SET N+1 → »; the input is locked (DOM-MATCH-09). | Product |
+| `UI-CAPTURE-15` | When a set is won, a box shows « SET N TERMINÉ », the winner and the score, the sets, and « DÉMARRER LE SET N+1 → »; the input is locked (DOM-MATCH-09). The Coach View end-of-set card opens over it at once (UI-COACH-SET-SUMMARY-01). | Product |
 | `UI-CAPTURE-16` | « DÉMARRER LE SET N+1 » opens the set line-up sheet (UI-SETLINEUP); the new set starts only once the line-up is confirmed. | FIVB 7.3.2 |
 | `UI-CAPTURE-17` | When the match is won, the box shows the winner, the sets and the set scores, the button reads « MATCH TERMINÉ » and stays disabled; the match status becomes `completed`. | DOM-MATCH-08 |
 | `UI-CAPTURE-18` | « ⇄ Remplacement » opens the substitution and libero sheet (UI-SUBS). | Product |
@@ -158,3 +158,4 @@ Steps are headings; selected buttons have `aria-pressed`; the options and substi
 | 1.7 | 2026-11-28 | Fit-to-screen layout for all modes; CARDS renamed POKER with translated labels; hidden step titles in FOCUS and BOARD; gamepad setup moved to Settings. |
 | 1.8 | 2026-11-28 | The physical controller drives FOCUS only (UI-CAPTURE-21); its full-screen capture view and the header indicator are removed. FOCUS offers a fixed, role-based player layout (UI-CAPTURE-22). |
 | 1.9 | 2026-11-28 | Controller: both sticks move, ○ and L/R validate, ✕ goes back, the status step is driven like the others (cursor on Continue, on Point in the center with the fixed layout), the action step starts on ATTAQUE, a check card confirms each record and ✕ on it cancels. |
+| 1.10 | 2026-11-29 | The end-of-set card « Fin de set » opens automatically when a set ends (UI-CAPTURE-15, UI-COACH-SET-SUMMARY). |

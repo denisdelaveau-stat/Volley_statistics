@@ -31,6 +31,13 @@ def _locked(page):
     return "locked" in (page.get_attribute("#capturePanel", "class") or "")
 
 
+def _close_set_summary(page):
+    page.wait_for_function("!document.getElementById('coachScreen').hidden")
+    assert page.inner_text(".ss-view .coach-title") == "Fin de set 1."
+    page.click(".ss-actions [data-summary-close]")
+    assert page.locator("#coachScreen").is_hidden()
+
+
 def test_set_end_lock_undo_next_set_and_exports(browser):
     """24-24 in set 1: the set needs a two-point lead, locks the capture once won, can be reopened by deleting the
     last action, then set 2 starts at 0-0; the HTML report and the JSON file describe the match."""
@@ -53,6 +60,8 @@ def test_set_end_lock_undo_next_set_and_exports(browser):
     assert page.inner_text("#setOverTitle") == "SET 1 TERMINÉ"
     assert "26-24" in page.inner_text("#setOverText") and "Sets 1 : 0" in page.inner_text("#setOverText")
     assert page.inner_text("#nextSetBtn") == "DÉMARRER LE SET 2 →"
+    # The end-of-set card opens over the capture (UI-COACH-SET-SUMMARY-01); « Fermer » goes back to it.
+    _close_set_summary(page)
 
     # A locked set refuses new actions.
     count = len(events(page))
@@ -75,6 +84,7 @@ def test_set_end_lock_undo_next_set_and_exports(browser):
     _point(page, "3")
     _point(page, "3")
     assert _score(page) == ["27", "25"] and _locked(page)
+    _close_set_summary(page)
 
     # Exports describe the finished set.
     report = page.evaluate("VolleyCapture.buildReport()")

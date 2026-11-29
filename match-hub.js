@@ -1219,6 +1219,7 @@
       summaryFrom: summaryFrom,
       validateImport: validateImport,
       openViewer: openSpectator,
+      openReports: openReports,
       openLibrary: openLibrary,
       archiveCurrent: archiveCurrent,
     };
