@@ -993,7 +993,64 @@
       t('reports.readOnly') +
       ' · ' +
       t('reports.eventsCount', { count: rawEvents(sum).length });
+    prepareFullReport(sum);
     openDialog($('matchReportDialog'));
+  }
+  // Full match report (UI-REPORTS-GENERATION): the model is built once when the dialog opens; HTML, PDF and the player
+  // page are rendered from it, so they share the same figures, generation id and log hash.
+  function prepareFullReport(sum) {
+    var status = $('matchReportStatus'),
+      select = $('matchReportPlayer'),
+      result = window.VolleyReportBuild
+        ? window.VolleyReportBuild.build(sum.raw, { appVersion: appVersion() })
+        : { error: 'unavailable' };
+    state.reportModel = result.model || null;
+    ['matchReportFull', 'matchReportPdf', 'matchReportPlayerBtn'].forEach(function (id) {
+      $(id).disabled = !state.reportModel;
+    });
+    select.disabled = !state.reportModel;
+    select.innerHTML = state.reportModel
+      ? state.reportModel.players
+          .map(function (p) {
+            return (
+              '<option value="' + esc(p.id) + '">#' + esc(p.number) + (p.name ? ' ' + esc(p.name) : '') + '</option>'
+            );
+          })
+          .join('')
+      : '';
+    status.hidden = !!state.reportModel;
+    status.textContent = state.reportModel
+      ? ''
+      : window.VolleyReportBuild
+        ? window.VolleyReportBuild.errorText(result)
+        : '';
+  }
+  function fullReportFile(player) {
+    var m = state.reportModel,
+      p = player
+        ? m.players.filter(function (x) {
+            return x.id === player;
+          })[0]
+        : null;
+    return {
+      name: window.VolleyReportHtml.fileName(m, p, 'html'),
+      html: window.VolleyReportBuild.html(m, player),
+    };
+  }
+  // PDF through the browser print engine (Method A): the report opens in a new window and its print dialog opens;
+  // where a new window is not allowed, the HTML is downloaded and printed from there.
+  function printReport() {
+    var f = fullReportFile(null),
+      url = URL.createObjectURL(new Blob([f.html], { type: 'text/html' })),
+      win = window.open(url + '#print', '_blank');
+    if (!win) {
+      download(f.name, 'text/html', f.html);
+      $('matchReportStatus').hidden = false;
+      $('matchReportStatus').textContent = t('reports.pdfFallback');
+    }
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 60000);
   }
   function doLibraryAction(action, sum) {
     if (!sum) return;
@@ -1172,6 +1229,20 @@
       } catch (error) {
         importFailure(error.message, 'duplicate');
       }
+    });
+    $('matchReportFull').addEventListener('click', function () {
+      if (!state.reportModel) return;
+      var f = fullReportFile(null);
+      download(f.name, 'text/html', f.html);
+    });
+    $('matchReportPdf').addEventListener('click', function () {
+      if (state.reportModel) printReport();
+    });
+    $('matchReportPlayerBtn').addEventListener('click', function () {
+      var id = $('matchReportPlayer').value;
+      if (!state.reportModel || !id) return;
+      var f = fullReportFile(id);
+      download(f.name, 'text/html', f.html);
     });
     $('matchReportHtml').addEventListener('click', function () {
       if (state.report)

@@ -14,6 +14,11 @@
 - « Part & efficacité »: attack share and efficiency of one attacker, by rotation, with rolling curves.
 - LIVE COURT fits the iPad screen in portrait and landscape; wrong counts and colours fixed.
 
+### Match reports
+- Full match report from « Rapports de match »: one self-contained interactive HTML file (takeaways, indicators
+  by set, origin of the points, rotations, players, player pages, appendix), its A4 PDF through the print dialog,
+  and a single player's page; same figures as the Coach View, checked before any file is delivered.
+
 ### Capture
 - Capture modes fit the screen (FOCUS, BOARD, GAMEPAD, POKER); orientation advice per mode in Settings.
 - Physical controller drives FOCUS; fixed role-based player layout option.
