@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `UI-COACH-CONFIG` |
 | Status | Current |
-| Version | 2.3 |
+| Version | 2.4 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `js/coach-config-model.js` (`window.VolleyCoachConfig`: catalogues, recommendation, order, « PLUS » split), `js/coach-config.js` (configurator, tab bar), `css/coach-config.css`, `coach.js` (events), `js/coach-home.js` (entry) |
-| Related specs | UI-COACH (shell, tabs), UI-COACH-HOME (entry), UI-COACH-PROFILES (reusable profiles, draft), UI-COACH-INSIGHTS (« Alertes » view), UI-COACH-SET-SUMMARY, UI-COACH-OPP, SYS-DATA |
+| Related specs | UI-COACH (shell, tabs), UI-COACH-HOME (entry), UI-COACH-PROFILES (reusable profiles), UI-COACH-INSIGHTS (« Alertes » view), UI-COACH-SET-SUMMARY, UI-COACH-OPP, SYS-DATA |
 
 ## 1. Purpose
 
@@ -58,10 +58,10 @@ technical screens: they say what matters, VolleyLive proposes the most relevant 
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-CONFIG-21` | The configuration is saved on the device in `volleyLive.coachView.v1` (`schemaVersion` 1, `revision` incremented on each save, needs, exclusions, manual inclusions, layout mode, manual order, date) and read each time the tab bar is built; without it, or when it is unreadable or includes no view, the default tab bar applies. « Revenir à la vue coach par défaut » (step 5) deletes it. | SYS-DATA |
+| `UI-COACH-CONFIG-21` | The configuration (needs, exclusions, manual inclusions, layout mode, manual order) is saved into a profile of `volleyLive.coachProfiles.v1` (« Enregistrer dans « name » », « Enregistrer comme nouveau profil ») or kept for the session (« Garder pour cette séance »), UI-COACH-PROFILES-05, and read each time the tab bar is built; without one, or when it is unreadable or includes no view, the default tab bar applies. « Revenir à la vue coach par défaut » (step 5) activates the default system profile. | SYS-DATA |
 | `UI-COACH-CONFIG-22` | Saving during a match returns to the home screen; computations do not depend on the visible tabs (a hidden view keeps its engine). | Engines independent of views |
 | `UI-COACH-CONFIG-24` | Importance (accent, secondary blue, reinforced grey, with ★ ● ○ and words) never looks like an alert severity. | Two notions |
-| `UI-COACH-CONFIG-12` to `-20`, `-23`, `-25` | Retired in 2.2: moved to UI-COACH-PROFILES (draft) as `UI-COACH-PROFILES-01` to `-11`. | Retired |
+| `UI-COACH-CONFIG-12` to `-20`, `-23`, `-25` | Retired in 2.2: moved to UI-COACH-PROFILES (draft) as `UI-COACH-PROFILES. | Retired |
 
 ## 5. States, errors and edge cases
 
@@ -114,3 +114,4 @@ Texts: `coachConfig.*` keys (labels of the catalogue chosen at run time).
 | 2.1 | 2026-11-29 | Draft on the spec template in `TO_DO/`. |
 | 2.2 | 2026-11-29 | Phases 1 and 2 implemented; moved to `docs/specs/` as Current. One configuration on the device; views not built are listed « À venir »; « PLUS » from 700 px; the profile requirements (-12 to -20, -23, -25) moved to the draft UI-COACH-PROFILES. |
 | 2.3 | 2026-11-29 | « Alertes » is an available view (UI-COACH-INSIGHTS-20). |
+| 2.4 | 2026-11-29 | `-21`: the configuration is saved into the active profile, a new profile or the session (UI-COACH-PROFILES, built). |

@@ -8,30 +8,23 @@
   var t = window.VolleyI18n.t;
   var C = P.C,
     esc = P.esc,
-    content = P.content,
-    KEY = window.VolleyDomain.STORAGE.coachViewProfile;
+    content = P.content;
   var IMPORTANCE = ['ESSENTIAL', 'IMPORTANT', 'SECONDARY'];
   var IMP_ICON = { ESSENTIAL: '★', IMPORTANT: '●', SECONDARY: '○' };
 
   // ------------------------------------------------------------------ profile on the device
+  // The configuration shown comes from the active profile, or the session change (UI-COACH-PROFILES).
   function readProfile() {
-    var p = window.VolleyDomain.readStored(KEY, null);
-    return p && p.schemaVersion === 1 && p.needs ? p : null;
+    return P.profiles ? P.profiles.effective() : null;
   }
-  function saveProfile(draft) {
-    var previous = readProfile(),
-      p = {
-        schemaVersion: 1,
-        revision: ((previous && previous.revision) || 0) + 1,
-        needs: draft.needs,
-        excluded: draft.excluded,
-        includedManual: draft.includedManual,
-        layoutMode: draft.layoutMode,
-        order: draft.layoutMode === 'MANUAL' ? draft.order : null,
-        updatedAt: new Date().toISOString(),
-      };
-    localStorage.setItem(KEY, JSON.stringify(p));
-    return p;
+  function configOf(draft) {
+    return {
+      needs: draft.needs,
+      excluded: draft.excluded,
+      includedManual: draft.includedManual,
+      layoutMode: draft.layoutMode,
+      order: draft.layoutMode === 'MANUAL' ? draft.order : null,
+    };
   }
   function emptyDraft() {
     return { needs: {}, excluded: [], includedManual: [], layoutMode: 'AUTO_PRIORITY', order: null };
@@ -535,15 +528,28 @@
       '</dd></dl></section>' +
       previewBar(shown, 1180, t('coachConfig.previewLandscape')) +
       previewBar(shown, 820, t('coachConfig.previewPortrait')) +
-      '<div class="cc-final"><button type="button" class="cc-save" data-config-save>' +
-      esc(t('coachConfig.save')) +
-      '</button>' +
-      (readProfile()
-        ? '<button type="button" class="cc-link" data-config-default>' +
-          esc(t('coachConfig.backToDefault')) +
+      (C.profileMessage ? '<p class="cc-warning" role="status">' + esc(C.profileMessage.text) + '</p>' : '') +
+      // Saving (UI-COACH-PROFILES-05): into the active profile (not a system one), as a new profile, or for this
+      // session only; nothing overwrites a profile silently.
+      '<div class="cc-final">' +
+      (P.profiles && !P.profiles.isSystemActive()
+        ? '<button type="button" class="cc-save" data-config-save="profile">' +
+          esc(t('coachConfig.saveInto', { name: P.profiles.activeName() })) +
           '</button>'
         : '') +
-      '</div>'
+      '<span class="cp-new"><input type="text" class="cc-search cp-input" data-config-name maxlength="40" placeholder="' +
+      esc(t('coachConfig.newProfileName')) +
+      '" aria-label="' +
+      esc(t('coachConfig.newProfileName')) +
+      '"><button type="button" class="' +
+      (P.profiles && P.profiles.isSystemActive() ? 'cc-save' : 'ch-config') +
+      '" data-config-save="new">' +
+      esc(t('coachConfig.saveAsNew')) +
+      '</button></span><button type="button" class="ch-config" data-config-save="session">' +
+      esc(t('coachConfig.keepSession')) +
+      '</button><button type="button" class="cc-link" data-config-default>' +
+      esc(t('coachConfig.backToDefault')) +
+      '</button></div>'
     );
   }
 
@@ -691,13 +697,17 @@
       return 'render-keep';
     }
     if (b.dataset.configSave !== undefined) {
-      saveProfile(d);
+      var name = content.querySelector('[data-config-name]');
+      if (!P.profiles.saveConfig(b.dataset.configSave || 'profile', configOf(d), name && name.value.trim())) {
+        C.configStep = 5;
+        return 'render-keep';
+      }
       C.configDraft = null;
       C.view = 'home';
       return 'render-top';
     }
     if (b.dataset.configDefault !== undefined) {
-      localStorage.removeItem(KEY);
+      P.profiles.backToDefault();
       C.configDraft = null;
       C.view = 'home';
       return 'render-top';

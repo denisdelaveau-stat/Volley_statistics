@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-HOME` |
 | Status | Current |
-| Version | 1.4 |
+| Version | 1.5 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `js/coach-home.js` (`renderHome`, card builders), `css/coach-home.css`, `coach.js` (default view, `[data-home-open]`, scroll position), `index.html` (« ⌂ » tab) |
@@ -39,7 +39,7 @@ Concept mockup (illustrative data): [home screen](../img/coach/home_mockup.png).
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-HOME-01` | The Coach View opens on the home screen; the first tab « ⌂ » (label « Accueil » for screen readers) returns to it. | Product decision |
-| `UI-COACH-HOME-02` | A compact header shows the title « Accueil. », « team score – score opponent · SET n · SETS a–b » (UI-COACH-10) and « ⚙ Configurer », which opens the configurator (UI-COACH-CONFIG). | Product |
+| `UI-COACH-HOME-02` | A compact header shows the title « Accueil. », « team score – score opponent · SET n · SETS a–b » (UI-COACH-10), the profile selector « ▤ Profil : name ▾ » (UI-COACH-PROFILES-04) and « ⚙ Configurer », which opens the configurator (UI-COACH-CONFIG). | Product |
 | `UI-COACH-HOME-03` | Cards in this fixed order, only for pages that exist: « Vue coach », « Alertes » (UI-COACH-INSIGHTS-20), LIVE COURT, « Équipe », « Joueurs », « Part & efficacité » (when the roster has an OPP), « Temps mort » (live match only), « Fin de set » (once a set is completed). | Fixed order |
 | `UI-COACH-HOME-04` | Grid of 3 columns above 1000 px (iPad landscape), 2 columns down to 560 px (iPad portrait), 1 below; constant spacing; no horizontal scroll; in iPad landscape the first six cards are visible with little scroll. Card positions never change with values or alerts. | SYS-DESIGN-05; muscle memory |
 | `UI-COACH-HOME-05` | One tap on a card opens its page (« Équipe » → rotations, « Part & efficacité » on the first OPP, « Temps mort » and « Fin de set » with « Retour » back to the home screen); the « ⌂ » tab brings back the home screen at its previous scroll position. | Product |
@@ -112,3 +112,4 @@ keys and the page titles (SYS-I18N).
 | 1.2 | 2026-11-29 | Implemented; moved to `docs/specs/` as Current. Decisions: the Coach View opens on the home screen; only pages that exist get a card. Cards are recomputed on display (no background refresh while the screen stays open). |
 | 1.3 | 2026-11-29 | « ⚙ Configurer » in the header (`-02`, UI-COACH-CONFIG). |
 | 1.4 | 2026-11-29 | « Alertes » card after « Vue coach » (`-03`, UI-COACH-INSIGHTS-20). |
+| 1.5 | 2026-11-29 | Profile selector in the header (`-02`, UI-COACH-PROFILES-04). |

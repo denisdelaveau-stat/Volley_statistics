@@ -80,10 +80,15 @@ def test_configure_needs_views_order_and_save(browser):
     # Step 5: summary, previews, save.
     page.locator('.cc-steps [data-config-goto="5"]').click()
     assert "4 cochés · 2 essentiels · 1 importants · 1 secondaires" in page.locator(".cc-summary").inner_text()
-    page.locator("[data-config-save]").click()
+    # The active profile is a VolleyLive one (read only): the configuration is saved as a new profile.
+    page.locator("[data-config-name]").fill("Mon match")
+    page.locator('[data-config-save="new"]').click()
     assert tabs(page) == ["home", "rotations", "timeout", "set-summary", "insights"]
-    saved = page.evaluate("key => JSON.parse(localStorage.getItem(key))", KEY)
-    assert saved["revision"] == 1 and saved["needs"]["serve-target"] == "ESSENTIAL"
+    store = page.evaluate("JSON.parse(localStorage.getItem('volleyLive.coachProfiles.v1'))")
+    profile = store["profiles"][0]
+    assert store["activeId"] == profile["id"] and profile["name"] == "Mon match"
+    assert profile["revision"] == 1 and profile["config"]["needs"]["serve-target"] == "ESSENTIAL"
+    assert "Profil : Mon match" in page.locator("[data-profile-menu]").inner_text()
     # The configuration survives a reload; « Revenir à la vue coach par défaut » restores today's tab bar.
     page.reload()
     page.wait_for_timeout(200)

@@ -1,0 +1,117 @@
+/* VolleyLive Coach View — profiles (UI-COACH-PROFILES): quick selector on the home screen and the « Profils » page.
+   Colours from the Coach View variables (themes); touch targets at least 44 px. */
+.ch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cp-select {
+  position: relative;
+}
+.cp-menu {
+  left: 0;
+  right: auto;
+  min-width: 260px;
+}
+.cp-menu small {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--coach-muted);
+}
+.cp-active {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.cp-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.cp-message.error {
+  border-color: var(--coach-red);
+}
+.cp-message.info {
+  border-color: var(--coach-cyan);
+  background: transparent;
+}
+.cp-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cp-row {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--coach-line);
+  border-radius: 12px;
+  background: var(--cv-panel, rgba(7, 47, 82, 0.96));
+}
+.cp-row.active {
+  border-color: var(--coach-cyan);
+  box-shadow: inset 4px 0 0 var(--coach-cyan);
+}
+.cp-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--coach-muted);
+}
+.cp-name {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.cp-name strong {
+  font-size: 16px;
+}
+.cp-name small {
+  font-size: 13px;
+  color: var(--coach-muted);
+}
+.cp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.cp-actions button,
+.cp-name button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--coach-line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--coach-text);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.cp-actions button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.cp-input {
+  width: min(100%, 320px);
+}
+.cp-new {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 700px) {
+  .cp-row {
+    grid-template-columns: 14px minmax(0, 1fr);
+  }
+  .cp-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}

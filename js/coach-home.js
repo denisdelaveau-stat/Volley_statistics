@@ -404,7 +404,13 @@
         ss.b +
         '</p>';
     }
-    h += '<button type="button" class="ch-config" data-config-open>⚙ ' + esc(t('coachConfig.open')) + '</button></div>';
+    // Profile selector and configurator (UI-COACH-PROFILES, UI-COACH-CONFIG).
+    h +=
+      '<div class="ch-actions">' +
+      (P.profiles ? P.profiles.selector() : '') +
+      '<button type="button" class="ch-config" data-config-open>⚙ ' +
+      esc(t('coachConfig.open')) +
+      '</button></div></div>';
     if (empty) {
       h += P.emptyActions();
       var none = '<span class="ch-none">' + esc(t('coachHome.notEnough')) + '</span>';
