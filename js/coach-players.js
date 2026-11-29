@@ -310,7 +310,14 @@
       esc(t('coach.seeDetailOf', { number: s.player.number, name: s.player.name || t('coach.player') })) +
       '"><span class="silhouette" aria-hidden="true">♟</span><span>' +
       esc(t('coach.seeDetail')) +
-      '</span><span class="chev" aria-hidden="true">›</span></button><div class="coach-footer"><span class="demo">' +
+      '</span><span class="chev" aria-hidden="true">›</span></button>' +
+      // « Part & efficacité » for an attacker (UI-COACH-OPP).
+      (['opp', 'oh', 'mb'].indexOf(P.normalizedRole(s.player.position)) >= 0
+        ? '<button type="button" class="player-detail-cta at-open" data-attack-open><span class="silhouette" aria-hidden="true">↗</span><span>' +
+          esc(t('attackShare.open')) +
+          '</span><span class="chev" aria-hidden="true">›</span></button>'
+        : '') +
+      '<div class="coach-footer"><span class="demo">' +
       (C.data.demo
         ? t('coach.demoData')
         : C.data.explicitContext

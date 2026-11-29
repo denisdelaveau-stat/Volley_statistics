@@ -65,7 +65,8 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-COACH-ROTATIONS](UI-COACH-ROTATIONS.md) | Coach View: rotations | Current |
 | [UI-COACH-PLAYERS](UI-COACH-PLAYERS.md) | Coach View: players and player detail | Current |
 | [UI-COACH-LIVE](UI-COACH-LIVE.md) | Coach View: LIVE COURT and PLAYER FOCUS | Current |
-| [UI-COACH-SET-SUMMARY](UI-COACH-SET-SUMMARY.md) | Coach View: end-of-set summary | Current |
+| [UI-COACH-SET-SUMMARY](UI-COACH-SET-SUMMARY.md) | Coach View: end-of-set summary and timeout card | Current |
+| [UI-COACH-OPP](UI-COACH-OPP.md) | Coach View: attack share and efficiency by rotation | Current |
 | [UI-SPECTATOR](UI-SPECTATOR.md) | Spectator View: shell, navigation and set selection | Current |
 | [UI-SPECTATOR-SCORE](UI-SPECTATOR-SCORE.md) | Spectator View: live score and momentum | Current |
 | [UI-SPECTATOR-TIMELINE](UI-SPECTATOR-TIMELINE.md) | Spectator View: timeline | Current |
@@ -86,7 +87,6 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | [UI-COACH-INSIGHTS](../../TO_DO/UI-COACH-INSIGHTS.md) | Coach View: Live Coach Intelligence |
 | [UI-COACH-CONFIG](../../TO_DO/UI-COACH-CONFIG.md) | Coach View: configurator and profiles |
 | [UI-COACH-HOME](../../TO_DO/UI-COACH-HOME.md) | Coach View: visual home screen |
-| [UI-COACH-OPP](../../TO_DO/UI-COACH-OPP.md) | Coach View: OPP attack share and efficiency by rotation |
 
 ## 3. Glossary
 

@@ -123,9 +123,9 @@ Controlled values: importance `ESSENTIAL | IMPORTANT | SECONDARY`; source `RECOM
 ## 7. Interface
 
 Catalogue of views. Built today: « Vue coach » (overview), LIVE COURT, « Équipe » (rotations), « Joueurs »,
-PLAYER FOCUS, « Temps mort » and « Fin de set » (UI-COACH-SET-SUMMARY). Target views of the working spec: insights,
+PLAYER FOCUS, « Temps mort » and « Fin de set » (UI-COACH-SET-SUMMARY), « Part & efficacité » (UI-COACH-OPP). Target views of the working spec: insights,
 momentum, positions (UI-COACH-INSIGHTS-09), reception, serve, attack, distribution, since event, Rally DNA, errors,
-timeline, OPP (UI-COACH-OPP); short labels to keep the tab bar readable.
+timeline; short labels to keep the tab bar readable.
 
 ```text
 COACH NEEDS CATALOG → CHECKLIST (importance) → NEED-TO-VIEW MAPPING → RECOMMENDATION ENGINE (coverage, redundancy,

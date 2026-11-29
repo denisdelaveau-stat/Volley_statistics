@@ -28,6 +28,12 @@
     summaryCursor: null,
     summaryOrigin: 'overview',
     forceLive: false,
+    // « Part & efficacité » (UI-COACH-OPP): position, player, period, scrubber, open rotation detail.
+    attackPosition: null,
+    attackPlayer: null,
+    attackPeriod: 'set',
+    attackCursor: null,
+    attackRotation: null,
   };
   // Rotation rules come from the shared engine (js/index-rotation.js), the same as the capture screen.
   var Rotation = window.VolleyRotation;

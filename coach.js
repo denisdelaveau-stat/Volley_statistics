@@ -37,7 +37,9 @@
       if (b.dataset.coachTab === 'set-summary') b.hidden = !hasSummary;
       // « Temps mort »: the live match only (UI-COACH-SET-SUMMARY-25).
       if (b.dataset.coachTab === 'timeout') b.hidden = !!(C.data.empty || C.data.replay);
-      var active = b.dataset.coachTab === C.view || (C.view === 'detail' && b.dataset.coachTab === 'players');
+      var active =
+        b.dataset.coachTab === C.view ||
+        ((C.view === 'detail' || C.view === 'attack') && b.dataset.coachTab === 'players');
       b.classList.toggle('active', active);
       b.setAttribute('aria-selected', active ? 'true' : 'false');
     });
@@ -63,6 +65,11 @@
       C.role = 'all';
       C.player = null;
       C.skill = 'summary';
+      C.attackPosition = null;
+      C.attackPlayer = null;
+      C.attackPeriod = 'set';
+      C.attackCursor = null;
+      C.attackRotation = null;
     }
     if (!C.data.rallies) C.data.rallies = buildRallies(C.data.match, C.data.events);
     updateShell();
@@ -80,6 +87,7 @@
     else if (C.view === 'players') renderPlayers();
     else if (C.view === 'player-focus') renderPlayerFocus();
     else if (C.view === 'set-summary' || C.view === 'timeout') P.renderSetSummary();
+    else if (C.view === 'attack') P.renderAttack();
     else renderDetail();
   }
   function focusHeading() {
@@ -206,6 +214,51 @@
       render();
       var chipFocus = content.querySelector('[data-summary-set="' + C.summarySet + '"]');
       if (chipFocus) chipFocus.focus();
+      return;
+    }
+    if (b.dataset.attackOpen !== undefined) {
+      C.attackPosition = null;
+      C.attackPlayer = null;
+      C.attackCursor = null;
+      C.attackRotation = null;
+      C.view = 'attack';
+      render();
+      screen.scrollTop = 0;
+      focusHeading();
+      return;
+    }
+    if (b.dataset.attackBack !== undefined) {
+      C.view = 'players';
+      render();
+      focusHeading();
+      return;
+    }
+    if (b.dataset.attackPos && !b.disabled) {
+      C.attackPosition = b.dataset.attackPos;
+      C.attackPlayer = null;
+      C.attackCursor = null;
+      C.attackRotation = null;
+      render();
+      return;
+    }
+    if (b.dataset.attackPlayer) {
+      C.attackPlayer = b.dataset.attackPlayer;
+      C.attackCursor = null;
+      C.attackRotation = null;
+      render();
+      return;
+    }
+    if (b.dataset.attackPeriod) {
+      C.attackPeriod = b.dataset.attackPeriod;
+      C.attackCursor = null;
+      render();
+      return;
+    }
+    if (b.dataset.attackRot) {
+      C.attackRotation = C.attackRotation === +b.dataset.attackRot ? null : +b.dataset.attackRot;
+      render();
+      var row = content.querySelector('[data-attack-rot="' + b.dataset.attackRot + '"]');
+      if (row) row.focus();
       return;
     }
     if (b.dataset.timeoutRecord) {
@@ -402,6 +455,7 @@
   });
   content.addEventListener('input', function (e) {
     if (e.target.matches && e.target.matches('[data-summary-scrub]')) P.summaryScrub(e.target.value);
+    if (e.target.matches && e.target.matches('[data-attack-scrub]')) P.attackScrub(e.target.value);
   });
   content.addEventListener('keydown', function (e) {
     var r = e.target.closest && e.target.closest('tr[data-player]');

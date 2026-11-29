@@ -1,0 +1,131 @@
+# UI-COACH-OPP — Coach View: attack share and efficiency by rotation (« Part & efficacité »)
+
+| Field | Value |
+|---|---|
+| Spec ID | `UI-COACH-OPP` |
+| Status | Current |
+| Version | 1.2 |
+| Applies to | VolleyLive v1.28.0 |
+| Last review | 2026-11-29 |
+| Source of truth | `js/coach-attack-model.js` (`window.VolleyAttackShare`: formulas, windows, series), `js/coach-attack.js` (data mapping, rendering), `css/coach-attack.css`, `js/coach-players.js` (entry), `coach.js` (navigation) |
+| Related specs | UI-COACH (shell), UI-COACH-PLAYERS (entry), UI-COACH-ROTATIONS (P1–P6), UI-COACH-INSIGHTS-09 (position compare, draft), DOM-STATS, DOM-ROTATION, DOM-SUBS (on-court intervals), SYS-DESIGN |
+
+## 1. Purpose
+
+A view of how much an attacker, the opposite (OPP) first, is used and how well the attacks are converted: overall,
+recently, by rotation and rally by rally. It answers in a few seconds what share of our attacks goes to the player,
+with what efficiency, how this differs by rotation, and how it moved during the set or the match. It is an observation
+view: no tactical instruction, no fatigue diagnosis, no « good » or « bad » label on a small sample.
+
+Layout reference (phone, light theme, layout only): [mockup](../img/coach/opp_rotation_mockup.png).
+
+## 2. Scope
+
+- In scope: entry from « Joueurs », position and player selection, Set / Match period, Share and Efficiency cards,
+  recent window, table by rotation with details, one combined cumulative chart with the rotation band and a rally
+  scrubber, last five attacks, neutral observation, formulas, empty and small-sample states. iPad, portrait and
+  landscape (the Coach View is iPad only).
+- Out of scope: indicators of the setter and the libero (their buttons are disabled, « Indicateurs de ce poste à
+  venir »); tactical recommendations; fatigue, setter or block analysis; video; forecasts.
+
+## 3. Definitions
+
+- Team attack: an attack action of our team. Outcome: Point = `KILL`, Error = `ERROR`, Continue = `IN_PLAY`; an attack
+  of ours directly followed in the rally by a block point of A is `BLOCKED`.
+- Attempt: an attack of the selected player.
+- Share = attempts ÷ team attacks, both counted only in the rallies where the player is on court at the start.
+- Efficiency = (kills − errors − blocked) ÷ attempts.
+- Rotation P1–P6: the setter's rotation at the start of the rally (DOM-ROTATION), not the zone of the player.
+- Recent window: the latest 10 team attacks while the player is on court (not the latest 10 rallies).
+- Period: « Set » = the current set; « Match » = every set, rallies numbered continuously.
+
+## 4. Requirements
+
+### 4.1 Entry and selection
+
+| ID | Requirement | Rule / source |
+|---|---|---|
+| `UI-COACH-OPP-01` | In « Joueurs », the summary of an OPP, OH or MB shows « Part & efficacité › »; it opens the view (« Joueurs » stays the selected tab) on that player; « ‹ Retour aux joueurs » goes back. Sections, in this order: score line, position selector, player and period, two cards, recent strip, impact by rotation, chart, last five attacks and observation, formulas, footer. | Product |
+| `UI-COACH-OPP-02` | Position selector OPP, OH, MB, SET, LIB in this order, in the shared role colours (SYS-DESIGN-02); role colours identify positions only, never performance; SET and LIB are disabled for now. The view opens on the position of the player chosen in « Joueurs », OPP otherwise. | SYS-DESIGN-02 |
+| `UI-COACH-OPP-03` | The identity shows number, name, position badge, « Sur le terrain » or « Sur le banc » and the current rotation; when several players hold the position, number buttons choose one. The score line shows « team score – score opponent » and « SET n · Sets a–b · service team ». | Product |
+| `UI-COACH-OPP-04` | « Set » / « Match » keeps the player and applies to cards, recent strip, table, chart, last attacks and observation; the number of rallies analysed is shown. | UI-COACH period |
+
+### 4.2 Indicators
+
+| ID | Requirement | Rule / source |
+|---|---|---|
+| `UI-COACH-OPP-05` | « PART » shows Share as a whole percent and « n / d attaques de l'équipe »; NA without team attack. | Formula §3 |
+| `UI-COACH-OPP-06` | « EFFICACITÉ » shows a signed whole percent and « k kills · e fautes · b bloqués »; `IN_PLAY` counts in attempts only; NA without attempt. Both cards say « Sur le terrain. ». | Formula §3 |
+| `UI-COACH-OPP-07` | The recent strip (« Récent · 10 dernières attaques de l'équipe ») shows recent Share and Efficiency and the attempts in the window, with « Petit échantillon » under 5 attempts (value still shown); until 10 team attacks exist it reads « n attaques sur 10 en cours ». | Sample rule |
+| `UI-COACH-OPP-08` | « Impact par rotation » lists P1 to P6 in fixed order: attempts / team attacks, a Share bar (0 → 100 %, OPP blue, hatched track when NA) and an Efficiency bar diverging from a centre tick (−100 % ← 0 → +100 %, green; 0 shows the tick only; negative extends left); no percentage text in the rows; legend « Part : faible → forte · Eff. : négative ← 0 → positive ». | Readability |
+| `UI-COACH-OPP-09` | The row of the rotation on court has a blue left border, a pale highlight and a « LIVE » badge, without reordering. Tapping a row shows below the table its attempts, team attacks, kills, errors, blocked, in play, Share and Efficiency; tapping again hides it. Attacks without a known rotation are counted apart, never assigned a guessed P1–P6. | Product |
+| `UI-COACH-OPP-10` | One chart, « Part & efficacité » (« Cumulé dans le set » or « dans le match »): Share as a solid blue line, Efficiency as a dashed green line, straight segments, one axis −100 to +100 with an emphasised 0; x axis = rally number (continuous for the match, with set separators S2, S3…), never clock time. | Product |
+| `UI-COACH-OPP-11` | Values are cumulative from the start of the period to each rally; a rally without an eligible attack carries the previous value forward (no point before the first). The chart header shows the overall values (« Part 40 % · Efficacité +40 % », « Rally 34 »), never the recent ones. | Overall ≠ recent |
+| `UI-COACH-OPP-12` | A rotation band under the plot uses the same rally scale: one block per rotation span with its label when it fits and a tooltip « Pn · rallys a à b »; the last block is blue when it is the rotation on court now, the others grey. Caption « Chaque point inclut les attaques jusqu'à ce rally. ». | Alignment |
+| `UI-COACH-OPP-13` | A « Rally » range input moves a cursor rally by rally and shows « Rally n · set s · us–them · Pk · part x · efficacité y » in a polite live region. | Product |
+| `UI-COACH-OPP-14` | « 5 dernières attaques »: the player's last five attacks, oldest to newest, as labelled tokens KILL (green), FAUTE (red), BLOQUÉ (yellow), EN JEU (grey). | SYS-DESIGN-08 |
+| `UI-COACH-OPP-15` | The observation states measured differences only: share within ±5 points is stable, then efficiency lower or higher by more than 10 points (« Part stable · efficacité récente plus basse / plus haute », « Part et efficacité stables »), else « Part récente plus haute / plus basse »; « Pas assez d'attaques récentes pour comparer » until the window is full or when a value is NA; « Petit échantillon : n tentatives récentes. » under it when relevant. | No interpretation |
+| `UI-COACH-OPP-16` | The footer gives the formulas of Share, Efficiency and « Bloqué = attaque suivie d'un point de bloc de A saisi dans le même rally ». | Transparency |
+
+### 4.3 Data integrity and design
+
+| ID | Requirement | Rule / source |
+|---|---|---|
+| `UI-COACH-OPP-17` | Every value comes from the match events through one function (`VolleyAttackShare.build`), recomputed on each render: an undo, a correction, a substitution, a set, period, position or player change updates every section at once; no section keeps a total of its own. | Single source |
+| `UI-COACH-OPP-18` | On-court eligibility follows the line-up replayed for each rally, substitutions included (DOM-SUBS): a substituted player's later rallies are not counted. | DOM-SUBS |
+| `UI-COACH-OPP-19` | Rates are kept unrounded and displayed to the whole percent with « + » for positive efficiency; NA is never shown as 0; bars and lines use the unrounded values. | DOM-STATS |
+| `UI-COACH-OPP-20` | The view uses the Coach View variables and themes (SYS-DESIGN-09): role OPP blue for Share, green for Efficiency, yellow for sample cautions, red for errors only; no animation. | SYS-DESIGN |
+| `UI-COACH-OPP-21` | iPad portrait and landscape, and down to 390 px: no horizontal scroll, buttons at least 44 px high, chart at least 220 px high, first and last rally labels kept, tabular numerals. | SYS-DESIGN-04, -05 |
+
+## 5. States, errors and edge cases
+
+| Situation | Behaviour |
+|---|---|
+| No player at the position | « Aucun joueur à ce poste. » |
+| No rally in the period | Cards NA, chart « Aucun rally sur la période. » |
+| No team attack / no attempt | Share NA / Efficiency NA, hatched NA bars. |
+| Fewer than 10 recent team attacks | « n attaques sur 10 en cours »; overall values stay. |
+| Player substituted out | « Sur le banc »; later rallies not counted. |
+| Point of A without its action | Not detected as a block: the attack stays `IN_PLAY` or is absent. |
+
+## 6. Data
+
+Reads the Coach View rally model (UI-COACH-05: set, actions, rotation, on-court line-up, score). Each rally becomes
+`{ set, number, rotation, onCourt, scoreUs, scoreOpp, attacks: [{ playerId, outcome }] }` (`VolleyAttackShare.attacksOf`).
+Thresholds in `VolleyAttackShare.CONFIG`: recent window 10, small sample 5, stable share ±5 points, efficiency gap 10
+points, last attacks 5. Writes nothing.
+
+## 7. Interface
+
+View `C.view = 'attack'` (state `C.attackPosition`, `C.attackPlayer`, `C.attackPeriod`, `C.attackCursor`,
+`C.attackRotation`); entry `[data-attack-open]` in « Joueurs »; back `[data-attack-back]`; `[data-attack-pos]`,
+`[data-attack-player]`, `[data-attack-period]`, rotation rows `[data-attack-rot]` (`.at-rot`, `.live`), detail
+`.at-rot-detail`, chart `.at-chart` (`.at-line.share`, `.at-line.eff`, `.at-span`), scrubber `[data-attack-scrub]`,
+point `[data-at-point]`, tokens `.at-tokens`. Model: `VolleyAttackShare.build({ rallies, playerId, config })` returns
+`overall`, `recent`, `byRotation`, `unknownRotation`, `series`, `spans`, `sets`, `lastAttacks`, `observation`.
+
+## 8. Accessibility and language
+
+Never colour alone: tokens carry their word, the live row a « LIVE » badge, NA bars a hatching; each bar has a text
+label (« Rotation P4, efficacité +33 %, 3 tentatives »); the chart has a summary label (« Au rally 34, part cumulée
+40 % … ») and the scrubber a polite live region; position and period buttons carry their state. Texts: `attackShare.*`
+keys (SYS-I18N).
+
+## 9. Acceptance and traceability
+
+| Requirement | Verified by |
+|---|---|
+| `UI-COACH-OPP-01` to `-04`, `-08`, `-09`, `-12` to `-14` | `tests/coach/test_attack_share.py::test_attack_share_view_values_period_rotations_and_chart` |
+| `UI-COACH-OPP-05` to `-07`, `-10`, `-11`, `-15`, `-19` | `tests/unit/attack-share.test.js` « overall share and efficiency of the reference state », « recent window is the latest 10 team attacks, with its small-sample flag », « rotation rows, last five attacks and the chart series »; `tests/coach/test_attack_share.py::test_attack_share_view_values_period_rotations_and_chart` |
+| `UI-COACH-OPP-16`, `-17` | `tests/unit/attack-share.test.js` « attacks of a rally: point, error, continue, and a continue followed by a block point of A » |
+| `UI-COACH-OPP-18` | `tests/unit/attack-share.test.js` « a rally without attack carries the values forward; off-court rallies are not counted »; `tests/coach/test_attack_share.py::test_attack_share_view_values_period_rotations_and_chart` (#11, substituted in set 2) |
+| `UI-COACH-OPP-20` | Manual: open the view in Nuit, Carbone and Ciment on the iPad |
+| `UI-COACH-OPP-21` | `tests/coach/test_attack_share.py::test_attack_share_view_has_no_horizontal_scroll_on_ipad` |
+
+## 10. History
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0 | — | Implementation spec `VolleyLive_Mobile_Coach_View_OPP_Rotation_Spec_EN.md` (mobile, light theme), archived. |
+| 1.1 | 2026-11-29 | Draft on the spec template in `TO_DO/`. |
+| 1.2 | 2026-11-29 | Implemented; moved to `docs/specs/` as Current. OH and MB use the same view; « bloqué » detected from a block point of A following the attack; rotation details below the table; range scrubber; recent window collecting text. |
