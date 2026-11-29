@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-CONFIG` |
 | Status | Current |
-| Version | 2.4 |
+| Version | 2.5 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `js/coach-config-model.js` (`window.VolleyCoachConfig`: catalogues, recommendation, order, « PLUS » split), `js/coach-config.js` (configurator, tab bar), `css/coach-config.css`, `coach.js` (events), `js/coach-home.js` (entry) |
@@ -32,8 +32,8 @@ technical screens: they say what matters, VolleyLive proposes the most relevant 
 - Importance: `ESSENTIAL` (3, « ★ Essentiel »), `IMPORTANT` (2, « ● Important », default once ticked), `SECONDARY`
   (1, « ○ Secondaire »). A navigation priority, never to be confused with the insight severities of UI-COACH-INSIGHTS.
 - View: a Coach View page of the catalogue. Built (`AVAILABLE`): « Vue coach », LIVE COURT, « Équipe », « Joueurs »,
-  « Part & efficacité », « Alertes », « Temps mort » and « Fin de set » (the last two « selon le match »). To come
-  (`FUTURE`): Momentum, Réception, Service, Distribution, Depuis un événement, Rally DNA, Fautes, Chronologie.
+  « Part & efficacité », « Alertes », « Analyse », « Temps mort » and « Fin de set » (the last two « selon le match »). To come
+  (`FUTURE`): Momentum, Réception, Service, Distribution, Depuis un événement, Fautes, Chronologie.
 - Default tab bar: « Vue coach », LIVE COURT, « Équipe », « Joueurs », « Temps mort », « Fin de set ».
 
 ## 4. Requirements
@@ -115,3 +115,4 @@ Texts: `coachConfig.*` keys (labels of the catalogue chosen at run time).
 | 2.2 | 2026-11-29 | Phases 1 and 2 implemented; moved to `docs/specs/` as Current. One configuration on the device; views not built are listed « À venir »; « PLUS » from 700 px; the profile requirements (-12 to -20, -23, -25) moved to the draft UI-COACH-PROFILES. |
 | 2.3 | 2026-11-29 | « Alertes » is an available view (UI-COACH-INSIGHTS-20). |
 | 2.4 | 2026-11-29 | `-21`: the configuration is saved into the active profile, a new profile or the session (UI-COACH-PROFILES, built). |
+| 2.5 | 2026-11-29 | « Analyse » (`analysis`, UI-COACH-INSIGHTS-ADVANCED-07) is built and replaces the future view « Rally DNA » in the catalogue. |

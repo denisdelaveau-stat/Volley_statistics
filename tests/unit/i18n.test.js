@@ -17,7 +17,7 @@ const DYNAMIC_PREFIXES = [
   'settings.theme.',
   'coachConfig.',
   'coachInsights.',
-  'coachProfiles.',
+  'coachProfiles.', 'coachAnalysis.',
 ];
 
 function memoryStorage(values) {

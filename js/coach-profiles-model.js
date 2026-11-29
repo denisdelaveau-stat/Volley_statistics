@@ -41,7 +41,7 @@
       id: 'system-positions',
       name: 'coachProfiles.sysPositions',
       description: 'coachProfiles.sysPositionsDesc',
-      config: cfg(['attack', 'players', 'insights', 'rotations']),
+      config: cfg(['attack', 'players', 'analysis', 'insights', 'rotations']),
     },
     {
       id: 'system-tactics',
@@ -53,7 +53,7 @@
       id: 'system-postmatch',
       name: 'coachProfiles.sysPostMatch',
       description: 'coachProfiles.sysPostMatchDesc',
-      config: cfg(['overview', 'set-summary', 'rotations', 'players', 'attack']),
+      config: cfg(['overview', 'set-summary', 'analysis', 'rotations', 'players', 'attack']),
     },
   ];
   var COLORS = ['#12d7f2', '#ffc31a', '#19edba', '#ff6b6b', '#a78bfa', '#4fa8e8'];

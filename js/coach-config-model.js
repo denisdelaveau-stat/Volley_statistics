@@ -27,12 +27,12 @@
     { id: 'timeout', tab: 'timeout', label: 'summary.timeoutTab', status: 'AVAILABLE', rule: 'live' },
     { id: 'set-summary', tab: 'set-summary', label: 'summary.tab', status: 'AVAILABLE', rule: 'completedSet' },
     { id: 'insights', tab: 'insights', label: 'coachConfig.viewInsights', status: 'AVAILABLE' },
+    { id: 'analysis', tab: 'analysis', label: 'coachAnalysis.title', status: 'AVAILABLE' },
     { id: 'momentum', label: 'coachConfig.viewMomentum', status: 'FUTURE' },
     { id: 'reception', label: 'coachConfig.viewReception', status: 'FUTURE' },
     { id: 'serve', label: 'coachConfig.viewServe', status: 'FUTURE' },
     { id: 'distribution', label: 'coachConfig.viewDistribution', status: 'FUTURE' },
     { id: 'since-event', label: 'coachConfig.viewSinceEvent', status: 'FUTURE' },
-    { id: 'rally-dna', label: 'coachConfig.viewRallyDna', status: 'FUTURE' },
     { id: 'errors', label: 'coachConfig.viewErrors', status: 'FUTURE' },
     { id: 'timeline', label: 'coachConfig.viewTimeline', status: 'FUTURE' },
   ];
@@ -77,12 +77,12 @@
       id: 'players',
       label: 'coachConfig.catPlayers',
       needs: [
-        { id: 'compare-position', label: 'coachConfig.needComparePosition', p: ['players'], c: ['attack'] },
+        { id: 'compare-position', label: 'coachConfig.needComparePosition', p: ['players', 'analysis'], c: ['attack'] },
         { id: 'follow-player', label: 'coachConfig.needFollowPlayer', p: ['live-court'], c: ['players'] },
         { id: 'compare-attackers', label: 'coachConfig.needCompareAttackers', p: ['attack'], c: ['players'] },
         { id: 'analyse-setter', label: 'coachConfig.needAnalyseSetter', p: ['distribution'], c: [] },
         { id: 'analyse-libero', label: 'coachConfig.needAnalyseLibero', p: ['reception'], c: ['players'] },
-        { id: 'player-trend', label: 'coachConfig.needPlayerTrend', p: ['attack'], c: ['live-court'] },
+        { id: 'player-trend', label: 'coachConfig.needPlayerTrend', p: ['attack'], c: ['analysis', 'live-court'] },
       ],
     },
     {
@@ -109,7 +109,7 @@
         { id: 'set-destinations', label: 'coachConfig.needSetDestinations', p: ['distribution'], c: [] },
         { id: 'efficiency-by-position', label: 'coachConfig.needEfficiencyByPosition', p: ['attack'], c: [] },
         { id: 'in-out-system', label: 'coachConfig.needInOutSystem', p: ['distribution'], c: ['attack'] },
-        { id: 'attack-patterns', label: 'coachConfig.needAttackPatterns', p: ['rally-dna'], c: [] },
+        { id: 'attack-patterns', label: 'coachConfig.needAttackPatterns', p: ['analysis'], c: [] },
       ],
     },
     {
@@ -120,7 +120,7 @@
         { id: 'since-substitution', label: 'coachConfig.needSinceSubstitution', p: ['since-event'], c: ['insights'] },
         { id: 'change-impact', label: 'coachConfig.needChangeImpact', p: ['since-event'], c: [] },
         { id: 'opportunities', label: 'coachConfig.needOpportunities', p: ['insights'], c: [] },
-        { id: 'rally-dna', label: 'coachConfig.needRallyDna', p: ['rally-dna'], c: [] },
+        { id: 'rally-dna', label: 'coachConfig.needRallyDna', p: ['analysis'], c: [] },
       ],
     },
     {

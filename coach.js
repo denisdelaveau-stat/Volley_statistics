@@ -83,6 +83,10 @@
       P.renderProfiles();
       return;
     }
+    if (C.view === 'analysis') {
+      P.renderAnalysis();
+      return;
+    }
     if (C.data.empty) {
       if (C.view === 'live-court') renderLiveCourt();
       else if (C.view === 'player-focus') renderEmptyPlayerFocus();
@@ -227,7 +231,7 @@
     if (!b) return;
     // Configurator (UI-COACH-CONFIG): 'render' opens it, 'render-top' changes step or leaves, 'render-keep' keeps the
     // scroll position while the coach ticks needs or moves tabs.
-    var config = P.profilesClick(b) || P.configClick(b);
+    var config = (P.analysisClick && P.analysisClick(b)) || P.profilesClick(b) || P.configClick(b);
     if (config === true) return;
     if (config) {
       var top = screen.scrollTop;

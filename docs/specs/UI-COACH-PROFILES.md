@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-PROFILES` |
 | Status | Current |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `js/coach-profiles-model.js` (`window.VolleyCoachProfiles`: system profiles, store operations, rules, export / import), `js/coach-profiles.js` (storage, quick selector, « Profils » page), `css/coach-profiles.css`, `js/coach-config.js` (save choices), `js/coach-home.js` (selector) |
@@ -38,7 +38,7 @@ without reloading the match.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-PROFILES-01` | Seven system profiles, read only (never saved into, renamed or deleted), each can be activated or duplicated: « Vue coach par défaut » (default tab bar), « Match live » (Alertes, Vue coach, Équipe, Temps mort, LIVE COURT), « Focus rotations » (Équipe, Alertes, Part & efficacité, Fin de set), « Focus réception » (Alertes, Joueurs, Équipe, Fin de set), « Comparaison de postes » (Part & efficacité, Joueurs, Alertes, Équipe), « Décisions tactiques » (Temps mort, Alertes, Équipe, Fin de set), « Analyse d'après-match » (Vue coach, Fin de set, Équipe, Joueurs, Part & efficacité). | Starting points |
+| `UI-COACH-PROFILES-01` | Seven system profiles, read only (never saved into, renamed or deleted), each can be activated or duplicated: « Vue coach par défaut » (default tab bar), « Match live » (Alertes, Vue coach, Équipe, Temps mort, LIVE COURT), « Focus rotations » (Équipe, Alertes, Part & efficacité, Fin de set), « Focus réception » (Alertes, Joueurs, Équipe, Fin de set), « Comparaison de postes » (Part & efficacité, Joueurs, Analyse, Alertes, Équipe), « Décisions tactiques » (Temps mort, Alertes, Équipe, Fin de set), « Analyse d'après-match » (Vue coach, Fin de set, Analyse, Équipe, Joueurs, Part & efficacité). | Starting points |
 | `UI-COACH-PROFILES-02` | Custom profiles: create (« Nouveau profil » opens the configurator on it), duplicate a system or custom profile (« Copie de … »), rename (required, at most 40 characters, a duplicate name warned, stable technical id), colour, set as default, archive, restore, delete an archived profile; each save increments its version. | Product |
 | `UI-COACH-PROFILES-03` | Retired in 1.1: scopes moved to UI-COACH-PROFILES-SCOPES-01. | Retired |
 | `UI-COACH-PROFILES-04` | On the home screen, « ▤ Profil : name ▾ » lists the system and active custom profiles (✓ on the active one) and « Gérer les profils… »; choosing a profile changes the tab bar at once, without reloading the match, changing the events or stopping a computation. A new session of the app starts on the default profile. | Runtime |
@@ -100,3 +100,4 @@ at run time).
 |---|---|---|
 | 1.0 | 2026-11-29 | Draft split from UI-COACH-CONFIG 2.1 (requirements -12 to -20, -23, -25 of the configurator). |
 | 1.1 | 2026-11-29 | Essential scope implemented; moved to `docs/specs/` as Current. System profiles list only views that exist; a new session starts on the default profile; migration of the earlier configuration (`-12`); scopes, per-view preferences and match proposal moved to the draft UI-COACH-PROFILES-SCOPES. |
+| 1.2 | 2026-11-29 | « Analyse » added to the system profiles « Comparaison de postes » and « Analyse d'après-match » (UI-COACH-INSIGHTS-ADVANCED-07). |

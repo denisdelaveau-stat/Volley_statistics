@@ -65,6 +65,7 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-COACH-HOME](UI-COACH-HOME.md) | Coach View: visual home screen | Current |
 | [UI-COACH-CONFIG](UI-COACH-CONFIG.md) | Coach View: configurator and configurable tab bar | Current |
 | [UI-COACH-INSIGHTS](UI-COACH-INSIGHTS.md) | Coach View: Live Coach Intelligence « Alertes » | Current |
+| [UI-COACH-INSIGHTS-ADVANCED](UI-COACH-INSIGHTS-ADVANCED.md) | Coach View: advanced live analysis « Analyse » | Current |
 | [UI-COACH-PROFILES](UI-COACH-PROFILES.md) | Coach View: reusable profiles of the configuration | Current |
 | [UI-COACH-ROTATIONS](UI-COACH-ROTATIONS.md) | Coach View: rotations | Current |
 | [UI-COACH-PLAYERS](UI-COACH-PLAYERS.md) | Coach View: players and player detail | Current |
@@ -88,7 +89,6 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | [SYS-SUMMARY](../../TO_DO/SYS-SUMMARY.md) | Match Summary JSON |
 | [UI-REPORTS-GENERATION](../../TO_DO/UI-REPORTS-GENERATION.md) | Match report generation: interactive HTML and PDF |
 | [UI-REPORTS-SEASON](../../TO_DO/UI-REPORTS-SEASON.md) | Consolidated season report |
-| [UI-COACH-INSIGHTS-ADVANCED](../../TO_DO/UI-COACH-INSIGHTS-ADVANCED.md) | Coach View: Rally DNA, position compare, insight history |
 | [UI-COACH-PROFILES-SCOPES](../../TO_DO/UI-COACH-PROFILES-SCOPES.md) | Coach View: profile scopes, preferences, profile for a match |
 
 ## 3. Glossary

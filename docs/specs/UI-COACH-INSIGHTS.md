@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `UI-COACH-INSIGHTS` |
 | Status | Current |
-| Version | 2.2 |
+| Version | 2.3 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `js/coach-insights-model.js` (`window.VolleyCoachInsights`: rule engine, detectors, thresholds, « since » windows), `js/coach-insights.js` (data mapping, « Alertes » page), `css/coach-insights.css`, `js/coach-home.js` (« Alertes » card), `coach.js` (« Ouvrir la vue ») |
-| Related specs | UI-COACH-INSIGHTS-ADVANCED (Rally DNA, position compare, insight history, draft), UI-COACH-HOME, UI-COACH-CONFIG, UI-COACH-SET-SUMMARY (timeouts, rally model), UI-COACH-ROTATIONS, DOM-SUBS, DOM-STATS |
+| Related specs | UI-COACH-INSIGHTS-ADVANCED (« Analyse »: Rally DNA, position compare, insight history), UI-COACH-HOME, UI-COACH-CONFIG, UI-COACH-SET-SUMMARY (timeouts, rally model), UI-COACH-ROTATIONS, DOM-SUBS, DOM-STATS |
 
 ## 1. Purpose
 
@@ -22,7 +22,7 @@ coach and never states a cause.
   cooldown and hysteresis, recomputation after corrections; detectors run of A, run of ours with a feature, serve
   target, rotation side-out; « since the timeout » and « since the substitution » windows; the « Alertes » page, its
   home card and its place in the configurator.
-- Out of scope: Rally DNA, position compare live, insights kept with the match (UI-COACH-INSIGHTS-ADVANCED, draft);
+- Out of scope: Rally DNA, position compare live, insights kept with the match (UI-COACH-INSIGHTS-ADVANCED);
   substitution advice, tactical instructions, predictions, a global performance score.
 
 ## 3. Definitions
@@ -125,3 +125,4 @@ buttons are 44 px high. Texts: `coachInsights.*` keys, returned by the engine as
 | 2.0 | — | Part I and Part III of the unified Coach Intelligence spec (French). |
 | 2.1 | 2026-11-29 | Draft on the spec template in `TO_DO/`. |
 | 2.2 | 2026-11-29 | Phases 1 and 2 implemented; moved to `docs/specs/` as Current. Lifecycle reduced to ACTIVE / RESOLVED; recomputation by replay on display instead of an incremental engine; page, home card and configurator view added (`-18` to `-20`); Rally DNA, position compare and insight history moved to the draft UI-COACH-INSIGHTS-ADVANCED. |
+| 2.3 | 2026-11-29 | The engine carries an algorithm version (`VolleyCoachInsights.ALGORITHM`), kept with the insights of the live match (UI-COACH-INSIGHTS-ADVANCED-05). |

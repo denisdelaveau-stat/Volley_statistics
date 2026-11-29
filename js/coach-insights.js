@@ -19,9 +19,10 @@
   function currentSet() {
     return +C.data.match.currentSet || 1;
   }
-  function setRallies() {
+  function setRallies(setNo) {
+    var n = setNo || currentSet();
     return C.data.rallies.filter(function (r) {
-      return r.set === currentSet();
+      return r.set === n;
     });
   }
   // Rallies of the current set for the engine, with our server and the event ids (traceability, spec -01).
@@ -39,9 +40,9 @@
     });
   }
   // Substitution of the set placed after the rally in which it was made (its event index `at`, DOM-SUBS).
-  function substitutions(rr) {
+  function substitutions(rr, setNo) {
     var subs = (C.data.match.subs || []).filter(function (s) {
-        return +s.set === currentSet();
+        return +s.set === setNo;
       }),
       ends = [],
       count = 0;
@@ -56,18 +57,22 @@
       return { afterRally: after, out: s.out, in: s['in'] };
     });
   }
-  function timeouts() {
+  function timeouts(setNo) {
     return (C.data.timeouts || [])
       .filter(function (x) {
-        return +x.set === currentSet();
+        return +x.set === setNo;
       })
       .map(function (x) {
         return { team: x.team, afterRally: +x.afterRally || 0 };
       });
   }
-  function model() {
-    var rr = setRallies();
-    return I.build({ rallies: engineRallies(rr), timeouts: timeouts(), substitutions: substitutions(rr) });
+  function model(setNo) {
+    var n = setNo || currentSet(),
+      rr = setRallies(n),
+      m = I.build({ rallies: engineRallies(rr), timeouts: timeouts(n), substitutions: substitutions(rr, n) });
+    // Insights of the live match are kept with it (UI-COACH-INSIGHTS-ADVANCED-03).
+    if (!setNo && P.keepInsights) P.keepInsights(n, m);
+    return m;
   }
   function text(x) {
     var params = Object.assign({}, x.params);
@@ -229,7 +234,10 @@
   }
 
   P.renderInsights = renderInsights;
-  P.insightsModel = function () {
-    return C.data && !C.data.empty ? model() : null;
+  P.insightsModel = function (setNo) {
+    return C.data && !C.data.empty ? model(setNo) : null;
   };
+  P.insightText = text;
+  P.insightEngineRallies = engineRallies;
+  P.INSIGHT_SEVERITY = SEVERITY;
 })();

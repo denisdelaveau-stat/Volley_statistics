@@ -433,6 +433,7 @@
     var cards = [
       safe(overviewCard, 'overview', t('coach.overviewTitle')),
       safe(insightsCard, 'insights', t('coachInsights.title')),
+      P.analysisCard ? safe(P.analysisCard, 'analysis', t('coachAnalysis.title')) : null,
       safe(courtCard, 'live-court', 'LIVE COURT'),
       safe(rotationsCard, 'rotations', t('coach.team')),
       safe(playersCard, 'players', t('coach.players')),

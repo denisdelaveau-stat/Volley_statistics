@@ -40,6 +40,7 @@ def test_home_opens_first_with_one_card_per_page_and_attention_states(browser):
     assert page.locator(".ch-title").all_inner_texts() == [
         "Vue coach",
         "Alertes",
+        "Analyse",
         "LIVE COURT",
         "Équipe",
         "Joueurs",

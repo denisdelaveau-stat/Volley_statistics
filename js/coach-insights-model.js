@@ -379,5 +379,6 @@
     };
   }
 
-  window.VolleyCoachInsights = { CONFIG: CONFIG, RANK: RANK, build: build };
+  // ALGORITHM: version of the rules, kept with the insights of a match (UI-COACH-INSIGHTS-ADVANCED-03).
+  window.VolleyCoachInsights = { ALGORITHM: 1, CONFIG: CONFIG, RANK: RANK, build: build };
 })();
