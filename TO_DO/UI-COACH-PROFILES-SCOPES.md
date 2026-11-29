@@ -23,7 +23,8 @@ efficacité », pinned player…) and propose the right profile when a match is 
 
 ## 3. Definitions
 
-Scopes `GLOBAL`, `TEAM`, `MATCH`, `SESSION` (see UI-COACH-PROFILES §3).
+Scope: where a profile applies — `GLOBAL` (every team and match, the only one built today), `TEAM` (one team),
+`MATCH` (one match), `SESSION` (the current session only, built as the session change of UI-COACH-PROFILES-05).
 
 ## 4. Requirements
 

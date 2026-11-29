@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-CONFIG` |
 | Status | Current |
-| Version | 2.5 |
+| Version | 2.6 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `js/coach-config-model.js` (`window.VolleyCoachConfig`: catalogues, recommendation, order, « PLUS » split), `js/coach-config.js` (configurator, tab bar), `css/coach-config.css`, `coach.js` (events), `js/coach-home.js` (entry) |
@@ -23,7 +23,8 @@ technical screens: they say what matters, VolleyLive proposes the most relevant 
   venir »), recommendation, inclusion and exclusion, automatic and manual tab order, configurable tab bar with
   « PLUS », review with tab-bar previews, one configuration saved on the device, back to the default tab bar.
 - Out of scope: several named profiles, system profiles, scopes, profile selector, session changes, per-view
-  preferences, import / export, restore (UI-COACH-PROFILES, draft); insights (UI-COACH-INSIGHTS, draft).
+  import / export, restore (UI-COACH-PROFILES); scopes and per-view preferences (UI-COACH-PROFILES-SCOPES, draft);
+  insights (UI-COACH-INSIGHTS, UI-COACH-INSIGHTS-ADVANCED).
 
 ## 3. Definitions
 
@@ -61,7 +62,7 @@ technical screens: they say what matters, VolleyLive proposes the most relevant 
 | `UI-COACH-CONFIG-21` | The configuration (needs, exclusions, manual inclusions, layout mode, manual order) is saved into a profile of `volleyLive.coachProfiles.v1` (« Enregistrer dans « name » », « Enregistrer comme nouveau profil ») or kept for the session (« Garder pour cette séance »), UI-COACH-PROFILES-05, and read each time the tab bar is built; without one, or when it is unreadable or includes no view, the default tab bar applies. « Revenir à la vue coach par défaut » (step 5) activates the default system profile. | SYS-DATA |
 | `UI-COACH-CONFIG-22` | Saving during a match returns to the home screen; computations do not depend on the visible tabs (a hidden view keeps its engine). | Engines independent of views |
 | `UI-COACH-CONFIG-24` | Importance (accent, secondary blue, reinforced grey, with ★ ● ○ and words) never looks like an alert severity. | Two notions |
-| `UI-COACH-CONFIG-12` to `-20`, `-23`, `-25` | Retired in 2.2: moved to UI-COACH-PROFILES (draft) as `UI-COACH-PROFILES. | Retired |
+| `UI-COACH-CONFIG-12` to `-20`, `-23`, `-25` | Retired in 2.2: moved to UI-COACH-PROFILES. | Retired |
 
 ## 5. States, errors and edge cases
 
@@ -116,3 +117,4 @@ Texts: `coachConfig.*` keys (labels of the catalogue chosen at run time).
 | 2.3 | 2026-11-29 | « Alertes » is an available view (UI-COACH-INSIGHTS-20). |
 | 2.4 | 2026-11-29 | `-21`: the configuration is saved into the active profile, a new profile or the session (UI-COACH-PROFILES, built). |
 | 2.5 | 2026-11-29 | « Analyse » (`analysis`, UI-COACH-INSIGHTS-ADVANCED-07) is built and replaces the future view « Rally DNA » in the catalogue. |
+| 2.6 | 2026-11-29 | Scope and retired requirements updated: profiles and insights are built (UI-COACH-PROFILES, UI-COACH-INSIGHTS, UI-COACH-INSIGHTS-ADVANCED). |
