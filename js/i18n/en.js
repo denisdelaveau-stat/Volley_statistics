@@ -981,7 +981,7 @@ window.VolleyI18nMessages.en = {
   'attackShare.share': 'SHARE',
   'attackShare.shareSub': '{n} / {d} team attacks',
   'attackShare.efficiency': 'EFFICIENCY',
-  'attackShare.effSub': '{k} kills · {e} errors · {b} blocked',
+  'attackShare.effSub': '{k} kills · {e} errors · {b} blocked of {n} attempts',
   'attackShare.whileOnCourt': 'While on court.',
   'attackShare.recentTitle': 'Recent · last {n} team attacks',
   'attackShare.collecting': '{n} of {d} attacks collected',

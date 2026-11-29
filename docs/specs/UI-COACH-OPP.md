@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-OPP` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.3 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `js/coach-attack-model.js` (`window.VolleyAttackShare`: formulas, windows, series), `js/coach-attack.js` (data mapping, rendering), `css/coach-attack.css`, `js/coach-players.js` (entry), `coach.js` (navigation) |
@@ -55,7 +55,7 @@ Layout reference (phone, light theme, layout only): [mockup](../img/coach/opp_ro
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-OPP-05` | « PART » shows Share as a whole percent and « n / d attaques de l'équipe »; NA without team attack. | Formula §3 |
-| `UI-COACH-OPP-06` | « EFFICACITÉ » shows a signed whole percent and « k kills · e fautes · b bloqués »; `IN_PLAY` counts in attempts only; NA without attempt. Both cards say « Sur le terrain. ». | Formula §3 |
+| `UI-COACH-OPP-06` | « EFFICACITÉ » shows a signed whole percent and « k kills · e fautes · b bloqués sur n tentatives » (the denominator of the formula); `IN_PLAY` counts in attempts only; NA without attempt. Both cards say « Sur le terrain. ». | Formula §3 |
 | `UI-COACH-OPP-07` | The recent strip (« Récent · 10 dernières attaques de l'équipe ») shows recent Share and Efficiency and the attempts in the window, with « Petit échantillon » under 5 attempts (value still shown); until 10 team attacks exist it reads « n attaques sur 10 en cours ». | Sample rule |
 | `UI-COACH-OPP-08` | « Impact par rotation » lists P1 to P6 in fixed order: attempts / team attacks, a Share bar (0 → 100 %, OPP blue, hatched track when NA) and an Efficiency bar diverging from a centre tick (−100 % ← 0 → +100 %, green; 0 shows the tick only; negative extends left); no percentage text in the rows; legend « Part : faible → forte · Eff. : négative ← 0 → positive ». | Readability |
 | `UI-COACH-OPP-09` | The row of the rotation on court has a blue left border, a pale highlight and a « LIVE » badge, without reordering. Tapping a row shows below the table its attempts, team attacks, kills, errors, blocked, in play, Share and Efficiency; tapping again hides it. Attacks without a known rotation are counted apart, never assigned a guessed P1–P6. | Product |
@@ -129,3 +129,4 @@ keys (SYS-I18N).
 | 1.0 | — | Implementation spec `VolleyLive_Mobile_Coach_View_OPP_Rotation_Spec_EN.md` (mobile, light theme), archived. |
 | 1.1 | 2026-11-29 | Draft on the spec template in `TO_DO/`. |
 | 1.2 | 2026-11-29 | Implemented; moved to `docs/specs/` as Current. OH and MB use the same view; « bloqué » detected from a block point of A following the attack; rotation details below the table; range scrubber; recent window collecting text. |
+| 1.3 | 2026-11-29 | The efficiency card gives its number of attempts (`-06`). |

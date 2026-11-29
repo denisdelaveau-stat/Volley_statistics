@@ -989,7 +989,7 @@ window.VolleyI18nMessages.fr = {
   'attackShare.share': 'PART',
   'attackShare.shareSub': '{n} / {d} attaques de l’équipe',
   'attackShare.efficiency': 'EFFICACITÉ',
-  'attackShare.effSub': '{k} kills · {e} fautes · {b} bloqués',
+  'attackShare.effSub': '{k} kills · {e} fautes · {b} bloqués sur {n} tentatives',
   'attackShare.whileOnCourt': 'Sur le terrain.',
   'attackShare.recentTitle': 'Récent · {n} dernières attaques de l’équipe',
   'attackShare.collecting': '{n} attaques sur {d} en cours',

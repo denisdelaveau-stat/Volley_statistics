@@ -39,7 +39,7 @@ def test_attack_share_view_values_period_rotations_and_chart(browser):
     # Set 2 (current set): 8 of the 16 team attacks while #11 was on court; 4 kills, 4 errors.
     kpis = page.locator(".at-kpis").inner_text()
     assert "50 %" in kpis and "8 / 16 attaques de l’équipe" in kpis
-    assert "0 %" in kpis and "4 kills · 4 fautes · 0 bloqués" in kpis
+    assert "0 %" in kpis and "4 kills · 4 fautes · 0 bloqués sur 8 tentatives" in kpis
     assert "Petit échantillon" in page.locator(".at-recent").inner_text()
     # Match period: every set.
     page.locator('[data-attack-period="match"]').click()

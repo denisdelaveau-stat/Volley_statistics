@@ -198,7 +198,7 @@
       '">' +
       A.pctText(o.efficiency, true) +
       '</div><p>' +
-      esc(t('attackShare.effSub', { k: o.kills, e: o.errors, b: o.blocked })) +
+      esc(t('attackShare.effSub', { k: o.kills, e: o.errors, b: o.blocked, n: o.attempts })) +
       '</p></article><p class="at-note">' +
       esc(t('attackShare.whileOnCourt')) +
       '</p></section>'
