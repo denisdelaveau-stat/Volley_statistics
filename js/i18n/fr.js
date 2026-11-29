@@ -1050,4 +1050,13 @@ window.VolleyI18nMessages.fr = {
   'attackShare.trendUp': 'en hausse',
   'attackShare.coveragePartial':
     'Saisie partielle : {n} attaques « en jeu » sur {d} ({p} %). Seules les attaques décisives semblent saisies : efficacité et % points surestimés.',
+  // Coach View — visual home screen (UI-COACH-HOME)
+  'coachHome.title': 'Accueil',
+  'coachHome.open': 'Ouvrir {title}.',
+  'coachHome.notEnough': 'Pas assez de données',
+  'coachHome.statusSideOut': 'Side-out {value}',
+  'coachHome.statusRotation': '{rotation} à surveiller ({diff})',
+  'coachHome.statusCoverage': 'Saisie partielle',
+  'coachHome.statusRun': 'Série de {n} points pour A',
+  'coachHome.timeoutsShort': 'TM {us}/{max} · A {opp}/{max}',
 };

@@ -1041,4 +1041,13 @@ window.VolleyI18nMessages.en = {
   'attackShare.trendUp': 'rising',
   'attackShare.coveragePartial':
     'Partial capture: {n} attacks « in play » of {d} ({p} %). Only decisive attacks seem recorded: efficiency and kill % overestimated.',
+  // Coach View — visual home screen (UI-COACH-HOME)
+  'coachHome.title': 'Home',
+  'coachHome.open': 'Open {title}.',
+  'coachHome.notEnough': 'Not enough data',
+  'coachHome.statusSideOut': 'Side-out {value}',
+  'coachHome.statusRotation': '{rotation} to watch ({diff})',
+  'coachHome.statusCoverage': 'Partial capture',
+  'coachHome.statusRun': 'A run of {n} points',
+  'coachHome.timeoutsShort': 'TO {us}/{max} · A {opp}/{max}',
 };

@@ -1,0 +1,376 @@
+/* VolleyLive Coach View — visual home screen (UI-COACH-HOME): one thumbnail card per page, fixed order,
+   3 columns in iPad landscape, 2 in portrait, 1 on narrow screens. Colours from the Coach View variables (themes). */
+.coach-nav .home-tab {
+  font-size: 20px;
+  line-height: 1;
+}
+.ch-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin: 4px 0 14px;
+}
+.ch-heading {
+  font-size: clamp(26px, 3.4vw, 34px);
+}
+.ch-score {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--coach-muted);
+}
+.ch-score strong {
+  margin: 0 4px;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--coach-cyan);
+}
+.ch-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.ch-card {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 10px 12px;
+  border: 1px solid var(--coach-line);
+  border-radius: 14px;
+  background: var(--cv-panel, linear-gradient(145deg, rgba(7, 47, 82, 0.96), rgba(4, 34, 61, 0.98)));
+  color: var(--coach-text);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.ch-card:active {
+  transform: scale(0.985);
+}
+.ch-card:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.ch-card.att-warning {
+  border: 2px solid var(--coach-yellow);
+}
+.ch-card.att-critical {
+  border: 2px solid var(--coach-red);
+}
+.ch-card.att-unavailable {
+  border: 2px dashed var(--coach-muted);
+}
+.ch-mark {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 900;
+  color: #031a36;
+  background: var(--coach-yellow);
+}
+.att-critical .ch-mark {
+  background: var(--coach-red);
+}
+.att-unavailable .ch-mark {
+  background: var(--coach-muted);
+}
+html[data-theme='cement'] .ch-mark {
+  color: #fff;
+}
+.ch-frame {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--coach-line) 60%, transparent);
+  border-radius: 10px;
+  background: var(--coach-panel2, rgba(2, 23, 44, 0.6));
+}
+.ch-title {
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+.ch-status {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--coach-yellow);
+}
+.att-critical .ch-status {
+  color: var(--coach-red);
+}
+.att-unavailable .ch-status {
+  color: var(--coach-muted);
+}
+.ch-none {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--coach-muted);
+}
+
+/* Overview: four indicator tiles */
+.ch-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+}
+.ch-tile {
+  display: grid;
+  padding: 4px 8px;
+  border: 1px solid var(--coach-line);
+  border-radius: 8px;
+}
+.ch-tile small {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--coach-muted);
+}
+.ch-tile b {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--coach-cyan);
+}
+.ch-tile.critical b {
+  color: var(--coach-red);
+}
+.ch-tile.watch b {
+  color: var(--coach-yellow);
+}
+.ch-tile.strong b {
+  color: var(--coach-green);
+}
+
+/* LIVE COURT: six players in role colours */
+.ch-court {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 14px;
+  padding: 10px 14px 8px;
+  border-radius: 8px;
+  background: var(--cv-court, #d86b2a);
+}
+.ch-net {
+  position: absolute;
+  top: 0;
+  left: 6px;
+  right: 6px;
+  height: 3px;
+  background: #fff;
+}
+.ch-dot {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 900;
+  background: var(--role-libero);
+  color: var(--role-libero-text);
+}
+.ch-dot.serving {
+  box-shadow: 0 0 0 3px var(--coach-cyan);
+}
+.ch-dot.role-setter,
+.ch-bubble.role-setter {
+  background: var(--role-setter);
+  color: var(--role-setter-text);
+}
+.ch-dot.role-oh,
+.ch-bubble.role-oh {
+  background: var(--role-oh);
+  color: var(--role-oh-text);
+}
+.ch-dot.role-mb,
+.ch-bubble.role-mb {
+  background: var(--role-mb);
+  color: var(--role-mb-text);
+}
+.ch-dot.role-opp,
+.ch-bubble.role-opp {
+  background: var(--role-opp);
+  color: var(--role-opp-text);
+}
+.ch-mini-score {
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.ch-mini-score.won {
+  color: var(--coach-green);
+}
+.ch-mini-score.lost {
+  color: var(--coach-red);
+}
+.ch-frame:has(.ch-court) {
+  grid-template-rows: 1fr auto;
+}
+
+/* Équipe: P1–P6 differential bars */
+.ch-rots {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+}
+.ch-rot {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+.ch-rot i {
+  display: block;
+  height: 7px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--coach-blue, #69bce9) 45%, transparent);
+}
+.ch-rot.live b {
+  color: var(--coach-cyan);
+}
+.ch-rot.live i {
+  background: var(--coach-cyan);
+}
+.ch-rot.weak b {
+  color: var(--coach-yellow);
+}
+.ch-rot.weak i {
+  background: var(--coach-yellow);
+}
+
+/* Joueurs: four rows, role bubble and delta bar */
+.ch-players {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+.ch-player {
+  display: grid;
+  grid-template-columns: 26px 30px 1fr;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--coach-muted);
+}
+.ch-bubble {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: 11px;
+  background: var(--role-libero);
+  color: var(--role-libero-text);
+}
+.ch-player i {
+  display: block;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--coach-green);
+}
+.ch-player i.neg {
+  background: var(--coach-red);
+}
+
+/* Part & efficacité */
+.ch-attack {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.ch-attack p {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--coach-muted);
+}
+.ch-attack b {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.ch-attack b.share {
+  color: var(--role-opp);
+}
+.ch-attack b.eff {
+  color: var(--coach-green);
+}
+.ch-rot-bars {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  align-items: end;
+  gap: 6px;
+  height: 46px;
+}
+.ch-rot-bars i {
+  display: block;
+  border-radius: 4px 4px 0 0;
+  background: var(--role-opp);
+}
+.ch-rot-bars i.small {
+  opacity: 0.4;
+}
+
+/* Temps mort, Fin de set: score-gap line */
+.ch-gap {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 80px;
+  background: transparent;
+}
+.ch-gap .up {
+  fill: var(--coach-green);
+  fill-opacity: 0.45;
+}
+.ch-gap .down {
+  fill: var(--coach-red);
+  fill-opacity: 0.55;
+}
+.ch-gap line {
+  stroke: var(--coach-muted);
+  stroke-width: 1;
+}
+.ch-gap polyline {
+  fill: none;
+  stroke: var(--coach-text);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+@media (max-width: 1000px) {
+  .ch-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .ch-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ch-card:active {
+    transform: none;
+  }
+}
+/* The title takes the focus on opening for screen readers; it is not a control, so no focus ring. */
+.ch-heading:focus {
+  outline: none;
+}

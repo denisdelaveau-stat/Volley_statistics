@@ -34,6 +34,8 @@
     attackPeriod: 'set',
     attackCursor: null,
     attackRotation: null,
+    // Visual home screen (UI-COACH-HOME): scroll position kept while a page is open.
+    homeScroll: 0,
   };
   // Rotation rules come from the shared engine (js/index-rotation.js), the same as the capture screen.
   var Rotation = window.VolleyRotation;

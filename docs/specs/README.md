@@ -62,6 +62,7 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-LIBRARY](UI-LIBRARY.md) | Match Library | Current |
 | [UI-REPORTS](UI-REPORTS.md) | Match reports and exports | Current |
 | [UI-COACH](UI-COACH.md) | Coach View: shell, data source and overview | Current |
+| [UI-COACH-HOME](UI-COACH-HOME.md) | Coach View: visual home screen | Current |
 | [UI-COACH-ROTATIONS](UI-COACH-ROTATIONS.md) | Coach View: rotations | Current |
 | [UI-COACH-PLAYERS](UI-COACH-PLAYERS.md) | Coach View: players and player detail | Current |
 | [UI-COACH-LIVE](UI-COACH-LIVE.md) | Coach View: LIVE COURT and PLAYER FOCUS | Current |
@@ -86,7 +87,6 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | [UI-REPORTS-SEASON](../../TO_DO/UI-REPORTS-SEASON.md) | Consolidated season report |
 | [UI-COACH-INSIGHTS](../../TO_DO/UI-COACH-INSIGHTS.md) | Coach View: Live Coach Intelligence |
 | [UI-COACH-CONFIG](../../TO_DO/UI-COACH-CONFIG.md) | Coach View: configurator and profiles |
-| [UI-COACH-HOME](../../TO_DO/UI-COACH-HOME.md) | Coach View: visual home screen |
 
 ## 3. Glossary
 

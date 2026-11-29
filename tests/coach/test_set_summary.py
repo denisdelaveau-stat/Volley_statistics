@@ -129,7 +129,7 @@ def test_card_content_colours_scrubber_set_switch_and_integrity(browser):
     assert 1 <= len(leads) <= 3 and all("Piste :" in lead for lead in leads)
     # From the Coach View, « Retour » goes back to the tab that opened the card.
     page.locator(".ss-top [data-summary-close]").click()
-    assert page.locator('[data-coach-tab="overview"]').get_attribute("aria-selected") == "true"
+    assert page.locator('[data-coach-tab="home"]').get_attribute("aria-selected") == "true"
     assert errors == []
     page.close()
 
@@ -203,7 +203,7 @@ def test_timeout_card_is_the_set_card_on_the_current_set_and_records_timeouts(br
     assert [(x["set"], x["team"]) for x in stored["timeouts"]] == [(2, "US"), (2, "OPP")]
     # « Retour » goes back to the Coach View tab.
     page.locator(".ss-top [data-summary-close]").click()
-    assert page.locator('[data-coach-tab="overview"]').get_attribute("aria-selected") == "true"
+    assert page.locator('[data-coach-tab="home"]').get_attribute("aria-selected") == "true"
     page.evaluate("window.VolleyCoach.close()")
     # The match file carries the timeouts.
     saved = page.evaluate("window.VolleyMatchHub.archiveCurrent()")

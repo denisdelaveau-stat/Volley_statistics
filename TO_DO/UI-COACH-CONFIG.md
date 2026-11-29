@@ -8,7 +8,7 @@
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | None yet. As built, the Coach View tabs are fixed (UI-COACH-02). |
-| Related specs | UI-COACH (shell, tabs), UI-COACH-INSIGHTS (live insights), UI-COACH-HOME (visual home screen), UI-COACH-SET-SUMMARY, UI-COACH-LIVE, UI-COACH-ROTATIONS, UI-COACH-PLAYERS, UI-COACH-OPP, SYS-DATA |
+| Related specs | UI-COACH (shell, tabs), UI-COACH-INSIGHTS (live insights), UI-COACH-HOME (visual home screen, built), UI-COACH-SET-SUMMARY, UI-COACH-LIVE, UI-COACH-ROTATIONS, UI-COACH-PLAYERS, UI-COACH-OPP, SYS-DATA |
 
 ## 1. Purpose
 

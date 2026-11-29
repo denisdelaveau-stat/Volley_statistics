@@ -14,7 +14,7 @@ def _only_zero_or_na(values):
     return all(re.fullmatch(r"(?:0|NA)", value.strip()) for value in values if value.strip())
 
 def test_coach_empty_file_replay_and_unload(browser):
-    page=browser.new_page(viewport={"width":390,"height":844}); page.goto(APP_URI); _clear(page); page.evaluate("window.VolleyCoach.open()")
+    page=browser.new_page(viewport={"width":390,"height":844}); page.goto(APP_URI); _clear(page); page.evaluate("window.VolleyCoach.open('overview')")
     assert page.locator("#coachLiveLabel").inner_text()=="AUCUN MATCH"
     assert "Aucun match chargé" in page.locator("#coachContent").inner_text()
     assert "Cannes" not in page.locator("#coachContent").inner_text()
@@ -58,7 +58,7 @@ def test_coach_court_is_compact_without_legend_at_phone_and_tablet(browser):
             }""",
             {"match": match, "events": [event]},
         )
-        page.reload(); page.evaluate("window.VolleyCoach.open()")
+        page.reload(); page.evaluate("window.VolleyCoach.open('overview')")
         assert page.locator(".coach-court-legend").count() == 0
         assert "P : Passeuse" not in page.locator(".coach-court-card").inner_text()
         assert page.locator(".coach-court-card .coach-chip").inner_text().startswith("Passeuse en P")

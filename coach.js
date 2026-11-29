@@ -75,6 +75,10 @@
     updateShell();
     if ((C.data.empty && C.view === 'set-summary') || ((C.data.empty || C.data.replay) && C.view === 'timeout'))
       C.view = 'overview';
+    if (C.view === 'home') {
+      P.renderHome();
+      return;
+    }
     if (C.data.empty) {
       if (C.view === 'live-court') renderLiveCourt();
       else if (C.view === 'player-focus') renderEmptyPlayerFocus();
@@ -93,7 +97,7 @@
   function focusHeading() {
     setTimeout(function () {
       var h = content.querySelector('.coach-title');
-      if (h) h.focus();
+      if (h) h.focus({ preventScroll: true });
     }, 0);
   }
   function openCoach(view) {
@@ -114,7 +118,8 @@
       if (el) el.hidden = true;
     });
     screen.hidden = false;
-    C.view = view || 'overview';
+    // The Coach View opens on its visual home screen (UI-COACH-HOME).
+    C.view = view || 'home';
     render();
     screen.scrollTop = 0;
     focusHeading();
@@ -200,9 +205,11 @@
       C.summarySet = null;
       C.summaryCursor = null;
     }
+    if (C.view === 'home') C.homeScroll = screen.scrollTop;
     C.view = b.dataset.coachTab;
     render();
-    screen.scrollTop = 0;
+    // Back on the home screen, its previous scroll position is restored (UI-COACH-HOME-05).
+    screen.scrollTop = C.view === 'home' ? C.homeScroll || 0 : 0;
     focusHeading();
   });
   content.addEventListener('click', function (e) {
@@ -214,6 +221,26 @@
       render();
       var chipFocus = content.querySelector('[data-summary-set="' + C.summarySet + '"]');
       if (chipFocus) chipFocus.focus();
+      return;
+    }
+    if (b.dataset.homeOpen) {
+      var target = b.dataset.homeOpen;
+      C.homeScroll = screen.scrollTop;
+      if (target === 'attack') {
+        C.attackPosition = null;
+        C.attackPlayer = null;
+        C.attackCursor = null;
+        C.attackRotation = null;
+      }
+      if (target === 'timeout' || target === 'set-summary') {
+        C.summaryOrigin = 'home';
+        C.summarySet = null;
+        C.summaryCursor = null;
+      }
+      C.view = target;
+      render();
+      screen.scrollTop = 0;
+      focusHeading();
       return;
     }
     if (b.dataset.attackOpen !== undefined) {

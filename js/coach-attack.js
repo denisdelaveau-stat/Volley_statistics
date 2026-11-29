@@ -35,12 +35,13 @@
   function liveRotation() {
     return +P.currentState(C.data.match, C.data.rallies, currentSet()).rotation.replace(/\D/g, '');
   }
-  function modelRallies() {
+  function modelRallies(period) {
     var setNo = currentSet(),
       count = {};
+    period = period || C.attackPeriod;
     return C.data.rallies
       .filter(function (r) {
-        return C.attackPeriod === 'match' || r.set === setNo;
+        return period === 'match' || r.set === setNo;
       })
       .map(function (r) {
         count[r.set] = (count[r.set] || 0) + 1;
@@ -776,5 +777,14 @@
   }
 
   P.renderAttack = renderAttack;
+  // For the visual home screen (UI-COACH-HOME): the first OPP of the roster on the current set.
+  P.attackHomeModel = function () {
+    var list = playersOf('opp');
+    if (!list.length) return null;
+    return {
+      player: list[0],
+      model: A.build({ rallies: modelRallies('set'), playerId: String(list[0].number) }),
+    };
+  };
   P.attackScrub = scrub;
 })();

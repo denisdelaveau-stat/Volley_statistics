@@ -953,6 +953,10 @@
   }
 
   P.completedSets = completedSets;
+  // For the visual home screen (UI-COACH-HOME): the same model as the cards.
+  P.summaryModelFor = function (setNo) {
+    return modelFor(setNo, completedSets());
+  };
   P.recordTimeout = recordTimeout;
   P.undoTimeout = undoTimeout;
   P.renderSetSummary = renderSetSummary;
