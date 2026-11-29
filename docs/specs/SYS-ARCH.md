@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-ARCH` |
 | Status | Current |
-| Version | 1.8 |
+| Version | 1.9 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `index.html`, `spectator.html`, `js/`, `statistics/adapter.js`, `eslint.config.js` (global namespaces) |
@@ -71,7 +71,7 @@ Match Library writes the selected document for the Coach View (`sessionStorage`)
 
 `index.html`: `js/shared-dom.js`, `js/shared-domain.js`, `js/i18n/fr.js`, `js/i18n/en.js`, `js/shared-i18n.js`,
 `statistics/adapter.js` (head); then, after the markup and `VolleyI18n.apply()`: `js/index-match-rules.js`,
-`js/index-rotation.js`, `js/index-substitution-rules.js`, `js/index-capture-engine.js`, `js/index-report.js`,
+`js/index-rotation.js`, `js/index-substitution-rules.js`, `js/index-capture-engine.js`, `js/index-report.js`, `js/report-model.js`, `js/report-html.js`, `js/report.js`,
 `js/index-set-lineup.js`, `js/index-capture-tools.js`, `js/index-navigation-new-match.js`, `team-management.js`,
 `settings.js`, `js/index-pwa.js`, `coach-live-config.js`, `js/coach-core.js`, `js/coach-rotations.js`,
 `js/coach-overview.js`, `js/coach-players.js`, `js/coach-live.js`, `js/coach-set-summary-model.js`,
@@ -95,6 +95,7 @@ Match Library writes the selected document for the Coach View (`sessionStorage`)
 | `VolleySubstitutions` | `js/index-substitution-rules.js` | Substitution and libero change rules | DOM-SUBS, DOM-LIBERO |
 | `VolleyCapture` | `js/index-capture-engine.js` | Capture contract (7.3) | UI-CAPTURE |
 | `VolleyReport` | `js/index-report.js` | HTML report | UI-REPORTS |
+| `VolleyReportModel`, `VolleyReportHtml`, `VolleyReportBuild` | `js/report-model.js`, `js/report-html.js`, `js/report.js` | Full match report: model, HTML / print, generation | UI-REPORTS-GENERATION |
 | `VolleySetLineup` | `js/index-set-lineup.js` | Set line-up sheet | UI-SETLINEUP |
 | `VolleyShell` | `js/index-navigation-new-match.js` | Screen navigation helpers, JSON file save | UI-HOME, UI-WIZARD |
 | `VolleyTeams` | `team-management.js` | Team Management | UI-TEAMS |
@@ -142,3 +143,4 @@ parsed (SYS-I18N). Accessibility rules are specified per screen (UI-*) and globa
 | 1.6 | 2026-11-29 | Load order: adds `js/coach-insights-model.js` and `js/coach-insights.js` (UI-COACH-INSIGHTS). |
 | 1.7 | 2026-11-29 | Load order: adds `js/coach-profiles-model.js` and `js/coach-profiles.js` (UI-COACH-PROFILES). |
 | 1.8 | 2026-11-29 | Load order: adds `js/coach-analysis-model.js` and `js/coach-analysis.js` (UI-COACH-INSIGHTS-ADVANCED). |
+| 1.9 | 2026-11-29 | Load order and globals: `js/report-model.js`, `js/report-html.js`, `js/report.js` (UI-REPORTS-GENERATION). |

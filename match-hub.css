@@ -618,6 +618,26 @@
 .mh-dialog-actions button.mh-cancel {
   background: transparent;
 }
+.mh-dialog-actions button:disabled {
+  opacity: 0.45;
+}
+.mh-report-player {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 8px;
+  color: var(--mh-text, #c5dbed);
+  font-weight: 700;
+}
+.mh-report-player select {
+  min-height: 48px;
+  border: 1px solid var(--mh-line, #4c95d4);
+  border-radius: 11px;
+  background: var(--mh-surface, #0a3a64);
+  color: var(--mh-text, #fff);
+  font: inherit;
+  padding: 0 10px;
+}
 .mh-selector-list {
   display: grid;
   gap: 8px;

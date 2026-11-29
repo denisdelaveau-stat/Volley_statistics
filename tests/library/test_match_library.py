@@ -158,7 +158,8 @@ def test_selected_match_actions_keep_coach_spectator_and_reports_routes(browser)
     assert page.locator("#matchReportDialog").is_visible()
     assert "READ ONLY" in page.locator("#matchReportText").inner_text()
     assert page.locator("#matchReportDialog .mh-dialog-actions button").all_inner_texts() == [
-        "Export HTML report", "Export event CSV", "Export official JSON", "Close"
+        "Match report (interactive HTML)", "PDF report (print)", "Export the player page",
+        "Export the events (HTML)", "Export event CSV", "Export official JSON", "Close"
     ]
     assert not errors
     page.close()

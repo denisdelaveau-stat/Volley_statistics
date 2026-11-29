@@ -61,6 +61,7 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-HUB](UI-HUB.md) | Match Hub (Match Capture) | Current |
 | [UI-LIBRARY](UI-LIBRARY.md) | Match Library | Current |
 | [UI-REPORTS](UI-REPORTS.md) | Match reports and exports | Current |
+| [UI-REPORTS-GENERATION](UI-REPORTS-GENERATION.md) | Match report generation: interactive HTML and PDF | Current |
 | [UI-COACH](UI-COACH.md) | Coach View: shell, data source and overview | Current |
 | [UI-COACH-HOME](UI-COACH-HOME.md) | Coach View: visual home screen | Current |
 | [UI-COACH-CONFIG](UI-COACH-CONFIG.md) | Coach View: configurator and configurable tab bar | Current |
@@ -87,7 +88,7 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | [SYS-SYNC](../../TO_DO/SYS-SYNC.md) | Data architecture and synchronization (target) |
 | [SYS-SHARE](../../TO_DO/SYS-SHARE.md) | Real-time match sharing, accounts and share links |
 | [SYS-SUMMARY](../../TO_DO/SYS-SUMMARY.md) | Match Summary JSON |
-| [UI-REPORTS-GENERATION](../../TO_DO/UI-REPORTS-GENERATION.md) | Match report generation: interactive HTML and PDF |
+| [UI-REPORTS-GENERATION-NEXT](../../TO_DO/UI-REPORTS-GENERATION-NEXT.md) | Match report generation: dedicated PDF, bookmarks, fonts, worker, log |
 | [UI-REPORTS-SEASON](../../TO_DO/UI-REPORTS-SEASON.md) | Consolidated season report |
 | [UI-COACH-PROFILES-SCOPES](../../TO_DO/UI-COACH-PROFILES-SCOPES.md) | Coach View: profile scopes, preferences, profile for a match |
 
@@ -131,7 +132,7 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | `IOS_IMPLEMENTATION_SPEC.md`, `INSTALL_IPHONE.md` | SYS-PWA |
 | `ROLE_PALETTE_CONTRAST_v1.15.0.md` | SYS-DESIGN |
 | `TEST_PLAN_v1.26.0.md` | SYS-QA and section 9 of each spec |
-| `Match_Report_Generation.md` | UI-REPORTS-GENERATION (draft) |
+| `Match_Report_Generation.md` | UI-REPORTS-GENERATION, UI-REPORTS-GENERATION-NEXT (draft) |
 | `REALTIME_SHARING_WORKING_SPEC.md` | SYS-SHARE (draft) |
 
 A former document moves to `docs/archive/superseded-specs/` in the same commit as the spec that replaces it, and is listed here.

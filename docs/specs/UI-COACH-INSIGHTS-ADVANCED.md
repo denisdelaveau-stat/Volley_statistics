@@ -8,7 +8,7 @@
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `js/coach-analysis-model.js` (`window.VolleyCoachAnalysis`: Rally DNA patterns, sample rule, position compare, trends), `js/coach-analysis.js` (« Analyse » page, home card, insights kept with the match), `css/coach-analysis.css`, `js/coach-insights.js` / `js/coach-insights-model.js` (`ALGORITHM`) |
-| Related specs | UI-COACH-INSIGHTS (alerts engine), UI-COACH-OPP (efficiency), UI-COACH-HOME, UI-COACH-CONFIG, UI-COACH-PROFILES, UI-REPORTS-GENERATION (draft), SYS-DATA |
+| Related specs | UI-COACH-INSIGHTS (alerts engine), UI-COACH-OPP (efficiency), UI-COACH-HOME, UI-COACH-CONFIG, UI-COACH-PROFILES, UI-REPORTS-GENERATION, SYS-DATA |
 
 ## 1. Purpose
 
