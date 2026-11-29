@@ -39,6 +39,7 @@ def test_home_opens_first_with_one_card_per_page_and_attention_states(browser):
     assert "SET 2 · SETS 1–0" in page.locator(".ch-score").inner_text()
     assert page.locator(".ch-title").all_inner_texts() == [
         "Vue coach",
+        "Alertes",
         "LIVE COURT",
         "Équipe",
         "Joueurs",

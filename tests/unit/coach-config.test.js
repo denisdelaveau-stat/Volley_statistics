@@ -37,12 +37,13 @@ test('recommendation: score, covered needs and level of each view', () => {
 });
 
 test('inclusion and tab order by priority, then manual order', () => {
-  assert.deepEqual(plain(K.order(PROFILE, recs)), ['rotations', 'timeout', 'set-summary']);
+  // « Alertes » complements the targeted receiver: recommended, after the views of the essential needs.
+  assert.deepEqual(plain(K.order(PROFILE, recs)), ['rotations', 'timeout', 'set-summary', 'insights']);
   const custom = Object.assign({}, PROFILE, { excluded: ['timeout'], includedManual: ['live-court'] });
   const customRecs = plain(K.recommend(custom));
-  assert.deepEqual(plain(K.order(custom, customRecs)), ['rotations', 'set-summary', 'live-court']);
+  assert.deepEqual(plain(K.order(custom, customRecs)), ['rotations', 'set-summary', 'insights', 'live-court']);
   const manual = Object.assign({}, custom, { layoutMode: 'MANUAL', order: ['live-court', 'rotations'] });
-  assert.deepEqual(plain(K.order(manual, customRecs)), ['live-court', 'rotations', 'set-summary']);
+  assert.deepEqual(plain(K.order(manual, customRecs)), ['live-court', 'rotations', 'set-summary', 'insights']);
   // Importance dominates: an essential-need view outranks any important-only view.
   assert.ok(K.tabPriority(rec('rotations'), PROFILE) > K.tabPriority(rec('overview'), PROFILE));
 });
@@ -50,7 +51,8 @@ test('inclusion and tab order by priority, then manual order', () => {
 test('an essential need left without an included view is reported; needs without any built view are flagged', () => {
   assert.deepEqual(plain(K.uncoveredEssential(PROFILE, ['rotations'])), ['serve-target']);
   assert.deepEqual(plain(K.uncoveredEssential(PROFILE, ['rotations', 'timeout'])), []);
-  assert.equal(K.needWithoutView(K.need('priority-alerts')), true);
+  assert.equal(K.needWithoutView(K.need('analyse-setter')), true);
+  assert.equal(K.needWithoutView(K.need('priority-alerts')), false);
   assert.equal(K.needWithoutView(K.need('serve-target')), false);
 });
 
@@ -76,5 +78,5 @@ test("fallback: no profile or an unreadable one gives today's tab bar", () => {
   assert.deepEqual(plain(K.tabsOf(null)), ['overview', 'live-court', 'rotations', 'players', 'timeout', 'set-summary']);
   assert.deepEqual(plain(K.tabsOf({ schemaVersion: 9 })), plain(K.DEFAULT_ORDER));
   assert.deepEqual(plain(K.tabsOf({ schemaVersion: 1, needs: {} })), plain(K.DEFAULT_ORDER));
-  assert.deepEqual(plain(K.tabsOf(PROFILE)), ['rotations', 'timeout', 'set-summary']);
+  assert.deepEqual(plain(K.tabsOf(PROFILE)), ['rotations', 'timeout', 'set-summary', 'insights']);
 });

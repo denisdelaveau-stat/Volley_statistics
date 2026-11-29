@@ -75,6 +75,10 @@
       P.renderConfig();
       return;
     }
+    if (C.view === 'insights') {
+      P.renderInsights();
+      return;
+    }
     if (C.data.empty) {
       if (C.view === 'live-court') renderLiveCourt();
       else if (C.view === 'player-focus') renderEmptyPlayerFocus();
@@ -233,6 +237,20 @@
       render();
       var chipFocus = content.querySelector('[data-summary-set="' + C.summarySet + '"]');
       if (chipFocus) chipFocus.focus();
+      return;
+    }
+    // « Ouvrir la vue » of an insight (UI-COACH-INSIGHTS): the page, on the rotation concerned for a rotation alert.
+    if (b.dataset.insightOpen) {
+      if (b.dataset.insightRotation) C.rotation = b.dataset.insightRotation;
+      if (b.dataset.insightOpen === 'timeout') {
+        C.summaryOrigin = 'insights';
+        C.summarySet = null;
+        C.summaryCursor = null;
+      }
+      C.view = b.dataset.insightOpen;
+      render();
+      screen.scrollTop = 0;
+      focusHeading();
       return;
     }
     if (b.dataset.homeOpen) {

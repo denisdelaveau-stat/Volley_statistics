@@ -57,7 +57,7 @@ def test_configure_needs_views_order_and_save(browser):
     assert page.locator('[data-config-need="momentum"]').get_attribute("aria-checked") == "true"
     assert page.locator('[data-config-imp="momentum:IMPORTANT"]').get_attribute("aria-pressed") == "true"
     page.locator("[data-config-filter='noview']").click()
-    assert page.locator('[data-config-need="priority-alerts"] .cc-noview').count() == 1
+    assert page.locator('[data-config-need="analyse-setter"] .cc-noview').count() == 1
     # Step 3: proposals; views not built yet are listed « À venir » without a toggle.
     page.locator('.cc-steps [data-config-goto="3"]').click()
     assert page.locator(".cc-group").all_inner_texts()[0] == "FORTEMENT RECOMMANDÉES"
@@ -65,14 +65,15 @@ def test_configure_needs_views_order_and_save(browser):
     assert reception.count() == 1 and reception.locator("[data-config-toggle]").count() == 0
     page.locator('[data-config-toggle="timeout"]').click()
     page.locator('[data-config-toggle="set-summary"]').click()
+    page.locator('[data-config-toggle="insights"]').click()
     assert "« Identifier le joueur ciblé au service » n’est plus couvert" in page.locator(".cc-warning").inner_text()
     page.locator("[data-config-reset-views]").click()
     assert page.locator(".cc-warning").count() == 0
     # Step 4: order by priority, then a manual move and back to the priority order.
     page.locator('.cc-steps [data-config-goto="4"]').click()
-    assert page.locator(".cc-order strong").all_inner_texts() == ["Équipe", "Temps mort", "Fin de set"]
+    assert page.locator(".cc-order strong").all_inner_texts() == ["Équipe", "Temps mort", "Fin de set", "Alertes"]
     page.locator('[data-config-move="set-summary:start"]').click()
-    assert page.locator(".cc-order strong").all_inner_texts() == ["Fin de set", "Équipe", "Temps mort"]
+    assert page.locator(".cc-order strong").all_inner_texts() == ["Fin de set", "Équipe", "Temps mort", "Alertes"]
     assert page.locator(".cc-mode").inner_text().startswith("Ordre manuel")
     page.locator("[data-config-auto]").click()
     assert page.locator(".cc-order strong").all_inner_texts()[0] == "Équipe"
@@ -80,14 +81,14 @@ def test_configure_needs_views_order_and_save(browser):
     page.locator('.cc-steps [data-config-goto="5"]').click()
     assert "4 cochés · 2 essentiels · 1 importants · 1 secondaires" in page.locator(".cc-summary").inner_text()
     page.locator("[data-config-save]").click()
-    assert tabs(page) == ["home", "rotations", "timeout", "set-summary"]
+    assert tabs(page) == ["home", "rotations", "timeout", "set-summary", "insights"]
     saved = page.evaluate("key => JSON.parse(localStorage.getItem(key))", KEY)
     assert saved["revision"] == 1 and saved["needs"]["serve-target"] == "ESSENTIAL"
     # The configuration survives a reload; « Revenir à la vue coach par défaut » restores today's tab bar.
     page.reload()
     page.wait_for_timeout(200)
     page.evaluate("window.VolleyCoach.open()")
-    assert tabs(page) == ["home", "rotations", "timeout", "set-summary"]
+    assert tabs(page) == ["home", "rotations", "timeout", "set-summary", "insights"]
     page.locator("[data-config-open]").click()
     page.locator('.cc-steps [data-config-goto="5"]').click()
     page.locator("[data-config-default]").click()

@@ -49,6 +49,7 @@
     var d = C.data;
     if (!d || d.empty) return ['overview', 'live-court', 'rotations', 'players'].indexOf(id) >= 0;
     if (id === 'timeout') return !d.replay;
+    if (id === 'insights') return true;
     if (id === 'set-summary') return !!(P.completedSets && P.completedSets().length);
     return true;
   }

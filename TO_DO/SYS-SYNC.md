@@ -8,7 +8,7 @@
 | Applies to | Target architecture after VolleyLive v1.28.0; reference document schema `volley-live` 2.1.0 |
 | Last review | 2026-11-29 |
 | Source of truth | None yet. The application as built is described by SYS-ARCH, SYS-DATA and SYS-JSON. |
-| Related specs | Current: SYS-ARCH, SYS-DATA, SYS-JSON, SYS-SEC, SYS-PWA, SYS-QA, DOM-MATCH, DOM-LINEUP, DOM-ROTATION, DOM-LIBERO, DOM-SUBS, DOM-STATS, UI-CAPTURE, UI-HUB, UI-LIBRARY, UI-REPORTS, UI-COACH, UI-SPECTATOR. Drafts: SYS-SHARE, SYS-SUMMARY, UI-REPORTS-SEASON, UI-REPORTS-GENERATION, UI-COACH-INSIGHTS, UI-COACH-PROFILES |
+| Related specs | Current: SYS-ARCH, SYS-DATA, SYS-JSON, SYS-SEC, SYS-PWA, SYS-QA, DOM-MATCH, DOM-LINEUP, DOM-ROTATION, DOM-LIBERO, DOM-SUBS, DOM-STATS, UI-CAPTURE, UI-HUB, UI-LIBRARY, UI-REPORTS, UI-COACH, UI-SPECTATOR. Drafts: SYS-SHARE, SYS-SUMMARY, UI-REPORTS-SEASON, UI-REPORTS-GENERATION, UI-COACH-INSIGHTS-ADVANCED, UI-COACH-PROFILES |
 
 **Target:** Mobile-first web/PWA application for tablets and phones  
 **Normative language:** English; technical identifiers and enumeration values are in English. Interface texts follow SYS-I18N (French by default).
@@ -1721,7 +1721,7 @@ A VolleyLive data feature is complete only when:
 | 1.2.1 | 2026-11-27 | Consistency review: origin-specific envelopes, provider granularity, audited acquisition, aligned APIs and diagrams |
 | 1.3.0 | 2026-11-28 | Review and alignment with `docs/specs/` and the other `TO_DO/` specifications: identity table, enumerations and field names, envelope version, Match Summary contract, gamepad debounce, one writer per match, NA display, FIVB and spec references, decisions 16 to 20, Appendices F and G. Replaces the French version 1.0.0. |
 | 1.4.0 | 2026-11-28 | Owner decisions 17 to 20 recorded (network use, undo as `EVENT_VOIDED`, TypeScript with a build step, IndexedDB migration). New §S6.4 Offline mode, with a manual « Travailler hors ligne » setting; offline tests and acceptance criterion. |
-| 1.4.1 | 2026-11-29 | Regrouped under the ten sections of the spec template as `TO_DO/SYS-SYNC.md` (content unchanged, cited §S*n*); acceptance criteria and principles numbered `SYS-SYNC-01` to `-36`; related drafts renamed (SYS-SHARE, SYS-SUMMARY, UI-REPORTS-SEASON, UI-REPORTS-GENERATION, UI-COACH-INSIGHTS, UI-COACH-PROFILES). |
+| 1.4.1 | 2026-11-29 | Regrouped under the ten sections of the spec template as `TO_DO/SYS-SYNC.md` (content unchanged, cited §S*n*); acceptance criteria and principles numbered `SYS-SYNC-01` to `-36`; related drafts renamed (SYS-SHARE, SYS-SUMMARY, UI-REPORTS-SEASON, UI-REPORTS-GENERATION, UI-COACH-INSIGHTS-ADVANCED, UI-COACH-PROFILES). |
 
 ### Appendix D — Consolidated design references
 

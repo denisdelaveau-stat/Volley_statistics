@@ -151,6 +151,45 @@ html[data-theme='cement'] .ch-mark {
   color: var(--coach-green);
 }
 
+/* Alertes: the active insights with their severity colour */
+.ch-insights {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 800;
+}
+.ch-insights li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ch-insights i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--coach-yellow);
+}
+.ch-insights i.critical {
+  background: var(--coach-red);
+}
+.ch-insights i.opportunity {
+  background: var(--coach-green);
+}
+.ch-card.att-positive {
+  border: 2px solid var(--coach-green);
+}
+.att-positive .ch-mark {
+  background: var(--coach-green);
+}
+.att-positive .ch-status {
+  color: var(--coach-green);
+}
+
 /* LIVE COURT: six players in role colours */
 .ch-court {
   position: relative;

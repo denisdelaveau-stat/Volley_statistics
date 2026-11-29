@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-ARCH` |
 | Status | Current |
-| Version | 1.5 |
+| Version | 1.6 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `index.html`, `spectator.html`, `js/`, `statistics/adapter.js`, `eslint.config.js` (global namespaces) |
@@ -75,7 +75,7 @@ Match Library writes the selected document for the Coach View (`sessionStorage`)
 `js/index-set-lineup.js`, `js/index-capture-tools.js`, `js/index-navigation-new-match.js`, `team-management.js`,
 `settings.js`, `js/index-pwa.js`, `coach-live-config.js`, `js/coach-core.js`, `js/coach-rotations.js`,
 `js/coach-overview.js`, `js/coach-players.js`, `js/coach-live.js`, `js/coach-set-summary-model.js`,
-`js/coach-set-summary.js`, `js/coach-attack-model.js`, `js/coach-attack.js`, `js/coach-home.js`, `js/coach-config-model.js`, `js/coach-config.js`, `coach.js`, `match-hub.js`, `runtime-input.js`.
+`js/coach-set-summary.js`, `js/coach-attack-model.js`, `js/coach-attack.js`, `js/coach-home.js`, `js/coach-config-model.js`, `js/coach-config.js`, `js/coach-insights-model.js`, `js/coach-insights.js`, `coach.js`, `match-hub.js`, `runtime-input.js`.
 
 `spectator.html`: `js/shared-dom.js`, `js/shared-domain.js`, `js/i18n/fr.js`, `js/i18n/en.js`, `js/shared-i18n.js`,
 `VolleyI18n.apply()`, `statistics/adapter.js`, `spectator-live-config.js`, `js/spectator-core.js`,
@@ -139,3 +139,4 @@ parsed (SYS-I18N). Accessibility rules are specified per screen (UI-*) and globa
 | 1.3 | 2026-11-29 | Load order: adds `js/coach-attack-model.js` and `js/coach-attack.js` (UI-COACH-OPP). |
 | 1.4 | 2026-11-29 | Load order: adds `js/coach-home.js` (UI-COACH-HOME). |
 | 1.5 | 2026-11-29 | Load order: adds `js/coach-config-model.js` and `js/coach-config.js` (UI-COACH-CONFIG). |
+| 1.6 | 2026-11-29 | Load order: adds `js/coach-insights-model.js` and `js/coach-insights.js` (UI-COACH-INSIGHTS). |

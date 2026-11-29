@@ -26,7 +26,7 @@
     { id: 'attack', tab: 'attack', label: 'attackShare.title', status: 'AVAILABLE' },
     { id: 'timeout', tab: 'timeout', label: 'summary.timeoutTab', status: 'AVAILABLE', rule: 'live' },
     { id: 'set-summary', tab: 'set-summary', label: 'summary.tab', status: 'AVAILABLE', rule: 'completedSet' },
-    { id: 'insights', label: 'coachConfig.viewInsights', status: 'FUTURE' },
+    { id: 'insights', tab: 'insights', label: 'coachConfig.viewInsights', status: 'AVAILABLE' },
     { id: 'momentum', label: 'coachConfig.viewMomentum', status: 'FUTURE' },
     { id: 'reception', label: 'coachConfig.viewReception', status: 'FUTURE' },
     { id: 'serve', label: 'coachConfig.viewServe', status: 'FUTURE' },
@@ -46,7 +46,12 @@
       label: 'coachConfig.catOverview',
       needs: [
         { id: 'follow-score', label: 'coachConfig.needFollowScore', p: ['overview'], c: ['live-court'] },
-        { id: 'see-runs', label: 'coachConfig.needSeeRuns', p: ['set-summary', 'momentum'], c: ['timeout'] },
+        {
+          id: 'see-runs',
+          label: 'coachConfig.needSeeRuns',
+          p: ['set-summary', 'momentum'],
+          c: ['timeout', 'insights'],
+        },
         { id: 'momentum', label: 'coachConfig.needMomentum', p: ['momentum'], c: ['overview', 'timeout'] },
         { id: 'priority-alerts', label: 'coachConfig.needPriorityAlerts', p: ['insights'], c: [] },
         { id: 'last-events', label: 'coachConfig.needLastEvents', p: ['timeline'], c: ['live-court'] },
@@ -57,7 +62,12 @@
       label: 'coachConfig.catRotations',
       needs: [
         { id: 'compare-rotations', label: 'coachConfig.needCompareRotations', p: ['rotations'], c: ['set-summary'] },
-        { id: 'weakest-rotation', label: 'coachConfig.needWeakestRotation', p: ['rotations'], c: ['overview'] },
+        {
+          id: 'weakest-rotation',
+          label: 'coachConfig.needWeakestRotation',
+          p: ['rotations'],
+          c: ['overview', 'insights'],
+        },
         { id: 'so-by-rotation', label: 'coachConfig.needSoByRotation', p: ['rotations'], c: ['set-summary'] },
         { id: 'bp-by-rotation', label: 'coachConfig.needBpByRotation', p: ['rotations'], c: ['set-summary'] },
         { id: 'attack-by-rotation', label: 'coachConfig.needAttackByRotation', p: ['attack'], c: ['distribution'] },
@@ -79,7 +89,12 @@
       id: 'reception',
       label: 'coachConfig.catReception',
       needs: [
-        { id: 'serve-target', label: 'coachConfig.needServeTarget', p: ['reception'], c: ['set-summary', 'timeout'] },
+        {
+          id: 'serve-target',
+          label: 'coachConfig.needServeTarget',
+          p: ['reception'],
+          c: ['set-summary', 'timeout', 'insights'],
+        },
         { id: 'reception-quality', label: 'coachConfig.needReceptionQuality', p: ['reception'], c: ['overview'] },
         { id: 'compare-receivers', label: 'coachConfig.needCompareReceivers', p: ['reception'], c: ['set-summary'] },
         { id: 'serve-efficiency', label: 'coachConfig.needServeEfficiency', p: ['serve'], c: ['overview'] },
@@ -101,8 +116,8 @@
       id: 'tactics',
       label: 'coachConfig.catTactics',
       needs: [
-        { id: 'since-timeout', label: 'coachConfig.needSinceTimeout', p: ['timeout', 'since-event'], c: [] },
-        { id: 'since-substitution', label: 'coachConfig.needSinceSubstitution', p: ['since-event'], c: [] },
+        { id: 'since-timeout', label: 'coachConfig.needSinceTimeout', p: ['timeout', 'since-event'], c: ['insights'] },
+        { id: 'since-substitution', label: 'coachConfig.needSinceSubstitution', p: ['since-event'], c: ['insights'] },
         { id: 'change-impact', label: 'coachConfig.needChangeImpact', p: ['since-event'], c: [] },
         { id: 'opportunities', label: 'coachConfig.needOpportunities', p: ['insights'], c: [] },
         { id: 'rally-dna', label: 'coachConfig.needRallyDna', p: ['rally-dna'], c: [] },

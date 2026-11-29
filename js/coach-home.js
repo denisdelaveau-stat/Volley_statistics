@@ -119,6 +119,34 @@
         '</div>',
     };
   }
+  // « Alertes » (UI-COACH-INSIGHTS): the active insights, the card takes the most severe one as its attention.
+  function insightsCard() {
+    var m = P.insightsModel ? P.insightsModel() : null;
+    if (!m) return null;
+    var top = m.visible[0],
+      state = top ? { CRITICAL: 'critical', WATCH: 'warning', OPPORTUNITY: 'positive' }[top.severity] : 'neutral',
+      dot = { CRITICAL: 'critical', WATCH: 'watch', OPPORTUNITY: 'opportunity' },
+      title = function (x) {
+        var params = Object.assign({}, x.title.params);
+        if (params.rotation != null) params.rotation = 'P' + params.rotation;
+        return t(x.title.key, params);
+      };
+    return {
+      id: 'insights',
+      title: t('coachInsights.title'),
+      attention: state,
+      status: m.visible.length ? t('coachHome.statusInsights', { n: m.visible.length + m.waiting.length }) : '',
+      preview: m.visible.length
+        ? '<ul class="ch-insights">' +
+          m.visible
+            .map(function (x) {
+              return '<li><i class="' + dot[x.severity] + '"></i>' + esc(title(x)) + '</li>';
+            })
+            .join('') +
+          '</ul>'
+        : '<span class="ch-none">' + esc(t('coachInsights.nothingShort')) + '</span>',
+    };
+  }
   function courtCard() {
     var st = P.currentState(C.data.match, C.data.rallies, currentSet()),
       court = st.court || {},
@@ -398,6 +426,7 @@
     }
     var cards = [
       safe(overviewCard, 'overview', t('coach.overviewTitle')),
+      safe(insightsCard, 'insights', t('coachInsights.title')),
       safe(courtCard, 'live-court', 'LIVE COURT'),
       safe(rotationsCard, 'rotations', t('coach.team')),
       safe(playersCard, 'players', t('coach.players')),

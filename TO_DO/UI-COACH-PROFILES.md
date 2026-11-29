@@ -8,7 +8,7 @@
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | None yet. Built today: one configuration on the device (UI-COACH-CONFIG). |
-| Related specs | UI-COACH-CONFIG (configurator, as built), UI-COACH-INSIGHTS (draft), UI-COACH, SYS-DATA, SYS-JSON |
+| Related specs | UI-COACH-CONFIG (configurator, as built), UI-COACH-INSIGHTS (as built), UI-COACH, SYS-DATA, SYS-JSON |
 
 ## 1. Purpose
 
