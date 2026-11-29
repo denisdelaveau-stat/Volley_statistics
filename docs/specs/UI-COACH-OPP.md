@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `UI-COACH-OPP` |
 | Status | Current |
-| Version | 1.9 |
+| Version | 1.10 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `js/coach-attack-model.js` (`window.VolleyAttackShare`: formulas, windows, series), `js/coach-attack.js` (data mapping, rendering), `css/coach-attack.css`, `js/coach-players.js` (entry), `coach.js` (navigation) |
-| Related specs | UI-COACH (shell), UI-COACH-PLAYERS (entry), UI-COACH-ROTATIONS (P1–P6), UI-COACH-INSIGHTS-09 (position compare, draft), DOM-STATS, DOM-ROTATION, DOM-SUBS (on-court intervals), SYS-DESIGN |
+| Related specs | UI-COACH (shell), UI-COACH-PLAYERS (entry), UI-COACH-ROTATIONS (P1–P6), UI-COACH-INSIGHTS-ADVANCED-03 (position compare), DOM-STATS, DOM-ROTATION, DOM-SUBS (on-court intervals), SYS-DESIGN |
 
 ## 1. Purpose
 
@@ -144,3 +144,4 @@ keys (SYS-I18N).
 | 1.7 | 2026-11-29 | Layout for the match: identity card with the score line, three cards (whole period, recent with a trend arrow, reference) adding « % POINTS » (`-26`, `-27`), numbers next to the rotation bars (`-08`), « ANALYSE » below (`-01`, `-14`, `-25`), formulas behind « ⓘ » (`-16`), text at least 13 px (`-21`); the observation is retired (`-15`). |
 | 1.8 | 2026-11-29 | Capture coverage note when almost no attack is recorded « en jeu » (`-28`). |
 | 1.9 | 2026-11-29 | Compact head: back button and title on one line, no subtitle; position selector moved into the identity card (`-01` to `-03`): the table by rotation fits the first screen in iPad portrait. |
+| 1.10 | 2026-11-29 | Related specs: position compare is UI-COACH-INSIGHTS-ADVANCED-03 (built). |
