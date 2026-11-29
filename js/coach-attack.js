@@ -341,13 +341,15 @@
   function geo(m) {
     var n = Math.max(1, m.rallyCount),
       w = W - L - R,
-      h = H - T - B - BAND;
+      h = H - T - B - BAND,
+      ax = A.axis(m.series);
     return {
+      axis: ax,
       x: function (i) {
         return +(L + ((i - 1) * w) / Math.max(1, n - 1)).toFixed(2);
       },
       y: function (v) {
-        return +(T + ((1 - v) * h) / 2).toFixed(2);
+        return +(T + ((ax.max - v) * h) / (ax.max - ax.min)).toFixed(2);
       },
       bandY: T + h + 6,
       w: w,
@@ -368,7 +370,7 @@
     var g = geo(m),
       h =
         '<svg class="at-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(chartSummary(m)) + '">';
-    [-1, -0.5, 0, 0.5, 1].forEach(function (v) {
+    g.axis.ticks.forEach(function (v) {
       h +=
         '<line class="at-grid' +
         (v === 0 ? ' zero' : '') +

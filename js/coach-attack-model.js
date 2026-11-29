@@ -151,6 +151,24 @@
     return out;
   }
 
+  // Vertical axis of the chart (spec -10): 0 to +100 % while efficiency stays positive; otherwise down to the lowest
+  // efficiency rounded down to a step of 25 points (−100 % at most). Ticks every 25 points (50 beyond a span of 125),
+  // always including 0.
+  function axis(series) {
+    var low = 0;
+    (series || []).forEach(function (p) {
+      if (p.efficiency != null && p.efficiency < low) low = p.efficiency;
+    });
+    var min = Math.max(-1, -Math.ceil(-low * 4 - 1e-9) / 4),
+      step = 1 - min > 1.25 ? 0.5 : 0.25,
+      ticks = [],
+      v;
+    for (v = 0; v <= 1 + 1e-9; v += step) ticks.push(+v.toFixed(2));
+    for (v = -step; v >= min - 1e-9; v -= step) ticks.unshift(+v.toFixed(2));
+    if (ticks[0] > min) ticks.unshift(min);
+    return { min: min === 0 ? 0 : min, max: 1, ticks: ticks };
+  }
+
   // Signed whole percent for display: « +40 % », « 0 % », « −25 % »; NA when null.
   function pctText(v, signed) {
     if (v == null) return 'NA';
@@ -158,5 +176,5 @@
     return (signed && n > 0 ? '+' : '') + n + ' %';
   }
 
-  window.VolleyAttackShare = { CONFIG: CONFIG, build: build, attacksOf: attacksOf, pctText: pctText };
+  window.VolleyAttackShare = { CONFIG: CONFIG, build: build, attacksOf: attacksOf, pctText: pctText, axis: axis };
 })();

@@ -121,3 +121,12 @@ test('attacks of a rally: point, error, continue, and a continue followed by a b
     { playerId: '7', outcome: 'IN_PLAY' },
   ]);
 });
+
+test('chart axis: 0 to +100 while efficiency stays positive, down to the lowest efficiency otherwise', () => {
+  const axis = (effs) => plain(A.axis(effs.map((efficiency) => ({ efficiency }))));
+  assert.deepEqual(axis([null, 0.5, 0, 1]), { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1] });
+  assert.deepEqual(axis([0.4, -0.1]), { min: -0.25, max: 1, ticks: [-0.25, 0, 0.25, 0.5, 0.75, 1] });
+  assert.deepEqual(axis([-0.6]), { min: -0.75, max: 1, ticks: [-0.75, -0.5, 0, 0.5, 1] });
+  assert.deepEqual(axis([-1]), { min: -1, max: 1, ticks: [-1, -0.5, 0, 0.5, 1] });
+  assert.deepEqual(axis([]), { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1] });
+});
