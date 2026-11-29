@@ -1040,4 +1040,6 @@ window.VolleyI18nMessages.en = {
   'attackShare.trendDown': 'falling',
   'attackShare.trendStable': 'stable',
   'attackShare.trendUp': 'rising',
+  'attackShare.coveragePartial':
+    'Partial capture: {n} attacks « in play » of {d} ({p} %). Only decisive attacks seem recorded: efficiency and kill % overestimated.',
 };

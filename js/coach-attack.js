@@ -180,6 +180,16 @@
       '</button></div></section>'
     );
   }
+  // Capture coverage warning (spec -28), shown only when the capture seems limited to decisive attacks.
+  function coverageNote(m) {
+    var c = m.coverage;
+    if (!c.partial) return '';
+    return (
+      '<p class="at-coverage" role="note"><b aria-hidden="true">⚠</b> ' +
+      esc(t('attackShare.coveragePartial', { n: c.inPlay, d: c.team, p: Math.round(c.ratio * 100) })) +
+      '</p>'
+    );
+  }
   function arrow(trend) {
     if (!trend) return '';
     var label = {
@@ -737,6 +747,7 @@
     P.attackModel = m;
     h +=
       identity(list, player, m) +
+      coverageNote(m) +
       kpis(m) +
       '<div class="at-main">' +
       rotationTable(m) +

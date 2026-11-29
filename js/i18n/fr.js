@@ -1049,4 +1049,6 @@ window.VolleyI18nMessages.fr = {
   'attackShare.trendDown': 'en baisse',
   'attackShare.trendStable': 'stable',
   'attackShare.trendUp': 'en hausse',
+  'attackShare.coveragePartial':
+    'Saisie partielle : {n} attaques « en jeu » sur {d} ({p} %). Seules les attaques décisives semblent saisies : efficacité et % points surestimés.',
 };

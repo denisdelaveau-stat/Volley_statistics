@@ -89,6 +89,21 @@
   margin: 0;
 }
 
+/* Capture coverage warning (UI-COACH-OPP-28) */
+.at-coverage {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--coach-yellow);
+  border-radius: 10px;
+  background: var(--cv-watch-surface, rgba(255, 195, 26, 0.12));
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--coach-text);
+}
+.at-coverage b {
+  color: var(--coach-yellow);
+}
+
 /* Three cards: whole period, recent with its trend, reference */
 .at-kpis {
   display: grid;

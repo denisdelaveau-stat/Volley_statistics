@@ -205,3 +205,21 @@ test('chart axis: 0 to +100 while efficiency stays positive, down to the lowest 
   assert.deepEqual(axis([-1]), { min: -1, max: 1, ticks: [-1, -0.5, 0, 0.5, 1] });
   assert.deepEqual(axis([]), { min: 0, max: 1, ticks: [0, 0.25, 0.5, 0.75, 1] });
 });
+
+test('capture coverage: a warning when almost no attack is recorded « en jeu »', () => {
+  assert.deepEqual(model.coverage, { team: 25, inPlay: 7, ratio: 0.28, partial: false });
+  const decisive = Array.from({ length: 12 }, (_, i) => ({
+    set: 1,
+    number: i + 1,
+    rotation: 1,
+    onCourt: ['12'],
+    attacks: [{ playerId: i % 2 ? '12' : '9', outcome: i % 3 ? 'KILL' : 'ERROR' }],
+  }));
+  assert.deepEqual(plain(A.build({ rallies: decisive, playerId: '12' })).coverage, {
+    team: 12,
+    inPlay: 0,
+    ratio: 0,
+    partial: true,
+  });
+  assert.equal(plain(A.build({ rallies: decisive.slice(0, 9), playerId: '12' })).coverage.partial, false);
+});

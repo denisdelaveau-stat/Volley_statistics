@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-OPP` |
 | Status | Current |
-| Version | 1.7 |
+| Version | 1.8 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `js/coach-attack-model.js` (`window.VolleyAttackShare`: formulas, windows, series), `js/coach-attack.js` (data mapping, rendering), `css/coach-attack.css`, `js/coach-players.js` (entry), `coach.js` (navigation) |
@@ -82,6 +82,7 @@ Layout reference (phone, light theme, layout only): [mockup](../img/coach/opp_ro
 | `UI-COACH-OPP-25` | With the « Match » period and at least two sets, « Par set » gives the same row for each set, under « ANALYSE ». | Product |
 | `UI-COACH-OPP-26` | « % POINTS » = points ÷ attempts (« kill % »), with « k points sur n tentatives » and the reference of the other attackers and of the team. | Usual coaching indicator |
 | `UI-COACH-OPP-27` | The « Récent » line carries a trend arrow, recent against the whole period: ↑ (green, « en hausse ») or ↓ (red, « en baisse ») when the share differs by more than 5 points, or the efficiency or % points by more than 10 points; → (« stable ») otherwise; no arrow until the window holds 10 team attacks (share) or 5 attempts (efficiency, % points). | No interpretation |
+| `UI-COACH-OPP-28` | Under the identity card, when the period holds at least 10 team attacks and fewer than 10 % of them are « en jeu », a yellow note says « Saisie partielle : n attaques « en jeu » sur d (p %). Seules les attaques décisives semblent saisies : efficacité et % points surestimés. »; it disappears when the capture records the attacks kept in play. | Data honesty |
 
 ## 5. States, errors and edge cases
 
@@ -127,7 +128,7 @@ keys (SYS-I18N).
 | `UI-COACH-OPP-18` | `tests/unit/attack-share.test.js` « a rally without attack carries the values forward; off-court rallies are not counted »; `tests/coach/test_attack_share.py::test_attack_share_view_values_period_rotations_and_chart` (#11, substituted in set 2) |
 | `UI-COACH-OPP-20` | Manual: open the view in Nuit, Carbone and Ciment on the iPad |
 | `UI-COACH-OPP-21` | `tests/coach/test_attack_share.py::test_attack_share_view_has_no_horizontal_scroll_on_ipad` |
-| `UI-COACH-OPP-22` to `-27` | `tests/unit/attack-share.test.js` « team reference, small rotation samples, side-out / transition and sets », « rolling curves: partial until the windows are full, the last point equals the recent block »; `tests/coach/test_attack_share.py::test_attack_share_view_values_period_rotations_and_chart` |
+| `UI-COACH-OPP-22` to `-28` | `tests/unit/attack-share.test.js` « team reference, small rotation samples, side-out / transition and sets », « capture coverage: a warning when almost no attack is recorded « en jeu » », « rolling curves: partial until the windows are full, the last point equals the recent block »; `tests/coach/test_attack_share.py::test_attack_share_view_values_period_rotations_and_chart` |
 
 ## 10. History
 
@@ -141,3 +142,4 @@ keys (SYS-I18N).
 | 1.5 | 2026-11-29 | Review: completed sets counted in the score line (`-03`); « points » instead of « kills » (`-06`, `-14`); the observation reports share and efficiency (`-15`); reference of the other attackers (`-22`); small rotation samples (`-23`); after reception / transition (`-24`); per set (`-25`). |
 | 1.6 | 2026-11-29 | The chart shows rolling values (share over the last 10 team attacks, efficiency over the last 10 attempts) with the cumulative ones in grey; the « Récent » block uses the same windows (`-07`, `-10`, `-11`, `-13`). |
 | 1.7 | 2026-11-29 | Layout for the match: identity card with the score line, three cards (whole period, recent with a trend arrow, reference) adding « % POINTS » (`-26`, `-27`), numbers next to the rotation bars (`-08`), « ANALYSE » below (`-01`, `-14`, `-25`), formulas behind « ⓘ » (`-16`), text at least 13 px (`-21`); the observation is retired (`-15`). |
+| 1.8 | 2026-11-29 | Capture coverage note when almost no attack is recorded « en jeu » (`-28`). |

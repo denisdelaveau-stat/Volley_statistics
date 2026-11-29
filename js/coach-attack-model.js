@@ -14,6 +14,8 @@
     efficiencyGap: 10, // efficiency difference over 10 points
     lastAttacks: 5,
     rotationSample: 3, // a rotation row under 3 attempts is shown as a small sample
+    coverageAttacks: 10, // capture coverage is judged from 10 team attacks on
+    coverageInPlay: 0.1, // under 10 % of attacks « en jeu », only decisive attacks seem recorded
   };
 
   function rate(n, d) {
@@ -67,6 +69,26 @@
       share: shareOk ? cmp(recent.share, overall.share, cfg.stableShare) : null,
       efficiency: attemptsOk ? cmp(recent.efficiency, overall.efficiency, cfg.efficiencyGap) : null,
       killPct: attemptsOk ? cmp(recent.killPct, overall.killPct, cfg.efficiencyGap) : null,
+    };
+  }
+
+  // Capture coverage (spec -28): when almost no attack of the team is recorded « en jeu », only the attacks that end
+  // the rally seem to be captured, so efficiency and % points are overestimated.
+  function coverage(rallies, cfg) {
+    var team = 0,
+      inPlay = 0;
+    rallies.forEach(function (r) {
+      (r.attacks || []).forEach(function (a) {
+        team++;
+        if (a.outcome === 'IN_PLAY') inPlay++;
+      });
+    });
+    var ratio = rate(inPlay, team);
+    return {
+      team: team,
+      inPlay: inPlay,
+      ratio: ratio,
+      partial: team >= cfg.coverageAttacks && ratio < cfg.coverageInPlay,
     };
   }
 
@@ -223,6 +245,7 @@
         return a.outcome;
       }),
       trends: trends(overall, recent, cfg),
+      coverage: coverage(rallies, cfg),
     };
   }
 

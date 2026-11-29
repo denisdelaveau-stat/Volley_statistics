@@ -55,6 +55,8 @@ def test_attack_share_view_values_period_rotations_and_chart(browser):
         "Après réception",
         "Transition",
     ]
+    # The fixture records only decisive attacks: the page says so (UI-COACH-OPP-28).
+    assert "Saisie partielle : 0 attaques « en jeu » sur " in page.locator(".at-coverage").inner_text()
     # Formulas behind « ⓘ », closed by default; no separate recent block or observation any more.
     assert page.locator(".at-info").get_attribute("open") is None
     assert page.locator(".at-recent, .at-observation").count() == 0
