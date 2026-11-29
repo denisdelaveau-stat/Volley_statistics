@@ -40,7 +40,8 @@ def test_attack_share_view_values_period_rotations_and_chart(browser):
     kpis = page.locator(".at-kpis").inner_text()
     assert "50 %" in kpis and "8 / 16 attaques de l’équipe" in kpis
     assert "0 %" in kpis and "4 points · 4 fautes · 0 bloqués sur 8 tentatives" in kpis
-    assert "Petit échantillon" in page.locator(".at-recent").inner_text()
+    # Recent block: share over the last 10 team attacks, efficiency over the player's last attempts (8 in set 2).
+    assert "efficacité sur ses 8 dernières tentatives" in page.locator(".at-recent").inner_text()
     # Score line: set 2 is over, the sets read 1–1 (as on the end-of-set card).
     assert "Sets 1–1" in page.locator(".at-score-sub").inner_text()
     # Reference of the other attackers, after reception / transition, observation on both values.
@@ -65,8 +66,12 @@ def test_attack_share_view_values_period_rotations_and_chart(browser):
     assert "6 tentatives sur 8 attaques de l’équipe" in page.locator(".at-rot-detail").inner_text()
     # Chart: one plot, two series, the end is the overall value; the scrubber snaps to a rally.
     assert page.locator(".at-chart").count() == 1
-    assert page.locator(".at-line.share").count() == 1 and page.locator(".at-line.eff").count() == 1
-    assert page.locator(".at-end").inner_text().startswith("Part 52 % · Efficacité +25 %")
+    # Rolling lines, faded while their window is not full, then plain.
+    assert page.locator(".at-line.share.partial").count() == 1 and page.locator(".at-line.share:not(.cum):not(.partial)").count() == 1
+    assert page.locator(".at-line.eff.partial").count() == 1 and page.locator(".at-line.eff:not(.cum):not(.partial)").count() == 1
+    # The chart shows rolling values; the cumulative ones are in its header and in grey lines.
+    assert "Cumul : part 52 % · efficacité +25 % · rally 93" in page.locator(".at-end").inner_text()
+    assert page.locator(".at-line.cum").count() == 2
     page.locator("[data-attack-scrub]").fill("1")
     assert page.locator("[data-at-point]").inner_text().startswith("Rally 1 · set 1 · ")
     assert page.locator(".at-span").count() > 1

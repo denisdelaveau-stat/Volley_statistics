@@ -280,7 +280,7 @@
           ' <strong>' +
           A.pctText(r.efficiency, true) +
           '</strong></span></p><p class="at-recent-sub">' +
-          esc(t('attackShare.recentAttempts', { n: r.attempts })) +
+          esc(t('attackShare.recentAttempts', { n: r.attempts, d: A.CONFIG.recentAttacks, k: r.effAttempts })) +
           (r.small ? ' · <b class="at-caution">' + esc(t('attackShare.smallSample')) + '</b>' : '') +
           '</p>') +
       '</section>'
@@ -415,15 +415,24 @@
       n: n,
     };
   }
-  function polyline(m, g, key) {
+  function polyline(m, g, key, fullKey) {
     var parts = [],
-      cur = [];
+      cur = null,
+      prev = null;
     m.series.forEach(function (p) {
       if (p[key] == null) return;
-      cur.push(g.x(p.index) + ',' + g.y(p[key]));
+      var pt = g.x(p.index) + ',' + g.y(p[key]),
+        partial = fullKey ? !p[fullKey] : false;
+      if (!cur || cur.partial !== partial) {
+        cur = { partial: partial, pts: prev ? [prev] : [] };
+        parts.push(cur);
+      }
+      cur.pts.push(pt);
+      prev = pt;
     });
-    if (cur.length) parts.push(cur.join(' '));
-    return parts;
+    return parts.map(function (x) {
+      return { partial: x.partial, pts: x.pts.join(' ') };
+    });
   }
   function chart(m) {
     var g = geo(m),
@@ -470,11 +479,18 @@
         s.set +
         '</text>';
     });
-    polyline(m, g, 'share').forEach(function (pts) {
-      h += '<polyline class="at-line share" points="' + pts + '"/>';
+    // Cumulative values in thin grey, rolling values on top (faded while the window is not full), spec -10.
+    polyline(m, g, 'share').forEach(function (x) {
+      h += '<polyline class="at-line cum share" points="' + x.pts + '"/>';
     });
-    polyline(m, g, 'efficiency').forEach(function (pts) {
-      h += '<polyline class="at-line eff" points="' + pts + '"/>';
+    polyline(m, g, 'efficiency').forEach(function (x) {
+      h += '<polyline class="at-line cum eff" points="' + x.pts + '"/>';
+    });
+    polyline(m, g, 'rollShare', 'rollShareFull').forEach(function (x) {
+      h += '<polyline class="at-line share' + (x.partial ? ' partial' : '') + '" points="' + x.pts + '"/>';
+    });
+    polyline(m, g, 'rollEfficiency', 'rollEfficiencyFull').forEach(function (x) {
+      h += '<polyline class="at-line eff' + (x.partial ? ' partial' : '') + '" points="' + x.pts + '"/>';
     });
     // Rotation band, on the same rally scale as the plot.
     // The last block is blue only when it is the rotation on court now (after a side-out the team has rotated).
@@ -528,10 +544,10 @@
     if (!end) return t('attackShare.chartEmpty');
     return t('attackShare.chartSummary', {
       n: end.index,
-      share: A.pctText(end.share),
-      eff: A.pctText(end.efficiency, true),
-      recent: A.pctText(m.recent.efficiency, true),
-      k: m.recent.attempts,
+      share: A.pctText(end.rollShare),
+      eff: A.pctText(end.rollEfficiency, true),
+      cumShare: A.pctText(end.share),
+      cumEff: A.pctText(end.efficiency, true),
     });
   }
   function pointText(m, i) {
@@ -539,8 +555,10 @@
     if (!p) return '';
     return t('attackShare.point', {
       n: p.index,
-      share: A.pctText(p.share),
-      eff: A.pctText(p.efficiency, true),
+      share: A.pctText(p.rollShare),
+      eff: A.pctText(p.rollEfficiency, true),
+      cumShare: A.pctText(p.share),
+      cumEff: A.pctText(p.efficiency, true),
       rotation: p.rotation ? 'P' + p.rotation : 'P?',
       us: p.scoreUs,
       opp: p.scoreOpp,
@@ -571,15 +589,23 @@
       '<section class="coach-card at-chart-card"><div class="coach-card-head"><div><h2>' +
       esc(t('attackShare.chartTitle')) +
       '</h2><p class="coach-subtitle">' +
-      esc(C.attackPeriod === 'match' ? t('attackShare.cumMatch') : t('attackShare.cumSet')) +
+      esc(t('attackShare.rollingSub', { n: A.CONFIG.recentAttacks, k: A.CONFIG.recentAttempts })) +
       '</p></div><p class="at-end">' +
-      esc(t('attackShare.endValues', { share: A.pctText(end.share), eff: A.pctText(end.efficiency, true) })) +
+      esc(t('attackShare.endRolling', { share: A.pctText(end.rollShare), eff: A.pctText(end.rollEfficiency, true) })) +
       '<small>' +
-      esc(t('attackShare.rallyN', { n: end.index })) +
+      esc(
+        t('attackShare.endCumulative', {
+          share: A.pctText(end.share),
+          eff: A.pctText(end.efficiency, true),
+          n: end.index,
+        })
+      ) +
       '</small></p></div><p class="at-series"><span class="share">' +
-      esc(t('attackShare.share')) +
+      esc(t('attackShare.legendShare', { n: A.CONFIG.recentAttacks })) +
       '</span><span class="eff">' +
-      esc(t('attackShare.efficiency')) +
+      esc(t('attackShare.legendEff', { n: A.CONFIG.recentAttempts })) +
+      '</span><span class="cum">' +
+      esc(t('attackShare.legendCum')) +
       '</span></p>' +
       chart(m) +
       '<label class="at-scrub"><span>Rally</span><input type="range" min="1" max="' +

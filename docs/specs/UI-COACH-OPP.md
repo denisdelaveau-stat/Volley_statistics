@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-OPP` |
 | Status | Current |
-| Version | 1.5 |
+| Version | 1.6 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `js/coach-attack-model.js` (`window.VolleyAttackShare`: formulas, windows, series), `js/coach-attack.js` (data mapping, rendering), `css/coach-attack.css`, `js/coach-players.js` (entry), `coach.js` (navigation) |
@@ -36,7 +36,7 @@ Layout reference (phone, light theme, layout only): [mockup](../img/coach/opp_ro
 - Share = attempts ÷ team attacks, both counted only in the rallies where the player is on court at the start.
 - Efficiency = (kills − errors − blocked) ÷ attempts.
 - Rotation P1–P6: the setter's rotation at the start of the rally (DOM-ROTATION), not the zone of the player.
-- Recent window: the latest 10 team attacks while the player is on court (not the latest 10 rallies).
+- Recent and rolling windows: the latest 10 team attacks while the player is on court (Share) and the player's latest 10 attempts (Efficiency), never the latest rallies.
 - Period: « Set » = the current set; « Match » = every set, rallies numbered continuously.
 
 ## 4. Requirements
@@ -56,13 +56,13 @@ Layout reference (phone, light theme, layout only): [mockup](../img/coach/opp_ro
 |---|---|---|
 | `UI-COACH-OPP-05` | « PART » shows Share as a whole percent and « n / d attaques de l'équipe »; NA without team attack. | Formula §3 |
 | `UI-COACH-OPP-06` | « EFFICACITÉ » shows a signed whole percent and « k points · e fautes · b bloqués sur n tentatives » (the denominator of the formula); `IN_PLAY` counts in attempts only; NA without attempt. Both cards say « Sur le terrain. ». | Formula §3 |
-| `UI-COACH-OPP-07` | The recent strip (« Récent · 10 dernières attaques de l'équipe ») shows recent Share and Efficiency and the attempts in the window, with « Petit échantillon » under 5 attempts (value still shown); until 10 team attacks exist it reads « n attaques sur 10 en cours ». | Sample rule |
+| `UI-COACH-OPP-07` | The « Récent » block shows the Share over the latest 10 team attacks and the Efficiency over the player's latest 10 attempts, with « n tentatives dans les 10 dernières attaques de l'équipe · efficacité sur ses k dernières tentatives » and « Petit échantillon » under 5 attempts (value still shown); until 10 team attacks exist it reads « n attaques sur 10 en cours ». It equals the last point of the rolling curves. | Sample rule |
 | `UI-COACH-OPP-08` | « Impact par rotation » lists P1 to P6 in fixed order: attempts / team attacks, a Share bar (0 → 100 %, OPP blue, hatched track when NA) and an Efficiency bar diverging from a centre tick (−100 % ← 0 → +100 %, green; 0 shows the tick only; negative extends left); no percentage text in the rows; legend « Part : faible → forte · Eff. : négative ← 0 → positive ». | Readability |
 | `UI-COACH-OPP-09` | The row of the rotation on court has a blue left border, a pale highlight and a « LIVE » badge, without reordering. Tapping a row shows below the table its attempts, team attacks, kills, errors, blocked, in play, Share and Efficiency; tapping again hides it. Attacks without a known rotation are counted apart, never assigned a guessed P1–P6. | Product |
-| `UI-COACH-OPP-10` | One chart, « Part & efficacité » (« Cumulé dans le set » or « dans le match »): Share as a solid blue line, Efficiency as a dashed green line, straight segments, one common axis with an emphasised 0: 0 to +100 while efficiency stays positive on the period, otherwise down to the lowest efficiency rounded down to a step of 25 (−100 at most), ticks every 25 (every 50 beyond a span of 125); x axis = rally number (continuous for the match, with set separators S2, S3…), never clock time. | Product |
-| `UI-COACH-OPP-11` | Values are cumulative from the start of the period to each rally; a rally without an eligible attack carries the previous value forward (no point before the first). The chart header shows the overall values (« Part 40 % · Efficacité +40 % », « Rally 34 »), never the recent ones. | Overall ≠ recent |
+| `UI-COACH-OPP-10` | One chart, « Part & efficacité », of rolling values: Share over the latest 10 team attacks (solid blue) and Efficiency over the player's latest 10 attempts (dashed green), each computed up to every rally, faded while its window is not full yet; the cumulative values from the start of the period are drawn behind in thin grey. Straight segments; one common axis with an emphasised 0: 0 to +100 while every efficiency stays positive, otherwise down to the lowest efficiency rounded down to a step of 25 (−100 at most), ticks every 25 (every 50 beyond a span of 125); x axis = rally number (continuous for the match, with set separators S2, S3…), never clock time. | Product decision: rolling over attacks |
+| `UI-COACH-OPP-11` | A rally without an eligible attack carries the previous values forward (no point before the first). The chart header shows the rolling values at the last rally (« Part 40 % · Efficacité +20 % ») and the cumulative ones (« Cumul : part 52 % · efficacité +25 % · rally 93 »); the subtitle states both windows. | Rolling ≠ cumulative |
 | `UI-COACH-OPP-12` | A rotation band under the plot uses the same rally scale: one block per rotation span with its label when it fits and a tooltip « Pn · rallys a à b »; the last block is blue when it is the rotation on court now, the others grey. Caption « Chaque point inclut les attaques jusqu'à ce rally. ». | Alignment |
-| `UI-COACH-OPP-13` | A « Rally » range input moves a cursor rally by rally and shows « Rally n · set s · us–them · Pk · part x · efficacité y » in a polite live region. | Product |
+| `UI-COACH-OPP-13` | A « Rally » range input moves a cursor rally by rally and shows « Rally n · set s · us–them · Pk · part x · efficacité y (cumul x′ · y′) » in a polite live region. | Product |
 | `UI-COACH-OPP-14` | « 5 dernières attaques »: the player's last five attacks, oldest to newest, as labelled tokens POINT (green), FAUTE (red), BLOQUÉ (yellow), EN JEU (grey). | SYS-DESIGN-08 |
 | `UI-COACH-OPP-15` | The observation states measured differences only, for both values: share within ±5 points is « Part stable », else « Part récente plus haute / plus basse »; efficiency within ±10 points is « efficacité récente stable », else « plus haute / plus basse » (« Part récente plus basse · efficacité récente plus basse »); « Pas assez d'attaques récentes pour comparer » until the window is full or when a value is NA; « Petit échantillon : n tentatives récentes. » under it when relevant. | No interpretation |
 | `UI-COACH-OPP-16` | The footer gives the formulas of Share, Efficiency and « Bloqué = attaque suivie d'un point de bloc de A saisi dans le même rally ». | Transparency |
@@ -120,7 +120,7 @@ keys (SYS-I18N).
 | Requirement | Verified by |
 |---|---|
 | `UI-COACH-OPP-01` to `-04`, `-08`, `-09`, `-12` to `-14` | `tests/coach/test_attack_share.py::test_attack_share_view_values_period_rotations_and_chart` |
-| `UI-COACH-OPP-05` to `-07`, `-10`, `-11`, `-15`, `-19` | `tests/unit/attack-share.test.js` « overall share and efficiency of the reference state », « chart axis: 0 to +100 while efficiency stays positive, down to the lowest efficiency otherwise », « recent window is the latest 10 team attacks, with its small-sample flag », « rotation rows, last five attacks and the chart series »; `tests/coach/test_attack_share.py::test_attack_share_view_values_period_rotations_and_chart` |
+| `UI-COACH-OPP-05` to `-07`, `-10`, `-11`, `-15`, `-19` | `tests/unit/attack-share.test.js` « overall share and efficiency of the reference state », « recent block: share over the latest 10 team attacks, efficiency over the latest 10 attempts », « rolling curves: partial until the windows are full, the last point equals the recent block », « chart axis: 0 to +100 while efficiency stays positive, down to the lowest efficiency otherwise », « rotation rows, last five attacks and the chart series »; `tests/coach/test_attack_share.py::test_attack_share_view_values_period_rotations_and_chart` |
 | `UI-COACH-OPP-16`, `-17` | `tests/unit/attack-share.test.js` « attacks of a rally: point, error, continue, a continue followed by a block point of A, and the phase » |
 | `UI-COACH-OPP-18` | `tests/unit/attack-share.test.js` « a rally without attack carries the values forward; off-court rallies are not counted »; `tests/coach/test_attack_share.py::test_attack_share_view_values_period_rotations_and_chart` (#11, substituted in set 2) |
 | `UI-COACH-OPP-20` | Manual: open the view in Nuit, Carbone and Ciment on the iPad |
@@ -137,3 +137,4 @@ keys (SYS-I18N).
 | 1.3 | 2026-11-29 | The efficiency card gives its number of attempts (`-06`). |
 | 1.4 | 2026-11-29 | The chart axis adapts: 0 to +100 while efficiency stays positive, lower only when needed (`-10`). |
 | 1.5 | 2026-11-29 | Review: completed sets counted in the score line (`-03`); « points » instead of « kills » (`-06`, `-14`); the observation reports share and efficiency (`-15`); reference of the other attackers (`-22`); small rotation samples (`-23`); after reception / transition (`-24`); per set (`-25`). |
+| 1.6 | 2026-11-29 | The chart shows rolling values (share over the last 10 team attacks, efficiency over the last 10 attempts) with the cumulative ones in grey; the « Récent » block uses the same windows (`-07`, `-10`, `-11`, `-13`). |

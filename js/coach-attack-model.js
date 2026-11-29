@@ -7,7 +7,8 @@
 (function () {
   'use strict';
   var CONFIG = {
-    recentAttacks: 10, // recent window: the latest 10 team attacks while the player is on court
+    recentAttacks: 10, // share window: the latest 10 team attacks while the player is on court
+    recentAttempts: 10, // efficiency window: the player's latest 10 attempts
     smallSample: 5, // « Petit échantillon » under 5 attempts of the player
     stableShare: 5, // share difference within ±5 points = stable
     efficiencyGap: 10, // efficiency difference over 10 points
@@ -94,6 +95,17 @@
       // Carry the previous value forward when the rally has no eligible attack (spec -11).
       if (cum.team) last.share = cum.attempts / cum.team;
       if (cum.attempts) last.efficiency = cum.net / cum.attempts;
+      // Rolling values (spec -10): share over the latest 10 team attacks, efficiency over the player's latest 10
+      // attempts, both up to this rally; « partial » while the window is not full yet.
+      var teamWindow = eligible.slice(-cfg.recentAttacks),
+        mineSoFar = eligible.filter(function (a) {
+          return a.playerId === id;
+        }),
+        mineWindow = mineSoFar.slice(-cfg.recentAttempts),
+        rollNet = 0;
+      mineWindow.forEach(function (a) {
+        rollNet += net(a.outcome);
+      });
       series.push({
         index: i + 1,
         set: r.set,
@@ -101,6 +113,14 @@
         rotation: r.rotation,
         share: last.share,
         efficiency: last.efficiency,
+        rollShare: teamWindow.length
+          ? teamWindow.filter(function (a) {
+              return a.playerId === id;
+            }).length / teamWindow.length
+          : null,
+        rollShareFull: teamWindow.length >= cfg.recentAttacks,
+        rollEfficiency: mineWindow.length ? rollNet / mineWindow.length : null,
+        rollEfficiencyFull: mineWindow.length >= cfg.recentAttempts,
         scoreUs: r.scoreUs,
         scoreOpp: r.scoreOpp,
         onCourt: on,
@@ -113,9 +133,20 @@
 
     var overall = tally(eligible, id),
       recentList = eligible.slice(-cfg.recentAttacks),
-      recent = tally(recentList, id);
+      recent = tally(recentList, id),
+      recentMine = eligible
+        .filter(function (a) {
+          return a.playerId === id;
+        })
+        .slice(-cfg.recentAttempts),
+      effRecent = tally(recentMine, id);
+    // Recent block (spec -07): share over the latest 10 team attacks, efficiency over the player's latest 10 attempts,
+    // so it equals the last point of the rolling curves.
     recent.collecting = recentList.length < cfg.recentAttacks;
-    recent.small = recent.attempts < cfg.smallSample;
+    recent.effAttempts = effRecent.attempts;
+    recent.efficiency = effRecent.efficiency;
+    recent.effCollecting = effRecent.attempts < cfg.recentAttempts;
+    recent.small = effRecent.attempts < cfg.smallSample;
 
     var byRotation = [];
     for (var k = 1; k <= 6; k++)
@@ -213,6 +244,7 @@
     var low = 0;
     (series || []).forEach(function (p) {
       if (p.efficiency != null && p.efficiency < low) low = p.efficiency;
+      if (p.rollEfficiency != null && p.rollEfficiency < low) low = p.rollEfficiency;
     });
     var min = Math.max(-1, -Math.ceil(-low * 4 - 1e-9) / 4),
       step = 1 - min > 1.25 ? 0.5 : 0.25,

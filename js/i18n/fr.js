@@ -991,9 +991,10 @@ window.VolleyI18nMessages.fr = {
   'attackShare.efficiency': 'EFFICACITÉ',
   'attackShare.effSub': '{k} points · {e} fautes · {b} bloqués sur {n} tentatives',
   'attackShare.whileOnCourt': 'Sur le terrain.',
-  'attackShare.recentTitle': 'Récent · {n} dernières attaques de l’équipe',
+  'attackShare.recentTitle': 'Récent',
   'attackShare.collecting': '{n} attaques sur {d} en cours',
-  'attackShare.recentAttempts': '{n} tentatives sur la fenêtre',
+  'attackShare.recentAttempts':
+    '{n} tentatives dans les {d} dernières attaques de l’équipe · efficacité sur ses {k} dernières tentatives',
   'attackShare.smallSample': 'Petit échantillon',
   'attackShare.shareBarLabel': 'Rotation P{rotation}, part {value}, {n} tentatives sur {d}',
   'attackShare.effBarLabel': 'Rotation P{rotation}, efficacité {value}, {n} tentatives',
@@ -1010,15 +1011,13 @@ window.VolleyI18nMessages.fr = {
   'attackShare.spanTitle': 'P{rotation} · rallys {start} à {end}',
   'attackShare.chartEmpty': 'Aucun rally sur la période.',
   'attackShare.chartSummary':
-    'Au rally {n}, part cumulée {share} et efficacité cumulée {eff}. Efficacité récente {recent} sur {k} tentatives.',
-  'attackShare.point': 'Rally {n} · set {set} · {us}–{opp} · {rotation} · part {share} · efficacité {eff}',
+    'Au rally {n}, moyenne glissante : part {share}, efficacité {eff}. Cumul : part {cumShare}, efficacité {cumEff}.',
+  'attackShare.point':
+    'Rally {n} · set {set} · {us}–{opp} · {rotation} · part {share} · efficacité {eff} (cumul {cumShare} · {cumEff})',
   'attackShare.chartTitle': 'Part & efficacité',
-  'attackShare.cumSet': 'Cumulé dans le set',
-  'attackShare.cumMatch': 'Cumulé dans le match',
-  'attackShare.endValues': 'Part {share} · Efficacité {eff}',
-  'attackShare.rallyN': 'Rally {n}',
   'attackShare.scrubLabel': 'Choisir un rally',
-  'attackShare.chartCaption': 'Chaque point inclut les attaques jusqu’à ce rally. Bande du bas : rotation de l’équipe.',
+  'attackShare.chartCaption':
+    'Trait estompé : fenêtre pas encore pleine. Gris : cumul depuis le début de la période. Bande du bas : rotation de l’équipe.',
   'attackShare.lastTitle': '{n} dernières attaques',
   'attackShare.kill': 'POINT',
   'attackShare.error': 'FAUTE',
@@ -1044,4 +1043,11 @@ window.VolleyI18nMessages.fr = {
   'attackShare.obsEffStable': 'efficacité récente stable',
   'attackShare.obsEffHigher': 'efficacité récente plus haute',
   'attackShare.obsEffLower': 'efficacité récente plus basse',
+  'attackShare.rollingSub':
+    'Moyenne glissante · part sur les {n} dernières attaques de l’équipe, efficacité sur les {k} dernières tentatives',
+  'attackShare.endRolling': 'Part {share} · Efficacité {eff}',
+  'attackShare.endCumulative': 'Cumul : part {share} · efficacité {eff} · rally {n}',
+  'attackShare.legendShare': 'Part ({n} dern. attaques)',
+  'attackShare.legendEff': 'Efficacité ({n} dern. tentatives)',
+  'attackShare.legendCum': 'Cumul',
 };

@@ -53,12 +53,37 @@ test('overall share and efficiency of the reference state', () => {
   assert.equal(model.rallyCount, 34);
 });
 
-test('recent window is the latest 10 team attacks, with its small-sample flag', () => {
+test('recent block: share over the latest 10 team attacks, efficiency over the latest 10 attempts', () => {
   const r = model.recent;
-  assert.deepEqual([r.team, r.attempts, r.collecting, r.small], [10, 4, false, true]);
+  assert.deepEqual(
+    [r.team, r.attempts, r.collecting, r.effAttempts, r.effCollecting, r.small],
+    [10, 4, false, 10, false, false]
+  );
   assert.equal(A.pctText(r.share), '40 %');
-  assert.equal(A.pctText(r.efficiency, true), '+25 %');
-  assert.deepEqual(model.observation, { key: 'compare', share: 'stable', efficiency: 'lower' });
+  assert.equal(A.pctText(r.efficiency, true), '+40 %');
+  assert.deepEqual(model.observation, { key: 'compare', share: 'stable', efficiency: 'stable' });
+});
+
+test('rolling curves: partial until the windows are full, the last point equals the recent block', () => {
+  // Rally 22 = 13th team attack, 5th attempt of #12 (K, IP, K, E, K).
+  const p = model.series[21];
+  assert.deepEqual(
+    [A.pctText(p.rollShare), p.rollShareFull, A.pctText(p.rollEfficiency, true), p.rollEfficiencyFull],
+    ['40 %', true, '+40 %', false]
+  );
+  const end = model.series[model.series.length - 1];
+  assert.deepEqual([end.rollShare, end.rollEfficiency], [model.recent.share, model.recent.efficiency]);
+  // The efficiency window slides: two errors then ten kills give +100 % rolling, +67 % cumulative.
+  const outcomes = ['ERROR', 'ERROR'].concat(Array(10).fill('KILL'));
+  const list = outcomes.map((outcome, i) => ({
+    set: 1,
+    number: i + 1,
+    rotation: 1,
+    onCourt: ['12'],
+    attacks: [{ playerId: '12', outcome }],
+  }));
+  const last = plain(A.build({ rallies: list, playerId: '12' })).series[11];
+  assert.deepEqual([A.pctText(last.rollEfficiency, true), A.pctText(last.efficiency, true)], ['+100 %', '+67 %']);
 });
 
 test('rotation rows, last five attacks and the chart series', () => {

@@ -494,3 +494,16 @@ html[data-theme='cement'] .at-tokens li:not(.inplay):not(.none) {
   text-decoration: none;
   color: var(--coach-yellow);
 }
+
+/* Rolling curves (UI-COACH-OPP-10): cumulative values in thin grey behind, partial windows faded */
+.at-line.cum {
+  stroke: var(--coach-muted);
+  stroke-width: 1.2;
+  stroke-opacity: 0.55;
+}
+.at-line.partial {
+  stroke-opacity: 0.4;
+}
+.at-series .cum::before {
+  border-top: 2px solid var(--coach-muted);
+}
