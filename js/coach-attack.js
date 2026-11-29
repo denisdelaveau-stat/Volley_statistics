@@ -1,5 +1,7 @@
-/* Volley Live Coach UI — « Part & efficacité »: attack share and efficiency of one attacker (OPP first), overall,
-   recent, by rotation and rally by rally. Opened from « Joueurs ». Model: js/coach-attack-model.js.
+/* Volley Live Coach UI — « Part & efficacité »: attack share, efficiency and % points of one attacker (OPP first).
+   First screen for the match: three cards (whole period, recent with a trend arrow, reference of the other
+   attackers), the table by rotation with its numbers and the after-reception / transition split. Below, for analysis:
+   rolling chart, last attacks, per set, formulas. Opened from « Joueurs ». Model: js/coach-attack-model.js.
    Spec: docs/specs/UI-COACH-OPP.md. */
 (function () {
   'use strict';
@@ -29,6 +31,9 @@
   }
   function currentSet() {
     return +C.data.match.currentSet || 1;
+  }
+  function liveRotation() {
+    return +P.currentState(C.data.match, C.data.rallies, currentSet()).rotation.replace(/\D/g, '');
   }
   function modelRallies() {
     var setNo = currentSet(),
@@ -68,33 +73,7 @@
     return list;
   }
 
-  // ------------------------------------------------------------------ pieces
-  function scoreLine() {
-    var m = C.data.match,
-      sc = P.scoreNow(),
-      ss = P.setSummary(m, C.data.rallies),
-      cur = P.currentState(m, C.data.rallies, currentSet());
-    return (
-      '<section class="coach-card at-score"><p class="at-score-main"><span>' +
-      esc(m.team.name || t('coach.us')) +
-      '</span> <strong>' +
-      sc.a +
-      ' – ' +
-      sc.b +
-      '</strong> <span>' +
-      esc(m.opponent.name || t('coach.opponent')) +
-      '</span></p><p class="at-score-sub">' +
-      esc(
-        t('attackShare.scoreSub', {
-          set: currentSet(),
-          a: ss.a,
-          b: ss.b,
-          team: cur.serving === 'A' ? m.team.name || t('coach.us') : m.opponent.name || t('coach.opponent'),
-        })
-      ) +
-      '</p></section>'
-    );
-  }
+  // ------------------------------------------------------------------ first screen
   function positionRow() {
     return (
       '<div class="coach-filter-row at-positions" role="group" aria-label="' +
@@ -119,19 +98,40 @@
       '</div>'
     );
   }
+  // Player, score line and period in one card (spec -01, -03).
   function identity(list, player, m) {
-    var cur = P.currentState(C.data.match, C.data.rallies, currentSet()),
+    var match = C.data.match,
+      sc = P.scoreNow(),
+      ss = P.setSummary(match, C.data.rallies),
+      cur = P.currentState(match, C.data.rallies, currentSet()),
       onCourt =
         cur.court &&
         Object.keys(cur.court).some(function (k) {
           return String(cur.court[k]) === String(player.number);
         });
     return (
-      '<section class="coach-card at-identity"><div><strong class="at-name">#' +
+      '<section class="coach-card at-identity"><p class="at-score">' +
+      esc(match.team.name || t('coach.us')) +
+      ' <strong>' +
+      sc.a +
+      ' – ' +
+      sc.b +
+      '</strong> ' +
+      esc(match.opponent.name || t('coach.opponent')) +
+      ' · ' +
+      esc(
+        t('attackShare.scoreSub', {
+          set: currentSet(),
+          a: ss.a,
+          b: ss.b,
+          team: cur.serving === 'A' ? match.team.name || t('coach.us') : match.opponent.name || t('coach.opponent'),
+        })
+      ) +
+      '</p><div class="at-who"><strong class="at-name">#' +
       esc(player.number) +
       ' ' +
       esc(String(player.name || '').toUpperCase()) +
-      ' · <span class="at-badge role-' +
+      ' <span class="at-badge role-' +
       esc(C.attackPosition) +
       '">' +
       esc(
@@ -139,11 +139,13 @@
           return p[0] === C.attackPosition;
         })[0][1]
       ) +
-      '</span></strong><span class="coach-muted">' +
+      '</span></strong><span class="at-status">' +
       esc(
         (onCourt ? t('attackShare.onCourt') : t('attackShare.onBench')) +
           ' · ' +
-          t('attackShare.rotationNow', { rotation: cur.rotation.toUpperCase() })
+          t('attackShare.rotationNow', { rotation: cur.rotation.toUpperCase() }) +
+          ' · ' +
+          t('attackShare.sample', { n: m.rallyCount })
       ) +
       '</span>' +
       (list.length > 1
@@ -175,114 +177,107 @@
       (C.attackPeriod === 'match' ? 'active' : '') +
       '">' +
       esc(t('attackShare.periodMatch')) +
-      '</button></div><p class="at-sample">' +
-      esc(t('attackShare.sample', { n: m.rallyCount })) +
-      '</p></section>'
+      '</button></div></section>'
+    );
+  }
+  function arrow(trend) {
+    if (!trend) return '';
+    var label = {
+      up: t('attackShare.trendUp'),
+      down: t('attackShare.trendDown'),
+      stable: t('attackShare.trendStable'),
+    }[trend];
+    return (
+      ' <span class="at-trend ' +
+      trend +
+      '" role="img" aria-label="' +
+      esc(label) +
+      '">' +
+      { up: '↑', down: '↓', stable: '→' }[trend] +
+      '</span>'
+    );
+  }
+  // One card: whole-period value in large, recent value with its trend, reference line (spec -05 to -07, -22, -26).
+  function card(cls, title, value, count, recentValue, recentSub, trend, small, reference) {
+    return (
+      '<article class="coach-card at-kpi ' +
+      cls +
+      '"><h3>' +
+      esc(title) +
+      '</h3><div class="at-value' +
+      (value === 'NA' ? ' na' : '') +
+      '">' +
+      value +
+      '</div><p class="at-count">' +
+      esc(count) +
+      '</p><p class="at-recent-line">' +
+      esc(t('attackShare.recentLabel')) +
+      ' <strong>' +
+      recentValue +
+      '</strong>' +
+      arrow(trend) +
+      ' <span>' +
+      esc(recentSub) +
+      '</span>' +
+      (small ? ' <b class="at-caution">' + esc(t('attackShare.smallSample')) + '</b>' : '') +
+      '</p><p class="at-reference">' +
+      esc(reference) +
+      '</p></article>'
     );
   }
   function kpis(m) {
-    var o = m.overall;
+    var o = m.overall,
+      r = m.recent,
+      tr = m.trends,
+      shareRecent = r.collecting ? '—' : A.pctText(r.share),
+      shareSub = r.collecting
+        ? t('attackShare.collecting', { n: r.team, d: A.CONFIG.recentAttacks })
+        : t('attackShare.recentShareSub', { n: r.attempts, d: A.CONFIG.recentAttacks }),
+      attemptsSub = t('attackShare.recentAttemptsSub', { k: r.effAttempts }),
+      small = r.effAttempts > 0 && r.small;
     return (
-      '<section class="at-kpis"><article class="coach-card at-kpi share"><h3>' +
-      esc(t('attackShare.share')) +
-      '</h3><div class="at-value' +
-      (o.share == null ? ' na' : '') +
-      '">' +
-      A.pctText(o.share) +
-      '</div><p>' +
-      esc(t('attackShare.shareSub', { n: o.attempts, d: o.team })) +
-      '</p></article><article class="coach-card at-kpi eff"><h3>' +
-      esc(t('attackShare.efficiency')) +
-      '</h3><div class="at-value' +
-      (o.efficiency == null ? ' na' : '') +
-      '">' +
-      A.pctText(o.efficiency, true) +
-      '</div><p>' +
-      esc(t('attackShare.effSub', { k: o.kills, e: o.errors, b: o.blocked, n: o.attempts })) +
-      '</p><p class="at-reference">' +
-      esc(
+      '<section class="at-kpis">' +
+      card(
+        'share',
+        t('attackShare.share'),
+        A.pctText(o.share),
+        t('attackShare.shareSub', { n: o.attempts, d: o.team }),
+        shareRecent,
+        shareSub,
+        tr.share,
+        false,
+        t('attackShare.whileOnCourt')
+      ) +
+      card(
+        'eff',
+        t('attackShare.efficiency'),
+        A.pctText(o.efficiency, true),
+        t('attackShare.effSub', { k: o.kills, e: o.errors, b: o.blocked, n: o.attempts }),
+        A.pctText(r.efficiency, true),
+        attemptsSub,
+        tr.efficiency,
+        small,
         t('attackShare.reference', {
           others: A.pctText(o.othersEfficiency, true),
           n: o.others,
           team: A.pctText(o.teamEfficiency, true),
         })
       ) +
-      '</p></article><p class="at-note">' +
-      esc(t('attackShare.whileOnCourt')) +
-      '</p></section>'
-    );
-  }
-  function splitRow(label, x) {
-    return (
-      '<tr><th scope="row">' +
-      esc(label) +
-      '</th><td>' +
-      x.attempts +
-      ' / ' +
-      x.team +
-      '</td><td class="share">' +
-      A.pctText(x.share) +
-      '</td><td class="eff">' +
-      A.pctText(x.efficiency, true) +
-      '</td><td class="ref">' +
-      A.pctText(x.othersEfficiency, true) +
-      '</td></tr>'
-    );
-  }
-  function splitTable(title, rows) {
-    return (
-      '<section class="coach-card at-split"><h3>' +
-      esc(title) +
-      '</h3><table><thead><tr><th></th><th scope="col">' +
-      esc(t('attackShare.colCounts')) +
-      '</th><th scope="col">' +
-      esc(t('attackShare.share')) +
-      '</th><th scope="col">' +
-      esc(t('attackShare.efficiency')) +
-      '</th><th scope="col">' +
-      esc(t('attackShare.colOthers')) +
-      '</th></tr></thead><tbody>' +
-      rows.join('') +
-      '</tbody></table></section>'
-    );
-  }
-  function phaseTable(m) {
-    return splitTable(t('attackShare.phaseTitle'), [
-      splitRow(t('attackShare.phaseSideOut'), m.byPhase.sideOut),
-      splitRow(t('attackShare.phaseTransition'), m.byPhase.transition),
-    ]);
-  }
-  function setTable(m) {
-    if (C.attackPeriod !== 'match' || m.bySet.length < 2) return '';
-    return splitTable(
-      t('attackShare.setsTitle'),
-      m.bySet.map(function (x) {
-        return splitRow(t('attackShare.setRow', { set: x.set }), x);
-      })
-    );
-  }
-  function recentStrip(m) {
-    var r = m.recent;
-    return (
-      '<section class="coach-card at-recent"><h3>' +
-      esc(t('attackShare.recentTitle', { n: A.CONFIG.recentAttacks })) +
-      '</h3>' +
-      (r.collecting
-        ? '<p class="at-collecting">' +
-          esc(t('attackShare.collecting', { n: r.team, d: A.CONFIG.recentAttacks })) +
-          '</p>'
-        : '<p class="at-recent-values"><span>' +
-          esc(t('attackShare.share')) +
-          ' <strong>' +
-          A.pctText(r.share) +
-          '</strong></span><span>' +
-          esc(t('attackShare.efficiency')) +
-          ' <strong>' +
-          A.pctText(r.efficiency, true) +
-          '</strong></span></p><p class="at-recent-sub">' +
-          esc(t('attackShare.recentAttempts', { n: r.attempts, d: A.CONFIG.recentAttacks, k: r.effAttempts })) +
-          (r.small ? ' · <b class="at-caution">' + esc(t('attackShare.smallSample')) + '</b>' : '') +
-          '</p>') +
+      card(
+        'kill',
+        t('attackShare.killPct'),
+        A.pctText(o.killPct),
+        t('attackShare.killSub', { k: o.kills, n: o.attempts }),
+        A.pctText(r.killPct),
+        attemptsSub,
+        tr.killPct,
+        small,
+        t('attackShare.reference', {
+          others: A.pctText(o.othersKillPct),
+          n: o.others,
+          team: A.pctText(o.teamKillPct),
+        })
+      ) +
       '</section>'
     );
   }
@@ -291,11 +286,7 @@
     return (
       '<div class="at-track share' +
       (x.share == null ? ' na' : '') +
-      '" role="img" aria-label="' +
-      esc(
-        t('attackShare.shareBarLabel', { rotation: x.rotation, value: A.pctText(x.share), n: x.attempts, d: x.team })
-      ) +
-      '"><i style="width:' +
+      '" aria-hidden="true"><i style="width:' +
       w.toFixed(1) +
       '%"></i></div>'
     );
@@ -306,30 +297,28 @@
     return (
       '<div class="at-track eff' +
       (v == null ? ' na' : '') +
-      '" role="img" aria-label="' +
-      esc(t('attackShare.effBarLabel', { rotation: x.rotation, value: A.pctText(v, true), n: x.attempts })) +
-      '"><b class="at-zero"></b><i style="' +
+      '" aria-hidden="true"><b class="at-zero"></b><i style="' +
       (v != null && v < 0 ? 'right:50%' : 'left:50%') +
       ';width:' +
       w.toFixed(1) +
       '%"></i></div>'
     );
   }
+  // P1–P6 with numbers next to the bars (spec -08, -09, -23).
   function rotationTable(m) {
-    var cur = P.currentState(C.data.match, C.data.rallies, currentSet()).rotation,
-      curNo = +cur.replace(/\D/g, '');
+    var curNo = liveRotation();
     var h =
-      '<section class="coach-card at-rotations"><div class="coach-card-head"><h2>' +
+      '<section class="coach-card at-rotations"><h2>' +
       esc(t('attackShare.byRotation')) +
-      '</h2></div><div class="at-rot-head"><span>' +
+      '</h2><div class="at-rot-head" aria-hidden="true"><span>' +
       esc(t('attackShare.colRotation')) +
       '</span><span>' +
       esc(t('attackShare.colCounts')) +
       '</span><span>' +
       esc(t('attackShare.share')) +
-      '</span><span>' +
+      '</span><span></span><span>' +
       esc(t('attackShare.effShort')) +
-      '</span></div>' +
+      '</span><span></span><span></span></div>' +
       m.byRotation
         .map(function (x) {
           var live = x.rotation === curNo;
@@ -342,6 +331,16 @@
             x.rotation +
             '" aria-expanded="' +
             (C.attackRotation === x.rotation) +
+            '" aria-label="' +
+            esc(
+              t('attackShare.rowLabel', {
+                rotation: x.rotation,
+                n: x.attempts,
+                d: x.team,
+                share: A.pctText(x.share),
+                eff: A.pctText(x.efficiency, true),
+              }) + (x.small ? ' · ' + t('attackShare.smallSample') : '')
+            ) +
             '"><span class="at-rot-name">P' +
             x.rotation +
             '</span><span class="at-rot-counts">' +
@@ -351,7 +350,13 @@
             (x.small ? ' <abbr title="' + esc(t('attackShare.smallSample')) + '">⚠</abbr>' : '') +
             '</span>' +
             shareBar(x) +
+            '<span class="at-rot-value share">' +
+            (x.share == null ? '–' : A.pctText(x.share)) +
+            '</span>' +
             effBar(x) +
+            '<span class="at-rot-value eff">' +
+            (x.efficiency == null ? '–' : A.pctText(x.efficiency, true)) +
+            '</span>' +
             (live ? '<span class="at-live">LIVE</span>' : '<span></span>') +
             '</button>'
           );
@@ -379,17 +384,65 @@
         ) +
         '</div>';
     if (m.unknownRotation)
-      h += '<p class="coach-note">' + esc(t('attackShare.unknownRotation', { n: m.unknownRotation.team })) + '</p>';
-    h +=
-      '<p class="at-legend">' +
-      esc(t('attackShare.legend')) +
-      '</p><p class="coach-note">' +
-      esc(t('attackShare.tapRotation')) +
-      '</p></section>';
+      h += '<p class="at-small-note">' + esc(t('attackShare.unknownRotation', { n: m.unknownRotation.team })) + '</p>';
+    h += '<p class="at-small-note">' + esc(t('attackShare.tapRotation')) + '</p></section>';
     return h;
   }
+  function splitRow(label, x) {
+    return (
+      '<tr><th scope="row">' +
+      esc(label) +
+      '</th><td>' +
+      x.attempts +
+      ' / ' +
+      x.team +
+      '</td><td class="share">' +
+      A.pctText(x.share) +
+      '</td><td class="eff">' +
+      A.pctText(x.efficiency, true) +
+      '</td><td class="kill">' +
+      A.pctText(x.killPct) +
+      '</td><td class="ref">' +
+      A.pctText(x.othersEfficiency, true) +
+      '</td></tr>'
+    );
+  }
+  function splitTable(title, rows) {
+    return (
+      '<section class="coach-card at-split"><h2>' +
+      esc(title) +
+      '</h2><table><thead><tr><th></th><th scope="col">' +
+      esc(t('attackShare.colCounts')) +
+      '</th><th scope="col">' +
+      esc(t('attackShare.share')) +
+      '</th><th scope="col">' +
+      esc(t('attackShare.effShort')) +
+      '</th><th scope="col">' +
+      esc(t('attackShare.killPct')) +
+      '</th><th scope="col">' +
+      esc(t('attackShare.colOthers')) +
+      '</th></tr></thead><tbody>' +
+      rows.join('') +
+      '</tbody></table></section>'
+    );
+  }
+  function phaseTable(m) {
+    return splitTable(t('attackShare.phaseTitle'), [
+      splitRow(t('attackShare.phaseSideOut'), m.byPhase.sideOut),
+      splitRow(t('attackShare.phaseTransition'), m.byPhase.transition),
+    ]);
+  }
+  function setTable(m) {
+    if (C.attackPeriod !== 'match' || m.bySet.length < 2) return '';
+    return splitTable(
+      t('attackShare.setsTitle'),
+      m.bySet.map(function (x) {
+        return splitRow(t('attackShare.setRow', { set: x.set }), x);
+      })
+    );
+  }
 
-  // Chart: one plot, share (solid blue) and efficiency (dashed green) on −100 % … +100 %, x = rally.
+  // ------------------------------------------------------------------ analysis: rolling chart
   var W = 640,
     H = 240,
     L = 40,
@@ -492,11 +545,10 @@
     polyline(m, g, 'rollEfficiency', 'rollEfficiencyFull').forEach(function (x) {
       h += '<polyline class="at-line eff' + (x.partial ? ' partial' : '') + '" points="' + x.pts + '"/>';
     });
-    // Rotation band, on the same rally scale as the plot.
-    // The last block is blue only when it is the rotation on court now (after a side-out the team has rotated).
+    // Rotation band, on the same rally scale as the plot; the last block is blue only when it is the rotation on
+    // court now (after a side-out the team has rotated).
     var lastSpan = m.spans.length ? m.spans[m.spans.length - 1] : null,
-      nowRot = +P.currentState(C.data.match, C.data.rallies, currentSet()).rotation.replace(/\D/g, ''),
-      curRot = lastSpan && lastSpan.rotation === nowRot ? lastSpan : null;
+      curRot = lastSpan && lastSpan.rotation === liveRotation() ? lastSpan : null;
     m.spans.forEach(function (s) {
       var x1 = g.x(s.start) - (s.start === 1 ? 0 : g.w / g.n / 2),
         x2 = g.x(s.end) + (s.end === m.rallyCount ? 0 : g.w / g.n / 2);
@@ -586,9 +638,9 @@
         '</p></section>'
       );
     return (
-      '<section class="coach-card at-chart-card"><div class="coach-card-head"><div><h2>' +
+      '<section class="coach-card at-chart-card"><div class="at-chart-head"><div><h2>' +
       esc(t('attackShare.chartTitle')) +
-      '</h2><p class="coach-subtitle">' +
+      '</h2><p class="at-small-note">' +
       esc(t('attackShare.rollingSub', { n: A.CONFIG.recentAttacks, k: A.CONFIG.recentAttempts })) +
       '</p></div><p class="at-end">' +
       esc(t('attackShare.endRolling', { share: A.pctText(end.rollShare), eff: A.pctText(end.rollEfficiency, true) })) +
@@ -614,7 +666,7 @@
       C.attackCursor +
       '" data-attack-scrub aria-label="' +
       esc(t('attackShare.scrubLabel')) +
-      '"></label><p class="at-point" data-at-point aria-live="polite"></p><p class="coach-note">' +
+      '"></label><p class="at-point" data-at-point aria-live="polite"></p><p class="at-small-note">' +
       esc(t('attackShare.chartCaption')) +
       '</p></section>'
     );
@@ -641,31 +693,22 @@
       '</ol></section>'
     );
   }
-  function observationCard(m) {
-    var o = m.observation,
-      key = o.key,
-      text =
-        key === 'none'
-          ? t('attackShare.obsNone')
-          : {
-              stable: t('attackShare.obsShareStable'),
-              higher: t('attackShare.obsShareHigher'),
-              lower: t('attackShare.obsShareLower'),
-            }[o.share] +
-            ' · ' +
-            {
-              stable: t('attackShare.obsEffStable'),
-              higher: t('attackShare.obsEffHigher'),
-              lower: t('attackShare.obsEffLower'),
-            }[o.efficiency];
+  // Formulas behind an « ⓘ » (spec -16).
+  function formulas() {
     return (
-      '<section class="coach-card at-observation"><strong>' +
-      esc(text) +
-      '</strong>' +
-      (key !== 'none' && m.recent.small
-        ? '<p>' + esc(t('attackShare.obsSmall', { n: m.recent.attempts })) + '</p>'
-        : '') +
-      '</section>'
+      '<details class="at-info"><summary>ⓘ ' +
+      esc(t('attackShare.formulasTitle')) +
+      '</summary><p>' +
+      esc(t('attackShare.formulaShare')) +
+      '</p><p>' +
+      esc(t('attackShare.formulaEff')) +
+      '</p><p>' +
+      esc(t('attackShare.formulaKill')) +
+      '</p><p>' +
+      esc(t('attackShare.formulaBlocked')) +
+      '</p><p>' +
+      esc(t('attackShare.formulaRecent', { n: A.CONFIG.recentAttacks, k: A.CONFIG.recentAttempts })) +
+      '</p></details>'
     );
   }
 
@@ -678,7 +721,6 @@
       esc(t('coach.backToPlayers')) +
       '</button>' +
       P.sharedHeading(t('attackShare.title'), t('attackShare.subtitle')) +
-      scoreLine() +
       positionRow();
     if (!C.attackPlayer) {
       content.innerHTML =
@@ -696,21 +738,16 @@
     h +=
       identity(list, player, m) +
       kpis(m) +
-      phaseTable(m) +
-      setTable(m) +
-      recentStrip(m) +
+      '<div class="at-main">' +
       rotationTable(m) +
+      phaseTable(m) +
+      '</div><h2 class="at-section-title">' +
+      esc(t('attackShare.analysisTitle')) +
+      '</h2>' +
       chartCard(m) +
-      '<div class="at-pair">' +
+      setTable(m) +
       lastAttacks(m) +
-      observationCard(m) +
-      '</div><footer class="at-formulas"><p>' +
-      esc(t('attackShare.formulaShare')) +
-      '</p><p>' +
-      esc(t('attackShare.formulaEff')) +
-      '</p><p>' +
-      esc(t('attackShare.formulaBlocked')) +
-      '</p></footer>' +
+      formulas() +
       P.footer(t('coach.reference', { n: '05' }));
     content.innerHTML = h;
     if (m.rallyCount) placeCursor(m, C.attackCursor);

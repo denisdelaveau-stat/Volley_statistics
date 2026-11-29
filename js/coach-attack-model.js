@@ -25,10 +25,11 @@
   // Counts of the player and of the team on the same attacks; « others » = the team without the player, the reference
   // the efficiency is read against (spec -22).
   function tally(list, playerId) {
-    var t = { team: 0, attempts: 0, kills: 0, errors: 0, blocked: 0, inPlay: 0, teamNet: 0, net: 0 };
+    var t = { team: 0, attempts: 0, kills: 0, errors: 0, blocked: 0, inPlay: 0, teamNet: 0, net: 0, teamKills: 0 };
     list.forEach(function (a) {
       t.team++;
       t.teamNet += net(a.outcome);
+      if (a.outcome === 'KILL') t.teamKills++;
       if (a.playerId !== playerId) return;
       t.net += net(a.outcome);
       t.attempts++;
@@ -42,23 +43,30 @@
     t.teamEfficiency = rate(t.teamNet, t.team);
     t.others = t.team - t.attempts;
     t.othersEfficiency = rate(t.teamNet - t.net, t.others);
+    // % points (« kill % ») = points ÷ attempts, spec -26.
+    t.killPct = rate(t.kills, t.attempts);
+    t.teamKillPct = rate(t.teamKills, t.team);
+    t.othersKillPct = rate(t.teamKills - t.kills, t.others);
     return t;
   }
   function onCourt(r, playerId) {
     return !r.onCourt || r.onCourt.indexOf(playerId) >= 0;
   }
 
-  // Observation (spec -15): measured differences only, both the share and the efficiency; none until the window is
-  // full or when a value is missing.
-  function observation(overall, recent, cfg) {
-    if (!recent || recent.attempts === 0 || overall.share == null || recent.share == null) return { key: 'none' };
-    if (recent.team < cfg.recentAttacks) return { key: 'none' };
-    var ds = (recent.share - overall.share) * 100,
-      de = recent.efficiency == null || overall.efficiency == null ? 0 : (recent.efficiency - overall.efficiency) * 100;
+  // Trend of each indicator, recent against the whole period (spec -27): 'up', 'down' or 'stable'; null while the
+  // recent window is not full enough (share: 10 team attacks; efficiency and % points: 5 attempts).
+  function trends(overall, recent, cfg) {
+    function cmp(a, b, gap) {
+      if (a == null || b == null) return null;
+      var d = (a - b) * 100;
+      return Math.abs(d) <= gap ? 'stable' : d > 0 ? 'up' : 'down';
+    }
+    var shareOk = recent.team >= cfg.recentAttacks,
+      attemptsOk = recent.effAttempts >= cfg.smallSample;
     return {
-      key: 'compare',
-      share: Math.abs(ds) <= cfg.stableShare ? 'stable' : ds > 0 ? 'higher' : 'lower',
-      efficiency: Math.abs(de) <= cfg.efficiencyGap ? 'stable' : de > 0 ? 'higher' : 'lower',
+      share: shareOk ? cmp(recent.share, overall.share, cfg.stableShare) : null,
+      efficiency: attemptsOk ? cmp(recent.efficiency, overall.efficiency, cfg.efficiencyGap) : null,
+      killPct: attemptsOk ? cmp(recent.killPct, overall.killPct, cfg.efficiencyGap) : null,
     };
   }
 
@@ -145,6 +153,7 @@
     recent.collecting = recentList.length < cfg.recentAttacks;
     recent.effAttempts = effRecent.attempts;
     recent.efficiency = effRecent.efficiency;
+    recent.killPct = effRecent.killPct;
     recent.effCollecting = effRecent.attempts < cfg.recentAttempts;
     recent.small = effRecent.attempts < cfg.smallSample;
 
@@ -213,7 +222,7 @@
       lastAttacks: mine.slice(-cfg.lastAttacks).map(function (a) {
         return a.outcome;
       }),
-      observation: observation(overall, recent, cfg),
+      trends: trends(overall, recent, cfg),
     };
   }
 

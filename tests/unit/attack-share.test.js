@@ -48,6 +48,10 @@ const model = plain(A.build({ rallies: rallies(), playerId: '12' }));
 test('overall share and efficiency of the reference state', () => {
   const o = model.overall;
   assert.deepEqual([o.attempts, o.team, o.kills, o.errors, o.blocked, o.inPlay], [10, 25, 6, 1, 1, 2]);
+  assert.deepEqual(
+    [A.pctText(o.killPct), A.pctText(o.othersKillPct), A.pctText(o.teamKillPct)],
+    ['60 %', '53 %', '56 %']
+  );
   assert.equal(A.pctText(o.share), '40 %');
   assert.equal(A.pctText(o.efficiency, true), '+40 %');
   assert.equal(model.rallyCount, 34);
@@ -61,7 +65,8 @@ test('recent block: share over the latest 10 team attacks, efficiency over the l
   );
   assert.equal(A.pctText(r.share), '40 %');
   assert.equal(A.pctText(r.efficiency, true), '+40 %');
-  assert.deepEqual(model.observation, { key: 'compare', share: 'stable', efficiency: 'stable' });
+  assert.equal(A.pctText(r.killPct), '60 %');
+  assert.deepEqual(model.trends, { share: 'stable', efficiency: 'stable', killPct: 'stable' });
 });
 
 test('rolling curves: partial until the windows are full, the last point equals the recent block', () => {
@@ -84,6 +89,9 @@ test('rolling curves: partial until the windows are full, the last point equals 
   }));
   const last = plain(A.build({ rallies: list, playerId: '12' })).series[11];
   assert.deepEqual([A.pctText(last.rollEfficiency, true), A.pctText(last.efficiency, true)], ['+100 %', '+67 %']);
+  // Trend arrows: recent against the whole period (efficiency and % points ±10 points).
+  const trends = plain(A.build({ rallies: list, playerId: '12' })).trends;
+  assert.deepEqual([trends.efficiency, trends.killPct], ['up', 'up']);
 });
 
 test('rotation rows, last five attacks and the chart series', () => {
@@ -122,7 +130,7 @@ test('a rally without attack carries the values forward; off-court rallies are n
     ]
   );
   assert.deepEqual([m.overall.team, m.recent.collecting], [1, true]);
-  assert.deepEqual(m.observation, { key: 'none' });
+  assert.deepEqual(m.trends, { share: null, efficiency: null, killPct: null });
   const empty = plain(A.build({ rallies: [], playerId: '12' }));
   assert.deepEqual([empty.overall.share, empty.overall.efficiency, A.pctText(null)], [null, null, 'NA']);
 });

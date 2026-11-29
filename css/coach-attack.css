@@ -1,27 +1,7 @@
 /* VolleyLive Coach View — « Part & efficacité » (UI-COACH-OPP). Colours from the Coach View variables (themes):
-   OPP blue for share, green for efficiency, yellow for sample cautions, red for errors only. */
-.at-score {
-  text-align: center;
-}
-.at-score p {
-  margin: 0;
-}
-.at-score-main {
-  font-size: 15px;
-  font-weight: 900;
-}
-.at-score-main strong {
-  margin: 0 10px;
-  font-size: clamp(24px, 4vw, 32px);
-  font-variant-numeric: tabular-nums;
-  color: var(--coach-cyan);
-}
-.at-score-sub {
-  margin-top: 4px !important;
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--coach-muted);
-}
+   OPP blue for share, green for efficiency, yellow for sample cautions, red for errors only. Text at least 13 px. */
+
+/* Position selector and identity card (player, score line, period) */
 .at-positions {
   margin: 12px 0;
 }
@@ -53,27 +33,44 @@
 .at-badge {
   padding: 2px 8px;
   border-radius: 6px;
-  font-size: 12px;
+  font-size: 13px;
+  vertical-align: middle;
 }
 .at-identity {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: 8px 16px;
-  margin-bottom: 12px;
 }
-.at-identity > div:first-child {
+.at-score {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--coach-muted);
+}
+.at-score strong {
+  margin: 0 4px;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--coach-cyan);
+}
+.at-who {
   display: grid;
   gap: 4px;
 }
 .at-name {
-  font-size: 18px;
+  font-size: 20px;
+}
+.at-status {
+  font-size: 14px;
+  color: var(--coach-muted);
 }
 .at-players {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 .at-players button {
   min-width: 52px;
@@ -91,25 +88,23 @@
 .at-period {
   margin: 0;
 }
-.at-sample {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: 11px;
-  color: var(--coach-muted);
-}
+
+/* Three cards: whole period, recent with its trend, reference */
 .at-kpis {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
+  margin-top: 12px;
 }
 .at-kpi h3 {
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.08em;
 }
 .at-value {
-  margin-top: 6px;
-  font-size: clamp(30px, 5vw, 44px);
+  margin-top: 4px;
+  font-size: clamp(34px, 5vw, 48px);
   font-weight: 950;
+  line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
 .at-kpi.share .at-value {
@@ -118,61 +113,79 @@
 .at-kpi.eff .at-value {
   color: var(--coach-green);
 }
+.at-kpi.kill .at-value {
+  color: var(--coach-cyan);
+}
 .at-value.na {
   color: var(--coach-muted) !important;
 }
 .at-kpi p {
-  margin: 4px 0 0;
-  font-size: 12px;
-  color: var(--coach-muted);
-}
-.at-note {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: 12px;
-  color: var(--coach-muted);
-}
-.at-recent {
-  margin: 12px 0;
-}
-.at-recent h3 {
-  font-size: 13px;
-}
-.at-recent p {
   margin: 6px 0 0;
-}
-.at-recent-values {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 24px;
   font-size: 13px;
-  font-weight: 800;
+  color: var(--coach-muted);
 }
-.at-recent-values strong {
-  margin-left: 6px;
-  font-size: 22px;
+.at-kpi .at-recent-line {
+  padding-top: 6px;
+  border-top: 1px solid var(--coach-line);
+  color: var(--coach-text);
+  font-weight: 700;
+}
+.at-recent-line strong {
+  font-size: 18px;
   font-variant-numeric: tabular-nums;
 }
-.at-recent-sub,
-.at-collecting {
-  font-size: 12px;
+.at-recent-line span:not(.at-trend) {
+  display: block;
   color: var(--coach-muted);
+  font-weight: 600;
+}
+.at-trend {
+  display: inline-block;
+  min-width: 22px;
+  font-size: 18px;
+  font-weight: 900;
+  text-align: center;
+}
+.at-trend.up {
+  color: var(--coach-green);
+}
+.at-trend.down {
+  color: var(--coach-red);
+}
+.at-trend.stable {
+  color: var(--coach-muted);
+}
+.at-kpi .at-reference {
+  color: var(--coach-text);
+  font-weight: 700;
 }
 .at-caution {
   color: var(--coach-yellow);
 }
 
-/* Rotation table */
+/* Table by rotation, with numbers */
+.at-main {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.at-rotations h2,
+.at-split h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
 .at-rot-head,
 .at-rot {
   display: grid;
-  grid-template-columns: 44px 74px minmax(0, 1fr) minmax(0, 1fr) 46px;
+  grid-template-columns: 40px 76px minmax(0, 1fr) 52px minmax(0, 1fr) 58px 46px;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 .at-rot-head {
+  align-items: end;
   padding: 0 10px 6px;
-  font-size: 11px;
+  line-height: 1.15;
+  font-size: 13px;
   font-weight: 800;
   color: var(--coach-muted);
 }
@@ -199,18 +212,39 @@
   outline: 1px solid var(--coach-line);
 }
 .at-rot-name {
+  font-size: 15px;
   font-weight: 900;
 }
-.at-rot-counts {
-  font-size: 13px;
+.at-rot-counts,
+.at-rot-value {
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
+}
+.at-rot-value {
+  font-weight: 900;
+  text-align: right;
+}
+.at-rot-value.share {
+  color: var(--role-opp);
+}
+.at-rot-value.eff {
+  color: var(--coach-green);
+}
+.at-rot.small .at-track,
+.at-rot.small .at-rot-value {
+  opacity: 0.45;
+}
+.at-rot.small abbr {
+  margin-left: 4px;
+  text-decoration: none;
+  color: var(--coach-yellow);
 }
 .at-live {
   padding: 2px 6px;
   border-radius: 6px;
   background: var(--role-opp);
   color: var(--role-opp-text);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 900;
   text-align: center;
 }
@@ -256,34 +290,86 @@
   padding: 10px 12px;
   border: 1px solid var(--coach-line);
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 14px;
 }
-.at-legend {
-  margin: 10px 0 0;
-  font-size: 12px;
-  font-weight: 800;
+.at-small-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--coach-muted);
 }
 
-/* Chart */
-.at-chart-card {
-  margin-top: 12px;
+/* After reception / transition, per set */
+.at-split table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.at-split th,
+.at-split td {
+  padding: 8px 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--coach-line) 45%, transparent);
+  text-align: right;
+}
+.at-split th:first-child {
+  text-align: left;
+}
+.at-split thead th {
+  font-size: 13px;
+  color: var(--coach-muted);
+}
+.at-split td.share {
+  font-weight: 900;
+  color: var(--role-opp);
+}
+.at-split td.eff {
+  font-weight: 900;
+  color: var(--coach-green);
+}
+.at-split td.kill {
+  font-weight: 900;
+  color: var(--coach-cyan);
+}
+.at-split td.ref {
+  color: var(--coach-muted);
+}
+
+/* Analysis: rolling chart, last attacks, per set, formulas */
+.at-section-title {
+  margin: 22px 0 10px;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--coach-muted);
+}
+.at-chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.at-chart-head h2 {
+  margin: 0;
+  font-size: 17px;
 }
 .at-end {
   margin: 0;
   display: grid;
   justify-items: end;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 900;
 }
 .at-end small {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--coach-muted);
 }
 .at-series {
   display: flex;
+  flex-wrap: wrap;
   gap: 18px;
-  margin: 0 0 6px;
-  font-size: 11px;
+  margin: 8px 0 6px;
+  font-size: 13px;
   font-weight: 800;
 }
 .at-series span::before {
@@ -296,6 +382,9 @@
 }
 .at-series .eff::before {
   border-top: 3px dashed var(--coach-green);
+}
+.at-series .cum::before {
+  border-top: 2px solid var(--coach-muted);
 }
 .at-chart {
   display: block;
@@ -316,7 +405,7 @@
 }
 .at-axis {
   fill: var(--coach-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
 }
 .at-set-sep {
@@ -336,6 +425,14 @@
   stroke: var(--coach-green);
   stroke-dasharray: 7 5;
 }
+.at-line.cum {
+  stroke: var(--coach-muted);
+  stroke-width: 1.2;
+  stroke-opacity: 0.55;
+}
+.at-line.partial {
+  stroke-opacity: 0.4;
+}
 .at-span rect {
   fill: color-mix(in srgb, var(--coach-muted) 30%, transparent);
   stroke: var(--coach-panel, #073054);
@@ -346,7 +443,7 @@
 }
 .at-span text {
   fill: var(--coach-text);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 900;
 }
 .at-span.current text {
@@ -362,7 +459,7 @@
   grid-template-columns: auto 1fr;
   align-items: center;
   gap: 12px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 800;
 }
 .at-scrub input {
@@ -373,16 +470,16 @@
 .at-point {
   min-height: 1.4em;
   margin: 2px 0 0;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
 }
-
-/* Last attacks and observation */
-.at-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+.at-split,
+.at-last {
   margin-top: 12px;
+}
+.at-last h2 {
+  margin: 0;
+  font-size: 17px;
 }
 .at-tokens {
   display: flex;
@@ -395,7 +492,7 @@
 .at-tokens li {
   padding: 6px 10px;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 900;
   color: #031a36;
 }
@@ -415,95 +512,49 @@
 html[data-theme='cement'] .at-tokens li:not(.inplay):not(.none) {
   color: #fff;
 }
-.at-observation strong {
-  font-size: 15px;
-}
-.at-observation p {
-  margin: 6px 0 0;
-  font-size: 12px;
-  color: var(--coach-yellow);
-}
-.at-formulas {
-  margin: 12px 0 0;
-  font-size: 12px;
+.at-info {
+  margin-top: 12px;
+  font-size: 13px;
   color: var(--coach-muted);
 }
-.at-formulas p {
-  margin: 2px 0;
+.at-info summary {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-weight: 800;
+  color: var(--coach-text);
+  cursor: pointer;
+}
+.at-info p {
+  margin: 4px 0;
 }
 
+@media (max-width: 900px) {
+  .at-kpis {
+    gap: 8px;
+  }
+  .at-value {
+    font-size: 34px;
+  }
+  .at-rot-head,
+  .at-rot {
+    grid-template-columns: 34px 64px minmax(0, 1fr) 46px minmax(0, 1fr) 52px 40px;
+    gap: 6px;
+  }
+}
 @media (max-width: 700px) {
   .at-identity,
-  .at-pair {
+  .at-kpis {
     grid-template-columns: 1fr;
   }
   .at-rot-head,
   .at-rot {
-    grid-template-columns: 34px 58px minmax(0, 1fr) minmax(0, 1fr) 40px;
-    gap: 8px;
+    grid-template-columns: 30px 54px minmax(0, 1fr) 44px minmax(0, 1fr) 50px 0;
   }
-}
-
-/* Reference, side-out / transition and per-set tables, small rotation samples (UI-COACH-OPP-22 to -25) */
-.at-reference {
-  margin-top: 6px !important;
-  padding-top: 6px;
-  border-top: 1px solid var(--coach-line);
-  font-weight: 800;
-  color: var(--coach-text) !important;
-}
-.at-split {
-  margin-top: 12px;
-}
-.at-split table {
-  width: 100%;
-  margin-top: 8px;
-  border-collapse: collapse;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-.at-split th,
-.at-split td {
-  padding: 8px 6px;
-  border-bottom: 1px solid color-mix(in srgb, var(--coach-line) 45%, transparent);
-  text-align: right;
-}
-.at-split th:first-child {
-  text-align: left;
-}
-.at-split thead th {
-  font-size: 11px;
-  color: var(--coach-muted);
-}
-.at-split td.share {
-  font-weight: 900;
-  color: var(--role-opp);
-}
-.at-split td.eff {
-  font-weight: 900;
-  color: var(--coach-green);
-}
-.at-split td.ref {
-  color: var(--coach-muted);
-}
-.at-rot.small .at-track {
-  opacity: 0.4;
-}
-.at-rot.small abbr {
-  margin-left: 4px;
-  text-decoration: none;
-  color: var(--coach-yellow);
-}
-
-/* Rolling curves (UI-COACH-OPP-10): cumulative values in thin grey behind, partial windows faded */
-.at-line.cum {
-  stroke: var(--coach-muted);
-  stroke-width: 1.2;
-  stroke-opacity: 0.55;
-}
-.at-line.partial {
-  stroke-opacity: 0.4;
-}
-.at-series .cum::before {
-  border-top: 2px solid var(--coach-muted);
+  .at-live {
+    display: none;
+  }
+  .at-split table {
+    font-size: 13px;
+  }
 }
