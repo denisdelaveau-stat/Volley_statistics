@@ -167,7 +167,9 @@
             .join('') +
           '</div>'
         : '') +
-      '</div><div class="coach-period at-period" role="group" aria-label="' +
+      '</div><div class="at-controls">' +
+      positionRow() +
+      '<div class="coach-period at-period" role="group" aria-label="' +
       esc(t('coach.period')) +
       '"><button type="button" data-attack-period="set" class="' +
       (C.attackPeriod === 'set' ? 'active' : '') +
@@ -177,7 +179,7 @@
       (C.attackPeriod === 'match' ? 'active' : '') +
       '">' +
       esc(t('attackShare.periodMatch')) +
-      '</button></div></section>'
+      '</button></div></div></section>'
     );
   }
   // Capture coverage warning (spec -28), shown only when the capture seems limited to decisive attacks.
@@ -727,14 +729,17 @@
     if (!C.attackPeriod) C.attackPeriod = 'set';
     var list = resolveSelection();
     var h =
-      '<button type="button" class="detail-back" data-attack-back>' +
-      esc(t('coach.backToPlayers')) +
-      '</button>' +
-      P.sharedHeading(t('attackShare.title'), t('attackShare.subtitle')) +
-      positionRow();
+      '<div class="at-head"><button type="button" class="at-back" data-attack-back aria-label="' +
+      esc(t('coach.backToPlayers').replace('‹ ', '')) +
+      '">‹ ' +
+      esc(t('coach.players')) +
+      '</button><h1 class="coach-title at-title" tabindex="-1">' +
+      esc(t('attackShare.title')) +
+      '<span class="dot">.</span></h1></div>';
     if (!C.attackPlayer) {
       content.innerHTML =
         h +
+        positionRow() +
         '<div class="coach-empty">' +
         esc(t('attackShare.noPlayer')) +
         '</div>' +

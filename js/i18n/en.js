@@ -969,7 +969,6 @@ window.VolleyI18nMessages.en = {
   // Coach View — Share & efficiency (UI-COACH-OPP)
   'attackShare.open': 'Share & efficiency',
   'attackShare.title': 'Share & efficiency',
-  'attackShare.subtitle': 'Attack usage and output, by rotation',
   'attackShare.scoreSub': 'SET {set} · Sets {a}–{b} · {team} serving',
   'attackShare.positionLater': 'Indicators of this position to come',
   'attackShare.onCourt': 'On court',

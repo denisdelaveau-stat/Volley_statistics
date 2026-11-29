@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-OPP` |
 | Status | Current |
-| Version | 1.8 |
+| Version | 1.9 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `js/coach-attack-model.js` (`window.VolleyAttackShare`: formulas, windows, series), `js/coach-attack.js` (data mapping, rendering), `css/coach-attack.css`, `js/coach-players.js` (entry), `coach.js` (navigation) |
@@ -45,9 +45,9 @@ Layout reference (phone, light theme, layout only): [mockup](../img/coach/opp_ro
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-OPP-01` | In « Joueurs », the summary of an OPP, OH or MB shows « Part & efficacité › »; it opens the view (« Joueurs » stays the selected tab) on that player; « ‹ Retour aux joueurs » goes back. Two levels: first, for the match, the position selector, the identity card, the three cards, the table by rotation and « Après réception / transition »; then, under « ANALYSE », the rolling chart, « Par set » (Match period), the last five attacks and the formulas. | Product: first screen for the match |
-| `UI-COACH-OPP-02` | Position selector OPP, OH, MB, SET, LIB in this order, in the shared role colours (SYS-DESIGN-02); role colours identify positions only, never performance; SET and LIB are disabled for now. The view opens on the position of the player chosen in « Joueurs », OPP otherwise. | SYS-DESIGN-02 |
-| `UI-COACH-OPP-03` | One identity card holds the score line (« team score – score opponent · SET n · Sets a–b · service team », the sets counting every completed set, the current one included once it is over), the number, name and position badge, « Sur le terrain » or « Sur le banc », the current rotation, the rallies analysed, the number buttons when several players hold the position, and the Set / Match period. | Product, DOM-MATCH |
+| `UI-COACH-OPP-01` | In « Joueurs », the summary of an OPP, OH or MB shows « Part & efficacité › »; it opens the view (« Joueurs » stays the selected tab) on that player. A compact head holds « ‹ Joueurs » (back) and the title on one line, without subtitle. Two levels: first, for the match, the identity card, the three cards, the table by rotation and « Après réception / transition »; then, under « ANALYSE », the rolling chart, « Par set » (Match period), the last five attacks and the formulas. | Product: first screen for the match |
+| `UI-COACH-OPP-02` | The position selector OPP, OH, MB, SET, LIB sits in the identity card, next to the period; shared role colours (SYS-DESIGN-02) identify positions only, never performance; SET and LIB are disabled for now. The view opens on the position of the player chosen in « Joueurs », OPP otherwise. | SYS-DESIGN-02 |
+| `UI-COACH-OPP-03` | One identity card holds the score line (« team score – score opponent · SET n · Sets a–b · service team », the sets counting every completed set, the current one included once it is over), the number, name and position badge, « Sur le terrain » or « Sur le banc », the current rotation, the rallies analysed, the number buttons when several players hold the position, and on the right the position selector and the Set / Match period, separated by a line. | Product, DOM-MATCH |
 | `UI-COACH-OPP-04` | « Set » / « Match » keeps the player and applies to cards, recent strip, table, chart, last attacks and observation; the number of rallies analysed is shown. | UI-COACH period |
 
 ### 4.2 Indicators
@@ -143,3 +143,4 @@ keys (SYS-I18N).
 | 1.6 | 2026-11-29 | The chart shows rolling values (share over the last 10 team attacks, efficiency over the last 10 attempts) with the cumulative ones in grey; the « Récent » block uses the same windows (`-07`, `-10`, `-11`, `-13`). |
 | 1.7 | 2026-11-29 | Layout for the match: identity card with the score line, three cards (whole period, recent with a trend arrow, reference) adding « % POINTS » (`-26`, `-27`), numbers next to the rotation bars (`-08`), « ANALYSE » below (`-01`, `-14`, `-25`), formulas behind « ⓘ » (`-16`), text at least 13 px (`-21`); the observation is retired (`-15`). |
 | 1.8 | 2026-11-29 | Capture coverage note when almost no attack is recorded « en jeu » (`-28`). |
+| 1.9 | 2026-11-29 | Compact head: back button and title on one line, no subtitle; position selector moved into the identity card (`-01` to `-03`): the table by rotation fits the first screen in iPad portrait. |

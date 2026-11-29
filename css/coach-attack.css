@@ -1,9 +1,32 @@
 /* VolleyLive Coach View — « Part & efficacité » (UI-COACH-OPP). Colours from the Coach View variables (themes):
    OPP blue for share, green for efficiency, yellow for sample cautions, red for errors only. Text at least 13 px. */
 
-/* Position selector and identity card (player, score line, period) */
+/* Compact head: back button and title on one line (UI-COACH-OPP-01) */
+.at-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 4px 0 12px;
+}
+.at-back {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--coach-line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--coach-text);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.at-title {
+  font-size: clamp(26px, 3.4vw, 34px);
+}
+
+/* Identity card: score line, player, position selector and period */
 .at-positions {
-  margin: 12px 0;
+  margin: 0;
+  flex-wrap: nowrap;
 }
 .at-pos {
   min-width: 64px;
@@ -87,6 +110,17 @@
 }
 .at-period {
   margin: 0;
+}
+.at-controls .at-period {
+  padding-left: 12px;
+  border-left: 1px solid var(--coach-line);
+}
+.at-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
 }
 
 /* Capture coverage warning (UI-COACH-OPP-28) */
