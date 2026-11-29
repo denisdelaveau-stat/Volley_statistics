@@ -8,7 +8,7 @@
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | None yet. Building blocks as built: `js/coach-set-summary-model.js` (KPIs, runs, targeted receiver, rotations, lead rules), `js/coach-core.js` (rally model). |
-| Related specs | UI-COACH-CONFIG (which modules are shown, profiles), UI-COACH-SET-SUMMARY (end-of-set and timeout cards), UI-COACH, UI-COACH-ROTATIONS, UI-COACH-PLAYERS, UI-COACH-HOME (attention states, built), DOM-STATS, SYS-SYNC §S11.4 |
+| Related specs | UI-COACH-CONFIG (which modules are shown, built), UI-COACH-PROFILES (profiles, draft), UI-COACH-SET-SUMMARY (end-of-set and timeout cards), UI-COACH, UI-COACH-ROTATIONS, UI-COACH-PLAYERS, UI-COACH-HOME (attention states, built), DOM-STATS, SYS-SYNC §S11.4 |
 
 ## 1. Purpose
 
@@ -101,7 +101,7 @@ MATCH EVENT LOG
 ```
 
 Which of these modules are visible, their importance and order: UI-COACH-CONFIG (an insight of a hidden module still
-exists and can reach the score header, UI-COACH-CONFIG-20).
+exists and can reach the score header, UI-COACH-PROFILES-10).
 
 Delivery phases: 1 foundations (window engine, incremental computation, insight model, rule engine, minimum samples,
 cooldown and hysteresis, correction); 2 first insights (negative run, serve target, rotation intelligence, since

@@ -27,22 +27,14 @@
     KU = P.KU,
     content = P.content;
   function updateShell() {
-    var immersive = C.view === 'live-court' || C.view === 'player-focus',
-      hasSummary = !C.data.empty && P.completedSets && P.completedSets().length > 0;
+    var immersive = C.view === 'live-court' || C.view === 'player-focus';
     screen.classList.toggle('coach-empty-state', !!C.data.empty);
     screen.classList.toggle('coach-live-mode', immersive);
     screen.classList.toggle('coach-summary-mode', C.view === 'set-summary' || C.view === 'timeout');
-    screen.querySelectorAll('[data-coach-tab]').forEach(function (b) {
-      if (b.dataset.coachTab === 'player-focus') b.hidden = C.view !== 'player-focus';
-      if (b.dataset.coachTab === 'set-summary') b.hidden = !hasSummary;
-      // « Temps mort »: the live match only (UI-COACH-SET-SUMMARY-25).
-      if (b.dataset.coachTab === 'timeout') b.hidden = !!(C.data.empty || C.data.replay);
-      var active =
-        b.dataset.coachTab === C.view ||
-        ((C.view === 'detail' || C.view === 'attack') && b.dataset.coachTab === 'players');
-      b.classList.toggle('active', active);
-      b.setAttribute('aria-selected', active ? 'true' : 'false');
-    });
+    // Tab bar from the coach's configuration (UI-COACH-CONFIG): « ⌂ », the configured tabs that can show something for
+    // the loaded data (« Temps mort » on the live match, « Fin de set » once a set is completed), then « PLUS ».
+    C.navMoreOpen = false;
+    P.renderNav();
     var lb = document.getElementById('coachLiveLabel');
     if (lb)
       lb.textContent = C.data.empty
@@ -77,6 +69,10 @@
       C.view = 'overview';
     if (C.view === 'home') {
       P.renderHome();
+      return;
+    }
+    if (C.view === 'config') {
+      P.renderConfig();
       return;
     }
     if (C.data.empty) {
@@ -198,8 +194,14 @@
   document.getElementById('coachHome').addEventListener('click', closeCoach);
   window.VolleyCoach = { open: openCoach, close: closeCoach, render: render };
   screen.querySelector('.coach-nav').addEventListener('click', function (e) {
+    var more = e.target.closest('[data-coach-more]');
+    if (more) {
+      P.configClick(more);
+      return;
+    }
     var b = e.target.closest('[data-coach-tab]');
     if (!b) return;
+    C.navMoreOpen = false;
     if ((b.dataset.coachTab === 'set-summary' || b.dataset.coachTab === 'timeout') && C.view !== b.dataset.coachTab) {
       if (C.view !== 'set-summary' && C.view !== 'timeout') C.summaryOrigin = C.view === 'detail' ? 'players' : C.view;
       C.summarySet = null;
@@ -215,6 +217,16 @@
   content.addEventListener('click', function (e) {
     var b = e.target.closest('button,[data-player]');
     if (!b) return;
+    // Configurator (UI-COACH-CONFIG): 'render' opens it, 'render-top' changes step or leaves, 'render-keep' keeps the
+    // scroll position while the coach ticks needs or moves tabs.
+    var config = P.configClick(b);
+    if (config) {
+      var top = screen.scrollTop;
+      render();
+      screen.scrollTop = config === 'render-keep' ? top : 0;
+      if (config !== 'render-keep') focusHeading();
+      return;
+    }
     if (b.dataset.summarySet) {
       C.summarySet = +b.dataset.summarySet;
       C.summaryCursor = null;
@@ -483,6 +495,23 @@
   content.addEventListener('input', function (e) {
     if (e.target.matches && e.target.matches('[data-summary-scrub]')) P.summaryScrub(e.target.value);
     if (e.target.matches && e.target.matches('[data-attack-scrub]')) P.attackScrub(e.target.value);
+    if (e.target.matches && e.target.matches('[data-config-search]')) {
+      C.configSearch = e.target.value;
+      var top = screen.scrollTop;
+      render();
+      screen.scrollTop = top;
+      var input = content.querySelector('[data-config-search]');
+      if (input) {
+        input.focus({ preventScroll: true });
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+    }
+  });
+  // A tap outside the « PLUS » menu closes it.
+  document.addEventListener('click', function (e) {
+    if (!C.navMoreOpen || (e.target.closest && e.target.closest('.cc-more'))) return;
+    C.navMoreOpen = false;
+    P.renderNav();
   });
   content.addEventListener('keydown', function (e) {
     var r = e.target.closest && e.target.closest('tr[data-player]');
@@ -499,6 +528,7 @@
   window.addEventListener('resize', function () {
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () {
+      if (!screen.hidden && C.data) P.renderNav();
       if (screen.hidden || (C.view !== 'live-court' && C.view !== 'player-focus')) return;
       var gate = P.needsLandscape();
       if (gate === lastLandscapeGate) return;

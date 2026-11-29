@@ -29,6 +29,7 @@
     theme: 'volleyLive.theme.v1',
     setSummaryShown: 'volleyLive.setSummaryShown.v1',
     captureTimeouts: 'volleyCapture.timeouts.v1',
+    coachViewProfile: 'volleyLive.coachView.v1',
   });
 
   // Role labels used by the capture screens (the Coach View has its own French labels).

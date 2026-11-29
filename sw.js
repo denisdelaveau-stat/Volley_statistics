@@ -1,6 +1,6 @@
 /* Volley Live Capture v1.28.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-live-capture-v1.28.0-b159';
+var CACHE = 'volley-live-capture-v1.28.0-b160';
 var ASSETS = [
   './',
   'index.html',
@@ -13,6 +13,7 @@ var ASSETS = [
   'css/coach-set-summary.css',
   'css/coach-attack.css',
   'css/coach-home.css',
+  'css/coach-config.css',
   'match-hub.css',
   'team-management.css',
   'team-management.js',
@@ -31,6 +32,8 @@ var ASSETS = [
   'js/coach-attack-model.js',
   'js/coach-attack.js',
   'js/coach-home.js',
+  'js/coach-config-model.js',
+  'js/coach-config.js',
   'coach.js',
   'css/index-theme.css',
   'css/index-capture-layout.css',
