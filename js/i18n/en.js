@@ -1493,4 +1493,5 @@ window.VolleyI18nMessages.en = {
   'voice.undoQuestion': 'UNDO THE LAST RECORD',
   'voice.err_nothingToUndo': 'NOTHING TO UNDO',
   'voice.undoHelp': '« Undo »: removes the last record',
+  'voice.detail': 'Code: {code}',
 };

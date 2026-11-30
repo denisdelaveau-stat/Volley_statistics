@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-CAPTURE-VOICE` |
 | Status | Current |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | VolleyLive v1.28.0+ |
 | Last review | 2026-11-30 |
 | Source of truth | `js/voice-command.js` (`window.VolleyVoiceCommand`: grammar, normalisation, confidence decision), `js/voice-capture.js` (`window.VolleyVoiceCapture`: push-to-talk, recognition, states, messages, local log), `runtime-input.js` (mode SPEECH, `VLRuntimeInput.recordVoice`, shared result card), `runtime-input.css` (`.voice-*`) |
@@ -51,7 +51,7 @@ tap. It is not conversational: a fixed, short grammar that holds up courtside.
 | `UI-CAPTURE-VOICE-08` | After recording, the controller's result card (UI-CAPTURE-21) shows player, action and result for 2 000 ms — same component, layout, colours and progress bar. For a voice record it takes no tap: the next press starts at once, a newer record replaces the card and restarts its timer, and an outdated timer never hides a newer card. Its hint reads « ↶ Annuler en bas pour corriger ». | Shared component |
 | `UI-CAPTURE-VOICE-09` | « Annuler » stays available during the card and removes the last event and its score through the usual path (UI-CAPTURE-10); the voice capture has no deletion of its own. | UI-CAPTURE-10 |
 | `UI-CAPTURE-VOICE-10` | Privacy: the microphone is used only while the button is held — no background listening; no audio is kept; a refused microphone gives « MICRO REFUSÉ : autorisez le micro pour VolleyLive… »; a browser without speech recognition shows « Reconnaissance vocale indisponible sur ce navigateur : utilisez FOCUS, POKER ou GAMEPAD. » and the other modes stay available. | SYS-SEC |
-| `UI-CAPTURE-VOICE-11` | Recognition is done by the browser (Web Speech API; on the iPad, Apple's dictation, which may need the network). Without an answer 4 s after the release, or on a network error, « SERVICE VOCAL INDISPONIBLE — réessayez ou utilisez un autre mode »; no partial event, never stuck in « TRAITEMENT… ». | Connectivity |
+| `UI-CAPTURE-VOICE-11` | Recognition is done by the browser (Web Speech API; on the iPad, Apple's dictation, which may need the network). The words heard are processed when the recogniser ends, also when it ended by itself while the button was held, or 0.9 s after the release when it never says so (Safari on iOS). With nothing heard 4 s after the release, or on an error with nothing heard, « SERVICE VOCAL INDISPONIBLE — réessayez ou utilisez un autre mode » with the browser's error code (« Code : network »); no partial event, never stuck in « TRAITEMENT… ». | Connectivity |
 | `UI-CAPTURE-VOICE-12` | A local log of recognitions (`volleyCapture.voiceLog.v1`, the 200 latest): time, mode « VOICE », language, transcript, parsed player / action / result, confidence, decision, error, time from release to decision — never audio, never sent anywhere. | Tuning, no telemetry |
 | `UI-CAPTURE-VOICE-13` | With haptics on (capture options), a short vibration on a record and a distinct pattern on a rejection. | Feedback |
 | `UI-CAPTURE-VOICE-14` | The one-word command « annule » (« annuler », « undo », « cancel ») removes the last record through the usual Undo (UI-CAPTURE-10), hides the result card and shows « Dernière saisie annulée »; with nothing to undo, « RIEN À ANNULER ». Said with other words, it is not a command. The help line recalls it. | UI-CAPTURE-10 |
@@ -95,7 +95,8 @@ region, errors in an alert region; texts `voice.*` (fr / en, SYS-I18N).
 | `UI-CAPTURE-VOICE-06` | `tests/unit/voice-command.test.js` « confidence: accept, confirm or reject; a lower alternative only asks for confirmation »; `tests/capture/test_voice_capture.py::test_doubtful_command_waits_for_confirmation_and_cancel_records_nothing` |
 | `UI-CAPTURE-VOICE-02`, `-10`, `-12` | `tests/capture/test_voice_capture.py::test_doubtful_command_waits_for_confirmation_and_cancel_records_nothing`, `::test_errors_create_no_event_and_say_why`, `::test_without_speech_recognition_the_other_modes_stay_available` |
 | `UI-CAPTURE-VOICE-14` | `tests/unit/voice-command.test.js` « one-word command « annule » undoes the last record; only alone »; `tests/capture/test_voice_capture.py::test_saying_annule_undoes_the_last_record` |
-| `UI-CAPTURE-VOICE-11`, `-13` | Manual: on the iPad, courtside, network off, haptics on; latency from release to card (target ≤ 500 ms, acceptable ≤ 1 s) |
+| `UI-CAPTURE-VOICE-11` | `tests/capture/test_voice_capture.py::test_safari_without_end_after_stop_still_records_what_was_heard`; manual on the iPad |
+| `UI-CAPTURE-VOICE-13` | Manual: on the iPad, courtside, network off, haptics on; latency from release to card (target ≤ 500 ms, acceptable ≤ 1 s) |
 
 ## 10. History
 
@@ -103,3 +104,4 @@ region, errors in an alert region; texts `voice.*` (fr / en, SYS-I18N).
 |---|---|---|
 | 1.0 | 2026-11-30 | Working spec « VolleyLive Voice Sequence Capture Specification » (`docs/archive/superseded-specs/VolleyLive_Voice_Sequence_Capture_Spec.md`). |
 | 1.1 | 2026-11-30 | Implemented and written on the spec template. Decisions: SPEECH replaces BOARD as the last tab; the capture's three results (point, continue, faute) with French / English words, spec words (KILL, ACE, PERFECT, FAULT…) mapped onto them; the opponent « A » included; one-word « annule » (`-14`); recognition by the browser (no service of our own); the controller's card shared and made non-blocking; recognition data kept only in a local log. |
+| 1.2 | 2026-11-30 | `-11`: words heard are processed even when Safari (iOS) gives no end after the release; the error code is shown. |

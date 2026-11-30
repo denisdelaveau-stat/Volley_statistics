@@ -13,7 +13,10 @@
     esc = window.VolleyDom.esc,
     STORAGE = window.VolleyDomain.STORAGE;
   var CONFIG = {
-    timeoutMs: 4000, // after the release: no answer from the recogniser → service unavailable
+    // After the release, the words heard are processed as soon as the recogniser ends, or after settleMs when it
+    // does not say so (Safari on iOS); with nothing heard after timeoutMs → service unavailable.
+    settleMs: 900,
+    timeoutMs: 4000,
     logSize: 200,
   };
   var view = {
@@ -129,7 +132,8 @@
         (view.tokens && view.tokens.player ? '<p class="voice-tokens">' + esc(tokenText(view.tokens)) + '</p>' : '') +
         '<p class="voice-message error">' +
         esc(view.message) +
-        '</p>';
+        '</p>' +
+        (view.detail ? '<p class="voice-detail">' + esc(t('voice.detail', { code: view.detail })) + '</p>' : '');
     else feedback.innerHTML = '';
   }
   function setState(next, fields) {
@@ -149,7 +153,7 @@
     vibrate([30, 60, 30]);
     setState(
       'ERROR',
-      Object.assign({ message: errorMessage(code, extra && extra.playerNumber), pending: null }, extra)
+      Object.assign({ message: errorMessage(code, extra && extra.playerNumber), pending: null, detail: '' }, extra)
     );
   }
   function press() {
@@ -160,7 +164,7 @@
       fail('locked', { tokens: null });
       return;
     }
-    var s = { finals: [], interim: '', released: 0, started: Date.now(), done: false, error: '' };
+    var s = { finals: [], interim: '', released: 0, started: Date.now(), done: false, ended: false, error: '' };
     session = s;
     try {
       rec = new R();
@@ -190,38 +194,55 @@
         if (session !== s) return;
         s.error = event.error || 'service';
       };
+      // Safari may end by itself while the button is still held: the words heard are kept for the release.
       rec.onend = function () {
         if (session !== s) return;
+        s.ended = true;
         if (s.released) process(s);
       };
       rec.start();
     } catch (error) {
       session = null;
-      fail('service', { tokens: null });
+      fail('service', { tokens: null, detail: 'start: ' + ((error && (error.name || error.message)) || 'error') });
       return;
     }
     rt.hideResultCard();
-    setState('LISTENING', { live: '', message: '', tokens: null, pending: null });
+    setState('LISTENING', { live: '', message: '', detail: '', tokens: null, pending: null });
   }
   function release() {
     if (view.state !== 'LISTENING' || !session) return;
-    session.released = Date.now();
-    setState('PROCESSING');
     var s = session;
-    clearTimeout(timeoutTimer);
-    timeoutTimer = setTimeout(function () {
-      if (session === s && !s.done) {
-        s.done = true;
-        abort();
-        fail('service', { tokens: null });
-        log(s, null, 'timeout');
-      }
-    }, CONFIG.timeoutMs);
+    s.released = Date.now();
+    setState('PROCESSING');
+    if (s.ended) {
+      process(s);
+      return;
+    }
     try {
       rec.stop();
     } catch (error) {
+      s.ended = true;
       process(s);
+      return;
     }
+    // Some recognisers never end after stop(): process what was heard after a short delay, else give up.
+    clearTimeout(timeoutTimer);
+    timeoutTimer = setTimeout(function wait() {
+      if (session !== s || s.done) return;
+      if (heard(s)) {
+        abort();
+        process(s);
+      } else if (Date.now() - s.released >= CONFIG.timeoutMs) {
+        s.done = true;
+        session = null;
+        abort();
+        fail('service', { tokens: null, detail: s.error || 'timeout' });
+        log(s, null, s.error || 'timeout');
+      } else timeoutTimer = setTimeout(wait, 250);
+    }, CONFIG.settleMs);
+  }
+  function heard(s) {
+    return s.finals.length > 0 || !!s.interim;
   }
   // Pointer cancelled (another gesture took over): no event, back to idle (UI-CAPTURE-VOICE-02).
   function cancel() {
@@ -264,13 +285,13 @@
     clearTimeout(timeoutTimer);
     session = null;
     if (s.error === 'not-allowed' || s.error === 'service-not-allowed') {
-      fail('permission', { tokens: null });
+      fail('permission', { tokens: null, detail: s.error });
       log(s, null, 'permission');
       return;
     }
-    if (s.error === 'network') {
-      fail('service', { tokens: null });
-      log(s, null, 'network');
+    if (s.error && s.error !== 'no-speech' && s.error !== 'aborted' && !heard(s)) {
+      fail('service', { tokens: null, detail: s.error });
+      log(s, null, s.error);
       return;
     }
     var d = V.decide(alternatives(s), { roster: roster() }),

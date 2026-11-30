@@ -2403,3 +2403,8 @@ html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
 .runtime-pad-card.runtime-pad-card-voice {
   pointer-events: none;
 }
+.voice-detail {
+  color: var(--rt-muted);
+  font-size: 12px;
+  font-weight: 700;
+}

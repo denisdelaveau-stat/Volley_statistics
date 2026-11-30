@@ -15,11 +15,12 @@ FAKE_RECOGNITION = """
           this.onerror && this.onerror({ error: window.__voiceError });
         } else if (next && next.length) {
           const result = next.map(a => ({ transcript: a[0], confidence: a[1] }));
-          result.isFinal = true;
+          result.isFinal = !window.__voiceNoEnd;
           this.onresult && this.onresult({ results: [result] });
         }
         window.__voiceActive = null;
-        this.onend && this.onend();
+        // Safari on iOS: sometimes no end after stop().
+        if (!window.__voiceNoEnd) this.onend && this.onend();
       }, 20);
     }
     abort() { window.__voiceActive = null; setTimeout(() => this.onend && this.onend(), 0); }
@@ -162,5 +163,21 @@ def test_saying_annule_undoes_the_last_record(browser):
     assert "Dernière saisie annulée" in page.locator(".voice-live").inner_text()
     assert not page.locator("#runtimePadCard").is_visible()
     assert page.evaluate("document.querySelectorAll('#liveScore .digit-box')[0].textContent") == "1"
+    assert errors == []
+    page.close()
+
+
+def test_safari_without_end_after_stop_still_records_what_was_heard(browser):
+    page, errors = open_speech(browser)
+    page.evaluate("window.__voiceNoEnd = true")
+    say(page, ["3 attaque point", 0])
+    page.wait_for_timeout(1000)
+    assert len(events(page)) == 1 and events(page)[0]["inputSource"] == "voice"
+    # Nothing heard and no answer: « service indisponible » with its code, after 4 s at most.
+    say(page)
+    page.wait_for_timeout(4300)
+    feedback = page.locator(".voice-feedback").inner_text()
+    assert "SERVICE VOCAL INDISPONIBLE" in feedback and "Code : timeout" in feedback
+    assert len(events(page)) == 1
     assert errors == []
     page.close()
