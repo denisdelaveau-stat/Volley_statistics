@@ -1495,7 +1495,7 @@ window.VolleyI18nMessages.fr = {
   'voice.err_permission':
     'MICRO REFUSÉ : autorisez le micro pour VolleyLive dans les réglages de l’iPad, ou utilisez un autre mode.',
   'voice.err_service': 'SERVICE VOCAL INDISPONIBLE — réessayez ou utilisez un autre mode',
-  'voice.err_unsupported': 'Reconnaissance vocale indisponible sur ce navigateur : utilisez FOCUS, POKER ou GAMEPAD.',
+  'voice.err_unsupported': 'Saisie vocale indisponible sur ce navigateur : utilisez FOCUS, POKER ou GAMEPAD.',
   'voice.err_notRecorded': 'ACTION NON ENREGISTRÉE',
   'voice.err_locked': 'Set terminé : passez au set suivant.',
   'voice.undone': 'Dernière saisie annulée',
@@ -1503,10 +1503,12 @@ window.VolleyI18nMessages.fr = {
   'voice.err_nothingToUndo': 'RIEN À ANNULER',
   'voice.undoHelp': '« Annule » : annule la dernière saisie',
   'voice.detail': 'Code : {code}',
-  'voice.diagnostic':
-    '{results} résultat(s) · {restarts} relance(s) · erreur : {error} · précédente interrompue : {previous}',
   'voice.wait': 'PATIENTEZ…',
   'voice.speak': 'PARLEZ',
-  'voice.yes': 'oui',
-  'voice.no': 'non',
+  'voice.modelIntro':
+    'La saisie vocale fonctionne sans réseau, avec un modèle de reconnaissance français à télécharger une seule fois (42 Mo). Rien ne quitte l’appareil.',
+  'voice.modelDownload': 'TÉLÉCHARGER LE MODÈLE VOCAL',
+  'voice.modelLoading': 'Chargement du modèle vocal… {pct} %',
+  'voice.modelFailed': 'Le modèle vocal n’a pas pu être chargé : vérifiez la connexion pour le premier téléchargement.',
+  'voice.modelRetry': 'RÉESSAYER LE TÉLÉCHARGEMENT',
 };

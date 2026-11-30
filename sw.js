@@ -1,6 +1,6 @@
 /* Volley Live Capture v1.28.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-live-capture-v1.28.0-b186';
+var CACHE = 'volley-live-capture-v1.28.0-b187';
 var ASSETS = [
   './',
   'index.html',
@@ -10,6 +10,7 @@ var ASSETS = [
   'runtime-input.js',
   'js/gamepad-input.js',
   'js/voice-command.js',
+  'js/voice-engine.js',
   'js/voice-capture.js',
   'coach.css',
   'css/coach-set-summary.css',
@@ -117,8 +118,9 @@ self.addEventListener('activate', function (e) {
       .then(function (keys) {
         return Promise.all(
           keys
+            // The speech model (js/voice-engine.js, 42 MB) has its own cache, kept across versions.
             .filter(function (k) {
-              return k !== CACHE;
+              return k !== CACHE && k.indexOf('volleylive-voice-') !== 0;
             })
             .map(function (k) {
               return caches.delete(k);
@@ -138,6 +140,9 @@ self.addEventListener('fetch', function (e) {
         r ||
         fetch(e.request)
           .then(function (resp) {
+            var path = new URL(e.request.url).pathname;
+            // The speech engine and model are cached by js/voice-engine.js itself, not in the versioned cache.
+            if (/\/(models|vendor\/vosk)\//.test(path)) return resp;
             if (resp && resp.ok && new URL(e.request.url).origin === location.origin) {
               var cp = resp.clone();
               caches.open(CACHE).then(function (c) {

@@ -2413,3 +2413,40 @@ html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
   font-size: 12px;
   font-weight: 700;
 }
+/* Speech model panel (first use: download once, then loaded from the cache). */
+.voice-model {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  gap: 14px;
+  padding: 18px;
+  border: 2px dashed var(--rt-cyan);
+  border-radius: 22px;
+  text-align: center;
+}
+.voice-model p {
+  margin: 0;
+  color: var(--rt-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+.voice-download {
+  min-height: 56px;
+  border: 2px solid var(--rt-cyan);
+  border-radius: 14px;
+  background: var(--rt-cyan);
+  color: #031a36;
+  font-size: 17px;
+  font-weight: 900;
+}
+.voice-progress {
+  height: 14px;
+  overflow: hidden;
+  border: 1px solid var(--rt-cyan);
+  border-radius: 7px;
+}
+.voice-progress i {
+  display: block;
+  height: 100%;
+  background: var(--rt-cyan);
+}

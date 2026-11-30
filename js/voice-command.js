@@ -269,5 +269,74 @@
     return { decision: 'reject', error: first.error, parsed: first, confidence: list[0].confidence || null };
   }
 
-  window.VolleyVoiceCommand = { CONFIG: CONFIG, tokens: tokens, readNumber: readNumber, parse: parse, decide: decide };
+  // Words the speech engine may hear (js/voice-engine.js): the French command vocabulary, so the recogniser chooses
+  // only among them. Numbers 0–99 in words, the actions, the results, the opponent and « annule ».
+  var GRAMMAR = (function () {
+    var units = ['un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf'],
+      words = [
+        'zéro',
+        'une',
+        'dix',
+        'onze',
+        'douze',
+        'treize',
+        'quatorze',
+        'quinze',
+        'seize',
+        'dix-sept',
+        'dix-huit',
+        'dix-neuf',
+        'vingt',
+        'trente',
+        'quarante',
+        'cinquante',
+        'soixante',
+        'soixante-dix',
+        'quatre-vingt',
+        'quatre-vingts',
+        'et',
+      ].concat(units);
+    ['vingt', 'trente', 'quarante', 'cinquante', 'soixante', 'quatre-vingt'].forEach(function (ten) {
+      units.forEach(function (u) {
+        words.push(ten + '-' + u);
+      });
+    });
+    return words.concat([
+      'a',
+      'adversaire',
+      'numéro',
+      'service',
+      'réception',
+      'passe',
+      'attaque',
+      'smash',
+      'bloc',
+      'contre',
+      'défense',
+      'relance',
+      'point',
+      'gagnant',
+      'ace',
+      'kill',
+      'continue',
+      'neutre',
+      'positive',
+      'parfaite',
+      'faute',
+      'erreur',
+      'dehors',
+      'filet',
+      'annule',
+      'annuler',
+    ]);
+  })();
+
+  window.VolleyVoiceCommand = {
+    GRAMMAR: GRAMMAR,
+    CONFIG: CONFIG,
+    tokens: tokens,
+    readNumber: readNumber,
+    parse: parse,
+    decide: decide,
+  };
 })();

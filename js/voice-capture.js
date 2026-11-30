@@ -1,42 +1,37 @@
 /* VolleyLive voice capture, mode SPEECH (UI-CAPTURE-VOICE): press and hold, say « number · action · result »,
-   release. The browser's speech recognition (Web Speech API: on the iPad, Apple's dictation service) turns the words
-   into text only while the button is held; js/voice-command.js parses them; runtime-input.js records the same event
-   as a tap (input source « voice ») and shows the 2-second result card shared with the controller.
+   release. The speech engine (js/voice-engine.js: Vosk in the page, French model, offline once downloaded) hears only
+   while the button is held; js/voice-command.js parses the words; runtime-input.js records the same event as a tap
+   (input source « voice ») and shows the 2-second result card shared with the controller.
    No audio is kept; a short local log of recognitions (text, decision, timing) helps tuning. */
 (function () {
   'use strict';
-  var V = window.VolleyVoiceCommand;
-  if (!V) return;
+  var V = window.VolleyVoiceCommand,
+    E = window.VolleyVoiceEngine;
+  if (!V || !E) return;
   var t = function (k, p) {
       return window.VolleyI18n.t(k, p);
     },
     esc = window.VolleyDom.esc,
     STORAGE = window.VolleyDomain.STORAGE;
   var CONFIG = {
-    // After the release, the words heard are processed as soon as the recogniser ends, or after settleMs when it
-    // does not say so (Safari on iOS); with nothing heard after timeoutMs → service unavailable.
-    settleMs: 900,
-    timeoutMs: 4000,
-    maxRestarts: 20, // runs restarted during one press
-    holdMicrophone: true, // also open the microphone directly during the press (iOS, see holdMicrophone)
+    timeoutMs: 4000, // after the release: no final text from the engine → service unavailable
     logSize: 200,
   };
   var view = {
     state: 'IDLE', // IDLE, LISTENING, PROCESSING, CONFIRMED, AMBIGUOUS, ERROR
     live: '',
     message: '',
+    detail: '',
     tokens: null,
     pending: null, // command waiting for CONFIRMER
+    ready: false, // the microphone hears (« PARLEZ »)
   };
-  var rec = null,
-    session = null,
-    timeoutTimer = null;
+  var session = null,
+    timeoutTimer = null,
+    cacheChecked = false;
 
-  function Recognition() {
-    return window.SpeechRecognition || window.webkitSpeechRecognition || null;
-  }
   function supported() {
-    return !!Recognition();
+    return E.supported();
   }
   function runtime() {
     return window.VLRuntimeInput;
@@ -46,9 +41,6 @@
     return ((m && m.team && m.team.roster) || []).map(function (p) {
       return String(p.number);
     });
-  }
-  function lang() {
-    return window.VolleyI18n.lang() === 'en' ? 'en-US' : 'fr-FR';
   }
   function prefs() {
     try {
@@ -79,8 +71,8 @@
   }
 
   // ------------------------------------------------------------------ view
-  // While listening: « PATIENTEZ… » until the browser really hears (audio start), then « PARLEZ » — the first word
-  // said before that would be lost (UI-CAPTURE-VOICE-02).
+  // While listening: « PATIENTEZ… » until the microphone really hears, then « PARLEZ » — a word said before that would
+  // be lost (UI-CAPTURE-VOICE-02).
   function buttonLabel() {
     return view.state === 'LISTENING'
       ? view.ready
@@ -89,6 +81,33 @@
       : view.state === 'PROCESSING'
         ? t('voice.processing')
         : t('voice.hold');
+  }
+  // The model panel until the engine is ready: download (once, 42 MB), progress, failure (UI-CAPTURE-VOICE-15).
+  function modelPanel() {
+    var st = E.state,
+      pct = Math.round(st.progress * 100);
+    if (st.status === 'loading')
+      return (
+        '<div class="voice-model"><p>' +
+        esc(t('voice.modelLoading', { pct: pct })) +
+        '</p><div class="voice-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+        pct +
+        '"><i style="width:' +
+        pct +
+        '%"></i></div></div>'
+      );
+    return (
+      '<div class="voice-model"><p>' +
+      esc(st.status === 'failed' ? t('voice.modelFailed') : t('voice.modelIntro')) +
+      '</p><button type="button" class="voice-download" data-voice-download>' +
+      esc(st.status === 'failed' ? t('voice.modelRetry') : t('voice.modelDownload')) +
+      '</button></div>'
+    );
+  }
+  function loadModel() {
+    E.load(renderInline).catch(function () {
+      renderInline();
+    });
   }
   function renderInline() {
     var host = document.getElementById('voiceCaptureView');
@@ -100,14 +119,29 @@
         '</p></div>';
       return;
     }
-    host.innerHTML =
-      '<div class="voice-panel"><p class="voice-help">' +
+    var help =
+      '<p class="voice-help">' +
       esc(t('voice.help')) +
       '<br><span>' +
       esc(t('voice.examples')) +
       '<br>' +
       esc(t('voice.undoHelp')) +
-      '</span></p><button type="button" class="voice-ptt" data-voice-ptt aria-pressed="false"><b aria-hidden="true">🎙</b><span class="voice-ptt-label"></span></button>' +
+      '</span></p>';
+    if (E.state.status !== 'ready') {
+      host.innerHTML = '<div class="voice-panel">' + help + modelPanel() + '</div>';
+      // Already downloaded on this device: loaded at once, without asking.
+      if (!cacheChecked && E.state.status === 'absent') {
+        cacheChecked = true;
+        E.cached().then(function (yes) {
+          if (yes && E.state.status === 'absent') loadModel();
+        });
+      }
+      return;
+    }
+    host.innerHTML =
+      '<div class="voice-panel">' +
+      help +
+      '<button type="button" class="voice-ptt" data-voice-ptt aria-pressed="false"><b aria-hidden="true">🎙</b><span class="voice-ptt-label"></span></button>' +
       '<p class="voice-live" aria-live="polite"></p><div class="voice-feedback" role="alert"></div></div>';
     update();
   }
@@ -151,7 +185,7 @@
     update();
   }
 
-  // ------------------------------------------------------------------ recognition (only while the button is held)
+  // ------------------------------------------------------------------ errors and diagnostic
   function errorMessage(code, playerNumber) {
     if (code === 'playerNotFound') return t('voice.err_playerNotFound', { n: playerNumber });
     return t('voice.' + 'err_' + code);
@@ -163,139 +197,55 @@
       Object.assign({ message: errorMessage(code, extra && extra.playerNumber), pending: null, detail: '' }, extra)
     );
   }
-  // Timeline of a press for the diagnostic: « start 0 · audiostart 310 · result 900 · end 1400 » (ms from the press).
+  // Timeline of a press: « ready 220 · release 1800 · final 1950 » (ms from the press), with the words heard.
   function trace(s, what) {
     if (s.trace.length < 30) s.trace.push(what + ' ' + (Date.now() - s.started));
   }
-  // One recognition run of a press, short (continuous off): Safari on iOS hears nothing after a first continuous run,
-  // so each run ends with its phrase and, while the button is still held, a new one starts; the words of the previous
-  // runs are kept (UI-CAPTURE-VOICE-11). `current` is the recogniser running, if any.
-  var current = null;
-  function startRun(s, R) {
-    // iOS lets the microphone start only during the press itself: a run still going is aborted and the new one
-    // starts at once, never later (UI-CAPTURE-VOICE-11).
-    if (current) {
-      try {
-        current.abort();
-      } catch (error) {
-        // Already ended.
-      }
-      current = null;
-      s.previousAborted = true;
-    }
-    var run = new R();
-    rec = run;
-    current = run;
-    trace(s, 'new');
-    if (run.addEventListener)
-      ['start', 'audiostart', 'soundstart', 'speechstart', 'speechend', 'soundend', 'audioend', 'nomatch'].forEach(
-        function (name) {
-          run.addEventListener(name, function () {
-            if (session === s) trace(s, name);
-          });
-        }
-      );
-    run.lang = lang();
-    run.continuous = false;
-    run.interimResults = true;
-    run.maxAlternatives = 5;
-    var mine = function () {
-      return session === s && rec === run;
-    };
-    run.onresult = function (event) {
-      if (!mine()) return;
-      s.results++;
-      trace(s, 'result');
-      var interim = '';
-      s.finals = [];
-      for (var i = 0; i < event.results.length; i++) {
-        var r = event.results[i];
-        if (r.isFinal) {
-          var alts = [];
-          for (var j = 0; j < r.length; j++) alts.push({ transcript: r[j].transcript, confidence: r[j].confidence });
-          s.finals.push(alts);
-        } else interim += r[0].transcript + ' ';
-      }
-      s.interim = interim.trim();
-      var shown = spoken(s),
-        parsed = V.parse(shown, { roster: roster() });
-      view.live = tokenText(parsed.tokens) || shown;
-      update();
-    };
-    // The microphone really listens: tell the operator to speak (once per press).
-    run.onaudiostart = function () {
-      if (!mine() || view.ready) return;
-      view.ready = true;
-      vibrate(12);
-      update();
-    };
-    run.onerror = function (event) {
-      if (session === s) trace(s, 'error:' + (event.error || '?'));
-      if (!mine()) return;
-      s.error = event.error || 'service';
-    };
-    run.onend = function () {
-      if (current === run) current = null;
-      if (session === s) trace(s, 'end');
-      if (!mine()) return;
-      // Keep what this run heard (its last interim text counts as final).
-      s.prior = s.prior.concat(s.finals);
-      if (s.interim) s.prior.push([{ transcript: s.interim, confidence: 0 }]);
-      s.finals = [];
-      s.interim = '';
-      if (s.released) {
-        s.ended = true;
-        process(s);
-        return;
-      }
-      var fatal = s.error === 'not-allowed' || s.error === 'service-not-allowed' || s.error === 'audio-capture';
-      if (!fatal && s.restarts < CONFIG.maxRestarts) {
-        s.restarts++;
-        s.error = '';
-        try {
-          startRun(s, R);
-          return;
-        } catch (error) {
-          s.error = 'restart';
-        }
-      }
-      s.ended = true;
-    };
-    run.start();
+  function diagnostic(s) {
+    return (s.text ? '« ' + s.text + ' » · ' : '') + s.trace.join(' · ');
   }
+
+  // ------------------------------------------------------------------ one press: the microphone only while held
   function press() {
-    var R = Recognition(),
-      rt = runtime();
-    if (!R || !rt || view.state === 'LISTENING' || view.state === 'PROCESSING') return;
+    var rt = runtime();
+    if (!rt || E.state.status !== 'ready' || view.state === 'LISTENING' || view.state === 'PROCESSING') return;
     if (rt.isLocked && rt.isLocked()) {
       fail('locked', { tokens: null });
       return;
     }
-    var s = {
-      prior: [],
-      finals: [],
-      interim: '',
-      released: 0,
-      started: Date.now(),
-      done: false,
-      ended: false,
-      error: '',
-      results: 0,
-      restarts: 0,
-      previousAborted: false,
-      trace: [],
-    };
+    var s = { started: Date.now(), released: 0, done: false, text: '', partial: '', trace: [], handle: null };
     session = s;
-    holdMicrophone(s);
-    try {
-      startRun(s, R);
-    } catch (error) {
-      session = null;
-      fail('service', { tokens: null, detail: 'start: ' + ((error && (error.name || error.message)) || 'error') });
-      return;
-    }
     rt.hideResultCard();
     setState('LISTENING', { live: '', message: '', detail: '', tokens: null, pending: null, ready: false });
+    try {
+      s.handle = E.listen({
+        onReady: function () {
+          if (session !== s) return;
+          trace(s, 'ready');
+          view.ready = true;
+          vibrate(12);
+          update();
+        },
+        onPartial: function (text) {
+          if (session !== s) return;
+          s.partial = text;
+          var parsed = V.parse(text, { roster: roster() });
+          view.live = tokenText(parsed.tokens) || text;
+          update();
+        },
+        onError: function (code) {
+          if (session !== s) return;
+          s.done = true;
+          session = null;
+          trace(s, 'error:' + code);
+          fail(code === 'permission' ? 'permission' : 'service', { tokens: null, detail: diagnostic(s) });
+          log(s, null, code);
+        },
+      });
+    } catch (error) {
+      session = null;
+      fail('service', { tokens: null, detail: 'listen: ' + ((error && (error.name || error.message)) || 'error') });
+    }
   }
   function release() {
     if (view.state !== 'LISTENING' || !session) return;
@@ -303,134 +253,37 @@
     s.released = Date.now();
     trace(s, 'release');
     setState('PROCESSING');
-    if (s.ended) {
-      process(s);
-      return;
-    }
-    try {
-      rec.stop();
-    } catch (error) {
-      s.ended = true;
-      process(s);
-      return;
-    }
-    // Some recognisers never end after stop(): process what was heard after a short delay, else give up.
     clearTimeout(timeoutTimer);
-    timeoutTimer = setTimeout(function wait() {
+    timeoutTimer = setTimeout(function () {
       if (session !== s || s.done) return;
-      if (heard(s)) {
-        abort();
-        process(s);
-      } else if (Date.now() - s.released >= CONFIG.timeoutMs) {
-        s.done = true;
-        session = null;
-        abort();
-        releaseMicrophone(s);
-        fail('service', { tokens: null, detail: (s.error || 'timeout') + ' · ' + diagnostic(s) });
-        log(s, null, s.error || 'timeout');
-      } else timeoutTimer = setTimeout(wait, 250);
-    }, CONFIG.settleMs);
-  }
-  function heard(s) {
-    return s.prior.length > 0 || s.finals.length > 0 || !!s.interim;
-  }
-  // Everything heard during the press, in order: previous runs, then the current one.
-  function spoken(s) {
-    return joinBest(
-      s.prior.concat(s.finals).concat(s.interim ? [[{ transcript: s.interim, confidence: 0 }]] : [])
-    ).trim();
-  }
-  // Diagnostic shown with « AUCUNE COMMANDE ENTENDUE »: results received, restarts, last error of the browser.
-  function diagnostic(s) {
-    return (
-      t('voice.diagnostic', {
-        results: s.results,
-        restarts: s.restarts,
-        error: s.error || '—',
-        previous: s.previousAborted ? t('voice.yes') : t('voice.no'),
-      }) +
-      (spoken(s) ? ' · « ' + spoken(s) + ' »' : '') +
-      ' · ' +
-      s.trace.join(' · ')
-    );
-  }
-  // Pointer cancelled (another gesture took over): no event, back to idle (UI-CAPTURE-VOICE-02).
-  // iOS: after a first recognition, Safari's next ones hear only silence (« audiostart », then nothing). The press
-  // also opens the microphone directly (getUserMedia), which makes iOS route its input again; the stream is closed
-  // at the end of the press. Nothing is recorded from it.
-  function holdMicrophone(s) {
-    if (!CONFIG.holdMicrophone || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-    navigator.mediaDevices.getUserMedia({ audio: true }).then(
-      function (stream) {
-        if (session === s && !s.done) {
-          s.stream = stream;
-          trace(s, 'mic');
-        } else releaseMicrophone({ stream: stream });
-      },
-      function (error) {
-        trace(s, 'mic:' + ((error && error.name) || 'error'));
-      }
-    );
-  }
-  function releaseMicrophone(s) {
-    if (!s || !s.stream) return;
-    s.stream.getTracks().forEach(function (track) {
-      track.stop();
+      s.done = true;
+      session = null;
+      s.handle.cancel();
+      trace(s, 'timeout');
+      fail('service', { tokens: null, detail: diagnostic(s) });
+      log(s, null, 'timeout');
+    }, CONFIG.timeoutMs);
+    s.handle.finish().then(function (result) {
+      if (session !== s || s.done) return;
+      trace(s, 'final');
+      // The last partial text counts when the engine gives no final one (its confidence is then unknown).
+      if (result && result.text) process(s, result.text, result.confidence);
+      else process(s, s.partial, null);
     });
-    s.stream = null;
   }
+  // Pointer cancelled (another gesture took over), or the page hidden: no event, back to idle (-02).
   function cancel() {
-    if (view.state !== 'LISTENING') return;
-    abort();
-    releaseMicrophone(session);
+    if (view.state !== 'LISTENING' || !session) return;
+    if (session.handle) session.handle.cancel();
     session = null;
     setState('IDLE', { live: '' });
   }
-  function abort() {
-    try {
-      if (rec) rec.abort();
-    } catch (error) {
-      // Already stopped.
-    }
-  }
-  function joinBest(finals) {
-    return finals
-      .map(function (alts) {
-        return alts[0].transcript;
-      })
-      .join(' ');
-  }
-  function alternatives(s) {
-    var all = s.prior.concat(s.finals);
-    if (s.interim) all.push([{ transcript: s.interim, confidence: 0 }]);
-    // One result: its alternatives; several (a run per phrase, or restarts): the best of each, joined.
-    if (all.length === 1) return all[0];
-    if (!all.length) return [];
-    var c = Math.min.apply(
-      null,
-      all.map(function (alts) {
-        return alts[0].confidence || 1;
-      })
-    );
-    return [{ transcript: joinBest(all), confidence: c === 1 ? 0 : c }];
-  }
-  function process(s) {
-    if (s.done || session !== s) return;
+  function process(s, text, confidence) {
     s.done = true;
+    s.text = text || '';
     clearTimeout(timeoutTimer);
     session = null;
-    releaseMicrophone(s);
-    if (s.error === 'not-allowed' || s.error === 'service-not-allowed') {
-      fail('permission', { tokens: null, detail: s.error });
-      log(s, null, 'permission');
-      return;
-    }
-    if (s.error && s.error !== 'no-speech' && s.error !== 'aborted' && !heard(s)) {
-      fail('service', { tokens: null, detail: s.error + ' · ' + diagnostic(s) });
-      log(s, null, s.error);
-      return;
-    }
-    var d = V.decide(alternatives(s), { roster: roster() }),
+    var d = V.decide([{ transcript: s.text, confidence: confidence }], { roster: roster() }),
       parsed = d.parsed;
     if (d.decision === 'accept' && parsed.command.undo) {
       undoLast();
@@ -483,11 +336,12 @@
       list.push({
         at: new Date().toISOString(),
         inputMode: 'VOICE',
-        language: lang(),
-        transcript: (alternatives(s)[0] || {}).transcript || '',
-        player: cmd ? cmd.author : null,
-        action: cmd ? cmd.action : null,
-        result: cmd ? cmd.result : null,
+        engine: 'vosk-model-small-fr-0.22',
+        transcript: s.text || s.partial || '',
+        player: cmd ? cmd.author || null : null,
+        action: cmd ? cmd.action || null : null,
+        result: cmd ? cmd.result || null : null,
+        undo: !!(cmd && cmd.undo),
         confidence: d ? d.confidence : null,
         decision: d ? d.decision : 'reject',
         error: error || (d && d.error) || null,
@@ -510,16 +364,31 @@
   document.addEventListener('pointercancel', cancel);
   // Keyboard: Space or Enter held on the button.
   document.addEventListener('keydown', function (event) {
-    if ((event.key === ' ' || event.key === 'Enter') && !event.repeat && event.target.closest('[data-voice-ptt]')) {
+    if (
+      (event.key === ' ' || event.key === 'Enter') &&
+      !event.repeat &&
+      event.target.closest &&
+      event.target.closest('[data-voice-ptt]')
+    ) {
       event.preventDefault();
       press();
     }
   });
   document.addEventListener('keyup', function (event) {
-    if ((event.key === ' ' || event.key === 'Enter') && event.target.closest('[data-voice-ptt]')) release();
+    if (
+      (event.key === ' ' || event.key === 'Enter') &&
+      event.target.closest &&
+      event.target.closest('[data-voice-ptt]')
+    )
+      release();
   });
   document.addEventListener('click', function (event) {
-    var b = event.target.closest && event.target.closest('[data-voice-confirm], [data-voice-retry]');
+    if (!event.target.closest) return;
+    if (event.target.closest('[data-voice-download]')) {
+      loadModel();
+      return;
+    }
+    var b = event.target.closest('[data-voice-confirm], [data-voice-retry]');
     if (!b) return;
     if (b.hasAttribute('data-voice-confirm')) confirmPending();
     else setState('IDLE', { pending: null, tokens: null, live: '' });

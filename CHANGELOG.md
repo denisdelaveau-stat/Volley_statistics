@@ -21,7 +21,8 @@
 
 ### Capture
 - SPEECH, voice capture: hold the button, say « 12 attaque point », release; same event as a tap, the controller's
-  2-second result card, French and English words, no guess on unknown words. It replaces BOARD, which is removed.
+  2-second result card, « annule », no guess on unknown words. Recognition by Vosk in the page with a French model
+  (42 MB, downloaded once, then offline; nothing leaves the device). It replaces BOARD, which is removed.
 - Capture modes fit the screen (FOCUS, BOARD, GAMEPAD, POKER); orientation advice per mode in Settings.
 - Physical controller drives FOCUS; fixed role-based player layout option.
 - Matrix Full capture interface, portrait FLOW update.

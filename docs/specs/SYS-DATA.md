@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.9 |
+| Version | 1.10 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
@@ -68,6 +68,7 @@ the active match (Capture v1). Nothing is sent to a server.
 | `analysisUnloaded` = `volleyAnalysis.unloaded.v1` | session | Coach View | `1` when the coach unloaded the data |
 | `coachViewProfile` = `volleyLive.coachView.v1` | local | Coach View configurator | Configuration of the Coach View tab bar: `{schemaVersion: 1, revision, needs, excluded, includedManual, layoutMode, order, updatedAt}` (UI-COACH-CONFIG-21) |
 | `coachProfiles` = `volleyLive.coachProfiles.v1` | local | Coach View profiles | `{schemaVersion: 1, activeId, defaultId, profiles: [...]}` (UI-COACH-PROFILES §6); replaces `coachViewProfile`, migrated then removed |
+| Cache `volleylive-voice-model-v1` | Cache API | voice capture | `vendor/vosk/vosk.js` and `models/vosk-model-small-fr-0.22.tar.gz` (42 MB) after the first SPEECH use; kept by the service worker across versions (UI-CAPTURE-VOICE-15) |
 | `voiceLog` = `volleyCapture.voiceLog.v1` | local | voice capture | The 200 latest recognitions: time, language, transcript, parsed command, confidence, decision, error, time from release; never audio (UI-CAPTURE-VOICE-12) |
 | `coachInsightsLog` = `volleyLive.coachInsightsLog.v1` | local | Coach View « Analyse » | Insights of the live match per set with the algorithm version, 20 latest matches (UI-COACH-INSIGHTS-ADVANCED §6) |
 | `coachSession` = `volleyLive.coachSession.v1` | session | Coach View profiles | `{started: true, config?}`: session started (default profile applied) and the session change |
@@ -159,3 +160,4 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.7 | 2026-11-29 | Adds the `coachInsightsLog` key (UI-COACH-INSIGHTS-ADVANCED). |
 | 1.8 | 2026-11-30 | `theme`: values `light` (formerly `cement`) and `intense`. |
 | 1.9 | 2026-11-30 | Capture: modes without SPEED and with SPEECH, `inputSource`; `voiceLog` key (UI-CAPTURE-VOICE). |
+| 1.10 | 2026-11-30 | Cache `volleylive-voice-model-v1` of the speech engine and model (UI-CAPTURE-VOICE-15). |
