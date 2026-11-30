@@ -10,7 +10,7 @@ const matrix = context.VolleyOrientationMatrix;
 test('the generated matrix covers every capture mode in both orientations for each device', () => {
   assert.ok(matrix.devices.length >= 8);
   for (const device of matrix.devices) {
-    for (const mode of ['FOCUS', 'SPEED', 'FLOW', 'GAMEPAD']) {
+    for (const mode of ['FOCUS', 'FLOW', 'GAMEPAD', 'SPEECH']) {
       for (const orientation of ['portrait', 'landscape']) {
         const cell = device.modes[mode][orientation];
         assert.equal(typeof cell.button, 'number', `${device.name} ${mode} ${orientation}`);

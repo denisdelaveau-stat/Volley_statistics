@@ -61,19 +61,19 @@ def test_themes_restyle_the_capture_screen_and_keep_role_meaning(browser):
         "light": ("rgb(183, 214, 242)", "rgb(31, 79, 209)"),
     }
     for theme, (opposite_key, active_tab) in expected.items():
-        page, errors = open_runtime(browser, "SPEED", {"width": 390, "height": 844})
+        page, errors = open_runtime(browser, "FLOW", {"width": 390, "height": 844})
         page.evaluate(f"localStorage.setItem('{THEME_KEY}', JSON.stringify('{theme}'))")
         page.reload()
         page.wait_for_timeout(150)
         assert theme_attribute(page) == theme
-        assert page.locator(".runtime-matrix-player.runtime-role-opp").evaluate(
+        assert page.locator(".runtime-flow-player.runtime-role-opp").evaluate(
             "e => getComputedStyle(e).backgroundColor"
         ) == opposite_key
         assert page.locator(".runtime-mode-tabs button.active").evaluate(
             "e => getComputedStyle(e).backgroundColor"
         ) == active_tab
         # Opponent A stays a dark key in every theme.
-        assert page.locator(".runtime-matrix-opponent").evaluate("e => getComputedStyle(e).color") == "rgb(255, 255, 255)"
+        assert page.locator(".runtime-flow-opponent").evaluate("e => getComputedStyle(e).color") == "rgb(255, 255, 255)"
         assert errors == []
         page.close()
 

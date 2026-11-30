@@ -446,12 +446,10 @@ html[data-theme] .runtime-player {
   border-top-width: 4px;
 }
 html[data-theme] .runtime-player .number,
-html[data-theme] .runtime-matrix-player b,
 html[data-theme] .runtime-flow-player b {
   color: var(--role-text);
 }
 html[data-theme] .runtime-opponent-tile,
-html[data-theme] .runtime-matrix-opponent,
 html[data-theme] .runtime-flow-opponent {
   border-color: var(--th-opponent-line) !important;
   background: var(--th-opponent) !important;
@@ -459,35 +457,6 @@ html[data-theme] .runtime-flow-opponent {
 }
 html[data-theme] .runtime-result {
   border: 1px solid var(--rt-status-border);
-}
-
-/* ------------------------------------------------------------------ Capture: BOARD */
-html[data-theme] .runtime-matrix-section {
-  border: 1px solid var(--th-line);
-  box-shadow: var(--th-shadow);
-}
-html[data-theme] .runtime-matrix-player-section {
-  border-color: var(--th-sec-players-line);
-  background: var(--th-sec-players);
-}
-html[data-theme] .runtime-matrix-action-section {
-  border-color: var(--th-sec-actions-line);
-  background: var(--th-sec-actions);
-}
-html[data-theme] .runtime-matrix-status-section {
-  border-color: var(--th-sec-status-line);
-  background: var(--th-sec-status);
-}
-html[data-theme] .runtime-matrix-player,
-html[data-theme] .runtime-matrix-action {
-  border-width: 1px;
-}
-html[data-theme] .runtime-matrix-status {
-  border: 1px solid var(--rt-status-border) !important;
-  color: #fff;
-}
-html[data-theme] .runtime-matrix-opponent.selected {
-  border-color: var(--th-accent) !important;
 }
 
 /* ------------------------------------------------------------------ Capture: POKER */
@@ -615,8 +584,6 @@ html[data-theme] .runtime-pad-card-player.runtime-pad-card-opponent {
 
 /* ------------------------------------------------------------------ light themes (Clair, Intense): stronger keys */
 html[data-tone='light'] .runtime-player,
-html[data-tone='light'] .runtime-matrix-player,
-html[data-tone='light'] .runtime-matrix-action,
 html[data-tone='light'] .runtime-flow-action,
 html[data-tone='light'] .runtime-flow-player {
   border-width: 2px;
@@ -970,16 +937,7 @@ html[data-theme='intense'] :is(label, small, th, .field-label, .su-hint, .screen
 html[data-theme='intense'] :is(button, h1, h2, h3, .su-btn):not(.capture-head *) {
   font-weight: 800;
 }
-html[data-theme='intense']
-  :is(button, select, input, [role='button'], .su-btn):not(
-    .runtime-player,
-    .runtime-matrix-player,
-    .runtime-flow-player
-  ) {
-  border-color: #000000 !important;
-  outline: 3px solid #000000;
-  outline-offset: -3px;
-}
+
 html[data-theme='intense'] :is(button, select, input, a, [tabindex]:not([tabindex='-1'])):focus-visible {
   outline: 4px solid var(--th-focus) !important;
   outline-offset: 2px !important;
@@ -1002,32 +960,12 @@ html[data-theme='intense'] #settingsScreen .su-format .su-btn.sel {
   background: #000000;
   color: #ffffff;
 }
-/* Capture: white keys with a black edge; the chosen key is black. */
-html[data-theme='intense'] :is(.runtime-action, .runtime-matrix-action, .runtime-flow-action) {
-  background: #ffffff !important;
-  color: #000000 !important;
-}
-html[data-theme='intense'] :is(.runtime-action, .runtime-matrix-action, .runtime-flow-action).selected {
-  background: #000000 !important;
-  color: #ffffff !important;
-}
-/* Player keys: black edges, the position colour on top (§5.4); no inset outline over the colour bar. */
-html[data-theme='intense'] :is(.runtime-player, .runtime-matrix-player, .runtime-flow-player) {
-  border-color: #000000;
-  border-top-color: var(--role-color, #000000);
-}
-html[data-theme='intense']
-  :is(.runtime-matrix-player, .runtime-flow-player):not(.runtime-matrix-opponent, .runtime-flow-opponent) {
-  border-top-width: 6px;
-}
-html[data-theme='intense'] .runtime-player .number,
-html[data-theme='intense']
-  :is(.runtime-matrix-player, .runtime-flow-player):not(.runtime-matrix-opponent, .runtime-flow-opponent)
-  b {
+
+html[data-theme='intense'] .runtime-player .number {
   color: #000000;
   font-weight: 800;
 }
-html[data-theme='intense'] :is(.runtime-result, .runtime-matrix-status, .runtime-flow-status).neutral,
+
 html[data-theme='intense'] .gamepad-inline-status .neutral {
   color: #000000 !important;
 }

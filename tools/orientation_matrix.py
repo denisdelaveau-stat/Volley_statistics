@@ -31,10 +31,10 @@ DEVICES = [
     ("iPad Air 11", 820, 1180, (24, 20), (0, 20)),
     ("iPad Pro 13", 1032, 1376, (24, 20), (0, 20)),
 ]
-MODES = ["FOCUS", "SPEED", "FLOW", "GAMEPAD"]
+MODES = ["FOCUS", "FLOW", "GAMEPAD", "SPEECH"]
 CORE = (
     "[data-runtime-author],[data-runtime-action],[data-runtime-result],"
-    "[data-gamepad-player],[data-gamepad-action],[data-gamepad-status]"
+    "[data-gamepad-player],[data-gamepad-action],[data-gamepad-status],[data-voice-ptt]"
 )
 MEASURE = """(selector) => {
   let min = Infinity, fits = true;

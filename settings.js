@@ -17,7 +17,7 @@
     language = i18n.lang(),
     orientationView = 'closed'; // 'closed', 'device' or 'all'
   // Visible names of the capture modes (runtime-input.js keeps the internal identifiers).
-  var MODE_LABELS = { FOCUS: 'FOCUS', SPEED: 'BOARD', FLOW: 'POKER', GAMEPAD: 'GAMEPAD' };
+  var MODE_LABELS = { FOCUS: 'FOCUS', FLOW: 'POKER', GAMEPAD: 'GAMEPAD', SPEECH: 'SPEECH' };
   function orientationCell(entry, orientation, advice) {
     var cell = entry[orientation],
       best = advice === orientation;
@@ -207,6 +207,7 @@
       '<small>' +
       esc(t('settings.gamepadSetupDetail')) +
       '</small></button></div></div>' +
+      (window.VolleyVoicePad ? window.VolleyVoicePad.cardHtml() : '') +
       orientationCard();
     $('settingsBody').innerHTML = h;
     $('settingsMsg').textContent = '';

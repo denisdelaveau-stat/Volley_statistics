@@ -72,7 +72,9 @@ def test_set_end_lock_undo_next_set_and_exports(browser):
     }""")
     assert len(events(page)) == count
 
-    # Deleting the last action reopens the set at 25-24; scoring goes on (25-25).
+    # Deleting the last action reopens the set at 25-24; scoring goes on (25-25). The history is offered in FOCUS
+    # (POKER, the default above 620 px since BOARD was removed, hides it).
+    page.evaluate("VLRuntimeInput.setMode('FOCUS', false)")
     page.click("#historyToggle")
     page.click("[data-delete-last]")
     wait_guard(page)

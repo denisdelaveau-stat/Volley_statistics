@@ -20,6 +20,9 @@
   and a single player's page; same figures as the Coach View, checked before any file is delivered.
 
 ### Capture
+- SPEECH, voice capture: hold the button, say « 12 attaque point », release; same event as a tap, the controller's
+  2-second result card, « annule », no guess on unknown words. Recognition by Vosk in the page with a French model
+  (42 MB, downloaded once, then offline; nothing leaves the device). It replaces BOARD, which is removed.
 - Capture modes fit the screen (FOCUS, BOARD, GAMEPAD, POKER); orientation advice per mode in Settings.
 - Physical controller drives FOCUS; fixed role-based player layout option.
 - Matrix Full capture interface, portrait FLOW update.

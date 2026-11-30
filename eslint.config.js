@@ -38,6 +38,7 @@ module.exports = [
       'tests/visual_baselines/**',
       'TO_DO/**',
       'statistics/data/**',
+      'vendor/**',
       'icons/**',
     ],
   },

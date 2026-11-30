@@ -56,6 +56,7 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-WIZARD](UI-WIZARD.md) | New Match wizard | Current |
 | [UI-TEAMS](UI-TEAMS.md) | Team Management | Current |
 | [UI-CAPTURE](UI-CAPTURE.md) | Capture screen: score, input modes, history, end of set | Current |
+| [UI-CAPTURE-VOICE](UI-CAPTURE-VOICE.md) | Capture screen: voice capture SPEECH (push-to-talk) | Current |
 | [UI-SUBS](UI-SUBS.md) | Substitution and libero sheet | Current |
 | [UI-SETLINEUP](UI-SETLINEUP.md) | Set line-up sheet | Current |
 | [UI-HUB](UI-HUB.md) | Match Hub (Match Capture) | Current |
@@ -114,6 +115,7 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | `ARCHITECTURE_v1.28.0.md` | SYS-ARCH, SYS-DATA, DOM-ROTATION, DOM-LIBERO, DOM-SUBS, DOM-LINEUP |
 | `FUNCTIONAL_SPEC.md`, `IMPLEMENTATION_SPEC.md` | DOM-MATCH, UI-WIZARD, UI-CAPTURE |
 | `specification_saisie_action.md`, `VolleyLive_Capture2_Portrait_Spec.md`, `VolleyLive_Matrix_Full_Capture_Spec.md`, `PHYSICAL_GAMEPAD_INPUT.md` | UI-CAPTURE |
+| `VolleyLive_Voice_Sequence_Capture_Spec.md` | UI-CAPTURE-VOICE |
 | `VolleyLive_Navigation_Home_Specification.md` | UI-HOME |
 | `VolleyLive_Team_Management_Specification.md` | UI-TEAMS |
 | `VolleyLive_Match_Hub_Implementation_Specification.md`, `MATCH_HUB_v1.21.0.md`, `MATCH_HUB_REFERENCE_v1.21.0.png` | UI-HUB |
