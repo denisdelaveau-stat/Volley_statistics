@@ -18,6 +18,7 @@
     settleMs: 900,
     timeoutMs: 4000,
     maxRestarts: 20, // runs restarted during one press
+    holdMicrophone: true, // also open the microphone directly during the press (iOS, see holdMicrophone)
     logSize: 200,
   };
   var view = {
@@ -285,6 +286,7 @@
       trace: [],
     };
     session = s;
+    holdMicrophone(s);
     try {
       startRun(s, R);
     } catch (error) {
@@ -323,6 +325,7 @@
         s.done = true;
         session = null;
         abort();
+        releaseMicrophone(s);
         fail('service', { tokens: null, detail: (s.error || 'timeout') + ' · ' + diagnostic(s) });
         log(s, null, s.error || 'timeout');
       } else timeoutTimer = setTimeout(wait, 250);
@@ -346,14 +349,40 @@
         error: s.error || '—',
         previous: s.previousAborted ? t('voice.yes') : t('voice.no'),
       }) +
+      (spoken(s) ? ' · « ' + spoken(s) + ' »' : '') +
       ' · ' +
       s.trace.join(' · ')
     );
   }
   // Pointer cancelled (another gesture took over): no event, back to idle (UI-CAPTURE-VOICE-02).
+  // iOS: after a first recognition, Safari's next ones hear only silence (« audiostart », then nothing). The press
+  // also opens the microphone directly (getUserMedia), which makes iOS route its input again; the stream is closed
+  // at the end of the press. Nothing is recorded from it.
+  function holdMicrophone(s) {
+    if (!CONFIG.holdMicrophone || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(
+      function (stream) {
+        if (session === s && !s.done) {
+          s.stream = stream;
+          trace(s, 'mic');
+        } else releaseMicrophone({ stream: stream });
+      },
+      function (error) {
+        trace(s, 'mic:' + ((error && error.name) || 'error'));
+      }
+    );
+  }
+  function releaseMicrophone(s) {
+    if (!s || !s.stream) return;
+    s.stream.getTracks().forEach(function (track) {
+      track.stop();
+    });
+    s.stream = null;
+  }
   function cancel() {
     if (view.state !== 'LISTENING') return;
     abort();
+    releaseMicrophone(session);
     session = null;
     setState('IDLE', { live: '' });
   }
@@ -390,6 +419,7 @@
     s.done = true;
     clearTimeout(timeoutTimer);
     session = null;
+    releaseMicrophone(s);
     if (s.error === 'not-allowed' || s.error === 'service-not-allowed') {
       fail('permission', { tokens: null, detail: s.error });
       log(s, null, 'permission');
