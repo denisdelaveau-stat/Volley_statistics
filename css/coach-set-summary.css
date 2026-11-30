@@ -36,12 +36,12 @@
   outline-offset: 3px;
 }
 
-/* Ciment is light: the light red label and the dark text on the dark green / red fills of Nuit would not be readable. */
-html[data-theme='cement'] .ss-view {
+/* Light themes (Clair, Intense): the light red label and the dark text on the dark green / red fills of Nuit would not be readable. */
+html[data-tone='light'] .ss-view {
   --ss-own-errors: var(--coach-red);
   --ss-dot-ink: #fff;
 }
-html[data-theme='cement'] .ss-qchips .q-neutral {
+html[data-tone='light'] .ss-qchips .q-neutral {
   color: #fff;
 }
 

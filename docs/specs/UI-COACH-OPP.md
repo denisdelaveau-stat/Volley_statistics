@@ -126,7 +126,7 @@ keys (SYS-I18N).
 | `UI-COACH-OPP-05` to `-07`, `-10`, `-11`, `-15`, `-19` | `tests/unit/attack-share.test.js` « overall share and efficiency of the reference state », « recent block: share over the latest 10 team attacks, efficiency over the latest 10 attempts », « rolling curves: partial until the windows are full, the last point equals the recent block », « chart axis: 0 to +100 while efficiency stays positive, down to the lowest efficiency otherwise », « rotation rows, last five attacks and the chart series »; `tests/coach/test_attack_share.py::test_attack_share_view_values_period_rotations_and_chart` |
 | `UI-COACH-OPP-16`, `-17` | `tests/unit/attack-share.test.js` « attacks of a rally: point, error, continue, a continue followed by a block point of A, and the phase » |
 | `UI-COACH-OPP-18` | `tests/unit/attack-share.test.js` « a rally without attack carries the values forward; off-court rallies are not counted »; `tests/coach/test_attack_share.py::test_attack_share_view_values_period_rotations_and_chart` (#11, substituted in set 2) |
-| `UI-COACH-OPP-20` | Manual: open the view in Nuit, Carbone and Ciment on the iPad |
+| `UI-COACH-OPP-20` | Manual: open the view in Nuit, Carbone, Clair and Intense on the iPad |
 | `UI-COACH-OPP-21` | `tests/coach/test_attack_share.py::test_attack_share_view_has_no_horizontal_scroll_on_ipad` |
 | `UI-COACH-OPP-22` to `-28` | `tests/unit/attack-share.test.js` « team reference, small rotation samples, side-out / transition and sets », « capture coverage: a warning when almost no attack is recorded « en jeu » », « rolling curves: partial until the windows are full, the last point equals the recent block »; `tests/coach/test_attack_share.py::test_attack_share_view_values_period_rotations_and_chart` |
 

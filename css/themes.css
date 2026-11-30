@@ -1,4 +1,4 @@
-/* VolleyLive themes: Carbone (dark) and Ciment (light). The default theme "Nuit" is the base stylesheets themselves;
+/* VolleyLive themes: Carbone (dark), Clair (light) and Intense (high contrast, light). The default theme "Nuit" is the base stylesheets themselves;
    these rules apply only under html[data-theme] (set by js/shared-theme.js from Settings).
    Scope: every screen of index.html (Settings is also restyled for Nuit) and spectator.html, which loads this file. Role colors (setter yellow, outside rose, middle
    green, opposite blue, libero grey) and status colors (green / grey / red) keep their meaning in every theme.
@@ -6,6 +6,7 @@
 
 /* ------------------------------------------------------------------ tokens */
 html[data-theme='carbon'] {
+  --th-home-image: url('../images/home/home-carbon.jpg');
   --th-bg: #0a0b0d;
   --th-bg-glow: #1a1d22;
   --th-surface: #14161a;
@@ -64,7 +65,8 @@ html[data-theme='carbon'] {
   color-scheme: dark;
 }
 
-html[data-theme='cement'] {
+html[data-theme='light'] {
+  --th-home-image: url('../images/home/home-light.jpg');
   --th-bg: #dde1e6;
   --th-bg-glow: #e8ebef;
   --th-surface: #eceff2;
@@ -90,7 +92,7 @@ html[data-theme='cement'] {
   --th-sec-status: #e4e6f0;
   --th-sec-status-line: rgba(31, 79, 209, 0.38);
 
-  /* roles: saturated keys that stand out from the cement background */
+  /* roles: saturated keys that stand out from the light grey background */
   --role-opp: #2f7fcc;
   --role-opp-surface: #b7d6f2;
   --role-opp-text: #072c4d;
@@ -123,10 +125,82 @@ html[data-theme='cement'] {
   color-scheme: light;
 }
 
+/* INTENSE: high contrast, light. Pure white and black, AAA text, thick borders, no shadow, gradient or blur; the
+   status and role colours are saturated and darkened, always paired with their symbol or label. */
+html[data-theme='intense'] {
+  --th-home-image: url('../images/home/home-intense.jpg');
+  --th-bg: #ffffff;
+  --th-bg-glow: #ffffff;
+  --th-surface: #ffffff;
+  --th-surface-2: #ffffff;
+  --th-surface-3: #f2f2f2;
+  --th-line: #000000;
+  --th-line-strong: #000000;
+  --th-text: #000000;
+  --th-muted: #1a1a1a;
+  --th-faint: #1a1a1a;
+  --th-accent: #000000;
+  --th-accent-ink: #ffffff;
+  --th-score-box: #ffffff;
+  --th-score-ink: #000000;
+  --th-shadow: none;
+  --th-key-shadow: none;
+  --th-opponent: #000000;
+  --th-opponent-line: #000000;
+  --th-sec-players: #ffffff;
+  --th-sec-players-line: #000000;
+  --th-sec-actions: #ffffff;
+  --th-sec-actions-line: #000000;
+  --th-sec-status: #ffffff;
+  --th-sec-status-line: #000000;
+  --th-focus: #ff8c00;
+
+  /* roles: white keys, black number, a saturated position bar */
+  --role-opp: #b00000;
+  --role-opp-surface: #ffffff;
+  --role-opp-text: #000000;
+  --role-setter: #6a00a8;
+  --role-setter-surface: #ffffff;
+  --role-setter-text: #000000;
+  --role-oh: #0033a0;
+  --role-oh-surface: #ffffff;
+  --role-oh-text: #000000;
+  --role-mb: #006b2d;
+  --role-mb-surface: #ffffff;
+  --role-mb-text: #000000;
+  --role-libero: #e06b00;
+  --role-libero-surface: #ffffff;
+  --role-libero-text: #000000;
+
+  --rt-action-service-surface: #ffffff;
+  --rt-action-reception-surface: #ffffff;
+  --rt-action-block-surface: #ffffff;
+  --rt-action-attack-surface: #ffffff;
+  --rt-action-set-surface: #ffffff;
+  --rt-action-defense-surface: #ffffff;
+  --rt-action-freeball-surface: #ffffff;
+
+  --rt-status-positive: #005a24;
+  --rt-status-neutral: #ffffff;
+  --rt-status-error: #b00000;
+  --rt-status-border: #000000;
+  --rt-cyan: var(--th-accent);
+  color-scheme: light;
+}
+
 /* ------------------------------------------------------------------ Home */
 html[data-theme] #homeScreen {
-  background: radial-gradient(120% 70% at 50% 0%, var(--th-bg-glow) 0%, var(--th-bg) 60%) !important;
+  background:
+    var(--th-home-image) center top / cover no-repeat,
+    var(--th-bg) !important;
   color: var(--th-text);
+}
+@media (orientation: landscape) and (min-height: 561px) {
+  html[data-theme] #homeScreen {
+    background-position:
+      center 10%,
+      0 0 !important;
+  }
 }
 html[data-theme] #homeScreen::before {
   display: none;
@@ -548,24 +622,24 @@ html[data-theme] .runtime-pad-card-player.runtime-pad-card-opponent {
   background: var(--th-opponent);
 }
 
-/* ------------------------------------------------------------------ Ciment: stronger keys */
-html[data-theme='cement'] .runtime-player,
-html[data-theme='cement'] .runtime-matrix-player,
-html[data-theme='cement'] .runtime-matrix-action,
-html[data-theme='cement'] .runtime-flow-action,
-html[data-theme='cement'] .runtime-flow-player {
+/* ------------------------------------------------------------------ light themes (Clair, Intense): stronger keys */
+html[data-tone='light'] .runtime-player,
+html[data-tone='light'] .runtime-matrix-player,
+html[data-tone='light'] .runtime-matrix-action,
+html[data-tone='light'] .runtime-flow-action,
+html[data-tone='light'] .runtime-flow-player {
   border-width: 2px;
   box-shadow: var(--th-key-shadow);
 }
-html[data-theme='cement'] .runtime-player {
+html[data-tone='light'] .runtime-player {
   border-top-width: 5px;
 }
-html[data-theme='cement'] .runtime-focus-stage .runtime-action {
+html[data-tone='light'] .runtime-focus-stage .runtime-action {
   border-width: 2px;
   border-top-width: 5px;
   box-shadow: var(--th-key-shadow);
 }
-html[data-theme='cement'] .gamepad-touch-sector path {
+html[data-tone='light'] .gamepad-touch-sector path {
   stroke: var(--th-surface);
 }
 
@@ -594,7 +668,7 @@ html[data-theme='carbon'] .coach-app {
   --cv-active-glow: none;
   --cv-selected: var(--th-surface-3);
 }
-html[data-theme='cement'] .coach-app {
+html[data-theme='light'] .coach-app {
   --cv-bg: var(--th-bg);
   --cv-surface: var(--th-surface);
   --cv-surface-2: var(--th-surface-3);
@@ -615,6 +689,28 @@ html[data-theme='cement'] .coach-app {
   --cv-active-ink: var(--th-accent-ink);
   --cv-active-glow: none;
   --cv-selected: var(--th-surface-3);
+}
+html[data-theme='intense'] .coach-app {
+  --cv-bg: #ffffff;
+  --cv-surface: #ffffff;
+  --cv-surface-2: #f2f2f2;
+  --cv-panel: #ffffff;
+  --cv-line: #000000;
+  --cv-text: #000000;
+  --cv-muted: #1a1a1a;
+  --cv-accent: #000000;
+  --cv-ink: #ffffff;
+  --cv-good: #005a24;
+  --cv-watch: #6b4500;
+  --cv-bad: #b00000;
+  --cv-watch-surface: #ffd400;
+  --cv-court: #f2f2f2;
+  --cv-court-bg: #ffffff;
+  --cv-app-bg: #ffffff;
+  --cv-active: #000000;
+  --cv-active-ink: #ffffff;
+  --cv-active-glow: none;
+  --cv-selected: #f2f2f2;
 }
 html[data-theme] .coach-app,
 html[data-theme] .coach-app .live-court-view,
@@ -758,7 +854,7 @@ html[data-theme] #teamsScreen .tm-new-card .tm-action-icon {
 
 /* ------------------------------------------------------------------ Vue spectateur (spectator.html, spectator.css)
    spectator.css writes its colours as var(--sp-<role>, <Nuit colour>): Nuit needs no token. HOME green and AWAY red
-   keep their colours; on Ciment their text variants are darkened to stay readable. */
+   keep their colours; on the light themes their text variants are darkened to stay readable. */
 html[data-theme]:has(#spectatorApp) {
   --sp-page: var(--th-bg);
   --sp-panel: var(--th-surface);
@@ -793,7 +889,7 @@ html[data-theme]:has(#spectatorApp) {
   --text-secondary: var(--th-muted);
   color: var(--th-text);
 }
-html[data-theme='cement']:has(#spectatorApp) {
+html[data-tone='light']:has(#spectatorApp) {
   --vl-home-momentum-text: #17763f;
   --vl-away-momentum-text: #b0182f;
   --sp-good: #17763f;
@@ -857,4 +953,145 @@ html[data-theme] #setupScreen .roster-player {
 }
 html[data-theme='carbon'] #setupScreen .roster-ball {
   color: var(--th-bg);
+}
+
+/* ------------------------------------------------------------------ INTENSE: rules beyond the tokens
+   Same layout as the other themes: only colours, outlines and font weights change. The thick black edges are drawn as
+   inset outlines over the existing borders, so no box changes size or position. */
+html[data-theme='intense'] *,
+html[data-theme='intense'] *::before,
+html[data-theme='intense'] *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  backdrop-filter: none !important;
+  filter: none !important;
+}
+html[data-theme='intense'] body,
+html[data-theme='intense'].runtime-capture-active body {
+  background: #ffffff !important;
+}
+html[data-theme='intense'] :is(p, li, td, span):not(.capture-head *) {
+  font-weight: 600;
+}
+html[data-theme='intense'] :is(label, small, th, .field-label, .su-hint, .screen-sub):not(.capture-head *) {
+  font-weight: 700;
+}
+html[data-theme='intense'] :is(button, h1, h2, h3, .su-btn):not(.capture-head *) {
+  font-weight: 800;
+}
+html[data-theme='intense']
+  :is(button, select, input, [role='button'], .su-btn):not(
+    .runtime-player,
+    .runtime-matrix-player,
+    .runtime-flow-player
+  ) {
+  border-color: #000000 !important;
+  outline: 3px solid #000000;
+  outline-offset: -3px;
+}
+html[data-theme='intense'] :is(button, select, input, a, [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 4px solid var(--th-focus) !important;
+  outline-offset: 2px !important;
+}
+html[data-theme='intense'] :is(button, .su-btn):disabled {
+  outline-style: dashed;
+  outline-width: 2px;
+  outline-offset: -2px;
+  opacity: 1;
+}
+html[data-theme='intense']
+  :is(.su-card, .home-zone-card, .home-menu-card, .runtime-panel, .match-hub-card, .coach-card, .board .digit-box) {
+  border-color: #000000 !important;
+  outline: 2px solid #000000;
+  outline-offset: -2px;
+}
+/* Settings: the chosen button is black with white text. */
+html[data-theme='intense'] #settingsScreen .su-btn.sel,
+html[data-theme='intense'] #settingsScreen .su-format .su-btn.sel {
+  background: #000000;
+  color: #ffffff;
+}
+/* Capture: white keys with a black edge; the chosen key is black. */
+html[data-theme='intense'] :is(.runtime-action, .runtime-matrix-action, .runtime-flow-action) {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+html[data-theme='intense'] :is(.runtime-action, .runtime-matrix-action, .runtime-flow-action).selected {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+/* Player keys: black edges, the position colour on top (§5.4); no inset outline over the colour bar. */
+html[data-theme='intense'] :is(.runtime-player, .runtime-matrix-player, .runtime-flow-player) {
+  border-color: #000000;
+  border-top-color: var(--role-color, #000000);
+}
+html[data-theme='intense']
+  :is(.runtime-matrix-player, .runtime-flow-player):not(.runtime-matrix-opponent, .runtime-flow-opponent) {
+  border-top-width: 6px;
+}
+html[data-theme='intense'] .runtime-player .number,
+html[data-theme='intense']
+  :is(.runtime-matrix-player, .runtime-flow-player):not(.runtime-matrix-opponent, .runtime-flow-opponent)
+  b {
+  color: #000000;
+  font-weight: 800;
+}
+html[data-theme='intense'] :is(.runtime-result, .runtime-matrix-status, .runtime-flow-status).neutral,
+html[data-theme='intense'] .gamepad-inline-status .neutral {
+  color: #000000 !important;
+}
+html[data-theme='intense'] .runtime-result:disabled {
+  opacity: 1;
+}
+html[data-theme='intense'] .runtime-undo,
+html[data-theme='intense'][data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
+  background: #ffffff !important;
+  color: #000000 !important;
+}
+html[data-theme='intense'] .runtime-sub-open,
+html[data-theme='intense'][data-runtime-mode='FLOW'] .runtime-footer .runtime-sub-open {
+  background: #000000 !important;
+  color: #ffffff !important;
+}
+/* Modals: white, black edge; the only transparency is the backdrop. */
+html[data-theme='intense'] dialog {
+  border-color: #000000;
+  outline: 3px solid #000000;
+  outline-offset: -3px;
+  background: #ffffff;
+  color: #000000;
+}
+html[data-theme='intense'] dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+/* Coach View: the active tab is black with white text. */
+html[data-theme='intense'] .coach-nav button[aria-selected='true'] {
+  background: #000000;
+  color: #ffffff;
+}
+/* Spectator View: HOME and AWAY texts darkened to AAA. */
+html[data-theme='intense']:has(#spectatorApp) {
+  --vl-home-momentum-text: #005a24;
+  --vl-away-momentum-text: #b00000;
+  --sp-good: #005a24;
+}
+/* Charts: solid areas (no gradient, no transparency) under black lines. */
+html[data-theme='intense'] .ss-area-up,
+html[data-theme='intense'] .ch-gap .up {
+  fill: #b9dcc4;
+  fill-opacity: 1;
+}
+html[data-theme='intense'] .ss-area-down,
+html[data-theme='intense'] .ch-gap .down {
+  fill: #f0c0c0;
+  fill-opacity: 1;
+}
+/* No faded text: full opacity on Home's version label and captions; the Spectator set status is opaque. */
+html[data-theme='intense'] :is(.home-version, #appVersion, .home-zone-copy small, .home-menu-card small) {
+  opacity: 1;
+  color: #000000 !important;
+}
+html[data-theme='intense'] .live-set-status {
+  background: #ffffff;
+  border: 2px solid #000000;
 }

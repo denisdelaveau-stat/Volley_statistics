@@ -28,7 +28,9 @@
 
 ### Spectator View and interface
 - Spectator timeline: live KILL / ACE / BLOCK / FAULT effects.
-- Themes Nuit, Carbone and Ciment, chosen in Settings, across every screen.
+- Themes Nuit, Carbone, Clair (formerly Ciment) and Intense (high contrast for bright gyms and sunlight), chosen in
+  Settings, across every screen.
+- Home: gym artwork in the colours of each theme, smaller cards, no tagline or lines under the titles.
 - French / English interface, language chosen in Settings.
 - Home shows the branch and build number.
 

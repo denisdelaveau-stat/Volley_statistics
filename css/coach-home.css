@@ -83,7 +83,7 @@
 .att-unavailable .ch-mark {
   background: var(--coach-muted);
 }
-html[data-theme='cement'] .ch-mark {
+html[data-tone='light'] .ch-mark {
   color: #fff;
 }
 .ch-frame {

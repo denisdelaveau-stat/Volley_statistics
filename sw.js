@@ -1,11 +1,14 @@
 /* Volley Live Capture v1.28.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-live-capture-v1.28.0-b168';
+var CACHE = 'volley-live-capture-v1.28.0-b170';
 var ASSETS = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'Font_app_ref.jpg',
+  'images/home/home-night.jpg',
+  'images/home/home-carbon.jpg',
+  'images/home/home-light.jpg',
+  'images/home/home-intense.jpg',
   'runtime-input.css',
   'runtime-input.js',
   'js/gamepad-input.js',

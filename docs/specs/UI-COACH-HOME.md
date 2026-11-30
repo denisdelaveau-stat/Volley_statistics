@@ -101,7 +101,7 @@ keys and the page titles (SYS-I18N).
 | `UI-COACH-HOME-01` to `-03`, `-07`, `-11` to `-13` | `tests/coach/test_coach_home.py::test_home_opens_first_with_one_card_per_page_and_attention_states` |
 | `UI-COACH-HOME-04`, `-15` | `tests/coach/test_coach_home.py::test_home_opens_first_with_one_card_per_page_and_attention_states`, `::test_home_layout_on_a_replay_on_a_phone_and_without_match` |
 | `UI-COACH-HOME-05`, `-10`, `-16` | `tests/coach/test_coach_home.py::test_card_values_equal_the_page_one_tap_opens_it_and_the_scroll_is_kept` |
-| `UI-COACH-HOME-06`, `-08`, `-09`, `-14`, `-17` | Manual: on the iPad, in Nuit, Carbone and Ciment, check each preview against its page, the focus ring with a keyboard, and the pressed feedback |
+| `UI-COACH-HOME-06`, `-08`, `-09`, `-14`, `-17` | Manual: on the iPad, in Nuit, Carbone, Clair and Intense, check each preview against its page, the focus ring with a keyboard, and the pressed feedback |
 
 ## 10. History
 

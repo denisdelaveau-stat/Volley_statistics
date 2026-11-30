@@ -30,15 +30,26 @@
     --mh-panel,
     linear-gradient(
       180deg,
-      rgba(3, 13, 35, 0.05) 0%,
-      rgba(3, 20, 43, 0.28) 29%,
-      rgba(3, 20, 43, 0.86) 50%,
-      #03172d 100%
+      rgba(3, 13, 35, 0) 0%,
+      rgba(3, 20, 43, 0) 26%,
+      rgba(3, 20, 43, 0.35) 45%,
+      rgba(3, 20, 43, 0.2) 75%,
+      rgba(3, 20, 43, 0.45) 100%
     )
   );
 }
+/* Room for the ball of the Home artwork, in the top quarter of the picture; in landscape (iPad) the picture fills
+   the width, so it moves up and the content starts below the ball. */
 #homeScreen .home-spacer {
-  height: clamp(92px, 22vh, 210px);
+  height: 26vh;
+}
+@media (orientation: landscape) and (min-height: 561px) {
+  #homeScreen {
+    background-position: center 10% !important;
+  }
+  #homeScreen .home-spacer {
+    height: 44vh !important;
+  }
 }
 #homeScreen .home-brand {
   width: min(100%, 540px);
@@ -65,9 +76,9 @@
 }
 .home-menu-card {
   width: 100%;
-  min-height: 70px !important;
+  min-height: 56px !important;
   display: grid !important;
-  grid-template-columns: 46px minmax(0, 1fr) 24px;
+  grid-template-columns: 40px minmax(0, 1fr) 24px;
   align-items: center;
   gap: 12px;
   padding: 11px 14px !important;
@@ -744,7 +755,7 @@
 }
 @media (min-width: 600px) {
   #homeScreen .home-spacer {
-    height: clamp(110px, 20vh, 200px);
+    height: 26vh;
   }
   .match-hub {
     padding: 22px;
@@ -815,12 +826,12 @@
 }
 .home-zone-card {
   width: 100%;
-  min-height: 152px !important;
+  min-height: 92px !important;
   display: grid !important;
-  grid-template-columns: 58px minmax(0, 1fr) 28px;
+  grid-template-columns: 46px minmax(0, 1fr) 24px;
   align-items: center;
-  gap: 14px;
-  padding: 20px 17px !important;
+  gap: 12px;
+  padding: 12px 14px !important;
   border: 2px solid var(--nav-cyan) !important;
   border-radius: 20px !important;
   background: var(--mh-panel, linear-gradient(145deg, rgba(7, 53, 91, 0.98), rgba(3, 28, 54, 0.99))) !important;
@@ -833,15 +844,15 @@
   background: var(--mh-panel, linear-gradient(145deg, rgba(37, 43, 94, 0.98), rgba(13, 29, 62, 0.99))) !important;
 }
 .home-zone-icon {
-  width: 54px;
-  height: 54px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border: 1px solid currentColor;
   border-radius: 16px;
   background: var(--mh-surface, rgba(4, 23, 47, 0.45));
   color: var(--nav-cyan);
-  font-size: 31px;
+  font-size: 25px;
 }
 .home-zone-insights .home-zone-icon {
   color: var(--nav-violet);
@@ -852,7 +863,7 @@
 }
 .home-zone-copy .home-main {
   display: block;
-  font-size: clamp(21px, 6vw, 28px);
+  font-size: clamp(18px, 5vw, 22px);
   font-weight: 950;
   line-height: 1.02;
   letter-spacing: -0.025em;
@@ -867,8 +878,8 @@
 }
 .home-zone-kicker {
   display: inline-block;
-  margin-bottom: 9px;
-  padding: 4px 8px;
+  margin-bottom: 6px;
+  padding: 3px 7px;
   border: 1px solid var(--nav-cyan);
   border-radius: 999px;
   color: var(--nav-cyan);
@@ -882,7 +893,7 @@
 }
 #homeScreen .home-settings {
   margin-top: 2px;
-  min-height: 58px !important;
+  min-height: 52px !important;
   background: var(--mh-surface, rgba(5, 31, 60, 0.88)) !important;
 }
 .navigation-screen,
@@ -1310,7 +1321,7 @@
     grid-column: 1/-1;
   }
   .home-zone-card {
-    min-height: 166px !important;
+    min-height: 100px !important;
   }
 }
 @media (max-width: 359px) {
@@ -1351,7 +1362,7 @@
     height: 20px;
   }
   .home-zone-card {
-    min-height: 105px !important;
+    min-height: 76px !important;
   }
   .home-zones {
     grid-template-columns: 1fr 1fr;

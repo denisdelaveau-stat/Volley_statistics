@@ -28,7 +28,7 @@ def test_home_separates_write_and_read_workspaces_and_keeps_settings():
 
 def test_home_workspace_navigation_and_back_paths(browser):
     page, errors = open_empty(browser)
-    assert "Font_app_ref.jpg" in page.locator("#homeScreen").evaluate("e => getComputedStyle(e).backgroundImage")
+    assert "images/home/home-night.jpg" in page.locator("#homeScreen").evaluate("e => getComputedStyle(e).backgroundImage")
     assert page.locator("#homeTitle").inner_text() == "VolleyLive Insight"
     assert page.locator("#homeScreen .home-main").all_inner_texts() == [
         "SETUP & CAPTURE", "INSIGHTS & VIEWING", "SETTINGS"
