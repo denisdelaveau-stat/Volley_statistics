@@ -2450,7 +2450,8 @@ html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
   height: 100%;
   background: var(--rt-cyan);
 }
-/* Speech recognition test (Settings, UI-CAPTURE-VOICE-17). */
+/* Speech recognition test (Settings, UI-CAPTURE-VOICE-17). Compact enough for an iPhone in portrait with Safari's
+   bars (about 390 × 660): the push-to-talk surface takes the room left. */
 .voice-test[hidden] {
   display: none;
 }
@@ -2460,48 +2461,52 @@ html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
   inset: 0;
   display: grid;
   place-items: center;
-  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+  padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom));
   background: rgba(2, 12, 28, 0.94);
   color: #fff;
 }
 .voice-test-card {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  width: min(620px, 100%);
-  max-height: 100%;
+  gap: 6px;
+  width: min(560px, 100%);
+  height: min(100%, 640px);
   overflow: auto;
-  padding: 16px;
+  padding: 10px 12px;
   border: 2px solid var(--rt-cyan);
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--rt-panel);
 }
 .voice-test-card header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 18px;
+  gap: 8px;
+  font-size: 15px;
 }
 .voice-test-x {
+  flex: none;
   width: 44px;
   height: 44px;
   border: 1px solid var(--rt-cyan);
   border-radius: 10px;
   background: transparent;
   color: #fff;
-  font-size: 18px;
+  font-size: 16px;
 }
 .voice-test-progress,
 .voice-test-say {
   margin: 0;
   color: var(--rt-muted);
+  font-size: 13px;
   font-weight: 800;
   text-align: center;
 }
 .voice-test-progressbar {
-  height: 8px;
+  flex: none;
+  height: 6px;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 3px;
   background: rgba(255, 255, 255, 0.15);
 }
 .voice-test-progressbar i {
@@ -2511,25 +2516,30 @@ html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
 }
 .voice-test-target {
   margin: 0;
-  font-size: clamp(56px, 18vw, 110px);
+  font-size: clamp(40px, 12vw, 72px);
   font-weight: 1000;
   line-height: 1;
   text-align: center;
+  overflow-wrap: anywhere;
 }
 .voice-test-word {
   margin: 0;
-  font-size: 22px;
+  font-size: 17px;
   font-weight: 800;
   text-align: center;
 }
 .voice-test-ptt {
-  min-height: 150px;
-  flex: none;
+  flex: 1 1 auto;
+  min-height: 96px;
+  font-size: clamp(16px, 4.6vw, 22px);
+}
+.voice-test-ptt b {
+  font-size: clamp(32px, 9vw, 48px);
 }
 .voice-test-feedback {
-  min-height: 1.4em;
+  min-height: 1.3em;
   margin: 0;
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 900;
   text-align: center;
 }
@@ -2541,24 +2551,28 @@ html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
 }
 .voice-test-tools {
   display: flex;
+  flex: none;
   justify-content: center;
   gap: 10px;
 }
 .voice-test-tools button {
-  min-height: 48px;
-  padding: 0 18px;
+  min-height: 44px;
+  padding: 0 16px;
   border: 1px solid var(--rt-cyan);
   border-radius: 12px;
   background: transparent;
   color: #fff;
   font-weight: 900;
 }
+.voice-test-summary {
+  font-size: 14px;
+}
 .voice-test-summary ul {
   margin: 0;
-  padding-left: 20px;
+  padding-left: 18px;
 }
 .voice-test-score {
-  font-size: 22px;
+  font-size: 18px;
   font-weight: 900;
   text-align: center;
 }
