@@ -18,6 +18,7 @@
     settleMs: 900,
     timeoutMs: 4000,
     maxRestarts: 20, // runs restarted during one press
+    restartDelayMs: 250, // wait for Safari to release the previous run
     logSize: 200,
   };
   var view = {
@@ -159,15 +160,31 @@
   }
   // One recognition run of a press. Safari (iOS) often ends a run by itself, sometimes at once: while the button is
   // still held, a new run starts and the words of the previous runs are kept (UI-CAPTURE-VOICE-11).
+  // One recogniser for the whole page: Safari (iOS) gives the microphone only to the first SpeechRecognition object
+  // of a page, a new object per press hears nothing (« aborted »). Each run gets a generation number, so a late
+  // event of a previous run is ignored; `active` is true from start() to its end.
+  var shared = null,
+    generation = 0,
+    active = false;
+  function recogniser(R) {
+    if (!shared) {
+      shared = new R();
+      shared.continuous = true;
+      shared.interimResults = true;
+      shared.maxAlternatives = 5;
+    }
+    shared.lang = lang();
+    return shared;
+  }
   function startRun(s, R) {
-    var run = new R();
+    var run = recogniser(R),
+      gen = ++generation;
     rec = run;
-    run.lang = lang();
-    run.continuous = true;
-    run.interimResults = true;
-    run.maxAlternatives = 5;
+    var mine = function () {
+      return session === s && generation === gen;
+    };
     run.onresult = function (event) {
-      if (session !== s || rec !== run) return;
+      if (!mine()) return;
       s.results++;
       var interim = '';
       s.finals = [];
@@ -186,11 +203,12 @@
       update();
     };
     run.onerror = function (event) {
-      if (session !== s || rec !== run) return;
+      if (!mine()) return;
       s.error = event.error || 'service';
     };
     run.onend = function () {
-      if (session !== s || rec !== run) return;
+      active = false;
+      if (!mine()) return;
       // Keep what this run heard (its last interim text counts as final).
       s.prior = s.prior.concat(s.finals);
       if (s.interim) s.prior.push([{ transcript: s.interim, confidence: 0 }]);
@@ -204,6 +222,7 @@
       var fatal = s.error === 'not-allowed' || s.error === 'service-not-allowed' || s.error === 'audio-capture';
       if (!fatal && s.restarts < CONFIG.maxRestarts) {
         s.restarts++;
+        s.error = '';
         try {
           startRun(s, R);
           return;
@@ -213,7 +232,26 @@
       }
       s.ended = true;
     };
+    if (active) {
+      // The previous run has not ended yet (Safari after a stop): stop it, then start again shortly.
+      try {
+        run.abort();
+      } catch (error) {
+        // Already ended.
+      }
+      setTimeout(function () {
+        if (!mine() || s.released) return;
+        try {
+          run.start();
+          active = true;
+        } catch (error) {
+          s.error = 'start';
+        }
+      }, CONFIG.restartDelayMs);
+      return;
+    }
     run.start();
+    active = true;
   }
   function press() {
     var R = Recognition(),

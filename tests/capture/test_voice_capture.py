@@ -6,7 +6,10 @@ from capture_support import open_runtime
 FAKE_RECOGNITION = """
 (() => {
   window.__voiceStarts = 0;
+  window.__voiceInstances = 0;
   class FakeRecognition {
+    // Safari on iOS: only the first recogniser of a page hears; another one ends with « aborted ».
+    constructor() { this.deaf = window.__voiceInstances++ > 0; }
     start() {
       window.__voiceStarts++;
       window.__voiceActive = this;
@@ -19,7 +22,9 @@ FAKE_RECOGNITION = """
     stop() {
       const next = window.__voiceNext;
       setTimeout(() => {
-        if (window.__voiceError) {
+        if (this.deaf) {
+          this.onerror && this.onerror({ error: 'aborted' });
+        } else if (window.__voiceError) {
           this.onerror && this.onerror({ error: window.__voiceError });
         } else if (next && next.length) {
           const result = next.map(a => ({ transcript: a[0], confidence: a[1] }));
@@ -202,5 +207,16 @@ def test_a_run_ended_by_safari_while_held_is_restarted(browser):
     page.dispatch_event("[data-voice-ptt]", "pointerup")
     page.wait_for_timeout(150)
     assert len(events(page)) == 1
+    assert errors == []
+    page.close()
+
+
+def test_one_recogniser_serves_every_press(browser):
+    page, errors = open_speech(browser)
+    for text in ("3 attaque point", "A service faute", "3 service continue"):
+        say(page, [text, 0.95])
+        page.wait_for_timeout(350)
+    assert len(events(page)) == 3
+    assert page.evaluate("window.__voiceInstances") == 1
     assert errors == []
     page.close()
