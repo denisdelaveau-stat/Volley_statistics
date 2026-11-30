@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-ARCH` |
 | Status | Current |
-| Version | 1.11 |
+| Version | 1.12 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `index.html`, `spectator.html`, `js/`, `statistics/adapter.js`, `eslint.config.js` (global namespaces) |
@@ -34,7 +34,7 @@ and the rules every module follows. A developer reads this first.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `SYS-ARCH-01` | The application is static files (HTML, CSS, classic JavaScript) with no build step and no runtime dependency; it runs from a web server or from `file://`. Node.js is only used by the development tooling. | Product decision |
+| `SYS-ARCH-01` | The application is static files (HTML, CSS, classic JavaScript) with no build step and no runtime dependency, except the speech engine of the SPEECH capture: `vendor/vosk/vosk.js` (vosk-browser 0.0.8, Apache 2.0, unmodified) and `models/vosk-model-small-fr-0.22.tar.gz`, served with the app and loaded only when SPEECH is used (UI-CAPTURE-VOICE); it runs from a web server or from `file://` (SPEECH needs a web server: microphone and cache). Node.js is only used by the development tooling. | Product decision |
 | `SYS-ARCH-02` | It has two pages: `index.html` (Home, navigation, Team Management, New Match wizard, capture, Match Hub, Match Library, reports, Coach View) and `spectator.html` (Spectator View). | Product decision |
 | `SYS-ARCH-03` | Each page loads its scripts in a fixed order (section 7.1); a module only uses at load time the namespaces of the modules loaded before it. A call to a module loaded later goes through a deferred wrapper. | Classic scripts |
 | `SYS-ARCH-04` | Every global namespace is declared in `eslint.config.js`; ESLint (`no-undef`, zero warnings) rejects any other global. | Maintainability |
@@ -146,3 +146,4 @@ parsed (SYS-I18N). Accessibility rules are specified per screen (UI-*) and globa
 | 1.9 | 2026-11-29 | Load order and globals: `js/report-model.js`, `js/report-html.js`, `js/report.js` (UI-REPORTS-GENERATION). |
 | 1.10 | 2026-11-30 | Load order: `js/gamepad-input.js`, `js/voice-command.js`, `js/voice-capture.js` after `runtime-input.js` (UI-CAPTURE-VOICE). |
 | 1.11 | 2026-11-30 | Load order: `js/voice-engine.js`; third-party code in `vendor/`, the speech model in `models/`. |
+| 1.12 | 2026-11-30 | `-01`: the speech engine in `vendor/` and its model in `models/` are the only third-party code, loaded on demand. |
