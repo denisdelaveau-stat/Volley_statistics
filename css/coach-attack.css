@@ -558,7 +558,7 @@
 .at-tokens .none {
   background: color-mix(in srgb, var(--coach-muted) 55%, transparent);
 }
-html[data-theme='cement'] .at-tokens li:not(.inplay):not(.none) {
+html[data-tone='light'] .at-tokens li:not(.inplay):not(.none) {
   color: #fff;
 }
 .at-info {

@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.7 |
+| Version | 1.8 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
@@ -75,7 +75,7 @@ the active match (Capture v1). Nothing is sent to a server.
 | `spectatorArchive` = `volleySpectator.archive.v1`, `spectatorArchiveName` = `volleySpectator.archiveName.v1` | local | Match Library | Document shown by the Spectator View and its name |
 | `spectatorTimelineOrder` = `volleySpectator.timeline.order`, `spectatorTimelineWindow` = `volleySpectator.timeline.window` | local | Spectator View | Timeline order and number of rallies shown |
 | `language` = `volleyLive.language.v1` | local | Settings | `fr` or `en` (SYS-I18N) |
-| `theme` = `volleyLive.theme.v1` | local | Settings | `night`, `carbon` or `cement`; any other value means `night` (SYS-DESIGN-09) |
+| `theme` = `volleyLive.theme.v1` | local | Settings | `night`, `carbon`, `light` or `intense`; a stored `cement` / `ciment` is migrated to `light`; any other value means `night` (SYS-DESIGN-09, -10) |
 | `spectatorSound` = `volleylive.spectator.soundEnabled` | local | Spectator View | `true` / `false`: SOUND ON/OFF of the timeline effects, default ON (UI-SPECTATOR-TIMELINE-20) |
 
 ### 6.2 Match object (Capture v1)
@@ -156,3 +156,4 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.5 | 2026-11-29 | Adds the `coachViewProfile` key (`volleyLive.coachView.v1`). |
 | 1.6 | 2026-11-29 | Adds the `coachProfiles` and `coachSession` keys; `coachViewProfile` is migrated into a profile then removed. |
 | 1.7 | 2026-11-29 | Adds the `coachInsightsLog` key (UI-COACH-INSIGHTS-ADVANCED). |
+| 1.8 | 2026-11-30 | `theme`: values `light` (formerly `cement`) and `intense`. |

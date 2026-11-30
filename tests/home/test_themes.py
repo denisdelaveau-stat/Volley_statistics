@@ -29,7 +29,7 @@ def test_theme_is_chosen_in_settings_stored_and_applied_on_load(browser):
     page, errors = open_home(browser)
     assert theme_attribute(page) is None
     page.locator("#homeSettings").click()
-    assert page.locator('[data-setting-theme]').count() == 3
+    assert page.locator('[data-setting-theme]').count() == 4
     assert page.locator('[data-setting-theme="night"]').get_attribute("aria-pressed") == "true"
 
     page.locator('[data-setting-theme="carbon"]').click()
@@ -43,7 +43,7 @@ def test_theme_is_chosen_in_settings_stored_and_applied_on_load(browser):
     page.reload()
     page.wait_for_timeout(150)
     assert theme_attribute(page) == "carbon"
-    assert page.locator(".home-brand h1 span").evaluate("e => getComputedStyle(e).color") == "rgb(200, 169, 106)"
+    assert page.locator(".home-brand h1 span").evaluate("e => getComputedStyle(e).color") == "rgb(243, 220, 160)"
 
     page.locator("#homeSettings").click()
     page.locator('[data-setting-theme="night"]').click()
@@ -58,7 +58,7 @@ def test_themes_restyle_the_capture_screen_and_keep_role_meaning(browser):
     expected = {
         # theme: (opposite player key background, active mode tab background)
         "carbon": ("rgb(23, 35, 49)", "rgb(200, 169, 106)"),
-        "cement": ("rgb(183, 214, 242)", "rgb(31, 79, 209)"),
+        "light": ("rgb(183, 214, 242)", "rgb(31, 79, 209)"),
     }
     for theme, (opposite_key, active_tab) in expected.items():
         page, errors = open_runtime(browser, "SPEED", {"width": 390, "height": 844})
@@ -95,7 +95,7 @@ def test_themes_restyle_the_coach_view_and_night_keeps_its_colours(browser):
         # theme: (page background, active tab background, LIVE COURT good card border)
         "night": ("rgb(3, 26, 51)", None, "rgb(36, 239, 158)"),
         "carbon": ("rgb(10, 11, 13)", "rgb(200, 169, 106)", "rgb(76, 195, 138)"),
-        "cement": ("rgb(221, 225, 230)", "rgb(31, 79, 209)", "rgb(23, 118, 63)"),
+        "light": ("rgb(221, 225, 230)", "rgb(31, 79, 209)", "rgb(23, 118, 63)"),
     }
     for theme, (background, active_tab, good_border) in expected.items():
         page = browser.new_page(viewport={"width": 1180, "height": 820})
@@ -142,7 +142,7 @@ def test_themes_restyle_setup_insights_match_hub_and_library(browser):
     expected = {
         # theme: (panel background of Analyse & consultation, active library filter background, its text colour)
         "carbon": ("rgb(20, 22, 26)", "rgb(200, 169, 106)", "rgb(21, 18, 11)"),
-        "cement": ("rgb(236, 239, 242)", "rgb(31, 79, 209)", "rgb(255, 255, 255)"),
+        "light": ("rgb(236, 239, 242)", "rgb(31, 79, 209)", "rgb(255, 255, 255)"),
     }
     for theme, (panel, active_filter, active_ink) in expected.items():
         page, errors = open_home(browser)
@@ -180,7 +180,7 @@ def test_library_title_and_import_button_do_not_overlap_on_iphone_13(browser):
 
 
 def test_themes_restyle_team_management(browser):
-    expected = {"carbon": ("rgb(10, 11, 13)", "rgb(200, 169, 106)"), "cement": ("rgb(221, 225, 230)", "rgb(31, 79, 209)")}
+    expected = {"carbon": ("rgb(10, 11, 13)", "rgb(200, 169, 106)"), "light": ("rgb(221, 225, 230)", "rgb(31, 79, 209)")}
     for theme, (background, new_card) in expected.items():
         page, errors = open_home(browser)
         page.evaluate(f"localStorage.setItem('{THEME_KEY}', JSON.stringify('{theme}'))")
@@ -198,7 +198,7 @@ def test_spectator_page_follows_the_stored_theme(browser):
     for theme, page_background, bar in (
         ("night", None, "#0A1628"),
         ("carbon", "rgb(10, 11, 13)", "#0a0b0d"),
-        ("cement", "rgb(221, 225, 230)", "#dde1e6"),
+        ("light", "rgb(221, 225, 230)", "#dde1e6"),
     ):
         page = browser.new_page(viewport={"width": 390, "height": 844})
         errors = []
@@ -221,7 +221,7 @@ def test_spectator_page_follows_the_stored_theme(browser):
 
 
 def test_themes_restyle_the_new_match_wizard(browser):
-    expected = {"carbon": ("rgb(10, 11, 13)", "rgb(200, 169, 106)"), "cement": ("rgb(221, 225, 230)", "rgb(31, 79, 209)")}
+    expected = {"carbon": ("rgb(10, 11, 13)", "rgb(200, 169, 106)"), "light": ("rgb(221, 225, 230)", "rgb(31, 79, 209)")}
     for theme, (background, active_step) in expected.items():
         page, errors = open_home(browser)
         page.evaluate(
@@ -244,3 +244,38 @@ def test_themes_restyle_the_new_match_wizard(browser):
         assert name != card
         assert errors == []
         page.close()
+
+
+def test_intense_theme_and_migration_of_ciment(browser):
+    page, errors = open_home(browser)
+    page.locator("#homeSettings").click()
+    labels = page.locator("[data-setting-theme] strong, [data-setting-theme] b").all_inner_texts() or page.locator(
+        "[data-setting-theme]"
+    ).all_inner_texts()
+    text = " ".join(labels)
+    for name in ("NUIT", "CARBONE", "CLAIR", "INTENSE"):
+        assert name in text
+    assert "CIMENT" not in page.locator("#settingsScreen").inner_text()
+    page.locator('[data-setting-theme="intense"]').click()
+    assert theme_attribute(page) == "intense"
+    assert page.evaluate("document.documentElement.getAttribute('data-tone')") == "light"
+    assert page.locator("#settingsScreen").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(255, 255, 255)"
+    chosen = page.locator('[data-setting-theme="intense"]')
+    assert chosen.evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(0, 0, 0)"
+    assert chosen.evaluate("e => getComputedStyle(e).color") == "rgb(255, 255, 255)"
+    assert page.locator('meta[name="theme-color"]').get_attribute("content") == "#ffffff"
+    # Four buttons on one row from 720 px, 2 x 2 below.
+    tops = page.locator("[data-setting-theme]").evaluate_all("l => l.map(e => Math.round(e.getBoundingClientRect().top))")
+    assert len(set(tops)) == 2
+    page.set_viewport_size({"width": 820, "height": 1180})
+    tops = page.locator("[data-setting-theme]").evaluate_all("l => l.map(e => Math.round(e.getBoundingClientRect().top))")
+    assert len(set(tops)) == 1
+    # A stored « ciment » (or the former id « cement ») becomes CLAIR, saved back.
+    for legacy in ("ciment", "cement"):
+        page.evaluate(f"localStorage.setItem('{THEME_KEY}', JSON.stringify('{legacy}'))")
+        page.reload()
+        page.wait_for_timeout(150)
+        assert theme_attribute(page) == "light"
+        assert page.evaluate(f"JSON.parse(localStorage.getItem('{THEME_KEY}'))") == "light"
+    assert errors == []
+    page.close()

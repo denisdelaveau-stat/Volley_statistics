@@ -1,11 +1,11 @@
 /* Volley Live Capture v1.28.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-live-capture-v1.28.0-b168';
+var CACHE = 'volley-live-capture-v1.28.0-b176';
 var ASSETS = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'Font_app_ref.jpg',
+  'images/home/home-night.jpg',
   'runtime-input.css',
   'runtime-input.js',
   'js/gamepad-input.js',
@@ -95,7 +95,13 @@ self.addEventListener('install', function (e) {
     caches
       .open(CACHE)
       .then(function (c) {
-        return c.addAll(ASSETS);
+        // Bypass the browser HTTP cache (GitHub Pages lets it keep a file 10 minutes): a new version must never be
+        // installed with the stylesheets or scripts of the previous one.
+        return c.addAll(
+          ASSETS.map(function (url) {
+            return new Request(url, { cache: 'reload' });
+          })
+        );
       })
       .then(function () {
         return self.skipWaiting();

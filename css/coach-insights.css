@@ -83,7 +83,7 @@
 .ci-badge.opportunity {
   background: var(--coach-green);
 }
-html[data-theme='cement'] .ci-badge {
+html[data-tone='light'] .ci-badge {
   color: #fff;
 }
 .ci-meta {

@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.4 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-28 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
@@ -31,10 +31,10 @@ it, the navigation between screens, and Settings.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-HOME-01` | Home shows the brand « VolleyLive Insight » and « Saisir une fois. Utiliser partout. », a write card « ACCÈS EN ÉCRITURE · PRÉPARATION & SAISIE », a read card « LECTURE SEULE · ANALYSE & CONSULTATION », the « RÉGLAGES » card (« FORMAT DE MATCH · LANGUE ») and the build label « `<branch>` · build `<n>` », stamped at each commit by `tools/stamp_build.py` (`n` = commits of the branch, merged commits included). | Product |
+| `UI-HOME-01` | Home shows, over the official gym artwork shown whole and untouched in every theme (`images/home/home-night.jpg`; portrait: full width, centred vertically between two blue bands of the roof colour, the brand centred just above the net, the cards at the bottom; landscape: full height on the left, the brand and the cards on the right; the brand stays light, only the cards follow the theme), the brand « VolleyLive Insight », a compact write card « ACCÈS EN ÉCRITURE · PRÉPARATION & SAISIE », a compact read card « LECTURE SEULE · ANALYSE & CONSULTATION », the « RÉGLAGES » card — without tagline or explanation lines under the titles — and the build label « `<branch>` · build `<n>` », stamped at each commit by `tools/stamp_build.py` (`n` = commits of the branch, merged commits included). | Product |
 | `UI-HOME-02` | PRÉPARATION & SAISIE offers, in this order, « SAISIE DE MATCH » (UI-HUB) and « GESTION DES ÉQUIPES » (UI-TEAMS), and reminds that score, service, rotation and events can only be changed in Match Capture. | SYS-ARCH-07 |
 | `UI-HOME-03` | ANALYSE & CONSULTATION offers, in this order, « BIBLIOTHÈQUE DE MATCHS », « VUE COACH », « VUE SPECTATEUR » and « RAPPORTS DE MATCH », and reminds that nothing can be changed from these views. Coach View, Spectator View and reports are always reached through a match chosen in the Match Library. | SYS-ARCH-07 |
-| `UI-HOME-04` | In the Nuit theme, write navigation is cyan and read navigation violet; in Carbone and Ciment, the write card carries the theme accent and the read card stays neutral (SYS-DESIGN-09). Red, green and yellow are not used for navigation. | SYS-DESIGN |
+| `UI-HOME-04` | In the Nuit theme, write navigation is cyan and read navigation violet; in Carbone, Clair and Intense, the write card carries the theme accent and the read card stays neutral (SYS-DESIGN-09). Red, green and yellow are not used for navigation. | SYS-DESIGN |
 | `UI-HOME-05` | No Advanced Statistics entry or route exists (removed in v1.25.0). | Product decision |
 
 ### 4.2 Navigation
@@ -52,7 +52,7 @@ it, the navigation between screens, and Settings.
 | `UI-HOME-09` | « Réglages » sets the default match format: « 2 SETS GAGNANTS » (best of 3, third set to 15) or « 3 SETS GAGNANTS » (best of 5, fifth set to 15); it applies to new matches. | DOM-MATCH-05 |
 | `UI-HOME-10` | « Réglages » sets the language, Français or English (SYS-I18N-02). | SYS-I18N |
 | `UI-HOME-11` | « ENREGISTRER » saves and shows « Réglages enregistrés. » (and reloads when the language changed); « ← ACCUEIL » returns without saving. The capture input modes are not set here (UI-CAPTURE-11). | Product |
-| `UI-HOME-12` | « Thème » offers « NUIT » (default), « CARBONE » and « CIMENT » (SYS-DESIGN-09); the chosen theme applies at once, is stored on the device and is restored before the page is painted. | SYS-DESIGN-09 |
+| `UI-HOME-12` | « Thème » offers « NUIT » (default), « CARBONE », « CLAIR » and « INTENSE » (EN: NIGHT, CARBON, LIGHT, INTENSE) with their subtitles (« bleu nuit · cyan », « noir · graphite · champagne », « gris · cobalt », « blanc · noir · contraste max »), four on one row from 720 px, two by two below (SYS-DESIGN-09, -10); the chosen theme applies at once, is stored on the device and is restored before the page is painted; a stored « ciment » becomes « CLAIR ». | SYS-DESIGN-09 |
 | `UI-HOME-13` | « Manette » opens the gamepad setup: the VALIDATE, BACK and UNDO bindings (learned by pressing a controller button) and haptics; the controller drives FOCUS only (UI-CAPTURE-21). The capture screen has no setup button of its own. | UI-CAPTURE-11 |
 | `UI-HOME-14` | « Orientation conseillée pour la saisie » recognises the device from its screen size (or names the closest known one) and shows, for each input mode, the smallest input-button size in portrait and in landscape and the advised orientation (bigger buttons; « Indifférent » below 4 px of difference); « Voir tous les appareils » shows the full matrix. Data: `js/orientation-matrix.js`, generated by `tools/orientation_matrix.py`. | UI-CAPTURE |
 
@@ -92,7 +92,7 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | `UI-HOME-08` | `tests/home/test_home.py::test_match_capture_continue_summary_uses_current_official_match` |
 | `UI-HOME-09` | `tests/setup/test_rotation_setup.py::test_settings_and_new_match_sequence` |
 | `UI-HOME-10`, `-11` | `tests/shared/test_i18n.py::test_french_by_default_and_english_from_settings`; `tests/capture/test_runtime_input.py::test_settings_screen_does_not_offer_runtime_mode` |
-| `UI-HOME-12` | `tests/home/test_themes.py::test_theme_is_chosen_in_settings_stored_and_applied_on_load`, `::test_unknown_stored_theme_falls_back_to_night`; `tests/unit/themes.test.js` |
+| `UI-HOME-12` | `tests/home/test_themes.py::test_theme_is_chosen_in_settings_stored_and_applied_on_load`, `::test_unknown_stored_theme_falls_back_to_night`, `::test_intense_theme_and_migration_of_ciment`; `tests/unit/themes.test.js` |
 | `UI-HOME-13` | `tests/capture/test_runtime_input.py::test_gamepad_setup_is_opened_from_settings_not_from_capture` |
 | `UI-HOME-14` | `tests/capture/test_runtime_input.py::test_settings_recommends_an_orientation_for_the_detected_device`; `tests/unit/orientation-advice.test.js` |
 
@@ -103,3 +103,5 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.0 | 2026-11-28 | First version; replaces `docs/VolleyLive_Navigation_Home_Specification.md` (texts now quoted in French, language setting added). |
 | 1.1 | 2026-11-28 | Settings adds the theme (UI-HOME-12), the gamepad setup (-13) and the recommended capture orientation (-14); Home shows the branch and build label; navigation colours per theme (-04). |
 | 1.2 | 2026-11-28 | The gamepad setup keeps the VALIDATE, BACK and UNDO bindings and haptics (UI-HOME-13). |
+| 1.3 | 2026-11-30 | Theme « CIMENT » renamed « CLAIR »; fourth theme « INTENSE »; 2 × 2 layout below 720 px (UI-HOME-12). |
+| 1.4 | 2026-11-30 | Home: the official gym artwork in every theme, cards in the colours of the theme, smaller cards, no tagline and no lines under the card titles (UI-HOME-01). |

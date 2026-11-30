@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-PWA` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-27 |
 | Source of truth | `sw.js`, `manifest.webmanifest`, `js/index-pwa.js`, `icons/`, `VERSION`, `tools/bump_version.py` |
@@ -32,7 +32,7 @@ how an installed copy receives a new version.
 | `SYS-PWA-01` | Served over HTTPS (or `localhost`), the application registers a service worker (`sw.js`) that stores the app shell in a cache named `volley-live-capture-v<VERSION>`. Opened from `file://`, it runs without service worker. | Offline use |
 | `SYS-PWA-02` | The app shell list contains every page, script, stylesheet, icon and reference file the application loads; a new file is added to `ASSETS` in the same change. | Offline use |
 | `SYS-PWA-03` | Once cached, every GET request is answered from the cache first, then from the network; a successful same-origin answer is added to the cache; without network, a page request falls back to `index.html`. | Offline use |
-| `SYS-PWA-04` | A release changes `VERSION` (`tools/bump_version.py`), hence the cache name; on activation the new service worker deletes every older cache and takes control of the open pages (`skipWaiting`, `clients.claim`). Between two releases, a changed `sw.js` reinstalls and refreshes the files of `ASSETS` in the same cache. | Updates |
+| `SYS-PWA-04` | A release changes `VERSION` (`tools/bump_version.py`), hence the cache name; on activation the new service worker deletes every older cache and takes control of the open pages (`skipWaiting`, `clients.claim`). Between two releases, a changed `sw.js` reinstalls and refreshes the files of `ASSETS` in the same cache. The install reads every file from the server, bypassing the browser HTTP cache (`cache: "reload"`), so a new version is never installed with files of the previous one. | Updates |
 | `SYS-PWA-05` | The manifest declares the name « Volley Live Capture », short name « Volley Live », start URL `./index.html`, standalone display, any orientation, theme and background `#071a34`, and the 192 and 512 px icons. | Installability |
 | `SYS-PWA-06` | Icons are square, opaque and borderless; the Home-screen artwork (`apple-touch-icon.png` and the manifest icons) comes from the supplied master. | SYS-DESIGN |
 | `SYS-PWA-07` | On iPhone and iPad, when the application is not installed, the Home screen shows how to add it to the Home screen. | iOS has no install prompt |
@@ -74,3 +74,4 @@ The install hint is a Home-screen text translated like the others (`home.install
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-27 | First version; replaces `docs/IOS_IMPLEMENTATION_SPEC.md` and `docs/INSTALL_IPHONE.md` (v1.6.10) and the service worker notes of `docs/IMPLEMENTATION_SPEC.md`. |
+| 1.1 | 2026-11-30 | `-04`: the install bypasses the browser HTTP cache. |
