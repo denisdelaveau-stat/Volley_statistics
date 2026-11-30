@@ -18,7 +18,7 @@
     settleMs: 900,
     timeoutMs: 4000,
     maxRestarts: 20, // runs restarted during one press
-    restartDelayMs: 250, // wait for Safari to release the previous run
+    endWaitMs: 1000, // longest wait for the previous run to end before a new one starts
     logSize: 200,
   };
   var view = {
@@ -158,30 +158,45 @@
       Object.assign({ message: errorMessage(code, extra && extra.playerNumber), pending: null, detail: '' }, extra)
     );
   }
-  // One recognition run of a press. Safari (iOS) often ends a run by itself, sometimes at once: while the button is
-  // still held, a new run starts and the words of the previous runs are kept (UI-CAPTURE-VOICE-11).
-  // One recogniser for the whole page: Safari (iOS) gives the microphone only to the first SpeechRecognition object
-  // of a page, a new object per press hears nothing (« aborted »). Each run gets a generation number, so a late
-  // event of a previous run is ignored; `active` is true from start() to its end.
-  var shared = null,
-    generation = 0,
-    active = false;
-  function recogniser(R) {
-    if (!shared) {
-      shared = new R();
-      shared.continuous = true;
-      shared.interimResults = true;
-      shared.maxAlternatives = 5;
-    }
-    shared.lang = lang();
-    return shared;
-  }
+  // One recognition run of a press, short (continuous off): Safari on iOS hears nothing after a first continuous run,
+  // so each run ends with its phrase and, while the button is still held, a new one starts; the words of the previous
+  // runs are kept (UI-CAPTURE-VOICE-11). A run never starts before the previous one has ended: `current` is the
+  // recogniser running, if any; a run of an older press is aborted and waited for (at most endWaitMs).
+  var current = null;
   function startRun(s, R) {
-    var run = recogniser(R),
-      gen = ++generation;
+    if (current) {
+      var old = current;
+      try {
+        old.abort();
+      } catch (error) {
+        // Already ended.
+      }
+      var waited = Date.now();
+      setTimeout(function wait() {
+        if (session !== s || s.released) return;
+        if (current === old && Date.now() - waited < CONFIG.endWaitMs) {
+          setTimeout(wait, 50);
+          return;
+        }
+        current = null;
+        s.waitedMs += Date.now() - waited;
+        try {
+          startRun(s, R);
+        } catch (error) {
+          s.error = 'start';
+        }
+      }, 50);
+      return;
+    }
+    var run = new R();
     rec = run;
+    current = run;
+    run.lang = lang();
+    run.continuous = false;
+    run.interimResults = true;
+    run.maxAlternatives = 5;
     var mine = function () {
-      return session === s && generation === gen;
+      return session === s && rec === run;
     };
     run.onresult = function (event) {
       if (!mine()) return;
@@ -207,7 +222,7 @@
       s.error = event.error || 'service';
     };
     run.onend = function () {
-      active = false;
+      if (current === run) current = null;
       if (!mine()) return;
       // Keep what this run heard (its last interim text counts as final).
       s.prior = s.prior.concat(s.finals);
@@ -232,26 +247,7 @@
       }
       s.ended = true;
     };
-    if (active) {
-      // The previous run has not ended yet (Safari after a stop): stop it, then start again shortly.
-      try {
-        run.abort();
-      } catch (error) {
-        // Already ended.
-      }
-      setTimeout(function () {
-        if (!mine() || s.released) return;
-        try {
-          run.start();
-          active = true;
-        } catch (error) {
-          s.error = 'start';
-        }
-      }, CONFIG.restartDelayMs);
-      return;
-    }
     run.start();
-    active = true;
   }
   function press() {
     var R = Recognition(),
@@ -272,6 +268,7 @@
       error: '',
       results: 0,
       restarts: 0,
+      waitedMs: 0,
     };
     session = s;
     try {
@@ -327,7 +324,7 @@
   }
   // Diagnostic shown with « AUCUNE COMMANDE ENTENDUE »: results received, restarts, last error of the browser.
   function diagnostic(s) {
-    return t('voice.diagnostic', { results: s.results, restarts: s.restarts, error: s.error || '—' });
+    return t('voice.diagnostic', { results: s.results, restarts: s.restarts, error: s.error || '—', wait: s.waitedMs });
   }
   // Pointer cancelled (another gesture took over): no event, back to idle (UI-CAPTURE-VOICE-02).
   function cancel() {

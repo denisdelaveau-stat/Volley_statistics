@@ -7,16 +7,27 @@ FAKE_RECOGNITION = """
 (() => {
   window.__voiceStarts = 0;
   window.__voiceInstances = 0;
+  window.__voiceRunning = null;
+  // Safari on iOS, as observed: after a continuous run, or when a run starts while another one has not ended, the
+  // recogniser hears nothing and ends with « aborted ».
+  window.__voiceContinuousUsed = false;
   class FakeRecognition {
-    // Safari on iOS: only the first recogniser of a page hears; another one ends with « aborted ».
-    constructor() { this.deaf = window.__voiceInstances++ > 0; }
+    constructor() { window.__voiceInstances++; }
+    finish() {
+      if (window.__voiceRunning === this) window.__voiceRunning = null;
+      window.__voiceActive = null;
+      this.onend && this.onend();
+    }
     start() {
       window.__voiceStarts++;
+      this.deaf = window.__voiceContinuousUsed || (window.__voiceRunning && window.__voiceRunning !== this);
+      if (this.continuous) window.__voiceContinuousUsed = true;
+      window.__voiceRunning = this;
       window.__voiceActive = this;
-      // Safari on iOS: a run may end by itself at once, while the button is still held.
+      // A run may end by itself at once, while the button is still held.
       if (window.__voiceEndAtStart > 0) {
         window.__voiceEndAtStart--;
-        setTimeout(() => { if (window.__voiceActive === this) { window.__voiceActive = null; this.onend && this.onend(); } }, 5);
+        setTimeout(() => this.finish(), 5);
       }
     }
     stop() {
@@ -31,12 +42,12 @@ FAKE_RECOGNITION = """
           result.isFinal = !window.__voiceNoEnd;
           this.onresult && this.onresult({ results: [result] });
         }
-        window.__voiceActive = null;
         // Safari on iOS: sometimes no end after stop().
-        if (!window.__voiceNoEnd) this.onend && this.onend();
+        if (window.__voiceNoEnd) { window.__voiceActive = null; return; }
+        this.finish();
       }, 20);
     }
-    abort() { window.__voiceActive = null; setTimeout(() => this.onend && this.onend(), 0); }
+    abort() { setTimeout(() => this.finish(), 0); }
   }
   window.SpeechRecognition = FakeRecognition;
   window.webkitSpeechRecognition = FakeRecognition;
@@ -211,12 +222,12 @@ def test_a_run_ended_by_safari_while_held_is_restarted(browser):
     page.close()
 
 
-def test_one_recogniser_serves_every_press(browser):
+def test_every_press_hears_with_short_runs_that_never_overlap(browser):
     page, errors = open_speech(browser)
     for text in ("3 attaque point", "A service faute", "3 service continue"):
         say(page, [text, 0.95])
         page.wait_for_timeout(350)
     assert len(events(page)) == 3
-    assert page.evaluate("window.__voiceInstances") == 1
+    assert page.evaluate("window.__voiceContinuousUsed") is False
     assert errors == []
     page.close()
