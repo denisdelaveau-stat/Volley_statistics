@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SYNC` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 1.4.1 |
+| Version | 1.4.2 |
 | Applies to | Target architecture after VolleyLive v1.28.0; reference document schema `volley-live` 2.1.0 |
 | Last review | 2026-11-29 |
 | Source of truth | None yet. The application as built is described by SYS-ARCH, SYS-DATA and SYS-JSON. |
@@ -358,14 +358,14 @@ Origin-specific requirements:
     "phaseAtStart": "RECEPTION",
     "setterRotationAtStart": "P2",
     "lineupVersionId": "lineup-v7",
-    "inputMode": "SPEED"
+    "inputMode": "FLOW"
   }
 }
 ```
 
 The action requires `eventId`, `matchId`, `setId`, `rallyId`, `actionOrder`, `teamId`, `actionType`, `evaluation`, `scoreBefore`, `scoreAfter`, `phaseAtStart`, `setterRotationAtStart`, and `lineupVersionId`. `playerId` is required for an action attributed to a player and is `null` for a generic opponent action.
 
-Field names are those of the rally in document schema 2.1 (SYS-JSON-10); `phaseAtStart` is seen from our team. `inputMode` takes the stored values of the capture (SYS-DATA 6.3): `FOCUS`, `SPEED` (shown as BOARD) and `FLOW` (shown as CARDS).
+Field names are those of the rally in document schema 2.1 (SYS-JSON-10); `phaseAtStart` is seen from our team. `inputMode` takes the stored values of the capture (SYS-DATA 6.3): `FOCUS`, `FLOW` (shown as POKER), `GAMEPAD` and `SPEECH` (voice, UI-CAPTURE-VOICE); events recorded before BOARD was removed may hold `SPEED`.
 
 #### S4.7 Rally, lineup, rotation, and correction
 
@@ -585,7 +585,7 @@ Both paths converge before projection:
 
 ```mermaid
 flowchart LR
-    M[VolleyLive manual capture<br/>FOCUS · BOARD · CARDS · Gamepad]
+    M[VolleyLive manual capture<br/>FOCUS · POKER · GAMEPAD · SPEECH]
     P[Live data provider<br/>DataVolley · Hudl VolleyMetrics]
     LM[Local Match Engine<br/>Outbox]
     CV[Server-side provider conversion]
@@ -618,15 +618,17 @@ Rules:
 
 #### S5.1 Tablet/manual capture
 
-The input controller collects actor, action, and result; supports FOCUS, BOARD (`SPEED`), and CARDS (`FLOW`) without changing the domain contract; validates a local command; asks the match engine for score impact; atomically persists event, local projection, and outbox; and displays the result without waiting for the network.
+The input controller collects actor, action, and result; supports FOCUS, POKER (`FLOW`), GAMEPAD and SPEECH (voice) without changing the domain contract; validates a local command; asks the match engine for score impact; atomically persists event, local projection, and outbox; and displays the result without waiting for the network.
 
 Standard capture SHOULD remain possible in three taps. A double tap on the result MUST create only one `eventId`.
 
 - **FOCUS:** sequential actor/action/result screens.
-- **BOARD** (stored value `SPEED`): permanent court with contextual commands.
-- **CARDS** (stored value `FLOW`): actor, action, and result visible together.
+- **POKER** (stored value `FLOW`): actor, action, and result visible together.
+- **GAMEPAD:** touch wheels (players, actions) and the three results.
+- **SPEECH:** push-to-talk « number · action · result », recognised on the device (UI-CAPTURE-VOICE); same command
+  and transaction as a tap, with `inputSource: voice`.
 
-The modes, the authors offered and the double-tap guard are specified by UI-CAPTURE-02 to -04 and SYS-DATA-05; this section adds only the transaction and the outbox.
+The modes, the authors offered and the double-tap guard are specified by UI-CAPTURE-02 to -04, UI-CAPTURE-VOICE and SYS-DATA-05; this section adds only the transaction and the outbox.
 
 #### S5.2 Gamepad
 
@@ -1722,6 +1724,7 @@ A VolleyLive data feature is complete only when:
 | 1.3.0 | 2026-11-28 | Review and alignment with `docs/specs/` and the other `TO_DO/` specifications: identity table, enumerations and field names, envelope version, Match Summary contract, gamepad debounce, one writer per match, NA display, FIVB and spec references, decisions 16 to 20, Appendices F and G. Replaces the French version 1.0.0. |
 | 1.4.0 | 2026-11-28 | Owner decisions 17 to 20 recorded (network use, undo as `EVENT_VOIDED`, TypeScript with a build step, IndexedDB migration). New §S6.4 Offline mode, with a manual « Travailler hors ligne » setting; offline tests and acceptance criterion. |
 | 1.4.1 | 2026-11-29 | Regrouped under the ten sections of the spec template as `TO_DO/SYS-SYNC.md` (content unchanged, cited §S*n*); acceptance criteria and principles numbered `SYS-SYNC-01` to `-36`; related drafts renamed (SYS-SHARE, SYS-SUMMARY, UI-REPORTS-SEASON, UI-REPORTS-GENERATION, UI-COACH-INSIGHTS-ADVANCED, UI-COACH-PROFILES). |
+| 1.4.2 | 2026-11-30 | Capture modes brought up to date: FOCUS, POKER (`FLOW`), GAMEPAD, SPEECH (UI-CAPTURE 1.12, UI-CAPTURE-VOICE); BOARD (`SPEED`) removed. |
 
 ### Appendix D — Consolidated design references
 
@@ -1761,7 +1764,7 @@ requirement, and the implementing commit updates that spec.
 | SYS-DATA-02 to -04: localStorage keys, three keys for the active match | §S6.1 (IndexedDB stores, outbox) | Changes (decision 20, decided) |
 | SYS-DATA-05, UI-CAPTURE-12: only the last event can be deleted | §S4.7, §S7.2 (undo emits `EVENT_VOIDED`) | Changes (decision 18, decided) |
 | SYS-DATA-05: a double tap creates one event | §S5.1 (one `eventId`) | Aligned |
-| SYS-DATA 6.3: `inputMode` `FOCUS`, `SPEED`, `FLOW` | §S4.6, §S5.1 | Aligned (was `SPEED_PLUS`) |
+| SYS-DATA 6.3: `inputMode` `FOCUS`, `FLOW`, `GAMEPAD`, `SPEECH` (former `SPEED`) | §S4.6, §S5.1 | Aligned (BOARD / `SPEED` removed, UI-CAPTURE 1.12) |
 | SYS-JSON-02: readers accept every 2.x document | §S4.4 (envelope 3.0.0) | Aligned: the envelope gets its own major version, the document stays 2.1 |
 | SYS-JSON-04: `sequenceNumber` orders the journal | §S12.5 (`serverSequence`) | Aligned through F.2 |
 | SYS-JSON-05: stable opaque identifiers | §S4.2 | Aligned |
