@@ -101,4 +101,4 @@ at run time).
 | 1.0 | 2026-11-29 | Draft split from UI-COACH-CONFIG 2.1 (requirements -12 to -20, -23, -25 of the configurator). |
 | 1.1 | 2026-11-29 | Essential scope implemented; moved to `docs/specs/` as Current. System profiles list only views that exist; a new session starts on the default profile; migration of the earlier configuration (`-12`); scopes, per-view preferences and match proposal moved to the draft UI-COACH-PROFILES-SCOPES. |
 | 1.2 | 2026-11-29 | « Analyse » added to the system profiles « Comparaison de postes » and « Analyse d'après-match » (UI-COACH-INSIGHTS-ADVANCED-07). |
-| — | 2026-11-30 | Superseded: removed from the app by Change requests REQ1 and REQ2 (`TO_DO/VolleyLive_Change_Requests.md`); moved to `docs/archive/superseded-specs/`. |
+| — | 2026-11-30 | Superseded: removed from the app by Change requests REQ1 and REQ2 (`docs/archive/change-requests/VolleyLive_Change_Requests.md`); moved to `docs/archive/superseded-specs/`. |

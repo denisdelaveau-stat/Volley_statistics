@@ -90,4 +90,4 @@ arrow and colour; table headers with `scope`; buttons 44 px high. Texts: `coachA
 |---|---|---|
 | 1.0 | 2026-11-29 | Split from UI-COACH-INSIGHTS 2.1 when its phases 1 and 2 were built: requirements -08, -09 and -16 become `UI-COACH-INSIGHTS-ADVANCED-01` to `-03`. |
 | 1.1 | 2026-11-29 | Implemented; moved to `docs/specs/` as Current, in a view of its own « Analyse ». Decisions: only patterns today's capture can feed, the others listed as data not recorded (`-02`); setter KPIs limited to what is recorded; trends (`-04`); insights kept on the device per set with the algorithm version, history live vs recomputed (`-05`, `-06`); integration (`-07`). |
-| — | 2026-11-30 | Superseded: removed from the app by Change requests REQ1 and REQ2 (`TO_DO/VolleyLive_Change_Requests.md`); moved to `docs/archive/superseded-specs/`. |
+| — | 2026-11-30 | Superseded: removed from the app by Change requests REQ1 and REQ2 (`docs/archive/change-requests/VolleyLive_Change_Requests.md`); moved to `docs/archive/superseded-specs/`. |

@@ -67,4 +67,4 @@ To be written when implemented.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-29 | Split from UI-COACH-PROFILES 1.0 when its essential part was built: requirements -03, -06 and -07 become `UI-COACH-PROFILES-SCOPES-01` to `-03`. |
-| — | 2026-11-30 | Superseded: Coach View profiles removed by Change requests REQ1 and REQ2 (`TO_DO/VolleyLive_Change_Requests.md`); moved to `docs/archive/superseded-specs/`. |
+| — | 2026-11-30 | Superseded: Coach View profiles removed by Change requests REQ1 and REQ2 (`docs/archive/change-requests/VolleyLive_Change_Requests.md`); moved to `docs/archive/superseded-specs/`. |

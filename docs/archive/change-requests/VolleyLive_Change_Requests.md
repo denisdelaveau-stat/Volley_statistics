@@ -115,3 +115,4 @@ The screen does not give the coach actionable value. Removing it keeps the produ
 | 2026-11-30 | File created with REQ1 and REQ2 |
 | 2026-11-30 | Clarifications 1 and 2 closed; REQ1 and REQ2 scoped to the Coach View home page |
 | 2026-11-30 | REQ1 and REQ2 done (branch `coach-simplify`): configurator, profiles and « Analyse » removed; fixed tab bar `js/coach-nav.js`; specs UI-COACH 1.6, UI-COACH-HOME 1.7 (`-18`), UI-COACH-INSIGHTS 2.4; UI-COACH-CONFIG, UI-COACH-PROFILES, UI-COACH-PROFILES-SCOPES and UI-COACH-INSIGHTS-ADVANCED archived |
+| 2026-11-30 | All requests done: moved from `TO_DO/` to `docs/archive/change-requests/` |

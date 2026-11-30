@@ -102,4 +102,4 @@ targets at least 44 px. Texts: `coach.*` keys.
 | 1.3 | 2026-11-29 | UI-COACH-10: the sets won count the current set once it is over (a set just ended reads « SETS 1–1 », not « 1–0 »). |
 | 1.4 | 2026-11-29 | The Coach View opens on the visual home screen; « ⌂ » tab first (UI-COACH-01, -02, UI-COACH-HOME). |
 | 1.5 | 2026-11-29 | The tab bar can be configured (UI-COACH-02, UI-COACH-CONFIG). |
-| 1.6 | 2026-11-30 | Fixed tab bar: the configurator, profiles and the « Analyse » page are removed (UI-COACH-02); Change requests REQ1 and REQ2 (`TO_DO/VolleyLive_Change_Requests.md`). |
+| 1.6 | 2026-11-30 | Fixed tab bar: the configurator, profiles and the « Analyse » page are removed (UI-COACH-02); Change requests REQ1 and REQ2 (`docs/archive/change-requests/VolleyLive_Change_Requests.md`). |

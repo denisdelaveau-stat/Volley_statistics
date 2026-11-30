@@ -7,7 +7,7 @@
 
 Goal: review every Coach View interface one by one, find duplicated information, check the layout, and validate each
 page. The Coach View targets the iPad; LIVE COURT is its core. Follows REQ1 and REQ2
-(`TO_DO/VolleyLive_Change_Requests.md`): configurator, profiles and « Analyse » removed.
+(done, archived in `docs/archive/change-requests/VolleyLive_Change_Requests.md`): configurator, profiles and « Analyse » removed.
 
 ---
 
@@ -70,7 +70,7 @@ page. The Coach View targets the iPad; LIVE COURT is its core. Follows REQ1 and 
 
 ## 5. After the decisions
 
-1. Each decision becomes a change request REQ3, REQ4… in `TO_DO/VolleyLive_Change_Requests.md`.
+1. Each decision becomes a change request REQ3, REQ4… in a new `TO_DO/VolleyLive_Change_Requests.md` (moved to `docs/archive/change-requests/` once done).
 2. Implementation in batches on `coach-review`: code, specs (version and history), tests.
 3. Push; check on the iPad (GitHub Pages on the branch).
 4. Merge into `main` only when asked.
