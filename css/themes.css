@@ -6,7 +6,6 @@
 
 /* ------------------------------------------------------------------ tokens */
 html[data-theme='carbon'] {
-  --th-home-image: url('../images/home/home-carbon.jpg');
   --th-bg: #0a0b0d;
   --th-bg-glow: #1a1d22;
   --th-surface: #14161a;
@@ -66,7 +65,6 @@ html[data-theme='carbon'] {
 }
 
 html[data-theme='light'] {
-  --th-home-image: url('../images/home/home-light.jpg');
   --th-bg: #dde1e6;
   --th-bg-glow: #e8ebef;
   --th-surface: #eceff2;
@@ -128,7 +126,6 @@ html[data-theme='light'] {
 /* INTENSE: high contrast, light. Pure white and black, AAA text, thick borders, no shadow, gradient or blur; the
    status and role colours are saturated and darkened, always paired with their symbol or label. */
 html[data-theme='intense'] {
-  --th-home-image: url('../images/home/home-intense.jpg');
   --th-bg: #ffffff;
   --th-bg-glow: #ffffff;
   --th-surface: #ffffff;
@@ -191,7 +188,7 @@ html[data-theme='intense'] {
 /* ------------------------------------------------------------------ Home */
 html[data-theme] #homeScreen {
   background:
-    var(--th-home-image) center top / cover no-repeat,
+    url('../images/home/home-night.jpg') center top / cover no-repeat,
     var(--th-bg) !important;
   color: var(--th-text);
 }
@@ -1087,11 +1084,26 @@ html[data-theme='intense'] .ch-gap .down {
   fill-opacity: 1;
 }
 /* No faded text: full opacity on Home's version label and captions; the Spectator set status is opaque. */
-html[data-theme='intense'] :is(.home-version, #appVersion, .home-zone-copy small, .home-menu-card small) {
+html[data-theme='intense'] :is(.home-zone-copy small, .home-menu-card small) {
   opacity: 1;
   color: #000000 !important;
 }
 html[data-theme='intense'] .live-set-status {
   background: #ffffff;
   border: 2px solid #000000;
+}
+/* Home keeps the official artwork (dark) in every theme: the brand and the build label stay light on it; only the
+   cards follow the theme. */
+html[data-tone='light'] #homeScreen .home-brand h1 {
+  color: #ffffff;
+}
+html[data-theme='light'] #homeScreen .home-brand h1 span {
+  color: #9db8ff;
+}
+html[data-theme='intense'] #homeScreen .home-brand h1 span {
+  color: #ffffff;
+}
+html[data-theme] #homeScreen .home-version {
+  opacity: 1;
+  color: #ffffff !important;
 }
