@@ -118,4 +118,4 @@ Texts: `coachConfig.*` keys (labels of the catalogue chosen at run time).
 | 2.4 | 2026-11-29 | `-21`: the configuration is saved into the active profile, a new profile or the session (UI-COACH-PROFILES, built). |
 | 2.5 | 2026-11-29 | « Analyse » (`analysis`, UI-COACH-INSIGHTS-ADVANCED-07) is built and replaces the future view « Rally DNA » in the catalogue. |
 | 2.6 | 2026-11-29 | Scope and retired requirements updated: profiles and insights are built (UI-COACH-PROFILES, UI-COACH-INSIGHTS, UI-COACH-INSIGHTS-ADVANCED). |
-| — | 2026-11-30 | Superseded: removed from the app by Change requests REQ1 and REQ2 (`TO_DO/VolleyLive_Change_Requests.md`); moved to `docs/archive/superseded-specs/`. |
+| — | 2026-11-30 | Superseded: removed from the app by Change requests REQ1 and REQ2 (`docs/archive/change-requests/VolleyLive_Change_Requests.md`); moved to `docs/archive/superseded-specs/`. |

@@ -115,4 +115,4 @@ keys and the page titles (SYS-I18N).
 | 1.4 | 2026-11-29 | « Alertes » card after « Vue coach » (`-03`, UI-COACH-INSIGHTS-20). |
 | 1.5 | 2026-11-29 | Profile selector in the header (`-02`, UI-COACH-PROFILES-04). |
 | 1.6 | 2026-11-29 | « Analyse » card after « Alertes » (`-03`, UI-COACH-INSIGHTS-ADVANCED-07). |
-| 1.7 | 2026-11-30 | « ⚙ Configurer », the profile selector and the « Analyse » card removed (`-02`, `-03`, new `-18`); Change requests REQ1 and REQ2 (`TO_DO/VolleyLive_Change_Requests.md`). |
+| 1.7 | 2026-11-30 | « ⚙ Configurer », the profile selector and the « Analyse » card removed (`-02`, `-03`, new `-18`); Change requests REQ1 and REQ2 (`docs/archive/change-requests/VolleyLive_Change_Requests.md`). |

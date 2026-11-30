@@ -4,7 +4,7 @@ This folder holds the specifications of VolleyLive as built (v1.28.0 and later):
 feature or system concern, all written on the same template, each requirement numbered and traced to the tests that
 verify it.
 
-Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents are kept in `docs/archive/`.
+Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents are kept in `docs/archive/`; change requests once done in `docs/archive/change-requests/`.
 
 ## 1. Conventions
 
@@ -88,7 +88,6 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | [SYS-SUMMARY](../../TO_DO/SYS-SUMMARY.md) | Match Summary JSON |
 | [UI-REPORTS-GENERATION-NEXT](../../TO_DO/UI-REPORTS-GENERATION-NEXT.md) | Match report generation: dedicated PDF, bookmarks, fonts, worker, log |
 | [UI-REPORTS-SEASON](../../TO_DO/UI-REPORTS-SEASON.md) | Consolidated season report |
-| [Change requests](../../TO_DO/VolleyLive_Change_Requests.md) | Interface change requests (REQ*n*), with their status |
 | [Coach View review plan](../../TO_DO/COACH_VIEW_REVIEW_PLAN.md) | Page-by-page review of the Coach View: duplicates, layout, validation |
 
 ## 3. Glossary
