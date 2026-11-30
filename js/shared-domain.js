@@ -34,6 +34,7 @@
     coachSession: 'volleyLive.coachSession.v1',
     coachInsightsLog: 'volleyLive.coachInsightsLog.v1',
     voiceLog: 'volleyCapture.voiceLog.v1',
+    voicePad: 'volleyCapture.voicePad.v1',
   });
 
   // Role labels used by the capture screens (the Coach View has its own French labels).

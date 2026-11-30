@@ -207,6 +207,7 @@
       '<small>' +
       esc(t('settings.gamepadSetupDetail')) +
       '</small></button></div></div>' +
+      (window.VolleyVoicePad ? window.VolleyVoicePad.cardHtml() : '') +
       orientationCard();
     $('settingsBody').innerHTML = h;
     $('settingsMsg').textContent = '';

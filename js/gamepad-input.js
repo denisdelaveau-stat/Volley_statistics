@@ -381,18 +381,27 @@
   }
 
   // ---------------------------------------------------------------- physical controller (FOCUS, and SPEECH: R2 / L2)
-  var R2 = 7,
-    L2 = 6;
+  // Voice buttons (Settings, UI-CAPTURE-VOICE-16): « parler » and « annuler », R2 and L2 unless changed.
+  function voiceButtons() {
+    return window.VolleyVoicePad ? window.VolleyVoicePad.get() : { talk: 7, undo: 6 };
+  }
+  function voiceTest() {
+    return !!(window.VolleyVoiceTest && window.VolleyVoiceTest.isOpen());
+  }
   function speechMode() {
     var rt = runtime();
-    return !!(rt && rt.getState().mode === 'SPEECH' && window.VolleyVoiceCapture);
+    if (window.VolleyVoicePad && window.VolleyVoicePad.learning()) return false;
+    return voiceTest() || !!(rt && rt.getState().mode === 'SPEECH' && window.VolleyVoiceCapture);
   }
-  // SPEECH: R2 pressed / released starts / ends the push-to-talk; L2 undoes.
+  // SPEECH (or the recognition test of Settings): the talk button pressed / released starts / ends the push-to-talk;
+  // the undo button undoes.
   function handleSpeechButton(index, down) {
-    if (index === R2) {
-      window.VolleyVoiceCapture.padTalk(down);
+    var b = voiceButtons();
+    if (index === b.talk) {
+      if (voiceTest()) window.VolleyVoiceTest.padTalk(down);
+      else window.VolleyVoiceCapture.padTalk(down);
       if (down) haptic('step');
-    } else if (index === L2 && down) {
+    } else if (index === b.undo && down && !voiceTest()) {
       window.VolleyVoiceCapture.padUndo();
       haptic('negative');
     }
@@ -651,6 +660,9 @@
   document.addEventListener('volleylive:open-gamepad', openSetup);
 
   window.VolleyGamepad = {
+    buttonName: function (index) {
+      return MAPPING_NAMES[index] || 'B' + index;
+    },
     GamepadManager: {
       getActive: function () {
         return activeGamepad;

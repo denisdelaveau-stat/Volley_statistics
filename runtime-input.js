@@ -647,6 +647,13 @@
   }
   // Controller status, shown only while a controller is connected: in FOCUS, a line under the mode tabs with the
   // controls of the current step; in the other modes, a notice offering to switch to FOCUS (UI-CAPTURE-21).
+  function voicePadHint() {
+    var b = window.VolleyVoicePad ? window.VolleyVoicePad.get() : { talk: 7, undo: 6 },
+      name = function (i) {
+        return window.VolleyGamepad && window.VolleyGamepad.buttonName ? window.VolleyGamepad.buttonName(i) : 'B' + i;
+      };
+    return t('voice.padHint', { talk: name(b.talk), undo: name(b.undo) });
+  }
   function padHtml() {
     if (!padConnected()) return '';
     if (state.mode === 'FOCUS' || state.mode === 'SPEECH')
@@ -654,7 +661,7 @@
         '<p class="runtime-pad-status" role="status"><b>🎮 ' +
         esc(t('runtime.padConnected')) +
         '</b><span>' +
-        esc(state.mode === 'SPEECH' ? t('voice.padHint') : t('runtime.padHint')) +
+        esc(state.mode === 'SPEECH' ? voicePadHint() : t('runtime.padHint')) +
         '</span></p>'
       );
     return (

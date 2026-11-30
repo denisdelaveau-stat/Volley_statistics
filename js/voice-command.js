@@ -336,6 +336,8 @@
     CONFIG: CONFIG,
     tokens: tokens,
     readNumber: readNumber,
+    readAction: readAction,
+    readResult: readResult,
     parse: parse,
     decide: decide,
   };

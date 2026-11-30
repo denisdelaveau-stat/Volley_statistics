@@ -69,6 +69,7 @@ the active match (Capture v1). Nothing is sent to a server.
 | `coachViewProfile` = `volleyLive.coachView.v1` | local | Coach View configurator | Configuration of the Coach View tab bar: `{schemaVersion: 1, revision, needs, excluded, includedManual, layoutMode, order, updatedAt}` (UI-COACH-CONFIG-21) |
 | `coachProfiles` = `volleyLive.coachProfiles.v1` | local | Coach View profiles | `{schemaVersion: 1, activeId, defaultId, profiles: [...]}` (UI-COACH-PROFILES §6); replaces `coachViewProfile`, migrated then removed |
 | Cache `volleylive-voice-model-v1` | Cache API | voice capture | `vendor/vosk/vosk.js` and `models/vosk-model-small-fr-0.22.tar.gz` (42 MB) after the first SPEECH use; kept by the service worker across versions (UI-CAPTURE-VOICE-15) |
+| `voicePad` = `volleyCapture.voicePad.v1` | local | Settings | `{talk, undo}`: controller button indexes of the voice capture (default 7 = R2, 6 = L2; UI-CAPTURE-VOICE-17) |
 | `voiceLog` = `volleyCapture.voiceLog.v1` | local | voice capture | The 200 latest recognitions: time, language, transcript, parsed command, confidence, decision, error, time from release; never audio (UI-CAPTURE-VOICE-12) |
 | `coachInsightsLog` = `volleyLive.coachInsightsLog.v1` | local | Coach View « Analyse » | Insights of the live match per set with the algorithm version, 20 latest matches (UI-COACH-INSIGHTS-ADVANCED §6) |
 | `coachSession` = `volleyLive.coachSession.v1` | session | Coach View profiles | `{started: true, config?}`: session started (default profile applied) and the session change |

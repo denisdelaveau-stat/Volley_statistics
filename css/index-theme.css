@@ -2379,3 +2379,23 @@ h2 {
   font-weight: 800;
   text-decoration: underline;
 }
+/* Settings > Speech recognition: test button and the two controller buttons (js/voice-test.js). */
+.su-voice-pad {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-weight: 700;
+}
+.su-voice-pad b {
+  min-width: 64px;
+  text-align: center;
+}
+.su-voice-pad .su-btn {
+  min-height: 44px;
+  padding: 0 14px;
+}
+.su-voice .su-format {
+  grid-template-columns: 1fr;
+}

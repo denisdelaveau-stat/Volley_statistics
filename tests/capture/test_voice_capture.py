@@ -271,3 +271,100 @@ def test_controller_r2_talks_while_held_and_l2_undoes(browser):
     assert events(page) == []
     assert errors == []
     page.close()
+
+
+def open_settings(browser):
+    from helpers import APP_URI
+
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(FAKE_ENGINE)
+    page.goto(APP_URI)
+    page.evaluate("localStorage.clear(); sessionStorage.clear()")
+    page.reload()
+    page.wait_for_timeout(150)
+    page.locator("#homeSettings").click()
+    return page, errors
+
+
+def test_settings_recognition_test_asks_each_word_and_moves_on_when_right(browser):
+    page, errors = open_settings(browser)
+    card = page.locator(".su-voice")
+    assert "Reconnaissance vocale" in card.inner_text()
+    page.locator("[data-voice-test-open]").click()
+    test = page.locator("#voiceTest")
+    assert test.is_visible()
+    assert "1 / 35 · numéros" in test.inner_text()
+    assert page.locator("[data-voice-test-target]").inner_text() == "1"
+    assert "« un »" in test.inner_text()
+
+    def say_test(text):
+        page.evaluate("t => { window.__voiceNext = [t, 1]; }", text)
+        page.dispatch_event("[data-voice-test-ptt]", "pointerdown")
+        page.wait_for_timeout(40)
+        page.dispatch_event("[data-voice-test-ptt]", "pointerup")
+        page.wait_for_timeout(100)
+
+    # Right: ✓, then the next word by itself.
+    say_test("un")
+    assert "✓ Bon : « un »" in page.locator(".voice-test-feedback").inner_text()
+    page.wait_for_timeout(800)
+    assert page.locator("[data-voice-test-target]").inner_text() == "2"
+    # Wrong: asked again, on the same word.
+    say_test("trois")
+    assert "redites « deux »" in page.locator(".voice-test-feedback").inner_text()
+    assert page.locator("[data-voice-test-target]").inner_text() == "2"
+    say_test("deux")
+    page.wait_for_timeout(800)
+    assert page.locator("[data-voice-test-target]").inner_text() == "3"
+    # Skip the rest: the actions and results come after the numbers, then the summary.
+    targets = []
+    for _ in range(33):
+        targets.append(page.locator("[data-voice-test-target]").inner_text())
+        page.locator("[data-voice-test-skip]").click()
+    assert targets[-10:] == ["SERVICE", "RÉCEPTION", "PASSE", "ATTAQUE", "BLOC", "DÉFENSE", "RELANCE", "POINT", "CONTINUE", "FAUTE"]
+    summary = test.inner_text()
+    assert "1 / 35 reconnus du premier coup" in summary
+    assert "2 · 2 essai(s) · entendu : « trois », « deux »" in summary
+    page.locator("[data-voice-test-close]").first.click()
+    assert not test.is_visible()
+    # Nothing was recorded in a match.
+    assert page.evaluate("localStorage.getItem('volleyCapture.events.v1')") in (None, "[]")
+    assert errors == []
+    page.close()
+
+
+def test_settings_choose_the_controller_buttons_for_talk_and_undo(browser):
+    page, errors = open_settings(browser)
+    rows = page.locator(".su-voice-pad")
+    assert rows.nth(0).locator("b").inner_text() == "R2" and rows.nth(1).locator("b").inner_text() == "L2"
+    page.evaluate(CONNECT_PAD)
+    page.wait_for_timeout(60)
+    page.locator('[data-voice-pad-change="talk"]').click()
+    assert "appuyez sur un bouton" in page.locator('[data-voice-pad-button="talk"]').inner_text()
+    hold(page, 5, True)
+    hold(page, 5, False)
+    assert page.locator('[data-voice-pad-button="talk"]').inner_text() == "R1"
+    assert page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.voicePad.v1'))") == {"talk": 5, "undo": 6}
+    # Choosing for « annuler » the button of « parler » swaps them.
+    page.locator('[data-voice-pad-change="undo"]').click()
+    hold(page, 5, True)
+    hold(page, 5, False)
+    assert page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.voicePad.v1'))") == {"talk": 6, "undo": 5}
+    assert errors == []
+    page.close()
+
+
+def test_chosen_controller_button_talks_in_speech(browser):
+    page, errors = open_speech(browser, setup="localStorage.setItem('volleyCapture.voicePad.v1', JSON.stringify({talk: 5, undo: 4}));")
+    page.evaluate(CONNECT_PAD)
+    page.wait_for_timeout(80)
+    assert "R1 maintenu : parler · L1 : annuler la dernière saisie" in page.locator(".runtime-pad-status").inner_text()
+    page.evaluate("window.__voiceNext = ['trois attaque point', 1]")
+    hold(page, 5, True)
+    hold(page, 5, False)
+    page.wait_for_timeout(100)
+    assert len(events(page)) == 1
+    assert errors == []
+    page.close()
