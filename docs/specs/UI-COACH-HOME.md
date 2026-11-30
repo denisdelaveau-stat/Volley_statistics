@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `UI-COACH-HOME` |
 | Status | Current |
-| Version | 1.6 |
+| Version | 1.7 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-11-29 |
+| Last review | 2026-11-30 |
 | Source of truth | `js/coach-home.js` (`renderHome`, card builders), `css/coach-home.css`, `coach.js` (default view, `[data-home-open]`, scroll position), `index.html` (« ⌂ » tab) |
-| Related specs | UI-COACH (shell, tabs), UI-COACH-LIVE, UI-COACH-ROTATIONS, UI-COACH-PLAYERS, UI-COACH-OPP, UI-COACH-SET-SUMMARY, UI-COACH-CONFIG (order and choice of the tabs), UI-COACH-INSIGHTS (« Alertes » card), SYS-DESIGN |
+| Related specs | UI-COACH (shell, tabs), UI-COACH-LIVE, UI-COACH-ROTATIONS, UI-COACH-PLAYERS, UI-COACH-OPP, UI-COACH-SET-SUMMARY, UI-COACH-INSIGHTS (« Alertes » card), SYS-DESIGN |
 
 ## 1. Purpose
 
@@ -22,8 +22,8 @@ Concept mockup (illustrative data): [home screen](../img/coach/home_mockup.png).
 
 - In scope: entry point, compact header, grid of cards in a fixed order, thumbnail previews built from the page
   functions, attention states, empty and replay variants, navigation and return.
-- Out of scope: redesign of the destination pages; tactical recommendations (UI-COACH-INSIGHTS); a configurable order
-  or choice of cards (UI-COACH-CONFIG); cards for pages not built yet (no placeholder card).
+- Out of scope: redesign of the destination pages; tactical recommendations (UI-COACH-INSIGHTS); any user configuration
+  of the Coach View (removed, `-18`); cards for pages not built yet (no placeholder card).
 
 ## 3. Definitions
 
@@ -39,8 +39,8 @@ Concept mockup (illustrative data): [home screen](../img/coach/home_mockup.png).
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-HOME-01` | The Coach View opens on the home screen; the first tab « ⌂ » (label « Accueil » for screen readers) returns to it. | Product decision |
-| `UI-COACH-HOME-02` | A compact header shows the title « Accueil. », « team score – score opponent · SET n · SETS a–b » (UI-COACH-10), the profile selector « ▤ Profil : name ▾ » (UI-COACH-PROFILES-04) and « ⚙ Configurer », which opens the configurator (UI-COACH-CONFIG). | Product |
-| `UI-COACH-HOME-03` | Cards in this fixed order, only for pages that exist: « Vue coach », « Alertes » (UI-COACH-INSIGHTS-20), « Analyse » (UI-COACH-INSIGHTS-ADVANCED-07), LIVE COURT, « Équipe », « Joueurs », « Part & efficacité » (when the roster has an OPP), « Temps mort » (live match only), « Fin de set » (once a set is completed). | Fixed order |
+| `UI-COACH-HOME-02` | A compact header shows the title « Accueil. », « team score – score opponent · SET n · SETS a–b » (UI-COACH-10); no configuration or profile control (`-18`). | Product |
+| `UI-COACH-HOME-03` | Cards in this fixed order, only for pages that exist: « Vue coach », « Alertes » (UI-COACH-INSIGHTS-20), LIVE COURT, « Équipe », « Joueurs », « Part & efficacité » (when the roster has an OPP), « Temps mort » (live match only), « Fin de set » (once a set is completed). | Fixed order |
 | `UI-COACH-HOME-04` | Grid of 3 columns above 1000 px (iPad landscape), 2 columns down to 560 px (iPad portrait), 1 below; constant spacing; no horizontal scroll; in iPad landscape the first six cards are visible with little scroll. Card positions never change with values or alerts. | SYS-DESIGN-05; muscle memory |
 | `UI-COACH-HOME-05` | One tap on a card opens its page (« Équipe » → rotations, « Part & efficacité » on the first OPP, « Temps mort » and « Fin de set » with « Retour » back to the home screen); the « ⌂ » tab brings back the home screen at its previous scroll position. | Product |
 | `UI-COACH-HOME-06` | Cards are buttons at least 48 px high, with pressed feedback, a 3 px white focus ring and no hover-only behaviour. | SYS-DESIGN-04 |
@@ -65,6 +65,7 @@ Concept mockup (illustrative data): [home screen](../img/coach/home_mockup.png).
 | `UI-COACH-HOME-15` | Without a match, the home screen shows « Aucun match chargé » with « MATCH LIVE » and « CHARGER JSON » (UI-COACH-15), and the four cards « Vue coach », LIVE COURT, « Équipe », « Joueurs » with « Pas assez de données ». On a replay, the « Temps mort » card is absent. | UI-COACH-15 |
 | `UI-COACH-HOME-16` | Cards are recomputed each time the home screen is displayed (opening the Coach View, returning to it); they do not move or resize when their values change. | Product |
 | `UI-COACH-HOME-17` | The screen follows the Coach View visual language and themes (SYS-DESIGN-09); text at least 11 px inside previews and 13 px elsewhere; reduced motion removes the pressed animation. | SYS-DESIGN |
+| `UI-COACH-HOME-18` | The Coach View has no user configuration: no configurator, no profiles, no « Analyse » page. Every page keeps its fixed content and is reached from the home screen; a link to a removed page (`config`, `profiles`, `analysis`) opens the home screen; the keys left by them (`coachViewProfile`, `coachProfiles`, `coachSession`, `coachInsightsLog`) are deleted on load without error. | REQ1, REQ2 |
 
 ## 5. States, errors and edge cases
 
@@ -98,7 +99,7 @@ keys and the page titles (SYS-I18N).
 
 | Requirement | Verified by |
 |---|---|
-| `UI-COACH-HOME-01` to `-03`, `-07`, `-11` to `-13` | `tests/coach/test_coach_home.py::test_home_opens_first_with_one_card_per_page_and_attention_states` |
+| `UI-COACH-HOME-01` to `-03`, `-07`, `-11` to `-13`, `-18` | `tests/coach/test_coach_home.py::test_home_opens_first_with_one_card_per_page_and_attention_states` , `::test_saved_configuration_profiles_and_analysis_history_are_ignored_then_deleted` |
 | `UI-COACH-HOME-04`, `-15` | `tests/coach/test_coach_home.py::test_home_opens_first_with_one_card_per_page_and_attention_states`, `::test_home_layout_on_a_replay_on_a_phone_and_without_match` |
 | `UI-COACH-HOME-05`, `-10`, `-16` | `tests/coach/test_coach_home.py::test_card_values_equal_the_page_one_tap_opens_it_and_the_scroll_is_kept` |
 | `UI-COACH-HOME-06`, `-08`, `-09`, `-14`, `-17` | Manual: on the iPad, in Nuit, Carbone, Clair and Intense, check each preview against its page, the focus ring with a keyboard, and the pressed feedback |
@@ -114,3 +115,4 @@ keys and the page titles (SYS-I18N).
 | 1.4 | 2026-11-29 | « Alertes » card after « Vue coach » (`-03`, UI-COACH-INSIGHTS-20). |
 | 1.5 | 2026-11-29 | Profile selector in the header (`-02`, UI-COACH-PROFILES-04). |
 | 1.6 | 2026-11-29 | « Analyse » card after « Alertes » (`-03`, UI-COACH-INSIGHTS-ADVANCED-07). |
+| 1.7 | 2026-11-30 | « ⚙ Configurer », the profile selector and the « Analyse » card removed (`-02`, `-03`, new `-18`); Change requests REQ1 and REQ2 (`TO_DO/VolleyLive_Change_Requests.md`). |

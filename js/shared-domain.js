@@ -29,6 +29,7 @@
     theme: 'volleyLive.theme.v1',
     setSummaryShown: 'volleyLive.setSummaryShown.v1',
     captureTimeouts: 'volleyCapture.timeouts.v1',
+    // Coach View configurator, profiles and « Analyse » history: removed (REQ1, REQ2), deleted on load by js/coach-nav.js.
     coachViewProfile: 'volleyLive.coachView.v1',
     coachProfiles: 'volleyLive.coachProfiles.v1',
     coachSession: 'volleyLive.coachSession.v1',

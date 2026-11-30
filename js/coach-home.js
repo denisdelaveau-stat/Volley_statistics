@@ -404,13 +404,7 @@
         ss.b +
         '</p>';
     }
-    // Profile selector and configurator (UI-COACH-PROFILES, UI-COACH-CONFIG).
-    h +=
-      '<div class="ch-actions">' +
-      (P.profiles ? P.profiles.selector() : '') +
-      '<button type="button" class="ch-config" data-config-open>⚙ ' +
-      esc(t('coachConfig.open')) +
-      '</button></div></div>';
+    h += '</div>';
     if (empty) {
       h += P.emptyActions();
       var none = '<span class="ch-none">' + esc(t('coachHome.notEnough')) + '</span>';
@@ -433,7 +427,6 @@
     var cards = [
       safe(overviewCard, 'overview', t('coach.overviewTitle')),
       safe(insightsCard, 'insights', t('coachInsights.title')),
-      P.analysisCard ? safe(P.analysisCard, 'analysis', t('coachAnalysis.title')) : null,
       safe(courtCard, 'live-court', 'LIVE COURT'),
       safe(rotationsCard, 'rotations', t('coach.team')),
       safe(playersCard, 'players', t('coach.players')),

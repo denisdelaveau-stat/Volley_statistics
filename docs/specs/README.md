@@ -65,10 +65,7 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-REPORTS-GENERATION](UI-REPORTS-GENERATION.md) | Match report generation: interactive HTML and PDF | Current |
 | [UI-COACH](UI-COACH.md) | Coach View: shell, data source and overview | Current |
 | [UI-COACH-HOME](UI-COACH-HOME.md) | Coach View: visual home screen | Current |
-| [UI-COACH-CONFIG](UI-COACH-CONFIG.md) | Coach View: configurator and configurable tab bar | Current |
 | [UI-COACH-INSIGHTS](UI-COACH-INSIGHTS.md) | Coach View: Live Coach Intelligence « Alertes » | Current |
-| [UI-COACH-INSIGHTS-ADVANCED](UI-COACH-INSIGHTS-ADVANCED.md) | Coach View: advanced live analysis « Analyse » | Current |
-| [UI-COACH-PROFILES](UI-COACH-PROFILES.md) | Coach View: reusable profiles of the configuration | Current |
 | [UI-COACH-ROTATIONS](UI-COACH-ROTATIONS.md) | Coach View: rotations | Current |
 | [UI-COACH-PLAYERS](UI-COACH-PLAYERS.md) | Coach View: players and player detail | Current |
 | [UI-COACH-LIVE](UI-COACH-LIVE.md) | Coach View: LIVE COURT and PLAYER FOCUS | Current |
@@ -91,7 +88,7 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | [SYS-SUMMARY](../../TO_DO/SYS-SUMMARY.md) | Match Summary JSON |
 | [UI-REPORTS-GENERATION-NEXT](../../TO_DO/UI-REPORTS-GENERATION-NEXT.md) | Match report generation: dedicated PDF, bookmarks, fonts, worker, log |
 | [UI-REPORTS-SEASON](../../TO_DO/UI-REPORTS-SEASON.md) | Consolidated season report |
-| [UI-COACH-PROFILES-SCOPES](../../TO_DO/UI-COACH-PROFILES-SCOPES.md) | Coach View: profile scopes, preferences, profile for a match |
+| [Change requests](../../TO_DO/VolleyLive_Change_Requests.md) | Interface change requests (REQ*n*), with their status |
 
 ## 3. Glossary
 
@@ -124,7 +121,7 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | `VolleyLive_Mobile_Coach_View_OPP_Rotation_Spec_EN.md` | UI-COACH-OPP |
 | `VolleyLive_End_of_Set_Summary_Spec.md`, `Timeout_Card.md` | UI-COACH-SET-SUMMARY |
 | `coach_view_visual_home_screen_spec.md` | UI-COACH-HOME |
-| `VolleyLive_Specification_Unifiee_Coach_Intelligence_Coach_View_v2.0.md`, `VolleyLive_Live_Coach_Intelligence_Spec.md` | UI-COACH-CONFIG, UI-COACH-PROFILES, UI-COACH-INSIGHTS, UI-COACH-INSIGHTS-ADVANCED |
+| `VolleyLive_Specification_Unifiee_Coach_Intelligence_Coach_View_v2.0.md`, `VolleyLive_Live_Coach_Intelligence_Spec.md` | UI-COACH-INSIGHTS |
 | `VolleyLive_Live_Header_Momentum_Spec.md`, `LIVE_HEADER_MOMENTUM_v1.19.0.md`, `LIVE_SCORE_MOMENTUM_PLACEMENT_v1.19.1.md` | UI-SPECTATOR-SCORE |
 | `VolleyLive_Spectator_Timeline_Specification.md`, `Live_Timeline_Spectator_View_Spec.md`, `LIVE_TIMELINE_UPDATE_v1.16.0.md`, `LIVE_TIMELINE_LAYOUT_v1.16.1.md`, `LIVE_TIMELINE_ALIGNMENT_v1.16.2.md`, `LIVE_TIMELINE_HOME_LEFT_v1.18.1.md`, `VOLLEYLIVE_SPECTATOR_EFFECTS_SPEC.md` | UI-SPECTATOR-TIMELINE |
 | `VolleyLive_Score_Fault_Evolution_View_Specification_v1.0.md`, `SCORE_FAULT_EVOLUTION_VIEW_v1.18.0.md`, `LIVE_GRAPH_UPDATE_v1.17.0.md` | UI-SPECTATOR-GRAPH |
@@ -136,6 +133,7 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | `TEST_PLAN_v1.26.0.md` | SYS-QA and section 9 of each spec |
 | `Match_Report_Generation.md` | UI-REPORTS-GENERATION, UI-REPORTS-GENERATION-NEXT (draft) |
 | `REALTIME_SHARING_WORKING_SPEC.md` | SYS-SHARE (draft) |
+| `UI-COACH-CONFIG.md`, `UI-COACH-PROFILES.md`, `UI-COACH-PROFILES-SCOPES.md` (draft), `UI-COACH-INSIGHTS-ADVANCED.md` | Removed from the app by REQ1 and REQ2: fixed Coach View, UI-COACH-02 and UI-COACH-HOME-18 |
 
 A former document moves to `docs/archive/superseded-specs/` in the same commit as the spec that replaces it, and is listed here.
 

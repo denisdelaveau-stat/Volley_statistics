@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `SYS-SYNC` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 1.4.2 |
+| Version | 1.4.3 |
 | Applies to | Target architecture after VolleyLive v1.28.0; reference document schema `volley-live` 2.1.0 |
-| Last review | 2026-11-29 |
+| Last review | 2026-11-30 |
 | Source of truth | None yet. The application as built is described by SYS-ARCH, SYS-DATA and SYS-JSON. |
-| Related specs | Current: SYS-ARCH, SYS-DATA, SYS-JSON, SYS-SEC, SYS-PWA, SYS-QA, DOM-MATCH, DOM-LINEUP, DOM-ROTATION, DOM-LIBERO, DOM-SUBS, DOM-STATS, UI-CAPTURE, UI-HUB, UI-LIBRARY, UI-REPORTS, UI-COACH, UI-SPECTATOR. Drafts: SYS-SHARE, SYS-SUMMARY, UI-REPORTS-SEASON, UI-REPORTS-GENERATION, UI-COACH-INSIGHTS-ADVANCED, UI-COACH-PROFILES |
+| Related specs | Current: SYS-ARCH, SYS-DATA, SYS-JSON, SYS-SEC, SYS-PWA, SYS-QA, DOM-MATCH, DOM-LINEUP, DOM-ROTATION, DOM-LIBERO, DOM-SUBS, DOM-STATS, UI-CAPTURE, UI-HUB, UI-LIBRARY, UI-REPORTS, UI-COACH, UI-SPECTATOR. Drafts: SYS-SHARE, SYS-SUMMARY, UI-REPORTS-SEASON, UI-REPORTS-GENERATION-NEXT |
 
 **Target:** Mobile-first web/PWA application for tablets and phones  
 **Normative language:** English; technical identifiers and enumeration values are in English. Interface texts follow SYS-I18N (French by default).
@@ -1725,6 +1725,7 @@ A VolleyLive data feature is complete only when:
 | 1.4.0 | 2026-11-28 | Owner decisions 17 to 20 recorded (network use, undo as `EVENT_VOIDED`, TypeScript with a build step, IndexedDB migration). New §S6.4 Offline mode, with a manual « Travailler hors ligne » setting; offline tests and acceptance criterion. |
 | 1.4.1 | 2026-11-29 | Regrouped under the ten sections of the spec template as `TO_DO/SYS-SYNC.md` (content unchanged, cited §S*n*); acceptance criteria and principles numbered `SYS-SYNC-01` to `-36`; related drafts renamed (SYS-SHARE, SYS-SUMMARY, UI-REPORTS-SEASON, UI-REPORTS-GENERATION, UI-COACH-INSIGHTS-ADVANCED, UI-COACH-PROFILES). |
 | 1.4.2 | 2026-11-30 | Capture modes brought up to date: FOCUS, POKER (`FLOW`), GAMEPAD, SPEECH (UI-CAPTURE 1.12, UI-CAPTURE-VOICE); BOARD (`SPEED`) removed. |
+| 1.4.3 | 2026-11-30 | Related specs: UI-COACH-CONFIG, UI-COACH-PROFILES and UI-COACH-INSIGHTS-ADVANCED removed (REQ1, REQ2). |
 
 ### Appendix D — Consolidated design references
 
@@ -1827,7 +1828,7 @@ Values without a 2.1 equivalent wait for decision 16.
 | UI-CAPTURE-21 (gamepad, as built) | Gamepad as a command adapter | Debounce 40 ms (was 150 ms) in §S5.2; mapping, haptics and timings governed there. |
 | `SYS-SUMMARY` (1.2.0) | Summary contract | Governs the format; §S9 proposes five additive fields for 1.3.0 (was a different structure with `schemaVersion: 2.1.0`). |
 | `UI-REPORTS-SEASON` | Season consolidation | §S10 rules (sum numerators and denominators, deduplicate by match, separate calculation versions) match it; it reads summary schema 1.x, unchanged by the 1.3.0 additions. |
-| `UI-COACH-INSIGHTS`, `UI-COACH-CONFIG` (were the unified Coach Intelligence spec and its predecessor) | Coach Intelligence | §S11.4: reads versioned analytics only, never writes to the Event Store. |
+| `UI-COACH-INSIGHTS` (was the unified Coach Intelligence spec; the configurator and « Analyse » were removed by REQ1, REQ2) | Coach Intelligence | §S11.4: reads versioned analytics only, never writes to the Event Store. |
 | UI-COACH-SET-SUMMARY (end-of-set and timeout cards, as built), `UI-REPORTS-GENERATION` | Consumers of statistics | Read projections or the summary; no formula of their own (§S9). |
 
 ### Appendix G — Review of version 1.2.1
