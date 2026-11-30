@@ -18,7 +18,6 @@
     settleMs: 900,
     timeoutMs: 4000,
     maxRestarts: 20, // runs restarted during one press
-    endWaitMs: 1000, // longest wait for the previous run to end before a new one starts
     logSize: 200,
   };
   var view = {
@@ -163,39 +162,38 @@
       Object.assign({ message: errorMessage(code, extra && extra.playerNumber), pending: null, detail: '' }, extra)
     );
   }
+  // Timeline of a press for the diagnostic: « start 0 · audiostart 310 · result 900 · end 1400 » (ms from the press).
+  function trace(s, what) {
+    if (s.trace.length < 30) s.trace.push(what + ' ' + (Date.now() - s.started));
+  }
   // One recognition run of a press, short (continuous off): Safari on iOS hears nothing after a first continuous run,
   // so each run ends with its phrase and, while the button is still held, a new one starts; the words of the previous
-  // runs are kept (UI-CAPTURE-VOICE-11). A run never starts before the previous one has ended: `current` is the
-  // recogniser running, if any; a run of an older press is aborted and waited for (at most endWaitMs).
+  // runs are kept (UI-CAPTURE-VOICE-11). `current` is the recogniser running, if any.
   var current = null;
   function startRun(s, R) {
+    // iOS lets the microphone start only during the press itself: a run still going is aborted and the new one
+    // starts at once, never later (UI-CAPTURE-VOICE-11).
     if (current) {
-      var old = current;
       try {
-        old.abort();
+        current.abort();
       } catch (error) {
         // Already ended.
       }
-      var waited = Date.now();
-      setTimeout(function wait() {
-        if (session !== s || s.released) return;
-        if (current === old && Date.now() - waited < CONFIG.endWaitMs) {
-          setTimeout(wait, 50);
-          return;
-        }
-        current = null;
-        s.waitedMs += Date.now() - waited;
-        try {
-          startRun(s, R);
-        } catch (error) {
-          s.error = 'start';
-        }
-      }, 50);
-      return;
+      current = null;
+      s.previousAborted = true;
     }
     var run = new R();
     rec = run;
     current = run;
+    trace(s, 'new');
+    if (run.addEventListener)
+      ['start', 'audiostart', 'soundstart', 'speechstart', 'speechend', 'soundend', 'audioend', 'nomatch'].forEach(
+        function (name) {
+          run.addEventListener(name, function () {
+            if (session === s) trace(s, name);
+          });
+        }
+      );
     run.lang = lang();
     run.continuous = false;
     run.interimResults = true;
@@ -206,6 +204,7 @@
     run.onresult = function (event) {
       if (!mine()) return;
       s.results++;
+      trace(s, 'result');
       var interim = '';
       s.finals = [];
       for (var i = 0; i < event.results.length; i++) {
@@ -230,11 +229,13 @@
       update();
     };
     run.onerror = function (event) {
+      if (session === s) trace(s, 'error:' + (event.error || '?'));
       if (!mine()) return;
       s.error = event.error || 'service';
     };
     run.onend = function () {
       if (current === run) current = null;
+      if (session === s) trace(s, 'end');
       if (!mine()) return;
       // Keep what this run heard (its last interim text counts as final).
       s.prior = s.prior.concat(s.finals);
@@ -280,7 +281,8 @@
       error: '',
       results: 0,
       restarts: 0,
-      waitedMs: 0,
+      previousAborted: false,
+      trace: [],
     };
     session = s;
     try {
@@ -297,6 +299,7 @@
     if (view.state !== 'LISTENING' || !session) return;
     var s = session;
     s.released = Date.now();
+    trace(s, 'release');
     setState('PROCESSING');
     if (s.ended) {
       process(s);
@@ -336,7 +339,16 @@
   }
   // Diagnostic shown with « AUCUNE COMMANDE ENTENDUE »: results received, restarts, last error of the browser.
   function diagnostic(s) {
-    return t('voice.diagnostic', { results: s.results, restarts: s.restarts, error: s.error || '—', wait: s.waitedMs });
+    return (
+      t('voice.diagnostic', {
+        results: s.results,
+        restarts: s.restarts,
+        error: s.error || '—',
+        previous: s.previousAborted ? t('voice.yes') : t('voice.no'),
+      }) +
+      ' · ' +
+      s.trace.join(' · ')
+    );
   }
   // Pointer cancelled (another gesture took over): no event, back to idle (UI-CAPTURE-VOICE-02).
   function cancel() {
@@ -384,7 +396,7 @@
       return;
     }
     if (s.error && s.error !== 'no-speech' && s.error !== 'aborted' && !heard(s)) {
-      fail('service', { tokens: null, detail: s.error });
+      fail('service', { tokens: null, detail: s.error + ' · ' + diagnostic(s) });
       log(s, null, s.error);
       return;
     }
@@ -404,7 +416,7 @@
         tokens: parsed ? parsed.tokens : null,
         playerNumber: parsed && parsed.playerNumber,
         live: '',
-        detail: d.error === 'empty' ? diagnostic(s) : '',
+        detail: diagnostic(s),
       });
     }
     log(s, d, null);

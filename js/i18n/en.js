@@ -1493,7 +1493,9 @@ window.VolleyI18nMessages.en = {
   'voice.err_nothingToUndo': 'NOTHING TO UNDO',
   'voice.undoHelp': '« Undo »: removes the last record',
   'voice.detail': 'Code: {code}',
-  'voice.diagnostic': '{results} result(s) · {restarts} restart(s) · error: {error} · wait: {wait} ms',
+  'voice.diagnostic': '{results} result(s) · {restarts} restart(s) · error: {error} · previous aborted: {previous}',
   'voice.wait': 'WAIT…',
   'voice.speak': 'SPEAK',
+  'voice.yes': 'yes',
+  'voice.no': 'no',
 };

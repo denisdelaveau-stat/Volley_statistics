@@ -1503,7 +1503,10 @@ window.VolleyI18nMessages.fr = {
   'voice.err_nothingToUndo': 'RIEN À ANNULER',
   'voice.undoHelp': '« Annule » : annule la dernière saisie',
   'voice.detail': 'Code : {code}',
-  'voice.diagnostic': '{results} résultat(s) · {restarts} relance(s) · erreur : {error} · attente : {wait} ms',
+  'voice.diagnostic':
+    '{results} résultat(s) · {restarts} relance(s) · erreur : {error} · précédente interrompue : {previous}',
   'voice.wait': 'PATIENTEZ…',
   'voice.speak': 'PARLEZ',
+  'voice.yes': 'oui',
+  'voice.no': 'non',
 };

@@ -49,7 +49,8 @@ FAKE_RECOGNITION = """
         this.finish();
       }, 20);
     }
-    abort() { setTimeout(() => this.finish(), 0); }
+    // abort() releases the microphone at once; its end event comes a little later.
+    abort() { if (window.__voiceRunning === this) window.__voiceRunning = null; setTimeout(() => this.finish(), 0); }
   }
   window.SpeechRecognition = FakeRecognition;
   window.webkitSpeechRecognition = FakeRecognition;
