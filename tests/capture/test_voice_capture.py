@@ -223,3 +223,51 @@ def test_slow_engine_gives_service_unavailable_with_the_timeline(browser):
     assert events(page) == []
     assert errors == []
     page.close()
+
+
+CONNECT_PAD = """() => {
+  window.__pad = {
+    id: 'Test pad', index: 0, mapping: 'standard', connected: true, axes: [0, 0, 0, 0], vibrationActuator: null,
+    buttons: Array.from({length: 18}, () => ({pressed: false, value: 0}))
+  };
+  Object.defineProperty(navigator, 'getGamepads', {value: () => [window.__pad], configurable: true});
+  const event = new Event('gamepadconnected');
+  event.gamepad = window.__pad;
+  window.dispatchEvent(event);
+}"""
+
+
+def hold(page, index, down):
+    page.evaluate("([i, d]) => { window.__pad.buttons[i] = { pressed: d, value: d ? 1 : 0 }; }", [index, down])
+    page.wait_for_timeout(80)
+
+
+def test_controller_r2_talks_while_held_and_l2_undoes(browser):
+    page, errors = open_speech(browser)
+    page.evaluate(CONNECT_PAD)
+    page.wait_for_timeout(80)
+    assert "R2 maintenu : parler · L2 : annuler la dernière saisie" in page.locator(".runtime-pad-status").inner_text()
+    assert page.locator(".runtime-pad-notice").count() == 0
+    page.evaluate("window.__voiceNext = ['trois attaque point', 1]")
+    hold(page, 7, True)
+    assert page.evaluate("window.__voiceMicOpen") is True
+    assert "PARLEZ" in page.locator("[data-voice-ptt]").inner_text()
+    hold(page, 7, False)
+    page.wait_for_timeout(100)
+    assert [(e["player"], e["action"]) for e in events(page)] == [(3, "attack")]
+    # L2: undo the last record.
+    page.wait_for_timeout(350)
+    hold(page, 6, True)
+    hold(page, 6, False)
+    assert events(page) == []
+    assert "Dernière saisie annulée" in page.locator(".voice-live").inner_text()
+    # L2 while R2 is held: the listening is cancelled, nothing recorded.
+    hold(page, 7, True)
+    hold(page, 6, True)
+    assert page.evaluate("window.__voiceMicOpen") is False
+    hold(page, 6, False)
+    hold(page, 7, False)
+    page.wait_for_timeout(100)
+    assert events(page) == []
+    assert errors == []
+    page.close()

@@ -1511,4 +1511,5 @@ window.VolleyI18nMessages.fr = {
   'voice.modelLoading': 'Chargement du modèle vocal… {pct} %',
   'voice.modelFailed': 'Le modèle vocal n’a pas pu être chargé : vérifiez la connexion pour le premier téléchargement.',
   'voice.modelRetry': 'RÉESSAYER LE TÉLÉCHARGEMENT',
+  'voice.padHint': 'R2 maintenu : parler · L2 : annuler la dernière saisie',
 };

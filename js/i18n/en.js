@@ -1501,4 +1501,5 @@ window.VolleyI18nMessages.en = {
   'voice.modelLoading': 'Loading the speech model… {pct} %',
   'voice.modelFailed': 'The speech model could not be loaded: check the connection for the first download.',
   'voice.modelRetry': 'RETRY THE DOWNLOAD',
+  'voice.padHint': 'Hold R2: talk · L2: undo the last record',
 };

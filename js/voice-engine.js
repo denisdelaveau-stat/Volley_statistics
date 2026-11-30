@@ -136,6 +136,14 @@
     return loading;
   }
 
+  // Creates / resumes the audio context during a touch (iOS starts audio only from a gesture), so that a press made
+  // later with the controller, which iOS may not count as a gesture, finds it running (UI-CAPTURE-VOICE-16).
+  function prime() {
+    var Ctx = AudioCtx();
+    if (!Ctx) return;
+    if (!audio) audio = new Ctx();
+    if (audio.state === 'suspended') audio.resume();
+  }
   // One press: microphone → recogniser, partial words while speaking, the final text at finish().
   function listen(h) {
     var Ctx = AudioCtx();
@@ -237,5 +245,6 @@
     cached: cached,
     load: load,
     listen: listen,
+    prime: prime,
   };
 })();

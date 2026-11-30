@@ -649,12 +649,12 @@
   // controls of the current step; in the other modes, a notice offering to switch to FOCUS (UI-CAPTURE-21).
   function padHtml() {
     if (!padConnected()) return '';
-    if (state.mode === 'FOCUS')
+    if (state.mode === 'FOCUS' || state.mode === 'SPEECH')
       return (
         '<p class="runtime-pad-status" role="status"><b>🎮 ' +
         esc(t('runtime.padConnected')) +
         '</b><span>' +
-        esc(t('runtime.padHint')) +
+        esc(state.mode === 'SPEECH' ? t('voice.padHint') : t('runtime.padHint')) +
         '</span></p>'
       );
     return (

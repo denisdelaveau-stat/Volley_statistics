@@ -355,6 +355,8 @@
 
   // ------------------------------------------------------------------ events
   document.addEventListener('pointerdown', function (event) {
+    // Any touch while SPEECH is shown starts the audio for a later controller press.
+    if (E.prime && document.getElementById('voiceCaptureView') && E.state.status === 'ready') E.prime();
     var button = event.target.closest && event.target.closest('[data-voice-ptt]');
     if (!button) return;
     event.preventDefault();
@@ -398,10 +400,27 @@
     if (document.hidden) cancel();
   });
 
+  // Controller (js/gamepad-input.js, UI-CAPTURE-VOICE-16): R2 held = push-to-talk, L2 = cancel the listening in
+  // progress, else undo the last record (like « annule »).
+  function padTalk(down) {
+    if (down) press();
+    else release();
+  }
+  function padUndo() {
+    if (view.state === 'LISTENING') {
+      cancel();
+      return;
+    }
+    if (view.state === 'PROCESSING') return;
+    undoLast();
+  }
+
   window.VolleyVoiceCapture = {
     CONFIG: CONFIG,
     supported: supported,
     renderInline: renderInline,
+    padTalk: padTalk,
+    padUndo: padUndo,
     getState: function () {
       return view.state;
     },

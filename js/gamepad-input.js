@@ -1,5 +1,6 @@
 /* VolleyLive gamepad support (Browser Gamepad API) and the touch GAMEPAD capture mode.
-   - Physical controller: only the FOCUS capture mode supports it (UI-CAPTURE-21). Every step (players, actions,
+   - Physical controller in SPEECH (UI-CAPTURE-VOICE-16): R2 held = push-to-talk, L2 = undo (or cancel the listening).
+   - Physical controller: the FOCUS capture mode (UI-CAPTURE-21). Every step (players, actions,
      statuses) works the same way: the D-pad or either stick moves the cursor, VALIDATE (○) or L1/R1/L2/R2 picks the
      pointed button, BACK (✕) or □ cancels and goes one step back, UNDO undoes. In the other modes the controller does
      nothing (runtime-input.js offers to switch to FOCUS).
@@ -379,9 +380,29 @@
     runtime().selectPlayer(players[playerIndex]);
   }
 
-  // ---------------------------------------------------------------- physical controller (FOCUS only)
+  // ---------------------------------------------------------------- physical controller (FOCUS, and SPEECH: R2 / L2)
+  var R2 = 7,
+    L2 = 6;
+  function speechMode() {
+    var rt = runtime();
+    return !!(rt && rt.getState().mode === 'SPEECH' && window.VolleyVoiceCapture);
+  }
+  // SPEECH: R2 pressed / released starts / ends the push-to-talk; L2 undoes.
+  function handleSpeechButton(index, down) {
+    if (index === R2) {
+      window.VolleyVoiceCapture.padTalk(down);
+      if (down) haptic('step');
+    } else if (index === L2 && down) {
+      window.VolleyVoiceCapture.padUndo();
+      haptic('negative');
+    }
+  }
   function handleButton(index) {
     var rt = runtime();
+    if (speechMode()) {
+      handleSpeechButton(index, true);
+      return;
+    }
     if (!rt || rt.getState().mode !== 'FOCUS') return;
     if (DPAD[index]) {
       if (rt.padMove(DPAD[index][0], DPAD[index][1])) haptic('step');
@@ -411,7 +432,7 @@
           lastPressTime[activeIndex + ':' + i] = now;
           handleButton(i);
         }
-      }
+      } else if (!pressed && previous[i] && speechMode()) handleSpeechButton(i, false);
       previous[i] = pressed;
     }
   }

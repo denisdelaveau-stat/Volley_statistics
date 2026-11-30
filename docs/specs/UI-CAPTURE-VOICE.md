@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-CAPTURE-VOICE` |
 | Status | Current |
-| Version | 1.9 |
+| Version | 1.10 |
 | Applies to | VolleyLive v1.28.0+ |
 | Last review | 2026-11-30 |
 | Source of truth | `js/voice-command.js` (`window.VolleyVoiceCommand`: grammar, word list, normalisation, confidence decision), `js/voice-engine.js` (`window.VolleyVoiceEngine`: Vosk engine, model download and cache, microphone per press), `vendor/vosk/vosk.js` (vosk-browser 0.0.8), `models/vosk-model-small-fr-0.22.tar.gz` (Vosk French small model), `js/voice-capture.js` (`window.VolleyVoiceCapture`: push-to-talk, recognition, states, messages, local log), `runtime-input.js` (mode SPEECH, `VLRuntimeInput.recordVoice`, shared result card), `runtime-input.css` (`.voice-*`) |
@@ -58,6 +58,7 @@ tap. It is not conversational: a fixed, short grammar that holds up courtside.
 | `UI-CAPTURE-VOICE-13` | With haptics on (capture options), a short vibration on a record and a distinct pattern on a rejection. | Feedback |
 | `UI-CAPTURE-VOICE-14` | The one-word command « annule » (« annuler », « undo », « cancel ») removes the last record through the usual Undo (UI-CAPTURE-10), hides the result card and shows « Dernière saisie annulée »; with nothing to undo, « RIEN À ANNULER ». Said with other words, it is not a command. The help line recalls it. | UI-CAPTURE-10 |
 | `UI-CAPTURE-VOICE-15` | Model: at the first use of SPEECH, « La saisie vocale fonctionne sans réseau, avec un modèle de reconnaissance français à télécharger une seule fois (42 Mo). Rien ne quitte l'appareil. » and « TÉLÉCHARGER LE MODÈLE VOCAL »; nothing is downloaded without this tap. Progress « Chargement du modèle vocal… n % »; the engine and the model are kept in their own browser cache (`volleylive-voice-model-v1`, kept by the service worker across versions), so later openings load them at once, offline; a failure shows « RÉESSAYER LE TÉLÉCHARGEMENT ». The push-to-talk button appears once the model is ready. | Offline, consent to a 42 MB download |
+| `UI-CAPTURE-VOICE-16` | Controller (Gamepad API) in SPEECH: R2 held = push-to-talk (press starts the listening, release sends the command), L2 = undo the last record like « annule », or cancel the listening when pressed while R2 is held; the controller line reads « 🎮 Manette connectée · R2 maintenu : parler · L2 : annuler la dernière saisie » (no « Passer en FOCUS » notice). Any touch on the screen in SPEECH starts the audio, so a controller press works even where the browser does not count it as a gesture. | UI-CAPTURE-21 |
 
 ## 5. States, errors and edge cases
 
@@ -98,6 +99,7 @@ region, errors in an alert region; texts `voice.*` (fr / en, SYS-I18N).
 | `UI-CAPTURE-VOICE-06` | `tests/unit/voice-command.test.js` « confidence: accept, confirm or reject; a lower alternative only asks for confirmation »; `tests/capture/test_voice_capture.py::test_doubtful_command_waits_for_confirmation_and_cancel_records_nothing` |
 | `UI-CAPTURE-VOICE-02`, `-10`, `-12` | `tests/capture/test_voice_capture.py::test_doubtful_command_waits_for_confirmation_and_cancel_records_nothing`, `::test_errors_create_no_event_and_say_why`, `::test_without_voice_support_the_other_modes_stay_available` |
 | `UI-CAPTURE-VOICE-14` | `tests/unit/voice-command.test.js` « one-word command « annule » undoes the last record; only alone »; `tests/capture/test_voice_capture.py::test_saying_annule_undoes_the_last_record` |
+| `UI-CAPTURE-VOICE-16` | `tests/capture/test_voice_capture.py::test_controller_r2_talks_while_held_and_l2_undoes`; manual on the iPad with the controller |
 | `UI-CAPTURE-VOICE-11`, `-15` | `tests/capture/test_voice_capture.py::test_speech_is_the_last_tab_and_records_the_same_event_as_a_tap`, `::test_slow_engine_gives_service_unavailable_with_the_timeline`, `::test_the_model_is_downloaded_once_then_loaded_by_itself`; manual on the iPad (end to end with the real engine checked in Chromium with a synthetic voice: three commands in a row recorded) |
 | `UI-CAPTURE-VOICE-13` | Manual: on the iPad, courtside, network off, haptics on; latency from release to card (target ≤ 500 ms, acceptable ≤ 1 s) |
 
@@ -115,3 +117,4 @@ region, errors in an alert region; texts `voice.*` (fr / en, SYS-I18N).
 | 1.7 | 2026-11-30 | `-11`: a run starts only during the press, the previous one aborted at once. |
 | 1.8 | 2026-11-30 | `-11`: the microphone is also opened during the press (iOS heard silence after the first recognition); the diagnostic shows the words heard and the timeline of the browser events. |
 | 1.9 | 2026-11-30 | Engine changed to Vosk in the page (`-11`, `-15`): the Web Speech recognition of Safari on iOS heard only the first command of a page (diagnostic of 1.5 to 1.8: audio started, then silence). French model downloaded once, offline, grammar limited to the command words, word confidences. |
+| 1.10 | 2026-11-30 | Controller: R2 held to talk, L2 to undo (`-16`). |
