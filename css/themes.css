@@ -1112,17 +1112,18 @@ html[data-theme='carbon'] #homeScreen .home-brand h1 span {
 }
 
 /* ------------------------------------------------------------------ Home artwork (every theme, Nuit included)
-   The official picture, untouched: in portrait its full width from the top of the screen, the brand under the ball, the
+   The official picture, untouched: in portrait its full width from the top of the screen, the brand centred just above the net, the
    cards on the floor and the floor colour below the picture; in landscape its full height on the left. */
 html:is([data-theme], :not([data-theme])) #homeScreen {
   background:
     url('../images/home/home-night.jpg') center top / 100% auto no-repeat,
     linear-gradient(#98643b, #6e4527) !important;
 }
-/* Portrait: the brand right under the ball, which ends at 37.5 % of the picture width. */
+/* Portrait: the brand centred just above the net, whose top band is at 57.7 % of the picture width. */
 @media (max-aspect-ratio: 1/1) {
   #homeScreen .home-brand {
-    margin-top: calc(37.5vw - max(18px, env(safe-area-inset-top))) !important;
+    margin-top: calc(57.7vw - max(18px, env(safe-area-inset-top)) - 50px) !important;
+    text-align: center !important;
   }
 }
 /* Landscape (iPad): the whole picture on the left at full height, the brand and the cards on the right. */
