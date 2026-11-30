@@ -17,6 +17,7 @@
     // does not say so (Safari on iOS); with nothing heard after timeoutMs → service unavailable.
     settleMs: 900,
     timeoutMs: 4000,
+    maxRestarts: 20, // runs restarted during one press
     logSize: 200,
   };
   var view = {
@@ -156,6 +157,64 @@
       Object.assign({ message: errorMessage(code, extra && extra.playerNumber), pending: null, detail: '' }, extra)
     );
   }
+  // One recognition run of a press. Safari (iOS) often ends a run by itself, sometimes at once: while the button is
+  // still held, a new run starts and the words of the previous runs are kept (UI-CAPTURE-VOICE-11).
+  function startRun(s, R) {
+    var run = new R();
+    rec = run;
+    run.lang = lang();
+    run.continuous = true;
+    run.interimResults = true;
+    run.maxAlternatives = 5;
+    run.onresult = function (event) {
+      if (session !== s || rec !== run) return;
+      s.results++;
+      var interim = '';
+      s.finals = [];
+      for (var i = 0; i < event.results.length; i++) {
+        var r = event.results[i];
+        if (r.isFinal) {
+          var alts = [];
+          for (var j = 0; j < r.length; j++) alts.push({ transcript: r[j].transcript, confidence: r[j].confidence });
+          s.finals.push(alts);
+        } else interim += r[0].transcript + ' ';
+      }
+      s.interim = interim.trim();
+      var shown = spoken(s),
+        parsed = V.parse(shown, { roster: roster() });
+      view.live = tokenText(parsed.tokens) || shown;
+      update();
+    };
+    run.onerror = function (event) {
+      if (session !== s || rec !== run) return;
+      s.error = event.error || 'service';
+    };
+    run.onend = function () {
+      if (session !== s || rec !== run) return;
+      // Keep what this run heard (its last interim text counts as final).
+      s.prior = s.prior.concat(s.finals);
+      if (s.interim) s.prior.push([{ transcript: s.interim, confidence: 0 }]);
+      s.finals = [];
+      s.interim = '';
+      if (s.released) {
+        s.ended = true;
+        process(s);
+        return;
+      }
+      var fatal = s.error === 'not-allowed' || s.error === 'service-not-allowed' || s.error === 'audio-capture';
+      if (!fatal && s.restarts < CONFIG.maxRestarts) {
+        s.restarts++;
+        try {
+          startRun(s, R);
+          return;
+        } catch (error) {
+          s.error = 'restart';
+        }
+      }
+      s.ended = true;
+    };
+    run.start();
+  }
   function press() {
     var R = Recognition(),
       rt = runtime();
@@ -164,43 +223,21 @@
       fail('locked', { tokens: null });
       return;
     }
-    var s = { finals: [], interim: '', released: 0, started: Date.now(), done: false, ended: false, error: '' };
+    var s = {
+      prior: [],
+      finals: [],
+      interim: '',
+      released: 0,
+      started: Date.now(),
+      done: false,
+      ended: false,
+      error: '',
+      results: 0,
+      restarts: 0,
+    };
     session = s;
     try {
-      rec = new R();
-      rec.lang = lang();
-      rec.continuous = true;
-      rec.interimResults = true;
-      rec.maxAlternatives = 5;
-      rec.onresult = function (event) {
-        if (session !== s) return;
-        var interim = '';
-        s.finals = [];
-        for (var i = 0; i < event.results.length; i++) {
-          var r = event.results[i];
-          if (r.isFinal) {
-            var alts = [];
-            for (var j = 0; j < r.length; j++) alts.push({ transcript: r[j].transcript, confidence: r[j].confidence });
-            s.finals.push(alts);
-          } else interim += r[0].transcript + ' ';
-        }
-        s.interim = interim.trim();
-        var shown = s.finals.length ? joinBest(s.finals) + ' ' + s.interim : s.interim,
-          parsed = V.parse(shown, { roster: roster() });
-        view.live = tokenText(parsed.tokens) || shown;
-        update();
-      };
-      rec.onerror = function (event) {
-        if (session !== s) return;
-        s.error = event.error || 'service';
-      };
-      // Safari may end by itself while the button is still held: the words heard are kept for the release.
-      rec.onend = function () {
-        if (session !== s) return;
-        s.ended = true;
-        if (s.released) process(s);
-      };
-      rec.start();
+      startRun(s, R);
     } catch (error) {
       session = null;
       fail('service', { tokens: null, detail: 'start: ' + ((error && (error.name || error.message)) || 'error') });
@@ -236,13 +273,23 @@
         s.done = true;
         session = null;
         abort();
-        fail('service', { tokens: null, detail: s.error || 'timeout' });
+        fail('service', { tokens: null, detail: (s.error || 'timeout') + ' · ' + diagnostic(s) });
         log(s, null, s.error || 'timeout');
       } else timeoutTimer = setTimeout(wait, 250);
     }, CONFIG.settleMs);
   }
   function heard(s) {
-    return s.finals.length > 0 || !!s.interim;
+    return s.prior.length > 0 || s.finals.length > 0 || !!s.interim;
+  }
+  // Everything heard during the press, in order: previous runs, then the current one.
+  function spoken(s) {
+    return joinBest(
+      s.prior.concat(s.finals).concat(s.interim ? [[{ transcript: s.interim, confidence: 0 }]] : [])
+    ).trim();
+  }
+  // Diagnostic shown with « AUCUNE COMMANDE ENTENDUE »: results received, restarts, last error of the browser.
+  function diagnostic(s) {
+    return t('voice.diagnostic', { results: s.results, restarts: s.restarts, error: s.error || '—' });
   }
   // Pointer cancelled (another gesture took over): no event, back to idle (UI-CAPTURE-VOICE-02).
   function cancel() {
@@ -266,18 +313,18 @@
       .join(' ');
   }
   function alternatives(s) {
-    if (s.finals.length === 1) return s.finals[0];
-    if (s.finals.length > 1) {
-      var c = Math.min.apply(
-        null,
-        s.finals.map(function (alts) {
-          return alts[0].confidence || 1;
-        })
-      );
-      return [{ transcript: joinBest(s.finals), confidence: c }];
-    }
-    // Some recognisers end without a final result: the last interim text, confidence unknown.
-    return s.interim ? [{ transcript: s.interim, confidence: 0 }] : [];
+    var all = s.prior.concat(s.finals);
+    if (s.interim) all.push([{ transcript: s.interim, confidence: 0 }]);
+    // One result: its alternatives; several (a run per phrase, or restarts): the best of each, joined.
+    if (all.length === 1) return all[0];
+    if (!all.length) return [];
+    var c = Math.min.apply(
+      null,
+      all.map(function (alts) {
+        return alts[0].confidence || 1;
+      })
+    );
+    return [{ transcript: joinBest(all), confidence: c === 1 ? 0 : c }];
   }
   function process(s) {
     if (s.done || session !== s) return;
@@ -306,7 +353,12 @@
     } else if (d.decision === 'confirm') {
       setState('AMBIGUOUS', { live: '', tokens: parsed.tokens, pending: parsed.command });
     } else {
-      fail(d.error, { tokens: parsed ? parsed.tokens : null, playerNumber: parsed && parsed.playerNumber, live: '' });
+      fail(d.error, {
+        tokens: parsed ? parsed.tokens : null,
+        playerNumber: parsed && parsed.playerNumber,
+        live: '',
+        detail: d.error === 'empty' ? diagnostic(s) : '',
+      });
     }
     log(s, d, null);
   }

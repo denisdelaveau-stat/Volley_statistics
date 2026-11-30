@@ -7,7 +7,15 @@ FAKE_RECOGNITION = """
 (() => {
   window.__voiceStarts = 0;
   class FakeRecognition {
-    start() { window.__voiceStarts++; window.__voiceActive = this; }
+    start() {
+      window.__voiceStarts++;
+      window.__voiceActive = this;
+      // Safari on iOS: a run may end by itself at once, while the button is still held.
+      if (window.__voiceEndAtStart > 0) {
+        window.__voiceEndAtStart--;
+        setTimeout(() => { if (window.__voiceActive === this) { window.__voiceActive = null; this.onend && this.onend(); } }, 5);
+      }
+    }
     stop() {
       const next = window.__voiceNext;
       setTimeout(() => {
@@ -103,8 +111,9 @@ def test_errors_create_no_event_and_say_why(browser):
         assert message in feedback.inner_text(), text
     say(page, ["3 attaque", 0.95])
     assert "#3 · ATTAQUE · ?" in feedback.inner_text()
-    say(page)  # nothing heard
+    say(page)  # nothing heard: the message says what the browser returned
     assert "AUCUNE COMMANDE ENTENDUE" in feedback.inner_text()
+    assert "0 résultat(s) · 0 relance(s)" in feedback.inner_text()
     say(page, ["3 attaque point", 0.95], error="not-allowed")
     assert "MICRO REFUSÉ" in feedback.inner_text()
     say(page, ["3 attaque point", 0.4])
@@ -178,6 +187,20 @@ def test_safari_without_end_after_stop_still_records_what_was_heard(browser):
     page.wait_for_timeout(4300)
     feedback = page.locator(".voice-feedback").inner_text()
     assert "SERVICE VOCAL INDISPONIBLE" in feedback and "Code : timeout" in feedback
+    assert len(events(page)) == 1
+    assert errors == []
+    page.close()
+
+
+def test_a_run_ended_by_safari_while_held_is_restarted(browser):
+    page, errors = open_speech(browser)
+    page.evaluate("window.__voiceEndAtStart = 3; window.__voiceNext = [['3 attaque point', 0.95]]")
+    page.dispatch_event("[data-voice-ptt]", "pointerdown")
+    page.wait_for_timeout(80)
+    assert page.evaluate("window.__voiceStarts") == 4
+    assert "ÉCOUTE" in page.locator("[data-voice-ptt]").inner_text()
+    page.dispatch_event("[data-voice-ptt]", "pointerup")
+    page.wait_for_timeout(150)
     assert len(events(page)) == 1
     assert errors == []
     page.close()

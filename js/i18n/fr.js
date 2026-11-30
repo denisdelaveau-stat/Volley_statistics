@@ -1504,4 +1504,5 @@ window.VolleyI18nMessages.fr = {
   'voice.err_nothingToUndo': 'RIEN À ANNULER',
   'voice.undoHelp': '« Annule » : annule la dernière saisie',
   'voice.detail': 'Code : {code}',
+  'voice.diagnostic': '{results} résultat(s) · {restarts} relance(s) · erreur : {error}',
 };
