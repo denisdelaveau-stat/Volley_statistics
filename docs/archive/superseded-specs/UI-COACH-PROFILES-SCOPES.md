@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Spec ID | `UI-COACH-PROFILES-SCOPES` (proposed; the spec moves to `docs/specs/` when it is implemented) |
-| Status | Draft |
+| Status | Superseded |
 | Version | 1.0 |
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-11-29 |
@@ -67,3 +67,4 @@ To be written when implemented.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-29 | Split from UI-COACH-PROFILES 1.0 when its essential part was built: requirements -03, -06 and -07 become `UI-COACH-PROFILES-SCOPES-01` to `-03`. |
+| — | 2026-11-30 | Superseded: Coach View profiles removed by Change requests REQ1 and REQ2 (`TO_DO/VolleyLive_Change_Requests.md`); moved to `docs/archive/superseded-specs/`. |

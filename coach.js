@@ -31,9 +31,8 @@
     screen.classList.toggle('coach-empty-state', !!C.data.empty);
     screen.classList.toggle('coach-live-mode', immersive);
     screen.classList.toggle('coach-summary-mode', C.view === 'set-summary' || C.view === 'timeout');
-    // Tab bar from the coach's configuration (UI-COACH-CONFIG): « ⌂ », the configured tabs that can show something for
-    // the loaded data (« Temps mort » on the live match, « Fin de set » once a set is completed), then « PLUS ».
-    C.navMoreOpen = false;
+    // Fixed tab bar (js/coach-nav.js): « ⌂ », then the default tabs that can show something for the loaded data
+    // (« Temps mort » on the live match, « Fin de set » once a set is completed).
     P.renderNav();
     var lb = document.getElementById('coachLiveLabel');
     if (lb)
@@ -64,6 +63,8 @@
       C.attackRotation = null;
     }
     if (!C.data.rallies) C.data.rallies = buildRallies(C.data.match, C.data.events);
+    // Pages removed by REQ1 / REQ2 (configurator, profiles, « Analyse »): a link to them opens the home screen.
+    if (C.view === 'config' || C.view === 'profiles' || C.view === 'analysis') C.view = 'home';
     updateShell();
     if ((C.data.empty && C.view === 'set-summary') || ((C.data.empty || C.data.replay) && C.view === 'timeout'))
       C.view = 'overview';
@@ -71,20 +72,8 @@
       P.renderHome();
       return;
     }
-    if (C.view === 'config') {
-      P.renderConfig();
-      return;
-    }
     if (C.view === 'insights') {
       P.renderInsights();
-      return;
-    }
-    if (C.view === 'profiles') {
-      P.renderProfiles();
-      return;
-    }
-    if (C.view === 'analysis') {
-      P.renderAnalysis();
       return;
     }
     if (C.data.empty) {
@@ -206,14 +195,8 @@
   document.getElementById('coachHome').addEventListener('click', closeCoach);
   window.VolleyCoach = { open: openCoach, close: closeCoach, render: render };
   screen.querySelector('.coach-nav').addEventListener('click', function (e) {
-    var more = e.target.closest('[data-coach-more]');
-    if (more) {
-      P.configClick(more);
-      return;
-    }
     var b = e.target.closest('[data-coach-tab]');
     if (!b) return;
-    C.navMoreOpen = false;
     if ((b.dataset.coachTab === 'set-summary' || b.dataset.coachTab === 'timeout') && C.view !== b.dataset.coachTab) {
       if (C.view !== 'set-summary' && C.view !== 'timeout') C.summaryOrigin = C.view === 'detail' ? 'players' : C.view;
       C.summarySet = null;
@@ -229,17 +212,6 @@
   content.addEventListener('click', function (e) {
     var b = e.target.closest('button,[data-player]');
     if (!b) return;
-    // Configurator (UI-COACH-CONFIG): 'render' opens it, 'render-top' changes step or leaves, 'render-keep' keeps the
-    // scroll position while the coach ticks needs or moves tabs.
-    var config = (P.analysisClick && P.analysisClick(b)) || P.profilesClick(b) || P.configClick(b);
-    if (config === true) return;
-    if (config) {
-      var top = screen.scrollTop;
-      render();
-      screen.scrollTop = config === 'render-keep' ? top : 0;
-      if (config !== 'render-keep') focusHeading();
-      return;
-    }
     if (b.dataset.summarySet) {
       C.summarySet = +b.dataset.summarySet;
       C.summaryCursor = null;
@@ -522,23 +494,6 @@
   content.addEventListener('input', function (e) {
     if (e.target.matches && e.target.matches('[data-summary-scrub]')) P.summaryScrub(e.target.value);
     if (e.target.matches && e.target.matches('[data-attack-scrub]')) P.attackScrub(e.target.value);
-    if (e.target.matches && e.target.matches('[data-config-search]')) {
-      C.configSearch = e.target.value;
-      var top = screen.scrollTop;
-      render();
-      screen.scrollTop = top;
-      var input = content.querySelector('[data-config-search]');
-      if (input) {
-        input.focus({ preventScroll: true });
-        input.setSelectionRange(input.value.length, input.value.length);
-      }
-    }
-  });
-  // A tap outside the « PLUS » menu closes it.
-  document.addEventListener('click', function (e) {
-    if (!C.navMoreOpen || (e.target.closest && e.target.closest('.cc-more'))) return;
-    C.navMoreOpen = false;
-    P.renderNav();
   });
   content.addEventListener('keydown', function (e) {
     var r = e.target.closest && e.target.closest('tr[data-player]');

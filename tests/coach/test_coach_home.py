@@ -40,7 +40,6 @@ def test_home_opens_first_with_one_card_per_page_and_attention_states(browser):
     assert page.locator(".ch-title").all_inner_texts() == [
         "Vue coach",
         "Alertes",
-        "Analyse",
         "LIVE COURT",
         "Équipe",
         "Joueurs",
@@ -49,6 +48,22 @@ def test_home_opens_first_with_one_card_per_page_and_attention_states(browser):
         "Fin de set",
     ]
     assert columns(page) == 3
+    # UI-COACH-HOME-18 (REQ1, REQ2): no configurator, no profiles, no « Analyse »; a fixed tab bar.
+    assert page.locator("[data-config-open], .ch-config, .ch-actions, .cp-select, .cc-more").count() == 0
+    assert page.locator('[data-home-open="analysis"], [data-coach-tab="analysis"]').count() == 0
+    assert page.locator(".coach-nav [data-coach-tab]").evaluate_all("b => b.map(x => x.dataset.coachTab)") == [
+        "home",
+        "overview",
+        "live-court",
+        "rotations",
+        "players",
+        "timeout",
+        "set-summary",
+    ]
+    for view in ("analysis", "config", "profiles"):
+        page.evaluate("v => window.VolleyCoach.open(v)", view)
+        page.wait_for_timeout(80)
+        assert page.locator(".ch-heading").inner_text() == "Accueil."
     # Attention: a weak rotation is a warning (border, ⚠ and a text); the partial capture makes « Part & efficacité »
     # unavailable-looking, never colour alone.
     team = page.locator('[data-home-open="rotations"]')
@@ -101,3 +116,33 @@ def test_home_layout_on_a_replay_on_a_phone_and_without_match(browser):
     assert page.locator(".ch-card .ch-none").first.inner_text() == "Pas assez de données"
     assert errors == []
     page.close()
+
+
+def test_saved_configuration_profiles_and_analysis_history_are_ignored_then_deleted(browser):
+    # UI-COACH-HOME-18 (REQ1 criterion 3): a user who had saved a configuration gets the default Coach View, no error.
+    page = browser.new_page(viewport={"width": 1180, "height": 820})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(APP_URI)
+    page.evaluate(
+        "([m, ev]) => { localStorage.clear(); sessionStorage.clear();"
+        " localStorage.setItem('volleyCapture.match.v1', JSON.stringify(m));"
+        " localStorage.setItem('volleyCapture.events.v1', JSON.stringify(ev));"
+        " localStorage.setItem('volleyLive.coachView.v1', JSON.stringify({schemaVersion: 1, needs: {x: 'ESSENTIAL'}}));"
+        " localStorage.setItem('volleyLive.coachProfiles.v1', '{broken');"
+        " localStorage.setItem('volleyLive.coachInsightsLog.v1', JSON.stringify({matches: []}));"
+        " sessionStorage.setItem('volleyLive.coachSession.v1', JSON.stringify({started: true})); }",
+        [V1["match"], LIVE_EVENTS],
+    )
+    page.reload()
+    page.wait_for_timeout(200)
+    page.evaluate("window.VolleyCoach.open()")
+    page.wait_for_timeout(150)
+    left = page.evaluate(
+        "['volleyLive.coachView.v1', 'volleyLive.coachProfiles.v1', 'volleyLive.coachInsightsLog.v1']"
+        ".map(k => localStorage.getItem(k)).concat(sessionStorage.getItem('volleyLive.coachSession.v1'))"
+    )
+    assert left == [None, None, None, None]
+    assert page.locator(".coach-nav [data-coach-tab]").count() == 7
+    assert page.locator(".ch-card").count() == 8
+    assert errors == []

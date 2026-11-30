@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-ARCH` |
 | Status | Current |
-| Version | 1.12 |
+| Version | 1.13 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-11-29 |
+| Last review | 2026-11-30 |
 | Source of truth | `index.html`, `spectator.html`, `js/`, `statistics/adapter.js`, `eslint.config.js` (global namespaces) |
 | Related specs | SYS-DATA (storage), SYS-JSON (match document), SYS-I18N, SYS-PWA, SYS-SEC, SYS-QA, every DOM-* and UI-* spec |
 
@@ -75,7 +75,7 @@ Match Library writes the selected document for the Coach View (`sessionStorage`)
 `js/index-set-lineup.js`, `js/index-capture-tools.js`, `js/index-navigation-new-match.js`, `team-management.js`,
 `settings.js`, `js/index-pwa.js`, `coach-live-config.js`, `js/coach-core.js`, `js/coach-rotations.js`,
 `js/coach-overview.js`, `js/coach-players.js`, `js/coach-live.js`, `js/coach-set-summary-model.js`,
-`js/coach-set-summary.js`, `js/coach-attack-model.js`, `js/coach-attack.js`, `js/coach-home.js`, `js/coach-config-model.js`, `js/coach-config.js`, `js/coach-insights-model.js`, `js/coach-insights.js`, `js/coach-analysis-model.js`, `js/coach-analysis.js`, `js/coach-profiles-model.js`, `js/coach-profiles.js`, `coach.js`, `match-hub.js`, `runtime-input.js`, `js/gamepad-input.js`, `js/voice-command.js`, `js/voice-engine.js`, `js/voice-capture.js` (`vendor/vosk/vosk.js` is loaded by `js/voice-engine.js` only when SPEECH is used).
+`js/coach-set-summary.js`, `js/coach-attack-model.js`, `js/coach-attack.js`, `js/coach-home.js`, `js/coach-nav.js`, `js/coach-insights-model.js`, `js/coach-insights.js`, `coach.js`, `match-hub.js`, `runtime-input.js`, `js/gamepad-input.js`, `js/voice-command.js`, `js/voice-engine.js`, `js/voice-capture.js` (`vendor/vosk/vosk.js` is loaded by `js/voice-engine.js` only when SPEECH is used).
 
 `spectator.html`: `js/shared-dom.js`, `js/shared-domain.js`, `js/i18n/fr.js`, `js/i18n/en.js`, `js/shared-i18n.js`,
 `VolleyI18n.apply()`, `statistics/adapter.js`, `spectator-live-config.js`, `js/spectator-core.js`,
@@ -147,3 +147,4 @@ parsed (SYS-I18N). Accessibility rules are specified per screen (UI-*) and globa
 | 1.10 | 2026-11-30 | Load order: `js/gamepad-input.js`, `js/voice-command.js`, `js/voice-capture.js` after `runtime-input.js` (UI-CAPTURE-VOICE). |
 | 1.11 | 2026-11-30 | Load order: `js/voice-engine.js`; third-party code in `vendor/`, the speech model in `models/`. |
 | 1.12 | 2026-11-30 | `-01`: the speech engine in `vendor/` and its model in `models/` are the only third-party code, loaded on demand. |
+| 1.13 | 2026-11-30 | Load order: `js/coach-nav.js` (fixed tab bar) replaces the configurator, profiles and « Analyse » modules (REQ1, REQ2). |
