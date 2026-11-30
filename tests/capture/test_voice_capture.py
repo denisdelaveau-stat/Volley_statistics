@@ -24,6 +24,8 @@ FAKE_RECOGNITION = """
       if (this.continuous) window.__voiceContinuousUsed = true;
       window.__voiceRunning = this;
       window.__voiceActive = this;
+      // The microphone opens a moment after start().
+      setTimeout(() => { if (window.__voiceActive === this) this.onaudiostart && this.onaudiostart(); }, 15);
       // A run may end by itself at once, while the button is still held.
       if (window.__voiceEndAtStart > 0) {
         window.__voiceEndAtStart--;
@@ -86,7 +88,10 @@ def test_speech_is_the_last_tab_and_records_the_same_event_as_a_tap(browser):
     assert page.evaluate("window.__voiceStarts") == 0
     page.evaluate("window.__voiceNext = [['3 attaque point', 0.95]]")
     page.dispatch_event("[data-voice-ptt]", "pointerdown")
-    assert "ÉCOUTE" in button.inner_text() and button.get_attribute("aria-pressed") == "true"
+    # « PATIENTEZ… » until the microphone really listens, then « PARLEZ ».
+    assert "PATIENTEZ" in button.inner_text() and button.get_attribute("aria-pressed") == "true"
+    page.wait_for_timeout(60)
+    assert "PARLEZ" in button.inner_text() and "ready" in button.get_attribute("class")
     assert page.evaluate("window.__voiceStarts") == 1
     page.dispatch_event("[data-voice-ptt]", "pointerup")
     page.wait_for_timeout(120)
@@ -214,7 +219,7 @@ def test_a_run_ended_by_safari_while_held_is_restarted(browser):
     page.dispatch_event("[data-voice-ptt]", "pointerdown")
     page.wait_for_timeout(80)
     assert page.evaluate("window.__voiceStarts") == 4
-    assert "ÉCOUTE" in page.locator("[data-voice-ptt]").inner_text()
+    assert "listening" in page.locator("[data-voice-ptt]").get_attribute("class")
     page.dispatch_event("[data-voice-ptt]", "pointerup")
     page.wait_for_timeout(150)
     assert len(events(page)) == 1

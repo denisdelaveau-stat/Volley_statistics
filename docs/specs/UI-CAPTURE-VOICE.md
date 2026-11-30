@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-CAPTURE-VOICE` |
 | Status | Current |
-| Version | 1.5 |
+| Version | 1.6 |
 | Applies to | VolleyLive v1.28.0+ |
 | Last review | 2026-11-30 |
 | Source of truth | `js/voice-command.js` (`window.VolleyVoiceCommand`: grammar, normalisation, confidence decision), `js/voice-capture.js` (`window.VolleyVoiceCapture`: push-to-talk, recognition, states, messages, local log), `runtime-input.js` (mode SPEECH, `VLRuntimeInput.recordVoice`, shared result card), `runtime-input.css` (`.voice-*`) |
@@ -42,7 +42,7 @@ tap. It is not conversational: a fixed, short grammar that holds up courtside.
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-CAPTURE-VOICE-01` | SPEECH is the fourth capture mode and the last tab (FOCUS · POKER · GAMEPAD · SPEECH), replacing BOARD; it shows « Dites : numéro · action · résultat » with examples, a large « 🎙 MAINTENIR POUR PARLER » surface that can be pressed without looking, the live words, the messages, and the usual footer (last event, « Remplacement », « Annuler »). | Product (replaces UI-CAPTURE-20) |
-| `UI-CAPTURE-VOICE-02` | Recording starts on press (pointer down, or Space / Enter held) and shows « ÉCOUTE… » with a red, pressed surface; it stops on release and the command is processed at once (« TRAITEMENT… »), without waiting for silence. A cancelled press (pointer cancel, the page hidden) stops the microphone and records nothing. | Push-to-talk |
+| `UI-CAPTURE-VOICE-02` | Recording starts on press (pointer down, or Space / Enter held): the surface shows « PATIENTEZ… » (amber) until the browser really hears, then « PARLEZ » (red), with a short vibration when haptics are on — a word said before is lost; it stops on release and the command is processed at once (« TRAITEMENT… »), without waiting for silence. A cancelled press (pointer cancel, the page hidden) stops the microphone and records nothing. | Push-to-talk |
 | `UI-CAPTURE-VOICE-03` | Grammar: player, action, result in this order, all three required for a player; the opponent may say only a result that ends the rally (« A point », « A faute »), as in POKER. French and English words are both accepted whatever the interface language; the recognition language follows it (fr-FR / en-US). | Strict order |
 | `UI-CAPTURE-VOICE-04` | Nothing is guessed: a number not in the roster gives « JOUEUR n ABSENT DE L'EFFECTIF »; a missing or unknown part gives « JOUEUR NON RECONNU », « ACTION NON RECONNUE » or « RÉSULTAT NON RECONNU » with the parts understood (« #12 · ATTAQUE · ? »); extra words give « COMMANDE TROP LONGUE »; nothing heard gives « AUCUNE COMMANDE ENTENDUE » with what the browser returned (« 0 résultat(s) · 2 relance(s) · erreur : no-speech · attente : 0 ms »). No event is created. | No guess |
 | `UI-CAPTURE-VOICE-05` | Action / result compatibility is the capture's: « point » only for service, attaque and block (« RÉSULTAT IMPOSSIBLE POUR CETTE ACTION » otherwise); « ace » only for a serve, « kill » only for an attack or a block. | UI-CAPTURE-02 |
@@ -61,7 +61,7 @@ tap. It is not conversational: a fixed, short grammar that holds up courtside.
 | Situation | Behaviour |
 |---|---|
 | IDLE | « MAINTENIR POUR PARLER ». |
-| LISTENING | « ÉCOUTE… », red pressed surface, live words (« #12 · ATTAQUE · POINT »). |
+| LISTENING | « PATIENTEZ… » (amber) until the microphone hears, then « PARLEZ » (red); live words (« #12 · ATTAQUE · POINT »). |
 | PROCESSING | « TRAITEMENT… », dashed surface; at most 4 s. |
 | CONFIRMED | Event recorded, shared 2-second card. |
 | AMBIGUOUS | « … ? » with « CONFIRMER » / « RÉESSAYER »; nothing recorded until confirmed. |
@@ -108,3 +108,4 @@ region, errors in an alert region; texts `voice.*` (fr / en, SYS-I18N).
 | 1.3 | 2026-11-30 | `-11`: a run ended by Safari while the button is held restarts; `-04`: « AUCUNE COMMANDE ENTENDUE » shows what the browser returned. |
 | 1.4 | 2026-11-30 | `-11`: one recogniser for the page (on iOS a second one heard nothing after the first command). |
 | 1.5 | 2026-11-30 | `-11`: short runs that never overlap, a new recogniser per run (the shared recogniser of 1.4 still heard nothing on iOS after the first command). |
+| 1.6 | 2026-11-30 | `-02`: « PATIENTEZ… » until the microphone hears, then « PARLEZ » (the first word was often lost). |

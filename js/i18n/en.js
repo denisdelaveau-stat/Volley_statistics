@@ -1464,7 +1464,6 @@ window.VolleyI18nMessages.en = {
     'P{rotation}: {won}–{lost}, the weakest rotation of the match. Lead: review the organisation in P{rotation}.',
   'voice.modeLabel': 'Voice capture',
   'voice.hold': 'HOLD TO TALK',
-  'voice.listening': 'LISTENING…',
   'voice.processing': 'PROCESSING…',
   'voice.help': 'Say: number · action · result',
   'voice.examples': '« 12 attack point » · « 4 reception continue » · « A serve fault »',
@@ -1495,4 +1494,6 @@ window.VolleyI18nMessages.en = {
   'voice.undoHelp': '« Undo »: removes the last record',
   'voice.detail': 'Code: {code}',
   'voice.diagnostic': '{results} result(s) · {restarts} restart(s) · error: {error} · wait: {wait} ms',
+  'voice.wait': 'WAIT…',
+  'voice.speak': 'SPEAK',
 };

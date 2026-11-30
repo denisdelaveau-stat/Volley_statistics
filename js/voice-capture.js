@@ -79,9 +79,13 @@
   }
 
   // ------------------------------------------------------------------ view
+  // While listening: « PATIENTEZ… » until the browser really hears (audio start), then « PARLEZ » — the first word
+  // said before that would be lost (UI-CAPTURE-VOICE-02).
   function buttonLabel() {
     return view.state === 'LISTENING'
-      ? t('voice.listening')
+      ? view.ready
+        ? t('voice.speak')
+        : t('voice.wait')
       : view.state === 'PROCESSING'
         ? t('voice.processing')
         : t('voice.hold');
@@ -115,6 +119,7 @@
     var button = panel.querySelector('[data-voice-ptt]');
     panel.setAttribute('data-voice-state', view.state);
     button.classList.toggle('listening', view.state === 'LISTENING');
+    button.classList.toggle('ready', view.state === 'LISTENING' && !!view.ready);
     button.classList.toggle('processing', view.state === 'PROCESSING');
     button.setAttribute('aria-pressed', String(view.state === 'LISTENING'));
     button.querySelector('.voice-ptt-label').textContent = buttonLabel();
@@ -217,6 +222,13 @@
       view.live = tokenText(parsed.tokens) || shown;
       update();
     };
+    // The microphone really listens: tell the operator to speak (once per press).
+    run.onaudiostart = function () {
+      if (!mine() || view.ready) return;
+      view.ready = true;
+      vibrate(12);
+      update();
+    };
     run.onerror = function (event) {
       if (!mine()) return;
       s.error = event.error || 'service';
@@ -279,7 +291,7 @@
       return;
     }
     rt.hideResultCard();
-    setState('LISTENING', { live: '', message: '', detail: '', tokens: null, pending: null });
+    setState('LISTENING', { live: '', message: '', detail: '', tokens: null, pending: null, ready: false });
   }
   function release() {
     if (view.state !== 'LISTENING' || !session) return;

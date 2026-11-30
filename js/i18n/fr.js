@@ -1474,7 +1474,6 @@ window.VolleyI18nMessages.fr = {
     'P{rotation} : {won}–{lost}, la rotation la plus faible du match. Piste : revoir l’organisation en P{rotation}.',
   'voice.modeLabel': 'Saisie vocale',
   'voice.hold': 'MAINTENIR POUR PARLER',
-  'voice.listening': 'ÉCOUTE…',
   'voice.processing': 'TRAITEMENT…',
   'voice.help': 'Dites : numéro · action · résultat',
   'voice.examples': '« 12 attaque point » · « 4 réception continue » · « A service faute »',
@@ -1505,4 +1504,6 @@ window.VolleyI18nMessages.fr = {
   'voice.undoHelp': '« Annule » : annule la dernière saisie',
   'voice.detail': 'Code : {code}',
   'voice.diagnostic': '{results} résultat(s) · {restarts} relance(s) · erreur : {error} · attente : {wait} ms',
+  'voice.wait': 'PATIENTEZ…',
+  'voice.speak': 'PARLEZ',
 };
