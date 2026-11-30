@@ -1116,13 +1116,14 @@ html[data-theme='carbon'] #homeScreen .home-brand h1 span {
    cards on the floor and the floor colour below the picture; in landscape its full height on the left. */
 html:is([data-theme], :not([data-theme])) #homeScreen {
   background:
-    url('../images/home/home-night.jpg') center top / 100% auto no-repeat,
-    linear-gradient(#98643b, #6e4527) !important;
+    url('../images/home/home-night.jpg') center center / 100% auto no-repeat,
+    #032653 !important;
 }
-/* Portrait: the brand centred just above the net, whose top band is at 57.7 % of the picture width. */
+/* Portrait: the brand centred just above the net, whose top band is at 57.7 % of the picture width below the top of
+   the picture (centred vertically: (100vh - 150vw) / 2 from the top of the screen). */
 @media (max-aspect-ratio: 1/1) {
   #homeScreen .home-brand {
-    margin-top: calc(57.7vw - max(18px, env(safe-area-inset-top)) - 50px) !important;
+    margin-top: calc((100vh - 150vw) / 2 + 57.7vw - max(18px, env(safe-area-inset-top)) - 50px) !important;
     text-align: center !important;
   }
 }
