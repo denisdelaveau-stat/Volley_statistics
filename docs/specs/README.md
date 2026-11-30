@@ -89,6 +89,7 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | [UI-REPORTS-GENERATION-NEXT](../../TO_DO/UI-REPORTS-GENERATION-NEXT.md) | Match report generation: dedicated PDF, bookmarks, fonts, worker, log |
 | [UI-REPORTS-SEASON](../../TO_DO/UI-REPORTS-SEASON.md) | Consolidated season report |
 | [Change requests](../../TO_DO/VolleyLive_Change_Requests.md) | Interface change requests (REQ*n*), with their status |
+| [Coach View review plan](../../TO_DO/COACH_VIEW_REVIEW_PLAN.md) | Page-by-page review of the Coach View: duplicates, layout, validation |
 
 ## 3. Glossary
 
