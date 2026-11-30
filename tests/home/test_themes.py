@@ -43,7 +43,7 @@ def test_theme_is_chosen_in_settings_stored_and_applied_on_load(browser):
     page.reload()
     page.wait_for_timeout(150)
     assert theme_attribute(page) == "carbon"
-    assert page.locator(".home-brand h1 span").evaluate("e => getComputedStyle(e).color") == "rgb(200, 169, 106)"
+    assert page.locator(".home-brand h1 span").evaluate("e => getComputedStyle(e).color") == "rgb(243, 220, 160)"
 
     page.locator("#homeSettings").click()
     page.locator('[data-setting-theme="night"]').click()

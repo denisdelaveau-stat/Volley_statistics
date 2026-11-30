@@ -38,18 +38,8 @@
     )
   );
 }
-/* Room for the ball of the Home artwork, in the top quarter of the picture; in landscape (iPad) the picture fills
-   the width, so it moves up and the content starts below the ball. */
 #homeScreen .home-spacer {
   height: 26vh;
-}
-@media (orientation: landscape) and (min-height: 561px) {
-  #homeScreen {
-    background-position: center 10% !important;
-  }
-  #homeScreen .home-spacer {
-    height: 44vh !important;
-  }
 }
 #homeScreen .home-brand {
   width: min(100%, 540px);
