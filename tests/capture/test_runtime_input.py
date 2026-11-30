@@ -25,7 +25,7 @@ def canonical_subset(event):
 
 def test_gamepad_setup_is_opened_from_settings_not_from_capture(browser):
     page, errors = open_runtime(browser)
-    for mode in ("FOCUS", "SPEED", "FLOW", "GAMEPAD"):
+    for mode in ("FOCUS", "FLOW", "GAMEPAD", "SPEECH"):
         page.locator(f'.runtime-mode-tabs [data-runtime-mode="{mode}"]').click()
         assert page.get_by_text("CONFIGURER LA MANETTE").count() == 0
     page.evaluate("sessionStorage.removeItem('volleyCapture.stage')")
@@ -131,11 +131,11 @@ def test_gamepad_capture_mode_displays_dual_selectors(browser):
 
 def test_runtime_options_are_available_and_persisted(browser):
     page, errors = open_runtime(browser)
-    assert page.locator('[data-runtime-mode="SPEED"]').inner_text() == "BOARD"
-    assert page.locator('[data-runtime-mode="FLOW"]').inner_text() == "POKER"
+    # BOARD was replaced by SPEECH, the last tab (UI-CAPTURE-VOICE).
+    assert page.locator(".runtime-mode-tabs [data-runtime-mode]").all_inner_texts() == ["FOCUS", "POKER", "GAMEPAD", "SPEECH"]
     page.locator('[data-runtime-options]').click()
     assert page.locator('[data-runtime-pref-mode]').count() == 4
-    assert page.locator('[data-runtime-pref-mode="SPEED"]').inner_text() == "BOARD"
+    assert page.locator('[data-runtime-pref-mode="SPEED"]').count() == 0
     assert page.locator('[data-runtime-pref-mode="FLOW"]').inner_text() == "POKER"
     page.locator('[data-runtime-pref-mode="FLOW"]').click()
     saved = page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.runtimeInput.preferences.v1'))")
@@ -481,11 +481,6 @@ def test_status_button_colors_match_focus_across_modes(browser):
         "error": ".runtime-result.error",
     })
     for mode, selectors in (
-        ("SPEED", {
-            "positive": ".runtime-matrix-status.positive",
-            "neutral": ".runtime-matrix-status.neutral",
-            "error": ".runtime-matrix-status.error",
-        }),
         ("FLOW", {
             "positive": ".runtime-flow-status.positive",
             "neutral": ".runtime-flow-status.neutral",
@@ -514,15 +509,6 @@ def test_player_role_colors_match_focus_across_modes(browser):
         }))"""
     )
     assert len(focus_colors) == 6
-
-    page.locator('[data-runtime-mode="SPEED"]').click()
-    matrix_colors = page.locator(".runtime-matrix-player").evaluate_all(
-        """nodes => Object.fromEntries(nodes.map(node => {
-          const style = getComputedStyle(node);
-          return [node.dataset.runtimeAuthor, [style.backgroundColor, style.color]];
-        }))"""
-    )
-    assert matrix_colors == focus_colors
 
     page.locator('[data-runtime-mode="FLOW"]').click()
     flow_colors = page.locator(".runtime-flow-player:not(.runtime-flow-opponent)").evaluate_all(
@@ -579,12 +565,6 @@ def test_action_colors_match_across_input_modes_with_paired_tones(browser):
     pair_colors = [color_details[action]["border"] for action in ("service", "block", "set", "freeball")]
     assert len(set(pair_colors)) == 4
 
-    page.locator('[data-runtime-mode="SPEED"]').click()
-    matrix_colors = page.locator(".runtime-matrix-action").evaluate_all(
-        "nodes => Object.fromEntries(nodes.map(node => [node.dataset.runtimeAction, getComputedStyle(node).backgroundColor]))"
-    )
-    assert matrix_colors == {action: focus_colors[action] for action in matrix_colors}
-
     page.locator('[data-runtime-mode="FLOW"]').click()
     flow_colors = page.locator(".runtime-flow-action").evaluate_all(
         "nodes => Object.fromEntries(nodes.map(node => [node.dataset.runtimeAction, getComputedStyle(node).backgroundColor]))"
@@ -605,172 +585,6 @@ def test_action_colors_match_across_input_modes_with_paired_tones(browser):
 
     assert errors == []
     assert events(page) == []
-    page.close()
-
-
-def test_speed_matrix_allows_either_selection_order_and_filters_statuses(browser):
-    page, errors = open_runtime(browser, "SPEED", {"width": 1180, "height": 820})
-    assert page.locator(".runtime-matrix-horizontal-right").count() == 1
-    assert page.locator(".runtime-matrix-section").count() == 3
-    assert page.locator(".runtime-matrix-player").count() == 6
-    assert page.locator(".runtime-matrix-opponent").count() == 1
-    section_backgrounds = page.evaluate("""() => ({
-      players: getComputedStyle(document.querySelector('.runtime-matrix-player-section')).backgroundColor,
-      actions: getComputedStyle(document.querySelector('.runtime-matrix-action-section')).backgroundColor,
-      statuses: getComputedStyle(document.querySelector('.runtime-matrix-status-section')).backgroundColor
-    })""")
-    assert section_backgrounds == {
-        "players": "rgba(32, 199, 102, 0.32)",
-        "actions": "rgba(13, 54, 93, 0.72)",
-        "statuses": "rgba(155, 114, 243, 0.56)",
-    }
-    # Status colors are shared with FOCUS: test_status_button_colors_match_focus_across_modes.
-    status_button_opacities = page.locator(".runtime-matrix-status").evaluate_all(
-        "nodes => nodes.map(node => getComputedStyle(node).opacity)"
-    )
-    assert status_button_opacities == ["0.82"] * 3
-    opponent_shape = page.locator(".runtime-matrix-opponent").evaluate(
-        "element => ({width: element.getBoundingClientRect().width, height: element.getBoundingClientRect().height, radius: getComputedStyle(element).borderRadius})"
-    )
-    player_shape = page.locator(".runtime-matrix-player").first.evaluate(
-        "element => ({width: element.getBoundingClientRect().width, height: element.getBoundingClientRect().height})"
-    )
-    # A is as wide as a standard button is high and spans the three rows (UI-CAPTURE-20).
-    assert abs(opponent_shape["width"] - player_shape["height"]) < 1
-    assert abs(opponent_shape["height"] - (3 * player_shape["height"] + 12)) < 1
-    assert opponent_shape["radius"] == "9px"
-    landscape_centers = page.evaluate("""() => {
-      const center = selector => {
-        const bounds = document.querySelector(selector).getBoundingClientRect();
-        return bounds.top + bounds.height / 2;
-      };
-      return {
-        players: center('.runtime-matrix-player-grid'),
-        actions: center('.runtime-matrix-action-grid'),
-        statuses: center('.runtime-matrix-status-grid')
-      };
-    }""")
-    assert abs(landscape_centers["players"] - landscape_centers["actions"]) < 1
-    assert abs(landscape_centers["players"] - landscape_centers["statuses"]) < 1
-    assert page.locator(".runtime-matrix-action").evaluate_all(
-        "nodes => nodes.map(node => node.dataset.runtimeAction)"
-    ) == ["service", "reception", "block", "attack", "set", "defense", "freeball"]
-    assert page.locator('[data-runtime-result]:disabled').count() == 3
-
-    page.locator('[data-runtime-action="attack"]').click()
-    page.locator('[data-runtime-author="3"]').click()
-    assert page.evaluate("VLRuntimeInput.getState().author") == "3"
-    assert page.evaluate("VLRuntimeInput.getState().action") == "attack"
-    selected_player = page.locator(".runtime-matrix-player.selected")
-    selected_action = page.locator(".runtime-matrix-action.selected")
-    assert selected_player.count() == 1
-    assert selected_action.count() == 1
-    assert "preferred" in selected_action.get_attribute("class").split()
-    for button in (selected_player, selected_action):
-        assert button.get_attribute("aria-pressed") == "true"
-        assert button.evaluate("node => getComputedStyle(node).outlineWidth") == "3px"
-        assert button.evaluate("node => getComputedStyle(node).outlineColor") == "rgb(255, 255, 255)"
-    assert page.locator('[data-runtime-result="point"]').is_enabled()
-    page.locator('[data-runtime-result="point"]').click()
-    assert events(page)[-1]["actionCode"] == "ATTACK"
-    assert page.evaluate("VLRuntimeInput.getState().author") is None
-    assert page.evaluate("VLRuntimeInput.getState().action") is None
-    assert page.locator(".runtime-matrix-player.selected, .runtime-matrix-action.selected").count() == 0
-
-    page.wait_for_timeout(520)
-    page.locator('[data-runtime-author="3"]').click()
-    page.locator('[data-runtime-action="reception"]').click()
-    assert page.locator('[data-runtime-result="point"]').is_disabled()
-    assert page.locator('[data-runtime-result="neutral"]').is_enabled()
-    assert page.locator('[data-runtime-result="error"]').is_enabled()
-
-    page.locator('[data-runtime-action="reception"]').click()
-    assert page.evaluate("VLRuntimeInput.getState().action") is None
-    assert page.locator('[data-runtime-result]:disabled').count() == 3
-    page.locator('[data-runtime-author="3"]').click()
-    assert page.evaluate("VLRuntimeInput.getState().author") is None
-
-    page.locator('[data-runtime-author="3"]').click()
-    page.locator('[data-runtime-action="reception"]').click()
-    before_undo = len(events(page))
-    page.locator('[data-runtime-undo]').click()
-    assert len(events(page)) == before_undo
-    assert page.evaluate("VLRuntimeInput.getState().author") is None
-    assert page.evaluate("VLRuntimeInput.getState().action") is None
-
-    page.locator('[data-runtime-action="freeball"]').click()
-    page.locator('[data-runtime-author="3"]').click()
-    assert page.evaluate("VLRuntimeInput.getState().action") == "freeball"
-    assert page.locator('[data-runtime-result="point"]').is_disabled()
-    assert page.locator('[data-runtime-result="neutral"]').is_enabled()
-    assert page.locator('[data-runtime-result="error"]').is_enabled()
-    page.locator('[data-runtime-undo]').click()
-    assert page.evaluate("VLRuntimeInput.getState().author") is None
-    assert page.evaluate("VLRuntimeInput.getState().action") is None
-    assert errors == []
-    page.close()
-
-
-def test_speed_matrix_opponent_can_record_without_an_action(browser):
-    page, errors = open_runtime(browser, "SPEED", {"width": 1180, "height": 820})
-    page.locator('[data-runtime-author="A"]').click()
-    assert page.locator('[data-runtime-result="point"]').is_enabled()
-    assert page.locator('[data-runtime-result="error"]').is_enabled()
-    assert page.locator('[data-runtime-result="neutral"]').is_disabled()
-    page.locator('[data-runtime-result="error"]').click()
-    saved = events(page)[0]
-    assert saved["authorSide"] == "AWAY"
-    assert saved["playerNumber"] is None
-    assert saved["action"] is None
-    assert saved["actionCode"] is None
-    assert saved["result"] == "error"
-    assert saved["scoreAfter"] == {"home": 1, "away": 0}
-    assert errors == []
-    page.close()
-
-
-def test_speed_matrix_layout_preferences_follow_orientation_and_preserve_selection(browser):
-    page, errors = open_runtime(browser, "SPEED", {"width": 1180, "height": 820})
-    page.locator('[data-runtime-author="3"]').click()
-    page.locator('[data-runtime-action="reception"]').click()
-    page.locator('[data-runtime-options]').click()
-    page.locator('[data-matrix-layout="horizontal-left"]').click()
-    assert page.locator(".runtime-matrix-horizontal-left").count() == 1
-    assert page.evaluate("VLRuntimeInput.getState().author") == "3"
-    assert page.evaluate("VLRuntimeInput.getState().action") == "reception"
-
-    page.set_viewport_size({"width": 820, "height": 1000})
-    page.wait_for_selector(".runtime-matrix-vertical-down")
-    vertical_shapes = page.evaluate("""() => ({
-      opponent: (() => { const rect = document.querySelector('.runtime-matrix-opponent').getBoundingClientRect(); return {width: rect.width, height: rect.height}; })(),
-      player: (() => { const rect = document.querySelector('.runtime-matrix-player').getBoundingClientRect(); return {width: rect.width, height: rect.height}; })()
-    })""")
-    assert abs(vertical_shapes["opponent"]["width"] - vertical_shapes["player"]["height"]) < 1
-    assert abs(vertical_shapes["opponent"]["height"] - (3 * vertical_shapes["player"]["height"] + 12)) < 1
-    page.locator('[data-matrix-layout="vertical-up"]').click()
-    assert page.locator(".runtime-matrix-vertical-up").count() == 1
-    page.set_viewport_size({"width": 1180, "height": 820})
-    page.wait_for_selector(".runtime-matrix-horizontal-left")
-    saved = page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.runtimeInput.preferences.v1'))")
-    assert saved["runtimeMatrixHorizontalLayout"] == "horizontal-left"
-    assert saved["runtimeMatrixVerticalLayout"] == "vertical-up"
-    assert page.evaluate("VLRuntimeInput.getState().author") == "3"
-    assert page.evaluate("VLRuntimeInput.getState().action") == "reception"
-    assert errors == []
-    page.close()
-
-
-def test_speed_matrix_substitution_reuses_outgoing_player_slot(browser):
-    page, errors = open_runtime(browser, "SPEED", {"width": 1180, "height": 820})
-    assert page.locator(".runtime-matrix-player").evaluate_all(
-        "nodes => nodes.map(node => node.dataset.runtimeAuthor)"
-    ) == ["7", "4", "3", "5", "2", "1"]
-    assert page.evaluate("VLRuntimeInput.substitute(3, 8, false)") is True
-    assert page.locator(".runtime-matrix-player").evaluate_all(
-        "nodes => nodes.map(node => node.dataset.runtimeAuthor)"
-    ) == ["7", "4", "8", "5", "2", "1"]
-    assert events(page)[-1]["type"] == "SUBSTITUTION"
-    assert errors == []
     page.close()
 
 
@@ -953,8 +767,6 @@ def test_flow_opponent_can_record_point_or_error_without_an_action(browser):
 def test_action_order_matches_each_mode_layout(browser):
     cases = (
         ("FOCUS", {"width": 390, "height": 844}, ["service", "block", "set", "reception", "attack", "defense", "freeball"]),
-        ("SPEED", {"width": 1180, "height": 820}, ["service", "reception", "block", "attack", "set", "defense", "freeball"]),
-        ("SPEED", {"width": 820, "height": 1000}, ["service", "reception", "block", "attack", "set", "defense", "freeball"]),
         ("FLOW", {"width": 1180, "height": 820}, ["service", "reception", "set", "attack", "block", "defense", "freeball"]),
     )
     for mode, viewport, expected in cases:
@@ -969,7 +781,6 @@ def test_action_order_matches_each_mode_layout(browser):
 
 def test_non_focus_selections_stay_highlighted_until_status(browser):
     for mode, viewport, player_selector, action_selector in (
-        ("SPEED", {"width": 1180, "height": 820}, ".runtime-matrix-player.selected", ".runtime-matrix-action.selected"),
         ("FLOW", {"width": 1180, "height": 820}, ".runtime-flow-player.selected", ".runtime-flow-action.selected"),
     ):
         page, errors = open_runtime(browser, mode, viewport)
@@ -994,154 +805,9 @@ def test_non_focus_selections_stay_highlighted_until_status(browser):
         page.close()
 
 
-def test_speed_matrix_buttons_share_dimensions_and_action_groups_are_centered(browser):
-    page, errors = open_runtime(browser, "SPEED", {"width": 1180, "height": 820})
-
-    def measure():
-        return page.evaluate("""() => {
-          const bounds = node => {
-            const rect = node.getBoundingClientRect();
-            return {x: rect.x, y: rect.y, width: rect.width, height: rect.height};
-          };
-          return {
-            layout: document.querySelector('.runtime-matrix').className,
-            groups: ['.runtime-matrix-player-grid', '.runtime-matrix-action-grid', '.runtime-matrix-status-grid']
-              .map(selector => bounds(document.querySelector(selector))),
-            buttons: Array.from(document.querySelectorAll(
-              '.runtime-matrix-player, .runtime-matrix-opponent, .runtime-matrix-action, .runtime-matrix-status'
-            )).map(node => ({
-              id: node.dataset.runtimeAction || node.dataset.runtimeAuthor,
-              ...bounds(node),
-              clientWidth: node.clientWidth,
-              clientHeight: node.clientHeight,
-              scrollHeight: node.scrollHeight,
-              whiteSpace: getComputedStyle(node).whiteSpace,
-              writingMode: getComputedStyle(node).writingMode
-            }))
-          };
-        }""")
-
-    def assert_button_spans_three_rows(snapshot, spanning_button, member_ids):
-        members = [button for button in snapshot["buttons"] if button.get("id") in member_ids]
-        rows = {}
-        for member in members:
-            rows.setdefault(round(member["y"], 1), []).append(member)
-        assert len(rows) == 3
-        assert all(len(row) == 2 for row in rows.values())
-        assert len({round(member["x"], 1) for member in members}) == 2
-        first_row_y = min(rows)
-        right_edge = max(member["x"] + member["width"] for member in rows[first_row_y])
-        assert abs(spanning_button["x"] - right_edge - 6) < 1
-        assert abs(spanning_button["y"] - first_row_y) < 1
-
-    horizontal = measure()
-    assert "runtime-matrix-horizontal-" in horizontal["layout"]
-    assert len(horizontal["buttons"]) == 17
-    horizontal_opponent = next(button for button in horizontal["buttons"] if button["id"] == "A")
-    horizontal_freeball = next(button for button in horizontal["buttons"] if button["id"] == "freeball")
-    horizontal_standard = [
-        button for button in horizontal["buttons"] if button.get("id") not in {"A", "freeball"}
-    ]
-    assert all(
-        abs(button["width"] - horizontal_standard[0]["width"]) < 1
-        and abs(button["height"] - horizontal_standard[0]["height"]) < 1
-        for button in horizontal_standard
-    )
-    assert abs(horizontal_opponent["width"] - horizontal_standard[0]["height"]) < 1
-    assert abs(horizontal_opponent["height"] - (3 * horizontal_standard[0]["height"] + 12)) < 1
-    assert abs(horizontal_freeball["width"] - horizontal_standard[0]["height"]) < 1
-    assert abs(horizontal_freeball["height"] - (3 * horizontal_standard[0]["height"] + 12)) < 1
-    assert horizontal_freeball["whiteSpace"] == "nowrap"
-    assert horizontal_freeball["writingMode"] == "vertical-rl"
-    assert horizontal_freeball["scrollHeight"] <= horizontal_freeball["clientHeight"]
-    player_ids = {
-        button["id"]
-        for button in horizontal["buttons"]
-        if button.get("id") and button["id"].isdigit()
-    }
-    action_ids = {"service", "reception", "block", "attack", "set", "defense"}
-    assert_button_spans_three_rows(horizontal, horizontal_opponent, player_ids)
-    assert_button_spans_three_rows(horizontal, horizontal_freeball, action_ids)
-    horizontal_centers = [group["y"] + group["height"] / 2 for group in horizontal["groups"]]
-    assert max(horizontal_centers) - min(horizontal_centers) < 1
-    assert (
-        max(group["height"] for group in horizontal["groups"])
-        - min(group["height"] for group in horizontal["groups"])
-        < 1
-    )
-    horizontal_actions = {
-        button["id"]: button
-        for button in horizontal["buttons"]
-        if button["id"] in {"service", "reception", "block", "attack", "set", "defense"}
-    }
-    for first, second in (("service", "reception"), ("block", "attack"), ("set", "defense")):
-        assert abs(horizontal_actions[first]["y"] - horizontal_actions[second]["y"]) < 1
-
-    page.set_viewport_size({"width": 820, "height": 1000})
-    page.wait_for_selector(".runtime-matrix-vertical-down, .runtime-matrix-vertical-up")
-    vertical = measure()
-    assert "runtime-matrix-vertical-" in vertical["layout"]
-    vertical_opponent = next(button for button in vertical["buttons"] if button["id"] == "A")
-    vertical_freeball = next(button for button in vertical["buttons"] if button["id"] == "freeball")
-    vertical_standard = [
-        button for button in vertical["buttons"] if button.get("id") not in {"A", "freeball"}
-    ]
-    assert all(
-        abs(button["width"] - vertical_standard[0]["width"]) < 1
-        and abs(button["height"] - vertical_standard[0]["height"]) < 1
-        for button in vertical_standard
-    )
-    assert abs(vertical_opponent["width"] - vertical_standard[0]["height"]) < 1
-    assert abs(vertical_opponent["height"] - (3 * vertical_standard[0]["height"] + 12)) < 1
-    assert abs(vertical_freeball["width"] - vertical_standard[0]["height"]) < 1
-    assert abs(vertical_freeball["height"] - (3 * vertical_standard[0]["height"] + 12)) < 1
-    assert vertical_freeball["whiteSpace"] == "nowrap"
-    assert vertical_freeball["writingMode"] == "vertical-rl"
-    assert vertical_freeball["scrollHeight"] <= vertical_freeball["clientHeight"]
-    vertical_player_ids = {
-        button["id"]
-        for button in vertical["buttons"]
-        if button.get("id") and button["id"].isdigit()
-    }
-    assert_button_spans_three_rows(vertical, vertical_opponent, vertical_player_ids)
-    assert_button_spans_three_rows(vertical, vertical_freeball, action_ids)
-    vertical_centers = [group["x"] + group["width"] / 2 for group in vertical["groups"]]
-    assert max(vertical_centers) - min(vertical_centers) < 1
-    assert (
-        max(group["height"] for group in vertical["groups"])
-        - min(group["height"] for group in vertical["groups"])
-        < 1
-    )
-    vertical_actions = {
-        button["id"]: button
-        for button in vertical["buttons"]
-        if button["id"] in {"service", "reception", "block", "attack", "set", "defense"}
-    }
-    for first, second in (("service", "reception"), ("block", "attack"), ("set", "defense")):
-        assert abs(vertical_actions[first]["y"] - vertical_actions[second]["y"]) < 1
-
-    assert page.locator('[data-runtime-action="freeball"]').count() == 1
-    page.set_viewport_size({"width": 1180, "height": 500})
-    page.wait_for_timeout(100)
-    compact = measure()
-    compact_standard = [
-        button for button in compact["buttons"] if button.get("id") not in {"A", "freeball"}
-    ]
-    compact_opponent = next(button for button in compact["buttons"] if button["id"] == "A")
-    compact_freeball = next(button for button in compact["buttons"] if button["id"] == "freeball")
-    assert abs(compact_opponent["width"] - compact_standard[0]["height"]) < 1
-    assert abs(compact_freeball["width"] - compact_standard[0]["height"]) < 1
-    assert compact_freeball["whiteSpace"] == "nowrap"
-    assert compact_freeball["writingMode"] == "vertical-rl"
-    assert compact_freeball["scrollHeight"] <= compact_freeball["clientHeight"]
-    assert errors == []
-    assert events(page) == []
-    page.close()
-
-
 def test_same_sequence_produces_same_canonical_event_across_modes(browser):
     records = {}
-    for mode, viewport in (("FOCUS", {"width": 390, "height": 844}), ("SPEED", {"width": 820, "height": 1000}), ("FLOW", {"width": 1180, "height": 820})):
+    for mode, viewport in (("FOCUS", {"width": 390, "height": 844}), ("FLOW", {"width": 1180, "height": 820})):
         page, errors = open_runtime(browser, mode, viewport)
         commit(page)
         record = events(page)[0]
@@ -1150,7 +816,7 @@ def test_same_sequence_produces_same_canonical_event_across_modes(browser):
         assert record["eventId"].startswith("evt_")
         assert errors == []
         page.close()
-    assert records["FOCUS"] == records["SPEED"] == records["FLOW"]
+    assert records["FOCUS"] == records["FLOW"]
 
 
 def test_opponent_is_not_stored_as_a_local_player(browser):
@@ -1362,7 +1028,7 @@ def test_controller_both_sticks_move_and_shoulder_buttons_validate(browser):
 
 
 def test_physical_controller_is_ignored_outside_focus_and_offers_to_switch(browser):
-    page, errors = open_runtime(browser, "SPEED", {"width": 390, "height": 844})
+    page, errors = open_runtime(browser, "FLOW", {"width": 390, "height": 844})
     page.evaluate(CONNECT_PAD)
     page.wait_for_timeout(60)
     assert page.locator(".runtime-pad-status").count() == 0

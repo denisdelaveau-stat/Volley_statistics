@@ -1,4 +1,4 @@
-/* VolleyLive capture input: FOCUS / Matrix Full / FLOW modes, undo and substitutions.
+/* VolleyLive capture input: FOCUS / POKER (FLOW) / GAMEPAD / SPEECH modes, undo and substitutions.
    Spec: docs/specs/UI-CAPTURE.md, docs/specs/UI-SUBS.md. */
 (function () {
   'use strict';
@@ -9,8 +9,10 @@
   var t = window.VolleyI18n.t;
   var SETTINGS_KEY = window.VolleyDomain.STORAGE.runtimeInputPreferences,
     EVENTS_KEY = window.VolleyDomain.STORAGE.captureEvents;
-  var MODES = ['FOCUS', 'SPEED', 'FLOW', 'GAMEPAD'];
-  var FIT_MODES = ['FOCUS', 'SPEED', 'FLOW', 'GAMEPAD'];
+  // SPEECH (voice, js/voice-capture.js) is the last tab (UI-CAPTURE-VOICE). BOARD (id SPEED) was removed: a stored
+  // SPEED preference falls back to the default mode.
+  var MODES = ['FOCUS', 'FLOW', 'GAMEPAD', 'SPEECH'];
+  var FIT_MODES = ['FOCUS', 'FLOW', 'GAMEPAD', 'SPEECH'];
   // FOCUS player layout: by rotation zone (p4 p3 p2 / p5 p6 p1, A below) or fixed by role (A above, UI-CAPTURE-22).
   var FOCUS_LAYOUTS = ['rotation', 'fixed'];
   var ACTIONS = [
@@ -23,7 +25,6 @@
     { id: 'freeball', code: 'RELANCE', label: t('action.freeball'), family: 'defence', full: true },
   ];
   var FOCUS_ACTION_ORDER = ['service', 'block', 'set', 'reception', 'attack', 'defense', 'freeball'];
-  var SPEED_ACTION_ORDER = ['service', 'reception', 'block', 'attack', 'set', 'defense', 'freeball'];
   var RESULTS = [
     { id: 'point', code: 'POSITIVE', label: t('result.point'), css: 'positive', symbol: '+' },
     { id: 'neutral', code: 'NEUTRAL', label: t('result.neutral'), css: 'neutral', symbol: '−' },
@@ -46,7 +47,6 @@
     lockedUntil: 0,
     error: '',
     feedback: '',
-    matrixFlash: '',
   };
   // Substitution sheet (FIVB Rule 15, js/index-substitution-rules.js): out = player chosen to leave, error = refusal.
   var Subs = window.VolleySubstitutions;
@@ -69,7 +69,7 @@
     localStorage.setItem(key, JSON.stringify(value));
   }
   function defaultMode() {
-    return window.matchMedia && window.matchMedia('(max-width:620px)').matches ? 'FOCUS' : 'SPEED';
+    return window.matchMedia && window.matchMedia('(max-width:620px)').matches ? 'FOCUS' : 'FLOW';
   }
   function readPrefs() {
     var raw = readObject(SETTINGS_KEY, {}),
@@ -84,14 +84,6 @@
     }
     if (typeof raw.runtimeHaptics !== 'boolean') {
       raw.runtimeHaptics = false;
-      changed = true;
-    }
-    if (['horizontal-right', 'horizontal-left'].indexOf(raw.runtimeMatrixHorizontalLayout) < 0) {
-      raw.runtimeMatrixHorizontalLayout = 'horizontal-right';
-      changed = true;
-    }
-    if (['vertical-down', 'vertical-up'].indexOf(raw.runtimeMatrixVerticalLayout) < 0) {
-      raw.runtimeMatrixVerticalLayout = 'vertical-down';
       changed = true;
     }
     if (FOCUS_LAYOUTS.indexOf(raw.runtimeFocusLayout) < 0) {
@@ -151,41 +143,8 @@
       (PREFERRED[authorRole()] || []).indexOf(actionId) > -1
     );
   }
-  var MATRIX_PREFERRED = {
-    oh: ['reception', 'attack'],
-    opp: ['attack', 'block'],
-    mb: ['block', 'attack'],
-    setter: ['set', 'service'],
-    libero: ['reception', 'defense'],
-  };
-  function isMatrixPreferred(actionId) {
-    return !!(
-      state.author &&
-      state.author !== 'A' &&
-      prefs.runtimeHighlights &&
-      (MATRIX_PREFERRED[authorRole()] || []).indexOf(actionId) > -1
-    );
-  }
   function isPortraitOrientation() {
     return !!(window.matchMedia && window.matchMedia('(orientation: portrait)').matches);
-  }
-  function matrixLayoutValue() {
-    return isPortraitOrientation() ? prefs.runtimeMatrixVerticalLayout : prefs.runtimeMatrixHorizontalLayout;
-  }
-  function setMatrixLayout(value) {
-    var key,
-      valid = ['horizontal-right', 'horizontal-left', 'vertical-down', 'vertical-up'];
-    if (valid.indexOf(value) < 0) return;
-    key = value.indexOf('horizontal-') === 0 ? 'runtimeMatrixHorizontalLayout' : 'runtimeMatrixVerticalLayout';
-    savePrefs(
-      (function () {
-        var update = {};
-        update[key] = value;
-        return update;
-      })()
-    );
-    render();
-    refreshPrefs();
   }
   function setFocusLayout(value) {
     if (FOCUS_LAYOUTS.indexOf(value) < 0) return;
@@ -195,7 +154,7 @@
   }
   function focusLayoutOptions() {
     return (
-      '<fieldset class="runtime-matrix-layout-options runtime-focus-layout-options"><legend>' +
+      '<fieldset class="runtime-layout-options runtime-focus-layout-options"><legend>' +
       esc(t('runtime.focusLayoutTitle')) +
       '</legend><div>' +
       FOCUS_LAYOUTS.map(function (value) {
@@ -215,41 +174,8 @@
       '</div></fieldset>'
     );
   }
-  function matrixLayoutOptions() {
-    var portrait = isPortraitOrientation(),
-      options = portrait
-        ? [
-            { value: 'vertical-down', label: t('runtime.matrixVerticalDown') },
-            { value: 'vertical-up', label: t('runtime.matrixVerticalUp') },
-          ]
-        : [
-            { value: 'horizontal-right', label: t('runtime.matrixHorizontalRight') },
-            { value: 'horizontal-left', label: t('runtime.matrixHorizontalLeft') },
-          ];
-    return (
-      '<fieldset class="runtime-matrix-layout-options"><legend>' +
-      esc(t('runtime.matrixLayoutTitle')) +
-      '</legend><div>' +
-      options
-        .map(function (option) {
-          return (
-            '<button type="button" data-matrix-layout="' +
-            option.value +
-            '" class="' +
-            (matrixLayoutValue() === option.value ? 'active' : '') +
-            '" aria-pressed="' +
-            (matrixLayoutValue() === option.value ? 'true' : 'false') +
-            '">' +
-            esc(option.label) +
-            '</button>'
-          );
-        })
-        .join('') +
-      '</div></fieldset>'
-    );
-  }
   function modeLabel(mode) {
-    return mode === 'SPEED' ? 'BOARD' : mode === 'FLOW' ? 'POKER' : mode;
+    return mode === 'FLOW' ? 'POKER' : mode;
   }
   function actionMeta(id) {
     for (var i = 0; i < ACTIONS.length; i++) if (ACTIONS[i].id === id) return ACTIONS[i];
@@ -268,16 +194,6 @@
   }
   function scoreNow() {
     return window.VolleySets ? window.VolleySets.score(events(), M.currentSet || 1) : { a: 0, b: 0 };
-  }
-  function pulseMatrixScore() {
-    var score = document.getElementById('liveScore');
-    if (!score) return;
-    score.classList.remove('runtime-matrix-score-pulse');
-    void score.offsetWidth;
-    score.classList.add('runtime-matrix-score-pulse');
-    setTimeout(function () {
-      score.classList.remove('runtime-matrix-score-pulse');
-    }, 320);
   }
   function courtPlayers() {
     var out = [],
@@ -302,32 +218,6 @@
         });
     }
     return out.slice(0, 6);
-  }
-  function matrixCourtPlayers() {
-    var replay = window.VolleyRotation && window.VolleyRotation.replay ? window.VolleyRotation.replay(M, []) : null,
-      court = replay && window.VolleyRotation.court ? window.VolleyRotation.court(M, replay.rot, replay) : null,
-      slots = ['p4', 'p3', 'p2', 'p5', 'p6', 'p1'].map(function (position) {
-        return court && court[position] ? court[position].num : null;
-      });
-    if (
-      slots.some(function (number) {
-        return number == null;
-      })
-    )
-      return courtPlayers();
-    currentSetEvents().forEach(function (event) {
-      if (
-        (event.type === 'SUBSTITUTION' || event.eventType === 'SUBSTITUTION' || event.action === 'substitution') &&
-        event.playerOut != null &&
-        event.playerIn != null
-      ) {
-        var index = slots.findIndex(function (number) {
-          return String(number) === String(event.playerOut);
-        });
-        if (index >= 0) slots[index] = event.playerIn;
-      }
-    });
-    return slots.slice(0, 6);
   }
   function playerButton(number, court) {
     var p = player(number) || { number: number, name: '', position: '' },
@@ -368,29 +258,6 @@
       '"><span class="number">A</span><span class="role">' +
       esc(t('runtime.opponent')) +
       '</span></button>'
-    );
-  }
-  function matrixPlayerButton(number) {
-    var p = player(number) || { number: number, position: '' },
-      r = role(p),
-      selected = String(state.author) === String(number);
-    return (
-      '<button type="button" class="runtime-matrix-player runtime-role-' +
-      esc(r) +
-      (selected ? ' selected' : '') +
-      '" data-runtime-author="' +
-      esc(number) +
-      '" aria-pressed="' +
-      (selected ? 'true' : 'false') +
-      '" aria-label="' +
-      esc(t('runtime.playerLabel')) +
-      ' ' +
-      esc(number) +
-      ' ' +
-      esc(ROLE_LABEL[r] || r) +
-      '"><b>' +
-      esc(number) +
-      '</b></button>'
     );
   }
   // Fixed FOCUS layout (UI-CAPTURE-22): six slots in reading order, whatever the rotation.
@@ -603,77 +470,6 @@
       '</section>'
     );
   }
-  function matrixLayout() {
-    var actions = SPEED_ACTION_ORDER.map(actionMeta),
-      resultOrder = ['error', 'neutral', 'point'];
-    return (
-      '<section class="runtime-stage runtime-matrix runtime-matrix-' +
-      matrixLayoutValue() +
-      '" aria-label="' +
-      esc(t('runtime.matrixTitle')) +
-      '">' +
-      '<section class="runtime-matrix-section runtime-matrix-player-section"><h2><span>1</span> ' +
-      esc(t('runtime.matrixSectionPlayers')) +
-      '</h2><div class="runtime-matrix-player-grid">' +
-      matrixCourtPlayers().map(matrixPlayerButton).join('') +
-      '<button type="button" class="runtime-matrix-opponent' +
-      (state.author === 'A' ? ' selected' : '') +
-      '" data-runtime-author="A" aria-pressed="' +
-      (state.author === 'A' ? 'true' : 'false') +
-      '" aria-label="' +
-      esc(t('runtime.opponent')) +
-      '">A</button></div></section>' +
-      '<section class="runtime-matrix-section runtime-matrix-action-section"><h2><span>2</span> ' +
-      esc(t('runtime.matrixSectionActions')) +
-      '</h2><div class="runtime-matrix-action-grid">' +
-      actions
-        .map(function (action) {
-          var selected = state.action === action.id;
-          return (
-            '<button type="button" class="runtime-matrix-action' +
-            (isMatrixPreferred(action.id) ? ' preferred' : '') +
-            (selected ? ' selected' : '') +
-            '" data-runtime-action="' +
-            action.id +
-            '" aria-pressed="' +
-            (selected ? 'true' : 'false') +
-            '">' +
-            esc(action.label) +
-            '</button>'
-          );
-        })
-        .join('') +
-      '</div></section>' +
-      '<section class="runtime-matrix-section runtime-matrix-status-section"><h2><span>3</span> ' +
-      esc(t('runtime.matrixSectionStatus')) +
-      '</h2><div class="runtime-matrix-status-grid">' +
-      resultOrder
-        .map(function (resultId) {
-          var result = resultMeta(resultId),
-            label = flowStatusLabel(resultId),
-            icon = resultId === 'error' ? '✕' : resultId === 'neutral' ? '↻' : '✓',
-            allowed = flowStatusAllowed(resultId) && !state.pending && Date.now() >= state.lockedUntil;
-          return (
-            '<button type="button" class="runtime-matrix-status ' +
-            result.css +
-            (state.matrixFlash === resultId ? ' matrix-flash' : '') +
-            '" data-runtime-result="' +
-            resultId +
-            '"' +
-            (allowed ? '' : ' disabled') +
-            ' aria-label="' +
-            esc(label) +
-            '"><b>' +
-            icon +
-            '</b><span>' +
-            esc(label) +
-            '</span></button>'
-          );
-        })
-        .join('') +
-      '</div></section></section>'
-    );
-  }
   function flowLayout() {
     var players = courtPlayers();
     return (
@@ -779,6 +575,14 @@
         ? t('runtime.flowStatusContinue')
         : t('runtime.flowStatusError');
   }
+  // SPEECH: the push-to-talk surface and its messages are drawn by js/voice-capture.js (UI-CAPTURE-VOICE).
+  function speechLayout() {
+    return (
+      '<section class="runtime-stage runtime-speech-layout" aria-label="' +
+      esc(t('voice.modeLabel')) +
+      '"><div id="voiceCaptureView"></div></section>'
+    );
+  }
   function gamepadLayout() {
     return (
       '<section class="runtime-stage runtime-gamepad-layout" aria-label="Saisie type manette">' +
@@ -816,9 +620,9 @@
     return t('runtime.lastEvent', { who: who, action: a, result: s });
   }
   function undoDisabled() {
-    // In SPEED and FLOW, Undo first clears an in-progress selection (undo()), so it stays available.
-    if ((state.mode === 'SPEED' || state.mode === 'FLOW') && (state.author || state.action)) return false;
-    return !(state.mode === 'SPEED' ? currentSetEvents().length : events().length);
+    // In FLOW, Undo first clears an in-progress selection (undo()), so it stays available.
+    if (state.mode === 'FLOW' && (state.author || state.action)) return false;
+    return !events().length;
   }
   function modes() {
     return (
@@ -865,12 +669,12 @@
     var body =
       state.mode === 'FOCUS'
         ? focusLayout()
-        : state.mode === 'SPEED'
-          ? matrixLayout()
-          : state.mode === 'GAMEPAD'
-            ? gamepadLayout()
+        : state.mode === 'GAMEPAD'
+          ? gamepadLayout()
+          : state.mode === 'SPEECH'
+            ? speechLayout()
             : flowLayout();
-    var lastAction = state.mode === 'SPEED' ? flowLastEvent() : lastEvent();
+    var lastAction = lastEvent();
     return (
       '<div class="runtime-shell" data-runtime-layout="' +
       state.mode +
@@ -916,7 +720,6 @@
         );
       }).join('') +
       '</div>' +
-      (state.mode === 'SPEED' ? matrixLayoutOptions() : '') +
       (state.mode === 'FOCUS' ? focusLayoutOptions() : '') +
       '<label class="runtime-switch"><span>' +
       esc(t('runtime.highlight')) +
@@ -969,12 +772,11 @@
     document.documentElement.classList.toggle('runtime-fit', FIT_MODES.indexOf(state.mode) >= 0);
     root.innerHTML = rootHtml();
     var setLabel = panel.querySelector('.runtime-set');
-    if (setLabel)
-      setLabel.textContent =
-        state.mode === 'SPEED' ? t('runtime.matrixSet', { set: M.currentSet || 1 }) : 'S' + (M.currentSet || 1);
+    if (setLabel) setLabel.textContent = 'S' + (M.currentSet || 1);
     if (state.mode === 'GAMEPAD' && window.VolleyGamepad) {
       window.VolleyGamepad.renderInlineCapture();
     }
+    if (state.mode === 'SPEECH' && window.VolleyVoiceCapture) window.VolleyVoiceCapture.renderInline();
     if (state.feedback) {
       var f = document.getElementById('runtimeFeedback');
       if (f) {
@@ -1018,8 +820,8 @@
   }
   function chooseAuthor(value) {
     if (captureLocked()) return;
-    if (state.pending || (state.mode !== 'FLOW' && state.mode !== 'SPEED' && Date.now() < state.lockedUntil)) return;
-    if (state.mode === 'FLOW' || state.mode === 'SPEED') {
+    if (state.pending || (state.mode !== 'FLOW' && Date.now() < state.lockedUntil)) return;
+    if (state.mode === 'FLOW') {
       state.author = String(state.author) === String(value) ? null : String(value);
       state.error = '';
       state.stage = state.action ? 'result' : 'action';
@@ -1034,7 +836,7 @@
   }
   function chooseAction(value) {
     if (captureLocked()) return;
-    if (state.mode === 'FLOW' || state.mode === 'SPEED') {
+    if (state.mode === 'FLOW') {
       state.action = state.action === value ? null : value;
       state.error = '';
       state.stage = state.author && state.action ? 'result' : state.author ? 'action' : 'player';
@@ -1052,7 +854,7 @@
     render();
   }
   function goBack() {
-    if (state.mode === 'FOCUS' || state.mode === 'SPEED') {
+    if (state.mode === 'FOCUS') {
       state.action = null;
       state.stage = 'action';
       state.error = '';
@@ -1105,15 +907,15 @@
       render();
       return;
     }
-    var matrixMode = state.mode === 'SPEED',
-      matrixOrFlow = matrixMode || state.mode === 'FLOW',
-      opponentQuickResult = matrixOrFlow && state.author === 'A' && (result === 'point' || result === 'error');
+    // POKER and voice: the opponent may score or concede without an action (UI-CAPTURE, UI-CAPTURE-VOICE).
+    var quickModes = state.mode === 'FLOW' || inputSource === 'voice',
+      opponentQuickResult = quickModes && state.author === 'A' && (result === 'point' || result === 'error');
     if (!state.action && !opponentQuickResult) {
       state.error = t('runtime.errorNoAction');
       render();
       return;
     }
-    if (matrixOrFlow && !flowStatusAllowed(result)) return;
+    if (quickModes && !flowStatusAllowed(result)) return;
     if (!resultMeta(result)) {
       state.error = t('runtime.errorBadResult');
       render();
@@ -1146,24 +948,16 @@
       r = resultMeta(result);
     state.feedback = '✓ ' + authorText() + ' · ' + (a ? a.label : state.action) + ' ' + (r ? r.symbol : '');
     haptic();
-    var afterScore = scoreNow();
-    if (matrixMode && (afterScore.a !== beforeScore.a || afterScore.b !== beforeScore.b)) pulseMatrixScore();
-    if (matrixMode) state.matrixFlash = result;
-    state.lockedUntil = Date.now() + (state.mode === 'FLOW' ? 300 : 500);
+    state.lockedUntil = Date.now() + (state.mode === 'FLOW' || inputSource === 'voice' ? 300 : 500);
     state.pending = false;
     clear(true);
     render();
-    if (matrixMode)
-      setTimeout(function () {
-        state.matrixFlash = '';
-        if (state.mode === 'SPEED') render();
-      }, 150);
     setTimeout(render, 520);
     document.dispatchEvent(new CustomEvent('volleylive:runtime-event', { detail: { event: committed } }));
   }
   function undo() {
     if (state.pending) return;
-    if ((state.mode === 'FLOW' || state.mode === 'SPEED') && (state.author || state.action)) {
+    if (state.mode === 'FLOW' && (state.author || state.action)) {
       state.author = null;
       state.action = null;
       state.stage = 'player';
@@ -1620,10 +1414,6 @@
   document.getElementById('runtimePrefs').addEventListener('click', function (event) {
     var target = event.target.closest('button');
     if (!target) return;
-    if (target.dataset.matrixLayout) {
-      setMatrixLayout(target.dataset.matrixLayout);
-      return;
-    }
     if (target.dataset.focusLayout) {
       setFocusLayout(target.dataset.focusLayout);
       return;
@@ -1674,10 +1464,8 @@
     var portrait = isPortraitOrientation();
     if (portrait === lastPortrait) return;
     lastPortrait = portrait;
-    if (state.mode === 'SPEED') {
-      render();
-      refreshPrefs();
-    }
+    render();
+    refreshPrefs();
   });
   // ---- Physical gamepad (js/gamepad-input.js): only FOCUS supports it (UI-CAPTURE-21).
   // A cursor (.runtime-pad-target) marks the player, action or status the controller points at, at every step;
@@ -1780,7 +1568,7 @@
     var record = { author: state.author, action: state.action, result: current.dataset.runtimeResult },
       before = events().length;
     commit(record.result, 'gamepad');
-    if (events().length > before) showPadCard(record);
+    if (events().length > before) showPadCard(record, 'gamepad');
     return true;
   }
   function padCardElement() {
@@ -1797,13 +1585,17 @@
     }
     return card;
   }
-  function showPadCard(record) {
+  // Shared validated-result card of the controller and of the voice capture (UI-CAPTURE-VOICE-08): same layout,
+  // colours and 2-second display. For a voice record it does not take taps (pointer-events: none), so the next
+  // push-to-talk starts at once; Undo stays in the footer.
+  function showPadCard(record, source) {
     var p = record.author === 'A' ? null : player(record.author),
       a = actionMeta(record.action),
       r = resultMeta(record.result),
-      card = padCardElement();
-    padCard = record;
-    card.className = 'runtime-pad-card ' + r.css;
+      card = padCardElement(),
+      voice = source === 'voice';
+    padCard = voice ? null : record;
+    card.className = 'runtime-pad-card ' + r.css + (voice ? ' runtime-pad-card-voice' : '');
     card.style.setProperty('--pad-card-ms', PAD_CARD_MS + 'ms');
     // Same colored rectangles as the capture keys: role colors for the player (black for the opponent), the action
     // colors, and the status color.
@@ -1823,7 +1615,7 @@
       '</div><div class="runtime-pad-card-status">' +
       esc(r.label) +
       '</div><span class="runtime-pad-card-hint">' +
-      esc(t('runtime.padCardCancel')) +
+      esc(voice ? t('voice.cardUndo') : t('runtime.padCardCancel')) +
       '</span><i class="runtime-pad-card-progress" aria-hidden="true"></i></div>';
     card.hidden = false;
     clearTimeout(padCardTimer);
@@ -1833,6 +1625,7 @@
     clearTimeout(padCardTimer);
     padCard = null;
     var card = document.getElementById('runtimePadCard');
+    // An outdated timer never hides a newer card: showPadCard clears it before setting a new one.
     if (card) {
       card.hidden = true;
       card.innerHTML = '';
@@ -1891,5 +1684,34 @@
     padBack: padBack,
     // Renders again (gamepad connected or disconnected).
     refresh: render,
+    // Voice capture (js/voice-capture.js): records one parsed command { author: '12' | 'A', action, result } through
+    // the same commit as a tap, with « voice » as input source, and shows the shared 2-second card. Returns true
+    // when the event was recorded.
+    recordVoice: function (command) {
+      if (state.mode !== 'SPEECH' || captureLocked()) return false;
+      var before = events().length;
+      state.author = String(command.author);
+      state.action = command.action || null;
+      state.lockedUntil = 0;
+      commit(command.result, 'voice');
+      if (events().length <= before) {
+        clear(true);
+        render();
+        return false;
+      }
+      showPadCard({ author: command.author, action: command.action || null, result: command.result }, 'voice');
+      return true;
+    },
+    // « Annule » said in SPEECH: the usual Undo of the last record; true when an event was removed.
+    undoVoice: function () {
+      if (state.mode !== 'SPEECH') return false;
+      var before = events().length;
+      state.lockedUntil = 0;
+      undo();
+      return events().length < before;
+    },
+    // Hides the shared card (a newer voice command, or leaving the mode).
+    hideResultCard: hidePadCard,
+    isLocked: captureLocked,
   };
 })();

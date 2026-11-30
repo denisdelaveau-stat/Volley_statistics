@@ -1,0 +1,166 @@
+"""SPEECH, the voice capture (UI-CAPTURE-VOICE): press and hold, « number · action · result », release; the same event
+as a tap, the shared 2-second card, errors without any event, confirmation of a doubtful command, privacy.
+The browser recogniser is replaced by a scripted one: window.__voiceNext holds the alternatives it will return."""
+from capture_support import open_runtime
+
+FAKE_RECOGNITION = """
+(() => {
+  window.__voiceStarts = 0;
+  class FakeRecognition {
+    start() { window.__voiceStarts++; window.__voiceActive = this; }
+    stop() {
+      const next = window.__voiceNext;
+      setTimeout(() => {
+        if (window.__voiceError) {
+          this.onerror && this.onerror({ error: window.__voiceError });
+        } else if (next && next.length) {
+          const result = next.map(a => ({ transcript: a[0], confidence: a[1] }));
+          result.isFinal = true;
+          this.onresult && this.onresult({ results: [result] });
+        }
+        window.__voiceActive = null;
+        this.onend && this.onend();
+      }, 20);
+    }
+    abort() { window.__voiceActive = null; setTimeout(() => this.onend && this.onend(), 0); }
+  }
+  window.SpeechRecognition = FakeRecognition;
+  window.webkitSpeechRecognition = FakeRecognition;
+})();
+"""
+
+
+def open_speech(browser, viewport=None, fake=True):
+    class Pages:
+        def new_page(self, viewport):
+            page = browser.new_page(viewport=viewport)
+            page.add_init_script(FAKE_RECOGNITION if fake else "delete window.SpeechRecognition; delete window.webkitSpeechRecognition;")
+            return page
+
+    return open_runtime(Pages(), "SPEECH", viewport or {"width": 390, "height": 844})
+
+
+def say(page, *alternatives, error=None):
+    page.evaluate("([alts, err]) => { window.__voiceNext = alts; window.__voiceError = err; }", [list(alternatives), error])
+    page.dispatch_event("[data-voice-ptt]", "pointerdown")
+    page.wait_for_timeout(30)
+    page.dispatch_event("[data-voice-ptt]", "pointerup")
+    page.wait_for_timeout(120)
+
+
+def events(page):
+    return page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.events.v1') || '[]')")
+
+
+def test_speech_is_the_last_tab_and_records_the_same_event_as_a_tap(browser):
+    page, errors = open_speech(browser)
+    assert page.locator(".runtime-mode-tabs [data-runtime-mode]").all_inner_texts() == ["FOCUS", "POKER", "GAMEPAD", "SPEECH"]
+    button = page.locator("[data-voice-ptt]")
+    assert "MAINTENIR POUR PARLER" in button.inner_text()
+    # The microphone is never used before a press.
+    assert page.evaluate("window.__voiceStarts") == 0
+    page.evaluate("window.__voiceNext = [['3 attaque point', 0.95]]")
+    page.dispatch_event("[data-voice-ptt]", "pointerdown")
+    assert "ÉCOUTE" in button.inner_text() and button.get_attribute("aria-pressed") == "true"
+    assert page.evaluate("window.__voiceStarts") == 1
+    page.dispatch_event("[data-voice-ptt]", "pointerup")
+    page.wait_for_timeout(120)
+    recorded = events(page)
+    assert len(recorded) == 1
+    e = recorded[0]
+    assert (e["player"], e["action"], e["result"]) == (3, "attack", "point")
+    assert (e["inputSource"], e["inputMode"], e["actionCode"], e["status"]) == ("voice", "SPEECH", "ATTACK", "POSITIVE")
+    assert e["scoreAfter"] == {"home": 1, "away": 0}
+    # The shared result card, the controller's, for 2 seconds; it does not take taps.
+    card = page.locator("#runtimePadCard")
+    assert card.is_visible() and "runtime-pad-card-voice" in card.get_attribute("class")
+    assert "ATTAQUE" in card.inner_text() and "3" in card.inner_text()
+    # The next command starts at once and replaces the card.
+    say(page, ["A service faute", 0.9])
+    assert len(events(page)) == 2 and events(page)[1]["player"] == "A"
+    assert "SERVICE" in card.inner_text()
+    page.wait_for_timeout(2100)
+    assert not card.is_visible()
+    # Undo goes through the usual path.
+    page.locator("[data-runtime-undo]").click()
+    assert len(events(page)) == 1
+    assert errors == []
+    page.close()
+
+
+def test_errors_create_no_event_and_say_why(browser):
+    page, errors = open_speech(browser)
+    feedback = page.locator(".voice-feedback")
+    cases = (
+        ("97 attaque point", "JOUEUR 97 ABSENT DE L’EFFECTIF"),
+        ("3 attaque", "RÉSULTAT NON RECONNU"),
+        ("3 quelque chose point", "ACTION NON RECONNUE"),
+        ("4 réception point", "RÉSULTAT IMPOSSIBLE POUR CETTE ACTION"),
+    )
+    for text, message in cases:
+        say(page, [text, 0.95])
+        assert message in feedback.inner_text(), text
+    say(page, ["3 attaque", 0.95])
+    assert "#3 · ATTAQUE · ?" in feedback.inner_text()
+    say(page)  # nothing heard
+    assert "AUCUNE COMMANDE ENTENDUE" in feedback.inner_text()
+    say(page, ["3 attaque point", 0.95], error="not-allowed")
+    assert "MICRO REFUSÉ" in feedback.inner_text()
+    say(page, ["3 attaque point", 0.4])
+    assert "NON RECONNU" in feedback.inner_text()
+    assert events(page) == []
+    # A local log of recognitions, without audio.
+    log = page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.voiceLog.v1'))")
+    assert len(log) >= 8 and log[0]["inputMode"] == "VOICE" and "audio" not in log[0]
+    assert errors == []
+    page.close()
+
+
+def test_doubtful_command_waits_for_confirmation_and_cancel_records_nothing(browser):
+    page, errors = open_speech(browser)
+    say(page, ["3 attaque point", 0.72])
+    assert "#3 · ATTAQUE · POINT ?" in page.locator(".voice-question").inner_text()
+    assert events(page) == []
+    page.locator("[data-voice-retry]").click()
+    assert page.locator(".voice-question").count() == 0 and events(page) == []
+    say(page, ["3 attaque point", 0.72])
+    page.locator("[data-voice-confirm]").click()
+    page.wait_for_timeout(60)
+    assert len(events(page)) == 1 and events(page)[0]["inputSource"] == "voice"
+    # A cancelled press (another gesture) stops the microphone and records nothing.
+    page.evaluate("window.__voiceNext = [['1 service ace', 0.95]]")
+    page.dispatch_event("[data-voice-ptt]", "pointerdown")
+    page.dispatch_event("[data-voice-ptt]", "pointercancel")
+    page.wait_for_timeout(80)
+    assert page.evaluate("window.__voiceActive") is None
+    assert "MAINTENIR POUR PARLER" in page.locator("[data-voice-ptt]").inner_text()
+    assert len(events(page)) == 1
+    assert errors == []
+    page.close()
+
+
+def test_without_speech_recognition_the_other_modes_stay_available(browser):
+    page, errors = open_speech(browser, fake=False)
+    assert "Reconnaissance vocale indisponible" in page.locator(".voice-message").inner_text()
+    assert page.locator("[data-voice-ptt]").count() == 0
+    page.locator('[data-runtime-mode="FOCUS"]').click()
+    assert page.locator("[data-runtime-author]").count() >= 7
+    assert errors == []
+    page.close()
+
+
+def test_saying_annule_undoes_the_last_record(browser):
+    page, errors = open_speech(browser)
+    say(page, ["annule", 0.95])
+    assert "RIEN À ANNULER" in page.locator(".voice-feedback").inner_text()
+    say(page, ["3 attaque point", 0.95])
+    say(page, ["A service faute", 0.95])
+    assert len(events(page)) == 2
+    page.wait_for_timeout(350)
+    say(page, ["annule", 0.95])
+    assert [e["player"] for e in events(page)] == [3]
+    assert "Dernière saisie annulée" in page.locator(".voice-live").inner_text()
+    assert not page.locator("#runtimePadCard").is_visible()
+    assert page.evaluate("document.querySelectorAll('#liveScore .digit-box')[0].textContent") == "1"
+    assert errors == []
+    page.close()

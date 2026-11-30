@@ -20,6 +20,7 @@ const DYNAMIC_PREFIXES = [
   'coachProfiles.',
   'coachAnalysis.',
   'fullReport.',
+  'voice.',
 ];
 
 function memoryStorage(values) {

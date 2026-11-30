@@ -1,0 +1,380 @@
+/* VolleyLive voice capture, mode SPEECH (UI-CAPTURE-VOICE): press and hold, say « number · action · result »,
+   release. The browser's speech recognition (Web Speech API: on the iPad, Apple's dictation service) turns the words
+   into text only while the button is held; js/voice-command.js parses them; runtime-input.js records the same event
+   as a tap (input source « voice ») and shows the 2-second result card shared with the controller.
+   No audio is kept; a short local log of recognitions (text, decision, timing) helps tuning. */
+(function () {
+  'use strict';
+  var V = window.VolleyVoiceCommand;
+  if (!V) return;
+  var t = function (k, p) {
+      return window.VolleyI18n.t(k, p);
+    },
+    esc = window.VolleyDom.esc,
+    STORAGE = window.VolleyDomain.STORAGE;
+  var CONFIG = {
+    timeoutMs: 4000, // after the release: no answer from the recogniser → service unavailable
+    logSize: 200,
+  };
+  var view = {
+    state: 'IDLE', // IDLE, LISTENING, PROCESSING, CONFIRMED, AMBIGUOUS, ERROR
+    live: '',
+    message: '',
+    tokens: null,
+    pending: null, // command waiting for CONFIRMER
+  };
+  var rec = null,
+    session = null,
+    timeoutTimer = null;
+
+  function Recognition() {
+    return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  }
+  function supported() {
+    return !!Recognition();
+  }
+  function runtime() {
+    return window.VLRuntimeInput;
+  }
+  function roster() {
+    var m = window.VolleyCapture && window.VolleyCapture.match;
+    return ((m && m.team && m.team.roster) || []).map(function (p) {
+      return String(p.number);
+    });
+  }
+  function lang() {
+    return window.VolleyI18n.lang() === 'en' ? 'en-US' : 'fr-FR';
+  }
+  function prefs() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE.runtimeInputPreferences) || '{}') || {};
+    } catch (error) {
+      return {};
+    }
+  }
+  function vibrate(pattern) {
+    if (!prefs().runtimeHaptics || !navigator.vibrate) return;
+    try {
+      navigator.vibrate(pattern);
+    } catch (error) {
+      // Optional feedback (unsupported or blocked).
+    }
+  }
+  // « #12 · ATTAQUE · POINT » from parsed tokens; « ? » for a missing part.
+  function tokenText(tokens) {
+    if (view.pending && view.pending.undo) return t('voice.undoQuestion');
+    if (!tokens || !tokens.player) return '';
+    var action = tokens.action ? t('action.' + tokens.action) : tokens.result && tokens.player === 'A' ? '' : '?',
+      result = tokens.result ? t('voice.' + 'result_' + tokens.result) : '?';
+    return [tokens.player === 'A' ? 'A' : '#' + tokens.player, action, result]
+      .filter(function (x) {
+        return x !== '';
+      })
+      .join(' · ');
+  }
+
+  // ------------------------------------------------------------------ view
+  function buttonLabel() {
+    return view.state === 'LISTENING'
+      ? t('voice.listening')
+      : view.state === 'PROCESSING'
+        ? t('voice.processing')
+        : t('voice.hold');
+  }
+  function renderInline() {
+    var host = document.getElementById('voiceCaptureView');
+    if (!host) return;
+    if (!supported()) {
+      host.innerHTML =
+        '<div class="voice-panel voice-unsupported"><p class="voice-message error" role="alert">' +
+        esc(t('voice.err_unsupported')) +
+        '</p></div>';
+      return;
+    }
+    host.innerHTML =
+      '<div class="voice-panel"><p class="voice-help">' +
+      esc(t('voice.help')) +
+      '<br><span>' +
+      esc(t('voice.examples')) +
+      '<br>' +
+      esc(t('voice.undoHelp')) +
+      '</span></p><button type="button" class="voice-ptt" data-voice-ptt aria-pressed="false"><b aria-hidden="true">🎙</b><span class="voice-ptt-label"></span></button>' +
+      '<p class="voice-live" aria-live="polite"></p><div class="voice-feedback" role="alert"></div></div>';
+    update();
+  }
+  // Updates the panel in place (the held button is never replaced, so its release is not lost).
+  function update() {
+    var host = document.getElementById('voiceCaptureView'),
+      panel = host && host.querySelector('.voice-panel');
+    if (!panel || !panel.querySelector('[data-voice-ptt]')) return;
+    var button = panel.querySelector('[data-voice-ptt]');
+    panel.setAttribute('data-voice-state', view.state);
+    button.classList.toggle('listening', view.state === 'LISTENING');
+    button.classList.toggle('processing', view.state === 'PROCESSING');
+    button.setAttribute('aria-pressed', String(view.state === 'LISTENING'));
+    button.querySelector('.voice-ptt-label').textContent = buttonLabel();
+    panel.querySelector('.voice-live').textContent = view.live;
+    var feedback = panel.querySelector('.voice-feedback');
+    if (view.state === 'AMBIGUOUS' && view.pending)
+      feedback.innerHTML =
+        '<p class="voice-question">' +
+        esc(t('voice.confirmQuestion', { text: tokenText(view.tokens) })) +
+        '</p><div class="voice-confirm"><button type="button" data-voice-confirm>' +
+        esc(t('voice.confirm')) +
+        '</button><button type="button" data-voice-retry>' +
+        esc(t('voice.retry')) +
+        '</button></div>';
+    else if (view.state === 'ERROR')
+      feedback.innerHTML =
+        (view.tokens && view.tokens.player ? '<p class="voice-tokens">' + esc(tokenText(view.tokens)) + '</p>' : '') +
+        '<p class="voice-message error">' +
+        esc(view.message) +
+        '</p>';
+    else feedback.innerHTML = '';
+  }
+  function setState(next, fields) {
+    view.state = next;
+    Object.keys(fields || {}).forEach(function (k) {
+      view[k] = fields[k];
+    });
+    update();
+  }
+
+  // ------------------------------------------------------------------ recognition (only while the button is held)
+  function errorMessage(code, playerNumber) {
+    if (code === 'playerNotFound') return t('voice.err_playerNotFound', { n: playerNumber });
+    return t('voice.' + 'err_' + code);
+  }
+  function fail(code, extra) {
+    vibrate([30, 60, 30]);
+    setState(
+      'ERROR',
+      Object.assign({ message: errorMessage(code, extra && extra.playerNumber), pending: null }, extra)
+    );
+  }
+  function press() {
+    var R = Recognition(),
+      rt = runtime();
+    if (!R || !rt || view.state === 'LISTENING' || view.state === 'PROCESSING') return;
+    if (rt.isLocked && rt.isLocked()) {
+      fail('locked', { tokens: null });
+      return;
+    }
+    var s = { finals: [], interim: '', released: 0, started: Date.now(), done: false, error: '' };
+    session = s;
+    try {
+      rec = new R();
+      rec.lang = lang();
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 5;
+      rec.onresult = function (event) {
+        if (session !== s) return;
+        var interim = '';
+        s.finals = [];
+        for (var i = 0; i < event.results.length; i++) {
+          var r = event.results[i];
+          if (r.isFinal) {
+            var alts = [];
+            for (var j = 0; j < r.length; j++) alts.push({ transcript: r[j].transcript, confidence: r[j].confidence });
+            s.finals.push(alts);
+          } else interim += r[0].transcript + ' ';
+        }
+        s.interim = interim.trim();
+        var shown = s.finals.length ? joinBest(s.finals) + ' ' + s.interim : s.interim,
+          parsed = V.parse(shown, { roster: roster() });
+        view.live = tokenText(parsed.tokens) || shown;
+        update();
+      };
+      rec.onerror = function (event) {
+        if (session !== s) return;
+        s.error = event.error || 'service';
+      };
+      rec.onend = function () {
+        if (session !== s) return;
+        if (s.released) process(s);
+      };
+      rec.start();
+    } catch (error) {
+      session = null;
+      fail('service', { tokens: null });
+      return;
+    }
+    rt.hideResultCard();
+    setState('LISTENING', { live: '', message: '', tokens: null, pending: null });
+  }
+  function release() {
+    if (view.state !== 'LISTENING' || !session) return;
+    session.released = Date.now();
+    setState('PROCESSING');
+    var s = session;
+    clearTimeout(timeoutTimer);
+    timeoutTimer = setTimeout(function () {
+      if (session === s && !s.done) {
+        s.done = true;
+        abort();
+        fail('service', { tokens: null });
+        log(s, null, 'timeout');
+      }
+    }, CONFIG.timeoutMs);
+    try {
+      rec.stop();
+    } catch (error) {
+      process(s);
+    }
+  }
+  // Pointer cancelled (another gesture took over): no event, back to idle (UI-CAPTURE-VOICE-02).
+  function cancel() {
+    if (view.state !== 'LISTENING') return;
+    abort();
+    session = null;
+    setState('IDLE', { live: '' });
+  }
+  function abort() {
+    try {
+      if (rec) rec.abort();
+    } catch (error) {
+      // Already stopped.
+    }
+  }
+  function joinBest(finals) {
+    return finals
+      .map(function (alts) {
+        return alts[0].transcript;
+      })
+      .join(' ');
+  }
+  function alternatives(s) {
+    if (s.finals.length === 1) return s.finals[0];
+    if (s.finals.length > 1) {
+      var c = Math.min.apply(
+        null,
+        s.finals.map(function (alts) {
+          return alts[0].confidence || 1;
+        })
+      );
+      return [{ transcript: joinBest(s.finals), confidence: c }];
+    }
+    // Some recognisers end without a final result: the last interim text, confidence unknown.
+    return s.interim ? [{ transcript: s.interim, confidence: 0 }] : [];
+  }
+  function process(s) {
+    if (s.done || session !== s) return;
+    s.done = true;
+    clearTimeout(timeoutTimer);
+    session = null;
+    if (s.error === 'not-allowed' || s.error === 'service-not-allowed') {
+      fail('permission', { tokens: null });
+      log(s, null, 'permission');
+      return;
+    }
+    if (s.error === 'network') {
+      fail('service', { tokens: null });
+      log(s, null, 'network');
+      return;
+    }
+    var d = V.decide(alternatives(s), { roster: roster() }),
+      parsed = d.parsed;
+    if (d.decision === 'accept' && parsed.command.undo) {
+      undoLast();
+    } else if (d.decision === 'accept') {
+      if (runtime().recordVoice(parsed.command)) {
+        vibrate(20);
+        setState('IDLE', { live: '', tokens: parsed.tokens, pending: null, message: '' });
+      } else fail('notRecorded', { tokens: parsed.tokens });
+    } else if (d.decision === 'confirm') {
+      setState('AMBIGUOUS', { live: '', tokens: parsed.tokens, pending: parsed.command });
+    } else {
+      fail(d.error, { tokens: parsed ? parsed.tokens : null, playerNumber: parsed && parsed.playerNumber, live: '' });
+    }
+    log(s, d, null);
+  }
+  // « Annule »: the last record is removed through the usual Undo (UI-CAPTURE-VOICE-14).
+  function undoLast() {
+    var rt = runtime();
+    rt.hideResultCard();
+    if (rt.undoVoice()) {
+      vibrate(20);
+      setState('IDLE', { live: t('voice.undone'), tokens: null, pending: null, message: '' });
+    } else fail('nothingToUndo', { tokens: null });
+  }
+  function confirmPending() {
+    var c = view.pending;
+    if (!c) return;
+    if (c.undo) {
+      undoLast();
+      return;
+    }
+    if (runtime().recordVoice(c)) {
+      vibrate(20);
+      setState('IDLE', { pending: null, tokens: null });
+    } else fail('notRecorded', { tokens: view.tokens });
+  }
+
+  // Local log of recognitions, never the audio (UI-CAPTURE-VOICE-12).
+  function log(s, d, error) {
+    try {
+      var key = STORAGE.voiceLog,
+        list = JSON.parse(localStorage.getItem(key) || '[]');
+      if (!Array.isArray(list)) list = [];
+      var cmd = d && d.parsed && d.parsed.command;
+      list.push({
+        at: new Date().toISOString(),
+        inputMode: 'VOICE',
+        language: lang(),
+        transcript: (alternatives(s)[0] || {}).transcript || '',
+        player: cmd ? cmd.author : null,
+        action: cmd ? cmd.action : null,
+        result: cmd ? cmd.result : null,
+        confidence: d ? d.confidence : null,
+        decision: d ? d.decision : 'reject',
+        error: error || (d && d.error) || null,
+        processingTimeMs: s.released ? Date.now() - s.released : null,
+      });
+      localStorage.setItem(key, JSON.stringify(list.slice(-CONFIG.logSize)));
+    } catch (e) {
+      // The log is optional (private browsing or full storage).
+    }
+  }
+
+  // ------------------------------------------------------------------ events
+  document.addEventListener('pointerdown', function (event) {
+    var button = event.target.closest && event.target.closest('[data-voice-ptt]');
+    if (!button) return;
+    event.preventDefault();
+    press();
+  });
+  document.addEventListener('pointerup', release);
+  document.addEventListener('pointercancel', cancel);
+  // Keyboard: Space or Enter held on the button.
+  document.addEventListener('keydown', function (event) {
+    if ((event.key === ' ' || event.key === 'Enter') && !event.repeat && event.target.closest('[data-voice-ptt]')) {
+      event.preventDefault();
+      press();
+    }
+  });
+  document.addEventListener('keyup', function (event) {
+    if ((event.key === ' ' || event.key === 'Enter') && event.target.closest('[data-voice-ptt]')) release();
+  });
+  document.addEventListener('click', function (event) {
+    var b = event.target.closest && event.target.closest('[data-voice-confirm], [data-voice-retry]');
+    if (!b) return;
+    if (b.hasAttribute('data-voice-confirm')) confirmPending();
+    else setState('IDLE', { pending: null, tokens: null, live: '' });
+  });
+  // Leaving the page or the app stops the microphone at once.
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) cancel();
+  });
+
+  window.VolleyVoiceCapture = {
+    CONFIG: CONFIG,
+    supported: supported,
+    renderInline: renderInline,
+    getState: function () {
+      return view.state;
+    },
+  };
+  // The capture screen may have been drawn in SPEECH before this file was loaded.
+  renderInline();
+})();
