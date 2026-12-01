@@ -112,7 +112,8 @@ A view where all the players and all the rallies are seen together.
 - A cell with several actions shows the strongest: point, then fault, then touch.
 - The current set by default, with « SET n » buttons to see another set; a « Touches » column at the end of each row.
 - After the first test on the iPad (2026-12-01): plain colour squares without symbol, pastel colours, no player
-  name, « not on court » without colour (outline only).
+  name, « not on court » without colour (outline only); touches count next to the player; « F » (front row) or
+  « B » (back row) in the cell of a player on court; the rotation (P1–P6) above each rally.
 
 ### Acceptance
 - `tests/coach/test_matrix.py`; card and tab: `tests/coach/test_coach_home.py`.

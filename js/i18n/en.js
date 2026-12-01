@@ -1046,6 +1046,7 @@ window.VolleyI18nMessages.en = {
   'matrix.touch': 'Ball touched',
   'matrix.idle': 'On court, no touch',
   'matrix.off': 'Not on court',
+  'matrix.rows': 'F front row · B back row',
   'matrix.cellTitle': 'Rally {rally}: {state}',
   'coachHome.title': 'Home',
   'coachHome.open': 'Open {title}.',
