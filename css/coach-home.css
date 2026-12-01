@@ -92,13 +92,18 @@ html[data-tone='light'] .ch-mark {
 }
 .ch-frame {
   display: grid;
-  place-items: center;
-  aspect-ratio: 16 / 9;
+  grid-template-rows: minmax(0, 1fr);
+  place-items: stretch;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
-  padding: 10px;
+  padding: 8px;
   border: 1px solid color-mix(in srgb, var(--coach-line) 60%, transparent);
   border-radius: 10px;
   background: var(--coach-panel2, rgba(2, 23, 44, 0.6));
+}
+.ch-frame > .ch-none,
+.ch-frame > .ch-calm {
+  place-self: center;
 }
 .ch-title {
   font-size: 17px;
@@ -122,67 +127,247 @@ html[data-tone='light'] .ch-mark {
   color: var(--coach-muted);
 }
 
-/* Overview: four indicator tiles */
-.ch-tiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+/* Shared preview pieces: a scoreboard line and indicator tiles with the status dot of their page. */
+.ch-ov,
+.ch-ss,
+.ch-lc,
+.ch-team,
+.ch-attack {
+  display: flex;
+  flex-direction: column;
   gap: 6px;
   width: 100%;
+  height: 100%;
+  min-width: 0;
 }
-.ch-tile {
-  display: grid;
+.ch-sb {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
   padding: 4px 8px;
   border: 1px solid var(--coach-line);
   border-radius: 8px;
-}
-.ch-tile small {
   font-size: 11px;
-  font-weight: 800;
-  color: var(--coach-muted);
+  font-weight: 900;
+  text-transform: uppercase;
+  color: var(--coach-text);
+  white-space: nowrap;
 }
-.ch-tile b {
-  font-size: 18px;
+.ch-sb > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ch-sb b {
+  font-size: 20px;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
   color: var(--coach-cyan);
 }
-.ch-tile.critical b {
-  color: var(--coach-red);
+.ch-sb b.away {
+  color: var(--coach-text);
 }
-.ch-tile.watch b {
-  color: var(--coach-yellow);
+.ch-sb em {
+  font-style: normal;
+  color: var(--coach-muted);
 }
-.ch-tile.strong b {
+.ch-sb small {
+  margin-left: auto;
+  text-transform: none;
+  padding-left: 6px;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--coach-muted);
+}
+.ch-sb small .won {
   color: var(--coach-green);
 }
-
-/* Alertes: the active insights with their severity colour */
-.ch-insights {
+.ch-sb small .lost {
+  color: var(--coach-red);
+}
+.ch-ball {
+  margin-right: 3px;
+  font-style: normal;
+  color: var(--coach-yellow);
+}
+.ch-tiles {
+  flex: 1;
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.ch-tiles.four {
+  flex: none;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ch-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 4px 7px;
+  border: 1px solid var(--coach-line);
+  border-radius: 7px;
+}
+.ch-tile small {
+  padding-right: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--coach-text);
+}
+.ch-tile b {
+  font-size: 19px;
+  font-weight: 950;
+  line-height: 1.1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--coach-cyan);
+}
+.ch-tile b em {
+  font-size: 11px;
+  font-style: normal;
+  color: var(--coach-text);
+}
+.ch-tile.neutral b:not(:has(em)) {
+  color: var(--coach-muted);
+}
+.ch-ov .ch-tile.neutral b {
+  color: var(--coach-muted);
+}
+.ch-st {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--coach-muted);
+}
+.ch-tile.strong .ch-st {
+  background: var(--coach-green);
+}
+.ch-tile.watch .ch-st {
+  background: var(--coach-yellow);
+}
+.ch-tile.critical .ch-st {
+  background: var(--coach-red);
+}
+
+/* Alertes: the alert cards of « Maintenant » in small */
+.ch-insights {
+  display: flex;
+  flex-direction: column;
   gap: 6px;
   width: 100%;
+  height: 100%;
+}
+.ch-alert {
+  display: grid;
+  gap: 3px;
+  padding: 6px 8px 6px 10px;
+  border: 1px solid var(--coach-yellow);
+  border-left-width: 4px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+.ch-alert.critical {
+  border-color: var(--coach-red);
+}
+.ch-alert.opportunity {
+  border-color: var(--coach-green);
+}
+.ch-badge {
+  justify-self: start;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 950;
+  color: #031a36;
+  background: var(--coach-yellow);
+}
+.ch-alert > b {
+  font-size: 13px;
+  line-height: 1.15;
+}
+.ch-alert ul {
+  margin: 0;
+  padding-left: 14px;
+  color: var(--coach-text);
+}
+.critical .ch-badge,
+.ch-badge.critical {
+  background: var(--coach-red);
+}
+.opportunity .ch-badge,
+.ch-badge.opportunity {
+  background: var(--coach-green);
+}
+.ch-hist-h {
+  margin: 2px 0 0;
+  font-size: 11px;
+  font-weight: 950;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--coach-muted);
+}
+.ch-hist {
+  display: grid;
+  gap: 3px;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 12px;
-  font-weight: 800;
 }
-.ch-insights li {
+.ch-hist li {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
+  padding-bottom: 3px;
+  border-bottom: 1px solid color-mix(in srgb, var(--coach-line) 50%, transparent);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
 }
-.ch-insights i {
-  flex: none;
-  width: 10px;
-  height: 10px;
+.ch-hist li small {
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  color: var(--coach-muted);
+}
+.ch-hist .ch-badge {
+  font-style: normal;
+}
+.ch-calm-line {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--coach-green);
+}
+.ch-more {
+  align-self: flex-end;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--coach-muted);
+}
+.ch-calm {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--coach-muted);
+}
+.ch-calm b {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 2px solid var(--coach-green);
   border-radius: 50%;
-  background: var(--coach-yellow);
-}
-.ch-insights i.critical {
-  background: var(--coach-red);
-}
-.ch-insights i.opportunity {
-  background: var(--coach-green);
+  font-size: 20px;
+  color: var(--coach-green);
 }
 .ch-card.att-positive {
   border: 2px solid var(--coach-green);
@@ -194,121 +379,240 @@ html[data-tone='light'] .ch-mark {
   color: var(--coach-green);
 }
 
-/* LIVE COURT: six players in role colours */
-.ch-court {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px 14px;
-  padding: 10px 14px 8px;
-  border-radius: 8px;
-  background: var(--cv-court, #d86b2a);
-}
-.ch-net {
-  position: absolute;
-  top: 0;
-  left: 6px;
-  right: 6px;
-  height: 3px;
-  background: #fff;
-}
-.ch-dot {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  font-size: 12px;
+/* LIVE COURT: rotation and phase, six glowing player cards, last rallies */
+.ch-lc-head {
+  display: flex;
+  gap: 6px;
+  font-size: 11px;
   font-weight: 900;
+}
+.ch-lc-head > * {
+  padding: 2px 8px;
+  border: 1px solid var(--coach-line);
+  border-radius: 6px;
+}
+.ch-lc-head .receive {
+  border-color: var(--coach-cyan);
+  color: #031a36;
+  background: var(--coach-cyan);
+}
+.ch-lc-court {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: 1fr 1fr;
+  gap: 6px;
+  padding-top: 6px;
+  border-top: 3px solid color-mix(in srgb, var(--coach-text) 75%, transparent);
+}
+.ch-lp {
+  --status: #728093;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 2px solid var(--status);
+  border-radius: 5px;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--status) 45%, transparent);
+  line-height: 1.1;
+}
+.ch-lp.status-good {
+  --status: var(--coach-green);
+}
+.ch-lp.status-watch {
+  --status: var(--coach-yellow);
+}
+.ch-lp.status-difficulty {
+  --status: var(--coach-red);
+}
+.ch-lp > b {
+  font-size: 13px;
+  font-weight: 950;
+}
+.ch-lp > small {
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ch-lp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-top: 2px;
+}
+.ch-lp-foot em {
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 950;
+  font-variant-numeric: tabular-nums;
+}
+.ch-role {
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 950;
   background: var(--role-libero);
   color: var(--role-libero-text);
 }
-.ch-dot.serving {
-  box-shadow: 0 0 0 3px var(--coach-cyan);
-}
-.ch-dot.role-setter,
-.ch-bubble.role-setter {
+.ch-role.role-setter {
   background: var(--role-setter);
   color: var(--role-setter-text);
 }
-.ch-dot.role-oh,
-.ch-bubble.role-oh {
+.ch-role.role-oh {
   background: var(--role-oh);
   color: var(--role-oh-text);
 }
-.ch-dot.role-mb,
-.ch-bubble.role-mb {
+.ch-role.role-mb {
   background: var(--role-mb);
   color: var(--role-mb-text);
 }
-.ch-dot.role-opp,
-.ch-bubble.role-opp {
+.ch-role.role-opp {
   background: var(--role-opp);
   color: var(--role-opp-text);
 }
-.ch-mini-score {
-  margin: 6px 0 0;
-  font-size: 14px;
-  font-weight: 900;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
+.ch-rallies {
+  display: flex;
+  justify-content: space-between;
+  gap: 2px;
 }
-.ch-mini-score.won {
+.ch-rallies i {
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 950;
+}
+.ch-rallies i.win {
   color: var(--coach-green);
 }
-.ch-mini-score.lost {
+.ch-rallies i.loss {
   color: var(--coach-red);
 }
-.ch-frame:has(.ch-court) {
-  grid-template-rows: 1fr auto;
-}
 
-/* Équipe: P1–P6 differential bars */
-.ch-rots {
+/* Équipe: P1–P6 tabs with differential, line-up on the orange court */
+.ch-rtabs {
   display: grid;
-  gap: 4px;
-  width: 100%;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  overflow: hidden;
+  border: 1px solid var(--coach-line);
+  border-radius: 7px;
 }
-.ch-rot {
+.ch-rtab {
   display: grid;
-  grid-template-columns: 26px 1fr;
-  align-items: center;
-  gap: 6px;
+  justify-items: center;
+  padding: 2px 0;
   font-size: 11px;
+  line-height: 1.15;
 }
-.ch-rot i {
-  display: block;
-  height: 7px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--coach-blue, #69bce9) 45%, transparent);
+.ch-rtab + .ch-rtab {
+  border-left: 1px solid color-mix(in srgb, var(--coach-line) 60%, transparent);
 }
-.ch-rot.live b {
-  color: var(--coach-cyan);
+.ch-rtab small {
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--coach-muted);
 }
-.ch-rot.live i {
+.ch-rtab.live {
+  color: #031a36;
   background: var(--coach-cyan);
 }
-.ch-rot.weak b {
+.ch-rtab.live small {
+  color: #031a36;
+}
+.ch-rtab.weak:not(.live) b,
+.ch-rtab.weak:not(.live) small {
   color: var(--coach-yellow);
 }
-.ch-rot.weak i {
-  background: var(--coach-yellow);
+.ch-rtab.weak.live {
+  box-shadow: inset 0 -3px 0 var(--coach-yellow);
+}
+.ch-pc {
+  position: relative;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 1fr 1fr;
+  place-items: center;
+  padding: 8px 8% 4px;
+  clip-path: polygon(10% 0, 90% 0, 100% 100%, 0 100%);
+  background: var(--cv-court, linear-gradient(180deg, #ff9c55, #f07f3a));
+}
+.ch-pc-net {
+  position: absolute;
+  top: 3px;
+  left: 9%;
+  right: 9%;
+  height: 3px;
+  background: #fff;
+}
+.ch-pd {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+}
+.ch-pd small {
+  font-size: 11px;
+  font-weight: 900;
+  color: #031a36;
+}
+.ch-pd .ch-bubble {
+  border: 2px solid #fff;
 }
 
-/* Joueurs: four rows, role bubble and delta bar */
+/* Joueurs: the top of the ranking */
 .ch-players {
   display: grid;
-  gap: 6px;
+  align-content: start;
+  gap: 2px;
   width: 100%;
+  height: 100%;
 }
 .ch-player {
   display: grid;
-  grid-template-columns: 26px 30px 1fr;
+  grid-template-columns: 14px 24px minmax(0, 1fr) 28px 30px;
   align-items: center;
   gap: 6px;
+  padding: 3px 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--coach-line) 50%, transparent);
+  font-size: 12px;
+}
+.ch-player.sel {
+  box-shadow: inset 3px 0 0 var(--coach-cyan);
+  background: color-mix(in srgb, var(--coach-cyan) 12%, transparent);
+}
+.ch-player > small {
   font-size: 11px;
+  font-weight: 800;
   color: var(--coach-muted);
+}
+.ch-player .name {
+  overflow: hidden;
+  font-weight: 900;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ch-player em {
+  font-style: normal;
+  font-weight: 950;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--coach-muted);
+}
+.ch-player em.pos {
+  color: var(--coach-cyan);
+}
+.ch-player em.neg {
+  color: var(--coach-red);
 }
 .ch-bubble {
   display: grid;
@@ -317,50 +621,79 @@ html[data-tone='light'] .ch-mark {
   height: 24px;
   border-radius: 50%;
   font-size: 11px;
+  font-weight: 900;
   background: var(--role-libero);
   color: var(--role-libero-text);
 }
-.ch-player i {
-  display: block;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--coach-green);
+.ch-bubble.role-setter {
+  background: var(--role-setter);
+  color: var(--role-setter-text);
 }
-.ch-player i.neg {
-  background: var(--coach-red);
+.ch-bubble.role-oh {
+  background: var(--role-oh);
+  color: var(--role-oh-text);
+}
+.ch-bubble.role-mb {
+  background: var(--role-mb);
+  color: var(--role-mb-text);
+}
+.ch-bubble.role-opp {
+  background: var(--role-opp);
+  color: var(--role-opp-text);
 }
 
-/* Part & efficacité */
-.ch-attack {
-  display: grid;
-  gap: 8px;
-  width: 100%;
-}
-.ch-attack p {
+/* Part & efficacité: player, three headline figures, share by rotation */
+.ch-at-id {
   display: flex;
-  align-items: baseline;
-  gap: 12px;
+  align-items: center;
+  gap: 6px;
   margin: 0;
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--coach-muted);
+  font-size: 13px;
 }
-.ch-attack b {
-  font-size: 20px;
+.ch-bigs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.ch-big {
+  display: grid;
+  padding: 4px 7px;
+  border: 1px solid var(--coach-line);
+  border-radius: 7px;
+}
+.ch-big small {
+  font-size: 11px;
+  font-weight: 900;
+}
+.ch-big b {
+  font-size: 22px;
+  font-weight: 950;
+  line-height: 1.1;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.ch-attack b.share {
+.ch-big.share b {
   color: var(--role-opp);
 }
-.ch-attack b.eff {
+.ch-big.eff b {
   color: var(--coach-green);
 }
+.ch-big.kill b {
+  color: var(--coach-cyan);
+}
 .ch-rot-bars {
+  flex: 1;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  align-items: end;
   gap: 6px;
-  height: 46px;
+  min-height: 0;
+}
+.ch-rot-bars span {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  min-height: 0;
 }
 .ch-rot-bars i {
   display: block;
@@ -370,18 +703,57 @@ html[data-tone='light'] .ch-mark {
 .ch-rot-bars i.small {
   opacity: 0.4;
 }
+.ch-rot-bars small {
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  color: var(--coach-muted);
+}
 
-/* Temps mort, Fin de set: score-gap line */
+/* Temps mort, Fin de set: score-gap chart with the runs */
+.ch-chart {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding-top: 13px;
+}
+.ch-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-top: 3px solid var(--coach-green);
+  background: color-mix(in srgb, var(--coach-text) 7%, transparent);
+}
+.ch-band.opp {
+  border-top-color: var(--coach-red);
+}
+.ch-band small {
+  position: absolute;
+  top: 1px;
+  left: 0;
+  right: 0;
+  font-size: 11px;
+  font-weight: 950;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--coach-green);
+}
+.ch-band.opp small {
+  color: var(--coach-red);
+}
+.ch-plot {
+  position: relative;
+  height: 100%;
+}
 .ch-gap {
   display: block;
   width: 100%;
-  height: auto;
-  max-height: 80px;
+  height: 100%;
   background: transparent;
 }
 .ch-gap .up {
   fill: var(--coach-green);
-  fill-opacity: 0.45;
+  fill-opacity: 0.5;
 }
 .ch-gap .down {
   fill: var(--coach-red);
@@ -390,12 +762,23 @@ html[data-tone='light'] .ch-mark {
 .ch-gap line {
   stroke: var(--coach-muted);
   stroke-width: 1;
+  vector-effect: non-scaling-stroke;
 }
 .ch-gap polyline {
   fill: none;
   stroke: var(--coach-text);
   stroke-width: 2;
   vector-effect: non-scaling-stroke;
+}
+.ch-now {
+  position: absolute;
+  right: -4px;
+  width: 9px;
+  height: 9px;
+  margin-top: -4px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--coach-cyan);
 }
 
 @media (max-width: 1000px) {

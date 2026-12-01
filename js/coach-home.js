@@ -33,29 +33,89 @@
     return v == null ? 'NA' : (signed && v > 0 ? '+' : '') + v + ' %';
   }
 
-  // Small score-gap line (green above 0, red below), the same series as the end-of-set and timeout cards.
+  function signed(v) {
+    return v == null ? 'NA' : (v > 0 ? '+' : '') + v;
+  }
+  function rate(v) {
+    return v == null ? 'NA' : v + '%';
+  }
+  function plural(n, one) {
+    return n + ' ' + one + (n > 1 ? 's' : '');
+  }
+  // A page indicator in small: label, value and the status dot of the page (UI-COACH-HOME-08).
+  function tile(label, value, state) {
+    return (
+      '<span class="ch-tile ' +
+      (state || 'neutral') +
+      '"><i class="ch-st" aria-hidden="true"></i><small>' +
+      esc(label) +
+      '</small><b>' +
+      value +
+      '</b></span>'
+    );
+  }
+  // A scoreboard line; `serving` ('A' us, 'B' them) puts the ball next to the serving team, as on the page.
+  function scoreboard(left, a, right, b, meta, serving) {
+    var ball = '<i class="ch-ball" aria-hidden="true">◉</i>';
+    return (
+      '<div class="ch-sb"><span>' +
+      (serving === 'A' ? ball : '') +
+      esc(left) +
+      '</span><b>' +
+      a +
+      '</b><em>–</em><b class="away">' +
+      b +
+      '</b><span>' +
+      esc(right) +
+      (serving === 'B' ? ' ' + ball : '') +
+      '</span>' +
+      (meta ? '<small>' + meta + '</small>' : '') +
+      '</div>'
+    );
+  }
+
+  // Score-gap chart of a set, as on « Temps mort » and « Fin de set »: green above 0, red below, the runs as bands.
   var gapId = 0;
-  function gapSvg(gap) {
-    var W = 200,
-      H = 70,
+  function gapChart(m) {
+    var gap = m.gap,
+      W = 200,
+      H = 80,
       n = Math.max(1, gap.length - 1),
-      m = 6;
+      top = 6;
     gap.forEach(function (g) {
-      m = Math.max(m, Math.abs(g));
+      top = Math.max(top, Math.abs(g));
     });
     var x = function (i) {
         return +((i * W) / n).toFixed(1);
       },
       y = function (g) {
-        return +(H / 2 - (g * (H / 2 - 4)) / m).toFixed(1);
+        return +(H / 2 - (g * (H / 2 - 3)) / top).toFixed(1);
       },
       pts = gap.map(function (g, i) {
         return x(i) + ',' + y(g);
       }),
       area = 'M' + pts.join(' L') + ' L' + x(n) + ',' + H / 2 + ' L0,' + H / 2 + ' Z',
-      id = 'chGap' + ++gapId;
+      id = 'chGap' + ++gapId,
+      bands = (m.bands || [])
+        .map(function (r) {
+          return (
+            '<span class="ch-band ' +
+            (r.team === 'US' ? 'us' : 'opp') +
+            '" style="left:' +
+            (((r.start - 1) * 100) / n).toFixed(1) +
+            '%;width:' +
+            ((r.length * 100) / n).toFixed(1) +
+            '%"><small>' +
+            (r.team === 'US' ? '' : 'A ') +
+            r.length +
+            '–0</small></span>'
+          );
+        })
+        .join('');
     return (
-      '<svg class="ch-gap" viewBox="0 0 ' +
+      '<div class="ch-chart">' +
+      bands +
+      '<div class="ch-plot"><svg class="ch-gap" viewBox="0 0 ' +
       W +
       ' ' +
       H +
@@ -89,148 +149,266 @@
       H / 2 +
       '"/><polyline points="' +
       pts.join(' ') +
-      '"/></svg>'
+      '"/></svg><i class="ch-now" style="top:' +
+      ((y(gap[gap.length - 1]) * 100) / H).toFixed(1) +
+      '%"></i></div></div>'
+    );
+  }
+  // « Temps mort » and « Fin de set » share their layout: score, four indicators, score-gap chart.
+  function summaryPreview(m, meta) {
+    return (
+      '<div class="ch-ss">' +
+      scoreboard(t('summary.us'), m.score.us, 'A', m.score.opp, meta) +
+      '<div class="ch-tiles four">' +
+      tile('Side-out', rate(m.so.pct), m.status.so) +
+      tile('Break point', rate(m.bp.pct), m.status.bp) +
+      tile(t('summary.kpiErrors'), m.errors.n + '<em>/' + m.errors.d + '</em>', m.status.errors) +
+      tile(t('summary.kpiRun'), '+' + m.maxRun.us + '<em>/−' + m.maxRun.opp + '</em>', m.status.run) +
+      '</div>' +
+      gapChart(m) +
+      '</div>'
     );
   }
 
-  // ------------------------------------------------------------------ cards (fixed order, spec -04)
+  // ------------------------------------------------------------------ cards (fixed order, spec -03)
+  // « Vue coach »: the score with the serve, then the six indicators of the page with their status dot.
   function overviewCard() {
-    var rr = setRallies(),
+    var m = C.data.match,
+      rr = setRallies(),
       mt = P.metrics(rr, eventsOf(rr)),
+      sc = P.scoreNow(),
+      cur = P.currentState(m, C.data.rallies, currentSet()),
       so = pct(mt.so.n, mt.so.d),
       bp = pct(mt.bp.n, mt.bp.d),
       att = mt.att.d ? Math.round((mt.att.n * 100) / mt.att.d) : null,
       rec = pct(mt.rec.n, mt.rec.d),
-      soStatus = P.status('so', so, mt.so.d),
-      tile = function (label, value, state) {
-        return '<span class="ch-tile ' + state + '"><small>' + esc(label) + '</small><b>' + value + '</b></span>';
-      };
+      soStatus = P.status('so', so, mt.so.d);
     return {
       id: 'overview',
       title: t('coach.overviewTitle'),
       attention: soStatus === 'critical' ? 'warning' : 'neutral',
       status: soStatus === 'critical' ? t('coachHome.statusSideOut', { value: pctText(so) }) : '',
       preview:
+        '<div class="ch-ov">' +
+        scoreboard(m.team.name || t('coach.us'), sc.a, m.opponent.name || t('coach.opponent'), sc.b, '', cur.serving) +
         '<div class="ch-tiles">' +
-        tile('SO', pctText(so), soStatus) +
-        tile('BP', pctText(bp), P.status('bp', bp, mt.bp.d)) +
-        tile('ATT', pctText(att, true), P.status('att', att, mt.att.d)) +
-        tile('RÉC+', pctText(rec), P.status('rec', rec, mt.rec.d)) +
-        '</div>',
+        tile('Side-out', rate(so), soStatus) +
+        tile('Break point', rate(bp), P.status('bp', bp, mt.bp.d)) +
+        tile(t('coach.kpiAttackEff'), att == null ? 'NA' : signed(att) + '%', P.status('att', att, mt.att.d)) +
+        tile(t('coach.kpiReceptionPlus'), rate(rec), P.status('rec', rec, mt.rec.d)) +
+        tile(t('coach.kpiServe'), mt.serve.d ? plural(mt.serve.aces, 'ace') : '—', 'neutral') +
+        tile(t('coach.kpiBlock'), mt.block.d ? plural(mt.block.points, 'pt') : '—', 'neutral') +
+        '</div></div>',
     };
   }
-  // « Alertes » (UI-COACH-INSIGHTS): the active insights, the card takes the most severe one as its attention.
+  // « Alertes » (UI-COACH-INSIGHTS): the alert cards of « Maintenant » in small (badge, title, evidence); the card
+  // takes the most severe one as its attention.
   function insightsCard() {
     var m = P.insightsModel ? P.insightsModel() : null;
     if (!m) return null;
     var top = m.visible[0],
       state = top ? { CRITICAL: 'critical', WATCH: 'warning', OPPORTUNITY: 'positive' }[top.severity] : 'neutral',
-      dot = { CRITICAL: 'critical', WATCH: 'watch', OPPORTUNITY: 'opportunity' },
-      title = function (x) {
-        var params = Object.assign({}, x.title.params);
-        if (params.rotation != null) params.rotation = 'P' + params.rotation;
-        return t(x.title.key, params);
-      };
+      SEV = P.INSIGHT_SEVERITY,
+      label = {
+        CRITICAL: t('coachInsights.critical'),
+        WATCH: t('coachInsights.watch'),
+        OPPORTUNITY: t('coachInsights.opportunity'),
+      },
+      active = m.visible.length + m.waiting.length,
+      more = m.visible.length - 2;
     return {
       id: 'insights',
       title: t('coachInsights.title'),
       attention: state,
-      status: m.visible.length ? t('coachHome.statusInsights', { n: m.visible.length + m.waiting.length }) : '',
-      preview: m.visible.length
-        ? '<ul class="ch-insights">' +
-          m.visible
-            .map(function (x) {
-              return '<li><i class="' + dot[x.severity] + '"></i>' + esc(title(x)) + '</li>';
-            })
-            .join('') +
-          '</ul>'
-        : '<span class="ch-none">' + esc(t('coachInsights.nothingShort')) + '</span>',
+      status: active
+        ? active > 1
+          ? t('coachHome.statusInsightsMany', { n: active })
+          : t('coachHome.statusInsightsOne')
+        : '',
+      preview:
+        m.visible.length || m.resolved.length
+          ? insightsPreview(m, SEV, label, more)
+          : '<span class="ch-calm"><b aria-hidden="true">✓</b>' + esc(t('coachInsights.nothingShort')) + '</span>',
     };
   }
+  // The « Maintenant » cards (two at most), then the latest lines of « Historique du set » to fill the frame.
+  function insightsPreview(m, SEV, label, more) {
+    var room = m.visible.length >= 2 ? 1 : m.visible.length ? 3 : 5;
+    return (
+      '<div class="ch-insights">' +
+      (m.visible.length
+        ? m.visible
+            .slice(0, 2)
+            .map(function (x) {
+              var sev = SEV[x.severity];
+              return (
+                '<div class="ch-alert ' +
+                sev.cls +
+                '"><span class="ch-badge">' +
+                sev.mark +
+                ' ' +
+                esc(label[x.severity]) +
+                '</span><b>' +
+                esc(P.insightText(x.title)) +
+                '</b><ul>' +
+                x.evidence
+                  .slice(0, 2)
+                  .map(function (e) {
+                    return '<li>' + esc(P.insightText(e)) + '</li>';
+                  })
+                  .join('') +
+                '</ul></div>'
+              );
+            })
+            .join('') + (more > 0 ? '<span class="ch-more">+' + more + '</span>' : '')
+        : '<span class="ch-calm-line">✓ ' + esc(t('coachInsights.nothingShort')) + '</span>') +
+      (m.resolved.length
+        ? '<p class="ch-hist-h">' +
+          esc(t('coachInsights.history')) +
+          '</p><ol class="ch-hist">' +
+          m.resolved
+            .slice(0, room)
+            .map(function (x) {
+              var sev = SEV[x.severity];
+              return (
+                '<li><i class="ch-badge ' +
+                sev.cls +
+                '">' +
+                sev.mark +
+                '</i>' +
+                esc(P.insightText(x.title)) +
+                '<small>' +
+                esc(t('coachInsights.historyRange', { from: x.createdAt, to: x.resolvedAt })) +
+                '</small></li>'
+              );
+            })
+            .join('') +
+          '</ol>'
+        : '') +
+      '</div>'
+    );
+  }
+  // LIVE COURT: rotation and phase, the six player cards with their status (good / watch / difficulty), number,
+  // name, role and efficiency, then the last rallies won / lost — the page in small.
   function courtCard() {
-    var st = P.currentState(C.data.match, C.data.rallies, currentSet()),
+    var m = C.data.match,
+      setNo = currentSet(),
+      st = P.currentState(m, C.data.rallies, setNo),
       court = st.court || {},
-      sc = P.scoreNow(),
-      order = ['p4', 'p3', 'p2', 'p5', 'p6', 'p1'];
+      rr = setRallies(),
+      setEvents = C.data.events.filter(function (e) {
+        return (+e.set || 1) === setNo;
+      }),
+      last = rr.slice(-((P.cfg && P.cfg().timelineLength) || 12));
     return {
       id: 'live-court',
       title: 'LIVE COURT',
       attention: 'neutral',
       status: '',
       preview:
-        '<div class="ch-court"><div class="ch-net"></div>' +
-        order
-          .map(function (z) {
-            var p = P.playerInfo(C.data.match, court[z]);
+        '<div class="ch-lc"><div class="ch-lc-head"><b>' +
+        esc(String(st.rotation || '').toUpperCase()) +
+        '</b><span class="' +
+        (st.serving === 'B' ? 'receive' : 'serve') +
+        '">' +
+        esc(st.serving === 'B' ? t('coach.phaseReceive') : t('coach.phaseServe')) +
+        '</span></div><div class="ch-lc-court">' +
+        [4, 3, 2, 5, 6, 1]
+          .map(function (pos) {
+            var n = court['p' + pos];
+            if (n == null) return '<span class="ch-lp status-neutral"><b>–</b></span>';
+            var p = P.playerInfo(m, n),
+              s = P.livePlayerStats(p, setEvents, rr),
+              role = P.normalizedRole(p.position);
             return (
-              '<span class="ch-dot ' +
-              P.roleClass(p) +
-              (z === 'p1' && st.serving === 'A' ? ' serving' : '') +
+              '<span class="ch-lp status-' +
+              s.status +
+              '"><b>#' +
+              esc(String(p.number).padStart(2, '0')) +
+              '</b><small>' +
+              esc(String(p.name || '').toUpperCase()) +
+              '</small><span class="ch-lp-foot"><i class="ch-role role-' +
+              role +
               '">' +
-              esc(court[z] == null ? '–' : court[z]) +
-              '</span>'
+              esc(ROLE_SHORT[role] || '') +
+              '</i><em>' +
+              (s.eff == null ? 'NA' : signed(s.eff) + '%') +
+              '</em></span></span>'
             );
           })
           .join('') +
-        '</div><p class="ch-mini-score">' +
-        sc.a +
-        ' – ' +
-        sc.b +
-        '</p>',
+        '</div><div class="ch-rallies">' +
+        last
+          .map(function (r) {
+            var win = r.winner === 'team1';
+            return '<i class="' + (win ? 'win' : 'loss') + '">' + (win ? 'W' : 'L') + '</i>';
+          })
+          .join('') +
+        '</div></div>',
     };
   }
+  // « Équipe »: the P1–P6 tabs with each differential (current in the accent colour, weak one in yellow) and the
+  // line-up of the rotation the page opens on, on the orange court.
   function rotationsCard() {
-    var saved = C.phase;
+    var m = C.data.match,
+      setNo = currentSet(),
+      saved = C.phase;
     C.phase = 'all';
     var rows = P.rotationMetrics(setRallies());
     C.phase = saved;
-    var cur = P.currentState(C.data.match, C.data.rallies, currentSet()).rotation,
+    var cur = P.currentState(m, C.data.rallies, setNo).rotation,
+      shown = C.rotation || cur,
       weakest = rows.slice().sort(function (a, b) {
         return a.diff - b.diff;
       })[0],
-      watch = weakest && weakest.total && weakest.diff <= -2;
+      watch = weakest && weakest.total && weakest.diff <= -2,
+      rot = window.VolleyRotation.onCourt(m, P.rotationTo(m, shown, setNo), {
+        serving: C.phase === 'receive' ? 'B' : 'A',
+      });
     return {
       id: 'rotations',
       title: t('coach.team'),
       attention: watch ? 'warning' : 'neutral',
       status: watch ? t('coachHome.statusRotation', { rotation: weakest.label, diff: weakest.diff }) : '',
       preview:
-        '<div class="ch-rots">' +
+        '<div class="ch-team"><div class="ch-rtabs">' +
         rows
           .map(function (x) {
-            var w = x.total ? Math.max(8, Math.min(100, 50 + x.diff * 10)) : 3;
             return (
-              '<span class="ch-rot' +
-              (x.key === cur ? ' live' : '') +
+              '<span class="ch-rtab' +
+              (x.key === shown ? ' live' : '') +
               (watch && x.key === weakest.key ? ' weak' : '') +
               '"><b>' +
               x.label +
-              '</b><i style="width:' +
-              w +
-              '%"></i></span>'
+              '</b><small>' +
+              (x.total ? signed(x.diff) : '—') +
+              '</small></span>'
             );
           })
           .join('') +
-        '</div>',
+        '</div><div class="ch-pc"><i class="ch-pc-net"></i>' +
+        P.POS.map(function (z) {
+          var p = P.playerInfo(m, rot[z]);
+          return (
+            '<span class="ch-pd"><b class="ch-bubble ' +
+            P.roleClass(p) +
+            '">' +
+            esc(rot[z] == null ? '–' : p.number) +
+            '</b><small>' +
+            esc(p.name || '') +
+            '</small></span>'
+          );
+        }).join('') +
+        '</div></div>',
     };
   }
+  // « Joueurs »: the top of the ranking of the page (same scope and position filters, current set): rank, name,
+  // number, position, delta; the first row is the one the page selects.
   function playersCard() {
-    var saved = [C.playerScope, C.role, C.period];
-    C.playerScope = 'all';
-    C.role = 'all';
+    var saved = C.period;
     C.period = 'set';
-    var list = P.allPlayerStats().slice(0, 4);
-    C.playerScope = saved[0];
-    C.role = saved[1];
-    C.period = saved[2];
-    var max = Math.max.apply(
-      null,
-      list
-        .map(function (x) {
-          return Math.abs(x.delta);
-        })
-        .concat([1])
-    );
+    var list = P.allPlayerStats().slice(0, 5);
+    C.period = saved;
     return {
       id: 'players',
       title: t('coach.players'),
@@ -239,19 +417,25 @@
       preview: list.length
         ? '<div class="ch-players">' +
           list
-            .map(function (x) {
+            .map(function (x, i) {
               return (
-                '<span class="ch-player"><b class="ch-bubble ' +
+                '<span class="ch-player' +
+                (i === 0 ? ' sel' : '') +
+                '"><small>' +
+                (i + 1) +
+                '</small><b class="ch-bubble ' +
                 P.roleClass(x.player) +
                 '">' +
                 esc(x.player.number) +
-                '</b><small>' +
+                '</b><span class="name">' +
+                esc(x.player.name || t('coach.player')) +
+                '</span><small>' +
                 esc(ROLE_SHORT[P.normalizedRole(x.player.position)] || '') +
-                '</small><i style="width:' +
-                Math.round((Math.abs(x.delta) * 100) / max) +
-                '%" class="' +
-                (x.delta < 0 ? 'neg' : '') +
-                '"></i></span>'
+                '</small><em class="' +
+                (x.delta < 0 ? 'neg' : x.delta > 0 ? 'pos' : '') +
+                '">' +
+                signed(x.delta) +
+                '</em></span>'
               );
             })
             .join('') +
@@ -259,33 +443,43 @@
         : '<p class="ch-none">' + esc(t('coachHome.notEnough')) + '</p>',
     };
   }
+  // « Part & efficacité »: the player the page opens on (first OPP), the three headline figures of the page, and the
+  // share by rotation (small samples faded).
   function attackCard() {
     var hm = P.attackHomeModel ? P.attackHomeModel() : null;
     if (!hm) return null;
     var m = hm.model,
+      o = m.overall,
       A = window.VolleyAttackShare,
-      partial = m.coverage.partial;
+      partial = m.coverage.partial,
+      big = function (cls, label, value) {
+        return '<span class="ch-big ' + cls + '"><small>' + esc(label) + '</small><b>' + value + '</b></span>';
+      };
     return {
       id: 'attack',
       title: t('attackShare.title'),
       attention: partial ? 'unavailable' : 'neutral',
       status: partial ? t('coachHome.statusCoverage') : '',
       preview:
-        '<div class="ch-attack"><p><span>#' +
+        '<div class="ch-attack"><p class="ch-at-id"><b>#' +
         esc(hm.player.number) +
-        ' OPP</span><b class="share">' +
-        A.pctText(m.overall.share) +
-        '</b><b class="eff">' +
-        A.pctText(m.overall.efficiency, true) +
-        '</b></p><div class="ch-rot-bars">' +
+        ' ' +
+        esc(String(hm.player.name || '').toUpperCase()) +
+        '</b><i class="ch-role role-opp">OPP</i></p><div class="ch-bigs">' +
+        big('share', t('attackShare.share'), A.pctText(o.share)) +
+        big('eff', t('attackShare.efficiency'), A.pctText(o.efficiency, true)) +
+        big('kill', t('attackShare.killPct'), A.pctText(o.killPct)) +
+        '</div><div class="ch-rot-bars">' +
         m.byRotation
-          .map(function (x) {
+          .map(function (x, i) {
             return (
-              '<i style="height:' +
+              '<span><i style="height:' +
               Math.max(4, Math.round((x.share || 0) * 100)) +
               '%" class="' +
               (x.small ? 'small' : '') +
-              '"></i>'
+              '"></i><small>P' +
+              (i + 1) +
+              '</small></span>'
             );
           })
           .join('') +
@@ -308,19 +502,14 @@
       title: t('summary.timeoutTab'),
       attention: oppRun >= 4 ? 'critical' : oppRun >= 3 ? 'warning' : 'neutral',
       status: oppRun >= 3 ? t('coachHome.statusRun', { n: oppRun }) : '',
-      preview:
-        gapSvg(m.gap) +
-        '<p class="ch-mini-score">' +
-        m.score.us +
-        ' – ' +
-        m.score.opp +
-        ' · ' +
+      preview: summaryPreview(
+        m,
         esc(
           m.timeouts
             ? t('coachHome.timeoutsShort', { us: us, opp: opp, max: m.timeoutsPerSet })
             : t('summary.timeoutsNone')
-        ) +
-        '</p>',
+        )
+      ),
     };
   }
   function setSummaryCard() {
@@ -332,17 +521,16 @@
       title: t('summary.tab'),
       attention: 'neutral',
       status: '',
-      preview:
-        gapSvg(m.gap) +
-        '<p class="ch-mini-score ' +
-        (m.won ? 'won' : 'lost') +
-        '">SET ' +
-        m.setNo +
-        ' · ' +
-        m.score.us +
-        ' – ' +
-        m.score.opp +
-        '</p>',
+      preview: summaryPreview(
+        m,
+        'SET ' +
+          m.setNo +
+          ' · <span class="' +
+          (m.won ? 'won' : 'lost') +
+          '">' +
+          esc(m.won ? t('summary.setWon') : t('summary.setLost')) +
+          '</span>'
+      ),
     };
   }
 
