@@ -15,7 +15,7 @@ REQ1 and REQ2 are archived in `docs/archive/change-requests/VolleyLive_Change_Re
 |---|---|---|---|---|---|---|
 | REQ3 | Coach home thumbnails: page snapshots, 4 per row | Coach View – Accueil | Redesign | High | Done | 2026-12-01 |
 | REQ4 | « Synthèse »: « Temps mort » and « Fin de set » merged | Coach View | Merge / simplification | High | Done | 2026-12-01 |
-| REQ5 | New view « Rallye Matrix »: players × rallies | Coach View | New view | High | Done | 2026-12-01 |
+| REQ5 | New view « Rallye Matrix »: players × rallies | Coach View | New view | High | Validated | 2026-12-01 |
 
 **Status values:** Open · In progress · Done · Validated · Rejected
 
@@ -95,7 +95,7 @@ already reached (decided 2026-12-01).
 | Area | Coach View (UI-COACH-MATRIX) |
 | Type | New view |
 | Priority | High |
-| Status | Done |
+| Status | Validated |
 | Requested by | Denis Delaveau |
 
 ### Description
@@ -133,6 +133,8 @@ A view where all the players and all the rallies are seen together.
 
 ### Acceptance
 - `tests/coach/test_matrix.py`; card and tab: `tests/coach/test_coach_home.py`.
+- Validated on the iPad on 2026-12-01 and frozen: `tests/coach/test_matrix_baseline.py` against
+  `tests/visual_baselines/rallye_matrix_v1.json`; reference images `docs/img/coach/rallye_matrix_<theme>.png`.
 
 ---
 
@@ -147,3 +149,4 @@ A view where all the players and all the rallies are seen together.
 | 2026-12-01 | REQ3: « LIVE COURT » renamed « Live court » |
 | 2026-12-01 | REQ4 added and done: « Synthèse » with a drop-down list of moments |
 | 2026-12-01 | REQ5 added and done: « Rallye Matrix » |
+| 2026-12-01 | REQ5 validated on the iPad; rendering frozen in a baseline |
