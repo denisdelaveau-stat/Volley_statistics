@@ -29,15 +29,18 @@ def open_matrix(browser, viewport=None, events=LIVE_EVENTS):
 
 
 def rally_numbers(page):
-    return [int(x.split("\n")[0]) for x in page.locator(".mx-rally").all_inner_texts()]
+    return [int(x) for x in page.locator(".mx-rally b").all_inner_texts()]
 
 
 def test_matrix_tab_card_default_window_and_cell_rules(browser):
     page, errors = open_matrix(browser)
     assert page.locator(".coach-title").inner_text() == "Rallye Matrix."
     assert page.locator('[data-home-open="matrix"]').count() == 0  # the page, not the home screen
-    # Default: current set, the 10 most recent rallies, oldest on the left.
+    # Default: current set, the 10 most recent rallies, oldest on the left; the rotation of each rally above it.
     assert rally_numbers(page) == list(range(31, 41))
+    rotations = page.locator(".mx-rally em").all_inner_texts()
+    expected = page.evaluate("() => window.VolleyCoachParts.matrixModel().visible.map(v => v.rally.rotationLabel)")
+    assert rotations == expected and all(r in ("P1", "P2", "P3", "P4", "P5", "P6") for r in rotations)
     assert page.locator(".coach-subtitle").inner_text() == "Set 2 · 10 rallyes visibles sur 40"
     # One row per player of the roster; every cell has one of the five states.
     roster = len(V1["match"]["team"]["roster"])
@@ -67,11 +70,19 @@ def test_matrix_tab_card_default_window_and_cell_rules(browser):
     # Players sorted by touches on the visible rallies, most first.
     touches = [int(x) for x in page.locator(".mx-table tbody .mx-player .mx-count").all_inner_texts()]
     assert touches == sorted(touches, reverse=True)
-    # Plain pastel squares, no symbol, no player name; the legend and the cell titles name the five states.
-    assert page.locator(".mx-table .mx-cell").evaluate_all("c => c.every(x => x.textContent === '')")
+    # Plain pastel squares, no player name; a cell says « F » (front row: zones 2, 3, 4) or « B » (back row: zones 1,
+    # 5, 6) when the player is on court, nothing otherwise; exactly 3 F and 3 B per rally.
+    letters = page.locator(".mx-table tbody tr").evaluate_all(
+        "rows => rows.map(r => [...r.querySelectorAll('.mx-cell')].map(c => [c.className.split(' ')[1], c.textContent]))"
+    )
+    for col in range(10):
+        column = [row[col] for row in letters]
+        assert sorted(x[1] for x in column if x[1]) == ["B", "B", "B", "F", "F", "F"]
+        assert all(x[1] == "" for x in column if x[0] == "s-off")
+        assert all(x[1] in ("F", "B") for x in column if x[0] == "s-idle")
     assert page.locator(".mx-name").count() == 0
     assert page.locator(".mx-table .s-point").first.get_attribute("title").endswith(": Point marqué")
-    assert page.locator(".mx-legend li").count() == 5
+    assert page.locator(".mx-legend li").count() == 6  # five states and « F / B »
     assert errors == []
     page.close()
 

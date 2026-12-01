@@ -40,25 +40,24 @@
     if (all.indexOf(C.matrixSet) < 0) C.matrixSet = all.indexOf(cur) >= 0 ? cur : all[all.length - 1] || cur;
     return C.matrixSet;
   }
-  // Players on court during a rally: the line-up of the rally with the libero in (same rule as Live court), plus any
-  // player who has an action in it.
+  // Players on court during a rally and their row: the line-up of the rally with the libero in (same rule as Live
+  // court), « F » in zones 2, 3, 4 (front row), « B » in zones 1, 5, 6 (back row); a player with an action in the rally
+  // but outside that line-up is on court with no row.
+  var FRONT = ['p2', 'p3', 'p4'];
   function onCourt(r) {
     var m = C.data.match,
       court = window.VolleyRotation.onCourt(m, r.lineup || {}, { serving: r.serving }),
       out = {};
-    Object.keys(court).forEach(function (z) {
-      if (court[z] != null) out[String(court[z])] = true;
-    });
-    (r.onCourt || []).forEach(function (n) {
-      if (n != null) out[String(n)] = true;
-    });
     (r.actions || []).forEach(function (e) {
-      if (P.ownEvent(e)) out[String(e.player)] = true;
+      if (P.ownEvent(e)) out[String(e.player)] = '';
+    });
+    Object.keys(court).forEach(function (z) {
+      if (court[z] != null) out[String(court[z])] = FRONT.indexOf(z) >= 0 ? 'F' : 'B';
     });
     return out;
   }
   function cellState(number, r, court) {
-    if (!court[number]) return 'off';
+    if (!(number in court)) return 'off';
     var mine = (r.actions || []).filter(function (e) {
       return P.ownEvent(e) && String(e.player) === number;
     });
@@ -96,6 +95,9 @@
           cells = visible.map(function (v) {
             return cellState(number, v.rally, v.court);
           }),
+          rows = visible.map(function (v) {
+            return v.court[number] || '';
+          }),
           count = function (s) {
             return cells.filter(function (c) {
               return c === s;
@@ -104,6 +106,7 @@
         return {
           player: p,
           cells: cells,
+          rows: rows,
           touches: count('point') + count('fault') + count('touch'),
           points: count('point'),
         };
@@ -186,7 +189,9 @@
           return '<li><i class="mx-cell s-' + s + '" aria-hidden="true"></i>' + esc(t(STATES[s].key)) + '</li>';
         })
         .join('') +
-      '</ul>'
+      '<li class="mx-rows">' +
+      esc(t('matrix.rows')) +
+      '</li></ul>'
     );
   }
   function grid(m) {
@@ -203,7 +208,9 @@
           return (
             '<th scope="col" class="mx-rally ' +
             (win ? 'win' : 'loss') +
-            '"><b>' +
+            '"><em>' +
+            esc(v.rally.rotationLabel || '') +
+            '</em><b>' +
             v.number +
             '</b><small>' +
             v.rally.scoreA +
@@ -237,7 +244,9 @@
                 s +
                 '" title="' +
                 esc(t('matrix.cellTitle', { rally: m.visible[i].number, state: t(STATES[s].key) })) +
-                '"></i></td>'
+                '">' +
+                row.rows[i] +
+                '</i></td>'
               );
             })
             .join('') +

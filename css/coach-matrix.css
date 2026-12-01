@@ -43,6 +43,9 @@ html[data-tone='light'] .mx-window select {
   font-weight: 800;
   color: var(--coach-muted);
 }
+.mx-legend .mx-rows {
+  color: var(--coach-text);
+}
 .mx-legend li {
   display: flex;
   align-items: center;
@@ -79,6 +82,14 @@ html[data-tone='light'] .mx-window select {
 }
 .mx-rally.loss {
   border-bottom-color: var(--coach-red);
+}
+.mx-rally em {
+  display: block;
+  margin-bottom: 1px;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 900;
+  color: var(--coach-cyan);
 }
 .mx-rally b {
   display: block;
@@ -159,10 +170,15 @@ html[data-tone='light'] .mx-window select {
 
 /* Cells: plain pastel squares, no symbol (REQ5 decision) */
 .mx-cell {
-  display: block;
+  display: grid;
+  place-items: center;
   width: 30px;
   height: 30px;
   border-radius: 6px;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 900;
+  color: #1d3550;
 }
 .mx-cell.s-point {
   background: #a8e6c9;
