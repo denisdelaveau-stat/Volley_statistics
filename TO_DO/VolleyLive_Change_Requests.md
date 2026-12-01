@@ -13,13 +13,13 @@ REQ1 and REQ2 are archived in `docs/archive/change-requests/VolleyLive_Change_Re
 
 | ID | Title | Area | Type | Priority | Status | Date |
 |---|---|---|---|---|---|---|
-| REQ3 | Coach home thumbnails that look like their pages | Coach View – Accueil | Redesign | High | Done | 2026-12-01 |
+| REQ3 | Coach home thumbnails: page snapshots, 4 per row | Coach View – Accueil | Redesign | High | Done | 2026-12-01 |
 
 **Status values:** Open · In progress · Done · Validated · Rejected
 
 ---
 
-## REQ3 – Coach home thumbnails that look like their pages
+## REQ3 – Coach home thumbnails: page snapshots, 4 per row
 
 | Field | Value |
 |---|---|
@@ -30,29 +30,23 @@ REQ1 and REQ2 are archived in `docs/archive/change-requests/VolleyLive_Change_Re
 | Requested by | Denis Delaveau |
 
 ### Description
-The home thumbnails do not represent their pages and are too basic for the app. Each thumbnail becomes a small
-version of its page: the page's signature element in the same visual style, readable on the iPad, with the page
-values (option « mini-page fidèle » chosen on 2026-12-01, against a scaled-down screenshot of the page).
+The home thumbnails do not represent their pages and are too basic for the app. A first version redrew each page in
+small with live values; the user then decided (2026-12-01) that the thumbnail only has to show what the page looks
+like — its data does not matter — and wanted smaller thumbnails, 4 per row on the iPad in landscape.
 
 ### Expected behaviour
-| Card | Thumbnail |
-|---|---|
-| Vue coach | Scoreboard with the ball beside the serving team; the six indicators of the page (Side-out, Break point, Efficacité attaque, Réception +, Service, Bloc) with their status dot. |
-| Alertes | The « Maintenant » alert cards (badge, title, evidence), then the latest lines of « Historique du set »; « Rien à signaler » when there is nothing. |
-| LIVE COURT | Rotation and phase; the six player cards with their status border (good / watch / difficulty), number, name, role and efficiency; the last 12 rallies W / L. |
-| Équipe | P1–P6 tabs with their differential (shown rotation in the accent colour, weak one in yellow) and the line-up of that rotation on the orange court. |
-| Joueurs | Top 5 of the page ranking (same filters, current set): rank, role bubble, name, position, delta; first row highlighted. |
-| Part & efficacité | The player the page opens on, PART / EFFICACITÉ / % POINTS, share by rotation. |
-| Temps mort, Fin de set | Score line, the four indicators (Side-out, Break point, Fautes directes, Série max) and the score-gap chart with the runs. |
+- Each thumbnail is a snapshot of the top of its page (`images/coach-home/<page>.jpg`), taken on the test match by
+  `tools/coach_home_snapshots.py`, regenerated when a page changes its look.
+- 4 cards per row in iPad landscape: the 8 cards are visible without scroll; 2 per row in portrait.
+- The attention state (border, marker, status line) stays live.
 
-Also fixed: the « Part & efficacité » card opened on the player last chosen in « Joueurs » instead of the OPP it
-shows; « 1 alerte(s) active(s) » becomes « 1 alerte active » / « n alertes actives ».
+Also fixed: the « Part & efficacité » card opened on the player last chosen in « Joueurs » instead of the first OPP;
+« 1 alerte(s) active(s) » becomes « 1 alerte active » / « n alertes actives ».
 
 ### Acceptance
-- Each thumbnail is recognisable as its page and its values equal the page values.
-- Text at least 11 px in thumbnails; the six first cards fit iPad landscape with little scroll.
-- Tests: `tests/coach/test_coach_home.py::test_previews_show_the_page_in_small_with_the_page_values`,
-  `::test_attack_card_opens_on_the_player_it_shows`.
+- Each thumbnail is the snapshot of its page and is available offline.
+- Tests: `tests/coach/test_coach_home.py::test_thumbnails_are_snapshots_of_their_page`,
+  `::test_attack_card_opens_on_the_first_opp`, 4 columns in `::test_home_opens_first_with_one_card_per_page_and_attention_states`.
 
 ### Findings for the next pages of the review
 - « Équipe »: the court shows the theoretical line-up of the rotation (#11, #4) while LIVE COURT shows the players
@@ -68,3 +62,4 @@ shows; « 1 alerte(s) active(s) » becomes « 1 alerte active » / « n alertes 
 |---|---|
 | 2026-12-01 | File created with REQ3 (Accueil review, page 1) |
 | 2026-12-01 | REQ3 done (branch `coach-review`); spec UI-COACH-HOME 1.8 |
+| 2026-12-01 | REQ3 revised: snapshots instead of live mini-pages, 4 cards per row in landscape |

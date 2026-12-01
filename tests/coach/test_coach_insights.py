@@ -30,11 +30,11 @@ def open_coach(browser, events, timeouts=None):
 def test_alerts_page_home_card_since_windows_and_history(browser):
     timeouts = [{"set": 2, "team": "US", "afterRally": 30, "scoreA": 13, "scoreB": 17, "at": ""}]
     page, errors = open_coach(browser, V1["events"][:-12], timeouts)
-    # Home card: the most severe active insight gives the attention, the titles are listed.
+    # Home card: the most severe active insight gives the attention and the status line.
     card = page.locator('[data-home-open="insights"]')
     assert page.locator(".ch-title").all_inner_texts()[1] == "Alertes"
     assert "att-warning" in card.get_attribute("class")
-    assert "Rotation P2 à surveiller" in card.locator(".ch-insights").inner_text()
+    assert card.locator(".ch-shot").get_attribute("src") == "images/coach-home/insights.jpg"
     assert card.locator(".ch-status").inner_text() == "1 alerte active"
     card.click()
     assert page.locator(".ci-title").inner_text() == "Alertes."
