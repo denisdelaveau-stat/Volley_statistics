@@ -218,7 +218,26 @@
     screen.scrollTop = C.view === 'home' ? C.homeScroll || 0 : 0;
     focusHeading();
   });
+  // « Rallye Matrix » pop-up: closing gives the focus back to the cell that opened it.
+  var matrixOpener = null;
+  function closeMatrixPopup() {
+    var open = content.querySelectorAll('.mx-pop, .mx-pop-backdrop');
+    if (!open.length) return false;
+    open.forEach(function (x) {
+      x.remove();
+    });
+    if (matrixOpener && matrixOpener.isConnected) matrixOpener.focus();
+    matrixOpener = null;
+    return true;
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeMatrixPopup();
+  });
   content.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-matrix-close]')) {
+      closeMatrixPopup();
+      return;
+    }
     var b = e.target.closest('button,[data-player]');
     if (!b) return;
     // « Rallye Matrix »: set and order buttons (UI-COACH-MATRIX).
@@ -239,6 +258,15 @@
             : '[data-matrix-order="' + C.matrixOrder + '"]'
       );
       if (again) again.focus();
+      return;
+    }
+    // « Rallye Matrix »: a cell opens its pop-up; « Fermer » or the backdrop closes it (REQ5).
+    if (b.dataset.matrixCell) {
+      closeMatrixPopup();
+      content.insertAdjacentHTML('beforeend', P.matrixPopup(b.dataset.matrixCell));
+      matrixOpener = b;
+      var closeButton = content.querySelector('.mx-pop-close');
+      if (closeButton) closeButton.focus();
       return;
     }
     // « Rallye Matrix »: a state of the legend toggles its highlight (REQ5).

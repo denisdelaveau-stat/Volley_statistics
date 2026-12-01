@@ -43,6 +43,7 @@ Change request REQ5.
 | `UI-COACH-MATRIX-07` | The current set is shown by default; « SET n » buttons (when the match has more than one set) show another set. | Product |
 | `UI-COACH-MATRIX-09` | Filters: position buttons « Tous », S, OH, MB, OPP, L (as on « Joueurs ») and a « Joueur » list (« Tous les joueurs », then the players of the chosen position by jersey number) limit the rows shown; the ranking of the rows is kept; a new position resets the player to « Tous les joueurs ». | REQ5 |
 | `UI-COACH-MATRIX-10` | The five states of the legend are toggles (40 px high, accent outline when on): with one or more chosen, only the cells of those states keep their colour and band, the others turn neutral (outline only); with none chosen, every cell is coloured. Rows and columns are unchanged. | REQ5 |
+| `UI-COACH-MATRIX-11` | A tap on a cell opens a pop-up: the player (bubble, name, position), « Rallye n · Pn · score », the state of the cell and the row, the actions of the player in that rally, and the player's totals on the visible rallies: points scored, faults, balls touched. « ✕ », the backdrop or Escape close it; the focus goes back to the cell. | REQ5 |
 | `UI-COACH-MATRIX-08` | The table scrolls sideways inside its own box with the player column kept visible; the page never scrolls sideways (iPad landscape and portrait); cells are 30 px. | SYS-DESIGN-05 |
 
 ## 5. States, errors and edge cases
@@ -77,6 +78,7 @@ and the spectator `spectator.order*`, `spectator.visibleRallies`, `spectator.who
 | `UI-COACH-MATRIX-05`, `-07`, `-08` | `tests/coach/test_matrix.py::test_order_window_and_set_controls`, `::test_matrix_on_ipad_portrait_and_without_match` |
 | `UI-COACH-MATRIX-09` | `tests/coach/test_matrix.py::test_position_and_player_filters` |
 | `UI-COACH-MATRIX-10` | `tests/coach/test_matrix.py::test_status_highlight` |
+| `UI-COACH-MATRIX-11` | `tests/coach/test_matrix.py::test_cell_popup_with_player_totals` |
 
 ## 10. History
 

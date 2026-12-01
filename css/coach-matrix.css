@@ -219,6 +219,21 @@ html[data-tone='light'] .mx-window select {
 }
 /* Cell colours (one shade above pastel): point, fault, touch, on court without touching (light grey); not on court has
    no colour, outline only. */
+button.mx-cell {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1d3550;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button.mx-cell:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 1px;
+}
 .mx-cell.s-point {
   background: #8fdcb8;
   --band: #0fb37b;
@@ -253,4 +268,108 @@ html[data-tone='light'] .mx-window select {
 }
 .mx-cell.row-b::before {
   bottom: 0;
+}
+
+/* Pop-up of a cell (REQ5) */
+.mx-pop-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.45);
+}
+.mx-pop {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 41;
+  width: min(420px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid var(--coach-cyan);
+  border-radius: 16px;
+  background: var(--coach-panel, #073054);
+  color: var(--coach-text);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+}
+.mx-pop header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mx-pop h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.mx-pop header p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--coach-muted);
+}
+.mx-pop-close {
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--coach-line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--coach-text);
+  font-size: 16px;
+  cursor: pointer;
+}
+.mx-pop-state {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 6px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.mx-pop-state .mx-cell {
+  width: 26px;
+  height: 26px;
+}
+.mx-pop-actions {
+  margin: 0 0 6px;
+  padding-left: 20px;
+  font-size: 14px;
+}
+.mx-pop h3 {
+  margin: 12px 0 8px;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--coach-muted);
+}
+.mx-pop-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.mx-pop-stat {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px 6px;
+  border-radius: 10px;
+  color: #10243a;
+}
+.mx-pop-stat b {
+  font-size: 26px;
+  line-height: 1;
+}
+.mx-pop-stat span {
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+.mx-pop-stat.s-point {
+  background: #8fdcb8;
+}
+.mx-pop-stat.s-fault {
+  background: #f09d9d;
+}
+.mx-pop-stat.s-touch {
+  background: #95bdee;
 }
