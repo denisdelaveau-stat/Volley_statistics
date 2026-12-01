@@ -41,8 +41,8 @@
     return C.matrixSet;
   }
   // Players on court during a rally and their row: the line-up of the rally with the libero in (same rule as Live
-  // court), « F » in zones 2, 3, 4 (front row), « B » in zones 1, 5, 6 (back row); a player with an action in the rally
-  // but outside that line-up is on court with no row.
+  // court), front row in zones 2, 3, 4 (band at the top of the cell), back row in zones 1, 5, 6 (band at the bottom);
+  // a player with an action in the rally but outside that line-up is on court with no row.
   var FRONT = ['p2', 'p3', 'p4'];
   function onCourt(r) {
     var m = C.data.match,
@@ -53,6 +53,20 @@
     });
     Object.keys(court).forEach(function (z) {
       if (court[z] != null) out[String(court[z])] = FRONT.indexOf(z) >= 0 ? 'F' : 'B';
+    });
+    return out;
+  }
+  // Order of the touches of the team in a rally, for its first three touches (1, 2, 3: e.g. pass, set, attack), only
+  // when the team touched the ball more than once: { jersey: '1' } or '1·3' for a player with two of them.
+  function touchOrder(r) {
+    var own = (r.actions || []).filter(function (e) {
+        return P.ownEvent(e);
+      }),
+      out = {};
+    if (own.length < 2) return out;
+    own.slice(0, 3).forEach(function (e, i) {
+      var n = String(e.player);
+      out[n] = (out[n] ? out[n] + '·' : '') + (i + 1);
     });
     return out;
   }
@@ -86,7 +100,7 @@
       size = WINDOWS.indexOf(C.matrixWindow) >= 0 ? C.matrixWindow : '10',
       first = size === 'all' ? 0 : Math.max(0, all.length - +size),
       visible = all.slice(first).map(function (r, i) {
-        return { rally: r, number: first + i + 1, court: onCourt(r) };
+        return { rally: r, number: first + i + 1, court: onCourt(r), order: touchOrder(r) };
       });
     if (C.matrixOrder === 'newestFirst') visible.reverse();
     var rows = P.teamPlayers(C.data.match)
@@ -98,6 +112,9 @@
           rows = visible.map(function (v) {
             return v.court[number] || '';
           }),
+          orders = visible.map(function (v) {
+            return v.order[number] || '';
+          }),
           count = function (s) {
             return cells.filter(function (c) {
               return c === s;
@@ -107,6 +124,7 @@
           player: p,
           cells: cells,
           rows: rows,
+          orders: orders,
           touches: count('point') + count('fault') + count('touch'),
           points: count('point'),
         };
@@ -189,8 +207,12 @@
           return '<li><i class="mx-cell s-' + s + '" aria-hidden="true"></i>' + esc(t(STATES[s].key)) + '</li>';
         })
         .join('') +
-      '<li class="mx-rows">' +
-      esc(t('matrix.rows')) +
+      '<li><i class="mx-cell s-idle row-f" aria-hidden="true"></i>' +
+      esc(t('matrix.front')) +
+      '</li><li><i class="mx-cell s-idle row-b" aria-hidden="true"></i>' +
+      esc(t('matrix.back')) +
+      '</li><li class="mx-rows">' +
+      esc(t('matrix.orderHint')) +
       '</li></ul>'
     );
   }
@@ -242,10 +264,14 @@
               return (
                 '<td><i class="mx-cell s-' +
                 s +
+                (row.rows[i] ? ' row-' + row.rows[i].toLowerCase() : '') +
                 '" title="' +
-                esc(t('matrix.cellTitle', { rally: m.visible[i].number, state: t(STATES[s].key) })) +
+                esc(
+                  t('matrix.cellTitle', { rally: m.visible[i].number, state: t(STATES[s].key) }) +
+                    (row.rows[i] ? ' · ' + t(row.rows[i] === 'F' ? 'matrix.front' : 'matrix.back') : '')
+                ) +
                 '">' +
-                row.rows[i] +
+                row.orders[i] +
                 '</i></td>'
               );
             })
