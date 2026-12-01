@@ -1,0 +1,112 @@
+"""Coach View « Rallye Matrix » (UI-COACH-MATRIX, REQ5): one row per player, one column per rally, a coloured cell
+for what the player did; order and visible rallies as on the spectator GRAPH; players sorted by touches."""
+import json
+
+from helpers import APP_URI, ROOT
+
+V1 = json.loads((ROOT / "tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json").read_text(encoding="utf-8"))
+LIVE_EVENTS = V1["events"][:-6]  # set 2 still being played (40 rallies), set 1 complete
+
+
+def open_matrix(browser, viewport=None, events=LIVE_EVENTS):
+    page = browser.new_page(viewport=viewport or {"width": 1180, "height": 820})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(APP_URI)
+    page.evaluate(
+        "([m, ev]) => { localStorage.clear(); sessionStorage.clear();"
+        " localStorage.setItem('volleyCapture.match.v1', JSON.stringify(m));"
+        " localStorage.setItem('volleyCapture.events.v1', JSON.stringify(ev)); }",
+        [V1["match"], events],
+    )
+    page.reload()
+    page.wait_for_timeout(200)
+    page.evaluate("window.VolleyCoach.open()")
+    page.wait_for_timeout(100)
+    page.locator('[data-coach-tab="matrix"]').click()
+    page.wait_for_timeout(100)
+    return page, errors
+
+
+def rally_numbers(page):
+    return [int(x.split("\n")[0]) for x in page.locator(".mx-rally").all_inner_texts()]
+
+
+def test_matrix_tab_card_default_window_and_cell_rules(browser):
+    page, errors = open_matrix(browser)
+    assert page.locator(".coach-title").inner_text() == "Rallye Matrix."
+    assert page.locator('[data-home-open="matrix"]').count() == 0  # the page, not the home screen
+    # Default: current set, the 10 most recent rallies, oldest on the left.
+    assert rally_numbers(page) == list(range(31, 41))
+    assert page.locator(".coach-subtitle").inner_text() == "Set 2 · 10 rallyes visibles sur 40"
+    # One row per player of the roster; every cell has one of the five states.
+    roster = len(V1["match"]["team"]["roster"])
+    assert page.locator(".mx-table tbody tr").count() == roster
+    states = page.locator(".mx-table tbody .mx-cell").evaluate_all("c => c.map(x => x.className.split(' ')[1])")
+    assert len(states) == roster * 10
+    assert set(states) <= {"s-point", "s-fault", "s-touch", "s-idle", "s-off"}
+    # The cells agree with the events: a player with a winning attack in a rally has a green « + » cell there.
+    model = page.evaluate(
+        "() => { const m = window.VolleyCoachParts.matrixModel();"
+        " return m.visible.map((v, i) => ({n: v.number, events: v.rally.actions.map(e => [String(e.player), e.action,"
+        " window.VolleyCoachParts.outcome(e)]), cells: Object.fromEntries(m.rows.map(r => [String(r.player.number),"
+        " r.cells[i]]))})); }"
+    )
+    for col in model:
+        for player, action, result in col["events"]:
+            if player in ("A", "T"):
+                continue
+            cell = col["cells"][player]
+            if result == "positive" and action in ("attack", "block", "service"):
+                assert cell == "point", (col["n"], player)
+            else:
+                assert cell in ("point", "fault", "touch"), (col["n"], player)
+        for player, cell in col["cells"].items():
+            if player not in {p for p, _, _ in col["events"]}:
+                assert cell in ("idle", "off"), (col["n"], player)
+    # Players sorted by touches on the visible rallies, most first.
+    touches = [int(x) for x in page.locator(".mx-table tbody td.mx-total").all_inner_texts()]
+    assert touches == sorted(touches, reverse=True)
+    # Never colour alone: points and faults carry a symbol; the legend names the five states.
+    assert page.locator(".mx-table .s-point").first.inner_text() == "+"
+    assert page.locator(".mx-legend li").count() == 5
+    assert errors == []
+    page.close()
+
+
+def test_order_window_and_set_controls(browser):
+    page, errors = open_matrix(browser)
+    page.locator('[data-matrix-order="newestFirst"]').click()
+    assert rally_numbers(page) == list(range(40, 30, -1))
+    page.locator("[data-matrix-window]").select_option("5")
+    page.wait_for_timeout(100)
+    assert rally_numbers(page) == [40, 39, 38, 37, 36]
+    page.locator("[data-matrix-window]").select_option("all")
+    page.wait_for_timeout(100)
+    assert rally_numbers(page) == list(range(40, 0, -1))
+    page.locator('[data-matrix-order="oldestFirst"]').click()
+    page.locator('[data-matrix-set="1"]').click()
+    page.wait_for_timeout(100)
+    numbers = rally_numbers(page)
+    assert numbers[0] == 1 and numbers == sorted(numbers) and len(numbers) > 40
+    # The whole set scrolls inside the table, never the page.
+    size = page.evaluate("() => { const s = document.getElementById('coachScreen'); return [s.scrollWidth, s.clientWidth]; }")
+    assert size[0] <= size[1]
+    assert errors == []
+    page.close()
+
+
+def test_matrix_on_ipad_portrait_and_without_match(browser):
+    page, errors = open_matrix(browser, {"width": 820, "height": 1180})
+    size = page.evaluate("() => { const s = document.getElementById('coachScreen'); return [s.scrollWidth, s.clientWidth]; }")
+    assert size[0] <= size[1]
+    assert errors == []
+    page.close()
+    page = browser.new_page(viewport={"width": 1180, "height": 820})
+    page.goto(APP_URI)
+    page.evaluate("() => { localStorage.clear(); sessionStorage.clear(); }")
+    page.reload()
+    page.evaluate("window.VolleyCoach.open()")
+    page.wait_for_timeout(100)
+    assert page.locator('[data-coach-tab="matrix"]').count() == 0
+    page.close()

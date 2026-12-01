@@ -35,6 +35,10 @@
     attackPeriod: 'set',
     attackCursor: null,
     attackRotation: null,
+    // « Rallye Matrix » (UI-COACH-MATRIX): set shown, column order and visible rallies, as on the spectator GRAPH.
+    matrixSet: null,
+    matrixOrder: 'oldestFirst',
+    matrixWindow: '10',
     // Visual home screen (UI-COACH-HOME): scroll position kept while a page is open.
     homeScroll: 0,
   };

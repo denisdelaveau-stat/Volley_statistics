@@ -1036,6 +1036,17 @@ window.VolleyI18nMessages.en = {
   'attackShare.coveragePartial':
     'Partial capture: {n} attacks « in play » of {d} ({p} %). Only decisive attacks seem recorded: efficiency and kill % overestimated.',
   // Coach View — visual home screen (UI-COACH-HOME)
+  'matrix.title': 'Rally Matrix',
+  'matrix.subtitle': 'Set {set} · {n} of {total} rallies shown',
+  'matrix.set': 'Set',
+  'matrix.player': 'Player',
+  'matrix.touches': 'Touches',
+  'matrix.point': 'Point scored',
+  'matrix.fault': 'Fault',
+  'matrix.touch': 'Ball touched',
+  'matrix.idle': 'On court, no touch',
+  'matrix.off': 'Not on court',
+  'matrix.cellTitle': 'Rally {rally}: {state}',
   'coachHome.title': 'Home',
   'coachHome.open': 'Open {title}.',
   'coachHome.notEnough': 'Not enough data',

@@ -19,7 +19,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "images" / "coach-home"
 MATCH = ROOT / "tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json"
-PAGES = ["overview", "insights", "live-court", "rotations", "players", "attack", "set-summary"]
+PAGES = ["overview", "insights", "live-court", "rotations", "players", "matrix", "attack", "set-summary"]
 THEMES = ["night", "carbon", "light", "intense"]  # js/shared-theme.js
 WIDTH = 560
 

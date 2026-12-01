@@ -92,6 +92,7 @@
     else if (C.view === 'live-court') renderLiveCourt();
     else if (C.view === 'rotations') renderRotations();
     else if (C.view === 'players') renderPlayers();
+    else if (C.view === 'matrix') P.renderMatrix();
     else if (C.view === 'player-focus') renderPlayerFocus();
     else if (C.view === 'set-summary') P.renderSetSummary();
     else if (C.view === 'attack') P.renderAttack();
@@ -220,6 +221,17 @@
   content.addEventListener('click', function (e) {
     var b = e.target.closest('button,[data-player]');
     if (!b) return;
+    // « Rallye Matrix »: set and order buttons (UI-COACH-MATRIX).
+    if (b.dataset.matrixSet || b.dataset.matrixOrder) {
+      if (b.dataset.matrixSet) C.matrixSet = +b.dataset.matrixSet;
+      if (b.dataset.matrixOrder) C.matrixOrder = b.dataset.matrixOrder;
+      render();
+      var again = content.querySelector(
+        b.dataset.matrixSet ? '[data-matrix-set="' + C.matrixSet + '"]' : '[data-matrix-order="' + C.matrixOrder + '"]'
+      );
+      if (again) again.focus();
+      return;
+    }
     if (b.dataset.summarySet) {
       C.summarySet = +b.dataset.summarySet;
       C.summaryCursor = null;
@@ -505,6 +517,13 @@
   });
   // « Synthèse »: the drop-down list of moments (past timeouts, ends of set, set in progress), REQ4.
   content.addEventListener('change', function (e) {
+    if (e.target.matches && e.target.matches('[data-matrix-window]')) {
+      C.matrixWindow = e.target.value;
+      render();
+      var windowSelect = content.querySelector('[data-matrix-window]');
+      if (windowSelect) windowSelect.focus();
+      return;
+    }
     if (!e.target.matches || !e.target.matches('[data-summary-moment]')) return;
     C.summaryMoment = e.target.value;
     C.summaryCursor = null;

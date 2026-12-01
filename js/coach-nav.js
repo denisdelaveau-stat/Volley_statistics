@@ -8,11 +8,12 @@
   var t = window.VolleyI18n.t;
   var C = P.C,
     esc = P.esc;
-  var TABS = ['overview', 'live-court', 'rotations', 'players', 'set-summary'];
+  var TABS = ['overview', 'live-court', 'rotations', 'players', 'matrix', 'set-summary'];
   var LABELS = {
     overview: 'coach.overviewTitle',
     rotations: 'coach.team',
     players: 'coach.players',
+    matrix: 'matrix.title',
     'set-summary': 'summary.tab',
   };
   // Keys left by the configurator and profiles removed in REQ1: ignored, then deleted (no effect on start-up).

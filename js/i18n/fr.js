@@ -1045,6 +1045,17 @@ window.VolleyI18nMessages.fr = {
   'attackShare.coveragePartial':
     'Saisie partielle : {n} attaques « en jeu » sur {d} ({p} %). Seules les attaques décisives semblent saisies : efficacité et % points surestimés.',
   // Coach View — visual home screen (UI-COACH-HOME)
+  'matrix.title': 'Rallye Matrix',
+  'matrix.subtitle': 'Set {set} · {n} rallyes visibles sur {total}',
+  'matrix.set': 'Set',
+  'matrix.player': 'Joueur',
+  'matrix.touches': 'Touches',
+  'matrix.point': 'Point marqué',
+  'matrix.fault': 'Faute',
+  'matrix.touch': 'Ballon touché',
+  'matrix.idle': 'Sur le terrain, pas touché',
+  'matrix.off': 'Pas sur le terrain',
+  'matrix.cellTitle': 'Rallye {rally} : {state}',
   'coachHome.title': 'Accueil',
   'coachHome.open': 'Ouvrir {title}.',
   'coachHome.notEnough': 'Pas assez de données',

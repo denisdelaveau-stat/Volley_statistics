@@ -193,6 +193,7 @@
       card('live-court', 'Live court'),
       safe(rotationsCard, 'rotations', t('coach.team')),
       card('players', t('coach.players')),
+      card('matrix', t('matrix.title')),
       safe(attackCard, 'attack', t('attackShare.title')),
       safe(summaryCard, 'set-summary', t('summary.tab')),
     ].filter(Boolean);

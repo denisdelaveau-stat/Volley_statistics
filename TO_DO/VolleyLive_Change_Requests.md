@@ -15,6 +15,7 @@ REQ1 and REQ2 are archived in `docs/archive/change-requests/VolleyLive_Change_Re
 |---|---|---|---|---|---|---|
 | REQ3 | Coach home thumbnails: page snapshots, 4 per row | Coach View – Accueil | Redesign | High | Done | 2026-12-01 |
 | REQ4 | « Synthèse »: « Temps mort » and « Fin de set » merged | Coach View | Merge / simplification | High | Done | 2026-12-01 |
+| REQ5 | New view « Rallye Matrix »: players × rallies | Coach View | New view | High | Done | 2026-12-01 |
 
 **Status values:** Open · In progress · Done · Validated · Rejected
 
@@ -87,6 +88,36 @@ already reached (decided 2026-12-01).
 
 ---
 
+## REQ5 – New view « Rallye Matrix »: players × rallies
+
+| Field | Value |
+|---|---|
+| Area | Coach View (UI-COACH-MATRIX) |
+| Type | New view |
+| Priority | High |
+| Status | Done |
+| Requested by | Denis Delaveau |
+
+### Description
+A view where all the players and all the rallies are seen together.
+
+### Expected behaviour
+- One player per row: number and position (role bubble in the role colour, with the position).
+- One cell per rally: blue the player touched the ball; red the player made a fault; green the player scored; grey
+  the player is not on court; yellow the player is on court but did not touch the ball.
+- As on the spectator GRAPH view: « Ancien → récent » / « Récent → ancien » and « Rallyes visibles » 5, 10, tout le set.
+- Players sorted by the number of balls touched on the visible rallies, most at the top, down to the fewest.
+
+### Decisions taken in the implementation (to validate)
+- A cell with several actions shows the strongest: point, then fault, then touch.
+- The current set by default, with « SET n » buttons to see another set; a « Touches » column at the end of each row.
+- Symbols in the cells (« + » point, « ✕ » fault, « • » touch) so the state is never colour alone.
+
+### Acceptance
+- `tests/coach/test_matrix.py`; card and tab: `tests/coach/test_coach_home.py`.
+
+---
+
 ## Change log
 
 | Date | Change |
@@ -97,3 +128,4 @@ already reached (decided 2026-12-01).
 | 2026-12-01 | REQ3: one set of snapshots per theme (Nuit, Carbone, Clair, Intense) |
 | 2026-12-01 | REQ3: « LIVE COURT » renamed « Live court » |
 | 2026-12-01 | REQ4 added and done: « Synthèse » with a drop-down list of moments |
+| 2026-12-01 | REQ5 added and done: « Rallye Matrix » |
