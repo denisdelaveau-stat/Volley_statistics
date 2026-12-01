@@ -42,6 +42,7 @@ Change request REQ5.
 | `UI-COACH-MATRIX-06` | Rows are sorted by touches on the visible rallies, most first, then by points, then by jersey number; the order follows every change of window, order or set. | REQ5 |
 | `UI-COACH-MATRIX-07` | The current set is shown by default; « SET n » buttons (when the match has more than one set) show another set. | Product |
 | `UI-COACH-MATRIX-09` | Filters: position buttons « Tous », S, OH, MB, OPP, L (as on « Joueurs ») and a « Joueur » list (« Tous les joueurs », then the players of the chosen position by jersey number) limit the rows shown; the ranking of the rows is kept; a new position resets the player to « Tous les joueurs ». | REQ5 |
+| `UI-COACH-MATRIX-10` | The five states of the legend are toggles (40 px high, accent outline when on): with one or more chosen, only the cells of those states keep their colour and band, the others turn neutral (outline only); with none chosen, every cell is coloured. Rows and columns are unchanged. | REQ5 |
 | `UI-COACH-MATRIX-08` | The table scrolls sideways inside its own box with the player column kept visible; the page never scrolls sideways (iPad landscape and portrait); cells are 30 px. | SYS-DESIGN-05 |
 
 ## 5. States, errors and edge cases
@@ -55,12 +56,12 @@ Change request REQ5.
 ## 6. Data
 
 Reads the Coach View rallies (UI-COACH-05) and the roster; writes nothing. Page state: `C.matrixSet`, `C.matrixOrder`
-(`oldestFirst`, `newestFirst`), `C.matrixWindow` (`5`, `10`, `all`), `C.matrixRole`, `C.matrixPlayer`, kept while the Coach View is open.
+(`oldestFirst`, `newestFirst`), `C.matrixWindow` (`5`, `10`, `all`), `C.matrixRole`, `C.matrixPlayer`, `C.matrixStatus` (chosen states), kept while the Coach View is open.
 
 ## 7. Interface
 
 View `C.view = 'matrix'`; tab `[data-coach-tab="matrix"]`; home card `[data-home-open="matrix"]`; controls
-`[data-matrix-set]`, `[data-matrix-order]`, `[data-matrix-role]`, `select[data-matrix-window]`, `select[data-matrix-player]`; table `.mx-table`, cells
+`[data-matrix-set]`, `[data-matrix-order]`, `[data-matrix-role]`, `[data-matrix-status]`, `select[data-matrix-window]`, `select[data-matrix-player]`; table `.mx-table`, cells
 `.mx-cell.s-point|s-fault|s-touch|s-idle|s-off`; model `P.matrixModel()`.
 
 ## 8. Accessibility and language
@@ -75,6 +76,7 @@ and the spectator `spectator.order*`, `spectator.visibleRallies`, `spectator.who
 | `UI-COACH-MATRIX-01` to `-04`, `-06` | `tests/coach/test_matrix.py::test_matrix_tab_card_default_window_and_cell_rules`; `-01` card: `tests/coach/test_coach_home.py` |
 | `UI-COACH-MATRIX-05`, `-07`, `-08` | `tests/coach/test_matrix.py::test_order_window_and_set_controls`, `::test_matrix_on_ipad_portrait_and_without_match` |
 | `UI-COACH-MATRIX-09` | `tests/coach/test_matrix.py::test_position_and_player_filters` |
+| `UI-COACH-MATRIX-10` | `tests/coach/test_matrix.py::test_status_highlight` |
 
 ## 10. History
 

@@ -117,6 +117,7 @@ A view where all the players and all the rallies are seen together.
   the cell colour at the top (front row) or bottom (back row) of the cell; the order 1, 2, 3 of the first three
   touches of the team when it touched the ball more than once in the rally.
 - Filters: one position (Tous, S, OH, MB, OPP, L) and / or one player.
+- Status highlight: the states of the legend are toggles; only the chosen states keep their colour.
 
 ### Acceptance
 - `tests/coach/test_matrix.py`; card and tab: `tests/coach/test_coach_home.py`.

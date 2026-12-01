@@ -154,3 +154,23 @@ def test_position_and_player_filters(browser):
     assert page.locator("[data-matrix-player]").input_value() == ""
     assert errors == []
     page.close()
+
+
+def test_status_highlight(browser):
+    page, errors = open_matrix(browser)
+    cells = page.locator(".mx-table tbody .mx-cell")
+    assert page.locator(".mx-table .mx-cell.dim").count() == 0
+    # One state chosen: only its cells keep their colour.
+    page.locator('[data-matrix-status="fault"]').click()
+    assert page.locator('[data-matrix-status="fault"]').get_attribute("aria-pressed") == "true"
+    kept = cells.evaluate_all("c => c.filter(x => !x.classList.contains('dim')).map(x => x.className.split(' ')[1])")
+    assert kept and set(kept) == {"s-fault"}
+    # Two states: both kept; unpressing both brings every colour back.
+    page.locator('[data-matrix-status="point"]').click()
+    kept = cells.evaluate_all("c => c.filter(x => !x.classList.contains('dim')).map(x => x.className.split(' ')[1])")
+    assert set(kept) == {"s-fault", "s-point"}
+    page.locator('[data-matrix-status="fault"]').click()
+    page.locator('[data-matrix-status="point"]').click()
+    assert page.locator(".mx-table .mx-cell.dim").count() == 0
+    assert errors == []
+    page.close()

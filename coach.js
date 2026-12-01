@@ -241,6 +241,19 @@
       if (again) again.focus();
       return;
     }
+    // « Rallye Matrix »: a state of the legend toggles its highlight (REQ5).
+    if (b.dataset.matrixStatus) {
+      var st = b.dataset.matrixStatus,
+        list = (C.matrixStatus || []).slice(),
+        at = list.indexOf(st);
+      if (at >= 0) list.splice(at, 1);
+      else list.push(st);
+      C.matrixStatus = list;
+      render();
+      var toggle = content.querySelector('[data-matrix-status="' + st + '"]');
+      if (toggle) toggle.focus();
+      return;
+    }
     if (b.dataset.summarySet) {
       C.summarySet = +b.dataset.summarySet;
       C.summaryCursor = null;
