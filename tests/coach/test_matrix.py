@@ -108,6 +108,9 @@ def test_order_window_and_set_controls(browser):
     page.wait_for_timeout(100)
     numbers = rally_numbers(page)
     assert numbers[0] == 1 and numbers == sorted(numbers) and len(numbers) > 40
+    # Constant spacing: every rally column has the same width, one- or two-digit scores alike.
+    widths = page.locator(".mx-rally").evaluate_all("h => h.map(x => Math.round(x.getBoundingClientRect().width))")
+    assert len(set(widths)) == 1, widths
     # The whole set scrolls inside the table, never the page.
     size = page.evaluate("() => { const s = document.getElementById('coachScreen'); return [s.scrollWidth, s.clientWidth]; }")
     assert size[0] <= size[1]
@@ -128,4 +131,26 @@ def test_matrix_on_ipad_portrait_and_without_match(browser):
     page.evaluate("window.VolleyCoach.open()")
     page.wait_for_timeout(100)
     assert page.locator('[data-coach-tab="matrix"]').count() == 0
+    page.close()
+
+
+def test_position_and_player_filters(browser):
+    page, errors = open_matrix(browser)
+    all_rows = page.locator(".mx-table tbody tr").count()
+    page.locator('[data-matrix-role="oh"]').click()
+    roles = page.locator(".mx-table tbody .mx-role").all_inner_texts()
+    assert roles and set(roles) == {"OH"} and len(roles) < all_rows
+    # The player list offers the OH only; one player shows one row.
+    options = page.locator("[data-matrix-player] option").all_inner_texts()
+    assert options[0] == "Tous les joueurs" and all(" OH" in o for o in options[1:])
+    value = page.locator("[data-matrix-player] option").nth(1).get_attribute("value")
+    page.locator("[data-matrix-player]").select_option(value)
+    page.wait_for_timeout(100)
+    assert page.locator(".mx-table tbody tr").count() == 1
+    assert page.locator(".mx-table tbody .mx-bubble").inner_text() == value
+    # Back to « Tous »: every player again, sorted by touches.
+    page.locator('[data-matrix-role="all"]').click()
+    assert page.locator(".mx-table tbody tr").count() == all_rows
+    assert page.locator("[data-matrix-player]").input_value() == ""
+    assert errors == []
     page.close()

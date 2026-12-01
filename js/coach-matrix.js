@@ -132,7 +132,15 @@
       .sort(function (a, b) {
         return b.touches - a.touches || b.points - a.points || +a.player.number - +b.player.number;
       });
-    return { setNo: setNo, total: all.length, size: size, visible: visible, rows: rows };
+    // Filters (REQ5): a position and / or one player; the ranking of the rows is kept.
+    var role = C.matrixRole || 'all',
+      shown = rows.filter(function (r) {
+        return (
+          (role === 'all' || P.normalizedRole(r.player.position) === role) &&
+          (!C.matrixPlayer || String(r.player.number) === String(C.matrixPlayer))
+        );
+      });
+    return { setNo: setNo, total: all.length, size: size, visible: visible, rows: shown, allRows: rows, role: role };
   }
 
   function controls(m) {
@@ -196,6 +204,64 @@
           '</option>'
         );
       }).join('') +
+      '</select></label></div>' +
+      filters(m)
+    );
+  }
+  // Position buttons (as on « Joueurs ») and a player list limited to the chosen position.
+  function filters(m) {
+    var roles = ['all', 'setter', 'oh', 'mb', 'opp', 'libero'],
+      players = m.allRows
+        .map(function (r) {
+          return r.player;
+        })
+        .filter(function (p) {
+          return m.role === 'all' || P.normalizedRole(p.position) === m.role;
+        })
+        .sort(function (a, b) {
+          return +a.number - +b.number;
+        });
+    return (
+      '<div class="mx-controls"><div class="coach-filter-row" role="group" aria-label="' +
+      esc(t('matrix.position')) +
+      '">' +
+      roles
+        .map(function (r) {
+          var on = m.role === r;
+          return (
+            '<button type="button" data-matrix-role="' +
+            r +
+            '" class="' +
+            (on ? 'active' : '') +
+            '" aria-pressed="' +
+            on +
+            '">' +
+            esc(r === 'all' ? t('matrix.allPositions') : ROLE_SHORT[r]) +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div><label class="mx-window"><span>' +
+      esc(t('matrix.player')) +
+      '</span><select data-matrix-player><option value="">' +
+      esc(t('matrix.allPlayers')) +
+      '</option>' +
+      players
+        .map(function (p) {
+          return (
+            '<option value="' +
+            esc(p.number) +
+            '"' +
+            (String(p.number) === String(C.matrixPlayer) ? ' selected' : '') +
+            '>#' +
+            esc(p.number) +
+            ' ' +
+            esc(ROLE_SHORT[P.normalizedRole(p.position)] || '') +
+            (p.name ? ' · ' + esc(p.name) : '') +
+            '</option>'
+          );
+        })
+        .join('') +
       '</select></label></div>'
     );
   }
@@ -234,11 +300,15 @@
             esc(v.rally.rotationLabel || '') +
             '</em><b>' +
             v.number +
-            '</b><small>' +
+            '</b><small aria-label="' +
             v.rally.scoreA +
             '–' +
             v.rally.scoreB +
-            '</small></th>'
+            '"><span>' +
+            v.rally.scoreA +
+            '</span><span>' +
+            v.rally.scoreB +
+            '</span></small></th>'
           );
         })
         .join('') +
