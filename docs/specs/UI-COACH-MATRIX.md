@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-MATRIX` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-01 |
 | Source of truth | `js/coach-matrix.js` (`renderMatrix`, `matrixModel`), `css/coach-matrix.css`, `coach.js` (controls), `js/coach-nav.js` (tab), `js/coach-home.js` (card) |
@@ -14,7 +14,11 @@
 
 One screen that shows every player of the team against every rally of a set: who was on court, who touched the ball,
 who scored and who made a fault. The coach sees at a glance who is involved and who is not, rally after rally.
-Change request REQ5.
+Change request REQ5, validated on the iPad on 2026-12-01 (baseline below).
+
+Reference rendering (validated): [Nuit](../img/coach/rallye_matrix_night.png),
+[Carbone](../img/coach/rallye_matrix_carbon.png), [Clair](../img/coach/rallye_matrix_light.png),
+[Intense](../img/coach/rallye_matrix_intense.png).
 
 ## 2. Scope
 
@@ -83,6 +87,7 @@ and the spectator `spectator.order*`, `spectator.visibleRallies`, `spectator.who
 | `UI-COACH-MATRIX-11` | `tests/coach/test_matrix.py::test_cell_popup_with_player_totals` |
 | `UI-COACH-MATRIX-12` | `tests/coach/test_matrix.py::test_matrix_tab_card_default_window_and_cell_rules` (single line at 1180 px) |
 | `UI-COACH-MATRIX-13` | `tests/coach/test_matrix.py::test_colour_hierarchy_and_off_court_cells_visible_in_every_theme` |
+| Validated rendering (all requirements, 4 themes) | `tests/coach/test_matrix_baseline.py::test_rallye_matrix_matches_the_validated_baseline` against `tests/visual_baselines/rallye_matrix_v1.json` (cell states, bands, orders, computed colours, sizes, legend; font-independent, so identical on Windows and on the Linux CI). A wanted visual change regenerates it with `UPDATE_BASELINES=1`. |
 | `UI-COACH-MATRIX-04` (band) | `tests/coach/test_matrix.py::test_row_band_is_a_darker_shade_of_the_cell_in_every_theme` |
 
 ## 10. History
@@ -90,3 +95,4 @@ and the spectator `spectator.order*`, `spectator.visibleRallies`, `spectator.who
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-01 | First version (change request REQ5, `TO_DO/VolleyLive_Change_Requests.md`): plain pastel squares, no symbol, no player name; on court without touching: light grey; not on court: no colour; vivid cell colours with a darker row band. |
+| 1.1 | 2026-12-01 | Validated on the iPad: colour review (`-13`), reference images and the font-independent baseline `tests/visual_baselines/rallye_matrix_v1.json`. |
