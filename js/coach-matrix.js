@@ -1,6 +1,6 @@
 /* Volley Live Coach UI — « Rallye Matrix » (REQ5): every player of the team, one row each, against the rallies of the
    set, one column each. A cell says what the player did in that rally: scored (green), fault (red), touched the ball
-   (blue), on court without touching it (yellow), not on court (grey). Order and visible rallies as on the spectator
+   (blue), on court without touching it (no colour), not on court (light grey). Order and visible rallies as on the spectator
    GRAPH view; players sorted by touches on the visible rallies, most first. Spec: docs/specs/UI-COACH-MATRIX.md. */
 (function () {
   'use strict';
