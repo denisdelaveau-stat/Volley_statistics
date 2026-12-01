@@ -263,7 +263,7 @@ button.mx-cell:focus-visible {
 }
 html[data-theme='carbon'] .mx-cell.s-idle {
   background: #3a3f47;
-  --band: #141619;
+  --band: #272b31;
 }
 html[data-tone='light'] .mx-cell.s-point {
   background: #0a8a5c;
