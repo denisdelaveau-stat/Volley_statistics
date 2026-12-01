@@ -67,8 +67,10 @@ def test_matrix_tab_card_default_window_and_cell_rules(browser):
     # Players sorted by touches on the visible rallies, most first.
     touches = [int(x) for x in page.locator(".mx-table tbody td.mx-total").all_inner_texts()]
     assert touches == sorted(touches, reverse=True)
-    # Never colour alone: points and faults carry a symbol; the legend names the five states.
-    assert page.locator(".mx-table .s-point").first.inner_text() == "+"
+    # Plain pastel squares, no symbol, no player name; the legend and the cell titles name the five states.
+    assert page.locator(".mx-table .mx-cell").evaluate_all("c => c.every(x => x.textContent === '')")
+    assert page.locator(".mx-name").count() == 0
+    assert page.locator(".mx-table .s-point").first.get_attribute("title").endswith(": Point marqué")
     assert page.locator(".mx-legend li").count() == 5
     assert errors == []
     page.close()
