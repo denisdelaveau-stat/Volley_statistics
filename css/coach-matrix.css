@@ -217,13 +217,13 @@ html[data-tone='light'] .mx-window select {
   font-weight: 900;
   color: #1d3550;
 }
-/* Cell colours (one shade above pastel): point, fault, touch, on court without touching (light grey); not on court has
-   no colour, outline only. */
+/* Cell colours (vivid): point, fault, touch, on court without touching (grey); not on court has no colour, outline
+   only. */
 button.mx-cell {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #1d3550;
+  color: #fff;
   font: inherit;
   font-size: 13px;
   font-weight: 900;
@@ -235,25 +235,21 @@ button.mx-cell:focus-visible {
   outline-offset: 1px;
 }
 .mx-cell.s-point {
-  background: #8fdcb8;
-  --band: #0fb37b;
+  background: #0fb37b;
 }
 .mx-cell.s-fault {
-  background: #f09d9d;
-  --band: #dc3b40;
+  background: #dc3b40;
 }
 .mx-cell.s-touch {
-  background: #95bdee;
-  --band: #2a6fd6;
+  background: #2a6fd6;
 }
 .mx-cell.s-idle {
-  background: #cdd4dd;
-  --band: #7d8a9b;
+  background: #7d8a9b;
 }
 .mx-cell.s-off {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--coach-muted) 45%, transparent);
 }
-/* Row band: a vivid strip of the cell colour, at the top for the front row, at the bottom for the back row. */
+/* Row band: a black strip at the top of the cell for the front row, at the bottom for the back row. */
 .mx-cell.row-f::before,
 .mx-cell.row-b::before {
   content: '';
@@ -261,7 +257,7 @@ button.mx-cell:focus-visible {
   left: 0;
   right: 0;
   height: 6px;
-  background: var(--band, var(--coach-text));
+  background: #000;
 }
 .mx-cell.row-f::before {
   top: 0;
@@ -353,7 +349,7 @@ button.mx-cell:focus-visible {
   gap: 2px;
   padding: 10px 6px;
   border-radius: 10px;
-  color: #10243a;
+  color: #fff;
 }
 .mx-pop-stat b {
   font-size: 26px;
@@ -365,11 +361,11 @@ button.mx-cell:focus-visible {
   text-align: center;
 }
 .mx-pop-stat.s-point {
-  background: #8fdcb8;
+  background: #0fb37b;
 }
 .mx-pop-stat.s-fault {
-  background: #f09d9d;
+  background: #dc3b40;
 }
 .mx-pop-stat.s-touch {
-  background: #95bdee;
+  background: #2a6fd6;
 }

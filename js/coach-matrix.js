@@ -1,6 +1,6 @@
 /* Volley Live Coach UI — « Rallye Matrix » (REQ5): every player of the team, one row each, against the rallies of the
    set, one column each. A cell says what the player did in that rally: scored (green), fault (red), touched the ball
-   (blue), on court without touching it (light grey), not on court (no colour). Order and visible rallies as on the spectator
+   (blue), on court without touching it (grey), not on court (no colour). Order and visible rallies as on the spectator
    GRAPH view; players sorted by touches on the visible rallies, most first. Spec: docs/specs/UI-COACH-MATRIX.md. */
 (function () {
   'use strict';
@@ -13,7 +13,7 @@
   var ROLE_SHORT = { setter: 'S', oh: 'OH', mb: 'MB', opp: 'OPP', libero: 'L' };
   var WINDOWS = ['5', '10', 'all'];
   var POINT_ACTIONS = ['attack', 'block', 'service'];
-  // Cell states, strongest first: what the player did in the rally decides the pastel colour of a plain square
+  // Cell states, strongest first: what the player did in the rally decides the colour of a plain square
   // (no symbol, user decision); the cell title and the legend name the state.
   var STATES = {
     point: { key: 'matrix.point' },
