@@ -121,7 +121,7 @@ A view where all the players and all the rallies are seen together.
 - No rally number above the columns (rotation and score only).
 - A tap on a cell opens a pop-up: player, rally, what the player did, and his points scored, faults and balls
   touched on the visible rallies.
-- Final colours: the cells take the vivid colour (green, red, blue, grey) and the row band is black in every case.
+- Final colours: the cells take the vivid colour (green, red, blue, grey) and the row band is white in every case.
 
 ### Acceptance
 - `tests/coach/test_matrix.py`; card and tab: `tests/coach/test_coach_home.py`.
