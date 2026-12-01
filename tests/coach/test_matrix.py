@@ -222,3 +222,21 @@ def test_row_band_white_on_dark_themes_black_on_light_themes(browser):
         assert band == colour, theme
     assert errors == []
     page.close()
+
+
+def test_touch_order_and_impossible_sequences(browser):
+    page, errors = open_matrix(browser)
+    order = lambda players: page.evaluate(
+        "p => window.VolleyCoachParts.matrixTouchOrder({actions: p.map(n => ({player: n, action: 'set', result: 'neutral'}))})",
+        players,
+    )
+    assert order(["8"]) == {}
+    assert order(["8", "20", "11", "14"]) == {"8": "1", "20": "2", "11": "3"}
+    assert order(["11", "20", "11"]) == {"11": "1·3", "20": "2"}
+    # Two touches in a row by the same player cannot happen: nothing is shown for that rally.
+    assert order(["8", "8", "11"]) == {}
+    assert order(["8", "20", "20"]) == {}
+    # Opponent events are not touches of the team.
+    assert order(["8", "A", "20"]) == {"8": "1", "20": "2"}
+    assert errors == []
+    page.close()

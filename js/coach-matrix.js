@@ -64,7 +64,10 @@
       }),
       out = {};
     if (own.length < 2) return out;
-    own.slice(0, 3).forEach(function (e, i) {
+    var first = own.slice(0, 3);
+    // The same player cannot touch twice in a row: such a sequence is a capture error, no order is shown.
+    for (var k = 1; k < first.length; k++) if (String(first[k].player) === String(first[k - 1].player)) return out;
+    first.forEach(function (e, i) {
       var n = String(e.player);
       out[n] = (out[n] ? out[n] + '·' : '') + (i + 1);
     });
@@ -469,4 +472,5 @@
   P.renderMatrix = renderMatrix;
   P.matrixModel = model;
   P.matrixPopup = popup;
+  P.matrixTouchOrder = touchOrder;
 })();
