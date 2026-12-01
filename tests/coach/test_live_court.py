@@ -243,6 +243,25 @@ def test_player_card_status_colours_and_sample(browser):
     page.close()
 
 
+def test_player_card_has_the_same_size_for_every_player(browser):
+    """REQ6: the PLAYER FOCUS player card keeps the same size from one player to the next (alert zone always present,
+    fixed height), in iPad landscape and portrait."""
+    for viewport in ({"width": 1180, "height": 820}, {"width": 820, "height": 1180}):
+        fixture = copy.deepcopy(V2_FIXTURE)
+        fixture["match"]["currentSetNumber"] = 1
+        page, errors = _open_with_raw(browser, fixture, viewport)
+        heights = set()
+        for n in page.locator("[data-live-player]").evaluate_all("x => x.map(e => e.dataset.livePlayer)"):
+            page.evaluate("window.VolleyCoach.open('live-court')")
+            page.wait_for_timeout(80)
+            page.locator(f'[data-live-player="{n}"]').click()
+            page.wait_for_timeout(80)
+            heights.add(page.locator(".focus-player-card").evaluate("e => Math.round(e.getBoundingClientRect().height)"))
+        assert len(heights) == 1, (viewport, heights)
+        assert not errors
+        page.close()
+
+
 PERF = (
     "([skill, role, results]) => window.VolleyCoachParts.performance(skill, {number: 99, position: role},"
     " results.map(r => (typeof r === 'number' ? {action: skill, player: 99, grade: String(r)} : {action: skill, player: 99, result: r})))"

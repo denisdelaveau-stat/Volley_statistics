@@ -1890,18 +1890,33 @@
 .focus-status::before {
   opacity: 0.18;
 }
+/* Fixed height (two lines at most) and always present, empty when there is no alert: the player card keeps the same
+   size from one player to the next (REQ6). */
 .focus-alert {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 40px;
+  box-sizing: border-box;
+  height: 48px;
+  overflow: hidden;
   padding: 6px 10px;
   border: 1px solid var(--status);
   border-radius: 6px;
   font-weight: 850;
+  line-height: 1.2;
+}
+.focus-alert span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .focus-alert::before {
   opacity: 0.3;
+}
+.focus-alert-empty {
+  border-color: transparent;
+  visibility: hidden;
 }
 .focus-alert:first-letter {
   color: var(--status);

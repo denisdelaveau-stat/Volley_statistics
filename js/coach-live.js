@@ -1082,7 +1082,10 @@
       '>' +
       liveStatusLabel(s.status) +
       '</div>' +
-      (s.alert ? '<div class="focus-alert">⚠ <span>' + esc(s.alert) + '</span></div>' : '') +
+      // The alert zone keeps its place even without an alert, so the card has the same size for every player.
+      (s.alert
+        ? '<div class="focus-alert">⚠ <span>' + esc(s.alert) + '</span></div>'
+        : '<div class="focus-alert focus-alert-empty" aria-hidden="true"></div>') +
       '<div class="focus-player-mini"><span>PTS<b>' +
       s.points +
       '</b></span><span>ERR<b>' +
