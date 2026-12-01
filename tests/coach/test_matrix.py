@@ -8,7 +8,7 @@ V1 = json.loads((ROOT / "tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.js
 LIVE_EVENTS = V1["events"][:-6]  # set 2 still being played (40 rallies), set 1 complete
 
 
-def open_matrix(browser, viewport=None, events=LIVE_EVENTS):
+def open_matrix(browser, viewport=None, events=LIVE_EVENTS, window="10"):
     page = browser.new_page(viewport=viewport or {"width": 1180, "height": 820})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -25,6 +25,11 @@ def open_matrix(browser, viewport=None, events=LIVE_EVENTS):
     page.wait_for_timeout(100)
     page.locator('[data-coach-tab="matrix"]').click()
     page.wait_for_timeout(100)
+    # « Tout le set » by default (REQ5); most checks run on the 10 most recent rallies.
+    assert page.locator("[data-matrix-window]").input_value() == "all"
+    if window:
+        page.locator("[data-matrix-window]").select_option(window)
+        page.wait_for_timeout(100)
     return page, errors
 
 
@@ -204,5 +209,16 @@ def test_cell_popup_with_player_totals(browser):
     point.click()
     page.keyboard.press("Escape")
     assert page.locator(".mx-pop").count() == 0
+    assert errors == []
+    page.close()
+
+
+def test_row_band_white_on_dark_themes_black_on_light_themes(browser):
+    page, errors = open_matrix(browser)
+    for theme, colour in (("night", "rgb(255, 255, 255)"), ("carbon", "rgb(255, 255, 255)"), ("light", "rgb(0, 0, 0)"), ("intense", "rgb(0, 0, 0)")):
+        page.evaluate("t => { window.VolleyTheme.set(t); window.VolleyCoach.render(); }", theme)
+        page.wait_for_timeout(100)
+        band = page.locator(".mx-table .mx-cell.row-f").first.evaluate("c => getComputedStyle(c, '::before').backgroundColor")
+        assert band == colour, theme
     assert errors == []
     page.close()

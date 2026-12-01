@@ -38,7 +38,7 @@
     // « Rallye Matrix » (UI-COACH-MATRIX): set shown, column order and visible rallies, as on the spectator GRAPH.
     matrixSet: null,
     matrixOrder: 'oldestFirst',
-    matrixWindow: '10',
+    matrixWindow: 'all',
     matrixRole: 'all',
     matrixPlayer: '',
     matrixStatus: [],

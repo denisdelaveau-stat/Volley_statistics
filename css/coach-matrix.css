@@ -269,6 +269,11 @@ button.mx-cell:focus-visible {
 .mx-cell.row-f::before {
   top: 0;
 }
+/* Light themes (Clair, Intense): black band; dark themes (Nuit, Carbone): white. */
+html[data-tone='light'] .mx-cell.row-f::before,
+html[data-tone='light'] .mx-cell.row-b::before {
+  background: #000;
+}
 .mx-cell.row-b::before {
   bottom: 0;
 }
