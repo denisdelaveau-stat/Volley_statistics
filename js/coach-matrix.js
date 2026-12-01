@@ -16,11 +16,11 @@
   // Cell states, strongest first: what the player did in the rally decides the colour of a plain square
   // (no symbol, user decision); the cell title and the legend name the state.
   var STATES = {
-    point: { key: 'matrix.point' },
-    fault: { key: 'matrix.fault' },
-    touch: { key: 'matrix.touch' },
-    idle: { key: 'matrix.idle' },
-    off: { key: 'matrix.off' },
+    point: { key: 'matrix.point', short: 'matrix.pointShort' },
+    fault: { key: 'matrix.fault', short: 'matrix.faultShort' },
+    touch: { key: 'matrix.touch', short: 'matrix.touchShort' },
+    idle: { key: 'matrix.idle', short: 'matrix.idleShort' },
+    off: { key: 'matrix.off', short: 'matrix.offShort' },
   };
 
   function sets() {
@@ -97,7 +97,7 @@
       all = C.data.rallies.filter(function (r) {
         return r.set === setNo;
       }),
-      size = WINDOWS.indexOf(C.matrixWindow) >= 0 ? C.matrixWindow : '10',
+      size = WINDOWS.indexOf(C.matrixWindow) >= 0 ? C.matrixWindow : 'all',
       first = size === 'all' ? 0 : Math.max(0, all.length - +size),
       visible = all.slice(first).map(function (r, i) {
         return { rally: r, number: first + i + 1, court: onCourt(r), order: touchOrder(r) };
@@ -287,7 +287,7 @@
             '"><i class="mx-cell s-' +
             s +
             '" aria-hidden="true"></i>' +
-            esc(t(STATES[s].key + 'Short')) +
+            esc(t(STATES[s].short)) +
             '</button></li>'
           );
         })
