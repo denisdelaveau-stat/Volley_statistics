@@ -146,3 +146,40 @@ def test_saved_configuration_profiles_and_analysis_history_are_ignored_then_dele
     assert page.locator(".coach-nav [data-coach-tab]").count() == 7
     assert page.locator(".ch-card").count() == 8
     assert errors == []
+
+
+def test_previews_show_the_page_in_small_with_the_page_values(browser):
+    # REQ3 (UI-COACH-HOME-08): each preview shows the signature of its page with the same values.
+    page, errors = open_home(browser, {"width": 1180, "height": 820})
+    court = page.locator('[data-home-open="live-court"] .ch-lp b').all_inner_texts()
+    alerts = page.locator('[data-home-open="insights"]').inner_text()
+    ranking = page.locator('[data-home-open="players"] .ch-player .name').all_inner_texts()
+    tiles = page.locator('[data-home-open="overview"] .ch-tile').count()
+    assert tiles == 6
+    assert "HISTORIQUE DU SET" in alerts.upper() and "side-out 29 % (2/7) en P2" in alerts
+    assert page.locator('[data-home-open="rotations"] .ch-rtab').count() == 6
+    assert page.locator('[data-home-open="timeout"] .ch-band').count() >= 1
+    page.evaluate("document.querySelector('[data-home-open=\"live-court\"]').click()")
+    page.wait_for_timeout(100)
+    assert page.locator(".live-player-card .live-number").all_inner_texts() == court
+    page.evaluate("window.VolleyCoach.open('players')")
+    page.wait_for_timeout(100)
+    names = page.locator(".players-table tbody .player-name").all_inner_texts()
+    assert [x.split(" #")[0].strip() for x in names][:5] == ranking
+    assert errors == []
+    page.close()
+
+
+def test_attack_card_opens_on_the_player_it_shows(browser):
+    # The card shows the first OPP; it opens on that player even after another one was chosen in « Joueurs ».
+    page, errors = open_home(browser, {"width": 1180, "height": 820})
+    shown = page.locator('[data-home-open="attack"] .ch-at-id b').inner_text()
+    page.evaluate("window.VolleyCoach.open('players')")
+    page.wait_for_timeout(100)
+    page.locator('[data-coach-tab="home"]').click()
+    page.wait_for_timeout(100)
+    page.evaluate("document.querySelector('[data-home-open=\"attack\"]').click()")
+    page.wait_for_timeout(150)
+    assert shown.split(" ")[0] in page.locator("#coachContent").inner_text().split("\n")[0:40].__str__()
+    assert errors == []
+    page.close()

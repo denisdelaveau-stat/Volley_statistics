@@ -238,8 +238,10 @@
       var target = b.dataset.homeOpen;
       C.homeScroll = screen.scrollTop;
       if (target === 'attack') {
-        C.attackPosition = null;
-        C.attackPlayer = null;
+        // Opens on the player of the card (first OPP, UI-COACH-HOME-05), not on the one last chosen in « Joueurs ».
+        var shown = P.attackHomeModel ? P.attackHomeModel() : null;
+        C.attackPosition = shown ? 'opp' : null;
+        C.attackPlayer = shown ? String(shown.player.number) : null;
         C.attackCursor = null;
         C.attackRotation = null;
       }

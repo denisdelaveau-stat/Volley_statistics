@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-HOME` |
 | Status | Current |
-| Version | 1.7 |
+| Version | 1.8 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-11-30 |
+| Last review | 2026-12-01 |
 | Source of truth | `js/coach-home.js` (`renderHome`, card builders), `css/coach-home.css`, `coach.js` (default view, `[data-home-open]`, scroll position), `index.html` (« ⌂ » tab) |
 | Related specs | UI-COACH (shell, tabs), UI-COACH-LIVE, UI-COACH-ROTATIONS, UI-COACH-PLAYERS, UI-COACH-OPP, UI-COACH-SET-SUMMARY, UI-COACH-INSIGHTS (« Alertes » card), SYS-DESIGN |
 
@@ -42,7 +42,7 @@ Concept mockup (illustrative data): [home screen](../img/coach/home_mockup.png).
 | `UI-COACH-HOME-02` | A compact header shows the title « Accueil. », « team score – score opponent · SET n · SETS a–b » (UI-COACH-10); no configuration or profile control (`-18`). | Product |
 | `UI-COACH-HOME-03` | Cards in this fixed order, only for pages that exist: « Vue coach », « Alertes » (UI-COACH-INSIGHTS-20), LIVE COURT, « Équipe », « Joueurs », « Part & efficacité » (when the roster has an OPP), « Temps mort » (live match only), « Fin de set » (once a set is completed). | Fixed order |
 | `UI-COACH-HOME-04` | Grid of 3 columns above 1000 px (iPad landscape), 2 columns down to 560 px (iPad portrait), 1 below; constant spacing; no horizontal scroll; in iPad landscape the first six cards are visible with little scroll. Card positions never change with values or alerts. | SYS-DESIGN-05; muscle memory |
-| `UI-COACH-HOME-05` | One tap on a card opens its page (« Équipe » → rotations, « Part & efficacité » on the first OPP, « Temps mort » and « Fin de set » with « Retour » back to the home screen); the « ⌂ » tab brings back the home screen at its previous scroll position. | Product |
+| `UI-COACH-HOME-05` | One tap on a card opens its page (« Équipe » → rotations, « Part & efficacité » on the player its card shows (the first OPP), whatever was chosen before in « Joueurs », « Temps mort » and « Fin de set » with « Retour » back to the home screen); the « ⌂ » tab brings back the home screen at its previous scroll position. | Product |
 | `UI-COACH-HOME-06` | Cards are buttons at least 48 px high, with pressed feedback, a 3 px white focus ring and no hover-only behaviour. | SYS-DESIGN-04 |
 
 ### 4.2 Thumbnails
@@ -50,8 +50,8 @@ Concept mockup (illustrative data): [home screen](../img/coach/home_mockup.png).
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-HOME-07` | A card shows, top to bottom: the attention marker (top right, when not neutral), the preview frame, the title (17 px, at most two lines) and the status line only when it carries live value. | Product |
-| `UI-COACH-HOME-08` | Previews (current set): « Vue coach » = four tiles SO, BP, ATT, RÉC+ in their status colours; LIVE COURT = the six players on the orange court in role colours, the server ringed, the score; « Équipe » = P1–P6 differential bars, current rotation in the accent colour, a weak one in yellow; « Joueurs » = the four best deltas with role bubbles; « Part & efficacité » = the OPP's share and efficiency and the share by rotation (small samples faded); « Temps mort » = the score-gap line of the set, the score and the timeouts; « Fin de set » = the score-gap line and the score of the last completed set (green won, red lost). | Recognition |
-| `UI-COACH-HOME-09` | Every preview frame has the same 16:9 ratio. | Visual consistency |
+| `UI-COACH-HOME-08` | Each preview is the page in small: its signature element, in the page's visual style, with the page values (current set). « Vue coach » = scoreboard with the ball beside the serving team and the six indicators with their status dot; « Alertes » = the « Maintenant » alert cards (badge, title, evidence) then the latest lines of « Historique du set », or « Rien à signaler »; LIVE COURT = rotation and phase, the six player cards with their status border, number, name, role and efficiency, the last 12 rallies W / L; « Équipe » = P1–P6 tabs with their differential (shown rotation in the accent colour, a weak one in yellow) and the line-up of that rotation on the orange court; « Joueurs » = the top 5 of the page ranking (same scope and position filters) with rank, role bubble, name, position and delta; « Part & efficacité » = the player it opens on, PART / EFFICACITÉ / % POINTS and the share by rotation (small samples faded); « Temps mort » (current set) and « Fin de set » (last completed set, won / lost) = score line, Side-out, Break point, Fautes directes, Série max, and the score-gap chart with the runs. | Recognition; REQ3 |
+| `UI-COACH-HOME-09` | Every preview frame has the same 3:2 ratio. | Visual consistency; REQ3 |
 | `UI-COACH-HOME-10` | Previews use the functions of their page (`metrics`, `status`, `rotationMetrics`, `allPlayerStats`, `currentState`, `VolleySetSummary`, `VolleyAttackShare`), so a value equals the page value; nothing is computed twice. | Single source of truth |
 | `UI-COACH-HOME-11` | Previews show real data only; a value that cannot be computed reads NA, and « Temps mort » reads « TM : non saisis » when no timeout is recorded in the match. | No invented value |
 
@@ -87,7 +87,11 @@ in the Coach View state (`C.homeScroll`) while a page is open.
 View `C.view = 'home'` (default of `VolleyCoach.open()`); tab `[data-coach-tab="home"]` (`.home-tab`); grid `.ch-grid`;
 cards `.ch-card[data-home-open="overview|live-court|rotations|players|attack|timeout|set-summary"]` with
 `.att-warning`, `.att-critical`, `.att-unavailable`, marker `.ch-mark`, frame `.ch-frame`, title `.ch-title`, status
-`.ch-status`. Helpers exposed by the pages: `P.summaryModelFor(set)`, `P.attackHomeModel()`.
+`.ch-status`. Preview parts: `.ch-sb` (scoreboard), `.ch-tile` (indicator with status dot `.ch-st`), `.ch-alert`
+and `.ch-hist` (Alertes), `.ch-lp` and `.ch-rallies` (LIVE COURT), `.ch-rtab` and `.ch-pc` (Équipe), `.ch-player`
+(Joueurs), `.ch-big` and `.ch-rot-bars` (Part & efficacité), `.ch-chart` with `.ch-band` (Temps mort, Fin de set).
+Helpers exposed by the pages: `P.summaryModelFor(set)`, `P.attackHomeModel()`, `P.livePlayerStats()`,
+`P.insightsModel()`, `P.insightText()`, `P.rotationTo()`.
 
 ## 8. Accessibility and language
 
@@ -102,6 +106,7 @@ keys and the page titles (SYS-I18N).
 | `UI-COACH-HOME-01` to `-03`, `-07`, `-11` to `-13`, `-18` | `tests/coach/test_coach_home.py::test_home_opens_first_with_one_card_per_page_and_attention_states` , `::test_saved_configuration_profiles_and_analysis_history_are_ignored_then_deleted` |
 | `UI-COACH-HOME-04`, `-15` | `tests/coach/test_coach_home.py::test_home_opens_first_with_one_card_per_page_and_attention_states`, `::test_home_layout_on_a_replay_on_a_phone_and_without_match` |
 | `UI-COACH-HOME-05`, `-10`, `-16` | `tests/coach/test_coach_home.py::test_card_values_equal_the_page_one_tap_opens_it_and_the_scroll_is_kept` |
+| `UI-COACH-HOME-05`, `-08` | `tests/coach/test_coach_home.py::test_previews_show_the_page_in_small_with_the_page_values`, `::test_attack_card_opens_on_the_player_it_shows` |
 | `UI-COACH-HOME-06`, `-08`, `-09`, `-14`, `-17` | Manual: on the iPad, in Nuit, Carbone, Clair and Intense, check each preview against its page, the focus ring with a keyboard, and the pressed feedback |
 
 ## 10. History
@@ -116,3 +121,4 @@ keys and the page titles (SYS-I18N).
 | 1.5 | 2026-11-29 | Profile selector in the header (`-02`, UI-COACH-PROFILES-04). |
 | 1.6 | 2026-11-29 | « Analyse » card after « Alertes » (`-03`, UI-COACH-INSIGHTS-ADVANCED-07). |
 | 1.7 | 2026-11-30 | « ⚙ Configurer », the profile selector and the « Analyse » card removed (`-02`, `-03`, new `-18`); Change requests REQ1 and REQ2 (`docs/archive/change-requests/VolleyLive_Change_Requests.md`). |
+| 1.8 | 2026-12-01 | Previews redrawn as the page in small, readable at 11 px minimum, frame 3:2 (`-08`, `-09`); « Part & efficacité » opens on the player its card shows (`-05`); « 1 alerte active » / « n alertes actives ». Change request REQ3 (`TO_DO/VolleyLive_Change_Requests.md`). |

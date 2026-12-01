@@ -35,7 +35,7 @@ def test_alerts_page_home_card_since_windows_and_history(browser):
     assert page.locator(".ch-title").all_inner_texts()[1] == "Alertes"
     assert "att-warning" in card.get_attribute("class")
     assert "Rotation P2 à surveiller" in card.locator(".ch-insights").inner_text()
-    assert card.locator(".ch-status").inner_text() == "1 alerte(s) active(s)"
+    assert card.locator(".ch-status").inner_text() == "1 alerte active"
     card.click()
     assert page.locator(".ci-title").inner_text() == "Alertes."
     assert "Set 2 · 15–19 · 34 rallys analysés" in page.locator(".ci-score").inner_text()

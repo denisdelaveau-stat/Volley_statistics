@@ -1091,7 +1091,8 @@ window.VolleyI18nMessages.fr = {
   'coachInsights.historyRange': 'active du rally {from} au {to}',
   'coachInsights.footerNote':
     'Faits observés sur le set en cours, jamais des causes. Aucune alerte sous l’échantillon minimum ; seuils dans la configuration.',
-  'coachHome.statusInsights': '{n} alerte(s) active(s)',
+  'coachHome.statusInsightsOne': '1 alerte active',
+  'coachHome.statusInsightsMany': '{n} alertes actives',
   'coachInsights.sinceNone': 'Pas encore de rally depuis',
   // Coach View — profiles (UI-COACH-PROFILES)
   'fullReport.title': 'Rapport de fin de match',
