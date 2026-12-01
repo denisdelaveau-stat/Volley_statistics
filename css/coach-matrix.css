@@ -145,16 +145,16 @@ html[data-tone='light'] .mx-window select {
   font-size: 12px;
   font-weight: 900;
 }
-.mx-total {
-  min-width: 44px;
-  padding: 0 6px;
+.mx-count {
+  min-width: 26px;
+  margin-left: auto;
+  padding: 2px 6px;
+  border-radius: 999px;
   font-size: 13px;
   font-weight: 900;
+  text-align: center;
   color: var(--coach-text);
-}
-th.mx-total {
-  font-size: 11px;
-  color: var(--coach-muted);
+  background: color-mix(in srgb, var(--coach-line) 45%, transparent);
 }
 
 /* Cells: plain pastel squares, no symbol (REQ5 decision) */

@@ -194,6 +194,8 @@
     var head =
       '<tr><th scope="col" class="mx-player-head">' +
       esc(t('matrix.player')) +
+      ' · ' +
+      esc(t('matrix.touches')) +
       '</th>' +
       m.visible
         .map(function (v) {
@@ -211,9 +213,7 @@
           );
         })
         .join('') +
-      '<th scope="col" class="mx-total">' +
-      esc(t('matrix.touches')) +
-      '</th></tr>';
+      '</tr>';
     var body = m.rows
       .map(function (row) {
         var p = row.player,
@@ -225,7 +225,11 @@
           esc(p.number) +
           '</span><span class="mx-role">' +
           esc(ROLE_SHORT[role] || '—') +
-          '</span></th>' +
+          '</span><b class="mx-count" title="' +
+          esc(t('matrix.touches')) +
+          '">' +
+          row.touches +
+          '</b></th>' +
           row.cells
             .map(function (s, i) {
               return (
@@ -237,9 +241,7 @@
               );
             })
             .join('') +
-          '<td class="mx-total">' +
-          row.touches +
-          '</td></tr>'
+          '</tr>'
         );
       })
       .join('');

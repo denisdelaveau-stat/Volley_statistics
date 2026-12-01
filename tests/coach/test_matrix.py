@@ -65,7 +65,7 @@ def test_matrix_tab_card_default_window_and_cell_rules(browser):
             if player not in {p for p, _, _ in col["events"]}:
                 assert cell in ("idle", "off"), (col["n"], player)
     # Players sorted by touches on the visible rallies, most first.
-    touches = [int(x) for x in page.locator(".mx-table tbody td.mx-total").all_inner_texts()]
+    touches = [int(x) for x in page.locator(".mx-table tbody .mx-player .mx-count").all_inner_texts()]
     assert touches == sorted(touches, reverse=True)
     # Plain pastel squares, no symbol, no player name; the legend and the cell titles name the five states.
     assert page.locator(".mx-table .mx-cell").evaluate_all("c => c.every(x => x.textContent === '')")

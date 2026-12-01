@@ -33,7 +33,7 @@ Change request REQ5.
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-MATRIX-01` | A « Rallye Matrix » tab (after « Joueurs ») and home card open the page when a match is loaded; no tab without a match. | REQ5 |
-| `UI-COACH-MATRIX-02` | One row per player of the team roster: role bubble with the jersey number in the role colour (shared palette), role (S, OH, MB, OPP, L) and the number of touches on the visible rallies; no name. | REQ5; SYS-DESIGN-02 |
+| `UI-COACH-MATRIX-02` | One row per player of the team roster: role bubble with the jersey number in the role colour (shared palette), role (S, OH, MB, OPP, L) and, next to them, the number of touches on the visible rallies; no name. | REQ5; SYS-DESIGN-02 |
 | `UI-COACH-MATRIX-03` | One column per visible rally: rally number in the set, score after it, a green underline when we won it, red when lost. | REQ5 |
 | `UI-COACH-MATRIX-04` | A cell is a plain square in a pastel colour, without symbol, and takes the first state that applies: green the player scored; red the player made a fault; blue the player touched the ball; yellow the player was on court without touching it; no colour (outline only) the player was not on court. A legend names the five states; each cell has a title « Rallye n : état ». | REQ5 (user decision: colour only, pastel) |
 | `UI-COACH-MATRIX-05` | « Ancien → récent » (default) / « Récent → ancien » sets the column order; « Rallyes visibles » 5, 10 (default) or « Tout le set » keeps the most recent rallies of the set, as on the spectator GRAPH view. | REQ5; UI-SPECTATOR |
