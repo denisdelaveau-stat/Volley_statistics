@@ -13,13 +13,14 @@
   var ROLE_SHORT = { setter: 'S', oh: 'OH', mb: 'MB', opp: 'OPP', libero: 'L' };
   var WINDOWS = ['5', '10', 'all'];
   var POINT_ACTIONS = ['attack', 'block', 'service'];
-  // Cell states, strongest first: what the player did in the rally decides the colour; the symbol says it too.
+  // Cell states, strongest first: what the player did in the rally decides the pastel colour of a plain square
+  // (no symbol, user decision); the cell title and the legend name the state.
   var STATES = {
-    point: { mark: '+', key: 'matrix.point' },
-    fault: { mark: '✕', key: 'matrix.fault' },
-    touch: { mark: '•', key: 'matrix.touch' },
-    idle: { mark: '', key: 'matrix.idle' },
-    off: { mark: '', key: 'matrix.off' },
+    point: { key: 'matrix.point' },
+    fault: { key: 'matrix.fault' },
+    touch: { key: 'matrix.touch' },
+    idle: { key: 'matrix.idle' },
+    off: { key: 'matrix.off' },
   };
 
   function sets() {
@@ -182,15 +183,7 @@
       '<ul class="mx-legend">' +
       Object.keys(STATES)
         .map(function (s) {
-          return (
-            '<li><i class="mx-cell s-' +
-            s +
-            '" aria-hidden="true">' +
-            STATES[s].mark +
-            '</i>' +
-            esc(t(STATES[s].key)) +
-            '</li>'
-          );
+          return '<li><i class="mx-cell s-' + s + '" aria-hidden="true"></i>' + esc(t(STATES[s].key)) + '</li>';
         })
         .join('') +
       '</ul>'
@@ -232,8 +225,6 @@
           esc(p.number) +
           '</span><span class="mx-role">' +
           esc(ROLE_SHORT[role] || '—') +
-          '</span><span class="mx-name">' +
-          esc(p.name || '') +
           '</span></th>' +
           row.cells
             .map(function (s, i) {
@@ -242,9 +233,7 @@
                 s +
                 '" title="' +
                 esc(t('matrix.cellTitle', { rally: m.visible[i].number, state: t(STATES[s].key) })) +
-                '">' +
-                STATES[s].mark +
-                '</i></td>'
+                '"></i></td>'
               );
             })
             .join('') +

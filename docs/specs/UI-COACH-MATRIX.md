@@ -33,9 +33,9 @@ Change request REQ5.
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-MATRIX-01` | A « Rallye Matrix » tab (after « Joueurs ») and home card open the page when a match is loaded; no tab without a match. | REQ5 |
-| `UI-COACH-MATRIX-02` | One row per player of the team roster: role bubble with the jersey number in the role colour (shared palette), role (S, OH, MB, OPP, L), name, and the number of touches on the visible rallies. | REQ5; SYS-DESIGN-02 |
+| `UI-COACH-MATRIX-02` | One row per player of the team roster: role bubble with the jersey number in the role colour (shared palette), role (S, OH, MB, OPP, L) and the number of touches on the visible rallies; no name. | REQ5; SYS-DESIGN-02 |
 | `UI-COACH-MATRIX-03` | One column per visible rally: rally number in the set, score after it, a green underline when we won it, red when lost. | REQ5 |
-| `UI-COACH-MATRIX-04` | A cell takes the first state that applies: green « + » the player scored; red « ✕ » the player made a fault; blue « • » the player touched the ball; yellow the player was on court without touching it; grey the player was not on court. A legend names the five states; each cell has a title « Rallye n : état ». | REQ5; SYS-DESIGN-08 |
+| `UI-COACH-MATRIX-04` | A cell is a plain square in a pastel colour, without symbol, and takes the first state that applies: green the player scored; red the player made a fault; blue the player touched the ball; yellow the player was on court without touching it; no colour (outline only) the player was not on court. A legend names the five states; each cell has a title « Rallye n : état ». | REQ5 (user decision: colour only, pastel) |
 | `UI-COACH-MATRIX-05` | « Ancien → récent » (default) / « Récent → ancien » sets the column order; « Rallyes visibles » 5, 10 (default) or « Tout le set » keeps the most recent rallies of the set, as on the spectator GRAPH view. | REQ5; UI-SPECTATOR |
 | `UI-COACH-MATRIX-06` | Rows are sorted by touches on the visible rallies, most first, then by points, then by jersey number; the order follows every change of window, order or set. | REQ5 |
 | `UI-COACH-MATRIX-07` | The current set is shown by default; « SET n » buttons (when the match has more than one set) show another set. | Product |
@@ -47,7 +47,7 @@ Change request REQ5.
 |---|---|
 | No match | No tab, no card. |
 | Set without rally | « 0 rallye ». |
-| Capture with decisive actions only | Only green, red, yellow and grey cells: a touch that does not end the rally is not recorded. |
+| Capture with decisive actions only | No blue cell: a touch that does not end the rally is not recorded. |
 
 ## 6. Data
 
@@ -62,7 +62,7 @@ View `C.view = 'matrix'`; tab `[data-coach-tab="matrix"]`; home card `[data-home
 
 ## 8. Accessibility and language
 
-Every state has a colour and a symbol or a position in the legend; cell titles name the state. Texts: `matrix.*` keys
+The states are told by colour only (user decision, REQ5; exception to SYS-DESIGN-08); the legend and the cell titles name them. Texts: `matrix.*` keys
 and the spectator `spectator.order*`, `spectator.visibleRallies`, `spectator.wholeSet` keys (SYS-I18N).
 
 ## 9. Acceptance and traceability
@@ -76,4 +76,4 @@ and the spectator `spectator.order*`, `spectator.visibleRallies`, `spectator.who
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-12-01 | First version (change request REQ5, `TO_DO/VolleyLive_Change_Requests.md`). |
+| 1.0 | 2026-12-01 | First version (change request REQ5, `TO_DO/VolleyLive_Change_Requests.md`): plain pastel squares, no symbol, no player name; not on court without colour. |

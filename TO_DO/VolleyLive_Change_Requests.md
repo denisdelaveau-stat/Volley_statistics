@@ -111,7 +111,8 @@ A view where all the players and all the rallies are seen together.
 ### Decisions taken in the implementation (to validate)
 - A cell with several actions shows the strongest: point, then fault, then touch.
 - The current set by default, with « SET n » buttons to see another set; a « Touches » column at the end of each row.
-- Symbols in the cells (« + » point, « ✕ » fault, « • » touch) so the state is never colour alone.
+- After the first test on the iPad (2026-12-01): plain colour squares without symbol, pastel colours, no player
+  name, « not on court » without colour (outline only).
 
 ### Acceptance
 - `tests/coach/test_matrix.py`; card and tab: `tests/coach/test_coach_home.py`.
