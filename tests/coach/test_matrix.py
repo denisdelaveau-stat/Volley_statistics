@@ -91,6 +91,9 @@ def test_matrix_tab_card_default_window_and_cell_rules(browser):
     assert page.locator(".mx-name").count() == 0
     assert page.locator(".mx-table .s-point").first.get_attribute("title").startswith("Rallye 35 : Point marqué · Ligne ")
     assert page.locator(".mx-legend li").count() == 8  # five states, front row, back row, order
+    # The whole legend fits one line in iPad landscape.
+    tops = page.locator(".mx-legend > li").evaluate_all("l => l.map(x => Math.round(x.getBoundingClientRect().top + x.offsetHeight / 2))")
+    assert max(tops) - min(tops) <= 2, tops
     assert errors == []
     page.close()
 

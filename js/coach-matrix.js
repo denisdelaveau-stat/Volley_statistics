@@ -287,15 +287,15 @@
             '"><i class="mx-cell s-' +
             s +
             '" aria-hidden="true"></i>' +
-            esc(t(STATES[s].key)) +
+            esc(t(STATES[s].key + 'Short')) +
             '</button></li>'
           );
         })
         .join('') +
       '<li><i class="mx-cell s-idle row-f" aria-hidden="true"></i>' +
-      esc(t('matrix.front')) +
+      esc(t('matrix.frontShort')) +
       '</li><li><i class="mx-cell s-idle row-b" aria-hidden="true"></i>' +
-      esc(t('matrix.back')) +
+      esc(t('matrix.backShort')) +
       '</li><li class="mx-rows">' +
       esc(t('matrix.orderHint')) +
       '</li></ul>'
