@@ -68,8 +68,9 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-COACH-INSIGHTS](UI-COACH-INSIGHTS.md) | Coach View: Live Coach Intelligence « Alertes » | Current |
 | [UI-COACH-ROTATIONS](UI-COACH-ROTATIONS.md) | Coach View: rotations | Current |
 | [UI-COACH-PLAYERS](UI-COACH-PLAYERS.md) | Coach View: players and player detail | Current |
-| [UI-COACH-LIVE](UI-COACH-LIVE.md) | Coach View: LIVE COURT and PLAYER FOCUS | Current |
-| [UI-COACH-SET-SUMMARY](UI-COACH-SET-SUMMARY.md) | Coach View: end-of-set summary and timeout card | Current |
+| [UI-COACH-LIVE](UI-COACH-LIVE.md) | Coach View: Live court and PLAYER FOCUS | Current |
+| [UI-COACH-SET-SUMMARY](UI-COACH-SET-SUMMARY.md) | Coach View: « Synthèse » (end of set and timeouts) | Current |
+| [UI-COACH-MATRIX](UI-COACH-MATRIX.md) | Coach View: « Rallye Matrix » (players × rallies) | Current |
 | [UI-COACH-OPP](UI-COACH-OPP.md) | Coach View: attack share and efficiency by rotation | Current |
 | [UI-SPECTATOR](UI-SPECTATOR.md) | Spectator View: shell, navigation and set selection | Current |
 | [UI-SPECTATOR-SCORE](UI-SPECTATOR-SCORE.md) | Spectator View: live score and momentum | Current |

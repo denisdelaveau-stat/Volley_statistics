@@ -1,0 +1,283 @@
+/* Volley Live Coach UI — « Rallye Matrix » (REQ5): every player of the team, one row each, against the rallies of the
+   set, one column each. A cell says what the player did in that rally: scored (green), fault (red), touched the ball
+   (blue), on court without touching it (yellow), not on court (grey). Order and visible rallies as on the spectator
+   GRAPH view; players sorted by touches on the visible rallies, most first. Spec: docs/specs/UI-COACH-MATRIX.md. */
+(function () {
+  'use strict';
+  var P = window.VolleyCoachParts;
+  if (!P) return;
+  var t = window.VolleyI18n.t;
+  var C = P.C,
+    esc = P.esc,
+    content = P.content;
+  var ROLE_SHORT = { setter: 'S', oh: 'OH', mb: 'MB', opp: 'OPP', libero: 'L' };
+  var WINDOWS = ['5', '10', 'all'];
+  var POINT_ACTIONS = ['attack', 'block', 'service'];
+  // Cell states, strongest first: what the player did in the rally decides the colour; the symbol says it too.
+  var STATES = {
+    point: { mark: '+', key: 'matrix.point' },
+    fault: { mark: '✕', key: 'matrix.fault' },
+    touch: { mark: '•', key: 'matrix.touch' },
+    idle: { mark: '', key: 'matrix.idle' },
+    off: { mark: '', key: 'matrix.off' },
+  };
+
+  function sets() {
+    var seen = {};
+    C.data.rallies.forEach(function (r) {
+      seen[r.set] = true;
+    });
+    return Object.keys(seen)
+      .map(Number)
+      .sort(function (a, b) {
+        return a - b;
+      });
+  }
+  function shownSet() {
+    var all = sets(),
+      cur = +C.data.match.currentSet || 1;
+    if (all.indexOf(C.matrixSet) < 0) C.matrixSet = all.indexOf(cur) >= 0 ? cur : all[all.length - 1] || cur;
+    return C.matrixSet;
+  }
+  // Players on court during a rally: the line-up of the rally with the libero in (same rule as Live court), plus any
+  // player who has an action in it.
+  function onCourt(r) {
+    var m = C.data.match,
+      court = window.VolleyRotation.onCourt(m, r.lineup || {}, { serving: r.serving }),
+      out = {};
+    Object.keys(court).forEach(function (z) {
+      if (court[z] != null) out[String(court[z])] = true;
+    });
+    (r.onCourt || []).forEach(function (n) {
+      if (n != null) out[String(n)] = true;
+    });
+    (r.actions || []).forEach(function (e) {
+      if (P.ownEvent(e)) out[String(e.player)] = true;
+    });
+    return out;
+  }
+  function cellState(number, r, court) {
+    if (!court[number]) return 'off';
+    var mine = (r.actions || []).filter(function (e) {
+      return P.ownEvent(e) && String(e.player) === number;
+    });
+    if (!mine.length) return 'idle';
+    if (
+      mine.some(function (e) {
+        return P.outcome(e) === 'positive' && POINT_ACTIONS.indexOf(e.action) >= 0;
+      })
+    )
+      return 'point';
+    if (
+      mine.some(function (e) {
+        return P.outcome(e) === 'negative';
+      })
+    )
+      return 'fault';
+    return 'touch';
+  }
+  // The model of the page: visible rallies (the most recent N of the set, in the chosen order) and one row per player
+  // sorted by touches on those rallies (then points, then jersey number).
+  function model() {
+    var setNo = shownSet(),
+      all = C.data.rallies.filter(function (r) {
+        return r.set === setNo;
+      }),
+      size = WINDOWS.indexOf(C.matrixWindow) >= 0 ? C.matrixWindow : '10',
+      first = size === 'all' ? 0 : Math.max(0, all.length - +size),
+      visible = all.slice(first).map(function (r, i) {
+        return { rally: r, number: first + i + 1, court: onCourt(r) };
+      });
+    if (C.matrixOrder === 'newestFirst') visible.reverse();
+    var rows = P.teamPlayers(C.data.match)
+      .map(function (p) {
+        var number = String(p.number),
+          cells = visible.map(function (v) {
+            return cellState(number, v.rally, v.court);
+          }),
+          count = function (s) {
+            return cells.filter(function (c) {
+              return c === s;
+            }).length;
+          };
+        return {
+          player: p,
+          cells: cells,
+          touches: count('point') + count('fault') + count('touch'),
+          points: count('point'),
+        };
+      })
+      .sort(function (a, b) {
+        return b.touches - a.touches || b.points - a.points || +a.player.number - +b.player.number;
+      });
+    return { setNo: setNo, total: all.length, size: size, visible: visible, rows: rows };
+  }
+
+  function controls(m) {
+    var setButtons = sets();
+    return (
+      '<div class="mx-controls">' +
+      (setButtons.length > 1
+        ? '<div class="coach-filter-row" role="group" aria-label="' +
+          esc(t('matrix.set')) +
+          '">' +
+          setButtons
+            .map(function (n) {
+              return (
+                '<button type="button" data-matrix-set="' +
+                n +
+                '" class="' +
+                (n === m.setNo ? 'active' : '') +
+                '" aria-pressed="' +
+                (n === m.setNo) +
+                '">SET ' +
+                n +
+                '</button>'
+              );
+            })
+            .join('') +
+          '</div>'
+        : '') +
+      '<div class="coach-filter-row" role="group" aria-label="' +
+      esc(t('spectator.order')) +
+      '">' +
+      [
+        ['oldestFirst', 'spectator.orderOldNew'],
+        ['newestFirst', 'spectator.orderNewOld'],
+      ]
+        .map(function (o) {
+          var on = (C.matrixOrder || 'oldestFirst') === o[0];
+          return (
+            '<button type="button" data-matrix-order="' +
+            o[0] +
+            '" class="' +
+            (on ? 'active' : '') +
+            '" aria-pressed="' +
+            on +
+            '">' +
+            esc(t(o[1])) +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div><label class="mx-window"><span>' +
+      esc(t('spectator.visibleRallies')) +
+      '</span><select data-matrix-window>' +
+      WINDOWS.map(function (w) {
+        return (
+          '<option value="' +
+          w +
+          '"' +
+          (w === m.size ? ' selected' : '') +
+          '>' +
+          esc(w === 'all' ? t('spectator.wholeSet') : w) +
+          '</option>'
+        );
+      }).join('') +
+      '</select></label></div>'
+    );
+  }
+  function legend() {
+    return (
+      '<ul class="mx-legend">' +
+      Object.keys(STATES)
+        .map(function (s) {
+          return (
+            '<li><i class="mx-cell s-' +
+            s +
+            '" aria-hidden="true">' +
+            STATES[s].mark +
+            '</i>' +
+            esc(t(STATES[s].key)) +
+            '</li>'
+          );
+        })
+        .join('') +
+      '</ul>'
+    );
+  }
+  function grid(m) {
+    if (!m.visible.length) return '<div class="coach-empty">' + esc(t('coach.zeroRally')) + '</div>';
+    var head =
+      '<tr><th scope="col" class="mx-player-head">' +
+      esc(t('matrix.player')) +
+      '</th>' +
+      m.visible
+        .map(function (v) {
+          var win = v.rally.winner === 'team1';
+          return (
+            '<th scope="col" class="mx-rally ' +
+            (win ? 'win' : 'loss') +
+            '"><b>' +
+            v.number +
+            '</b><small>' +
+            v.rally.scoreA +
+            '–' +
+            v.rally.scoreB +
+            '</small></th>'
+          );
+        })
+        .join('') +
+      '<th scope="col" class="mx-total">' +
+      esc(t('matrix.touches')) +
+      '</th></tr>';
+    var body = m.rows
+      .map(function (row) {
+        var p = row.player,
+          role = P.normalizedRole(p.position);
+        return (
+          '<tr><th scope="row" class="mx-player"><span class="mx-bubble ' +
+          P.roleClass(p) +
+          '">' +
+          esc(p.number) +
+          '</span><span class="mx-role">' +
+          esc(ROLE_SHORT[role] || '—') +
+          '</span><span class="mx-name">' +
+          esc(p.name || '') +
+          '</span></th>' +
+          row.cells
+            .map(function (s, i) {
+              return (
+                '<td><i class="mx-cell s-' +
+                s +
+                '" title="' +
+                esc(t('matrix.cellTitle', { rally: m.visible[i].number, state: t(STATES[s].key) })) +
+                '">' +
+                STATES[s].mark +
+                '</i></td>'
+              );
+            })
+            .join('') +
+          '<td class="mx-total">' +
+          row.touches +
+          '</td></tr>'
+        );
+      })
+      .join('');
+    return (
+      '<div class="mx-scroll"><table class="mx-table" aria-label="' +
+      esc(t('matrix.title')) +
+      '"><thead>' +
+      head +
+      '</thead><tbody>' +
+      body +
+      '</tbody></table></div>'
+    );
+  }
+
+  function renderMatrix() {
+    var m = model();
+    content.innerHTML =
+      P.sharedHeading(
+        esc(t('matrix.title')),
+        esc(t('matrix.subtitle', { set: m.setNo, n: m.visible.length, total: m.total }))
+      ) +
+      controls(m) +
+      legend() +
+      grid(m) +
+      P.footer(t('coach.reference', { n: '07' }));
+  }
+
+  P.renderMatrix = renderMatrix;
+  P.matrixModel = model;
+})();

@@ -1,0 +1,195 @@
+/* VolleyLive Coach View — « Rallye Matrix » (REQ5, UI-COACH-MATRIX): players × rallies, one coloured cell each.
+   The table scrolls sideways inside its own box; the player column stays visible. Colours from the theme variables. */
+.mx-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 4px 0 10px;
+}
+.mx-controls .coach-filter-row {
+  margin: 0;
+}
+.mx-window {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--coach-muted);
+}
+.mx-window select {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--coach-line);
+  border-radius: 10px;
+  background: var(--cv-panel, #072f52);
+  color: var(--coach-text);
+  font: inherit;
+  font-size: 15px;
+  color-scheme: dark;
+}
+html[data-tone='light'] .mx-window select {
+  color-scheme: light;
+}
+.mx-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--coach-muted);
+}
+.mx-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mx-legend .mx-cell {
+  width: 22px;
+  height: 22px;
+}
+
+.mx-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--coach-line);
+  border-radius: 12px;
+  background: var(--cv-panel, linear-gradient(145deg, rgba(7, 47, 82, 0.96), rgba(4, 34, 61, 0.98)));
+}
+.mx-table {
+  border-collapse: separate;
+  border-spacing: 3px;
+  margin: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.mx-table th,
+.mx-table td {
+  padding: 0;
+  text-align: center;
+}
+.mx-rally {
+  min-width: 30px;
+  padding: 2px 0 4px;
+  border-bottom: 3px solid var(--coach-green);
+  font-size: 11px;
+  line-height: 1.1;
+}
+.mx-rally.loss {
+  border-bottom-color: var(--coach-red);
+}
+.mx-rally b {
+  display: block;
+  font-size: 12px;
+}
+.mx-rally small {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--coach-muted);
+  white-space: nowrap;
+}
+.mx-player-head,
+.mx-player {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--coach-panel, #073054);
+  text-align: left;
+}
+.mx-player-head {
+  padding: 0 8px;
+  font-size: 12px;
+  color: var(--coach-muted);
+}
+.mx-player {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 150px;
+  padding: 2px 8px 2px 4px;
+}
+.mx-bubble {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 900;
+  background: var(--role-libero);
+  color: var(--role-libero-text);
+}
+.mx-bubble.role-setter {
+  background: var(--role-setter);
+  color: var(--role-setter-text);
+}
+.mx-bubble.role-oh {
+  background: var(--role-oh);
+  color: var(--role-oh-text);
+}
+.mx-bubble.role-mb {
+  background: var(--role-mb);
+  color: var(--role-mb-text);
+}
+.mx-bubble.role-opp {
+  background: var(--role-opp);
+  color: var(--role-opp-text);
+}
+.mx-role {
+  min-width: 26px;
+  font-size: 12px;
+  font-weight: 900;
+}
+.mx-name {
+  overflow: hidden;
+  max-width: 90px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--coach-muted);
+}
+.mx-total {
+  min-width: 44px;
+  padding: 0 6px;
+  font-size: 13px;
+  font-weight: 900;
+  color: var(--coach-text);
+}
+th.mx-total {
+  font-size: 11px;
+  color: var(--coach-muted);
+}
+
+/* Cells: colour + symbol (never colour alone) */
+.mx-cell {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 950;
+  color: #031a36;
+}
+.mx-cell.s-point {
+  background: var(--coach-green);
+}
+.mx-cell.s-fault {
+  background: var(--coach-red);
+}
+.mx-cell.s-touch {
+  background: var(--coach-blue, #69bce9);
+}
+.mx-cell.s-idle {
+  background: var(--coach-yellow);
+}
+.mx-cell.s-off {
+  background: color-mix(in srgb, var(--coach-muted) 35%, transparent);
+}
