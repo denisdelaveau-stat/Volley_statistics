@@ -617,7 +617,7 @@ window.VolleyI18nMessages.fr = {
   'coach.live.last12': '12 DERNIERS RALLYES',
   'coach.live.now': 'Actuel',
   'coach.live.rotate': 'Tournez l’appareil',
-  'coach.live.landscape': 'LIVE COURT est optimisé pour le mode paysage.',
+  'coach.live.landscape': 'Live court est optimisé pour le mode paysage.',
   'coach.live.backToCoach': 'Retour à Vue coach',
   'coach.live.legendGood': '● Bon',
   'coach.live.legendWatch': '● À surveiller',

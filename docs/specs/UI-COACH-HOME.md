@@ -49,7 +49,7 @@ Concept mockup (illustrative data): [home screen](../img/coach/home_mockup.png).
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-HOME-07` | A card shows, top to bottom: the attention marker (top right, when not neutral), the preview frame, the title (17 px, at most two lines) and the status line only when it carries live value. | Product |
-| `UI-COACH-HOME-08` | The thumbnail is a snapshot of the top of its page (`images/coach-home/<page>.jpg`, 560 × 420 px), taken in iPad landscape, default theme, on the test match by `tools/coach_home_snapshots.py`. It only shows what the page looks like: its values are those of the test match, not of the current match. The snapshots are regenerated when a page changes its look. | Recognition; REQ3 |
+| `UI-COACH-HOME-08` | The thumbnail is a snapshot of the top of its page in the current theme (`images/coach-home/<theme>/<page>.jpg`, 560 × 420 px, one set per theme: Nuit, Carbone, Clair, Intense), taken in iPad landscape on the test match by `tools/coach_home_snapshots.py`. It only shows what the page looks like: its values are those of the test match, not of the current match. The snapshots are regenerated when a page changes its look. | Recognition; REQ3 |
 | `UI-COACH-HOME-09` | Every thumbnail frame has the same 4:3 ratio, the snapshot filling it from its top left corner. | Visual consistency; REQ3 |
 | `UI-COACH-HOME-10` | The attention state of a card (`-12`) is computed live with the functions of its page (`metrics`, `status`, `rotationMetrics`, `summaryModelFor`, `insightsModel`, `attackHomeModel`); nothing is computed twice. | Single source of truth |
 | `UI-COACH-HOME-11` | Live values appear only in the header and the status lines, never in the thumbnails. | REQ3 |
@@ -87,7 +87,7 @@ View `C.view = 'home'` (default of `VolleyCoach.open()`); tab `[data-coach-tab="
 cards `.ch-card[data-home-open="overview|live-court|rotations|players|attack|timeout|set-summary"]` with
 `.att-warning`, `.att-critical`, `.att-unavailable`, marker `.ch-mark`, frame `.ch-frame`, title `.ch-title`, status
 `.ch-status`, snapshot `.ch-shot`. Helpers exposed by the pages: `P.summaryModelFor(set)`, `P.attackHomeModel()`,
-`P.insightsModel()`. Snapshots: `images/coach-home/<page>.jpg`, listed in `sw.js` for offline use.
+`P.insightsModel()`. Snapshots: `images/coach-home/<theme>/<page>.jpg`, listed in `sw.js` for offline use.
 
 ## 8. Accessibility and language
 
@@ -117,4 +117,4 @@ keys and the page titles (SYS-I18N).
 | 1.5 | 2026-11-29 | Profile selector in the header (`-02`, UI-COACH-PROFILES-04). |
 | 1.6 | 2026-11-29 | « Analyse » card after « Alertes » (`-03`, UI-COACH-INSIGHTS-ADVANCED-07). |
 | 1.7 | 2026-11-30 | « ⚙ Configurer », the profile selector and the « Analyse » card removed (`-02`, `-03`, new `-18`); Change requests REQ1 and REQ2 (`docs/archive/change-requests/VolleyLive_Change_Requests.md`). |
-| 1.8 | 2026-12-01 | Thumbnails are snapshots of the pages (`images/coach-home/`, `tools/coach_home_snapshots.py`), frame 4:3 (`-08` to `-11`, `-14`); 4 columns in iPad landscape, all cards without scroll (`-04`); « Part & efficacité » opens on the first OPP whatever was chosen before (`-05`); « 1 alerte active » / « n alertes actives ». Change request REQ3 (`TO_DO/VolleyLive_Change_Requests.md`). |
+| 1.8 | 2026-12-01 | Thumbnails are snapshots of the pages in the current theme (`images/coach-home/<theme>/`, `tools/coach_home_snapshots.py`), frame 4:3 (`-08` to `-11`, `-14`); 4 columns in iPad landscape, all cards without scroll (`-04`); « Part & efficacité » opens on the first OPP whatever was chosen before (`-05`); « 1 alerte active » / « n alertes actives ». Change request REQ3 (`TO_DO/VolleyLive_Change_Requests.md`). |

@@ -1,5 +1,5 @@
 /* Volley Live Coach UI — visual home screen (« Accueil »): one card per Coach View page. The thumbnail is a snapshot
-   of the page (images/coach-home/<page>.jpg, made by tools/coach_home_snapshots.py): it only shows what the page looks
+   of the page in the current theme (images/coach-home/<theme>/<page>.jpg, made by tools/coach_home_snapshots.py): it only shows what the page looks
    like. The attention state of the card (border, marker, status line) is computed live from the page data.
    Spec: docs/specs/UI-COACH-HOME.md. */
 (function () {
@@ -103,6 +103,11 @@
     return P.completedSets && P.completedSets().length ? card('set-summary', t('summary.tab')) : null;
   }
 
+  // The snapshot of the page in the current theme (images/coach-home/<theme>/<page>.jpg).
+  function shotSrc(id) {
+    var theme = window.VolleyTheme ? window.VolleyTheme.current() : 'night';
+    return 'images/coach-home/' + theme + '/' + id + '.jpg';
+  }
   var MARK = { warning: '⚠', critical: '‼', positive: '▲', unavailable: '?' };
   function cardHTML(c, empty) {
     var stateText = c.status ? ' ' + c.status : '';
@@ -118,7 +123,7 @@
       '<span class="ch-frame" aria-hidden="true">' +
       (empty
         ? '<span class="ch-none">' + esc(t('coachHome.notEnough')) + '</span>'
-        : '<img class="ch-shot" src="images/coach-home/' + c.id + '.jpg" alt="" loading="lazy" decoding="async">') +
+        : '<img class="ch-shot" src="' + shotSrc(c.id) + '" alt="" loading="lazy" decoding="async">') +
       '</span><span class="ch-title">' +
       esc(c.title) +
       '</span>' +
@@ -170,7 +175,7 @@
         '<div class="ch-grid">' +
         [
           card('overview', t('coach.overviewTitle')),
-          card('live-court', 'LIVE COURT'),
+          card('live-court', 'Live court'),
           card('rotations', t('coach.team')),
           card('players', t('coach.players')),
         ]
@@ -185,7 +190,7 @@
     var cards = [
       safe(overviewCard, 'overview', t('coach.overviewTitle')),
       safe(insightsCard, 'insights', t('coachInsights.title')),
-      card('live-court', 'LIVE COURT'),
+      card('live-court', 'Live court'),
       safe(rotationsCard, 'rotations', t('coach.team')),
       card('players', t('coach.players')),
       safe(attackCard, 'attack', t('attackShare.title')),

@@ -614,7 +614,7 @@ window.VolleyI18nMessages.en = {
   'coach.live.last12': 'LAST 12 RALLIES',
   'coach.live.now': 'Now',
   'coach.live.rotate': 'Rotate the device',
-  'coach.live.landscape': 'LIVE COURT is designed for landscape mode.',
+  'coach.live.landscape': 'Live court is designed for landscape mode.',
   'coach.live.backToCoach': 'Back to Coach view',
   'coach.live.legendGood': '● Good',
   'coach.live.legendWatch': '● Watch',

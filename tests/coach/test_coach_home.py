@@ -40,7 +40,7 @@ def test_home_opens_first_with_one_card_per_page_and_attention_states(browser):
     assert page.locator(".ch-title").all_inner_texts() == [
         "Vue coach",
         "Alertes",
-        "LIVE COURT",
+        "Live court",
         "Équipe",
         "Joueurs",
         "Part & efficacité",
@@ -143,19 +143,23 @@ def test_saved_configuration_profiles_and_analysis_history_are_ignored_then_dele
     assert errors == []
 
 
-def test_thumbnails_are_snapshots_of_their_page(browser):
-    # REQ3 (UI-COACH-HOME-08): each thumbnail is the snapshot of its page, loaded (also offline: listed in sw.js).
-    page, errors = open_home(browser, {"width": 1180, "height": 820})
-    page.wait_for_timeout(300)
-    shots = page.locator(".ch-card .ch-shot").evaluate_all(
-        "s => s.map(i => [i.closest('[data-home-open]').dataset.homeOpen, i.getAttribute('src'), i.complete && i.naturalWidth])"
-    )
-    assert len(shots) == 8
+def test_thumbnails_are_snapshots_of_their_page_in_the_current_theme(browser):
+    # REQ3 (UI-COACH-HOME-08): each thumbnail is the snapshot of its page in the current theme, loaded (also offline:
+    # every snapshot of every theme is listed in sw.js).
     worker = (ROOT / "sw.js").read_text(encoding="utf-8")
-    for page_id, src, width in shots:
-        assert src == f"images/coach-home/{page_id}.jpg"
-        assert width == 560
-        assert f"'{src}'" in worker
+    page, errors = open_home(browser, {"width": 1180, "height": 820})
+    for theme in ("night", "carbon", "light", "intense"):
+        page.evaluate("t => { window.VolleyTheme.set(t); window.VolleyCoach.open(); }", theme)
+        page.wait_for_timeout(300)
+        shots = page.locator(".ch-card .ch-shot").evaluate_all(
+            "s => s.map(i => [i.closest('[data-home-open]').dataset.homeOpen, i.getAttribute('src'),"
+            " i.complete && i.naturalWidth])"
+        )
+        assert len(shots) == 8
+        for page_id, src, width in shots:
+            assert src == f"images/coach-home/{theme}/{page_id}.jpg"
+            assert width == 560
+            assert f"'{src}'" in worker
     assert errors == []
     page.close()
 
