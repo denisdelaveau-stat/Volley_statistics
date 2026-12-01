@@ -8,12 +8,11 @@
   var t = window.VolleyI18n.t;
   var C = P.C,
     esc = P.esc;
-  var TABS = ['overview', 'live-court', 'rotations', 'players', 'timeout', 'set-summary'];
+  var TABS = ['overview', 'live-court', 'rotations', 'players', 'set-summary'];
   var LABELS = {
     overview: 'coach.overviewTitle',
     rotations: 'coach.team',
     players: 'coach.players',
-    timeout: 'summary.timeoutTab',
     'set-summary': 'summary.tab',
   };
   // Keys left by the configurator and profiles removed in REQ1: ignored, then deleted (no effect on start-up).
@@ -38,8 +37,7 @@
   function tabAvailable(id) {
     var d = C.data;
     if (!d || d.empty) return ['overview', 'live-court', 'rotations', 'players'].indexOf(id) >= 0;
-    if (id === 'timeout') return !d.replay;
-    if (id === 'set-summary') return !!(P.completedSets && P.completedSets().length);
+    if (id === 'set-summary') return !!(P.summaryMoments && P.summaryMoments().length);
     return true;
   }
   function tabs() {
@@ -50,7 +48,7 @@
     return C.view;
   }
   function tabButton(id, active) {
-    var extra = id === 'set-summary' ? 'set-summary-tab' : id === 'timeout' ? 'timeout-tab' : '';
+    var extra = id === 'set-summary' ? 'set-summary-tab' : '';
     return (
       '<button type="button" data-coach-tab="' +
       id +

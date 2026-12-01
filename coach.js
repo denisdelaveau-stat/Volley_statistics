@@ -30,7 +30,7 @@
     var immersive = C.view === 'live-court' || C.view === 'player-focus';
     screen.classList.toggle('coach-empty-state', !!C.data.empty);
     screen.classList.toggle('coach-live-mode', immersive);
-    screen.classList.toggle('coach-summary-mode', C.view === 'set-summary' || C.view === 'timeout');
+    screen.classList.toggle('coach-summary-mode', C.view === 'set-summary');
     // Fixed tab bar (js/coach-nav.js): « ⌂ », then the default tabs that can show something for the loaded data
     // (« Temps mort » on the live match, « Fin de set » once a set is completed).
     P.renderNav();
@@ -65,9 +65,15 @@
     if (!C.data.rallies) C.data.rallies = buildRallies(C.data.match, C.data.events);
     // Pages removed by REQ1 / REQ2 (configurator, profiles, « Analyse »): a link to them opens the home screen.
     if (C.view === 'config' || C.view === 'profiles' || C.view === 'analysis') C.view = 'home';
+    // « Temps mort » and « Fin de set » are one page, « Synthèse » (REQ4): a link to « timeout » opens it on the set
+    // in progress.
+    if (C.view === 'timeout') {
+      C.view = 'set-summary';
+      C.summaryMoment = null;
+      C.summarySet = null;
+    }
     updateShell();
-    if ((C.data.empty && C.view === 'set-summary') || ((C.data.empty || C.data.replay) && C.view === 'timeout'))
-      C.view = 'overview';
+    if (C.data.empty && C.view === 'set-summary') C.view = 'overview';
     if (C.view === 'home') {
       P.renderHome();
       return;
@@ -87,7 +93,7 @@
     else if (C.view === 'rotations') renderRotations();
     else if (C.view === 'players') renderPlayers();
     else if (C.view === 'player-focus') renderPlayerFocus();
-    else if (C.view === 'set-summary' || C.view === 'timeout') P.renderSetSummary();
+    else if (C.view === 'set-summary') P.renderSetSummary();
     else if (C.view === 'attack') P.renderAttack();
     else renderDetail();
   }
@@ -128,6 +134,7 @@
     C.sourceToken = null;
     C.summaryOrigin = origin || 'overview';
     C.summarySet = setNo || null;
+    C.summaryMoment = null;
     C.summaryCursor = null;
     openCoach('set-summary');
   }
@@ -197,9 +204,10 @@
   screen.querySelector('.coach-nav').addEventListener('click', function (e) {
     var b = e.target.closest('[data-coach-tab]');
     if (!b) return;
-    if ((b.dataset.coachTab === 'set-summary' || b.dataset.coachTab === 'timeout') && C.view !== b.dataset.coachTab) {
-      if (C.view !== 'set-summary' && C.view !== 'timeout') C.summaryOrigin = C.view === 'detail' ? 'players' : C.view;
+    if (b.dataset.coachTab === 'set-summary' && C.view !== 'set-summary') {
+      C.summaryOrigin = C.view === 'detail' ? 'players' : C.view;
       C.summarySet = null;
+      C.summaryMoment = null;
       C.summaryCursor = null;
     }
     if (C.view === 'home') C.homeScroll = screen.scrollTop;
@@ -226,6 +234,7 @@
       if (b.dataset.insightOpen === 'timeout') {
         C.summaryOrigin = 'insights';
         C.summarySet = null;
+        C.summaryMoment = null;
         C.summaryCursor = null;
       }
       C.view = b.dataset.insightOpen;
@@ -245,9 +254,10 @@
         C.attackCursor = null;
         C.attackRotation = null;
       }
-      if (target === 'timeout' || target === 'set-summary') {
+      if (target === 'set-summary') {
         C.summaryOrigin = 'home';
         C.summarySet = null;
+        C.summaryMoment = null;
         C.summaryCursor = null;
       }
       C.view = target;
@@ -492,6 +502,15 @@
           : t('capture.noAction');
       alert(msg);
     }
+  });
+  // « Synthèse »: the drop-down list of moments (past timeouts, ends of set, set in progress), REQ4.
+  content.addEventListener('change', function (e) {
+    if (!e.target.matches || !e.target.matches('[data-summary-moment]')) return;
+    C.summaryMoment = e.target.value;
+    C.summaryCursor = null;
+    render();
+    var select = content.querySelector('[data-summary-moment]');
+    if (select) select.focus();
   });
   content.addEventListener('input', function (e) {
     if (e.target.matches && e.target.matches('[data-summary-scrub]')) P.summaryScrub(e.target.value);

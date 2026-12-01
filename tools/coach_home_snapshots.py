@@ -19,14 +19,14 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "images" / "coach-home"
 MATCH = ROOT / "tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json"
-PAGES = ["overview", "insights", "live-court", "rotations", "players", "attack", "timeout", "set-summary"]
+PAGES = ["overview", "insights", "live-court", "rotations", "players", "attack", "set-summary"]
 THEMES = ["night", "carbon", "light", "intense"]  # js/shared-theme.js
 WIDTH = 560
 
 
 def main() -> None:
     data = json.loads(MATCH.read_text(encoding="utf-8"))
-    events = data["events"][:-6]  # set 2 still being played: « Temps mort » exists, set 1 is complete
+    events = data["events"][:-6]  # set 2 still being played, set 1 complete
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         page = browser.new_page(viewport={"width": 1180, "height": 1100})

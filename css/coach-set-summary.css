@@ -144,30 +144,34 @@ html[data-tone='light'] .ss-qchips .q-neutral {
   cursor: default;
 }
 
-/* 3. Set switcher */
-.ss-sets {
+/* 3. Moment selector (REQ4): drop-down list of the past timeouts, ends of set and the set in progress */
+.ss-moment {
   display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 2px;
-}
-.ss-sets button {
-  flex: none;
-  min-height: 44px;
-  min-width: 76px;
-  padding: 0 16px;
-  border: 1px solid var(--coach-line);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--coach-text);
-  font-weight: 900;
+  align-items: center;
+  gap: 10px;
   font-size: 13px;
-  cursor: pointer;
+  font-weight: 900;
+  color: var(--coach-muted);
 }
-.ss-sets button.active {
-  background: var(--coach-cyan);
-  border-color: var(--coach-cyan);
-  color: var(--coach-ink);
+.ss-moment select {
+  flex: 0 1 360px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--coach-cyan);
+  border-radius: 10px;
+  background: var(--cv-panel, #072f52);
+  color: var(--coach-text);
+  font: inherit;
+  font-size: 15px;
+  color-scheme: dark;
+}
+html[data-tone='light'] .ss-moment select {
+  color-scheme: light;
+}
+.ss-moment select:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
 }
 
 /* Cards */

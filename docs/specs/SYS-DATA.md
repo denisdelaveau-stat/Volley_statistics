@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.11 |
+| Version | 1.12 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-11-30 |
+| Last review | 2026-12-01 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
 | Related specs | SYS-ARCH, SYS-JSON (exported and imported documents), DOM-MATCH, DOM-LINEUP, DOM-SUBS, DOM-LIBERO, UI-* |
 
@@ -73,7 +73,7 @@ the active match (Capture v1). Nothing is sent to a server.
 | `voiceLog` = `volleyCapture.voiceLog.v1` | local | voice capture | The 200 latest recognitions: time, language, transcript, parsed command, confidence, decision, error, time from release; never audio (UI-CAPTURE-VOICE-12) |
 | `coachInsightsLog` = `volleyLive.coachInsightsLog.v1` | local | Removed | Former insight history of « Analyse »; deleted on load (UI-COACH-HOME-18) |
 | `coachSession` = `volleyLive.coachSession.v1` | session | Removed | Former profile session; deleted on load (UI-COACH-HOME-18) |
-| `captureTimeouts` = `volleyCapture.timeouts.v1` | local | Coach View « Temps mort » | `{matchId, timeouts: [{set, team: "US" or "OPP", afterRally, scoreA, scoreB, at}]}`; ignored for another match (UI-COACH-SET-SUMMARY-27) |
+| `captureTimeouts` = `volleyCapture.timeouts.v1` | local | Coach View « Synthèse » | `{matchId, timeouts: [{set, team: "US" or "OPP", afterRally, scoreA, scoreB, at}]}`; ignored for another match (UI-COACH-SET-SUMMARY-27) |
 | `setSummaryShown` = `volleyLive.setSummaryShown.v1` | session | capture | `<match id>:<set>` of the last end-of-set card opened automatically (UI-COACH-SET-SUMMARY-01) |
 | `spectatorArchive` = `volleySpectator.archive.v1`, `spectatorArchiveName` = `volleySpectator.archiveName.v1` | local | Match Library | Document shown by the Spectator View and its name |
 | `spectatorTimelineOrder` = `volleySpectator.timeline.order`, `spectatorTimelineWindow` = `volleySpectator.timeline.window` | local | Spectator View | Timeline order and number of rallies shown |
@@ -163,3 +163,4 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.9 | 2026-11-30 | Capture: modes without SPEED and with SPEECH, `inputSource`; `voiceLog` key (UI-CAPTURE-VOICE). |
 | 1.10 | 2026-11-30 | Cache `volleylive-voice-model-v1` of the speech engine and model (UI-CAPTURE-VOICE-15). |
 | 1.11 | 2026-11-30 | `coachViewProfile`, `coachProfiles`, `coachSession`, `coachInsightsLog` removed with the configurator, profiles and « Analyse » (REQ1, REQ2): deleted on load. |
+| 1.12 | 2026-12-01 | `captureTimeouts` written by « Synthèse » (« Temps mort » merged, REQ4). |

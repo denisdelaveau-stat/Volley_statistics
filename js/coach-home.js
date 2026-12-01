@@ -87,20 +87,20 @@
       partial ? t('coachHome.statusCoverage') : ''
     );
   }
-  function timeoutCard() {
-    if (C.data.replay || !P.summaryModelFor) return null;
-    var runs = P.summaryModelFor(currentSet()).runs,
+  // « Synthèse » (REQ4: « Temps mort » and « Fin de set » merged): there when it has a moment to show; on the live
+  // match, a run of the opponent in the set in progress is a warning from 3 points, critical from 4.
+  function summaryCard() {
+    if (!P.summaryMoments || !P.summaryMoments().length) return null;
+    var live = !C.data.replay && P.completedSets().indexOf(currentSet()) < 0,
+      runs = live ? P.summaryModelFor(currentSet()).runs : [],
       last = runs[runs.length - 1],
       oppRun = last && last.team === 'OPP' ? last.length : 0;
     return card(
-      'timeout',
-      t('summary.timeoutTab'),
+      'set-summary',
+      t('summary.tab'),
       oppRun >= 4 ? 'critical' : oppRun >= 3 ? 'warning' : 'neutral',
       oppRun >= 3 ? t('coachHome.statusRun', { n: oppRun }) : ''
     );
-  }
-  function setSummaryCard() {
-    return P.completedSets && P.completedSets().length ? card('set-summary', t('summary.tab')) : null;
   }
 
   // The snapshot of the page in the current theme (images/coach-home/<theme>/<page>.jpg).
@@ -194,8 +194,7 @@
       safe(rotationsCard, 'rotations', t('coach.team')),
       card('players', t('coach.players')),
       safe(attackCard, 'attack', t('attackShare.title')),
-      safe(timeoutCard, 'timeout', t('summary.timeoutTab')),
-      safe(setSummaryCard, 'set-summary', t('summary.tab')),
+      safe(summaryCard, 'set-summary', t('summary.tab')),
     ].filter(Boolean);
     h +=
       '<div class="ch-grid">' +
