@@ -70,19 +70,25 @@ def test_matrix_tab_card_default_window_and_cell_rules(browser):
     # Players sorted by touches on the visible rallies, most first.
     touches = [int(x) for x in page.locator(".mx-table tbody .mx-player .mx-count").all_inner_texts()]
     assert touches == sorted(touches, reverse=True)
-    # Plain pastel squares, no player name; a cell says « F » (front row: zones 2, 3, 4) or « B » (back row: zones 1,
-    # 5, 6) when the player is on court, nothing otherwise; exactly 3 F and 3 B per rally.
-    letters = page.locator(".mx-table tbody tr").evaluate_all(
-        "rows => rows.map(r => [...r.querySelectorAll('.mx-cell')].map(c => [c.className.split(' ')[1], c.textContent]))"
+    # Plain pastel squares, no player name. A band at the top of the cell for the front row (zones 2, 3, 4), at the
+    # bottom for the back row (zones 1, 5, 6): 3 + 3 per rally, none when not on court. In a rally where the team
+    # touched the ball more than once, its first three touches are numbered 1, 2, 3 in the cells.
+    cells = page.locator(".mx-table tbody tr").evaluate_all(
+        "rows => rows.map(r => [...r.querySelectorAll('.mx-cell')].map(c => [c.className, c.textContent]))"
+    )
+    model = page.evaluate(
+        "() => window.VolleyCoachParts.matrixModel().visible.map(v => v.rally.actions"
+        ".filter(e => e.player !== 'A' && e.player !== 'T').length)"
     )
     for col in range(10):
-        column = [row[col] for row in letters]
-        assert sorted(x[1] for x in column if x[1]) == ["B", "B", "B", "F", "F", "F"]
-        assert all(x[1] == "" for x in column if x[0] == "s-off")
-        assert all(x[1] in ("F", "B") for x in column if x[0] == "s-idle")
+        column = [row[col] for row in cells]
+        assert sum("row-f" in c for c, _ in column) == 3 and sum("row-b" in c for c, _ in column) == 3
+        assert all("row-" not in c for c, _ in column if "s-off" in c)
+        numbers = sorted(n for _, txt in column for n in txt.split("·") if txt)
+        assert numbers == ([str(i) for i in range(1, min(3, model[col]) + 1)] if model[col] > 1 else [])
     assert page.locator(".mx-name").count() == 0
-    assert page.locator(".mx-table .s-point").first.get_attribute("title").endswith(": Point marqué")
-    assert page.locator(".mx-legend li").count() == 6  # five states and « F / B »
+    assert page.locator(".mx-table .s-point").first.get_attribute("title").startswith("Rallye 35 : Point marqué · Ligne ")
+    assert page.locator(".mx-legend li").count() == 8  # five states, front row, back row, order
     assert errors == []
     page.close()
 
