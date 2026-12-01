@@ -243,20 +243,24 @@ button.mx-cell:focus-visible {
 }
 .mx-cell.s-point {
   background: #0fb37b;
+  --band: #087250;
 }
 .mx-cell.s-fault {
   background: #dc3b40;
+  --band: #911d22;
 }
 .mx-cell.s-touch {
   background: #2a6fd6;
+  --band: #16428c;
 }
 .mx-cell.s-idle {
   background: #a6b0bd;
+  --band: #5f6b7a;
 }
 .mx-cell.s-off {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--coach-muted) 45%, transparent);
 }
-/* Row band: a white strip at the top of the cell for the front row, at the bottom for the back row. */
+/* Row band: a darker shade of the cell colour (every theme), at the top of the cell for the front row, at the bottom for the back row. */
 .mx-cell.row-f::before,
 .mx-cell.row-b::before {
   content: '';
@@ -264,15 +268,10 @@ button.mx-cell:focus-visible {
   left: 0;
   right: 0;
   height: 6px;
-  background: #fff;
+  background: var(--band);
 }
 .mx-cell.row-f::before {
   top: 0;
-}
-/* Light themes (Clair, Intense): black band; dark themes (Nuit, Carbone): white. */
-html[data-tone='light'] .mx-cell.row-f::before,
-html[data-tone='light'] .mx-cell.row-b::before {
-  background: #000;
 }
 .mx-cell.row-b::before {
   bottom: 0;

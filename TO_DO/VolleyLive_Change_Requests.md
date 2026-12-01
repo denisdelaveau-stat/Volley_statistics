@@ -121,11 +121,12 @@ A view where all the players and all the rallies are seen together.
 - No rally number above the columns (rotation and score only).
 - A tap on a cell opens a pop-up: player, rally, what the player did, and his points scored, faults and balls
   touched on the visible rallies.
-- Final colours: the cells take the vivid colour (green, red, blue, grey) and the row band is white (black on the light themes).
+- Final colours: the cells take the vivid colour (green, red, blue, grey) and the row band is a darker shade of it.
 - The legend fits one line in iPad landscape (short labels).
 - Row band white on Nuit and Carbone, black on Clair and Intense; « Tout le set » by default.
 - « Ballon touché » → « Touché », « Sur le terrain, pas touché » → « Pas touché »; grey two shades lighter.
 - Touch order: if the same player has two touches in a row, no order is shown for that rally (impossible sequence).
+- Row band: finally a darker shade of the cell colour, in every theme (no white / black band).
 
 ### Acceptance
 - `tests/coach/test_matrix.py`; card and tab: `tests/coach/test_coach_home.py`.

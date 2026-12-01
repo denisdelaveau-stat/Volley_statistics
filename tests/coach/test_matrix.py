@@ -213,13 +213,20 @@ def test_cell_popup_with_player_totals(browser):
     page.close()
 
 
-def test_row_band_white_on_dark_themes_black_on_light_themes(browser):
+def test_row_band_is_a_darker_shade_of_the_cell_in_every_theme(browser):
     page, errors = open_matrix(browser)
-    for theme, colour in (("night", "rgb(255, 255, 255)"), ("carbon", "rgb(255, 255, 255)"), ("light", "rgb(0, 0, 0)"), ("intense", "rgb(0, 0, 0)")):
+    darkness = (
+        "c => { const sum = s => s.match(/[0-9]+/g).slice(0, 3).map(Number).reduce((a, b) => a + b, 0);"
+        " return [sum(getComputedStyle(c).backgroundColor), sum(getComputedStyle(c, '::before').backgroundColor)]; }"
+    )
+    for theme in ("night", "carbon", "light", "intense"):
         page.evaluate("t => { window.VolleyTheme.set(t); window.VolleyCoach.render(); }", theme)
         page.wait_for_timeout(100)
-        band = page.locator(".mx-table .mx-cell.row-f").first.evaluate("c => getComputedStyle(c, '::before').backgroundColor")
-        assert band == colour, theme
+        for state in ("s-point", "s-fault", "s-idle"):
+            cells = page.locator(f".mx-table .mx-cell.{state}.row-f, .mx-table .mx-cell.{state}.row-b")
+            if cells.count():
+                body, band = cells.first.evaluate(darkness)
+                assert band < body, (theme, state)
     assert errors == []
     page.close()
 
