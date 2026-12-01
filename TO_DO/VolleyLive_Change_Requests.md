@@ -14,6 +14,7 @@ REQ1 and REQ2 are archived in `docs/archive/change-requests/VolleyLive_Change_Re
 | ID | Title | Area | Type | Priority | Status | Date |
 |---|---|---|---|---|---|---|
 | REQ3 | Coach home thumbnails: page snapshots, 4 per row | Coach View – Accueil | Redesign | High | Done | 2026-12-01 |
+| REQ4 | « Synthèse »: « Temps mort » and « Fin de set » merged | Coach View | Merge / simplification | High | Done | 2026-12-01 |
 
 **Status values:** Open · In progress · Done · Validated · Rejected
 
@@ -57,6 +58,35 @@ Also fixed: the « Part & efficacité » card opened on the player last chosen i
 
 ---
 
+## REQ4 – « Synthèse »: « Temps mort » and « Fin de set » merged
+
+| Field | Value |
+|---|---|
+| Area | Coach View – Temps mort, Fin de set (UI-COACH-SET-SUMMARY) |
+| Type | Merge / simplification |
+| Priority | High |
+| Status | Done |
+| Requested by | Denis Delaveau |
+
+### Description
+« Temps mort » and « Fin de set » show the same page (duplicate found during the Accueil review). They become one
+page, « Synthèse », with one tab and one home card. A drop-down list goes back to the timeouts and ends of set
+already reached (decided 2026-12-01).
+
+### Expected behaviour
+- « Moment » drop-down list, chronological: for each set its recorded timeouts (« Set 2 · TM nous à 12–16 »), then
+  its end (« Set 1 · Fin de set 25–22 ») or, on the live match, « Set 2 · En cours 19–21 ».
+- A timeout moment shows the set as it was at that rally (rallies, score, indicators, chart, timeouts taken up to it).
+- « En cours » keeps the timeout buttons (TM nous, TM A, Annuler le dernier TM).
+- Opens on « En cours » when a set is being played, else on the last end of set; the end of a set in the capture
+  still opens it on that set; former « timeout » links open it on the set in progress.
+
+### Acceptance
+- `tests/coach/test_set_summary.py` (list of moments, past timeout read-only, single tab, former link),
+  `tests/coach/test_coach_home.py` (one « Synthèse » card), `tests/capture/test_capture_regressions.py`.
+
+---
+
 ## Change log
 
 | Date | Change |
@@ -66,3 +96,4 @@ Also fixed: the « Part & efficacité » card opened on the player last chosen i
 | 2026-12-01 | REQ3 revised: snapshots instead of live mini-pages, 4 cards per row in landscape |
 | 2026-12-01 | REQ3: one set of snapshots per theme (Nuit, Carbone, Clair, Intense) |
 | 2026-12-01 | REQ3: « LIVE COURT » renamed « Live court » |
+| 2026-12-01 | REQ4 added and done: « Synthèse » with a drop-down list of moments |

@@ -133,12 +133,39 @@
         return { team: x.team === 'OPP' ? 'OPP' : 'US', afterRally: +x.afterRally || 0 };
       });
   }
-  function modelFor(setNo, done) {
+  // Timeouts of a set in the order they were taken (by rally, then recording order).
+  function sortedTimeouts(setNo) {
+    var list = timeoutsFor(setNo);
+    return list
+      ? list
+          .map(function (x, i) {
+            return { x: x, i: i };
+          })
+          .sort(function (a, b) {
+            return a.x.afterRally - b.x.afterRally || a.i - b.i;
+          })
+          .map(function (o) {
+            return o.x;
+          })
+      : null;
+  }
+  // The model of a set, on its whole or at its `nth` timeout (0-based, REQ4): only the rallies, the timeouts and the
+  // sets score known at that moment.
+  function modelFor(setNo, done, nth) {
+    var rr = setRallies(setNo),
+      to = sortedTimeouts(setNo);
+    if (nth != null && to && to[nth]) {
+      rr = rr.slice(0, to[nth].afterRally);
+      to = to.slice(0, nth + 1);
+      done = done.filter(function (n) {
+        return n < setNo;
+      });
+    }
     return S.build({
       setNo: setNo,
-      rallies: toModelRallies(setRallies(setNo)),
+      rallies: toModelRallies(rr),
       players: players(),
-      timeouts: timeoutsFor(setNo),
+      timeouts: to,
       timeoutsPerSet: maxTimeouts(),
       setsScore: setsScoreAfter(setNo, done),
     });
@@ -544,12 +571,68 @@
   }
 
   // ------------------------------------------------------------------ view
-  // « Fin de set » (C.view 'set-summary') and « Temps mort » (C.view 'timeout'): the same card; the timeout card is
-  // computed on the current set, from its first rally (UI-COACH-SET-SUMMARY-25).
+  // « Synthèse » (C.view 'set-summary', REQ4): one page for the moments of the match, chosen in a drop-down list in
+  // chronological order — each recorded timeout (the set up to that rally), each end of set, and on the live match
+  // the set in progress (« En cours », with the timeout buttons, UI-COACH-SET-SUMMARY-25). It opens on the set in
+  // progress when there is one, else on the last end of set; C.summarySet (capture, end of set) opens that set.
+  function liveSet(done) {
+    var cur = currentSet();
+    return !C.data.replay && !C.data.empty && done.indexOf(cur) < 0 ? cur : null;
+  }
+  function moments() {
+    var done = completedSets(),
+      live = liveSet(done),
+      sets = live ? done.concat([live]) : done,
+      list = [];
+    sets.forEach(function (n) {
+      var rr = setRallies(n),
+        last = rr[rr.length - 1];
+      (sortedTimeouts(n) || []).forEach(function (x, i) {
+        if (x.afterRally > rr.length) return;
+        var r = rr[x.afterRally - 1];
+        list.push({
+          key: n + ':t' + i,
+          set: n,
+          nth: i,
+          kind: 'timeout',
+          team: x.team,
+          a: r ? r.scoreA : 0,
+          b: r ? r.scoreB : 0,
+        });
+      });
+      list.push({
+        key: n + (n === live ? ':now' : ':end'),
+        set: n,
+        nth: null,
+        kind: n === live ? 'now' : 'end',
+        a: last ? last.scoreA : 0,
+        b: last ? last.scoreB : 0,
+      });
+    });
+    return list;
+  }
+  function momentLabel(x) {
+    var p = { set: x.set, score: x.a + '–' + x.b };
+    if (x.kind === 'timeout') return t(x.team === 'OPP' ? 'summary.momentTimeoutOpp' : 'summary.momentTimeoutUs', p);
+    return t(x.kind === 'now' ? 'summary.momentNow' : 'summary.momentEnd', p);
+  }
+  function currentMoment(list) {
+    var found = list.filter(function (x) {
+      return x.key === C.summaryMoment;
+    })[0];
+    if (!found && C.summarySet != null)
+      found = list.filter(function (x) {
+        return x.set === +C.summarySet && x.kind !== 'timeout';
+      })[0];
+    found = found || list[list.length - 1];
+    C.summaryMoment = found.key;
+    C.summarySet = found.set;
+    return found;
+  }
   function renderSetSummary() {
     var done = completedSets(),
-      timeout = C.view === 'timeout';
-    if (!done.length && !timeout) {
+      list = moments();
+    if (!list.length) {
       content.innerHTML =
         '<section class="ss-view"><div class="ss-top"><button type="button" class="ss-back" data-summary-close aria-label="' +
         esc(t('summary.back')) +
@@ -562,14 +645,15 @@
         '</p></section>';
       return;
     }
-    if (timeout) C.summarySet = currentSet();
-    else if (done.indexOf(C.summarySet) < 0) C.summarySet = done[done.length - 1];
-    var m = modelFor(C.summarySet, done),
+    var moment = currentMoment(list),
+      timeout = moment.kind === 'now',
+      atTimeout = moment.kind === 'timeout',
+      m = modelFor(moment.set, done, moment.nth),
       next = C.summarySet + 1,
-      setOver = done.indexOf(m.setNo) >= 0,
+      setOver = moment.kind === 'end',
       lastOfMatch = setOver && (m.setsScore.us >= setsToWin() || m.setsScore.opp >= setsToWin());
     if (C.summaryCursor == null || C.summaryCursor > m.rallyCount)
-      C.summaryCursor = timeout ? m.rallyCount : m.defaultCursor;
+      C.summaryCursor = setOver ? m.defaultCursor : m.rallyCount;
     P.summaryModel = m;
     var h = '<section class="ss-view" data-set="' + m.setNo + '">';
     // 1. Top bar
@@ -579,44 +663,43 @@
       '">‹ <span>' +
       esc(t('summary.back')) +
       '</span></button><div class="coach-brand"><span class="coach-ball" aria-hidden="true">◉</span><b>VOLLEY <span>LIVE</span></b></div><span class="ss-pill ' +
-      (timeout ? 'timeout' : m.won ? 'won' : 'lost') +
+      (setOver ? (m.won ? 'won' : 'lost') : 'timeout') +
       '"><i aria-hidden="true"></i>' +
-      esc(timeout ? t('summary.timeoutPill') : t('summary.pill')) +
+      esc(setOver ? t('summary.pill') : atTimeout ? t('summary.atTimeoutPill') : t('summary.timeoutPill')) +
       '</span></div>';
     // 2. Title
     h +=
       '<h1 class="coach-title" tabindex="-1">' +
-      esc(timeout ? t('summary.timeoutTitle') : t('summary.title', { set: m.setNo })) +
+      esc(t('summary.title')) +
       '<span class="dot">.</span></h1><p class="coach-subtitle">' +
       esc(
         timeout
           ? t('summary.timeoutSubtitle', { set: m.setNo, n: m.rallyCount })
-          : t(lastOfMatch ? 'summary.subtitleLast' : 'summary.subtitle', { n: m.rallyCount, next: next })
+          : atTimeout
+            ? t('summary.atTimeoutSubtitle', { set: m.setNo, n: m.rallyCount, score: moment.a + '–' + moment.b })
+            : t(lastOfMatch ? 'summary.subtitleLast' : 'summary.subtitle', { n: m.rallyCount, next: next })
       ) +
       '</p>';
-    // 3. Set switcher (completed sets only); on the timeout card, the timeout buttons instead
+    // 3. Moment selector (drop-down, chronological); on the set in progress, the timeout buttons
+    h +=
+      '<label class="ss-moment"><span>' +
+      esc(t('summary.momentLabel')) +
+      '</span><select data-summary-moment>' +
+      list
+        .map(function (x) {
+          return (
+            '<option value="' +
+            x.key +
+            '"' +
+            (x.key === moment.key ? ' selected' : '') +
+            '>' +
+            esc(momentLabel(x)) +
+            '</option>'
+          );
+        })
+        .join('') +
+      '</select></label>';
     if (timeout) h += timeoutBar(m);
-    else
-      h +=
-        '<div class="ss-sets" role="group" aria-label="' +
-        esc(t('summary.setsLabel')) +
-        '">' +
-        done
-          .map(function (n) {
-            return (
-              '<button type="button" data-summary-set="' +
-              n +
-              '" class="' +
-              (n === m.setNo ? 'active' : '') +
-              '" aria-pressed="' +
-              (n === m.setNo) +
-              '">SET ' +
-              n +
-              '</button>'
-            );
-          })
-          .join('') +
-        '</div>';
     // 4. Score banner
     var to = m.timeouts
       ? t('summary.timeouts', {
@@ -899,7 +982,7 @@
     if (m.suggestions.length)
       h +=
         '<h2 class="ss-section-title">' +
-        esc(timeout ? t('summary.timeoutLeadsTitle') : t('summary.leadsTitle', { set: next })) +
+        esc(setOver ? t('summary.leadsTitle', { set: next }) : t('summary.timeoutLeadsTitle')) +
         '</h2><ol class="ss-leads">' +
         m.suggestions
           .map(function (s, i) {
@@ -911,7 +994,7 @@
         '</ol>';
     // 12. Actions
     var primary = '';
-    if (timeout) primary = '';
+    if (!setOver) primary = '';
     else if (lastOfMatch && window.VolleyMatchHub && window.VolleyMatchHub.openReports)
       primary =
         '<button type="button" class="ss-primary" data-summary-report>' + esc(t('summary.matchReport')) + ' ▶</button>';
@@ -941,7 +1024,7 @@
       ) +
       (m.integrity.ok ? '' : ' <b class="ss-warning">' + esc(t('summary.inconsistent')) + '</b>') +
       '</span><span>' +
-      esc(timeout ? t('summary.timeoutTitle') : t('summary.footer')) +
+      esc(t('summary.footer')) +
       ' · VOLLEY LIVE</span></footer></section>';
     content.innerHTML = h;
     placeCursor(m, C.summaryCursor);
@@ -953,6 +1036,7 @@
   }
 
   P.completedSets = completedSets;
+  P.summaryMoments = moments;
   // For the visual home screen (UI-COACH-HOME): the same model as the cards.
   P.summaryModelFor = function (setNo) {
     return modelFor(setNo, completedSets());

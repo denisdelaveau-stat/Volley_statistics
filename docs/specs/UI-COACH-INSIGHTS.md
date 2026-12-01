@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-INSIGHTS` |
 | Status | Current |
-| Version | 2.4 |
+| Version | 2.5 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-11-30 |
+| Last review | 2026-12-01 |
 | Source of truth | `js/coach-insights-model.js` (`window.VolleyCoachInsights`: rule engine, detectors, thresholds, « since » windows), `js/coach-insights.js` (data mapping, « Alertes » page), `css/coach-insights.css`, `js/coach-home.js` (« Alertes » card), `coach.js` (« Ouvrir la vue ») |
 | Related specs | UI-COACH-HOME, UI-COACH-SET-SUMMARY (timeouts, rally model), UI-COACH-ROTATIONS, DOM-SUBS, DOM-STATS |
 
@@ -76,7 +76,7 @@ coach and never states a cause.
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-INSIGHTS-18` | The « Alertes » page shows « Alertes. », « Set n · us–them · n rallys analysés », the capture note when relevant, « Maintenant » (cards with the severity badge, « depuis le rally n · score », the title, the facts and « Ouvrir la vue › »), « Depuis la dernière décision » and « Historique du set »; without a match it shows « Aucun match chargé » with its actions. | Product |
-| `UI-COACH-INSIGHTS-19` | « Ouvrir la vue › » opens the page concerned: « Équipe » on the rotation of a rotation insight, the « Temps mort » card for a run (« Retour » back to « Alertes »), « Joueurs » for a serve target. | Navigation |
+| `UI-COACH-INSIGHTS-19` | « Ouvrir la vue › » opens the page concerned: « Équipe » on the rotation of a rotation insight, « Synthèse » on the set in progress for a run (« Retour » back to « Alertes »), « Joueurs » for a serve target. | Navigation |
 | `UI-COACH-INSIGHTS-20` | The home screen has an « Alertes » card right after « Vue coach »: the active titles with their severity dots, « n alerte(s) active(s) », and the attention of the most severe insight (critical, warning, positive). | UI-COACH-HOME |
 
 ## 5. States, errors and edge cases
@@ -128,3 +128,4 @@ buttons are 44 px high. Texts: `coachInsights.*` keys, returned by the engine as
 | 2.2 | 2026-11-29 | Phases 1 and 2 implemented; moved to `docs/specs/` as Current. Lifecycle reduced to ACTIVE / RESOLVED; recomputation by replay on display instead of an incremental engine; page, home card and configurator view added (`-18` to `-20`); Rally DNA, position compare and insight history moved to the draft UI-COACH-INSIGHTS-ADVANCED. |
 | 2.3 | 2026-11-29 | The engine carries an algorithm version (`VolleyCoachInsights.ALGORITHM`), kept with the insights of the live match (UI-COACH-INSIGHTS-ADVANCED-05). |
 | 2.4 | 2026-11-30 | Configurator view and « Analyse » links removed (`-19`, `-20`); the algorithm version is no longer kept with the match. Change requests REQ1 and REQ2 (`docs/archive/change-requests/VolleyLive_Change_Requests.md`). |
+| 2.5 | 2026-12-01 | « Ouvrir la vue › » of a run opens « Synthèse » (UI-COACH-INSIGHTS-19, REQ4). |

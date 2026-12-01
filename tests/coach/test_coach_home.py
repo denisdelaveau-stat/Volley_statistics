@@ -6,7 +6,7 @@ import json
 from helpers import APP_URI, ROOT
 
 V1 = json.loads((ROOT / "tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json").read_text(encoding="utf-8"))
-LIVE_EVENTS = V1["events"][:-6]  # set 2 still being played: « Temps mort » is offered, set 1 is complete
+LIVE_EVENTS = V1["events"][:-6]  # set 2 still being played, set 1 is complete
 
 
 def open_home(browser, viewport, events=LIVE_EVENTS, replay=False):
@@ -44,8 +44,7 @@ def test_home_opens_first_with_one_card_per_page_and_attention_states(browser):
         "Équipe",
         "Joueurs",
         "Part & efficacité",
-        "Temps mort",
-        "Fin de set",
+        "Synthèse",
     ]
     assert columns(page) == 4
     # UI-COACH-HOME-18 (REQ1, REQ2): no configurator, no profiles, no « Analyse »; a fixed tab bar.
@@ -57,7 +56,6 @@ def test_home_opens_first_with_one_card_per_page_and_attention_states(browser):
         "live-court",
         "rotations",
         "players",
-        "timeout",
         "set-summary",
     ]
     for view in ("analysis", "config", "profiles"):
@@ -87,9 +85,10 @@ def test_card_values_equal_the_page_one_tap_opens_it_and_the_scroll_is_kept(brow
     page.locator('[data-coach-tab="home"]').click()
     page.wait_for_timeout(100)
     assert screen.evaluate("s => s.scrollTop") == 300
-    # The « Temps mort » card opens the timeout card; « ‹ Retour » comes back home.
-    page.locator('[data-home-open="timeout"]').click()
-    assert page.locator(".ss-view .coach-title").inner_text() == "Temps mort."
+    # The « Synthèse » card opens it on the set in progress; « ‹ Retour » comes back home.
+    page.locator('[data-home-open="set-summary"]').click()
+    assert page.locator(".ss-view .coach-title").inner_text() == "Synthèse."
+    assert page.locator("[data-summary-moment]").input_value() == "2:now"
     page.locator(".ss-top [data-summary-close]").click()
     assert page.locator(".ch-heading").count() == 1
     assert errors == []
@@ -100,7 +99,7 @@ def test_home_layout_on_a_replay_on_a_phone_and_without_match(browser):
     page, errors = open_home(browser, {"width": 390, "height": 844}, replay=True)
     assert columns(page) == 1
     titles = page.locator(".ch-title").all_inner_texts()
-    assert "Temps mort" not in titles and "Fin de set" in titles
+    assert "Synthèse" in titles and len(titles) == 7
     size = page.evaluate("() => { const s = document.getElementById('coachScreen'); return [s.scrollWidth, s.clientWidth]; }")
     assert size[0] <= size[1]
     assert errors == []
@@ -138,8 +137,8 @@ def test_saved_configuration_profiles_and_analysis_history_are_ignored_then_dele
         ".map(k => localStorage.getItem(k)).concat(sessionStorage.getItem('volleyLive.coachSession.v1'))"
     )
     assert left == [None, None, None, None]
-    assert page.locator(".coach-nav [data-coach-tab]").count() == 7
-    assert page.locator(".ch-card").count() == 8
+    assert page.locator(".coach-nav [data-coach-tab]").count() == 6
+    assert page.locator(".ch-card").count() == 7
     assert errors == []
 
 
@@ -155,7 +154,7 @@ def test_thumbnails_are_snapshots_of_their_page_in_the_current_theme(browser):
             "s => s.map(i => [i.closest('[data-home-open]').dataset.homeOpen, i.getAttribute('src'),"
             " i.complete && i.naturalWidth])"
         )
-        assert len(shots) == 8
+        assert len(shots) == 7
         for page_id, src, width in shots:
             assert src == f"images/coach-home/{theme}/{page_id}.jpg"
             assert width == 560

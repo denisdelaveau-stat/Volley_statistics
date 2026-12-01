@@ -1,32 +1,33 @@
-# UI-COACH-SET-SUMMARY — Coach View: end-of-set summary and timeout card
+# UI-COACH-SET-SUMMARY — Coach View: « Synthèse » (end of set and timeouts)
 
 | Field | Value |
 |---|---|
 | Spec ID | `UI-COACH-SET-SUMMARY` |
 | Status | Current |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-11-29 |
+| Last review | 2026-12-01 |
 | Source of truth | `js/coach-set-summary-model.js` (`window.VolleySetSummary`: metrics, rules, thresholds), `js/coach-set-summary.js` (data mapping, rendering), `css/coach-set-summary.css`, `coach.js` (`openSetSummary`, navigation), `js/index-capture-tools.js` (`autoOpenSetSummary`), `js/shared-domain.js` (`VolleyDomain.timeouts`) |
 | Related specs | UI-COACH (shell, data source), UI-CAPTURE-15 (end of set), SYS-DATA (timeouts key), SYS-JSON (match file), UI-SETLINEUP, UI-REPORTS, DOM-MATCH (set winner), DOM-ROTATION, DOM-STATS, SYS-DESIGN-09 (themes) |
 
 ## 1. Purpose
 
-When a set ends, the coach gets one scrollable card, « Fin de set », that answers four questions in under 30
+When a set ends, the coach gets one scrollable page, « Synthèse », that answers four questions in under 30
 seconds: how did the set go (score, side-out, break point, direct errors, runs), when did it turn (score gap rally by
 rally), who and where (points by cause, targeted receiver, best scorer, rotations, players), and what to change in the
 next set (up to three rule-based leads, always worded « Piste », never as a certainty). Every value is derived from
 the match events; a value the events cannot support is shown as NA, never invented.
 
-During a timeout, the « Temps mort » card is the same card, computed on the set being played from its first rally;
-it also records the timeouts of both teams.
+During a timeout, the same page shows the set being played (« En cours »), computed from its first rally; it also
+records the timeouts of both teams. A drop-down list brings back every moment already reached: each recorded timeout
+(the set as it was at that rally) and each end of set (REQ4: « Temps mort » and « Fin de set » merged).
 
 Visual reference: [card, part 1](../img/set-summary/end_set_card1.jpg),
 [part 2](../img/set-summary/end_set_card2.jpg), [part 3](../img/set-summary/end_set_card3.jpg).
 
 ## 2. Scope
 
-- In scope: automatic opening at the end of a set, the « Fin de set » and « Temps mort » tabs of the Coach View,
+- In scope: automatic opening at the end of a set, the « Synthèse » tab of the Coach View and its list of moments,
   timeout recording, every section of the card, its rules and thresholds, states, colours and layout.
 - Out of scope: the match-level report (UI-REPORTS), export or sharing of the card, a countdown and a run alert suggesting a timeout
   during play, season trends.
@@ -59,8 +60,8 @@ Visual reference: [card, part 1](../img/set-summary/end_set_card1.jpg),
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-SET-SUMMARY-01` | When the point that ends a set is recorded, the capture opens the card on that set, once: the set is remembered in `volleyLive.setSummaryShown.v1` (session) and forgotten while no set is over, so undoing the last point and scoring it again opens the card again. The card then reads the live match, even when the session holds a replay. | Product decision (D1: automatic) |
-| `UI-COACH-SET-SUMMARY-02` | The Coach View shows a « Fin de set » tab as soon as the loaded match has a completed set; it opens the card on the last completed set. Without a completed set the tab is hidden. | Product |
-| `UI-COACH-SET-SUMMARY-03` | Set chips « SET 1 », « SET 2 »… list the completed sets only; the displayed set is filled with the accent colour. Choosing another set re-renders every section and resets the scrubber. | Product |
+| `UI-COACH-SET-SUMMARY-02` | The Coach View shows one « Synthèse » tab (and home card) as soon as there is a moment to show: a set in progress on the live match or a completed set. It opens on the set in progress when there is one, else on the last end of set. A link to the former « timeout » view opens it on the set in progress. | Product; REQ4 |
+| `UI-COACH-SET-SUMMARY-03` | A drop-down list « Moment » (48 px high) lists, in chronological order, for each set: its recorded timeouts in the order taken (« Set 2 · TM nous à 12–16 », « Set 2 · TM A à 15–19 »), then its end (« Set 1 · Fin de set 25–22 ») or, for the set being played on the live match, « Set 2 · En cours 19–21 ». Choosing a moment re-renders every section and resets the scrubber. A timeout moment shows the set up to the rally of that timeout, with the timeouts taken up to it: pill « TEMPS MORT », « Set N · temps mort à a–b · n rallys », no timeout buttons, leads for the restart. | Product; REQ4 |
 | `UI-COACH-SET-SUMMARY-04` | « ‹ Retour » (top left) and « Fermer » close the card: back to the capture screen when the capture opened it (the « SET N TERMINÉ » box is still shown), otherwise back to the Coach View tab that opened it. | Product |
 | `UI-COACH-SET-SUMMARY-05` | When the capture opened the card on the set that just ended and the match is not over, « Set N+1 ▶ » (2/3 of the width, 70 px high) closes the card and opens the set line-up sheet of the next set (UI-SETLINEUP, as « DÉMARRER LE SET N+1 »). After the last set of the match it reads « Rapport de match ▶ » and opens the match report dialog (UI-REPORTS). Otherwise only « Fermer » is shown, full width. | UI-CAPTURE-16 |
 | `UI-COACH-SET-SUMMARY-06` | The card writes nothing in the match, except the timeouts recorded from the timeout card (`-26`): it is a view of the events. | UI-COACH-04 |
@@ -78,7 +79,7 @@ Visual reference: [card, part 1](../img/set-summary/end_set_card1.jpg),
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-SET-SUMMARY-25` | The Coach View shows a « Temps mort » tab on the live match (hidden on a replay or without a match). It opens the same card as « Fin de set » (`-07` to `-24`: same values, rules, thresholds and colours), computed on the current set from its first rally: title « Temps mort. », pill « TEMPS MORT » with a yellow dot, « Set N en cours · n rallys depuis le début du set », « SET EN COURS » while the set is played, no set chips, leads titled « Pistes pour la reprise · pistes, pas certitudes », « Fermer » only, scrubber on the last rally. | Product decision: one card |
+| `UI-COACH-SET-SUMMARY-25` | The moment « En cours » (live match only) shows the same page (`-07` to `-24`: same values, rules, thresholds and colours) computed on the current set from its first rally: pill « SET EN COURS » with a yellow dot, « Set N en cours · n rallys depuis le début du set », « SET EN COURS » while the set is played, the timeout buttons under the list, leads titled « Pistes pour la reprise · pistes, pas certitudes », « Fermer » only, scrubber on the last rally. | Product decision: one page |
 | `UI-COACH-SET-SUMMARY-26` | Under the title, « TM nous n/max » and « TM A n/max » record a timeout of the current set (set, team, rally count, score, time) for the live match; each is disabled once its team reached the maximum (`match.format.timeoutsPerSet`, 2 by default), when the set is over and on a replay. « Annuler le dernier TM » removes the last timeout of the current set. The card updates at once. | FIVB 15.4 |
 | `UI-COACH-SET-SUMMARY-27` | Timeouts are stored in `volleyCapture.timeouts.v1` with the id of their match (SYS-DATA); the timeouts of another match are ignored. | SYS-ARCH-07 |
 | `UI-COACH-SET-SUMMARY-28` | The match file (« Enregistrer le match » JSON, archive of the Match Library) carries the timeouts (`timeouts`, SYS-JSON); the Coach View reads them back from a Capture v1 document. | SYS-JSON |
@@ -87,7 +88,7 @@ Visual reference: [card, part 1](../img/set-summary/end_set_card1.jpg),
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-SET-SUMMARY-11` | Sections, top to bottom, in one column at most 1080 px wide: top bar (« ‹ Retour », VOLLEY LIVE, pill « SET TERMINÉ » with a green dot when the set is won, red when lost); title « Fin de set N. » and « Bilan du set · n rallys · prépare le set N+1 » (« dernier set du match » after the last set); set chips; score banner; four KPI cards; score-gap card; points by cause; « 3 constats du set »; rotations; players; leads; actions; footer. | Reference mockup |
+| `UI-COACH-SET-SUMMARY-11` | Sections, top to bottom, in one column at most 1080 px wide: top bar (« ‹ Retour », VOLLEY LIVE, pill « SET TERMINÉ » with a green dot when the set is won, red when lost); title « Synthèse. » and « Bilan du set · n rallys · prépare le set N+1 » (« dernier set du match » after the last set); the « Moment » list; score banner; four KPI cards; score-gap card; points by cause; « 3 constats du set »; rotations; players; leads; actions; footer. | Reference mockup |
 | `UI-COACH-SET-SUMMARY-12` | The score banner shows « Nous » and our score in the accent colour, « – », the black « A » badge and the score of A, « SET n · SETS a–b » (sets after this set), the timeouts (`-09`) and « SET GAGNÉ » (green) or « SET PERDU » (red). | Product |
 | `UI-COACH-SET-SUMMARY-13` | KPI cards Side-out (« n/d quand A sert »), Break point (« n/d quand on sert »), Fautes directes (« n / points of A », « p % des points perdus ») and Série max (« +n / –m », « nous / A »), each with a status dot (green strong, yellow watch, red critical, grey neutral, `-10`). Under the minimum sample the value is « NA » in grey and the sub-line keeps the raw fraction. | DOM-STATS-07 |
 | `UI-COACH-SET-SUMMARY-14` | « Écart de score » (chip « RALLY PAR RALLY ») draws the gap rally by rally in an SVG (`viewBox 0 0 640 214`): range ±M with M = max(6, largest lead, largest deficit) rounded up to an even number, grid at ±M, ±M/2 and 0, a label every 10th rally with the score at that rally; area above 0 green and below 0 red (gradients), white curve; runs of A of 3 or more and of ours of 4 or more get a 5 % white band, a cap in the team colour and a label (« A 3–0 » red, « 4–0 » green) that never tint the areas; a cursor line and dot at the scrubber position. | Reference mockup |
@@ -106,7 +107,7 @@ Visual reference: [card, part 1](../img/set-summary/end_set_card1.jpg),
 
 | Situation | Behaviour |
 |---|---|
-| No completed set | The « Fin de set » tab is hidden; if the view is reached anyway it shows « Aucun set terminé ». |
+| No moment (replay without a completed set, no match) | The « Synthèse » tab is hidden; if the view is reached anyway it shows « Aucun set terminé ». |
 | No match loaded | The tab is hidden; the Coach View shows its empty state (UI-COACH-15). |
 | Receiver not recorded on a rally served by A | The rally counts for the score and side-out, not for the receptions; « Qui est ciblé » counts recorded receptions only. |
 | Fewer than 5 recorded receptions | « Qui est ciblé » shows NA; lead (3) does not fire. |
@@ -166,7 +167,7 @@ moves; reduced motion is honoured. Texts: `summary.*` keys, plus `coach.momentum
 | `UI-COACH-SET-SUMMARY-21`, `-22` | `tests/unit/set-summary.test.js` « players table, suggestions and integrity match the fixtures »; `tests/coach/test_set_summary.py::test_card_content_colours_scrubber_set_switch_and_integrity` |
 | `UI-COACH-SET-SUMMARY-23` | `tests/coach/test_set_summary.py::test_card_content_colours_scrubber_set_switch_and_integrity`; themes: manual, open the card in Carbone and Clair |
 | `UI-COACH-SET-SUMMARY-24` | `tests/coach/test_set_summary.py::test_card_has_no_horizontal_scroll_from_320_px_to_ipad` |
-| `UI-COACH-SET-SUMMARY-25` to `-28` | `tests/coach/test_set_summary.py::test_timeout_card_is_the_set_card_on_the_current_set_and_records_timeouts`, `::test_timeout_tab_is_hidden_on_a_replay`; `-28` reading a file back: manual, save the match JSON after a timeout, load it with « Charger JSON » and check « TM : … » on the end-of-set card |
+| `UI-COACH-SET-SUMMARY-25` to `-28` | `tests/coach/test_set_summary.py::test_timeout_card_is_the_set_card_on_the_current_set_and_records_timeouts`, `::test_one_synthese_tab_and_the_former_timeout_link_opens_it`; `-28` reading a file back: manual, save the match JSON after a timeout, load it with « Charger JSON » and check « TM : … » on the end-of-set card |
 
 The fixtures of `tests/unit/set-summary.test.js` are the two demonstration sets of the original working spec
 (21–25 and 25–21, 46 rallies each, invented players): every expected value of that spec is reproduced.
@@ -177,3 +178,4 @@ The fixtures of `tests/unit/set-summary.test.js` are the two demonstration sets 
 |---|---|---|
 | 1.0 | 2026-11-29 | First version; replaces the working spec `TO_DO/VolleyLive_End_of_Set_Summary_Spec.md` (archived in `docs/archive/superseded-specs/`). Decisions: D1 automatic opening; D2 rotations kept on the card; D3 columns hidden on phones; D4 a block of A is not our error; D5 thresholds in `CONFIG`. Differences from the working spec: errors other than attack, serve and reception count as « Autres » direct errors and points of A without action as « Non détaillés »; timeouts are shown as not recorded; role bubbles use the shared role palette. |
 | 1.1 | 2026-11-29 | Adds the timeout card (`-25` to `-28`): the same card on the set being played, with timeout recording; replaces the working spec `TO_DO/Timeout_Card.md` (archived in `docs/archive/superseded-specs/`). `-09`: timeouts are recorded now. Not taken from the working spec: countdown, run alert and suggestion banner, one lead per block, window of the last N rallies, gamepad command. |
+| 1.2 | 2026-12-01 | « Temps mort » and « Fin de set » merged into one page « Synthèse » with a drop-down list of moments: past timeouts (the set up to that rally), ends of set, the set in progress (`-02`, `-03`, `-11`, `-25`). Change request REQ4 (`TO_DO/VolleyLive_Change_Requests.md`). |

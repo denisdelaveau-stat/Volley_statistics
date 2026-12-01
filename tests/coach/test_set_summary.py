@@ -1,4 +1,4 @@
-"""Coach View « Fin de set » (UI-COACH-SET-SUMMARY): automatic opening at the end of a set, navigation, colours,
+"""Coach View « Synthèse » (UI-COACH-SET-SUMMARY, « Temps mort » and « Fin de set » merged by REQ4): automatic opening at the end of a set, navigation, colours,
 scrubber, set switch, integrity footer and layout without horizontal scroll."""
 import json
 
@@ -57,7 +57,8 @@ def test_card_opens_once_at_the_end_of_a_set_on_the_live_match(browser):
     assert hidden(page)
     score_last_point(page)
     assert not hidden(page)
-    assert page.locator(".ss-view .coach-title").inner_text() == "Fin de set 2."
+    assert page.locator(".ss-view .coach-title").inner_text() == "Synthèse."
+    assert page.locator("[data-summary-moment]").input_value() == "2:end"
     # The live match wins over the replay held by the session.
     assert page.locator(".ss-banner").inner_text().split("\n")[:2] == ["Nous", "21"]
     assert page.locator(".ss-pill").inner_text() == "SET TERMINÉ"
@@ -89,9 +90,10 @@ def test_card_content_colours_scrubber_set_switch_and_integrity(browser):
     assert tab.is_visible()
     tab.click()
     page.wait_for_timeout(100)
-    # Completed sets only; the last one is shown.
-    assert page.locator("[data-summary-set]").all_inner_texts() == ["SET 1", "SET 2"]
-    assert page.locator("[data-summary-set].active").inner_text() == "SET 2"
+    # A replay: the ends of set only (no timeout recorded, no set in progress), the last one is shown.
+    options = page.locator("[data-summary-moment] option").all_inner_texts()
+    assert options == ["Set 1 · Fin de set 25–22", "Set 2 · Fin de set 21–25"]
+    assert page.locator("[data-summary-moment]").input_value() == "2:end"
     assert page.locator(".ss-kpi").count() == 4
     # Points for us are green, points for A are red, on every bar, dot and counter.
     colours = page.evaluate(
@@ -115,10 +117,11 @@ def test_card_content_colours_scrubber_set_switch_and_integrity(browser):
     assert detail.inner_text() == "Début du set · 0–0"
     page.locator("[data-summary-scrub]").fill("1")
     assert detail.inner_text().startswith("Rally 1 · ")
-    # Switching set re-renders and resets the scrubber.
-    page.locator('[data-summary-set="1"]').click()
+    # Choosing another moment re-renders and resets the scrubber.
+    page.locator("[data-summary-moment]").select_option("1:end")
     page.wait_for_timeout(100)
-    assert page.locator(".ss-view .coach-title").inner_text() == "Fin de set 1."
+    assert page.locator(".ss-view .coach-title").inner_text() == "Synthèse."
+    assert page.locator("[data-summary-moment]").input_value() == "1:end"
     rallies = int(page.locator("[data-summary-scrub]").get_attribute("max"))
     assert page.locator("[data-summary-scrub]").input_value() == str(rallies)
     footer = page.locator(".ss-footer").inner_text()
@@ -161,8 +164,9 @@ def test_set_summary_tab_is_hidden_without_a_completed_set(browser):
 
 
 def test_timeout_card_is_the_set_card_on_the_current_set_and_records_timeouts(browser):
-    """« Temps mort »: the same card on the set being played; TM nous / TM A record timeouts (two per set), the last one
-    can be undone, and the end-of-set card then shows the counts and the marks."""
+    """« Synthèse » on the set being played (« En cours »): TM nous / TM A record timeouts (two per set), the last one
+    can be undone; each timeout becomes a moment of the drop-down list, shown as the set was at that rally; the end of
+    set then shows the counts and the marks."""
     set2 = [i for i, e in enumerate(V1["events"]) if e["set"] == 2]
     cut = set2[0] + 12
     page = browser.new_page(viewport={"width": 1180, "height": 820})
@@ -180,12 +184,12 @@ def test_timeout_card_is_the_set_card_on_the_current_set_and_records_timeouts(br
     page.wait_for_timeout(200)
     page.evaluate("window.VolleyCoach.open()")
     page.wait_for_timeout(100)
-    page.locator('[data-coach-tab="timeout"]').click()
+    page.locator('[data-coach-tab="set-summary"]').click()
     page.wait_for_timeout(100)
-    assert page.locator(".ss-view .coach-title").inner_text() == "Temps mort."
+    assert page.locator(".ss-view .coach-title").inner_text() == "Synthèse."
     assert page.locator(".coach-subtitle").first.inner_text().startswith("Set 2 en cours · ")
     assert "SET EN COURS" in page.locator(".ss-result").inner_text()
-    assert page.locator("[data-summary-set]").count() == 0
+    assert page.locator("[data-summary-moment]").input_value() == "2:now"
     assert "TM : non saisis" in page.locator(".ss-meta").inner_text()
     us = page.locator('[data-timeout-record="US"]')
     opp = page.locator('[data-timeout-record="OPP"]')
@@ -198,6 +202,18 @@ def test_timeout_card_is_the_set_card_on_the_current_set_and_records_timeouts(br
     assert "TM : NOUS 2/2 · A 1/2" in page.locator(".ss-meta").inner_text()
     page.locator("[data-timeout-undo]").click()
     assert "TM : NOUS 1/2 · A 1/2" in page.locator(".ss-meta").inner_text()
+    # The recorded timeouts are moments of the list; the first one shows the set as it was at that rally, read-only.
+    options = page.locator("[data-summary-moment] option").all_inner_texts()
+    assert options[0] == "Set 1 · Fin de set 25–22" and options[-1].startswith("Set 2 · En cours ")
+    assert options[1].startswith("Set 2 · TM nous à ") and options[2].startswith("Set 2 · TM A à ")
+    page.locator("[data-summary-moment]").select_option("2:t0")
+    page.wait_for_timeout(100)
+    assert page.locator(".ss-pill").inner_text() == "TEMPS MORT"
+    assert page.locator(".coach-subtitle").first.inner_text().startswith("Set 2 · temps mort à ")
+    assert page.locator("[data-timeout-record]").count() == 0
+    assert "TM : NOUS 1/2 · A 0/2" in page.locator(".ss-meta").inner_text()
+    page.locator("[data-summary-moment]").select_option("2:now")
+    page.wait_for_timeout(100)
     stored = page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.timeouts.v1'))")
     assert stored["matchId"] == V1["match"]["id"]
     assert [(x["set"], x["team"]) for x in stored["timeouts"]] == [(2, "US"), (2, "OPP")]
@@ -212,7 +228,8 @@ def test_timeout_card_is_the_set_card_on_the_current_set_and_records_timeouts(br
     for e in V1["events"][cut:]:
         page.evaluate("([p, a, r]) => window.VolleyCapture.commit(p, a, r)", [e["player"], e["action"], e["result"]])
     page.wait_for_timeout(300)
-    assert page.locator(".ss-view .coach-title").inner_text() == "Fin de set 2."
+    assert page.locator(".ss-view .coach-title").inner_text() == "Synthèse."
+    assert page.locator("[data-summary-moment]").input_value() == "2:end"
     assert "TM : NOUS 1/2 · A 1/2" in page.locator(".ss-meta").inner_text()
     assert page.locator(".ss-timeout").count() == 2
     assert page.locator("[data-ss-detail]").inner_text().startswith("Rally 12 · ")
@@ -220,9 +237,13 @@ def test_timeout_card_is_the_set_card_on_the_current_set_and_records_timeouts(br
     page.close()
 
 
-def test_timeout_tab_is_hidden_on_a_replay(browser):
+def test_one_synthese_tab_and_the_former_timeout_link_opens_it(browser):
     page, errors = open_replay(browser, {"width": 1180, "height": 820})
-    assert not page.locator('[data-coach-tab="timeout"]').is_visible()
-    assert page.locator('[data-coach-tab="set-summary"]').is_visible()
+    assert page.locator('[data-coach-tab="timeout"]').count() == 0
+    assert page.locator('[data-coach-tab="set-summary"]').inner_text() == "Synthèse"
+    page.evaluate("window.VolleyCoach.open('timeout')")
+    page.wait_for_timeout(100)
+    assert page.locator(".ss-view .coach-title").inner_text() == "Synthèse."
+    assert page.locator("[data-summary-moment]").input_value() == "2:end"
     assert errors == []
     page.close()

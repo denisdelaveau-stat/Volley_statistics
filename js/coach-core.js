@@ -25,6 +25,7 @@
     // End-of-set summary: displayed set, scrubber position, where « Fermer » returns ('capture' or a Coach View tab),
     // and whether the live match is forced over a session replay.
     summarySet: null,
+    summaryMoment: null,
     summaryCursor: null,
     summaryOrigin: 'overview',
     forceLive: false,

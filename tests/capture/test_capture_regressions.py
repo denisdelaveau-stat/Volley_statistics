@@ -33,7 +33,8 @@ def _locked(page):
 
 def _close_set_summary(page):
     page.wait_for_function("!document.getElementById('coachScreen').hidden")
-    assert page.inner_text(".ss-view .coach-title") == "Fin de set 1."
+    assert page.inner_text(".ss-view .coach-title") == "Synthèse."
+    assert page.locator("[data-summary-moment]").input_value() == "1:end"
     page.click(".ss-actions [data-summary-close]")
     assert page.locator("#coachScreen").is_hidden()
 
