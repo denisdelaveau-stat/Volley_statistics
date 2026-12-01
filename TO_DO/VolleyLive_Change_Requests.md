@@ -157,6 +157,8 @@ A view where all the players and all the rallies are seen together.
 - Reception and defence showed a red down arrow: each panel shows the trend of its own skill.
 - « 5 derniers »: « neutre » (continue) blue and point green for every skill, in every theme.
 - Nuit: the area under the curve showed black on the iPad.
+- Player card: the alert zone of an orange value is orange, « Difficulté » is red, « Bon » is green only with
+  enough sample; the attack status follows the NAIA limits of the position.
 
 ### Decisions taken in the implementation (to validate)
 - Capture results map to grades: ✓ = 3, O = 2 (« réception moyenne »), ✕ = 0; a recorded 0–3 grade wins.

@@ -50,6 +50,8 @@ player; PLAYER FOCUS details one player skill by skill.
 | `UI-COACH-LIVE-13` | The curve of a panel plots the same measure as its value (perfect reception %, controlled defence %; attack and block efficiency) and (line, points, area) takes the colour of its value, never the skill identity colour; the block curve is the secondary block efficiency (DOM-THRESHOLDS-13). The area is the colour at 20 % fill-opacity, not color-mix(), so it never turns black on Safari. | REQ6 |
 | `UI-COACH-LIVE-14` | Each panel's trend arrow is the trend of its own skill (its last 5 contacts against the 5 before, ±10 points), not the trend of the player's main skill. | REQ6 |
 | `UI-COACH-LIVE-15` | In « 5 derniers », a « neutre » (continue, −) is blue for every skill — an average reception, a dig of poor quality — and a point (✓) green, in every theme (deeper blue on Clair and Intense); the legend reads « ● Bon » green, « ● Neutre » blue, « ● Erreur » red. | REQ6, coach decision |
+| `UI-COACH-LIVE-16` | In PLAYER FOCUS the player card border, the status pill and the alert zone take the status colour (green « Bon », orange « À surveiller », red « Difficulté »); the tinted backgrounds are a colour layer with opacity, not color-mix(). « Bon » is green only with 5 or more actions of the main skill; below, the card and the pill stay grey. | REQ6 |
+| `UI-COACH-LIVE-17` | The player status uses, for an attacker (main skill attack), the attack efficiency limits of his position (DOM-THRESHOLDS-05): « Difficulté » below the orange limit, « À surveiller » below the green limit; the other rules of `-04` are unchanged. | REQ6 |
 | `UI-COACH-LIVE-12` | Product names (LIVE COURT, PLAYER FOCUS), statistic codes and HOME / AWAY stay in English in both languages. | SYS-I18N-08 |
 
 ## 5. States, errors and edge cases
@@ -84,6 +86,7 @@ colour only. Texts: `coach.live.*` keys.
 | `UI-COACH-LIVE-10` | `tests/coach/test_live_court.py::test_v2_fixture_derived_pos_good_trend_last_five_and_curves`, `::test_player_focus_panels_show_value_colour_counts_curve_and_trend`, `::test_naia_men_thresholds_by_position`; `tests/coach/test_coach_consistency.py::test_player_focus_colours_values_by_status_not_by_skill` |
 | `UI-COACH-LIVE-13`, `-14` | `tests/coach/test_live_court.py::test_player_focus_panels_show_value_colour_counts_curve_and_trend`; black area on Safari: manual on the iPad (Nuit theme) |
 | `UI-COACH-LIVE-15` | `tests/coach/test_live_court.py::test_player_focus_continue_colour_by_skill` |
+| `UI-COACH-LIVE-16`, `-17` | `tests/coach/test_live_court.py::test_player_card_status_colours_and_sample`; Safari rendering: manual on the iPad |
 | `UI-COACH-LIVE-11` | `tests/coach/test_live_court.py::test_capture_v1_without_intermediate_contacts_uses_na_curves` |
 | `UI-COACH-LIVE-12` | `tests/coach/test_live_court.py::test_good_watch_difficulty_and_alert_strips` (English module); manual check in French |
 
@@ -94,4 +97,4 @@ colour only. Texts: `coach.live.*` keys.
 | 1.0 | 2026-11-28 | First version; replaces the LIVE COURT part of `docs/VolleyLive_Coach_View_Specification.md`. |
 | 1.1 | 2026-11-28 | PLAYER FOCUS values coloured by status, signed efficiencies, trend colour by direction (-10); the full-screen header fits iPhone landscape. |
 | 1.2 | 2026-11-28 | Coach View targets iPad: LIVE COURT and PLAYER FOCUS fit the screen in portrait and landscape with 44 px buttons; the rotate screen only on phones held in portrait and re-rendered on rotation; SO/BP unsigned (-01, -02). |
-| 1.3 | 2026-12-01 | PLAYER FOCUS (REQ6): values coloured by position with the NAIA MEN — DEFAULT preset (DOM-THRESHOLDS) and their raw counts line (`-10`); curve coloured by value, no black area on Safari (`-13`); trend per skill (`-14`); « neutre » blue and point green for every skill (`-15`). |
+| 1.3 | 2026-12-01 | PLAYER FOCUS (REQ6): values coloured by position with the NAIA MEN — DEFAULT preset (DOM-THRESHOLDS) and their raw counts line (`-10`); curve coloured by value, no black area on Safari (`-13`); trend per skill (`-14`); « neutre » blue and point green for every skill (`-15`); status card, pill and alert in the status colour, « Bon » green only with enough sample (`-16`); attack status by position (`-17`). |

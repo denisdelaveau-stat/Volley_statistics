@@ -133,18 +133,23 @@
     var d = (cfg().status || {}).difficulty || {},
       w = (cfg().status || {}).watch || {},
       minimum = cfg().minimumSample || 3,
-      statusName = 'good';
+      statusName = 'good',
+      // Attack efficiency limits of the player's position (DOM-THRESHOLDS, NAIA MEN — DEFAULT), so the status and its
+      // alert agree with the colour of the ATTAQUE panel (REQ6); other skills keep the generic limits.
+      naia = main === 'attack' ? ((cfg().performanceThresholds || {}).attack || {})[normalizedRole(p.position)] : null,
+      difficultyEff = naia ? naia[1] : d.efficiencyBelow || 15,
+      watchEff = naia ? naia[0] : w.efficiencyBelow || 30;
     if (mainEvents.length >= minimum) {
       if (
         errorStreak >= (d.errorStreak || 3) ||
-        (mainEvents.length >= (d.efficiencyMinimumAttempts || 6) && eff != null && eff < (d.efficiencyBelow || 15)) ||
+        (mainEvents.length >= (d.efficiencyMinimumAttempts || 6) && eff != null && eff < difficultyEff) ||
         (errorEvents.length >= (d.errors || 4) && eff != null && eff < (d.errorsEfficiencyBelow || 25)) ||
         drop >= (d.rollingDrop || 30)
       )
         statusName = 'difficulty';
       else if (
         errorStreak >= (w.errorStreak || 2) ||
-        (mainEvents.length >= (w.efficiencyMinimumAttempts || 5) && eff != null && eff < (w.efficiencyBelow || 30)) ||
+        (mainEvents.length >= (w.efficiencyMinimumAttempts || 5) && eff != null && eff < watchEff) ||
         (main === 'reception' &&
           rolling.length &&
           Math.round(
@@ -158,8 +163,7 @@
       )
         statusName = 'watch';
     }
-    if (statusName !== 'good' && lastTwoPositive && rollingEff != null && rollingEff >= (w.efficiencyBelow || 30))
-      statusName = 'good';
+    if (statusName !== 'good' && lastTwoPositive && rollingEff != null && rollingEff >= watchEff) statusName = 'good';
     var previous = mainEvents.slice(-(windowSize * 2), -windowSize),
       previousEff = skillEfficiency(main, previous),
       trend = 'stable',
@@ -1033,6 +1037,12 @@
         return (+e.set || 1) === setNo;
       }),
       s = livePlayerStats(p, events, rallies),
+      // « Bon » is green only with enough actions of the main skill (DOM-THRESHOLDS sample: 5 or more); below, the
+      // card and the pill stay grey (REQ6). « À surveiller » and « Difficulté » keep their colour.
+      enough =
+        (s.skills[s.mainSkill] || []).length >
+        (((cfg().performanceThresholds || {}).sample || {}).insufficientMaximum || 4),
+      shownStatus = s.status === 'good' && !enough ? 'neutral' : s.status,
       cur = currentState(C.data.match, C.data.rallies, setNo),
       position = 0;
     POS.some(function (z) {
@@ -1056,7 +1066,7 @@
       '</strong><button type="button" data-focus-next aria-label="' +
       esc(t('coach.live.nextPlayer')) +
       '">›</button></div></div><div class="focus-body"><aside><article class="focus-player-card status-' +
-      s.status +
+      shownStatus +
       '"><span class="focus-trend">' +
       trendSymbol(s.trend) +
       '</span><strong>#' +
@@ -1067,7 +1077,9 @@
       roleChip(p) +
       ' <span>' +
       esc(t('coach.zone', { zone: position || 'NA' })) +
-      '</span></div><div class="focus-status">' +
+      '</span></div><div class="focus-status"' +
+      (shownStatus !== s.status ? ' title="' + esc(t('coach.live.sampleInsufficient')) + '"' : '') +
+      '>' +
       liveStatusLabel(s.status) +
       '</div>' +
       (s.alert ? '<div class="focus-alert">⚠ <span>' + esc(s.alert) + '</span></div>' : '') +
