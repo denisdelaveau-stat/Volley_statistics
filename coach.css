@@ -1828,8 +1828,12 @@
   background: linear-gradient(145deg, var(--cv-surface, #071f3b), var(--cv-bg, #06152c));
   box-shadow: inset 0 0 24px rgba(0, 151, 220, 0.04);
 }
-.focus-player-card {
+/* Neutral grey only when the card has no status; a status class gives its colour (REQ6: the grey used to override
+   « À surveiller » and « Difficulté »). */
+.focus-player-card:not(.status-good, .status-watch, .status-difficulty) {
   --status: #728093;
+}
+.focus-player-card {
   position: relative;
   min-height: 272px;
   padding: 20px 18px 12px;
@@ -1851,14 +1855,33 @@
   gap: 10px;
   color: var(--cv-muted, #9fc4d9);
 }
+/* Status pill and alert zone in the status colour (green Bon, orange À surveiller, red Difficulté). The tinted
+   background is a layer of the colour with opacity, not color-mix(), which Safari on the iPad did not render. */
+.focus-status,
+.focus-alert {
+  position: relative;
+  isolation: isolate;
+}
+.focus-status::before,
+.focus-alert::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--status);
+}
 .focus-status {
   width: max-content;
   margin: 12px 0 8px;
   padding: 4px 18px;
   border: 1px solid var(--status);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--status) 16%, transparent);
   color: var(--status);
+  font-weight: 850;
+}
+.focus-status::before {
+  opacity: 0.18;
 }
 .focus-alert {
   display: flex;
@@ -1868,8 +1891,10 @@
   padding: 6px 10px;
   border: 1px solid var(--status);
   border-radius: 6px;
-  background: color-mix(in srgb, var(--status) 13%, transparent);
   font-weight: 850;
+}
+.focus-alert::before {
+  opacity: 0.3;
 }
 .focus-alert:first-letter {
   color: var(--status);

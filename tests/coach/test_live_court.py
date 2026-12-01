@@ -208,6 +208,36 @@ def test_player_focus_continue_colour_by_skill(browser):
     page.close()
 
 
+def test_player_card_status_colours_and_sample(browser):
+    """REQ6: the player card, its status pill and its alert zone take the status colour (orange « À surveiller », red
+    « Difficulté », drawn without color-mix()); the attack status uses the NAIA limits of the position; « Bon » is
+    green only with 5 or more actions of the main skill, grey below."""
+    fixture = copy.deepcopy(V2_FIXTURE)
+    fixture["match"]["currentSetNumber"] = 1
+    page, errors = _open_with_raw(browser, fixture)
+    page.locator('[data-live-player="15"]').click()  # OH, attack 17 % on 12 attacks: below 17.5 → Difficulté
+    card = page.locator(".focus-player-card")
+    assert "status-difficulty" in card.get_attribute("class")
+    red = page.locator(".player-focus-view").evaluate("e => getComputedStyle(e).getPropertyValue('--live-bad').trim()")
+    pill = page.locator(".focus-status")
+    assert pill.inner_text() == "Difficulty"  # English module (UI_LANGUAGE)
+    to_rgb = "c => { const s = document.createElement('span'); s.style.color = c; document.body.appendChild(s); const v = getComputedStyle(s).color; s.remove(); return v; }"
+    assert pill.evaluate("e => getComputedStyle(e).color") == page.evaluate(to_rgb, red)
+    for zone in (".focus-status", ".focus-alert"):
+        layer = page.locator(zone).evaluate("e => [getComputedStyle(e, '::before').backgroundColor, getComputedStyle(e, '::before').opacity]")
+        assert layer[0] == page.evaluate(to_rgb, red) and 0 < float(layer[1]) < 1, (zone, layer)
+    assert not errors
+    page.close()
+    # A player with « Bon » on fewer than 5 actions of his main skill stays grey: Louca #14 on the reference match,
+    # 3 attacks, all kills.
+    page, errors = _open_with_raw(browser, V1_REFERENCE)
+    page.locator('[data-live-player="14"]').click()
+    assert page.locator(".focus-status").inner_text() == "Good"
+    assert "status-neutral" in page.locator(".focus-player-card").get_attribute("class")
+    assert not errors
+    page.close()
+
+
 PERF = (
     "([skill, role, results]) => window.VolleyCoachParts.performance(skill, {number: 99, position: role},"
     " results.map(r => (typeof r === 'number' ? {action: skill, player: 99, grade: String(r)} : {action: skill, player: 99, result: r})))"
