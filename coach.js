@@ -222,12 +222,21 @@
     var b = e.target.closest('button,[data-player]');
     if (!b) return;
     // « Rallye Matrix »: set and order buttons (UI-COACH-MATRIX).
-    if (b.dataset.matrixSet || b.dataset.matrixOrder) {
+    if (b.dataset.matrixSet || b.dataset.matrixOrder || b.dataset.matrixRole) {
       if (b.dataset.matrixSet) C.matrixSet = +b.dataset.matrixSet;
       if (b.dataset.matrixOrder) C.matrixOrder = b.dataset.matrixOrder;
+      if (b.dataset.matrixRole) {
+        // A new position resets the player filter to « Tous les joueurs ».
+        C.matrixRole = b.dataset.matrixRole;
+        C.matrixPlayer = '';
+      }
       render();
       var again = content.querySelector(
-        b.dataset.matrixSet ? '[data-matrix-set="' + C.matrixSet + '"]' : '[data-matrix-order="' + C.matrixOrder + '"]'
+        b.dataset.matrixSet
+          ? '[data-matrix-set="' + C.matrixSet + '"]'
+          : b.dataset.matrixRole
+            ? '[data-matrix-role="' + C.matrixRole + '"]'
+            : '[data-matrix-order="' + C.matrixOrder + '"]'
       );
       if (again) again.focus();
       return;
@@ -517,10 +526,12 @@
   });
   // « Synthèse »: the drop-down list of moments (past timeouts, ends of set, set in progress), REQ4.
   content.addEventListener('change', function (e) {
-    if (e.target.matches && e.target.matches('[data-matrix-window]')) {
-      C.matrixWindow = e.target.value;
+    if (e.target.matches && e.target.matches('[data-matrix-window], [data-matrix-player]')) {
+      var which = e.target.matches('[data-matrix-window]') ? '[data-matrix-window]' : '[data-matrix-player]';
+      if (which === '[data-matrix-window]') C.matrixWindow = e.target.value;
+      else C.matrixPlayer = e.target.value;
       render();
-      var windowSelect = content.querySelector('[data-matrix-window]');
+      var windowSelect = content.querySelector(which);
       if (windowSelect) windowSelect.focus();
       return;
     }

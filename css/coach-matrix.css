@@ -73,8 +73,11 @@ html[data-tone='light'] .mx-window select {
   padding: 0;
   text-align: center;
 }
+/* Every rally column has the width of a cell, whatever the score: the score is on two lines (ours above). */
 .mx-rally {
+  width: 30px;
   min-width: 30px;
+  max-width: 30px;
   padding: 2px 0 4px;
   border-bottom: 3px solid var(--coach-green);
   font-size: 11px;
@@ -99,8 +102,14 @@ html[data-tone='light'] .mx-window select {
   display: block;
   font-size: 11px;
   font-weight: 700;
+  line-height: 1.05;
   color: var(--coach-muted);
-  white-space: nowrap;
+}
+.mx-rally small span {
+  display: block;
+}
+.mx-rally small span:first-child {
+  color: var(--coach-text);
 }
 .mx-player-head,
 .mx-player {
