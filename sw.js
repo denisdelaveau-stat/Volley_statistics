@@ -1,11 +1,19 @@
 /* Volley Live Capture v1.28.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-live-capture-v1.28.0-b198';
+var CACHE = 'volley-live-capture-v1.28.0-b199';
 var ASSETS = [
   './',
   'index.html',
   'manifest.webmanifest',
   'images/home/home-night.jpg',
+  'images/coach-home/overview.jpg',
+  'images/coach-home/insights.jpg',
+  'images/coach-home/live-court.jpg',
+  'images/coach-home/rotations.jpg',
+  'images/coach-home/players.jpg',
+  'images/coach-home/attack.jpg',
+  'images/coach-home/timeout.jpg',
+  'images/coach-home/set-summary.jpg',
   'runtime-input.css',
   'runtime-input.js',
   'js/gamepad-input.js',
