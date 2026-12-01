@@ -122,6 +122,7 @@ A view where all the players and all the rallies are seen together.
 - A tap on a cell opens a pop-up: player, rally, what the player did, and his points scored, faults and balls
   touched on the visible rallies.
 - Final colours: the cells take the vivid colour (green, red, blue, grey) and the row band is white in every case.
+- The legend fits one line in iPad landscape (short labels).
 
 ### Acceptance
 - `tests/coach/test_matrix.py`; card and tab: `tests/coach/test_coach_home.py`.

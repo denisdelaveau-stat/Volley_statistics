@@ -44,6 +44,7 @@ Change request REQ5.
 | `UI-COACH-MATRIX-09` | Filters: position buttons « Tous », S, OH, MB, OPP, L (as on « Joueurs ») and a « Joueur » list (« Tous les joueurs », then the players of the chosen position by jersey number) limit the rows shown; the ranking of the rows is kept; a new position resets the player to « Tous les joueurs ». | REQ5 |
 | `UI-COACH-MATRIX-10` | The five states of the legend are toggles (40 px high, accent outline when on): with one or more chosen, only the cells of those states keep their colour and band, the others turn neutral (outline only); with none chosen, every cell is coloured. Rows and columns are unchanged. | REQ5 |
 | `UI-COACH-MATRIX-11` | A tap on a cell opens a pop-up: the player (bubble, name, position), « Rallye n · Pn · score », the state of the cell and the row, the actions of the player in that rally, and the player's totals on the visible rallies: points scored, faults, balls touched. « ✕ », the backdrop or Escape close it; the focus goes back to the cell. | REQ5 |
+| `UI-COACH-MATRIX-12` | The legend fits one line in iPad landscape with short labels: « Point », « Faute », « Touché », « Pas touché », « Hors terrain », « Avant », « Arrière », « 1 2 3 : ordre des touches »; the pop-up keeps the full names. | REQ5 |
 | `UI-COACH-MATRIX-08` | The table scrolls sideways inside its own box with the player column kept visible; the page never scrolls sideways (iPad landscape and portrait); cells are 30 px. | SYS-DESIGN-05 |
 
 ## 5. States, errors and edge cases
