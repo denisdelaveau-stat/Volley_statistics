@@ -1839,15 +1839,22 @@
   padding: 20px 18px 12px;
   border: 3px solid var(--status);
 }
+/* Number and name compact; the name always on one line (cut with « … » if a name is very long) (REQ6). The number
+   line leaves room for the trend circle. */
 .focus-player-card > strong {
   display: block;
-  font-size: 34px;
+  padding-right: 56px;
+  font-size: 26px;
+  line-height: 1.1;
 }
 .focus-player-card > b {
   display: block;
-  font-size: 34px;
-  line-height: 1;
-  margin: 4px 60px 8px 0;
+  overflow: hidden;
+  margin: 2px 0 8px;
+  font-size: 22px;
+  line-height: 1.15;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .focus-player-card > div:nth-of-type(1) {
   display: flex;
@@ -2256,7 +2263,7 @@ html[data-tone='light'] .focus-legend .neutral {
     min-height: 250px;
   }
   .focus-player-card > b {
-    font-size: 28px;
+    font-size: 20px;
   }
   .focus-skill-summary {
     grid-template-columns: 78px 38px 1fr;
