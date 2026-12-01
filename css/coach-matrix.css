@@ -124,10 +124,6 @@ html[data-tone='light'] .mx-window select {
   font-weight: 900;
   color: var(--coach-cyan);
 }
-.mx-rally b {
-  display: block;
-  font-size: 12px;
-}
 .mx-rally small {
   display: block;
   font-size: 11px;
