@@ -217,6 +217,11 @@ def test_player_card_status_colours_and_sample(browser):
     page, errors = _open_with_raw(browser, fixture)
     page.locator('[data-live-player="15"]').click()  # OH, attack 17 % on 12 attacks: below 17.5 → Difficulté
     card = page.locator(".focus-player-card")
+    # Compact number and name; the name always on one line.
+    name = page.locator(".focus-player-card > b").evaluate(
+        "e => [e.getBoundingClientRect().height, parseFloat(getComputedStyle(e).fontSize), getComputedStyle(e).whiteSpace]"
+    )
+    assert name[0] < name[1] * 1.5 and name[2] == "nowrap", name
     assert "status-difficulty" in card.get_attribute("class")
     red = page.locator(".player-focus-view").evaluate("e => getComputedStyle(e).getPropertyValue('--live-bad').trim()")
     pill = page.locator(".focus-status")
