@@ -119,6 +119,8 @@ A view where all the players and all the rallies are seen together.
 - Filters: one position (Tous, S, OH, MB, OPP, L) and / or one player.
 - Status highlight: the states of the legend are toggles; only the chosen states keep their colour.
 - No rally number above the columns (rotation and score only).
+- A tap on a cell opens a pop-up: player, rally, what the player did, and his points scored, faults and balls
+  touched on the visible rallies.
 
 ### Acceptance
 - `tests/coach/test_matrix.py`; card and tab: `tests/coach/test_coach_home.py`.

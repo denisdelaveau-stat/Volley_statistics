@@ -333,7 +333,7 @@
         .join('') +
       '</tr>';
     var body = m.rows
-      .map(function (row) {
+      .map(function (row, r) {
         var p = row.player,
           role = P.normalizedRole(p.position);
         return (
@@ -351,10 +351,14 @@
           row.cells
             .map(function (s, i) {
               return (
-                '<td><i class="mx-cell s-' +
+                '<td><button type="button" class="mx-cell s-' +
                 s +
                 (row.rows[i] ? ' row-' + row.rows[i].toLowerCase() : '') +
                 (dimmed(s) ? ' dim' : '') +
+                '" data-matrix-cell="' +
+                r +
+                ':' +
+                i +
                 '" title="' +
                 esc(
                   t('matrix.cellTitle', { rally: m.visible[i].number, state: t(STATES[s].key) }) +
@@ -362,7 +366,7 @@
                 ) +
                 '">' +
                 row.orders[i] +
-                '</i></td>'
+                '</button></td>'
               );
             })
             .join('') +
@@ -381,8 +385,76 @@
     );
   }
 
+  // Pop-up of a cell (REQ5): the player and the rally, what the player did in it, and the player's totals on the
+  // visible rallies (points scored, faults, balls touched). Closed by « Fermer », the backdrop or Escape.
+  function popup(key) {
+    var m = P.matrixLast,
+      at = String(key || '').split(':'),
+      row = m && m.rows[+at[0]],
+      col = row && m.visible[+at[1]];
+    if (!col) return '';
+    var p = row.player,
+      role = P.normalizedRole(p.position),
+      r = col.rally,
+      state = row.cells[+at[1]],
+      line = row.rows[+at[1]],
+      mine = (r.actions || []).filter(function (e) {
+        return P.ownEvent(e) && String(e.player) === String(p.number);
+      }),
+      count = function (s) {
+        return row.cells.filter(function (c) {
+          return c === s;
+        }).length;
+      },
+      stat = function (label, value, cls) {
+        return '<div class="mx-pop-stat ' + cls + '"><b>' + value + '</b><span>' + esc(label) + '</span></div>';
+      };
+    return (
+      '<div class="mx-pop-backdrop" data-matrix-close></div><section class="mx-pop" role="dialog" aria-modal="true" aria-labelledby="mxPopTitle"><header><span class="mx-bubble ' +
+      P.roleClass(p) +
+      '">' +
+      esc(p.number) +
+      '</span><div><h2 id="mxPopTitle">' +
+      esc((p.name || t('coach.player')) + ' · ' + (ROLE_SHORT[role] || '')) +
+      '</h2><p>' +
+      esc(
+        t('matrix.popRally', {
+          rally: col.number,
+          rotation: r.rotationLabel || '',
+          score: r.scoreA + '–' + r.scoreB,
+        })
+      ) +
+      '</p></div><button type="button" class="mx-pop-close" data-matrix-close aria-label="' +
+      esc(t('common.close')) +
+      '">✕</button></header><p class="mx-pop-state"><i class="mx-cell s-' +
+      state +
+      (line ? ' row-' + line.toLowerCase() : '') +
+      '" aria-hidden="true"></i>' +
+      esc(t(STATES[state].key)) +
+      (line ? ' · ' + esc(t(line === 'F' ? 'matrix.front' : 'matrix.back')) : '') +
+      '</p>' +
+      (mine.length
+        ? '<ul class="mx-pop-actions">' +
+          mine
+            .map(function (e) {
+              return '<li>' + esc(P.actionLabel ? P.actionLabel(e) : e.action) + '</li>';
+            })
+            .join('') +
+          '</ul>'
+        : '') +
+      '<h3>' +
+      esc(t('matrix.popTotals', { n: m.visible.length })) +
+      '</h3><div class="mx-pop-stats">' +
+      stat(t('matrix.popPoints'), count('point'), 's-point') +
+      stat(t('matrix.popFaults'), count('fault'), 's-fault') +
+      stat(t('matrix.popTouches'), row.touches, 's-touch') +
+      '</div></section>'
+    );
+  }
+
   function renderMatrix() {
     var m = model();
+    P.matrixLast = m;
     content.innerHTML =
       P.sharedHeading(
         esc(t('matrix.title')),
@@ -396,4 +468,5 @@
 
   P.renderMatrix = renderMatrix;
   P.matrixModel = model;
+  P.matrixPopup = popup;
 })();

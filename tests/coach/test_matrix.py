@@ -162,6 +162,9 @@ def test_status_highlight(browser):
     page, errors = open_matrix(browser)
     cells = page.locator(".mx-table tbody .mx-cell")
     assert page.locator(".mx-table .mx-cell.dim").count() == 0
+    # A cell of a player not on court has no colour.
+    off = page.locator(".mx-table .mx-cell.s-off").first.evaluate("c => getComputedStyle(c).backgroundColor")
+    assert off == "rgba(0, 0, 0, 0)"
     # One state chosen: only its cells keep their colour.
     page.locator('[data-matrix-status="fault"]').click()
     assert page.locator('[data-matrix-status="fault"]').get_attribute("aria-pressed") == "true"
@@ -174,5 +177,29 @@ def test_status_highlight(browser):
     page.locator('[data-matrix-status="fault"]').click()
     page.locator('[data-matrix-status="point"]').click()
     assert page.locator(".mx-table .mx-cell.dim").count() == 0
+    assert errors == []
+    page.close()
+
+
+def test_cell_popup_with_player_totals(browser):
+    page, errors = open_matrix(browser)
+    # The top player (most touches) and a cell where he scored.
+    row = page.locator(".mx-table tbody tr").first
+    point = row.locator(".mx-cell.s-point").first
+    point.click()
+    pop = page.locator(".mx-pop")
+    assert pop.is_visible()
+    text = pop.inner_text()
+    assert "Rallye " in text and "Point marqué" in text and "SUR LES 10 RALLYES AFFICHÉS" in text.upper()
+    stats = pop.locator(".mx-pop-stat b").all_inner_texts()
+    assert int(stats[2]) == int(row.locator(".mx-count").inner_text())
+    assert int(stats[0]) == row.locator(".mx-cell.s-point").count()
+    assert int(stats[1]) == row.locator(".mx-cell.s-fault").count()
+    # « ✕ », the backdrop and Escape close it.
+    pop.locator(".mx-pop-close").click()
+    assert page.locator(".mx-pop").count() == 0
+    point.click()
+    page.keyboard.press("Escape")
+    assert page.locator(".mx-pop").count() == 0
     assert errors == []
     page.close()
