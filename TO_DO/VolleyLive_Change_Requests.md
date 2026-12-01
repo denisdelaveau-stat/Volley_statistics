@@ -16,6 +16,7 @@ REQ1 and REQ2 are archived in `docs/archive/change-requests/VolleyLive_Change_Re
 | REQ3 | Coach home thumbnails: page snapshots, 4 per row | Coach View – Accueil | Redesign | High | Done | 2026-12-01 |
 | REQ4 | « Synthèse »: « Temps mort » and « Fin de set » merged | Coach View | Merge / simplification | High | Done | 2026-12-01 |
 | REQ5 | New view « Rallye Matrix »: players × rallies | Coach View | New view | High | Validated | 2026-12-01 |
+| REQ6 | PLAYER FOCUS: NAIA thresholds by position, curves, trends, « continue » | Coach View – Live court | Rules / fix | High | Done | 2026-12-01 |
 
 **Status values:** Open · In progress · Done · Validated · Rejected
 
@@ -138,6 +139,41 @@ A view where all the players and all the rallies are seen together.
 
 ---
 
+## REQ6 – PLAYER FOCUS: NAIA thresholds by position, curves, trends, « continue »
+
+| Field | Value |
+|---|---|
+| Area | Coach View – Live court › joueur (UI-COACH-LIVE, DOM-THRESHOLDS) |
+| Type | Rules / fix |
+| Priority | High |
+| Status | Done |
+| Requested by | Denis Delaveau |
+
+### Description (iPad review, 2026-12-01)
+- Colour the attack, block, reception and defence values with the coach's NAIA men's rules, by position (documents
+  « NAIA Men — Attack, Block, Defence and Reception », « Reception thresholds », « Block thresholds »): preset
+  « NAIA MEN — DEFAULT », spec DOM-THRESHOLDS.
+- Block at 0 % had a green curve, reception at 91 % a yellow curve: the curve takes the colour of the value.
+- Reception and defence showed a red down arrow: each panel shows the trend of its own skill.
+- « 5 derniers »: « continue » blue for attack, block and reception (average reception; good reception = green ✓),
+  green for defence, in every theme.
+- Nuit: the area under the curve showed black on the iPad.
+
+### Decisions taken in the implementation (to validate)
+- Capture results map to grades: ✓ = 3, O = 2 (« réception moyenne »), ✕ = 0; a recorded 0–3 grade wins.
+- Blocks per set over the whole match; every block point counts 1 (no solo / assist in the capture).
+- The other values of the panel (attack, reception, defence) stay on the current set.
+- With the defence rule, a « continue » dig is not « controlled »: a defender with only O digs is red (if 5+ digs),
+  although « continue » is shown green in « 5 derniers ». To confirm.
+- The « ● Neutre » legend item is blue; renaming it « ● Continue » was declined during the session — to confirm.
+
+### Acceptance
+- `tests/coach/test_live_court.py::test_naia_men_thresholds_by_position` (worked examples of the documents),
+  `::test_player_focus_panels_show_value_colour_counts_curve_and_trend`, `::test_player_focus_continue_colour_by_skill`;
+  black area: manual on the iPad.
+
+---
+
 ## Change log
 
 | Date | Change |
@@ -150,3 +186,4 @@ A view where all the players and all the rallies are seen together.
 | 2026-12-01 | REQ4 added and done: « Synthèse » with a drop-down list of moments |
 | 2026-12-01 | REQ5 added and done: « Rallye Matrix » |
 | 2026-12-01 | REQ5 validated on the iPad; rendering frozen in a baseline |
+| 2026-12-01 | REQ6 added and done: PLAYER FOCUS NAIA thresholds by position (DOM-THRESHOLDS) |

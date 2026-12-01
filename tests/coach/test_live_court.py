@@ -166,8 +166,10 @@ def test_v2_fixture_derived_pos_good_trend_last_five_and_curves(browser):
     attack = page.locator(".focus-attack")
     assert "POS\n≈0" in reception.locator(".focus-stat-grid").inner_text()
     assert "GOOD\n≈7" in defense.locator(".focus-stat-grid").inner_text()
-    assert reception.locator(".focus-skill-summary > strong").inner_text() == "≈0%"
-    assert defense.locator(".focus-skill-summary > strong").inner_text() == "≈100%"
+    # REQ6: reception headline is the NAIA perfect reception % (no « ≈ »: it is counted, not derived).
+    assert reception.locator(".focus-skill-summary > strong").inner_text() == "0%"
+    # DOM-THRESHOLDS: controlled defence ✓ / total; this player's 7 digs are all O (kept alive) → 0 %.
+    assert defense.locator(".focus-skill-summary > strong").inner_text() == "0%"
     assert attack.locator(".focus-eff-trend").inner_text() == "↑"
     assert "last 5 contacts" in (attack.locator(".focus-eff-trend").get_attribute("title") or "")
 
@@ -178,6 +180,118 @@ def test_v2_fixture_derived_pos_good_trend_last_five_and_curves(browser):
     assert page.locator("svg.focus-curve path.area").count() == 4
     assert page.locator("svg.focus-curve circle.last").count() == 4
     assert "BLK\nNA" in attack.locator(".focus-stat-grid").inner_text()
+    assert not errors
+    page.close()
+
+
+def test_player_focus_continue_colour_by_skill(browser):
+    """REQ6: in the last five contacts, « continue » is blue for attack, block and reception (an average reception; a
+    good one is the green point), green for defence, in every theme (deeper blue on the light themes)."""
+    fixture = copy.deepcopy(V2_FIXTURE)
+    fixture["match"]["currentSetNumber"] = 1
+    page, errors = _open_with_raw(browser, fixture)
+    page.locator('[data-live-player="15"]').click()
+    colour = "e => getComputedStyle(e).color"
+    for theme, blue in (("night", "rgb(59, 130, 246)"), ("carbon", "rgb(59, 130, 246)"), ("light", "rgb(31, 95, 196)"), ("intense", "rgb(31, 95, 196)")):
+        page.evaluate("t => { window.VolleyTheme.set(t); window.VolleyCoach.render(); }", theme)
+        page.wait_for_timeout(100)
+        good = page.locator(".focus-player-card").evaluate("e => getComputedStyle(e).getPropertyValue('--live-good').trim()")
+        for skill in ("attack", "block", "reception"):
+            for c in page.locator(f".focus-{skill} .focus-last-five .neutral").evaluate_all(f"s => s.map({colour})"):
+                assert c == blue, (theme, skill, c)
+        assert page.locator(".focus-attack .focus-last-five .neutral").count() > 0
+        greens = page.locator(".focus-defense .focus-last-five .neutral, .focus-reception .focus-last-five .positive").evaluate_all(
+            f"s => s.map({colour})"
+        )
+        positive = page.locator(".focus-attack .focus-last-five .positive").first.evaluate(colour)
+        assert all(c == positive for c in greens), (theme, greens, good)
+    assert not errors
+    page.close()
+
+
+PERF = (
+    "([skill, role, results]) => window.VolleyCoachParts.performance(skill, {number: 99, position: role},"
+    " results.map(r => (typeof r === 'number' ? {action: skill, player: 99, grade: String(r)} : {action: skill, player: 99, result: r})))"
+)
+
+
+def _perf(page, skill, role, results):
+    return page.evaluate(PERF, [skill, role, results])
+
+
+def test_naia_men_thresholds_by_position(browser):
+    """DOM-THRESHOLDS (REQ6), preset « NAIA MEN — DEFAULT »: colour by skill and position; grey below 5 actions,
+    « low sample » from 5 to 9; N/A (never red) when the skill is not evaluated for the position."""
+    page, errors = _open_with_raw(browser, V1_REFERENCE)
+    # Attack efficiency (✓ − ✕) / total. OH example of the document: 12 ✓, 18 O, 5 ✕ → 20 % → orange (OH .175–.274).
+    oh = _perf(page, "attack", "oh", ["point"] * 12 + ["continue"] * 18 + ["error"] * 5)
+    assert (round(oh["value"], 1), oh["tone"], oh["sample"]) == (20.0, "watch", "standard")
+    att = lambda role, ok, o, x: _perf(page, "attack", role, ["point"] * ok + ["continue"] * o + ["error"] * x)["tone"]
+    assert [att("mb", 7, 13, 0), att("mb", 6, 14, 0), att("mb", 5, 15, 1)] == ["good", "watch", "difficulty"]  # 35 / 25
+    assert [att("opp", 6, 14, 0), att("opp", 4, 16, 0), att("opp", 3, 17, 0)] == ["good", "watch", "difficulty"]
+    assert att("setter", 5, 15, 0) == "good" and att("setter", 3, 17, 0) == "watch" and att("setter", 2, 18, 0) == "difficulty"
+    libero = _perf(page, "attack", "libero", ["point"] * 10)
+    assert libero["applicable"] is False and libero["tone"] == "neutral"
+    # Sample sizes: 0–4 grey, 5–9 low sample, 10+ standard.
+    assert _perf(page, "attack", "oh", ["point"] * 4)["sample"] == "insufficient"
+    assert _perf(page, "attack", "oh", ["point"] * 4)["tone"] == "neutral"
+    assert _perf(page, "attack", "oh", ["point"] * 5)["sample"] == "low"
+    # Reception: perfect ✓ / total by position; error override. Libero example: 14 ✓, 9 O, 2 ✕ → 56 % green, 8 %
+    # errors → warning.
+    lib = _perf(page, "reception", "libero", ["point"] * 14 + ["continue"] * 9 + ["error"] * 2)
+    assert (round(lib["value"]), lib["tone"], lib["warning"]) == (56, "good", True)
+    assert _perf(page, "reception", "oh", ["point"] * 10 + ["continue"] * 7 + ["error"] * 3)["tone"] == "watch"  # 50 %, 15 % ✕
+    assert _perf(page, "reception", "oh", ["point"] * 8 + ["continue"] * 9 + ["error"] * 3)["tone"] == "difficulty"  # 40 %, 15 % ✕
+    graded = _perf(page, "reception", "oh", [3] * 8 + [2] * 5 + [1] * 5 + [0] * 2)
+    assert (round(graded["value"]), graded["positivePct"], graded["errorPct"]) == (40, 65, 10)
+    assert _perf(page, "reception", "mb", [])["applicable"] is False  # a middle who does not receive: N/A
+    assert _perf(page, "reception", "mb", ["point"] * 5)["applicable"] is True  # receiving: setter benchmark
+    # Defence: controlled ✓ / total. Setter example: 6 ✓, 3 O, 2 ✕ → 54.5 % → green (S >= 50).
+    s = _perf(page, "defense", "setter", ["point"] * 6 + ["continue"] * 3 + ["error"] * 2)
+    assert (round(s["value"], 1), s["tone"]) == (54.5, "good")
+    assert _perf(page, "defense", "mb", ["point"] * 4 + ["continue"] * 6)["tone"] == "good"  # 40 %
+    assert _perf(page, "defense", "libero", ["point"] * 11 + ["continue"] * 9)["tone"] == "watch"  # 55 %
+    # Blocks per set over the match (2 sets): MB #2 has 2 blocks → 1.00 → green, « low sample » at 2 sets.
+    b2 = page.evaluate(
+        "() => { const P = window.VolleyCoachParts; return P.performance('block', P.playerInfo(P.C.data.match, 2), []); }"
+    )
+    assert (b2["blocks"], b2["sets"], round(b2["value"], 2), b2["tone"], b2["sample"]) == (2, 2, 1.0, "good", "low")
+    b8 = page.evaluate(
+        "() => { const P = window.VolleyCoachParts; return P.performance('block', P.playerInfo(P.C.data.match, 8), []); }"
+    )
+    assert b8["applicable"] is False
+    assert not errors
+    page.close()
+
+
+def test_player_focus_panels_show_value_colour_counts_curve_and_trend(browser):
+    """REQ6 in PLAYER FOCUS: each panel value takes the colour of its position rule, a line gives the raw ✓ / O / ✕
+    counts and the sample state, the curve takes the colour of the value (block: secondary efficiency), the arrow is
+    the trend of the skill itself."""
+    fixture = copy.deepcopy(V2_FIXTURE)
+    fixture["match"]["currentSetNumber"] = 1
+    page, errors = _open_with_raw(browser, fixture)
+    page.locator('[data-live-player="15"]').click()
+    for skill in ("attack", "block", "reception", "defense"):
+        panel = page.locator(f".focus-{skill}")
+        value = panel.locator(".focus-skill-summary > strong")
+        cls = value.get_attribute("class") or ""
+        assert "focus-perf" in cls
+        assert panel.locator(".focus-perf-sub").count() == 1
+        if skill != "block":
+            assert "✓" in panel.locator(".focus-perf-sub").inner_text()
+            curve = [c for c in (panel.get_attribute("class") or "").split() if c.startswith("curve-")][0]
+            tone = [c for c in cls.split() if c.startswith("tone-")]
+            assert curve == ("curve-" + tone[0][5:] if tone else "curve-neutral"), (skill, cls, curve)
+        arrow = panel.locator(".focus-eff-trend").get_attribute("class").split()[1]
+        expected = page.evaluate(
+            "s => { const P = window.VolleyCoachParts; return P.skillTrend(s, P.C.data.events.filter(e =>"
+            " String(e.player) === '15' && e.action === s && (+e.set || 1) === 1)); }",
+            skill,
+        )
+        assert arrow == expected, (skill, arrow, expected)
+    assert "sets" in page.locator(".focus-block .focus-perf-sub").inner_text()
+    assert "NAIA MEN" in (page.locator(".focus-attack .focus-perf").get_attribute("title") or "")
     assert not errors
     page.close()
 

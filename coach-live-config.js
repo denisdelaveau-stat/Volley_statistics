@@ -26,6 +26,31 @@
       trendDelta: 10,
       recoveryPositiveActions: 2,
     },
+    // Performance thresholds by position, preset « NAIA MEN — DEFAULT » (REQ6, DOM-THRESHOLDS): VolleyLive coaching
+    // benchmarks, not official NAIA classifications. Each rule is [green from, orange from]: green when the value is
+    // >= the first, orange when >= the second, red below; null = not applicable to the position (N/A, never red).
+    // Values: attack efficiency (✓ − ✕) / total in %, blocks per set, perfect reception ✓ / total in %, controlled
+    // defence ✓ / total in %. Positions: setter, oh, mb, opp, libero.
+    performanceThresholds: {
+      preset: 'NAIA MEN — DEFAULT',
+      sample: { insufficientMaximum: 4, lowSampleMaximum: 9 },
+      blockSets: { insufficientMaximum: 1, lowSampleMaximum: 2 },
+      attack: { mb: [35, 25], opp: [30, 20], oh: [27.5, 17.5], setter: [25, 15], libero: null },
+      block: { mb: [0.9, 0.6], opp: [0.65, 0.4], oh: [0.45, 0.25], setter: [0.4, 0.2], libero: null },
+      // A middle blocker is evaluated in reception only when he records receptions, with the setter benchmark.
+      reception: {
+        libero: [55, 40],
+        oh: [50, 35],
+        opp: [45, 30],
+        setter: [45, 30],
+        mb: null,
+        mbWhenReceiving: [45, 30],
+      },
+      receptionError: { greenMaximum: 5, orangeMaximum: 10 },
+      defense: { libero: [60, 45], oh: [50, 35], setter: [50, 35], opp: [45, 30], mb: [40, 25] },
+      // Secondary block efficiency (the curve of the BLOC panel): >= 20 % green, >= 10 % orange.
+      blockEfficiencyCurve: [20, 10],
+    },
     outcome: {
       point: 'positive',
       kill: 'positive',

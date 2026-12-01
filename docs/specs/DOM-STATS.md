@@ -8,7 +8,7 @@
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-27 |
 | Source of truth | `js/coach-core.js` (`metrics`, `status`, `pct`), `js/coach-live.js` (`livePlayerStats`, `skillEfficiency`), `coach-live-config.js`, `js/spectator-live-score.js` (`computeMomentum`), `spectator-live-config.js`, `js/spectator-ranking.js`, `js/spectator-core.js` (rally model), `js/index-match-rules.js` (`VolleyStats`) |
-| Related specs | DOM-MATCH, DOM-ROTATION, UI-COACH, UI-COACH-ROTATIONS, UI-COACH-PLAYERS, UI-COACH-LIVE, UI-SPECTATOR-SCORE, UI-SPECTATOR-GRAPH, UI-SPECTATOR-RANKING, UI-REPORTS |
+| Related specs | DOM-THRESHOLDS (colours by position), DOM-MATCH, DOM-ROTATION, UI-COACH, UI-COACH-ROTATIONS, UI-COACH-PLAYERS, UI-COACH-LIVE, UI-SPECTATOR-SCORE, UI-SPECTATOR-GRAPH, UI-SPECTATOR-RANKING, UI-REPORTS |
 
 ## 1. Purpose
 
