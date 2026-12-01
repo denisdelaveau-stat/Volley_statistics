@@ -247,3 +247,30 @@ def test_touch_order_and_impossible_sequences(browser):
     assert order(["8", "A", "20"]) == {"8": "1", "20": "2"}
     assert errors == []
     page.close()
+
+
+def test_colour_hierarchy_and_off_court_cells_visible_in_every_theme(browser):
+    # Colour review: the events stand out more than « Pas touché » (dark themes), the events reach 3:1 on the light
+    # themes, and « Hors terrain » keeps its outline in every theme (Intense removes shadows).
+    page, errors = open_matrix(browser)
+    lum = (
+        "c => { const v = getComputedStyle(c).backgroundColor.match(/[0-9.]+/g).slice(0, 3).map(Number).map(x => {"
+        " x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });"
+        " return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }"
+    )
+    for theme in ("night", "carbon", "light", "intense"):
+        page.evaluate("t => { window.VolleyTheme.set(t); window.VolleyCoach.render(); }", theme)
+        page.wait_for_timeout(100)
+        idle = page.locator(".mx-table .mx-cell.s-idle").first.evaluate(lum)
+        point = page.locator(".mx-table .mx-cell.s-point").first.evaluate(lum)
+        if theme in ("night", "carbon"):
+            assert point > idle * 2, theme
+        else:
+            page_lum = 1.0 if theme == "intense" else 0.86
+            assert (page_lum + 0.05) / (point + 0.05) >= 3, theme
+        off = page.locator(".mx-table .mx-cell.s-off").first.evaluate(
+            "c => [getComputedStyle(c).borderTopWidth, getComputedStyle(c).borderTopColor]"
+        )
+        assert off[0] == "1px" and not off[1].endswith(", 0)"), (theme, off)
+    assert errors == []
+    page.close()
