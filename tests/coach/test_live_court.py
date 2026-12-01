@@ -185,8 +185,8 @@ def test_v2_fixture_derived_pos_good_trend_last_five_and_curves(browser):
 
 
 def test_player_focus_continue_colour_by_skill(browser):
-    """REQ6: in the last five contacts, « continue » is blue for attack, block and reception (an average reception; a
-    good one is the green point), green for defence, in every theme (deeper blue on the light themes)."""
+    """REQ6: in the last five contacts, « neutre » (continue) is blue for every skill — an average reception, a dig of
+    poor quality — and the point green, in every theme (deeper blue on the light themes)."""
     fixture = copy.deepcopy(V2_FIXTURE)
     fixture["match"]["currentSetNumber"] = 1
     page, errors = _open_with_raw(browser, fixture)
@@ -196,13 +196,12 @@ def test_player_focus_continue_colour_by_skill(browser):
         page.evaluate("t => { window.VolleyTheme.set(t); window.VolleyCoach.render(); }", theme)
         page.wait_for_timeout(100)
         good = page.locator(".focus-player-card").evaluate("e => getComputedStyle(e).getPropertyValue('--live-good').trim()")
-        for skill in ("attack", "block", "reception"):
+        for skill in ("attack", "block", "reception", "defense"):
             for c in page.locator(f".focus-{skill} .focus-last-five .neutral").evaluate_all(f"s => s.map({colour})"):
                 assert c == blue, (theme, skill, c)
         assert page.locator(".focus-attack .focus-last-five .neutral").count() > 0
-        greens = page.locator(".focus-defense .focus-last-five .neutral, .focus-reception .focus-last-five .positive").evaluate_all(
-            f"s => s.map({colour})"
-        )
+        assert page.locator(".focus-defense .focus-last-five .neutral").count() > 0
+        greens = page.locator(".focus-last-five .positive").evaluate_all(f"s => s.map({colour})")
         positive = page.locator(".focus-attack .focus-last-five .positive").first.evaluate(colour)
         assert all(c == positive for c in greens), (theme, greens, good)
     assert not errors

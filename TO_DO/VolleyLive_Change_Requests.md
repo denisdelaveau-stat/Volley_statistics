@@ -155,17 +155,16 @@ A view where all the players and all the rallies are seen together.
   « NAIA MEN — DEFAULT », spec DOM-THRESHOLDS.
 - Block at 0 % had a green curve, reception at 91 % a yellow curve: the curve takes the colour of the value.
 - Reception and defence showed a red down arrow: each panel shows the trend of its own skill.
-- « 5 derniers »: « continue » blue for attack, block and reception (average reception; good reception = green ✓),
-  green for defence, in every theme.
+- « 5 derniers »: « neutre » (continue) blue and point green for every skill, in every theme.
 - Nuit: the area under the curve showed black on the iPad.
 
 ### Decisions taken in the implementation (to validate)
 - Capture results map to grades: ✓ = 3, O = 2 (« réception moyenne »), ✕ = 0; a recorded 0–3 grade wins.
 - Blocks per set over the whole match; every block point counts 1 (no solo / assist in the capture).
 - The other values of the panel (attack, reception, defence) stay on the current set.
-- With the defence rule, a « continue » dig is not « controlled »: a defender with only O digs is red (if 5+ digs),
-  although « continue » is shown green in « 5 derniers ». To confirm.
-- The « ● Neutre » legend item is blue; renaming it « ● Continue » was declined during the session — to confirm.
+- Confirmed by the coach (2026-12-01): a « continue » dig is a dig of poor quality, a point a good defence;
+  « neutre » is blue and the point green for every skill (defence harmonised); the legend keeps « ● Neutre » (blue);
+  ✓ = 3, O = 2, ✕ = 0 for the reception grade.
 
 ### Acceptance
 - `tests/coach/test_live_court.py::test_naia_men_thresholds_by_position` (worked examples of the documents),
