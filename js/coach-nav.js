@@ -32,7 +32,7 @@
   }
 
   function label(id) {
-    return id === 'live-court' ? 'LIVE COURT' : t(LABELS[id]);
+    return id === 'live-court' ? 'Live court' : t(LABELS[id]);
   }
   // A tab is offered when it can show something for the loaded data.
   function tabAvailable(id) {

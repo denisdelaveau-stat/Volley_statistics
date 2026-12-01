@@ -35,17 +35,18 @@ small with live values; the user then decided (2026-12-01) that the thumbnail on
 like — its data does not matter — and wanted smaller thumbnails, 4 per row on the iPad in landscape.
 
 ### Expected behaviour
-- Each thumbnail is a snapshot of the top of its page (`images/coach-home/<page>.jpg`), taken on the test match by
+- Each thumbnail is a snapshot of the top of its page in the current theme (`images/coach-home/<theme>/<page>.jpg`, one set per theme), taken on the test match by
   `tools/coach_home_snapshots.py`, regenerated when a page changes its look.
 - 4 cards per row in iPad landscape: the 8 cards are visible without scroll; 2 per row in portrait.
 - The attention state (border, marker, status line) stays live.
+- « LIVE COURT » is written « Live court » (card, tab, rotate message), like the other page names.
 
 Also fixed: the « Part & efficacité » card opened on the player last chosen in « Joueurs » instead of the first OPP;
 « 1 alerte(s) active(s) » becomes « 1 alerte active » / « n alertes actives ».
 
 ### Acceptance
 - Each thumbnail is the snapshot of its page and is available offline.
-- Tests: `tests/coach/test_coach_home.py::test_thumbnails_are_snapshots_of_their_page`,
+- Tests: `tests/coach/test_coach_home.py::test_thumbnails_are_snapshots_of_their_page_in_the_current_theme`,
   `::test_attack_card_opens_on_the_first_opp`, 4 columns in `::test_home_opens_first_with_one_card_per_page_and_attention_states`.
 
 ### Findings for the next pages of the review
@@ -63,3 +64,5 @@ Also fixed: the « Part & efficacité » card opened on the player last chosen i
 | 2026-12-01 | File created with REQ3 (Accueil review, page 1) |
 | 2026-12-01 | REQ3 done (branch `coach-review`); spec UI-COACH-HOME 1.8 |
 | 2026-12-01 | REQ3 revised: snapshots instead of live mini-pages, 4 cards per row in landscape |
+| 2026-12-01 | REQ3: one set of snapshots per theme (Nuit, Carbone, Clair, Intense) |
+| 2026-12-01 | REQ3: « LIVE COURT » renamed « Live court » |
