@@ -525,8 +525,8 @@
       derivable: !(eff == null && events.length > 0),
     };
   }
-  // The colour of a « continue » (neutral) result depends on the skill: blue for attack, block and reception (an
-  // average reception), green for defence (UI-COACH-LIVE, REQ6).
+  // « Neutre » (continue) is blue for every skill and the point green (UI-COACH-LIVE-15, REQ6); the skill class stays
+  // on the row for styling hooks.
   function lastFiveHTML(events, skill) {
     var list = events.slice(-5);
     while (list.length < 5) list.unshift(null);

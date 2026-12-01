@@ -43,7 +43,7 @@ whether a player meets the benchmark of his position.
 | `DOM-THRESHOLDS-01` | Attack efficiency = (✓ − ✕) / (✓ + O + ✕) × 100, on the attacks of the player in the current set. | NAIA attack percentage |
 | `DOM-THRESHOLDS-02` | Blocks per set = block points / sets played, over the whole match. The capture does not tell solo from assist blocks: each block point counts 1. | NAIA blocks per set |
 | `DOM-THRESHOLDS-03` | Perfect reception % = receptions graded 3 / receptions × 100. Grade: the recorded 0–3 grade when present, else ✓ = 3 (in system), O = 2 (playable, average reception), ✕ = 0. Positive reception % = grades 3 and 2 / receptions; reception error % = grade 0 / receptions. | VolleyLive coaching benchmark |
-| `DOM-THRESHOLDS-04` | Controlled defence % = ✓ / (✓ + O + ✕) × 100. | VolleyLive coaching benchmark |
+| `DOM-THRESHOLDS-04` | Controlled defence % = ✓ / (✓ + O + ✕) × 100: a point (✓) is a good defence, a « continue » (O) a dig of poor quality, not controlled. | VolleyLive coaching benchmark, coach decision |
 
 ### 4.2 Thresholds by position (green from / orange from)
 

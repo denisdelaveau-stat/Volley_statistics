@@ -2101,19 +2101,14 @@
 .focus-last-five .positive {
   color: var(--live-good);
 }
+/* « Neutre » (continue, O) is blue for every skill, the point (✓) green (REQ6): an average reception, a dig of poor
+   quality, an attack or a block touch that keeps the rally going. Same blue family in every theme, deeper on the
+   light themes. */
 .focus-last-five .neutral {
-  color: var(--live-watch);
-}
-/* « Continue » by skill (REQ6): blue for attack, block and reception (an average reception; a good one is the green
-   point), green for defence. The blue is the same family in every theme, deeper on the light themes. */
-.focus-last-five:is(.skill-attack, .skill-block, .skill-reception) .neutral {
   color: #3b82f6;
 }
-html[data-tone='light'] .focus-last-five:is(.skill-attack, .skill-block, .skill-reception) .neutral {
+html[data-tone='light'] .focus-last-five .neutral {
   color: #1f5fc4;
-}
-.focus-last-five.skill-defense .neutral {
-  color: var(--live-good);
 }
 .focus-last-five .negative {
   color: var(--live-bad);
