@@ -127,6 +127,9 @@ A view where all the players and all the rallies are seen together.
 - « Ballon touché » → « Touché », « Sur le terrain, pas touché » → « Pas touché »; grey two shades lighter.
 - Touch order: if the same player has two touches in a row, no order is shown for that rally (impossible sequence).
 - Row band: finally a darker shade of the cell colour, in every theme (no white / black band).
+- Colour review (2026-12-01, proposal accepted): « Pas touché » discreet dark grey on the dark themes, brighter
+  events; deeper events and very light grey on the light themes (point green reached only 2.3:1); « Hors terrain »
+  drawn with a border so it shows on Intense.
 
 ### Acceptance
 - `tests/coach/test_matrix.py`; card and tab: `tests/coach/test_coach_home.py`.
