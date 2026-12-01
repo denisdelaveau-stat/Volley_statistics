@@ -48,12 +48,15 @@ def test_player_focus_colours_values_by_status_not_by_skill(browser):
     page.wait_for_timeout(150)
     attack = page.locator(".focus-attack .focus-skill-summary > strong")
     assert attack.inner_text() == "+100%"
-    assert "tone-good" in attack.get_attribute("class")
-    green = page.evaluate("getComputedStyle(document.querySelector('.player-focus-view')).getPropertyValue('--live-good').trim()")
+    # DOM-THRESHOLDS (NAIA MEN — DEFAULT): 3 attacks is below the 5-action sample, so the value stays grey whatever
+    # it is — never the skill colour, never green on so few actions.
+    assert "tone-neutral" in attack.get_attribute("class")
+    assert "données insuffisantes" in page.locator(".focus-attack .focus-perf-sub").inner_text()
+    muted = page.evaluate("getComputedStyle(document.querySelector('.player-focus-view')).getPropertyValue('--live-muted').trim()")
     assert attack.evaluate("e => getComputedStyle(e).color") == page.evaluate(
         "c => { const s = document.createElement('span'); s.style.color = c; document.body.appendChild(s);"
         " const v = getComputedStyle(s).color; s.remove(); return v; }",
-        green,
+        muted,
     )
     assert errors == []
     page.close()

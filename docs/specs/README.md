@@ -47,6 +47,7 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [DOM-LIBERO](DOM-LIBERO.md) | Liberos: replacement, second libero, re-designation | Current |
 | [DOM-SUBS](DOM-SUBS.md) | Substitutions | Current |
 | [DOM-STATS](DOM-STATS.md) | Statistics and indicators | Current |
+| [DOM-THRESHOLDS](DOM-THRESHOLDS.md) | Performance thresholds by position (NAIA MEN — DEFAULT) | Current |
 
 ### 2.3 Interfaces
 

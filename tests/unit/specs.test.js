@@ -91,7 +91,8 @@ for (const file of specFiles) {
 
   test(specId + ': every test cited exists', () => {
     const missing = [];
-    for (const m of text.matchAll(/`(tests\/[\w/.-]+\.(?:py|js))(?:::(\w+))?/g)) {
+    // `\b` after the extension: a cited data file such as `tests/visual_baselines/x.json` is not read as « x.js ».
+    for (const m of text.matchAll(/`(tests\/[\w/.-]+\.(?:py|js))\b(?:::(\w+))?/g)) {
       const testFile = path.join(ROOT, m[1]);
       if (!fs.existsSync(testFile)) {
         missing.push(m[1]);

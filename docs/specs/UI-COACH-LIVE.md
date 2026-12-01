@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `UI-COACH-LIVE` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.3 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-11-28 |
+| Last review | 2026-12-01 |
 | Source of truth | `js/coach-live.js`, `coach-live-config.js` (`window.VolleyCoachConfig`), `coach.css` |
-| Related specs | UI-COACH (shell), UI-COACH-PLAYERS (entry to PLAYER FOCUS), DOM-STATS-09 to -14 (statuses), DOM-ROTATION, SYS-I18N-08 (terms kept in English) |
+| Related specs | DOM-THRESHOLDS, UI-COACH (shell), UI-COACH-PLAYERS (entry to PLAYER FOCUS), DOM-STATS-09 to -14 (statuses), DOM-ROTATION, SYS-I18N-08 (terms kept in English) |
 
 ## 1. Purpose
 
@@ -45,8 +45,11 @@ player; PLAYER FOCUS details one player skill by skill.
 |---|---|---|
 | `UI-COACH-LIVE-08` | « ← Terrain » returns to LIVE COURT; ‹ and › move to the previous and next player on court. | Product |
 | `UI-COACH-LIVE-09` | The player card shows number, name, role, « Poste n », status, alert, PTS, ERR and EFF; « POSITION SUR LE TERRAIN » shows the player's zone on a mini court (« Avant (4-3-2) », « Arrière (5-6-1) »). | Product |
-| `UI-COACH-LIVE-10` | Four panels ATTAQUE, BLOC, RÉCEPTION, DÉFENSE give the efficiency (« ≈ » when derived from events), its trend (last 5 compared with the 5 before), the skill counters (ATT / KILL / ERR / BLK, PTS / TOUCH / ERR, REC / POS / ERR, DIG / GOOD / ERR), the 5 last actions (oldest → newest) and an efficiency curve. The value takes its status colour with the Live Court thresholds (green good, yellow watch, red difficulty, neutral below the minimum sample); attack and block efficiencies are signed (« +100% »), derived rates are not; the trend circle is green when rising, red when falling, neutral when stable; the skill's own colour only marks its icon. | DOM-STATS-10, -13 |
+| `UI-COACH-LIVE-10` | Four panels ATTAQUE, BLOC, RÉCEPTION, DÉFENSE give the value of the skill for the player's position (DOM-THRESHOLDS: attack efficiency signed « +21% », blocks per set « 0.50/set » over the match, perfect reception %, controlled defence %), coloured green / orange / red by the position rule, grey below the sample, « N/A » when not evaluated for the position; a tooltip gives the preset, position and limits; a line under it gives the raw counts « ✓ n · O n · ✕ n » (block: « n blocs · n sets · efficacité »; reception: positive and error %), the sample state and the reception error warning. Then the trend, the skill counters (ATT / KILL / ERR / BLK, PTS / TOUCH / ERR, REC / POS / ERR, DIG / GOOD / ERR), the 5 last actions (oldest → newest) and an efficiency curve. The trend circle is green when rising, red when falling, neutral when stable; the skill's own colour only marks its icon. | DOM-THRESHOLDS, DOM-STATS-10, -13, REQ6 |
 | `UI-COACH-LIVE-11` | Without intermediate contacts (Capture v1) or contacts in the document, curves and block values show NA with the reason (« Contacts intermédiaires absents de cet export Capture v1 », « Aucun contact disponible dans le JSON »). | Transparency |
+| `UI-COACH-LIVE-13` | The curve of a panel plots the same measure as its value (perfect reception %, controlled defence %; attack and block efficiency) and (line, points, area) takes the colour of its value, never the skill identity colour; the block curve is the secondary block efficiency (DOM-THRESHOLDS-13). The area is the colour at 20 % fill-opacity, not color-mix(), so it never turns black on Safari. | REQ6 |
+| `UI-COACH-LIVE-14` | Each panel's trend arrow is the trend of its own skill (its last 5 contacts against the 5 before, ±10 points), not the trend of the player's main skill. | REQ6 |
+| `UI-COACH-LIVE-15` | In « 5 derniers », a « continue » (−) is blue for attack, block and reception (an average reception; a good one is the green ✓), green for defence, in every theme (deeper blue on Clair and Intense); the legend item of « continue » is blue. | REQ6 |
 | `UI-COACH-LIVE-12` | Product names (LIVE COURT, PLAYER FOCUS), statistic codes and HOME / AWAY stay in English in both languages. | SYS-I18N-08 |
 
 ## 5. States, errors and edge cases
@@ -78,7 +81,9 @@ colour only. Texts: `coach.live.*` keys.
 | `UI-COACH-LIVE-02`, `-03`, `-07`, `-08`, `-09` | `tests/coach/test_live_court.py::test_live_court_focus_navigation_and_landscape_layout` |
 | `UI-COACH-LIVE-04`, `-06` | `tests/coach/test_live_court.py::test_good_watch_difficulty_and_alert_strips` |
 | `UI-COACH-LIVE-05` | `tests/coach/test_live_court.py::test_empty_landscape_is_neutral_zero_or_na` |
-| `UI-COACH-LIVE-10` | `tests/coach/test_live_court.py::test_v2_fixture_derived_pos_good_trend_last_five_and_curves`; `tests/coach/test_coach_consistency.py::test_player_focus_colours_values_by_status_not_by_skill` |
+| `UI-COACH-LIVE-10` | `tests/coach/test_live_court.py::test_v2_fixture_derived_pos_good_trend_last_five_and_curves`, `::test_player_focus_panels_show_value_colour_counts_curve_and_trend`, `::test_naia_men_thresholds_by_position`; `tests/coach/test_coach_consistency.py::test_player_focus_colours_values_by_status_not_by_skill` |
+| `UI-COACH-LIVE-13`, `-14` | `tests/coach/test_live_court.py::test_player_focus_panels_show_value_colour_counts_curve_and_trend`; black area on Safari: manual on the iPad (Nuit theme) |
+| `UI-COACH-LIVE-15` | `tests/coach/test_live_court.py::test_player_focus_continue_colour_by_skill` |
 | `UI-COACH-LIVE-11` | `tests/coach/test_live_court.py::test_capture_v1_without_intermediate_contacts_uses_na_curves` |
 | `UI-COACH-LIVE-12` | `tests/coach/test_live_court.py::test_good_watch_difficulty_and_alert_strips` (English module); manual check in French |
 
@@ -89,3 +94,4 @@ colour only. Texts: `coach.live.*` keys.
 | 1.0 | 2026-11-28 | First version; replaces the LIVE COURT part of `docs/VolleyLive_Coach_View_Specification.md`. |
 | 1.1 | 2026-11-28 | PLAYER FOCUS values coloured by status, signed efficiencies, trend colour by direction (-10); the full-screen header fits iPhone landscape. |
 | 1.2 | 2026-11-28 | Coach View targets iPad: LIVE COURT and PLAYER FOCUS fit the screen in portrait and landscape with 44 px buttons; the rotate screen only on phones held in portrait and re-rendered on rotation; SO/BP unsigned (-01, -02). |
+| 1.3 | 2026-12-01 | PLAYER FOCUS (REQ6): values coloured by position with the NAIA MEN — DEFAULT preset (DOM-THRESHOLDS) and their raw counts line (`-10`); curve coloured by value, no black area on Safari (`-13`); trend per skill (`-14`); « continue » blue / green by skill (`-15`). |

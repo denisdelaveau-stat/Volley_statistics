@@ -525,11 +525,15 @@
       derivable: !(eff == null && events.length > 0),
     };
   }
-  function lastFiveHTML(events) {
+  // The colour of a « continue » (neutral) result depends on the skill: blue for attack, block and reception (an
+  // average reception), green for defence (UI-COACH-LIVE, REQ6).
+  function lastFiveHTML(events, skill) {
     var list = events.slice(-5);
     while (list.length < 5) list.unshift(null);
     return (
-      '<div class="focus-last-five" aria-label="' +
+      '<div class="focus-last-five skill-' +
+      esc(skill || '') +
+      '" aria-label="' +
       esc(t('coach.live.lastFiveLabel')) +
       '">' +
       list
@@ -550,6 +554,28 @@
       '</div>'
     );
   }
+  // The curve plots the same measure as the panel value (DOM-THRESHOLDS): perfect reception % and controlled defence
+  // % for reception and defence; attack and block keep their efficiency.
+  function curveMetric(skill, events) {
+    if (!events.length) return null;
+    if (skill === 'reception')
+      return Math.round(
+        (events.filter(function (e) {
+          return receptionGrade(e) === 3;
+        }).length *
+          100) /
+          events.length
+      );
+    if (skill === 'defense')
+      return Math.round(
+        (events.filter(function (e) {
+          return outcome(e) === 'positive';
+        }).length *
+          100) /
+          events.length
+      );
+    return skillEfficiency(skill, events);
+  }
   function curvePoints(playerNumber, skill, rallies) {
     var relevant = rallies.filter(function (r) {
         return r.actions.some(function (e) {
@@ -569,7 +595,7 @@
       r.actions.forEach(function (e) {
         if (String(e.player) === String(playerNumber) && e.action === skill) seen.push(e);
       });
-      var v = skillEfficiency(skill, seen);
+      var v = curveMetric(skill, seen);
       points.push({ x: i + 1, v: v, rally: r.number || start + i + 1 });
     });
     return points;
@@ -695,37 +721,202 @@
       defense: t('coach.live.skillDefense'),
     }[skill];
   }
-  // Colour of a skill efficiency with the Live Court thresholds (coach-live-config.js status): good, watch or
-  // difficulty; neutral below the minimum sample. The skill identity colour stays on its icon only, so a high value
-  // is never shown in the error colour (UI-COACH-LIVE).
-  function skillTone(eff, attempts) {
-    if (eff == null || attempts < (cfg().minimumSample || 3)) return 'neutral';
-    var status = cfg().status || {},
-      difficulty = (status.difficulty || {}).efficiencyBelow,
-      watch = (status.watch || {}).efficiencyBelow;
-    if (difficulty != null && eff < difficulty) return 'difficulty';
-    if (watch != null && eff < watch) return 'watch';
-    return 'good';
+  // ------------------------------------------------------------------ performance thresholds by position
+  // Preset « NAIA MEN — DEFAULT » (coach-live-config.js performanceThresholds, spec DOM-THRESHOLDS, REQ6): the colour
+  // of a PLAYER FOCUS value depends on the skill AND the player's position. Green from the first value of the rule,
+  // orange from the second, red below; grey below the minimum sample; « N/A » (never red) when the skill is not
+  // evaluated for the position. The skill identity colour stays on its icon only.
+  function thresholds() {
+    return cfg().performanceThresholds || {};
+  }
+  function gradeValue(value, rule) {
+    return value >= rule[0] ? 'good' : value >= rule[1] ? 'watch' : 'difficulty';
+  }
+  function sampleOf(n, limits) {
+    limits = limits || { insufficientMaximum: 4, lowSampleMaximum: 9 };
+    return n <= limits.insufficientMaximum ? 'insufficient' : n <= limits.lowSampleMaximum ? 'low' : 'standard';
+  }
+  // Sets the player was on court in (line-up of a rally with the libero applied, or an action in it).
+  function setsPlayed(p) {
+    var m = C.data.match,
+      number = String(p.number),
+      sets = {};
+    C.data.rallies.forEach(function (r) {
+      if (sets[r.set]) return;
+      var court = window.VolleyRotation.onCourt(m, r.lineup || {}, { serving: r.serving }),
+        on = Object.keys(court).some(function (z) {
+          return String(court[z]) === number;
+        });
+      if (
+        on ||
+        (r.actions || []).some(function (e) {
+          return String(e.player) === number;
+        })
+      )
+        sets[r.set] = true;
+    });
+    return Object.keys(sets).length;
+  }
+  // Grade of a reception: the recorded 0–3 grade when there is one, else ✓ = 3 (in system), O = 2 (playable,
+  // average reception), ✕ = 0.
+  function receptionGrade(e) {
+    var q = qualityValue(e),
+      graded = { 3: 3, 2: 2, 1: 1, 0: 0, perfect: 3, excellent: 3, positive: 2, good: 2, poor: 1, negative: 0 }[q];
+    if (graded != null) return graded;
+    var o = outcome(e);
+    return o === 'positive' ? 3 : o === 'negative' ? 0 : 2;
+  }
+  // Performance of one skill for one player: value, colour, sample state and raw ✓ / O / ✕ counts.
+  //   attack    efficiency (✓ − ✕) / total, in %            events of the current set
+  //   block     blocks per set: block points / sets played   whole match (each block point counts 1: the capture does
+  //                                                           not tell solo from assist)
+  //   reception perfect reception ✓ / total, in %, with the reception error override (> 10 %: one step lower,
+  //             > 5 %: warning); a middle blocker is evaluated only when he receives, with `mbWhenReceiving`
+  //   defense   controlled defence ✓ / total, in %
+  function performance(skill, p, events) {
+    var T = thresholds(),
+      role = normalizedRole(p.position),
+      rule = (T[skill] || {})[role] || null,
+      n = events.length,
+      ok = 0,
+      x = 0;
+    events.forEach(function (e) {
+      var o = skill === 'reception' ? receptionGrade(e) : outcome(e);
+      if (o === 3 || o === 'positive') ok++;
+      else if (o === 0 || o === 'negative') x++;
+    });
+    if (skill === 'reception' && !rule && role === 'mb' && n) rule = (T.reception || {}).mbWhenReceiving || null;
+    var out = {
+      skill: skill,
+      role: role,
+      rule: rule,
+      applicable: !!rule,
+      counts: { ok: ok, o: n - ok - x, x: x, n: n },
+      value: null,
+      tone: 'neutral',
+      sample: '',
+      warning: false,
+    };
+    if (skill === 'block') {
+      var played = setsPlayed(p),
+        blocks = (C.data.events || []).filter(function (e) {
+          return String(e.player) === String(p.number) && e.action === 'block' && outcome(e) === 'positive';
+        }).length;
+      out.blocks = blocks;
+      out.sets = played;
+      out.value = played ? blocks / played : null;
+      if (!rule || out.value == null) return out;
+      out.sample = sampleOf(played, T.blockSets || { insufficientMaximum: 1, lowSampleMaximum: 2 });
+      if (out.sample !== 'insufficient') out.tone = gradeValue(out.value, rule);
+      return out;
+    }
+    if (!n) return out;
+    out.value = skill === 'attack' ? ((ok - x) * 100) / n : (ok * 100) / n;
+    if (skill === 'reception') {
+      out.positivePct = Math.round(
+        ((n -
+          x -
+          events.filter(function (e) {
+            return receptionGrade(e) === 1;
+          }).length) *
+          100) /
+          n
+      );
+      out.errorPct = Math.round((x * 100) / n);
+    }
+    if (!rule) return out;
+    out.sample = sampleOf(n, T.sample);
+    if (out.sample === 'insufficient') return out;
+    out.tone = gradeValue(out.value, rule);
+    if (skill === 'reception') {
+      var errors = (x * 100) / n,
+        limits = T.receptionError || { greenMaximum: 5, orangeMaximum: 10 };
+      if (errors > limits.orangeMaximum) out.tone = out.tone === 'good' ? 'watch' : 'difficulty';
+      else if (errors > limits.greenMaximum) out.warning = true;
+    }
+    return out;
+  }
+  function performanceText(perf) {
+    if (!perf.applicable) return 'N/A';
+    if (perf.value == null) return 'NA';
+    if (perf.skill === 'block') return perf.value.toFixed(2) + '<small>' + esc(t('coach.live.perSet')) + '</small>';
+    var v = Math.round(perf.value);
+    return (perf.skill === 'attack' && v > 0 ? '+' : '') + v + '%';
+  }
+  function performanceTitle(perf) {
+    if (!perf.applicable) return t('coach.live.perfNA');
+    var unit = perf.skill === 'block' ? ' /set' : ' %';
+    return t('coach.live.perfTitle', {
+      preset: thresholds().preset || '',
+      role: ROLE_SHORT[perf.role] || '',
+      green: perf.rule[0],
+      red: perf.rule[1],
+      unit: unit,
+    });
+  }
+  // Line under the value: raw counts, block sets, reception rates, sample state and the reception error warning.
+  function performanceLine(perf, eff) {
+    var c = perf.counts,
+      parts = [
+        perf.skill === 'block'
+          ? t(perf.blocks === 1 ? 'coach.live.blockSubOne' : 'coach.live.blockSub', { n: perf.blocks, sets: perf.sets })
+          : t('coach.live.counts', { ok: c.ok, o: c.o, x: c.x }),
+      ];
+    if (perf.skill === 'reception' && c.n)
+      parts.push(t('coach.live.recExtra', { positive: perf.positivePct, errors: perf.errorPct }));
+    if (perf.skill === 'block' && eff != null)
+      parts.push(t('coach.live.blockEff', { eff: (eff > 0 ? '+' : '') + eff + '%' }));
+    if (perf.applicable && perf.sample === 'insufficient') parts.push(t('coach.live.sampleInsufficient'));
+    if (perf.applicable && perf.sample === 'low') parts.push(t('coach.live.sampleLow'));
+    return (
+      '<p class="focus-perf-sub">' +
+      esc(parts.join(' · ')) +
+      (perf.warning ? ' · <b class="focus-perf-warning">⚠ ' + esc(t('coach.live.errorWarning')) + '</b>' : '') +
+      '</p>'
+    );
+  }
+  // Trend of one skill (REQ6): efficiency of its last N contacts against the N before, N = rollingWindow; each panel
+  // shows the trend of its own skill, not the trend of the player's main skill.
+  function skillTrend(skill, events) {
+    var n = cfg().rollingWindow || 5,
+      recent = skillEfficiency(skill, events.slice(-n)),
+      before = skillEfficiency(skill, events.slice(-(n * 2), -n)),
+      limit = (cfg().status || {}).trendDelta || 10;
+    if (recent == null || before == null) return 'stable';
+    if (recent - before >= limit) return 'up';
+    if (recent - before <= -limit) return 'down';
+    return 'stable';
   }
   function focusPanel(s, skill, rallies) {
     var m = focusSkillModel(s, skill),
-      trend = s.trend,
-      tone = skillTone(m.eff, m.events.length),
-      icon = { attack: '⚡', block: '♜', reception: '◉', defense: '◆' }[skill];
+      trend = skillTrend(skill, m.events),
+      perf = performance(skill, s.player, m.events),
+      icon = { attack: '⚡', block: '♜', reception: '◉', defense: '◆' }[skill],
+      coloured = perf.applicable && perf.value != null,
+      // The curve takes the colour of the value; for the block, the curve is the secondary block efficiency.
+      curveTone =
+        skill === 'block'
+          ? m.eff == null || m.events.length <= 4
+            ? 'neutral'
+            : gradeValue(m.eff, thresholds().blockEfficiencyCurve || [20, 10])
+          : coloured
+            ? perf.tone
+            : 'neutral';
     return (
       '<article class="focus-skill-panel focus-' +
       skill +
+      ' curve-' +
+      curveTone +
       '"><header><span>' +
       icon +
       '</span><h2>' +
       skillTitle(skill) +
-      '</h2><b>›</b></header><div class="focus-skill-summary"><strong class="' +
-      (m.eff == null ? 'metric-na' : 'tone-' + tone) +
-      '" ' +
-      (m.derived ? 'title="' + esc(t('coach.live.derivedRatio')) + '"' : '') +
-      '>' +
-      // Efficiencies (attack, block) are signed like the player card; derived reception/defence rates are not.
-      (m.eff == null ? 'NA' : m.derived ? '≈' + m.eff + '%' : (m.eff > 0 ? '+' : '') + m.eff + '%') +
+      '</h2><b>›</b></header><div class="focus-skill-summary"><strong class="focus-perf ' +
+      (coloured ? 'tone-' + perf.tone : 'metric-na') +
+      '" title="' +
+      esc(performanceTitle(perf)) +
+      '">' +
+      performanceText(perf) +
       '</strong><span class="focus-eff-trend ' +
       trend +
       '" title="' +
@@ -748,16 +939,21 @@
           );
         })
         .join('') +
-      '</div></div><div class="focus-last-title">' +
+      '</div></div>' +
+      performanceLine(perf, skill === 'block' ? m.eff : null) +
+      '<div class="focus-last-title">' +
       esc(t('coach.live.last5')) +
       ' <small>' +
       esc(t('coach.live.oldestNewest')) +
       '</small></div>' +
-      lastFiveHTML(m.events) +
+      lastFiveHTML(m.events, skill) +
       '<div class="focus-curve-title">' +
       esc(t('coach.live.efficiencyUpper')) +
       ' ' +
-      (m.derived ? '<span title="' + esc(t('coach.live.derived')) + '">≈</span>' : '') +
+      // Reception and defence curves are counted (✓ / total), no longer derived: no « ≈ ».
+      (m.derived && skill !== 'reception' && skill !== 'defense'
+        ? '<span title="' + esc(t('coach.live.derived')) + '">≈</span>'
+        : '') +
       '</div>' +
       efficiencyCurve(s.player.number, skill, rallies) +
       '</article>'
@@ -914,6 +1110,8 @@
   P.mainSkillFor = mainSkillFor;
   P.livePlayerStats = livePlayerStats;
   P.liveStatusLabel = liveStatusLabel;
+  P.performance = performance;
+  P.skillTrend = skillTrend;
   P.trendSymbol = trendSymbol;
   P.roleChip = roleChip;
   P.formatEff = formatEff;

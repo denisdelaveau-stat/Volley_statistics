@@ -1996,6 +1996,23 @@
 .focus-skill-summary > strong.tone-good {
   color: var(--live-good);
 }
+/* PLAYER FOCUS value by position (DOM-THRESHOLDS, REQ6): « /set » in small for the block, and a line with the raw
+   ✓ / O / ✕ counts, the sample state and the reception error warning. */
+.focus-perf small {
+  margin-left: 2px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.focus-perf-warning {
+  color: var(--live-watch);
+}
+.focus-perf-sub {
+  margin: -2px 10px 2px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--cv-muted, #9cc2dd);
+}
 .focus-skill-summary > strong.tone-watch {
   color: var(--live-watch);
 }
@@ -2087,6 +2104,17 @@
 .focus-last-five .neutral {
   color: var(--live-watch);
 }
+/* « Continue » by skill (REQ6): blue for attack, block and reception (an average reception; a good one is the green
+   point), green for defence. The blue is the same family in every theme, deeper on the light themes. */
+.focus-last-five:is(.skill-attack, .skill-block, .skill-reception) .neutral {
+  color: #3b82f6;
+}
+html[data-tone='light'] .focus-last-five:is(.skill-attack, .skill-block, .skill-reception) .neutral {
+  color: #1f5fc4;
+}
+.focus-last-five.skill-defense .neutral {
+  color: var(--live-good);
+}
 .focus-last-five .negative {
   color: var(--live-bad);
 }
@@ -2152,7 +2180,10 @@
   color: var(--live-good);
 }
 .focus-legend .neutral {
-  color: var(--live-watch);
+  color: #3b82f6;
+}
+html[data-tone='light'] .focus-legend .neutral {
+  color: #1f5fc4;
 }
 .focus-legend .error {
   color: var(--live-bad);
@@ -2227,8 +2258,11 @@
   }
 }
 
+/* The skill colour at 20 % opacity. Not color-mix(): when Safari on the iPad does not resolve it for an SVG fill, the
+   fill falls back to black (the area under the curve showed black in Nuit). */
 .focus-curve path.area {
-  fill: color-mix(in srgb, var(--skill-color) 20%, transparent);
+  fill: var(--skill-color);
+  fill-opacity: 0.2;
   stroke: none;
   filter: none;
 }
@@ -2237,6 +2271,20 @@
   stroke: var(--skill-color);
   stroke-width: 2.5;
   filter: drop-shadow(0 0 4px var(--skill-color));
+}
+/* REQ6: inside the curve, the colour follows the value of the skill (same as its percentage), not the skill identity:
+   green good, orange watch, red difficulty, grey below the minimum sample. The header icon keeps the identity colour. */
+.curve-good .focus-curve {
+  --skill-color: var(--live-good);
+}
+.curve-watch .focus-curve {
+  --skill-color: var(--live-watch);
+}
+.curve-difficulty .focus-curve {
+  --skill-color: var(--live-bad);
+}
+.curve-neutral .focus-curve {
+  --skill-color: var(--live-muted);
 }
 
 .live-phase.empty,
