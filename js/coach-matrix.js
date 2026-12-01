@@ -265,12 +265,31 @@
       '</select></label></div>'
     );
   }
+  // Status highlight (REQ5): with states chosen in the legend, a cell of another state is neutral.
+  function dimmed(s) {
+    var chosen = C.matrixStatus || [];
+    return chosen.length > 0 && chosen.indexOf(s) < 0;
+  }
   function legend() {
     return (
       '<ul class="mx-legend">' +
       Object.keys(STATES)
         .map(function (s) {
-          return '<li><i class="mx-cell s-' + s + '" aria-hidden="true"></i>' + esc(t(STATES[s].key)) + '</li>';
+          // Each state is a toggle: the chosen states keep their colour in the table, the others turn neutral.
+          var on = (C.matrixStatus || []).indexOf(s) >= 0;
+          return (
+            '<li><button type="button" class="mx-status' +
+            (on ? ' active' : '') +
+            '" data-matrix-status="' +
+            s +
+            '" aria-pressed="' +
+            on +
+            '"><i class="mx-cell s-' +
+            s +
+            '" aria-hidden="true"></i>' +
+            esc(t(STATES[s].key)) +
+            '</button></li>'
+          );
         })
         .join('') +
       '<li><i class="mx-cell s-idle row-f" aria-hidden="true"></i>' +
@@ -335,6 +354,7 @@
                 '<td><i class="mx-cell s-' +
                 s +
                 (row.rows[i] ? ' row-' + row.rows[i].toLowerCase() : '') +
+                (dimmed(s) ? ' dim' : '') +
                 '" title="' +
                 esc(
                   t('matrix.cellTitle', { rally: m.visible[i].number, state: t(STATES[s].key) }) +
