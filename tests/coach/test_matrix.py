@@ -29,7 +29,9 @@ def open_matrix(browser, viewport=None, events=LIVE_EVENTS):
 
 
 def rally_numbers(page):
-    return [int(x) for x in page.locator(".mx-rally b").all_inner_texts()]
+    # The header shows no rally number (user decision); the number stays in data-rally and in the cell titles.
+    assert page.locator(".mx-rally b").count() == 0
+    return [int(x) for x in page.locator(".mx-rally").evaluate_all("h => h.map(x => x.dataset.rally)")]
 
 
 def test_matrix_tab_card_default_window_and_cell_rules(browser):

@@ -313,13 +313,13 @@
         .map(function (v) {
           var win = v.rally.winner === 'team1';
           return (
-            '<th scope="col" class="mx-rally ' +
+            '<th scope="col" data-rally="' +
+            v.number +
+            '" class="mx-rally ' +
             (win ? 'win' : 'loss') +
             '"><em>' +
             esc(v.rally.rotationLabel || '') +
-            '</em><b>' +
-            v.number +
-            '</b><small aria-label="' +
+            '</em><small aria-label="' +
             v.rally.scoreA +
             '–' +
             v.rally.scoreB +
