@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `UI-COACH-DUEL` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-04 |
 | Source of truth | None yet. Validated visual reference: [`UI-COACH-DUEL.png`](UI-COACH-DUEL.png) (Opposite hitters, #9 MOREAU on court against #14 ROBERT on the bench). |
-| Related specs | UI-COACH-COMPARE (position comparison: indicator catalogue, normalisation, radar / bullet / trend views), UI-COACH-GRID (square-module grid and reusable cards), UI-COACH-ROSTER (roster and player cards), UI-COACH-ANALYSIS (players × actions); [UI-COACH](../docs/specs/UI-COACH.md) (shell, data source, periods), [UI-COACH-PLAYERS](../docs/specs/UI-COACH-PLAYERS.md) (entry), [UI-COACH-LIVE](../docs/specs/UI-COACH-LIVE.md) (PLAYER FOCUS), [UI-COACH-OPP](../docs/specs/UI-COACH-OPP.md) (« Part & efficacité »), [DOM-STATS](../docs/specs/DOM-STATS.md), [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md), [DOM-SUBS](../docs/specs/DOM-SUBS.md), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-JSON](../docs/specs/SYS-JSON.md), [SYS-ARCH](../docs/specs/SYS-ARCH.md) |
+| Related specs | UI-PLAYER-CARD (player sheet, K1 / K2 / K3 tiers, shared components: the Duel is its two-player variant), UI-COACH-COMPARE (position comparison: indicator catalogue, normalisation, radar / bullet / trend views), UI-COACH-GRID (square-module grid and reusable cards), UI-COACH-ROSTER (roster and player cards), UI-COACH-ANALYSIS (players × actions); [UI-COACH](../docs/specs/UI-COACH.md) (shell, data source, periods), [UI-COACH-PLAYERS](../docs/specs/UI-COACH-PLAYERS.md) (entry), [UI-COACH-LIVE](../docs/specs/UI-COACH-LIVE.md) (PLAYER FOCUS), [UI-COACH-OPP](../docs/specs/UI-COACH-OPP.md) (« Part & efficacité »), [DOM-STATS](../docs/specs/DOM-STATS.md), [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md), [DOM-SUBS](../docs/specs/DOM-SUBS.md), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-JSON](../docs/specs/SYS-JSON.md), [SYS-ARCH](../docs/specs/SYS-ARCH.md) |
 
 ## 1. Purpose
 
@@ -24,14 +24,16 @@ timeout: « If I bring the other player in, what do I gain and what do I lose? �
 5. Can I trust what I see (sample size)?
 
 The screen is descriptive only: it never recommends a decision. Design principles, all stated as requirements in
-section 4: comparison first, explanation second, raw numbers on demand; player identity colour never encodes quality;
-green / blue / red are reserved for trend; low samples are always visibly flagged and no value is invented or shown
-as zero when data is missing; no overall score, no ranking, no automatic substitution advice.
+section 4: comparison first, explanation second, raw numbers on demand; the Duel is the player sheet in two columns (same
+K1 / K2 / K3 tiers, same components, same model, `UI-PLAYER-CARD` 4.15); players are told apart by letter and side,
+never by a colour; the values carry the status colours of DOM-THRESHOLDS; one piece of information per line; low samples
+are flagged by a red « ! » and no value is invented or shown as zero when data is missing; no overall score, no ranking,
+no automatic substitution advice.
 
-Product rule: the coach compares two players without reading a number. Solid and hatched bars show who is stronger on
-each dimension, the mirrored staff reference shows how each stands against the level expected, the coloured
-sparklines show who is moving, the zones show where they score, and the stacked bars show how they attack under
-pressure. Every value stays honest about its sample size, and the screen never decides for the coach.
+Product rule: the coach compares two players without reading a number. Chevrons point to the higher value of each
+indicator and a small number gives the gap, the status colours show how each stands against the level expected, the
+curves show who is moving, the zones show where they score, and the stacked bars show how they attack under pressure.
+Every value stays honest about its sample size, and the screen never decides for the coach.
 
 ## 2. Scope
 
@@ -54,6 +56,7 @@ pressure. Every value stays honest about its sample size, and the screen never d
 | UI-COACH-OPP (« Part & efficacité ») | Extends it with a comparison of two players and with the split of attacks by reception quality. The outcomes (Point = `KILL`, Error, Continue = `IN_PLAY`, `BLOCKED`) and the side-out / transition split are those of UI-COACH-OPP §3 and `UI-COACH-OPP-24`. |
 | UI-COACH (shell) | The Duel lives inside the Coach View shell: same data source, source badge, periods and read-only rule (`UI-COACH-DUEL-02`, `-19`, `-21`). It adds no tab (`UI-COACH-02`, `UI-COACH-HOME-18`). |
 | UI-COACH-HOME | No home card in this version (open point O8); the home grid is unchanged. |
+| UI-PLAYER-CARD | Version 1.1: the Duel is the two-player variant of the player sheet (`UI-PLAYER-CARD` 4.15, mock-up `UI-PLAYER-CARD_mockup_duel_v2.png`). Its « Face à face », sparklines and slot colours are replaced by the K1 / K2 / K3 tiers and the difference chevrons; regions D and E and the entry remain specific to the Duel (section 4.13). |
 
 ### 2.2 Impact on official specs
 
@@ -66,7 +69,7 @@ official requirements are to be updated or added in the same commit.
 | UI-COACH | `UI-COACH-02` and `UI-COACH-09` (related specs, period buttons) | The tab bar stays fixed (the Duel opens in « Joueurs » like « Part & efficacité »); related specs list UI-COACH-DUEL. Decision to confirm against REQ1 and REQ2 (open point O1). |
 | DOM-STATS | New `DOM-STATS-21` and following | Serve effectiveness = (aces − serve errors) / serves (`UI-COACH-DUEL-79`); block impact per opportunity (`UI-COACH-DUEL-77`) if block opportunities become derivable; rolling 10-action series and normalised trend (`UI-COACH-DUEL-49`, `-50`); attack outcomes after good / difficult reception (`UI-COACH-DUEL-61` to `-64`, `-70`). |
 | DOM-THRESHOLDS | `DOM-THRESHOLDS-10` (sample), new rules | Sample rules for serve, for the attack split by reception quality and for the attack by zone (`UI-COACH-DUEL-82`, `-83`); mapping of the « green from » limit to the staff reference at 60 (`UI-COACH-DUEL-35`); thresholds for serve if the Duel is to compare it with a reference. |
-| SYS-DESIGN | `SYS-DESIGN-09`, `-10`, section 7 | The slot colours cyan `#21e4df` and lavender `#b497f5`, the three-tone scales, the hatch and the card palette of the Duel are a parallel palette (proposal): they must be declared as `--cv-duel-*` tokens with a value for each theme (Nuit, Carbone, Clair, Intense) before implementation (`UI-COACH-DUEL-27`, `-28`). In « Intense », softened opacities and the translucent shading must become solid (`SYS-DESIGN-10`). |
+| SYS-DESIGN | `SYS-DESIGN-09`, `-10`, section 7 | Version 1.1: the slot colours and the palette of the butterfly are removed (`-14`, `-27`); the Duel uses the tokens of UI-PLAYER-CARD. Only regions D and E may still need tokens for their tones (open point O20); in « Intense », softened opacities and the translucent shading must become solid (`SYS-DESIGN-10`). |
 | SYS-DATA, SYS-JSON, UI-CAPTURE | `SYS-DATA` 6.3 (event), `SYS-JSON-11` (`ACTION`), `UI-CAPTURE-02` | Region D and the reception split need fields the current capture does not record: attack origin zone, attack target zone or direction, reception grade link, block opportunities (`UI-COACH-DUEL-58`, `-59`, `-62`, `-63`, `-77`). Until then the Duel shows its « not available » states. |
 | SYS-I18N | New key prefix | Keys `duel.*` in `js/i18n/fr.js` and `js/i18n/en.js` (`UI-COACH-DUEL-111`); « DUEL DE POSTE » needs an English text (to decide). |
 | SYS-ARCH | Load order and module list | New modules `js/coach-duel-model.js` and `js/coach-duel.js`; each carries `Spec: docs/specs/UI-COACH-DUEL.md` in its header comment. |
@@ -109,8 +112,8 @@ other entries name the official spec the rule comes from.
 | `UI-COACH-DUEL-02` | The Duel writes nothing: the choice of players and period lives in the Coach View state for the session and no storage key is created. | UI-COACH-04, SYS-ARCH-07 |
 | `UI-COACH-DUEL-03` | The Duel is a fixed page: its regions, their order and their content cannot be recomposed or configured by the user; the only choices are the two players and the period. | REQ1, REQ2, UI-COACH-HOME-18 |
 | `UI-COACH-DUEL-04` | A Duel compares exactly two players of the same position, never more. | PD |
-| `UI-COACH-DUEL-05` | The screen is descriptive only: no text, label or arrow says « avantage », « meilleur », « recommandé » or « remplacer », and no automatic recommendation is made about who should play. | PD |
-| `UI-COACH-DUEL-06` | The screen shows no synthetic player score, no ranking and no automatic substitution advice. The former « Avantage #N » cells do not exist (`UI-COACH-DUEL-39`). | PD |
+| `UI-COACH-DUEL-05` | The screen is descriptive only: no text says « avantage », « meilleur », « recommandé » or « remplacer », and no automatic recommendation is made about who should play. The only directional element is the chevrons of `-115`, which point to the higher value of one indicator and carry no verdict. | PD; reworded in 1.1 |
+| `UI-COACH-DUEL-06` | The screen shows no synthetic player score, no ranking, no count of « indicators won » and no automatic substitution advice. | PD; reworded in 1.1 |
 | `UI-COACH-DUEL-07` | Only the events of the open match in the selected period are used; previous matches and season data are never mixed into the values. | PD |
 | `UI-COACH-DUEL-08` | When the source lacks a field that an element needs (attack zone, target, preceding reception quality, block opportunities), the element shows its explicit « not available » state; no value is estimated and a missing value is never shown as zero. | PD; DOM-STATS-06, UI-COACH-08 |
 | `UI-COACH-DUEL-09` | Manual capture, DVW import and live provider adapters feed the view through the same Coach View data (`VolleyStatsAdapter.toCoachData`, UI-COACH-05); the Duel reads no other source. | PD; UI-COACH-05, SYS-JSON |
@@ -123,10 +126,10 @@ other entries name the official spec the rule comes from.
 | `UI-COACH-DUEL-11` | The default pair is the player of the position on court (left, the opened player when several are on court) against the first bench player of the position in ascending jersey number whom DOM-SUBS lets enter (right); a bench player opened from « Joueurs » takes the right slot. | PD; DOM-SUBS |
 | `UI-COACH-DUEL-12` | Tapping a hero card opens a picker listing the players of the same position for that slot; the coach can change either player. No suggestion is made. | PD |
 | `UI-COACH-DUEL-13` | The status of a hero card reads « Sur le terrain » (on court), « Sur le banc » (bench) or « Indisponible » (a player who cannot enter: DOM-SUBS-04, -05, -08, -09, or a libero out under DOM-LIBERO). | PD; DOM-SUBS; `coach.onCourt`, `coach.onBench` |
-| `UI-COACH-DUEL-14` | The left slot uses cyan `#21e4df` and the right slot lavender `#b497f5` for: hero accent, ghost number, badge outline, butterfly bar, sparkline ownership marker, court shading and region-E bars. | VVR; PD |
-| `UI-COACH-DUEL-15` | Colours belong to the slot, never to the value or to the player; left / right order stays fixed during the session unless the coach explicitly swaps the players, then the colours follow the slots. | PD |
+| `UI-COACH-DUEL-14` | Retired in 1.1. The slot colours (cyan, lavender) no longer exist: the two players are told apart by their letter « A » / « B » and by their side, and in the curves by the line style (solid, dashed) (`-113`, `-114`). Regions D and E: open point O20. | 1.1 |
+| `UI-COACH-DUEL-15` | Retired in 1.1 with `-14`. Left / right order stays fixed during the session unless the coach explicitly swaps the players (« ⇄ Changer B » changes B only). | 1.1 |
 | `UI-COACH-DUEL-16` | The identity colours of the two slots are distinct from the role colours of SYS-DESIGN-02; the position chip of the hero card is neutral (outlined, no role colour). | SYS-DESIGN-02 |
-| `UI-COACH-DUEL-17` | Each hero card (region B) shows, left to right and mirrored on the right card: a 6 px accent bar in the slot colour at the outer edge, the jersey number as a ghost (about 20 % opacity, about 112 px at reference, italic heavy, cropped by the card edge), the jersey badge « #9 » / « #14 » outlined in the slot colour, the surname in uppercase (about 30 px bold), the status (`-13`) and a neutral outlined chip with the position label (« Pointu » for OPP). | VVR |
+| `UI-COACH-DUEL-17` | Retired in 1.1. The identity card of each player is the `header` card of UI-PLAYER-CARD (`UI-PLAYER-CARD-35`, `-126`), A on the left and B on the right, with the letter in a square instead of the ghost number and the slot colour. | 1.1 |
 | `UI-COACH-DUEL-18` | The centre of region B shows the caption « DUEL DE POSTE » above a circular thin-ring « VS » emblem flanked by short horizontal lines. | VVR |
 
 ### 4.3 Header, period and source
@@ -146,11 +149,11 @@ other entries name the official spec the rule comes from.
 | `UI-COACH-DUEL-24` | The regions keep the arrangement of the validated visual reference (section 7.1), whose canvas is 1536 × 1024 px in landscape; pixel values scale proportionally. Only the contents defined here may change. | VVR; PD |
 | `UI-COACH-DUEL-25` | Region C takes about 58 % and region D about 42 % of the content width, with a gutter of 10–12 px; cards have a padding of 24 px (16 px on narrow viewports), a corner radius of 12 px and a 1 px slate border. | VVR |
 | `UI-COACH-DUEL-26` | Nothing in regions A, B, D, E and F changes position when data changes; tags, chips and legends have reserved space, so no layout shift occurs when they appear or disappear. | PD; UI-COACH-HOME-04 |
-| `UI-COACH-DUEL-27` | The screen colours are CSS variables `--cv-duel-*` with the values of section 7.2 in the Nuit theme, and a value for each of Carbone, Clair and Intense meeting `SYS-DESIGN-03`; the tokens fall back to the Nuit colours. This parallel palette is a proposal that needs a SYS-DESIGN update. | SYS-DESIGN-09; VVR |
+| `UI-COACH-DUEL-27` | Retired in 1.1. The parallel palette `--cv-duel-*` of the Duel is removed; the Duel uses the tokens of UI-PLAYER-CARD (`--pc-*`, `--role-*`, status tokens), so SYS-DESIGN needs no palette addition for the butterfly (regions D and E: open point O20). | 1.1 |
 | `UI-COACH-DUEL-28` | In « Intense », the Duel uses no translucent fill (the softened opacities and the zone shading become solid tints), no gradient (the legend ramp becomes steps) and keeps the hatch; the text pairs reach 7:1. | SYS-DESIGN-10 |
 | `UI-COACH-DUEL-29` | The hatch is one pattern used in two places: fill = tone 3 of the player colour (dark), stripes = the base colour at about 55 % opacity, angle 45° (bottom-left to top-right), stripe 3 px and gap 3 px (scaled with the canvas), outline 1 px in the base colour. | VVR |
 | `UI-COACH-DUEL-30` | The player colour scales have exactly three tones: tone 1 the base colour; tone 2 about 62 % base + 38 % card; tone 3 about 25 % base + 75 % card, hatched; values in section 7.2. | VVR |
-| `UI-COACH-DUEL-31` | Colour semantics: the identity colours never encode quality; quality is encoded by the fill (solid or hatched) and by the position relative to the staff reference; green, blue and red are used for trend only (sparklines, and the neutral UI palette); the green / orange / red performance colours of DOM-THRESHOLDS are not used in the Duel. | PD; DOM-THRESHOLDS (not reused) |
+| `UI-COACH-DUEL-31` | Retired in 1.1. The Duel now uses the status colours of DOM-THRESHOLDS (green « Bon », orange « À surveiller », red « Difficulté », grey « Pas de seuil ») for the values, as the player sheet does, and the trend colours of the model (`UI-PLAYER-CARD-14`). | 1.1 |
 | `UI-COACH-DUEL-32` | Typography: a clean sans-serif with tabular figures; panel titles 36–40 px bold, « ATTAQUE SOUS PRESSION » 28–32 px bold uppercase, row titles 22–26 px bold uppercase white, labels 14–18 px, percentages in bars 16–22 px bold; no gradient (but the neutral legend ramp), no glow, no 3D, no emoji. | VVR; UI-COACH-OPP-21 (13 px minimum) |
 | `UI-COACH-DUEL-33` | Region F shows, in italics, « Comparaison descriptive · Aucune recommandation automatique · Valeurs et volume d’actions au toucher ». | VVR |
 
@@ -158,30 +161,30 @@ other entries name the official spec the rule comes from.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-DUEL-34` | For OPP the butterfly has four rows, always in this order: « ATTAQUE » (`attackEfficiency`), « BLOC » (`blockImpact`), « DÉFENSE » (`defenceQuality`), « SERVICE » (`serveEffectiveness`), all of kind PERFORMANCE; other positions use section 4.11. | VVR |
-| `UI-COACH-DUEL-35` | The staff reference of a metric is the « green from » limit of the DOM-THRESHOLDS rule of the player's position (OPP attack 30 %, blocks per set 0.65, controlled defence 45 %), shown as « Défaut compétition »; it is the value mapped to 60 on the normalised scale. | DOM-THRESHOLDS-05, -06, -08, -12; open point O10 |
-| `UI-COACH-DUEL-36` | The gutter (about 170 px at reference) holds only the four white row titles, centred in their row; the half-plot width `L` is identical on both sides (about 365 px at reference), rows are 60–62 px high with 1 px separators, bars are 24 px thick with fully rounded ends; cyan bars grow left and lavender bars right, both starting at the gutter. | VVR |
-| `UI-COACH-DUEL-37` | The bar length is `normalizedValue / 100 × L`, on a fixed scale (floor → 0, reference → 60, ceiling → 100) identical on both sides and in every row; dynamic min / max scaling on the two displayed players is prohibited; no number is drawn on or beside a bar. | PD; UI-COACH-COMPARE |
-| `UI-COACH-DUEL-38` | Two dashed vertical guides (white, 85 % opacity, 2 px, dash 6 / 6) cross the four rows, labelled « REPÈRE STAFF » once above each guide, centred on it. They mirror each other across the gutter centre line, each at 60 % of `L` from its gutter edge: `leftGuideX = leftOrigin − 0.60 × L`, `rightGuideX = rightOrigin + 0.60 × L`. A bar ending on the guide is at the reference, short of it below, beyond it above. | VVR; PD |
-| `UI-COACH-DUEL-39` | The gutter has no « Avantage #9 / #14 » chip, no text and no arrow beside the bar ends, and no trend text beside the bars (`-46`). | VVR; PD |
-| `UI-COACH-DUEL-40` | Per row, when one player is higher by at least 3 normalised points, his bar is solid in his colour and the other is hatched; below 3 points (tie) both bars are solid; the 3-point band is the hysteresis, so a bar changes state only when the difference crosses ±3. The decision depends only on the values, not on the sample flag, and no text says who is best. | PD; open points O3, O6 |
-| `UI-COACH-DUEL-41` | Only one player with eligible data: his bar is solid and the other is a dotted placeholder at the baseline (no hatch); both players `INSUFFICIENT`: two dotted placeholders. | PD |
-| `UI-COACH-DUEL-42` | In the butterfly the hatch means « lower level on this row »; it does not mean « fault » (that is region E, `-67`). | PD; open point O4 |
-| `UI-COACH-DUEL-43` | A bar with `LOW_SAMPLE` keeps its solid / hatched state, is drawn at about 70 % opacity with a dashed outline in the player colour, and carries the outlined tag « Échantillon faible » inside the bar (above the bar end when the bar is too short), never clipped. The dashed outline signals reliability, the hatch level; they combine. | VVR; PD |
-| `UI-COACH-DUEL-44` | A `WORKLOAD` row (middle blocker « IMPLICATION », libero « SOLLICITATION ») draws both bars solid, with no best / less-good logic and no hatch, a neutral grey expected-range band in place of the staff guide, and a small outlined tag « VOLUME » under the row title. | PD |
-| `UI-COACH-DUEL-45` | Tapping a bar opens its detail panel (`-88`); tapping a row title opens the metric comparison sheet (`-92`). | PD |
+| `UI-COACH-DUEL-34` | Retired in 1.1, replaced by the K1 / K2 / K3 sections of the position (`-113`): the rows are the indicators of the tiers of `VolleyPlayer.tiers(position)`, not a fixed list of four. | 1.1 |
+| `UI-COACH-DUEL-35` | Kept, reworded in 1.1: the reference of an indicator is the « green from » limit of DOM-THRESHOLDS for the position; it colours the status of each value and is no longer drawn as a guide. Open point O10. | 1.1 |
+| `UI-COACH-DUEL-36` | Retired in 1.1 (butterfly geometry: gutter, half-plots, rows of 60–62 px). The K2 rows of `UI-PLAYER-CARD-136` apply. | 1.1 |
+| `UI-COACH-DUEL-37` | Reworded in 1.1: the length of a K2 bar is `normalizedValue / 100` of the half-track, on a fixed scale (floor → 0, reference → 60, ceiling → 100) identical on both sides and in every row; dynamic min / max scaling on the two players is prohibited. K1 tiles draw no bar. | 1.1 |
+| `UI-COACH-DUEL-38` | Retired in 1.1 (the two « REPÈRE STAFF » guides no longer exist). | 1.1 |
+| `UI-COACH-DUEL-39` | Retired in 1.1. The centre of a K1 tile carries the difference indicator (`-115` to `-118`); there is no « Avantage #N » chip and no word, only chevrons and a number. | 1.1 |
+| `UI-COACH-DUEL-40` | Retired in 1.1. Solid / hatched bars no longer exist; the leader of a row is shown by the chevrons (`-115`) and the status colour of each value. | 1.1 |
+| `UI-COACH-DUEL-41` | Reworded in 1.1: when only one player has eligible data, his side shows its value and the other side shows « – » with no chevron; when neither has, both show « – » (`-119`). | 1.1 |
+| `UI-COACH-DUEL-42` | Retired in 1.1 (no hatch in the comparison of indicators; the hatch stays only in region E, `-67`). | 1.1 |
+| `UI-COACH-DUEL-43` | Retired in 1.1, replaced by the red « ! » on the line of the raw counts (`-120`, `UI-PLAYER-CARD-122`). | 1.1 |
+| `UI-COACH-DUEL-44` | Reworded in 1.1: for a `WORKLOAD` indicator (middle blocker « IMPLICATION », libero « SOLLICITATION ») the centre shows the gap as a number and no chevron (nothing is better or worse), and the values stay grey. | 1.1 |
+| `UI-COACH-DUEL-45` | Reworded in 1.1: tapping a tile opens its detail panel (`-88`); tapping the title of an indicator opens the metric comparison sheet (`-92`). | 1.1 |
 
 ### 4.6 Trend sparklines (region C, bottom)
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-DUEL-46` | Eight sparklines in a row, four for the left player, a thin vertical divider, then four for the right player; each group is introduced by an ownership marker: a thin rounded horizontal bar in the slot colour with the small outlined badge (« #9 » / « #14 ») centred on it. | VVR |
-| `UI-COACH-DUEL-47` | Under each sparkline: the metric label (white, small bold uppercase) and, below, the arrow and the trend word in the trend colour; the sparkline cell is about 90 × 40 px, has no axis and no number, a filled dot at the endpoint, a subtle fill (about 15 % opacity) and a 2 px stroke, all in the trend colour. | VVR |
-| `UI-COACH-DUEL-48` | Trend rising: `↗`, « En hausse », `#3ddc84`; stable: `→`, « Stable », `#4aa3ff`; falling: `↘`, « En baisse », `#ff5c5c`; not computable: `–`, « Insuffisant », neutral grey `#9fb0c8` with no coloured line. The arrow and the word are always shown (colour is never the only signal). | VVR; SYS-DESIGN-08 |
-| `UI-COACH-DUEL-49` | The series is the rolling value of the metric over the last 10 eligible actions of the player, a point being added after each eligible action; up to the last 30 points are drawn; points built from fewer than 10 actions are drawn as a dashed segment; nothing is interpolated across periods without eligible action (no action is not zero); the vertical scale is the normalised mapping of `-37`. | PD |
-| `UI-COACH-DUEL-50` | The trend is `Δ = normalized(now) − normalized(5 eligible actions earlier)`: `Δ ≥ +5` rising, `Δ ≤ −5` falling, otherwise stable; below 15 eligible actions (10 for the first window + 5 look-back) it is not computable. The window (10), the look-back (5) and the threshold (5) are parameters of `coach-live-config.js`, not user settings. | PD; DOM-THRESHOLDS-12; open point O9 |
-| `UI-COACH-DUEL-51` | Arrow, word, colour and curve come from the same series and never disagree. | PD |
-| `UI-COACH-DUEL-52` | Tapping a sparkline opens an expanded overlay with both players superimposed for that metric (staff reference band, dashed incomplete segments, endpoint labels); in this overlay only, the lines use the player colours because both share one plot. | PD |
+| `UI-COACH-DUEL-46` | Retired in 1.1 (eight sparklines). Each K1 tile draws one chart superimposing the two players' curves, A in a solid line and B in a dashed line (`-121`). | 1.1 |
+| `UI-COACH-DUEL-47` | Retired in 1.1 with `-46`. | 1.1 |
+| `UI-COACH-DUEL-48` | Retired in 1.1. The trend arrow of each value is the one of the model (`UI-PLAYER-CARD-14`), drawn as on the sheet; no separate trend vocabulary. | 1.1 |
+| `UI-COACH-DUEL-49` | Retired in 1.1. The series of the curves is the one of `VolleyPlayer.stats(...).curve` (`UI-PLAYER-CARD-16`). | 1.1 |
+| `UI-COACH-DUEL-50` | Retired in 1.1. The trend rule of the Duel (±5 normalised points over 5 actions) is removed: DOM-STATS-13 applies, so the same player never shows two different arrows (open point O9 resolved). | 1.1 |
+| `UI-COACH-DUEL-51` | Reworded in 1.1: arrow, curve and status of a value come from the same model result and never disagree. | 1.1 |
+| `UI-COACH-DUEL-52` | Reworded in 1.1: tapping the chart of a K1 tile opens an expanded overlay with both curves (staff reference band, dashed incomplete segments, endpoint labels); A stays solid and B dashed. | 1.1 |
 
 ### 4.7 « Où ils marquent » — attack efficiency by zone (region D)
 
@@ -265,13 +268,36 @@ other entries name the official spec the rule comes from.
 | `UI-COACH-DUEL-103` | Colour is never the only signal: solid vs hatched (level), dashed outline (sample), arrow + word (trend), badges (identity). | SYS-DESIGN-08 |
 | `UI-COACH-DUEL-104` | Text contrast is at least 4.5:1, or 3:1 for bold text of 14 px or more (percentages inside tone-2 and tone-3 segments rely on the large-text rule, to verify with the final tokens). | SYS-DESIGN-03 |
 | `UI-COACH-DUEL-105` | Every control and hit area is at least 44 × 44 CSS px (hit areas extend beyond thin visuals such as bars and sparklines). | SYS-DESIGN-04 |
-| `UI-COACH-DUEL-106` | Bars, sparklines and stacked bars have screen-reader labels, for example « Pointu, attaque, MOREAU #9, niveau supérieur à ROBERT #14, au-dessus du repère staff, échantillon normal » and « #9 : 64 % points, 29 % balle jouée, 7 % fautes ou contres, n = 14, après bonne réception ». | PD |
-| `UI-COACH-DUEL-107` | Cyan and lavender stay distinguishable in deuteranopia and protanopia simulations; the trend colours are always paired with arrow and word. | PD |
+| `UI-COACH-DUEL-106` | Reworded in 1.1: every tile has a screen-reader label giving the position, the indicator, both players with their values and statuses, the gap and its direction, and the low-sample state, for example « Pointu, attaque : A, MOREAU #9, +31 %, bon ; B, ROBERT #14, +18 %, à surveiller, échantillon faible ; A devant de 13 points ». Region E labels are unchanged. | 1.1 |
+| `UI-COACH-DUEL-107` | Retired in 1.1 with `-14` (no identity colours); the status colours are always paired with the word and the chevrons with a written gap. | 1.1 |
 | `UI-COACH-DUEL-108` | The keyboard order is: hero cards → butterfly rows → sparklines → zones → region-E bars → chips; with reduced motion, transitions are disabled. | PD; SYS-DESIGN-06 |
 | `UI-COACH-DUEL-109` | Responsive: tablet landscape as the reference; tablet portrait puts region C full width, region D below (two courts side by side) then region E, the sparkline row staying at 8 cells of 32 px height; below 900 px the hero cards stack, the butterfly keeps its mirrored geometry with a gutter of about 96 px, sparkline groups become two rows of four and the region-E groups stack. | PD |
 | `UI-COACH-DUEL-110` | The screen has no horizontal scroll from 360 px to desktop and text never overlaps; narrow percentage labels shrink or move to tap (`-69`). | SYS-DESIGN-05 |
 | `UI-COACH-DUEL-111` | All texts come from the translation dictionaries under the prefix `duel.*` (existing keys `coach.onCourt`, `coach.onBench`, `coach.live.sample*`, `attackShare.*` are reused when the text is the same); French is the default language and the French texts are those of section 8. | SYS-I18N-01, -03, -04 |
 | `UI-COACH-DUEL-112` | Each module that implements this spec names it in its header comment: `Spec: docs/specs/UI-COACH-DUEL.md`. | README conventions |
+
+### 4.13 Alignment with the player sheet (version 1.1)
+
+From version 1.1 the Duel is the **two-player variant of the player sheet** (`UI-PLAYER-CARD` 4.15). The shared rules live
+there; this section lists what the Duel adds or fixes. Regions D and E (« Où ils marquent », « Attaque sous pression »)
+and the entry (`-01`) stay specific to the Duel.
+
+| ID | Requirement | Rule / source |
+|---|---|---|
+| `UI-COACH-DUEL-113` | The indicators of the Duel are those of the tiers K1, K2 and K3 of the common position (`VolleyPlayer.tiers(position)`, `UI-PLAYER-CARD-107`), with the same section titles, the same default selection and the same setting in Réglages as the player sheet; K3 is folded by default. | UI-PLAYER-CARD-97 to -107 |
+| `UI-COACH-DUEL-114` | The two players are identified by the letters « A » (left) and « B » (right) in a square, by their side, and in the charts by the line style (A solid, B dashed); no player colour is used. | UI-PLAYER-CARD-127 |
+| `UI-COACH-DUEL-115` | Between the two values of a K1 tile, the difference indicator shows chevrons pointing toward the higher value (« ◀ » toward A, « ▶ » toward B) and, under them, the gap as a number (« +13 pts », « +0.17 »); a gap below the equality limit shows « = » and the limit (« < 2 pts »). | UI-PLAYER-CARD-129 |
+| `UI-COACH-DUEL-116` | The chevrons have one size everywhere (10 px high), identical on both sides, in K1 and in K2; only their number changes, from 1 to 3 with the size of the gap (limits in `coach-live-config.js`, not user settings; proposal: 1 below 5 normalised points, 2 from 5 to 10, 3 from 10). | UI-PLAYER-CARD-130; open point O19 |
+| `UI-COACH-DUEL-117` | The chevrons take the status colour of the higher value (green for « Bon », orange, red) and grey when that value has no threshold rule; they are always accompanied by the written gap. | UI-PLAYER-CARD-131; SYS-DESIGN-08 |
+| `UI-COACH-DUEL-118` | A `WORKLOAD` indicator shows its gap as a number without chevron (`-44`). | UI-PLAYER-CARD-132 |
+| `UI-COACH-DUEL-119` | When a player has no eligible data for an indicator, his side shows « – » and the centre shows neither chevrons nor gap; a missing value is never zero. | UI-PLAYER-CARD-133 |
+| `UI-COACH-DUEL-120` | In every tile each side shows, on one line each and in the same order: letter and name, value, status, raw counts, the five latest results; a low sample is the red « ! » on the line of the counts, against its inner edge (left of the counts for B, right for A); no line wraps. | UI-PLAYER-CARD-121, -122, -134 |
+| `UI-COACH-DUEL-121` | Each K1 tile draws one chart with the two curves superimposed (A solid, B dashed) and a two-item legend; the chart is optional below 744 px of height. | UI-PLAYER-CARD-135 |
+| `UI-COACH-DUEL-122` | The tabs under the sections are « Où ils marquent » (region D), « Attaque sous pression » (region E) and « Match » (per set, substitutions); they keep the content, states and rules of sections 4.7 and 4.8. | UI-PLAYER-CARD-136 |
+| `UI-COACH-DUEL-123` | The header shows the two identity cards (`UI-PLAYER-CARD` `header` variant: letter, number, name, role, « Sur le terrain » / « Sur le banc », status pill, PTS · ERR · EFF), a « VS » emblem, the period selector (`-21`) and « ⇄ Changer B »; both players are of the same position (`-04`). | UI-PLAYER-CARD-126 |
+
+Retired or reworded requirements of version 1.0 are marked « Retired in 1.1 » or « Reworded in 1.1 » in their row
+(`-14`, `-15`, `-17`, `-27`, `-31`, `-34` to `-52`, `-106`, `-107`).
 
 ## 5. States, errors and edge cases
 
@@ -334,22 +360,25 @@ Decisions to validate with the staff. The baseline is what the requirements abov
 |---|---|---|---|
 | O1 | Coach configuration (REQ1, REQ2) | The Duel is a fixed page reached from « Joueurs »; only the players and the period are chosen; thresholds are developer configuration (`coach-live-config.js`). REQ2 removed the former « Analyse » page and its position compare. | Confirm that a fixed comparison page, reached from « Joueurs » and not user-composable, is compatible with REQ1 and REQ2, and that no staff-editable thresholds or targets (`-62`, `-83`, `-89`) are expected. |
 | O2 | Period selector location | The validated image has no selector; the period buttons of the Coach View (`-21`) are used. | Add a compact selector (for example in the hero banner) or reuse the shared one? |
-| O3 | Hatch when the « better » player has a low sample | The hatch follows the value only (reference: #14 service, low sample, solid; #9 hatched). | Suppress the hatch on a normal-sample player when the leader is `LOW_SAMPLE`? |
-| O4 | Hatch semantics | Hatch = « lower level » in region C, « fault or block » in region E. | Add a discreet caption in region C (« Hachuré : niveau inférieur ») or rely on context? |
+| O3 | Hatch when the « better » player has a low sample (retired in 1.1) | The hatch follows the value only (reference: #14 service, low sample, solid; #9 hatched). | Suppress the hatch on a normal-sample player when the leader is `LOW_SAMPLE`? |
+| O4 | Hatch semantics (retired in 1.1) | Hatch = « lower level » in region C, « fault or block » in region E. | Add a discreet caption in region C (« Hachuré : niveau inférieur ») or rely on context? |
 | O5 | Region-E and zone sample limits | `LOW_SAMPLE` 3–7 attacks (region E), 3 attempts (zones), differing from DOM-THRESHOLDS-10 (5–9) because the split divides the sample. | Confirm the values with real match volumes. |
-| O6 | Hysteresis band | 3 normalised points. | Tune after live testing to avoid flicker versus lag. |
+| O6 | Hysteresis band (retired in 1.1) | 3 normalised points. | Tune after live testing to avoid flicker versus lag. |
 | O7 | Reception mapping | ✓ (grade 3) = good, O (grades 1–2) = difficult. | Should poor receptions followed by an attack follow another rule? |
 | O8 | Entry point | Button in « Joueurs » only (`-01`); no home card, so that the home grid keeps its 8 cards visible without scroll (`UI-COACH-HOME-04`). | Add a card to the home screen (needs UI-COACH-HOME-03 and a snapshot per theme)? |
-| O9 | Two trends | The Duel trend is the rolling-10 series, ±5 normalised points over 5 actions (`-50`); PLAYER FOCUS uses the last 5 actions against the 5 before, ±10 points (DOM-STATS-13, `UI-COACH-LIVE-14`); stable is blue here and neutral in PLAYER FOCUS. | Reuse DOM-STATS-13 so that the same player never shows two different arrows? |
+| O9 | Two trends (retired in 1.1) | The Duel trend is the rolling-10 series, ±5 normalised points over 5 actions (`-50`); PLAYER FOCUS uses the last 5 actions against the 5 before, ±10 points (DOM-STATS-13, `UI-COACH-LIVE-14`); stable is blue here and neutral in PLAYER FOCUS. | Reuse DOM-STATS-13 so that the same player never shows two different arrows? |
 | O10 | Normalisation and DOM-THRESHOLDS | The reference (60) is the « green from » limit; floor and ceiling come from UI-COACH-COMPARE and have no counterpart in DOM-THRESHOLDS (which has green / orange limits only). | Derive the floor from the « orange from » limit and fix a ceiling in DOM-THRESHOLDS? |
 | O11 | Efficiency format | Signed whole percent (« +57 % »), as in the Coach View; the reference image shows « +.57 ». | Keep the image format or the Coach View format? |
 | O12 | Two attack efficiencies | The butterfly uses DOM-THRESHOLDS-01 (✓ − ✕); region E and the zones subtract the blocked attacks too (UI-COACH-OPP). | Use one formula for the whole screen? |
 | O13 | Reference sources | Only « Défaut compétition » exists; individual and team targets of the draft (« Individuel », « Équipe », then « Défaut système ») need a configuration screen. | Keep them out (REQ1) or add a later request? |
-| O14 | Colours in other themes | The cyan / lavender palette is defined for Nuit only. | Validate the derived values for Carbone, Clair and Intense (`-27`, `-28`). |
-| O15 | Colours across views | Colours by duel slot (left cyan, right lavender). | Inherit the colours of the position comparison view (UI-COACH-COMPARE) when available? |
+| O14 | Colours in other themes (retired in 1.1) | The cyan / lavender palette is defined for Nuit only. | Validate the derived values for Carbone, Clair and Intense (`-27`, `-28`). |
+| O15 | Colours across views (retired in 1.1) | Colours by duel slot (left cyan, right lavender). | Inherit the colours of the position comparison view (UI-COACH-COMPARE) when available? |
 | O16 | Header | The coach shell header replaces the wordmark « VolleyLive \| COACH VIEW » of the image. | Keep the image wordmark? |
 | O17 | Position label | « Pointu » in the image (`lineup.roleOpposite`) against « Pointue » in `coach.roleOpp`. | Which label for the chip? |
 | O18 | Data capture | Attack origin / target zones and reception grades are not recorded today. | Plan a capture change (UI-CAPTURE, SYS-DATA) or leave regions D and E in their « not available » state? |
+| O19 | Chevron limits | 1 chevron below 5 normalised points, 2 from 5 to 10, 3 from 10; equality below 2 (`-116`). | Validate the limits on real pairs of players. |
+| O20 | Regions D and E without slot colours | Slot colours are retired (`-14`); the mock-up covers K1 / K2 / K3 only. | Colour the courts and stacked bars with one neutral tone scale and tell the players apart by their letter and position (proposal), then validate with a mock-up. |
+| O21 | Chevrons and workload | `WORKLOAD` indicators show the gap as a number without chevron (`-118`). | Confirm with the staff. |
 
 ## 6. Data
 
@@ -426,6 +455,8 @@ Source independence is `UI-COACH-DUEL-09`: when a source lacks a field, the depe
 « not available » state and no value is estimated.
 
 ## 7. Interface
+
+Version 1.1: sections 7.1 to 7.3 describe the arrangement of version 1.0 (butterfly, sparklines, slot colours). The layout of the K1 / K2 / K3 variant is in `UI-PLAYER-CARD` 4.15 and in the mock-up `UI-PLAYER-CARD_mockup_duel_v2.png`; regions D and E and sections 7.4 to 7.6 are unchanged.
 
 Reference image (validated visual): ![Duel de poste — validated visual reference](UI-COACH-DUEL.png)
 
@@ -612,10 +643,13 @@ English as in `SYS-I18N-08`; « DUEL DE POSTE » is a French product name whose 
 ## 9. Acceptance and traceability
 
 Nothing is implemented: every test below is planned. Test modules follow the layout of `tests/coach/` (browser tests)
-and `tests/unit/` (model tests).
+and `tests/unit/` (model tests). Version 1.1: the tests of the requirements marked « Retired in 1.1 » (`-14`, `-15`, `-17`,
+`-27`, `-31`, `-34` to `-52` except the reworded ones, `-107`) are dropped; the reworded ones keep a test adapted to their
+new text.
 
 | Requirement | Verified by (planned) |
 |---|---|
+| `UI-COACH-DUEL-113` to `-123` | `tests/coach/test_duel.py::test_duel_uses_the_player_sheet_tiers`, `::test_difference_chevrons_same_size_number_colour_and_equality`, `::test_one_line_per_information_and_low_sample_flag`; `tests/unit/duel-model.test.js` « chevron count by gap, workload without chevron, missing data » (planned) |
 | `UI-COACH-DUEL-01`, `-04`, `-102` | `tests/coach/test_duel.py::test_entry_from_players_and_single_player_position` |
 | `UI-COACH-DUEL-02`, `-03`, `-112` | `tests/coach/test_duel.py::test_duel_is_read_only_and_fixed`; header comments: `tests/unit/spec-headers.test.js` |
 | `UI-COACH-DUEL-05`, `-06` | `tests/coach/test_duel.py::test_no_recommendation_wording` |
@@ -677,3 +711,4 @@ one tap away. Procedure: timed trial with the staff on the iPad using the refere
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-04 | First version on the spec template, from `VolleyLive_Duel_poste_spec.md` (v1.0 of the draft: « Duel de poste » detailed specification, validated visual reference renamed `UI-COACH-DUEL.png`); aligned with the official specs: periods « SET n » / « MATCH » / « 10 DERNIERS », statuses « Sur le terrain » / « Sur le banc », DOM-THRESHOLDS formulas and sample rules, Coach View efficiency format, REQ1 / REQ2 flagged. |
+| 1.1 | 2026-12-04 | Aligned on the player sheet (`UI-PLAYER-CARD` 0.3): the « Face à face » butterfly, the eight sparklines and the slot colours are replaced by the K1 / K2 / K3 tiers, the difference chevrons, the superimposed curves and the red « ! » for a low sample (`-113` to `-123`); trend rule of the Duel removed (DOM-STATS-13 applies); `-05`, `-06` reworded; open points O19 to O21; retired rows marked in sections 4.2 to 4.6. |
