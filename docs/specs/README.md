@@ -90,6 +90,14 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | [SYS-SUMMARY](../../TO_DO/SYS-SUMMARY.md) | Match Summary JSON |
 | [UI-REPORTS-GENERATION-NEXT](../../TO_DO/UI-REPORTS-GENERATION-NEXT.md) | Match report generation: dedicated PDF, bookmarks, fonts, worker, log |
 | [UI-REPORTS-SEASON](../../TO_DO/UI-REPORTS-SEASON.md) | Consolidated season report |
+| [UI-COACH-GRID](../../TO_DO/UI-COACH-GRID.md) | Coach View: square-module grid and reusable cards (iPad) |
+| [UI-COACH-DUEL](../../TO_DO/UI-COACH-DUEL.md) | Coach View: « Duel de poste », two-player head-to-head screen |
+| [UI-COACH-COMPARE](../../TO_DO/UI-COACH-COMPARE.md) | Coach View: position quick comparison and position-specific indicators |
+| [UI-COACH-ROSTER](../../TO_DO/UI-COACH-ROSTER.md) | Coach View: roster screen and player cards with momentum |
+| [UI-COACH-ANALYSIS](../../TO_DO/UI-COACH-ANALYSIS.md) | Coach View: « Analyse · Joueurs × Actions » (needs a decision against REQ2) |
+| [UI-SPECTATOR-FOLLOW](../../TO_DO/UI-SPECTATOR-FOLLOW.md) | Spectator View: follow a player, player detail, highlights and alerts |
+| [UI-SPECTATOR-VIDEO](../../TO_DO/UI-SPECTATOR-VIDEO.md) | Spectator View: optional Twitch live video |
+| [UI-SPECTATOR-NOW](../../TO_DO/UI-SPECTATOR-NOW.md) | Spectator View: « What Matters Now » contextual insight |
 | [Coach View review plan](../../TO_DO/COACH_VIEW_REVIEW_PLAN.md) | Page-by-page review of the Coach View: duplicates, layout, validation |
 
 ## 3. Glossary
