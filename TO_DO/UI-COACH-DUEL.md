@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-DUEL` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-04 |
 | Source of truth | None yet. Validated visual reference: [`UI-COACH-DUEL.png`](UI-COACH-DUEL.png) (Opposite hitters, #9 MOREAU on court against #14 ROBERT on the bench). |
@@ -194,7 +194,7 @@ other entries name the official spec the rule comes from.
 | `UI-COACH-DUEL-54` | The legend under the courts reads « Moins efficace », a neutral grey ramp (no player colour, no stray character) and « Plus efficace ». | VVR; PD |
 | `UI-COACH-DUEL-55` | Zone shading: `zoneIntensity = clamp((zoneEfficiency − floor) / (ceiling − floor), 0, 1)` and `fillOpacity = 0.12 + 0.80 × zoneIntensity` in the player's base colour; floor and ceiling are those of `attackEfficiency` and shared by both courts, so a darker zone means the same efficiency for both players. | PD |
 | `UI-COACH-DUEL-56` | Zone efficiency is `(kills − errors − blocked) / attempts` over the player's attacks from that zone in the period; zone borders are 1.5 px in the card colour, outer court lines light slate. | PD; UI-COACH-OPP §3 |
-| `UI-COACH-DUEL-57` | A zone with fewer than 3 attempts is drawn at minimum intensity with a dotted outline, infers nothing, and reads « Échantillon faible » on tap. | PD |
+| `UI-COACH-DUEL-57` | A zone with fewer than 3 attempts is drawn at minimum intensity with a dotted outline, shows « – » and the red « ! » (`UI-PLAYER-CARD-122`), infers nothing, and reads « Échantillon faible » on tap (reworded in 1.2). | PD |
 | `UI-COACH-DUEL-58` | A short arrow, in a light tint of the player colour, goes from the origin zone to the target direction of the player's highest-efficiency attack combination (at least 3 attempts); one arrow per court, descriptive and not a tactical instruction; omitted when no target data exists. | PD |
 | `UI-COACH-DUEL-59` | The panel needs the attack origin zone (and the target for the arrow) on each attack event; when the source does not carry them, region D shows « Zones non disponibles avec la source de données actuelle » and nothing is estimated. | PD; UI-COACH-DUEL-08 |
 | `UI-COACH-DUEL-60` | Tapping a zone opens a popover with the attempts, kills, errors, blocked, efficiency and sample state of that player and zone. | PD |
@@ -215,7 +215,7 @@ other entries name the official spec the rule comes from.
 | `UI-COACH-DUEL-70` | `Efficacité = Point % − (Faute ou contre) %`, that is `(kills − errors − blocked) / attempts` (UI-COACH-OPP-06). | PD; UI-COACH-OPP §3 |
 | `UI-COACH-DUEL-71` | The chip is a rounded rectangle with the small label « Efficacité » above a bold value, the value being a signed whole percent with a true minus sign (U+2212): « +57 % », « +46 % », « −11 % », « +33 % » for the reference visual. | UI-COACH-OPP-19 (`signedPct`); VVR shows `+.57`, `+.46`, `−.11`, `+.33`; open point O11 |
 | `UI-COACH-DUEL-72` | The better chip of each group is filled solid in its player's colour, with bold dark navy text for label and value; the other stays neutral (card background, thin light outline, white text); on a tie at the displayed precision both chips are filled; a player with `INSUFFICIENT` data shows « – » in a neutral chip and cannot be the better chip; a `LOW_SAMPLE` player can be (as #14 « +33 % », n = 6, in the reference). | VVR; PD |
-| `UI-COACH-DUEL-73` | A `LOW_SAMPLE` bar has softened segment colours (about 70 % opacity), a dashed white outer outline around the whole bar and a small outlined tag « Échantillon faible » centred under it, overlapping nothing. | VVR |
+| `UI-COACH-DUEL-73` | Reworded in 1.2: a `LOW_SAMPLE` bar has softened segment colours (about 70 % opacity) and a dashed white outer outline around the whole bar; the low sample is told by the red « ! » before « n = » (`UI-PLAYER-CARD-122`), not by a tag with text. | VVR; UI-PLAYER-CARD-154 |
 | `UI-COACH-DUEL-74` | Region E carries no staff reference line, no best badge and no verdict chip; the only emphasis is the coloured efficiency chip; no green, blue or red appears in the card. | PD |
 | `UI-COACH-DUEL-75` | Tapping a segment opens a popover with the raw counts of that outcome; tapping a chip opens a popover with the formula and the counts. | PD |
 
@@ -279,8 +279,9 @@ other entries name the official spec the rule comes from.
 ### 4.13 Alignment with the player sheet (version 1.1)
 
 From version 1.1 the Duel is the **two-player variant of the player sheet** (`UI-PLAYER-CARD` 4.15). The shared rules live
-there; this section lists what the Duel adds or fixes. Regions D and E (« Où ils marquent », « Attaque sous pression »)
-and the entry (`-01`) stay specific to the Duel.
+there; this section lists what the Duel adds or fixes. From version 1.2 the panels of regions D and E (« Où ils marquent »,
+« Attaque sous pression ») are the same components as the tab « Attaque » of the sheet, which shows them for one player
+(`UI-PLAYER-CARD` 4.16); only the entry (`-01`) and the number of rows stay specific to the Duel.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
@@ -293,8 +294,10 @@ and the entry (`-01`) stay specific to the Duel.
 | `UI-COACH-DUEL-119` | When a player has no eligible data for an indicator, his side shows « – » and the centre shows neither chevrons nor gap; a missing value is never zero. | UI-PLAYER-CARD-133 |
 | `UI-COACH-DUEL-120` | In every tile each side shows, on one line each and in the same order: letter and name, value, status, raw counts, the five latest results; a low sample is the red « ! » on the line of the counts, against its inner edge (left of the counts for B, right for A); no line wraps. | UI-PLAYER-CARD-121, -122, -134 |
 | `UI-COACH-DUEL-121` | Each K1 tile draws one chart with the two curves superimposed (A solid, B dashed) and a two-item legend; the chart is optional below 744 px of height. | UI-PLAYER-CARD-135 |
-| `UI-COACH-DUEL-122` | The tabs under the sections are « Où ils marquent » (region D), « Attaque sous pression » (region E) and « Match » (per set, substitutions); they keep the content, states and rules of sections 4.7 and 4.8. | UI-PLAYER-CARD-136 |
+| `UI-COACH-DUEL-122` | The tabs under the sections are « Où ils marquent » (region D), « Attaque sous pression » (region E) and « Match » (per set, substitutions); they keep the content, states and rules of sections 4.7 and 4.8. The sheet has the tabs « Impact », « Attaque » and « Match »: the Duel has no « Impact » (two curves with overlays are not legible). | UI-PLAYER-CARD-136, -139 |
 | `UI-COACH-DUEL-123` | The header shows the two identity cards (`UI-PLAYER-CARD` `header` variant: letter, number, name, role, « Sur le terrain » / « Sur le banc », status pill, PTS · ERR · EFF), a « VS » emblem, the period selector (`-21`) and « ⇄ Changer B »; both players are of the same position (`-04`). | UI-PLAYER-CARD-126 |
+| `UI-COACH-DUEL-124` | Regions D and E are drawn by `VolleyPlayerUI.attackZones` and `VolleyPlayerUI.attackPressure`, the components the sheet uses for one player: the Duel passes two players and nothing else changes (titles, ramp, bars, chip, thresholds, states); no markup of its own. | UI-PLAYER-CARD-155 |
+| `UI-COACH-DUEL-125` | The one-line rule and the red « ! » apply to regions D and E: a zone under 3 attempts and a bar of a low sample carry the « ! » and no text (`-57`, `-73`); the messages of `-59` and `-63` are the only sentences of the two regions. | UI-PLAYER-CARD-122, -156 |
 
 Retired or reworded requirements of version 1.0 are marked « Retired in 1.1 » or « Reworded in 1.1 » in their row
 (`-14`, `-15`, `-17`, `-27`, `-31`, `-34` to `-52`, `-106`, `-107`).
@@ -379,6 +382,7 @@ Decisions to validate with the staff. The baseline is what the requirements abov
 | O19 | Chevron limits | 1 chevron below 5 normalised points, 2 from 5 to 10, 3 from 10; equality below 2 (`-116`). | Validate the limits on real pairs of players. |
 | O20 | Regions D and E without slot colours | Slot colours are retired (`-14`); the mock-up covers K1 / K2 / K3 only. | Colour the courts and stacked bars with one neutral tone scale and tell the players apart by their letter and position (proposal), then validate with a mock-up. |
 | O21 | Chevrons and workload | `WORKLOAD` indicators show the gap as a number without chevron (`-118`). | Confirm with the staff. |
+| O22 | Regions D and E in a first version | The capture records neither the attack zone nor the reception grade (O18), and the sheet (`UI-PLAYER-CARD` 4.16, D11, O12) shows the same two panels in their « non disponible » state. | Decide with the product owner whether the capture change comes first (the panels carry the value of the Duel and of the tab « Attaque ») or the screens ship without it. |
 
 ## 6. Data
 
@@ -649,7 +653,7 @@ new text.
 
 | Requirement | Verified by (planned) |
 |---|---|
-| `UI-COACH-DUEL-113` to `-123` | `tests/coach/test_duel.py::test_duel_uses_the_player_sheet_tiers`, `::test_difference_chevrons_same_size_number_colour_and_equality`, `::test_one_line_per_information_and_low_sample_flag`; `tests/unit/duel-model.test.js` « chevron count by gap, workload without chevron, missing data » (planned) |
+| `UI-COACH-DUEL-113` to `-125` | `tests/coach/test_duel.py::test_duel_uses_the_player_sheet_tiers`, `::test_difference_chevrons_same_size_number_colour_and_equality`, `::test_one_line_per_information_and_low_sample_flag`; `tests/unit/duel-model.test.js` « chevron count by gap, workload without chevron, missing data » (planned) |
 | `UI-COACH-DUEL-01`, `-04`, `-102` | `tests/coach/test_duel.py::test_entry_from_players_and_single_player_position` |
 | `UI-COACH-DUEL-02`, `-03`, `-112` | `tests/coach/test_duel.py::test_duel_is_read_only_and_fixed`; header comments: `tests/unit/spec-headers.test.js` |
 | `UI-COACH-DUEL-05`, `-06` | `tests/coach/test_duel.py::test_no_recommendation_wording` |
@@ -712,3 +716,4 @@ one tap away. Procedure: timed trial with the staff on the iPad using the refere
 |---|---|---|
 | 1.0 | 2026-12-04 | First version on the spec template, from `VolleyLive_Duel_poste_spec.md` (v1.0 of the draft: « Duel de poste » detailed specification, validated visual reference renamed `UI-COACH-DUEL.png`); aligned with the official specs: periods « SET n » / « MATCH » / « 10 DERNIERS », statuses « Sur le terrain » / « Sur le banc », DOM-THRESHOLDS formulas and sample rules, Coach View efficiency format, REQ1 / REQ2 flagged. |
 | 1.1 | 2026-12-04 | Aligned on the player sheet (`UI-PLAYER-CARD` 0.3): the « Face à face » butterfly, the eight sparklines and the slot colours are replaced by the K1 / K2 / K3 tiers, the difference chevrons, the superimposed curves and the red « ! » for a low sample (`-113` to `-123`); trend rule of the Duel removed (DOM-STATS-13 applies); `-05`, `-06` reworded; open points O19 to O21; retired rows marked in sections 4.2 to 4.6. |
+| 1.2 | 2026-12-04 | Regions D and E are the components of the tab « Attaque » of the sheet (`UI-PLAYER-CARD` 0.5, 4.16): `-122` reworded (no tab « Impact » in the Duel), `-124`, `-125` added, `-57` and `-73` reworded (red « ! » instead of text); open point O22. |
