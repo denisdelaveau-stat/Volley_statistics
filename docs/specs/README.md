@@ -98,6 +98,7 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | [UI-SPECTATOR-FOLLOW](../../TO_DO/UI-SPECTATOR-FOLLOW.md) | Spectator View: follow a player, player detail, highlights and alerts |
 | [UI-SPECTATOR-VIDEO](../../TO_DO/UI-SPECTATOR-VIDEO.md) | Spectator View: optional Twitch live video |
 | [UI-SPECTATOR-NOW](../../TO_DO/UI-SPECTATOR-NOW.md) | Spectator View: « What Matters Now » contextual insight |
+| [UI-PLAYER-CARD](../../TO_DO/UI-PLAYER-CARD.md) | Player card optimisation: shared components, player model and unified player sheet |
 | [Coach View review plan](../../TO_DO/COACH_VIEW_REVIEW_PLAN.md) | Page-by-page review of the Coach View: duplicates, layout, validation |
 
 ## 3. Glossary
