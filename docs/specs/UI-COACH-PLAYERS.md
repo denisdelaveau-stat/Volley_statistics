@@ -29,14 +29,11 @@ The « Joueurs » tab ranks our players by their observed contribution and summa
 |---|---|---|
 | `UI-COACH-PLAYERS-01` | The tab shows « Performance joueurs » and « Contributions observées · delta = points − erreurs », the period buttons, a scope filter « SUR LE TERRAIN » / « TOUS » and a role filter « TOUS », OH, MB, OPP, S, L. | Product |
 | `UI-COACH-PLAYERS-02` | The table ranks the filtered players by delta (rank, player, position, delta) with the count shown (« n affichés ») and the note « Classement explicable : le delta correspond uniquement aux points enregistrés moins les erreurs enregistrées. ». | DOM-STATS |
-| `UI-COACH-PLAYERS-03` | A row is selected by click, Enter or Space; the selected player's summary shows Attaque, Réception and Service cards (with « Échantillon limité » when empty), participation (« Rallyes avec action », « Actions enregistrées ») and contribution bars per skill. | Product |
-| `UI-COACH-PLAYERS-04` | « Voir le détail joueur » opens PLAYER FOCUS for the selected player (« Ouverture du détail joueur » while it opens); without a selection it is disabled with « Sélectionnez un joueur pour voir le détail »; on failure it says « Impossible d’ouvrir PLAYER FOCUS. Réessayez. ». | UI-COACH-LIVE |
+| `UI-COACH-PLAYERS-03` | Retired by UI-PLAYER-CARD (step 4, `-71`, `-82`): a row (44 px at least) opens the player sheet by click, Enter or Space; ‹ › of the sheet follow the rows in their order; there is no summary panel. | UI-PLAYER-CARD |
+| `UI-COACH-PLAYERS-04` | Retired by UI-PLAYER-CARD (step 4): « Voir le détail joueur » is replaced by the row itself. | UI-PLAYER-CARD |
 | `UI-COACH-PLAYERS-05` | When no player matches the filters, the tab says « Aucun joueur ne correspond aux filtres actifs. ». | Product |
-| `UI-COACH-PLAYERS-06` | For an OPP, OH or MB, the summary also offers « Part & efficacité › », which opens UI-COACH-OPP on that player. | UI-COACH-OPP |
+| `UI-COACH-PLAYERS-06` | Retired by UI-PLAYER-CARD (step 4): the summary that offered « Part & efficacité › » is gone; its content moves to the tab « Attaque » of the sheet (step 5). | UI-PLAYER-CARD |
 
-Known gap: `js/coach-players.js` still contains a former player detail view (`renderDetail`: skill tabs, summary by
-skill, recent actions, « Voir toutes les actions ») that no control opens any more since « Voir le détail joueur »
-leads to PLAYER FOCUS; it is unreachable code.
 
 ## 5. States, errors and edge cases
 
@@ -61,9 +58,9 @@ name. Texts: `coach.*` keys.
 
 | Requirement | Verified by |
 |---|---|
-| `UI-COACH-PLAYERS-01` to `-04` | `tests/coach/test_coach_views.py::test_coach_navigation_live_data_and_player_detail`, `::test_coach_empty_state_and_accessible_detail` |
+| `UI-COACH-PLAYERS-01` to `-03` | `tests/coach/test_coach_views.py::test_coach_navigation_live_data_and_player_detail`, `::test_coach_empty_state_and_accessible_detail`; `tests/coach/test_player_sheet.py::test_every_entry_point_opens_the_right_player` |
 | `UI-COACH-PLAYERS-05` | Manual: choose role L with no libero in the data |
-| `UI-COACH-PLAYERS-06` | `tests/coach/test_attack_share.py::test_attack_share_view_values_period_rotations_and_chart` |
+| `UI-COACH-PLAYERS-04`, `-06` | Retired |
 
 ## 10. History
 
@@ -71,3 +68,4 @@ name. Texts: `coach.*` keys.
 |---|---|---|
 | 1.0 | 2026-11-28 | First version; replaces the players part of `docs/Volley_Live_Live_Statistics_UI_Specification_v1.1.md`; documents the unreachable detail view. |
 | 1.1 | 2026-11-29 | « Part & efficacité › » for attackers (UI-COACH-PLAYERS-06, UI-COACH-OPP). |
+| 1.2 | 2026-12-05 | UI-PLAYER-CARD step 4: a row opens the player sheet; summary, « Voir le détail joueur », « Part & efficacité › » and the unreachable `renderDetail` retired (`-03`, `-04`, `-06`). |

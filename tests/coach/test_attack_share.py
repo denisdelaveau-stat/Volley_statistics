@@ -20,11 +20,11 @@ def open_attack(browser, viewport):
     )
     page.reload()
     page.wait_for_timeout(200)
-    page.evaluate("window.VolleyCoach.open()")
-    page.locator('[data-coach-tab="players"]').click()
-    page.locator('[data-player-scope="all"]').click()
-    page.locator('tr[data-player="11"]').click()
-    page.locator("[data-attack-open]").click()
+    # The « Joueurs » summary that opened this page is retired (UI-PLAYER-CARD-82); the page itself goes with step 5.
+    page.evaluate(
+        "() => { const C = window.VolleyCoachParts.C; C.player = 11; C.attackPosition = null; C.attackPlayer = null;"
+        " window.VolleyCoach.open('attack'); }"
+    )
     page.wait_for_timeout(100)
     return page, errors
 
@@ -88,7 +88,7 @@ def test_attack_share_view_values_period_rotations_and_chart(browser):
     assert len(page.locator(".at-tokens li").all()) == 5
     # Back to « Joueurs ».
     page.locator("[data-attack-back]").click()
-    assert page.locator("tr[data-player='11']").count() == 1
+    assert page.locator(".coach-title").inner_text().startswith("Performance joueurs")
     assert errors == []
     page.close()
 

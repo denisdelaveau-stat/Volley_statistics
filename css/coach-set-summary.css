@@ -640,7 +640,12 @@ html[data-tone='light'] .ss-moment select {
   border-bottom: 1px solid color-mix(in srgb, var(--coach-line) 45%, transparent);
   font-weight: 800;
 }
-.ss-players tbody tr:hover {
+.ss-players tbody tr[data-open-player] {
+  height: 44px;
+  cursor: pointer;
+}
+.ss-players tbody tr:hover,
+.ss-players tbody tr:focus-visible {
   background: linear-gradient(90deg, color-mix(in srgb, var(--coach-cyan) 18%, transparent), transparent);
   box-shadow: inset 3px 0 0 var(--coach-cyan);
 }

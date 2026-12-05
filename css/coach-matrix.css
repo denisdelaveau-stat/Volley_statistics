@@ -158,11 +158,26 @@ html[data-tone='light'] .mx-window select {
   color: var(--coach-muted);
 }
 .mx-player {
+  min-width: 80px;
+  padding: 0;
+}
+/* The player label is the button that opens the player sheet (UI-PLAYER-CARD-72). */
+.mx-player-open {
   display: flex;
   align-items: center;
   gap: 6px;
-  min-width: 80px;
+  width: 100%;
   padding: 2px 8px 2px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mx-player-open:focus-visible {
+  outline: 3px solid var(--coach-cyan, #11d9f6);
+  outline-offset: -3px;
 }
 .mx-bubble {
   display: grid;
@@ -374,34 +389,16 @@ html[data-tone='light'] .mx-cell.s-idle {
   text-transform: uppercase;
   color: var(--coach-muted);
 }
-.mx-pop-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-.mx-pop-stat {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  padding: 10px 6px;
+.mx-pop-open {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  border: 1px solid var(--coach-cyan, #11d9f6);
   border-radius: 10px;
-  color: #fff;
-}
-.mx-pop-stat b {
-  font-size: 26px;
-  line-height: 1;
-}
-.mx-pop-stat span {
-  font-size: 12px;
-  font-weight: 800;
-  text-align: center;
-}
-.mx-pop-stat.s-point {
-  background: #0fb37b;
-}
-.mx-pop-stat.s-fault {
-  background: #dc3b40;
-}
-.mx-pop-stat.s-touch {
-  background: #2a6fd6;
+  background: var(--coach-cyan, #11d9f6);
+  color: var(--coach-ink, #07172e);
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
 }

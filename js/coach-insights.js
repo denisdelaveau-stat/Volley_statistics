@@ -80,6 +80,25 @@
     if (params.pct == null && 'pct' in x.params) params.pct = 'NA';
     return t(x.key, params);
   }
+  // A player named in an alert (« #6 pour #11 ») is a link to his sheet (UI-PLAYER-CARD-75), on its tab « Match » once
+  // the tabs exist. Only the jersey numbers of the roster become links; the text is escaped first.
+  function linkPlayers(html) {
+    var roster = {};
+    P.teamPlayers(C.data.match).forEach(function (p) {
+      roster[String(p.number)] = true;
+    });
+    return html.replace(/#(\d+)/g, function (all, n) {
+      return roster[n]
+        ? '<button type="button" class="ci-player" data-open-player="' +
+            n +
+            '" data-open-origin="insights" data-open-tab="match" aria-label="' +
+            esc(t('player.openSheetOf', { name: all })) +
+            '">' +
+            all +
+            '</button>'
+        : all;
+    });
+  }
 
   function card(ins) {
     var sev = SEVERITY[ins.severity];
@@ -101,11 +120,11 @@
       '</span><span class="ci-meta">' +
       esc(t('coachInsights.since', { n: ins.createdAt, score: ins.score.us + '–' + ins.score.opp })) +
       '</span></div><h3>' +
-      esc(text(ins.title)) +
+      linkPlayers(esc(text(ins.title))) +
       '</h3><ul class="ci-evidence">' +
       ins.evidence
         .map(function (e) {
-          return '<li>' + esc(text(e)) + '</li>';
+          return '<li>' + linkPlayers(esc(text(e))) + '</li>';
         })
         .join('') +
       '</ul>' +

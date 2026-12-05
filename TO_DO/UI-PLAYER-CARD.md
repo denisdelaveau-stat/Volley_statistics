@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.10 |
+| Version | 0.11 |
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-05 |
 | Source of truth | `js/shared-player-model.js` (player model, step 1 of 7), `js/shared-player-ui.js` (role vocabulary, zone and chip, steps 2a and 2b), `css/player-card.css` (role palette, chip, tiles and tiers), `js/coach-sheet.js` (the sheet, step 3). Baseline measured on VolleyLive v1.28.0 build 226 (inventory `VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). Target code: `js/shared-player-model.js`, `js/shared-player-ui.js`, `css/player-card.css`. |
@@ -562,7 +562,7 @@ Tests marked « planned » do not exist yet; the others run in the gate.
 | Requirement | Verified by |
 |---|---|
 | `UI-PLAYER-CARD-01`, `-05`, `-30`, `-86`, `-87` | `tests/shared/test_architecture_rules.py` (planned) |
-| `UI-PLAYER-CARD-02`, `-57`, `-58`, `-59`, `-70` to `-79` | `tests/coach/test_player_sheet.py::test_every_entry_point_opens_the_right_player` (planned) |
+| `UI-PLAYER-CARD-02`, `-57`, `-58`, `-59`, `-68`, `-70` to `-75` | `tests/coach/test_player_sheet.py::test_every_entry_point_opens_the_right_player`; `tests/coach/test_matrix.py::test_cell_popup_opens_the_player_sheet`; `tests/coach/test_coach_views.py::test_coach_navigation_live_data_and_player_detail` |
 | `UI-PLAYER-CARD-03`, `-61`, `-62`, `-63`, `-64`, `-65` | `tests/coach/test_player_sheet.py` (planned) |
 | `UI-PLAYER-CARD-04`, `-06`, `-89` | `tests/unit/player-consistency.test.js`, `tests/coach/test_player_consistency.py` (planned) |
 | `UI-PLAYER-CARD-07` to `-19`, `-88` | `tests/unit/player-model.test.js` (points, errors and delta per scope, « 10 DERNIERS », substitute and libero, player without action, missing contacts, explicit context curves, frozen and memoised results, NAIA worked examples, net efficiency, setter indicators, involvement) |
@@ -584,7 +584,7 @@ Tests marked « planned » do not exist yet; the others run in the gate.
 | `UI-PLAYER-CARD-49` to `-55` | `tests/shared/test_player_components.py::test_table_presets` (planned) |
 | `UI-PLAYER-CARD-56`, `-60`, `-66` to `-69` | `tests/coach/test_player_sheet.py` (planned) |
 | `UI-PLAYER-CARD-80`, `-81` | `tests/library/test_match_report.py` extended (planned) |
-| `UI-PLAYER-CARD-82` to `-85` | `tests/coach/test_coach_views.py` updated (planned) |
+| `UI-PLAYER-CARD-82` to `-85` | `tests/unit/player-ui.test.js::retired player surfaces do not come back` (`-82` to `-84`); `-85` with step 5 |
 | `UI-PLAYER-CARD-139` to `-150` | `tests/coach/test_player_sheet.py::test_tab_impact_overlay_states_cursor_and_periods` (planned); `tests/unit/player-model.test.js` « rally states, runs and gap labels » (planned); `tests/shared/test_score_gap.py` (planned: the Synthèse and the tab draw the same series) |
 | `UI-PLAYER-CARD-151`, `-152`, `-157`, `-158` | `tests/coach/test_player_sheet.py::test_tab_attaque_sections_without_duplicates` (planned); `tests/unit/attack-share.test.js` kept for the rows |
 | `UI-PLAYER-CARD-153`, `-154`, `-155`, `-156` | `tests/unit/player-model.test.js` « attack zones and pressure, missing data » (planned); `tests/coach/test_player_sheet.py::test_attack_panels_available_and_unavailable_states` (planned) |
@@ -608,3 +608,4 @@ Tests marked « planned » do not exist yet; the others run in the gate.
 | 0.8 | 2026-12-05 | Step 2a implemented: one role vocabulary and « Zone n » (`-20` to `-22` reworded with the decision D6 of the product owner), `js/shared-player-ui.js`. |
 | 0.9 | 2026-12-05 | Step 2b implemented: the role palette is declared once in `css/player-card.css` (`-23` reworded: not `index-theme.css`, which the Spectator View cannot load), so the Spectator View follows the themes; shared chip `VolleyPlayerUI.chip` (sizes xs, sm, md, lg). The former chip classes move to the chip with their screens (steps 3, 4 and 7). |
 | 0.10 | 2026-12-05 | Step 3 implemented: the player sheet `js/coach-sheet.js` (header card, zone, period « SET n » / « MATCH » / « 10 DERNIERS », sections K1, K2 and folded K3 from `VolleyPlayer.tiers`, tiles `VolleyPlayerUI.indicatorTile`); LIVE COURT and the sheet read `VolleyPlayer.stats` and `js/coach-live.js` computes nothing. `-103` made precise (`offered` / `evaluated`). Tabs (step 5), « Exporter la fiche » (step 7) and « Comparer » are not there yet. UI-COACH-LIVE-01 and -10 updated. |
+| 0.11 | 2026-12-05 | Step 4 implemented: one way to open the sheet (`VolleyCoachParts.openPlayer`, `data-open-player` with origin, tab and list of origin) from LIVE COURT, « Joueurs », the Rallye Matrix (row label and pop-up « Ouvrir la fiche »), the Synthèse, the courts of « Vue coach » and « Équipe » and Alertes; the sheet opens on the requested player, substitute included (`-58`); ‹ › follow the list of origin; « ← Retour » restores the origin and its scroll. Retired: the « Joueurs » summary, « Voir le détail joueur », `renderDetail`, the matrix pop-up totals. The requested tab (`data-open-tab`) waits for step 5. The row label of the matrix keeps the row height (about 30 px, below the 44 px of 7.2): to decide with the coach (O5). |

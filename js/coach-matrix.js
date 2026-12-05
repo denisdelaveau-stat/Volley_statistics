@@ -340,7 +340,12 @@
         var p = row.player,
           role = P.normalizedRole(p.position);
         return (
-          '<tr><th scope="row" class="mx-player"><span class="mx-bubble ' +
+          // The player label opens the sheet (UI-PLAYER-CARD-72); its hit area is the whole label, 44 px high.
+          '<tr><th scope="row" class="mx-player"><button type="button" class="mx-player-open" data-open-player="' +
+          esc(p.number) +
+          '" data-open-origin="matrix" data-open-tab="impact" aria-label="' +
+          esc(t('player.openSheetOf', { name: '#' + p.number + ' ' + (p.name || '') })) +
+          '"><span class="mx-bubble ' +
           P.roleClass(p) +
           '">' +
           esc(p.number) +
@@ -350,7 +355,7 @@
           esc(t('matrix.touches')) +
           '">' +
           row.touches +
-          '</b></th>' +
+          '</b></button></th>' +
           row.cells
             .map(function (s, i) {
               return (
@@ -382,14 +387,23 @@
       esc(t('matrix.title')) +
       '"><thead>' +
       head +
-      '</thead><tbody>' +
+      '</thead><tbody data-open-list="' +
+      esc(
+        m.rows
+          .map(function (row) {
+            return row.player.number;
+          })
+          .join(',')
+      ) +
+      '">' +
       body +
       '</tbody></table></div>'
     );
   }
 
-  // Pop-up of a cell (REQ5): the player and the rally, what the player did in it, and the player's totals on the
-  // visible rallies (points scored, faults, balls touched). Closed by « Fermer », the backdrop or Escape.
+  // Pop-up of a cell (REQ5): the player and the rally, the state of the cell and what the player did in it; the totals
+  // are in the player sheet, opened by « Ouvrir la fiche » (UI-PLAYER-CARD-72, -83). Closed by « Fermer », the
+  // backdrop or Escape.
   function popup(key) {
     var m = P.matrixLast,
       at = String(key || '').split(':'),
@@ -403,15 +417,7 @@
       line = row.rows[+at[1]],
       mine = (r.actions || []).filter(function (e) {
         return P.ownEvent(e) && String(e.player) === String(p.number);
-      }),
-      count = function (s) {
-        return row.cells.filter(function (c) {
-          return c === s;
-        }).length;
-      },
-      stat = function (label, value, cls) {
-        return '<div class="mx-pop-stat ' + cls + '"><b>' + value + '</b><span>' + esc(label) + '</span></div>';
-      };
+      });
     return (
       '<div class="mx-pop-backdrop" data-matrix-close></div><section class="mx-pop" role="dialog" aria-modal="true" aria-labelledby="mxPopTitle"><header><span class="mx-bubble ' +
       P.roleClass(p) +
@@ -445,13 +451,11 @@
             .join('') +
           '</ul>'
         : '') +
-      '<h3>' +
-      esc(t('matrix.popTotals', { n: m.visible.length })) +
-      '</h3><div class="mx-pop-stats">' +
-      stat(t('matrix.popPoints'), count('point'), 's-point') +
-      stat(t('matrix.popFaults'), count('fault'), 's-fault') +
-      stat(t('matrix.popTouches'), row.touches, 's-touch') +
-      '</div></section>'
+      '<button type="button" class="mx-pop-open" data-open-player="' +
+      esc(p.number) +
+      '" data-open-origin="matrix" data-open-tab="impact">' +
+      esc(t('player.openSheet')) +
+      ' ›</button></section>'
     );
   }
 

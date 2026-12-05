@@ -209,7 +209,9 @@
       s.status +
       '" data-live-player="' +
       esc(p.number) +
-      '" data-position="' +
+      '" data-open-player="' +
+      esc(p.number) +
+      '" data-open-origin="live-court" data-position="' +
       position +
       '" aria-label="' +
       esc(t('coach.live.openFocus', { name: p.name || '' })) +
@@ -298,14 +300,29 @@
       esc(t('coach.live.legendDifficulty')) +
       '</span></div></div><div class="live-half-court"><div class="live-net"><span>' +
       esc(t('coach.live.net')) +
-      '</span></div><div class="live-court-grid">';
+      '</span></div><div class="live-court-grid"';
     if (C.data.empty) {
+      h += '>';
       [4, 3, 2, 5, 6, 1].forEach(function (pos) {
         h += liveEmptyCard(pos);
       });
     } else {
       var setNo = +m.currentSet || 1,
         cur = currentState(m, C.data.rallies, setNo);
+      // ‹ › of the sheet move through the six players on court (UI-PLAYER-CARD-59).
+      h +=
+        ' data-open-list="' +
+        esc(
+          [4, 3, 2, 5, 6, 1]
+            .map(function (pos) {
+              return cur.court['p' + pos];
+            })
+            .filter(function (n) {
+              return n != null;
+            })
+            .join(',')
+        ) +
+        '">';
       [4, 3, 2, 5, 6, 1].forEach(function (pos) {
         var p = playerInfo(m, cur.court['p' + pos]),
           s = livePlayerStats(p);
