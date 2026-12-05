@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.3 |
 | Applies to | VolleyLive v1.28.0, build 246 and later |
 | Last review | 2026-12-06 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer`: model, catalogue, tiers), `js/shared-player-ui.js` (`VolleyPlayerUI`: role vocabulary, chip, card, counter strip, indicator tile, table, attack panels), `js/shared-score-gap.js` (`VolleyScoreGap`), `css/player-card.css` (role palette, blocks), `js/coach-sheet.js`, `js/coach-sheet-tabs.js` and `css/coach-sheet.css` (the player sheet), `settings.js` (tiers setting). Baseline measured on v1.28.0 build 226 (inventory `docs/VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). |
@@ -201,7 +201,7 @@ An indicator is one figure of the catalogue of 4.14 (attack efficiency, receptio
 | `UI-PLAYER-CARD-62` | The sections K1, K2 and K3 replace the tab « Compétences » and the four fixed panels: they show the indicator tiles of 4.7 in the tiers of 4.14. | 4.7, 4.14 |
 | `UI-PLAYER-CARD-63` | Reworded in 0.5: « Impact » (former « Rallyes ») shows the score-gap curve with the player's rallies and his row of the Rallye Matrix (`-140` to `-150`); the per-indicator « 5 DERNIERS » stay in the tiles because they measure contacts, not rallies. | UI-COACH-MATRIX-04; 4.16 |
 | `UI-PLAYER-CARD-64` | Reworded in 0.5: « Attaque » shows the sections of `-151` to `-157` and repeats no figure of the tiles K1 to K3. | UI-COACH-OPP; decision D2; 4.16 |
-| `UI-PLAYER-CARD-65` | « Match » shows the table per set (actions, points, errors), the substitutions (in, out, set, score) and the player's action list. | Inventory M5 |
+| `UI-PLAYER-CARD-65` | « Match » shows the table per set (actions, points, errors) and the substitutions (in, out, set, score). Changed in 1.3 (product owner): no list of the player's actions. | Inventory M5; product decision of 2026-12-06 |
 | `UI-PLAYER-CARD-66` | The header actions are « Exporter la fiche » (4.11), « Comparer » (when UI-COACH-DUEL is implemented) and « ← Retour » to the origin. | Inventory M6 |
 | `UI-PLAYER-CARD-67` | Without a match the sheet shows the empty variant (« NA » card and panels) as today. | UI-COACH-LIVE |
 | `UI-PLAYER-CARD-68` | Opening pushes the `#player-focus` history state; going back restores the origin with its scroll and selection. | UI-COACH-HOME-05 |
@@ -630,3 +630,4 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | 1.0 | 2026-12-05 | Step 7c: implemented and moved from `TO_DO/` to `docs/specs/` as Current (mock-ups in `docs/img/player-card/`, inventory in `docs/`). Shared `VolleyPlayerUI.card` (« compact », « header ») and `counterStrip` used by LIVE COURT and the sheet; counter labels at 11 px; quality tests: sizes (`-90`), baseline in four themes (`-91`, `tests/visual_baselines/player_card_v1.json`), keyboard and reduced motion (`-92`), render time (`-93`), headers, precache and globals (`-94`, `-96`). Not implemented in 1.0, with their open points: the card « tile » of the capture (O16), the removal of the chip aliases (O17), the report table and calculation (O18), the Duel variant (4.15, UI-COACH-DUEL). |
 | 1.1 | 2026-12-05 | « Où il marque » activated by the product owner: attack zone inferred from the rotation for OH and OPP, attacks only (`-159`); panel « Attaque par zone » with a drop-down list « Où il marque » / « Où il attaque en erreur » / « Où il attaque sans finir le point » (`-160`); `-153`, `-156` and D11 reworded. |
 | 1.2 | 2026-12-06 | Chart « Impact »: the blue overlay is an attack without finishing the point (« A attaqué sans conclure »), a mere touch adds nothing (`-142`); two legends, curve and matrix row (`-144`); O13 decided. |
+| 1.3 | 2026-12-06 | « Match »: the list of the player's actions is removed (`-65`). |

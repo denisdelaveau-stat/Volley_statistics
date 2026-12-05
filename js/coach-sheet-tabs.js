@@ -512,13 +512,11 @@
     return h;
   }
 
-  // ------------------------------------------------------------------ « Match » (-65)
+  // ------------------------------------------------------------------ « Match » (-65): per set and substitutions; the
+  // list of the player's actions is not shown (product owner, 2026-12-06).
   function matchTab(p, s) {
     var perSet = s.perSet.filter(function (x) {
         return x.actions;
-      }),
-      events = (C.data.events || []).filter(function (e) {
-        return P.ownEvent(e) && String(e.player) === String(p.number) && e.action !== 'substitution';
       }),
       h =
         '<section class="coach-card sheet-match-sets"><h3>' +
@@ -567,26 +565,6 @@
               .join('') +
             '</ul>'
           : '<p class="coach-muted">' + esc(t('player.match.noSubstitution')) + '</p>') +
-        '</section><section class="coach-card sheet-match-actions"><h3>' +
-        esc(t('player.match.actions', { n: events.length })) +
-        '</h3>' +
-        (events.length
-          ? '<ol>' +
-            events
-              .map(function (e) {
-                return (
-                  '<li><span>' +
-                  esc(
-                    t('player.period.set', { set: +e.set || 1 }) + ' · ' + (+e.scoreA || 0) + '–' + (+e.scoreB || 0)
-                  ) +
-                  '</span><b>' +
-                  esc(P.actionLabel ? P.actionLabel(e) : e.action) +
-                  '</b></li>'
-                );
-              })
-              .join('') +
-            '</ol>'
-          : '<p class="coach-muted">' + esc(t('coach.live.noAction')) + '</p>') +
         '</section>';
     return h;
   }
