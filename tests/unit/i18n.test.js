@@ -19,6 +19,8 @@ const DYNAMIC_PREFIXES = [
   'voiceTest.',
   'player.roleShort.',
   'player.roleLong.',
+  'player.metric.',
+  'player.counts.',
 ];
 
 function memoryStorage(values) {

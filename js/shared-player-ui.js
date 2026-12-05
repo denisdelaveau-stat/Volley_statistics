@@ -95,8 +95,325 @@
     );
   }
 
+  // ------------------------------------------------------------------ indicator tile (-43 to -48, -121 to -124)
+  // Skill class kept on the tile so the PLAYER FOCUS styles and tests of each skill still apply.
+  var SKILL_CLASS = {
+    attackEfficiency: 'attack',
+    receptionQuality: 'reception',
+    defenceQuality: 'defense',
+    serveEffectiveness: 'service',
+    blockImpact: 'block',
+    setQuality: 'set',
+    attackOnSets: 'attack-on-sets',
+    receptionStability: 'stability',
+    attackInvolvement: 'involvement',
+    defensiveInvolvement: 'workload',
+  };
+  var ICON = {
+    attackEfficiency: '⚡',
+    receptionQuality: '◉',
+    defenceQuality: '◆',
+    serveEffectiveness: '➚',
+    blockImpact: '♜',
+    setQuality: '✋',
+    attackOnSets: '⚡',
+  };
+  function metricLabel(id) {
+    return t('player.metric.' + id);
+  }
+  function round(v) {
+    return Math.round(v);
+  }
+  // Value of an indicator as written on the tile: signed whole percent for attack, serve and attack on sets, blocks
+  // per set with two decimals, regularity as a 0–1 ratio, whole percent otherwise; « NA » when not available (-19).
+  function valueText(m) {
+    if (!m || m.value == null) return 'NA';
+    if (m.metricId === 'blockImpact') return m.value.toFixed(2) + t('player.unit.perSet');
+    if (m.metricId === 'receptionStability') return (m.value / 100).toFixed(2);
+    var v = round(m.value);
+    return (m.signed && v > 0 ? '+' : '') + v + ' %';
+  }
+  function statusWord(m) {
+    if (!m.evaluated) return 'N/A';
+    if (m.status === 'good') return t('coach.live.statusGood');
+    if (m.status === 'watch') return t('coach.live.statusWatch');
+    if (m.status === 'difficulty') return t('coach.live.statusDifficulty');
+    if (!m.rule && m.value != null) return t('player.noThreshold');
+    return '';
+  }
+  // Raw counts on one line (-121): the counts of the skill and the size of the sample.
+  function countsText(m) {
+    var c = m.counts || {};
+    if (m.metricId === 'blockImpact')
+      return t(m.blocks === 1 ? 'coach.live.blockSubOne' : 'coach.live.blockSub', {
+        n: m.blocks || 0,
+        sets: m.sets || 0,
+      });
+    if (m.metricId === 'receptionQuality')
+      return t('player.counts.receptionQuality', {
+        ok: c.ok || 0,
+        n: c.n || 0,
+        positive: m.positivePct == null ? '–' : m.positivePct,
+        errors: m.errorPct == null ? '–' : m.errorPct,
+      });
+    if (m.metricId === 'attackInvolvement' || m.metricId === 'defensiveInvolvement')
+      return t('player.counts.' + m.metricId, { mine: c.mine || 0, team: c.team || 0 });
+    return t('player.counts.' + m.metricId, { ok: c.ok || 0, o: c.o || 0, x: c.x || 0, n: c.n || 0 });
+  }
+  // A low or insufficient sample is only the red circled « ! » on the counts line (-122, -123).
+  function lowSample(m) {
+    return m.sample === 'low' || m.sample === 'insufficient';
+  }
+  function sampleMark(m) {
+    var name = esc(t('player.lowSample'));
+    return lowSample(m)
+      ? '<i class="pc-low-sample" role="img" aria-label="' + name + '" title="' + name + '">!</i>'
+      : '';
+  }
+  function trendSymbol(trend) {
+    return trend === 'up' ? '↑' : trend === 'down' ? '↓' : '→';
+  }
+  function trendHTML(m) {
+    if (!m.trend) return '<span class="focus-eff-trend pc-trend-none" aria-hidden="true"></span>';
+    return (
+      '<span class="focus-eff-trend ' +
+      m.trend +
+      '" title="' +
+      esc(t('coach.live.trendTitle', { n: 5 })) +
+      '">' +
+      trendSymbol(m.trend) +
+      '</span>'
+    );
+  }
+  // The five latest results, oldest to newest; the legend is the tooltip of the row (-124).
+  function lastFiveHTML(list) {
+    list = (list || []).slice(-5);
+    var cells = list.map(function (r) {
+      var o = r.result;
+      return (
+        '<span class="' +
+        esc(o) +
+        '" title="' +
+        esc(t('action.' + r.action) || '') +
+        '">' +
+        (o === 'positive' ? '✓' : o === 'negative' ? '×' : '−') +
+        '</span>'
+      );
+    });
+    while (cells.length < 5) cells.unshift('<span class="na" title="' + esc(t('coach.live.noAction')) + '">NA</span>');
+    return (
+      '<div class="focus-last-five" role="img" aria-label="' +
+      esc(t('coach.live.lastFiveLabel')) +
+      '" title="' +
+      esc(t('coach.live.last5') + ' ' + t('coach.live.oldestNewest')) +
+      '">' +
+      cells.join('') +
+      '</div>'
+    );
+  }
+  // Curve of a K1 tile from the model points (0–100 %), or « NA » with its reason (UI-COACH-LIVE-11, -13).
+  function curveHTML(m) {
+    var c = m.curve;
+    if (!c) return '';
+    if (!c.points) {
+      var why = c.reason === 'NO_INTERMEDIATE_CONTACTS' ? 'coach.live.noIntermediate' : 'coach.live.noContact';
+      return (
+        '<div class="focus-curve focus-curve-na"><span class="metric-na">NA</span><small>' +
+        esc(t(why)) +
+        '</small></div>'
+      );
+    }
+    var pts = c.points,
+      valid = pts.filter(function (p) {
+        return p.v != null;
+      }),
+      W = 420,
+      H = 118,
+      padL = 34,
+      padR = 12,
+      padT = 10,
+      padB = 24,
+      maxX = Math.max(1, pts.length - 1),
+      baseY = H - padB,
+      midY = padT + (H - padT - padB) / 2,
+      coords = valid.map(function (p) {
+        return {
+          x: padL + ((p.x - 1) / maxX) * (W - padL - padR),
+          y: padT + ((100 - Math.max(0, Math.min(100, p.v))) / 100) * (H - padT - padB),
+          rally: p.rally,
+        };
+      }),
+      line = coords
+        .map(function (p, i) {
+          return (i ? 'L' : 'M') + p.x.toFixed(1) + ',' + p.y.toFixed(1);
+        })
+        .join(' '),
+      last = coords[coords.length - 1],
+      area =
+        'M' +
+        coords[0].x.toFixed(1) +
+        ',' +
+        baseY +
+        ' ' +
+        coords
+          .map(function (p) {
+            return 'L' + p.x.toFixed(1) + ',' + p.y.toFixed(1);
+          })
+          .join(' ') +
+        ' L' +
+        last.x.toFixed(1) +
+        ',' +
+        baseY +
+        ' Z';
+    function hline(y, cls) {
+      return (
+        '<line x1="' +
+        padL +
+        '" x2="' +
+        (W - padR) +
+        '" y1="' +
+        y +
+        '" y2="' +
+        y +
+        '"' +
+        (cls ? ' class="' + cls + '"' : '') +
+        '/>'
+      );
+    }
+    return (
+      '<svg class="focus-curve" viewBox="0 0 ' +
+      W +
+      ' ' +
+      H +
+      '" preserveAspectRatio="none" role="img" aria-label="' +
+      esc(t('coach.live.curveLabel', { skill: metricLabel(m.metricId) })) +
+      '">' +
+      hline(padT) +
+      hline(midY, 'mid') +
+      hline(baseY) +
+      '<text x="2" y="14">100%</text><text x="8" y="' +
+      (midY + 4) +
+      '">50%</text><text x="17" y="' +
+      (baseY + 4) +
+      '">0%</text><path class="area" d="' +
+      area +
+      '"/><path class="line" d="' +
+      line +
+      '"/>' +
+      coords
+        .map(function (p) {
+          return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3"/>';
+        })
+        .join('') +
+      '<circle class="last" cx="' +
+      last.x.toFixed(1) +
+      '" cy="' +
+      last.y.toFixed(1) +
+      '" r="6"/><text class="rally-axis" x="' +
+      last.x.toFixed(1) +
+      '" y="' +
+      (H - 5) +
+      '" text-anchor="middle">R' +
+      esc(last.rally) +
+      '</text></svg>'
+    );
+  }
+  // Tooltip of the value: the rule of the position (« NAIA MEN — DEFAULT · R4 : vert ≥ 27.5 %, rouge < 17.5 % »), or
+  // « Non évalué pour ce poste » (DOM-THRESHOLDS-11).
+  function ruleTitle(m, position) {
+    if (!m.evaluated) return t('coach.live.perfNA');
+    if (!m.rule) return metricLabel(m.metricId);
+    var preset = ((root.VolleyCoachConfig || {}).performanceThresholds || {}).preset || '';
+    return t('coach.live.perfTitle', {
+      preset: preset,
+      role: label('roleShort', position),
+      green: m.rule[0],
+      red: m.rule[1],
+      unit: m.metricId === 'blockImpact' ? ' /set' : ' %',
+    });
+  }
+  // One indicator in its tier (-44): K1 = value, status, trend, counts, last five and curve; K2 = the same without the
+  // curve; K3 = one row with label, value, status and trend. options = { tier: 'K1' | 'K2' | 'K3', highlight }.
+  function indicatorTile(m, options) {
+    options = options || {};
+    var tier = options.tier || 'K2',
+      status = m.evaluated ? m.status : 'neutral',
+      coloured = m.evaluated && m.value != null && status !== 'neutral',
+      word = statusWord(m),
+      cls =
+        'pc-tile pc-tile-' +
+        tier.toLowerCase() +
+        ' focus-' +
+        (SKILL_CLASS[m.metricId] || m.metricId) +
+        ' status-' +
+        status +
+        ' curve-' +
+        (m.curveStatus || 'neutral') +
+        (m.evaluated ? '' : ' pc-tile-na') +
+        (options.highlight ? ' pc-tile-highlight' : ''),
+      value =
+        '<strong class="focus-perf pc-value ' +
+        (coloured ? 'tone-' + status : m.value == null ? 'metric-na' : 'tone-neutral') +
+        '" title="' +
+        esc(ruleTitle(m, options.role)) +
+        '">' +
+        esc(valueText(m)) +
+        '</strong>',
+      wordHTML = word ? '<b class="pc-status">' + esc(word) + '</b>' : '<b class="pc-status" aria-hidden="true"></b>';
+    if (tier === 'K3')
+      return (
+        '<div class="' +
+        cls +
+        '" data-metric="' +
+        m.metricId +
+        '"><span class="pc-label" title="' +
+        esc(metricLabel(m.metricId)) +
+        '">' +
+        esc(metricLabel(m.metricId)) +
+        '</span>' +
+        value +
+        wordHTML +
+        trendHTML(m) +
+        '</div>'
+      );
+    var counts = countsText(m);
+    return (
+      '<article class="' +
+      cls +
+      '" data-metric="' +
+      m.metricId +
+      '"><header class="pc-label"><span class="pc-icon" aria-hidden="true">' +
+      (ICON[m.metricId] || '') +
+      '</span><h3 title="' +
+      esc(metricLabel(m.metricId)) +
+      '">' +
+      esc(metricLabel(m.metricId)) +
+      '</h3></header><div class="pc-headline">' +
+      value +
+      trendHTML(m) +
+      wordHTML +
+      '</div><p class="pc-counts" title="' +
+      esc(counts) +
+      '"><span>' +
+      esc(counts) +
+      '</span>' +
+      sampleMark(m) +
+      (m.warning ? '<b class="focus-perf-warning" title="' + esc(t('coach.live.errorWarning')) + '">⚠</b>' : '') +
+      '</p>' +
+      (m.kind !== 'WORKLOAD' ? lastFiveHTML(m.lastFive) : '') +
+      (tier === 'K1' ? curveHTML(m) : '') +
+      '</article>'
+    );
+  }
+
   root.VolleyPlayerUI = {
     chip: chip,
+    metricLabel: metricLabel,
+    valueText: valueText,
+    statusWord: statusWord,
+    indicatorTile: indicatorTile,
+    lastFive: lastFiveHTML,
+    trendSymbol: trendSymbol,
     roleCode: code,
     roleShort: function (position) {
       return label('roleShort', position);

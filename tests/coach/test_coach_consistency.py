@@ -46,12 +46,13 @@ def test_player_focus_colours_values_by_status_not_by_skill(browser):
     page.locator('[data-coach-tab="live-court"]').click()
     page.locator('[data-live-player]').last.click()  # #14 Louca: 3 kills, 0 error
     page.wait_for_timeout(150)
-    attack = page.locator(".focus-attack .focus-skill-summary > strong")
-    assert attack.inner_text() == "+100%"
+    attack = page.locator(".focus-attack .pc-value")
+    assert attack.inner_text() == "+100 %"
     # DOM-THRESHOLDS (NAIA MEN — DEFAULT): 3 attacks is below the 5-action sample, so the value stays grey whatever
     # it is — never the skill colour, never green on so few actions.
     assert "tone-neutral" in attack.get_attribute("class")
-    assert "données insuffisantes" in page.locator(".focus-attack .focus-perf-sub").inner_text()
+    # Low sample: only the red « ! » on the counts line, no sentence (UI-PLAYER-CARD-122).
+    assert page.locator(".focus-attack .pc-counts .pc-low-sample").count() == 1
     muted = page.evaluate("getComputedStyle(document.querySelector('.player-focus-view')).getPropertyValue('--live-muted').trim()")
     assert attack.evaluate("e => getComputedStyle(e).color") == page.evaluate(
         "c => { const s = document.createElement('span'); s.style.color = c; document.body.appendChild(s);"
@@ -120,7 +121,13 @@ def test_live_court_and_player_focus_fit_an_ipad_mini_with_44_px_targets(browser
             size = page.evaluate(
                 "() => { const s = document.getElementById('coachScreen'); return {h: s.scrollHeight, w: s.scrollWidth}; }"
             )
-            assert size["h"] <= viewport["height"] + 2 and size["w"] <= viewport["width"], (viewport, view, size)
+            assert size["w"] <= viewport["width"], (viewport, view, size)
+            if view == "live-court":
+                assert size["h"] <= viewport["height"] + 2, (viewport, view, size)
+            else:
+                # UI-PLAYER-CARD-61 and O8: the sheet may scroll below K1 on an iPad mini; K1 itself is fully visible.
+                bottom = page.evaluate("() => document.querySelector('.pc-tier-k1').getBoundingClientRect().bottom")
+                assert bottom <= viewport["height"], (viewport, bottom)
             small = page.evaluate(
                 "() => [...document.querySelectorAll('#coachContent button')].map(b => b.getBoundingClientRect())"
                 ".filter(r => r.width && Math.min(r.width, r.height) < 44).length"
