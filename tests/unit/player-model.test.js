@@ -362,3 +362,38 @@ test('coach assignment: moves, order and refusals (-105, -109, -110, -115)', () 
   assert.deepEqual(plain(V.tiers('OH', '{not json')), plain(V.tiers('OH')));
   assert.deepEqual(plain(V.tiers('OH', { version: 2, tiers: stored.tiers })), plain(V.tiers('OH')));
 });
+
+test('evaluated: offered for the position, or carrying a DOM-THRESHOLDS rule (middle blocker who receives)', () => {
+  const mb = [{ number: 2, name: 'MB', position: 'mb' }];
+  const receiving = V.stats(
+    source(
+      mb,
+      repeat(5, () => [act(2, 'reception', 'point')])
+    ),
+    2,
+    { kind: 'match' }
+  );
+  const r = receiving.metrics.receptionQuality;
+  assert.equal(r.offered, false, 'reception is not in the tiers of a middle blocker');
+  assert.equal(r.evaluated, true, 'but DOM-THRESHOLDS evaluates a middle who receives');
+  assert.equal(r.status, 'good');
+  const lib = [{ number: 8, name: 'L', position: 'libero' }];
+  const attack = V.stats(source(lib, [[act(8, 'attack', 'point')]]), 8, { kind: 'match' }).metrics.attackEfficiency;
+  assert.deepEqual(
+    [attack.offered, attack.evaluated, attack.status, attack.reason],
+    [false, false, 'neutral', 'NOT_EVALUATED']
+  );
+});
+
+test('curve colour: the status of the value, the secondary efficiency for the block (DOM-THRESHOLDS-13)', () => {
+  const mb = [{ number: 4, name: 'MB', position: 'mb' }];
+  const s = V.stats(
+    source(mb, [...repeat(2, () => [act(4, 'block', 'point')]), ...repeat(4, () => [act(4, 'block', 'continue')])]),
+    4,
+    { kind: 'match' }
+  );
+  // (2 − 0) / 6 = 33 % ≥ 20 % → green curve, whatever the blocks-per-set status.
+  assert.equal(s.metrics.blockImpact.blockEfficiency, 33);
+  assert.equal(s.metrics.blockImpact.curveStatus, 'good');
+  assert.equal(s.metrics.attackEfficiency.curveStatus, s.metrics.attackEfficiency.status);
+});

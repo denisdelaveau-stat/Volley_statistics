@@ -542,6 +542,11 @@
         out.blocks = perf.blocks;
         out.sets = perf.sets;
         out.blockEfficiency = skillEfficiency(source, 'block', events);
+        // The block curve is the secondary block efficiency, coloured on its own limits (DOM-THRESHOLDS-13).
+        out.curveStatus =
+          out.blockEfficiency == null || events.length <= 4
+            ? 'neutral'
+            : gradeValue(out.blockEfficiency, thresholds().blockEfficiencyCurve || [20, 10]);
       }
       out.trend = skillTrend(source, skill, events);
       out.curve = curve(source, number, skill, ctx.rallies);
@@ -581,10 +586,14 @@
       out.sample = sampleOf(sd2.mine, thresholds().sample);
       out.lastFive = [];
     }
+    // Evaluated: offered for the position (tiers of -106), or carrying a rule of DOM-THRESHOLDS for it (a middle
+    // blocker who receives is evaluated with the setter benchmark). Not evaluated: « N/A », grey, never red
+    // (DOM-THRESHOLDS-11, -103); the curve keeps its own reason.
+    out.evaluated = out.offered || !!out.rule;
     if (out.value == null) out.reason = out.counts.n ? 'NOT_AVAILABLE' : 'NO_ACTION';
-    if (!out.offered && out.reason == null) out.reason = 'NOT_EVALUATED';
-    // The curve keeps its own reason; a skill not evaluated for the position stays grey (DOM-THRESHOLDS-11).
-    if (!out.offered) out.status = 'neutral';
+    if (!out.evaluated && out.reason == null) out.reason = 'NOT_EVALUATED';
+    if (!out.evaluated) out.status = 'neutral';
+    if (out.curveStatus == null) out.curveStatus = out.status;
     return out;
   }
 

@@ -147,3 +147,360 @@ button.pc-chip:focus-visible {
     display: none;
   }
 }
+
+/* ------------------------------------------------------------------ indicator tiles and tiers K1 / K2 / K3 (-43 to
+   -48, -98 to -101, -121 to -124). A tile takes its status colour from .status-<name> (--status); every piece of
+   information is on one line, cut with « … » and complete in the tooltip. */
+.pc-tier {
+  container-type: inline-size;
+  border: 1px solid var(--cv-line, #0b6b9d);
+  border-radius: 10px;
+  background: var(--cv-bg, #06152c);
+}
+.pc-tier-k1 {
+  border-color: var(--cv-accent, #11d9f6);
+}
+.pc-tier-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--cv-line, #0b6b9d);
+  border-radius: 10px 10px 0 0;
+  background: var(--cv-surface, #071f3b);
+}
+.pc-tier-head h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 850;
+  white-space: nowrap;
+}
+.pc-tier-badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 26px;
+  padding: 0 6px;
+  border: 2px solid var(--cv-accent, #11d9f6);
+  border-radius: 6px;
+  font-weight: 900;
+  font-size: 14px;
+}
+.pc-tier-k1 .pc-tier-badge {
+  background: var(--cv-accent, #11d9f6);
+  color: var(--cv-ink, #07172e);
+}
+.pc-tier-k3 .pc-tier-badge {
+  border-style: dashed;
+  border-color: var(--cv-muted, #9cc2dd);
+}
+.pc-tier-extra {
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.pc-tier-count {
+  margin-left: auto;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pc-tier-grid {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+}
+.pc-k1-grid {
+  grid-template-columns: repeat(var(--pc-k1-count, 3), minmax(0, 1fr));
+}
+.pc-k2-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.pc-k3-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@container (max-width: 840px) {
+  .pc-k1-grid,
+  .pc-k2-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 540px) {
+  .pc-k1-grid,
+  .pc-k3-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pc-k3-toggle {
+  display: block;
+  min-height: 44px;
+  margin: 0 auto 10px;
+  padding: 0 22px;
+  border: 1px dashed var(--cv-muted, #9cc2dd);
+  border-radius: 8px;
+  background: var(--cv-surface, #071f3b);
+  color: var(--cv-text, #f5f9ff);
+  font: inherit;
+  font-weight: 850;
+  cursor: pointer;
+}
+.pc-tier-k3:not(.open) .pc-tier-head {
+  border-bottom-color: transparent;
+}
+.pc-tier-k3:not(.open) .pc-k3-toggle {
+  margin-top: 10px;
+}
+
+.pc-tile {
+  --status: var(--live-muted, #9cc2dd);
+  min-width: 0;
+  overflow: hidden;
+  border: 2px solid var(--cv-line, #1b4a6b);
+  border-radius: 9px;
+  background: linear-gradient(145deg, var(--cv-surface, #071f3b), var(--cv-bg, #06152c));
+}
+.pc-tile.status-good,
+.pc-tile.status-watch,
+.pc-tile.status-difficulty {
+  border-color: var(--status);
+}
+.pc-tile-k1 {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 240px;
+  padding: 12px 12px 8px;
+}
+.pc-tile-k2 {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 120px;
+  padding: 10px;
+}
+.pc-tile .pc-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pc-tile h3 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 850;
+  letter-spacing: 0.06em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pc-tile-k2 h3 {
+  font-size: 13px;
+}
+.pc-icon {
+  color: var(--skill-color, var(--live-muted, #9cc2dd));
+  font-size: 18px;
+}
+.pc-headline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.pc-value {
+  font-size: 40px;
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--live-muted, #9cc2dd);
+}
+.pc-tile-k2 .pc-value {
+  font-size: 28px;
+}
+.pc-tile-k2 .pc-headline {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.pc-tile-k2 .pc-headline .pc-status {
+  flex: 1 0 100%;
+  min-height: 18px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.pc-value.tone-good {
+  color: var(--live-good, #24ef9e);
+}
+.pc-value.tone-watch {
+  color: var(--live-watch, #ffc433);
+}
+.pc-value.tone-difficulty {
+  color: var(--live-bad, #ff415c);
+}
+.pc-tile .focus-eff-trend {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  font-size: 20px;
+}
+.pc-tile-k2 .focus-eff-trend {
+  width: 28px;
+  height: 28px;
+  font-size: 16px;
+}
+.pc-trend-none {
+  visibility: hidden;
+}
+.pc-status {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--status);
+  font-size: 15px;
+  font-weight: 850;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pc-tile.status-neutral .pc-status {
+  color: var(--live-muted, #9cc2dd);
+}
+.pc-counts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 18px;
+  margin: 0;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.pc-counts > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Low sample: a red circled « ! » on the counts line, the same line height with or without it (-122, -123). */
+.pc-low-sample {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--live-bad, #ff415c);
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1;
+}
+.pc-tile .focus-last-five {
+  justify-content: flex-start;
+  gap: 10px;
+  margin: 2px 0;
+}
+.pc-tile-k2 .focus-last-five span {
+  width: 20px;
+  height: 20px;
+  font-size: 13px;
+  box-shadow: none;
+}
+.pc-tile-k1 .focus-curve {
+  flex: 1 1 auto;
+  min-height: 56px;
+  height: auto;
+  max-height: 110px;
+}
+.pc-tile-k1 .focus-curve-na {
+  height: auto;
+  min-height: 56px;
+}
+.pc-tile-k3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(60px, auto) 30px;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 12px;
+  border-width: 1px;
+  border-left-width: 4px;
+}
+.pc-tile-k3 .pc-label {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 850;
+  letter-spacing: 0.05em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pc-tile-k3 .pc-value {
+  font-size: 20px;
+}
+.pc-tile-k3 .pc-status {
+  font-size: 13px;
+}
+.pc-tile-k3 .focus-eff-trend {
+  width: 26px;
+  height: 26px;
+  font-size: 15px;
+}
+.pc-tile-na .pc-value,
+.pc-tile-na .pc-status {
+  color: var(--live-muted, #9cc2dd);
+}
+/* An alert about a K3 indicator unfolds K3 and highlights it (-104). */
+.pc-tile-highlight {
+  box-shadow: 0 0 0 3px var(--live-watch, #ffc433);
+}
+
+/* ------------------------------------------------------------------ player sheet layout (-60, -61) */
+.focus-navigation.sheet-navigation {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px;
+  min-height: 52px;
+}
+.sheet-navigation > button,
+.sheet-navigation > div > button {
+  min-height: 44px;
+}
+.sheet-navigation > div > button {
+  min-width: 44px;
+}
+.sheet-period {
+  display: flex;
+  gap: 6px;
+}
+.focus-navigation .sheet-period button {
+  width: auto;
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+  line-height: 1;
+  border: 1px solid var(--cv-line, #1681b3);
+  border-radius: 999px;
+  background: var(--cv-surface, #07233f);
+  color: var(--cv-text, #dff5ff);
+  font-family: inherit;
+  font-weight: 850;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.focus-navigation .sheet-period button.active {
+  border-color: var(--cv-accent, #11d9f6);
+  background: var(--cv-accent, #11d9f6);
+  color: var(--cv-ink, #07172e);
+}
+.sheet-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.sheet-view .focus-body > aside {
+  align-self: start;
+  position: sticky;
+  top: 0;
+}

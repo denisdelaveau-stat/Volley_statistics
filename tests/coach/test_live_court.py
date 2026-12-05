@@ -147,10 +147,11 @@ def test_empty_landscape_is_neutral_zero_or_na(browser):
     page.locator('[data-coach-tab="players"]').click()
     page.locator("[data-empty-detail]").click()
     assert page.locator(".player-focus-view").is_visible()
-    assert page.locator(".focus-skill-panel").count() == 4
+    # UI-PLAYER-CARD-67: the empty sheet keeps its sections (outside hitter tiers), « NA » and zero counts.
+    assert page.locator(".pc-tile-k1").count() == 3
     assert page.locator(".focus-player-card.status-neutral").count() == 1
     assert page.locator(".focus-player-card.status-watch,.focus-player-card.status-difficulty").count() == 0
-    assert page.locator(".focus-curve-na").count() == 4
+    assert page.locator(".pc-tile-k1 .focus-curve-na").count() == 3
     assert not errors
     page.close()
 
@@ -161,28 +162,28 @@ def test_v2_fixture_derived_pos_good_trend_last_five_and_curves(browser):
     page, errors = _open_with_raw(browser, fixture)
     page.locator('[data-live-player="15"]').click()
 
+    # #15 is an outside hitter: K1 = attack, reception, defence (UI-PLAYER-CARD-106).
     reception = page.locator(".focus-reception")
     defense = page.locator(".focus-defense")
     attack = page.locator(".focus-attack")
-    assert "POS\n≈0" in reception.locator(".focus-stat-grid").inner_text()
-    assert "GOOD\n≈7" in defense.locator(".focus-stat-grid").inner_text()
-    # REQ6: reception headline is the NAIA perfect reception % (no « ≈ »: it is counted, not derived).
-    assert reception.locator(".focus-skill-summary > strong").inner_text() == "0%"
+    assert page.locator(".pc-tile-k1").count() == 3
+    # REQ6: reception headline is the NAIA perfect reception % (counted, not derived).
+    assert reception.locator(".pc-value").inner_text() == "0 %"
+    assert reception.locator(".pc-counts").inner_text().startswith("perfect 0 / ")
     # DOM-THRESHOLDS: controlled defence ✓ / total; this player's 7 digs are all O (kept alive) → 0 %.
-    assert defense.locator(".focus-skill-summary > strong").inner_text() == "0%"
+    assert defense.locator(".pc-value").inner_text() == "0 %"
+    assert "O 7" in defense.locator(".pc-counts").inner_text()
     assert attack.locator(".focus-eff-trend").inner_text() == "↑"
     assert "last 5 contacts" in (attack.locator(".focus-eff-trend").get_attribute("title") or "")
 
     last_five = attack.locator(".focus-last-five span")
     assert last_five.count() == 5
     assert last_five.all_inner_texts() == ["−", "✓", "−", "✓", "−"]
-    assert page.locator("svg.focus-curve").count() == 4
-    assert page.locator("svg.focus-curve path.area").count() == 4
-    assert page.locator("svg.focus-curve circle.last").count() == 4
-    assert "BLK\nNA" in attack.locator(".focus-stat-grid").inner_text()
+    assert page.locator("svg.focus-curve").count() == 3
+    assert page.locator("svg.focus-curve path.area").count() == 3
+    assert page.locator("svg.focus-curve circle.last").count() == 3
     assert not errors
     page.close()
-
 
 def test_player_focus_continue_colour_by_skill(browser):
     """REQ6: in the last five contacts, « neutre » (continue) is blue for every skill — an average reception, a dig of
@@ -263,8 +264,14 @@ def test_player_card_has_the_same_size_for_every_player(browser):
 
 
 PERF = (
-    "([skill, role, results]) => window.VolleyCoachParts.performance(skill, {number: 99, position: role},"
-    " results.map(r => (typeof r === 'number' ? {action: skill, player: 99, grade: String(r)} : {action: skill, player: 99, result: r})))"
+    "([skill, role, results]) => { const id = {attack: 'attackEfficiency', reception: 'receptionQuality',"
+    " defense: 'defenceQuality', block: 'blockImpact'}[skill];"
+    " const rallies = results.map((r, i) => ({set: 1, number: i + 1, winner: 'team1', serving: 'A', onCourt: [99],"
+    " actions: [typeof r === 'number' ? {action: skill, player: 99, grade: String(r), set: 1}"
+    " : {action: skill, player: 99, result: r, set: 1}]}));"
+    " const source = {explicitContext: true, match: {currentSet: 1, team: {roster: [{number: 99, position: role}]}},"
+    " rallies, events: rallies.flatMap(r => r.actions)};"
+    " return window.VolleyPlayer.stats(source, 99, {kind: 'match'}).metrics[id]; }"
 )
 
 
@@ -273,92 +280,88 @@ def _perf(page, skill, role, results):
 
 
 def test_naia_men_thresholds_by_position(browser):
-    """DOM-THRESHOLDS (REQ6), preset « NAIA MEN — DEFAULT »: colour by skill and position; grey below 5 actions,
-    « low sample » from 5 to 9; N/A (never red) when the skill is not evaluated for the position."""
+    """DOM-THRESHOLDS (REQ6), preset « NAIA MEN — DEFAULT », through the player model: colour by skill and position;
+    grey below 5 actions, « low sample » from 5 to 9; N/A (never red) when the skill is not evaluated for the position."""
     page, errors = _open_with_raw(browser, V1_REFERENCE)
     # Attack efficiency (✓ − ✕) / total. OH example of the document: 12 ✓, 18 O, 5 ✕ → 20 % → orange (OH .175–.274).
     oh = _perf(page, "attack", "oh", ["point"] * 12 + ["continue"] * 18 + ["error"] * 5)
-    assert (round(oh["value"], 1), oh["tone"], oh["sample"]) == (20.0, "watch", "standard")
-    att = lambda role, ok, o, x: _perf(page, "attack", role, ["point"] * ok + ["continue"] * o + ["error"] * x)["tone"]
+    assert (round(oh["value"], 1), oh["status"], oh["sample"]) == (20.0, "watch", "standard")
+    att = lambda role, ok, o, x: _perf(page, "attack", role, ["point"] * ok + ["continue"] * o + ["error"] * x)["status"]
     assert [att("mb", 7, 13, 0), att("mb", 6, 14, 0), att("mb", 5, 15, 1)] == ["good", "watch", "difficulty"]  # 35 / 25
     assert [att("opp", 6, 14, 0), att("opp", 4, 16, 0), att("opp", 3, 17, 0)] == ["good", "watch", "difficulty"]
     assert att("setter", 5, 15, 0) == "good" and att("setter", 3, 17, 0) == "watch" and att("setter", 2, 18, 0) == "difficulty"
     libero = _perf(page, "attack", "libero", ["point"] * 10)
-    assert libero["applicable"] is False and libero["tone"] == "neutral"
+    assert libero["evaluated"] is False and libero["status"] == "neutral"
     # Sample sizes: 0–4 grey, 5–9 low sample, 10+ standard.
     assert _perf(page, "attack", "oh", ["point"] * 4)["sample"] == "insufficient"
-    assert _perf(page, "attack", "oh", ["point"] * 4)["tone"] == "neutral"
+    assert _perf(page, "attack", "oh", ["point"] * 4)["status"] == "neutral"
     assert _perf(page, "attack", "oh", ["point"] * 5)["sample"] == "low"
     # Reception: perfect ✓ / total by position; error override. Libero example: 14 ✓, 9 O, 2 ✕ → 56 % green, 8 %
     # errors → warning.
     lib = _perf(page, "reception", "libero", ["point"] * 14 + ["continue"] * 9 + ["error"] * 2)
-    assert (round(lib["value"]), lib["tone"], lib["warning"]) == (56, "good", True)
-    assert _perf(page, "reception", "oh", ["point"] * 10 + ["continue"] * 7 + ["error"] * 3)["tone"] == "watch"  # 50 %, 15 % ✕
-    assert _perf(page, "reception", "oh", ["point"] * 8 + ["continue"] * 9 + ["error"] * 3)["tone"] == "difficulty"  # 40 %, 15 % ✕
+    assert (round(lib["value"]), lib["status"], lib["warning"]) == (56, "good", True)
+    assert _perf(page, "reception", "oh", ["point"] * 10 + ["continue"] * 7 + ["error"] * 3)["status"] == "watch"  # 50 %, 15 % ✕
+    assert _perf(page, "reception", "oh", ["point"] * 8 + ["continue"] * 9 + ["error"] * 3)["status"] == "difficulty"  # 40 %, 15 % ✕
     graded = _perf(page, "reception", "oh", [3] * 8 + [2] * 5 + [1] * 5 + [0] * 2)
     assert (round(graded["value"]), graded["positivePct"], graded["errorPct"]) == (40, 65, 10)
-    assert _perf(page, "reception", "mb", [])["applicable"] is False  # a middle who does not receive: N/A
-    assert _perf(page, "reception", "mb", ["point"] * 5)["applicable"] is True  # receiving: setter benchmark
+    assert _perf(page, "reception", "mb", [])["evaluated"] is False  # a middle who does not receive: N/A
+    assert _perf(page, "reception", "mb", ["point"] * 5)["evaluated"] is True  # receiving: setter benchmark
     # Defence: controlled ✓ / total. Setter example: 6 ✓, 3 O, 2 ✕ → 54.5 % → green (S >= 50).
     s = _perf(page, "defense", "setter", ["point"] * 6 + ["continue"] * 3 + ["error"] * 2)
-    assert (round(s["value"], 1), s["tone"]) == (54.5, "good")
-    assert _perf(page, "defense", "mb", ["point"] * 4 + ["continue"] * 6)["tone"] == "good"  # 40 %
-    assert _perf(page, "defense", "libero", ["point"] * 11 + ["continue"] * 9)["tone"] == "watch"  # 55 %
+    assert (round(s["value"], 1), s["status"]) == (54.5, "good")
+    assert _perf(page, "defense", "mb", ["point"] * 4 + ["continue"] * 6)["status"] == "good"  # 40 %
+    assert _perf(page, "defense", "libero", ["point"] * 11 + ["continue"] * 9)["status"] == "watch"  # 55 %
     # Blocks per set over the match (2 sets): MB #2 has 2 blocks → 1.00 → green, « low sample » at 2 sets.
-    b2 = page.evaluate(
-        "() => { const P = window.VolleyCoachParts; return P.performance('block', P.playerInfo(P.C.data.match, 2), []); }"
-    )
-    assert (b2["blocks"], b2["sets"], round(b2["value"], 2), b2["tone"], b2["sample"]) == (2, 2, 1.0, "good", "low")
-    b8 = page.evaluate(
-        "() => { const P = window.VolleyCoachParts; return P.performance('block', P.playerInfo(P.C.data.match, 8), []); }"
-    )
-    assert b8["applicable"] is False
+    block = "n => window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, n, {kind: 'match'}).metrics.blockImpact"
+    b2 = page.evaluate(block, 2)
+    assert (b2["blocks"], b2["sets"], round(b2["value"], 2), b2["status"], b2["sample"]) == (2, 2, 1.0, "good", "low")
+    assert page.evaluate(block, 8)["evaluated"] is False
     assert not errors
     page.close()
 
-
 def test_player_focus_panels_show_value_colour_counts_curve_and_trend(browser):
-    """REQ6 in PLAYER FOCUS: each panel value takes the colour of its position rule, a line gives the raw ✓ / O / ✕
-    counts and the sample state, the curve takes the colour of the value (block: secondary efficiency), the arrow is
-    the trend of the skill itself."""
+    """REQ6 in the player sheet: each tile value takes the colour of its position rule, one line gives the raw counts
+    (low sample: the red « ! » only), the K1 curve takes the colour of the value (block: secondary efficiency), the
+    arrow is the trend of the skill itself — all read from the player model (UI-PLAYER-CARD-04)."""
     fixture = copy.deepcopy(V2_FIXTURE)
     fixture["match"]["currentSetNumber"] = 1
     page, errors = _open_with_raw(browser, fixture)
     page.locator('[data-live-player="15"]').click()
-    for skill in ("attack", "block", "reception", "defense"):
-        panel = page.locator(f".focus-{skill}")
-        value = panel.locator(".focus-skill-summary > strong")
+    ids = {"attack": "attackEfficiency", "block": "blockImpact", "reception": "receptionQuality", "defense": "defenceQuality"}
+    for skill, metric in ids.items():
+        tile = page.locator(f".focus-{skill}")
+        value = tile.locator(".pc-value")
         cls = value.get_attribute("class") or ""
         assert "focus-perf" in cls
-        assert panel.locator(".focus-perf-sub").count() == 1
-        if skill != "block":
-            assert "✓" in panel.locator(".focus-perf-sub").inner_text()
-            curve = [c for c in (panel.get_attribute("class") or "").split() if c.startswith("curve-")][0]
-            tone = [c for c in cls.split() if c.startswith("tone-")]
-            assert curve == ("curve-" + tone[0][5:] if tone else "curve-neutral"), (skill, cls, curve)
-        arrow = panel.locator(".focus-eff-trend").get_attribute("class").split()[1]
-        expected = page.evaluate(
-            "s => { const P = window.VolleyCoachParts; return P.skillTrend(s, P.C.data.events.filter(e =>"
-            " String(e.player) === '15' && e.action === s && (+e.set || 1) === 1)); }",
-            skill,
+        assert tile.locator(".pc-counts").count() == 1
+        model = page.evaluate(
+            "m => window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 15, {kind: 'set', set: 1}).metrics[m]", metric
         )
-        assert arrow == expected, (skill, arrow, expected)
-    assert "sets" in page.locator(".focus-block .focus-perf-sub").inner_text()
+        tone = [c for c in cls.split() if c.startswith("tone-")]
+        assert (tone[0][5:] if tone else "neutral") == model["status"], (skill, cls, model["status"])
+        if "pc-tile-k1" in (tile.get_attribute("class") or ""):
+            curve = [c for c in (tile.get_attribute("class") or "").split() if c.startswith("curve-")][0]
+            assert curve == "curve-" + model["curveStatus"], (skill, curve)
+        arrow = tile.locator(".focus-eff-trend").get_attribute("class").split()[1]
+        assert arrow == model["trend"], (skill, arrow, model["trend"])
+        assert tile.locator(".pc-low-sample").count() == (1 if model["sample"] in ("low", "insufficient") else 0)
+    assert "✓" in page.locator(".focus-attack .pc-counts").inner_text()
+    assert "sets" in page.locator(".focus-block .pc-counts").inner_text()
     assert "NAIA MEN" in (page.locator(".focus-attack .focus-perf").get_attribute("title") or "")
+    # No sentence about the sample on a tile (UI-PLAYER-CARD-122).
+    text = page.locator(".sheet-sections").inner_text().lower()
+    assert "low sample" not in text and "insufficient" not in text
     assert not errors
     page.close()
-
 
 def test_capture_v1_without_intermediate_contacts_uses_na_curves(browser):
     page, errors = _open_with_raw(browser, V1_REFERENCE)
     page.locator(".live-player-card").filter(has_text="HUGO").click() if page.locator(".live-player-card").filter(has_text="HUGO").count() else page.locator(".live-player-card").first.click()
     assert page.locator("svg.focus-curve").count() == 0
-    assert page.locator(".focus-curve-na").count() == 4
+    assert page.locator(".pc-tile-k1 .focus-curve-na").count() == page.locator(".pc-tile-k1").count() > 0
     assert "No intermediate contacts" in page.locator(".focus-curve-na").first.inner_text()
-    assert "BLK\nNA" in page.locator(".focus-attack .focus-stat-grid").inner_text()
     assert not errors
     page.close()
-
 
 def test_live_court_requests_rotation_in_portrait(browser):
     page, errors = _open_with_raw(browser, V2_FIXTURE, viewport={"width": 390, "height": 844})
