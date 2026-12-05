@@ -258,6 +258,16 @@ def test_attack_tab_values_rotations_and_panels(browser):
     # The fixture records only decisive attacks: the note of UI-COACH-OPP-28 stays at the top of the tab.
     assert panel.locator(".at-coverage").count() == 1
     assert panel.locator(".at-coverage").evaluate("e => e === e.parentElement.firstElementChild")
+    # « Impact par rotation » (-161): each rotation in the band of its net efficiency on the OPP limits (30 / 20):
+    # green, yellow, orange, red below 0 %; no band under 3 attempts.
+    bands = page.evaluate(
+        """() => { const s = window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 11, {kind: 'match'});
+          return s.perRotation.map(x => x.small || x.efficiency == null ? 'none'
+            : window.VolleyPlayer.efficiencyBand('opp', x.efficiency * 100)); }"""
+    )
+    got = panel.locator(".at-rot").evaluate_all("x => x.map(e => [...e.classList].find(c => c.startsWith('band-')).slice(5))")
+    assert got == bands, (got, bands)
+    assert " ".join(panel.locator(".at-band-legend").inner_text().split()).startswith("≥ 30 %")
     rows = panel.locator(".at-rot")
     assert [rows.nth(i).locator(".at-rot-name").inner_text() for i in range(6)] == ["P1", "P2", "P3", "P4", "P5", "P6"]
     assert rows.nth(0).locator(".at-rot-value.share").inner_text() == "75 %"
@@ -279,21 +289,23 @@ def test_attack_tab_values_rotations_and_panels(browser):
     assert attempts[3] == attempts[5] == attempts[6] == 0
     total = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 11, {kind: 'match'}).attack.attempts")
     assert sum(attempts.values()) + model["unknown"] == total
-    select = zones.locator("[data-zones-mode]")
-    assert select.input_value() == "points"
-    assert select.evaluate("e => e.getBoundingClientRect().height") >= 44
+    # Three buttons « Scores » / « Error » / « Continue » (product owner, 2026-12-06), « Scores » by default.
+    buttons = zones.locator("[data-zones-mode]")
+    assert buttons.all_inner_texts() == ["✓ Scores", "✕ Error", "○ Continue"]
+    assert zones.locator('[data-zones-mode="points"]').get_attribute("aria-pressed") == "true"
+    assert all(h >= 44 for h in buttons.evaluate_all("x => x.map(e => e.getBoundingClientRect().height)"))
     assert zones.locator('.pc-zone[data-zone="4"] b').inner_text() == f"✓ {model['z4']['kills']}"
     for mode, mark, count in (
         ("errors", "✕", lambda x: x["errors"] + x["blocked"]),
         ("inPlay", "○", lambda x: x["inPlay"]),
     ):
-        page.locator("#sheetTabPanel [data-zones-mode]").select_option(mode)
+        page.locator(f'#sheetTabPanel [data-zones-mode="{mode}"]').click()
         zones = page.locator("#sheetTabPanel .pc-zones")
-        assert zones.locator("[data-zones-mode]").input_value() == mode
+        assert zones.locator(f'[data-zones-mode="{mode}"]').get_attribute("aria-pressed") == "true"
         assert zones.locator('.pc-zone[data-zone="2"] b').inner_text() == f"{mark} {count(model['z2'])}"
         assert zones.locator(f".pc-zone-court.mode-{mode}").count() == 1
     # The zones the rule never gives for an OPP (3, 5, 6) are greyed and empty; a zone without attack shows nothing.
-    page.locator("#sheetTabPanel [data-zones-mode]").select_option("points")
+    page.locator('#sheetTabPanel [data-zones-mode="points"]').click()
     for z in (3, 5, 6):
         cell = page.locator(f'#sheetTabPanel .pc-zone[data-zone="{z}"]')
         assert "off" in cell.get_attribute("class") and cell.inner_text().strip() == str(z), z

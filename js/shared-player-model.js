@@ -848,6 +848,16 @@
     return out;
   }
 
+  // ------------------------------------------------------------------ efficiency bands of « Impact par rotation »
+  // Four colours on the attack limits of the position (NAIA MEN — DEFAULT, DOM-THRESHOLDS), product owner 2026-12-06:
+  // « good » green from the green limit, « fair » yellow from the orange limit, « watch » orange from 0 %, « bad » red
+  // below 0 %; null without a rule for the position or a value.
+  function efficiencyBand(position, pct) {
+    var rule = (thresholds().attack || {})[roleKey(position)];
+    if (!rule || pct == null || isNaN(pct)) return null;
+    return pct >= rule[0] ? 'good' : pct >= rule[1] ? 'fair' : pct >= 0 ? 'watch' : 'bad';
+  }
+
   // ------------------------------------------------------------------ « Attaque sous pression » (-154, product rule)
   // Side-out attacks of the player (the first attack of the team in a rally where the opponent served), grouped by
   // the reception before them, graded by its result (product owner, 2026-12-06, until the capture records a grade):
@@ -1211,6 +1221,7 @@
     defaultTiers: defaultTiers,
     tiers: tiers,
     parseTiers: parseTiers,
+    efficiencyBand: efficiencyBand,
     setTier: setTier,
     resetTiers: resetTiers,
     isDefaultTiers: isDefaultTiers,
