@@ -107,11 +107,14 @@
     if (!model.invariants.ok) return { error: 'invariant', detail: model.invariants.failures.join(', ') };
     return { model: model };
   }
-  function html(model, player) {
+  // options.note: a line under the title of a player page (UI-PLAYER-CARD-117, « Sélection personnalisée des
+  // indicateurs »).
+  function html(model, player, options) {
     return window.VolleyReportHtml.render(model, {
       t: t,
       lang: window.VolleyI18n.lang(),
       player: player || null,
+      note: (options && options.note) || '',
     });
   }
   function errorText(result) {

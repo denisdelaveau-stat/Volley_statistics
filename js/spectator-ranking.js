@@ -1,4 +1,5 @@
-/* VolleyLive spectator view — RANKING. */
+/* VolleyLive spectator view — RANKING: per category, the HOME players ranked by Delta, Highlight or Lowlight, from
+   the player model (UI-SPECTATOR-RANKING, UI-PLAYER-CARD-54, -78). */
 (function () {
   'use strict';
   var t = window.VolleyI18n.t;
@@ -6,13 +7,7 @@
     st = P.state;
   var $ = P.$,
     esc = P.esc,
-    num = P.num,
-    upper = P.upper,
-    role = P.role,
-    detect = P.detect,
-    normalizeResult = P.normalizeResult,
-    teamV2 = P.teamV2,
-    isVoided = P.isVoided;
+    role = P.role;
 
   var RANKING_CATEGORIES = [
     { key: 'attack', title: 'Attack' },
@@ -21,93 +16,53 @@
     { key: 'reception', title: 'Reception' },
     { key: 'service', title: 'Service' },
   ];
-  function rankingCategoryForAction(value) {
-    var action = upper(value)
-      .replace(/[ÉÈÊË]/g, 'E')
-      .replace(/[ÀÂÄ]/g, 'A');
-    if (['A', 'ATTACK', 'ATTAQUE', 'SPIKE'].indexOf(action) >= 0) return 'attack';
-    if (['B', 'BLOCK', 'CONTRE'].indexOf(action) >= 0) return 'block';
-    if (['D', 'DEFENCE', 'DEFENSE', 'DIG'].indexOf(action) >= 0) return 'defence';
-    if (['R', 'RECEPTION', 'RECEIVE'].indexOf(action) >= 0) return 'reception';
-    if (['SV', 'SERVICE', 'SERVE'].indexOf(action) >= 0) return 'service';
-    return null;
-  }
+  // Figures of the ranking: the player model (js/shared-player-model.js, UI-PLAYER-CARD-04, -54, -89), the counts of
+  // each skill for the period (set shown or match): ✓ = points, ✕ = errors, n = actions. Only HOME players are ranked.
+  var METRIC = {
+    attack: 'attackEfficiency',
+    block: 'blockImpact',
+    defence: 'defenceQuality',
+    reception: 'receptionQuality',
+    service: 'serveEffectiveness',
+  };
   function rankingSource(d, setNumber) {
-    var players = {},
-      entries = [],
-      format = detect(d),
-      rallySets = {};
-    if (format === 'unified-v2') {
-      var teams = teamV2(d);
-      (d.rallies || []).forEach(function (rally) {
-        rallySets[rally.rallyId] = num(rally.setNumber, null);
-      });
-      (d.players || []).forEach(function (player) {
-        if (player.teamId !== teams.homeId) return;
-        players[player.playerId] = {
-          id: player.playerId,
-          number: player.number == null ? '—' : player.number,
-          name: player.name || t('spectator.playerN', { n: player.number == null ? 'NA' : player.number }),
-          role: role(player.role || player.position),
-        };
-      });
-      (d.events || []).forEach(function (event) {
-        if (isVoided(event) || upper(event.eventType || 'ACTION') !== 'ACTION') return;
-        var eventSet = num(event.setNumber, rallySets[event.rallyId]);
-        if (setNumber != null && eventSet !== setNumber) return;
-        var player = players[event.playerId],
-          category = rankingCategoryForAction(event.actionType || event.action);
-        if (!player || !category) return;
-        entries.push({
-          player: player,
-          category: category,
-          outcome: normalizeResult(event.evaluation !== undefined ? event.evaluation : event.result),
-        });
-      });
-    } else {
-      (((d.match || {}).team || {}).roster || []).forEach(function (player) {
-        players[String(player.number)] = {
-          id: String(player.number),
-          number: player.number == null ? '—' : player.number,
-          name: player.name || t('spectator.playerN', { n: player.number == null ? 'NA' : player.number }),
-          role: role(player.position || player.role),
-        };
-      });
-      (d.events || []).forEach(function (event) {
-        if (isVoided(event)) return;
-        if (setNumber != null && num(event.set, 1) !== setNumber) return;
-        var player = players[String(event.player)],
-          category = rankingCategoryForAction(event.action);
-        if (!player || !category) return;
-        entries.push({
-          player: player,
-          category: category,
-          outcome: normalizeResult(event.result !== undefined ? event.result : event.evaluation),
-        });
-      });
+    var out = { rows: {}, players: 0, actions: {} };
+    RANKING_CATEGORIES.forEach(function (c) {
+      out.rows[c.key] = [];
+      out.actions[c.key] = 0;
+    });
+    var coach;
+    try {
+      coach = window.VolleyStatsAdapter.toCoachData(d);
+    } catch (error) {
+      return out;
     }
-    return { players: players, entries: entries };
+    coach.rallies = coach.rallies || [];
+    var scope = setNumber != null ? { kind: 'set', set: setNumber } : { kind: 'match' },
+      roster = ((coach.match && coach.match.team && coach.match.team.roster) || []).filter(function (p) {
+        return p.number != null && p.number !== '';
+      });
+    roster.forEach(function (p, first) {
+      var s = window.VolleyPlayer.stats(coach, p.number, scope),
+        player = {
+          id: String(p.number),
+          number: p.number,
+          name: p.name || t('spectator.playerN', { n: p.number }),
+          role: role(p.position || p.role),
+          position: p.position,
+        };
+      RANKING_CATEGORIES.forEach(function (c) {
+        var n = s.metrics[METRIC[c.key]].counts;
+        if (!n.n) return;
+        out.actions[c.key] += n.n;
+        out.rows[c.key].push({ player: player, points: n.ok, errors: n.x, total: n.n, first: first });
+      });
+    });
+    return out;
   }
   function rankingRows(source, category, mode) {
-    var rows = {};
-    source.entries.forEach(function (entry) {
-      if (entry.category !== category) return;
-      var row =
-        rows[entry.player.id] ||
-        (rows[entry.player.id] = {
-          player: entry.player,
-          points: 0,
-          errors: 0,
-          total: 0,
-          first: Object.keys(rows).length,
-        });
-      row.total++;
-      if (entry.outcome === 'point') row.points++;
-      if (entry.outcome === 'error') row.errors++;
-    });
-    return Object.keys(rows)
-      .map(function (id) {
-        var row = rows[id];
+    return (source.rows[category] || [])
+      .map(function (row) {
         row.delta = row.points - row.errors;
         return row;
       })
@@ -144,13 +99,15 @@
           '<div class="ranking-row"><span class="ranking-rank">#' +
           (index + 1) +
           '</span>' +
-          '<span class="ranking-player"><b>' +
+          '<span class="ranking-player">' +
+          window.VolleyPlayerUI.chip(row.player, { size: 'xs' }) +
+          '<span class="ranking-player-text"><b>' +
           esc(row.player.name) +
           '</b><small>#' +
           esc(row.player.number) +
           ' · ' +
           esc(window.VolleyPlayerUI.roleShort(row.player.role)) +
-          '</small></span>' +
+          '</small></span></span>' +
           '<span class="ranking-value"><b>' +
           main +
           '</b><small>' +
@@ -170,7 +127,7 @@
   function renderRanking() {
     var mode = $('rankingView').value,
       categoryValue = $('rankingCategory').value;
-    var source = st.raw ? rankingSource(st.raw, st.model && st.model.currentSet) : { players: {}, entries: [] };
+    var source = st.raw ? rankingSource(st.raw, st.model && st.model.currentSet) : rankingSource({}, null);
     var categories =
       categoryValue === 'all'
         ? RANKING_CATEGORIES
@@ -179,10 +136,11 @@
           });
     var playerCount = {},
       relevantActions = 0;
-    source.entries.forEach(function (entry) {
-      if (categoryValue !== 'all' && entry.category !== categoryValue) return;
-      playerCount[entry.player.id] = true;
-      relevantActions++;
+    categories.forEach(function (category) {
+      relevantActions += source.actions[category.key] || 0;
+      (source.rows[category.key] || []).forEach(function (row) {
+        playerCount[row.player.id] = true;
+      });
     });
     $('rankingModeTitle').textContent = mode === 'highlight' ? 'Highlight' : mode === 'lowlight' ? 'Lowlight' : 'Delta';
     $('rankingSummary').textContent =
@@ -201,7 +159,6 @@
   }
 
   P.RANKING_CATEGORIES = RANKING_CATEGORIES;
-  P.rankingCategoryForAction = rankingCategoryForAction;
   P.rankingSource = rankingSource;
   P.rankingRows = rankingRows;
   P.rankingCard = rankingCard;

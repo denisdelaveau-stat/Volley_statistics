@@ -498,8 +498,81 @@
     );
   }
 
+  // ------------------------------------------------------------------ table (-49 to -55)
+  // The players tables of the application. options = { preset: 'ranking' | 'summary' | 'report' | 'spectator',
+  // className, label, columns: [{ label, cls }], rows: [{ player, cells: [html…], open: { origin, tab } }] }. A row
+  // with « open » opens the player sheet (44 px at least, Enter and Space, -50); the list of origin of ‹ › is the
+  // order of the rows. The cells are HTML already escaped by the caller.
+  var PRESET_ROW = { ranking: 44, summary: 44, report: 36, spectator: 36 };
+  function table(options) {
+    options = options || {};
+    var preset = PRESET_ROW[options.preset] ? options.preset : 'ranking',
+      rows = options.rows || [],
+      interactive = rows.some(function (r) {
+        return r.open;
+      });
+    return (
+      '<table class="pc-table pc-table-' +
+      preset +
+      (options.className ? ' ' + esc(options.className) : '') +
+      '"' +
+      (options.label ? ' aria-label="' + esc(options.label) + '"' : '') +
+      '><thead><tr>' +
+      (options.columns || [])
+        .map(function (c) {
+          return '<th scope="col"' + (c.cls ? ' class="' + esc(c.cls) + '"' : '') + '>' + esc(c.label) + '</th>';
+        })
+        .join('') +
+      '</tr></thead><tbody' +
+      (interactive
+        ? ' data-open-list="' +
+          esc(
+            rows
+              .map(function (r) {
+                return r.player.number;
+              })
+              .join(',')
+          ) +
+          '"'
+        : '') +
+      '>' +
+      (rows.length
+        ? rows
+            .map(function (r) {
+              var p = r.player || {},
+                open = r.open
+                  ? ' data-open-player="' +
+                    esc(p.number) +
+                    '" data-open-origin="' +
+                    esc(r.open.origin || '') +
+                    '"' +
+                    (r.open.tab ? ' data-open-tab="' + esc(r.open.tab) + '"' : '') +
+                    ' tabindex="0" aria-label="' +
+                    esc(t('player.openSheetOf', { name: '#' + p.number + (p.name ? ' ' + p.name : '') })) +
+                    '"'
+                  : '';
+              return (
+                '<tr' +
+                open +
+                '>' +
+                r.cells
+                  .map(function (c, i) {
+                    var col = (options.columns || [])[i] || {};
+                    return '<td' + (col.cls ? ' class="' + esc(col.cls) + '"' : '') + '>' + c + '</td>';
+                  })
+                  .join('') +
+                '</tr>'
+              );
+            })
+            .join('')
+        : '<tr><td colspan="' + Math.max(1, (options.columns || []).length) + '">–</td></tr>') +
+      '</tbody></table>'
+    );
+  }
+
   root.VolleyPlayerUI = {
     chip: chip,
+    table: table,
     attackZones: attackZones,
     attackPressure: attackPressure,
     metricLabel: metricLabel,

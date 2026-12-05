@@ -2003,6 +2003,13 @@ body {
   background: #a75b2a;
 }
 .ranking-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+/* The shared chip of the player (UI-PLAYER-CARD-78) beside the name, on the same line. */
+.ranking-player-text {
   min-width: 0;
 }
 .ranking-player b,

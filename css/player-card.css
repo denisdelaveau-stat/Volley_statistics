@@ -574,3 +574,44 @@ button.pc-chip:focus-visible {
     grid-template-columns: repeat(3, 46px);
   }
 }
+.sheet-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.focus-navigation .sheet-export {
+  width: auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--cv-line, #1681b3);
+  border-radius: 8px;
+  background: var(--cv-surface, #07233f);
+  color: var(--cv-text, #dff5ff);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 850;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.focus-navigation.sheet-navigation > div {
+  gap: 12px;
+  min-width: 0;
+}
+.focus-navigation.sheet-navigation strong {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Narrow screens (iPad portrait, iPad mini): the period and « Exporter la fiche » go to a second line. */
+@media (max-width: 1000px) {
+  .focus-navigation.sheet-navigation {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 8px;
+  }
+  .sheet-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+  }
+}

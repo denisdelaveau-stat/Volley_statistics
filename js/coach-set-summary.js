@@ -797,52 +797,38 @@
       esc(t('coach.players')) +
       '</h2>' +
       chip(esc(t('summary.shown', { n: m.players.length }))) +
-      '</div><table><thead><tr><th scope="col">' +
-      esc(t('capture.colPlayer')) +
-      '</th><th scope="col" class="num">' +
-      esc(t('summary.colPoints')) +
-      '</th><th scope="col" class="num ss-wide">' +
-      esc(t('summary.colErrors')) +
-      '</th><th scope="col" class="ss-wide">' +
-      esc(t('summary.colReceptions')) +
-      '</th></tr></thead><tbody data-open-list="' +
-      esc(
-        m.players
-          .map(function (p) {
-            return p.number;
-          })
-          .join(',')
-      ) +
-      '">' +
-      (m.players.length
-        ? m.players
-            .map(function (p) {
-              // A row opens the player sheet (UI-PLAYER-CARD-73), on its tab « Match » once the tabs exist.
-              return (
-                '<tr data-open-player="' +
-                esc(p.number) +
-                '" data-open-origin="set-summary" data-open-tab="match" tabindex="0" aria-label="' +
-                esc(t('player.openSheetOf', { name: '#' + p.number })) +
-                '"><td><span class="ss-bubble role-' +
+      '</div>' +
+      // The players table of the Synthèse is the shared table, preset « summary » (UI-PLAYER-CARD-49, -53); a row
+      // opens the player sheet on its tab « Match » (-73).
+      window.VolleyPlayerUI.table({
+        preset: 'summary',
+        label: t('coach.players'),
+        columns: [
+          { label: t('capture.colPlayer') },
+          { label: t('summary.colPoints'), cls: 'num' },
+          { label: t('summary.colErrors'), cls: 'num ss-wide' },
+          { label: t('summary.colReceptions'), cls: 'ss-wide' },
+        ],
+        rows: m.players.map(function (p) {
+          return {
+            player: { number: p.number, position: p.role },
+            open: { origin: 'set-summary', tab: 'match' },
+            cells: [
+              '<span class="ss-bubble role-' +
                 esc(p.role || 'libero') +
                 '">' +
                 esc(p.number) +
                 '</span><span class="ss-role">' +
                 esc(ROLE_SHORT[p.role] || '') +
-                '</span></td><td class="num ss-points">' +
-                p.points +
-                '</td><td class="num ss-wide' +
-                (p.errors >= 3 ? ' ss-many' : '') +
-                '">' +
-                p.errors +
-                '</td><td class="ss-wide">' +
-                quality(p.receptions) +
-                '</td></tr>'
-              );
-            })
-            .join('')
-        : '<tr><td colspan="4">–</td></tr>') +
-      '</tbody></table><p class="coach-note">' +
+                '</span>',
+              '<span class="ss-points">' + p.points + '</span>',
+              p.errors >= 3 ? '<span class="ss-many">' + p.errors + '</span>' : String(p.errors),
+              quality(p.receptions),
+            ],
+          };
+        }),
+      }) +
+      '<p class="coach-note">' +
       esc(t('summary.playersNote')) +
       '</p></section>';
     // 11. Leads for the next set
