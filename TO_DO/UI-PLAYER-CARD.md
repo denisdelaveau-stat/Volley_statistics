@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.8 |
+| Version | 0.9 |
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-05 |
-| Source of truth | `js/shared-player-model.js` (player model, step 1 of 7), `js/shared-player-ui.js` (role vocabulary and zone, step 2a). Baseline measured on VolleyLive v1.28.0 build 226 (inventory `VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). Target code: `js/shared-player-model.js`, `js/shared-player-ui.js`, `css/player-card.css`. |
+| Source of truth | `js/shared-player-model.js` (player model, step 1 of 7), `js/shared-player-ui.js` (role vocabulary, zone and chip, steps 2a and 2b), `css/player-card.css` (role palette and chip, step 2b). Baseline measured on VolleyLive v1.28.0 build 226 (inventory `VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). Target code: `js/shared-player-model.js`, `js/shared-player-ui.js`, `css/player-card.css`. |
 | Related specs | UI-COACH-LIVE, UI-COACH-PLAYERS, UI-COACH-MATRIX, UI-COACH-SET-SUMMARY, UI-COACH-OPP, UI-COACH-HOME, UI-HOME, SYS-DATA, UI-CAPTURE, UI-SUBS, UI-SETLINEUP, UI-TEAMS, UI-REPORTS-GENERATION, UI-SPECTATOR-RANKING, UI-SPECTATOR-TIMELINE, DOM-STATS, DOM-THRESHOLDS, SYS-ARCH, SYS-DESIGN, SYS-I18N, SYS-PWA, SYS-QA; drafts UI-COACH-ROSTER, UI-COACH-DUEL, UI-COACH-COMPARE, UI-COACH-ANALYSIS, UI-SPECTATOR-FOLLOW |
 
 ## 1. Purpose
@@ -125,7 +125,7 @@ These specs change in the same commit as the code that implements this spec (REA
 | `UI-PLAYER-CARD-20` | One role vocabulary in every screen, from `js/shared-player-ui.js` (`roleShort`, `roleLong`) and the keys `player.roleShort.<code>` and `player.roleLong.<code>` (codes S, OH, MB, OPP, L). Chip code: French « Pa », « R4 », « C », « Po », « L », English « S », « OH », « MB », « OPP », « L ». Long label: French « Passeur », « R4 », « Central », « Pointu », « Libero », English « Setter », « OH », « MB », « OPP », « Libero ». `SET`, `SETTER` and `LIB` are retired from the interface; the data keeps its codes (`VolleyDomain.ROLE_CODES`, the `playerRole` of the events). | Inventory M7; decision D6 |
 | `UI-PLAYER-CARD-21` | The long role label is in the neutral masculine form in French (no « Centrale », « Pointue »); two positions never share a chip code (« P » for both Passeur and Pointu was refused: colour alone would tell them apart). | Decision D6; SYS-DESIGN-08 |
 | `UI-PLAYER-CARD-22` | « Poste » always means the role; the court position is « Zone n » (`player.zone`): PLAYER FOCUS, the court cards, the substitution sheet and the set line-up sheet. « P1 » to « P6 » keep their meaning of setter rotation. | Inventory M7; decision D6 |
-| `UI-PLAYER-CARD-23` | The role palette `--role-<code>` and `--role-<code>-text` is declared once in `css/index-theme.css` and overridden per theme in `css/themes.css`; `spectator.css` no longer declares it. | SYS-DESIGN-02, -09 |
+| `UI-PLAYER-CARD-23` | The role palette `--role-<name>`, `--role-<name>-surface` and `--role-<name>-text` (opp, setter, oh, mb, libero) is declared once in `css/player-card.css`, loaded by `index.html` and `spectator.html`, and overridden per theme in `css/themes.css`; `css/index-theme.css` and `spectator.css` no longer declare it (`index-theme.css` holds the capture layout, which the Spectator View cannot load). | SYS-DESIGN-02, -09 |
 | `UI-PLAYER-CARD-24` | Status colours (good, watch, difficulty, neutral) come from the existing status tokens; no hexadecimal colour is written in the shared blocks. | SYS-DESIGN-09 |
 | `UI-PLAYER-CARD-25` | A role or a status is never given by colour alone: the chip shows the role code, the card shows the status word. | SYS-DESIGN-08 |
 
@@ -567,8 +567,8 @@ Tests marked « planned » do not exist yet; the others run in the gate.
 | `UI-PLAYER-CARD-04`, `-06`, `-89` | `tests/unit/player-consistency.test.js`, `tests/coach/test_player_consistency.py` (planned) |
 | `UI-PLAYER-CARD-07` to `-19`, `-88` | `tests/unit/player-model.test.js` (points, errors and delta per scope, « 10 DERNIERS », substitute and libero, player without action, missing contacts, explicit context curves, frozen and memoised results, NAIA worked examples, net efficiency, setter indicators, involvement) |
 | `UI-PLAYER-CARD-20` to `-22`, `-95` | `tests/unit/player-ui.test.js` (codes and labels in both languages, every data spelling, « Zone n »); `tests/unit/i18n.test.js` (same keys in French and English) |
-| `UI-PLAYER-CARD-23`, `-24`, `-25`, `-31` | `tests/unit/themes.test.js` extended; `tests/shared/test_player_components.py` (planned) |
-| `UI-PLAYER-CARD-26` to `-29`, `-32` | `tests/shared/test_player_components.py::test_chip_variants_and_sizes` (planned) |
+| `UI-PLAYER-CARD-23`, `-24`, `-25`, `-31` | `tests/unit/player-ui.test.js::the role palette is declared once` (`-23`, `-87`); `tests/shared/test_player_components.py` (planned) |
+| `UI-PLAYER-CARD-26` to `-29`, `-32` | `tests/unit/player-ui.test.js::chip` (markup, sizes, optional parts, accessible name); `tests/shared/test_player_components.py::test_chip_variants_and_sizes` (planned: measured sizes) |
 | `UI-PLAYER-CARD-33` to `-42` | `tests/shared/test_player_components.py::test_card_and_kpi_contracts` (planned) |
 | `UI-PLAYER-CARD-43` to `-48` | `tests/coach/test_player_sheet.py::test_indicator_tiles` (planned) |
 | `UI-PLAYER-CARD-97` to `-106`, `-120` | `tests/coach/test_player_sheet.py::test_sections_k1_k2_k3_and_default_tiers` (planned); `tests/unit/player-model.test.js::default tiers per position` (`-97`, `-98`, `-105`, `-106`) |
@@ -606,3 +606,4 @@ Tests marked « planned » do not exist yet; the others run in the gate.
 | 0.6 | 2026-12-05 | Source of truth points to the inventory v3; the three zooms of the Duel mock-up v2 added to 7.5. Superseded files removed from `TO_DO/`: inventory v1 and v2, Duel mock-up v1 and its zooms. |
 | 0.7 | 2026-12-05 | Step 1 of 7 implemented: player model `js/shared-player-model.js` (`VolleyPlayer`: identity, stats per scope, catalogue, default tiers and the validated coach assignment), loaded on `index.html` and `spectator.html`, unit-tested. « 10 DERNIERS » = the last 10 rallies of the match (DOM-STATS-08). Decision D11 taken: the two panels ship in their « non disponible » state. |
 | 0.8 | 2026-12-05 | Step 2a implemented: one role vocabulary and « Zone n » (`-20` to `-22` reworded with the decision D6 of the product owner), `js/shared-player-ui.js`. |
+| 0.9 | 2026-12-05 | Step 2b implemented: the role palette is declared once in `css/player-card.css` (`-23` reworded: not `index-theme.css`, which the Spectator View cannot load), so the Spectator View follows the themes; shared chip `VolleyPlayerUI.chip` (sizes xs, sm, md, lg). The former chip classes move to the chip with their screens (steps 3, 4 and 7). |

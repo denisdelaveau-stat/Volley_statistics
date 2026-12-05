@@ -30,7 +30,7 @@ motion, so that the application looks and behaves as one product.
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `SYS-DESIGN-01` | The default theme « Nuit » is a dark navy theme (page `#071a34`, cards in darker or lighter blues), cyan accents for the selected or active state, green for positive actions and confirmation, red for errors and destructive actions, orange for the court. | Product identity |
-| `SYS-DESIGN-02` | Each player role has one colour and one text colour, identical on every screen: OPP `#4FA8E8` / `#0A3555`, SET `#F2C94C` / `#4A3600`, OH `#EB6F7A` / `#50141B`, MB `#63C985` / `#123D24`, LIB `#9AA5B1` / `#26313D` (`--role-*` variables). | Recognition |
+| `SYS-DESIGN-02` | Each player role has one colour and one text colour, identical on every screen: OPP `#4FA8E8` / `#0A3555`, SET `#F2C94C` / `#4A3600`, OH `#EB6F7A` / `#50141B`, MB `#63C985` / `#123D24`, LIB `#9AA5B1` / `#26313D` (`--role-*` variables, declared once in `css/player-card.css` for the Capture, Coach and Spectator views and overridden per theme in `css/themes.css`, UI-PLAYER-CARD-23). | Recognition |
 | `SYS-DESIGN-03` | Text and its background meet WCAG AA contrast (4.5:1 for normal text); the five role pairs reach 4.86:1 to 7.28:1. | WCAG 2.2 1.4.3 |
 | `SYS-DESIGN-04` | Every control used during a match is at least 44 × 44 CSS pixels. | WCAG 2.2 2.5.5, Apple HIG |
 | `SYS-DESIGN-05` | Every screen works without horizontal scrolling from 360 px wide phones to desktop, in portrait and landscape (heights down to 480 px), except where a view scrolls a timeline or chart on purpose. LIVE COURT and PLAYER FOCUS need landscape and ask to rotate the device in portrait. | Mobile first |

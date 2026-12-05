@@ -1,20 +1,3 @@
-:root {
-  --role-opp: #4fa8e8;
-  --role-opp-surface: #cfeafa;
-  --role-opp-text: #0a3555;
-  --role-setter: #f2c94c;
-  --role-setter-surface: #fff0a8;
-  --role-setter-text: #4a3600;
-  --role-oh: #eb6f7a;
-  --role-oh-surface: #ffd1d6;
-  --role-oh-text: #50141b;
-  --role-mb: #63c985;
-  --role-mb-surface: #c9f0d6;
-  --role-mb-text: #123d24;
-  --role-libero: #9aa5b1;
-  --role-libero-surface: #dce1e6;
-  --role-libero-text: #26313d;
-}
 * {
   box-sizing: border-box;
 }

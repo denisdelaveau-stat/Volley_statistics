@@ -1,0 +1,149 @@
+/* VolleyLive — shared player blocks (spec TO_DO/UI-PLAYER-CARD.md, 4.3 and 4.4).
+   Spec: docs/specs/UI-PLAYER-CARD.md (draft in TO_DO/ until the player sheet ships).
+
+   The role palette is declared here, once, for index.html and spectator.html (UI-PLAYER-CARD-23, SYS-DESIGN-02); it is
+   the theme « Nuit », and css/themes.css overrides it for Carbone, Clair and Intense. No other stylesheet declares a
+   --role-<name> colour: a test (tests/unit/player-ui.test.js) fails when one does.
+   Loaded after css/index-theme.css (index.html) or before spectator.css (spectator.html), and before css/themes.css. */
+
+:root {
+  --role-opp: #4fa8e8;
+  --role-opp-surface: #cfeafa;
+  --role-opp-text: #0a3555;
+  --role-setter: #f2c94c;
+  --role-setter-surface: #fff0a8;
+  --role-setter-text: #4a3600;
+  --role-oh: #eb6f7a;
+  --role-oh-surface: #ffd1d6;
+  --role-oh-text: #50141b;
+  --role-mb: #63c985;
+  --role-mb-surface: #c9f0d6;
+  --role-mb-text: #123d24;
+  --role-libero: #9aa5b1;
+  --role-libero-surface: #dce1e6;
+  --role-libero-text: #26313d;
+}
+
+/* ------------------------------------------------------------------ chip (VolleyPlayerUI.chip, -26 to -32)
+   Circle in the role colour with the jersey number; optional name, role code and zone beside it. Sizes: xs 30 px,
+   sm 40 px, md 48 px, lg 64 px; number at least 12 / 16 / 18 / 24 px, tabular numerals. */
+.pc-chip {
+  --pc-size: 40px;
+  --pc-number: 16px;
+  --pc-bg: var(--role-libero);
+  --pc-fg: var(--role-libero-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  color: inherit;
+  font: inherit;
+  vertical-align: middle;
+}
+.pc-chip-xs {
+  --pc-size: 30px;
+  --pc-number: 12px;
+  gap: 6px;
+}
+.pc-chip-md {
+  --pc-size: 48px;
+  --pc-number: 18px;
+}
+.pc-chip-lg {
+  --pc-size: 64px;
+  --pc-number: 24px;
+  gap: 10px;
+}
+.pc-role-S {
+  --pc-bg: var(--role-setter);
+  --pc-fg: var(--role-setter-text);
+}
+.pc-role-OH {
+  --pc-bg: var(--role-oh);
+  --pc-fg: var(--role-oh-text);
+}
+.pc-role-MB {
+  --pc-bg: var(--role-mb);
+  --pc-fg: var(--role-mb-text);
+}
+.pc-role-OPP {
+  --pc-bg: var(--role-opp);
+  --pc-fg: var(--role-opp-text);
+}
+.pc-role-L {
+  --pc-bg: var(--role-libero);
+  --pc-fg: var(--role-libero-text);
+}
+.pc-chip-dot {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  width: var(--pc-size);
+  height: var(--pc-size);
+  border-radius: 50%;
+  background: var(--pc-bg);
+  color: var(--pc-fg);
+  font-size: var(--pc-number);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.pc-chip-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+}
+.pc-chip-name {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pc-chip-role,
+.pc-chip-zone {
+  flex: 0 0 auto;
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+.pc-chip-xs .pc-chip-role,
+.pc-chip-xs .pc-chip-zone {
+  font-size: 11px;
+}
+/* A chip that opens the sheet keeps a hit area of 44 × 44 px (-32, SYS-DESIGN-04). */
+button.pc-chip {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+button.pc-chip:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+/* Narrow containers drop the optional parts in this order: zone, role label, name; the number stays (-28). */
+@container (max-width: 160px) {
+  .pc-chip-zone {
+    display: none;
+  }
+}
+@container (max-width: 110px) {
+  .pc-chip-role {
+    display: none;
+  }
+}
+@container (max-width: 70px) {
+  .pc-chip-name {
+    display: none;
+  }
+}
