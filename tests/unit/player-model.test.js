@@ -1,0 +1,364 @@
+// Player model (js/shared-player-model.js, spec TO_DO/UI-PLAYER-CARD.md 4.2 and 4.14): counts per scope, a
+// substitute, the libero, missing contacts, determinism, the NAIA worked examples and the K1 / K2 / K3 tiers.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { loadBrowserScripts, fixture, plain } = require('./load-browser-scripts');
+
+const ctx = loadBrowserScripts(
+  'statistics/adapter.js',
+  'js/shared-domain.js',
+  'js/index-rotation.js',
+  'coach-live-config.js',
+  'js/coach-attack-model.js',
+  'js/shared-player-model.js'
+);
+const { VolleyPlayer: V, VolleyStatsAdapter: A, VolleyRotation: R } = ctx;
+
+const CAPTURE = 'tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json';
+const UNIFIED = 'statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json';
+const POINT_ACTIONS = ['attack', 'block', 'service'];
+
+// Rallies of a Capture v1 match, as js/coach-core.js buildRallies: events up to the one that ends the rally, with the
+// line-up and the serving side replayed by the rotation engine.
+function withRallies(data) {
+  const sets = {};
+  data.events.forEach((e) => (sets[+e.set || 1] = sets[+e.set || 1] || []).push(e));
+  const rallies = [];
+  Object.keys(sets)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .forEach((setNo) => {
+      const steps = R.trace(data.match, sets[setNo], setNo).steps;
+      let pending = [],
+        lineup = null,
+        number = 0;
+      sets[setNo].forEach((e, i) => {
+        if (!pending.length) lineup = Object.assign({}, steps[i].rot);
+        pending.push(e);
+        if (!e.winningTeam) return;
+        rallies.push({
+          set: setNo,
+          number: ++number,
+          actions: pending,
+          winner: e.winningTeam,
+          scoreA: +e.scoreA || 0,
+          scoreB: +e.scoreB || 0,
+          serving: steps[i].serving,
+          phase: steps[i].serving === 'A' ? 'serve' : 'receive',
+          rotation: 'p1',
+          lineup,
+          onCourt: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'].map((z) => lineup[z]),
+        });
+        pending = [];
+      });
+    });
+  data.rallies = rallies;
+  return data;
+}
+function captureData() {
+  return withRallies(A.toCoachData(fixture(CAPTURE)));
+}
+function unifiedData() {
+  return A.toCoachData(fixture(UNIFIED));
+}
+function mine(data, number, filter) {
+  return data.events.filter((e) => String(e.player) === String(number) && e.action !== 'substitution' && filter(e));
+}
+function assertNoNaN(value, path = 'stats') {
+  if (typeof value === 'number') assert.ok(Number.isFinite(value), `${path} is a finite number`);
+  else if (value && typeof value === 'object') Object.keys(value).forEach((k) => assertNoNaN(value[k], `${path}.${k}`));
+}
+
+// A hand-built explicit-context source: one rally per action list, players on court given by `onCourt`.
+function source(roster, rallyActions, extra = {}) {
+  const rallies = rallyActions.map((actions, i) => ({
+    set: actions.set || 1,
+    number: i + 1,
+    actions: actions.list || actions,
+    winner: 'team1',
+    scoreA: i + 1,
+    scoreB: 0,
+    serving: 'A',
+    phase: 'serve',
+    rotation: 'p1',
+    onCourt: roster.map((p) => p.number),
+  }));
+  return Object.assign(
+    {
+      explicitContext: true,
+      match: { currentSet: 1, team: { roster }, subs: [] },
+      rallies,
+      events: [].concat(...rallies.map((r) => r.actions)),
+    },
+    extra
+  );
+}
+function act(player, action, result, more = {}) {
+  return Object.assign({ player, action, result, set: 1 }, more);
+}
+function repeat(n, make) {
+  return Array.from({ length: n }, (_, i) => make(i));
+}
+
+test('points, errors and delta follow DOM-STATS-11 for every player and every scope of the test match', () => {
+  for (const data of [captureData(), unifiedData()]) {
+    const sets = [...new Set(data.events.map((e) => +e.set || 1))];
+    for (const p of data.match.team.roster) {
+      const scopes = [{ kind: 'match' }, ...sets.map((set) => ({ kind: 'set', set }))];
+      for (const scope of scopes) {
+        const s = V.stats(data, p.number, scope);
+        const inScope = (e) => scope.kind === 'match' || (+e.set || 1) === scope.set;
+        const points = mine(
+          data,
+          p.number,
+          (e) => inScope(e) && e.result === 'point' && POINT_ACTIONS.includes(e.action)
+        );
+        const errors = mine(data, p.number, (e) => inScope(e) && e.result === 'error');
+        assert.equal(s.points, points.length, `#${p.number} points ${scope.kind}${scope.set || ''}`);
+        assert.equal(s.errors, errors.length, `#${p.number} errors ${scope.kind}${scope.set || ''}`);
+        assert.equal(s.delta, s.points - s.errors);
+        assertNoNaN(plain(s));
+      }
+      const perSet = V.stats(data, p.number, { kind: 'match' }).perSet;
+      assert.equal(
+        perSet.reduce((a, x) => a + x.points, 0),
+        V.stats(data, p.number, { kind: 'match' }).points,
+        `#${p.number} per set adds up to the match`
+      );
+    }
+  }
+});
+
+test('« 10 DERNIERS » covers the last 10 rallies of the match', () => {
+  const data = captureData();
+  const last = data.rallies.slice(-10);
+  const ids = new Set(last.flatMap((r) => r.actions));
+  for (const p of data.match.team.roster) {
+    const s = V.stats(data, p.number, { kind: 'last10' });
+    const expected = [...ids].filter(
+      (e) => String(e.player) === String(p.number) && e.result === 'point' && POINT_ACTIONS.includes(e.action)
+    ).length;
+    assert.equal(s.points, expected, `#${p.number}`);
+    assert.equal(s.rallies.length, 10);
+  }
+});
+
+test('a substitute and the libero have their own figures, never an error', () => {
+  const data = captureData();
+  const sub = V.stats(data, 6, { kind: 'match' });
+  assert.equal(sub.number, 6);
+  assert.deepEqual(
+    plain(sub.substitutions).map((x) => [x.set, x.in, x.out, x.entered]),
+    [[2, 6, 11, true]]
+  );
+  assert.deepEqual(
+    plain(V.stats(data, 11, { kind: 'match' }).substitutions).map((x) => x.entered),
+    [false]
+  );
+
+  const libero = V.stats(data, 8, { kind: 'match' });
+  assert.equal(libero.role, 'L');
+  assert.equal(libero.metrics.attackEfficiency.offered, false);
+  assert.equal(libero.metrics.attackEfficiency.status, 'neutral');
+  assert.equal(libero.metrics.receptionQuality.offered, true);
+  assert.equal(V.identity(data, 8).role, 'L');
+});
+
+test('a player without action has zero counts and null values with a reason', () => {
+  const data = captureData();
+  const s = V.stats(data, 99, { kind: 'match' });
+  assert.deepEqual([s.points, s.errors, s.actions], [0, 0, 0]);
+  assert.equal(s.attack.efficiency, null);
+  assert.equal(s.reasons.attackEfficiency, 'NO_ACTION');
+  assert.equal(s.metrics.attackEfficiency.sample, 'insufficient');
+  assert.equal(s.alert, null);
+  assertNoNaN(plain(s));
+});
+
+test('capture without intermediate contacts: curves are null with their reason, counts stay', () => {
+  const data = captureData();
+  const attacker = data.match.team.roster.find((p) => mine(data, p.number, (e) => e.action === 'attack').length > 2);
+  const s = V.stats(data, attacker.number, { kind: 'match' });
+  assert.equal(s.attack.curve.points, null);
+  assert.equal(s.attack.curve.reason, 'NO_INTERMEDIATE_CONTACTS');
+  assert.ok(s.attack.attempts > 0);
+  assert.equal(s.zones, null);
+  assert.equal(s.reasons.zones, 'NO_ZONES');
+  assert.equal(s.reasons.pressure, 'NO_RECEPTION_LINK');
+});
+
+test('explicit context (unified v2): curves are drawn for a player who attacks', () => {
+  const data = unifiedData();
+  const attacker = data.match.team.roster.find((p) => mine(data, p.number, (e) => e.action === 'attack').length > 2);
+  const s = V.stats(data, attacker.number, { kind: 'match' });
+  assert.ok(Array.isArray(s.attack.curve.points) && s.attack.curve.points.length > 0);
+  assert.ok(s.attack.lastFive.length > 0 && s.attack.lastFive.length <= 5);
+  assert.ok(s.perRotation, 'rotation rows come from VolleyAttackShare');
+});
+
+test('results are frozen, memoised and deterministic', () => {
+  const data = captureData();
+  const a = V.stats(data, 1, { kind: 'set', set: 1 });
+  assert.equal(V.stats(data, 1, { kind: 'set', set: 1 }), a, 'memoised for the same source');
+  assert.ok(Object.isFrozen(a) && Object.isFrozen(a.attack));
+  assert.deepEqual(plain(V.stats(captureData(), 1, { kind: 'set', set: 1 })), plain(a), 'same input, same output');
+  data.events = data.events.slice(0, 20);
+  assert.notEqual(V.stats(data, 1, { kind: 'set', set: 1 }), a, 'recomputed when the events change');
+});
+
+test('NAIA MEN worked examples (DOM-THRESHOLDS)', () => {
+  // OH attack: 4 ✓, 2 ✕, 4 O = +20 % → orange (rule 27.5 / 17.5), standard sample.
+  const oh = [{ number: 1, name: 'OH', position: 'oh' }];
+  let s = V.stats(
+    source(oh, [
+      ...repeat(4, () => [act(1, 'attack', 'point')]),
+      ...repeat(2, () => [act(1, 'attack', 'error')]),
+      ...repeat(4, () => [act(1, 'attack', 'continue')]),
+    ]),
+    1,
+    { kind: 'match' }
+  );
+  assert.equal(s.attack.efficiency, 20);
+  assert.equal(s.attack.status, 'watch');
+  assert.equal(s.attack.sample, 'standard');
+
+  // Libero reception: 14 perfect, 9 playable, 2 errors of 25 = 56 % green with the 8 % error warning.
+  const lib = [{ number: 8, name: 'L', position: 'libero' }];
+  s = V.stats(
+    source(lib, [
+      ...repeat(14, () => [act(8, 'reception', 'point')]),
+      ...repeat(9, () => [act(8, 'reception', 'continue')]),
+      ...repeat(2, () => [act(8, 'reception', 'error')]),
+    ]),
+    8,
+    { kind: 'match' }
+  );
+  assert.equal(s.reception.quality, 56);
+  assert.equal(s.reception.status, 'good');
+  assert.equal(s.metrics.receptionQuality.warning, true);
+
+  // Setter defence: 6 ✓ of 11 = 54.5 % green.
+  const setter = [{ number: 20, name: 'S', position: 'setter' }];
+  s = V.stats(
+    source(setter, [
+      ...repeat(6, () => [act(20, 'defense', 'point')]),
+      ...repeat(5, () => [act(20, 'defense', 'continue')]),
+    ]),
+    20,
+    { kind: 'match' }
+  );
+  assert.equal(Math.round(s.defence.quality * 10) / 10, 54.5);
+  assert.equal(s.defence.status, 'good');
+
+  // MB: 2 block points over 2 sets = 1.00 per set, green with a low sample.
+  const mb = [{ number: 4, name: 'MB', position: 'mb' }];
+  s = V.stats(
+    source(mb, [
+      { set: 1, list: [act(4, 'block', 'point', { set: 1 })] },
+      { set: 2, list: [act(4, 'block', 'point', { set: 2 })] },
+    ]),
+    4,
+    { kind: 'match' }
+  );
+  assert.equal(s.block.perSet, 1);
+  assert.equal(s.block.status, 'good');
+  assert.equal(s.block.sample, 'low');
+});
+
+test('a blocked attack counts in the net efficiency only (« Efficacité nette »)', () => {
+  const roster = [{ number: 11, name: 'OPP', position: 'opp' }];
+  const s = V.stats(
+    source(roster, [
+      [act(11, 'attack', 'point')],
+      [act(11, 'attack', 'point')],
+      [act(11, 'attack', 'continue'), act('A', 'block', 'point')],
+      [act(11, 'attack', 'continue')],
+    ]),
+    11,
+    { kind: 'match' }
+  );
+  assert.equal(s.attack.blocked, 1);
+  assert.equal(s.attack.efficiency, 50);
+  assert.equal(s.attack.netEfficiency, 25);
+  assert.deepEqual(
+    plain(s.lastAttacks).map((a) => a.outcome),
+    ['KILL', 'KILL', 'BLOCKED', 'IN_PLAY']
+  );
+});
+
+test('setter indicators: set quality and attack on sets', () => {
+  const roster = [
+    { number: 20, name: 'S', position: 'setter' },
+    { number: 1, name: 'OH', position: 'oh' },
+  ];
+  const s = V.stats(
+    source(roster, [
+      [act(20, 'set', 'point'), act(1, 'attack', 'point')],
+      [act(20, 'set', 'continue'), act(1, 'attack', 'error')],
+      [act(20, 'set', 'point'), act(1, 'attack', 'continue')],
+      [act(20, 'set', 'point')], // not followed by an attack: not eligible
+    ]),
+    20,
+    { kind: 'match' }
+  );
+  assert.equal(s.metrics.setQuality.counts.n, 3);
+  assert.equal(Math.round(s.metrics.setQuality.value), 83); // (2 + 0.5) / 3
+  assert.equal(s.metrics.attackOnSets.value, 0); // (1 − 1) / 3
+  assert.equal(s.mainSkill, 'set');
+});
+
+test('involvement is a share of the team actions while the player is on court', () => {
+  const roster = [
+    { number: 1, name: 'OH', position: 'oh' },
+    { number: 2, name: 'MB', position: 'mb' },
+  ];
+  const s = V.stats(
+    source(roster, [[act(1, 'attack', 'point')], [act(2, 'attack', 'point')], [act(1, 'attack', 'continue')]]),
+    1,
+    { kind: 'match' }
+  );
+  assert.equal(Math.round(s.metrics.attackInvolvement.value), 67);
+  assert.equal(s.metrics.attackInvolvement.kind, 'WORKLOAD');
+});
+
+test('default tiers per position (-106) and their single source (-107)', () => {
+  assert.deepEqual(plain(V.defaultTiers('OH')), {
+    K1: ['attackEfficiency', 'receptionQuality', 'defenceQuality'],
+    K2: ['serveEffectiveness', 'blockImpact', 'attackInvolvement'],
+    K3: ['receptionStability', 'defensiveInvolvement'],
+    locked: 'attackEfficiency',
+  });
+  assert.equal(V.defaultTiers('libero').locked, 'receptionQuality');
+  assert.equal(V.defaultTiers('setter').locked, 'setQuality');
+  for (const code of V.ROLE_CODES) {
+    const d = V.defaultTiers(code);
+    assert.ok(d.K1.length >= 2 && d.K1.length <= 4, `${code}: K1 holds 2 to 4 indicators`);
+    const all = d.K1.concat(d.K2, d.K3);
+    assert.equal(new Set(all).size, all.length, `${code}: each indicator in exactly one tier`);
+    assert.ok(d.K1.includes(d.locked));
+    assert.deepEqual(plain(V.tiers(code)), Object.assign(plain(d), { custom: false }));
+  }
+  assert.equal(V.defaultTiers('XX'), null);
+});
+
+test('coach assignment: moves, order and refusals (-105, -109, -110, -115)', () => {
+  const stored = { version: 1, tiers: { OH: { serveEffectiveness: 'K1', defensiveInvolvement: 'K2' } } };
+  const t = plain(V.tiers('OH', stored));
+  assert.deepEqual(t.K1, ['attackEfficiency', 'receptionQuality', 'defenceQuality', 'serveEffectiveness']);
+  assert.deepEqual(t.K2, ['blockImpact', 'attackInvolvement', 'defensiveInvolvement']);
+  assert.deepEqual(t.K3, ['receptionStability']);
+  assert.equal(t.custom, true);
+  assert.deepEqual(plain(V.tiers('OH', JSON.stringify(stored))), t, 'the stored JSON text is read too');
+  assert.equal(V.tiers('OPP', stored).custom, false, 'other positions keep the default table');
+
+  const fallback = (tiers) => plain(V.tiers('MB', { version: 1, tiers: { MB: tiers } }));
+  const def = Object.assign(plain(V.defaultTiers('MB')), { custom: false });
+  assert.deepEqual(fallback({ attackEfficiency: 'K2' }), def, 'the locked indicator cannot move');
+  assert.deepEqual(fallback({ blockImpact: 'K3' }), def, 'K1 cannot fall under 2 indicators');
+  assert.deepEqual(fallback({ receptionQuality: 'K1' }), def, 'an indicator not offered for the position');
+  assert.deepEqual(fallback({ blockImpact: 'NA' }), def, 'no « NA » tier');
+  const tooMany = { version: 1, tiers: { OH: { serveEffectiveness: 'K1', blockImpact: 'K1' } } };
+  assert.deepEqual(plain(V.tiers('OH', tooMany)), plain(V.tiers('OH')), 'K1 cannot exceed 4 indicators');
+  assert.deepEqual(plain(V.tiers('OH', '{not json')), plain(V.tiers('OH')));
+  assert.deepEqual(plain(V.tiers('OH', { version: 2, tiers: stored.tiers })), plain(V.tiers('OH')));
+});
