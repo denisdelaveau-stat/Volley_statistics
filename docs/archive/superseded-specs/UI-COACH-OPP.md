@@ -3,10 +3,10 @@
 | Field | Value |
 |---|---|
 | Spec ID | `UI-COACH-OPP` |
-| Status | Current |
-| Version | 1.11 |
+| Status | Superseded |
+| Version | 1.12 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-11-30 |
+| Last review | 2026-12-05 |
 | Source of truth | `js/coach-attack-model.js` (`window.VolleyAttackShare`: formulas, windows, series), `js/coach-attack.js` (data mapping, rendering), `css/coach-attack.css`, `js/coach-players.js` (entry), `coach.js` (navigation) |
 | Related specs | UI-COACH (shell), UI-COACH-PLAYERS (entry), UI-COACH-ROTATIONS (P1–P6), DOM-STATS, DOM-ROTATION, DOM-SUBS (on-court intervals), SYS-DESIGN |
 
@@ -146,3 +146,4 @@ keys (SYS-I18N).
 | 1.9 | 2026-11-29 | Compact head: back button and title on one line, no subtitle; position selector moved into the identity card (`-01` to `-03`): the table by rotation fits the first screen in iPad portrait. |
 | 1.10 | 2026-11-29 | Related specs: position compare is UI-COACH-INSIGHTS-ADVANCED-03 (built). |
 | 1.11 | 2026-11-30 | Related specs: the position compare of « Analyse » is removed (REQ2). |
+| 1.12 | 2026-12-05 | Superseded by UI-PLAYER-CARD (step 5, decision D2): the page, its home card, `js/coach-attack.js` and `css/coach-attack.css` are removed; the rotation, phase and set rows and the 5 last attacks are the tab « Attaque » of the player sheet (`js/coach-sheet-tabs.js`), labelled « Efficacité nette »; share, efficiency and trend are the K1 / K2 indicators. `VolleyAttackShare` (`js/coach-attack-model.js`) stays as the source of the rows. Archived in `docs/archive/superseded-specs/`. |

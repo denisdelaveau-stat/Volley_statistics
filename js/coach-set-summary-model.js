@@ -368,14 +368,6 @@
     if (v == null) v = first('OPP');
     return v == null ? m.rallyCount : Math.max(0, Math.min(m.rallyCount, v));
   }
-  // Y range of the gap chart: ±M, M = max(6, lead, deficit) rounded up to an even number (spec §9.1).
-  function gapRange(gap) {
-    var m = 6;
-    gap.forEach(function (g) {
-      m = Math.max(m, Math.abs(g));
-    });
-    return m % 2 ? m + 1 : m;
-  }
   // « 2/4 » under the sample size, a percentage from it (spec §6.1, §7.3).
   function ratioText(r, cfg) {
     cfg = cfg || CONFIG;
@@ -386,7 +378,7 @@
   window.VolleySetSummary = {
     CONFIG: CONFIG,
     build: build,
-    gapRange: gapRange,
+
     ratioText: ratioText,
     kpiStatus: kpiStatus,
   };

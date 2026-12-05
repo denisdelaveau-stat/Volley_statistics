@@ -44,7 +44,6 @@ def test_home_opens_first_with_one_card_per_page_and_attention_states(browser):
         "Équipe",
         "Joueurs",
         "Rallye Matrix",
-        "Part & efficacité",
         "Synthèse",
     ]
     assert columns(page) == 4
@@ -60,18 +59,18 @@ def test_home_opens_first_with_one_card_per_page_and_attention_states(browser):
         "matrix",
         "set-summary",
     ]
-    for view in ("analysis", "config", "profiles"):
+    # « Part & efficacité » is the tab « Attaque » of the player sheet (UI-PLAYER-CARD-158): a link to it opens home.
+    for view in ("analysis", "config", "profiles", "attack"):
         page.evaluate("v => window.VolleyCoach.open(v)", view)
         page.wait_for_timeout(80)
         assert page.locator(".ch-heading").inner_text() == "Accueil."
-    # Attention: a weak rotation is a warning (border, ⚠ and a text); the partial capture makes « Part & efficacité »
-    # unavailable-looking, never colour alone.
+    # Attention: a weak rotation is a warning (border, ⚠ and a text), never colour alone.
     team = page.locator('[data-home-open="rotations"]')
     assert "att-warning" in team.get_attribute("class")
     assert team.locator(".ch-mark").inner_text() == "⚠"
     assert "à surveiller" in team.locator(".ch-status").inner_text()
     assert team.get_attribute("aria-label").startswith("Ouvrir Équipe. ")
-    assert page.locator('[data-home-open="attack"] .ch-status').inner_text() == "Saisie partielle"
+    assert page.locator('[data-home-open="attack"]').count() == 0
     assert errors == []
     page.close()
 
@@ -101,7 +100,7 @@ def test_home_layout_on_a_replay_on_a_phone_and_without_match(browser):
     page, errors = open_home(browser, {"width": 390, "height": 844}, replay=True)
     assert columns(page) == 1
     titles = page.locator(".ch-title").all_inner_texts()
-    assert "Synthèse" in titles and len(titles) == 8
+    assert "Synthèse" in titles and len(titles) == 7
     size = page.evaluate("() => { const s = document.getElementById('coachScreen'); return [s.scrollWidth, s.clientWidth]; }")
     assert size[0] <= size[1]
     assert errors == []
@@ -140,7 +139,7 @@ def test_saved_configuration_profiles_and_analysis_history_are_ignored_then_dele
     )
     assert left == [None, None, None, None]
     assert page.locator(".coach-nav [data-coach-tab]").count() == 7
-    assert page.locator(".ch-card").count() == 8
+    assert page.locator(".ch-card").count() == 7
     assert errors == []
 
 
@@ -156,7 +155,7 @@ def test_thumbnails_are_snapshots_of_their_page_in_the_current_theme(browser):
             "s => s.map(i => [i.closest('[data-home-open]').dataset.homeOpen, i.getAttribute('src'),"
             " i.complete && i.naturalWidth])"
         )
-        assert len(shots) == 8
+        assert len(shots) == 7
         for page_id, src, width in shots:
             assert src == f"images/coach-home/{theme}/{page_id}.jpg"
             assert width == 560
@@ -164,17 +163,3 @@ def test_thumbnails_are_snapshots_of_their_page_in_the_current_theme(browser):
     assert errors == []
     page.close()
 
-
-def test_attack_card_opens_on_the_first_opp(browser):
-    # UI-COACH-HOME-05: the card opens on the first OPP even after another player was chosen in « Joueurs ».
-    page, errors = open_home(browser, {"width": 1180, "height": 820})
-    shown = page.evaluate("window.VolleyCoachParts.attackHomeModel().player.number")
-    page.evaluate("window.VolleyCoach.open('players')")
-    page.wait_for_timeout(100)
-    page.locator('[data-coach-tab="home"]').click()
-    page.wait_for_timeout(100)
-    page.evaluate("document.querySelector('[data-home-open=\"attack\"]').click()")
-    page.wait_for_timeout(150)
-    assert page.locator(".at-name").inner_text().startswith(f"#{shown} ")
-    assert errors == []
-    page.close()

@@ -248,6 +248,7 @@
       P.miniCourt(zone || 0, empty ? 'neutral' : s.status) +
       '</aside><div class="sheet-sections">' +
       sections(s, tiers, empty ? null : alertMetric(s)) +
+      (!empty && P.sheetTabs ? P.sheetTabs(p, s) : '') +
       '</div></div>' +
       legend() +
       '</div>'
@@ -301,7 +302,9 @@
     C.focusOrigin = options.origin || (C.view !== 'player-focus' ? C.view : C.focusOrigin) || 'players';
     C.sheetList = options.list || null;
     if (options.scope) C.sheetScope = options.scope;
-    C.sheetTab = options.tab || null; // tabs of the sheet come with step 5 (4.16)
+    C.sheetTab = options.tab || null; // the tab asked by the entry point (-72, -73, -75), else the first one
+    C.sheetCursor = null;
+    C.sheetRotation = null;
     C.player = String(number);
     C.view = 'player-focus';
     history.pushState({ volleyCoachFocus: true }, '', location.href.split('#')[0] + '#player-focus');
@@ -347,6 +350,8 @@
     if (!C.player) C.player = (sheetList()[0] || {}).number;
     if (String(C.sheetK3Player) !== String(C.player)) {
       C.sheetK3 = null;
+      C.sheetCursor = null;
+      C.sheetRotation = null;
       C.sheetK3Player = C.player;
     }
     var p = P.playerInfo(C.data.match, C.player),
@@ -355,6 +360,7 @@
       // Unknown position: the sheet keeps its layout with the outside hitter tiers, every indicator « N/A ».
       tiers = V.tiers(p.position) || V.tiers('OH');
     content.innerHTML = page(p, s, id.zone, tiers, false);
+    if (P.sheetTabsAfter) P.sheetTabsAfter();
   }
 
   // Every entry point (-70 to -75) is an element with data-open-player="<number>", optional data-open-origin,

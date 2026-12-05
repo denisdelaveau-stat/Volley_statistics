@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-ARCH` |
 | Status | Current |
-| Version | 1.13 |
+| Version | 1.14 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-11-30 |
+| Last review | 2026-12-05 |
 | Source of truth | `index.html`, `spectator.html`, `js/`, `statistics/adapter.js`, `eslint.config.js` (global namespaces) |
 | Related specs | SYS-DATA (storage), SYS-JSON (match document), SYS-I18N, SYS-PWA, SYS-SEC, SYS-QA, every DOM-* and UI-* spec |
 
@@ -70,12 +70,12 @@ Match Library writes the selected document for the Coach View (`sessionStorage`)
 ### 7.1 Load order
 
 `index.html`: `js/shared-dom.js`, `js/shared-domain.js`, `js/i18n/fr.js`, `js/i18n/en.js`, `js/shared-i18n.js`,
-`statistics/adapter.js` (head); then, after the markup and `VolleyI18n.apply()`: `js/index-match-rules.js`,
+`js/shared-player-ui.js`, `js/shared-score-gap.js`, `statistics/adapter.js`, `js/shared-player-model.js` (head); then, after the markup and `VolleyI18n.apply()`: `js/index-match-rules.js`,
 `js/index-rotation.js`, `js/index-substitution-rules.js`, `js/index-capture-engine.js`, `js/index-report.js`, `js/report-model.js`, `js/report-html.js`, `js/report.js`,
 `js/index-set-lineup.js`, `js/index-capture-tools.js`, `js/index-navigation-new-match.js`, `team-management.js`,
 `settings.js`, `js/index-pwa.js`, `coach-live-config.js`, `js/coach-core.js`, `js/coach-rotations.js`,
-`js/coach-overview.js`, `js/coach-players.js`, `js/coach-live.js`, `js/coach-set-summary-model.js`,
-`js/coach-set-summary.js`, `js/coach-attack-model.js`, `js/coach-attack.js`, `js/coach-home.js`, `js/coach-nav.js`, `js/coach-insights-model.js`, `js/coach-insights.js`, `coach.js`, `match-hub.js`, `runtime-input.js`, `js/gamepad-input.js`, `js/voice-command.js`, `js/voice-engine.js`, `js/voice-capture.js` (`vendor/vosk/vosk.js` is loaded by `js/voice-engine.js` only when SPEECH is used).
+`js/coach-overview.js`, `js/coach-players.js`, `js/coach-live.js`, `js/coach-sheet.js`, `js/coach-sheet-tabs.js`,
+`js/coach-matrix.js`, `js/coach-set-summary-model.js`, `js/coach-set-summary.js`, `js/coach-attack-model.js`, `js/coach-home.js`, `js/coach-nav.js`, `js/coach-insights-model.js`, `js/coach-insights.js`, `coach.js`, `match-hub.js`, `runtime-input.js`, `js/gamepad-input.js`, `js/voice-command.js`, `js/voice-engine.js`, `js/voice-capture.js` (`vendor/vosk/vosk.js` is loaded by `js/voice-engine.js` only when SPEECH is used).
 
 `spectator.html`: `js/shared-dom.js`, `js/shared-domain.js`, `js/i18n/fr.js`, `js/i18n/en.js`, `js/shared-i18n.js`,
 `VolleyI18n.apply()`, `statistics/adapter.js`, `spectator-live-config.js`, `js/spectator-core.js`,
@@ -91,7 +91,8 @@ Match Library writes the selected document for the Coach View (`sessionStorage`)
 | `VolleyI18nMessages`, `VolleyI18n` | `js/i18n/*.js`, `js/shared-i18n.js` | Translations | SYS-I18N |
 | `VolleyStatsAdapter` | `statistics/adapter.js` | Validation, migration, Coach / Spectator data | SYS-JSON |
 | `VolleyPlayer` | `js/shared-player-model.js` | Player model: identity, figures per scope, indicator tiers K1 / K2 / K3 | UI-PLAYER-CARD (draft) |
-| `VolleyPlayerUI` | `js/shared-player-ui.js` | Shared player blocks; role labels (short code, long label) and « Zone n » | UI-PLAYER-CARD (draft) |
+| `VolleyPlayerUI` | `js/shared-player-ui.js` | Shared player blocks: role labels, « Zone n », chip, indicator tile, attack panels | UI-PLAYER-CARD (draft) |
+| `VolleyScoreGap` | `js/shared-score-gap.js` | Score-gap chart, rally by rally (Synthèse, tab « Impact » of the player sheet) | UI-COACH-SET-SUMMARY, UI-PLAYER-CARD (draft) |
 | `VolleySets`, `VolleyStats` | `js/index-match-rules.js` | Set and match rules; report statistics | DOM-MATCH, DOM-STATS |
 | `VolleyRotation` | `js/index-rotation.js` | Rotation and libero replay | DOM-ROTATION, DOM-LIBERO |
 | `VolleySubstitutions` | `js/index-substitution-rules.js` | Substitution and libero change rules | DOM-SUBS, DOM-LIBERO |
@@ -150,3 +151,4 @@ parsed (SYS-I18N). Accessibility rules are specified per screen (UI-*) and globa
 | 1.11 | 2026-11-30 | Load order: `js/voice-engine.js`; third-party code in `vendor/`, the speech model in `models/`. |
 | 1.12 | 2026-11-30 | `-01`: the speech engine in `vendor/` and its model in `models/` are the only third-party code, loaded on demand. |
 | 1.13 | 2026-11-30 | Load order: `js/coach-nav.js` (fixed tab bar) replaces the configurator, profiles and « Analyse » modules (REQ1, REQ2). |
+| 1.14 | 2026-12-05 | UI-PLAYER-CARD: namespaces `VolleyPlayer`, `VolleyPlayerUI`, `VolleyScoreGap`; load order with the player model, the player sheet and its tabs; `js/coach-attack.js` removed (its rows are the tab « Attaque »). |

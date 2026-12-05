@@ -45,7 +45,6 @@
     return TABS.filter(tabAvailable);
   }
   function activeTab() {
-    if (C.view === 'attack') return 'players';
     return C.view;
   }
   function tabButton(id, active) {

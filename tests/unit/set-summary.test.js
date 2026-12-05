@@ -4,7 +4,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadBrowserScripts, plain } = require('./load-browser-scripts');
 
-const { VolleySetSummary: S } = loadBrowserScripts('js/coach-set-summary-model.js');
+const { VolleySetSummary: S, VolleyScoreGap: G } = loadBrowserScripts(
+  'js/shared-score-gap.js',
+  'js/coach-set-summary-model.js'
+);
 
 const ROSTER = [
   { id: '2', number: 2, role: 'libero' },
@@ -203,7 +206,7 @@ test('KPI status boundaries, sample rule, chart range and default cursor', () =>
   );
   assert.equal(S.kpiStatus('so', 100, 4, cfg), 'neutral');
   assert.equal(S.ratioText({ n: 2, d: 4, pct: 50 }), '2/4');
-  assert.deepEqual([S.gapRange([0, 3, -2]), S.gapRange([0, 7]), S.gapRange([0, -8])], [6, 8, 8]);
+  assert.deepEqual([G.range([0, 3, -2]), G.range([0, 7]), G.range([0, -8])], [6, 8, 8]);
   assert.equal(one.defaultCursor, 46);
   const timed = S.build({
     setNo: 1,

@@ -52,15 +52,11 @@
       C.role = 'all';
       C.player = null;
       C.skill = 'summary';
-      C.attackPosition = null;
-      C.attackPlayer = null;
-      C.attackPeriod = 'set';
-      C.attackCursor = null;
-      C.attackRotation = null;
     }
     if (!C.data.rallies) C.data.rallies = buildRallies(C.data.match, C.data.events);
-    // Pages removed by REQ1 / REQ2 (configurator, profiles, « Analyse »): a link to them opens the home screen.
-    if (C.view === 'config' || C.view === 'profiles' || C.view === 'analysis') C.view = 'home';
+    // Pages removed by REQ1 / REQ2 (configurator, profiles, « Analyse ») and by UI-PLAYER-CARD (« Part & efficacité »,
+    // now the tab « Attaque » of the player sheet): a link to them opens the home screen.
+    if (C.view === 'config' || C.view === 'profiles' || C.view === 'analysis' || C.view === 'attack') C.view = 'home';
     // « Temps mort » and « Fin de set » are one page, « Synthèse » (REQ4): a link to « timeout » opens it on the set
     // in progress.
     if (C.view === 'timeout') {
@@ -91,7 +87,6 @@
     else if (C.view === 'matrix') P.renderMatrix();
     else if (C.view === 'player-focus') renderPlayerFocus();
     else if (C.view === 'set-summary') P.renderSetSummary();
-    else if (C.view === 'attack') P.renderAttack();
     else renderOverview();
   }
   function focusHeading() {
@@ -304,14 +299,7 @@
     if (b.dataset.homeOpen) {
       var target = b.dataset.homeOpen;
       C.homeScroll = screen.scrollTop;
-      if (target === 'attack') {
-        // Opens on the player of the card (first OPP, UI-COACH-HOME-05), not on the one last chosen in « Joueurs ».
-        var shown = P.attackHomeModel ? P.attackHomeModel() : null;
-        C.attackPosition = shown ? 'opp' : null;
-        C.attackPlayer = shown ? String(shown.player.number) : null;
-        C.attackCursor = null;
-        C.attackRotation = null;
-      }
+
       if (target === 'set-summary') {
         C.summaryOrigin = 'home';
         C.summarySet = null;
@@ -324,51 +312,7 @@
       focusHeading();
       return;
     }
-    if (b.dataset.attackOpen !== undefined) {
-      C.attackPosition = null;
-      C.attackPlayer = null;
-      C.attackCursor = null;
-      C.attackRotation = null;
-      C.view = 'attack';
-      render();
-      screen.scrollTop = 0;
-      focusHeading();
-      return;
-    }
-    if (b.dataset.attackBack !== undefined) {
-      C.view = 'players';
-      render();
-      focusHeading();
-      return;
-    }
-    if (b.dataset.attackPos && !b.disabled) {
-      C.attackPosition = b.dataset.attackPos;
-      C.attackPlayer = null;
-      C.attackCursor = null;
-      C.attackRotation = null;
-      render();
-      return;
-    }
-    if (b.dataset.attackPlayer) {
-      C.attackPlayer = b.dataset.attackPlayer;
-      C.attackCursor = null;
-      C.attackRotation = null;
-      render();
-      return;
-    }
-    if (b.dataset.attackPeriod) {
-      C.attackPeriod = b.dataset.attackPeriod;
-      C.attackCursor = null;
-      render();
-      return;
-    }
-    if (b.dataset.attackRot) {
-      C.attackRotation = C.attackRotation === +b.dataset.attackRot ? null : +b.dataset.attackRot;
-      render();
-      var row = content.querySelector('[data-attack-rot="' + b.dataset.attackRot + '"]');
-      if (row) row.focus();
-      return;
-    }
+
     if (b.dataset.timeoutRecord) {
       if (P.recordTimeout(b.dataset.timeoutRecord)) {
         C.summaryCursor = null;
@@ -509,7 +453,6 @@
   });
   content.addEventListener('input', function (e) {
     if (e.target.matches && e.target.matches('[data-summary-scrub]')) P.summaryScrub(e.target.value);
-    if (e.target.matches && e.target.matches('[data-attack-scrub]')) P.attackScrub(e.target.value);
   });
 
   // Rotating the device re-renders LIVE COURT and PLAYER FOCUS: the "rotate the device" screen gives way to the

@@ -75,18 +75,6 @@
       watch ? t('coachHome.statusRotation', { rotation: weakest.label, diff: weakest.diff }) : ''
     );
   }
-  // « Part & efficacité » exists when the roster has an OPP; a partial capture makes it unavailable-looking.
-  function attackCard() {
-    var hm = P.attackHomeModel ? P.attackHomeModel() : null;
-    if (!hm) return null;
-    var partial = hm.model.coverage.partial;
-    return card(
-      'attack',
-      t('attackShare.title'),
-      partial ? 'unavailable' : 'neutral',
-      partial ? t('coachHome.statusCoverage') : ''
-    );
-  }
   // « Synthèse » (REQ4: « Temps mort » and « Fin de set » merged): there when it has a moment to show; on the live
   // match, a run of the opponent in the set in progress is a warning from 3 points, critical from 4.
   function summaryCard() {
@@ -194,7 +182,7 @@
       safe(rotationsCard, 'rotations', t('coach.team')),
       card('players', t('coach.players')),
       card('matrix', t('matrix.title')),
-      safe(attackCard, 'attack', t('attackShare.title')),
+
       safe(summaryCard, 'set-summary', t('summary.tab')),
     ].filter(Boolean);
     h +=
