@@ -327,7 +327,7 @@ test('default tiers per position (-106) and their single source (-107)', () => {
   assert.deepEqual(plain(V.defaultTiers('OH')), {
     K1: ['attackEfficiency', 'receptionQuality', 'defenceQuality'],
     K2: ['serveEffectiveness', 'blockImpact', 'attackInvolvement'],
-    K3: ['receptionStability', 'defensiveInvolvement'],
+    K3: ['defensiveInvolvement'],
     locked: 'attackEfficiency',
   });
   assert.equal(V.defaultTiers('libero').locked, 'receptionQuality');
@@ -348,7 +348,7 @@ test('coach assignment: moves, order and refusals (-105, -109, -110, -115)', () 
   const t = plain(V.tiers('OH', stored));
   assert.deepEqual(t.K1, ['attackEfficiency', 'receptionQuality', 'defenceQuality', 'serveEffectiveness']);
   assert.deepEqual(t.K2, ['blockImpact', 'attackInvolvement', 'defensiveInvolvement']);
-  assert.deepEqual(t.K3, ['receptionStability']);
+  assert.deepEqual(t.K3, []);
   assert.equal(t.custom, true);
   assert.deepEqual(plain(V.tiers('OH', JSON.stringify(stored))), t, 'the stored JSON text is read too');
   assert.equal(V.tiers('OPP', stored).custom, false, 'other positions keep the default table');
@@ -416,7 +416,9 @@ test('setting of the tiers: moves, refusals and resets keep only the differences
   assert.equal(five.error, 'K1_RANGE');
   assert.deepEqual(plain(five.stored), plain(four));
   assert.equal(V.setTier(null, 'L', 'attackEfficiency', 'K3').error, 'INVALID');
-  assert.equal(V.setTier(null, 'OH', 'receptionStability', 'NA').error, 'INVALID');
+  assert.equal(V.setTier(null, 'OH', 'defensiveInvolvement', 'NA').error, 'INVALID');
+  // « RÉGULARITÉ » is not an indicator of the sheet any more (product owner, 2026-12-06).
+  assert.equal(V.setTier(null, 'OH', 'receptionStability', 'K2').error, 'INVALID');
   // Resets: one position, then everything.
   const two = V.setTier(four, 'S', 'blockImpact', 'K3').stored;
   assert.deepEqual(Object.keys(plain(two).tiers), ['OH', 'S']);

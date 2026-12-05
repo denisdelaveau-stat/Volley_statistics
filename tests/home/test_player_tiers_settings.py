@@ -35,9 +35,11 @@ def test_card_tabs_choices_locked_indicator_and_preview(browser):
     card = page.locator(".su-tiers")
     assert card.locator(".field-label").inner_text() == "Indicateurs de la fiche joueur"
     assert card.locator("[data-tiers-position]").all_inner_texts() == ["R4", "Pointu", "Central", "Passeur", "Libero"]
-    # R4 (OH): 8 indicators, each in exactly one tier; the main indicator is locked in K1 (-109).
-    assert card.locator(".su-tier-row").count() == 8
-    assert card.locator('.su-tier-btn[aria-pressed="true"]').count() == 8
+    # R4 (OH): 7 indicators (« RÉGULARITÉ » retired on 2026-12-06), each in exactly one tier; the main indicator is
+    # locked in K1 (-109).
+    assert card.locator(".su-tier-row").count() == 7
+    assert card.locator('.su-tier-btn[aria-pressed="true"]').count() == 7
+    assert "RÉGULARITÉ" not in card.inner_text()
     locked = card.locator('[data-tier-metric="attackEfficiency"]')
     assert "Indicateur principal du poste" in card.locator(".su-tier-row").first.inner_text()
     assert locked.evaluate_all("x => x.map(b => b.disabled)") == [False, True, True]

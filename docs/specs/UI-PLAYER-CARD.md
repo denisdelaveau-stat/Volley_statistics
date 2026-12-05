@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` |
 | Status | Current |
-| Version | 1.7 |
+| Version | 1.8 |
 | Applies to | VolleyLive v1.28.0, build 246 and later |
 | Last review | 2026-12-06 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer`: model, catalogue, tiers), `js/shared-player-ui.js` (`VolleyPlayerUI`: role vocabulary, chip, card, counter strip, indicator tile, table, attack panels), `js/shared-score-gap.js` (`VolleyScoreGap`), `css/player-card.css` (role palette, blocks), `js/coach-sheet.js`, `js/coach-sheet-tabs.js` and `css/coach-sheet.css` (the player sheet), `settings.js` (tiers setting). Baseline measured on v1.28.0 build 226 (inventory `docs/VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). |
@@ -259,7 +259,7 @@ An indicator is one figure of the catalogue of 4.14 (attack efficiency, receptio
 The sheet ranks the indicators of the player's position in three tiers. K1 holds the key indicators and is always visible at
 the top of the sheet; K2 is visible below it; K3 is the detail and is folded by default. The catalogue is the one of
 UI-COACH-COMPARE (4.3 there): `attackEfficiency`, `receptionQuality`, `defenceQuality`, `serveEffectiveness`, `blockImpact`,
-`setQuality`, `attackOnSets`, `receptionStability`, `attackInvolvement`, `defensiveInvolvement`.
+`setQuality`, `attackOnSets`, `attackInvolvement`, `defensiveInvolvement` (`receptionStability`, « RÉGULARITÉ », is not an indicator of the sheet: retired on 2026-12-06 by the product owner).
 
 | ID | Requirement | Rule / source |
 |---|---|---|
@@ -276,11 +276,11 @@ UI-COACH-COMPARE (4.3 there): `attackEfficiency`, `receptionQuality`, `defenceQu
 
 | Position | K1 · Indicateurs clés | K2 · Complémentaires | K3 · Détail | Locked in K1 |
 |---|---|---|---|---|
-| OH (réceptionneur-attaquant) | `attackEfficiency`, `receptionQuality`, `defenceQuality` | `serveEffectiveness`, `blockImpact`, `attackInvolvement` | `receptionStability`, `defensiveInvolvement` | `attackEfficiency` |
+| OH (réceptionneur-attaquant) | `attackEfficiency`, `receptionQuality`, `defenceQuality` | `serveEffectiveness`, `blockImpact`, `attackInvolvement` | `defensiveInvolvement` | `attackEfficiency` |
 | OPP (pointu) | `attackEfficiency`, `blockImpact`, `serveEffectiveness` | `defenceQuality`, `attackInvolvement` | `receptionQuality` | `attackEfficiency` |
 | MB (central) | `attackEfficiency`, `blockImpact` | `serveEffectiveness`, `attackInvolvement` | `defenceQuality` | `attackEfficiency` |
 | S (passeur) | `setQuality`, `attackOnSets`, `defenceQuality` | `serveEffectiveness`, `blockImpact` | `attackEfficiency`, `receptionQuality` | `setQuality` |
-| L (libéro) | `receptionQuality`, `defenceQuality` | `receptionStability`, `defensiveInvolvement` | `serveEffectiveness` | `receptionQuality` |
+| L (libéro) | `receptionQuality`, `defenceQuality` | `defensiveInvolvement` | `serveEffectiveness` | `receptionQuality` |
 
 | ID | Requirement | Rule / source |
 |---|---|---|
@@ -636,3 +636,4 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | 1.5 | 2026-12-06 | « Attaque par zone »: three buttons « Marque », « Erreur », « Continue » instead of the drop-down list (`-160`); « Impact par rotation » in four colours on the attack limits of the position, red below 0 % (`-161`). |
 | 1.6 | 2026-12-06 | LIVE COURT card (`compact`): role chip before the number, the other K1 indicators of the position on one line in small, no alert strip (the border and the indicator in cause take the status colour), the same size for every card (`-34`, `-38`); model `mainMetric` and `causeMetric`. |
 | 1.7 | 2026-12-06 | LIVE COURT card: no zone badge above the card; the name in small (12 px), complete on up to two lines; card height 169 px (`-34`). |
+| 1.8 | 2026-12-06 | « RÉGULARITÉ » (`receptionStability`) removed from the indicators of the sheet (product owner): default table of `-106` without it (OH K3, L K2); a stored setting that names it falls back to the default table (`-115`). | Tiles: the row of the latest results shows only the results recorded, without grey filler marks (with 3 results, 3 marks; the low sample is the red « ! » above, `-121`, `-122`).
