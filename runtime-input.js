@@ -37,7 +37,14 @@
     libero: ['reception', 'defense', 'freeball'],
     setter: ['service', 'set', 'defense'],
   };
-  var ROLE_LABEL = window.VolleyDomain.ROLE_CODES;
+  // Displayed role codes (UI-PLAYER-CARD-20); events keep the data codes of VolleyDomain.ROLE_CODES.
+  var ROLE_LABEL = {
+    setter: window.VolleyPlayerUI.roleShort('setter'),
+    oh: window.VolleyPlayerUI.roleShort('oh'),
+    mb: window.VolleyPlayerUI.roleShort('mb'),
+    opp: window.VolleyPlayerUI.roleShort('opp'),
+    libero: window.VolleyPlayerUI.roleShort('libero'),
+  };
   var state = {
     mode: 'FOCUS',
     stage: 'player',
@@ -888,7 +895,7 @@
     e.authorSide = state.author === 'A' ? 'AWAY' : 'HOME';
     e.playerId = p ? 'player_' + p.number : null;
     e.playerNumber = p ? Number(p.number) : null;
-    e.playerRole = p ? ROLE_LABEL[role(p)] || String(role(p) || '').toUpperCase() : 'OPPONENT';
+    e.playerRole = p ? window.VolleyDomain.ROLE_CODES[role(p)] || String(role(p) || '').toUpperCase() : 'OPPONENT';
     e.actionCode = a ? a.code : state.action == null ? null : String(e.action || '').toUpperCase();
     e.status = r ? r.code : String(e.result || '').toUpperCase();
     e.inputSource = inputSource || 'touch';
@@ -1124,7 +1131,7 @@
             '>' +
             playerLabel(n) +
             '<small>' +
-            esc(z.toUpperCase()) +
+            esc(window.VolleyPlayerUI.zone(z)) +
             (withLibero ? ' · ' + esc(t('subs.replacedByLibero')) : '') +
             (possible ? '' : ' · ' + esc(t('subs.noAllowedSubstitute'))) +
             '</small></button>'

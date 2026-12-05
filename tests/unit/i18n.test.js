@@ -17,6 +17,8 @@ const DYNAMIC_PREFIXES = [
   'fullReport.',
   'voice.',
   'voiceTest.',
+  'player.roleShort.',
+  'player.roleLong.',
 ];
 
 function memoryStorage(values) {

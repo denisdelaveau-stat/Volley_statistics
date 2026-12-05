@@ -74,7 +74,14 @@
   function roleClass(pos) {
     return 'role-' + (pos || '');
   }
-  var PLAB = window.VolleyDomain.ROLE_CODES;
+  // Displayed role codes (UI-PLAYER-CARD-20): wizard, roster and Teams.
+  var PLAB = {
+    setter: window.VolleyPlayerUI.roleShort('setter'),
+    oh: window.VolleyPlayerUI.roleShort('oh'),
+    mb: window.VolleyPlayerUI.roleShort('mb'),
+    opp: window.VolleyPlayerUI.roleShort('opp'),
+    libero: window.VolleyPlayerUI.roleShort('libero'),
+  };
   function teamRows(name, d) {
     var out = [];
     ((d && d.roster) || []).forEach(function (n) {
@@ -232,11 +239,11 @@
     ROLE_POS = { setter: 'setter', oh1: 'oh', oh2: 'oh', mb1: 'mb', mb2: 'mb', opp: 'opp', libero: 'libero' },
     ROLE_LABEL = {
       setter: i18n.t('wizard.roleSetter'),
-      oh1: 'OH 1',
-      mb1: 'MB 1',
-      opp: 'OPP',
-      oh2: 'OH 2',
-      mb2: 'MB 2',
+      oh1: PLAB.oh + ' 1',
+      mb1: PLAB.mb + ' 1',
+      opp: PLAB.opp,
+      oh2: PLAB.oh + ' 2',
+      mb2: PLAB.mb + ' 2',
       libero: i18n.t('wizard.roleLibero'),
     };
   var COURT = ['p4', 'p3', 'p2', 'p5', 'p6', 'p1'];

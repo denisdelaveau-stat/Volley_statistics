@@ -1076,7 +1076,7 @@
       '</b><div>' +
       roleChip(p) +
       ' <span>' +
-      esc(t('coach.zone', { zone: position || 'NA' })) +
+      esc(window.VolleyPlayerUI.zone(position || 'NA')) +
       '</span></div><div class="focus-status"' +
       (shownStatus !== s.status ? ' title="' + esc(t('coach.live.sampleInsufficient')) + '"' : '') +
       '>' +

@@ -79,7 +79,7 @@ def test_settings_and_new_match_sequence(browser):
 
     assert page.locator('[data-setter-zone="p1"]').get_attribute("class") == "active"
     assert page.locator(".rotation-slot").count() == 6
-    assert page.locator(".rotation-slot-role").all_inner_texts() == ["OPP", "MB 1", "OH 1", "OH 2", "MB 2", "PASSEUR"]
+    assert page.locator(".rotation-slot-role").all_inner_texts() == ["Po", "C 1", "R4 1", "R4 2", "C 2", "PASSEUR"]
     assert page.locator(".rotation-slot.filled").count() == 0
     assert page.locator(".rotation-slot.setter-empty").count() == 1
 

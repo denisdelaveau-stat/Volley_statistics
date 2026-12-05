@@ -64,7 +64,7 @@
       '"><strong>' +
       esc(number) +
       '</strong><small>' +
-      esc(playerRole) +
+      esc(window.VolleyPlayerUI.roleShort(playerRole)) +
       '</small></div>' +
       '<div class="event-copy"><div class="event-name">' +
       esc(name) +

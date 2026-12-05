@@ -194,7 +194,7 @@
         ' ' +
         esc(x.name || '') +
         ' \u00B7 ' +
-        RN[x.position] +
+        esc(window.VolleyPlayerUI ? window.VolleyPlayerUI.roleLong(x.position) : RN[x.position] || '') +
         '</h4>';
       h +=
         '<div class="att-kpi"><span class="k-p">' +

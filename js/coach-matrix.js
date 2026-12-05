@@ -10,7 +10,7 @@
   var C = P.C,
     esc = P.esc,
     content = P.content;
-  var ROLE_SHORT = { setter: 'S', oh: 'OH', mb: 'MB', opp: 'OPP', libero: 'L' };
+  var ROLE_SHORT = P.ROLE_SHORT;
   var WINDOWS = ['5', '10', 'all'];
   var POINT_ACTIONS = ['attack', 'block', 'service'];
   // Cell states, strongest first: what the player did in the rally decides the colour of a plain square
