@@ -51,14 +51,22 @@
     rotate = window.VolleyDomain.court.rotate,
     initialServing = Rotation.initialServing;
   var t = window.VolleyI18n.t;
+  // Role labels of every screen (UI-PLAYER-CARD-20, decision D6): long label and chip code from js/shared-player-ui.js.
+  var PUI = window.VolleyPlayerUI;
   var ROLE = {
-    setter: t('coach.roleSetter'),
-    oh: t('coach.roleOh'),
-    mb: t('coach.roleMb'),
-    opp: t('coach.roleOpp'),
-    libero: t('coach.roleLibero'),
+    setter: PUI.roleLong('setter'),
+    oh: PUI.roleLong('oh'),
+    mb: PUI.roleLong('mb'),
+    opp: PUI.roleLong('opp'),
+    libero: PUI.roleLong('libero'),
   };
-  var ROLE_SHORT = { setter: 'S', oh: 'OH', mb: 'MB', opp: 'OPP', libero: 'L' };
+  var ROLE_SHORT = {
+    setter: PUI.roleShort('setter'),
+    oh: PUI.roleShort('oh'),
+    mb: PUI.roleShort('mb'),
+    opp: PUI.roleShort('opp'),
+    libero: PUI.roleShort('libero'),
+  };
   var esc = window.VolleyDom.esc;
   function read(k, fallback) {
     try {
@@ -581,7 +589,7 @@
           '</span><span class="name">' +
           esc(p.name || t('coach.player')) +
           '</span><small>' +
-          esc(t('coach.zone', { zone: z.slice(1) })) +
+          esc(PUI.zone(z.slice(1))) +
           '</small></div>'
         );
       }).join('') +

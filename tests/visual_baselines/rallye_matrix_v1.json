@@ -56,7 +56,7 @@
    {
     "player": "11",
     "bubble": "rgb(79, 168, 232)",
-    "role": "OPP",
+    "role": "Po",
     "touches": "3",
     "cells": [
      [
@@ -134,7 +134,7 @@
    {
     "player": "14",
     "bubble": "rgb(235, 111, 122)",
-    "role": "OH",
+    "role": "R4",
     "touches": "2",
     "cells": [
      [
@@ -212,7 +212,7 @@
    {
     "player": "4",
     "bubble": "rgb(99, 201, 133)",
-    "role": "MB",
+    "role": "C",
     "touches": "1",
     "cells": [
      [
@@ -290,7 +290,7 @@
    {
     "player": "1",
     "bubble": "rgb(235, 111, 122)",
-    "role": "OH",
+    "role": "R4",
     "touches": "0",
     "cells": [
      [
@@ -368,7 +368,7 @@
    {
     "player": "2",
     "bubble": "rgb(99, 201, 133)",
-    "role": "MB",
+    "role": "C",
     "touches": "0",
     "cells": [
      [
@@ -446,7 +446,7 @@
    {
     "player": "6",
     "bubble": "rgb(99, 201, 133)",
-    "role": "MB",
+    "role": "C",
     "touches": "0",
     "cells": [
      [
@@ -602,7 +602,7 @@
    {
     "player": "15",
     "bubble": "rgb(235, 111, 122)",
-    "role": "OH",
+    "role": "R4",
     "touches": "0",
     "cells": [
      [
@@ -680,7 +680,7 @@
    {
     "player": "20",
     "bubble": "rgb(242, 201, 76)",
-    "role": "S",
+    "role": "Pa",
     "touches": "0",
     "cells": [
      [
@@ -832,7 +832,7 @@
    {
     "player": "11",
     "bubble": "rgb(91, 155, 213)",
-    "role": "OPP",
+    "role": "Po",
     "touches": "3",
     "cells": [
      [
@@ -910,7 +910,7 @@
    {
     "player": "14",
     "bubble": "rgb(214, 106, 118)",
-    "role": "OH",
+    "role": "R4",
     "touches": "2",
     "cells": [
      [
@@ -988,7 +988,7 @@
    {
     "player": "4",
     "bubble": "rgb(88, 178, 123)",
-    "role": "MB",
+    "role": "C",
     "touches": "1",
     "cells": [
      [
@@ -1066,7 +1066,7 @@
    {
     "player": "1",
     "bubble": "rgb(214, 106, 118)",
-    "role": "OH",
+    "role": "R4",
     "touches": "0",
     "cells": [
      [
@@ -1144,7 +1144,7 @@
    {
     "player": "2",
     "bubble": "rgb(88, 178, 123)",
-    "role": "MB",
+    "role": "C",
     "touches": "0",
     "cells": [
      [
@@ -1222,7 +1222,7 @@
    {
     "player": "6",
     "bubble": "rgb(88, 178, 123)",
-    "role": "MB",
+    "role": "C",
     "touches": "0",
     "cells": [
      [
@@ -1378,7 +1378,7 @@
    {
     "player": "15",
     "bubble": "rgb(214, 106, 118)",
-    "role": "OH",
+    "role": "R4",
     "touches": "0",
     "cells": [
      [
@@ -1456,7 +1456,7 @@
    {
     "player": "20",
     "bubble": "rgb(214, 176, 74)",
-    "role": "S",
+    "role": "Pa",
     "touches": "0",
     "cells": [
      [
@@ -1608,7 +1608,7 @@
    {
     "player": "11",
     "bubble": "rgb(47, 127, 204)",
-    "role": "OPP",
+    "role": "Po",
     "touches": "3",
     "cells": [
      [
@@ -1686,7 +1686,7 @@
    {
     "player": "14",
     "bubble": "rgb(210, 75, 91)",
-    "role": "OH",
+    "role": "R4",
     "touches": "2",
     "cells": [
      [
@@ -1764,7 +1764,7 @@
    {
     "player": "4",
     "bubble": "rgb(47, 158, 91)",
-    "role": "MB",
+    "role": "C",
     "touches": "1",
     "cells": [
      [
@@ -1842,7 +1842,7 @@
    {
     "player": "1",
     "bubble": "rgb(210, 75, 91)",
-    "role": "OH",
+    "role": "R4",
     "touches": "0",
     "cells": [
      [
@@ -1920,7 +1920,7 @@
    {
     "player": "2",
     "bubble": "rgb(47, 158, 91)",
-    "role": "MB",
+    "role": "C",
     "touches": "0",
     "cells": [
      [
@@ -1998,7 +1998,7 @@
    {
     "player": "6",
     "bubble": "rgb(47, 158, 91)",
-    "role": "MB",
+    "role": "C",
     "touches": "0",
     "cells": [
      [
@@ -2154,7 +2154,7 @@
    {
     "player": "15",
     "bubble": "rgb(210, 75, 91)",
-    "role": "OH",
+    "role": "R4",
     "touches": "0",
     "cells": [
      [
@@ -2232,7 +2232,7 @@
    {
     "player": "20",
     "bubble": "rgb(201, 154, 18)",
-    "role": "S",
+    "role": "Pa",
     "touches": "0",
     "cells": [
      [
@@ -2384,7 +2384,7 @@
    {
     "player": "11",
     "bubble": "rgb(176, 0, 0)",
-    "role": "OPP",
+    "role": "Po",
     "touches": "3",
     "cells": [
      [
@@ -2462,7 +2462,7 @@
    {
     "player": "14",
     "bubble": "rgb(0, 51, 160)",
-    "role": "OH",
+    "role": "R4",
     "touches": "2",
     "cells": [
      [
@@ -2540,7 +2540,7 @@
    {
     "player": "4",
     "bubble": "rgb(0, 107, 45)",
-    "role": "MB",
+    "role": "C",
     "touches": "1",
     "cells": [
      [
@@ -2618,7 +2618,7 @@
    {
     "player": "1",
     "bubble": "rgb(0, 51, 160)",
-    "role": "OH",
+    "role": "R4",
     "touches": "0",
     "cells": [
      [
@@ -2696,7 +2696,7 @@
    {
     "player": "2",
     "bubble": "rgb(0, 107, 45)",
-    "role": "MB",
+    "role": "C",
     "touches": "0",
     "cells": [
      [
@@ -2774,7 +2774,7 @@
    {
     "player": "6",
     "bubble": "rgb(0, 107, 45)",
-    "role": "MB",
+    "role": "C",
     "touches": "0",
     "cells": [
      [
@@ -2930,7 +2930,7 @@
    {
     "player": "15",
     "bubble": "rgb(0, 51, 160)",
-    "role": "OH",
+    "role": "R4",
     "touches": "0",
     "cells": [
      [
@@ -3008,7 +3008,7 @@
    {
     "player": "20",
     "bubble": "rgb(106, 0, 168)",
-    "role": "S",
+    "role": "Pa",
     "touches": "0",
     "cells": [
      [

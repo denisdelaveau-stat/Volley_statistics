@@ -149,10 +149,10 @@ def test_position_and_player_filters(browser):
     all_rows = page.locator(".mx-table tbody tr").count()
     page.locator('[data-matrix-role="oh"]').click()
     roles = page.locator(".mx-table tbody .mx-role").all_inner_texts()
-    assert roles and set(roles) == {"OH"} and len(roles) < all_rows
-    # The player list offers the OH only; one player shows one row.
+    assert roles and set(roles) == {"R4"} and len(roles) < all_rows
+    # The player list offers the R4 (OH) only; one player shows one row.
     options = page.locator("[data-matrix-player] option").all_inner_texts()
-    assert options[0] == "Tous les joueurs" and all(" OH" in o for o in options[1:])
+    assert options[0] == "Tous les joueurs" and all(" R4" in o for o in options[1:])
     value = page.locator("[data-matrix-player] option").nth(1).get_attribute("value")
     page.locator("[data-matrix-player]").select_option(value)
     page.wait_for_timeout(100)

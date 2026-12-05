@@ -56,7 +56,7 @@ def test_add_validate_sort_save_and_reopen_team(browser):
     page.click('[data-team-sort="name"]')
     assert page.locator("#teamRoster .tm-player-name strong").all_inner_texts() == ["Alice Bernard", "Marc Durand", "Zoé Martin"]
     page.click('[data-team-sort="pos"]')
-    assert page.locator("#teamRoster .tm-role-pill").all_inner_texts() == ["SET", "OH", "MB"]
+    assert page.locator("#teamRoster .tm-role-pill").all_inner_texts() == ["S", "OH", "MB"]
 
     page.fill("#teamName", "Cannes Espoir")
     page.click("#teamsSave")
@@ -80,7 +80,7 @@ def test_csv_import_maps_french_headers_and_roles(browser):
     page.wait_for_function("() => !document.querySelector('#teamEditor').hidden")
     assert page.locator("#teamName").input_value() == "Equipe Azur"
     assert page.locator("#teamRoster .tm-player-row").count() == 3
-    assert page.locator("#teamRoster .tm-role-pill").all_inner_texts() == ["SET", "LIB", "OPP"]
+    assert page.locator("#teamRoster .tm-role-pill").all_inner_texts() == ["S", "L", "OPP"]
     assert "3 players imported" in page.locator("#teamsMsg").inner_text()
     assert not errors
     page.close()

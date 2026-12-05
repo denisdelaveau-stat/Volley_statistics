@@ -149,7 +149,7 @@
           '</b><small>#' +
           esc(row.player.number) +
           ' · ' +
-          esc(row.player.role) +
+          esc(window.VolleyPlayerUI.roleShort(row.player.role)) +
           '</small></span>' +
           '<span class="ranking-value"><b>' +
           main +

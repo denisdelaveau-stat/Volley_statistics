@@ -91,6 +91,7 @@ Match Library writes the selected document for the Coach View (`sessionStorage`)
 | `VolleyI18nMessages`, `VolleyI18n` | `js/i18n/*.js`, `js/shared-i18n.js` | Translations | SYS-I18N |
 | `VolleyStatsAdapter` | `statistics/adapter.js` | Validation, migration, Coach / Spectator data | SYS-JSON |
 | `VolleyPlayer` | `js/shared-player-model.js` | Player model: identity, figures per scope, indicator tiers K1 / K2 / K3 | UI-PLAYER-CARD (draft) |
+| `VolleyPlayerUI` | `js/shared-player-ui.js` | Shared player blocks; role labels (short code, long label) and « Zone n » | UI-PLAYER-CARD (draft) |
 | `VolleySets`, `VolleyStats` | `js/index-match-rules.js` | Set and match rules; report statistics | DOM-MATCH, DOM-STATS |
 | `VolleyRotation` | `js/index-rotation.js` | Rotation and libero replay | DOM-ROTATION, DOM-LIBERO |
 | `VolleySubstitutions` | `js/index-substitution-rules.js` | Substitution and libero change rules | DOM-SUBS, DOM-LIBERO |

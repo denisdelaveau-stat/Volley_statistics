@@ -228,11 +228,11 @@
       '">' +
       [
         ['all', t('coach.allUpper')],
-        ['oh', 'OH'],
-        ['mb', 'MB'],
-        ['opp', 'OPP'],
-        ['setter', 'S'],
-        ['libero', 'L'],
+        ['oh', ROLE_SHORT.oh],
+        ['mb', ROLE_SHORT.mb],
+        ['opp', ROLE_SHORT.opp],
+        ['setter', ROLE_SHORT.setter],
+        ['libero', ROLE_SHORT.libero],
       ]
         .map(function (x) {
           return (

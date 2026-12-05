@@ -165,7 +165,7 @@
         '<div class="set-lineup-slot" data-lineup-slot="' +
         zone +
         '"><small>' +
-        zone.toUpperCase() +
+        esc(window.VolleyPlayerUI.zone(zone)) +
         '</small><strong>' +
         (n != null ? esc(n) : '–') +
         '</strong><span>' +

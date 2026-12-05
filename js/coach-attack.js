@@ -14,11 +14,11 @@
     content = P.content;
   // Positions offered; attack share applies to the attackers, the setter and the libero get their own indicators later.
   var POSITIONS = [
-    ['opp', 'OPP', true],
-    ['oh', 'OH', true],
-    ['mb', 'MB', true],
-    ['setter', 'SET', false],
-    ['libero', 'LIB', false],
+    ['opp', P.ROLE_SHORT.opp, true],
+    ['oh', P.ROLE_SHORT.oh, true],
+    ['mb', P.ROLE_SHORT.mb, true],
+    ['setter', P.ROLE_SHORT.setter, false],
+    ['libero', P.ROLE_SHORT.libero, false],
   ];
 
   function roster() {

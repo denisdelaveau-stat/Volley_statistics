@@ -286,7 +286,7 @@
       return t('summary.causeOppX');
     },
   };
-  var ROLE_SHORT = { setter: 'S', oh: 'OH', mb: 'MB', opp: 'OPP', libero: 'L' };
+  var ROLE_SHORT = P.ROLE_SHORT;
   function badgeA() {
     return '<span class="ss-badge-a" aria-label="' + esc(t('coach.opponent')) + '">A</span>';
   }
