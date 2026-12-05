@@ -11,16 +11,6 @@
   --yellow: #ffd43b;
   --blue: #176da1;
   --score: #05070b;
-  --role-opp: #4fa8e8;
-  --role-opp-text: #0a3555;
-  --role-set: #f2c94c;
-  --role-set-text: #4a3600;
-  --role-oh: #eb6f7a;
-  --role-oh-text: #50141b;
-  --role-mb: #63c985;
-  --role-mb-text: #123d24;
-  --role-lib: #9aa5b1;
-  --role-lib-text: #26313d;
 }
 * {
   box-sizing: border-box;
@@ -505,8 +495,8 @@ a {
   color: var(--role-opp-text);
 }
 .avatar.role-set {
-  background: var(--role-set);
-  color: var(--role-set-text);
+  background: var(--role-setter);
+  color: var(--role-setter-text);
 }
 .avatar.role-oh {
   background: var(--role-oh);
@@ -517,8 +507,8 @@ a {
   color: var(--role-mb-text);
 }
 .avatar.role-lib {
-  background: var(--role-lib);
-  color: var(--role-lib-text);
+  background: var(--role-libero);
+  color: var(--role-libero-text);
 }
 .avatar.role-unknown {
   background: #d7e4ee;
