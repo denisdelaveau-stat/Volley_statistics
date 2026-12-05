@@ -19,6 +19,7 @@
   C.sheetTab = null;
   C.sheetCursor = null;
   C.sheetRotation = null;
+  C.sheetZoneMode = 'points'; // view of « Où il marque »: points, errors or in play
   var ATTACKERS = ['opp', 'oh', 'mb'];
   var STATE_KEY = {
     point: 'player.impact.point',
@@ -477,7 +478,10 @@
             )
           : '') +
         '</div><div class="sheet-panels">' +
-        U.attackZones([{ player: p, zones: s.zones }]) +
+        U.attackZones([{ player: p, zones: s.zones, reason: s.reasons.zones }], {
+          select: true,
+          mode: C.sheetZoneMode,
+        }) +
         U.attackPressure([{ player: p, pressure: s.pressure }]) +
         '</div>' +
         lastAttacks(m);
@@ -629,6 +633,13 @@
       var row = content.querySelector('[data-sheet-rot="' + n + '"]');
       if (row) row.focus();
     }
+  });
+  content.addEventListener('change', function (event) {
+    if (C.view !== 'player-focus' || !event.target.matches || !event.target.matches('[data-zones-mode]')) return;
+    C.sheetZoneMode = event.target.value;
+    render();
+    var list = content.querySelector('[data-zones-mode]');
+    if (list) list.focus();
   });
   content.addEventListener('input', function (event) {
     if (C.view === 'player-focus' && event.target.matches && event.target.matches('[data-sheet-scrub]'))

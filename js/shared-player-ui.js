@@ -425,47 +425,134 @@
   function unavailable(text) {
     return '<p class="pc-unavailable">' + esc(text) + '</p>';
   }
-  function zoneCell(z, data) {
+  // « Où il marque » and its two other views (product owner, 2026-12-05), chosen in a drop-down list: where he scores
+  // (default: points), where he attacks in error (errors and blocked attacks), where he attacks without finishing the
+  // point (attacks in play). Each zone shows the count of the view, its attempts and its net efficiency; under 3
+  // attempts the zone is dotted with the red « ! » (-153); the zone is shaded by the share of the view.
+  var ZONE_MODES = {
+    points: {
+      key: 'player.attack.modePoints',
+      mark: '✓',
+      count: function (x) {
+        return x.kills || 0;
+      },
+    },
+    errors: {
+      key: 'player.attack.modeErrors',
+      mark: '✕',
+      count: function (x) {
+        return (x.errors || 0) + (x.blocked || 0);
+      },
+    },
+    inPlay: {
+      key: 'player.attack.modeInPlay',
+      mark: '○',
+      count: function (x) {
+        return x.inPlay || 0;
+      },
+    },
+  };
+  function zoneCell(z, data, max, mode) {
     var x = (data || {})['z' + z] || {},
-      small = !x.attempts || x.attempts < 3,
-      eff = x.netEfficiency;
+      m = ZONE_MODES[mode],
+      n = x.attempts || 0,
+      k = m.count(x),
+      small = n < 3,
+      eff = x.netEfficiency,
+      title = t('player.attack.zoneTitle', {
+        zone: z,
+        ok: x.kills || 0,
+        x: x.errors || 0,
+        b: x.blocked || 0,
+        o: x.inPlay || 0,
+        n: n,
+      });
     return (
-      '<div class="pc-zone' +
+      '<div class="pc-zone pc-zone-' +
+      mode +
       (small ? ' small' : '') +
+      (k ? ' has' : '') +
       '" data-zone="' +
       z +
-      '"><b>' +
-      (small || eff == null ? '–' : (eff > 0 ? '+' : '') + Math.round(eff) + ' %') +
+      '" style="--pc-share:' +
+      (max ? (k / max).toFixed(2) : 0) +
+      '" title="' +
+      esc(title) +
+      '" aria-label="' +
+      esc(title) +
+      '"><span class="pc-zone-name">' +
+      z +
+      '</span><b>' +
+      (n ? m.mark + ' ' + k : '–') +
       '</b><small>' +
-      esc(t('player.attack.attempts', { n: x.attempts || 0 })) +
-      (small ? ' ' + sampleMark({ sample: 'low' }) : '') +
+      esc(
+        t('player.attack.attempts', { n: n }) +
+          (small || eff == null ? '' : ' · ' + (eff > 0 ? '+' : '') + Math.round(eff) + ' %')
+      ) +
+      (small && n ? ' ' + sampleMark({ sample: 'low' }) : '') +
       '</small></div>'
     );
   }
-  function attackZones(rows) {
-    var available = (rows || []).some(function (r) {
-      return r.zones;
-    });
-    return panel(
-      'pc-zones',
-      t('player.attack.zonesTitle'),
-      t('player.attack.zonesSub'),
-      available
-        ? rows
-            .map(function (r) {
+  // rows = [{ player, zones, reason }]; options = { mode: 'points' | 'errors' | 'inPlay', select: offer the list }.
+  function attackZones(rows, options) {
+    options = options || {};
+    var mode = ZONE_MODES[options.mode] ? options.mode : 'points',
+      available = (rows || []).filter(function (r) {
+        return r.zones;
+      }),
+      reason = ((rows || [])[0] || {}).reason;
+    if (!available.length)
+      return panel(
+        'pc-zones',
+        t('player.attack.zonesPanel'),
+        '',
+        unavailable(
+          t(reason === 'NOT_FOR_POSITION' ? 'player.attack.zonesNotForPosition' : 'player.attack.zonesUnavailable')
+        )
+      );
+    var body =
+      (options.select
+        ? '<label class="pc-zone-select"><span class="pc-visually-hidden">' +
+          esc(t('player.attack.zoneView')) +
+          '</span><select data-zones-mode>' +
+          Object.keys(ZONE_MODES)
+            .map(function (k) {
               return (
-                '<div class="pc-zone-court">' +
-                [4, 3, 2, 5, 6, 1]
-                  .map(function (z) {
-                    return zoneCell(z, r.zones);
-                  })
-                  .join('') +
-                '</div>'
+                '<option value="' +
+                k +
+                '"' +
+                (k === mode ? ' selected' : '') +
+                '>' +
+                esc(t(ZONE_MODES[k].key)) +
+                '</option>'
               );
             })
-            .join('')
-        : unavailable(t('player.attack.zonesUnavailable'))
-    );
+            .join('') +
+          '</select></label>'
+        : '') +
+      available
+        .map(function (r) {
+          var max = 0;
+          [1, 2, 3, 4, 5, 6].forEach(function (z) {
+            max = Math.max(max, ZONE_MODES[mode].count(r.zones['z' + z] || {}));
+          });
+          return (
+            '<div class="pc-zone-court mode-' +
+            mode +
+            '"><span class="pc-zone-net" aria-hidden="true"></span>' +
+            [4, 3, 2, 5, 6, 1]
+              .map(function (z) {
+                return zoneCell(z, r.zones, max, mode);
+              })
+              .join('') +
+            '</div>' +
+            (r.zones.unknown
+              ? '<p class="pc-zone-note">' + esc(t('player.attack.zonesUnknown', { n: r.zones.unknown })) + '</p>'
+              : '')
+          );
+        })
+        .join('');
+    return panel('pc-zones', t('player.attack.zonesPanel'), t('player.attack.zonesInferred'), body);
   }
   function attackPressure(rows) {
     var available = (rows || []).some(function (r) {
