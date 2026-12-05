@@ -532,6 +532,10 @@ window.VolleyI18nMessages.fr = {
   'player.roleLong.OPP': 'Pointu',
   'player.roleLong.L': 'Libero',
   'player.zone': 'Zone {zone}',
+  'player.export': 'Exporter la fiche',
+  'player.exportFailed': 'Export impossible pour ce joueur',
+  'player.customTiers': 'Sélection personnalisée des indicateurs',
+  'coach.rankingCaption': 'Classement des joueurs par delta',
   'player.tier.settingsTitle': 'Indicateurs de la fiche joueur',
   'player.tier.settingsHint':
     'Chaque indicateur est en K1, K2 ou K3 : aucun n’est masqué. K1 contient 2 à 4 indicateurs.',

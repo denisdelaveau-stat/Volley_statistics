@@ -339,3 +339,76 @@ def test_match_tab_sets_substitutions_and_actions(browser):
     assert panel.locator(".sheet-match-actions li").count() == model["actions"]
     assert errors == []
     page.close()
+
+
+def test_export_the_sheet_holds_this_player_only(browser):
+    """UI-PLAYER-CARD-66, -80, -81, -117: « Exporter la fiche » exports the player page of the report for this player
+    alone; a custom selection of the tiers is written on it."""
+    page, errors = _open(browser, V1_REFERENCE)
+    page.evaluate("localStorage.setItem('volleyLive.playerTiers.v1', JSON.stringify({version: 1, tiers: {OPP: {receptionQuality: 'K2'}}}))")
+    _open_sheet(page, 11)
+    button = page.locator("[data-sheet-export]")
+    assert button.evaluate("e => e.getBoundingClientRect().height") >= 44
+    button.click()
+    out = page.evaluate("window.VolleyCoachParts.lastSheetExport")
+    assert out["name"].startswith("VolleyLive_Player_") and "_11_" in out["name"]
+    names = page.evaluate("window.VolleyCoachParts.teamPlayers(window.VolleyCoachParts.C.data.match).map(p => [String(p.number), p.name])")
+    assert "Custom selection of indicators" in out["html"]
+    for number, name in names:
+        if number != "11" and name and len(name) > 3:
+            assert name not in out["html"], name
+    # Default tiers: no note.
+    _open_sheet(page, 15)
+    page.locator("[data-sheet-export]").click()
+    assert "Custom selection of indicators" not in page.evaluate("window.VolleyCoachParts.lastSheetExport.html")
+    assert errors == []
+    page.close()
+
+
+def test_every_surface_shows_the_model_figures(browser):
+    """UI-PLAYER-CARD-04, -89: for every player of the test match, « Joueurs », the sheet, the Synthèse table and the
+    report give the points and errors of VolleyPlayer.stats."""
+    page, errors = _open(browser, V1_REFERENCE)
+    model = page.evaluate(
+        """() => { const P = window.VolleyCoachParts, V = window.VolleyPlayer;
+          const out = {}; P.teamPlayers(P.C.data.match).forEach(p => { const s = V.stats(P.C.data, p.number, {kind: 'match'});
+            out[String(p.number)] = [s.points, s.errors, s.delta]; }); return out; }"""
+    )
+    # « Joueurs », period MATCH, every player: the delta.
+    page.evaluate("window.VolleyCoach.open('players')")
+    page.locator('[data-period="match"]').click()
+    page.locator('[data-player-scope="all"]').click()
+    for row in page.locator("tr[data-open-player]").all():
+        number = row.get_attribute("data-open-player")
+        delta = row.locator("td").nth(3).inner_text()
+        assert int(delta) == model[number][2], (number, delta, model[number])
+    # The sheet, period MATCH: PTS and ERR.
+    for number in model:
+        _open_sheet(page, int(number), None, "match")
+        mini = page.locator(".focus-player-mini b").all_inner_texts()
+        assert [int(mini[0]), int(mini[1])] == model[number][:2], (number, mini)
+    # The report built from the same match: points and errors of each player.
+    report = page.evaluate(
+        """() => { const raw = window.VolleyCoachParts.replayRaw() || window.VolleyCoachParts.liveRaw();
+          const r = window.VolleyReportBuild.build(raw, {});
+          return r.model.players.map(p => [String(p.number), p.totals.points, p.totals.errors]); }"""
+    )
+    for number, points, errors_ in report:
+        assert [points, errors_] == model[number][:2], (number, points, errors_, model[number])
+    # The Synthèse table of each completed set: the points and errors of the set.
+    sets = page.evaluate("[...new Set(window.VolleyCoachParts.C.data.rallies.map(r => r.set))]")
+    for set_no in sets:
+        page.evaluate(
+            "n => { const C = window.VolleyCoachParts.C; window.VolleyCoach.open('set-summary'); C.summaryMoment = n + ':end'; window.VolleyCoach.render(); }",
+            set_no,
+        )
+        for row in page.locator(".ss-players tr[data-open-player]").all():
+            number = row.get_attribute("data-open-player")
+            cells = row.locator("td").all_inner_texts()
+            s = page.evaluate(
+                "([n, set]) => { const s = window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, n, {kind: 'set', set}); return [s.points, s.errors]; }",
+                [number, set_no],
+            )
+            assert [int(cells[1]), int(cells[2])] == s, (set_no, number, cells, s)
+    assert errors == []
+    page.close()

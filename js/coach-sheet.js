@@ -103,7 +103,13 @@
       '"' +
       (empty ? ' disabled' : '') +
       '>›</button></div>' +
-      (empty ? '' : periodButtons()) +
+      (empty
+        ? ''
+        : '<div class="sheet-actions">' +
+          periodButtons() +
+          '<button type="button" class="sheet-export" data-sheet-export>⇩ ' +
+          esc(t('player.export')) +
+          '</button></div>') +
       '</div>'
     );
   }
@@ -373,7 +379,48 @@
       list = holder && holder.dataset.openList ? holder.dataset.openList.split(',') : null;
     openPlayer(el.dataset.openPlayer, { origin: el.dataset.openOrigin || C.view, tab: el.dataset.openTab, list: list });
   }
+  // « Exporter la fiche » (-66, -80, -81, -117): the player page of the match report (UI-REPORTS-GENERATION-21), built
+  // from the same match, with this player's data only; a note when the tiers differ from the default table.
+  function exportSheet(button) {
+    var B = window.VolleyReportBuild,
+      raw = (!C.forceLive && P.replayRaw()) || P.liveRaw(),
+      label = document.getElementById('appVersion'),
+      result =
+        B && raw ? B.build(raw, { appVersion: (label && label.textContent.trim()) || '' }) : { error: 'unavailable' },
+      model = result.model,
+      p = P.playerInfo(C.data.match, C.player),
+      entry =
+        model &&
+        model.players.filter(function (x) {
+          return String(x.number) === String(p.number);
+        })[0];
+    if (!entry) {
+      button.textContent = '⚠ ' + t('player.exportFailed');
+      return false;
+    }
+    var stored = window.VolleyDomain.readStored(window.VolleyDomain.STORAGE.playerTiers, null),
+      custom = V.tiers(p.position, stored) && V.tiers(p.position, stored).custom,
+      html = B.html(model, entry.id, { note: custom ? t('player.customTiers') : '' }),
+      url = URL.createObjectURL(new Blob([html], { type: 'text/html' })),
+      a = document.createElement('a');
+    a.href = url;
+    a.download = window.VolleyReportHtml.fileName(model, entry, 'html');
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 1500);
+    P.lastSheetExport = { name: a.download, html: html };
+    return true;
+  }
+
   content.addEventListener('click', function (event) {
+    var exportButton = event.target.closest('[data-sheet-export]');
+    if (exportButton && C.view === 'player-focus') {
+      exportSheet(exportButton);
+      return;
+    }
     var opener = event.target.closest('[data-open-player]');
     if (opener) {
       event.stopImmediatePropagation();

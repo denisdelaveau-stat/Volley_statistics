@@ -530,7 +530,9 @@
       esc(t('fullReport.readOnly')) +
       '</p><h1>' +
       esc(title) +
-      '</h1><p class="teams">' +
+      '</h1>' +
+      (opts.note ? '<p class="meta note">' + esc(opts.note) + '</p>' : '') +
+      '<p class="teams">' +
       esc(m.us) +
       ' <span class="meta">vs</span> ' +
       esc(m.them) +

@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-REPORTS-GENERATION` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.3 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-11-29 |
+| Last review | 2026-12-05 |
 | Source of truth | `js/report-model.js` (`window.VolleyReportModel`: model, metric registry, invariants, SHA-256), `js/report-html.js` (`window.VolleyReportHtml`: HTML document, print style, embedded script, file names), `js/report.js` (`window.VolleyReportBuild`: load, validate, normalise), `match-hub.js` (« Rapports de match » buttons), `index.html` (`#matchReportDialog`) |
 | Related specs | UI-REPORTS (dialog and simple exports), UI-REPORTS-GENERATION-NEXT (dedicated PDF engine, bookmarks, fonts, worker, draft), UI-COACH-SET-SUMMARY (metrics and lead rules), UI-COACH-OPP (attack efficiency), SYS-SUMMARY (draft), DOM-STATS, SYS-JSON, SYS-SEC |
 
@@ -76,7 +76,7 @@ View.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-REPORTS-GENERATION-21` | « Fiche joueur » + « Exporter la fiche joueur » exports one player's page alone (HTML, printable) from the same model: same log hash and generation id, match context (teams, date, sets), and no other player's data, in the page or the embedded model. | Privacy |
+| `UI-REPORTS-GENERATION-21` | « Fiche joueur » + « Exporter la fiche joueur » exports one player's page alone (HTML, printable) from the same model: same log hash and generation id, match context (teams, date, sets), and no other player's data, in the page or the embedded model. The player sheet of the Coach View exports the same page with « Exporter la fiche », with the line « Sélection personnalisée des indicateurs » under the title when the tiers of the position differ from the default table (UI-PLAYER-CARD-80, -81, -117). | Privacy; UI-PLAYER-CARD |
 | `UI-REPORTS-GENERATION-22` | HTML, print and player page of one opening of « Rapports de match » share the generation id, log hash and time; HTML and PDF are the same document, so their figures are identical by construction (`data-figure-id` on each figure). | Parity |
 | `UI-REPORTS-GENERATION-23` | Entries in « Rapports de match » (UI-REPORTS): « Rapport de match (HTML interactif) », « Rapport PDF (impression) », « Fiche joueur » and « Exporter la fiche joueur », disabled with the reason when no report can be built; files `VolleyLive_Report_<date>_<us>_vs_<them>.html` and `VolleyLive_Player_<date>_<number>_<name>.html` (characters A–Z a–z 0–9 _ -, at most 120). The prompt at the end of capture moves to UI-REPORTS-GENERATION-NEXT-03. | UI-REPORTS |
 | `UI-REPORTS-GENERATION-24` | Errors are visible in the dialog (`#matchReportStatus`): no action, unreadable document, failed invariant, generation unavailable; nothing partial is delivered. The generation log moves to UI-REPORTS-GENERATION-NEXT-03. | Fail visible |
@@ -135,3 +135,4 @@ the end-of-set leads `summary.sug*`, actions `action.*`.
 | 1.0 | — | Working spec `TO_DO/Match_Report_Generation.md`. |
 | 1.1 | 2026-11-29 | Rewritten on the spec template as `UI-REPORTS-GENERATION`; acceptance criteria 1–15 become requirements `-01` to `-27`. |
 | 1.2 | 2026-11-29 | Phase 1 implemented; moved to `docs/specs/` as Current. Decisions: content defined here (the « End-of-Match Report » companion spec does not exist); PDF by Method A; model fields instead of generic block types; the dedicated PDF engine, bookmarks, fonts and metadata, worker, generation log, progress and the end-of-capture prompt move to UI-REPORTS-GENERATION-NEXT. Open questions answered: Method A first (1), bookmarks later (2), tagged PDF later (3), on the device (4), app language (5), downloaded only (6), Coach View formula and sample 5 (7), current registry on re-generation (8). |
+| 1.3 | 2026-12-05 | `-21`: « Exporter la fiche » of the player sheet, with the custom tiers note (`VolleyReportBuild.html` option `note`). |

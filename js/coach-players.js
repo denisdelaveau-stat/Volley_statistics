@@ -10,8 +10,6 @@
     esc = P.esc,
     teamPlayers = P.teamPlayers,
     currentState = P.currentState,
-    selectedRallies = P.selectedRallies,
-    selectedEvents = P.selectedEvents,
     periodButtons = P.periodButtons,
     footer = P.footer,
     auditBadge = P.auditBadge,
@@ -28,75 +26,16 @@
       return x != null;
     });
   }
-  function playerStats(p, events, rallies) {
-    var pe = events.filter(function (e) {
-        return String(e.player) === String(p.number);
-      }),
-      att = pe.filter(function (e) {
-        return e.action === 'attack';
-      }),
-      rec = pe.filter(function (e) {
-        return e.action === 'reception';
-      }),
-      srv = pe.filter(function (e) {
-        return e.action === 'service';
-      }),
-      blk = pe.filter(function (e) {
-        return e.action === 'block';
-      }),
-      pts = pe.filter(function (e) {
-        return e.result === 'point';
-      }).length,
-      err = pe.filter(function (e) {
-        return e.result === 'error';
-      }).length;
-    var rallyCount = rallies.filter(function (r) {
-      return r.actions.some(function (e) {
-        return String(e.player) === String(p.number);
-      });
-    }).length;
-    return {
-      player: p,
-      events: pe,
-      attempts: pe.length,
-      points: pts,
-      errors: err,
-      delta: pts - err,
-      att: {
-        d: att.length,
-        k: att.filter(function (e) {
-          return e.result === 'point';
-        }).length,
-        e: att.filter(function (e) {
-          return e.result === 'error';
-        }).length,
-      },
-      rec: {
-        d: rec.length,
-        p: rec.filter(function (e) {
-          return e.result !== 'error';
-        }).length,
-        e: rec.filter(function (e) {
-          return e.result === 'error';
-        }).length,
-      },
-      srv: {
-        d: srv.length,
-        a: srv.filter(function (e) {
-          return e.result === 'point';
-        }).length,
-        e: srv.filter(function (e) {
-          return e.result === 'error';
-        }).length,
-      },
-      blk: {
-        d: blk.length,
-        p: blk.filter(function (e) {
-          return e.result === 'point';
-        }).length,
-      },
-      rallies: rallyCount,
-    };
+  // Figures of a player for the period of the page (set in progress, match, last 10 rallies): the player model, the
+  // same as LIVE COURT and the player sheet (UI-PLAYER-CARD-04, -89). Delta = points − errors (DOM-STATS-11).
+  function scope() {
+    if (C.period === 'match') return { kind: 'match' };
+    if (C.period === 'last10') return { kind: 'last10' };
+    return { kind: 'set', set: +C.data.match.currentSet || 1 };
+  }
+  function playerStats(p) {
+    var s = window.VolleyPlayer.stats(C.data, p.number, scope());
+    return { player: p, stats: s, points: s.points, errors: s.errors, delta: s.delta, attempts: s.actions };
   }
   function filteredPlayers() {
     var m = C.data.match,
@@ -112,15 +51,12 @@
       });
     return r;
   }
+  // Ranked by delta, then points, then jersey number (UI-PLAYER-CARD-52).
   function allPlayerStats() {
-    var rr = selectedRallies(),
-      ev = selectedEvents();
     return filteredPlayers()
-      .map(function (p) {
-        return playerStats(p, ev, rr);
-      })
+      .map(playerStats)
       .sort(function (a, b) {
-        return b.delta - a.delta || b.attempts - a.attempts || +a.player.number - +b.player.number;
+        return b.delta - a.delta || b.points - a.points || +a.player.number - +b.player.number;
       });
   }
   function renderPlayers() {
@@ -180,42 +116,35 @@
       esc(t(list.length > 1 ? 'coach.shownMany' : 'coach.shownOne', { n: list.length })) +
       '</span></div>' +
       (demoOnly() && C.playerScope === 'court' ? auditBadge('FILTRE DE DÉMONSTRATION') : '') +
-      '<table class="players-table" data-open-list="' +
-      esc(
-        list
-          .map(function (x) {
-            return x.player.number;
-          })
-          .join(',')
-      ) +
-      '"><thead><tr><th class="rank">#</th><th>' +
-      esc(t('coach.player')) +
-      '</th><th>' +
-      esc(t('coach.position')) +
-      '</th><th style="text-align:right">Delta</th></tr></thead><tbody>' +
-      list
-        .map(function (x, i) {
-          return (
-            '<tr data-open-player="' +
-            esc(x.player.number) +
-            '" data-open-origin="players" tabindex="0" aria-label="' +
-            esc(t('player.openSheetOf', { name: '#' + x.player.number + ' ' + (x.player.name || '') })) +
-            '"><td class="rank">' +
-            (i + 1) +
-            '</td><td class="player-name">' +
-            esc(x.player.name || t('coach.player')) +
-            ' <span class="coach-muted">#' +
-            x.player.number +
-            '</span></td><td>' +
-            esc(ROLE_SHORT[x.player.position] || '—') +
-            '</td><td class="metric">' +
-            (x.delta > 0 ? '+' : '') +
-            x.delta +
-            '</td></tr>'
-          );
-        })
-        .join('') +
-      '</tbody></table><p class="coach-note">' +
+      window.VolleyPlayerUI.table({
+        preset: 'ranking',
+        className: 'players-table',
+        label: t('coach.rankingCaption'),
+        columns: [
+          { label: '#', cls: 'rank' },
+          { label: t('coach.player') },
+          { label: t('coach.position') },
+          { label: 'Delta', cls: 'metric' },
+        ],
+        rows: list.map(function (x, i) {
+          return {
+            player: x.player,
+            open: { origin: 'players' },
+            cells: [
+              String(i + 1),
+              window.VolleyPlayerUI.chip(x.player, { size: 'xs' }) +
+                ' <span class="player-name">' +
+                esc(x.player.name || t('coach.player')) +
+                ' <span class="coach-muted">#' +
+                esc(x.player.number) +
+                '</span></span>',
+              esc(ROLE_SHORT[x.player.position] || '—'),
+              (x.delta > 0 ? '+' : '') + x.delta,
+            ],
+          };
+        }),
+      }) +
+      '<p class="coach-note">' +
       esc(t('coach.rankingNote')) +
       '</p></section>';
     h += '</div>';
