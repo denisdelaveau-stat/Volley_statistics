@@ -105,7 +105,6 @@
     blockImpact: 'block',
     setQuality: 'set',
     attackOnSets: 'attack-on-sets',
-    receptionStability: 'stability',
     attackInvolvement: 'involvement',
     defensiveInvolvement: 'workload',
   };
@@ -129,7 +128,6 @@
   function valueText(m) {
     if (!m || m.value == null) return 'NA';
     if (m.metricId === 'blockImpact') return m.value.toFixed(2) + t('player.unit.perSet');
-    if (m.metricId === 'receptionStability') return (m.value / 100).toFixed(2);
     var v = round(m.value);
     return (m.signed && v > 0 ? '+' : '') + v + ' %';
   }
@@ -200,7 +198,8 @@
         '</span>'
       );
     });
-    while (cells.length < 5) cells.unshift('<span class="na" title="' + esc(t('coach.live.noAction')) + '">–</span>');
+    // Only the results recorded, no grey filler (product owner, 2026-12-06): with 3 results, 3 marks; the low sample
+    // is the red « ! » of the counts line above (-122).
     return (
       '<div class="focus-last-five" role="img" aria-label="' +
       esc(t('coach.live.lastFiveLabel')) +

@@ -205,7 +205,7 @@
    ]
   },
   "k3": {
-   "cls": "pc-tile pc-tile-k3 focus-stability status-neutral curve-neutral",
+   "cls": "pc-tile pc-tile-k3 focus-workload status-neutral curve-neutral",
    "size": [
     420,
     44
@@ -811,7 +811,7 @@
    ]
   },
   "k3": {
-   "cls": "pc-tile pc-tile-k3 focus-stability status-neutral curve-neutral",
+   "cls": "pc-tile pc-tile-k3 focus-workload status-neutral curve-neutral",
    "size": [
     420,
     44

@@ -688,3 +688,10 @@ button.pc-chip:focus-visible {
   text-overflow: clip;
   -webkit-box-orient: vertical;
 }
+/* The row of the latest results keeps its height when there is no result yet, so the tiles stay aligned. */
+.pc-tile .focus-last-five {
+  min-height: 25px;
+}
+.pc-tile-k2 .focus-last-five {
+  min-height: 20px;
+}

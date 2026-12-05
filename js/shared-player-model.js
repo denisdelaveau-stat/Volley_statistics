@@ -41,7 +41,6 @@
     blockImpact: { kind: 'PERFORMANCE', unit: '/set', skill: 'block' },
     setQuality: { kind: 'PERFORMANCE', unit: '%', skill: 'set' },
     attackOnSets: { kind: 'PERFORMANCE', unit: '%', skill: 'set', signed: true },
-    receptionStability: { kind: 'PERFORMANCE', unit: '%', skill: 'reception' },
     attackInvolvement: { kind: 'WORKLOAD', unit: '%', skill: 'attack' },
     defensiveInvolvement: { kind: 'WORKLOAD', unit: '%', skill: 'defense' },
   };
@@ -52,7 +51,7 @@
     OH: {
       K1: ['attackEfficiency', 'receptionQuality', 'defenceQuality'],
       K2: ['serveEffectiveness', 'blockImpact', 'attackInvolvement'],
-      K3: ['receptionStability', 'defensiveInvolvement'],
+      K3: ['defensiveInvolvement'],
       locked: 'attackEfficiency',
     },
     OPP: {
@@ -75,14 +74,13 @@
     },
     L: {
       K1: ['receptionQuality', 'defenceQuality'],
-      K2: ['receptionStability', 'defensiveInvolvement'],
+      K2: ['defensiveInvolvement'],
       K3: ['serveEffectiveness'],
       locked: 'receptionQuality',
     },
   };
   var TIER_NAMES = ['K1', 'K2', 'K3'];
   var SET_NEUTRAL_WEIGHT = 0.5; // setQuality: (✓ + 0.5 × O) / eligible sets (UI-COACH-COMPARE-21)
-  var STABILITY_SD_MAX = 1.5; // receptionStability: 1 − SD / 1.5 on the 0–3 grades (UI-COACH-COMPARE-23)
 
   // ------------------------------------------------------------------ small helpers
   function cfg() {
@@ -486,18 +484,6 @@
     });
     return { mine: mine, team: team, value: pct(mine, team) };
   }
-  function stdDev(values) {
-    if (!values.length) return null;
-    var mean =
-      values.reduce(function (a, b) {
-        return a + b;
-      }, 0) / values.length;
-    return Math.sqrt(
-      values.reduce(function (a, v) {
-        return a + (v - mean) * (v - mean);
-      }, 0) / values.length
-    );
-  }
 
   // One indicator of the catalogue: { metricId, kind, unit, value, status, sample, counts, trend, lastFive, curve,
   // offered, reason }. A value that is not available is null with a reason, never 0 (-19).
@@ -566,9 +552,6 @@
       out.sample = sampleOf(ca.n, thresholds().sample);
       out.value = ca.n ? ((ca.ok - ca.x) * 100) / ca.n : null;
       out.trend = skillTrend(source, 'attack', after);
-    } else if (metricId === 'receptionStability') {
-      var sd = stdDev(events.map(receptionGrade));
-      out.value = sd == null ? null : Math.max(0, 1 - sd / STABILITY_SD_MAX) * 100;
     } else if (metricId === 'attackInvolvement') {
       var sa = share(ctx.rallies, number, source, function (e) {
         return e.action === 'attack';
