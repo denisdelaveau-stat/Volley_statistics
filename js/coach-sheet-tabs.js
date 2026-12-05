@@ -21,6 +21,12 @@
   C.sheetRotation = null;
   C.sheetZoneMode = 'points'; // view of « Où il marque »: points, errors or in play
   var ATTACKERS = ['opp', 'oh', 'mb'];
+  // Legend of the chart (the player's impact, -142) and of the matrix row under it (UI-COACH-MATRIX-04).
+  var CURVE_KEY = {
+    point: 'player.impact.point',
+    fault: 'player.impact.fault',
+    attack: 'player.impact.attack',
+  };
   var STATE_KEY = {
     point: 'player.impact.point',
     fault: 'player.impact.fault',
@@ -85,15 +91,37 @@
         scores: [{ us: 0, opp: 0 }],
         rallyCount: rr.length,
         states: [null],
+        impact: [null],
         faded: [false],
       };
     rr.forEach(function (r, i) {
       m.gap.push((+r.scoreA || 0) - (+r.scoreB || 0));
       m.scores.push({ us: +r.scoreA || 0, opp: +r.scoreB || 0 });
       m.states.push((stats.rallies[i] || {}).state || 'off');
+      m.impact.push((stats.rallies[i] || {}).impact || null);
       m.faded.push(C.sheetScope === 'last10' && last10.indexOf(r) < 0);
     });
     return m;
+  }
+  // One legend line: its title, then the states present in the period (-144).
+  function legend(titleKey, order, present, keys, cls) {
+    var items = order.filter(function (s) {
+      return present[s];
+    });
+    if (!items.length) return '';
+    return (
+      '<ul class="sg-legend ' +
+      cls +
+      '"><li class="sg-legend-title">' +
+      esc(t(titleKey)) +
+      '</li>' +
+      items
+        .map(function (s) {
+          return '<li><i class="sg-key s-' + s + '" aria-hidden="true"></i>' + esc(t(keys[s])) + '</li>';
+        })
+        .join('') +
+      '</ul>'
+    );
   }
   function cursorList(models) {
     var list = [];
@@ -110,12 +138,16 @@
       }),
       list = cursorList(models),
       stacked = models.length > 1,
-      present = {};
+      present = {},
+      curve = {};
     P.sheetImpact = { models: models, list: list, number: p.number };
     if (C.sheetCursor == null || C.sheetCursor >= list.length) C.sheetCursor = list.length - 1;
     models.forEach(function (m) {
       m.states.forEach(function (s) {
         if (STATE_KEY[s]) present[s] = true;
+      });
+      m.impact.forEach(function (s) {
+        if (CURVE_KEY[s]) curve[s] = true;
       });
     });
     var h =
@@ -140,7 +172,7 @@
           mode: 'player',
           className: 'ss-chart sg-chart' + (stacked ? ' stacked' : ''),
           height: stacked ? 140 : 214,
-          states: m.states,
+          states: m.impact,
           faded: m.faded,
           label: t('player.impact.chartLabel', { set: m.set, number: p.number }),
           cursor: { line: 'data-sg-cursor-line="' + c + '"', dot: 'data-sg-cursor-dot="' + c + '"' },
@@ -153,16 +185,8 @@
         '</div>';
     });
     h +=
-      '<ul class="sg-legend">' +
-      ['point', 'fault', 'touch', 'idle']
-        .filter(function (s) {
-          return present[s];
-        })
-        .map(function (s) {
-          return '<li><i class="sg-key s-' + s + '" aria-hidden="true"></i>' + esc(t(STATE_KEY[s])) + '</li>';
-        })
-        .join('') +
-      '</ul>' +
+      legend('player.impact.legendCurve', ['point', 'fault', 'attack'], curve, CURVE_KEY, 'sg-legend-curve') +
+      legend('player.impact.legendRow', ['point', 'fault', 'touch', 'idle'], present, STATE_KEY, 'sg-legend-row') +
       '<div class="sg-controls"><button type="button" data-sheet-cursor="-1" aria-label="' +
       esc(t('player.impact.prev')) +
       '">‹</button><input type="range" min="0" max="' +

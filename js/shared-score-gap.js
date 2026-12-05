@@ -225,7 +225,7 @@
 
   // Mode « player »: one neutral area, a white curve, and the player's state over each of his rallies (-141 to -143).
   // states[i] (1 … n) = 'point' | 'fault' | 'touch' | other (nothing drawn); faded[i] = true draws it faded (-145).
-  var SHAPE = { point: 'disc', fault: 'cross', touch: 'ring' };
+  var SHAPE = { point: 'disc', fault: 'cross', touch: 'ring', attack: 'ring' };
   function player(model, options, g, H) {
     var states = options.states || [],
       faded = options.faded || [],
@@ -249,7 +249,8 @@
       var s = states[i];
       if (!SHAPE[s]) continue;
       var last = runs[runs.length - 1];
-      if (last && last.state === s && s !== 'touch' && last.end === i - 1 && !!last.faded === !!faded[i]) last.end = i;
+      if (last && last.state === s && SHAPE[s] !== 'ring' && last.end === i - 1 && !!last.faded === !!faded[i])
+        last.end = i;
       else runs.push({ state: s, start: i, end: i, faded: !!faded[i] });
     }
     runs.forEach(function (run) {
@@ -293,7 +294,7 @@
         shape +
         '</g>';
       // Label of a green or red run: the change of the gap over it, above a green run, below a red one (-143).
-      if (run.state !== 'touch') {
+      if (SHAPE[run.state] !== 'ring') {
         var change = model.gap[run.end] - model.gap[run.start - 1],
           mx = (g.x(run.start - 1) + ex) / 2,
           my = Math.min(g.y(model.gap[run.start - 1]), ey),

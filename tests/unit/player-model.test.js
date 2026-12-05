@@ -481,3 +481,30 @@ test('« Où il marque »: the attack zone inferred from the zone at the start o
   assert.equal(mb.zones, null);
   assert.equal(mb.reasons.zones, 'NOT_FOR_POSITION');
 });
+
+test('« Impact »: blue only for an attack without finishing the point, nothing for a mere touch (-142)', () => {
+  const roster = [{ number: 1, name: 'OH', position: 'oh' }];
+  const s = V.stats(
+    source(roster, [
+      [act(1, 'attack', 'point')],
+      [act(1, 'attack', 'error')],
+      [act(1, 'attack', 'continue')],
+      [act(1, 'reception', 'continue'), act(1, 'attack', 'continue'), act('A', 'block', 'point')],
+      [act(1, 'reception', 'continue')],
+      [act(1, 'defense', 'point')],
+    ]),
+    1,
+    { kind: 'match' }
+  );
+  assert.deepEqual(
+    plain(s.rallies).map((r) => [r.state, r.impact]),
+    [
+      ['point', 'point'],
+      ['fault', 'fault'],
+      ['touch', 'attack'],
+      ['touch', 'attack'],
+      ['touch', null],
+      ['touch', null],
+    ]
+  );
+});
