@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-LIVE` |
 | Status | Current |
-| Version | 1.3 |
+| Version | 1.4 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-01 |
+| Last review | 2026-12-06 |
 | Source of truth | `js/coach-live.js`, `coach-live-config.js` (`window.VolleyCoachConfig`), `coach.css` |
 | Related specs | DOM-THRESHOLDS, UI-COACH (shell), UI-COACH-PLAYERS (entry to PLAYER FOCUS), DOM-STATS-09 to -14 (statuses), DOM-ROTATION, SYS-I18N-08 (terms kept in English) |
 
@@ -33,8 +33,8 @@ player; PLAYER FOCUS details one player skill by skill.
 |---|---|---|
 | `UI-COACH-LIVE-01` | The Coach View targets iPad, portrait and landscape. LIVE COURT fills the screen height without scrolling (the court and its six cards, the 12 last rallies); PLAYER FOCUS shows its K1 section without scrolling and may scroll below it (UI-PLAYER-CARD-61); every button is at least 44 px. Only a phone held in portrait (width below 700 px) shows « Tournez l’appareil », « LIVE COURT est optimisé pour le mode paysage. » and « Retour à Vue coach »; turning the device renders the view at once. | SYS-DESIGN-04, -05; product decision (coach = iPad) |
 | `UI-COACH-LIVE-02` | The header shows « VolleyLive Insight », a « VUE COACH » button (« > JOUEUR » in PLAYER FOCUS), HOME and AWAY scores with « Set n » and set dots, the rotation, the phase (RÉCEPTION / SERVICE) and, on LIVE COURT, SO and BP rates (unsigned, as in the overview). | Product |
-| `UI-COACH-LIVE-03` | « SUR LE TERRAIN » shows the six players on court (libero included) in zones 4 3 2 / 5 6 1 under the « FILET », each card with number, name, role chip, trend arrow, PTS, ERR and EFF (« ≈ » when derived), and the status legend « ● Bon ● À surveiller ● Difficulté ». | DOM-ROTATION-06, DOM-STATS |
-| `UI-COACH-LIVE-04` | A card not in good status shows an alert strip: « n erreurs d’affilée », « n erreurs de passe », « Réception instable », « Efficacité attaque n% », « 2 erreurs de service », or the status name. | DOM-STATS-14 |
+| `UI-COACH-LIVE-03` | « SUR LE TERRAIN » shows the six players on court (libero included) in zones 4 3 2 / 5 6 1 under the « FILET », each card of the same size (230 × 159 px from 1133 px of screen, 183 × 159 below) with the role chip before the number, the name, the trend arrow, PTS, ERR and EFF (« ≈ » when derived), and under them, on one line in small, the other key indicators of the player's position (K1 of UI-PLAYER-CARD-106 without the one of EFF); and the status legend « ● Bon ● À surveiller ● Difficulté ». | DOM-ROTATION-06, DOM-STATS; product decision of 2026-12-06 |
+| `UI-COACH-LIVE-04` | Changed on 2026-12-06 (product owner): a card not in good status shows no alert text; its border takes the status colour (orange « À surveiller », red « Difficulté ») and the indicator the problem is about (the one of the alert of DOM-STATS-14, else the main indicator: EFF or an indicator of the line) is written in the same colour. | DOM-STATS-14; product decision |
 | `UI-COACH-LIVE-05` | « 12 DERNIERS RALLYES » shows the last rallies of the set (W / L, rally number, the latest marked « Actuel »). | Product |
 | `UI-COACH-LIVE-06` | The note reminds that the Bon / À surveiller / Difficulté thresholds are configurable (`coach-live-config.js`) and to be validated with the coach. | Transparency |
 | `UI-COACH-LIVE-07` | Tapping a card opens PLAYER FOCUS for that player; the sheet also opens from « Joueurs », the Rallye Matrix, the Synthèse, the court of « Vue coach » and « Équipe », and the players named in Alertes (UI-PLAYER-CARD-70 to -75). | Product; UI-PLAYER-CARD |
@@ -98,3 +98,4 @@ colour only. Texts: `coach.live.*` keys.
 | 1.1 | 2026-11-28 | PLAYER FOCUS values coloured by status, signed efficiencies, trend colour by direction (-10); the full-screen header fits iPhone landscape. |
 | 1.2 | 2026-11-28 | Coach View targets iPad: LIVE COURT and PLAYER FOCUS fit the screen in portrait and landscape with 44 px buttons; the rotate screen only on phones held in portrait and re-rendered on rotation; SO/BP unsigned (-01, -02). |
 | 1.3 | 2026-12-01 | PLAYER FOCUS (REQ6): values coloured by position with the NAIA MEN — DEFAULT preset (DOM-THRESHOLDS) and their raw counts line (`-10`); curve coloured by value, no black area on Safari (`-13`); trend per skill (`-14`); « neutre » blue and point green for every skill (`-15`); status card, pill and alert in the status colour, « Bon » green only with enough sample (`-16`); attack status by position (`-17`). |
+| 1.4 | 2026-12-06 | LIVE COURT card: role chip before the number, the key indicators of the position on one line, no alert text (the border and the indicator in cause take the status colour), the same size for every card (`-03`, `-04`, UI-PLAYER-CARD 1.6). |

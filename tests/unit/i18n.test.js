@@ -20,6 +20,7 @@ const DYNAMIC_PREFIXES = [
   'player.roleShort.',
   'player.roleLong.',
   'player.metric.',
+  'player.metricShort.',
   'player.counts.',
   'player.tab.',
   'player.attack.pressure.',

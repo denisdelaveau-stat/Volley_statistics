@@ -120,9 +120,17 @@ def test_good_watch_difficulty_and_alert_strips(browser):
     assert "status-good" in (page.locator('[data-live-player="3"]').get_attribute("class") or "")
     assert "status-watch" in (page.locator('[data-live-player="5"]').get_attribute("class") or "")
     assert "status-difficulty" in (page.locator('[data-live-player="7"]').get_attribute("class") or "")
-    assert page.locator('[data-live-player="3"] .live-alert-strip').count() == 0
-    assert "Attack efficiency" in page.locator('[data-live-player="5"] .live-alert-strip').inner_text()
-    assert "3 errors in a row" in page.locator('[data-live-player="7"] .live-alert-strip').inner_text()
+    # No alert text on the card (product owner, 2026-12-06): a problem colours the border (status) and the indicator
+    # it is about — here the attack efficiency (EFF) of #5 in orange and of #7 (3 errors in a row) in red.
+    assert page.locator(".live-alert-strip").count() == 0
+    assert page.locator('[data-live-player="3"] .pc-cause').count() == 0
+    assert "tone-watch" in page.locator('[data-live-player="5"] .live-mini .pc-cause').get_attribute("class")
+    assert "tone-difficulty" in page.locator('[data-live-player="7"] .live-mini .pc-cause').get_attribute("class")
+    # The role chip is before the number, and every card has the same size whatever its status.
+    first = page.locator('[data-live-player="5"] .live-card-id > *').evaluate_all("x => x.map(e => e.className)")
+    assert first[0].startswith("live-role") and first[1] == "live-number"
+    sizes = page.locator(".live-player-card").evaluate_all("x => x.map(e => [e.offsetWidth, e.offsetHeight])")
+    assert len({tuple(x) for x in sizes}) == 1, sizes
     assert not errors
     page.close()
 

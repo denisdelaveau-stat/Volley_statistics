@@ -666,8 +666,25 @@
     )
       alert = { code: 'serveErrors2' };
     // « Bon » is shown green only with enough actions of the main skill (DOM-THRESHOLDS sample, -38).
-    var enough = mainEvents.length > ((thresholds().sample || {}).insufficientMaximum || 4);
+    var enough = mainEvents.length > ((thresholds().sample || {}).insufficientMaximum || 4),
+      // The indicator a problem is about (product owner, 2026-12-06): the indicator of the alert, else the main
+      // indicator of the player; null when the status is good. The card colours it in the status colour.
+      ALERT_METRIC = {
+        attackEff: 'attackEfficiency',
+        receptionUnstable: 'receptionQuality',
+        settingErrors: 'setQuality',
+        serveErrors2: 'serveEffectiveness',
+      },
+      MAIN_METRIC = {
+        attack: 'attackEfficiency',
+        set: 'setQuality',
+        reception: 'receptionQuality',
+        defense: 'defenceQuality',
+      },
+      cause = status === 'good' ? null : (alert && ALERT_METRIC[alert.code]) || MAIN_METRIC[main] || null;
     return {
+      mainMetric: MAIN_METRIC[main] || null,
+      causeMetric: cause,
       status: status,
       shownStatus: status === 'good' && !enough ? 'neutral' : status,
       trend: trend,
@@ -979,6 +996,8 @@
         rollingEff: st.rollingEff,
         errorStreak: st.errorStreak,
         alert: st.alert,
+        mainMetric: st.mainMetric,
+        causeMetric: st.causeMetric,
         rallyCount: count(part.rallies, function (r) {
           return (r.actions || []).some(function (e) {
             return same(e.player, number);

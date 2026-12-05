@@ -619,3 +619,58 @@ button.pc-chip:focus-visible {
 .pc-tile .focus-last-five .na {
   font-size: 13px;
 }
+
+/* ------------------------------------------------------------------ LIVE COURT card (product owner, 2026-12-06)
+   The role chip before the number; PTS | ERR | EFF, then the other key indicators of the position on one line, in
+   small; no alert text: a problem colours the border (status) and the indicator it is about (orange or red). Every
+   card has the same size: a fixed width (230 px from 1133 px of screen, 183 px below, UI-PLAYER-CARD-34) and
+   every line always there. */
+.live-court-grid > .live-player-card {
+  width: 230px;
+  max-width: 100%;
+}
+@media (max-width: 1132px) {
+  .live-court-grid > .live-player-card {
+    width: 183px;
+  }
+}
+.live-card-id {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 26px;
+  padding-right: 46px;
+}
+.live-card-id .live-number {
+  display: inline;
+}
+.live-card-main > b {
+  margin-top: 6px;
+}
+.pc-mini-indicators {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  min-height: 18px;
+  margin-top: 6px;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.pc-mini i {
+  margin-right: 4px;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+}
+.pc-cause.tone-watch,
+.pc-cause.tone-watch i {
+  color: var(--live-watch, #ffc433);
+}
+.pc-cause.tone-difficulty,
+.pc-cause.tone-difficulty i {
+  color: var(--live-bad, #ff415c);
+}
