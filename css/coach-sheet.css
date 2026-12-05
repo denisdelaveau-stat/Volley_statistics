@@ -523,21 +523,10 @@ path.sg-end {
 .sheet-tab-match .num {
   text-align: right;
 }
-.sheet-match-subs ul,
-.sheet-match-actions ol {
+.sheet-match-subs ul {
   margin: 0;
   padding-left: 20px;
   font-size: 14px;
-}
-.sheet-match-actions li {
-  display: flex;
-  gap: 12px;
-  min-height: 28px;
-  align-items: center;
-}
-.sheet-match-actions li span {
-  min-width: 120px;
-  color: var(--cv-muted, #9cc2dd);
 }
 
 /* « Où il marque » (-153): a flat half-court 4 – 3 – 2 / 5 – 6 – 1 under the net; each zone shaded on a neutral ramp

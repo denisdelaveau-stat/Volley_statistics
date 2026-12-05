@@ -594,7 +594,6 @@ window.VolleyI18nMessages.fr = {
   'player.match.subIn': 'Entré pour {other} · set {set}',
   'player.match.subOut': 'Sorti, remplacé par {other} · set {set}',
   'player.match.noSubstitution': 'Aucun remplacement',
-  'player.match.actions': 'Actions ({n})',
   'player.back': '← Retour',
   'player.openSheet': 'Ouvrir la fiche',
   'player.openSheetOf': 'Ouvrir la fiche de {name}',

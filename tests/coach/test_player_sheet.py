@@ -375,7 +375,8 @@ def test_match_tab_sets_substitutions_and_actions(browser):
         assert rows.nth(i).locator("td").all_inner_texts() == [str(x["actions"]), str(x["points"]), str(x["errors"])]
     assert played
     assert "Out, replaced by #6 · set 2" in panel.locator(".sheet-match-subs").inner_text()
-    assert panel.locator(".sheet-match-actions li").count() == model["actions"]
+    # No list of the player's actions (product owner, 2026-12-06).
+    assert panel.locator(".sheet-match-actions").count() == 0
     assert errors == []
     page.close()
 

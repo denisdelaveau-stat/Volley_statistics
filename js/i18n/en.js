@@ -591,7 +591,6 @@ window.VolleyI18nMessages.en = {
   'player.match.subIn': 'In for {other} · set {set}',
   'player.match.subOut': 'Out, replaced by {other} · set {set}',
   'player.match.noSubstitution': 'No substitution',
-  'player.match.actions': 'Actions ({n})',
   'player.back': '← Back',
   'player.openSheet': 'Open the sheet',
   'player.openSheetOf': 'Open the sheet of {name}',
