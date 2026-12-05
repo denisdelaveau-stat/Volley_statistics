@@ -328,8 +328,21 @@ def test_impact_tab_chart_overlay_cells_and_cursor(browser):
     width = panel.locator(".sg-run-line").first.evaluate("e => parseFloat(getComputedStyle(e).strokeWidth)")
     assert width >= 6
     assert panel.locator(".sg-area").count() == 1 and panel.locator(".ss-area-up, .ss-band").count() == 0
-    legend = panel.locator(".sg-legend li").all_inner_texts()
-    assert legend and all(x in ("Scored", "Fault", "Touched the ball", "On court, no touch") for x in legend)
+    # The curve shows his points, his faults and his attacks without finishing the point (blue), never a mere touch
+    # (product owner, 2026-12-06); the matrix row keeps the states of the Rallye Matrix. Two legends.
+    impact = page.evaluate(
+        "window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 15, {kind: 'set', set: 1}).rallies.map(r => r.impact)"
+    )
+    runs = panel.locator(".sg-run").evaluate_all(
+        "x => x.map(g => [g.getAttribute('class').split(' ')[1].slice(2), +g.dataset.runStart, +g.dataset.runEnd])"
+    )
+    assert runs and all(all(impact[i - 1] == state for i in range(a, b + 1)) for state, a, b in runs), runs
+    assert "attack" in {r[0] for r in runs}
+    assert not any(state == "touch" for state, _, _ in runs)
+    curve = panel.locator(".sg-legend-curve li").all_inner_texts()
+    assert curve[0] == "Curve:" and set(curve[1:]) <= {"Scored", "Fault", "Attacked without finishing"}
+    row = panel.locator(".sg-legend-row li").all_inner_texts()
+    assert row[0] == "Matrix row:" and set(row[1:]) <= {"Scored", "Fault", "Touched the ball", "On court, no touch"}
     detail = panel.locator("[data-sheet-detail]")
     assert detail.get_attribute("aria-live") == "polite"
     last = detail.inner_text()

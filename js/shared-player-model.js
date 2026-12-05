@@ -700,6 +700,18 @@
       return 'fault';
     return 'touch';
   }
+  // State of the player in a rally on the chart « Impact » (UI-PLAYER-CARD-142, product owner 2026-12-06): point and
+  // fault as in the matrix; « attack » when he attacked without finishing the point (an attack « continue », blocked
+  // included); nothing for a rally where he only received, defended or set.
+  function impactState(source, r, number) {
+    var state = rallyState(source, r, number);
+    if (state === 'point' || state === 'fault') return state;
+    return (r.actions || []).some(function (e) {
+      return own(e) && same(e.player, number) && e.action === 'attack' && outcome(e) === 'neutral';
+    })
+      ? 'attack'
+      : null;
+  }
   function perSet(source, number) {
     var sets = {};
     allEvents(source).forEach(function (e) {
@@ -976,6 +988,7 @@
             scoreB: +r.scoreB || 0,
             winner: r.winner || null,
             state: rallyState(source, r, number),
+            impact: impactState(source, r, number),
           };
         }),
         lastAttacks: attackList.slice(-5).map(function (a) {

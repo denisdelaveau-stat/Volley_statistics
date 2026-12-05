@@ -336,8 +336,10 @@ html[data-tone='light'] .at-tokens li:not(.inplay):not(.none) {
 .sg-key.s-fault {
   --sg: #ef4b50;
 }
+.sg-run.s-attack,
 .sg-cell.s-touch,
-.sg-key.s-touch {
+.sg-key.s-touch,
+.sg-key.s-attack {
   --sg: #3b82f6;
 }
 .sg-cell.s-idle,
@@ -357,6 +359,8 @@ html[data-tone='light'] .sg-key.s-fault {
   --sg: #d32f2f;
 }
 html[data-tone='light'] .sg-run.s-touch,
+html[data-tone='light'] .sg-run.s-attack,
+html[data-tone='light'] .sg-key.s-attack,
 html[data-tone='light'] .sg-cell.s-touch,
 html[data-tone='light'] .sg-key.s-touch {
   --sg: #1f5fc4;
@@ -632,4 +636,8 @@ path.sg-end {
 }
 .pc-zone-court .pc-zone.has b {
   color: rgb(var(--pc-zone));
+}
+
+.sg-legend-title {
+  color: var(--cv-muted, #9cc2dd);
 }
