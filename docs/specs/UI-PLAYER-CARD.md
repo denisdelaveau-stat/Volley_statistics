@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` |
 | Status | Current |
-| Version | 1.4 |
+| Version | 1.5 |
 | Applies to | VolleyLive v1.28.0, build 246 and later |
 | Last review | 2026-12-06 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer`: model, catalogue, tiers), `js/shared-player-ui.js` (`VolleyPlayerUI`: role vocabulary, chip, card, counter strip, indicator tile, table, attack panels), `js/shared-score-gap.js` (`VolleyScoreGap`), `css/player-card.css` (role palette, blocks), `js/coach-sheet.js`, `js/coach-sheet-tabs.js` and `css/coach-sheet.css` (the player sheet), `settings.js` (tiers setting). Baseline measured on v1.28.0 build 226 (inventory `docs/VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). |
@@ -355,7 +355,8 @@ K2 or K3 already shows is not repeated in a tab. Mock-ups: `UI-PLAYER-CARD_mocku
 | `UI-PLAYER-CARD-157` | « 5 dernières attaques » keeps the labelled tokens of `UI-COACH-OPP-14` (POINT green, FAUTE red, BLOQUÉ yellow, EN JEU grey), oldest to newest, on one line. | UI-COACH-OPP-14; SYS-DESIGN-08 |
 | `UI-PLAYER-CARD-158` | The page « Part & efficacité », its home card (`-76`) and the spec `UI-COACH-OPP` are retired when the sheet ships; `VolleyAttackShare.build` (`js/coach-attack-model.js`) stays as the source of the rotation, phase and set rows. | Decision D2 |
 | `UI-PLAYER-CARD-159` | The zone of an attack is inferred from the player's zone at the start of the rally (line-up of the rally, libero applied), for the attacks only (never the serves) and for an OH or an OPP: OPP zone 4 → 4, zone 2 or 3 → 2, zone 5, 6 or 1 → 1 (back-row attack); OH zone 3 or 4 → 4, zone 2 → 2, zone 5, 6 or 1 → 6 (pipe). `VolleyPlayer.stats(…).zones` gives, per zone, attempts, kills, errors, blocked, in play, net efficiency and sample, with `inferred: true` and the attacks of unknown zone (`unknown`); null for another position (reason `NOT_FOR_POSITION`). | Product decision of 2026-12-05 |
-| `UI-PLAYER-CARD-160` | A drop-down list of 44 px chooses the view of « Attaque par zone »: « Où il marque » (default: points, ✓, green), « Où il attaque en erreur » (errors and blocked attacks, ✕, red), « Où il attaque sans finir le point » (attacks in play, ○, blue); the choice is kept while the sheet is open and not stored. | Product decision of 2026-12-05 |
+| `UI-PLAYER-CARD-160` | Three buttons of 44 px choose the view of « Attaque par zone » (`aria-pressed`): « ✓ Marque » (default: where he scores, points, green), « ✕ Erreur » (where he attacks in error: errors and blocked attacks, red), « ○ Continue » (where he attacks without finishing the point: attacks in play, blue); the active button takes the colour of its view; the choice is kept while the sheet is open and not stored. Changed in 1.5: buttons instead of a drop-down list. | Product decisions of 2026-12-05 and 2026-12-06 |
+| `UI-PLAYER-CARD-161` | In « Impact par rotation », the net efficiency of each rotation is coloured on the attack limits of the player's position (NAIA MEN — DEFAULT, DOM-THRESHOLDS): green from the green limit, yellow from the orange limit, orange from 0 %, red below 0 % (`VolleyPlayer.efficiencyBand`), on its value, its bar and its left edge; a rotation under 3 attempts, or a position without a rule, stays grey. A legend gives the four bands with the limits of the position (« ≥ 30 % · 20–30 % · 0–20 % · < 0 % » for an OPP). | Product decision of 2026-12-06; DOM-THRESHOLDS |
 
 ## 5. States, errors and edge cases
 
@@ -606,7 +607,7 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | `UI-PLAYER-CARD-121` to `-124` | `tests/coach/test_live_court.py::test_player_focus_panels_show_value_colour_counts_curve_and_trend` (« ! » only, no sentence); `tests/shared/test_player_sizes.py::test_cards_and_sheet_sizes_on_the_ipads` |
 | `UI-PLAYER-CARD-125` to `-138` | Not implemented in 1.0: the Duel is built with UI-COACH-DUEL (draft), which reuses these blocks; manual check then |
 | `UI-PLAYER-CARD-139` to `-150` | `tests/coach/test_player_sheet.py::test_impact_tab_chart_overlay_cells_and_cursor`, `::test_tabs_follow_the_position_and_the_entry_point`; `tests/unit/player-model.test.js` « « Impact »: blue only for an attack without finishing the point, nothing for a mere touch (-142) »; `tests/unit/set-summary.test.js` « score, side-out, break point and direct errors match the fixtures » |
-| `UI-PLAYER-CARD-151` to `-157`, `-159`, `-160` | `tests/coach/test_player_sheet.py::test_attack_tab_values_rotations_and_panels`; `tests/unit/player-model.test.js` « « Où il marque »: the attack zone inferred from the zone at the start of the rally (OPP, OH; never the serves) », « « Attaque sous pression »: side-out attacks by the result of the reception, Point 2 / Continue 1 / Erreur 0 (-154) »; `tests/unit/attack-share.test.js` « overall share and efficiency of the reference state » |
+| `UI-PLAYER-CARD-151` to `-157`, `-159` to `-161` | `tests/coach/test_player_sheet.py::test_attack_tab_values_rotations_and_panels`; `tests/unit/player-model.test.js` « « Où il marque »: the attack zone inferred from the zone at the start of the rally (OPP, OH; never the serves) », « « Attaque sous pression »: side-out attacks by the result of the reception, Point 2 / Continue 1 / Erreur 0 (-154) », « « Impact par rotation »: four colours on the attack limits of the position, red below 0 % (-161) »; `tests/unit/attack-share.test.js` « overall share and efficiency of the reference state » |
 
 ## 10. History
 
@@ -632,3 +633,4 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | 1.2 | 2026-12-06 | Chart « Impact »: the blue overlay is an attack without finishing the point (« A attaqué sans conclure »), a mere touch adds nothing (`-142`); two legends, curve and matrix row (`-144`); O13 decided. |
 | 1.3 | 2026-12-06 | « Match »: the list of the player's actions is removed (`-65`). |
 | 1.4 | 2026-12-06 | « Attaque sous pression » activated: side-out attacks grouped by the result of the reception before them, graded Erreur 0 / Continue 1 / Point 2 until the capture records a grade (`-154`); « Attaque par zone »: zones never given by the rule greyed, nothing shown for a zone without attack (`-153`); `-156`, D11 and O12 updated. |
+| 1.5 | 2026-12-06 | « Attaque par zone »: three buttons « Marque », « Erreur », « Continue » instead of the drop-down list (`-160`); « Impact par rotation » in four colours on the attack limits of the position, red below 0 % (`-161`). |

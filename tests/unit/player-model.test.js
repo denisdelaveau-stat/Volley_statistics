@@ -533,3 +533,15 @@ test('« Attaque sous pression »: side-out attacks by the result of the recepti
   const none = source([{ number: 9, name: 'OPP', position: 'opp' }], [[act(9, 'attack', 'point')]]);
   assert.equal(V.stats(none, 9, { kind: 'match' }).pressure, null);
 });
+
+test('« Impact par rotation »: four colours on the attack limits of the position, red below 0 % (-161)', () => {
+  // OPP limits 30 / 20; OH 27.5 / 17.5.
+  assert.deepEqual(
+    [35, 30, 25, 20, 10, 0, -5].map((v) => V.efficiencyBand('opp', v)),
+    ['good', 'good', 'fair', 'fair', 'watch', 'watch', 'bad']
+  );
+  assert.equal(V.efficiencyBand('oh', 27.5), 'good');
+  assert.equal(V.efficiencyBand('oh', 17), 'watch');
+  assert.equal(V.efficiencyBand('libero', 50), null, 'no attack rule for a libero');
+  assert.equal(V.efficiencyBand('opp', null), null);
+});

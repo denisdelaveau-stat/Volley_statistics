@@ -530,19 +530,35 @@ path.sg-end {
   font-size: 12px;
   font-weight: 700;
 }
-/* The view of the zones: a drop-down list of 44 px (where he scores, where he attacks in error, without finishing). */
-.pc-zone-select select {
-  width: 100%;
+/* The three views of the zones: « Marque », « Erreur », « Continue », buttons of 44 px; the active one in its colour. */
+.pc-zone-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.pc-zone-mode {
+  --pc-zone: 34, 211, 154;
   min-height: 44px;
-  margin-bottom: 6px;
-  padding: 0 10px;
   border: 1px solid var(--cv-line, #1681b3);
   border-radius: 8px;
   background: var(--cv-surface, #07233f);
   color: var(--cv-text, #f5f9ff);
   font: inherit;
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 850;
+  cursor: pointer;
+}
+.pc-zone-mode.mode-errors {
+  --pc-zone: 239, 75, 80;
+}
+.pc-zone-mode.mode-inPlay {
+  --pc-zone: 59, 130, 246;
+}
+.pc-zone-mode.active {
+  border-color: rgb(var(--pc-zone));
+  background: rgba(var(--pc-zone), 0.22);
+  box-shadow: inset 0 -3px 0 rgb(var(--pc-zone));
 }
 .pc-visually-hidden {
   position: absolute;
@@ -701,4 +717,73 @@ path.sg-end {
   width: 14px;
   height: 12px;
   border-radius: 2px;
+}
+
+/* « Impact par rotation » (-161): the net efficiency of a rotation in four colours on the attack limits of the
+   position — green, yellow, orange, red below 0 % — on its value, its bar and its left edge; grey under 3 attempts. */
+.at-rot {
+  --band: transparent;
+  border-left: 4px solid var(--band);
+}
+.at-rot.band-good,
+.at-band-legend .band-good {
+  --band: #24ef9e;
+}
+.at-rot.band-fair,
+.at-band-legend .band-fair {
+  --band: #ffd43b;
+}
+.at-rot.band-watch,
+.at-band-legend .band-watch {
+  --band: #ff9f43;
+}
+.at-rot.band-bad,
+.at-band-legend .band-bad {
+  --band: #ff415c;
+}
+html[data-tone='light'] .at-rot.band-good,
+html[data-tone='light'] .at-band-legend .band-good {
+  --band: #0a8a5c;
+}
+html[data-tone='light'] .at-rot.band-fair,
+html[data-tone='light'] .at-band-legend .band-fair {
+  --band: #b98900;
+}
+html[data-tone='light'] .at-rot.band-watch,
+html[data-tone='light'] .at-band-legend .band-watch {
+  --band: #d9650b;
+}
+html[data-tone='light'] .at-rot.band-bad,
+html[data-tone='light'] .at-band-legend .band-bad {
+  --band: #d32f2f;
+}
+.at-rot:not(.band-none) .at-rot-value.eff {
+  color: var(--band);
+}
+.at-rot:not(.band-none) .at-track.eff i {
+  background: var(--band);
+}
+.at-band-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 8px 0 0;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 12px;
+  font-weight: 700;
+}
+.at-band-legend i {
+  display: block;
+  width: 14px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--band);
+}
+/* Under 3 attempts (or without a rule): no band, the value and its bar in grey, never green (-161). */
+.at-rot.band-none .at-rot-value.eff {
+  color: var(--cv-muted, #9cc2dd);
+}
+.at-rot.band-none .at-track.eff i {
+  background: var(--cv-muted, #9cc2dd);
 }

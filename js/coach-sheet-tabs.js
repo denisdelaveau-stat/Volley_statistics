@@ -327,7 +327,29 @@
     return +String(cur.rotation || '').replace(/\D/g, '') || null;
   }
   // « Impact par rotation » (UI-COACH-OPP-08, -09, -23): P1–P6, a tap shows the detail of the rotation.
-  function rotationTable(m) {
+  // A rotation row takes the colour of its band (-161): green, yellow, orange, red on the attack limits of the
+  // position; grey under 3 attempts.
+  function bandOf(p, x) {
+    if (x.small || x.efficiency == null) return 'none';
+    return V.efficiencyBand(p.position, x.efficiency * 100) || 'none';
+  }
+  function bandLegend(p) {
+    var rules = ((window.VolleyCoachConfig || {}).performanceThresholds || {}).attack || {},
+      r = rules[P.normalizedRole(p.position)];
+    if (!r) return '';
+    return (
+      '<p class="at-band-legend"><i class="band-good"></i>≥ ' +
+      r[0] +
+      ' %<i class="band-fair"></i>' +
+      r[1] +
+      '–' +
+      r[0] +
+      ' %<i class="band-watch"></i>0–' +
+      r[1] +
+      ' %<i class="band-bad"></i>&lt; 0 %</p>'
+    );
+  }
+  function rotationTable(m, p) {
     var A = window.VolleyAttackShare,
       curNo = liveRotation(),
       h =
@@ -349,7 +371,8 @@
         var live = x.rotation === curNo,
           open = C.sheetRotation === x.rotation;
         return (
-          '<button type="button" class="at-rot' +
+          '<button type="button" class="at-rot band-' +
+          bandOf(p, x) +
           (live ? ' live' : '') +
           (x.small ? ' small' : '') +
           (open ? ' open' : '') +
@@ -411,7 +434,7 @@
         '</div>';
     if (m.unknownRotation)
       h += '<p class="at-small-note">' + esc(t('attackShare.unknownRotation', { n: m.unknownRotation.team })) + '</p>';
-    return h + '<p class="at-small-note">' + esc(t('attackShare.tapRotation')) + '</p></section>';
+    return h + bandLegend(p) + '<p class="at-small-note">' + esc(t('attackShare.tapRotation')) + '</p></section>';
   }
   function splitRow(label, x) {
     var A = window.VolleyAttackShare;
@@ -488,7 +511,7 @@
             '</p>'
           : '') +
         '<div class="at-main">' +
-        rotationTable(m) +
+        rotationTable(m, p) +
         splitTable(t('attackShare.phaseTitle'), [
           splitRow(t('attackShare.phaseSideOut'), m.byPhase.sideOut),
           splitRow(t('attackShare.phaseTransition'), m.byPhase.transition),
@@ -622,6 +645,14 @@
       if (again) again.focus();
       return;
     }
+    var zoneMode = event.target.closest('[data-zones-mode]');
+    if (zoneMode) {
+      C.sheetZoneMode = zoneMode.dataset.zonesMode;
+      render();
+      var modeButton = content.querySelector('[data-zones-mode="' + C.sheetZoneMode + '"]');
+      if (modeButton) modeButton.focus();
+      return;
+    }
     var step = event.target.closest('[data-sheet-cursor]');
     if (step) {
       moveCursor(C.sheetCursor + +step.dataset.sheetCursor);
@@ -635,13 +666,6 @@
       var row = content.querySelector('[data-sheet-rot="' + n + '"]');
       if (row) row.focus();
     }
-  });
-  content.addEventListener('change', function (event) {
-    if (C.view !== 'player-focus' || !event.target.matches || !event.target.matches('[data-zones-mode]')) return;
-    C.sheetZoneMode = event.target.value;
-    render();
-    var list = content.querySelector('[data-zones-mode]');
-    if (list) list.focus();
   });
   content.addEventListener('input', function (event) {
     if (C.view === 'player-focus' && event.target.matches && event.target.matches('[data-sheet-scrub]'))

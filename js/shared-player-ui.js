@@ -432,6 +432,7 @@
   var ZONE_MODES = {
     points: {
       key: 'player.attack.modePoints',
+      button: 'player.attack.buttonPoints',
       mark: '✓',
       count: function (x) {
         return x.kills || 0;
@@ -439,6 +440,7 @@
     },
     errors: {
       key: 'player.attack.modeErrors',
+      button: 'player.attack.buttonErrors',
       mark: '✕',
       count: function (x) {
         return (x.errors || 0) + (x.blocked || 0);
@@ -446,6 +448,7 @@
     },
     inPlay: {
       key: 'player.attack.modeInPlay',
+      button: 'player.attack.buttonInPlay',
       mark: '○',
       count: function (x) {
         return x.inPlay || 0;
@@ -510,7 +513,8 @@
       '</small></div>'
     );
   }
-  // rows = [{ player, zones, reason }]; options = { mode: 'points' | 'errors' | 'inPlay', select: offer the list }.
+  // rows = [{ player, zones, reason }]; options = { mode: 'points' | 'errors' | 'inPlay', select: offer the three
+  // buttons « Marque », « Erreur », « Continue » (product owner, 2026-12-06) }.
   function attackZones(rows, options) {
     options = options || {};
     var mode = ZONE_MODES[options.mode] ? options.mode : 'points',
@@ -529,23 +533,31 @@
       );
     var body =
       (options.select
-        ? '<label class="pc-zone-select"><span class="pc-visually-hidden">' +
+        ? '<div class="pc-zone-modes" role="group" aria-label="' +
           esc(t('player.attack.zoneView')) +
-          '</span><select data-zones-mode>' +
+          '">' +
           Object.keys(ZONE_MODES)
             .map(function (k) {
+              var on = k === mode;
               return (
-                '<option value="' +
+                '<button type="button" class="pc-zone-mode mode-' +
                 k +
-                '"' +
-                (k === mode ? ' selected' : '') +
-                '>' +
+                (on ? ' active' : '') +
+                '" data-zones-mode="' +
+                k +
+                '" aria-pressed="' +
+                on +
+                '" title="' +
                 esc(t(ZONE_MODES[k].key)) +
-                '</option>'
+                '">' +
+                ZONE_MODES[k].mark +
+                ' ' +
+                esc(t(ZONE_MODES[k].button)) +
+                '</button>'
               );
             })
             .join('') +
-          '</select></label>'
+          '</div>'
         : '') +
       available
         .map(function (r) {
