@@ -1,5 +1,5 @@
-/* VolleyLive — shared player building blocks (spec TO_DO/UI-PLAYER-CARD.md, 4.3 to 4.8).
-   Spec: docs/specs/UI-PLAYER-CARD.md (draft in TO_DO/ until the player sheet ships).
+/* VolleyLive — shared player building blocks (spec docs/specs/UI-PLAYER-CARD.md, 4.3 to 4.8).
+   Spec: docs/specs/UI-PLAYER-CARD.md.
 
    Step 2a: one role vocabulary and the court zone label for every screen (-20 to -22, decision D6).
      VolleyPlayerUI.roleShort(position)  -> chip code: FR Pa, R4, C, Po, L / EN S, OH, MB, OPP, L
@@ -200,7 +200,7 @@
         '</span>'
       );
     });
-    while (cells.length < 5) cells.unshift('<span class="na" title="' + esc(t('coach.live.noAction')) + '">NA</span>');
+    while (cells.length < 5) cells.unshift('<span class="na" title="' + esc(t('coach.live.noAction')) + '">–</span>');
     return (
       '<div class="focus-last-five" role="img" aria-label="' +
       esc(t('coach.live.lastFiveLabel')) +
@@ -570,8 +570,153 @@
     );
   }
 
+  // ------------------------------------------------------------------ counter strip and card (-33 to -42)
+  var CODE_KEY = { S: 'setter', OH: 'oh', MB: 'mb', OPP: 'opp', L: 'libero' };
+  function statusLabel(status) {
+    return status === 'difficulty'
+      ? t('coach.live.statusDifficulty')
+      : status === 'watch'
+        ? t('coach.live.statusWatch')
+        : t('coach.live.statusGood');
+  }
+  // EFF of the strip: signed whole percent, « ≈ » when derived (reception, defence), « NA » without a value (-41).
+  function effText(s) {
+    if (s.eff == null) return '<span class="metric-na">NA</span>';
+    return (s.effDerived ? '≈' : '') + (s.eff > 0 ? '+' : '') + s.eff + '%';
+  }
+  // PTS · ERR · EFF of a card (-40 to -42): size « compact » (LIVE COURT) or « header » (player sheet).
+  function counterStrip(s, options) {
+    var size = (options && options.size) || 'compact',
+      cls = size === 'header' ? 'focus-player-mini' : 'live-mini';
+    if (!s)
+      return (
+        '<div class="' +
+        cls +
+        ' pc-counter-strip pc-counter-' +
+        size +
+        '"><span>PTS<b class="metric-na">0</b></span><span>ERR<b class="metric-na">0</b></span><span>EFF<b class="metric-na">NA</b></span></div>'
+      );
+    return (
+      '<div class="' +
+      cls +
+      ' pc-counter-strip pc-counter-' +
+      size +
+      '"><span>PTS<b>' +
+      s.points +
+      '</b></span><span>ERR<b>' +
+      s.errors +
+      '</b></span><span>EFF<b title="' +
+      (s.effDerived ? esc(t('coach.live.derived')) : '') +
+      '">' +
+      effText(s) +
+      '</b></span></div>'
+    );
+  }
+  function trendMark(trend) {
+    return trend === 'up' ? '↑' : trend === 'down' ? '↓' : '→';
+  }
+  // Role tag of a card: the role code in the role colour (`.live-role` keeps the styles of LIVE COURT).
+  function roleTag(position) {
+    var key = CODE_KEY[code(position)] || '';
+    return (
+      '<span class="live-role role-' +
+      key +
+      '" data-player-role="' +
+      key +
+      '">' +
+      esc(label('roleShort', position)) +
+      '</span>'
+    );
+  }
+  // A player card (-33 to -39). variant « compact »: the LIVE COURT card, one button that opens the sheet;
+  // variant « header »: the card at the head of the player sheet, with its status pill and an alert zone always
+  // reserved. s = VolleyPlayer.stats; options = { variant, zone, alert (text), empty }.
+  function card(player, s, options) {
+    options = options || {};
+    player = player || {};
+    var number = esc(String(player.number == null ? '' : player.number).padStart(2, '0')),
+      name = esc(String(player.name || t('coach.player')).toUpperCase());
+    if (options.variant === 'header') {
+      if (options.empty || !s)
+        return (
+          '<article class="focus-player-card pc-card pc-card-header status-neutral"><strong class="metric-na">NA</strong><b class="metric-na">NA</b>' +
+          '<span class="live-role empty-role">NA</span><div class="focus-status metric-na">NA</div>' +
+          '<div class="focus-alert focus-alert-empty" aria-hidden="true"></div>' +
+          counterStrip(null, { size: 'header' }) +
+          '</article>'
+        );
+      return (
+        '<article class="focus-player-card pc-card pc-card-header status-' +
+        s.shownStatus +
+        '"><span class="focus-trend">' +
+        trendMark(s.trend) +
+        '</span><strong>#' +
+        number +
+        '</strong><b>' +
+        name +
+        '</b><div>' +
+        roleTag(player.position) +
+        ' <span>' +
+        esc(t('player.zone', { zone: options.zone || 'NA' })) +
+        '</span></div><div class="focus-status"' +
+        (s.shownStatus !== s.status ? ' title="' + esc(t('coach.live.sampleInsufficient')) + '"' : '') +
+        '>' +
+        esc(statusLabel(s.status)) +
+        '</div>' +
+        // The alert zone keeps its place even without an alert: every card has the same size (-35, REQ6).
+        (options.alert
+          ? '<div class="focus-alert">⚠ <span>' + esc(options.alert) + '</span></div>'
+          : '<div class="focus-alert focus-alert-empty" aria-hidden="true"></div>') +
+        counterStrip(s, { size: 'header' }) +
+        '</article>'
+      );
+    }
+    var zone = options.zone == null ? '' : String(options.zone);
+    if (options.empty || !s)
+      return (
+        '<article class="live-player-card pc-card pc-card-compact status-neutral" data-position="' +
+        esc(zone) +
+        '"><span class="live-position">' +
+        esc(zone) +
+        '</span><div class="live-card-main"><strong class="live-number metric-na">NA</strong><b class="metric-na">NA</b><span class="live-role empty-role">NA</span><span class="live-trend">→</span>' +
+        counterStrip(null) +
+        '</div></article>'
+      );
+    return (
+      '<button type="button" class="live-player-card pc-card pc-card-compact status-' +
+      s.status +
+      '" data-live-player="' +
+      esc(player.number) +
+      '" data-open-player="' +
+      esc(player.number) +
+      '" data-open-origin="live-court" data-position="' +
+      esc(zone) +
+      '" aria-label="' +
+      esc(t('coach.live.openFocus', { name: player.name || '' })) +
+      '"><span class="live-position">' +
+      esc(zone) +
+      '</span><div class="live-card-main"><strong class="live-number">#' +
+      number +
+      '</strong><b>' +
+      name +
+      '</b>' +
+      roleTag(player.position) +
+      '<span class="live-trend">' +
+      trendMark(s.trend) +
+      '</span>' +
+      counterStrip(s) +
+      (s.status !== 'good'
+        ? '<div class="live-alert-strip"><span>⚠</span>' + esc(options.alert || statusLabel(s.status)) + '</div>'
+        : '') +
+      '</div></button>'
+    );
+  }
+
   root.VolleyPlayerUI = {
     chip: chip,
+    card: card,
+    counterStrip: counterStrip,
+    statusLabel: statusLabel,
     table: table,
     attackZones: attackZones,
     attackPressure: attackPressure,

@@ -1,5 +1,5 @@
 """Player sheet (PLAYER FOCUS) of UI-PLAYER-CARD, step 3: sections K1 / K2 / K3 from VolleyPlayer.tiers, the K3 fold,
-the period selector and the figures of the player model (TO_DO/UI-PLAYER-CARD.md, 4.9 and 4.14)."""
+the period selector and the figures of the player model (docs/specs/UI-PLAYER-CARD.md, 4.9 and 4.14)."""
 from __future__ import annotations
 
 import copy
@@ -410,5 +410,51 @@ def test_every_surface_shows_the_model_figures(browser):
                 [number, set_no],
             )
             assert [int(cells[1]), int(cells[2])] == s, (set_no, number, cells, s)
+    assert errors == []
+    page.close()
+
+
+def test_keyboard_and_reduced_motion(browser):
+    """UI-PLAYER-CARD-39, -92, -100: a card opens the sheet with Enter, the K3 fold and the period work with the
+    keyboard, and nothing of the family moves when the reduced motion is asked."""
+    page, errors = _open(browser, _fixture())
+    page.emulate_media(reduced_motion="reduce")
+    card = page.locator('[data-live-player="15"]')
+    card.focus()
+    page.keyboard.press("Enter")
+    assert page.locator(".player-focus-view").is_visible()
+    toggle = page.locator("[data-sheet-k3]")
+    toggle.focus()
+    page.keyboard.press("Enter")
+    assert page.locator("[data-sheet-k3]").get_attribute("aria-expanded") == "true"
+    page.locator('[data-sheet-scope="match"]').focus()
+    page.keyboard.press("Space")
+    assert page.locator('[data-sheet-scope="match"]').get_attribute("aria-pressed") == "true"
+    moving = page.evaluate(
+        """() => [...document.querySelectorAll('.player-focus-view *')].filter(e => {
+          const s = getComputedStyle(e);
+          return (s.animationName !== 'none' && parseFloat(s.animationDuration) > 0) || parseFloat(s.transitionDuration) > 0.01;
+        }).map(e => e.className).slice(0, 5)"""
+    )
+    assert moving == [], moving
+    assert errors == []
+    page.close()
+
+
+def test_opening_the_sheet_and_switching_a_tab_render_fast(browser):
+    """UI-PLAYER-CARD-93: opening the sheet and switching a tab render within 100 ms on the test match (median of 5,
+    threshold to confirm on an iPad mini, open point O2)."""
+    page, errors = _open(browser, _fixture())
+    timing = page.evaluate(
+        """() => { const P = window.VolleyCoachParts, open = [], tab = [];
+          for (let i = 0; i < 5; i++) {
+            let t0 = performance.now(); P.openPlayer(15, { origin: 'live-court' }); open.push(performance.now() - t0);
+            t0 = performance.now(); document.querySelector('[data-sheet-tab="attack"]').click(); tab.push(performance.now() - t0);
+            history.back();
+          }
+          const median = x => x.sort((a, b) => a - b)[2];
+          return [median(open), median(tab)]; }"""
+    )
+    assert timing[0] < 100 and timing[1] < 100, timing
     assert errors == []
     page.close()

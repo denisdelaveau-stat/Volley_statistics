@@ -1,5 +1,5 @@
-/* VolleyLive — shared player blocks (spec TO_DO/UI-PLAYER-CARD.md, 4.3 and 4.4).
-   Spec: docs/specs/UI-PLAYER-CARD.md (draft in TO_DO/ until the player sheet ships).
+/* VolleyLive — shared player blocks (spec docs/specs/UI-PLAYER-CARD.md, 4.3 and 4.4).
+   Spec: docs/specs/UI-PLAYER-CARD.md.
 
    The role palette is declared here, once, for index.html and spectator.html (UI-PLAYER-CARD-23, SYS-DESIGN-02); it is
    the theme « Nuit », and css/themes.css overrides it for Carbone, Clair and Intense. No other stylesheet declares a
@@ -614,4 +614,8 @@ button.pc-chip:focus-visible {
     grid-column: 1 / -1;
     justify-content: flex-end;
   }
+}
+/* An empty slot of the 5 latest results is a dash at 13 px (-48). */
+.pc-tile .focus-last-five .na {
+  font-size: 13px;
 }

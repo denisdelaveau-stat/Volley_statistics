@@ -1,0 +1,1214 @@
+{
+ "night": {
+  "chips": [
+   [
+    "pc-chip pc-chip-xs pc-role-S",
+    30,
+    30,
+    "rgb(242, 201, 76)",
+    "rgb(74, 54, 0)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-S",
+    40,
+    40,
+    "rgb(242, 201, 76)",
+    "rgb(74, 54, 0)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-S",
+    48,
+    48,
+    "rgb(242, 201, 76)",
+    "rgb(74, 54, 0)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-S",
+    64,
+    64,
+    "rgb(242, 201, 76)",
+    "rgb(74, 54, 0)"
+   ],
+   [
+    "pc-chip pc-chip-xs pc-role-OH",
+    30,
+    30,
+    "rgb(235, 111, 122)",
+    "rgb(80, 20, 27)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-OH",
+    40,
+    40,
+    "rgb(235, 111, 122)",
+    "rgb(80, 20, 27)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-OH",
+    48,
+    48,
+    "rgb(235, 111, 122)",
+    "rgb(80, 20, 27)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-OH",
+    64,
+    64,
+    "rgb(235, 111, 122)",
+    "rgb(80, 20, 27)"
+   ],
+   [
+    "pc-chip pc-chip-xs pc-role-MB",
+    30,
+    30,
+    "rgb(99, 201, 133)",
+    "rgb(18, 61, 36)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-MB",
+    40,
+    40,
+    "rgb(99, 201, 133)",
+    "rgb(18, 61, 36)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-MB",
+    48,
+    48,
+    "rgb(99, 201, 133)",
+    "rgb(18, 61, 36)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-MB",
+    64,
+    64,
+    "rgb(99, 201, 133)",
+    "rgb(18, 61, 36)"
+   ],
+   [
+    "pc-chip pc-chip-xs pc-role-OPP",
+    30,
+    30,
+    "rgb(79, 168, 232)",
+    "rgb(10, 53, 85)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-OPP",
+    40,
+    40,
+    "rgb(79, 168, 232)",
+    "rgb(10, 53, 85)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-OPP",
+    48,
+    48,
+    "rgb(79, 168, 232)",
+    "rgb(10, 53, 85)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-OPP",
+    64,
+    64,
+    "rgb(79, 168, 232)",
+    "rgb(10, 53, 85)"
+   ],
+   [
+    "pc-chip pc-chip-xs pc-role-L",
+    30,
+    30,
+    "rgb(154, 165, 177)",
+    "rgb(38, 49, 61)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-L",
+    40,
+    40,
+    "rgb(154, 165, 177)",
+    "rgb(38, 49, 61)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-L",
+    48,
+    48,
+    "rgb(154, 165, 177)",
+    "rgb(38, 49, 61)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-L",
+    64,
+    64,
+    "rgb(154, 165, 177)",
+    "rgb(38, 49, 61)"
+   ]
+  ],
+  "header": [
+   "rgb(245, 249, 255)",
+   "rgba(0, 0, 0, 0)",
+   "rgb(114, 128, 147)",
+   "3px"
+  ],
+  "pill": [
+   "rgb(114, 128, 147)",
+   "rgba(0, 0, 0, 0)",
+   "rgb(114, 128, 147)",
+   "1px"
+  ],
+  "k1": {
+   "cls": "pc-tile pc-tile-k1 focus-attack status-neutral curve-neutral",
+   "size": [
+    277,
+    240
+   ],
+   "look": [
+    "rgb(245, 249, 255)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(27, 74, 107)",
+    "2px"
+   ],
+   "value": [
+    "rgb(156, 194, 221)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(156, 194, 221)",
+    "0px"
+   ],
+   "status": [
+    "rgb(156, 194, 221)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(156, 194, 221)",
+    "0px"
+   ]
+  },
+  "k2": {
+   "cls": "pc-tile pc-tile-k2 focus-service status-neutral curve-neutral",
+   "size": [
+    205,
+    150
+   ],
+   "look": [
+    "rgb(245, 249, 255)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(27, 74, 107)",
+    "2px"
+   ],
+   "value": [
+    "rgb(156, 194, 221)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(156, 194, 221)",
+    "0px"
+   ],
+   "status": [
+    "rgb(156, 194, 221)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(156, 194, 221)",
+    "0px"
+   ]
+  },
+  "k3": {
+   "cls": "pc-tile pc-tile-k3 focus-stability status-neutral curve-neutral",
+   "size": [
+    420,
+    44
+   ],
+   "look": [
+    "rgb(245, 249, 255)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(27, 74, 107)",
+    "1px"
+   ],
+   "value": [
+    "rgb(156, 194, 221)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(156, 194, 221)",
+    "0px"
+   ],
+   "status": [
+    "rgb(156, 194, 221)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(156, 194, 221)",
+    "0px"
+   ]
+  },
+  "heads": [
+   [
+    "rgb(7, 23, 46)",
+    "rgb(17, 217, 246)",
+    "rgb(17, 217, 246)",
+    "2px"
+   ],
+   [
+    "rgb(245, 249, 255)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(17, 217, 246)",
+    "2px"
+   ],
+   [
+    "rgb(245, 249, 255)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(156, 194, 221)",
+    "2px"
+   ]
+  ],
+  "tabs": [
+   [
+    "rgb(245, 249, 255)",
+    "rgb(7, 35, 63)",
+    "rgb(17, 217, 246)",
+    "1px"
+   ],
+   [
+    "rgb(245, 249, 255)",
+    "rgb(7, 35, 63)",
+    "rgb(22, 129, 179)",
+    "1px"
+   ],
+   [
+    "rgb(245, 249, 255)",
+    "rgb(7, 35, 63)",
+    "rgb(22, 129, 179)",
+    "1px"
+   ]
+  ],
+  "court": [
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(255, 255, 255)",
+    "rgb(99, 201, 133)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(255, 255, 255)",
+    "rgb(235, 111, 122)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(255, 255, 255)",
+    "rgb(242, 201, 76)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(255, 255, 255)",
+    "rgb(154, 165, 177)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(255, 255, 255)",
+    "rgb(235, 111, 122)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(255, 255, 255)",
+    "rgb(99, 201, 133)"
+   ]
+  ]
+ },
+ "carbon": {
+  "chips": [
+   [
+    "pc-chip pc-chip-xs pc-role-S",
+    30,
+    30,
+    "rgb(214, 176, 74)",
+    "rgb(236, 213, 142)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-S",
+    40,
+    40,
+    "rgb(214, 176, 74)",
+    "rgb(236, 213, 142)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-S",
+    48,
+    48,
+    "rgb(214, 176, 74)",
+    "rgb(236, 213, 142)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-S",
+    64,
+    64,
+    "rgb(214, 176, 74)",
+    "rgb(236, 213, 142)"
+   ],
+   [
+    "pc-chip pc-chip-xs pc-role-OH",
+    30,
+    30,
+    "rgb(214, 106, 118)",
+    "rgb(240, 174, 181)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-OH",
+    40,
+    40,
+    "rgb(214, 106, 118)",
+    "rgb(240, 174, 181)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-OH",
+    48,
+    48,
+    "rgb(214, 106, 118)",
+    "rgb(240, 174, 181)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-OH",
+    64,
+    64,
+    "rgb(214, 106, 118)",
+    "rgb(240, 174, 181)"
+   ],
+   [
+    "pc-chip pc-chip-xs pc-role-MB",
+    30,
+    30,
+    "rgb(88, 178, 123)",
+    "rgb(166, 223, 187)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-MB",
+    40,
+    40,
+    "rgb(88, 178, 123)",
+    "rgb(166, 223, 187)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-MB",
+    48,
+    48,
+    "rgb(88, 178, 123)",
+    "rgb(166, 223, 187)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-MB",
+    64,
+    64,
+    "rgb(88, 178, 123)",
+    "rgb(166, 223, 187)"
+   ],
+   [
+    "pc-chip pc-chip-xs pc-role-OPP",
+    30,
+    30,
+    "rgb(91, 155, 213)",
+    "rgb(169, 207, 240)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-OPP",
+    40,
+    40,
+    "rgb(91, 155, 213)",
+    "rgb(169, 207, 240)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-OPP",
+    48,
+    48,
+    "rgb(91, 155, 213)",
+    "rgb(169, 207, 240)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-OPP",
+    64,
+    64,
+    "rgb(91, 155, 213)",
+    "rgb(169, 207, 240)"
+   ],
+   [
+    "pc-chip pc-chip-xs pc-role-L",
+    30,
+    30,
+    "rgb(140, 147, 156)",
+    "rgb(208, 212, 218)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-L",
+    40,
+    40,
+    "rgb(140, 147, 156)",
+    "rgb(208, 212, 218)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-L",
+    48,
+    48,
+    "rgb(140, 147, 156)",
+    "rgb(208, 212, 218)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-L",
+    64,
+    64,
+    "rgb(140, 147, 156)",
+    "rgb(208, 212, 218)"
+   ]
+  ],
+  "header": [
+   "rgb(242, 243, 245)",
+   "rgba(0, 0, 0, 0)",
+   "rgb(114, 128, 147)",
+   "3px"
+  ],
+  "pill": [
+   "rgb(114, 128, 147)",
+   "rgba(0, 0, 0, 0)",
+   "rgb(114, 128, 147)",
+   "1px"
+  ],
+  "k1": {
+   "cls": "pc-tile pc-tile-k1 focus-attack status-neutral curve-neutral",
+   "size": [
+    277,
+    240
+   ],
+   "look": [
+    "rgb(242, 243, 245)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(59, 64, 72)",
+    "2px"
+   ],
+   "value": [
+    "rgb(154, 161, 171)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(154, 161, 171)",
+    "0px"
+   ],
+   "status": [
+    "rgb(154, 161, 171)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(154, 161, 171)",
+    "0px"
+   ]
+  },
+  "k2": {
+   "cls": "pc-tile pc-tile-k2 focus-service status-neutral curve-neutral",
+   "size": [
+    205,
+    150
+   ],
+   "look": [
+    "rgb(242, 243, 245)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(59, 64, 72)",
+    "2px"
+   ],
+   "value": [
+    "rgb(154, 161, 171)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(154, 161, 171)",
+    "0px"
+   ],
+   "status": [
+    "rgb(154, 161, 171)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(154, 161, 171)",
+    "0px"
+   ]
+  },
+  "k3": null,
+  "heads": [
+   [
+    "rgb(21, 18, 11)",
+    "rgb(200, 169, 106)",
+    "rgb(200, 169, 106)",
+    "2px"
+   ],
+   [
+    "rgb(242, 243, 245)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(200, 169, 106)",
+    "2px"
+   ],
+   [
+    "rgb(242, 243, 245)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(154, 161, 171)",
+    "2px"
+   ]
+  ],
+  "tabs": [
+   [
+    "rgb(242, 243, 245)",
+    "rgb(20, 22, 26)",
+    "rgb(200, 169, 106)",
+    "1px"
+   ],
+   [
+    "rgb(242, 243, 245)",
+    "rgb(20, 22, 26)",
+    "rgb(59, 64, 72)",
+    "1px"
+   ],
+   [
+    "rgb(242, 243, 245)",
+    "rgb(20, 22, 26)",
+    "rgb(59, 64, 72)",
+    "1px"
+   ]
+  ],
+  "court": [
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(242, 243, 245)",
+    "rgb(88, 178, 123)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(242, 243, 245)",
+    "rgb(214, 106, 118)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(242, 243, 245)",
+    "rgb(214, 176, 74)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(242, 243, 245)",
+    "rgb(140, 147, 156)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(242, 243, 245)",
+    "rgb(214, 106, 118)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(242, 243, 245)",
+    "rgb(88, 178, 123)"
+   ]
+  ]
+ },
+ "light": {
+  "chips": [
+   [
+    "pc-chip pc-chip-xs pc-role-S",
+    30,
+    30,
+    "rgb(201, 154, 18)",
+    "rgb(61, 45, 0)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-S",
+    40,
+    40,
+    "rgb(201, 154, 18)",
+    "rgb(61, 45, 0)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-S",
+    48,
+    48,
+    "rgb(201, 154, 18)",
+    "rgb(61, 45, 0)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-S",
+    64,
+    64,
+    "rgb(201, 154, 18)",
+    "rgb(61, 45, 0)"
+   ],
+   [
+    "pc-chip pc-chip-xs pc-role-OH",
+    30,
+    30,
+    "rgb(210, 75, 91)",
+    "rgb(77, 15, 25)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-OH",
+    40,
+    40,
+    "rgb(210, 75, 91)",
+    "rgb(77, 15, 25)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-OH",
+    48,
+    48,
+    "rgb(210, 75, 91)",
+    "rgb(77, 15, 25)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-OH",
+    64,
+    64,
+    "rgb(210, 75, 91)",
+    "rgb(77, 15, 25)"
+   ],
+   [
+    "pc-chip pc-chip-xs pc-role-MB",
+    30,
+    30,
+    "rgb(47, 158, 91)",
+    "rgb(11, 58, 31)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-MB",
+    40,
+    40,
+    "rgb(47, 158, 91)",
+    "rgb(11, 58, 31)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-MB",
+    48,
+    48,
+    "rgb(47, 158, 91)",
+    "rgb(11, 58, 31)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-MB",
+    64,
+    64,
+    "rgb(47, 158, 91)",
+    "rgb(11, 58, 31)"
+   ],
+   [
+    "pc-chip pc-chip-xs pc-role-OPP",
+    30,
+    30,
+    "rgb(47, 127, 204)",
+    "rgb(7, 44, 77)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-OPP",
+    40,
+    40,
+    "rgb(47, 127, 204)",
+    "rgb(7, 44, 77)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-OPP",
+    48,
+    48,
+    "rgb(47, 127, 204)",
+    "rgb(7, 44, 77)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-OPP",
+    64,
+    64,
+    "rgb(47, 127, 204)",
+    "rgb(7, 44, 77)"
+   ],
+   [
+    "pc-chip pc-chip-xs pc-role-L",
+    30,
+    30,
+    "rgb(123, 131, 141)",
+    "rgb(31, 37, 44)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-L",
+    40,
+    40,
+    "rgb(123, 131, 141)",
+    "rgb(31, 37, 44)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-L",
+    48,
+    48,
+    "rgb(123, 131, 141)",
+    "rgb(31, 37, 44)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-L",
+    64,
+    64,
+    "rgb(123, 131, 141)",
+    "rgb(31, 37, 44)"
+   ]
+  ],
+  "header": [
+   "rgb(18, 21, 25)",
+   "rgba(0, 0, 0, 0)",
+   "rgb(114, 128, 147)",
+   "3px"
+  ],
+  "pill": [
+   "rgb(114, 128, 147)",
+   "rgba(0, 0, 0, 0)",
+   "rgb(114, 128, 147)",
+   "1px"
+  ],
+  "k1": {
+   "cls": "pc-tile pc-tile-k1 focus-attack status-neutral curve-neutral",
+   "size": [
+    277,
+    240
+   ],
+   "look": [
+    "rgb(18, 21, 25)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(181, 188, 197)",
+    "2px"
+   ],
+   "value": [
+    "rgb(91, 100, 112)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(91, 100, 112)",
+    "0px"
+   ],
+   "status": [
+    "rgb(91, 100, 112)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(91, 100, 112)",
+    "0px"
+   ]
+  },
+  "k2": {
+   "cls": "pc-tile pc-tile-k2 focus-service status-neutral curve-neutral",
+   "size": [
+    205,
+    150
+   ],
+   "look": [
+    "rgb(18, 21, 25)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(181, 188, 197)",
+    "2px"
+   ],
+   "value": [
+    "rgb(91, 100, 112)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(91, 100, 112)",
+    "0px"
+   ],
+   "status": [
+    "rgb(91, 100, 112)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(91, 100, 112)",
+    "0px"
+   ]
+  },
+  "k3": {
+   "cls": "pc-tile pc-tile-k3 focus-stability status-neutral curve-neutral",
+   "size": [
+    420,
+    44
+   ],
+   "look": [
+    "rgb(18, 21, 25)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(181, 188, 197)",
+    "1px"
+   ],
+   "value": [
+    "rgb(91, 100, 112)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(91, 100, 112)",
+    "0px"
+   ],
+   "status": [
+    "rgb(91, 100, 112)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(91, 100, 112)",
+    "0px"
+   ]
+  },
+  "heads": [
+   [
+    "rgb(255, 255, 255)",
+    "rgb(31, 79, 209)",
+    "rgb(31, 79, 209)",
+    "2px"
+   ],
+   [
+    "rgb(18, 21, 25)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(31, 79, 209)",
+    "2px"
+   ],
+   [
+    "rgb(18, 21, 25)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(91, 100, 112)",
+    "2px"
+   ]
+  ],
+  "tabs": [
+   [
+    "rgb(18, 21, 25)",
+    "rgb(236, 239, 242)",
+    "rgb(31, 79, 209)",
+    "1px"
+   ],
+   [
+    "rgb(18, 21, 25)",
+    "rgb(236, 239, 242)",
+    "rgb(181, 188, 197)",
+    "1px"
+   ],
+   [
+    "rgb(18, 21, 25)",
+    "rgb(236, 239, 242)",
+    "rgb(181, 188, 197)",
+    "1px"
+   ]
+  ],
+  "court": [
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(18, 21, 25)",
+    "rgb(47, 158, 91)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(18, 21, 25)",
+    "rgb(210, 75, 91)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(18, 21, 25)",
+    "rgb(201, 154, 18)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(18, 21, 25)",
+    "rgb(123, 131, 141)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(18, 21, 25)",
+    "rgb(210, 75, 91)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(18, 21, 25)",
+    "rgb(47, 158, 91)"
+   ]
+  ]
+ },
+ "intense": {
+  "chips": [
+   [
+    "pc-chip pc-chip-xs pc-role-S",
+    30,
+    30,
+    "rgb(106, 0, 168)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-S",
+    40,
+    40,
+    "rgb(106, 0, 168)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-S",
+    48,
+    48,
+    "rgb(106, 0, 168)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-S",
+    64,
+    64,
+    "rgb(106, 0, 168)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-xs pc-role-OH",
+    30,
+    30,
+    "rgb(0, 51, 160)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-OH",
+    40,
+    40,
+    "rgb(0, 51, 160)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-OH",
+    48,
+    48,
+    "rgb(0, 51, 160)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-OH",
+    64,
+    64,
+    "rgb(0, 51, 160)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-xs pc-role-MB",
+    30,
+    30,
+    "rgb(0, 107, 45)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-MB",
+    40,
+    40,
+    "rgb(0, 107, 45)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-MB",
+    48,
+    48,
+    "rgb(0, 107, 45)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-MB",
+    64,
+    64,
+    "rgb(0, 107, 45)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-xs pc-role-OPP",
+    30,
+    30,
+    "rgb(176, 0, 0)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-OPP",
+    40,
+    40,
+    "rgb(176, 0, 0)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-OPP",
+    48,
+    48,
+    "rgb(176, 0, 0)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-OPP",
+    64,
+    64,
+    "rgb(176, 0, 0)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-xs pc-role-L",
+    30,
+    30,
+    "rgb(224, 107, 0)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-sm pc-role-L",
+    40,
+    40,
+    "rgb(224, 107, 0)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-md pc-role-L",
+    48,
+    48,
+    "rgb(224, 107, 0)",
+    "rgb(0, 0, 0)"
+   ],
+   [
+    "pc-chip pc-chip-lg pc-role-L",
+    64,
+    64,
+    "rgb(224, 107, 0)",
+    "rgb(0, 0, 0)"
+   ]
+  ],
+  "header": [
+   "rgb(0, 0, 0)",
+   "rgba(0, 0, 0, 0)",
+   "rgb(114, 128, 147)",
+   "3px"
+  ],
+  "pill": [
+   "rgb(114, 128, 147)",
+   "rgba(0, 0, 0, 0)",
+   "rgb(114, 128, 147)",
+   "1px"
+  ],
+  "k1": {
+   "cls": "pc-tile pc-tile-k1 focus-attack status-neutral curve-neutral",
+   "size": [
+    277,
+    240
+   ],
+   "look": [
+    "rgb(0, 0, 0)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(0, 0, 0)",
+    "2px"
+   ],
+   "value": [
+    "rgb(26, 26, 26)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(26, 26, 26)",
+    "0px"
+   ],
+   "status": [
+    "rgb(26, 26, 26)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(26, 26, 26)",
+    "0px"
+   ]
+  },
+  "k2": {
+   "cls": "pc-tile pc-tile-k2 focus-service status-neutral curve-neutral",
+   "size": [
+    205,
+    150
+   ],
+   "look": [
+    "rgb(0, 0, 0)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(0, 0, 0)",
+    "2px"
+   ],
+   "value": [
+    "rgb(26, 26, 26)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(26, 26, 26)",
+    "0px"
+   ],
+   "status": [
+    "rgb(26, 26, 26)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(26, 26, 26)",
+    "0px"
+   ]
+  },
+  "k3": null,
+  "heads": [
+   [
+    "rgb(255, 255, 255)",
+    "rgb(0, 0, 0)",
+    "rgb(0, 0, 0)",
+    "2px"
+   ],
+   [
+    "rgb(0, 0, 0)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(0, 0, 0)",
+    "2px"
+   ],
+   [
+    "rgb(0, 0, 0)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(26, 26, 26)",
+    "2px"
+   ]
+  ],
+  "tabs": [
+   [
+    "rgb(0, 0, 0)",
+    "rgb(255, 255, 255)",
+    "rgb(0, 0, 0)",
+    "1px"
+   ],
+   [
+    "rgb(0, 0, 0)",
+    "rgb(255, 255, 255)",
+    "rgb(0, 0, 0)",
+    "1px"
+   ],
+   [
+    "rgb(0, 0, 0)",
+    "rgb(255, 255, 255)",
+    "rgb(0, 0, 0)",
+    "1px"
+   ]
+  ],
+  "court": [
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(0, 0, 0)",
+    "rgb(0, 107, 45)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(0, 0, 0)",
+    "rgb(0, 51, 160)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(0, 0, 0)",
+    "rgb(106, 0, 168)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(0, 0, 0)",
+    "rgb(224, 107, 0)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(0, 0, 0)",
+    "rgb(0, 51, 160)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    160,
+    "rgb(0, 0, 0)",
+    "rgb(0, 107, 45)"
+   ]
+  ]
+ }
+}

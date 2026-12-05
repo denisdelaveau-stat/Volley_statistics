@@ -1,5 +1,5 @@
-/* VolleyLive — player model: every figure of one player, computed once (spec TO_DO/UI-PLAYER-CARD.md, 4.2 and 4.14).
-   Spec: docs/specs/UI-PLAYER-CARD.md (draft in TO_DO/ until the player sheet ships).
+/* VolleyLive — player model: every figure of one player, computed once (spec docs/specs/UI-PLAYER-CARD.md, 4.2 and 4.14).
+   Spec: docs/specs/UI-PLAYER-CARD.md.
 
    Pure module: no DOM, no storage. It reads the Coach or Spectator data built by statistics/adapter.js
    ({ match, events, rallies, explicitContext }), the rules of coach-live-config.js (window.VolleyCoachConfig: outcome

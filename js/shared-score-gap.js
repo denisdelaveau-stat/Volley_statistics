@@ -1,5 +1,5 @@
-/* VolleyLive — score-gap chart, rally by rally (spec TO_DO/UI-PLAYER-CARD.md -149; UI-COACH-SET-SUMMARY-12, -14).
-   Spec: docs/specs/UI-PLAYER-CARD.md (draft in TO_DO/ until the player sheet ships).
+/* VolleyLive — score-gap chart, rally by rally (spec docs/specs/UI-PLAYER-CARD.md -149; UI-COACH-SET-SUMMARY-12, -14).
+   Spec: docs/specs/UI-PLAYER-CARD.md.
 
    One drawing of the gap for the whole application: the Synthèse calls it in mode « summary » (green area above 0, red
    below, run bands, timeouts), the tab « Impact » of the player sheet in mode « player » (one neutral area, a white

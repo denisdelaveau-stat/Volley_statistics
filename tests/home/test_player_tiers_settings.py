@@ -1,4 +1,4 @@
-"""Réglages « Indicateurs de la fiche joueur » (TO_DO/UI-PLAYER-CARD.md 4.14, step 6): one tab per position, a
+"""Réglages « Indicateurs de la fiche joueur » (docs/specs/UI-PLAYER-CARD.md 4.14, step 6): one tab per position, a
 K1 / K2 / K3 choice per indicator, the locked main indicator, the K1 limits, the resets, the preview, saving only the
 differences, and the player sheet that follows the setting."""
 import json

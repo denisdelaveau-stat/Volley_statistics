@@ -19,6 +19,7 @@ const projectGlobals = {
   VolleyStatsAdapter: 'readonly',
   VolleyPlayer: 'readonly',
   VolleyPlayerUI: 'readonly',
+  VolleyScoreGap: 'readonly',
   VolleySubstitutions: 'readonly',
   VolleyTeams: 'readonly',
   VolleyMatchHub: 'readonly',
