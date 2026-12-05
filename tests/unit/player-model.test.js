@@ -545,3 +545,38 @@ test('« Impact par rotation »: four colours on the attack limits of the positi
   assert.equal(V.efficiencyBand('libero', 50), null, 'no attack rule for a libero');
   assert.equal(V.efficiencyBand('opp', null), null);
 });
+
+test('the indicator a problem is about: the one of the alert, else the main indicator; none when good', () => {
+  const opp = [{ number: 11, name: 'OPP', position: 'opp' }];
+  // 3 attack errors in a row: difficulty, about the attack (main indicator of an OPP).
+  let s = V.stats(
+    source(
+      opp,
+      repeat(3, () => [act(11, 'attack', 'error')])
+    ),
+    11,
+    { kind: 'match' }
+  );
+  assert.deepEqual([s.status, s.mainMetric, s.causeMetric], ['difficulty', 'attackEfficiency', 'attackEfficiency']);
+  // A libero whose reception is unstable: about the reception.
+  const lib = [{ number: 8, name: 'L', position: 'libero' }];
+  s = V.stats(
+    source(lib, [
+      ...repeat(3, () => [act(8, 'reception', 'continue')]),
+      ...repeat(2, () => [act(8, 'reception', 'error')]),
+    ]),
+    8,
+    { kind: 'match' }
+  );
+  assert.equal(s.causeMetric, s.status === 'good' ? null : 'receptionQuality');
+  // Good status: no indicator to colour.
+  s = V.stats(
+    source(
+      opp,
+      repeat(3, () => [act(11, 'attack', 'point')])
+    ),
+    11,
+    { kind: 'match' }
+  );
+  assert.deepEqual([s.status, s.causeMetric], ['good', null]);
+});

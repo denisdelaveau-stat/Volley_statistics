@@ -767,11 +767,44 @@
       s.points +
       '</b></span><span>ERR<b>' +
       s.errors +
-      '</b></span><span>EFF<b title="' +
+      '</b></span><span>EFF<b' +
+      (s.causeMetric && s.causeMetric === s.mainMetric ? ' class="pc-cause tone-' + esc(s.status) + '"' : '') +
+      ' title="' +
       (s.effDerived ? esc(t('coach.live.derived')) : '') +
       '">' +
       effText(s) +
       '</b></span></div>'
+    );
+  }
+  // The other key indicators of the position on one line, in small, under the counter strip of a LIVE COURT card
+  // (product owner, 2026-12-06): the K1 indicators of the position without the one of EFF; the indicator a problem
+  // is about takes the status colour. Always present, so that every card has the same size.
+  function indicatorLine(s, ids) {
+    var items = (ids || [])
+      .filter(function (id) {
+        return s && s.metrics && s.metrics[id] && id !== s.mainMetric;
+      })
+      .slice(0, 3);
+    return (
+      '<div class="pc-mini-indicators">' +
+      items
+        .map(function (id) {
+          var m = s.metrics[id],
+            cause = id === s.causeMetric;
+          return (
+            '<span class="pc-mini' +
+            (cause ? ' pc-cause tone-' + esc(s.status) : '') +
+            '" title="' +
+            esc(metricLabel(id)) +
+            '"><i>' +
+            esc(t('player.metricShort.' + id)) +
+            '</i>' +
+            esc(valueText(m)) +
+            '</span>'
+          );
+        })
+        .join('') +
+      '</div>'
     );
   }
   function trendMark(trend) {
@@ -792,7 +825,8 @@
   }
   // A player card (-33 to -39). variant « compact »: the LIVE COURT card, one button that opens the sheet;
   // variant « header »: the card at the head of the player sheet, with its status pill and an alert zone always
-  // reserved. s = VolleyPlayer.stats; options = { variant, zone, alert (text), empty }.
+  // reserved. s = VolleyPlayer.stats; options = { variant, zone, alert (text, header), indicators (metric ids of the
+  // key indicators of the position, compact), empty }.
   function card(player, s, options) {
     options = options || {};
     player = player || {};
@@ -840,8 +874,9 @@
         esc(zone) +
         '"><span class="live-position">' +
         esc(zone) +
-        '</span><div class="live-card-main"><strong class="live-number metric-na">NA</strong><b class="metric-na">NA</b><span class="live-role empty-role">NA</span><span class="live-trend">→</span>' +
+        '</span><div class="live-card-main"><div class="live-card-id"><span class="live-role empty-role">NA</span><strong class="live-number metric-na">NA</strong></div><b class="metric-na">NA</b><span class="live-trend">→</span>' +
         counterStrip(null) +
+        indicatorLine(null) +
         '</div></article>'
       );
     return (
@@ -857,19 +892,18 @@
       esc(t('coach.live.openFocus', { name: player.name || '' })) +
       '"><span class="live-position">' +
       esc(zone) +
-      '</span><div class="live-card-main"><strong class="live-number">#' +
-      number +
-      '</strong><b>' +
-      name +
-      '</b>' +
+      // The role chip before the number; no alert text: a problem colours the border and the indicator it is about.
+      '</span><div class="live-card-main"><div class="live-card-id">' +
       roleTag(player.position) +
-      '<span class="live-trend">' +
+      '<strong class="live-number">#' +
+      number +
+      '</strong></div><b>' +
+      name +
+      '</b><span class="live-trend">' +
       trendMark(s.trend) +
       '</span>' +
       counterStrip(s) +
-      (s.status !== 'good'
-        ? '<div class="live-alert-strip"><span>⚠</span>' + esc(options.alert || statusLabel(s.status)) + '</div>'
-        : '') +
+      indicatorLine(s, options.indicators) +
       '</div></button>'
     );
   }

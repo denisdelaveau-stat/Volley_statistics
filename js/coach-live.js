@@ -199,7 +199,14 @@
     return window.VolleyPlayerUI.card(null, null, { variant: 'compact', zone: position, empty: true });
   }
   function livePlayerCard(position, p, s) {
-    return window.VolleyPlayerUI.card(p, s.stats, { variant: 'compact', zone: position, alert: s.alert });
+    // The key indicators of the position (K1 of VolleyPlayer.tiers, with the setting of Réglages) on the card.
+    var stored = window.VolleyDomain.readStored(window.VolleyDomain.STORAGE.playerTiers, null),
+      tiers = window.VolleyPlayer.tiers(p.position, stored);
+    return window.VolleyPlayerUI.card(p, s.stats, {
+      variant: 'compact',
+      zone: position,
+      indicators: tiers ? tiers.K1 : [],
+    });
   }
   // LIVE COURT and PLAYER FOCUS ask to rotate only on phones held in portrait; a tablet in portrait has room for
   // the court (UI-COACH-LIVE).
