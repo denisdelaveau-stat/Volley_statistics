@@ -358,7 +358,9 @@
       s = V.stats(C.data, p.number, scope()),
       id = V.identity(C.data, p.number),
       // Unknown position: the sheet keeps its layout with the outside hitter tiers, every indicator « N/A ».
-      tiers = V.tiers(p.position) || V.tiers('OH');
+      // The tiers of the position: the default table and the coach's setting of Réglages (-107, -114, -116).
+      stored = window.VolleyDomain.readStored(window.VolleyDomain.STORAGE.playerTiers, null),
+      tiers = V.tiers(p.position, stored) || V.tiers('OH', stored);
     content.innerHTML = page(p, s, id.zone, tiers, false);
     if (P.sheetTabsAfter) P.sheetTabsAfter();
   }

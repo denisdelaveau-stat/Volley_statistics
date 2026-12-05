@@ -397,3 +397,31 @@ test('curve colour: the status of the value, the secondary efficiency for the bl
   assert.equal(s.metrics.blockImpact.curveStatus, 'good');
   assert.equal(s.metrics.attackEfficiency.curveStatus, s.metrics.attackEfficiency.status);
 });
+
+test('setting of the tiers: moves, refusals and resets keep only the differences (-108 to -115)', () => {
+  let r = V.setTier(null, 'OH', 'serveEffectiveness', 'K1');
+  assert.equal(r.ok, true);
+  assert.deepEqual(plain(r.stored), { version: 1, tiers: { OH: { serveEffectiveness: 'K1' } } });
+  assert.deepEqual(plain(V.tiers('OH', r.stored)).K1.slice(-1), ['serveEffectiveness']);
+  // Back to its default tier: the difference disappears.
+  r = V.setTier(r.stored, 'OH', 'serveEffectiveness', 'K2');
+  assert.deepEqual(plain(r.stored), { version: 1, tiers: {} });
+  // The locked indicator, K1 below 2 or above 4, an indicator not offered: refused, setting unchanged.
+  assert.equal(V.setTier(null, 'OH', 'attackEfficiency', 'K2').error, 'LOCKED');
+  assert.equal(V.setTier(null, 'MB', 'blockImpact', 'K3').error, 'K1_RANGE');
+  const four = V.setTier(null, 'OH', 'serveEffectiveness', 'K1').stored;
+  const five = V.setTier(four, 'OH', 'blockImpact', 'K1');
+  assert.equal(five.error, 'K1_RANGE');
+  assert.deepEqual(plain(five.stored), plain(four));
+  assert.equal(V.setTier(null, 'L', 'attackEfficiency', 'K3').error, 'INVALID');
+  assert.equal(V.setTier(null, 'OH', 'receptionStability', 'NA').error, 'INVALID');
+  // Resets: one position, then everything.
+  const two = V.setTier(four, 'S', 'blockImpact', 'K3').stored;
+  assert.deepEqual(Object.keys(plain(two).tiers), ['OH', 'S']);
+  assert.deepEqual(Object.keys(plain(V.resetTiers(two, 'OH')).tiers), ['S']);
+  assert.deepEqual(plain(V.resetTiers(two)), { version: 1, tiers: {} });
+  assert.equal(V.isDefaultTiers(two, 'OPP'), true);
+  assert.equal(V.isDefaultTiers(two, 'OH'), false);
+  assert.equal(V.isDefaultTiers(two), false);
+  assert.equal(V.isDefaultTiers('{broken'), true);
+});
