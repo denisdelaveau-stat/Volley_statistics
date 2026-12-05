@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.5 |
+| Version | 0.6 |
 | Applies to | Target, after VolleyLive v1.28.0 |
-| Last review | 2026-12-04 |
-| Source of truth | None yet. Baseline measured on VolleyLive v1.28.0 build 226 (inventory `VolleyLive_Interfaces_Joueur_Inventaire.docx`). Target code: `js/shared-player-model.js`, `js/shared-player-ui.js`, `css/player-card.css`. |
+| Last review | 2026-12-05 |
+| Source of truth | None yet. Baseline measured on VolleyLive v1.28.0 build 226 (inventory `VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). Target code: `js/shared-player-model.js`, `js/shared-player-ui.js`, `css/player-card.css`. |
 | Related specs | UI-COACH-LIVE, UI-COACH-PLAYERS, UI-COACH-MATRIX, UI-COACH-SET-SUMMARY, UI-COACH-OPP, UI-COACH-HOME, UI-HOME, SYS-DATA, UI-CAPTURE, UI-SUBS, UI-SETLINEUP, UI-TEAMS, UI-REPORTS-GENERATION, UI-SPECTATOR-RANKING, UI-SPECTATOR-TIMELINE, DOM-STATS, DOM-THRESHOLDS, SYS-ARCH, SYS-DESIGN, SYS-I18N, SYS-PWA, SYS-QA; drafts UI-COACH-ROSTER, UI-COACH-DUEL, UI-COACH-COMPARE, UI-COACH-ANALYSIS, UI-SPECTATOR-FOLLOW |
 
 ## 1. Purpose
@@ -524,6 +524,18 @@ Illustrative values (they are not the figures of a real match). Player #15 HUGO,
 
 *Duel variant (4.15): two OPP, the same tiers as the sheet; chevrons pointing to the higher value (same size, 1 to 3 of them), the gap written under them, one line per piece of information, the red « ! » for a low sample, A solid and B dashed in the charts. Implication (workload) shows its gap without chevron.*
 
+![Duel, K1 zoom](UI-PLAYER-CARD_mockup_duel_v2_zoom_k1.png)
+
+*Zoom on the K1 section of the Duel: « Attaque », « Bloc » and « Service », the status of each player under the value, the chevrons and the gap in the middle (« = » and « < 2 pts » when the gap is too small), the last five actions and the curves A solid / B dashed.*
+
+![Duel, K2 zoom](UI-PLAYER-CARD_mockup_duel_v2_zoom_k2.png)
+
+*Zoom on the K2 section: one bar per player, A on the left and B on the right, the indicator and the gap in the middle; « Implication » has no threshold (grey) and no chevron.*
+
+![Duel, attack tile zoom](UI-PLAYER-CARD_mockup_duel_v2_zoom_attaque.png)
+
+*Zoom on one K1 tile (« Attaque »): value and status per player, the counts on one line, the red « ! » for B's low sample, three chevrons for a gap of 13 points.*
+
 ![Tab Impact](UI-PLAYER-CARD_mockup_tab_impact.png)
 
 *Tab « Impact » (4.16), set 2: score-gap curve with the player's rallies in colour (green « A marqué » with its label « +1 » / « +3 », red « Faute » with « −1 », blue « A touché la balle »), his Rallye Matrix row on the same columns, the cursor, the buttons « ‹ » « › » and the detail line. The whole sheet is shown scrolled to its full height: on an iPad the left column stays fixed and the right column scrolls.*
@@ -591,3 +603,4 @@ Every test below is **planned**; none exists yet.
 | 0.3 | 2026-12-04 | One piece of information per line and the red « ! » for a low sample instead of a sentence (`-121` to `-124`); `-44` reworded. |
 | 0.4 | 2026-12-04 | Duel variant (4.15, `-125` to `-138`): two-player sheet with the same tiers, difference chevrons (10 px, same size on both sides, 1 to 3 by gap), letters A / B and line styles instead of player colours, open point O11; mock-up of the duel added. `UI-COACH-DUEL` 1.1 is aligned on it. |
 | 0.5 | 2026-12-04 | Tabs of the sheet (4.16, `-139` to `-158`): « Rallyes » replaced by « Impact » (score-gap curve with the player's rallies, decision D10); « Part & efficacité » integrated in the tab « Attaque » and its page and home card removed (D2 accepted), with « Où il marque » and « Attaque sous pression » (D11, open point O12); `-61`, `-63`, `-64`, `-72` reworded, `-76` retired, `-85` reworded; shared component `VolleyScoreGap`; three mock-ups added. `UI-COACH-DUEL` 1.2 is aligned on it. |
+| 0.6 | 2026-12-05 | Source of truth points to the inventory v3; the three zooms of the Duel mock-up v2 added to 7.5. Superseded files removed from `TO_DO/`: inventory v1 and v2, Duel mock-up v1 and its zooms. |
