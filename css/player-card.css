@@ -674,3 +674,17 @@ button.pc-chip:focus-visible {
 .pc-cause.tone-difficulty i {
   color: var(--live-bad, #ff415c);
 }
+/* The name of the LIVE COURT card in small, always complete: up to two lines in a reserved height, never cut
+   (product owner, 2026-12-06); the card keeps the same size for every player. */
+.live-court-grid > .live-player-card .live-card-main > b {
+  display: -webkit-box;
+  height: 32px;
+  margin: 4px 0 2px;
+  overflow: visible;
+  font-size: 12px;
+  line-height: 16px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  -webkit-box-orient: vertical;
+}

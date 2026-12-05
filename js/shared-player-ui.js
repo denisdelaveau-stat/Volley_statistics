@@ -872,9 +872,7 @@
       return (
         '<article class="live-player-card pc-card pc-card-compact status-neutral" data-position="' +
         esc(zone) +
-        '"><span class="live-position">' +
-        esc(zone) +
-        '</span><div class="live-card-main"><div class="live-card-id"><span class="live-role empty-role">NA</span><strong class="live-number metric-na">NA</strong></div><b class="metric-na">NA</b><span class="live-trend">→</span>' +
+        '"><div class="live-card-main"><div class="live-card-id"><span class="live-role empty-role">NA</span><strong class="live-number metric-na">NA</strong></div><b class="metric-na">NA</b><span class="live-trend">→</span>' +
         counterStrip(null) +
         indicatorLine(null) +
         '</div></article>'
@@ -890,10 +888,9 @@
       esc(zone) +
       '" aria-label="' +
       esc(t('coach.live.openFocus', { name: player.name || '' })) +
-      '"><span class="live-position">' +
-      esc(zone) +
-      // The role chip before the number; no alert text: a problem colours the border and the indicator it is about.
-      '</span><div class="live-card-main"><div class="live-card-id">' +
+      // No zone badge (product owner, 2026-12-06); the zone stays in data-position. The role chip before the number;
+      // no alert text: a problem colours the border and the indicator it is about.
+      '"><div class="live-card-main"><div class="live-card-id">' +
       roleTag(player.position) +
       '<strong class="live-number">#' +
       number +

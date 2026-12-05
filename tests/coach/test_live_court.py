@@ -90,7 +90,9 @@ def test_live_court_focus_navigation_and_landscape_layout(browser):
 
     assert page.locator(".live-court-view").is_visible()
     assert page.locator(".live-player-card").count() == 6
-    assert page.locator(".live-position").all_inner_texts() == ["4", "3", "2", "5", "6", "1"]
+    # No zone badge on the cards (product owner, 2026-12-06); the zones stay in order in data-position.
+    assert page.locator(".live-position").count() == 0
+    assert page.locator(".live-player-card").evaluate_all("x => x.map(e => e.dataset.position)") == ["4", "3", "2", "5", "6", "1"]
     assert page.locator(".live-rally").count() == 12
     assert page.locator(".live-rally.now em").inner_text() == "Now"
 
@@ -375,5 +377,26 @@ def test_live_court_requests_rotation_in_portrait(browser):
     page, errors = _open_with_raw(browser, V2_FIXTURE, viewport={"width": 390, "height": 844})
     assert page.locator(".live-landscape-gate").is_visible()
     assert "Rotate the device" in page.locator(".live-landscape-gate").inner_text()
+    assert not errors
+    page.close()
+
+
+def test_card_name_is_small_and_complete(browser):
+    """Product owner, 2026-12-06: the name of a LIVE COURT card is small and never cut, a long name included; every
+    card keeps the same size."""
+    fixture = copy.deepcopy(V2_FIXTURE)
+    fixture["match"]["currentSetNumber"] = 1
+    for player in fixture["players"]:
+        if player.get("number") == 15:
+            player["name"] = "Jean-Baptiste Delacroix-Montbrun"
+    page, errors = _open_with_raw(browser, fixture, {"width": 820, "height": 1180})
+    name = page.locator('[data-live-player="15"] .live-card-main > b')
+    assert name.inner_text() == "JEAN-BAPTISTE DELACROIX-MONTBRUN"
+    fits = name.evaluate(
+        "e => [parseFloat(getComputedStyle(e).fontSize), e.scrollHeight <= e.clientHeight + 1, e.scrollWidth <= e.clientWidth + 1]"
+    )
+    assert fits[0] <= 14 and fits[1] and fits[2], fits
+    sizes = page.locator(".live-player-card").evaluate_all("x => x.map(e => [e.offsetWidth, e.offsetHeight])")
+    assert len({tuple(x) for x in sizes}) == 1, sizes
     assert not errors
     page.close()

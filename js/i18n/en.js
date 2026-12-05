@@ -701,7 +701,6 @@ window.VolleyI18nMessages.en = {
   'coach.shownOne': '{n} shown',
   'coach.shownMany': '{n} shown',
   // Coach View: LIVE COURT and PLAYER FOCUS (dynamic)
-  'coach.live.net': 'NET',
   'coach.live.last12': 'LAST 12 RALLIES',
   'coach.live.now': 'Now',
   'coach.live.rotate': 'Rotate the device',

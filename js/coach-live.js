@@ -266,9 +266,8 @@
       esc(t('coach.live.legendWatch')) +
       '</span><span class="difficulty">' +
       esc(t('coach.live.legendDifficulty')) +
-      '</span></div></div><div class="live-half-court"><div class="live-net"><span>' +
-      esc(t('coach.live.net')) +
-      '</span></div><div class="live-court-grid"';
+      // The net without its « FILET » label (product owner, 2026-12-06).
+      '</span></div></div><div class="live-half-court"><div class="live-net"></div><div class="live-court-grid"';
     if (C.data.empty) {
       h += '>';
       [4, 3, 2, 5, 6, 1].forEach(function (pos) {
