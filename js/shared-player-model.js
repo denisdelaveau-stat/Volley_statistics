@@ -803,7 +803,12 @@
   function attackZones(source, rallies, number, key) {
     var rule = ATTACK_ZONE[key];
     if (!rule) return null;
-    var out = { inferred: true, unknown: 0 };
+    // `allowed`: the zones the rule can give (OPP 1, 2, 4; OH 2, 4, 6); the others are greyed on the court (-153).
+    var out = { inferred: true, unknown: 0, allowed: [] };
+    Object.keys(rule).forEach(function (z) {
+      if (out.allowed.indexOf(rule[z]) < 0) out.allowed.push(rule[z]);
+    });
+    out.allowed.sort();
     [1, 2, 3, 4, 5, 6].forEach(function (z) {
       out['z' + z] = {
         attempts: 0,
@@ -839,6 +844,54 @@
       var x = out['z' + z];
       x.netEfficiency = x.attempts ? ((x.kills - x.errors - x.blocked) * 100) / x.attempts : null;
       x.sample = x.attempts < 3 ? 'insufficient' : sampleOf(x.attempts, thresholds().sample);
+    });
+    return out;
+  }
+
+  // ------------------------------------------------------------------ « Attaque sous pression » (-154, product rule)
+  // Side-out attacks of the player (the first attack of the team in a rally where the opponent served), grouped by
+  // the reception before them, graded by its result (product owner, 2026-12-06, until the capture records a grade):
+  // Point = 2 (good reception), Continue = 1 (difficult reception), Erreur = 0 (counted with the difficult ones).
+  // Each group: n, point, in play, fault or blocked, net efficiency (%) and sample. Null when the source records no
+  // reception at all.
+  function receptionGradeOf(e) {
+    var o = outcome(e);
+    return o === 'positive' ? 2 : o === 'negative' ? 0 : 1;
+  }
+  function attackPressure(source, rallies, number) {
+    var any = allEvents(source).some(function (e) {
+      return own(e) && e.action === 'reception';
+    });
+    if (!any) return null;
+    function group() {
+      return { n: 0, point: 0, inPlay: 0, faultOrBlocked: 0, netEfficiency: null, sample: 'insufficient' };
+    }
+    var out = { graded: true, good: group(), difficult: group(), unknown: 0 };
+    rallies.forEach(function (r) {
+      if (r.serving !== 'B') return;
+      var acts = r.actions || [],
+        first = attacksOf(acts)[0];
+      if (!first || !same(first.player, number)) return;
+      var at = acts.indexOf(first.event),
+        reception = null;
+      for (var i = 0; i < at; i++)
+        if (own(acts[i]) && acts[i].action === 'reception') {
+          reception = acts[i];
+          break;
+        }
+      if (!reception) {
+        out.unknown++;
+        return;
+      }
+      var g = receptionGradeOf(reception) === 2 ? out.good : out.difficult;
+      g.n++;
+      if (first.outcome === 'KILL') g.point++;
+      else if (first.outcome === 'IN_PLAY') g.inPlay++;
+      else g.faultOrBlocked++;
+    });
+    [out.good, out.difficult].forEach(function (g) {
+      g.netEfficiency = g.n ? ((g.point - g.faultOrBlocked) * 100) / g.n : null;
+      g.sample = g.n < 3 ? 'insufficient' : sampleOf(g.n, thresholds().sample);
     });
     return out;
   }
@@ -1000,11 +1053,11 @@
         attackShare: shareModel,
         // Zones inferred from the rotation (OH, OPP); the capture does not record the reception before an attack (O12).
         zones: attackZones(source, part.rallies, number, role),
-        pressure: null,
+        pressure: attackPressure(source, part.rallies, number),
         reasons: reasons,
       };
     if (!result.zones) reasons.zones = ATTACK_ZONE[role] ? 'NO_ZONES' : 'NOT_FOR_POSITION';
-    reasons.pressure = 'NO_RECEPTION_LINK';
+    if (!result.pressure) reasons.pressure = 'NO_RECEPTION_LINK';
     if (!shareModel) {
       reasons.perRotation = 'NO_ATTACK_MODEL';
       reasons.perPhase = 'NO_ATTACK_MODEL';

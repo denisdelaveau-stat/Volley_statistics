@@ -292,8 +292,25 @@ def test_attack_tab_values_rotations_and_panels(browser):
         assert zones.locator("[data-zones-mode]").input_value() == mode
         assert zones.locator('.pc-zone[data-zone="2"] b').inner_text() == f"{mark} {count(model['z2'])}"
         assert zones.locator(f".pc-zone-court.mode-{mode}").count() == 1
-    # « Attaque sous pression » keeps its dashed « not available » frame (no reception grade linked to the attack).
-    assert page.locator("#sheetTabPanel .pc-pressure .pc-unavailable").count() == 1
+    # The zones the rule never gives for an OPP (3, 5, 6) are greyed and empty; a zone without attack shows nothing.
+    page.locator("#sheetTabPanel [data-zones-mode]").select_option("points")
+    for z in (3, 5, 6):
+        cell = page.locator(f'#sheetTabPanel .pc-zone[data-zone="{z}"]')
+        assert "off" in cell.get_attribute("class") and cell.inner_text().strip() == str(z), z
+    assert "0 att." not in page.locator("#sheetTabPanel .pc-zones").inner_text()
+    # « Attaque sous pression » (-154, product rule of 2026-12-06): side-out attacks grouped by the result of the
+    # reception before them, Point = good, Continue or Erreur = difficult; a group without attack shows nothing.
+    pressure = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 11, {kind: 'match'}).pressure")
+    panel = page.locator("#sheetTabPanel .pc-pressure")
+    assert panel.locator(".pc-unavailable").count() == 0
+    for key in ("good", "difficult"):
+        row = panel.locator(f'[data-pressure="{key}"]')
+        n = pressure[key]["n"]
+        if n:
+            assert f"n = {n}" in row.inner_text()
+            assert row.locator(".pc-pressure-bar i").count() == 3
+        else:
+            assert row.locator(".pc-pressure-bar").count() == 0 and "n =" not in row.inner_text()
     # A middle blocker: no zone rule for his position.
     _open_sheet(page, 2, "attack", "match")
     assert "not available for this position" in page.locator("#sheetTabPanel .pc-zones").inner_text()

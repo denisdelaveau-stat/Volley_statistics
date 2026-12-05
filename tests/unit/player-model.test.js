@@ -185,8 +185,8 @@ test('capture without intermediate contacts: curves are null with their reason, 
   // Zones are inferred for an OH or an OPP only (« Où il marque »); the reception link is never recorded.
   if (['oh', 'opp'].includes(attacker.position)) assert.equal(s.zones.inferred, true);
   else assert.equal(s.reasons.zones, 'NOT_FOR_POSITION');
-  assert.equal(s.pressure, null);
-  assert.equal(s.reasons.pressure, 'NO_RECEPTION_LINK');
+  // The receptions are graded by their result (Point 2, Continue 1, Erreur 0): the pressure panel has its groups.
+  assert.equal(s.pressure.graded, true);
 });
 
 test('explicit context (unified v2): curves are drawn for a player who attacks', () => {
@@ -507,4 +507,29 @@ test('« Impact »: blue only for an attack without finishing the point, nothing
       ['touch', null],
     ]
   );
+});
+
+test('« Attaque sous pression »: side-out attacks by the result of the reception, Point 2 / Continue 1 / Erreur 0 (-154)', () => {
+  const roster = [
+    { number: 9, name: 'OPP', position: 'opp' },
+    { number: 5, name: 'L', position: 'libero' },
+  ];
+  const rally = (list, serving = 'B') => ({ set: 1, list, serving });
+  const data = source(roster, [
+    rally([act(5, 'reception', 'point'), act(9, 'attack', 'point')]), // good, point
+    rally([act(5, 'reception', 'point'), act(9, 'attack', 'continue'), act('A', 'block', 'point')]), // good, blocked
+    rally([act(5, 'reception', 'continue'), act(9, 'attack', 'continue')]), // difficult, in play
+    rally([act(5, 'reception', 'continue'), act(9, 'attack', 'error')]), // difficult, fault
+    rally([act(9, 'attack', 'point')], 'A'), // we served: a transition attack, not counted
+  ]);
+  data.rallies.forEach((r, i) => (r.serving = ['B', 'B', 'B', 'B', 'A'][i]));
+  const p = V.stats(data, 9, { kind: 'match' }).pressure;
+  assert.deepEqual([p.good.n, p.good.point, p.good.faultOrBlocked, p.good.netEfficiency], [2, 1, 1, 0]);
+  assert.deepEqual(
+    [p.difficult.n, p.difficult.inPlay, p.difficult.faultOrBlocked, p.difficult.netEfficiency],
+    [2, 1, 1, -50]
+  );
+  // A source without any reception: no panel figures.
+  const none = source([{ number: 9, name: 'OPP', position: 'opp' }], [[act(9, 'attack', 'point')]]);
+  assert.equal(V.stats(none, 9, { kind: 'match' }).pressure, null);
 });
