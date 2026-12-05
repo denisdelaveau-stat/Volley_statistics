@@ -768,6 +768,69 @@
     }
   }
 
+  // ------------------------------------------------------------------ « Où il marque » (-153, product rule)
+  // The capture does not record where an attack is hit; the zone is inferred from the player's zone at the start of
+  // the rally (product owner, 2026-12-05), for the attacks only (never the serves), for an OH or an OPP:
+  //   OPP: zone 4 → 4; zone 2 or 3 → 2; zone 5, 6 or 1 → 1 (back-row attack).
+  //   OH:  zone 3 or 4 → 4; zone 2 → 2; zone 5, 6 or 1 → 6 (pipe).
+  var ATTACK_ZONE = {
+    opp: { 1: 1, 2: 2, 3: 2, 4: 4, 5: 1, 6: 1 },
+    oh: { 1: 6, 2: 2, 3: 4, 4: 4, 5: 6, 6: 6 },
+  };
+  function zoneAt(source, r, number) {
+    var court = rallyCourt(source, r),
+      zone = null;
+    Object.keys(court).forEach(function (z) {
+      if (zone == null && same(court[z], number)) zone = +String(z).replace(/\D/g, '');
+    });
+    return zone;
+  }
+  // Attacks of the player by inferred zone: attempts, kills, errors, blocked, in play (the point not finished), net
+  // efficiency (%) and sample; null
+  // for a position without a rule. `unknown`: attacks whose zone at the start of the rally is not known.
+  function attackZones(source, rallies, number, key) {
+    var rule = ATTACK_ZONE[key];
+    if (!rule) return null;
+    var out = { inferred: true, unknown: 0 };
+    [1, 2, 3, 4, 5, 6].forEach(function (z) {
+      out['z' + z] = {
+        attempts: 0,
+        kills: 0,
+        errors: 0,
+        blocked: 0,
+        inPlay: 0,
+        netEfficiency: null,
+        sample: 'insufficient',
+      };
+    });
+    rallies.forEach(function (r) {
+      var mine = attacksOf(r.actions).filter(function (a) {
+        return same(a.player, number);
+      });
+      if (!mine.length) return;
+      var at = zoneAt(source, r, number),
+        target = at ? rule[at] : null;
+      mine.forEach(function (a) {
+        if (!target) {
+          out.unknown++;
+          return;
+        }
+        var x = out['z' + target];
+        x.attempts++;
+        if (a.outcome === 'KILL') x.kills++;
+        else if (a.outcome === 'ERROR') x.errors++;
+        else if (a.outcome === 'BLOCKED') x.blocked++;
+        else x.inPlay++;
+      });
+    });
+    [1, 2, 3, 4, 5, 6].forEach(function (z) {
+      var x = out['z' + z];
+      x.netEfficiency = x.attempts ? ((x.kills - x.errors - x.blocked) * 100) / x.attempts : null;
+      x.sample = x.attempts < 3 ? 'insufficient' : sampleOf(x.attempts, thresholds().sample);
+    });
+    return out;
+  }
+
   // ------------------------------------------------------------------ stats (memoised per source, number, scope)
   var cache = typeof WeakMap === 'function' ? new WeakMap() : null;
   function memo(source) {
@@ -922,12 +985,12 @@
         perRotation: shareModel ? shareModel.byRotation : null,
         perPhase: shareModel ? shareModel.byPhase : null,
         attackShare: shareModel,
-        // The capture records neither the origin zone of an attack nor the reception before it (open point O12).
-        zones: null,
+        // Zones inferred from the rotation (OH, OPP); the capture does not record the reception before an attack (O12).
+        zones: attackZones(source, part.rallies, number, role),
         pressure: null,
         reasons: reasons,
       };
-    reasons.zones = 'NO_ZONES';
+    if (!result.zones) reasons.zones = ATTACK_ZONE[role] ? 'NO_ZONES' : 'NOT_FOR_POSITION';
     reasons.pressure = 'NO_RECEPTION_LINK';
     if (!shareModel) {
       reasons.perRotation = 'NO_ATTACK_MODEL';

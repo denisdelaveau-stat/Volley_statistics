@@ -182,8 +182,10 @@ test('capture without intermediate contacts: curves are null with their reason, 
   assert.equal(s.attack.curve.points, null);
   assert.equal(s.attack.curve.reason, 'NO_INTERMEDIATE_CONTACTS');
   assert.ok(s.attack.attempts > 0);
-  assert.equal(s.zones, null);
-  assert.equal(s.reasons.zones, 'NO_ZONES');
+  // Zones are inferred for an OH or an OPP only (« Où il marque »); the reception link is never recorded.
+  if (['oh', 'opp'].includes(attacker.position)) assert.equal(s.zones.inferred, true);
+  else assert.equal(s.reasons.zones, 'NOT_FOR_POSITION');
+  assert.equal(s.pressure, null);
   assert.equal(s.reasons.pressure, 'NO_RECEPTION_LINK');
 });
 
@@ -424,4 +426,58 @@ test('setting of the tiers: moves, refusals and resets keep only the differences
   assert.equal(V.isDefaultTiers(two, 'OH'), false);
   assert.equal(V.isDefaultTiers(two), false);
   assert.equal(V.isDefaultTiers('{broken'), true);
+});
+
+test('« Où il marque »: the attack zone inferred from the zone at the start of the rally (OPP, OH; never the serves)', () => {
+  // onCourt lists the players from zone 1 to zone 6: the player is put in the zone `z` of each rally.
+  function rally(number, z, actions) {
+    const onCourt = [91, 92, 93, 94, 95, 96];
+    onCourt[z - 1] = number;
+    return { set: 1, actions, winner: 'team1', serving: 'A', onCourt };
+  }
+  function src(position, rallies) {
+    return {
+      explicitContext: true,
+      match: { currentSet: 1, team: { roster: [{ number: 7, name: 'X', position }] } },
+      rallies,
+      events: rallies.flatMap((r) => r.actions),
+    };
+  }
+  const opp = V.stats(
+    src('opp', [
+      rally(7, 4, [act(7, 'attack', 'point')]), // 4 → 4
+      rally(7, 3, [act(7, 'attack', 'point')]), // 3 → 2
+      rally(7, 2, [act(7, 'attack', 'error')]), // 2 → 2
+      rally(7, 6, [act(7, 'attack', 'continue'), act('A', 'block', 'point')]), // 6 → 1, blocked
+      rally(7, 1, [act(7, 'service', 'point')]), // a serve is not counted
+    ]),
+    7,
+    { kind: 'match' }
+  ).zones;
+  assert.equal(opp.inferred, true);
+  assert.deepEqual(
+    [1, 2, 3, 4, 5, 6].map((z) => opp['z' + z].attempts),
+    [1, 2, 0, 1, 0, 0]
+  );
+  assert.deepEqual([opp.z2.kills, opp.z2.errors, opp.z1.blocked], [1, 1, 1]);
+  assert.equal(opp.z2.netEfficiency, 0);
+  assert.equal(opp.z2.sample, 'insufficient');
+  const oh = V.stats(
+    src('oh', [
+      rally(7, 3, [act(7, 'attack', 'point')]), // 3 → 4
+      rally(7, 2, [act(7, 'attack', 'point')]), // 2 → 2
+      rally(7, 5, [act(7, 'attack', 'error')]), // 5 → 6 (pipe)
+      rally(7, 1, [act(7, 'attack', 'point')]), // 1 → 6
+    ]),
+    7,
+    { kind: 'match' }
+  ).zones;
+  assert.deepEqual(
+    [1, 2, 3, 4, 5, 6].map((z) => oh['z' + z].attempts),
+    [0, 1, 0, 1, 0, 2]
+  );
+  // A middle blocker, a setter, a libero: no rule, no zone.
+  const mb = V.stats(src('mb', [rally(7, 3, [act(7, 'attack', 'point')])]), 7, { kind: 'match' });
+  assert.equal(mb.zones, null);
+  assert.equal(mb.reasons.zones, 'NOT_FOR_POSITION');
 });

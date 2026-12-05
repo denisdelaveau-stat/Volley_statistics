@@ -495,21 +495,6 @@ path.sg-end {
   color: var(--cv-muted, #9cc2dd);
   font-size: 13px;
 }
-.pc-zone-court {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-}
-.pc-zone {
-  display: grid;
-  place-items: center;
-  min-height: 56px;
-  border: 1px solid var(--cv-line, #245b80);
-  border-radius: 6px;
-}
-.pc-zone.small {
-  border-style: dotted;
-}
 .pc-pressure-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
@@ -549,4 +534,102 @@ path.sg-end {
 .sheet-match-actions li span {
   min-width: 120px;
   color: var(--cv-muted, #9cc2dd);
+}
+
+/* « Où il marque » (-153): a flat half-court 4 – 3 – 2 / 5 – 6 – 1 under the net; each zone shaded on a neutral ramp
+   by its share of the player's attacks; with « Montrer les erreurs », the zones with faults turn red. */
+.pc-zone-note {
+  margin: 0 0 6px;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 12px;
+  font-weight: 700;
+}
+/* The view of the zones: a drop-down list of 44 px (where he scores, where he attacks in error, without finishing). */
+.pc-zone-select select {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 6px;
+  padding: 0 10px;
+  border: 1px solid var(--cv-line, #1681b3);
+  border-radius: 8px;
+  background: var(--cv-surface, #07233f);
+  color: var(--cv-text, #f5f9ff);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+}
+.pc-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.pc-zone-court {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding-top: 10px;
+}
+.pc-zone-net {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--cv-text, #e2edf3);
+}
+.pc-zone {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 64px;
+  border: 1px solid var(--cv-line, #245b80);
+  border-radius: 6px;
+}
+.pc-zone b {
+  font-size: 18px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.pc-zone small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 12px;
+  font-weight: 700;
+}
+.pc-zone-name {
+  position: absolute;
+  top: 3px;
+  left: 6px;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 12px;
+  font-weight: 800;
+}
+.pc-zone.small {
+  border-style: dotted;
+}
+/* Each view shades its zones in its colour (the matrix family): green points, red errors, blue in play. */
+.pc-zone-court .pc-zone {
+  --pc-zone: 34, 211, 154;
+  background: rgba(var(--pc-zone), calc(0.04 + var(--pc-share, 0) * 0.36));
+}
+.pc-zone-court.mode-errors .pc-zone {
+  --pc-zone: 239, 75, 80;
+}
+.pc-zone-court.mode-inPlay .pc-zone {
+  --pc-zone: 59, 130, 246;
+}
+.pc-zone-court .pc-zone.has {
+  border-color: rgb(var(--pc-zone));
+}
+.pc-zone-court .pc-zone.has b {
+  color: rgb(var(--pc-zone));
 }

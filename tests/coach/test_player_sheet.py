@@ -269,9 +269,35 @@ def test_attack_tab_values_rotations_and_panels(browser):
     # « Après réception / transition » and « Par set » with the period MATCH.
     assert page.locator("#sheetTabPanel .at-split").count() == 2
     assert "NET EFF." in page.locator("#sheetTabPanel .at-split thead").first.inner_text()
-    # The two panels keep their place with their dashed « not available » frame.
-    assert page.locator("#sheetTabPanel .pc-zones .pc-unavailable").count() == 1
+    # « Où il marque » (-153, -159, -160, product rule of 2026-12-05): zones inferred from the rotation for an OPP —
+    # 4 → 4, 2 or 3 → 2, 5, 6 or 1 → 1; every attack of the period is in a zone; a drop-down list chooses the view:
+    # where he scores (default), where he attacks in error, where he attacks without finishing the point.
+    zones = page.locator("#sheetTabPanel .pc-zones")
+    assert "Zone inferred from the rotation" in zones.inner_text()
+    model = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 11, {kind: 'match'})")["zones"]
+    attempts = {z: model["z" + str(z)]["attempts"] for z in range(1, 7)}
+    assert attempts[3] == attempts[5] == attempts[6] == 0
+    total = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 11, {kind: 'match'}).attack.attempts")
+    assert sum(attempts.values()) + model["unknown"] == total
+    select = zones.locator("[data-zones-mode]")
+    assert select.input_value() == "points"
+    assert select.evaluate("e => e.getBoundingClientRect().height") >= 44
+    assert zones.locator('.pc-zone[data-zone="4"] b').inner_text() == f"✓ {model['z4']['kills']}"
+    for mode, mark, count in (
+        ("errors", "✕", lambda x: x["errors"] + x["blocked"]),
+        ("inPlay", "○", lambda x: x["inPlay"]),
+    ):
+        page.locator("#sheetTabPanel [data-zones-mode]").select_option(mode)
+        zones = page.locator("#sheetTabPanel .pc-zones")
+        assert zones.locator("[data-zones-mode]").input_value() == mode
+        assert zones.locator('.pc-zone[data-zone="2"] b').inner_text() == f"{mark} {count(model['z2'])}"
+        assert zones.locator(f".pc-zone-court.mode-{mode}").count() == 1
+    # « Attaque sous pression » keeps its dashed « not available » frame (no reception grade linked to the attack).
     assert page.locator("#sheetTabPanel .pc-pressure .pc-unavailable").count() == 1
+    # A middle blocker: no zone rule for his position.
+    _open_sheet(page, 2, "attack", "match")
+    assert "not available for this position" in page.locator("#sheetTabPanel .pc-zones").inner_text()
+    _open_sheet(page, 11, "attack", "match")
     assert page.locator("#sheetTabPanel .at-tokens li").count() >= 1
     assert page.locator("#sheetTabPanel .at-kpi, #sheetTabPanel .at-chart").count() == 0
     for viewport in ({"width": 820, "height": 1180}, {"width": 1133, "height": 744}):
