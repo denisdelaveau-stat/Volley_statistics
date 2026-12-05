@@ -1,6 +1,6 @@
 /* Volley Live Coach UI — the player sheet (PLAYER FOCUS): header card, zone, period, and the indicator sections
    K1 · Indicateurs clés, K2 · Indicateurs complémentaires and K3 · Détail (folded).
-   Spec: docs/specs/UI-PLAYER-CARD.md (draft in TO_DO/, step 3), UI-COACH-LIVE.
+   Spec: docs/specs/UI-PLAYER-CARD.md, UI-COACH-LIVE.
    Every figure comes from VolleyPlayer.stats (js/shared-player-model.js); the tiers from VolleyPlayer.tiers (-120);
    the tiles from VolleyPlayerUI.indicatorTile (js/shared-player-ui.js). */
 (function () {
@@ -45,13 +45,6 @@
     if (a.code === 'settingErrors') return 'setQuality';
     if (a.code === 'serveErrors2') return 'serveEffectiveness';
     return MAIN_METRIC[s.mainSkill] || null;
-  }
-  function trendSymbol(trend) {
-    return trend === 'up' ? '↑' : trend === 'down' ? '↓' : '→';
-  }
-  function effText(s) {
-    if (s.eff == null) return '<span class="metric-na">NA</span>';
-    return (s.effDerived ? '≈' : '') + (s.eff > 0 ? '+' : '') + s.eff + '%';
   }
 
   // ------------------------------------------------------------------ head: navigation and period (-59, -60)
@@ -115,47 +108,9 @@
   }
 
   // ------------------------------------------------------------------ header card (-35, -60, -102)
+  // The shared card, variant « header » (UI-PLAYER-CARD-33, -35).
   function headerCard(p, s, zone, empty) {
-    if (empty)
-      return (
-        '<article class="focus-player-card status-neutral"><strong class="metric-na">NA</strong><b class="metric-na">NA</b>' +
-        '<span class="live-role empty-role">NA</span><div class="focus-status metric-na">NA</div>' +
-        '<div class="focus-alert focus-alert-empty" aria-hidden="true"></div>' +
-        '<div class="focus-player-mini"><span>PTS<b class="metric-na">0</b></span><span>ERR<b class="metric-na">0</b></span><span>EFF<b class="metric-na">NA</b></span></div></article>'
-      );
-    var alert = P.alertText(s.alert);
-    return (
-      '<article class="focus-player-card status-' +
-      s.shownStatus +
-      '"><span class="focus-trend">' +
-      trendSymbol(s.trend) +
-      '</span><strong>#' +
-      esc(String(p.number).padStart(2, '0')) +
-      '</strong><b>' +
-      esc(String(p.name || t('coach.player')).toUpperCase()) +
-      '</b><div>' +
-      P.roleChip(p) +
-      ' <span>' +
-      esc(U.zone(zone || 'NA')) +
-      '</span></div><div class="focus-status"' +
-      (s.shownStatus !== s.status ? ' title="' + esc(t('coach.live.sampleInsufficient')) + '"' : '') +
-      '>' +
-      P.liveStatusLabel(s.status) +
-      '</div>' +
-      // The alert zone keeps its place even without an alert: every player card has the same size (REQ6).
-      (alert
-        ? '<div class="focus-alert">⚠ <span>' + esc(alert) + '</span></div>'
-        : '<div class="focus-alert focus-alert-empty" aria-hidden="true"></div>') +
-      '<div class="focus-player-mini"><span>PTS<b>' +
-      s.points +
-      '</b></span><span>ERR<b>' +
-      s.errors +
-      '</b></span><span>EFF<b title="' +
-      (s.effDerived ? esc(t('coach.live.derived')) : '') +
-      '">' +
-      effText(s) +
-      '</b></span></div></article>'
-    );
+    return U.card(p, s, { variant: 'header', zone: zone, alert: empty ? '' : P.alertText(s.alert), empty: empty });
   }
 
   // ------------------------------------------------------------------ sections K1, K2, K3 (-97 to -105)

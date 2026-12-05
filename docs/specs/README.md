@@ -72,6 +72,7 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-COACH-LIVE](UI-COACH-LIVE.md) | Coach View: Live court and PLAYER FOCUS | Current |
 | [UI-COACH-SET-SUMMARY](UI-COACH-SET-SUMMARY.md) | Coach View: « Synthèse » (end of set and timeouts) | Current |
 | [UI-COACH-MATRIX](UI-COACH-MATRIX.md) | Coach View: « Rallye Matrix » (players × rallies) | Current |
+| [UI-PLAYER-CARD](UI-PLAYER-CARD.md) | Player model, shared player blocks, player sheet (K1 / K2 / K3, tabs) and tiers setting | Current |
 | [UI-SPECTATOR](UI-SPECTATOR.md) | Spectator View: shell, navigation and set selection | Current |
 | [UI-SPECTATOR-SCORE](UI-SPECTATOR-SCORE.md) | Spectator View: live score and momentum | Current |
 | [UI-SPECTATOR-TIMELINE](UI-SPECTATOR-TIMELINE.md) | Spectator View: timeline | Current |
@@ -97,7 +98,6 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | [UI-SPECTATOR-FOLLOW](../../TO_DO/UI-SPECTATOR-FOLLOW.md) | Spectator View: follow a player, player detail, highlights and alerts |
 | [UI-SPECTATOR-VIDEO](../../TO_DO/UI-SPECTATOR-VIDEO.md) | Spectator View: optional Twitch live video |
 | [UI-SPECTATOR-NOW](../../TO_DO/UI-SPECTATOR-NOW.md) | Spectator View: « What Matters Now » contextual insight |
-| [UI-PLAYER-CARD](../../TO_DO/UI-PLAYER-CARD.md) | Player card optimisation: shared components, player model and unified player sheet |
 | [Coach View review plan](../../TO_DO/COACH_VIEW_REVIEW_PLAN.md) | Page-by-page review of the Coach View: duplicates, layout, validation |
 
 ## 3. Glossary

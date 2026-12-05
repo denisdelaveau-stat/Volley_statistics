@@ -194,51 +194,12 @@
       '</header>'
     );
   }
+  // The cards of LIVE COURT are the shared card, variant « compact » (UI-PLAYER-CARD-33, -34).
   function liveEmptyCard(position) {
-    return (
-      '<article class="live-player-card status-neutral" data-position="' +
-      position +
-      '"><span class="live-position">' +
-      position +
-      '</span><div class="live-card-main"><strong class="live-number metric-na">NA</strong><b class="metric-na">NA</b><span class="live-role empty-role">NA</span><span class="live-trend">→</span><div class="live-mini"><span>PTS<b class="metric-na">0</b></span><span>ERR<b class="metric-na">0</b></span><span>EFF<b class="metric-na">NA</b></span></div></div></article>'
-    );
+    return window.VolleyPlayerUI.card(null, null, { variant: 'compact', zone: position, empty: true });
   }
   function livePlayerCard(position, p, s) {
-    return (
-      '<button type="button" class="live-player-card status-' +
-      s.status +
-      '" data-live-player="' +
-      esc(p.number) +
-      '" data-open-player="' +
-      esc(p.number) +
-      '" data-open-origin="live-court" data-position="' +
-      position +
-      '" aria-label="' +
-      esc(t('coach.live.openFocus', { name: p.name || '' })) +
-      '"><span class="live-position">' +
-      position +
-      '</span><div class="live-card-main"><strong class="live-number">#' +
-      esc(String(p.number).padStart(2, '0')) +
-      '</strong><b>' +
-      esc(String(p.name || t('coach.player')).toUpperCase()) +
-      '</b>' +
-      roleChip(p) +
-      '<span class="live-trend">' +
-      trendSymbol(s.trend) +
-      '</span><div class="live-mini"><span>PTS<b>' +
-      s.points +
-      '</b></span><span>ERR<b>' +
-      s.errors +
-      '</b></span><span>EFF<b title="' +
-      (['reception', 'defense'].indexOf(s.mainSkill) > -1 ? t('coach.live.derived') : '') +
-      '">' +
-      playerEffText(s) +
-      '</b></span></div>' +
-      (s.status !== 'good'
-        ? '<div class="live-alert-strip"><span>⚠</span>' + esc(s.alert || liveStatusLabel(s.status)) + '</div>'
-        : '') +
-      '</div></button>'
-    );
+    return window.VolleyPlayerUI.card(p, s.stats, { variant: 'compact', zone: position, alert: s.alert });
   }
   // LIVE COURT and PLAYER FOCUS ask to rotate only on phones held in portrait; a tablet in portrait has room for
   // the court (UI-COACH-LIVE).

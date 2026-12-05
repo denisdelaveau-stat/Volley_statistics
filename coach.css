@@ -1650,7 +1650,7 @@
 .focus-player-mini span {
   text-align: center;
   color: var(--cv-muted, #9ec7dd);
-  font-size: 10px;
+  font-size: 11px; /* UI-PLAYER-CARD-40: labels of the counter strip at 11 px at least */
 }
 .live-mini span + span,
 .focus-player-mini span + span {

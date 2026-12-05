@@ -56,7 +56,7 @@ Every value stays honest about its sample size, and the screen never decides for
 | UI-COACH-OPP (« Part & efficacité ») | Extends it with a comparison of two players and with the split of attacks by reception quality. The outcomes (Point = `KILL`, Error, Continue = `IN_PLAY`, `BLOCKED`) and the side-out / transition split are those of UI-COACH-OPP §3 and `UI-COACH-OPP-24`. |
 | UI-COACH (shell) | The Duel lives inside the Coach View shell: same data source, source badge, periods and read-only rule (`UI-COACH-DUEL-02`, `-19`, `-21`). It adds no tab (`UI-COACH-02`, `UI-COACH-HOME-18`). |
 | UI-COACH-HOME | No home card in this version (open point O8); the home grid is unchanged. |
-| UI-PLAYER-CARD | Version 1.1: the Duel is the two-player variant of the player sheet (`UI-PLAYER-CARD` 4.15, mock-up `UI-PLAYER-CARD_mockup_duel_v2.png`). Its « Face à face », sparklines and slot colours are replaced by the K1 / K2 / K3 tiers and the difference chevrons; regions D and E and the entry remain specific to the Duel (section 4.13). |
+| UI-PLAYER-CARD | Version 1.1: the Duel is the two-player variant of the player sheet (`UI-PLAYER-CARD` 4.15, mock-up `docs/img/player-card/UI-PLAYER-CARD_mockup_duel_v2.png`). Its « Face à face », sparklines and slot colours are replaced by the K1 / K2 / K3 tiers and the difference chevrons; regions D and E and the entry remain specific to the Duel (section 4.13). |
 
 ### 2.2 Impact on official specs
 
@@ -460,7 +460,7 @@ Source independence is `UI-COACH-DUEL-09`: when a source lacks a field, the depe
 
 ## 7. Interface
 
-Version 1.1: sections 7.1 to 7.3 describe the arrangement of version 1.0 (butterfly, sparklines, slot colours). The layout of the K1 / K2 / K3 variant is in `UI-PLAYER-CARD` 4.15 and in the mock-up `UI-PLAYER-CARD_mockup_duel_v2.png`; regions D and E and sections 7.4 to 7.6 are unchanged.
+Version 1.1: sections 7.1 to 7.3 describe the arrangement of version 1.0 (butterfly, sparklines, slot colours). The layout of the K1 / K2 / K3 variant is in `UI-PLAYER-CARD` 4.15 and in the mock-up `docs/img/player-card/UI-PLAYER-CARD_mockup_duel_v2.png`; regions D and E and sections 7.4 to 7.6 are unchanged.
 
 Reference image (validated visual): ![Duel de poste — validated visual reference](UI-COACH-DUEL.png)
 

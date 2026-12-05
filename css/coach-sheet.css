@@ -1,6 +1,7 @@
-/* VolleyLive Coach View — tabs of the player sheet « Impact », « Attaque », « Match » (spec TO_DO/UI-PLAYER-CARD.md,
+/* VolleyLive Coach View — tabs of the player sheet « Impact », « Attaque », « Match » (spec docs/specs/UI-PLAYER-CARD.md,
    4.16, step 5). The rows of « Attaque » keep the look of the former « Part & efficacité » page (UI-COACH-OPP), whose
-   rules moved here with it; text at least 13 px. */
+   rules moved here with it; text at least 13 px.
+   Spec: docs/specs/UI-PLAYER-CARD.md. */
 
 .at-coverage {
   margin: 12px 0 0;

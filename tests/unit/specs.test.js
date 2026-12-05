@@ -37,12 +37,12 @@ function section(text, number) {
   return end < 0 ? rest : rest.slice(0, end);
 }
 // Requirement IDs cited in a text: full IDs, plus short forms after a full ID in the same table cell
-// ("`X-01`, `-02`" and "`X-01` to `-08`").
+// ("`X-01`, `-02`" and "`X-01` to `-08`"). Two or three digits: a spec may hold more than 99 requirements.
 function citedIds(text, specId) {
   const ids = new Set();
   for (const cell of text.split('|')) {
     let last = null;
-    const re = new RegExp('`(' + specId + '-(\\d{2}))`|(to )?`-(\\d{2})`', 'g');
+    const re = new RegExp('`(' + specId + '-(\\d{2,3}))`|(to )?`-(\\d{2,3})`', 'g');
     let m;
     while ((m = re.exec(cell))) {
       if (m[1]) {
@@ -80,7 +80,7 @@ for (const file of specFiles) {
   });
 
   test(specId + ': requirements are numbered once, and each one is traced in section 9', () => {
-    const declared = [...section(text, 4).matchAll(/^\| `([A-Z0-9-]+-\d{2})` \|/gm)].map((m) => m[1]);
+    const declared = [...section(text, 4).matchAll(/^\| `([A-Z0-9-]+?-\d{2,3})` \|/gm)].map((m) => m[1]);
     assert.ok(declared.length > 0, 'at least one requirement');
     assert.equal(new Set(declared).size, declared.length, 'no duplicate requirement ID');
     for (const id of declared) assert.ok(id.startsWith(specId + '-'), id + ' belongs to ' + specId);

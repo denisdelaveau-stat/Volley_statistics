@@ -1,4 +1,4 @@
-// Player model (js/shared-player-model.js, spec TO_DO/UI-PLAYER-CARD.md 4.2 and 4.14): counts per scope, a
+// Player model (js/shared-player-model.js, spec docs/specs/UI-PLAYER-CARD.md 4.2 and 4.14): counts per scope, a
 // substitute, the libero, missing contacts, determinism, the NAIA worked examples and the K1 / K2 / K3 tiers.
 const test = require('node:test');
 const assert = require('node:assert/strict');

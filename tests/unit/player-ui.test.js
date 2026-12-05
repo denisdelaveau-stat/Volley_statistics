@@ -1,4 +1,4 @@
-// Role vocabulary and court zone label (js/shared-player-ui.js, spec TO_DO/UI-PLAYER-CARD.md -20 to -22, decision D6).
+// Role vocabulary and court zone label (js/shared-player-ui.js, spec docs/specs/UI-PLAYER-CARD.md -20 to -22, decision D6).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadBrowserScriptsWith } = require('./load-browser-scripts');
@@ -116,4 +116,30 @@ test('retired player surfaces do not come back (UI-PLAYER-CARD-82 to -84, -86)',
     for (const name of retired)
       if (file !== 'js/shared-player-model.js' && text.includes(name)) found.push(`${file}: ${name}`);
   assert.deepEqual(found, []);
+});
+
+test('the player modules name their spec, are precached and declare their globals (-94, -96)', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { ROOT } = require('./load-browser-scripts');
+  const files = [
+    'js/shared-player-model.js',
+    'js/shared-player-ui.js',
+    'js/shared-score-gap.js',
+    'js/coach-sheet.js',
+    'js/coach-sheet-tabs.js',
+    'css/player-card.css',
+    'css/coach-sheet.css',
+  ];
+  const worker = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+  const manifest = fs.readFileSync(path.join(ROOT, 'SOURCE_MANIFEST_v1.28.0.txt'), 'utf8');
+  for (const file of files) {
+    const head = fs.readFileSync(path.join(ROOT, file), 'utf8').slice(0, 1200);
+    assert.match(head, /Spec: docs\/specs\/UI-PLAYER-CARD\.md/, file + ' names its spec');
+    assert.ok(worker.includes("'" + file + "'"), file + ' is in the precache of sw.js');
+    assert.ok(manifest.includes('  ' + file), file + ' is in the source manifest');
+  }
+  const eslint = fs.readFileSync(path.join(ROOT, 'eslint.config.js'), 'utf8');
+  for (const name of ['VolleyPlayer', 'VolleyPlayerUI', 'VolleyScoreGap'])
+    assert.match(eslint, new RegExp('\\b' + name + ": 'readonly'"), name);
 });

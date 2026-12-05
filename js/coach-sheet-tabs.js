@@ -1,9 +1,10 @@
 /* Volley Live Coach UI — tabs of the player sheet: « Impact », « Attaque » (OPP, OH, MB) and « Match »
-   (spec TO_DO/UI-PLAYER-CARD.md 4.16, -61, -63 to -65, -139 to -158; step 5).
+   (spec docs/specs/UI-PLAYER-CARD.md 4.16, -61, -63 to -65, -139 to -158; step 5).
    « Impact »: the score-gap chart of VolleyScoreGap with the player's rallies overlaid, his Rallye Matrix row under it,
    a cursor and a detail line. « Attaque »: the rows of the former « Part & efficacité » page (VolleyAttackShare), the
    panels « Où il marque » and « Attaque sous pression » (not available with the current capture, decision D11) and
-   the 5 last attacks. « Match »: per set, substitutions, actions. A tab never repeats a figure of the tiers (-139). */
+   the 5 last attacks. « Match »: per set, substitutions, actions. A tab never repeats a figure of the tiers (-139).
+   Spec: docs/specs/UI-PLAYER-CARD.md. */
 (function () {
   'use strict';
   var P = window.VolleyCoachParts,

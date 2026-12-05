@@ -1,6 +1,6 @@
 /* VolleyLive Settings controller: default match format, interface language, visual theme (js/shared-theme.js),
    gamepad setup, recommended capture orientation per mode (js/orientation-advice.js, js/orientation-matrix.js) and the
-   indicator tiers of the player sheet (TO_DO/UI-PLAYER-CARD.md 4.14).
+   indicator tiers of the player sheet (docs/specs/UI-PLAYER-CARD.md 4.14).
    Spec: docs/specs/UI-HOME.md (Settings) */
 (function () {
   var shell = window.VolleyShell;

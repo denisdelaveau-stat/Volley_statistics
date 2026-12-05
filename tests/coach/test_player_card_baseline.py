@@ -1,0 +1,82 @@
+"""Player blocks baseline (docs/specs/UI-PLAYER-CARD.md -91), after tests/coach/test_matrix_baseline.py.
+
+Frozen in tests/visual_baselines/player_card_v1.json, for each theme (Nuit, Carbone, Clair, Intense): the chip of each
+role in its four sizes, the « compact » card of LIVE COURT, the « header » card, the tiles K1 / K2 / K3 and the section
+heads of the player sheet — their size and their computed colours. It does not depend on fonts, so it gives the same
+result on Windows and on the Linux CI. When a change is wanted, regenerate it with:
+
+    UPDATE_BASELINES=1 python -m pytest tests/coach/test_player_card_baseline.py
+"""
+import json
+import os
+
+from helpers import APP_URI, ROOT
+
+BASELINE = ROOT / "tests" / "visual_baselines" / "player_card_v1.json"
+THEMES = ("night", "carbon", "light", "intense")
+V2_FIXTURE = json.loads((ROOT / "statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json").read_text(encoding="utf-8"))
+SNAPSHOT = """() => {
+  const css = e => getComputedStyle(e);
+  const look = e => e ? [css(e).color, css(e).backgroundColor, css(e).borderTopColor, css(e).borderTopWidth] : null;
+  const host = document.createElement('div');
+  host.innerHTML = ['setter', 'oh', 'mb', 'opp', 'libero'].map(r => ['xs', 'sm', 'md', 'lg']
+    .map(size => window.VolleyPlayerUI.chip({ number: 7, name: 'Test', position: r }, { size, role: true })).join('')).join('');
+  document.querySelector('.player-focus-view').appendChild(host);
+  const chips = [...host.querySelectorAll('.pc-chip')].map(c => {
+    const dot = c.querySelector('.pc-chip-dot'), r = dot.getBoundingClientRect();
+    return [c.className, Math.round(r.width), Math.round(r.height), css(dot).backgroundColor, css(dot).color];
+  });
+  host.remove();
+  const tile = sel => { const e = document.querySelector(sel); return e ? {
+    cls: e.className, size: [Math.round(e.offsetWidth), Math.round(e.offsetHeight)], look: look(e),
+    value: look(e.querySelector('.pc-value')), status: look(e.querySelector('.pc-status')) } : null; };
+  return {
+    chips,
+    header: look(document.querySelector('.focus-player-card')),
+    pill: look(document.querySelector('.focus-status')),
+    k1: tile('.pc-tier-k1 .pc-tile'),
+    k2: tile('.pc-tier-k2 .pc-tile'),
+    k3: tile('.pc-tier-k3 .pc-tile'),
+    heads: [...document.querySelectorAll('.pc-tier-badge')].map(look),
+    tabs: [...document.querySelectorAll('[data-sheet-tab]')].map(look),
+  };
+}"""
+COURT = """() => [...document.querySelectorAll('.live-player-card')].map(c => [c.className, Math.round(c.offsetWidth),
+  Math.round(c.offsetHeight), getComputedStyle(c).borderTopColor, getComputedStyle(c.querySelector('.live-role')).backgroundColor])"""
+
+
+def snapshot(browser):
+    page = browser.new_page(viewport={"width": 1180, "height": 820})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(APP_URI)
+    page.evaluate(
+        "raw => { localStorage.clear(); sessionStorage.clear(); sessionStorage.setItem('volleyAnalysis.replay.v1', JSON.stringify(raw));"
+        " sessionStorage.setItem('volleyAnalysis.replay.source.v1', 'baseline.json'); }",
+        V2_FIXTURE,
+    )
+    page.reload()
+    out = {}
+    for theme in THEMES:
+        page.evaluate("t => { window.VolleyTheme.set(t); window.VolleyCoach.open('live-court'); }", theme)
+        page.wait_for_timeout(150)
+        court = page.evaluate(COURT)
+        page.locator('[data-live-player="15"]').click()
+        page.locator("[data-sheet-k3]").click()
+        page.wait_for_timeout(100)
+        out[theme] = dict(page.evaluate(SNAPSHOT), court=court)
+    assert errors == []
+    page.close()
+    return out
+
+
+def test_player_blocks_match_the_baseline_in_every_theme(browser):
+    current = snapshot(browser)
+    if os.environ.get("UPDATE_BASELINES") == "1" or not BASELINE.exists():
+        BASELINE.write_text(json.dumps(current, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    expected = json.loads(BASELINE.read_text(encoding="utf-8"))
+    for theme in THEMES:
+        for part in ("chips", "court", "header", "pill", "k1", "k2", "k3", "heads", "tabs"):
+            assert current[theme][part] == expected[theme][part], (theme, part)
+    # The role colours follow the theme (UI-PLAYER-CARD-23): the setter chip is not the same in Nuit and in Clair.
+    assert current["night"]["chips"][0][3] != current["light"]["chips"][0][3]
