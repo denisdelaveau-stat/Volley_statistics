@@ -218,3 +218,124 @@ def test_every_entry_point_opens_the_right_player(browser):
     assert page.locator(".ci-card").count() > 0
     assert errors == []
     page.close()
+
+
+def _open_sheet(page, number, tab=None, scope=None):
+    page.evaluate(
+        "([n, tab, scope]) => { const P = window.VolleyCoachParts; window.VolleyCoach.open('players');"
+        " P.openPlayer(n, {origin: 'players', tab: tab, scope: scope}); }",
+        [number, tab, scope],
+    )
+    page.wait_for_timeout(120)
+
+
+def test_tabs_follow_the_position_and_the_entry_point(browser):
+    """UI-PLAYER-CARD-61, -139: « Impact », « Attaque » (OPP, OH, MB only) and « Match », 44 px at least; the entry
+    point chooses the tab (-72 Rallye Matrix → Impact, -73 Synthèse and -75 Alertes → Match)."""
+    page, errors = _open(browser, V1_REFERENCE)
+    _open_sheet(page, 11)
+    tabs = page.locator("[data-sheet-tab]")
+    assert tabs.all_inner_texts() == ["Impact", "Attack", "Match"]
+    assert tabs.first.get_attribute("aria-selected") == "true"
+    assert all(h >= 44 for h in tabs.evaluate_all("x => x.map(e => e.getBoundingClientRect().height)"))
+    _open_sheet(page, 20)  # setter: no « Attaque »
+    assert page.locator("[data-sheet-tab]").all_inner_texts() == ["Impact", "Match"]
+    _open_sheet(page, 11, "match")
+    assert page.locator('[data-sheet-tab="match"]').get_attribute("aria-selected") == "true"
+    page.locator('[data-sheet-tab="match"]').press("ArrowLeft")
+    assert page.locator('[data-sheet-tab="attack"]').get_attribute("aria-selected") == "true"
+    assert errors == []
+    page.close()
+
+
+def test_attack_tab_values_rotations_and_panels(browser):
+    """UI-PLAYER-CARD-151 to -158 with the values of the former « Part & efficacité » page (UI-COACH-OPP): #11 on the
+    reference match, the rows labelled « Efficacité nette », the partial capture note, the two panels « not available »
+    (decision D11), and no figure of the tiers repeated (no share / efficiency cards)."""
+    page, errors = _open(browser, V1_REFERENCE, {"width": 1180, "height": 820})
+    _open_sheet(page, 11, "attack", "match")
+    panel = page.locator("#sheetTabPanel")
+    # The fixture records only decisive attacks: the note of UI-COACH-OPP-28 stays at the top of the tab.
+    assert panel.locator(".at-coverage").count() == 1
+    assert panel.locator(".at-coverage").evaluate("e => e === e.parentElement.firstElementChild")
+    rows = panel.locator(".at-rot")
+    assert [rows.nth(i).locator(".at-rot-name").inner_text() for i in range(6)] == ["P1", "P2", "P3", "P4", "P5", "P6"]
+    assert rows.nth(0).locator(".at-rot-value.share").inner_text() == "75 %"
+    assert rows.nth(0).locator(".at-rot-value.eff").inner_text() == "+33 %"
+    assert panel.locator(".at-rot.live").count() == 1
+    assert panel.locator(".at-rot.small").count() >= 1
+    page.locator('[data-sheet-rot="1"]').click()
+    assert "6" in page.locator(".at-rot-detail").inner_text() and "8" in page.locator(".at-rot-detail").inner_text()
+    # « Après réception / transition » and « Par set » with the period MATCH.
+    assert page.locator("#sheetTabPanel .at-split").count() == 2
+    assert "NET EFF." in page.locator("#sheetTabPanel .at-split thead").first.inner_text()
+    # The two panels keep their place with their dashed « not available » frame.
+    assert page.locator("#sheetTabPanel .pc-zones .pc-unavailable").count() == 1
+    assert page.locator("#sheetTabPanel .pc-pressure .pc-unavailable").count() == 1
+    assert page.locator("#sheetTabPanel .at-tokens li").count() >= 1
+    assert page.locator("#sheetTabPanel .at-kpi, #sheetTabPanel .at-chart").count() == 0
+    for viewport in ({"width": 820, "height": 1180}, {"width": 1133, "height": 744}):
+        page.set_viewport_size(viewport)
+        page.wait_for_timeout(120)
+        size = page.evaluate("() => { const s = document.getElementById('coachScreen'); return [s.scrollWidth, s.clientWidth]; }")
+        assert size[0] <= size[1], (viewport, size)
+    assert errors == []
+    page.close()
+
+
+def test_impact_tab_chart_overlay_cells_and_cursor(browser):
+    """UI-PLAYER-CARD-140 to -149: the score-gap chart of VolleyScoreGap with the player's rallies overlaid (colour,
+    6 px, an end shape), his Rallye Matrix row on the same columns, a legend of the states present, a cursor moved by
+    ‹ ›, the range input and a tap, and a detail line; « MATCH » stacks one chart per set."""
+    page, errors = _open(browser, _fixture())
+    page.locator('[data-live-player="15"]').click()
+    panel = page.locator("#sheetTabPanel")
+    assert panel.locator("h3").first.inner_text() == "When he makes the difference"
+    rallies = page.evaluate("window.VolleyCoachParts.C.data.rallies.filter(r => r.set === 1).length")
+    assert panel.locator("svg.sg-chart").count() == 1
+    assert panel.locator(".sg-cells rect").count() == rallies
+    states = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 15, {kind: 'set', set: 1}).rallies.map(r => r.state)")
+    cells = panel.locator(".sg-cells rect").evaluate_all("x => x.map(e => e.getAttribute('class').split(' ')[1].slice(2))")
+    assert cells == states
+    assert panel.locator(".sg-run").count() > 0
+    assert panel.locator(".sg-run .sg-end").count() == panel.locator(".sg-run").count()
+    width = panel.locator(".sg-run-line").first.evaluate("e => parseFloat(getComputedStyle(e).strokeWidth)")
+    assert width >= 6
+    assert panel.locator(".sg-area").count() == 1 and panel.locator(".ss-area-up, .ss-band").count() == 0
+    legend = panel.locator(".sg-legend li").all_inner_texts()
+    assert legend and all(x in ("Scored", "Fault", "Touched the ball", "On court, no touch") for x in legend)
+    detail = panel.locator("[data-sheet-detail]")
+    assert detail.get_attribute("aria-live") == "polite"
+    last = detail.inner_text()
+    assert last.startswith(f"Rally {rallies} · ")
+    page.locator('[data-sheet-cursor="-1"]').click()
+    assert detail.inner_text().startswith(f"Rally {rallies - 1} · ")
+    page.locator("[data-sheet-scrub]").fill("0")
+    assert detail.inner_text().startswith("Rally 1 · ")
+    box = panel.locator("svg.sg-chart").bounding_box()
+    page.mouse.click(box["x"] + box["width"] * 0.98, box["y"] + box["height"] / 2)
+    assert detail.inner_text() == last
+    for button in panel.locator(".sg-controls button").all():
+        assert button.evaluate("e => e.getBoundingClientRect().height") >= 44
+    page.locator('[data-sheet-scope="match"]').click()
+    sets = page.evaluate("new Set(window.VolleyCoachParts.C.data.rallies.map(r => r.set)).size")
+    assert page.locator("#sheetTabPanel svg.sg-chart.stacked").count() == sets
+    assert errors == []
+    page.close()
+
+
+def test_match_tab_sets_substitutions_and_actions(browser):
+    page, errors = _open(browser, V1_REFERENCE)
+    _open_sheet(page, 11, "match")
+    panel = page.locator("#sheetTabPanel")
+    model = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 11, {kind: 'match'})")
+    rows = panel.locator(".sheet-match-sets tbody tr")
+    played = [x for x in model["perSet"] if x["actions"]]
+    assert rows.count() == len(played)
+    for i, x in enumerate(played):
+        assert rows.nth(i).locator("td").all_inner_texts() == [str(x["actions"]), str(x["points"]), str(x["errors"])]
+    assert played
+    assert "Out, replaced by #6 · set 2" in panel.locator(".sheet-match-subs").inner_text()
+    assert panel.locator(".sheet-match-actions li").count() == model["actions"]
+    assert errors == []
+    page.close()

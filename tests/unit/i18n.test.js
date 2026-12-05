@@ -21,6 +21,8 @@ const DYNAMIC_PREFIXES = [
   'player.roleLong.',
   'player.metric.',
   'player.counts.',
+  'player.tab.',
+  'player.attack.pressure.',
 ];
 
 function memoryStorage(values) {

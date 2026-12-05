@@ -406,8 +406,102 @@
     );
   }
 
+  // ------------------------------------------------------------------ attack panels (-153 to -156)
+  // One component each, used by the sheet with one player and by the Duel with two (rows = [{ player, zones }] or
+  // [{ player, pressure }]). Without the data (the capture records neither the origin zone of an attack nor the grade
+  // of the reception before it, open point O12), the panel keeps its place with its « non disponible » frame.
+  function panel(cls, title, sub, body) {
+    return (
+      '<section class="coach-card pc-panel ' +
+      cls +
+      '"><h3>' +
+      esc(title) +
+      '</h3>' +
+      (sub ? '<p class="pc-panel-sub">' + esc(sub) + '</p>' : '') +
+      body +
+      '</section>'
+    );
+  }
+  function unavailable(text) {
+    return '<p class="pc-unavailable">' + esc(text) + '</p>';
+  }
+  function zoneCell(z, data) {
+    var x = (data || {})['z' + z] || {},
+      small = !x.attempts || x.attempts < 3,
+      eff = x.netEfficiency;
+    return (
+      '<div class="pc-zone' +
+      (small ? ' small' : '') +
+      '" data-zone="' +
+      z +
+      '"><b>' +
+      (small || eff == null ? '–' : (eff > 0 ? '+' : '') + Math.round(eff) + ' %') +
+      '</b><small>' +
+      esc(t('player.attack.attempts', { n: x.attempts || 0 })) +
+      (small ? ' ' + sampleMark({ sample: 'low' }) : '') +
+      '</small></div>'
+    );
+  }
+  function attackZones(rows) {
+    var available = (rows || []).some(function (r) {
+      return r.zones;
+    });
+    return panel(
+      'pc-zones',
+      t('player.attack.zonesTitle'),
+      t('player.attack.zonesSub'),
+      available
+        ? rows
+            .map(function (r) {
+              return (
+                '<div class="pc-zone-court">' +
+                [4, 3, 2, 5, 6, 1]
+                  .map(function (z) {
+                    return zoneCell(z, r.zones);
+                  })
+                  .join('') +
+                '</div>'
+              );
+            })
+            .join('')
+        : unavailable(t('player.attack.zonesUnavailable'))
+    );
+  }
+  function attackPressure(rows) {
+    var available = (rows || []).some(function (r) {
+      return r.pressure;
+    });
+    return panel(
+      'pc-pressure',
+      t('player.attack.pressureTitle'),
+      '',
+      available
+        ? rows
+            .map(function (r) {
+              return ['good', 'difficult']
+                .map(function (k) {
+                  var x = r.pressure[k] || {};
+                  return (
+                    '<div class="pc-pressure-row"><span>' +
+                    esc(t('player.attack.pressure.' + k)) +
+                    '</span><b>' +
+                    (x.netEfficiency == null ? '–' : Math.round(x.netEfficiency) + ' %') +
+                    '</b><small>n = ' +
+                    (x.n || 0) +
+                    '</small></div>'
+                  );
+                })
+                .join('');
+            })
+            .join('')
+        : unavailable(t('player.attack.pressureUnavailable'))
+    );
+  }
+
   root.VolleyPlayerUI = {
     chip: chip,
+    attackZones: attackZones,
+    attackPressure: attackPressure,
     metricLabel: metricLabel,
     valueText: valueText,
     statusWord: statusWord,

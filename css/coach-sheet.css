@@ -1,0 +1,551 @@
+/* VolleyLive Coach View — tabs of the player sheet « Impact », « Attaque », « Match » (spec TO_DO/UI-PLAYER-CARD.md,
+   4.16, step 5). The rows of « Attaque » keep the look of the former « Part & efficacité » page (UI-COACH-OPP), whose
+   rules moved here with it; text at least 13 px. */
+
+.at-coverage {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--coach-yellow);
+  border-radius: 10px;
+  background: var(--cv-watch-surface, rgba(255, 195, 26, 0.12));
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--coach-text);
+}
+.at-coverage b {
+  color: var(--coach-yellow);
+}
+
+/* Three cards: whole period, recent with its trend, reference */
+.at-main {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.at-rotations h2,
+.at-split h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+.at-rot-head,
+.at-rot {
+  display: grid;
+  grid-template-columns: 40px 76px minmax(0, 1fr) 52px minmax(0, 1fr) 58px 46px;
+  align-items: center;
+  gap: 10px;
+}
+.at-rot-head {
+  align-items: end;
+  padding: 0 10px 6px;
+  line-height: 1.15;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--coach-muted);
+}
+.at-rot {
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 10px;
+  border: 0;
+  border-left: 4px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--coach-text);
+  text-align: left;
+  cursor: pointer;
+}
+.at-rot + .at-rot {
+  margin-top: 2px;
+}
+.at-rot.live {
+  border-left-color: var(--role-opp);
+  background: color-mix(in srgb, var(--role-opp) 16%, transparent);
+}
+.at-rot.open {
+  outline: 1px solid var(--coach-line);
+}
+.at-rot-name {
+  font-size: 15px;
+  font-weight: 900;
+}
+.at-rot-counts,
+.at-rot-value {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.at-rot-value {
+  font-weight: 900;
+  text-align: right;
+}
+.at-rot-value.share {
+  color: var(--role-opp);
+}
+.at-rot-value.eff {
+  color: var(--coach-green);
+}
+.at-rot.small .at-track,
+.at-rot.small .at-rot-value {
+  opacity: 0.45;
+}
+.at-rot.small abbr {
+  margin-left: 4px;
+  text-decoration: none;
+  color: var(--coach-yellow);
+}
+.at-live {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--role-opp);
+  color: var(--role-opp-text);
+  font-size: 11px;
+  font-weight: 900;
+  text-align: center;
+}
+.at-track {
+  position: relative;
+  height: 12px;
+  border: 1px solid var(--coach-line);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--coach-panel2, rgba(2, 23, 44, 0.6));
+}
+.at-track i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: block;
+}
+.at-track.share i {
+  left: 0;
+  background: var(--role-opp);
+}
+.at-track.eff i {
+  background: var(--coach-green);
+}
+.at-track.na {
+  background: repeating-linear-gradient(
+    45deg,
+    transparent 0 4px,
+    color-mix(in srgb, var(--coach-muted) 25%, transparent) 4px 8px
+  );
+}
+.at-zero {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  left: calc(50% - 1px);
+  width: 2px;
+  background: var(--coach-text);
+  z-index: 1;
+}
+.at-rot-detail {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--coach-line);
+  border-radius: 8px;
+  font-size: 14px;
+}
+.at-small-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--coach-muted);
+}
+
+/* After reception / transition, per set */
+.at-split table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.at-split th,
+.at-split td {
+  padding: 8px 6px;
+  border-bottom: 1px solid color-mix(in srgb, var(--coach-line) 45%, transparent);
+  text-align: right;
+}
+.at-split th:first-child {
+  text-align: left;
+}
+.at-split thead th {
+  font-size: 13px;
+  color: var(--coach-muted);
+}
+.at-split td.share {
+  font-weight: 900;
+  color: var(--role-opp);
+}
+.at-split td.eff {
+  font-weight: 900;
+  color: var(--coach-green);
+}
+.at-split td.kill {
+  font-weight: 900;
+  color: var(--coach-cyan);
+}
+.at-split td.ref {
+  color: var(--coach-muted);
+}
+
+/* Analysis: rolling chart, last attacks, per set, formulas */
+.at-last {
+  margin-top: 12px;
+}
+.at-last h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.at-tokens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.at-tokens li {
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 900;
+  color: #031a36;
+}
+.at-tokens .kill {
+  background: var(--coach-green);
+}
+.at-tokens .error {
+  background: var(--coach-red);
+}
+.at-tokens .blocked {
+  background: var(--coach-yellow);
+}
+.at-tokens .inplay,
+.at-tokens .none {
+  background: color-mix(in srgb, var(--coach-muted) 55%, transparent);
+}
+html[data-tone='light'] .at-tokens li:not(.inplay):not(.none) {
+  color: #fff;
+}
+@media (max-width: 900px) {
+  .at-rot-head,
+  .at-rot {
+    grid-template-columns: 34px 64px minmax(0, 1fr) 46px minmax(0, 1fr) 52px 40px;
+    gap: 6px;
+  }
+}
+@media (max-width: 700px) {
+  .at-rot-head,
+  .at-rot {
+    grid-template-columns: 30px 54px minmax(0, 1fr) 44px minmax(0, 1fr) 50px 0;
+  }
+  .at-live {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ tab bar (-61, -139): tabs of 44 px at least */
+.sheet-tabs {
+  display: grid;
+  gap: 10px;
+}
+.sheet-tab-bar {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 10px;
+}
+.sheet-tab-bar button {
+  min-height: 48px;
+  border: 1px solid var(--cv-line, #1681b3);
+  border-radius: 8px;
+  background: var(--cv-surface, #07233f);
+  color: var(--cv-text, #f5f9ff);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 850;
+  cursor: pointer;
+}
+.sheet-tab-bar button.active {
+  border-color: var(--cv-accent, #11d9f6);
+  box-shadow: inset 0 -4px 0 var(--cv-accent, #11d9f6);
+}
+.sheet-tab-panel {
+  container-type: inline-size;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.sheet-tab-head h3 {
+  margin: 0;
+  font-size: 17px;
+}
+.sheet-tab-head p {
+  margin: 2px 0 0;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 13px;
+}
+.sheet-unavailable,
+.pc-unavailable {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed var(--cv-muted, #9cc2dd);
+  border-radius: 8px;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ « Impact » (-140 to -147) */
+.sg-block h4 {
+  margin: 4px 0 0;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 13px;
+}
+.sg-chart {
+  touch-action: none;
+  cursor: crosshair;
+}
+.sg-chart.stacked {
+  aspect-ratio: 640 / 140;
+}
+/* One neutral area above and below 0 and a white curve: every colour on the chart is about the player (-141). */
+.sg-area {
+  fill: var(--cv-muted, #9cc2dd);
+  fill-opacity: 0.14;
+}
+.sg-curve {
+  fill: none;
+  stroke: var(--coach-text, #f5f9ff);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.sg-run {
+  --sg: #3b82f6;
+}
+.sg-run.s-point,
+.sg-run-label.s-point,
+.sg-cell.s-point,
+.sg-key.s-point {
+  --sg: #22d39a;
+}
+.sg-run.s-fault,
+.sg-run-label.s-fault,
+.sg-cell.s-fault,
+.sg-key.s-fault {
+  --sg: #ef4b50;
+}
+.sg-cell.s-touch,
+.sg-key.s-touch {
+  --sg: #3b82f6;
+}
+.sg-cell.s-idle,
+.sg-key.s-idle {
+  --sg: #34465e;
+}
+html[data-tone='light'] .sg-run.s-point,
+html[data-tone='light'] .sg-run-label.s-point,
+html[data-tone='light'] .sg-cell.s-point,
+html[data-tone='light'] .sg-key.s-point {
+  --sg: #0a8a5c;
+}
+html[data-tone='light'] .sg-run.s-fault,
+html[data-tone='light'] .sg-run-label.s-fault,
+html[data-tone='light'] .sg-cell.s-fault,
+html[data-tone='light'] .sg-key.s-fault {
+  --sg: #d32f2f;
+}
+html[data-tone='light'] .sg-run.s-touch,
+html[data-tone='light'] .sg-cell.s-touch,
+html[data-tone='light'] .sg-key.s-touch {
+  --sg: #1f5fc4;
+}
+html[data-tone='light'] .sg-cell.s-idle,
+html[data-tone='light'] .sg-key.s-idle {
+  --sg: #d5dbe2;
+}
+/* The overlay is at least 6 px thick, outlined in the card colour, and ends with a shape: never colour alone (-142). */
+.sg-run-outline {
+  fill: none;
+  stroke: var(--cv-bg, #06152c);
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sg-run-line {
+  fill: none;
+  stroke: var(--sg);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sg-end {
+  stroke: var(--cv-bg, #06152c);
+  stroke-width: 1.5;
+}
+.sg-end.disc {
+  fill: var(--sg);
+}
+.sg-end.ring {
+  fill: var(--cv-bg, #06152c);
+  stroke: var(--sg);
+  stroke-width: 3;
+}
+path.sg-end {
+  fill: none;
+  stroke: var(--sg);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.sg-run-label {
+  fill: var(--sg);
+  font-size: 12px;
+  font-weight: 900;
+}
+.sg-run.faded,
+.sg-run-label.faded,
+.sg-cell.faded {
+  opacity: 0.35;
+}
+.sg-cells {
+  display: block;
+  background: transparent;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 640 / 18;
+}
+.sg-cell {
+  fill: var(--sg, transparent);
+}
+.sg-cell.s-off {
+  fill: none;
+  stroke: var(--cv-line, #245b80);
+  stroke-width: 0.8;
+}
+.sg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  font-weight: 700;
+}
+.sg-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sg-key {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--sg);
+}
+.sg-controls {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+}
+.sg-controls button {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--cv-line, #1681b3);
+  border-radius: 8px;
+  background: var(--cv-surface, #07233f);
+  color: var(--cv-text, #f5f9ff);
+  font-size: 24px;
+  cursor: pointer;
+}
+.sg-controls input {
+  width: 100%;
+  height: 44px;
+}
+.sg-detail {
+  min-height: 20px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------------ « Attaque » panels (-153 to -156) */
+.sheet-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@container (max-width: 600px) {
+  .sheet-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.pc-panel h3,
+.at-split h3,
+.at-rotations h3,
+.at-last h3,
+.sheet-tab-match h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+.pc-panel-sub {
+  margin: -4px 0 8px;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 13px;
+}
+.pc-zone-court {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.pc-zone {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  border: 1px solid var(--cv-line, #245b80);
+  border-radius: 6px;
+}
+.pc-zone.small {
+  border-style: dotted;
+}
+.pc-pressure-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 10px;
+  min-height: 44px;
+  align-items: center;
+}
+
+/* ------------------------------------------------------------------ « Match » (-65) */
+.sheet-tab-match table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.sheet-tab-match th,
+.sheet-tab-match td {
+  height: 36px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--cv-line, #245b80);
+  text-align: left;
+}
+.sheet-tab-match .num {
+  text-align: right;
+}
+.sheet-match-subs ul,
+.sheet-match-actions ol {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+}
+.sheet-match-actions li {
+  display: flex;
+  gap: 12px;
+  min-height: 28px;
+  align-items: center;
+}
+.sheet-match-actions li span {
+  min-width: 120px;
+  color: var(--cv-muted, #9cc2dd);
+}

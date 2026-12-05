@@ -337,166 +337,20 @@
     );
   }
 
-  // Score-gap chart (UI-COACH-SET-SUMMARY-12): viewBox 640 × 214, margins 30 / 10 / 22 / 22.
-  var GW = 640,
-    GH = 214,
-    ML = 30,
-    MR = 10,
-    MT = 22,
-    MB = 22;
+  // Score-gap chart (UI-COACH-SET-SUMMARY-12, -14): drawn by the shared component VolleyScoreGap (js/shared-score-gap.js),
+  // which the tab « Impact » of the player sheet also calls (UI-PLAYER-CARD-149).
   function geometry(m) {
-    var M = S.gapRange(m.gap),
-      n = Math.max(1, m.rallyCount),
-      w = GW - ML - MR,
-      h = GH - MT - MB;
-    return {
-      M: M,
-      x: function (i) {
-        return +(ML + (i * w) / n).toFixed(2);
-      },
-      y: function (g) {
-        return +(MT + ((M - g) * h) / (2 * M)).toFixed(2);
-      },
-    };
+    return window.VolleyScoreGap.geometry(m);
   }
   function chartSVG(m) {
-    var g = geometry(m),
-      zero = g.y(0),
-      pts = m.gap.map(function (v, i) {
-        return g.x(i) + ',' + g.y(v);
-      }),
-      area = 'M' + pts.join(' L') + ' L' + g.x(m.rallyCount) + ',' + zero + ' L' + g.x(0) + ',' + zero + ' Z',
-      h = '';
-    h +=
-      '<svg class="ss-chart" viewBox="0 0 ' +
-      GW +
-      ' ' +
-      GH +
-      '" role="img" aria-label="' +
-      esc(t('summary.chartLabel')) +
-      '" preserveAspectRatio="none"><defs>' +
-      '<linearGradient id="ssGapUp" gradientUnits="userSpaceOnUse" x1="0" y1="' +
-      zero +
-      '" x2="0" y2="' +
-      MT +
-      '"><stop offset="0" style="stop-color:var(--coach-green,#19edba);stop-opacity:.30"/><stop offset="1" style="stop-color:var(--coach-green,#19edba);stop-opacity:.80"/></linearGradient>' +
-      '<linearGradient id="ssGapDown" gradientUnits="userSpaceOnUse" x1="0" y1="' +
-      zero +
-      '" x2="0" y2="' +
-      (GH - MB) +
-      '"><stop offset="0" style="stop-color:var(--ss-loss-area,#ff5a5a);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--ss-loss-area,#ff5a5a);stop-opacity:.90"/></linearGradient>' +
-      '<clipPath id="ssClipUp"><rect x="0" y="0" width="' +
-      GW +
-      '" height="' +
-      zero +
-      '"/></clipPath><clipPath id="ssClipDown"><rect x="0" y="' +
-      zero +
-      '" width="' +
-      GW +
-      '" height="' +
-      (GH - zero) +
-      '"/></clipPath></defs>';
-    [g.M, g.M / 2, 0, -g.M / 2, -g.M].forEach(function (v) {
-      h +=
-        '<line class="ss-grid' +
-        (v === 0 ? ' zero' : '') +
-        '" x1="' +
-        ML +
-        '" x2="' +
-        (GW - MR) +
-        '" y1="' +
-        g.y(v) +
-        '" y2="' +
-        g.y(v) +
-        '"/><text class="ss-axis" x="' +
-        (ML - 6) +
-        '" y="' +
-        (g.y(v) + 4) +
-        '" text-anchor="end">' +
-        signed(v) +
-        '</text>';
+    return window.VolleyScoreGap.svg(m, {
+      mode: 'summary',
+      className: 'ss-chart',
+      label: t('summary.chartLabel'),
+      timeoutLabel: function (team) {
+        return team === 'US' ? t('summary.timeoutUs') : t('summary.timeoutOpp');
+      },
     });
-    h +=
-      '<path class="ss-area-up" d="' +
-      area +
-      '" fill="url(#ssGapUp)" clip-path="url(#ssClipUp)"/><path class="ss-area-down" d="' +
-      area +
-      '" fill="url(#ssGapDown)" clip-path="url(#ssClipDown)"/>';
-    // Run bands: a 5 % white overlay with a cap and a label; they never tint the green and red areas.
-    m.bands.forEach(function (b) {
-      var x1 = g.x(b.start - 1),
-        x2 = g.x(b.end),
-        us = b.team === 'US';
-      h +=
-        '<g class="ss-band ' +
-        (us ? 'us' : 'opp') +
-        '"><rect class="ss-band-fill" x="' +
-        x1 +
-        '" y="' +
-        MT +
-        '" width="' +
-        (x2 - x1) +
-        '" height="' +
-        (GH - MT - MB) +
-        '"/><rect class="ss-band-cap" x="' +
-        x1 +
-        '" y="' +
-        MT +
-        '" width="' +
-        (x2 - x1) +
-        '" height="3"/><text x="' +
-        (x1 + x2) / 2 +
-        '" y="' +
-        (MT + 15) +
-        '" text-anchor="middle">' +
-        (us ? b.length + '–0' : 'A ' + b.length + '–0') +
-        '</text></g>';
-    });
-    (m.timeouts || []).forEach(function (to) {
-      var x = g.x(to.afterRally),
-        // The label stays inside the chart when the timeout is at the first or the last rally.
-        lx = Math.max(ML + 26, Math.min(GW - MR - 26, x)),
-        us = to.team === 'US';
-      h +=
-        '<g class="ss-timeout ' +
-        (us ? 'us' : 'opp') +
-        '"><line x1="' +
-        x +
-        '" x2="' +
-        x +
-        '" y1="' +
-        MT +
-        '" y2="' +
-        (GH - MB) +
-        '"/><rect x="' +
-        (lx - 26) +
-        '" y="2" width="52" height="16" rx="8"/><text x="' +
-        lx +
-        '" y="14" text-anchor="middle">' +
-        esc(us ? t('summary.timeoutUs') : t('summary.timeoutOpp')) +
-        '</text></g>';
-    });
-    h += '<polyline class="ss-curve" points="' + pts.join(' ') + '"/>';
-    for (var i = 10; i <= m.rallyCount; i += 10)
-      h +=
-        '<text class="ss-axis ss-x" x="' +
-        g.x(i) +
-        '" y="' +
-        (GH - 6) +
-        '" text-anchor="middle">' +
-        m.scores[i].us +
-        '–' +
-        m.scores[i].opp +
-        '</text>';
-    h +=
-      '<line class="ss-cursor" data-ss-cursor-line x1="0" x2="0" y1="' +
-      MT +
-      '" y2="' +
-      (GH - MB) +
-      '"/><circle class="ss-cursor-dot" data-ss-cursor-dot r="5" cx="0" cy="' +
-      zero +
-      '"/></svg>';
-    return h;
   }
   function placeCursor(m, i) {
     var g = geometry(m),

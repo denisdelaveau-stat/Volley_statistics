@@ -72,7 +72,6 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-COACH-LIVE](UI-COACH-LIVE.md) | Coach View: Live court and PLAYER FOCUS | Current |
 | [UI-COACH-SET-SUMMARY](UI-COACH-SET-SUMMARY.md) | Coach View: « Synthèse » (end of set and timeouts) | Current |
 | [UI-COACH-MATRIX](UI-COACH-MATRIX.md) | Coach View: « Rallye Matrix » (players × rallies) | Current |
-| [UI-COACH-OPP](UI-COACH-OPP.md) | Coach View: attack share and efficiency by rotation | Current |
 | [UI-SPECTATOR](UI-SPECTATOR.md) | Spectator View: shell, navigation and set selection | Current |
 | [UI-SPECTATOR-SCORE](UI-SPECTATOR-SCORE.md) | Spectator View: live score and momentum | Current |
 | [UI-SPECTATOR-TIMELINE](UI-SPECTATOR-TIMELINE.md) | Spectator View: timeline | Current |
@@ -145,6 +144,7 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | `Match_Report_Generation.md` | UI-REPORTS-GENERATION, UI-REPORTS-GENERATION-NEXT (draft) |
 | `REALTIME_SHARING_WORKING_SPEC.md` | SYS-SHARE (draft) |
 | `UI-COACH-CONFIG.md`, `UI-COACH-PROFILES.md`, `UI-COACH-PROFILES-SCOPES.md` (draft), `UI-COACH-INSIGHTS-ADVANCED.md` | Removed from the app by REQ1 and REQ2: fixed Coach View, UI-COACH-02 and UI-COACH-HOME-18 |
+| `UI-COACH-OPP.md` (« Part & efficacité ») | UI-PLAYER-CARD (draft, step 5): the tab « Attaque » of the player sheet; share and efficiency are K1 / K2 indicators |
 
 A former document moves to `docs/archive/superseded-specs/` in the same commit as the spec that replaces it, and is listed here.
 

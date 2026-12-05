@@ -29,12 +29,7 @@
     summaryCursor: null,
     summaryOrigin: 'overview',
     forceLive: false,
-    // « Part & efficacité » (UI-COACH-OPP): position, player, period, scrubber, open rotation detail.
-    attackPosition: null,
-    attackPlayer: null,
-    attackPeriod: 'set',
-    attackCursor: null,
-    attackRotation: null,
+
     // « Rallye Matrix » (UI-COACH-MATRIX): set shown, column order and visible rallies, as on the spectator GRAPH.
     matrixSet: null,
     matrixOrder: 'oldestFirst',
