@@ -499,13 +499,6 @@ path.sg-end {
   color: var(--cv-muted, #9cc2dd);
   font-size: 13px;
 }
-.pc-pressure-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 10px;
-  min-height: 44px;
-  align-items: center;
-}
 
 /* ------------------------------------------------------------------ « Match » (-65) */
 .sheet-tab-match table {
@@ -629,4 +622,83 @@ path.sg-end {
 
 .sg-legend-title {
   color: var(--cv-muted, #9cc2dd);
+}
+
+/* A zone the rule never gives for the position is greyed and hatched; a possible zone without attack is empty. */
+.pc-zone-court .pc-zone.off {
+  border-style: dashed;
+  border-color: var(--cv-line, #245b80);
+  background: repeating-linear-gradient(135deg, rgba(128, 140, 152, 0.22) 0 6px, transparent 6px 12px);
+}
+.pc-zone-court .pc-zone.off .pc-zone-name {
+  opacity: 0.5;
+}
+.pc-zone-court .pc-zone.empty {
+  background: transparent;
+}
+
+/* « Attaque sous pression » (-154): one bar per reception group, three outcomes in neutral tones, the faults hatched. */
+.pc-pressure-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto 56px;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.pc-pressure-label {
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 800;
+}
+.pc-pressure-row small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pc-pressure-eff {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.pc-pressure-bar {
+  display: flex;
+  height: 16px;
+  overflow: hidden;
+  border: 1px solid var(--cv-line, #245b80);
+  border-radius: 4px;
+}
+.pc-pressure-bar i,
+.pc-pressure-legend i {
+  display: block;
+}
+.pc-pressure-bar .point,
+.pc-pressure-legend .point {
+  background: #d9e3ec;
+}
+.pc-pressure-bar .inplay,
+.pc-pressure-legend .inplay {
+  background: #7d8c9b;
+}
+.pc-pressure-bar .fault,
+.pc-pressure-legend .fault {
+  background: repeating-linear-gradient(135deg, #2c3946 0 4px, #55636f 4px 8px);
+}
+.pc-pressure-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 6px 0 0;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 12px;
+  font-weight: 700;
+}
+.pc-pressure-legend i {
+  width: 14px;
+  height: 12px;
+  border-radius: 2px;
 }

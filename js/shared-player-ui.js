@@ -452,21 +452,36 @@
       },
     },
   };
+  // A zone the rule never gives for the position (OPP 3, 5, 6; OH 1, 3, 5) is greyed and empty; a possible zone
+  // without attack shows nothing but its number (product owner, 2026-12-06).
   function zoneCell(z, data, max, mode) {
     var x = (data || {})['z' + z] || {},
+      allowed = !data || !data.allowed || data.allowed.indexOf(z) >= 0,
       m = ZONE_MODES[mode],
       n = x.attempts || 0,
       k = m.count(x),
       small = n < 3,
-      eff = x.netEfficiency,
-      title = t('player.attack.zoneTitle', {
-        zone: z,
-        ok: x.kills || 0,
-        x: x.errors || 0,
-        b: x.blocked || 0,
-        o: x.inPlay || 0,
-        n: n,
-      });
+      eff = x.netEfficiency;
+    if (!allowed || !n)
+      return (
+        '<div class="pc-zone' +
+        (allowed ? ' empty' : ' off') +
+        '" data-zone="' +
+        z +
+        '"' +
+        (allowed ? '' : ' aria-hidden="true"') +
+        '><span class="pc-zone-name">' +
+        z +
+        '</span></div>'
+      );
+    var title = t('player.attack.zoneTitle', {
+      zone: z,
+      ok: x.kills || 0,
+      x: x.errors || 0,
+      b: x.blocked || 0,
+      o: x.inPlay || 0,
+      n: n,
+    });
     return (
       '<div class="pc-zone pc-zone-' +
       mode +
@@ -483,13 +498,15 @@
       '"><span class="pc-zone-name">' +
       z +
       '</span><b>' +
-      (n ? m.mark + ' ' + k : '–') +
+      m.mark +
+      ' ' +
+      k +
       '</b><small>' +
       esc(
         t('player.attack.attempts', { n: n }) +
           (small || eff == null ? '' : ' · ' + (eff > 0 ? '+' : '') + Math.round(eff) + ' %')
       ) +
-      (small && n ? ' ' + sampleMark({ sample: 'low' }) : '') +
+      (small ? ' ' + sampleMark({ sample: 'low' }) : '') +
       '</small></div>'
     );
   }
@@ -554,31 +571,77 @@
         .join('');
     return panel('pc-zones', t('player.attack.zonesPanel'), t('player.attack.zonesInferred'), body);
   }
+  // « Attaque sous pression » (-154): the side-out attacks after a good reception (Point, 2) and after a difficult one
+  // (Continue 1, Erreur 0); one bar per group in three outcomes, Point / Balle jouée / Faute ou contre, with n and the
+  // net efficiency; a group under 3 attacks has the red « ! » and no efficiency; a group without attack shows nothing.
+  function pressureRow(key, x) {
+    x = x || {};
+    var n = x.n || 0,
+      part = function (v) {
+        return n ? ((v * 100) / n).toFixed(1) : 0;
+      },
+      title = t('player.attack.pressureTitleRow', {
+        point: x.point || 0,
+        o: x.inPlay || 0,
+        x: x.faultOrBlocked || 0,
+        n: n,
+      });
+    return (
+      '<div class="pc-pressure-row" data-pressure="' +
+      key +
+      '"><span class="pc-pressure-label">' +
+      esc(t('player.attack.pressure.' + key)) +
+      '</span>' +
+      (n
+        ? '<div class="pc-pressure-bar" role="img" aria-label="' +
+          esc(title) +
+          '" title="' +
+          esc(title) +
+          '"><i class="point" style="width:' +
+          part(x.point || 0) +
+          '%"></i><i class="inplay" style="width:' +
+          part(x.inPlay || 0) +
+          '%"></i><i class="fault" style="width:' +
+          part(x.faultOrBlocked || 0) +
+          '%"></i></div><small>n = ' +
+          n +
+          (n < 3 ? ' ' + sampleMark({ sample: 'low' }) : '') +
+          '</small><b class="pc-pressure-eff">' +
+          (n < 3 || x.netEfficiency == null
+            ? ''
+            : (x.netEfficiency > 0 ? '+' : '') + Math.round(x.netEfficiency) + ' %') +
+          '</b>'
+        : '<span></span><span></span><span></span>') +
+      '</div>'
+    );
+  }
   function attackPressure(rows) {
-    var available = (rows || []).some(function (r) {
+    var available = (rows || []).filter(function (r) {
       return r.pressure;
     });
     return panel(
       'pc-pressure',
       t('player.attack.pressureTitle'),
-      '',
-      available
-        ? rows
+      available.length ? t('player.attack.pressureSub') : '',
+      available.length
+        ? available
             .map(function (r) {
-              return ['good', 'difficult']
-                .map(function (k) {
-                  var x = r.pressure[k] || {};
-                  return (
-                    '<div class="pc-pressure-row"><span>' +
-                    esc(t('player.attack.pressure.' + k)) +
-                    '</span><b>' +
-                    (x.netEfficiency == null ? '–' : Math.round(x.netEfficiency) + ' %') +
-                    '</b><small>n = ' +
-                    (x.n || 0) +
-                    '</small></div>'
-                  );
-                })
-                .join('');
+              return (
+                pressureRow('good', r.pressure.good) +
+                pressureRow('difficult', r.pressure.difficult) +
+                '<p class="pc-pressure-legend"><i class="point"></i>' +
+                esc(t('player.attack.outcomePoint')) +
+                '<i class="inplay"></i>' +
+                esc(t('player.attack.outcomeInPlay')) +
+                '<i class="fault"></i>' +
+                esc(t('player.attack.outcomeFault')) +
+                '</p>' +
+                (r.pressure.unknown
+                  ? '<p class="pc-zone-note">' +
+                    esc(t('player.attack.pressureUnknown', { n: r.pressure.unknown })) +
+                    '</p>'
+                  : '')
+              );
             })
             .join('')
         : unavailable(t('player.attack.pressureUnavailable'))
