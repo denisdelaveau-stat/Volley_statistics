@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` |
 | Status | Current |
-| Version | 1.6 |
+| Version | 1.7 |
 | Applies to | VolleyLive v1.28.0, build 246 and later |
 | Last review | 2026-12-06 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer`: model, catalogue, tiers), `js/shared-player-ui.js` (`VolleyPlayerUI`: role vocabulary, chip, card, counter strip, indicator tile, table, attack panels), `js/shared-score-gap.js` (`VolleyScoreGap`), `css/player-card.css` (role palette, blocks), `js/coach-sheet.js`, `js/coach-sheet-tabs.js` and `css/coach-sheet.css` (the player sheet), `settings.js` (tiers setting). Baseline measured on v1.28.0 build 226 (inventory `docs/VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). |
@@ -146,7 +146,7 @@ These specs change in the same commit as the code that implements this spec (REA
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-PLAYER-CARD-33` | `VolleyPlayerUI.card(player, stats, {variant})` has three variants: `tile` (capture), `compact` (LIVE COURT) and `header` (player sheet). | Inventory C3, C4, K1 |
-| `UI-PLAYER-CARD-34` | The `compact` card is 230 × 159 px from 1133 px of width and 183 × 159 px below (a fixed width, so that the six cards are identical); it shows the role chip before the number, the name, the status border, the trend arrow (42 × 42 px), the zone badge (32 × 32 px), the counter strip and, on one line in small, the other K1 indicators of the position (`VolleyPlayer.tiers`, without the indicator of EFF). Changed in 1.6 (product owner): no alert strip. | UI-COACH-LIVE-03, -04; product decision of 2026-12-06 |
+| `UI-PLAYER-CARD-34` | The `compact` card is 230 × 169 px from 1133 px of width and 183 × 169 px below (a fixed width and a reserved height, so that the six cards are identical); it shows the role chip before the number, the name in small (12 px, up to two lines in a reserved height, never cut), the status border, the trend arrow (42 × 42 px), the counter strip and, on one line in small, the other K1 indicators of the position (`VolleyPlayer.tiers`, without the indicator of EFF). Changed in 1.6 and 1.7 (product owner): no alert strip, no zone badge (the zone stays in `data-position`). | UI-COACH-LIVE-03, -04; product decisions of 2026-12-06 |
 | `UI-PLAYER-CARD-35` | The `header` card is 279 × 294 px (at least 250 × 294 px in portrait); it shows identity, status pill, an alert zone of 48 px always reserved, and the counter strip. | UI-COACH-LIVE-09, -16 |
 | `UI-PLAYER-CARD-36` | The `tile` is at least 83 × 78 px on a 390 px wide phone, with number at least 29 px, role at least 12 px and name at least 11 px (9 px today). | Inventory K1 |
 | `UI-PLAYER-CARD-37` | A card never overflows: it drops the zone label, the role label and the alert text before it reduces the number and the name; all cards of one family have the same size. | UI-COACH-LIVE-16 |
@@ -635,3 +635,4 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | 1.4 | 2026-12-06 | « Attaque sous pression » activated: side-out attacks grouped by the result of the reception before them, graded Erreur 0 / Continue 1 / Point 2 until the capture records a grade (`-154`); « Attaque par zone »: zones never given by the rule greyed, nothing shown for a zone without attack (`-153`); `-156`, D11 and O12 updated. |
 | 1.5 | 2026-12-06 | « Attaque par zone »: three buttons « Marque », « Erreur », « Continue » instead of the drop-down list (`-160`); « Impact par rotation » in four colours on the attack limits of the position, red below 0 % (`-161`). |
 | 1.6 | 2026-12-06 | LIVE COURT card (`compact`): role chip before the number, the other K1 indicators of the position on one line in small, no alert strip (the border and the indicator in cause take the status colour), the same size for every card (`-34`, `-38`); model `mainMetric` and `causeMetric`. |
+| 1.7 | 2026-12-06 | LIVE COURT card: no zone badge above the card; the name in small (12 px), complete on up to two lines; card height 169 px (`-34`). |

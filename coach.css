@@ -1467,7 +1467,7 @@
 .live-half-court::before {
   content: '';
   position: absolute;
-  inset: 34px 3% 12px;
+  inset: 18px 3% 12px;
   clip-path: polygon(2% 0, 98% 0, 100% 100%, 0 100%);
   border: 3px solid var(--live-cyan);
   background: var(--cv-court, linear-gradient(180deg, rgba(7, 45, 68, 0.82), rgba(6, 27, 53, 0.92)));
@@ -1478,7 +1478,7 @@
   z-index: 3;
   left: 3.1%;
   right: 3.1%;
-  top: 22px;
+  top: 6px;
   height: 32px;
   border-top: 5px solid var(--cv-text, #dceaf2);
   border-bottom: 2px solid var(--cv-text, #9eb8c8);
@@ -1517,7 +1517,7 @@
 .live-court-grid {
   position: absolute;
   z-index: 2;
-  inset: 66px 6% 22px;
+  inset: 46px 6% 22px; /* net raised, no zone badge above the cards (2026-12-06) */
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
