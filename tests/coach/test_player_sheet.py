@@ -149,3 +149,72 @@ def test_a_skill_not_offered_for_the_position_is_na_in_k3(browser):
                 assert "pc-tile-na" in row.get_attribute("class")
     assert errors == []
     page.close()
+
+
+def _title(page):
+    return page.locator(".focus-navigation strong").inner_text()
+
+
+def test_every_entry_point_opens_the_right_player(browser):
+    """UI-PLAYER-CARD-58, -59, -68, -70 to -75: each entry point opens the sheet of that player and never another one
+    (a substitute included), ‹ › follow the list of origin, « ← Back » returns to the origin with its scroll."""
+    page, errors = _open(browser, V1_REFERENCE, {"width": 1180, "height": 820})
+    # « Joueurs », every player: the sheet opens on him, #6 (substitute of set 2) included.
+    page.evaluate("window.VolleyCoach.open('players')")
+    page.locator('[data-player-scope="all"]').click()
+    rows = page.locator("tr[data-open-player]").evaluate_all("x => x.map(e => e.dataset.openPlayer)")
+    assert "6" in rows
+    for number in rows:
+        page.locator(f'tr[data-open-player="{number}"]').click()
+        assert _title(page).startswith("#" + number.zfill(2)), (number, _title(page))
+        page.locator("[data-focus-court]").click()
+    # ‹ › move through the rows in their order, and wrap around.
+    page.locator(f'tr[data-open-player="{rows[0]}"]').click()
+    page.locator("[data-focus-next]").click()
+    assert _title(page).startswith("#" + rows[1].zfill(2))
+    page.locator("[data-focus-prev]").click()
+    page.locator("[data-focus-prev]").click()
+    assert _title(page).startswith("#" + rows[-1].zfill(2))
+    # Back restores the scroll of the origin.
+    page.locator("[data-focus-court]").click()
+    page.set_viewport_size({"width": 1180, "height": 420})
+    last = page.locator("tr[data-open-player]").last
+    last.scroll_into_view_if_needed()
+    before = page.evaluate("document.getElementById('coachScreen').scrollTop")
+    assert before > 0
+    last.click()
+    page.locator("[data-focus-court]").click()
+    page.wait_for_timeout(150)
+    assert page.evaluate("document.getElementById('coachScreen').scrollTop") == before
+    page.set_viewport_size({"width": 1180, "height": 820})
+    # « Vue coach »: a chip of the court opens that player (-74).
+    page.evaluate("window.VolleyCoach.open('overview')")
+    chip = page.locator(".coach-player-dot[data-open-player]").first
+    number = chip.get_attribute("data-open-player")
+    chip.click()
+    assert _title(page).startswith("#" + number.zfill(2))
+    page.locator("[data-focus-court]").click()
+    assert page.locator(".coach-player-dot").count() == 6
+    # Synthèse: a row of « Joueurs » opens that player (-73).
+    page.evaluate("window.VolleyCoach.open('set-summary')")
+    row = page.locator(".ss-players tr[data-open-player]").first
+    number = row.get_attribute("data-open-player")
+    row.press("Enter")
+    assert _title(page).startswith("#" + number.zfill(2))
+    page.locator("[data-focus-court]").click()
+    assert page.locator(".ss-players").count() == 1
+    assert errors == []
+    page.close()
+    # Alertes (match with alerts naming players): a named player is a link to his sheet (-75).
+    page, errors = _open(browser, V2_FIXTURE)
+    page.evaluate("window.VolleyCoach.open('insights')")
+    links = page.locator(".ci-player")
+    assert links.count() > 0
+    assert links.first.evaluate("e => e.getBoundingClientRect().height") >= 44
+    number = links.first.get_attribute("data-open-player")
+    links.first.click()
+    assert _title(page).startswith("#" + number.zfill(2))
+    page.locator("[data-focus-court]").click()
+    assert page.locator(".ci-card").count() > 0
+    assert errors == []
+    page.close()

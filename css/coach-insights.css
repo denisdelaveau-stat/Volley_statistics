@@ -159,3 +159,21 @@ html[data-tone='light'] .ci-badge {
   font-size: 13px;
   color: var(--coach-muted);
 }
+
+/* A player named in an alert opens his sheet (UI-PLAYER-CARD-75): a link-looking button with a 44 px hit area. */
+.ci-player {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin: -12px 0;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--coach-cyan, #11d9f6);
+  font: inherit;
+  font-weight: 900;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  vertical-align: middle;
+  cursor: pointer;
+}

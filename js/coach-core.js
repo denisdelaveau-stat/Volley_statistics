@@ -574,23 +574,38 @@
       esc(title) +
       '</span></div>' +
       (demoOnly() ? auditBadge('POSITION DE DÉMONSTRATION') : '') +
-      '<div class="coach-court" role="img" aria-label="' +
+      // Each chip opens the player sheet (UI-PLAYER-CARD-74); ‹ › of the sheet move through these six players.
+      '<div class="coach-court" role="group" aria-label="' +
       esc(t('coach.courtLabel')) +
-      '"><div class="coach-net"></div><div class="coach-court-grid">' +
+      '"><div class="coach-net"></div><div class="coach-court-grid" data-open-list="' +
+      esc(
+        POS.map(function (z) {
+          return rot[z];
+        })
+          .filter(function (n) {
+            return n != null;
+          })
+          .join(',')
+      ) +
+      '">' +
       POS.map(function (z) {
         var p = playerInfo(m, rot[z]);
         return (
-          '<div class="coach-player-dot ' +
+          '<button type="button" class="coach-player-dot ' +
           roleClass(p) +
           '" data-player-role="' +
           normalizedRole(p.position) +
+          '" data-open-player="' +
+          esc(p.number) +
+          '" aria-label="' +
+          esc(t('player.openSheetOf', { name: '#' + p.number + ' ' + (p.name || '') })) +
           '"><span class="number">' +
           esc(p.number) +
           '</span><span class="name">' +
           esc(p.name || t('coach.player')) +
           '</span><small>' +
           esc(PUI.zone(z.slice(1))) +
-          '</small></div>'
+          '</small></button>'
         );
       }).join('') +
       '</div></div></section>'

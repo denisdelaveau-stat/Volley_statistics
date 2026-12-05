@@ -87,7 +87,7 @@
   function navigation(p, empty) {
     return (
       '<div class="focus-navigation sheet-navigation"><button type="button" data-focus-court>' +
-      esc(t('coach.live.backToCourt')) +
+      esc(C.focusOrigin === 'live-court' || empty ? t('coach.live.backToCourt') : t('player.back')) +
       '</button><div><button type="button" data-focus-prev aria-label="' +
       esc(t('coach.live.prevPlayer')) +
       '"' +
@@ -265,6 +265,76 @@
       s = V.stats(source, 'NA', { kind: 'match' });
     content.innerHTML = page(fake, s, 0, V.tiers('OH'), true);
   }
+  // ------------------------------------------------------------------ opening, list of origin and back (-57 to -59, -68)
+  // The players ‹ › move through: the list given by the screen the sheet was opened from (the six on court from
+  // LIVE COURT, the filtered rows of « Joueurs », the rows of the Rallye Matrix…), else the roster by jersey number.
+  function sheetList() {
+    var roster = P.teamPlayers(C.data.match);
+    if (C.sheetList && C.sheetList.length)
+      return C.sheetList
+        .map(function (n) {
+          return P.playerInfo(C.data.match, n);
+        })
+        .filter(function (p) {
+          return p && p.number != null;
+        });
+    return roster.slice().sort(function (a, b) {
+      return (+a.number || 0) - (+b.number || 0);
+    });
+  }
+  function focusNavigate(step) {
+    var list = sheetList(),
+      idx = list.findIndex(function (p) {
+        return String(p.number) === String(C.player);
+      });
+    if (!list.length) return;
+    idx = idx < 0 ? (step > 0 ? 0 : list.length - 1) : (idx + step + list.length) % list.length;
+    C.player = list[idx].number;
+    render();
+  }
+  // Opens the sheet of one player (-57): origin = the screen « ← Retour » goes back to, list = the order of ‹ ›,
+  // scope = the period. The sheet opens on that player and never on another one, a substitute included (-58).
+  function openPlayer(number, options) {
+    options = options || {};
+    if (number == null || number === '') return;
+    C.originScroll = P.screen ? P.screen.scrollTop : 0;
+    C.focusOrigin = options.origin || (C.view !== 'player-focus' ? C.view : C.focusOrigin) || 'players';
+    C.sheetList = options.list || null;
+    if (options.scope) C.sheetScope = options.scope;
+    C.sheetTab = options.tab || null; // tabs of the sheet come with step 5 (4.16)
+    C.player = String(number);
+    C.view = 'player-focus';
+    history.pushState({ volleyCoachFocus: true }, '', location.href.split('#')[0] + '#player-focus');
+    C.detailHistory = true;
+    render();
+    if (P.screen) P.screen.scrollTop = 0;
+    var heading = content.querySelector('.focus-navigation strong');
+    if (heading) {
+      heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: true });
+    }
+  }
+  // Back to the screen of origin, its scroll restored (-68, D7).
+  function back() {
+    var scroll = C.originScroll || 0;
+    if (C.detailHistory) {
+      history.back();
+      C.restoreScroll = scroll;
+      return;
+    }
+    C.view = C.focusOrigin || 'live-court';
+    render();
+    if (P.screen) P.screen.scrollTop = scroll;
+  }
+  window.addEventListener('popstate', function () {
+    if (C.restoreScroll == null) return;
+    var scroll = C.restoreScroll;
+    C.restoreScroll = null;
+    setTimeout(function () {
+      if (P.screen) P.screen.scrollTop = scroll;
+    }, 0);
+  });
+
   function renderPlayerFocus() {
     if (C.data.empty) {
       renderEmptyPlayerFocus();
@@ -274,14 +344,7 @@
       P.renderLiveCourt();
       return;
     }
-    var list = P.focusPlayers();
-    if (
-      !C.player ||
-      !list.some(function (p) {
-        return String(p.number) === String(C.player);
-      })
-    )
-      C.player = (list[0] || {}).number;
+    if (!C.player) C.player = (sheetList()[0] || {}).number;
     if (String(C.sheetK3Player) !== String(C.player)) {
       C.sheetK3 = null;
       C.sheetK3Player = C.player;
@@ -294,9 +357,28 @@
     content.innerHTML = page(p, s, id.zone, tiers, false);
   }
 
-  // Period and K3 fold: handled here, the rest of the sheet (‹ ›, « ← Terrain ») by coach.js.
+  // Every entry point (-70 to -75) is an element with data-open-player="<number>", optional data-open-origin,
+  // data-open-tab, and a list of origin in the closest data-open-list="n,n,n". Registered before coach.js, so the
+  // event stops here.
+  function openFrom(el) {
+    var holder = el.closest('[data-open-list]'),
+      list = holder && holder.dataset.openList ? holder.dataset.openList.split(',') : null;
+    openPlayer(el.dataset.openPlayer, { origin: el.dataset.openOrigin || C.view, tab: el.dataset.openTab, list: list });
+  }
   content.addEventListener('click', function (event) {
+    var opener = event.target.closest('[data-open-player]');
+    if (opener) {
+      event.stopImmediatePropagation();
+      if (P.closeMatrixPopup) P.closeMatrixPopup();
+      openFrom(opener);
+      return;
+    }
     if (C.view !== 'player-focus') return;
+    if (event.target.closest('[data-focus-court]')) {
+      event.stopImmediatePropagation();
+      back();
+      return;
+    }
     var periodButton = event.target.closest('[data-sheet-scope]');
     if (periodButton) {
       C.sheetScope = periodButton.dataset.sheetScope;
@@ -312,7 +394,18 @@
       if (toggle) toggle.focus();
     }
   });
+  // A row that opens the sheet (a table row, not a button) opens with Enter and Space too (-39).
+  content.addEventListener('keydown', function (event) {
+    var row = event.target.closest && event.target.closest('tr[data-open-player]');
+    if (row && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      openFrom(row);
+    }
+  });
 
   P.renderPlayerFocus = renderPlayerFocus;
   P.renderEmptyPlayerFocus = renderEmptyPlayerFocus;
+  P.focusPlayers = sheetList;
+  P.focusNavigate = focusNavigate;
+  P.openPlayer = openPlayer;
 })();

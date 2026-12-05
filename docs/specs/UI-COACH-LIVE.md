@@ -37,13 +37,13 @@ player; PLAYER FOCUS details one player skill by skill.
 | `UI-COACH-LIVE-04` | A card not in good status shows an alert strip: « n erreurs d’affilée », « n erreurs de passe », « Réception instable », « Efficacité attaque n% », « 2 erreurs de service », or the status name. | DOM-STATS-14 |
 | `UI-COACH-LIVE-05` | « 12 DERNIERS RALLYES » shows the last rallies of the set (W / L, rally number, the latest marked « Actuel »). | Product |
 | `UI-COACH-LIVE-06` | The note reminds that the Bon / À surveiller / Difficulté thresholds are configurable (`coach-live-config.js`) and to be validated with the coach. | Transparency |
-| `UI-COACH-LIVE-07` | Tapping a card opens PLAYER FOCUS for that player. | Product |
+| `UI-COACH-LIVE-07` | Tapping a card opens PLAYER FOCUS for that player; the sheet also opens from « Joueurs », the Rallye Matrix, the Synthèse, the court of « Vue coach » and « Équipe », and the players named in Alertes (UI-PLAYER-CARD-70 to -75). | Product; UI-PLAYER-CARD |
 
 ### 4.2 PLAYER FOCUS
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-LIVE-08` | « ← Terrain » returns to LIVE COURT; ‹ and › move to the previous and next player on court. | Product |
+| `UI-COACH-LIVE-08` | « ← Terrain » (from LIVE COURT) or « ← Retour » (from another screen) returns to the screen of origin with its scroll; ‹ and › move through the list of origin: the six players on court from LIVE COURT, the rows from a table, else the roster by jersey number (UI-PLAYER-CARD-59, -68). | Product; UI-PLAYER-CARD |
 | `UI-COACH-LIVE-09` | The player card shows number, name, role, « Zone n » (UI-PLAYER-CARD-22), status, alert, PTS, ERR and EFF; « POSITION SUR LE TERRAIN » shows the player's zone on a mini court (« Avant (4-3-2) », « Arrière (5-6-1) »). | Product |
 | `UI-COACH-LIVE-10` | Changed by UI-PLAYER-CARD (step 3): the four fixed panels are replaced by the indicator tiles of the sections « K1 · Indicateurs clés », « K2 · Indicateurs complémentaires » and « K3 · Détail » (folded), chosen per position by `VolleyPlayer.tiers` and drawn by `VolleyPlayerUI.indicatorTile` (UI-PLAYER-CARD-43, -44, -97 to -106, -121 to -124). Each value is the measure of DOM-THRESHOLDS for the player's position (attack efficiency « +21 % », blocks per set « 0.50/set » over the match, perfect reception %, controlled defence %), coloured green / orange / red by the position rule, grey below the sample, « N/A » when not evaluated; a tooltip gives the preset, position and limits; one line gives the raw counts, a low sample is the red « ! » only; then the trend, the 5 last actions (oldest → newest, legend in the tooltip) and, in K1, the curve. The period « SET n », « MATCH », « 10 DERNIERS » (UI-PLAYER-CARD-60) applies to the whole sheet. | DOM-THRESHOLDS, DOM-STATS-10, -13, REQ6, UI-PLAYER-CARD |
 | `UI-COACH-LIVE-11` | Without intermediate contacts (Capture v1) or contacts in the document, curves and block values show NA with the reason (« Contacts intermédiaires absents de cet export Capture v1 », « Aucun contact disponible dans le JSON »). | Transparency |

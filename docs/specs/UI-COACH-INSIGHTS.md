@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-INSIGHTS` |
 | Status | Current |
-| Version | 2.5 |
+| Version | 2.6 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-01 |
+| Last review | 2026-12-05 |
 | Source of truth | `js/coach-insights-model.js` (`window.VolleyCoachInsights`: rule engine, detectors, thresholds, « since » windows), `js/coach-insights.js` (data mapping, « Alertes » page), `css/coach-insights.css`, `js/coach-home.js` (« Alertes » card), `coach.js` (« Ouvrir la vue ») |
 | Related specs | UI-COACH-HOME, UI-COACH-SET-SUMMARY (timeouts, rally model), UI-COACH-ROTATIONS, DOM-SUBS, DOM-STATS |
 
@@ -43,7 +43,7 @@ coach and never states a cause.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-INSIGHTS-01` | An insight carries `id`, `rule`, `subject`, `severity`, `status`, `title` and `evidence` (translation keys with values), the view to open, `createdAt` / `updatedAt` / `resolvedAt` (rally numbers), the score when it started, and the mandatory `sourceRallies` and `sourceEventIds`, so it traces back to the actions that produced it. | Traceability |
+| `UI-COACH-INSIGHTS-01` | A jersey number of the roster named in a title or an evidence line (« #15 ») is a link that opens the player sheet (UI-PLAYER-CARD-75). An insight carries `id`, `rule`, `subject`, `severity`, `status`, `title` and `evidence` (translation keys with values), the view to open, `createdAt` / `updatedAt` / `resolvedAt` (rally numbers), the score when it started, and the mandatory `sourceRallies` and `sourceEventIds`, so it traces back to the actions that produced it. | Traceability |
 | `UI-COACH-INSIGHTS-02` | Lifecycle `ACTIVE → RESOLVED`: an insight is created when its rule fires, updated while it holds (a worse severity upgrades it), resolved when it stops; resolved insights leave « Maintenant » and are listed in « Historique du set » (« active du rally a au b »). | Product |
 | `UI-COACH-INSIGHTS-03` | At most 3 active insights shown, most severe first then most recent; the others are named under them (« n autre(s) en attente : … »). An insight never changes the view by itself. | Synthesis before detail |
 | `UI-COACH-INSIGHTS-04` | Wording states facts and correlations (« observé avec »), never a cause; « since » windows say « Ce qui s'est passé depuis, pas ce que la décision a causé. ». | No abusive interpretation |
@@ -129,3 +129,4 @@ buttons are 44 px high. Texts: `coachInsights.*` keys, returned by the engine as
 | 2.3 | 2026-11-29 | The engine carries an algorithm version (`VolleyCoachInsights.ALGORITHM`), kept with the insights of the live match (UI-COACH-INSIGHTS-ADVANCED-05). |
 | 2.4 | 2026-11-30 | Configurator view and « Analyse » links removed (`-19`, `-20`); the algorithm version is no longer kept with the match. Change requests REQ1 and REQ2 (`docs/archive/change-requests/VolleyLive_Change_Requests.md`). |
 | 2.5 | 2026-12-01 | « Ouvrir la vue › » of a run opens « Synthèse » (UI-COACH-INSIGHTS-19, REQ4). |
+| 2.6 | 2026-12-05 | Players named in an insight open the player sheet (UI-PLAYER-CARD-75). |

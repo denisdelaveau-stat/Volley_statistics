@@ -92,3 +92,28 @@ test('the role palette is declared once: css/player-card.css, overridden by css/
     for (const suffix of ['', '-surface', '-text'])
       assert.match(shared, new RegExp('--role-' + role + suffix + ':\\s*#'), `--role-${role}${suffix}`);
 });
+
+test('retired player surfaces do not come back (UI-PLAYER-CARD-82 to -84, -86)', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const { ROOT } = require('./load-browser-scripts');
+  const sources = ['coach.js', ...fs.readdirSync(path.join(ROOT, 'js')).map((f) => 'js/' + f)]
+    .filter((f) => f.endsWith('.js'))
+    .map((f) => [f, fs.readFileSync(path.join(ROOT, f), 'utf8')]);
+  const retired = [
+    'renderDetail', // former player detail view of « Joueurs »
+    'playerDetailCta', // « Voir le détail joueur »
+    'summaryCards', // summary of « Joueurs »
+    'contributionBars',
+    'data-all-actions',
+    'matrix.popTotals', // totals of the Rallye Matrix pop-up
+    'livePlayerStats(p, events', // PLAYER FOCUS calculations outside the model
+    'function skillEfficiency(',
+    'function performance(',
+  ];
+  const found = [];
+  for (const [file, text] of sources)
+    for (const name of retired)
+      if (file !== 'js/shared-player-model.js' && text.includes(name)) found.push(`${file}: ${name}`);
+  assert.deepEqual(found, []);
+});

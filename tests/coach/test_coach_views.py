@@ -47,12 +47,19 @@ def test_coach_navigation_live_data_and_player_detail(browser):
 
     page.locator('[data-coach-tab="players"]').click()
     assert page.locator("#coachContent .coach-title").inner_text().startswith("Performance joueurs")
-    assert "Voir le détail joueur" in page.locator("#playerDetailCta").inner_text()
+    # A row opens the player sheet (UI-PLAYER-CARD-71); « ← Retour » comes back to « Joueurs » (-66, -68).
+    row = page.locator("#coachContent tr[data-open-player]").first
+    number = row.get_attribute("data-open-player")
+    assert row.evaluate("e => e.getBoundingClientRect().height") >= 44
     page.set_viewport_size({"width": 844, "height": 390})
-    page.locator("#playerDetailCta").click()
+    row.click()
     page.wait_for_timeout(130)
     assert page.locator("#coachContent .player-focus-view").is_visible()
-    assert page.locator('[data-focus-court]').count() == 1
+    assert page.locator(".focus-navigation strong").inner_text().startswith("#" + number.zfill(2))
+    assert page.locator('[data-focus-court]').inner_text() == "← Retour"
+    page.locator('[data-focus-court]').click()
+    page.wait_for_timeout(130)
+    assert page.locator("#coachContent .coach-title").inner_text().startswith("Performance joueurs")
     assert not errors
     page.close()
 

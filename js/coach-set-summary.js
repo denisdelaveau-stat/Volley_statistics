@@ -951,12 +951,25 @@
       esc(t('summary.colErrors')) +
       '</th><th scope="col" class="ss-wide">' +
       esc(t('summary.colReceptions')) +
-      '</th></tr></thead><tbody>' +
+      '</th></tr></thead><tbody data-open-list="' +
+      esc(
+        m.players
+          .map(function (p) {
+            return p.number;
+          })
+          .join(',')
+      ) +
+      '">' +
       (m.players.length
         ? m.players
             .map(function (p) {
+              // A row opens the player sheet (UI-PLAYER-CARD-73), on its tab « Match » once the tabs exist.
               return (
-                '<tr><td><span class="ss-bubble role-' +
+                '<tr data-open-player="' +
+                esc(p.number) +
+                '" data-open-origin="set-summary" data-open-tab="match" tabindex="0" aria-label="' +
+                esc(t('player.openSheetOf', { name: '#' + p.number })) +
+                '"><td><span class="ss-bubble role-' +
                 esc(p.role || 'libero') +
                 '">' +
                 esc(p.number) +

@@ -189,26 +189,39 @@ def test_status_highlight(browser):
     page.close()
 
 
-def test_cell_popup_with_player_totals(browser):
+def test_cell_popup_opens_the_player_sheet(browser):
     page, errors = open_matrix(browser)
     # The top player (most touches) and a cell where he scored.
     row = page.locator(".mx-table tbody tr").first
+    number = row.locator(".mx-bubble").inner_text()
     point = row.locator(".mx-cell.s-point").first
     point.click()
     pop = page.locator(".mx-pop")
     assert pop.is_visible()
     text = pop.inner_text()
-    assert "Rallye " in text and "Point marqué" in text and "SUR LES 10 RALLYES AFFICHÉS" in text.upper()
-    stats = pop.locator(".mx-pop-stat b").all_inner_texts()
-    assert int(stats[2]) == int(row.locator(".mx-count").inner_text())
-    assert int(stats[0]) == row.locator(".mx-cell.s-point").count()
-    assert int(stats[1]) == row.locator(".mx-cell.s-fault").count()
+    assert "Rallye " in text and "Point marqué" in text
+    # The totals are in the player sheet (UI-PLAYER-CARD-83): the pop-up offers « Ouvrir la fiche ».
+    assert pop.locator(".mx-pop-stat").count() == 0
+    assert pop.locator(".mx-pop-open").inner_text().startswith("Ouvrir la fiche")
     # « ✕ », the backdrop and Escape close it.
     pop.locator(".mx-pop-close").click()
     assert page.locator(".mx-pop").count() == 0
     point.click()
     page.keyboard.press("Escape")
     assert page.locator(".mx-pop").count() == 0
+    point.click()
+    page.locator(".mx-pop-open").click()
+    page.wait_for_timeout(100)
+    assert page.locator(".player-focus-view").is_visible()
+    assert page.locator(".focus-navigation strong").inner_text().startswith("#" + number.zfill(2))
+    # The player label of a row opens the sheet too, and « ← Retour » comes back to the matrix (-72, -68).
+    page.locator("[data-focus-court]").click()
+    page.wait_for_timeout(100)
+    page.locator(".mx-player-open").first.click()
+    assert page.locator(".player-focus-view").is_visible()
+    page.locator("[data-focus-court]").click()
+    page.wait_for_timeout(100)
+    assert page.locator(".mx-table").is_visible()
     assert errors == []
     page.close()
 

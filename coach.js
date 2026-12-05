@@ -7,7 +7,6 @@
   var t = window.VolleyI18n.t;
   var screen = P.screen,
     C = P.C,
-    num = P.num,
     load = P.load,
     buildRallies = P.buildRallies,
     metrics = P.metrics,
@@ -19,9 +18,6 @@
     renderOverview = P.renderOverview,
     renderRotations = P.renderRotations,
     renderPlayers = P.renderPlayers,
-    currentPlayerStats = P.currentPlayerStats,
-    actionLabel = P.actionLabel,
-    renderDetail = P.renderDetail,
     KR = P.KR,
     KRS = P.KRS,
     KU = P.KU,
@@ -96,7 +92,7 @@
     else if (C.view === 'player-focus') renderPlayerFocus();
     else if (C.view === 'set-summary') P.renderSetSummary();
     else if (C.view === 'attack') P.renderAttack();
-    else renderDetail();
+    else renderOverview();
   }
   function focusHeading() {
     setTimeout(function () {
@@ -206,7 +202,7 @@
     var b = e.target.closest('[data-coach-tab]');
     if (!b) return;
     if (b.dataset.coachTab === 'set-summary' && C.view !== 'set-summary') {
-      C.summaryOrigin = C.view === 'detail' ? 'players' : C.view;
+      C.summaryOrigin = C.view;
       C.summarySet = null;
       C.summaryMoment = null;
       C.summaryCursor = null;
@@ -238,7 +234,7 @@
       closeMatrixPopup();
       return;
     }
-    var b = e.target.closest('button,[data-player]');
+    var b = e.target.closest('button');
     if (!b) return;
     // « Rallye Matrix »: set and order buttons (UI-COACH-MATRIX).
     if (b.dataset.matrixSet || b.dataset.matrixOrder || b.dataset.matrixRole) {
@@ -405,22 +401,7 @@
       if (hub && raw) hub.openReports(hub.summaryFrom(raw, 'live'));
       return;
     }
-    if (b.dataset.livePlayer !== undefined) {
-      C.player = b.dataset.livePlayer;
-      C.focusOrigin = 'live-court';
-      C.view = 'player-focus';
-      history.pushState({ volleyCoachFocus: true }, '', location.href.split('#')[0] + '#player-focus');
-      C.detailHistory = true;
-      render();
-      screen.scrollTop = 0;
-      return;
-    }
-    if (b.dataset.focusCourt !== undefined) {
-      C.view = 'live-court';
-      render();
-      screen.scrollTop = 0;
-      return;
-    }
+
     if (b.dataset.focusPrev !== undefined) {
       focusNavigate(-1);
       return;
@@ -495,40 +476,7 @@
       render();
       return;
     }
-    if (b.matches('tr[data-player]')) {
-      C.player = +b.dataset.player;
-      render();
-      return;
-    }
-    if (b.id === 'playerDetailCta') {
-      if (!C.player) {
-        b.disabled = true;
-        b.title = t('coach.selectPlayer');
-        return;
-      }
-      b.classList.add('loading');
-      b.disabled = true;
-      b.setAttribute('aria-busy', 'true');
-      var old = b.querySelector('span:nth-child(2)').textContent;
-      b.querySelector('span:nth-child(2)').textContent = t('coach.openingDetail');
-      setTimeout(function () {
-        try {
-          C.focusOrigin = 'players';
-          C.view = 'player-focus';
-          history.pushState({ volleyCoachFocus: true }, '', location.href.split('#')[0] + '#player-focus');
-          C.detailHistory = true;
-          render();
-          screen.scrollTop = 0;
-        } catch (err) {
-          b.disabled = false;
-          b.classList.remove('loading');
-          b.removeAttribute('aria-busy');
-          b.querySelector('span:nth-child(2)').textContent = old;
-          b.title = t('coach.focusFailed');
-        }
-      }, 90);
-      return;
-    }
+
     if (b.hasAttribute('data-detail-back')) {
       if (C.detailHistory) {
         C.detailHistory = false;
@@ -539,30 +487,6 @@
         focusHeading();
       }
       return;
-    }
-    if (b.dataset.skill) {
-      C.skill = b.dataset.skill;
-      render();
-      return;
-    }
-    if (b.hasAttribute('data-all-actions')) {
-      var p = currentPlayerStats(),
-        msg = p.events.length
-          ? p.events
-              .map(function (x) {
-                return (
-                  t('common.setLower', { set: x.set || 1 }) +
-                  ' · ' +
-                  num(x.scoreA) +
-                  '–' +
-                  num(x.scoreB) +
-                  ' · ' +
-                  actionLabel(x)
-                );
-              })
-              .join('\n')
-          : t('capture.noAction');
-      alert(msg);
     }
   });
   // « Synthèse »: the drop-down list of moments (past timeouts, ends of set, set in progress), REQ4.
@@ -587,14 +511,7 @@
     if (e.target.matches && e.target.matches('[data-summary-scrub]')) P.summaryScrub(e.target.value);
     if (e.target.matches && e.target.matches('[data-attack-scrub]')) P.attackScrub(e.target.value);
   });
-  content.addEventListener('keydown', function (e) {
-    var r = e.target.closest && e.target.closest('tr[data-player]');
-    if (r && (e.key === 'Enter' || e.key === ' ')) {
-      e.preventDefault();
-      C.player = +r.dataset.player;
-      render();
-    }
-  });
+
   // Rotating the device re-renders LIVE COURT and PLAYER FOCUS: the "rotate the device" screen gives way to the
   // court once the phone is in landscape, and the layout follows the new size.
   var lastLandscapeGate = null,
@@ -611,7 +528,7 @@
     }, 120);
   });
   window.addEventListener('popstate', function () {
-    if (!screen.hidden && (C.view === 'detail' || C.view === 'player-focus')) {
+    if (!screen.hidden && C.view === 'player-focus') {
       C.detailHistory = false;
       C.view = C.focusOrigin || 'players';
       render();
