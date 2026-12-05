@@ -1020,6 +1020,48 @@
     return deepFreeze(out);
   }
 
+  // ------------------------------------------------------------------ setting of the tiers (Réglages, -108 to -115)
+  // Pure helpers of the card « Indicateurs de la fiche joueur »: they take the stored setting (or a draft of it) and
+  // return a new one, holding only the indicators that differ from the default table (-114).
+  function serialize(all) {
+    return { version: 1, tiers: all };
+  }
+  // Moves one indicator of one position to a tier. Refused, with the setting unchanged: the locked indicator (-109),
+  // an indicator not offered for the position or an invalid tier, and a move that leaves K1 with fewer than 2 or
+  // more than 4 indicators (-110: « K1 contient 2 à 4 indicateurs. »).
+  function setTier(stored, position, metricId, tier) {
+    var code = positionCode(position),
+      d = DEFAULT_TIERS[code],
+      all = parseTiers(stored || {});
+    if (!d || offered(code).indexOf(metricId) < 0 || TIER_NAMES.indexOf(tier) < 0)
+      return { ok: false, error: 'INVALID', stored: serialize(all) };
+    if (metricId === d.locked && tier !== 'K1') return { ok: false, error: 'LOCKED', stored: serialize(all) };
+    var a = Object.assign({}, all[code] || {});
+    if (tierOf(d, metricId) === tier) delete a[metricId];
+    else a[metricId] = tier;
+    var k1 = offered(code).filter(function (id) {
+      return (a[id] || tierOf(d, id)) === 'K1';
+    }).length;
+    if (k1 < 2 || k1 > 4) return { ok: false, error: 'K1_RANGE', stored: serialize(all) };
+    var next = Object.assign({}, all);
+    if (Object.keys(a).length) next[code] = a;
+    else delete next[code];
+    return { ok: true, error: null, stored: serialize(next) };
+  }
+  // « Rétablir la sélection par défaut » (one position) and « Tout rétablir » (position omitted), -111.
+  function resetTiers(stored, position) {
+    var all = parseTiers(stored || {});
+    if (position == null) return serialize({});
+    var next = Object.assign({}, all);
+    delete next[positionCode(position)];
+    return serialize(next);
+  }
+  // True when the position (or, position omitted, every position) follows the default table.
+  function isDefaultTiers(stored, position) {
+    var all = parseTiers(stored || {});
+    return position == null ? !Object.keys(all).length : !all[positionCode(position)];
+  }
+
   root.VolleyPlayer = {
     SKILLS: SKILLS,
     METRICS: deepFreeze(JSON.parse(JSON.stringify(METRICS))),
@@ -1040,5 +1082,8 @@
     defaultTiers: defaultTiers,
     tiers: tiers,
     parseTiers: parseTiers,
+    setTier: setTier,
+    resetTiers: resetTiers,
+    isDefaultTiers: isDefaultTiers,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

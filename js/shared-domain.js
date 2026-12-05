@@ -27,6 +27,8 @@
     spectatorSound: 'volleylive.spectator.soundEnabled',
     language: 'volleyLive.language.v1',
     theme: 'volleyLive.theme.v1',
+    // Indicator tiers K1 / K2 / K3 of the player sheet, written by Réglages only (UI-PLAYER-CARD-114).
+    playerTiers: 'volleyLive.playerTiers.v1',
     setSummaryShown: 'volleyLive.setSummaryShown.v1',
     captureTimeouts: 'volleyCapture.timeouts.v1',
     // Coach View configurator, profiles and « Analyse » history: removed (REQ1, REQ2), deleted on load by js/coach-nav.js.
