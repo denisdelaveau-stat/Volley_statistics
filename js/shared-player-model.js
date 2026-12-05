@@ -1,0 +1,1035 @@
+/* VolleyLive — player model: every figure of one player, computed once (spec TO_DO/UI-PLAYER-CARD.md, 4.2 and 4.14).
+   Spec: docs/specs/UI-PLAYER-CARD.md (draft in TO_DO/ until the player sheet ships).
+
+   Pure module: no DOM, no storage. It reads the Coach or Spectator data built by statistics/adapter.js
+   ({ match, events, rallies, explicitContext }), the rules of coach-live-config.js (window.VolleyCoachConfig: outcome
+   map, status limits, performanceThresholds) and, when loaded, the rotation engine (window.VolleyRotation) and the
+   attack share model (window.VolleyAttackShare). Unit tests: tests/unit/player-model.test.js.
+
+     VolleyPlayer.identity(source, number)        -> { number, name, role, roleKey, zone, presence }
+     VolleyPlayer.stats(source, number, scope)    -> figures of the scope (section 6 of the spec), frozen
+     VolleyPlayer.defaultTiers(role)              -> { K1, K2, K3, locked }   default table of -106
+     VolleyPlayer.tiers(role, stored)             -> { K1, K2, K3, locked, custom } defaults + coach assignment
+     scope = { kind: 'set', set: n } | { kind: 'match' } | { kind: 'last10' } */
+(function (root) {
+  'use strict';
+
+  var SKILLS = ['attack', 'block', 'reception', 'defense', 'service', 'set', 'freeball'];
+  var POINT_ACTIONS = ['attack', 'block', 'service'];
+  var ROLE_KEY = {
+    set: 'setter',
+    setter: 'setter',
+    s: 'setter',
+    lib: 'libero',
+    libero: 'libero',
+    l: 'libero',
+    opposite: 'opp',
+    opp: 'opp',
+    oh: 'oh',
+    mb: 'mb',
+  };
+  var ROLE_CODE = { setter: 'S', oh: 'OH', mb: 'MB', opp: 'OPP', libero: 'L' };
+  var CODE_KEY = { S: 'setter', OH: 'oh', MB: 'mb', OPP: 'opp', L: 'libero' };
+  var POS = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
+
+  // Indicator catalogue (UI-COACH-COMPARE 4.3): kind, unit, and the skill whose actions it reads.
+  var METRICS = {
+    attackEfficiency: { kind: 'PERFORMANCE', unit: '%', skill: 'attack', signed: true },
+    receptionQuality: { kind: 'PERFORMANCE', unit: '%', skill: 'reception' },
+    defenceQuality: { kind: 'PERFORMANCE', unit: '%', skill: 'defense' },
+    serveEffectiveness: { kind: 'PERFORMANCE', unit: '%', skill: 'service', signed: true },
+    blockImpact: { kind: 'PERFORMANCE', unit: '/set', skill: 'block' },
+    setQuality: { kind: 'PERFORMANCE', unit: '%', skill: 'set' },
+    attackOnSets: { kind: 'PERFORMANCE', unit: '%', skill: 'set', signed: true },
+    receptionStability: { kind: 'PERFORMANCE', unit: '%', skill: 'reception' },
+    attackInvolvement: { kind: 'WORKLOAD', unit: '%', skill: 'attack' },
+    defensiveInvolvement: { kind: 'WORKLOAD', unit: '%', skill: 'defense' },
+  };
+  var METRIC_ORDER = Object.keys(METRICS);
+
+  // Default tiers per position (-106), the main indicator locked in K1 (-109).
+  var DEFAULT_TIERS = {
+    OH: {
+      K1: ['attackEfficiency', 'receptionQuality', 'defenceQuality'],
+      K2: ['serveEffectiveness', 'blockImpact', 'attackInvolvement'],
+      K3: ['receptionStability', 'defensiveInvolvement'],
+      locked: 'attackEfficiency',
+    },
+    OPP: {
+      K1: ['attackEfficiency', 'blockImpact', 'serveEffectiveness'],
+      K2: ['defenceQuality', 'attackInvolvement'],
+      K3: ['receptionQuality'],
+      locked: 'attackEfficiency',
+    },
+    MB: {
+      K1: ['attackEfficiency', 'blockImpact'],
+      K2: ['serveEffectiveness', 'attackInvolvement'],
+      K3: ['defenceQuality'],
+      locked: 'attackEfficiency',
+    },
+    S: {
+      K1: ['setQuality', 'attackOnSets', 'defenceQuality'],
+      K2: ['serveEffectiveness', 'blockImpact'],
+      K3: ['attackEfficiency', 'receptionQuality'],
+      locked: 'setQuality',
+    },
+    L: {
+      K1: ['receptionQuality', 'defenceQuality'],
+      K2: ['receptionStability', 'defensiveInvolvement'],
+      K3: ['serveEffectiveness'],
+      locked: 'receptionQuality',
+    },
+  };
+  var TIER_NAMES = ['K1', 'K2', 'K3'];
+  var SET_NEUTRAL_WEIGHT = 0.5; // setQuality: (✓ + 0.5 × O) / eligible sets (UI-COACH-COMPARE-21)
+  var STABILITY_SD_MAX = 1.5; // receptionStability: 1 − SD / 1.5 on the 0–3 grades (UI-COACH-COMPARE-23)
+
+  // ------------------------------------------------------------------ small helpers
+  function cfg() {
+    return root.VolleyCoachConfig || {};
+  }
+  function thresholds() {
+    return cfg().performanceThresholds || {};
+  }
+  function same(a, b) {
+    return String(a) === String(b);
+  }
+  function own(e) {
+    return !!e && e.player !== 'A' && e.player !== 'T' && e.action !== 'substitution';
+  }
+  function outcome(e) {
+    var key = String((e && e.result) || '').toLowerCase();
+    return (cfg().outcome || {})[key] || 'neutral';
+  }
+  function count(list, fn) {
+    var n = 0;
+    for (var i = 0; i < list.length; i++) if (fn(list[i])) n++;
+    return n;
+  }
+  function pct(n, d) {
+    return d ? (n * 100) / d : null;
+  }
+  function roleKey(position) {
+    var v = String(position || '').toLowerCase();
+    return ROLE_KEY[v] || CODE_KEY[v.toUpperCase()] || v || null;
+  }
+  function qualityValue(e) {
+    return String((e && e.quality) || (e && e.grade) || '').toLowerCase();
+  }
+  // Reception grade (DOM-THRESHOLDS-03): recorded 0–3 grade, else ✓ = 3, O = 2, ✕ = 0.
+  function receptionGrade(e) {
+    var graded = { 3: 3, 2: 2, 1: 1, 0: 0, perfect: 3, excellent: 3, positive: 2, good: 2, poor: 1, negative: 0 }[
+      qualityValue(e)
+    ];
+    if (graded != null) return graded;
+    var o = outcome(e);
+    return o === 'positive' ? 3 : o === 'negative' ? 0 : 2;
+  }
+  function hasIntermediate(source, events) {
+    return (
+      !!source.explicitContext ||
+      events.some(function (e) {
+        return outcome(e) === 'neutral';
+      })
+    );
+  }
+  // Skill efficiency (DOM-STATS-10): attack and block (✓ − ✕) / n (block only with intermediate contacts), reception,
+  // defence and set: not negative / n; other skills (✓ − ✕) / n. Whole percent, null on an empty sample.
+  function skillEfficiency(source, skill, events) {
+    if (!events.length) return null;
+    var pos = count(events, function (e) {
+        return outcome(e) === 'positive';
+      }),
+      neg = count(events, function (e) {
+        return outcome(e) === 'negative';
+      });
+    if (skill === 'block' && !hasIntermediate(source, events)) return null;
+    if (skill === 'reception' || skill === 'defense' || skill === 'set')
+      return Math.round(((events.length - neg) * 100) / events.length);
+    return Math.round(((pos - neg) * 100) / events.length);
+  }
+  function gradeValue(value, rule) {
+    return value >= rule[0] ? 'good' : value >= rule[1] ? 'watch' : 'difficulty';
+  }
+  function sampleOf(n, limits) {
+    limits = limits || { insufficientMaximum: 4, lowSampleMaximum: 9 };
+    return n <= limits.insufficientMaximum ? 'insufficient' : n <= limits.lowSampleMaximum ? 'low' : 'standard';
+  }
+  function deepFreeze(o) {
+    if (o && typeof o === 'object' && !Object.isFrozen(o)) {
+      Object.freeze(o);
+      Object.keys(o).forEach(function (k) {
+        deepFreeze(o[k]);
+      });
+    }
+    return o;
+  }
+
+  // ------------------------------------------------------------------ roster, court and scope
+  function roster(source) {
+    return (source && source.match && source.match.team && source.match.team.roster) || [];
+  }
+  function playerOf(source, number) {
+    var r = roster(source);
+    for (var i = 0; i < r.length; i++) if (same(r[i].number, number)) return r[i];
+    return { number: number, name: '', position: '' };
+  }
+  function allEvents(source) {
+    return (source && source.events) || [];
+  }
+  function allRallies(source) {
+    return (source && source.rallies) || [];
+  }
+  function currentSet(source) {
+    return +((source && source.match && source.match.currentSet) || 1) || 1;
+  }
+  // Players on court during a rally, libero applied (same rule as Live court and the Rallye Matrix): zone -> number.
+  function rallyCourt(source, r) {
+    var R = root.VolleyRotation;
+    if (R && R.onCourt && r.lineup) return R.onCourt(source.match || {}, r.lineup, { serving: r.serving });
+    var out = {};
+    (r.onCourt || []).forEach(function (n, i) {
+      out[POS[i]] = n;
+    });
+    return out;
+  }
+  function onCourtIn(source, r, number) {
+    var court = rallyCourt(source, r);
+    return Object.keys(court).some(function (z) {
+      return same(court[z], number);
+    });
+  }
+  // Court at the current rally, as coach-core.js currentState (explicit context: last rally line-up, rotated after a
+  // side-out won; capture v1: rotation engine replayed over the events of the set).
+  function currentCourt(source) {
+    var R = root.VolleyRotation,
+      D = root.VolleyDomain,
+      m = (source && source.match) || {},
+      setNo = currentSet(source);
+    if (!R || !D || source.empty) return {};
+    try {
+      if (source.explicitContext) {
+        var list = allRallies(source).filter(function (r) {
+            return r.set === setNo;
+          }),
+          last = list[list.length - 1],
+          rot =
+            last && last.lineup
+              ? Object.assign({}, last.lineup)
+              : Object.assign({}, (D.lineup.forSet(m, setNo) || {}).startingRotation || {}),
+          serving = last ? (last.winner === 'team1' ? 'A' : 'B') : R.initialServing(m, setNo);
+        if (last && last.phase === 'receive' && last.winner === 'team1') rot = D.court.rotate(rot);
+        return R.onCourt(m, rot, { serving: serving });
+      }
+      var setEvents = allEvents(source).filter(function (e) {
+          return (+e.set || 1) === setNo;
+        }),
+        state = R.trace(m, setEvents, setNo);
+      return R.onCourt(m, state.rot, state);
+    } catch (error) {
+      return {};
+    }
+  }
+  function scopeKey(scope) {
+    scope = scope || { kind: 'match' };
+    return scope.kind === 'set' ? 'set' + (+scope.set || 1) : scope.kind;
+  }
+  // Rallies and events of a scope: the set, the whole match, or the last 10 rallies of the match (DOM-STATS-08).
+  function inScope(source, scope) {
+    scope = scope || { kind: 'match' };
+    var rallies = allRallies(source),
+      events = allEvents(source);
+    if (scope.kind === 'set') {
+      var n = +scope.set || currentSet(source);
+      return {
+        rallies: rallies.filter(function (r) {
+          return r.set === n;
+        }),
+        events: events.filter(function (e) {
+          return (+e.set || 1) === n;
+        }),
+      };
+    }
+    if (scope.kind === 'last10') {
+      var last = rallies.slice(-10),
+        ids = [];
+      last.forEach(function (r) {
+        (r.actions || []).forEach(function (e) {
+          ids.push(e);
+        });
+      });
+      return { rallies: last, events: ids };
+    }
+    return { rallies: rallies, events: events };
+  }
+
+  // ------------------------------------------------------------------ identity
+  function identity(source, number) {
+    var p = playerOf(source, number),
+      key = roleKey(p.position),
+      court = currentCourt(source || {}),
+      zone = null;
+    POS.forEach(function (z) {
+      if (zone == null && court[z] != null && same(court[z], number)) zone = +z.slice(1);
+    });
+    var presence = zone != null ? 'court' : p.present === false ? 'out' : key === 'libero' ? 'libero' : 'bench';
+    return deepFreeze({
+      number: p.number,
+      name: p.name || '',
+      role: ROLE_CODE[key] || null,
+      roleKey: key,
+      zone: zone,
+      presence: presence,
+    });
+  }
+
+  // ------------------------------------------------------------------ per-skill figures
+  function lastFive(events) {
+    return events.slice(-5).map(function (e) {
+      return { result: outcome(e), action: e.action, id: e.id == null ? null : e.id };
+    });
+  }
+  function skillTrend(source, skill, events) {
+    var n = cfg().rollingWindow || 5,
+      recent = skillEfficiency(source, skill, events.slice(-n)),
+      before = skillEfficiency(source, skill, events.slice(-(n * 2), -n)),
+      limit = (cfg().status || {}).trendDelta || 10;
+    if (recent == null || before == null) return 'stable';
+    if (recent - before >= limit) return 'up';
+    if (recent - before <= -limit) return 'down';
+    return 'stable';
+  }
+  // Value plotted by the curve: the same measure as the indicator (perfect reception %, controlled defence %);
+  // attack and block keep their efficiency, serve its effectiveness.
+  function curveValue(source, skill, events) {
+    if (!events.length) return null;
+    if (skill === 'reception')
+      return Math.round(
+        (count(events, function (e) {
+          return receptionGrade(e) === 3;
+        }) *
+          100) /
+          events.length
+      );
+    if (skill === 'defense')
+      return Math.round(
+        (count(events, function (e) {
+          return outcome(e) === 'positive';
+        }) *
+          100) /
+          events.length
+      );
+    return skillEfficiency(source, skill, events);
+  }
+  // Curve of one skill over the latest 12 rallies of the scope where the player used it (UI-COACH-LIVE-13), or null
+  // with its reason.
+  function curve(source, number, skill, rallies) {
+    if (!source.explicitContext && !hasIntermediate(source, allEvents(source)))
+      return { points: null, reason: 'NO_INTERMEDIATE_CONTACTS' };
+    function mine(e) {
+      return same(e.player, number) && e.action === skill;
+    }
+    var relevant = rallies.filter(function (r) {
+        return (r.actions || []).some(mine);
+      }),
+      start = Math.max(0, relevant.length - 12),
+      seen = [],
+      points = [];
+    relevant.slice(0, start).forEach(function (r) {
+      r.actions.forEach(function (e) {
+        if (mine(e)) seen.push(e);
+      });
+    });
+    relevant.slice(start).forEach(function (r, i) {
+      r.actions.forEach(function (e) {
+        if (mine(e)) seen.push(e);
+      });
+      points.push({ x: i + 1, v: curveValue(source, skill, seen), rally: r.number || start + i + 1 });
+    });
+    if (
+      !points.some(function (p) {
+        return p.v != null;
+      })
+    )
+      return { points: null, reason: 'NO_CONTACT' };
+    return { points: points, reason: null };
+  }
+  // Raw ✓ / O / ✕ counts; reception counts its grades (✓ = grade 3, ✕ = grade 0).
+  function counts(skill, events) {
+    var ok = 0,
+      x = 0;
+    events.forEach(function (e) {
+      var o = skill === 'reception' ? receptionGrade(e) : outcome(e);
+      if (o === 3 || o === 'positive') ok++;
+      else if (o === 0 || o === 'negative') x++;
+    });
+    return { ok: ok, o: events.length - ok - x, x: x, n: events.length };
+  }
+  function ruleFor(skill, key, n) {
+    var T = thresholds(),
+      rule = (T[skill] || {})[key] || null;
+    if (skill === 'reception' && !rule && key === 'mb' && n) rule = (T.reception || {}).mbWhenReceiving || null;
+    return rule;
+  }
+  // Sets the player was on court in over the whole match (line-up of a rally with the libero, or an action in it).
+  function setsPlayed(source, number) {
+    var sets = {};
+    allRallies(source).forEach(function (r) {
+      if (sets[r.set]) return;
+      if (
+        onCourtIn(source, r, number) ||
+        (r.actions || []).some(function (e) {
+          return same(e.player, number);
+        })
+      )
+        sets[r.set] = true;
+    });
+    return Object.keys(sets).length;
+  }
+
+  // Performance of one skill against the NAIA rule of the position (DOM-THRESHOLDS): value, status, sample.
+  function performance(source, skill, key, events, number) {
+    var T = thresholds(),
+      n = events.length,
+      c = counts(skill, events),
+      rule = ruleFor(skill, key, n),
+      out = {
+        rule: rule,
+        counts: c,
+        value: null,
+        status: 'neutral',
+        sample: n ? 'standard' : 'insufficient',
+        warning: false,
+      };
+    if (skill === 'block') {
+      var played = setsPlayed(source, number),
+        blocks = count(allEvents(source), function (e) {
+          return same(e.player, number) && e.action === 'block' && outcome(e) === 'positive';
+        });
+      out.blocks = blocks;
+      out.sets = played;
+      out.value = played ? blocks / played : null;
+      out.sample = sampleOf(played, T.blockSets || { insufficientMaximum: 1, lowSampleMaximum: 2 });
+      if (rule && out.value != null && out.sample !== 'insufficient') out.status = gradeValue(out.value, rule);
+      return out;
+    }
+    out.sample = sampleOf(n, T.sample);
+    if (!n) return out;
+    out.value = skill === 'attack' || skill === 'service' ? ((c.ok - c.x) * 100) / n : (c.ok * 100) / n;
+    if (skill === 'reception') {
+      out.positivePct = Math.round(
+        ((n -
+          c.x -
+          count(events, function (e) {
+            return receptionGrade(e) === 1;
+          })) *
+          100) /
+          n
+      );
+      out.errorPct = Math.round((c.x * 100) / n);
+    }
+    if (!rule || out.sample === 'insufficient') return out;
+    out.status = gradeValue(out.value, rule);
+    if (skill === 'reception') {
+      var errors = (c.x * 100) / n,
+        limits = T.receptionError || { greenMaximum: 5, orangeMaximum: 10 };
+      if (errors > limits.orangeMaximum) out.status = out.status === 'good' ? 'watch' : 'difficulty';
+      else if (errors > limits.greenMaximum) out.warning = true;
+    }
+    return out;
+  }
+
+  // Attacks of a rally with their outcome, as js/coach-attack-model.js attacksOf: an attack « en jeu » directly
+  // followed by a block point of A is blocked.
+  function attacksOf(actions) {
+    var out = [];
+    (actions || []).forEach(function (e, i) {
+      if (!own(e) || e.action !== 'attack') return;
+      var next = actions[i + 1],
+        o = outcome(e) === 'positive' ? 'KILL' : outcome(e) === 'negative' ? 'ERROR' : 'IN_PLAY';
+      if (o === 'IN_PLAY' && next && next.player === 'A' && next.action === 'block' && outcome(next) === 'positive')
+        o = 'BLOCKED';
+      out.push({ event: e, player: String(e.player), outcome: o });
+    });
+    return out;
+  }
+  // Sets of the player followed, in the same rally, by an attack of our team (UI-COACH-COMPARE: eligible setting action).
+  function eligibleSets(rallies, number) {
+    var sets = [],
+      attacks = [];
+    rallies.forEach(function (r) {
+      var acts = r.actions || [];
+      acts.forEach(function (e, i) {
+        if (!own(e) || e.action !== 'set' || !same(e.player, number)) return;
+        for (var k = i + 1; k < acts.length; k++) {
+          if (!own(acts[k])) break;
+          if (acts[k].action === 'attack') {
+            sets.push(e);
+            attacks.push(acts[k]);
+            break;
+          }
+        }
+      });
+    });
+    return { sets: sets, attacks: attacks };
+  }
+  function share(rallies, number, source, test) {
+    var team = 0,
+      mine = 0;
+    rallies.forEach(function (r) {
+      if (!onCourtIn(source, r, number)) return;
+      (r.actions || []).forEach(function (e) {
+        if (!own(e) || !test(e)) return;
+        team++;
+        if (same(e.player, number)) mine++;
+      });
+    });
+    return { mine: mine, team: team, value: pct(mine, team) };
+  }
+  function stdDev(values) {
+    if (!values.length) return null;
+    var mean =
+      values.reduce(function (a, b) {
+        return a + b;
+      }, 0) / values.length;
+    return Math.sqrt(
+      values.reduce(function (a, v) {
+        return a + (v - mean) * (v - mean);
+      }, 0) / values.length
+    );
+  }
+
+  // One indicator of the catalogue: { metricId, kind, unit, value, status, sample, counts, trend, lastFive, curve,
+  // offered, reason }. A value that is not available is null with a reason, never 0 (-19).
+  function metricFigures(ctx, metricId) {
+    var def = METRICS[metricId],
+      source = ctx.source,
+      key = ctx.key,
+      number = ctx.number,
+      skill = def.skill,
+      events = ctx.skills[skill] || [],
+      out = {
+        metricId: metricId,
+        kind: def.kind,
+        unit: def.unit,
+        signed: !!def.signed,
+        offered: offered(ROLE_CODE[key]).indexOf(metricId) >= 0,
+        value: null,
+        status: 'neutral',
+        sample: sampleOf(events.length, thresholds().sample),
+        counts: counts(skill, events),
+        trend: null,
+        lastFive: lastFive(events),
+        curve: null,
+        reason: null,
+      };
+    if (
+      ['attackEfficiency', 'receptionQuality', 'defenceQuality', 'serveEffectiveness', 'blockImpact'].indexOf(
+        metricId
+      ) >= 0
+    ) {
+      var perf = performance(source, skill, key, events, number);
+      out.value = perf.value;
+      out.status = perf.status;
+      out.sample = perf.sample;
+      out.rule = perf.rule;
+      out.warning = perf.warning;
+      if (skill === 'reception') {
+        out.positivePct = perf.positivePct == null ? null : perf.positivePct;
+        out.errorPct = perf.errorPct == null ? null : perf.errorPct;
+      }
+      if (skill === 'block') {
+        out.blocks = perf.blocks;
+        out.sets = perf.sets;
+        out.blockEfficiency = skillEfficiency(source, 'block', events);
+      }
+      out.trend = skillTrend(source, skill, events);
+      out.curve = curve(source, number, skill, ctx.rallies);
+    } else if (metricId === 'setQuality') {
+      var el = eligibleSets(ctx.rallies, number),
+        c = counts('set', el.sets);
+      out.counts = c;
+      out.lastFive = lastFive(el.sets);
+      out.sample = sampleOf(c.n, thresholds().sample);
+      out.value = c.n ? ((c.ok + SET_NEUTRAL_WEIGHT * c.o) * 100) / c.n : null;
+      out.trend = skillTrend(source, 'set', el.sets);
+    } else if (metricId === 'attackOnSets') {
+      var after = eligibleSets(ctx.rallies, number).attacks,
+        ca = counts('attack', after);
+      out.counts = ca;
+      out.lastFive = lastFive(after);
+      out.sample = sampleOf(ca.n, thresholds().sample);
+      out.value = ca.n ? ((ca.ok - ca.x) * 100) / ca.n : null;
+      out.trend = skillTrend(source, 'attack', after);
+    } else if (metricId === 'receptionStability') {
+      var sd = stdDev(events.map(receptionGrade));
+      out.value = sd == null ? null : Math.max(0, 1 - sd / STABILITY_SD_MAX) * 100;
+    } else if (metricId === 'attackInvolvement') {
+      var sa = share(ctx.rallies, number, source, function (e) {
+        return e.action === 'attack';
+      });
+      out.value = sa.value;
+      out.counts = { mine: sa.mine, team: sa.team, n: sa.team };
+      out.sample = sampleOf(sa.mine, thresholds().sample);
+      out.lastFive = [];
+    } else if (metricId === 'defensiveInvolvement') {
+      var sd2 = share(ctx.rallies, number, source, function (e) {
+        return e.action === 'reception' || e.action === 'defense';
+      });
+      out.value = sd2.value;
+      out.counts = { mine: sd2.mine, team: sd2.team, n: sd2.team };
+      out.sample = sampleOf(sd2.mine, thresholds().sample);
+      out.lastFive = [];
+    }
+    if (out.value == null) out.reason = out.counts.n ? 'NOT_AVAILABLE' : 'NO_ACTION';
+    if (!out.offered && out.reason == null) out.reason = 'NOT_EVALUATED';
+    // The curve keeps its own reason; a skill not evaluated for the position stays grey (DOM-THRESHOLDS-11).
+    if (!out.offered) out.status = 'neutral';
+    return out;
+  }
+
+  // ------------------------------------------------------------------ player status (DOM-STATS-12)
+  function mainSkillFor(key, skills) {
+    if (key === 'setter') return 'set';
+    if (key === 'libero') return skills.reception.length ? 'reception' : 'defense';
+    return 'attack';
+  }
+  function playerStatus(source, key, skills, main, errors) {
+    var C = cfg(),
+      mainEvents = skills[main] || [],
+      eff = skillEfficiency(source, main, mainEvents),
+      windowSize = C.rollingWindow || 5,
+      rolling = mainEvents.slice(-windowSize),
+      rollingEff = skillEfficiency(source, main, rolling),
+      errorStreak = 0;
+    for (var i = mainEvents.length - 1; i >= 0 && outcome(mainEvents[i]) === 'negative'; i--) errorStreak++;
+    var lastTwo = mainEvents.slice(-2),
+      lastTwoPositive =
+        lastTwo.length === 2 &&
+        lastTwo.every(function (e) {
+          return outcome(e) === 'positive';
+        }),
+      drop = eff == null || rollingEff == null ? 0 : eff - rollingEff,
+      d = (C.status || {}).difficulty || {},
+      w = (C.status || {}).watch || {},
+      minimum = C.minimumSample || 3,
+      status = 'good',
+      naia = main === 'attack' ? (thresholds().attack || {})[key] : null,
+      difficultyEff = naia ? naia[1] : d.efficiencyBelow || 15,
+      watchEff = naia ? naia[0] : w.efficiencyBelow || 30,
+      negRolling = count(rolling, function (e) {
+        return outcome(e) === 'negative';
+      });
+    if (mainEvents.length >= minimum) {
+      if (
+        errorStreak >= (d.errorStreak || 3) ||
+        (mainEvents.length >= (d.efficiencyMinimumAttempts || 6) && eff != null && eff < difficultyEff) ||
+        (errors >= (d.errors || 4) && eff != null && eff < (d.errorsEfficiencyBelow || 25)) ||
+        drop >= (d.rollingDrop || 30)
+      )
+        status = 'difficulty';
+      else if (
+        errorStreak >= (w.errorStreak || 2) ||
+        (mainEvents.length >= (w.efficiencyMinimumAttempts || 5) && eff != null && eff < watchEff) ||
+        (main === 'reception' &&
+          rolling.length &&
+          Math.round((negRolling * 100) / rolling.length) >= (w.receptionPoorRate || 40)) ||
+        drop >= (w.rollingDrop || 15)
+      )
+        status = 'watch';
+    }
+    if (status !== 'good' && lastTwoPositive && rollingEff != null && rollingEff >= watchEff) status = 'good';
+    var previousEff = skillEfficiency(source, main, mainEvents.slice(-(windowSize * 2), -windowSize)),
+      delta = rollingEff == null || previousEff == null ? 0 : rollingEff - previousEff,
+      limit = (C.status || {}).trendDelta || 10,
+      trend = delta >= limit ? 'up' : delta <= -limit ? 'down' : 'stable',
+      alert = null,
+      serveTwo = (skills.service || []).slice(-2);
+    if (errorStreak >= 3) alert = { code: 'errorStreak', n: errorStreak };
+    else if (main === 'set' && negRolling >= 2) alert = { code: 'settingErrors', n: negRolling };
+    else if (main === 'reception' && status !== 'good') alert = { code: 'receptionUnstable' };
+    else if (main === 'attack' && eff != null && status !== 'good') alert = { code: 'attackEff', eff: eff };
+    else if (
+      serveTwo.length === 2 &&
+      serveTwo.every(function (e) {
+        return outcome(e) === 'negative';
+      })
+    )
+      alert = { code: 'serveErrors2' };
+    // « Bon » is shown green only with enough actions of the main skill (DOM-THRESHOLDS sample, -38).
+    var enough = mainEvents.length > ((thresholds().sample || {}).insufficientMaximum || 4);
+    return {
+      status: status,
+      shownStatus: status === 'good' && !enough ? 'neutral' : status,
+      trend: trend,
+      eff: eff,
+      effDerived: main === 'reception' || main === 'defense',
+      rollingEff: rollingEff,
+      errorStreak: errorStreak,
+      alert: alert,
+    };
+  }
+
+  // ------------------------------------------------------------------ rallies, sets, substitutions, attack share
+  // State of the player in one rally (UI-COACH-MATRIX-04): off, idle (on court, no touch), point, fault, touch.
+  function rallyState(source, r, number) {
+    var mine = (r.actions || []).filter(function (e) {
+      return own(e) && same(e.player, number);
+    });
+    if (!mine.length) return onCourtIn(source, r, number) ? 'idle' : 'off';
+    if (
+      mine.some(function (e) {
+        return outcome(e) === 'positive' && POINT_ACTIONS.indexOf(e.action) >= 0;
+      })
+    )
+      return 'point';
+    if (
+      mine.some(function (e) {
+        return outcome(e) === 'negative';
+      })
+    )
+      return 'fault';
+    return 'touch';
+  }
+  function perSet(source, number) {
+    var sets = {};
+    allEvents(source).forEach(function (e) {
+      var s = +e.set || 1;
+      sets[s] = sets[s] || { set: s, actions: 0, points: 0, errors: 0 };
+      if (!own(e) || !same(e.player, number)) return;
+      sets[s].actions++;
+      if (outcome(e) === 'positive' && POINT_ACTIONS.indexOf(e.action) >= 0) sets[s].points++;
+      if (outcome(e) === 'negative') sets[s].errors++;
+    });
+    return Object.keys(sets)
+      .map(Number)
+      .sort(function (a, b) {
+        return a - b;
+      })
+      .map(function (s) {
+        return sets[s];
+      });
+  }
+  function substitutions(source, number) {
+    var subs = (source.match && source.match.subs) || [],
+      events = allEvents(source);
+    return subs
+      .filter(function (s) {
+        return same(s.in, number) || same(s.out, number);
+      })
+      .map(function (s) {
+        var e = events.filter(function (x) {
+          return x.action === 'substitution' && s.eventId != null && x.id === s.eventId;
+        })[0];
+        return {
+          set: s.set,
+          rally: s.rally == null ? null : s.rally,
+          in: s.in,
+          out: s.out,
+          entered: same(s.in, number),
+          libero: !!s.libero,
+          scoreA: e ? +e.scoreA || 0 : null,
+          scoreB: e ? +e.scoreB || 0 : null,
+        };
+      });
+  }
+  // Rotation, phase and set rows of the attack (UI-COACH-OPP), through VolleyAttackShare when it is loaded.
+  function attackShare(source, rallies, number) {
+    var A = root.VolleyAttackShare;
+    if (!A || !A.build || !A.attacksOf) return null;
+    var perSetCount = {};
+    try {
+      return A.build({
+        playerId: String(number),
+        rallies: rallies.map(function (r) {
+          perSetCount[r.set] = (perSetCount[r.set] || 0) + 1;
+          return {
+            set: r.set,
+            number: perSetCount[r.set],
+            rotation: +(String(r.rotation || '').replace(/\D/g, '') || 0) || null,
+            onCourt: (r.onCourt || []).map(String),
+            scoreUs: r.scoreA,
+            scoreOpp: r.scoreB,
+            attacks: A.attacksOf(r.actions, r.serving === 'B'),
+          };
+        }),
+      });
+    } catch (error) {
+      return null;
+    }
+  }
+
+  // ------------------------------------------------------------------ stats (memoised per source, number, scope)
+  var cache = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function memo(source) {
+    if (!cache || !source || typeof source !== 'object') return null;
+    var stamp = allEvents(source).length + ':' + allRallies(source).length,
+      entry = cache.get(source);
+    if (!entry || entry.stamp !== stamp) {
+      entry = { stamp: stamp, values: {} };
+      cache.set(source, entry);
+    }
+    return entry.values;
+  }
+  function stats(source, number, scope) {
+    source = source || {};
+    scope = scope || { kind: 'set', set: currentSet(source) };
+    var values = memo(source),
+      key = String(number) + '|' + scopeKey(scope);
+    if (values && values[key]) return values[key];
+    var p = playerOf(source, number),
+      role = roleKey(p.position),
+      part = inScope(source, scope),
+      events = part.events.filter(function (e) {
+        return own(e) && same(e.player, number);
+      }),
+      skills = {};
+    SKILLS.forEach(function (s) {
+      skills[s] = events.filter(function (e) {
+        return e.action === s;
+      });
+    });
+    var points = count(events, function (e) {
+        return outcome(e) === 'positive' && POINT_ACTIONS.indexOf(e.action) >= 0;
+      }),
+      errors = count(events, function (e) {
+        return outcome(e) === 'negative';
+      }),
+      main = mainSkillFor(role, skills),
+      st = playerStatus(source, role, skills, main, errors),
+      ctx = { source: source, key: role, number: number, skills: skills, rallies: part.rallies },
+      metrics = {};
+    METRIC_ORDER.forEach(function (id) {
+      metrics[id] = metricFigures(ctx, id);
+    });
+    var attackList = [];
+    part.rallies.forEach(function (r) {
+      attacksOf(r.actions).forEach(function (a) {
+        if (same(a.player, number)) attackList.push(a);
+      });
+    });
+    var atk = counts('attack', skills.attack),
+      blocked = count(attackList, function (a) {
+        return a.outcome === 'BLOCKED';
+      }),
+      reasons = {},
+      shareModel = attackShare(source, part.rallies, number),
+      result = {
+        number: p.number,
+        role: ROLE_CODE[role] || null,
+        roleKey: role,
+        scope: scopeKey(scope),
+        actions: events.length,
+        points: points,
+        errors: errors,
+        delta: points - errors,
+        mainSkill: main,
+        status: st.status,
+        shownStatus: st.shownStatus,
+        trend: st.trend,
+        eff: st.eff,
+        effDerived: st.effDerived,
+        rollingEff: st.rollingEff,
+        errorStreak: st.errorStreak,
+        alert: st.alert,
+        rallyCount: count(part.rallies, function (r) {
+          return (r.actions || []).some(function (e) {
+            return same(e.player, number);
+          });
+        }),
+        attack: {
+          attempts: atk.n,
+          kills: atk.ok,
+          errors: atk.x,
+          blocked: blocked,
+          efficiency: metrics.attackEfficiency.value,
+          netEfficiency: atk.n ? ((atk.ok - atk.x - blocked) * 100) / atk.n : null,
+          sample: metrics.attackEfficiency.sample,
+          status: metrics.attackEfficiency.status,
+          trend: metrics.attackEfficiency.trend,
+          lastFive: metrics.attackEfficiency.lastFive,
+          curve: metrics.attackEfficiency.curve,
+        },
+        block: {
+          blocks: metrics.blockImpact.blocks,
+          sets: metrics.blockImpact.sets,
+          perSet: metrics.blockImpact.value,
+          efficiency: metrics.blockImpact.blockEfficiency,
+          sample: metrics.blockImpact.sample,
+          status: metrics.blockImpact.status,
+          trend: metrics.blockImpact.trend,
+          lastFive: metrics.blockImpact.lastFive,
+          curve: metrics.blockImpact.curve,
+        },
+        reception: {
+          total: metrics.receptionQuality.counts.n,
+          perfect: metrics.receptionQuality.counts.ok,
+          errors: metrics.receptionQuality.counts.x,
+          quality: metrics.receptionQuality.value,
+          positivePct: metrics.receptionQuality.positivePct == null ? null : metrics.receptionQuality.positivePct,
+          errorPct: metrics.receptionQuality.errorPct == null ? null : metrics.receptionQuality.errorPct,
+          sample: metrics.receptionQuality.sample,
+          status: metrics.receptionQuality.status,
+          trend: metrics.receptionQuality.trend,
+          lastFive: metrics.receptionQuality.lastFive,
+          curve: metrics.receptionQuality.curve,
+        },
+        serve: {
+          total: metrics.serveEffectiveness.counts.n,
+          aces: metrics.serveEffectiveness.counts.ok,
+          errors: metrics.serveEffectiveness.counts.x,
+          effectiveness: metrics.serveEffectiveness.value,
+          sample: metrics.serveEffectiveness.sample,
+          trend: metrics.serveEffectiveness.trend,
+          lastFive: metrics.serveEffectiveness.lastFive,
+        },
+        defence: {
+          total: metrics.defenceQuality.counts.n,
+          good: metrics.defenceQuality.counts.ok,
+          errors: metrics.defenceQuality.counts.x,
+          quality: metrics.defenceQuality.value,
+          sample: metrics.defenceQuality.sample,
+          status: metrics.defenceQuality.status,
+          trend: metrics.defenceQuality.trend,
+          lastFive: metrics.defenceQuality.lastFive,
+          curve: metrics.defenceQuality.curve,
+        },
+        metrics: metrics,
+        perSet: perSet(source, number),
+        rallies: part.rallies.map(function (r) {
+          return {
+            set: r.set,
+            number: r.number == null ? null : r.number,
+            scoreA: +r.scoreA || 0,
+            scoreB: +r.scoreB || 0,
+            winner: r.winner || null,
+            state: rallyState(source, r, number),
+          };
+        }),
+        lastAttacks: attackList.slice(-5).map(function (a) {
+          return { outcome: a.outcome, set: +a.event.set || 1, id: a.event.id == null ? null : a.event.id };
+        }),
+        substitutions: substitutions(source, number),
+        perRotation: shareModel ? shareModel.byRotation : null,
+        perPhase: shareModel ? shareModel.byPhase : null,
+        attackShare: shareModel,
+        // The capture records neither the origin zone of an attack nor the reception before it (open point O12).
+        zones: null,
+        pressure: null,
+        reasons: reasons,
+      };
+    reasons.zones = 'NO_ZONES';
+    reasons.pressure = 'NO_RECEPTION_LINK';
+    if (!shareModel) {
+      reasons.perRotation = 'NO_ATTACK_MODEL';
+      reasons.perPhase = 'NO_ATTACK_MODEL';
+    }
+    METRIC_ORDER.forEach(function (id) {
+      if (metrics[id].reason) reasons[id] = metrics[id].reason;
+      if (metrics[id].curve && metrics[id].curve.reason) reasons[id + 'Curve'] = metrics[id].curve.reason;
+    });
+    deepFreeze(result);
+    if (values) values[key] = result;
+    return result;
+  }
+
+  // ------------------------------------------------------------------ tiers K1 / K2 / K3 (4.14)
+  function positionCode(position) {
+    var up = String(position || '').toUpperCase();
+    if (DEFAULT_TIERS[up]) return up;
+    return ROLE_CODE[roleKey(position)] || null;
+  }
+  function offered(position) {
+    var d = DEFAULT_TIERS[positionCode(position)];
+    return d ? d.K1.concat(d.K2, d.K3) : [];
+  }
+  function defaultTiers(position) {
+    var d = DEFAULT_TIERS[positionCode(position)];
+    if (!d) return null;
+    return deepFreeze({ K1: d.K1.slice(), K2: d.K2.slice(), K3: d.K3.slice(), locked: d.locked });
+  }
+  // Coach assignment of one position, validated (-109, -115): an unknown indicator, an invalid tier, the locked
+  // indicator moved, or K1 outside 2 to 4 indicators makes the whole position fall back to the default table.
+  function validAssignment(code, assignment) {
+    var d = DEFAULT_TIERS[code];
+    if (!d || !assignment || typeof assignment !== 'object' || Array.isArray(assignment)) return null;
+    var all = offered(code),
+      ok = Object.keys(assignment).every(function (id) {
+        return (
+          all.indexOf(id) >= 0 &&
+          TIER_NAMES.indexOf(assignment[id]) >= 0 &&
+          !(id === d.locked && assignment[id] !== 'K1')
+        );
+      });
+    if (!ok) return null;
+    var k1 = all.filter(function (id) {
+      return (assignment[id] || tierOf(d, id)) === 'K1';
+    }).length;
+    return k1 >= 2 && k1 <= 4 ? assignment : null;
+  }
+  function tierOf(d, id) {
+    return d.K1.indexOf(id) >= 0 ? 'K1' : d.K2.indexOf(id) >= 0 ? 'K2' : d.K3.indexOf(id) >= 0 ? 'K3' : null;
+  }
+  // Parses the stored setting (volleyLive.playerTiers.v1); anything unreadable is ignored (-115).
+  function parseTiers(raw) {
+    var value = raw;
+    if (typeof raw === 'string') {
+      try {
+        value = JSON.parse(raw);
+      } catch (error) {
+        return {};
+      }
+    }
+    if (!value || value.version !== 1 || !value.tiers || typeof value.tiers !== 'object') return {};
+    var out = {};
+    Object.keys(value.tiers).forEach(function (code) {
+      var a = validAssignment(code, value.tiers[code]);
+      if (a) out[code] = a;
+    });
+    return out;
+  }
+  // Ordered tiers of a position: default order, then the moved indicators in catalogue order (-105).
+  function tiers(position, stored) {
+    var code = positionCode(position),
+      d = DEFAULT_TIERS[code];
+    if (!d) return null;
+    var assignment = parseTiers(stored || {})[code] || {},
+      out = { K1: [], K2: [], K3: [], locked: d.locked, custom: false };
+    TIER_NAMES.forEach(function (tier) {
+      d[tier].forEach(function (id) {
+        if ((assignment[id] || tier) === tier) out[tier].push(id);
+      });
+    });
+    METRIC_ORDER.forEach(function (id) {
+      var target = assignment[id],
+        from = tierOf(d, id);
+      if (target && from && target !== from) {
+        out[target].push(id);
+        out.custom = true;
+      }
+    });
+    return deepFreeze(out);
+  }
+
+  root.VolleyPlayer = {
+    SKILLS: SKILLS,
+    METRICS: deepFreeze(JSON.parse(JSON.stringify(METRICS))),
+    METRIC_ORDER: METRIC_ORDER.slice(),
+    ROLE_CODES: ['S', 'OH', 'MB', 'OPP', 'L'],
+    roleKey: roleKey,
+    roleCode: function (position) {
+      return ROLE_CODE[roleKey(position)] || null;
+    },
+    outcome: outcome,
+    receptionGrade: receptionGrade,
+    skillEfficiency: function (source, skill, events) {
+      return skillEfficiency(source || {}, skill, events || []);
+    },
+    identity: identity,
+    stats: stats,
+    offered: offered,
+    defaultTiers: defaultTiers,
+    tiers: tiers,
+    parseTiers: parseTiers,
+  };
+})(typeof globalThis !== 'undefined' ? globalThis : this);

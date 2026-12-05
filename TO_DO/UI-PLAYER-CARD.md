@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.6 |
+| Version | 0.7 |
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-05 |
-| Source of truth | None yet. Baseline measured on VolleyLive v1.28.0 build 226 (inventory `VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). Target code: `js/shared-player-model.js`, `js/shared-player-ui.js`, `css/player-card.css`. |
+| Source of truth | `js/shared-player-model.js` (player model, step 1 of 7). Baseline measured on VolleyLive v1.28.0 build 226 (inventory `VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). Target code: `js/shared-player-model.js`, `js/shared-player-ui.js`, `css/player-card.css`. |
 | Related specs | UI-COACH-LIVE, UI-COACH-PLAYERS, UI-COACH-MATRIX, UI-COACH-SET-SUMMARY, UI-COACH-OPP, UI-COACH-HOME, UI-HOME, SYS-DATA, UI-CAPTURE, UI-SUBS, UI-SETLINEUP, UI-TEAMS, UI-REPORTS-GENERATION, UI-SPECTATOR-RANKING, UI-SPECTATOR-TIMELINE, DOM-STATS, DOM-THRESHOLDS, SYS-ARCH, SYS-DESIGN, SYS-I18N, SYS-PWA, SYS-QA; drafts UI-COACH-ROSTER, UI-COACH-DUEL, UI-COACH-COMPARE, UI-COACH-ANALYSIS, UI-SPECTATOR-FOLLOW |
 
 ## 1. Purpose
@@ -389,7 +389,7 @@ K2 or K3 already shows is not repeated in a tab. Mock-ups: `UI-PLAYER-CARD_mocku
 | D8 | The `netEfficiency` label « Efficacité nette » for the figure of UI-COACH-OPP. | Yes, to confirm with the coach. |
 | D9 | Indicator tiers K1 / K2 / K3 with a limited setting in Réglages: an indicator can be moved between tiers, never hidden (no « NA »); the main indicator of the position is locked in K1; default per position fixed by this spec; first version could ship with the defaults only. | **Accepted by the product owner on 2026-12-04** (limited setting, no « NA »); the default table of `-106` is still to validate with the coach. |
 | D10 | The tab « Rallyes » is replaced by « Impact » (score-gap curve with the player's rallies above his Rallye Matrix row): one view of the rallies, not two. | **Accepted by the product owner on 2026-12-04.** |
-| D11 | « Où il marque » and « Attaque sous pression » are part of the sheet (and of the Duel) from the first version, in their « non disponible » state until the capture records the attack zone and the reception grade linked to the attack (O12). | To decide: add the two fields to the capture, or ship without them. |
+| D11 | « Où il marque » and « Attaque sous pression » are part of the sheet (and of the Duel) from the first version, in their « non disponible » state until the capture records the attack zone and the reception grade linked to the attack (O12). | **Decided by the product owner on 2026-12-05:** ship in the « non disponible » state, no capture change. |
 
 ### 5.2 Open points
 
@@ -557,7 +557,7 @@ Illustrative values (they are not the figures of a real match). Player #15 HUGO,
 
 ## 9. Acceptance and traceability
 
-Every test below is **planned**; none exists yet.
+Tests marked « planned » do not exist yet; the others run in the gate.
 
 | Requirement | Verified by |
 |---|---|
@@ -565,19 +565,19 @@ Every test below is **planned**; none exists yet.
 | `UI-PLAYER-CARD-02`, `-57`, `-58`, `-59`, `-70` to `-79` | `tests/coach/test_player_sheet.py::test_every_entry_point_opens_the_right_player` (planned) |
 | `UI-PLAYER-CARD-03`, `-61`, `-62`, `-63`, `-64`, `-65` | `tests/coach/test_player_sheet.py` (planned) |
 | `UI-PLAYER-CARD-04`, `-06`, `-89` | `tests/unit/player-consistency.test.js`, `tests/coach/test_player_consistency.py` (planned) |
-| `UI-PLAYER-CARD-07` to `-19`, `-88` | `tests/unit/player-model.test.js` (planned) |
+| `UI-PLAYER-CARD-07` to `-19`, `-88` | `tests/unit/player-model.test.js` (points, errors and delta per scope, « 10 DERNIERS », substitute and libero, player without action, missing contacts, explicit context curves, frozen and memoised results, NAIA worked examples, net efficiency, setter indicators, involvement) |
 | `UI-PLAYER-CARD-20` to `-22`, `-95` | `tests/unit/i18n-player.test.js`; manual review in French (planned) |
 | `UI-PLAYER-CARD-23`, `-24`, `-25`, `-31` | `tests/unit/themes.test.js` extended; `tests/shared/test_player_components.py` (planned) |
 | `UI-PLAYER-CARD-26` to `-29`, `-32` | `tests/shared/test_player_components.py::test_chip_variants_and_sizes` (planned) |
 | `UI-PLAYER-CARD-33` to `-42` | `tests/shared/test_player_components.py::test_card_and_kpi_contracts` (planned) |
 | `UI-PLAYER-CARD-43` to `-48` | `tests/coach/test_player_sheet.py::test_indicator_tiles` (planned) |
-| `UI-PLAYER-CARD-97` to `-106`, `-120` | `tests/coach/test_player_sheet.py::test_sections_k1_k2_k3_and_default_tiers` (planned); `tests/unit/player-tiers.test.js` (planned) |
+| `UI-PLAYER-CARD-97` to `-106`, `-120` | `tests/coach/test_player_sheet.py::test_sections_k1_k2_k3_and_default_tiers` (planned); `tests/unit/player-model.test.js::default tiers per position` (`-97`, `-98`, `-105`, `-106`) |
 | `UI-PLAYER-CARD-121` to `-124` | `tests/coach/test_player_sheet.py::test_tiles_one_line_and_low_sample_flag` (planned: no wrapped line, « ! » only on a low sample, `aria-label`, line height unchanged) |
 | `UI-PLAYER-CARD-125`, `-126`, `-127`, `-128`, `-135`, `-136`, `-138` | `tests/coach/test_duel.py::test_duel_uses_the_player_sheet_tiers` (planned: same tiers as the sheet, header, letters and line styles, tile and row structure, accessible labels) |
 | `UI-PLAYER-CARD-129`, `-130`, `-131`, `-132`, `-133` | `tests/unit/duel-model.test.js` « chevron count by gap, equality, status colour, workload without chevron, missing data »; `tests/coach/test_duel.py::test_difference_chevrons_same_size_number_colour_and_equality` (planned) |
 | `UI-PLAYER-CARD-134` | `tests/coach/test_duel.py::test_one_line_per_information_and_low_sample_flag` (planned) |
 | `UI-PLAYER-CARD-137` | `tests/coach/test_duel.py::test_no_verdict_wording` (planned) |
-| `UI-PLAYER-CARD-107`, `-114`, `-115`, `-116` | `tests/unit/player-tiers.test.js` (planned: resolver, stored selection, invalid values) |
+| `UI-PLAYER-CARD-107`, `-114`, `-115`, `-116` | `tests/unit/player-model.test.js::coach assignment` (resolver, stored selection, invalid values); storage key and Réglages planned (step 6) |
 | `UI-PLAYER-CARD-108` to `-113`, `-119` | `tests/home/test_player_tiers_settings.py` (planned: card in Réglages, K1 limits, locked indicator, reset, no change from the sheet) |
 | `UI-PLAYER-CARD-117` | `tests/library/test_match_report.py` extended (planned) |
 | `UI-PLAYER-CARD-118` | `tests/unit/i18n-player.test.js` (planned) |
@@ -604,3 +604,4 @@ Every test below is **planned**; none exists yet.
 | 0.4 | 2026-12-04 | Duel variant (4.15, `-125` to `-138`): two-player sheet with the same tiers, difference chevrons (10 px, same size on both sides, 1 to 3 by gap), letters A / B and line styles instead of player colours, open point O11; mock-up of the duel added. `UI-COACH-DUEL` 1.1 is aligned on it. |
 | 0.5 | 2026-12-04 | Tabs of the sheet (4.16, `-139` to `-158`): « Rallyes » replaced by « Impact » (score-gap curve with the player's rallies, decision D10); « Part & efficacité » integrated in the tab « Attaque » and its page and home card removed (D2 accepted), with « Où il marque » and « Attaque sous pression » (D11, open point O12); `-61`, `-63`, `-64`, `-72` reworded, `-76` retired, `-85` reworded; shared component `VolleyScoreGap`; three mock-ups added. `UI-COACH-DUEL` 1.2 is aligned on it. |
 | 0.6 | 2026-12-05 | Source of truth points to the inventory v3; the three zooms of the Duel mock-up v2 added to 7.5. Superseded files removed from `TO_DO/`: inventory v1 and v2, Duel mock-up v1 and its zooms. |
+| 0.7 | 2026-12-05 | Step 1 of 7 implemented: player model `js/shared-player-model.js` (`VolleyPlayer`: identity, stats per scope, catalogue, default tiers and the validated coach assignment), loaded on `index.html` and `spectator.html`, unit-tested. « 10 DERNIERS » = the last 10 rallies of the match (DOM-STATS-08). Decision D11 taken: the two panels ship in their « non disponible » state. |
