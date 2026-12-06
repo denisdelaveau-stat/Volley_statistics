@@ -95,12 +95,7 @@
         );
       })
       .join('');
-    var h = sharedHeading(
-      t('coach.rotationsTitle'),
-      t('coach.rotationsSub', { set: m.currentSet || 1 }),
-      '',
-      'rotations-head'
-    );
+    var h = sharedHeading(t('coach.rotationsTitle'), '', '', 'rotations-head');
     h +=
       '<div class="rotations-bar"><div class="rotation-tabs" aria-label="Rotation">' +
       rows
@@ -182,7 +177,10 @@
           return (
             '<div class="rotation-bar ' +
             (x.key === C.rotation ? 'active ' : '') +
-            (x.diff < 0 ? 'watch' : '') +
+            (x.diff < 0 ? 'watch ' : '') +
+            // Best rotation in green, weakest in red (only when they are not the same and have rallies).
+            (best !== watch && best.total && x.key === best.key ? 'best ' : '') +
+            (best !== watch && watch.total && x.key === watch.key ? 'worst' : '') +
             '"><span>' +
             x.label +
             '</span><div class="rotation-track"><div class="rotation-fill" style="width:' +
@@ -190,39 +188,19 @@
             '%"></div></div><strong>' +
             (x.diff > 0 ? '+' : '') +
             x.diff +
-            '</strong></div>'
+            '</strong><small>' +
+            x.won +
+            '/' +
+            x.total +
+            ' ' +
+            esc(t('coach.ralliesWord')) +
+            '</small></div>'
           );
         })
         .join('') +
       '<p class="coach-note">' +
       esc(t('coach.diffNote')) +
       '</p></section>';
-    h +=
-      '<section class="coach-grid rotation-summary' +
-      auditClass('rotation') +
-      '"' +
-      auditAttr('rotation') +
-      '><article class="coach-card rotation-award"><span class="big">♛</span><div>' +
-      esc(t('coach.bestRotation')) +
-      '<div class="big">' +
-      best.label +
-      '</div><small>' +
-      best.won +
-      '/' +
-      best.total +
-      ' ' +
-      esc(t('coach.ralliesWord')) +
-      '</small></div></article><article class="coach-card rotation-award watch"><span class="big">△</span><div>' +
-      esc(t('coach.watch')) +
-      '<div class="big">' +
-      watch.label +
-      '</div><small>' +
-      watch.won +
-      '/' +
-      watch.total +
-      ' ' +
-      esc(t('coach.ralliesWord')) +
-      '</small></div></article></section>';
     h += footer(t('coach.reference', { n: '02' }));
     content.innerHTML = h;
   }
