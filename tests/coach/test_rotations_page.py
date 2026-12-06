@@ -102,17 +102,18 @@ def test_overview_table_has_one_coloured_row_per_rotation_and_frames_the_selecti
     assert rows.count() == 6 and table.locator(".rm-cell").count() == 30
     # Four colours (green, yellow, orange, red) or neutral for a weak sample.
     assert table.locator(".rm-cell.strong, .rm-cell.good, .rm-cell.watch, .rm-cell.critical, .rm-cell.neutral").count() == 30
-    # The cells touch each other: no gap between two neighbours, in a row or in a column.
-    boxes = table.locator("tbody tr:nth-child(2) .rm-cell").evaluate_all("x => x.map(e => e.getBoundingClientRect())")
-    assert all(abs(a["right"] - b["left"]) < 1 for a, b in zip(boxes, boxes[1:])), boxes
-    below = table.locator("tbody tr:nth-child(3) .rm-cell").first.bounding_box()
-    assert abs((boxes[0]["bottom"]) - below["y"]) < 1
+    # All the cells have the same size (a dotted one too) and are close to each other without touching.
+    sizes = table.locator(".rm-cell").evaluate_all("x => x.map(e => [Math.round(e.offsetWidth), Math.round(e.offsetHeight)])")
+    assert len({s[1] for s in sizes}) == 1 and max(s[0] for s in sizes) - min(s[0] for s in sizes) <= 1, sizes
+    # The 2 px border (transparent, or dotted for a weak sample) is what keeps them close without touching.
+    widths = table.locator(".rm-cell").evaluate_all("x => x.map(e => getComputedStyle(e).borderLeftWidth)")
+    assert set(widths) == {"2px"}, set(widths)
     # The selected rotation is framed by a rectangle around its whole row; the selector of the phase sits by the title.
     selected = table.locator("tr.selected")
     current = page.locator(".rotation-tabs button.active").inner_text()
     assert selected.count() == 1 and selected.locator("th button").inner_text() == current
-    frame = selected.evaluate("e => getComputedStyle(e).boxShadow")
-    assert "2px" in frame and "17, 217, 246" in frame or "rgb(" in frame, frame
+    border = selected.evaluate("e => [getComputedStyle(e).borderTopWidth, getComputedStyle(e).borderTopColor]")
+    assert border[0] == "2px" and border[1] != "rgba(0, 0, 0, 0)", border
     assert table.locator(".rotation-chart-head [data-phase]").count() == 3
     table.locator('[data-rotation="p4"]').click()
     assert table.locator("tr.selected th button").inner_text() == "P4"
