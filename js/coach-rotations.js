@@ -7,6 +7,8 @@
   var C = P.C,
     esc = P.esc,
     pct = P.pct,
+    rotationTo = P.rotationTo,
+    courtHTML = P.courtHTML,
     currentState = P.currentState,
     selectedRallies = P.selectedRallies,
     metrics = P.metrics,
@@ -65,6 +67,10 @@
         rows.filter(function (x) {
           return x.key === C.rotation;
         })[0] || rows[0],
+      // Displayed line-up of the selected rotation, libero included (P1 only when the phase filter is reception).
+      rot = window.VolleyRotation.onCourt(m, rotationTo(m, C.rotation, +m.currentSet || 1), {
+        serving: C.phase === 'receive' ? 'B' : 'A',
+      }),
       best = rows.slice().sort(function (a, b) {
         return b.diff - a.diff || b.total - a.total;
       })[0],
@@ -121,6 +127,8 @@
       '<div class="coach-period" aria-label="Phase">' +
       phase +
       '</div></div>';
+    // The screen is shared: the court with the players on the left, the four indicators on the right.
+    h += '<div class="rotations-split">' + courtHTML(rot, 'Rotation ' + C.rotation.slice(1), true);
     h +=
       '<section class="coach-grid rotation-kpis">' +
       kpi(
@@ -155,7 +163,7 @@
         status('rec', sel.rec, sel.events.length),
         'actions'
       ) +
-      '</section>';
+      '</section></div>';
     h +=
       '<section class="coach-card rotation-chart' +
       auditClass('rotation') +

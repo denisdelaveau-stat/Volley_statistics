@@ -2678,3 +2678,23 @@ html[data-tone='light'] .focus-legend .neutral {
 .coach-top .coach-live {
   display: none;
 }
+/* The position abbreviation (Pa, R4, C, Po, L) is written under the name of each player of the line-up. */
+.coach-player-dot small {
+  font-size: 12px;
+  font-weight: 800;
+}
+/* Rotations: the screen is shared between the court (left) and the four indicators (right, two by two). */
+.rotations-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 10px;
+  margin: 0 0 10px;
+}
+.rotations-split > .coach-court-card {
+  margin: 0;
+}
+.rotations-split .rotation-kpis {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  margin: 0;
+}
