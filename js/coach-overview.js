@@ -22,7 +22,6 @@
     demoOnly = P.demoOnly,
     auditClass = P.auditClass,
     auditAttr = P.auditAttr,
-    provenanceBanner = P.provenanceBanner,
     kpi = P.kpi,
     courtHTML = P.courtHTML,
     sharedHeading = P.sharedHeading,
@@ -55,18 +54,7 @@
         : recv != null && recv >= Math.max(sov || -999, bpv || -999)
           ? t('coach.positiveReception')
           : t('coach.teamMomentum');
-    var h =
-      sharedHeading(
-        t('coach.overviewTitle'),
-        t('coach.overviewSub'),
-        '<select class="coach-select" data-coach-period-select aria-label="' +
-          esc(t('coach.period')) +
-          '"><option>' +
-          periodLabel() +
-          '</option></select>'
-      ) +
-      provenanceBanner() +
-      periodButtons();
+    var h = sharedHeading(t('coach.overviewTitle'), t('coach.overviewSub'), periodButtons());
     h +=
       '<section class="coach-score"><div class="coach-team">' +
       esc(m.team.name || t('coach.us')) +
@@ -193,13 +181,7 @@
       '<strong>' +
       (recent.length - homeW) +
       '</strong></span></div></section>';
-    h +=
-      '<div class="coach-actions"><button type="button" class="coach-cta" data-coach-go="rotations">↻ &nbsp; ' +
-      esc(t('coach.analyseRotations')) +
-      ' <span>›</span></button><button type="button" class="coach-cta secondary" data-coach-go="players">♟ &nbsp; ' +
-      esc(t('coach.seePlayers')) +
-      ' <span>›</span></button></div>' +
-      footer(t('coach.reference', { n: '01' }));
+    h += footer(t('coach.reference', { n: '01' }));
     content.innerHTML = h;
   }
 

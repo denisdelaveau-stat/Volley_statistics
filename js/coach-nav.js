@@ -11,7 +11,7 @@
   var TABS = ['overview', 'live-court', 'rotations', 'players', 'matrix', 'set-summary'];
   var LABELS = {
     overview: 'coach.overviewTitle',
-    rotations: 'coach.team',
+    rotations: 'coach.pageRotations',
     players: 'coach.players',
     matrix: 'matrix.title',
     'set-summary': 'summary.tab',

@@ -70,7 +70,7 @@
       watch = weakest && weakest.total && weakest.diff <= -2;
     return card(
       'rotations',
-      t('coach.team'),
+      t('coach.pageRotations'),
       watch ? 'warning' : 'neutral',
       watch ? t('coachHome.statusRotation', { rotation: weakest.label, diff: weakest.diff }) : ''
     );
@@ -164,7 +164,7 @@
         [
           card('overview', t('coach.overviewTitle')),
           card('live-court', 'Live court'),
-          card('rotations', t('coach.team')),
+          card('rotations', t('coach.pageRotations')),
           card('players', t('coach.players')),
         ]
           .map(function (c) {
@@ -179,7 +179,7 @@
       safe(overviewCard, 'overview', t('coach.overviewTitle')),
       safe(insightsCard, 'insights', t('coachInsights.title')),
       card('live-court', 'Live court'),
-      safe(rotationsCard, 'rotations', t('coach.team')),
+      safe(rotationsCard, 'rotations', t('coach.pageRotations')),
       card('players', t('coach.players')),
       card('matrix', t('matrix.title')),
 

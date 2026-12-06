@@ -492,31 +492,6 @@
       '"'
     );
   }
-  function provenanceBanner() {
-    var warning = (C.data.warnings || []).join(' '),
-      live = hasLive();
-    return (
-      '<aside class="coach-provenance"><strong>' +
-      esc(t('coach.dataOrigin')) +
-      '</strong><span>' +
-      (C.data.replay
-        ? t('coach.replayLoaded')
-        : C.data.explicitContext
-          ? t('coach.jsonLoaded')
-          : t('coach.liveLoaded')) +
-      '</span>' +
-      (warning ? '<small>' + esc(warning) + '</small>' : '') +
-      '<span class="analysis-source-actions"><button type="button" data-coach-load-file>' +
-      esc(t('coach.loadJson')) +
-      '</button>' +
-      (C.data.replay && live
-        ? '<button type="button" data-coach-live>' + esc(t('coach.liveMatch')) + '</button>'
-        : '') +
-      '<button type="button" data-coach-unload>' +
-      esc(t('coach.unload')) +
-      '</button></span></aside>'
-    );
-  }
   function kpi(title, value, sample, cls, kind) {
     kind = kind || 'actions';
     return (
@@ -831,7 +806,6 @@
   P.demoOnly = demoOnly;
   P.auditClass = auditClass;
   P.auditAttr = auditAttr;
-  P.provenanceBanner = provenanceBanner;
   P.kpi = kpi;
   P.normalizedRole = normalizedRole;
   P.roleClass = roleClass;
