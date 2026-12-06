@@ -3001,3 +3001,27 @@ html[data-tone='light'] .focus-legend .neutral {
   padding-top: 0;
   padding-bottom: 0;
 }
+.rotation-head-controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.rotation-head-controls .coach-period {
+  flex: none;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--cv-line, #126a9b);
+  border-radius: 12px;
+}
+.rotation-head-controls .coach-period button {
+  min-height: 28px;
+  border: 0;
+  border-radius: 0;
+  padding: 3px 12px;
+}
+.rotation-head-controls .coach-period button + button {
+  border-left: 1px solid var(--cv-line, #126a9b);
+}

@@ -120,3 +120,23 @@ def test_overview_table_has_one_coloured_row_per_rotation_and_frames_the_selecti
     assert page.locator('.rotation-tabs [data-rotation="p4"]').get_attribute("class") == "active"
     assert errors == []
     page.close()
+
+
+def test_overview_table_switches_between_percentages_and_numbers(browser):
+    page, errors = _open(browser)
+    table = page.locator(".rotation-matrix")
+    assert table.locator("[data-matrix-view].active").inner_text() == "%"
+    big = table.locator(".rm-cell b").all_inner_texts()
+    assert all(x == "—" or x.endswith("%") for x in big), big
+    table.locator('[data-matrix-view="numbers"]').click()
+    page.wait_for_timeout(100)
+    assert table.locator("[data-matrix-view].active").inner_text() == "Nombres"
+    big = table.locator(".rm-cell b").all_inner_texts()
+    # Side-out / break point / reception: n/d; attack: kills / errors; the percentage moves under the figure.
+    assert all(x == "—" or "/" in x for x in big), big
+    assert any("K/" in x and x.endswith("E") for x in big), big
+    assert all("%" in s or s.startswith("—") for s in table.locator(".rm-cell small").all_inner_texts())
+    assert table.locator("tr.selected").count() == 1  # the selection and the phase selector stay
+    assert table.locator(".rotation-chart-head [data-phase]").count() == 3
+    assert errors == []
+    page.close()

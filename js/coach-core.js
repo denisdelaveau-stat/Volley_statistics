@@ -14,6 +14,7 @@
     period: 'set',
     phase: 'all',
     rotation: null,
+    matrixView: 'percent', // « Vue globale des rotations »: percent (default) or numbers
     rotationView: 'consolidated', // « Comparaison des rotations »: consolidated (default) or detail
     playerScope: 'court',
     role: 'all',
