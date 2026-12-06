@@ -85,7 +85,7 @@
   }
   // Overview table: the four indicators of every rotation, each cell coloured like the indicator cards
   // (green strong, yellow to watch, red critical), dotted and grey under 3 samples.
-  function matrixHTML(rows) {
+  function matrixHTML(rows, phaseControl) {
     var cols = [
       ['so', 'Side-out', 'soCount', false],
       ['bp', 'Break point', 'bpCount', false],
@@ -94,9 +94,11 @@
       ['rec', t('coach.kpiReceptionPlus'), 'recCount', false],
     ];
     return (
-      '<section class="coach-card rotation-matrix"><h2>' +
+      '<section class="coach-card rotation-matrix"><div class="rotation-chart-head"><h2>' +
       esc(t('coach.rotationMatrix')) +
-      '</h2><table><thead><tr><th></th>' +
+      '</h2>' +
+      phaseControl +
+      '</div><table><thead><tr><th></th>' +
       cols
         .map(function (c) {
           return '<th>' + esc(c[1]) + '</th>';
@@ -385,7 +387,7 @@
       esc(t('coach.diffNote')) +
       '</p></section>';
     // The comparison charts come first, the overview table of the four indicators after them.
-    h += matrixHTML(rows);
+    h += matrixHTML(rows, '<div class="coach-period" aria-label="Phase">' + phase + '</div>');
     h += footer(t('coach.reference', { n: '02' }));
     content.innerHTML = h;
   }
