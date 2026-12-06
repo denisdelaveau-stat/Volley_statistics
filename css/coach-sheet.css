@@ -188,45 +188,6 @@
   color: var(--coach-muted);
 }
 
-/* Analysis: rolling chart, last attacks, per set, formulas */
-.at-last {
-  margin-top: 12px;
-}
-.at-last h2 {
-  margin: 0;
-  font-size: 17px;
-}
-.at-tokens {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 10px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.at-tokens li {
-  padding: 6px 10px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 900;
-  color: #031a36;
-}
-.at-tokens .kill {
-  background: var(--coach-green);
-}
-.at-tokens .error {
-  background: var(--coach-red);
-}
-.at-tokens .blocked {
-  background: var(--coach-yellow);
-}
-.at-tokens .inplay,
-.at-tokens .none {
-  background: color-mix(in srgb, var(--coach-muted) 55%, transparent);
-}
-html[data-tone='light'] .at-tokens li:not(.inplay):not(.none) {
-  color: #fff;
-}
 @media (max-width: 900px) {
   .at-rot-head,
   .at-rot {
@@ -489,7 +450,6 @@ path.sg-end {
 .pc-panel h3,
 .at-split h3,
 .at-rotations h3,
-.at-last h3,
 .sheet-tab-match h3 {
   margin: 0 0 8px;
   font-size: 17px;
