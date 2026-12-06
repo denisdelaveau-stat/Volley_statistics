@@ -319,6 +319,11 @@ def test_attack_tab_values_rotations_and_panels(browser):
             # One segment per outcome present, its percentage inside; the chip « Efficiency » in volleyball format.
             outcomes = [pressure[key][k] for k in ("point", "inPlay", "faultOrBlocked")]
             assert row.locator(".pc-pressure-bar i").count() == sum(1 for v in outcomes if v)
+            # The chip « Efficiency » has exactly the height of the bar (product owner, 2026-12-06).
+            heights = row.evaluate(
+                "r => ['.pc-pressure-bar', '.pc-pressure-eff'].map(q => Math.round(r.querySelector(q).getBoundingClientRect().height))"
+            )
+            assert heights[0] == heights[1], heights
             eff = pressure[key]["netEfficiency"]
             if n >= 3:
                 expected = ("−" if eff < 0 else "") + ("%.2f" % (round(abs(eff)) / 100)).lstrip("0")
