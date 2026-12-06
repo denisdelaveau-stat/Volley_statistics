@@ -2864,10 +2864,10 @@ html[data-tone='light'] .focus-legend .neutral {
   border-radius: 12px;
 }
 .rotation-chart-head .coach-period button {
-  min-height: 44px;
+  min-height: 28px; /* as high as the title on its left */
   border: 0;
   border-radius: 0;
-  padding: 7px 14px;
+  padding: 3px 12px;
 }
 .rotation-chart-head .coach-period button + button {
   border-left: 1px solid var(--cv-line, #126a9b);
@@ -2931,14 +2931,13 @@ html[data-tone='light'] .focus-legend .neutral {
 .rotation-matrix tbody {
   display: flex;
   flex-direction: column;
-  gap: 4px;
 }
 .rotation-matrix tr {
   display: grid;
   grid-template-columns: 40px repeat(5, minmax(0, 1fr));
   border: 2px solid transparent;
   border-radius: 12px;
-  padding: 1px;
+  padding: 0;
 }
 .rotation-matrix thead tr {
   margin-bottom: 4px;
