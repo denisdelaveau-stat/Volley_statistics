@@ -642,7 +642,7 @@ path.sg-end {
   display: flex;
   flex: 1 1 auto;
   min-width: 0;
-  height: 30px;
+  height: 40px;
   overflow: hidden;
   border-radius: 6px;
   background: var(--cv-bg, #06152c);
@@ -699,15 +699,19 @@ path.sg-end {
   overflow: hidden;
   white-space: nowrap;
 }
+/* The chip « Efficacité » has exactly the height of the bar on its left (product owner, 2026-12-06). */
 .pc-pressure-eff {
+  box-sizing: border-box;
   display: grid;
+  align-content: center;
   justify-items: center;
   flex: 0 0 auto;
+  height: 40px;
   min-width: 76px;
-  padding: 3px 10px;
+  padding: 0 10px;
   border: 1px solid var(--cv-text, #f5f9ff);
-  border-radius: 8px;
-  line-height: 1.15;
+  border-radius: 6px;
+  line-height: 1.05;
 }
 .pc-pressure-eff small {
   color: var(--cv-text, #f5f9ff);
