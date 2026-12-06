@@ -594,7 +594,6 @@ window.VolleyI18nMessages.fr = {
   'player.attack.netEffShort': 'EFF. NETTE',
   'player.attack.unavailable': 'Attaque non disponible avec la source de données actuelle',
   'player.attack.zonesUnavailable': 'Zones non disponibles avec la source de données actuelle',
-  'player.attack.attempts': '{n} att.',
   'player.attack.pressureTitle': 'Attaque sous pression',
   'player.attack.pressureUnavailable': 'Qualité de réception non disponible avec la source de données actuelle',
   'player.attack.pressure.good': 'Après bonne réception (Point)',

@@ -300,11 +300,13 @@ def test_attack_tab_values_rotations_and_panels(browser):
         counts = {"point": x["kills"], "inplay": x["inPlay"], "fault": x["errors"] + x["blocked"]}
         segs = cell.locator(".pc-zone-bar i").evaluate_all("x => x.map(e => [e.className, e.textContent, e.style.flexGrow])")
         assert segs == [[k, str(v), str(v)] for k, v in counts.items() if v], (z, segs)
-        assert cell.locator("small").inner_text().startswith(f"{x['attempts']} att.")
+        # Only the counts: no zone number, no line of attempts; the bar fills the cell (product owner, 2026-12-06).
+        assert cell.inner_text().split() == [str(v) for v in counts.values() if v], z
+        assert cell.locator(".pc-zone-bar").evaluate("e => e.offsetHeight >= e.parentElement.clientHeight - 1")
     # The zones the rule never gives for an OPP (3, 5, 6) are greyed and empty; a zone without attack shows nothing.
     for z in (3, 5, 6):
         cell = page.locator(f'#sheetTabPanel .pc-zone[data-zone="{z}"]')
-        assert "off" in cell.get_attribute("class") and cell.inner_text().strip() == str(z), z
+        assert "off" in cell.get_attribute("class") and cell.inner_text().strip() == "", z
     assert "0 att." not in page.locator("#sheetTabPanel .pc-zones").inner_text()
     # « Attaque sous pression » (-154, product rule of 2026-12-06): side-out attacks grouped by the result of the
     # reception before them, Point = good, Continue or Erreur = difficult; a group without attack shows nothing.
