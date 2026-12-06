@@ -2671,10 +2671,10 @@ html[data-tone='light'] .focus-legend .neutral {
 }
 /* « Comparaison des rotations »: the best rotation in green, the weakest in red. */
 .rotation-bar.best .rotation-fill {
-  background: var(--cv-good, #22d39a);
+  background: var(--coach-green);
 }
 .rotation-bar.worst .rotation-fill {
-  background: var(--cv-bad, #ef4b50);
+  background: var(--coach-red);
 }
 .rotation-bar small {
   color: var(--cv-muted, #9cc2dd);
@@ -2730,35 +2730,68 @@ html[data-tone='light'] .focus-legend .neutral {
   border-color: var(--coach-cyan);
 }
 .rm-cell {
+  position: relative;
   height: 44px;
   border: 2px solid transparent;
   border-radius: 8px;
   text-align: center;
-  background: rgba(128, 150, 170, 0.18);
+  --rm: #8096aa;
+}
+/* Colour layer with opacity (no color-mix() on iPad Safari), in the colours of the page. */
+.rm-cell::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: var(--rm);
+  opacity: 0.22;
+}
+.rm-cell b,
+.rm-cell small {
+  position: relative;
+  display: block;
 }
 .rm-cell b {
-  display: block;
   font-size: 16px;
   line-height: 1.1;
 }
 .rm-cell small {
-  display: block;
   color: var(--cv-muted, #9cc2dd);
   font-size: 10px;
   font-weight: 750;
 }
 .rm-cell.strong {
-  background: rgba(34, 211, 154, 0.3);
+  --rm: var(--coach-green);
 }
 .rm-cell.watch {
-  background: rgba(255, 193, 7, 0.3);
+  --rm: var(--coach-yellow);
 }
 .rm-cell.critical {
-  background: rgba(239, 75, 80, 0.32);
+  --rm: var(--coach-red);
 }
-.rm-cell.neutral {
-  background: rgba(128, 150, 170, 0.14);
+.rm-cell.strong::before,
+.rm-cell.watch::before,
+.rm-cell.critical::before {
+  opacity: 0.4;
 }
 .rm-cell.low-sample {
   border: 2px dotted var(--cv-muted, #9cc2dd);
+}
+.rotation-phase {
+  margin: 12px 0 2px;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+/* Five indicator cards: the last one (Réception +) takes the full width of the two columns. */
+.rotations-split .rotation-kpis .coach-kpi:last-child {
+  grid-column: 1 / -1;
+}
+.rotations-split > .coach-court-card {
+  display: flex;
+  align-items: center;
+}
+.rotations-split > .coach-court-card .coach-court {
+  width: 100%;
 }

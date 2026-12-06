@@ -471,6 +471,8 @@ window.VolleyI18nMessages.fr = {
   'coach.team': 'Équipe',
   'coach.pageRotations': 'Rotations',
   'coach.rotationMatrix': 'Vue globale des rotations',
+  'coach.attackSO': 'Attaque SO',
+  'coach.attackBP': 'Attaque BP',
   'coach.opponent': 'Adversaire',
   'coach.watch': 'À surveiller',
   'coach.strength': 'Point fort',
