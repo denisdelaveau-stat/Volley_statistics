@@ -18,7 +18,6 @@
     demoOnly = P.demoOnly,
     auditClass = P.auditClass,
     auditAttr = P.auditAttr,
-    provenanceBanner = P.provenanceBanner,
     kpi = P.kpi,
     courtHTML = P.courtHTML,
     sharedHeading = P.sharedHeading,
@@ -78,24 +77,33 @@
       watch = rows.slice().sort(function (a, b) {
         return a.diff - b.diff || b.total - a.total;
       })[0];
-    var h =
-      sharedHeading(t('coach.rotationsTitle'), t('coach.rotationsSub', { set: m.currentSet || 1 })) +
-      provenanceBanner() +
-      periodButtons();
-    h +=
-      '<div class="coach-filter-row" aria-label="Phase"><button data-phase="all" class="' +
-      (C.phase === 'all' ? 'active' : '') +
-      '">' +
-      esc(t('coach.phaseAll')) +
-      '</button><button data-phase="receive" class="' +
-      (C.phase === 'receive' ? 'active' : '') +
-      '">' +
-      esc(t('coach.phaseReceive')) +
-      '</button><button data-phase="serve" class="' +
-      (C.phase === 'serve' ? 'active' : '') +
-      '">' +
-      esc(t('coach.phaseServe')) +
-      '</button></div>';
+    // Period and phase are two compact segmented controls stacked on the right of the title.
+    var phase = [
+      ['all', t('coach.phaseAll')],
+      ['receive', t('coach.phaseReceive')],
+      ['serve', t('coach.phaseServe')],
+    ]
+      .map(function (x) {
+        return (
+          '<button data-phase="' +
+          x[0] +
+          '" class="' +
+          (C.phase === x[0] ? 'active' : '') +
+          '">' +
+          esc(x[1]) +
+          '</button>'
+        );
+      })
+      .join('');
+    var h = sharedHeading(
+      t('coach.rotationsTitle'),
+      t('coach.rotationsSub', { set: m.currentSet || 1 }),
+      '<div class="coach-heading-controls">' +
+        periodButtons() +
+        '<div class="coach-period" aria-label="Phase">' +
+        phase +
+        '</div></div>'
+    );
     h +=
       '<div class="rotation-tabs" aria-label="Rotation">' +
       rows
@@ -213,11 +221,7 @@
       ' ' +
       esc(t('coach.ralliesWord')) +
       '</small></div></article></section>';
-    h +=
-      '<button type="button" class="detail-full-actions" data-coach-go="players">' +
-      esc(t('coach.comparePlayers')) +
-      ' &nbsp; ›</button>' +
-      footer(t('coach.reference', { n: '02' }));
+    h += footer(t('coach.reference', { n: '02' }));
     content.innerHTML = h;
   }
 

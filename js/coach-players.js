@@ -14,7 +14,6 @@
     footer = P.footer,
     auditBadge = P.auditBadge,
     demoOnly = P.demoOnly,
-    provenanceBanner = P.provenanceBanner,
     sharedHeading = P.sharedHeading,
     content = P.content;
   function currentCourtNumbers() {
@@ -68,9 +67,7 @@
         '<select class="coach-select" aria-label="' +
           esc(t('coach.compareMode')) +
           '"><option>Contributions</option></select>'
-      ) +
-      provenanceBanner() +
-      periodButtons();
+      ) + periodButtons();
     h +=
       '<div class="coach-filter-row" aria-label="' +
       esc(t('coach.presence')) +
