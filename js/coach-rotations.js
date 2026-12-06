@@ -106,7 +106,9 @@
       rows
         .map(function (x) {
           return (
-            '<tr><th><button type="button" data-rotation="' +
+            '<tr' +
+            (x.key === C.rotation ? ' class="selected"' : '') +
+            '><th><button type="button" data-rotation="' +
             x.key +
             '"' +
             (x.key === C.rotation ? ' class="active"' : '') +
@@ -336,7 +338,6 @@
         'actions'
       ) +
       '</section></div>';
-    h += matrixHTML(rows);
     h +=
       '<section class="coach-card rotation-chart' +
       auditClass('rotation') +
@@ -379,6 +380,8 @@
       '<p class="coach-note">' +
       esc(t('coach.diffNote')) +
       '</p></section>';
+    // The comparison charts come first, the overview table of the four indicators after them.
+    h += matrixHTML(rows);
     h += footer(t('coach.reference', { n: '02' }));
     content.innerHTML = h;
   }
