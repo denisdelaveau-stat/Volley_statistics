@@ -530,36 +530,6 @@ path.sg-end {
   font-size: 12px;
   font-weight: 700;
 }
-/* The three views of the zones: « Marque », « Erreur », « Continue », buttons of 44 px; the active one in its colour. */
-.pc-zone-modes {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 8px;
-}
-.pc-zone-mode {
-  --pc-zone: 34, 211, 154;
-  min-height: 44px;
-  border: 1px solid var(--cv-line, #1681b3);
-  border-radius: 8px;
-  background: var(--cv-surface, #07233f);
-  color: var(--cv-text, #f5f9ff);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 850;
-  cursor: pointer;
-}
-.pc-zone-mode.mode-errors {
-  --pc-zone: 239, 75, 80;
-}
-.pc-zone-mode.mode-inPlay {
-  --pc-zone: 59, 130, 246;
-}
-.pc-zone-mode.active {
-  border-color: rgb(var(--pc-zone));
-  background: rgba(var(--pc-zone), 0.22);
-  box-shadow: inset 0 -3px 0 rgb(var(--pc-zone));
-}
 .pc-visually-hidden {
   position: absolute;
   width: 1px;
@@ -617,23 +587,6 @@ path.sg-end {
 }
 .pc-zone.small {
   border-style: dotted;
-}
-/* Each view shades its zones in its colour (the matrix family): green points, red errors, blue in play. */
-.pc-zone-court .pc-zone {
-  --pc-zone: 34, 211, 154;
-  background: rgba(var(--pc-zone), calc(0.04 + var(--pc-share, 0) * 0.36));
-}
-.pc-zone-court.mode-errors .pc-zone {
-  --pc-zone: 239, 75, 80;
-}
-.pc-zone-court.mode-inPlay .pc-zone {
-  --pc-zone: 59, 130, 246;
-}
-.pc-zone-court .pc-zone.has {
-  border-color: rgb(var(--pc-zone));
-}
-.pc-zone-court .pc-zone.has b {
-  color: rgb(var(--pc-zone));
 }
 
 .sg-legend-title {
@@ -850,4 +803,70 @@ html[data-tone='light'] .at-band-legend .band-bad {
 }
 .at-rot.band-none .at-track.eff i {
   background: var(--cv-muted, #9cc2dd);
+}
+
+/* « Attaque par zone » (-153, product owner 2026-12-06): in each zone one bar of three segments, green points on the
+   left, blue in play in the centre, red faults (errors and blocked) on the right, each as wide as its count. */
+.pc-zone {
+  padding: 18px 6px 6px;
+}
+.pc-zone-bar {
+  display: flex;
+  width: 100%;
+  height: 26px;
+  overflow: hidden;
+  border-radius: 5px;
+}
+.pc-zone-bar i,
+.pc-zone-legend i {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 900;
+}
+.pc-zone-bar .point,
+.pc-zone-legend .point {
+  background: #22d39a;
+  color: #04241a;
+}
+.pc-zone-bar .inplay,
+.pc-zone-legend .inplay {
+  background: #3b82f6;
+  color: #fff;
+}
+.pc-zone-bar .fault,
+.pc-zone-legend .fault {
+  background: #ef4b50;
+  color: #fff;
+}
+html[data-tone='light'] .pc-zone-bar .point,
+html[data-tone='light'] .pc-zone-legend .point {
+  background: #0a8a5c;
+  color: #fff;
+}
+html[data-tone='light'] .pc-zone-bar .inplay,
+html[data-tone='light'] .pc-zone-legend .inplay {
+  background: #1f5fc4;
+}
+html[data-tone='light'] .pc-zone-bar .fault,
+html[data-tone='light'] .pc-zone-legend .fault {
+  background: #d32f2f;
+}
+.pc-zone-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 6px 0 0;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 12px;
+  font-weight: 700;
+}
+.pc-zone-legend i {
+  width: 14px;
+  min-width: 14px;
+  height: 12px;
+  border-radius: 2px;
 }

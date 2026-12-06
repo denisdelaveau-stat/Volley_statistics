@@ -424,44 +424,15 @@
   function unavailable(text) {
     return '<p class="pc-unavailable">' + esc(text) + '</p>';
   }
-  // « Où il marque » and its two other views (product owner, 2026-12-05), chosen in a drop-down list: where he scores
-  // (default: points), where he attacks in error (errors and blocked attacks), where he attacks without finishing the
-  // point (attacks in play). Each zone shows the count of the view, its attempts and its net efficiency; under 3
-  // attempts the zone is dotted with the red « ! » (-153); the zone is shaded by the share of the view.
-  var ZONE_MODES = {
-    points: {
-      key: 'player.attack.modePoints',
-      button: 'player.attack.buttonPoints',
-      mark: '✓',
-      count: function (x) {
-        return x.kills || 0;
-      },
-    },
-    errors: {
-      key: 'player.attack.modeErrors',
-      button: 'player.attack.buttonErrors',
-      mark: '✕',
-      count: function (x) {
-        return (x.errors || 0) + (x.blocked || 0);
-      },
-    },
-    inPlay: {
-      key: 'player.attack.modeInPlay',
-      button: 'player.attack.buttonInPlay',
-      mark: '○',
-      count: function (x) {
-        return x.inPlay || 0;
-      },
-    },
-  };
-  // A zone the rule never gives for the position (OPP 3, 5, 6; OH 1, 3, 5) is greyed and empty; a possible zone
-  // without attack shows nothing but its number (product owner, 2026-12-06).
-  function zoneCell(z, data, max, mode) {
+  // « Attaque par zone » (-153, product owner 2026-12-06): each zone holds all its information in one bar of three
+  // segments — green on the left (points), blue in the centre (attacks in play), red on the right (errors and blocked
+  // attacks) — each as wide as its count, written inside; under the bar the attempts and the net efficiency. Under 3
+  // attempts the zone is dotted with the red « ! ». A zone the rule never gives for the position (OPP 3, 5, 6; OH 1,
+  // 3, 5) is greyed and empty; a possible zone without attack shows nothing but its number.
+  function zoneCell(z, data) {
     var x = (data || {})['z' + z] || {},
       allowed = !data || !data.allowed || data.allowed.indexOf(z) >= 0,
-      m = ZONE_MODES[mode],
       n = x.attempts || 0,
-      k = m.count(x),
       small = n < 3,
       eff = x.netEfficiency;
     if (!allowed || !n)
@@ -476,34 +447,34 @@
         z +
         '</span></div>'
       );
-    var title = t('player.attack.zoneTitle', {
-      zone: z,
-      ok: x.kills || 0,
-      x: x.errors || 0,
-      b: x.blocked || 0,
-      o: x.inPlay || 0,
-      n: n,
-    });
+    var faults = (x.errors || 0) + (x.blocked || 0),
+      title = t('player.attack.zoneTitle', {
+        zone: z,
+        ok: x.kills || 0,
+        x: x.errors || 0,
+        b: x.blocked || 0,
+        o: x.inPlay || 0,
+        n: n,
+      }),
+      segment = function (cls, v) {
+        return v ? '<i class="' + cls + '" style="flex:' + v + ' 1 0">' + v + '</i>' : '';
+      };
     return (
-      '<div class="pc-zone pc-zone-' +
-      mode +
+      '<div class="pc-zone' +
       (small ? ' small' : '') +
-      (k ? ' has' : '') +
       '" data-zone="' +
       z +
-      '" style="--pc-share:' +
-      (max ? (k / max).toFixed(2) : 0) +
       '" title="' +
       esc(title) +
       '" aria-label="' +
       esc(title) +
       '"><span class="pc-zone-name">' +
       z +
-      '</span><b>' +
-      m.mark +
-      ' ' +
-      k +
-      '</b><small>' +
+      '</span><div class="pc-zone-bar" aria-hidden="true">' +
+      segment('point', x.kills || 0) +
+      segment('inplay', x.inPlay || 0) +
+      segment('fault', faults) +
+      '</div><small>' +
       esc(
         t('player.attack.attempts', { n: n }) +
           (small || eff == null ? '' : ' · ' + (eff > 0 ? '+' : '') + Math.round(eff) + ' %')
@@ -512,12 +483,9 @@
       '</small></div>'
     );
   }
-  // rows = [{ player, zones, reason }]; options = { mode: 'points' | 'errors' | 'inPlay', select: offer the three
-  // buttons « Marque », « Erreur », « Continue » (product owner, 2026-12-06) }.
-  function attackZones(rows, options) {
-    options = options || {};
-    var mode = ZONE_MODES[options.mode] ? options.mode : 'points',
-      available = (rows || []).filter(function (r) {
+  // rows = [{ player, zones, reason }].
+  function attackZones(rows) {
+    var available = (rows || []).filter(function (r) {
         return r.zones;
       }),
       reason = ((rows || [])[0] || {}).reason;
@@ -530,56 +498,28 @@
           t(reason === 'NOT_FOR_POSITION' ? 'player.attack.zonesNotForPosition' : 'player.attack.zonesUnavailable')
         )
       );
-    var body =
-      (options.select
-        ? '<div class="pc-zone-modes" role="group" aria-label="' +
-          esc(t('player.attack.zoneView')) +
-          '">' +
-          Object.keys(ZONE_MODES)
-            .map(function (k) {
-              var on = k === mode;
-              return (
-                '<button type="button" class="pc-zone-mode mode-' +
-                k +
-                (on ? ' active' : '') +
-                '" data-zones-mode="' +
-                k +
-                '" aria-pressed="' +
-                on +
-                '" title="' +
-                esc(t(ZONE_MODES[k].key)) +
-                '">' +
-                ZONE_MODES[k].mark +
-                ' ' +
-                esc(t(ZONE_MODES[k].button)) +
-                '</button>'
-              );
+    var body = available
+      .map(function (r) {
+        return (
+          '<div class="pc-zone-court"><span class="pc-zone-net" aria-hidden="true"></span>' +
+          [4, 3, 2, 5, 6, 1]
+            .map(function (z) {
+              return zoneCell(z, r.zones);
             })
             .join('') +
-          '</div>'
-        : '') +
-      available
-        .map(function (r) {
-          var max = 0;
-          [1, 2, 3, 4, 5, 6].forEach(function (z) {
-            max = Math.max(max, ZONE_MODES[mode].count(r.zones['z' + z] || {}));
-          });
-          return (
-            '<div class="pc-zone-court mode-' +
-            mode +
-            '"><span class="pc-zone-net" aria-hidden="true"></span>' +
-            [4, 3, 2, 5, 6, 1]
-              .map(function (z) {
-                return zoneCell(z, r.zones, max, mode);
-              })
-              .join('') +
-            '</div>' +
-            (r.zones.unknown
-              ? '<p class="pc-zone-note">' + esc(t('player.attack.zonesUnknown', { n: r.zones.unknown })) + '</p>'
-              : '')
-          );
-        })
-        .join('');
+          '</div><p class="pc-zone-legend"><i class="point"></i>' +
+          esc(t('player.attack.outcomePoint')) +
+          '<i class="inplay"></i>' +
+          esc(t('player.attack.outcomeInPlay')) +
+          '<i class="fault"></i>' +
+          esc(t('player.attack.outcomeFault')) +
+          '</p>' +
+          (r.zones.unknown
+            ? '<p class="pc-zone-note">' + esc(t('player.attack.zonesUnknown', { n: r.zones.unknown })) + '</p>'
+            : '')
+        );
+      })
+      .join('');
     return panel('pc-zones', t('player.attack.zonesPanel'), t('player.attack.zonesInferred'), body);
   }
   // « Attaque sous pression » (-154): the side-out attacks after a good reception (Point, 2) and after a difficult one
