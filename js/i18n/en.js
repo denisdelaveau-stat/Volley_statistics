@@ -647,7 +647,6 @@ window.VolleyI18nMessages.en = {
   'coach.phaseAll': 'ALL',
   'coach.phaseReceive': 'RECEPTION',
   'coach.phaseServe': 'SERVE',
-  'coach.diffSub': 'Won / lost rally differential',
   'coach.diffNote':
     'Each value shows a transparent differential: rallies won − rallies lost. Under 3 rallies (small sample): dotted bar.',
   'coach.emptyDetailCta': 'Open the empty player detail',

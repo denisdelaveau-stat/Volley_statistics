@@ -650,7 +650,6 @@ window.VolleyI18nMessages.fr = {
   'coach.phaseAll': 'TOUT',
   'coach.phaseReceive': 'RÉCEPTION',
   'coach.phaseServe': 'SERVICE',
-  'coach.diffSub': 'Différentiel de rallyes gagnés / perdus',
   'coach.diffNote':
     'Chaque valeur affiche un différentiel transparent : rallyes gagnés − rallyes perdus. Moins de 3 rallyes (échantillon faible) : barre en pointillés.',
   'coach.emptyDetailCta': 'Voir le détail joueur vide',
