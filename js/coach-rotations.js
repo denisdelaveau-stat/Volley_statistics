@@ -164,12 +164,12 @@
                   '<td class="rm-cell ' +
                   st +
                   lowSample(n.d) +
+                  // « % » shows only percentages, « Nombres » only numbers; the other figure is in the tooltip.
+                  '" title="' +
+                  esc(pctText + ' · ' + cntText + (c[3] ? ' · ' + attacks : '')) +
                   '"><b>' +
                   (numbers ? cntText : pctText) +
-                  '</b><small>' +
-                  // The attack figure is a net efficiency: only the number of attacks is shown with it.
-                  (numbers ? pctText + (c[3] ? ' · ' + attacks : '') : c[3] ? attacks : cntText) +
-                  '</small></td>'
+                  '</b></td>'
                 );
               })
               .join('') +
