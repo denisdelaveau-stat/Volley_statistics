@@ -2978,3 +2978,18 @@ html[data-tone='light'] .focus-legend .neutral {
   color: inherit;
   opacity: 0.8;
 }
+/* Overview table: the rotation label is as high as the coloured cells, and the gap between two rows is the same as the gap
+   between two columns (4 px). */
+.rotation-matrix tbody th {
+  box-sizing: border-box;
+  height: 44px;
+  padding: 2px 2px 2px 0;
+}
+.rotation-matrix tbody th button {
+  width: 100%;
+  height: 40px;
+  min-height: 0;
+}
+.rotation-matrix tbody tr + tr {
+  margin-top: -4px;
+}
