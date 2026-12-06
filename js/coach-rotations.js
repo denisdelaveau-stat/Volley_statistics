@@ -140,7 +140,7 @@
   }
   // « Comparaison des rotations »: two blocks, one when we receive and one when we serve, because a rotation can be
   // strong in one situation and weak in the other. The best rotation of a block is green, the weakest red.
-  function chartBlock(all, phaseKey) {
+  function phaseList(all, phaseKey) {
     var list = [];
     for (var z = 1; z <= 6; z++) {
       var rr = all.filter(function (r) {
@@ -151,6 +151,11 @@
         }).length;
       list.push({ key: 'p' + z, label: 'P' + z, total: rr.length, won: won, diff: won - (rr.length - won) });
     }
+    return list;
+  }
+  // The bars start from a centre line (0): to the right when the differential is positive, to the left when it is
+  // negative. Both graphs share the same scale (max = the largest absolute differential, 3 at least).
+  function chartBlock(list, phaseKey, max) {
     var ranked = list.filter(enough).sort(function (a, b) {
         return b.diff - a.diff || b.total - a.total;
       }),
@@ -162,7 +167,8 @@
       '</h3>' +
       list
         .map(function (x) {
-          var width = x.total ? Math.max(8, Math.min(100, 50 + x.diff * 10)) : 3;
+          var width = x.diff ? Math.max(2, (Math.abs(x.diff) / max) * 50) : 0,
+            left = x.diff < 0 ? 50 - width : 50;
           return (
             '<div class="rotation-bar ' +
             (x.key === C.rotation ? 'active ' : '') +
@@ -171,7 +177,9 @@
             (worst && best !== worst && x === worst ? 'worst' : '') +
             '"><span>' +
             x.label +
-            '</span><div class="rotation-track"><div class="rotation-fill" style="width:' +
+            '</span><div class="rotation-track"><div class="rotation-fill" style="left:' +
+            left +
+            '%;width:' +
             width +
             '%"></div></div><strong>' +
             (x.diff > 0 ? '+' : '') +
@@ -204,6 +212,16 @@
     var receptions = sel.events.filter(function (e) {
       return e.action === 'reception';
     }).length;
+    var lists = [phaseList(all, 'receive'), phaseList(all, 'serve')],
+      scale = Math.max(
+        3,
+        Math.max.apply(
+          null,
+          lists[0].concat(lists[1]).map(function (x) {
+            return Math.abs(x.diff);
+          })
+        )
+      );
     // Attack is split: after a reception (side-out) and after our serve (break point).
     var attackKpi = function (title, v, d) {
       return kpi(
@@ -301,8 +319,8 @@
       esc(t('coach.diffSub')) +
       '</p>' +
       '<div class="rotation-pair">' +
-      chartBlock(all, 'receive') +
-      chartBlock(all, 'serve') +
+      chartBlock(lists[0], 'receive', scale) +
+      chartBlock(lists[1], 'serve', scale) +
       '</div>' +
       '<p class="coach-note">' +
       esc(t('coach.diffNote')) +
