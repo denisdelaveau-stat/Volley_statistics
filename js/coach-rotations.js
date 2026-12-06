@@ -37,6 +37,19 @@
         ev = ev.concat(x.actions);
       });
       var mt = metrics(rr, ev);
+      // Attack split by phase, whatever the phase filter: after a reception (side-out) or after our serve (break point).
+      var split = {};
+      ['receive', 'serve'].forEach(function (ph) {
+        var rp = rallies.filter(function (r) {
+            return r.rotation === key && r.phase === ph;
+          }),
+          evp = [];
+        rp.forEach(function (x) {
+          evp = evp.concat(x.actions);
+        });
+        var a = metrics(rp, evp).att;
+        split[ph] = { pct: a.d ? Math.round((a.n * 100) / a.d) : null, count: a };
+      });
       out.push({
         key: key,
         label: 'P' + z,
@@ -51,6 +64,10 @@
         bpCount: mt.bp,
         att: mt.att.d ? Math.round((mt.att.n * 100) / mt.att.d) : null,
         attCount: mt.att,
+        attSO: split.receive.pct,
+        attSOCount: split.receive.count,
+        attBP: split.serve.pct,
+        attBPCount: split.serve.count,
         recCount: mt.rec,
         rec: pct(mt.rec.n, mt.rec.d),
         events: ev,
@@ -72,7 +89,8 @@
     var cols = [
       ['so', 'Side-out', 'soCount', false],
       ['bp', 'Break point', 'bpCount', false],
-      ['att', t('coach.kpiAttack'), 'attCount', true],
+      ['attSO', t('coach.attackSO'), 'attSOCount', true],
+      ['attBP', t('coach.attackBP'), 'attBPCount', true],
       ['rec', t('coach.kpiReceptionPlus'), 'recCount', false],
     ];
     return (
@@ -99,7 +117,7 @@
               .map(function (c) {
                 var v = x[c[0]],
                   n = x[c[2]] || { n: 0, d: 0 },
-                  st = status(c[0], v, n.d);
+                  st = status('att' === c[0].slice(0, 3) ? 'att' : c[0], v, n.d);
                 return (
                   '<td class="rm-cell ' +
                   st +
@@ -120,6 +138,56 @@
       '</tbody></table></section>'
     );
   }
+  // « Comparaison des rotations »: two blocks, one when we receive and one when we serve, because a rotation can be
+  // strong in one situation and weak in the other. The best rotation of a block is green, the weakest red.
+  function chartBlock(all, phaseKey) {
+    var list = [];
+    for (var z = 1; z <= 6; z++) {
+      var rr = all.filter(function (r) {
+          return r.rotation === 'p' + z && r.phase === phaseKey;
+        }),
+        won = rr.filter(function (r) {
+          return r.winner === 'team1';
+        }).length;
+      list.push({ key: 'p' + z, label: 'P' + z, total: rr.length, won: won, diff: won - (rr.length - won) });
+    }
+    var ranked = list.filter(enough).sort(function (a, b) {
+        return b.diff - a.diff || b.total - a.total;
+      }),
+      best = ranked[0],
+      worst = ranked[ranked.length - 1];
+    return (
+      '<h3 class="rotation-phase">' +
+      esc(t(phaseKey === 'receive' ? 'coach.phaseReceive' : 'coach.phaseServe')) +
+      '</h3>' +
+      list
+        .map(function (x) {
+          var width = x.total ? Math.max(8, Math.min(100, 50 + x.diff * 10)) : 3;
+          return (
+            '<div class="rotation-bar ' +
+            (x.key === C.rotation ? 'active ' : '') +
+            (!enough(x) ? 'low ' : x.diff < 0 ? 'watch ' : '') +
+            (best && best !== worst && x === best ? 'best ' : '') +
+            (worst && best !== worst && x === worst ? 'worst' : '') +
+            '"><span>' +
+            x.label +
+            '</span><div class="rotation-track"><div class="rotation-fill" style="width:' +
+            width +
+            '%"></div></div><strong>' +
+            (x.diff > 0 ? '+' : '') +
+            x.diff +
+            '</strong><small>' +
+            x.won +
+            '/' +
+            x.total +
+            ' ' +
+            esc(t('coach.ralliesWord')) +
+            '</small></div>'
+          );
+        })
+        .join('')
+    );
+  }
   function renderRotations() {
     var m = C.data.match,
       all = selectedRallies(),
@@ -133,16 +201,20 @@
       // Displayed line-up of the selected rotation, libero included (P1 only when the phase filter is reception).
       rot = window.VolleyRotation.onCourt(m, rotationTo(m, C.rotation, +m.currentSet || 1), {
         serving: C.phase === 'receive' ? 'B' : 'A',
-      }),
-      best = rows.filter(enough).sort(function (a, b) {
-        return b.diff - a.diff || b.total - a.total;
-      })[0],
-      watch = rows.filter(enough).sort(function (a, b) {
-        return a.diff - b.diff || b.total - a.total;
-      })[0];
+      });
     var receptions = sel.events.filter(function (e) {
       return e.action === 'reception';
     }).length;
+    // Attack is split: after a reception (side-out) and after our serve (break point).
+    var attackKpi = function (title, v, d) {
+      return kpi(
+        title,
+        v == null ? '—' : (v > 0 ? '+' : '') + v + '%',
+        d + ' att.',
+        status('att', v, d) + lowSample(d),
+        'actions'
+      );
+    };
     // Rotation tabs, period and phase are three compact segmented controls on one line under the title.
     var phase = [
       ['all', t('coach.phaseAll')],
@@ -206,13 +278,8 @@
         status('bp', sel.bp, sel.bpCount.d) + lowSample(sel.bpCount.d),
         'phase'
       ) +
-      kpi(
-        t('coach.kpiAttack'),
-        sel.att == null ? '—' : (sel.att > 0 ? '+' : '') + sel.att + '%',
-        sel.events.length + ' actions',
-        status('att', sel.att, sel.events.length) + lowSample(sel.events.length),
-        'actions'
-      ) +
+      attackKpi(t('coach.attackSO'), sel.attSO, sel.attSOCount.d) +
+      attackKpi(t('coach.attackBP'), sel.attBP, sel.attBPCount.d) +
       kpi(
         t('coach.kpiReceptionPlus'),
         sel.rec == null ? '—' : sel.rec + '%',
@@ -234,33 +301,8 @@
       '<p class="coach-subtitle">' +
       esc(t('coach.diffSub')) +
       '</p>' +
-      rows
-        .map(function (x) {
-          var width = x.total ? Math.max(8, Math.min(100, 50 + x.diff * 10)) : 3;
-          return (
-            '<div class="rotation-bar ' +
-            (x.key === C.rotation ? 'active ' : '') +
-            (!enough(x) ? 'low ' : x.diff < 0 ? 'watch ' : '') +
-            // Best rotation in green, weakest in red (only when they are not the same and have rallies).
-            (best && best !== watch && x.key === best.key ? 'best ' : '') +
-            (watch && best !== watch && x.key === watch.key ? 'worst' : '') +
-            '"><span>' +
-            x.label +
-            '</span><div class="rotation-track"><div class="rotation-fill" style="width:' +
-            width +
-            '%"></div></div><strong>' +
-            (x.diff > 0 ? '+' : '') +
-            x.diff +
-            '</strong><small>' +
-            x.won +
-            '/' +
-            x.total +
-            ' ' +
-            esc(t('coach.ralliesWord')) +
-            '</small></div>'
-          );
-        })
-        .join('') +
+      chartBlock(all, 'receive') +
+      chartBlock(all, 'serve') +
       '<p class="coach-note">' +
       esc(t('coach.diffNote')) +
       '</p></section>';
