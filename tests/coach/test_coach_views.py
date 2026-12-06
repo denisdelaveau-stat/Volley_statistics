@@ -36,14 +36,15 @@ def test_coach_navigation_live_data_and_player_detail(browser):
     page.evaluate("window.VolleyCoach.open('overview')")
     assert page.locator("#coachScreen").is_visible()
     assert page.locator("#coachContent .coach-title").inner_text().startswith("Vue coach")
-    assert "ANTIBES" in page.locator("#coachContent .coach-score").inner_text()
+    # The score banner is no longer on the page (the coach has the scoreboard in front of them, product owner 2026-12-06).
+    assert page.locator("#coachContent .coach-score").count() == 0
     assert page.locator("#coachContent .coach-kpi").count() == 6
 
     page.locator('[data-coach-tab="rotations"]').click()
     assert page.locator("#coachContent .coach-title").inner_text().startswith("Analyse des rotations")
     assert page.locator("#coachContent .rotation-tabs button").count() == 6
-    page.locator('[data-rotation="p4"]').click()
-    assert page.locator('[data-rotation="p4"]').get_attribute("class") == "active"
+    page.locator('.rotation-tabs [data-rotation="p4"]').click()
+    assert page.locator('.rotation-tabs [data-rotation="p4"]').get_attribute("class") == "active"
 
     page.locator('[data-coach-tab="players"]').click()
     assert page.locator("#coachContent .coach-title").inner_text().startswith("Performance joueurs")

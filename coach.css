@@ -11,7 +11,7 @@
   --coach-text: #f5f9ff;
   --coach-muted: #a8c5e5;
   --coach-yellow: #ffc31a;
-  --coach-orange: #ffa24a;
+  --coach-orange: #ffb066;
   --coach-green: #19edba;
   --coach-red: #ff6b6b;
   --coach-ink: #031a36;
@@ -2839,6 +2839,9 @@ html[data-tone='light'] .focus-legend .neutral {
 .rotation-bar.strong .rotation-fill {
   background: var(--coach-green);
 }
+.rotation-bar.good .rotation-fill {
+  background: var(--coach-yellow);
+}
 .rotation-bar.watch .rotation-fill {
   background: var(--coach-orange);
 }
@@ -2949,4 +2952,67 @@ html[data-tone='light'] .focus-legend .neutral {
 .rotation-matrix tr.selected {
   border-color: var(--coach-cyan);
   background: rgba(17, 217, 246, 0.16);
+}
+/* Narrow screens (phones): the title and the selectors go on several lines instead of overflowing. */
+@media (max-width: 700px) {
+  .rotations-head {
+    flex-wrap: wrap;
+  }
+  .rotations-head .rotations-bar {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+  .rotations-head .rotation-tabs {
+    flex: 1 1 100%;
+  }
+}
+/* Overview table: the cells touch each other (no gap), a weak sample is outlined with dots drawn inside the cell, and the
+   selected rotation is framed by a rectangle around the whole row (a shadow: it does not move anything). */
+.rotation-matrix tbody {
+  gap: 0;
+}
+.rotation-matrix tr {
+  grid-template-columns: 48px repeat(5, minmax(0, 1fr));
+  border: 0;
+  border-radius: 0;
+}
+.rotation-matrix tr.selected {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  box-shadow: 0 0 0 2px var(--coach-cyan);
+  background: rgba(17, 217, 246, 0.16);
+}
+.rotation-matrix tbody th {
+  display: grid;
+  align-items: center;
+  padding: 0 6px 0 0;
+}
+.rotation-matrix tbody th button {
+  min-height: 0;
+  height: 36px;
+}
+.rm-cell {
+  border: 0;
+  border-radius: 0;
+  box-shadow: inset 0 0 0 1px rgba(5, 22, 46, 0.55);
+}
+.rm-cell::before {
+  border-radius: 0;
+}
+.rm-cell.low-sample {
+  border: 0;
+  outline: 2px dotted var(--cv-muted, #9cc2dd);
+  outline-offset: -4px;
+}
+.rm-cell.good {
+  --rm: var(--coach-yellow);
+  color: #3a2c00;
+}
+.rm-cell.good::before {
+  opacity: 1;
+}
+.rm-cell.good small {
+  color: inherit;
+  opacity: 0.8;
 }

@@ -30,8 +30,8 @@ def test_coach_empty_file_replay_and_unload(browser):
     assert page.locator("#coachLiveLabel").inner_text()=="REPLAY · MATCH"
     assert "Aucun match chargé" not in page.locator("#coachContent").inner_text()
     assert page.locator("#coachContent .coach-kpi .value").first.inner_text() not in ("0","NA")
-    page.locator("[data-coach-unload]").click(); assert page.locator("#coachLiveLabel").inner_text()=="AUCUN MATCH"
-    assert "Aucun match chargé" in page.locator("#coachContent").inner_text(); assert "Replay JSON chargé" not in page.locator("#coachContent").inner_text()
+    # The data-origin banner (and its « Décharger » button) is gone from the coach pages (product owner, 2026-12-06).
+    assert page.locator("[data-coach-unload]").count()==0; assert "Replay JSON chargé" not in page.locator("#coachContent").inner_text()
     page.close()
 
 def test_no_automatic_reference_fixture_loading_and_no_advanced_route():
