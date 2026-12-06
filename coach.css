@@ -11,6 +11,7 @@
   --coach-text: #f5f9ff;
   --coach-muted: #a8c5e5;
   --coach-yellow: #ffc31a;
+  --coach-orange: #ffa24a;
   --coach-green: #19edba;
   --coach-red: #ff6b6b;
   --coach-ink: #031a36;
@@ -2762,17 +2763,27 @@ html[data-tone='light'] .focus-legend .neutral {
 }
 .rm-cell.strong {
   --rm: var(--coach-green);
+  color: #04241a;
 }
 .rm-cell.watch {
-  --rm: var(--coach-yellow);
+  --rm: var(--coach-orange);
+  color: #3a1f00;
 }
 .rm-cell.critical {
   --rm: var(--coach-red);
+  color: #3a0a0a;
 }
+/* Solid colours, the same as the bars of « Comparaison des rotations »; the figures turn dark to stay readable. */
 .rm-cell.strong::before,
 .rm-cell.watch::before,
 .rm-cell.critical::before {
-  opacity: 0.4;
+  opacity: 1;
+}
+.rm-cell.strong small,
+.rm-cell.watch small,
+.rm-cell.critical small {
+  color: inherit;
+  opacity: 0.8;
 }
 .rm-cell.low-sample {
   border: 2px dotted var(--cv-muted, #9cc2dd);
@@ -2794,4 +2805,14 @@ html[data-tone='light'] .focus-legend .neutral {
 }
 .rotations-split > .coach-court-card .coach-court {
   width: 100%;
+}
+/* « Comparaison des rotations »: reception and service side by side. */
+.rotation-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+.rotation-pair .rotation-bar {
+  grid-template-columns: 28px 1fr 30px 38px;
+  gap: 7px;
 }

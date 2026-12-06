@@ -157,7 +157,7 @@
       best = ranked[0],
       worst = ranked[ranked.length - 1];
     return (
-      '<h3 class="rotation-phase">' +
+      '<div class="rotation-half"><h3 class="rotation-phase">' +
       esc(t(phaseKey === 'receive' ? 'coach.phaseReceive' : 'coach.phaseServe')) +
       '</h3>' +
       list
@@ -180,12 +180,11 @@
             x.won +
             '/' +
             x.total +
-            ' ' +
-            esc(t('coach.ralliesWord')) +
             '</small></div>'
           );
         })
-        .join('')
+        .join('') +
+      '</div>'
     );
   }
   function renderRotations() {
@@ -301,8 +300,10 @@
       '<p class="coach-subtitle">' +
       esc(t('coach.diffSub')) +
       '</p>' +
+      '<div class="rotation-pair">' +
       chartBlock(all, 'receive') +
       chartBlock(all, 'serve') +
+      '</div>' +
       '<p class="coach-note">' +
       esc(t('coach.diffNote')) +
       '</p></section>';
