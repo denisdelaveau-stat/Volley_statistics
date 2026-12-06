@@ -426,15 +426,14 @@
   }
   // « Attaque par zone » (-153, product owner 2026-12-06): each zone holds all its information in one bar of three
   // segments — green on the left (points), blue in the centre (attacks in play), red on the right (errors and blocked
-  // attacks) — each as wide as its count, written inside; under the bar the attempts and the net efficiency. Under 3
-  // attempts the zone is dotted with the red « ! ». A zone the rule never gives for the position (OPP 3, 5, 6; OH 1,
-  // 3, 5) is greyed and empty; a possible zone without attack shows nothing but its number.
+  // attacks) — each as wide as its count, written inside; the bar fills the whole cell, with no zone number and no
+  // line of attempts (product owner 2026-12-06). Under 3 attempts the zone is dotted. A zone the rule never gives for
+  // the position (OPP 3, 5, 6; OH 1, 3, 5) is greyed and empty; a possible zone without attack is empty.
   function zoneCell(z, data) {
     var x = (data || {})['z' + z] || {},
       allowed = !data || !data.allowed || data.allowed.indexOf(z) >= 0,
       n = x.attempts || 0,
-      small = n < 3,
-      eff = x.netEfficiency;
+      small = n < 3;
     if (!allowed || !n)
       return (
         '<div class="pc-zone' +
@@ -443,9 +442,7 @@
         z +
         '"' +
         (allowed ? '' : ' aria-hidden="true"') +
-        '><span class="pc-zone-name">' +
-        z +
-        '</span></div>'
+        '></div>'
       );
     var faults = (x.errors || 0) + (x.blocked || 0),
       title = t('player.attack.zoneTitle', {
@@ -468,19 +465,11 @@
       esc(title) +
       '" aria-label="' +
       esc(title) +
-      '"><span class="pc-zone-name">' +
-      z +
-      '</span><div class="pc-zone-bar" aria-hidden="true">' +
+      '"><div class="pc-zone-bar" aria-hidden="true">' +
       segment('point', x.kills || 0) +
       segment('inplay', x.inPlay || 0) +
       segment('fault', faults) +
-      '</div><small>' +
-      esc(
-        t('player.attack.attempts', { n: n }) +
-          (small || eff == null ? '' : ' · ' + (eff > 0 ? '+' : '') + Math.round(eff) + ' %')
-      ) +
-      (small ? ' ' + sampleMark({ sample: 'low' }) : '') +
-      '</small></div>'
+      '</div></div>'
     );
   }
   // rows = [{ player, zones, reason }].

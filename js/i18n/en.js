@@ -591,7 +591,6 @@ window.VolleyI18nMessages.en = {
   'player.attack.netEffShort': 'NET EFF.',
   'player.attack.unavailable': 'Attack not available with the current data source',
   'player.attack.zonesUnavailable': 'Zones not available with the current data source',
-  'player.attack.attempts': '{n} att.',
   'player.attack.pressureTitle': 'Attack under pressure',
   'player.attack.pressureUnavailable': 'Reception quality not available with the current data source',
   'player.attack.pressure.good': 'After a good reception (Point)',
