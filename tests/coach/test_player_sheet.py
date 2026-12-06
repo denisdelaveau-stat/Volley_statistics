@@ -334,7 +334,8 @@ def test_attack_tab_values_rotations_and_panels(browser):
     _open_sheet(page, 2, "attack", "match")
     assert "not available for this position" in page.locator("#sheetTabPanel .pc-zones").inner_text()
     _open_sheet(page, 11, "attack", "match")
-    assert page.locator("#sheetTabPanel .at-tokens li").count() >= 1
+    # No list of the 5 latest attacks (product owner, 2026-12-06).
+    assert page.locator("#sheetTabPanel .at-tokens, #sheetTabPanel .at-last").count() == 0
     assert page.locator("#sheetTabPanel .at-kpi, #sheetTabPanel .at-chart").count() == 0
     for viewport in ({"width": 820, "height": 1180}, {"width": 1133, "height": 744}):
         page.set_viewport_size(viewport)

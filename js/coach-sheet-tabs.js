@@ -2,8 +2,7 @@
    (spec docs/specs/UI-PLAYER-CARD.md 4.16, -61, -63 to -65, -139 to -158; step 5).
    « Impact »: the score-gap chart of VolleyScoreGap with the player's rallies overlaid, his Rallye Matrix row under it,
    a cursor and a detail line. « Attaque »: the rows of the former « Part & efficacité » page (VolleyAttackShare), the
-   panels « Où il marque » and « Attaque sous pression » (not available with the current capture, decision D11) and
-   the 5 last attacks. « Match »: per set, substitutions, actions. A tab never repeats a figure of the tiers (-139).
+   panels « Attaque par zone » and « Attaque sous pression ». « Match »: per set, substitutions, actions. A tab never repeats a figure of the tiers (-139).
    Spec: docs/specs/UI-PLAYER-CARD.md. */
 (function () {
   'use strict';
@@ -476,28 +475,6 @@
       '</tbody></table></section>'
     );
   }
-  var TOKEN = { KILL: 'kill', ERROR: 'error', BLOCKED: 'blocked', IN_PLAY: 'inplay' };
-  function lastAttacks(m) {
-    return (
-      '<section class="coach-card at-last"><h3>' +
-      esc(t('attackShare.lastTitle', { n: window.VolleyAttackShare.CONFIG.lastAttacks })) +
-      '</h3><ol class="at-tokens">' +
-      (m.lastAttacks.length
-        ? m.lastAttacks
-            .map(function (o) {
-              var label = {
-                KILL: t('attackShare.kill'),
-                ERROR: t('attackShare.error'),
-                BLOCKED: t('attackShare.blocked'),
-                IN_PLAY: t('attackShare.inPlay'),
-              }[o];
-              return '<li class="' + TOKEN[o] + '">' + esc(label) + '</li>';
-            })
-            .join('')
-        : '<li class="none">' + esc(t('attackShare.noAttack')) + '</li>') +
-      '</ol></section>'
-    );
-  }
   function attackTab(p, s) {
     var m = attackModel(s);
     if (!m) return '<p class="sheet-unavailable">' + esc(t('player.attack.unavailable')) + '</p>';
@@ -526,8 +503,8 @@
         '</div><div class="sheet-panels">' +
         U.attackZones([{ player: p, zones: s.zones, reason: s.reasons.zones }]) +
         U.attackPressure([{ player: p, pressure: s.pressure }]) +
-        '</div>' +
-        lastAttacks(m);
+        // No list of the 5 latest attacks (product owner, 2026-12-06): the latest results are in the K1 tile.
+        '</div>';
     return h;
   }
 
