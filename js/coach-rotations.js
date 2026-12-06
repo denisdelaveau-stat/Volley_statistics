@@ -157,8 +157,13 @@
                   n = x[c[2]] || { n: 0, d: 0 },
                   st = matrixTier(c[0].slice(0, 3) === 'att' ? 'att' : c[0], v, n.d),
                   pctText = v == null ? '—' : (c[3] && v > 0 ? '+' : '') + v + '%',
-                  // Counts: n/d for side-out, break point and reception; kills / errors / attacks for the attack (net % = (K - E) / attacks).
-                  cntText = c[3] ? (n.d ? (n.kills || 0) + 'K/' + (n.errors || 0) + 'E/' + n.d : '—') : n.n + '/' + n.d,
+                  // Counts: n/d for side-out, break point and reception; for the attack P points / T attempts that went on
+                  // (« continue ») / E errors, written « 2P/5T/0E » with no total (net % = (P - E) / (P + T + E)).
+                  cntText = c[3]
+                    ? n.d
+                      ? (n.kills || 0) + 'P/' + (n.d - (n.kills || 0) - (n.errors || 0)) + 'T/' + (n.errors || 0) + 'E'
+                      : '—'
+                    : n.n + '/' + n.d,
                   attacks = n.d + ' att.';
                 return (
                   '<td class="rm-cell ' +

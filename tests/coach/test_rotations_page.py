@@ -135,9 +135,9 @@ def test_overview_table_switches_between_percentages_and_numbers(browser):
     page.wait_for_timeout(100)
     assert table.locator("[data-matrix-view].active").inner_text() == "Nombres"
     big = table.locator(".rm-cell b").all_inner_texts()
-    # Side-out / break point / reception: n/d; attack: kills / errors; the percentage moves under the figure.
+    # Side-out / break point / reception: n/d; attack: points / continuing attempts / errors (2P/5T/0E).
     assert all(x == "—" or "/" in x for x in big), big
-    assert any(re.fullmatch(r"\d+K/\d+E/\d+", x) for x in big), big
+    assert any(re.fullmatch(r"\d+P/\d+T/\d+E", x) for x in big), big
     # Only numbers in this mode: no percentage and no second line in the cells.
     assert not any("%" in x for x in big) and table.locator(".rm-cell small").count() == 0
     assert table.locator("tr.selected").count() == 1  # the selection and the phase selector stay
