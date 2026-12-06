@@ -3025,3 +3025,12 @@ html[data-tone='light'] .focus-legend .neutral {
 .rotation-head-controls .coach-period button + button {
   border-left: 1px solid var(--cv-line, #126a9b);
 }
+/* One figure per cell (percentage or numbers): written a little bigger and centred. */
+.rm-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rm-cell b {
+  font-size: 18px;
+}
