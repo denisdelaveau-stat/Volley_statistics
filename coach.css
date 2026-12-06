@@ -582,9 +582,6 @@
   border-radius: 5px;
   background: #62b9e6;
 }
-.rotation-bar.active .rotation-fill {
-  background: var(--coach-cyan);
-}
 .rotation-bar.watch .rotation-fill {
   background: var(--coach-yellow);
 }
@@ -2684,4 +2681,84 @@ html[data-tone='light'] .focus-legend .neutral {
   font-size: 12px;
   font-weight: 750;
   white-space: nowrap;
+}
+/* Weak sample (under 3): outlined with dots, no special colour (bars, indicator cards). */
+.rotation-bar.low .rotation-track {
+  border: 2px dotted var(--cv-muted, #9cc2dd);
+}
+.rotation-bar.low .rotation-fill {
+  background: #62b9e6;
+}
+.coach-kpi.low-sample {
+  border-style: dotted;
+  border-width: 2px;
+}
+/* Rotations: overview table, one row per rotation, one coloured cell per indicator. */
+.rotation-matrix {
+  margin: 0 0 10px;
+}
+.rotation-matrix h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+.rotation-matrix table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  table-layout: fixed;
+}
+.rotation-matrix thead th {
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+.rotation-matrix tbody th {
+  width: 52px;
+}
+.rotation-matrix th button {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--cv-line, #176b98);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cv-text, #fff);
+  font-weight: 900;
+}
+.rotation-matrix th button.active {
+  color: var(--coach-cyan);
+  border-color: var(--coach-cyan);
+}
+.rm-cell {
+  height: 44px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  text-align: center;
+  background: rgba(128, 150, 170, 0.18);
+}
+.rm-cell b {
+  display: block;
+  font-size: 16px;
+  line-height: 1.1;
+}
+.rm-cell small {
+  display: block;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 10px;
+  font-weight: 750;
+}
+.rm-cell.strong {
+  background: rgba(34, 211, 154, 0.3);
+}
+.rm-cell.watch {
+  background: rgba(255, 193, 7, 0.3);
+}
+.rm-cell.critical {
+  background: rgba(239, 75, 80, 0.32);
+}
+.rm-cell.neutral {
+  background: rgba(128, 150, 170, 0.14);
+}
+.rm-cell.low-sample {
+  border: 2px dotted var(--cv-muted, #9cc2dd);
 }

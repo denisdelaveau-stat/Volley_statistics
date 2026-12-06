@@ -50,12 +50,75 @@
         soCount: mt.so,
         bpCount: mt.bp,
         att: mt.att.d ? Math.round((mt.att.n * 100) / mt.att.d) : null,
+        attCount: mt.att,
+        recCount: mt.rec,
         rec: pct(mt.rec.n, mt.rec.d),
         events: ev,
         rallies: rr,
       });
     }
     return out;
+  }
+  // A sample is weak under 3 rallies / actions: it is outlined with dots, with no special colour.
+  function enough(x) {
+    return x.total >= 3;
+  }
+  function lowSample(d) {
+    return !d || d < 3 ? ' low-sample' : '';
+  }
+  // Overview table: the four indicators of every rotation, each cell coloured like the indicator cards
+  // (green strong, yellow to watch, red critical), dotted and grey under 3 samples.
+  function matrixHTML(rows) {
+    var cols = [
+      ['so', 'Side-out', 'soCount', false],
+      ['bp', 'Break point', 'bpCount', false],
+      ['att', t('coach.kpiAttack'), 'attCount', true],
+      ['rec', t('coach.kpiReceptionPlus'), 'recCount', false],
+    ];
+    return (
+      '<section class="coach-card rotation-matrix"><h2>' +
+      esc(t('coach.rotationMatrix')) +
+      '</h2><table><thead><tr><th></th>' +
+      cols
+        .map(function (c) {
+          return '<th>' + esc(c[1]) + '</th>';
+        })
+        .join('') +
+      '</tr></thead><tbody>' +
+      rows
+        .map(function (x) {
+          return (
+            '<tr><th><button type="button" data-rotation="' +
+            x.key +
+            '"' +
+            (x.key === C.rotation ? ' class="active"' : '') +
+            '>' +
+            x.label +
+            '</button></th>' +
+            cols
+              .map(function (c) {
+                var v = x[c[0]],
+                  n = x[c[2]] || { n: 0, d: 0 },
+                  st = status(c[0], v, n.d);
+                return (
+                  '<td class="rm-cell ' +
+                  st +
+                  lowSample(n.d) +
+                  '"><b>' +
+                  (v == null ? '—' : (c[3] && v > 0 ? '+' : '') + v + '%') +
+                  '</b><small>' +
+                  // The attack figure is a net efficiency: only the number of attacks is shown under it.
+                  (c[3] ? n.d + ' att.' : n.n + '/' + n.d) +
+                  '</small></td>'
+                );
+              })
+              .join('') +
+            '</tr>'
+          );
+        })
+        .join('') +
+      '</tbody></table></section>'
+    );
   }
   function renderRotations() {
     var m = C.data.match,
@@ -71,12 +134,15 @@
       rot = window.VolleyRotation.onCourt(m, rotationTo(m, C.rotation, +m.currentSet || 1), {
         serving: C.phase === 'receive' ? 'B' : 'A',
       }),
-      best = rows.slice().sort(function (a, b) {
+      best = rows.filter(enough).sort(function (a, b) {
         return b.diff - a.diff || b.total - a.total;
       })[0],
-      watch = rows.slice().sort(function (a, b) {
+      watch = rows.filter(enough).sort(function (a, b) {
         return a.diff - b.diff || b.total - a.total;
       })[0];
+    var receptions = sel.events.filter(function (e) {
+      return e.action === 'reception';
+    }).length;
     // Rotation tabs, period and phase are three compact segmented controls on one line under the title.
     var phase = [
       ['all', t('coach.phaseAll')],
@@ -130,35 +196,32 @@
         'Side-out',
         sel.so == null ? '—' : sel.so + '%',
         sel.soCount.d ? t('coach.nReceptions', { n: sel.soCount.n, d: sel.soCount.d }) : t('coach.smallSample'),
-        status('so', sel.so, sel.soCount.d),
+        status('so', sel.so, sel.soCount.d) + lowSample(sel.soCount.d),
         'phase'
       ) +
       kpi(
         'Break point',
         sel.bp == null ? '—' : sel.bp + '%',
         sel.bpCount.d ? t('coach.nServes', { n: sel.bpCount.n, d: sel.bpCount.d }) : t('coach.smallSample'),
-        status('bp', sel.bp, sel.bpCount.d),
+        status('bp', sel.bp, sel.bpCount.d) + lowSample(sel.bpCount.d),
         'phase'
       ) +
       kpi(
         t('coach.kpiAttack'),
         sel.att == null ? '—' : (sel.att > 0 ? '+' : '') + sel.att + '%',
         sel.events.length + ' actions',
-        status('att', sel.att, sel.events.length),
+        status('att', sel.att, sel.events.length) + lowSample(sel.events.length),
         'actions'
       ) +
       kpi(
         t('coach.kpiReceptionPlus'),
         sel.rec == null ? '—' : sel.rec + '%',
-        t('coach.receptionsCount', {
-          n: sel.events.filter(function (e) {
-            return e.action === 'reception';
-          }).length,
-        }),
-        status('rec', sel.rec, sel.events.length),
+        t('coach.receptionsCount', { n: receptions }),
+        status('rec', sel.rec, receptions) + lowSample(receptions),
         'actions'
       ) +
       '</section></div>';
+    h += matrixHTML(rows);
     h +=
       '<section class="coach-card rotation-chart' +
       auditClass('rotation') +
@@ -177,10 +240,10 @@
           return (
             '<div class="rotation-bar ' +
             (x.key === C.rotation ? 'active ' : '') +
-            (x.diff < 0 ? 'watch ' : '') +
+            (!enough(x) ? 'low ' : x.diff < 0 ? 'watch ' : '') +
             // Best rotation in green, weakest in red (only when they are not the same and have rallies).
-            (best !== watch && best.total && x.key === best.key ? 'best ' : '') +
-            (best !== watch && watch.total && x.key === watch.key ? 'worst' : '') +
+            (best && best !== watch && x.key === best.key ? 'best ' : '') +
+            (watch && best !== watch && x.key === watch.key ? 'worst' : '') +
             '"><span>' +
             x.label +
             '</span><div class="rotation-track"><div class="rotation-fill" style="width:' +
