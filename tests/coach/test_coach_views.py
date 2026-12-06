@@ -38,7 +38,12 @@ def test_coach_navigation_live_data_and_player_detail(browser):
     assert page.locator("#coachContent .coach-title").inner_text().startswith("Vue coach")
     # The score banner is no longer on the page (the coach has the scoreboard in front of them, product owner 2026-12-06).
     assert page.locator("#coachContent .coach-score").count() == 0
-    assert page.locator("#coachContent .coach-kpi").count() == 6
+    # Seven cards: the five essential indicators on the first line, the direct errors and the block on the second.
+    assert page.locator("#coachContent .coach-kpi").count() == 7
+    assert page.locator("#coachContent .coach-kpi h3").all_inner_texts() == [
+        "Side-out", "Break point", "Efficacité attaque", "Réception +", "Service", "Erreurs directes", "Bloc"
+    ]
+    assert page.locator("#coachContent .coach-kpi").nth(5).locator(".sample").inner_text().startswith("Att. ")
 
     page.locator('[data-coach-tab="rotations"]').click()
     assert page.locator("#coachContent .coach-title").inner_text().startswith("Analyse des rotations")

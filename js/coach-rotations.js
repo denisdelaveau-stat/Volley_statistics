@@ -161,7 +161,7 @@
                   // (« continue ») / E errors, written « 2P/5T/0E » with no total (net % = (P - E) / (P + T + E)).
                   cntText = c[3]
                     ? n.d
-                      ? (n.kills || 0) + 'P/' + (n.d - (n.kills || 0) - (n.errors || 0)) + 'T/' + (n.errors || 0) + 'E'
+                      ? (n.kills || 0) + '/' + (n.d - (n.kills || 0) - (n.errors || 0)) + '/' + (n.errors || 0)
                       : '—'
                     : n.n + '/' + n.d,
                   attacks = n.d + ' att.';
@@ -182,7 +182,10 @@
           );
         })
         .join('') +
-      '</tbody></table></section>'
+      '</tbody></table>' +
+      // Legend of the « Nombres » view (a cell shows its figures with no letters).
+      (numbers ? '<p class="coach-note">' + esc(t('coach.matrixLegend')) + '</p>' : '') +
+      '</section>'
     );
   }
   // « Comparaison des rotations »: two blocks, one when we receive and one when we serve, because a rotation can be

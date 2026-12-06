@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-HOME` |
 | Status | Current |
-| Version | 1.9 |
+| Version | 1.10 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-05 |
+| Last review | 2026-12-06 |
 | Source of truth | `js/coach-home.js` (`renderHome`, card builders), `css/coach-home.css`, `coach.js` (default view, `[data-home-open]`, scroll position), `index.html` (« ⌂ » tab) |
 | Related specs | UI-COACH (shell, tabs), UI-COACH-LIVE, UI-COACH-ROTATIONS, UI-COACH-PLAYERS, UI-COACH-OPP, UI-COACH-SET-SUMMARY, UI-COACH-INSIGHTS (« Alertes » card), SYS-DESIGN |
 
@@ -39,9 +39,9 @@ Concept mockup (illustrative data): [home screen](../img/coach/home_mockup.png).
 |---|---|---|
 | `UI-COACH-HOME-01` | The Coach View opens on the home screen; the first tab « ⌂ » (label « Accueil » for screen readers) returns to it. | Product decision |
 | `UI-COACH-HOME-02` | A compact header shows the title « Accueil. », « team score – score opponent · SET n · SETS a–b » (UI-COACH-10); no configuration or profile control (`-18`). | Product |
-| `UI-COACH-HOME-03` | Cards in this fixed order, only for pages that exist: « Vue coach », « Alertes » (UI-COACH-INSIGHTS-20), LIVE COURT, « Équipe », « Joueurs », « Rallye Matrix » (UI-COACH-MATRIX), « Synthèse » (a set in progress on the live match or a completed set). | Fixed order; REQ4 |
+| `UI-COACH-HOME-03` | Cards in this fixed order, only for pages that exist: « Vue coach », « Alertes » (UI-COACH-INSIGHTS-20), LIVE COURT, « Rotations », « Joueurs », « Rallye Matrix » (UI-COACH-MATRIX), « Synthèse » (a set in progress on the live match or a completed set). | Fixed order; REQ4 |
 | `UI-COACH-HOME-04` | Grid of 4 columns above 1000 px (iPad landscape), 2 columns down to 560 px (iPad portrait), 1 below; constant spacing; no horizontal scroll; in iPad landscape all the cards are visible without scroll. Card positions never change with values or alerts. | SYS-DESIGN-05; muscle memory; REQ3 |
-| `UI-COACH-HOME-05` | One tap on a card opens its page (« Équipe » → rotations, « Synthèse » with « Retour » back to the home screen); the « ⌂ » tab brings back the home screen at its previous scroll position. | Product |
+| `UI-COACH-HOME-05` | One tap on a card opens its page (« Rotations » → rotations, « Synthèse » with « Retour » back to the home screen); the « ⌂ » tab brings back the home screen at its previous scroll position. | Product |
 | `UI-COACH-HOME-06` | Cards are buttons at least 48 px high, with pressed feedback, a 3 px white focus ring and no hover-only behaviour. | SYS-DESIGN-04 |
 
 ### 4.2 Thumbnails
@@ -58,10 +58,10 @@ Concept mockup (illustrative data): [home screen](../img/coach/home_mockup.png).
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-HOME-12` | Attention rules, from the thresholds of the pages: « Vue coach » warning when the side-out status is critical (« Side-out 38 % »); « Équipe » warning when the weakest rotation has a differential of −2 or less (« P4 à surveiller (−3) »); « Synthèse » warning when A is on a run of 3 points in the set in progress, critical from 4 (« Série de 4 points pour A »). | Sample rules |
+| `UI-COACH-HOME-12` | Attention rules, from the thresholds of the pages: « Vue coach » warning when the side-out status is critical (« Side-out 38 % »); « Rotations » warning when the weakest rotation has a differential of −2 or less (« P4 à surveiller (−3) »); « Synthèse » warning when A is on a run of 3 points in the set in progress, critical from 4 (« Série de 4 points pour A »). | Sample rules |
 | `UI-COACH-HOME-13` | Attention is never colour alone: border style, marker symbol and status text; the card's accessible name is « Ouvrir {title}. » followed by the status. | SYS-DESIGN-08 |
 | `UI-COACH-HOME-14` | A card whose attention state fails to compute stays, neutral, with its snapshot, title and navigation; the error is logged. | Robustness |
-| `UI-COACH-HOME-15` | Without a match, the home screen shows « Aucun match chargé » with « MATCH LIVE » and « CHARGER JSON » (UI-COACH-15), and the four cards « Vue coach », LIVE COURT, « Équipe », « Joueurs » with « Pas assez de données ». On a replay, the « Temps mort » card is absent. | UI-COACH-15 |
+| `UI-COACH-HOME-15` | Without a match, the home screen shows « Aucun match chargé » with « MATCH LIVE » and « CHARGER JSON » (UI-COACH-15), and the four cards « Vue coach », LIVE COURT, « Rotations », « Joueurs » with « Pas assez de données ». On a replay, the « Temps mort » card is absent. | UI-COACH-15 |
 | `UI-COACH-HOME-16` | Cards are recomputed each time the home screen is displayed (opening the Coach View, returning to it); they do not move or resize when their values change. | Product |
 | `UI-COACH-HOME-17` | The screen follows the Coach View visual language and themes (SYS-DESIGN-09); text at least 13 px outside the snapshots; reduced motion removes the pressed animation. | SYS-DESIGN |
 | `UI-COACH-HOME-18` | The Coach View has no user configuration: no configurator, no profiles, no « Analyse » page. Every page keeps its fixed content and is reached from the home screen; a link to a removed page (`config`, `profiles`, `analysis`) opens the home screen; the keys left by them (`coachViewProfile`, `coachProfiles`, `coachSession`, `coachInsightsLog`) are deleted on load without error. | REQ1, REQ2 |
@@ -119,3 +119,4 @@ keys and the page titles (SYS-I18N).
 | 1.7 | 2026-11-30 | « ⚙ Configurer », the profile selector and the « Analyse » card removed (`-02`, `-03`, new `-18`); Change requests REQ1 and REQ2 (`docs/archive/change-requests/VolleyLive_Change_Requests.md`). |
 | 1.8 | 2026-12-01 | Thumbnails are snapshots of the pages in the current theme (`images/coach-home/<theme>/`, `tools/coach_home_snapshots.py`), frame 4:3 (`-08` to `-11`, `-14`); 4 columns in iPad landscape, all cards without scroll (`-04`); « Part & efficacité » opens on the first OPP whatever was chosen before (`-05`); « 1 alerte active » / « n alertes actives »; one « Synthèse » card instead of « Temps mort » and « Fin de set » (`-03`, `-12`, REQ4). « Rallye Matrix » card (`-03`, REQ5). Change requests REQ3, REQ4, REQ5 (`TO_DO/VolleyLive_Change_Requests.md`). |
 | 1.9 | 2026-12-05 | The « Part & efficacité » card is removed with its page (UI-PLAYER-CARD-158, decision D2): at most seven cards (`-03`, `-05`, `-12`). |
+| 1.10 | 2026-12-06 | The card « Équipe » is renamed « Rotations », like its page (`-03`, `-05`, `-12`, `-15`; UI-COACH-ROTATIONS 2.0). |

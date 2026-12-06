@@ -12,6 +12,7 @@
     selectedRallies = P.selectedRallies,
     selectedEvents = P.selectedEvents,
     metrics = P.metrics,
+    ownEvent = P.ownEvent,
     status = P.status,
     periodLabel = P.periodLabel,
     periodButtons = P.periodButtons,
@@ -50,9 +51,21 @@
         : recv != null && recv >= Math.max(sov || -999, bpv || -999)
           ? t('coach.positiveReception')
           : t('coach.teamMomentum');
+    // Direct errors of our team: attack, service, reception and the other actions (the one thing the coach can act on).
+    var errs = (function () {
+      var by = { attack: 0, service: 0, reception: 0, other: 0 };
+      e.forEach(function (ev) {
+        if (!ownEvent(ev) || ev.result !== 'error') return;
+        by[by[ev.action] !== undefined ? ev.action : 'other']++;
+      });
+      return {
+        total: by.attack + by.service + by.reception + by.other,
+        text: t('coach.errorsBreakdown', { a: by.attack, s: by.service, r: by.reception, o: by.other }),
+      };
+    })();
     var h = sharedHeading(t('coach.overviewTitle'), t('coach.overviewSub'), periodButtons());
     h +=
-      '<section class="coach-grid coach-kpis">' +
+      '<section class="coach-grid coach-kpis essential">' +
       kpi(
         'Side-out',
         pctText(mt.so.n, mt.so.d),
@@ -93,6 +106,7 @@
         'neutral',
         'actions'
       ) +
+      kpi(t('coach.kpiErrors'), String(errs.total), errs.text, 'neutral', 'actions') +
       kpi(
         t('coach.kpiBlock'),
         mt.block.d ? mt.block.points + ' point' + (mt.block.points > 1 ? 's' : '') : '—',
