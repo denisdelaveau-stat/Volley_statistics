@@ -405,6 +405,11 @@
       render();
       return;
     }
+    if (b.dataset.matrixView) {
+      C.matrixView = b.dataset.matrixView;
+      render();
+      return;
+    }
     if (b.dataset.rotationView) {
       C.rotationView = b.dataset.rotationView;
       render();

@@ -96,6 +96,29 @@
     return v >= (lim[0] + lim[1]) / 2 ? 'good' : 'watch';
   }
   function matrixHTML(rows, phaseControl) {
+    // « % » (default) or « Nombres »: the figure written big in the cells, the other one stays under it.
+    var numbers = C.matrixView === 'numbers',
+      viewControl =
+        '<div class="coach-period" aria-label="' +
+        esc(t('coach.rotationMatrix')) +
+        '">' +
+        [
+          ['percent', t('coach.viewPercent')],
+          ['numbers', t('coach.viewNumbers')],
+        ]
+          .map(function (x) {
+            return (
+              '<button type="button" data-matrix-view="' +
+              x[0] +
+              '" class="' +
+              ((numbers ? 'numbers' : 'percent') === x[0] ? 'active' : '') +
+              '">' +
+              esc(x[1]) +
+              '</button>'
+            );
+          })
+          .join('') +
+        '</div>';
     var cols = [
       ['so', 'Side-out', 'soCount', false],
       ['bp', 'Break point', 'bpCount', false],
@@ -106,9 +129,10 @@
     return (
       '<section class="coach-card rotation-matrix"><div class="rotation-chart-head"><h2>' +
       esc(t('coach.rotationMatrix')) +
-      '</h2>' +
+      '</h2><div class="rotation-head-controls">' +
+      viewControl +
       phaseControl +
-      '</div><table><thead><tr><th></th>' +
+      '</div></div><table><thead><tr><th></th>' +
       cols
         .map(function (c) {
           return '<th>' + esc(c[1]) + '</th>';
@@ -131,16 +155,20 @@
               .map(function (c) {
                 var v = x[c[0]],
                   n = x[c[2]] || { n: 0, d: 0 },
-                  st = matrixTier(c[0].slice(0, 3) === 'att' ? 'att' : c[0], v, n.d);
+                  st = matrixTier(c[0].slice(0, 3) === 'att' ? 'att' : c[0], v, n.d),
+                  pctText = v == null ? '—' : (c[3] && v > 0 ? '+' : '') + v + '%',
+                  // Counts: n/d for side-out, break point and reception; kills / errors for the attack.
+                  cntText = c[3] ? (n.d ? (n.kills || 0) + 'K/' + (n.errors || 0) + 'E' : '—') : n.n + '/' + n.d,
+                  attacks = n.d + ' att.';
                 return (
                   '<td class="rm-cell ' +
                   st +
                   lowSample(n.d) +
                   '"><b>' +
-                  (v == null ? '—' : (c[3] && v > 0 ? '+' : '') + v + '%') +
+                  (numbers ? cntText : pctText) +
                   '</b><small>' +
-                  // The attack figure is a net efficiency: only the number of attacks is shown under it.
-                  (c[3] ? n.d + ' att.' : n.n + '/' + n.d) +
+                  // The attack figure is a net efficiency: only the number of attacks is shown with it.
+                  (numbers ? pctText + (c[3] ? ' · ' + attacks : '') : c[3] ? attacks : cntText) +
                   '</small></td>'
                 );
               })
