@@ -41,7 +41,7 @@ def test_home_opens_first_with_one_card_per_page_and_attention_states(browser):
         "Vue coach",
         "Alertes",
         "Live court",
-        "Équipe",
+        "Rotations",
         "Joueurs",
         "Rallye Matrix",
         "Synthèse",
@@ -69,7 +69,7 @@ def test_home_opens_first_with_one_card_per_page_and_attention_states(browser):
     assert "att-warning" in team.get_attribute("class")
     assert team.locator(".ch-mark").inner_text() == "⚠"
     assert "à surveiller" in team.locator(".ch-status").inner_text()
-    assert team.get_attribute("aria-label").startswith("Ouvrir Équipe. ")
+    assert team.get_attribute("aria-label").startswith("Ouvrir Rotations. ")
     assert page.locator('[data-home-open="attack"]').count() == 0
     assert errors == []
     page.close()

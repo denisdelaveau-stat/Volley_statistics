@@ -644,8 +644,6 @@ window.VolleyI18nMessages.fr = {
   'coach.positiveReception': 'Réception positive',
   'coach.teamMomentum': 'Dynamique collective',
   'coach.overviewSub': 'Détecter la dynamique du match',
-  'coach.ourServe': 'NOTRE SERVICE',
-  'coach.theirServe': 'SERVICE ADVERSE',
   'coach.smallSample': 'Échantillon limité',
   'coach.phaseAll': 'TOUT',
   'coach.phaseReceive': 'RÉCEPTION',

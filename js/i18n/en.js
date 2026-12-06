@@ -641,8 +641,6 @@ window.VolleyI18nMessages.en = {
   'coach.positiveReception': 'Positive reception',
   'coach.teamMomentum': 'Team momentum',
   'coach.overviewSub': 'Read the match momentum',
-  'coach.ourServe': 'OUR SERVE',
-  'coach.theirServe': 'OPPONENT SERVE',
   'coach.smallSample': 'Small sample',
   'coach.phaseAll': 'ALL',
   'coach.phaseReceive': 'RECEPTION',

@@ -56,7 +56,7 @@ def test_alerts_page_home_card_since_windows_and_history(browser):
     # « Ouvrir la vue » opens the rotations on the rotation concerned.
     active.locator("[data-insight-open]").click()
     page.wait_for_timeout(100)
-    assert page.locator('[data-rotation="p2"]').get_attribute("class") == "active"
+    assert page.locator('.rotation-tabs [data-rotation="p2"]').get_attribute("class") == "active"
     assert errors == []
     page.close()
 

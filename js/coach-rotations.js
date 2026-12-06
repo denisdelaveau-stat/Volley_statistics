@@ -85,6 +85,16 @@
   }
   // Overview table: the four indicators of every rotation, each cell coloured like the indicator cards
   // (green strong, yellow to watch, red critical), dotted and grey under 3 samples.
+  // Four colours in the overview table: green strong, yellow in the upper half of the « to watch » band, orange in its
+  // lower half, red critical (limits of status(): side-out / reception 60 and 45, break point 40 and 25, attack 35
+  // and 15). Under 3 samples the cell is neutral.
+  var LIMITS = { so: [60, 45], rec: [60, 45], bp: [40, 25], att: [35, 15] };
+  function matrixTier(kind, v, d) {
+    var s = status(kind, v, d);
+    if (s !== 'watch') return s;
+    var lim = LIMITS[kind];
+    return v >= (lim[0] + lim[1]) / 2 ? 'good' : 'watch';
+  }
   function matrixHTML(rows, phaseControl) {
     var cols = [
       ['so', 'Side-out', 'soCount', false],
@@ -121,7 +131,7 @@
               .map(function (c) {
                 var v = x[c[0]],
                   n = x[c[2]] || { n: 0, d: 0 },
-                  st = status('att' === c[0].slice(0, 3) ? 'att' : c[0], v, n.d);
+                  st = matrixTier(c[0].slice(0, 3) === 'att' ? 'att' : c[0], v, n.d);
                 return (
                   '<td class="rm-cell ' +
                   st +
@@ -179,15 +189,14 @@
   // each phase. A weak sample (under 3 rallies) keeps its colour and is only outlined with dots.
   function rallyStatus(x, phaseKey) {
     var pc = x.total ? (x.won * 100) / x.total : 0,
-      low = enough(x) ? '' : ' low';
-    if (phaseKey === 'receive' || phaseKey === 'serve') {
-      var lim = phaseKey === 'receive' ? [60, 45] : [40, 25];
-      return (pc >= lim[0] ? 'strong' : pc >= lim[1] ? 'watch' : 'critical') + low;
-    }
-    var n = x.rn + x.sn || 1,
-      good = (x.rn * 60 + x.sn * 40) / n,
-      mid = (x.rn * 45 + x.sn * 25) / n;
-    return (pc >= good ? 'strong' : pc >= mid ? 'watch' : 'critical') + low;
+      low = enough(x) ? '' : ' low',
+      n = x.rn + x.sn || 1,
+      // Limits « strong » and « to watch » of the phase (consolidated: weighted by the rallies of each phase).
+      good = phaseKey === 'receive' ? 60 : phaseKey === 'serve' ? 40 : (x.rn * 60 + x.sn * 40) / n,
+      mid = phaseKey === 'receive' ? 45 : phaseKey === 'serve' ? 25 : (x.rn * 45 + x.sn * 25) / n;
+    // A negative differential is always red; otherwise green, yellow (upper half of the « to watch » band), orange.
+    if (x.diff < 0 || pc < mid) return 'critical' + low;
+    return (pc >= good ? 'strong' : pc >= (good + mid) / 2 ? 'good' : 'watch') + low;
   }
   // The bars start from a centre line (0): to the right when the differential is positive, to the left when it is
   // negative. Every graph shares the same scale (max = the largest absolute differential, 3 at least).

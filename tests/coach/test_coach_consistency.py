@@ -27,7 +27,7 @@ def test_rotation_side_out_and_break_point_counts_match_their_percentages(browse
     page, errors = open_coach(browser, {"width": 1180, "height": 820})
     page.locator('[data-coach-tab="rotations"]').click()
     for rotation in ("p1", "p2", "p3", "p4", "p5", "p6"):
-        page.locator(f'[data-rotation="{rotation}"]').click()
+        page.locator(f'.rotation-tabs [data-rotation="{rotation}"]').click()
         cards = page.locator(".rotation-kpis > *")
         for index, unit in ((0, "réceptions"), (1, "services")):
             text = cards.nth(index).inner_text()
