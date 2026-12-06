@@ -148,12 +148,7 @@
    "rgb(114, 128, 147)",
    "3px"
   ],
-  "pill": [
-   "rgb(114, 128, 147)",
-   "rgba(0, 0, 0, 0)",
-   "rgb(114, 128, 147)",
-   "1px"
-  ],
+  "pill": null,
   "k1": {
    "cls": "pc-tile pc-tile-k1 focus-attack status-neutral curve-neutral",
    "size": [
@@ -463,12 +458,7 @@
    "rgb(114, 128, 147)",
    "3px"
   ],
-  "pill": [
-   "rgb(114, 128, 147)",
-   "rgba(0, 0, 0, 0)",
-   "rgb(114, 128, 147)",
-   "1px"
-  ],
+  "pill": null,
   "k1": {
    "cls": "pc-tile pc-tile-k1 focus-attack status-neutral curve-neutral",
    "size": [
@@ -754,12 +744,7 @@
    "rgb(114, 128, 147)",
    "3px"
   ],
-  "pill": [
-   "rgb(114, 128, 147)",
-   "rgba(0, 0, 0, 0)",
-   "rgb(114, 128, 147)",
-   "1px"
-  ],
+  "pill": null,
   "k1": {
    "cls": "pc-tile pc-tile-k1 focus-attack status-neutral curve-neutral",
    "size": [
@@ -1069,12 +1054,7 @@
    "rgb(114, 128, 147)",
    "3px"
   ],
-  "pill": [
-   "rgb(114, 128, 147)",
-   "rgba(0, 0, 0, 0)",
-   "rgb(114, 128, 147)",
-   "1px"
-  ],
+  "pill": null,
   "k1": {
    "cls": "pc-tile pc-tile-k1 focus-attack status-neutral curve-neutral",
    "size": [

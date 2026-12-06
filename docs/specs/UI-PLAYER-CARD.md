@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` |
 | Status | Current |
-| Version | 1.11 |
+| Version | 1.12 |
 | Applies to | VolleyLive v1.28.0, build 246 and later |
 | Last review | 2026-12-06 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer`: model, catalogue, tiers), `js/shared-player-ui.js` (`VolleyPlayerUI`: role vocabulary, chip, card, counter strip, indicator tile, table, attack panels), `js/shared-score-gap.js` (`VolleyScoreGap`), `css/player-card.css` (role palette, blocks), `js/coach-sheet.js`, `js/coach-sheet-tabs.js` and `css/coach-sheet.css` (the player sheet), `settings.js` (tiers setting). Baseline measured on v1.28.0 build 226 (inventory `docs/VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). |
@@ -147,10 +147,10 @@ These specs change in the same commit as the code that implements this spec (REA
 |---|---|---|
 | `UI-PLAYER-CARD-33` | `VolleyPlayerUI.card(player, stats, {variant})` has three variants: `tile` (capture), `compact` (LIVE COURT) and `header` (player sheet). | Inventory C3, C4, K1 |
 | `UI-PLAYER-CARD-34` | The `compact` card is 230 × 169 px from 1133 px of width and 183 × 169 px below (a fixed width and a reserved height, so that the six cards are identical); it shows the role chip before the number, the name in small (12 px, up to two lines in a reserved height, never cut), the status border, the trend arrow (42 × 42 px), the counter strip and, on one line in small, the other K1 indicators of the position (`VolleyPlayer.tiers`, without the indicator of EFF). Changed in 1.6 and 1.7 (product owner): no alert strip, no zone badge (the zone stays in `data-position`). | UI-COACH-LIVE-03, -04; product decisions of 2026-12-06 |
-| `UI-PLAYER-CARD-35` | The `header` card is 279 × 294 px (at least 250 × 294 px in portrait); it shows identity, status pill, an alert zone of 48 px always reserved, and the counter strip. | UI-COACH-LIVE-09, -16 |
+| `UI-PLAYER-CARD-35` | The `header` card is 279 × 272 px (at least 250 × 272 px in portrait); it shows the role chip before the number, the name (18 px), an alert zone of 48 px always reserved (the indicator name, without its value), and the counter strip; no zone, no status pill (product decision of 2026-12-06). | UI-COACH-LIVE-09, -16 |
 | `UI-PLAYER-CARD-36` | The `tile` is at least 83 × 78 px on a 390 px wide phone, with number at least 29 px, role at least 12 px and name at least 11 px (9 px today). | Inventory K1 |
 | `UI-PLAYER-CARD-37` | A card never overflows: it drops the zone label, the role label and the alert text before it reduces the number and the name; all cards of one family have the same size. | UI-COACH-LIVE-16 |
-| `UI-PLAYER-CARD-38` | The border and the status pill take the status colour; « Bon » is green only with 5 or more actions of the main skill. On the `compact` card, a problem is shown without text: the indicator it is about (`causeMetric` of the model: the indicator of the alert, else the main indicator) is written in the status colour (orange, red), in the counter strip (EFF) or in the line of indicators; the `header` card keeps its alert zone. | UI-COACH-LIVE-16; product decision of 2026-12-06 |
+| `UI-PLAYER-CARD-38` | The border (and the alert zone of the `header` card) take the status colour; « Bon » is green only with 5 or more actions of the main skill. On the `compact` card, a problem is shown without text: the indicator it is about (`causeMetric` of the model: the indicator of the alert, else the main indicator) is written in the status colour (orange, red), in the counter strip (EFF) or in the line of indicators; the `header` card keeps its alert zone. | UI-COACH-LIVE-16; product decision of 2026-12-06 |
 | `UI-PLAYER-CARD-39` | A card that opens the sheet is one button labelled « Ouvrir Player Focus pour {name} », opened by Enter and Space, with a visible focus ring. | UI-COACH-LIVE-12; SYS-DESIGN-04 |
 
 ### 4.6 Counter strip
@@ -268,7 +268,7 @@ UI-COACH-COMPARE (4.3 there): `attackEfficiency`, `receptionQuality`, `defenceQu
 | `UI-PLAYER-CARD-99` | Section K2 is titled « K2 · Indicateurs complémentaires », is shown under K1 and is not folded; it is not rendered when it holds no indicator. | Decision D9 |
 | `UI-PLAYER-CARD-100` | Section K3 is titled « K3 · Détail » and is folded by default behind a button « Afficher le détail (n) » (n = number of indicators) that becomes « Masquer le détail »; the button is at least 44 px high, carries `aria-expanded`, and the fold state is not stored. | Progressive disclosure |
 | `UI-PLAYER-CARD-101` | The three sections are visually distinct (title bar, tile size of 4.7, accent for K1) and the tier is also written in the title, never given by colour alone. | SYS-DESIGN-08 |
-| `UI-PLAYER-CARD-102` | The status pill, the alert zone and the counter strip of the header are outside the tiers and always visible. | UI-COACH-LIVE-16 |
+| `UI-PLAYER-CARD-102` | The alert zone and the counter strip of the header are outside the tiers and always visible. | UI-COACH-LIVE-16 |
 | `UI-PLAYER-CARD-103` | An indicator not offered for the position (marked « — » in the position matrix of UI-COACH-COMPARE, for example attack for a libero) is not shown in K1 or K2; when the player has recorded actions of that skill, it appears in K3: « N/A » in grey with its raw counts when DOM-THRESHOLDS has no rule for the position, coloured by its rule when it has one (a middle blocker who receives, `mbWhenReceiving`). The model exposes `offered` (in the tiers) and `evaluated` (offered or ruled). | DOM-THRESHOLDS-11, DOM-THRESHOLDS reception rule |
 | `UI-PLAYER-CARD-104` | When an alert of the header concerns an indicator of K3, K3 unfolds by itself and the indicator is highlighted; the fold button stays usable. | UI-COACH-LIVE-04 |
 | `UI-PLAYER-CARD-105` | The order of the indicators inside a tier is the order of the default table below, then the moved indicators in catalogue order. | Predictability |
@@ -640,3 +640,4 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | 1.9 | 2026-12-06 | « Attaque sous pression »: bar in three segments with their percentage inside, in the colours of the theme, and the chip « Efficacité » in the volleyball format (`-154`, product owner). |
 | 1.10 | 2026-12-06 | « Attaque par zone »: no view buttons; each zone shows one bar of three segments, green points, blue in play, red faults, as wide as their counts (`-153`); `-160` retired. |
 | 1.11 | 2026-12-06 | « Attaque »: the chip « Efficacité » as high as the bar (`-154`); no list of the 5 latest attacks (`-151`, `-157` retired). |
+| 1.12 | 2026-12-06 | `header` card: role chip before the number, smaller name, no « Zone n », no status pill, the alert without its percentage (`-35`, `-38`, `-102`). |

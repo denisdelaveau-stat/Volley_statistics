@@ -706,7 +706,6 @@ window.VolleyI18nMessages.en = {
   'coach.live.perfNA': 'Not evaluated for this position',
   'coach.live.blockSub': '{n} blocks · {sets} sets',
   'coach.live.blockSubOne': '1 block · {sets} sets',
-  'coach.live.sampleInsufficient': 'insufficient data',
   'coach.live.errorWarning': 'errors',
   'coach.live.thresholdNote':
     'Good / Watch / Difficulty thresholds are configurable — default values to be validated with the coach.',
@@ -725,7 +724,7 @@ window.VolleyI18nMessages.en = {
   'coach.live.statusGood': 'Good',
   'coach.live.errorStreak': '{n} errors in a row',
   'coach.live.settingErrors': '{n} setting errors',
-  'coach.live.attackEff': 'Attack efficiency {eff}%',
+  'coach.live.attackEff': 'Attack efficiency',
   'coach.live.coachViewUpper': 'COACH VIEW',
   'coach.live.playerUpper': 'PLAYER',
   'coach.live.openFocus': 'Open Player Focus for {name}',

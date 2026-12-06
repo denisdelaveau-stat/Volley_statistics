@@ -782,8 +782,7 @@
     if (options.variant === 'header') {
       if (options.empty || !s)
         return (
-          '<article class="focus-player-card pc-card pc-card-header status-neutral"><strong class="metric-na">NA</strong><b class="metric-na">NA</b>' +
-          '<span class="live-role empty-role">NA</span><div class="focus-status metric-na">NA</div>' +
+          '<article class="focus-player-card pc-card pc-card-header status-neutral"><div class="focus-card-id"><span class="live-role empty-role">NA</span><strong class="metric-na">NA</strong></div><b class="metric-na">NA</b>' +
           '<div class="focus-alert focus-alert-empty" aria-hidden="true"></div>' +
           counterStrip(null, { size: 'header' }) +
           '</article>'
@@ -793,19 +792,15 @@
         s.shownStatus +
         '"><span class="focus-trend">' +
         trendMark(s.trend) +
-        '</span><strong>#' +
-        number +
-        '</strong><b>' +
-        name +
-        '</b><div>' +
+        // The role chip before the number, the name a little smaller; no zone and no status pill (product owner,
+        // 2026-12-06): the border gives the status, the alert zone the problem.
+        '</span><div class="focus-card-id">' +
         roleTag(player.position) +
-        ' <span>' +
-        esc(t('player.zone', { zone: options.zone || 'NA' })) +
-        '</span></div><div class="focus-status"' +
-        (s.shownStatus !== s.status ? ' title="' + esc(t('coach.live.sampleInsufficient')) + '"' : '') +
-        '>' +
-        esc(statusLabel(s.status)) +
-        '</div>' +
+        '<strong>#' +
+        number +
+        '</strong></div><b>' +
+        name +
+        '</b>' +
         // The alert zone keeps its place even without an alert: every card has the same size (-35, REQ6).
         (options.alert
           ? '<div class="focus-alert">⚠ <span>' + esc(options.alert) + '</span></div>'

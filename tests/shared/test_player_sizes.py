@@ -61,9 +61,9 @@ def test_cards_and_sheet_sizes_on_the_ipads(browser):
         assert court["small"] == [], (name, court["small"])
         page.locator('[data-live-player="15"]').click()
         page.locator("[data-sheet-k3]").click()
-        # « header » card: 279 × 294 in landscape, at least 250 × 294 (-35).
+        # « header » card: 279 × 272 in landscape, at least 250 × 272 (-35).
         w, h = box(page, ".focus-player-card")
-        assert w >= 250 and h >= 294, (name, w, h)
+        assert w >= 250 and h >= 272, (name, w, h)
         for tab in page.locator("[data-sheet-tab]").evaluate_all("x => x.map(e => e.dataset.sheetTab)"):
             page.locator(f'[data-sheet-tab="{tab}"]').click()
             page.wait_for_timeout(80)

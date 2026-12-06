@@ -710,7 +710,6 @@ window.VolleyI18nMessages.fr = {
   'coach.live.perfNA': 'Non évalué pour ce poste',
   'coach.live.blockSub': '{n} blocs · {sets} sets',
   'coach.live.blockSubOne': '1 bloc · {sets} sets',
-  'coach.live.sampleInsufficient': 'données insuffisantes',
   'coach.live.errorWarning': 'fautes',
   'coach.live.thresholdNote':
     'Seuils Bon / À surveiller / Difficulté configurables — valeurs par défaut à valider avec le coach.',
@@ -729,7 +728,7 @@ window.VolleyI18nMessages.fr = {
   'coach.live.statusGood': 'Bon',
   'coach.live.errorStreak': '{n} erreurs d’affilée',
   'coach.live.settingErrors': '{n} erreurs de passe',
-  'coach.live.attackEff': 'Efficacité attaque {eff}%',
+  'coach.live.attackEff': 'Efficacité attaque',
   'coach.live.coachViewUpper': 'VUE COACH',
   'coach.live.playerUpper': 'JOUEUR',
   'coach.live.openFocus': 'Ouvrir Player Focus pour {name}',
