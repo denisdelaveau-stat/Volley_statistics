@@ -153,18 +153,48 @@
     }
     return list;
   }
+  // Consolidated view: one list over every rally of the rotation (reception and service added up).
+  function consolidatedList(a, b) {
+    return a.map(function (x, k) {
+      var y = b[k],
+        won = x.won + y.won,
+        total = x.total + y.total;
+      return {
+        key: x.key,
+        label: x.label,
+        total: total,
+        won: won,
+        diff: won - (total - won),
+        rn: x.total,
+        sn: y.total,
+      };
+    });
+  }
+  // Colour code = the general criteria of the page (status()): reception rallies follow the side-out limits (60 / 45),
+  // service rallies the break point limits (40 / 25), the consolidated view the limits of both weighted by the rallies of
+  // each phase. Under 3 rallies the bar is neutral and dotted.
+  function rallyStatus(x, phaseKey) {
+    if (!enough(x)) return 'low';
+    var pc = (x.won * 100) / x.total;
+    if (phaseKey === 'receive' || phaseKey === 'serve') {
+      var s = status(phaseKey === 'receive' ? 'so' : 'bp', pc, x.total);
+      return s === 'strong' ? 'strong' : s === 'watch' ? 'watch' : 'critical';
+    }
+    var n = x.rn + x.sn || 1,
+      good = (x.rn * 60 + x.sn * 40) / n,
+      mid = (x.rn * 45 + x.sn * 25) / n;
+    return pc >= good ? 'strong' : pc >= mid ? 'watch' : 'critical';
+  }
   // The bars start from a centre line (0): to the right when the differential is positive, to the left when it is
-  // negative. Both graphs share the same scale (max = the largest absolute differential, 3 at least).
-  function chartBlock(list, phaseKey, max) {
-    var ranked = list.filter(enough).sort(function (a, b) {
-        return b.diff - a.diff || b.total - a.total;
-      }),
-      best = ranked[0],
-      worst = ranked[ranked.length - 1];
+  // negative. Every graph shares the same scale (max = the largest absolute differential, 3 at least).
+  function chartBlock(list, phaseKey, max, wide) {
     return (
-      '<div class="rotation-half"><h3 class="rotation-phase">' +
-      esc(t(phaseKey === 'receive' ? 'coach.phaseReceive' : 'coach.phaseServe')) +
-      '</h3>' +
+      '<div class="rotation-half">' +
+      (phaseKey === 'all'
+        ? ''
+        : '<h3 class="rotation-phase">' +
+          esc(t(phaseKey === 'receive' ? 'coach.phaseReceive' : 'coach.phaseServe')) +
+          '</h3>') +
       list
         .map(function (x) {
           var width = x.diff ? Math.max(2, (Math.abs(x.diff) / max) * 50) : 0,
@@ -172,9 +202,7 @@
           return (
             '<div class="rotation-bar ' +
             (x.key === C.rotation ? 'active ' : '') +
-            (!enough(x) ? 'low ' : x.diff < 0 ? 'watch ' : '') +
-            (best && best !== worst && x === best ? 'best ' : '') +
-            (worst && best !== worst && x === worst ? 'worst' : '') +
+            rallyStatus(x, phaseKey) +
             '"><span>' +
             x.label +
             '</span><div class="rotation-track"><div class="rotation-fill" style="left:' +
@@ -188,6 +216,7 @@
             x.won +
             '/' +
             x.total +
+            (wide ? ' ' + esc(t('coach.ralliesWord')) : '') +
             '</small></div>'
           );
         })
@@ -222,6 +251,7 @@
           })
         )
       );
+    var detail = C.rotationView === 'detail';
     // Attack is split: after a reception (side-out) and after our serve (break point).
     var attackKpi = function (title, v, d) {
       return kpi(
@@ -311,17 +341,40 @@
       auditClass('rotation') +
       '"' +
       auditAttr('rotation') +
-      '><h2>' +
+      '><div class="rotation-chart-head"><h2>' +
       esc(t('coach.rotationCompare')) +
-      '</h2>' +
+      '</h2><div class="coach-period" aria-label="' +
+      esc(t('coach.rotationCompare')) +
+      '">' +
+      [
+        ['consolidated', t('coach.viewConsolidated')],
+        ['detail', t('coach.viewDetail')],
+      ]
+        .map(function (x) {
+          return (
+            '<button type="button" data-rotation-view="' +
+            x[0] +
+            '" class="' +
+            ((detail ? 'detail' : 'consolidated') === x[0] ? 'active' : '') +
+            '">' +
+            esc(x[1]) +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div></div>' +
       (demoOnly() ? auditBadge('ROTATIONS DE DÉMONSTRATION') : '') +
       '<p class="coach-subtitle">' +
       esc(t('coach.diffSub')) +
       '</p>' +
-      '<div class="rotation-pair">' +
-      chartBlock(lists[0], 'receive', scale) +
-      chartBlock(lists[1], 'serve', scale) +
-      '</div>' +
+      (detail
+        ? '<div class="rotation-pair">' +
+          chartBlock(lists[0], 'receive', scale) +
+          chartBlock(lists[1], 'serve', scale) +
+          '</div>'
+        : '<div class="rotation-single">' +
+          chartBlock(consolidatedList(lists[0], lists[1]), 'all', scale, true) +
+          '</div>') +
       '<p class="coach-note">' +
       esc(t('coach.diffNote')) +
       '</p></section>';

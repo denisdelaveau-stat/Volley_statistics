@@ -14,6 +14,7 @@
     period: 'set',
     phase: 'all',
     rotation: null,
+    rotationView: 'consolidated', // « Comparaison des rotations »: consolidated (default) or detail
     playerScope: 'court',
     role: 'all',
     player: null,
