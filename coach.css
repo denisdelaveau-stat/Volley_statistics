@@ -2655,7 +2655,7 @@ html[data-tone='light'] .focus-legend .neutral {
 /* Rotations: the screen is shared between the court (left) and the four indicators (right, two by two). */
 .rotations-split {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin: 0 0 10px;
 }
@@ -2677,9 +2677,6 @@ html[data-tone='light'] .focus-legend .neutral {
 /* Weak sample (under 3): outlined with dots, no special colour (bars, indicator cards). */
 .rotation-bar.low .rotation-track {
   border: 2px dotted var(--cv-muted, #9cc2dd);
-}
-.rotation-bar.low .rotation-fill {
-  background: #62b9e6;
 }
 .coach-kpi.low-sample {
   border-style: dotted;
@@ -2888,4 +2885,30 @@ html[data-tone='light'] .focus-legend .neutral {
 }
 .rotations-split .coach-kpi.critical .status {
   background: var(--coach-red);
+}
+/* Rotations: title and selectors on a single line (iPad portrait 820 px and landscape). */
+.rotations-head {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+}
+.rotations-head .coach-title {
+  flex: none;
+  font-size: 22px;
+  white-space: nowrap;
+}
+.rotations-head .rotations-bar {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  gap: 6px;
+}
+.rotations-head .rotation-tabs button {
+  font-size: 12px;
+  padding: 0 2px;
+}
+.rotations-head .coach-period button {
+  padding: 7px 6px;
+  font-size: 10px;
+  letter-spacing: -0.01em;
 }
