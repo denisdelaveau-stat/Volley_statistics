@@ -1,6 +1,8 @@
 """Page « Rotations » of the Coach View (product owner, 2026-12-06): no top bar, the title and the three selectors on
 one line, the court and five indicator cards sharing the screen, the comparison in two modes with diverging bars, and
 the overview table of the indicators of every rotation."""
+import re
+
 from test_coach_consistency import open_coach
 
 
@@ -128,14 +130,14 @@ def test_overview_table_switches_between_percentages_and_numbers(browser):
     assert table.locator("[data-matrix-view].active").inner_text() == "%"
     big = table.locator(".rm-cell b").all_inner_texts()
     assert all(x == "—" or x.endswith("%") for x in big), big
-    assert table.locator(".rm-cell small").count() == 0  # percentages only, no counts under them
+    assert table.locator(".rm-cell small").count() == 0  # percentages only (the attempts are in the numbers view)
     table.locator('[data-matrix-view="numbers"]').click()
     page.wait_for_timeout(100)
     assert table.locator("[data-matrix-view].active").inner_text() == "Nombres"
     big = table.locator(".rm-cell b").all_inner_texts()
     # Side-out / break point / reception: n/d; attack: kills / errors; the percentage moves under the figure.
     assert all(x == "—" or "/" in x for x in big), big
-    assert any("K/" in x and x.endswith("E") for x in big), big
+    assert any(re.fullmatch(r"\d+K/\d+E/\d+", x) for x in big), big
     # Only numbers in this mode: no percentage and no second line in the cells.
     assert not any("%" in x for x in big) and table.locator(".rm-cell small").count() == 0
     assert table.locator("tr.selected").count() == 1  # the selection and the phase selector stay
