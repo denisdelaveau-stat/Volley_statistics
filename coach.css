@@ -2663,7 +2663,7 @@ html[data-tone='light'] .focus-legend .neutral {
   margin: 0;
 }
 .rotations-split .rotation-kpis {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   grid-template-rows: repeat(2, minmax(0, 1fr));
   margin: 0;
 }
@@ -2693,7 +2693,7 @@ html[data-tone='light'] .focus-legend .neutral {
 .rotation-matrix table {
   width: 100%;
   border-collapse: separate;
-  border-spacing: 4px;
+  border-spacing: 0 4px;
   table-layout: fixed;
 }
 .rotation-matrix thead th {
@@ -2702,8 +2702,10 @@ html[data-tone='light'] .focus-legend .neutral {
   font-weight: 800;
   text-align: center;
 }
+/* Narrow first column (rotation label). */
+.rotation-matrix thead th:first-child,
 .rotation-matrix tbody th {
-  width: 52px;
+  width: 40px;
 }
 .rotation-matrix th button {
   width: 100%;
@@ -2792,8 +2794,11 @@ html[data-tone='light'] .focus-legend .neutral {
   margin: 4px 0 2px;
   font-size: 30px;
 }
-.rotations-split .rotation-kpis .coach-kpi:last-child {
+.rotations-split .rotation-kpis .coach-kpi {
   grid-column: span 2;
+}
+.rotations-split .rotation-kpis .coach-kpi:nth-child(-n + 2) {
+  grid-column: span 3; /* Side-out and Break point on the first line, the three others below */
 }
 .rotations-split > .coach-court-card {
   display: flex;
@@ -2911,4 +2916,17 @@ html[data-tone='light'] .focus-legend .neutral {
   padding: 7px 6px;
   font-size: 10px;
   letter-spacing: -0.01em;
+}
+/* The whole row of the selected rotation is highlighted. */
+.rotation-matrix tr.selected {
+  background: rgba(17, 217, 246, 0.32);
+}
+.rotation-matrix tr.selected > :first-child {
+  border-radius: 10px 0 0 10px;
+}
+.rotation-matrix tr.selected > :last-child {
+  border-radius: 0 10px 10px 0;
+}
+.rotation-matrix th button {
+  padding: 0;
 }
