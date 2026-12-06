@@ -414,9 +414,6 @@
   color: var(--cv-ink, #061b30);
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.58);
 }
-.coach-player-dot small {
-  font-weight: 700;
-}
 .coach-two {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-bottom: 12px;
@@ -2633,13 +2630,9 @@ html[data-tone='light'] .focus-legend .neutral {
   align-items: flex-end;
   gap: 6px;
 }
-/* Rotations: no top bar; the title sits under the tab bar with period and phase side by side on the same line. */
+/* Rotations: no top bar; the title sits under the tab bar, then P1-P6, period and phase on one line. */
 .coach-page-rotations .coach-top {
   display: none;
-}
-.rotations-head {
-  align-items: center;
-  flex-wrap: wrap;
 }
 .rotations-head .coach-title {
   font-size: 30px;
@@ -2647,14 +2640,39 @@ html[data-tone='light'] .focus-legend .neutral {
 .rotations-head .coach-subtitle {
   font-size: 14px;
 }
-.rotations-head .coach-heading-controls {
-  flex-direction: row;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+.rotations-bar {
+  display: flex;
+  align-items: center;
   gap: 8px;
+  margin: 0 0 10px;
 }
-.rotations-head .coach-period button {
-  padding: 7px 9px;
+.rotations-bar .rotation-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+.rotations-bar .rotation-tabs button {
+  min-width: 0;
+  padding: 0 4px;
+}
+.rotations-bar .coach-period {
+  flex: none;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--cv-line, #126a9b);
+  border-radius: 12px;
+}
+.rotations-bar .coach-period button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 0;
+  padding: 7px 8px;
+  font-size: 11px;
+}
+.rotations-bar .coach-period button + button {
+  border-left: 1px solid var(--cv-line, #126a9b);
 }
 /* The « REPLAY · MATCH » status pill is no longer shown in the top bar (product owner, 2026-12-06). */
 .coach-top .coach-live {

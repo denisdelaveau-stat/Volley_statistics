@@ -7,7 +7,6 @@
   var C = P.C,
     esc = P.esc,
     pct = P.pct,
-    rotationTo = P.rotationTo,
     currentState = P.currentState,
     selectedRallies = P.selectedRallies,
     metrics = P.metrics,
@@ -19,7 +18,6 @@
     auditClass = P.auditClass,
     auditAttr = P.auditAttr,
     kpi = P.kpi,
-    courtHTML = P.courtHTML,
     sharedHeading = P.sharedHeading,
     content = P.content;
   function rotationMetrics(rallies) {
@@ -67,17 +65,13 @@
         rows.filter(function (x) {
           return x.key === C.rotation;
         })[0] || rows[0],
-      // Displayed line-up of the selected rotation, libero included (P1 only when the phase filter is reception).
-      rot = window.VolleyRotation.onCourt(m, rotationTo(m, C.rotation, +m.currentSet || 1), {
-        serving: C.phase === 'receive' ? 'B' : 'A',
-      }),
       best = rows.slice().sort(function (a, b) {
         return b.diff - a.diff || b.total - a.total;
       })[0],
       watch = rows.slice().sort(function (a, b) {
         return a.diff - b.diff || b.total - a.total;
       })[0];
-    // Period and phase are two compact segmented controls stacked on the right of the title.
+    // Rotation tabs, period and phase are three compact segmented controls on one line under the title.
     var phase = [
       ['all', t('coach.phaseAll')],
       ['receive', t('coach.phaseReceive')],
@@ -98,15 +92,11 @@
     var h = sharedHeading(
       t('coach.rotationsTitle'),
       t('coach.rotationsSub', { set: m.currentSet || 1 }),
-      '<div class="coach-heading-controls">' +
-        periodButtons() +
-        '<div class="coach-period" aria-label="Phase">' +
-        phase +
-        '</div></div>',
+      '',
       'rotations-head'
     );
     h +=
-      '<div class="rotation-tabs" aria-label="Rotation">' +
+      '<div class="rotations-bar"><div class="rotation-tabs" aria-label="Rotation">' +
       rows
         .map(function (x) {
           return (
@@ -126,8 +116,11 @@
           );
         })
         .join('') +
-      '</div>';
-    h += courtHTML(rot, 'Rotation ' + C.rotation.slice(1));
+      '</div>' +
+      periodButtons() +
+      '<div class="coach-period" aria-label="Phase">' +
+      phase +
+      '</div></div>';
     h +=
       '<section class="coach-grid rotation-kpis">' +
       kpi(
