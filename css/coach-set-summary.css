@@ -853,3 +853,14 @@ html[data-tone='light'] .ss-moment select {
     animation: none !important;
   }
 }
+/* Same heading layout as the other pages: no brand in the top bar, the title and the moment selector on one line. */
+.ss-top .coach-brand {
+  display: none;
+}
+.ss-view .rotations-head .ss-moment select {
+  flex: 0 1 280px;
+  min-height: 36px;
+}
+.ss-top .ss-pill {
+  justify-self: end;
+}

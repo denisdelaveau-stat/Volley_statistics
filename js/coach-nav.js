@@ -62,9 +62,13 @@
       '</button>'
     );
   }
-  // The Rotations page has no top bar: the tab bar comes first and the page title follows it.
+  // « Vue coach », « Rotations », « Joueurs » and « Rallye Matrix » have no top bar: the tab bar comes first, then the title and its
+  // selectors on one line.
   function renderBrand() {
-    P.screen.classList.toggle('coach-page-rotations', C.view === 'rotations');
+    P.screen.classList.toggle(
+      'coach-page-compact',
+      ['overview', 'rotations', 'players', 'matrix'].indexOf(C.view) >= 0
+    );
   }
   function renderNav() {
     var nav = P.screen.querySelector('.coach-nav');

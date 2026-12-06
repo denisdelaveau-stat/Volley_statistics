@@ -684,7 +684,6 @@ window.VolleyI18nMessages.en = {
   'coach.resPoint': 'winner',
   'coach.resError': 'error',
   'coach.resNeutral': 'continues',
-  'coach.compareMode': 'Comparison mode',
   'coach.noPlayerMatch': 'No player matches the active filters.',
   'coach.shownOne': '{n} shown',
   'coach.shownMany': '{n} shown',

@@ -688,7 +688,6 @@ window.VolleyI18nMessages.fr = {
   'coach.resPoint': 'gagnante',
   'coach.resError': 'erreur',
   'coach.resNeutral': 'continue',
-  'coach.compareMode': 'Mode de comparaison',
   'coach.noPlayerMatch': 'Aucun joueur ne correspond aux filtres actifs.',
   'coach.shownOne': '{n} affiché',
   'coach.shownMany': '{n} affichés',

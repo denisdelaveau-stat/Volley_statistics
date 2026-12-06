@@ -63,7 +63,7 @@
         text: t('coach.errorsBreakdown', { a: by.attack, s: by.service, r: by.reception, o: by.other }),
       };
     })();
-    var h = sharedHeading(t('coach.overviewTitle'), t('coach.overviewSub'), periodButtons());
+    var h = sharedHeading(t('coach.overviewTitle'), t('coach.overviewSub'), periodButtons(), 'rotations-head');
     h +=
       '<section class="coach-grid coach-kpis essential">' +
       kpi(

@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-PLAYERS` |
 | Status | Current |
-| Version | 1.3 |
+| Version | 1.4 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-05 |
 | Source of truth | `js/coach-players.js` (`renderPlayers`, `playerStats`, `summaryCards`, `contributionBars`), `coach.js` (player selection, « Voir le détail joueur ») |
@@ -27,7 +27,7 @@ The « Joueurs » tab ranks our players by their observed contribution and summa
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-PLAYERS-01` | The tab shows « Performance joueurs » and « Contributions observées · delta = points − erreurs », the period buttons, a scope filter « SUR LE TERRAIN » / « TOUS » and a role filter « TOUS », OH, MB, OPP, S, L. | Product |
+| `UI-COACH-PLAYERS-01` | The tab shows « Performance joueurs » and « Contributions observées · delta = points − erreurs » and, on the same line, the period control (compact, like « Rotations ») with no top bar above the tab bar, a scope filter « SUR LE TERRAIN » / « TOUS » and a role filter « TOUS », OH, MB, OPP, S, L. | Product |
 | `UI-COACH-PLAYERS-02` | The table ranks the filtered players by delta, then points, then jersey number (rank, chip and player, position, delta) with the count shown (« n affichés ») and the note « Classement explicable : le delta correspond uniquement aux points enregistrés moins les erreurs enregistrées. ». Points, errors and delta come from the player model for the period of the page (`VolleyPlayer.stats`, DOM-STATS-11); the table is the shared table, preset « ranking » (UI-PLAYER-CARD-49, -52). | DOM-STATS; UI-PLAYER-CARD |
 | `UI-COACH-PLAYERS-03` | Retired by UI-PLAYER-CARD (step 4, `-71`, `-82`): a row (44 px at least) opens the player sheet by click, Enter or Space; ‹ › of the sheet follow the rows in their order; there is no summary panel. | UI-PLAYER-CARD |
 | `UI-COACH-PLAYERS-04` | Retired by UI-PLAYER-CARD (step 4): « Voir le détail joueur » is replaced by the row itself. | UI-PLAYER-CARD |
@@ -70,3 +70,4 @@ name. Texts: `coach.*` keys.
 | 1.1 | 2026-11-29 | « Part & efficacité › » for attackers (UI-COACH-PLAYERS-06, UI-COACH-OPP). |
 | 1.2 | 2026-12-05 | UI-PLAYER-CARD step 4: a row opens the player sheet; summary, « Voir le détail joueur », « Part & efficacité › » and the unreachable `renderDetail` retired (`-03`, `-04`, `-06`). |
 | 1.3 | 2026-12-05 | Ranking from the player model, ties by points then jersey, shared table « ranking » (`-02`, UI-PLAYER-CARD step 7a). |
+| 1.4 | 2026-12-06 | Same heading layout as « Rotations »: no top bar, title and compact period control on one line; the decorative selector and the data-origin banner removed (`-01`, UI-COACH 1.10). |

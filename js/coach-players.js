@@ -60,14 +60,7 @@
   }
   function renderPlayers() {
     var list = allPlayerStats();
-    var h =
-      sharedHeading(
-        t('coach.playersTitle'),
-        t('coach.playersSub'),
-        '<select class="coach-select" aria-label="' +
-          esc(t('coach.compareMode')) +
-          '"><option>Contributions</option></select>'
-      ) + periodButtons();
+    var h = sharedHeading(t('coach.playersTitle'), t('coach.playersSub'), periodButtons(), 'rotations-head');
     h +=
       '<div class="coach-filter-row" aria-label="' +
       esc(t('coach.presence')) +
