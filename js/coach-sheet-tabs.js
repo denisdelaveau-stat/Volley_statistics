@@ -19,7 +19,6 @@
   C.sheetTab = null;
   C.sheetCursor = null;
   C.sheetRotation = null;
-  C.sheetZoneMode = 'points'; // view of « Où il marque »: points, errors or in play
   var ATTACKERS = ['opp', 'oh', 'mb'];
   // Legend of the chart (the player's impact, -142) and of the matrix row under it (UI-COACH-MATRIX-04).
   var CURVE_KEY = {
@@ -525,10 +524,7 @@
             )
           : '') +
         '</div><div class="sheet-panels">' +
-        U.attackZones([{ player: p, zones: s.zones, reason: s.reasons.zones }], {
-          select: true,
-          mode: C.sheetZoneMode,
-        }) +
+        U.attackZones([{ player: p, zones: s.zones, reason: s.reasons.zones }]) +
         U.attackPressure([{ player: p, pressure: s.pressure }]) +
         '</div>' +
         lastAttacks(m);
@@ -643,14 +639,6 @@
       render();
       var again = content.querySelector('[data-sheet-tab="' + C.sheetTab + '"]');
       if (again) again.focus();
-      return;
-    }
-    var zoneMode = event.target.closest('[data-zones-mode]');
-    if (zoneMode) {
-      C.sheetZoneMode = zoneMode.dataset.zonesMode;
-      render();
-      var modeButton = content.querySelector('[data-zones-mode="' + C.sheetZoneMode + '"]');
-      if (modeButton) modeButton.focus();
       return;
     }
     var step = event.target.closest('[data-sheet-cursor]');

@@ -289,23 +289,19 @@ def test_attack_tab_values_rotations_and_panels(browser):
     assert attempts[3] == attempts[5] == attempts[6] == 0
     total = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 11, {kind: 'match'}).attack.attempts")
     assert sum(attempts.values()) + model["unknown"] == total
-    # Three buttons « Scores » / « Error » / « Continue » (product owner, 2026-12-06), « Scores » by default.
-    buttons = zones.locator("[data-zones-mode]")
-    assert buttons.all_inner_texts() == ["✓ Scores", "✕ Error", "○ Continue"]
-    assert zones.locator('[data-zones-mode="points"]').get_attribute("aria-pressed") == "true"
-    assert all(h >= 44 for h in buttons.evaluate_all("x => x.map(e => e.getBoundingClientRect().height)"))
-    assert zones.locator('.pc-zone[data-zone="4"] b').inner_text() == f"✓ {model['z4']['kills']}"
-    for mode, mark, count in (
-        ("errors", "✕", lambda x: x["errors"] + x["blocked"]),
-        ("inPlay", "○", lambda x: x["inPlay"]),
-    ):
-        page.locator(f'#sheetTabPanel [data-zones-mode="{mode}"]').click()
-        zones = page.locator("#sheetTabPanel .pc-zones")
-        assert zones.locator(f'[data-zones-mode="{mode}"]').get_attribute("aria-pressed") == "true"
-        assert zones.locator('.pc-zone[data-zone="2"] b').inner_text() == f"{mark} {count(model['z2'])}"
-        assert zones.locator(f".pc-zone-court.mode-{mode}").count() == 1
+    # Each zone holds all its information (product owner, 2026-12-06): one bar of three segments, green points, blue
+    # in play, red faults (errors and blocked), each as wide as its count written inside; no view buttons.
+    assert zones.locator("[data-zones-mode]").count() == 0
+    for z in (1, 2, 4):
+        x = model["z" + str(z)]
+        if not x["attempts"]:
+            continue
+        cell = zones.locator(f'.pc-zone[data-zone="{z}"]')
+        counts = {"point": x["kills"], "inplay": x["inPlay"], "fault": x["errors"] + x["blocked"]}
+        segs = cell.locator(".pc-zone-bar i").evaluate_all("x => x.map(e => [e.className, e.textContent, e.style.flexGrow])")
+        assert segs == [[k, str(v), str(v)] for k, v in counts.items() if v], (z, segs)
+        assert cell.locator("small").inner_text().startswith(f"{x['attempts']} att.")
     # The zones the rule never gives for an OPP (3, 5, 6) are greyed and empty; a zone without attack shows nothing.
-    page.locator('#sheetTabPanel [data-zones-mode="points"]').click()
     for z in (3, 5, 6):
         cell = page.locator(f'#sheetTabPanel .pc-zone[data-zone="{z}"]')
         assert "off" in cell.get_attribute("class") and cell.inner_text().strip() == str(z), z
