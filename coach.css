@@ -407,10 +407,10 @@
 }
 .coach-player-dot .name {
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   margin-top: 5px;
+  font-size: 11px;
+  line-height: 1.1;
+  overflow-wrap: anywhere; /* the whole name is shown, on two lines if needed */
   color: var(--cv-ink, #061b30);
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.58);
 }
@@ -563,7 +563,7 @@
 }
 .rotation-bar {
   display: grid;
-  grid-template-columns: 36px 1fr 50px;
+  grid-template-columns: 36px 1fr 38px 92px;
   align-items: center;
   gap: 9px;
   margin: 9px 0;
@@ -590,29 +590,6 @@
 }
 .rotation-bar.active {
   color: var(--coach-cyan);
-}
-.rotation-summary {
-  grid-template-columns: repeat(2, 1fr);
-  margin-top: 10px;
-}
-.rotation-award {
-  min-height: 90px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  border-width: 2px;
-}
-.rotation-award .big {
-  font-size: 36px;
-  font-weight: 950;
-  color: var(--coach-cyan);
-}
-.rotation-award.watch {
-  border-color: var(--cv-watch, #d9a400);
-  background: var(--cv-watch-surface, linear-gradient(130deg, rgba(100, 77, 0, 0.48), rgba(46, 40, 22, 0.65)));
-}
-.rotation-award.watch .big {
-  color: var(--coach-yellow);
 }
 .coach-filter-row {
   display: flex;
@@ -1140,7 +1117,6 @@
   }
   .coach-two,
   .coach-actions,
-  .rotation-summary,
   .player-mini-two {
     grid-template-columns: 1fr;
   }
@@ -1220,9 +1196,7 @@
   .coach-court {
     min-height: 0;
   }
-  .coach-player-dot .name {
-    font-size: 10px;
-  }
+
   .player-detail-cta {
     font-size: 17px;
     min-height: 82px;
@@ -2697,4 +2671,17 @@ html[data-tone='light'] .focus-legend .neutral {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-auto-rows: 1fr;
   margin: 0;
+}
+/* « Comparaison des rotations »: the best rotation in green, the weakest in red. */
+.rotation-bar.best .rotation-fill {
+  background: var(--cv-good, #22d39a);
+}
+.rotation-bar.worst .rotation-fill {
+  background: var(--cv-bad, #ef4b50);
+}
+.rotation-bar small {
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
 }

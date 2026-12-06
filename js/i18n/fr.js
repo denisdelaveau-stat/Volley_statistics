@@ -660,7 +660,6 @@ window.VolleyI18nMessages.fr = {
   'coach.descriptiveSignal': 'Signal descriptif',
   'coach.observedOn': 'Données observées sur {n} actions',
   'coach.reference': 'Référence {n}',
-  'coach.rotationsSub': 'Set {set} · contexte tactique',
   'coach.differential': 'différentiel',
   'coach.receptionsCount': '{n} réceptions',
   'coach.ralliesWord': 'rallyes',
