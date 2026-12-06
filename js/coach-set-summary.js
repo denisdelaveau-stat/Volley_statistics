@@ -522,8 +522,9 @@
       esc(setOver ? t('summary.pill') : atTimeout ? t('summary.atTimeoutPill') : t('summary.timeoutPill')) +
       '</span></div>';
     // 2. Title
+    // The title and, on the same line, the moment selector (same heading layout as the other pages).
     h +=
-      '<h1 class="coach-title" tabindex="-1">' +
+      '<div class="coach-heading-row rotations-head"><div><h1 class="coach-title" tabindex="-1">' +
       esc(t('summary.title')) +
       '<span class="dot">.</span></h1><p class="coach-subtitle">' +
       esc(
@@ -533,7 +534,7 @@
             ? t('summary.atTimeoutSubtitle', { set: m.setNo, n: m.rallyCount, score: moment.a + '–' + moment.b })
             : t(lastOfMatch ? 'summary.subtitleLast' : 'summary.subtitle', { n: m.rallyCount, next: next })
       ) +
-      '</p>';
+      '</p></div>';
     // 3. Moment selector (drop-down, chronological); on the set in progress, the timeout buttons
     h +=
       '<label class="ss-moment"><span>' +
@@ -552,7 +553,7 @@
           );
         })
         .join('') +
-      '</select></label>';
+      '</select></label></div>';
     if (timeout) h += timeoutBar(m);
     // 4. Score banner
     var to = m.timeouts

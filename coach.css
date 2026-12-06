@@ -2601,7 +2601,7 @@ html[data-tone='light'] .focus-legend .neutral {
   gap: 6px;
 }
 /* Rotations: no top bar; the title sits under the tab bar, then P1-P6, period and phase on one line. */
-.coach-page-rotations .coach-top {
+.coach-page-compact .coach-top {
   display: none;
 }
 .rotations-head .coach-title {
@@ -3049,5 +3049,14 @@ html[data-tone='light'] .focus-legend .neutral {
   }
   .coach-kpis.essential > .coach-kpi:nth-child(-n + 5) .value {
     font-size: clamp(24px, 3.4vw, 34px);
+  }
+}
+/* Narrow screens: the heading of a section and its selectors wrap instead of overflowing. */
+@media (max-width: 700px) {
+  .rotation-chart-head {
+    flex-wrap: wrap;
+  }
+  .rotation-head-controls {
+    flex-wrap: wrap;
   }
 }

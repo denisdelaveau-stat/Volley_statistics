@@ -465,7 +465,9 @@
     content.innerHTML =
       P.sharedHeading(
         esc(t('matrix.title')),
-        esc(t('matrix.subtitle', { set: m.setNo, n: m.visible.length, total: m.total }))
+        esc(t('matrix.subtitle', { set: m.setNo, n: m.visible.length, total: m.total })),
+        '',
+        'rotations-head'
       ) +
       controls(m) +
       legend() +

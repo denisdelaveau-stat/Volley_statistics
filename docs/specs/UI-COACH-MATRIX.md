@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-MATRIX` |
 | Status | Current |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-01 |
 | Source of truth | `js/coach-matrix.js` (`renderMatrix`, `matrixModel`), `css/coach-matrix.css`, `coach.js` (controls), `js/coach-nav.js` (tab), `js/coach-home.js` (card) |
@@ -38,7 +38,7 @@ Reference rendering (validated): [Nuit](../img/coach/rallye_matrix_night.png),
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-MATRIX-01` | A « Rallye Matrix » tab (after « Joueurs ») and home card open the page when a match is loaded; no tab without a match. | REQ5 |
+| `UI-COACH-MATRIX-01` | A « Rallye Matrix » tab (after « Joueurs ») and home card open the page when a match is loaded; no tab without a match. The page has no top bar and its title is compact (same heading layout as « Rotations »). | REQ5 |
 | `UI-COACH-MATRIX-02` | One row per player of the team roster: role bubble with the jersey number in the role colour (shared palette), role (S, OH, MB, OPP, L) and, next to them, the number of touches on the visible rallies; no name. The label is a button that opens the player sheet (UI-PLAYER-CARD-72); ‹ › of the sheet follow the rows. | REQ5; SYS-DESIGN-02; UI-PLAYER-CARD |
 | `UI-COACH-MATRIX-03` | One column per visible rally: the rotation of the rally (setter zone, « P1 » to « P6 »), then the score after it (no rally number: it is in the cell titles) on two lines (ours above, so every column keeps the width of a cell and the spacing stays constant), a green underline when we won it, red when lost. | REQ5 |
 | `UI-COACH-MATRIX-04` | A cell is a plain square in a vivid colour, without symbol, and takes the first state that applies: green the player scored; red the player made a fault; blue the player touched the ball; grey the player was on court without touching it (discreet, `-13`); no colour (outline only) the player was not on court. A cell of a player on court has a band in a darker shade of its colour (every theme): at the top for the front row (zones 2, 3, 4), at the bottom for the back row (zones 1, 5, 6), from the line-up of the rally, libero applied. When the team touched the ball more than once in the rally, its first three touches are numbered « 1 », « 2 », « 3 » in the cells of the players who made them (« 1·3 » for a player with two); when the same player has two touches in a row among them (impossible, a capture error), no order is shown for that rally. A legend names the five states, the two bands and the numbers; each cell has a title « Rallye n : état ». | REQ5 (user decisions: colour only, pastel; row bands; touch order) |
@@ -96,3 +96,4 @@ and the spectator `spectator.order*`, `spectator.visibleRallies`, `spectator.who
 |---|---|---|
 | 1.0 | 2026-12-01 | First version (change request REQ5, `TO_DO/VolleyLive_Change_Requests.md`): plain pastel squares, no symbol, no player name; on court without touching: light grey; not on court: no colour; vivid cell colours with a darker row band. |
 | 1.1 | 2026-12-01 | Validated on the iPad: colour review (`-13`), reference images and the font-independent baseline `tests/visual_baselines/rallye_matrix_v1.json`. |
+| 1.2 | 2026-12-06 | Heading layout of the other Coach View pages: no top bar, compact title (`-01`). |
