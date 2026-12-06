@@ -2993,3 +2993,11 @@ html[data-tone='light'] .focus-legend .neutral {
 .rotation-matrix tbody tr + tr {
   margin-top: -4px;
 }
+/* The selector bar of the title line is as high as the selectors inside the page (28 px). */
+.rotations-head .rotation-tabs button,
+.rotations-head .coach-period button {
+  min-height: 28px;
+  height: 28px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
