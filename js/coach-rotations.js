@@ -192,11 +192,18 @@
   function chartBlock(list, phaseKey, max, wide) {
     return (
       '<div class="rotation-half">' +
-      (phaseKey === 'all'
-        ? ''
-        : '<h3 class="rotation-phase">' +
-          esc(t(phaseKey === 'receive' ? 'coach.phaseReceive' : 'coach.phaseServe')) +
-          '</h3>') +
+      // Every mode has its heading above the section, so the layout stays the same when the mode changes.
+      '<h3 class="rotation-phase">' +
+      esc(
+        t(
+          phaseKey === 'all'
+            ? 'coach.viewConsolidated'
+            : phaseKey === 'receive'
+              ? 'coach.phaseReceive'
+              : 'coach.phaseServe'
+        )
+      ) +
+      '</h3>' +
       list
         .map(function (x) {
           var width = x.diff ? Math.max(2, (Math.abs(x.diff) / max) * 50) : 0,
@@ -366,9 +373,6 @@
         .join('') +
       '</div></div>' +
       (demoOnly() ? auditBadge('ROTATIONS DE DÉMONSTRATION') : '') +
-      '<p class="coach-subtitle">' +
-      esc(t('coach.diffSub')) +
-      '</p>' +
       (detail
         ? '<div class="rotation-pair">' +
           chartBlock(lists[0], 'receive', scale) +
