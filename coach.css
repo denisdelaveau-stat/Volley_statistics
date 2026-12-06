@@ -1524,29 +1524,6 @@
   align-items: center;
   justify-items: center;
 }
-.live-court-grid::before {
-  content: '';
-  position: absolute;
-  left: -3%;
-  right: -3%;
-  top: 50%;
-  border-top: 2px dashed var(--live-cyan);
-}
-.live-court-grid::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 33.2%,
-    var(--live-cyan) 33.2% 33.4%,
-    transparent 33.4% 66.5%,
-    var(--live-cyan) 66.5% 66.7%,
-    transparent 66.7%
-  );
-  opacity: 0.65;
-  z-index: -1;
-}
 .live-player-card {
   position: relative;
   width: min(78%, 230px);
@@ -2655,4 +2632,31 @@ html[data-tone='light'] .focus-legend .neutral {
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
+}
+/* Rotations: no top bar; the title sits under the tab bar with period and phase side by side on the same line. */
+.coach-page-rotations .coach-top {
+  display: none;
+}
+.rotations-head {
+  align-items: center;
+  flex-wrap: wrap;
+}
+.rotations-head .coach-title {
+  font-size: 30px;
+}
+.rotations-head .coach-subtitle {
+  font-size: 14px;
+}
+.rotations-head .coach-heading-controls {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.rotations-head .coach-period button {
+  padding: 7px 9px;
+}
+/* The « REPLAY · MATCH » status pill is no longer shown in the top bar (product owner, 2026-12-06). */
+.coach-top .coach-live {
+  display: none;
 }

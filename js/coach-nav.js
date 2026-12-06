@@ -62,9 +62,14 @@
       '</button>'
     );
   }
+  // The Rotations page has no top bar: the tab bar comes first and the page title follows it.
+  function renderBrand() {
+    P.screen.classList.toggle('coach-page-rotations', C.view === 'rotations');
+  }
   function renderNav() {
     var nav = P.screen.querySelector('.coach-nav');
     if (!nav) return;
+    renderBrand();
     var active = activeTab(),
       h =
         '<button type="button" data-coach-tab="home" role="tab" class="home-tab' +

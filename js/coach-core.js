@@ -581,9 +581,11 @@
       '</div></div></section>'
     );
   }
-  function sharedHeading(title, sub, select) {
+  function sharedHeading(title, sub, select, rowClass) {
     return (
-      '<div class="coach-heading-row"><div><h1 class="coach-title" tabindex="-1">' +
+      '<div class="coach-heading-row' +
+      (rowClass ? ' ' + rowClass : '') +
+      '"><div><h1 class="coach-title" tabindex="-1">' +
       title +
       '<span class="dot">.</span></h1>' +
       (sub ? '<p class="coach-subtitle">' + sub + '</p>' : '') +
