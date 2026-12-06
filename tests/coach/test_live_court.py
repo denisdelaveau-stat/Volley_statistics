@@ -220,7 +220,7 @@ def test_player_focus_continue_colour_by_skill(browser):
 
 
 def test_player_card_status_colours_and_sample(browser):
-    """REQ6: the player card, its status pill and its alert zone take the status colour (orange « À surveiller », red
+    """REQ6: the player card and its alert zone take the status colour (orange « À surveiller », red
     « Difficulté », drawn without color-mix()); the attack status uses the NAIA limits of the position; « Bon » is
     green only with 5 or more actions of the main skill, grey below."""
     fixture = copy.deepcopy(V2_FIXTURE)
@@ -235,20 +235,20 @@ def test_player_card_status_colours_and_sample(browser):
     assert name[0] < name[1] * 1.5 and name[2] == "nowrap", name
     assert "status-difficulty" in card.get_attribute("class")
     red = page.locator(".player-focus-view").evaluate("e => getComputedStyle(e).getPropertyValue('--live-bad').trim()")
-    pill = page.locator(".focus-status")
-    assert pill.inner_text() == "Difficulty"  # English module (UI_LANGUAGE)
+    # Role chip before the number; no zone, no status pill, an alert without percentage.
+    assert page.locator(".focus-status").count() == 0 and "Zone" not in card.inner_text()
+    ident = card.locator(".focus-card-id").evaluate("e => [...e.children].map(c => c.className + ':' + c.textContent)")
+    assert ident[0].startswith("live-role") and ident[1] == ":#15", ident
+    assert card.locator(".focus-alert").inner_text().strip().endswith("Attack efficiency")
     to_rgb = "c => { const s = document.createElement('span'); s.style.color = c; document.body.appendChild(s); const v = getComputedStyle(s).color; s.remove(); return v; }"
-    assert pill.evaluate("e => getComputedStyle(e).color") == page.evaluate(to_rgb, red)
-    for zone in (".focus-status", ".focus-alert"):
-        layer = page.locator(zone).evaluate("e => [getComputedStyle(e, '::before').backgroundColor, getComputedStyle(e, '::before').opacity]")
-        assert layer[0] == page.evaluate(to_rgb, red) and 0 < float(layer[1]) < 1, (zone, layer)
+    layer = page.locator(".focus-alert").evaluate("e => [getComputedStyle(e, '::before').backgroundColor, getComputedStyle(e, '::before').opacity]")
+    assert layer[0] == page.evaluate(to_rgb, red) and 0 < float(layer[1]) < 1, layer
     assert not errors
     page.close()
     # A player with « Bon » on fewer than 5 actions of his main skill stays grey: Louca #14 on the reference match,
     # 3 attacks, all kills.
     page, errors = _open_with_raw(browser, V1_REFERENCE)
     page.locator('[data-live-player="14"]').click()
-    assert page.locator(".focus-status").inner_text() == "Good"
     assert "status-neutral" in page.locator(".focus-player-card").get_attribute("class")
     assert not errors
     page.close()

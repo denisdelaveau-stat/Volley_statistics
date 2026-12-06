@@ -695,3 +695,20 @@ button.pc-chip:focus-visible {
 .pc-tile-k2 .focus-last-five {
   min-height: 20px;
 }
+
+/* Card at the head of the player sheet (product owner, 2026-12-06): the role chip before the number, the name a
+   little smaller, no zone and no status pill. */
+.focus-card-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 56px;
+}
+.focus-card-id strong {
+  font-size: 26px;
+  line-height: 1.1;
+}
+.focus-player-card.pc-card-header > b {
+  margin: 6px 0 10px;
+  font-size: 18px;
+}
