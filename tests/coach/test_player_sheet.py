@@ -320,7 +320,13 @@ def test_attack_tab_values_rotations_and_panels(browser):
         n = pressure[key]["n"]
         if n:
             assert f"n = {n}" in row.inner_text()
-            assert row.locator(".pc-pressure-bar i").count() == 3
+            # One segment per outcome present, its percentage inside; the chip « Efficiency » in volleyball format.
+            outcomes = [pressure[key][k] for k in ("point", "inPlay", "faultOrBlocked")]
+            assert row.locator(".pc-pressure-bar i").count() == sum(1 for v in outcomes if v)
+            eff = pressure[key]["netEfficiency"]
+            if n >= 3:
+                expected = ("−" if eff < 0 else "") + ("%.2f" % (round(abs(eff)) / 100)).lstrip("0")
+                assert row.locator(".pc-pressure-eff b").inner_text() == expected
         else:
             assert row.locator(".pc-pressure-bar").count() == 0 and "n =" not in row.inner_text()
     # A middle blocker: no zone rule for his position.

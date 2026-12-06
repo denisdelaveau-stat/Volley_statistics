@@ -532,6 +532,7 @@ window.VolleyI18nMessages.fr = {
   'player.roleLong.OPP': 'Pointu',
   'player.roleLong.L': 'Libero',
   'player.zone': 'Zone {zone}',
+  'player.attack.efficiency': 'Efficacité',
   'player.metricShort.attackEfficiency': 'ATT',
   'player.metricShort.receptionQuality': 'REC',
   'player.metricShort.defenceQuality': 'DEF',

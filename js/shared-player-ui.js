@@ -583,46 +583,54 @@
     return panel('pc-zones', t('player.attack.zonesPanel'), t('player.attack.zonesInferred'), body);
   }
   // « Attaque sous pression » (-154): the side-out attacks after a good reception (Point, 2) and after a difficult one
-  // (Continue 1, Erreur 0); one bar per group in three outcomes, Point / Balle jouée / Faute ou contre, with n and the
-  // net efficiency; a group under 3 attacks has the red « ! » and no efficiency; a group without attack shows nothing.
+  // (Continue 1, Erreur 0). Each group: its label and « n = », then one bar in three segments with their percentage
+  // written inside — Point (accent colour of the theme), Balle jouée (the accent, lighter), Faute ou contre (hatched) —
+  // and the chip « Efficacité » with the net efficiency in the volleyball format (« .11 », « −.11 »). A group under 3
+  // attacks has the red « ! » and no efficiency; a group without attack shows nothing (product owner, 2026-12-06).
+  function hittingText(v) {
+    if (v == null) return '–';
+    var r = Math.round(Math.abs(v)) / 100,
+      txt = r >= 1 ? r.toFixed(2) : r.toFixed(2).replace(/^0/, '');
+    return (v < 0 ? '−' : '') + txt;
+  }
   function pressureRow(key, x) {
     x = x || {};
     var n = x.n || 0,
-      part = function (v) {
-        return n ? ((v * 100) / n).toFixed(1) : 0;
-      },
       title = t('player.attack.pressureTitleRow', {
         point: x.point || 0,
         o: x.inPlay || 0,
         x: x.faultOrBlocked || 0,
         n: n,
-      });
+      }),
+      segment = function (cls, v) {
+        var pct = n ? Math.round((v * 100) / n) : 0;
+        return v
+          ? '<i class="' + cls + '" style="flex:' + v + ' 1 0"><span>' + (pct >= 12 ? pct + '%' : '') + '</span></i>'
+          : '';
+      };
     return (
       '<div class="pc-pressure-row" data-pressure="' +
       key +
-      '"><span class="pc-pressure-label">' +
+      '"><p class="pc-pressure-head"><span class="pc-pressure-label">' +
       esc(t('player.attack.pressure.' + key)) +
       '</span>' +
+      (n ? '<small>n = ' + n + (n < 3 ? ' ' + sampleMark({ sample: 'low' }) : '') + '</small>' : '') +
+      '</p>' +
       (n
-        ? '<div class="pc-pressure-bar" role="img" aria-label="' +
+        ? '<div class="pc-pressure-line"><div class="pc-pressure-bar" role="img" aria-label="' +
           esc(title) +
           '" title="' +
           esc(title) +
-          '"><i class="point" style="width:' +
-          part(x.point || 0) +
-          '%"></i><i class="inplay" style="width:' +
-          part(x.inPlay || 0) +
-          '%"></i><i class="fault" style="width:' +
-          part(x.faultOrBlocked || 0) +
-          '%"></i></div><small>n = ' +
-          n +
-          (n < 3 ? ' ' + sampleMark({ sample: 'low' }) : '') +
-          '</small><b class="pc-pressure-eff">' +
-          (n < 3 || x.netEfficiency == null
-            ? ''
-            : (x.netEfficiency > 0 ? '+' : '') + Math.round(x.netEfficiency) + ' %') +
-          '</b>'
-        : '<span></span><span></span><span></span>') +
+          '">' +
+          segment('point', x.point || 0) +
+          segment('inplay', x.inPlay || 0) +
+          segment('fault', x.faultOrBlocked || 0) +
+          '</div><span class="pc-pressure-eff"><small>' +
+          esc(t('player.attack.efficiency')) +
+          '</small><b>' +
+          (n < 3 ? '–' : hittingText(x.netEfficiency)) +
+          '</b></span></div>'
+        : '') +
       '</div>'
     );
   }

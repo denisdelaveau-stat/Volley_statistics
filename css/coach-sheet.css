@@ -653,67 +653,131 @@ path.sg-end {
   background: transparent;
 }
 
-/* « Attaque sous pression » (-154): one bar per reception group, three outcomes in neutral tones, the faults hatched. */
+/* « Attaque sous pression » (-154, product owner 2026-12-06): one bar in three segments with their percentage inside,
+   in the colours of the theme — Point the accent, Balle jouée the accent lighter, Faute ou contre hatched — and the
+   chip « Efficacité ». The lighter shade is a layer with opacity (not color-mix(), which Safari on the iPad did not
+   render everywhere). */
 .pc-pressure-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto 56px;
-  align-items: center;
+  margin-bottom: 10px;
+}
+.pc-pressure-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 10px;
-  min-height: 44px;
+  margin: 0 0 4px;
 }
 .pc-pressure-label {
-  min-width: 0;
   font-size: 13px;
   font-weight: 800;
 }
-.pc-pressure-row small {
+.pc-pressure-head small {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   color: var(--cv-muted, #9cc2dd);
   font-size: 12px;
   font-weight: 700;
-  white-space: nowrap;
 }
-.pc-pressure-eff {
-  font-size: 16px;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+.pc-pressure-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
 }
 .pc-pressure-bar {
   display: flex;
-  height: 16px;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
   overflow: hidden;
-  border: 1px solid var(--cv-line, #245b80);
-  border-radius: 4px;
+  border-radius: 6px;
+  background: var(--cv-bg, #06152c);
 }
-.pc-pressure-bar i,
-.pc-pressure-legend i {
-  display: block;
+.pc-pressure-bar i {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  isolation: isolate;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 900;
 }
-.pc-pressure-bar .point,
+.pc-pressure-bar i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.pc-pressure-bar .point::before,
 .pc-pressure-legend .point {
-  background: #d9e3ec;
+  background: var(--cv-accent, #11d9f6);
+}
+.pc-pressure-bar .point {
+  color: var(--cv-ink, #07172e);
+}
+.pc-pressure-bar .inplay::before {
+  background: var(--cv-accent, #11d9f6);
+  opacity: 0.5;
+}
+.pc-pressure-legend .inplay {
+  position: relative;
+  isolation: isolate;
+}
+.pc-pressure-legend .inplay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--cv-accent, #11d9f6);
+  opacity: 0.5;
 }
 .pc-pressure-bar .inplay,
-.pc-pressure-legend .inplay {
-  background: #7d8c9b;
+.pc-pressure-bar .fault {
+  color: var(--cv-text, #f5f9ff);
 }
-.pc-pressure-bar .fault,
+.pc-pressure-bar .fault::before,
 .pc-pressure-legend .fault {
-  background: repeating-linear-gradient(135deg, #2c3946 0 4px, #55636f 4px 8px);
+  background: repeating-linear-gradient(135deg, var(--cv-surface, #0b2747) 0 5px, var(--cv-line, #1b4a6b) 5px 10px);
+}
+.pc-pressure-bar span {
+  overflow: hidden;
+  white-space: nowrap;
+}
+.pc-pressure-eff {
+  display: grid;
+  justify-items: center;
+  flex: 0 0 auto;
+  min-width: 76px;
+  padding: 3px 10px;
+  border: 1px solid var(--cv-text, #f5f9ff);
+  border-radius: 8px;
+  line-height: 1.15;
+}
+.pc-pressure-eff small {
+  color: var(--cv-text, #f5f9ff);
+  font-size: 12px;
+  font-weight: 700;
+}
+.pc-pressure-eff b {
+  font-size: 18px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
 }
 .pc-pressure-legend {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   color: var(--cv-muted, #9cc2dd);
   font-size: 12px;
   font-weight: 700;
 }
 .pc-pressure-legend i {
+  display: block;
   width: 14px;
   height: 12px;
   border-radius: 2px;
