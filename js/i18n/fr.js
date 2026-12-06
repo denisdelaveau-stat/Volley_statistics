@@ -470,6 +470,7 @@ window.VolleyI18nMessages.fr = {
   'coach.loadJsonUpper': 'CHARGER JSON',
   'coach.team': 'Équipe',
   'coach.pageRotations': 'Rotations',
+  'coach.rotationMatrix': 'Vue globale des rotations',
   'coach.opponent': 'Adversaire',
   'coach.watch': 'À surveiller',
   'coach.strength': 'Point fort',
