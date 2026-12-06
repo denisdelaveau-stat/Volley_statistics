@@ -469,6 +469,8 @@ window.VolleyI18nMessages.en = {
   'coach.team': 'Team',
   'coach.pageRotations': 'Rotations',
   'coach.rotationMatrix': 'Rotations overview',
+  'coach.matrixLegend':
+    'Side-out, Break point, Reception +: successes / attempts. Attack: points / attempts that went on (continue) / errors.',
   'coach.viewPercent': '%',
   'coach.viewNumbers': 'Numbers',
   'coach.viewConsolidated': 'Consolidated',
@@ -515,6 +517,8 @@ window.VolleyI18nMessages.en = {
   'coach.kpiReceptionPlus': 'Reception +',
   'coach.kpiServe': 'Serve',
   'coach.kpiBlock': 'Block',
+  'coach.kpiErrors': 'Direct errors',
+  'coach.errorsBreakdown': 'Att. {a} · Serve {s} · Rec. {r} · Other {o}',
   'coach.kpiAttack': 'Attack',
   'coach.kpiReception': 'Reception',
   'coach.zeroReception': '0 receptions',

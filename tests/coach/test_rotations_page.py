@@ -41,7 +41,7 @@ def test_court_and_five_indicators_share_the_screen_with_status_colours(browser)
     assert top[0] == top[1] and top[2] == top[3] == top[4] and top[2] > top[0], top
     assert abs(court["height"] - page.locator(".rotation-kpis").bounding_box()["height"]) < 2
     # A weak sample (under 3) is dotted; the figure of a strong / watch / critical indicator takes its colour.
-    colours = {"strong": "rgb(25, 237, 186)", "watch": "rgb(255, 176, 102)", "critical": "rgb(255, 107, 107)"}
+    colours = {"strong": "rgb(25, 237, 186)", "watch": "rgb(255, 140, 43)", "critical": "rgb(255, 107, 107)"}
     seen = set()
     for rotation in ("p1", "p2", "p3", "p4", "p5", "p6"):
         page.locator(f'.rotation-tabs [data-rotation="{rotation}"]').click()
@@ -135,9 +135,10 @@ def test_overview_table_switches_between_percentages_and_numbers(browser):
     page.wait_for_timeout(100)
     assert table.locator("[data-matrix-view].active").inner_text() == "Nombres"
     big = table.locator(".rm-cell b").all_inner_texts()
-    # Side-out / break point / reception: n/d; attack: points / continuing attempts / errors (2P/5T/0E).
+    # Side-out / break point / reception: n/d; attack: points / continuing attempts / errors (2/5/0), explained by a legend under the table.
     assert all(x == "—" or "/" in x for x in big), big
-    assert any(re.fullmatch(r"\d+P/\d+T/\d+E", x) for x in big), big
+    assert any(re.fullmatch(r"\d+/\d+/\d+", x) for x in big), big
+    assert "points / tentatives" in table.locator(".coach-note").inner_text()
     # Only numbers in this mode: no percentage and no second line in the cells.
     assert not any("%" in x for x in big) and table.locator(".rm-cell small").count() == 0
     assert table.locator("tr.selected").count() == 1  # the selection and the phase selector stay

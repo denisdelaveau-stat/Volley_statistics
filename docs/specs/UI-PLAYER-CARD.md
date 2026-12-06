@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` |
 | Status | Current |
-| Version | 1.12 |
+| Version | 1.13 |
 | Applies to | VolleyLive v1.28.0, build 246 and later |
 | Last review | 2026-12-06 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer`: model, catalogue, tiers), `js/shared-player-ui.js` (`VolleyPlayerUI`: role vocabulary, chip, card, counter strip, indicator tile, table, attack panels), `js/shared-score-gap.js` (`VolleyScoreGap`), `css/player-card.css` (role palette, blocks), `js/coach-sheet.js`, `js/coach-sheet-tabs.js` and `css/coach-sheet.css` (the player sheet), `settings.js` (tiers setting). Baseline measured on v1.28.0 build 226 (inventory `docs/VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). |
@@ -215,7 +215,7 @@ An indicator is one figure of the catalogue of 4.14 (attack efficiency, receptio
 | `UI-PLAYER-CARD-71` | A row of « Joueurs » opens the sheet on its K1 section; the summary panel is retired (4.12). | UI-COACH-PLAYERS; decision D3 |
 | `UI-PLAYER-CARD-72` | The player label of a Rallye Matrix row opens the sheet at « Impact »; the cell pop-up offers « Ouvrir la fiche ». | UI-COACH-MATRIX-02, -11 |
 | `UI-PLAYER-CARD-73` | A row of the Synthèse « Joueurs » table opens the sheet at « Match ». | Inventory M1 |
-| `UI-PLAYER-CARD-74` | A chip of « Organisation actuelle » (Vue coach, Équipe) opens the sheet on its K1 section. | Inventory M1 |
+| `UI-PLAYER-CARD-74` | A chip of « Organisation actuelle » (Vue coach, Rotations) opens the sheet on its K1 section. | Inventory M1 |
 | `UI-PLAYER-CARD-75` | A player named in Alertes (« #6 pour #11 ») is a link that opens the sheet at « Match ». | UI-COACH-INSIGHTS |
 | `UI-PLAYER-CARD-76` | Retired in 0.5: the home card « Part & efficacité » is removed (2.2); the tab « Attaque » is reached from the sheet only. | UI-COACH-HOME-05; decision D2 |
 | `UI-PLAYER-CARD-77` | The reports dialog chooses a player and exports; it does not navigate. | UI-REPORTS-GENERATION-23 |
@@ -495,7 +495,7 @@ Baseline = measured on v1.28.0 build 226 on the test match; target = this spec.
 | « Joueurs » | row | sheet | K1 |
 | Rallye Matrix | row label; pop-up link | sheet | Impact |
 | Synthèse | « Joueurs » row | sheet | Match |
-| Vue coach, Équipe | court chip | sheet | K1 |
+| Vue coach, Rotations | court chip | sheet | K1 |
 | Alertes | player link | sheet | Match |
 
 ### 7.4 Migration map
@@ -641,3 +641,4 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | 1.10 | 2026-12-06 | « Attaque par zone »: no view buttons; each zone shows one bar of three segments, green points, blue in play, red faults, as wide as their counts (`-153`); `-160` retired. |
 | 1.11 | 2026-12-06 | « Attaque »: the chip « Efficacité » as high as the bar (`-154`); no list of the 5 latest attacks (`-151`, `-157` retired). |
 | 1.12 | 2026-12-06 | `header` card: role chip before the number, smaller name, no « Zone n », no status pill, the alert without its percentage (`-35`, `-38`, `-102`). « Attaque par zone »: only the counts in the coloured segments, which fill the cell; no zone numbers (`-153`). |
+| 1.13 | 2026-12-06 | The page « Équipe » is « Rotations »: the chips of its court open the sheet (`-74`, UI-COACH-ROTATIONS 2.0). |

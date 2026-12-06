@@ -11,7 +11,8 @@
   --coach-text: #f5f9ff;
   --coach-muted: #a8c5e5;
   --coach-yellow: #ffc31a;
-  --coach-orange: #ffb066;
+  --coach-yellow-vivid: #ffe11a;
+  --coach-orange: #ff8c2b;
   --coach-green: #19edba;
   --coach-red: #ff6b6b;
   --coach-ink: #031a36;
@@ -2840,7 +2841,7 @@ html[data-tone='light'] .focus-legend .neutral {
   background: var(--coach-green);
 }
 .rotation-bar.good .rotation-fill {
-  background: var(--coach-yellow);
+  background: var(--coach-yellow-vivid);
 }
 .rotation-bar.watch .rotation-fill {
   background: var(--coach-orange);
@@ -2968,7 +2969,7 @@ html[data-tone='light'] .focus-legend .neutral {
 }
 /* Overview table: fourth colour, yellow (upper half of the « to watch » band). */
 .rm-cell.good {
-  --rm: var(--coach-yellow);
+  --rm: var(--coach-yellow-vivid);
   color: #3a2c00;
 }
 .rm-cell.good::before {
@@ -3033,4 +3034,20 @@ html[data-tone='light'] .focus-legend .neutral {
 }
 .rm-cell b {
   font-size: 18px;
+}
+/* « Vue coach »: the five essential indicators on the first line (side-out, break point, attack efficiency, reception,
+   service), the direct errors and the block on the second. Narrow screens keep the 2 / 1 column layouts. */
+@media (min-width: 701px) {
+  .coach-grid.coach-kpis.essential {
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
+  .coach-kpis.essential > .coach-kpi {
+    grid-column: span 2;
+  }
+  .coach-kpis.essential > .coach-kpi:nth-child(n + 6) {
+    grid-column: span 5;
+  }
+  .coach-kpis.essential > .coach-kpi:nth-child(-n + 5) .value {
+    font-size: clamp(24px, 3.4vw, 34px);
+  }
 }
