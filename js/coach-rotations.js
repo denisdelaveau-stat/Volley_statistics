@@ -102,7 +102,8 @@
         periodButtons() +
         '<div class="coach-period" aria-label="Phase">' +
         phase +
-        '</div></div>'
+        '</div></div>',
+      'rotations-head'
     );
     h +=
       '<div class="rotation-tabs" aria-label="Rotation">' +

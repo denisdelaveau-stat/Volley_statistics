@@ -9,13 +9,11 @@
     pct = P.pct,
     pctText = P.pctText,
     currentState = P.currentState,
-    setSummary = P.setSummary,
     selectedRallies = P.selectedRallies,
     selectedEvents = P.selectedEvents,
     metrics = P.metrics,
     status = P.status,
     periodLabel = P.periodLabel,
-    scoreNow = P.scoreNow,
     periodButtons = P.periodButtons,
     footer = P.footer,
     auditBadge = P.auditBadge,
@@ -32,8 +30,6 @@
       r = selectedRallies(),
       e = selectedEvents(),
       mt = metrics(r, e),
-      sc = scoreNow(),
-      ss = setSummary(m, C.data.rallies),
       cur = currentState(m, C.data.rallies, +m.currentSet || 1),
       rot = cur.court;
     var sov = pct(mt.so.n, mt.so.d),
@@ -55,29 +51,6 @@
           ? t('coach.positiveReception')
           : t('coach.teamMomentum');
     var h = sharedHeading(t('coach.overviewTitle'), t('coach.overviewSub'), periodButtons());
-    h +=
-      '<section class="coach-score"><div class="coach-team">' +
-      esc(m.team.name || t('coach.us')) +
-      '<strong>' +
-      sc.a +
-      '</strong></div><div class="coach-dash">–</div><div class="coach-team away">' +
-      esc(m.opponent.name || t('coach.opponent')) +
-      '<strong>' +
-      sc.b +
-      '</strong></div><div class="coach-match-meta">SET ' +
-      (m.currentSet || 1) +
-      ' · SETS ' +
-      ss.a +
-      '–' +
-      ss.b +
-      '</div><div class="coach-phase' +
-      auditClass('phase') +
-      '"' +
-      auditAttr('phase') +
-      '><span class="mini-ball">◉</span>' +
-      (cur.serving === 'A' ? t('coach.ourServe') : t('coach.theirServe')) +
-      (demoOnly() ? auditBadge('DÉMO') : '') +
-      '</div></section>';
     h +=
       '<section class="coach-grid coach-kpis">' +
       kpi(
