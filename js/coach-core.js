@@ -573,9 +573,7 @@
           esc(p.number) +
           '</span><span class="name">' +
           esc(p.name || t('coach.player')) +
-          '</span><small>' +
-          esc(PUI.zone(z.slice(1))) +
-          '</small></button>'
+          '</span></button>'
         );
       }).join('') +
       '</div></div></section>'
