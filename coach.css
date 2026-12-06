@@ -2918,16 +2918,36 @@ html[data-tone='light'] .focus-legend .neutral {
   font-size: 10px;
   letter-spacing: -0.01em;
 }
-/* The whole row of the selected rotation is highlighted. */
-.rotation-matrix tr.selected {
-  background: rgba(17, 217, 246, 0.32);
-}
-.rotation-matrix tr.selected > :first-child {
-  border-radius: 10px 0 0 10px;
-}
-.rotation-matrix tr.selected > :last-child {
-  border-radius: 0 10px 10px 0;
-}
 .rotation-matrix th button {
   padding: 0;
+}
+/* The table is laid out as a grid (rows are grid lines) so that the selected rotation can be framed by a real
+   rectangle around its whole row: a border on a table row is not reliable on every browser (iPad Safari). */
+.rotation-matrix table,
+.rotation-matrix thead,
+.rotation-matrix tbody {
+  display: block;
+}
+.rotation-matrix tbody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rotation-matrix tr {
+  display: grid;
+  grid-template-columns: 40px repeat(5, minmax(0, 1fr));
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 1px;
+}
+.rotation-matrix thead tr {
+  margin-bottom: 4px;
+}
+.rotation-matrix thead th:first-child,
+.rotation-matrix tbody th {
+  width: auto;
+}
+.rotation-matrix tr.selected {
+  border-color: var(--coach-cyan);
+  background: rgba(17, 217, 246, 0.16);
 }
