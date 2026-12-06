@@ -469,6 +469,8 @@ window.VolleyI18nMessages.en = {
   'coach.team': 'Team',
   'coach.pageRotations': 'Rotations',
   'coach.rotationMatrix': 'Rotations overview',
+  'coach.viewConsolidated': 'Consolidated',
+  'coach.viewDetail': 'Detail',
   'coach.attackSO': 'Attack SO',
   'coach.attackBP': 'Attack BP',
   'coach.opponent': 'Opponent',

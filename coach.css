@@ -583,9 +583,6 @@
   border-radius: 5px;
   background: #62b9e6;
 }
-.rotation-bar.watch .rotation-fill {
-  background: var(--coach-yellow);
-}
 .rotation-bar.active {
   color: var(--coach-cyan);
 }
@@ -2658,7 +2655,7 @@ html[data-tone='light'] .focus-legend .neutral {
 /* Rotations: the screen is shared between the court (left) and the four indicators (right, two by two). */
 .rotations-split {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr);
   gap: 10px;
   margin: 0 0 10px;
 }
@@ -2666,17 +2663,11 @@ html[data-tone='light'] .focus-legend .neutral {
   margin: 0;
 }
 .rotations-split .rotation-kpis {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
   margin: 0;
 }
 /* « Comparaison des rotations »: the best rotation in green, the weakest in red. */
-.rotation-bar.best .rotation-fill {
-  background: var(--coach-green);
-}
-.rotation-bar.worst .rotation-fill {
-  background: var(--coach-red);
-}
 .rotation-bar small {
   color: var(--cv-muted, #9cc2dd);
   font-size: 12px;
@@ -2795,9 +2786,17 @@ html[data-tone='light'] .focus-legend .neutral {
   font-weight: 900;
   letter-spacing: 0.06em;
 }
-/* Five indicator cards: the last one (Réception +) takes the full width of the two columns. */
+/* Five indicator cards on two rows, as high as the court: the last one (Réception +) spans two columns. */
+.rotations-split .rotation-kpis .coach-kpi {
+  min-height: 0;
+  padding: 10px 12px;
+}
+.rotations-split .rotation-kpis .coach-kpi .value {
+  margin: 4px 0 2px;
+  font-size: 30px;
+}
 .rotations-split .rotation-kpis .coach-kpi:last-child {
-  grid-column: 1 / -1;
+  grid-column: span 2;
 }
 .rotations-split > .coach-court-card {
   display: flex;
@@ -2832,4 +2831,61 @@ html[data-tone='light'] .focus-legend .neutral {
 .rotation-fill {
   position: absolute;
   top: 0;
+}
+/* Rotation bars: colours of the general criteria (green strong, orange to watch, red critical). */
+.rotation-bar.strong .rotation-fill {
+  background: var(--coach-green);
+}
+.rotation-bar.watch .rotation-fill {
+  background: var(--coach-orange);
+}
+.rotation-bar.critical .rotation-fill {
+  background: var(--coach-red);
+}
+.rotation-chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.rotation-chart-head h2 {
+  margin: 0;
+}
+.rotation-chart-head .coach-period {
+  flex: none;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--cv-line, #126a9b);
+  border-radius: 12px;
+}
+.rotation-chart-head .coach-period button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 0;
+  padding: 7px 14px;
+}
+.rotation-chart-head .coach-period button + button {
+  border-left: 1px solid var(--cv-line, #126a9b);
+}
+/* Rotations: the big figure and the dot of an indicator card follow its colour code (green strong, orange to watch,
+   red critical); a weak sample stays neutral. Same colours as the table and the bars. */
+.rotations-split .coach-kpi.strong .value {
+  color: var(--coach-green);
+}
+.rotations-split .coach-kpi.watch .value {
+  color: var(--coach-orange);
+}
+.rotations-split .coach-kpi.critical .value {
+  color: var(--coach-red);
+}
+.rotations-split .coach-kpi.strong .status {
+  background: var(--coach-green);
+}
+.rotations-split .coach-kpi.watch .status {
+  background: var(--coach-orange);
+}
+.rotations-split .coach-kpi.critical .status {
+  background: var(--coach-red);
 }
