@@ -530,7 +530,8 @@
     var role = normalizedRole(p && p.position);
     return role ? 'role-' + role : 'role-libero';
   }
-  function courtHTML(rot, title) {
+  // bare: no card heading (« Organisation actuelle » and the rotation chip), only the court.
+  function courtHTML(rot, title, bare) {
     var m = C.data.match,
       kind = 'lineup';
     return (
@@ -538,11 +539,14 @@
       auditClass(kind) +
       '"' +
       auditAttr(kind) +
-      '><div class="coach-card-head"><h2>' +
-      esc(t('coach.currentSetup')) +
-      '</h2><span class="coach-chip">' +
-      esc(title) +
-      '</span></div>' +
+      '>' +
+      (bare
+        ? ''
+        : '<div class="coach-card-head"><h2>' +
+          esc(t('coach.currentSetup')) +
+          '</h2><span class="coach-chip">' +
+          esc(title) +
+          '</span></div>') +
       (demoOnly() ? auditBadge('POSITION DE DÉMONSTRATION') : '') +
       // Each chip opens the player sheet (UI-PLAYER-CARD-74); ‹ › of the sheet move through these six players.
       '<div class="coach-court" role="group" aria-label="' +
@@ -573,7 +577,9 @@
           esc(p.number) +
           '</span><span class="name">' +
           esc(p.name || t('coach.player')) +
-          '</span></button>'
+          '</span><small>' +
+          esc(PUI.roleShort(p.position)) +
+          '</small></button>'
         );
       }).join('') +
       '</div></div></section>'
