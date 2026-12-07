@@ -1431,12 +1431,22 @@
   overflow: hidden;
   background: var(--cv-court-bg, linear-gradient(180deg, rgba(7, 29, 55, 0.3), rgba(3, 15, 33, 0.9)));
 }
-.live-half-court::before {
+/* The court is a trapezoid drawn in two layers, so that its edge line follows the slanted sides too: a cyan trapezoid
+   (::before) and, on top of it, the same trapezoid inset by 3 px (::after) that holds the dark court background. A
+   border on a clipped rectangle would be cut off on the slanted sides. */
+.live-half-court {
+  --court-inset: 18px 3% 12px;
+}
+.live-half-court::before,
+.live-half-court::after {
   content: '';
   position: absolute;
-  inset: 18px 3% 12px;
+  inset: var(--court-inset);
   clip-path: polygon(2% 0, 98% 0, 100% 100%, 0 100%);
-  border: 3px solid var(--live-cyan);
+  background: var(--live-cyan);
+}
+.live-half-court::after {
+  clip-path: polygon(calc(2% + 3px) 3px, calc(98% - 3px) 3px, calc(100% - 3px) calc(100% - 3px), 3px calc(100% - 3px));
   background: var(--cv-court, linear-gradient(180deg, rgba(7, 45, 68, 0.82), rgba(6, 27, 53, 0.92)));
   box-shadow: inset 0 0 45px rgba(0, 191, 255, 0.1);
 }
@@ -2398,8 +2408,8 @@ html[data-tone='light'] .focus-legend .neutral {
     height: auto;
     min-height: 0;
   }
-  .live-half-court::before {
-    inset: 16px 3% 4px;
+  .live-half-court {
+    --court-inset: 16px 3% 4px;
   }
   .live-net {
     top: 6px;
@@ -3079,7 +3089,17 @@ html[data-tone='light'] .focus-legend .neutral {
   display: none;
 }
 .live-court-view .live-insight-header.live-header-tabs {
-  grid-template-columns: minmax(320px, 1fr) 78px 105px auto;
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+}
+/* The score is centred on the line; rotation, phase and SO / BP stay on the right. */
+.live-header-tabs .live-scoreboard {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
 }
 .coach-live-court .live-court-view {
   --live-nav-height: 62px;
@@ -3091,8 +3111,35 @@ html[data-tone='light'] .focus-legend .neutral {
 .live-court-grid::before {
   content: '';
   position: absolute;
-  left: -3%;
-  right: -3%;
+  left: -2.1%;
+  right: -2.1%;
   top: 50%;
-  border-top: 2px dashed var(--live-cyan);
+  border-top: 2px dashed #fff;
+}
+.live-header-tabs .live-header-badge {
+  flex: none;
+  width: 78px;
+}
+.live-header-tabs .live-phase {
+  flex: none;
+  width: 105px;
+}
+.live-header-tabs .live-rates {
+  flex: none;
+}
+.live-title-block {
+  margin-right: auto;
+  display: grid;
+  gap: 2px;
+}
+.live-title-block h1 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.1;
+}
+.live-title-block .live-status-legend {
+  font-size: 11px;
+}
+.coach-live-court #coachContent {
+  min-height: 0;
 }
