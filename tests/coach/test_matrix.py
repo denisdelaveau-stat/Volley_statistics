@@ -48,7 +48,7 @@ def test_matrix_tab_card_default_window_and_cell_rules(browser):
     rotations = page.locator(".mx-rally em").all_inner_texts()
     expected = page.evaluate("() => window.VolleyCoachParts.matrixModel().visible.map(v => v.rally.rotationLabel)")
     assert rotations == expected and all(r in ("P1", "P2", "P3", "P4", "P5", "P6") for r in rotations)
-    assert page.locator(".coach-subtitle").inner_text() == "Set 2 · 10 rallyes visibles sur 40"
+    assert page.locator(".rotations-head .coach-subtitle").count() == 0  # the title line carries the filters only
     # One row per player who played (on court in a rally of the set): the player who never entered has no row.
     roster = len(V1["match"]["team"]["roster"])
     rows = page.locator(".mx-table tbody tr").count()

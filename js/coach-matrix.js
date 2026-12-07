@@ -182,8 +182,8 @@
       esc(t('spectator.order')) +
       '">' +
       [
-        ['oldestFirst', 'spectator.orderOldNew'],
-        ['newestFirst', 'spectator.orderNewOld'],
+        ['oldestFirst', 'matrix.orderOld'],
+        ['newestFirst', 'matrix.orderNew'],
       ]
         .map(function (o) {
           var on = (C.matrixOrder || 'oldestFirst') === o[0];
@@ -442,12 +442,7 @@
     var m = model();
     P.matrixLast = m;
     content.innerHTML =
-      P.sharedHeading(
-        esc(t('matrix.title')),
-        esc(t('matrix.subtitle', { set: m.setNo, n: m.visible.length, total: m.total })),
-        controls(m),
-        'rotations-head'
-      ) +
+      P.sharedHeading(esc(t('matrix.title')), '', controls(m), 'rotations-head') +
       legend() +
       grid(m) +
       P.footer(t('coach.reference', { n: '07' }));
