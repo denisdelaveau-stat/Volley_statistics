@@ -73,7 +73,7 @@ html[data-tone='light'] .rs-view {
   background: var(--rs-card);
   color: var(--cv-text, #e2edf3);
 }
-/* The body of the card opens the player sheet; the selection circle is a second, separate button (-36). */
+/* The whole card is one button: a tap anywhere selects the player; the sheet opens from « Fiche joueur ». */
 .rs-body {
   display: flex;
   flex-direction: column;
@@ -87,26 +87,18 @@ html[data-tone='light'] .rs-view {
   text-align: left;
   cursor: pointer;
 }
-.rs-body:focus-visible,
-.rs-select:focus-visible {
+.rs-body {
+  position: relative;
+}
+.rs-body:focus-visible {
   outline: 3px solid #fff;
   outline-offset: -3px;
 }
 /* Selection circle at the top right (size of the mock-up): a 34 px ring in a 48 px hit zone (-32). */
-.rs-select {
+.rs-ring {
   position: absolute;
-  top: 0;
-  right: 0;
-  display: grid;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-}
-.rs-select i {
+  top: 9px;
+  right: 9px;
   display: grid;
   place-items: center;
   width: 34px;
@@ -119,8 +111,10 @@ html[data-tone='light'] .rs-view {
   font-weight: 900;
   line-height: 1;
 }
-.rs-select[aria-disabled='true'] {
+.rs-body[aria-disabled='true'] {
   cursor: not-allowed;
+}
+.rs-body[aria-disabled='true'] .rs-ring {
   opacity: 0.35;
 }
 /* Selected: 2 px border in the slot colour, a slightly lighter background and a filled circle with a check (-38, -39). */
@@ -146,10 +140,10 @@ html[data-tone='light'] .rs-view {
 .rs-slot4 {
   border: 2px solid var(--rs-slot);
 }
-.rs-slot1 .rs-select i,
-.rs-slot2 .rs-select i,
-.rs-slot3 .rs-select i,
-.rs-slot4 .rs-select i {
+.rs-slot1 .rs-ring,
+.rs-slot2 .rs-ring,
+.rs-slot3 .rs-ring,
+.rs-slot4 .rs-ring {
   border-color: var(--rs-slot);
   background: var(--rs-slot);
 }

@@ -54,11 +54,12 @@ def test_coach_navigation_live_data_and_player_detail(browser):
     page.locator('[data-coach-tab="roster"]').click()
     assert page.locator("#coachContent .coach-title").inner_text().startswith("Équipe")
     # A card opens the player sheet (UI-COACH-ROSTER-36); « ← Retour » comes back to « Équipe ».
-    row = page.locator("#coachContent .rs-body[data-open-player]").first
-    number = row.get_attribute("data-open-player")
+    row = page.locator("#coachContent .rs-body").first
+    number = row.get_attribute("data-roster-player")
     assert row.evaluate("e => e.getBoundingClientRect().height") >= 44
     page.set_viewport_size({"width": 844, "height": 390})
-    row.click()
+    row.click()  # a tap selects; the sheet opens from « Fiche joueur »
+    page.locator(".rs-sheet").click()
     page.wait_for_timeout(130)
     assert page.locator("#coachContent .player-focus-view").is_visible()
     assert page.locator(".focus-navigation strong").inner_text().startswith("#" + number.zfill(2))

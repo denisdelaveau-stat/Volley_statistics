@@ -161,14 +161,20 @@ def test_every_entry_point_opens_the_right_player(browser):
     page, errors = _open(browser, V1_REFERENCE, {"width": 1180, "height": 820})
     # « Équipe », every player: the sheet opens on him, #6 (substitute of set 2) included.
     page.evaluate("window.VolleyCoach.open('roster')")
-    rows = page.locator(".rs-body[data-open-player]").evaluate_all("x => x.map(e => e.dataset.openPlayer)")
+    rows = page.locator(".rs-body").evaluate_all("x => x.map(e => e.dataset.rosterPlayer)")
     assert "6" in rows
+
+    def open_sheet(number):  # a tap selects the card, « Fiche joueur » opens it
+        page.locator(f'.rs-body[data-roster-player="{number}"]').click()
+        page.locator(".rs-sheet").click()
+
     for number in rows:
-        page.locator(f'.rs-body[data-open-player="{number}"]').click()
+        open_sheet(number)
         assert _title(page).startswith("#" + number.zfill(2)), (number, _title(page))
         page.locator("[data-focus-court]").click()
+        page.locator(f'.rs-body[data-roster-player="{number}"]').click()  # unselect
     # ‹ › move through the rows in their order, and wrap around.
-    page.locator(f'.rs-body[data-open-player="{rows[0]}"]').click()
+    open_sheet(rows[0])
     page.locator("[data-focus-next]").click()
     assert _title(page).startswith("#" + rows[1].zfill(2))
     page.locator("[data-focus-prev]").click()
@@ -176,12 +182,14 @@ def test_every_entry_point_opens_the_right_player(browser):
     assert _title(page).startswith("#" + rows[-1].zfill(2))
     # Back restores the scroll of the origin.
     page.locator("[data-focus-court]").click()
+    page.locator(f'.rs-body[data-roster-player="{rows[0]}"]').click()  # unselect
     page.set_viewport_size({"width": 1180, "height": 420})
-    last = page.locator(".rs-body[data-open-player]").last
+    last = page.locator(".rs-body").last
     last.scroll_into_view_if_needed()
     before = page.evaluate("document.getElementById('coachScreen').scrollTop")
     assert before > 0
     last.click()
+    page.locator(".rs-sheet").click()
     page.locator("[data-focus-court]").click()
     page.wait_for_timeout(150)
     # The click may scroll the card clear of the sticky action bar first: the origin scroll is restored, not reset.
