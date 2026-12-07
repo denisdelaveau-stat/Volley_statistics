@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Spec ID | `UI-COACH-GRID` (proposed; the spec moves to `docs/specs/` when it is implemented) |
-| Status | Draft |
+| Status | Draft — on hold (decision of 2026-12-07): the Duel became the player sheet in two columns (UI-PLAYER-CARD 4.15) and REQ1 and REQ2 keep the Coach View fixed, without user recomposition (4.7, 4.8). UI-COACH-ROSTER keeps from this spec only the 44 pt touch size and the square card. |
 | Version | 1.0 (spec version) |
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-04 |

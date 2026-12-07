@@ -1,0 +1,172 @@
+/* VolleyLive Coach View — « Effectif » (spec TO_DO/UI-COACH-ROSTER.md): tab strip, grid of square cards with a
+   momentum band, legend. Colours are tokens; the momentum colours carry an arrow and a word (-07). */
+.rs-view {
+  --rs-rising: #3ddc84;
+  --rs-stable: #4aa3ff;
+  --rs-falling: #ff5c5c;
+  --rs-none: #9fb0c8;
+  --rs-card: var(--cv-surface, #111f31);
+  --rs-line: var(--cv-line, #2a3b52);
+  --rs-accent: var(--coach-cyan, #11d9f6);
+  display: grid;
+  gap: 10px;
+}
+html[data-tone='light'] .rs-view {
+  --rs-rising: #138a4a;
+  --rs-stable: #1f6fd1;
+  --rs-falling: #c62828;
+  --rs-none: #5b6b80;
+}
+
+/* Tab strip: six equal segments, at least 44 px high (-21). */
+.rs-tabs {
+  display: flex;
+  overflow: hidden;
+  border: 1px solid var(--rs-line);
+  border-radius: 12px;
+}
+.rs-tabs button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  border-right: 1px solid var(--rs-line);
+  background: transparent;
+  color: var(--cv-text, #e2edf3);
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.rs-tabs button:last-child {
+  border-right: 0;
+}
+.rs-tabs button.active {
+  background: var(--rs-accent);
+  color: var(--coach-ink, #04141f);
+}
+
+/* Cards: squares of at least 98.7 px (the iPad mini in landscape is the binding case), 8 px apart (-15, -16). */
+.rs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(98.7px, 1fr));
+  gap: 8px;
+}
+.rs-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  padding: 8px 10px 0;
+  overflow: hidden;
+  border: 1px solid var(--rs-line);
+  border-radius: 12px;
+  background: var(--rs-card);
+  color: var(--cv-text, #e2edf3);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rs-card:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.rs-top {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.rs-num {
+  font-size: clamp(24px, 2.4vw, 28px);
+  font-style: italic;
+  font-weight: 950;
+  line-height: 1.1;
+}
+.rs-dot {
+  font-size: 13px;
+  font-style: normal;
+  color: var(--cv-muted, #9cc2dd);
+}
+.rs-court .rs-dot {
+  color: var(--rs-rising);
+}
+.rs-name {
+  display: block;
+  margin-top: 4px;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rs-pos {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+}
+.rs-pos .live-role {
+  font-size: 11px;
+}
+/* Momentum band: full width at the bottom of the card, 26 px, 3 px top border in the momentum colour (-31). */
+.rs-band {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 26px;
+  margin: auto -10px 0;
+  border-top: 3px solid var(--rs-c, var(--rs-none));
+  color: var(--rs-c, var(--rs-none));
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.rs-m-rising {
+  --rs-c: var(--rs-rising);
+}
+.rs-m-stable {
+  --rs-c: var(--rs-stable);
+}
+.rs-m-falling {
+  --rs-c: var(--rs-falling);
+}
+.rs-m-none,
+.rs-m-out {
+  --rs-c: var(--rs-none);
+}
+/* An unavailable player: neutral grey band, never dimmed text (-41). */
+.rs-out {
+  border-style: dashed;
+}
+
+.rs-legend {
+  margin: 4px 0 0;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 11px;
+  line-height: 1.5;
+}
+.rs-legend b {
+  margin-right: 6px;
+  font-weight: 800;
+}
+.rs-legend .rising {
+  color: var(--rs-rising);
+}
+.rs-legend .stable {
+  color: var(--rs-stable);
+}
+.rs-legend .falling {
+  color: var(--rs-falling);
+}
+.rs-legend .none {
+  color: var(--rs-none);
+}
+
+/* Narrow window (under 648 px): a 2-column list (-20). */
+@media (max-width: 647px) {
+  .rs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
