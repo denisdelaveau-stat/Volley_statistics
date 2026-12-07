@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `UI-COACH-ROSTER` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | Target, after VolleyLive v1.28.0 |
-| Last review | 2026-12-04 |
+| Last review | 2026-12-07 |
 | Source of truth | None yet. Planned modules (names indicative): `js/coach-roster.js` (page, selection), `js/coach-roster-model.js` (roster entries, momentum), `css/coach-roster.css`, `js/coach-nav.js` (tab), `js/coach-home.js` (card). The application as built has « Joueurs » (UI-COACH-PLAYERS) and PLAYER FOCUS (UI-COACH-LIVE) but no roster of cards, no player momentum and no duel selection. |
-| Related specs | [UI-COACH-GRID](UI-COACH-GRID.md) (square-module grid, strips, reusable cards), [UI-COACH-DUEL](UI-COACH-DUEL.md) (destination of the duel launch), [UI-COACH-COMPARE](UI-COACH-COMPARE.md) (position-specific indicators, rolling windows, trend classification, sample thresholds); as built: [UI-COACH](../docs/specs/UI-COACH.md), [UI-COACH-HOME](../docs/specs/UI-COACH-HOME.md), [UI-COACH-PLAYERS](../docs/specs/UI-COACH-PLAYERS.md), [UI-COACH-LIVE](../docs/specs/UI-COACH-LIVE.md) (PLAYER FOCUS), [UI-COACH-OPP](../docs/specs/UI-COACH-OPP.md), [DOM-STATS](../docs/specs/DOM-STATS.md), [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md), [DOM-LINEUP](../docs/specs/DOM-LINEUP.md), [DOM-SUBS](../docs/specs/DOM-SUBS.md), [DOM-LIBERO](../docs/specs/DOM-LIBERO.md), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-JSON](../docs/specs/SYS-JSON.md); drafts: [UI-SPECTATOR-FOLLOW](UI-SPECTATOR-FOLLOW.md), [UI-COACH-ANALYSIS](UI-COACH-ANALYSIS.md) (siblings that also show players), [SYS-SYNC](SYS-SYNC.md) (provider sources) |
+| Related specs | [UI-COACH-GRID](UI-COACH-GRID.md) (on hold since 2026-12-07: the Roster uses a simple CSS grid of square cards, section 4.2), [UI-COACH-DUEL](UI-COACH-DUEL.md) (destination of the duel launch), [UI-COACH-COMPARE](UI-COACH-COMPARE.md) (position-specific indicators, rolling windows, trend classification, sample thresholds); as built: [UI-COACH](../docs/specs/UI-COACH.md), [UI-COACH-HOME](../docs/specs/UI-COACH-HOME.md), [UI-COACH-PLAYERS](../docs/specs/UI-COACH-PLAYERS.md), [UI-COACH-LIVE](../docs/specs/UI-COACH-LIVE.md) (PLAYER FOCUS), [UI-COACH-OPP](../docs/specs/UI-COACH-OPP.md), [DOM-STATS](../docs/specs/DOM-STATS.md), [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md), [DOM-LINEUP](../docs/specs/DOM-LINEUP.md), [DOM-SUBS](../docs/specs/DOM-SUBS.md), [DOM-LIBERO](../docs/specs/DOM-LIBERO.md), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-JSON](../docs/specs/SYS-JSON.md); drafts: [UI-SPECTATOR-FOLLOW](UI-SPECTATOR-FOLLOW.md), [UI-COACH-ANALYSIS](UI-COACH-ANALYSIS.md) (siblings that also show players), [SYS-SYNC](SYS-SYNC.md) (provider sources) |
 
 ## 1. Purpose
 
@@ -16,7 +16,7 @@ The Roster screen « Effectif » shows every player of our team as a minimal squ
 (rising / stable / falling). Tapping a card opens the **player page** (PLAYER FOCUS, [UI-COACH-LIVE](../docs/specs/UI-COACH-LIVE.md)).
 Tapping its **selection circle** picks it as an input of the **Duel de poste** ([UI-COACH-DUEL](UI-COACH-DUEL.md)); two
 players of the same position launch the duel. It is for the coach, at any moment of a match or during preparation, on
-an iPad (portrait and landscape), on the square-module grid of [UI-COACH-GRID](UI-COACH-GRID.md). It gives:
+an iPad (portrait and landscape), on a simple CSS grid of square cards (4.2). It gives:
 
 1. a complete overview of the squad on one screen, readable in about 2–3 seconds;
 2. a minimum of information per player: who is on court, and who is moving up or down;
@@ -56,10 +56,10 @@ the same scroll position of the roster (`-78`).
 
 ## 2. Scope
 
-- In scope: the Roster page (placement, layout on the grid, tab strip, player card, duel selection, action bar, legend),
+- In scope: the Roster page (placement, layout, tab strip, player card, duel selection, action bar, legend),
   the player momentum (inputs, rule, display), the minimal contract the player page must honour, live behaviour,
   accessibility and interface texts.
-- Out of scope: the grid itself, the strips and the reusable card catalogue ([UI-COACH-GRID](UI-COACH-GRID.md)); the Duel de
+- Out of scope: a reusable grid system and card catalogue (UI-COACH-GRID, on hold); the Duel de
   poste screen ([UI-COACH-DUEL](UI-COACH-DUEL.md)); the indicator catalogue, rolling windows and trend classification
   ([UI-COACH-COMPARE](UI-COACH-COMPARE.md)); the content of the player page beyond the contract of section 4.8
   (PLAYER FOCUS, [UI-COACH-LIVE](../docs/specs/UI-COACH-LIVE.md)); the opponent roster (needs opponent data).
@@ -75,7 +75,7 @@ the same scroll position of the roster (`-78`).
 
 | Idea | Note |
 |---|---|
-| Larger card variant (2 × 2 modules) shown in position tabs | Adds one arrow and word per indicator on the card itself and uses the empty area when a tab shows only 2–6 players; needs its own variant in [UI-COACH-GRID](UI-COACH-GRID.md) (`O9`). |
+| Larger card variant (2 × 2 cards) shown in position tabs | Adds one arrow and word per indicator on the card itself and uses the empty area when a tab shows only 2–6 players; needs its own variant in [UI-COACH-GRID](UI-COACH-GRID.md) (`O9`). |
 | Marker for `mixedSignals` on the card | See `O3`. |
 | Replace the second selected player in one tap | Today the coach must deselect first (`-44`, `O5`). |
 | Sort options (jersey, position, status) | The default order stays stable; any sort is an explicit coach choice, never based on performance by default. |
@@ -97,9 +97,9 @@ Shared terms (rally, line-up, libero, zones) are in the [glossary](../docs/specs
 - Indicator kind: PERFORMANCE (counted in momentum), WORKLOAD (how much the player is used: more usage is not a better
   trend) or PROFILE (descriptive, never evaluative). Trend state: `RISING`, `STABLE`, `FALLING`, `NOT_COMPUTABLE`
   (from [UI-COACH-COMPARE](UI-COACH-COMPARE.md)).
-- Cell `c` and module `m = 2c + G` (G = 8 px) of [UI-COACH-GRID](UI-COACH-GRID.md); a card is 1 × 1 module. System strip:
-  a full-width band exactly one cell high, used for controls (tab strip, action bar). Sizes are in CSS px (the source
-  draft said pt; on the iPad 1 pt = 1 CSS px, as in [SYS-DESIGN-04](../docs/specs/SYS-DESIGN.md)).
+- Card side `s`: the side of a square player card (at least 98.7 px, 4.2); gap `G` = 8 px. Strip: a full-width band at
+  least 44 px high, used for controls (tab strip, action bar). Sizes are in CSS px (the source draft said pt; on the
+  iPad 1 pt = 1 CSS px, as in [SYS-DESIGN-04](../docs/specs/SYS-DESIGN.md)).
 - Selection circle: the 22 px circle at the top right of a card, inside a 44 × 44 px hit zone. Position lock: once a first
   player is selected, only players of his position stay eligible. Slot: left (cyan) or right (lavender) side of the duel.
 - Period: the Coach View period « SET n », « MATCH » or « 10 DERNIERS » ([UI-COACH-09](../docs/specs/UI-COACH.md),
@@ -129,16 +129,16 @@ The visual values (colours, sizes) are the Nuit values of the validated prototyp
 | `UI-COACH-ROSTER-13` | Without a match the page shows the empty variant of the Coach View (« Aucun match chargé », « MATCH LIVE », « CHARGER JSON ») and no card; no demonstration data is ever loaded (the prototype dataset is a test fixture only). | [UI-COACH-15](../docs/specs/UI-COACH.md) |
 | `UI-COACH-ROSTER-14` | The position of a player is one of `S`, `OH`, `MB`, `OPP`, `L`, taken from the roster position (Capture v1 `setter`, `oh`, `mb`, `opp`, `libero`; unified v2.1 `SET`, `OH`, `MB`, `OPP`, `LIB`) and used for the whole match. | [SYS-DATA](../docs/specs/SYS-DATA.md) 6.2, [SYS-JSON-07](../docs/specs/SYS-JSON.md), [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md) |
 
-### 4.2 Layout on the grid
+### 4.2 Layout
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-ROSTER-15` | The page is a fixed template on the square-module grid: a tab strip (row 1), the card area and an action strip (last row), the two strips being full-width system strips exactly one cell high (at least 44 px), outside the header and footer; template and cell rows in section 7. | [UI-COACH-GRID](UI-COACH-GRID.md); [SYS-DESIGN-04](../docs/specs/SYS-DESIGN.md) |
-| `UI-COACH-ROSTER-16` | Cards are 1 × 1 module; the card area holds 9 columns × 5 module rows (45 cards) in landscape and 6 columns × 7 module rows (42 cards) in portrait. | Grid arithmetic (10 cell rows with gaps = 5 modules with gaps) |
-| `UI-COACH-ROSTER-17` | The card side equals the module side of the device table of section 7 (±0.5 px) on every iPad size and orientation; the iPad mini in landscape (card 98.7 px, strips 45.3 px) is the binding case and every rule is valid there first. | [UI-COACH-GRID](UI-COACH-GRID.md); [UI-COACH-LIVE-01](../docs/specs/UI-COACH-LIVE.md) (iPad mini) |
-| `UI-COACH-ROSTER-18` | Cards flow left to right, top to bottom from module (1, 1). In « Tous » they are grouped by position in the fixed order Réceptionneurs, Pointus, Centraux, Passeurs, Libéros, then by ascending jersey number; in a position tab by ascending jersey number; the order never depends on momentum, status or selection. | Principle 6; [UI-COACH-HOME-04](../docs/specs/UI-COACH-HOME.md) (positions never change) |
+| `UI-COACH-ROSTER-15` | The page is a fixed layout of three bands: a tab strip on top, the card area, and an action strip at the bottom, the two strips being full-width and at least 44 px high, outside the header and footer. The card area is a CSS grid (`grid-template-columns: repeat(auto-fill, minmax(98.7px, 1fr))`, gap 8 px) of square cards (`aspect-ratio: 1 / 1`); there is no grid system, no template per device and no user recomposition (REQ1, REQ2). | [SYS-DESIGN-04](../docs/specs/SYS-DESIGN.md); decision of 2026-12-07 |
+| `UI-COACH-ROSTER-16` | A card is a square of side `s` ≥ 98.7 px; the number of columns follows the width (about 9 in landscape and 6 in portrait on an iPad mini, 7 to 10 on larger iPads) and the card area shows as many rows as the height allows before it scrolls. | Layout rule |
+| `UI-COACH-ROSTER-17` | The iPad mini in landscape (card about 98.7 px) is the binding case and every rule of the card (4.4) is valid there first; larger iPads enlarge the card (up to 152 px) without changing its content. | [UI-COACH-LIVE-01](../docs/specs/UI-COACH-LIVE.md) (iPad mini) |
+| `UI-COACH-ROSTER-18` | Cards flow left to right, top to bottom from the top left. In « Tous » they are grouped by position in the fixed order Réceptionneurs, Pointus, Centraux, Passeurs, Libéros, then by ascending jersey number; in a position tab by ascending jersey number; the order never depends on momentum, status or selection. | Principle 6; [UI-COACH-HOME-04](../docs/specs/UI-COACH-HOME.md) (positions never change) |
 | `UI-COACH-ROSTER-19` | When the roster has more cards than the capacity, the card area scrolls vertically; the strips and the header stay fixed; position tabs do not need scrolling in normal use; the unused area of a tab (typically 2–6 cards) stays empty. | Layout rule |
-| `UI-COACH-ROSTER-20` | In a window narrower than 648 px the grid is not used: cards are shown in a 2-column list at the narrowest allowed card width, with the tab strip fixed at the top and the action bar fixed at the bottom. | Carousel rule for narrow windows of [UI-COACH-GRID](UI-COACH-GRID.md); [SYS-DESIGN-05](../docs/specs/SYS-DESIGN.md) |
+| `UI-COACH-ROSTER-20` | In a window narrower than 648 px the cards are shown in a 2-column list, with the tab strip fixed at the top and the action bar fixed at the bottom. | [SYS-DESIGN-05](../docs/specs/SYS-DESIGN.md) |
 
 ### 4.3 Tab strip
 
@@ -161,7 +161,7 @@ The visual values (colours, sizes) are the Nuit values of the validated prototyp
 | `UI-COACH-ROSTER-30` | The position label is the role chip of its position with the shared role colours (OPP, SET, OH, MB, LIB); role colours identify the position only, never performance. | Product decision (proposed, `O16`); [SYS-DESIGN-02](../docs/specs/SYS-DESIGN.md), [UI-COACH-OPP-02](../docs/specs/UI-COACH-OPP.md) |
 | `UI-COACH-ROSTER-31` | The momentum band is a full-width strip at the bottom of the card, 26 px high, with a 3 px top border in the momentum colour and the arrow and word in 11.5 px bold in the same colour. | Prototype |
 | `UI-COACH-ROSTER-32` | The selection circle is 22 px, at the top right, centred in a 44 × 44 px hit zone anchored to the top-right corner of the card. | [SYS-DESIGN-04](../docs/specs/SYS-DESIGN.md) |
-| `UI-COACH-ROSTER-33` | The card is a square of one module (side `m`), corner radius 12 px, 1 px slate border, card background token (Nuit `#111f31`), padding 8 px top and 10 px left and right. | Prototype; theme tokens (`-93`) |
+| `UI-COACH-ROSTER-33` | The card is a square (side `s`), corner radius 12 px, 1 px slate border, card background token (Nuit `#111f31`), padding 8 px top and 10 px left and right. | Prototype; theme tokens (`-93`) |
 | `UI-COACH-ROSTER-34` | Clearance: no visible content of the top row (number, status dot) extends beyond `m − 44 px` from the left edge, so that it is never under the selection zone (54.7 px on the iPad mini in landscape, hence the 24 px number below 105 px). | Hit-zone rule |
 | `UI-COACH-ROSTER-35` | The content of the smallest card fits without overlap: 8 (padding) + 28 (number) + 15 (surname) + 13 (position) + 26 (band) = 90 px within 98.7 px; text never goes below 11 px. | Vertical budget; `O6` |
 | `UI-COACH-ROSTER-36` | The card body (everything except the selection zone) opens the player page and the selection zone toggles the selection; the two zones never overlap, so a tap on the number or on the status dot opens the player page. | Principle 2 |
@@ -197,16 +197,16 @@ The visual values (colours, sizes) are the Nuit values of the validated prototyp
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-ROSTER-58` | Momentum tells, for one player, whether the PERFORMANCE indicators of his position trend upward, are stable or trend downward over the period; it is a direction, never a level (an excellent player can fall, a weak one can rise), and is independent of the threshold colours and the status Bon / À surveiller / Difficulté. | Principle 3; [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md), [UI-COACH-LIVE-04](../docs/specs/UI-COACH-LIVE.md) |
-| `UI-COACH-ROSTER-59` | The indicators counted by position are: OH Attack, Reception, Defence, Serve; OPP Attack, Block, Defence, Serve; MB Attack, Block, Serve; S Set quality, Attack on sets, Defence, Serve; L Reception, Defence, Stability (this order is the order of the player page rows, `-74`). The catalogue is owned by [UI-COACH-COMPARE](UI-COACH-COMPARE.md); this table follows it. | Position-specific indicators ([UI-COACH-COMPARE](UI-COACH-COMPARE.md)) |
+| `UI-COACH-ROSTER-59` | The indicators counted by position are: OH Attack, Reception, Defence, Serve; OPP Attack, Block, Defence, Serve; MB Attack, Block, Serve; S Set quality, Attack on sets, Defence, Serve; L Reception, Defence, Stability (this order is the order of the player page rows, `-74`). The catalogue is implemented by the player model (`VolleyPlayer.tiers`, UI-PLAYER-CARD 4.14, owned by [UI-COACH-COMPARE](UI-COACH-COMPARE.md)); this table follows it. | Position-specific indicators ([UI-COACH-COMPARE](UI-COACH-COMPARE.md)) |
 | `UI-COACH-ROSTER-60` | WORKLOAD and PROFILE indicators are never counted in momentum (MB « Implication », S « Distribution », L « Sollicitation »); if the staff can swap one indicator of a position, the swapped-in indicator counts only if it is a PERFORMANCE indicator. | Principle 3; `O18` (configuration removed by REQ1) |
-| `UI-COACH-ROSTER-61` | The trend state of each counted indicator comes from the trend classification of [UI-COACH-COMPARE](UI-COACH-COMPARE.md) (rolling window, change window, thresholds, minimum history); the Roster computes no trend of its own, and an indicator without trend (not built, or insufficient history) is `NOT_COMPUTABLE`. | Single source of truth ([DOM-STATS](../docs/specs/DOM-STATS.md) intro); `O11`, `O17` |
+| `UI-COACH-ROSTER-61` | The trend state of each counted indicator is the `trend` of the player model (UI-PLAYER-CARD-14, DOM-STATS-13: last 5 actions against the 5 before, ±10 points), the only trend of the application; the Roster computes no trend of its own, and an indicator without trend (not built, or insufficient history) is `NOT_COMPUTABLE`. | Single source of truth; `O11` resolved on 2026-12-07 |
 | `UI-COACH-ROSTER-62` | `computable` is the number of counted indicators whose trend is not `NOT_COMPUTABLE`; `rising` and `falling` count those trends; `stable = computable − rising − falling`. | Momentum algorithm |
 | `UI-COACH-ROSTER-63` | State: `UNAVAILABLE` when the player is unavailable; else `INSUFFICIENT` when `computable < 2`; else with `net = rising − falling`: `RISING` when `net ≥ +1`, `FALLING` when `net ≤ −1`, otherwise `STABLE`. | Momentum algorithm; `O1` |
 | `UI-COACH-ROSTER-64` | `mixedSignals` is true when at least one indicator rises and at least one falls; it is exposed in the data and shown on the player page, not on the card. | Momentum algorithm; `O3` |
 | `UI-COACH-ROSTER-65` | Every counted indicator has the same weight (v1). | Product decision; `O4` |
 | `UI-COACH-ROSTER-66` | An indicator with insufficient history counts neither as stable nor as zero; a bench player without actions in the period is `INSUFFICIENT`, not `STABLE` (many bench players therefore show « Insuffisant » early in a set; this is intended). | Principle 7; `O2` |
 | `UI-COACH-ROSTER-67` | A momentum state is displayed with its arrow, word and colour: RISING `↗` « En hausse » green `#3ddc84`; STABLE `→` « Stable » blue `#4aa3ff`; FALLING `↘` « En baisse » red `#ff5c5c`; INSUFFICIENT `–` « Insuffisant » neutral grey `#9fb0c8`; UNAVAILABLE `–` « Indisponible » neutral grey `#9fb0c8` (Nuit values, theme tokens). Colour, arrow and word always agree. | Prototype; theme tokens (`-93`), `O13` |
-| `UI-COACH-ROSTER-68` | In the Roster, the momentum colours are used only in the momentum band and on the player page rows, and never express level, quality, status or selection; they are the colours of the trend sparklines of the Duel de poste. | [UI-COACH-DUEL](UI-COACH-DUEL.md); `O13` (not extended to the whole application) |
+| `UI-COACH-ROSTER-68` | In the Roster, the momentum colours are used only in the momentum band and on the player page rows, and never express level, quality, status or selection; they are the colours of the superimposed trend curves of the Duel de poste (the two-column player sheet, UI-COACH-DUEL 2.0). | [UI-COACH-DUEL](UI-COACH-DUEL.md); `O13` (not extended to the whole application) |
 | `UI-COACH-ROSTER-69` | The momentum uses the Coach View period (UI-COACH-09), « SET n » by default, and the Roster has no period control of its own; the legend names the period (`-71`). | [UI-COACH-09](../docs/specs/UI-COACH.md), [DOM-STATS-08](../docs/specs/DOM-STATS.md); `O2` |
 | `UI-COACH-ROSTER-70` | The card does not show which indicator moves, nor `mixedSignals` (example: #9 MOREAU is « Stable » with one indicator rising and one falling; his player page says « signaux contrastés »). | Minimal card; `O3` |
 
@@ -303,10 +303,7 @@ The Roster overlaps « Joueurs » and PLAYER FOCUS. The tables below say what it
 
 | Spec | Section | Change |
 |---|---|---|
-| [UI-COACH-GRID](UI-COACH-GRID.md) (v1.0 → v1.1) | Terminology | Add **system strip**: a full-width band exactly one cell high used for controls (tabs, action bars). |
-| UI-COACH-GRID | Card catalogue | Add card `playerCard`: 1 × 1 module, fixed size, no variants in v1; add the 2 × 2 variant as a future option. |
-| UI-COACH-GRID | Templates | Add the Roster template of section 7 (landscape and portrait). |
-| UI-COACH-GRID | Test matrix | Add the Roster screen on all devices and orientations. |
+| [UI-COACH-GRID](UI-COACH-GRID.md) | None | On hold (2026-12-07): the Roster needs no change in it; the Roster template of version 1.0 is replaced by the simple layout of 4.2. |
 | [UI-COACH-DUEL](UI-COACH-DUEL.md) (v1.0 → v1.1) | Selection | Add: the duel can be launched from the Roster with an explicit left / right assignment (launch payload of section 6). |
 | UI-COACH-DUEL | Interaction | Add: the colours in the Duel follow the slot assignment rules of `-51`. |
 | Trend colour rule | All specs | The draft proposed « green, blue and red are reserved for trend and momentum everywhere and never express level, quality, status or selection ». This is not applied to the whole application: it contradicts the as-built UI-COACH-LIVE-10, -15, -16 (green / orange / red status, blue « neutre » action), UI-COACH-SET-SUMMARY-23 (green for our points, red for A's) and [SYS-DESIGN-01](../docs/specs/SYS-DESIGN.md). Kept as a rule for the Roster and the Duel only (`-68`); extending it is decision `O13`. |
@@ -322,7 +319,7 @@ The Roster overlaps « Joueurs » and PLAYER FOCUS. The tables below say what it
 | Focus ring 2 px white, 2 px offset | 3 px white (UI-COACH-HOME-06), orange 4 px in Intense (SYS-DESIGN-10) | Aligned (`-42`). |
 | Disabled buttons at 40 % opacity | Intense has no transparency (SYS-DESIGN-10) | Aligned for Intense (`-57`). |
 | Parallel palette (teal, cyan, lavender, `#111f31`, green, blue, red) | Themes Nuit, Carbone, Clair, Intense through `--cv-*` tokens (SYS-DESIGN-09, -10) | Kept as the Nuit values and flagged as a proposal needing a SYS-DESIGN update (`-93`, `O13`). Cyan next to the OPP role blue `#4FA8E8` of SYS-DESIGN-02 is a legibility risk to check. |
-| Stable trend in blue, same as the Duel sparklines | PLAYER FOCUS trend circle: green rising, red falling, neutral when stable (UI-COACH-LIVE-10) | Kept for the Roster (`-67`); the difference with PLAYER FOCUS is decision `O13`. |
+| Stable trend in blue, same as the curves of the Duel | PLAYER FOCUS trend circle: green rising, red falling, neutral when stable (UI-COACH-LIVE-10) | Kept for the Roster (`-67`); the difference with PLAYER FOCUS is decision `O13`. |
 | Trend from a rolling window of 10 actions, change over 5, ±5 normalised points, minimum history 15 | DOM-STATS-13: last 5 actions against the 5 before, ±10 points; DOM-THRESHOLDS-10: samples 5 and 10 | Numbers not copied: they belong to [UI-COACH-COMPARE](UI-COACH-COMPARE.md) (`-61`); the two definitions must be reconciled (`O11`). |
 | Indicators Serve, Set quality, Stability, Implication, Sollicitation, Distribution | As built, trends exist for attack, block, reception and defence only (UI-COACH-LIVE-14) | Those indicators are `NOT_COMPUTABLE` until built (`-61`, `O17`). |
 | Multi-position players appear in several tabs | One roster position per player for the whole match (DOM-THRESHOLDS 5) | Conditional on [UI-COACH-COMPARE](UI-COACH-COMPARE.md) (`-50`, `O8`). |
@@ -345,11 +342,11 @@ The Roster overlaps « Joueurs » and PLAYER FOCUS. The tables below say what it
 | O4 | **Indicator weights** | All equal | Weight by importance per position (for example Attack higher for Opposite). |
 | O5 | **Selecting a third player** | Disabled until one is deselected | Allow replacing the second selection. |
 | O6 | **Card fit on iPad mini** | Content budget 90 px in 98.7 px | Verify on device with long surnames, two-digit numbers and the long label « Réceptionneur-attaquant » (two lines in the prototype screenshot); adjust fonts if needed. |
-| O7 | **Strips 1 cell high** | 45.3 px on iPad mini landscape | Verify that 44 px buttons fit with enough breathing room; otherwise move the action bar into a 2-cell strip and reduce the card area to 4 module rows. |
+| O7 | **Strips 44 px high** | At least 44 px | Verify on the iPad mini that 44 px buttons fit with enough breathing room; otherwise raise the strip height. |
 | O8 | **Multi-position players in « Tous »** | Shown once, primary position | Confirm the display rule with the staff; depends on [UI-COACH-COMPARE](UI-COACH-COMPARE.md). |
 | O9 | **Empty area in position tabs** | Left empty | Use the 2 × 2 variant (section 2). |
 | O10 | **Placement and migration** | New tab « Effectif » and Home card beside « Joueurs », which stays as built | Keep both, or let the Roster replace the ranking table of « Joueurs » (UI-COACH-PLAYERS-01 to -03, -05) once validated. Adding a tab changes UI-COACH-02 and UI-COACH-HOME-03 (fixed bar and order). |
-| O11 | **One trend definition** | The Roster takes trends from [UI-COACH-COMPARE](UI-COACH-COMPARE.md); DOM-STATS-13 and DOM-THRESHOLDS-10 define other windows and samples | Choose one definition and state it once (DOM-STATS), then the others link to it. |
+| O11 | **One trend definition** (resolved 2026-12-07: the model's, UI-PLAYER-CARD-14) | The Roster takes trends from [UI-COACH-COMPARE](UI-COACH-COMPARE.md); DOM-STATS-13 and DOM-THRESHOLDS-10 define other windows and samples | Choose one definition and state it once (DOM-STATS), then the others link to it. |
 | O12 | **Where the momentum rule lives** | In this spec (section 4.6) while Draft | At implementation, move it to DOM-STATS as new requirements. |
 | O13 | **Colours** | Parallel Nuit palette (teal, cyan, lavender, green / blue / red momentum) | Add Roster tokens to SYS-DESIGN for the four themes; decide « stable » blue (draft, Duel) or neutral (PLAYER FOCUS); keep the green / blue / red rule limited to the Roster and the Duel or extend it (contradicts the as-built status colours); check cyan against the OPP role blue. |
 | O14 | **« Indisponible » derivation** | Not present, libero unable, exceptional substitution | Confirm, or add an explicit availability flag to the match data (SYS-DATA, SYS-JSON). |
@@ -369,7 +366,7 @@ The interactive prototype validated by the coach is the visual and behavioural r
 | P1 | Ineligible cards dimmed to 35 % opacity | Dim background and band only; text keeps at least 4.5 : 1 (`-40`) |
 | P2 | Disabled circle gives no feedback (hover title only) | Tapping it shows a non-blocking message and exposes the reason to assistive technology (`-49`) |
 | P3 | The « other position » text was used for a same-position card when two are selected | A dedicated message « Deux joueurs sont déjà choisis… » (`-49`) |
-| P4 | Responsive grid of `auto-fill` columns | Fixed square-module template with strips (`-15`) |
+| P4 | Responsive grid of `auto-fill` columns | Kept (simple CSS grid of square cards with a minimum side, `-15`); no module template |
 | P5 | Status dot placed after the number without a clearance rule | Clearance rule against the 44 × 44 selection zone (`-34`) |
 | P6 | Roster data in arbitrary order | Fixed order: position group, then ascending jersey number (`-18`) |
 | P7 | Demonstration data only | Data derived from the Coach View source (`-09`) |
@@ -464,38 +461,24 @@ bar `#rosterActionBar`, legend `#rosterLegend`. Planned function: `rosterMomentu
 ### 7.1 Template
 
 ```text
-Landscape (18 × 12 cells = 9 × 6 modules)         Portrait (12 × 16 cells = 6 × 8 modules)
-
-┌────────────── header (outside the grid) ───┐    ┌──── header (outside the grid) ──────┐
-│ [Tous][Récept.][Pointus][Centraux]...       │    │ [Tous][Récept.]...                  │   ← tab strip, 1 cell high
-├─────────────────────────────────────────────┤    ├─────────────────────────────────────┤
-│  9 columns × 5 module rows of player cards  │    │  6 columns × 7 module rows           │   ← card area
-│  (45 cards)                                 │    │  (42 cards)                          │
-├─────────────────────────────────────────────┤    ├─────────────────────────────────────┤
-│ action bar (message · Effacer · Lancer)     │    │ action bar                           │   ← action strip, 1 cell high
-├────────────── footer (outside the grid) ───┤    ├────────── footer (outside the grid) ┤
+┌──────────────── header (outside the page layout) ──────────┐
+│ [Tous][Récept.][Pointus][Centraux][Passeurs][Libéros]       │   ← tab strip, at least 44 px
+├─────────────────────────────────────────────────────────────┤
+│  square player cards, flowing left to right, top to bottom  │   ← card area (CSS grid, scrolls)
+│  (about 9 per row in landscape, 6 in portrait, iPad mini)   │
+├─────────────────────────────────────────────────────────────┤
+│ action bar (message · Effacer · Lancer)                     │   ← action strip, at least 44 px
+├──────────────── footer (outside the page layout) ──────────┤
 ```
-
-| Element | Landscape (cells) | Portrait (cells) |
-|---|---|---|
-| Tab strip | row 1, 18 wide | row 1, 12 wide |
-| Card area | rows 2–11 (= 5 module rows), 9 module columns | rows 2–15 (= 7 module rows), 6 module columns |
-| Action strip | row 12, 18 wide | row 16, 12 wide |
-| Card capacity | 45 | 42 |
-
-The vertical arithmetic is exact: 10 cell rows with gaps equal 5 modules with gaps (`10c + 9G`).
 
 ### 7.2 Card and strip sizes
 
-Cell `c` and module `m = 2c + G` (G = 8 px), as defined in [UI-COACH-GRID](UI-COACH-GRID.md):
-
-| Device | Landscape: strip height `c` / card side `m` | Portrait: strip height `c` / card side `m` |
-|---|---|---|
-| iPad mini | 45.3 / **98.7 px** | 52.0 / 112.0 px |
-| iPad / Air 11″ | 51.7 / 111.3 px | 58.3 / 124.7 px |
-| iPad Pro 11″ | 52.8 / 113.7 px | 59.5 / 127.0 px |
-| iPad Air 13″ | 66.6 / 141.1 px | 70.9 / 149.8 px |
-| iPad Pro 13″ | 67.1 / 142.2 px | 71.5 / 151.0 px |
+| Element | Size |
+|---|---|
+| Card | Square, side `s` from 98.7 px (iPad mini, landscape) up to about 152 px (iPad Pro 13″); `minmax(98.7px, 1fr)` |
+| Gap | 8 px |
+| Strips | At least 44 px high, full width |
+| Narrow window (under 648 px) | 2-column list, fixed strips |
 
 ### 7.3 Card anatomy
 
@@ -644,7 +627,9 @@ Additional cases to test (each in the planned `tests/coach/test_roster.py` unles
 
 ### Implementation sequence
 
-1. Add the system strip concept and the Roster template to the grid implementation (`-15`).
+*Progress (2026-12-07, branch `roster-interface`): steps 1 to 4 are built, without the selection circle and the action bar — tab « Effectif » and Home card (`-01`), the momentum model with the model's `trendKnown` (`-58` to `-66`, `js/coach-roster-model.js`), the card (`-26` to `-36`, `-37`, `-41`), the tab strip, the card flow and the legend (`-18`, `-21`, `-24`, `-71`). Steps 5 to 10 remain.*
+
+1. Build the page layout: tab strip, CSS grid of square cards, action strip (`-15` to `-20`).
 2. Implement the momentum calculator from indicator trends, with unit tests on the fixtures above (`-58` to `-66`).
 3. Build the player card (anatomy, geometry, hit zones, states) and validate it on the iPad mini in landscape first (`-26` to `-43`).
 4. Implement the tab strip, the card flow and the legend (`-18`, `-21` to `-25`, `-71`).
@@ -660,3 +645,4 @@ Additional cases to test (each in the planned `tests/coach/test_roster.py` unles
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-04 | First version on the spec template, from `VolleyLive_Roster_player_cards_momentum_spec.md` (version 1.0, « implementation-ready baseline, derived from the validated interactive prototype »). Requirements `-01` to `-96`; aligned with the as-built Coach View specs (« Joueurs », PLAYER FOCUS, periods, position codes, themes, i18n); overlaps and impacts listed in section 5. |
+| 1.1 | 2026-12-07 | Reworked with the product owner: no grid system (UI-COACH-GRID on hold); simple CSS grid of square cards (`-15` to `-20`, `-33`, 7.1, 7.2); the trend is the model's (`-61`, `O11` resolved); catalogue implemented by `VolleyPlayer` (`-59`); the Duel is the player sheet in two columns (UI-COACH-DUEL 2.0). |

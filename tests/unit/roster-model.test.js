@@ -1,0 +1,110 @@
+// Roster model (js/coach-roster-model.js, spec TO_DO/UI-COACH-ROSTER.md 4.1, 4.6 and 6.1): the momentum rule, the
+// counted indicators by position, « Insuffisant » never turned into « Stable », and the entries of a real match.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { loadBrowserScripts, fixture } = require('./load-browser-scripts');
+
+const ctx = loadBrowserScripts(
+  'statistics/adapter.js',
+  'js/shared-domain.js',
+  'js/index-rotation.js',
+  'coach-live-config.js',
+  'js/coach-attack-model.js',
+  'js/shared-player-model.js',
+  'js/coach-roster-model.js'
+);
+const { VolleyRoster: R, VolleyStatsAdapter: A, VolleyPlayer: V } = ctx;
+
+// Figures of a player with the given trends: { metricId: 'up' | 'down' | 'stable' | undefined (no history) }.
+function stats(trends) {
+  const metrics = {};
+  Object.keys(trends).forEach((id) => {
+    metrics[id] = { trend: trends[id] || 'stable', trendKnown: !!trends[id] };
+  });
+  return { metrics };
+}
+
+test('the indicators counted by position are the PERFORMANCE ones of UI-COACH-ROSTER-59', () => {
+  assert.deepEqual(Array.from(R.GROUPS), ['OH', 'OPP', 'MB', 'S', 'L']);
+  assert.deepEqual(Array.from(R.COUNTED.OH), [
+    'attackEfficiency',
+    'receptionQuality',
+    'defenceQuality',
+    'serveEffectiveness',
+  ]);
+  assert.deepEqual(Array.from(R.COUNTED.MB), ['attackEfficiency', 'blockImpact', 'serveEffectiveness']);
+  assert.ok(!R.COUNTED.MB.includes('attackInvolvement'), 'a WORKLOAD indicator is never counted (-60)');
+  assert.ok(!R.COUNTED.S.includes('setDistribution'), 'a PROFILE indicator is never counted (-60)');
+});
+
+test('momentum: one rising indicator among stable ones is RISING, a falling one FALLING, equal numbers STABLE (-63)', () => {
+  const ids = R.COUNTED.OH;
+  const t = (a, b, c, d) => R.momentum(stats({ [ids[0]]: a, [ids[1]]: b, [ids[2]]: c, [ids[3]]: d }), 'OH');
+  assert.equal(t('stable', 'stable', 'stable', 'up').state, 'RISING');
+  assert.equal(t('stable', 'stable', 'stable', 'down').state, 'FALLING');
+  assert.equal(t('up', 'down', 'stable', 'stable').state, 'STABLE');
+  assert.equal(t('stable', 'stable', 'stable', 'stable').state, 'STABLE');
+  assert.equal(t('up', 'up', 'down', 'stable').state, 'RISING');
+  const mixed = t('up', 'down', 'stable', 'stable');
+  assert.equal(mixed.mixedSignals, true, 'mixed signals when one rises and one falls (-64)');
+  assert.deepEqual([mixed.rising, mixed.stable, mixed.falling, mixed.computable], [1, 2, 1, 4]);
+  assert.equal(t('up', 'stable', 'stable', 'stable').mixedSignals, false);
+});
+
+test('momentum: under two computable indicators the state is INSUFFICIENT, never STABLE or zero (-06, -62, -66)', () => {
+  const ids = R.COUNTED.OH;
+  const m = R.momentum(stats({ [ids[0]]: 'up', [ids[1]]: undefined, [ids[2]]: undefined, [ids[3]]: undefined }), 'OH');
+  assert.equal(m.state, 'INSUFFICIENT');
+  assert.equal(m.computable, 1);
+  const none = R.momentum(stats({}), 'OH');
+  assert.equal(none.state, 'INSUFFICIENT');
+  assert.equal(none.computable, 0);
+  assert.ok(
+    none.indicators.every((x) => x.trend === 'NOT_COMPUTABLE'),
+    'an indicator without history is NOT_COMPUTABLE'
+  );
+  // Two computable indicators are enough.
+  assert.equal(R.momentum(stats({ [ids[0]]: 'stable', [ids[1]]: 'down' }), 'OH').state, 'FALLING');
+});
+
+test('momentum: an indicator the model does not build is NOT_COMPUTABLE, the others still count (O17)', () => {
+  const m = R.momentum(stats({ receptionQuality: 'up', defenceQuality: 'up' }), 'L');
+  assert.equal(m.indicators.find((x) => x.metricId === 'receptionStability').trend, 'NOT_COMPUTABLE');
+  assert.equal(m.computable, 2);
+  assert.equal(m.state, 'RISING');
+});
+
+test('entries of a real match: one per player, fixed order, status and momentum (-09, -10, -18)', () => {
+  const data = A.toCoachData(fixture('statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json'));
+  const list = R.entries(data, { kind: 'match' });
+  assert.ok(list.length >= 6, 'every player of the roster');
+  // Position group, then ascending jersey number, never ordered by momentum.
+  const order = list.map((e) => R.GROUPS.indexOf(e.position));
+  assert.deepEqual(
+    order.slice(),
+    order.slice().sort((a, b) => a - b)
+  );
+  list.forEach((e, i) => {
+    if (i && list[i - 1].position === e.position) assert.ok(+list[i - 1].jerseyNumber < +e.jerseyNumber);
+    assert.ok(['ON_COURT', 'BENCH', 'UNAVAILABLE'].includes(e.status), e.status);
+    assert.ok(
+      ['RISING', 'STABLE', 'FALLING', 'INSUFFICIENT', 'UNAVAILABLE'].includes(e.momentum.state),
+      e.momentum.state
+    );
+    assert.equal(e.momentum.rising + e.momentum.stable + e.momentum.falling, e.momentum.computable);
+  });
+  // The six players on court are those of LIVE COURT.
+  const onCourt = list.filter((e) => e.status === 'ON_COURT').map((e) => String(e.jerseyNumber));
+  assert.equal(onCourt.length, 6);
+  onCourt.forEach((n) => assert.equal(V.identity(data, n).presence, 'court'));
+});
+
+test('entries: a player who is not present is UNAVAILABLE with no momentum computed (-11, -63)', () => {
+  const data = A.toCoachData(fixture('statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json'));
+  const bench = R.entries(data, { kind: 'match' }).find((e) => e.status === 'BENCH');
+  assert.ok(bench, 'a player on the bench');
+  data.match.team.roster.find((p) => String(p.number) === bench.playerId).present = false;
+  const absent = R.entries(data, { kind: 'match' }).find((e) => e.playerId === bench.playerId);
+  assert.equal(absent.status, 'UNAVAILABLE');
+  assert.equal(absent.momentum.state, 'UNAVAILABLE');
+});

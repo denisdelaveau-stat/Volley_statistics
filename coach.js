@@ -86,6 +86,7 @@
     else if (C.view === 'live-court') renderLiveCourt();
     else if (C.view === 'rotations') renderRotations();
     else if (C.view === 'players') renderPlayers();
+    else if (C.view === 'roster') P.renderRoster();
     else if (C.view === 'matrix') P.renderMatrix();
     else if (C.view === 'player-focus') renderPlayerFocus();
     else if (C.view === 'set-summary') P.renderSetSummary();

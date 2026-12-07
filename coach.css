@@ -3070,8 +3070,8 @@ html[data-tone='light'] .focus-legend .neutral {
     flex-wrap: wrap;
   }
 }
-/* Very narrow screens (320 px): the seven tabs shrink instead of overflowing. */
-@media (max-width: 340px) {
+/* Very narrow screens (phones): the eight tabs shrink instead of overflowing. */
+@media (max-width: 430px) {
   .coach-nav button {
     min-width: 0;
     padding-left: 2px;
@@ -3142,4 +3142,10 @@ html[data-tone='light'] .focus-legend .neutral {
 }
 .coach-live-court #coachContent {
   min-height: 0;
+}
+@media (max-width: 340px) {
+  .coach-nav button {
+    font-size: 10px;
+    letter-spacing: -0.02em;
+  }
 }

@@ -166,6 +166,7 @@
           card('live-court', 'Live court'),
           card('rotations', t('coach.pageRotations')),
           card('players', t('coach.players')),
+          card('roster', t('coach.roster.title')),
         ]
           .map(function (c) {
             return cardHTML(c, true);
@@ -181,6 +182,7 @@
       card('live-court', 'Live court'),
       safe(rotationsCard, 'rotations', t('coach.pageRotations')),
       card('players', t('coach.players')),
+      card('roster', t('coach.roster.title')),
       card('matrix', t('matrix.title')),
 
       safe(summaryCard, 'set-summary', t('summary.tab')),

@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `UI-COACH-COMPARE` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | Target, after VolleyLive v1.28.0 |
-| Last review | 2026-12-04 |
-| Source of truth | None yet. |
+| Last review | 2026-12-07 |
+| Source of truth | The indicators are implemented by the player model (`VolleyPlayer.metrics`, `tiers`, `defaultTiers`, UI-PLAYER-CARD 4.14); this page, not built yet, adds the comparison of two to four players on top of it. |
 | Related specs | [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md) (references by position, normative), [DOM-STATS](../docs/specs/DOM-STATS.md), [UI-COACH](../docs/specs/UI-COACH.md), [UI-COACH-HOME](../docs/specs/UI-COACH-HOME.md), [UI-COACH-PLAYERS](../docs/specs/UI-COACH-PLAYERS.md) (entry), [UI-COACH-LIVE](../docs/specs/UI-COACH-LIVE.md) (PLAYER FOCUS), [UI-COACH-OPP](../docs/specs/UI-COACH-OPP.md) (« Part & efficacité »), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-JSON](../docs/specs/SYS-JSON.md), [DOM-ROTATION](../docs/specs/DOM-ROTATION.md), [DOM-SUBS](../docs/specs/DOM-SUBS.md); drafts: [UI-COACH-DUEL](UI-COACH-DUEL.md), [UI-COACH-ROSTER](UI-COACH-ROSTER.md), [UI-COACH-ANALYSIS](UI-COACH-ANALYSIS.md), [UI-COACH-GRID](UI-COACH-GRID.md), [UI-SPECTATOR-FOLLOW](UI-SPECTATOR-FOLLOW.md) |
 
 ## 1. Purpose
@@ -28,6 +28,17 @@ Product rule: **compare what is comparable.** Quality indicators are ranked agai
 distribution indicators are described, not ranked. Every value stays honest about its sample size.
 
 ## 2. Scope
+
+**Reconciliation of 2026-12-07 (product owner).** Two parts of this spec were written before the player model and the
+player sheet (UI-PLAYER-CARD) existed. They are aligned, not duplicated:
+
+- **One catalogue, one implementation.** The indicator catalogue (4.3) stays the reference for what each position
+  shows; it is implemented once, by `VolleyPlayer` (`metrics`, `tiers`, `defaultTiers`) and drawn by `VolleyPlayerUI`.
+  This page computes no formula of its own: it reads `VolleyPlayer.stats(...).metrics[metricId]`. A difference between
+  a formula written here and the model is resolved in favour of the model and recorded in the open points.
+- **One trend.** The only trend of the application is the one of UI-PLAYER-CARD-14 and DOM-STATS-13 (last 5 actions
+  against the 5 before, ±10 points). The normalised-variation rule of version 1.1 (`-55`) is retired; the other
+  parts of 4.10 (windows of the sparklines, sample thresholds) are kept.
 
 - In scope: the page (entry, position and period selection, player chips, four columns, evolution sparklines,
   « Lecture rapide »), the three column types (`PERFORMANCE`, `WORKLOAD`, `PROFILE`), the indicator catalogue, the
@@ -314,7 +325,7 @@ DISTRIBUTION                                   OH1      OH2      MB       OPP   
 |---|---|---|
 | `UI-COACH-COMPARE-53` | Windows are per player and per indicator, in actions of that indicator (table above), never the last rallies of the team, which would compare players with unequal opportunities. | UI-COACH-OPP §3; product decision |
 | `UI-COACH-COMPARE-54` | The confidence state of a value follows the sample table above (DOM-THRESHOLDS-10 for attack, reception, defence and block; the product values for the others); the thresholds are constants of the configuration file. | DOM-THRESHOLDS-10, -12 |
-| `UI-COACH-COMPARE-55` | The trend compares the normalised value now with the normalised value 5 actions earlier on the series: Δ ≥ +5 is rising, Δ between −5 and +5 (exclusive) stable, Δ ≤ −5 falling; for `WORKLOAD` the words are « Plus sollicité », « Stable », « Moins sollicité ». Below the minimum history the trend is « – » with « Insuffisant ». | Product decision; decision D4 |
+| `UI-COACH-COMPARE-55` | The trend is the model's: last 5 actions against the 5 before, ±10 points (UI-PLAYER-CARD-14, DOM-STATS-13); this page computes no other. Version 1.1 compared normalised values with ±5; retired in 1.2 (product owner, 2026-12-07). For `WORKLOAD` the words are « Plus sollicité », « Stable », « Moins sollicité ». Below the minimum history the trend is « – » with « Insuffisant ». | Product decision of 2026-12-07; decision D4 reworded |
 | `UI-COACH-COMPARE-56` | The visual treatment of the confidence states is the table above; a `LOW_SAMPLE` or `INSUFFICIENT` state is always visible on the bar. | Product decision; DOM-THRESHOLDS-10 |
 | `UI-COACH-COMPARE-57` | The arrow always agrees with the drawn sparkline. | Product decision |
 
@@ -456,6 +467,7 @@ repère, attaque au-dessus du repère, peu sollicité`); OPP `attaque`, `bloc`, 
 | 8 | OH1 / OH2 of the distribution strip: the earlier draft does not say how the two outside hitters are told apart. | Ascending jersey number among the outside hitters of the line-up (`-42`). |
 | 9 | Constants without an official source: serve sample thresholds, the set-quality weight 0.5, the set-quality, involvement and distribution thresholds, the solicitation window 20. | Calibrate on one season of real matches, then move the values into the configuration file and DOM-THRESHOLDS if they become coach benchmarks. |
 | 10 | Fields marked † (in system vs out of system, first tempo, court zones, serve type and zone, opponent targeting, block opportunities, solo / assist block) need data the capture does not record (6.4). | Specify the capture additions in UI-CAPTURE and SYS-DATA first; until then they are omitted. |
+| 11 | Formulas of 4.3 that differ from the model (for example `receptionQuality`, `blockImpact`, `serveEffectiveness`, `receptionStability`). | Compare line by line at implementation; the model governs, then update 4.3 (reconciliation of 2026-12-07). |
 
 ### Decisions to confirm
 
@@ -716,3 +728,4 @@ Nothing is implemented: every test below is **planned** (`tests/coach/test_posit
 |---|---|---|
 | 1.0 | — | *Position Quick Comparison (Opposite reference implementation) v1.0* and *Position Comparison — Functional and UX Specification v1.0*, not in the repository (2.1). |
 | 1.1 | 2026-12-04 | First version on the spec template, from `VolleyLive_Position_comparison_specific_indicators_spec.md.md` (version 1.1, indicators per position): numbered requirements `-01` to `-77`; aligned on DOM-THRESHOLDS (formulas, references, sample thresholds), DOM-STATS and UI-COACH-OPP (involvement); catalogue swap and staff-entered content put on hold (REQ1, 4.12); image `player_comparison.jpg` renamed `UI-COACH-COMPARE.jpg`; contradictions listed in 2.3 and in the decisions of section 5. |
+| 1.2 | 2026-12-07 | Reconciled with the implemented player model and sheet: one catalogue implemented by `VolleyPlayer`, one trend (`-55` reworded: DOM-STATS-13 / UI-PLAYER-CARD-14); the Duel is the sheet in two columns (UI-COACH-DUEL 2.0). |

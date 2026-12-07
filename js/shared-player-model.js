@@ -297,6 +297,15 @@
     if (recent - before <= -limit) return 'down';
     return 'stable';
   }
+  // True when the trend has enough history to be computed: the 5 latest actions and the 5 before both have a value.
+  // `skillTrend` answers « stable » otherwise; the roster (UI-COACH-ROSTER-61) needs to tell « Insuffisant » apart.
+  function skillTrendKnown(source, skill, events) {
+    var n = cfg().rollingWindow || 5;
+    return (
+      skillEfficiency(source, skill, events.slice(-n)) != null &&
+      skillEfficiency(source, skill, events.slice(-(n * 2), -n)) != null
+    );
+  }
   // Value plotted by the curve: the same measure as the indicator (perfect reception %, controlled defence %);
   // attack and block keep their efficiency, serve its effectiveness.
   function curveValue(source, skill, events) {
@@ -505,6 +514,7 @@
         sample: sampleOf(events.length, thresholds().sample),
         counts: counts(skill, events),
         trend: null,
+        trendKnown: false,
         lastFive: lastFive(events),
         curve: null,
         reason: null,
@@ -535,6 +545,7 @@
             : gradeValue(out.blockEfficiency, thresholds().blockEfficiencyCurve || [20, 10]);
       }
       out.trend = skillTrend(source, skill, events);
+      out.trendKnown = skillTrendKnown(source, skill, events);
       out.curve = curve(source, number, skill, ctx.rallies);
     } else if (metricId === 'setQuality') {
       var el = eligibleSets(ctx.rallies, number),
@@ -544,6 +555,7 @@
       out.sample = sampleOf(c.n, thresholds().sample);
       out.value = c.n ? ((c.ok + SET_NEUTRAL_WEIGHT * c.o) * 100) / c.n : null;
       out.trend = skillTrend(source, 'set', el.sets);
+      out.trendKnown = skillTrendKnown(source, 'set', el.sets);
     } else if (metricId === 'attackOnSets') {
       var after = eligibleSets(ctx.rallies, number).attacks,
         ca = counts('attack', after);
@@ -552,6 +564,7 @@
       out.sample = sampleOf(ca.n, thresholds().sample);
       out.value = ca.n ? ((ca.ok - ca.x) * 100) / ca.n : null;
       out.trend = skillTrend(source, 'attack', after);
+      out.trendKnown = skillTrendKnown(source, 'attack', after);
     } else if (metricId === 'attackInvolvement') {
       var sa = share(ctx.rallies, number, source, function (e) {
         return e.action === 'attack';

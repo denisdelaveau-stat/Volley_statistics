@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Spec ID | `UI-COACH-ANALYSIS` (proposed; the spec moves to `docs/specs/` when it is implemented) |
-| Status | Draft |
+| Status | Draft — on hold (decision of 2026-12-07: waits for a decision on REQ1 and REQ2, see section 5) |
 | Version | 1.0 (validated baseline REF1 and extension v2, see §3 and `UI-COACH-ANALYSIS-97`) |
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-04 |
