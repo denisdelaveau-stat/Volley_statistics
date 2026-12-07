@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-SET-SUMMARY` |
 | Status | Current |
-| Version | 1.4 |
+| Version | 1.5 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-05 |
 | Source of truth | `js/coach-set-summary-model.js` (`window.VolleySetSummary`: metrics, rules, thresholds), `js/coach-set-summary.js` (data mapping, rendering), `css/coach-set-summary.css`, `coach.js` (`openSetSummary`, navigation), `js/index-capture-tools.js` (`autoOpenSetSummary`), `js/shared-domain.js` (`VolleyDomain.timeouts`) |
@@ -88,7 +88,7 @@ Visual reference: [card, part 1](../img/set-summary/end_set_card1.jpg),
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-SET-SUMMARY-11` | Sections, top to bottom, in one column at most 1080 px wide: top bar (« ‹ Retour » on the left, pill « SET TERMINÉ » with a green dot when the set is won, red when lost, on the right; no brand); on one line, title « Synthèse. » with « Bilan du set · n rallys · prépare le set N+1 » (« dernier set du match » after the last set) under it, and the « Moment » list on the right; score banner; four KPI cards; score-gap card; points by cause; « 3 constats du set »; rotations; players; leads; actions; footer. | Reference mockup |
+| `UI-COACH-SET-SUMMARY-11` | Sections, top to bottom, in one column at most 1080 px wide: the tab bar of the Coach View, then the top bar (« ‹ Retour » on the left, pill « SET TERMINÉ » with a green dot when the set is won, red when lost, on the right; no brand); on one line, title « Synthèse. » with « Bilan du set · n rallys · prépare le set N+1 » (« dernier set du match » after the last set) under it, and the « Moment » list on the right; score banner; four KPI cards; score-gap card; points by cause; « 3 constats du set »; rotations; players; leads; actions; footer. | Reference mockup |
 | `UI-COACH-SET-SUMMARY-12` | The score banner shows « Nous » and our score in the accent colour, « – », the black « A » badge and the score of A, « SET n · SETS a–b » (sets after this set), the timeouts (`-09`) and « SET GAGNÉ » (green) or « SET PERDU » (red). | Product |
 | `UI-COACH-SET-SUMMARY-13` | KPI cards Side-out (« n/d quand A sert »), Break point (« n/d quand on sert »), Fautes directes (« n / points of A », « p % des points perdus ») and Série max (« +n / –m », « nous / A »), each with a status dot (green strong, yellow watch, red critical, grey neutral, `-10`). Under the minimum sample the value is « NA » in grey and the sub-line keeps the raw fraction. | DOM-STATS-07 |
 | `UI-COACH-SET-SUMMARY-14` | « Écart de score » (chip « RALLY PAR RALLY ») draws the gap rally by rally in an SVG (`viewBox 0 0 640 214`) with the shared component `VolleyScoreGap` (`js/shared-score-gap.js`, mode « summary »), which the tab « Impact » of the player sheet also calls (UI-PLAYER-CARD-149): range ±M with M = max(6, largest lead, largest deficit) rounded up to an even number, grid at ±M, ±M/2 and 0, a label every 10th rally with the score at that rally; area above 0 green and below 0 red (gradients), white curve; runs of A of 3 or more and of ours of 4 or more get a 5 % white band, a cap in the team colour and a label (« A 3–0 » red, « 4–0 » green) that never tint the areas; a cursor line and dot at the scrubber position. | Reference mockup |
@@ -181,3 +181,4 @@ The fixtures of `tests/unit/set-summary.test.js` are the two demonstration sets 
 | 1.2 | 2026-12-01 | « Temps mort » and « Fin de set » merged into one page « Synthèse » with a drop-down list of moments: past timeouts (the set up to that rally), ends of set, the set in progress (`-02`, `-03`, `-11`, `-25`). Change request REQ4 (`TO_DO/VolleyLive_Change_Requests.md`). |
 | 1.3 | 2026-12-05 | « Joueurs »: a row opens the player sheet (`-20`, UI-PLAYER-CARD-73). The gap chart is drawn by `VolleyScoreGap` (`-14`, UI-PLAYER-CARD-149); its range rule moved there (`VolleyScoreGap.range`). |
 | 1.4 | 2026-12-06 | Heading layout of the other Coach View pages: no brand in the top bar, the title and the « Moment » list on one line (`-11`). |
+| 1.5 | 2026-12-07 | The tab bar of the Coach View is shown above the page, like the other pages (`-11`). |

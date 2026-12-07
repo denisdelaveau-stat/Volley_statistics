@@ -12,8 +12,8 @@
 .coach-nav button[hidden] {
   display: none;
 }
-.coach-summary-mode .coach-top,
-.coach-summary-mode > .coach-shell > .coach-nav {
+/* « Synthèse » shows the tab bar like the other pages (product decision of 2026-12-07); only the brand header is hidden. */
+.coach-summary-mode .coach-top {
   display: none;
 }
 
