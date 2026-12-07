@@ -628,6 +628,13 @@ button.pc-chip:focus-visible {
 .live-court-grid > .live-player-card {
   width: 230px;
   max-width: 100%;
+  /* A fixed height (UI-COACH-LIVE-03): the card must not depend on the metrics of the font of the machine. */
+  height: 169px;
+}
+.live-court-grid > .live-player-card .live-card-main {
+  box-sizing: border-box;
+  height: 100%;
+  min-height: 0;
 }
 @media (max-width: 1132px) {
   .live-court-grid > .live-player-card {
