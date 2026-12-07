@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH` |
 | Status | Current |
-| Version | 1.13 |
+| Version | 1.14 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-06 |
 | Source of truth | `coach.js` (`window.VolleyCoach`), `js/coach-core.js` (data loading, rally model, shared cards, empty states), `js/coach-overview.js`, `coach.css`, `index.html` (`#coachScreen`) |
@@ -80,7 +80,7 @@ source name, unloaded flag).
 ## 8. Accessibility and language
 
 `role="tablist"` / `role="tab"` with `aria-selected`; the view title receives the focus after each render; touch
-targets at least 44 px (except the compact period and phase selectors of « Vue coach » and « Rotations », 28 px, by decision of the product owner). Texts: `coach.*` keys.
+targets at least 44 px (except the compact selectors of the title line and of the sections of « Vue coach », « Rotations » and « Joueurs » — period, phase, rotation tabs, view buttons — 28 px, by decision of the product owner). Texts: `coach.*` keys.
 
 ## 9. Acceptance and traceability
 
@@ -110,3 +110,4 @@ targets at least 44 px (except the compact period and phase selectors of « Vue 
 | 1.11 | 2026-12-06 | « Rallye Matrix » and « Synthèse » get the same heading layout (`-03`; UI-COACH-MATRIX, UI-COACH-SET-SUMMARY). |
 | 1.12 | 2026-12-07 | « Synthèse » shows the tab bar (`-02`, `-03`). |
 | 1.13 | 2026-12-07 | « Live court » shows the tab bar; « Synthèse » loses its « ‹ Retour » and its pill (`-02`, `-03`). |
+| 1.14 | 2026-12-07 | Accessibility note: the 28 px selectors are on three pages (section 8). |
