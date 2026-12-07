@@ -45,54 +45,7 @@ html[data-tone='light'] .ss-qchips .q-neutral {
   color: #fff;
 }
 
-/* 1. Top bar */
-.ss-top {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 12px;
-}
-.ss-top .coach-brand {
-  justify-self: center;
-}
-.ss-back {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--coach-line);
-  border-radius: 12px;
-  background: var(--coach-panel2, rgba(2, 23, 44, 0.72));
-  color: var(--coach-text);
-  font-weight: 800;
-  cursor: pointer;
-}
-.ss-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 34px;
-  padding: 0 14px;
-  border: 1px solid var(--coach-line);
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: 0.06em;
-  color: var(--coach-text);
-}
-.ss-pill i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--ss-lead);
-}
-.ss-pill.lost i {
-  background: var(--ss-loss);
-}
-
-/* Timeout card: pill, « SET EN COURS » and the timeout buttons */
-.ss-pill.timeout i {
-  background: var(--coach-yellow);
-}
+/* Timeout card: « SET EN COURS » and the timeout buttons */
 .ss-result.live {
   color: var(--coach-muted);
 }
@@ -804,17 +757,6 @@ html[data-tone='light'] .ss-moment select {
   }
 }
 @media (max-width: 520px) {
-  .ss-back span {
-    display: none;
-  }
-  .ss-back {
-    padding: 0;
-    width: 44px;
-  }
-  .ss-pill {
-    padding: 0 10px;
-    font-size: 10px;
-  }
   .ss-causes,
   .ss-awards,
   .ss-actions {
@@ -853,14 +795,8 @@ html[data-tone='light'] .ss-moment select {
     animation: none !important;
   }
 }
-/* Same heading layout as the other pages: no brand in the top bar, the title and the moment selector on one line. */
-.ss-top .coach-brand {
-  display: none;
-}
+/* Same heading layout as the other pages: the title and the moment selector on one line. */
 .ss-view .rotations-head .ss-moment select {
   flex: 0 1 280px;
   min-height: 36px;
-}
-.ss-top .ss-pill {
-  justify-self: end;
 }

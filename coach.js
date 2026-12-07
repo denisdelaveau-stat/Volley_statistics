@@ -26,6 +26,8 @@
     var immersive = C.view === 'live-court' || C.view === 'player-focus';
     screen.classList.toggle('coach-empty-state', !!C.data.empty);
     screen.classList.toggle('coach-live-mode', immersive);
+    // LIVE COURT keeps the tab bar of the other pages; PLAYER FOCUS stays full screen.
+    screen.classList.toggle('coach-live-court', C.view === 'live-court');
     screen.classList.toggle('coach-summary-mode', C.view === 'set-summary');
     // Fixed tab bar (js/coach-nav.js): « ⌂ », then the default tabs that can show something for the loaded data
     // (« Temps mort » on the live match, « Fin de set » once a set is completed).

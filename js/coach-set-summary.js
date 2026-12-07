@@ -488,11 +488,7 @@
       list = moments();
     if (!list.length) {
       content.innerHTML =
-        '<section class="ss-view"><div class="ss-top"><button type="button" class="ss-back" data-summary-close aria-label="' +
-        esc(t('summary.back')) +
-        '">‹ <span>' +
-        esc(t('summary.back')) +
-        '</span></button></div><h1 class="coach-title" tabindex="-1">' +
+        '<section class="ss-view"><h1 class="coach-title" tabindex="-1">' +
         esc(t('summary.noneTitle')) +
         '</h1><p class="coach-subtitle">' +
         esc(t('summary.noneHint')) +
@@ -510,17 +506,7 @@
       C.summaryCursor = setOver ? m.defaultCursor : m.rallyCount;
     P.summaryModel = m;
     var h = '<section class="ss-view" data-set="' + m.setNo + '">';
-    // 1. Top bar
-    h +=
-      '<div class="ss-top"><button type="button" class="ss-back" data-summary-close aria-label="' +
-      esc(t('summary.back')) +
-      '">‹ <span>' +
-      esc(t('summary.back')) +
-      '</span></button><div class="coach-brand"><span class="coach-ball" aria-hidden="true">◉</span><b>VOLLEY <span>LIVE</span></b></div><span class="ss-pill ' +
-      (setOver ? (m.won ? 'won' : 'lost') : 'timeout') +
-      '"><i aria-hidden="true"></i>' +
-      esc(setOver ? t('summary.pill') : atTimeout ? t('summary.atTimeoutPill') : t('summary.timeoutPill')) +
-      '</span></div>';
+    // 1. No top bar: the tab bar of the Coach View comes first (product decision of 2026-12-07).
     // 2. Title
     // The title and, on the same line, the moment selector (same heading layout as the other pages).
     h +=

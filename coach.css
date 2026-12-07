@@ -3068,3 +3068,31 @@ html[data-tone='light'] .focus-legend .neutral {
     padding-right: 2px;
   }
 }
+/* LIVE COURT: the tab bar of the other pages on top; the score, rotation, phase and SO / BP stay on the line below
+   (no brand and no « VUE COACH » button any more); the court takes what is left of the screen. */
+.coach-live-court > .coach-shell > .coach-nav {
+  display: grid;
+  margin-bottom: 8px;
+}
+.live-header-tabs .live-insight-brand,
+.live-header-tabs .live-mode-pill {
+  display: none;
+}
+.live-court-view .live-insight-header.live-header-tabs {
+  grid-template-columns: minmax(320px, 1fr) 78px 105px auto;
+}
+.coach-live-court .live-court-view {
+  --live-nav-height: 62px;
+  height: calc(100vh - 16px - var(--live-nav-height));
+  height: calc(100dvh - 16px - var(--live-nav-height));
+  min-height: 0;
+}
+/* The dotted line of the 3 metres (attack line), between the front and the back row. */
+.live-court-grid::before {
+  content: '';
+  position: absolute;
+  left: -3%;
+  right: -3%;
+  top: 50%;
+  border-top: 2px dashed var(--live-cyan);
+}
