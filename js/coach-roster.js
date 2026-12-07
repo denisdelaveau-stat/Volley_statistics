@@ -120,13 +120,19 @@
       m.cls +
       (slot >= 0 ? ' rs-slot' + (slot + 1) : '') +
       (el === 'full' ? ' rs-dim' : '') +
-      '"><button type="button" class="rs-body" data-open-player="' +
+      '"><button type="button" class="rs-body" data-roster-select="' +
       esc(e.playerId) +
-      '" data-open-origin="roster" data-roster-player="' +
+      '" data-roster-player="' +
       esc(e.playerId) +
-      '" aria-label="' +
+      '" aria-pressed="' +
+      (slot >= 0) +
+      '"' +
+      (el === 'ok' || el === 'selected' ? '' : ' aria-disabled="true" data-roster-why="' + el + '"') +
+      ' aria-label="' +
       esc(label) +
-      '"><span class="rs-top"><b class="rs-num">' +
+      '"><i class="rs-ring" aria-hidden="true">' +
+      (slot >= 0 ? '✓' : '') +
+      '</i><span class="rs-top"><b class="rs-num">' +
       esc(e.jerseyNumber) +
       '</b><i class="rs-dot" aria-hidden="true">' +
       s.dot +
@@ -146,18 +152,7 @@
       m.arrow +
       '</i> ' +
       esc(t(m.word)) +
-      '</span></button>' +
-      '<button type="button" class="rs-select" data-roster-select="' +
-      esc(e.playerId) +
-      '" aria-pressed="' +
-      (slot >= 0) +
-      '"' +
-      (el === 'ok' || el === 'selected' ? '' : ' aria-disabled="true" data-roster-why="' + el + '"') +
-      ' aria-label="' +
-      esc(t('coach.roster.selectLabel', { name: full })) +
-      '"><i aria-hidden="true">' +
-      (slot >= 0 ? '✓' : '') +
-      '</i></button></article>'
+      '</span></button></article>'
     );
   }
   function renderRoster() {
@@ -217,7 +212,7 @@
         '</div></div>',
       h = sharedHeading(t('coach.roster.title'), '', filters, 'rotations-head');
     h +=
-      '<div class="rs-split"><div class="rs-grid" data-open-list="' +
+      '<div class="rs-split" data-open-list="' +
       esc(
         shown
           .map(function (e) {
@@ -225,7 +220,7 @@
           })
           .join(',')
       ) +
-      '">' +
+      '"><div class="rs-grid">' +
       shown
         .map(function (e) {
           return cardHTML(e, tab === 'all', all);
@@ -267,29 +262,19 @@
   }
   // Action bar (4.5, -53 to -57): a message that follows the selection (a polite live region), « Effacer » when
   // something is selected, and « Lancer le Duel de poste », enabled with two players.
-  function message(all) {
-    var sel = slotIds(all),
-      one = entryOf(all, sel[0]),
-      two = entryOf(all, sel[1]),
-      name = function (e) {
-        return '#' + e.jerseyNumber + ' ' + String(e.displayName || '').toUpperCase();
-      };
+  function message() {
     if (C.rosterNotice && C.rosterNotice.until > Date.now()) return C.rosterNotice.text;
-    if (!one) return t('coach.roster.message0');
-    if (sel.length === 1) return t('coach.roster.message1', { player: name(one) });
-    if (duelReady(all)) return t('coach.roster.message2', { a: name(one), b: name(two) });
-    return t('coach.roster.messageN', { n: sel.length });
+    return t('coach.roster.message0');
   }
   function actionBar(all) {
-    var n = selected().length;
+    var sel = selected(),
+      n = sel.length;
     return (
-      '<div class="rs-actions"><p class="rs-message" role="status" aria-live="polite">' +
-      esc(message(all)) +
-      '</p>' +
-      (n
-        ? '<button type="button" class="rs-clear" data-roster-clear>' + esc(t('coach.roster.clear')) + '</button>'
-        : '') +
-      '<button type="button" class="rs-analyse" data-roster-analyse' +
+      '<div class="rs-actions"><button type="button" class="rs-sheet"' +
+      (n === 1 ? ' data-open-player="' + esc(sel[0]) + '" data-open-origin="roster"' : ' disabled') +
+      '>' +
+      esc(t('coach.roster.sheet')) +
+      '</button><button type="button" class="rs-analyse" data-roster-analyse' +
       (n >= 2 ? '' : ' disabled') +
       '>' +
       esc(t('coach.roster.analyse')) +
@@ -297,7 +282,9 @@
       (duelReady(all) ? '' : ' disabled') +
       '>' +
       esc(t('coach.roster.launch')) +
-      '</button></div>'
+      '</button><p class="rs-message" role="status" aria-live="polite">' +
+      esc(message()) +
+      '</p></div>'
     );
   }
   // A short, non-blocking message of about 3 seconds when a disabled circle is tapped (-49).
@@ -353,12 +340,6 @@
       if (k >= 0) list.splice(k, 1);
       else list.push(f.dataset.rosterMomentum);
       C.rosterMomentum = list;
-      renderRoster();
-      return;
-    }
-    if (event.target.closest('[data-roster-clear]')) {
-      C.rosterSelected = [];
-      C.rosterNotice = null;
       renderRoster();
       return;
     }
