@@ -153,7 +153,9 @@ def test_empty_landscape_is_neutral_zero_or_na(browser):
     assert "0" in page.locator(".live-scoreboard").inner_text()
     assert "NA" in page.locator(".live-header-badge").inner_text()
 
-    page.locator(".live-mode-pill").click()
+    # No « VUE COACH » button any more: the tab bar of the other pages is on top (2026-12-07).
+    assert not page.locator(".live-mode-pill").is_visible() and page.locator('[data-coach-tab="overview"]').is_visible()
+    page.locator('[data-coach-tab="overview"]').click()
     page.locator('[data-coach-tab="players"]').click()
     page.locator("[data-empty-detail]").click()
     assert page.locator(".player-focus-view").is_visible()

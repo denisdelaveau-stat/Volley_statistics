@@ -158,6 +158,7 @@
     return (
       '<header class="live-insight-header ' +
       (empty ? 'live-header-empty' : '') +
+      (C.view === 'live-court' ? ' live-header-tabs' : '') +
       '"><div class="live-insight-brand"><span class="live-logo">◉</span><b>VolleyLive <em>Insight</em></b></div><button type="button" class="live-mode-pill" data-coach-go="overview">' +
       esc(t('coach.live.coachViewUpper')) +
       (C.view === 'player-focus' ? ' &gt; ' + esc(t('coach.live.playerUpper')) : '') +

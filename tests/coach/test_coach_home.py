@@ -86,11 +86,11 @@ def test_card_values_equal_the_page_one_tap_opens_it_and_the_scroll_is_kept(brow
     page.locator('[data-coach-tab="home"]').click()
     page.wait_for_timeout(100)
     assert screen.evaluate("s => s.scrollTop") == 300
-    # The « Synthèse » card opens it on the set in progress; « ‹ Retour » comes back home.
+    # The « Synthèse » card opens it on the set in progress; « Fermer » comes back home.
     page.locator('[data-home-open="set-summary"]').click()
     assert page.locator(".ss-view .coach-title").inner_text() == "Synthèse."
     assert page.locator("[data-summary-moment]").input_value() == "2:now"
-    page.locator(".ss-top [data-summary-close]").click()
+    page.locator(".ss-actions [data-summary-close]").click()
     assert page.locator(".ch-heading").count() == 1
     assert errors == []
     page.close()

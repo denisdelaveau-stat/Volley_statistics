@@ -61,7 +61,7 @@ def test_card_opens_once_at_the_end_of_a_set_on_the_live_match(browser):
     assert page.locator("[data-summary-moment]").input_value() == "2:end"
     # The live match wins over the replay held by the session.
     assert page.locator(".ss-banner").inner_text().split("\n")[:2] == ["Nous", "21"]
-    assert page.locator(".ss-pill").inner_text() == "SET TERMINÉ"
+    assert page.locator(".ss-pill").count() == 0 and page.locator(".ss-back").count() == 0  # no top bar (2026-12-07)
     assert "SET PERDU" in page.locator(".ss-result").inner_text()
     # « Fermer » goes back to the capture screen; a reload does not open the card again.
     page.locator(".ss-actions [data-summary-close]").click()
@@ -130,8 +130,8 @@ def test_card_content_colours_scrubber_set_switch_and_integrity(browser):
     # At most three leads, each one worded as a lead.
     leads = page.locator(".ss-leads li").all_inner_texts()
     assert 1 <= len(leads) <= 3 and all("Piste :" in lead for lead in leads)
-    # From the Coach View, « Retour » goes back to the tab that opened the card.
-    page.locator(".ss-top [data-summary-close]").click()
+    # From the Coach View, « Fermer » goes back to the tab that opened the card.
+    page.locator(".ss-actions [data-summary-close]").click()
     assert page.locator('[data-coach-tab="home"]').get_attribute("aria-selected") == "true"
     assert errors == []
     page.close()
@@ -208,7 +208,7 @@ def test_timeout_card_is_the_set_card_on_the_current_set_and_records_timeouts(br
     assert options[1].startswith("Set 2 · TM nous à ") and options[2].startswith("Set 2 · TM A à ")
     page.locator("[data-summary-moment]").select_option("2:t0")
     page.wait_for_timeout(100)
-    assert page.locator(".ss-pill").inner_text() == "TEMPS MORT"
+    assert page.locator("[data-summary-moment] option:checked").inner_text().startswith("Set 2 · TM nous à ")
     assert page.locator(".coach-subtitle").first.inner_text().startswith("Set 2 · temps mort à ")
     assert page.locator("[data-timeout-record]").count() == 0
     assert "TM : NOUS 1/2 · A 0/2" in page.locator(".ss-meta").inner_text()
@@ -217,8 +217,8 @@ def test_timeout_card_is_the_set_card_on_the_current_set_and_records_timeouts(br
     stored = page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.timeouts.v1'))")
     assert stored["matchId"] == V1["match"]["id"]
     assert [(x["set"], x["team"]) for x in stored["timeouts"]] == [(2, "US"), (2, "OPP")]
-    # « Retour » goes back to the Coach View tab.
-    page.locator(".ss-top [data-summary-close]").click()
+    # « Fermer » goes back to the Coach View tab.
+    page.locator(".ss-actions [data-summary-close]").click()
     assert page.locator('[data-coach-tab="home"]').get_attribute("aria-selected") == "true"
     page.evaluate("window.VolleyCoach.close()")
     # The match file carries the timeouts.
