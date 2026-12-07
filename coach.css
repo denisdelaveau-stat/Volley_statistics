@@ -133,10 +133,25 @@
 .coach-nav button:last-child {
   border-right: 0;
 }
+.coach-nav button {
+  position: relative;
+  color: color-mix(in srgb, var(--cv-text, #c8def5) 72%, transparent); /* the other pages: quieter */
+}
+/* The page you are on: a solid bright cell with a bar under it, so the bar reads as « you are here » at a glance. */
 .coach-nav button.active {
-  background: var(--cv-active, linear-gradient(180deg, #0d9dd1, #0873ad));
-  color: var(--cv-active-ink, #fff);
-  box-shadow: var(--cv-active-glow, inset 0 0 18px rgba(73, 231, 255, 0.65));
+  background: var(--cv-active, var(--coach-cyan, #12d7f2));
+  color: var(--cv-active-ink, var(--coach-ink, #031a36));
+  box-shadow: var(--cv-active-glow, none);
+  font-weight: 900;
+}
+.coach-nav button.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--cv-active-ink, var(--coach-ink, #031a36));
 }
 .coach-heading-row {
   display: flex;
