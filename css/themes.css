@@ -625,6 +625,9 @@ html[data-theme='carbon'] .coach-app {
   --cv-active-ink: var(--th-accent-ink);
   --cv-active-glow: none;
   --cv-selected: var(--th-surface-3);
+  --cv-nav-rail: var(--th-bg);
+  --cv-nav-cell: var(--th-surface-3);
+  --cv-nav-text: var(--th-text);
 }
 html[data-theme='light'] .coach-app {
   --cv-bg: var(--th-bg);
@@ -647,6 +650,9 @@ html[data-theme='light'] .coach-app {
   --cv-active-ink: var(--th-accent-ink);
   --cv-active-glow: none;
   --cv-selected: var(--th-surface-3);
+  --cv-nav-rail: var(--th-surface-3);
+  --cv-nav-cell: var(--th-surface);
+  --cv-nav-text: var(--th-text);
 }
 html[data-theme='intense'] .coach-app {
   --cv-bg: #ffffff;
@@ -669,6 +675,9 @@ html[data-theme='intense'] .coach-app {
   --cv-active-ink: #ffffff;
   --cv-active-glow: none;
   --cv-selected: #f2f2f2;
+  --cv-nav-rail: #cfcfcf;
+  --cv-nav-cell: #ffffff;
+  --cv-nav-text: #000000;
 }
 html[data-theme] .coach-app,
 html[data-theme] .coach-app .live-court-view,
