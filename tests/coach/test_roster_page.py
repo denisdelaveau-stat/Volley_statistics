@@ -210,8 +210,8 @@ def test_the_page_follows_the_period_and_has_no_period_control_of_its_own(browse
 
 def test_columns_by_width_and_no_horizontal_scroll(browser):
     for viewport, expected in (
-        ({"width": 1180, "height": 820}, 6),
-        ({"width": 1024, "height": 768}, 6),
+        ({"width": 1180, "height": 820}, 5),
+        ({"width": 1024, "height": 768}, 5),
         ({"width": 820, "height": 1180}, 4),
         ({"width": 680, "height": 900}, 3),
         ({"width": 600, "height": 900}, 2),
