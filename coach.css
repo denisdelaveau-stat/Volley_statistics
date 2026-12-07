@@ -1461,7 +1461,7 @@
   border-bottom: 2px solid var(--cv-text, #9eb8c8);
   background:
     repeating-linear-gradient(0deg, transparent 0 4px, rgba(163, 201, 218, 0.45) 4px 5px),
-    repeating-linear-gradient(90deg, transparent 0 8px, rgba(163, 201, 218, 0.45) 8px 9px);
+    repeating-linear-gradient(90deg, transparent 0 8px, rgba(163, 201, 218, 0.45) 8px 9px), var(--cv-bg, #06162d); /* opaque: the net is in front of the court, its edge line never shows through */
 }
 .live-net::before,
 .live-net::after {
