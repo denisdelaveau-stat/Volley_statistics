@@ -78,6 +78,10 @@
     if (sel.length >= 2) return 'full';
     return 'ok';
   }
+  // Role colour of the chip (the shared role palette identifies the position only, never performance, -30).
+  function roleKey(code) {
+    return { OH: 'oh', OPP: 'opp', MB: 'mb', S: 'setter', L: 'libero' }[code] || 'libero';
+  }
   function isOnCourt(e) {
     return e.status === 'ON_COURT';
   }
@@ -114,7 +118,15 @@
       '</i></span><span class="rs-name">' +
       esc(String(full).toUpperCase()) +
       '</span>' +
-      (showPosition ? '<span class="rs-pos">' + esc(window.VolleyPlayerUI.roleLong(e.position)) + '</span>' : '') +
+      (showPosition
+        ? '<span class="rs-pos"><span class="live-role role-' +
+          roleKey(e.position) +
+          '" data-player-role="' +
+          roleKey(e.position) +
+          '">' +
+          esc(window.VolleyPlayerUI.roleShort(e.position)) +
+          '</span></span>'
+        : '') +
       '<span class="rs-band"><i aria-hidden="true">' +
       m.arrow +
       '</i> ' +

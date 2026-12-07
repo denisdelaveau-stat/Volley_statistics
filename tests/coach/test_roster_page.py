@@ -3,7 +3,7 @@ selection circle, the position tabs and the status filters on the line of the ti
 player sheet and « ← Retour » comes back to the roster."""
 from test_coach_consistency import open_coach
 
-LONG = ["R4", "Pointu", "Central", "Passeur", "Libero"]
+CHIPS = ["R4", "Po", "C", "Pa", "L"]  # position chips, in the fixed order of the page
 
 
 def _open(browser, viewport=None):
@@ -24,7 +24,7 @@ def test_tab_after_rotations_and_a_card_per_player_in_the_fixed_order(browser):
     assert page.locator(".rs-card").count() >= 6
     # Position group (R4, Pointus, Centraux, Passeurs, Libéros), then ascending jersey number; never by momentum (-18).
     order = page.locator(".rs-card .rs-pos").all_inner_texts()
-    ranks = [LONG.index(r) for r in order]
+    ranks = [CHIPS.index(r) for r in order]
     assert ranks == sorted(ranks), order
     numbers = page.locator(".rs-card .rs-num").evaluate_all("x => x.map(e => +e.textContent)")
     for i in range(1, len(numbers)):
@@ -73,25 +73,43 @@ def test_momentum_filters_combine_with_the_position_tab_and_never_sort(browser):
     assert page.locator(".rs-card .rs-num").all_inner_texts() == order
     move("INSUFFICIENT").click()
     page.locator('[data-roster-tab="MB"]').click()  # position AND momentum
-    assert set(bands()) <= {"Insuffisant"} and set(page.locator(".rs-card .rs-pos").all_inner_texts()) <= {"Central"}
+    assert set(bands()) <= {"Insuffisant"} and set(page.locator(".rs-card .rs-pos").all_inner_texts()) <= {"C"}
     assert errors == []
     page.close()
 
 
-def test_players_on_court_now_have_a_small_ball_under_the_selection_circle(browser):
+def test_players_on_court_now_have_a_small_orange_ball_at_the_bottom_right(browser):
     page, errors = _open(browser)
     court = page.locator(".rs-card.rs-court")
     assert court.count() == 6, "the six players of LIVE COURT"
     assert page.locator(".rs-ball").count() == 6 and page.locator(".rs-card:not(.rs-court) .rs-ball").count() == 0
     card = court.first
+    box = card.bounding_box()
     ball = card.locator(".rs-ball").bounding_box()
-    circle = card.locator(".rs-select i").bounding_box()
-    # The same size as the selection circle (34 px), right under it and aligned with it.
-    assert abs(ball["width"] - circle["width"]) < 1 and abs(ball["height"] - circle["height"]) < 1, (ball, circle)
-    assert ball["y"] >= circle["y"] + circle["height"] - 1 and abs(ball["x"] - circle["x"]) < 2, (ball, circle)
+    band = card.locator(".rs-band").bounding_box()
+    name = card.locator(".rs-name").bounding_box()
+    # Bottom right of the card, above the momentum band, 34 px, never on the name.
+    assert abs(ball["width"] - 34) < 1 and abs(ball["height"] - 34) < 1, ball
+    assert box["x"] + box["width"] - (ball["x"] + ball["width"]) < 20, (box, ball)
+    assert ball["y"] + ball["height"] <= band["y"] + 1 and ball["y"] > name["y"] + name["height"] - 1, (ball, name, band)
+    colour = card.locator(".rs-ball").evaluate("e => getComputedStyle(e).color")
+    assert colour != page.evaluate("getComputedStyle(document.querySelector('.rs-view')).getPropertyValue('--rs-rising')") and "255, 162, 74" in colour, colour
     assert card.locator(".rs-ball").get_attribute("aria-label") == "Sur le terrain"
-    # The count of the legend line names them: « 6 sur le terrain ».
     assert "6 sur le terrain" in page.locator(".rs-legend").inner_text()
+    assert errors == []
+    page.close()
+
+
+def test_names_are_small_and_always_complete(browser):
+    page, errors = _open(browser)
+    for viewport in ({"width": 1180, "height": 820}, {"width": 820, "height": 1180}, {"width": 680, "height": 900}):
+        page.set_viewport_size(viewport)
+        page.wait_for_timeout(120)
+        sizes = page.locator(".rs-name").evaluate_all(
+            "x => x.map(e => [parseFloat(getComputedStyle(e).fontSize), getComputedStyle(e).whiteSpace, getComputedStyle(e).textOverflow, e.scrollWidth <= e.clientWidth + 1])"
+        )
+        # Smaller than the number, never cut (wraps), whole inside its box.
+        assert all(s[0] <= 15.1 and s[1] == "normal" and s[2] != "ellipsis" and s[3] for s in sizes), (viewport, sizes)
     assert errors == []
     page.close()
 

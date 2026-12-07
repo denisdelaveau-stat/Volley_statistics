@@ -168,19 +168,20 @@ html[data-tone='light'] .rs-view {
 .rs-name {
   display: block;
   margin-top: 6px;
-  overflow: hidden;
-  font-size: clamp(15px, 1.6vw, 20px);
+  font-size: clamp(12px, 1.25vw, 15px);
   font-weight: 800;
   letter-spacing: 0.01em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.15;
+  /* The whole name is always shown: it wraps on two lines instead of being cut (product decision of 2026-12-07). */
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 .rs-pos {
   display: block;
-  margin-top: 4px;
-  color: var(--cv-muted, #9cc2dd);
-  font-size: clamp(13px, 1.3vw, 16px);
-  line-height: 1.25;
+  margin-top: 6px;
+}
+.rs-pos .live-role {
+  font-size: clamp(12px, 1.2vw, 15px);
 }
 /* Momentum band: full width at the bottom of the card, 26 px, 3 px top border in the momentum colour (-31). */
 .rs-band {
@@ -323,19 +324,19 @@ html[data-tone='light'] .rs-view {
     min-width: 44px;
   }
 }
-/* Players on court now: a small volleyball under the selection circle, the same size (34 px), in the green of the status
-   dot; the status is also written for assistive technology (-07). */
+/* Players on court now: a small volleyball at the bottom right of the card, above the momentum band, in orange (green is
+   the colour of the rising momentum); the status is also written for assistive technology (-07). */
 .rs-ball,
 .rs-ball svg {
   background: transparent !important; /* a global style gives [role='img'] a white background */
 }
 .rs-ball {
   position: absolute;
-  top: 50px;
-  right: 9px;
+  right: 12px;
+  bottom: 52px;
   width: 34px;
   height: 34px;
-  color: var(--rs-rising);
+  color: #ffa24a;
 }
 .rs-ball svg {
   display: block;
