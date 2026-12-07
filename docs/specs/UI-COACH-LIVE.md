@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-LIVE` |
 | Status | Current |
-| Version | 1.9 |
+| Version | 1.10 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-06 |
 | Source of truth | `js/coach-live.js`, `coach-live-config.js` (`window.VolleyCoachConfig`), `coach.css` |
@@ -12,7 +12,7 @@
 
 ## 1. Purpose
 
-Two full-screen views for the bench during the match: LIVE COURT shows the six players on court with a status per
+Two views for the bench during the match (LIVE COURT under the tab bar of the Coach View, PLAYER FOCUS full screen): LIVE COURT shows the six players on court with a status per
 player; PLAYER FOCUS details one player skill by skill.
 
 ## 2. Scope
@@ -104,3 +104,4 @@ colour only. Texts: `coach.live.*` keys.
 | 1.7 | 2026-12-06 | LIVE COURT: no lines between the zones; the tab « Équipe » is « Rotations » (`-03`, `-07`; UI-COACH-ROTATIONS 2.0). |
 | 1.8 | 2026-12-07 | LIVE COURT shows the tab bar, the score line below it, and a dotted line of the 3 metres (`-02`, `-03`). |
 | 1.9 | 2026-12-07 | « SUR LE TERRAIN » on the score line, the score centred, a white 3 m line, the edge line of the court drawn on its slanted sides (`-02`, `-03`). |
+| 1.10 | 2026-12-07 | Purpose reworded: LIVE COURT is no longer a full-screen view (`-02`). |
