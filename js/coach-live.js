@@ -159,7 +159,12 @@
       '<header class="live-insight-header ' +
       (empty ? 'live-header-empty' : '') +
       (C.view === 'live-court' ? ' live-header-tabs' : '') +
-      '"><div class="live-insight-brand"><span class="live-logo">◉</span><b>VolleyLive <em>Insight</em></b></div><button type="button" class="live-mode-pill" data-coach-go="overview">' +
+      '">' +
+      // LIVE COURT: « SUR LE TERRAIN » and the status legend on the same line as the score (product owner, 2026-12-07).
+      (C.view === 'live-court'
+        ? '<div class="live-title-block"><h1>' + esc(t('coach.onCourtUpper')) + '</h1>' + statusLegend() + '</div>'
+        : '') +
+      '<div class="live-insight-brand"><span class="live-logo">◉</span><b>VolleyLive <em>Insight</em></b></div><button type="button" class="live-mode-pill" data-coach-go="overview">' +
       esc(t('coach.live.coachViewUpper')) +
       (C.view === 'player-focus' ? ' &gt; ' + esc(t('coach.live.playerUpper')) : '') +
       '</button><div class="live-scoreboard"><span>HOME</span><strong class="' +
@@ -244,6 +249,17 @@
       '</div></section>'
     );
   }
+  function statusLegend() {
+    return (
+      '<div class="live-status-legend"><span class="good">' +
+      esc(t('coach.live.legendGood')) +
+      '</span><span class="watch">' +
+      esc(t('coach.live.legendWatch')) +
+      '</span><span class="difficulty">' +
+      esc(t('coach.live.legendDifficulty')) +
+      '</span></div>'
+    );
+  }
   function renderLiveCourt() {
     if (needsLandscape()) {
       content.innerHTML =
@@ -259,16 +275,8 @@
     var h = '<div class="live-court-view">' + liveHeader(true),
       m = C.data.match;
     h +=
-      '<section class="live-court-panel"><div class="live-section-head"><h1>' +
-      esc(t('coach.onCourtUpper')) +
-      '</h1><div class="live-status-legend"><span class="good">' +
-      esc(t('coach.live.legendGood')) +
-      '</span><span class="watch">' +
-      esc(t('coach.live.legendWatch')) +
-      '</span><span class="difficulty">' +
-      esc(t('coach.live.legendDifficulty')) +
       // The net without its « FILET » label (product owner, 2026-12-06).
-      '</span></div></div><div class="live-half-court"><div class="live-net"></div><div class="live-court-grid"';
+      '<section class="live-court-panel"><div class="live-half-court"><div class="live-net"></div><div class="live-court-grid"';
     if (C.data.empty) {
       h += '>';
       [4, 3, 2, 5, 6, 1].forEach(function (pos) {
