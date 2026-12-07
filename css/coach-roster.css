@@ -132,12 +132,24 @@ html[data-tone='light'] .rs-view {
   --rs-slot: #b497f5;
   background: linear-gradient(rgba(180, 151, 245, 0.1), rgba(180, 151, 245, 0.1)), var(--rs-card);
 }
+.rs-slot3 {
+  --rs-slot: #f5b04c;
+  background: linear-gradient(rgba(245, 176, 76, 0.1), rgba(245, 176, 76, 0.1)), var(--rs-card);
+}
+.rs-slot4 {
+  --rs-slot: #ff8fb1;
+  background: linear-gradient(rgba(255, 143, 177, 0.1), rgba(255, 143, 177, 0.1)), var(--rs-card);
+}
 .rs-slot1,
-.rs-slot2 {
+.rs-slot2,
+.rs-slot3,
+.rs-slot4 {
   border: 2px solid var(--rs-slot);
 }
 .rs-slot1 .rs-select i,
-.rs-slot2 .rs-select i {
+.rs-slot2 .rs-select i,
+.rs-slot3 .rs-select i,
+.rs-slot4 .rs-select i {
   border-color: var(--rs-slot);
   background: var(--rs-slot);
 }
@@ -168,13 +180,14 @@ html[data-tone='light'] .rs-view {
 .rs-name {
   display: block;
   margin-top: 6px;
-  font-size: clamp(12px, 1.25vw, 15px);
+  /* One line, whole: the script shrinks the font until the name fits its card (fitNames). */
+  max-width: calc(100% - 4px);
+  font-size: clamp(13px, 1.4vw, 17px);
   font-weight: 800;
   letter-spacing: 0.01em;
   line-height: 1.15;
-  /* The whole name is always shown: it wraps on two lines instead of being cut (product decision of 2026-12-07). */
-  overflow-wrap: anywhere;
-  white-space: normal;
+  overflow: hidden;
+  white-space: nowrap;
 }
 .rs-pos {
   display: block;
@@ -191,7 +204,9 @@ html[data-tone='light'] .rs-view {
   gap: 4px;
   min-height: clamp(34px, 3.2vw, 42px);
   margin: auto -14px 0;
+  width: calc(100% + 28px);
   border-top: 3px solid var(--rs-c, var(--rs-none));
+  background: color-mix(in srgb, var(--rs-c, var(--rs-none)) 22%, transparent);
   color: var(--rs-c, var(--rs-none));
   font-size: clamp(13px, 1.4vw, 17px);
   font-weight: 800;
@@ -323,61 +338,4 @@ html[data-tone='light'] .rs-view {
   .rs-status button {
     min-width: 44px;
   }
-}
-/* Players on court now: a small volleyball at the bottom right of the card, above the momentum band, in orange (green is
-   the colour of the rising momentum); the status is also written for assistive technology (-07). */
-.rs-ball,
-.rs-ball svg {
-  background: transparent !important; /* a global style gives [role='img'] a white background */
-}
-.rs-ball {
-  position: absolute;
-  right: 12px;
-  bottom: 52px;
-  width: 34px;
-  height: 34px;
-  color: #ffa24a;
-}
-.rs-ball svg {
-  display: block;
-}
-/* Action bar at the bottom of the page: the message, « Effacer » and « Lancer le Duel de poste » (-53 to -57). */
-.rs-actions {
-  position: sticky;
-  bottom: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border: 1px solid var(--rs-line);
-  border-radius: 12px;
-  background: var(--cv-bg, #06142a);
-}
-.rs-message {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.3;
-}
-.rs-actions button {
-  flex: none;
-  min-height: 44px;
-  padding: 0 16px;
-  border: 1px solid var(--rs-line);
-  border-radius: 10px;
-  background: transparent;
-  color: var(--cv-text, #e2edf3);
-  font-size: 15px;
-  font-weight: 800;
-}
-.rs-actions .rs-launch {
-  border-color: var(--rs-accent);
-  background: var(--rs-accent);
-  color: var(--coach-ink, #04141f);
-}
-.rs-actions .rs-launch:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
 }

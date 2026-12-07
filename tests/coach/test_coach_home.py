@@ -60,7 +60,7 @@ def test_home_opens_first_with_one_card_per_page_and_attention_states(browser):
         "set-summary",
     ]
     # « Part & efficacité » is the tab « Attaque » of the player sheet (UI-PLAYER-CARD-158): a link to it opens home.
-    for view in ("analysis", "config", "profiles", "attack"):
+    for view in ("config", "profiles", "attack"):
         page.evaluate("v => window.VolleyCoach.open(v)", view)
         page.wait_for_timeout(80)
         assert page.locator(".ch-heading").inner_text() == "Accueil."

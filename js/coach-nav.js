@@ -45,8 +45,8 @@
     return TABS.filter(tabAvailable);
   }
   function activeTab() {
-    // The Duel is reached from « Équipe »: its tab stays highlighted.
-    return C.view === 'duel' ? 'roster' : C.view;
+    // The Duel and the Analysis are reached from « Équipe »: its tab stays highlighted.
+    return C.view === 'duel' || C.view === 'analysis' ? 'roster' : C.view;
   }
   function tabButton(id, active) {
     var extra = id === 'set-summary' ? 'set-summary-tab' : '';
@@ -68,7 +68,7 @@
   function renderBrand() {
     P.screen.classList.toggle(
       'coach-page-compact',
-      ['overview', 'rotations', 'roster', 'duel', 'matrix'].indexOf(C.view) >= 0
+      ['overview', 'rotations', 'roster', 'duel', 'analysis', 'matrix'].indexOf(C.view) >= 0
     );
   }
   function renderNav() {
