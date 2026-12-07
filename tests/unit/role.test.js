@@ -46,10 +46,10 @@ test('a role is stored and applied; an unknown role is refused and an unknown st
   assert.equal(attributes['data-role'], 'scorer');
   assert.equal(stored['volleyLive.role.v1'], JSON.stringify('scorer'));
   assert.equal(role.current(), 'scorer');
-  assert.equal(role.set('admin'), false);
+  assert.equal(role.set('root'), false);
   assert.equal(role.current(), 'scorer');
   assert.equal(role.set('spectator'), true);
   assert.equal(attributes['data-role'], 'spectator');
-  assert.equal(load({ 'volleyLive.role.v1': JSON.stringify('admin') }).role.current(), 'coach');
+  assert.equal(load({ 'volleyLive.role.v1': JSON.stringify('root') }).role.current(), 'coach');
   assert.equal(load({ 'volleyLive.role.v1': JSON.stringify('spectator') }).attributes['data-role'], 'spectator');
 });

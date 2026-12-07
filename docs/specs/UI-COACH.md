@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `UI-COACH` |
 | Status | Current |
-| Version | 1.14 |
+| Version | 1.15 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-06 |
+| Last review | 2026-12-08 |
 | Source of truth | `coach.js` (`window.VolleyCoach`), `js/coach-core.js` (data loading, rally model, shared cards, empty states), `js/coach-overview.js`, `coach.css`, `index.html` (`#coachScreen`) |
-| Related specs | UI-COACH-HOME, UI-COACH-ROTATIONS, UI-COACH-PLAYERS, UI-COACH-LIVE, UI-COACH-SET-SUMMARY, UI-LIBRARY (entry), DOM-STATS (indicators), SYS-JSON (data), SYS-ARCH-07 (read only) |
+| Related specs | UI-COACH-HOME, UI-COACH-ROTATIONS, UI-COACH-ROSTER, UI-COACH-LIVE, UI-COACH-SET-SUMMARY, UI-LIBRARY (entry), DOM-STATS (indicators), SYS-JSON (data), SYS-ARCH-07 (read only) |
 
 ## 1. Purpose
 
@@ -19,7 +19,7 @@ player performance. This spec covers its shell, its data source and the overview
 
 - In scope: entry and exit, tabs, header, data source, period selector, overview content,
   empty state.
-- Out of scope: the other tabs (UI-COACH-ROTATIONS, UI-COACH-PLAYERS, UI-COACH-LIVE); indicator formulas (DOM-STATS).
+- Out of scope: the other tabs (UI-COACH-ROTATIONS, UI-COACH-ROSTER, UI-COACH-LIVE); indicator formulas (DOM-STATS).
 
 ## 3. Definitions
 
@@ -33,8 +33,8 @@ player performance. This spec covers its shell, its data source and the overview
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-01` | The Coach View opens from the Match Library (« Vue coach », double-click or Enter on a row), on its visual home screen (UI-COACH-HOME); « ← ACCUEIL » closes it and returns to the screen that opened it (Match Library by default), focus on its entry control. | UI-LIBRARY-09 |
-| `UI-COACH-02` | Tabs (a fixed bar, no user configuration; source `js/coach-nav.js`): « ⌂ » (home screen, UI-COACH-HOME), « Vue coach » (overview), « Live court », « Rotations », « Joueurs », « Rallye Matrix » (UI-COACH-MATRIX), « Synthèse » (visible when there is a set in progress on the live match or a completed set, UI-COACH-SET-SUMMARY) and « PLAYER FOCUS », the last one visible only while a player is focused; PLAYER FOCUS is a full-screen view; « Live court » and « Synthèse » show the tab bar like the other pages (« Live court » with its score line under it, « Synthèse » with no « ‹ Retour » and no status pill). | Product |
-| `UI-COACH-03` | The header carries « ← ACCUEIL » and the brand. The pill of the source (« AUCUN MATCH », « REPLAY · MATCH », « V2.1 · MATCH » or « LIVE · MATCH ») stays in the page (`#coachLiveLabel`) but is hidden (product decision of 2026-12-06); « Vue coach », « Rotations », « Joueurs » and « Rallye Matrix » have no header at all (« Synthèse » has no top bar either: the tab bar comes first, then the title and the « Moment » list): the tab bar comes first and the title, with its compact selectors, follows on one line (UI-COACH-ROTATIONS-01). | Product |
+| `UI-COACH-02` | Tabs (a fixed bar, no user configuration; source `js/coach-nav.js`): « ⌂ » (home screen, UI-COACH-HOME), « Vue coach » (overview), « Live court », « Rotations », « Équipe » (UI-COACH-ROSTER), « Rallye Matrix » (UI-COACH-MATRIX), « Synthèse » (visible when there is a set in progress on the live match or a completed set, UI-COACH-SET-SUMMARY) and « PLAYER FOCUS », the last one visible only while a player is focused; PLAYER FOCUS is a full-screen view; « Live court » and « Synthèse » show the tab bar like the other pages (« Live court » with its score line under it, « Synthèse » with no « ‹ Retour » and no status pill). The bar is a rail (`--cv-nav-rail`) holding rounded cells (`--cv-nav-cell`, `--cv-nav-text`), the page you are on being a bright cyan pill with a shadow (`--cv-active`); the bar is **frozen** at the top of the screen when the page is scrolled (`position: sticky`). « Équipe » stays the highlighted tab on the Duel and the Analysis launched from it. | Product |
+| `UI-COACH-03` | The header carries « ← ACCUEIL » and the brand. The pill of the source (« AUCUN MATCH », « REPLAY · MATCH », « V2.1 · MATCH » or « LIVE · MATCH ») stays in the page (`#coachLiveLabel`) but is hidden (product decision of 2026-12-06); « Accueil », « Vue coach », « Rotations », « Équipe » and « Rallye Matrix » have no header at all (« Synthèse » has no top bar either: the tab bar comes first, then the title and the « Moment » list): the tab bar comes first and the title, with its compact selectors, follows on one line (UI-COACH-ROTATIONS-01). | Product |
 | `UI-COACH-04` | Nothing in the Coach View writes the active match, except the timeouts recorded from the « Synthèse » page, kept in a key of their own (UI-COACH-SET-SUMMARY-26, -27). | SYS-ARCH-07 |
 
 ### 4.2 Data source
@@ -42,7 +42,7 @@ player performance. This spec covers its shell, its data source and the overview
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-05` | The source is chosen in this order: empty after « Décharger »; the replay document of the session; the live match (`VolleyStatsAdapter.fromLocalStorage`); otherwise the raw capture keys, with phase, rotation and line-up rebuilt and a warning. Every document goes through `VolleyStatsAdapter.toCoachData`; « Charger JSON » validates the file first. | SYS-JSON |
-| `UI-COACH-06` | Retired in 1.8 (product owner, 2026-12-06): the banner « Origine des données » (and its buttons « Charger JSON », « Match live », « Décharger ») is removed from « Vue coach », « Rotations » and « Joueurs ». A file is loaded from the Match Library or from the empty variant (UI-COACH-15). | Product decision of 2026-12-06 |
+| `UI-COACH-06` | Retired in 1.8 (product owner, 2026-12-06): the banner « Origine des données » (and its buttons « Charger JSON », « Match live », « Décharger ») is removed from « Vue coach », « Rotations » and « Équipe ». A file is loaded from the Match Library or from the empty variant (UI-COACH-15). | Product decision of 2026-12-06 |
 | `UI-COACH-07` | Changing the source resets the period, phase filter, rotation, scope, role, player and skill. | Product |
 | `UI-COACH-08` | Values that rest on inferred context (phase, rotation, line-up) are marked as not backed by the document (`data-json-backed="false"`) and are never presented as measured. | SYS-JSON-16 |
 
@@ -50,7 +50,7 @@ player performance. This spec covers its shell, its data source and the overview
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-09` | The overview shows « Vue coach » and « Détecter la dynamique du match », and on the same line, on the right, the three period choices (« SET n », « MATCH », « 10 DERNIERS ») as one compact segmented control (28 px), in the same heading layout as « Rotations » and « Joueurs ». | Product |
+| `UI-COACH-09` | The overview shows « Vue coach » and « Détecter la dynamique du match », and on the same line, on the right, the three period choices (« SET n », « MATCH », « 10 DERNIERS ») as one compact segmented control (28 px), in the same heading layout as « Rotations » and « Équipe ». | Product |
 | `UI-COACH-10` | Retired in 1.8 (product owner, 2026-12-06): the score banner is removed from « Vue coach »; the coach has the scoreboard in front of them during the match. | Product decision of 2026-12-06 |
 | `UI-COACH-11` | Seven indicator cards. First line, the five essential indicators of a match: Side-out, Break point, Efficacité attaque, Réception +, Service. Second line: « Erreurs directes » (our errors, with « Att. n · Serv. n · Récep. n · Autres n ») and Bloc. Each has its value, sample (« n/d réceptions », « Échantillon limité »…) and, when thresholds exist, its status colour (DOM-STATS-01 to -07); the errors, the service and the block are neutral. Under 700 px the cards go on two columns, then one. | DOM-STATS, product decision of 2026-12-06 |
 | `UI-COACH-12` | « Organisation actuelle » shows the current court (libero included) with « Passeuse en Pn »; under the name of each player, the role abbreviation (Pa, R4, C, Po, L); no zone. | DOM-ROTATION-06 |
@@ -80,7 +80,7 @@ source name, unloaded flag).
 ## 8. Accessibility and language
 
 `role="tablist"` / `role="tab"` with `aria-selected`; the view title receives the focus after each render; touch
-targets at least 44 px (except the compact selectors of the title line and of the sections of « Vue coach », « Rotations » and « Joueurs » — period, phase, rotation tabs, view buttons — 28 px, by decision of the product owner). Texts: `coach.*` keys.
+targets at least 44 px (except the compact selectors of the title line and of the sections of « Vue coach », « Rotations », « Équipe », « Rallye Matrix » and « Synthèse » — period, phase, rotation tabs, view buttons — 28 px, by decision of the product owner). Texts: `coach.*` keys.
 
 ## 9. Acceptance and traceability
 
@@ -111,3 +111,4 @@ targets at least 44 px (except the compact selectors of the title line and of th
 | 1.12 | 2026-12-07 | « Synthèse » shows the tab bar (`-02`, `-03`). |
 | 1.13 | 2026-12-07 | « Live court » shows the tab bar; « Synthèse » loses its « ‹ Retour » and its pill (`-02`, `-03`). |
 | 1.14 | 2026-12-07 | Accessibility note: the 28 px selectors are on three pages (section 8). |
+| 1.15 | 2026-12-08 | Tab « Joueurs » replaced by « Équipe » (UI-COACH-ROSTER); the tab bar is a rail with a floating cyan pill for the active page and is frozen when scrolling (`-02`); « Accueil » has no header either (`-03`); the selectors of every page are 28 px segmented groups (section 8). |

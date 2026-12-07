@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-MATRIX` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.3 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-01 |
+| Last review | 2026-12-08 |
 | Source of truth | `js/coach-matrix.js` (`renderMatrix`, `matrixModel`), `css/coach-matrix.css`, `coach.js` (controls), `js/coach-nav.js` (tab), `js/coach-home.js` (card) |
 | Related specs | UI-COACH (shell, tabs), UI-COACH-HOME (card), UI-COACH-LIVE (on-court rule, outcome of an action), UI-SPECTATOR (GRAPH order and visible rallies), SYS-DESIGN |
 
@@ -38,14 +38,14 @@ Reference rendering (validated): [Nuit](../img/coach/rallye_matrix_night.png),
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-MATRIX-01` | A « Rallye Matrix » tab (after « Joueurs ») and home card open the page when a match is loaded; no tab without a match. The page has no top bar and its title is compact (same heading layout as « Rotations »). | REQ5 |
-| `UI-COACH-MATRIX-02` | One row per player of the team roster: role bubble with the jersey number in the role colour (shared palette), role (S, OH, MB, OPP, L) and, next to them, the number of touches on the visible rallies; no name. The label is a button that opens the player sheet (UI-PLAYER-CARD-72); ‹ › of the sheet follow the rows. | REQ5; SYS-DESIGN-02; UI-PLAYER-CARD |
+| `UI-COACH-MATRIX-01` | A « Rallye Matrix » tab (after « Équipe ») and home card open the page when a match is loaded; no tab without a match. The page has no top bar and its title is compact (same heading layout as « Rotations »). | REQ5 |
+| `UI-COACH-MATRIX-02` | One row per player **who played in the set** (on court in at least one of its rallies, whatever the window; a player who never entered has no row): role bubble with the jersey number in the role colour (shared palette), role (S, OH, MB, OPP, L) and, next to them, the number of touches on the visible rallies; no name. The label is a button that opens the player sheet (UI-PLAYER-CARD-72); ‹ › of the sheet follow the rows. | REQ5; SYS-DESIGN-02; UI-PLAYER-CARD |
 | `UI-COACH-MATRIX-03` | One column per visible rally: the rotation of the rally (setter zone, « P1 » to « P6 »), then the score after it (no rally number: it is in the cell titles) on two lines (ours above, so every column keeps the width of a cell and the spacing stays constant), a green underline when we won it, red when lost. | REQ5 |
 | `UI-COACH-MATRIX-04` | A cell is a plain square in a vivid colour, without symbol, and takes the first state that applies: green the player scored; red the player made a fault; blue the player touched the ball; grey the player was on court without touching it (discreet, `-13`); no colour (outline only) the player was not on court. A cell of a player on court has a band in a darker shade of its colour (every theme): at the top for the front row (zones 2, 3, 4), at the bottom for the back row (zones 1, 5, 6), from the line-up of the rally, libero applied. When the team touched the ball more than once in the rally, its first three touches are numbered « 1 », « 2 », « 3 » in the cells of the players who made them (« 1·3 » for a player with two); when the same player has two touches in a row among them (impossible, a capture error), no order is shown for that rally. A legend names the five states, the two bands and the numbers; each cell has a title « Rallye n : état ». | REQ5 (user decisions: colour only, pastel; row bands; touch order) |
-| `UI-COACH-MATRIX-05` | « Ancien → récent » (default) / « Récent → ancien » sets the column order; « Rallyes visibles » 5, 10 or « Tout le set » (default) keeps the most recent rallies of the set, as on the spectator GRAPH view. | REQ5; UI-SPECTATOR |
+| `UI-COACH-MATRIX-05` | « Chrono » (default, oldest first) / « Inverse » (newest first) sets the column order; the window list 5, 10 or « Tout le set » (default) keeps the most recent rallies of the set, as on the spectator GRAPH view. | REQ5; UI-SPECTATOR |
 | `UI-COACH-MATRIX-06` | Rows are sorted by touches on the visible rallies, most first, then by points, then by jersey number; the order follows every change of window, order or set. | REQ5 |
 | `UI-COACH-MATRIX-07` | The current set is shown by default; « SET n » buttons (when the match has more than one set) show another set. | Product |
-| `UI-COACH-MATRIX-09` | Filters: position buttons « Tous », S, OH, MB, OPP, L (as on « Joueurs ») and a « Joueur » list (« Tous les joueurs », then the players of the chosen position by jersey number) limit the rows shown; the ranking of the rows is kept; a new position resets the player to « Tous les joueurs ». | REQ5 |
+| `UI-COACH-MATRIX-09` | Filter: position buttons « Tous », S, OH, MB, OPP, L limit the rows shown; the ranking of the rows is kept. There is no player list: a player has his sheet (`-02`). All the filters (set, order, window, position) are on **one line** with the title, built like the selectors of « Analyse des rotations » (segmented groups, 28 px, rounded cells, cyan selection; the positions take the free width) with no subtitle; they wrap under 700 px. | REQ5; Product (2026-12-08) |
 | `UI-COACH-MATRIX-10` | The five states of the legend are toggles (40 px high, accent outline when on): with one or more chosen, only the cells of those states keep their colour and band, the others turn neutral (outline only); with none chosen, every cell is coloured. Rows and columns are unchanged. | REQ5 |
 | `UI-COACH-MATRIX-11` | A tap on a cell opens a pop-up: the player (bubble, name, position), « Rallye n · Pn · score », the state of the cell and the row, the actions of the player in that rally, and « Ouvrir la fiche › », which opens the player sheet; the totals are in the sheet (UI-PLAYER-CARD-72, -83). « ✕ », the backdrop or Escape close it; the focus goes back to the cell. | REQ5; UI-PLAYER-CARD |
 | `UI-COACH-MATRIX-12` | The legend fits one line in iPad landscape with short labels: « Point », « Faute », « Touché », « Pas touché », « Hors terrain », « Avant », « Arrière », « 1 2 3 : ordre des touches »; the pop-up says « Point marqué », « Faute », « Touché », « Pas touché », « Pas sur le terrain ». | REQ5 |
@@ -97,3 +97,4 @@ and the spectator `spectator.order*`, `spectator.visibleRallies`, `spectator.who
 | 1.0 | 2026-12-01 | First version (change request REQ5, `TO_DO/VolleyLive_Change_Requests.md`): plain pastel squares, no symbol, no player name; on court without touching: light grey; not on court: no colour; vivid cell colours with a darker row band. |
 | 1.1 | 2026-12-01 | Validated on the iPad: colour review (`-13`), reference images and the font-independent baseline `tests/visual_baselines/rallye_matrix_v1.json`. |
 | 1.2 | 2026-12-06 | Heading layout of the other Coach View pages: no top bar, compact title (`-01`). |
+| 1.3 | 2026-12-08 | Only the players who played have a row (`-02`); « Chrono » / « Inverse » (`-05`); the player list and the subtitle are removed and every filter is on the title line like « Analyse des rotations » (`-09`). The baseline `rallye_matrix_v1.json` lost the row of the player who did not play. |

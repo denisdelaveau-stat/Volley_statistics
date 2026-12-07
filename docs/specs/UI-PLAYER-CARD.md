@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` |
 | Status | Current |
-| Version | 1.13 |
+| Version | 1.14 |
 | Applies to | VolleyLive v1.28.0, build 246 and later |
-| Last review | 2026-12-06 |
+| Last review | 2026-12-08 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer`: model, catalogue, tiers), `js/shared-player-ui.js` (`VolleyPlayerUI`: role vocabulary, chip, card, counter strip, indicator tile, table, attack panels), `js/shared-score-gap.js` (`VolleyScoreGap`), `css/player-card.css` (role palette, blocks), `js/coach-sheet.js`, `js/coach-sheet-tabs.js` and `css/coach-sheet.css` (the player sheet), `settings.js` (tiers setting). Baseline measured on v1.28.0 build 226 (inventory `docs/VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). |
-| Related specs | UI-COACH-LIVE, UI-COACH-PLAYERS, UI-COACH-MATRIX, UI-COACH-SET-SUMMARY, UI-COACH-OPP, UI-COACH-HOME, UI-HOME, SYS-DATA, UI-CAPTURE, UI-SUBS, UI-SETLINEUP, UI-TEAMS, UI-REPORTS-GENERATION, UI-SPECTATOR-RANKING, UI-SPECTATOR-TIMELINE, DOM-STATS, DOM-THRESHOLDS, SYS-ARCH, SYS-DESIGN, SYS-I18N, SYS-PWA, SYS-QA; drafts UI-COACH-ROSTER, UI-COACH-DUEL, UI-COACH-COMPARE, UI-COACH-ANALYSIS, UI-SPECTATOR-FOLLOW |
+| Related specs | UI-COACH-LIVE, UI-COACH-ROSTER, UI-COACH-MATRIX, UI-COACH-SET-SUMMARY, UI-COACH-OPP, UI-COACH-HOME, UI-HOME, SYS-DATA, UI-CAPTURE, UI-SUBS, UI-SETLINEUP, UI-TEAMS, UI-REPORTS-GENERATION, UI-SPECTATOR-RANKING, UI-SPECTATOR-TIMELINE, DOM-STATS, DOM-THRESHOLDS, SYS-ARCH, SYS-DESIGN, SYS-I18N, SYS-PWA, SYS-QA; drafts UI-COACH-ROSTER, UI-COACH-DUEL, UI-COACH-COMPARE, UI-COACH-ANALYSIS, UI-SPECTATOR-FOLLOW |
 
 ## 1. Purpose
 
@@ -212,7 +212,7 @@ An indicator is one figure of the catalogue of 4.14 (attack efficiency, receptio
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-PLAYER-CARD-70` | A LIVE COURT card opens the sheet on its K1 section. | UI-COACH-LIVE-07 |
-| `UI-PLAYER-CARD-71` | A row of « Joueurs » opens the sheet on its K1 section; the summary panel is retired (4.12). | UI-COACH-PLAYERS; decision D3 |
+| `UI-PLAYER-CARD-71` | A card of « Équipe » (formerly a row of « Joueurs ») selects the player; « Fiche joueur » of the action panel opens the sheet on its K1 section (UI-COACH-ROSTER-12, `-13`); the summary panel is retired (4.12). | UI-COACH-ROSTER; decision D3 |
 | `UI-PLAYER-CARD-72` | The player label of a Rallye Matrix row opens the sheet at « Impact »; the cell pop-up offers « Ouvrir la fiche ». | UI-COACH-MATRIX-02, -11 |
 | `UI-PLAYER-CARD-73` | A row of the Synthèse « Joueurs » table opens the sheet at « Match ». | Inventory M1 |
 | `UI-PLAYER-CARD-74` | A chip of « Organisation actuelle » (Vue coach, Rotations) opens the sheet on its K1 section. | Inventory M1 |
@@ -642,3 +642,4 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | 1.11 | 2026-12-06 | « Attaque »: the chip « Efficacité » as high as the bar (`-154`); no list of the 5 latest attacks (`-151`, `-157` retired). |
 | 1.12 | 2026-12-06 | `header` card: role chip before the number, smaller name, no « Zone n », no status pill, the alert without its percentage (`-35`, `-38`, `-102`). « Attaque par zone »: only the counts in the coloured segments, which fill the cell; no zone numbers (`-153`). |
 | 1.13 | 2026-12-06 | The page « Équipe » is « Rotations »: the chips of its court open the sheet (`-74`, UI-COACH-ROTATIONS 2.0). |
+| 1.14 | 2026-12-08 | The page « Joueurs » is replaced by « Équipe » (UI-COACH-ROSTER 2.0): a tap on a card selects it, the sheet opens from « Fiche joueur » (`-71`). |

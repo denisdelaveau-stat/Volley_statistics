@@ -8,7 +8,7 @@
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-07 |
 | Source of truth | The indicators are implemented by the player model (`VolleyPlayer.metrics`, `tiers`, `defaultTiers`, UI-PLAYER-CARD 4.14); this page, not built yet, adds the comparison of two to four players on top of it. |
-| Related specs | [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md) (references by position, normative), [DOM-STATS](../docs/specs/DOM-STATS.md), [UI-COACH](../docs/specs/UI-COACH.md), [UI-COACH-HOME](../docs/specs/UI-COACH-HOME.md), [UI-COACH-PLAYERS](../docs/specs/UI-COACH-PLAYERS.md) (entry), [UI-COACH-LIVE](../docs/specs/UI-COACH-LIVE.md) (PLAYER FOCUS), [UI-COACH-OPP](../docs/specs/UI-COACH-OPP.md) (« Part & efficacité »), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-JSON](../docs/specs/SYS-JSON.md), [DOM-ROTATION](../docs/specs/DOM-ROTATION.md), [DOM-SUBS](../docs/specs/DOM-SUBS.md); drafts: [UI-COACH-DUEL](UI-COACH-DUEL.md), [UI-COACH-ROSTER](UI-COACH-ROSTER.md), [UI-COACH-ANALYSIS](UI-COACH-ANALYSIS.md), [UI-COACH-GRID](UI-COACH-GRID.md), [UI-SPECTATOR-FOLLOW](UI-SPECTATOR-FOLLOW.md) |
+| Related specs | [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md) (references by position, normative), [DOM-STATS](../docs/specs/DOM-STATS.md), [UI-COACH](../docs/specs/UI-COACH.md), [UI-COACH-HOME](../docs/specs/UI-COACH-HOME.md), [UI-COACH-PLAYERS](../docs/specs/UI-COACH-PLAYERS.md) (entry), [UI-COACH-LIVE](../docs/specs/UI-COACH-LIVE.md) (PLAYER FOCUS), [UI-COACH-OPP](../docs/specs/UI-COACH-OPP.md) (« Part & efficacité »), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-JSON](../docs/specs/SYS-JSON.md), [DOM-ROTATION](../docs/specs/DOM-ROTATION.md), [DOM-SUBS](../docs/specs/DOM-SUBS.md); drafts: [UI-COACH-DUEL](UI-COACH-DUEL.md), [UI-COACH-ROSTER](../docs/specs/UI-COACH-ROSTER.md), [UI-COACH-ANALYSIS](UI-COACH-ANALYSIS.md), [UI-COACH-GRID](UI-COACH-GRID.md), [UI-SPECTATOR-FOLLOW](UI-SPECTATOR-FOLLOW.md) |
 
 ## 1. Purpose
 
@@ -20,7 +20,7 @@ high-looking value rests on enough volume.
 
 This spec also defines the **indicator catalogue** of the position views: which indicators each position shows, how
 they are computed, which of them are not pure performance measures (involvement, distribution) and therefore are
-described, not ranked. The drafts [UI-COACH-DUEL](UI-COACH-DUEL.md), [UI-COACH-ROSTER](UI-COACH-ROSTER.md),
+described, not ranked. The drafts [UI-COACH-DUEL](UI-COACH-DUEL.md), [UI-COACH-ROSTER](../docs/specs/UI-COACH-ROSTER.md),
 [UI-COACH-ANALYSIS](UI-COACH-ANALYSIS.md) and [UI-SPECTATOR-FOLLOW](UI-SPECTATOR-FOLLOW.md) refer to it for
 indicators, rolling windows, trend classification and sample thresholds.
 
@@ -47,7 +47,7 @@ player sheet (UI-PLAYER-CARD) existed. They are aligned, not duplicated:
   rapide » rules, interactions and detail panels, the data contract, the visual rules of the column types, the
   acceptance fixtures and the implementation sequence.
 - Out of scope: the head-to-head screen of two players ([UI-COACH-DUEL](UI-COACH-DUEL.md)); the roster screen
-  and player cards ([UI-COACH-ROSTER](UI-COACH-ROSTER.md)); the player × action analysis
+  and player cards ([UI-COACH-ROSTER](../docs/specs/UI-COACH-ROSTER.md)); the player × action analysis
   ([UI-COACH-ANALYSIS](UI-COACH-ANALYSIS.md)); the square-module grid and reusable cards
   ([UI-COACH-GRID](UI-COACH-GRID.md)); the Spectator View ([UI-SPECTATOR-FOLLOW](UI-SPECTATOR-FOLLOW.md),
   [UI-SPECTATOR-VIDEO](UI-SPECTATOR-VIDEO.md), [UI-SPECTATOR-NOW](UI-SPECTATOR-NOW.md)); numeric thresholds

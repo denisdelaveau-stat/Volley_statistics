@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-LIBRARY` |
 | Status | Current |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-11-28 |
+| Last review | 2026-12-08 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchLibrary`), `match-hub.css`, `index.html` (`#matchLibraryScreen`, `#matchInfoDialog`, `#matchHubDuplicate`) |
 | Related specs | UI-HOME (entries), UI-COACH, UI-SPECTATOR, UI-REPORTS, UI-HUB (saved matches), SYS-JSON, SYS-SEC, SYS-DATA |
 
@@ -60,6 +60,8 @@ Reports. It is also the only place where a match JSON is imported. It never modi
 | `UI-LIBRARY-12` | An imported file is checked in this order, any failure showing its message and storing nothing: `.json` and 10 MB at most, valid JSON, no unsafe key, valid document (SYS-JSON-14, -15), stable match identifier and both team names. | SYS-SEC-04, -09 |
 | `UI-LIBRARY-13` | A match whose identifier already exists is selected and « Match déjà présent » offers « Ouvrir l’existant », « Importer comme copie » (new identifier) or « Annuler ». | SYS-SEC-05 |
 | `UI-LIBRARY-14` | A successful import says « Match importé en lecture seule. » (or « …comme copie… ») in a polite live region and selects the match. | Product |
+| `UI-LIBRARY-16` | **Spectator mode** (role SPECTATOR, card « VOIR MATCHS », UI-HOME-17): the library offers the Spectator view only, as the main action of the bar (the buttons « Vue coach » and « Rapports » are hidden), and its back button reads « ‹ ACCUEIL » and returns to the home; opened from « ANALYSE & CONSULTATION » it keeps the three views and returns to it. | Product (2026-12-08) |
+| `UI-LIBRARY-17` | In the Nuit theme the library takes the cyan accent of the Coach View (active filter, primary buttons, selected row, logo, borders) instead of its former violet; the other themes keep their own accent (SYS-DESIGN-09). The button « Vue coach » carries a volleyball court icon (rectangle, net with its posts, the two attack lines). | Product (2026-12-08) |
 | `UI-LIBRARY-15` | Library events are dispatched as `volleylive:telemetry` browser events and never sent over the network. | SYS-DATA-01 |
 
 ## 5. States, errors and edge cases
@@ -96,6 +98,8 @@ Texts: `library.*` keys.
 | `UI-LIBRARY-06`, `-07` | `tests/library/test_match_library.py::test_filter_and_selection_are_persisted_and_keyboard_accessible` |
 | `UI-LIBRARY-08`, `-12` to `-14` | `tests/library/test_match_library.py::test_import_validation_duplicate_and_read_only_metadata_remain_available` |
 | `UI-LIBRARY-09` to `-11` | `tests/library/test_match_library.py::test_selected_match_actions_keep_coach_spectator_and_reports_routes` |
+| `UI-LIBRARY-16` | `tests/home/test_role.py::test_watch_matches_opens_the_library_with_the_spectator_view_only_and_goes_back_home` |
+| `UI-LIBRARY-17` | Manual: on the iPad, in Nuit, Carbone, Clair and Intense, check the accent of the library and the court icon |
 | `UI-LIBRARY-15` | Manual review: `match-hub.js` `emit()` dispatches a `CustomEvent` only |
 
 ## 10. History
@@ -104,3 +108,4 @@ Texts: `library.*` keys.
 |---|---|---|
 | 1.0 | 2026-11-28 | First version; replaces the library part of `docs/VolleyLive_Match_Library_Specification.md` (texts now quoted in French). |
 | 1.1 | 2026-11-29 | The title wraps on phones instead of running under « Importer » (-02). |
+| 1.2 | 2026-12-08 | Spectator mode « VOIR MATCHS » (`-16`); cyan accent in Nuit and a volleyball court icon on « Vue coach » (`-17`). |
