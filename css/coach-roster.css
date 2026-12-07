@@ -206,7 +206,7 @@ html[data-tone='light'] .rs-view {
   margin: auto -14px 0;
   width: calc(100% + 28px);
   border-top: 3px solid var(--rs-c, var(--rs-none));
-  background: color-mix(in srgb, var(--rs-c, var(--rs-none)) 22%, transparent);
+  background: color-mix(in srgb, var(--rs-c, var(--rs-none)) 30%, transparent);
   color: var(--rs-c, var(--rs-none));
   font-size: clamp(13px, 1.4vw, 17px);
   font-weight: 800;
@@ -316,7 +316,8 @@ html[data-tone='light'] .rs-view {
 }
 .rotations-head .rs-tabs button,
 .rotations-head .rs-status button {
-  min-height: 40px;
+  min-height: 30px;
+  font-size: 14px;
 }
 /* Momentum toggles: the arrow and the word in the momentum colour (-07); the word is hidden on a narrow window. */
 .rs-status button i {
@@ -337,5 +338,86 @@ html[data-tone='light'] .rs-view {
   }
   .rs-status button {
     min-width: 44px;
+  }
+}
+
+/* Cards and action panel side by side: 5 cards per row, the freed sixth column holds the message and the buttons
+   (« Analyser », « Lancer le Duel de poste », « Effacer »). Under 1000 px the panel becomes a bar under the cards. */
+.rs-split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(150px, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.rs-split .rs-grid {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.rs-actions {
+  position: sticky;
+  top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--rs-line);
+  border-radius: 12px;
+  background: var(--rs-card);
+}
+.rs-message {
+  margin: 0;
+  color: var(--cv-text, #e2edf3);
+  font-size: 14px;
+  line-height: 1.35;
+}
+.rs-actions button {
+  min-height: 48px;
+  padding: 0 10px;
+  border: 1px solid var(--rs-accent);
+  border-radius: 10px;
+  background: var(--rs-accent);
+  color: var(--coach-ink, #04141f);
+  font-size: 15px;
+  font-weight: 800;
+}
+.rs-actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.rs-actions .rs-clear {
+  border-color: var(--rs-line);
+  background: transparent;
+  color: var(--cv-text, #e2edf3);
+}
+@media (max-width: 999px) {
+  .rs-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rs-split .rs-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .rs-actions {
+    top: auto;
+    bottom: 0;
+    z-index: 3;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .rs-message {
+    flex: 1 1 200px;
+  }
+  .rs-actions button {
+    flex: none;
+    padding: 0 16px;
+  }
+}
+@media (max-width: 699px) {
+  .rs-split .rs-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 647px) {
+  .rs-split .rs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

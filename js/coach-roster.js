@@ -217,7 +217,7 @@
         '</div></div>',
       h = sharedHeading(t('coach.roster.title'), '', filters, 'rotations-head');
     h +=
-      '<div class="rs-grid" data-open-list="' +
+      '<div class="rs-split"><div class="rs-grid" data-open-list="' +
       esc(
         shown
           .map(function (e) {
@@ -231,6 +231,8 @@
           return cardHTML(e, tab === 'all', all);
         })
         .join('') +
+      '</div>' +
+      actionBar(all) +
       '</div>';
     // Legend (-71): the period and the symbols; the three momentum words in their colours.
     h +=
@@ -249,7 +251,6 @@
       ' · ' +
       esc(t('coach.roster.legendStatus')) +
       '</span></p>';
-    h += actionBar(all);
     content.innerHTML = '<section class="rs-view">' + h + '</section>' + footer(t('coach.reference', { n: '08' }));
     fitNames();
   }
