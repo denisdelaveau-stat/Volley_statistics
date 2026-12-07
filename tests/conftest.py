@@ -7,6 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "support"))
 from helpers import CHROMIUM
 
 LANGUAGE_KEY = "volleyLive.language.v1"
+ROLE_KEY = "volleyLive.role.v1"
 
 
 @pytest.fixture(scope="session")
@@ -27,20 +28,31 @@ class LanguageBrowser:
     script: a localStorage access at document start made the data a test writes just before a reload get lost,
     intermittently, on the Linux CI."""
 
-    def __init__(self, browser, language):
+    def __init__(self, browser, language, role="admin"):
         self._browser = browser
         self._language = language
+        self._role = role
 
-    def _store_language(self, page):
+    def _store_if_missing(self, page, key, value):
         return page.evaluate(
             "([key, value]) => { if (localStorage.getItem(key)) return false;"
             " localStorage.setItem(key, JSON.stringify(value)); return true; }",
-            [LANGUAGE_KEY, self._language],
+            [key, value],
         )
+
+    def _store_language(self, page):
+        stored = False
+        # The role of the tests is ADMIN (every card of the home) unless a module sets ROLE = "coach" and so on, or
+        # ROLE = None for the tests of the role itself; the default role of the app is COACH.
+        if self._role:
+            stored = self._store_if_missing(page, ROLE_KEY, self._role) or stored
+        if self._language and self._language != "fr":
+            stored = self._store_if_missing(page, LANGUAGE_KEY, self._language) or stored
+        return stored
 
     def new_page(self, *args, **kwargs):
         page = self._browser.new_page(*args, **kwargs)
-        if not self._language or self._language == "fr":
+        if (not self._language or self._language == "fr") and not self._role:
             return page
         goto, reload = page.goto, page.reload
 
@@ -65,4 +77,6 @@ class LanguageBrowser:
 def browser(_chromium, request):
     """Each test module may set UI_LANGUAGE = "en" or "fr" (French, the app default, when omitted).
     UI_LANGUAGE = None leaves the language untouched (tests of the language choice itself)."""
-    return LanguageBrowser(_chromium, getattr(request.module, "UI_LANGUAGE", "fr"))
+    return LanguageBrowser(
+        _chromium, getattr(request.module, "UI_LANGUAGE", "fr"), getattr(request.module, "TEST_ROLE", "admin")
+    )

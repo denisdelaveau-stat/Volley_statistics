@@ -36,15 +36,15 @@ def test_home_opens_first_with_one_card_per_page_and_attention_states(browser):
     page, errors = open_home(browser, {"width": 1180, "height": 820})
     assert page.locator(".ch-heading").inner_text() == "Accueil."
     assert page.locator('[data-coach-tab="home"]').get_attribute("aria-selected") == "true"
-    assert "SET 2 · SETS 1–0" in page.locator(".ch-score").inner_text()
+    assert page.locator(".ch-score").count() == 0, "no score information on the home"
     assert page.locator(".ch-title").all_inner_texts() == [
         "Vue coach",
-        "Alertes",
         "Live court",
         "Rotations",
         "Équipe",
         "Rallye Matrix",
         "Synthèse",
+        "Alertes",  # the order of the tabs, then « Alertes » at the end
     ]
     assert columns(page) == 4
     # UI-COACH-HOME-18 (REQ1, REQ2): no configurator, no profiles, no « Analyse »; a fixed tab bar.

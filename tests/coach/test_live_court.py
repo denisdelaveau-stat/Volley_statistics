@@ -117,6 +117,18 @@ def test_live_court_focus_navigation_and_landscape_layout(browser):
     page.close()
 
 
+def test_the_live_court_card_of_the_home_warns_when_a_player_on_court_is_in_the_red(browser):
+    page, errors = _open_with_raw(browser, _status_match())
+    red = page.locator(".live-player-card.status-difficulty").count()
+    assert red >= 1
+    page.locator('[data-coach-tab="home"]').click()
+    card = page.locator('[data-home-open="live-court"]')
+    assert "att-warning" in card.get_attribute("class")
+    assert card.locator(".ch-status").inner_text() == ("1 player in difficulty" if red == 1 else f"{red} players in difficulty")
+    assert errors == []
+    page.close()
+
+
 def test_good_watch_difficulty_and_alert_strips(browser):
     page, errors = _open_with_raw(browser, _status_match())
     assert "status-good" in (page.locator('[data-live-player="3"]').get_attribute("class") or "")

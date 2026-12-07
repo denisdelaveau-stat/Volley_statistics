@@ -13,6 +13,7 @@ const DYNAMIC_PREFIXES = [
   'language.',
   'action.',
   'settings.theme.',
+  'settings.role.',
   'coachInsights.',
   'fullReport.',
   'voice.',

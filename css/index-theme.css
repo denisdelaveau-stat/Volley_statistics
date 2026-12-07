@@ -2382,3 +2382,13 @@ h2 {
 .su-voice .su-format {
   grid-template-columns: 1fr;
 }
+
+/* Role (js/shared-role.js): the home offers the one card of the role of the user. Réglages stays for everyone. */
+html[data-role='scorer'] #homeInsights,
+html[data-role='scorer'] #homeWatch,
+html[data-role='coach'] #homeSetupCapture,
+html[data-role='coach'] #homeWatch,
+html[data-role='spectator'] #homeSetupCapture,
+html[data-role='spectator'] #homeInsights {
+  display: none !important;
+}
