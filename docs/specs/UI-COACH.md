@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH` |
 | Status | Current |
-| Version | 1.11 |
+| Version | 1.12 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-06 |
 | Source of truth | `coach.js` (`window.VolleyCoach`), `js/coach-core.js` (data loading, rally model, shared cards, empty states), `js/coach-overview.js`, `coach.css`, `index.html` (`#coachScreen`) |
@@ -33,8 +33,8 @@ player performance. This spec covers its shell, its data source and the overview
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-01` | The Coach View opens from the Match Library (« Vue coach », double-click or Enter on a row), on its visual home screen (UI-COACH-HOME); « ← ACCUEIL » closes it and returns to the screen that opened it (Match Library by default), focus on its entry control. | UI-LIBRARY-09 |
-| `UI-COACH-02` | Tabs (a fixed bar, no user configuration; source `js/coach-nav.js`): « ⌂ » (home screen, UI-COACH-HOME), « Vue coach » (overview), « Live court », « Rotations », « Joueurs », « Rallye Matrix » (UI-COACH-MATRIX), « Synthèse » (visible when there is a set in progress on the live match or a completed set, UI-COACH-SET-SUMMARY) and « PLAYER FOCUS », the last one visible only while a player is focused; Live court, PLAYER FOCUS and « Synthèse » are full-screen views. | Product |
-| `UI-COACH-03` | The header carries « ← ACCUEIL » and the brand. The pill of the source (« AUCUN MATCH », « REPLAY · MATCH », « V2.1 · MATCH » or « LIVE · MATCH ») stays in the page (`#coachLiveLabel`) but is hidden (product decision of 2026-12-06); « Vue coach », « Rotations », « Joueurs » and « Rallye Matrix » have no header at all (« Synthèse » keeps « ‹ Retour » and its pill, without the brand): the tab bar comes first and the title, with its compact selectors, follows on one line (UI-COACH-ROTATIONS-01). | Product |
+| `UI-COACH-02` | Tabs (a fixed bar, no user configuration; source `js/coach-nav.js`): « ⌂ » (home screen, UI-COACH-HOME), « Vue coach » (overview), « Live court », « Rotations », « Joueurs », « Rallye Matrix » (UI-COACH-MATRIX), « Synthèse » (visible when there is a set in progress on the live match or a completed set, UI-COACH-SET-SUMMARY) and « PLAYER FOCUS », the last one visible only while a player is focused; Live court and PLAYER FOCUS are full-screen views; « Synthèse » shows the tab bar like the other pages (its own « ‹ Retour » and pill under it). | Product |
+| `UI-COACH-03` | The header carries « ← ACCUEIL » and the brand. The pill of the source (« AUCUN MATCH », « REPLAY · MATCH », « V2.1 · MATCH » or « LIVE · MATCH ») stays in the page (`#coachLiveLabel`) but is hidden (product decision of 2026-12-06); « Vue coach », « Rotations », « Joueurs » and « Rallye Matrix » have no header at all (« Synthèse » keeps its « ‹ Retour » and its pill, without the brand, under the tab bar): the tab bar comes first and the title, with its compact selectors, follows on one line (UI-COACH-ROTATIONS-01). | Product |
 | `UI-COACH-04` | Nothing in the Coach View writes the active match, except the timeouts recorded from the « Synthèse » page, kept in a key of their own (UI-COACH-SET-SUMMARY-26, -27). | SYS-ARCH-07 |
 
 ### 4.2 Data source
@@ -108,3 +108,4 @@ targets at least 44 px (except the compact period and phase selectors of « Vue 
 | 1.9 | 2026-12-06 | « Vue coach » indicators: five essentials on the first line, « Erreurs directes » added with the block on the second (`-11`). |
 | 1.10 | 2026-12-06 | « Vue coach » and « Joueurs » get the heading layout of « Rotations »: no top bar, compact title and period control on one line (`-03`, `-09`). |
 | 1.11 | 2026-12-06 | « Rallye Matrix » and « Synthèse » get the same heading layout (`-03`; UI-COACH-MATRIX, UI-COACH-SET-SUMMARY). |
+| 1.12 | 2026-12-07 | « Synthèse » shows the tab bar (`-02`, `-03`). |

@@ -3060,3 +3060,11 @@ html[data-tone='light'] .focus-legend .neutral {
     flex-wrap: wrap;
   }
 }
+/* Very narrow screens (320 px): the seven tabs shrink instead of overflowing. */
+@media (max-width: 340px) {
+  .coach-nav button {
+    min-width: 0;
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+}
