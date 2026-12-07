@@ -1137,7 +1137,6 @@ window.VolleyI18nMessages.en = {
   'matrix.off': 'Not on court',
   'matrix.position': 'Position',
   'matrix.allPositions': 'All',
-  'matrix.allPlayers': 'All players',
   'matrix.popRally': 'Rally {rally} · {rotation} · {score}',
   'matrix.pointShort': 'Point',
   'matrix.faultShort': 'Fault',

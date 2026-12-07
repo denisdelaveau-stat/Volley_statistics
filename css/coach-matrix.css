@@ -402,3 +402,46 @@ html[data-tone='light'] .mx-cell.s-idle {
   font-weight: 900;
   cursor: pointer;
 }
+
+/* All the filters on one line at the top, next to the title (as in « Analyse des rotations »): compact controls. */
+.rotations-head .mx-controls {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  min-width: 0;
+  margin: 0;
+  gap: 6px;
+}
+.rotations-head .mx-controls .coach-filter-row button {
+  min-height: 30px;
+  padding: 0 7px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.rotations-head .mx-window {
+  flex: none;
+  gap: 4px;
+  font-size: 11px;
+}
+.rotations-head .mx-window span {
+  display: none; /* the select says what it is by its options and its label for assistive technology */
+}
+.rotations-head .mx-window select {
+  min-height: 30px;
+  max-width: 130px;
+  padding: 0 6px;
+  font-size: 12px;
+}
+.rotations-head .coach-subtitle {
+  white-space: nowrap;
+}
+@media (max-width: 999px) {
+  .rotations-head:has(.mx-controls) {
+    flex-wrap: wrap;
+  }
+  .rotations-head .mx-controls {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}

@@ -36,7 +36,6 @@
     matrixOrder: 'oldestFirst',
     matrixWindow: 'all',
     matrixRole: 'all',
-    matrixPlayer: '',
     matrixStatus: [],
     // Visual home screen (UI-COACH-HOME): scroll position kept while a page is open.
     homeScroll: 0,

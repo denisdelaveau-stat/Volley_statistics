@@ -1147,7 +1147,6 @@ window.VolleyI18nMessages.fr = {
   'matrix.off': 'Pas sur le terrain',
   'matrix.position': 'Poste',
   'matrix.allPositions': 'Tous',
-  'matrix.allPlayers': 'Tous les joueurs',
   'matrix.popRally': 'Rallye {rally} · {rotation} · {score}',
   'matrix.pointShort': 'Point',
   'matrix.faultShort': 'Faute',

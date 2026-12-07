@@ -106,7 +106,17 @@
         return { rally: r, number: first + i + 1, court: onCourt(r), order: touchOrder(r) };
       });
     if (C.matrixOrder === 'newestFirst') visible.reverse();
+    // Only the players who played in the set (on court in at least one of its rallies), whatever the window shown.
+    var played = {};
+    all.forEach(function (r) {
+      Object.keys(onCourt(r)).forEach(function (n) {
+        played[n] = true;
+      });
+    });
     var rows = P.teamPlayers(C.data.match)
+      .filter(function (p) {
+        return played[String(p.number)];
+      })
       .map(function (p) {
         var number = String(p.number),
           cells = visible.map(function (v) {
@@ -135,13 +145,10 @@
       .sort(function (a, b) {
         return b.touches - a.touches || b.points - a.points || +a.player.number - +b.player.number;
       });
-    // Filters (REQ5): a position and / or one player; the ranking of the rows is kept.
+    // Filter (REQ5): a position; the ranking of the rows is kept (one player = his sheet, not a filter here).
     var role = C.matrixRole || 'all',
       shown = rows.filter(function (r) {
-        return (
-          (role === 'all' || P.normalizedRole(r.player.position) === role) &&
-          (!C.matrixPlayer || String(r.player.number) === String(C.matrixPlayer))
-        );
+        return role === 'all' || P.normalizedRole(r.player.position) === role;
       });
     return { setNo: setNo, total: all.length, size: size, visible: visible, rows: shown, allRows: rows, role: role };
   }
@@ -195,7 +202,9 @@
         .join('') +
       '</div><label class="mx-window"><span>' +
       esc(t('spectator.visibleRallies')) +
-      '</span><select data-matrix-window>' +
+      '</span><select data-matrix-window aria-label="' +
+      esc(t('spectator.visibleRallies')) +
+      '">' +
       WINDOWS.map(function (w) {
         return (
           '<option value="' +
@@ -207,25 +216,16 @@
           '</option>'
         );
       }).join('') +
-      '</select></label></div>' +
-      filters(m)
+      '</select></label>' +
+      filters(m) +
+      '</div>'
     );
   }
   // Position buttons (as on « Joueurs ») and a player list limited to the chosen position.
   function filters(m) {
-    var roles = ['all', 'setter', 'oh', 'mb', 'opp', 'libero'],
-      players = m.allRows
-        .map(function (r) {
-          return r.player;
-        })
-        .filter(function (p) {
-          return m.role === 'all' || P.normalizedRole(p.position) === m.role;
-        })
-        .sort(function (a, b) {
-          return +a.number - +b.number;
-        });
+    var roles = ['all', 'setter', 'oh', 'mb', 'opp', 'libero'];
     return (
-      '<div class="mx-controls"><div class="coach-filter-row" role="group" aria-label="' +
+      '<div class="coach-filter-row" role="group" aria-label="' +
       esc(t('matrix.position')) +
       '">' +
       roles
@@ -244,28 +244,7 @@
           );
         })
         .join('') +
-      '</div><label class="mx-window"><span>' +
-      esc(t('matrix.player')) +
-      '</span><select data-matrix-player><option value="">' +
-      esc(t('matrix.allPlayers')) +
-      '</option>' +
-      players
-        .map(function (p) {
-          return (
-            '<option value="' +
-            esc(p.number) +
-            '"' +
-            (String(p.number) === String(C.matrixPlayer) ? ' selected' : '') +
-            '>#' +
-            esc(p.number) +
-            ' ' +
-            esc(ROLE_SHORT[P.normalizedRole(p.position)] || '') +
-            (p.name ? ' · ' + esc(p.name) : '') +
-            '</option>'
-          );
-        })
-        .join('') +
-      '</select></label></div>'
+      '</div>'
     );
   }
   // Status highlight (REQ5): with states chosen in the legend, a cell of another state is neutral.
@@ -466,10 +445,9 @@
       P.sharedHeading(
         esc(t('matrix.title')),
         esc(t('matrix.subtitle', { set: m.setNo, n: m.visible.length, total: m.total })),
-        '',
+        controls(m),
         'rotations-head'
       ) +
-      controls(m) +
       legend() +
       grid(m) +
       P.footer(t('coach.reference', { n: '07' }));
