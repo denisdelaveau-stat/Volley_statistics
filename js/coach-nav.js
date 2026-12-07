@@ -8,11 +8,10 @@
   var t = window.VolleyI18n.t;
   var C = P.C,
     esc = P.esc;
-  var TABS = ['overview', 'live-court', 'rotations', 'players', 'roster', 'matrix', 'set-summary'];
+  var TABS = ['overview', 'live-court', 'rotations', 'roster', 'matrix', 'set-summary'];
   var LABELS = {
     overview: 'coach.overviewTitle',
     rotations: 'coach.pageRotations',
-    players: 'coach.players',
     roster: 'coach.roster.title',
     matrix: 'matrix.title',
     'set-summary': 'summary.tab',
@@ -38,7 +37,7 @@
   // A tab is offered when it can show something for the loaded data.
   function tabAvailable(id) {
     var d = C.data;
-    if (!d || d.empty) return ['overview', 'live-court', 'rotations', 'players', 'roster'].indexOf(id) >= 0;
+    if (!d || d.empty) return ['overview', 'live-court', 'rotations', 'roster'].indexOf(id) >= 0;
     if (id === 'set-summary') return !!(P.summaryMoments && P.summaryMoments().length);
     return true;
   }
@@ -63,13 +62,10 @@
       '</button>'
     );
   }
-  // « Vue coach », « Rotations », « Joueurs » and « Rallye Matrix » have no top bar: the tab bar comes first, then the title and its
+  // « Vue coach », « Rotations », « Équipe » and « Rallye Matrix » have no top bar: the tab bar comes first, then the title and its
   // selectors on one line.
   function renderBrand() {
-    P.screen.classList.toggle(
-      'coach-page-compact',
-      ['overview', 'rotations', 'players', 'roster', 'matrix'].indexOf(C.view) >= 0
-    );
+    P.screen.classList.toggle('coach-page-compact', ['overview', 'rotations', 'roster', 'matrix'].indexOf(C.view) >= 0);
   }
   function renderNav() {
     var nav = P.screen.querySelector('.coach-nav');

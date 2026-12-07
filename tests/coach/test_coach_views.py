@@ -51,10 +51,10 @@ def test_coach_navigation_live_data_and_player_detail(browser):
     page.locator('.rotation-tabs [data-rotation="p4"]').click()
     assert page.locator('.rotation-tabs [data-rotation="p4"]').get_attribute("class") == "active"
 
-    page.locator('[data-coach-tab="players"]').click()
-    assert page.locator("#coachContent .coach-title").inner_text().startswith("Performance joueurs")
-    # A row opens the player sheet (UI-PLAYER-CARD-71); « ← Retour » comes back to « Joueurs » (-66, -68).
-    row = page.locator("#coachContent tr[data-open-player]").first
+    page.locator('[data-coach-tab="roster"]').click()
+    assert page.locator("#coachContent .coach-title").inner_text().startswith("Équipe")
+    # A card opens the player sheet (UI-COACH-ROSTER-36); « ← Retour » comes back to « Équipe ».
+    row = page.locator("#coachContent .rs-body[data-open-player]").first
     number = row.get_attribute("data-open-player")
     assert row.evaluate("e => e.getBoundingClientRect().height") >= 44
     page.set_viewport_size({"width": 844, "height": 390})
@@ -65,7 +65,7 @@ def test_coach_navigation_live_data_and_player_detail(browser):
     assert page.locator('[data-focus-court]').inner_text() == "← Retour"
     page.locator('[data-focus-court]').click()
     page.wait_for_timeout(130)
-    assert page.locator("#coachContent .coach-title").inner_text().startswith("Performance joueurs")
+    assert page.locator("#coachContent .coach-title").inner_text().startswith("Équipe")
     assert not errors
     page.close()
 
@@ -79,7 +79,7 @@ def test_coach_empty_state_and_accessible_detail(browser):
     assert page.locator("#coachLiveLabel").inner_text() == "AUCUN MATCH"
     assert "Aucun match chargé" in page.locator("#coachContent").inner_text()
     assert "as cannes" not in page.locator("#coachContent").inner_text().lower()
-    page.locator('[data-coach-tab="players"]').click()
+    page.locator('[data-coach-tab="roster"]').click()
     cta = page.locator("[data-empty-detail]")
     assert cta.is_visible()
     page.set_viewport_size({"width": 844, "height": 390})

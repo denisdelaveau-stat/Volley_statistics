@@ -1,6 +1,6 @@
 /* Volley Live Capture v1.28.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-live-capture-v1.28.0-b292';
+var CACHE = 'volley-live-capture-v1.28.0-b293';
 var ASSETS = [
   './',
   'index.html',
@@ -10,7 +10,6 @@ var ASSETS = [
   'images/coach-home/night/insights.jpg',
   'images/coach-home/night/live-court.jpg',
   'images/coach-home/night/rotations.jpg',
-  'images/coach-home/night/players.jpg',
   'images/coach-home/night/roster.jpg',
   'images/coach-home/night/matrix.jpg',
   'images/coach-home/night/set-summary.jpg',
@@ -18,7 +17,6 @@ var ASSETS = [
   'images/coach-home/carbon/insights.jpg',
   'images/coach-home/carbon/live-court.jpg',
   'images/coach-home/carbon/rotations.jpg',
-  'images/coach-home/carbon/players.jpg',
   'images/coach-home/carbon/roster.jpg',
   'images/coach-home/carbon/matrix.jpg',
   'images/coach-home/carbon/set-summary.jpg',
@@ -26,7 +24,6 @@ var ASSETS = [
   'images/coach-home/light/insights.jpg',
   'images/coach-home/light/live-court.jpg',
   'images/coach-home/light/rotations.jpg',
-  'images/coach-home/light/players.jpg',
   'images/coach-home/light/roster.jpg',
   'images/coach-home/light/matrix.jpg',
   'images/coach-home/light/set-summary.jpg',
@@ -34,7 +31,6 @@ var ASSETS = [
   'images/coach-home/intense/insights.jpg',
   'images/coach-home/intense/live-court.jpg',
   'images/coach-home/intense/rotations.jpg',
-  'images/coach-home/intense/players.jpg',
   'images/coach-home/intense/roster.jpg',
   'images/coach-home/intense/matrix.jpg',
   'images/coach-home/intense/set-summary.jpg',
@@ -63,7 +59,6 @@ var ASSETS = [
   'js/coach-core.js',
   'js/coach-rotations.js',
   'js/coach-overview.js',
-  'js/coach-players.js',
   'js/coach-roster-model.js',
   'js/coach-roster.js',
   'js/coach-live.js',

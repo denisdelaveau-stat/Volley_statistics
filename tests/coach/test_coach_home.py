@@ -42,8 +42,7 @@ def test_home_opens_first_with_one_card_per_page_and_attention_states(browser):
         "Alertes",
         "Live court",
         "Rotations",
-        "Joueurs",
-        "Effectif",
+        "Équipe",
         "Rallye Matrix",
         "Synthèse",
     ]
@@ -56,7 +55,6 @@ def test_home_opens_first_with_one_card_per_page_and_attention_states(browser):
         "overview",
         "live-court",
         "rotations",
-        "players",
         "roster",
         "matrix",
         "set-summary",
@@ -102,14 +100,14 @@ def test_home_layout_on_a_replay_on_a_phone_and_without_match(browser):
     page, errors = open_home(browser, {"width": 390, "height": 844}, replay=True)
     assert columns(page) == 1
     titles = page.locator(".ch-title").all_inner_texts()
-    assert "Synthèse" in titles and len(titles) == 8
+    assert "Synthèse" in titles and len(titles) == 7
     size = page.evaluate("() => { const s = document.getElementById('coachScreen'); return [s.scrollWidth, s.clientWidth]; }")
     assert size[0] <= size[1]
     assert errors == []
     page.close()
     page, errors = open_home(browser, {"width": 1180, "height": 820}, events=None)
     assert "Aucun match chargé" in page.locator("#coachContent").inner_text()
-    assert page.locator(".ch-card").count() == 5
+    assert page.locator(".ch-card").count() == 4
     assert page.locator(".ch-card .ch-none").first.inner_text() == "Pas assez de données"
     assert errors == []
     page.close()
@@ -140,8 +138,8 @@ def test_saved_configuration_profiles_and_analysis_history_are_ignored_then_dele
         ".map(k => localStorage.getItem(k)).concat(sessionStorage.getItem('volleyLive.coachSession.v1'))"
     )
     assert left == [None, None, None, None]
-    assert page.locator(".coach-nav [data-coach-tab]").count() == 8
-    assert page.locator(".ch-card").count() == 8
+    assert page.locator(".coach-nav [data-coach-tab]").count() == 7
+    assert page.locator(".ch-card").count() == 7
     assert errors == []
 
 
@@ -157,7 +155,7 @@ def test_thumbnails_are_snapshots_of_their_page_in_the_current_theme(browser):
             "s => s.map(i => [i.closest('[data-home-open]').dataset.homeOpen, i.getAttribute('src'),"
             " i.complete && i.naturalWidth])"
         )
-        assert len(shots) == 8
+        assert len(shots) == 7
         for page_id, src, width in shots:
             assert src == f"images/coach-home/{theme}/{page_id}.jpg"
             assert width == 560

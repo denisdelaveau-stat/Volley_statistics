@@ -16,7 +16,6 @@
     rotation: null,
     matrixView: 'percent', // « Vue globale des rotations »: percent (default) or numbers
     rotationView: 'consolidated', // « Comparaison des rotations »: consolidated (default) or detail
-    playerScope: 'court',
     role: 'all',
     player: null,
     skill: 'summary',
@@ -721,8 +720,8 @@
       footer(t('coach.footerTeamEmpty'));
     content.innerHTML = h;
   }
-  function renderEmptyPlayers() {
-    var h = sharedHeading(t('coach.playersTitle'), t('coach.noActive')) + emptyActions();
+  function renderEmptyRoster() {
+    var h = sharedHeading(t('coach.roster.title'), t('coach.noActive')) + emptyActions();
     h +=
       '<div class="players-layout"><section class="coach-card empty-panel"><div class="coach-card-head"><h2>' +
       esc(t('coach.players')) +
@@ -769,7 +768,7 @@
   function renderEmpty() {
     if (C.view === 'overview') renderEmptyOverview();
     else if (C.view === 'rotations') renderEmptyRotations();
-    else if (C.view === 'players') renderEmptyPlayers();
+    else if (C.view === 'roster') renderEmptyRoster();
     else renderEmptyDetail();
   }
   var P = (window.VolleyCoachParts = {});
@@ -824,7 +823,7 @@
   P.emptyCourt = emptyCourt;
   P.renderEmptyOverview = renderEmptyOverview;
   P.renderEmptyRotations = renderEmptyRotations;
-  P.renderEmptyPlayers = renderEmptyPlayers;
+  P.renderEmptyRoster = renderEmptyRoster;
   P.renderEmptyDetail = renderEmptyDetail;
   P.renderEmpty = renderEmpty;
   P.KE = KE;
