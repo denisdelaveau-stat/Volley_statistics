@@ -310,8 +310,15 @@ html[data-tone='light'] .rs-view {
 }
 .rotations-head .rs-tabs button,
 .rotations-head .rs-status button {
-  min-height: 30px;
-  font-size: 14px;
+  min-height: 28px;
+  height: 28px;
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: 12px; /* same size as the selectors of « Analyse des rotations » */
+}
+.rotations-head .rs-tabs,
+.rotations-head .rs-status {
+  border-radius: 10px;
 }
 /* Momentum toggles: the arrow and the word in the momentum colour (-07); the word is hidden on a narrow window. */
 .rs-status button i {
