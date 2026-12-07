@@ -59,6 +59,21 @@
       active ? (active > 1 ? t('coachHome.statusInsightsMany', { n: active }) : t('coachHome.statusInsightsOne')) : ''
     );
   }
+  // « Live court »: a warning when a player on court is in the red (status « difficulty » of the player model, the same
+  // as the red border of the card on LIVE COURT), in the set in progress.
+  function liveCourtCard() {
+    var V = window.VolleyPlayer,
+      red = (C.data.match.team.roster || []).filter(function (p) {
+        if (V.identity(C.data, p.number).presence !== 'court') return false;
+        return V.stats(C.data, p.number, { kind: 'set', set: currentSet() }).status === 'difficulty';
+      }).length;
+    return card(
+      'live-court',
+      'Live court',
+      red ? 'warning' : 'neutral',
+      red > 1 ? t('coachHome.statusLiveRedMany', { n: red }) : red ? t('coachHome.statusLiveRedOne') : ''
+    );
+  }
   function rotationsCard() {
     var saved = C.phase;
     C.phase = 'all';
@@ -131,31 +146,10 @@
 
   function renderHome() {
     var empty = C.data.empty,
-      m = C.data.match,
       h =
         '<div class="ch-head"><h1 class="coach-title ch-heading" tabindex="-1">' +
         esc(t('coachHome.title')) +
         '<span class="dot">.</span></h1>';
-    if (!empty) {
-      var sc = P.scoreNow(),
-        ss = P.setSummary(m, C.data.rallies);
-      h +=
-        '<p class="ch-score">' +
-        esc(m.team.name || t('coach.us')) +
-        ' <strong>' +
-        sc.a +
-        ' – ' +
-        sc.b +
-        '</strong> ' +
-        esc(m.opponent.name || t('coach.opponent')) +
-        ' · SET ' +
-        currentSet() +
-        ' · SETS ' +
-        ss.a +
-        '–' +
-        ss.b +
-        '</p>';
-    }
     h += '</div>';
     if (empty) {
       h +=
@@ -176,14 +170,14 @@
       return;
     }
     var cards = [
+      // The order of the tabs of the tab bar, then « Alertes » at the end.
       safe(overviewCard, 'overview', t('coach.overviewTitle')),
-      safe(insightsCard, 'insights', t('coachInsights.title')),
-      card('live-court', 'Live court'),
+      safe(liveCourtCard, 'live-court', 'Live court'),
       safe(rotationsCard, 'rotations', t('coach.pageRotations')),
       card('roster', t('coach.roster.title')),
       card('matrix', t('matrix.title')),
-
       safe(summaryCard, 'set-summary', t('summary.tab')),
+      safe(insightsCard, 'insights', t('coachInsights.title')),
     ].filter(Boolean);
     h +=
       '<div class="ch-grid">' +

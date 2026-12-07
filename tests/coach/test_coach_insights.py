@@ -32,7 +32,7 @@ def test_alerts_page_home_card_since_windows_and_history(browser):
     page, errors = open_coach(browser, V1["events"][:-12], timeouts)
     # Home card: the most severe active insight gives the attention and the status line.
     card = page.locator('[data-home-open="insights"]')
-    assert page.locator(".ch-title").all_inner_texts()[1] == "Alertes"
+    assert page.locator(".ch-title").all_inner_texts()[-1] == "Alertes"  # last card of the home
     assert "att-warning" in card.get_attribute("class")
     assert card.locator(".ch-shot").get_attribute("src") == "images/coach-home/night/insights.jpg"
     assert card.locator(".ch-status").inner_text() == "1 alerte active"

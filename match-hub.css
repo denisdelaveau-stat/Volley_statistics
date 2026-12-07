@@ -2125,3 +2125,21 @@ html:not([data-theme]) #matchLibraryScreen .library-brand-ball {
   border-color: #12d7f2;
   color: #12d7f2;
 }
+
+/* « VOIR MATCHS » (role SPECTATOR): only the Spectator view is offered, as the main action of the bar. */
+.library-mode-spectator #libraryOpenCoach,
+.library-mode-spectator #libraryOpenReports {
+  display: none;
+}
+.library-mode-spectator .library-open-secondary {
+  grid-template-columns: 1fr;
+}
+.library-mode-spectator #libraryOpenSpectator {
+  min-height: 56px;
+  border-color: var(--mh-accent, #12d7f2);
+  background: var(--mh-accent, #12d7f2);
+  color: var(--mh-ink, #031a36);
+}
+.library-mode-spectator #libraryOpenSpectator:disabled {
+  opacity: 0.45;
+}

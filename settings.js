@@ -283,6 +283,26 @@
       '</div></div>'
     );
   }
+  // Role (js/shared-role.js): applied and stored as soon as it is chosen, like the theme.
+  function roleCard() {
+    var role = window.VolleyRole;
+    if (!role) return '';
+    return (
+      '<div class="su-card su-role"><label class="field-label">' +
+      esc(t('settings.role')) +
+      '</label><div class="su-format">' +
+      role.ROLES.map(function (id) {
+        return choice(
+          'data-setting-role',
+          id,
+          role.current() === id,
+          t('settings.role.' + id),
+          t('settings.role.' + id + 'Detail')
+        );
+      }).join('') +
+      '</div></div>'
+    );
+  }
   function renderSettings() {
     var h =
       '<div class="su-card"><label class="field-label">' +
@@ -297,6 +317,7 @@
         return choice('data-setting-language', code, language === code, t('language.' + code));
       }).join('') +
       '</div></div>' +
+      roleCard() +
       themeCard() +
       '<div class="su-card"><label class="field-label">' +
       esc(t('settings.gamepad')) +
@@ -332,6 +353,7 @@
       orientation = e.target.closest('[data-setting-orientation]'),
       orientationAll = e.target.closest('[data-setting-orientation-all]'),
       theme = e.target.closest('[data-setting-theme]'),
+      role = e.target.closest('[data-setting-role]'),
       tierPosition = e.target.closest('[data-tiers-position]'),
       tierChoice = e.target.closest('[data-tier-metric]'),
       tierReset = e.target.closest('[data-tiers-reset]'),
@@ -364,7 +386,9 @@
       if (again) again.focus();
       return;
     }
-    if (theme) {
+    if (role) {
+      if (window.VolleyRole.set(role.dataset.settingRole)) renderSettings();
+    } else if (theme) {
       if (window.VolleyTheme.set(theme.dataset.settingTheme)) renderSettings();
     } else if (orientation) {
       orientationView = orientationView === 'closed' ? 'device' : 'closed';

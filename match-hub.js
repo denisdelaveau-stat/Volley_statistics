@@ -689,6 +689,10 @@
   }
   function openLibrary(mode) {
     state.mode = mode || 'library';
+    // « VOIR MATCHS » (role SPECTATOR): the library offers the Spectator view only, and goes back to the home.
+    $('matchLibraryScreen').classList.toggle('library-mode-spectator', state.mode === 'spectator');
+    var backLabel = $('matchLibraryBack').querySelector('span');
+    if (backLabel) backLabel.textContent = t(state.mode === 'spectator' ? 'nav.home' : 'nav.insightsShort');
     load();
     displayScreen($('matchLibraryScreen'));
     renderLibrary();
@@ -1115,6 +1119,11 @@
       });
     });
     $('matchLibraryBack').addEventListener('click', function () {
+      if (state.mode === 'spectator') {
+        displayScreen($('homeScreen'));
+        $('homeWatch').focus();
+        return;
+      }
       displayScreen($('insightsScreen'));
       $('insightsMatchLibrary').focus();
     });

@@ -19,18 +19,6 @@
 .ch-heading {
   font-size: clamp(26px, 3.4vw, 34px);
 }
-.ch-score {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--coach-muted);
-}
-.ch-score strong {
-  margin: 0 4px;
-  font-size: 20px;
-  font-variant-numeric: tabular-nums;
-  color: var(--coach-cyan);
-}
 .ch-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
