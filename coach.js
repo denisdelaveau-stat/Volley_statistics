@@ -247,9 +247,7 @@
       if (b.dataset.matrixSet) C.matrixSet = +b.dataset.matrixSet;
       if (b.dataset.matrixOrder) C.matrixOrder = b.dataset.matrixOrder;
       if (b.dataset.matrixRole) {
-        // A new position resets the player filter to « Tous les joueurs ».
         C.matrixRole = b.dataset.matrixRole;
-        C.matrixPlayer = '';
       }
       render();
       var again = content.querySelector(
@@ -451,12 +449,10 @@
   });
   // « Synthèse »: the drop-down list of moments (past timeouts, ends of set, set in progress), REQ4.
   content.addEventListener('change', function (e) {
-    if (e.target.matches && e.target.matches('[data-matrix-window], [data-matrix-player]')) {
-      var which = e.target.matches('[data-matrix-window]') ? '[data-matrix-window]' : '[data-matrix-player]';
-      if (which === '[data-matrix-window]') C.matrixWindow = e.target.value;
-      else C.matrixPlayer = e.target.value;
+    if (e.target.matches && e.target.matches('[data-matrix-window]')) {
+      C.matrixWindow = e.target.value;
       render();
-      var windowSelect = content.querySelector(which);
+      var windowSelect = content.querySelector('[data-matrix-window]');
       if (windowSelect) windowSelect.focus();
       return;
     }

@@ -49,11 +49,13 @@ def test_matrix_tab_card_default_window_and_cell_rules(browser):
     expected = page.evaluate("() => window.VolleyCoachParts.matrixModel().visible.map(v => v.rally.rotationLabel)")
     assert rotations == expected and all(r in ("P1", "P2", "P3", "P4", "P5", "P6") for r in rotations)
     assert page.locator(".coach-subtitle").inner_text() == "Set 2 · 10 rallyes visibles sur 40"
-    # One row per player of the roster; every cell has one of the five states.
+    # One row per player who played (on court in a rally of the set): the player who never entered has no row.
     roster = len(V1["match"]["team"]["roster"])
-    assert page.locator(".mx-table tbody tr").count() == roster
+    rows = page.locator(".mx-table tbody tr").count()
+    assert rows == page.evaluate("() => window.VolleyCoachParts.matrixModel().allRows.length")
+    assert rows == roster - 1, (rows, roster)
     states = page.locator(".mx-table tbody .mx-cell").evaluate_all("c => c.map(x => x.className.split(' ')[1])")
-    assert len(states) == roster * 10
+    assert len(states) == rows * 10
     assert set(states) <= {"s-point", "s-fault", "s-touch", "s-idle", "s-off"}
     # The cells agree with the events: a player with a winning attack in a rally has a green « + » cell there.
     model = page.evaluate(
@@ -150,18 +152,10 @@ def test_position_and_player_filters(browser):
     page.locator('[data-matrix-role="oh"]').click()
     roles = page.locator(".mx-table tbody .mx-role").all_inner_texts()
     assert roles and set(roles) == {"R4"} and len(roles) < all_rows
-    # The player list offers the R4 (OH) only; one player shows one row.
-    options = page.locator("[data-matrix-player] option").all_inner_texts()
-    assert options[0] == "Tous les joueurs" and all(" R4" in o for o in options[1:])
-    value = page.locator("[data-matrix-player] option").nth(1).get_attribute("value")
-    page.locator("[data-matrix-player]").select_option(value)
-    page.wait_for_timeout(100)
-    assert page.locator(".mx-table tbody tr").count() == 1
-    assert page.locator(".mx-table tbody .mx-bubble").inner_text() == value
+    assert page.locator("[data-matrix-player]").count() == 0, "no player filter: the sheet has the player"
     # Back to « Tous »: every player again, sorted by touches.
     page.locator('[data-matrix-role="all"]').click()
     assert page.locator(".mx-table tbody tr").count() == all_rows
-    assert page.locator("[data-matrix-player]").input_value() == ""
     assert errors == []
     page.close()
 

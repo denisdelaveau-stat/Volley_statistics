@@ -121,6 +121,11 @@
   overflow: hidden;
   background: var(--cv-nav-rail, #0a2540); /* a rail holding the pages */
   margin-bottom: 16px;
+  /* Frozen: the tab bar stays visible when the page is scrolled. */
+  position: sticky;
+  top: -12px;
+  z-index: 20;
+  box-shadow: 0 6px 12px -6px rgba(0, 0, 0, 0.55);
 }
 /* The pages you are not on: raised grey-blue cells that clearly differ from the rail. */
 .coach-nav button {

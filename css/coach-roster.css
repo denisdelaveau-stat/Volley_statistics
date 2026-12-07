@@ -348,7 +348,7 @@ html[data-tone='light'] .rs-view {
 }
 .rs-actions {
   position: sticky;
-  top: 8px;
+  top: 76px;
   display: flex;
   flex-direction: column;
   gap: 10px;
