@@ -439,7 +439,7 @@ html[data-tone='light'] .mx-cell.s-idle {
   padding: 0 8px;
   border: 0;
   border-right: 1px solid var(--cv-line, #2a658c);
-  border-radius: 0;
+  border-radius: 5px; /* rounded cells, like the segments of the other pages */
   background: var(--cv-surface, #062540);
   color: var(--cv-text, #fff);
   font-size: 12px;
