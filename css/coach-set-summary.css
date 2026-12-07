@@ -798,5 +798,12 @@ html[data-tone='light'] .ss-moment select {
 /* Same heading layout as the other pages: the title and the moment selector on one line. */
 .ss-view .rotations-head .ss-moment select {
   flex: 0 1 280px;
-  min-height: 36px;
+  min-height: 28px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.ss-view .rotations-head .ss-moment {
+  font-size: 12px;
 }
