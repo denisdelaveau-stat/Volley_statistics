@@ -50,6 +50,12 @@
       C.phase = 'all';
       C.rotation = null;
       C.role = 'all';
+      // « Équipe » screen state (UI-COACH-ROSTER-02): in memory only, reset when the source changes.
+      C.rosterTab = 'all';
+      C.rosterMomentum = [];
+      C.rosterSelected = [];
+      C.rosterNotice = null;
+      C.duel = null;
       C.player = null;
       C.skill = 'summary';
     }
@@ -84,6 +90,7 @@
     else if (C.view === 'live-court') renderLiveCourt();
     else if (C.view === 'rotations') renderRotations();
     else if (C.view === 'roster') P.renderRoster();
+    else if (C.view === 'duel') P.renderDuel();
     else if (C.view === 'matrix') P.renderMatrix();
     else if (C.view === 'player-focus') renderPlayerFocus();
     else if (C.view === 'set-summary') P.renderSetSummary();
