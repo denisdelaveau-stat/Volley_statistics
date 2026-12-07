@@ -1,0 +1,325 @@
+/* VolleyLive Coach View — « Duel de poste » (the player sheet in two columns, UI-PLAYER-CARD 4.15): identity cards A and B,
+   K1 tiles with the two halves and the difference indicator, K2 / K3 rows with mirrored bars, the two attack panels.
+   No colour identifies a player (-127): the letters, the sides and the line style do. */
+.rs-back {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--cv-line, #2a3b52);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cv-text, #e2edf3);
+  font-weight: 800;
+}
+.duel-tools {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.duel-view {
+  display: grid;
+  gap: 12px;
+}
+.duel-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.duel-side {
+  position: relative;
+}
+.duel-letter,
+.duel-letter-s {
+  display: inline-grid;
+  place-items: center;
+  border: 2px solid var(--cv-text, #e2edf3);
+  border-radius: 6px;
+  font-weight: 900;
+}
+.duel-letter {
+  position: absolute;
+  z-index: 2;
+  top: -10px;
+  left: -6px;
+  width: 30px;
+  height: 30px;
+  background: var(--cv-bg, #06142a);
+}
+.duel-letter-s {
+  width: 20px;
+  height: 20px;
+  font-size: 12px;
+}
+.duel-vs {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.duel-vs b {
+  font-size: 20px;
+  letter-spacing: 0.1em;
+}
+.duel-change {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.duel-change select {
+  min-height: 40px;
+  max-width: 150px;
+  border: 1px solid var(--cv-line, #2a3b52);
+  border-radius: 8px;
+  background: var(--cv-surface, #111f31);
+  color: var(--cv-text, #e2edf3);
+  font-weight: 700;
+}
+
+/* K1: three tiles of at least 300 x 200 px holding the two halves, the difference indicator and one chart (-128). */
+.duel-k1-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(300px, 1fr));
+  gap: 10px;
+  padding: 10px;
+}
+.duel-tile {
+  display: grid;
+  gap: 6px;
+  min-height: 200px;
+  padding: 10px 12px;
+  border: 1px solid var(--cv-line, #2a3b52);
+  border-radius: 12px;
+  background: var(--cv-surface, #111f31);
+}
+.duel-tile h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.duel-halves {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 78px minmax(0, 1fr);
+  align-items: start;
+  gap: 6px;
+}
+.duel-half {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.duel-b {
+  text-align: right;
+  justify-items: end;
+}
+.duel-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.duel-half .pc-value {
+  font-size: 24px;
+}
+.duel-half .pc-counts {
+  margin: 0;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.duel-diff {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 52px;
+  text-align: center;
+}
+.duel-diff .chev {
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.duel-diff .gap {
+  font-size: 13px;
+  font-weight: 800;
+}
+.duel-diff .eq {
+  font-size: 22px;
+  font-weight: 900;
+}
+.duel-diff small {
+  font-size: 11px;
+  color: var(--cv-muted, #9cc2dd);
+}
+.duel-diff.diff-good {
+  color: var(--live-good, #24ef9e);
+}
+.duel-diff.diff-watch {
+  color: var(--live-watch, #ffc433);
+}
+.duel-diff.diff-difficulty {
+  color: var(--live-bad, #ff415c);
+}
+.duel-diff.diff-neutral,
+.duel-diff.diff-workload,
+.duel-diff.diff-none {
+  color: var(--cv-muted, #9cc2dd);
+}
+.duel-curve {
+  width: 100%;
+  height: 90px;
+}
+.duel-curve .line {
+  fill: none;
+  stroke: var(--cv-text, #e2edf3);
+  stroke-width: 2.5;
+}
+.duel-curve .line-b {
+  stroke-dasharray: 7 5;
+}
+.duel-curve-na {
+  display: grid;
+  place-items: center;
+  height: 90px;
+}
+.duel-legend {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 0;
+  font-size: 11px;
+  color: var(--cv-muted, #9cc2dd);
+}
+
+/* K2 / K3: rows of 52 px, the bars grow from the centre (A to the left, B to the right) (-136). */
+.duel-rows {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+}
+.duel-row {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr) 90px;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 10px;
+  border: 1px solid var(--cv-line, #2a3b52);
+  border-radius: 10px;
+  background: var(--cv-surface, #111f31);
+}
+.duel-row > strong {
+  font-size: 18px;
+}
+.duel-row > strong:last-child {
+  text-align: right;
+}
+.duel-bars {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, auto) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.duel-bars .bar {
+  display: flex;
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(128, 150, 170, 0.18);
+}
+.duel-bars .bar-a {
+  justify-content: flex-end;
+}
+.duel-bars .bar i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--cv-muted, #9cc2dd);
+}
+.duel-mid {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+}
+.duel-mid b {
+  font-size: 12px;
+}
+@media (max-width: 999px) {
+  .duel-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .duel-k1-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .duel-row {
+    grid-template-columns: 70px minmax(0, 1fr) 70px;
+  }
+  .duel-bars {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .duel-bars .bar {
+    display: none;
+  }
+}
+/* Compact content of a half: nothing wider than its half, the five latest results small, the status word short. */
+.duel-half {
+  overflow: hidden;
+}
+.duel-half .pc-value {
+  font-size: 22px;
+}
+.duel-half .pc-status {
+  font-size: 12px;
+}
+.duel-half .focus-last-five {
+  gap: 3px;
+  flex-wrap: nowrap;
+}
+.duel-half .focus-last-five span {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+  box-shadow: none;
+}
+.duel-b .focus-last-five {
+  justify-content: flex-end;
+}
+/* The identity cards keep their height of their content (no empty alert zone) in the duel. */
+.duel-side .focus-player-card {
+  min-height: 0;
+  height: auto;
+}
+.duel-side .focus-alert {
+  display: none;
+}
+/* The two curves are drawn in the text colour, A solid and B dashed (a global curve rule sets no stroke). */
+.duel-curve {
+  color: var(--cv-text, #e2edf3);
+}
+.duel-curve path.line {
+  fill: none !important;
+  stroke: currentColor !important;
+  stroke-width: 2.5;
+}
+.duel-curve path.line-b {
+  stroke-dasharray: 7 5;
+}
+/* One constrained column per half, so that long texts are cut by their ellipsis inside the half. */
+.duel-half {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pc-owner {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 4px;
+  font-size: 13px;
+  font-weight: 800;
+}

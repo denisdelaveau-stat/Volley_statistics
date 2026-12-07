@@ -490,6 +490,8 @@
     var body = available
       .map(function (r) {
         return (
+          // `r.label` (the Duel): HTML already escaped that says whose court it is.
+          (r.label ? '<p class="pc-owner">' + r.label + '</p>' : '') +
           '<div class="pc-zone-court"><span class="pc-zone-net" aria-hidden="true"></span>' +
           [4, 3, 2, 5, 6, 1]
             .map(function (z) {
@@ -575,6 +577,7 @@
         ? available
             .map(function (r) {
               return (
+                (r.label ? '<p class="pc-owner">' + r.label + '</p>' : '') +
                 pressureRow('good', r.pressure.good) +
                 pressureRow('difficult', r.pressure.difficult) +
                 '<p class="pc-pressure-legend"><i class="point"></i>' +
@@ -849,6 +852,8 @@
     statusWord: statusWord,
     indicatorTile: indicatorTile,
     lastFive: lastFiveHTML,
+    countsText: countsText,
+    sampleMark: sampleMark,
     trendSymbol: trendSymbol,
     roleCode: code,
     roleShort: function (position) {

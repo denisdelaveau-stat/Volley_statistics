@@ -1,25 +1,253 @@
-/* VolleyLive Coach View — « Duel de poste »: the destination of the roster's launch (UI-COACH-ROSTER-57).
-   Spec: TO_DO/UI-COACH-DUEL.md (2.0): the Duel is the player sheet in two columns (UI-PLAYER-CARD 4.15).
-   First slice: the two identity cards A and B of the launch payload; the two-column sheet comes next. */
+/* VolleyLive Coach View — « Duel de poste »: the player sheet in two columns (UI-PLAYER-CARD 4.15, -125 to -138;
+   TO_DO/UI-COACH-DUEL.md 2.0). Two players of the same position, the same K1 / K2 / K3 tiers, the same model and
+   components as the sheet; the difference between the two is told by chevrons (js/coach-duel-model.js) and no verdict
+   is given (-137). Entered from the roster (UI-COACH-ROSTER-57); the period is the one of the Coach View. */
 (function () {
   'use strict';
   var P = window.VolleyCoachParts;
   if (!P) return;
   var t = window.VolleyI18n.t;
   var C = P.C,
+    U = window.VolleyPlayerUI,
+    V = window.VolleyPlayer,
+    D = window.VolleyDuel,
     esc = P.esc,
     footer = P.footer,
     sharedHeading = P.sharedHeading,
     content = P.content;
-  // The period is the one of the Coach View (UI-COACH-09).
+
   function scope() {
     if (C.period === 'match') return { kind: 'match' };
     if (C.period === 'last10') return { kind: 'last10' };
     return { kind: 'set', set: +C.data.match.currentSet || 1 };
   }
-  function side(letter, slot, number) {
-    var p = P.playerInfo(C.data.match, number),
-      s = window.VolleyPlayer.stats(C.data, number, scope());
+  function toneOf(m) {
+    return m && m.evaluated && m.value != null && m.status !== 'neutral'
+      ? 'tone-' + m.status
+      : m && m.value == null
+        ? 'metric-na'
+        : 'tone-neutral';
+  }
+
+  // ------------------------------------------------------------------ difference indicator (-129 to -133)
+  function gapText(d) {
+    return d.unit === '/set' ? '+' + d.gap.toFixed(2) : '+' + Math.round(d.gap) + ' ' + t('coach.duel.pts');
+  }
+  function diffHTML(a, b) {
+    var d = D.difference(a, b),
+      cls = 'duel-diff diff-' + d.kind + ' diff-' + d.status;
+    if (d.kind === 'none') return '<div class="' + cls + '"><span class="gap" aria-hidden="true">–</span></div>';
+    if (d.kind === 'workload') return '<div class="' + cls + '"><span class="gap">' + esc(gapText(d)) + '</span></div>';
+    if (d.kind === 'equal')
+      return (
+        '<div class="' +
+        cls +
+        '"><span class="eq">=</span><small>&lt; ' +
+        esc(d.unit === '/set' ? d.limit : d.limit + ' ' + t('coach.duel.pts')) +
+        '</small></div>'
+      );
+    var arrows = new Array(d.chevrons + 1).join(d.higher === 'A' ? '◀' : '▶');
+    return (
+      '<div class="' +
+      cls +
+      '" title="' +
+      esc(t(d.higher === 'A' ? 'coach.duel.higherA' : 'coach.duel.higherB', { gap: gapText(d) })) +
+      '"><span class="chev" aria-hidden="true">' +
+      arrows +
+      '</span><span class="gap">' +
+      esc(gapText(d)) +
+      '</span></div>'
+    );
+  }
+
+  // ------------------------------------------------------------------ K1: one tile with the two halves and one chart
+  function curveCoords(m, W, H, pad) {
+    var c = m && m.curve;
+    if (!c || !c.points) return [];
+    var pts = c.points,
+      maxX = Math.max(1, pts.length - 1);
+    return pts
+      .filter(function (p) {
+        return p.v != null;
+      })
+      .map(function (p) {
+        return {
+          x: pad.l + ((p.x - 1) / maxX) * (W - pad.l - pad.r),
+          y: pad.t + ((100 - Math.max(0, Math.min(100, p.v))) / 100) * (H - pad.t - pad.b),
+        };
+      });
+  }
+  function path(coords) {
+    return coords
+      .map(function (p, i) {
+        return (i ? 'L' : 'M') + p.x.toFixed(1) + ',' + p.y.toFixed(1);
+      })
+      .join(' ');
+  }
+  // Both curves on the same axes: A solid, B dashed (no colour identifies a player, -127, -135).
+  function duelCurve(a, b) {
+    var W = 420,
+      H = 118,
+      pad = { l: 34, r: 12, t: 10, b: 14 },
+      ca = curveCoords(a, W, H, pad),
+      cb = curveCoords(b, W, H, pad);
+    if (!ca.length && !cb.length)
+      return '<div class="duel-curve duel-curve-na"><span class="metric-na">NA</span></div>';
+    var baseY = H - pad.b,
+      midY = pad.t + (H - pad.t - pad.b) / 2;
+    return (
+      '<svg class="focus-curve duel-curve" viewBox="0 0 ' +
+      W +
+      ' ' +
+      H +
+      '" preserveAspectRatio="none" role="img" aria-label="' +
+      esc(t('coach.duel.curveLabel', { skill: U.metricLabel((a || b).metricId) })) +
+      '"><line x1="' +
+      pad.l +
+      '" x2="' +
+      (W - pad.r) +
+      '" y1="' +
+      pad.t +
+      '" y2="' +
+      pad.t +
+      '"/><line class="mid" x1="' +
+      pad.l +
+      '" x2="' +
+      (W - pad.r) +
+      '" y1="' +
+      midY +
+      '" y2="' +
+      midY +
+      '"/><line x1="' +
+      pad.l +
+      '" x2="' +
+      (W - pad.r) +
+      '" y1="' +
+      baseY +
+      '" y2="' +
+      baseY +
+      '"/>' +
+      '<text x="2" y="14">100%</text><text x="8" y="' +
+      (midY + 4) +
+      '">50%</text><text x="17" y="' +
+      (baseY + 4) +
+      '">0%</text>' +
+      (ca.length ? '<path class="line line-a" d="' + path(ca) + '"/>' : '') +
+      (cb.length ? '<path class="line line-b" d="' + path(cb) + '"/>' : '') +
+      '</svg><p class="duel-legend"><span class="solid">' +
+      esc(t('coach.duel.legendA')) +
+      '</span><span class="dashed">' +
+      esc(t('coach.duel.legendB')) +
+      '</span></p>'
+    );
+  }
+  function half(letter, p, m, side) {
+    if (!m || m.value == null)
+      return (
+        '<div class="duel-half duel-' +
+        side +
+        '"><span class="duel-name"><b class="duel-letter-s">' +
+        letter +
+        '</b> ' +
+        esc(p.name || '') +
+        '</span><strong class="pc-value metric-na">–</strong><b class="pc-status" aria-hidden="true"></b><p class="pc-counts"><span>' +
+        esc(m ? U.countsText(m) : '') +
+        '</span>' +
+        (m ? U.sampleMark(m) : '') +
+        '</p></div>'
+      );
+    return (
+      '<div class="duel-half duel-' +
+      side +
+      '"><span class="duel-name"><b class="duel-letter-s">' +
+      letter +
+      '</b> ' +
+      esc(p.name || '') +
+      '</span><strong class="pc-value ' +
+      toneOf(m) +
+      '">' +
+      esc(U.valueText(m)) +
+      '</strong><b class="pc-status">' +
+      esc(U.statusWord(m)) +
+      '</b><p class="pc-counts" title="' +
+      esc(U.countsText(m)) +
+      '"><span>' +
+      esc(U.countsText(m)) +
+      '</span>' +
+      U.sampleMark(m) +
+      '</p>' +
+      (m.kind !== 'WORKLOAD' ? U.lastFive(m.lastFive) : '') +
+      '</div>'
+    );
+  }
+  function k1Tile(id, pa, pb, sa, sb) {
+    var a = sa.metrics[id],
+      b = sb.metrics[id];
+    return (
+      '<article class="duel-tile pc-tile pc-tile-k1" data-metric="' +
+      id +
+      '"><header class="pc-label"><h3>' +
+      esc(U.metricLabel(id)) +
+      '</h3></header><div class="duel-halves">' +
+      half('A', pa, a, 'a') +
+      diffHTML(a, b) +
+      half('B', pb, b, 'b') +
+      '</div>' +
+      (a.kind !== 'WORKLOAD' ? duelCurve(a, b) : '') +
+      '</article>'
+    );
+  }
+
+  // ------------------------------------------------------------------ K2 / K3: rows with mirrored bars (-136)
+  function barWidth(m, max) {
+    if (!m || m.value == null) return 0;
+    if (m.unit === '/set') return Math.max(0, Math.min(100, (m.value / max) * 100));
+    var v = m.signed ? (m.value + 100) / 2 : m.value;
+    return Math.max(0, Math.min(100, v));
+  }
+  function row(id, sa, sb) {
+    var a = sa.metrics[id],
+      b = sb.metrics[id],
+      max = Math.max(1.5, a.value || 0, b.value || 0);
+    return (
+      '<div class="duel-row" data-metric="' +
+      id +
+      '"><strong class="pc-value ' +
+      toneOf(a) +
+      '">' +
+      esc(U.valueText(a)) +
+      '</strong><div class="duel-bars"><span class="bar bar-a"><i style="width:' +
+      barWidth(a, max).toFixed(0) +
+      '%"></i></span>' +
+      '<span class="duel-mid"><b>' +
+      esc(U.metricLabel(id)) +
+      '</b>' +
+      diffHTML(a, b) +
+      '</span><span class="bar bar-b"><i style="width:' +
+      barWidth(b, max).toFixed(0) +
+      '%"></i></span></div><strong class="pc-value ' +
+      toneOf(b) +
+      '">' +
+      esc(U.valueText(b)) +
+      '</strong></div>'
+    );
+  }
+  function tierHead(tier, count, extra) {
+    return (
+      '<header class="pc-tier-head"><span class="pc-tier-badge">' +
+      tier +
+      '</span><h2>' +
+      esc(t('player.tier.' + tier.toLowerCase())) +
+      '</h2>' +
+      (extra ? '<span class="pc-tier-extra">' + esc(extra) + '</span>' : '') +
+      '<span class="pc-tier-count">' +
+      esc(count === 1 ? t('player.tier.countOne') : t('player.tier.count', { n: count })) +
+      '</span></header>'
+    );
+  }
+
+  // ------------------------------------------------------------------ identity cards, tabs and page
+  function side(letter, slot, p, s) {
     return (
       '<div class="duel-side duel-' +
       slot +
@@ -28,8 +256,80 @@
       '">' +
       letter +
       '</span>' +
-      window.VolleyPlayerUI.card(p, s, { variant: 'header', zone: null, alert: '' }) +
+      U.card(p, s, { variant: 'header', zone: null, alert: '' }) +
       '</div>'
+    );
+  }
+  function changeB(pa, pb) {
+    var same = P.teamPlayers(C.data.match).filter(function (p) {
+      return p.position === pa.position && String(p.number) !== String(pa.number);
+    });
+    return (
+      '<label class="duel-change"><span>' +
+      esc(t('coach.duel.change')) +
+      '</span><select data-duel-change aria-label="' +
+      esc(t('coach.duel.change')) +
+      '">' +
+      same
+        .map(function (p) {
+          return (
+            '<option value="' +
+            esc(p.number) +
+            '"' +
+            (String(p.number) === String(pb.number) ? ' selected' : '') +
+            '>#' +
+            esc(p.number) +
+            ' ' +
+            esc(p.name || '') +
+            '</option>'
+          );
+        })
+        .join('') +
+      '</select></label>'
+    );
+  }
+  // Whose panel it is: the letter in its square and the name (the letter, not a colour, tells the players apart, -127).
+  function owner(letter, p) {
+    return '<b class="duel-letter-s">' + letter + '</b> ' + esc(p.name || '');
+  }
+  function tabs(pa, pb, sa, sb) {
+    var tab = C.duelTab || 'zones',
+      body =
+        tab === 'pressure'
+          ? U.attackPressure([
+              { player: pa, pressure: sa.pressure, label: owner('A', pa) },
+              { player: pb, pressure: sb.pressure, label: owner('B', pb) },
+            ])
+          : U.attackZones([
+              { player: pa, zones: sa.zones, reason: sa.reasons.zones, label: owner('A', pa) },
+              { player: pb, zones: sb.zones, reason: sb.reasons.zones, label: owner('B', pb) },
+            ]);
+    return (
+      '<section class="sheet-tabs duel-tabs"><div class="sheet-tab-bar" role="tablist" aria-label="' +
+      esc(t('player.tab.label')) +
+      '">' +
+      [
+        ['zones', 'player.attack.zonesPanel'],
+        ['pressure', 'player.attack.pressureTitle'],
+      ]
+        .map(function (x) {
+          var on = x[0] === tab;
+          return (
+            '<button type="button" role="tab" data-duel-tab="' +
+            x[0] +
+            '" aria-selected="' +
+            on +
+            '"' +
+            (on ? ' class="active"' : '') +
+            '>' +
+            esc(t(x[1])) +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div><div class="sheet-tab-panel duel-tab-panel" role="tabpanel"><div class="sheet-panels">' +
+      body +
+      '</div></div></section>'
     );
   }
   function renderDuel() {
@@ -39,22 +339,87 @@
       P.renderRoster();
       return;
     }
-    var back = '<button type="button" class="rs-back" data-duel-back>' + esc(t('coach.duel.back')) + '</button>',
-      h = sharedHeading(t('coach.duel.title'), '', back, 'rotations-head');
+    var pa = P.playerInfo(C.data.match, d.left.playerId),
+      pb = P.playerInfo(C.data.match, d.right.playerId),
+      sa = V.stats(C.data, pa.number, scope()),
+      sb = V.stats(C.data, pb.number, scope()),
+      stored = window.VolleyDomain.readStored(window.VolleyDomain.STORAGE.playerTiers, null),
+      tiers = V.tiers(pa.position, stored) || V.tiers('OH', stored),
+      k3 = tiers.K3,
+      open = !!C.duelK3,
+      back = '<button type="button" class="rs-back" data-duel-back>' + esc(t('coach.duel.back')) + '</button>',
+      h = sharedHeading(
+        t('coach.duel.title'),
+        '',
+        '<div class="duel-tools">' + back + P.periodButtons() + '</div>',
+        'rotations-head'
+      );
     h +=
       '<section class="duel-view"><div class="duel-pair">' +
-      side('A', 'left', d.left.playerId) +
-      '<div class="duel-vs" aria-hidden="true">VS</div>' +
-      side('B', 'right', d.right.playerId) +
-      '</div><p class="duel-soon">' +
-      esc(t('coach.duel.soon')) +
-      '</p></section>';
+      side('A', 'left', pa, sa) +
+      '<div class="duel-vs"><b aria-hidden="true">VS</b>' +
+      changeB(pa, pb) +
+      '</div>' +
+      side('B', 'right', pb, sb) +
+      '</div>' +
+      '<section class="pc-tier pc-tier-k1">' +
+      tierHead('K1', tiers.K1.length, U.roleShort(pa.position)) +
+      '<div class="duel-k1-grid">' +
+      tiers.K1.map(function (id) {
+        return k1Tile(id, pa, pb, sa, sb);
+      }).join('') +
+      '</div></section>' +
+      (tiers.K2.length
+        ? '<section class="pc-tier pc-tier-k2">' +
+          tierHead('K2', tiers.K2.length) +
+          '<div class="duel-rows">' +
+          tiers.K2.map(function (id) {
+            return row(id, sa, sb);
+          }).join('') +
+          '</div></section>'
+        : '') +
+      (k3.length
+        ? '<section class="pc-tier pc-tier-k3' +
+          (open ? ' open' : '') +
+          '">' +
+          tierHead('K3', k3.length) +
+          (open
+            ? '<div class="duel-rows">' +
+              k3
+                .map(function (id) {
+                  return row(id, sa, sb);
+                })
+                .join('') +
+              '</div>'
+            : '') +
+          '<button type="button" class="pc-k3-toggle" data-duel-k3 aria-expanded="' +
+          open +
+          '">' +
+          (open ? '▲ ' + esc(t('player.tier.hide')) : '▼ ' + esc(t('player.tier.show', { n: k3.length }))) +
+          '</button></section>'
+        : '') +
+      tabs(pa, pb, sa, sb) +
+      '</section>';
     content.innerHTML = h + footer(t('coach.reference', { n: '09' }));
   }
   document.addEventListener('click', function (event) {
-    if (C.view !== 'duel' || !event.target.closest || !event.target.closest('[data-duel-back]')) return;
-    C.view = 'roster';
-    P.render();
+    if (C.view !== 'duel' || !event.target.closest) return;
+    var el;
+    if (event.target.closest('[data-duel-back]')) {
+      C.view = 'roster';
+      P.render();
+    } else if (event.target.closest('[data-duel-k3]')) {
+      C.duelK3 = !C.duelK3;
+      renderDuel();
+    } else if ((el = event.target.closest('[data-duel-tab]'))) {
+      C.duelTab = el.dataset.duelTab;
+      renderDuel();
+    }
+  });
+  document.addEventListener('change', function (event) {
+    if (C.view !== 'duel' || !event.target.matches || !event.target.matches('[data-duel-change]')) return;
+    C.duel.right = { playerId: event.target.value, slot: 'RIGHT' };
+    renderDuel();
   });
   P.renderDuel = renderDuel;
 })();
