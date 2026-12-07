@@ -115,43 +115,29 @@
 .coach-nav {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border: 1px solid var(--cv-line, #0d507d);
-  border-radius: 12px;
+  gap: 5px;
+  padding: 5px;
+  border-radius: 16px;
   overflow: hidden;
-  background: var(--cv-surface, rgba(2, 23, 44, 0.72));
+  background: var(--cv-nav-rail, #0a2540); /* a rail holding the pages */
   margin-bottom: 16px;
 }
+/* The pages you are not on: raised grey-blue cells that clearly differ from the rail. */
 .coach-nav button {
-  min-height: 48px;
+  min-height: 46px;
   border: 0;
-  border-right: 1px solid var(--cv-line, #0d507d);
-  background: transparent;
-  color: var(--cv-text, #c8def5);
+  border-radius: 11px;
+  background: var(--cv-nav-cell, #3a5f86);
+  color: var(--cv-nav-text, #ffffff);
   font-size: 14px;
   font-weight: 800;
 }
-.coach-nav button:last-child {
-  border-right: 0;
-}
-.coach-nav button {
-  position: relative;
-  color: color-mix(in srgb, var(--cv-text, #c8def5) 72%, transparent); /* the other pages: quieter */
-}
-/* The page you are on: a solid bright cell with a bar under it, so the bar reads as « you are here » at a glance. */
+/* The page you are on: a bright cyan pill that floats above the others. */
 .coach-nav button.active {
   background: var(--cv-active, var(--coach-cyan, #12d7f2));
   color: var(--cv-active-ink, var(--coach-ink, #031a36));
-  box-shadow: var(--cv-active-glow, none);
+  box-shadow: var(--cv-active-glow, 0 3px 10px rgba(0, 0, 0, 0.55), 0 0 18px rgba(18, 215, 242, 0.55));
   font-weight: 900;
-}
-.coach-nav button.active::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 4px;
-  background: var(--cv-active-ink, var(--coach-ink, #031a36));
 }
 .coach-heading-row {
   display: flex;
