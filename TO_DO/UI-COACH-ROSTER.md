@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-ROSTER` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 1.1 |
+| Version | 1.3 |
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-07 |
 | Source of truth | None yet. Planned modules (names indicative): `js/coach-roster.js` (page, selection), `js/coach-roster-model.js` (roster entries, momentum), `css/coach-roster.css`, `js/coach-nav.js` (tab), `js/coach-home.js` (card). The application as built has « Joueurs » (UI-COACH-PLAYERS) and PLAYER FOCUS (UI-COACH-LIVE) but no roster of cards, no player momentum and no duel selection. |
@@ -97,7 +97,7 @@ Shared terms (rally, line-up, libero, zones) are in the [glossary](../docs/specs
 - Indicator kind: PERFORMANCE (counted in momentum), WORKLOAD (how much the player is used: more usage is not a better
   trend) or PROFILE (descriptive, never evaluative). Trend state: `RISING`, `STABLE`, `FALLING`, `NOT_COMPUTABLE`
   (from [UI-COACH-COMPARE](UI-COACH-COMPARE.md)).
-- Card side `s`: the side of a square player card (at least 98.7 px, 4.2); gap `G` = 8 px. Strip: a full-width band at
+- Card side `s`: the side of a square player card (at least 150 px, 4.2); gap `G` = 10 px. Strip: a full-width band at
   least 44 px high, used for controls (tab strip, action bar). Sizes are in CSS px (the source draft said pt; on the
   iPad 1 pt = 1 CSS px, as in [SYS-DESIGN-04](../docs/specs/SYS-DESIGN.md)).
 - Selection circle: the 22 px circle at the top right of a card, inside a 44 × 44 px hit zone. Position lock: once a first
@@ -133,9 +133,9 @@ The visual values (colours, sizes) are the Nuit values of the validated prototyp
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-ROSTER-15` | The page is a fixed layout of three bands: a tab strip on top, the card area, and an action strip at the bottom, the two strips being full-width and at least 44 px high, outside the header and footer. The card area is a CSS grid (`grid-template-columns: repeat(auto-fill, minmax(98.7px, 1fr))`, gap 8 px) of square cards (`aspect-ratio: 1 / 1`); there is no grid system, no template per device and no user recomposition (REQ1, REQ2). | [SYS-DESIGN-04](../docs/specs/SYS-DESIGN.md); decision of 2026-12-07 |
-| `UI-COACH-ROSTER-16` | A card is a square of side `s` ≥ 98.7 px; the number of columns follows the width (about 9 in landscape and 6 in portrait on an iPad mini, 7 to 10 on larger iPads) and the card area shows as many rows as the height allows before it scrolls. | Layout rule |
-| `UI-COACH-ROSTER-17` | The iPad mini in landscape (card about 98.7 px) is the binding case and every rule of the card (4.4) is valid there first; larger iPads enlarge the card (up to 152 px) without changing its content. | [UI-COACH-LIVE-01](../docs/specs/UI-COACH-LIVE.md) (iPad mini) |
+| `UI-COACH-ROSTER-15` | The page is a fixed layout of three bands: a tab strip on top, the card area, and an action strip at the bottom, the two strips being full-width and at least 44 px high (the tab strip 48 px), outside the header and footer. The card area is a CSS grid of square cards (`aspect-ratio: 1 / 1`), gap 10 px, with a fixed number of columns by width: 5 from 1000 px, 4 from 700 px, 3 from 648 px, 2 below (`-20`); there is no grid system, no template per device and no user recomposition (REQ1, REQ2). | [SYS-DESIGN-04](../docs/specs/SYS-DESIGN.md); decisions of 2026-12-07 |
+| `UI-COACH-ROSTER-16` | Few, big cards: a card is about 208 px wide in landscape (5 per row on an iPad 11″) and about 190 px in portrait (4 per row); it never goes under 150 px. Nine cards on one line (106 px each) was judged unreadable at the first iPad test. The card area shows as many rows as the height allows before it scrolls. | Decision of the product owner, 2026-12-07 |
+| `UI-COACH-ROSTER-17` | The text sizes of the card grow with the width of the window (`clamp`): number 36 to 52 px, surname 16 to 22 px, position 13 to 17 px, band 14 to 19 px (34 to 46 px high); the minimum values are those of `-26` to `-35`. | Decision of 2026-12-07 |
 | `UI-COACH-ROSTER-18` | Cards flow left to right, top to bottom from the top left. In « Tous » they are grouped by position in the fixed order Réceptionneurs, Pointus, Centraux, Passeurs, Libéros, then by ascending jersey number; in a position tab by ascending jersey number; the order never depends on momentum, status or selection. | Principle 6; [UI-COACH-HOME-04](../docs/specs/UI-COACH-HOME.md) (positions never change) |
 | `UI-COACH-ROSTER-19` | When the roster has more cards than the capacity, the card area scrolls vertically; the strips and the header stay fixed; position tabs do not need scrolling in normal use; the unused area of a tab (typically 2–6 cards) stays empty. | Layout rule |
 | `UI-COACH-ROSTER-20` | In a window narrower than 648 px the cards are shown in a 2-column list, with the tab strip fixed at the top and the action bar fixed at the bottom. | [SYS-DESIGN-05](../docs/specs/SYS-DESIGN.md) |
@@ -154,16 +154,16 @@ The visual values (colours, sizes) are the Nuit values of the validated prototyp
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-ROSTER-26` | The jersey number is in italic, heavy weight, 28 px (24 px when the card side is under 105 px). | Prototype |
+| `UI-COACH-ROSTER-26` | The jersey number is in italic, heavy weight, 36 px. | Prototype; decision of 2026-12-07 |
 | `UI-COACH-ROSTER-27` | The status dot follows the number: `●` on court, `○` on the bench, `⊘` unavailable; it is decorative and the accessible label carries the status in words. | Principle 4; [SYS-DESIGN-08](../docs/specs/SYS-DESIGN.md) |
-| `UI-COACH-ROSTER-28` | The surname is uppercase, bold 12.5 px, on one line: if too long it shrinks to 11 px, then is truncated with an ellipsis; the accessible label carries the full name. | Prototype |
-| `UI-COACH-ROSTER-29` | The position label (11 px, secondary text) is shown only in « Tous » and hidden in a position tab (redundant); the free space is left empty, no other element reflows. | Prototype |
+| `UI-COACH-ROSTER-28` | The surname is uppercase, bold 16 px, on one line: if too long it is truncated with an ellipsis; the accessible label carries the full name. | Prototype |
+| `UI-COACH-ROSTER-29` | The position label (13 px) is shown only in « Tous » and hidden in a position tab (redundant); the free space is left empty, no other element reflows. | Prototype |
 | `UI-COACH-ROSTER-30` | The position label is the role chip of its position with the shared role colours (OPP, SET, OH, MB, LIB); role colours identify the position only, never performance. | Product decision (proposed, `O16`); [SYS-DESIGN-02](../docs/specs/SYS-DESIGN.md), [UI-COACH-OPP-02](../docs/specs/UI-COACH-OPP.md) |
-| `UI-COACH-ROSTER-31` | The momentum band is a full-width strip at the bottom of the card, 26 px high, with a 3 px top border in the momentum colour and the arrow and word in 11.5 px bold in the same colour. | Prototype |
+| `UI-COACH-ROSTER-31` | The momentum band is a full-width strip at the bottom of the card, 34 px high, with a 3 px top border in the momentum colour and the arrow and word in 14 px bold in the same colour. | Prototype |
 | `UI-COACH-ROSTER-32` | The selection circle is 22 px, at the top right, centred in a 44 × 44 px hit zone anchored to the top-right corner of the card. | [SYS-DESIGN-04](../docs/specs/SYS-DESIGN.md) |
-| `UI-COACH-ROSTER-33` | The card is a square (side `s`), corner radius 12 px, 1 px slate border, card background token (Nuit `#111f31`), padding 8 px top and 10 px left and right. | Prototype; theme tokens (`-93`) |
+| `UI-COACH-ROSTER-33` | The card is a square (side `s`), corner radius 12 px, 1 px slate border, card background token (Nuit `#111f31`), padding 10 px top and 12 px left and right. | Prototype; theme tokens (`-93`) |
 | `UI-COACH-ROSTER-34` | Clearance: no visible content of the top row (number, status dot) extends beyond `m − 44 px` from the left edge, so that it is never under the selection zone (54.7 px on the iPad mini in landscape, hence the 24 px number below 105 px). | Hit-zone rule |
-| `UI-COACH-ROSTER-35` | The content of the smallest card fits without overlap: 8 (padding) + 28 (number) + 15 (surname) + 13 (position) + 26 (band) = 90 px within 98.7 px; text never goes below 11 px. | Vertical budget; `O6` |
+| `UI-COACH-ROSTER-35` | The content of the smallest card fits without overlap: 10 (padding) + 40 (number) + 22 (surname) + 24 (position) + 34 (band) = 130 px within 150 px; text never goes below 13 px, except the legend (13 px). | Vertical budget; `O6` |
 | `UI-COACH-ROSTER-36` | The card body (everything except the selection zone) opens the player page and the selection zone toggles the selection; the two zones never overlap, so a tap on the number or on the status dot opens the player page. | Principle 2 |
 | `UI-COACH-ROSTER-37` | Default state: card background, neutral border; both zones active. | Prototype |
 | `UI-COACH-ROSTER-38` | A player selected in the first slot has a 2 px border in the selection colour (Nuit cyan `#21e4df`), a slightly lighter background and a filled circle with `✓` in that colour; tapping the circle deselects. | Prototype; theme tokens (`-93`) |
@@ -465,7 +465,7 @@ bar `#rosterActionBar`, legend `#rosterLegend`. Planned function: `rosterMomentu
 │ [Tous][Récept.][Pointus][Centraux][Passeurs][Libéros]       │   ← tab strip, at least 44 px
 ├─────────────────────────────────────────────────────────────┤
 │  square player cards, flowing left to right, top to bottom  │   ← card area (CSS grid, scrolls)
-│  (about 9 per row in landscape, 6 in portrait, iPad mini)   │
+│  (about 7 per row in landscape, 5 in portrait, iPad 11″)   │
 ├─────────────────────────────────────────────────────────────┤
 │ action bar (message · Effacer · Lancer)                     │   ← action strip, at least 44 px
 ├──────────────── footer (outside the page layout) ──────────┤
@@ -475,9 +475,9 @@ bar `#rosterActionBar`, legend `#rosterLegend`. Planned function: `rosterMomentu
 
 | Element | Size |
 |---|---|
-| Card | Square, side `s` from 98.7 px (iPad mini, landscape) up to about 152 px (iPad Pro 13″); `minmax(98.7px, 1fr)` |
-| Gap | 8 px |
-| Strips | At least 44 px high, full width |
+| Card | Square, 5 columns from 1000 px (about 208 px), 4 from 700 px (about 190 px), 3 from 648 px; never under 150 px |
+| Gap | 10 px |
+| Strips | Tab strip 48 px, action strip at least 44 px, full width |
 | Narrow window (under 648 px) | 2-column list, fixed strips |
 
 ### 7.3 Card anatomy
@@ -646,3 +646,5 @@ Additional cases to test (each in the planned `tests/coach/test_roster.py` unles
 |---|---|---|
 | 1.0 | 2026-12-04 | First version on the spec template, from `VolleyLive_Roster_player_cards_momentum_spec.md` (version 1.0, « implementation-ready baseline, derived from the validated interactive prototype »). Requirements `-01` to `-96`; aligned with the as-built Coach View specs (« Joueurs », PLAYER FOCUS, periods, position codes, themes, i18n); overlaps and impacts listed in section 5. |
 | 1.1 | 2026-12-07 | Reworked with the product owner: no grid system (UI-COACH-GRID on hold); simple CSS grid of square cards (`-15` to `-20`, `-33`, 7.1, 7.2); the trend is the model's (`-61`, `O11` resolved); catalogue implemented by `VolleyPlayer` (`-59`); the Duel is the player sheet in two columns (UI-COACH-DUEL 2.0). |
+| 1.2 | 2026-12-07 | First iPad test: cards of 106 px were unreadable; card side from 150 px, number 36 px, surname 16 px, position 13 px, band 34 px / 14 px, tab strip 48 px (`-15` to `-17`, `-26`, `-28`, `-29`, `-31`, `-33`, `-35`, 7.1, 7.2). |
+| 1.3 | 2026-12-07 | Second iPad test: 9 cards on a line were too many; fixed column counts (5 / 4 / 3 / 2) and text sizes that grow with the width (`-15` to `-17`, 7.2). |

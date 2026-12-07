@@ -113,11 +113,10 @@ def test_coach_view_escapes_names(browser):
         stage="capture",
     )
     page.evaluate("VolleyCoach.open()")
-    for tab in ("overview", "rotations", "players", "live-court", "player-focus"):
+    for tab in ("overview", "rotations", "roster", "live-court", "player-focus"):
         click_if_present(page, f'[data-coach-tab="{tab}"]')
         assert hits(page) == [], tab
-    click_if_present(page, '[data-coach-tab="players"]')
-    click_if_present(page, '[data-player-scope="all"]')
+    click_if_present(page, '[data-coach-tab="roster"]')
     click_if_present(page, "#coachContent [data-player]")
     assert hits(page) == []
     assert escaped_count(page) > 0

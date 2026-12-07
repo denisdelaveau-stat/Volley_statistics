@@ -159,17 +159,16 @@ def test_every_entry_point_opens_the_right_player(browser):
     """UI-PLAYER-CARD-58, -59, -68, -70 to -75: each entry point opens the sheet of that player and never another one
     (a substitute included), ‹ › follow the list of origin, « ← Back » returns to the origin with its scroll."""
     page, errors = _open(browser, V1_REFERENCE, {"width": 1180, "height": 820})
-    # « Joueurs », every player: the sheet opens on him, #6 (substitute of set 2) included.
-    page.evaluate("window.VolleyCoach.open('players')")
-    page.locator('[data-player-scope="all"]').click()
-    rows = page.locator("tr[data-open-player]").evaluate_all("x => x.map(e => e.dataset.openPlayer)")
+    # « Équipe », every player: the sheet opens on him, #6 (substitute of set 2) included.
+    page.evaluate("window.VolleyCoach.open('roster')")
+    rows = page.locator(".rs-body[data-open-player]").evaluate_all("x => x.map(e => e.dataset.openPlayer)")
     assert "6" in rows
     for number in rows:
-        page.locator(f'tr[data-open-player="{number}"]').click()
+        page.locator(f'.rs-body[data-open-player="{number}"]').click()
         assert _title(page).startswith("#" + number.zfill(2)), (number, _title(page))
         page.locator("[data-focus-court]").click()
     # ‹ › move through the rows in their order, and wrap around.
-    page.locator(f'tr[data-open-player="{rows[0]}"]').click()
+    page.locator(f'.rs-body[data-open-player="{rows[0]}"]').click()
     page.locator("[data-focus-next]").click()
     assert _title(page).startswith("#" + rows[1].zfill(2))
     page.locator("[data-focus-prev]").click()
@@ -178,7 +177,7 @@ def test_every_entry_point_opens_the_right_player(browser):
     # Back restores the scroll of the origin.
     page.locator("[data-focus-court]").click()
     page.set_viewport_size({"width": 1180, "height": 420})
-    last = page.locator("tr[data-open-player]").last
+    last = page.locator(".rs-body[data-open-player]").last
     last.scroll_into_view_if_needed()
     before = page.evaluate("document.getElementById('coachScreen').scrollTop")
     assert before > 0
@@ -222,8 +221,8 @@ def test_every_entry_point_opens_the_right_player(browser):
 
 def _open_sheet(page, number, tab=None, scope=None):
     page.evaluate(
-        "([n, tab, scope]) => { const P = window.VolleyCoachParts; window.VolleyCoach.open('players');"
-        " P.openPlayer(n, {origin: 'players', tab: tab, scope: scope}); }",
+        "([n, tab, scope]) => { const P = window.VolleyCoachParts; window.VolleyCoach.open('roster');"
+        " P.openPlayer(n, {origin: 'roster', tab: tab, scope: scope}); }",
         [number, tab, scope],
     )
     page.wait_for_timeout(120)
@@ -445,22 +444,14 @@ def test_export_the_sheet_holds_this_player_only(browser):
 
 
 def test_every_surface_shows_the_model_figures(browser):
-    """UI-PLAYER-CARD-04, -89: for every player of the test match, « Joueurs », the sheet, the Synthèse table and the
-    report give the points and errors of VolleyPlayer.stats."""
+    """UI-PLAYER-CARD-04, -89: for every player of the test match, the sheet, the Synthèse table and the report give
+    the points and errors of VolleyPlayer.stats."""
     page, errors = _open(browser, V1_REFERENCE)
     model = page.evaluate(
         """() => { const P = window.VolleyCoachParts, V = window.VolleyPlayer;
           const out = {}; P.teamPlayers(P.C.data.match).forEach(p => { const s = V.stats(P.C.data, p.number, {kind: 'match'});
             out[String(p.number)] = [s.points, s.errors, s.delta]; }); return out; }"""
     )
-    # « Joueurs », period MATCH, every player: the delta.
-    page.evaluate("window.VolleyCoach.open('players')")
-    page.locator('[data-period="match"]').click()
-    page.locator('[data-player-scope="all"]').click()
-    for row in page.locator("tr[data-open-player]").all():
-        number = row.get_attribute("data-open-player")
-        delta = row.locator("td").nth(3).inner_text()
-        assert int(delta) == model[number][2], (number, delta, model[number])
     # The sheet, period MATCH: PTS and ERR.
     for number in model:
         _open_sheet(page, int(number), None, "match")

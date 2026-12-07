@@ -260,7 +260,7 @@
     options = options || {};
     if (number == null || number === '') return;
     C.originScroll = P.screen ? P.screen.scrollTop : 0;
-    C.focusOrigin = options.origin || (C.view !== 'player-focus' ? C.view : C.focusOrigin) || 'players';
+    C.focusOrigin = options.origin || (C.view !== 'player-focus' ? C.view : C.focusOrigin) || 'roster';
     C.sheetList = options.list || null;
     if (options.scope) C.sheetScope = options.scope;
     C.sheetTab = options.tab || null; // the tab asked by the entry point (-72, -73, -75), else the first one

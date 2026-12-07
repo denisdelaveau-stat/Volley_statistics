@@ -160,7 +160,7 @@
         sources: window.filter(function (r) {
           return r.receiver.playerId === p;
         }),
-        view: 'players',
+        view: 'roster',
       });
     });
     return out;

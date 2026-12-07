@@ -17,7 +17,6 @@
     renderPlayerFocus = P.renderPlayerFocus,
     renderOverview = P.renderOverview,
     renderRotations = P.renderRotations,
-    renderPlayers = P.renderPlayers,
     KR = P.KR,
     KRS = P.KRS,
     KU = P.KU,
@@ -50,7 +49,6 @@
       C.period = 'set';
       C.phase = 'all';
       C.rotation = null;
-      C.playerScope = 'court';
       C.role = 'all';
       C.player = null;
       C.skill = 'summary';
@@ -85,7 +83,6 @@
     if (C.view === 'overview') renderOverview();
     else if (C.view === 'live-court') renderLiveCourt();
     else if (C.view === 'rotations') renderRotations();
-    else if (C.view === 'players') renderPlayers();
     else if (C.view === 'roster') P.renderRoster();
     else if (C.view === 'matrix') P.renderMatrix();
     else if (C.view === 'player-focus') renderPlayerFocus();
@@ -381,13 +378,13 @@
       return;
     }
     if (b.dataset.emptyDetail !== undefined) {
-      C.focusOrigin = 'players';
+      C.focusOrigin = 'roster';
       C.view = 'player-focus';
       render();
       return;
     }
     if (b.dataset.emptyPlayers !== undefined) {
-      C.view = 'players';
+      C.view = 'roster';
       render();
       return;
     }
@@ -423,11 +420,6 @@
       render();
       return;
     }
-    if (b.dataset.playerScope) {
-      C.playerScope = b.dataset.playerScope;
-      render();
-      return;
-    }
     if (b.dataset.role) {
       C.role = b.dataset.role;
       render();
@@ -439,7 +431,7 @@
         C.detailHistory = false;
         history.back();
       } else {
-        C.view = 'players';
+        C.view = 'roster';
         render();
         focusHeading();
       }
@@ -486,7 +478,7 @@
   window.addEventListener('popstate', function () {
     if (!screen.hidden && C.view === 'player-focus') {
       C.detailHistory = false;
-      C.view = C.focusOrigin || 'players';
+      C.view = C.focusOrigin || 'roster';
       render();
       focusHeading();
     }

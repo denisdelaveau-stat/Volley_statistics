@@ -65,8 +65,8 @@ def test_player_focus_colours_values_by_status_not_by_skill(browser):
 
 def test_no_horizontal_overflow_on_iphone_and_badge_clear_of_brand(browser):
     for viewport, views in (
-        ({"width": 390, "height": 763}, ("overview", "rotations", "players")),
-        ({"width": 750, "height": 369}, ("overview", "live-court", "rotations", "players")),
+        ({"width": 390, "height": 763}, ("overview", "rotations", "roster")),
+        ({"width": 750, "height": 369}, ("overview", "live-court", "rotations", "roster")),
     ):
         for view in views:
             page, errors = open_coach(browser, viewport)

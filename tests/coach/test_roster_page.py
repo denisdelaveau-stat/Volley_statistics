@@ -1,6 +1,9 @@
-"""Coach View « Effectif » (spec TO_DO/UI-COACH-ROSTER.md, first slice): one square card per player with its momentum
-band, the six tabs, the legend, a tap on a card opens the player sheet and « ← Retour » comes back to the roster."""
+"""Coach View « Équipe » (spec TO_DO/UI-COACH-ROSTER.md): one big square card per player with its momentum band and its
+selection circle, the position tabs and the status filters on the line of the title, the legend, a tap on a card opens the
+player sheet and « ← Retour » comes back to the roster."""
 from test_coach_consistency import open_coach
+
+LONG = ["R4", "Pointu", "Central", "Passeur", "Libero"]
 
 
 def _open(browser, viewport=None):
@@ -10,18 +13,18 @@ def _open(browser, viewport=None):
     return page, errors
 
 
-def test_tab_after_players_and_a_card_per_player_in_the_fixed_order(browser):
+def test_tab_after_rotations_and_a_card_per_player_in_the_fixed_order(browser):
     page, errors = _open(browser)
     tabs = page.locator(".coach-nav [data-coach-tab]").evaluate_all("b => b.map(x => x.dataset.coachTab)")
-    assert tabs.index("roster") == tabs.index("players") + 1, tabs
-    assert page.locator(".rs-view h1.coach-title").inner_text() == "Effectif."
+    assert tabs.index("roster") == tabs.index("rotations") + 1 and "players" not in tabs, tabs
+    assert page.locator(".coach-nav [data-coach-tab=roster]").inner_text() == "Équipe"
+    assert page.locator(".rs-view h1.coach-title").inner_text() == "Équipe."
     assert page.locator(".rs-tabs button").all_inner_texts() == ["Tous", "R4", "Pointus", "Centraux", "Passeurs", "Libéros"]
     assert page.locator(".rs-tabs button.active").inner_text() == "Tous"
-    cards = page.locator(".rs-card")
-    assert cards.count() >= 6
+    assert page.locator(".rs-card").count() >= 6
     # Position group (R4, Pointus, Centraux, Passeurs, Libéros), then ascending jersey number; never by momentum (-18).
-    order = page.locator(".rs-card .live-role").evaluate_all("x => x.map(e => e.dataset.playerRole)")
-    ranks = [["oh", "opp", "mb", "setter", "libero"].index(r) for r in order]
+    order = page.locator(".rs-card .rs-pos").all_inner_texts()
+    ranks = [LONG.index(r) for r in order]
     assert ranks == sorted(ranks), order
     numbers = page.locator(".rs-card .rs-num").evaluate_all("x => x.map(e => +e.textContent)")
     for i in range(1, len(numbers)):
@@ -31,29 +34,128 @@ def test_tab_after_players_and_a_card_per_player_in_the_fixed_order(browser):
     page.close()
 
 
-def test_card_content_square_shape_momentum_band_and_legend(browser):
+def test_filters_share_the_line_of_the_title(browser):
+    for viewport in ({"width": 1180, "height": 820}, {"width": 820, "height": 1180}):
+        page, errors = _open(browser, viewport)
+        title = page.locator(".rotations-head .coach-title").bounding_box()
+        tabs = page.locator(".rs-tabs").bounding_box()
+        status = page.locator(".rs-status").bounding_box()
+        for box in (tabs, status):
+            assert abs((title["y"] + title["height"] / 2) - (box["y"] + box["height"] / 2)) < 20, (viewport, box)
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        # The momentum toggles: arrow and word in landscape, the arrow only on a narrow window.
+        words = page.locator(".rs-status button").evaluate_all("x => x.map(e => e.getAttribute('aria-label'))")
+        assert words == ["En hausse", "Stable", "En baisse", "Insuffisant"], words
+        assert errors == []
+        page.close()
+
+
+def test_momentum_filters_combine_with_the_position_tab_and_never_sort(browser):
+    page, errors = _open(browser)
+    total = page.locator(".rs-card").count()
+    order = page.locator(".rs-card .rs-num").all_inner_texts()
+    move = lambda state: page.locator(f'[data-roster-momentum="{state}"]')
+    clean = lambda texts: [b.replace("↗", "").replace("→", "").replace("↘", "").replace("–", "").strip() for b in texts]
+    bands = lambda: clean(page.locator(".rs-band").all_inner_texts())
+    words = {"RISING": "En hausse", "STABLE": "Stable", "FALLING": "En baisse", "INSUFFICIENT": "Insuffisant"}
+    present = [s for s, w in words.items() if w in bands()]
+    assert present, "at least one momentum on the page"
+    state = present[0]
+    move(state).click()
+    assert page.locator(".rs-card").count() >= 1 and set(bands()) == {words[state]}
+    assert move(state).get_attribute("aria-pressed") == "true"
+    other = [s for s in words if s != state][0]
+    move(other).click()  # two momentums together
+    assert set(bands()) <= {words[state], words[other]} and words[state] in bands()
+    move(other).click()
+    move(state).click()  # nothing pressed: every player again, in the same order
+    assert page.locator(".rs-card").count() == total
+    assert page.locator(".rs-card .rs-num").all_inner_texts() == order
+    move("INSUFFICIENT").click()
+    page.locator('[data-roster-tab="MB"]').click()  # position AND momentum
+    assert set(bands()) <= {"Insuffisant"} and set(page.locator(".rs-card .rs-pos").all_inner_texts()) <= {"Central"}
+    assert errors == []
+    page.close()
+
+
+def test_players_on_court_now_have_a_small_ball_under_the_selection_circle(browser):
+    page, errors = _open(browser)
+    court = page.locator(".rs-card.rs-court")
+    assert court.count() == 6, "the six players of LIVE COURT"
+    assert page.locator(".rs-ball").count() == 6 and page.locator(".rs-card:not(.rs-court) .rs-ball").count() == 0
+    card = court.first
+    ball = card.locator(".rs-ball").bounding_box()
+    circle = card.locator(".rs-select i").bounding_box()
+    # The same size as the selection circle (34 px), right under it and aligned with it.
+    assert abs(ball["width"] - circle["width"]) < 1 and abs(ball["height"] - circle["height"]) < 1, (ball, circle)
+    assert ball["y"] >= circle["y"] + circle["height"] - 1 and abs(ball["x"] - circle["x"]) < 2, (ball, circle)
+    assert card.locator(".rs-ball").get_attribute("aria-label") == "Sur le terrain"
+    # The count of the legend line names them: « 6 sur le terrain ».
+    assert "6 sur le terrain" in page.locator(".rs-legend").inner_text()
+    assert errors == []
+    page.close()
+
+
+def test_card_content_square_shape_circle_momentum_band_and_legend(browser):
     page, errors = _open(browser)
     card = page.locator(".rs-card").first
     box = card.bounding_box()
-    assert abs(box["width"] - box["height"]) < 2 and box["width"] >= 98, box  # a square of at least 98.7 px
+    assert abs(box["width"] - box["height"]) < 2 and box["width"] >= 150, box  # a big square (about 175 px in landscape)
     assert card.locator(".rs-num").count() == 1 and card.locator(".rs-dot").count() == 1
     assert card.locator(".rs-name").count() == 1 and card.locator(".rs-band").count() == 1
-    # In « Tous » the position is a role chip; in a position tab it is hidden (-29).
-    assert card.locator(".rs-pos .live-role").count() == 1
+    # The selection circle is at the top right, 34 px, in a hit zone of at least 44 px, apart from the card body (-32, -36).
+    circle = card.locator(".rs-select i").bounding_box()
+    zone = card.locator(".rs-select").bounding_box()
+    assert 33 <= circle["width"] <= 35 and zone["width"] >= 44 and zone["height"] >= 44, (circle, zone)
+    assert abs((zone["x"] + zone["width"]) - (box["x"] + box["width"])) < 3 and abs(zone["y"] - box["y"]) < 3
+    assert card.locator(".rs-body .rs-select").count() == 0, "the circle is not inside the body button"
+    # In « Tous » the position is written under the name; in a position tab it is hidden (-29).
+    assert card.locator(".rs-pos").count() == 1
     words = {"En hausse", "Stable", "En baisse", "Insuffisant", "Indisponible"}
     bands = [b.replace("↗", "").replace("→", "").replace("↘", "").replace("–", "").strip() for b in page.locator(".rs-band").all_inner_texts()]
     assert set(bands) <= words, bands
-    # Every state is told by a colour, an arrow and a word (-07): the band is never empty.
     assert all(b for b in page.locator(".rs-band").all_inner_texts())
     legend = page.locator(".rs-legend").inner_text()
     assert "Momentum · set en cours" in legend and "En hausse" in legend and "sur le terrain" in legend
-    # The accessible name of a card carries the number, the name, the position, the status and the momentum (-85).
-    label = card.get_attribute("aria-label")
+    label = card.locator(".rs-body").get_attribute("aria-label")
     assert label.startswith("#") and "Momentum :" in label, label
     page.locator('[data-roster-tab="OH"]').click()
     assert page.locator(".rs-tabs button.active").inner_text() == "R4"
     assert page.locator(".rs-card").count() >= 1 and page.locator(".rs-pos").count() == 0
-    assert set(page.locator(".rs-card .live-role").evaluate_all("x => x.map(e => e.dataset.playerRole)") or ["oh"]) <= {"oh"}
+    assert errors == []
+    page.close()
+
+
+def test_selection_two_players_of_the_same_position_with_slot_colours(browser):
+    page, errors = _open(browser)
+    select = lambda number: page.locator(f'[data-roster-select="{number}"]')
+    ids = page.locator(".rs-body").evaluate_all("x => x.map(e => e.dataset.rosterPlayer)")
+    positions = dict(zip(ids, page.locator(".rs-pos").all_inner_texts()))
+    first = ids[0]
+    same = [i for i in ids[1:] if positions[i] == positions[first]]
+    other = [i for i in ids if positions[i] != positions[first]]
+    assert same and other
+    select(first).click()
+    assert page.locator(".rs-slot1").count() == 1 and select(first).get_attribute("aria-pressed") == "true"
+    assert select(first).inner_text() == "✓"
+    # The position is locked: the players of another position cannot be picked (circle disabled, card dimmed).
+    assert all(select(i).is_disabled() for i in other)
+    assert page.locator(".rs-dim").count() == len(other)
+    select(same[0]).click()
+    assert page.locator(".rs-slot2").count() == 1
+    border = lambda sel: page.locator(sel).evaluate("e => getComputedStyle(e).borderTopColor")
+    assert border(".rs-slot1") != border(".rs-slot2"), "the two slots have their own colour (cyan, lavender)"
+    # Two selected: nobody else can be picked, even in the same position.
+    assert all(select(i).is_disabled() for i in same[1:])
+    # The selection stays through a filter change (-25); tapping the circle again deselects.
+    page.locator('[data-roster-tab="L"]').click()
+    page.locator('[data-roster-tab="all"]').click()
+    assert page.locator(".rs-slot1, .rs-slot2").count() == 2
+    select(first).click()
+    assert page.locator(".rs-slot1, .rs-slot2").count() == 1
+    assert select(same[0]).get_attribute("aria-pressed") == "true"
+    # A tap on the circle never opens the sheet.
+    assert not page.locator(".player-focus-view").is_visible()
     assert errors == []
     page.close()
 
@@ -63,7 +165,7 @@ def test_a_tap_opens_the_player_sheet_and_back_returns_to_the_roster_with_its_ta
     page.locator('[data-roster-tab="MB"]').click()
     card = page.locator(".rs-card").first
     number = card.locator(".rs-num").inner_text()
-    card.click()
+    card.locator(".rs-body").click()
     page.wait_for_timeout(200)
     assert page.locator(".player-focus-view").is_visible()
     assert number in page.locator(".focus-player-card").inner_text()
@@ -88,10 +190,17 @@ def test_the_page_follows_the_period_and_has_no_period_control_of_its_own(browse
     page.close()
 
 
-def test_narrow_window_two_columns_and_no_horizontal_scroll(browser):
-    page, errors = _open(browser, {"width": 600, "height": 900})
-    columns = page.evaluate("getComputedStyle(document.querySelector('.rs-grid')).gridTemplateColumns.split(' ').length")
-    assert columns == 2, columns
-    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-    assert errors == []
-    page.close()
+def test_columns_by_width_and_no_horizontal_scroll(browser):
+    for viewport, expected in (
+        ({"width": 1180, "height": 820}, 6),
+        ({"width": 1024, "height": 768}, 6),
+        ({"width": 820, "height": 1180}, 4),
+        ({"width": 680, "height": 900}, 3),
+        ({"width": 600, "height": 900}, 2),
+    ):
+        page, errors = _open(browser, viewport)
+        columns = page.evaluate("getComputedStyle(document.querySelector('.rs-grid')).gridTemplateColumns.split(' ').length")
+        assert columns == expected, (viewport, columns)
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        assert errors == []
+        page.close()

@@ -156,7 +156,7 @@ def test_empty_landscape_is_neutral_zero_or_na(browser):
     # No « VUE COACH » button any more: the tab bar of the other pages is on top (2026-12-07).
     assert not page.locator(".live-mode-pill").is_visible() and page.locator('[data-coach-tab="overview"]').is_visible()
     page.locator('[data-coach-tab="overview"]').click()
-    page.locator('[data-coach-tab="players"]').click()
+    page.locator('[data-coach-tab="roster"]').click()
     page.locator("[data-empty-detail]").click()
     assert page.locator(".player-focus-view").is_visible()
     # UI-PLAYER-CARD-67: the empty sheet keeps its sections (outside hitter tiers), « NA » and zero counts.

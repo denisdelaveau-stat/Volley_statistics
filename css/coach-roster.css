@@ -28,13 +28,13 @@ html[data-tone='light'] .rs-view {
 .rs-tabs button {
   flex: 1 1 0;
   min-width: 0;
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 6px;
   border: 0;
   border-right: 1px solid var(--rs-line);
   background: transparent;
   color: var(--cv-text, #e2edf3);
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 800;
   white-space: nowrap;
 }
@@ -46,31 +46,105 @@ html[data-tone='light'] .rs-view {
   color: var(--coach-ink, #04141f);
 }
 
-/* Cards: squares of at least 98.7 px (the iPad mini in landscape is the binding case), 8 px apart (-15, -16). */
+/* Cards: big squares as in the validated mock-up, 10 px apart (-15, -16): 6 per row in landscape, 4 in portrait, 3 on a
+   narrow tablet, 2 on a phone. */
 .rs-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(98.7px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 999px) {
+  .rs-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 699px) {
+  .rs-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .rs-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
   aspect-ratio: 1 / 1;
   min-width: 0;
-  padding: 8px 10px 0;
   overflow: hidden;
   border: 1px solid var(--rs-line);
   border-radius: 12px;
   background: var(--rs-card);
   color: var(--cv-text, #e2edf3);
+}
+/* The body of the card opens the player sheet; the selection circle is a second, separate button (-36). */
+.rs-body {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 12px 14px 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
-.rs-card:focus-visible {
+.rs-body:focus-visible,
+.rs-select:focus-visible {
   outline: 3px solid #fff;
-  outline-offset: 2px;
+  outline-offset: -3px;
+}
+/* Selection circle at the top right (size of the mock-up): a 34 px ring in a 48 px hit zone (-32). */
+.rs-select {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.rs-select i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid #8190a8;
+  border-radius: 50%;
+  color: var(--coach-ink, #04141f);
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1;
+}
+.rs-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+/* Selected: 2 px border in the slot colour, a slightly lighter background and a filled circle with a check (-38, -39). */
+.rs-slot1 {
+  --rs-slot: #21e4df;
+  background: linear-gradient(rgba(33, 228, 223, 0.1), rgba(33, 228, 223, 0.1)), var(--rs-card);
+}
+.rs-slot2 {
+  --rs-slot: #b497f5;
+  background: linear-gradient(rgba(180, 151, 245, 0.1), rgba(180, 151, 245, 0.1)), var(--rs-card);
+}
+.rs-slot1,
+.rs-slot2 {
+  border: 2px solid var(--rs-slot);
+}
+.rs-slot1 .rs-select i,
+.rs-slot2 .rs-select i {
+  border-color: var(--rs-slot);
+  background: var(--rs-slot);
+}
+/* Ineligible card: background and border dimmed, never the text (-40). */
+.rs-dim {
+  border-color: transparent;
+  background: rgba(17, 31, 49, 0.45);
 }
 .rs-top {
   display: flex;
@@ -78,13 +152,13 @@ html[data-tone='light'] .rs-view {
   gap: 6px;
 }
 .rs-num {
-  font-size: clamp(24px, 2.4vw, 28px);
+  font-size: clamp(30px, 3.4vw, 42px);
   font-style: italic;
   font-weight: 950;
   line-height: 1.1;
 }
 .rs-dot {
-  font-size: 13px;
+  font-size: clamp(14px, 1.5vw, 19px);
   font-style: normal;
   color: var(--cv-muted, #9cc2dd);
 }
@@ -93,9 +167,9 @@ html[data-tone='light'] .rs-view {
 }
 .rs-name {
   display: block;
-  margin-top: 4px;
+  margin-top: 6px;
   overflow: hidden;
-  font-size: 12.5px;
+  font-size: clamp(15px, 1.6vw, 20px);
   font-weight: 800;
   letter-spacing: 0.01em;
   text-overflow: ellipsis;
@@ -103,11 +177,10 @@ html[data-tone='light'] .rs-view {
 }
 .rs-pos {
   display: block;
-  margin-top: 3px;
-  font-size: 11px;
-}
-.rs-pos .live-role {
-  font-size: 11px;
+  margin-top: 4px;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: clamp(13px, 1.3vw, 16px);
+  line-height: 1.25;
 }
 /* Momentum band: full width at the bottom of the card, 26 px, 3 px top border in the momentum colour (-31). */
 .rs-band {
@@ -115,11 +188,11 @@ html[data-tone='light'] .rs-view {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 26px;
-  margin: auto -10px 0;
+  min-height: clamp(34px, 3.2vw, 42px);
+  margin: auto -14px 0;
   border-top: 3px solid var(--rs-c, var(--rs-none));
   color: var(--rs-c, var(--rs-none));
-  font-size: 11.5px;
+  font-size: clamp(13px, 1.4vw, 17px);
   font-weight: 800;
   white-space: nowrap;
 }
@@ -144,8 +217,8 @@ html[data-tone='light'] .rs-view {
 .rs-legend {
   margin: 4px 0 0;
   color: var(--cv-muted, #9cc2dd);
-  font-size: 11px;
-  line-height: 1.5;
+  font-size: 13px;
+  line-height: 1.6;
 }
 .rs-legend b {
   margin-right: 6px;
@@ -169,4 +242,101 @@ html[data-tone='light'] .rs-view {
   .rs-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+/* All the filters on one line: the position tabs take the free width, the three status toggles stay at the right. */
+.rs-filters {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+}
+.rs-filters .rs-tabs {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.rs-status {
+  display: flex;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--rs-line);
+  border-radius: 12px;
+}
+.rs-status button {
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-right: 1px solid var(--rs-line);
+  background: transparent;
+  color: var(--cv-text, #e2edf3);
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.rs-status button:last-child {
+  border-right: 0;
+}
+.rs-status button.active {
+  background: var(--rs-accent);
+  color: var(--coach-ink, #04141f);
+}
+.rs-status i {
+  font-style: normal;
+}
+@media (max-width: 999px) {
+  .rs-tabs button,
+  .rs-status button {
+    padding: 0 6px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 647px) {
+  .rs-filters {
+    flex-wrap: wrap;
+  }
+}
+/* The filters sit on the line of the title (same heading layout as the other pages), 40 px high. */
+.rotations-head .rs-filters {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.rotations-head .rs-tabs button,
+.rotations-head .rs-status button {
+  min-height: 40px;
+}
+/* Momentum toggles: the arrow and the word in the momentum colour (-07); the word is hidden on a narrow window. */
+.rs-status button i {
+  font-weight: 900;
+}
+.rs-status button.rs-m-rising i,
+.rs-status button.rs-m-stable i,
+.rs-status button.rs-m-falling i,
+.rs-status button.rs-m-none i {
+  color: var(--rs-c);
+}
+.rs-status button.active i {
+  color: inherit;
+}
+@media (max-width: 999px) {
+  .rs-fword {
+    display: none;
+  }
+  .rs-status button {
+    min-width: 44px;
+  }
+}
+/* Players on court now: a small volleyball under the selection circle, the same size (34 px), in the green of the status
+   dot; the status is also written for assistive technology (-07). */
+.rs-ball,
+.rs-ball svg {
+  background: transparent !important; /* a global style gives [role='img'] a white background */
+}
+.rs-ball {
+  position: absolute;
+  top: 50px;
+  right: 9px;
+  width: 34px;
+  height: 34px;
+  color: var(--rs-rising);
+}
+.rs-ball svg {
+  display: block;
 }
