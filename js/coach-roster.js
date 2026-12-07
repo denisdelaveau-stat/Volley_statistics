@@ -82,6 +82,22 @@
   function roleKey(code) {
     return { OH: 'oh', OPP: 'opp', MB: 'mb', S: 'setter', L: 'libero' }[code] || 'libero';
   }
+  function entryOf(all, id) {
+    return all.filter(function (e) {
+      return e.playerId === id;
+    })[0];
+  }
+  // Slots (-51): the first slot is left (cyan), the second right (lavender), in the order of the taps; but when the
+  // second selected player is on court and the first is not, they swap (the Duel has the player on court on the left).
+  function slotIds(all) {
+    var sel = selected().slice();
+    if (sel.length === 2) {
+      var a = entryOf(all, sel[0]),
+        b = entryOf(all, sel[1]);
+      if (a && b && b.status === 'ON_COURT' && a.status !== 'ON_COURT') sel.reverse();
+    }
+    return sel;
+  }
   function isOnCourt(e) {
     return e.status === 'ON_COURT';
   }
@@ -90,7 +106,7 @@
       s = STATUS[e.status],
       full = e.displayName || t('coach.player'),
       el = eligibility(e, all),
-      slot = selected().indexOf(e.playerId),
+      slot = slotIds(all).indexOf(e.playerId),
       label = [
         '#' + e.jerseyNumber,
         full,
@@ -148,7 +164,7 @@
       '" aria-pressed="' +
       (slot >= 0) +
       '"' +
-      (el === 'ok' || el === 'selected' ? '' : ' disabled') +
+      (el === 'ok' || el === 'selected' ? '' : ' aria-disabled="true" data-roster-why="' + el + '"') +
       ' aria-label="' +
       esc(t('coach.roster.selectLabel', { name: full })) +
       '"><i aria-hidden="true">' +
@@ -245,7 +261,71 @@
       ' · ' +
       esc(t('coach.roster.legendStatus')) +
       '</span></p>';
+    h += actionBar(all);
     content.innerHTML = '<section class="rs-view">' + h + '</section>' + footer(t('coach.reference', { n: '08' }));
+  }
+  // Action bar (4.5, -53 to -57): a message that follows the selection (a polite live region), « Effacer » when
+  // something is selected, and « Lancer le Duel de poste », enabled with two players.
+  function message(all) {
+    var sel = slotIds(all),
+      one = entryOf(all, sel[0]),
+      two = entryOf(all, sel[1]),
+      name = function (e) {
+        return '#' + e.jerseyNumber + ' ' + String(e.displayName || '').toUpperCase();
+      };
+    if (C.rosterNotice && C.rosterNotice.until > Date.now()) return C.rosterNotice.text;
+    if (!one) return t('coach.roster.message0');
+    if (!two) return t('coach.roster.message1', { player: name(one), position: t(ROLE_LABEL[one.position]) });
+    return t('coach.roster.message2', { a: name(one), b: name(two) });
+  }
+  function actionBar(all) {
+    var n = selected().length;
+    return (
+      '<div class="rs-actions"><p class="rs-message" role="status" aria-live="polite">' +
+      esc(message(all)) +
+      '</p>' +
+      (n
+        ? '<button type="button" class="rs-clear" data-roster-clear>' + esc(t('coach.roster.clear')) + '</button>'
+        : '') +
+      '<button type="button" class="rs-launch" data-roster-launch' +
+      (n === 2 ? '' : ' disabled') +
+      '>' +
+      esc(t('coach.roster.launch')) +
+      '</button></div>'
+    );
+  }
+  // A short, non-blocking message of about 3 seconds when a disabled circle is tapped (-49).
+  function notify(key) {
+    C.rosterNotice = { text: t(key), until: Date.now() + 3000 };
+    renderRoster();
+    setTimeout(function () {
+      if (C.view === 'roster' && C.rosterNotice && C.rosterNotice.until <= Date.now()) renderRoster();
+    }, 3100);
+  }
+  var WHY = {
+    unavailable: 'coach.roster.noticeOut',
+    otherPosition: 'coach.roster.noticeOther',
+    full: 'coach.roster.noticeFull',
+  };
+  var PERIOD = { set: 'CURRENT_SET', match: 'MATCH', last10: 'RECENT' };
+  // The launch payload of the Duel de poste (UI-COACH-ROSTER 6.4, UI-COACH-DUEL-159).
+  function launch() {
+    var all = window.VolleyRoster.entries(C.data, scope()),
+      sel = slotIds(all);
+    if (sel.length !== 2) return;
+    var a = entryOf(all, sel[0]),
+      b = entryOf(all, sel[1]);
+    if (!a || !b || a.position !== b.position) return;
+    C.duel = {
+      screen: 'DUEL',
+      position: a.position,
+      left: { playerId: a.playerId, slot: 'LEFT' },
+      right: { playerId: b.playerId, slot: 'RIGHT' },
+      period: PERIOD[C.period] || 'CURRENT_SET',
+    };
+    C.view = 'duel';
+    P.render();
+    if (P.screen) P.screen.scrollTop = 0;
   }
   // The tab is part of the screen state, kept in memory only (-02); changing it does not reload anything else.
   document.addEventListener('click', function (event) {
@@ -266,14 +346,29 @@
       renderRoster();
       return;
     }
+    if (event.target.closest('[data-roster-clear]')) {
+      C.rosterSelected = [];
+      C.rosterNotice = null;
+      renderRoster();
+      return;
+    }
+    if (event.target.closest('[data-roster-launch]')) {
+      launch();
+      return;
+    }
     var s = event.target.closest('[data-roster-select]');
-    if (!s || s.disabled) return;
+    if (!s) return;
+    if (s.getAttribute('aria-disabled') === 'true') {
+      notify(WHY[s.dataset.rosterWhy] || WHY.full);
+      return;
+    }
     var id = s.dataset.rosterSelect,
       sel = selected().slice(),
       at = sel.indexOf(id);
     if (at >= 0) sel.splice(at, 1);
     else if (sel.length < 2) sel.push(id);
     C.rosterSelected = sel;
+    C.rosterNotice = null; // a new choice replaces the message of the last refusal
     renderRoster();
   });
 

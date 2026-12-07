@@ -119,7 +119,7 @@ html[data-tone='light'] .rs-view {
   font-weight: 900;
   line-height: 1;
 }
-.rs-select:disabled {
+.rs-select[aria-disabled='true'] {
   cursor: not-allowed;
   opacity: 0.35;
 }
@@ -340,4 +340,88 @@ html[data-tone='light'] .rs-view {
 }
 .rs-ball svg {
   display: block;
+}
+/* Action bar at the bottom of the page: the message, « Effacer » and « Lancer le Duel de poste » (-53 to -57). */
+.rs-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--rs-line);
+  border-radius: 12px;
+  background: var(--cv-bg, #06142a);
+}
+.rs-message {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.rs-actions button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--rs-line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cv-text, #e2edf3);
+  font-size: 15px;
+  font-weight: 800;
+}
+.rs-actions .rs-launch {
+  border-color: var(--rs-accent);
+  background: var(--rs-accent);
+  color: var(--coach-ink, #04141f);
+}
+.rs-actions .rs-launch:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+/* The Duel (first slice): the two identity cards A and B with their letter in a square (UI-PLAYER-CARD-127). */
+.rs-back {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--rs-line, #2a3b52);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cv-text, #e2edf3);
+  font-weight: 800;
+}
+.duel-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  max-width: 900px;
+  margin: 14px auto;
+}
+.duel-side {
+  position: relative;
+}
+.duel-letter {
+  position: absolute;
+  z-index: 2;
+  top: -10px;
+  left: -6px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--cv-text, #e2edf3);
+  border-radius: 6px;
+  background: var(--cv-bg, #06142a);
+  font-weight: 900;
+}
+.duel-vs {
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+.duel-soon {
+  text-align: center;
+  color: var(--cv-muted, #9cc2dd);
 }

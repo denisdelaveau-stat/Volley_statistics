@@ -157,14 +157,14 @@ def test_selection_two_players_of_the_same_position_with_slot_colours(browser):
     assert page.locator(".rs-slot1").count() == 1 and select(first).get_attribute("aria-pressed") == "true"
     assert select(first).inner_text() == "✓"
     # The position is locked: the players of another position cannot be picked (circle disabled, card dimmed).
-    assert all(select(i).is_disabled() for i in other)
+    assert all(select(i).get_attribute("aria-disabled") == "true" for i in other)
     assert page.locator(".rs-dim").count() == len(other)
     select(same[0]).click()
     assert page.locator(".rs-slot2").count() == 1
     border = lambda sel: page.locator(sel).evaluate("e => getComputedStyle(e).borderTopColor")
     assert border(".rs-slot1") != border(".rs-slot2"), "the two slots have their own colour (cyan, lavender)"
     # Two selected: nobody else can be picked, even in the same position.
-    assert all(select(i).is_disabled() for i in same[1:])
+    assert all(select(i).get_attribute("aria-disabled") == "true" for i in same[1:])
     # The selection stays through a filter change (-25); tapping the circle again deselects.
     page.locator('[data-roster-tab="L"]').click()
     page.locator('[data-roster-tab="all"]').click()
@@ -222,3 +222,47 @@ def test_columns_by_width_and_no_horizontal_scroll(browser):
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         assert errors == []
         page.close()
+
+
+def test_action_bar_messages_clear_notices_and_launch(browser):
+    page, errors = _open(browser)
+    message = lambda: page.locator(".rs-message").inner_text()
+    launch = page.locator("[data-roster-launch]")
+    assert message().startswith("Touchez la carte pour ouvrir la page du joueur.")
+    assert page.locator("[data-roster-clear]").count() == 0 and launch.is_disabled()  # -55, -57
+    assert page.locator(".rs-message").get_attribute("aria-live") == "polite"  # -56
+    ids = page.locator(".rs-body").evaluate_all("x => x.map(e => e.dataset.rosterPlayer)")
+    positions = dict(zip(ids, page.locator(".rs-pos").all_inner_texts()))
+    first = ids[0]
+    same = [i for i in ids[1:] if positions[i] == positions[first]][0]
+    other = [i for i in ids if positions[i] != positions[first]][0]
+    select = lambda number: page.locator(f'[data-roster-select="{number}"]')
+    select(first).click()
+    assert "choisi · sélectionnez un 2ᵉ joueur" in message() and page.locator("[data-roster-clear]").count() == 1
+    # Tapping a disabled circle shows a short message, never nothing (-49), which then goes away.
+    select(other).click(force=True)  # a disabled circle still answers with a message
+    assert message().startswith("Autre poste : un duel compare deux joueurs du même poste")
+    select(same).click()
+    assert "contre" in message() and message().endswith("prêt.") and launch.is_enabled()
+    rest = [i for i in ids if i not in (first, same)][0]
+    select(rest).click(force=True)
+    assert message().startswith("Deux joueurs sont déjà choisis.")
+    # « Effacer » empties the selection and releases the lock.
+    page.locator("[data-roster-clear]").click()
+    assert page.locator(".rs-slot1, .rs-slot2").count() == 0 and page.locator(".rs-dim").count() == 0
+    assert page.locator("[data-roster-clear]").count() == 0 and launch.is_disabled()
+    # Launch: the payload goes to the Duel, the left player first, the period of the Coach View.
+    select(first).click()
+    select(same).click()
+    launch.click()
+    page.wait_for_timeout(150)
+    payload = page.evaluate("JSON.parse(JSON.stringify(window.VolleyCoachParts.C.duel))")
+    assert payload["screen"] == "DUEL" and payload["period"] == "CURRENT_SET"
+    assert {payload["left"]["slot"], payload["right"]["slot"]} == {"LEFT", "RIGHT"} and {payload["left"]["playerId"], payload["right"]["playerId"]} == {first, same}
+    assert page.locator(".duel-view").is_visible() and page.locator(".duel-letter").all_inner_texts() == ["A", "B"]
+    assert page.locator(".coach-nav [data-coach-tab=roster]").get_attribute("aria-selected") == "true"
+    page.locator("[data-duel-back]").click()
+    page.wait_for_timeout(150)
+    assert page.locator(".rs-view").is_visible() and page.locator(".rs-slot1").count() == 1 and page.locator(".rs-slot2").count() == 1
+    assert errors == []
+    page.close()

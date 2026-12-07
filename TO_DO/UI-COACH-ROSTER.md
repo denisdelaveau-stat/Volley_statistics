@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-ROSTER` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 1.3 |
+| Version | 1.4 |
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-07 |
 | Source of truth | None yet. Planned modules (names indicative): `js/coach-roster.js` (page, selection), `js/coach-roster-model.js` (roster entries, momentum), `css/coach-roster.css`, `js/coach-nav.js` (tab), `js/coach-home.js` (card). The application as built has « Joueurs » (UI-COACH-PLAYERS) and PLAYER FOCUS (UI-COACH-LIVE) but no roster of cards, no player momentum and no duel selection. |
@@ -627,7 +627,7 @@ Additional cases to test (each in the planned `tests/coach/test_roster.py` unles
 
 ### Implementation sequence
 
-*Progress (2026-12-07, branch `roster-interface`): steps 1 to 4 are built, without the selection circle and the action bar — tab « Effectif » and Home card (`-01`), the momentum model with the model's `trendKnown` (`-58` to `-66`, `js/coach-roster-model.js`), the card (`-26` to `-36`, `-37`, `-41`), the tab strip, the card flow and the legend (`-18`, `-21`, `-24`, `-71`). Steps 5 to 10 remain.*
+*Progress (2026-12-07, branch `roster-interface`): steps 1 to 6 are built — page « Équipe » and Home card (`-01`), momentum model (`-58` to `-66`), card with its selection circle and the volleyball of the players on court (`-26` to `-43`), tabs, momentum filters on the line of the title, legend (`-18`, `-21`, `-24`, `-71`), selection with position lock, slots and the action bar with its messages, « Effacer » and « Lancer le Duel de poste » (`-44` to `-57`); the launch opens a first Duel screen with the two identity cards A and B (UI-COACH-DUEL 2.0, the two-column sheet comes next). Steps 7 to 10 remain.*
 
 1. Build the page layout: tab strip, CSS grid of square cards, action strip (`-15` to `-20`).
 2. Implement the momentum calculator from indicator trends, with unit tests on the fixtures above (`-58` to `-66`).
@@ -648,3 +648,4 @@ Additional cases to test (each in the planned `tests/coach/test_roster.py` unles
 | 1.1 | 2026-12-07 | Reworked with the product owner: no grid system (UI-COACH-GRID on hold); simple CSS grid of square cards (`-15` to `-20`, `-33`, 7.1, 7.2); the trend is the model's (`-61`, `O11` resolved); catalogue implemented by `VolleyPlayer` (`-59`); the Duel is the player sheet in two columns (UI-COACH-DUEL 2.0). |
 | 1.2 | 2026-12-07 | First iPad test: cards of 106 px were unreadable; card side from 150 px, number 36 px, surname 16 px, position 13 px, band 34 px / 14 px, tab strip 48 px (`-15` to `-17`, `-26`, `-28`, `-29`, `-31`, `-33`, `-35`, 7.1, 7.2). |
 | 1.3 | 2026-12-07 | Second iPad test: 9 cards on a line were too many; fixed column counts (5 / 4 / 3 / 2) and text sizes that grow with the width (`-15` to `-17`, 7.2). |
+| 1.4 | 2026-12-07 | Built with the product owner: page renamed « Équipe »; position chip kept; names small and complete; selection circle 34 px; volleyball (orange, bottom right, `-27` extended) for the players on court; filters of position and momentum on the line of the title; the Joueurs page is retired. |

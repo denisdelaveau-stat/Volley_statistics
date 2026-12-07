@@ -45,7 +45,8 @@
     return TABS.filter(tabAvailable);
   }
   function activeTab() {
-    return C.view;
+    // The Duel is reached from « Équipe »: its tab stays highlighted.
+    return C.view === 'duel' ? 'roster' : C.view;
   }
   function tabButton(id, active) {
     var extra = id === 'set-summary' ? 'set-summary-tab' : '';
@@ -65,7 +66,10 @@
   // « Vue coach », « Rotations », « Équipe » and « Rallye Matrix » have no top bar: the tab bar comes first, then the title and its
   // selectors on one line.
   function renderBrand() {
-    P.screen.classList.toggle('coach-page-compact', ['overview', 'rotations', 'roster', 'matrix'].indexOf(C.view) >= 0);
+    P.screen.classList.toggle(
+      'coach-page-compact',
+      ['overview', 'rotations', 'roster', 'duel', 'matrix'].indexOf(C.view) >= 0
+    );
   }
   function renderNav() {
     var nav = P.screen.querySelector('.coach-nav');
