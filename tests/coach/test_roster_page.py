@@ -78,38 +78,35 @@ def test_momentum_filters_combine_with_the_position_tab_and_never_sort(browser):
     page.close()
 
 
-def test_players_on_court_now_have_a_small_orange_ball_at_the_bottom_right(browser):
+def test_players_on_court_are_shown_by_the_dot_only_no_ball(browser):
     page, errors = _open(browser)
     court = page.locator(".rs-card.rs-court")
     assert court.count() == 6, "the six players of LIVE COURT"
-    assert page.locator(".rs-ball").count() == 6 and page.locator(".rs-card:not(.rs-court) .rs-ball").count() == 0
-    card = court.first
-    box = card.bounding_box()
-    ball = card.locator(".rs-ball").bounding_box()
-    band = card.locator(".rs-band").bounding_box()
-    name = card.locator(".rs-name").bounding_box()
-    # Bottom right of the card, above the momentum band, 34 px, never on the name.
-    assert abs(ball["width"] - 34) < 1 and abs(ball["height"] - 34) < 1, ball
-    assert box["x"] + box["width"] - (ball["x"] + ball["width"]) < 20, (box, ball)
-    assert ball["y"] + ball["height"] <= band["y"] + 1 and ball["y"] > name["y"] + name["height"] - 1, (ball, name, band)
-    colour = card.locator(".rs-ball").evaluate("e => getComputedStyle(e).color")
-    assert colour != page.evaluate("getComputedStyle(document.querySelector('.rs-view')).getPropertyValue('--rs-rising')") and "255, 162, 74" in colour, colour
-    assert card.locator(".rs-ball").get_attribute("aria-label") == "Sur le terrain"
+    assert page.locator(".rs-ball").count() == 0
     assert "6 sur le terrain" in page.locator(".rs-legend").inner_text()
     assert errors == []
     page.close()
 
 
-def test_names_are_small_and_always_complete(browser):
+def test_names_stay_on_one_line_and_complete(browser):
     page, errors = _open(browser)
     for viewport in ({"width": 1180, "height": 820}, {"width": 820, "height": 1180}, {"width": 680, "height": 900}):
         page.set_viewport_size(viewport)
-        page.wait_for_timeout(120)
+        page.wait_for_timeout(200)
         sizes = page.locator(".rs-name").evaluate_all(
-            "x => x.map(e => [parseFloat(getComputedStyle(e).fontSize), getComputedStyle(e).whiteSpace, getComputedStyle(e).textOverflow, e.scrollWidth <= e.clientWidth + 1])"
+            "x => x.map(e => [getComputedStyle(e).whiteSpace, e.scrollWidth <= e.clientWidth + 1, e.getBoundingClientRect().height < 1.6 * parseFloat(getComputedStyle(e).fontSize)])"
         )
-        # Smaller than the number, never cut (wraps), whole inside its box.
-        assert all(s[0] <= 15.1 and s[1] == "normal" and s[2] != "ellipsis" and s[3] for s in sizes), (viewport, sizes)
+        assert all(s[0] == "nowrap" and s[1] and s[2] for s in sizes), (viewport, sizes)
+    assert errors == []
+    page.close()
+
+
+def test_momentum_band_is_tinted_with_the_trend_and_spans_the_card(browser):
+    page, errors = _open(browser)
+    card = page.locator(".rs-card").first
+    box, band = card.bounding_box(), card.locator(".rs-band").bounding_box()
+    assert abs(band["x"] - (box["x"] + 1)) < 2 and abs(band["width"] - (box["width"] - 2)) < 3, (box, band)
+    assert card.locator(".rs-band").evaluate("e => getComputedStyle(e).backgroundColor") != "rgba(0, 0, 0, 0)"
     assert errors == []
     page.close()
 
@@ -144,36 +141,39 @@ def test_card_content_square_shape_circle_momentum_band_and_legend(browser):
     page.close()
 
 
-def test_selection_two_players_of_the_same_position_with_slot_colours(browser):
+def test_selection_of_up_to_four_players_with_slot_colours(browser):
     page, errors = _open(browser)
     select = lambda number: page.locator(f'[data-roster-select="{number}"]')
     ids = page.locator(".rs-body").evaluate_all("x => x.map(e => e.dataset.rosterPlayer)")
     positions = dict(zip(ids, page.locator(".rs-pos").all_inner_texts()))
-    first = ids[0]
-    same = [i for i in ids[1:] if positions[i] == positions[first]]
-    other = [i for i in ids if positions[i] != positions[first]]
-    assert same and other
-    select(first).click()
-    assert page.locator(".rs-slot1").count() == 1 and select(first).get_attribute("aria-pressed") == "true"
-    assert select(first).inner_text() == "✓"
-    # The position is locked: the players of another position cannot be picked (circle disabled, card dimmed).
-    assert all(select(i).get_attribute("aria-disabled") == "true" for i in other)
-    assert page.locator(".rs-dim").count() == len(other)
-    select(same[0]).click()
+    # Any position can be picked together (the Duel needs two of the same position, the Analysis two to four of any).
+    mixed = []
+    for i in ids:
+        if all(positions[i] != positions[k] for k in mixed) and len(mixed) < 2:
+            mixed.append(i)
+    assert len(mixed) == 2
+    select(mixed[0]).click()
+    assert page.locator(".rs-slot1").count() == 1 and select(mixed[0]).get_attribute("aria-pressed") == "true"
+    assert select(mixed[0]).inner_text() == "✓"
+    assert page.locator(".rs-dim").count() == 0 and page.locator('[data-roster-select][aria-disabled="true"]').count() == 0
+    select(mixed[1]).click()
     assert page.locator(".rs-slot2").count() == 1
-    border = lambda sel: page.locator(sel).evaluate("e => getComputedStyle(e).borderTopColor")
-    assert border(".rs-slot1") != border(".rs-slot2"), "the two slots have their own colour (cyan, lavender)"
-    # Two selected: nobody else can be picked, even in the same position.
-    assert all(select(i).get_attribute("aria-disabled") == "true" for i in same[1:])
+    rest = [i for i in ids if i not in mixed]
+    select(rest[0]).click()
+    select(rest[1]).click()
+    assert [page.locator(f".rs-slot{k}").count() for k in (1, 2, 3, 4)] == [1, 1, 1, 1]
+    borders = [page.locator(f".rs-slot{k}").evaluate("e => getComputedStyle(e).borderTopColor") for k in (1, 2, 3, 4)]
+    assert len(set(borders)) == 4, "four slot colours, one per selected player"
+    # Four selected: nobody else can be picked (circle disabled, card dimmed).
+    assert page.locator(".rs-dim").count() == len(ids) - 4
+    assert all(select(i).get_attribute("aria-disabled") == "true" for i in rest[2:])
     # The selection stays through a filter change (-25); tapping the circle again deselects.
     page.locator('[data-roster-tab="L"]').click()
     page.locator('[data-roster-tab="all"]').click()
-    assert page.locator(".rs-slot1, .rs-slot2").count() == 2
-    select(first).click()
-    assert page.locator(".rs-slot1, .rs-slot2").count() == 1
-    assert select(same[0]).get_attribute("aria-pressed") == "true"
-    # A tap on the circle never opens the sheet.
-    assert not page.locator(".player-focus-view").is_visible()
+    assert page.locator(".rs-slot1, .rs-slot2, .rs-slot3, .rs-slot4").count() == 4
+    select(mixed[0]).click()
+    assert page.locator(".rs-slot1, .rs-slot2, .rs-slot3, .rs-slot4").count() == 3 and page.locator(".rs-dim").count() == 0
+    assert not page.locator(".player-focus-view").is_visible()  # a tap on the circle never opens the sheet
     assert errors == []
     page.close()
 
@@ -227,9 +227,9 @@ def test_columns_by_width_and_no_horizontal_scroll(browser):
 def test_action_bar_messages_clear_notices_and_launch(browser):
     page, errors = _open(browser)
     message = lambda: page.locator(".rs-message").inner_text()
-    launch = page.locator("[data-roster-launch]")
+    launch, analyse = page.locator("[data-roster-launch]"), page.locator("[data-roster-analyse]")
     assert message().startswith("Touchez la carte pour ouvrir la page du joueur.")
-    assert page.locator("[data-roster-clear]").count() == 0 and launch.is_disabled()  # -55, -57
+    assert page.locator("[data-roster-clear]").count() == 0 and launch.is_disabled() and analyse.is_disabled()  # -55, -57
     assert page.locator(".rs-message").get_attribute("aria-live") == "polite"  # -56
     ids = page.locator(".rs-body").evaluate_all("x => x.map(e => e.dataset.rosterPlayer)")
     positions = dict(zip(ids, page.locator(".rs-pos").all_inner_texts()))
@@ -238,19 +238,26 @@ def test_action_bar_messages_clear_notices_and_launch(browser):
     other = [i for i in ids if positions[i] != positions[first]][0]
     select = lambda number: page.locator(f'[data-roster-select="{number}"]')
     select(first).click()
-    assert "choisi · sélectionnez un 2ᵉ joueur" in message() and page.locator("[data-roster-clear]").count() == 1
-    # Tapping a disabled circle shows a short message, never nothing (-49), which then goes away.
-    select(other).click(force=True)  # a disabled circle still answers with a message
-    assert message().startswith("Autre poste : un duel compare deux joueurs du même poste")
+    assert "choisi · ajoutez 1 à 3 joueurs pour comparer" in message() and page.locator("[data-roster-clear]").count() == 1
+    assert analyse.is_disabled(), "the analysis needs two players"
+    # Two of another position: ready for the analysis only, the Duel needs the same position.
+    select(other).click()
+    assert message() == "2 joueurs choisis · prêt pour l’analyse." and analyse.is_enabled() and launch.is_disabled()
+    select(other).click()
+    # Two of the same position: ready for the Duel as well.
     select(same).click()
-    assert "contre" in message() and message().endswith("prêt.") and launch.is_enabled()
-    rest = [i for i in ids if i not in (first, same)][0]
-    select(rest).click(force=True)
-    assert message().startswith("Deux joueurs sont déjà choisis.")
-    # « Effacer » empties the selection and releases the lock.
+    assert "contre" in message() and message().endswith("prêt.") and launch.is_enabled() and analyse.is_enabled()
+    # A fifth player is refused with a short message, never nothing (-49), which then goes away.
+    others = [i for i in ids if i not in (first, same)]
+    select(others[0]).click()
+    select(others[1]).click()
+    assert message() == "4 joueurs choisis · prêt pour l’analyse."
+    select(others[2]).click(force=True)
+    assert message().startswith("Quatre joueurs sont déjà choisis.")
+    # « Effacer » empties the selection.
     page.locator("[data-roster-clear]").click()
-    assert page.locator(".rs-slot1, .rs-slot2").count() == 0 and page.locator(".rs-dim").count() == 0
-    assert page.locator("[data-roster-clear]").count() == 0 and launch.is_disabled()
+    assert page.locator(".rs-slot1, .rs-slot2, .rs-slot3, .rs-slot4").count() == 0 and page.locator(".rs-dim").count() == 0
+    assert page.locator("[data-roster-clear]").count() == 0 and launch.is_disabled() and analyse.is_disabled()
     # Launch: the payload goes to the Duel, the left player first, the period of the Coach View.
     select(first).click()
     select(same).click()

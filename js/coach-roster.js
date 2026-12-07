@@ -27,10 +27,6 @@
     INSUFFICIENT: { arrow: '–', word: 'coach.roster.momentNone', cls: 'none' },
     UNAVAILABLE: { arrow: '–', word: 'coach.roster.momentOut', cls: 'out' },
   };
-  // A volleyball: a circle and curved seams, drawn in the current colour.
-  var BALL =
-    '<svg viewBox="0 0 34 34" width="34" height="34" aria-hidden="true" focusable="false"><circle cx="17" cy="17" r="15" fill="none" stroke="currentColor" stroke-width="2"/>' +
-    '<path d="M17 2c-4 5-5 11-2 15M5 9c6 0 11 3 12 8M29 9c-6 1-10 5-12 8M17 32c-4-5-4-10 0-15M3 20c6 0 11-1 14-3M31 20c-5 0-10-1-14-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   var STATUS = {
     ON_COURT: { dot: '●', word: 'coach.roster.statusCourt', cls: 'court' },
     BENCH: { dot: '○', word: 'coach.roster.statusBench', cls: 'bench' },
@@ -62,21 +58,24 @@
   function selected() {
     return C.rosterSelected || [];
   }
-  function lockedPosition(all) {
-    var first = all.filter(function (e) {
-      return e.playerId === selected()[0];
-    })[0];
-    return first ? first.position : null;
-  }
-  // A card is ineligible when another position is locked, or when two players are already selected (-47, -48).
-  function eligibility(e, all) {
-    var sel = selected(),
-      lock = lockedPosition(all);
+  // Up to four players, of any position (decision of 2026-12-07): two of the same position can be launched in the
+  // Duel de poste, two to four in the Analysis (« Analyse · Joueurs × Actions »). A card is ineligible when the player
+  // is unavailable or when four players are already selected.
+  var MAX_SELECTED = 4;
+  function eligibility(e) {
+    var sel = selected();
     if (sel.indexOf(e.playerId) >= 0) return 'selected';
     if (e.status === 'UNAVAILABLE') return 'unavailable';
-    if (lock && e.position !== lock) return 'otherPosition';
-    if (sel.length >= 2) return 'full';
+    if (sel.length >= MAX_SELECTED) return 'full';
     return 'ok';
+  }
+  // Two players of the same position can start a duel.
+  function duelReady(all) {
+    var sel = selected();
+    if (sel.length !== 2) return false;
+    var a = entryOf(all, sel[0]),
+      b = entryOf(all, sel[1]);
+    return !!(a && b && a.position === b.position);
   }
   // Role colour of the chip (the shared role palette identifies the position only, never performance, -30).
   function roleKey(code) {
@@ -91,10 +90,10 @@
   // second selected player is on court and the first is not, they swap (the Duel has the player on court on the left).
   function slotIds(all) {
     var sel = selected().slice();
-    if (sel.length === 2) {
+    if (duelReady(all)) {
       var a = entryOf(all, sel[0]),
         b = entryOf(all, sel[1]);
-      if (a && b && b.status === 'ON_COURT' && a.status !== 'ON_COURT') sel.reverse();
+      if (b.status === 'ON_COURT' && a.status !== 'ON_COURT') sel.reverse();
     }
     return sel;
   }
@@ -105,7 +104,7 @@
     var m = MOMENTUM[e.momentum.state],
       s = STATUS[e.status],
       full = e.displayName || t('coach.player'),
-      el = eligibility(e, all),
+      el = eligibility(e),
       slot = slotIds(all).indexOf(e.playerId),
       label = [
         '#' + e.jerseyNumber,
@@ -120,7 +119,7 @@
       ' rs-m-' +
       m.cls +
       (slot >= 0 ? ' rs-slot' + (slot + 1) : '') +
-      (el === 'otherPosition' || el === 'full' ? ' rs-dim' : '') +
+      (el === 'full' ? ' rs-dim' : '') +
       '"><button type="button" class="rs-body" data-open-player="' +
       esc(e.playerId) +
       '" data-open-origin="roster" data-roster-player="' +
@@ -148,17 +147,6 @@
       '</i> ' +
       esc(t(m.word)) +
       '</span></button>' +
-      // A small volleyball under the selection circle, the same size, marks the six players on court now (decision of
-      // 2026-12-07); it carries the status in words for assistive technology.
-      (e.status === 'ON_COURT'
-        ? '<span class="rs-ball" role="img" aria-label="' +
-          esc(t('coach.roster.statusCourt')) +
-          '" title="' +
-          esc(t('coach.roster.statusCourt')) +
-          '">' +
-          BALL +
-          '</span>'
-        : '') +
       '<button type="button" class="rs-select" data-roster-select="' +
       esc(e.playerId) +
       '" aria-pressed="' +
@@ -263,6 +251,18 @@
       '</span></p>';
     h += actionBar(all);
     content.innerHTML = '<section class="rs-view">' + h + '</section>' + footer(t('coach.reference', { n: '08' }));
+    fitNames();
+  }
+  // The name of a player is on one line, whole (product decision of 2026-12-07): its font shrinks until it fits its card.
+  function fitNames() {
+    [].forEach.call(content.querySelectorAll('.rs-name'), function (el) {
+      el.style.fontSize = '';
+      var size = parseFloat(getComputedStyle(el).fontSize);
+      while (el.scrollWidth > el.clientWidth + 0.5 && size > 8) {
+        size -= 0.5;
+        el.style.fontSize = size + 'px';
+      }
+    });
   }
   // Action bar (4.5, -53 to -57): a message that follows the selection (a polite live region), « Effacer » when
   // something is selected, and « Lancer le Duel de poste », enabled with two players.
@@ -275,8 +275,9 @@
       };
     if (C.rosterNotice && C.rosterNotice.until > Date.now()) return C.rosterNotice.text;
     if (!one) return t('coach.roster.message0');
-    if (!two) return t('coach.roster.message1', { player: name(one), position: t(ROLE_LABEL[one.position]) });
-    return t('coach.roster.message2', { a: name(one), b: name(two) });
+    if (sel.length === 1) return t('coach.roster.message1', { player: name(one) });
+    if (duelReady(all)) return t('coach.roster.message2', { a: name(one), b: name(two) });
+    return t('coach.roster.messageN', { n: sel.length });
   }
   function actionBar(all) {
     var n = selected().length;
@@ -287,8 +288,12 @@
       (n
         ? '<button type="button" class="rs-clear" data-roster-clear>' + esc(t('coach.roster.clear')) + '</button>'
         : '') +
-      '<button type="button" class="rs-launch" data-roster-launch' +
-      (n === 2 ? '' : ' disabled') +
+      '<button type="button" class="rs-analyse" data-roster-analyse' +
+      (n >= 2 ? '' : ' disabled') +
+      '>' +
+      esc(t('coach.roster.analyse')) +
+      '</button><button type="button" class="rs-launch" data-roster-launch' +
+      (duelReady(all) ? '' : ' disabled') +
       '>' +
       esc(t('coach.roster.launch')) +
       '</button></div>'
@@ -302,20 +307,15 @@
       if (C.view === 'roster' && C.rosterNotice && C.rosterNotice.until <= Date.now()) renderRoster();
     }, 3100);
   }
-  var WHY = {
-    unavailable: 'coach.roster.noticeOut',
-    otherPosition: 'coach.roster.noticeOther',
-    full: 'coach.roster.noticeFull',
-  };
+  var WHY = { unavailable: 'coach.roster.noticeOut', full: 'coach.roster.noticeFull' };
   var PERIOD = { set: 'CURRENT_SET', match: 'MATCH', last10: 'RECENT' };
   // The launch payload of the Duel de poste (UI-COACH-ROSTER 6.4, UI-COACH-DUEL-159).
   function launch() {
-    var all = window.VolleyRoster.entries(C.data, scope()),
-      sel = slotIds(all);
-    if (sel.length !== 2) return;
-    var a = entryOf(all, sel[0]),
+    var all = window.VolleyRoster.entries(C.data, scope());
+    if (!duelReady(all)) return;
+    var sel = slotIds(all),
+      a = entryOf(all, sel[0]),
       b = entryOf(all, sel[1]);
-    if (!a || !b || a.position !== b.position) return;
     C.duel = {
       screen: 'DUEL',
       position: a.position,
@@ -324,6 +324,15 @@
       period: PERIOD[C.period] || 'CURRENT_SET',
     };
     C.view = 'duel';
+    P.render();
+    if (P.screen) P.screen.scrollTop = 0;
+  }
+  // The Analysis (UI-COACH-ANALYSIS): the two to four selected players, in the order of the selection.
+  function analyse() {
+    var sel = selected();
+    if (sel.length < 2) return;
+    C.analysis = { players: sel.slice(), period: PERIOD[C.period] || 'CURRENT_SET' };
+    C.view = 'analysis';
     P.render();
     if (P.screen) P.screen.scrollTop = 0;
   }
@@ -356,6 +365,10 @@
       launch();
       return;
     }
+    if (event.target.closest('[data-roster-analyse]')) {
+      analyse();
+      return;
+    }
     var s = event.target.closest('[data-roster-select]');
     if (!s) return;
     if (s.getAttribute('aria-disabled') === 'true') {
@@ -366,7 +379,7 @@
       sel = selected().slice(),
       at = sel.indexOf(id);
     if (at >= 0) sel.splice(at, 1);
-    else if (sel.length < 2) sel.push(id);
+    else if (sel.length < MAX_SELECTED) sel.push(id);
     C.rosterSelected = sel;
     C.rosterNotice = null; // a new choice replaces the message of the last refusal
     renderRoster();

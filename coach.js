@@ -56,13 +56,16 @@
       C.rosterSelected = [];
       C.rosterNotice = null;
       C.duel = null;
+      C.analysis = null;
+      C.analysisActions = null;
       C.player = null;
       C.skill = 'summary';
     }
     if (!C.data.rallies) C.data.rallies = buildRallies(C.data.match, C.data.events);
-    // Pages removed by REQ1 / REQ2 (configurator, profiles, « Analyse ») and by UI-PLAYER-CARD (« Part & efficacité »,
-    // now the tab « Attaque » of the player sheet): a link to them opens the home screen.
-    if (C.view === 'config' || C.view === 'profiles' || C.view === 'analysis' || C.view === 'attack') C.view = 'home';
+    // Pages removed by REQ1 / REQ2 (configurator, profiles) and by UI-PLAYER-CARD (« Part & efficacité », now the tab
+    // « Attaque » of the player sheet): a link to them opens the home screen. « Analyse · Joueurs × Actions » is back, as
+    // a page reached from « Équipe » (decision of 2026-12-07).
+    if (C.view === 'config' || C.view === 'profiles' || C.view === 'attack') C.view = 'home';
     // « Temps mort » and « Fin de set » are one page, « Synthèse » (REQ4): a link to « timeout » opens it on the set
     // in progress.
     if (C.view === 'timeout') {
@@ -91,6 +94,7 @@
     else if (C.view === 'rotations') renderRotations();
     else if (C.view === 'roster') P.renderRoster();
     else if (C.view === 'duel') P.renderDuel();
+    else if (C.view === 'analysis') P.renderAnalysis();
     else if (C.view === 'matrix') P.renderMatrix();
     else if (C.view === 'player-focus') renderPlayerFocus();
     else if (C.view === 'set-summary') P.renderSetSummary();
