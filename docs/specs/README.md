@@ -68,7 +68,7 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-COACH-HOME](UI-COACH-HOME.md) | Coach View: visual home screen | Current |
 | [UI-COACH-INSIGHTS](UI-COACH-INSIGHTS.md) | Coach View: Live Coach Intelligence « Alertes » | Current |
 | [UI-COACH-ROTATIONS](UI-COACH-ROTATIONS.md) | Coach View: rotations | Current |
-| [UI-COACH-PLAYERS](UI-COACH-PLAYERS.md) | Coach View: players and player detail | Current |
+| [UI-COACH-ROSTER](UI-COACH-ROSTER.md) | Coach View: « Équipe », the squad with momentum | Current |
 | [UI-COACH-LIVE](UI-COACH-LIVE.md) | Coach View: Live court and PLAYER FOCUS | Current |
 | [UI-COACH-SET-SUMMARY](UI-COACH-SET-SUMMARY.md) | Coach View: « Synthèse » (end of set and timeouts) | Current |
 | [UI-COACH-MATRIX](UI-COACH-MATRIX.md) | Coach View: « Rallye Matrix » (players × rallies) | Current |
@@ -127,7 +127,8 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | `VolleyLive_Team_Management_Specification.md` | UI-TEAMS |
 | `VolleyLive_Match_Hub_Implementation_Specification.md`, `MATCH_HUB_v1.21.0.md`, `MATCH_HUB_REFERENCE_v1.21.0.png` | UI-HUB |
 | `VolleyLive_Match_Library_Specification.md` | UI-LIBRARY, UI-REPORTS |
-| `VolleyLive_Coach_View_Specification.md`, `Volley_Live_Live_Statistics_UI_Specification_v1.1.md` | UI-COACH, UI-COACH-ROTATIONS, UI-COACH-PLAYERS, UI-COACH-LIVE |
+| `VolleyLive_Coach_View_Specification.md`, `Volley_Live_Live_Statistics_UI_Specification_v1.1.md` | UI-COACH, UI-COACH-ROTATIONS, UI-COACH-ROSTER, UI-COACH-LIVE |
+| `UI-COACH-PLAYERS.md` (« Joueurs ») | UI-COACH-ROSTER (« Équipe »): the page « Joueurs » is replaced by « Équipe » (2026-12-07) |
 | `VolleyLive_Mobile_Coach_View_OPP_Rotation_Spec_EN.md` | UI-COACH-OPP |
 | `VolleyLive_End_of_Set_Summary_Spec.md`, `Timeout_Card.md` | UI-COACH-SET-SUMMARY |
 | `coach_view_visual_home_screen_spec.md` | UI-COACH-HOME |

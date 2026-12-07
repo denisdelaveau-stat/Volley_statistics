@@ -8,7 +8,7 @@
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-06 |
 | Source of truth | `js/coach-live.js`, `coach-live-config.js` (`window.VolleyCoachConfig`), `coach.css` |
-| Related specs | DOM-THRESHOLDS, UI-COACH (shell), UI-COACH-PLAYERS (entry to PLAYER FOCUS), DOM-STATS-09 to -14 (statuses), DOM-ROTATION, SYS-I18N-08 (terms kept in English) |
+| Related specs | DOM-THRESHOLDS, UI-COACH (shell), UI-COACH-ROSTER (entry to PLAYER FOCUS), DOM-STATS-09 to -14 (statuses), DOM-ROTATION, SYS-I18N-08 (terms kept in English) |
 
 ## 1. Purpose
 

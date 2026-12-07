@@ -3,12 +3,22 @@
 | Field | Value |
 |---|---|
 | Spec ID | `UI-COACH-ANALYSIS` (proposed; the spec moves to `docs/specs/` when it is implemented) |
-| Status | Draft — on hold (decision of 2026-12-07: waits for a decision on REQ1 and REQ2, see section 5) |
+| Status | Draft — partly built (2026-12-08: bars, radar and trend from « Équipe »; the saved views wait for a decision on REQ1 and REQ2, see section 5) |
 | Version | 1.0 (validated baseline REF1 and extension v2, see §3 and `UI-COACH-ANALYSIS-97`) |
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-04 |
 | Source of truth | None yet. Reference prototypes (not part of the application): `volleylive_analyse_joueurs_actions_REF1.html` (frozen, validated baseline, SHA-256 `7a409eac…081b10`) and `volleylive_analyse_joueurs_actions_v2.html` (REF1 + `AFFICHAGE` dropdown, candidate for REF2). |
-| Related specs | [UI-COACH](../docs/specs/UI-COACH.md) (shell, tabs, data source), [UI-COACH-HOME](../docs/specs/UI-COACH-HOME.md) (card, order, grid), [UI-COACH-PLAYERS](../docs/specs/UI-COACH-PLAYERS.md) and [UI-COACH-LIVE](../docs/specs/UI-COACH-LIVE.md) (overlap), [UI-COACH-MATRIX](../docs/specs/UI-COACH-MATRIX.md) (neighbour page, baseline pattern), [UI-COACH-OPP](../docs/specs/UI-COACH-OPP.md) (rolling windows), [DOM-STATS](../docs/specs/DOM-STATS.md), [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-JSON](../docs/specs/SYS-JSON.md); drafts in `TO_DO/`: [UI-COACH-ROSTER](UI-COACH-ROSTER.md) (momentum, player card), [UI-COACH-COMPARE](UI-COACH-COMPARE.md) (indicators, reference hierarchy), [UI-COACH-DUEL](UI-COACH-DUEL.md) (destination of the Duel button), [UI-COACH-GRID](UI-COACH-GRID.md) (square-module grid and reusable cards, §4.2) |
+| Related specs | [UI-COACH](../docs/specs/UI-COACH.md) (shell, tabs, data source), [UI-COACH-HOME](../docs/specs/UI-COACH-HOME.md) (card, order, grid), [UI-COACH-LIVE](../docs/specs/UI-COACH-LIVE.md) (overlap), [UI-COACH-MATRIX](../docs/specs/UI-COACH-MATRIX.md) (neighbour page, baseline pattern), [UI-COACH-OPP](../docs/specs/UI-COACH-OPP.md) (rolling windows), [DOM-STATS](../docs/specs/DOM-STATS.md), [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-JSON](../docs/specs/SYS-JSON.md); drafts in `TO_DO/`: [UI-COACH-ROSTER](../docs/specs/UI-COACH-ROSTER.md) (momentum, player card), [UI-COACH-COMPARE](UI-COACH-COMPARE.md) (indicators, reference hierarchy), [UI-COACH-DUEL](UI-COACH-DUEL.md) (destination of the Duel button), [UI-COACH-GRID](UI-COACH-GRID.md) (square-module grid and reusable cards, §4.2) |
+
+> **Implementation status (2026-12-08, builds 296 to 308): partly built, no longer on hold.** The page opens from
+> « Équipe » with « Analyser » (two to four selected players, `UI-COACH-ROSTER-15`) and shows the three displays — bars,
+> radar and trend — with the action pills (including « all »), the best level per action, no verdict and no ranking, and a
+> shortcut to the Duel when the players share a position (`js/coach-analysis-model.js`, `js/coach-analysis.js`,
+> `css/coach-analysis.css`; tests `tests/coach/test_analysis_page.py`, `tests/unit/analysis-model.test.js`). As built: the
+> bars are normalised on the reference of the green limit (60), the floor (orange limit minus the band) and the ceiling
+> (green limit plus twice the band); « Équipe » stays the highlighted tab. Open: the team value in the headers, the saved
+> views and the options pane (`AFFICHAGE` and the rest of the prototype REF1 v2), and the decision on REQ1 and REQ2 for any
+> user configuration.
 
 ## 1. Purpose
 

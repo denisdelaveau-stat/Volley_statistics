@@ -8,7 +8,16 @@
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-07 |
 | Source of truth | None yet. The two-column layout, its indicators, charts, tabs and rules are those of `docs/specs/UI-PLAYER-CARD.md` 4.15 (implemented as the player model `VolleyPlayer` and the components `VolleyPlayerUI`). Planned modules (names indicative) for what this spec adds: `js/coach-duel.js` (entry, pair, detail panel), `js/shared-player-model.js` (setter distribution). |
-| Related specs | [UI-PLAYER-CARD](../docs/specs/UI-PLAYER-CARD.md) (4.15: the Duel layout, `-125` to `-138`), [UI-COACH-ROSTER](UI-COACH-ROSTER.md) (launch from the roster), [UI-COACH-COMPARE](UI-COACH-COMPARE.md) (position comparison page, one trend), [DOM-STATS](../docs/specs/DOM-STATS.md), [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md), [DOM-SUBS](../docs/specs/DOM-SUBS.md), [UI-COACH](../docs/specs/UI-COACH.md), [UI-COACH-LIVE](../docs/specs/UI-COACH-LIVE.md) |
+| Related specs | [UI-PLAYER-CARD](../docs/specs/UI-PLAYER-CARD.md) (4.15: the Duel layout, `-125` to `-138`), [UI-COACH-ROSTER](../docs/specs/UI-COACH-ROSTER.md) (launch from the roster), [UI-COACH-COMPARE](UI-COACH-COMPARE.md) (position comparison page, one trend), [DOM-STATS](../docs/specs/DOM-STATS.md), [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md), [DOM-SUBS](../docs/specs/DOM-SUBS.md), [UI-COACH](../docs/specs/UI-COACH.md), [UI-COACH-LIVE](../docs/specs/UI-COACH-LIVE.md) |
+
+> **Implementation status (2026-12-08, builds 294 to 308).** Built: the entry from « Équipe » (« Lancer le Duel de poste »,
+> two players of the same position, `UI-COACH-ROSTER-14`), the two identity cards, the period choice and the picker of the
+> second player, the two-column sheet (K1 tiles with the two halves, the difference chevrons and the two curves; K2 rows
+> mirrored; K3 folded; the two attack panels), no verdict, « ← Retour » to « Équipe » (`js/coach-duel.js`,
+> `js/coach-duel-model.js`, `css/coach-duel.css`; tests `tests/coach/test_duel_page.py`, `tests/unit/duel-model.test.js`).
+> Open: the tap detail panel, the setter distribution « Où ils distribuent », the « Match » tab, live behaviour. The
+> difference rule as built: equality under 2 points (0.1 per set), chevrons at 2, 5 and 10 points (0.1, 0.25, 0.5 per set),
+> colour of the status of the higher value, workload indicators grey with no chevron, a missing side shown « – ».
 
 ## 1. Purpose
 

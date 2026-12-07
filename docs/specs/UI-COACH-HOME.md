@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `UI-COACH-HOME` |
 | Status | Current |
-| Version | 1.10 |
+| Version | 1.11 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-06 |
+| Last review | 2026-12-08 |
 | Source of truth | `js/coach-home.js` (`renderHome`, card builders), `css/coach-home.css`, `coach.js` (default view, `[data-home-open]`, scroll position), `index.html` (« ⌂ » tab) |
-| Related specs | UI-COACH (shell, tabs), UI-COACH-LIVE, UI-COACH-ROTATIONS, UI-COACH-PLAYERS, UI-COACH-OPP, UI-COACH-SET-SUMMARY, UI-COACH-INSIGHTS (« Alertes » card), SYS-DESIGN |
+| Related specs | UI-COACH (shell, tabs), UI-COACH-LIVE, UI-COACH-ROTATIONS, UI-COACH-ROSTER (« Équipe », TO_DO), UI-COACH-OPP, UI-COACH-SET-SUMMARY, UI-COACH-INSIGHTS (« Alertes » card), SYS-DESIGN |
 
 ## 1. Purpose
 
@@ -37,9 +37,9 @@ Concept mockup (illustrative data): [home screen](../img/coach/home_mockup.png).
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-HOME-01` | The Coach View opens on the home screen; the first tab « ⌂ » (label « Accueil » for screen readers) returns to it. | Product decision |
-| `UI-COACH-HOME-02` | A compact header shows the title « Accueil. », « team score – score opponent · SET n · SETS a–b » (UI-COACH-10); no configuration or profile control (`-18`). | Product |
-| `UI-COACH-HOME-03` | Cards in this fixed order, only for pages that exist: « Vue coach », « Alertes » (UI-COACH-INSIGHTS-20), LIVE COURT, « Rotations », « Joueurs », « Rallye Matrix » (UI-COACH-MATRIX), « Synthèse » (a set in progress on the live match or a completed set). | Fixed order; REQ4 |
+| `UI-COACH-HOME-01` | The Coach View opens on the home screen; the first tab « ⌂ » (label « Accueil » for screen readers) returns to it. On the home screen itself, « ⌂ » leaves the Coach View for the screen it was opened from (the match library, `coach.js` `closeCoach`). | Product decision |
+| `UI-COACH-HOME-02` | The page has no brand header (no « ← ACCUEIL », « VOLLEY LIVE » or live indicator): the tab bar comes first, then the title « Accueil. » like the other pages. No score information and no configuration or profile control (`-18`). | Product (2026-12-08) |
+| `UI-COACH-HOME-03` | Cards in the order of the tabs, only for pages that exist: « Vue coach », LIVE COURT, « Rotations », « Équipe », « Rallye Matrix » (UI-COACH-MATRIX), « Synthèse » (a set in progress on the live match or a completed set), then « Alertes » (UI-COACH-INSIGHTS-20) last. | Fixed order; REQ4 |
 | `UI-COACH-HOME-04` | Grid of 4 columns above 1000 px (iPad landscape), 2 columns down to 560 px (iPad portrait), 1 below; constant spacing; no horizontal scroll; in iPad landscape all the cards are visible without scroll. Card positions never change with values or alerts. | SYS-DESIGN-05; muscle memory; REQ3 |
 | `UI-COACH-HOME-05` | One tap on a card opens its page (« Rotations » → rotations, « Synthèse » with « Retour » back to the home screen); the « ⌂ » tab brings back the home screen at its previous scroll position. | Product |
 | `UI-COACH-HOME-06` | Cards are buttons at least 48 px high, with pressed feedback, a 3 px white focus ring and no hover-only behaviour. | SYS-DESIGN-04 |
@@ -58,10 +58,10 @@ Concept mockup (illustrative data): [home screen](../img/coach/home_mockup.png).
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-HOME-12` | Attention rules, from the thresholds of the pages: « Vue coach » warning when the side-out status is critical (« Side-out 38 % »); « Rotations » warning when the weakest rotation has a differential of −2 or less (« P4 à surveiller (−3) »); « Synthèse » warning when A is on a run of 3 points in the set in progress, critical from 4 (« Série de 4 points pour A »). | Sample rules |
+| `UI-COACH-HOME-12` | Attention rules, from the thresholds of the pages: « Vue coach » warning when the side-out status is critical (« Side-out 38 % »); « Live court » warning when a player on court is in the red (status « difficulty » of the player model, as the red border of his card on LIVE COURT; « 1 joueur en difficulté », « N joueurs en difficulté »); « Rotations » warning when the weakest rotation has a differential of −2 or less (« P4 à surveiller (−3) »); « Synthèse » warning when A is on a run of 3 points in the set in progress, critical from 4 (« Série de 4 points pour A »). | Sample rules |
 | `UI-COACH-HOME-13` | Attention is never colour alone: border style, marker symbol and status text; the card's accessible name is « Ouvrir {title}. » followed by the status. | SYS-DESIGN-08 |
 | `UI-COACH-HOME-14` | A card whose attention state fails to compute stays, neutral, with its snapshot, title and navigation; the error is logged. | Robustness |
-| `UI-COACH-HOME-15` | Without a match, the home screen shows « Aucun match chargé » with « MATCH LIVE » and « CHARGER JSON » (UI-COACH-15), and the four cards « Vue coach », LIVE COURT, « Rotations », « Joueurs » with « Pas assez de données ». On a replay, the « Temps mort » card is absent. | UI-COACH-15 |
+| `UI-COACH-HOME-15` | Without a match, the home screen shows « Aucun match chargé » with « MATCH LIVE » and « CHARGER JSON » (UI-COACH-15), and the four cards « Vue coach », LIVE COURT, « Rotations », « Équipe » with « Pas assez de données ». On a replay, the « Temps mort » card is absent. | UI-COACH-15 |
 | `UI-COACH-HOME-16` | Cards are recomputed each time the home screen is displayed (opening the Coach View, returning to it); they do not move or resize when their values change. | Product |
 | `UI-COACH-HOME-17` | The screen follows the Coach View visual language and themes (SYS-DESIGN-09); text at least 13 px outside the snapshots; reduced motion removes the pressed animation. | SYS-DESIGN |
 | `UI-COACH-HOME-18` | The Coach View has no user configuration: no configurator, no profiles, no « Analyse » page. Every page keeps its fixed content and is reached from the home screen; a link to a removed page (`config`, `profiles`, `analysis`) opens the home screen; the keys left by them (`coachViewProfile`, `coachProfiles`, `coachSession`, `coachInsightsLog`) are deleted on load without error. | REQ1, REQ2 |
@@ -84,10 +84,10 @@ in the Coach View state (`C.homeScroll`) while a page is open.
 ## 7. Interface
 
 View `C.view = 'home'` (default of `VolleyCoach.open()`); tab `[data-coach-tab="home"]` (`.home-tab`); grid `.ch-grid`;
-cards `.ch-card[data-home-open="overview|live-court|rotations|players|attack|timeout|set-summary"]` with
+cards `.ch-card[data-home-open="overview|live-court|rotations|roster|matrix|set-summary|insights"]` with
 `.att-warning`, `.att-critical`, `.att-unavailable`, marker `.ch-mark`, frame `.ch-frame`, title `.ch-title`, status
 `.ch-status`, snapshot `.ch-shot`. Helpers exposed by the pages: `P.summaryModelFor(set)`, `P.attackHomeModel()`,
-`P.insightsModel()`. Snapshots: `images/coach-home/<theme>/<page>.jpg`, listed in `sw.js` for offline use.
+`P.insightsModel()`, `VolleyPlayer.stats(...).status` (Live court card). Snapshots: `images/coach-home/<theme>/<page>.jpg`, listed in `sw.js` for offline use.
 
 ## 8. Accessibility and language
 
@@ -100,6 +100,8 @@ keys and the page titles (SYS-I18N).
 | Requirement | Verified by |
 |---|---|
 | `UI-COACH-HOME-01` to `-03`, `-07`, `-11` to `-13`, `-18` | `tests/coach/test_coach_home.py::test_home_opens_first_with_one_card_per_page_and_attention_states` , `::test_saved_configuration_profiles_and_analysis_history_are_ignored_then_deleted` |
+| `UI-COACH-HOME-01` (« ⌂ » on the home), `-02`, `-03` (order) | `tests/library/test_match_library.py::test_selected_match_actions_keep_coach_spectator_and_reports_routes`, `tests/coach/test_coach_home.py::test_home_opens_first_with_one_card_per_page_and_attention_states` |
+| `UI-COACH-HOME-12` (LIVE COURT) | `tests/coach/test_live_court.py::test_the_live_court_card_of_the_home_warns_when_a_player_on_court_is_in_the_red` |
 | `UI-COACH-HOME-04`, `-15` | `tests/coach/test_coach_home.py::test_home_opens_first_with_one_card_per_page_and_attention_states`, `::test_home_layout_on_a_replay_on_a_phone_and_without_match` |
 | `UI-COACH-HOME-05`, `-10`, `-16` | `tests/coach/test_coach_home.py::test_card_values_equal_the_page_one_tap_opens_it_and_the_scroll_is_kept` |
 | `UI-COACH-HOME-05`, `-08` | `tests/coach/test_coach_home.py::test_thumbnails_are_snapshots_of_their_page_in_the_current_theme` |
@@ -120,3 +122,4 @@ keys and the page titles (SYS-I18N).
 | 1.8 | 2026-12-01 | Thumbnails are snapshots of the pages in the current theme (`images/coach-home/<theme>/`, `tools/coach_home_snapshots.py`), frame 4:3 (`-08` to `-11`, `-14`); 4 columns in iPad landscape, all cards without scroll (`-04`); « Part & efficacité » opens on the first OPP whatever was chosen before (`-05`); « 1 alerte active » / « n alertes actives »; one « Synthèse » card instead of « Temps mort » and « Fin de set » (`-03`, `-12`, REQ4). « Rallye Matrix » card (`-03`, REQ5). Change requests REQ3, REQ4, REQ5 (`TO_DO/VolleyLive_Change_Requests.md`). |
 | 1.9 | 2026-12-05 | The « Part & efficacité » card is removed with its page (UI-PLAYER-CARD-158, decision D2): at most seven cards (`-03`, `-05`, `-12`). |
 | 1.10 | 2026-12-06 | The card « Équipe » is renamed « Rotations », like its page (`-03`, `-05`, `-12`, `-15`; UI-COACH-ROTATIONS 2.0). |
+| 1.11 | 2026-12-08 | No brand header and no score on the home (`-02`); « ⌂ » on the home goes back to the match library (`-01`); cards in the order of the tabs with « Alertes » last, « Équipe » replaces « Joueurs » (`-03`, `-15`); LIVE COURT card warns when a player on court is in the red (`-12`). |
