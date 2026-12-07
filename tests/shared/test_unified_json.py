@@ -118,7 +118,7 @@ def test_coach_empty_state_and_match_library_zero_state(browser):
     assert page.locator("#coachLiveLabel").inner_text() == "AUCUN MATCH"
     assert "as cannes" not in page.locator("#coachContent").inner_text().lower()
     assert "Aucun match chargé" in page.locator("#coachContent").inner_text()
-    page.locator("#coachHome").click()
+    page.locator("#coachScreen [data-coach-tab=home]").click()
     page.locator("#matchLibraryBack").click() if page.locator("#matchLibraryScreen").is_visible() else None
     if page.locator("#homeScreen").is_hidden():
         page.locator("#insightsBack").click()

@@ -207,6 +207,11 @@
   screen.querySelector('.coach-nav').addEventListener('click', function (e) {
     var b = e.target.closest('[data-coach-tab]');
     if (!b) return;
+    // On the Coach View home, « ⌂ » goes up to where the Coach View was opened (the match library).
+    if (b.dataset.coachTab === 'home' && C.view === 'home') {
+      closeCoach();
+      return;
+    }
     if (b.dataset.coachTab === 'set-summary' && C.view !== 'set-summary') {
       C.summaryOrigin = C.view;
       C.summarySet = null;

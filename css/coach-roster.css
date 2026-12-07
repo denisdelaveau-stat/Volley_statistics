@@ -318,7 +318,25 @@ html[data-tone='light'] .rs-view {
 }
 .rotations-head .rs-tabs,
 .rotations-head .rs-status {
+  border: 1px solid var(--coach-line, var(--rs-line));
   border-radius: 10px;
+}
+/* Same segments as « Analyse des rotations »: surface background, bold 12 px text, thin separators. */
+.rotations-head .rs-tabs button,
+.rotations-head .rs-status button {
+  border-right: 1px solid var(--cv-line, #2a658c);
+  background: var(--cv-surface, #062540);
+  color: var(--cv-text, #fff);
+  font-weight: 900;
+}
+.rotations-head .rs-tabs button:last-child,
+.rotations-head .rs-status button:last-child {
+  border-right: 0;
+}
+.rotations-head .rs-tabs button.active,
+.rotations-head .rs-status button.active {
+  background: var(--coach-cyan);
+  color: var(--coach-ink);
 }
 /* Momentum toggles: the arrow and the word in the momentum colour (-07); the word is hidden on a narrow window. */
 .rs-status button i {

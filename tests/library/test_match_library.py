@@ -152,7 +152,7 @@ def test_selected_match_actions_keep_coach_spectator_and_reports_routes(browser)
     page.locator("#libraryOpenCoach").click()
     assert page.locator("#coachScreen").is_visible()
     assert page.locator("#coachLiveLabel").inner_text() == "LIVE · MATCH"
-    page.locator("#coachHome").click()
+    page.locator("#coachScreen [data-coach-tab=home]").click()  # « ⌂ » on the Coach View home goes back to the library
     assert page.locator("#matchLibraryScreen").is_visible()
     page.locator("#libraryOpenReports").click()
     assert page.locator("#matchReportDialog").is_visible()
