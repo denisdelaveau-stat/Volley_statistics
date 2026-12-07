@@ -2092,3 +2092,36 @@
     display: none;
   }
 }
+
+/* Nuit (no data-theme): the library takes the cyan accent of the Coach View instead of the violet of its first design;
+   the other themes bring their own accent (css/themes.css). */
+html:not([data-theme]) #matchLibraryScreen {
+  --library-accent: #12d7f2;
+  --library-accent-strong: #12d7f2;
+  --library-accent-tint: rgba(18, 215, 242, 0.12);
+  --nav-violet: #126a9b;
+  --nav-violet-deep: #0b4a73;
+  --mh-accent: #12d7f2;
+  --mh-ink: #031a36;
+}
+html:not([data-theme]) #matchLibraryScreen .library-filters button.active,
+html:not([data-theme]) #matchLibraryScreen .library-open-primary,
+html:not([data-theme]) #matchLibraryScreen .library-empty button,
+html:not([data-theme]) #matchLibraryScreen .library-row.selected .library-check {
+  background: #12d7f2;
+  color: #031a36;
+  box-shadow: 0 3px 10px rgba(18, 215, 242, 0.3);
+}
+html:not([data-theme]) #matchLibraryScreen .library-filters button.active span {
+  background: rgba(3, 26, 54, 0.2);
+  color: #031a36;
+}
+html:not([data-theme]) #matchLibraryScreen .library-open-primary:disabled {
+  background: rgba(18, 215, 242, 0.28);
+  color: rgba(200, 222, 245, 0.55);
+  box-shadow: none;
+}
+html:not([data-theme]) #matchLibraryScreen .library-brand-ball {
+  border-color: #12d7f2;
+  color: #12d7f2;
+}

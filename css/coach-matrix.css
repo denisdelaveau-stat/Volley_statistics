@@ -417,21 +417,41 @@ html[data-tone='light'] .mx-cell.s-idle {
   flex: none;
   gap: 0;
   overflow: hidden;
-  border: 1px solid var(--cv-line, #126a9b);
+  border: 1px solid var(--coach-line);
   border-radius: 10px;
+}
+/* The positions take the free width (as the rotations do in « Analyse des rotations »). */
+.rotations-head .mx-controls .coach-filter-row[aria-label='Poste'],
+.rotations-head .mx-controls .coach-filter-row:last-of-type {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.rotations-head .mx-controls .coach-filter-row:last-of-type button {
+  flex: 1 1 0;
+}
+.rotations-head .mx-controls .coach-filter-row:last-of-type {
+  display: flex;
 }
 .rotations-head .mx-controls .coach-filter-row button {
   min-width: 0;
   min-height: 28px;
   height: 28px;
-  padding: 0 10px;
+  padding: 0 8px;
   border: 0;
+  border-right: 1px solid var(--cv-line, #2a658c);
   border-radius: 0;
+  background: var(--cv-surface, #062540);
+  color: var(--cv-text, #fff);
   font-size: 12px;
+  font-weight: 900;
   white-space: nowrap;
 }
-.rotations-head .mx-controls .coach-filter-row button + button {
-  border-left: 1px solid var(--cv-line, #126a9b);
+.rotations-head .mx-controls .coach-filter-row button:last-child {
+  border-right: 0;
+}
+.rotations-head .mx-controls .coach-filter-row button.active {
+  background: var(--coach-cyan);
+  color: var(--coach-ink);
 }
 .rotations-head .mx-window {
   flex: none;
@@ -446,10 +466,15 @@ html[data-tone='light'] .mx-cell.s-idle {
   height: 28px;
   max-width: 120px;
   padding: 0 6px;
+  border: 1px solid var(--coach-line);
   border-radius: 10px;
+  background: var(--cv-surface, #062540);
+  color: var(--cv-text, #fff);
   font-size: 12px;
+  font-weight: 900;
 }
-@media (max-width: 999px) {
+/* Like « Analyse des rotations », the title and the filters stay on one line down to a narrow tablet. */
+@media (max-width: 699px) {
   .rotations-head:has(.mx-controls) {
     flex-wrap: wrap;
   }

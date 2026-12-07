@@ -63,12 +63,12 @@
       '</button>'
     );
   }
-  // « Vue coach », « Rotations », « Équipe » and « Rallye Matrix » have no top bar: the tab bar comes first, then the title and its
+  // « Accueil », « Vue coach », « Rotations », « Équipe » and « Rallye Matrix » have no top bar: the tab bar comes first, then the title and its
   // selectors on one line.
   function renderBrand() {
     P.screen.classList.toggle(
       'coach-page-compact',
-      ['overview', 'rotations', 'roster', 'duel', 'analysis', 'matrix'].indexOf(C.view) >= 0
+      ['home', 'overview', 'rotations', 'roster', 'duel', 'analysis', 'matrix'].indexOf(C.view) >= 0
     );
   }
   function renderNav() {
