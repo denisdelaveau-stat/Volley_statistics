@@ -279,13 +279,13 @@ def test_attack_tab_values_rotations_and_panels(browser):
     assert " ".join(panel.locator(".at-band-legend").inner_text().split()).startswith("≥ 30 %")
     rows = panel.locator(".at-rot")
     assert [rows.nth(i).locator(".at-rot-name").inner_text() for i in range(6)] == ["P1", "P2", "P3", "P4", "P5", "P6"]
-    assert rows.nth(0).locator(".at-rot-value.share").inner_text() == "45 %"
+    assert rows.nth(0).locator(".at-rot-value.share").inner_text() == "38 %"
     assert rows.nth(0).locator(".at-rot-value.eff").inner_text() == "+100 %"
     assert panel.locator(".at-rot.live").count() == 1
     assert panel.locator(".at-rot.small").count() >= 1
     page.locator('[data-sheet-rot="1"]').click()
     detail = page.locator(".at-rot-detail").inner_text()
-    assert "5 attempts of 11 team attacks" in detail and "5 kills" in detail, detail
+    assert "3 attempts of 8 team attacks" in detail and "3 kills" in detail, detail
     # « Après réception / transition » and « Par set » with the period MATCH.
     assert page.locator("#sheetTabPanel .at-split").count() == 2
     assert "NET EFF." in page.locator("#sheetTabPanel .at-split thead").first.inner_text()

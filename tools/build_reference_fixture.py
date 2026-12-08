@@ -37,9 +37,10 @@ P = lambda n: 'team-br4-p%02d' % n  # noqa: E731
 
 S, L = P(4), P(1)
 OH_A, OH_B, OH_SUB = P(6), P(12), P(8)
+OH_C, OH_D, OH_E = P(3), P(5), P(11)  # rotation outside hitters (squad of seven)
 OPP_A, OPP_SUB = P(9), P(16)
 MB_A, MB_B = P(10), P(15)
-ROLE = {S: 'SET', L: 'LIB', OH_A: 'OH', OH_B: 'OH', OH_SUB: 'OH', OPP_A: 'OPP', OPP_SUB: 'OPP', MB_A: 'MB', MB_B: 'MB'}
+ROLE = {S: 'SET', L: 'LIB', OH_A: 'OH', OH_B: 'OH', OH_SUB: 'OH', OH_C: 'OH', OH_D: 'OH', OH_E: 'OH', OPP_A: 'OPP', OPP_SUB: 'OPP', MB_A: 'MB', MB_B: 'MB'}
 FRONT = ('p2', 'p3', 'p4')
 BACK = ('p1', 'p5', 'p6')
 
@@ -47,8 +48,13 @@ BACK = ('p1', 'p5', 'p6')
 # same position (second line of a pair). Rally numbers are those of the archive.
 SUBS = [
     (2, 25, OH_B, OH_SUB),  # 16-8: 12 is struggling (reception, attack error, blocked) -> 08 comes in
-    (2, 29, OPP_A, OPP_SUB),  # 19-9: the main opposite is rested
+    (2, 14, OPP_A, OPP_SUB),  # the main opposite is rested for the rest of the set
     (3, 36, OH_B, OH_SUB),  # 20-15: 12 has just made a third attack error in a row -> 08 comes back in
+    # Squad rotation, so that several outside hitters and both opposites have a readable sample (a trend needs 10 actions).
+    (2, 10, OH_A, OH_C), (2, 30, OH_C, OH_A),  # 03 spells 06
+    (3, 4, OH_A, OH_C), (3, 14, OH_C, OH_A),  # 03 spells 06
+    (3, 18, OH_A, OH_SUB), (3, 30, OH_SUB, OH_A),  # 08 spells 06
+    (3, 24, OPP_A, OPP_SUB),  # 16 plays the end of set 3 (09 is tiring)
 ]
 
 # Attacks played by a given player (rally id -> attacker of each of our attacks, in order; None = free choice), and
@@ -75,6 +81,7 @@ ATTACK_FORM = {
     OH_B: {1: (1.5, 0.6), 2: (0.1, 4.0), 3: (0.6, 2.5)},  # 12: good set 1, collapses in set 2, fragile in set 3
     OH_SUB: {2: (1.8, 0.4), 3: (1.4, 0.6)},  # 08: comes in hot
     OPP_A: {1: (1.6, 0.6), 2: (1.2, 0.8), 3: (0.8, 2.0)},  # 09: main scorer, tires in set 3
+    OH_C: {1: (0.6, 1.5), 2: (1.8, 0.5)},  # 03: shaky in set 1, then settles
     OPP_SUB: {2: (1.2, 1.0), 3: (1.0, 1.0)},
     MB_A: {1: (2.0, 0.6), 2: (1.8, 0.7), 3: (1.6, 0.8)},  # 10: efficient quick attacker
     MB_B: {1: (1.4, 0.9), 2: (1.2, 1.0), 3: (0.8, 1.6)},
@@ -268,7 +275,7 @@ def main():
             if t == 'SERVICE':
                 e['playerId'] = real['p1']
             elif t == 'RECEPTION':
-                cands = [(zones[z], {'LIB': 0.45, 'OH': 0.3}.get(ROLE.get(zones[z]), 0)) for z in zones]
+                cands = [(zones[z], {'LIB': 0.3, 'OH': 0.5}.get(ROLE.get(zones[z]), 0)) for z in zones]
                 cands = [(p, w * form(RECEPTION_FORM, p, set_no, ev, e.get('quality'))) for p, w in cands]
                 e['playerId'] = RECEIVER.get(rid) or pick(rng, cands)
                 if e['playerId'] not in zones.values():

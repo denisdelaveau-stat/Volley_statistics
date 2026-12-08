@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-ROSTER` |
 | Status | Current |
-| Version | 2.3 |
+| Version | 2.4 |
 | Applies to | VolleyLive v1.28.0 (builds 310 to 313) |
 | Last review | 2026-12-08 |
 | Source of truth | `js/coach-roster.js` (page, selection, launches), `js/coach-roster-model.js` (entries, momentum), `css/coach-roster.css`, `js/coach-nav.js` (tab), `js/coach-home.js` (card), `coach.js` (dispatch, state reset) |
@@ -128,3 +128,4 @@ the card is much larger than 44 px. Texts: `coach.roster.*` keys (French and Eng
 | 2.1 | 2026-12-08 | « Signaux contrastés » ⇅ on the card (`-17`), removal of a player who becomes unavailable (`-18`), « Comparer avec un autre joueur » from the sheet (`-19`); the momentum band of the sheet is in UI-PLAYER-CARD-163. |
 | 2.2 | 2026-12-08 | The sheet button of `-19` reads « ⇄ Comparer » (see UI-PLAYER-CARD `-162`). |
 | 2.3 | 2026-12-08 | The notes `TO_DO/UI-COACH-ROSTER-NEXT.md` are removed: every item was built (`-17`, `-18`, `-19`, UI-PLAYER-CARD-163), dropped (filter by position after the first tap) or out of scope (our team only), now in section 2. |
+| 2.4 | 2026-12-08 | The reference match gives a readable momentum (not « Insuffisant ») to four outside hitters, both opposites and both middles; the bench players who never play stay « Insuffisant » (`-61`). |

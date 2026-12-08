@@ -194,7 +194,7 @@ def test_v2_fixture_derived_pos_good_trend_last_five_and_curves(browser):
     assert page.locator(".pc-tile-k1").count() == 3
     # REQ6: reception headline is the NAIA perfect reception % (counted, not derived).
     assert reception.locator(".pc-value").inner_text() == "0 %"
-    assert reception.locator(".pc-counts").inner_text().startswith("perfect 0 / 3")
+    assert reception.locator(".pc-counts").inner_text().startswith("perfect 0 / 6")
     # DOM-THRESHOLDS: controlled defence ✓ / total; this player's 7 digs are all O (kept alive) → 0 %.
     assert defense.locator(".pc-value").inner_text() == "0 %"
     assert "O 7" in defense.locator(".pc-counts").inner_text()
@@ -336,11 +336,11 @@ def test_naia_men_thresholds_by_position(browser):
     assert (round(s["value"], 1), s["status"]) == (54.5, "good")
     assert _perf(page, "defense", "mb", ["point"] * 4 + ["continue"] * 6)["status"] == "good"  # 40 %
     assert _perf(page, "defense", "libero", ["point"] * 11 + ["continue"] * 9)["status"] == "watch"  # 55 %
-    # Blocks per set over the match (3 sets): OPP #9 has 3 blocks → 1.00 → green (opposite: green from 0.65); MB #10 has
+    # Blocks per set over the match (3 sets): OPP #9 has 2 blocks → 0.67 → green (opposite: green from 0.65); MB #10 has
     # 2 blocks → 0.67 → orange (middle: green from 0.9); R4 #08 played two sets only → « low sample ».
     block = "n => window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, n, {kind: 'match'}).metrics.blockImpact"
     b9 = page.evaluate(block, 9)
-    assert (b9["blocks"], b9["sets"], round(b9["value"], 2), b9["status"], b9["sample"]) == (3, 3, 1.0, "good", "standard")
+    assert (b9["blocks"], b9["sets"], round(b9["value"], 2), b9["status"], b9["sample"]) == (2, 3, 0.67, "good", "standard")
     b10 = page.evaluate(block, 10)
     assert (b10["blocks"], b10["sets"], round(b10["value"], 2), b10["status"]) == (2, 3, 0.67, "watch")
     assert page.evaluate(block, 8)["sample"] == "low"
