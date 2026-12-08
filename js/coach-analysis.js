@@ -1,6 +1,6 @@
 /* VolleyLive Coach View — Analysis « Joueurs × Actions »: two to four players of the roster compared on chosen actions,
    as bars, a radar, trend curves or columns by action (« Comparaison »). Reached from the roster (« Analyser »); the selection comes from there.
-   Spec: TO_DO/UI-COACH-ANALYSIS.md (4.4 to 4.12). Model: js/coach-analysis-model.js. Not built in this version: the saved
+   Spec: docs/specs/UI-COACH-ANALYSIS.md (4.1 to 4.10). Model: js/coach-analysis-model.js. Not built in this version: the saved
    views and the OPTIONS pane (no user configuration, REQ1), the team value of an action header. */
 (function () {
   'use strict';
@@ -34,6 +34,11 @@
     if (C.period === 'match') return { kind: 'match' };
     if (C.period === 'last10') return { kind: 'last10' };
     return { kind: 'set', set: +C.data.match.currentSet || 1 };
+  }
+  function teamNumbers() {
+    return P.teamPlayers(C.data.match).map(function (p) {
+      return p.number;
+    });
   }
   function actionLabel(id) {
     return t('coach.analysis.' + ACTION_KEY[id]);
@@ -464,7 +469,15 @@
             esc(actionLabel(id)) +
             '"><h3>' +
             esc(actionLabel(id)) +
-            '</h3><div class="an-cmp-lanes">' +
+            '</h3>' +
+            (model.team && model.team[id]
+              ? '<span class="an-team" data-analysis-team="' +
+                id +
+                '">' +
+                esc(t('coach.analysis.team', { value: U.valueText(model.team[id]) })) +
+                '</span>'
+              : '') +
+            '<div class="an-cmp-lanes">' +
             model.players
               .map(function (p, i) {
                 return laneHTML(model, id, p, i);
@@ -543,7 +556,7 @@
       P.renderRoster();
       return;
     }
-    var model = A.analyse(C.data, scope(), an.players),
+    var model = A.analyse(C.data, scope(), an.players, teamNumbers()),
       ok = allowed(model),
       sel = chosen(model),
       display = C.analysisDisplay || 'bars',
@@ -630,7 +643,7 @@
       C.analysisDisplay = el.dataset.analysisDisplay;
       renderAnalysis();
     } else if ((el = event.target.closest('[data-analysis-action]'))) {
-      var model = C.analysisModel || A.analyse(C.data, scope(), C.analysis.players),
+      var model = C.analysisModel || A.analyse(C.data, scope(), C.analysis.players, teamNumbers()),
         cur = chosen(model),
         i = cur.indexOf(el.dataset.analysisAction);
       if (i >= 0) cur.splice(i, 1);
@@ -638,7 +651,7 @@
       C.analysisActions = cur;
       renderAnalysis();
     } else if (event.target.closest('[data-analysis-all]')) {
-      var m2 = C.analysisModel || A.analyse(C.data, scope(), C.analysis.players),
+      var m2 = C.analysisModel || A.analyse(C.data, scope(), C.analysis.players, teamNumbers()),
         ok = allowed(m2);
       C.analysisActions = chosen(m2).length === ok.length ? [] : ok.slice();
       renderAnalysis();

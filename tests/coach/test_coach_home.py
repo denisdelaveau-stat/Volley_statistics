@@ -4,8 +4,9 @@ scroll position kept, replay and empty variants."""
 import json
 
 from helpers import APP_URI, ROOT
+from capture_v1 import capture_v1
 
-V1 = json.loads((ROOT / "tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json").read_text(encoding="utf-8"))
+V1 = capture_v1()
 LIVE_EVENTS = V1["events"][:-6]  # set 2 still being played, set 1 is complete
 
 
@@ -89,7 +90,7 @@ def test_card_values_equal_the_page_one_tap_opens_it_and_the_scroll_is_kept(brow
     # The « Synthèse » card opens it on the set in progress; « Fermer » comes back home.
     page.locator('[data-home-open="set-summary"]').click()
     assert page.locator(".ss-view .coach-title").inner_text() == "Synthèse."
-    assert page.locator("[data-summary-moment]").input_value() == "2:now"
+    assert page.locator("[data-summary-moment]").input_value() == "3:now"
     page.locator(".ss-actions [data-summary-close]").click()
     assert page.locator(".ch-heading").count() == 1
     assert errors == []

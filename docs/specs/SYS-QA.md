@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-QA` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.2 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-11-27 |
+| Last review | 2026-12-08 |
 | Source of truth | `.github/workflows/tests.yml`, `tests/run_gate.sh`, `tests/conftest.py`, `tests/support/`, `tests/unit/`, `package.json`, `eslint.config.js`, `.prettierrc.json`, `tools/ci_annotate_failures.py`, `tools/generate_manifest.py` |
 | Related specs | SYS-ARCH, SYS-I18N (test language), every spec (section 9) |
 
@@ -32,7 +32,7 @@ continuous integration runs, and what "done" means for a change.
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `SYS-QA-01` | Browser tests are organised by screen: `tests/capture/`, `setup/`, `teams/`, `home/`, `library/`, `coach/`, `spectator/`, `shared/`; a file is named after the feature it tests (`test_<feature>.py`). | Maintainability |
-| `SYS-QA-02` | Code shared by tests lives in `tests/support/` (`helpers.py`, `capture_support.py`, `spectator_support.py`); a test file never imports another test file. | Maintainability |
+| `SYS-QA-02` | Code shared by tests lives in `tests/support/` (`helpers.py`, `capture_support.py`, `spectator_support.py`, `capture_v1.py`, `visual.py`); a test file never imports another test file. | Maintainability |
 | `SYS-QA-03` | Unit tests (`tests/unit/*.test.js`, `node:test`) cover the pure modules (rules, adapter, storage, translations, specifications) in a Node `vm` context without DOM (`load-browser-scripts.js`). | SYS-ARCH-09 |
 | `SYS-QA-04` | Each browser test module declares the interface language of its assertions (`UI_LANGUAGE = "en"`; French when omitted; `None` for the language tests); the language is written like the test's own data, never from an init script. | SYS-I18N |
 | `SYS-QA-05` | A browser test fails on any page error (`pageerror`) it collects. | Robustness |
@@ -53,6 +53,8 @@ continuous integration runs, and what "done" means for a change.
 | `SYS-QA-10` | A change is done when lint, Prettier, the unit tests and the gate pass, the specifications it affects are updated in the same commit, and the source manifest is regenerated. | Process |
 | `SYS-QA-11` | Every requirement of every specification is traced to a test or a manual check, every cited test exists, and every specification follows the template; `tests/unit/specs.test.js` checks it. | Traceability |
 | `SYS-QA-12` | A bug fixed gets a test that fails without the fix. | Process |
+| `SYS-QA-13` | **One reference match**: the repository holds one match, `statistics/data/match_record_reference.json` (unified JSON v2.1, interface-validation reference: three sets, six rotations, a substitute outside hitter and a substitute opposite, scripted arcs that raise the coach alerts), and its generated copy `statistics/data/reference-fixture.js`. The tests read it and nothing else; the Capture v1 format is derived from it on the fly (`tests/support/capture_v1.py`, `tests/unit/capture-v1.js`, kept identical), never stored as a second file. Small hand-built matches inside a test, made for one case, are scenarios, not references. | Maintainability |
+| `SYS-QA-14` | **Visual baselines run on Linux only** (`tests/support/visual.py`). On Linux (the CI) a screenshot is compared with its PNG of `tests/visual_baselines/`; a failing one is copied to `tests/_visual_actual/` and the CI publishes that folder as the artifact `visual-actual`: when the change is wanted, those files become the new baselines. On another operating system the test is skipped (`COMPARE_VISUAL_BASELINES=1` compares anyway); `UPDATE_VISUAL_BASELINES=1` writes the baselines and is refused outside Linux. A baseline is never produced on Windows or macOS. | Determinism; SYS-QA-06 |
 
 ## 5. States, errors and edge cases
 
@@ -93,6 +95,8 @@ spec).
 | `SYS-QA-07` to `-09` | `.github/workflows/tests.yml` (each run of the CI) |
 | `SYS-QA-10` | Manual review of each commit (checklist in `README.md`, contributor rules) |
 | `SYS-QA-11` | `tests/unit/specs.test.js` |
+| `SYS-QA-13` | `tests/shared/test_unified_json.py::test_fixture_matches_official_v2_1_contract`, `::test_fixture_validates_against_json_schema`; `tests/unit/adapter.test.js` « detects the two supported document formats » (the Capture v1 derived from the reference and the reference itself) |
+| `SYS-QA-14` | `tests/spectator/test_live_graph.py::test_update10_visual_baselines_at_three_viewports` (skipped outside Linux; on Linux it compares and saves the failing screenshots); `.github/workflows/tests.yml` (step « Publish the screenshots of the failing visual tests ») |
 | `SYS-QA-12` | Manual review (for example `tests/capture/test_chart_data.py` fails when the chart data is not saved) |
 
 ## 10. History
@@ -100,3 +104,5 @@ spec).
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-27 | First version; replaces `tests/TEST_PLAN.md` (v1.26.0). |
+| 1.1 | 2026-12-08 | One reference match for every test (`SYS-QA-13`); the Capture v1 is derived from it. |
+| 1.2 | 2026-12-08 | Visual baselines compared on Linux only, failing screenshots published by the CI (`SYS-QA-14`). |

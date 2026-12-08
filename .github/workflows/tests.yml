@@ -53,3 +53,13 @@ jobs:
           status=${PIPESTATUS[0]}
           python tools/ci_annotate_failures.py pytest.log
           exit $status
+
+      # The screenshots of the visual tests that failed: when the change is wanted, they are the new baselines of
+      # tests/visual_baselines/ (SYS-QA-14).
+      - name: Publish the screenshots of the failing visual tests
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-actual
+          path: tests/_visual_actual/
+          if-no-files-found: ignore

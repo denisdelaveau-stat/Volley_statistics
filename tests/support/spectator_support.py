@@ -4,7 +4,7 @@ from __future__ import annotations
 from helpers import ROOT
 
 SPECTATOR_URI = (ROOT / "spectator.html").as_uri()
-V2_FIXTURE = ROOT / "statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json"
+V2_FIXTURE = ROOT / "statistics/data/match_record_reference.json"
 
 
 def archive_v2(rows, *, basic=False, status="IN_PROGRESS"):

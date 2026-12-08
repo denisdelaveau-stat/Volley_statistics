@@ -1,4 +1,4 @@
-/* VolleyLive Coach View — Analysis « Joueurs × Actions » (spec TO_DO/UI-COACH-ANALYSIS.md): actions pills, result card,
+/* VolleyLive Coach View — Analysis « Joueurs × Actions » (spec docs/specs/UI-COACH-ANALYSIS.md): actions pills, result card,
    bars / trend table, radar. The players are told apart by their slot colour and their number badge. */
 .sr-only {
   position: absolute;
@@ -397,4 +397,11 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.an-team {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 12px;
+  opacity: 0.75;
 }

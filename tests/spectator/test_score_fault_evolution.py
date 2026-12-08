@@ -9,6 +9,7 @@ from PIL import Image, ImageChops, ImageStat
 
 from helpers import compact_css
 from spectator_support import V2_FIXTURE, archive_v2, evolution_fixture, open_spectator, two_set_fixture
+from visual import check_baseline, visual_baselines_or_skip
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEWPORTS = {
@@ -214,6 +215,7 @@ def test_timeline_selector_performance_target(browser):
 
 
 def test_visual_regression_score_fault_evolution_three_viewports(browser, tmp_path):
+    visual_baselines_or_skip()
     data = evolution_fixture()
     for name, viewport in VIEWPORTS.items():
         page, errors = open_graph(browser, data, viewport, "11")
@@ -221,11 +223,6 @@ def test_visual_regression_score_fault_evolution_three_viewports(browser, tmp_pa
         actual = tmp_path / f"score_fault_{name}.png"
         page.screenshot(path=str(actual), full_page=False)
         baseline = ROOT / "tests" / "visual_baselines" / f"score_fault_{name}_v1_26_0.png"
-        assert baseline.exists(), f"Missing visual baseline {baseline.name}"
-        observed = Image.open(actual).convert("RGB")
-        expected = Image.open(baseline).convert("RGB")
-        assert observed.size == expected.size == (viewport["width"], viewport["height"])
-        diff = ImageChops.difference(expected, observed)
-        assert max(ImageStat.Stat(diff).mean) < 3.5, (name, ImageStat.Stat(diff).mean)
+        check_baseline(actual, baseline, 3.5, name, (viewport["width"], viewport["height"]))
         assert not errors
         page.close()

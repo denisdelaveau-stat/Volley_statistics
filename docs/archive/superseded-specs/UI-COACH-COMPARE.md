@@ -1,14 +1,24 @@
-# UI-COACH-COMPARE — Coach View: position comparison with position-specific indicators
+# UI-COACH-COMPARE-NEXT — Coach View: position comparison with position-specific indicators, what is not built yet
 
 | Field | Value |
 |---|---|
 | Spec ID | `UI-COACH-COMPARE` (proposed; the spec moves to `docs/specs/` when it is implemented) |
-| Status | Draft |
-| Version | 1.2 |
+| Status | Superseded (2026-12-08): the page is not built and will not be; the Duel and the Analysis cover its use. Three ideas (setter distribution, libero stability, volume guard of the middle blockers) moved to `TO_DO/UI-COACH-DUEL-NEXT.md` §1b. Kept for history. |
+| Version | 1.3 (lightened: the requirements covered elsewhere are removed, the others keep their numbers) |
 | Applies to | Target, after VolleyLive v1.28.0 |
-| Last review | 2026-12-07 |
+| Last review | 2026-12-08 |
 | Source of truth | The indicators are implemented by the player model (`VolleyPlayer.metrics`, `tiers`, `defaultTiers`, UI-PLAYER-CARD 4.14); this page, not built yet, adds the comparison of two to four players on top of it. |
-| Related specs | [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md) (references by position, normative), [DOM-STATS](../docs/specs/DOM-STATS.md), [UI-COACH](../docs/specs/UI-COACH.md), [UI-COACH-HOME](../docs/specs/UI-COACH-HOME.md), [UI-COACH-PLAYERS](../docs/specs/UI-COACH-PLAYERS.md) (entry), [UI-COACH-LIVE](../docs/specs/UI-COACH-LIVE.md) (PLAYER FOCUS), [UI-COACH-OPP](../docs/specs/UI-COACH-OPP.md) (« Part & efficacité »), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-JSON](../docs/specs/SYS-JSON.md), [DOM-ROTATION](../docs/specs/DOM-ROTATION.md), [DOM-SUBS](../docs/specs/DOM-SUBS.md); drafts: [UI-COACH-DUEL](UI-COACH-DUEL.md), [UI-COACH-ROSTER](../docs/specs/UI-COACH-ROSTER.md), [UI-COACH-ANALYSIS](UI-COACH-ANALYSIS.md), [UI-COACH-GRID](UI-COACH-GRID.md), [UI-SPECTATOR-FOLLOW](UI-SPECTATOR-FOLLOW.md) |
+| Related specs | [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md) (references by position, normative), [DOM-STATS](../docs/specs/DOM-STATS.md), [UI-COACH](../docs/specs/UI-COACH.md), [UI-COACH-HOME](../docs/specs/UI-COACH-HOME.md), [UI-COACH-PLAYERS](../docs/specs/UI-COACH-PLAYERS.md) (entry), [UI-COACH-LIVE](../docs/specs/UI-COACH-LIVE.md) (PLAYER FOCUS), [UI-COACH-OPP](../docs/specs/UI-COACH-OPP.md) (« Part & efficacité »), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-JSON](../docs/specs/SYS-JSON.md), [DOM-ROTATION](../docs/specs/DOM-ROTATION.md), [DOM-SUBS](../docs/specs/DOM-SUBS.md); drafts: [UI-COACH-DUEL](../docs/specs/UI-COACH-DUEL.md), [UI-COACH-ROSTER](../docs/specs/UI-COACH-ROSTER.md), [UI-COACH-ANALYSIS](../docs/specs/UI-COACH-ANALYSIS.md), UI-COACH-GRID (abandoned, archived), [UI-SPECTATOR-FOLLOW](UI-SPECTATOR-FOLLOW.md) |
+
+> **Lightened on 2026-12-08.** The page itself is not built. What the Duel and the Analysis cover was removed from this file:
+> the period selector (Coach View buttons), the identity colours (UI-COACH-ANALYSIS-13), the presence « Sur le terrain » /
+> « Sur le banc » (UI-COACH-DUEL-NEXT `-13`), the formulas, windows, sample states and trend of the indicators (player
+> model, UI-PLAYER-CARD 4.14, DOM-STATS, DOM-THRESHOLDS), the normalisation (UI-COACH-ANALYSIS 6.1), reception excluded for an
+> opposite (tiers), the position of a player (roster). Removed numbers: `-04`, `-05`, `-06`, `-15` to `-22`, `-24`, `-25`,
+> `-39`, `-40`, `-53` to `-57`, `-59`, `-71`, `-74`. What stays: the column types WORKLOAD and PROFILE, the columns of each
+> position, the detail panels by position, the setter distribution, the libero stability, the volume guard of the middle
+> blockers, the reference hierarchy, the single-player positions, the « Lecture rapide » rules, the interactions.
+> The entry of `-01` (« Comparer le poste › ») was written for the page « Joueurs », replaced by « Équipe » (UI-COACH-ROSTER).
 
 ## 1. Purpose
 
@@ -20,8 +30,8 @@ high-looking value rests on enough volume.
 
 This spec also defines the **indicator catalogue** of the position views: which indicators each position shows, how
 they are computed, which of them are not pure performance measures (involvement, distribution) and therefore are
-described, not ranked. The drafts [UI-COACH-DUEL](UI-COACH-DUEL.md), [UI-COACH-ROSTER](../docs/specs/UI-COACH-ROSTER.md),
-[UI-COACH-ANALYSIS](UI-COACH-ANALYSIS.md) and [UI-SPECTATOR-FOLLOW](UI-SPECTATOR-FOLLOW.md) refer to it for
+described, not ranked. The drafts [UI-COACH-DUEL](../docs/specs/UI-COACH-DUEL.md), [UI-COACH-ROSTER](../docs/specs/UI-COACH-ROSTER.md),
+[UI-COACH-ANALYSIS](../docs/specs/UI-COACH-ANALYSIS.md) and [UI-SPECTATOR-FOLLOW](UI-SPECTATOR-FOLLOW.md) refer to it for
 indicators, rolling windows, trend classification and sample thresholds.
 
 Product rule: **compare what is comparable.** Quality indicators are ranked against the reference. Usage and
@@ -46,44 +56,14 @@ player sheet (UI-PLAYER-CARD) existed. They are aligned, not duplicated:
   positions, rolling windows, sample thresholds, trend rule, reference resolution and normalisation, the « Lecture
   rapide » rules, interactions and detail panels, the data contract, the visual rules of the column types, the
   acceptance fixtures and the implementation sequence.
-- Out of scope: the head-to-head screen of two players ([UI-COACH-DUEL](UI-COACH-DUEL.md)); the roster screen
+- Out of scope: the head-to-head screen of two players ([UI-COACH-DUEL](../docs/specs/UI-COACH-DUEL.md)); the roster screen
   and player cards ([UI-COACH-ROSTER](../docs/specs/UI-COACH-ROSTER.md)); the player × action analysis
-  ([UI-COACH-ANALYSIS](UI-COACH-ANALYSIS.md)); the square-module grid and reusable cards
-  ([UI-COACH-GRID](UI-COACH-GRID.md)); the Spectator View ([UI-SPECTATOR-FOLLOW](UI-SPECTATOR-FOLLOW.md),
+  ([UI-COACH-ANALYSIS](../docs/specs/UI-COACH-ANALYSIS.md)); the square-module grid and reusable cards
+  (UI-COACH-GRID, abandoned and archived on 2026-12-08); the Spectator View ([UI-SPECTATOR-FOLLOW](UI-SPECTATOR-FOLLOW.md),
   [UI-SPECTATOR-VIDEO](UI-SPECTATOR-VIDEO.md), [UI-SPECTATOR-NOW](UI-SPECTATOR-NOW.md)); numeric thresholds
   ([DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md)); any user configuration of the Coach View (removed, REQ1).
 
-### 2.1 Earlier documents (not in the repository)
-
-This spec extends two earlier documents that are **not in the repository**: *Position Quick Comparison (Opposite
-reference implementation) v1.0* and *Position Comparison — Functional and UX Specification v1.0* (radar, bullet and
-trend views). What is carried over, as stated by this document (the originals could not be checked):
-
-| Carried over from v1.0 | Where in this spec |
-|---|---|
-| The validated visual: four columns, one bar per player, dashed reference line, « MEILLEUR » badge, evolution sparklines, trend arrow and word, « Lecture rapide » (image in section 7) | 4.1, 4.2, 7.1 |
-| The Opposite configuration (Attack, Block, Defence, Serve) | `-29` |
-| Interactions: tap a bar, a sparkline, a column header, a player chip, a « Lecture rapide » line | `-66` |
-| Design tokens of v1.0 (background, card, text, player colours, bar radius, sparkline stroke, padding) | not available; the Coach View themes and `--cv-*` tokens apply (`-72`, `-73`) |
-
-What v1.1 adds: a dedicated set of indicators for each of the five positions; three column types; « MEILLEUR » on
-`PERFORMANCE` columns only; the neutral Setter distribution strip; single-player positions; a shared indicator
-catalogue (the swap option of the catalogue is on hold, 4.12).
-
-| Topic | v1.0 | v1.1 (this spec) |
-|---|---|---|
-| Indicators | Opposite only (Attack, Block, Defence, Serve) | A dedicated set for each of the 5 positions |
-| Column types | One type (performance) | Three types: `PERFORMANCE`, `WORKLOAD`, `PROFILE` |
-| « MEILLEUR » badge | Every column | `PERFORMANCE` columns only |
-| Setter distribution | Not specified in the view | Neutral `PROFILE` strip under the card |
-| Single-player positions | Not specified | Setter / Libero in a 5-1 or one-libero system |
-| Indicator catalogue | — | Shared catalogue (swap option on hold) |
-
-Why: a coach cannot read « who is best » on involvement, distribution or workload the same way as on efficiency.
-Mixing them would create misleading rankings. Each position uses indicators relevant to its role, and each
-indicator declares how it is rendered.
-
-### 2.2 Relationship with the official specs
+### 2.1 Relationship with the official specs
 
 | Official spec | Relationship |
 |---|---|
@@ -92,7 +72,7 @@ indicator declares how it is rendered.
 | [UI-COACH-OPP](../docs/specs/UI-COACH-OPP.md) | Extends, supersedes nothing: « Part & efficacité » stays the deep view of one attacker. `attackInvolvement` is its Share (`-24`); its position selector keeps SET and LIB disabled. |
 | [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md), [DOM-STATS](../docs/specs/DOM-STATS.md) | Normative for formulas and references; this spec adds indicators and references them cannot supply (`-19`, `-21` to `-23`, `-25`, `-26`). |
 
-### 2.3 Impact on official specs
+### 2.2 Impact on official specs
 
 Nothing is implemented, so no official spec changes now. On implementation, these official specs change (or are
 checked), unless the decision in brackets goes the other way:
@@ -147,9 +127,6 @@ Words in « » are French interface texts, exact. Detail-panel fields marked †
 | `UI-COACH-COMPARE-01` | In « Joueurs », the summary of a player holding one of the five positions offers « Comparer le poste › », which opens this page on that player's position; « Joueurs » stays the selected tab. The page adds no tab and no home card. | Pattern of UI-COACH-OPP-01 and UI-COACH-PLAYERS-06; decision D1 |
 | `UI-COACH-COMPARE-02` | The page keeps the Coach View shell: a compact head with « ‹ Joueurs » and the title « {position} · Comparaison » (for example « Pointus · Comparaison ») with the period under it, the Coach View header and the source banner (UI-COACH-03, -06). The title takes the focus after each render. No demonstration data is ever loaded: the header, the score line and the « DONNÉES DE DÉMONSTRATION » banner of the image are those of a mockup, not requirements. | UI-COACH-15, UI-COACH-08 (a11y) |
 | `UI-COACH-COMPARE-03` | A position selector OH, OPP, MB, S, L sits in the head, in the role colour of the position (SYS-DESIGN-02, identifying the position only). The page compares the players whose roster position is the selected one, two to four of them, and opens on the position of the player chosen in « Joueurs ». A player whose position is unknown is not listed. | UI-COACH-OPP-02; DOM-THRESHOLDS §5 |
-| `UI-COACH-COMPARE-04` | The period selector offers « SET n », « MATCH » and « 10 DERNIERS » (current set, whole match, last 10 rallies); it applies to the bars, the sparklines, the trend, « Lecture rapide » and the detail panels, and shows the rallies analysed. | UI-COACH-09, DOM-STATS-08, UI-COACH-OPP-04 |
-| `UI-COACH-COMPARE-05` | One chip per player, in a row above the columns, shows number and name, « Sur le terrain » or « Sur le banc » (line-up replayed for each rally, substitutions included) and the player's identity colour as an accent. | DOM-SUBS, UI-COACH-OPP-03, -18 |
-| `UI-COACH-COMPARE-06` | The colour of a player is an identity colour: cyan `#21e4df`, lavender `#b497f5`, amber `#ffd15b`, optional fourth neutral `#e8eef7` (theme Nuit). A player keeps the same colour in the chip, every bar, every sparkline and « Lecture rapide ». The colour never encodes performance. | Product decision; SYS-DESIGN-08; decision D2 |
 | `UI-COACH-COMPARE-07` | The player order is fixed: ascending jersey number, identical in every column and chip, unchanged by live updates. | Product decision |
 | `UI-COACH-COMPARE-08` | The page compares first, explains second, gives raw numbers on tap. The main card has at most four columns; the Setter strip comes under the card. | Product decision |
 | `UI-COACH-COMPARE-09` | The page shows no overall player score, no automatic substitution advice and no emoji, and uses no green, orange or red: the position against the reference is carried by the dashed line and a text (« au-dessus du repère »), never by colour alone. | Product decision; SYS-DESIGN-08; decision D2 |
@@ -170,31 +147,14 @@ Every indicator of the catalogue declares a `kind`.
 
 | `metricId` | Label | Kind | Value | Series unit |
 |---|---|---|---|---|
-| `attackEfficiency` | ATTAQUE | PERFORMANCE | (✓ − ✕) / (✓ + O + ✕) × 100 | Attack attempt |
-| `receptionQuality` | RÉCEPTION | PERFORMANCE | Perfect reception %: receptions graded 3 / receptions × 100 | Reception |
-| `defenceQuality` | DÉFENSE | PERFORMANCE | Controlled defence %: ✓ / (✓ + O + ✕) × 100 | Coded defensive action |
-| `serveEffectiveness` | SERVICE | PERFORMANCE | (aces − serve errors) / serves × 100 | Serve |
-| `blockImpact` | BLOC | PERFORMANCE | Blocks per set (block points / sets played), whole match | Block action (series: secondary block efficiency) |
-| `setQuality` | PASSE | PERFORMANCE | (✓ + 0.5 × O) / eligible setting actions × 100 | Eligible setting action |
-| `attackOnSets` | ATTAQUE SUR PASSES | PERFORMANCE | Attack efficiency of the attacks that follow this setter's sets | Attack on the setter's sets |
 | `receptionStability` | RÉGULARITÉ | PERFORMANCE | 1 − SD of the window reception grades / SDmax | Reception |
-| `attackInvolvement` | IMPLICATION | WORKLOAD | Share: player attempts / team attacks, while on court | Team attack while on court |
-| `defensiveInvolvement` | SOLLICITATION | WORKLOAD | Player coded contacts / team coded contacts (receptions + defensive actions), while on court | Coded team contact while on court |
 | `setDistribution` | DISTRIBUTION | PROFILE | Share of eligible sets by target role and player | Eligible setting action |
+
+The other indicators of the catalogue (`attackEfficiency`, `receptionQuality`, `defenceQuality`, `serveEffectiveness`, `blockImpact`, `setQuality`, `attackOnSets`, `attackInvolvement`, `defensiveInvolvement`) are built in the player model (`VolleyPlayer`, UI-PLAYER-CARD 4.14, DOM-STATS, DOM-THRESHOLDS) and drawn by the Duel and the Analysis; their formulas are not repeated here.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-COMPARE-15` | Each indicator returns, per player: `rawValue`, `normalizedValue`, `sampleSize`, `confidenceState`, `position` (`ABOVE`, `IN_RANGE`, `BELOW`), `trend`, `series[]` and `reference`. | Data contract (6.2) |
-| `UI-COACH-COMPARE-16` | `attackEfficiency` = (✓ − ✕) / (✓ + O + ✕) × 100 over the period, so that it is comparable with the references of DOM-THRESHOLDS-05. « Bloqué » (an attack followed by a block point of A) is shown in the detail panel; the formula of UI-COACH-OPP-06 (kills − errors − blocked) / attempts, which the earlier draft used, counts blocked attacks as negative. | DOM-THRESHOLDS-01; UI-COACH-OPP-03; open point 5 |
-| `UI-COACH-COMPARE-17` | `receptionQuality` = perfect reception %, with the grade rules of DOM-THRESHOLDS-03; the earlier draft formula (✓ + 0.5 × O) / receptions is not used. | DOM-THRESHOLDS-03 |
-| `UI-COACH-COMPARE-18` | `defenceQuality` = controlled defence % = ✓ / (✓ + O + ✕) × 100; a « continue » (O) is not controlled. The earlier draft formula (✓ + 0.5 × O) is not used. | DOM-THRESHOLDS-04 |
-| `UI-COACH-COMPARE-19` | `serveEffectiveness` = (aces − serve errors) / serves × 100; it has no rule in DOM-THRESHOLDS (reference: `-58`). | DOM-STATS-05 (counts); product decision; decision D3 |
-| `UI-COACH-COMPARE-20` | `blockImpact` = blocks per set over the whole match, whatever the period (the column title carries « Sur le match » when the period is not « MATCH »); each block point counts 1. Its sparkline and trend are the secondary block efficiency (✓ − ✕) / block actions over the latest 10 block actions, as the block curve of PLAYER FOCUS. The block opportunities of the earlier draft are not recorded by the capture, so no value rests on them. | DOM-THRESHOLDS-02, -13; UI-COACH-LIVE-13 |
-| `UI-COACH-COMPARE-21` | `setQuality` = (✓ + 0.5 × O) / eligible setting actions × 100; the weight 0.5 is a constant of the configuration file, not editable by the user. | Product decision; decision D3 |
-| `UI-COACH-COMPARE-22` | `attackOnSets` = the `attackEfficiency` formula over the attacks of our team that follow this setter's set in the same rally. The value is the result of the set, the hitter and the block together. | Product decision |
 | `UI-COACH-COMPARE-23` | `receptionStability` = 1 − SD / SDmax, where SD is the standard deviation of the reception grades of the window (grades of DOM-THRESHOLDS-03, 0–3) and SDmax = 1.5, the largest deviation on that scale; the earlier draft scale ✓ = 2, O = 1, ✕ = 0 with SDmax = 1.0 gives the same value. | DOM-THRESHOLDS-03; product decision |
-| `UI-COACH-COMPARE-24` | `attackInvolvement` is the Share of UI-COACH-OPP: attempts of the player ÷ team attacks, both counted only in the rallies where the player is on court at the start; its window is the latest 10 team attacks. | UI-COACH-OPP §3, -07 |
-| `UI-COACH-COMPARE-25` | `defensiveInvolvement` = player coded contacts ÷ team coded contacts (coded receptions and coded defensive actions) in the rallies where the player is on court; its window is the latest 20 coded team contacts. | Product decision |
 | `UI-COACH-COMPARE-26` | `setDistribution` is the share of the player's eligible setting actions by target (role of the hitter who attacks next in the rally, and the player), with the sample of each segment. | Product decision |
 | `UI-COACH-COMPARE-27` | The opponent-targeting context of reception and serve stays in the detail panel, not in the bar. | Product decision |
 
@@ -254,8 +214,6 @@ A tap on a bar opens a detail panel (`-66`). The fields per position:
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-COMPARE-38` | Reception volume bias: an OH targeted more often has more opportunities to fail, so the reception bar carries the sample state of `-54` and the detail panel always shows the reception count and the share of team receptions next to the quality. | Product decision |
-| `UI-COACH-COMPARE-39` | Reception is excluded for an OPP (an opposite rarely takes part in the reception system), without option. | Product decision; REQ1 (the earlier option « Inclure la réception pour les pointus » is on hold, 4.12) |
-| `UI-COACH-COMPARE-40` | A player is compared at his roster position for the whole match (event-level position is not recorded); « Données agrégées sur plusieurs postes » is not shown as built and stays reserved for a document that records a role per event. | DOM-THRESHOLDS §5 |
 
 ### 4.7 Setter: « DISTRIBUTION » strip and context
 
@@ -291,50 +249,20 @@ DISTRIBUTION                                   OH1      OH2      MB       OPP   
 
 ### 4.10 Rolling windows, sample thresholds and trend
 
-| Indicator | Window unit | Window | Min history for trend (window + look-back 5) | Source |
-|---|---|---:|---:|---|
-| `attackEfficiency` | Attack attempt | 10 | 15 | UI-COACH-OPP-07 |
-| `receptionQuality` | Reception | 10 | 15 | Product decision |
-| `defenceQuality` | Coded defensive action | 10 | 15 | Product decision |
-| `serveEffectiveness` | Serve | 10 | 15 | Product decision |
-| `blockImpact` | Block action (secondary block efficiency) | 10 | 15 | UI-COACH-LIVE-13 |
-| `setQuality` | Eligible setting action | 10 | 15 | Product decision |
-| `attackOnSets` | Attack on the setter's sets | 10 | 15 | Product decision |
-| `receptionStability` | Reception | 10 | 15 | Product decision |
-| `attackInvolvement` | Team attack while the player is on court | 10 | 15 | UI-COACH-OPP-07 (earlier draft: 20 and 25, open point 6) |
-| `defensiveInvolvement` | Coded team contact while the player is on court | 20 | 25 | Product decision |
-
-| Indicator family | INSUFFICIENT | LOW_SAMPLE | NORMAL | Source |
-|---|---:|---:|---:|---|
-| Attack, Attack on sets | 0–4 attempts | 5–9 | 10+ | DOM-THRESHOLDS-10 |
-| Reception, Stability | 0–4 receptions | 5–9 | 10+ | DOM-THRESHOLDS-10 |
-| Defence | 0–4 coded actions | 5–9 | 10+ | DOM-THRESHOLDS-10 |
-| Block | 0–1 set | 2 sets | 3+ sets | DOM-THRESHOLDS-10 |
-| Serve | 0–2 serves | 3–9 | 10+ | Product decision (open point 9) |
-| Set quality | 0–4 sets | 5–19 | 20+ | Product decision |
-| Involvement, Solicitation | 0–9 contacts | 10–19 | 20+ | Product decision |
-| Distribution strip | 0–9 sets | 10–19 | 20+ | Product decision |
-
-| State | Bar | Sparkline | Tag |
-|---|---|---|---|
-| `NORMAL` | Solid | Solid | — |
-| `LOW_SAMPLE` | Reduced opacity and dashed outline | Dashed early segment | « Échantillon faible » |
-| `INSUFFICIENT` | Dotted placeholder at the baseline | No line | « Données insuffisantes » (tooltip) |
+Windows, sample states and the trend of the built indicators are those of the player model (UI-PLAYER-CARD-14 and 4.14,
+DOM-THRESHOLDS-10, DOM-STATS-13). The two indicators of this page: `receptionStability` has a window of 10 receptions and
+the sample states of the reception (0–4 insufficient, 5–9 low, 10+ normal); `setDistribution` is drawn at full
+opacity from 20 eligible sets, reduced from 10 to 19, a placeholder below 10 (`-43`). The normalised-variation trend
+rule of version 1.1 (`-55`) is retired.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-COMPARE-53` | Windows are per player and per indicator, in actions of that indicator (table above), never the last rallies of the team, which would compare players with unequal opportunities. | UI-COACH-OPP §3; product decision |
-| `UI-COACH-COMPARE-54` | The confidence state of a value follows the sample table above (DOM-THRESHOLDS-10 for attack, reception, defence and block; the product values for the others); the thresholds are constants of the configuration file. | DOM-THRESHOLDS-10, -12 |
-| `UI-COACH-COMPARE-55` | The trend is the model's: last 5 actions against the 5 before, ±10 points (UI-PLAYER-CARD-14, DOM-STATS-13); this page computes no other. Version 1.1 compared normalised values with ±5; retired in 1.2 (product owner, 2026-12-07). For `WORKLOAD` the words are « Plus sollicité », « Stable », « Moins sollicité ». Below the minimum history the trend is « – » with « Insuffisant ». | Product decision of 2026-12-07; decision D4 reworded |
-| `UI-COACH-COMPARE-56` | The visual treatment of the confidence states is the table above; a `LOW_SAMPLE` or `INSUFFICIENT` state is always visible on the bar. | Product decision; DOM-THRESHOLDS-10 |
-| `UI-COACH-COMPARE-57` | The arrow always agrees with the drawn sparkline. | Product decision |
 
 ### 4.11 Reference and normalisation
 
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-COMPARE-58` | The reference of a `PERFORMANCE` indicator is resolved in this order: (1) the rule of the player's position in the preset « NAIA MEN — DEFAULT »: the green-from limit is the reference (drawn at 60), the orange-from limit the lower bound of the tolerance band; (2) for an indicator with no rule in the preset (`serveEffectiveness`, `setQuality`, `attackOnSets`, `receptionStability`), the team reference « Moyenne équipe »: the mean of the players of the position over the period, when at least two players have a sample; (3) otherwise no reference: no dashed line, the caption « Repère indisponible » and no position predicate. The numbers of the preset are not copied here. | DOM-THRESHOLDS-05 to -08, -12; decisions D3, D5 |
-| `UI-COACH-COMPARE-59` | The bar height is the normalised value: floor → 0, reference → 60, ceiling → 100, linear between, clamped to 0–100, never from the minimum and maximum of the players on screen. The floor and ceiling of each indicator are constants of the configuration file next to the preset. The position class is `ABOVE` from the reference, `BELOW` under the lower bound of the band, `IN_RANGE` between; the reception error override of DOM-THRESHOLDS-09 lowers the class of `receptionQuality` one step and its warning shows in the detail panel. | DOM-THRESHOLDS-09, -12; open points 1, 2 |
 | `UI-COACH-COMPARE-60` | The band of a `WORKLOAD` column is derived from the team's own average share for the position over the period and labelled « Moyenne équipe » in the detail panel; its half-width is a constant of the configuration file. | Product decision; REQ1; open point 2 |
 | `UI-COACH-COMPARE-61` | The detail panel of a value shows the raw value, the sample, the reference, the reference source (preset or « Moyenne équipe »), the delta to the reference, the confidence and the trend. | Product decision |
 
@@ -422,10 +350,8 @@ repère, attaque au-dessus du repère, peu sollicité`); OPP `attaque`, `bloc`, 
 | `UI-COACH-COMPARE-68` | On a live match, a validated event updates only the affected indicator within 250 ms; the bar order and the colours never change. A correction or a deletion recomputes the windows, trends, badges and « Lecture rapide ». | Product decision; open point 7 |
 | `UI-COACH-COMPARE-69` | When the document says its feed is `STALE` or `OFFLINE` (`live.state`), a non-blocking indicator in the header gives the time of the last update. | SYS-JSON-13 |
 | `UI-COACH-COMPARE-70` | The page reads the match through `VolleyStatsAdapter.toCoachData`: Capture v1 and unified v2.1 documents only. An indicator whose required event is absent from the document shows « Indisponible avec la source de données actuelle »; a Capture v1 export without intermediate contacts shows the block sparkline as NA with « Contacts intermédiaires absents de cet export Capture v1 ». No value is ever estimated. | SYS-JSON-01, UI-COACH-LIVE-11 |
-| `UI-COACH-COMPARE-71` | Every value comes from the match events through one model function, recomputed on each render. For the same player and period, `attackEfficiency`, `receptionQuality`, `defenceQuality` and `blockImpact` equal the values of PLAYER FOCUS (`VolleyCoachParts.performance`) and `attackInvolvement` equals the Share of « Part & efficacité » (`VolleyAttackShare`). When the capture keeps almost no attack « en jeu », the attack column carries the note of UI-COACH-OPP-28. | UI-COACH-OPP-17, -28; DOM-THRESHOLDS §7 |
 | `UI-COACH-COMPARE-72` | The visual rules of the column types are the table of 7.2. | Product decision |
 | `UI-COACH-COMPARE-73` | The page uses the Coach View variables and the four themes Nuit, Carbone, Clair and Intense (SYS-DESIGN-09, -10): the identity colours and the neutral slate have a variant per theme that meets WCAG AA (SYS-DESIGN-03). Controls are at least 44 px, text at least 13 px, no horizontal scroll on iPad in portrait and landscape, and reduced motion removes animations. | SYS-DESIGN-03, -04, -05, -06, -09, -10; UI-COACH-OPP-21 |
-| `UI-COACH-COMPARE-74` | A module that implements this spec names it in its header comment: `Spec: docs/specs/UI-COACH-COMPARE.md`. | README, code headers |
 | `UI-COACH-COMPARE-75` | During a timeout the coach identifies, for the selected position, who leads each performance indicator, who is under the reference, who is moving, and whether a value rests on enough volume, in about 2–3 seconds, with the raw numbers one tap away. | Product decision (usability target) |
 | `UI-COACH-COMPARE-76` | Every text of the page comes from the dictionaries under the prefix `coachCompare.*`, French by default with an English translation; product names and statistic codes follow SYS-I18N-08. | SYS-I18N-01, -03, -04, -08 |
 | `UI-COACH-COMPARE-77` | Each bar has a text label giving the player, the indicator, the value, the position class and the sample state; each sparkline and each strip segment has a text summary; chips, bars, sparklines and column headers are focusable and react to Enter and Space. | SYS-DESIGN-08, WCAG 2.2 1.4.1; UI-COACH-OPP §8 |
@@ -676,26 +602,21 @@ Nothing is implemented: every test below is **planned** (`tests/coach/test_posit
 | Requirement | Verified by |
 |---|---|
 | `UI-COACH-COMPARE-01`, `-03` | Planned: `tests/coach/test_position_compare.py::test_entry_from_players_and_position_selector` |
-| `UI-COACH-COMPARE-02`, `-04` | Planned: `tests/coach/test_position_compare.py::test_page_shell_title_period_and_no_demo_data` |
-| `UI-COACH-COMPARE-05`, `-06`, `-07` | Planned: `tests/coach/test_position_compare.py::test_chips_identity_colours_and_fixed_order` (fixture 1, order stable after a live event) |
-| `UI-COACH-COMPARE-08`, `-12`, `-56`, `-57` | Planned: `tests/coach/test_position_compare.py::test_performance_columns_best_badge_reference_and_sparkline` (four columns aligned, shared baseline, dashed reference at 60 %, arrow agrees with the sparkline); `tests/unit/position-compare.test.js` « trend rule and minimum history » |
+| `UI-COACH-COMPARE-02` | Planned: `tests/coach/test_position_compare.py::test_page_shell_title_period_and_no_demo_data` |
+| `UI-COACH-COMPARE-07` | Planned: `tests/coach/test_position_compare.py::test_chips_identity_colours_and_fixed_order` (fixture 1, order stable after a live event) |
+| `UI-COACH-COMPARE-08`, `-12` | Planned: `tests/coach/test_position_compare.py::test_performance_columns_best_badge_reference_and_sparkline` (four columns aligned, shared baseline, dashed reference at 60 %, arrow agrees with the sparkline); `tests/unit/position-compare.test.js` « trend rule and minimum history » |
 | `UI-COACH-COMPARE-09` | Planned: `tests/coach/test_position_compare.py::test_no_status_colours_and_no_overall_score`; manual: review the page in the four themes |
 | `UI-COACH-COMPARE-10` | Planned: `tests/coach/test_position_compare.py::test_no_configuration_control_and_removed_options` |
 | `UI-COACH-COMPARE-11` | Planned: `tests/unit/position-compare.test.js` « missing data is NA, never zero »; `tests/coach/test_position_compare.py::test_low_sample_and_insufficient_states` (fixture 7) |
 | `UI-COACH-COMPARE-13`, `-48` | Planned: `tests/coach/test_position_compare.py::test_workload_column_has_volume_tag_band_and_no_badge` |
 | `UI-COACH-COMPARE-14`, `-41` to `-44`, `-67` | Planned: `tests/coach/test_position_compare.py::test_setter_distribution_strip_is_neutral_and_descriptive` (fixture 4) |
-| `UI-COACH-COMPARE-15` | Planned: `tests/unit/position-compare.test.js` « every indicator returns its value, normalised value, sample, state, class, trend, series and reference » |
-| `UI-COACH-COMPARE-16` to `-18`, `-71` | Planned: `tests/unit/position-compare.test.js` « attack, reception and defence equal the values of PLAYER FOCUS »; `tests/coach/test_position_compare.py::test_values_equal_player_focus_and_attack_share` |
-| `UI-COACH-COMPARE-19`, `-21`, `-22`, `-26` | Planned: `tests/unit/position-compare.test.js` « serve, set quality, attack on sets and distribution » (fixtures 4, 5) |
-| `UI-COACH-COMPARE-20`, `-52` | Planned: `tests/unit/position-compare.test.js` « block per set over the whole match and block efficiency series » |
+| `UI-COACH-COMPARE-26` | Planned: `tests/unit/position-compare.test.js` « serve, set quality, attack on sets and distribution » (fixtures 4, 5) |
+| `UI-COACH-COMPARE-52` | Planned: `tests/unit/position-compare.test.js` « block per set over the whole match and block efficiency series » |
 | `UI-COACH-COMPARE-23`, `-46`, `-47`, `-49` | Planned: `tests/unit/position-compare.test.js` « stability and the quality-adjusted rule » (fixture 6) |
-| `UI-COACH-COMPARE-24`, `-25` | Planned: `tests/unit/position-compare.test.js` « involvement and solicitation shares while on court » |
-| `UI-COACH-COMPARE-27`, `-33` to `-39`, `-61` | Planned: `tests/coach/test_position_compare.py::test_position_columns_and_detail_panels` |
+| `UI-COACH-COMPARE-27`, `-33` to `-38`, `-61` | Planned: `tests/coach/test_position_compare.py::test_position_columns_and_detail_panels` |
 | `UI-COACH-COMPARE-28` to `-32` | Planned: `tests/coach/test_position_compare.py::test_position_columns_and_detail_panels` (fixtures 1, 2, 3, 4, 6) |
-| `UI-COACH-COMPARE-40` | Planned: `tests/unit/position-compare.test.js` « a player is compared at his roster position » (fixture 10) |
 | `UI-COACH-COMPARE-45`, `-50`, `-51`, `-64`, `-65` | Planned: `tests/unit/position-compare.test.js` « Lecture rapide selection, grouping, combined predicate and wording » (fixture 3) |
-| `UI-COACH-COMPARE-53` to `-55` | Planned: `tests/unit/position-compare.test.js` « windows per player and indicator, confidence states and trend » (fixture 8) |
-| `UI-COACH-COMPARE-58` to `-60` | Planned: `tests/unit/position-compare.test.js` « reference resolution: preset, team average, none » and « normalisation: floor, reference 60, ceiling » |
+| `UI-COACH-COMPARE-58`, `-60` | Planned: `tests/unit/position-compare.test.js` « reference resolution: preset, team average, none » and « normalisation: floor, reference 60, ceiling » |
 | `UI-COACH-COMPARE-62`, `-63` | Planned: `tests/coach/test_position_compare.py::test_single_player_and_two_player_modes` (fixture 5) |
 | `UI-COACH-COMPARE-66` | Planned: `tests/coach/test_position_compare.py::test_interactions_and_detail_panels` |
 | `UI-COACH-COMPARE-68` | Planned: `tests/coach/test_position_compare.py::test_live_update_and_corrections` (fixture 11, update within 250 ms, order and colours unchanged) |
@@ -703,7 +624,6 @@ Nothing is implemented: every test below is **planned** (`tests/coach/test_posit
 | `UI-COACH-COMPARE-70` | Planned: `tests/unit/position-compare.test.js` « a document without the required event shows the unavailable text and no estimate » (fixture 9: no block opportunity, Capture v1 without intermediate contacts) |
 | `UI-COACH-COMPARE-72` | Planned: `tests/coach/test_position_compare.py::test_visual_rules_per_column_type` |
 | `UI-COACH-COMPARE-73` | Planned: `tests/coach/test_position_compare.py::test_no_horizontal_scroll_and_touch_targets_on_ipad`; `tests/unit/themes.test.js` (contrast pairs of the identity colours); manual: review in Nuit, Carbone, Clair and Intense on the iPad |
-| `UI-COACH-COMPARE-74` | Manual: the header comment of each module of the page names this spec |
 | `UI-COACH-COMPARE-75` | Manual: timed test with a coach at a timeout on a match in progress (target 2–3 seconds to answer the four questions of `-75`) |
 | `UI-COACH-COMPARE-76` | `tests/unit/i18n.test.js` « both dictionaries have the same keys, no empty text and the same placeholders » (once the keys exist); manual: compare the French strings of section 8 |
 | `UI-COACH-COMPARE-77` | Planned: `tests/coach/test_position_compare.py::test_accessible_names_and_keyboard` |
@@ -729,3 +649,5 @@ Nothing is implemented: every test below is **planned** (`tests/coach/test_posit
 | 1.0 | — | *Position Quick Comparison (Opposite reference implementation) v1.0* and *Position Comparison — Functional and UX Specification v1.0*, not in the repository (2.1). |
 | 1.1 | 2026-12-04 | First version on the spec template, from `VolleyLive_Position_comparison_specific_indicators_spec.md.md` (version 1.1, indicators per position): numbered requirements `-01` to `-77`; aligned on DOM-THRESHOLDS (formulas, references, sample thresholds), DOM-STATS and UI-COACH-OPP (involvement); catalogue swap and staff-entered content put on hold (REQ1, 4.12); image `player_comparison.jpg` renamed `UI-COACH-COMPARE.jpg`; contradictions listed in 2.3 and in the decisions of section 5. |
 | 1.2 | 2026-12-07 | Reconciled with the implemented player model and sheet: one catalogue implemented by `VolleyPlayer`, one trend (`-55` reworded: DOM-STATS-13 / UI-PLAYER-CARD-14); the Duel is the sheet in two columns (UI-COACH-DUEL 2.0). |
+| 1.3 | 2026-12-08 | Lightened: requirements covered by the Duel, the Analysis and the player model removed (list at the top); renamed `-NEXT`. |
+| — | 2026-12-08 | Superseded (decision D2): not built; the three ideas worth keeping moved to `TO_DO/UI-COACH-DUEL-NEXT.md`; moved to `docs/archive/superseded-specs/UI-COACH-COMPARE.md`. |

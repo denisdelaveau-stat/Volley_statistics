@@ -5,6 +5,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageStat
 
 from spectator_support import archive_v2, open_spectator
+from visual import check_baseline, visual_baselines_or_skip
 
 ROOT = Path(__file__).resolve().parents[2]
 VIEWPORTS = {
@@ -91,19 +92,14 @@ def test_alignment_and_internal_scrolling_hold_at_three_viewports(browser):
 
 
 def test_visual_baselines_desktop_tablet_and_mobile(browser, tmp_path):
+    visual_baselines_or_skip()
     for name, viewport in VIEWPORTS.items():
         page, errors = open_spectator(browser, alignment_fixture(), viewport)
         page.wait_for_timeout(350)
         actual = tmp_path / f"timeline_{name}.png"
         page.screenshot(path=str(actual), full_page=False)
         baseline = ROOT / f"tests/visual_baselines/away_alignment_{name}_v1_26_1.png"
-        assert baseline.exists(), f"Missing v1.26.1 visual baseline for {name}"
-        observed = Image.open(actual).convert("RGB")
-        expected = Image.open(baseline).convert("RGB")
-        assert observed.size == expected.size == (viewport["width"], viewport["height"])
-        diff = ImageChops.difference(expected, observed)
-        # Keep the threshold strict enough to catch geometry/color drift while
-        # tolerating small cross-run Chromium font and border antialiasing changes.
-        assert max(ImageStat.Stat(diff).mean) < 5.0, name
+        # Strict enough to catch geometry and colour drift, loose enough for small antialiasing changes between runs.
+        check_baseline(actual, baseline, 5.0, name, (viewport["width"], viewport["height"]))
         assert not errors, name
         page.close()

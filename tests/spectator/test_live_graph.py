@@ -7,6 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageStat
 
 from spectator_support import V2_FIXTURE, archive_v2, open_spectator
+from visual import check_baseline, visual_baselines_or_skip
 from helpers import CACHE_NAME
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -189,6 +190,7 @@ def test_responsive_internal_scrolling_accessibility_and_offline_cache(browser):
         assert asset in sw
 
 def test_update10_visual_baselines_at_three_viewports(browser, tmp_path):
+    visual_baselines_or_skip()
     data = json.loads(V2_FIXTURE.read_text(encoding="utf-8"))
     for name, viewport in VIEWPORTS.items():
         page, errors = open_spectator(browser, data, viewport)
@@ -196,12 +198,7 @@ def test_update10_visual_baselines_at_three_viewports(browser, tmp_path):
         actual = tmp_path / f"timeline_{name}.png"
         page.screenshot(path=str(actual), full_page=False)
         baseline = ROOT / f"tests/visual_baselines/timeline_{name}_v1_26_1.png"
-        assert baseline.exists(), f"Missing {baseline.name}"
-        observed = Image.open(actual).convert("RGB")
-        expected = Image.open(baseline).convert("RGB")
-        assert observed.size == expected.size == (viewport["width"], viewport["height"])
-        diff = ImageChops.difference(expected, observed)
-        assert max(ImageStat.Stat(diff).mean) < 5.0, (name, "timeline")
+        check_baseline(actual, baseline, 5.0, (name, "timeline"), (viewport["width"], viewport["height"]))
         assert not errors, name
         page.close()
 

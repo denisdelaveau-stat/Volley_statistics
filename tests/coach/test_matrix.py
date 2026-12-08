@@ -3,9 +3,11 @@ for what the player did; order and visible rallies as on the spectator GRAPH; pl
 import json
 
 from helpers import APP_URI, ROOT
+from capture_v1 import capture_v1
 
-V1 = json.loads((ROOT / "tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json").read_text(encoding="utf-8"))
-LIVE_EVENTS = V1["events"][:-6]  # set 2 still being played (40 rallies), set 1 complete
+V1 = capture_v1()
+LIVE_EVENTS = V1["events"][:-6]  # set 3 still being played (41 of 47 rallies), sets 1 and 2 complete
+NOW = 41  # the latest rally of the set in progress
 
 
 def open_matrix(browser, viewport=None, events=LIVE_EVENTS, window="10"):
@@ -44,7 +46,7 @@ def test_matrix_tab_card_default_window_and_cell_rules(browser):
     assert page.locator(".coach-title").inner_text() == "Rallye Matrix."
     assert page.locator('[data-home-open="matrix"]').count() == 0  # the page, not the home screen
     # Default: current set, the 10 most recent rallies, oldest on the left; the rotation of each rally above it.
-    assert rally_numbers(page) == list(range(31, 41))
+    assert rally_numbers(page) == list(range(NOW - 9, NOW + 1))
     rotations = page.locator(".mx-rally em").all_inner_texts()
     expected = page.evaluate("() => window.VolleyCoachParts.matrixModel().visible.map(v => v.rally.rotationLabel)")
     assert rotations == expected and all(r in ("P1", "P2", "P3", "P4", "P5", "P6") for r in rotations)
@@ -53,7 +55,7 @@ def test_matrix_tab_card_default_window_and_cell_rules(browser):
     roster = len(V1["match"]["team"]["roster"])
     rows = page.locator(".mx-table tbody tr").count()
     assert rows == page.evaluate("() => window.VolleyCoachParts.matrixModel().allRows.length")
-    assert rows == roster - 1, (rows, roster)
+    assert rows == 8 and rows < roster, (rows, roster)  # the 8 who were on court in set 3 (the libero included)
     states = page.locator(".mx-table tbody .mx-cell").evaluate_all("c => c.map(x => x.className.split(' ')[1])")
     assert len(states) == rows * 10
     assert set(states) <= {"s-point", "s-fault", "s-touch", "s-idle", "s-off"}
@@ -96,7 +98,7 @@ def test_matrix_tab_card_default_window_and_cell_rules(browser):
         numbers = sorted(n for _, txt in column for n in txt.split("·") if txt)
         assert numbers == ([str(i) for i in range(1, min(3, model[col]) + 1)] if model[col] > 1 else [])
     assert page.locator(".mx-name").count() == 0
-    assert page.locator(".mx-table .s-point").first.get_attribute("title").startswith("Rallye 35 : Point marqué · Ligne ")
+    assert page.locator(".mx-table .s-point").first.get_attribute("title").startswith("Rallye 32 : Point marqué · Ligne ")
     assert page.locator(".mx-legend li").count() == 8  # five states, front row, back row, order
     # The whole legend fits one line in iPad landscape.
     tops = page.locator(".mx-legend > li").evaluate_all("l => l.map(x => Math.round(x.getBoundingClientRect().top + x.offsetHeight / 2))")
@@ -108,13 +110,13 @@ def test_matrix_tab_card_default_window_and_cell_rules(browser):
 def test_order_window_and_set_controls(browser):
     page, errors = open_matrix(browser)
     page.locator('[data-matrix-order="newestFirst"]').click()
-    assert rally_numbers(page) == list(range(40, 30, -1))
+    assert rally_numbers(page) == list(range(NOW, NOW - 10, -1))
     page.locator("[data-matrix-window]").select_option("5")
     page.wait_for_timeout(100)
-    assert rally_numbers(page) == [40, 39, 38, 37, 36]
+    assert rally_numbers(page) == [NOW, NOW - 1, NOW - 2, NOW - 3, NOW - 4]
     page.locator("[data-matrix-window]").select_option("all")
     page.wait_for_timeout(100)
-    assert rally_numbers(page) == list(range(40, 0, -1))
+    assert rally_numbers(page) == list(range(NOW, 0, -1))
     page.locator('[data-matrix-order="oldestFirst"]').click()
     page.locator('[data-matrix-set="1"]').click()
     page.wait_for_timeout(100)

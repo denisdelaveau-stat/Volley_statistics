@@ -405,3 +405,43 @@
 .duel-hb {
   color: #b092ff;
 }
+
+.duel-presence {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+.duel-presence-out {
+  color: var(--danger, #c0392b);
+}
+
+.duel-dist {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.duel-dist ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.duel-dist li {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+.duel-dist li i {
+  display: block;
+  height: 10px;
+  background: currentColor;
+  opacity: 0.35;
+  border-radius: 3px;
+}
+.duel-dist-players {
+  font-size: 12px;
+  opacity: 0.75;
+}

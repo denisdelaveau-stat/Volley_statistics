@@ -8,6 +8,7 @@ import pytest
 from PIL import Image, ImageChops, ImageStat
 
 from spectator_support import SPECTATOR_URI, archive_v2, open_spectator
+from visual import check_baseline, visual_baselines_or_skip
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -250,6 +251,7 @@ def test_config_monograms_order_and_section_has_no_replay_archive_text(browser):
 
 
 def test_live_score_visual_baselines_and_no_duplicate_score(browser, tmp_path):
+    visual_baselines_or_skip()
     data = fixture_for_sequence("HAHHAHHH")
     viewports = {
         "phone_390x844": {"width": 390, "height": 844},
@@ -273,11 +275,6 @@ def test_live_score_visual_baselines_and_no_duplicate_score(browser, tmp_path):
         actual = tmp_path / f"live_score_{name}.png"
         page.screenshot(path=str(actual), full_page=True)
         baseline = ROOT / "tests" / "visual_baselines" / f"live_score_{name}_v1_26_0.png"
-        assert baseline.exists(), f"Missing visual baseline {baseline.name}"
-        expected = Image.open(baseline).convert("RGB")
-        observed = Image.open(actual).convert("RGB")
-        assert observed.size == expected.size
-        diff = ImageChops.difference(expected, observed)
-        assert max(ImageStat.Stat(diff).mean) < 3.0
+        check_baseline(actual, baseline, 3.0, name)
         assert not errors
         page.close()

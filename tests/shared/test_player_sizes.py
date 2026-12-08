@@ -6,7 +6,7 @@ import json
 
 from helpers import APP_URI, ROOT
 
-V2_FIXTURE = json.loads((ROOT / "statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json").read_text(encoding="utf-8"))
+V2_FIXTURE = json.loads((ROOT / "statistics/data/match_record_reference.json").read_text(encoding="utf-8"))
 IPADS = {
     "ipad_landscape": {"width": 1180, "height": 820},
     "ipad_portrait": {"width": 820, "height": 1180},

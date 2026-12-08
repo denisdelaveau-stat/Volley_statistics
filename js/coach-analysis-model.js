@@ -1,6 +1,6 @@
 /* VolleyLive Coach View — Analysis « Joueurs × Actions »: the cells of the players × actions table, their normalised
    values, confidence, trend, and the best level of each action.
-   Spec: TO_DO/UI-COACH-ANALYSIS.md (4.4, 6.2 to 6.6).
+   Spec: docs/specs/UI-COACH-ANALYSIS.md (4.3, 6.1 to 6.3).
 
    Pure module: no DOM, no storage. Every indicator comes from the player model (js/shared-player-model.js,
    `VolleyPlayer.stats(...).metrics`), this module defines no formula of its own (-19); it only places a value on the
@@ -8,7 +8,7 @@
 
      VolleyAnalysis.ACTIONS                      the six actions, in the fixed display order (-18)
      VolleyAnalysis.normalise(raw, [green, orange], uncapped)  -> nv
-     VolleyAnalysis.analyse(source, scope, numbers) -> { players: [{ number, name, role, status, momentum, cells }], best }
+     VolleyAnalysis.analyse(source, scope, numbers, teamNumbers) -> { players: [{ number, name, role, status, momentum, cells }], best }
          cells[actionId] = { actionId, metricId, participates, value, nv, rank, confidence, n, trend, curve }
          best[actionId]  = { numbers: [...], low: bool } for an action with at least two eligible players (6.6)
    Unit tests: tests/unit/analysis-model.test.js. */
@@ -133,7 +133,26 @@
     };
   }
 
-  function analyse(source, scope, numbers) {
+  // Team value of an action (-28): the indicator of the players of the team who take part in it, weighted by their
+  // sample (the indicators are linear in the counts, so the weighted mean is the value of the pooled team).
+  function teamValue(source, scope, teamNumbers, action) {
+    var V = root.VolleyPlayer,
+      sum = 0,
+      weight = 0,
+      sample = null;
+    (teamNumbers || []).forEach(function (n) {
+      var id = V.identity(source, n),
+        c = cell(action, V.stats(source, n, scope).metrics, id.roleKey);
+      if (!c.participates || c.value == null || !(c.n > 0)) return;
+      sample = sample || c;
+      sum += c.value * c.n;
+      weight += c.n;
+    });
+    if (!sample) return null;
+    return { metricId: action.metricId, signed: sample.signed, unit: sample.unit, value: sum / weight, n: weight };
+  }
+
+  function analyse(source, scope, numbers, teamNumbers) {
     var V = root.VolleyPlayer,
       R = root.VolleyRoster,
       players = numbers.map(function (n) {
@@ -154,8 +173,11 @@
           cells: cells,
         };
       }),
-      best = {};
+      best = {},
+      team = {};
     ACTIONS.forEach(function (a) {
+      var tv = teamValue(source, scope, teamNumbers, a);
+      if (tv) team[a.id] = tv;
       var b = bestOf(
         players.map(function (p) {
           return p.cells[a.id];
@@ -163,7 +185,7 @@
       );
       if (b) best[a.id] = b;
     });
-    return { players: players, best: best };
+    return { players: players, best: best, team: team };
   }
 
   root.VolleyAnalysis = {

@@ -55,13 +55,14 @@ test('summary counts won sets and declares the match winner', () => {
   assert.equal(won.current.set, 2);
 });
 
-test('reference capture: set 1 25-22 for team A, set 2 21-25 for team B', () => {
-  const raw = fixture('tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json');
+test('reference capture: 25-16, 25-14 and 25-22 for team A', () => {
+  const raw = fixture('capture-v1');
   const summary = S.summary(raw.match, raw.events);
   assert.deepEqual(plain(summary.sets.map((s) => [s.a, s.b, s.winner])), [
+    [25, 16, 'team1'],
+    [25, 14, 'team1'],
     [25, 22, 'team1'],
-    [21, 25, 'team2'],
   ]);
-  assert.equal(summary.wonA, 1);
-  assert.equal(summary.wonB, 1);
+  assert.equal(summary.wonA, 3);
+  assert.equal(summary.wonB, 0);
 });

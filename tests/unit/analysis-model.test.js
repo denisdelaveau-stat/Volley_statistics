@@ -1,4 +1,4 @@
-// Analysis model (js/coach-analysis-model.js, spec TO_DO/UI-COACH-ANALYSIS.md 4.4 and 6.2 to 6.6): the normalisation with
+// Analysis model (js/coach-analysis-model.js, spec docs/specs/UI-COACH-ANALYSIS.md 4.4 and 6.2 to 6.6): the normalisation with
 // the staff reference at 60, participation, confidence, and the best level of each action.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -42,7 +42,7 @@ test('serve and set use their proposed limits, the others the preset by position
 });
 
 test('cells and best level on a real match: participation, confidence and the 6.6 rules', () => {
-  const data = S.toCoachData(fixture('statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json'));
+  const data = S.toCoachData(fixture('statistics/data/match_record_reference.json'));
   const roster = data.match.team.roster;
   const hitters = roster.filter((p) => ['oh', 'opp'].includes(String(p.position).toLowerCase()));
   const numbers = (hitters.length >= 2 ? hitters : roster).slice(0, 3).map((p) => p.number);
@@ -95,4 +95,19 @@ test('best level: ties within 3 points, pool of normal samples first, none under
   );
   // Two values above the ceiling are still separated by the uncapped rank.
   assert.deepEqual(Array.from(A.bestOf([mk(1, 130, 'NORMAL'), mk(2, 110, 'NORMAL')]).numbers), [1]);
+});
+
+test('team value of an action: the sample-weighted indicator of the team players who take part in it (-28)', () => {
+  const data = S.toCoachData(fixture('statistics/data/match_record_reference.json'));
+  const all = data.match.team.roster.map((p) => p.number);
+  const out = A.analyse(data, { kind: 'match' }, all.slice(0, 2), all);
+  assert.ok(out.team.a && Number.isFinite(out.team.a.value), 'the team has an attack value');
+  const alone = A.analyse(data, { kind: 'match' }, all.slice(0, 2), []);
+  assert.deepEqual(Object.keys(alone.team), [], 'without team players there is no team value');
+  // The weighted mean stays between the lowest and the highest player value.
+  const values = A.analyse(data, { kind: 'match' }, all)
+    .players.map((p) => p.cells.a)
+    .filter((c) => c.participates && c.value != null && c.n > 0)
+    .map((c) => c.value);
+  assert.ok(out.team.a.value >= Math.min(...values) - 1e-9 && out.team.a.value <= Math.max(...values) + 1e-9);
 });

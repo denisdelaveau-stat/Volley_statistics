@@ -24,6 +24,7 @@
     selected: null,
     filter: 'all',
     mode: 'library',
+    origin: 'insights',
     pendingImport: null,
     pendingFileName: '',
     report: null,
@@ -687,14 +688,17 @@
     screen.hidden = false;
     screen.scrollTop = 0;
   }
-  function openLibrary(mode) {
+  // origin: the screen the library goes back to, « home » for the card « VOIR MATCHS » of the home (role SPECTATOR),
+  // otherwise « insights » (the cards of « ANALYSE & CONSULTATION »).
+  function openLibrary(mode, origin) {
     state.mode = mode || 'library';
+    state.origin = origin === 'home' ? 'home' : 'insights';
     // « VOIR MATCHS » (role SPECTATOR): the library offers the Spectator view only, and goes back to the home.
     ['spectator', 'coach', 'reports'].forEach(function (name) {
       $('matchLibraryScreen').classList.toggle('library-mode-' + name, state.mode === name);
     });
     var backLabel = $('matchLibraryBack').querySelector('span');
-    if (backLabel) backLabel.textContent = t(state.mode === 'spectator' ? 'nav.home' : 'nav.insightsShort');
+    if (backLabel) backLabel.textContent = t(state.origin === 'home' ? 'nav.home' : 'nav.insightsShort');
     load();
     displayScreen($('matchLibraryScreen'));
     renderLibrary();
@@ -1117,11 +1121,11 @@
     });
     document.querySelectorAll('[data-library-mode]').forEach(function (button) {
       button.addEventListener('click', function () {
-        openLibrary(button.dataset.libraryMode);
+        openLibrary(button.dataset.libraryMode, button.closest('#insightsScreen') ? 'insights' : 'home');
       });
     });
     $('matchLibraryBack').addEventListener('click', function () {
-      if (state.mode === 'spectator') {
+      if (state.origin === 'home') {
         displayScreen($('homeScreen'));
         $('homeWatch').focus();
         return;

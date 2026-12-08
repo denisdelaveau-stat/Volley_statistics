@@ -69,6 +69,8 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-COACH-INSIGHTS](UI-COACH-INSIGHTS.md) | Coach View: Live Coach Intelligence « Alertes » | Current |
 | [UI-COACH-ROTATIONS](UI-COACH-ROTATIONS.md) | Coach View: rotations | Current |
 | [UI-COACH-ROSTER](UI-COACH-ROSTER.md) | Coach View: « Équipe », the squad with momentum | Current |
+| [UI-COACH-DUEL](UI-COACH-DUEL.md) | Coach View: « Duel de poste », the player sheet in two columns | Current |
+| [UI-COACH-ANALYSIS](UI-COACH-ANALYSIS.md) | Coach View: « Analyse · Joueurs × Actions » (bars, radar, trend, comparison) | Current |
 | [UI-COACH-LIVE](UI-COACH-LIVE.md) | Coach View: Live court and PLAYER FOCUS | Current |
 | [UI-COACH-SET-SUMMARY](UI-COACH-SET-SUMMARY.md) | Coach View: « Synthèse » (end of set and timeouts) | Current |
 | [UI-COACH-MATRIX](UI-COACH-MATRIX.md) | Coach View: « Rallye Matrix » (players × rallies) | Current |
@@ -90,15 +92,11 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | [SYS-SUMMARY](../../TO_DO/SYS-SUMMARY.md) | Match Summary JSON |
 | [UI-REPORTS-GENERATION-NEXT](../../TO_DO/UI-REPORTS-GENERATION-NEXT.md) | Match report generation: dedicated PDF, bookmarks, fonts, worker, log |
 | [UI-REPORTS-SEASON](../../TO_DO/UI-REPORTS-SEASON.md) | Consolidated season report |
-| [UI-COACH-GRID](../../TO_DO/UI-COACH-GRID.md) | Coach View: square-module grid and reusable cards (iPad) |
-| [UI-COACH-DUEL](../../TO_DO/UI-COACH-DUEL.md) | Coach View: « Duel de poste », two-player head-to-head screen |
-| [UI-COACH-COMPARE](../../TO_DO/UI-COACH-COMPARE.md) | Coach View: position quick comparison and position-specific indicators |
-| [UI-COACH-ROSTER](../../TO_DO/UI-COACH-ROSTER.md) | Coach View: roster screen and player cards with momentum |
-| [UI-COACH-ANALYSIS](../../TO_DO/UI-COACH-ANALYSIS.md) | Coach View: « Analyse · Joueurs × Actions » (needs a decision against REQ2) |
+| [UI-COACH-DUEL-NEXT](../../TO_DO/UI-COACH-DUEL-NEXT.md) | Coach View: « Duel de poste », what is not built yet (transitions and reduced motion, stale-feed indicator, rest of the position fields, timed trial) |
+| [UI-COACH-ANALYSIS-NEXT](../../TO_DO/UI-COACH-ANALYSIS-NEXT.md) | Coach View: « Analyse · Joueurs × Actions », what is not built yet (transitions and reduced motion, unavailable player, stale-feed indicator, frozen baseline) |
 | [UI-SPECTATOR-FOLLOW](../../TO_DO/UI-SPECTATOR-FOLLOW.md) | Spectator View: follow a player, player detail, highlights and alerts |
 | [UI-SPECTATOR-VIDEO](../../TO_DO/UI-SPECTATOR-VIDEO.md) | Spectator View: optional Twitch live video |
 | [UI-SPECTATOR-NOW](../../TO_DO/UI-SPECTATOR-NOW.md) | Spectator View: « What Matters Now » contextual insight |
-| [Coach View review plan](../../TO_DO/COACH_VIEW_REVIEW_PLAN.md) | Page-by-page review of the Coach View: duplicates, layout, validation |
 
 ## 3. Glossary
 
@@ -129,6 +127,9 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | `VolleyLive_Match_Library_Specification.md` | UI-LIBRARY, UI-REPORTS |
 | `VolleyLive_Coach_View_Specification.md`, `Volley_Live_Live_Statistics_UI_Specification_v1.1.md` | UI-COACH, UI-COACH-ROTATIONS, UI-COACH-ROSTER, UI-COACH-LIVE |
 | `UI-COACH-PLAYERS.md` (« Joueurs ») | UI-COACH-ROSTER (« Équipe »): the page « Joueurs » is replaced by « Équipe » (2026-12-07) |
+| `UI-COACH-GRID.md` (square-module grid) | Abandoned (2026-12-08): nothing built, the Coach View stays fixed (REQ1, REQ2); the 44 pt touch size is SYS-DESIGN-04, the square card is UI-COACH-ROSTER |
+| `UI-COACH-COMPARE.md` (position comparison page) | Abandoned (2026-12-08): not built; the Duel (UI-COACH-DUEL) and the Analysis (UI-COACH-ANALYSIS) cover its use; the indicator catalogue is UI-PLAYER-CARD 4.14; setter distribution, libero stability and the volume guard of the middle blockers are in `TO_DO/UI-COACH-DUEL-NEXT.md` |
+| `UI-COACH-ANALYSIS` saved views, options pane, player picker | Abandoned (2026-12-08, REQ1): `docs/archive/superseded-specs/UI-COACH-ANALYSIS-views-and-options.md` |
 | `VolleyLive_Mobile_Coach_View_OPP_Rotation_Spec_EN.md` | UI-COACH-OPP |
 | `VolleyLive_End_of_Set_Summary_Spec.md`, `Timeout_Card.md` | UI-COACH-SET-SUMMARY |
 | `coach_view_visual_home_screen_spec.md` | UI-COACH-HOME |

@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from helpers import APP_URI, ROOT
 
-FIXTURE = ROOT / "statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json"
+FIXTURE = ROOT / "statistics/data/match_record_reference.json"
 
 def _clear(page):
     page.evaluate("localStorage.clear(); sessionStorage.clear()")

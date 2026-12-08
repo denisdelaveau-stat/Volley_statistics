@@ -6,12 +6,13 @@ import json
 from pathlib import Path
 
 from helpers import APP_URI, base_match
+from capture_v1 import capture_v1
 
 UI_LANGUAGE = "en"  # assertions below use the English interface
 
 ROOT = Path(__file__).resolve().parents[2]
-V2_FIXTURE = json.loads((ROOT / "statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json").read_text(encoding="utf-8"))
-V1_REFERENCE = json.loads((ROOT / "tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json").read_text(encoding="utf-8"))
+V2_FIXTURE = json.loads((ROOT / "statistics/data/match_record_reference.json").read_text(encoding="utf-8"))
+V1_REFERENCE = capture_v1()
 
 
 def _open_with_raw(browser, raw, viewport=None):
@@ -184,16 +185,16 @@ def test_v2_fixture_derived_pos_good_trend_last_five_and_curves(browser):
     fixture = copy.deepcopy(V2_FIXTURE)
     fixture["match"]["currentSetNumber"] = 1
     page, errors = _open_with_raw(browser, fixture)
-    page.locator('[data-live-player="15"]').click()
+    page.locator('[data-live-player="12"]').click()
 
-    # #15 is an outside hitter: K1 = attack, reception, defence (UI-PLAYER-CARD-106).
+    # #12 (R4, set 1: 9 attacks) is an outside hitter: K1 = attack, reception, defence (UI-PLAYER-CARD-106).
     reception = page.locator(".focus-reception")
     defense = page.locator(".focus-defense")
     attack = page.locator(".focus-attack")
     assert page.locator(".pc-tile-k1").count() == 3
     # REQ6: reception headline is the NAIA perfect reception % (counted, not derived).
     assert reception.locator(".pc-value").inner_text() == "0 %"
-    assert reception.locator(".pc-counts").inner_text().startswith("perfect 0 / ")
+    assert reception.locator(".pc-counts").inner_text().startswith("perfect 0 / 3")
     # DOM-THRESHOLDS: controlled defence ✓ / total; this player's 7 digs are all O (kept alive) → 0 %.
     assert defense.locator(".pc-value").inner_text() == "0 %"
     assert "O 7" in defense.locator(".pc-counts").inner_text()
@@ -202,7 +203,7 @@ def test_v2_fixture_derived_pos_good_trend_last_five_and_curves(browser):
 
     last_five = attack.locator(".focus-last-five span")
     assert last_five.count() == 5
-    assert last_five.all_inner_texts() == ["−", "✓", "−", "✓", "−"]
+    assert last_five.all_inner_texts() == ["−", "✓", "−", "−", "✓"]
     assert page.locator("svg.focus-curve").count() == 3
     assert page.locator("svg.focus-curve path.area").count() == 3
     assert page.locator("svg.focus-curve circle.last").count() == 3
@@ -215,7 +216,7 @@ def test_player_focus_continue_colour_by_skill(browser):
     fixture = copy.deepcopy(V2_FIXTURE)
     fixture["match"]["currentSetNumber"] = 1
     page, errors = _open_with_raw(browser, fixture)
-    page.locator('[data-live-player="15"]').click()
+    page.locator('[data-live-player="12"]').click()
     colour = "e => getComputedStyle(e).color"
     for theme, blue in (("night", "rgb(59, 130, 246)"), ("carbon", "rgb(59, 130, 246)"), ("light", "rgb(31, 95, 196)"), ("intense", "rgb(31, 95, 196)")):
         page.evaluate("t => { window.VolleyTheme.set(t); window.VolleyCoach.render(); }", theme)
@@ -240,7 +241,7 @@ def test_player_card_status_colours_and_sample(browser):
     fixture = copy.deepcopy(V2_FIXTURE)
     fixture["match"]["currentSetNumber"] = 1
     page, errors = _open_with_raw(browser, fixture)
-    page.locator('[data-live-player="15"]').click()  # OH, attack 17 % on 12 attacks: below 17.5 → Difficulté
+    page.locator('[data-live-player="6"]').click()  # R4 #06, set 1: attack 0 % on 4 attempts (1 kill, 1 error) → Difficulté
     card = page.locator(".focus-player-card")
     # Compact number and name; the name always on one line.
     name = page.locator(".focus-player-card > b").evaluate(
@@ -252,17 +253,17 @@ def test_player_card_status_colours_and_sample(browser):
     # Role chip before the number; no zone, no status pill, an alert without percentage.
     assert page.locator(".focus-status").count() == 0 and "Zone" not in card.inner_text()
     ident = card.locator(".focus-card-id").evaluate("e => [...e.children].map(c => c.className + ':' + c.textContent)")
-    assert ident[0].startswith("live-role") and ident[1] == ":#15", ident
+    assert ident[0].startswith("live-role") and ident[1] == ":#06", ident
     assert card.locator(".focus-alert").inner_text().strip().endswith("Attack efficiency")
     to_rgb = "c => { const s = document.createElement('span'); s.style.color = c; document.body.appendChild(s); const v = getComputedStyle(s).color; s.remove(); return v; }"
     layer = page.locator(".focus-alert").evaluate("e => [getComputedStyle(e, '::before').backgroundColor, getComputedStyle(e, '::before').opacity]")
     assert layer[0] == page.evaluate(to_rgb, red) and 0 < float(layer[1]) < 1, layer
     assert not errors
     page.close()
-    # A player with « Bon » on fewer than 5 actions of his main skill stays grey: Louca #14 on the reference match,
-    # 3 attacks, all kills.
+    # A player with « Bon » on fewer than 5 actions of his main skill stays grey: #08 (R4, entered in set 3) on the reference match,
+    # 2 attacks, all kills.
     page, errors = _open_with_raw(browser, V1_REFERENCE)
-    page.locator('[data-live-player="14"]').click()
+    page.locator('[data-live-player="8"]').click()
     assert "status-neutral" in page.locator(".focus-player-card").get_attribute("class")
     assert not errors
     page.close()
@@ -335,11 +336,15 @@ def test_naia_men_thresholds_by_position(browser):
     assert (round(s["value"], 1), s["status"]) == (54.5, "good")
     assert _perf(page, "defense", "mb", ["point"] * 4 + ["continue"] * 6)["status"] == "good"  # 40 %
     assert _perf(page, "defense", "libero", ["point"] * 11 + ["continue"] * 9)["status"] == "watch"  # 55 %
-    # Blocks per set over the match (2 sets): MB #2 has 2 blocks → 1.00 → green, « low sample » at 2 sets.
+    # Blocks per set over the match (3 sets): OPP #9 has 3 blocks → 1.00 → green (opposite: green from 0.65); MB #10 has
+    # 2 blocks → 0.67 → orange (middle: green from 0.9); R4 #08 played two sets only → « low sample ».
     block = "n => window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, n, {kind: 'match'}).metrics.blockImpact"
-    b2 = page.evaluate(block, 2)
-    assert (b2["blocks"], b2["sets"], round(b2["value"], 2), b2["status"], b2["sample"]) == (2, 2, 1.0, "good", "low")
-    assert page.evaluate(block, 8)["evaluated"] is False
+    b9 = page.evaluate(block, 9)
+    assert (b9["blocks"], b9["sets"], round(b9["value"], 2), b9["status"], b9["sample"]) == (3, 3, 1.0, "good", "standard")
+    b10 = page.evaluate(block, 10)
+    assert (b10["blocks"], b10["sets"], round(b10["value"], 2), b10["status"]) == (2, 3, 0.67, "watch")
+    assert page.evaluate(block, 8)["sample"] == "low"
+    assert page.evaluate(block, 1)["evaluated"] is False  # the libero does not block
     assert not errors
     page.close()
 
@@ -350,7 +355,7 @@ def test_player_focus_panels_show_value_colour_counts_curve_and_trend(browser):
     fixture = copy.deepcopy(V2_FIXTURE)
     fixture["match"]["currentSetNumber"] = 1
     page, errors = _open_with_raw(browser, fixture)
-    page.locator('[data-live-player="15"]').click()
+    page.locator('[data-live-player="12"]').click()
     ids = {"attack": "attackEfficiency", "block": "blockImpact", "reception": "receptionQuality", "defense": "defenceQuality"}
     for skill, metric in ids.items():
         tile = page.locator(f".focus-{skill}")
@@ -359,7 +364,7 @@ def test_player_focus_panels_show_value_colour_counts_curve_and_trend(browser):
         assert "focus-perf" in cls
         assert tile.locator(".pc-counts").count() == 1
         model = page.evaluate(
-            "m => window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 15, {kind: 'set', set: 1}).metrics[m]", metric
+            "m => window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 12, {kind: 'set', set: 1}).metrics[m]", metric
         )
         tone = [c for c in cls.split() if c.startswith("tone-")]
         assert (tone[0][5:] if tone else "neutral") == model["status"], (skill, cls, model["status"])

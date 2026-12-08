@@ -7,12 +7,13 @@ import json
 from pathlib import Path
 
 from helpers import APP_URI
+from capture_v1 import capture_v1
 
 UI_LANGUAGE = "en"
 
 ROOT = Path(__file__).resolve().parents[2]
-V2_FIXTURE = json.loads((ROOT / "statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json").read_text(encoding="utf-8"))
-V1_REFERENCE = json.loads((ROOT / "tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json").read_text(encoding="utf-8"))
+V2_FIXTURE = json.loads((ROOT / "statistics/data/match_record_reference.json").read_text(encoding="utf-8"))
+V1_REFERENCE = capture_v1()
 
 
 def _open(browser, raw, viewport=None):
@@ -120,9 +121,9 @@ def test_a_skill_not_offered_for_the_position_is_na_in_k3(browser):
     """UI-PLAYER-CARD-103: an indicator the position does not offer is not in K1 / K2; with actions of that skill it
     is in K3 (N/A in grey, or coloured when DOM-THRESHOLDS still evaluates it)."""
     raw = copy.deepcopy(V1_REFERENCE)
-    # The libero #8 attacks once (attack has no rule for a libero: N/A) and the middle blocker #2 receives once
+    # The libero #01 attacks once (attack has no rule for a libero: N/A) and the middle blocker #10 receives once
     # (evaluated with the setter benchmark, DOM-THRESHOLDS).
-    for number, action in ((8, "attack"), (2, "reception")):
+    for number, action in ((1, "attack"), (10, "reception")):
         extra = dict(raw["events"][0])
         extra.update({"id": f"extra-{number}", "player": number, "action": action, "result": "continue", "winningTeam": None})
         raw["events"].insert(0, extra)
@@ -135,7 +136,7 @@ def test_a_skill_not_offered_for_the_position_is_na_in_k3(browser):
               .map(id => ({id, evaluated: s.metrics[id].evaluated}))}; }).filter(x => x.extra.length); }"""
     )
     found = {(p["number"], e["id"], e["evaluated"]) for p in data for e in p["extra"]}
-    assert (8, "attackEfficiency", False) in found and (2, "receptionQuality", True) in found, found
+    assert (1, "attackEfficiency", False) in found and (10, "receptionQuality", True) in found, found
     for player in data:
         page.evaluate("n => { const C = window.VolleyCoachParts.C; C.player = n; window.VolleyCoach.open('player-focus'); }", player["number"])
         page.locator('[data-sheet-scope="match"]').click()
@@ -257,11 +258,11 @@ def test_tabs_follow_the_position_and_the_entry_point(browser):
 
 
 def test_attack_tab_values_rotations_and_panels(browser):
-    """UI-PLAYER-CARD-151 to -158 with the values of the former « Part & efficacité » page (UI-COACH-OPP): #11 on the
+    """UI-PLAYER-CARD-151 to -158 with the values of the former « Part & efficacité » page (UI-COACH-OPP): #09 (opposite) on the
     reference match, the rows labelled « Efficacité nette », the partial capture note, the two panels « not available »
     (decision D11), and no figure of the tiers repeated (no share / efficiency cards)."""
     page, errors = _open(browser, V1_REFERENCE, {"width": 1180, "height": 820})
-    _open_sheet(page, 11, "attack", "match")
+    _open_sheet(page, 9, "attack", "match")
     panel = page.locator("#sheetTabPanel")
     # The fixture records only decisive attacks: the note of UI-COACH-OPP-28 stays at the top of the tab.
     assert panel.locator(".at-coverage").count() == 1
@@ -269,7 +270,7 @@ def test_attack_tab_values_rotations_and_panels(browser):
     # « Impact par rotation » (-161): each rotation in the band of its net efficiency on the OPP limits (30 / 20):
     # green, yellow, orange, red below 0 %; no band under 3 attempts.
     bands = page.evaluate(
-        """() => { const s = window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 11, {kind: 'match'});
+        """() => { const s = window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 9, {kind: 'match'});
           return s.perRotation.map(x => x.small || x.efficiency == null ? 'none'
             : window.VolleyPlayer.efficiencyBand('opp', x.efficiency * 100)); }"""
     )
@@ -278,12 +279,13 @@ def test_attack_tab_values_rotations_and_panels(browser):
     assert " ".join(panel.locator(".at-band-legend").inner_text().split()).startswith("≥ 30 %")
     rows = panel.locator(".at-rot")
     assert [rows.nth(i).locator(".at-rot-name").inner_text() for i in range(6)] == ["P1", "P2", "P3", "P4", "P5", "P6"]
-    assert rows.nth(0).locator(".at-rot-value.share").inner_text() == "75 %"
-    assert rows.nth(0).locator(".at-rot-value.eff").inner_text() == "+33 %"
+    assert rows.nth(0).locator(".at-rot-value.share").inner_text() == "45 %"
+    assert rows.nth(0).locator(".at-rot-value.eff").inner_text() == "+100 %"
     assert panel.locator(".at-rot.live").count() == 1
     assert panel.locator(".at-rot.small").count() >= 1
     page.locator('[data-sheet-rot="1"]').click()
-    assert "6" in page.locator(".at-rot-detail").inner_text() and "8" in page.locator(".at-rot-detail").inner_text()
+    detail = page.locator(".at-rot-detail").inner_text()
+    assert "5 attempts of 11 team attacks" in detail and "5 kills" in detail, detail
     # « Après réception / transition » and « Par set » with the period MATCH.
     assert page.locator("#sheetTabPanel .at-split").count() == 2
     assert "NET EFF." in page.locator("#sheetTabPanel .at-split thead").first.inner_text()
@@ -292,10 +294,10 @@ def test_attack_tab_values_rotations_and_panels(browser):
     # where he scores (default), where he attacks in error, where he attacks without finishing the point.
     zones = page.locator("#sheetTabPanel .pc-zones")
     assert "Zone inferred from the rotation" in zones.inner_text()
-    model = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 11, {kind: 'match'})")["zones"]
+    model = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 9, {kind: 'match'})")["zones"]
     attempts = {z: model["z" + str(z)]["attempts"] for z in range(1, 7)}
     assert attempts[3] == attempts[5] == attempts[6] == 0
-    total = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 11, {kind: 'match'}).attack.attempts")
+    total = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 9, {kind: 'match'}).attack.attempts")
     assert sum(attempts.values()) + model["unknown"] == total
     # Each zone holds all its information (product owner, 2026-12-06): one bar of three segments, green points, blue
     # in play, red faults (errors and blocked), each as wide as its count written inside; no view buttons.
@@ -318,7 +320,7 @@ def test_attack_tab_values_rotations_and_panels(browser):
     assert "0 att." not in page.locator("#sheetTabPanel .pc-zones").inner_text()
     # « Attaque sous pression » (-154, product rule of 2026-12-06): side-out attacks grouped by the result of the
     # reception before them, Point = good, Continue or Erreur = difficult; a group without attack shows nothing.
-    pressure = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 11, {kind: 'match'}).pressure")
+    pressure = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 9, {kind: 'match'}).pressure")
     panel = page.locator("#sheetTabPanel .pc-pressure")
     assert panel.locator(".pc-unavailable").count() == 0
     for key in ("good", "difficult"):
@@ -341,9 +343,9 @@ def test_attack_tab_values_rotations_and_panels(browser):
         else:
             assert row.locator(".pc-pressure-bar").count() == 0 and "n =" not in row.inner_text()
     # A middle blocker: no zone rule for his position.
-    _open_sheet(page, 2, "attack", "match")
+    _open_sheet(page, 10, "attack", "match")
     assert "not available for this position" in page.locator("#sheetTabPanel .pc-zones").inner_text()
-    _open_sheet(page, 11, "attack", "match")
+    _open_sheet(page, 9, "attack", "match")
     # No list of the 5 latest attacks (product owner, 2026-12-06).
     assert page.locator("#sheetTabPanel .at-tokens, #sheetTabPanel .at-last").count() == 0
     assert page.locator("#sheetTabPanel .at-kpi, #sheetTabPanel .at-chart").count() == 0
@@ -361,13 +363,13 @@ def test_impact_tab_chart_overlay_cells_and_cursor(browser):
     6 px, an end shape), his Rallye Matrix row on the same columns, a legend of the states present, a cursor moved by
     ‹ ›, the range input and a tap, and a detail line; « MATCH » stacks one chart per set."""
     page, errors = _open(browser, _fixture())
-    page.locator('[data-live-player="15"]').click()
+    page.locator('[data-live-player="12"]').click()
     panel = page.locator("#sheetTabPanel")
     assert panel.locator("h3").first.inner_text() == "When he makes the difference"
     rallies = page.evaluate("window.VolleyCoachParts.C.data.rallies.filter(r => r.set === 1).length")
     assert panel.locator("svg.sg-chart").count() == 1
     assert panel.locator(".sg-cells rect").count() == rallies
-    states = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 15, {kind: 'set', set: 1}).rallies.map(r => r.state)")
+    states = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 12, {kind: 'set', set: 1}).rallies.map(r => r.state)")
     cells = panel.locator(".sg-cells rect").evaluate_all("x => x.map(e => e.getAttribute('class').split(' ')[1].slice(2))")
     assert cells == states
     assert panel.locator(".sg-run").count() > 0
@@ -378,7 +380,7 @@ def test_impact_tab_chart_overlay_cells_and_cursor(browser):
     # The curve shows his points, his faults and his attacks without finishing the point (blue), never a mere touch
     # (product owner, 2026-12-06); the matrix row keeps the states of the Rallye Matrix. Two legends.
     impact = page.evaluate(
-        "window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 15, {kind: 'set', set: 1}).rallies.map(r => r.impact)"
+        "window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 12, {kind: 'set', set: 1}).rallies.map(r => r.impact)"
     )
     runs = panel.locator(".sg-run").evaluate_all(
         "x => x.map(g => [g.getAttribute('class').split(' ')[1].slice(2), +g.dataset.runStart, +g.dataset.runEnd])"
@@ -412,16 +414,16 @@ def test_impact_tab_chart_overlay_cells_and_cursor(browser):
 
 def test_match_tab_sets_substitutions_and_actions(browser):
     page, errors = _open(browser, V1_REFERENCE)
-    _open_sheet(page, 11, "match")
+    _open_sheet(page, 9, "match")
     panel = page.locator("#sheetTabPanel")
-    model = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 11, {kind: 'match'})")
+    model = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 9, {kind: 'match'})")
     rows = panel.locator(".sheet-match-sets tbody tr")
     played = [x for x in model["perSet"] if x["actions"]]
     assert rows.count() == len(played)
     for i, x in enumerate(played):
         assert rows.nth(i).locator("td").all_inner_texts() == [str(x["actions"]), str(x["points"]), str(x["errors"])]
     assert played
-    assert "Out, replaced by #6 · set 2" in panel.locator(".sheet-match-subs").inner_text()
+    assert "Out, replaced by #16 · set 2" in panel.locator(".sheet-match-subs").inner_text()
     # No list of the player's actions (product owner, 2026-12-06).
     assert panel.locator(".sheet-match-actions").count() == 0
     assert errors == []
@@ -433,16 +435,16 @@ def test_export_the_sheet_holds_this_player_only(browser):
     alone; a custom selection of the tiers is written on it."""
     page, errors = _open(browser, V1_REFERENCE)
     page.evaluate("localStorage.setItem('volleyLive.playerTiers.v1', JSON.stringify({version: 1, tiers: {OPP: {receptionQuality: 'K2'}}}))")
-    _open_sheet(page, 11)
+    _open_sheet(page, 9)
     button = page.locator("[data-sheet-export]")
     assert button.evaluate("e => e.getBoundingClientRect().height") >= 44
     button.click()
     out = page.evaluate("window.VolleyCoachParts.lastSheetExport")
-    assert out["name"].startswith("VolleyLive_Player_") and "_11_" in out["name"]
+    assert out["name"].startswith("VolleyLive_Player_") and "_9_" in out["name"]
     names = page.evaluate("window.VolleyCoachParts.teamPlayers(window.VolleyCoachParts.C.data.match).map(p => [String(p.number), p.name])")
     assert "Custom selection of indicators" in out["html"]
     for number, name in names:
-        if number != "11" and name and len(name) > 3:
+        if number != "9" and name and len(name) > 3:
             assert name not in out["html"], name
     # Default tiers: no note.
     _open_sheet(page, 15)

@@ -27,6 +27,8 @@ const DYNAMIC_PREFIXES = [
   'player.attack.pressure.',
   'coach.analysis.action',
   'coach.analysis.level',
+  'coach.analysis.cmp.level',
+  'coach.duel.detail.sample.',
   'coach.analysis.display.',
   'coach.analysis.legend.',
 ];

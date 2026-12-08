@@ -152,8 +152,8 @@
   "k1": {
    "cls": "pc-tile pc-tile-k1 focus-attack status-neutral curve-neutral",
    "size": [
-    277,
-    240
+    420,
+    269
    ],
    "look": [
     "rgb(245, 249, 255)",
@@ -162,9 +162,9 @@
     "2px"
    ],
    "value": [
-    "rgb(156, 194, 221)",
+    "rgb(138, 152, 166)",
     "rgba(0, 0, 0, 0)",
-    "rgb(156, 194, 221)",
+    "rgb(138, 152, 166)",
     "0px"
    ],
    "status": [
@@ -200,7 +200,7 @@
    ]
   },
   "k3": {
-   "cls": "pc-tile pc-tile-k3 focus-workload status-neutral curve-neutral",
+   "cls": "pc-tile pc-tile-k3 focus-defense status-neutral curve-neutral",
    "size": [
     420,
     44
@@ -212,9 +212,9 @@
     "1px"
    ],
    "value": [
-    "rgb(156, 194, 221)",
+    "rgb(138, 152, 166)",
     "rgba(0, 0, 0, 0)",
-    "rgb(156, 194, 221)",
+    "rgb(138, 152, 166)",
     "0px"
    ],
    "status": [
@@ -270,13 +270,6 @@
     230,
     169,
     "rgb(255, 255, 255)",
-    "rgb(99, 201, 133)"
-   ],
-   [
-    "live-player-card pc-card pc-card-compact status-good",
-    230,
-    169,
-    "rgb(255, 255, 255)",
     "rgb(235, 111, 122)"
    ],
    [
@@ -291,7 +284,21 @@
     230,
     169,
     "rgb(255, 255, 255)",
+    "rgb(99, 201, 133)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    169,
+    "rgb(255, 255, 255)",
     "rgb(154, 165, 177)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-difficulty",
+    230,
+    169,
+    "rgb(255, 255, 255)",
+    "rgb(79, 168, 232)"
    ],
    [
     "live-player-card pc-card pc-card-compact status-good",
@@ -299,13 +306,6 @@
     169,
     "rgb(255, 255, 255)",
     "rgb(235, 111, 122)"
-   ],
-   [
-    "live-player-card pc-card pc-card-compact status-good",
-    230,
-    169,
-    "rgb(255, 255, 255)",
-    "rgb(99, 201, 133)"
    ]
   ]
  },
@@ -462,8 +462,8 @@
   "k1": {
    "cls": "pc-tile pc-tile-k1 focus-attack status-neutral curve-neutral",
    "size": [
-    277,
-    240
+    420,
+    269
    ],
    "look": [
     "rgb(242, 243, 245)",
@@ -556,13 +556,6 @@
     230,
     169,
     "rgb(242, 243, 245)",
-    "rgb(88, 178, 123)"
-   ],
-   [
-    "live-player-card pc-card pc-card-compact status-good",
-    230,
-    169,
-    "rgb(242, 243, 245)",
     "rgb(214, 106, 118)"
    ],
    [
@@ -577,7 +570,21 @@
     230,
     169,
     "rgb(242, 243, 245)",
+    "rgb(88, 178, 123)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    169,
+    "rgb(242, 243, 245)",
     "rgb(140, 147, 156)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-difficulty",
+    230,
+    169,
+    "rgb(242, 243, 245)",
+    "rgb(91, 155, 213)"
    ],
    [
     "live-player-card pc-card pc-card-compact status-good",
@@ -585,13 +592,6 @@
     169,
     "rgb(242, 243, 245)",
     "rgb(214, 106, 118)"
-   ],
-   [
-    "live-player-card pc-card pc-card-compact status-good",
-    230,
-    169,
-    "rgb(242, 243, 245)",
-    "rgb(88, 178, 123)"
    ]
   ]
  },
@@ -748,8 +748,8 @@
   "k1": {
    "cls": "pc-tile pc-tile-k1 focus-attack status-neutral curve-neutral",
    "size": [
-    277,
-    240
+    420,
+    269
    ],
    "look": [
     "rgb(18, 21, 25)",
@@ -796,7 +796,7 @@
    ]
   },
   "k3": {
-   "cls": "pc-tile pc-tile-k3 focus-workload status-neutral curve-neutral",
+   "cls": "pc-tile pc-tile-k3 focus-defense status-neutral curve-neutral",
    "size": [
     420,
     44
@@ -866,13 +866,6 @@
     230,
     169,
     "rgb(18, 21, 25)",
-    "rgb(47, 158, 91)"
-   ],
-   [
-    "live-player-card pc-card pc-card-compact status-good",
-    230,
-    169,
-    "rgb(18, 21, 25)",
     "rgb(210, 75, 91)"
    ],
    [
@@ -887,7 +880,21 @@
     230,
     169,
     "rgb(18, 21, 25)",
+    "rgb(47, 158, 91)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    169,
+    "rgb(18, 21, 25)",
     "rgb(123, 131, 141)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-difficulty",
+    230,
+    169,
+    "rgb(18, 21, 25)",
+    "rgb(47, 127, 204)"
    ],
    [
     "live-player-card pc-card pc-card-compact status-good",
@@ -895,13 +902,6 @@
     169,
     "rgb(18, 21, 25)",
     "rgb(210, 75, 91)"
-   ],
-   [
-    "live-player-card pc-card pc-card-compact status-good",
-    230,
-    169,
-    "rgb(18, 21, 25)",
-    "rgb(47, 158, 91)"
    ]
   ]
  },
@@ -1058,8 +1058,8 @@
   "k1": {
    "cls": "pc-tile pc-tile-k1 focus-attack status-neutral curve-neutral",
    "size": [
-    277,
-    240
+    420,
+    269
    ],
    "look": [
     "rgb(0, 0, 0)",
@@ -1152,13 +1152,6 @@
     230,
     169,
     "rgb(0, 0, 0)",
-    "rgb(0, 107, 45)"
-   ],
-   [
-    "live-player-card pc-card pc-card-compact status-good",
-    230,
-    169,
-    "rgb(0, 0, 0)",
     "rgb(0, 51, 160)"
    ],
    [
@@ -1173,7 +1166,21 @@
     230,
     169,
     "rgb(0, 0, 0)",
+    "rgb(0, 107, 45)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-good",
+    230,
+    169,
+    "rgb(0, 0, 0)",
     "rgb(224, 107, 0)"
+   ],
+   [
+    "live-player-card pc-card pc-card-compact status-difficulty",
+    230,
+    169,
+    "rgb(0, 0, 0)",
+    "rgb(176, 0, 0)"
    ],
    [
     "live-player-card pc-card pc-card-compact status-good",
@@ -1181,13 +1188,6 @@
     169,
     "rgb(0, 0, 0)",
     "rgb(0, 51, 160)"
-   ],
-   [
-    "live-player-card pc-card pc-card-compact status-good",
-    230,
-    169,
-    "rgb(0, 0, 0)",
-    "rgb(0, 107, 45)"
    ]
   ]
  }

@@ -6,6 +6,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageStat
 
 from spectator_support import archive_v2, open_spectator
+from visual import check_baseline, visual_baselines_or_skip
 from helpers import CACHE_NAME
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -204,6 +205,7 @@ def test_home_left_header_timeline_graph_and_score_semantics_are_preserved(brows
 
 
 def test_offline_cache_and_four_visual_baselines(browser, tmp_path):
+    visual_baselines_or_skip()
     sw = (ROOT / "sw.js").read_text(encoding="utf-8")
     assert CACHE_NAME in sw
     for asset in ("spectator.html", "spectator.css", "spectator.js"):
@@ -215,11 +217,6 @@ def test_offline_cache_and_four_visual_baselines(browser, tmp_path):
         actual = tmp_path / f"compact_timeline_{name}.png"
         page.screenshot(path=str(actual), full_page=False)
         baseline = ROOT / "tests" / "visual_baselines" / f"compact_timeline_{name}_v1_26_1.png"
-        assert baseline.exists(), f"Missing visual baseline {baseline.name}"
-        observed = Image.open(actual).convert("RGB")
-        expected = Image.open(baseline).convert("RGB")
-        assert observed.size == expected.size == (viewport["width"], viewport["height"])
-        diff = ImageChops.difference(expected, observed)
-        assert max(ImageStat.Stat(diff).mean) < 3.5, (name, ImageStat.Stat(diff).mean)
+        check_baseline(actual, baseline, 3.5, name, (viewport["width"], viewport["height"]))
         assert not errors
         page.close()

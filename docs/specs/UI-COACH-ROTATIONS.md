@@ -84,7 +84,7 @@ decision of the product owner.
 | `UI-COACH-ROTATIONS-03` | `tests/coach/test_coach_views.py::test_coach_courts_use_shared_saturated_role_palette`; `tests/unit/set-lineup.test.js` « the engine replays each set from its own line-up; set 1 is unchanged » |
 | `UI-COACH-ROTATIONS-04` | `tests/coach/test_rotations_page.py::test_court_and_five_indicators_share_the_screen_with_status_colours`; `tests/coach/test_coach_consistency.py::test_rotation_side_out_and_break_point_counts_match_their_percentages` |
 | `UI-COACH-ROTATIONS-05`, `-07` | `tests/coach/test_rotations_page.py::test_comparison_modes_keep_the_same_layout_and_bars_diverge_from_zero` |
-| `UI-COACH-ROTATIONS-06` | Manual: open « Rotations »; neither « Meilleure rotation », « À surveiller » nor « Comparer via les joueurs » is on the page |
+| `UI-COACH-ROTATIONS-06` | `tests/coach/test_rotations_page.py::test_no_best_rotation_no_watch_card_and_no_comparison_through_the_players` |
 | `UI-COACH-ROTATIONS-08` | `tests/coach/test_rotations_page.py::test_overview_table_has_one_coloured_row_per_rotation_and_frames_the_selection` |
 | `UI-COACH-ROTATIONS-09` | `tests/coach/test_rotations_page.py::test_overview_table_switches_between_percentages_and_numbers` |
 

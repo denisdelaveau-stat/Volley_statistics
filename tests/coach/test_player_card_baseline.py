@@ -14,7 +14,7 @@ from helpers import APP_URI, ROOT
 
 BASELINE = ROOT / "tests" / "visual_baselines" / "player_card_v1.json"
 THEMES = ("night", "carbon", "light", "intense")
-V2_FIXTURE = json.loads((ROOT / "statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json").read_text(encoding="utf-8"))
+V2_FIXTURE = json.loads((ROOT / "statistics/data/match_record_reference.json").read_text(encoding="utf-8"))
 SNAPSHOT = """() => {
   const css = e => getComputedStyle(e);
   const look = e => e ? [css(e).color, css(e).backgroundColor, css(e).borderTopColor, css(e).borderTopWidth] : null;

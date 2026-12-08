@@ -4,3 +4,6 @@ __pycache__/
 test-results/
 
 node_modules/
+
+# Screenshots of failing visual tests, published by the CI (SYS-QA-14).
+tests/_visual_actual/

@@ -495,6 +495,25 @@
       focusHeading();
     }
   });
+  // Live update shared by the Duel and the Analysis (UI-COACH-DUEL-93, UI-COACH-ANALYSIS-89, decision D4): when the live
+  // match changes (a capture in another tab, or the event « volleylive:data-changed »), the open page is computed again from
+  // the match events. The state (selection, period, display, detail panel) lives in `C`, so it survives; the scroll is kept.
+  var liveTimer = null;
+  function liveUpdate() {
+    if (screen.hidden || (C.view !== 'duel' && C.view !== 'analysis')) return;
+    if (!C.data || C.data.replay || C.data.empty) return;
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(function () {
+      var top = screen.scrollTop;
+      render();
+      screen.scrollTop = top;
+    }, 150);
+  }
+  document.addEventListener('volleylive:data-changed', liveUpdate);
+  window.addEventListener('storage', function (e) {
+    var key = window.VolleyDomain.STORAGE;
+    if (!e.key || e.key === key.captureMatch || e.key === key.captureEvents) liveUpdate();
+  });
   P.render = render;
   window.VolleyCoach = {
     open: openCoach,

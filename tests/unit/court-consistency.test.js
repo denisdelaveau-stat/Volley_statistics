@@ -73,12 +73,12 @@ function compareEngineAndAdapter(raw, label) {
 }
 
 test('rotation engine and adapter give the same players on court at every event', () => {
-  const raw = fixture('tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json');
+  const raw = fixture('capture-v1');
   compareEngineAndAdapter(raw, 'reference capture');
 });
 
 test('they still agree for every starting rotation, middle blockers opposite or adjacent', () => {
-  const raw = fixture('tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json');
+  const raw = fixture('capture-v1');
   let compared = 0;
   for (const rotation of startingRotationVariants(raw)) {
     const variant = JSON.parse(JSON.stringify(raw));
@@ -89,18 +89,20 @@ test('they still agree for every starting rotation, middle blockers opposite or 
 });
 
 test('a middle blocker who replaces the opposite is not replaced by the libero', () => {
-  // In the reference capture, MB 6 comes in for the opposite (11) in set 2: the libero still replaces MB 4.
-  const raw = fixture('tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json');
+  // In the reference match #16 (the substitute opposite) comes in for #09 in set 2. Declared a middle blocker, the
+  // libero must still replace the real middle blockers (#10 and #15), not #16 playing opposite.
+  const raw = fixture('capture-v1');
+  raw.match.team.roster.find((p) => p.number === 16).position = 'mb';
   const set2 = raw.events.filter((e) => (e.set || 1) === 2);
   const t = R.trace(Object.assign({}, raw.match, { currentSet: 2 }), set2, 2);
-  assert.deepEqual([...t.mbs], [4, 2]);
+  assert.deepEqual([...t.mbs], [10, 15]);
   const court = R.onCourt(raw.match, t.rot, t);
-  assert.ok(Object.values(court).includes(6), 'MB 6, playing opposite, stays on court');
+  assert.ok(Object.values(court).includes(16), 'MB 16, playing opposite, stays on court');
 });
 
 test('they agree when set 2 has its own line-up (FIVB 7.3.2), for every setter zone', () => {
   // Set 2 line-up: outside hitters and middle blockers swapped, the setter starting in each zone in turn.
-  const raw = fixture('tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json');
+  const raw = fixture('capture-v1');
   const { VolleyDomain: D } = loadBrowserScripts('js/shared-domain.js');
   const l = raw.match.startingLineup;
   const roles = Object.assign({}, l, { oh1: l.oh2, oh2: l.oh1, mb1: l.mb2, mb2: l.mb1 });
@@ -115,7 +117,7 @@ test('they agree when set 2 has its own line-up (FIVB 7.3.2), for every setter z
 });
 
 test('they agree when the second libero replaces the first one (19.3.2), at every legal break of set 1', () => {
-  const raw = fixture('tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json');
+  const raw = fixture('capture-v1');
   const { VolleySubstitutions: S } = loadBrowserScripts(
     'js/shared-domain.js',
     'js/index-rotation.js',

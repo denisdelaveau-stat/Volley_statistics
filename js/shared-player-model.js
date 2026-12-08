@@ -6,6 +6,7 @@
    map, status limits, performanceThresholds) and, when loaded, the rotation engine (window.VolleyRotation) and the
    attack share model (window.VolleyAttackShare). Unit tests: tests/unit/player-model.test.js.
 
+     VolleyPlayer.distribution(source, number, scope) -> { total, sample, byPlayer[], byRole[] } (setter, -100)
      VolleyPlayer.identity(source, number)        -> { number, name, role, roleKey, zone, presence }
      VolleyPlayer.stats(source, number, scope)    -> figures of the scope (section 6 of the spec), frozen
      VolleyPlayer.defaultTiers(role)              -> { K1, K2, K3, locked }   default table of -106
@@ -278,6 +279,57 @@
       roleKey: key,
       zone: zone,
       presence: presence,
+    });
+  }
+
+  // ------------------------------------------------------------------ setter distribution (UI-COACH-DUEL-100)
+  // Where a setter distributes: his sets that are followed by an attack of our team, counted by the hitter who attacks
+  // next (the player and his role). A set with no attack after it (set error, dump) is not eligible.
+  function distribution(source, number, scope) {
+    source = source || {};
+    scope = scope || { kind: 'set', set: currentSet(source) };
+    var part = inScope(source, scope),
+      byPlayer = {},
+      total = 0;
+    part.rallies.forEach(function (r) {
+      var acts = r.actions || [];
+      acts.forEach(function (e, i) {
+        var next = acts[i + 1];
+        if (!own(e) || e.action !== 'set' || !same(e.player, number)) return;
+        if (!next || !own(next) || next.action !== 'attack') return;
+        byPlayer[next.player] = (byPlayer[next.player] || 0) + 1;
+        total++;
+      });
+    });
+    var rows = Object.keys(byPlayer).map(function (n) {
+        var id = identity(source, n);
+        return {
+          number: n,
+          name: id.name,
+          role: id.role,
+          roleKey: id.roleKey,
+          n: byPlayer[n],
+          share: (byPlayer[n] * 100) / total,
+        };
+      }),
+      roles = {};
+    rows.forEach(function (x) {
+      var k = x.role || '?';
+      roles[k] = roles[k] || { role: x.role, roleKey: x.roleKey, n: 0, share: 0 };
+      roles[k].n += x.n;
+    });
+    var byRole = Object.keys(roles).map(function (k) {
+      roles[k].share = (roles[k].n * 100) / total;
+      return roles[k];
+    });
+    function desc(a, b) {
+      return b.n - a.n || String(a.number || a.role).localeCompare(String(b.number || b.role));
+    }
+    return deepFreeze({
+      total: total,
+      sample: total === 0 ? 'insufficient' : total < 10 ? 'low' : 'standard',
+      byPlayer: rows.sort(desc),
+      byRole: byRole.sort(desc),
     });
   }
 
@@ -1231,6 +1283,7 @@
       return skillEfficiency(source || {}, skill, events || []);
     },
     identity: identity,
+    distribution: distribution,
     stats: stats,
     offered: offered,
     defaultTiers: defaultTiers,

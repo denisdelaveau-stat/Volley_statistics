@@ -100,8 +100,10 @@
         ? ''
         : '<div class="sheet-actions">' +
           periodButtons() +
-          '<button type="button" class="sheet-compare" data-sheet-compare>⇄ ' +
+          '<button type="button" class="sheet-compare" data-sheet-compare title="' +
           esc(t('player.compare')) +
+          '">⇄ ' +
+          esc(t('player.compareShort')) +
           '</button><button type="button" class="sheet-export" data-sheet-export>⇩ ' +
           esc(t('player.export')) +
           '</button></div>') +
@@ -419,7 +421,7 @@
       back();
       return;
     }
-    // « Comparer avec un autre joueur » (UI-COACH-ROSTER-NEXT 1): back to « Équipe » with this player selected and
+    // « Comparer avec un autre joueur » (UI-COACH-ROSTER-19): back to « Équipe » with this player selected and
     // the tab of his position; the coach then taps the second player.
     if (event.target.closest('[data-sheet-compare]')) {
       event.stopImmediatePropagation();

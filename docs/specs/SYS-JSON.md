@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `SYS-JSON` |
 | Status | Current |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | VolleyLive v1.28.0 (document schema 2.1.0) |
-| Last review | 2026-11-29 |
-| Source of truth | `docs/volley-live.match.schema.v2.1.json` (normative JSON Schema), `statistics/adapter.js` (`window.VolleyStatsAdapter`), `statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json` (canonical fixture) |
+| Last review | 2026-12-08 |
+| Source of truth | `docs/volley-live.match.schema.v2.1.json` (normative JSON Schema), `statistics/adapter.js` (`window.VolleyStatsAdapter`), `statistics/data/match_record_reference.json` (the single reference match, SYS-QA-13) |
 | Related specs | SYS-DATA (Capture v1 storage), SYS-SEC (import validation), DOM-LINEUP, DOM-LIBERO, UI-LIBRARY (import), UI-REPORTS (export), UI-COACH, UI-SPECTATOR |
 
 ## 1. Purpose
@@ -124,3 +124,4 @@ Not applicable. Validation messages: `adapter.*` keys (SYS-I18N).
 |---|---|---|
 | 1.0 | 2026-11-27 | First version; replaces `docs/VolleyLive_Unified_JSON_Format_Specification.md` (document version 2.1.0). Corrected to the implementation: the capture writes Capture v1, the in-app validation is listed as built. |
 | 1.1 | 2026-11-29 | Capture v1 documents may carry `timeouts` (UI-COACH-SET-SUMMARY-28). |
+| 1.2 | 2026-12-08 | The canonical fixture is the single reference match `match_record_reference.json` (SYS-QA-13). |

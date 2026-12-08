@@ -70,8 +70,26 @@
     return 'ok';
   }
   // Two players of the same position can start a duel.
+  // A single player can start it too (UI-COACH-DUEL-11): the other slot is filled by default.
+  function defaultMate(all, e) {
+    var same = all
+      .filter(function (x) {
+        return x.position === e.position && x.playerId !== e.playerId;
+      })
+      .sort(function (x, y) {
+        return +x.playerId - +y.playerId;
+      });
+    var wanted = e.status === 'BENCH' ? 'ON_COURT' : 'BENCH';
+    return same.filter(function (x) {
+      return x.status === wanted;
+    })[0];
+  }
   function duelReady(all) {
     var sel = selected();
+    if (sel.length === 1) {
+      var one = entryOf(all, sel[0]);
+      return !!(one && one.status !== 'UNAVAILABLE' && defaultMate(all, one));
+    }
     if (sel.length !== 2) return false;
     var a = entryOf(all, sel[0]),
       b = entryOf(all, sel[1]);
@@ -90,7 +108,7 @@
   // second selected player is on court and the first is not, they swap (the Duel has the player on court on the left).
   function slotIds(all) {
     var sel = selected().slice();
-    if (duelReady(all)) {
+    if (sel.length === 2 && duelReady(all)) {
       var a = entryOf(all, sel[0]),
         b = entryOf(all, sel[1]);
       if (b.status === 'ON_COURT' && a.status !== 'ON_COURT') sel.reverse();
@@ -171,7 +189,7 @@
         return (tab === 'all' || e.position === tab) && (!moves.length || moves.indexOf(e.momentum.state) >= 0);
       });
     // A selected player who becomes unavailable is removed from the selection, with a message of about 3 seconds
-    // (UI-COACH-ROSTER-NEXT 2); the selection of the others is kept.
+    // (UI-COACH-ROSTER-18); the selection of the others is kept.
     var gone = selected().filter(function (id) {
       var x = entryOf(all, id);
       return !x || x.status === 'UNAVAILABLE';
@@ -328,6 +346,14 @@
     var sel = slotIds(all),
       a = entryOf(all, sel[0]),
       b = entryOf(all, sel[1]);
+    if (!b) {
+      // One player alone: he is A, unless he is on the bench (then he takes the right slot, UI-COACH-DUEL-11).
+      var mate = defaultMate(all, a);
+      if (a.status === 'BENCH') {
+        b = a;
+        a = mate;
+      } else b = mate;
+    }
     C.duel = {
       screen: 'DUEL',
       position: a.position,

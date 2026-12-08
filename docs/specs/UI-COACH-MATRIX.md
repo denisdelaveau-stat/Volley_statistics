@@ -94,7 +94,7 @@ and the spectator `spectator.order*`, `spectator.visibleRallies`, `spectator.who
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-12-01 | First version (change request REQ5, `TO_DO/VolleyLive_Change_Requests.md`): plain pastel squares, no symbol, no player name; on court without touching: light grey; not on court: no colour; vivid cell colours with a darker row band. |
+| 1.0 | 2026-12-01 | First version (change request REQ5, `docs/archive/change-requests/VolleyLive_Change_Requests_REQ3-REQ6.md`): plain pastel squares, no symbol, no player name; on court without touching: light grey; not on court: no colour; vivid cell colours with a darker row band. |
 | 1.1 | 2026-12-01 | Validated on the iPad: colour review (`-13`), reference images and the font-independent baseline `tests/visual_baselines/rallye_matrix_v1.json`. |
 | 1.2 | 2026-12-06 | Heading layout of the other Coach View pages: no top bar, compact title (`-01`). |
 | 1.3 | 2026-12-08 | Only the players who played have a row (`-02`); « Chrono » / « Inverse » (`-05`); the player list and the subtitle are removed and every filter is on the title line like « Analyse des rotations » (`-09`). The baseline `rallye_matrix_v1.json` lost the row of the player who did not play. |

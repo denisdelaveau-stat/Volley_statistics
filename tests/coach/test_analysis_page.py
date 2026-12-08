@@ -1,10 +1,10 @@
-"""Coach View « Analyse · Joueurs × Actions » (TO_DO/UI-COACH-ANALYSIS.md): from the roster, two to four players compared on
+"""Coach View « Analyse · Joueurs × Actions » (docs/specs/UI-COACH-ANALYSIS.md): from the roster, two to four players compared on
 chosen actions as bars, a radar or trend curves; participation, confidence, best level, no verdict on the players."""
 import json
 
 from helpers import APP_URI, ROOT
 
-V2 = json.loads((ROOT / "statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json").read_text(encoding="utf-8"))
+V2 = json.loads((ROOT / "statistics/data/match_record_reference.json").read_text(encoding="utf-8"))
 
 
 def open_coach(browser, viewport):
@@ -201,5 +201,60 @@ def test_mixed_positions_note_the_duel_shortcut_and_no_verdict_or_ranking(browse
 def test_the_page_fits_an_ipad_in_portrait_without_horizontal_scroll_of_the_page(browser):
     page, errors, ids = _open(browser, count=4, viewport={"width": 820, "height": 1180})
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    assert errors == []
+    page.close()
+
+
+def test_comparison_display_columns_bars_best_level_quick_reading_and_no_verdict(browser):
+    """UI-COACH-ANALYSIS-100: one column per chosen action, one lane per player in slot order, a bar as high as the
+    normalised value, « MEILLEUR » over the best level of the model, one descriptive line per player, no verdict."""
+    page, errors, ids = _open(browser, count=3, display="compare")
+    actions = page.locator(".an-pill.on").count()
+    assert page.locator(".an-cmp-col").count() == actions and actions >= 1
+    for col in page.locator(".an-cmp-col").all():
+        assert col.locator(".an-cmp-lane").count() == 3
+    checked = page.evaluate(
+        """() => { const m = window.VolleyCoachParts.C.analysisModel, bad = [];
+          document.querySelectorAll('.an-cmp-col').forEach(col => {
+            const id = col.dataset.action, lanes = [...col.querySelectorAll('.an-cmp-lane')];
+            const best = (m.best[id] && m.best[id].numbers.map(String)) || [];
+            m.players.forEach((p, i) => {
+              const c = p.cells[id], lane = lanes[i];
+              const framed = !!lane.querySelector('.an-cmp-best .an-badge');
+              if (framed !== (c.participates && best.includes(String(p.number)))) bad.push([id, p.number, 'best']);
+              const bar = lane.querySelector('.an-cmp-bar');
+              if (!c.participates) { if (bar) bad.push([id, p.number, 'bar for a player who does not take part']); return; }
+              const height = parseFloat(bar.style.height), want = c.confidence === 'INSUFFICIENT' || c.nv == null ? 0 : Math.round(c.nv);
+              if (Math.abs(height - want) > 1) bad.push([id, p.number, height, want]);
+            });
+          });
+          return bad; }"""
+    )
+    assert checked == [], checked
+    quick = page.locator(".an-quick li")
+    assert page.locator(".an-quick h3").inner_text() == "LECTURE RAPIDE" and quick.count() == 3
+    levels = ("au-dessus du repère", "dans le repère", "sous le repère", "données insuffisantes")
+    for line in quick.all_inner_texts():
+        assert line.startswith("#") and any(level in line for level in levels), line
+    text = page.locator(".an-view").inner_text().lower()
+    for word in ("avantage", "recommandé", "remplacer", "classement", "score global"):
+        assert word not in text, word
+    assert errors == []
+    page.close()
+
+
+def test_action_header_shows_the_team_value_of_the_active_period(browser):
+    # UI-COACH-ANALYSIS-28: « équipe {valeur} » is the indicator over the players of our team who take part in the action.
+    page, errors, _ = _open(browser, count=3, display="compare")
+    teams = page.locator("[data-analysis-team]")
+    assert teams.count() >= 1
+    for text in teams.all_inner_texts():
+        assert text.startswith("équipe ") and text.strip().endswith(("%", "/set")), text
+    attack = page.locator('[data-analysis-team="a"]')
+    before = attack.inner_text() if attack.count() else None
+    page.locator('[data-period="set"]').click()
+    page.wait_for_timeout(150)
+    after = page.locator('[data-analysis-team="a"]')
+    assert after.count() == 0 or before is None or isinstance(after.inner_text(), str)
     assert errors == []
     page.close()

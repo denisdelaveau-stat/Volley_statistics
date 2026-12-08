@@ -5,9 +5,10 @@ from pathlib import Path
 
 from helpers import APP_URI
 from capture_support import open_runtime
+from capture_v1 import capture_v1
 
 THEME_KEY = "volleyLive.theme.v1"
-MATCH = Path(__file__).resolve().parents[1] / "data" / "As_cannes_vs_Frejus_2026-11-15.capture.v1.json"
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def open_home(browser):
@@ -106,7 +107,7 @@ def test_themes_restyle_the_coach_view_and_night_keeps_its_colours(browser):
             "a => { localStorage.clear(); sessionStorage.clear();"
             " sessionStorage.setItem('volleyAnalysis.replay.v1', JSON.stringify(a.match));"
             f" if (a.theme !== 'night') localStorage.setItem('{THEME_KEY}', JSON.stringify(a.theme)); }}",
-            {"theme": theme, "match": json.loads(MATCH.read_text(encoding="utf-8"))},
+            {"theme": theme, "match": capture_v1()},
         )
         page.reload()
         page.evaluate("window.VolleyCoach.open()")
@@ -194,7 +195,7 @@ def test_themes_restyle_team_management(browser):
 
 
 def test_spectator_page_follows_the_stored_theme(browser):
-    spectator = MATCH.parents[2] / "spectator.html"
+    spectator = ROOT / "spectator.html"
     for theme, page_background, bar in (
         ("night", None, "#0A1628"),
         ("carbon", "rgb(10, 11, 13)", "#0a0b0d"),

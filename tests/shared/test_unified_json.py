@@ -7,7 +7,7 @@ from pathlib import Path
 
 from helpers import APP_URI, ROOT
 
-FIXTURE = ROOT / "statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json"
+FIXTURE = ROOT / "statistics/data/match_record_reference.json"
 SCHEMA = ROOT / "docs/volley-live.match.schema.v2.1.json"
 
 
@@ -22,15 +22,18 @@ def test_fixture_matches_official_v2_1_contract():
     assert document["documentType"] == "match"
     assert document["match"]["status"] == "TEST_FIXTURE"
     assert document["dataQuality"]["fixture"] is True
-    assert len(document["sets"]) == 2
-    assert len(document["rallies"]) == 93
-    assert len(document["events"]) == 365
+    # Interface-validation reference (Braslovce, tools/build_reference_fixture.py): 3 sets, scores of the archive.
+    assert len(document["sets"]) == 3
+    assert [(s["finalScore"]["our"], s["finalScore"]["opponent"]) for s in document["sets"]] == [(25, 16), (25, 14), (25, 22)]
+    assert len(document["rallies"]) == 127
+    assert len(document["events"]) == 917
     assert Counter(event["provenance"] for event in document["events"]) == {
-        "CAPTURED": 94,
-        "SYNTHETIC": 271,
+        "IMPORTED": 822,
+        "SYNTHETIC": 95,
     }
-    assert sum(event["eventType"] == "ACTION" for event in document["events"]) == 364
-    assert sum(event["eventType"] == "SUBSTITUTION" for event in document["events"]) == 1
+    assert sum(event["eventType"] == "ACTION" for event in document["events"]) == 899
+    assert sum(event["eventType"] == "SUBSTITUTION" for event in document["events"]) == 11
+    assert sum(event["eventType"] == "TIMEOUT" for event in document["events"]) == 7
 
 
 def test_fixture_validates_against_json_schema():
@@ -43,11 +46,11 @@ def test_fixture_validates_against_json_schema():
 def test_event_order_provenance_and_synthetic_safety():
     document = payload()
     events = document["events"]
-    assert [event["sequenceNumber"] for event in events] == list(range(1, 366))
-    assert len({event["eventId"] for event in events}) == 365
+    assert [event["sequenceNumber"] for event in events] == list(range(1, len(events) + 1))
+    assert len({event["eventId"] for event in events}) == len(events)
     for event in events:
-        if event["provenance"] == "SYNTHETIC":
-            assert event["eventType"] == "ACTION"
+        # A synthetic action (a recreated dig or set) never closes a rally nor moves the score.
+        if event["provenance"] == "SYNTHETIC" and event["eventType"] == "ACTION":
             assert event["evaluation"] == "NEUTRAL"
             assert event["winnerTeamId"] is None
             assert event["scoreBefore"] == event["scoreAfter"]
@@ -80,7 +83,7 @@ def test_role_rotation_and_recorded_server_constraints():
     our_team = document["match"]["ourTeamId"]
     forbidden = {"SERVICE", "ATTACK", "BLOCK"}
     for event in document["events"]:
-        if event["eventType"] != "ACTION" or event["teamId"] != our_team:
+        if event["eventType"] != "ACTION" or event["teamId"] != our_team or not event.get("playerId"):
             continue
         if roles[event["playerId"]] == "LIB":
             assert event["actionType"] not in forbidden
