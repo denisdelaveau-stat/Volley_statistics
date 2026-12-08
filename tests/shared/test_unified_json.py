@@ -26,12 +26,12 @@ def test_fixture_matches_official_v2_1_contract():
     assert len(document["sets"]) == 3
     assert [(s["finalScore"]["our"], s["finalScore"]["opponent"]) for s in document["sets"]] == [(25, 16), (25, 14), (25, 22)]
     assert len(document["rallies"]) == 127
-    assert len(document["events"]) == 917
+    assert len(document["events"]) == 569
     assert Counter(event["provenance"] for event in document["events"]) == {
-        "IMPORTED": 822,
+        "IMPORTED": 474,
         "SYNTHETIC": 95,
     }
-    assert sum(event["eventType"] == "ACTION" for event in document["events"]) == 899
+    assert sum(event["eventType"] == "ACTION" for event in document["events"]) == 551
     assert sum(event["eventType"] == "SUBSTITUTION" for event in document["events"]) == 11
     assert sum(event["eventType"] == "TIMEOUT" for event in document["events"]) == 7
 

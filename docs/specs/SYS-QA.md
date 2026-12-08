@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-QA` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.3 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-08 |
 | Source of truth | `.github/workflows/tests.yml`, `tests/run_gate.sh`, `tests/conftest.py`, `tests/support/`, `tests/unit/`, `package.json`, `eslint.config.js`, `.prettierrc.json`, `tools/ci_annotate_failures.py`, `tools/generate_manifest.py` |
@@ -53,7 +53,7 @@ continuous integration runs, and what "done" means for a change.
 | `SYS-QA-10` | A change is done when lint, Prettier, the unit tests and the gate pass, the specifications it affects are updated in the same commit, and the source manifest is regenerated. | Process |
 | `SYS-QA-11` | Every requirement of every specification is traced to a test or a manual check, every cited test exists, and every specification follows the template; `tests/unit/specs.test.js` checks it. | Traceability |
 | `SYS-QA-12` | A bug fixed gets a test that fails without the fix. | Process |
-| `SYS-QA-13` | **One reference match**: the repository holds one match, `statistics/data/match_record_reference.json` (unified JSON v2.1, interface-validation reference: three sets, six rotations, a substitute outside hitter and a substitute opposite, scripted arcs that raise the coach alerts), and its generated copy `statistics/data/reference-fixture.js`. The tests read it and nothing else; the Capture v1 format is derived from it on the fly (`tests/support/capture_v1.py`, `tests/unit/capture-v1.js`, kept identical), never stored as a second file. Small hand-built matches inside a test, made for one case, are scenarios, not references. | Maintainability |
+| `SYS-QA-13` | **One reference match**: the repository holds one match, `statistics/data/match_record_reference.json` (unified JSON v2.1, interface-validation reference: three sets, six rotations, a substitute outside hitter and a substitute opposite, scripted arcs that raise the coach alerts; the opponent appears as the capture records it: an attack that scores or a fault that gives us the point (`OPPONENT_ACTION`, `POINT` or `ERROR`), no other opponent contact), and its generated copy `statistics/data/reference-fixture.js`. The tests read it and nothing else; the Capture v1 format is derived from it on the fly (`tests/support/capture_v1.py`, `tests/unit/capture-v1.js`, kept identical), never stored as a second file. Small hand-built matches inside a test, made for one case, are scenarios, not references. | Maintainability |
 | `SYS-QA-14` | **Visual baselines run on Linux only** (`tests/support/visual.py`). On Linux (the CI) a screenshot is compared with its PNG of `tests/visual_baselines/`; a failing one is copied to `tests/_visual_actual/` and the CI publishes that folder as the artifact `visual-actual`: when the change is wanted, those files become the new baselines. On another operating system the test is skipped (`COMPARE_VISUAL_BASELINES=1` compares anyway); `UPDATE_VISUAL_BASELINES=1` writes the baselines and is refused outside Linux. A baseline is never produced on Windows or macOS. | Determinism; SYS-QA-06 |
 
 ## 5. States, errors and edge cases
@@ -106,3 +106,4 @@ spec).
 | 1.0 | 2026-11-27 | First version; replaces `tests/TEST_PLAN.md` (v1.26.0). |
 | 1.1 | 2026-12-08 | One reference match for every test (`SYS-QA-13`); the Capture v1 is derived from it. |
 | 1.2 | 2026-12-08 | Visual baselines compared on Linux only, failing screenshots published by the CI (`SYS-QA-14`). |
+| 1.3 | 2026-12-08 | The reference records the opponent as the capture does (a scoring attack or a fault, nothing else); the generator drops the other opponent contacts. |

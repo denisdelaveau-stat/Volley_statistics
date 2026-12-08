@@ -341,6 +341,25 @@ def main():
             emit(e)
         terminal[rid] = r['terminalEventId']
 
+    # The capture records the opponent with two kinds of information only: an attack that scores, or a fault that gives
+    # us the point (OPPONENT_ACTION, POINT or ERROR). Every other opponent contact is dropped; the terminal event of a
+    # rally won or lost by the opponent keeps its place and becomes one of the two.
+    terminal_ids = set(terminal.values())
+    kept = []
+    for e in new_events:
+        if e['eventType'] == 'ACTION' and e['teamId'] != US:
+            if e.get('eventId') not in terminal_ids:
+                continue
+            point = e.get('winnerTeamId') != US
+            e.update(
+                actionType='OPPONENT_ACTION',
+                evaluation='POINT' if point else 'ERROR',
+                quality='point' if point else 'error',
+                playerId=None,
+            )
+        kept.append(e)
+    new_events = kept
+
     # Renumber: event ids, sequence numbers, action order inside the rally, terminal event of the rally.
     old_to_new = {}
     order = {}
@@ -368,7 +387,7 @@ def main():
             'purpose': 'Interface validation reference (Duel de poste, Analyse joueurs, alerts, momentum).',
             'source': SRC.name,
             'generator': 'tools/build_reference_fixture.py',
-            'keeps': 'rallies, serving team, winner and score of every rally; opponent events; action kinds',
+            'keeps': 'rallies, serving team, winner and score of every rally; the opponent as the capture records it (a scoring attack or a fault, nothing else)',
         },
         'unknownFields': [],
     }
