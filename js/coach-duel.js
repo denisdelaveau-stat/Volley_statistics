@@ -180,13 +180,128 @@
       '</div>'
     );
   }
+  // ------------------------------------------------------------------ detail panel (UI-COACH-DUEL-87 to -92)
+  // A tap on a tile or a row opens the raw figures of that indicator for both players, in a sheet from the bottom
+  // (variant A, 2026-12-08). The state is C.duelDetail (a metric id), in memory only; it survives a live re-render.
+  function detailAttrs(id) {
+    return (
+      ' data-duel-detail="' +
+      id +
+      '" role="button" tabindex="0" aria-haspopup="dialog" aria-label="' +
+      esc(t('coach.duel.detail.open', { metric: U.metricLabel(id) })) +
+      '"'
+    );
+  }
+  function periodWord() {
+    if (C.period === 'match') return t('player.period.match');
+    if (C.period === 'last10') return t('player.period.last10');
+    return t('player.period.set', { set: +C.data.match.currentSet || 1 });
+  }
+  function sampleSize(m) {
+    return m.metricId === 'blockImpact' ? m.sets || 0 : (m.counts && m.counts.n) || 0;
+  }
+  function pct(a, n) {
+    return n ? Math.round((100 * a) / n) + ' %' : '–';
+  }
+  // The reference gap in the unit of the indicator: points of percentage, or blocks per set.
+  function gapToRule(m) {
+    if (m.value == null || !m.rule) return '–';
+    var g = m.value - m.rule[0];
+    return m.metricId === 'blockImpact'
+      ? (g > 0 ? '+' : '') + g.toFixed(2) + t('player.unit.perSet')
+      : (g > 0 ? '+' : '') + Math.round(g) + ' ' + t('coach.duel.detail.pts');
+  }
+  function trendWord(m) {
+    if (!m.trendKnown || !m.trend) return '–';
+    return m.trend === 'up'
+      ? '↗ ' + t('coach.roster.momentRising')
+      : m.trend === 'down'
+        ? '↘ ' + t('coach.roster.momentFalling')
+        : '→ ' + t('coach.roster.momentStable');
+  }
+  function sampleWord(m) {
+    return t('coach.duel.detail.sample.' + (m.sample === 'low' || m.sample === 'insufficient' ? m.sample : 'standard'));
+  }
+  // Rows of the panel: [label, A, B] or [label, both] when the reference is the same for the two players.
+  function detailRows(id, a, b) {
+    var rows = [[t('coach.duel.detail.value'), U.valueText(a), U.valueText(b)]];
+    if (a.kind !== 'WORKLOAD' || a.counts)
+      rows.push([t('coach.duel.detail.figures'), U.countsText(a), U.countsText(b)]);
+    if (id === 'attackEfficiency' || id === 'attackOnSets') {
+      var ca = a.counts || {},
+        cb = b.counts || {};
+      rows.push([
+        t('coach.duel.detail.rates'),
+        pct(ca.ok, ca.n) + ' / ' + pct(ca.x, ca.n),
+        pct(cb.ok, cb.n) + ' / ' + pct(cb.x, cb.n),
+      ]);
+    }
+    if (a.kind === 'WORKLOAD' || b.kind === 'WORKLOAD') {
+      rows.push([
+        t('coach.duel.detail.sample'),
+        sampleSize(a) + ' · ' + sampleWord(a),
+        sampleSize(b) + ' · ' + sampleWord(b),
+      ]);
+      return rows;
+    }
+    var rule = a.rule || b.rule;
+    rows.push([
+      t('coach.duel.detail.reference'),
+      rule
+        ? t('coach.duel.detail.ruleText', { green: rule[0], red: rule[1] }) + ' · ' + t('coach.duel.detail.source')
+        : '–',
+    ]);
+    rows.push([t('coach.duel.detail.gap'), gapToRule(a), gapToRule(b)]);
+    rows.push([
+      t('coach.duel.detail.sample'),
+      sampleSize(a) + ' · ' + sampleWord(a),
+      sampleSize(b) + ' · ' + sampleWord(b),
+    ]);
+    rows.push([t('coach.duel.detail.trend'), trendWord(a), trendWord(b)]);
+    return rows;
+  }
+  function detailHTML(pa, pb, sa, sb) {
+    var id = C.duelDetail,
+      a = id && sa.metrics[id],
+      b = id && sb.metrics[id];
+    if (!a || !b) return '';
+    return (
+      '<div class="duel-scrim" data-duel-detail-close></div><section class="duel-detail" role="dialog" aria-modal="true" aria-labelledby="duelDetailTitle"><div class="duel-grab" aria-hidden="true"></div><header><h2 id="duelDetailTitle">' +
+      esc(U.metricLabel(id).toUpperCase() + ' · ' + periodWord()) +
+      '</h2><button type="button" class="duel-detail-x" data-duel-detail-close aria-label="' +
+      esc(t('coach.duel.detail.close')) +
+      '">✕</button></header><table><thead><tr><th></th><th class="duel-ha">A · ' +
+      esc(String(pa.name || '').toUpperCase()) +
+      '</th><th class="duel-hb">B · ' +
+      esc(String(pb.name || '').toUpperCase()) +
+      '</th></tr></thead><tbody>' +
+      detailRows(id, a, b)
+        .map(function (r) {
+          return (
+            '<tr><th scope="row">' +
+            esc(r[0]) +
+            '</th>' +
+            (r.length === 2
+              ? '<td colspan="2">' + esc(r[1]) + '</td>'
+              : '<td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td>') +
+            '</tr>'
+          );
+        })
+        .join('') +
+      '</tbody></table></section>'
+    );
+  }
   function k1Tile(id, pa, pb, sa, sb) {
     var a = sa.metrics[id],
       b = sb.metrics[id];
     return (
-      '<article class="duel-tile pc-tile pc-tile-k1" data-metric="' +
+      '<article class="duel-tile pc-tile pc-tile-k1' +
+      (C.duelDetail === id ? ' duel-open' : '') +
+      '" data-metric="' +
       id +
-      '"><header class="pc-label"><h3>' +
+      '"' +
+      detailAttrs(id) +
+      '><header class="pc-label"><h3>' +
       esc(U.metricLabel(id)) +
       '</h3></header><div class="duel-halves">' +
       half('A', pa, a, 'a') +
@@ -210,9 +325,13 @@
       b = sb.metrics[id],
       max = Math.max(1.5, a.value || 0, b.value || 0);
     return (
-      '<div class="duel-row" data-metric="' +
+      '<div class="duel-row' +
+      (C.duelDetail === id ? ' duel-open' : '') +
+      '" data-metric="' +
       id +
-      '"><strong class="pc-value ' +
+      '"' +
+      detailAttrs(id) +
+      '><strong class="pc-value ' +
       toneOf(a) +
       '">' +
       esc(U.valueText(a)) +
@@ -400,12 +519,47 @@
         : '') +
       tabs(pa, pb, sa, sb) +
       '</section>';
-    content.innerHTML = h + footer(t('coach.reference', { n: '09' }));
+    content.innerHTML = h + footer(t('coach.reference', { n: '09' })) + detailHTML(pa, pb, sa, sb);
   }
+  // Opens the panel of an indicator and puts the focus in it; closing returns the focus to the indicator (-87, §8).
+  function openDetail(id) {
+    C.duelDetail = id;
+    renderDuel();
+    var x = content.querySelector('.duel-detail-x');
+    if (x) x.focus();
+  }
+  function closeDetail() {
+    var id = C.duelDetail;
+    C.duelDetail = null;
+    renderDuel();
+    var again = id && content.querySelector('[data-duel-detail="' + id + '"]');
+    if (again) again.focus({ preventScroll: true });
+  }
+  document.addEventListener('keydown', function (event) {
+    if (C.view !== 'duel' || !event.target.closest) return;
+    if (event.key === 'Escape' && C.duelDetail) {
+      closeDetail();
+      return;
+    }
+    var tile = event.target.closest('[data-duel-detail]');
+    if (tile && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      openDetail(tile.dataset.duelDetail);
+    }
+  });
   document.addEventListener('click', function (event) {
     if (C.view !== 'duel' || !event.target.closest) return;
     var el;
+    if (event.target.closest('[data-duel-detail-close]')) {
+      closeDetail();
+      return;
+    }
+    if ((el = event.target.closest('[data-duel-detail]'))) {
+      openDetail(el.dataset.duelDetail);
+      return;
+    }
     if (event.target.closest('[data-duel-back]')) {
+      C.duelDetail = null;
       C.view = 'roster';
       P.render();
     } else if (event.target.closest('[data-duel-k3]')) {

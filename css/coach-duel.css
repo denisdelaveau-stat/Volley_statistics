@@ -323,3 +323,85 @@
   font-size: 13px;
   font-weight: 800;
 }
+
+/* Detail panel of an indicator (UI-COACH-DUEL-87 to -92, variant A): a sheet from the bottom over a dimmed page. */
+.duel-tile[data-duel-detail],
+.duel-row[data-duel-detail] {
+  cursor: pointer;
+}
+.duel-open {
+  outline: 2px solid var(--coach-cyan, #11d9f6);
+  outline-offset: -2px;
+}
+.duel-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.45);
+}
+.duel-detail {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 41;
+  max-height: 78vh;
+  overflow: auto;
+  border: 1px solid var(--cv-line, #2a3b52);
+  border-radius: 16px 16px 0 0;
+  background: var(--cv-surface, #111f31);
+  color: var(--cv-text, #e2edf3);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.4);
+}
+.duel-grab {
+  width: 44px;
+  height: 5px;
+  margin: 8px auto 0;
+  border-radius: 3px;
+  background: var(--cv-line, #2a3b52);
+}
+.duel-detail header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--cv-line, #2a3b52);
+}
+.duel-detail h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.duel-detail-x {
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--cv-line, #2a3b52);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font-size: 18px;
+}
+.duel-detail table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.duel-detail th,
+.duel-detail td {
+  padding: 8px 16px;
+  text-align: right;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.duel-detail th[scope='row'],
+.duel-detail thead th:first-child {
+  text-align: left;
+  color: var(--cv-muted, #9cc2dd);
+  font-weight: 700;
+}
+.duel-ha {
+  color: var(--coach-cyan, #11d9f6);
+}
+.duel-hb {
+  color: #b092ff;
+}

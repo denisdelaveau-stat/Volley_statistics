@@ -335,6 +335,7 @@
       right: { playerId: b.playerId, slot: 'RIGHT' },
       period: PERIOD[C.period] || 'CURRENT_SET',
     };
+    C.duelDetail = null;
     C.view = 'duel';
     P.render();
     if (P.screen) P.screen.scrollTop = 0;
