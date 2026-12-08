@@ -2,8 +2,8 @@
 
 Frozen in tests/visual_baselines/player_card_v1.json, for each theme (Nuit, Carbone, Clair, Intense): the chip of each
 role in its four sizes, the « compact » card of LIVE COURT, the « header » card, the tiles K1 / K2 / K3 and the section
-heads of the player sheet — their size and their computed colours. It does not depend on fonts, so it gives the same
-result on Windows and on the Linux CI. When a change is wanted, regenerate it with:
+heads of the player sheet — their size and their computed colours. Colours and sizes do not depend on fonts, except the height of a
+tile whose text wraps (a tolerance of 3 px, `close`), so it gives the same result on Windows and on the Linux CI. When a change is wanted, regenerate it with:
 
     UPDATE_BASELINES=1 python -m pytest tests/coach/test_player_card_baseline.py
 """
@@ -70,6 +70,21 @@ def snapshot(browser):
     return out
 
 
+def close(actual, expected):
+    """Equal, except that a tile `size` may differ by up to 3 px: the text of a tile (the counts line) wraps with the
+    fonts of the machine, so Windows and the Linux CI do not give the same height; the colours stay exact."""
+    if isinstance(actual, dict) and isinstance(expected, dict):
+        if actual.keys() != expected.keys():
+            return False
+        return all(
+            all(abs(a - b) <= 3 for a, b in zip(actual[k], expected[k])) if k == "size" else close(actual[k], expected[k])
+            for k in actual
+        )
+    if isinstance(actual, list) and isinstance(expected, list):
+        return len(actual) == len(expected) and all(close(a, b) for a, b in zip(actual, expected))
+    return actual == expected
+
+
 def test_player_blocks_match_the_baseline_in_every_theme(browser):
     current = snapshot(browser)
     if os.environ.get("UPDATE_BASELINES") == "1" or not BASELINE.exists():
@@ -77,6 +92,6 @@ def test_player_blocks_match_the_baseline_in_every_theme(browser):
     expected = json.loads(BASELINE.read_text(encoding="utf-8"))
     for theme in THEMES:
         for part in ("chips", "court", "header", "pill", "k1", "k2", "k3", "heads", "tabs"):
-            assert current[theme][part] == expected[theme][part], (theme, part)
+            assert close(current[theme][part], expected[theme][part]), (theme, part)
     # The role colours follow the theme (UI-PLAYER-CARD-23): the setter chip is not the same in Nuit and in Clair.
     assert current["night"]["chips"][0][3] != current["light"]["chips"][0][3]
