@@ -6,8 +6,9 @@
    (js/shared-player-model.js), the only place where a trend is computed (UI-PLAYER-CARD-14, DOM-STATS-13).
 
      VolleyRoster.COUNTED                       -> indicators counted in the momentum, by position code
-     VolleyRoster.momentum(stats, role)         -> { state, rising, stable, falling, computable, mixedSignals, indicators }
-     VolleyRoster.entries(source, scope)        -> roster entries, in the fixed order of the page (position group, jersey)
+     VolleyRoster.momentum(stats, role, chosen) -> { state, rising, stable, falling, computable, mixedSignals, indicators }
+     VolleyRoster.entries(source, scope, chosen) -> roster entries, in the fixed order of the page (position group, jersey)
+     VolleyRoster.LETTER / CHOICES / MAX_CHOSEN -> letter of each indicator, the six choices, at most four chosen
      VolleyRoster.GROUPS                        -> position codes in the order of the tabs
    Unit tests: tests/unit/roster-model.test.js. */
 (function (root) {
@@ -15,14 +16,26 @@
 
   // Position groups in the fixed order of the page: Réceptionneurs, Pointus, Centraux, Passeurs, Libéros (-18).
   var GROUPS = ['OH', 'OPP', 'MB', 'S', 'L'];
-  // PERFORMANCE indicators counted by position (-59); WORKLOAD and PROFILE ones are never counted (-60).
+  // The indicators of a position, in the order of the segments of the card band (decision of 2026-12-08): A attack,
+  // B block, D defence, S serve, R reception, P set. WORKLOAD and PROFILE indicators are never counted (-60).
   var COUNTED = {
     OH: ['attackEfficiency', 'receptionQuality', 'defenceQuality', 'serveEffectiveness'],
     OPP: ['attackEfficiency', 'blockImpact', 'defenceQuality', 'serveEffectiveness'],
-    MB: ['attackEfficiency', 'blockImpact', 'serveEffectiveness'],
-    S: ['setQuality', 'attackOnSets', 'defenceQuality', 'serveEffectiveness'],
-    L: ['receptionQuality', 'defenceQuality', 'receptionStability'],
+    MB: ['attackEfficiency', 'blockImpact', 'defenceQuality', 'serveEffectiveness'],
+    S: ['setQuality', 'blockImpact', 'defenceQuality', 'serveEffectiveness'],
+    L: ['receptionQuality', 'defenceQuality', 'setQuality'],
   };
+  // Letter of each indicator, and the six the coach can choose from (in the order of the buttons).
+  var LETTER = {
+    attackEfficiency: 'A',
+    blockImpact: 'B',
+    defenceQuality: 'D',
+    serveEffectiveness: 'S',
+    receptionQuality: 'R',
+    setQuality: 'P',
+  };
+  var CHOICES = ['A', 'B', 'D', 'S', 'R', 'P'];
+  var MAX_CHOSEN = 4;
   var TREND = { up: 'RISING', down: 'FALLING', stable: 'STABLE' };
 
   // Trend state of one indicator: the model's trend, or NOT_COMPUTABLE when the indicator is not built or has not
@@ -32,23 +45,31 @@
     return TREND[figures.trend] || 'NOT_COMPUTABLE';
   }
 
-  // Momentum of a player (-58 to -66): a direction, never a level. `stats` = VolleyPlayer.stats(...).
-  function momentum(stats, role) {
+  // Momentum of a player (-58 to -66): a direction, never a level. `stats` = VolleyPlayer.stats(...) over the match.
+  // `chosen` = the letters the coach has chosen (0 to 4): when some are chosen, only the indicators of the position
+  // among them count; when none is, every indicator of the position counts. One computable indicator is enough.
+  function momentum(stats, role, chosen) {
+    chosen = chosen || [];
     var ids = COUNTED[role] || [],
       indicators = ids.map(function (id) {
-        return { metricId: id, trend: indicatorTrend(stats && stats.metrics && stats.metrics[id]) };
+        return {
+          metricId: id,
+          letter: LETTER[id],
+          counted: !chosen.length || chosen.indexOf(LETTER[id]) >= 0,
+          trend: indicatorTrend(stats && stats.metrics && stats.metrics[id]),
+        };
       }),
       rising = 0,
       falling = 0,
       computable = 0;
     indicators.forEach(function (x) {
-      if (x.trend === 'NOT_COMPUTABLE') return;
+      if (x.trend === 'NOT_COMPUTABLE' || !x.counted) return;
       computable++;
       if (x.trend === 'RISING') rising++;
       if (x.trend === 'FALLING') falling++;
     });
     var net = rising - falling,
-      state = computable < 2 ? 'INSUFFICIENT' : net >= 1 ? 'RISING' : net <= -1 ? 'FALLING' : 'STABLE';
+      state = computable < 1 ? 'INSUFFICIENT' : net >= 1 ? 'RISING' : net <= -1 ? 'FALLING' : 'STABLE';
     return {
       state: state,
       rising: rising,
@@ -67,16 +88,18 @@
     return 'BENCH';
   }
 
-  // One entry per player of the roster (present or not), with the momentum of the scope.
-  function entries(source, scope) {
+  // One entry per player of the roster (present or not), with the momentum. The momentum always reads the match
+  // played so far, whatever the period of the Coach View (a form does not start again at each set); `chosen` = the
+  // letters chosen by the coach (see momentum).
+  function entries(source, scope, chosen) {
     var V = root.VolleyPlayer,
       roster = (source && source.match && source.match.team && source.match.team.roster) || [];
     return roster
       .map(function (p) {
         var id = V.identity(source, p.number),
           status = statusOf(id),
-          stats = V.stats(source, p.number, scope),
-          m = status === 'UNAVAILABLE' ? null : momentum(stats, id.role);
+          stats = V.stats(source, p.number, { kind: 'match' }),
+          m = status === 'UNAVAILABLE' ? null : momentum(stats, id.role, chosen);
         return {
           playerId: String(p.number),
           jerseyNumber: p.number,
@@ -104,5 +127,13 @@
       });
   }
 
-  root.VolleyRoster = { GROUPS: GROUPS, COUNTED: COUNTED, momentum: momentum, entries: entries };
+  root.VolleyRoster = {
+    GROUPS: GROUPS,
+    COUNTED: COUNTED,
+    LETTER: LETTER,
+    CHOICES: CHOICES,
+    MAX_CHOSEN: MAX_CHOSEN,
+    momentum: momentum,
+    entries: entries,
+  };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

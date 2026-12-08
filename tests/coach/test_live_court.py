@@ -198,7 +198,7 @@ def test_v2_fixture_derived_pos_good_trend_last_five_and_curves(browser):
     # DOM-THRESHOLDS: controlled defence ✓ / total; this player's 7 digs are all O (kept alive) → 0 %.
     assert defense.locator(".pc-value").inner_text() == "0 %"
     assert "O 7" in defense.locator(".pc-counts").inner_text()
-    assert attack.locator(".focus-eff-trend").inner_text() == "↑"
+    assert attack.locator(".focus-eff-trend").inner_text() == "→"  # 9 attacks: the gap stays within chance
     assert "last 5 contacts" in (attack.locator(".focus-eff-trend").get_attribute("title") or "")
 
     last_five = attack.locator(".focus-last-five span")

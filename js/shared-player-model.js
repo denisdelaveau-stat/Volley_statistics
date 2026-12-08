@@ -339,24 +339,61 @@
       return { result: outcome(e), action: e.action, id: e.id == null ? null : e.id };
     });
   }
-  function skillTrend(source, skill, events) {
-    var n = cfg().rollingWindow || 5,
-      recent = skillEfficiency(source, skill, events.slice(-n)),
-      before = skillEfficiency(source, skill, events.slice(-(n * 2), -n)),
-      limit = (cfg().status || {}).trendDelta || 10;
-    if (recent == null || before == null) return 'stable';
-    if (recent - before >= limit) return 'up';
-    if (recent - before <= -limit) return 'down';
-    return 'stable';
+  // Trend of a skill (decision of 2026-12-08): the mean of the 5 latest actions against the mean of all the actions
+  // before them (at least 3), and an arrow only when the gap is larger than the noise expected for these numbers of
+  // actions (one standard error of the difference, the spread of the player's own actions, never under 30 points).
+  // A gap inside the noise is « stable »; without enough actions the trend is not known.
+  function trendInfo(source, skill, events) {
+    var c = cfg(),
+      n = c.rollingWindow || 5,
+      minBefore = c.trendMinBefore || 3,
+      floor = c.trendNoiseFloor || 30,
+      factor = c.trendNoiseFactor || 1;
+    if (events.length < n + minBefore) return { known: false };
+    if (skill === 'block' && !hasIntermediate(source, events)) return { known: false };
+    var firstTouch = skill === 'reception' || skill === 'defense' || skill === 'set',
+      values = events.map(function (e) {
+        var o = outcome(e);
+        if (firstTouch) return o === 'negative' ? 0 : 100;
+        return o === 'positive' ? 100 : o === 'negative' ? -100 : 0;
+      }),
+      mean = function (a) {
+        return (
+          a.reduce(function (s, x) {
+            return s + x;
+          }, 0) / a.length
+        );
+      },
+      recent = values.slice(-n),
+      before = values.slice(0, -n),
+      m = mean(values),
+      spread = Math.max(
+        floor,
+        Math.sqrt(
+          mean(
+            values.map(function (x) {
+              return (x - m) * (x - m);
+            })
+          )
+        )
+      ),
+      noise = factor * spread * Math.sqrt(1 / recent.length + 1 / before.length),
+      gap = mean(recent) - mean(before);
+    return {
+      known: true,
+      gap: Math.round(gap),
+      noise: Math.round(noise),
+      trend: gap > noise ? 'up' : gap < -noise ? 'down' : 'stable',
+    };
   }
-  // True when the trend has enough history to be computed: the 5 latest actions and the 5 before both have a value.
-  // `skillTrend` answers « stable » otherwise; the roster (UI-COACH-ROSTER-61) needs to tell « Insuffisant » apart.
+  function skillTrend(source, skill, events) {
+    var i = trendInfo(source, skill, events);
+    return i.known ? i.trend : 'stable';
+  }
+  // True when the trend has enough history to be computed. `skillTrend` answers « stable » otherwise; the roster
+  // (UI-COACH-ROSTER-61) needs to tell « Insuffisant » apart.
   function skillTrendKnown(source, skill, events) {
-    var n = cfg().rollingWindow || 5;
-    return (
-      skillEfficiency(source, skill, events.slice(-n)) != null &&
-      skillEfficiency(source, skill, events.slice(-(n * 2), -n)) != null
-    );
+    return trendInfo(source, skill, events).known;
   }
   // Value plotted by the curve: the same measure as the indicator (perfect reception %, controlled defence %);
   // attack and block keep their efficiency, serve its effectiveness.

@@ -691,8 +691,9 @@
   // origin: the screen the library goes back to, « home » for the card « VOIR MATCHS » of the home (role SPECTATOR),
   // otherwise « insights » (the cards of « ANALYSE & CONSULTATION »).
   // The reference match of the application (statistics/data/match_record_reference.json, served with it and kept by the
-  // offline cache) is a match of the library like any other: when it is not in the list it is added, read only. Silent
-  // when the file cannot be read.
+  // offline cache) is a match of the library like any other: when it is not in the list it is added, read only, and the
+  // copy kept on the device is replaced, at the same place, when the served file has changed. Silent when the file
+  // cannot be read.
   function seedReference() {
     if (!window.fetch) return;
     fetch('statistics/data/match_record_reference.json')
@@ -703,8 +704,16 @@
       .then(function (raw) {
         var sum = validateImport(raw);
         load();
-        if (findSum(sum.id)) return;
-        upsertHistory(raw, 'match_record_reference.json', null, 'imported');
+        var rows = readHistory(),
+          kept = rows.filter(function (row) {
+            return row.id === sum.id && row.sourceName === 'match_record_reference.json';
+          })[0];
+        if (kept) {
+          if (JSON.stringify(kept.raw) === JSON.stringify(raw)) return;
+          kept.raw = raw;
+          writeHistory(rows);
+        } else if (findSum(sum.id)) return;
+        else upsertHistory(raw, 'match_record_reference.json', null, 'imported');
         load();
         renderLibrary();
       })

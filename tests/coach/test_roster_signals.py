@@ -8,8 +8,19 @@ MODEL = """() => { const P = window.VolleyCoachParts, C = P.C;
     status: e.status, state: e.momentum.state, mixed: !!e.momentum.mixedSignals})); }"""
 
 
+# The reference match ends without a player whose indicators go both ways: #6 is given one rising and one falling.
+CONTRASTED = """() => { const V = window.VolleyPlayer, stats = V.stats;
+  window.VolleyPlayer = Object.assign({}, V, { stats: (source, number, scope) => { const s = stats(source, number, scope);
+    if (String(number) !== '6') return s;
+    const m = Object.assign({}, s.metrics);
+    m.attackEfficiency = Object.assign({}, m.attackEfficiency, {trend: 'up', trendKnown: true});
+    m.receptionQuality = Object.assign({}, m.receptionQuality, {trend: 'down', trendKnown: true});
+    return Object.assign({}, s, {metrics: m}); } }); }"""
+
+
 def _roster(browser, period="match"):
     page, errors = open_reference(browser)
+    page.evaluate(CONTRASTED)
     page.evaluate("p => { const P = window.VolleyCoachParts; P.C.period = p; }", period)
     page.locator('[data-coach-tab="roster"]').click()
     page.wait_for_timeout(150)

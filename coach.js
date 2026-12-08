@@ -55,6 +55,7 @@
       // « Équipe » screen state (UI-COACH-ROSTER-02): in memory only, reset when the source changes.
       C.rosterTab = 'all';
       C.rosterMomentum = [];
+      C.rosterIndicators = [];
       C.rosterSelected = [];
       C.rosterNotice = null;
       C.duel = null;

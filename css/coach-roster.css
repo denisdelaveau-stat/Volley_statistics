@@ -219,6 +219,65 @@ html[data-tone='light'] .rs-view {
 .rs-m-out {
   --rs-c: var(--rs-none);
 }
+/* Segmented band: one segment per indicator of the position, the colour of its momentum and its letter only. A
+   segment the coach has not chosen is faded and hatched. */
+.rs-segs {
+  gap: 2px;
+  border-top: 0;
+  background: transparent;
+}
+.rs-seg {
+  display: flex;
+  flex: 1 1 0;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  border-top: 3px solid var(--rs-c);
+  background: color-mix(in srgb, var(--rs-c) 32%, transparent);
+  color: var(--rs-c);
+  font-size: clamp(12px, 1.3vw, 15px);
+  font-style: normal;
+  font-weight: 900;
+}
+.rs-seg.rs-off {
+  border-top-color: var(--rs-none);
+  background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(159, 176, 200, 0.16) 5px 10px);
+  opacity: 0.35;
+}
+/* The card takes the colour of the consolidated momentum (a selected card keeps the colour of its slot). */
+.rs-card.rs-tint {
+  border: 2px solid var(--rs-c);
+  background:
+    linear-gradient(color-mix(in srgb, var(--rs-c) 16%, transparent), color-mix(in srgb, var(--rs-c) 16%, transparent)),
+    var(--rs-card);
+}
+/* Indicators chosen by the coach (0 to 4). */
+.rs-inds {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 13px;
+}
+.rs-inds button {
+  min-width: 44px;
+  min-height: 36px;
+  border: 1px solid var(--rs-line);
+  border-radius: 10px;
+  background: var(--cv-surface, #062540);
+  color: var(--cv-text, #fff);
+  font-size: 14px;
+  font-weight: 900;
+}
+.rs-inds button.active {
+  border-color: var(--rs-accent);
+  background: var(--rs-accent);
+  color: var(--coach-ink, #04141f);
+}
+.rs-inds button:disabled {
+  opacity: 0.35;
+}
 /* An unavailable player: neutral grey band, never dimmed text (-41). */
 .rs-out {
   border-style: dashed;
