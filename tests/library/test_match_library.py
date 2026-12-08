@@ -201,3 +201,46 @@ def test_rows_stay_single_line_at_narrow_phone_width(browser):
     assert page.locator(".library-context").evaluate("el => getComputedStyle(el).display") == "none"
     assert not errors
     page.close()
+
+
+def test_the_reference_match_is_a_match_of_the_library_like_any_other(browser):
+    # The reference match is listed, read only, selectable and openable like any other match; without the file nothing is added.
+    from helpers import ROOT
+
+    reference = (ROOT / "statistics/data/match_record_reference.json").read_text(encoding="utf-8")
+    page, errors = open_empty(browser, {"width": 1180, "height": 820})
+    # Served over file:// the fetch is blocked: the page answers the file under its address, as the site does.
+    page.evaluate(
+        "text => { window.fetch = url => String(url).includes('match_record_reference.json')"
+        " ? Promise.resolve(new Response(text, { status: 200 })) : Promise.reject(new Error('offline')); }",
+        reference,
+    )
+    open_library(page)
+    page.wait_for_timeout(500)
+    assert page.locator(".library-row").count() == 1
+    row = page.locator(".library-row")
+    assert "Braslov" in row.inner_text()
+    # Selectable like any other: a tap selects it and the actions of the bar open it in the Coach View.
+    row.first.click()
+    assert row.first.get_attribute("aria-selected") == "true"
+    assert page.locator("#libraryOpenCoach").is_enabled() and page.locator("#libraryOpenSpectator").is_enabled()
+    page.locator("#libraryOpenCoach").click()
+    page.wait_for_timeout(400)
+    assert page.locator("#coachScreen").is_visible() or page.locator(".coach-screen").first.is_visible()
+    # Opened again it is not added twice.
+    page.reload()
+    page.evaluate(
+        "text => { window.fetch = url => Promise.resolve(new Response(text, { status: 200 })); }", reference
+    )
+    open_library(page)
+    page.wait_for_timeout(500)
+    assert page.locator(".library-row").count() == 1
+    # Without the file: no match, no error.
+    page.evaluate("() => { localStorage.clear(); }")
+    page.reload()
+    page.evaluate("() => { window.fetch = () => Promise.reject(new Error('offline')); }")
+    open_library(page)
+    page.wait_for_timeout(300)
+    assert page.locator(".library-row").count() == 0
+    assert not errors
+    page.close()
