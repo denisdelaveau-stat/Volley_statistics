@@ -1,5 +1,5 @@
 /* VolleyLive Coach View — Analysis « Joueurs × Actions »: two to four players of the roster compared on chosen actions,
-   as bars, a radar or trend curves. Reached from the roster (« Analyser »); the selection comes from there.
+   as bars, a radar, trend curves or columns by action (« Comparaison »). Reached from the roster (« Analyser »); the selection comes from there.
    Spec: TO_DO/UI-COACH-ANALYSIS.md (4.4 to 4.12). Model: js/coach-analysis-model.js. Not built in this version: the saved
    views and the OPTIONS pane (no user configuration, REQ1), the team value of an action header. */
 (function () {
@@ -377,6 +377,127 @@
     );
   }
 
+  // ------------------------------------------------------------------ comparison: columns by action (4th display)
+  // One column per chosen action: a vertical bar per player (height = normalised value, the dashed line is the staff
+  // reference at 60), « MEILLEUR » above the best level, the evolution curve and the trend under the bars, then a
+  // « Lecture rapide » of one descriptive line per player. No verdict, no ranking across actions (-20).
+  function laneHTML(model, id, p, i) {
+    var c = p.cells[id],
+      color = SLOTS[i],
+      best = c.participates && isBest(model, id, c),
+      head =
+        '<div class="an-cmp-best">' +
+        (best
+          ? '<small>' +
+            esc(t('coach.analysis.cmp.best')) +
+            '</small><span class="an-badge" style="--slot:' +
+            color +
+            '">#' +
+            esc(p.number) +
+            '</span>' +
+            bestText(model, id, c)
+          : '') +
+        '</div>',
+      badge = '<span class="an-badge an-cmp-badge" style="--slot:' + color + '">#' + esc(p.number) + '</span>';
+    if (!c.participates)
+      return (
+        '<div class="an-cmp-lane">' +
+        head +
+        '<div class="an-cmp-bars"><span class="an-muted an-cmp-na">' +
+        esc(t('coach.analysis.noPart')) +
+        '</span></div>' +
+        badge +
+        '<span class="an-curve an-curve-na"></span></div>'
+      );
+    var insuf = c.confidence === 'INSUFFICIENT',
+      low = c.confidence === 'LOW_SAMPLE';
+    return (
+      '<div class="an-cmp-lane">' +
+      head +
+      '<div class="an-cmp-bars"><i class="an-cmp-bar' +
+      (low ? ' an-cmp-low' : '') +
+      (insuf ? ' an-cmp-insuf' : '') +
+      '" style="height:' +
+      (insuf || c.nv == null ? 0 : c.nv.toFixed(0)) +
+      '%;--slot:' +
+      color +
+      '"></i></div><strong class="an-value">' +
+      esc(valueOf(c)) +
+      '</strong>' +
+      badge +
+      curveSVG(c, color) +
+      (insuf ? '' : trendHTML(c)) +
+      '<small class="an-n">' +
+      esc(nText(c)) +
+      '</small></div>'
+    );
+  }
+  // One descriptive line per player: for each chosen action, the level against the staff reference and, when the trend
+  // is known and not stable, the trend. Insufficient data is said as such, never guessed.
+  function quickLine(p, ids) {
+    var parts = [];
+    ids.forEach(function (id) {
+      var c = p.cells[id];
+      if (!c.participates) return;
+      var name = actionLabel(id).toLowerCase();
+      if (c.value == null || c.confidence === 'INSUFFICIENT' || c.nv == null) {
+        parts.push(name + ' ' + t('coach.analysis.cmp.noData'));
+        return;
+      }
+      var level = c.nv > 66 ? 'levelAbove' : c.nv < 54 ? 'levelBelow' : 'levelIn',
+        txt = name + ' ' + t('coach.analysis.cmp.' + level);
+      if (c.trend === 'RISING' || c.trend === 'FALLING')
+        txt += ' · ' + ARROW[c.trend] + ' ' + t(WORD[c.trend]).toLowerCase();
+      parts.push(txt);
+    });
+    return parts.join(', ');
+  }
+  function compareHTML(model, ids) {
+    return (
+      '<div class="an-cmp"><div class="an-cmp-grid">' +
+      ids
+        .map(function (id) {
+          return (
+            '<section class="an-cmp-col" data-action="' +
+            id +
+            '" aria-label="' +
+            esc(actionLabel(id)) +
+            '"><h3>' +
+            esc(actionLabel(id)) +
+            '</h3><div class="an-cmp-lanes">' +
+            model.players
+              .map(function (p, i) {
+                return laneHTML(model, id, p, i);
+              })
+              .join('') +
+            '</div></section>'
+          );
+        })
+        .join('') +
+      '</div><section class="an-quick" aria-label="' +
+      esc(t('coach.analysis.cmp.quick')) +
+      '"><h3>' +
+      esc(t('coach.analysis.cmp.quick')) +
+      '</h3><ul>' +
+      model.players
+        .map(function (p, i) {
+          return (
+            '<li><span class="an-badge" style="--slot:' +
+            SLOTS[i] +
+            '">#' +
+            esc(p.number) +
+            '</span> <b>' +
+            esc(p.name || '') +
+            '</b> : ' +
+            esc(quickLine(p, ids)) +
+            '</li>'
+          );
+        })
+        .join('') +
+      '</ul></section></div>'
+    );
+  }
+
   // ------------------------------------------------------------------ page
   function pillsHTML(model, ok, sel) {
     var allOn =
@@ -446,7 +567,7 @@
       '<section class="an-view"><div class="an-bar"><div class="coach-period" role="group" aria-label="' +
       esc(t('coach.analysis.display.label')) +
       '">' +
-      ['bars', 'radar', 'trend']
+      ['bars', 'radar', 'trend', 'compare']
         .map(function (d) {
           return (
             '<button type="button" data-analysis-display="' +
@@ -480,7 +601,9 @@
       (sel.length
         ? display === 'radar'
           ? radarHTML(model, sel)
-          : tableHTML(model, sel, display)
+          : display === 'compare'
+            ? compareHTML(model, sel)
+            : tableHTML(model, sel, display)
         : '<div class="an-message"><b>' + esc(t('coach.analysis.noAction')) + '</b></div>') +
       '</section></section>';
     content.innerHTML = h + footer(t('coach.reference', { n: '10' }));

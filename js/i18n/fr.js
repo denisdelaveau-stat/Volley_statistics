@@ -570,6 +570,15 @@ window.VolleyI18nMessages.fr = {
     'Surface = profil par action · anneau pointillé blanc = repère staff · point = niveau · flèche = tendance',
   'coach.analysis.legend.trend':
     'Courbe = évolution (fenêtre glissante) · trait blanc pointillé = repère staff · flèche = tendance',
+  'coach.analysis.display.compare': 'Comparaison',
+  'coach.analysis.legend.compare':
+    'Barre = niveau · pointillé = repère staff · MEILLEUR = meilleur niveau de l’action · courbe = évolution (fenêtre glissante) · flèche = tendance · n = actions comptées',
+  'coach.analysis.cmp.best': 'MEILLEUR',
+  'coach.analysis.cmp.quick': 'LECTURE RAPIDE',
+  'coach.analysis.cmp.levelAbove': 'au-dessus du repère',
+  'coach.analysis.cmp.levelIn': 'dans le repère',
+  'coach.analysis.cmp.levelBelow': 'sous le repère',
+  'coach.analysis.cmp.noData': 'données insuffisantes',
   'coach.analysis.actionA': 'ATTAQUE',
   'coach.analysis.actionB': 'BLOC',
   'coach.analysis.actionD': 'DÉFENSE',
