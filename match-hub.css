@@ -2143,3 +2143,19 @@ html:not([data-theme]) #matchLibraryScreen .library-brand-ball {
 .library-mode-spectator #libraryOpenSpectator:disabled {
   opacity: 0.45;
 }
+
+/* Cards of « ANALYSE & CONSULTATION »: « VUE COACH » offers the Coach view only, « RAPPORTS DE MATCH » the reports only. */
+.library-mode-coach .library-open-secondary,
+.library-mode-reports #libraryOpenCoach,
+.library-mode-reports #libraryOpenSpectator {
+  display: none;
+}
+.library-mode-reports .library-open-secondary {
+  grid-template-columns: 1fr;
+}
+.library-mode-reports #libraryOpenReports {
+  min-height: 56px;
+  border-color: var(--mh-accent, #12d7f2);
+  background: var(--mh-accent, #12d7f2);
+  color: var(--mh-ink, #031a36);
+}

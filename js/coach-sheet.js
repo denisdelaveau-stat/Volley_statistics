@@ -100,7 +100,9 @@
         ? ''
         : '<div class="sheet-actions">' +
           periodButtons() +
-          '<button type="button" class="sheet-export" data-sheet-export>⇩ ' +
+          '<button type="button" class="sheet-compare" data-sheet-compare>⇄ ' +
+          esc(t('player.compare')) +
+          '</button><button type="button" class="sheet-export" data-sheet-export>⇩ ' +
           esc(t('player.export')) +
           '</button></div>') +
       '</div>'
@@ -199,13 +201,41 @@
       '</span></div>'
     );
   }
-  function page(p, s, zone, tiers, empty) {
+  // Momentum band under the header card (variant C, same look as the band of the cards of « Équipe »): the state and
+  // « ⇅ » when the signals are contrasted. Not shown for an unavailable player or without a match.
+  var MOMENTUM_BAND = {
+    RISING: ['↗', 'coach.roster.momentRising', 'rising'],
+    STABLE: ['→', 'coach.roster.momentStable', 'stable'],
+    FALLING: ['↘', 'coach.roster.momentFalling', 'falling'],
+    INSUFFICIENT: ['–', 'coach.roster.momentNone', 'none'],
+  };
+  function momentumBand(s, id) {
+    if (!id || id.presence === 'out' || !window.VolleyRoster) return '';
+    var m = window.VolleyRoster.momentum(s, id.role),
+      b = MOMENTUM_BAND[m.state];
+    if (!b) return '';
+    return (
+      '<p class="sheet-momentum rs-m-' +
+      b[2] +
+      '"><span>' +
+      b[0] +
+      ' ' +
+      esc(t('coach.roster.momentumLabel', { word: t(b[1]) })) +
+      '</span>' +
+      (m.mixedSignals
+        ? '<b title="' + esc(t('coach.roster.mixed')) + '">⇅ ' + esc(t('coach.roster.mixed')) + '</b>'
+        : '') +
+      '</p>'
+    );
+  }
+  function page(p, s, zone, tiers, empty, id) {
     return (
       '<div class="player-focus-view sheet-view">' +
       P.liveHeader(false) +
       navigation(p, empty) +
       '<div class="focus-body"><aside>' +
       headerCard(p, s, zone, empty) +
+      (empty ? '' : momentumBand(s, id)) +
       P.miniCourt(zone || 0, empty ? 'neutral' : s.status) +
       '</aside><div class="sheet-sections">' +
       sections(s, tiers, empty ? null : alertMetric(s)) +
@@ -322,7 +352,7 @@
       // The tiers of the position: the default table and the coach's setting of Réglages (-107, -114, -116).
       stored = window.VolleyDomain.readStored(window.VolleyDomain.STORAGE.playerTiers, null),
       tiers = V.tiers(p.position, stored) || V.tiers('OH', stored);
-    content.innerHTML = page(p, s, id.zone, tiers, false);
+    content.innerHTML = page(p, s, id.zone, tiers, false, id);
     if (P.sheetTabsAfter) P.sheetTabsAfter();
   }
 
@@ -386,6 +416,19 @@
     if (C.view !== 'player-focus') return;
     if (event.target.closest('[data-focus-court]')) {
       event.stopImmediatePropagation();
+      back();
+      return;
+    }
+    // « Comparer avec un autre joueur » (UI-COACH-ROSTER-NEXT 1): back to « Équipe » with this player selected and
+    // the tab of his position; the coach then taps the second player.
+    if (event.target.closest('[data-sheet-compare]')) {
+      event.stopImmediatePropagation();
+      var who = V.identity(C.data, C.player);
+      C.rosterSelected = [String(C.player)];
+      C.rosterTab = who.role || 'all';
+      C.rosterMomentum = [];
+      C.rosterNotice = null;
+      C.focusOrigin = 'roster';
       back();
       return;
     }

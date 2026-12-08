@@ -690,7 +690,9 @@
   function openLibrary(mode) {
     state.mode = mode || 'library';
     // « VOIR MATCHS » (role SPECTATOR): the library offers the Spectator view only, and goes back to the home.
-    $('matchLibraryScreen').classList.toggle('library-mode-spectator', state.mode === 'spectator');
+    ['spectator', 'coach', 'reports'].forEach(function (name) {
+      $('matchLibraryScreen').classList.toggle('library-mode-' + name, state.mode === name);
+    });
     var backLabel = $('matchLibraryBack').querySelector('span');
     if (backLabel) backLabel.textContent = t(state.mode === 'spectator' ? 'nav.home' : 'nav.insightsShort');
     load();

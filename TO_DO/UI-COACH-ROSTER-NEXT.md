@@ -6,11 +6,11 @@ built; this is what stays open, with the decision taken for each.
 
 | # | Item of the draft | State |
 |---|---|---|
-| 1 | « Comparer avec un autre joueur » on the player sheet: opens « Équipe » with this player selected and the tab of his position | Not built. Needs a decision with UI-PLAYER-CARD (the Duel is the player sheet in two columns, 4.15). |
-| 2 | Live behaviour: a selected player who becomes unavailable is removed with a message (« Joueur indisponible : sélection retirée ») | Not built: the selection keeps him, the card is dimmed only when four are selected. |
+| 1 | « Comparer avec un autre joueur » on the player sheet: opens « Équipe » with this player selected and the tab of his position | **Built (2026-12-08)**: button « ⇄ Comparer avec un autre joueur » on the sheet (UI-COACH-ROSTER-19, UI-PLAYER-CARD-162). |
+| 2 | Live behaviour: a selected player who becomes unavailable is removed with a message (« Joueur indisponible : sélection retirée ») | **Built (2026-12-08)** (UI-COACH-ROSTER-18). |
 | 3 | Same-position filter after the first tap (draft of the Duel selection) | Dropped: the selection is free (four players, any position); « Lancer le Duel de poste » needs two of the same position (`UI-COACH-ROSTER-12`). |
-| 4 | « Signaux contrastés »: a mark on the card when one indicator rises and another falls (`mixedSignals` of the model) | Not built; the model returns the flag. |
-| 5 | Momentum arrow and word on the player sheet (« Momentum : ↗ En hausse ») | Not built. |
+| 4 | « Signaux contrastés »: a mark on the card when one indicator rises and another falls (`mixedSignals` of the model) | **Built (2026-12-08)**, variant A: « ⇅ » at the top right of the card (UI-COACH-ROSTER-17). |
+| 5 | Momentum arrow and word on the player sheet (« Momentum : ↗ En hausse ») | **Built (2026-12-08)**, variant C: band under the header card (UI-PLAYER-CARD-163). |
 | 6 | Players with no jersey data or substitutes of the opponent | Out of scope: our team only. |
 
 The destinations are still drafts: [UI-COACH-DUEL](UI-COACH-DUEL.md) (built: the two-column sheet from the launch;

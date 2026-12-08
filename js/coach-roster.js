@@ -112,7 +112,10 @@
         t(ROLE_LABEL[e.position]),
         t(s.word),
         t('coach.roster.momentumLabel', { word: t(m.word) }),
-      ].join(', ');
+      ];
+    // « Signaux contrastés » (variant A): a ⇅ at the top right when one indicator rises and another falls.
+    if (e.momentum.mixedSignals) label.push(t('coach.roster.mixed'));
+    label = label.join(', ');
     return (
       '<article class="rs-card rs-' +
       s.cls +
@@ -136,7 +139,11 @@
       esc(e.jerseyNumber) +
       '</b><i class="rs-dot" aria-hidden="true">' +
       s.dot +
-      '</i></span><span class="rs-name">' +
+      '</i>' +
+      (e.momentum.mixedSignals
+        ? '<i class="rs-mixed" aria-hidden="true" title="' + esc(t('coach.roster.mixed')) + '">⇅</i>'
+        : '') +
+      '</span><span class="rs-name">' +
       esc(String(full).toUpperCase()) +
       '</span>' +
       (showPosition
@@ -163,6 +170,21 @@
         // The position tab and the momentum filters combine; no momentum pressed means every player.
         return (tab === 'all' || e.position === tab) && (!moves.length || moves.indexOf(e.momentum.state) >= 0);
       });
+    // A selected player who becomes unavailable is removed from the selection, with a message of about 3 seconds
+    // (UI-COACH-ROSTER-NEXT 2); the selection of the others is kept.
+    var gone = selected().filter(function (id) {
+      var x = entryOf(all, id);
+      return !x || x.status === 'UNAVAILABLE';
+    });
+    if (gone.length) {
+      C.rosterSelected = selected().filter(function (id) {
+        return gone.indexOf(id) < 0;
+      });
+      C.rosterNotice = { text: t('coach.roster.noticeRemoved'), until: Date.now() + 3000 };
+      setTimeout(function () {
+        if (C.view === 'roster' && C.rosterNotice && C.rosterNotice.until <= Date.now()) renderRoster();
+      }, 3100);
+    }
     // One line holds the title and all the filters: the position tabs, then the momentum toggles (« ↗ En hausse »,
     // « → Stable », « ↘ En baisse », « – Insuffisant »); they combine, and the selection is never cleared by a filter
     // (-25). On a narrow window the toggles show their arrow only (the word stays in the accessible name).
@@ -241,6 +263,8 @@
       esc(t('coach.roster.momentFalling')) +
       '</b> <b class="none">– ' +
       esc(t('coach.roster.momentNone')) +
+      '</b> <b class="mixed">⇅ ' +
+      esc(t('coach.roster.mixed')) +
       '</b><br><span>' +
       esc(t('coach.roster.onCourtCount', { n: all.filter(isOnCourt).length })) +
       ' · ' +

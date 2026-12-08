@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.7 |
+| Version | 1.8 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-08 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
@@ -33,7 +33,7 @@ it, the navigation between screens, and Settings.
 |---|---|---|
 | `UI-HOME-01` | Home shows, over the official gym artwork shown whole and untouched in every theme (`images/home/home-night.jpg`; portrait: full width, centred vertically between two blue bands of the roof colour, the brand centred just above the net, the cards at the bottom; landscape: full height on the left, the brand and the cards on the right; the brand stays light, only the cards follow the theme), the brand « VolleyLive Insight », (the cards shown depend on the role, `-17`) a compact write card « ACCÈS EN ÉCRITURE · PRÉPARATION & SAISIE », a compact read card « LECTURE SEULE · ANALYSE & CONSULTATION », the « RÉGLAGES » card — without tagline or explanation lines under the titles — and the build label « `<branch>` · build `<n>` », stamped at each commit by `tools/stamp_build.py` (`n` = commits of the branch, merged commits included). | Product |
 | `UI-HOME-02` | PRÉPARATION & SAISIE offers, in this order, « SAISIE DE MATCH » (UI-HUB) and « GESTION DES ÉQUIPES » (UI-TEAMS), and reminds that score, service, rotation and events can only be changed in Match Capture. | SYS-ARCH-07 |
-| `UI-HOME-03` | ANALYSE & CONSULTATION offers, in this order, « BIBLIOTHÈQUE DE MATCHS », « VUE COACH », « VUE SPECTATEUR » and « RAPPORTS DE MATCH », and reminds that nothing can be changed from these views. Coach View, Spectator View and reports are always reached through a match chosen in the Match Library. | SYS-ARCH-07 |
+| `UI-HOME-03` | ANALYSE & CONSULTATION offers, in this order, « BIBLIOTHÈQUE DE MATCHS », « VUE COACH », « VUE SPECTATEUR » and « RAPPORTS DE MATCH », and reminds that nothing can be changed from these views. Coach View, Spectator View and reports are always reached through a match chosen in the Match Library, which then offers only the action of the card chosen (UI-LIBRARY-18). | SYS-ARCH-07 |
 | `UI-HOME-04` | In the Nuit theme, write navigation is cyan and read navigation violet; in Carbone, Clair and Intense, the write card carries the theme accent and the read card stays neutral (SYS-DESIGN-09). Red, green and yellow are not used for navigation. | SYS-DESIGN |
 | `UI-HOME-05` | No Advanced Statistics entry or route exists (removed in v1.25.0). | Product decision |
 
@@ -115,3 +115,4 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.5 | 2026-11-30 | Settings: card « Reconnaissance vocale (SPEECH) » (UI-HOME-15). |
 | 1.6 | 2026-12-05 | Settings: card « Indicateurs de la fiche joueur » (UI-HOME-16, UI-PLAYER-CARD step 6), a limited exception to REQ1 (decision D9). |
 | 1.7 | 2026-12-08 | Role in Settings: SCORER, COACH (default), SPECTATOR, ADMIN choose the cards of the home; new card « VOIR MATCHS » (`-17`, `-18`). |
+| 1.8 | 2026-12-08 | ANALYSE & CONSULTATION: each card opens the library in its own mode (`-03`, UI-LIBRARY-18). |

@@ -440,3 +440,48 @@ html[data-tone='light'] .rs-view {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* « Signaux contrastés » (variant A): ⇅ at the top right of the card, in the accent colour; also in the legend. */
+.rs-mixed {
+  margin-left: auto;
+  font-size: clamp(16px, 1.7vw, 21px);
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--rs-accent);
+}
+.rs-legend .mixed {
+  color: var(--rs-accent);
+}
+
+/* Momentum band of the player sheet (variant C), under the header card: same look as the band of the cards. */
+.sheet-momentum {
+  --rs-rising: #3ddc84;
+  --rs-stable: #4aa3ff;
+  --rs-falling: #ff5c5c;
+  --rs-none: #9fb0c8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 40px;
+  margin: 8px 0 0;
+  padding: 4px 10px;
+  border-top: 3px solid var(--rs-c, var(--rs-none));
+  border-radius: 0 0 10px 10px;
+  background: color-mix(in srgb, var(--rs-c, var(--rs-none)) 30%, transparent);
+  color: var(--rs-c, var(--rs-none));
+  font-size: 15px;
+  font-weight: 800;
+}
+.sheet-momentum b {
+  color: var(--coach-cyan, #11d9f6);
+  font-weight: 800;
+}
+html[data-tone='light'] .sheet-momentum {
+  --rs-rising: #138a4a;
+  --rs-stable: #1f6fd1;
+  --rs-falling: #c62828;
+  --rs-none: #5b6b80;
+}
