@@ -690,6 +690,26 @@
   }
   // origin: the screen the library goes back to, « home » for the card « VOIR MATCHS » of the home (role SPECTATOR),
   // otherwise « insights » (the cards of « ANALYSE & CONSULTATION »).
+  // The reference match of the application (statistics/data/match_record_reference.json, served with it and kept by the
+  // offline cache) is a match of the library like any other: when it is not in the list it is added, read only. Silent
+  // when the file cannot be read.
+  function seedReference() {
+    if (!window.fetch) return;
+    fetch('statistics/data/match_record_reference.json')
+      .then(function (response) {
+        if (!response.ok) throw new Error('http ' + response.status);
+        return response.json();
+      })
+      .then(function (raw) {
+        var sum = validateImport(raw);
+        load();
+        if (findSum(sum.id)) return;
+        upsertHistory(raw, 'match_record_reference.json', null, 'imported');
+        load();
+        renderLibrary();
+      })
+      .catch(function () {});
+  }
   function openLibrary(mode, origin) {
     state.mode = mode || 'library';
     state.origin = origin === 'home' ? 'home' : 'insights';
@@ -703,6 +723,7 @@
     displayScreen($('matchLibraryScreen'));
     renderLibrary();
     $('matchLibraryList').focus();
+    seedReference();
   }
   function findSum(id, source) {
     return state.all.find(function (item) {
