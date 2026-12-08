@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` |
 | Status | Current |
-| Version | 1.14 |
+| Version | 1.15 |
 | Applies to | VolleyLive v1.28.0, build 246 and later |
 | Last review | 2026-12-08 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer`: model, catalogue, tiers), `js/shared-player-ui.js` (`VolleyPlayerUI`: role vocabulary, chip, card, counter strip, indicator tile, table, attack panels), `js/shared-score-gap.js` (`VolleyScoreGap`), `css/player-card.css` (role palette, blocks), `js/coach-sheet.js`, `js/coach-sheet-tabs.js` and `css/coach-sheet.css` (the player sheet), `settings.js` (tiers setting). Baseline measured on v1.28.0 build 226 (inventory `docs/VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). |
@@ -357,6 +357,8 @@ K2 or K3 already shows is not repeated in a tab. Mock-ups: `UI-PLAYER-CARD_mocku
 | `UI-PLAYER-CARD-159` | The zone of an attack is inferred from the player's zone at the start of the rally (line-up of the rally, libero applied), for the attacks only (never the serves) and for an OH or an OPP: OPP zone 4 → 4, zone 2 or 3 → 2, zone 5, 6 or 1 → 1 (back-row attack); OH zone 3 or 4 → 4, zone 2 → 2, zone 5, 6 or 1 → 6 (pipe). `VolleyPlayer.stats(…).zones` gives, per zone, attempts, kills, errors, blocked, in play, net efficiency and sample, with `inferred: true` and the attacks of unknown zone (`unknown`); null for another position (reason `NOT_FOR_POSITION`). | Product decision of 2026-12-05 |
 | `UI-PLAYER-CARD-160` | Retired in 1.10: the views « Marque », « Erreur », « Continue » are replaced by the three-segment bar of each zone (`-153`). | Product decision of 2026-12-06 |
 | `UI-PLAYER-CARD-161` | In « Impact par rotation », the net efficiency of each rotation is coloured on the attack limits of the player's position (NAIA MEN — DEFAULT, DOM-THRESHOLDS): green from the green limit, yellow from the orange limit, orange from 0 %, red below 0 % (`VolleyPlayer.efficiencyBand`), on its value, its bar and its left edge; a rotation under 3 attempts, or a position without a rule, stays grey. A legend gives the four bands with the limits of the position (« ≥ 30 % · 20–30 % · 0–20 % · < 0 % » for an OPP). | Product decision of 2026-12-06; DOM-THRESHOLDS |
+| `UI-PLAYER-CARD-162` | **Comparer avec un autre joueur**: the navigation line of the sheet has a button « ⇄ Comparer avec un autre joueur » (before « Exporter la fiche »); it goes back to « Équipe » with this player selected and the tab of his position (UI-COACH-ROSTER-19). | Product (2026-12-08) |
+| `UI-PLAYER-CARD-163` | **Momentum band**: under the `header` card, a band « ↗ Momentum : En hausse » (or « → Stable », « ↘ En baisse », « – Insuffisant ») with the look of the band of the cards of « Équipe » (3 px line and 30 % tint of the momentum colour), followed by « ⇅ Signaux contrastés » in the accent colour when the signals are contrasted. It uses the model of « Équipe » (`VolleyRoster.momentum`) and the period of the sheet; it is not shown for an unavailable player or without a match. | Product (2026-12-08, variant C) |
 
 ## 5. States, errors and edge cases
 
@@ -594,6 +596,7 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | `UI-PLAYER-CARD-68`, `-70` to `-75` | `tests/coach/test_player_sheet.py::test_every_entry_point_opens_the_right_player`; `tests/coach/test_matrix.py::test_cell_popup_opens_the_player_sheet`; `tests/coach/test_coach_views.py::test_coach_navigation_live_data_and_player_detail` |
 | `UI-PLAYER-CARD-69` | `tests/coach/test_live_court.py::test_live_court_requests_rotation_in_portrait`; `tests/coach/test_coach_consistency.py::test_live_court_on_ipad_portrait_and_rotation_from_the_phone_gate` |
 | `UI-PLAYER-CARD-76` | Retired |
+| `UI-PLAYER-CARD-162`, `-163` | Manual (no automated test yet): open a sheet from « Équipe » and from LIVE COURT, check the band and the button « Comparer avec un autre joueur » |
 | `UI-PLAYER-CARD-77`, `-79` | Manual: the reports dialog and the capture and Teams screens hold no `data-open-player` (search of the code) |
 | `UI-PLAYER-CARD-78` | `tests/spectator/test_ranking.py::test_ranking_filters_and_values_are_derived_from_official_json` (chip of the ranking rows); the timeline avatar is an alias in 1.0 (O17) |
 | `UI-PLAYER-CARD-80`, `-81`, `-117` | `tests/coach/test_player_sheet.py::test_export_the_sheet_holds_this_player_only` |
@@ -643,3 +646,4 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | 1.12 | 2026-12-06 | `header` card: role chip before the number, smaller name, no « Zone n », no status pill, the alert without its percentage (`-35`, `-38`, `-102`). « Attaque par zone »: only the counts in the coloured segments, which fill the cell; no zone numbers (`-153`). |
 | 1.13 | 2026-12-06 | The page « Équipe » is « Rotations »: the chips of its court open the sheet (`-74`, UI-COACH-ROTATIONS 2.0). |
 | 1.14 | 2026-12-08 | The page « Joueurs » is replaced by « Équipe » (UI-COACH-ROSTER 2.0): a tap on a card selects it, the sheet opens from « Fiche joueur » (`-71`). |
+| 1.15 | 2026-12-08 | Sheet: « Comparer avec un autre joueur » (`-162`) and the momentum band under the header card (`-163`). |
