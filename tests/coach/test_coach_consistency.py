@@ -3,8 +3,9 @@ iPhone 13 (portrait and landscape), brand and source badge never overlap."""
 import json
 
 from helpers import APP_URI, ROOT
+from capture_v1 import capture_v1
 
-V1 = json.loads((ROOT / "tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json").read_text(encoding="utf-8"))
+V1 = capture_v1()
 
 
 def open_coach(browser, viewport):

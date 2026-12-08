@@ -145,3 +145,13 @@ def test_overview_table_switches_between_percentages_and_numbers(browser):
     assert table.locator(".rotation-chart-head [data-phase]").count() == 3
     assert errors == []
     page.close()
+
+
+def test_no_best_rotation_no_watch_card_and_no_comparison_through_the_players(browser):
+    """UI-COACH-ROTATIONS-06: the page names no best rotation, no « À surveiller » card and no link « Comparer via les joueurs »."""
+    page, errors = _open(browser)
+    text = page.locator("#coachContent").inner_text()
+    for sentence in ("Meilleure rotation", "À surveiller", "Comparer via les joueurs"):
+        assert sentence not in text, sentence
+    assert errors == []
+    page.close()

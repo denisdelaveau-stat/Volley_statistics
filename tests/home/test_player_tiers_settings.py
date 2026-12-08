@@ -8,7 +8,7 @@ from helpers import APP_URI
 
 KEY = "volleyLive.playerTiers.v1"
 ROOT = Path(__file__).resolve().parents[2]
-V2_FIXTURE = json.loads((ROOT / "statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json").read_text(encoding="utf-8"))
+V2_FIXTURE = json.loads((ROOT / "statistics/data/match_record_reference.json").read_text(encoding="utf-8"))
 
 
 def open_settings(browser, stored=None, viewport=None):
@@ -106,7 +106,7 @@ def test_the_player_sheet_follows_the_setting(browser):
     )
     page.reload()
     page.evaluate("window.VolleyCoach.open('live-court')")
-    page.locator('[data-live-player="15"]').click()  # an OH
+    page.locator('[data-live-player="6"]').click()  # an OH (#06, on court at the end of set 3)
     k1 = page.locator(".pc-tier-k1 [data-metric]").evaluate_all("x => x.map(e => e.dataset.metric)")
     assert k1 == ["attackEfficiency", "receptionQuality", "defenceQuality", "serveEffectiveness"]
     k2 = page.locator(".pc-tier-k2 [data-metric]").evaluate_all("x => x.map(e => e.dataset.metric)")

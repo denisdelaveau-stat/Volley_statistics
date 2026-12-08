@@ -1,5 +1,5 @@
 /* VolleyLive Coach View — Duel de poste: the difference indicator between two players on one indicator.
-   Spec: docs/specs/UI-PLAYER-CARD.md 4.15 (-129 to -133), TO_DO/UI-COACH-DUEL.md.
+   Spec: docs/specs/UI-PLAYER-CARD.md 4.15 (-129 to -133), docs/specs/UI-COACH-DUEL.md.
 
    Pure module: no DOM, no storage. It reads two indicator figures of the player model (VolleyPlayer.stats(...).metrics[id])
    and says which side is higher, by how much, with how many chevrons, and in which status colour.

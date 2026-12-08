@@ -75,7 +75,7 @@ test('momentum: an indicator the model does not build is NOT_COMPUTABLE, the oth
 });
 
 test('entries of a real match: one per player, fixed order, status and momentum (-09, -10, -18)', () => {
-  const data = A.toCoachData(fixture('statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json'));
+  const data = A.toCoachData(fixture('statistics/data/match_record_reference.json'));
   const list = R.entries(data, { kind: 'match' });
   assert.ok(list.length >= 6, 'every player of the roster');
   // Position group, then ascending jersey number, never ordered by momentum.
@@ -100,7 +100,7 @@ test('entries of a real match: one per player, fixed order, status and momentum 
 });
 
 test('entries: a player who is not present is UNAVAILABLE with no momentum computed (-11, -63)', () => {
-  const data = A.toCoachData(fixture('statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json'));
+  const data = A.toCoachData(fixture('statistics/data/match_record_reference.json'));
   const bench = R.entries(data, { kind: 'match' }).find((e) => e.status === 'BENCH');
   assert.ok(bench, 'a player on the bench');
   data.match.team.roster.find((p) => String(p.number) === bench.playerId).present = false;

@@ -3,9 +3,10 @@ scrubber, set switch, integrity footer and layout without horizontal scroll."""
 import json
 
 from helpers import APP_URI, ROOT
+from capture_v1 import capture_v1
 
-V1 = json.loads((ROOT / "tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json").read_text(encoding="utf-8"))
-LAST = V1["events"][-1]  # point of A that ends set 2 at 21–25
+V1 = capture_v1(upto_set=2)  # the reference match stopped at the end of set 2 (25–16, 25–14)
+LAST = V1["events"][-1]  # the point of ours that ends set 2 at 25–14
 
 
 def hidden(page):
@@ -60,9 +61,9 @@ def test_card_opens_once_at_the_end_of_a_set_on_the_live_match(browser):
     assert page.locator(".ss-view .coach-title").inner_text() == "Synthèse."
     assert page.locator("[data-summary-moment]").input_value() == "2:end"
     # The live match wins over the replay held by the session.
-    assert page.locator(".ss-banner").inner_text().split("\n")[:2] == ["Nous", "21"]
+    assert page.locator(".ss-banner").inner_text().split("\n")[:2] == ["Nous", "25"]
     assert page.locator(".ss-pill").count() == 0 and page.locator(".ss-back").count() == 0  # no top bar (2026-12-07)
-    assert "SET PERDU" in page.locator(".ss-result").inner_text()
+    assert "SET GAGNÉ" in page.locator(".ss-result").inner_text()
     # « Fermer » goes back to the capture screen; a reload does not open the card again.
     page.locator(".ss-actions [data-summary-close]").click()
     assert hidden(page)
@@ -92,7 +93,7 @@ def test_card_content_colours_scrubber_set_switch_and_integrity(browser):
     page.wait_for_timeout(100)
     # A replay: the ends of set only (no timeout recorded, no set in progress), the last one is shown.
     options = page.locator("[data-summary-moment] option").all_inner_texts()
-    assert options == ["Set 1 · Fin de set 25–22", "Set 2 · Fin de set 21–25"]
+    assert options == ["Set 1 · Fin de set 25–16", "Set 2 · Fin de set 25–14"]
     assert page.locator("[data-summary-moment]").input_value() == "2:end"
     assert page.locator(".ss-kpi").count() == 4
     # Points for us are green, points for A are red, on every bar, dot and counter.
@@ -112,7 +113,7 @@ def test_card_content_colours_scrubber_set_switch_and_integrity(browser):
     # No timeout is recorded: the banner says so; the scrubber starts on the last rally.
     assert "TM : non saisis" in page.locator(".ss-meta").inner_text()
     detail = page.locator("[data-ss-detail]")
-    assert detail.inner_text().startswith("Rally 46 · 21–25")
+    assert detail.inner_text().startswith("Rally 39 · 25–14")
     page.locator("[data-summary-scrub]").fill("0")
     assert detail.inner_text() == "Début du set · 0–0"
     page.locator("[data-summary-scrub]").fill("1")
@@ -204,7 +205,7 @@ def test_timeout_card_is_the_set_card_on_the_current_set_and_records_timeouts(br
     assert "TM : NOUS 1/2 · A 1/2" in page.locator(".ss-meta").inner_text()
     # The recorded timeouts are moments of the list; the first one shows the set as it was at that rally, read-only.
     options = page.locator("[data-summary-moment] option").all_inner_texts()
-    assert options[0] == "Set 1 · Fin de set 25–22" and options[-1].startswith("Set 2 · En cours ")
+    assert options[0] == "Set 1 · Fin de set 25–16" and options[-1].startswith("Set 2 · En cours ")
     assert options[1].startswith("Set 2 · TM nous à ") and options[2].startswith("Set 2 · TM A à ")
     page.locator("[data-summary-moment]").select_option("2:t0")
     page.wait_for_timeout(100)

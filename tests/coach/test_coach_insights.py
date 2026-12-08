@@ -4,8 +4,9 @@ the view concerned, and the empty variant."""
 import json
 
 from helpers import APP_URI, ROOT
+from capture_v1 import capture_v1
 
-V1 = json.loads((ROOT / "tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json").read_text(encoding="utf-8"))
+V1 = capture_v1()
 
 
 def open_coach(browser, events, timeouts=None):
@@ -28,8 +29,9 @@ def open_coach(browser, events, timeouts=None):
 
 
 def test_alerts_page_home_card_since_windows_and_history(browser):
-    timeouts = [{"set": 2, "team": "US", "afterRally": 30, "scoreA": 13, "scoreB": 17, "at": ""}]
-    page, errors = open_coach(browser, V1["events"][:-12], timeouts)
+    # Reference match, set 3 at 24–21: the weak rotation P5 is the one active alert; our timeout was taken at 22–16.
+    timeouts = [{"set": 3, "team": "US", "afterRally": 38, "scoreA": 22, "scoreB": 16, "at": ""}]
+    page, errors = open_coach(browser, V1["events"][:125], timeouts)
     # Home card: the most severe active insight gives the attention and the status line.
     card = page.locator('[data-home-open="insights"]')
     assert page.locator(".ch-title").all_inner_texts()[-1] == "Alertes"  # last card of the home
@@ -38,25 +40,35 @@ def test_alerts_page_home_card_since_windows_and_history(browser):
     assert card.locator(".ch-status").inner_text() == "1 alerte active"
     card.click()
     assert page.locator(".ci-title").inner_text() == "Alertes."
-    assert "Set 2 · 15–19 · 34 rallys analysés" in page.locator(".ci-score").inner_text()
-    # The fixture records no reception: the serve-target detector is announced as off.
-    assert "Réceptions non saisies" in page.locator(".ci-coverage").inner_text()
+    assert "Set 3 · 24–21 · 45 rallys analysés" in page.locator(".ci-score").inner_text()
+    # The reference match records receptions (the faults of ours): the serve-target detector is on, no coverage note.
+    assert page.locator(".ci-coverage").count() == 0
     active = page.locator(".ci-cards").first.locator(".ci-card")
     assert active.count() == 1
     assert active.locator(".ci-badge").inner_text().endswith("À SURVEILLER")
-    assert active.locator("h3").inner_text() == "Rotation P2 à surveiller"
-    assert active.locator(".ci-evidence li").all_inner_texts() == ["side-out 29 % (2/7) en P2", "P2 : 2–7 rallys dans le set"]
+    assert active.locator("h3").inner_text() == "Rotation P5 à surveiller"
+    assert active.locator(".ci-evidence li").all_inner_texts() == ["side-out 29 % (2/7) en P5", "P5 : 2–7 rallys dans le set", "observé avec une réception positive de 0 % (équipe 0 %)"]
     since = page.locator(".ci-since")
-    assert since.nth(0).locator("h3").inner_text() == "Depuis le temps mort (13–17)"
-    assert "2–2 sur 4 rallys" in since.nth(0).inner_text()
-    assert since.nth(1).locator("h3").inner_text() == "Depuis l’entrée de #6 pour #11 (15–19)"
-    assert "Pas encore de rally depuis" in since.nth(1).inner_text()
+    assert since.nth(0).locator("h3").inner_text() == "Depuis le temps mort (22–16)"
+    assert "2–5 sur 7 rallys" in since.nth(0).inner_text()
+    assert since.nth(1).locator("h3").inner_text() == "Depuis l’entrée de #8 pour #12 (20–15)"
+    assert "4–6 sur 10 rallys" in since.nth(1).inner_text()
     history = page.locator(".ci-history li").all_inner_texts()
-    assert len(history) == 3 and "A : 5 points d’affilée" in history[0]
+    assert len(history) == 2 and "A : 4 points d’affilée" in history[0]
     # « Ouvrir la vue » opens the rotations on the rotation concerned.
     active.locator("[data-insight-open]").click()
     page.wait_for_timeout(100)
-    assert page.locator('.rotation-tabs [data-rotation="p2"]').get_attribute("class") == "active"
+    assert page.locator('.rotation-tabs [data-rotation="p5"]').get_attribute("class") == "active"
+    assert errors == []
+    page.close()
+    # A match whose receptions are not recorded (a reception fault becomes a point of A): the detector is announced as off.
+    no_reception = [
+        dict(e, action="adverse", player="A", result="point", pointOrigin="earned") if e["action"] == "reception" else e
+        for e in V1["events"][:125]
+    ]
+    page, errors = open_coach(browser, no_reception)
+    page.evaluate("window.VolleyCoach.open('insights')")
+    assert "Réceptions non saisies" in page.locator(".ci-coverage").inner_text()
     assert errors == []
     page.close()
 
@@ -66,8 +78,8 @@ def test_alerts_without_match_and_while_a_run_is_on(browser):
     page.evaluate("window.VolleyCoach.open('insights')")
     assert "Aucun match chargé" in page.locator("#coachContent").inner_text()
     page.close()
-    # Set 2 up to 12–16, A on a run of 4: a critical alert, first in the list.
-    page, errors = open_coach(browser, V1["events"][:-18])
+    # Set 3 up to 22–20, A on a run of 4 points: a critical alert, first in the list.
+    page, errors = open_coach(browser, V1["events"][:122])
     page.evaluate("window.VolleyCoach.open('insights')")
     first = page.locator(".ci-card").first
     assert first.locator(".ci-badge").inner_text().endswith("CRITIQUE")

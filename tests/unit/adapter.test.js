@@ -4,8 +4,8 @@ const assert = require('node:assert/strict');
 const { loadBrowserScripts, fixture } = require('./load-browser-scripts');
 
 const { VolleyStatsAdapter: A } = loadBrowserScripts('statistics/adapter.js');
-const CAPTURE = 'tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json';
-const UNIFIED = 'statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json';
+const CAPTURE = 'capture-v1';
+const UNIFIED = 'statistics/data/match_record_reference.json';
 
 test('detects the two supported document formats', () => {
   assert.equal(A.detectFormat(fixture(CAPTURE)), 'capture-v1');

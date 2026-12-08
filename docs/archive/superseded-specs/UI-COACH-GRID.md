@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Spec ID | `UI-COACH-GRID` (proposed; the spec moves to `docs/specs/` when it is implemented) |
-| Status | Draft — on hold (decision of 2026-12-07): the Duel became the player sheet in two columns (UI-PLAYER-CARD 4.15) and REQ1 and REQ2 keep the Coach View fixed, without user recomposition (4.7, 4.8). UI-COACH-ROSTER keeps from this spec only the 44 pt touch size and the square card. |
+| Status | Superseded (2026-12-08): never built; the Duel became the player sheet in two columns (UI-PLAYER-CARD 4.15) and the Coach View stays fixed (REQ1, REQ2), so there is no module grid and no recomposition. Kept for history. |
 | Version | 1.0 (spec version) |
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-04 |
@@ -613,3 +613,4 @@ Acceptance criteria, as in the working document:
    confirmed.
 10. Validate the full device matrix of section 9 on real devices.
 11. Apply the changes of sections 5.2 and 5.5, and move the spec to `docs/specs/`.
+| — | 2026-12-08 | Superseded: the square-module grid is abandoned (nothing built; the pages use responsive CSS). The 44 pt touch size is SYS-DESIGN-04 and the square card is UI-COACH-ROSTER; moved to `docs/archive/superseded-specs/`. |

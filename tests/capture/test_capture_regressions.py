@@ -122,7 +122,7 @@ def test_pwa_cache_version_and_shell_assets():
     assert CACHE_NAME in service_worker
     assert "coach.css" in service_worker
     assert "coach.js" in service_worker
-    assert "As_cannes_vs_Frejus_2026-11-15.fixture.v2.json" in service_worker
+    assert "match_record_reference.json" in service_worker
     assert "reference-fixture.js" in service_worker
     for asset in ("index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"):
         assert asset in service_worker

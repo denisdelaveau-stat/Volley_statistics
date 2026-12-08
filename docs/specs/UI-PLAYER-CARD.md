@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` |
 | Status | Current |
-| Version | 1.15 |
+| Version | 1.16 |
 | Applies to | VolleyLive v1.28.0, build 246 and later |
 | Last review | 2026-12-08 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer`: model, catalogue, tiers), `js/shared-player-ui.js` (`VolleyPlayerUI`: role vocabulary, chip, card, counter strip, indicator tile, table, attack panels), `js/shared-score-gap.js` (`VolleyScoreGap`), `css/player-card.css` (role palette, blocks), `js/coach-sheet.js`, `js/coach-sheet-tabs.js` and `css/coach-sheet.css` (the player sheet), `settings.js` (tiers setting). Baseline measured on v1.28.0 build 226 (inventory `docs/VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). |
-| Related specs | UI-COACH-LIVE, UI-COACH-ROSTER, UI-COACH-MATRIX, UI-COACH-SET-SUMMARY, UI-COACH-OPP, UI-COACH-HOME, UI-HOME, SYS-DATA, UI-CAPTURE, UI-SUBS, UI-SETLINEUP, UI-TEAMS, UI-REPORTS-GENERATION, UI-SPECTATOR-RANKING, UI-SPECTATOR-TIMELINE, DOM-STATS, DOM-THRESHOLDS, SYS-ARCH, SYS-DESIGN, SYS-I18N, SYS-PWA, SYS-QA; drafts UI-COACH-ROSTER, UI-COACH-DUEL, UI-COACH-COMPARE, UI-COACH-ANALYSIS, UI-SPECTATOR-FOLLOW |
+| Related specs | UI-COACH-LIVE, UI-COACH-ROSTER, UI-COACH-MATRIX, UI-COACH-SET-SUMMARY, UI-COACH-OPP, UI-COACH-HOME, UI-HOME, SYS-DATA, UI-CAPTURE, UI-SUBS, UI-SETLINEUP, UI-TEAMS, UI-REPORTS-GENERATION, UI-SPECTATOR-RANKING, UI-SPECTATOR-TIMELINE, DOM-STATS, DOM-THRESHOLDS, SYS-ARCH, SYS-DESIGN, SYS-I18N, SYS-PWA, SYS-QA; drafts UI-COACH-DUEL-NEXT, UI-COACH-ANALYSIS-NEXT, UI-SPECTATOR-FOLLOW |
 
 ## 1. Purpose
 
@@ -73,7 +73,7 @@ These specs change in the same commit as the code that implements this spec (REA
 |---|---|
 | UI-COACH-ROSTER | Its « player page » (`-73`, `-74`) is this sheet; its cards and list use the chip, the `compact` card and the `ranking` table. No second player page. |
 | UI-COACH-DUEL | Two sheets side by side with the same blocks and indicators; the « Comparer » action of the sheet leads to it. |
-| UI-COACH-COMPARE | Owns the indicator catalogue per position (4.3 there); the tiers of the sheet use its `metricId` values and its position matrix. Its « swap » of metrics (on hold, 4.12 there) is replaced by the tier setting of 4.14. |
+| UI-COACH-COMPARE (archived) | Held the indicator catalogue per position; the catalogue is now owned by 4.14 of this spec (`VolleyPlayer.metrics`, `tiers`, `defaultTiers`). Its « swap » of metrics was dropped: the tier setting of 4.14 replaces it. |
 | UI-COACH-ANALYSIS | A multi-player view; every player is a chip that opens the sheet. Needs a decision against REQ2. |
 | UI-SPECTATOR-FOLLOW | The spectator detail card is a reduced variant of the sheet using the same model and chip. |
 
@@ -169,7 +169,7 @@ An indicator is one figure of the catalogue of 4.14 (attack efficiency, receptio
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-PLAYER-CARD-43` | `VolleyPlayerUI.indicatorTile(stats, metricId, {tier})` draws one indicator of the catalogue of 4.14, SERVICE included; the indicators offered follow the position (DOM-THRESHOLDS, UI-COACH-COMPARE), and a skill not evaluated for the position is not offered. | Inventory M3 |
+| `UI-PLAYER-CARD-43` | `VolleyPlayerUI.indicatorTile(stats, metricId, {tier})` draws one indicator of the catalogue of 4.14, SERVICE included; the indicators offered follow the position (DOM-THRESHOLDS, UI-COACH-COMPARE (archived)), and a skill not evaluated for the position is not offered. | Inventory M3 |
 | `UI-PLAYER-CARD-44` | A K1 tile shows the value coloured by status, the raw counts (with the low-sample « ! » of `-122`), the trend, the counters, the 5 latest results and the curve as UI-COACH-LIVE-10, -13, -14 and -15 state; a K2 tile shows the value, the status, the raw counts, the trend and the 5 latest results; a K3 row shows the label, the value, the status and the trend. | UI-COACH-LIVE |
 | `UI-PLAYER-CARD-45` | The SERVICE tile shows services, aces and errors with a neutral value until DOM-THRESHOLDS defines a serve rule. | Open point O4 |
 | `UI-PLAYER-CARD-46` | In the right column of the sheet (873 px wide at 1180 × 820), K1 is one row of its 2 to 4 tiles of equal width, each 240 px high (at least 200 px) with a curve at least 56 px high; K2 tiles are 213 × 120 px, four per row; K3 rows are 431 × 44 px, two per row. Minimum widths: K1 tile 200 px, K2 tile 160 px, K3 row 266 px. All are proposals to validate on the iPad (O8). | Inventory C5; mock-up |
@@ -258,7 +258,7 @@ An indicator is one figure of the catalogue of 4.14 (attack efficiency, receptio
 
 The sheet ranks the indicators of the player's position in three tiers. K1 holds the key indicators and is always visible at
 the top of the sheet; K2 is visible below it; K3 is the detail and is folded by default. The catalogue is the one of
-UI-COACH-COMPARE (4.3 there): `attackEfficiency`, `receptionQuality`, `defenceQuality`, `serveEffectiveness`, `blockImpact`,
+UI-COACH-COMPARE (archived) (4.3 there): `attackEfficiency`, `receptionQuality`, `defenceQuality`, `serveEffectiveness`, `blockImpact`,
 `setQuality`, `attackOnSets`, `attackInvolvement`, `defensiveInvolvement` (`receptionStability`, « RÉGULARITÉ », is not an indicator of the sheet: retired on 2026-12-06 by the product owner).
 
 | ID | Requirement | Rule / source |
@@ -269,10 +269,10 @@ UI-COACH-COMPARE (4.3 there): `attackEfficiency`, `receptionQuality`, `defenceQu
 | `UI-PLAYER-CARD-100` | Section K3 is titled « K3 · Détail » and is folded by default behind a button « Afficher le détail (n) » (n = number of indicators) that becomes « Masquer le détail »; the button is at least 44 px high, carries `aria-expanded`, and the fold state is not stored. | Progressive disclosure |
 | `UI-PLAYER-CARD-101` | The three sections are visually distinct (title bar, tile size of 4.7, accent for K1) and the tier is also written in the title, never given by colour alone. | SYS-DESIGN-08 |
 | `UI-PLAYER-CARD-102` | The alert zone and the counter strip of the header are outside the tiers and always visible. | UI-COACH-LIVE-16 |
-| `UI-PLAYER-CARD-103` | An indicator not offered for the position (marked « — » in the position matrix of UI-COACH-COMPARE, for example attack for a libero) is not shown in K1 or K2; when the player has recorded actions of that skill, it appears in K3: « N/A » in grey with its raw counts when DOM-THRESHOLDS has no rule for the position, coloured by its rule when it has one (a middle blocker who receives, `mbWhenReceiving`). The model exposes `offered` (in the tiers) and `evaluated` (offered or ruled). | DOM-THRESHOLDS-11, DOM-THRESHOLDS reception rule |
+| `UI-PLAYER-CARD-103` | An indicator not offered for the position (marked « — » in the position matrix of UI-COACH-COMPARE (archived), for example attack for a libero) is not shown in K1 or K2; when the player has recorded actions of that skill, it appears in K3: « N/A » in grey with its raw counts when DOM-THRESHOLDS has no rule for the position, coloured by its rule when it has one (a middle blocker who receives, `mbWhenReceiving`). The model exposes `offered` (in the tiers) and `evaluated` (offered or ruled). | DOM-THRESHOLDS-11, DOM-THRESHOLDS reception rule |
 | `UI-PLAYER-CARD-104` | When an alert of the header concerns an indicator of K3, K3 unfolds by itself and the indicator is highlighted; the fold button stays usable. | UI-COACH-LIVE-04 |
 | `UI-PLAYER-CARD-105` | The order of the indicators inside a tier is the order of the default table below, then the moved indicators in catalogue order. | Predictability |
-| `UI-PLAYER-CARD-106` | The default selection per position is the following table, fixed by this spec, kept in one place (`VolleyPlayer.defaultTiers`) and validated with the coach (decision D9). | UI-COACH-COMPARE position matrix |
+| `UI-PLAYER-CARD-106` | The default selection per position is the following table, fixed by this spec, kept in one place (`VolleyPlayer.defaultTiers`) and validated with the coach (decision D9). | UI-COACH-COMPARE (archived) position matrix |
 
 | Position | K1 · Indicateurs clés | K2 · Complémentaires | K3 · Détail | Locked in K1 |
 |---|---|---|---|---|
@@ -311,11 +311,11 @@ tiers, the same model, the same components. Mock-up: `UI-PLAYER-CARD_mockup_duel
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-PLAYER-CARD-125` | The duel compares exactly two players of the same position; the sections K1, K2 and K3 and their indicators come from `VolleyPlayer.tiers(position)` (`-107`), so a move made in Réglages changes the sheet and the duel together; the period (`-60`) is common to the two players. | UI-COACH-DUEL-04, -113 |
-| `UI-PLAYER-CARD-126` | The header shows the two identity cards (`header` card: letter, number, name, role, presence « Sur le terrain » / « Sur le banc », status pill, PTS · ERR · EFF), a « VS » emblem between them, the period selector and « ⇄ Changer B »; A is on the left, B on the right, and the order only changes when the coach changes B. | UI-COACH-DUEL-15, -123 |
+| `UI-PLAYER-CARD-126` | The header shows the two identity cards (`header` card: letter, number, name, role, momentum arrow, PTS · ERR · EFF; the presence « Sur le terrain » / « Sur le banc » is not built yet, `TO_DO/UI-COACH-DUEL-NEXT.md` `-13`), a « VS » emblem between them, the period selector and « ⇄ Changer B »; A is on the left, B on the right, and the order only changes when the coach changes B. | UI-COACH-DUEL-15, -123 |
 | `UI-PLAYER-CARD-127` | The players are told apart by the letter « A » / « B » in a square, by their side, and in the charts by the line style (A solid, B dashed); no colour identifies a player, and the colours of the duel are the status colours only. | SYS-DESIGN-08; UI-COACH-DUEL-114 |
 | `UI-PLAYER-CARD-128` | A K1 tile of the duel is a card of 375 × 220 px at 1180 × 820 (three per row, minimum 300 × 200) holding the title and the sub-title of the indicator, the two halves of `-134` on both sides of the difference indicator of `-129`, and one chart (`-135`). | Mock-up |
 | `UI-PLAYER-CARD-129` | The difference indicator of a K1 tile is placed between the two values and has two parts: chevrons pointing toward the higher value (« ◀ » toward A, « ▶ » toward B) and, under them, the gap written in the unit of the indicator (« +13 pts », « +0.17 »). Equality (gap below the equality limit) shows « = » and the limit (« < 2 pts »). | UI-COACH-DUEL-115 |
-| `UI-PLAYER-CARD-130` | The chevrons are filled triangles 10 px high and 7 px wide, with the same size on both sides and in K1 and K2, without glow or outline; only their number changes: 1, 2 or 3 with the gap measured in normalised points of UI-COACH-COMPARE (proposal: 1 from 2 to less than 5, 2 from 5 to less than 10, 3 from 10; equality below 2); the limits are in `coach-live-config.js`, not user settings (open point O11). | UI-COACH-DUEL-116 |
+| `UI-PLAYER-CARD-130` | The chevrons are filled triangles 10 px high and 7 px wide, with the same size on both sides and in K1 and K2, without glow or outline; only their number changes: 1, 2 or 3 with the gap measured in normalised points of UI-COACH-COMPARE (archived) (proposal: 1 from 2 to less than 5, 2 from 5 to less than 10, 3 from 10; equality below 2); the limits are in `coach-live-config.js`, not user settings (open point O11). | UI-COACH-DUEL-116 |
 | `UI-PLAYER-CARD-131` | The chevrons and the gap take the status colour of the higher value (green, orange, red) and are grey when the higher value has no threshold rule; they never replace the written gap. | UI-COACH-DUEL-117; SYS-DESIGN-08 |
 | `UI-PLAYER-CARD-132` | A `WORKLOAD` indicator (implication, sollicitation) shows its gap as a grey number without chevron: nothing is better or worse. | UI-COACH-DUEL-118 |
 | `UI-PLAYER-CARD-133` | When a player has no eligible data for an indicator, his side shows « – » and the centre shows neither chevrons nor gap; a missing value is never shown as zero. | UI-COACH-DUEL-119; DOM-STATS-06 |
@@ -357,7 +357,7 @@ K2 or K3 already shows is not repeated in a tab. Mock-ups: `UI-PLAYER-CARD_mocku
 | `UI-PLAYER-CARD-159` | The zone of an attack is inferred from the player's zone at the start of the rally (line-up of the rally, libero applied), for the attacks only (never the serves) and for an OH or an OPP: OPP zone 4 → 4, zone 2 or 3 → 2, zone 5, 6 or 1 → 1 (back-row attack); OH zone 3 or 4 → 4, zone 2 → 2, zone 5, 6 or 1 → 6 (pipe). `VolleyPlayer.stats(…).zones` gives, per zone, attempts, kills, errors, blocked, in play, net efficiency and sample, with `inferred: true` and the attacks of unknown zone (`unknown`); null for another position (reason `NOT_FOR_POSITION`). | Product decision of 2026-12-05 |
 | `UI-PLAYER-CARD-160` | Retired in 1.10: the views « Marque », « Erreur », « Continue » are replaced by the three-segment bar of each zone (`-153`). | Product decision of 2026-12-06 |
 | `UI-PLAYER-CARD-161` | In « Impact par rotation », the net efficiency of each rotation is coloured on the attack limits of the player's position (NAIA MEN — DEFAULT, DOM-THRESHOLDS): green from the green limit, yellow from the orange limit, orange from 0 %, red below 0 % (`VolleyPlayer.efficiencyBand`), on its value, its bar and its left edge; a rotation under 3 attempts, or a position without a rule, stays grey. A legend gives the four bands with the limits of the position (« ≥ 30 % · 20–30 % · 0–20 % · < 0 % » for an OPP). | Product decision of 2026-12-06; DOM-THRESHOLDS |
-| `UI-PLAYER-CARD-162` | **Comparer avec un autre joueur**: the navigation line of the sheet has a button « ⇄ Comparer avec un autre joueur » (before « Exporter la fiche »); it goes back to « Équipe » with this player selected and the tab of his position (UI-COACH-ROSTER-19). | Product (2026-12-08) |
+| `UI-PLAYER-CARD-162` | **Comparer avec un autre joueur**: the navigation line of the sheet has a button « ⇄ Comparer » (tooltip « Comparer avec un autre joueur », before « Exporter la fiche »), styled like « Exporter la fiche » and on one line so that the key indicators stay fully visible on an iPad mini; it goes back to « Équipe » with this player selected and the tab of his position (UI-COACH-ROSTER-19). | Product (2026-12-08) |
 | `UI-PLAYER-CARD-163` | **Momentum band**: under the `header` card, a band « ↗ Momentum : En hausse » (or « → Stable », « ↘ En baisse », « – Insuffisant ») with the look of the band of the cards of « Équipe » (3 px line and 30 % tint of the momentum colour), followed by « ⇅ Signaux contrastés » in the accent colour when the signals are contrasted. It uses the model of « Équipe » (`VolleyRoster.momentum`) and the period of the sheet; it is not shown for an unavailable player or without a match. | Product (2026-12-08, variant C) |
 
 ## 5. States, errors and edge cases
@@ -402,13 +402,13 @@ K2 or K3 already shows is not repeated in a tab. Mock-ups: `UI-PLAYER-CARD_mocku
 |---|---|
 | O1 | Exact minimum text sizes: 11 px for labels and 13 px for names and values are proposals; UI-COACH-HOME-17 and UI-COACH-OPP-21 already require 13 px. |
 | O2 | The 100 ms render budget (`-93`) must be measured on a real iPad mini before it is frozen. |
-| O3 | The trend rule of UI-COACH-ROSTER and UI-COACH-COMPARE (normalised variation) differs from DOM-STATS-13: one rule is to be chosen. |
+| O3 | The trend rule of UI-COACH-ROSTER and UI-COACH-COMPARE (archived) (normalised variation) differs from DOM-STATS-13: one rule is to be chosen. |
 | O4 | A serve rule in DOM-THRESHOLDS (the SERVICE tile is neutral until then). |
 | O5 | Whether the tab « Impact » also lets the coach pick a window (5, 10, all rallies) as the matrix does (`UI-COACH-MATRIX-05`). |
 | O6 | Whether the opponent players ever get a chip (only « A » exists today). |
 | O7 | Whether the Duel, the Comparison and the Roster also follow the tiers (recommended: yes, through `VolleyPlayer.tiers`, `-107`) or keep their fixed columns. |
 | O8 | The tile sizes of `-46` and the layout of `-61` (K1, K2, K3 button and tabs without scroll at 1180 × 820) must be validated on an iPad mini in landscape (744 px high), where the sheet will scroll; UI-COACH-LIVE-01 required no scroll. See the mock-ups in `docs/img/player-card/UI-PLAYER-CARD_mockup_*.png`. |
-| O9 | The default table of `-106` is a proposal derived from the position matrix of UI-COACH-COMPARE and DOM-THRESHOLDS; the coach validates it. The tier of the indicators without a threshold rule (serve, set quality, involvement) shows a neutral colour until a rule exists. |
+| O9 | The default table of `-106` is a proposal derived from the position matrix of UI-COACH-COMPARE (archived) and DOM-THRESHOLDS; the coach validates it. The tier of the indicators without a threshold rule (serve, set quality, involvement) shows a neutral colour until a rule exists. |
 | O10 | Whether a future version should let the coach choose K1 per match type; not planned. |
 | O11 | The chevron limits of `-130` (equality below 2, 1 chevron from 2, 2 from 5, 3 from 10 normalised points) are proposals to validate on real pairs of players; the same applies to the tile sizes of `-128` and `-136` (O8). |
 | O12 | Bridged on 2026-12-05 and 2026-12-06 by the product owner: the zone is inferred from the rotation (`-159`) and the reception is graded by its result (`-154`) until the capture records them. The capture records neither the origin zone of an attack nor the grade of the reception that precedes it (`UI-COACH-DUEL` O18), so « Où il marque » and « Attaque sous pression » stay in their « non disponible » state (`-156`) until a capture change is specified (UI-CAPTURE, SYS-DATA); this is the main dependency of 4.16. |
@@ -596,8 +596,8 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | `UI-PLAYER-CARD-68`, `-70` to `-75` | `tests/coach/test_player_sheet.py::test_every_entry_point_opens_the_right_player`; `tests/coach/test_matrix.py::test_cell_popup_opens_the_player_sheet`; `tests/coach/test_coach_views.py::test_coach_navigation_live_data_and_player_detail` |
 | `UI-PLAYER-CARD-69` | `tests/coach/test_live_court.py::test_live_court_requests_rotation_in_portrait`; `tests/coach/test_coach_consistency.py::test_live_court_on_ipad_portrait_and_rotation_from_the_phone_gate` |
 | `UI-PLAYER-CARD-76` | Retired |
-| `UI-PLAYER-CARD-162`, `-163` | Manual (no automated test yet): open a sheet from « Équipe » and from LIVE COURT, check the band and the button « Comparer avec un autre joueur » |
-| `UI-PLAYER-CARD-77`, `-79` | Manual: the reports dialog and the capture and Teams screens hold no `data-open-player` (search of the code) |
+| `UI-PLAYER-CARD-162`, `-163` | `tests/coach/test_roster_signals.py::test_compare_on_the_sheet_returns_to_the_roster_with_this_player_and_the_momentum_band_is_shown`; the layout of the button on an iPad mini: `tests/coach/test_coach_consistency.py::test_live_court_and_player_focus_fit_an_ipad_mini_with_44_px_targets` |
+| `UI-PLAYER-CARD-77`, `-79` | `tests/unit/coach-sources.test.js` « only the Coach View opens a player sheet: no data-open-player in the reports, the capture or Teams (UI-PLAYER-CARD-77, -79) » |
 | `UI-PLAYER-CARD-78` | `tests/spectator/test_ranking.py::test_ranking_filters_and_values_are_derived_from_official_json` (chip of the ranking rows); the timeline avatar is an alias in 1.0 (O17) |
 | `UI-PLAYER-CARD-80`, `-81`, `-117` | `tests/coach/test_player_sheet.py::test_export_the_sheet_holds_this_player_only` |
 | `UI-PLAYER-CARD-82` to `-84`, `-86` | `tests/unit/player-ui.test.js` « retired player surfaces do not come back (UI-PLAYER-CARD-82 to -84, -86) » |
@@ -608,7 +608,11 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | `UI-PLAYER-CARD-97` to `-106`, `-120` | `tests/coach/test_player_sheet.py::test_sections_follow_the_default_tiers_of_the_position`, `::test_k3_folds_unfolds_and_closes_for_another_player`, `::test_a_skill_not_offered_for_the_position_is_na_in_k3`; `tests/unit/player-model.test.js` « default tiers per position (-106) and their single source (-107) » |
 | `UI-PLAYER-CARD-107` to `-116`, `-118`, `-119` | `tests/home/test_player_tiers_settings.py::test_card_tabs_choices_locked_indicator_and_preview`, `::test_moves_refusals_resets_and_save_only_the_differences`, `::test_the_player_sheet_follows_the_setting`, `::test_a_broken_setting_is_ignored`; `tests/unit/player-model.test.js` « coach assignment: moves, order and refusals (-105, -109, -110, -115) », « setting of the tiers: moves, refusals and resets keep only the differences (-108 to -115) » |
 | `UI-PLAYER-CARD-121` to `-124` | `tests/coach/test_live_court.py::test_player_focus_panels_show_value_colour_counts_curve_and_trend` (« ! » only, no sentence); `tests/shared/test_player_sizes.py::test_cards_and_sheet_sizes_on_the_ipads` |
-| `UI-PLAYER-CARD-125` to `-138` | Not implemented in 1.0: the Duel is built with UI-COACH-DUEL (draft), which reuses these blocks; manual check then |
+| `UI-PLAYER-CARD-125`, `-126`, `-127`, `-135` | `tests/coach/test_duel_page.py::test_two_identity_cards_the_period_and_the_picker_of_b`, `::test_k1_tiles_show_the_two_halves_the_difference_and_follow_the_model`, `::test_the_launch_payload_has_two_players_of_one_position_and_nothing_is_stored` |
+| `UI-PLAYER-CARD-129` to `-134` | `tests/unit/duel-model.test.js` (chevrons, colour, workload, missing data); `tests/coach/test_duel_page.py::test_k1_tiles_show_the_two_halves_the_difference_and_follow_the_model` |
+| `UI-PLAYER-CARD-136` | `tests/coach/test_duel_page.py::test_k2_rows_k3_folded_and_the_attack_panels_of_both_players` |
+| `UI-PLAYER-CARD-137` | `tests/coach/test_duel_page.py::test_the_duel_gives_no_verdict_and_back_returns_to_the_roster` |
+| `UI-PLAYER-CARD-128`, `-138` | Manual: on an iPad at 1180 × 820, check the size of a K1 tile (375 × 220 px) and the accessible label of a tile; the fit without horizontal scroll is `tests/coach/test_duel_page.py::test_the_duel_fits_an_ipad_in_portrait_without_horizontal_scroll` |
 | `UI-PLAYER-CARD-139` to `-150` | `tests/coach/test_player_sheet.py::test_impact_tab_chart_overlay_cells_and_cursor`, `::test_tabs_follow_the_position_and_the_entry_point`; `tests/unit/player-model.test.js` « « Impact »: blue only for an attack without finishing the point, nothing for a mere touch (-142) »; `tests/unit/set-summary.test.js` « score, side-out, break point and direct errors match the fixtures » |
 | `UI-PLAYER-CARD-151` to `-157`, `-159` to `-161` | `tests/coach/test_player_sheet.py::test_attack_tab_values_rotations_and_panels`; `tests/unit/player-model.test.js` « « Où il marque »: the attack zone inferred from the zone at the start of the rally (OPP, OH; never the serves) », « « Attaque sous pression »: side-out attacks by the result of the reception, Point 2 / Continue 1 / Erreur 0 (-154) », « « Impact par rotation »: four colours on the attack limits of the position, red below 0 % (-161) »; `tests/unit/attack-share.test.js` « overall share and efficiency of the reference state » |
 
@@ -647,3 +651,4 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | 1.13 | 2026-12-06 | The page « Équipe » is « Rotations »: the chips of its court open the sheet (`-74`, UI-COACH-ROTATIONS 2.0). |
 | 1.14 | 2026-12-08 | The page « Joueurs » is replaced by « Équipe » (UI-COACH-ROSTER 2.0): a tap on a card selects it, the sheet opens from « Fiche joueur » (`-71`). |
 | 1.15 | 2026-12-08 | Sheet: « Comparer avec un autre joueur » (`-162`) and the momentum band under the header card (`-163`). |
+| 1.16 | 2026-12-08 | The button of `-162` reads « ⇄ Comparer » (full sentence in the tooltip): the long label wrapped and pushed the key indicators below the fold on an iPad mini. |

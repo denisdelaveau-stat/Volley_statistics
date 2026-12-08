@@ -146,6 +146,28 @@ def test_import_validation_duplicate_and_read_only_metadata_remain_available(bro
     page.close()
 
 
+def test_each_mode_of_analyse_et_consultation_offers_its_own_actions(browser):
+    """UI-LIBRARY-18: the card of the library offers the three actions, each other card one only."""
+    page, errors = open_empty(browser)
+    seed_active(page)
+    expected = {
+        "library": {"#libraryOpenCoach", "#libraryOpenSpectator", "#libraryOpenReports"},
+        "coach": {"#libraryOpenCoach"},
+        "spectator": {"#libraryOpenSpectator"},
+        "reports": {"#libraryOpenReports"},
+    }
+    page.locator("#homeInsights").click()
+    cards = {"library": "#insightsMatchLibrary", "coach": "#insightsCoach", "spectator": "#insightsSpectator", "reports": "#insightsReports"}
+    for mode, visible in expected.items():
+        page.locator(cards[mode]).click()
+        shown = {sel for sel in ("#libraryOpenCoach", "#libraryOpenSpectator", "#libraryOpenReports") if page.locator(sel).is_visible()}
+        assert shown == visible, (mode, shown)
+        assert page.locator("#matchLibraryList").is_visible()
+        page.locator("#matchLibraryBack").click()
+    assert not errors
+    page.close()
+
+
 def test_selected_match_actions_keep_coach_spectator_and_reports_routes(browser):
     page, errors = open_empty(browser)
     seed_active(page); open_library(page, "coach")
@@ -154,6 +176,10 @@ def test_selected_match_actions_keep_coach_spectator_and_reports_routes(browser)
     assert page.locator("#coachLiveLabel").inner_text() == "LIVE · MATCH"
     page.locator("#coachScreen [data-coach-tab=home]").click()  # « ⌂ » on the Coach View home goes back to the library
     assert page.locator("#matchLibraryScreen").is_visible()
+    # The « VUE COACH » mode offers the Coach view only (UI-LIBRARY): the reports have their own card.
+    assert page.locator("#libraryOpenReports").is_hidden()
+    page.locator("#matchLibraryBack").click()
+    page.locator("#insightsReports").click()
     page.locator("#libraryOpenReports").click()
     assert page.locator("#matchReportDialog").is_visible()
     assert "READ ONLY" in page.locator("#matchReportText").inner_text()

@@ -8,7 +8,11 @@
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-04 |
 | Source of truth | None yet. The Spectator View as built has no player-following (see [UI-SPECTATOR](../docs/specs/UI-SPECTATOR.md)). |
-| Related specs | Current: [UI-SPECTATOR](../docs/specs/UI-SPECTATOR.md) (shell, set selection), [UI-SPECTATOR-SCORE](../docs/specs/UI-SPECTATOR-SCORE.md), [UI-SPECTATOR-TIMELINE](../docs/specs/UI-SPECTATOR-TIMELINE.md) (effects, event identity), [UI-SPECTATOR-GRAPH](../docs/specs/UI-SPECTATOR-GRAPH.md), [UI-SPECTATOR-RANKING](../docs/specs/UI-SPECTATOR-RANKING.md), [DOM-STATS](../docs/specs/DOM-STATS.md), [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-JSON](../docs/specs/SYS-JSON.md), [SYS-SEC](../docs/specs/SYS-SEC.md). Drafts (same folder): [SYS-SHARE](SYS-SHARE.md), [SYS-SYNC](SYS-SYNC.md), [UI-COACH-GRID](UI-COACH-GRID.md) (square-module grid and reusable cards), [UI-COACH-ROSTER](../docs/specs/UI-COACH-ROSTER.md) (roster screen and player cards with momentum), [UI-COACH-COMPARE](UI-COACH-COMPARE.md) (position-specific indicators, momentum source data), [UI-SPECTATOR-VIDEO](UI-SPECTATOR-VIDEO.md), [UI-SPECTATOR-NOW](UI-SPECTATOR-NOW.md) |
+| Related specs | Current: [UI-SPECTATOR](../docs/specs/UI-SPECTATOR.md) (shell, set selection), [UI-SPECTATOR-SCORE](../docs/specs/UI-SPECTATOR-SCORE.md), [UI-SPECTATOR-TIMELINE](../docs/specs/UI-SPECTATOR-TIMELINE.md) (effects, event identity), [UI-SPECTATOR-GRAPH](../docs/specs/UI-SPECTATOR-GRAPH.md), [UI-SPECTATOR-RANKING](../docs/specs/UI-SPECTATOR-RANKING.md), [DOM-STATS](../docs/specs/DOM-STATS.md), [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-JSON](../docs/specs/SYS-JSON.md), [SYS-SEC](../docs/specs/SYS-SEC.md). Drafts (same folder): [SYS-SHARE](SYS-SHARE.md), [SYS-SYNC](SYS-SYNC.md), UI-COACH-GRID (abandoned, archived in `docs/archive/superseded-specs/`) (square-module grid and reusable cards), [UI-COACH-ROSTER](../docs/specs/UI-COACH-ROSTER.md) (roster screen and player cards with momentum), [UI-COACH-COMPARE](../docs/archive/superseded-specs/UI-COACH-COMPARE.md) (position-specific indicators, momentum source data), [UI-SPECTATOR-VIDEO](UI-SPECTATOR-VIDEO.md), [UI-SPECTATOR-NOW](UI-SPECTATOR-NOW.md) |
+
+> **Note (2026-12-08).** The square-module grid this draft relies on (UI-COACH-GRID) is abandoned and archived: nothing was
+> built on it and the Coach View uses responsive CSS. The requirements that place this screen on the grid (`-10` and the
+> mentions of modules) must be redefined in responsive CSS before this screen is built.
 
 ## 1. Purpose
 
@@ -43,7 +47,7 @@ This spec replaces the working document `VolleyLive_Spectator_Follow_a_player_sp
   and footer of the tab, club publication controls (target, needs [SYS-SHARE](SYS-SHARE.md)), live behaviour, empty,
   partial and error states, accessibility, UI strings.
 - Out of scope: the shell, navigation and set selection (UI-SPECTATOR); the SCORES, TIMELINE, GRAPH and RANKING tabs
-  (their own specs); the momentum algorithm of players (UI-COACH-ROSTER) and its indicators (UI-COACH-COMPARE); the grid
+  (their own specs); the momentum algorithm of players (UI-COACH-ROSTER) and its indicators (UI-COACH-COMPARE (archived)); the grid
   and reusable cards (UI-COACH-GRID); optional video (UI-SPECTATOR-VIDEO); « What Matters Now » (UI-SPECTATOR-NOW);
   accounts, share links and the server (SYS-SHARE, SYS-SYNC); the full phone specification (open point O6).
 - Non-goals (v1): no user accounts and no cross-device synchronisation of followed players; no push notification to

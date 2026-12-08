@@ -1,7 +1,7 @@
 """Regenerate the Coach View home thumbnails (UI-COACH-HOME-08): one snapshot per page, taken from the real page.
 
 The thumbnails only show what each page looks like; their values do not matter. They are taken in iPad landscape,
-in each theme, on the test match tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json (set 2 in progress), and
+in each theme, on the reference match (statistics/data/match_record_reference.json, set 2 in progress), and
 saved as images/coach-home/<theme>/<page>.jpg (4:3, 560 px wide). Run it again after a page or a theme changes its
 look:
 
@@ -11,22 +11,25 @@ from __future__ import annotations
 
 import io
 import json
+import sys
 from pathlib import Path
 
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests/support"))
+from capture_v1 import capture_v1  # noqa: E402
 OUT = ROOT / "images" / "coach-home"
-MATCH = ROOT / "tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json"
 PAGES = ["overview", "insights", "live-court", "rotations", "roster", "matrix", "set-summary"]
 THEMES = ["night", "carbon", "light", "intense"]  # js/shared-theme.js
 WIDTH = 560
 
 
 def main() -> None:
-    data = json.loads(MATCH.read_text(encoding="utf-8"))
-    events = data["events"][:-6]  # set 2 still being played, set 1 complete
+    data = capture_v1()
+    data["match"]["currentSet"] = 2
+    events = [e for e in data["events"] if e["set"] <= 2][:-6]  # set 2 still being played, set 1 complete
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
         page = browser.new_page(viewport={"width": 1180, "height": 1100})

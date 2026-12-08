@@ -99,6 +99,7 @@ Texts: `library.*` keys.
 | `UI-LIBRARY-06`, `-07` | `tests/library/test_match_library.py::test_filter_and_selection_are_persisted_and_keyboard_accessible` |
 | `UI-LIBRARY-08`, `-12` to `-14` | `tests/library/test_match_library.py::test_import_validation_duplicate_and_read_only_metadata_remain_available` |
 | `UI-LIBRARY-09` to `-11` | `tests/library/test_match_library.py::test_selected_match_actions_keep_coach_spectator_and_reports_routes` |
+| `UI-LIBRARY-18` | `tests/library/test_match_library.py::test_each_mode_of_analyse_et_consultation_offers_its_own_actions` |
 | `UI-LIBRARY-16` | `tests/home/test_role.py::test_watch_matches_opens_the_library_with_the_spectator_view_only_and_goes_back_home` |
 | `UI-LIBRARY-17` | Manual: on the iPad, in Nuit, Carbone, Clair and Intense, check the accent of the library and the court icon |
 | `UI-LIBRARY-15` | Manual review: `match-hub.js` `emit()` dispatches a `CustomEvent` only |

@@ -579,7 +579,8 @@ button.pc-chip:focus-visible {
   align-items: center;
   gap: 10px;
 }
-.focus-navigation .sheet-export {
+.focus-navigation .sheet-export,
+.focus-navigation .sheet-compare {
   width: auto;
   min-height: 44px;
   padding: 0 14px;

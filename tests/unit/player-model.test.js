@@ -14,8 +14,8 @@ const ctx = loadBrowserScripts(
 );
 const { VolleyPlayer: V, VolleyStatsAdapter: A, VolleyRotation: R } = ctx;
 
-const CAPTURE = 'tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json';
-const UNIFIED = 'statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json';
+const CAPTURE = 'capture-v1';
+const UNIFIED = 'statistics/data/match_record_reference.json';
 const POINT_ACTIONS = ['attack', 'block', 'service'];
 
 // Rallies of a Capture v1 match, as js/coach-core.js buildRallies: events up to the one that ends the rally, with the
@@ -145,23 +145,24 @@ test('« 10 DERNIERS » covers the last 10 rallies of the match', () => {
 
 test('a substitute and the libero have their own figures, never an error', () => {
   const data = captureData();
-  const sub = V.stats(data, 6, { kind: 'match' });
-  assert.equal(sub.number, 6);
+  // #16 (opposite) comes in for #09 in set 2 of the reference match.
+  const sub = V.stats(data, 16, { kind: 'match' });
+  assert.equal(sub.number, 16);
   assert.deepEqual(
     plain(sub.substitutions).map((x) => [x.set, x.in, x.out, x.entered]),
-    [[2, 6, 11, true]]
+    [[2, 16, 9, true]]
   );
   assert.deepEqual(
-    plain(V.stats(data, 11, { kind: 'match' }).substitutions).map((x) => x.entered),
+    plain(V.stats(data, 9, { kind: 'match' }).substitutions).map((x) => x.entered),
     [false]
   );
 
-  const libero = V.stats(data, 8, { kind: 'match' });
+  const libero = V.stats(data, 1, { kind: 'match' });
   assert.equal(libero.role, 'L');
   assert.equal(libero.metrics.attackEfficiency.offered, false);
   assert.equal(libero.metrics.attackEfficiency.status, 'neutral');
   assert.equal(libero.metrics.receptionQuality.offered, true);
-  assert.equal(V.identity(data, 8).role, 'L');
+  assert.equal(V.identity(data, 1).role, 'L');
 });
 
 test('a player without action has zero counts and null values with a reason', () => {
@@ -581,4 +582,36 @@ test('the indicator a problem is about: the one of the alert, else the main indi
     { kind: 'match' }
   );
   assert.deepEqual([s.status, s.causeMetric], ['good', null]);
+});
+
+test('setter distribution counts the sets followed by an attack, by hitter and by role, and never invents one (-100)', () => {
+  const data = unifiedData();
+  const setter = data.match.team.roster.find((p) => p.position === 'setter');
+  const d = V.distribution(data, setter.number, { kind: 'match' });
+  const ev = data.events;
+  const expected = {};
+  ev.forEach((e, i) => {
+    const next = ev[i + 1];
+    if (
+      String(e.player) === String(setter.number) &&
+      e.action === 'set' &&
+      next &&
+      next.action === 'attack' &&
+      next.player !== 'A'
+    )
+      expected[String(next.player)] = (expected[String(next.player)] || 0) + 1;
+  });
+  const total = Object.values(expected).reduce((a, b) => a + b, 0);
+  assert.equal(d.total, total);
+  assert.ok(total > 0, 'the reference has sets followed by an attack');
+  d.byPlayer.forEach((x) => assert.equal(x.n, expected[x.number]));
+  assert.equal(
+    d.byRole.reduce((a, x) => a + x.n, 0),
+    total,
+    'the roles add up to the total'
+  );
+  assert.ok(Math.abs(d.byRole.reduce((a, x) => a + x.share, 0) - 100) < 1e-6);
+  const none = V.distribution(data, 'zz', { kind: 'match' });
+  assert.equal(none.total, 0);
+  assert.equal(none.sample, 'insufficient');
 });

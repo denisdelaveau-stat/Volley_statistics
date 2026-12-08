@@ -21,7 +21,9 @@ function loadBrowserScriptsWith(globals, ...files) {
 }
 
 // Reads a JSON fixture from the repository.
+// The name 'capture-v1' is the capture format derived from the single reference match (./capture-v1.js).
 function fixture(file) {
+  if (file === 'capture-v1') return require('./capture-v1').captureFromReference();
   return JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));
 }
 

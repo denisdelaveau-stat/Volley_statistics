@@ -11,11 +11,12 @@ import json
 import re
 
 from helpers import APP_URI, ROOT
+from capture_v1 import capture_v1
 
 SPECTATOR_URI = (ROOT / "spectator.html").as_uri()
-CAPTURE_V1 = json.loads((ROOT / "tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json").read_text(encoding="utf-8"))
+CAPTURE_V1 = capture_v1()
 UNIFIED_V2 = json.loads(
-    (ROOT / "statistics/data/As_cannes_vs_Frejus_2026-11-15.fixture.v2.json").read_text(encoding="utf-8")
+    (ROOT / "statistics/data/match_record_reference.json").read_text(encoding="utf-8")
 )
 FREE_TEXT = re.compile(
     r"^(name|title|label|team|opponent|teamName|opponentName|homeName|awayName|shortName|displayName|playerName"

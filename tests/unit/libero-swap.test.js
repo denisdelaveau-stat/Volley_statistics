@@ -103,7 +103,7 @@ test('19.3.2.1: refused right after another libero replacement, allowed again af
 });
 
 test('the Spectator matrix (adapter) follows the swap like the engine', () => {
-  const raw = fixture('tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json');
+  const raw = fixture('capture-v1');
   raw.match.team.roster.push({ number: 30, name: 'Second libero', position: 'libero', present: true });
   // Swap at the start of set 1 (no libero replacement can precede it).
   raw.match.subs = (raw.match.subs || []).concat([swap(0, raw.match.startingLineup.libero, 30)]);

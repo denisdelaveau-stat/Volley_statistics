@@ -102,4 +102,4 @@ position and the green / red limits. Texts: `coach.live.perf*`, `coach.live.coun
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-12-01 | First version: preset « NAIA MEN — DEFAULT » (change request REQ6, `TO_DO/VolleyLive_Change_Requests.md`), from the coach's documents on NAIA men's thresholds (position-specific, reception, block). |
+| 1.0 | 2026-12-01 | First version: preset « NAIA MEN — DEFAULT » (change request REQ6, `docs/archive/change-requests/VolleyLive_Change_Requests_REQ3-REQ6.md`), from the coach's documents on NAIA men's thresholds (position-specific, reception, block). |

@@ -7,6 +7,7 @@ from PIL import Image, ImageChops, ImageStat
 
 from helpers import APP_URI
 from spectator_support import archive_v2, open_spectator
+from visual import check_baseline, visual_baselines_or_skip
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -120,6 +121,7 @@ def test_ranking_empty_state_is_gray_zero_na_and_has_no_demo_values(browser):
 
 
 def test_v1_20_visual_baselines_for_ranking(browser, tmp_path):
+    visual_baselines_or_skip()
     ranking_viewports = {
         "phone_390x844": {"width": 390, "height": 844},
         "tablet_768x1024": {"width": 768, "height": 1024},
@@ -132,9 +134,6 @@ def test_v1_20_visual_baselines_for_ranking(browser, tmp_path):
         actual = tmp_path / f"ranking_{name}.png"
         page.screenshot(path=str(actual), full_page=True)
         baseline = ROOT / "tests" / "visual_baselines" / f"ranking_{name}_v1_26_0.png"
-        assert baseline.exists(), f"Missing {baseline.name}"
-        observed, expected = Image.open(actual).convert("RGB"), Image.open(baseline).convert("RGB")
-        assert observed.size == expected.size
-        assert max(ImageStat.Stat(ImageChops.difference(expected, observed)).mean) < 3.0
+        check_baseline(actual, baseline, 3.0, name)
         assert not errors
         page.close()

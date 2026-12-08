@@ -89,7 +89,7 @@ targets at least 44 px (except the compact selectors of the title line and of th
 | `UI-COACH-01`, `-02` | `tests/coach/test_coach_views.py::test_coach_navigation_live_data_and_player_detail`; `tests/library/test_match_library.py::test_selected_match_actions_keep_coach_spectator_and_reports_routes` |
 | `UI-COACH-03`, `-05` to `-07`, `-15` | `tests/coach/test_empty_state.py::test_coach_empty_file_replay_and_unload`, `::test_no_automatic_reference_fixture_loading_and_no_advanced_route`; `tests/coach/test_coach_views.py::test_coach_empty_state_and_accessible_detail` |
 | `UI-COACH-04` | `tests/library/test_match_library.py::test_selected_match_actions_keep_coach_spectator_and_reports_routes` |
-| `UI-COACH-08` | Manual: open a Capture v1 match; the values rebuilt from the capture are marked `data-json-backed="false"` |
+| `UI-COACH-08` | `tests/coach/test_json_backed.py::test_values_rebuilt_from_a_capture_v1_are_marked_not_json_backed` |
 | `UI-COACH-09` to `-14` | `tests/coach/test_coach_views.py::test_coach_navigation_live_data_and_player_detail`, `::test_coach_courts_use_shared_saturated_role_palette`; `tests/coach/test_empty_state.py::test_coach_court_is_compact_without_legend_at_phone_and_tablet` |
 
 ## 10. History

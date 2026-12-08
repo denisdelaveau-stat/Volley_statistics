@@ -1,5 +1,5 @@
 /* VolleyLive Coach View — « Duel de poste »: the player sheet in two columns (UI-PLAYER-CARD 4.15, -125 to -138;
-   TO_DO/UI-COACH-DUEL.md 2.0). Two players of the same position, the same K1 / K2 / K3 tiers, the same model and
+   docs/specs/UI-COACH-DUEL.md). Two players of the same position, the same K1 / K2 / K3 tiers, the same model and
    components as the sheet; the difference between the two is told by chevrons (js/coach-duel-model.js) and no verdict
    is given (-137). Entered from the roster (UI-COACH-ROSTER-57); the period is the one of the Coach View. */
 (function () {
@@ -222,8 +222,12 @@
   function sampleWord(m) {
     return t('coach.duel.detail.sample.' + (m.sample === 'low' || m.sample === 'insufficient' ? m.sample : 'standard'));
   }
+  function phaseText(x) {
+    var AS = window.VolleyAttackShare;
+    return x.attempts + ' · ' + (x.attempts ? AS.pctText(x.efficiency, true) : 'NA');
+  }
   // Rows of the panel: [label, A, B] or [label, both] when the reference is the same for the two players.
-  function detailRows(id, a, b) {
+  function detailRows(id, a, b, sa, sb) {
     var rows = [[t('coach.duel.detail.value'), U.valueText(a), U.valueText(b)]];
     if (a.kind !== 'WORKLOAD' || a.counts)
       rows.push([t('coach.duel.detail.figures'), U.countsText(a), U.countsText(b)]);
@@ -235,6 +239,18 @@
         pct(ca.ok, ca.n) + ' / ' + pct(ca.x, ca.n),
         pct(cb.ok, cb.n) + ' / ' + pct(cb.x, cb.n),
       ]);
+    }
+    if (id === 'attackEfficiency') {
+      // Position fields (-90): after reception / transition, from the attack model of the player.
+      var phases = [
+        ['sideOut', 'attackShare.phaseSideOut'],
+        ['transition', 'attackShare.phaseTransition'],
+      ];
+      phases.forEach(function (ph) {
+        var xa = sa.attackShare && sa.attackShare.byPhase[ph[0]],
+          xb = sb.attackShare && sb.attackShare.byPhase[ph[0]];
+        if (xa && xb) rows.push([t(ph[1]), phaseText(xa), phaseText(xb)]);
+      });
     }
     if (a.kind === 'WORKLOAD' || b.kind === 'WORKLOAD') {
       rows.push([
@@ -275,7 +291,7 @@
       '</th><th class="duel-hb">B · ' +
       esc(String(pb.name || '').toUpperCase()) +
       '</th></tr></thead><tbody>' +
-      detailRows(id, a, b)
+      detailRows(id, a, b, sa, sb)
         .map(function (r) {
           return (
             '<tr><th scope="row">' +
@@ -366,6 +382,21 @@
   }
 
   // ------------------------------------------------------------------ identity cards, tabs and page
+  // Presence of the player: on court, on the bench, or unable to enter (UI-COACH-DUEL-13).
+  function presence(p) {
+    var id = V.identity(C.data, p.number),
+      key = id.presence === 'court' ? 'court' : id.presence === 'out' ? 'out' : 'bench',
+      word = { court: 'coach.roster.statusCourt', bench: 'coach.roster.statusBench', out: 'coach.roster.statusOut' };
+    return (
+      '<span class="duel-presence duel-presence-' +
+      key +
+      '" data-duel-presence="' +
+      key +
+      '">' +
+      esc(t(word[key])) +
+      '</span>'
+    );
+  }
   function side(letter, slot, p, s) {
     return (
       '<div class="duel-side duel-' +
@@ -376,6 +407,7 @@
       letter +
       '</span>' +
       U.card(p, s, { variant: 'header', zone: null, alert: '' }) +
+      presence(p) +
       '</div>'
     );
   }
@@ -411,7 +443,59 @@
   function owner(letter, p) {
     return '<b class="duel-letter-s">' + letter + '</b> ' + esc(p.name || '');
   }
+  // « Où ils distribuent » (-100): neutral segments by role of the next hitter, with the sample; never a verdict.
+  function distSide(letter, p) {
+    var dist = V.distribution(C.data, p.number, scope());
+    return (
+      '<div class="duel-dist-side" data-duel-dist="' +
+      letter +
+      '"><h3>' +
+      owner(letter, p) +
+      ' <small>' +
+      esc(t('coach.duel.distribution.sample', { n: dist.total })) +
+      '</small></h3>' +
+      (dist.total
+        ? '<ul>' +
+          dist.byRole
+            .map(function (x) {
+              return (
+                '<li data-role="' +
+                esc(x.role || '') +
+                '"><span>' +
+                esc(U.roleShort(x.role)) +
+                '</span><i style="width:' +
+                Math.round(x.share) +
+                '%"></i><b>' +
+                Math.round(x.share) +
+                ' % · ' +
+                x.n +
+                '</b></li>'
+              );
+            })
+            .join('') +
+          '</ul><p class="duel-dist-players">' +
+          dist.byPlayer
+            .map(function (x) {
+              return '#' + esc(x.number) + ' ' + esc(x.name || '') + ' ' + x.n;
+            })
+            .join(' · ') +
+          '</p>'
+        : '<p>' + esc(t('coach.duel.distribution.none')) + '</p>') +
+      '</div>'
+    );
+  }
   function tabs(pa, pb, sa, sb) {
+    var setter = V.identity(C.data, pa.number).roleKey === 'setter';
+    if (setter) {
+      return (
+        '<section class="sheet-tabs duel-tabs"><div class="sheet-tab-bar" role="tablist"><button type="button" role="tab" class="active" aria-selected="true" data-duel-tab="distribution">' +
+        esc(t('coach.duel.distribution')) +
+        '</button></div><div class="sheet-tab-panel duel-tab-panel" role="tabpanel"><div class="duel-dist">' +
+        distSide('A', pa) +
+        distSide('B', pb) +
+        '</div></div></section>'
+      );
+    }
     var tab = C.duelTab || 'zones',
       body =
         tab === 'pressure'

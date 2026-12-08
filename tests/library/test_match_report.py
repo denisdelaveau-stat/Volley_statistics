@@ -3,8 +3,9 @@ model, readable without network, PDF through the browser print, player page alon
 import json
 
 from helpers import APP_URI, ROOT
+from capture_v1 import capture_v1
 
-V1 = json.loads((ROOT / "tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json").read_text(encoding="utf-8"))
+V1 = capture_v1()
 
 
 def open_reports(browser, events):
@@ -32,7 +33,7 @@ def test_full_report_pdf_and_player_page(browser):
     assert page.locator("#matchReportFull").is_enabled()
     with page.expect_download() as download:
         page.locator("#matchReportFull").click()
-    assert download.value.suggested_filename == "VolleyLive_Report_2026-11-15_As_cannes_vs_Frejus.html"
+    assert download.value.suggested_filename == "VolleyLive_Report_2015-01-25_Braslovce_vs_Nova_KBM_Branik.html"
     html = open(download.value.path(), encoding="utf-8").read()
     # Open the file alone: content without network, scope toggle, player link.
     report = browser.new_page(viewport={"width": 1180, "height": 820})
@@ -40,15 +41,15 @@ def test_full_report_pdf_and_player_page(browser):
     report.on("request", lambda r: requests.append(r.url))
     report.set_content(html)
     assert report.locator("h1").inner_text() == "Rapport de fin de match"
-    assert report.locator('[data-figure-id="match.setsWon"]').inner_text() == "1 – 1"
+    assert report.locator('[data-figure-id="match.setsWon"]').inner_text() == "3 – 0"
     assert report.locator(".takeaways li").count() == 5
     report.locator('[data-scope-btn="set2"]').click()
     assert report.locator('[data-scope-block][data-scope="set2"]').is_visible()
     assert not report.locator('[data-scope-block][data-scope="match"]').is_visible()
     report.locator("#position-filter").select_option("oh")
-    assert report.locator("#players-table tbody tr:not([hidden])").count() == 2
-    assert report.locator('#players-table tfoot td[data-col="2"]').inner_text() == "13"
-    assert report.locator("article.player").count() == 6
+    assert report.locator("#players-table tbody tr:not([hidden])").count() == 3
+    assert report.locator('#players-table tfoot td[data-col="2"]').inner_text() == "21"
+    assert report.locator("article.player").count() == 9
     assert all(u.startswith("about:") or u.startswith("data:") for u in requests)
     report.close()
     # PDF: the report opens in a new window on its print dialog.
@@ -60,9 +61,9 @@ def test_full_report_pdf_and_player_page(browser):
     page.locator("#matchReportPlayer").select_option("15")
     with page.expect_download() as download:
         page.locator("#matchReportPlayerBtn").click()
-    assert download.value.suggested_filename == "VolleyLive_Player_2026-11-15_15_Hugo.html"
+    assert download.value.suggested_filename == "VolleyLive_Player_2015-01-25_15_ANJA_HRIBERNIK_97.html"
     player = open(download.value.path(), encoding="utf-8").read()
-    assert 'id="player-15"' in player and 'id="player-11"' not in player and "Tristan" not in player
+    assert 'id="player-15"' in player and 'id="player-9"' not in player and "MARKOVIČ" not in player.upper()
     assert errors == []
     page.close()
 
