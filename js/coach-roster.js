@@ -41,12 +41,6 @@
     S: 'coach.roster.posS',
     L: 'coach.roster.posL',
   };
-  var PERIOD_LEGEND = {
-    set: 'coach.roster.legendSet',
-    match: 'coach.roster.legendMatch',
-    last10: 'coach.roster.legendRecent',
-  };
-
   // The period is the one of the Coach View; the Roster has no period control of its own (-69).
   function scope() {
     if (C.period === 'match') return { kind: 'match' };
@@ -58,10 +52,57 @@
   function selected() {
     return C.rosterSelected || [];
   }
+  // Indicators chosen by the coach for the momentum (0 to 4 letters, in memory only). None = those of each position.
+  function chosen() {
+    return C.rosterIndicators || [];
+  }
+  function indicatorPicker() {
+    var R = window.VolleyRoster,
+      list = chosen(),
+      full = list.length >= R.MAX_CHOSEN;
+    return (
+      '<div class="rs-inds" role="group" aria-label="' +
+      esc(t('coach.roster.indLabel')) +
+      '"><span class="rs-inds-title">' +
+      esc(t('coach.roster.indLabel')) +
+      '</span>' +
+      R.CHOICES.map(function (k) {
+        var on = list.indexOf(k) >= 0;
+        return (
+          '<button type="button" data-roster-ind="' +
+          k +
+          '" aria-pressed="' +
+          on +
+          '" title="' +
+          esc(t(IND_WORD[k])) +
+          '" aria-label="' +
+          esc(t(IND_WORD[k])) +
+          '" class="' +
+          (on ? 'active' : '') +
+          '"' +
+          (!on && full ? ' disabled' : '') +
+          '>' +
+          k +
+          '</button>'
+        );
+      }).join('') +
+      '<span class="rs-inds-hint">' +
+      esc(list.length ? t('coach.roster.indCount', { n: list.length }) : t('coach.roster.indNone')) +
+      '</span></div>'
+    );
+  }
   // Up to four players, of any position (decision of 2026-12-07): two of the same position can be launched in the
   // Duel de poste, two to four in the Analysis (« Analyse · Joueurs × Actions »). A card is ineligible when the player
   // is unavailable or when four players are already selected.
   var MAX_SELECTED = 4;
+  var IND_WORD = {
+    A: 'coach.roster.ind.A',
+    B: 'coach.roster.ind.B',
+    D: 'coach.roster.ind.D',
+    S: 'coach.roster.ind.S',
+    R: 'coach.roster.ind.R',
+    P: 'coach.roster.ind.P',
+  };
   function eligibility(e) {
     var sel = selected();
     if (sel.indexOf(e.playerId) >= 0) return 'selected';
@@ -131,6 +172,25 @@
         t(s.word),
         t('coach.roster.momentumLabel', { word: t(m.word) }),
       ];
+    // The band: one segment per indicator of the position, in its colour only (decision of 2026-12-08); a segment the
+    // coach has not chosen is faded and does not count. The words stay in the accessible name.
+    var segs = (e.momentum.indicators || [])
+      .map(function (x) {
+        var c = MOMENTUM[x.trend === 'NOT_COMPUTABLE' ? 'INSUFFICIENT' : x.trend] || MOMENTUM.INSUFFICIENT;
+        if (x.counted) label.push(t(IND_WORD[x.letter]) + ' : ' + t(c.word));
+        return (
+          '<i class="rs-seg rs-m-' +
+          c.cls +
+          (x.counted ? '' : ' rs-off') +
+          '" title="' +
+          esc(t(IND_WORD[x.letter]) + ' · ' + t(c.word)) +
+          '">' +
+          x.letter +
+          '</i>'
+        );
+      })
+      .join('');
+    var tint = slot < 0 && ['RISING', 'STABLE', 'FALLING'].indexOf(e.momentum.state) >= 0 ? ' rs-tint' : '';
     // « Signaux contrastés » (variant A): a ⇅ at the top right when one indicator rises and another falls.
     if (e.momentum.mixedSignals) label.push(t('coach.roster.mixed'));
     label = label.join(', ');
@@ -139,6 +199,7 @@
       s.cls +
       ' rs-m-' +
       m.cls +
+      tint +
       (slot >= 0 ? ' rs-slot' + (slot + 1) : '') +
       (el === 'full' ? ' rs-dim' : '') +
       '"><button type="button" class="rs-body" data-roster-select="' +
@@ -173,17 +234,15 @@
           esc(window.VolleyPlayerUI.roleShort(e.position)) +
           '</span></span>'
         : '') +
-      '<span class="rs-band"><i aria-hidden="true">' +
-      m.arrow +
-      '</i> ' +
-      esc(t(m.word)) +
+      '<span class="rs-band rs-segs" aria-hidden="true">' +
+      (segs || '<i class="rs-seg rs-m-' + m.cls + '"></i>') +
       '</span></button></article>'
     );
   }
   function renderRoster() {
     var tab = C.rosterTab || 'all',
       moves = C.rosterMomentum || [],
-      all = window.VolleyRoster.entries(C.data, scope()),
+      all = window.VolleyRoster.entries(C.data, scope(), chosen()),
       shown = all.filter(function (e) {
         // The position tab and the momentum filters combine; no momentum pressed means every player.
         return (tab === 'all' || e.position === tab) && (!moves.length || moves.indexOf(e.momentum.state) >= 0);
@@ -252,6 +311,7 @@
         '</div></div>',
       h = sharedHeading(t('coach.roster.title'), '', filters, 'rotations-head');
     h +=
+      indicatorPicker() +
       '<div class="rs-split" data-open-list="' +
       esc(
         shown
@@ -269,21 +329,25 @@
       '</div>' +
       actionBar(all) +
       '</div>';
-    // Legend (-71): the period and the symbols; the three momentum words in their colours.
+    // Legend (-71): the momentum reads the whole match; the colours, the letters of the indicators.
     h +=
       '<p class="rs-legend"><span>' +
-      esc(t(PERIOD_LEGEND[C.period === 'match' ? 'match' : C.period === 'last10' ? 'last10' : 'set'])) +
-      '</span> <b class="rising">↗ ' +
+      esc(t('coach.roster.legendMatch')) +
+      '</span> <b class="rising">■ ' +
       esc(t('coach.roster.momentRising')) +
-      '</b> <b class="stable">→ ' +
+      '</b> <b class="stable">■ ' +
       esc(t('coach.roster.momentStable')) +
-      '</b> <b class="falling">↘ ' +
+      '</b> <b class="falling">■ ' +
       esc(t('coach.roster.momentFalling')) +
-      '</b> <b class="none">– ' +
+      '</b> <b class="none">■ ' +
       esc(t('coach.roster.momentNone')) +
       '</b> <b class="mixed">⇅ ' +
       esc(t('coach.roster.mixed')) +
       '</b><br><span>' +
+      window.VolleyRoster.CHOICES.map(function (k) {
+        return k + ' ' + esc(t(IND_WORD[k]));
+      }).join(' · ') +
+      '</span><br><span>' +
       esc(t('coach.roster.onCourtCount', { n: all.filter(isOnCourt).length })) +
       ' · ' +
       esc(t('coach.roster.legendStatus')) +
@@ -341,7 +405,7 @@
   var PERIOD = { set: 'CURRENT_SET', match: 'MATCH', last10: 'RECENT' };
   // The launch payload of the Duel de poste (UI-COACH-ROSTER 6.4, UI-COACH-DUEL-159).
   function launch() {
-    var all = window.VolleyRoster.entries(C.data, scope());
+    var all = window.VolleyRoster.entries(C.data, scope(), chosen());
     if (!duelReady(all)) return;
     var sel = slotIds(all),
       a = entryOf(all, sel[0]),
@@ -381,6 +445,16 @@
     var b = event.target.closest('[data-roster-tab]');
     if (b) {
       C.rosterTab = b.dataset.rosterTab;
+      renderRoster();
+      return;
+    }
+    var ind = event.target.closest('[data-roster-ind]');
+    if (ind) {
+      var picked = chosen().slice(),
+        at0 = picked.indexOf(ind.dataset.rosterInd);
+      if (at0 >= 0) picked.splice(at0, 1);
+      else if (picked.length < window.VolleyRoster.MAX_CHOSEN) picked.push(ind.dataset.rosterInd);
+      C.rosterIndicators = picked;
       renderRoster();
       return;
     }

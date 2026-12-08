@@ -169,7 +169,7 @@
           role: id.role,
           roleKey: id.roleKey,
           status: id.presence === 'court' ? 'ON_COURT' : id.presence === 'out' ? 'UNAVAILABLE' : 'BENCH',
-          momentum: id.presence === 'out' ? null : R.momentum(s, id.role),
+          momentum: id.presence === 'out' ? null : R.momentum(V.stats(source, n, { kind: 'match' }), id.role),
           cells: cells,
         };
       }),

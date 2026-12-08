@@ -32,7 +32,12 @@ test('the indicators counted by position are the PERFORMANCE ones of UI-COACH-RO
     'defenceQuality',
     'serveEffectiveness',
   ]);
-  assert.deepEqual(Array.from(R.COUNTED.MB), ['attackEfficiency', 'blockImpact', 'serveEffectiveness']);
+  assert.deepEqual(Array.from(R.COUNTED.MB), [
+    'attackEfficiency',
+    'blockImpact',
+    'defenceQuality',
+    'serveEffectiveness',
+  ]);
   assert.ok(!R.COUNTED.MB.includes('attackInvolvement'), 'a WORKLOAD indicator is never counted (-60)');
   assert.ok(!R.COUNTED.S.includes('setDistribution'), 'a PROFILE indicator is never counted (-60)');
 });
@@ -51,11 +56,8 @@ test('momentum: one rising indicator among stable ones is RISING, a falling one 
   assert.equal(t('up', 'stable', 'stable', 'stable').mixedSignals, false);
 });
 
-test('momentum: under two computable indicators the state is INSUFFICIENT, never STABLE or zero (-06, -62, -66)', () => {
+test('momentum: with no computable indicator the state is INSUFFICIENT, never STABLE or zero; one is enough', () => {
   const ids = R.COUNTED.OH;
-  const m = R.momentum(stats({ [ids[0]]: 'up', [ids[1]]: undefined, [ids[2]]: undefined, [ids[3]]: undefined }), 'OH');
-  assert.equal(m.state, 'INSUFFICIENT');
-  assert.equal(m.computable, 1);
   const none = R.momentum(stats({}), 'OH');
   assert.equal(none.state, 'INSUFFICIENT');
   assert.equal(none.computable, 0);
@@ -63,15 +65,26 @@ test('momentum: under two computable indicators the state is INSUFFICIENT, never
     none.indicators.every((x) => x.trend === 'NOT_COMPUTABLE'),
     'an indicator without history is NOT_COMPUTABLE'
   );
-  // Two computable indicators are enough.
-  assert.equal(R.momentum(stats({ [ids[0]]: 'stable', [ids[1]]: 'down' }), 'OH').state, 'FALLING');
+  assert.equal(R.momentum(stats({ [ids[0]]: 'up' }), 'OH').state, 'RISING');
 });
 
-test('momentum: an indicator the model does not build is NOT_COMPUTABLE, the others still count (O17)', () => {
-  const m = R.momentum(stats({ receptionQuality: 'up', defenceQuality: 'up' }), 'L');
-  assert.equal(m.indicators.find((x) => x.metricId === 'receptionStability').trend, 'NOT_COMPUTABLE');
-  assert.equal(m.computable, 2);
-  assert.equal(m.state, 'RISING');
+test('momentum: the indicators chosen by the coach alone count, none chosen means those of the position', () => {
+  const s = stats({ attackEfficiency: 'up', receptionQuality: 'down', defenceQuality: 'down' });
+  assert.equal(R.momentum(s, 'OH').state, 'FALLING');
+  assert.equal(R.momentum(s, 'OH', []).state, 'FALLING');
+  const a = R.momentum(s, 'OH', ['A']);
+  assert.equal(a.state, 'RISING');
+  assert.deepEqual(
+    Array.from(a.indicators, (x) => x.letter + (x.counted ? '+' : '-')),
+    ['A+', 'R-', 'D-', 'S-']
+  );
+  assert.equal(R.momentum(s, 'OH', ['B']).state, 'INSUFFICIENT', 'no chosen indicator for this position');
+});
+
+test('momentum: it reads the match played so far, whatever the period', () => {
+  const data = A.toCoachData(fixture('statistics/data/match_record_reference.json'));
+  const states = (kind) => R.entries(data, { kind, set: 3 }).map((e) => e.momentum.state);
+  assert.deepEqual(states('set'), states('match'));
 });
 
 test('entries of a real match: one per player, fixed order, status and momentum (-09, -10, -18)', () => {

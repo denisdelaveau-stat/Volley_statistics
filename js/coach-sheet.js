@@ -211,9 +211,11 @@
     FALLING: ['↘', 'coach.roster.momentFalling', 'falling'],
     INSUFFICIENT: ['–', 'coach.roster.momentNone', 'none'],
   };
+  // Same momentum as the card: the match played so far, with the indicators chosen on « Équipe ».
   function momentumBand(s, id) {
     if (!id || id.presence === 'out' || !window.VolleyRoster) return '';
-    var m = window.VolleyRoster.momentum(s, id.role),
+    var whole = window.VolleyPlayer.stats(C.data, id.number, { kind: 'match' }),
+      m = window.VolleyRoster.momentum(whole, id.role, C.rosterIndicators),
       b = MOMENTUM_BAND[m.state];
     if (!b) return '';
     return (

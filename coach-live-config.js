@@ -5,6 +5,11 @@
   'use strict';
   root.VolleyCoachConfig = {
     rollingWindow: 5,
+    // Trend of a skill (js/shared-player-model.js): the 5 latest actions against the mean of at least 3 before; an
+    // arrow only past the noise (factor × standard error, the spread never under the floor, in points).
+    trendMinBefore: 3,
+    trendNoiseFactor: 1,
+    trendNoiseFloor: 30,
     timelineLength: 12,
     minimumSample: 3,
     status: {

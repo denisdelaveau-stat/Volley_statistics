@@ -55,8 +55,10 @@ def test_momentum_filters_combine_with_the_position_tab_and_never_sort(browser):
     total = page.locator(".rs-card").count()
     order = page.locator(".rs-card .rs-num").all_inner_texts()
     move = lambda state: page.locator(f'[data-roster-momentum="{state}"]')
-    clean = lambda texts: [b.replace("↗", "").replace("→", "").replace("↘", "").replace("–", "").strip() for b in texts]
-    bands = lambda: clean(page.locator(".rs-band").all_inner_texts())
+    # The momentum of a card is its colour (class rs-m-*) and its accessible name.
+    bands = lambda: page.locator(".rs-body").evaluate_all(
+        "x => x.map(e => (e.getAttribute('aria-label').match(/Momentum : ([^,]+)/) || [])[1])"
+    )
     words = {"RISING": "En hausse", "STABLE": "Stable", "FALLING": "En baisse", "INSUFFICIENT": "Insuffisant"}
     present = [s for s, w in words.items() if w in bands()]
     assert present, "at least one momentum on the page"
@@ -106,7 +108,7 @@ def test_momentum_band_is_tinted_with_the_trend_and_spans_the_card(browser):
     card = page.locator(".rs-card").first
     box, band = card.bounding_box(), card.locator(".rs-band").bounding_box()
     assert abs(band["x"] - (box["x"] + 1)) < 2 and abs(band["width"] - (box["width"] - 2)) < 3, (box, band)
-    assert card.locator(".rs-band").evaluate("e => getComputedStyle(e).backgroundColor") != "rgba(0, 0, 0, 0)"
+    assert card.locator(".rs-seg").first.evaluate("e => getComputedStyle(e).backgroundColor") != "rgba(0, 0, 0, 0)"
     assert errors == []
     page.close()
 
@@ -126,12 +128,11 @@ def test_card_content_square_shape_circle_momentum_band_and_legend(browser):
     assert card.locator("[data-open-player]").count() == 0, "a tap on the card no longer opens the sheet"
     # In « Tous » the position is written under the name; in a position tab it is hidden (-29).
     assert card.locator(".rs-pos").count() == 1
-    words = {"En hausse", "Stable", "En baisse", "Insuffisant", "Indisponible"}
-    bands = [b.replace("↗", "").replace("→", "").replace("↘", "").replace("–", "").strip() for b in page.locator(".rs-band").all_inner_texts()]
-    assert set(bands) <= words, bands
-    assert all(b for b in page.locator(".rs-band").all_inner_texts())
+    # The band: one segment per indicator of the position, a letter and a colour only.
+    letters = [x.strip() for x in page.locator(".rs-seg").all_inner_texts()]
+    assert letters and set(letters) <= {"A", "B", "D", "S", "R", "P"}, letters
     legend = page.locator(".rs-legend").inner_text()
-    assert "Momentum · set en cours" in legend and "En hausse" in legend and "sur le terrain" in legend
+    assert "Momentum · match" in legend and "En hausse" in legend and "sur le terrain" in legend
     label = card.locator(".rs-body").get_attribute("aria-label")
     assert label.startswith("#") and "Momentum :" in label, label
     page.locator('[data-roster-tab="OH"]').click()
@@ -201,15 +202,22 @@ def test_a_tap_anywhere_selects_and_the_sheet_opens_from_the_player_sheet_button
     page.close()
 
 
-def test_the_page_follows_the_period_and_has_no_period_control_of_its_own(browser):
+def test_the_momentum_reads_the_match_and_the_coach_chooses_up_to_four_indicators(browser):
     page, errors = _open(browser)
     assert page.locator(".rs-view [data-period]").count() == 0
-    page.evaluate("window.VolleyCoachParts.C.period = 'match'; window.VolleyCoach.render()")
-    page.wait_for_timeout(100)
-    assert "Momentum · match" in page.locator(".rs-legend").inner_text()
     page.evaluate("window.VolleyCoachParts.C.period = 'last10'; window.VolleyCoach.render()")
     page.wait_for_timeout(100)
-    assert "Momentum · récent" in page.locator(".rs-legend").inner_text()
+    assert "Momentum · match" in page.locator(".rs-legend").inner_text()
+    # None chosen by default: every segment counts.
+    assert page.locator(".rs-inds button.active").count() == 0 and page.locator(".rs-seg.rs-off").count() == 0
+    for k in "ABDS":
+        page.locator(f'[data-roster-ind="{k}"]').click()
+    assert page.locator(".rs-inds button.active").count() == 4
+    assert page.locator('[data-roster-ind="R"]').is_disabled() and page.locator('[data-roster-ind="P"]').is_disabled()
+    assert page.locator(".rs-seg.rs-off").count() > 0
+    for k in "ABDS":
+        page.locator(f'[data-roster-ind="{k}"]').click()
+    assert page.locator(".rs-seg.rs-off").count() == 0
     assert errors == []
     page.close()
 
