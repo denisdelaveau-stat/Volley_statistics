@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` |
 | Status | Current |
-| Version | 1.16 |
+| Version | 1.17 |
 | Applies to | VolleyLive v1.28.0, build 246 and later |
 | Last review | 2026-12-08 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer`: model, catalogue, tiers), `js/shared-player-ui.js` (`VolleyPlayerUI`: role vocabulary, chip, card, counter strip, indicator tile, table, attack panels), `js/shared-score-gap.js` (`VolleyScoreGap`), `css/player-card.css` (role palette, blocks), `js/coach-sheet.js`, `js/coach-sheet-tabs.js` and `css/coach-sheet.css` (the player sheet), `settings.js` (tiers setting). Baseline measured on v1.28.0 build 226 (inventory `docs/VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). |
@@ -247,7 +247,7 @@ An indicator is one figure of the catalogue of 4.14 (attack efficiency, receptio
 | `UI-PLAYER-CARD-88` | The model has Node unit tests on the test match: counts per scope, a substitute, the libero, missing contacts, determinism. | SYS-QA |
 | `UI-PLAYER-CARD-89` | A consistency test checks that, for every player of the test match, LIVE COURT, the sheet, « Joueurs », the Synthèse table, the report table, the exported sheet and the Spectator ranking show the model's values. | Inventory: 4 calculations |
 | `UI-PLAYER-CARD-90` | A size test measures every interactive element of the family: at least 44 × 44 px, text at least 11 px for labels and 13 px for names and values, on iPad landscape, iPad portrait, iPad mini landscape and iPhone. | SYS-DESIGN-04; UI-COACH-OPP-21 |
-| `UI-PLAYER-CARD-91` | Visual baselines freeze each variant in the four themes (Nuit, Carbone, Clair, Intense), after `tests/coach/test_matrix_baseline.py`. | SYS-DESIGN-09 |
+| `UI-PLAYER-CARD-91` | Visual baselines freeze each variant in the four themes (Nuit, Carbone, Clair, Intense), after `tests/coach/test_matrix_baseline.py`; colours and sizes are compared exactly, except the height of a tile whose text wraps with the fonts of the machine (a tolerance of 3 px). | SYS-DESIGN-09 |
 | `UI-PLAYER-CARD-92` | The family is keyboard-operable in reading order and honours `prefers-reduced-motion`. | SYS-DESIGN-06 |
 | `UI-PLAYER-CARD-93` | Opening the sheet and switching a tab render within 100 ms on the test match in the browser tests (threshold to confirm). | Performance budget |
 | `UI-PLAYER-CARD-94` | The new files are in the `sw.js` precache and in `SOURCE_MANIFEST_v1.28.0.txt`, and the build counter is bumped. | SYS-PWA |
@@ -652,3 +652,4 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | 1.14 | 2026-12-08 | The page « Joueurs » is replaced by « Équipe » (UI-COACH-ROSTER 2.0): a tap on a card selects it, the sheet opens from « Fiche joueur » (`-71`). |
 | 1.15 | 2026-12-08 | Sheet: « Comparer avec un autre joueur » (`-162`) and the momentum band under the header card (`-163`). |
 | 1.16 | 2026-12-08 | The button of `-162` reads « ⇄ Comparer » (full sentence in the tooltip): the long label wrapped and pushed the key indicators below the fold on an iPad mini. |
+| 1.17 | 2026-12-08 | The baseline of the player blocks tolerates 3 px on the height of a tile (fonts of Windows and of the Linux CI, `-91`). |

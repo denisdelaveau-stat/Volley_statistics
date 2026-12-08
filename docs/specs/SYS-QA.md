@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-QA` |
 | Status | Current |
-| Version | 1.3 |
+| Version | 1.4 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-08 |
 | Source of truth | `.github/workflows/tests.yml`, `tests/run_gate.sh`, `tests/conftest.py`, `tests/support/`, `tests/unit/`, `package.json`, `eslint.config.js`, `.prettierrc.json`, `tools/ci_annotate_failures.py`, `tools/generate_manifest.py` |
@@ -107,3 +107,4 @@ spec).
 | 1.1 | 2026-12-08 | One reference match for every test (`SYS-QA-13`); the Capture v1 is derived from it. |
 | 1.2 | 2026-12-08 | Visual baselines compared on Linux only, failing screenshots published by the CI (`SYS-QA-14`). |
 | 1.3 | 2026-12-08 | The reference records the opponent as the capture does (a scoring attack or a fault, nothing else); the generator drops the other opponent contacts. |
+| 1.4 | 2026-12-08 | The PNG baselines of the timeline (1536×1024, 1024×768, 412×915) come from the screenshots of the CI on the reference match (`SYS-QA-14`). |
