@@ -486,7 +486,7 @@ presentation is the draft's, with HOME / AWAY in place of the example team names
 
 Nothing is implemented yet: every test below is planned. Test files follow the existing layout of `tests/`: pure rules
 in `tests/unit/` (Node, `tests/unit/load-browser-scripts.js`), Spectator screens in `tests/spectator/` (Playwright,
-`tests/support/spectator_support.py`), the recorded match `tests/data/As_cannes_vs_Frejus_2026-11-15.capture.v1.json`
+`tests/support/spectator_support.py`), the reference match `statistics/data/match_record_reference.json` (the only reference, SYS-QA-13)
 and fixtures for replays.
 
 ### 9.1 Traceability

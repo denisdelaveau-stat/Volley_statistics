@@ -5,7 +5,7 @@
 | Spec ID | `UI-COACH-ANALYSIS` |
 | Status | Current |
 | Version | 2.2 (promoted from the draft 1.1 of `TO_DO/`; what is not built stays in `TO_DO/UI-COACH-ANALYSIS-NEXT.md`) |
-| Applies to | VolleyLive v1.28.0 and later (builds 296 to 312) |
+| Applies to | VolleyLive v1.28.0 and later (builds 296 to 313) |
 | Last review | 2026-12-08 |
 | Source of truth | `js/coach-analysis-model.js` (`window.VolleyAnalysis`: actions, cells, normalisation, confidence, best level), `js/coach-analysis.js` (page and the four displays), `css/coach-analysis.css`; the launch is `analyse()` of `js/coach-roster.js` |
 | Related specs | [UI-COACH-ROSTER](UI-COACH-ROSTER.md) (selection and launch), [UI-COACH-DUEL](UI-COACH-DUEL.md) (shortcut), [UI-PLAYER-CARD](UI-PLAYER-CARD.md) (player model, values), [DOM-STATS](DOM-STATS.md), [DOM-THRESHOLDS](DOM-THRESHOLDS.md), [UI-COACH](UI-COACH.md) |
@@ -215,6 +215,6 @@ the name « Évolution {action} : {mot de tendance} »; the radar points are foc
 
 | Version | Date | Change |
 |---|---|---|
-| 2.0 | 2026-12-08 | Promoted to `docs/specs/` as built (builds 296 to 312): the page opened from « Équipe », the six actions, the period of the Coach View, the four displays (Barres, Radar, Tendance, Comparaison), the best level, the shortcut to the Duel. The requirements not built (saved views, options pane, player picker of the page, team value, live updates, hero of a single player, baseline) are in `TO_DO/UI-COACH-ANALYSIS-NEXT.md`, which keeps the history of the drafts 1.0 and 1.1. |
+| 2.0 | 2026-12-08 | Promoted to `docs/specs/` as built (builds 296 to 313): the page opened from « Équipe », the six actions, the period of the Coach View, the four displays (Barres, Radar, Tendance, Comparaison), the best level, the shortcut to the Duel. The requirements not built (saved views, options pane, player picker of the page, team value, live updates, hero of a single player, baseline) are in `TO_DO/UI-COACH-ANALYSIS-NEXT.md`, which keeps the history of the drafts 1.0 and 1.1. |
 | 2.1 | 2026-12-08 | `-28` built (team value in the headers of the « Comparaison » display). `-86` (status message) is retired: the messages live in the action bar of « Équipe » (UI-COACH-ROSTER-55 to -57). |
 | 2.2 | 2026-12-08 | Live update (`-89`, `-91`) built with the Duel (decision D4). |

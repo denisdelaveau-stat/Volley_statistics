@@ -5,7 +5,7 @@
 | Spec ID | `UI-COACH-DUEL` |
 | Status | Current |
 | Version | 3.4 (promoted from the draft 2.1 of `TO_DO/`; the part not built stays in `TO_DO/UI-COACH-DUEL-NEXT.md`) |
-| Applies to | VolleyLive v1.28.0 and later (builds 294 to 312) |
+| Applies to | VolleyLive v1.28.0 and later (builds 294 to 313) |
 | Last review | 2026-12-08 |
 | Source of truth | `js/coach-duel.js` (page, pair, picker, tiles, rows, detail panel), `js/coach-duel-model.js` (difference between the two players), `css/coach-duel.css`; the launch is `launch()` of `js/coach-roster.js`. The layout of the two columns, the indicators, the charts and the rules are those of `UI-PLAYER-CARD` 4.15 (player model `VolleyPlayer`, components `VolleyPlayerUI`). |
 | Related specs | [UI-PLAYER-CARD](UI-PLAYER-CARD.md) (4.15: the layout of the Duel, `-125` to `-138`), [UI-COACH-ROSTER](UI-COACH-ROSTER.md) (selection and launch), [UI-COACH-ANALYSIS](UI-COACH-ANALYSIS.md) (the Analysis offers a shortcut to the Duel), [DOM-STATS](DOM-STATS.md), [DOM-THRESHOLDS](DOM-THRESHOLDS.md), [UI-COACH](UI-COACH.md) |
@@ -162,7 +162,7 @@ the only signal (the letters A and B tell the players apart). Texts: `coach.duel
 
 | Version | Date | Change |
 |---|---|---|
-| 3.0 | 2026-12-08 | Promoted to `docs/specs/` as built (builds 294 to 312): entry from « Équipe », pair and picker of B, payload, detail panel (a sheet from the bottom). The requirements not built (default pair with a bench player, « Sur le terrain » / « Sur le banc », position fields of the panel, live behaviour, setter distribution, usability trial) are in `TO_DO/UI-COACH-DUEL-NEXT.md`. History of the drafts 1.0 to 2.1: `TO_DO/UI-COACH-DUEL-NEXT.md`. |
+| 3.0 | 2026-12-08 | Promoted to `docs/specs/` as built (builds 294 to 313): entry from « Équipe », pair and picker of B, payload, detail panel (a sheet from the bottom). The requirements not built (default pair with a bench player, « Sur le terrain » / « Sur le banc », position fields of the panel, live behaviour, setter distribution, usability trial) are in `TO_DO/UI-COACH-DUEL-NEXT.md`. History of the drafts 1.0 to 2.1: `TO_DO/UI-COACH-DUEL-NEXT.md`. |
 | 3.1 | 2026-12-08 | `-11` (one selected player launches with a default mate) and `-13` (presence on the identity cards) built and tested. |
 | 3.2 | 2026-12-08 | `-90b`: « Après réception » and « Transition » rows in the attack detail panel; the rest of `-90` stays in `TO_DO`. |
 | 3.3 | 2026-12-08 | `-100` built: « Où ils distribuent » for two setters (model member `VolleyPlayer.distribution`). |
