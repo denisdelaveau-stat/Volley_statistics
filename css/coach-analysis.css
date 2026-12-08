@@ -278,3 +278,123 @@
     font-size: 12px;
   }
 }
+
+/* Fourth display « Comparaison »: one column per action, a vertical bar per player, the staff reference dashed at 60 %,
+   « MEILLEUR » above the best level, the evolution curve and the trend under the bars, then « Lecture rapide ». */
+.an-cmp {
+  display: grid;
+  gap: 12px;
+}
+.an-cmp-grid {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  border: 1px solid var(--cv-line, #2a3b52);
+  border-radius: 12px;
+}
+.an-cmp-col {
+  flex: 1 1 0;
+  min-width: 190px;
+  padding: 8px 10px 10px;
+  border-right: 1px solid var(--cv-line, #2a3b52);
+  text-align: center;
+}
+.an-cmp-col:last-child {
+  border-right: 0;
+}
+.an-cmp-col h3 {
+  margin: 0 0 4px;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.an-cmp-lanes {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.an-cmp-lane {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.an-cmp-best {
+  display: flex;
+  min-height: 44px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+}
+.an-cmp-best small {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+.an-cmp-bars {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 170px;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 2px solid var(--cv-text, #e2edf3);
+}
+/* The staff reference: 60 % of the height of the bars, dashed, across the whole lane. */
+.an-cmp-bars::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 60%;
+  border-top: 2px dashed var(--cv-text, #e2edf3);
+  opacity: 0.8;
+}
+.an-cmp-bar {
+  display: block;
+  width: 70%;
+  max-width: 64px;
+  min-height: 0;
+  border-radius: 8px 8px 0 0;
+  background: var(--slot);
+}
+.an-cmp-low {
+  opacity: 0.6;
+  outline: 2px dashed var(--slot);
+  outline-offset: -2px;
+}
+.an-cmp-insuf {
+  border: 1px dotted var(--cv-muted, #9cc2dd);
+  background: transparent;
+}
+.an-cmp-na {
+  align-self: center;
+  margin: auto;
+  font-size: 12px;
+}
+.an-cmp-lane .an-curve {
+  width: 100%;
+  max-width: 134px;
+}
+.an-quick {
+  display: grid;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 1px solid var(--cv-line, #2a3b52);
+  border-radius: 12px;
+}
+.an-quick h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+}
+.an-quick ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

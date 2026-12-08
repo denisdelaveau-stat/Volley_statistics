@@ -50,7 +50,7 @@ def test_opened_from_the_roster_with_the_selection_and_the_team_tab_highlighted(
     assert page.locator(".an-table tbody tr").count() == 3
     assert page.locator(".an-title").inner_text().startswith("COMPARAISON · 3 joueurs · ")
     assert page.locator(".an-title").inner_text().endswith("match")
-    assert page.locator("[data-analysis-display]").all_inner_texts() == ["Barres", "Radar", "Tendance"]
+    assert page.locator("[data-analysis-display]").all_inner_texts() == ["Barres", "Radar", "Tendance", "Comparaison"]
     assert page.locator(".an-pill").all_inner_texts()[0].startswith("ATTAQUE")
     # « ← Retour à l'équipe » keeps the selection.
     page.locator("[data-analysis-back]").click()

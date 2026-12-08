@@ -566,6 +566,15 @@ window.VolleyI18nMessages.en = {
     'Area = profile by action · dotted white ring = staff reference · point = level · arrow = trend',
   'coach.analysis.legend.trend':
     'Curve = evolution (rolling window) · dashed white line = staff reference · arrow = trend',
+  'coach.analysis.display.compare': 'Comparison',
+  'coach.analysis.legend.compare':
+    'Bar = level · dashed = staff reference · BEST = best level of the action · curve = evolution (rolling window) · arrow = trend · n = actions counted',
+  'coach.analysis.cmp.best': 'BEST',
+  'coach.analysis.cmp.quick': 'QUICK READ',
+  'coach.analysis.cmp.levelAbove': 'above the reference',
+  'coach.analysis.cmp.levelIn': 'on the reference',
+  'coach.analysis.cmp.levelBelow': 'below the reference',
+  'coach.analysis.cmp.noData': 'not enough data',
   'coach.analysis.actionA': 'ATTACK',
   'coach.analysis.actionB': 'BLOCK',
   'coach.analysis.actionD': 'DEFENCE',
