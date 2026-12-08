@@ -42,14 +42,14 @@ def test_full_report_pdf_and_player_page(browser):
     report.set_content(html)
     assert report.locator("h1").inner_text() == "Rapport de fin de match"
     assert report.locator('[data-figure-id="match.setsWon"]').inner_text() == "3 – 0"
-    assert report.locator(".takeaways li").count() == 5
+    assert report.locator(".takeaways li").count() == 4  # what the rules say on this match (at most 5)
     report.locator('[data-scope-btn="set2"]').click()
     assert report.locator('[data-scope-block][data-scope="set2"]').is_visible()
     assert not report.locator('[data-scope-block][data-scope="match"]').is_visible()
     report.locator("#position-filter").select_option("oh")
-    assert report.locator("#players-table tbody tr:not([hidden])").count() == 3
+    assert report.locator("#players-table tbody tr:not([hidden])").count() == 4
     assert report.locator('#players-table tfoot td[data-col="2"]').inner_text() == "21"
-    assert report.locator("article.player").count() == 9
+    assert report.locator("article.player").count() == 10
     assert all(u.startswith("about:") or u.startswith("data:") for u in requests)
     report.close()
     # PDF: the report opens in a new window on its print dialog.

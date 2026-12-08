@@ -55,7 +55,7 @@ def test_matrix_tab_card_default_window_and_cell_rules(browser):
     roster = len(V1["match"]["team"]["roster"])
     rows = page.locator(".mx-table tbody tr").count()
     assert rows == page.evaluate("() => window.VolleyCoachParts.matrixModel().allRows.length")
-    assert rows == 8 and rows < roster, (rows, roster)  # the 8 who were on court in set 3 (the libero included)
+    assert rows == 10 and rows < roster, (rows, roster)  # the 10 who were on court in set 3 (the libero included)
     states = page.locator(".mx-table tbody .mx-cell").evaluate_all("c => c.map(x => x.className.split(' ')[1])")
     assert len(states) == rows * 10
     assert set(states) <= {"s-point", "s-fault", "s-touch", "s-idle", "s-off"}

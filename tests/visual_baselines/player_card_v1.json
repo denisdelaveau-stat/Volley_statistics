@@ -162,9 +162,9 @@
     "2px"
    ],
    "value": [
-    "rgb(138, 152, 166)",
+    "rgb(156, 194, 221)",
     "rgba(0, 0, 0, 0)",
-    "rgb(138, 152, 166)",
+    "rgb(156, 194, 221)",
     "0px"
    ],
    "status": [
@@ -301,7 +301,7 @@
     "rgb(79, 168, 232)"
    ],
    [
-    "live-player-card pc-card pc-card-compact status-good",
+    "live-player-card pc-card pc-card-compact status-difficulty",
     230,
     169,
     "rgb(255, 255, 255)",
@@ -587,7 +587,7 @@
     "rgb(91, 155, 213)"
    ],
    [
-    "live-player-card pc-card pc-card-compact status-good",
+    "live-player-card pc-card pc-card-compact status-difficulty",
     230,
     169,
     "rgb(242, 243, 245)",
@@ -897,7 +897,7 @@
     "rgb(47, 127, 204)"
    ],
    [
-    "live-player-card pc-card pc-card-compact status-good",
+    "live-player-card pc-card pc-card-compact status-difficulty",
     230,
     169,
     "rgb(18, 21, 25)",
@@ -1183,7 +1183,7 @@
     "rgb(176, 0, 0)"
    ],
    [
-    "live-player-card pc-card pc-card-compact status-good",
+    "live-player-card pc-card pc-card-compact status-difficulty",
     230,
     169,
     "rgb(0, 0, 0)",

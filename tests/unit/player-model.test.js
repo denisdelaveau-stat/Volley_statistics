@@ -145,16 +145,19 @@ test('« 10 DERNIERS » covers the last 10 rallies of the match', () => {
 
 test('a substitute and the libero have their own figures, never an error', () => {
   const data = captureData();
-  // #16 (opposite) comes in for #09 in set 2 of the reference match.
+  // #16 (opposite) comes in for #09 in sets 2 and 3 of the reference match.
   const sub = V.stats(data, 16, { kind: 'match' });
   assert.equal(sub.number, 16);
   assert.deepEqual(
     plain(sub.substitutions).map((x) => [x.set, x.in, x.out, x.entered]),
-    [[2, 16, 9, true]]
+    [
+      [2, 16, 9, true],
+      [3, 16, 9, true],
+    ]
   );
   assert.deepEqual(
     plain(V.stats(data, 9, { kind: 'match' }).substitutions).map((x) => x.entered),
-    [false]
+    [false, false]
   );
 
   const libero = V.stats(data, 1, { kind: 'match' });
