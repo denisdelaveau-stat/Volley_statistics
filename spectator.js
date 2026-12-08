@@ -105,9 +105,16 @@
     $('fatal').hidden = false;
     $('fatalText').textContent = message;
   }
+  // TEST MODE (removable) — start: in the role TEST the match played by the bar (js/shared-testmode.js) is the source.
+  function testRaw() {
+    var test = window.VolleyTestMode;
+    return test && test.active() ? test.doc() : undefined;
+  }
+  // TEST MODE (removable) — end
   function init() {
     try {
-      st.raw = JSON.parse(localStorage.getItem(ARCHIVE_KEY) || 'null');
+      var tested = testRaw(); // TEST MODE (removable)
+      st.raw = tested !== undefined ? tested : JSON.parse(localStorage.getItem(ARCHIVE_KEY) || 'null');
       if (effects) effects.markHistory(st.raw);
       selectedSetNumber = null;
       st.model = st.raw ? build(st.raw, null) : emptyModel();
@@ -177,6 +184,22 @@
       });
       this.hidden = true;
     });
+    // TEST MODE (removable) — start: a step of the bar rebuilds every view (timeline, scores, graphs, ranking).
+    document.addEventListener('volleylive:testmode', function (e) {
+      var raw = testRaw();
+      if (raw === undefined) return;
+      try {
+        st.raw = raw;
+        if (effects && raw && e.detail.reason !== 'step') effects.markHistory(raw);
+        st.model = raw ? build(raw, null) : emptyModel();
+        selectedSetNumber = st.model.currentSet;
+        render();
+        if (effects && raw && e.detail.reason === 'step') effects.handleUpdate(raw, st.model);
+      } catch (x) {
+        fatal(x.message);
+      }
+    });
+    // TEST MODE (removable) — end
     window.addEventListener('storage', function (e) {
       if (e.key === ARCHIVE_KEY) {
         try {

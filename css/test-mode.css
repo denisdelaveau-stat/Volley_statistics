@@ -1,0 +1,111 @@
+/* TEST mode (js/shared-testmode.js): the bar fixed at the bottom of every screen that plays the reference match. */
+.test-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10040;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom, 0px));
+  background: rgba(8, 20, 40, 0.96);
+  border-top: 2px solid #19b8e8;
+  color: #fff;
+  font:
+    600 14px/1.2 system-ui,
+    sans-serif;
+}
+.test-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.test-tag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #19b8e8;
+  color: #04202c;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.test-bar button,
+.test-bar select {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid #3b6a8f;
+  background: #12304a;
+  color: #fff;
+  font-size: 18px;
+}
+.test-bar button:disabled {
+  opacity: 0.4;
+}
+.test-bar .test-play {
+  background: #19b8e8;
+  color: #04202c;
+  border-color: #19b8e8;
+}
+.test-bar select {
+  font-size: 14px;
+  padding: 0 6px;
+}
+.test-bar input[type='range'] {
+  flex: 1 1 120px;
+  min-width: 80px;
+  min-height: 44px;
+}
+.test-label {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.test-toast {
+  max-width: 900px;
+  margin: 0 auto 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #b36b00;
+  color: #fff;
+  font-size: 15px;
+}
+.test-toast[hidden] {
+  display: none;
+}
+/* Folded (default): a small pill at the bottom right, nothing else on the screen. */
+.test-bar.test-folded {
+  left: auto;
+  right: 10px;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  padding: 4px 6px;
+  border: 1px solid #3b6a8f;
+  border-radius: 999px;
+  opacity: 0.92;
+}
+.test-folded
+  .test-row
+  > :not(.test-tag):not([data-test-play]):not([data-test-step]):not([data-test-label]):not([data-test-fold]) {
+  display: none;
+}
+.test-folded .test-label {
+  font-size: 12px;
+}
+.test-folded .test-toast {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  width: max-content;
+  max-width: min(86vw, 420px);
+  margin: 0;
+}
+html.has-test-bar body {
+  padding-bottom: 76px;
+}
+@media (max-width: 560px) {
+  .test-row {
+    flex-wrap: wrap;
+  }
+  .test-label {
+    flex: 1 0 100%;
+    white-space: normal;
+  }
+}

@@ -62,6 +62,7 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-SETLINEUP](UI-SETLINEUP.md) | Set line-up sheet | Current |
 | [UI-HUB](UI-HUB.md) | Match Hub (Match Capture) | Current |
 | [UI-LIBRARY](UI-LIBRARY.md) | Match Library | Current |
+| [UI-TEST-MODE](UI-TEST-MODE.md) | TEST mode: the reference match played step by step (removable) | Current |
 | [UI-REPORTS](UI-REPORTS.md) | Match reports and exports | Current |
 | [UI-REPORTS-GENERATION](UI-REPORTS-GENERATION.md) | Match report generation: interactive HTML and PDF | Current |
 | [UI-COACH](UI-COACH.md) | Coach View: shell, data source and overview | Current |

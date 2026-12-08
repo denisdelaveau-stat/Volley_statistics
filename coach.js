@@ -35,11 +35,13 @@
     if (lb)
       lb.textContent = C.data.empty
         ? t('coach.labelNone')
-        : C.data.replay
-          ? 'REPLAY · MATCH'
-          : C.data.explicitContext
-            ? 'V2.1 · MATCH'
-            : 'LIVE · MATCH';
+        : C.data.test // TEST MODE (removable)
+          ? 'TEST · MATCH' // TEST MODE (removable)
+          : C.data.replay
+            ? 'REPLAY · MATCH'
+            : C.data.explicitContext
+              ? 'V2.1 · MATCH'
+              : 'LIVE · MATCH';
   }
   function render() {
     C.data = load();
@@ -514,6 +516,14 @@
     var key = window.VolleyDomain.STORAGE;
     if (!e.key || e.key === key.captureMatch || e.key === key.captureEvents) liveUpdate();
   });
+  // TEST MODE (removable) — start: a step of the bar (js/shared-testmode.js) computes the open page again, whatever it is.
+  document.addEventListener('volleylive:testmode', function () {
+    if (screen.hidden) return;
+    var top = screen.scrollTop;
+    render();
+    screen.scrollTop = top;
+  });
+  // TEST MODE (removable) — end
   P.render = render;
   window.VolleyCoach = {
     open: openCoach,
