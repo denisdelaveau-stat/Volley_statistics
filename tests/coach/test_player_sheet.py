@@ -51,7 +51,7 @@ def test_the_sheet_lists_the_indicators_of_the_position_in_one_list(browser):
             number,
         )
         # One list, the main indicator first, no K1 / K2 / K3 and no fold.
-        assert page.locator(".pc-indicators .pc-tier-head h2").all_inner_texts() == ["Indicators"], number
+        assert page.locator(".pc-indicators .pc-tier-head").count() == 0, number
         listed = page.locator(".pc-indicators [data-metric]").evaluate_all("x => x.map(e => e.dataset.metric)")
         assert listed[: len(ids)] == ids, (number, listed, ids)
         assert page.locator(".pc-tier").count() == 1 and page.locator("[data-sheet-k3], .pc-tier-badge").count() == 0

@@ -124,18 +124,11 @@
       extra = SKILL_METRICS.filter(function (id) {
         return !metrics[id].offered && ids.indexOf(id) < 0 && ((metrics[id].counts || {}).n || metrics[id].blocks);
       }),
-      all = ids.concat(extra),
-      role = s.role ? U.roleShort(s.roleKey) : '';
+      all = ids.concat(extra);
     return (
       '<section class="pc-tier pc-indicators" aria-label="' +
       esc(t('player.indicators')) +
-      '"><header class="pc-tier-head"><h2>' +
-      esc(t('player.indicators')) +
-      '</h2>' +
-      (role ? '<span class="pc-tier-extra">' + esc(t('player.tier.position', { role: role })) + '</span>' : '') +
-      '<span class="pc-tier-count">' +
-      esc(all.length === 1 ? t('player.tier.countOne') : t('player.tier.count', { n: all.length })) +
-      '</span></header><div class="pc-tier-grid pc-ind-grid">' +
+      '"><div class="pc-tier-grid pc-ind-grid">' +
       all
         .map(function (id) {
           return U.indicatorTile(metrics[id], {
