@@ -572,7 +572,19 @@
     if (!ids.length) ids = V.indicators('OH');
     content.innerHTML = page(p, s, id.zone, ids, false, id);
     if (P.sheetTabsAfter) P.sheetTabsAfter();
+    stickyOffset();
   }
+  // The tab bar and the line of the title stay at the top; the left column stays under them (UI-PLAYER-CARD-61).
+  function stickyOffset() {
+    var nav = document.querySelector('#coachScreen .coach-nav'),
+      head = content.querySelector('.coach-heading-row');
+    if (!nav || !head) return;
+    var top = nav.offsetHeight - 12 + head.offsetHeight + 8;
+    content.style.setProperty('--sheet-stick', top + 'px');
+  }
+  window.addEventListener('resize', function () {
+    if (C.view === 'player-focus') stickyOffset();
+  });
 
   // Every entry point (-70 to -75) is an element with data-open-player="<number>", optional data-open-origin,
   // data-open-tab, and a list of origin in the closest data-open-list="n,n,n". Registered before coach.js, so the

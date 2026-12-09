@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH` |
 | Status | Current |
-| Version | 1.15 |
+| Version | 1.16 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-08 |
 | Source of truth | `coach.js` (`window.VolleyCoach`), `js/coach-core.js` (data loading, rally model, shared cards, empty states), `js/coach-overview.js`, `coach.css`, `index.html` (`#coachScreen`) |
@@ -56,8 +56,8 @@ player performance. This spec covers its shell, its data source and the overview
 | `UI-COACH-12` | « Organisation actuelle » shows the current court (libero included) with « Passeuse en Pn »; under the name of each player, the role abbreviation (Pa, R4, C, Po, L); no zone. | DOM-ROTATION-06 |
 | `UI-COACH-13` | Two insights: « À surveiller » (the rotation with the worst won − lost differential, « n/d rallyes gagnés ») and « Point fort » (the best of attack efficiency, positive reception or team momentum). | DOM-STATS |
 | `UI-COACH-14` | « Dynamique · 10 derniers points » shows the last 10 rallies (N for us, A for the opponent) and the count for each team; the two buttons « Analyser les rotations » and « Voir les joueurs » are removed (the tabs are one tap away). | Product decision of 2026-12-06 |
-| `UI-COACH-15` | Without any match, every tab shows its empty variant (0 or NA, « Aucun match chargé », « Chargez un match live issu de Capture ou un fichier JSON pour afficher les statistiques. », « MATCH LIVE », « CHARGER JSON »); no demonstration data is ever loaded. | Product |
-
+| `UI-COACH-15` | Without any match, every tab shows its empty variant (0 or NA, « Aucun match chargé », « Chargez un match live issu de Capture ou un fichier JSON pour afficher les statistiques. », « MATCH LIVE », « CHARGER JSON »); no demonstration data is ever loaded. | Product |
+| `UI-COACH-16` | **Two frozen lines**: on every page of the Coach View the tab bar and, under it, the second line (the title of the page with its commands: filters, period, buttons) stay at the top when the page is scrolled; only the content under them scrolls. On the player sheet the left column (card, momentum band, position on the court) is frozen under them too. | Product decision of 2026-12-09 |
 ## 5. States, errors and edge cases
 
 | Situation | Behaviour |
@@ -88,6 +88,7 @@ targets at least 44 px (except the compact selectors of the title line and of th
 |---|---|
 | `UI-COACH-01`, `-02` | `tests/coach/test_coach_views.py::test_coach_navigation_live_data_and_player_detail`; `tests/library/test_match_library.py::test_selected_match_actions_keep_coach_spectator_and_reports_routes` |
 | `UI-COACH-03`, `-05` to `-07`, `-15` | `tests/coach/test_empty_state.py::test_coach_empty_file_replay_and_unload`, `::test_no_automatic_reference_fixture_loading_and_no_advanced_route`; `tests/coach/test_coach_views.py::test_coach_empty_state_and_accessible_detail` |
+| `UI-COACH-16` | `tests/coach/test_player_sheet.py::test_the_tab_bar_the_title_line_and_the_left_column_stay_when_the_sheet_scrolls` |
 | `UI-COACH-04` | `tests/library/test_match_library.py::test_selected_match_actions_keep_coach_spectator_and_reports_routes` |
 | `UI-COACH-08` | `tests/coach/test_json_backed.py::test_values_rebuilt_from_a_capture_v1_are_marked_not_json_backed` |
 | `UI-COACH-09` to `-14` | `tests/coach/test_coach_views.py::test_coach_navigation_live_data_and_player_detail`, `::test_coach_courts_use_shared_saturated_role_palette`; `tests/coach/test_empty_state.py::test_coach_court_is_compact_without_legend_at_phone_and_tablet` |
@@ -112,3 +113,4 @@ targets at least 44 px (except the compact selectors of the title line and of th
 | 1.13 | 2026-12-07 | « Live court » shows the tab bar; « Synthèse » loses its « ‹ Retour » and its pill (`-02`, `-03`). |
 | 1.14 | 2026-12-07 | Accessibility note: the 28 px selectors are on three pages (section 8). |
 | 1.15 | 2026-12-08 | Tab « Joueurs » replaced by « Équipe » (UI-COACH-ROSTER); the tab bar is a rail with a floating cyan pill for the active page and is frozen when scrolling (`-02`); « Accueil » has no header either (`-03`); the selectors of every page are 28 px segmented groups (section 8). |
+| 1.16 | 2026-12-09 | The second line of every page (title and commands) is frozen under the tab bar (`-16`). |
