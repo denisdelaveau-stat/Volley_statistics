@@ -23,53 +23,29 @@
   gap: 12px;
   margin-top: 12px;
 }
-/* Wide window: « Impact par rotation » and « Après réception / transition » side by side; « Par set » takes the row. */
-@media (min-width: 1000px) {
-  .at-main {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-  }
-  .at-main > .at-split:nth-child(3) {
-    grid-column: 1 / -1;
-  }
-  .at-main .at-split th,
-  .at-main .at-split td {
-    padding: 8px 3px;
-    font-size: 14px;
-  }
-}
 .at-rotations h2,
 .at-split h2 {
   margin: 0 0 8px;
   font-size: 17px;
 }
+.at-rot-head,
 .at-rot {
   display: grid;
-  grid-template-columns: 30px 64px minmax(0, 1fr) 40px;
+  grid-template-columns: 40px 76px minmax(0, 1fr) 52px minmax(0, 1fr) 58px 46px;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
-.at-rot-bars {
-  display: grid;
-  gap: 6px;
-}
-.at-rot-line {
-  gap: 6px;
-  display: grid;
-  grid-template-columns: 70px minmax(0, 1fr) 54px;
-  align-items: center;
-  gap: 8px;
-}
-.at-rot-lab {
-  white-space: nowrap;
-  font-size: 12px;
-  font-style: normal;
+.at-rot-head {
+  align-items: end;
+  padding: 0 10px 6px;
+  line-height: 1.15;
+  font-size: 13px;
   font-weight: 800;
   color: var(--coach-muted);
 }
 .at-rot {
   width: 100%;
-  min-height: 58px;
+  min-height: 46px;
   padding: 6px 10px;
   border: 0;
   border-left: 4px solid transparent;
@@ -95,7 +71,6 @@
 }
 .at-rot-counts,
 .at-rot-value {
-  white-space: nowrap;
   font-size: 15px;
   font-variant-numeric: tabular-nums;
 }
@@ -211,6 +186,23 @@
 }
 .at-split td.ref {
   color: var(--coach-muted);
+}
+
+@media (max-width: 900px) {
+  .at-rot-head,
+  .at-rot {
+    grid-template-columns: 34px 64px minmax(0, 1fr) 46px minmax(0, 1fr) 52px 40px;
+    gap: 6px;
+  }
+}
+@media (max-width: 700px) {
+  .at-rot-head,
+  .at-rot {
+    grid-template-columns: 30px 54px minmax(0, 1fr) 44px minmax(0, 1fr) 50px 0;
+  }
+  .at-live {
+    display: none;
+  }
 }
 
 /* ------------------------------------------------------------------ tab bar (-61, -139): tabs of 44 px at least */
