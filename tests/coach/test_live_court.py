@@ -173,11 +173,11 @@ def test_empty_landscape_is_neutral_zero_or_na(browser):
     page.locator("[data-empty-detail]").click()
     assert page.locator(".player-focus-view").is_visible()
     # UI-PLAYER-CARD-67: the empty sheet keeps its list (outside hitter indicators), « NA » and zero counts.
-    assert page.locator(".pc-indicators .pc-tile").count() == 7
-    assert page.locator(".pc-tile-k1").count() == 5
+    assert page.locator(".pc-indicators .pc-tile").count() == 6
+    assert page.locator(".pc-tile-k1").count() == 6
     assert page.locator(".focus-player-card.status-neutral").count() == 1
     assert page.locator(".focus-player-card.status-watch,.focus-player-card.status-difficulty").count() == 0
-    assert page.locator(".pc-tile-k1 .focus-curve-na").count() == 5
+    assert page.locator(".pc-tile-k1 .focus-curve-na").count() == 6
     assert not errors
     page.close()
 
@@ -192,7 +192,7 @@ def test_v2_fixture_derived_pos_good_trend_last_five_and_curves(browser):
     reception = page.locator(".focus-reception")
     defense = page.locator(".focus-defense")
     attack = page.locator(".focus-attack")
-    assert page.locator(".pc-indicators .pc-tile").count() == 7
+    assert page.locator(".pc-indicators .pc-tile").count() == 6
     # REQ6: reception headline is the NAIA perfect reception % (counted, not derived).
     assert reception.locator(".pc-value").inner_text() == "0 %"
     assert reception.locator(".pc-counts").inner_text().startswith("perfect 0 / 6")
@@ -205,9 +205,9 @@ def test_v2_fixture_derived_pos_good_trend_last_five_and_curves(browser):
     last_five = attack.locator(".focus-last-five span")
     assert last_five.count() == 5
     assert last_five.all_inner_texts() == ["−", "✓", "−", "−", "✓"]
-    assert page.locator("svg.focus-curve").count() == 4
-    assert page.locator("svg.focus-curve path.area").count() == 4
-    assert page.locator("svg.focus-curve circle.last").count() == 4
+    assert page.locator("svg.focus-curve").count() == 5
+    assert page.locator("svg.focus-curve path.area").count() == 5
+    assert page.locator("svg.focus-curve circle.last").count() == 5
     assert not errors
     page.close()
 
@@ -387,8 +387,9 @@ def test_player_focus_panels_show_value_colour_counts_curve_and_trend(browser):
 def test_capture_v1_without_intermediate_contacts_uses_na_curves(browser):
     page, errors = _open_with_raw(browser, V1_REFERENCE)
     page.locator(".live-player-card").filter(has_text="HUGO").click() if page.locator(".live-player-card").filter(has_text="HUGO").count() else page.locator(".live-player-card").first.click()
-    assert page.locator("svg.focus-curve").count() == 0
-    assert page.locator(".pc-tile-k1 .focus-curve-na").count() == page.locator(".pc-tile-k1").count() > 0
+    # Only the involvement has a curve here: it counts attacks, not intermediate contacts.
+    assert page.locator("svg.focus-curve").count() == page.locator('[data-metric="attackInvolvement"] svg.focus-curve').count() <= 1
+    assert page.locator(".pc-tile-k1 .focus-curve-na").count() == page.locator(".pc-tile-k1").count() - page.locator("svg.focus-curve").count() > 0
     assert "No intermediate contacts" in page.locator(".focus-curve-na").first.inner_text()
     assert not errors
     page.close()

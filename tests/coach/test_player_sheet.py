@@ -56,8 +56,12 @@ def test_the_sheet_lists_the_indicators_of_the_position_in_one_list(browser):
         assert listed[: len(ids)] == ids, (number, listed, ids)
         assert page.locator(".pc-tier").count() == 1 and page.locator("[data-sheet-k3], .pc-tier-badge").count() == 0
         assert "K1" not in page.locator(".sheet-sections").inner_text()
-        # Performance indicators carry a curve, workload ones do not.
+        # Every indicator offered carries a curve, the involvement included (product owner, 2026-12-09).
         assert page.locator(".pc-indicators .pc-tile-k1").count() >= 1
+        assert page.locator(".pc-indicators .pc-tile-k2").count() == 0 and page.locator('[data-metric="defensiveInvolvement"]').count() == 0
+        if "attackInvolvement" in ids:
+            assert page.locator('.pc-indicators [data-metric="attackInvolvement"] .focus-curve').count() == 1
+            assert page.locator('.pc-indicators [data-metric="attackInvolvement"] .line.second').count() <= 1  # the second curve: all the attacks
     assert errors == []
     page.close()
 
@@ -217,21 +221,19 @@ def _open_sheet(page, number, tab=None, scope=None):
     page.wait_for_timeout(120)
 
 
-def test_tabs_follow_the_position_and_the_entry_point(browser):
-    """UI-PLAYER-CARD-61, -139: « Impact », « Attaque » (OPP, OH, MB only) and « Match », 44 px at least; the entry
-    point chooses the tab (-72 Rallye Matrix → Impact, -73 Synthèse and -75 Alertes → Match)."""
+def test_the_parts_are_open_in_one_page_in_the_order_attack_impact_match(browser):
+    """UI-PLAYER-CARD-61, -139: under the indicators, « Attaque » (OPP, OH, MB only), « Impact » and « Match » are
+    sections always open, one above the other in this order; there are no tab buttons."""
     page, errors = _open(browser, V1_REFERENCE)
     _open_sheet(page, 11)
-    tabs = page.locator("[data-sheet-tab]")
-    assert tabs.all_inner_texts() == ["Impact", "Attack", "Match"]
-    assert tabs.first.get_attribute("aria-selected") == "true"
-    assert all(h >= 44 for h in tabs.evaluate_all("x => x.map(e => e.getBoundingClientRect().height)"))
+    ids = lambda: page.locator(".sheet-tab-panel").evaluate_all("x => x.map(e => e.id)")
+    assert ids() == ["sheetPanel-attack", "sheetPanel-impact", "sheetPanel-match"]
+    assert page.locator("[data-sheet-tab]").count() == 0
+    assert page.locator(".sheet-section-title").all_inner_texts() == ["Attack", "Impact", "Match"]
+    tops = page.locator(".sheet-tab-panel").evaluate_all("x => x.map(e => e.getBoundingClientRect().top)")
+    assert tops == sorted(tops)
     _open_sheet(page, 20)  # setter: no « Attaque »
-    assert page.locator("[data-sheet-tab]").all_inner_texts() == ["Impact", "Match"]
-    _open_sheet(page, 11, "match")
-    assert page.locator('[data-sheet-tab="match"]').get_attribute("aria-selected") == "true"
-    page.locator('[data-sheet-tab="match"]').press("ArrowLeft")
-    assert page.locator('[data-sheet-tab="attack"]').get_attribute("aria-selected") == "true"
+    assert ids() == ["sheetPanel-impact", "sheetPanel-match"]
     assert errors == []
     page.close()
 
@@ -242,10 +244,10 @@ def test_attack_tab_values_rotations_and_panels(browser):
     (decision D11), and no figure of the tiers repeated (no share / efficiency cards)."""
     page, errors = _open(browser, V1_REFERENCE, {"width": 1180, "height": 820})
     _open_sheet(page, 9, "attack", "match")
-    panel = page.locator("#sheetTabPanel")
+    panel = page.locator("#sheetPanel-attack")
     # The fixture records only decisive attacks: the note of UI-COACH-OPP-28 stays at the top of the tab.
     assert panel.locator(".at-coverage").count() == 1
-    assert panel.locator(".at-coverage").evaluate("e => e === e.parentElement.firstElementChild")
+    assert panel.locator(".at-coverage").evaluate("e => e.previousElementSibling.classList.contains('sheet-section-title')")
     # « Impact par rotation » (-161): each rotation in the band of its net efficiency on the OPP limits (30 / 20):
     # green, yellow, orange, red below 0 %; no band under 3 attempts.
     bands = page.evaluate(
@@ -266,12 +268,12 @@ def test_attack_tab_values_rotations_and_panels(browser):
     detail = page.locator(".at-rot-detail").inner_text()
     assert "3 attempts of 8 team attacks" in detail and "3 kills" in detail, detail
     # « Après réception / transition » and « Par set » with the period MATCH.
-    assert page.locator("#sheetTabPanel .at-split").count() == 2
-    assert "NET EFF." in page.locator("#sheetTabPanel .at-split thead").first.inner_text()
+    assert page.locator("#sheetPanel-attack .at-split").count() == 2
+    assert "NET EFF." in page.locator("#sheetPanel-attack .at-split thead").first.inner_text()
     # « Où il marque » (-153, -159, -160, product rule of 2026-12-05): zones inferred from the rotation for an OPP —
     # 4 → 4, 2 or 3 → 2, 5, 6 or 1 → 1; every attack of the period is in a zone; a drop-down list chooses the view:
     # where he scores (default), where he attacks in error, where he attacks without finishing the point.
-    zones = page.locator("#sheetTabPanel .pc-zones")
+    zones = page.locator("#sheetPanel-attack .pc-zones")
     assert "Zone inferred from the rotation" in zones.inner_text()
     model = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 9, {kind: 'match'})")["zones"]
     attempts = {z: model["z" + str(z)]["attempts"] for z in range(1, 7)}
@@ -294,13 +296,13 @@ def test_attack_tab_values_rotations_and_panels(browser):
         assert cell.locator(".pc-zone-bar").evaluate("e => e.offsetHeight >= e.parentElement.clientHeight - 1")
     # The zones the rule never gives for an OPP (3, 5, 6) are greyed and empty; a zone without attack shows nothing.
     for z in (3, 5, 6):
-        cell = page.locator(f'#sheetTabPanel .pc-zone[data-zone="{z}"]')
+        cell = page.locator(f'#sheetPanel-attack .pc-zone[data-zone="{z}"]')
         assert "off" in cell.get_attribute("class") and cell.inner_text().strip() == "", z
-    assert "0 att." not in page.locator("#sheetTabPanel .pc-zones").inner_text()
+    assert "0 att." not in page.locator("#sheetPanel-attack .pc-zones").inner_text()
     # « Attaque sous pression » (-154, product rule of 2026-12-06): side-out attacks grouped by the result of the
     # reception before them, Point = good, Continue or Erreur = difficult; a group without attack shows nothing.
     pressure = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 9, {kind: 'match'}).pressure")
-    panel = page.locator("#sheetTabPanel .pc-pressure")
+    panel = page.locator("#sheetPanel-attack .pc-pressure")
     assert panel.locator(".pc-unavailable").count() == 0
     for key in ("good", "difficult"):
         row = panel.locator(f'[data-pressure="{key}"]')
@@ -323,11 +325,11 @@ def test_attack_tab_values_rotations_and_panels(browser):
             assert row.locator(".pc-pressure-bar").count() == 0 and "n =" not in row.inner_text()
     # A middle blocker: no zone rule for his position.
     _open_sheet(page, 10, "attack", "match")
-    assert "not available for this position" in page.locator("#sheetTabPanel .pc-zones").inner_text()
+    assert "not available for this position" in page.locator("#sheetPanel-attack .pc-zones").inner_text()
     _open_sheet(page, 9, "attack", "match")
     # No list of the 5 latest attacks (product owner, 2026-12-06).
-    assert page.locator("#sheetTabPanel .at-tokens, #sheetTabPanel .at-last").count() == 0
-    assert page.locator("#sheetTabPanel .at-kpi, #sheetTabPanel .at-chart").count() == 0
+    assert page.locator("#sheetPanel-attack .at-tokens, #sheetPanel-attack .at-last").count() == 0
+    assert page.locator("#sheetPanel-attack .at-kpi, #sheetPanel-attack .at-chart").count() == 0
     for viewport in ({"width": 820, "height": 1180}, {"width": 1133, "height": 744}):
         page.set_viewport_size(viewport)
         page.wait_for_timeout(120)
@@ -343,10 +345,12 @@ def test_impact_tab_chart_overlay_cells_and_cursor(browser):
     ‹ ›, the range input and a tap, and a detail line; « MATCH » stacks one chart per set."""
     page, errors = _open(browser, _fixture())
     page.locator('[data-live-player="12"]').click()
-    panel = page.locator("#sheetTabPanel")
+    panel = page.locator("#sheetPanel-impact")
     assert panel.locator("h3").first.inner_text() == "When he makes the difference"
     rallies = page.evaluate("window.VolleyCoachParts.C.data.rallies.filter(r => r.set === 1).length")
     assert panel.locator("svg.sg-chart").count() == 1
+    # Money time (-164): bar and hatched gold zone from the rally where a team reaches 20 points.
+    assert panel.locator("svg.sg-chart .sg-money-line").count() == 1 and panel.locator("svg.sg-chart .sg-money-label").text_content() == "MONEY TIME"
     assert panel.locator(".sg-cells rect").count() == rallies
     states = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 12, {kind: 'set', set: 1}).rallies.map(r => r.state)")
     cells = panel.locator(".sg-cells rect").evaluate_all("x => x.map(e => e.getAttribute('class').split(' ')[1].slice(2))")
@@ -386,7 +390,7 @@ def test_impact_tab_chart_overlay_cells_and_cursor(browser):
         assert button.evaluate("e => e.getBoundingClientRect().height") >= 44
     page.locator('[data-sheet-scope="match"]').click()
     sets = page.evaluate("new Set(window.VolleyCoachParts.C.data.rallies.map(r => r.set)).size")
-    assert page.locator("#sheetTabPanel svg.sg-chart.stacked").count() == sets
+    assert page.locator("#sheetPanel-impact svg.sg-chart.stacked").count() == sets
     assert errors == []
     page.close()
 
@@ -394,7 +398,7 @@ def test_impact_tab_chart_overlay_cells_and_cursor(browser):
 def test_match_tab_sets_substitutions_and_actions(browser):
     page, errors = _open(browser, V1_REFERENCE)
     _open_sheet(page, 9, "match")
-    panel = page.locator("#sheetTabPanel")
+    panel = page.locator("#sheetPanel-match")
     model = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 9, {kind: 'match'})")
     rows = panel.locator(".sheet-match-sets tbody tr")
     played = [x for x in model["perSet"] if x["actions"]]
@@ -499,7 +503,7 @@ def test_opening_the_sheet_and_switching_a_tab_render_fast(browser):
         """() => { const P = window.VolleyCoachParts, open = [], tab = [];
           for (let i = 0; i < 5; i++) {
             let t0 = performance.now(); P.openPlayer(15, { origin: 'live-court' }); open.push(performance.now() - t0);
-            t0 = performance.now(); document.querySelector('[data-sheet-tab="attack"]').click(); tab.push(performance.now() - t0);
+            t0 = performance.now(); P.openPlayer(15, { origin: 'live-court', tab: 'match' }); tab.push(performance.now() - t0);
             history.back();
           }
           const median = x => x.sort((a, b) => a - b)[2];

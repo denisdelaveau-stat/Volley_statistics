@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.13 |
+| Version | 1.14 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-05 |
+| Last review | 2026-12-09 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
 | Related specs | SYS-ARCH, SYS-JSON (exported and imported documents), DOM-MATCH, DOM-LINEUP, DOM-SUBS, DOM-LIBERO, UI-* |
 
@@ -79,7 +79,7 @@ the active match (Capture v1). Nothing is sent to a server.
 | `spectatorTimelineOrder` = `volleySpectator.timeline.order`, `spectatorTimelineWindow` = `volleySpectator.timeline.window` | local | Spectator View | Timeline order and number of rallies shown |
 | `language` = `volleyLive.language.v1` | local | Settings | `fr` or `en` (SYS-I18N) |
 | `theme` = `volleyLive.theme.v1` | local | Settings | `night`, `carbon`, `light` or `intense`; a stored `cement` / `ciment` is migrated to `light`; any other value means `night` (SYS-DESIGN-09, -10) |
-| `playerTiers` = `volleyLive.playerTiers.v1` | local | Réglages « Indicateurs de la fiche joueur » | `{ "version": 1, "tiers": { "<OH \| OPP \| MB \| S \| L>": { "<metricId>": "K1" \| "K2" \| "K3" } } }`, only the indicators that differ from the default table; anything unreadable or breaking the rules means the default table for that position (UI-PLAYER-CARD-114, -115) |
+| `playerTiers` = `volleyLive.playerTiers.v1` | none | Retired on 2026-12-09 (UI-PLAYER-CARD-114) | The key is no longer written; a copy left on a device is deleted when the Coach View loads |
 | `spectatorSound` = `volleylive.spectator.soundEnabled` | local | Spectator View | `true` / `false`: SOUND ON/OFF of the timeline effects, default ON (UI-SPECTATOR-TIMELINE-20) |
 
 ### 6.2 Match object (Capture v1)
@@ -166,3 +166,4 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.11 | 2026-11-30 | `coachViewProfile`, `coachProfiles`, `coachSession`, `coachInsightsLog` removed with the configurator, profiles and « Analyse » (REQ1, REQ2): deleted on load. |
 | 1.12 | 2026-12-01 | `captureTimeouts` written by « Synthèse » (« Temps mort » merged, REQ4). |
 | 1.13 | 2026-12-05 | Adds the `playerTiers` key (`volleyLive.playerTiers.v1`, UI-PLAYER-CARD 4.14). |
+| 1.14 | 2026-12-09 | The `playerTiers` key is retired and deleted on load (UI-PLAYER-CARD 1.18). |

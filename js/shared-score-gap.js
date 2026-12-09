@@ -315,6 +315,49 @@
     return h + overlays + labels;
   }
 
+  // « Money time » (product owner, 2026-12-09): a vertical bar at the rally where the set enters its decisive
+  // phase and, to its right, a hatched gold zone up to the end of the set. options.money = { from, label }.
+  function moneyTime(money, g, H) {
+    var x = g.x(Math.max(0, money.from - 1)),
+      right = GW - MR;
+    if (x >= right) return '';
+    return (
+      '<defs><pattern id="sgMoneyHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+      '<line class="sg-money-hatch" x1="0" y1="0" x2="0" y2="8"/></pattern></defs>' +
+      '<g class="sg-money"><rect class="sg-money-zone" x="' +
+      x +
+      '" y="' +
+      MT +
+      '" width="' +
+      (right - x).toFixed(2) +
+      '" height="' +
+      (H - MT - MB) +
+      '"/><rect class="sg-money-fill" x="' +
+      x +
+      '" y="' +
+      MT +
+      '" width="' +
+      (right - x).toFixed(2) +
+      '" height="' +
+      (H - MT - MB) +
+      '" fill="url(#sgMoneyHatch)"/><line class="sg-money-line" x1="' +
+      x +
+      '" x2="' +
+      x +
+      '" y1="' +
+      MT +
+      '" y2="' +
+      (H - MB) +
+      '"/><text class="sg-money-label" x="' +
+      (x + 6) +
+      '" y="' +
+      (MT + 13) +
+      '">' +
+      esc(money.label || 'MONEY TIME') +
+      '</text></g>'
+    );
+  }
+
   function svg(model, options) {
     options = options || {};
     var g = geometry(model, options),
@@ -332,6 +375,7 @@
       '" preserveAspectRatio="none"' +
       (options.attrs || '') +
       '>' +
+      (options.money ? moneyTime(options.money, g, H) : '') +
       body +
       xLabels(model, g, H) +
       (options.cursor === false ? '' : cursor(options, g, H)) +

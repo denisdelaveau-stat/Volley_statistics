@@ -117,8 +117,8 @@
 
   // ------------------------------------------------------------------ the indicators of the position, in one list
   // The indicators of the position, the main one first, then those the player has actions of without the position
-  // being measured on them (shown under « N/A »). The performance indicators carry their curve, the workload ones
-  // (share of the attacks, of the defences) do not. The indicator an alert is about is highlighted.
+  // being measured on them (shown under « N/A »). Every indicator of the position carries its curve (the involvement is the
+  // share of the team attacks), the ones not offered are compact. The indicator an alert is about is highlighted.
   function sections(s, ids, focus) {
     var metrics = s.metrics,
       extra = SKILL_METRICS.filter(function (id) {
@@ -139,7 +139,7 @@
       all
         .map(function (id) {
           return U.indicatorTile(metrics[id], {
-            tier: metrics[id].kind === 'WORKLOAD' || extra.indexOf(id) >= 0 ? 'K2' : 'K1',
+            tier: extra.indexOf(id) >= 0 ? 'K2' : 'K1',
             role: s.roleKey,
             highlight: id === focus,
           });
@@ -192,7 +192,6 @@
   function page(p, s, zone, ids, empty, id) {
     return (
       '<div class="player-focus-view sheet-view">' +
-      P.liveHeader(false) +
       navigation(p, empty) +
       '<div class="focus-body"><aside>' +
       headerCard(p, s, zone, empty) +

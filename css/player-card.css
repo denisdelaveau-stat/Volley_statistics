@@ -656,3 +656,20 @@ button.pc-chip:focus-visible {
   margin: 6px 0 10px;
   font-size: 18px;
 }
+.focus-curve .line.second {
+  stroke-dasharray: 7 5;
+  opacity: 0.8;
+}
+.focus-curve-legend {
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  font-size: 11px;
+  color: var(--cv-muted, #9cc2dd);
+}
+.focus-curve-legend .first::before {
+  content: '— ';
+}
+.focus-curve-legend .all::before {
+  content: '- - ';
+}

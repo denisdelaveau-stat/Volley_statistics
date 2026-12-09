@@ -35,16 +35,13 @@
   function render() {
     return P.render.apply(this, arguments);
   }
-  function tabsFor(p) {
-    var list = ['impact'];
+  // The three parts of the sheet below the indicators, always open, in this order (product owner, 2026-12-09):
+  // « Attaque » (attackers only), « Impact », « Match ». There are no tab buttons.
+  function sectionsFor(p) {
+    var list = [];
     if (ATTACKERS.indexOf(P.normalizedRole(p.position)) >= 0) list.push('attack');
-    list.push('match');
+    list.push('impact', 'match');
     return list;
-  }
-  function currentTab(p) {
-    var list = tabsFor(p);
-    if (list.indexOf(C.sheetTab) < 0) C.sheetTab = list[0];
-    return C.sheetTab;
   }
   function scopeLabel() {
     if (C.sheetScope === 'match') return t('player.period.match');
@@ -128,6 +125,16 @@
     });
     return list;
   }
+  // « Money time »: from the rally where a team reaches 5 points before the end of the set (20 of 25, 10 of 15 in
+  // the deciding set) to the end of the set.
+  function moneyTime(m) {
+    var from = 0,
+      start = (m.set === 5 ? 15 : 25) - 5;
+    m.scores.forEach(function (x, i) {
+      if (!from && i > 0 && Math.max(x.us, x.opp) >= start) from = i;
+    });
+    return from ? { from: from, label: t('player.impact.moneyTime') } : null;
+  }
   function impactTab(p) {
     if (!C.data.rallies || !C.data.rallies.length)
       return '<p class="sheet-unavailable">' + esc(t('player.impact.noRallies')) + '</p>';
@@ -174,6 +181,7 @@
           faded: m.faded,
           label: t('player.impact.chartLabel', { set: m.set, number: p.number }),
           cursor: { line: 'data-sg-cursor-line="' + c + '"', dot: 'data-sg-cursor-dot="' + c + '"' },
+          money: moneyTime(m),
         }) +
         G.cells(m, m.states, {
           faded: m.faded,
@@ -567,57 +575,43 @@
 
   // ------------------------------------------------------------------ tab bar and panel
   function sheetTabs(p, s) {
-    var tab = currentTab(p),
-      list = tabsFor(p),
-      body = tab === 'attack' ? attackTab(p, s) : tab === 'match' ? matchTab(p, s) : impactTab(p);
     return (
-      '<section class="sheet-tabs"><div class="sheet-tab-bar" role="tablist" aria-label="' +
-      esc(t('player.tab.label')) +
-      '">' +
-      list
+      '<div class="sheet-tabs">' +
+      sectionsFor(p)
         .map(function (x) {
-          var on = x === tab;
+          var body = x === 'attack' ? attackTab(p, s) : x === 'match' ? matchTab(p, s) : impactTab(p);
           return (
-            '<button type="button" role="tab" id="sheetTab-' +
+            '<section class="sheet-tab-panel sheet-tab-' +
             x +
-            '" aria-controls="sheetTabPanel" aria-selected="' +
-            on +
-            '" tabindex="' +
-            (on ? '0' : '-1') +
-            '" data-sheet-tab="' +
+            '" id="sheetPanel-' +
             x +
-            '"' +
-            (on ? ' class="active"' : '') +
-            '>' +
+            '" aria-labelledby="sheetPanelTitle-' +
+            x +
+            '"><h2 class="sheet-section-title" id="sheetPanelTitle-' +
+            x +
+            '">' +
             esc(t('player.tab.' + x)) +
-            '</button>'
+            '</h2>' +
+            body +
+            '</section>'
           );
         })
         .join('') +
-      '</div><div class="sheet-tab-panel sheet-tab-' +
-      tab +
-      '" id="sheetTabPanel" role="tabpanel" aria-labelledby="sheetTab-' +
-      tab +
-      '">' +
-      body +
-      '</div></section>'
+      '</div>'
     );
   }
   function afterRender() {
-    if (C.sheetTab === 'impact') placeCursor();
+    placeCursor();
+    // An entry point that asks for a part (-72, -73, -75) scrolls to it, once.
+    if (C.sheetTab) {
+      var at = content.querySelector('#sheetPanel-' + C.sheetTab);
+      C.sheetTab = null;
+      if (at && at.scrollIntoView) at.scrollIntoView({ block: 'start' });
+    }
   }
 
   content.addEventListener('click', function (event) {
     if (C.view !== 'player-focus') return;
-    var tab = event.target.closest('[data-sheet-tab]');
-    if (tab) {
-      C.sheetTab = tab.dataset.sheetTab;
-      C.sheetCursor = null;
-      render();
-      var again = content.querySelector('[data-sheet-tab="' + C.sheetTab + '"]');
-      if (again) again.focus();
-      return;
-    }
     var step = event.target.closest('[data-sheet-cursor]');
     if (step) {
       moveCursor(C.sheetCursor + +step.dataset.sheetCursor);
@@ -648,15 +642,6 @@
   window.addEventListener('pointerup', function () {
     dragging = false;
   });
-  // Arrow keys move between the tabs (WAI-ARIA tabs pattern).
-  content.addEventListener('keydown', function (event) {
-    var tab = event.target.closest && event.target.closest('[data-sheet-tab]');
-    if (!tab || (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft')) return;
-    var tabs = [].slice.call(content.querySelectorAll('[data-sheet-tab]')),
-      i = tabs.indexOf(tab) + (event.key === 'ArrowRight' ? 1 : -1);
-    tabs[(i + tabs.length) % tabs.length].click();
-  });
-
   P.sheetTabs = sheetTabs;
   P.sheetTabsAfter = afterRender;
 })();
