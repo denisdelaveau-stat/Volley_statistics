@@ -15,6 +15,7 @@
     content = P.content;
   // Period of the sheet (-60): « SET n » (default, the set in progress), « MATCH », « 10 DERNIERS ».
   C.sheetScope = 'set';
+  C.sheetMetric = null;
   C.sheetPlayer = null;
   var SKILL_METRICS = ['attackEfficiency', 'receptionQuality', 'defenceQuality', 'serveEffectiveness', 'blockImpact'];
   var MAIN_METRIC = {
@@ -49,7 +50,7 @@
   function periodButtons() {
     var setNo = +C.data.match.currentSet || 1;
     return (
-      '<div class="sheet-period" role="group" aria-label="' +
+      '<div class="coach-period sheet-period" role="group" aria-label="' +
       esc(t('player.period.label')) +
       '">' +
       [
@@ -75,38 +76,35 @@
       '</div>'
     );
   }
+  // The head of the sheet is the one of the other pages (« Analyse », « Équipe »): a title and, on the right, buttons of
+  // the same kind; the return button is the one of « Analyse » (UI-PLAYER-CARD-61). The player's name is not repeated
+  // here: it is on the card under it.
   function navigation(p, empty) {
-    return (
-      '<div class="focus-navigation sheet-navigation"><button type="button" data-focus-court>' +
+    var tools =
+      '<div class="duel-tools sheet-tools"><button type="button" class="rs-back" data-focus-court>' +
       esc(C.focusOrigin === 'live-court' || empty ? t('coach.live.backToCourt') : t('player.back')) +
-      '</button><div><button type="button" data-focus-prev aria-label="' +
+      '</button><button type="button" class="rs-back sheet-step" data-focus-prev aria-label="' +
       esc(t('coach.live.prevPlayer')) +
       '"' +
       (empty ? ' disabled' : '') +
-      '>‹</button><strong' +
-      (empty ? ' class="metric-na"' : '') +
-      '>' +
-      (empty
-        ? 'NA'
-        : '#' + esc(String(p.number).padStart(2, '0')) + ' ' + esc(String(p.name || t('coach.player')).toUpperCase())) +
-      '</strong><button type="button" data-focus-next aria-label="' +
+      '>‹</button><button type="button" class="rs-back sheet-step" data-focus-next aria-label="' +
       esc(t('coach.live.nextPlayer')) +
       '"' +
       (empty ? ' disabled' : '') +
-      '>›</button></div>' +
+      '>›</button>' +
       (empty
         ? ''
         : '<div class="sheet-actions">' +
           periodButtons() +
-          '<button type="button" class="sheet-compare" data-sheet-compare title="' +
+          '<button type="button" class="rs-back sheet-compare" data-sheet-compare title="' +
           esc(t('player.compare')) +
           '">⇄ ' +
           esc(t('player.compareShort')) +
-          '</button><button type="button" class="sheet-export" data-sheet-export>⇩ ' +
+          '</button><button type="button" class="rs-back sheet-export" data-sheet-export>⇩ ' +
           esc(t('player.export')) +
           '</button></div>') +
-      '</div>'
-    );
+      '</div>';
+    return P.sharedHeading(t('player.title'), '', tools, 'rotations-head sheet-navigation');
   }
 
   // ------------------------------------------------------------------ header card (-35, -60, -102)
@@ -125,20 +123,119 @@
         return !metrics[id].offered && ids.indexOf(id) < 0 && ((metrics[id].counts || {}).n || metrics[id].blocks);
       }),
       all = ids.concat(extra);
+    // A tap on a tile opens the large card of its evolution since the start of the match (UI-PLAYER-CARD-165).
+    if (C.sheetMetric && EVOLUTION.indexOf(C.sheetMetric) >= 0 && ids.indexOf(C.sheetMetric) >= 0)
+      return evolutionCard(C.sheetMetric, metrics[C.sheetMetric]);
     return (
       '<section class="pc-tier pc-indicators" aria-label="' +
       esc(t('player.indicators')) +
       '"><div class="pc-tier-grid pc-ind-grid">' +
       all
         .map(function (id) {
-          return U.indicatorTile(metrics[id], {
+          var tile = U.indicatorTile(metrics[id], {
             tier: extra.indexOf(id) >= 0 ? 'K2' : 'K1',
             role: s.roleKey,
             highlight: id === focus,
           });
+          return EVOLUTION.indexOf(id) >= 0 && extra.indexOf(id) < 0
+            ? tile.replace(
+                '<article ',
+                '<article role="button" tabindex="0" data-evo="' +
+                  id +
+                  '" aria-label="' +
+                  esc(t('player.evo.open', { name: t('player.metric.' + id) })) +
+                  '" '
+              )
+            : tile;
         })
         .join('') +
       '</div></section>'
+    );
+  }
+
+  // The indicators that open their evolution: attack, reception, defence, serve, block and involvement.
+  var EVOLUTION = [
+    'attackEfficiency',
+    'receptionQuality',
+    'defenceQuality',
+    'serveEffectiveness',
+    'blockImpact',
+    'attackInvolvement',
+  ];
+  function pathOf(points, total) {
+    return points
+      .map(function (p, i) {
+        return (
+          (i ? 'L' : 'M') +
+          (((p.i - 0.5) / total) * 1000).toFixed(1) +
+          ',' +
+          (300 - (Math.max(0, Math.min(100, p.v)) * 300) / 100).toFixed(1)
+        );
+      })
+      .join(' ');
+  }
+  // The large card: the whole evolution of one indicator since the first rally of the match, one vertical bar at the
+  // start of each set with « Set n » above it.
+  function evolutionCard(id, m) {
+    var ev = V.evolution(C.data, C.player, id),
+      body;
+    if (!ev || !ev.series.length) {
+      var why = ev && ev.reason === 'NO_INTERMEDIATE_CONTACTS' ? 'coach.live.noIntermediate' : 'coach.live.noContact';
+      body = '<p class="pc-evo-empty">' + esc(t(why)) + '</p>';
+    } else {
+      var total = ev.total,
+        starts = [],
+        seenSet = {};
+      ev.marks.forEach(function (x) {
+        if (!seenSet[x.set]) {
+          seenSet[x.set] = true;
+          starts.push({ set: x.set, at: ((x.i - 1) / total) * 100 });
+        }
+      });
+      body =
+        '<div class="pc-evo-plot"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="' +
+        esc(t('player.evo.chart', { name: t('player.metric.' + id) })) +
+        '"><line x1="0" x2="1000" y1="0" y2="0"/><line class="mid" x1="0" x2="1000" y1="150" y2="150"/><line x1="0" x2="1000" y1="300" y2="300"/>' +
+        (ev.second ? '<path class="line second" d="' + pathOf(ev.second, total) + '"/>' : '') +
+        '<path class="line" d="' +
+        pathOf(ev.series, total) +
+        '"/></svg><span class="pc-evo-y" style="top:0">100 %</span><span class="pc-evo-y" style="top:50%">50 %</span><span class="pc-evo-y" style="top:100%">0 %</span>' +
+        starts
+          .map(function (x) {
+            return (
+              '<i class="pc-evo-set" data-evo-set="' +
+              x.set +
+              '" style="left:' +
+              x.at.toFixed(2) +
+              '%"><b>' +
+              esc(t('player.evo.set', { set: x.set })) +
+              '</b></i>'
+            );
+          })
+          .join('') +
+        '</div>' +
+        (ev.second
+          ? '<p class="focus-curve-legend"><span class="first">' +
+            esc(t('player.involvement.first')) +
+            '</span><span class="all">' +
+            esc(t('player.involvement.all')) +
+            '</span></p>'
+          : '');
+    }
+    return (
+      '<section class="pc-tier pc-indicators pc-evo-open" aria-label="' +
+      esc(t('player.metric.' + id)) +
+      '"><article class="pc-evo" data-metric="' +
+      id +
+      '"><header class="pc-evo-head"><h3>' +
+      esc(t('player.metric.' + id)) +
+      '</h3><span class="pc-evo-sub">' +
+      esc(t('player.evo.title')) +
+      '</span><button type="button" class="rs-back" data-evo-close>✕ ' +
+      esc(t('player.evo.close')) +
+      '</button></header>' +
+      body +
+      '</article></section>'
     );
   }
 
@@ -246,6 +343,7 @@
     C.focusOrigin = options.origin || (C.view !== 'player-focus' ? C.view : C.focusOrigin) || 'roster';
     C.sheetList = options.list || null;
     if (options.scope) C.sheetScope = options.scope;
+    C.sheetMetric = null;
     C.sheetTab = options.tab || null; // the tab asked by the entry point (-72, -73, -75), else the first one
     C.sheetCursor = null;
     C.sheetRotation = null;
@@ -349,6 +447,13 @@
     return true;
   }
 
+  // Enter or Space on a tile opens its evolution like a tap.
+  content.addEventListener('keydown', function (event) {
+    var tile = event.target.closest && event.target.closest('[data-evo]');
+    if (C.view !== 'player-focus' || !tile || (event.key !== 'Enter' && event.key !== ' ')) return;
+    event.preventDefault();
+    tile.click();
+  });
   content.addEventListener('click', function (event) {
     var exportButton = event.target.closest('[data-sheet-export]');
     if (exportButton && C.view === 'player-focus') {
@@ -366,6 +471,16 @@
     if (event.target.closest('[data-focus-court]')) {
       event.stopImmediatePropagation();
       back();
+      return;
+    }
+    var evo = event.target.closest('[data-evo]'),
+      evoClose = event.target.closest('[data-evo-close]');
+    if (evo || evoClose) {
+      C.sheetMetric = evo ? evo.dataset.evo : null;
+      render();
+      var focusAt = content.querySelector(evo ? '[data-evo-close]' : '[data-evo="' + (evoClose && C.lastEvo) + '"]');
+      C.lastEvo = evo ? C.sheetMetric : C.lastEvo;
+      if (focusAt) focusAt.focus();
       return;
     }
     // « Comparer avec un autre joueur » (UI-COACH-ROSTER-19): back to « Équipe » with this player selected and

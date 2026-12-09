@@ -844,3 +844,19 @@ html[data-tone='light'] .pc-zone-legend .fault {
 .coach-player-mode .coach-top {
   display: none;
 }
+.sheet-tab-match .mt,
+.sheet-match-note .mt {
+  color: #f5b301;
+  font-weight: 850;
+}
+.sheet-match-note {
+  margin: 8px 0 0;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 13px;
+}
+.sheet-tab-match td.delta.plus {
+  color: var(--cv-good, #24ef9e);
+}
+.sheet-tab-match td.delta.minus {
+  color: var(--cv-bad, #ff5a5a);
+}

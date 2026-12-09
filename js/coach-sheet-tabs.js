@@ -518,6 +518,10 @@
 
   // ------------------------------------------------------------------ « Match » (-65): per set and substitutions; the
   // list of the player's actions is not shown (product owner, 2026-12-06).
+  // « (n) » in gold after a figure: how many of them were in the money time of the set (-164).
+  function moneyCount(x, n) {
+    return x.moneyTime ? ' <span class="mt" title="' + esc(t('player.impact.moneyTime')) + '">(' + n + ')</span>' : '';
+  }
   function matchTab(p, s) {
     var perSet = s.perSet.filter(function (x) {
         return x.actions;
@@ -529,7 +533,9 @@
         esc(t('player.match.colSet')) +
         '</th><th scope="col" class="num">' +
         esc(t('player.match.colActions')) +
-        '</th><th scope="col" class="num">PTS</th><th scope="col" class="num">ERR</th></tr></thead><tbody>' +
+        '</th><th scope="col" class="num">PTS</th><th scope="col" class="num">ERR</th><th scope="col" class="num">' +
+        esc(t('player.match.colDelta')) +
+        '</th></tr></thead><tbody>' +
         (perSet.length
           ? perSet
               .map(function (x) {
@@ -540,14 +546,23 @@
                   x.actions +
                   '</td><td class="num">' +
                   x.points +
+                  moneyCount(x, x.moneyPoints) +
                   '</td><td class="num">' +
                   x.errors +
+                  moneyCount(x, x.moneyErrors) +
+                  '</td><td class="num delta ' +
+                  (x.points - x.errors > 0 ? 'plus' : x.points - x.errors < 0 ? 'minus' : '') +
+                  '">' +
+                  (x.points - x.errors > 0 ? '+' : x.points - x.errors < 0 ? '−' : '') +
+                  Math.abs(x.points - x.errors) +
                   '</td></tr>'
                 );
               })
               .join('')
-          : '<tr><td colspan="4">–</td></tr>') +
-        '</tbody></table></section><section class="coach-card sheet-match-subs"><h3>' +
+          : '<tr><td colspan="5">–</td></tr>') +
+        '</tbody></table><p class="sheet-match-note"><span class="mt">(n)</span> ' +
+        esc(t('player.match.moneyNote')) +
+        '</p></section><section class="coach-card sheet-match-subs"><h3>' +
         esc(t('player.match.substitutions')) +
         '</h3>' +
         (s.substitutions.length

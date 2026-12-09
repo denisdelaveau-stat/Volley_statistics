@@ -136,7 +136,9 @@ def test_a_skill_not_offered_for_the_position_is_listed_with_its_counts(browser)
 
 
 def _title(page):
-    return page.locator(".focus-navigation strong").inner_text()
+    import re
+
+    return "#" + re.search(r"#(\d+)", page.locator(".focus-player-card").inner_text()).group(1).zfill(2)
 
 
 def test_every_entry_point_opens_the_right_player(browser):
@@ -404,7 +406,14 @@ def test_match_tab_sets_substitutions_and_actions(browser):
     played = [x for x in model["perSet"] if x["actions"]]
     assert rows.count() == len(played)
     for i, x in enumerate(played):
-        assert rows.nth(i).locator("td").all_inner_texts() == [str(x["actions"]), str(x["points"]), str(x["errors"])]
+        cells = rows.nth(i).locator("td").all_inner_texts()
+        delta = x["points"] - x["errors"]
+        mt = x.get("moneyTime")
+        # PTS and ERR carry « (n) » in gold: the figures of the money time of the set (-164); then the delta PTS − ERR.
+        assert cells[0] == str(x["actions"])
+        assert cells[1] == str(x["points"]) + (f" ({x['moneyPoints']})" if mt else "")
+        assert cells[2] == str(x["errors"]) + (f" ({x['moneyErrors']})" if mt else "")
+        assert cells[3] == ("+" if delta > 0 else "−" if delta < 0 else "") + str(abs(delta))
     assert played
     assert "Out, replaced by #16 · set 2" in panel.locator(".sheet-match-subs").inner_text()
     # No list of the player's actions (product owner, 2026-12-06).
@@ -510,5 +519,28 @@ def test_opening_the_sheet_and_switching_a_tab_render_fast(browser):
           return [median(open), median(tab)]; }"""
     )
     assert timing[0] < 100 and timing[1] < 100, timing
+    assert errors == []
+    page.close()
+
+
+def test_a_tap_on_an_indicator_opens_its_evolution_since_the_start_of_the_match(browser):
+    """UI-PLAYER-CARD-165: the tile opens a large card with the whole evolution of the match, one vertical bar at the
+    start of each set with « Set n » above it; « Fermer » brings the tiles back."""
+    page, errors = _open(browser, _fixture())
+    page.locator('[data-live-player="12"]').click()
+    tiles = page.locator(".pc-indicators [data-evo]")
+    assert tiles.count() >= 3
+    grid = page.locator(".pc-ind-grid").evaluate("e => e.getBoundingClientRect().height")
+    for metric in ("attackEfficiency", "attackInvolvement"):
+        page.locator(f'[data-evo="{metric}"]').click()
+        card = page.locator(".pc-evo")
+        assert card.count() == 1 and page.locator(".pc-ind-grid").count() == 0
+        assert card.evaluate("e => e.getBoundingClientRect().height") >= grid - 5
+        sets = page.evaluate("new Set(window.VolleyCoachParts.C.data.rallies.map(r => r.set)).size")
+        labels = card.locator(".pc-evo-set b").all_inner_texts()
+        assert labels == [f"Set {n}" for n in range(1, sets + 1)], labels
+        assert card.locator("svg .line").count() == (2 if metric == "attackInvolvement" else 1)
+        page.locator("[data-evo-close]").click()
+        assert page.locator(".pc-evo").count() == 0 and page.locator(".pc-ind-grid").count() == 1
     assert errors == []
     page.close()

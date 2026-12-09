@@ -462,41 +462,29 @@ button.pc-chip:focus-visible {
 }
 
 /* ------------------------------------------------------------------ player sheet layout (-60, -61) */
-.focus-navigation.sheet-navigation {
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 12px;
-  min-height: 52px;
+.sheet-tools {
+  flex-wrap: wrap;
 }
-.sheet-navigation > button,
-.sheet-navigation > div > button {
+.sheet-tools .rs-back {
   min-height: 44px;
 }
-.sheet-navigation > div > button {
+.sheet-tools .sheet-step {
   min-width: 44px;
+  padding: 0;
 }
-.sheet-period {
+.sheet-tools .sheet-actions {
   display: flex;
-  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
 }
-.focus-navigation .sheet-period button {
-  width: auto;
+.sheet-tools .coach-period {
+  margin: 0;
+}
+.rotations-head .sheet-tools .coach-period button {
   min-height: 44px;
-  padding: 0 14px;
-  font-size: 15px;
-  line-height: 1;
-  border: 1px solid var(--cv-line, #1681b3);
-  border-radius: 999px;
-  background: var(--cv-surface, #07233f);
-  color: var(--cv-text, #dff5ff);
-  font-family: inherit;
-  font-weight: 850;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.focus-navigation .sheet-period button.active {
-  border-color: var(--cv-accent, #11d9f6);
-  background: var(--cv-accent, #11d9f6);
-  color: var(--cv-ink, #07172e);
+  font-size: 14px;
 }
 .sheet-sections {
   display: flex;
@@ -510,48 +498,6 @@ button.pc-chip:focus-visible {
   top: 0;
 }
 
-.sheet-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.focus-navigation .sheet-export,
-.focus-navigation .sheet-compare {
-  width: auto;
-  min-height: 44px;
-  padding: 0 14px;
-  border: 1px solid var(--cv-line, #1681b3);
-  border-radius: 8px;
-  background: var(--cv-surface, #07233f);
-  color: var(--cv-text, #dff5ff);
-  font-family: inherit;
-  font-size: 15px;
-  font-weight: 850;
-  line-height: 1;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.focus-navigation.sheet-navigation > div {
-  gap: 12px;
-  min-width: 0;
-}
-.focus-navigation.sheet-navigation strong {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* Narrow screens (iPad portrait, iPad mini): the period and « Exporter la fiche » go to a second line. */
-@media (max-width: 1000px) {
-  .focus-navigation.sheet-navigation {
-    grid-template-columns: auto minmax(0, 1fr);
-    row-gap: 8px;
-  }
-  .sheet-actions {
-    grid-column: 1 / -1;
-    justify-content: flex-end;
-  }
-}
 /* An empty slot of the 5 latest results is a dash at 13 px (-48). */
 .pc-tile .focus-last-five .na {
   font-size: 13px;
@@ -672,4 +618,101 @@ button.pc-chip:focus-visible {
 }
 .focus-curve-legend .all::before {
   content: '- - ';
+}
+.pc-evo-open {
+  display: block;
+}
+.pc-evo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 540px;
+  padding: 14px 18px 18px;
+  border: 1px solid var(--cv-line, #1681b3);
+  border-radius: 12px;
+  background: var(--cv-surface, #07233f);
+}
+.pc-evo-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pc-evo-head h3 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 0.05em;
+}
+.pc-evo-sub {
+  flex: 1 1 auto;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 14px;
+}
+.pc-evo-head .rs-back {
+  min-height: 44px;
+}
+.pc-evo-plot {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 400px;
+  margin: 30px 8px 6px 52px;
+}
+.pc-evo-plot svg {
+  fill: none;
+  background: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pc-evo-plot svg line {
+  stroke: var(--cv-line, #1681b3);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.pc-evo-plot svg line.mid {
+  stroke-dasharray: 4 4;
+}
+.pc-evo-plot svg .line {
+  fill: none;
+  stroke: var(--cv-text, #dff5ff);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.pc-evo-plot svg .line.second {
+  stroke-dasharray: 9 6;
+  opacity: 0.8;
+}
+.pc-evo-y {
+  position: absolute;
+  left: -50px;
+  width: 44px;
+  transform: translateY(-50%);
+  text-align: right;
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 12px;
+}
+.pc-evo-set {
+  position: absolute;
+  top: -4px;
+  bottom: 0;
+  width: 0;
+  border-left: 2px solid var(--cv-accent, #11d9f6);
+}
+.pc-evo-set b {
+  position: absolute;
+  top: -22px;
+  left: 4px;
+  white-space: nowrap;
+  color: var(--cv-accent, #11d9f6);
+  font-size: 13px;
+  font-weight: 850;
+}
+.pc-evo-empty {
+  margin: auto;
+  color: var(--cv-muted, #9cc2dd);
+}
+.pc-tile[data-evo] {
+  cursor: pointer;
 }

@@ -102,12 +102,12 @@ def test_live_court_focus_navigation_and_landscape_layout(browser):
     target.click()
     assert page.locator(".player-focus-view").is_visible()
     assert page.locator('[data-coach-tab="player-focus"]').get_attribute("aria-selected") == "true"
-    before = page.locator(".focus-navigation strong").inner_text()
+    before = page.locator(".focus-player-card").inner_text()
     page.locator("[data-focus-next]").click()
-    after = page.locator(".focus-navigation strong").inner_text()
+    after = page.locator(".focus-player-card").inner_text()
     assert before != after
     page.locator("[data-focus-prev]").click()
-    assert page.locator(".focus-navigation strong").inner_text() == before
+    assert page.locator(".focus-player-card").inner_text() == before
     page.locator("[data-focus-court]").click()
     assert page.locator(".live-court-view").is_visible()
 

@@ -62,7 +62,7 @@ def test_coach_navigation_live_data_and_player_detail(browser):
     page.locator(".rs-sheet").click()
     page.wait_for_timeout(130)
     assert page.locator("#coachContent .player-focus-view").is_visible()
-    assert page.locator(".focus-navigation strong").inner_text().startswith("#" + number.zfill(2))
+    assert ("#" + number.zfill(2)) in page.locator(".focus-player-card").inner_text()
     assert page.locator('[data-focus-court]').inner_text() == "← Retour"
     page.locator('[data-focus-court]').click()
     page.wait_for_timeout(130)
