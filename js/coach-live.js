@@ -205,9 +205,8 @@
     return window.VolleyPlayerUI.card(null, null, { variant: 'compact', zone: position, empty: true });
   }
   function livePlayerCard(position, p, s) {
-    // The key indicators of the position (K1 of VolleyPlayer.tiers, with the setting of Réglages) on the card.
-    var stored = window.VolleyDomain.readStored(window.VolleyDomain.STORAGE.playerTiers, null),
-      tiers = window.VolleyPlayer.tiers(p.position, stored);
+    // The key indicators of the position (K1 of VolleyPlayer.tiers) on the card.
+    var tiers = window.VolleyPlayer.tiers(p.position);
     return window.VolleyPlayerUI.card(p, s.stats, {
       variant: 'compact',
       zone: position,

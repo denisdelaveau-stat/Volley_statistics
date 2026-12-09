@@ -327,46 +327,30 @@ test('involvement is a share of the team actions while the player is on court', 
   assert.equal(s.metrics.attackInvolvement.kind, 'WORKLOAD');
 });
 
-test('default tiers per position (-106) and their single source (-107)', () => {
-  assert.deepEqual(plain(V.defaultTiers('OH')), {
-    K1: ['attackEfficiency', 'receptionQuality', 'defenceQuality'],
-    K2: ['serveEffectiveness', 'blockImpact', 'attackInvolvement'],
-    K3: ['defensiveInvolvement'],
-    locked: 'attackEfficiency',
-  });
-  assert.equal(V.defaultTiers('libero').locked, 'receptionQuality');
-  assert.equal(V.defaultTiers('setter').locked, 'setQuality');
+test('the indicators of a position come in one list, the main one first; the Duel keeps the default tiers (-106)', () => {
+  assert.deepEqual(plain(V.indicators('OH')), [
+    'attackEfficiency',
+    'receptionQuality',
+    'defenceQuality',
+    'serveEffectiveness',
+    'blockImpact',
+    'attackInvolvement',
+    'defensiveInvolvement',
+  ]);
+  assert.equal(V.indicators('libero')[0], 'receptionQuality');
+  assert.equal(V.indicators('setter')[0], 'setQuality');
   for (const code of V.ROLE_CODES) {
-    const d = V.defaultTiers(code);
-    assert.ok(d.K1.length >= 2 && d.K1.length <= 4, `${code}: K1 holds 2 to 4 indicators`);
+    const d = plain(V.tiers(code));
+    assert.ok(d.K1.length >= 2 && d.K1.length <= 4, `${code}: the key indicators of the Duel hold 2 to 4 indicators`);
     const all = d.K1.concat(d.K2, d.K3);
-    assert.equal(new Set(all).size, all.length, `${code}: each indicator in exactly one tier`);
-    assert.ok(d.K1.includes(d.locked));
-    assert.deepEqual(plain(V.tiers(code)), Object.assign(plain(d), { custom: false }));
+    assert.equal(new Set(all).size, all.length, `${code}: each indicator once`);
+    assert.deepEqual(plain(V.indicators(code)), all, `${code}: the list is the default table in one piece`);
   }
-  assert.equal(V.defaultTiers('XX'), null);
-});
-
-test('coach assignment: moves, order and refusals (-105, -109, -110, -115)', () => {
-  const stored = { version: 1, tiers: { OH: { serveEffectiveness: 'K1', defensiveInvolvement: 'K2' } } };
-  const t = plain(V.tiers('OH', stored));
-  assert.deepEqual(t.K1, ['attackEfficiency', 'receptionQuality', 'defenceQuality', 'serveEffectiveness']);
-  assert.deepEqual(t.K2, ['blockImpact', 'attackInvolvement', 'defensiveInvolvement']);
-  assert.deepEqual(t.K3, []);
-  assert.equal(t.custom, true);
-  assert.deepEqual(plain(V.tiers('OH', JSON.stringify(stored))), t, 'the stored JSON text is read too');
-  assert.equal(V.tiers('OPP', stored).custom, false, 'other positions keep the default table');
-
-  const fallback = (tiers) => plain(V.tiers('MB', { version: 1, tiers: { MB: tiers } }));
-  const def = Object.assign(plain(V.defaultTiers('MB')), { custom: false });
-  assert.deepEqual(fallback({ attackEfficiency: 'K2' }), def, 'the locked indicator cannot move');
-  assert.deepEqual(fallback({ blockImpact: 'K3' }), def, 'K1 cannot fall under 2 indicators');
-  assert.deepEqual(fallback({ receptionQuality: 'K1' }), def, 'an indicator not offered for the position');
-  assert.deepEqual(fallback({ blockImpact: 'NA' }), def, 'no « NA » tier');
-  const tooMany = { version: 1, tiers: { OH: { serveEffectiveness: 'K1', blockImpact: 'K1' } } };
-  assert.deepEqual(plain(V.tiers('OH', tooMany)), plain(V.tiers('OH')), 'K1 cannot exceed 4 indicators');
-  assert.deepEqual(plain(V.tiers('OH', '{not json')), plain(V.tiers('OH')));
-  assert.deepEqual(plain(V.tiers('OH', { version: 2, tiers: stored.tiers })), plain(V.tiers('OH')));
+  assert.equal(V.tiers('XX'), null);
+  assert.deepEqual(plain(V.indicators('XX')), []);
+  // The setting that moved indicators between tiers is gone.
+  for (const gone of ['setTier', 'resetTiers', 'isDefaultTiers', 'parseTiers', 'defaultTiers'])
+    assert.equal(V[gone], undefined, gone);
 });
 
 test('evaluated: offered for the position, or carrying a DOM-THRESHOLDS rule (middle blocker who receives)', () => {
@@ -402,36 +386,6 @@ test('curve colour: the status of the value, the secondary efficiency for the bl
   assert.equal(s.metrics.blockImpact.blockEfficiency, 33);
   assert.equal(s.metrics.blockImpact.curveStatus, 'good');
   assert.equal(s.metrics.attackEfficiency.curveStatus, s.metrics.attackEfficiency.status);
-});
-
-test('setting of the tiers: moves, refusals and resets keep only the differences (-108 to -115)', () => {
-  let r = V.setTier(null, 'OH', 'serveEffectiveness', 'K1');
-  assert.equal(r.ok, true);
-  assert.deepEqual(plain(r.stored), { version: 1, tiers: { OH: { serveEffectiveness: 'K1' } } });
-  assert.deepEqual(plain(V.tiers('OH', r.stored)).K1.slice(-1), ['serveEffectiveness']);
-  // Back to its default tier: the difference disappears.
-  r = V.setTier(r.stored, 'OH', 'serveEffectiveness', 'K2');
-  assert.deepEqual(plain(r.stored), { version: 1, tiers: {} });
-  // The locked indicator, K1 below 2 or above 4, an indicator not offered: refused, setting unchanged.
-  assert.equal(V.setTier(null, 'OH', 'attackEfficiency', 'K2').error, 'LOCKED');
-  assert.equal(V.setTier(null, 'MB', 'blockImpact', 'K3').error, 'K1_RANGE');
-  const four = V.setTier(null, 'OH', 'serveEffectiveness', 'K1').stored;
-  const five = V.setTier(four, 'OH', 'blockImpact', 'K1');
-  assert.equal(five.error, 'K1_RANGE');
-  assert.deepEqual(plain(five.stored), plain(four));
-  assert.equal(V.setTier(null, 'L', 'attackEfficiency', 'K3').error, 'INVALID');
-  assert.equal(V.setTier(null, 'OH', 'defensiveInvolvement', 'NA').error, 'INVALID');
-  // « RÉGULARITÉ » is not an indicator of the sheet any more (product owner, 2026-12-06).
-  assert.equal(V.setTier(null, 'OH', 'receptionStability', 'K2').error, 'INVALID');
-  // Resets: one position, then everything.
-  const two = V.setTier(four, 'S', 'blockImpact', 'K3').stored;
-  assert.deepEqual(Object.keys(plain(two).tiers), ['OH', 'S']);
-  assert.deepEqual(Object.keys(plain(V.resetTiers(two, 'OH')).tiers), ['S']);
-  assert.deepEqual(plain(V.resetTiers(two)), { version: 1, tiers: {} });
-  assert.equal(V.isDefaultTiers(two, 'OPP'), true);
-  assert.equal(V.isDefaultTiers(two, 'OH'), false);
-  assert.equal(V.isDefaultTiers(two), false);
-  assert.equal(V.isDefaultTiers('{broken'), true);
 });
 
 test('« Où il marque »: the attack zone inferred from the zone at the start of the rally (OPP, OH; never the serves)', () => {

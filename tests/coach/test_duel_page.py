@@ -59,7 +59,7 @@ def test_k1_tiles_show_the_two_halves_the_difference_and_follow_the_model(browse
     page, errors = _launch(browser, period="match")
     ids = page.evaluate(
         "() => { const P = window.VolleyCoachParts, V = window.VolleyPlayer, p = P.playerInfo(P.C.data.match, P.C.duel.left.playerId);"
-        " return V.tiers(p.position, window.VolleyDomain.readStored(window.VolleyDomain.STORAGE.playerTiers, null)).K1; }"
+        " return V.tiers(p.position).K1; }"
     )
     tiles = page.locator(".duel-tile")
     assert tiles.count() == len(ids) == 3

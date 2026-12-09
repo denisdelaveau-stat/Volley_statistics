@@ -28,7 +28,7 @@
     language: 'volleyLive.language.v1',
     theme: 'volleyLive.theme.v1',
     role: 'volleyLive.role.v1',
-    // Indicator tiers K1 / K2 / K3 of the player sheet, written by Réglages only (UI-PLAYER-CARD-114).
+    // Indicator tiers of the player sheet, setting removed (2026-12-09): deleted on load by js/coach-nav.js.
     playerTiers: 'volleyLive.playerTiers.v1',
     setSummaryShown: 'volleyLive.setSummaryShown.v1',
     captureTimeouts: 'volleyCapture.timeouts.v1',

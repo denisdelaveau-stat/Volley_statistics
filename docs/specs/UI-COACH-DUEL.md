@@ -147,7 +147,7 @@ the only signal (the letters A and B tell the players apart). Texts: `coach.duel
 | `UI-COACH-DUEL-03`, `-12` | `tests/coach/test_duel_page.py::test_two_identity_cards_the_period_and_the_picker_of_b` |
 | `UI-COACH-DUEL-07`, `-10` | `tests/coach/test_duel_page.py::test_k1_tiles_show_the_two_halves_the_difference_and_follow_the_model` |
 | `UI-COACH-DUEL-08` | `tests/unit/duel-model.test.js` « a side without data shows neither chevron nor gap, never a zero (-133) » |
-| `UI-COACH-DUEL-98`, `-101` | `tests/coach/test_duel_page.py::test_k2_rows_k3_folded_and_the_attack_panels_of_both_players`; `tests/unit/player-model.test.js` « default tiers per position (-106) and their single source (-107) » |
+| `UI-COACH-DUEL-98`, `-101` | `tests/coach/test_duel_page.py::test_k2_rows_k3_folded_and_the_attack_panels_of_both_players`; `tests/unit/player-model.test.js` « the indicators of a position come in one list, the main one first; the Duel keeps the default tiers (-106) » |
 | `UI-COACH-DUEL-102` | `tests/coach/test_roster_page.py::test_action_bar_messages_clear_notices_and_launch` |
 | `UI-COACH-DUEL-11` | `tests/coach/test_duel_page.py::test_one_player_alone_launches_with_the_default_mate` |
 | `UI-COACH-DUEL-13` | `tests/coach/test_duel_page.py::test_identity_cards_read_the_presence_of_each_player` |

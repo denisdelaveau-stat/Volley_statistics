@@ -152,8 +152,8 @@
   "k1": {
    "cls": "pc-tile pc-tile-k1 focus-attack status-neutral curve-neutral",
    "size": [
-    420,
-    269
+    277,
+    240
    ],
    "look": [
     "rgb(245, 249, 255)",
@@ -175,10 +175,10 @@
    ]
   },
   "k2": {
-   "cls": "pc-tile pc-tile-k2 focus-service status-neutral curve-neutral",
+   "cls": "pc-tile pc-tile-k2 focus-involvement status-neutral curve-neutral",
    "size": [
-    205,
-    150
+    277,
+    240
    ],
    "look": [
     "rgb(245, 249, 255)",
@@ -190,31 +190,6 @@
     "rgb(156, 194, 221)",
     "rgba(0, 0, 0, 0)",
     "rgb(156, 194, 221)",
-    "0px"
-   ],
-   "status": [
-    "rgb(156, 194, 221)",
-    "rgba(0, 0, 0, 0)",
-    "rgb(156, 194, 221)",
-    "0px"
-   ]
-  },
-  "k3": {
-   "cls": "pc-tile pc-tile-k3 focus-defense status-neutral curve-neutral",
-   "size": [
-    420,
-    44
-   ],
-   "look": [
-    "rgb(245, 249, 255)",
-    "rgba(0, 0, 0, 0)",
-    "rgb(27, 74, 107)",
-    "1px"
-   ],
-   "value": [
-    "rgb(138, 152, 166)",
-    "rgba(0, 0, 0, 0)",
-    "rgb(138, 152, 166)",
     "0px"
    ],
    "status": [
@@ -226,22 +201,10 @@
   },
   "heads": [
    [
-    "rgb(7, 23, 46)",
-    "rgb(17, 217, 246)",
-    "rgb(17, 217, 246)",
-    "2px"
-   ],
-   [
     "rgb(245, 249, 255)",
     "rgba(0, 0, 0, 0)",
-    "rgb(17, 217, 246)",
-    "2px"
-   ],
-   [
     "rgb(245, 249, 255)",
-    "rgba(0, 0, 0, 0)",
-    "rgb(156, 194, 221)",
-    "2px"
+    "0px"
    ]
   ],
   "tabs": [
@@ -462,8 +425,8 @@
   "k1": {
    "cls": "pc-tile pc-tile-k1 focus-attack status-neutral curve-neutral",
    "size": [
-    420,
-    269
+    277,
+    240
    ],
    "look": [
     "rgb(242, 243, 245)",
@@ -485,10 +448,10 @@
    ]
   },
   "k2": {
-   "cls": "pc-tile pc-tile-k2 focus-service status-neutral curve-neutral",
+   "cls": "pc-tile pc-tile-k2 focus-involvement status-neutral curve-neutral",
    "size": [
-    205,
-    150
+    277,
+    240
    ],
    "look": [
     "rgb(242, 243, 245)",
@@ -509,25 +472,12 @@
     "0px"
    ]
   },
-  "k3": null,
   "heads": [
    [
-    "rgb(21, 18, 11)",
-    "rgb(200, 169, 106)",
-    "rgb(200, 169, 106)",
-    "2px"
-   ],
-   [
     "rgb(242, 243, 245)",
     "rgba(0, 0, 0, 0)",
-    "rgb(200, 169, 106)",
-    "2px"
-   ],
-   [
     "rgb(242, 243, 245)",
-    "rgba(0, 0, 0, 0)",
-    "rgb(154, 161, 171)",
-    "2px"
+    "0px"
    ]
   ],
   "tabs": [
@@ -748,8 +698,8 @@
   "k1": {
    "cls": "pc-tile pc-tile-k1 focus-attack status-neutral curve-neutral",
    "size": [
-    420,
-    269
+    277,
+    240
    ],
    "look": [
     "rgb(18, 21, 25)",
@@ -771,41 +721,16 @@
    ]
   },
   "k2": {
-   "cls": "pc-tile pc-tile-k2 focus-service status-neutral curve-neutral",
+   "cls": "pc-tile pc-tile-k2 focus-involvement status-neutral curve-neutral",
    "size": [
-    205,
-    150
+    277,
+    240
    ],
    "look": [
     "rgb(18, 21, 25)",
     "rgba(0, 0, 0, 0)",
     "rgb(181, 188, 197)",
     "2px"
-   ],
-   "value": [
-    "rgb(91, 100, 112)",
-    "rgba(0, 0, 0, 0)",
-    "rgb(91, 100, 112)",
-    "0px"
-   ],
-   "status": [
-    "rgb(91, 100, 112)",
-    "rgba(0, 0, 0, 0)",
-    "rgb(91, 100, 112)",
-    "0px"
-   ]
-  },
-  "k3": {
-   "cls": "pc-tile pc-tile-k3 focus-defense status-neutral curve-neutral",
-   "size": [
-    420,
-    44
-   ],
-   "look": [
-    "rgb(18, 21, 25)",
-    "rgba(0, 0, 0, 0)",
-    "rgb(181, 188, 197)",
-    "1px"
    ],
    "value": [
     "rgb(91, 100, 112)",
@@ -822,22 +747,10 @@
   },
   "heads": [
    [
-    "rgb(255, 255, 255)",
-    "rgb(31, 79, 209)",
-    "rgb(31, 79, 209)",
-    "2px"
-   ],
-   [
     "rgb(18, 21, 25)",
     "rgba(0, 0, 0, 0)",
-    "rgb(31, 79, 209)",
-    "2px"
-   ],
-   [
     "rgb(18, 21, 25)",
-    "rgba(0, 0, 0, 0)",
-    "rgb(91, 100, 112)",
-    "2px"
+    "0px"
    ]
   ],
   "tabs": [
@@ -1058,8 +971,8 @@
   "k1": {
    "cls": "pc-tile pc-tile-k1 focus-attack status-neutral curve-neutral",
    "size": [
-    420,
-    269
+    277,
+    240
    ],
    "look": [
     "rgb(0, 0, 0)",
@@ -1081,10 +994,10 @@
    ]
   },
   "k2": {
-   "cls": "pc-tile pc-tile-k2 focus-service status-neutral curve-neutral",
+   "cls": "pc-tile pc-tile-k2 focus-involvement status-neutral curve-neutral",
    "size": [
-    205,
-    150
+    277,
+    240
    ],
    "look": [
     "rgb(0, 0, 0)",
@@ -1105,25 +1018,12 @@
     "0px"
    ]
   },
-  "k3": null,
   "heads": [
    [
-    "rgb(255, 255, 255)",
-    "rgb(0, 0, 0)",
-    "rgb(0, 0, 0)",
-    "2px"
-   ],
-   [
     "rgb(0, 0, 0)",
     "rgba(0, 0, 0, 0)",
     "rgb(0, 0, 0)",
-    "2px"
-   ],
-   [
-    "rgb(0, 0, 0)",
-    "rgba(0, 0, 0, 0)",
-    "rgb(26, 26, 26)",
-    "2px"
+    "0px"
    ]
   ],
   "tabs": [

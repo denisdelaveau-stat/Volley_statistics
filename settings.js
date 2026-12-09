@@ -1,6 +1,5 @@
 /* VolleyLive Settings controller: default match format, interface language, visual theme (js/shared-theme.js),
-   gamepad setup, recommended capture orientation per mode (js/orientation-advice.js, js/orientation-matrix.js) and the
-   indicator tiers of the player sheet (docs/specs/UI-PLAYER-CARD.md 4.14).
+   gamepad setup and recommended capture orientation per mode (js/orientation-advice.js, js/orientation-matrix.js).
    Spec: docs/specs/UI-HOME.md (Settings) */
 (function () {
   var shell = window.VolleyShell;
@@ -17,103 +16,6 @@
   var CFG = settingsGet(),
     language = i18n.lang(),
     orientationView = 'closed'; // 'closed', 'device' or 'all'
-  // « Indicateurs de la fiche joueur » (UI-PLAYER-CARD 4.14): a draft of the stored tiers, saved by « ENREGISTRER ».
-  var Player = window.VolleyPlayer,
-    PlayerUI = window.VolleyPlayerUI,
-    STORAGE = window.VolleyDomain.STORAGE,
-    tiersDraft = null,
-    tiersPosition = 'OH',
-    tiersMessage = '';
-  function tiersCard() {
-    if (!Player || !PlayerUI) return '';
-    var tiers = Player.tiers(tiersPosition, tiersDraft),
-      label = function (id) {
-        return PlayerUI.metricLabel(id);
-      },
-      // Rows in the order of the default table, so that a row stays under the finger when it is moved.
-      defaults = Player.defaultTiers(tiersPosition),
-      rows = defaults.K1.concat(defaults.K2, defaults.K3)
-        .map(function (id) {
-          var current = tiers.K1.indexOf(id) >= 0 ? 'K1' : tiers.K2.indexOf(id) >= 0 ? 'K2' : 'K3',
-            locked = id === tiers.locked;
-          return (
-            '<li class="su-tier-row"><span class="su-tier-name">' +
-            esc(label(id)) +
-            (locked ? '<small>' + esc(t('player.tier.locked')) + '</small>' : '') +
-            '</span><span class="su-tier-choice" role="group" aria-label="' +
-            esc(label(id)) +
-            '">' +
-            ['K1', 'K2', 'K3']
-              .map(function (tier) {
-                var on = tier === current;
-                return (
-                  '<button type="button" class="su-btn su-tier-btn' +
-                  (on ? ' sel' : '') +
-                  '" data-tier-metric="' +
-                  id +
-                  '" data-tier-value="' +
-                  tier +
-                  '" aria-pressed="' +
-                  on +
-                  '"' +
-                  (locked && !on ? ' disabled' : '') +
-                  '>' +
-                  tier +
-                  '</button>'
-                );
-              })
-              .join('') +
-            '</span></li>'
-          );
-        })
-        .join(''),
-      preview = ['K1', 'K2', 'K3']
-        .map(function (tier) {
-          return tier + ' : ' + (tiers[tier].length ? tiers[tier].map(label).join(', ') : '—');
-        })
-        .join(' · ');
-    return (
-      '<div class="su-card su-tiers"><label class="field-label">' +
-      esc(t('player.tier.settingsTitle')) +
-      '</label><p class="su-hint">' +
-      esc(t('player.tier.settingsHint')) +
-      '</p><div class="su-tier-tabs" role="group" aria-label="' +
-      esc(t('player.tier.positions')) +
-      '">' +
-      ['OH', 'OPP', 'MB', 'S', 'L']
-        .map(function (code) {
-          var on = code === tiersPosition;
-          return (
-            '<button type="button" class="su-btn' +
-            (on ? ' sel' : '') +
-            '" data-tiers-position="' +
-            code +
-            '" aria-pressed="' +
-            on +
-            '">' +
-            esc(PlayerUI.roleLong(code)) +
-            (Player.isDefaultTiers(tiersDraft, code) ? '' : ' •') +
-            '</button>'
-          );
-        })
-        .join('') +
-      '</div><ul class="su-tier-list">' +
-      rows +
-      '</ul><p class="su-tier-preview">' +
-      esc(preview) +
-      '</p><p class="su-tier-msg" role="status">' +
-      esc(tiersMessage) +
-      '</p><div class="su-format"><button type="button" class="su-btn" data-tiers-reset' +
-      (Player.isDefaultTiers(tiersDraft, tiersPosition) ? ' disabled' : '') +
-      '>' +
-      esc(t('player.tier.reset')) +
-      '</button><button type="button" class="su-btn" data-tiers-reset-all' +
-      (Player.isDefaultTiers(tiersDraft) ? ' disabled' : '') +
-      '>' +
-      esc(t('player.tier.resetAll')) +
-      '</button></div></div>'
-    );
-  }
   // Visible names of the capture modes (runtime-input.js keeps the internal identifiers).
   var MODE_LABELS = { FOCUS: 'FOCUS', FLOW: 'POKER', GAMEPAD: 'GAMEPAD', SPEECH: 'SPEECH' };
   function orientationCell(entry, orientation, advice) {
@@ -327,7 +229,6 @@
       esc(t('settings.gamepadSetupDetail')) +
       '</small></button></div></div>' +
       (window.VolleyVoicePad ? window.VolleyVoicePad.cardHtml() : '') +
-      tiersCard() +
       orientationCard();
     $('settingsBody').innerHTML = h;
     $('settingsMsg').textContent = '';
@@ -336,9 +237,6 @@
     CFG = settingsGet();
     language = i18n.lang();
     orientationView = 'closed';
-    tiersDraft = window.VolleyDomain.readStored(STORAGE.playerTiers, null);
-    tiersPosition = 'OH';
-    tiersMessage = '';
     renderSettings();
     show(settings);
   });
@@ -353,39 +251,7 @@
       orientation = e.target.closest('[data-setting-orientation]'),
       orientationAll = e.target.closest('[data-setting-orientation-all]'),
       theme = e.target.closest('[data-setting-theme]'),
-      role = e.target.closest('[data-setting-role]'),
-      tierPosition = e.target.closest('[data-tiers-position]'),
-      tierChoice = e.target.closest('[data-tier-metric]'),
-      tierReset = e.target.closest('[data-tiers-reset]'),
-      tierResetAll = e.target.closest('[data-tiers-reset-all]');
-    if (tierPosition || tierChoice || tierReset || tierResetAll) {
-      var focus;
-      tiersMessage = '';
-      if (tierPosition) {
-        tiersPosition = tierPosition.dataset.tiersPosition;
-        focus = '[data-tiers-position="' + tiersPosition + '"]';
-      } else if (tierChoice) {
-        var r = Player.setTier(tiersDraft, tiersPosition, tierChoice.dataset.tierMetric, tierChoice.dataset.tierValue);
-        tiersDraft = r.stored;
-        if (!r.ok) tiersMessage = t(r.error === 'LOCKED' ? 'player.tier.lockedMessage' : 'player.tier.k1Range');
-        focus =
-          '[data-tier-metric="' +
-          tierChoice.dataset.tierMetric +
-          '"][data-tier-value="' +
-          tierChoice.dataset.tierValue +
-          '"]';
-      } else if (tierReset) {
-        tiersDraft = Player.resetTiers(tiersDraft, tiersPosition);
-        focus = '[data-tiers-position="' + tiersPosition + '"]';
-      } else {
-        tiersDraft = Player.resetTiers(tiersDraft);
-        focus = '[data-tiers-position="' + tiersPosition + '"]';
-      }
-      renderSettings();
-      var again = $('settingsBody').querySelector(focus);
-      if (again) again.focus();
-      return;
-    }
+      role = e.target.closest('[data-setting-role]');
     if (role) {
       if (window.VolleyRole.set(role.dataset.settingRole)) renderSettings();
     } else if (theme) {
@@ -408,13 +274,6 @@
   });
   $('settingsSave').addEventListener('click', function () {
     settingsPut(CFG);
-    // The tiers of the player sheet: only the differences from the default table are stored (UI-PLAYER-CARD-114).
-    try {
-      if (!tiersDraft || Player.isDefaultTiers(tiersDraft)) localStorage.removeItem(STORAGE.playerTiers);
-      else localStorage.setItem(STORAGE.playerTiers, JSON.stringify(tiersDraft));
-    } catch (error) {
-      console.warn('VolleyLive: the indicator tiers could not be saved', error);
-    }
     if (language !== i18n.lang() && i18n.setLanguage(language)) {
       // Every screen is rendered again in the new language.
       location.reload();

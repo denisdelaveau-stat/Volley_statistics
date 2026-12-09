@@ -1,4 +1,4 @@
-"""Player sheet (PLAYER FOCUS) of UI-PLAYER-CARD, step 3: sections K1 / K2 / K3 from VolleyPlayer.tiers, the K3 fold,
+"""Player sheet (PLAYER FOCUS) of UI-PLAYER-CARD, step 3: the list of the indicators of the position,
 the period selector and the figures of the player model (docs/specs/UI-PLAYER-CARD.md, 4.9 and 4.14)."""
 from __future__ import annotations
 
@@ -41,42 +41,23 @@ def _fixture():
     return fixture
 
 
-def test_sections_follow_the_default_tiers_of_the_position(browser):
+def test_the_sheet_lists_the_indicators_of_the_position_in_one_list(browser):
     page, errors = _open(browser, _fixture())
     for number in page.locator("[data-live-player]").evaluate_all("x => x.map(e => e.dataset.livePlayer)"):
         page.evaluate("window.VolleyCoach.open('live-court')")
         page.locator(f'[data-live-player="{number}"]').click()
-        tiers = page.evaluate(
-            "n => { const P = window.VolleyCoachParts; return window.VolleyPlayer.tiers(P.playerInfo(P.C.data.match, n).position); }",
+        ids = page.evaluate(
+            "n => { const P = window.VolleyCoachParts; return window.VolleyPlayer.indicators(P.playerInfo(P.C.data.match, n).position); }",
             number,
         )
-        # K1 first, always shown; K2 under it; K3 folded (UI-PLAYER-CARD-61, -98 to -100, -105, -120).
-        titles = page.locator(".pc-tier .pc-tier-head h2").all_inner_texts()
-        assert titles[0] == "Key indicators", (number, titles)
-        k1 = page.locator(".pc-tier-k1 [data-metric]").evaluate_all("x => x.map(e => e.dataset.metric)")
-        assert k1 == tiers["K1"], (number, k1, tiers)
-        k2 = page.locator(".pc-tier-k2 [data-metric]").evaluate_all("x => x.map(e => e.dataset.metric)")
-        assert k2 == tiers["K2"], (number, k2)
-        assert page.locator(".pc-tier-k3 [data-metric]").count() == 0 or page.locator(".pc-tile-highlight").count() == 1
-    assert errors == []
-    page.close()
-
-
-def test_k3_folds_unfolds_and_closes_for_another_player(browser):
-    page, errors = _open(browser, _fixture())
-    page.locator('[data-live-player="15"]').click()
-    toggle = page.locator("[data-sheet-k3]")
-    assert toggle.get_attribute("aria-expanded") == "false"
-    assert toggle.inner_text().startswith("▼ Show detail (")
-    assert toggle.evaluate("e => e.getBoundingClientRect().height") >= 44
-    toggle.click()
-    assert page.locator("[data-sheet-k3]").get_attribute("aria-expanded") == "true"
-    assert page.locator(".pc-tile-k3").count() >= 1
-    assert page.locator(".pc-tile-k3").first.evaluate("e => e.getBoundingClientRect().height") >= 44
-    assert "Hide detail" in page.locator("[data-sheet-k3]").inner_text()
-    # The fold is not stored: the next player opens folded (-100).
-    page.locator("[data-focus-next]").click()
-    assert page.locator("[data-sheet-k3]").get_attribute("aria-expanded") == "false"
+        # One list, the main indicator first, no K1 / K2 / K3 and no fold.
+        assert page.locator(".pc-indicators .pc-tier-head h2").all_inner_texts() == ["Indicators"], number
+        listed = page.locator(".pc-indicators [data-metric]").evaluate_all("x => x.map(e => e.dataset.metric)")
+        assert listed[: len(ids)] == ids, (number, listed, ids)
+        assert page.locator(".pc-tier").count() == 1 and page.locator("[data-sheet-k3], .pc-tier-badge").count() == 0
+        assert "K1" not in page.locator(".sheet-sections").inner_text()
+        # Performance indicators carry a curve, workload ones do not.
+        assert page.locator(".pc-indicators .pc-tile-k1").count() >= 1
     assert errors == []
     page.close()
 
@@ -117,9 +98,9 @@ def test_live_court_cards_and_the_sheet_show_the_same_model_figures(browser):
     page.close()
 
 
-def test_a_skill_not_offered_for_the_position_is_na_in_k3(browser):
-    """UI-PLAYER-CARD-103: an indicator the position does not offer is not in K1 / K2; with actions of that skill it
-    is in K3 (N/A in grey, or coloured when DOM-THRESHOLDS still evaluates it)."""
+def test_a_skill_not_offered_for_the_position_is_listed_with_its_counts(browser):
+    """UI-PLAYER-CARD-103: an indicator the position does not offer, with actions of that skill, closes the list (N/A
+    in grey, or coloured when DOM-THRESHOLDS still evaluates it)."""
     raw = copy.deepcopy(V1_REFERENCE)
     # The libero #01 attacks once (attack has no rule for a libero: N/A) and the middle blocker #10 receives once
     # (evaluated with the setter benchmark, DOM-THRESHOLDS).
@@ -140,10 +121,8 @@ def test_a_skill_not_offered_for_the_position_is_na_in_k3(browser):
     for player in data:
         page.evaluate("n => { const C = window.VolleyCoachParts.C; C.player = n; window.VolleyCoach.open('player-focus'); }", player["number"])
         page.locator('[data-sheet-scope="match"]').click()
-        if page.locator("[data-sheet-k3]").get_attribute("aria-expanded") == "false":
-            page.locator("[data-sheet-k3]").click()
         for extra in player["extra"]:
-            row = page.locator(f'.pc-tier-k3 [data-metric="{extra["id"]}"]')
+            row = page.locator(f'.pc-indicators [data-metric="{extra["id"]}"]')
             assert row.count() == 1, (player, extra)
             if not extra["evaluated"]:
                 assert row.locator(".pc-status").inner_text() == "N/A"
@@ -432,9 +411,8 @@ def test_match_tab_sets_substitutions_and_actions(browser):
 
 def test_export_the_sheet_holds_this_player_only(browser):
     """UI-PLAYER-CARD-66, -80, -81, -117: « Exporter la fiche » exports the player page of the report for this player
-    alone; a custom selection of the tiers is written on it."""
+    alone."""
     page, errors = _open(browser, V1_REFERENCE)
-    page.evaluate("localStorage.setItem('volleyLive.playerTiers.v1', JSON.stringify({version: 1, tiers: {OPP: {receptionQuality: 'K2'}}}))")
     _open_sheet(page, 9)
     button = page.locator("[data-sheet-export]")
     assert button.evaluate("e => e.getBoundingClientRect().height") >= 44
@@ -442,14 +420,9 @@ def test_export_the_sheet_holds_this_player_only(browser):
     out = page.evaluate("window.VolleyCoachParts.lastSheetExport")
     assert out["name"].startswith("VolleyLive_Player_") and "_9_" in out["name"]
     names = page.evaluate("window.VolleyCoachParts.teamPlayers(window.VolleyCoachParts.C.data.match).map(p => [String(p.number), p.name])")
-    assert "Custom selection of indicators" in out["html"]
     for number, name in names:
         if number != "9" and name and len(name) > 3:
             assert name not in out["html"], name
-    # Default tiers: no note.
-    _open_sheet(page, 15)
-    page.locator("[data-sheet-export]").click()
-    assert "Custom selection of indicators" not in page.evaluate("window.VolleyCoachParts.lastSheetExport.html")
     assert errors == []
     page.close()
 
@@ -496,7 +469,7 @@ def test_every_surface_shows_the_model_figures(browser):
 
 
 def test_keyboard_and_reduced_motion(browser):
-    """UI-PLAYER-CARD-39, -92, -100: a card opens the sheet with Enter, the K3 fold and the period work with the
+    """UI-PLAYER-CARD-39, -92, -100: a card opens the sheet with Enter, the period works with the
     keyboard, and nothing of the family moves when the reduced motion is asked."""
     page, errors = _open(browser, _fixture())
     page.emulate_media(reduced_motion="reduce")
@@ -504,10 +477,6 @@ def test_keyboard_and_reduced_motion(browser):
     card.focus()
     page.keyboard.press("Enter")
     assert page.locator(".player-focus-view").is_visible()
-    toggle = page.locator("[data-sheet-k3]")
-    toggle.focus()
-    page.keyboard.press("Enter")
-    assert page.locator("[data-sheet-k3]").get_attribute("aria-expanded") == "true"
     page.locator('[data-sheet-scope="match"]').focus()
     page.keyboard.press("Space")
     assert page.locator('[data-sheet-scope="match"]').get_attribute("aria-pressed") == "true"

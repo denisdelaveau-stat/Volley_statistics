@@ -9,8 +9,8 @@
      VolleyPlayer.distribution(source, number, scope) -> { total, sample, byPlayer[], byRole[] } (setter, -100)
      VolleyPlayer.identity(source, number)        -> { number, name, role, roleKey, zone, presence }
      VolleyPlayer.stats(source, number, scope)    -> figures of the scope (section 6 of the spec), frozen
-     VolleyPlayer.defaultTiers(role)              -> { K1, K2, K3, locked }   default table of -106
-     VolleyPlayer.tiers(role, stored)             -> { K1, K2, K3, locked, custom } defaults + coach assignment
+     VolleyPlayer.indicators(role)                -> the indicators of the position in one list, the main one first
+     VolleyPlayer.tiers(role)                     -> { K1, K2, K3 } default table of -106 (Duel and LIVE COURT only)
      scope = { kind: 'set', set: n } | { kind: 'match' } | { kind: 'last10' } */
 (function (root) {
   'use strict';
@@ -47,40 +47,34 @@
   };
   var METRIC_ORDER = Object.keys(METRICS);
 
-  // Default tiers per position (-106), the main indicator locked in K1 (-109).
+  // Default tiers per position (-106).
   var DEFAULT_TIERS = {
     OH: {
       K1: ['attackEfficiency', 'receptionQuality', 'defenceQuality'],
       K2: ['serveEffectiveness', 'blockImpact', 'attackInvolvement'],
       K3: ['defensiveInvolvement'],
-      locked: 'attackEfficiency',
     },
     OPP: {
       K1: ['attackEfficiency', 'blockImpact', 'serveEffectiveness'],
       K2: ['defenceQuality', 'attackInvolvement'],
       K3: ['receptionQuality'],
-      locked: 'attackEfficiency',
     },
     MB: {
       K1: ['attackEfficiency', 'blockImpact'],
       K2: ['serveEffectiveness', 'attackInvolvement'],
       K3: ['defenceQuality'],
-      locked: 'attackEfficiency',
     },
     S: {
       K1: ['setQuality', 'attackOnSets', 'defenceQuality'],
       K2: ['serveEffectiveness', 'blockImpact'],
       K3: ['attackEfficiency', 'receptionQuality'],
-      locked: 'setQuality',
     },
     L: {
       K1: ['receptionQuality', 'defenceQuality'],
       K2: ['defensiveInvolvement'],
       K3: ['serveEffectiveness'],
-      locked: 'receptionQuality',
     },
   };
-  var TIER_NAMES = ['K1', 'K2', 'K3'];
   var SET_NEUTRAL_WEIGHT = 0.5; // setQuality: (✓ + 0.5 × O) / eligible sets (UI-COACH-COMPARE-21)
 
   // ------------------------------------------------------------------ small helpers
@@ -1185,7 +1179,7 @@
     return result;
   }
 
-  // ------------------------------------------------------------------ tiers K1 / K2 / K3 (4.14)
+  // ------------------------------------------------------------------ indicators of a position (4.14)
   function positionCode(position) {
     var up = String(position || '').toUpperCase();
     if (DEFAULT_TIERS[up]) return up;
@@ -1195,114 +1189,16 @@
     var d = DEFAULT_TIERS[positionCode(position)];
     return d ? d.K1.concat(d.K2, d.K3) : [];
   }
-  function defaultTiers(position) {
+  // Ordered tiers of a position: the default table. The Duel and LIVE COURT still use its key indicators (K1); the
+  // player sheet shows the indicators of the position in one list (indicators).
+  function tiers(position) {
     var d = DEFAULT_TIERS[positionCode(position)];
     if (!d) return null;
-    return deepFreeze({ K1: d.K1.slice(), K2: d.K2.slice(), K3: d.K3.slice(), locked: d.locked });
+    return deepFreeze({ K1: d.K1.slice(), K2: d.K2.slice(), K3: d.K3.slice() });
   }
-  // Coach assignment of one position, validated (-109, -115): an unknown indicator, an invalid tier, the locked
-  // indicator moved, or K1 outside 2 to 4 indicators makes the whole position fall back to the default table.
-  function validAssignment(code, assignment) {
-    var d = DEFAULT_TIERS[code];
-    if (!d || !assignment || typeof assignment !== 'object' || Array.isArray(assignment)) return null;
-    var all = offered(code),
-      ok = Object.keys(assignment).every(function (id) {
-        return (
-          all.indexOf(id) >= 0 &&
-          TIER_NAMES.indexOf(assignment[id]) >= 0 &&
-          !(id === d.locked && assignment[id] !== 'K1')
-        );
-      });
-    if (!ok) return null;
-    var k1 = all.filter(function (id) {
-      return (assignment[id] || tierOf(d, id)) === 'K1';
-    }).length;
-    return k1 >= 2 && k1 <= 4 ? assignment : null;
-  }
-  function tierOf(d, id) {
-    return d.K1.indexOf(id) >= 0 ? 'K1' : d.K2.indexOf(id) >= 0 ? 'K2' : d.K3.indexOf(id) >= 0 ? 'K3' : null;
-  }
-  // Parses the stored setting (volleyLive.playerTiers.v1); anything unreadable is ignored (-115).
-  function parseTiers(raw) {
-    var value = raw;
-    if (typeof raw === 'string') {
-      try {
-        value = JSON.parse(raw);
-      } catch (error) {
-        return {};
-      }
-    }
-    if (!value || value.version !== 1 || !value.tiers || typeof value.tiers !== 'object') return {};
-    var out = {};
-    Object.keys(value.tiers).forEach(function (code) {
-      var a = validAssignment(code, value.tiers[code]);
-      if (a) out[code] = a;
-    });
-    return out;
-  }
-  // Ordered tiers of a position: default order, then the moved indicators in catalogue order (-105).
-  function tiers(position, stored) {
-    var code = positionCode(position),
-      d = DEFAULT_TIERS[code];
-    if (!d) return null;
-    var assignment = parseTiers(stored || {})[code] || {},
-      out = { K1: [], K2: [], K3: [], locked: d.locked, custom: false };
-    TIER_NAMES.forEach(function (tier) {
-      d[tier].forEach(function (id) {
-        if ((assignment[id] || tier) === tier) out[tier].push(id);
-      });
-    });
-    METRIC_ORDER.forEach(function (id) {
-      var target = assignment[id],
-        from = tierOf(d, id);
-      if (target && from && target !== from) {
-        out[target].push(id);
-        out.custom = true;
-      }
-    });
-    return deepFreeze(out);
-  }
-
-  // ------------------------------------------------------------------ setting of the tiers (Réglages, -108 to -115)
-  // Pure helpers of the card « Indicateurs de la fiche joueur »: they take the stored setting (or a draft of it) and
-  // return a new one, holding only the indicators that differ from the default table (-114).
-  function serialize(all) {
-    return { version: 1, tiers: all };
-  }
-  // Moves one indicator of one position to a tier. Refused, with the setting unchanged: the locked indicator (-109),
-  // an indicator not offered for the position or an invalid tier, and a move that leaves K1 with fewer than 2 or
-  // more than 4 indicators (-110: « K1 contient 2 à 4 indicateurs. »).
-  function setTier(stored, position, metricId, tier) {
-    var code = positionCode(position),
-      d = DEFAULT_TIERS[code],
-      all = parseTiers(stored || {});
-    if (!d || offered(code).indexOf(metricId) < 0 || TIER_NAMES.indexOf(tier) < 0)
-      return { ok: false, error: 'INVALID', stored: serialize(all) };
-    if (metricId === d.locked && tier !== 'K1') return { ok: false, error: 'LOCKED', stored: serialize(all) };
-    var a = Object.assign({}, all[code] || {});
-    if (tierOf(d, metricId) === tier) delete a[metricId];
-    else a[metricId] = tier;
-    var k1 = offered(code).filter(function (id) {
-      return (a[id] || tierOf(d, id)) === 'K1';
-    }).length;
-    if (k1 < 2 || k1 > 4) return { ok: false, error: 'K1_RANGE', stored: serialize(all) };
-    var next = Object.assign({}, all);
-    if (Object.keys(a).length) next[code] = a;
-    else delete next[code];
-    return { ok: true, error: null, stored: serialize(next) };
-  }
-  // « Rétablir la sélection par défaut » (one position) and « Tout rétablir » (position omitted), -111.
-  function resetTiers(stored, position) {
-    var all = parseTiers(stored || {});
-    if (position == null) return serialize({});
-    var next = Object.assign({}, all);
-    delete next[positionCode(position)];
-    return serialize(next);
-  }
-  // True when the position (or, position omitted, every position) follows the default table.
-  function isDefaultTiers(stored, position) {
-    var all = parseTiers(stored || {});
-    return position == null ? !Object.keys(all).length : !all[positionCode(position)];
+  // The indicators of a position in one list, the most important first (the order of the default table).
+  function indicators(position) {
+    return offered(position);
   }
 
   root.VolleyPlayer = {
@@ -1323,12 +1219,8 @@
     distribution: distribution,
     stats: stats,
     offered: offered,
-    defaultTiers: defaultTiers,
+    indicators: indicators,
     tiers: tiers,
-    parseTiers: parseTiers,
     efficiencyBand: efficiencyBand,
-    setTier: setTier,
-    resetTiers: resetTiers,
-    isDefaultTiers: isDefaultTiers,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

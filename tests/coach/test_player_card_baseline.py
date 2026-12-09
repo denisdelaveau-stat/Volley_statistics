@@ -1,7 +1,7 @@
 """Player blocks baseline (docs/specs/UI-PLAYER-CARD.md -91), after tests/coach/test_matrix_baseline.py.
 
 Frozen in tests/visual_baselines/player_card_v1.json, for each theme (Nuit, Carbone, Clair, Intense): the chip of each
-role in its four sizes, the « compact » card of LIVE COURT, the « header » card, the tiles K1 / K2 / K3 and the section
+role in its four sizes, the « compact » card of LIVE COURT, the « header » card, the indicator tiles and the section
 heads of the player sheet — their size and their computed colours. Colours and sizes do not depend on fonts, except the height of a
 tile whose text wraps (a tolerance of 3 px, `close`), so it gives the same result on Windows and on the Linux CI. When a change is wanted, regenerate it with:
 
@@ -34,10 +34,9 @@ SNAPSHOT = """() => {
     chips,
     header: look(document.querySelector('.focus-player-card')),
     pill: look(document.querySelector('.focus-status')),
-    k1: tile('.pc-tier-k1 .pc-tile'),
-    k2: tile('.pc-tier-k2 .pc-tile'),
-    k3: tile('.pc-tier-k3 .pc-tile'),
-    heads: [...document.querySelectorAll('.pc-tier-badge')].map(look),
+    k1: tile('.pc-indicators .pc-tile-k1'),
+    k2: tile('.pc-indicators .pc-tile-k2'),
+    heads: [...document.querySelectorAll('.pc-tier-head h2')].map(look),
     tabs: [...document.querySelectorAll('[data-sheet-tab]')].map(look),
   };
 }"""
@@ -62,7 +61,6 @@ def snapshot(browser):
         page.wait_for_timeout(150)
         court = page.evaluate(COURT)
         page.locator('[data-live-player="15"]').click()
-        page.locator("[data-sheet-k3]").click()
         page.wait_for_timeout(100)
         out[theme] = dict(page.evaluate(SNAPSHOT), court=court)
     assert errors == []
@@ -91,7 +89,7 @@ def test_player_blocks_match_the_baseline_in_every_theme(browser):
         BASELINE.write_text(json.dumps(current, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     expected = json.loads(BASELINE.read_text(encoding="utf-8"))
     for theme in THEMES:
-        for part in ("chips", "court", "header", "pill", "k1", "k2", "k3", "heads", "tabs"):
+        for part in ("chips", "court", "header", "pill", "k1", "k2", "heads", "tabs"):
             assert close(current[theme][part], expected[theme][part]), (theme, part)
     # The role colours follow the theme (UI-PLAYER-CARD-23): the setter chip is not the same in Nuit and in Clair.
     assert current["night"]["chips"][0][3] != current["light"]["chips"][0][3]

@@ -60,7 +60,6 @@ def test_cards_and_sheet_sizes_on_the_ipads(browser):
         court = page.evaluate(MEASURE, "#coachContent")
         assert court["small"] == [], (name, court["small"])
         page.locator('[data-live-player="15"]').click()
-        page.locator("[data-sheet-k3]").click()
         # « header » card: 279 × 272 in landscape, at least 250 × 272 (-35).
         w, h = box(page, ".focus-player-card")
         assert w >= 250 and h >= 272, (name, w, h)
@@ -73,23 +72,8 @@ def test_cards_and_sheet_sizes_on_the_ipads(browser):
             assert sheet["small"] == [], (name, tab, sheet["small"])
             assert sheet["tiny"] == [], (name, tab, sheet["tiny"])
             assert sheet["values"] == [], (name, tab, sheet["values"])
-        # K1 tiles at least 200 px high, curve at least 56 px (-46); K3 rows 44 px (-46).
+        # Tiles with a curve at least 200 px high, curve at least 56 px (-46).
         assert all(x[1] >= 200 for x in page.locator(".pc-tile-k1").evaluate_all("x => x.map(e => [e.offsetWidth, e.offsetHeight])"))
         assert all(h >= 56 for h in page.locator(".pc-tile-k1 .focus-curve").evaluate_all("x => x.map(e => e.getBoundingClientRect().height)"))
-        assert all(h >= 44 for h in page.locator(".pc-tile-k3").evaluate_all("x => x.map(e => e.getBoundingClientRect().height)"))
         assert errors == []
         page.close()
-
-
-def test_settings_card_sizes_on_the_iphone(browser):
-    page = browser.new_page(viewport={"width": 390, "height": 844})
-    errors = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(APP_URI)
-    page.evaluate("localStorage.clear(); sessionStorage.clear()")
-    page.reload()
-    page.locator("#homeSettings").click()
-    sizes = page.evaluate(MEASURE, ".su-tiers")
-    assert sizes["small"] == [] and sizes["tiny"] == [], sizes
-    assert errors == []
-    page.close()

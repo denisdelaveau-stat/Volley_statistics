@@ -218,17 +218,22 @@ button.pc-chip:focus-visible {
 .pc-k2-grid {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+.pc-ind-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 .pc-k3-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 @container (max-width: 840px) {
   .pc-k1-grid,
+  .pc-ind-grid,
   .pc-k2-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @container (max-width: 540px) {
   .pc-k1-grid,
+  .pc-ind-grid,
   .pc-k3-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -505,75 +510,6 @@ button.pc-chip:focus-visible {
   top: 0;
 }
 
-/* ------------------------------------------------------------------ Réglages: « Indicateurs de la fiche joueur »
-   (-108 to -112, -119). One tab per position, a K1 / K2 / K3 choice of 44 px per indicator, the preview and the
-   reset buttons; the buttons are .su-btn so that the themes restyle them with the other settings. */
-.su-tier-tabs {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 10px;
-}
-.su-tier-tabs .su-btn {
-  min-height: 44px;
-  font-size: 14px;
-}
-.su-tier-list {
-  display: grid;
-  gap: 6px;
-  margin: 0 0 8px;
-  padding: 0;
-  list-style: none;
-}
-.su-tier-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-}
-.su-tier-name {
-  min-width: 0;
-  font-size: 14px;
-  font-weight: 800;
-}
-.su-tier-name small {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  opacity: 0.8;
-}
-.su-tier-choice {
-  display: inline-grid;
-  grid-template-columns: repeat(3, 52px);
-  gap: 4px;
-}
-.su-btn.su-tier-btn {
-  min-height: 44px;
-  font-size: 14px;
-}
-.su-btn.su-tier-btn:disabled {
-  opacity: 0.35;
-}
-.su-tier-preview {
-  margin: 6px 0;
-  font-size: 13px;
-  font-weight: 700;
-}
-.su-tier-msg {
-  min-height: 18px;
-  margin: 0 0 6px;
-  color: var(--ix-bad, #dc2626);
-  font-size: 13px;
-  font-weight: 800;
-}
-@media (max-width: 420px) {
-  .su-tier-tabs {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .su-tier-choice {
-    grid-template-columns: repeat(3, 46px);
-  }
-}
 .sheet-actions {
   display: flex;
   align-items: center;
