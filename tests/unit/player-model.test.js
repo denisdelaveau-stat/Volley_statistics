@@ -335,7 +335,6 @@ test('the indicators of a position come in one list, the main one first; the Due
     'serveEffectiveness',
     'blockImpact',
     'attackInvolvement',
-    'defensiveInvolvement',
   ]);
   assert.equal(V.indicators('libero')[0], 'receptionQuality');
   assert.equal(V.indicators('setter')[0], 'setQuality');

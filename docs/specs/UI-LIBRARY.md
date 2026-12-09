@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-LIBRARY` |
 | Status | Current |
-| Version | 1.4 |
+| Version | 1.5 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-08 |
+| Last review | 2026-12-09 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchLibrary`), `match-hub.css`, `index.html` (`#matchLibraryScreen`, `#matchInfoDialog`, `#matchHubDuplicate`) |
 | Related specs | UI-HOME (entries), UI-COACH, UI-SPECTATOR, UI-REPORTS, UI-HUB (saved matches), SYS-JSON, SYS-SEC, SYS-DATA |
 
@@ -63,7 +63,7 @@ Reports. It is also the only place where a match JSON is imported. It never modi
 | `UI-LIBRARY-16` | **Spectator mode** (role SPECTATOR, card « VOIR MATCHS », UI-HOME-17): the library offers the Spectator view only, as the main action of the bar (the buttons « Vue coach » and « Rapports » are hidden), and its back button reads « ‹ ACCUEIL » and returns to the home; opened from « ANALYSE & CONSULTATION » it keeps the three views and returns to it. | Product (2026-12-08) |
 | `UI-LIBRARY-17` | In the Nuit theme the library takes the cyan accent of the Coach View (active filter, primary buttons, selected row, logo, borders) instead of its former violet; the other themes keep their own accent (SYS-DESIGN-09). The button « Vue coach » carries a volleyball court icon (rectangle, net with its posts, the two attack lines). | Product (2026-12-08) |
 | `UI-LIBRARY-18` | **Modes of « ANALYSE & CONSULTATION »** (UI-HOME-03): the card « BIBLIOTHÈQUE DE MATCHS » offers the three actions « Vue coach », « Spectateur » and « Rapports »; « VUE COACH » offers « Vue coach » only; « VUE SPECTATEUR » « Spectateur » only; « RAPPORTS DE MATCH » « Rapports » only, as a full-width button of the action bar. The list, the filters and the back button « ‹ ANALYSE » are the same in every mode. | Product (2026-12-08) |
-| `UI-LIBRARY-19` | **Reference match**: the reference match of the application (`statistics/data/match_record_reference.json`, served with it and kept by the offline cache) is a match of the library like any other: listed, read only, selectable, openable in the Coach View, the Spectator view and the Reports. When the library opens and it is not in the list it is added (imported); it is never added twice. When the file cannot be read (offline without cache) nothing is added and no message is shown. | UI-LIBRARY-03, SYS-QA-13 |
+| `UI-LIBRARY-19` | **Demonstration match**: the match « Atlantique V2 » (`statistics/data/match_demo_v2.json`, served with the application and kept by the offline cache) is a match of the library like any other: listed, read only, selectable, openable in the Coach View, the Spectator view and the Reports. When the library opens it is added if absent, replaced when its stored content differs from the file (so a new version of the demonstration is always the one loaded), and the rows of the former copy `match_record_reference.json` are removed; it is never added twice. When the file cannot be read (offline without cache) nothing is changed and no message is shown. | UI-LIBRARY-03, UI-TEST-MODE |
 | `UI-LIBRARY-15` | Library events are dispatched as `volleylive:telemetry` browser events and never sent over the network. | SYS-DATA-01 |
 
 ## 5. States, errors and edge cases
@@ -115,3 +115,4 @@ Texts: `library.*` keys.
 | 1.2 | 2026-12-08 | Spectator mode « VOIR MATCHS » (`-16`); cyan accent in Nuit and a volleyball court icon on « Vue coach » (`-17`). |
 | 1.3 | 2026-12-08 | The cards of ANALYSE & CONSULTATION open the library in their own mode (`-18`). |
 | 1.4 | 2026-12-08 | The reference match is listed in the library like any other match (`-19`). |
+| 1.5 | 2026-12-09 | The library holds the demonstration match « Atlantique V2 » instead of the test reference; refreshed when its content changes (`-19`). |

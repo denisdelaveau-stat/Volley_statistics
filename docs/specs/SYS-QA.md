@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-QA` |
 | Status | Current |
-| Version | 1.5 |
+| Version | 1.6 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-08 |
+| Last review | 2026-12-09 |
 | Source of truth | `.github/workflows/tests.yml`, `tests/run_gate.sh`, `tests/conftest.py`, `tests/support/`, `tests/unit/`, `package.json`, `eslint.config.js`, `.prettierrc.json`, `tools/ci_annotate_failures.py`, `tools/generate_manifest.py` |
 | Related specs | SYS-ARCH, SYS-I18N (test language), every spec (section 9) |
 
@@ -53,7 +53,7 @@ continuous integration runs, and what "done" means for a change.
 | `SYS-QA-10` | A change is done when lint, Prettier, the unit tests and the gate pass, the specifications it affects are updated in the same commit, and the source manifest is regenerated. | Process |
 | `SYS-QA-11` | Every requirement of every specification is traced to a test or a manual check, every cited test exists, and every specification follows the template; `tests/unit/specs.test.js` checks it. | Traceability |
 | `SYS-QA-12` | A bug fixed gets a test that fails without the fix. | Process |
-| `SYS-QA-13` | **One reference match**: the repository holds one match, `statistics/data/match_record_reference.json` (unified JSON v2.1, interface-validation reference: three sets, six rotations, a squad rotation (four outside hitters, both opposites and both middle blockers with enough actions for a readable momentum, 10 actions of a kind being needed for a trend; the other squad members stay « Insuffisant »), scripted arcs that raise the coach alerts; the opponent appears as the capture records it: an attack that scores or a fault that gives us the point (`OPPONENT_ACTION`, `POINT` or `ERROR`), no other opponent contact), and its generated copy `statistics/data/reference-fixture.js`. The tests read it and nothing else; the Capture v1 format is derived from it on the fly (`tests/support/capture_v1.py`, `tests/unit/capture-v1.js`, kept identical), never stored as a second file. Small hand-built matches inside a test, made for one case, are scenarios, not references. | Maintainability |
+| `SYS-QA-13` | **One reference match**: the repository holds one match, `statistics/data/match_record_reference.json` (unified JSON v2.1, interface-validation reference: three sets, six rotations, a squad rotation (four outside hitters, both opposites and both middle blockers with enough actions for a readable momentum, 10 actions of a kind being needed for a trend; the other squad members stay « Insuffisant »), scripted arcs that raise the coach alerts; the opponent appears as the capture records it: an attack that scores or a fault that gives us the point (`OPPONENT_ACTION`, `POINT` or `ERROR`), no other opponent contact), and its generated copy `statistics/data/reference-fixture.js`. The tests read it and nothing else (the demonstration match of the library and TEST mode, `match_demo_v2.json`, is a separate file; one test of the library reads it); the Capture v1 format is derived from it on the fly (`tests/support/capture_v1.py`, `tests/unit/capture-v1.js`, kept identical), never stored as a second file. Small hand-built matches inside a test, made for one case, are scenarios, not references. | Maintainability |
 | `SYS-QA-14` | **Visual baselines run on Linux only** (`tests/support/visual.py`). On Linux (the CI) a screenshot is compared with its PNG of `tests/visual_baselines/`; a failing one is copied to `tests/_visual_actual/` and the CI publishes that folder as the artifact `visual-actual`: when the change is wanted, those files become the new baselines. On another operating system the test is skipped (`COMPARE_VISUAL_BASELINES=1` compares anyway); `UPDATE_VISUAL_BASELINES=1` writes the baselines and is refused outside Linux. A baseline is never produced on Windows or macOS. | Determinism; SYS-QA-06 |
 
 ## 5. States, errors and edge cases
@@ -109,3 +109,4 @@ spec).
 | 1.3 | 2026-12-08 | The reference records the opponent as the capture does (a scoring attack or a fault, nothing else); the generator drops the other opponent contacts. |
 | 1.4 | 2026-12-08 | The PNG baselines of the timeline (1536×1024, 1024×768, 412×915) come from the screenshots of the CI on the reference match (`SYS-QA-14`). |
 | 1.5 | 2026-12-08 | The reference is made to demonstrate every feature: outside hitters #3, #6, #8, #12, opposites #9, #16 and middles #10, #15 have a readable momentum (`SYS-QA-13`); scores and opponent data unchanged. |
+| 1.6 | 2026-12-09 | The demonstration match `statistics/data/match_demo_v2.json` (library, TEST mode) is distinct from the test reference of `SYS-QA-13`, which the tests alone read. |

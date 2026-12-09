@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `DOM-STATS` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-11-27 |
+| Last review | 2026-12-09 |
 | Source of truth | `js/coach-core.js` (`metrics`, `status`, `pct`), `js/coach-live.js` (`livePlayerStats`, `skillEfficiency`), `coach-live-config.js`, `js/spectator-live-score.js` (`computeMomentum`), `spectator-live-config.js`, `js/spectator-ranking.js`, `js/spectator-core.js` (rally model), `js/index-match-rules.js` (`VolleyStats`) |
 | Related specs | DOM-THRESHOLDS (colours by position), DOM-MATCH, DOM-ROTATION, UI-COACH, UI-COACH-ROTATIONS, UI-COACH-ROSTER, UI-COACH-LIVE, UI-SPECTATOR-SCORE, UI-SPECTATOR-GRAPH, UI-SPECTATOR-RANKING, UI-REPORTS |
 
@@ -52,7 +52,7 @@ these values; they never compute an indicator of their own.
 | `DOM-STATS-10` | Skill efficiency: attack and block = (positive − negative) / actions × 100 (block only with intermediate contacts); reception and defense = actions not negative / actions × 100 (shown "≈", derived). | Live Court |
 | `DOM-STATS-11` | Player points = positive attacks, blocks and serves; player errors = negative actions. | Live Court |
 | `DOM-STATS-12` | Status (from `coach-live-config.js`, with at least 3 main-skill actions): difficulty when 3 errors in a row, efficiency < 15 after 6 attempts, 4 errors with efficiency < 25, or a drop of 30 points over the last 5 actions; watch when 2 errors in a row, efficiency < 30 after 5 attempts, reception ≥ 40 % negative over the last 5, or a drop of 15; otherwise good. Two positive actions in a row with a rolling efficiency ≥ 30 bring the status back to good. | Live Court thresholds |
-| `DOM-STATS-13` | Trend: up or down when the efficiency of the last 5 actions differs by at least 10 from the 5 before; stable otherwise. | Live Court |
+| `DOM-STATS-13` | Trend of an indicator: compares the last 5 actions of that kind with the mean of all the actions before them (at least 3 before). An arrow (up or down) only when the gap is larger than the noise, `factor × spread × √(1/5 + 1/before)` with the spread of the actions at least 30 points (`trendMinBefore`, `trendNoiseFactor`, `trendNoiseFloor` in `coach-live-config.js`); stable otherwise; not known with fewer than 8 actions. The trend is computed once, by `VolleyPlayer` (`trendInfo`). | Live Court; decision of 2026-12-08 |
 | `DOM-STATS-14` | Alert text, first match wins: N errors in a row (N ≥ 3), N setting errors, reception unstable, attack efficiency N %, 2 serve errors. | Live Court |
 
 ### 4.3 Spectator indicators
@@ -115,3 +115,4 @@ Not applicable (rules only). Texts: `coach.*`, `spectator.*`, `stats.*` keys (SY
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-27 | First version; replaces the metric definitions spread over `docs/VolleyLive_Statistics_Implementation_Specification.md`, `docs/Volley_Live_Live_Statistics_UI_Specification_v1.1.md` and the Coach / Spectator specs. |
+| 1.1 | 2026-12-09 | Trend rule of `-13` replaced: last 5 against the mean of the earlier actions, beyond the noise (the old rule, ±10 points on 5 against 5, left most players « Insuffisant »). |

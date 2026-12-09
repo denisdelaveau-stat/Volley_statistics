@@ -43,7 +43,6 @@
     setQuality: { kind: 'PERFORMANCE', unit: '%', skill: 'set' },
     attackOnSets: { kind: 'PERFORMANCE', unit: '%', skill: 'set', signed: true },
     attackInvolvement: { kind: 'WORKLOAD', unit: '%', skill: 'attack' },
-    defensiveInvolvement: { kind: 'WORKLOAD', unit: '%', skill: 'defense' },
   };
   var METRIC_ORDER = Object.keys(METRICS);
 
@@ -52,7 +51,7 @@
     OH: {
       K1: ['attackEfficiency', 'receptionQuality', 'defenceQuality'],
       K2: ['serveEffectiveness', 'blockImpact', 'attackInvolvement'],
-      K3: ['defensiveInvolvement'],
+      K3: [],
     },
     OPP: {
       K1: ['attackEfficiency', 'blockImpact', 'serveEffectiveness'],
@@ -71,7 +70,7 @@
     },
     L: {
       K1: ['receptionQuality', 'defenceQuality'],
-      K2: ['defensiveInvolvement'],
+      K2: [],
       K3: ['serveEffectiveness'],
     },
   };
@@ -577,6 +576,45 @@
     return { mine: mine, team: team, value: pct(mine, team) };
   }
 
+  // Curves of the involvement (two, product owner 2026-12-09), accumulated rally after rally over the latest 12 rallies
+  // of the scope where his team attacked while he was on court: `points` is the share of the FIRST attacks of the team
+  // (first intention: after the reception, the set and the first attack of the rally), `second` the share of ALL its
+  // attacks (the long rallies, the balls he gets later).
+  function involvementCurve(rallies, number, source) {
+    var first = { mine: 0, team: 0 },
+      all = { mine: 0, team: 0 },
+      rows = [];
+    rallies.forEach(function (r) {
+      if (!onCourtIn(source, r, number)) return;
+      var attacks = (r.actions || []).filter(function (e) {
+        return own(e) && e.action === 'attack';
+      });
+      if (!attacks.length) return;
+      first.team++;
+      if (same(attacks[0].player, number)) first.mine++;
+      attacks.forEach(function (e) {
+        all.team++;
+        if (same(e.player, number)) all.mine++;
+      });
+      rows.push({
+        f: Math.round((first.mine * 100) / first.team),
+        a: Math.round((all.mine * 100) / all.team),
+        rally: r.number,
+      });
+    });
+    rows = rows.slice(-12);
+    if (!rows.length) return { points: null, reason: 'NO_CONTACT' };
+    return {
+      points: rows.map(function (p, i) {
+        return { x: i + 1, v: p.f, rally: p.rally || i + 1 };
+      }),
+      second: rows.map(function (p, i) {
+        return { x: i + 1, v: p.a, rally: p.rally || i + 1 };
+      }),
+      reason: null,
+    };
+  }
+
   // One indicator of the catalogue: { metricId, kind, unit, value, status, sample, counts, trend, lastFive, curve,
   // offered, reason }. A value that is not available is null with a reason, never 0 (-19).
   function metricFigures(ctx, metricId) {
@@ -656,14 +694,7 @@
       out.counts = { mine: sa.mine, team: sa.team, n: sa.team };
       out.sample = sampleOf(sa.mine, thresholds().sample);
       out.lastFive = [];
-    } else if (metricId === 'defensiveInvolvement') {
-      var sd2 = share(ctx.rallies, number, source, function (e) {
-        return e.action === 'reception' || e.action === 'defense';
-      });
-      out.value = sd2.value;
-      out.counts = { mine: sd2.mine, team: sd2.team, n: sd2.team };
-      out.sample = sampleOf(sd2.mine, thresholds().sample);
-      out.lastFive = [];
+      out.curve = involvementCurve(ctx.rallies, number, source);
     }
     // Evaluated: offered for the position (tiers of -106), or carrying a rule of DOM-THRESHOLDS for it (a middle
     // blocker who receives is evaluated with the setter benchmark). Not evaluated: « N/A », grey, never red

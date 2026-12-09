@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.8 |
+| Version | 1.9 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-08 |
+| Last review | 2026-12-09 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
 | Related specs | UI-HUB, UI-TEAMS, UI-LIBRARY, UI-COACH, UI-SPECTATOR, UI-REPORTS, UI-CAPTURE (gamepad, orientation), SYS-I18N (language), SYS-DESIGN-09 (themes), SYS-PWA (install hint), DOM-MATCH-05 (format) |
 
@@ -58,7 +58,7 @@ it, the navigation between screens, and Settings.
 | `UI-HOME-15` | Settings shows the card « Reconnaissance vocale (SPEECH) »: the recognition test and the two controller buttons of the voice capture (UI-CAPTURE-VOICE-17). | UI-CAPTURE-VOICE-17 |
 | `UI-HOME-17` | **Role.** The home offers the card of the role of the user, « Réglages » staying for everyone: SCORER → « PRÉPARATION & SAISIE » (`-02`); COACH (default) → « ANALYSE & CONSULTATION » (`-03`); SPECTATOR → « VOIR MATCHS » (a read card like the insights, `#homeWatch`); ADMIN → every card at once. The role is `html[data-role]`, applied before the first paint, stored under `volleyLive.role.v1`; an unknown stored value is COACH. It chooses what the home offers, not what the app allows (SYS-SEC). | Product (2026-12-08) |
 | `UI-HOME-18` | « Rôle » in Settings offers SCORER, COACH, SPECTATOR and ADMIN with their details (« préparation & saisie », « analyse & consultation », « voir matchs », « tous les rôles à la fois »); like the theme, the choice applies and is stored as soon as it is made. « VOIR MATCHS » opens the match library for the Spectator view (UI-LIBRARY-16) and its back button returns to the home. | Product (2026-12-08) |
-| `UI-HOME-16` | Settings shows the card « Indicateurs de la fiche joueur »: one tab per position (R4, Pointu, Central, Passeur, Libero), a K1 / K2 / K3 choice of 44 px for each indicator of the position (the main indicator locked in K1, « Indicateur principal du poste »), the refusal « K1 contient 2 à 4 indicateurs. », a preview line « K1 : … · K2 : … · K3 : … », « Rétablir la sélection par défaut » and « Tout rétablir »; « ENREGISTRER » stores only the differences, « ← ACCUEIL » leaves without saving (UI-PLAYER-CARD-108 to -119). | UI-PLAYER-CARD, decision D9 |
+| `UI-HOME-16` | Retired on 2026-12-09 (product owner): Settings no longer has the card « Indicateurs de la fiche joueur »; the indicators of the sheet are fixed by the position (UI-PLAYER-CARD 4.14). The key `volleyLive.playerTiers.v1` is deleted when the Coach View loads. | UI-PLAYER-CARD-97 |
 
 ## 5. States, errors and edge cases
 
@@ -101,7 +101,7 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | `UI-HOME-14` | `tests/capture/test_runtime_input.py::test_settings_recommends_an_orientation_for_the_detected_device`; `tests/unit/orientation-advice.test.js` |
 | `UI-HOME-15` | `tests/capture/test_voice_capture.py::test_settings_recognition_test_asks_each_word_and_moves_on_when_right` |
 | `UI-HOME-17`, `-18` | `tests/home/test_role.py::test_default_role_is_coach_and_settings_stay_for_everyone`, `::test_each_role_shows_its_own_card_and_admin_shows_them_all`, `::test_watch_matches_opens_the_library_with_the_spectator_view_only_and_goes_back_home`; `tests/unit/role.test.js` « the four roles, COACH by default, applied on the document »; `tests/unit/role.test.js` « a role is stored and applied; an unknown role is refused and an unknown stored value falls back to COACH » |
-| `UI-HOME-16` | Removed on 2026-12-09: Réglages no longer has the card « Indicateurs de la fiche joueur »; to be rewritten by GO SPEC |
+| `UI-HOME-16` | `tests/coach/test_player_sheet.py::test_the_sheet_lists_the_indicators_of_the_position_in_one_list` (no card in Réglages, no tier on the sheet) |
 
 ## 10. History
 
@@ -116,3 +116,4 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.6 | 2026-12-05 | Settings: card « Indicateurs de la fiche joueur » (UI-HOME-16, UI-PLAYER-CARD step 6), a limited exception to REQ1 (decision D9). |
 | 1.7 | 2026-12-08 | Role in Settings: SCORER, COACH (default), SPECTATOR, ADMIN choose the cards of the home; new card « VOIR MATCHS » (`-17`, `-18`). |
 | 1.8 | 2026-12-08 | ANALYSE & CONSULTATION: each card opens the library in its own mode (`-03`, UI-LIBRARY-18). |
+| 1.9 | 2026-12-09 | The card « Indicateurs de la fiche joueur » is removed from Settings (`-16` retired). |

@@ -37,7 +37,7 @@ SNAPSHOT = """() => {
     k1: tile('.pc-indicators .pc-tile-k1'),
     k2: tile('.pc-indicators .pc-tile-k2'),
     heads: [...document.querySelectorAll('.pc-tier-head h2')].map(look),
-    tabs: [...document.querySelectorAll('[data-sheet-tab]')].map(look),
+    tabs: [...document.querySelectorAll('.sheet-section-title')].map(look),
   };
 }"""
 COURT = """() => [...document.querySelectorAll('.live-player-card')].map(c => [c.className, Math.round(c.offsetWidth),

@@ -63,15 +63,12 @@ def test_cards_and_sheet_sizes_on_the_ipads(browser):
         # « header » card: 279 × 272 in landscape, at least 250 × 272 (-35).
         w, h = box(page, ".focus-player-card")
         assert w >= 250 and h >= 272, (name, w, h)
-        for tab in page.locator("[data-sheet-tab]").evaluate_all("x => x.map(e => e.dataset.sheetTab)"):
-            page.locator(f'[data-sheet-tab="{tab}"]').click()
-            page.wait_for_timeout(80)
-            sheet = page.evaluate(MEASURE, ".player-focus-view")
-            # The header of the Coach View (score, rotation, phase) is not a player block.
-            sheet["tiny"] = [x for x in sheet["tiny"] if "live-" not in x.split(" ")[0] and "Rotation" not in x and "Phase" not in x]
-            assert sheet["small"] == [], (name, tab, sheet["small"])
-            assert sheet["tiny"] == [], (name, tab, sheet["tiny"])
-            assert sheet["values"] == [], (name, tab, sheet["values"])
+        sheet = page.evaluate(MEASURE, ".player-focus-view")
+        # The header of the Coach View (score, rotation, phase) is not a player block.
+        sheet["tiny"] = [x for x in sheet["tiny"] if "live-" not in x.split(" ")[0] and "Rotation" not in x and "Phase" not in x]
+        assert sheet["small"] == [], (name, sheet["small"])
+        assert sheet["tiny"] == [], (name, sheet["tiny"])
+        assert sheet["values"] == [], (name, sheet["values"])
         # Tiles with a curve at least 200 px high, curve at least 56 px (-46).
         assert all(x[1] >= 200 for x in page.locator(".pc-tile-k1").evaluate_all("x => x.map(e => [e.offsetWidth, e.offsetHeight])"))
         assert all(h >= 56 for h in page.locator(".pc-tile-k1 .focus-curve").evaluate_all("x => x.map(e => e.getBoundingClientRect().height)"))

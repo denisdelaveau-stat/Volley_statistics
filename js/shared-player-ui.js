@@ -106,7 +106,6 @@
     setQuality: 'set',
     attackOnSets: 'attack-on-sets',
     attackInvolvement: 'involvement',
-    defensiveInvolvement: 'workload',
   };
   var ICON = {
     attackEfficiency: '⚡',
@@ -116,6 +115,7 @@
     blockImpact: '♜',
     setQuality: '✋',
     attackOnSets: '⚡',
+    attackInvolvement: '◐',
   };
   function metricLabel(id) {
     return t('player.metric.' + id);
@@ -154,7 +154,7 @@
         positive: m.positivePct == null ? '–' : m.positivePct,
         errors: m.errorPct == null ? '–' : m.errorPct,
       });
-    if (m.metricId === 'attackInvolvement' || m.metricId === 'defensiveInvolvement')
+    if (m.metricId === 'attackInvolvement')
       return t('player.counts.' + m.metricId, { mine: c.mine || 0, team: c.team || 0 });
     return t('player.counts.' + m.metricId, { ok: c.ok || 0, o: c.o || 0, x: c.x || 0, n: c.n || 0 });
   }
@@ -264,6 +264,20 @@
         ',' +
         baseY +
         ' Z';
+    // Second curve (the involvement: all the attacks), dashed, on the same scale and the same columns.
+    var second = (c.second || []).filter(function (p) {
+        return p.v != null;
+      }),
+      line2 = second
+        .map(function (p, i) {
+          return (
+            (i ? 'L' : 'M') +
+            (padL + ((p.x - 1) / maxX) * (W - padL - padR)).toFixed(1) +
+            ',' +
+            (padT + ((100 - Math.max(0, Math.min(100, p.v))) / 100) * (H - padT - padB)).toFixed(1)
+          );
+        })
+        .join(' ');
     function hline(y, cls) {
       return (
         '<line x1="' +
@@ -299,6 +313,7 @@
       '"/><path class="line" d="' +
       line +
       '"/>' +
+      (line2 ? '<path class="line second" d="' + line2 + '"/>' : '') +
       coords
         .map(function (p) {
           return '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3"/>';
@@ -314,7 +329,14 @@
       (H - 5) +
       '" text-anchor="middle">R' +
       esc(last.rally) +
-      '</text></svg>'
+      '</text></svg>' +
+      (c.second
+        ? '<p class="focus-curve-legend"><span class="first">' +
+          esc(t('player.involvement.first')) +
+          '</span><span class="all">' +
+          esc(t('player.involvement.all')) +
+          '</span></p>'
+        : '')
     );
   }
   // Tooltip of the value: the rule of the position (« NAIA MEN — DEFAULT · R4 : vert ≥ 27.5 %, rouge < 17.5 % »), or
