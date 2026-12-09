@@ -849,6 +849,26 @@
       if (outcome(e) === 'positive' && POINT_ACTIONS.indexOf(e.action) >= 0) sets[s].points++;
       if (outcome(e) === 'negative') sets[s].errors++;
     });
+    // Money time (UI-PLAYER-CARD-164): from the first rally where a team reaches 5 points before the end of the set
+    // (20 of 25, 10 of 15 in set 5); the points and the errors of the player in it are counted apart.
+    var seen = {};
+    (source.rallies || []).forEach(function (r) {
+      var s = +r.set || 1,
+        x = sets[s];
+      if (!x) return;
+      if (!x.moneyTime && Math.max(+r.scoreA || 0, +r.scoreB || 0) >= (s === 5 ? 15 : 25) - 5) {
+        x.moneyTime = true;
+        x.moneyPoints = 0;
+        x.moneyErrors = 0;
+      }
+      if (!x.moneyTime) return;
+      (r.actions || []).forEach(function (e) {
+        if (!own(e) || !same(e.player, number)) return;
+        if (outcome(e) === 'positive' && POINT_ACTIONS.indexOf(e.action) >= 0) x.moneyPoints++;
+        if (outcome(e) === 'negative') x.moneyErrors++;
+      });
+      seen[s] = true;
+    });
     return Object.keys(sets)
       .map(Number)
       .sort(function (a, b) {
@@ -857,6 +877,55 @@
       .map(function (s) {
         return sets[s];
       });
+  }
+  // Evolution of an indicator over the whole match (UI-PLAYER-CARD-165): one point per rally where the player used the
+  // skill, the value accumulated from the start; the involvement has two series (first attacks, all attacks).
+  // { total: rallies, marks: [{ i, set, a, b }], series: [points], second: [points] | null, reason }
+  function evolution(source, number, metricId) {
+    var def = METRICS[metricId],
+      rallies = (source && source.rallies) || [];
+    if (!def || !rallies.length) return null;
+    var marks = rallies.map(function (r, i) {
+        return { i: i + 1, set: +r.set || 1, a: +r.scoreA || 0, b: +r.scoreB || 0 };
+      }),
+      out = { total: rallies.length, marks: marks, series: [], second: null, reason: null };
+    if (metricId === 'attackInvolvement') {
+      var first = { mine: 0, team: 0 },
+        all = { mine: 0, team: 0 };
+      out.second = [];
+      rallies.forEach(function (r, i) {
+        if (!onCourtIn(source, r, number)) return;
+        var attacks = (r.actions || []).filter(function (e) {
+          return own(e) && e.action === 'attack';
+        });
+        if (!attacks.length) return;
+        first.team++;
+        if (same(attacks[0].player, number)) first.mine++;
+        attacks.forEach(function (e) {
+          all.team++;
+          if (same(e.player, number)) all.mine++;
+        });
+        out.series.push({ i: i + 1, v: Math.round((first.mine * 100) / first.team) });
+        out.second.push({ i: i + 1, v: Math.round((all.mine * 100) / all.team) });
+      });
+      return out;
+    }
+    if (!source.explicitContext && !hasIntermediate(source, allEvents(source))) {
+      out.reason = 'NO_INTERMEDIATE_CONTACTS';
+      return out;
+    }
+    var seen = [];
+    rallies.forEach(function (r, i) {
+      var mine = (r.actions || []).filter(function (e) {
+        return same(e.player, number) && e.action === def.skill;
+      });
+      if (!mine.length) return;
+      seen = seen.concat(mine);
+      var v = curveValue(source, def.skill, seen);
+      if (v != null) out.series.push({ i: i + 1, v: v });
+    });
+    if (!out.series.length) out.reason = 'NO_CONTACT';
+    return out;
   }
   function substitutions(source, number) {
     var subs = (source.match && source.match.subs) || [],
@@ -1253,5 +1322,6 @@
     indicators: indicators,
     tiers: tiers,
     efficiencyBand: efficiencyBand,
+    evolution: evolution,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

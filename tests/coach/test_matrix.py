@@ -209,7 +209,7 @@ def test_cell_popup_opens_the_player_sheet(browser):
     page.locator(".mx-pop-open").click()
     page.wait_for_timeout(100)
     assert page.locator(".player-focus-view").is_visible()
-    assert page.locator(".focus-navigation strong").inner_text().startswith("#" + number.zfill(2))
+    assert ("#" + number.zfill(2)) in page.locator(".focus-player-card").inner_text()
     # The player label of a row opens the sheet too, and « ← Retour » comes back to the matrix (-72, -68).
     page.locator("[data-focus-court]").click()
     page.wait_for_timeout(100)
