@@ -360,20 +360,7 @@
   function rotationTable(m, p) {
     var A = window.VolleyAttackShare,
       curNo = liveRotation(),
-      h =
-        '<section class="coach-card at-rotations"><h3>' +
-        esc(t('attackShare.byRotation')) +
-        '</h3><div class="at-rot-head" aria-hidden="true"><span>' +
-        esc(t('attackShare.colRotation')) +
-        '</span><span>' +
-        esc(t('attackShare.colCounts')) +
-        '</span><span>' +
-        esc(t('attackShare.share')) +
-        '</span><span></span><span title="' +
-        esc(t('player.attack.netEfficiency')) +
-        '">' +
-        esc(t('player.attack.netEffShort')) +
-        '</span><span></span><span></span></div>';
+      h = '<section class="coach-card at-rotations"><h3>' + esc(t('attackShare.byRotation')) + '</h3>';
     h += m.byRotation
       .map(function (x) {
         var live = x.rotation === curNo,
@@ -405,15 +392,21 @@
           ' / ' +
           x.team +
           (x.small ? ' <abbr title="' + esc(t('attackShare.smallSample')) + '">⚠</abbr>' : '') +
-          '</span>' +
+          '</span><span class="at-rot-bars"><span class="at-rot-line"><i class="at-rot-lab">' +
+          esc(t('attackShare.share')) +
+          '</i>' +
           shareBar(x) +
           '<span class="at-rot-value share">' +
           (x.share == null ? '–' : A.pctText(x.share)) +
-          '</span>' +
+          '</span></span><span class="at-rot-line"><i class="at-rot-lab" title="' +
+          esc(t('player.attack.netEfficiency')) +
+          '">' +
+          esc(t('player.attack.netEffShort')) +
+          '</i>' +
           effBar(x) +
           '<span class="at-rot-value eff">' +
           (x.efficiency == null ? '–' : A.pctText(x.efficiency, true)) +
-          '</span>' +
+          '</span></span></span>' +
           (live ? '<span class="at-live">LIVE</span>' : '<span></span>') +
           '</button>'
         );
