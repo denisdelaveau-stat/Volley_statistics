@@ -207,11 +207,11 @@ def test_the_reference_match_is_a_match_of_the_library_like_any_other(browser):
     # The reference match is listed, read only, selectable and openable like any other match; without the file nothing is added.
     from helpers import ROOT
 
-    reference = (ROOT / "statistics/data/match_demo_v2.json").read_text(encoding="utf-8")
+    reference = (ROOT / "statistics/data/match_demo_v3.json").read_text(encoding="utf-8")
     page, errors = open_empty(browser, {"width": 1180, "height": 820})
     # Served over file:// the fetch is blocked: the page answers the file under its address, as the site does.
     page.evaluate(
-        "text => { window.fetch = url => String(url).includes('match_demo_v2.json')"
+        "text => { window.fetch = url => String(url).includes('match_demo_v3.json')"
         " ? Promise.resolve(new Response(text, { status: 200 })) : Promise.reject(new Error('offline')); }",
         reference,
     )
@@ -219,7 +219,7 @@ def test_the_reference_match_is_a_match_of_the_library_like_any_other(browser):
     page.wait_for_timeout(500)
     assert page.locator(".library-row").count() == 1
     row = page.locator(".library-row")
-    assert "Atlantique V2" in row.inner_text()
+    assert "Atlantique V3" in row.inner_text()
     # Selectable like any other: a tap selects it and the actions of the bar open it in the Coach View.
     row.first.click()
     assert row.first.get_attribute("aria-selected") == "true"
@@ -250,7 +250,7 @@ def test_the_older_reference_copy_is_removed_and_a_changed_demo_match_replaces_t
     # The device keeps the match: an older copy never hides the served file.
     from helpers import ROOT
 
-    demo = (ROOT / "statistics/data/match_demo_v2.json").read_text(encoding="utf-8")
+    demo = (ROOT / "statistics/data/match_demo_v3.json").read_text(encoding="utf-8")
     older = json.loads(demo)
     older["events"] = older["events"][:20]
     reference = json.loads((ROOT / "statistics/data/match_record_reference.json").read_text(encoding="utf-8"))
@@ -269,7 +269,7 @@ def test_the_older_reference_copy_is_removed_and_a_changed_demo_match_replaces_t
         page.evaluate(serve, text)
         open_library(page)
         page.wait_for_timeout(600)
-        assert page.evaluate(stored) == [["match_demo_v2.json", len(json.loads(text)["events"])]]
+        assert page.evaluate(stored) == [["match_demo_v3.json", len(json.loads(text)["events"])]]
         assert page.locator(".library-row").count() == 1
         page.reload()
     assert not errors
