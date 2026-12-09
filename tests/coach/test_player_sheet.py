@@ -543,8 +543,9 @@ def test_a_tap_on_an_indicator_opens_its_evolution_since_the_start_of_the_match(
         if metric == "attackInvolvement":
             assert card.locator("svg .line").count() == 2
         else:
-            # The curve changes colour with the zone it is in, the zones of the position are drawn with dashed limits.
-            assert card.locator("svg .seg").count() >= 1 and card.locator("svg .zone").count() == 3
+            # The curve stays white; the three zones of the position are drawn behind it with dashed limits.
+            assert card.locator("svg .line").count() == 1 and card.locator("svg .seg").count() == 0
+            assert card.locator("svg .zone").count() == 3
             assert card.locator("svg line.limit").count() == 2
         # Every action of the period is listed under the chart with its result.
         assert card.locator(".pc-evo-actions span").count() >= 1

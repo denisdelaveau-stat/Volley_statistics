@@ -774,10 +774,10 @@ button.pc-chip:focus-visible {
   color: var(--coach-ink, #07172e);
 }
 /* Involvement: two curves in two colours that stand out (first intention cyan, all the attacks magenta). */
-.pc-evo-plot svg .line {
+.pc-evo[data-metric='attackInvolvement'] .pc-evo-plot svg .line {
   stroke: #19d3ff;
 }
-.pc-evo-plot svg .line.second {
+.pc-evo[data-metric='attackInvolvement'] .pc-evo-plot svg .line.second {
   stroke: #ff5ed0;
   stroke-dasharray: none;
   opacity: 1;
@@ -807,25 +807,6 @@ button.pc-chip:focus-visible {
   content: '● ';
 }
 /* The curve takes the colour of the zone it is in; the zones are light, the limits dashed (UI-PLAYER-CARD-165). */
-.pc-evo-plot svg .seg {
-  fill: none;
-  stroke: #19d3ff;
-  stroke-width: 3.5;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
-}
-.pc-evo-plot svg .seg.s-good {
-  stroke: var(--live-good, #24ef9e);
-}
-.pc-evo-plot svg .seg.s-watch {
-  stroke: var(--live-watch, #ffc433);
-}
-.pc-evo-plot svg .seg.s-difficulty {
-  stroke: var(--live-bad, #ff415c);
-}
-.pc-evo-plot svg .seg.s-neutral {
-  stroke: var(--cv-text, #dff5ff);
-}
 .pc-evo-plot svg .zone {
   stroke: none;
 }
@@ -833,7 +814,7 @@ button.pc-chip:focus-visible {
   fill: rgba(36, 239, 158, 0.1);
 }
 .pc-evo-plot svg .zone.watch {
-  fill: rgba(255, 196, 51, 0.16);
+  fill: rgba(255, 150, 40, 0.18);
 }
 .pc-evo-plot svg .zone.bad {
   fill: rgba(255, 65, 92, 0.14);

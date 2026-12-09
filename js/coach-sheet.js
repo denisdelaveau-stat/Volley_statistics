@@ -249,25 +249,6 @@
       })
       .join(' ');
   }
-  // One path per segment, in the colour of the status of its end point: green while the indicator is in the green
-  // zone of the position, orange then red as it falls (UI-PLAYER-CARD-165).
-  function statusPaths(points, total, sc) {
-    var h = '';
-    for (var k = 1; k < points.length; k++)
-      h +=
-        '<path class="seg s-' +
-        points[k].s +
-        '" d="M' +
-        xOf(points[k - 1].i, total) +
-        ',' +
-        yOf(sc, points[k - 1].v, 300) +
-        ' L' +
-        xOf(points[k].i, total) +
-        ',' +
-        yOf(sc, points[k].v, 300) +
-        '"/>';
-    return h;
-  }
   function figure(v, perSet) {
     return perSet ? (Math.round(v * 10) / 10).toFixed(1) + ' /set' : Math.round(v) + ' %';
   }
@@ -350,9 +331,9 @@
           })
           .join('') +
         (ev.second ? '<path class="line second" d="' + pathOf(ev.second, total, sc) + '"/>' : '') +
-        (ev.second
-          ? '<path class="line" d="' + pathOf(ev.series, total, sc) + '"/>'
-          : statusPaths(ev.series, total, sc)) +
+        '<path class="line" d="' +
+        pathOf(ev.series, total, sc) +
+        '"/>' +
         '</svg>' +
         ticks
           .map(function (v) {
