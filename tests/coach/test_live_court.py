@@ -172,11 +172,12 @@ def test_empty_landscape_is_neutral_zero_or_na(browser):
     page.locator('[data-coach-tab="roster"]').click()
     page.locator("[data-empty-detail]").click()
     assert page.locator(".player-focus-view").is_visible()
-    # UI-PLAYER-CARD-67: the empty sheet keeps its sections (outside hitter tiers), « NA » and zero counts.
-    assert page.locator(".pc-tile-k1").count() == 3
+    # UI-PLAYER-CARD-67: the empty sheet keeps its list (outside hitter indicators), « NA » and zero counts.
+    assert page.locator(".pc-indicators .pc-tile").count() == 7
+    assert page.locator(".pc-tile-k1").count() == 5
     assert page.locator(".focus-player-card.status-neutral").count() == 1
     assert page.locator(".focus-player-card.status-watch,.focus-player-card.status-difficulty").count() == 0
-    assert page.locator(".pc-tile-k1 .focus-curve-na").count() == 3
+    assert page.locator(".pc-tile-k1 .focus-curve-na").count() == 5
     assert not errors
     page.close()
 
@@ -187,11 +188,11 @@ def test_v2_fixture_derived_pos_good_trend_last_five_and_curves(browser):
     page, errors = _open_with_raw(browser, fixture)
     page.locator('[data-live-player="12"]').click()
 
-    # #12 (R4, set 1: 9 attacks) is an outside hitter: K1 = attack, reception, defence (UI-PLAYER-CARD-106).
+    # #12 (R4, set 1: 9 attacks) is an outside hitter: the list opens with attack, reception, defence (UI-PLAYER-CARD-106).
     reception = page.locator(".focus-reception")
     defense = page.locator(".focus-defense")
     attack = page.locator(".focus-attack")
-    assert page.locator(".pc-tile-k1").count() == 3
+    assert page.locator(".pc-indicators .pc-tile").count() == 7
     # REQ6: reception headline is the NAIA perfect reception % (counted, not derived).
     assert reception.locator(".pc-value").inner_text() == "0 %"
     assert reception.locator(".pc-counts").inner_text().startswith("perfect 0 / 6")
@@ -204,9 +205,9 @@ def test_v2_fixture_derived_pos_good_trend_last_five_and_curves(browser):
     last_five = attack.locator(".focus-last-five span")
     assert last_five.count() == 5
     assert last_five.all_inner_texts() == ["−", "✓", "−", "−", "✓"]
-    assert page.locator("svg.focus-curve").count() == 3
-    assert page.locator("svg.focus-curve path.area").count() == 3
-    assert page.locator("svg.focus-curve circle.last").count() == 3
+    assert page.locator("svg.focus-curve").count() == 4
+    assert page.locator("svg.focus-curve path.area").count() == 4
+    assert page.locator("svg.focus-curve circle.last").count() == 4
     assert not errors
     page.close()
 

@@ -126,8 +126,8 @@ def test_live_court_and_player_focus_fit_an_ipad_mini_with_44_px_targets(browser
             if view == "live-court":
                 assert size["h"] <= viewport["height"] + 2, (viewport, view, size)
             else:
-                # UI-PLAYER-CARD-61 and O8: the sheet may scroll below K1 on an iPad mini; K1 itself is fully visible.
-                bottom = page.evaluate("() => document.querySelector('.pc-tier-k1').getBoundingClientRect().bottom")
+                # UI-PLAYER-CARD-61 and O8: the sheet may scroll below the first row of indicators on an iPad mini; that row is fully visible.
+                bottom = page.evaluate("() => document.querySelector('.pc-indicators .pc-tile').getBoundingClientRect().bottom")
                 assert bottom <= viewport["height"], (viewport, bottom)
             small = page.evaluate(
                 "() => [...document.querySelectorAll('#coachContent button')].map(b => b.getBoundingClientRect())"

@@ -101,7 +101,7 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | `UI-HOME-14` | `tests/capture/test_runtime_input.py::test_settings_recommends_an_orientation_for_the_detected_device`; `tests/unit/orientation-advice.test.js` |
 | `UI-HOME-15` | `tests/capture/test_voice_capture.py::test_settings_recognition_test_asks_each_word_and_moves_on_when_right` |
 | `UI-HOME-17`, `-18` | `tests/home/test_role.py::test_default_role_is_coach_and_settings_stay_for_everyone`, `::test_each_role_shows_its_own_card_and_admin_shows_them_all`, `::test_watch_matches_opens_the_library_with_the_spectator_view_only_and_goes_back_home`; `tests/unit/role.test.js` « the four roles, COACH by default, applied on the document »; `tests/unit/role.test.js` « a role is stored and applied; an unknown role is refused and an unknown stored value falls back to COACH » |
-| `UI-HOME-16` | `tests/home/test_player_tiers_settings.py::test_card_tabs_choices_locked_indicator_and_preview`, `::test_moves_refusals_resets_and_save_only_the_differences`, `::test_the_player_sheet_follows_the_setting`, `::test_a_broken_setting_is_ignored` |
+| `UI-HOME-16` | Removed on 2026-12-09: Réglages no longer has the card « Indicateurs de la fiche joueur »; to be rewritten by GO SPEC |
 
 ## 10. History
 

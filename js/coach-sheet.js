@@ -1,7 +1,7 @@
 /* Volley Live Coach UI — the player sheet (PLAYER FOCUS): header card, zone, period, and the indicator sections
-   K1 · Indicateurs clés, K2 · Indicateurs complémentaires and K3 · Détail (folded).
+   the indicators of the position in one list.
    Spec: docs/specs/UI-PLAYER-CARD.md, UI-COACH-LIVE.
-   Every figure comes from VolleyPlayer.stats (js/shared-player-model.js); the tiers from VolleyPlayer.tiers (-120);
+   Every figure comes from VolleyPlayer.stats (js/shared-player-model.js); the indicators from VolleyPlayer.indicators;
    the tiles from VolleyPlayerUI.indicatorTile (js/shared-player-ui.js). */
 (function () {
   'use strict';
@@ -13,11 +13,9 @@
   var C = P.C,
     esc = P.esc,
     content = P.content;
-  // Period of the sheet (-60): « SET n » (default, the set in progress), « MATCH », « 10 DERNIERS ». The fold of K3 is
-  // not stored (-100): it closes when another player is shown.
+  // Period of the sheet (-60): « SET n » (default, the set in progress), « MATCH », « 10 DERNIERS ».
   C.sheetScope = 'set';
-  C.sheetK3 = null; // null: folded unless an alert concerns a K3 indicator; true / false: the coach's choice
-  C.sheetK3Player = null;
+  C.sheetPlayer = null;
   var SKILL_METRICS = ['attackEfficiency', 'receptionQuality', 'defenceQuality', 'serveEffectiveness', 'blockImpact'];
   var MAIN_METRIC = {
     attack: 'attackEfficiency',
@@ -36,7 +34,7 @@
     if (C.sheetScope === 'last10') return { kind: 'last10' };
     return { kind: 'set', set: setNo };
   }
-  // The indicator an alert is about, so that an alert on a K3 indicator unfolds K3 (-104).
+  // The indicator an alert is about, highlighted in the list.
   function alertMetric(s) {
     var a = s.alert;
     if (!a) return null;
@@ -117,79 +115,38 @@
     return U.card(p, s, { variant: 'header', zone: zone, alert: empty ? '' : P.alertText(s.alert), empty: empty });
   }
 
-  // ------------------------------------------------------------------ sections K1, K2, K3 (-97 to -105)
-  function sectionHead(tier, count, extra) {
-    return (
-      '<header class="pc-tier-head"><span class="pc-tier-badge">' +
-      tier +
-      '</span><h2>' +
-      esc(t('player.tier.' + tier.toLowerCase())) +
-      '</h2>' +
-      (extra ? '<span class="pc-tier-extra">' + esc(extra) + '</span>' : '') +
-      '<span class="pc-tier-count">' +
-      esc(count === 1 ? t('player.tier.countOne') : t('player.tier.count', { n: count })) +
-      '</span></header>'
-    );
-  }
-  function sections(s, tiers, focus) {
+  // ------------------------------------------------------------------ the indicators of the position, in one list
+  // The indicators of the position, the main one first, then those the player has actions of without the position
+  // being measured on them (shown under « N/A »). The performance indicators carry their curve, the workload ones
+  // (share of the attacks, of the defences) do not. The indicator an alert is about is highlighted.
+  function sections(s, ids, focus) {
     var metrics = s.metrics,
-      // An indicator not offered for the position shows its raw counts in K3 under « N/A » when the player has
-      // actions of that skill (-103).
       extra = SKILL_METRICS.filter(function (id) {
-        return (
-          !metrics[id].offered &&
-          tiers.K1.concat(tiers.K2, tiers.K3).indexOf(id) < 0 &&
-          ((metrics[id].counts || {}).n || metrics[id].blocks)
-        );
+        return !metrics[id].offered && ids.indexOf(id) < 0 && ((metrics[id].counts || {}).n || metrics[id].blocks);
       }),
-      k3 = tiers.K3.concat(extra),
-      open = C.sheetK3 == null ? k3.indexOf(focus) >= 0 : C.sheetK3,
+      all = ids.concat(extra),
       role = s.role ? U.roleShort(s.roleKey) : '';
-    function tiles(ids, tier) {
-      return ids
+    return (
+      '<section class="pc-tier pc-indicators" aria-label="' +
+      esc(t('player.indicators')) +
+      '"><header class="pc-tier-head"><h2>' +
+      esc(t('player.indicators')) +
+      '</h2>' +
+      (role ? '<span class="pc-tier-extra">' + esc(t('player.tier.position', { role: role })) + '</span>' : '') +
+      '<span class="pc-tier-count">' +
+      esc(all.length === 1 ? t('player.tier.countOne') : t('player.tier.count', { n: all.length })) +
+      '</span></header><div class="pc-tier-grid pc-ind-grid">' +
+      all
         .map(function (id) {
           return U.indicatorTile(metrics[id], {
-            tier: tier,
+            tier: metrics[id].kind === 'WORKLOAD' || extra.indexOf(id) >= 0 ? 'K2' : 'K1',
             role: s.roleKey,
-            highlight: id === focus && tier === 'K3',
+            highlight: id === focus,
           });
         })
-        .join('');
-    }
-    var h =
-      '<section class="pc-tier pc-tier-k1" aria-label="K1 · ' +
-      esc(t('player.tier.k1')) +
-      '">' +
-      sectionHead('K1', tiers.K1.length, role ? t('player.tier.position', { role: role }) : '') +
-      '<div class="pc-tier-grid pc-k1-grid" style="--pc-k1-count:' +
-      tiers.K1.length +
-      '">' +
-      tiles(tiers.K1, 'K1') +
-      '</div></section>';
-    if (tiers.K2.length)
-      h +=
-        '<section class="pc-tier pc-tier-k2" aria-label="K2 · ' +
-        esc(t('player.tier.k2')) +
-        '">' +
-        sectionHead('K2', tiers.K2.length) +
-        '<div class="pc-tier-grid pc-k2-grid">' +
-        tiles(tiers.K2, 'K2') +
-        '</div></section>';
-    if (k3.length)
-      h +=
-        '<section class="pc-tier pc-tier-k3' +
-        (open ? ' open' : '') +
-        '" aria-label="K3 · ' +
-        esc(t('player.tier.k3')) +
-        '">' +
-        sectionHead('K3', k3.length) +
-        (open ? '<div class="pc-tier-grid pc-k3-grid" id="sheetK3">' + tiles(k3, 'K3') + '</div>' : '') +
-        '<button type="button" class="pc-k3-toggle" data-sheet-k3 aria-expanded="' +
-        (open ? 'true' : 'false') +
-        '" aria-controls="sheetK3">' +
-        (open ? '▲ ' + esc(t('player.tier.hide')) : '▼ ' + esc(t('player.tier.show', { n: k3.length }))) +
-        '</button></section>';
-    return h;
+        .join('') +
+      '</div></section>'
+    );
   }
 
   function legend() {
@@ -232,7 +189,7 @@
       '</p>'
     );
   }
-  function page(p, s, zone, tiers, empty, id) {
+  function page(p, s, zone, ids, empty, id) {
     return (
       '<div class="player-focus-view sheet-view">' +
       P.liveHeader(false) +
@@ -242,7 +199,7 @@
       (empty ? '' : momentumBand(s, id)) +
       P.miniCourt(zone || 0, empty ? 'neutral' : s.status) +
       '</aside><div class="sheet-sections">' +
-      sections(s, tiers, empty ? null : alertMetric(s)) +
+      sections(s, ids, empty ? null : alertMetric(s)) +
       (!empty && P.sheetTabs ? P.sheetTabs(p, s) : '') +
       '</div></div>' +
       legend() +
@@ -259,7 +216,7 @@
     var fake = { number: 'NA', name: 'NA', position: 'oh' },
       source = { match: { currentSet: 1, team: { roster: [fake] } }, events: [], rallies: [] },
       s = V.stats(source, 'NA', { kind: 'match' });
-    content.innerHTML = page(fake, s, 0, V.tiers('OH'), true);
+    content.innerHTML = page(fake, s, 0, V.indicators('OH'), true);
   }
   // ------------------------------------------------------------------ opening, list of origin and back (-57 to -59, -68)
   // The players ‹ › move through: the list given by the screen the sheet was opened from (the six on court from
@@ -343,20 +300,18 @@
       return;
     }
     if (!C.player) C.player = (sheetList()[0] || {}).number;
-    if (String(C.sheetK3Player) !== String(C.player)) {
-      C.sheetK3 = null;
+    if (String(C.sheetPlayer) !== String(C.player)) {
       C.sheetCursor = null;
       C.sheetRotation = null;
-      C.sheetK3Player = C.player;
+      C.sheetPlayer = C.player;
     }
     var p = P.playerInfo(C.data.match, C.player),
       s = V.stats(C.data, p.number, scope()),
       id = V.identity(C.data, p.number),
-      // Unknown position: the sheet keeps its layout with the outside hitter tiers, every indicator « N/A ».
-      // The tiers of the position: the default table and the coach's setting of Réglages (-107, -114, -116).
-      stored = window.VolleyDomain.readStored(window.VolleyDomain.STORAGE.playerTiers, null),
-      tiers = V.tiers(p.position, stored) || V.tiers('OH', stored);
-    content.innerHTML = page(p, s, id.zone, tiers, false, id);
+      // Unknown position: the sheet keeps its layout with the outside hitter indicators, every one « N/A ».
+      ids = V.indicators(p.position);
+    if (!ids.length) ids = V.indicators('OH');
+    content.innerHTML = page(p, s, id.zone, ids, false, id);
     if (P.sheetTabsAfter) P.sheetTabsAfter();
   }
 
@@ -369,7 +324,7 @@
     openPlayer(el.dataset.openPlayer, { origin: el.dataset.openOrigin || C.view, tab: el.dataset.openTab, list: list });
   }
   // « Exporter la fiche » (-66, -80, -81, -117): the player page of the match report (UI-REPORTS-GENERATION-21), built
-  // from the same match, with this player's data only; a note when the tiers differ from the default table.
+  // from the same match, with this player's data only.
   function exportSheet(button) {
     var B = window.VolleyReportBuild,
       raw = (!C.forceLive && P.replayRaw()) || P.liveRaw(),
@@ -387,9 +342,7 @@
       button.textContent = '⚠ ' + t('player.exportFailed');
       return false;
     }
-    var stored = window.VolleyDomain.readStored(window.VolleyDomain.STORAGE.playerTiers, null),
-      custom = V.tiers(p.position, stored) && V.tiers(p.position, stored).custom,
-      html = B.html(model, entry.id, { note: custom ? t('player.customTiers') : '' }),
+    var html = B.html(model, entry.id),
       url = URL.createObjectURL(new Blob([html], { type: 'text/html' })),
       a = document.createElement('a');
     a.href = url;
@@ -443,12 +396,6 @@
       var again = content.querySelector('[data-sheet-scope="' + C.sheetScope + '"]');
       if (again) again.focus();
       return;
-    }
-    if (event.target.closest('[data-sheet-k3]')) {
-      C.sheetK3 = !content.querySelector('.pc-tier-k3.open');
-      render();
-      var toggle = content.querySelector('[data-sheet-k3]');
-      if (toggle) toggle.focus();
     }
   });
   // A row that opens the sheet (a table row, not a button) opens with Enter and Space too (-39).

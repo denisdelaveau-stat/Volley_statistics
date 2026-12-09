@@ -372,7 +372,7 @@
       '<header class="pc-tier-head"><span class="pc-tier-badge">' +
       tier +
       '</span><h2>' +
-      esc(t('player.tier.' + tier.toLowerCase())) +
+      esc(t({ K1: 'player.tier.k1', K2: 'player.tier.k2', K3: 'player.tier.k3' }[tier])) +
       '</h2>' +
       (extra ? '<span class="pc-tier-extra">' + esc(extra) + '</span>' : '') +
       '<span class="pc-tier-count">' +
@@ -546,8 +546,7 @@
       pb = P.playerInfo(C.data.match, d.right.playerId),
       sa = V.stats(C.data, pa.number, scope()),
       sb = V.stats(C.data, pb.number, scope()),
-      stored = window.VolleyDomain.readStored(window.VolleyDomain.STORAGE.playerTiers, null),
-      tiers = V.tiers(pa.position, stored) || V.tiers('OH', stored),
+      tiers = V.tiers(pa.position) || V.tiers('OH'),
       k3 = tiers.K3,
       open = !!C.duelK3,
       back = '<button type="button" class="rs-back" data-duel-back>' + esc(t('coach.duel.back')) + '</button>',
