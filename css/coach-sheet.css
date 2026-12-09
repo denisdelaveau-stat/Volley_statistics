@@ -847,7 +847,7 @@ html[data-tone='light'] .pc-zone-legend .fault {
 .sheet-tab-match .mt,
 .sheet-match-note .mt {
   color: #f5b301;
-  font-weight: 850;
+  font-weight: 400;
 }
 .sheet-match-note {
   margin: 8px 0 0;

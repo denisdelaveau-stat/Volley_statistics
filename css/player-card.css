@@ -464,27 +464,45 @@ button.pc-chip:focus-visible {
 /* ------------------------------------------------------------------ player sheet layout (-60, -61) */
 .sheet-tools {
   flex-wrap: wrap;
+  gap: 8px;
 }
+/* The buttons of the second line are the thin rounded ones of « Équipe » and « Rotations » (28 px, 12 px bold). */
 .sheet-tools .rs-back {
-  min-height: 44px;
+  min-height: 28px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--cv-line, #126a9b);
+  border-radius: 10px;
+  background: var(--cv-surface, #062540);
+  color: var(--cv-text, #fff);
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.sheet-tools .rs-back:disabled {
+  opacity: 0.45;
 }
 .sheet-tools .sheet-step {
-  min-width: 44px;
+  min-width: 32px;
   padding: 0;
+  font-size: 16px;
+  line-height: 1;
 }
 .sheet-tools .sheet-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   margin-left: auto;
 }
 .sheet-tools .coach-period {
   margin: 0;
 }
 .rotations-head .sheet-tools .coach-period button {
-  min-height: 44px;
-  font-size: 14px;
+  min-height: 28px;
+  height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
 }
 .sheet-sections {
   display: flex;
@@ -670,6 +688,10 @@ button.pc-chip:focus-visible {
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
 }
+.pc-evo-plot svg line.zero {
+  stroke: var(--cv-text, #dff5ff);
+  opacity: 0.6;
+}
 .pc-evo-plot svg line.mid {
   stroke-dasharray: 4 4;
 }
@@ -715,4 +737,142 @@ button.pc-chip:focus-visible {
 }
 .pc-tile[data-evo] {
   cursor: pointer;
+}
+/* The list of the sets opened by « SET n » (UI-PLAYER-CARD-60). */
+.sheet-period-wrap {
+  position: relative;
+}
+.sheet-set-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 20;
+  display: grid;
+  min-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--cv-line, #126a9b);
+  border-radius: 10px;
+  background: var(--cv-surface, #062540);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+.sheet-set-menu button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-bottom: 1px solid var(--cv-line, #126a9b);
+  background: transparent;
+  color: var(--cv-text, #fff);
+  font-size: 12px;
+  font-weight: 900;
+  text-align: left;
+}
+.sheet-set-menu button:last-child {
+  border-bottom: 0;
+}
+.sheet-set-menu button.active {
+  background: var(--coach-cyan, #11d9f6);
+  color: var(--coach-ink, #07172e);
+}
+/* Involvement: two curves in two colours that stand out (first intention cyan, all the attacks magenta). */
+.pc-evo-plot svg .line {
+  stroke: #19d3ff;
+}
+.pc-evo-plot svg .line.second {
+  stroke: #ff5ed0;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+.pc-evo-set {
+  border-left: 2px dashed rgba(223, 245, 255, 0.45);
+}
+.pc-evo-set b {
+  color: var(--cv-text, #dff5ff);
+}
+.pc-tile[data-metric='attackInvolvement'] .focus-curve .line {
+  stroke: #19d3ff;
+}
+.pc-tile[data-metric='attackInvolvement'] .focus-curve .line.second {
+  stroke: #ff5ed0;
+  stroke-dasharray: none;
+  opacity: 1;
+}
+.focus-curve-legend .first {
+  color: #19d3ff;
+}
+.focus-curve-legend .all {
+  color: #ff5ed0;
+}
+.focus-curve-legend .first::before,
+.focus-curve-legend .all::before {
+  content: '● ';
+}
+/* The curve takes the colour of the zone it is in; the zones are light, the limits dashed (UI-PLAYER-CARD-165). */
+.pc-evo-plot svg .seg {
+  fill: none;
+  stroke: #19d3ff;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.pc-evo-plot svg .seg.s-good {
+  stroke: var(--live-good, #24ef9e);
+}
+.pc-evo-plot svg .seg.s-watch {
+  stroke: var(--live-watch, #ffc433);
+}
+.pc-evo-plot svg .seg.s-difficulty {
+  stroke: var(--live-bad, #ff415c);
+}
+.pc-evo-plot svg .seg.s-neutral {
+  stroke: var(--cv-text, #dff5ff);
+}
+.pc-evo-plot svg .zone {
+  stroke: none;
+}
+.pc-evo-plot svg .zone.good {
+  fill: rgba(36, 239, 158, 0.1);
+}
+.pc-evo-plot svg .zone.watch {
+  fill: rgba(255, 196, 51, 0.16);
+}
+.pc-evo-plot svg .zone.bad {
+  fill: rgba(255, 65, 92, 0.14);
+}
+.pc-evo-plot svg line.limit {
+  stroke: rgba(223, 245, 255, 0.55);
+  stroke-dasharray: 6 6;
+}
+.pc-evo-limit {
+  position: absolute;
+  right: 4px;
+  transform: translateY(-110%);
+  color: var(--cv-muted, #9cc2dd);
+  font-size: 11px;
+}
+.pc-evo-actions {
+  position: relative;
+  height: 30px;
+  margin: 0 8px 4px 52px;
+}
+.pc-evo-actions span {
+  position: absolute;
+  top: 2px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  margin-left: -11px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 900;
+}
+.pc-evo-actions .positive {
+  color: var(--live-good, #24ef9e);
+}
+.pc-evo-actions .negative {
+  color: var(--live-bad, #ff415c);
+}
+.pc-evo-actions .neutral {
+  color: #5aa8ff;
 }

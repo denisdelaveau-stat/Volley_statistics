@@ -16,6 +16,8 @@
   // Period of the sheet (-60): « SET n » (default, the set in progress), « MATCH », « 10 DERNIERS ».
   C.sheetScope = 'set';
   C.sheetMetric = null;
+  C.sheetSetNo = null; // the set chosen in the menu of « SET n »; null = the set in progress
+  C.sheetSetMenu = false;
   C.sheetPlayer = null;
   var SKILL_METRICS = ['attackEfficiency', 'receptionQuality', 'defenceQuality', 'serveEffectiveness', 'blockImpact'];
   var MAIN_METRIC = {
@@ -29,8 +31,26 @@
   function render() {
     return P.render.apply(this, arguments);
   }
+  // The set the period « SET n » reads: the one chosen in its menu, else the set in progress (UI-PLAYER-CARD-60).
+  function setNumber() {
+    return C.sheetSetNo || +((C.data && C.data.match && C.data.match.currentSet) || 1) || 1;
+  }
+  P.sheetSetNumber = setNumber;
+  function playedSets() {
+    var seen = {},
+      cur = +((C.data && C.data.match && C.data.match.currentSet) || 1) || 1;
+    (C.data.rallies || []).forEach(function (r) {
+      seen[+r.set || 1] = true;
+    });
+    seen[cur] = true;
+    return Object.keys(seen)
+      .map(Number)
+      .sort(function (a, b) {
+        return a - b;
+      });
+  }
   function scope() {
-    var setNo = +((C.data && C.data.match && C.data.match.currentSet) || 1) || 1;
+    var setNo = setNumber();
     if (C.sheetScope === 'match') return { kind: 'match' };
     if (C.sheetScope === 'last10') return { kind: 'last10' };
     return { kind: 'set', set: setNo };
@@ -48,9 +68,10 @@
 
   // ------------------------------------------------------------------ head: navigation and period (-59, -60)
   function periodButtons() {
-    var setNo = +C.data.match.currentSet || 1;
+    var setNo = setNumber(),
+      sets = playedSets();
     return (
-      '<div class="coach-period sheet-period" role="group" aria-label="' +
+      '<div class="sheet-period-wrap"><div class="coach-period sheet-period" role="group" aria-label="' +
       esc(t('player.period.label')) +
       '">' +
       [
@@ -67,12 +88,38 @@
             (on ? 'true' : 'false') +
             '"' +
             (on ? ' class="active"' : '') +
+            (x[0] === 'set'
+              ? ' aria-haspopup="listbox" aria-expanded="' + (C.sheetSetMenu ? 'true' : 'false') + '"'
+              : '') +
             '>' +
             esc(x[1]) +
+            (x[0] === 'set' && sets.length > 1 ? ' ▾' : '') +
             '</button>'
           );
         })
         .join('') +
+      '</div>' +
+      (C.sheetSetMenu
+        ? '<div class="sheet-set-menu" role="listbox" aria-label="' +
+          esc(t('player.period.label')) +
+          '">' +
+          sets
+            .map(function (n) {
+              return (
+                '<button type="button" role="option" data-sheet-setno="' +
+                n +
+                '" aria-selected="' +
+                (n === setNo) +
+                '"' +
+                (n === setNo ? ' class="active"' : '') +
+                '>' +
+                esc(t('player.period.set', { set: n })) +
+                '</button>'
+              );
+            })
+            .join('') +
+          '</div>'
+        : '') +
       '</div>'
     );
   }
@@ -162,28 +209,82 @@
     'blockImpact',
     'attackInvolvement',
   ];
-  function pathOf(points, total) {
+  // The vertical scale follows the data (not 0–100 %): from the lowest value (0 at the most) to the highest one,
+  // rounded to a round step, so that a curve that stays under 35 % uses the whole height. The limits of the position
+  // (green / red) are inside it, so that the three zones show. The first points of the match rest on one or two actions
+  // (100 % after one kill): they do not set the scale (drawn clipped); from 5 actions on, every point does.
+  function scaleOf(lists, rule, perSet) {
+    var lo = 0,
+      hi = 0;
+    lists.forEach(function (l) {
+      var firm = (l || []).filter(function (p) {
+        return (p.n || 0) >= 5 || perSet;
+      });
+      (firm.length ? firm : l || []).forEach(function (p) {
+        lo = Math.min(lo, p.v);
+        hi = Math.max(hi, p.v);
+      });
+    });
+    if (rule) {
+      lo = Math.min(lo, rule[1]);
+      hi = Math.max(hi, rule[0]);
+    }
+    var span = Math.max(perSet ? 1 : 10, hi - lo),
+      step = perSet ? (span <= 2 ? 0.5 : span <= 5 ? 1 : 2) : span <= 20 ? 5 : span <= 50 ? 10 : span <= 100 ? 20 : 50;
+    lo = Math.floor(lo / step) * step;
+    hi = Math.ceil(hi / step) * step;
+    if (rule && hi <= rule[0]) hi += step;
+    return { lo: lo, hi: Math.max(hi, lo + step * 2) };
+  }
+  function yOf(sc, v, size) {
+    return (((sc.hi - Math.max(sc.lo, Math.min(sc.hi, v))) / (sc.hi - sc.lo)) * size).toFixed(2);
+  }
+  function xOf(i, total) {
+    return (((i - 0.5) / total) * 1000).toFixed(1);
+  }
+  function pathOf(points, total, sc) {
     return points
       .map(function (p, i) {
-        return (
-          (i ? 'L' : 'M') +
-          (((p.i - 0.5) / total) * 1000).toFixed(1) +
-          ',' +
-          (300 - (Math.max(0, Math.min(100, p.v)) * 300) / 100).toFixed(1)
-        );
+        return (i ? 'L' : 'M') + xOf(p.i, total) + ',' + yOf(sc, p.v, 300);
       })
       .join(' ');
   }
-  // The large card: the whole evolution of one indicator since the first rally of the match, one vertical bar at the
-  // start of each set with « Set n » above it.
+  // One path per segment, in the colour of the status of its end point: green while the indicator is in the green
+  // zone of the position, orange then red as it falls (UI-PLAYER-CARD-165).
+  function statusPaths(points, total, sc) {
+    var h = '';
+    for (var k = 1; k < points.length; k++)
+      h +=
+        '<path class="seg s-' +
+        points[k].s +
+        '" d="M' +
+        xOf(points[k - 1].i, total) +
+        ',' +
+        yOf(sc, points[k - 1].v, 300) +
+        ' L' +
+        xOf(points[k].i, total) +
+        ',' +
+        yOf(sc, points[k].v, 300) +
+        '"/>';
+    return h;
+  }
+  function figure(v, perSet) {
+    return perSet ? (Math.round(v * 10) / 10).toFixed(1) + ' /set' : Math.round(v) + ' %';
+  }
+  // The large card: the evolution of one indicator over the period of the sheet, one vertical bar at the start of each
+  // set with « Set n » above it, the zones of the position, and under the chart every action with its result.
   function evolutionCard(id, m) {
-    var ev = V.evolution(C.data, C.player, id),
+    var ev = V.evolution(C.data, C.player, id, scope()),
+      perSet = id === 'blockImpact',
       body;
     if (!ev || !ev.series.length) {
       var why = ev && ev.reason === 'NO_INTERMEDIATE_CONTACTS' ? 'coach.live.noIntermediate' : 'coach.live.noContact';
       body = '<p class="pc-evo-empty">' + esc(t(why)) + '</p>';
     } else {
       var total = ev.total,
+        rule = ev.rule,
+        sc = scaleOf([ev.series, ev.second], rule, perSet),
+        ticks = [sc.hi, (sc.hi + sc.lo) / 2, sc.lo].concat(sc.lo < 0 ? [0] : []),
         starts = [],
         seenSet = {};
       ev.marks.forEach(function (x) {
@@ -192,14 +293,81 @@
           starts.push({ set: x.set, at: ((x.i - 1) / total) * 100 });
         }
       });
+      // The three zones, light, and the dashed lines at the limits of the position.
+      var zones = '';
+      if (rule) {
+        var g = +yOf(sc, rule[0], 300),
+          r = +yOf(sc, rule[1], 300);
+        zones =
+          '<rect class="zone good" x="0" y="0" width="1000" height="' +
+          g +
+          '"/><rect class="zone watch" x="0" y="' +
+          g +
+          '" width="1000" height="' +
+          (r - g) +
+          '"/><rect class="zone bad" x="0" y="' +
+          r +
+          '" width="1000" height="' +
+          (300 - r) +
+          '"/><line class="limit" x1="0" x2="1000" y1="' +
+          g +
+          '" y2="' +
+          g +
+          '"/><line class="limit" x1="0" x2="1000" y1="' +
+          r +
+          '" y2="' +
+          r +
+          '"/>';
+      }
+      var grouped = {},
+        marksHTML = ev.actions
+          .map(function (a) {
+            var k = (grouped[a.i] = (grouped[a.i] === undefined ? -1 : grouped[a.i]) + 1);
+            return (
+              '<span class="' +
+              esc(a.result) +
+              '" style="left:calc(' +
+              (((a.i - 0.5) / total) * 100).toFixed(2) +
+              '% + ' +
+              k * 24 +
+              'px)" title="' +
+              esc(t('action.' + a.action) || '') +
+              '">' +
+              (a.result === 'positive' ? '✓' : a.result === 'negative' ? '×' : '−') +
+              '</span>'
+            );
+          })
+          .join('');
       body =
         '<div class="pc-evo-plot"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="' +
         esc(t('player.evo.chart', { name: t('player.metric.' + id) })) +
-        '"><line x1="0" x2="1000" y1="0" y2="0"/><line class="mid" x1="0" x2="1000" y1="150" y2="150"/><line x1="0" x2="1000" y1="300" y2="300"/>' +
-        (ev.second ? '<path class="line second" d="' + pathOf(ev.second, total) + '"/>' : '') +
-        '<path class="line" d="' +
-        pathOf(ev.series, total) +
-        '"/></svg><span class="pc-evo-y" style="top:0">100 %</span><span class="pc-evo-y" style="top:50%">50 %</span><span class="pc-evo-y" style="top:100%">0 %</span>' +
+        '">' +
+        zones +
+        ticks
+          .map(function (v) {
+            var y = yOf(sc, v, 300);
+            return '<line class="' + (v === 0 ? 'zero' : '') + '" x1="0" x2="1000" y1="' + y + '" y2="' + y + '"/>';
+          })
+          .join('') +
+        (ev.second ? '<path class="line second" d="' + pathOf(ev.second, total, sc) + '"/>' : '') +
+        (ev.second
+          ? '<path class="line" d="' + pathOf(ev.series, total, sc) + '"/>'
+          : statusPaths(ev.series, total, sc)) +
+        '</svg>' +
+        ticks
+          .map(function (v) {
+            return '<span class="pc-evo-y" style="top:' + yOf(sc, v, 100) + '%">' + figure(v, perSet) + '</span>';
+          })
+          .join('') +
+        (rule
+          ? [rule[0], rule[1]]
+              .map(function (v) {
+                return (
+                  '<span class="pc-evo-limit" style="top:' + yOf(sc, v, 100) + '%">' + figure(v, perSet) + '</span>'
+                );
+              })
+              .join('')
+          : '') +
         starts
           .map(function (x) {
             return (
@@ -214,13 +382,21 @@
           })
           .join('') +
         '</div>' +
+        (marksHTML
+          ? '<div class="pc-evo-actions" role="img" aria-label="' +
+            esc(t('player.evo.actions')) +
+            '">' +
+            marksHTML +
+            '</div>'
+          : '') +
         (ev.second
           ? '<p class="focus-curve-legend"><span class="first">' +
             esc(t('player.involvement.first')) +
             '</span><span class="all">' +
             esc(t('player.involvement.all')) +
             '</span></p>'
-          : '');
+          : '') +
+        legend();
     }
     return (
       '<section class="pc-tier pc-indicators pc-evo-open" aria-label="' +
@@ -230,7 +406,11 @@
       '"><header class="pc-evo-head"><h3>' +
       esc(t('player.metric.' + id)) +
       '</h3><span class="pc-evo-sub">' +
-      esc(t('player.evo.title')) +
+      esc(
+        t({ set: 'player.evo.subSet', last10: 'player.evo.subLast10', match: 'player.evo.subMatch' }[scope().kind], {
+          set: scope().set,
+        })
+      ) +
       '</span><button type="button" class="rs-back" data-evo-close>✕ ' +
       esc(t('player.evo.close')) +
       '</button></header>' +
@@ -279,6 +459,12 @@
       '</p>'
     );
   }
+  // The phase of the team now: it receives when the opponent serves, it attacks when it serves.
+  function teamPhase() {
+    var m = C.data.match,
+      cur = P.currentState(m, C.data.rallies, +m.currentSet || 1);
+    return cur && cur.serving === 'B' ? 'receive' : 'attack';
+  }
   function page(p, s, zone, ids, empty, id) {
     return (
       '<div class="player-focus-view sheet-view">' +
@@ -286,7 +472,7 @@
       '<div class="focus-body"><aside>' +
       headerCard(p, s, zone, empty) +
       (empty ? '' : momentumBand(s, id)) +
-      P.miniCourt(zone || 0, empty ? 'neutral' : s.status) +
+      P.miniCourt(zone || 0, empty ? 'neutral' : s.status, empty ? '' : teamPhase()) +
       '</aside><div class="sheet-sections">' +
       sections(s, ids, empty ? null : alertMetric(s)) +
       (!empty && P.sheetTabs ? P.sheetTabs(p, s) : '') +
@@ -344,6 +530,8 @@
     C.sheetList = options.list || null;
     if (options.scope) C.sheetScope = options.scope;
     C.sheetMetric = null;
+    C.sheetSetNo = null;
+    C.sheetSetMenu = false;
     C.sheetTab = options.tab || null; // the tab asked by the entry point (-72, -73, -75), else the first one
     C.sheetCursor = null;
     C.sheetRotation = null;
@@ -496,9 +684,22 @@
       back();
       return;
     }
+    // « SET n »: a second tap on the button opens the list of the sets; a tap on one of them reads that set.
+    var setChoice = event.target.closest('[data-sheet-setno]');
+    if (setChoice) {
+      C.sheetSetNo = +setChoice.dataset.sheetSetno;
+      C.sheetScope = 'set';
+      C.sheetSetMenu = false;
+      render();
+      var chosen = content.querySelector('[data-sheet-scope="set"]');
+      if (chosen) chosen.focus();
+      return;
+    }
     var periodButton = event.target.closest('[data-sheet-scope]');
     if (periodButton) {
+      var wasSet = C.sheetScope === 'set';
       C.sheetScope = periodButton.dataset.sheetScope;
+      C.sheetSetMenu = C.sheetScope === 'set' && (wasSet ? !C.sheetSetMenu : false);
       render();
       var again = content.querySelector('[data-sheet-scope="' + C.sheetScope + '"]');
       if (again) again.focus();

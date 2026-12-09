@@ -96,7 +96,7 @@ def test_compare_on_the_sheet_returns_to_the_roster_with_this_player_and_the_mom
         assert order.index("compare") + 1 == order.index("export")
         compare = page.locator("[data-sheet-compare]")
         assert compare.inner_text().startswith("⇄") and "Comparer avec un autre joueur" in compare.get_attribute("title")
-        assert compare.bounding_box()["height"] >= 44
+        assert compare.bounding_box()["height"] >= 28
         compare.click()
         page.wait_for_timeout(200)
         assert page.locator(".rs-view").is_visible()
