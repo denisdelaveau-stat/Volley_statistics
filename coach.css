@@ -1912,9 +1912,10 @@
 .focus-mini-court {
   position: relative;
   min-height: 182px;
-  padding: 38px 18px 12px;
+  padding: 31px 0 0; /* under the net (31 px): two equal rows, so that each circle is centred in its cell */
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 1fr 1fr;
   align-items: center;
   justify-items: center;
   clip-path: polygon(8% 0, 92% 0, 100% 100%, 0 100%);
@@ -1926,7 +1927,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: 50%;
+  top: calc(50% + 15px);
   border-top: 1px dashed var(--live-cyan);
 }
 .focus-mini-court::after {

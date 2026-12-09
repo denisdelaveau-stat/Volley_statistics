@@ -125,15 +125,15 @@
     });
     return list;
   }
-  // « Money time »: from the rally where a team reaches 5 points before the end of the set (20 of 25, 10 of 15 in
-  // the deciding set) to the end of the set.
+  // « Money time »: the last 5 points of the set, from the end of the rally where a team reaches 20 (10 in the
+  // deciding set) to the end of the set.
   function moneyTime(m) {
     var from = 0,
       start = (m.set === 5 ? 15 : 25) - 5;
     m.scores.forEach(function (x, i) {
       if (!from && i > 0 && Math.max(x.us, x.opp) >= start) from = i;
     });
-    return from ? { from: from, label: t('player.impact.moneyTime') } : null;
+    return from ? { from: from + 1, label: t('player.impact.moneyTime') } : null;
   }
   function impactTab(p) {
     if (!C.data.rallies || !C.data.rallies.length)

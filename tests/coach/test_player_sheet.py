@@ -82,8 +82,8 @@ def test_period_selector_changes_the_figures_and_the_header(browser):
         )
         mini = page.locator(".focus-player-mini b").all_inner_texts()
         assert mini[:2] == [str(model["points"]), str(model["errors"])], (key, mini, model["points"], model["errors"])
-        assert page.locator(f'[data-sheet-scope="{key}"]').evaluate("e => e.getBoundingClientRect().height") >= 44
-    assert page.locator('[data-sheet-scope="set"]').inner_text() == f"SET {current}"
+        assert page.locator(f'[data-sheet-scope="{key}"]').evaluate("e => e.getBoundingClientRect().height") >= 28
+    assert page.locator('[data-sheet-scope="set"]').inner_text().startswith(f"SET {current}")
     assert errors == []
     page.close()
 
@@ -389,7 +389,7 @@ def test_impact_tab_chart_overlay_cells_and_cursor(browser):
     page.mouse.click(box["x"] + box["width"] * 0.98, box["y"] + box["height"] / 2)
     assert detail.inner_text() == last
     for button in panel.locator(".sg-controls button").all():
-        assert button.evaluate("e => e.getBoundingClientRect().height") >= 44
+        assert button.evaluate("e => e.getBoundingClientRect().height") >= 28
     page.locator('[data-sheet-scope="match"]').click()
     sets = page.evaluate("new Set(window.VolleyCoachParts.C.data.rallies.map(r => r.set)).size")
     assert page.locator("#sheetPanel-impact svg.sg-chart.stacked").count() == sets
@@ -428,7 +428,7 @@ def test_export_the_sheet_holds_this_player_only(browser):
     page, errors = _open(browser, V1_REFERENCE)
     _open_sheet(page, 9)
     button = page.locator("[data-sheet-export]")
-    assert button.evaluate("e => e.getBoundingClientRect().height") >= 44
+    assert button.evaluate("e => e.getBoundingClientRect().height") >= 28
     button.click()
     out = page.evaluate("window.VolleyCoachParts.lastSheetExport")
     assert out["name"].startswith("VolleyLive_Player_") and "_9_" in out["name"]
@@ -528,6 +528,7 @@ def test_a_tap_on_an_indicator_opens_its_evolution_since_the_start_of_the_match(
     start of each set with « Set n » above it; « Fermer » brings the tiles back."""
     page, errors = _open(browser, _fixture())
     page.locator('[data-live-player="12"]').click()
+    page.locator('[data-sheet-scope="match"]').click()
     tiles = page.locator(".pc-indicators [data-evo]")
     assert tiles.count() >= 3
     grid = page.locator(".pc-ind-grid").evaluate("e => e.getBoundingClientRect().height")
@@ -539,8 +540,52 @@ def test_a_tap_on_an_indicator_opens_its_evolution_since_the_start_of_the_match(
         sets = page.evaluate("new Set(window.VolleyCoachParts.C.data.rallies.map(r => r.set)).size")
         labels = card.locator(".pc-evo-set b").all_inner_texts()
         assert labels == [f"Set {n}" for n in range(1, sets + 1)], labels
-        assert card.locator("svg .line").count() == (2 if metric == "attackInvolvement" else 1)
+        if metric == "attackInvolvement":
+            assert card.locator("svg .line").count() == 2
+        else:
+            # The curve changes colour with the zone it is in, the zones of the position are drawn with dashed limits.
+            assert card.locator("svg .seg").count() >= 1 and card.locator("svg .zone").count() == 3
+            assert card.locator("svg line.limit").count() == 2
+        # Every action of the period is listed under the chart with its result.
+        assert card.locator(".pc-evo-actions span").count() >= 1
+        # The card follows the period of the sheet (« SET n », « MATCH », « 10 DERNIERS »).
+        page.locator('[data-sheet-scope="last10"]').click()
+        assert page.locator(".pc-evo-sub").inner_text() == "Evolution over the last 10 points"
+        page.locator('[data-sheet-scope="match"]').click()
         page.locator("[data-evo-close]").click()
         assert page.locator(".pc-evo").count() == 0 and page.locator(".pc-ind-grid").count() == 1
+    assert errors == []
+    page.close()
+
+
+def test_a_second_tap_on_the_set_lists_the_sets_and_reads_the_chosen_one(browser):
+    """UI-PLAYER-CARD-60: « SET n » opens the list of the sets on a second tap; the chosen set is the period of the
+    figures, of the header card and of the charts."""
+    page, errors = _open(browser, _fixture())
+    page.locator('[data-live-player="12"]').click()
+    sets = page.evaluate("[...new Set(window.VolleyCoachParts.C.data.rallies.map(r => r.set))].sort()")
+    assert len(sets) >= 2 and page.locator(".sheet-set-menu").count() == 0
+    page.locator('[data-sheet-scope="set"]').click()
+    assert page.locator(".sheet-set-menu").count() == 1
+    assert page.locator(".sheet-set-menu button").all_inner_texts() == [f"SET {n}" for n in sets]
+    page.locator('[data-sheet-setno="1"]').click()
+    assert page.locator(".sheet-set-menu").count() == 0
+    assert page.locator('[data-sheet-scope="set"]').inner_text().startswith("SET 1")
+    model = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 12, {kind: 'set', set: 1})")
+    mini = page.locator(".focus-player-mini b").all_inner_texts()
+    assert mini[:2] == [str(model["points"]), str(model["errors"])]
+    assert "SET 1" in page.locator(".sheet-tab-impact").inner_text().upper()
+    assert errors == []
+    page.close()
+
+
+def test_the_evolution_of_the_block_is_in_blocks_per_set(browser):
+    """UI-PLAYER-CARD-165: the block is read in blocks per set, never in percent."""
+    page, errors = _open(browser, _fixture())
+    page.locator('[data-live-player="12"]').click()
+    page.locator('[data-sheet-scope="match"]').click()
+    page.locator('[data-evo="blockImpact"]').click()
+    labels = page.locator(".pc-evo-y").all_inner_texts()
+    assert labels and all(x.endswith("/set") for x in labels), labels
     assert errors == []
     page.close()

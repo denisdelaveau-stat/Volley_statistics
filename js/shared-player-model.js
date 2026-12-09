@@ -849,25 +849,24 @@
       if (outcome(e) === 'positive' && POINT_ACTIONS.indexOf(e.action) >= 0) sets[s].points++;
       if (outcome(e) === 'negative') sets[s].errors++;
     });
-    // Money time (UI-PLAYER-CARD-164): from the first rally where a team reaches 5 points before the end of the set
-    // (20 of 25, 10 of 15 in set 5); the points and the errors of the player in it are counted apart.
-    var seen = {};
+    // Money time (UI-PLAYER-CARD-164): the last 5 points of the set, i.e. the rallies played once a team has reached 20
+    // (10 in set 5); the points and the errors of the player in them are counted apart.
     (source.rallies || []).forEach(function (r) {
       var s = +r.set || 1,
         x = sets[s];
       if (!x) return;
+      if (x.moneyTime) {
+        (r.actions || []).forEach(function (e) {
+          if (!own(e) || !same(e.player, number)) return;
+          if (outcome(e) === 'positive' && POINT_ACTIONS.indexOf(e.action) >= 0) x.moneyPoints++;
+          if (outcome(e) === 'negative') x.moneyErrors++;
+        });
+      }
       if (!x.moneyTime && Math.max(+r.scoreA || 0, +r.scoreB || 0) >= (s === 5 ? 15 : 25) - 5) {
         x.moneyTime = true;
         x.moneyPoints = 0;
         x.moneyErrors = 0;
       }
-      if (!x.moneyTime) return;
-      (r.actions || []).forEach(function (e) {
-        if (!own(e) || !same(e.player, number)) return;
-        if (outcome(e) === 'positive' && POINT_ACTIONS.indexOf(e.action) >= 0) x.moneyPoints++;
-        if (outcome(e) === 'negative') x.moneyErrors++;
-      });
-      seen[s] = true;
     });
     return Object.keys(sets)
       .map(Number)
@@ -878,17 +877,52 @@
         return sets[s];
       });
   }
-  // Evolution of an indicator over the whole match (UI-PLAYER-CARD-165): one point per rally where the player used the
-  // skill, the value accumulated from the start; the involvement has two series (first attacks, all attacks).
-  // { total: rallies, marks: [{ i, set, a, b }], series: [points], second: [points] | null, reason }
-  function evolution(source, number, metricId) {
+  // Evolution of an indicator over a period (UI-PLAYER-CARD-165): one point per rally where the player used the skill,
+  // the value accumulated from the first rally of the period (a set, the whole match, or the last 10 rallies, `scope`),
+  // its status colour at that point, and every action of the skill with its result. The involvement has two series
+  // (first attacks, all attacks); the block is a number of blocks per set.
+  // { total, marks: [{ i, set, a, b }], series: [{ i, n, v, s }], second, actions: [{ i, result, action }], rule,
+  //   unit, reason }
+  function evolution(source, number, metricId, scope) {
     var def = METRICS[metricId],
       rallies = (source && source.rallies) || [];
+    if (scope && scope.kind === 'set')
+      rallies = rallies.filter(function (r) {
+        return (+r.set || 1) === scope.set;
+      });
+    else if (scope && scope.kind === 'last10') rallies = rallies.slice(-10);
     if (!def || !rallies.length) return null;
-    var marks = rallies.map(function (r, i) {
+    var key = identity(source, number).roleKey,
+      T = thresholds(),
+      skill = def.skill,
+      marks = rallies.map(function (r, i) {
         return { i: i + 1, set: +r.set || 1, a: +r.scoreA || 0, b: +r.scoreB || 0 };
       }),
-      out = { total: rallies.length, marks: marks, series: [], second: null, reason: null };
+      out = {
+        total: rallies.length,
+        marks: marks,
+        series: [],
+        second: null,
+        actions: [],
+        rule: metricId === 'attackInvolvement' ? null : ruleFor(skill, key, 1),
+        unit: def.unit,
+        reason: null,
+      };
+    function statusOf(v, n, limits) {
+      var rule = ruleFor(skill, key, n);
+      if (!rule || sampleOf(n, limits || T.sample) === 'insufficient') return 'neutral';
+      return gradeValue(v, rule);
+    }
+    function mineOf(r) {
+      return (r.actions || []).filter(function (e) {
+        return same(e.player, number) && e.action === skill;
+      });
+    }
+    function listActions(i, events) {
+      events.forEach(function (e) {
+        out.actions.push({ i: i, result: outcome(e), action: e.action });
+      });
+    }
     if (metricId === 'attackInvolvement') {
       var first = { mine: 0, team: 0 },
         all = { mine: 0, team: 0 };
@@ -905,24 +939,46 @@
           all.team++;
           if (same(e.player, number)) all.mine++;
         });
-        out.series.push({ i: i + 1, v: Math.round((first.mine * 100) / first.team) });
-        out.second.push({ i: i + 1, v: Math.round((all.mine * 100) / all.team) });
+        listActions(i + 1, mineOf(r));
+        out.series.push({ i: i + 1, n: first.team, v: Math.round((first.mine * 100) / first.team), s: 'neutral' });
+        out.second.push({ i: i + 1, n: all.team, v: Math.round((all.mine * 100) / all.team), s: 'neutral' });
       });
       return out;
     }
-    if (!source.explicitContext && !hasIntermediate(source, allEvents(source))) {
+    if (skill !== 'block' && !source.explicitContext && !hasIntermediate(source, allEvents(source))) {
       out.reason = 'NO_INTERMEDIATE_CONTACTS';
+      return out;
+    }
+    if (skill === 'block') {
+      var blocks = 0,
+        played = {};
+      rallies.forEach(function (r, i) {
+        var mine = mineOf(r);
+        if (!onCourtIn(source, r, number) && !mine.length) return;
+        played[+r.set || 1] = true;
+        mine.forEach(function (e) {
+          if (outcome(e) === 'positive') blocks++;
+        });
+        listActions(i + 1, mine);
+        var sets = Object.keys(played).length;
+        out.series.push({
+          i: i + 1,
+          n: sets,
+          v: blocks / sets,
+          s: statusOf(blocks / sets, sets, T.blockSets || { insufficientMaximum: 1, lowSampleMaximum: 2 }),
+        });
+      });
+      if (!out.actions.length) out.reason = 'NO_CONTACT';
       return out;
     }
     var seen = [];
     rallies.forEach(function (r, i) {
-      var mine = (r.actions || []).filter(function (e) {
-        return same(e.player, number) && e.action === def.skill;
-      });
+      var mine = mineOf(r);
       if (!mine.length) return;
       seen = seen.concat(mine);
-      var v = curveValue(source, def.skill, seen);
-      if (v != null) out.series.push({ i: i + 1, v: v });
+      listActions(i + 1, mine);
+      var v = curveValue(source, skill, seen);
+      if (v != null) out.series.push({ i: i + 1, n: seen.length, v: v, s: statusOf(v, seen.length) });
     });
     if (!out.series.length) out.reason = 'NO_CONTACT';
     return out;

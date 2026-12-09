@@ -336,7 +336,8 @@
     C.player = list[idx].number;
     render();
   }
-  function miniCourt(position, status) {
+  // `phase`: 'receive' when the opponent serves, 'attack' when we do; it is written under the court instead of the rows.
+  function miniCourt(position, status, phase) {
     return (
       '<article class="focus-position-card"><h2>' +
       esc(t('coach.live.courtPosition')) +
@@ -347,9 +348,7 @@
         })
         .join('') +
       '</div><p>' +
-      esc(t('coach.live.frontRow')) +
-      '<br>' +
-      esc(t('coach.live.backRow')) +
+      esc(phase ? t(phase === 'receive' ? 'coach.live.phaseReceiving' : 'coach.live.phaseAttacking') : '') +
       '</p></article>'
     );
   }
