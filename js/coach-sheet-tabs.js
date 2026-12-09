@@ -46,7 +46,7 @@
   function scopeLabel() {
     if (C.sheetScope === 'match') return t('player.period.match');
     if (C.sheetScope === 'last10') return t('player.period.last10');
-    return t('player.period.set', { set: +C.data.match.currentSet || 1 });
+    return t('player.period.set', { set: P.sheetSetNumber() });
   }
 
   // ------------------------------------------------------------------ « Impact » (-140 to -150)
@@ -65,7 +65,7 @@
   // with the rallies outside the latest 10 faded (« 10 DERNIERS »).
   function impactSets() {
     var all = setsWithRallies(),
-      cur = +C.data.match.currentSet || 1;
+      cur = P.sheetSetNumber();
     if (C.sheetScope === 'match') return all;
     if (C.sheetScope === 'last10') {
       var last = C.data.rallies[C.data.rallies.length - 1];
@@ -329,6 +329,8 @@
     );
   }
   function liveRotation() {
+    // The rotation in progress is marked only when the period contains the set in progress.
+    if (C.sheetScope === 'set' && P.sheetSetNumber() !== (+C.data.match.currentSet || 1)) return null;
     var cur = P.currentState(C.data.match, C.data.rallies, +C.data.match.currentSet || 1);
     return +String(cur.rotation || '').replace(/\D/g, '') || null;
   }

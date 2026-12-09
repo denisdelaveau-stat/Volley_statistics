@@ -589,3 +589,29 @@ def test_the_evolution_of_the_block_is_in_blocks_per_set(browser):
     assert labels and all(x.endswith("/set") for x in labels), labels
     assert errors == []
     page.close()
+
+
+def test_every_part_of_the_sheet_follows_the_set_chosen_at_the_top_except_the_match_summary(browser):
+    """UI-PLAYER-CARD-60: the indicators, « Attaque » (rotations, phases, zones, pressure) and « Impact » read the set
+    chosen under « SET n »; only the table of « Match » keeps every set."""
+    page, errors = _open(browser, _fixture())
+    page.locator('[data-live-player="12"]').click()
+    sets = page.evaluate("[...new Set(window.VolleyCoachParts.C.data.rallies.map(r => r.set))].sort()")
+    seen = []
+    for n in sets[:3]:
+        page.locator('[data-sheet-scope="set"]').click()
+        if page.locator(".sheet-set-menu").count() == 0:
+            page.locator('[data-sheet-scope="set"]').click()
+        page.locator(f'[data-sheet-setno="{n}"]').click()
+        assert page.locator('[data-sheet-scope="set"]').inner_text().startswith(f"SET {n}")
+        # « Impact »: the chart and its sub-title are the chosen set.
+        assert page.locator("#sheetPanel-impact svg.sg-chart").count() == 1
+        assert f"SET {n}" in page.locator("#sheetPanel-impact .sheet-tab-head p").inner_text().upper()
+        # « Attaque »: its figures change with the set (compared below).
+        seen.append((n, page.locator("#sheetPanel-attack").inner_text(), page.locator("#sheetPanel-impact").inner_text()))
+        # « Match » keeps every set.
+        played = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 12, {kind: 'match'}).perSet.filter(x => x.actions).length")
+        assert page.locator("#sheetPanel-match .sheet-match-sets tbody tr").count() == played
+    assert len({x[2] for x in seen}) == len(seen) and len({x[1] for x in seen}) >= 2, "the parts do not change with the set"
+    assert errors == []
+    page.close()
