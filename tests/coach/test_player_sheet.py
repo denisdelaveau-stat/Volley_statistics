@@ -616,3 +616,23 @@ def test_every_part_of_the_sheet_follows_the_set_chosen_at_the_top_except_the_ma
     assert len({x[2] for x in seen}) == len(seen) and len({x[1] for x in seen}) >= 2, "the parts do not change with the set"
     assert errors == []
     page.close()
+
+
+def test_the_tab_bar_the_title_line_and_the_left_column_stay_when_the_sheet_scrolls(browser):
+    """UI-COACH-16, UI-PLAYER-CARD-61: when the page scrolls, the tab bar, the line of the title and the left column
+    stay in view; only the right column moves."""
+    page, errors = _open(browser, _fixture(), {"width": 1180, "height": 820})
+    page.locator('[data-live-player="12"]').click()
+    page.evaluate("document.getElementById('coachScreen').scrollTop = 700")
+    page.wait_for_timeout(150)
+    box = page.evaluate(
+        """() => { const q = s => document.querySelector(s).getBoundingClientRect();
+          return { nav: q('.coach-nav'), head: q('.coach-heading-row'), aside: q('.focus-body > aside'),
+                   scroll: document.getElementById('coachScreen').scrollTop }; }"""
+    )
+    assert box["scroll"] > 300
+    assert box["nav"]["top"] >= -1 and box["nav"]["top"] <= 1
+    assert abs(box["head"]["top"] - box["nav"]["bottom"]) <= 2
+    assert box["aside"]["top"] >= box["head"]["bottom"] - 1 and box["aside"]["bottom"] <= 820
+    assert errors == []
+    page.close()

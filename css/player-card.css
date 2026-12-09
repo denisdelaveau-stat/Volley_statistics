@@ -513,7 +513,7 @@ button.pc-chip:focus-visible {
 .sheet-view .focus-body > aside {
   align-self: start;
   position: sticky;
-  top: 0;
+  top: var(--sheet-stick, 0); /* under the tab bar and the line of the title */
 }
 
 /* An empty slot of the 5 latest results is a dash at 13 px (-48). */

@@ -150,6 +150,12 @@
   justify-content: space-between;
   gap: 12px;
   margin: 0 0 12px;
+  /* Frozen like the tab bar: the second line (title and commands) stays under it when the page is scrolled. */
+  position: sticky;
+  top: 44px; /* the tab bar: 56 px high, sticky at -12 px */
+  z-index: 15;
+  padding: 4px 0 8px;
+  background: var(--cv-bg, #06162d);
 }
 .coach-title {
   margin: 0;

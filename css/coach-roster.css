@@ -525,7 +525,7 @@ html[data-tone='light'] .rs-view {
   flex-wrap: wrap;
   gap: 4px 12px;
   min-height: 40px;
-  margin: 8px 0 0;
+  margin: 0;
   padding: 4px 10px;
   border-top: 3px solid var(--rs-c, var(--rs-none));
   border-radius: 0 0 10px 10px;
