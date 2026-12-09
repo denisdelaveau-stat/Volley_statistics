@@ -3,7 +3,7 @@
    by every page and every tab through localStorage; the views read the match played so far (a valid unified v2.1 document)
    instead of the capture and recompute on each step: indicators, alerts, timeouts, spectator views.
      VolleyTestMode.active()                -> true in the role TEST
-     VolleyTestMode.load()                  -> Promise of the match played (statistics/data/match_demo_v2.json)
+     VolleyTestMode.load()                  -> Promise of the match played (statistics/data/match_demo_v3.json)
      VolleyTestMode.doc()                   -> the match played up to the position, null before the first rally or while loading
      VolleyTestMode.state()                 -> { rally, total, speed, playing }
      VolleyTestMode.step(n) / seek(n) / reset() / play() / pause()
@@ -17,7 +17,7 @@
 (function (root) {
   'use strict';
 
-  var REF_URL = 'statistics/data/match_demo_v2.json';
+  var REF_URL = 'statistics/data/match_demo_v3.json';
   var SPEEDS = [1, 2, 4];
   var BASE_DELAY = 1400; // ms per rally at ×1
 

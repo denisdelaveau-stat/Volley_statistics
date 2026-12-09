@@ -1,6 +1,6 @@
 """Builds the demonstration match shown to the user (library and TEST mode): an invented five-set match.
 
-Output: statistics/data/match_demo_v2.json (unified format v2.1). Teams and players are fictitious.
+Output: statistics/data/match_demo_v3.json (unified format v2.1). Teams and players are fictitious.
 The automated tests keep their own reference (match_record_reference.json, tools/build_reference_fixture.py).
 
 What makes it credible:
@@ -20,10 +20,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / 'statistics/data/match_demo_v2.json'
+OUT = ROOT / 'statistics/data/match_demo_v3.json'
 SEED = 14
 
-MATCH_ID = 'demo-atl-med-v2'
+MATCH_ID = 'demo-atl-med-v3'
 US, THEM = 'team-atl', 'team-med'
 P = lambda n: 'team-atl-p%02d' % n  # noqa: E731
 O = lambda n: 'team-med-p%02d' % n  # noqa: E731
@@ -146,10 +146,10 @@ class Rally:
              THEM if scores else US)
         )  # fmt: skip
 
-    def grade(self, pid, good_share, grades=('perfect', 'positive', 'poor', 'negative')):
+    def grade(self, pid, good_share, grades=('perfect', 'positive', 'poor', 'negative'), top=0.4):
         good = min(0.95, max(0.05, good_share * form(pid, self.set_no)))
         if self.rng.random() < good:
-            return grades[0] if self.rng.random() < 0.4 else grades[1]
+            return grades[0] if self.rng.random() < top else grades[1]
         return grades[2] if self.rng.random() < 0.75 else grades[3]
 
     def front(self):
@@ -194,11 +194,14 @@ class Rally:
         """First touch (reception, dig or free ball) then the set; returns True after a good first ball."""
         if first == 'RECEPTION':
             p = self.receiver()
-            q = self.grade(p, 0.62)
+            # A side-out we win follows a good reception more often than one we lose: this is what gives « Attaque sous
+            # pression » its two groups (good reception → first attack with a better efficiency, difficult otherwise).
+            q = self.grade(p, 0.78 if self.winner == US else 0.42, top=0.6)
         else:
             p = self.last if first == 'DEFENSE' and self.last else self.digger()
             q = self.grade(p, 0.55, ('perfect', 'positive', 'poor', 'poor')) if first == 'DEFENSE' else 'positive'
-        self.add(p, first, 'NEUTRAL', q)
+        # A perfect reception is recorded ✓ (POINT), the others O (NEUTRAL): the grouping of « Attaque sous pression ».
+        self.add(p, first, 'POINT' if first == 'RECEPTION' and q == 'perfect' else 'NEUTRAL', q)
         setter = self.setter
         if p == setter:
             setter = next((x for x in self.court.values() if ROLE[x] == 'LIB'), None) or next(
@@ -414,7 +417,7 @@ def build(seed=SEED):
         'generatedAt': '2026-12-08T21:00:00.000Z',
         'match': {
             'matchId': MATCH_ID,
-            'name': 'Référence V2 · Atlantique – Méditerranée',
+            'name': 'Référence V3 · Atlantique – Méditerranée',
             'status': 'TEST_FIXTURE',
             'lifecycleStatus': 'COMPLETED',
             'ourTeamId': US,
@@ -427,7 +430,7 @@ def build(seed=SEED):
             'rules': {'setsToWin': 3, 'setPoints': 25, 'decidingSetPoints': 15},
         },
         'teams': [
-            {'teamId': US, 'side': 'OUR', 'name': 'Atlantique V2', 'shortName': 'ATL V2'},
+            {'teamId': US, 'side': 'OUR', 'name': 'Atlantique V3', 'shortName': 'ATL V3'},
             {'teamId': THEM, 'side': 'OPPONENT', 'name': 'Méditerranée', 'shortName': 'MED'},
         ],
         'players': players,
