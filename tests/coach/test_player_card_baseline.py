@@ -36,7 +36,7 @@ SNAPSHOT = """() => {
     pill: look(document.querySelector('.focus-status')),
     k1: tile('.pc-indicators .pc-tile-k1'),
     k2: tile('.pc-indicators .pc-tile-k2'),
-    heads: [...document.querySelectorAll('.pc-tier-head h2')].map(look),
+    heads: [...document.querySelectorAll('.pc-indicators')].map(look),
     tabs: [...document.querySelectorAll('.sheet-section-title')].map(look),
   };
 }"""

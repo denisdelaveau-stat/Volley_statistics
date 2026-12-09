@@ -785,7 +785,6 @@ window.VolleyI18nMessages.en = {
   'player.tier.k3': 'Detail',
   'player.tier.count': '{n} indicators',
   'player.tier.countOne': '1 indicator',
-  'player.tier.position': 'position {role}',
   'player.tier.show': 'Show detail ({n})',
   'player.tier.hide': 'Hide detail',
   'player.period.label': 'Period',

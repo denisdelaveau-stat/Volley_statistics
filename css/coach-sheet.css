@@ -840,3 +840,7 @@ html[data-tone='light'] .pc-zone-legend .fault {
   font-weight: 850;
   letter-spacing: 0.06em;
 }
+/* The sheet shows the tab bar like the other pages; only the brand header is hidden (UI-PLAYER-CARD-61). */
+.coach-player-mode .coach-top {
+  display: none;
+}
