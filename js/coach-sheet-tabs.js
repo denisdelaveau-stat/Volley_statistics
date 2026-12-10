@@ -305,144 +305,237 @@
   function attackModel(s) {
     return s.attackShare;
   }
-  function shareBar(x) {
-    var w = x.share == null ? 0 : x.share * 100;
-    return (
-      '<div class="at-track share' +
-      (x.share == null ? ' na' : '') +
-      '" aria-hidden="true"><i style="width:' +
-      w.toFixed(1) +
-      '%"></i></div>'
-    );
-  }
-  function effBar(x) {
-    var v = x.efficiency,
-      w = v == null ? 0 : Math.min(1, Math.abs(v)) * 50;
-    return (
-      '<div class="at-track eff' +
-      (v == null ? ' na' : '') +
-      '" aria-hidden="true"><b class="at-zero"></b><i style="' +
-      (v != null && v < 0 ? 'right:50%' : 'left:50%') +
-      ';width:' +
-      w.toFixed(1) +
-      '%"></i></div>'
-    );
-  }
   function liveRotation() {
     // The rotation in progress is marked only when the period contains the set in progress.
     if (C.sheetScope === 'set' && P.sheetSetNumber() !== (+C.data.match.currentSet || 1)) return null;
     var cur = P.currentState(C.data.match, C.data.rallies, +C.data.match.currentSet || 1);
     return +String(cur.rotation || '').replace(/\D/g, '') || null;
   }
-  // « Impact par rotation » (UI-COACH-OPP-08, -09, -23): P1–P6, a tap shows the detail of the rotation.
-  // A rotation row takes the colour of its band (-161): green, yellow, orange, red on the attack limits of the
-  // position; grey under 3 attempts.
-  function bandOf(p, x) {
-    if (x.small || x.efficiency == null) return 'none';
-    return V.efficiencyBand(p.position, x.efficiency * 100) || 'none';
+  // « Impact par rotation » (-161, -168; product owner, 2026-12-10, variant C): a radar of six axes, P1 at the top and
+  // clockwise. The polygon is the net efficiency, from −100 % at the centre to +100 %, with the ring 0 dashed; the end
+  // of each axis shows its value and the share of the attacks as a bar. A tap on an axis fills the table below.
+  var RADAR = { cx: 320, cy: 270, r: 160 };
+  function point(i, radius) {
+    var a = ((-90 + i * 60) * Math.PI) / 180;
+    return [+(RADAR.cx + radius * Math.cos(a)).toFixed(1), +(RADAR.cy + radius * Math.sin(a)).toFixed(1)];
   }
-  function bandLegend(p) {
-    var rules = ((window.VolleyCoachConfig || {}).performanceThresholds || {}).attack || {},
-      r = rules[P.normalizedRole(p.position)];
-    if (!r) return '';
+  function ring(radius) {
+    return [0, 1, 2, 3, 4, 5]
+      .map(function (i) {
+        return point(i, radius).join(',');
+      })
+      .join(' ');
+  }
+  // Green from 0 %, red below, grey under 3 attempts or without an attempt.
+  function toneOf(x) {
+    return x.small || x.efficiency == null ? 'muted' : x.efficiency < 0 ? 'neg' : 'pos';
+  }
+  function effRadius(x) {
+    var v = x.efficiency == null ? 0 : Math.max(-1, Math.min(1, x.efficiency));
+    return (RADAR.r * (v + 1)) / 2;
+  }
+  function svgText(x, y, cls, text) {
+    return '<text x="' + x + '" y="' + y + '" class="' + cls + '">' + esc(text) + '</text>';
+  }
+  function radarAxis(x, i, selected, live) {
+    var A = window.VolleyAttackShare,
+      at = point(i, RADAR.r + 66),
+      left = at[0] - 50,
+      share = x.share == null ? '–' : A.pctText(x.share),
+      eff = x.efficiency == null ? '–' : A.pctText(x.efficiency, true);
     return (
-      '<p class="at-band-legend"><i class="band-good"></i>≥ ' +
-      r[0] +
-      ' %<i class="band-fair"></i>' +
-      r[1] +
-      '–' +
-      r[0] +
-      ' %<i class="band-watch"></i>0–' +
-      r[1] +
-      ' %<i class="band-bad"></i>&lt; 0 %</p>'
+      '<g class="at-axis' +
+      (selected ? ' sel' : '') +
+      (live ? ' live' : '') +
+      (x.small ? ' small' : '') +
+      '" data-sheet-rot="' +
+      x.rotation +
+      '" tabindex="0" role="button" aria-pressed="' +
+      selected +
+      '" aria-label="' +
+      esc(
+        t('attackShare.rowLabel', { rotation: x.rotation, n: x.attempts, d: x.team, share: share, eff: eff }) +
+          (x.small ? ' · ' + t('attackShare.smallSample') : '')
+      ) +
+      '"><rect class="at-axis-box" x="' +
+      (at[0] - 64) +
+      '" y="' +
+      (at[1] - 41) +
+      '" width="128" height="86" rx="10"/>' +
+      svgText(at[0], at[1] - 21, 'at-axis-name', 'P' + x.rotation + (live ? ' · LIVE' : '')) +
+      svgText(at[0], at[1] + 3, 'at-axis-eff ' + toneOf(x), eff) +
+      '<rect class="at-axis-track" x="' +
+      left +
+      '" y="' +
+      (at[1] + 12) +
+      '" width="100" height="9" rx="4"/><rect class="at-axis-fill" x="' +
+      left +
+      '" y="' +
+      (at[1] + 12) +
+      '" width="' +
+      (x.share == null ? 0 : (x.share * 100).toFixed(1)) +
+      '" height="9" rx="4"/>' +
+      svgText(at[0], at[1] + 38, 'at-axis-share', t('attackShare.axisShare', { p: share })) +
+      '</g>'
     );
   }
-  function rotationTable(m, p) {
+  function radar(rows, selected, live) {
+    var R = RADAR.r,
+      h =
+        '<svg class="at-radar" viewBox="56 0 528 546" role="group" aria-label="' +
+        esc(t('attackShare.byRotation')) +
+        '">';
+    [
+      [0.25, '−50'],
+      [0.5, '0'],
+      [0.75, '+50'],
+      [1, '+100'],
+    ].forEach(function (g) {
+      h +=
+        '<polygon class="at-ring' +
+        (g[0] === 0.5 ? ' zero' : '') +
+        '" points="' +
+        ring(R * g[0]) +
+        '"/>' +
+        '<text class="at-scale" x="' +
+        (RADAR.cx + 5) +
+        '" y="' +
+        (RADAR.cy - R * g[0] + 14) +
+        '">' +
+        g[1] +
+        '</text>';
+    });
+    rows.forEach(function (x, i) {
+      var end = point(i, R);
+      h +=
+        '<line class="at-spoke' +
+        (x.rotation === selected ? ' sel' : '') +
+        '" x1="' +
+        RADAR.cx +
+        '" y1="' +
+        RADAR.cy +
+        '" x2="' +
+        end[0] +
+        '" y2="' +
+        end[1] +
+        '"/>';
+    });
+    h +=
+      '<polygon class="at-shape" points="' +
+      rows
+        .map(function (x, i) {
+          return point(i, effRadius(x)).join(',');
+        })
+        .join(' ') +
+      '"/>';
+    rows.forEach(function (x, i) {
+      var at = point(i, effRadius(x));
+      h +=
+        '<circle class="at-dot ' +
+        toneOf(x) +
+        '" cx="' +
+        at[0] +
+        '" cy="' +
+        at[1] +
+        '" r="' +
+        (x.rotation === selected ? 7 : 5) +
+        '"/>';
+    });
+    // A tap anywhere around an axis selects its rotation.
+    rows.forEach(function (x, i) {
+      h +=
+        '<polygon class="at-sector" data-sheet-rot="' +
+        x.rotation +
+        '" points="' +
+        [
+          [RADAR.cx, RADAR.cy].join(','),
+          point(i - 0.5, R).join(','),
+          point(i, R * 1.1).join(','),
+          point(i + 0.5, R).join(','),
+        ].join(' ') +
+        '"/>';
+    });
+    rows.forEach(function (x, i) {
+      h += radarAxis(x, i, x.rotation === selected, x.rotation === live);
+    });
+    return h + '</svg>';
+  }
+  function cells(tag, values, attrs) {
+    return values
+      .map(function (v, i) {
+        return '<' + tag + ((attrs && attrs[i]) || '') + '>' + v + '</' + tag + '>';
+      })
+      .join('');
+  }
+  function rotationDetail(x, live) {
     var A = window.VolleyAttackShare,
-      curNo = liveRotation(),
+      pct = function (v, signed) {
+        return v == null ? '–' : A.pctText(v, signed);
+      },
+      gap = x.efficiency == null || x.othersEfficiency == null ? null : x.efficiency - x.othersEfficiency,
+      points = gap == null ? 0 : Math.round(gap * 100);
+    return (
+      '<div class="at-rot-detail" aria-live="polite"><table><thead><tr>' +
+      cells('th', [
+        esc(t('attackShare.colRotation')),
+        esc(t('attackShare.colCounts')),
+        esc(t('attackShare.share')),
+        esc(t('player.attack.netEffShort')),
+        esc(t('attackShare.colPoints')),
+        esc(t('attackShare.colErrors')),
+        esc(t('attackShare.colBlocked')),
+        esc(t('attackShare.colInPlay')),
+      ]) +
+      '</tr></thead><tbody><tr>' +
+      cells(
+        'td',
+        [
+          'P' + x.rotation + (x.rotation === live ? ' · LIVE' : ''),
+          x.attempts + ' / ' + x.team,
+          pct(x.share),
+          pct(x.efficiency, true),
+          x.kills,
+          x.errors,
+          x.blocked,
+          x.inPlay,
+        ],
+        ['', '', ' class="share"', ' class="eff ' + toneOf(x) + '"']
+      ) +
+      '</tr></tbody></table><table><thead><tr>' +
+      cells('th', [esc(t('attackShare.killPct')), esc(t('attackShare.colOthersEff')), esc(t('attackShare.colGap'))]) +
+      '</tr></thead><tbody><tr>' +
+      cells('td', [
+        pct(x.killPct),
+        pct(x.othersEfficiency, true),
+        gap == null
+          ? '–'
+          : esc(t('attackShare.gapPoints', { n: (points > 0 ? '+' : points < 0 ? '−' : '') + Math.abs(points) })),
+      ]) +
+      '</tr></tbody></table>' +
+      (x.small
+        ? '<p class="at-small-note">' + esc(x.attempts ? t('attackShare.lowNote') : t('attackShare.noAttempt')) + '</p>'
+        : '') +
+      '</div>'
+    );
+  }
+  function rotationRadar(m) {
+    var live = liveRotation(),
+      selected = C.sheetRotation || live || 1,
       h =
         '<section class="coach-card at-rotations"><h3>' +
         esc(t('attackShare.byRotation')) +
-        '</h3><div class="at-rot-head" aria-hidden="true"><span>' +
-        esc(t('attackShare.colRotation')) +
+        '</h3><p class="at-radar-legend"><span><i class="eff"></i>' +
+        esc(t('attackShare.legendEff')) +
+        '</span><span><i class="share"></i>' +
+        esc(t('attackShare.legendShare')) +
         '</span><span>' +
-        esc(t('attackShare.colCounts')) +
-        '</span><span>' +
-        esc(t('attackShare.share')) +
-        '</span><span></span><span title="' +
-        esc(t('player.attack.netEfficiency')) +
-        '">' +
-        esc(t('player.attack.netEffShort')) +
-        '</span><span></span><span></span></div>';
-    h += m.byRotation
-      .map(function (x) {
-        var live = x.rotation === curNo,
-          open = C.sheetRotation === x.rotation;
-        return (
-          '<button type="button" class="at-rot band-' +
-          bandOf(p, x) +
-          (live ? ' live' : '') +
-          (x.small ? ' small' : '') +
-          (open ? ' open' : '') +
-          '" data-sheet-rot="' +
-          x.rotation +
-          '" aria-expanded="' +
-          open +
-          '" aria-label="' +
-          esc(
-            t('attackShare.rowLabel', {
-              rotation: x.rotation,
-              n: x.attempts,
-              d: x.team,
-              share: A.pctText(x.share),
-              eff: A.pctText(x.efficiency, true),
-            }) + (x.small ? ' · ' + t('attackShare.smallSample') : '')
-          ) +
-          '"><span class="at-rot-name">P' +
-          x.rotation +
-          '</span><span class="at-rot-counts">' +
-          x.attempts +
-          ' / ' +
-          x.team +
-          (x.small ? ' <abbr title="' + esc(t('attackShare.smallSample')) + '">⚠</abbr>' : '') +
-          '</span>' +
-          shareBar(x) +
-          '<span class="at-rot-value share">' +
-          (x.share == null ? '–' : A.pctText(x.share)) +
-          '</span>' +
-          effBar(x) +
-          '<span class="at-rot-value eff">' +
-          (x.efficiency == null ? '–' : A.pctText(x.efficiency, true)) +
-          '</span>' +
-          (live ? '<span class="at-live">LIVE</span>' : '<span></span>') +
-          '</button>'
-        );
-      })
-      .join('');
-    var open = m.byRotation.filter(function (x) {
-      return x.rotation === C.sheetRotation;
-    })[0];
-    if (open)
-      h +=
-        '<div class="at-rot-detail" aria-live="polite"><strong>P' +
-        open.rotation +
-        '</strong> · ' +
-        esc(
-          t('attackShare.rotationDetail', {
-            n: open.attempts,
-            d: open.team,
-            k: open.kills,
-            e: open.errors,
-            b: open.blocked,
-            p: open.inPlay,
-            share: A.pctText(open.share),
-            eff: A.pctText(open.efficiency, true),
-          })
-        ) +
-        '</div>';
+        esc(t('attackShare.tapRotation')) +
+        '</span></p>' +
+        radar(m.byRotation, selected, live) +
+        rotationDetail(m.byRotation[selected - 1], live);
     if (m.unknownRotation)
       h += '<p class="at-small-note">' + esc(t('attackShare.unknownRotation', { n: m.unknownRotation.team })) + '</p>';
-    return h + bandLegend(p) + '<p class="at-small-note">' + esc(t('attackShare.tapRotation')) + '</p></section>';
+    return h + '</section>';
   }
   function splitRow(label, x) {
     var A = window.VolleyAttackShare;
@@ -497,7 +590,7 @@
             '</p>'
           : '') +
         '<div class="at-main">' +
-        rotationTable(m, p) +
+        rotationRadar(m) +
         splitTable(t('attackShare.phaseTitle'), [
           splitRow(t('attackShare.phaseSideOut'), m.byPhase.sideOut),
           splitRow(t('attackShare.phaseTransition'), m.byPhase.transition),
@@ -636,12 +729,21 @@
     }
     var rot = event.target.closest('[data-sheet-rot]');
     if (rot) {
-      var n = +rot.dataset.sheetRot;
-      C.sheetRotation = C.sheetRotation === n ? null : n;
-      render();
-      var row = content.querySelector('[data-sheet-rot="' + n + '"]');
-      if (row) row.focus();
+      selectRotation(+rot.getAttribute('data-sheet-rot'));
     }
+  });
+  function selectRotation(n) {
+    C.sheetRotation = n;
+    render();
+    var axis = content.querySelector('.at-axis[data-sheet-rot="' + n + '"]');
+    if (axis) axis.focus({ preventScroll: true });
+  }
+  content.addEventListener('keydown', function (event) {
+    if (C.view !== 'player-focus' || (event.key !== 'Enter' && event.key !== ' ')) return;
+    var axis = event.target.closest && event.target.closest('.at-axis');
+    if (!axis) return;
+    event.preventDefault();
+    selectRotation(+axis.getAttribute('data-sheet-rot'));
   });
   content.addEventListener('input', function (event) {
     if (C.view === 'player-focus' && event.target.matches && event.target.matches('[data-sheet-scrub]'))
