@@ -566,7 +566,7 @@ path.sg-end {
   border-radius: 3px;
 }
 .at-radar-legend i.eff {
-  background: var(--coach-green);
+  background: color-mix(in srgb, var(--coach-text) 70%, transparent);
 }
 .at-radar-legend i.share {
   background: var(--role-opp);
@@ -574,7 +574,7 @@ path.sg-end {
 .at-radar {
   display: block;
   width: 100%;
-  max-width: 560px;
+  max-width: 470px;
   height: auto;
   margin: 6px auto 0;
   background: none;
@@ -602,13 +602,14 @@ path.sg-end {
   stroke: color-mix(in srgb, var(--coach-line) 45%, transparent);
 }
 .at-spoke.sel {
-  stroke: var(--coach-text);
-  stroke-width: 3;
+  stroke: var(--role-opp);
+  stroke-width: 2;
 }
 .at-shape {
-  fill: color-mix(in srgb, var(--coach-green) 22%, transparent);
-  stroke: var(--coach-green);
-  stroke-width: 2.5;
+  fill: color-mix(in srgb, var(--coach-text) 9%, transparent);
+  stroke: color-mix(in srgb, var(--coach-text) 70%, transparent);
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
 .at-dot {
   --tone: var(--coach-muted);

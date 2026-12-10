@@ -314,7 +314,7 @@
   // « Impact par rotation » (-161, -168; product owner, 2026-12-10, variant C): a radar of six axes, P1 at the top and
   // clockwise. The polygon is the net efficiency, from −100 % at the centre to +100 %, with the ring 0 dashed; the end
   // of each axis shows its value and the share of the attacks as a bar. A tap on an axis fills the table below.
-  var RADAR = { cx: 320, cy: 270, r: 160 };
+  var RADAR = { cx: 320, cy: 222, r: 132 };
   function point(i, radius) {
     var a = ((-90 + i * 60) * Math.PI) / 180;
     return [+(RADAR.cx + radius * Math.cos(a)).toFixed(1), +(RADAR.cy + radius * Math.sin(a)).toFixed(1)];
@@ -339,7 +339,7 @@
   }
   function radarAxis(x, i, selected, live) {
     var A = window.VolleyAttackShare,
-      at = point(i, RADAR.r + 66),
+      at = point(i, RADAR.r + 60),
       left = at[0] - 50,
       share = x.share == null ? '–' : A.pctText(x.share),
       eff = x.efficiency == null ? '–' : A.pctText(x.efficiency, true);
@@ -358,31 +358,31 @@
           (x.small ? ' · ' + t('attackShare.smallSample') : '')
       ) +
       '"><rect class="at-axis-box" x="' +
-      (at[0] - 64) +
+      (at[0] - 56) +
       '" y="' +
-      (at[1] - 41) +
-      '" width="128" height="86" rx="10"/>' +
-      svgText(at[0], at[1] - 21, 'at-axis-name', 'P' + x.rotation + (live ? ' · LIVE' : '')) +
-      svgText(at[0], at[1] + 3, 'at-axis-eff ' + toneOf(x), eff) +
+      (at[1] - 30) +
+      '" width="112" height="62" rx="10"/>' +
+      svgText(at[0], at[1] - 14, 'at-axis-name', 'P' + x.rotation + (live ? ' · LIVE' : '')) +
+      svgText(at[0], at[1] + 7, 'at-axis-eff ' + toneOf(x), eff) +
       '<rect class="at-axis-track" x="' +
-      left +
+      (at[0] - 50) +
       '" y="' +
-      (at[1] + 12) +
-      '" width="100" height="9" rx="4"/><rect class="at-axis-fill" x="' +
-      left +
+      (at[1] + 17) +
+      '" width="36" height="8" rx="4"/><rect class="at-axis-fill" x="' +
+      (at[0] - 50) +
       '" y="' +
-      (at[1] + 12) +
+      (at[1] + 17) +
       '" width="' +
-      (x.share == null ? 0 : (x.share * 100).toFixed(1)) +
-      '" height="9" rx="4"/>' +
-      svgText(at[0], at[1] + 38, 'at-axis-share', t('attackShare.axisShare', { p: share })) +
+      (x.share == null ? 0 : (x.share * 36).toFixed(1)) +
+      '" height="8" rx="4"/>' +
+      svgText(at[0] + 20, at[1] + 26, 'at-axis-share', t('attackShare.axisShare', { p: share })) +
       '</g>'
     );
   }
   function radar(rows, selected, live) {
     var R = RADAR.r,
       h =
-        '<svg class="at-radar" viewBox="56 0 528 546" role="group" aria-label="' +
+        '<svg class="at-radar" viewBox="94 0 452 448" role="group" aria-label="' +
         esc(t('attackShare.byRotation')) +
         '">';
     [
@@ -424,11 +424,13 @@
       '<polygon class="at-shape" points="' +
       rows
         .map(function (x, i) {
-          return point(i, effRadius(x)).join(',');
+          return x.small || x.efficiency == null ? '' : point(i, effRadius(x)).join(',');
         })
+        .filter(Boolean)
         .join(' ') +
       '"/>';
     rows.forEach(function (x, i) {
+      if (x.efficiency == null) return;
       var at = point(i, effRadius(x));
       h +=
         '<circle class="at-dot ' +

@@ -258,9 +258,11 @@ def test_attack_tab_values_rotations_and_panels(browser):
     axes = panel.locator(".at-axis")
     assert [axes.nth(i).locator(".at-axis-name").text_content()[:2] for i in range(6)] == ["P1", "P2", "P3", "P4", "P5", "P6"]
     tones = panel.locator(".at-dot").evaluate_all("x => x.map(e => e.classList[1])")
-    assert tones == [
-        "muted" if x["small"] or x["efficiency"] is None else "neg" if x["efficiency"] < 0 else "pos" for x in rows
-    ], tones
+    # A rotation without an attempt has no point and is not part of the shape: it is not 0 %.
+    played = [x for x in rows if x["efficiency"] is not None]
+    assert tones == ["muted" if x["small"] else "neg" if x["efficiency"] < 0 else "pos" for x in played], tones
+    # Under 3 attempts the grey point stays, but it does not pull the shape.
+    assert len(panel.locator(".at-shape").get_attribute("points").split()) == len([x for x in played if not x["small"]])
     assert panel.locator(".at-ring.zero").count() == 1
     assert axes.nth(0).locator(".at-axis-share").text_content() == "share 38 %"
     assert axes.nth(0).locator(".at-axis-eff").text_content() == "+100 %"
