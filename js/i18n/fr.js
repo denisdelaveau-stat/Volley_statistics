@@ -940,6 +940,12 @@ window.VolleyI18nMessages.fr = {
   'spectator.faultExplanation': 'Un delta positif indique davantage de fautes HOME.',
   'spectator.noRally': 'Aucun rallye disponible',
   'spectator.noRallyHint': 'Les axes restent disponibles sans point de données fabriqué.',
+  'ranking.tab': 'Classement',
+  'ranking.attempts': '{n} att.',
+  'ranking.efficiency': 'eff. {v}',
+  'ranking.byEfficiency': 'Efficacité',
+  'ranking.note':
+    'Highlight : points marqués. Lowlight : erreurs. Delta : points − erreurs. « Efficacité » classe les attaques par (points − erreurs) / tentatives ; moins de 3 tentatives en fin de liste, en grisé. Un appui sur une ligne ouvre la fiche.',
   'spectator.rankingSource': 'Classement calculé uniquement depuis le JSON officiel chargé.',
   'spectator.archiveUnavailable': 'Archive indisponible',
   'spectator.backToMain': 'Retour à la page principale',

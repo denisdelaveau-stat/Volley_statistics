@@ -8,11 +8,12 @@
   var t = window.VolleyI18n.t;
   var C = P.C,
     esc = P.esc;
-  var TABS = ['overview', 'live-court', 'rotations', 'roster', 'matrix', 'set-summary'];
+  var TABS = ['overview', 'live-court', 'rotations', 'roster', 'ranking', 'matrix', 'set-summary'];
   var LABELS = {
     overview: 'coach.overviewTitle',
     rotations: 'coach.pageRotations',
     roster: 'coach.roster.title',
+    ranking: 'ranking.tab',
     matrix: 'matrix.title',
     'set-summary': 'summary.tab',
   };
@@ -68,7 +69,7 @@
   function renderBrand() {
     P.screen.classList.toggle(
       'coach-page-compact',
-      ['home', 'overview', 'rotations', 'roster', 'duel', 'analysis', 'matrix'].indexOf(C.view) >= 0
+      ['home', 'overview', 'rotations', 'roster', 'ranking', 'duel', 'analysis', 'matrix'].indexOf(C.view) >= 0
     );
   }
   function renderNav() {

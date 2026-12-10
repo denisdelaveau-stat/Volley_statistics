@@ -1,6 +1,6 @@
 /* Volley Live Capture v1.28.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-live-capture-v1.28.0-b341';
+var CACHE = 'volley-live-capture-v1.28.0-b342';
 var ASSETS = [
   './',
   'index.html',
@@ -12,6 +12,7 @@ var ASSETS = [
   'images/coach-home/night/rotations.jpg',
   'images/coach-home/night/roster.jpg',
   'images/coach-home/night/matrix.jpg',
+  'images/coach-home/night/ranking.jpg',
   'images/coach-home/night/set-summary.jpg',
   'images/coach-home/carbon/overview.jpg',
   'images/coach-home/carbon/insights.jpg',
@@ -19,6 +20,7 @@ var ASSETS = [
   'images/coach-home/carbon/rotations.jpg',
   'images/coach-home/carbon/roster.jpg',
   'images/coach-home/carbon/matrix.jpg',
+  'images/coach-home/carbon/ranking.jpg',
   'images/coach-home/carbon/set-summary.jpg',
   'images/coach-home/light/overview.jpg',
   'images/coach-home/light/insights.jpg',
@@ -26,6 +28,7 @@ var ASSETS = [
   'images/coach-home/light/rotations.jpg',
   'images/coach-home/light/roster.jpg',
   'images/coach-home/light/matrix.jpg',
+  'images/coach-home/light/ranking.jpg',
   'images/coach-home/light/set-summary.jpg',
   'images/coach-home/intense/overview.jpg',
   'images/coach-home/intense/insights.jpg',
@@ -33,6 +36,7 @@ var ASSETS = [
   'images/coach-home/intense/rotations.jpg',
   'images/coach-home/intense/roster.jpg',
   'images/coach-home/intense/matrix.jpg',
+  'images/coach-home/intense/ranking.jpg',
   'images/coach-home/intense/set-summary.jpg',
   'runtime-input.css',
   'runtime-input.js',
@@ -116,6 +120,9 @@ var ASSETS = [
   'js/spectator-core.js',
   'js/spectator-live-score.js',
   'js/spectator-ranking.js',
+  'js/shared-ranking.js',
+  'js/coach-ranking.js',
+  'css/ranking.css',
   'js/spectator-timeline.js',
   'js/spectator-graph.js',
   'js/spectator-effects.js',

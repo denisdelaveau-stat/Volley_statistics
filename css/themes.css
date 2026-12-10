@@ -819,6 +819,16 @@ html[data-theme] #teamsScreen .tm-new-card .tm-action-icon {
   color: var(--th-accent-ink);
 }
 
+/* Coach View « Roster Ranking » (css/ranking.css): the colour tokens of the shared ranking cards. */
+html[data-theme] .coach-ranking {
+  --sp-panel: var(--th-surface);
+  --sp-surface: var(--th-surface-2);
+  --sp-surface-2: var(--th-surface-3);
+  --sp-line: var(--th-line-strong);
+  --sp-text: var(--th-text);
+  --sp-muted: var(--th-muted);
+}
+
 /* ------------------------------------------------------------------ Vue spectateur (spectator.html, spectator.css)
    spectator.css writes its colours as var(--sp-<role>, <Nuit colour>): Nuit needs no token. HOME green and AWAY red
    keep their colours; on the light themes their text variants are darkened to stay readable. */

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests/support"))
 from capture_v1 import capture_v1  # noqa: E402
 OUT = ROOT / "images" / "coach-home"
-PAGES = ["overview", "insights", "live-court", "rotations", "roster", "matrix", "set-summary"]
+PAGES = ["overview", "insights", "live-court", "rotations", "roster", "ranking", "matrix", "set-summary"]
 THEMES = ["night", "carbon", "light", "intense"]  # js/shared-theme.js
 WIDTH = 560
 
