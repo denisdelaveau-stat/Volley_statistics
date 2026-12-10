@@ -348,7 +348,13 @@
         })
         .join('') +
       '</div><p>' +
-      esc(phase ? t(phase === 'receive' ? 'coach.live.phaseReceiving' : 'coach.live.phaseAttacking') : '') +
+      esc(
+        phase === 'over'
+          ? t('coach.live.matchOver')
+          : phase
+            ? t(phase === 'receive' ? 'coach.live.phaseReceiving' : 'coach.live.phaseAttacking')
+            : ''
+      ) +
       '</p></article>'
     );
   }

@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `DOM-THRESHOLDS` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-01 |
+| Last review | 2026-12-10 |
 | Source of truth | `coach-live-config.js` (`performanceThresholds`), `js/coach-live.js` (`performance`, `receptionGrade`, `setsPlayed`, `gradeValue`, `sampleOf`) |
 | Related specs | DOM-STATS (indicators), UI-COACH-LIVE (PLAYER FOCUS display), DOM-LIBERO, DOM-ROTATION (players on court) |
 
@@ -41,7 +41,7 @@ whether a player meets the benchmark of his position.
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `DOM-THRESHOLDS-01` | Attack efficiency = (✓ − ✕) / (✓ + O + ✕) × 100, on the attacks of the player in the current set. | NAIA attack percentage |
-| `DOM-THRESHOLDS-02` | Blocks per set = block points / sets played, over the whole match. The capture does not tell solo from assist blocks: each block point counts 1. | NAIA blocks per set |
+| `DOM-THRESHOLDS-02` | Blocks per set = block points of the player / sets he played, over the period of the screen (set, match or last 10 rallies). The capture does not tell solo from assist blocks: each block point counts 1. | NAIA blocks per set |
 | `DOM-THRESHOLDS-03` | Perfect reception % = receptions graded 3 / receptions × 100. Grade: the recorded 0–3 grade when present, else ✓ = 3 (in system), O = 2 (playable, average reception), ✕ = 0. Positive reception % = grades 3 and 2 / receptions; reception error % = grade 0 / receptions. | VolleyLive coaching benchmark |
 | `DOM-THRESHOLDS-04` | Controlled defence % = ✓ / (✓ + O + ✕) × 100: a point (✓) is a good defence, a « continue » (O) a dig of poor quality, not controlled. | VolleyLive coaching benchmark, coach decision |
 
@@ -54,12 +54,13 @@ whether a player meets the benchmark of his position.
 | `DOM-THRESHOLDS-07` | Perfect reception: L 55 / 40, OH 50 / 35, OPP 45 / 30, S 45 / 30; MB not applicable unless he records receptions, then 45 / 30. | NAIA MEN — DEFAULT |
 | `DOM-THRESHOLDS-08` | Controlled defence: L 60 / 45, OH 50 / 35, S 50 / 35, OPP 45 / 30, MB 40 / 25. | NAIA MEN — DEFAULT |
 | `DOM-THRESHOLDS-09` | Reception error override: above 10 % errors the reception colour goes one step down (green → orange, orange → red); above 5 % and up to 10 % the colour is kept with a warning. | NAIA MEN — DEFAULT |
+| `DOM-THRESHOLDS-14` | Serve: (aces − serve errors) / serves × 100; S, OH, MB, OPP 5 / −10; L not applicable. Sample rule of `-10`. | Proposal of 2026-12-10, to validate with the coach |
 
 ### 4.3 Sample and applicability
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `DOM-THRESHOLDS-10` | Attack, reception, defence: 0–4 actions grey (« données insuffisantes »), 5–9 coloured with « échantillon faible », 10 or more standard. Block: 0–1 set grey, 2 sets coloured with « échantillon faible », 3 or more standard. | Live sample rule |
+| `DOM-THRESHOLDS-10` | Attack, reception, defence, serve: 0–4 actions grey (« données insuffisantes »), 5–9 coloured with « échantillon faible », 10 or more standard. Block: 0–1 set grey, 2 sets coloured with « échantillon faible », 3 or more standard. | Live sample rule |
 | `DOM-THRESHOLDS-11` | A skill not evaluated for the position shows « N/A » in grey, never red; raw counts stay visible. The absence of a positive action never counts as a negative one. | Coaching rule |
 | `DOM-THRESHOLDS-12` | Thresholds are configurable in `coach-live-config.js` `performanceThresholds` (preset name, sample limits, one rule per skill and position); a rule is `[green from, orange from]` or `null` for not applicable. | Configurable preset |
 | `DOM-THRESHOLDS-13` | The secondary block efficiency (✓ − ✕) / total, shown as the curve of the block panel, is green from 20 %, orange from 10 %, red below, grey below 5 block actions. | VolleyLive coaching benchmark |
@@ -96,6 +97,7 @@ position and the green / red limits. Texts: `coach.live.perf*`, `coach.live.coun
 | Requirement | Verified by |
 |---|---|
 | `DOM-THRESHOLDS-01` to `-13` | `tests/coach/test_live_court.py::test_naia_men_thresholds_by_position` (worked examples: OH attack 20 % orange, libero reception 56 % green with warning, setter defence 54.5 % green, MB 1.00 blocks per set green with low sample) |
+| `DOM-THRESHOLDS-14` | `tests/coach/test_player_sheet.py::test_distribution_reception_and_service_are_graphs_of_the_player_model` (graph); limits: manual, `coach-live-config.js` |
 | `DOM-THRESHOLDS-10`, `-11`, `-13` (display) | `tests/coach/test_live_court.py::test_player_focus_panels_show_value_colour_counts_curve_and_trend`, `tests/coach/test_coach_consistency.py::test_player_focus_colours_values_by_status_not_by_skill` |
 
 ## 10. History
@@ -103,3 +105,4 @@ position and the green / red limits. Texts: `coach.live.perf*`, `coach.live.coun
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-01 | First version: preset « NAIA MEN — DEFAULT » (change request REQ6, `docs/archive/change-requests/VolleyLive_Change_Requests_REQ3-REQ6.md`), from the coach's documents on NAIA men's thresholds (position-specific, reception, block). |
+| 1.1 | 2026-12-10 | Serve rule (`-14`); blocks per set follow the period (`-02`). |

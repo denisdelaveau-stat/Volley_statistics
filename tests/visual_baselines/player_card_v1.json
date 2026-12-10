@@ -201,6 +201,12 @@
     "rgba(0, 0, 0, 0)",
     "rgb(245, 249, 255)",
     "0px"
+   ],
+   [
+    "rgb(245, 249, 255)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(245, 249, 255)",
+    "0px"
    ]
   ],
   "court": [
@@ -226,7 +232,7 @@
     "rgb(99, 201, 133)"
    ],
    [
-    "live-player-card pc-card pc-card-compact status-good",
+    "live-player-card pc-card pc-card-compact status-difficulty",
     230,
     169,
     "rgb(255, 255, 255)",
@@ -450,6 +456,12 @@
     "rgba(0, 0, 0, 0)",
     "rgb(242, 243, 245)",
     "0px"
+   ],
+   [
+    "rgb(242, 243, 245)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(242, 243, 245)",
+    "0px"
    ]
   ],
   "court": [
@@ -475,7 +487,7 @@
     "rgb(88, 178, 123)"
    ],
    [
-    "live-player-card pc-card pc-card-compact status-good",
+    "live-player-card pc-card pc-card-compact status-difficulty",
     230,
     169,
     "rgb(242, 243, 245)",
@@ -699,6 +711,12 @@
     "rgba(0, 0, 0, 0)",
     "rgb(18, 21, 25)",
     "0px"
+   ],
+   [
+    "rgb(18, 21, 25)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(18, 21, 25)",
+    "0px"
    ]
   ],
   "court": [
@@ -724,7 +742,7 @@
     "rgb(47, 158, 91)"
    ],
    [
-    "live-player-card pc-card pc-card-compact status-good",
+    "live-player-card pc-card pc-card-compact status-difficulty",
     230,
     169,
     "rgb(18, 21, 25)",
@@ -948,6 +966,12 @@
     "rgba(0, 0, 0, 0)",
     "rgb(0, 0, 0)",
     "0px"
+   ],
+   [
+    "rgb(0, 0, 0)",
+    "rgba(0, 0, 0, 0)",
+    "rgb(0, 0, 0)",
+    "0px"
    ]
   ],
   "court": [
@@ -973,7 +997,7 @@
     "rgb(0, 107, 45)"
    ],
    [
-    "live-player-card pc-card pc-card-compact status-good",
+    "live-player-card pc-card pc-card-compact status-difficulty",
     230,
     169,
     "rgb(0, 0, 0)",

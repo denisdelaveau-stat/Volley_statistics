@@ -255,6 +255,75 @@
     return { rallies: rallies, events: events };
   }
 
+  // ------------------------------------------------------------------ « Distribution », « Réception », « Service »
+  function rotationOf(r) {
+    return +String(r.rotation || '').replace(/\D/g, '') || null;
+  }
+  // The attack that follows each set of the player, by the first ball of the possession: perfect reception (✓), other
+  // reception, or transition (dig, free ball).
+  function setFlow(rallies, number) {
+    var groups = ['good', 'hard', 'transition'].map(function (id) {
+        return { id: id, total: 0, kills: 0, errors: 0, byPlayer: {} };
+      }),
+      totals = {};
+    rallies.forEach(function (r) {
+      var list = r.actions || [],
+        first = null;
+      list.forEach(function (e, i) {
+        if (!own(e)) return;
+        if (e.action === 'reception' || e.action === 'defense' || e.action === 'freeball') first = e;
+        if (e.action !== 'set' || !same(e.player, number)) return;
+        var attack = null;
+        for (var j = i + 1; j < list.length && !attack; j++)
+          if (own(list[j]) && list[j].action === 'attack') attack = list[j];
+        if (!attack) return;
+        var g = groups[first && first.action === 'reception' ? (outcome(first) === 'positive' ? 0 : 1) : 2],
+          who = String(attack.player);
+        g.total++;
+        g.byPlayer[who] = (g.byPlayer[who] || 0) + 1;
+        totals[who] = (totals[who] || 0) + 1;
+        if (outcome(attack) === 'positive') g.kills++;
+        else if (outcome(attack) === 'negative') g.errors++;
+      });
+    });
+    return {
+      players: Object.keys(totals).sort(function (a, b) {
+        return totals[b] - totals[a] || a - b;
+      }),
+      totals: totals,
+      groups: groups,
+    };
+  }
+  // Counts (n, ✓, ✕) of one skill of the player, by a key of the rally.
+  function tallyBy(rallies, number, action, keys, keyOf) {
+    var out = keys.map(function (k) {
+      return { key: k, n: 0, ok: 0, x: 0 };
+    });
+    rallies.forEach(function (r) {
+      var row = out[keys.indexOf(keyOf(r))];
+      if (!row) return;
+      (r.actions || []).forEach(function (e) {
+        if (!own(e) || e.action !== action || !same(e.player, number)) return;
+        row.n++;
+        if (outcome(e) === 'positive') row.ok++;
+        else if (outcome(e) === 'negative') row.x++;
+      });
+    });
+    return out;
+  }
+  function receptionByRotation(rallies, number) {
+    return tallyBy(rallies, number, 'reception', [1, 2, 3, 4, 5, 6], rotationOf);
+  }
+  function serviceBySet(rallies, number) {
+    var sets = [];
+    rallies.forEach(function (r) {
+      if (sets.indexOf(r.set) < 0) sets.push(r.set);
+    });
+    return tallyBy(rallies, number, 'service', sets, function (r) {
+      return r.set;
+    });
+  }
+
   // ------------------------------------------------------------------ identity
   function identity(source, number) {
     var p = playerOf(source, number),
@@ -460,10 +529,11 @@
     if (skill === 'reception' && !rule && key === 'mb' && n) rule = (T.reception || {}).mbWhenReceiving || null;
     return rule;
   }
-  // Sets the player was on court in over the whole match (line-up of a rally with the libero, or an action in it).
-  function setsPlayed(source, number) {
+  // Sets the player was on court in over the rallies of the period (line-up of a rally with the libero, or an action
+  // in it).
+  function setsPlayed(source, number, rallies) {
     var sets = {};
-    allRallies(source).forEach(function (r) {
+    (rallies || allRallies(source)).forEach(function (r) {
       if (sets[r.set]) return;
       if (
         onCourtIn(source, r, number) ||
@@ -477,7 +547,7 @@
   }
 
   // Performance of one skill against the NAIA rule of the position (DOM-THRESHOLDS): value, status, sample.
-  function performance(source, skill, key, events, number) {
+  function performance(source, skill, key, events, number, rallies) {
     var T = thresholds(),
       n = events.length,
       c = counts(skill, events),
@@ -491,9 +561,10 @@
         warning: false,
       };
     if (skill === 'block') {
-      var played = setsPlayed(source, number),
-        blocks = count(allEvents(source), function (e) {
-          return same(e.player, number) && e.action === 'block' && outcome(e) === 'positive';
+      // The block follows the period like every other indicator: the blocks and the sets of the period only.
+      var played = setsPlayed(source, number, rallies),
+        blocks = count(events, function (e) {
+          return outcome(e) === 'positive';
         });
       out.blocks = blocks;
       out.sets = played;
@@ -645,7 +716,7 @@
         metricId
       ) >= 0
     ) {
-      var perf = performance(source, skill, key, events, number);
+      var perf = performance(source, skill, key, events, number, ctx.rallies);
       out.value = perf.value;
       out.status = perf.status;
       out.sample = perf.sample;
@@ -804,6 +875,30 @@
       errorStreak: errorStreak,
       alert: alert,
     };
+  }
+
+  // One judgement of a player (product owner, 2026-12-10): when the main indicator has a rule of DOM-THRESHOLDS, the
+  // card takes the status of its tile; a streak of 3 errors, named on the card, still reads « difficulty ». Without a
+  // rule (setting), the status of form above is kept.
+  function harmonized(st, main) {
+    if (!main || !main.rule || ['good', 'watch', 'difficulty'].indexOf(main.status) < 0) return st;
+    var streak = st.alert && st.alert.code === 'errorStreak',
+      status = streak ? 'difficulty' : main.status,
+      alert = st.alert;
+    if (status === 'good' && alert && (alert.code === 'attackEff' || alert.code === 'receptionUnstable')) alert = null;
+    if (!alert && status !== 'good')
+      alert =
+        st.mainMetric === 'attackEfficiency'
+          ? { code: 'attackEff', eff: st.eff }
+          : st.mainMetric === 'receptionQuality'
+            ? { code: 'receptionUnstable' }
+            : null;
+    return Object.assign({}, st, {
+      status: status,
+      shownStatus: status === 'good' && st.shownStatus === 'neutral' ? 'neutral' : status,
+      alert: alert,
+      causeMetric: status === 'good' ? null : st.causeMetric || st.mainMetric,
+    });
   }
 
   // ------------------------------------------------------------------ rallies, sets, substitutions, attack share
@@ -1201,6 +1296,7 @@
     METRIC_ORDER.forEach(function (id) {
       metrics[id] = metricFigures(ctx, id);
     });
+    st = harmonized(st, metrics[st.mainMetric]);
     var attackList = [];
     part.rallies.forEach(function (r) {
       attacksOf(r.actions).forEach(function (a) {
@@ -1316,6 +1412,9 @@
         perPhase: shareModel ? shareModel.byPhase : null,
         attackShare: shareModel,
         // Zones inferred from the rotation (OH, OPP); the capture does not record the reception before an attack (O12).
+        setFlow: setFlow(part.rallies, number),
+        receptionRotation: receptionByRotation(part.rallies, number),
+        serviceSets: serviceBySet(part.rallies, number),
         zones: attackZones(source, part.rallies, number, role),
         pressure: attackPressure(source, part.rallies, number),
         reasons: reasons,

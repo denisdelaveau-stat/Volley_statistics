@@ -60,7 +60,7 @@
 }
 .at-split td.eff {
   font-weight: 900;
-  color: var(--coach-green);
+  color: var(--band, var(--coach-muted));
 }
 .at-split td.kill {
   font-weight: 900;
@@ -550,10 +550,12 @@ path.sg-end {
 
 /* « Impact par rotation » (-161, -168): radar of the net efficiency by rotation, player (plain) against the other
    attackers (dashed), colours on the attack limits of the position, band of the selected rotation below. */
-.at-rotations {
+.at-rotations,
+.at-phases {
   --others: #c9a6ff;
 }
-html[data-tone='light'] .at-rotations {
+html[data-tone='light'] .at-rotations,
+html[data-tone='light'] .at-phases {
   --others: #6b3fc4;
 }
 .at-radar-legend {
@@ -782,6 +784,92 @@ html[data-tone='light'] .band-watch {
   }
 }
 
+/* « Après réception / transition » (-169): two cards side by side. */
+.at-phases h3 {
+  margin: 0 0 10px;
+  font-size: 17px;
+}
+.at-phases > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.at-phase {
+  min-width: 0;
+  padding: 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--coach-text) 6%, transparent);
+}
+.at-phase h4 {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+  margin: 0;
+  font-size: 16px;
+}
+.at-phase h4 span {
+  color: var(--coach-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+.at-phase p {
+  margin: 0;
+}
+.at-phase-eff b {
+  display: block;
+  margin-top: 6px;
+  color: var(--band);
+  font-size: 40px;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.at-phase-eff small {
+  color: var(--coach-muted);
+  font-size: 13px;
+}
+.at-phase .at-phase-share {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  color: var(--role-opp);
+  font-weight: 800;
+}
+.at-phase-meter {
+  display: block;
+  height: 10px;
+  margin: 4px 0 0;
+  overflow: hidden;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--coach-text) 12%, transparent);
+}
+.at-phase-meter i {
+  display: block;
+  height: 100%;
+  background: var(--role-opp);
+}
+.at-phase-keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 8px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--coach-line) 45%, transparent);
+}
+.at-phase-keys .at-key {
+  padding: 0;
+  border: 0;
+}
+.at-phase-keys .at-key b {
+  font-size: 20px;
+}
+.at-key b.plus {
+  color: var(--coach-green);
+}
+.at-key b.minus {
+  color: var(--coach-red);
+}
+
 /* « Attaque par zone » (-153, product owner 2026-12-06): in each zone one bar of three segments, green points on the
    left, blue in play in the centre, red faults (errors and blocked) on the right, each as wide as its count; the bar
    fills the whole cell. */
@@ -889,4 +977,156 @@ html[data-tone='light'] .pc-zone-legend .fault {
 }
 .sheet-tab-match td.delta.minus {
   color: var(--cv-bad, #ff5a5a);
+}
+
+/* « Distribution », « Réception », « Service » (-170 to -172). */
+.sx-distribution h3,
+.sx-reception h3,
+.sx-service h3 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
+.sx-c0 {
+  --sx: #4aa3ff;
+}
+.sx-c1 {
+  --sx: #19edba;
+}
+.sx-c2 {
+  --sx: #ffc433;
+}
+.sx-c3 {
+  --sx: #c9a6ff;
+}
+.sx-c4 {
+  --sx: #ff9f43;
+}
+.sx-c5 {
+  --sx: #a8c5e5;
+}
+.at-radar-legend i[class^='sx-c'] {
+  background: var(--sx);
+}
+.sx-group p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 10px;
+  margin: 12px 0 4px;
+}
+.sx-group p span {
+  color: var(--coach-muted);
+  font-size: 13px;
+}
+.sx-group p .sx-value {
+  margin-left: 8px;
+  color: var(--band);
+  font-size: 17px;
+}
+.sx-stack {
+  display: flex;
+  gap: 2px;
+  height: 34px;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.sx-stack span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--sx);
+  color: #031a33;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.sx-cols {
+  display: grid;
+  grid-template-columns: repeat(var(--sx-cols), minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+  text-align: center;
+}
+.sx-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 6px 2px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--coach-text) 5%, transparent);
+}
+.sx-col small {
+  color: var(--coach-muted);
+  font-size: 13px;
+}
+.sx-plot {
+  position: relative;
+  align-self: stretch;
+  height: 120px;
+  margin: 26px 0 6px;
+  border-bottom: 2px solid var(--coach-muted);
+}
+.sx-plot.up {
+  height: 80px;
+  margin-bottom: 0;
+}
+.sx-plot.down {
+  height: 60px;
+  margin: 0 0 26px;
+  border-top: 0;
+  border-bottom: 0;
+}
+.sx-bar {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(46px, 60%);
+  transform: translateX(-50%);
+  border-radius: 5px 5px 0 0;
+  background: var(--band);
+}
+.sx-plot.down .sx-bar {
+  top: 0;
+  bottom: auto;
+  border-radius: 0 0 5px 5px;
+}
+.sx-bar.ace {
+  background: var(--coach-green);
+}
+.sx-bar.fault {
+  background: var(--coach-red);
+}
+.sx-value {
+  white-space: nowrap;
+}
+.sx-plot .sx-value {
+  position: absolute;
+  right: 0;
+  left: 0;
+  padding: 2px 0;
+  color: var(--band);
+  font-size: 17px;
+}
+.sx-plot .sx-value.ace {
+  color: var(--coach-green);
+  font-size: 15px;
+}
+.sx-plot .sx-value.fault {
+  color: var(--coach-red);
+  font-size: 15px;
+}
+.sx-net {
+  color: var(--band);
+  font-size: 19px;
+}
+.sx-minus {
+  color: var(--coach-red);
+  font-weight: 800;
+}
+.sx-zero {
+  color: var(--coach-muted);
+  font-weight: 800;
 }

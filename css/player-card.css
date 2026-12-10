@@ -297,8 +297,6 @@ button.pc-chip:focus-visible {
   font-size: 15px;
   font-weight: 850;
   letter-spacing: 0.06em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .pc-tile-k2 h3 {
   font-size: 13px;
@@ -307,10 +305,12 @@ button.pc-chip:focus-visible {
   color: var(--skill-color, var(--live-muted, #9cc2dd));
   font-size: 18px;
 }
+/* No cut text in a tile (product owner, 2026-12-10): a status that does not fit goes to the next line. */
 .pc-headline {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 2px 10px;
   min-width: 0;
 }
 .pc-value {
@@ -358,12 +358,9 @@ button.pc-chip:focus-visible {
   visibility: hidden;
 }
 .pc-status {
-  min-width: 0;
-  overflow: hidden;
   color: var(--status);
   font-size: 15px;
   font-weight: 850;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .pc-tile.status-neutral .pc-status {
@@ -383,9 +380,6 @@ button.pc-chip:focus-visible {
 }
 .pc-counts > span {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 /* Low sample: a red circled « ! » on the counts line, the same line height with or without it (-122, -123). */
 .pc-low-sample {

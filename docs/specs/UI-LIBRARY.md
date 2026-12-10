@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-LIBRARY` |
 | Status | Current |
-| Version | 1.6 |
+| Version | 1.7 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-09 |
+| Last review | 2026-12-10 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchLibrary`), `match-hub.css`, `index.html` (`#matchLibraryScreen`, `#matchInfoDialog`, `#matchHubDuplicate`) |
 | Related specs | UI-HOME (entries), UI-COACH, UI-SPECTATOR, UI-REPORTS, UI-HUB (saved matches), SYS-JSON, SYS-SEC, SYS-DATA |
 
@@ -63,7 +63,7 @@ Reports. It is also the only place where a match JSON is imported. It never modi
 | `UI-LIBRARY-16` | **Spectator mode** (role SPECTATOR, card « VOIR MATCHS », UI-HOME-17): the library offers the Spectator view only, as the main action of the bar (the buttons « Vue coach » and « Rapports » are hidden), and its back button reads « ‹ ACCUEIL » and returns to the home; opened from « ANALYSE & CONSULTATION » it keeps the three views and returns to it. | Product (2026-12-08) |
 | `UI-LIBRARY-17` | In the Nuit theme the library takes the cyan accent of the Coach View (active filter, primary buttons, selected row, logo, borders) instead of its former violet; the other themes keep their own accent (SYS-DESIGN-09). The button « Vue coach » carries a volleyball court icon (rectangle, net with its posts, the two attack lines). | Product (2026-12-08) |
 | `UI-LIBRARY-18` | **Modes of « ANALYSE & CONSULTATION »** (UI-HOME-03): the card « BIBLIOTHÈQUE DE MATCHS » offers the three actions « Vue coach », « Spectateur » and « Rapports »; « VUE COACH » offers « Vue coach » only; « VUE SPECTATEUR » « Spectateur » only; « RAPPORTS DE MATCH » « Rapports » only, as a full-width button of the action bar. The list, the filters and the back button « ‹ ANALYSE » are the same in every mode. | Product (2026-12-08) |
-| `UI-LIBRARY-19` | **Demonstration match**: the match « Atlantique V3 » (`statistics/data/match_demo_v3.json`, served with the application and kept by the offline cache) is a match of the library like any other: listed, read only, selectable, openable in the Coach View, the Spectator view and the Reports. When the library opens it is added if absent, replaced when its stored content differs from the file (so a new version of the demonstration is always the one loaded), and the rows of the former copies (`match_record_reference.json`, `match_demo_v2.json`) are removed; it is never added twice. When the file cannot be read (offline without cache) nothing is changed and no message is shown. | UI-LIBRARY-03, UI-TEST-MODE |
+| `UI-LIBRARY-19` | **Demonstration match**: the match « Atlantique V4 » (`statistics/data/match_demo_v4.json`, served with the application and kept by the offline cache) is a match of the library like any other: listed, read only, selectable, openable in the Coach View, the Spectator view and the Reports. When the library opens it is added if absent, replaced when its stored content differs from the file (so a new version of the demonstration is always the one loaded), and the rows of the former copies (`match_record_reference.json`, `match_demo_v2.json`, `match_demo_v3.json`) are removed; it is never added twice. When the file cannot be read (offline without cache) nothing is changed and no message is shown. | UI-LIBRARY-03, UI-TEST-MODE |
 | `UI-LIBRARY-15` | Library events are dispatched as `volleylive:telemetry` browser events and never sent over the network. | SYS-DATA-01 |
 
 ## 5. States, errors and edge cases
@@ -117,3 +117,4 @@ Texts: `library.*` keys.
 | 1.4 | 2026-12-08 | The reference match is listed in the library like any other match (`-19`). |
 | 1.5 | 2026-12-09 | The library holds the demonstration match « Atlantique V3 » instead of the test reference; refreshed when its content changes (`-19`). |
 | 1.6 | 2026-12-09 | The demonstration match is « Atlantique V3 »; the copy of V2 is removed from the device (`-19`). |
+| 1.7 | 2026-12-10 | Demonstration match « Atlantique V4 » (controlled digs recorded, so that the defence is no longer 0 % for everyone); the copy of V3 is removed from the device (`-19`). |

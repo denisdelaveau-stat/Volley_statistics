@@ -41,6 +41,25 @@ def _fixture():
     return fixture
 
 
+def test_a_match_in_progress_marks_its_rotation_and_phase(browser):
+    """The rotation in progress is « LIVE » and the court says serving side while the match goes on; the « Per set »
+    efficiency of the attack takes the colour of the limits of the position."""
+    # The fixture is a finished 3-0 match: keep its first set only, a match still in progress.
+    raw = _fixture()
+    raw["match"]["status"] = raw["match"]["lifecycleStatus"] = "IN_PROGRESS"
+    for key in ("rallies", "events", "sets", "lineups"):
+        raw[key] = [x for x in raw[key] if x.get("setNumber", 1) == 1]
+    page, errors = _open(browser, raw)
+    page.locator('[data-live-player="12"]').click()
+    assert page.locator(".at-axis.live").count() == 1
+    assert page.locator(".focus-position-card p").inner_text() in ("Receiving", "Attacking")
+    page.locator(".sheet-tools button", has_text="MATCH").first.click()
+    for cell in page.locator(".at-split td.eff").all():
+        assert any(c.startswith("band-") for c in cell.get_attribute("class").split())
+    assert errors == []
+    page.close()
+
+
 def test_the_sheet_lists_the_indicators_of_the_position_in_one_list(browser):
     page, errors = _open(browser, _fixture())
     for number in page.locator("[data-live-player]").evaluate_all("x => x.map(e => e.dataset.livePlayer)"):
@@ -223,19 +242,56 @@ def _open_sheet(page, number, tab=None, scope=None):
     page.wait_for_timeout(120)
 
 
-def test_the_parts_are_open_in_one_page_in_the_order_attack_impact_match(browser):
-    """UI-PLAYER-CARD-61, -139: under the indicators, « Attaque » (OPP, OH, MB only), « Impact » and « Match » are
-    sections always open, one above the other in this order; there are no tab buttons."""
+def test_the_parts_are_open_in_one_page_in_the_order_of_the_position(browser):
+    """UI-PLAYER-CARD-61, -139: under the indicators, « Attaque » (OPP, OH, MB only),
+    « Distribution » (setter), « Réception » (libero, OH) and « Service » (all but the libero), then « Impact » and « Match » are sections always open,
+    one above the other in this order; there are no tab buttons."""
     page, errors = _open(browser, V1_REFERENCE)
     _open_sheet(page, 11)
     ids = lambda: page.locator(".sheet-tab-panel").evaluate_all("x => x.map(e => e.id)")
-    assert ids() == ["sheetPanel-attack", "sheetPanel-impact", "sheetPanel-match"]
+    assert ids() == ["sheetPanel-attack", "sheetPanel-reception", "sheetPanel-service", "sheetPanel-impact", "sheetPanel-match"]
     assert page.locator("[data-sheet-tab]").count() == 0
-    assert page.locator(".sheet-section-title").all_inner_texts() == ["Attack", "Impact", "Match"]
+    assert page.locator(".sheet-section-title").all_inner_texts() == ["Attack", "Reception", "Service", "Impact", "Match"]
     tops = page.locator(".sheet-tab-panel").evaluate_all("x => x.map(e => e.getBoundingClientRect().top)")
     assert tops == sorted(tops)
-    _open_sheet(page, 20)  # setter: no « Attaque »
-    assert ids() == ["sheetPanel-impact", "sheetPanel-match"]
+    _open_sheet(page, 4)  # setter: « Distribution » instead of « Attaque »
+    assert ids() == ["sheetPanel-setting", "sheetPanel-service", "sheetPanel-impact", "sheetPanel-match"]
+    assert errors == []
+    page.close()
+
+
+def test_distribution_reception_and_service_are_graphs_of_the_player_model(browser):
+    """UI-PLAYER-CARD-170 to -172: the setter's distribution by first ball (three bars that add up to the attacks),
+    reception in six rotation columns (OH, libero) and service by set (aces up, errors down, plural of the aces)."""
+    demo = json.loads((ROOT / "statistics/data/match_demo_v4.json").read_text(encoding="utf-8"))
+    page, errors = _open(browser, demo)
+
+    def show(number):
+        page.evaluate("window.VolleyCoach.open('live-court')")
+        page.locator(f'[data-live-player="{number}"]').click()
+        page.locator(".sheet-tools button", has_text="MATCH").first.click()
+        return page.locator(".sheet-tab-panel").evaluate_all("x => x.map(e => e.id.split('-')[1])")
+
+    assert show(7) == ["setting", "service", "impact", "match"]
+    groups = page.locator(".sx-distribution .sx-group")
+    assert groups.evaluate_all("x => x.map(e => e.dataset.group)") == ["good", "hard", "transition"]
+    for group in groups.all():
+        shares = group.locator(".sx-stack > *").evaluate_all("x => x.map(e => e.getBoundingClientRect().width)")
+        total = group.locator(".sx-stack").evaluate("e => e.getBoundingClientRect().width")
+        assert shares and abs(sum(shares) - total) < 20
+
+    assert show(1) == ["reception", "impact", "match"]
+    columns = page.locator(".sx-reception .sx-col")
+    assert columns.evaluate_all("x => x.map(e => e.dataset.rotation)") == ["1", "2", "3", "4", "5", "6"]
+
+    assert show(5) == ["attack", "service", "impact", "match"]
+    sets = page.locator(".sx-service .sx-col")
+    assert sets.evaluate_all("x => x.map(e => e.dataset.set)") == ["1", "2", "3", "4", "5"]
+    text = page.locator(".sx-service").inner_text()
+    assert "3 aces" in text and "0 aces" in text and not any(line == "3 ace" for line in text.splitlines())
+    for number in (7, 1, 5):
+        show(number)
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     assert errors == []
     page.close()
 
@@ -271,7 +327,9 @@ def test_attack_tab_values_rotations_and_panels(browser):
     assert axes.nth(0).locator(".at-axis-count").text_content() == "3 / 8 att."
     assert axes.nth(0).locator(".at-eff-value").text_content() == "+100 %"
     assert axes.nth(0).locator(".at-share-value").text_content() == "38 %"
-    assert panel.locator(".at-axis.live").count() == 1
+    # Three sets won: the match is over, no rotation is « in progress » (-61).
+    assert panel.locator(".at-axis.live").count() == 0
+    assert page.locator(".focus-position-card p").inner_text() == "Match over"
     assert panel.locator(".at-axis.small").count() >= 1
     page.locator('.at-axis[data-sheet-rot="2"]').click()
     assert page.locator('.at-axis[data-sheet-rot="2"].sel').count() == 1
@@ -284,9 +342,21 @@ def test_attack_tab_values_rotations_and_panels(browser):
     gap = 100 - round(rows[0]["othersEfficiency"] * 100)
     assert detail.locator(".at-key b.gap").inner_text().replace("−", "-").lstrip("+") == str(gap)
     assert "P1" in detail.locator(".at-reading").inner_text()
-    # « Après réception / transition » and « Par set » with the period MATCH.
-    assert page.locator("#sheetPanel-attack .at-split").count() == 2
-    assert "NET EFF." in page.locator("#sheetPanel-attack .at-split thead").first.inner_text()
+    # « Après réception / transition » (-169): two cards side by side; « Par set » keeps its table (period MATCH).
+    cards = page.locator("#sheetPanel-attack .at-phase")
+    assert cards.count() == 2
+    boxes = [cards.nth(i).bounding_box() for i in range(2)]
+    assert abs(boxes[0]["y"] - boxes[1]["y"]) < 1 and boxes[1]["x"] > boxes[0]["x"]
+    phases = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 9, {kind: 'match'}).attackShare.byPhase")
+    for i, key in enumerate(("sideOut", "transition")):
+        x = phases[key]
+        text = cards.nth(i).inner_text()
+        assert f"{x['attempts']} / {x['team']} att." in text, text
+        if x["efficiency"] is not None and x["othersEfficiency"] is not None:
+            gap = round(x["efficiency"] * 100) - round(x["othersEfficiency"] * 100)
+            assert cards.nth(i).locator(".at-key b.gap").inner_text().replace("−", "-").lstrip("+") == str(gap)
+    assert page.locator("#sheetPanel-attack .at-split").count() == 1
+    assert "NET EFF." in page.locator("#sheetPanel-attack .at-split thead").inner_text()
     # « Où il marque » (-153, -159, -160, product rule of 2026-12-05): zones inferred from the rotation for an OPP —
     # 4 → 4, 2 or 3 → 2, 5, 6 or 1 → 1; every attack of the period is in a zone; a drop-down list chooses the view:
     # where he scores (default), where he attacks in error, where he attacks without finishing the point.

@@ -133,13 +133,20 @@ def test_the_live_court_card_of_the_home_warns_when_a_player_on_court_is_in_the_
 def test_good_watch_difficulty_and_alert_strips(browser):
     page, errors = _open_with_raw(browser, _status_match())
     assert "status-good" in (page.locator('[data-live-player="3"]').get_attribute("class") or "")
-    assert "status-watch" in (page.locator('[data-live-player="5"]').get_attribute("class") or "")
+    # One judgement (2026-12-10): the card takes the status of the tile of its attack efficiency, from the limits of the
+    # position; #7 reads « difficulty » through its 3 errors in a row.
+    tile = page.evaluate(
+        "n => { const C = window.VolleyCoachParts.C; return window.VolleyPlayer.stats(C.data, n).metrics.attackEfficiency.status; }",
+        5,
+    )
+    assert tile in ("watch", "difficulty")
+    assert "status-" + tile in (page.locator('[data-live-player="5"]').get_attribute("class") or "")
     assert "status-difficulty" in (page.locator('[data-live-player="7"]').get_attribute("class") or "")
     # No alert text on the card (product owner, 2026-12-06): a problem colours the border (status) and the indicator
     # it is about — here the attack efficiency (EFF) of #5 in orange and of #7 (3 errors in a row) in red.
     assert page.locator(".live-alert-strip").count() == 0
     assert page.locator('[data-live-player="3"] .pc-cause').count() == 0
-    assert "tone-watch" in page.locator('[data-live-player="5"] .live-mini .pc-cause').get_attribute("class")
+    assert "tone-" + tile in page.locator('[data-live-player="5"] .live-mini .pc-cause').get_attribute("class")
     assert "tone-difficulty" in page.locator('[data-live-player="7"] .live-mini .pc-cause').get_attribute("class")
     # The role chip is before the number, and every card has the same size whatever its status.
     first = page.locator('[data-live-player="5"] .live-card-id > *').evaluate_all("x => x.map(e => e.className)")
@@ -376,7 +383,8 @@ def test_player_focus_panels_show_value_colour_counts_curve_and_trend(browser):
         assert arrow == model["trend"], (skill, arrow, model["trend"])
         assert tile.locator(".pc-low-sample").count() == (1 if model["sample"] in ("low", "insufficient") else 0)
     assert "✓" in page.locator(".focus-attack .pc-counts").inner_text()
-    assert "sets" in page.locator(".focus-block .pc-counts").inner_text()
+    # The block follows the period like the other indicators: one set here.
+    assert "1 set" in page.locator(".focus-block .pc-counts").inner_text()
     assert "NAIA MEN" in (page.locator(".focus-attack .focus-perf").get_attribute("title") or "")
     # No sentence about the sample on a tile (UI-PLAYER-CARD-122).
     text = page.locator(".sheet-sections").inner_text().lower()

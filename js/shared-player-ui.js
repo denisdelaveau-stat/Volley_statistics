@@ -142,11 +142,14 @@
   // Raw counts on one line (-121): the counts of the skill and the size of the sample.
   function countsText(m) {
     var c = m.counts || {};
-    if (m.metricId === 'blockImpact')
+    if (m.metricId === 'blockImpact') {
+      if (m.sets === 1)
+        return t(m.blocks === 1 ? 'coach.live.blockSubOneSet' : 'coach.live.blockSubSet', { n: m.blocks });
       return t(m.blocks === 1 ? 'coach.live.blockSubOne' : 'coach.live.blockSub', {
         n: m.blocks || 0,
         sets: m.sets || 0,
       });
+    }
     if (m.metricId === 'receptionQuality')
       return t('player.counts.receptionQuality', {
         ok: c.ok || 0,
@@ -702,10 +705,10 @@
         ? t('coach.live.statusWatch')
         : t('coach.live.statusGood');
   }
-  // EFF of the strip: signed whole percent, « ≈ » when derived (reception, defence), « NA » without a value (-41).
+  // EFF of the strip of an attacker: signed whole percent, « NA » without a value (-41).
   function effText(s) {
     if (s.eff == null) return '<span class="metric-na">NA</span>';
-    return (s.effDerived ? '≈' : '') + (s.eff > 0 ? '+' : '') + s.eff + '%';
+    return (s.eff > 0 ? '+' : '') + s.eff + '%';
   }
   // PTS · ERR · EFF of a card (-40 to -42): size « compact » (LIVE COURT) or « header » (player sheet).
   function counterStrip(s, options) {
@@ -719,6 +722,7 @@
         size +
         '"><span>PTS<b class="metric-na">0</b></span><span>ERR<b class="metric-na">0</b></span><span>EFF<b class="metric-na">NA</b></span></div>'
       );
+    var main = s.mainSkill !== 'attack' && s.metrics && s.metrics[s.mainMetric];
     return (
       '<div class="' +
       cls +
@@ -728,12 +732,12 @@
       s.points +
       '</b></span><span>ERR<b>' +
       s.errors +
-      '</b></span><span>EFF<b' +
+      '</b></span><span>' +
+      (main ? esc(t('player.metricShort.' + s.mainMetric)) : 'EFF') +
+      '<b' +
       (s.causeMetric && s.causeMetric === s.mainMetric ? ' class="pc-cause tone-' + esc(s.status) + '"' : '') +
-      ' title="' +
-      (s.effDerived ? esc(t('coach.live.derived')) : '') +
-      '">' +
-      effText(s) +
+      (main ? ' title="' + esc(metricLabel(s.mainMetric)) + '">' : '>') +
+      (main ? esc(valueText(main)) : effText(s)) +
       '</b></span></div>'
     );
   }
@@ -804,11 +808,10 @@
       return (
         '<article class="focus-player-card pc-card pc-card-header status-' +
         s.shownStatus +
-        '"><span class="focus-trend">' +
-        trendMark(s.trend) +
-        // The role chip before the number, the name a little smaller; no zone and no status pill (product owner,
+        '">' +
+        // No trend arrow here: the momentum band under the card is the only trend of the sheet. The role chip before the number, the name a little smaller; no zone and no status pill (product owner,
         // 2026-12-06): the border gives the status, the alert zone the problem.
-        '</span><div class="focus-card-id">' +
+        '<div class="focus-card-id">' +
         roleTag(player.position) +
         '<strong>#' +
         number +

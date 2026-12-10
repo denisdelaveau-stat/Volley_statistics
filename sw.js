@@ -1,6 +1,6 @@
 /* Volley Live Capture v1.28.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-live-capture-v1.28.0-b340';
+var CACHE = 'volley-live-capture-v1.28.0-b341';
 var ASSETS = [
   './',
   'index.html',
@@ -126,7 +126,7 @@ var ASSETS = [
   'sounds/fault.wav',
   'spectator.js',
   'statistics/data/match_record_reference.json',
-  'statistics/data/match_demo_v3.json',
+  'statistics/data/match_demo_v4.json',
   'statistics/data/reference-fixture.js',
   'icons/apple-touch-icon.png',
   'icons/favicon-32.png',
