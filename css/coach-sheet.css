@@ -548,167 +548,238 @@ path.sg-end {
   border-radius: 2px;
 }
 
-/* « Impact par rotation » (-161, -168): radar of the net efficiency by rotation, share as a bar at the end of each
-   axis, detail of the selected rotation below. */
+/* « Impact par rotation » (-161, -168): radar of the net efficiency by rotation, player (plain) against the other
+   attackers (dashed), colours on the attack limits of the position, band of the selected rotation below. */
+.at-rotations {
+  --others: #c9a6ff;
+}
+html[data-tone='light'] .at-rotations {
+  --others: #6b3fc4;
+}
 .at-radar-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  align-items: center;
+  gap: 4px 14px;
   margin: 0;
   color: var(--coach-muted);
   font-size: 13px;
 }
 .at-radar-legend i {
   display: inline-block;
-  width: 14px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   margin-right: 5px;
   border-radius: 3px;
+  background: var(--band);
 }
-.at-radar-legend i.eff {
-  background: color-mix(in srgb, var(--coach-text) 70%, transparent);
+.band-good {
+  --band: var(--coach-green);
 }
-.at-radar-legend i.share {
-  background: var(--role-opp);
+.band-fair {
+  --band: #ffd54a;
 }
-.at-radar {
-  display: block;
-  width: 100%;
-  max-width: 470px;
-  height: auto;
-  margin: 6px auto 0;
-  background: none;
-  fill: none;
+.band-watch {
+  --band: #ff9f43;
 }
-.at-radar text {
-  fill: var(--coach-text);
-  text-anchor: middle;
+.band-bad {
+  --band: var(--coach-red);
 }
-.at-radar .at-scale {
-  fill: var(--coach-muted);
-  font-size: 14px;
-  text-anchor: start;
+.band-none {
+  --band: var(--coach-muted);
 }
-.at-ring {
-  fill: none;
-  stroke: color-mix(in srgb, var(--coach-line) 45%, transparent);
+html[data-tone='light'] .band-fair {
+  --band: #8a6d00;
 }
-.at-ring.zero {
-  stroke: var(--coach-text);
-  stroke-width: 1.6;
-  stroke-dasharray: 5 4;
+html[data-tone='light'] .band-watch {
+  --band: #b45309;
 }
-.at-spoke {
-  stroke: color-mix(in srgb, var(--coach-line) 45%, transparent);
-}
-.at-spoke.sel {
-  stroke: var(--role-opp);
-  stroke-width: 2;
-}
-.at-shape {
-  fill: color-mix(in srgb, var(--coach-text) 9%, transparent);
-  stroke: color-mix(in srgb, var(--coach-text) 70%, transparent);
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-.at-dot {
-  --tone: var(--coach-muted);
-  fill: var(--tone);
-  stroke: var(--tone);
-  stroke-width: 2.5;
-}
-.at-dot.pos {
-  --tone: var(--coach-green);
-}
-.at-dot.neg {
-  --tone: var(--coach-red);
-}
-.at-dot.muted {
-  fill: var(--coach-panel);
-}
-.at-sector {
-  fill: transparent;
-  cursor: pointer;
-}
-.at-axis {
-  cursor: pointer;
-  outline: none;
-}
-.at-axis-box {
-  fill: color-mix(in srgb, var(--coach-text) 5%, transparent);
-  stroke: transparent;
-}
-.at-axis.sel .at-axis-box {
-  fill: color-mix(in srgb, var(--role-opp) 26%, transparent);
-}
-.at-axis.live .at-axis-box {
-  stroke: var(--role-opp);
-}
-.at-axis:focus-visible .at-axis-box {
-  stroke: var(--coach-text);
-  stroke-width: 2;
-}
-.at-radar .at-axis-name {
-  font-size: 15px;
-  font-weight: 900;
-}
-.at-radar .at-axis-eff {
-  fill: var(--coach-muted);
-  font-size: 20px;
-  font-weight: 900;
-}
-.at-radar .at-axis-eff.pos {
-  fill: var(--coach-green);
-}
-.at-radar .at-axis-eff.neg {
-  fill: var(--coach-red);
-}
-.at-axis-track {
-  fill: color-mix(in srgb, var(--coach-text) 12%, transparent);
-}
-.at-axis-fill {
-  fill: var(--role-opp);
-}
-.at-radar .at-axis-share {
-  fill: var(--role-opp);
-  font-size: 14px;
-  font-weight: 700;
-}
-.at-rot-detail table {
-  width: 100%;
+/* Six columns; each is one button over the two plots. The titles of the plots lie across them. */
+.at-cols {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
   margin-top: 8px;
-  border-collapse: collapse;
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
 }
-.at-rot-detail th {
-  padding: 4px 3px;
-  color: var(--coach-muted);
+.at-cols-title {
+  position: absolute;
+  left: 4px;
+  z-index: 1;
   font-size: 13px;
-  text-align: right;
+  font-weight: 900;
+  text-transform: uppercase;
+  pointer-events: none;
 }
-.at-rot-detail td {
-  padding: 8px 3px;
-  border-top: 1px solid color-mix(in srgb, var(--coach-line) 45%, transparent);
-  font-weight: 800;
-  text-align: right;
-  white-space: nowrap;
+.at-cols-title.eff {
+  top: 34px;
 }
-.at-rot-detail th:first-child,
-.at-rot-detail td:first-child {
-  text-align: left;
-}
-.at-rot-detail td.share {
+.at-cols-title.share {
+  top: 250px;
   color: var(--role-opp);
 }
-.at-rot-detail td.eff.pos {
+.at-axis {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 6px 2px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--coach-text);
+  font: inherit;
+  cursor: pointer;
+}
+.at-axis.sel {
+  background: color-mix(in srgb, var(--role-opp) 20%, transparent);
+}
+.at-axis.live {
+  border-color: var(--role-opp);
+}
+.at-axis-name {
+  font-size: 16px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.at-plot {
+  position: relative;
+  align-self: stretch;
+}
+/* room for the title of the plot and for the values written beyond the ends of the columns */
+.at-plot.eff {
+  height: 150px;
+  margin: 46px 0 24px;
+}
+.at-plot.share {
+  height: 90px;
+  margin: 48px 0 6px;
+}
+.at-zero-line {
+  position: absolute;
+  right: -3px;
+  left: -3px;
+  border-top: 2px solid var(--coach-muted);
+}
+.at-eff-bar,
+.at-share-bar {
+  position: absolute;
+  left: 50%;
+  width: min(46px, 70%);
+  min-height: 3px;
+  transform: translateX(-50%);
+  border-radius: 5px;
+}
+.at-eff-bar {
+  background: var(--band);
+}
+.at-eff-bar.band-none {
+  border: 2px dashed var(--band);
+  background: transparent;
+}
+.at-share-bar {
+  bottom: 0;
+  background: var(--role-opp);
+}
+.at-eff-value,
+.at-share-value {
+  position: absolute;
+  left: 0;
+  right: 0;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+}
+.at-eff-value {
+  color: var(--band);
+  font-size: 18px;
+}
+.at-eff-value.up {
+  transform: translateY(calc(-100% - 2px));
+}
+.at-eff-value.down {
+  transform: translateY(3px);
+}
+.at-share-value {
+  padding-bottom: 3px;
+  color: var(--role-opp);
+  font-size: 16px;
+}
+.at-axis-count {
+  color: var(--coach-muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.at-rot-detail {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--coach-text) 6%, transparent);
+}
+.at-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.at-detail-head strong {
+  font-size: 18px;
+}
+.at-detail-head span {
+  color: var(--coach-muted);
+}
+.at-keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.8fr);
+  gap: 10px;
+  margin-top: 10px;
+}
+.at-key {
+  min-width: 0;
+  padding-left: 10px;
+  border-left: 2px solid color-mix(in srgb, var(--coach-line) 45%, transparent);
+}
+.at-key b {
+  display: block;
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.at-key b.mine {
+  color: var(--band);
+}
+.at-key b.others {
+  color: var(--others);
+}
+.at-key small {
+  color: var(--coach-muted);
+  font-size: 13px;
+}
+.at-mix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  padding-top: 6px;
+  font-weight: 800;
+}
+.at-mix .plus {
   color: var(--coach-green);
 }
-.at-rot-detail td.eff.neg {
+.at-mix .minus {
   color: var(--coach-red);
 }
-.at-rot-detail td.eff.muted {
+.at-mix .zero {
   color: var(--coach-muted);
+}
+.at-reading {
+  margin: 10px 0 0;
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .at-keys {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 /* « Attaque par zone » (-153, product owner 2026-12-06): in each zone one bar of three segments, green points on the
