@@ -176,25 +176,6 @@ button.pc-chip:focus-visible {
   font-weight: 850;
   white-space: nowrap;
 }
-.pc-tier-badge {
-  display: inline-grid;
-  place-items: center;
-  min-width: 34px;
-  height: 26px;
-  padding: 0 6px;
-  border: 2px solid var(--cv-accent, #11d9f6);
-  border-radius: 6px;
-  font-weight: 900;
-  font-size: 14px;
-}
-.pc-tier-k1 .pc-tier-badge {
-  background: var(--cv-accent, #11d9f6);
-  color: var(--cv-ink, #07172e);
-}
-.pc-tier-k3 .pc-tier-badge {
-  border-style: dashed;
-  border-color: var(--cv-muted, #9cc2dd);
-}
 .pc-tier-extra {
   color: var(--cv-muted, #9cc2dd);
   font-size: 13px;
@@ -237,25 +218,6 @@ button.pc-chip:focus-visible {
   .pc-k3-grid {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-.pc-k3-toggle {
-  display: block;
-  min-height: 44px;
-  margin: 0 auto 10px;
-  padding: 0 22px;
-  border: 1px dashed var(--cv-muted, #9cc2dd);
-  border-radius: 8px;
-  background: var(--cv-surface, #071f3b);
-  color: var(--cv-text, #f5f9ff);
-  font: inherit;
-  font-weight: 850;
-  cursor: pointer;
-}
-.pc-tier-k3:not(.open) .pc-tier-head {
-  border-bottom-color: transparent;
-}
-.pc-tier-k3:not(.open) .pc-k3-toggle {
-  margin-top: 10px;
 }
 
 .pc-tile {

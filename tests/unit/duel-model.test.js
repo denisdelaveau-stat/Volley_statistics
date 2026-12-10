@@ -57,3 +57,40 @@ test('blocks per set use their own steps (0.1, 0.25, 0.5) (-130)', () => {
   assert.equal(D.difference(s(1.0), s(0.4)).chevrons, 3);
   assert.equal(D.difference(s(1.0), s(0.4)).unit, '/set');
 });
+
+test('a rally is filed under the score before it, and the end of a set counts it again', () => {
+  const rallies = [],
+    states = [];
+  const play = (set, scoreA, scoreB, state) => {
+    rallies.push({ set, scoreA, scoreB });
+    states.push(state);
+  };
+  play(1, 0, 1, 'point'); // 0-0 before: close
+  play(1, 0, 3, 'fault'); // 0-1: close
+  play(1, 1, 3, 'point'); // 0-3: behind
+  play(1, 20, 12, 'idle'); // reaches 20: the next rallies are the end of the set
+  play(1, 21, 12, 'point'); // 20-12: ahead, end of set
+  play(2, 1, 0, 'fault'); // a new set starts at 0-0: close
+  const m = D.moments(rallies, states);
+  assert.deepEqual({ ...m.close }, { played: 4, points: 1, faults: 2 });
+  assert.deepEqual({ ...m.behind }, { played: 1, points: 1, faults: 0 });
+  assert.deepEqual({ ...m.ahead }, { played: 1, points: 1, faults: 0 });
+  assert.deepEqual({ ...m.money }, { played: 1, points: 1, faults: 0 });
+});
+
+test('a rally off the court or outside the period is not counted', () => {
+  const rallies = [
+    { set: 1, scoreA: 1, scoreB: 0 },
+    { set: 1, scoreA: 2, scoreB: 0 },
+  ];
+  assert.equal(D.moments(rallies, ['off', 'point']).close.played, 1);
+  assert.equal(D.moments(rallies, ['point', 'point'], (r, i) => i > 0).close.played, 1);
+  assert.equal(D.moments([], []).money.played, 0);
+});
+
+test('the balls of a setter are counted by the role of the hitter', () => {
+  const roles = { 4: 'oh', 9: 'oh', 5: 'mb', 10: 'opp', 7: 'setter' };
+  const out = D.setting({ byPlayer: { 4: 3, 9: 2, 5: 4, 10: 1, 7: 1 } }, (n) => roles[n]);
+  assert.deepEqual({ ...out }, { oh: 5, mb: 4, opp: 1, other: 1 });
+});
+

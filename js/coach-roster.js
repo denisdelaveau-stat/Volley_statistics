@@ -93,10 +93,9 @@
       '</button></div>'
     );
   }
-  // Up to four players, of any position (decision of 2026-12-07): two of the same position can be launched in the
-  // Duel de poste, two to four in the Analysis (« Analyse · Joueurs × Actions »). A card is ineligible when the player
-  // is unavailable or when four players are already selected.
-  var MAX_SELECTED = 4;
+  // Up to two players: one opens the player sheet, two of the same position the Duel de poste. A card is ineligible
+  // when the player is unavailable or when two players are already selected.
+  var MAX_SELECTED = 2;
   var IND_WORD = {
     A: 'coach.roster.ind.A',
     B: 'coach.roster.ind.B',
@@ -407,10 +406,6 @@
       (n === 1 ? ' data-open-player="' + esc(sel[0]) + '" data-open-origin="roster"' : ' disabled') +
       '>' +
       esc(t('coach.roster.sheet')) +
-      '</button><button type="button" class="rs-analyse" data-roster-analyse' +
-      (n >= 2 ? '' : ' disabled') +
-      '>' +
-      esc(t('coach.roster.analyse')) +
       '</button><button type="button" class="rs-launch" data-roster-launch' +
       (duelReady(all) ? '' : ' disabled') +
       '>' +
@@ -457,15 +452,6 @@
     P.render();
     if (P.screen) P.screen.scrollTop = 0;
   }
-  // The Analysis (UI-COACH-ANALYSIS): the two to four selected players, in the order of the selection.
-  function analyse() {
-    var sel = selected();
-    if (sel.length < 2) return;
-    C.analysis = { players: sel.slice(), period: PERIOD[C.period] || 'CURRENT_SET' };
-    C.view = 'analysis';
-    P.render();
-    if (P.screen) P.screen.scrollTop = 0;
-  }
   // The tab is part of the screen state, kept in memory only (-02); changing it does not reload anything else.
   document.addEventListener('click', function (event) {
     if (C.view !== 'roster' || !event.target.closest) return;
@@ -497,10 +483,6 @@
     }
     if (event.target.closest('[data-roster-launch]')) {
       launch();
-      return;
-    }
-    if (event.target.closest('[data-roster-analyse]')) {
-      analyse();
       return;
     }
     var s = event.target.closest('[data-roster-select]');

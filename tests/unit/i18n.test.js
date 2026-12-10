@@ -25,12 +25,7 @@ const DYNAMIC_PREFIXES = [
   'player.counts.',
   'player.tab.',
   'player.attack.pressure.',
-  'coach.analysis.action',
-  'coach.analysis.level',
-  'coach.analysis.cmp.level',
   'coach.duel.detail.sample.',
-  'coach.analysis.display.',
-  'coach.analysis.legend.',
 ];
 
 function memoryStorage(values) {

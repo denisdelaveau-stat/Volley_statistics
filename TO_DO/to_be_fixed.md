@@ -64,3 +64,11 @@ perdu, 1 mauvaise, 2 bonne) ; une couleur dit toujours le niveau (vert, orange, 
   l'accueil. Corrigé : fenêtre d'alerte en bas de toutes les pages, « Voir les alertes » ou « × ».
 - **19. Adversaire** — Reporté à l'intégration des fichiers .dvw : voir [future_improvement.md](future_improvement.md).
 - **20. Plusieurs matchs** — Reporté : voir [future_improvement.md](future_improvement.md).
+
+## E. Demandes après le build 345
+
+- [x] **21. Duel de poste : reprendre la dernière version de la fiche joueur** — Fait : page refaite section par section,
+  les deux joueurs sur les mêmes graphiques.
+- [x] **22. Duel : toujours côte à côte** — Les deux joueurs ne passent jamais l’un sous l’autre, portrait compris.
+- [x] **23. Vignettes de l’accueil** — Vraies pages en miniature (match de démonstration).
+- [x] **24. Page « Analyse » supprimée** — Redondante avec le Duel, le Classement et « Équipe ».

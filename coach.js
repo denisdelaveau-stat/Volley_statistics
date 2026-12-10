@@ -65,8 +65,6 @@
       C.rosterSelected = [];
       C.rosterNotice = null;
       C.duel = null;
-      C.analysis = null;
-      C.analysisActions = null;
       C.rankingSet = null;
       C.teamSet = null;
       C.teamPosition = null;
@@ -106,7 +104,6 @@
     else if (C.view === 'rotations') renderRotations();
     else if (C.view === 'roster') P.renderRoster();
     else if (C.view === 'duel') P.renderDuel();
-    else if (C.view === 'analysis') P.renderAnalysis();
     else if (C.view === 'ranking') P.renderRanking();
     else if (C.view === 'team-sheet') P.renderTeamSheet();
     else if (C.view === 'matrix') P.renderMatrix();
@@ -525,7 +522,7 @@
       focusHeading();
     }
   });
-  // Live update shared by the Duel and the Analysis (UI-COACH-DUEL-93, UI-COACH-ANALYSIS-89, decision D4): when the live
+  // Live update of the Duel (UI-COACH-DUEL-93, decision D4): when the live
   // match changes (a capture in another tab, or the event « volleylive:data-changed »), the open page is computed again from
   // the match events. The state (selection, period, display, detail panel) lives in `C`, so it survives; the scroll is kept.
   var liveTimer = null;
@@ -534,7 +531,7 @@
     clearTimeout(liveTimer);
     liveTimer = setTimeout(function () {
       // The other pages are not computed again, only the alerts pop-up is.
-      if ((C.view !== 'duel' && C.view !== 'analysis') || C.data.empty) {
+      if (C.view !== 'duel' || C.data.empty) {
         C.data = load();
         if (!C.data.rallies) C.data.rallies = buildRallies(C.data.match, C.data.events);
         P.showAlert();

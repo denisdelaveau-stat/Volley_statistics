@@ -1,5 +1,7 @@
 # UI-COACH-ANALYSIS — Coach View: « Analyse · Joueurs × Actions »
 
+> **Removed on 2026-12-10** (product owner): the page was redundant with the Duel, the ranking and « Équipe ». Kept for history.
+
 | Field | Value |
 |---|---|
 | Spec ID | `UI-COACH-ANALYSIS` |
@@ -179,8 +181,8 @@ is also best; a player whose own confidence is `INSUFFICIENT` is never framed.
 `data-analysis-all`), the control « Affichage » (`data-analysis-display`) and the result: `.an-table` (Barres,
 Tendance, and the value table of the Radar), `.an-radar` (SVG), `.an-cmp` (Comparaison), with `.an-note` (mixed
 positions) and `.an-message` (empty states), then the action « Ouvrir en Duel de poste → » (`data-analysis-duel`).
-Reference renderings of the prototype (illustrative data): [Bars](../img/coach/UI-COACH-ANALYSIS_bars.png),
-[Radar](../img/coach/UI-COACH-ANALYSIS_radar.png), [Trend](../img/coach/UI-COACH-ANALYSIS_trend.png).
+Reference renderings of the prototype (illustrative data): [Bars](../../img/coach/UI-COACH-ANALYSIS_bars.png),
+[Radar](../../img/coach/UI-COACH-ANALYSIS_radar.png), [Trend](../../img/coach/UI-COACH-ANALYSIS_trend.png).
 
 ## 8. Accessibility and language
 

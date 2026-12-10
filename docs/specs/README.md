@@ -72,12 +72,11 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-COACH-TEAM-SHEET](UI-COACH-TEAM-SHEET.md) | Coach View: « Fiche par poste » | Current |
 | [UI-COACH-ROTATIONS](UI-COACH-ROTATIONS.md) | Coach View: rotations | Current |
 | [UI-COACH-ROSTER](UI-COACH-ROSTER.md) | Coach View: « Équipe », the squad with momentum | Current |
-| [UI-COACH-DUEL](UI-COACH-DUEL.md) | Coach View: « Duel de poste », the player sheet in two columns | Current |
-| [UI-COACH-ANALYSIS](UI-COACH-ANALYSIS.md) | Coach View: « Analyse · Joueurs × Actions » (bars, radar, trend, comparison) | Current |
+| [UI-COACH-DUEL](UI-COACH-DUEL.md) | Coach View: « Duel de poste », two players on the same charts | Current |
 | [UI-COACH-LIVE](UI-COACH-LIVE.md) | Coach View: Live court and PLAYER FOCUS | Current |
 | [UI-COACH-SET-SUMMARY](UI-COACH-SET-SUMMARY.md) | Coach View: « Synthèse » (end of set and timeouts) | Current |
 | [UI-COACH-MATRIX](UI-COACH-MATRIX.md) | Coach View: « Rallye Matrix » (players × rallies) | Current |
-| [UI-PLAYER-CARD](UI-PLAYER-CARD.md) | Player model, shared player blocks, player sheet (K1 / K2 / K3, tabs) and tiers setting | Current |
+| [UI-PLAYER-CARD](UI-PLAYER-CARD.md) | Player model, shared player blocks and player sheet | Current |
 | [UI-SPECTATOR](UI-SPECTATOR.md) | Spectator View: shell, navigation and set selection | Current |
 | [UI-SPECTATOR-SCORE](UI-SPECTATOR-SCORE.md) | Spectator View: live score and momentum | Current |
 | [UI-SPECTATOR-TIMELINE](UI-SPECTATOR-TIMELINE.md) | Spectator View: timeline | Current |
@@ -96,7 +95,6 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | [UI-REPORTS-GENERATION-NEXT](../../TO_DO/UI-REPORTS-GENERATION-NEXT.md) | Match report generation: dedicated PDF, bookmarks, fonts, worker, log |
 | [UI-REPORTS-SEASON](../../TO_DO/UI-REPORTS-SEASON.md) | Consolidated season report |
 | [UI-COACH-DUEL-NEXT](../../TO_DO/UI-COACH-DUEL-NEXT.md) | Coach View: « Duel de poste », what is not built yet (transitions and reduced motion, stale-feed indicator, rest of the position fields, timed trial) |
-| [UI-COACH-ANALYSIS-NEXT](../../TO_DO/UI-COACH-ANALYSIS-NEXT.md) | Coach View: « Analyse · Joueurs × Actions », what is not built yet (transitions and reduced motion, unavailable player, stale-feed indicator, frozen baseline) |
 | [UI-SPECTATOR-FOLLOW](../../TO_DO/UI-SPECTATOR-FOLLOW.md) | Spectator View: follow a player, player detail, highlights and alerts |
 | [UI-SPECTATOR-VIDEO](../../TO_DO/UI-SPECTATOR-VIDEO.md) | Spectator View: optional Twitch live video |
 | [UI-SPECTATOR-NOW](../../TO_DO/UI-SPECTATOR-NOW.md) | Spectator View: « What Matters Now » contextual insight |
@@ -131,7 +129,8 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | `VolleyLive_Coach_View_Specification.md`, `Volley_Live_Live_Statistics_UI_Specification_v1.1.md` | UI-COACH, UI-COACH-ROTATIONS, UI-COACH-ROSTER, UI-COACH-LIVE |
 | `UI-COACH-PLAYERS.md` (« Joueurs ») | UI-COACH-ROSTER (« Équipe »): the page « Joueurs » is replaced by « Équipe » (2026-12-07) |
 | `UI-COACH-GRID.md` (square-module grid) | Abandoned (2026-12-08): nothing built, the Coach View stays fixed (REQ1, REQ2); the 44 pt touch size is SYS-DESIGN-04, the square card is UI-COACH-ROSTER |
-| `UI-COACH-COMPARE.md` (position comparison page) | Abandoned (2026-12-08): not built; the Duel (UI-COACH-DUEL) and the Analysis (UI-COACH-ANALYSIS) cover its use; the indicator catalogue is UI-PLAYER-CARD 4.14; setter distribution, libero stability and the volume guard of the middle blockers are in `TO_DO/UI-COACH-DUEL-NEXT.md` |
+| `UI-COACH-COMPARE.md` (position comparison page) | Abandoned (2026-12-08): not built; the Duel (UI-COACH-DUEL) covers its use; the indicator catalogue is UI-PLAYER-CARD 4.14; setter distribution, libero stability and the volume guard of the middle blockers are in `TO_DO/UI-COACH-DUEL-NEXT.md` |
+| `UI-COACH-ANALYSIS.md`, `UI-COACH-ANALYSIS-NEXT.md` (« Analyse · Joueurs × Actions ») | Removed on 2026-12-10: redundant with the Duel, the ranking and « Équipe » |
 | `UI-COACH-ANALYSIS` saved views, options pane, player picker | Abandoned (2026-12-08, REQ1): `docs/archive/superseded-specs/UI-COACH-ANALYSIS-views-and-options.md` |
 | `VolleyLive_Mobile_Coach_View_OPP_Rotation_Spec_EN.md` | UI-COACH-OPP |
 | `VolleyLive_End_of_Set_Summary_Spec.md`, `Timeout_Card.md` | UI-COACH-SET-SUMMARY |
