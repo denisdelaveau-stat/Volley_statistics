@@ -123,11 +123,18 @@
   function round(v) {
     return Math.round(v);
   }
+  // Two decimals, with the separator of the language of the page (« 0,40 », « 0.40 »).
+  function decimal(v) {
+    return v.toLocaleString(document.documentElement.lang || undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }
   // Value of an indicator as written on the tile: signed whole percent for attack, serve and attack on sets, blocks
   // per set with two decimals, regularity as a 0–1 ratio, whole percent otherwise; « NA » when not available (-19).
   function valueText(m) {
     if (!m || m.value == null) return 'NA';
-    if (m.metricId === 'blockImpact') return m.value.toFixed(2) + t('player.unit.perSet');
+    if (m.metricId === 'blockImpact') return decimal(m.value) + t('player.unit.perSet');
     var v = round(m.value);
     return (m.signed && v > 0 ? '+' : '') + v + ' %';
   }
@@ -156,6 +163,22 @@
         n: c.n || 0,
         positive: m.positivePct == null ? '–' : m.positivePct,
         errors: m.errorPct == null ? '–' : m.errorPct,
+      });
+    if (m.metricId === 'serveEffectiveness')
+      return t('player.counts.serveEffectiveness', {
+        aces:
+          c.ok > 1
+            ? t('player.service.aces', { n: c.ok })
+            : c.ok === 1
+              ? t('player.service.aceOne')
+              : t('player.service.aceNone'),
+        errors:
+          c.x > 1
+            ? t('player.service.errors', { n: c.x })
+            : c.x === 1
+              ? t('player.service.errorOne')
+              : t('player.service.errorNone'),
+        n: c.n || 0,
       });
     if (m.metricId === 'attackInvolvement')
       return t('player.counts.' + m.metricId, { mine: c.mine || 0, team: c.team || 0 });
@@ -541,13 +564,12 @@
   // « Attaque sous pression » (-154): the side-out attacks after a good reception (Point, 2) and after a difficult one
   // (Continue 1, Erreur 0). Each group: its label and « n = », then one bar in three segments with their percentage
   // written inside — Point (accent colour of the theme), Balle jouée (the accent, lighter), Faute ou contre (hatched) —
-  // and the chip « Efficacité » with the net efficiency in the volleyball format (« .11 », « −.11 »). A group under 3
+  // and the chip « Efficacité » with the net efficiency in signed percent (« +11 % »). A group under 3
   // attacks has the red « ! » and no efficiency; a group without attack shows nothing (product owner, 2026-12-06).
   function hittingText(v) {
     if (v == null) return '–';
-    var r = Math.round(Math.abs(v)) / 100,
-      txt = r >= 1 ? r.toFixed(2) : r.toFixed(2).replace(/^0/, '');
-    return (v < 0 ? '−' : '') + txt;
+    var n = Math.round(v);
+    return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n) + ' %';
   }
   function pressureRow(key, x) {
     x = x || {};

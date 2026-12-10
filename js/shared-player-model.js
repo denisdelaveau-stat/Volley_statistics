@@ -71,10 +71,9 @@
     L: {
       K1: ['receptionQuality', 'defenceQuality'],
       K2: [],
-      K3: ['serveEffectiveness'],
+      K3: [],
     },
   };
-  var SET_NEUTRAL_WEIGHT = 0.5; // setQuality: (✓ + 0.5 × O) / eligible sets (UI-COACH-COMPARE-21)
 
   // ------------------------------------------------------------------ small helpers
   function cfg() {
@@ -108,14 +107,34 @@
   function qualityValue(e) {
     return String((e && e.quality) || (e && e.grade) || '').toLowerCase();
   }
-  // Reception grade (DOM-THRESHOLDS-03): recorded 0–3 grade, else ✓ = 3, O = 2, ✕ = 0.
+  // Reception grade (DOM-THRESHOLDS-03): recorded 0–3 grade, else ✓ = 3, O = 2. Only a direct fault is a 0, an error:
+  // a bad reception recorded in play is a 1, even graded 0 (a 0 with no result at all stays an error).
   function receptionGrade(e) {
-    var graded = { 3: 3, 2: 2, 1: 1, 0: 0, perfect: 3, excellent: 3, positive: 2, good: 2, poor: 1, negative: 0 }[
+    var o = outcome(e);
+    if (o === 'negative') return 0;
+    var graded = { 3: 3, 2: 2, 1: 1, 0: 1, perfect: 3, excellent: 3, positive: 2, good: 2, poor: 1, negative: 1 }[
       qualityValue(e)
     ];
+    if (graded === 1 && !e.result && ['0', 'negative'].indexOf(qualityValue(e)) >= 0) return 0;
     if (graded != null) return graded;
-    var o = outcome(e);
-    return o === 'positive' ? 3 : o === 'negative' ? 0 : 2;
+    return o === 'positive' ? 3 : 2;
+  }
+  // The sets read by their recorded quality: perfect or positive is a ✓, a fault a ✕, anything else in play. Empty
+  // when no set says anything about its quality (no grade, no ✓): « continue » and faults alone would give 0 %.
+  function gradedSets(events) {
+    var good = { 3: 1, 2: 1, perfect: 1, excellent: 1, positive: 1, good: 1 };
+    if (
+      !events.some(function (e) {
+        return qualityValue(e) || outcome(e) === 'positive';
+      })
+    )
+      return [];
+    return events.map(function (e) {
+      var o = outcome(e);
+      return Object.assign({}, e, {
+        result: o === 'negative' ? 'error' : o === 'positive' || good[qualityValue(e)] ? 'point' : 'continue',
+      });
+    });
   }
   function hasIntermediate(source, events) {
     return (
@@ -411,11 +430,13 @@
       minBefore = c.trendMinBefore || 3,
       floor = c.trendNoiseFloor || 30,
       factor = c.trendNoiseFactor || 1;
+    if (skill === 'set') events = gradedSets(events);
     if (events.length < n + minBefore) return { known: false };
     if (skill === 'block' && !hasIntermediate(source, events)) return { known: false };
-    var firstTouch = skill === 'reception' || skill === 'defense' || skill === 'set',
+    var firstTouch = skill === 'reception' || skill === 'defense',
       values = events.map(function (e) {
         var o = outcome(e);
+        if (skill === 'set') return o === 'positive' ? 100 : 0;
         if (firstTouch) return o === 'negative' ? 0 : 100;
         return o === 'positive' ? 100 : o === 'negative' ? -100 : 0;
       }),
@@ -741,11 +762,13 @@
       out.curve = curve(source, number, skill, ctx.rallies);
     } else if (metricId === 'setQuality') {
       var el = eligibleSets(ctx.rallies, number),
-        c = counts('set', el.sets);
+        graded = gradedSets(el.sets),
+        c = counts('set', graded);
       out.counts = c;
-      out.lastFive = lastFive(el.sets);
+      out.lastFive = lastFive(graded);
       out.sample = sampleOf(c.n, thresholds().sample);
-      out.value = c.n ? ((c.ok + SET_NEUTRAL_WEIGHT * c.o) * 100) / c.n : null;
+      // Share of the sets recorded perfect or positive, NA when none says its quality.
+      out.value = c.n ? (c.ok * 100) / c.n : null;
       out.trend = skillTrend(source, 'set', el.sets);
       out.trendKnown = skillTrendKnown(source, 'set', el.sets);
     } else if (metricId === 'attackOnSets') {
@@ -1202,7 +1225,7 @@
   function efficiencyBand(position, pct) {
     var rule = (thresholds().attack || {})[roleKey(position)];
     if (!rule || pct == null || isNaN(pct)) return null;
-    return pct >= rule[0] ? 'good' : pct >= rule[1] ? 'fair' : pct >= 0 ? 'watch' : 'bad';
+    return pct >= rule[0] ? 'good' : pct >= rule[1] ? 'fair' : 'bad';
   }
 
   // ------------------------------------------------------------------ « Attaque sous pression » (-154, product rule)

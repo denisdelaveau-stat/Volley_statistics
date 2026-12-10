@@ -448,6 +448,10 @@
     return m.status === 'COMPLETED' || Math.max(won.a, won.b) >= window.VolleySets.setsToWin(m);
   }
   P.matchOver = matchOver;
+  P.actionLabel = function (e) {
+    var name = t('action.' + e.action);
+    return name.charAt(0) + name.slice(1).toLowerCase();
+  };
   function teamPhase() {
     if (matchOver()) return 'over';
     var m = C.data.match,
