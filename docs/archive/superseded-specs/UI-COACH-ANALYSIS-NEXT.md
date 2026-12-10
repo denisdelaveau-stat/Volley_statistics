@@ -1,8 +1,10 @@
 # UI-COACH-ANALYSIS-NEXT — Coach View: « Analyse · Joueurs × Actions », what is not built yet
 
+> **Removed on 2026-12-10** (product owner): the page was redundant with the Duel, the ranking and « Équipe ». Kept for history.
+
 | Field | Value |
 |---|---|
-| Spec ID | `UI-COACH-ANALYSIS` (the built part is in [`docs/specs/UI-COACH-ANALYSIS.md`](../docs/specs/UI-COACH-ANALYSIS.md)) |
+| Spec ID | `UI-COACH-ANALYSIS` (the built part is in [`docs/specs/UI-COACH-ANALYSIS.md`](UI-COACH-ANALYSIS.md)) |
 | Status | Draft (what stays to build: team value, status message, live behaviour, baseline) |
 | Version | 1.3 (the requirements keep their numbers; they move to the spec when built) |
 | Applies to | Target, after VolleyLive v1.28.0 |
@@ -12,7 +14,7 @@
 
 > **Status (2026-12-08).** The page opened from « Équipe » with its four displays, the six actions, the period of the Coach View,
 > the best level and the shortcut to the Duel are built and specified in
-> [`docs/specs/UI-COACH-ANALYSIS.md`](../docs/specs/UI-COACH-ANALYSIS.md) (the rows promoted there are removed below).
+> [`docs/specs/UI-COACH-ANALYSIS.md`](UI-COACH-ANALYSIS.md) (the rows promoted there are removed below).
 > **Decision D1 (2026-12-08):** no saved views, no options pane, no player picker on the page and no hero for a single
 > player (REQ1: no user configuration; the players are chosen in « Équipe »); those requirements (`-31` to `-42`, `-48` to
 > `-59`, `-72`, `-88`, `-97`) are archived in `docs/archive/superseded-specs/UI-COACH-ANALYSIS-views-and-options.md`.
@@ -47,8 +49,8 @@ Product rule: choose who, choose what, read the result on one line per player. B
 reference, the radar shows the profile of each player, the curve shows the direction, and the frame tells which player
 leads each action, without ever hiding the sample size behind it.
 
-Reference renderings of the prototype (illustrative data, French texts): [Bars](../docs/img/coach/UI-COACH-ANALYSIS_bars.png),
-[Radar](../docs/img/coach/UI-COACH-ANALYSIS_radar.png), [Trend](../docs/img/coach/UI-COACH-ANALYSIS_trend.png).
+Reference renderings of the prototype (illustrative data, French texts): [Bars](../../img/coach/UI-COACH-ANALYSIS_bars.png),
+[Radar](../../img/coach/UI-COACH-ANALYSIS_radar.png), [Trend](../../img/coach/UI-COACH-ANALYSIS_trend.png).
 
 ## 2. Scope
 

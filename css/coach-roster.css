@@ -126,24 +126,12 @@ html[data-tone='light'] .rs-view {
   --rs-slot: #b497f5;
   background: linear-gradient(rgba(180, 151, 245, 0.1), rgba(180, 151, 245, 0.1)), var(--rs-card);
 }
-.rs-slot3 {
-  --rs-slot: #f5b04c;
-  background: linear-gradient(rgba(245, 176, 76, 0.1), rgba(245, 176, 76, 0.1)), var(--rs-card);
-}
-.rs-slot4 {
-  --rs-slot: #ff8fb1;
-  background: linear-gradient(rgba(255, 143, 177, 0.1), rgba(255, 143, 177, 0.1)), var(--rs-card);
-}
 .rs-slot1,
-.rs-slot2,
-.rs-slot3,
-.rs-slot4 {
+.rs-slot2 {
   border: 2px solid var(--rs-slot);
 }
 .rs-slot1 .rs-ring,
-.rs-slot2 .rs-ring,
-.rs-slot3 .rs-ring,
-.rs-slot4 .rs-ring {
+.rs-slot2 .rs-ring {
   border-color: var(--rs-slot);
   background: var(--rs-slot);
 }

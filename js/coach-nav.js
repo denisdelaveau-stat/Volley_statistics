@@ -47,8 +47,8 @@
     return TABS.filter(tabAvailable);
   }
   function activeTab() {
-    // The Duel, the Analysis and « Fiche par poste » are reached from « Équipe »: its tab stays highlighted.
-    return C.view === 'duel' || C.view === 'analysis' || C.view === 'team-sheet' ? 'roster' : C.view;
+    // The Duel and « Fiche par poste » are reached from « Équipe »: its tab stays highlighted.
+    return C.view === 'duel' || C.view === 'team-sheet' ? 'roster' : C.view;
   }
   function tabButton(id, active) {
     var extra = id === 'set-summary' ? 'set-summary-tab' : '';
@@ -77,7 +77,6 @@
         'roster',
         'ranking',
         'duel',
-        'analysis',
         'team-sheet',
         'matrix',
         'insights',

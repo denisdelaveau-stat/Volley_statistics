@@ -1,4 +1,5 @@
-/* VolleyLive Coach View — Duel de poste: the difference indicator between two players on one indicator.
+/* VolleyLive Coach View — Duel de poste: the difference indicator between two players on one indicator, the moments of
+   the score and the setting by role.
    Spec: docs/specs/UI-PLAYER-CARD.md 4.15 (-129 to -133), docs/specs/UI-COACH-DUEL.md.
 
    Pure module: no DOM, no storage. It reads two indicator figures of the player model (VolleyPlayer.stats(...).metrics[id])
@@ -15,7 +16,15 @@
        chevrons 0 to 3 (-130)
        status   status colour of the higher value: 'good' | 'watch' | 'difficulty', or 'neutral' (grey) when the higher
                 value has no threshold rule (-131)
-   The limits are proposals (open point O11 of the spec): constants here, not user settings. */
+   The limits are proposals (open point O11 of the spec): constants here, not user settings.
+
+     VolleyDuel.moments(rallies, states, counted) -> { behind, close, ahead, money }, each { played, points, faults }
+       rallies  every rally of the match in order, { set, scoreA, scoreB } = the score after the rally
+       states   the state of one player in each of them: 'off' | 'point' | 'fault' | 'touch' | 'idle'
+       counted  (rally, index) -> false to leave a rally out of the period
+       A rally is filed under the score before it: 3 points behind or more, 2 points apart at most, 3 points ahead or
+       more. « money » counts again the rallies played once a team has reached 20 (10 in set 5).
+     VolleyDuel.setting(group, roleOf) -> { oh, mb, opp, other } balls given to each role in one group of the set flow. */
 (function (root) {
   'use strict';
 
@@ -51,5 +60,46 @@
     };
   }
 
-  root.VolleyDuel = { LIMITS: LIMITS, difference: difference };
+  function moments(rallies, states, counted) {
+    var out = {},
+      set = null,
+      us = 0,
+      them = 0,
+      money = false;
+    ['behind', 'close', 'ahead', 'money'].forEach(function (k) {
+      out[k] = { played: 0, points: 0, faults: 0 };
+    });
+    (rallies || []).forEach(function (r, i) {
+      if (r.set !== set) {
+        set = r.set;
+        us = them = 0;
+        money = false;
+      }
+      var state = states[i] || 'off',
+        gap = us - them,
+        where = gap <= -3 ? 'behind' : gap >= 3 ? 'ahead' : 'close';
+      if (state !== 'off' && (!counted || counted(r, i)))
+        (money ? [where, 'money'] : [where]).forEach(function (k) {
+          out[k].played++;
+          if (state === 'point') out[k].points++;
+          if (state === 'fault') out[k].faults++;
+        });
+      us = +r.scoreA || 0;
+      them = +r.scoreB || 0;
+      if (Math.max(us, them) >= (+set === 5 ? 15 : 25) - 5) money = true;
+    });
+    return out;
+  }
+
+  function setting(group, roleOf) {
+    var out = { oh: 0, mb: 0, opp: 0, other: 0 },
+      by = (group && group.byPlayer) || {};
+    Object.keys(by).forEach(function (number) {
+      var role = roleOf(number);
+      out[role === 'oh' || role === 'mb' || role === 'opp' ? role : 'other'] += by[number];
+    });
+    return out;
+  }
+
+  root.VolleyDuel = { LIMITS: LIMITS, difference: difference, moments: moments, setting: setting };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

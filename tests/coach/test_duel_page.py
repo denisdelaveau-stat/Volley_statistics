@@ -1,6 +1,7 @@
-"""Coach View « Duel de poste » (UI-PLAYER-CARD 4.15, docs/specs/UI-COACH-DUEL.md): the player sheet in two columns for two
-players of the same position, from the roster; K1 tiles with the two halves, the difference indicator and one chart, K2 and
-K3 rows with mirrored bars, the two attack panels, no verdict."""
+"""Coach View « Duel de poste » (UI-PLAYER-CARD 4.15, docs/specs/UI-COACH-DUEL.md): two players of the same position on
+the same charts, from the roster; compact cards, section shortcuts, one card per indicator with both curves, attack,
+zones, setting, reception, service, moments of the score and sets; no verdict."""
+import pytest
 from helpers import open_reference
 from test_coach_consistency import V1, open_coach
 
@@ -26,7 +27,7 @@ def _launch(browser, viewport=None, period=None):
 def test_two_identity_cards_the_period_and_the_picker_of_b(browser):
     page, errors = _launch(browser)
     assert page.locator(".duel-letter").all_inner_texts() == ["A", "B"]
-    assert page.locator(".duel-side .focus-player-card").count() == 2
+    assert page.locator(".duel-side .duel-figures b").count() == 6
     assert page.locator(".duel-vs").inner_text().startswith("VS") and page.locator("[data-duel-change]").count() == 1
     # The period is the one of the Coach View, changed here by its buttons.
     assert page.locator(".duel-tools [data-period]").count() == 3
@@ -59,60 +60,115 @@ def test_k1_tiles_show_the_two_halves_the_difference_and_follow_the_model(browse
     page, errors = _launch(browser, period="match")
     ids = page.evaluate(
         "() => { const P = window.VolleyCoachParts, V = window.VolleyPlayer, p = P.playerInfo(P.C.data.match, P.C.duel.left.playerId);"
-        " return V.tiers(p.position).K1; }"
+        " const t = V.tiers(p.position); return t.K1.concat(t.K2, t.K3); }"
     )
     tiles = page.locator(".duel-tile")
-    assert tiles.count() == len(ids) == 3
+    assert tiles.count() == len(ids)
     for i, metric in enumerate(ids):
         tile = tiles.nth(i)
         assert tile.get_attribute("data-metric") == metric
         assert tile.locator(".duel-half").count() == 2 and tile.locator(".duel-diff").count() == 1
-        # The two values written on the tile are those of the model, and the indicator agrees with them.
+        # The two values written on the tile are those of the model, and the difference agrees with them.
         shown = tile.locator(".duel-half .pc-value").all_inner_texts()
         expected = page.evaluate(
             """(id) => { const P = window.VolleyCoachParts, V = window.VolleyPlayer, U = window.VolleyPlayerUI, C = P.C;
               const m = n => V.stats(C.data, n, {kind: 'match'}).metrics[id];
               const a = m(C.duel.left.playerId), b = m(C.duel.right.playerId), d = window.VolleyDuel.difference(a, b);
-              return [[U.valueText(a), U.valueText(b)], d.kind, d.higher, d.chevrons]; }""",
+              return [[U.valueText(a), U.valueText(b)], d.kind, d.higher, a.kind]; }""",
             metric,
         )
         # A side without data shows « NA » (UI-PLAYER-CARD-133), never a zero.
-        assert [s.strip() for s in shown] == expected[0], (metric, shown, expected)
+        assert [x.strip() for x in shown] == expected[0], (metric, shown, expected)
         diff = tile.locator(".duel-diff")
         assert f"diff-{expected[1]}" in diff.get_attribute("class")
-        chev = diff.locator(".chev")
+        # The letter of the higher player stands over the gap.
+        key = diff.locator(".duel-letter-s")
         if expected[1] == "diff":
-            glyph = "◀" if expected[2] == "A" else "▶"
-            assert chev.inner_text() == glyph * expected[3], (metric, chev.inner_text(), expected)
+            assert key.inner_text() == expected[2], (metric, key.inner_text(), expected)
         else:
-            assert chev.count() == 0
-        # One chart with the two curves, A solid and B dashed, and its legend.
-        assert tile.locator(".duel-curve").count() == 1
+            assert key.count() == 0
+        # One chart with the two curves (a workload indicator has none).
+        assert tile.locator(".duel-curve").count() == (0 if expected[3] == "WORKLOAD" else 1)
     if page.locator("svg.duel-curve").count():  # a chart with data: its legend names the two line styles
         assert "A (trait plein)" in page.locator(".duel-legend").first.inner_text()
     assert errors == []
     page.close()
 
 
-def test_k2_rows_k3_folded_and_the_attack_panels_of_both_players(browser):
+def test_the_sections_follow_the_position_and_hold_both_players(browser):
     page, errors = _launch(browser, period="match")
-    assert page.locator(".pc-tier-k2 .duel-row").count() >= 1
-    row = page.locator(".duel-row").first
-    assert row.evaluate("e => e.getBoundingClientRect().height") >= 50
-    assert row.locator(".bar-a").count() == 1 and row.locator(".bar-b").count() == 1 and row.locator(".duel-mid .duel-diff").count() == 1
-    # K3 is folded by default and opens with its toggle (-136).
-    assert page.locator(".pc-tier-k3 .duel-row").count() == 0
-    if page.locator("[data-duel-k3]").count():  # K3 is empty for a position without a detail indicator
-        page.locator("[data-duel-k3]").click()
-        assert page.locator(".pc-tier-k3 .duel-row").count() >= 1
-        page.locator("[data-duel-k3]").click()
-        assert page.locator(".pc-tier-k3 .duel-row").count() == 0
-    # Two tabs, each panel holds the two players, told apart by their letter.
-    assert page.locator(".duel-tabs [data-duel-tab]").all_inner_texts() == ["Attaque par zone", "Attaque sous pression"]
-    assert page.locator(".duel-tab-panel .pc-owner").count() == 2
-    assert [o.strip()[:1] for o in page.locator(".duel-tab-panel .pc-owner").all_inner_texts()] == ["A", "B"]
-    page.locator('[data-duel-tab="pressure"]').click()
-    assert page.locator(".duel-tab-panel .pc-pressure-row").count() >= 2 and page.locator(".duel-tab-panel .pc-owner").count() == 2
+    role = page.evaluate(
+        "() => { const P = window.VolleyCoachParts; return P.normalizedRole(P.playerInfo(P.C.data.match, P.C.duel.left.playerId).position); }"
+    )
+    expected = ["indicators"]
+    if role in ("opp", "oh", "mb"):
+        expected += ["attack", "zones"]
+    if role == "setter":
+        expected += ["setting"]
+    if role in ("libero", "oh"):
+        expected += ["reception"]
+    if role != "libero":
+        expected += ["service"]
+    expected += ["moments", "match"]
+    assert page.locator(".duel-sec").evaluate_all("x => x.map(e => e.dataset.duelSec)") == expected
+    # One shortcut per section, under the two cards.
+    jumps = page.locator(".duel-view .coach-jumps [data-jump]")
+    assert jumps.evaluate_all("x => x.map(e => e.dataset.jump)") == ["#duel-" + x for x in expected]
+    assert page.locator(".duel-pair").bounding_box()["y"] < jumps.first.bounding_box()["y"]
+    # Both players everywhere: two bars per group, two lines per zone, two piles per box.
+    for group in page.locator("[data-duel-group]").all():
+        assert group.locator(".duel-bar.a").count() == 1 and group.locator(".duel-bar.b").count() == 1
+    for cell in page.locator(".duel-cell:not(.off)").all():
+        assert cell.locator("[data-duel-line]").evaluate_all("x => x.map(e => e.dataset.duelLine)") == ["A", "B"]
+    assert page.locator("[data-duel-moment]").count() == 4
+    assert page.locator("[data-duel-moment] [data-duel-balance]").count() == 8
+    assert errors == []
+    page.close()
+
+
+def test_the_figures_of_the_attack_follow_the_situation_touched(browser):
+    page, errors = _launch(browser, period="match")
+    if not page.locator('[data-duel-chart="rotation"]').count():
+        page.close()
+        return
+    chart = page.locator('[data-duel-chart="rotation"]')
+    assert chart.locator(".duel-picked strong").inner_text() == "P1"
+    chart.locator('[data-duel-pick="rotation:4"]').click()
+    page.wait_for_timeout(150)
+    assert chart.locator(".duel-picked strong").inner_text() == "P4"
+    assert chart.locator('[data-duel-pick="rotation:4"]').get_attribute("aria-pressed") == "true"
+    assert page.evaluate("document.activeElement.dataset.duelPick") == "rotation:4"
+    assert errors == []
+    page.close()
+
+
+def test_the_names_follow_the_shortcuts_once_the_cards_are_scrolled_away(browser):
+    page, errors = _launch(browser, period="match")
+    assert not page.locator(".duel-stuck").is_visible()
+    page.locator('[data-jump="#duel-match"]').click()
+    page.wait_for_timeout(300)
+    names = page.locator(".duel-stuck")
+    assert names.is_visible()
+    assert [x.strip()[:1] for x in names.locator(".duel-who").all_inner_texts()][0] == "A"
+    assert names.locator("[data-duel-change-bar]").count() == 1
+    assert errors == []
+    page.close()
+
+
+@pytest.mark.parametrize("theme", ["night", "carbon", "light", "intense"])
+def test_the_two_players_keep_their_own_colour_in_every_theme(browser, theme):
+    page, errors = _launch(browser, period="match")
+    page.evaluate("t => window.VolleyTheme.set(t)", theme)
+    page.wait_for_timeout(150)
+    colour = "e => getComputedStyle(e).backgroundColor"
+    a = page.locator(".duel-left .duel-letter").evaluate(colour)
+    b = page.locator(".duel-right .duel-letter").evaluate(colour)
+    light = theme in ("light", "intense")
+    assert a == ("rgb(11, 31, 58)" if light else "rgb(244, 248, 255)"), (theme, a)
+    assert b == ("rgb(224, 0, 122)" if light else "rgb(255, 46, 166)"), (theme, b)
+    # The bars and the letters of the tiles use the same pair.
+    for key, expected in (("a", a), ("b", b)):
+        assert page.locator(f".duel-half .duel-{key}-key").first.evaluate(colour) == expected
     assert errors == []
     page.close()
 
@@ -120,7 +176,7 @@ def test_k2_rows_k3_folded_and_the_attack_panels_of_both_players(browser):
 def test_the_duel_gives_no_verdict_and_back_returns_to_the_roster(browser):
     page, errors = _launch(browser, period="match")
     text = page.locator(".duel-view").inner_text().lower()
-    for word in ("avantage", "meilleur", "recommandé", "remplacer", "score"):
+    for word in ("avantage", "meilleur", "recommandé", "remplacer", "score global", "note"):
         assert word not in text, word
     page.locator("[data-duel-back]").click()
     page.wait_for_timeout(150)
@@ -132,7 +188,12 @@ def test_the_duel_gives_no_verdict_and_back_returns_to_the_roster(browser):
 def test_the_duel_fits_an_ipad_in_portrait_without_horizontal_scroll(browser):
     page, errors = _launch(browser, {"width": 820, "height": 1180}, period="match")
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
-    assert page.locator(".duel-tile").count() == 3 and page.locator(".duel-half").count() == 6
+    assert page.locator(".duel-half").count() == 2 * page.locator(".duel-tile").count()
+    # The two players are side by side, never one under the other, and « Changer B » stays between them.
+    a, b = [x.bounding_box() for x in page.locator(".duel-side").all()]
+    assert a["y"] == b["y"] and a["x"] + a["width"] <= b["x"]
+    pick = page.locator(".duel-vs select").bounding_box()
+    assert a["x"] + a["width"] <= pick["x"] and pick["x"] + pick["width"] <= b["x"]
     assert errors == []
     page.close()
 
@@ -190,8 +251,8 @@ def test_a_workload_indicator_shows_only_its_figures_and_the_sample(browser):
     """UI-COACH-DUEL-87b: an indicator without a staff reference (a share of the team's actions) has no reference,
     gap or trend row."""
     page, errors = _launch(browser, period="match")
-    page.locator('[data-duel-tab], .duel-row[data-duel-detail]').first.wait_for()
-    ids = page.locator(".duel-row[data-duel-detail], .duel-tile[data-duel-detail]").evaluate_all("x => x.map(e => e.dataset.duelDetail)")
+    page.locator('.duel-tile[data-duel-detail]').first.wait_for()
+    ids = page.locator(".duel-tile[data-duel-detail]").evaluate_all("x => x.map(e => e.dataset.duelDetail)")
     workload = [i for i in ids if i in ("attackInvolvement",)]
     performance = [i for i in ids if i not in workload]
     assert performance, ids
@@ -229,8 +290,8 @@ def test_the_launch_payload_has_two_players_of_one_position_and_nothing_is_store
         [duel["left"]["playerId"], duel["right"]["playerId"]],
     )
     assert ours[0] == ours[1] and ours[0].lower() == duel["position"].lower()
-    # Changing B, the period and the tab writes nothing either.
-    page.locator('[data-duel-tab="pressure"]').click()
+    # Changing B, the period and the situation touched writes nothing either.
+    page.locator("[data-duel-pick]").last.click()
     page.locator('.duel-tools [data-period="match"]').click()
     page.wait_for_timeout(150)
     assert page.evaluate(snapshot) == before
@@ -281,26 +342,26 @@ def test_the_attack_detail_adds_the_position_fields_after_reception_and_transiti
     assert not errors
 
 
-def test_a_setter_duel_replaces_the_attack_tab_by_the_distribution(browser):
-    # UI-COACH-DUEL-100: « Où ils distribuent », neutral segments by role of the next hitter with the sample. The reference
-    # has a single setter, so the same one fills both slots here.
+def test_a_setter_duel_replaces_the_attack_by_the_distribution(browser):
+    # UI-COACH-DUEL-100: « Où ils distribuent », who gets the ball after each kind of first ball. The reference has a
+    # single setter, so the same one fills both slots here.
     page, errors = open_reference(browser, {"width": 1180, "height": 820})
     page.evaluate(
         "() => { const C = window.VolleyCoachParts.C; C.duel = { screen: 'DUEL', position: 'S', left: { playerId: '4', slot: 'LEFT' }, "
         "right: { playerId: '4', slot: 'RIGHT' }, period: 'MATCH' }; C.period = 'match'; C.view = 'duel'; window.VolleyCoachParts.render(); }"
     )
     page.wait_for_timeout(200)
-    assert page.locator('[data-duel-tab="distribution"]').inner_text() == "Où ils distribuent"
-    assert page.locator('[data-duel-tab="zones"]').count() == 0
-    sides = page.locator("[data-duel-dist]")
-    assert sides.count() == 2
-    assert "passes suivies" in sides.first.inner_text()
-    assert page.locator("[data-duel-dist] li").count() >= 2
+    section = page.locator('[data-duel-sec="setting"]')
+    assert section.locator("h2").inner_text() == "Où ils distribuent"
+    assert page.locator('[data-duel-sec="attack"], [data-duel-sec="zones"]').count() == 0
+    assert section.locator("[data-duel-situation]").count() == 3
+    assert "passes" in section.locator(".duel-after").first.inner_text()
+    assert section.locator("[data-duel-group]").count() >= 9
     assert not errors
 
 
 def test_a_live_update_computes_the_open_page_again_and_keeps_its_state(browser):
-    # UI-COACH-DUEL-93 / -96 and UI-COACH-ANALYSIS-89 / -91: the page is recomputed on a live change; the pair, the order of
+    # UI-COACH-DUEL-93 / -96: the page is recomputed on a live change; the pair, the order of
     # the sides, the period and the open detail panel stay.
     page, errors = open_coach(browser, {"width": 1180, "height": 820})
     # The live match of the capture (not a replayed file: a replay is never updated).
