@@ -308,9 +308,27 @@ test('setter indicators: set quality and attack on sets', () => {
     { kind: 'match' }
   );
   assert.equal(s.metrics.setQuality.counts.n, 3);
-  assert.equal(Math.round(s.metrics.setQuality.value), 83); // (2 + 0.5) / 3
+  assert.equal(Math.round(s.metrics.setQuality.value), 67); // 2 good sets of 3
   assert.equal(s.metrics.attackOnSets.value, 0); // (1 − 1) / 3
   assert.equal(s.mainSkill, 'set');
+});
+
+test('set quality reads the recorded quality; without any it is not available, never 0 %', () => {
+  const roster = [
+    { number: 20, name: 'S', position: 'setter' },
+    { number: 1, name: 'OH', position: 'oh' },
+  ];
+  const rally = (result, quality) => [{ ...act(20, 'set', result), quality }, act(1, 'attack', 'continue')];
+  const of = (rallies) => V.stats(source(roster, rallies), 20, { kind: 'match' }).metrics.setQuality;
+  const graded = of([rally('continue', 'perfect'), rally('continue', 'positive'), rally('continue', 'poor')]);
+  assert.equal(Math.round(graded.value), 67);
+  assert.equal(of([rally('continue'), rally('error')]).value, null);
+});
+
+test('only a direct fault is a reception error: a bad reception kept in play is not', () => {
+  assert.equal(V.receptionGrade({ result: 'continue', quality: 'negative' }), 1);
+  assert.equal(V.receptionGrade({ result: 'error', quality: 'negative' }), 0);
+  assert.equal(V.receptionGrade({ result: 'point', quality: 'perfect' }), 3);
 });
 
 test('involvement is a share of the team actions while the player is on court', () => {
@@ -493,14 +511,14 @@ test('« Attaque sous pression »: side-out attacks by the result of the recepti
   assert.equal(V.stats(none, 9, { kind: 'match' }).pressure, null);
 });
 
-test('« Impact par rotation »: four colours on the attack limits of the position, red below 0 % (-161)', () => {
+test('« Impact par rotation »: three colours on the attack limits of the position, red below the second (-161)', () => {
   // OPP limits 30 / 20; OH 27.5 / 17.5.
   assert.deepEqual(
     [35, 30, 25, 20, 10, 0, -5].map((v) => V.efficiencyBand('opp', v)),
-    ['good', 'good', 'fair', 'fair', 'watch', 'watch', 'bad']
+    ['good', 'good', 'fair', 'fair', 'bad', 'bad', 'bad']
   );
   assert.equal(V.efficiencyBand('oh', 27.5), 'good');
-  assert.equal(V.efficiencyBand('oh', 17), 'watch');
+  assert.equal(V.efficiencyBand('oh', 17), 'bad');
   assert.equal(V.efficiencyBand('libero', 50), null, 'no attack rule for a libero');
   assert.equal(V.efficiencyBand('opp', null), null);
 });

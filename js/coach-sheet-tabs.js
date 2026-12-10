@@ -474,9 +474,9 @@
           limits[1] +
           '–' +
           limits[0] +
-          ' %</span><span><i class="band-watch"></i>0–' +
+          ' %</span><span><i class="band-bad"></i>&lt; ' +
           limits[1] +
-          ' %</span><span><i class="band-bad"></i>&lt; 0 %</span>'
+          ' %</span>'
         : '') +
       '<span>' +
       esc(t('attackShare.legendLow')) +

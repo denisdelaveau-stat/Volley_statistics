@@ -31,7 +31,13 @@
 
   // ------------------------------------------------------------------ difference indicator (-129 to -133)
   function gapText(d) {
-    return d.unit === '/set' ? '+' + d.gap.toFixed(2) : '+' + Math.round(d.gap) + ' ' + t('coach.duel.pts');
+    return d.unit === '/set'
+      ? '+' +
+          d.gap.toLocaleString(document.documentElement.lang || undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })
+      : '+' + Math.round(d.gap) + ' ' + t('coach.duel.pts');
   }
   function diffHTML(a, b) {
     var d = D.difference(a, b),
@@ -208,7 +214,12 @@
     if (m.value == null || !m.rule) return '–';
     var g = m.value - m.rule[0];
     return m.metricId === 'blockImpact'
-      ? (g > 0 ? '+' : '') + g.toFixed(2) + t('player.unit.perSet')
+      ? (g > 0 ? '+' : '') +
+          g.toLocaleString(document.documentElement.lang || undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          }) +
+          t('player.unit.perSet')
       : (g > 0 ? '+' : '') + Math.round(g) + ' ' + t('coach.duel.detail.pts');
   }
   function trendWord(m) {

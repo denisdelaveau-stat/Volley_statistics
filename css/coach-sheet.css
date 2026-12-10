@@ -1130,3 +1130,11 @@ html[data-tone='light'] .pc-zone-legend .fault {
   color: var(--coach-muted);
   font-weight: 800;
 }
+/* « PLAYER FOCUS » stays on one line beside the eight tabs of an iPad held flat. */
+@media (min-width: 1000px) {
+  .coach-nav .player-focus-tab {
+    white-space: nowrap;
+    padding: 0 2px;
+    font-size: 13px;
+  }
+}
