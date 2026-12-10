@@ -107,17 +107,18 @@
   function qualityValue(e) {
     return String((e && e.quality) || (e && e.grade) || '').toLowerCase();
   }
-  // Reception grade (DOM-THRESHOLDS-03): recorded 0–3 grade, else ✓ = 3, O = 2. Only a direct fault is a 0, an error:
-  // a bad reception recorded in play is a 1, even graded 0 (a 0 with no result at all stays an error).
+  // Reception grade (DOM-THRESHOLDS-03), the one rule of every reception figure: 0 = point lost (direct fault),
+  // 1 = poor reception, ball still in play, 2 = good reception. A recorded quality wins over the result (perfect or
+  // positive = 2, anything lower in play = 1; a 0 without any result stays a 0); else Point = 2, Continue = 1.
   function receptionGrade(e) {
     var o = outcome(e);
     if (o === 'negative') return 0;
-    var graded = { 3: 3, 2: 2, 1: 1, 0: 1, perfect: 3, excellent: 3, positive: 2, good: 2, poor: 1, negative: 1 }[
-      qualityValue(e)
+    var quality = qualityValue(e);
+    if (!e.result && (quality === '0' || quality === 'negative')) return 0;
+    var graded = { 3: 2, 2: 2, 1: 1, 0: 1, perfect: 2, excellent: 2, positive: 2, good: 2, poor: 1, negative: 1 }[
+      quality
     ];
-    if (graded === 1 && !e.result && ['0', 'negative'].indexOf(qualityValue(e)) >= 0) return 0;
-    if (graded != null) return graded;
-    return o === 'positive' ? 3 : 2;
+    return graded != null ? graded : o === 'positive' ? 2 : 1;
   }
   // The sets read by their recorded quality: perfect or positive is a ✓, a fault a ✕, anything else in play. Empty
   // when no set says anything about its quality (no grade, no ✓): « continue » and faults alone would give 0 %.
@@ -144,8 +145,9 @@
       })
     );
   }
-  // Skill efficiency (DOM-STATS-10): attack and block (✓ − ✕) / n (block only with intermediate contacts), reception,
-  // defence and set: not negative / n; other skills (✓ − ✕) / n. Whole percent, null on an empty sample.
+  // Skill efficiency (DOM-STATS-10): attack and block (✓ − ✕) / n (block only with intermediate contacts), reception:
+  // good (grade 2) / n; defence and set: not negative / n; other skills (✓ − ✕) / n. Whole percent, null on an empty
+  // sample.
   function skillEfficiency(source, skill, events) {
     if (!events.length) return null;
     var pos = count(events, function (e) {
@@ -155,8 +157,15 @@
         return outcome(e) === 'negative';
       });
     if (skill === 'block' && !hasIntermediate(source, events)) return null;
-    if (skill === 'reception' || skill === 'defense' || skill === 'set')
-      return Math.round(((events.length - neg) * 100) / events.length);
+    if (skill === 'reception')
+      return Math.round(
+        (count(events, function (e) {
+          return receptionGrade(e) === 2;
+        }) *
+          100) /
+          events.length
+      );
+    if (skill === 'defense' || skill === 'set') return Math.round(((events.length - neg) * 100) / events.length);
     return Math.round(((pos - neg) * 100) / events.length);
   }
   function gradeValue(value, rule) {
@@ -278,7 +287,7 @@
   function rotationOf(r) {
     return +String(r.rotation || '').replace(/\D/g, '') || null;
   }
-  // The attack that follows each set of the player, by the first ball of the possession: perfect reception (✓), other
+  // The attack that follows each set of the player, by the first ball of the possession: good reception, poor
   // reception, or transition (dig, free ball).
   function setFlow(rallies, number) {
     var groups = ['good', 'hard', 'transition'].map(function (id) {
@@ -296,7 +305,7 @@
         for (var j = i + 1; j < list.length && !attack; j++)
           if (own(list[j]) && list[j].action === 'attack') attack = list[j];
         if (!attack) return;
-        var g = groups[first && first.action === 'reception' ? (outcome(first) === 'positive' ? 0 : 1) : 2],
+        var g = groups[first && first.action === 'reception' ? (receptionGrade(first) === 2 ? 0 : 1) : 2],
           who = String(attack.player);
         g.total++;
         g.byPlayer[who] = (g.byPlayer[who] || 0) + 1;
@@ -324,8 +333,9 @@
       (r.actions || []).forEach(function (e) {
         if (!own(e) || e.action !== action || !same(e.player, number)) return;
         row.n++;
-        if (outcome(e) === 'positive') row.ok++;
-        else if (outcome(e) === 'negative') row.x++;
+        var grade = action === 'reception' ? receptionGrade(e) : null;
+        if (grade === 2 || (grade == null && outcome(e) === 'positive')) row.ok++;
+        else if (grade === 0 || (grade == null && outcome(e) === 'negative')) row.x++;
       });
     });
     return out;
@@ -437,6 +447,7 @@
       values = events.map(function (e) {
         var o = outcome(e);
         if (skill === 'set') return o === 'positive' ? 100 : 0;
+        if (skill === 'reception') return receptionGrade(e) === 2 ? 100 : 0;
         if (firstTouch) return o === 'negative' ? 0 : 100;
         return o === 'positive' ? 100 : o === 'negative' ? -100 : 0;
       }),
@@ -478,14 +489,14 @@
   function skillTrendKnown(source, skill, events) {
     return trendInfo(source, skill, events).known;
   }
-  // Value plotted by the curve: the same measure as the indicator (perfect reception %, controlled defence %);
+  // Value plotted by the curve: the same measure as the indicator (good reception %, controlled defence %);
   // attack and block keep their efficiency, serve its effectiveness.
   function curveValue(source, skill, events) {
     if (!events.length) return null;
     if (skill === 'reception')
       return Math.round(
         (count(events, function (e) {
-          return receptionGrade(e) === 3;
+          return receptionGrade(e) === 2;
         }) *
           100) /
           events.length
@@ -533,13 +544,13 @@
       return { points: null, reason: 'NO_CONTACT' };
     return { points: points, reason: null };
   }
-  // Raw ✓ / O / ✕ counts; reception counts its grades (✓ = grade 3, ✕ = grade 0).
+  // Raw ✓ / O / ✕ counts; reception counts its grades (✓ = grade 2, O = grade 1, ✕ = grade 0).
   function counts(skill, events) {
     var ok = 0,
       x = 0;
     events.forEach(function (e) {
       var o = skill === 'reception' ? receptionGrade(e) : outcome(e);
-      if (o === 3 || o === 'positive') ok++;
+      if (o === 2 || o === 'positive') ok++;
       else if (o === 0 || o === 'negative') x++;
     });
     return { ok: ok, o: events.length - ok - x, x: x, n: events.length };
@@ -598,15 +609,6 @@
     if (!n) return out;
     out.value = skill === 'attack' || skill === 'service' ? ((c.ok - c.x) * 100) / n : (c.ok * 100) / n;
     if (skill === 'reception') {
-      out.positivePct = Math.round(
-        ((n -
-          c.x -
-          count(events, function (e) {
-            return receptionGrade(e) === 1;
-          })) *
-          100) /
-          n
-      );
       out.errorPct = Math.round((c.x * 100) / n);
     }
     if (!rule || out.sample === 'insufficient') return out;
@@ -744,7 +746,6 @@
       out.rule = perf.rule;
       out.warning = perf.warning;
       if (skill === 'reception') {
-        out.positivePct = perf.positivePct == null ? null : perf.positivePct;
         out.errorPct = perf.errorPct == null ? null : perf.errorPct;
       }
       if (skill === 'block') {
@@ -1152,12 +1153,14 @@
 
   // ------------------------------------------------------------------ « Où il marque » (-153, product rule)
   // The capture does not record where an attack is hit; the zone is inferred from the player's zone at the start of
-  // the rally (product owner, 2026-12-05), for the attacks only (never the serves), for an OH or an OPP:
+  // the rally (product owner, 2026-12-05), for the attacks only (never the serves), for an OH, an OPP or an MB:
   //   OPP: zone 4 → 4; zone 2 or 3 → 2; zone 5, 6 or 1 → 1 (back-row attack).
   //   OH:  zone 3 or 4 → 4; zone 2 → 2; zone 5, 6 or 1 → 6 (pipe).
+  //   MB:  always zone 3 (quick attack at the net; product owner, 2026-12-10).
   var ATTACK_ZONE = {
     opp: { 1: 1, 2: 2, 3: 2, 4: 4, 5: 1, 6: 1 },
     oh: { 1: 6, 2: 2, 3: 4, 4: 4, 5: 6, 6: 6 },
+    mb: { 1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3 },
   };
   function zoneAt(source, r, number) {
     var court = rallyCourt(source, r),
@@ -1173,7 +1176,7 @@
   function attackZones(source, rallies, number, key) {
     var rule = ATTACK_ZONE[key];
     if (!rule) return null;
-    // `allowed`: the zones the rule can give (OPP 1, 2, 4; OH 2, 4, 6); the others are greyed on the court (-153).
+    // `allowed`: the zones the rule can give (OPP 1, 2, 4; OH 2, 4, 6; MB 3); the others are greyed on the court (-153).
     var out = { inferred: true, unknown: 0, allowed: [] };
     Object.keys(rule).forEach(function (z) {
       if (out.allowed.indexOf(rule[z]) < 0) out.allowed.push(rule[z]);
@@ -1230,14 +1233,9 @@
 
   // ------------------------------------------------------------------ « Attaque sous pression » (-154, product rule)
   // Side-out attacks of the player (the first attack of the team in a rally where the opponent served), grouped by
-  // the reception before them, graded by its result (product owner, 2026-12-06, until the capture records a grade):
-  // Point = 2 (good reception), Continue = 1 (difficult reception), Erreur = 0 (counted with the difficult ones).
+  // the reception before them (receptionGrade): good (2), or poor (1); a lost reception (0) ends the rally.
   // Each group: n, point, in play, fault or blocked, net efficiency (%) and sample. Null when the source records no
   // reception at all.
-  function receptionGradeOf(e) {
-    var o = outcome(e);
-    return o === 'positive' ? 2 : o === 'negative' ? 0 : 1;
-  }
   function attackPressure(source, rallies, number) {
     var any = allEvents(source).some(function (e) {
       return own(e) && e.action === 'reception';
@@ -1263,7 +1261,7 @@
         out.unknown++;
         return;
       }
-      var g = receptionGradeOf(reception) === 2 ? out.good : out.difficult;
+      var g = receptionGrade(reception) === 2 ? out.good : out.difficult;
       g.n++;
       if (first.outcome === 'KILL') g.point++;
       else if (first.outcome === 'IN_PLAY') g.inPlay++;
@@ -1386,7 +1384,6 @@
           perfect: metrics.receptionQuality.counts.ok,
           errors: metrics.receptionQuality.counts.x,
           quality: metrics.receptionQuality.value,
-          positivePct: metrics.receptionQuality.positivePct == null ? null : metrics.receptionQuality.positivePct,
           errorPct: metrics.receptionQuality.errorPct == null ? null : metrics.receptionQuality.errorPct,
           sample: metrics.receptionQuality.sample,
           status: metrics.receptionQuality.status,
@@ -1434,7 +1431,7 @@
         perRotation: shareModel ? shareModel.byRotation : null,
         perPhase: shareModel ? shareModel.byPhase : null,
         attackShare: shareModel,
-        // Zones inferred from the rotation (OH, OPP); the capture does not record the reception before an attack (O12).
+        // Zones inferred from the rotation (OH, OPP, MB); the capture does not record the reception before an attack (O12).
         setFlow: setFlow(part.rallies, number),
         receptionRotation: receptionByRotation(part.rallies, number),
         serviceSets: serviceBySet(part.rallies, number),
@@ -1455,6 +1452,106 @@
     deepFreeze(result);
     if (values) values[key] = result;
     return result;
+  }
+
+  // ------------------------------------------------------------------ the team, or one of its positions
+  // The figures of every player of `role` (null: the whole team) added up for the period: no figure of one player comes
+  // out. A share is a share of all the team attacks of the period.
+  function group(source, role, scope) {
+    source = source || {};
+    var empty = function () {
+        return { attempts: 0, kills: 0, errors: 0, blocked: 0 };
+      },
+      add = function (to, from) {
+        ['attempts', 'kills', 'errors', 'blocked'].forEach(function (k) {
+          to[k] += (from && from[k]) || 0;
+        });
+      },
+      six = [1, 2, 3, 4, 5, 6],
+      out = {
+        attack: empty(),
+        team: empty(),
+        blocks: 0,
+        rotations: six.map(function () {
+          return { mine: empty(), team: empty() };
+        }),
+        phases: { sideOut: { mine: empty(), team: empty() }, transition: { mine: empty(), team: empty() } },
+        byPosition: {},
+        zones: null,
+        reception: { n: 0, ok: 0 },
+        defence: { n: 0, ok: 0 },
+        receptionRotation: six.map(function (r) {
+          return { key: r, n: 0, ok: 0, x: 0 };
+        }),
+        distribution: ['good', 'hard', 'transition'].map(function (id) {
+          return { id: id, total: 0, kills: 0, errors: 0, byPosition: {} };
+        }),
+      },
+      positions = {};
+    roster(source).forEach(function (p) {
+      positions[String(p.number)] = roleKey(p.position);
+    });
+    roster(source).forEach(function (p) {
+      if (p.number == null || p.number === '') return;
+      var s = stats(source, p.number, scope),
+        key = roleKey(p.position),
+        mine = !role || key === role;
+      (s.perRotation || []).forEach(function (row) {
+        var cell = out.rotations[row.rotation - 1];
+        if (!cell) return;
+        add(cell.team, row);
+        add(out.team, row);
+        if (!out.byPosition[key]) out.byPosition[key] = empty();
+        add(out.byPosition[key], row);
+        if (mine) {
+          add(cell.mine, row);
+          add(out.attack, row);
+        }
+      });
+      Object.keys(out.phases).forEach(function (phase) {
+        var row = s.perPhase && s.perPhase[phase];
+        add(out.phases[phase].team, row);
+        if (mine) add(out.phases[phase].mine, row);
+      });
+      if (!mine) return;
+      out.blocks += s.metrics.blockImpact.blocks || 0;
+      ['reception', 'defence'].forEach(function (name) {
+        var c = s.metrics[name + 'Quality'].counts;
+        out[name].n += c.n;
+        out[name].ok += c.ok;
+      });
+      s.receptionRotation.forEach(function (row, i) {
+        ['n', 'ok', 'x'].forEach(function (k) {
+          out.receptionRotation[i][k] += row[k];
+        });
+      });
+      s.setFlow.groups.forEach(function (from, i) {
+        var to = out.distribution[i];
+        to.total += from.total;
+        to.kills += from.kills;
+        to.errors += from.errors;
+        Object.keys(from.byPlayer).forEach(function (number) {
+          var at = positions[number] || 'other';
+          to.byPosition[at] = (to.byPosition[at] || 0) + from.byPlayer[number];
+        });
+      });
+      if (!s.zones) return;
+      if (!out.zones) {
+        out.zones = { inferred: true, unknown: 0, allowed: [] };
+        six.forEach(function (z) {
+          out.zones['z' + z] = Object.assign(empty(), { inPlay: 0 });
+        });
+      }
+      out.zones.unknown += s.zones.unknown;
+      s.zones.allowed.forEach(function (z) {
+        if (out.zones.allowed.indexOf(z) < 0) out.zones.allowed.push(z);
+      });
+      six.forEach(function (z) {
+        add(out.zones['z' + z], s.zones['z' + z]);
+        out.zones['z' + z].inPlay += s.zones['z' + z].inPlay;
+      });
+    });
+    return deepFreeze(out);
   }
 
   // ------------------------------------------------------------------ indicators of a position (4.14)
@@ -1500,6 +1597,7 @@
     indicators: indicators,
     tiers: tiers,
     efficiencyBand: efficiencyBand,
+    group: group,
     evolution: evolution,
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -108,7 +108,7 @@
       '" data-player-role="' +
       r +
       '">' +
-      esc(ROLE_SHORT[r] || String(r || '—').toUpperCase()) +
+      esc(ROLE_SHORT[r] || String(r || 'NA').toUpperCase()) +
       '</span>'
     );
   }
@@ -313,9 +313,7 @@
               return r.set === (+m.currentSet || 1);
             })
       ) +
-      '<p class="live-threshold-note">' +
-      esc(t('coach.live.thresholdNote')) +
-      '</p></div>';
+      '</div>';
     content.innerHTML = h;
   }
   function focusPlayers() {

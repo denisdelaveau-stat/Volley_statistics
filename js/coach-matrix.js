@@ -329,7 +329,7 @@
           '">' +
           esc(p.number) +
           '</span><span class="mx-role">' +
-          esc(ROLE_SHORT[role] || '—') +
+          esc(ROLE_SHORT[role] || 'NA') +
           '</span><b class="mx-count" title="' +
           esc(t('matrix.touches')) +
           '">' +
@@ -445,7 +445,7 @@
       P.sharedHeading(esc(t('matrix.title')), '', controls(m), 'rotations-head') +
       legend() +
       grid(m) +
-      P.footer(t('coach.reference', { n: '07' }));
+      P.footer();
   }
 
   P.renderMatrix = renderMatrix;

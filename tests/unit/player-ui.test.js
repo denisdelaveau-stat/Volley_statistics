@@ -46,7 +46,7 @@ test('every data spelling of a role gives the same label; SET, SETTER and LIB ne
     ['OPP', 'Po'],
   ])
     assert.equal(U.roleShort(value), code, value);
-  assert.equal(U.roleShort(''), '—');
+  assert.equal(U.roleShort(''), 'NA');
   assert.equal(U.roleShort('coach'), 'COACH');
 });
 

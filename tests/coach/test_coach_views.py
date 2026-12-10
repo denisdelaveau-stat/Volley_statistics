@@ -41,7 +41,7 @@ def test_coach_navigation_live_data_and_player_detail(browser):
     # Seven cards: the five essential indicators on the first line, the direct errors and the block on the second.
     assert page.locator("#coachContent .coach-kpi").count() == 7
     assert page.locator("#coachContent .coach-kpi h3").all_inner_texts() == [
-        "Side-out", "Break point", "Efficacité attaque", "Réception +", "Service", "Erreurs directes", "Bloc"
+        "Side-out", "Break point", "Efficacité attaque", "Bonnes réceptions", "Service", "Erreurs directes", "Bloc"
     ]
     assert page.locator("#coachContent .coach-kpi").nth(5).locator(".sample").inner_text().startswith("Att. ")
 

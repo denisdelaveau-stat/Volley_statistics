@@ -83,7 +83,7 @@ def test_bars_cells_show_bar_value_trend_and_sample_and_follow_the_model(browser
             if (!td) return;
             const shown = td.querySelector('.an-value');
             if (!c.participates) { if (!/Ne participe pas/.test(td.textContent)) bad.push([p.number, a.id, 'part']); else ok++; return; }
-            const want = c.value == null || c.confidence === 'INSUFFICIENT' ? '–' : U.valueText(c);
+            const want = c.value == null || c.confidence === 'INSUFFICIENT' ? 'NA' : U.valueText(c);
             if (shown.textContent.trim() !== want) bad.push([p.number, a.id, shown.textContent, want]); else ok++;
           }));
           return {ok, bad}; }"""

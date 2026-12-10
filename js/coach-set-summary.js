@@ -42,9 +42,10 @@
       return ownEvent(e) && e.action === 'reception';
     })[0];
     if (!rec) return null;
+    var grade = window.VolleyPlayer.receptionGrade(rec);
     return {
       playerId: String(rec.player),
-      quality: rec.result === 'error' ? '✕' : rec.result === 'point' ? '✓' : 'O',
+      quality: grade === 0 ? '✕' : grade === 2 ? '✓' : 'O',
     };
   }
   function toModelRallies(rallies) {
@@ -287,14 +288,8 @@
     },
   };
   var ROLE_SHORT = P.ROLE_SHORT;
-  function badgeA() {
-    return '<span class="ss-badge-a" aria-label="' + esc(t('coach.opponent')) + '">A</span>';
-  }
   function chip(text, cls) {
     return '<span class="ss-chip ' + (cls || '') + '">' + text + '</span>';
-  }
-  function signed(n) {
-    return (n > 0 ? '+' : '') + n;
   }
   function kpiCard(title, value, sub, state, extra) {
     return (
@@ -395,7 +390,7 @@
       .join('');
   }
   function quality(rec) {
-    if (!rec.n) return '–';
+    if (!rec.n) return 'NA';
     return (
       rec.n +
       ' · <b class="q-good">✓' +
@@ -555,11 +550,11 @@
       : t('summary.timeoutsNone');
     h +=
       '<section class="ss-card ss-banner"><div class="ss-team us"><span>' +
-      esc(t('summary.us')) +
+      'HOME' +
       '</span><strong>' +
       m.score.us +
       '</strong></div><div class="ss-dash" aria-hidden="true">–</div><div class="ss-team opp">' +
-      badgeA() +
+      '<span>AWAY</span>' +
       '<strong>' +
       m.score.opp +
       '</strong></div><div class="ss-meta"><span>SET ' +
@@ -635,16 +630,16 @@
             '" aria-label="' +
             esc(w === 'US' ? t('summary.pointUs') : t('summary.pointOpp')) +
             '">' +
-            (w === 'US' ? 'N' : 'A') +
+            (w === 'US' ? 'H' : 'A') +
             '</span>'
           );
         })
         .join('') +
       '</div></div><div class="ss-mcount"><span class="us">' +
-      esc(t('summary.us')) +
+      'HOME' +
       '<strong>' +
       m.momentum.us +
-      '</strong></span><b aria-hidden="true">·</b><span class="opp">A<strong>' +
+      '</strong></span><b aria-hidden="true">·</b><span class="opp">AWAY<strong>' +
       m.momentum.opp +
       '</strong></span></div></div></section>';
     // 7. Points by cause: every bar of ours green, every bar of A red (UI-COACH-SET-SUMMARY-13)
@@ -681,7 +676,7 @@
       tg = m.targeted,
       sc = m.scorer;
     h +=
-      '<h2 class="ss-section-title">' +
+      '<h2 class="ss-section-title ss-findings-title">' +
       esc(t('summary.findings')) +
       '</h2><section class="ss-findings"><article class="ss-card ss-finding bad"><span class="ss-icon" aria-hidden="true">△</span><div><h3>' +
       esc(t('summary.whereLose')) +
@@ -738,43 +733,46 @@
       '</h2><p class="coach-subtitle">' +
       esc(t('summary.rotationsSub')) +
       '</p>' +
-      m.rotations
-        .map(function (x) {
-          var cls =
-            m.weakest && m.weakest.rotation === x.rotation
-              ? 'weak'
-              : m.best && m.best.rotation === x.rotation
-                ? 'best'
-                : '';
-          return (
-            '<div class="ss-rot ' +
-            cls +
-            '"><span>P' +
-            x.rotation +
-            '</span><div class="ss-track"><i style="width:' +
-            (x.total ? Math.max(8, Math.min(100, 50 + x.net * 10)) : 0) +
-            '%"></i></div><strong>' +
-            signed(x.net) +
-            '</strong><small>SO ' +
-            S.ratioText(x.so) +
-            ' · BP ' +
-            S.ratioText(x.bp) +
-            '</small></div>'
-          );
-        })
-        .join('') +
+      P.rotationBars(
+        m.rotations.map(function (x) {
+          return {
+            key: 'p' + x.rotation,
+            label: 'P' + x.rotation,
+            total: x.total,
+            won: x.won,
+            diff: x.net,
+            rn: x.so.d,
+            sn: x.bp.d,
+            so: x.so,
+            bp: x.bp,
+          };
+        }),
+        'all',
+        Math.max.apply(
+          null,
+          [3].concat(
+            m.rotations.map(function (x) {
+              return Math.abs(x.net);
+            })
+          )
+        ),
+        null,
+        function (x) {
+          return 'SO ' + S.ratioText(x.so) + ' · BP ' + S.ratioText(x.bp);
+        }
+      ) +
       '<p class="coach-note">' +
       esc(t('summary.rotationsNote')) +
       '</p></section><section class="ss-awards"><article class="ss-card ss-award best"><span class="ss-icon" aria-hidden="true">♛</span><div><h3>' +
       esc(t('coach.bestRotation')) +
       '</h3><strong>' +
-      (m.best ? 'P' + m.best.rotation : '—') +
+      (m.best ? 'P' + m.best.rotation : 'NA') +
       '</strong><p>' +
       (m.best ? esc(t('summary.awardRallies', { won: m.best.won, lost: m.best.lost })) : '') +
       '</p></div></article><article class="ss-card ss-award weak"><span class="ss-icon" aria-hidden="true">△</span><div><h3>' +
       esc(t('coach.watch')) +
       '</h3><strong>' +
-      (m.weakest ? 'P' + m.weakest.rotation : '—') +
+      (m.weakest ? 'P' + m.weakest.rotation : 'NA') +
       '</strong><p>' +
       (m.weakest ? esc(t('summary.awardRallies', { won: m.weakest.won, lost: m.weakest.lost })) : '') +
       '</p></div></article></section>';
@@ -821,8 +819,14 @@
     // 11. Leads for the next set
     if (m.suggestions.length)
       h +=
-        '<h2 class="ss-section-title">' +
-        esc(setOver ? t('summary.leadsTitle', { set: next }) : t('summary.timeoutLeadsTitle')) +
+        '<h2 class="ss-section-title ss-leads-title">' +
+        esc(
+          lastOfMatch
+            ? t('summary.leadsLastTitle')
+            : setOver
+              ? t('summary.leadsTitle', { set: next })
+              : t('summary.timeoutLeadsTitle')
+        ) +
         '</h2><ol class="ss-leads">' +
         m.suggestions
           .map(function (s, i) {
@@ -851,22 +855,25 @@
       '</button>' +
       primary +
       '</div>';
-    // 13. Footer: integrity check
-    h +=
-      '<footer class="coach-footer ss-footer"><span>' +
-      esc(
-        t('summary.integrity', {
-          us: m.score.us,
-          opp: m.score.opp,
-          n: m.rallyCount,
-          mark: m.integrity.ok ? '✓' : '✕',
-        })
-      ) +
-      (m.integrity.ok ? '' : ' <b class="ss-warning">' + esc(t('summary.inconsistent')) + '</b>') +
-      '</span><span>' +
-      esc(t('summary.footer')) +
-      ' · VOLLEY LIVE</span></footer></section>';
+    // 13. Footer: only a warning, when the data of the set does not add up
+    if (!m.integrity.ok)
+      h +=
+        '<footer class="coach-footer ss-footer"><b class="ss-warning">' + esc(t('summary.inconsistent')) + '</b></footer>';
+    h += '</section>';
     content.innerHTML = h;
+    P.jumpBar(
+      [
+        ['.ss-banner', 'Score'],
+        ['.ss-gap', t('summary.jumpGap')],
+        ['.ss-causes', t('summary.jumpCauses')],
+        ['.ss-findings-title', t('summary.jumpFindings')],
+        ['.ss-rotations', t('summary.jumpRotations')],
+        ['.ss-players', t('summary.jumpPlayers')],
+        ['.ss-leads-title', t('summary.jumpLeads')],
+      ].map(function (x) {
+        return [x[0], esc(x[1])];
+      })
+    );
     placeCursor(m, C.summaryCursor);
   }
   function scrub(value) {

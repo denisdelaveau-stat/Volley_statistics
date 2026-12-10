@@ -45,7 +45,7 @@ def test_filters_share_the_line_of_the_title(browser):
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         # The momentum toggles: arrow and word in landscape, the arrow only on a narrow window.
         words = page.locator(".rs-status button").evaluate_all("x => x.map(e => e.getAttribute('aria-label'))")
-        assert words == ["En hausse", "Stable", "En baisse", "Insuffisant"], words
+        assert words == ["En hausse", "Stable", "En baisse", "NA"], words
         assert errors == []
         page.close()
 
@@ -55,11 +55,11 @@ def test_momentum_filters_combine_with_the_position_tab_and_never_sort(browser):
     total = page.locator(".rs-card").count()
     order = page.locator(".rs-card .rs-num").all_inner_texts()
     move = lambda state: page.locator(f'[data-roster-momentum="{state}"]')
-    # The momentum of a card is its colour (class rs-m-*) and its accessible name.
+    # The momentum of a card is its arrow and its accessible name (the colour says the level).
     bands = lambda: page.locator(".rs-body").evaluate_all(
         "x => x.map(e => (e.getAttribute('aria-label').match(/Momentum : ([^,]+)/) || [])[1])"
     )
-    words = {"RISING": "En hausse", "STABLE": "Stable", "FALLING": "En baisse", "INSUFFICIENT": "Insuffisant"}
+    words = {"RISING": "En hausse", "STABLE": "Stable", "FALLING": "En baisse", "INSUFFICIENT": "NA"}
     present = [s for s, w in words.items() if w in bands()]
     assert present, "at least one momentum on the page"
     state = present[0]
@@ -75,7 +75,7 @@ def test_momentum_filters_combine_with_the_position_tab_and_never_sort(browser):
     assert page.locator(".rs-card .rs-num").all_inner_texts() == order
     move("INSUFFICIENT").click()
     page.locator('[data-roster-tab="MB"]').click()  # position AND momentum
-    assert set(bands()) <= {"Insuffisant"} and set(page.locator(".rs-card .rs-pos").all_inner_texts()) <= {"C"}
+    assert set(bands()) <= {"NA"} and set(page.locator(".rs-card .rs-pos").all_inner_texts()) <= {"C"}
     assert errors == []
     page.close()
 

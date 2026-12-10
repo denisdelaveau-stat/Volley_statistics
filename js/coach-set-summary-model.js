@@ -371,7 +371,7 @@
   // « 2/4 » under the sample size, a percentage from it (spec §6.1, §7.3).
   function ratioText(r, cfg) {
     cfg = cfg || CONFIG;
-    if (!r.d) return '–';
+    if (!r.d) return 'NA';
     return r.d >= cfg.minSample ? r.pct + ' %' : r.n + '/' + r.d;
   }
 

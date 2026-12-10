@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-HOME` |
 | Status | Current |
-| Version | 1.12 |
+| Version | 1.13 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-10 |
 | Source of truth | `js/coach-home.js` (`renderHome`, card builders), `css/coach-home.css`, `coach.js` (default view, `[data-home-open]`, scroll position), `index.html` (« ⌂ » tab) |
@@ -49,7 +49,7 @@ Concept mockup (illustrative data): [home screen](../img/coach/home_mockup.png).
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-HOME-07` | A card shows, top to bottom: the attention marker (top right, when not neutral), the preview frame, the title (17 px, at most two lines) and the status line only when it carries live value. | Product |
-| `UI-COACH-HOME-08` | The thumbnail is a snapshot of the top of its page in the current theme (`images/coach-home/<theme>/<page>.jpg`, 560 × 420 px, one set per theme: Nuit, Carbone, Clair, Intense), taken in iPad landscape on the test match by `tools/coach_home_snapshots.py`. It only shows what the page looks like: its values are those of the test match, not of the current match. The snapshots are regenerated when a page changes its look. | Recognition; REQ3 |
+| `UI-COACH-HOME-08` | The thumbnail presents the feature of its page, not the match in progress (product owner, 2026-12-10): it is a snapshot of the top of its page in the current theme (`images/coach-home/<theme>/<page>.jpg`, 560 × 420 px, one set per theme: Nuit, Carbone, Clair, Intense), taken in iPad landscape on the test match by `tools/coach_home_snapshots.py`. It only shows what the page looks like: its values are those of the test match, not of the current match. The snapshots are regenerated when a page changes its look. | Recognition; REQ3 |
 | `UI-COACH-HOME-09` | Every thumbnail frame has the same 4:3 ratio, the snapshot filling it from its top left corner. | Visual consistency; REQ3 |
 | `UI-COACH-HOME-10` | The attention state of a card (`-12`) is computed live with the functions of its page (`metrics`, `status`, `rotationMetrics`, `summaryModelFor`, `insightsModel`, `attackHomeModel`); nothing is computed twice. | Single source of truth |
 | `UI-COACH-HOME-11` | Live values appear only in the header and the status lines, never in the thumbnails. | REQ3 |
@@ -124,3 +124,4 @@ keys and the page titles (SYS-I18N).
 | 1.10 | 2026-12-06 | The card « Équipe » is renamed « Rotations », like its page (`-03`, `-05`, `-12`, `-15`; UI-COACH-ROTATIONS 2.0). |
 | 1.11 | 2026-12-08 | No brand header and no score on the home (`-02`); « ⌂ » on the home goes back to the match library (`-01`); cards in the order of the tabs with « Alertes » last, « Équipe » replaces « Joueurs » (`-03`, `-15`); LIVE COURT card warns when a player on court is in the red (`-12`). |
 | 1.12 | 2026-12-10 | Card « Classement » after « Équipe »: at most eight cards (`-03`). |
+| 1.13 | 2026-12-10 | The thumbnails present the features, not the current match (`-08`). |

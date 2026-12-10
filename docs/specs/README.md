@@ -69,6 +69,7 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-COACH-HOME](UI-COACH-HOME.md) | Coach View: visual home screen | Current |
 | [UI-COACH-INSIGHTS](UI-COACH-INSIGHTS.md) | Coach View: Live Coach Intelligence « Alertes » | Current |
 | [UI-COACH-RANKING](UI-COACH-RANKING.md) | Coach View: « Classement » (Roster Ranking) by set or on the whole match | Current |
+| [UI-COACH-TEAM-SHEET](UI-COACH-TEAM-SHEET.md) | Coach View: « Fiche par poste » | Current |
 | [UI-COACH-ROTATIONS](UI-COACH-ROTATIONS.md) | Coach View: rotations | Current |
 | [UI-COACH-ROSTER](UI-COACH-ROSTER.md) | Coach View: « Équipe », the squad with momentum | Current |
 | [UI-COACH-DUEL](UI-COACH-DUEL.md) | Coach View: « Duel de poste », the player sheet in two columns | Current |

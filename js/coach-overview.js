@@ -82,7 +82,7 @@
       ) +
       kpi(
         t('coach.kpiAttackEff'),
-        mt.att.d ? (aev > 0 ? '+' : '') + aev + '%' : '—',
+        mt.att.d ? (aev > 0 ? '+' : '') + aev + '%' : 'NA',
         mt.att.d ? mt.att.kills + 'K / ' + mt.att.errors + 'E / ' + mt.att.d + ' ATT' : t('coach.smallSample'),
         status('att', aev, mt.att.d),
         'actions'
@@ -96,7 +96,7 @@
       ) +
       kpi(
         t('coach.kpiServe'),
-        mt.serve.d ? mt.serve.aces + ' ace' + (mt.serve.aces > 1 ? 's' : '') : '—',
+        mt.serve.d ? mt.serve.aces + ' ace' + (mt.serve.aces > 1 ? 's' : '') : 'NA',
         mt.serve.d
           ? t(mt.serve.errors > 1 ? 'coach.serveErrorsMany' : 'coach.serveErrorsOne', {
               n: mt.serve.errors,
@@ -109,7 +109,7 @@
       kpi(t('coach.kpiErrors'), String(errs.total), errs.text, 'neutral', 'actions') +
       kpi(
         t('coach.kpiBlock'),
-        mt.block.d ? mt.block.points + ' point' + (mt.block.points > 1 ? 's' : '') : '—',
+        mt.block.d ? mt.block.points + ' point' + (mt.block.points > 1 ? 's' : '') : 'NA',
         mt.block.d ? mt.block.touches + ' touches · ' + mt.block.d + ' actions' : t('coach.smallSample'),
         'neutral',
         'actions'
@@ -154,21 +154,21 @@
             '<span class="rally-dot ' +
             (x.winner === 'team1' ? '' : 'loss') +
             '">' +
-            (x.winner === 'team1' ? 'N' : 'A') +
+            (x.winner === 'team1' ? 'H' : 'A') +
             '</span>'
           );
         })
         .join('') +
       '</div></div><div class="coach-run-score"><span>' +
-      esc(t('coach.us')) +
+      'HOME' +
       '<strong>' +
       homeW +
       '</strong></span><b>·</b><span>' +
-      esc(t('coach.opponent')) +
+      'AWAY' +
       '<strong>' +
       (recent.length - homeW) +
       '</strong></span></div></section>';
-    h += footer(t('coach.reference', { n: '01' }));
+    h += footer();
     content.innerHTML = h;
   }
 

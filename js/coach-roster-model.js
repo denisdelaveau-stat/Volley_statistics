@@ -88,7 +88,12 @@
     return 'BENCH';
   }
 
-  // One entry per player of the roster (present or not), with the momentum. The momentum always reads the match
+  // The level of a player is the one of the LIVE COURT card: the current set, grey when there is too little to judge.
+  function level(status) {
+    return status === 'good' || status === 'watch' || status === 'difficulty' ? status : 'neutral';
+  }
+
+  // One entry per player of the roster (present or not), with the momentum and the level. The momentum always reads the match
   // played so far, whatever the period of the Coach View (a form does not start again at each set); `chosen` = the
   // letters chosen by the coach (see momentum).
   function entries(source, scope, chosen) {
@@ -99,8 +104,16 @@
         var id = V.identity(source, p.number),
           status = statusOf(id),
           stats = V.stats(source, p.number, { kind: 'match' }),
-          m = status === 'UNAVAILABLE' ? null : momentum(stats, id.role, chosen);
+          m = status === 'UNAVAILABLE' ? null : momentum(stats, id.role, chosen),
+          set = +((source.match || {}).currentSet || 1),
+          now = status === 'UNAVAILABLE' ? null : V.stats(source, p.number, { kind: 'set', set: set });
+        if (m)
+          m.indicators.forEach(function (x) {
+            var figures = now && now.metrics && now.metrics[x.metricId];
+            x.level = level(figures && figures.status);
+          });
         return {
+          level: level(now && now.shownStatus),
           playerId: String(p.number),
           jerseyNumber: p.number,
           displayName: id.name || '',

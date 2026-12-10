@@ -1,0 +1,112 @@
+/* Coach View « Fiche par poste » (js/coach-team.js). The zone panel, the distribution bars and the colour bands are
+   those of the player sheet (css/coach-sheet.css). */
+.coach-teampage {
+  display: grid;
+  gap: 12px;
+}
+.coach-teampage .team-head {
+  flex-wrap: wrap;
+  row-gap: 6px;
+  margin-bottom: 0;
+}
+.coach-teampage .team-head .coach-period button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.coach-teampage h3 {
+  margin: 0 0 10px;
+}
+.coach-teampage small {
+  display: block;
+  color: var(--coach-muted);
+}
+.tm-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.tm-kpi b {
+  display: block;
+  font-size: 30px;
+  line-height: 1.2;
+}
+.coach-teampage .tm-value:not(.band-none) {
+  color: var(--band);
+}
+.tm-cols {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+}
+.tm-col {
+  min-width: 0;
+}
+.tm-up,
+.tm-down {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.tm-up {
+  height: 100px;
+  justify-content: flex-end;
+  border-bottom: 2px solid var(--coach-muted);
+}
+.tm-down {
+  height: 70px;
+}
+.tm-up i,
+.tm-down i {
+  width: 34px;
+  background: var(--band);
+}
+.tm-up i {
+  border-radius: 5px 5px 0 0;
+}
+.tm-down i {
+  border-radius: 0 0 5px 5px;
+}
+.tm-col i.band-none {
+  --band: #4aa3ff;
+}
+.tm-phases > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.tm-phase strong {
+  display: block;
+  font-size: 30px;
+}
+.coach-teampage .pc-zone {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+.tm-zone {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+}
+.tm-positions table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tm-positions th,
+.tm-positions td {
+  padding: 9px 6px;
+  border-top: 1px solid rgba(127, 168, 208, 0.3);
+  text-align: right;
+}
+.tm-positions th:first-child {
+  text-align: left;
+}
+@media (max-width: 820px) {
+  .tm-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

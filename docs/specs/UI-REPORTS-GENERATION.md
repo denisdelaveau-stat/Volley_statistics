@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-REPORTS-GENERATION` |
 | Status | Current |
-| Version | 1.3 |
+| Version | 1.4 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-05 |
+| Last review | 2026-12-10 |
 | Source of truth | `js/report-model.js` (`window.VolleyReportModel`: model, metric registry, invariants, SHA-256), `js/report-html.js` (`window.VolleyReportHtml`: HTML document, print style, embedded script, file names), `js/report.js` (`window.VolleyReportBuild`: load, validate, normalise), `match-hub.js` (« Rapports de match » buttons), `index.html` (`#matchReportDialog`) |
 | Related specs | UI-REPORTS (dialog and simple exports), UI-REPORTS-GENERATION-NEXT (dedicated PDF engine, bookmarks, fonts, worker, draft), UI-COACH-SET-SUMMARY (metrics and lead rules), UI-COACH-OPP (attack efficiency), SYS-SUMMARY (draft), DOM-STATS, SYS-JSON, SYS-SEC |
 
@@ -45,7 +45,7 @@ View.
 | `UI-REPORTS-GENERATION-02` | Validation: no recorded action → generation unavailable « Aucun match chargé : pas d'action enregistrée. », no demo values; a document the adapter cannot read → « Document de match illisible. » with its reason; older formats are migrated in memory by the statistics adapter (SYS-JSON). | SYS-JSON |
 | `UI-REPORTS-GENERATION-03` | Normalisation: the rallies of the Coach View (capture v1: rebuilt from the events by the rotation engine; unified v2.1: the recorded rallies); each rally keeps its server, rotation, cause, reception, attacks and actions, grouped by set. | DOM-MATCH, DOM-ROTATION |
 | `UI-REPORTS-GENERATION-04` | Data quality in the appendix: events of the document, events used, excluded (rally not finished; set or action missing), missing score, missing rotation, rallies finished, rallies ended by an opponent action. | Transparency |
-| `UI-REPORTS-GENERATION-05` | Indicators by the registry, from the Coach View functions (`VolleySetSummary.build`; efficiency (kills − errors − blocked) / attempts as UI-COACH-OPP): side-out, break point, attack efficiency, kill %, positive reception, direct errors, longest runs, for the match and each set. A ratio without denominator is NA; under its sample (5) it shows n/d in grey with « petit échantillon »; status colours of the end-of-set card with a symbol (✓ ○ ✕). | Same numbers as the Coach View |
+| `UI-REPORTS-GENERATION-05` | Indicators by the registry, from the Coach View functions (`VolleySetSummary.build`; efficiency (kills − errors − blocked) / attempts as UI-COACH-OPP): side-out, break point, attack efficiency, kill %, good receptions (level 2, DOM-THRESHOLDS-03), direct errors, longest runs, for the match and each set. A ratio without denominator is NA; under its sample (5) it shows n/d in grey with « petit échantillon »; status colours of the end-of-set card with a symbol (✓ ○ ✕). | Same numbers as the Coach View |
 | `UI-REPORTS-GENERATION-06` | Up to 5 takeaways: the lead rules of the end-of-set card on the match, then on each set (« Set n · ») when they say something else; the match rotation lead reads « la rotation la plus faible du match »; none on fewer than 5 rallies. | UI-COACH-SET-SUMMARY-21 |
 | `UI-REPORTS-GENERATION-07` | Model (`schemaVersion` 1): `generation {id, timestamp, appVersion, logHash, settingsHash}`, `settings`, `match` (teams, date, sets, sets won, partial), `kpis` (match and per set), `takeaways`, `origins` (points won and lost by cause, match and per set), `rotations` (P1–P6 won, lost, net, side-out, break point), `players`, `events` (substitutions, timeouts), `dataQuality`, `definitions`, `invariants`. | Closed contract |
 | `UI-REPORTS-GENERATION-08` | For each player, the timeline and the table are one list of entries (set, rally, score, action, outcome); totals and per-set values are computed from it, never in the renderer; players without any action are left out. | Single list |
@@ -90,7 +90,7 @@ View.
 |---|---|
 | No action recorded | Report buttons disabled, « Aucun match chargé : pas d'action enregistrée. ». |
 | Match not finished | Report of the rallies played, « match non terminé » on the cover; the pending rally is counted as excluded. |
-| Reception never recorded | Positive reception NA; reception columns « — ». |
+| Reception never recorded | Good receptions NA; reception columns « — ». |
 | No substitution or timeout | « Aucun remplacement ni temps mort enregistré. ». |
 | Print window blocked | HTML downloaded with the print instruction. |
 
@@ -136,3 +136,4 @@ the end-of-set leads `summary.sug*`, actions `action.*`.
 | 1.1 | 2026-11-29 | Rewritten on the spec template as `UI-REPORTS-GENERATION`; acceptance criteria 1–15 become requirements `-01` to `-27`. |
 | 1.2 | 2026-11-29 | Phase 1 implemented; moved to `docs/specs/` as Current. Decisions: content defined here (the « End-of-Match Report » companion spec does not exist); PDF by Method A; model fields instead of generic block types; the dedicated PDF engine, bookmarks, fonts and metadata, worker, generation log, progress and the end-of-capture prompt move to UI-REPORTS-GENERATION-NEXT. Open questions answered: Method A first (1), bookmarks later (2), tagged PDF later (3), on the device (4), app language (5), downloaded only (6), Coach View formula and sample 5 (7), current registry on re-generation (8). |
 | 1.3 | 2026-12-05 | `-21`: « Exporter la fiche » of the player sheet, with the custom tiers note (`VolleyReportBuild.html` option `note`). |
+| 1.4 | 2026-12-10 | Good receptions on three levels (`-05`). |

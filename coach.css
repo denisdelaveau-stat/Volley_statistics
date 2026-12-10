@@ -1716,12 +1716,6 @@
   position: relative;
   z-index: 1;
 }
-.live-threshold-note {
-  margin: 5px 8px 0;
-  text-align: right;
-  color: var(--cv-muted, #7598af);
-  font-size: 10px;
-}
 .metric-na {
   color: var(--cv-muted, #8a98a6) !important;
   font-style: normal;
@@ -2059,11 +2053,9 @@
   color: var(--live-muted);
   font-size: 24px;
 }
-.focus-eff-trend.up {
-  color: var(--live-good);
-}
+.focus-eff-trend.up,
 .focus-eff-trend.down {
-  color: var(--live-bad);
+  color: var(--cv-text, #fff);
 }
 .focus-stat-grid {
   display: grid;
@@ -2529,9 +2521,6 @@ html[data-tone='light'] .focus-legend .neutral {
   .live-rally small,
   .live-rally em,
   .live-rally.now::after {
-    display: none;
-  }
-  .live-court-view .live-threshold-note {
     display: none;
   }
 }
@@ -3140,6 +3129,20 @@ html[data-tone='light'] .focus-legend .neutral {
 .live-header-tabs .live-rates {
   flex: none;
 }
+/* Too narrow for the centred score between the title and the rotation (iPad portrait): the score takes its own line. */
+@media (max-width: 1060px) {
+  .live-court-view .live-insight-header.live-header-tabs {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .live-header-tabs .live-scoreboard {
+    position: static;
+    order: 1;
+    justify-content: center;
+    width: 100%;
+    transform: none;
+  }
+}
 .live-title-block {
   margin-right: auto;
   display: grid;
@@ -3161,4 +3164,31 @@ html[data-tone='light'] .focus-legend .neutral {
     font-size: 10px;
     letter-spacing: -0.02em;
   }
+}
+
+/* Shortcuts to the sections of a long page (player sheet, « Synthèse »), kept under the title. */
+.coach-jumps {
+  position: sticky;
+  top: var(--jump-top, 0);
+  z-index: 14;
+  display: flex;
+  gap: 8px;
+  margin: -8px 0 10px;
+  padding: 0 0 8px;
+  overflow-x: auto;
+  background: var(--cv-bg, #06162d);
+}
+.coach-jumps button {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--cv-line, #1888bd);
+  border-radius: 10px;
+  background: var(--cv-surface, #05203d);
+  color: var(--cv-text, #fff);
+  font-size: 14px;
+  font-weight: 800;
+}
+.coach-jump-target {
+  scroll-margin-top: var(--jump-scroll, 0);
 }

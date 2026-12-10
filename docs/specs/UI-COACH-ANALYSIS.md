@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-ANALYSIS` |
 | Status | Current |
-| Version | 2.2 (promoted from the draft 1.1 of `TO_DO/`; what is not built stays in `TO_DO/UI-COACH-ANALYSIS-NEXT.md`) |
+| Version | 2.3 (promoted from the draft 1.1 of `TO_DO/`; what is not built stays in `TO_DO/UI-COACH-ANALYSIS-NEXT.md`) |
 | Applies to | VolleyLive v1.28.0 and later (builds 296 to 313) |
-| Last review | 2026-12-08 |
+| Last review | 2026-12-10 |
 | Source of truth | `js/coach-analysis-model.js` (`window.VolleyAnalysis`: actions, cells, normalisation, confidence, best level), `js/coach-analysis.js` (page and the four displays), `css/coach-analysis.css`; the launch is `analyse()` of `js/coach-roster.js` |
 | Related specs | [UI-COACH-ROSTER](UI-COACH-ROSTER.md) (selection and launch), [UI-COACH-DUEL](UI-COACH-DUEL.md) (shortcut), [UI-PLAYER-CARD](UI-PLAYER-CARD.md) (player model, values), [DOM-STATS](DOM-STATS.md), [DOM-THRESHOLDS](DOM-THRESHOLDS.md), [UI-COACH](UI-COACH.md) |
 
@@ -61,7 +61,7 @@ scale; a direction is read from the trend, always an arrow and a word.
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-ANALYSIS-18` | Six actions are selectable; the display order is always ATTAQUE, BLOC, DÉFENSE, SERVICE, PASSE, RÉCEPTION, whatever the selection order. | Product decision (REF1) |
-| `UI-COACH-ANALYSIS-19` | The value shown for an action is the indicator defined by DOM-THRESHOLDS (attack efficiency, blocks per set, perfect reception %, controlled defence %) for the player and the period, as in PLAYER FOCUS; serve and set values have no as-built definition and follow UI-COACH-COMPARE (archived) (§6.2). This page defines no formula of its own. | DOM-THRESHOLDS-01 to -04; DOM-STATS (screens never compute an indicator of their own) |
+| `UI-COACH-ANALYSIS-19` | The value shown for an action is the indicator defined by DOM-THRESHOLDS (attack efficiency, blocks per set, good reception %, controlled defence %) for the player and the period, as in PLAYER FOCUS; serve and set values have no as-built definition and follow UI-COACH-COMPARE (archived) (§6.2). This page defines no formula of its own. | DOM-THRESHOLDS-01 to -04; DOM-STATS (screens never compute an indicator of their own) |
 | `UI-COACH-ANALYSIS-20` | An action in which a player does not take part (§6.2, participation) is absent from his indicators and shown as `Ne participe pas`; an indicator present with no data yet means the player takes part and is shown as insufficient. | DOM-THRESHOLDS-11 |
 | `UI-COACH-ANALYSIS-21` | Each value is normalised (`nv`, 0 to 100, clamped) from the floor, the reference and the ceiling of the indicator for the position of the player (§6.3); the staff reference is always at 60 on the bars, the trend curves and the radar; the scale is fixed and never based on the minimum and maximum of the displayed players. | Product decision (REF1); UI-COACH-COMPARE (archived) |
 | `UI-COACH-ANALYSIS-22` | The thresholds come from the threshold preset of the application (« NAIA MEN — DEFAULT », DOM-THRESHOLDS-12) and, in production, through the reference hierarchy of UI-COACH-COMPARE (archived) (individual target, team target for the position, competition default, system fallback); the illustrative thresholds of the prototype (§7.2) are never used. | DOM-THRESHOLDS-12; UI-COACH-COMPARE (archived) |
@@ -99,8 +99,8 @@ scale; a direction is read from the trend, always an arrow and a word.
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-ANALYSIS-68` | A bar cell shows, top to bottom: a bar (10 px; track `#1b2c43`; fill in the player colour, width `nv %`; white tick at 60 % of the track, not of the fill), the value (bold, 16 px), the trend arrow and word, and `n = {n}`. | Product decision (REF1) |
-| `UI-COACH-ANALYSIS-69` | Values are formatted as in PLAYER FOCUS (UI-COACH-LIVE-10): attack efficiency signed whole percent, blocks per set with two decimals, perfect reception and controlled defence in percent; serve and set as in UI-COACH-COMPARE (archived). | UI-COACH-LIVE-10 (the prototype formats are in §7.2) |
-| `UI-COACH-ANALYSIS-70` | A low-sample cell has the bar fill at reduced opacity with a dashed outline and the line `n = {n} · échantillon faible`; an insufficient cell has a dotted empty track, the value `–`, the text `Données insuffisantes · n = {n}` and no trend colour; a cell of a player who does not take part reads `Ne participe pas` in plain muted text. | Product decision (REF1); DOM-THRESHOLDS-11 |
+| `UI-COACH-ANALYSIS-69` | Values are formatted as in PLAYER FOCUS (UI-COACH-LIVE-10): attack efficiency signed whole percent, blocks per set with two decimals, good reception and controlled defence in percent; serve and set as in UI-COACH-COMPARE (archived). | UI-COACH-LIVE-10 (the prototype formats are in §7.2) |
+| `UI-COACH-ANALYSIS-70` | A low-sample cell has the bar fill at reduced opacity with a dashed outline and the line `n = {n} · échantillon faible`; an insufficient cell has a dotted empty track, the value `NA`, the text `NA · n = {n}` and no trend colour; a cell of a player who does not take part reads `Ne participe pas` in plain muted text. | Product decision (REF1); DOM-THRESHOLDS-11 |
 | `UI-COACH-ANALYSIS-71` | The textual level (`Au-dessus du repère`, `Dans le repère`, `Sous le repère`) is not shown in bar cells (REF1 decision): the level is read from the bar against the tick; it is shown in the radar detail (`-79`). | Product decision (REF1); O5 |
 
 ### 4.7 Display: Radar
@@ -137,7 +137,7 @@ scale; a direction is read from the trend, always an arrow and a word.
 |---|---|
 | No match | « Équipe » is not offered; no Analysis. |
 | Player who does not take part in an action | « Ne participe pas »; ignored for the best level and the radar axes of that action (`-20`). |
-| Insufficient sample | Value « – », « Données insuffisantes · n = {n} », never framed as best (`-70`, `-30`). |
+| Insufficient sample | Value « NA », « NA · n = {n} », never framed as best (`-70`, `-30`). |
 | Radar with fewer than three comparable actions | The message « Le radar demande au moins 3 actions comparables » and a link « Revenir aux barres » (`-76`). |
 | No action chosen | The message of `-47`. |
 | Capture v1 without intermediate contacts | Curves and trends are not available with their reason, never zero (UI-COACH-LIVE-11). |
@@ -218,3 +218,4 @@ the name « Évolution {action} : {mot de tendance} »; the radar points are foc
 | 2.0 | 2026-12-08 | Promoted to `docs/specs/` as built (builds 296 to 313): the page opened from « Équipe », the six actions, the period of the Coach View, the four displays (Barres, Radar, Tendance, Comparaison), the best level, the shortcut to the Duel. The requirements not built (saved views, options pane, player picker of the page, team value, live updates, hero of a single player, baseline) are in `TO_DO/UI-COACH-ANALYSIS-NEXT.md`, which keeps the history of the drafts 1.0 and 1.1. |
 | 2.1 | 2026-12-08 | `-28` built (team value in the headers of the « Comparaison » display). `-86` (status message) is retired: the messages live in the action bar of « Équipe » (UI-COACH-ROSTER-55 to -57). |
 | 2.2 | 2026-12-08 | Live update (`-89`, `-91`) built with the Duel (decision D4). |
+| 2.3 | 2026-12-10 | Good receptions (`-19`, `-69`); « NA » (`-70`). |

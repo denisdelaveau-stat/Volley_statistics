@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-DUEL` |
 | Status | Current |
-| Version | 3.4 (promoted from the draft 2.1 of `TO_DO/`; the part not built stays in `TO_DO/UI-COACH-DUEL-NEXT.md`) |
+| Version | 3.5 (promoted from the draft 2.1 of `TO_DO/`; the part not built stays in `TO_DO/UI-COACH-DUEL-NEXT.md`) |
 | Applies to | VolleyLive v1.28.0 and later (builds 294 to 313) |
-| Last review | 2026-12-08 |
+| Last review | 2026-12-10 |
 | Source of truth | `js/coach-duel.js` (page, pair, picker, tiles, rows, detail panel), `js/coach-duel-model.js` (difference between the two players), `css/coach-duel.css`; the launch is `launch()` of `js/coach-roster.js`. The layout of the two columns, the indicators, the charts and the rules are those of `UI-PLAYER-CARD` 4.15 (player model `VolleyPlayer`, components `VolleyPlayerUI`). |
 | Related specs | [UI-PLAYER-CARD](UI-PLAYER-CARD.md) (4.15: the layout of the Duel, `-125` to `-138`), [UI-COACH-ROSTER](UI-COACH-ROSTER.md) (selection and launch), [UI-COACH-ANALYSIS](UI-COACH-ANALYSIS.md) (the Analysis offers a shortcut to the Duel), [DOM-STATS](DOM-STATS.md), [DOM-THRESHOLDS](DOM-THRESHOLDS.md), [UI-COACH](UI-COACH.md) |
 
@@ -49,7 +49,7 @@ entered and which pair it shows, how B is changed, and the **detail panel** open
 | `UI-COACH-DUEL-04` | A Duel compares exactly two players of the same position, never more: the launch is refused for any other selection and the picker of B lists the players of the position of A only. | UI-PLAYER-CARD-125 |
 | `UI-COACH-DUEL-05` | The page is descriptive only: no text says « avantage », « meilleur », « recommandé » or « remplacer », no score, no ranking, no count of indicators won. | UI-PLAYER-CARD-137 |
 | `UI-COACH-DUEL-07` | Only the events of the open match in the selected period (« Set en cours », « Match » or « 10 derniers ») are used; previous matches and season data are never mixed in. | Product decision |
-| `UI-COACH-DUEL-08` | When the source lacks a field an element needs, the element shows its « not available » state (« – »); no value is estimated and a missing value is never shown as zero. | DOM-STATS-06, UI-PLAYER-CARD-133 |
+| `UI-COACH-DUEL-08` | When the source lacks a field an element needs, the element shows its « not available » state (« NA »); no value is estimated and a missing value is never shown as zero. | DOM-STATS-06, UI-PLAYER-CARD-133 |
 | `UI-COACH-DUEL-10` | Every value comes from the player model (`VolleyPlayer.stats`) recomputed on each render; no region keeps a total of its own. | UI-PLAYER-CARD-04 |
 | `UI-COACH-DUEL-11` | A single selected player can launch the Duel: a player on court is paired (right) with the first bench player of the position in ascending jersey number; a bench player takes the right slot against the player on court (the first one in ascending number when several are on court). Two selected players keep their own slots (`-159`). | UI-COACH-ROSTER-51 |
 | `UI-COACH-DUEL-12` | « ⇄ Changer B » is a list of the players of the position of A (A excluded); choosing one replaces B only, A and the period stay. No suggestion is made. | UI-PLAYER-CARD-126 |
@@ -88,7 +88,7 @@ entered and which pair it shows, how B is changed, and the **detail panel** open
 |---|---|
 | No match | « Équipe » is not offered; no Duel. |
 | Position with one player | The launch button stays disabled (`-102`). |
-| No data for an indicator | « – » on that side, no chevron, no gap (UI-PLAYER-CARD-133, `-08`). |
+| No data for an indicator | « NA » on that side, no chevron, no gap (UI-PLAYER-CARD-133, `-08`). |
 | Two selected players of different positions | The launch is refused; « Analyser » offers the Analysis instead (UI-COACH-ROSTER-15). |
 | No Duel in progress when the page is rendered | The page goes back to « Équipe ». |
 
@@ -167,3 +167,4 @@ the only signal (the letters A and B tell the players apart). Texts: `coach.duel
 | 3.2 | 2026-12-08 | `-90b`: « Après réception » and « Transition » rows in the attack detail panel; the rest of `-90` stays in `TO_DO`. |
 | 3.3 | 2026-12-08 | `-100` built: « Où ils distribuent » for two setters (model member `VolleyPlayer.distribution`). |
 | 3.4 | 2026-12-08 | Live update (`-93`, `-95`, `-96`): the open page is computed again on a live change; shared with the Analysis (decision D4). |
+| 3.5 | 2026-12-10 | « NA » for a missing value (`-08`); the counts under a value wrap instead of being cut. |

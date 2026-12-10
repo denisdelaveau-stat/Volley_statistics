@@ -99,7 +99,7 @@ def test_overview_table_has_one_coloured_row_per_rotation_and_frames_the_selecti
     page, errors = _open(browser)
     table = page.locator(".rotation-matrix")
     heads = table.locator("thead th").all_inner_texts()
-    assert heads[1:] == ["Side-out", "Break point", "Attaque SO", "Attaque BP", "Réception +"], heads
+    assert heads[1:] == ["Side-out", "Break point", "Attaque SO", "Attaque BP", "Bonnes réceptions"], heads
     rows = table.locator("tbody tr")
     assert rows.count() == 6 and table.locator(".rm-cell").count() == 30
     # Four colours (green, yellow, orange, red) or neutral for a weak sample.
@@ -129,14 +129,14 @@ def test_overview_table_switches_between_percentages_and_numbers(browser):
     table = page.locator(".rotation-matrix")
     assert table.locator("[data-matrix-view].active").inner_text() == "%"
     big = table.locator(".rm-cell b").all_inner_texts()
-    assert all(x == "—" or x.endswith("%") for x in big), big
+    assert all(x == "NA" or x.endswith("%") for x in big), big
     assert table.locator(".rm-cell small").count() == 0  # percentages only (the attempts are in the numbers view)
     table.locator('[data-matrix-view="numbers"]').click()
     page.wait_for_timeout(100)
     assert table.locator("[data-matrix-view].active").inner_text() == "Nombres"
     big = table.locator(".rm-cell b").all_inner_texts()
     # Side-out / break point / reception: n/d; attack: points / continuing attempts / errors (2/5/0), explained by a legend under the table.
-    assert all(x == "—" or "/" in x for x in big), big
+    assert all(x == "NA" or "/" in x for x in big), big
     assert any(re.fullmatch(r"\d+/\d+/\d+", x) for x in big), big
     assert "points / tentatives" in table.locator(".coach-note").inner_text()
     # Only numbers in this mode: no percentage and no second line in the cells.

@@ -243,6 +243,7 @@
             scoreOpp: +e.scoreB || 0,
             action: String(e.action || ''),
             outcome: outcomeOf(e),
+            grade: e.grade == null ? null : e.grade,
           });
         });
         (r.attacks || []).forEach(function (a) {
@@ -271,11 +272,12 @@
           attack: attackTally(p.attacks),
           reception: {
             n: rec.length,
+            // The recorded grade (2 good, 0 point lost) when the input gives it, else the result.
             good: rec.filter(function (x) {
-              return x.outcome === 'point';
+              return x.grade == null ? x.outcome === 'point' : x.grade === 2;
             }).length,
             bad: rec.filter(function (x) {
-              return x.outcome === 'error';
+              return x.grade == null ? x.outcome === 'error' : x.grade === 0;
             }).length,
           },
           digs: count('defense', null) - count('defense', 'error'),

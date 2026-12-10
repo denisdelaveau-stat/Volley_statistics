@@ -122,6 +122,12 @@ def test_themes_restyle_the_coach_view_and_night_keeps_its_colours(browser):
             assert "rgb(2, 24, 47)" in app.evaluate("e => getComputedStyle(e).backgroundImage")
         page.click('[data-coach-tab="live-court"]')
         page.wait_for_timeout(150)
+        # Too few actions in this set to judge anyone (cards grey): one card is given the « good » state to read the
+        # theme's colour of it.
+        page.locator("[data-live-player]").first.evaluate(
+            "e => { e.classList.remove('status-neutral', 'status-watch', 'status-difficulty');"
+            " e.classList.add('status-good'); }"
+        )
         card = page.locator("[data-live-player].status-good .live-card-main").first
         assert card.evaluate("e => getComputedStyle(e).borderTopColor") == good_border
         assert errors == []

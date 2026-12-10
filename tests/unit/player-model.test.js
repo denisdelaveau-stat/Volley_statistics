@@ -186,8 +186,8 @@ test('capture without intermediate contacts: curves are null with their reason, 
   assert.equal(s.attack.curve.points, null);
   assert.equal(s.attack.curve.reason, 'NO_INTERMEDIATE_CONTACTS');
   assert.ok(s.attack.attempts > 0);
-  // Zones are inferred for an OH or an OPP only (« Où il marque »); the reception link is never recorded.
-  if (['oh', 'opp'].includes(attacker.position)) assert.equal(s.zones.inferred, true);
+  // Zones are inferred for an OH, an OPP or an MB only (« Où il marque »); the reception link is never recorded.
+  if (['oh', 'opp', 'mb'].includes(attacker.position)) assert.equal(s.zones.inferred, true);
   else assert.equal(s.reasons.zones, 'NOT_FOR_POSITION');
   // The receptions are graded by their result (Point 2, Continue 1, Erreur 0): the pressure panel has its groups.
   assert.equal(s.pressure.graded, true);
@@ -325,10 +325,13 @@ test('set quality reads the recorded quality; without any it is not available, n
   assert.equal(of([rally('continue'), rally('error')]).value, null);
 });
 
-test('only a direct fault is a reception error: a bad reception kept in play is not', () => {
+test('reception has three levels: 0 point lost, 1 poor and still in play, 2 good', () => {
   assert.equal(V.receptionGrade({ result: 'continue', quality: 'negative' }), 1);
   assert.equal(V.receptionGrade({ result: 'error', quality: 'negative' }), 0);
-  assert.equal(V.receptionGrade({ result: 'point', quality: 'perfect' }), 3);
+  assert.equal(V.receptionGrade({ result: 'point', quality: 'perfect' }), 2);
+  assert.equal(V.receptionGrade({ result: 'point' }), 2);
+  assert.equal(V.receptionGrade({ result: 'continue' }), 1);
+  assert.equal(V.receptionGrade({ result: 'error' }), 0);
 });
 
 test('involvement is a share of the team actions while the player is on court', () => {
@@ -405,7 +408,7 @@ test('curve colour: the status of the value, the secondary efficiency for the bl
   assert.equal(s.metrics.attackEfficiency.curveStatus, s.metrics.attackEfficiency.status);
 });
 
-test('« Où il marque »: the attack zone inferred from the zone at the start of the rally (OPP, OH; never the serves)', () => {
+test('« Où il marque »: the attack zone inferred from the zone at the start of the rally (OPP, OH, MB; never the serves)', () => {
   // onCourt lists the players from zone 1 to zone 6: the player is put in the zone `z` of each rally.
   function rally(number, z, actions) {
     const onCourt = [91, 92, 93, 94, 95, 96];
@@ -453,10 +456,20 @@ test('« Où il marque »: the attack zone inferred from the zone at the start o
     [1, 2, 3, 4, 5, 6].map((z) => oh['z' + z].attempts),
     [0, 1, 0, 1, 0, 2]
   );
-  // A middle blocker, a setter, a libero: no rule, no zone.
-  const mb = V.stats(src('mb', [rally(7, 3, [act(7, 'attack', 'point')])]), 7, { kind: 'match' });
-  assert.equal(mb.zones, null);
-  assert.equal(mb.reasons.zones, 'NOT_FOR_POSITION');
+  // A middle blocker attacks at the net: zone 3, wherever the rally starts.
+  const mb = V.stats(
+    src('mb', [rally(7, 5, [act(7, 'attack', 'point')]), rally(7, 2, [act(7, 'attack', 'error')])]),
+    7,
+    { kind: 'match' }
+  ).zones;
+  assert.deepEqual(
+    [1, 2, 3, 4, 5, 6].map((z) => mb['z' + z].attempts),
+    [0, 0, 2, 0, 0, 0]
+  );
+  // A setter, a libero: no rule, no zone.
+  const setter = V.stats(src('setter', [rally(7, 3, [act(7, 'attack', 'point')])]), 7, { kind: 'match' });
+  assert.equal(setter.zones, null);
+  assert.equal(setter.reasons.zones, 'NOT_FOR_POSITION');
 });
 
 test('« Impact »: blue only for an attack without finishing the point, nothing for a mere touch (-142)', () => {

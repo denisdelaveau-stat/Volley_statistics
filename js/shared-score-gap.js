@@ -192,7 +192,7 @@
         '" y="' +
         (MT + 15) +
         '" text-anchor="middle">' +
-        (us ? b.length + '–0' : 'A ' + b.length + '–0') +
+        (us ? b.length + '–0' : 'AWAY ' + b.length + '–0') +
         '</text></g>';
     });
     (model.timeouts || []).forEach(function (to) {
