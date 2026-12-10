@@ -250,25 +250,28 @@ def test_attack_tab_values_rotations_and_panels(browser):
     # The fixture records only decisive attacks: the note of UI-COACH-OPP-28 stays at the top of the tab.
     assert panel.locator(".at-coverage").count() == 1
     assert panel.locator(".at-coverage").evaluate("e => e.previousElementSibling.classList.contains('sheet-section-title')")
-    # « Impact par rotation » (-161): each rotation in the band of its net efficiency on the OPP limits (30 / 20):
-    # green, yellow, orange, red below 0 %; no band under 3 attempts.
-    bands = page.evaluate(
-        """() => { const s = window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 9, {kind: 'match'});
-          return s.perRotation.map(x => x.small || x.efficiency == null ? 'none'
-            : window.VolleyPlayer.efficiencyBand('opp', x.efficiency * 100)); }"""
+    # « Impact par rotation » (-161, -168): a radar of six axes; the polygon is the net efficiency, each end of axis its
+    # value and the share; green from 0 %, red below, grey under 3 attempts; a tap fills the table below.
+    rows = page.evaluate(
+        "window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 9, {kind: 'match'}).perRotation"
     )
-    got = panel.locator(".at-rot").evaluate_all("x => x.map(e => [...e.classList].find(c => c.startsWith('band-')).slice(5))")
-    assert got == bands, (got, bands)
-    assert " ".join(panel.locator(".at-band-legend").inner_text().split()).startswith("≥ 30 %")
-    rows = panel.locator(".at-rot")
-    assert [rows.nth(i).locator(".at-rot-name").inner_text() for i in range(6)] == ["P1", "P2", "P3", "P4", "P5", "P6"]
-    assert rows.nth(0).locator(".at-rot-value.share").inner_text() == "38 %"
-    assert rows.nth(0).locator(".at-rot-value.eff").inner_text() == "+100 %"
-    assert panel.locator(".at-rot.live").count() == 1
-    assert panel.locator(".at-rot.small").count() >= 1
-    page.locator('[data-sheet-rot="1"]').click()
-    detail = page.locator(".at-rot-detail").inner_text()
-    assert "3 attempts of 8 team attacks" in detail and "3 kills" in detail, detail
+    axes = panel.locator(".at-axis")
+    assert [axes.nth(i).locator(".at-axis-name").text_content()[:2] for i in range(6)] == ["P1", "P2", "P3", "P4", "P5", "P6"]
+    tones = panel.locator(".at-dot").evaluate_all("x => x.map(e => e.classList[1])")
+    assert tones == [
+        "muted" if x["small"] or x["efficiency"] is None else "neg" if x["efficiency"] < 0 else "pos" for x in rows
+    ], tones
+    assert panel.locator(".at-ring.zero").count() == 1
+    assert axes.nth(0).locator(".at-axis-share").text_content() == "share 38 %"
+    assert axes.nth(0).locator(".at-axis-eff").text_content() == "+100 %"
+    assert panel.locator(".at-axis.live").count() == 1
+    assert panel.locator(".at-axis.small").count() >= 1
+    page.locator('.at-axis[data-sheet-rot="2"]').click()
+    assert page.locator('.at-axis[data-sheet-rot="2"].sel').count() == 1
+    page.locator('.at-axis[data-sheet-rot="1"]').focus()
+    page.keyboard.press("Enter")
+    detail = page.locator(".at-rot-detail tbody td").all_inner_texts()
+    assert detail[:8] == ["P1" + (" · LIVE" if "live" in axes.nth(0).get_attribute("class") else ""), "3 / 8", "38 %", "+100 %", "3", "0", "0", "0"], detail
     # « Après réception / transition » and « Par set » with the period MATCH.
     assert page.locator("#sheetPanel-attack .at-split").count() == 2
     assert "NET EFF." in page.locator("#sheetPanel-attack .at-split thead").first.inner_text()

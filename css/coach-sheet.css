@@ -28,124 +28,6 @@
   margin: 0 0 8px;
   font-size: 17px;
 }
-.at-rot-head,
-.at-rot {
-  display: grid;
-  grid-template-columns: 40px 76px minmax(0, 1fr) 52px minmax(0, 1fr) 58px 46px;
-  align-items: center;
-  gap: 10px;
-}
-.at-rot-head {
-  align-items: end;
-  padding: 0 10px 6px;
-  line-height: 1.15;
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--coach-muted);
-}
-.at-rot {
-  width: 100%;
-  min-height: 46px;
-  padding: 6px 10px;
-  border: 0;
-  border-left: 4px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--coach-text);
-  text-align: left;
-  cursor: pointer;
-}
-.at-rot + .at-rot {
-  margin-top: 2px;
-}
-.at-rot.live {
-  border-left-color: var(--role-opp);
-  background: color-mix(in srgb, var(--role-opp) 16%, transparent);
-}
-.at-rot.open {
-  outline: 1px solid var(--coach-line);
-}
-.at-rot-name {
-  font-size: 15px;
-  font-weight: 900;
-}
-.at-rot-counts,
-.at-rot-value {
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
-}
-.at-rot-value {
-  font-weight: 900;
-  text-align: right;
-}
-.at-rot-value.share {
-  color: var(--role-opp);
-}
-.at-rot-value.eff {
-  color: var(--coach-green);
-}
-.at-rot.small .at-track,
-.at-rot.small .at-rot-value {
-  opacity: 0.45;
-}
-.at-rot.small abbr {
-  margin-left: 4px;
-  text-decoration: none;
-  color: var(--coach-yellow);
-}
-.at-live {
-  padding: 2px 6px;
-  border-radius: 6px;
-  background: var(--role-opp);
-  color: var(--role-opp-text);
-  font-size: 11px;
-  font-weight: 900;
-  text-align: center;
-}
-.at-track {
-  position: relative;
-  height: 12px;
-  border: 1px solid var(--coach-line);
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--coach-panel2, rgba(2, 23, 44, 0.6));
-}
-.at-track i {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  display: block;
-}
-.at-track.share i {
-  left: 0;
-  background: var(--role-opp);
-}
-.at-track.eff i {
-  background: var(--coach-green);
-}
-.at-track.na {
-  background: repeating-linear-gradient(
-    45deg,
-    transparent 0 4px,
-    color-mix(in srgb, var(--coach-muted) 25%, transparent) 4px 8px
-  );
-}
-.at-zero {
-  position: absolute;
-  top: -2px;
-  bottom: -2px;
-  left: calc(50% - 1px);
-  width: 2px;
-  background: var(--coach-text);
-  z-index: 1;
-}
-.at-rot-detail {
-  margin-top: 8px;
-  padding: 10px 12px;
-  border: 1px solid var(--coach-line);
-  border-radius: 8px;
-  font-size: 14px;
-}
 .at-small-note {
   margin: 8px 0 0;
   font-size: 13px;
@@ -186,23 +68,6 @@
 }
 .at-split td.ref {
   color: var(--coach-muted);
-}
-
-@media (max-width: 900px) {
-  .at-rot-head,
-  .at-rot {
-    grid-template-columns: 34px 64px minmax(0, 1fr) 46px minmax(0, 1fr) 52px 40px;
-    gap: 6px;
-  }
-}
-@media (max-width: 700px) {
-  .at-rot-head,
-  .at-rot {
-    grid-template-columns: 30px 54px minmax(0, 1fr) 44px minmax(0, 1fr) 50px 0;
-  }
-  .at-live {
-    display: none;
-  }
 }
 
 /* ------------------------------------------------------------------ tab bar (-61, -139): tabs of 44 px at least */
@@ -683,73 +548,166 @@ path.sg-end {
   border-radius: 2px;
 }
 
-/* « Impact par rotation » (-161): the net efficiency of a rotation in four colours on the attack limits of the
-   position — green, yellow, orange, red below 0 % — on its value, its bar and its left edge; grey under 3 attempts. */
-.at-rot {
-  --band: transparent;
-  border-left: 4px solid var(--band);
-}
-.at-rot.band-good,
-.at-band-legend .band-good {
-  --band: #24ef9e;
-}
-.at-rot.band-fair,
-.at-band-legend .band-fair {
-  --band: #ffd43b;
-}
-.at-rot.band-watch,
-.at-band-legend .band-watch {
-  --band: #ff9f43;
-}
-.at-rot.band-bad,
-.at-band-legend .band-bad {
-  --band: #ff415c;
-}
-html[data-tone='light'] .at-rot.band-good,
-html[data-tone='light'] .at-band-legend .band-good {
-  --band: #0a8a5c;
-}
-html[data-tone='light'] .at-rot.band-fair,
-html[data-tone='light'] .at-band-legend .band-fair {
-  --band: #b98900;
-}
-html[data-tone='light'] .at-rot.band-watch,
-html[data-tone='light'] .at-band-legend .band-watch {
-  --band: #d9650b;
-}
-html[data-tone='light'] .at-rot.band-bad,
-html[data-tone='light'] .at-band-legend .band-bad {
-  --band: #d32f2f;
-}
-.at-rot:not(.band-none) .at-rot-value.eff {
-  color: var(--band);
-}
-.at-rot:not(.band-none) .at-track.eff i {
-  background: var(--band);
-}
-.at-band-legend {
+/* « Impact par rotation » (-161, -168): radar of the net efficiency by rotation, share as a bar at the end of each
+   axis, detail of the selected rotation below. */
+.at-radar-legend {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 10px;
-  margin: 8px 0 0;
-  color: var(--cv-muted, #9cc2dd);
-  font-size: 12px;
+  gap: 4px 16px;
+  margin: 0;
+  color: var(--coach-muted);
+  font-size: 13px;
+}
+.at-radar-legend i {
+  display: inline-block;
+  width: 14px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 3px;
+}
+.at-radar-legend i.eff {
+  background: var(--coach-green);
+}
+.at-radar-legend i.share {
+  background: var(--role-opp);
+}
+.at-radar {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin: 6px auto 0;
+  background: none;
+  fill: none;
+}
+.at-radar text {
+  fill: var(--coach-text);
+  text-anchor: middle;
+}
+.at-radar .at-scale {
+  fill: var(--coach-muted);
+  font-size: 14px;
+  text-anchor: start;
+}
+.at-ring {
+  fill: none;
+  stroke: color-mix(in srgb, var(--coach-line) 45%, transparent);
+}
+.at-ring.zero {
+  stroke: var(--coach-text);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 4;
+}
+.at-spoke {
+  stroke: color-mix(in srgb, var(--coach-line) 45%, transparent);
+}
+.at-spoke.sel {
+  stroke: var(--coach-text);
+  stroke-width: 3;
+}
+.at-shape {
+  fill: color-mix(in srgb, var(--coach-green) 22%, transparent);
+  stroke: var(--coach-green);
+  stroke-width: 2.5;
+}
+.at-dot {
+  --tone: var(--coach-muted);
+  fill: var(--tone);
+  stroke: var(--tone);
+  stroke-width: 2.5;
+}
+.at-dot.pos {
+  --tone: var(--coach-green);
+}
+.at-dot.neg {
+  --tone: var(--coach-red);
+}
+.at-dot.muted {
+  fill: var(--coach-panel);
+}
+.at-sector {
+  fill: transparent;
+  cursor: pointer;
+}
+.at-axis {
+  cursor: pointer;
+  outline: none;
+}
+.at-axis-box {
+  fill: color-mix(in srgb, var(--coach-text) 5%, transparent);
+  stroke: transparent;
+}
+.at-axis.sel .at-axis-box {
+  fill: color-mix(in srgb, var(--role-opp) 26%, transparent);
+}
+.at-axis.live .at-axis-box {
+  stroke: var(--role-opp);
+}
+.at-axis:focus-visible .at-axis-box {
+  stroke: var(--coach-text);
+  stroke-width: 2;
+}
+.at-radar .at-axis-name {
+  font-size: 15px;
+  font-weight: 900;
+}
+.at-radar .at-axis-eff {
+  fill: var(--coach-muted);
+  font-size: 20px;
+  font-weight: 900;
+}
+.at-radar .at-axis-eff.pos {
+  fill: var(--coach-green);
+}
+.at-radar .at-axis-eff.neg {
+  fill: var(--coach-red);
+}
+.at-axis-track {
+  fill: color-mix(in srgb, var(--coach-text) 12%, transparent);
+}
+.at-axis-fill {
+  fill: var(--role-opp);
+}
+.at-radar .at-axis-share {
+  fill: var(--role-opp);
+  font-size: 14px;
   font-weight: 700;
 }
-.at-band-legend i {
-  display: block;
-  width: 14px;
-  height: 12px;
-  border-radius: 2px;
-  background: var(--band);
+.at-rot-detail table {
+  width: 100%;
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }
-/* Under 3 attempts (or without a rule): no band, the value and its bar in grey, never green (-161). */
-.at-rot.band-none .at-rot-value.eff {
-  color: var(--cv-muted, #9cc2dd);
+.at-rot-detail th {
+  padding: 4px 3px;
+  color: var(--coach-muted);
+  font-size: 13px;
+  text-align: right;
 }
-.at-rot.band-none .at-track.eff i {
-  background: var(--cv-muted, #9cc2dd);
+.at-rot-detail td {
+  padding: 8px 3px;
+  border-top: 1px solid color-mix(in srgb, var(--coach-line) 45%, transparent);
+  font-weight: 800;
+  text-align: right;
+  white-space: nowrap;
+}
+.at-rot-detail th:first-child,
+.at-rot-detail td:first-child {
+  text-align: left;
+}
+.at-rot-detail td.share {
+  color: var(--role-opp);
+}
+.at-rot-detail td.eff.pos {
+  color: var(--coach-green);
+}
+.at-rot-detail td.eff.neg {
+  color: var(--coach-red);
+}
+.at-rot-detail td.eff.muted {
+  color: var(--coach-muted);
 }
 
 /* « Attaque par zone » (-153, product owner 2026-12-06): in each zone one bar of three segments, green points on the
