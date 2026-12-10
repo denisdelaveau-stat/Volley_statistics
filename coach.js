@@ -63,6 +63,7 @@
       C.duel = null;
       C.analysis = null;
       C.analysisActions = null;
+      C.rankingSet = null;
       C.player = null;
       C.skill = 'summary';
     }
@@ -100,6 +101,7 @@
     else if (C.view === 'roster') P.renderRoster();
     else if (C.view === 'duel') P.renderDuel();
     else if (C.view === 'analysis') P.renderAnalysis();
+    else if (C.view === 'ranking') P.renderRanking();
     else if (C.view === 'matrix') P.renderMatrix();
     else if (C.view === 'player-focus') renderPlayerFocus();
     else if (C.view === 'set-summary') P.renderSetSummary();

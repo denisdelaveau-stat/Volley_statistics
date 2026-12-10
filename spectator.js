@@ -19,8 +19,6 @@
     momentumView = P.momentumView,
     renderScoreboard = P.renderScoreboard,
     renderMomentum = P.renderMomentum,
-    rankingSource = P.rankingSource,
-    rankingRows = P.rankingRows,
     renderRanking = P.renderRanking,
     prefs = P.prefs,
     visibleRows = P.visibleRows,
@@ -237,8 +235,6 @@
     visibleRows: visibleRows,
     computeMomentum: computeMomentum,
     momentumView: momentumView,
-    rankingSource: rankingSource,
-    rankingRows: rankingRows,
     monogram: monogram,
     config: momentumCfg,
   };

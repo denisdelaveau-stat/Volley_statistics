@@ -936,6 +936,12 @@ window.VolleyI18nMessages.en = {
   'spectator.faultExplanation': 'A positive delta means more HOME faults.',
   'spectator.noRally': 'No rally available',
   'spectator.noRallyHint': 'The axes stay available without any invented data point.',
+  'ranking.tab': 'Ranking',
+  'ranking.attempts': '{n} att.',
+  'ranking.efficiency': 'eff. {v}',
+  'ranking.byEfficiency': 'Efficiency',
+  'ranking.note':
+    'Highlight: points scored. Lowlight: errors. Delta: points − errors. « Efficiency » ranks the attacks by (points − errors) / attempts; under 3 attempts at the end, dimmed. Tap a row to open the sheet.',
   'spectator.rankingSource': 'Ranking computed only from the loaded official JSON.',
   'spectator.archiveUnavailable': 'Archive unavailable',
   'spectator.backToMain': 'Back to the main page',

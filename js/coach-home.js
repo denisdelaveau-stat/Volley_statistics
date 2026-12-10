@@ -175,6 +175,7 @@
       safe(liveCourtCard, 'live-court', 'Live court'),
       safe(rotationsCard, 'rotations', t('coach.pageRotations')),
       card('roster', t('coach.roster.title')),
+      card('ranking', t('ranking.tab')),
       card('matrix', t('matrix.title')),
       safe(summaryCard, 'set-summary', t('summary.tab')),
       safe(insightsCard, 'insights', t('coachInsights.title')),
