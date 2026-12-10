@@ -1,6 +1,6 @@
 /* VolleyLive Coach View — « Roster Ranking »: the ranking of the Spectator View for the bench, on one set or on the whole
    match (« ALL »). A row opens the player sheet; the attack card also gives the attempts and the efficiency, and can be
-   ranked by efficiency. */
+   ranked by efficiency. Spec: docs/specs/UI-COACH-RANKING.md. */
 (function () {
   'use strict';
   var P = window.VolleyCoachParts;

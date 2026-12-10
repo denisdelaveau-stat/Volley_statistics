@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH` |
 | Status | Current |
-| Version | 1.16 |
+| Version | 1.17 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-08 |
+| Last review | 2026-12-10 |
 | Source of truth | `coach.js` (`window.VolleyCoach`), `js/coach-core.js` (data loading, rally model, shared cards, empty states), `js/coach-overview.js`, `coach.css`, `index.html` (`#coachScreen`) |
 | Related specs | UI-COACH-HOME, UI-COACH-ROTATIONS, UI-COACH-ROSTER, UI-COACH-LIVE, UI-COACH-SET-SUMMARY, UI-LIBRARY (entry), DOM-STATS (indicators), SYS-JSON (data), SYS-ARCH-07 (read only) |
 
@@ -33,8 +33,8 @@ player performance. This spec covers its shell, its data source and the overview
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-01` | The Coach View opens from the Match Library (« Vue coach », double-click or Enter on a row), on its visual home screen (UI-COACH-HOME); « ← ACCUEIL » closes it and returns to the screen that opened it (Match Library by default), focus on its entry control. | UI-LIBRARY-09 |
-| `UI-COACH-02` | Tabs (a fixed bar, no user configuration; source `js/coach-nav.js`): « ⌂ » (home screen, UI-COACH-HOME), « Vue coach » (overview), « Live court », « Rotations », « Équipe » (UI-COACH-ROSTER), « Rallye Matrix » (UI-COACH-MATRIX), « Synthèse » (visible when there is a set in progress on the live match or a completed set, UI-COACH-SET-SUMMARY) and « PLAYER FOCUS », the last one visible only while a player is focused; PLAYER FOCUS is a full-screen view; « Live court » and « Synthèse » show the tab bar like the other pages (« Live court » with its score line under it, « Synthèse » with no « ‹ Retour » and no status pill). The bar is a rail (`--cv-nav-rail`) holding rounded cells (`--cv-nav-cell`, `--cv-nav-text`), the page you are on being a bright cyan pill with a shadow (`--cv-active`); the bar is **frozen** at the top of the screen when the page is scrolled (`position: sticky`). « Équipe » stays the highlighted tab on the Duel and the Analysis launched from it. | Product |
-| `UI-COACH-03` | The header carries « ← ACCUEIL » and the brand. The pill of the source (« AUCUN MATCH », « REPLAY · MATCH », « V2.1 · MATCH » or « LIVE · MATCH ») stays in the page (`#coachLiveLabel`) but is hidden (product decision of 2026-12-06); « Accueil », « Vue coach », « Rotations », « Équipe » and « Rallye Matrix » have no header at all (« Synthèse » has no top bar either: the tab bar comes first, then the title and the « Moment » list): the tab bar comes first and the title, with its compact selectors, follows on one line (UI-COACH-ROTATIONS-01). | Product |
+| `UI-COACH-02` | Tabs (a fixed bar, no user configuration; source `js/coach-nav.js`): « ⌂ » (home screen, UI-COACH-HOME), « Vue coach » (overview), « Live court », « Rotations », « Équipe » (UI-COACH-ROSTER), « Classement » (UI-COACH-RANKING), « Rallye Matrix » (UI-COACH-MATRIX), « Synthèse » (visible when there is a set in progress on the live match or a completed set, UI-COACH-SET-SUMMARY) and « PLAYER FOCUS », the last one visible only while a player is focused; PLAYER FOCUS is a full-screen view; « Live court » and « Synthèse » show the tab bar like the other pages (« Live court » with its score line under it, « Synthèse » with no « ‹ Retour » and no status pill). The bar is a rail (`--cv-nav-rail`) holding rounded cells (`--cv-nav-cell`, `--cv-nav-text`), the page you are on being a bright cyan pill with a shadow (`--cv-active`); the bar is **frozen** at the top of the screen when the page is scrolled (`position: sticky`). « Équipe » stays the highlighted tab on the Duel and the Analysis launched from it. | Product |
+| `UI-COACH-03` | The header carries « ← ACCUEIL » and the brand. The pill of the source (« AUCUN MATCH », « REPLAY · MATCH », « V2.1 · MATCH » or « LIVE · MATCH ») stays in the page (`#coachLiveLabel`) but is hidden (product decision of 2026-12-06); « Accueil », « Vue coach », « Rotations », « Équipe », « Classement » and « Rallye Matrix » have no header at all (« Synthèse » has no top bar either: the tab bar comes first, then the title and the « Moment » list): the tab bar comes first and the title, with its compact selectors, follows on one line (UI-COACH-ROTATIONS-01). | Product |
 | `UI-COACH-04` | Nothing in the Coach View writes the active match, except the timeouts recorded from the « Synthèse » page, kept in a key of their own (UI-COACH-SET-SUMMARY-26, -27). | SYS-ARCH-07 |
 
 ### 4.2 Data source
@@ -114,3 +114,4 @@ targets at least 44 px (except the compact selectors of the title line and of th
 | 1.14 | 2026-12-07 | Accessibility note: the 28 px selectors are on three pages (section 8). |
 | 1.15 | 2026-12-08 | Tab « Joueurs » replaced by « Équipe » (UI-COACH-ROSTER); the tab bar is a rail with a floating cyan pill for the active page and is frozen when scrolling (`-02`); « Accueil » has no header either (`-03`); the selectors of every page are 28 px segmented groups (section 8). |
 | 1.16 | 2026-12-09 | The second line of every page (title and commands) is frozen under the tab bar (`-16`). |
+| 1.17 | 2026-12-10 | Tab « Classement » after « Équipe » (`-02`, `-03`; UI-COACH-RANKING). |

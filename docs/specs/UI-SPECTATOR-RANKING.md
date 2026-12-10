@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-RANKING` |
 | Status | Current |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | VolleyLive v1.28.0 (implementation last changed in v1.26.x) |
-| Last review | 2026-12-05 |
-| Source of truth | `js/shared-player-model.js` (`VolleyPlayer.stats`: counts of each skill, UI-PLAYER-CARD-54), `js/spectator-ranking.js` (`RANKING_CATEGORIES`, `rankingSource`, `rankingRows`, `rankingCard`, `renderRanking`), `spectator.html` (`[data-panel="ranking"]`), `spectator.css` |
-| Related specs | UI-SPECTATOR (shell, set selector), DOM-STATS-19 (ranking metrics), SYS-I18N-08 (labels kept in English) |
+| Last review | 2026-12-10 |
+| Source of truth | `js/shared-player-model.js` (`VolleyPlayer.stats`: counts of each skill, UI-PLAYER-CARD-54), `js/shared-ranking.js` (`VolleyRanking`: categories, figures, orders, cards), `js/spectator-ranking.js` (`renderRanking`), `spectator.html` (`[data-panel="ranking"]`), `css/ranking.css` |
+| Related specs | UI-COACH-RANKING (the same ranking for the coach), UI-SPECTATOR (shell, set selector), DOM-STATS-19 (ranking metrics), SYS-I18N-08 (labels kept in English) |
 
 ## 1. Purpose
 
@@ -77,3 +77,4 @@ rank is text. View and category names stay in English (SYS-I18N-08). Texts: `spe
 |---|---|---|
 | 1.0 | 2026-11-28 | First version; replaces `docs/VolleyLive_Spectator_Ranking_Specification.md` and `docs/ADVANCED_STATISTICS_RANKING_v1.20.0.md`. |
 | 1.1 | 2026-12-05 | The figures come from the player model (`VolleyPlayer.stats`: ✓, ✕ and actions of each skill for the set or the match) and each row shows the shared chip (UI-PLAYER-CARD-54, -78); the categories and the three orders are unchanged. |
+| 1.2 | 2026-12-10 | The ranking module and its styles are shared with the Coach View (UI-COACH-RANKING); no change of the screen. |

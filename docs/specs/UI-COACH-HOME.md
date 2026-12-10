@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-HOME` |
 | Status | Current |
-| Version | 1.11 |
+| Version | 1.12 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-08 |
+| Last review | 2026-12-10 |
 | Source of truth | `js/coach-home.js` (`renderHome`, card builders), `css/coach-home.css`, `coach.js` (default view, `[data-home-open]`, scroll position), `index.html` (« ⌂ » tab) |
 | Related specs | UI-COACH (shell, tabs), UI-COACH-LIVE, UI-COACH-ROTATIONS, UI-COACH-ROSTER (« Équipe », TO_DO), UI-COACH-OPP, UI-COACH-SET-SUMMARY, UI-COACH-INSIGHTS (« Alertes » card), SYS-DESIGN |
 
@@ -39,7 +39,7 @@ Concept mockup (illustrative data): [home screen](../img/coach/home_mockup.png).
 |---|---|---|
 | `UI-COACH-HOME-01` | The Coach View opens on the home screen; the first tab « ⌂ » (label « Accueil » for screen readers) returns to it. On the home screen itself, « ⌂ » leaves the Coach View for the screen it was opened from (the match library, `coach.js` `closeCoach`). | Product decision |
 | `UI-COACH-HOME-02` | The page has no brand header (no « ← ACCUEIL », « VOLLEY LIVE » or live indicator): the tab bar comes first, then the title « Accueil. » like the other pages. No score information and no configuration or profile control (`-18`). | Product (2026-12-08) |
-| `UI-COACH-HOME-03` | Cards in the order of the tabs, only for pages that exist: « Vue coach », LIVE COURT, « Rotations », « Équipe », « Rallye Matrix » (UI-COACH-MATRIX), « Synthèse » (a set in progress on the live match or a completed set), then « Alertes » (UI-COACH-INSIGHTS-20) last. | Fixed order; REQ4 |
+| `UI-COACH-HOME-03` | Cards in the order of the tabs, only for pages that exist: « Vue coach », LIVE COURT, « Rotations », « Équipe », « Classement » (UI-COACH-RANKING), « Rallye Matrix » (UI-COACH-MATRIX), « Synthèse » (a set in progress on the live match or a completed set), then « Alertes » (UI-COACH-INSIGHTS-20) last. | Fixed order; REQ4 |
 | `UI-COACH-HOME-04` | Grid of 4 columns above 1000 px (iPad landscape), 2 columns down to 560 px (iPad portrait), 1 below; constant spacing; no horizontal scroll; in iPad landscape all the cards are visible without scroll. Card positions never change with values or alerts. | SYS-DESIGN-05; muscle memory; REQ3 |
 | `UI-COACH-HOME-05` | One tap on a card opens its page (« Rotations » → rotations, « Synthèse » with « Retour » back to the home screen); the « ⌂ » tab brings back the home screen at its previous scroll position. | Product |
 | `UI-COACH-HOME-06` | Cards are buttons at least 48 px high, with pressed feedback, a 3 px white focus ring and no hover-only behaviour. | SYS-DESIGN-04 |
@@ -123,3 +123,4 @@ keys and the page titles (SYS-I18N).
 | 1.9 | 2026-12-05 | The « Part & efficacité » card is removed with its page (UI-PLAYER-CARD-158, decision D2): at most seven cards (`-03`, `-05`, `-12`). |
 | 1.10 | 2026-12-06 | The card « Équipe » is renamed « Rotations », like its page (`-03`, `-05`, `-12`, `-15`; UI-COACH-ROTATIONS 2.0). |
 | 1.11 | 2026-12-08 | No brand header and no score on the home (`-02`); « ⌂ » on the home goes back to the match library (`-01`); cards in the order of the tabs with « Alertes » last, « Équipe » replaces « Joueurs » (`-03`, `-15`); LIVE COURT card warns when a player on court is in the red (`-12`). |
+| 1.12 | 2026-12-10 | Card « Classement » after « Équipe »: at most eight cards (`-03`). |

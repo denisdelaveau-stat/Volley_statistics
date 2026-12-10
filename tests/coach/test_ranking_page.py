@@ -43,5 +43,7 @@ def test_sets_and_all_attempts_efficiency_order_and_sheet(browser):
     rows.first.click()
     assert page.locator(".focus-position-card").count() == 1
     assert number in page.locator(".focus-player-card, .pc-card").first.inner_text()
+    page.locator("[data-focus-court]").click()
+    assert page.locator(".coach-ranking").count() == 1
     assert errors == []
     page.close()
