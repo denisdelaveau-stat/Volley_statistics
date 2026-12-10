@@ -250,30 +250,40 @@ def test_attack_tab_values_rotations_and_panels(browser):
     # The fixture records only decisive attacks: the note of UI-COACH-OPP-28 stays at the top of the tab.
     assert panel.locator(".at-coverage").count() == 1
     assert panel.locator(".at-coverage").evaluate("e => e.previousElementSibling.classList.contains('sheet-section-title')")
-    # « Impact par rotation » (-161, -168): a radar of six axes; the polygon is the net efficiency, each end of axis its
-    # value and the share; green from 0 %, red below, grey under 3 attempts; a tap fills the table below.
-    rows = page.evaluate(
-        "window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 9, {kind: 'match'}).perRotation"
+    # « Impact par rotation » (-161, -168): six columns, net efficiency above (colour of the OPP limits 30 / 20) and
+    # share below, on scales that follow the values; a tap fills the band below.
+    rows = page.evaluate("window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 9, {kind: 'match'}).perRotation")
+    bands = page.evaluate(
+        """() => window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, 9, {kind: 'match'}).perRotation
+          .filter(x => x.efficiency != null)
+          .map(x => 'band-' + (x.small ? 'none' : window.VolleyPlayer.efficiencyBand('opp', x.efficiency * 100)))"""
     )
     axes = panel.locator(".at-axis")
     assert [axes.nth(i).locator(".at-axis-name").text_content()[:2] for i in range(6)] == ["P1", "P2", "P3", "P4", "P5", "P6"]
-    tones = panel.locator(".at-dot").evaluate_all("x => x.map(e => e.classList[1])")
-    # A rotation without an attempt has no point and is not part of the shape: it is not 0 %.
-    played = [x for x in rows if x["efficiency"] is not None]
-    assert tones == ["muted" if x["small"] else "neg" if x["efficiency"] < 0 else "pos" for x in played], tones
-    # Under 3 attempts the grey point stays, but it does not pull the shape.
-    assert len(panel.locator(".at-shape").get_attribute("points").split()) == len([x for x in played if not x["small"]])
-    assert panel.locator(".at-ring.zero").count() == 1
-    assert axes.nth(0).locator(".at-axis-share").text_content() == "share 38 %"
-    assert axes.nth(0).locator(".at-axis-eff").text_content() == "+100 %"
+    assert panel.locator(".at-eff-bar").evaluate_all("x => x.map(e => e.classList[1])") == bands
+    assert " ".join(panel.locator(".at-radar-legend").inner_text().split()).count("≥ 30 %") == 1
+    cols = panel.locator(".at-cols")
+    solid = [round(x["efficiency"] * 100) for x in rows if not x["small"] and x["efficiency"] is not None]
+    top = int(cols.get_attribute("data-eff-max"))
+    assert top == max(solid + [0]) or not any(solid), (solid, top)
+    share = max(round((x["share"] or 0) * 100) for x in rows)
+    assert int(cols.get_attribute("data-share-max")) == share
+    assert axes.nth(0).locator(".at-axis-count").text_content() == "3 / 8 att."
+    assert axes.nth(0).locator(".at-eff-value").text_content() == "+100 %"
+    assert axes.nth(0).locator(".at-share-value").text_content() == "38 %"
     assert panel.locator(".at-axis.live").count() == 1
     assert panel.locator(".at-axis.small").count() >= 1
     page.locator('.at-axis[data-sheet-rot="2"]').click()
     assert page.locator('.at-axis[data-sheet-rot="2"].sel').count() == 1
     page.locator('.at-axis[data-sheet-rot="1"]').focus()
     page.keyboard.press("Enter")
-    detail = page.locator(".at-rot-detail tbody td").all_inner_texts()
-    assert detail[:8] == ["P1" + (" · LIVE" if "live" in axes.nth(0).get_attribute("class") else ""), "3 / 8", "38 %", "+100 %", "3", "0", "0", "0"], detail
+    detail = page.locator(".at-rot-detail")
+    assert "3 / 8 team attacks · share 38 %" in detail.inner_text(), detail.inner_text()
+    assert detail.locator(".at-key b.mine").inner_text() == "+100 %"
+    assert detail.locator(".at-mix").inner_text().split()[:2] == ["3", "kills"]
+    gap = 100 - round(rows[0]["othersEfficiency"] * 100)
+    assert detail.locator(".at-key b.gap").inner_text().replace("−", "-").lstrip("+") == str(gap)
+    assert "P1" in detail.locator(".at-reading").inner_text()
     # « Après réception / transition » and « Par set » with the period MATCH.
     assert page.locator("#sheetPanel-attack .at-split").count() == 2
     assert "NET EFF." in page.locator("#sheetPanel-attack .at-split thead").first.inner_text()
