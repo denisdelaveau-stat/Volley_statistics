@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-ROSTER` |
 | Status | Current |
-| Version | 2.5 |
+| Version | 2.6 |
 | Applies to | VolleyLive v1.28.0 (builds 310 to 313) |
-| Last review | 2026-12-09 |
+| Last review | 2026-12-10 |
 | Source of truth | `js/coach-roster.js` (page, selection, launches), `js/coach-roster-model.js` (entries, momentum), `css/coach-roster.css`, `js/coach-nav.js` (tab), `js/coach-home.js` (card), `coach.js` (dispatch, state reset) |
 | Related specs | UI-COACH (shell, tabs), UI-COACH-HOME (card), UI-PLAYER-CARD (player model, sheet), DOM-STATS (trends), UI-COACH-DUEL (destination of the launch) and UI-COACH-ANALYSIS (destination of « Analyser ») |
 
@@ -40,7 +40,7 @@ Look of the page (Nuit theme, illustrative data): [Équipe](../img/coach/roster_
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-ROSTER-01` | « Équipe » is the tab after « Rotations » (`⌂`, « Vue coach », « Live court », « Rotations », « Équipe », « Rallye Matrix », « Synthèse »), with a card on the home screen; the page « Joueurs » no longer exists. | Product (2026-12-07) |
+| `UI-COACH-ROSTER-01` | « Équipe » is the tab after « Rotations » (`⌂`, « Vue coach », « Live court », « Rotations », « Équipe », « Classement », « Rallye Matrix », « Synthèse »), with a card on the home screen; the page « Joueurs » no longer exists. | Product (2026-12-07) |
 | `UI-COACH-ROSTER-02` | The title « Équipe. » and the filters are on one line like « Analyse des rotations »: the position tabs (« Tous », « R4 », « Pointus », « Centraux », « Passeurs », « Libéros ») and the three momentum toggles (« En hausse », « Stable », « En baisse », « Insuffisant »), as segmented groups 28 px high, cyan selection; on a narrow window (under 648 px) they wrap. | UI-COACH-ROTATIONS-01 |
 | `UI-COACH-ROSTER-03` | One card per player of the roster, in the fixed order of the position groups then ascending jersey number, whatever the momentum: the filters and the momentum never reorder. | Product |
 | `UI-COACH-ROSTER-04` | A card shows: the jersey number, the status mark right of it (● on court, ○ on the bench, ⊘ unavailable; the libero on court included), the name in capitals on **one line, whole** (its font shrinks until it fits), the position chip in the role colour (tab « Tous » only), the momentum band and the selection ring at the top right. No ball or other mark for the players on court. | Product (2026-12-07) |
@@ -132,3 +132,4 @@ the card is much larger than 44 px. Texts: `coach.roster.*` keys (French and Eng
 | 2.3 | 2026-12-08 | The notes `TO_DO/UI-COACH-ROSTER-NEXT.md` are removed: every item was built (`-17`, `-18`, `-19`, UI-PLAYER-CARD-163), dropped (filter by position after the first tap) or out of scope (our team only), now in section 2. |
 | 2.4 | 2026-12-08 | The reference match gives a readable momentum (not « Insuffisant ») to four outside hitters, both opposites and both middles; the bench players who never play stay « Insuffisant » (`-61`). |
 | 2.5 | 2026-12-09 | Momentum reads the whole match with the new trend rule (`-07`, `-08`); segmented band, colour only (`-05`); picker of indicators A B D S R P (`-62`). |
+| 2.6 | 2026-12-10 | Tab order with « Classement » (`-01`). |

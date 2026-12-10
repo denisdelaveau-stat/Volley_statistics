@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` |
 | Status | Current |
-| Version | 1.30 |
+| Version | 1.31 |
 | Applies to | VolleyLive v1.28.0, build 246 and later |
 | Last review | 2026-12-10 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer`: model, catalogue, tiers), `js/shared-player-ui.js` (`VolleyPlayerUI`: role vocabulary, chip, card, counter strip, indicator tile, table, attack panels), `js/shared-score-gap.js` (`VolleyScoreGap`), `css/player-card.css` (role palette, blocks), `js/coach-sheet.js`, `js/coach-sheet-tabs.js` and `css/coach-sheet.css` (the player sheet), `settings.js` (tiers setting). Baseline measured on v1.28.0 build 226 (inventory `docs/VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). |
@@ -219,6 +219,7 @@ An indicator is one figure of the catalogue of 4.14 (attack efficiency, receptio
 | `UI-PLAYER-CARD-73` | A row of the Synthèse « Joueurs » table opens the sheet at « Match ». | Inventory M1 |
 | `UI-PLAYER-CARD-74` | A chip of « Organisation actuelle » (Vue coach, Rotations) opens the sheet on its « Indicateurs » section. | Inventory M1 |
 | `UI-PLAYER-CARD-75` | A player named in Alertes (« #6 pour #11 ») is a link that opens the sheet at « Match ». | UI-COACH-INSIGHTS |
+| `UI-PLAYER-CARD-175` | A row of « Classement » opens the sheet on its « Indicateurs » section (UI-COACH-RANKING-07). | UI-COACH-RANKING |
 | `UI-PLAYER-CARD-76` | Retired in 0.5: the home card « Part & efficacité » is removed (2.2); the tab « Attaque » is reached from the sheet only. | UI-COACH-HOME-05; decision D2 |
 | `UI-PLAYER-CARD-77` | The reports dialog chooses a player and exports; it does not navigate. | UI-REPORTS-GENERATION-23 |
 | `UI-PLAYER-CARD-78` | The Spectator View keeps its own surfaces: the timeline avatar and the ranking rows use the chip and the `spectator` preset; a spectator detail belongs to UI-SPECTATOR-FOLLOW. | 2.3 |
@@ -401,7 +402,7 @@ K2 or K3 already shows is not repeated in a tab. Mock-ups: `UI-PLAYER-CARD_mocku
 | O1 | Exact minimum text sizes: 11 px for labels and 13 px for names and values are proposals; UI-COACH-HOME-17 and UI-COACH-OPP-21 already require 13 px. |
 | O2 | The 100 ms render budget (`-93`) must be measured on a real iPad mini before it is frozen. |
 | O3 | The trend rule of UI-COACH-ROSTER and UI-COACH-COMPARE (archived) (normalised variation) differs from DOM-STATS-13: one rule is to be chosen. |
-| O4 | Closed in 1.30: serve rule DOM-THRESHOLDS-14. Its limits (+5 % / −10 %) are a proposal to validate with the coach. |
+| O4 | Closed in 1.30: serve rule DOM-THRESHOLDS-14. Its limits (+5 % / −10 %) were accepted by the product owner on 2026-12-10. |
 | O5 | Whether the tab « Impact » also lets the coach pick a window (5, 10, all rallies) as the matrix does (`UI-COACH-MATRIX-05`). |
 | O6 | Whether the opponent players ever get a chip (only « A » exists today). |
 | O7 | Whether the Duel, the Comparison and the Roster also follow the tiers (recommended: yes, through `VolleyPlayer.tiers`, `-107`) or keep their fixed columns. |
@@ -412,7 +413,7 @@ K2 or K3 already shows is not repeated in a tab. Mock-ups: `UI-PLAYER-CARD_mocku
 | O12 | Bridged on 2026-12-05 and 2026-12-06 by the product owner: the zone is inferred from the rotation (`-159`) and the reception is graded by its result (`-154`) until the capture records them. The capture records neither the origin zone of an attack nor the grade of the reception that precedes it (`UI-COACH-DUEL` O18), so « Où il marque » and « Attaque sous pression » stay in their « non disponible » state (`-156`) until a capture change is specified (UI-CAPTURE, SYS-DATA); this is the main dependency of 4.16. |
 | O13 | Decided on 2026-12-06 by the product owner: the blue of the chart is « A attaqué sans conclure » (attack « continue »), not « A touché la balle »; the matrix row keeps its colours (`-142`, `-144`). The state colours of the chart « Impact »: the product owner asked for blue « he attacked on the point without scoring »; the matrix (`UI-COACH-MATRIX-04`) gives blue to « touched the ball ». The spec follows the matrix so that the two views agree (`-142`); to confirm. The meaning of a label « +3 » (`-143`: change of the gap over a run of the same state) is also to confirm. |
 | O14 | Decided on 2026-12-05: as proposed (to check on the iPad). How « MATCH » and « 10 DERNIERS » are drawn on the chart « Impact » (`-145`): one chart per set, stacked, is a proposal to check on an iPad (height of the tab, 3 to 5 charts). |
-| O15 | The layout of the home grid after the removal of the card « Part & efficacité »: at most seven cards, to confirm with `UI-COACH-HOME-04` and the snapshots. |
+| O15 | The layout of the home grid after the removal of the card « Part & efficacité »: with « Classement » it has at most eight cards (UI-COACH-HOME-03). |
 | O16 | The card « tile » of the capture (`-36`) is not built: the capture keeps its tile (name at 9 px today); moving it changes the capture layout on the iPhone and is to be decided. |
 | O17 | The former chip classes (`-30`) and the timeline avatar (`-78`) are aliases on the single palette in 1.0; their markup moves to `VolleyPlayerUI.chip` in the next release. |
 | O18 | The report (`js/report-model.js`, `js/report-html.js`) and the Synthèse (`js/coach-set-summary-model.js`) keep their own calculation of the player totals and the report its own table (`-04`, `-53`, `-55`); the consistency test of `-89` keeps them equal to the model. The export is the whole-match player page: the period of the sheet is not applied to it (`-80`). |
@@ -585,6 +586,7 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | `UI-PLAYER-CARD-68`, `-70` to `-75` | `tests/coach/test_player_sheet.py::test_every_entry_point_opens_the_right_player`; `tests/coach/test_matrix.py::test_cell_popup_opens_the_player_sheet`; `tests/coach/test_coach_views.py::test_coach_navigation_live_data_and_player_detail` |
 | `UI-PLAYER-CARD-69` | `tests/coach/test_live_court.py::test_live_court_requests_rotation_in_portrait`; `tests/coach/test_coach_consistency.py::test_live_court_on_ipad_portrait_and_rotation_from_the_phone_gate` |
 | `UI-PLAYER-CARD-76` | Retired |
+| `UI-PLAYER-CARD-175` | `tests/coach/test_ranking_page.py::test_sets_and_all_attempts_efficiency_order_and_sheet` |
 | `UI-PLAYER-CARD-162`, `-163` | `tests/coach/test_roster_signals.py::test_compare_on_the_sheet_returns_to_the_roster_with_this_player_and_the_momentum_band_is_shown`; the layout of the button on an iPad mini: `tests/coach/test_coach_consistency.py::test_live_court_and_player_focus_fit_an_ipad_mini_with_44_px_targets` |
 | `UI-PLAYER-CARD-77`, `-79` | `tests/unit/coach-sources.test.js` « only the Coach View opens a player sheet: no data-open-player in the reports, the capture or Teams (UI-PLAYER-CARD-77, -79) » |
 | `UI-PLAYER-CARD-78` | `tests/spectator/test_ranking.py::test_ranking_filters_and_values_are_derived_from_official_json` (chip of the ranking rows); the timeline avatar is an alias in 1.0 (O17) |
@@ -660,3 +662,4 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | 1.28 | 2026-12-10 | « Impact par rotation »: the radar is replaced by six columns, net efficiency above and share below, on scales that follow the values; colours on the limits of the position; one band for the selected rotation (`-161`, `-168`). |
 | 1.29 | 2026-12-10 | « Après réception / transition » in two cards with the comparison to the other attackers (`-169`). |
 | 1.30 | 2026-12-10 | Sections « Distribution », « Réception » and « Service » as graphs (`-170` to `-172`, `-61`, `-139`); serve rule on the SERVICE tile (`-45`, O4 closed); third figure of the counter strip is the main indicator, no « ≈ » (`-40`, `-41`); no trend arrow on the header card (`-35`); no cut text, block follows the period (`-173`, `-174`); a finished match has no rotation in progress (`-168`); « Par set » coloured (`-169`); money-time note (`-166`). |
+| 1.31 | 2026-12-10 | A row of « Classement » opens the sheet (`-175`); serve limits accepted (O4). |

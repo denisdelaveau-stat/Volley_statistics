@@ -1,5 +1,5 @@
 /* VolleyLive — roster ranking: per category, the players of our team ranked by Highlight, Lowlight or Delta, from the
-   player model. Shared by the Spectator View (UI-SPECTATOR-RANKING) and the Coach View. */
+   player model. Shared by the Spectator View (UI-SPECTATOR-RANKING) and the Coach View. Spec: docs/specs/UI-COACH-RANKING.md. */
 (function () {
   'use strict';
   var t = window.VolleyI18n.t;

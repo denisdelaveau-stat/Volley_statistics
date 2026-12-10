@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `DOM-THRESHOLDS` |
 | Status | Current |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-10 |
 | Source of truth | `coach-live-config.js` (`performanceThresholds`), `js/coach-live.js` (`performance`, `receptionGrade`, `setsPlayed`, `gradeValue`, `sampleOf`) |
@@ -54,7 +54,7 @@ whether a player meets the benchmark of his position.
 | `DOM-THRESHOLDS-07` | Perfect reception: L 55 / 40, OH 50 / 35, OPP 45 / 30, S 45 / 30; MB not applicable unless he records receptions, then 45 / 30. | NAIA MEN — DEFAULT |
 | `DOM-THRESHOLDS-08` | Controlled defence: L 60 / 45, OH 50 / 35, S 50 / 35, OPP 45 / 30, MB 40 / 25. | NAIA MEN — DEFAULT |
 | `DOM-THRESHOLDS-09` | Reception error override: above 10 % errors the reception colour goes one step down (green → orange, orange → red); above 5 % and up to 10 % the colour is kept with a warning. | NAIA MEN — DEFAULT |
-| `DOM-THRESHOLDS-14` | Serve: (aces − serve errors) / serves × 100; S, OH, MB, OPP 5 / −10; L not applicable. Sample rule of `-10`. | Proposal of 2026-12-10, to validate with the coach |
+| `DOM-THRESHOLDS-14` | Serve: (aces − serve errors) / serves × 100; S, OH, MB, OPP 5 / −10; L not applicable. Sample rule of `-10`. | Product owner, 2026-12-10 |
 
 ### 4.3 Sample and applicability
 
@@ -106,3 +106,4 @@ position and the green / red limits. Texts: `coach.live.perf*`, `coach.live.coun
 |---|---|---|
 | 1.0 | 2026-12-01 | First version: preset « NAIA MEN — DEFAULT » (change request REQ6, `docs/archive/change-requests/VolleyLive_Change_Requests_REQ3-REQ6.md`), from the coach's documents on NAIA men's thresholds (position-specific, reception, block). |
 | 1.1 | 2026-12-10 | Serve rule (`-14`); blocks per set follow the period (`-02`). |
+| 1.2 | 2026-12-10 | Serve limits accepted by the product owner (`-14`). |
