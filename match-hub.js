@@ -690,13 +690,13 @@
   }
   // origin: the screen the library goes back to, « home » for the card « VOIR MATCHS » of the home (role SPECTATOR),
   // otherwise « insights » (the cards of « ANALYSE & CONSULTATION »).
-  // The demonstration match of the application (statistics/data/match_demo_v3.json, served with it and kept by the
-  // offline cache; the older reference match is for the tests only, and its copy and the one of the previous version V2 are removed from the device) is a match of the library like any other: when it is not in the list it is added, read only, and the
+  // The demonstration match of the application (statistics/data/match_demo_v4.json, served with it and kept by the
+  // offline cache; the older reference match is for the tests only, and its copy and those of the previous versions V2 and V3 are removed from the device) is a match of the library like any other: when it is not in the list it is added, read only, and the
   // copy kept on the device is replaced, at the same place, when the served file has changed. Silent when the file
   // cannot be read.
   function seedReference() {
     if (!window.fetch) return;
-    fetch('statistics/data/match_demo_v3.json')
+    fetch('statistics/data/match_demo_v4.json')
       .then(function (response) {
         if (!response.ok) throw new Error('http ' + response.status);
         return response.json();
@@ -706,11 +706,13 @@
         load();
         var all = readHistory(),
           rows = all.filter(function (row) {
-            return row.sourceName !== 'match_record_reference.json' && row.sourceName !== 'match_demo_v2.json';
+            return (
+              ['match_record_reference.json', 'match_demo_v2.json', 'match_demo_v3.json'].indexOf(row.sourceName) < 0
+            );
           }),
           removed = rows.length !== all.length,
           kept = rows.filter(function (row) {
-            return row.id === sum.id && row.sourceName === 'match_demo_v3.json';
+            return row.id === sum.id && row.sourceName === 'match_demo_v4.json';
           })[0];
         if (removed) writeHistory(rows);
         if (kept) {
@@ -720,7 +722,7 @@
             kept.raw = raw;
             writeHistory(rows);
           }
-        } else if (!findSum(sum.id)) upsertHistory(raw, 'match_demo_v3.json', null, 'imported');
+        } else if (!findSum(sum.id)) upsertHistory(raw, 'match_demo_v4.json', null, 'imported');
         else if (!removed) return;
         load();
         renderLibrary();

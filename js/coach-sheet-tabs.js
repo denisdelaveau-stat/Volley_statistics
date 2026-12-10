@@ -35,11 +35,16 @@
   function render() {
     return P.render.apply(this, arguments);
   }
-  // The three parts of the sheet below the indicators, always open, in this order (product owner, 2026-12-09):
-  // « Attaque » (attackers only), « Impact », « Match ». There are no tab buttons.
+  // The parts of the sheet below the indicators, always open, in this order (product owner, 2026-12-09 and -10):
+  // « Attaque » (attackers), « Distribution » (setter), « Réception » (libero, outside hitter), « Service » (all but
+  // the libero), « Impact », « Match ». There are no tab buttons.
   function sectionsFor(p) {
-    var list = [];
-    if (ATTACKERS.indexOf(P.normalizedRole(p.position)) >= 0) list.push('attack');
+    var role = P.normalizedRole(p.position),
+      list = [];
+    if (ATTACKERS.indexOf(role) >= 0) list.push('attack');
+    if (role === 'setter') list.push('setting');
+    if (role === 'libero' || role === 'oh') list.push('reception');
+    if (role !== 'libero') list.push('service');
     list.push('impact', 'match');
     return list;
   }
@@ -306,6 +311,7 @@
     return s.attackShare;
   }
   function liveRotation() {
+    if (P.matchOver()) return null;
     // The rotation in progress is marked only when the period contains the set in progress.
     if (C.sheetScope === 'set' && P.sheetSetNumber() !== (+C.data.match.currentSet || 1)) return null;
     var cur = P.currentState(C.data.match, C.data.rallies, +C.data.match.currentSet || 1);
@@ -490,6 +496,24 @@
     if (gap < 0) return t('attackShare.readBelow', v);
     return gap > 0 ? t('attackShare.readAbove', v) : t('attackShare.readEqual', v);
   }
+  // « 2 pts · 1 err. · 0 contr. · 4 en jeu »; a count of 0 is not coloured.
+  function mix(x) {
+    return (
+      '<div class="at-mix"><span class="plus">' +
+      esc(t('attackShare.mixPoints', { n: x.kills })) +
+      '</span><span class="' +
+      (x.errors ? 'minus' : 'zero') +
+      '">' +
+      esc(t('attackShare.mixErrors', { n: x.errors })) +
+      '</span><span class="' +
+      (x.blocked ? 'minus' : 'zero') +
+      '">' +
+      esc(t('attackShare.mixBlocked', { n: x.blocked })) +
+      '</span><span>' +
+      esc(t('attackShare.mixInPlay', { n: x.inPlay })) +
+      '</span></div>'
+    );
+  }
   function rotationDetail(p, x, live) {
     var gap =
       x.efficiency == null || x.othersEfficiency == null
@@ -505,19 +529,9 @@
       figure('mine band-' + bandOf(p, x), pct(x.efficiency, true), t('attackShare.keyMine')) +
       figure('others', pct(x.othersEfficiency, true), t('attackShare.legendOthers')) +
       figure('gap', gap == null ? '–' : signedPoints(gap), t('attackShare.keyGap')) +
-      '<div class="at-key"><div class="at-mix"><span class="plus">' +
-      esc(t('attackShare.mixPoints', { n: x.kills })) +
-      '</span><span class="' +
-      (x.errors ? 'minus' : 'zero') +
-      '">' +
-      esc(t('attackShare.mixErrors', { n: x.errors })) +
-      '</span><span class="' +
-      (x.blocked ? 'minus' : 'zero') +
-      '">' +
-      esc(t('attackShare.mixBlocked', { n: x.blocked })) +
-      '</span><span>' +
-      esc(t('attackShare.mixInPlay', { n: x.inPlay })) +
-      '</span></div><small>' +
+      '<div class="at-key">' +
+      mix(x) +
+      '<small>' +
       esc(t('attackShare.pointsRate', { p: pct(x.killPct) })) +
       '</small></div></div><p class="at-reading">' +
       esc(reading(x, gap)) +
@@ -538,8 +552,9 @@
       h += '<p class="at-small-note">' + esc(t('attackShare.unknownRotation', { n: m.unknownRotation.team })) + '</p>';
     return h + '</section>';
   }
-  function splitRow(label, x) {
-    var A = window.VolleyAttackShare;
+  function splitRow(p, label, x) {
+    var A = window.VolleyAttackShare,
+      graded = Object.assign({}, x, { small: x.attempts < A.CONFIG.rotationSample });
     return (
       '<tr><th scope="row">' +
       esc(label) +
@@ -549,12 +564,14 @@
       x.team +
       '</td><td class="share">' +
       A.pctText(x.share) +
-      '</td><td class="eff">' +
-      A.pctText(x.efficiency, true) +
+      '</td><td class="eff band-' +
+      bandOf(p, graded) +
+      '">' +
+      pct(x.efficiency, true) +
       '</td><td class="kill">' +
       A.pctText(x.killPct) +
       '</td><td class="ref">' +
-      A.pctText(x.othersEfficiency, true) +
+      pct(x.othersEfficiency, true) +
       '</td></tr>'
     );
   }
@@ -579,6 +596,54 @@
       '</tbody></table></section>'
     );
   }
+  // « Après réception / transition » (-169; product owner, 2026-12-10): one card per situation, side by side, the net
+  // efficiency in large figures (colour of the limits of the position), the share, then the other attackers and the gap.
+  function phaseCard(p, label, raw) {
+    var x = Object.assign({}, raw, { small: raw.attempts < window.VolleyAttackShare.CONFIG.rotationSample }),
+      gap =
+        x.efficiency == null || x.othersEfficiency == null
+          ? null
+          : Math.round(x.efficiency * 100) - Math.round(x.othersEfficiency * 100);
+    return (
+      '<article class="at-phase band-' +
+      bandOf(p, x) +
+      '"><h4>' +
+      esc(label) +
+      '<span>' +
+      esc(t('attackShare.axisCounts', { n: x.attempts, d: x.team })) +
+      '</span></h4><p class="at-phase-eff"><b>' +
+      pct(x.efficiency, true) +
+      '</b><small>' +
+      esc(t('player.attack.netEfficiency')) +
+      '</small></p><p class="at-phase-share"><span>' +
+      esc(t('attackShare.titleShare')) +
+      '</span><span>' +
+      pct(x.share) +
+      '</span></p><span class="at-phase-meter"><i style="width:' +
+      ((x.share || 0) * 100).toFixed(1) +
+      '%"></i></span><div class="at-phase-keys">' +
+      figure('points', pct(x.killPct), t('attackShare.keyPoints')) +
+      figure('others', pct(x.othersEfficiency, true), t('attackShare.legendOthers')) +
+      figure(
+        'gap' + (gap < 0 ? ' minus' : gap > 0 ? ' plus' : ''),
+        gap == null ? '–' : signedPoints(gap),
+        t('attackShare.keyGap')
+      ) +
+      '</div>' +
+      mix(x) +
+      '</article>'
+    );
+  }
+  function phaseCards(m, p) {
+    return (
+      '<section class="coach-card at-phases"><h3>' +
+      esc(t('attackShare.phaseTitle')) +
+      '</h3><div>' +
+      phaseCard(p, t('attackShare.phaseSideOut'), m.byPhase.sideOut) +
+      phaseCard(p, t('attackShare.phaseTransition'), m.byPhase.transition) +
+      '</div></section>'
+    );
+  }
   function attackTab(p, s) {
     var m = attackModel(s);
     if (!m) return '<p class="sheet-unavailable">' + esc(t('player.attack.unavailable')) + '</p>';
@@ -592,15 +657,12 @@
           : '') +
         '<div class="at-main">' +
         rotationChart(m, p) +
-        splitTable(t('attackShare.phaseTitle'), [
-          splitRow(t('attackShare.phaseSideOut'), m.byPhase.sideOut),
-          splitRow(t('attackShare.phaseTransition'), m.byPhase.transition),
-        ]) +
+        phaseCards(m, p) +
         (C.sheetScope === 'match' && m.bySet.length > 1
           ? splitTable(
               t('attackShare.setsTitle'),
               m.bySet.map(function (x) {
-                return splitRow(t('attackShare.setRow', { set: x.set }), x);
+                return splitRow(p, t('attackShare.setRow', { set: x.set }), x);
               })
             )
           : '') +
@@ -610,6 +672,236 @@
         // No list of the 5 latest attacks (product owner, 2026-12-06): the latest results are in the K1 tile.
         '</div>';
     return h;
+  }
+
+  // ------------------------------------------------------------------ « Distribution », « Réception », « Service »
+  // (-170 to -172; product owner, 2026-12-10).
+  function rule(skill, p) {
+    var rules = ((window.VolleyCoachConfig || {}).performanceThresholds || {})[skill] || {};
+    return rules[P.normalizedRole(p.position)] || null;
+  }
+  // green / yellow / red on the two limits of a rule; grey under 3 actions or without a rule.
+  function gradeBand(value, limits, n) {
+    if (value == null || !limits || n < 3) return 'none';
+    return value >= limits[0] ? 'good' : value >= limits[1] ? 'fair' : 'bad';
+  }
+  function ruleLegend(label, limits) {
+    if (!limits) return '';
+    var n = function (v) {
+      return v.toLocaleString(document.documentElement.lang || undefined).replace('-', '−');
+    };
+    return (
+      '<p class="at-radar-legend"><span>' +
+      esc(label) +
+      '</span><span><i class="band-good"></i>≥ ' +
+      n(limits[0]) +
+      ' %</span><span><i class="band-fair"></i>' +
+      n(limits[1]) +
+      ' → ' +
+      n(limits[0]) +
+      ' %</span><span><i class="band-bad"></i>&lt; ' +
+      n(limits[1]) +
+      ' %</span></p>'
+    );
+  }
+  function mateName(number) {
+    var found = ((C.data.match.team || {}).roster || []).filter(function (x) {
+        return String(x.number) === String(number);
+      })[0],
+      first = String((found && found.name) || '').split(' ')[0];
+    return (first ? first.charAt(0) + first.slice(1).toLowerCase() + ' ' : '') + '#' + number;
+  }
+  // Who gets the ball after each kind of first ball; the five most served by name, the others together.
+  function distributionTab(p, s) {
+    var d = s.setFlow,
+      named = d.players.slice(0, 5),
+      others = d.players.slice(5),
+      keys = others.length ? named.concat('others') : named,
+      of = function (g, key) {
+        return key === 'others'
+          ? others.reduce(function (sum, k) {
+              return sum + (g.byPlayer[k] || 0);
+            }, 0)
+          : g.byPlayer[key] || 0;
+      },
+      label = {
+        good: t('player.distribution.good'),
+        hard: t('player.distribution.hard'),
+        transition: t('player.distribution.transition'),
+      };
+    if (!named.length) return '<p class="sheet-unavailable">' + esc(t('player.distribution.none')) + '</p>';
+    return (
+      '<section class="coach-card sx-distribution"><h3>' +
+      esc(t('player.distribution.title')) +
+      '</h3><p class="at-radar-legend">' +
+      keys
+        .map(function (k, i) {
+          return (
+            '<span><i class="sx-c' +
+            i +
+            '"></i>' +
+            esc(k === 'others' ? t('player.distribution.others') : mateName(k)) +
+            '</span>'
+          );
+        })
+        .join('') +
+      '</p>' +
+      d.groups
+        .map(function (g) {
+          var net = g.total ? (g.kills - g.errors) / g.total : null,
+            band = g.total < 3 ? 'none' : V.efficiencyBand('oh', net * 100) || 'none';
+          return (
+            '<div class="sx-group" data-group="' +
+            g.id +
+            '"><p><b>' +
+            esc(label[g.id]) +
+            '</b><span>' +
+            esc(t('player.distribution.balls', { n: g.total })) +
+            ' <b class="sx-value band-' +
+            band +
+            '">' +
+            pct(net, true) +
+            '</b></span></p><div class="sx-stack">' +
+            keys
+              .map(function (k, i) {
+                var n = of(g, k);
+                if (!n) return '';
+                var share = pct(n / g.total),
+                  who = k === 'others' ? t('player.distribution.others') : mateName(k);
+                return (
+                  '<span class="sx-c' +
+                  i +
+                  '" style="flex:' +
+                  n +
+                  '" title="' +
+                  esc(who + ' · ' + n + ' · ' + share) +
+                  '">' +
+                  (n / g.total >= 0.08 ? share : '') +
+                  '</span>'
+                );
+              })
+              .join('') +
+            '</div></div>'
+          );
+        })
+        .join('') +
+      '<p class="at-small-note">' +
+      esc(t('player.distribution.note')) +
+      '</p></section>'
+    );
+  }
+  // Perfect reception by rotation, columns up to the highest value; errors under each.
+  function receptionTab(p, s) {
+    var rows = s.receptionRotation,
+      limits = rule('reception', p),
+      max = Math.max.apply(
+        null,
+        [1].concat(
+          rows.map(function (x) {
+            return x.n ? (x.ok * 100) / x.n : 0;
+          })
+        )
+      );
+    return (
+      '<section class="coach-card sx-reception"><h3>' +
+      esc(t('player.reception.title')) +
+      '</h3>' +
+      ruleLegend(t('player.reception.legend'), limits) +
+      '<div class="sx-cols" style="--sx-cols:6">' +
+      rows
+        .map(function (x) {
+          var value = x.n ? (x.ok * 100) / x.n : null,
+            band = gradeBand(value, limits, x.n),
+            height = ((value || 0) * 100) / max;
+          return (
+            '<div class="sx-col" data-rotation="' +
+            x.key +
+            '"><b class="sx-name">P' +
+            x.key +
+            '</b><div class="sx-plot"><i class="sx-bar band-' +
+            band +
+            '" style="height:' +
+            percent(height) +
+            '"></i><b class="sx-value band-' +
+            band +
+            '" style="bottom:' +
+            percent(height) +
+            '">' +
+            pct(value == null ? null : value / 100) +
+            '</b></div><small>' +
+            esc(t('player.reception.counts', { ok: x.ok, n: x.n })) +
+            '</small><span class="' +
+            (x.x ? 'sx-minus' : 'sx-zero') +
+            '">' +
+            esc(t('attackShare.mixErrors', { n: x.x })) +
+            '</span></div>'
+          );
+        })
+        .join('') +
+      '</div></section>'
+    );
+  }
+  // Serves of each set of the period: aces upwards, errors downwards, (aces − errors) / serves below.
+  function serviceTab(p, s) {
+    var rows = s.serviceSets.filter(function (x) {
+        return x.n;
+      }),
+      limits = rule('service', p),
+      max = Math.max.apply(
+        null,
+        [1].concat(
+          rows.map(function (x) {
+            return Math.max(x.ok, x.x);
+          })
+        )
+      );
+    if (!rows.length) return '<p class="sheet-unavailable">' + esc(t('player.service.none')) + '</p>';
+    return (
+      '<section class="coach-card sx-service"><h3>' +
+      esc(t('player.service.title')) +
+      '</h3>' +
+      ruleLegend(t('player.service.legend'), limits) +
+      '<div class="sx-cols" style="--sx-cols:' +
+      Math.max(3, rows.length) +
+      '">' +
+      rows
+        .map(function (x) {
+          var net = (x.ok - x.x) / x.n;
+          return (
+            '<div class="sx-col" data-set="' +
+            x.key +
+            '"><b class="sx-name">' +
+            esc(t('player.period.set', { set: x.key })) +
+            '</b><div class="sx-plot up"><i class="sx-bar ace" style="height:' +
+            percent((x.ok * 100) / max) +
+            '"></i><b class="sx-value ace" style="bottom:' +
+            percent((x.ok * 100) / max) +
+            '">' +
+            esc(
+              x.ok > 1
+                ? t('player.service.aces', { n: x.ok })
+                : x.ok === 1
+                  ? t('player.service.aceOne')
+                  : t('player.service.aceNone')
+            ) +
+            '</b></div><div class="sx-plot down"><i class="sx-bar fault" style="height:' +
+            percent((x.x * 100) / max) +
+            '"></i><b class="sx-value fault" style="top:' +
+            percent((x.x * 100) / max) +
+            '">' +
+            esc(t('attackShare.mixErrors', { n: x.x })) +
+            '</b></div><b class="sx-net band-' +
+            gradeBand(net * 100, limits, x.n) +
+            '">' +
+            pct(net, true) +
+            '</b><small>' +
+            esc(t('player.service.serves', { n: x.n })) +
+            '</small></div>'
+          );
+        })
+        .join('') +
+      '</div></section>'
+    );
   }
 
   // ------------------------------------------------------------------ « Match » (-65): per set and substitutions; the
@@ -690,7 +982,18 @@
       '<div class="sheet-tabs">' +
       sectionsFor(p)
         .map(function (x) {
-          var body = x === 'attack' ? attackTab(p, s) : x === 'match' ? matchTab(p, s) : impactTab(p);
+          var body =
+            x === 'attack'
+              ? attackTab(p, s)
+              : x === 'setting'
+                ? distributionTab(p, s)
+                : x === 'reception'
+                  ? receptionTab(p, s)
+                  : x === 'service'
+                    ? serviceTab(p, s)
+                    : x === 'match'
+                      ? matchTab(p, s)
+                      : impactTab(p);
           return (
             '<section class="sheet-tab-panel sheet-tab-' +
             x +

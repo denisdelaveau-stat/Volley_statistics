@@ -441,7 +441,15 @@
     );
   }
   // The phase of the team now: it receives when the opponent serves, it attacks when it serves.
+  // The match is over: nothing is « in progress » any more (no LIVE, no serving or receiving).
+  function matchOver() {
+    var m = C.data.match,
+      won = P.setSummary(m, C.data.rallies);
+    return m.status === 'COMPLETED' || Math.max(won.a, won.b) >= window.VolleySets.setsToWin(m);
+  }
+  P.matchOver = matchOver;
   function teamPhase() {
+    if (matchOver()) return 'over';
     var m = C.data.match,
       cur = P.currentState(m, C.data.rallies, +m.currentSet || 1);
     return cur && cur.serving === 'B' ? 'receive' : 'attack';
