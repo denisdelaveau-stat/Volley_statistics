@@ -188,7 +188,7 @@
         })
         .join('') +
       '</div>' +
-      P.footer(t('coach.reference', { n: '00' }));
+      P.footer();
     content.innerHTML = h;
   }
 

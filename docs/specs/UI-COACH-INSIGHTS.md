@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-INSIGHTS` |
 | Status | Current |
-| Version | 2.7 |
+| Version | 2.8 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-06 |
+| Last review | 2026-12-10 |
 | Source of truth | `js/coach-insights-model.js` (`window.VolleyCoachInsights`: rule engine, detectors, thresholds, « since » windows), `js/coach-insights.js` (data mapping, « Alertes » page), `css/coach-insights.css`, `js/coach-home.js` (« Alertes » card), `coach.js` (« Ouvrir la vue ») |
 | Related specs | UI-COACH-HOME, UI-COACH-SET-SUMMARY (timeouts, rally model), UI-COACH-ROTATIONS, DOM-SUBS, DOM-STATS |
 
@@ -52,9 +52,9 @@ coach and never states a cause.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-INSIGHTS-05` | Run of A: 3 points lost in a row → WATCH « A : n points d'affilée », 4 or more → CRITICAL (the same insight upgraded), with the facts « n points perdus d'affilée (from → to) », « tous en Pn » when the rotation did not change, « dont n fautes directes », « #p a reçu n services pendant la série »; resolved when we score. A run of ours of 4 or more is an OPPORTUNITY only with a feature: same server of ours (« n points d'affilée au service de #p ») or same rotation. | Momentum |
-| `UI-COACH-INSIGHTS-06` | Serve target: among the last 10 serves of A with a recorded receiver (at least 5), one player receives at least 5 and at least 50 % → WATCH « Service ciblé sur #p » with « #p reçoit n des d derniers services adverses », his positive reception and the team's; resolved under 40 %. Without recorded receptions the detector is silent and the page says « Réceptions non saisies : la détection du joueur ciblé au service est inactive. ». | Same definitions as UI-COACH-SET-SUMMARY |
-| `UI-COACH-INSIGHTS-07` | Rotation: with at least 5 receptions (rallies served by A) in a rotation, a side-out under 40 % → WATCH « Rotation Pn à surveiller » with « side-out x % (n/d) en Pn », « Pn : won–lost rallys dans le set » and, from 3 recorded receptions, « observé avec une réception positive de x % (équipe y %) »; resolved from 47 %. | UI-COACH-ROTATIONS |
+| `UI-COACH-INSIGHTS-05` | Run of the opponent: 3 points lost in a row → WATCH « AWAY : n points d'affilée », 4 or more → CRITICAL (the same insight upgraded), with the facts « n points perdus d'affilée (from → to) », « tous en Pn » when the rotation did not change, « dont n fautes directes », « #p a reçu n services pendant la série »; resolved when we score. A run of ours of 4 or more is an OPPORTUNITY only with a feature: same server of ours (« n points d'affilée au service de #p ») or same rotation. | Momentum |
+| `UI-COACH-INSIGHTS-06` | Serve target: among the last 10 serves of A with a recorded receiver (at least 5), one player receives at least 5 and at least 50 % → WATCH « Service ciblé sur #p » with « #p reçoit n des d derniers services AWAY », his good receptions and the team's; resolved under 40 %. Without recorded receptions the detector is silent and the page says « Réceptions non saisies : la détection du joueur ciblé au service est inactive. ». | Same definitions as UI-COACH-SET-SUMMARY |
+| `UI-COACH-INSIGHTS-07` | Rotation: with at least 5 receptions (rallies served by A) in a rotation, a side-out under 40 % → WATCH « Rotation Pn à surveiller » with « side-out x % (n/d) en Pn », « Pn : won–lost rallys dans le set » and, from 3 recorded receptions, « observé avec x % de bonnes réceptions (équipe y %) »; resolved from 47 %. | UI-COACH-ROTATIONS |
 | `UI-COACH-INSIGHTS-08` | Retired in 2.2 (Rally DNA; its page « Analyse » was removed by REQ2). | Retired |
 | `UI-COACH-INSIGHTS-09` | Retired in 2.2 (position compare live; removed with « Analyse », REQ2). | Retired |
 | `UI-COACH-INSIGHTS-10` | « Depuis la dernière décision »: since the last timeout of the set (UI-COACH-SET-SUMMARY-26) and since the last substitution (its event index, DOM-SUBS), the score « won–lost sur n rallys », side-out and break point as fractions and the current run; « Pas encore de rally depuis » right after the decision. | Tactical events |
@@ -75,9 +75,11 @@ coach and never states a cause.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-INSIGHTS-18` | The « Alertes » page shows « Alertes. », « Set n · us–them · n rallys analysés », the capture note when relevant, « Maintenant » (cards with the severity badge, « depuis le rally n · score », the title, the facts and « Ouvrir la vue › »), « Depuis la dernière décision » and « Historique du set »; without a match it shows « Aucun match chargé » with its actions. | Product |
+| `UI-COACH-INSIGHTS-18` | The « Alertes » page, a tab of the Coach View after « Synthèse » with the heading of the other pages, shows « Alertes. », « Set n · us–them · n rallys analysés », the capture note when relevant, « Maintenant » (cards with the severity badge, « depuis le rally n · score », the title, the facts and « Ouvrir la vue › »), « Depuis la dernière décision » and « Historique du set »; without a match it shows « Aucun match chargé » with its actions. | Product owner, 2026-12-10 |
 | `UI-COACH-INSIGHTS-19` | « Ouvrir la vue › » opens the page concerned: « Rotations » on the rotation of a rotation insight, « Synthèse » on the set in progress for a run (« Retour » back to « Alertes »), « Joueurs » for a serve target. | Navigation |
 | `UI-COACH-INSIGHTS-20` | The home screen has an « Alertes » card right after « Vue coach »: the active titles with their severity dots, « n alerte(s) active(s) », and the attention of the most severe insight (critical, warning, positive). | UI-COACH-HOME |
+| `UI-COACH-INSIGHTS-21` | **Pop-up**: while an alert is active, every page of the Coach View but « Alertes » shows a window at the bottom with the severity badge and the title of the most severe one, « + n autre(s) » when there are more, « Voir les alertes › » (opens the page) and « × » (closes it). It does not block the page, whose content can be scrolled above it (the Live court keeps its height and lies under it until closed). | Product owner, 2026-12-10 |
+| `UI-COACH-INSIGHTS-22` | An alert closed or consulted on its page does not pop up again; a new alert, or one whose severity gets worse, does. When the live match changes, the window follows without changing page. Kept in memory only. | Product |
 
 ## 5. States, errors and edge cases
 
@@ -97,7 +99,7 @@ index `at`). Writes nothing.
 
 ## 7. Interface
 
-View `C.view = 'insights'`; cards `.ci-card.critical|watch|opportunity`, `.ci-badge`, `.ci-evidence`, open
+View `C.view = 'insights'`; pop-up `#coachAlert` (`[data-alert-open]`, `[data-alert-close]`); cards `.ci-card.critical|watch|opportunity`, `.ci-badge`, `.ci-evidence`, open
 `[data-insight-open]` (`[data-insight-rotation]`), windows `.ci-since`, history `.ci-history`, note `.ci-coverage`.
 Engine: `VolleyCoachInsights.build({ rallies, timeouts, substitutions, config })` returns `insights`, `visible`,
 `waiting`, `resolved`, `receptionsRecorded`, `sinceTimeout`, `sinceSubstitution`; `P.insightsModel()` for the home card.
@@ -117,6 +119,7 @@ buttons are 44 px high. Texts: `coachInsights.*` keys, returned by the engine as
 | `UI-COACH-INSIGHTS-03`, `-10` | `tests/unit/coach-insights.test.js` « at most three visible insights, by severity then recency; « since » windows »; `tests/coach/test_coach_insights.py::test_alerts_page_home_card_since_windows_and_history` |
 | `UI-COACH-INSIGHTS-04`, `-13`, `-17` to `-20` | `tests/coach/test_coach_insights.py::test_alerts_page_home_card_since_windows_and_history`, `::test_alerts_without_match_and_while_a_run_is_on` |
 | `UI-COACH-INSIGHTS-08`, `-09`, `-16` | Retired |
+| `UI-COACH-INSIGHTS-21`, `-22` | `tests/coach/test_coach_insights.py::test_alert_popup_on_every_page_close_and_open`, `tests/coach/test_coach_insights.py::test_alert_popup_follows_the_live_capture` |
 
 ## 10. History
 
@@ -131,3 +134,4 @@ buttons are 44 px high. Texts: `coachInsights.*` keys, returned by the engine as
 | 2.5 | 2026-12-01 | « Ouvrir la vue › » of a run opens « Synthèse » (UI-COACH-INSIGHTS-19, REQ4). |
 | 2.6 | 2026-12-05 | Players named in an insight open the player sheet (UI-PLAYER-CARD-75). |
 | 2.7 | 2026-12-06 | The page « Équipe » is « Rotations » (`-19`; UI-COACH-ROTATIONS 2.0). |
+| 2.8 | 2026-12-10 | « Alertes » is a tab with the shared heading (`-18`); pop-up of the active alerts on every page (`-21`, `-22`); AWAY and « bonnes réceptions » in the texts (`-05` to `-07`). |

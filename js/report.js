@@ -66,6 +66,8 @@
                   player: e.player,
                   action: e.action,
                   result: e.result,
+                  // The one reception rule of the Coach View (DOM-THRESHOLDS-03): 0, 1 or 2.
+                  grade: e.action === 'reception' ? window.VolleyPlayer.receptionGrade(e) : null,
                   scoreA: e.scoreA,
                   scoreB: e.scoreB,
                 };

@@ -15,6 +15,17 @@
     ['lowlight', 'Lowlight'],
     ['delta', 'Delta'],
   ];
+  // The Coach View names the categories in its language; the Spectator View keeps them in English (SYS-I18N-08).
+  var NAMES = {
+    attack: 'ranking.attack',
+    block: 'ranking.block',
+    defence: 'ranking.defence',
+    reception: 'ranking.reception',
+    service: 'ranking.service',
+  };
+  function named(category) {
+    return { key: category.key, title: t(NAMES[category.key]) };
+  }
 
   function select(id, label, value, options) {
     return (
@@ -76,7 +87,7 @@
       byEfficiency = !!C.rankingByEfficiency,
       scope = shown === 'all' ? { kind: 'match' } : { kind: 'set', set: shown },
       source = R.source(C.data, scope),
-      categories = R.CATEGORIES.filter(function (c) {
+      categories = R.CATEGORIES.map(named).filter(function (c) {
         return chosen === 'all' || c.key === chosen;
       }),
       summary = R.summary(source, categories),
@@ -88,8 +99,8 @@
           'category',
           t('spectator.category'),
           chosen,
-          [['all', 'All']].concat(
-            R.CATEGORIES.map(function (c) {
+          [['all', t('ranking.all')]].concat(
+            R.CATEGORIES.map(named).map(function (c) {
               return [c.key, c.title];
             })
           )
@@ -97,7 +108,7 @@
         '</div>';
     content.innerHTML =
       '<div class="coach-ranking">' +
-      P.sharedHeading('Roster Ranking', '', tools, 'rotations-head ranking-head') +
+      P.sharedHeading(t('ranking.title'), '', tools, 'rotations-head ranking-head') +
       '<section class="ranking-section mode-' +
       mode +
       (summary.actions ? '' : ' is-empty') +

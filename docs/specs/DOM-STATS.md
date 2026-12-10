@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `DOM-STATS` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.3 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-10 |
 | Source of truth | `js/coach-core.js` (`metrics`, `status`, `pct`), `js/coach-live.js` (`livePlayerStats`, `skillEfficiency`), `coach-live-config.js`, `js/spectator-live-score.js` (`computeMomentum`), `spectator-live-config.js`, `js/spectator-ranking.js`, `js/spectator-core.js` (rally model), `js/index-match-rules.js` (`VolleyStats`) |
@@ -38,10 +38,10 @@ these values; they never compute an indicator of their own.
 | `DOM-STATS-01` | Side-out % = rallies won among rallies in phase `receive` × 100, rounded. | Coach View |
 | `DOM-STATS-02` | Break point % = rallies won among rallies in phase `serve` × 100, rounded. | Coach View |
 | `DOM-STATS-03` | Attack efficiency % = (attack points − attack errors) / attacks × 100, rounded; it may be negative. | Coach View |
-| `DOM-STATS-04` | Positive reception % = receptions not in error / receptions × 100, rounded. | Coach View |
+| `DOM-STATS-04` | Good reception % = receptions of level 2 (DOM-THRESHOLDS-03) / receptions × 100, rounded. | Product owner, 2026-12-10 |
 | `DOM-STATS-05` | Serve: aces and serve errors out of serves; block: block points and block touches (not in error) out of blocks. | Coach View |
 | `DOM-STATS-06` | A percentage is NA when its sample is empty (`pct(n, 0) = null`). | Product rule |
-| `DOM-STATS-07` | Indicator status: neutral below 3 actions; otherwise side-out and reception ≥ 60 strong, ≥ 45 watch, else critical; break point ≥ 40 strong, ≥ 25 watch; attack ≥ 35 strong, ≥ 15 watch. | Coach thresholds |
+| `DOM-STATS-07` | Indicator status: neutral below 3 actions; otherwise side-out ≥ 60 strong, ≥ 45 watch, else critical; good reception ≥ 50 strong, ≥ 35 watch; break point ≥ 40 strong, ≥ 25 watch; attack ≥ 35 strong, ≥ 15 watch. | Coach thresholds |
 | `DOM-STATS-08` | The period filter selects the rallies of the current set, of the whole match, or the last 10 rallies. | Coach View |
 
 ### 4.2 Player indicators and Live Court status
@@ -49,7 +49,7 @@ these values; they never compute an indicator of their own.
 | ID | Requirement | Source |
 |---|---|---|
 | `DOM-STATS-09` | A player's main skill is set for a setter, reception (or defense if no reception) for a libero, attack otherwise. | Live Court |
-| `DOM-STATS-10` | Skill efficiency: attack and block = (positive − negative) / actions × 100 (block only with intermediate contacts); reception and defense = actions not negative / actions × 100 (used by the status rules of `-12`; the cards show the indicator of the position, UI-PLAYER-CARD-40). | Live Court |
+| `DOM-STATS-10` | Skill efficiency: attack and block = (positive − negative) / actions × 100 (block only with intermediate contacts); reception = share of good receptions (level 2); defense = actions not negative / actions × 100 (used by the status rules of `-12`; the cards show the indicator of the position, UI-PLAYER-CARD-40). | Live Court |
 | `DOM-STATS-11` | Player points = positive attacks, blocks and serves; player errors = negative actions. | Live Court |
 | `DOM-STATS-12` | Status (from `coach-live-config.js`, with at least 3 main-skill actions): difficulty when 3 errors in a row, efficiency < 15 after 6 attempts, 4 errors with efficiency < 25, or a drop of 30 points over the last 5 actions; watch when 2 errors in a row, efficiency < 30 after 5 attempts, reception ≥ 40 % negative over the last 5, or a drop of 15; otherwise good. Two positive actions in a row with a rolling efficiency ≥ 30 bring the status back to good. Then one judgement: when the main indicator of the position has a rule (DOM-THRESHOLDS) and its tile is coloured, the card status is the colour of that tile, except 3 errors in a row, which stays « Difficulté »; the setter, whose main indicator has no rule, keeps the status of the rules above. | Live Court thresholds |
 | `DOM-STATS-13` | Trend of an indicator: compares the last 5 actions of that kind with the mean of all the actions before them (at least 3 before). An arrow (up or down) only when the gap is larger than the noise, `factor × spread × √(1/5 + 1/before)` with the spread of the actions at least 30 points (`trendMinBefore`, `trendNoiseFactor`, `trendNoiseFloor` in `coach-live-config.js`); stable otherwise; not known with fewer than 8 actions. The trend is computed once, by `VolleyPlayer` (`trendInfo`). | Live Court; decision of 2026-12-08 |
@@ -117,3 +117,4 @@ Not applicable (rules only). Texts: `coach.*`, `spectator.*`, `stats.*` keys (SY
 | 1.0 | 2026-11-27 | First version; replaces the metric definitions spread over `docs/VolleyLive_Statistics_Implementation_Specification.md`, `docs/Volley_Live_Live_Statistics_UI_Specification_v1.1.md` and the Coach / Spectator specs. |
 | 1.1 | 2026-12-09 | Trend rule of `-13` replaced: last 5 against the mean of the earlier actions, beyond the noise (the old rule, ±10 points on 5 against 5, left most players « Insuffisant »). |
 | 1.2 | 2026-12-10 | One judgement per player: the card status follows the tile of the main indicator (`-12`). |
+| 1.3 | 2026-12-10 | Reception figures on the good receptions only, with their own limits (`-04`, `-07`, `-10`). |

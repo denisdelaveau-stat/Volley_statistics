@@ -25,7 +25,7 @@
   var MIN_ATTEMPTS = 3;
   function role(v) {
     var key = String(v || '').toUpperCase();
-    return ROLE[key] || key || '—';
+    return ROLE[key] || key || 'NA';
   }
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
@@ -91,6 +91,9 @@
     var n = Math.round(v);
     return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n) + ' %';
   }
+  function points(n) {
+    return n + (n === 1 ? ' pt' : ' pts');
+  }
   function rowHTML(row, index, mode, options) {
     var main =
         mode === 'efficiency'
@@ -102,10 +105,10 @@
               : row.delta,
       detail =
         mode === 'lowlight'
-          ? t('spectator.errorsPts', { e: row.errors, p: row.points })
+          ? t(row.errors === 1 ? 'spectator.errorPts' : 'spectator.errorsPts', { e: row.errors, p: points(row.points) })
           : mode === 'delta'
-            ? row.points + ' pts − ' + row.errors + ' err'
-            : row.points + ' pts · ' + row.errors + ' err',
+            ? points(row.points) + ' − ' + row.errors + ' err'
+            : points(row.points) + ' · ' + row.errors + ' err',
       extra = options.attempts
         ? '<small class="ranking-extra">' +
           esc(t('ranking.attempts', { n: row.total })) +
@@ -113,13 +116,16 @@
           (mode === 'efficiency' ? '' : ' · ' + esc(t('ranking.efficiency', { v: signedPercent(efficiency(row)) }))) +
           '</small>'
         : '',
-      tag = options.button ? 'button' : 'div';
+      tag = options.button ? 'button' : 'div',
+      // A medal rewards something: none for a first place at 0 or below.
+      value = mode === 'efficiency' ? efficiency(row) : main;
     return (
       '<' +
       tag +
       (options.button ? ' type="button"' + options.button(row.player) : '') +
       ' class="ranking-row' +
       (mode === 'efficiency' && row.total < MIN_ATTEMPTS ? ' ranking-low' : '') +
+      (value > 0 ? '' : ' ranking-nomedal') +
       '"><span class="ranking-rank">#' +
       (index + 1) +
       '</span><span class="ranking-player">' +

@@ -535,6 +535,15 @@ button.pc-chip:focus-visible {
   .live-court-grid > .live-player-card {
     width: 183px;
   }
+  /* « 100 % » stays on one line in the narrow card. */
+  .live-court-grid > .live-player-card .live-card-main {
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+  .live-court-grid > .live-player-card .pc-counter-compact b {
+    font-size: 17px;
+    white-space: nowrap;
+  }
 }
 .live-card-id {
   display: flex;

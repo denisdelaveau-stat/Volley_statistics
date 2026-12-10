@@ -82,7 +82,7 @@
     return v == null ? 'NA' : (sign && v > 0 ? '+' : '') + v + '%';
   }
   function num(v) {
-    return v == null ? '—' : String(v);
+    return v == null ? 'NA' : String(v);
   }
   function playerInfo(match, n) {
     var r = (match && match.team && match.team.roster) || [];
@@ -403,7 +403,7 @@
         return ownEvent(e) && e.action === 'reception';
       }),
       recP = rec.filter(function (e) {
-        return e.result !== 'error';
+        return window.VolleyPlayer.receptionGrade(e) === 2;
       }).length;
     var srv = events.filter(function (e) {
         return ownEvent(e) && e.action === 'service';
@@ -434,7 +434,9 @@
   }
   function status(kind, v, d) {
     if (!d || d < 3) return 'neutral';
-    if (kind === 'so' || kind === 'rec') return v >= 60 ? 'strong' : v >= 45 ? 'watch' : 'critical';
+    if (kind === 'so') return v >= 60 ? 'strong' : v >= 45 ? 'watch' : 'critical';
+    // Good receptions (grade 2), on the good-reception limits of an outside hitter (DOM-THRESHOLDS-07).
+    if (kind === 'rec') return v >= 50 ? 'strong' : v >= 35 ? 'watch' : 'critical';
     if (kind === 'bp') return v >= 40 ? 'strong' : v >= 25 ? 'watch' : 'critical';
     if (kind === 'att') return v >= 35 ? 'strong' : v >= 15 ? 'watch' : 'critical';
     return 'neutral';
@@ -478,7 +480,7 @@
       '</div>'
     );
   }
-  function footer(ref) {
+  function footer() {
     var source = C.data.empty
       ? t('coach.sourceNone')
       : C.data.test // TEST MODE (removable)
@@ -488,7 +490,7 @@
           : C.data.explicitContext
             ? t('coach.sourceV21')
             : t('coach.sourceLive');
-    return '<footer class="coach-footer"><span>' + source + '</span><span>' + ref + ' · VOLLEY LIVE</span></footer>';
+    return '<footer class="coach-footer"><span>' + source + '</span></footer>';
   }
   function provenance(kind) {
     return !!(C.data && C.data.provenance && C.data.provenance[kind] === true);
@@ -664,9 +666,9 @@
     var h = sharedHeading(t('coach.overviewTitle'), t('coach.noActive')) + emptyActions();
     h +=
       '<section class="coach-score empty-panel"><div class="coach-team">' +
-      esc(t('coach.team')) +
+      'HOME' +
       '<strong class="empty-indicator">0</strong></div><div class="coach-dash">–</div><div class="coach-team away">' +
-      esc(t('coach.opponent')) +
+      'AWAY' +
       '<strong class="empty-indicator">0</strong></div><div class="coach-match-meta">SET 0 · SETS 0–0</div><div class="coach-phase empty-indicator">NA</div></section>';
     h +=
       '<section class="coach-grid coach-kpis">' +
@@ -690,11 +692,11 @@
       '</span></div></article></section><section class="coach-card coach-momentum empty-panel"><div><h3>' +
       esc(t('coach.momentum10')) +
       '</h3><div class="empty-indicator">NA</div></div><div class="coach-run-score"><span>' +
-      esc(t('coach.team')) +
+      'HOME' +
       '<strong class="empty-indicator">0</strong></span><b>·</b><span>' +
-      esc(t('coach.opponent')) +
+      'AWAY' +
       '<strong class="empty-indicator">0</strong></span></div></section>' +
-      footer(t('coach.emptyState'));
+      footer();
     content.innerHTML = h;
   }
   function renderEmptyRotations() {
@@ -735,7 +737,7 @@
       '<small>' +
       esc(t('coach.zeroRally')) +
       '</small></div></article></section>' +
-      footer(t('coach.footerTeamEmpty'));
+      footer();
     content.innerHTML = h;
   }
   function renderEmptyRoster() {
@@ -754,7 +756,7 @@
       '</div></div><div class="coach-kpi empty-indicator"><div class="value">0</div><div class="sample">Actions</div></div></div></article><article class="coach-card empty-indicator"><h3>Contribution</h3><strong>NA</strong></article></section><button type="button" class="player-detail-cta empty-detail-cta" data-empty-detail>' +
       esc(t('coach.emptyDetailCta')) +
       ' <span>›</span></button></section></div>' +
-      footer(t('coach.footerPlayersEmpty'));
+      footer();
     content.innerHTML = h;
   }
   function renderEmptyDetail() {
@@ -780,7 +782,7 @@
       '</h2><strong>NA</strong></article><article class="coach-card empty-indicator"><h2>' +
       esc(t('coach.lastActions')) +
       '</h2><strong>0</strong></article></section>' +
-      footer(t('coach.footerDetailEmpty'));
+      footer();
     content.innerHTML = h;
   }
   function renderEmpty() {
@@ -826,6 +828,44 @@
   P.scoreNow = scoreNow;
   P.periodButtons = periodButtons;
   P.footer = footer;
+  // Shortcuts to the sections of a long page (player sheet, « Synthèse »): a bar that stays under the title. Only the
+  // sections present on the page are listed. The offsets are measured, the title wraps on a narrow screen.
+  function jumpBar(items) {
+    var head = content.querySelector('.coach-heading-row'),
+      here = items.filter(function (x) {
+        return content.querySelector(x[0]);
+      });
+    if (!head || here.length < 2) return;
+    var bar = document.createElement('nav');
+    bar.className = 'coach-jumps';
+    bar.setAttribute('aria-label', t('coach.sections'));
+    bar.innerHTML = here
+      .map(function (x) {
+        return '<button type="button" data-jump="' + x[0] + '">' + x[1] + '</button>';
+      })
+      .join('');
+    head.parentNode.insertBefore(bar, head.nextSibling);
+    here.forEach(function (x) {
+      content.querySelector(x[0]).classList.add('coach-jump-target');
+    });
+    jumpOffsets();
+  }
+  function jumpOffsets() {
+    var bar = content.querySelector('.coach-jumps'),
+      nav = screen.querySelector('.coach-nav'),
+      head = content.querySelector('.coach-heading-row');
+    if (!bar || !nav || !head) return;
+    var top = nav.offsetHeight - 12 + head.offsetHeight;
+    content.style.setProperty('--jump-top', top + 'px');
+    content.style.setProperty('--jump-scroll', top + 12 + bar.offsetHeight + 8 + 'px');
+  }
+  window.addEventListener('resize', jumpOffsets);
+  content.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-jump]'),
+      at = b && content.querySelector(b.dataset.jump);
+    if (at) at.scrollIntoView({ block: 'start' });
+  });
+  P.jumpBar = jumpBar;
   P.provenance = provenance;
   P.auditBadge = auditBadge;
   P.demoOnly = demoOnly;

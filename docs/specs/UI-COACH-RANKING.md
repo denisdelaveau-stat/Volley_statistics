@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-RANKING` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | VolleyLive v1.28.0, build 342 and later |
 | Last review | 2026-12-10 |
 | Source of truth | `js/coach-ranking.js` (page), `js/shared-ranking.js` (`VolleyRanking`: figures, orders, cards), `css/ranking.css`, `js/coach-nav.js` (tab), `js/coach-home.js` (card), `coach.js` (dispatch, state reset) |
@@ -30,9 +30,9 @@ set or on the whole match, and go from a line to the player sheet.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-RANKING-01` | « Classement » is a tab after « Équipe » and a card of the home screen, offered when a match is loaded; the page is titled « Roster Ranking ». | Product owner, 2026-12-10 |
+| `UI-COACH-RANKING-01` | « Classement » is a tab after « Équipe » and a card of the home screen, offered when a match is loaded; the page is titled « Classement ». | Product owner, 2026-12-10 |
 | `UI-COACH-RANKING-02` | The period is one button per set of the match then « ALL » (everything since the first rally); the set in progress is chosen when the page is first shown; the choice is forgotten when the match source changes. | Product owner, 2026-12-10 |
-| `UI-COACH-RANKING-03` | The lists « Vue » (Highlight, Lowlight, Delta; default Highlight) and « Catégorie » (All, Attack, Block, Defence, Reception, Service; default All), the cards, the rows, the orders, the summary and the empty states are those of the spectator ranking, from the same module (`VolleyRanking`). | UI-SPECTATOR-RANKING-01, -04 to -08; DOM-STATS-19 |
+| `UI-COACH-RANKING-03` | The lists « Vue » (Highlight, Lowlight, Delta; default Highlight) and « Catégorie » (All, Attack, Block, Defence, Reception, Service; default All), the cards, the rows, the orders, the summary and the empty states are those of the spectator ranking, from the same module (`VolleyRanking`); in the Coach View the title and the categories follow the language (« Toutes », « Attaque », « Bloc », « Défense », « Réception », « Service »). | UI-SPECTATOR-RANKING-01, -04 to -08; DOM-STATS-19 |
 | `UI-COACH-RANKING-04` | On the « Attack » card each row also gives, in small under the points and errors, the attempts and the attack efficiency (« 14 att. · eff. +43 % »). The other cards do not. | Product owner, 2026-12-10 |
 | `UI-COACH-RANKING-05` | The button « Efficacité » of the « Attack » card (`aria-pressed`) ranks that card by attack efficiency, whatever the view; the large figure is then the efficiency and the small line gives the attempts only. Ties: more attempts first. A second tap brings the order of the view back. The other cards keep the view. | Product owner, 2026-12-10 |
 | `UI-COACH-RANKING-06` | Ordered by efficiency, every player who attacked stays in the list, whatever the position; those with fewer than 3 attempts come after all the others and are dimmed. | Product owner, 2026-12-10 |
@@ -62,8 +62,7 @@ category, the period and the order by efficiency are kept in memory only.
 
 ## 8. Accessibility and language
 
-Rows are buttons with a visible focus ring; the lists are labelled; the rank is text. « Roster Ranking », « ALL » and
-the names of the views and categories stay in English (SYS-I18N-08). Texts: `ranking.*` and `spectator.*` keys.
+Rows are buttons with a visible focus ring; the lists are labelled; the rank is text. « ALL » and the names of the views stay in English (SYS-I18N-08). Texts: `ranking.*` and `spectator.*` keys.
 
 ## 9. Acceptance and traceability
 
@@ -79,3 +78,4 @@ the names of the views and categories stay in English (SYS-I18N-08). Texts: `ran
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-10 | First version (build 342). |
+| 1.1 | 2026-12-10 | French title and categories in the Coach View (`-01`, `-03`); « 1 pt » and no medal for 0 (UI-SPECTATOR-RANKING-06). |

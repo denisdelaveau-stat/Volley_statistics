@@ -8,7 +8,7 @@
   var t = window.VolleyI18n.t;
   var C = P.C,
     esc = P.esc;
-  var TABS = ['overview', 'live-court', 'rotations', 'roster', 'ranking', 'matrix', 'set-summary'];
+  var TABS = ['overview', 'live-court', 'rotations', 'roster', 'ranking', 'matrix', 'set-summary', 'insights'];
   var LABELS = {
     overview: 'coach.overviewTitle',
     rotations: 'coach.pageRotations',
@@ -16,6 +16,7 @@
     ranking: 'ranking.tab',
     matrix: 'matrix.title',
     'set-summary': 'summary.tab',
+    insights: 'coachInsights.title',
   };
   // Keys left by the configurator and profiles removed in REQ1 and by the tiers setting of the player sheet: ignored, then deleted (no effect on start-up).
   var S = window.VolleyDomain.STORAGE;
@@ -46,8 +47,8 @@
     return TABS.filter(tabAvailable);
   }
   function activeTab() {
-    // The Duel and the Analysis are reached from « Équipe »: its tab stays highlighted.
-    return C.view === 'duel' || C.view === 'analysis' ? 'roster' : C.view;
+    // The Duel, the Analysis and « Fiche par poste » are reached from « Équipe »: its tab stays highlighted.
+    return C.view === 'duel' || C.view === 'analysis' || C.view === 'team-sheet' ? 'roster' : C.view;
   }
   function tabButton(id, active) {
     var extra = id === 'set-summary' ? 'set-summary-tab' : '';
@@ -64,12 +65,23 @@
       '</button>'
     );
   }
-  // « Accueil », « Vue coach », « Rotations », « Équipe » and « Rallye Matrix » have no top bar: the tab bar comes first, then the title and its
+  // « Accueil », « Vue coach », « Rotations », « Équipe », « Rallye Matrix » and « Alertes » have no top bar: the tab bar comes first, then the title and its
   // selectors on one line.
   function renderBrand() {
     P.screen.classList.toggle(
       'coach-page-compact',
-      ['home', 'overview', 'rotations', 'roster', 'ranking', 'duel', 'analysis', 'matrix'].indexOf(C.view) >= 0
+      [
+        'home',
+        'overview',
+        'rotations',
+        'roster',
+        'ranking',
+        'duel',
+        'analysis',
+        'team-sheet',
+        'matrix',
+        'insights',
+      ].indexOf(C.view) >= 0
     );
   }
   function renderNav() {

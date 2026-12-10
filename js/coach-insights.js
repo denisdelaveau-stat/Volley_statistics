@@ -70,6 +70,7 @@
     var n = setNo || currentSet(),
       rr = setRallies(n),
       m = I.build({ rallies: engineRallies(rr), timeouts: timeouts(n), substitutions: substitutions(rr, n) });
+    m.set = n;
     // Insights of the live match are kept with it (UI-COACH-INSIGHTS-ADVANCED-03).
     if (!setNo && P.keepInsights) P.keepInsights(n, m);
     return m;
@@ -172,21 +173,23 @@
     );
   }
 
+  // The heading of the other pages: the title and, on the same line, what the page reads.
+  function heading(scope) {
+    return P.sharedHeading(
+      esc(t('coachInsights.title')),
+      '',
+      scope ? '<p class="ci-score">' + esc(scope) + '</p>' : '',
+      'rotations-head ci-head-row'
+    );
+  }
   function renderInsights() {
-    var h =
-      '<div class="ci-head-row"><h1 class="coach-title ci-title" tabindex="-1">' +
-      esc(t('coachInsights.title')) +
-      '<span class="dot">.</span></h1>';
     if (C.data.empty) {
-      content.innerHTML = h + '</div>' + P.emptyActions();
+      content.innerHTML = heading('') + P.emptyActions();
       return;
     }
     var m = model(),
-      sc = P.scoreNow();
-    h +=
-      '<p class="ci-score">' +
-      esc(t('coachInsights.scope', { set: currentSet(), us: sc.a, opp: sc.b, n: m.rallyCount })) +
-      '</p></div>';
+      sc = P.scoreNow(),
+      h = heading(t('coachInsights.scope', { set: currentSet(), us: sc.a, opp: sc.b, n: m.rallyCount }));
     // Capture coverage: without receptions the serve-target detector stays silent (spec -06).
     var served = setRallies().filter(function (r) {
       return r.serving === 'B';
@@ -248,10 +251,74 @@
           .join('') +
         '</ol>';
     h +=
-      '<p class="ci-note">' + esc(t('coachInsights.footerNote')) + '</p>' + P.footer(t('coach.reference', { n: '06' }));
+      '<p class="ci-note">' + esc(t('coachInsights.footerNote')) + '</p>' + P.footer();
     content.innerHTML = h;
   }
 
+  // Pop-up of the active alerts, on every page of the Coach View but « Alertes » itself: the most severe one not yet
+  // seen, « Voir les alertes » and « × ». Closed or consulted alerts do not come back; a new alert, or one that gets
+  // worse, does. Kept in memory only.
+  var seen = {};
+  function alertKey(m, x) {
+    return [C.data.match && C.data.match.id, m.set, x.id, x.severity].join('|');
+  }
+  function activeAlerts() {
+    var m = C.data && !C.data.empty ? model() : null;
+    if (!m) return { m: null, list: [] };
+    return { m: m, list: m.visible.concat(m.waiting) };
+  }
+  function acknowledge() {
+    var a = activeAlerts();
+    a.list.forEach(function (x) {
+      seen[alertKey(a.m, x)] = true;
+    });
+  }
+  function showAlert() {
+    var box = document.getElementById('coachAlert');
+    if (C.view === 'insights') acknowledge();
+    var a = C.view === 'insights' ? { list: [] } : activeAlerts(),
+      list = a.list.filter(function (x) {
+        return !seen[alertKey(a.m, x)];
+      }),
+      html = '';
+    if (list.length) {
+      var ins = list[0],
+        sev = SEVERITY[ins.severity];
+      html =
+        '<div class="ci-pop-text"><span class="ci-badge ' +
+        sev.cls +
+        '"><b aria-hidden="true">' +
+        sev.mark +
+        '</b> ' +
+        esc(
+          {
+            CRITICAL: t('coachInsights.critical'),
+            WATCH: t('coachInsights.watch'),
+            OPPORTUNITY: t('coachInsights.opportunity'),
+          }[ins.severity]
+        ) +
+        '</span><strong>' +
+        esc(text(ins.title)) +
+        '</strong>' +
+        (list.length > 1 ? '<small>' + esc(t('coachInsights.popupMore', { n: list.length - 1 })) + '</small>' : '') +
+        '</div><button type="button" class="ci-pop-open" data-alert-open>' +
+        esc(t('coachInsights.popupOpen')) +
+        ' ›</button><button type="button" class="ci-pop-close" data-alert-close aria-label="' +
+        esc(t('common.close')) +
+        '">×</button>';
+    }
+    // Written only when it changes, so a screen reader announces an alert once.
+    if (box.dataset.html !== html) {
+      box.innerHTML = html;
+      box.dataset.html = html;
+      box.className = 'ci-popup' + (list.length ? ' ' + SEVERITY[list[0].severity].cls : '');
+    }
+    box.hidden = !html;
+    P.screen.classList.toggle('has-alert', !!html);
+  }
+
+  P.showAlert = showAlert;
+  P.acknowledgeAlerts = acknowledge;
   P.renderInsights = renderInsights;
   P.insightsModel = function (setNo) {
     return C.data && !C.data.empty ? model(setNo) : null;

@@ -170,19 +170,6 @@ html[data-tone='light'] .ss-moment select {
 .ss-na {
   color: var(--cv-muted, #c4daf0);
 }
-.ss-badge-a {
-  display: inline-grid;
-  place-items: center;
-  min-width: 26px;
-  height: 20px;
-  padding: 0 6px;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 5px;
-  background: #000;
-  color: #fff;
-  font-size: 12px;
-  font-weight: 900;
-}
 
 /* 4. Score banner */
 .ss-banner {
@@ -535,34 +522,9 @@ html[data-tone='light'] .ss-moment select {
 .ss-rotations h2 {
   margin-bottom: 2px;
 }
-.ss-rot {
-  display: grid;
-  grid-template-columns: 34px 1fr 34px minmax(150px, auto);
-  align-items: center;
-  gap: 10px;
-  min-height: 28px;
-  font-size: 12px;
-  font-weight: 900;
-}
-.ss-rot strong {
-  text-align: right;
-}
-.ss-rot small {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--coach-text);
-}
-.ss-rot.best :is(span, strong) {
-  color: var(--coach-cyan);
-}
-.ss-rot.best i {
-  background: var(--coach-cyan);
-}
-.ss-rot.weak :is(span, strong) {
-  color: var(--coach-yellow);
-}
-.ss-rot.weak i {
-  background: var(--coach-yellow);
+/* The rows of « Rotations » with a wider column for side-out and break point. */
+.ss-rotations .rotation-bar {
+  grid-template-columns: 36px 1fr 38px minmax(150px, auto);
 }
 .ss-award.weak {
   border-color: var(--coach-yellow);
@@ -778,12 +740,6 @@ html[data-tone='light'] .ss-moment select {
     padding: 10px 0 0;
     border-left: 0;
     border-top: 1px solid var(--coach-line);
-  }
-  .ss-rot {
-    grid-template-columns: 34px 1fr 34px;
-  }
-  .ss-rot small {
-    grid-column: 2 / -1;
   }
   .ss-wide {
     display: none;

@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH` |
 | Status | Current |
-| Version | 1.17 |
+| Version | 1.18 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-10 |
 | Source of truth | `coach.js` (`window.VolleyCoach`), `js/coach-core.js` (data loading, rally model, shared cards, empty states), `js/coach-overview.js`, `coach.css`, `index.html` (`#coachScreen`) |
@@ -33,7 +33,7 @@ player performance. This spec covers its shell, its data source and the overview
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-01` | The Coach View opens from the Match Library (« Vue coach », double-click or Enter on a row), on its visual home screen (UI-COACH-HOME); « ← ACCUEIL » closes it and returns to the screen that opened it (Match Library by default), focus on its entry control. | UI-LIBRARY-09 |
-| `UI-COACH-02` | Tabs (a fixed bar, no user configuration; source `js/coach-nav.js`): « ⌂ » (home screen, UI-COACH-HOME), « Vue coach » (overview), « Live court », « Rotations », « Équipe » (UI-COACH-ROSTER), « Classement » (UI-COACH-RANKING), « Rallye Matrix » (UI-COACH-MATRIX), « Synthèse » (visible when there is a set in progress on the live match or a completed set, UI-COACH-SET-SUMMARY) and « PLAYER FOCUS », the last one visible only while a player is focused; PLAYER FOCUS is a full-screen view; « Live court » and « Synthèse » show the tab bar like the other pages (« Live court » with its score line under it, « Synthèse » with no « ‹ Retour » and no status pill). The bar is a rail (`--cv-nav-rail`) holding rounded cells (`--cv-nav-cell`, `--cv-nav-text`), the page you are on being a bright cyan pill with a shadow (`--cv-active`); the bar is **frozen** at the top of the screen when the page is scrolled (`position: sticky`). « Équipe » stays the highlighted tab on the Duel and the Analysis launched from it. | Product |
+| `UI-COACH-02` | Tabs (a fixed bar, no user configuration; source `js/coach-nav.js`): « ⌂ » (home screen, UI-COACH-HOME), « Vue coach » (overview), « Live court », « Rotations », « Équipe » (UI-COACH-ROSTER), « Classement » (UI-COACH-RANKING), « Rallye Matrix » (UI-COACH-MATRIX), « Synthèse » (visible when there is a set in progress on the live match or a completed set, UI-COACH-SET-SUMMARY), « Alertes » (UI-COACH-INSIGHTS) and « PLAYER FOCUS », the last one visible only while a player is focused; PLAYER FOCUS is a full-screen view; « Live court » and « Synthèse » show the tab bar like the other pages (« Live court » with its score line under it, « Synthèse » with no « ‹ Retour » and no status pill). The bar is a rail (`--cv-nav-rail`) holding rounded cells (`--cv-nav-cell`, `--cv-nav-text`), the page you are on being a bright cyan pill with a shadow (`--cv-active`); the bar is **frozen** at the top of the screen when the page is scrolled (`position: sticky`). « Équipe » stays the highlighted tab on the Duel and the Analysis launched from it. | Product |
 | `UI-COACH-03` | The header carries « ← ACCUEIL » and the brand. The pill of the source (« AUCUN MATCH », « REPLAY · MATCH », « V2.1 · MATCH » or « LIVE · MATCH ») stays in the page (`#coachLiveLabel`) but is hidden (product decision of 2026-12-06); « Accueil », « Vue coach », « Rotations », « Équipe », « Classement » and « Rallye Matrix » have no header at all (« Synthèse » has no top bar either: the tab bar comes first, then the title and the « Moment » list): the tab bar comes first and the title, with its compact selectors, follows on one line (UI-COACH-ROTATIONS-01). | Product |
 | `UI-COACH-04` | Nothing in the Coach View writes the active match, except the timeouts recorded from the « Synthèse » page, kept in a key of their own (UI-COACH-SET-SUMMARY-26, -27). | SYS-ARCH-07 |
 
@@ -52,12 +52,17 @@ player performance. This spec covers its shell, its data source and the overview
 |---|---|---|
 | `UI-COACH-09` | The overview shows « Vue coach » and « Détecter la dynamique du match », and on the same line, on the right, the three period choices (« SET n », « MATCH », « 10 DERNIERS ») as one compact segmented control (28 px), in the same heading layout as « Rotations » and « Équipe ». | Product |
 | `UI-COACH-10` | Retired in 1.8 (product owner, 2026-12-06): the score banner is removed from « Vue coach »; the coach has the scoreboard in front of them during the match. | Product decision of 2026-12-06 |
-| `UI-COACH-11` | Seven indicator cards. First line, the five essential indicators of a match: Side-out, Break point, Efficacité attaque, Réception +, Service. Second line: « Erreurs directes » (our errors, with « Att. n · Serv. n · Récep. n · Autres n ») and Bloc. Each has its value, sample (« n/d réceptions », « Échantillon limité »…) and, when thresholds exist, its status colour (DOM-STATS-01 to -07); the errors, the service and the block are neutral. Under 700 px the cards go on two columns, then one. | DOM-STATS, product decision of 2026-12-06 |
+| `UI-COACH-11` | Seven indicator cards. First line, the five essential indicators of a match: Side-out, Break point, Efficacité attaque, Bonnes réceptions (DOM-STATS-04), Service. Second line: « Erreurs directes » (our errors, with « Att. n · Serv. n · Récep. n · Autres n ») and Bloc. Each has its value, sample (« n/d réceptions », « Échantillon limité »…) and, when thresholds exist, its status colour (DOM-STATS-01 to -07); the errors, the service and the block are neutral. Under 700 px the cards go on two columns, then one. | DOM-STATS, product decision of 2026-12-06 |
 | `UI-COACH-12` | « Organisation actuelle » shows the current court (libero included) with « Passeuse en Pn »; under the name of each player, the role abbreviation (Pa, R4, C, Po, L); no zone. | DOM-ROTATION-06 |
-| `UI-COACH-13` | Two insights: « À surveiller » (the rotation with the worst won − lost differential, « n/d rallyes gagnés ») and « Point fort » (the best of attack efficiency, positive reception or team momentum). | DOM-STATS |
-| `UI-COACH-14` | « Dynamique · 10 derniers points » shows the last 10 rallies (N for us, A for the opponent) and the count for each team; the two buttons « Analyser les rotations » and « Voir les joueurs » are removed (the tabs are one tap away). | Product decision of 2026-12-06 |
+| `UI-COACH-13` | Two insights: « À surveiller » (the rotation with the worst won − lost differential, « n/d rallyes gagnés ») and « Point fort » (the best of attack efficiency, good receptions or team momentum). | DOM-STATS |
+| `UI-COACH-14` | « Dynamique · 10 derniers points » shows the last 10 rallies (H for HOME, A for AWAY) and the count for each team; the two buttons « Analyser les rotations » and « Voir les joueurs » are removed (the tabs are one tap away). | Product decision of 2026-12-06 |
 | `UI-COACH-15` | Without any match, every tab shows its empty variant (0 or NA, « Aucun match chargé », « Chargez un match live issu de Capture ou un fichier JSON pour afficher les statistiques. », « MATCH LIVE », « CHARGER JSON »); no demonstration data is ever loaded. | Product |
 | `UI-COACH-16` | **Two frozen lines**: on every page of the Coach View the tab bar and, under it, the second line (the title of the page with its commands: filters, period, buttons) stay at the top when the page is scrolled; only the content under them scrolls. On the player sheet the left column (card, momentum band, position on the court) is frozen under them too. | Product decision of 2026-12-09 |
+| `UI-COACH-17` | **Names**: our team is « HOME » and the opponent « AWAY » on every page, in both languages. | Product owner, 2026-12-10 |
+| `UI-COACH-18` | **Colour and arrow**: a colour always says the level (green fine, orange not great, red a problem, grey too little to judge); a trend is an arrow, without colour. | Product owner, 2026-12-10 |
+| `UI-COACH-19` | A missing value is written « NA » on every page, never « – » or « — ». | Product owner, 2026-12-10 |
+| `UI-COACH-20` | The foot of a page only says where the match comes from (« Match live · Capture », « Match rejoué · fichier JSON », « Match chargé », « Aucun match chargé. »): no page reference, no check line and no note to the developer. | Product owner, 2026-12-10 |
+| `UI-COACH-21` | **Shortcuts to the sections** of the long pages (player sheet, « Synthèse »): a row of buttons, 44 px high, one per section present, stays under the title; a tap brings the section just below it. The player sheet lists « Indicateurs » then its parts; « Synthèse » lists « Score », « Écart », « Causes », « Constats », « Rotations », « Joueurs », « Pistes ». | Product owner, 2026-12-10 |
 ## 5. States, errors and edge cases
 
 | Situation | Behaviour |
@@ -92,6 +97,9 @@ targets at least 44 px (except the compact selectors of the title line and of th
 | `UI-COACH-04` | `tests/library/test_match_library.py::test_selected_match_actions_keep_coach_spectator_and_reports_routes` |
 | `UI-COACH-08` | `tests/coach/test_json_backed.py::test_values_rebuilt_from_a_capture_v1_are_marked_not_json_backed` |
 | `UI-COACH-09` to `-14` | `tests/coach/test_coach_views.py::test_coach_navigation_live_data_and_player_detail`, `::test_coach_courts_use_shared_saturated_role_palette`; `tests/coach/test_empty_state.py::test_coach_court_is_compact_without_legend_at_phone_and_tablet` |
+| `UI-COACH-17`, `-19`, `-20` | `tests/coach/test_empty_state.py::test_coach_empty_file_replay_and_unload`; `tests/coach/test_set_summary.py::test_card_content_colours_scrubber_set_switch_and_integrity` |
+| `UI-COACH-18` | `tests/coach/test_roster_page.py::test_momentum_band_is_tinted_with_the_trend_and_spans_the_card` |
+| `UI-COACH-21` | `tests/coach/test_section_jumps.py::test_shortcuts_of_the_set_summary_and_of_the_player_sheet` |
 
 ## 10. History
 
@@ -115,3 +123,4 @@ targets at least 44 px (except the compact selectors of the title line and of th
 | 1.15 | 2026-12-08 | Tab « Joueurs » replaced by « Équipe » (UI-COACH-ROSTER); the tab bar is a rail with a floating cyan pill for the active page and is frozen when scrolling (`-02`); « Accueil » has no header either (`-03`); the selectors of every page are 28 px segmented groups (section 8). |
 | 1.16 | 2026-12-09 | The second line of every page (title and commands) is frozen under the tab bar (`-16`). |
 | 1.17 | 2026-12-10 | Tab « Classement » after « Équipe » (`-02`, `-03`; UI-COACH-RANKING). |
+| 1.18 | 2026-12-10 | Tab « Alertes » (`-02`); names HOME / AWAY, colour for the level and arrow for the trend, « NA » (`-17` to `-19`); developer texts removed from the pages (`-20`); shortcuts to the sections (`-21`); « Bonnes réceptions » (`-11`, `-13`). |

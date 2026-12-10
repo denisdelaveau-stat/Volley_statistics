@@ -16,7 +16,7 @@
     content = P.content;
   var SLOTS = ['#21e4df', '#b497f5', '#f5b04c', '#ff8fb1'];
   var ACTION_KEY = { a: 'actionA', b: 'actionB', d: 'actionD', s: 'actionS', p: 'actionP', r: 'actionR' };
-  var ARROW = { RISING: '↗', STABLE: '→', FALLING: '↘', NOT_COMPUTABLE: '–' };
+  var ARROW = { RISING: '↗', STABLE: '→', FALLING: '↘', NOT_COMPUTABLE: 'NA' };
   var WORD = {
     RISING: 'coach.roster.momentRising',
     STABLE: 'coach.roster.momentStable',
@@ -67,16 +67,16 @@
     return (
       '<span class="an-trend an-' +
       TREND_CLS[k] +
-      '"><i aria-hidden="true">' +
-      ARROW[k] +
-      '</i> <span class="an-word">' +
+      '">' +
+      (ARROW[k] === t(WORD[k]) ? '' : '<i aria-hidden="true">' + ARROW[k] + '</i> ') +
+      '<span class="an-word">' +
       esc(t(WORD[k])) +
       '</span></span>'
     );
   }
   function valueOf(c) {
     // An insufficient sample shows « – », never a figure that would look measured (-70).
-    return c.value == null || c.confidence === 'INSUFFICIENT' ? '–' : U.valueText(c);
+    return c.value == null || c.confidence === 'INSUFFICIENT' ? 'NA' : U.valueText(c);
   }
   function nText(c) {
     if (c.confidence === 'INSUFFICIENT') return t('coach.analysis.insufficient', { n: c.n });
@@ -619,7 +619,7 @@
             : tableHTML(model, sel, display)
         : '<div class="an-message"><b>' + esc(t('coach.analysis.noAction')) + '</b></div>') +
       '</section></section>';
-    content.innerHTML = h + footer(t('coach.reference', { n: '10' }));
+    content.innerHTML = h + footer();
     C.analysisModel = model;
   }
   document.addEventListener('click', function (event) {

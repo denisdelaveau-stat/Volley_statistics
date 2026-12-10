@@ -211,7 +211,7 @@
   ],
   "court": [
    [
-    "live-player-card pc-card pc-card-compact status-good",
+    "live-player-card pc-card pc-card-compact status-neutral",
     230,
     169,
     "rgb(255, 255, 255)",
@@ -225,7 +225,7 @@
     "rgb(242, 201, 76)"
    ],
    [
-    "live-player-card pc-card pc-card-compact status-good",
+    "live-player-card pc-card pc-card-compact status-neutral",
     230,
     169,
     "rgb(255, 255, 255)",
@@ -466,7 +466,7 @@
   ],
   "court": [
    [
-    "live-player-card pc-card pc-card-compact status-good",
+    "live-player-card pc-card pc-card-compact status-neutral",
     230,
     169,
     "rgb(242, 243, 245)",
@@ -480,7 +480,7 @@
     "rgb(214, 176, 74)"
    ],
    [
-    "live-player-card pc-card pc-card-compact status-good",
+    "live-player-card pc-card pc-card-compact status-neutral",
     230,
     169,
     "rgb(242, 243, 245)",
@@ -721,7 +721,7 @@
   ],
   "court": [
    [
-    "live-player-card pc-card pc-card-compact status-good",
+    "live-player-card pc-card pc-card-compact status-neutral",
     230,
     169,
     "rgb(18, 21, 25)",
@@ -735,7 +735,7 @@
     "rgb(201, 154, 18)"
    ],
    [
-    "live-player-card pc-card pc-card-compact status-good",
+    "live-player-card pc-card pc-card-compact status-neutral",
     230,
     169,
     "rgb(18, 21, 25)",
@@ -976,7 +976,7 @@
   ],
   "court": [
    [
-    "live-player-card pc-card pc-card-compact status-good",
+    "live-player-card pc-card pc-card-compact status-neutral",
     230,
     169,
     "rgb(0, 0, 0)",
@@ -990,7 +990,7 @@
     "rgb(106, 0, 168)"
    ],
    [
-    "live-player-card pc-card pc-card-compact status-good",
+    "live-player-card pc-card pc-card-compact status-neutral",
     230,
     169,
     "rgb(0, 0, 0)",

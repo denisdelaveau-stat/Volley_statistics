@@ -24,7 +24,7 @@
     RISING: { arrow: '↗', word: 'coach.roster.momentRising', cls: 'rising' },
     STABLE: { arrow: '→', word: 'coach.roster.momentStable', cls: 'stable' },
     FALLING: { arrow: '↘', word: 'coach.roster.momentFalling', cls: 'falling' },
-    INSUFFICIENT: { arrow: '–', word: 'coach.roster.momentNone', cls: 'none' },
+    INSUFFICIENT: { arrow: 'NA', word: 'coach.roster.momentNone', cls: 'none' },
     UNAVAILABLE: { arrow: '–', word: 'coach.roster.momentOut', cls: 'out' },
   };
   var STATUS = {
@@ -88,7 +88,9 @@
       }).join('') +
       '<span class="rs-inds-hint">' +
       esc(list.length ? t('coach.roster.indCount', { n: list.length }) : t('coach.roster.indNone')) +
-      '</span></div>'
+      '</span><button type="button" class="rs-team" data-team-sheet>' +
+      esc(t('teampage.title')) +
+      '</button></div>'
     );
   }
   // Up to four players, of any position (decision of 2026-12-07): two of the same position can be launched in the
@@ -159,6 +161,16 @@
   function isOnCourt(e) {
     return e.status === 'ON_COURT';
   }
+  // The colour of a card and of its segments says the level, never the trend (product owner, 2026-12-10).
+  var LEVEL = {
+    good: 'coach.live.statusGood',
+    watch: 'coach.live.statusWatch',
+    difficulty: 'coach.live.statusDifficulty',
+    neutral: 'coach.roster.levelNone',
+  };
+  function trendArrow(momentum) {
+    return momentum.cls === 'out' || momentum.cls === 'none' ? '' : momentum.arrow;
+  }
   function cardHTML(e, showPosition, all) {
     var m = MOMENTUM[e.momentum.state],
       s = STATUS[e.status],
@@ -170,6 +182,7 @@
         full,
         t(ROLE_LABEL[e.position]),
         t(s.word),
+        t('coach.roster.levelLabel', { word: t(LEVEL[e.level]) }),
         t('coach.roster.momentumLabel', { word: t(m.word) }),
       ];
     // The band: one segment per indicator of the position, in its colour only (decision of 2026-12-08); a segment the
@@ -177,20 +190,23 @@
     var segs = (e.momentum.indicators || [])
       .map(function (x) {
         var c = MOMENTUM[x.trend === 'NOT_COMPUTABLE' ? 'INSUFFICIENT' : x.trend] || MOMENTUM.INSUFFICIENT;
-        if (x.counted) label.push(t(IND_WORD[x.letter]) + ' : ' + t(c.word));
+        var word = t(LEVEL[x.level]) + ' · ' + t(c.word);
+        if (x.counted) label.push(t(IND_WORD[x.letter]) + ' : ' + word);
         return (
-          '<i class="rs-seg rs-m-' +
-          c.cls +
+          '<i class="rs-seg rs-l-' +
+          x.level +
           (x.counted ? '' : ' rs-off') +
+          '" data-arrow="' +
+          trendArrow(c) +
           '" title="' +
-          esc(t(IND_WORD[x.letter]) + ' · ' + t(c.word)) +
+          esc(t(IND_WORD[x.letter]) + ' · ' + word) +
           '">' +
           x.letter +
           '</i>'
         );
       })
       .join('');
-    var tint = slot < 0 && ['RISING', 'STABLE', 'FALLING'].indexOf(e.momentum.state) >= 0 ? ' rs-tint' : '';
+    var tint = slot < 0 && e.level !== 'neutral' ? ' rs-tint' : '';
     // « Signaux contrastés » (variant A): a ⇅ at the top right when one indicator rises and another falls.
     if (e.momentum.mixedSignals) label.push(t('coach.roster.mixed'));
     label = label.join(', ');
@@ -199,6 +215,8 @@
       s.cls +
       ' rs-m-' +
       m.cls +
+      ' rs-l-' +
+      e.level +
       tint +
       (slot >= 0 ? ' rs-slot' + (slot + 1) : '') +
       (el === 'full' ? ' rs-dim' : '') +
@@ -218,6 +236,8 @@
       esc(e.jerseyNumber) +
       '</b><i class="rs-dot" aria-hidden="true">' +
       s.dot +
+      '</i><i class="rs-trend" aria-hidden="true">' +
+      trendArrow(m) +
       '</i>' +
       (e.momentum.mixedSignals
         ? '<i class="rs-mixed" aria-hidden="true" title="' + esc(t('coach.roster.mixed')) + '">⇅</i>'
@@ -235,7 +255,7 @@
           '</span></span>'
         : '') +
       '<span class="rs-band rs-segs" aria-hidden="true">' +
-      (segs || '<i class="rs-seg rs-m-' + m.cls + '"></i>') +
+      (segs || '<i class="rs-seg rs-l-neutral"></i>') +
       '</span></button></article>'
     );
   }
@@ -303,9 +323,10 @@
             (on ? ' active' : '') +
             '"><i aria-hidden="true">' +
             m.arrow +
-            '</i><span class="rs-fword"> ' +
-            esc(t(m.word)) +
-            '</span></button>'
+            '</i>' +
+            // « NA » is its own sign and word: written once.
+            (m.arrow === t(m.word) ? '' : '<span class="rs-fword"> ' + esc(t(m.word)) + '</span>') +
+            '</button>'
           );
         }).join('') +
         '</div></div>',
@@ -329,19 +350,25 @@
       '</div>' +
       actionBar(all) +
       '</div>';
-    // Legend (-71): the momentum reads the whole match; the colours, the letters of the indicators.
+    // Legend (-71): the colours say the level in the current set, the arrows the momentum over the match.
     h +=
       '<p class="rs-legend"><span>' +
+      esc(t('coach.roster.legendLevel', { set: +C.data.match.currentSet || 1 })) +
+      '</span>' +
+      ['good', 'watch', 'difficulty', 'neutral']
+        .map(function (k) {
+          return ' <b class="rs-l-' + k + '">■ ' + esc(t(LEVEL[k])) + '</b>';
+        })
+        .join('') +
+      '<br><span>' +
       esc(t('coach.roster.legendMatch')) +
-      '</span> <b class="rising">■ ' +
-      esc(t('coach.roster.momentRising')) +
-      '</b> <b class="stable">■ ' +
-      esc(t('coach.roster.momentStable')) +
-      '</b> <b class="falling">■ ' +
-      esc(t('coach.roster.momentFalling')) +
-      '</b> <b class="none">■ ' +
-      esc(t('coach.roster.momentNone')) +
-      '</b> <b class="mixed">⇅ ' +
+      '</span>' +
+      ['RISING', 'STABLE', 'FALLING']
+        .map(function (k) {
+          return ' <b>' + MOMENTUM[k].arrow + ' ' + esc(t(MOMENTUM[k].word)) + '</b>';
+        })
+        .join('') +
+      ' <b class="mixed">⇅ ' +
       esc(t('coach.roster.mixed')) +
       '</b><br><span>' +
       window.VolleyRoster.CHOICES.map(function (k) {
@@ -352,7 +379,7 @@
       ' · ' +
       esc(t('coach.roster.legendStatus')) +
       '</span></p>';
-    content.innerHTML = '<section class="rs-view">' + h + '</section>' + footer(t('coach.reference', { n: '08' }));
+    content.innerHTML = '<section class="rs-view">' + h + '</section>' + footer();
     fitNames();
   }
   // The name of a player is on one line, whole (product decision of 2026-12-07): its font shrinks until it fits its card.

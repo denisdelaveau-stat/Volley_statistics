@@ -32,7 +32,7 @@
     var c = code(position);
     if (c) return t('player.' + kind + '.' + c);
     var raw = String(position == null ? '' : position).trim();
-    return raw ? raw.toUpperCase() : '—';
+    return raw ? raw.toUpperCase() : 'NA';
   }
   function esc(v) {
     if (root.VolleyDom && root.VolleyDom.esc) return root.VolleyDom.esc(v);
@@ -51,7 +51,7 @@
     var size = SIZES.indexOf(options.size) >= 0 ? options.size : 'sm',
       position = player.position != null && player.position !== '' ? player.position : player.role,
       c = code(position),
-      number = player.number == null || player.number === '' ? '—' : String(player.number),
+      number = player.number == null || player.number === '' ? 'NA' : String(player.number),
       text = '';
     if (options.name && player.name) text += '<span class="pc-chip-name">' + esc(player.name) + '</span>';
     if (options.role) text += '<span class="pc-chip-role">' + esc(label('roleShort', position)) + '</span>';
@@ -161,8 +161,8 @@
       return t('player.counts.receptionQuality', {
         ok: c.ok || 0,
         n: c.n || 0,
-        positive: m.positivePct == null ? '–' : m.positivePct,
-        errors: m.errorPct == null ? '–' : m.errorPct,
+        bad: c.o || 0,
+        x: c.x || 0,
       });
     if (m.metricId === 'serveEffectiveness')
       return t('player.counts.serveEffectiveness', {
@@ -477,7 +477,8 @@
   // attacks) — each as wide as its count, written inside; the bar fills the whole cell, with no zone number and no
   // line of attempts (product owner 2026-12-06). Under 3 attempts the zone is dotted. A zone the rule never gives for
   // the position (OPP 3, 5, 6; OH 1, 3, 5) is greyed and empty; a possible zone without attack is empty.
-  function zoneCell(z, data) {
+  // `footer` (optional) writes more under the bar of a zone that has attacks.
+  function zoneCell(z, data, footer) {
     var x = (data || {})['z' + z] || {},
       allowed = !data || !data.allowed || data.allowed.indexOf(z) >= 0,
       n = x.attempts || 0,
@@ -517,10 +518,12 @@
       segment('point', x.kills || 0) +
       segment('inplay', x.inPlay || 0) +
       segment('fault', faults) +
-      '</div></div>'
+      '</div>' +
+      (footer ? footer(x) : '') +
+      '</div>'
     );
   }
-  // rows = [{ player, zones, reason }].
+  // rows = [{ player, zones, reason, footer }].
   function attackZones(rows) {
     var available = (rows || []).filter(function (r) {
         return r.zones;
@@ -543,7 +546,7 @@
           '<div class="pc-zone-court"><span class="pc-zone-net" aria-hidden="true"></span>' +
           [4, 3, 2, 5, 6, 1]
             .map(function (z) {
-              return zoneCell(z, r.zones);
+              return zoneCell(z, r.zones, r.footer);
             })
             .join('') +
           '</div><p class="pc-zone-legend"><i class="point"></i>' +
@@ -567,7 +570,7 @@
   // and the chip « Efficacité » with the net efficiency in signed percent (« +11 % »). A group under 3
   // attacks has the red « ! » and no efficiency; a group without attack shows nothing (product owner, 2026-12-06).
   function hittingText(v) {
-    if (v == null) return '–';
+    if (v == null) return 'NA';
     var n = Math.round(v);
     return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n) + ' %';
   }
@@ -606,7 +609,7 @@
           '</div><span class="pc-pressure-eff"><small>' +
           esc(t('player.attack.efficiency')) +
           '</small><b>' +
-          (n < 3 ? '–' : hittingText(x.netEfficiency)) +
+          (n < 3 ? 'NA' : hittingText(x.netEfficiency)) +
           '</b></span></div>'
         : '') +
       '</div>'
@@ -713,7 +716,7 @@
               );
             })
             .join('')
-        : '<tr><td colspan="' + Math.max(1, (options.columns || []).length) + '">–</td></tr>') +
+        : '<tr><td colspan="' + Math.max(1, (options.columns || []).length) + '">NA</td></tr>') +
       '</tbody></table>'
     );
   }
@@ -860,7 +863,7 @@
       );
     return (
       '<button type="button" class="live-player-card pc-card pc-card-compact status-' +
-      s.status +
+      (s.shownStatus || s.status) +
       '" data-live-player="' +
       esc(player.number) +
       '" data-open-player="' +
@@ -910,7 +913,7 @@
       return label('roleLong', position);
     },
     zone: function (n) {
-      return t('player.zone', { zone: n == null || n === '' ? '—' : String(n).replace(/^p/i, '') });
+      return t('player.zone', { zone: n == null || n === '' ? 'NA' : String(n).replace(/^p/i, '') });
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

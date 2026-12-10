@@ -46,6 +46,10 @@
               : 'LIVE · MATCH';
   }
   function render() {
+    renderPage();
+    P.showAlert();
+  }
+  function renderPage() {
     C.data = load();
     var token = C.data.empty ? 'empty' : C.data.replay ? 'replay' : C.data.sourceFormat;
     if (C.sourceToken !== token) {
@@ -64,6 +68,8 @@
       C.analysis = null;
       C.analysisActions = null;
       C.rankingSet = null;
+      C.teamSet = null;
+      C.teamPosition = null;
       C.player = null;
       C.skill = 'summary';
     }
@@ -102,6 +108,7 @@
     else if (C.view === 'duel') P.renderDuel();
     else if (C.view === 'analysis') P.renderAnalysis();
     else if (C.view === 'ranking') P.renderRanking();
+    else if (C.view === 'team-sheet') P.renderTeamSheet();
     else if (C.view === 'matrix') P.renderMatrix();
     else if (C.view === 'player-focus') renderPlayerFocus();
     else if (C.view === 'set-summary') P.renderSetSummary();
@@ -230,6 +237,22 @@
     render();
     // Back on the home screen, its previous scroll position is restored (UI-COACH-HOME-05).
     screen.scrollTop = C.view === 'home' ? C.homeScroll || 0 : 0;
+    focusHeading();
+  });
+  // Pop-up of the alerts (UI-COACH-INSIGHTS): close it, or go to the page « Alertes ».
+  document.getElementById('coachAlert').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-alert-close')) {
+      P.acknowledgeAlerts();
+      P.showAlert();
+      focusHeading();
+      return;
+    }
+    if (C.view === 'home') C.homeScroll = screen.scrollTop;
+    C.view = 'insights';
+    render();
+    screen.scrollTop = 0;
     focusHeading();
   });
   // « Rallye Matrix » pop-up: closing gives the focus back to the cell that opened it.
@@ -507,10 +530,16 @@
   // the match events. The state (selection, period, display, detail panel) lives in `C`, so it survives; the scroll is kept.
   var liveTimer = null;
   function liveUpdate() {
-    if (screen.hidden || (C.view !== 'duel' && C.view !== 'analysis')) return;
-    if (!C.data || C.data.replay || C.data.empty) return;
+    if (screen.hidden || !C.data || C.data.replay) return;
     clearTimeout(liveTimer);
     liveTimer = setTimeout(function () {
+      // The other pages are not computed again, only the alerts pop-up is.
+      if ((C.view !== 'duel' && C.view !== 'analysis') || C.data.empty) {
+        C.data = load();
+        if (!C.data.rallies) C.data.rallies = buildRallies(C.data.match, C.data.events);
+        P.showAlert();
+        return;
+      }
       var top = screen.scrollTop;
       render();
       screen.scrollTop = top;

@@ -76,8 +76,8 @@ def test_k1_tiles_show_the_two_halves_the_difference_and_follow_the_model(browse
               return [[U.valueText(a), U.valueText(b)], d.kind, d.higher, d.chevrons]; }""",
             metric,
         )
-        # A side without data shows « – » (UI-PLAYER-CARD-133), never a zero.
-        assert [s.strip() for s in shown] == ["–" if v == "NA" else v for v in expected[0]], (metric, shown, expected)
+        # A side without data shows « NA » (UI-PLAYER-CARD-133), never a zero.
+        assert [s.strip() for s in shown] == expected[0], (metric, shown, expected)
         diff = tile.locator(".duel-diff")
         assert f"diff-{expected[1]}" in diff.get_attribute("class")
         chev = diff.locator(".chev")

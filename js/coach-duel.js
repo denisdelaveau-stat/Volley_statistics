@@ -42,7 +42,7 @@
   function diffHTML(a, b) {
     var d = D.difference(a, b),
       cls = 'duel-diff diff-' + d.kind + ' diff-' + d.status;
-    if (d.kind === 'none') return '<div class="' + cls + '"><span class="gap" aria-hidden="true">–</span></div>';
+    if (d.kind === 'none') return '<div class="' + cls + '"><span class="gap" aria-hidden="true">NA</span></div>';
     if (d.kind === 'workload') return '<div class="' + cls + '"><span class="gap">' + esc(gapText(d)) + '</span></div>';
     if (d.kind === 'equal')
       return (
@@ -156,7 +156,7 @@
         letter +
         '</b> ' +
         esc(p.name || '') +
-        '</span><strong class="pc-value metric-na">–</strong><b class="pc-status" aria-hidden="true"></b><p class="pc-counts"><span>' +
+        '</span><strong class="pc-value metric-na">NA</strong><b class="pc-status" aria-hidden="true"></b><p class="pc-counts"><span>' +
         esc(m ? U.countsText(m) : '') +
         '</span>' +
         (m ? U.sampleMark(m) : '') +
@@ -207,11 +207,11 @@
     return m.metricId === 'blockImpact' ? m.sets || 0 : (m.counts && m.counts.n) || 0;
   }
   function pct(a, n) {
-    return n ? Math.round((100 * a) / n) + ' %' : '–';
+    return n ? Math.round((100 * a) / n) + ' %' : 'NA';
   }
   // The reference gap in the unit of the indicator: points of percentage, or blocks per set.
   function gapToRule(m) {
-    if (m.value == null || !m.rule) return '–';
+    if (m.value == null || !m.rule) return 'NA';
     var g = m.value - m.rule[0];
     return m.metricId === 'blockImpact'
       ? (g > 0 ? '+' : '') +
@@ -223,7 +223,7 @@
       : (g > 0 ? '+' : '') + Math.round(g) + ' ' + t('coach.duel.detail.pts');
   }
   function trendWord(m) {
-    if (!m.trendKnown || !m.trend) return '–';
+    if (!m.trendKnown || !m.trend) return 'NA';
     return m.trend === 'up'
       ? '↗ ' + t('coach.roster.momentRising')
       : m.trend === 'down'
@@ -276,7 +276,7 @@
       t('coach.duel.detail.reference'),
       rule
         ? t('coach.duel.detail.ruleText', { green: rule[0], red: rule[1] }) + ' · ' + t('coach.duel.detail.source')
-        : '–',
+        : 'NA',
     ]);
     rows.push([t('coach.duel.detail.gap'), gapToRule(a), gapToRule(b)]);
     rows.push([
@@ -613,7 +613,7 @@
         : '') +
       tabs(pa, pb, sa, sb) +
       '</section>';
-    content.innerHTML = h + footer(t('coach.reference', { n: '09' })) + detailHTML(pa, pb, sa, sb);
+    content.innerHTML = h + footer() + detailHTML(pa, pb, sa, sb);
   }
   // Opens the panel of an indicator and puts the focus in it; closing returns the focus to the indicator (-87, §8).
   function openDetail(id) {

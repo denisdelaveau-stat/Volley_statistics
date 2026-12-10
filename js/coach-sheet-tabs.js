@@ -325,7 +325,7 @@
     return V.efficiencyBand(p.position, x.efficiency * 100) || 'none';
   }
   function pct(v, signed) {
-    return v == null ? '–' : window.VolleyAttackShare.pctText(v, signed).replace('-', '−');
+    return v == null ? 'NA' : window.VolleyAttackShare.pctText(v, signed).replace('-', '−');
   }
   function signedPoints(n) {
     return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
@@ -367,7 +367,7 @@
       zero = at(0),
       h = '<span class="at-plot eff"><span class="at-zero-line" style="top:' + percent(zero) + '"></span>';
     if (x.efficiency == null)
-      return h + '<b class="at-eff-value band-none up" style="top:' + percent(zero) + '">–</b></span>';
+      return h + '<b class="at-eff-value band-none up" style="top:' + percent(zero) + '">NA</b></span>';
     var v = Math.max(sc.lo, Math.min(sc.hi, x.efficiency * 100)),
       end = at(v),
       band = bandOf(p, x);
@@ -528,7 +528,7 @@
       '</span></div><div class="at-keys">' +
       figure('mine band-' + bandOf(p, x), pct(x.efficiency, true), t('attackShare.keyMine')) +
       figure('others', pct(x.othersEfficiency, true), t('attackShare.legendOthers')) +
-      figure('gap', gap == null ? '–' : signedPoints(gap), t('attackShare.keyGap')) +
+      figure('gap', gap == null ? 'NA' : signedPoints(gap), t('attackShare.keyGap')) +
       '<div class="at-key">' +
       mix(x) +
       '<small>' +
@@ -626,7 +626,7 @@
       figure('others', pct(x.othersEfficiency, true), t('attackShare.legendOthers')) +
       figure(
         'gap' + (gap < 0 ? ' minus' : gap > 0 ? ' plus' : ''),
-        gap == null ? '–' : signedPoints(gap),
+        gap == null ? 'NA' : signedPoints(gap),
         t('attackShare.keyGap')
       ) +
       '</div>' +
@@ -947,7 +947,7 @@
                 );
               })
               .join('')
-          : '<tr><td colspan="5">–</td></tr>') +
+          : '<tr><td colspan="5">NA</td></tr>') +
         '</tbody></table><p class="sheet-match-note"><span class="mt">(n)</span> ' +
         esc(t('player.match.moneyNote')) +
         '</p></section><section class="coach-card sheet-match-subs"><h3>' +

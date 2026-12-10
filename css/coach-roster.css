@@ -1,9 +1,9 @@
 /* VolleyLive Coach View — « Effectif » (spec TO_DO/UI-COACH-ROSTER.md): tab strip, grid of square cards with a
-   momentum band, legend. Colours are tokens; the momentum colours carry an arrow and a word (-07). */
+   momentum band, legend. Colours are tokens; colours say the level, arrows the momentum. */
 .rs-view {
-  --rs-rising: #3ddc84;
-  --rs-stable: #4aa3ff;
-  --rs-falling: #ff5c5c;
+  --rs-good: var(--live-good, #24ef9e);
+  --rs-watch: var(--live-watch, #ffc433);
+  --rs-bad: var(--live-bad, #ff415c);
   --rs-none: #9fb0c8;
   --rs-card: var(--cv-surface, #111f31);
   --rs-line: var(--cv-line, #2a3b52);
@@ -12,9 +12,9 @@
   gap: 10px;
 }
 html[data-tone='light'] .rs-view {
-  --rs-rising: #138a4a;
-  --rs-stable: #1f6fd1;
-  --rs-falling: #c62828;
+  --rs-good: #138a4a;
+  --rs-watch: #b86e00;
+  --rs-bad: #c62828;
   --rs-none: #5b6b80;
 }
 
@@ -169,7 +169,12 @@ html[data-tone='light'] .rs-view {
   color: var(--cv-muted, #9cc2dd);
 }
 .rs-court .rs-dot {
-  color: var(--rs-rising);
+  color: var(--cv-text, #fff);
+}
+.rs-trend {
+  font-size: clamp(14px, 1.5vw, 19px);
+  font-style: normal;
+  font-weight: 900;
 }
 .rs-name {
   display: block;
@@ -206,21 +211,32 @@ html[data-tone='light'] .rs-view {
   font-weight: 800;
   white-space: nowrap;
 }
-.rs-m-rising {
-  --rs-c: var(--rs-rising);
-}
-.rs-m-stable {
-  --rs-c: var(--rs-stable);
-}
+/* A trend (filters, player sheet) has no colour of its own: its arrow and its word say it. */
+.rs-m-rising,
+.rs-m-stable,
 .rs-m-falling {
-  --rs-c: var(--rs-falling);
+  --rs-c: var(--cv-text, #fff);
 }
 .rs-m-none,
 .rs-m-out {
   --rs-c: var(--rs-none);
 }
-/* Segmented band: one segment per indicator of the position, the colour of its momentum and its letter only. A
-   segment the coach has not chosen is faded and hatched. */
+/* The level: green fine, orange not great, red a problem, grey too little to judge. After the trend classes: a card
+   carries both and takes the colour of its level. */
+.rs-l-good {
+  --rs-c: var(--rs-good);
+}
+.rs-l-watch {
+  --rs-c: var(--rs-watch);
+}
+.rs-l-difficulty {
+  --rs-c: var(--rs-bad);
+}
+.rs-l-neutral {
+  --rs-c: var(--rs-none);
+}
+/* Segmented band: one segment per indicator of the position, the colour of its level, its letter and the arrow of its
+   trend. A segment the coach has not chosen is faded and hatched. */
 .rs-segs {
   gap: 2px;
   border-top: 0;
@@ -239,12 +255,16 @@ html[data-tone='light'] .rs-view {
   font-style: normal;
   font-weight: 900;
 }
+.rs-seg::after {
+  margin-left: 2px;
+  content: attr(data-arrow);
+}
 .rs-seg.rs-off {
   border-top-color: var(--rs-none);
   background: repeating-linear-gradient(135deg, transparent 0 5px, rgba(159, 176, 200, 0.16) 5px 10px);
   opacity: 0.35;
 }
-/* The card takes the colour of the consolidated momentum (a selected card keeps the colour of its slot). */
+/* The card takes the colour of its level (a selected card keeps the colour of its slot). */
 .rs-card.rs-tint {
   border: 2px solid var(--rs-c);
   background:
@@ -270,6 +290,12 @@ html[data-tone='light'] .rs-view {
   font-size: 14px;
   font-weight: 900;
 }
+/* « Fiche par poste » at the end of this line: the line of the title has no room for it on a portrait tablet. */
+.rs-inds .rs-team {
+  margin-left: auto;
+  padding: 0 12px;
+  white-space: nowrap;
+}
 .rs-inds button.active {
   border-color: var(--rs-accent);
   background: var(--rs-accent);
@@ -293,17 +319,8 @@ html[data-tone='light'] .rs-view {
   margin-right: 6px;
   font-weight: 800;
 }
-.rs-legend .rising {
-  color: var(--rs-rising);
-}
-.rs-legend .stable {
-  color: var(--rs-stable);
-}
-.rs-legend .falling {
-  color: var(--rs-falling);
-}
-.rs-legend .none {
-  color: var(--rs-none);
+.rs-legend b[class^='rs-l-'] {
+  color: var(--rs-c);
 }
 
 /* Narrow window (under 648 px): a 2-column list (-20). */
@@ -515,9 +532,9 @@ html[data-tone='light'] .rs-view {
 
 /* Momentum band of the player sheet (variant C), under the header card: same look as the band of the cards. */
 .sheet-momentum {
-  --rs-rising: #3ddc84;
-  --rs-stable: #4aa3ff;
-  --rs-falling: #ff5c5c;
+  --rs-good: var(--live-good, #24ef9e);
+  --rs-watch: var(--live-watch, #ffc433);
+  --rs-bad: var(--live-bad, #ff415c);
   --rs-none: #9fb0c8;
   display: flex;
   align-items: center;
@@ -539,8 +556,8 @@ html[data-tone='light'] .rs-view {
   font-weight: 800;
 }
 html[data-tone='light'] .sheet-momentum {
-  --rs-rising: #138a4a;
-  --rs-stable: #1f6fd1;
-  --rs-falling: #c62828;
+  --rs-good: #138a4a;
+  --rs-watch: #b86e00;
+  --rs-bad: #c62828;
   --rs-none: #5b6b80;
 }

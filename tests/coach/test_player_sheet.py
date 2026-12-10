@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from pathlib import Path
 
 from helpers import APP_URI
@@ -410,9 +411,11 @@ def test_attack_tab_values_rotations_and_panels(browser):
                 assert row.locator(".pc-pressure-eff b").inner_text() == expected
         else:
             assert row.locator(".pc-pressure-bar").count() == 0 and "n =" not in row.inner_text()
-    # A middle blocker: no zone rule for his position.
+    # A middle blocker attacks at the net: every attack is in zone 3.
     _open_sheet(page, 10, "attack", "match")
-    assert "not available for this position" in page.locator("#sheetPanel-attack .pc-zones").inner_text()
+    zones = page.locator("#sheetPanel-attack .pc-zones").inner_text()
+    assert "not available" not in zones
+    assert page.locator("#sheetPanel-attack .pc-zones .pc-zone", has_text=re.compile(r"\d")).count() == 1
     _open_sheet(page, 9, "attack", "match")
     # No list of the 5 latest attacks (product owner, 2026-12-06).
     assert page.locator("#sheetPanel-attack .at-tokens, #sheetPanel-attack .at-last").count() == 0

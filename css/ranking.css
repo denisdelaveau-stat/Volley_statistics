@@ -158,6 +158,10 @@
 .ranking-row:nth-child(3) .ranking-rank {
   background: #a75b2a;
 }
+.ranking-row.ranking-nomedal .ranking-rank {
+  background: var(--sp-surface-2, #34516b);
+  color: var(--sp-text, #fff);
+}
 .ranking-player {
   display: flex;
   align-items: center;

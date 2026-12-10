@@ -61,7 +61,7 @@ def test_card_opens_once_at_the_end_of_a_set_on_the_live_match(browser):
     assert page.locator(".ss-view .coach-title").inner_text() == "Synthèse."
     assert page.locator("[data-summary-moment]").input_value() == "2:end"
     # The live match wins over the replay held by the session.
-    assert page.locator(".ss-banner").inner_text().split("\n")[:2] == ["Nous", "25"]
+    assert page.locator(".ss-banner").inner_text().split("\n")[:2] == ["HOME", "25"]
     assert page.locator(".ss-pill").count() == 0 and page.locator(".ss-back").count() == 0  # no top bar (2026-12-07)
     assert "SET GAGNÉ" in page.locator(".ss-result").inner_text()
     # « Fermer » goes back to the capture screen; a reload does not open the card again.
@@ -125,8 +125,7 @@ def test_card_content_colours_scrubber_set_switch_and_integrity(browser):
     assert page.locator("[data-summary-moment]").input_value() == "1:end"
     rallies = int(page.locator("[data-summary-scrub]").get_attribute("max"))
     assert page.locator("[data-summary-scrub]").input_value() == str(rallies)
-    footer = page.locator(".ss-footer").inner_text()
-    assert f"= {rallies} rallys" in footer and "cohérents ✓" in footer
+    assert page.locator(".ss-footer").count() == 0  # consistent data: no check line
     assert page.locator(".ss-warning").count() == 0
     # At most three leads, each one worded as a lead.
     leads = page.locator(".ss-leads li").all_inner_texts()
@@ -165,7 +164,7 @@ def test_set_summary_tab_is_hidden_without_a_completed_set(browser):
 
 
 def test_timeout_card_is_the_set_card_on_the_current_set_and_records_timeouts(browser):
-    """« Synthèse » on the set being played (« En cours »): TM nous / TM A record timeouts (two per set), the last one
+    """« Synthèse » on the set being played (« En cours »): TM HOME / TM AWAY record timeouts (two per set), the last one
     can be undone; each timeout becomes a moment of the drop-down list, shown as the set was at that rally; the end of
     set then shows the counts and the marks."""
     set2 = [i for i, e in enumerate(V1["events"]) if e["set"] == 2]
@@ -195,24 +194,24 @@ def test_timeout_card_is_the_set_card_on_the_current_set_and_records_timeouts(br
     us = page.locator('[data-timeout-record="US"]')
     opp = page.locator('[data-timeout-record="OPP"]')
     us.click()
-    assert "TM : NOUS 1/2 · A 0/2" in page.locator(".ss-meta").inner_text()
+    assert "TM : HOME 1/2 · AWAY 0/2" in page.locator(".ss-meta").inner_text()
     assert page.locator(".ss-timeout.us").count() == 1
     opp.click()
     us.click()
     assert page.locator('[data-timeout-record="US"]').is_disabled()
-    assert "TM : NOUS 2/2 · A 1/2" in page.locator(".ss-meta").inner_text()
+    assert "TM : HOME 2/2 · AWAY 1/2" in page.locator(".ss-meta").inner_text()
     page.locator("[data-timeout-undo]").click()
-    assert "TM : NOUS 1/2 · A 1/2" in page.locator(".ss-meta").inner_text()
+    assert "TM : HOME 1/2 · AWAY 1/2" in page.locator(".ss-meta").inner_text()
     # The recorded timeouts are moments of the list; the first one shows the set as it was at that rally, read-only.
     options = page.locator("[data-summary-moment] option").all_inner_texts()
     assert options[0] == "Set 1 · Fin de set 25–16" and options[-1].startswith("Set 2 · En cours ")
-    assert options[1].startswith("Set 2 · TM nous à ") and options[2].startswith("Set 2 · TM A à ")
+    assert options[1].startswith("Set 2 · TM HOME à ") and options[2].startswith("Set 2 · TM AWAY à ")
     page.locator("[data-summary-moment]").select_option("2:t0")
     page.wait_for_timeout(100)
-    assert page.locator("[data-summary-moment] option:checked").inner_text().startswith("Set 2 · TM nous à ")
+    assert page.locator("[data-summary-moment] option:checked").inner_text().startswith("Set 2 · TM HOME à ")
     assert page.locator(".coach-subtitle").first.inner_text().startswith("Set 2 · temps mort à ")
     assert page.locator("[data-timeout-record]").count() == 0
-    assert "TM : NOUS 1/2 · A 0/2" in page.locator(".ss-meta").inner_text()
+    assert "TM : HOME 1/2 · AWAY 0/2" in page.locator(".ss-meta").inner_text()
     page.locator("[data-summary-moment]").select_option("2:now")
     page.wait_for_timeout(100)
     stored = page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.timeouts.v1'))")
@@ -231,7 +230,7 @@ def test_timeout_card_is_the_set_card_on_the_current_set_and_records_timeouts(br
     page.wait_for_timeout(300)
     assert page.locator(".ss-view .coach-title").inner_text() == "Synthèse."
     assert page.locator("[data-summary-moment]").input_value() == "2:end"
-    assert "TM : NOUS 1/2 · A 1/2" in page.locator(".ss-meta").inner_text()
+    assert "TM : HOME 1/2 · AWAY 1/2" in page.locator(".ss-meta").inner_text()
     assert page.locator(".ss-timeout").count() == 2
     assert page.locator("[data-ss-detail]").inner_text().startswith("Rally 12 · ")
     assert errors == []

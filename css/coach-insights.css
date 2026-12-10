@@ -1,18 +1,7 @@
 /* VolleyLive Coach View — « Alertes » (UI-COACH-INSIGHTS). Severity with colour, symbol and word: critical red,
    watch yellow, opportunity green. Text at least 13 px. */
 .ci-head-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
   justify-content: space-between;
-  gap: 6px 16px;
-  margin: 4px 0 12px;
-}
-.ci-title {
-  font-size: clamp(26px, 3.4vw, 34px);
-}
-.ci-title:focus {
-  outline: none;
 }
 .ci-score {
   margin: 0;
@@ -176,4 +165,75 @@ html[data-tone='light'] .ci-badge {
   text-underline-offset: 3px;
   vertical-align: middle;
   cursor: pointer;
+}
+
+/* Pop-up of the active alerts, at the bottom of every page: it does not block the page, and the content gets room to
+   scroll above it. The Live court keeps fitting the screen: the pop-up lies on it until closed. */
+.ci-popup {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(640px, calc(100% - 24px));
+  box-sizing: border-box;
+  padding: 10px 10px 10px 14px;
+  transform: translateX(-50%);
+  border: 2px solid var(--coach-yellow);
+  border-radius: 14px;
+  background: var(--coach-panel);
+  color: var(--coach-text);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.ci-popup[hidden] {
+  display: none;
+}
+.ci-popup.critical {
+  border-color: var(--coach-red);
+}
+.ci-popup.opportunity {
+  border-color: var(--coach-green);
+}
+.ci-pop-text {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-width: 0;
+  font-size: 15px;
+}
+.ci-pop-text small {
+  font-size: 13px;
+  color: var(--coach-muted);
+}
+.ci-popup button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--coach-muted);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.ci-popup .ci-pop-open {
+  padding: 0 14px;
+}
+.ci-popup .ci-pop-close {
+  border-color: transparent;
+  font-size: 24px;
+}
+.coach-app.has-alert:not(.coach-live-mode) #coachContent {
+  padding-bottom: 96px;
+}
+/* iPad portrait: the sticky action bar of « Équipe » stays above the pop-up. */
+@media (max-width: 999px) {
+  .coach-app.has-alert .rs-actions {
+    bottom: 88px;
+  }
 }

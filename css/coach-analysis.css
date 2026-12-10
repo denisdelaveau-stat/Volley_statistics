@@ -182,13 +182,13 @@
   font-weight: 800;
 }
 .an-trend.an-rising {
-  color: var(--rs-rising, #3ddc84);
+  color: var(--cv-text, #fff);
 }
 .an-trend.an-stable {
-  color: var(--rs-stable, #4aa3ff);
+  color: var(--cv-text, #fff);
 }
 .an-trend.an-falling {
-  color: var(--rs-falling, #ff5c5c);
+  color: var(--cv-text, #fff);
 }
 .an-trend.an-none,
 .an-muted,

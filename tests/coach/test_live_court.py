@@ -200,9 +200,9 @@ def test_v2_fixture_derived_pos_good_trend_last_five_and_curves(browser):
     defense = page.locator(".focus-defense")
     attack = page.locator(".focus-attack")
     assert page.locator(".pc-indicators .pc-tile").count() == 6
-    # REQ6: reception headline is the NAIA perfect reception % (counted, not derived).
-    assert reception.locator(".pc-value").inner_text() == "0 %"
-    assert reception.locator(".pc-counts").inner_text().startswith("perfect 0 / 6")
+    # Reception headline: the share of good receptions (grade 2 of 0 · 1 · 2), counted, not derived.
+    assert reception.locator(".pc-value").inner_text() == "83 %"
+    assert reception.locator(".pc-counts").inner_text().startswith("good 5 / 6")
     # DOM-THRESHOLDS: controlled defence ✓ / total; this player's 7 digs are all O (kept alive) → 0 %.
     assert defense.locator(".pc-value").inner_text() == "0 %"
     assert "O 7" in defense.locator(".pc-counts").inner_text()
@@ -329,14 +329,14 @@ def test_naia_men_thresholds_by_position(browser):
     assert _perf(page, "attack", "oh", ["point"] * 4)["sample"] == "insufficient"
     assert _perf(page, "attack", "oh", ["point"] * 4)["status"] == "neutral"
     assert _perf(page, "attack", "oh", ["point"] * 5)["sample"] == "low"
-    # Reception: perfect ✓ / total by position; error override. Libero example: 14 ✓, 9 O, 2 ✕ → 56 % green, 8 %
+    # Reception: good ✓ / total by position; error override. Libero example: 14 ✓, 9 O, 2 ✕ → 56 % green, 8 %
     # errors → warning.
     lib = _perf(page, "reception", "libero", ["point"] * 14 + ["continue"] * 9 + ["error"] * 2)
     assert (round(lib["value"]), lib["status"], lib["warning"]) == (56, "good", True)
     assert _perf(page, "reception", "oh", ["point"] * 10 + ["continue"] * 7 + ["error"] * 3)["status"] == "watch"  # 50 %, 15 % ✕
     assert _perf(page, "reception", "oh", ["point"] * 8 + ["continue"] * 9 + ["error"] * 3)["status"] == "difficulty"  # 40 %, 15 % ✕
     graded = _perf(page, "reception", "oh", [3] * 8 + [2] * 5 + [1] * 5 + [0] * 2)
-    assert (round(graded["value"]), graded["positivePct"], graded["errorPct"]) == (40, 65, 10)
+    assert (round(graded["value"]), graded["errorPct"]) == (65, 10)
     assert _perf(page, "reception", "mb", [])["evaluated"] is False  # a middle who does not receive: N/A
     assert _perf(page, "reception", "mb", ["point"] * 5)["evaluated"] is True  # receiving: setter benchmark
     # Defence: controlled ✓ / total. Setter example: 6 ✓, 3 O, 2 ✕ → 54.5 % → green (S >= 50).

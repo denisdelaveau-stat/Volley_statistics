@@ -417,7 +417,7 @@
     RISING: ['↗', 'coach.roster.momentRising', 'rising'],
     STABLE: ['→', 'coach.roster.momentStable', 'stable'],
     FALLING: ['↘', 'coach.roster.momentFalling', 'falling'],
-    INSUFFICIENT: ['–', 'coach.roster.momentNone', 'none'],
+    INSUFFICIENT: ['NA', 'coach.roster.momentNone', 'none'],
   };
   // Same momentum as the card: the match played so far, with the indicators chosen on « Équipe ».
   function momentumBand(s, id) {
@@ -430,8 +430,7 @@
       '<p class="sheet-momentum rs-m-' +
       b[2] +
       '"><span>' +
-      b[0] +
-      ' ' +
+      (m.state === 'INSUFFICIENT' ? '' : b[0] + ' ') +
       esc(t('coach.roster.momentumLabel', { word: t(b[1]) })) +
       '</span>' +
       (m.mixedSignals
@@ -583,15 +582,24 @@
       ids = V.indicators(p.position);
     if (!ids.length) ids = V.indicators('OH');
     content.innerHTML = page(p, s, id.zone, ids, false, id);
-    if (P.sheetTabsAfter) P.sheetTabsAfter();
+    P.jumpBar(
+      [['.pc-indicators', esc(t('player.indicators'))]].concat(
+        Array.prototype.map.call(content.querySelectorAll('.sheet-tab-panel'), function (x) {
+          return ['#' + x.id, x.querySelector('.sheet-section-title').innerHTML];
+        })
+      )
+    );
     stickyOffset();
+    // After the shortcuts, so a part asked by the entry point lands under them.
+    if (P.sheetTabsAfter) P.sheetTabsAfter();
   }
   // The tab bar and the line of the title stay at the top; the left column stays under them (UI-PLAYER-CARD-61).
   function stickyOffset() {
     var nav = document.querySelector('#coachScreen .coach-nav'),
       head = content.querySelector('.coach-heading-row');
     if (!nav || !head) return;
-    var top = nav.offsetHeight - 12 + head.offsetHeight + 8;
+    var jumps = content.querySelector('.coach-jumps'),
+      top = nav.offsetHeight - 12 + head.offsetHeight + (jumps ? jumps.offsetHeight : 0) + 8;
     content.style.setProperty('--sheet-stick', top + 'px');
   }
   window.addEventListener('resize', function () {

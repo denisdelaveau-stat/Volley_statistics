@@ -126,12 +126,16 @@
 .duel-half .pc-value {
   font-size: 24px;
 }
+/* The counts are never cut: they wrap, in a height reserved so that both halves stay aligned. */
 .duel-half .pc-counts {
+  align-items: flex-start;
+  min-height: 42px;
   margin: 0;
   font-size: 11px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 14px;
+}
+.duel-b .pc-counts {
+  justify-content: flex-end;
 }
 .duel-diff {
   display: grid;
@@ -311,7 +315,7 @@
 .duel-curve path.line-b {
   stroke-dasharray: 7 5;
 }
-/* One constrained column per half, so that long texts are cut by their ellipsis inside the half. */
+/* One constrained column per half, so that long texts stay inside the half. */
 .duel-half {
   grid-template-columns: minmax(0, 1fr);
 }

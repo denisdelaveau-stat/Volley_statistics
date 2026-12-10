@@ -61,6 +61,7 @@ def test_home_opens_first_with_one_card_per_page_and_attention_states(browser):
         "ranking",
         "matrix",
         "set-summary",
+        "insights",
     ]
     # « Part & efficacité » is the tab « Attaque » of the player sheet (UI-PLAYER-CARD-158): a link to it opens home.
     for view in ("config", "profiles", "attack"):
@@ -111,7 +112,7 @@ def test_home_layout_on_a_replay_on_a_phone_and_without_match(browser):
     page, errors = open_home(browser, {"width": 1180, "height": 820}, events=None)
     assert "Aucun match chargé" in page.locator("#coachContent").inner_text()
     assert page.locator(".ch-card").count() == 4
-    assert page.locator(".ch-card .ch-none").first.inner_text() == "Pas assez de données"
+    assert page.locator(".ch-card .ch-none").first.inner_text() == "NA"
     assert errors == []
     page.close()
 
@@ -141,7 +142,7 @@ def test_saved_configuration_profiles_and_analysis_history_are_ignored_then_dele
         ".map(k => localStorage.getItem(k)).concat(sessionStorage.getItem('volleyLive.coachSession.v1'))"
     )
     assert left == [None, None, None, None]
-    assert page.locator(".coach-nav [data-coach-tab]").count() == 8
+    assert page.locator(".coach-nav [data-coach-tab]").count() == 9
     assert page.locator(".ch-card").count() == 8
     assert errors == []
 

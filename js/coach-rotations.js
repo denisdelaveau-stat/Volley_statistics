@@ -88,7 +88,7 @@
   // Four colours in the overview table: green strong, yellow in the upper half of the « to watch » band, orange in its
   // lower half, red critical (limits of status(): side-out / reception 60 and 45, break point 40 and 25, attack 35
   // and 15). Under 3 samples the cell is neutral.
-  var LIMITS = { so: [60, 45], rec: [60, 45], bp: [40, 25], att: [35, 15] };
+  var LIMITS = { so: [60, 45], rec: [50, 35], bp: [40, 25], att: [35, 15] };
   function matrixTier(kind, v, d) {
     var s = status(kind, v, d);
     if (s !== 'watch') return s;
@@ -156,13 +156,13 @@
                 var v = x[c[0]],
                   n = x[c[2]] || { n: 0, d: 0 },
                   st = matrixTier(c[0].slice(0, 3) === 'att' ? 'att' : c[0], v, n.d),
-                  pctText = v == null ? '—' : (c[3] && v > 0 ? '+' : '') + v + '%',
+                  pctText = v == null ? 'NA' : (c[3] && v > 0 ? '+' : '') + v + '%',
                   // Counts: n/d for side-out, break point and reception; for the attack P points / T attempts that went on
                   // (« continue ») / E errors, written « 2P/5T/0E » with no total (net % = (P - E) / (P + T + E)).
                   cntText = c[3]
                     ? n.d
                       ? (n.kills || 0) + '/' + (n.d - (n.kills || 0) - (n.errors || 0)) + '/' + (n.errors || 0)
-                      : '—'
+                      : 'NA'
                     : n.n + '/' + n.d,
                   attacks = n.d + ' att.';
                 return (
@@ -234,6 +234,33 @@
     if (x.diff < 0 || pc < mid) return 'critical' + low;
     return (pc >= good ? 'strong' : pc >= (good + mid) / 2 ? 'good' : 'watch') + low;
   }
+  // One row per rotation, shared with « Synthèse »: `selected` is the rotation to highlight, `detail(x)` the text at
+  // the right of the differential.
+  function barRows(list, phaseKey, max, selected, detail) {
+    return list
+      .map(function (x) {
+        var width = x.diff ? Math.max(2, (Math.abs(x.diff) / max) * 50) : 0,
+          left = x.diff < 0 ? 50 - width : 50;
+        return (
+          '<div class="rotation-bar ' +
+          (x.key === selected ? 'active ' : '') +
+          rallyStatus(x, phaseKey) +
+          '"><span>' +
+          x.label +
+          '</span><div class="rotation-track"><div class="rotation-fill" style="left:' +
+          left +
+          '%;width:' +
+          width +
+          '%"></div></div><strong>' +
+          (x.diff > 0 ? '+' : '') +
+          x.diff +
+          '</strong><small>' +
+          detail(x) +
+          '</small></div>'
+        );
+      })
+      .join('');
+  }
   // The bars start from a centre line (0): to the right when the differential is positive, to the left when it is
   // negative. Every graph shares the same scale (max = the largest absolute differential, 3 at least).
   function chartBlock(list, phaseKey, max, wide) {
@@ -251,32 +278,9 @@
         )
       ) +
       '</h3>' +
-      list
-        .map(function (x) {
-          var width = x.diff ? Math.max(2, (Math.abs(x.diff) / max) * 50) : 0,
-            left = x.diff < 0 ? 50 - width : 50;
-          return (
-            '<div class="rotation-bar ' +
-            (x.key === C.rotation ? 'active ' : '') +
-            rallyStatus(x, phaseKey) +
-            '"><span>' +
-            x.label +
-            '</span><div class="rotation-track"><div class="rotation-fill" style="left:' +
-            left +
-            '%;width:' +
-            width +
-            '%"></div></div><strong>' +
-            (x.diff > 0 ? '+' : '') +
-            x.diff +
-            '</strong><small>' +
-            x.won +
-            '/' +
-            x.total +
-            (wide ? ' ' + esc(t('coach.ralliesWord')) : '') +
-            '</small></div>'
-          );
-        })
-        .join('') +
+      barRows(list, phaseKey, max, C.rotation, function (x) {
+        return x.won + '/' + x.total + (wide ? ' ' + esc(t('coach.ralliesWord')) : '');
+      }) +
       '</div>'
     );
   }
@@ -312,7 +316,7 @@
     var attackKpi = function (title, v, d) {
       return kpi(
         title,
-        v == null ? '—' : (v > 0 ? '+' : '') + v + '%',
+        v == null ? 'NA' : (v > 0 ? '+' : '') + v + '%',
         d + ' att.',
         status('att', v, d) + lowSample(d),
         'actions'
@@ -370,14 +374,14 @@
       '<section class="coach-grid rotation-kpis">' +
       kpi(
         'Side-out',
-        sel.so == null ? '—' : sel.so + '%',
+        sel.so == null ? 'NA' : sel.so + '%',
         sel.soCount.d ? t('coach.nReceptions', { n: sel.soCount.n, d: sel.soCount.d }) : t('coach.smallSample'),
         status('so', sel.so, sel.soCount.d) + lowSample(sel.soCount.d),
         'phase'
       ) +
       kpi(
         'Break point',
-        sel.bp == null ? '—' : sel.bp + '%',
+        sel.bp == null ? 'NA' : sel.bp + '%',
         sel.bpCount.d ? t('coach.nServes', { n: sel.bpCount.n, d: sel.bpCount.d }) : t('coach.smallSample'),
         status('bp', sel.bp, sel.bpCount.d) + lowSample(sel.bpCount.d),
         'phase'
@@ -386,7 +390,7 @@
       attackKpi(t('coach.attackBP'), sel.attBP, sel.attBPCount.d) +
       kpi(
         t('coach.kpiReceptionPlus'),
-        sel.rec == null ? '—' : sel.rec + '%',
+        sel.rec == null ? 'NA' : sel.rec + '%',
         t('coach.receptionsCount', { n: receptions }),
         status('rec', sel.rec, receptions) + lowSample(receptions),
         'actions'
@@ -433,10 +437,11 @@
       '</p></section>';
     // The comparison charts come first, the overview table of the four indicators after them.
     h += matrixHTML(rows, '<div class="coach-period" aria-label="Phase">' + phase + '</div>');
-    h += footer(t('coach.reference', { n: '02' }));
+    h += footer();
     content.innerHTML = h;
   }
 
   P.rotationMetrics = rotationMetrics;
+  P.rotationBars = barRows;
   P.renderRotations = renderRotations;
 })();
