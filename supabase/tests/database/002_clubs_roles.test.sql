@@ -1,0 +1,84 @@
+-- pgTAP: roles and clubs of 002_clubs_and_roles.sql (slice B). Not run yet (see 001_core_isolation.test.sql).
+-- SYS-SHARE-23 to -25, -29, -33 to -36; SYS-SERVER-15, -17.
+begin;
+select plan(22);
+
+create schema tests;
+grant usage on schema tests to anon, authenticated;
+create function tests.act_as(p_user uuid) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated', 'is_anonymous', false)::text, true);
+  perform set_config('role', 'authenticated', true);
+end $$;
+create function tests.ev(p_n int, p_id text, p_type text default 'ACTION_RECORDED') returns jsonb language sql as $$
+  select jsonb_build_object('eventId', p_id, 'eventType', p_type, 'schemaVersion', '3.0.0', 'correlationId', 'c-' || p_id,
+    'provenance', 'LIVE_CAPTURE', 'clientSequence', p_n, 'payload', '{}'::jsonb)
+$$;
+grant execute on all functions in schema tests to anon, authenticated;
+
+-- P platform administrator, C coach (club X), S scorer, K second coach, O outsider, D coach of another club
+insert into auth.users (id, aud, role, email) values
+  ('00000000-aaaa-0000-0000-000000000001', 'authenticated', 'authenticated', 'p@test.local'),
+  ('00000000-aaaa-0000-0000-000000000002', 'authenticated', 'authenticated', 'c@test.local'),
+  ('00000000-aaaa-0000-0000-000000000003', 'authenticated', 'authenticated', 's@test.local'),
+  ('00000000-aaaa-0000-0000-000000000004', 'authenticated', 'authenticated', 'k@test.local'),
+  ('00000000-aaaa-0000-0000-000000000005', 'authenticated', 'authenticated', 'o@test.local'),
+  ('00000000-aaaa-0000-0000-000000000006', 'authenticated', 'authenticated', 'd@test.local');
+insert into public.platform_admins (user_id) values ('00000000-aaaa-0000-0000-000000000001');
+create temp table t_club (name text, id uuid);
+grant all on t_club to anon, authenticated;
+
+do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000002'); end $$;
+select throws_ok($$select public.create_club('X')$$, 'P0001', 'FORBIDDEN', 'without the right, an account cannot create a club');
+do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000005'); end $$;
+select throws_ok($$select public.grant_club_creation('00000000-aaaa-0000-0000-000000000005', true)$$, 'P0001', 'FORBIDDEN',
+  'an account cannot grant itself the right');
+do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000001'); end $$;
+select lives_ok($$select public.grant_club_creation('00000000-aaaa-0000-0000-000000000002', true)$$, 'the platform administrator grants the right');
+select lives_ok($$select public.grant_club_creation('00000000-aaaa-0000-0000-000000000006', true)$$, 'and to another coach');
+
+do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000002'); end $$;
+insert into t_club select 'X', public.create_club('Club X');
+select lives_ok($$select public.set_member((select id from t_club where name = 'X'), '00000000-aaaa-0000-0000-000000000003', 'SCORER')$$, 'the club admin adds a scorer');
+select lives_ok($$select public.set_member((select id from t_club where name = 'X'), '00000000-aaaa-0000-0000-000000000004', 'COACH')$$, 'and a second coach');
+select lives_ok($$select public.create_match('22222222-0000-0000-0000-00000000000c', (select id from t_club where name = 'X'), 'Match X')$$, 'the coach creates a match');
+do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000001'); end $$;
+select is((select count(*)::int from public.matches), 0, 'the platform administrator reads no match of a club');
+do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000002'); end $$;
+select throws_ok($$select public.remove_member((select id from t_club where name = 'X'), '00000000-aaaa-0000-0000-000000000002')$$,
+  'P0001', 'LAST_ADMIN', 'the last admin cannot be removed');
+
+do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000003'); end $$;
+select throws_ok($$select public.create_match(gen_random_uuid(), (select id from t_club where name = 'X'), 'no')$$, 'P0001', 'NOT_FOUND', 'a scorer cannot create a match');
+select lives_ok($$select public.ingest_events('22222222-0000-0000-0000-00000000000c', 'dev-s', jsonb_build_array(tests.ev(1, 's1')))$$, 'a scorer records the match');
+select throws_ok($$select public.ingest_events('22222222-0000-0000-0000-00000000000c', 'dev-s',
+  jsonb_build_array(tests.ev(2, 's2', 'EVENT_CORRECTED')))$$, 'P0001', 'FORBIDDEN', 'a scorer cannot correct a sent event');
+select is((select count(*)::int from public.match_events), 0, 'a scorer does not read the events');
+select throws_ok($$select public.create_share_link('22222222-0000-0000-0000-00000000000c')$$, 'P0001', 'NOT_FOUND', 'a scorer cannot create a link');
+
+do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000004'); end $$;
+select is((select count(*)::int from public.match_events), 1, 'a coach reads the events');
+select throws_ok($$select public.delete_match('22222222-0000-0000-0000-00000000000c')$$, 'P0001', 'NOT_FOUND', 'a coach cannot delete a match');
+
+do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000006'); end $$;
+select is((select count(*)::int from public.matches) + (select count(*)::int from public.clubs where kind = 'CLUB'), 0, 'a coach of another club sees nothing of club X');
+
+-- invitation links (SYS-SHARE-37)
+create temp table t_inv (token text);
+grant all on t_inv to anon, authenticated;
+do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000002'); end $$;
+insert into t_inv select public.create_invitation((select id from t_club where name = 'X'), 'COACH');
+select throws_ok($$select public.create_invitation((select id from t_club where name = 'X'), 'ADMIN')$$, 'P0001', 'INVALID_REQUEST',
+  'an invitation cannot give the admin role');
+do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000003'); end $$;
+select throws_ok($$select public.create_invitation((select id from t_club where name = 'X'), 'COACH')$$, 'P0001', 'NOT_FOUND',
+  'a scorer cannot invite');
+do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000005'); end $$;
+select lives_ok($$select public.accept_invitation((select token from t_inv))$$, 'an outsider joins by the link');
+select is((select count(*)::int from public.club_members where club_id = (select id from t_club where name = 'X')
+  and user_id = '00000000-aaaa-0000-0000-000000000005' and role = 'COACH'), 1, 'with the role of the invitation');
+do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000006'); end $$;
+select throws_ok($$select public.accept_invitation((select token from t_inv))$$, 'P0001', 'NOT_FOUND', 'an invitation is single use');
+
+select * from finish();
+rollback;

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VolleyLive – spike A1 : latence et reprise hors ligne</title>
+    <!-- Outil de développement, jamais livré avec l'application : ouvrir ce fichier dans le navigateur (file://).
+         Mesures de SYS-SHARE §6.3 : capture → spectateur ≤ 3 s ; reprise après 2 min hors ligne (≈20 événements)
+         sans perte, sans doublon, dans l'ordre. L'URL et la clé publique du projet sont saisies dans la page et gardées
+         dans la session du navigateur seulement. Jamais la clé « service role », jamais le mot de passe de la base. -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+      body {
+        font: 14px/1.4 system-ui, sans-serif;
+        margin: 16px;
+        background: #0b1727;
+        color: #e8f1fb;
+      }
+      h1 {
+        font-size: 20px;
+      }
+      h2 {
+        font-size: 15px;
+        margin: 18px 0 6px;
+        color: #7fd6ff;
+      }
+      fieldset {
+        border: 1px solid #2c4a6b;
+        border-radius: 8px;
+        margin: 10px 0;
+      }
+      input,
+      button {
+        font: inherit;
+        padding: 6px 10px;
+        margin: 2px;
+        border-radius: 6px;
+        border: 1px solid #2c4a6b;
+        background: #12304f;
+        color: #fff;
+      }
+      button {
+        cursor: pointer;
+        background: #1d6fa5;
+      }
+      button:disabled {
+        opacity: 0.4;
+      }
+      input[type='password'],
+      input[type='email'],
+      input[type='text'] {
+        width: 22em;
+      }
+      table {
+        border-collapse: collapse;
+        margin-top: 6px;
+      }
+      td,
+      th {
+        border: 1px solid #2c4a6b;
+        padding: 4px 10px;
+        text-align: right;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      #log {
+        white-space: pre-wrap;
+        background: #06101c;
+        padding: 8px;
+        border-radius: 8px;
+        height: 240px;
+        overflow: auto;
+        font: 12px/1.35 ui-monospace, monospace;
+      }
+      .ok {
+        color: #4be3a0;
+      }
+      .ko {
+        color: #ff7d7d;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Spike A1 : latence et reprise hors ligne</h1>
+
+    <fieldset>
+      <legend>1. Projet et compte de test</legend>
+      <div>
+        <input id="url" type="text" placeholder="https://xxxx.supabase.co" />
+        <input id="key" type="text" placeholder="clé publique (publishable / anon)" />
+      </div>
+      <div>
+        <input id="email" type="email" placeholder="email de test" />
+        <input id="pwd" type="password" placeholder="mot de passe de test" />
+        <button id="signup">Créer le compte</button>
+        <button id="signin">Se connecter</button>
+        <span id="who"></span>
+      </div>
+      <small
+        >Sur le projet de test : Authentication → Providers → Email → désactiver « Confirm email », sinon le compte ne peut
+        pas se connecter tout de suite.</small
+      >
+    </fieldset>
+
+    <fieldset>
+      <legend>2. Match, lien, spectateurs</legend>
+      <button id="mkmatch" disabled>Créer un match de test</button>
+      <button id="mklink" disabled>Créer le lien spectateur</button>
+      <button id="watch" disabled>Démarrer les deux spectateurs</button>
+      <div>
+        <span id="state"></span>
+      </div>
+      <small
+        >Spectateur « coach » : événements poussés par Postgres changes (session connectée). Spectateur « lien » : sans
+        session, lit <code>shared_match()</code> toutes les secondes.</small
+      >
+    </fieldset>
+
+    <fieldset>
+      <legend>3. Mesures</legend>
+      <div>
+        <button id="live" disabled>Test en direct : 30 événements, un toutes les 2 s</button>
+        <button id="offline" disabled>Test hors ligne : 20 événements retenus, puis envoyés d'un coup</button>
+        <label>durée hors ligne (s) <input id="offsecs" type="text" value="120" style="width: 4em" /></label>
+      </div>
+      <table id="stats">
+        <tr>
+          <th>Délai capture → spectateur</th>
+          <th>reçus</th>
+          <th>min</th>
+          <th>médiane</th>
+          <th>p95</th>
+          <th>max</th>
+        </tr>
+      </table>
+      <div id="verdict"></div>
+    </fieldset>
+
+    <h2>Journal</h2>
+    <div id="log"></div>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const log = (msg, cls) => {
+        const d = document.createElement('div');
+        if (cls) d.className = cls;
+        d.textContent = new Date().toISOString().slice(11, 23) + '  ' + msg;
+        $('log').appendChild(d);
+        $('log').scrollTop = $('log').scrollHeight;
+      };
+      ['url', 'key', 'email'].forEach((k) => {
+        $(k).value = sessionStorage.getItem('spike.' + k) || '';
+        $(k).addEventListener('input', () => sessionStorage.setItem('spike.' + k, $(k).value));
+      });
+
+      let producer = null; // session connectée (coach / propriétaire)
+      let anon = null; // client sans session (spectateur avec lien)
+      let channel = null;
+      let state = { matchId: null, clubId: null, token: null, clientId: 'spike-' + Math.random().toString(36).slice(2, 8), seq: 0 };
+      const seen = { coach: new Map(), link: new Map() }; // event_id -> {at, sentAt, n, serverSequence}
+      let pollTimer = null;
+      let lastSeqLink = 0;
+
+      const uuid = () => crypto.randomUUID();
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+      const pct = (a, p) => (a.length ? a[Math.min(a.length - 1, Math.ceil((p / 100) * a.length) - 1)] : NaN);
+      const fmt = (x) => (Number.isFinite(x) ? Math.round(x) + ' ms' : '–');
+
+      function clients() {
+        const url = $('url').value.trim(),
+          key = $('key').value.trim();
+        if (!url || !key) throw new Error('URL et clé publique requises');
+        producer = supabase.createClient(url, key);
+        anon = supabase.createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, storageKey: 'spike-anon' } });
+      }
+      async function auth(kind) {
+        try {
+          clients();
+          const creds = { email: $('email').value.trim(), password: $('pwd').value };
+          const r = kind === 'up' ? await producer.auth.signUp(creds) : await producer.auth.signInWithPassword(creds);
+          if (r.error) throw r.error;
+          const { data } = await producer.auth.getSession();
+          if (!data.session) throw new Error('pas de session : « Confirm email » est-il bien désactivé ?');
+          $('who').textContent = ' connecté : ' + data.session.user.email;
+          ['mkmatch'].forEach((id) => ($(id).disabled = false));
+          log('connecté en tant que ' + data.session.user.email, 'ok');
+        } catch (e) {
+          log('connexion : ' + (e.message || e), 'ko');
+        }
+      }
+      $('signup').onclick = () => auth('up');
+      $('signin').onclick = () => auth('in');
+
+      $('mkmatch').onclick = async () => {
+        const club = await producer.from('clubs').select('id,kind').limit(1).single();
+        if (club.error) return log('clubs : ' + club.error.message, 'ko');
+        state.clubId = club.data.id;
+        state.matchId = uuid();
+        state.seq = 0;
+        const r = await producer.rpc('create_match', { p_id: state.matchId, p_club: state.clubId, p_title: 'Spike ' + new Date().toISOString() });
+        if (r.error) return log('create_match : ' + r.error.message, 'ko');
+        log('match créé ' + state.matchId, 'ok');
+        $('mklink').disabled = false;
+        $('state').textContent = 'match ' + state.matchId.slice(0, 8);
+      };
+      $('mklink').onclick = async () => {
+        const r = await producer.rpc('create_share_link', { p_match_id: state.matchId });
+        if (r.error) return log('create_share_link : ' + r.error.message, 'ko');
+        state.token = r.data;
+        log('lien créé (' + state.token.slice(0, 8) + '…)', 'ok');
+        $('watch').disabled = false;
+      };
+
+      function startWatchers() {
+        seen.coach.clear();
+        seen.link.clear();
+        lastSeqLink = 0;
+        if (channel) producer.removeChannel(channel);
+        channel = producer
+          .channel('spike-' + state.matchId)
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'match_events', filter: 'match_id=eq.' + state.matchId }, (p) => {
+            const r = p.new;
+            if (!seen.coach.has(r.event_id)) seen.coach.set(r.event_id, { at: Date.now(), sentAt: r.payload.sentAt, n: r.payload.n, serverSequence: r.server_sequence });
+          })
+          .subscribe((status) => log('canal coach : ' + status, status === 'SUBSCRIBED' ? 'ok' : ''));
+        clearInterval(pollTimer);
+        pollTimer = setInterval(async () => {
+          const r = await anon.rpc('shared_match', { p_token: state.token, p_after: lastSeqLink });
+          if (r.error) return log('lien : ' + r.error.message, 'ko');
+          (r.data.events || []).forEach((e) => {
+            lastSeqLink = Math.max(lastSeqLink, e.server_sequence);
+            if (!seen.link.has(e.event_id)) seen.link.set(e.event_id, { at: Date.now(), sentAt: e.payload.sentAt, n: e.payload.n, serverSequence: e.server_sequence });
+          });
+        }, 1000);
+        ['live', 'offline'].forEach((id) => ($(id).disabled = false));
+        log('spectateurs démarrés', 'ok');
+      }
+      $('watch').onclick = startWatchers;
+
+      function makeEvent() {
+        state.seq += 1;
+        const id = uuid();
+        return { eventId: id, eventType: 'ACTION_RECORDED', schemaVersion: '3.0.0', correlationId: 'c-' + id, provenance: 'LIVE_CAPTURE', clientSequence: state.seq, payload: { sentAt: Date.now(), n: state.seq } };
+      }
+      async function push(events) {
+        const t0 = performance.now();
+        const r = await producer.rpc('ingest_events', { p_match_id: state.matchId, p_client_id: state.clientId, p_events: events });
+        const ms = performance.now() - t0;
+        if (r.error) throw new Error(r.error.message + (r.error.details ? ' (' + r.error.details + ')' : ''));
+        return { ack: r.data, ms };
+      }
+      function report(label, map, sentFrom) {
+        const d = [...map.values()].filter((v) => v.n >= sentFrom).map((v) => v.at - v.sentAt).sort((a, b) => a - b);
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + label + '</td><td>' + d.length + '</td><td>' + fmt(d[0]) + '</td><td>' + fmt(pct(d, 50)) + '</td><td>' + fmt(pct(d, 95)) + '</td><td>' + fmt(d[d.length - 1]) + '</td>';
+        $('stats').appendChild(tr);
+        return d;
+      }
+      async function waitFor(count, from, ms) {
+        const end = Date.now() + ms;
+        const got = (m) => [...m.values()].filter((v) => v.n >= from).length;
+        while (Date.now() < end && (got(seen.coach) < count || got(seen.link) < count)) await sleep(250);
+      }
+
+      $('live').onclick = async () => {
+        try {
+          $('verdict').textContent = '';
+          const from = state.seq + 1,
+            N = 30;
+          log('test en direct : ' + N + ' événements');
+          const acks = [];
+          for (let i = 0; i < N; i++) {
+            const r = await push([makeEvent()]);
+            acks.push(r.ms);
+            await sleep(2000);
+          }
+          await waitFor(N, from, 8000);
+          acks.sort((a, b) => a - b);
+          const c = report('en direct, coach (Postgres changes)', seen.coach, from);
+          const l = report('en direct, lien (lecture chaque seconde)', seen.link, from);
+          log('aller-retour d\'envoi (ACK) : médiane ' + fmt(pct(acks, 50)) + ', p95 ' + fmt(pct(acks, 95)));
+          const okC = c.length === N && pct(c, 95) <= 3000,
+            okL = l.length === N && pct(l, 95) <= 3000;
+          $('verdict').innerHTML = '<span class="' + (okC ? 'ok' : 'ko') + '">coach : ' + (okC ? 'OK' : 'à revoir') + '</span> · <span class="' + (okL ? 'ok' : 'ko') + '">lien : ' + (okL ? 'OK' : 'à revoir') + '</span> (cible : p95 ≤ 3 s, aucun événement perdu)';
+        } catch (e) {
+          log('test en direct : ' + e.message, 'ko');
+        }
+      };
+
+      $('offline').onclick = async () => {
+        try {
+          const secs = Math.max(1, +$('offsecs').value || 120),
+            N = 20;
+          const from = state.seq + 1;
+          log('HORS LIGNE simulé pendant ' + secs + ' s : ' + N + ' événements retenus sur l\'appareil');
+          const queue = [];
+          for (let i = 0; i < N; i++) {
+            queue.push(makeEvent());
+            await sleep((secs * 1000) / N);
+          }
+          log('retour du réseau : envoi des ' + N + ' événements d\'un coup');
+          const t0 = Date.now();
+          const r = await push(queue);
+          log('ACK reçu en ' + fmt(r.ms) + ' ; accepté jusqu\'à la séquence ' + r.ack.acceptedUpTo, 'ok');
+          await waitFor(N, from, 10000);
+          const rr = (m) => [...m.values()].filter((v) => v.n >= from).sort((a, b) => a.serverSequence - b.serverSequence);
+          const checkOrder = (arr) => arr.every((v, i) => i === 0 || (v.n > arr[i - 1].n && v.serverSequence > arr[i - 1].serverSequence));
+          const coach = rr(seen.coach),
+            link = rr(seen.link);
+          const lag = (arr) => (arr.length ? Math.max(...arr.map((v) => v.at - t0)) : NaN);
+          log('reçus après la reconnexion : coach ' + coach.length + '/' + N + ' en ' + fmt(lag(coach)) + ', lien ' + link.length + '/' + N + ' en ' + fmt(lag(link)));
+          const replay = await push(queue); // renvoi du même lot : aucun doublon attendu
+          const allReplay = replay.ack.acks.every((a) => a.idempotentReplay === true);
+          await sleep(3000);
+          const after = (m) => [...m.values()].filter((v) => v.n >= from).length;
+          const okC = coach.length === N && checkOrder(coach) && after(seen.coach) === N,
+            okL = link.length === N && checkOrder(link) && after(seen.link) === N;
+          log('renvoi du même lot : ' + (allReplay ? 'tous les accusés sont « rejoués »' : 'ATTENTION : certains événements ont été réécrits'), allReplay ? 'ok' : 'ko');
+          $('verdict').innerHTML =
+            '<span class="' + (okC ? 'ok' : 'ko') + '">coach : ' + (okC ? 'complet, dans l\'ordre, sans doublon' : 'à revoir') + '</span> · <span class="' + (okL ? 'ok' : 'ko') + '">lien : ' + (okL ? 'complet, dans l\'ordre, sans doublon' : 'à revoir') + '</span> · <span class="' + (allReplay ? 'ok' : 'ko') + '">idempotence : ' + (allReplay ? 'OK' : 'à revoir') + '</span>';
+        } catch (e) {
+          log('test hors ligne : ' + e.message, 'ko');
+        }
+      };
+    </script>
+  </body>
+</html>

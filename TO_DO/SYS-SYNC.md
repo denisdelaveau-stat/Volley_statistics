@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `SYS-SYNC` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 1.4.3 |
+| Version | 2.0 |
 | Applies to | Target architecture after VolleyLive v1.28.0; reference document schema `volley-live` 2.1.0 |
-| Last review | 2026-11-30 |
+| Last review | 2026-12-11 |
 | Source of truth | None yet. The application as built is described by SYS-ARCH, SYS-DATA and SYS-JSON. |
-| Related specs | Current: SYS-ARCH, SYS-DATA, SYS-JSON, SYS-SEC, SYS-PWA, SYS-QA, DOM-MATCH, DOM-LINEUP, DOM-ROTATION, DOM-LIBERO, DOM-SUBS, DOM-STATS, UI-CAPTURE, UI-HUB, UI-LIBRARY, UI-REPORTS, UI-COACH, UI-SPECTATOR. Drafts: SYS-SHARE, SYS-SUMMARY, UI-REPORTS-SEASON, UI-REPORTS-GENERATION-NEXT |
+| Related specs | Current: SYS-ARCH, SYS-DATA, SYS-JSON, SYS-SEC, SYS-PWA, SYS-QA, DOM-MATCH, DOM-LINEUP, DOM-ROTATION, DOM-LIBERO, DOM-SUBS, DOM-STATS, UI-CAPTURE, UI-HUB, UI-LIBRARY, UI-REPORTS, UI-COACH, UI-SPECTATOR. Drafts: SYS-SERVER (server side), SYS-SHARE (accounts, sharing), SYS-SUMMARY (summary format), SYS-PROVIDER (DataVolley / Hudl, after the MVP), UI-REPORTS-SEASON, UI-REPORTS-GENERATION-NEXT |
 
 **Target:** Mobile-first web/PWA application for tablets and phones  
 **Normative language:** English; technical identifiers and enumeration values are in English. Interface texts follow SYS-I18N (French by default).
@@ -17,7 +17,16 @@ This document describes a target architecture. Where it differs from the applica
 current requirement changes; Appendix G lists the review findings and what is still open. A behaviour already
 specified in `docs/specs/` is referenced, not redefined.
 
-The working spec keeps its section numbers, cited as §S*n* and grouped under the ten template sections.
+Since version 2.0 (`SYS-CONSOLIDATION`, 2026-12-11) this spec holds the core only: the canonical model, the local-first
+client, the synchronization protocol and the delivery plan. The server and the providers have their own specs. The
+section numbers of the working spec are kept, cited as §S*n*; a citation of a moved section is found as follows:
+
+| Sections | Now in |
+|---|---|
+| §S7.1 to §S7.4, §S8, §S13 (API), §S14, §S15 to §S17 | `SYS-SERVER` |
+| §S5.3 (DVW import), §S5.4 (live provider), §S7.5, §S12.7, provider endpoints of §S13.1, Appendix E | `SYS-PROVIDER` |
+| §S9 (summary fields), §S10 (season) | `SYS-SUMMARY`, `UI-REPORTS-SEASON` |
+| Accounts, share links, retention, consumer states | `SYS-SHARE` |
 
 ## 1. Purpose
 
@@ -25,15 +34,12 @@ This specification defines the components, data contracts, and mechanisms requir
 
 1. data producers;
 2. local storage and offline operation;
-3. the VolleyLive Data Server;
-4. the event engine and match engine;
-5. the statistics engine;
-6. `Match Summary JSON`;
-7. season consolidation;
-8. live and post-match consumers;
-9. synchronization, acknowledgements, retries, snapshots, and conflict resolution.
+3. the events and their envelope, the match engine rules and the corrections;
+4. synchronization, acknowledgements, retries, snapshots, and conflict resolution;
+5. the delivery plan (§S20).
 
-It is the reference contract between front end, back end, imports, live views, statistics, and reports.
+It is the reference contract between the capture, the server (`SYS-SERVER`), the consumers and the providers
+(`SYS-PROVIDER`).
 
 #### S1.1 Normative vocabulary
 
@@ -66,12 +72,13 @@ It is the reference contract between front end, back end, imports, live views, s
 
 ## 2. Scope
 
-- In scope: data producers (manual capture, DVW import, live provider feeds), local-first client and offline mode,
-  the VolleyLive Data Server, event and match engines, statistics engine, Match Summary JSON contract (§S9, format in
-  SYS-SUMMARY), season consolidation (§S10, report in UI-REPORTS-SEASON), consumers, synchronization protocol, HTTP
-  API, persistence, security, observability, performance, validation, testing, implementation strategy, migrations.
-- Out of scope: accounts, share links and the live sharing product rules (SYS-SHARE); the screens of the consumers
-  (UI-* specs). A behaviour already specified in `docs/specs/` is referenced, not redefined.
+- In scope: the canonical domain model and event envelope, manual capture as a producer, local-first client and
+  offline mode, the synchronization protocol (open, send, ACK, batch, retry, ordering, conflicts), business
+  invariants, compatibility and migrations, testing, delivery plan.
+- Out of scope: the server, its API, security and statistics (SYS-SERVER); accounts, share links, retention and the
+  states shown to the user (SYS-SHARE); the summary format (SYS-SUMMARY); DVW import and live provider feeds
+  (SYS-PROVIDER); the screens of the consumers (UI-* specs). A behaviour already specified in `docs/specs/` is
+  referenced, not redefined.
 
 ## 3. Definitions
 
@@ -86,7 +93,7 @@ System acceptance criteria (§S24) and mandatory principles (§S2.1):
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `SYS-SYNC-01` | A club can operate fully in manual mode without video tools or a data provider. | §S24 |
-| `SYS-SYNC-02` | An equipped club can feed the same canonical match from DataVolley/Hudl. | §S24 |
+| `SYS-SYNC-02` | Moved to `SYS-PROVIDER-01`. | Consolidation 2026-12-11 |
 | `SYS-SYNC-03` | Both modes feed the same Coach View, Spectator View, reports, and analytics. | §S24 |
 | `SYS-SYNC-04` | An action is visible locally without network and survives application restart. | §S24 |
 | `SYS-SYNC-05` | Reconnection synchronizes pending data without duplication. | §S24 |
@@ -97,18 +104,18 @@ System acceptance criteria (§S24) and mandatory principles (§S2.1):
 | `SYS-SYNC-10` | Correction preserves the original event. | §S24 |
 | `SYS-SYNC-11` | Replay reproduces score, rotation, and statistics. | §S24 |
 | `SYS-SYNC-12` | Match Summary carries source revision; season consolidation replaces older revisions. | §S24 |
-| `SYS-SYNC-13` | DVW imports preserve provenance, source symbols, and quality warnings. | §S24 |
-| `SYS-SYNC-14` | Exact or semantically equivalent DVW reimport is idempotent. | §S24 |
-| `SYS-SYNC-15` | Offline DVW import converges to one server match. | §S24 |
+| `SYS-SYNC-13` | Moved to `SYS-PROVIDER-02`. | Consolidation 2026-12-11 |
+| `SYS-SYNC-14` | Moved to `SYS-PROVIDER-03`. | Consolidation 2026-12-11 |
+| `SYS-SYNC-15` | Moved to `SYS-PROVIDER-04`. | Consolidation 2026-12-11 |
 | `SYS-SYNC-16` | Without network or account, every device-side feature of §S6.4 works, and the pending events are sent once the network returns. | §S24 |
-| `SYS-SYNC-17` | Provider live input is persisted, converted, and published without exposing provider schema to views. | §S24 |
-| `SYS-SYNC-18` | Provider retry, duplicates, out-of-order events, and gaps create no extra point. | §S24 |
-| `SYS-SYNC-19` | Divergent provider snapshots trigger audited reconciliation. | §S24 |
-| `SYS-SYNC-20` | Feed freshness is shown according to Coach/Spectator policy. | §S24 |
-| `SYS-SYNC-21` | Provider outage preserves last canonical state without invented data. | §S24 |
-| `SYS-SYNC-22` | Authority mode prevents dual structural capture; takeover is explicit. | §S24 |
-| `SYS-SYNC-23` | Access controls prevent unauthorized read/write. | §S24 |
-| `SYS-SYNC-24` | Observability diagnoses blocked synchronization. | §S24 |
+| `SYS-SYNC-17` | Moved to `SYS-PROVIDER-05`. | Consolidation 2026-12-11 |
+| `SYS-SYNC-18` | Moved to `SYS-PROVIDER-06`. | Consolidation 2026-12-11 |
+| `SYS-SYNC-19` | Moved to `SYS-PROVIDER-07`. | Consolidation 2026-12-11 |
+| `SYS-SYNC-20` | Moved to `SYS-PROVIDER-08`. | Consolidation 2026-12-11 |
+| `SYS-SYNC-21` | Moved to `SYS-PROVIDER-09`. | Consolidation 2026-12-11 |
+| `SYS-SYNC-22` | Moved to `SYS-PROVIDER-10`. | Consolidation 2026-12-11 |
+| `SYS-SYNC-23` | Moved to `SYS-SERVER-01`. | Consolidation 2026-12-11 |
+| `SYS-SYNC-24` | Moved to `SYS-SERVER-02`. | Consolidation 2026-12-11 |
 | `SYS-SYNC-25` | Reference, offline, concurrency, provider, security, and migration tests pass. | §S24 |
 | `SYS-SYNC-26` | Domain event sourcing: match actions and changes are stored as immutable events. | §S2.1 |
 | `SYS-SYNC-27` | Local first: input is committed in one local transaction before synchronization. | §S2.1 |
@@ -145,8 +152,8 @@ Behavior is normative; technologies may be replaced if all contracts and guarant
 | Area | Recommended profile |
 |---|---|
 | Client | PWA with service worker and IndexedDB. TypeScript with a build step (decision 19); the current client is classic JavaScript with no build step (SYS-ARCH-01) |
-| Synchronous API | HTTPS REST/JSON |
-| Real time | WebSocket; SSE is acceptable for read-only consumers |
+| Synchronous API | HTTPS REST/JSON, or database functions of the managed backend (`SYS-SERVER`) |
+| Real time | MVP: the realtime channel of the managed backend (decision 4, `SYS-SERVER` §6.2) |
 | Transactional database | PostgreSQL |
 | Live cache/projections | Optional Redis |
 | Asynchronous processing | Durable queue or transactional outbox |
@@ -177,7 +184,7 @@ These do not block the baseline but require Architecture Decision Records:
 1. Exact editor-lease duration and policy (MVP: one writer per match, no device takeover, `SYS-SHARE` D1).
 2. Maximum events per batch.
 3. Audit-log retention duration.
-4. Self-hosted WebSocket versus managed realtime service (proposed: the managed Postgres-based backend and its realtime channel, SSE as fallback, `SYS-SHARE` D2, D8; to confirm in its P1 spike).
+4. Self-hosted WebSocket versus managed realtime service — **decided 2026-12-11**: the managed Postgres backend (Supabase, project `volleylive-dev`, EU) and its realtime channel, SSE as fallback (`SYS-SHARE` D2, D8). There is no self-hosted server in the MVP: idempotency, ordering and ACK (§S12) are Postgres constraints and functions, or Edge Functions, behind the API of §S13. The P1 spike confirms latency and cost.
 5. Snapshot frequency.
 6. Exact behavior when one match is modified on two offline devices (excluded in the MVP by D1).
 7. Data allowed in Spectator View.
@@ -195,6 +202,12 @@ These do not block the baseline but require Architecture Decision Records:
 18. Undo — **decided 2026-11-28**: the deletion of the last event (UI-CAPTURE-12, SYS-DATA-05) becomes `EVENT_VOIDED`, before synchronization too.
 19. Client language and build — **decided 2026-11-28**: TypeScript with a build step and the layout of §S21, as recommended in §S2.2. SYS-ARCH-01 changes when this is implemented.
 20. Storage — **decided 2026-11-28**: the localStorage keys of SYS-DATA move to IndexedDB; the matches already stored are migrated once, without loss, and the old keys are kept read-only until the migration has been verified.
+21. Sequence numbers — **decided 2026-12-11**: the server assigns `serverSequence` (`SYS-SYNC-07`, `-35`); the producer numbering of `SYS-SHARE` (D4) is the `clientSequence`, kept for ordering and gap detection on the producer side. Consumers apply contiguous `serverSequence` only (§S12.5).
+22. Roles — **decided 2026-12-11**: the MVP uses the roles of `SYS-SHARE` §6.4: anonymous (share link) = `VIEWER_PUBLIC`; a spectator has no account (the share link is `VIEWER_PUBLIC`); club `SCORER` = `SCORER`; club `COACH` = `COACH` + `MATCH_ADMIN` (without deletion); club `ADMIN` = `TENANT_ADMIN` + `MATCH_ADMIN`. The other roles of §S15 belong to the provider subsystem and are not offered in the MVP.
+23. Multi-club — **decided 2026-12-11**: every match, event, team and player carries a `clubId`; a lone user works in a personal club; a user can belong to several clubs; two clubs playing each other keep separate matches; a privacy review with a rule for minors comes before real data; backups and a quota per club come before the first real club (`SYS-SHARE-23` to `-27`).
+24. Delivery — **decided 2026-12-11**: three deliverable slices A (my matches online, individual profile), B (clubs and roles), C (providers and season), `TO_DO/SYS-SLICES.md`; the migrations are `supabase/migrations/001_core.sql` (A) and `002_clubs_and_roles.sql` (B).
+25. Synchronization engine — **decided 2026-12-11**: the producer's outbox is our own (single writer, append-only events); no third-party synchronization engine.
+26. TypeScript and build step — **timing decided 2026-12-11** (by default, no preference expressed): after slice B; decision 19 stands.
 
 No decision may weaken idempotency, the canonical journal, or source/derived separation.
 
@@ -229,6 +242,7 @@ All identifiers are stable opaque strings. UUID v7 is recommended for newly crea
 | Identifier | Use |
 |---|---|
 | `matchId` | Match |
+| `clubId` | Club that owns the match, its teams and players (`SYS-SHARE-23`) |
 | `teamId` | Team |
 | `playerId` | Player reference |
 | `setId` | Set |
@@ -399,86 +413,15 @@ For a provider match, `mode` is `PROVIDER_LIVE`, authority is normally `EXTERNAL
 
 ### S9 Match Summary JSON
 
-The `Match Summary JSON` is the stable contract between the statistics engine, HTML/PDF reports, season consolidation, and Coach Intelligence. It does not replace the complete match document.
-
-Its format is specified by SYS-SUMMARY (summary schema 1.x, `documentType: "match-summary"`), which also feeds UI-REPORTS-SEASON. This document does not redefine its blocks. It needs five additive fields, proposed for summary schema 1.3.0 (a minor version: 1.2.x readers ignore them):
-
-| Field | Content |
-|---|---|
-| `source.matchId` | Canonical match identifier |
-| `source.sourceRevision` | Match revision the summary was computed from |
-| `calculationVersion` | Version of the statistics engine (§S8.3) |
-| `acquisition` | `mode`, `provider` (or `null`), `granularity` (§S4.8, §S5.4.7) |
-| `coverage` | Per metric: available, partial or `INSUFFICIENT_DATA`, with the reason |
-
-```json
-{
-  "schemaVersion": "1.3.0",
-  "documentType": "match-summary",
-  "generatedAt": "2026-11-27T16:00:00.000Z",
-  "source": {
-    "fileName": null,
-    "sha256": "sha256:...",
-    "format": "volley-live",
-    "schemaVersion": "2.1.0",
-    "eventCount": 412,
-    "rallyCount": 47,
-    "matchId": "match-uuid",
-    "sourceRevision": 420
-  },
-  "calculationVersion": "stats-1.0.0",
-  "acquisition": {
-    "mode": "PROVIDER_LIVE",
-    "provider": "HUDL_VOLLEYMETRICS",
-    "granularity": "FULL_SCOUT"
-  },
-  "coverage": {},
-  "season": {},
-  "match": {},
-  "result": {},
-  "team": {},
-  "bySet": [],
-  "rotations": [],
-  "players": [],
-  "keyMoments": {},
-  "calculationRules": {},
-  "integrity": {}
-}
-```
-
-Limitations and data-quality warnings go in `integrity.limitations`, as in summary schema 1.2.
-
-Generation is idempotent per `(source.matchId, source.sourceRevision, calculationVersion)`. Reports consume the summary and implement no duplicate formulas. Metric coverage is explicit; unavailable metrics remain `null`. Older summaries may be retained for audit, but exactly one is current.
+The format, and the additive fields for summary schema 1.3.0 (`source.matchId`, `source.sourceRevision`, `calculationVersion`, `acquisition`, `coverage`), are in `SYS-SUMMARY` (§F4a). Generation is idempotent per `(source.matchId, source.sourceRevision, calculationVersion)`; reports consume the summary and implement no duplicate formula.
 
 ### S10 Season consolidation
 
-Input consists only of compatible finalized `Match Summary JSON` documents, unless a view is explicitly live/provisional. Consolidation key is season + team + competition/filter dimension + calculation version.
-
-Rules:
-
-- Sum numerators and denominators before recalculating rates; never average match percentages directly.
-- Preserve match count and attempt count behind each KPI.
-- Deduplicate by `matchId`; replace the prior contribution when a new revision arrives.
-- Separate incompatible calculation versions or migrate/recalculate.
-- Exclude matches without required metric coverage from that metric denominator, while publishing included/excluded counts.
-- Never treat observed zero and unavailable data as equivalent.
-
-Outputs include team/player trends, role comparison, rotation efficiency, side-out/break-point by match/period, participation workload by rallies played, and data-quality/insufficient-sample alerts.
+The rules (sum numerators and denominators, deduplicate by `matchId`, separate calculation versions, never confuse zero and unavailable) are those of `UI-REPORTS-SEASON`, which reads summary schema 1.x.
 
 ### S14 Persistence and consistency
 
-Event acceptance atomically inserts the event, increments match revision, reserves `serverSequence`, writes server outbox, and records minimum audit data.
-
-Consistency levels:
-
-- **Write/ACK:** strong consistency.
-- **Critical live state:** synchronous or within the defined latency target.
-- **Live statistics:** short eventual consistency.
-- **Summary/season:** eventual consistency with visible `sourceRevision`.
-
-Every projection can rebuild from `serverSequence = 1`. Build into a new projection version and atomically switch after validation.
-
-Backups are encrypted; retention is configurable; restoration is tested periodically; every match supports portable export; audit events are not physically removed before retention expiry.
+Moved to `SYS-SERVER` §S14.
 
 ## 7. Interface
 
@@ -640,380 +583,9 @@ Physical signal → versioned mapping profile → VolleyLive command → validat
 
 Requirements: a second press of the same button within 40 ms is ignored (UI-CAPTURE-21 (gamepad, as built), which governs the mapping, timings and haptics); no release event after a handled press; ambiguous mappings disabled; visual feedback; the same idempotency as touch input; touch continuation of a gamepad-started selection.
 
-#### S5.3 DVW import — DataVolley and Hudl VolleyMetrics interoperability
+### S5.3 and S5.4 DVW import and live provider feeds
 
-##### S5.3.1 Positioning and compatibility
-
-DVW is an external interoperability input format for DataVolley-scouted or Hudl VolleyMetrics-provided matches. It MUST NOT become the internal domain model, canonical event log, live API format, client synchronization format, or a direct data source for views/statistics.
-
-```text
-Untrusted DVW file
-  → sniffing and decoding
-  → structural parsing
-  → DVW intermediate model
-  → validation and reconstruction
-  → VolleyLive normalization
-  → canonical entities and events
-  → projections/statistics
-```
-
-Supported input includes `.dvw` and DVW-detected `.txt`, `FILEFORMAT: 2.0`, `CRLF` and `LF`, UTF-8 with or without BOM, Windows-1252, and explicit ISO-8859-1 fallback with a quality warning. Detection MUST inspect content signatures such as `[3DATAVOLLEYSCOUT]`; extension alone is insufficient. Unknown variants require a new `DvwMappingProfile`, never silent permissive parsing.
-
-Recognized minimum sections are `[3DATAVOLLEYSCOUT]`, `[3MATCH]`, `[3TEAMS]`, `[3SET]` for a started match, applicable `[3PLAYERS-H]`/`[3PLAYERS-V]`, and `[3SCOUT]`. Unknown optional sections do not fail the import; their name, line range, and hash are recorded.
-
-##### S5.3.2 Components
-
-| Component | Responsibility |
-|---|---|
-| `DvwFileSniffer` | Detect signature, version, size, encoding, and line endings |
-| `DvwDecoder` | Convert bytes to Unicode without changing archived source |
-| `DvwSectionReader` | Split sections and retain line numbers |
-| `DvwParser` | Build the intermediate model without VolleyLive logic |
-| `DvwProfileRegistry` | Select rules by version/generator/provenance |
-| `DvwScoutCodeDecoder` | Decode team, player, skill, evaluation, combinations, zones |
-| `DvwRallyReconstructor` | Group actions, scores, and points into rallies |
-| `DvwLineupReconstructor` | Rebuild rotations, lineups, substitutions, and libero usage |
-| `DvwValidator` | Produce errors, warnings, and coverage metrics |
-| `DvwToVolleyLiveMapper` | Convert intermediate data to canonical commands/events |
-| `DvwImportCoordinator` | Orchestrate preview, commit, resume, cancellation, sync |
-| `DvwImportRepository` | Store jobs, manifests, reports, and checkpoints |
-| `DvwImportWorker` | Parse and validate off the UI thread or server-side |
-
-The parser MUST NOT depend on the statistics engine or visual components.
-
-##### S5.3.3 Import lifecycle and job
-
-```mermaid
-flowchart LR
-    F[DataVolley or Hudl DVW] --> S[Sniff + SHA-256]
-    S --> D[Unicode decoding]
-    D --> P[Section parsing]
-    P --> I[DVW intermediate model]
-    I --> R[Rally and lineup reconstruction]
-    R --> V[Structural and business validation]
-    V --> X[Preview + quality report]
-    X -->|Commit| M[VolleyLive mapping]
-    M --> T[Import transaction]
-    T --> E[Canonical Event Store]
-    T --> A[Provenance manifest]
-    E --> Q[Projections + statistics]
-```
-
-```text
-SELECTED → HASHING → DECODING → PARSING → VALIDATING → PREVIEW_READY
-PREVIEW_READY → COMMITTING → COMMITTED → PROJECTING → COMPLETED
-Any active state → FAILED | CANCELLED
-COMMITTED/COMPLETED → DUPLICATE_DETECTED when an equivalent reimport is requested
-```
-
-Commit is allowed only after a successful preview. Non-blocking warnings must be presented before confirmation.
-
-```json
-{
-  "importId": "imp-uuid",
-  "kind": "DVW",
-  "state": "PREVIEW_READY",
-  "source": {
-    "fileName": "MIL76.dvw",
-    "fileSize": 81720,
-    "rawSha256": "sha256:...",
-    "semanticSha256": "sha256:...",
-    "encoding": "windows-1252",
-    "lineEnding": "CRLF",
-    "fileFormat": "2.0",
-    "generatorProgram": "Data Volley Professional",
-    "provider": "DATAVOLLEY",
-    "selectedOurSourceSide": "HOME"
-  },
-  "mappingProfile": {"id": "dvw-2.0-default", "version": "1.0.0"},
-  "preview": {"teamCount": 2, "playerCount": 25, "setCount": 4, "rallyCount": 170, "eventCount": 936},
-  "quality": {"status": "WARNING", "errors": [], "warnings": [], "unknownSections": [], "unmappedCodes": []}
-}
-```
-
-`provider` is `DATAVOLLEY`, `HUDL_VOLLEYMETRICS`, `UNKNOWN_DVW`, or a registered future value. Hudl provenance MUST NOT be inferred from file name alone.
-
-##### S5.3.4 Mapping, validation, and idempotency
-
-- Map home/visiting to `teams[].sourceSide` (`HOME` or `VISITING`, the side in the source file); our team is then `side: OUR` (SYS-JSON-07) and `match.ourTeamId`, chosen explicitly when ambiguous. `sourceSide` is not the HOME / AWAY of the Spectator View, where HOME is always our team (UI-SPECTATOR-08).
-- Match players by team + shirt number + DVW identifier; do not use shirt number globally.
-- Normalize roles to `SET/OH/MB/OPP/LIB/UNKNOWN`.
-- Map scout skills `S/R/E/A/B/D/F` to `SERVICE/RECEPTION/SET/ATTACK/BLOCK/DEFENSE/FREEBALL`.
-- Preserve raw evaluation symbol and meaning. Derive `POINT/NEUTRAL/ERROR` from rally outcome and score; non-terminal positive/negative nuance remains in `quality`.
-- Deterministically reconstruct sets, rallies, score transitions, action order, substitutions, rotations, `lineupVersionId`, and on-court players.
-- Block commit on missing required structure, unsupported format, unusable scout data, impossible set boundaries, non-monotonic/impossible score, unresolved final-score mismatch, inconsistent duplicates, or more than six on-court players without an explanatory event.
-- Mark fallback encoding, missing timezone, unknown role, inferred lineup/libero, unknown optional section, or uninterpreted coordinates as warnings.
-- Preserve `rawSha256`, normalized `semanticSha256`, source section/line/hash, mapping profile, selected analyzed side, and quality report.
-
-Idempotency policy:
-
-| Situation | Result |
-|---|---|
-| Existing committed `rawSha256` | Return existing import; no write |
-| Same `semanticSha256`, different bytes | Report equivalent file; offer existing import |
-| Same match identity, different content | Controlled revision conflict workflow |
-| Retry after commit timeout | Reuse the same `importId` and `Idempotency-Key` |
-
-Server commit uses `Idempotency-Key: dvw:{semanticSha256}:{mappingProfileVersion}:{ourSideSelection}`. Replacement builds a new isolated import revision and atomically switches the current version after validation; it never mutates the prior Event Store history.
-
-##### S5.3.5 Offline import, security, and acceptance
-
-A capable PWA MUST import DVW offline: read locally; parse in a Web Worker; store job, manifest, canonical model, and quality report in IndexedDB; atomically commit the local match; open local Coach/Report projections; enqueue transport operation `IMPORT_DVW_COMMITTED`; synchronize later with the same identifiers and hashes. `IMPORT_DVW_COMMITTED` is an outbox operation, not a canonical `eventType`.
-
-Treat every DVW file as untrusted. Recommended configurable limits: 25 MB, 500,000 lines, 64 KB per line, 10,000 players, 10 sets. Never execute code or open URLs from a file; neutralize spreadsheet formulas on later CSV export; isolate parsing with timeout and memory limits; never build a server path from the uploaded file name.
-
-Acceptance requires successful supported DataVolley and Hudl imports; no direct `[3SCOUT]` consumption by views/statistics; traceable analyzed-team selection; mapped or reported skills, evaluations, rallies, scores, rotations, lineups, substitutions, and timeouts; preserved source nuance; consistent reconstructed scores; explicit inferred-data markers; accessible quality manifest; idempotent reimport; offline-to-server convergence; safe rejection of malformed/oversized/unsupported files; and identical rebuild results.
-
-#### S5.4 Realtime DataVolley / Hudl VolleyMetrics consumption
-
-##### S5.4.1 Purpose and integration boundary
-
-VolleyLive must feed Coach View and Spectator View from a live feed provided by DataVolley, Hudl VolleyMetrics, or another compatible provider. The VolleyLive server retains responsibility for the canonical model, global order, projections, statistics, and view delivery.
-
-```text
-Provider live feed
-  → provider connector
-  → durable raw inbox
-  → conversion/normalization
-  → VolleyLive commands
-  → Match Event Engine
-  → canonical Event Store
-  → projections/statistics
-  → Coach View / Spectator View
-```
-
-The available provider contract must be commercially and technically confirmed. VolleyLive MUST NOT assume an undocumented Hudl or DataVolley API and MUST NOT use screen scraping. DVW remains external interoperability data; even a match-time rolling DVW is diffed and converted before consumers see it.
-
-##### S5.4.2 Supported transports and authority
-
-| Mode | Description | Priority |
-|---|---|---|
-| `PUSH_WEBHOOK` | Provider sends signed HTTP events | Preferred when available |
-| `STREAM` | WebSocket, SSE, or provider bus with cursor | Preferred for low latency |
-| `PULL_INCREMENTAL` | Poll provider API with `cursor`/`since` | Server fallback |
-| `DVW_ROLLING_SNAPSHOT` | Full DVW repeatedly rewritten or deposited | DataVolley compatibility |
-| `FILE_DROP` | Successive files on SFTP/object storage/watched folder | Near-live batch |
-| `EDGE_RELAY` | Venue-local agent with secure server tunnel | Constrained venue network |
-
-A connector advertises stable IDs, ordering, corrections, complete snapshots, frequency, lineups, coordinates, heartbeat, authentication, and available data granularity.
-
-```text
-VOLLEYLIVE_CAPTURE        VolleyLive is authoritative for capture
-EXTERNAL_PROVIDER_LIVE    provider is authoritative for score and actions
-HYBRID_ANNOTATION         provider is authoritative; VolleyLive adds non-structural notes/tags
-MANUAL_TAKEOVER           explicit switch to VolleyLive manual capture
-```
-
-Under `EXTERNAL_PROVIDER_LIVE`, manual score/action/rotation/substitution input is disabled by default and rejected with `PROVIDER_FEED_OWNS_MATCH`; private notes remain allowed. `MANUAL_TAKEOVER` freezes the last provider checkpoint, quarantines or observes incoming provider data, and resumes capture from the last validated projection. A later provider reconnect never silently merges competing score histories.
-
-##### S5.4.3 Live-ingestion components
-
-| Component | Responsibility |
-|---|---|
-| `ProviderConnectionManager` | Connection configuration, lifecycle, and capabilities |
-| `ProviderConnector` | Common adapter interface |
-| `DataVolleyLiveConnector` | Contracted API/stream or rolling-DVW monitoring |
-| `HudlVolleyMetricsConnector` | Contracted Hudl API/webhook/stream |
-| `ProviderEdgeRelay` | Local acquisition, encrypted buffering, retransmission |
-| `ProviderIngressGateway` | Authentication, quotas, envelope admission |
-| `ProviderInbox` | Append-only raw payload storage before ACK |
-| `ProviderCursorStore` | Cursor, sequence, watermark, checkpoint per feed |
-| `ProviderConversionWorker` | Asynchronous conversion to intermediate and canonical models |
-| `ProviderMatchLinker` | `externalMatchId ↔ matchId`, team, and player mapping |
-| `ProviderSequenceBuffer` | Reordering and gap detection |
-| `ProviderReconciler` | Delta/snapshot comparison and correction generation |
-| `ProviderDeadLetterQueue` | Permanently non-convertible messages |
-| `ProviderFeedMonitor` | Freshness, lag, heartbeat, feed status |
-| `ProviderCredentialVault` | Secrets, certificates, credential rotation |
-
-`ProviderConversionWorker` is mandatory. It may scale independently by `provider + feedId + externalMatchId`, but it reuses the same mapping profiles as DVW import.
-
-##### S5.4.4 Connector contract
-
-```ts
-interface ProviderConnector {
-  provider: 'DATAVOLLEY' | 'HUDL_VOLLEYMETRICS' | string;
-  capabilities(): Promise<ProviderCapabilities>;
-  connect(config: ProviderConnectionConfig): Promise<void>;
-  discoverMatches(query: ProviderMatchQuery): Promise<ProviderMatchRef[]>;
-  startFeed(link: ProviderMatchLink, checkpoint?: ProviderCheckpoint): Promise<void>;
-  fetchAfter?(cursor: string | null): Promise<ProviderBatch>;
-  requestSnapshot?(externalMatchId: string): Promise<ProviderEnvelope>;
-  acknowledge?(receipt: ProviderReceipt): Promise<void>;
-  stopFeed(): Promise<void>;
-}
-
-interface ProviderCapabilities {
-  transports: Array<'PUSH_WEBHOOK' | 'STREAM' | 'PULL_INCREMENTAL' |
-    'DVW_ROLLING_SNAPSHOT' | 'FILE_DROP' | 'EDGE_RELAY'>;
-  stableEventIds: boolean;
-  monotonicSequence: boolean;
-  corrections: boolean;
-  fullSnapshots: boolean;
-  granularities: Array<'FULL_SCOUT' | 'RALLY_AND_SCORE' | 'SCORE_ONLY'>;
-  roster: boolean;
-  lineups: boolean;
-  coordinates: boolean;
-  heartbeatSeconds: number | null;
-  expectedLatencyMs: number | null;
-}
-```
-
-Provider SDK dependencies remain inside the connector.
-
-##### S5.4.5 Match linking and provider envelope
-
-Before activation, `ProviderMatchLinker` resolves provider/account/competition, `externalMatchId`, home/away teams, analyzed team, roster/player mappings, match rules, timezone, authority, mapping profile, granularity, and Coach/Spectator rights. Ambiguous mapping blocks activation; display names alone are insufficient.
-
-```json
-{
-  "linkId": "pml-uuid",
-  "provider": "HUDL_VOLLEYMETRICS",
-  "connectionId": "conn-uuid",
-  "feedId": "feed-uuid",
-  "externalMatchId": "supplier-match-4711",
-  "matchId": "match-uuid",
-  "ourSourceSide": "HOME",
-  "authorityMode": "EXTERNAL_PROVIDER_LIVE",
-  "mappingProfile": "hudl-live-v1@1.0.0",
-  "granularity": "FULL_SCOUT",
-  "state": "READY",
-  "teamMappings": [],
-  "playerMappings": []
-}
-```
-
-Every transport is normalized to `ProviderEnvelope`:
-
-```json
-{
-  "provider": "DATAVOLLEY",
-  "connectionId": "conn-uuid",
-  "feedId": "feed-uuid",
-  "externalMatchId": "supplier-match-4711",
-  "providerEventId": "supplier-event-987",
-  "providerSequence": 148,
-  "providerRevision": "3",
-  "payloadType": "ACTION_DELTA",
-  "providerSchemaVersion": "1.0",
-  "emittedAt": "2026-11-27T14:12:01.100Z",
-  "receivedAt": "2026-11-27T14:12:01.230Z",
-  "cursor": "opaque-cursor",
-  "contentType": "application/json",
-  "payloadSha256": "sha256:...",
-  "payload": {},
-  "security": {"signatureId": "sig-key-2026-11", "nonce": "nonce-value"}
-}
-```
-
-Allowed payload types include `MATCH_METADATA`, `ROSTER_SNAPSHOT`, `LINEUP_SNAPSHOT`, `ACTION_DELTA`, `SCORE_DELTA`, `SUBSTITUTION_DELTA`, `TIMEOUT_DELTA`, `CORRECTION_DELTA`, `STATE_SNAPSHOT`, `DVW_SNAPSHOT`, `HEARTBEAT`, and `MATCH_ENDED`.
-
-##### S5.4.6 Inbox, ACK, conversion, and traceability
-
-```mermaid
-sequenceDiagram
-    participant P as Provider
-    participant G as Provider Ingress Gateway
-    participant I as Provider Inbox
-    participant W as Conversion Worker
-    participant E as Match Event Engine
-    participant C as Canonical Event Store
-    participant R as Realtime Gateway
-
-    P->>G: ProviderEnvelope / DVW snapshot
-    G->>G: authenticate + anti-replay + limits
-    G->>I: idempotent raw append
-    I-->>G: inboxSequence
-    G-->>P: 202 Accepted / receipt
-    I->>W: message available
-    W->>W: order + map + validate
-    W->>E: canonical command
-    E->>C: canonical events
-    C->>R: state + statistics
-    R-->>R: Coach View / Spectator View
-```
-
-An ACK means **durably stored**, not **successfully converted**. Conversion failures are visible through feed status and the DLQ.
-
-Worker sequence:
-
-1. validate envelope and provider schema;
-2. resolve `ProviderMatchLink`;
-3. deduplicate;
-4. reorder;
-5. parse to a provider intermediate model;
-6. normalize teams, players, actions, and evaluations;
-7. validate score, set, rally, rotation, and lineup;
-8. build a VolleyLive command;
-9. execute through `Match Event Engine`;
-10. atomically commit canonical events and checkpoint, or protect them with a replayable transactional outbox;
-11. publish projections and lag metrics.
-
-The worker MUST NOT write read models directly. Canonical events preserve provider, connection, feed, external match, provider event/sequence/revision/schema, mapping profile, inbox sequence, and payload hash.
-
-##### S5.4.7 Granularity, ordering, and idempotency
-
-- `FULL_SCOUT` supplies metrics covered by received fields.
-- `RALLY_AND_SCORE` supplies score and only those side-out/break-point metrics supported by reliable serve/phase data.
-- `SCORE_ONLY` supplies score views. The converter MAY create administrative rallies with `terminalActionEventId: null`, `endReason: PROVIDER_SCORE_ONLY`, and `dataQuality.actionDetailComplete: false`; it MUST NOT invent player contacts.
-- Missing metrics have `status: INSUFFICIENT_DATA` and display « NA » (DOM-STATS-06), never zero or an undisclosed estimate.
-- `HEARTBEAT` and semantically identical snapshots update health/checkpoint only; they create no match event.
-
-Canonical `eventId` is derived deterministically from a stable provider event ID. If none exists, use a documented semantic key based on provider, external match, payload type, set/rally/action position, normalized raw code, revision, and mapping profile; mark the fallback in `dataQuality`.
-
-`providerSequence` is preferred within a feed; `serverSequence` remains canonical. Out-of-order messages wait in `ProviderSequenceBuffer`. A sequence gap starts a configurable short wait, then delta/snapshot recovery. Dependent messages MUST NOT update published score across an unresolved gap. Feed health transitions from `DELAYED` to `STALE` after timeout.
-
-Delivery is at least once; canonical effect is exactly once. Uniqueness uses provider identity plus `providerEventId` or semantic key, and inbox identity plus payload hash.
-
-- Same key and same hash: replay ACK, do not reconvert.
-- Same key and different hash: `PROVIDER_EVENT_PAYLOAD_MISMATCH`.
-- Same snapshot hash: heartbeat update only.
-- Worker retry resumes from inbox and checkpoint.
-- Duplicate realtime publication is deduplicated by `serverSequence` at consumers.
-
-##### S5.4.8 Rolling DVW, reconciliation, and recovery
-
-For a match-time DVW file, the connector/relay waits for file stability (recommended 300 ms) or an atomic rename; copies bytes into immutable storage; computes raw and semantic hashes; parses the full snapshot; compares it to the previous accepted intermediate model; emits only new actions/corrections; preserves snapshot number/hash; and requests full reconciliation when historical prefix changes. A raw line diff is insufficient.
-
-- Logical append: convert new suffix.
-- Metadata change: update through permitted events.
-- Historical action correction: emit `EVENT_CORRECTED`/`EVENT_VOIDED`.
-- Temporary truncation: keep history and wait/resync.
-- Different match at same path: create/link a new feed.
-
-A provider snapshot is compared with the provider-linked canonical history. A correction plan records additions, replacements, voids, first affected rally, score/rotation/lineup impact, replay extent, before/after hashes, and provider revision. Corrections never physically modify old events.
-
-On reconnect: load checkpoint; resume by cursor when possible; otherwise request full snapshot; append to inbox; fill sequence gaps; reconcile; advance checkpoint atomically; return to `LIVE` only after convergence.
-
-##### S5.4.9 Feed health, Edge Relay, and security
-
-Feed states: `CONNECTING`, `LIVE`, `DELAYED`, `STALE`, `DISCONNECTED`, `RECONCILING`, `CONFLICT`, `FAILED`, `STOPPED`. Health exposes last receive/conversion/projection, provider→inbox lag, inbox→canonical lag, published-data age, gaps, buffer size, and DLQ size.
-
-Coach View shows source and freshness. Spectator View may show a discreet delayed-data indicator. `STALE`/`DISCONNECTED` preserves the last state and never invents points. `RECONCILING` publishes one atomic revision. `CONFLICT`/`FAILED` stops score deltas and alerts operations.
-
-Optional `ProviderEdgeRelay` monitors an authorized local feed/DVW; creates immutable snapshots; buffers on encrypted disk; keeps a monotonic local sequence; transmits via TLS/mTLS; resumes without duplication; reports heartbeat/version/free disk; supports signed updates; and contains no statistics/view logic.
-
-Security requirements: OAuth2 client credentials, mTLS, or HMAC as contracted; vault-managed secrets; validation before parsing; nonce/timestamp/idempotency anti-replay; quotas per connection/feed; payload size/depth limits; encrypted restricted raw archive; tenant/provider separation; audited remapping/takeover/resync; no redistribution beyond contractual rights; role-protected Coach View and publication-filtered Spectator View.
-
-##### S5.4.10 SLOs, APIs, and acceptance
-
-Initial server-side objectives measured from `receivedAt`:
-
-| Measure | Target |
-|---|---|
-| Admission + inbox persistence | p95 < 200 ms |
-| Inbox → canonical event | p95 < 500 ms |
-| Canonical → realtime views | p95 < 500 ms |
-| Provider receipt → Coach View | p95 < 1 s target |
-| Provider receipt → Spectator View | p95 < 2 s |
-| Missing heartbeat detection | ≤ 2 × declared interval + 5 s |
-| Recovery after coherent snapshot | < 10 s for a standard match |
-
-Do not substitute `receivedAt` for an unreliable/missing provider `emittedAt` under the same metric name; set provider lag to `null`.
-
-Administrative/ingestion endpoints include provider connections, capabilities, match discovery/linking, feed start/stop/status, authenticated provider envelopes, snapshots, DLQ, retry, reconciliation, and explicit takeover. Ingestion is provider/relay-only; configuration and takeover require administrator or match-owner role.
-
-Acceptance requires: a provider connector without canonical-model change; at least one contracted live transport per target provider; inbox persistence before ACK; conversion only through commands/canonical events; tested ordering, gaps, duplicates, and corrections; audited reconciliation; common canonical revision delivered to both views; visible freshness; reliable cursor/snapshot recovery; end-to-end traceability; protected credentials/raw data; authority preventing dual structural capture; explicit audited takeover; and passing contract, resilience, security, load, and regression tests.
+Moved to `SYS-PROVIDER` §S5.3 and §S5.4 without change (outside the first release). Whatever the origin, events converge on the canonical model of §S4 (§S5.0).
 
 #### S5.5 Opponent capture
 
@@ -1070,123 +642,18 @@ waits for the network.
 | Manual offline mode | Settings offer « Travailler hors ligne » (on / off, default off). While on, nothing is sent or received; events are still queued. Turning it off starts synchronization. |
 | Starting without network | Once installed, the application opens and starts without network (SYS-PWA-01 to -03), from the local snapshot (§S6.3) and the local journal. |
 | What works offline | Everything that runs on the device: New Match wizard, Team Management, set line-ups, capture in every input mode and with the gamepad, substitutions and liberos, undo (`EVENT_VOIDED`), end of set and of match, Match Hub and Match Library, Coach View, Spectator View and reports of local matches, JSON export, JSON and DVW import (§S5.3.5). |
-| Without an account | The same features work; synchronization starts when the user signs in, and local matches can then be sent (`SYS-SHARE` R8, R10). |
+| Local mode | A match created in local mode (`SYS-SHARE-31`) has no outbox and is never sent: its events stay `LOCAL_ONLY`. It is the mode of a user without an account, and a signed-in user can choose it for a match. Only an explicit upload (`SYS-SHARE-13`) turns it into a club match, with its events entering the canonical journal as `IMPORT`. |
+| Without an account | Only local mode is offered; the other features that run on the device work the same. |
 | Writes | Each action is committed locally in one transaction (§S6.2) and queued in the outbox with its `eventId` and `clientSequence`. |
-| Indicator | The capture shows the connectivity state (`ONLINE`, `OFFLINE`, `SYNCING`, `CONFLICT`), the number of pending events and the time of the last successful synchronization (`SYS-SHARE` §S9). Texts come from the translation dictionaries (SYS-I18N). |
+| Indicator | The capture shows the connectivity state (`ONLINE`, `OFFLINE`, `SYNCING`, `CONFLICT`), the number of pending events and the time of the last successful synchronization (`SYS-SHARE-16`). Texts come from the translation dictionaries (SYS-I18N). |
 | Consumers on another device | A downloaded match is viewed without network (`OFFLINE COPY`, `SYS-SHARE` D12). A live view that loses the network keeps the last state and shows `STALE since HH:MM`; it never invents points. |
 | Features that need the server | Live provider feeds, share links, season consolidation across devices and the history of other devices are shown as « Disponible en ligne » and disabled; no error is raised. |
 | Return of the network | The outbox is sent in `clientSequence` order (§S12.3), with retries and idempotency (§S12.4): no event is duplicated or lost, and the user has nothing to do. Conflicts follow §S12.6. |
 | Duration | No limit: pending events never expire (§S12.4). Before the storage quota is reached, the client warns the user; it never drops an event to free space (decision 10). |
 
-### S7 VolleyLive Data Server
+### S7 VolleyLive Data Server and S8 Statistics engine
 
-#### S7.1 Gateway and ingestion
-
-The API Gateway terminates TLS, authenticates, authorizes team/match access, applies rate and size limits, sets correlation ID, and routes ingestion/read/realtime traffic.
-
-Ingestion pipeline:
-
-1. validate JSON envelope and `schemaVersion`;
-2. authenticate client and authorize match access;
-3. check idempotency by `eventId`;
-4. validate references and business rules;
-5. detect revision conflict;
-6. assign `serverSequence` and new match revision;
-7. write event and server outbox in one transaction;
-8. return ACK;
-9. project and publish according to criticality.
-
-#### S7.2 Match Event Engine
-
-The `Match Event Engine` is the central domain entry point. It receives a validated command, loads state at `baseRevision`, enforces match invariants, and produces zero or more canonical events. It is deterministic: the same command on the same state returns the same decision. Clock and ID generation are injected.
-
-Examples: `RecordAction` emits `ACTION_RECORDED` and possibly `RALLY_ENDED`; `StartSet` emits `SET_STARTED` and first `RALLY_STARTED`; `CorrectAction` emits replacement plus `EVENT_CORRECTED`; `UndoLastAction` emits `EVENT_VOIDED`.
-
-A valid client-created `eventId` is preserved. Import/provider IDs follow deterministic source rules. Server-derived events reference their cause through `causationId`.
-
-#### S7.3 Canonical Event Store and read models
-
-Recommended logical table:
-
-```sql
-CREATE TABLE match_events (
-  match_id            text        NOT NULL,
-  server_sequence     bigint      NOT NULL,
-  event_id            text        NOT NULL,
-  event_type          text        NOT NULL,
-  schema_version      text        NOT NULL,
-  match_revision      bigint      NOT NULL,
-  client_id           text,
-  client_sequence     bigint,
-  origin_dedupe_key   text,
-  correlation_id      text        NOT NULL,
-  causation_id        text,
-  provenance          text        NOT NULL,
-  occurred_at         timestamptz,
-  recorded_at         timestamptz,
-  received_at         timestamptz NOT NULL,
-  payload              jsonb       NOT NULL,
-  payload_sha256      text        NOT NULL,
-  PRIMARY KEY (match_id, server_sequence),
-  UNIQUE (event_id),
-  UNIQUE (match_id, origin_dedupe_key)
-);
-```
-
-Events are append-only. `VOIDED` and `SUPERSEDED` are projected statuses. Recommended read models: current match state, match list summary, set/rally state, lineup history, player/rotation statistics, match summary, season team/player statistics, and provider feed status. Every projection carries `sourceRevision`.
-
-#### S7.4 Match, projection, outbox, and snapshot services
-
-The deterministic match engine manages lifecycle, sets, rallies, score, service/phase, rotation, substitutions/libero, configured winning rules, and impossible-transition validation. Client and server share rules or pass identical conformance tests.
-
-Projection engine consumes `serverSequence` order, applies an event once per projection, stores last offset, rebuilds complete projections or affected sets, and publishes only after projection commit.
-
-The ingestion transaction writes the event and `server_outbox`; a worker publishes to projections and realtime delivery, preventing loss between database and distribution.
-
-Server snapshots are generated at set start/end, every configurable N events (initial recommendation 50), after major corrections, and on demand. Each snapshot is content-hashed and revision-linked.
-
-#### S7.5 Provider server subsystem
-
-Provider admission, raw storage, conversion, and canonical commit are separated. Minimal logical storage includes provider connection, match link, inbox, cursor/checkpoint, sequence buffer, DLQ, raw-object reference, and feed-status tables.
-
-- Admission persists inbox before ACK.
-- Conversion logically locks a `feedId + externalMatchId` partition.
-- Canonical commit and checkpoint advance are atomic or connected through a replayable transactional outbox.
-- Workers never update projections directly.
-- Failed payloads remain traceable in inbox/DLQ.
-- Raw and canonical storage have distinct access policies.
-- Horizontal scaling is per feed partition; order is required within a match, not across independent matches.
-
-### S8 Statistics engine
-
-#### S8.1 Inputs and coverage
-
-Use only active events, valid rallies, per-rally lineup snapshots, match-frozen player roles, and phase/rotation at rally start. UI colors/text never enter calculations. If required inputs are incomplete, return `value: null`, `status: INSUFFICIENT_DATA`, and a reason. Missing actions in `SCORE_ONLY` are not zero attempts.
-
-#### S8.2 Minimum formulas
-
-```text
-Attack efficiency = (attack points - attack errors) / attack attempts
-Serve efficiency = (serve points - serve errors) / serve attempts
-Reception rate = receptions not in ERROR / reception attempts
-Side-out rate = reception-phase rallies won / reception-phase rallies
-Break-point rate = serve-phase rallies won / serve-phase rallies
-Player attack share = player attack attempts / team attack attempts
-Rally outcome = SIDE_OUT when won from reception; BREAK_POINT when won from serve; otherwise LOST
-```
-
-A zero denominator yields `null` and displays « NA », never `0%` (DOM-STATS-06). The formulas already in use are those of DOM-STATS (attack efficiency DOM-STATS-03, skill efficiency DOM-STATS-10, side-out and break point DOM-STATS-15); the server reuses them instead of redefining them. A positive reception rate needs an evaluation richer than `POINT | NEUTRAL | ERROR` (decision 8).
-
-Grouping dimensions: match, set, rally, team, player, role, `P1..P6`, `SERVE/RECEPTION`, action type, evaluation, rally result, and sequence interval.
-
-#### S8.3 Recalculation and versioning
-
-- No-score correction: recalculate rally and set aggregates.
-- Score/service/rotation/lineup correction: replay from affected rally to set end.
-- Roster/role correction: recalculate match statistics.
-- Algorithm-version change: rebuild analytical projections.
-
-Every analytical result contains `sourceRevision`, `calculationVersion`, `generatedAt`, and applicable data-quality/coverage status.
+Moved to `SYS-SERVER` §S7.1 to §S7.4 and §S8; the provider subsystem (§S7.5) to `SYS-PROVIDER`. On the managed backend the server is the database and its functions (`SYS-SERVER` §6.2).
 
 ### S11 Consumers
 
@@ -1198,7 +665,7 @@ Consumes canonical live state, recent events, live KPIs, rotations, on-court pla
 
 #### S11.2 Spectator View
 
-Receives publication-filtered score, set, service, allowed events, and simple statistics. Share links, anonymous read access and their expiry follow `SYS-SHARE` (D7, D13); the consumer shows `LIVE`, `RECONNECTING`, `STALE since HH:MM` or `OFFLINE COPY` (same spec, §S9). The tabs keep their rules (UI-SPECTATOR and its tab specs). It excludes private notes, correction reasons, and technical diagnostics. A configurable publication delay is allowed. Delivery uses the same snapshot + delta mechanism.
+Receives publication-filtered score, set, service, allowed events, and simple statistics. Share links, anonymous read access and their expiry follow `SYS-SHARE` (D7, D13); the consumer shows `LIVE`, `RECONNECTING`, `STALE since HH:MM` or `OFFLINE COPY` (`SYS-SHARE-17`). The tabs keep their rules (UI-SPECTATOR and its tab specs). It excludes private notes, correction reasons, and technical diagnostics. A configurable publication delay is allowed. Delivery uses the same snapshot + delta mechanism.
 
 #### S11.3 Match Reports
 
@@ -1333,117 +800,15 @@ Manual conflict resolution shows local event, server state, reason, allowed choi
 
 #### S12.7 Provider → server → views
 
-Provider synchronization is distinct from client outbox synchronization. Provider/Edge Relay writes to `ProviderInbox`; conversion commits through the Match Event Engine; views then use standard VolleyLive snapshot + delta. Provider checkpoint and view checkpoint are independent and linked in traces to measure lag and explain displayed data.
+Moved to `SYS-PROVIDER` §S12.7.
 
 ### S13 HTTP API
 
-#### S13.1 Minimum endpoints
+Moved to `SYS-SERVER` §S13 (provider and import endpoints to `SYS-PROVIDER` §S13.1). The contract of events and ACKs stays in §S12.
 
-```text
-POST   /v1/matches
-GET    /v1/matches/{matchId}
-GET    /v1/matches/{matchId}/snapshot
-GET    /v1/matches/{matchId}/events?after={serverSequence}
-POST   /v1/matches/{matchId}/events
-POST   /v1/matches/{matchId}/events:batch
-POST   /v1/matches/{matchId}/commands/correct
-POST   /v1/matches/{matchId}/commands/void
-POST   /v1/matches/{matchId}/commands/takeover
-GET    /v1/matches/{matchId}/statistics
-GET    /v1/matches/{matchId}/summary
-POST   /v1/matches/{matchId}/summary:rebuild
-GET    /v1/seasons/{seasonId}/statistics
+### S15 to S17 Security, observability, performance
 
-POST   /v1/imports/dvw/preview
-POST   /v1/imports/dvw/{importId}/commit
-GET    /v1/imports/dvw/{importId}
-GET    /v1/imports/dvw/{importId}/quality
-POST   /v1/imports/dvw/{importId}/cancel
-
-POST   /v1/provider-connections
-GET    /v1/provider-connections/{connectionId}/capabilities
-GET    /v1/provider-connections/{connectionId}/matches
-POST   /v1/provider-match-links
-POST   /v1/provider-match-links/{linkId}/start
-POST   /v1/provider-match-links/{linkId}/stop
-GET    /v1/provider-match-links/{linkId}/status
-POST   /v1/provider-ingress/{connectionId}/envelopes
-POST   /v1/provider-ingress/{connectionId}/snapshots
-GET    /v1/provider-feeds/{feedId}/checkpoint
-GET    /v1/provider-feeds/{feedId}/dlq
-POST   /v1/provider-feeds/{feedId}/reconcile
-POST   /v1/provider-feeds/{feedId}/retry
-```
-
-#### S13.2 Conventions and errors
-
-Use UTF-8 JSON, ISO 8601 UTC timestamps, cursor pagination, `ETag` for snapshots/read resources, optional `If-Match` for non-Event-Store commands, propagated `X-Correlation-Id`, and RFC Problem Details errors.
-
-```json
-{
-  "type": "https://volleylive/errors/revision-conflict",
-  "title": "Match revision conflict",
-  "status": 409,
-  "code": "MATCH_REVISION_CONFLICT",
-  "detail": "The command was based on revision 351; current revision is 354.",
-  "correlationId": "command-uuid",
-  "matchId": "match-uuid",
-  "currentRevision": 354,
-  "recovery": "FETCH_DELTA_AND_REVALIDATE"
-}
-```
-
-Minimum error families: invalid schema/version/enumeration/reference; unauthorized/forbidden; payload too large/rate limited; event ID payload mismatch; client-sequence conflict; revision conflict; rally/set/match state conflict; score/rotation/lineup conflict; editor lease conflict; snapshot required; unsupported DVW/version/encoding; DVW parse/score/player/section errors; provider authentication/signature/replay/mapping/gap/payload mismatch; provider-owned match; provider feed stale/conflict.
-
-### S15 Security and privacy
-
-- TLS is mandatory.
-- Authorization is enforced at team and match level.
-- Read, edit, and administration roles are separated.
-- Tokens never appear in exports; secrets never appear in logs.
-- Names, notes, and imported fields are escaped (SYS-SEC-01).
-- Validate types, lengths, enumerations, and object depth; protect against injection and prototype pollution (SYS-SEC-09).
-- Default configurable size limits: 10 MB VolleyLive JSON (the current import limit, SYS-SEC-09), 25 MB DVW.
-- Audit imports, corrections, exports, lease acquisition, remapping, takeover, and resync.
-- Minimize personal data in events and use internal IDs in analytical logs.
-- Apply rate limiting and anti-abuse controls.
-
-```text
-VIEWER_PUBLIC       publication-filtered Spectator View
-VIEWER_TEAM         team read access
-COACH               Coach View and private annotations
-SCORER              authorized manual capture
-MATCH_ADMIN         match configuration, correction, takeover
-PROVIDER_INGRESS    provider/relay ingestion only
-SYSTEM_WORKER       internal processing identity
-TENANT_ADMIN        tenant-wide administration
-```
-
-### S16 Observability
-
-Structured logs minimally include timestamp, level, service, environment, tenant/team/match, correlation ID, event ID, server sequence, client/provider/feed/inbox identifiers when applicable, operation, result, duration, error code, and schema/mapping versions. Never log full tokens, private notes, credentials, or raw personal payloads.
-
-Metrics include accepted/rejected events by type, idempotent replay rate, outbox size/age, local-write and API-ACK latency, event→projection and event→broadcast latency, WebSocket connections, reconnects/gaps, conflicts by code, rebuild duration, import quality/errors, provider message outcomes, provider/conversion/projection/view lag, heartbeat age, reconciliation count/duration, DLQ, score divergence, mapping rates, takeovers, and SLO by provider.
-
-Alerts include ACKed-but-unprojected events, blocked server outbox, projection delay, abnormal conflict rate, 5xx, snapshot checksum failure, summary failure, projected-score divergence, stale live provider feed, unresolved provider gap, nonempty DLQ above threshold, SLO breach, repeated authentication failure, Edge Relay low disk, stuck checkpoint, and unknown mapping profile after provider-version change.
-
-### S17 Performance and availability requirements
-
-Initial targets to validate under load:
-
-| Measure | Target |
-|---|---|
-| Local visual feedback after tap | p95 < 100 ms |
-| Local action transaction | p95 < 50 ms |
-| Nominal network API ACK | p95 < 500 ms |
-| Event → realtime update | p95 < 1 s |
-| Open from local snapshot | p95 < 1 s |
-| Rebuild one set on tablet | target < 100 ms |
-| Compute one set of statistics | target server < 200 ms |
-| Local capture availability | independent of server |
-| Event loss after local commit | expected 0 |
-
-Indicative functional sizing per set: 35–65 rallies, 80–250 actions, and 7–14 players per team. Technical limits must be materially higher. Server or provider outage MUST NOT prevent already-open manual capture from committing locally.
+Moved to `SYS-SERVER` §S15 to §S17.
 
 ### S18 Business validation
 
@@ -1466,67 +831,25 @@ For `SCORE_ONLY`, an administrative rally may omit a terminal action only with `
 
 Imported data may be unverified without blocking when score/rallies remain coherent, reconstruction remains possible, `dataQuality` records a warning, and dependent metrics are marked partial.
 
-### S20 Implementation strategy
+### S20 Delivery plan
 
-### Work package 1 — Domain and local storage
+One plan for the whole target. It replaces the work packages of version 1.4 and the phases of `SYS-SHARE` §7. Each
+phase ends with the gate green (`SYS-QA`) and its specs moved to `docs/specs/`.
 
-- Define JSON Schema 2.1.0.
-- Implement canonical events and pure match engine.
-- Implement IndexedDB through repository abstractions, and migrate the active match and history now in localStorage (SYS-DATA, decision 20).
-- Implement event + projection + outbox transaction.
-- Implement replay and invariant tests.
+| Phase | Content | Specs | Replaces |
+|---|---|---|---|
+| P0 | Shared derivation module extracted from the capture engine: canonical events, pure match engine, replay and invariant tests. The capture is unchanged. | SYS-SYNC §S4, §S18; `SYS-SHARE-22` | Work package 1 (domain) |
+| P1 | Hosting spike on `volleylive-dev`: schema and RLS, anonymous sign-in, realtime, download, latency. Findings recorded in `SYS-SERVER` §6.2. | SYS-SERVER, SYS-SHARE-19 to -21 | SYS-SHARE P1 |
+| P2 | Accounts, ownership, history, club account. | SYS-SHARE-07 to -11 | SYS-SHARE P2 |
+| P3 | Producer: IndexedDB (decision 20), outbox, ACK and retry, offline batch, upload of a local match, user-visible states. | SYS-SYNC §S6, §S12; SYS-SERVER-03 to -07 | Work packages 2 and 3 |
+| P4 | Consumers: snapshot, realtime, gap recovery, offline copy; statistics projections and the Match Summary. | SYS-SYNC §S11; SYS-SERVER-08 to -10; SYS-SUMMARY | Work packages 4 and 5; SYS-SHARE P4 |
+| P5 | Share links (create, expire, revoke), deletion and retention, reconnection, `sw.js` assets, SYS-ARCH, observability, load and backup tests. | SYS-SHARE-11, -14; SYS-SERVER-02, -13 | Work package 6 (production); SYS-SHARE P5 |
+| After the MVP | Season consolidation and Coach Intelligence (`UI-REPORTS-SEASON`, `UI-COACH-INSIGHTS`); DataVolley / Hudl import and live feeds (`SYS-PROVIDER`). | | Work packages 3B and 6 (season) |
 
-### Work package 2 — API and Event Store
+The phases are delivered in three slices, detailed in `TO_DO/SYS-SLICES.md`: slice A (P0, P1, P3, and the share links and consumers of P4 and P5) gives an individual profile its matches online and a live link; slice B (P2) adds clubs and roles; slice C is the providers and the season. Each slice is usable on its own.
 
-- Authentication and authorization.
-- Single and batch ingestion.
-- Idempotency and payload hashing.
-- `serverSequence` and match revision.
-- Server outbox.
-- Current-state read model.
-
-### Work package 3 — Synchronization
-
-- ACK/retry.
-- Delta and snapshot recovery.
-- WebSocket/SSE delivery.
-- Sequence-gap handling.
-- User-visible synchronization states.
-- Authoritative editor lease.
-
-### Work package 3B — Live-provider ingestion
-
-- Contract at least one transport for every targeted provider.
-- Implement `ProviderIngressGateway`, inbox, checkpoint, and DLQ.
-- Implement `ProviderConversionWorker`.
-- Implement DataVolley/Hudl connectors behind `ProviderConnector`.
-- Support rolling DVW and Edge Relay where required.
-- Implement ordering, gaps, reconciliation, stale state, and manual takeover.
-- Validate end-to-end delivery to Coach View and Spectator View.
-
-### Work package 4 — Statistics and summary
-
-- Statistical projections.
-- Filters and rotations.
-- `Match Summary JSON`.
-- Rebuild tooling.
-- Reference fixtures.
-
-### Work package 5 — Consumers
-
-- Coach View.
-- Spectator View.
-- Match Reports.
-- Match library and resume.
-- Stale-data behavior.
-
-### Work package 6 — Season and production readiness
-
-- Season consolidation.
-- Coach Intelligence.
-- Observability.
-- Load, security, backup, and restoration.
-- Migration strategy.
+The first work on the backend is P1: a reviewed migration (`supabase/migrations/`), applied to `volleylive-dev` only after
+the schema and the RLS policies have been reviewed.
 
 ### S21 Recommended code structure
 
@@ -1641,7 +964,7 @@ data freshness and sync states in text, never colour alone (§S11, §S12).
 
 | Requirement | Verified by |
 |---|---|
-| `SYS-SYNC-01` to `-36` | Reference, offline, concurrency, provider, security and migration test suites of §S19, run per phase of §S20; Definition of Done (§S25); review checklist (Appendix C). |
+| `SYS-SYNC-01` to `-36` (those not moved) | Reference, offline, concurrency and migration test suites of §S19, run per phase of §S20; Definition of Done (§S25); review checklist (Appendix C). The moved requirements are traced in `SYS-SERVER` and `SYS-PROVIDER`. |
 
 ### S19 Testing
 
@@ -1726,6 +1049,7 @@ A VolleyLive data feature is complete only when:
 | 1.4.1 | 2026-11-29 | Regrouped under the ten sections of the spec template as `TO_DO/SYS-SYNC.md` (content unchanged, cited §S*n*); acceptance criteria and principles numbered `SYS-SYNC-01` to `-36`; related drafts renamed (SYS-SHARE, SYS-SUMMARY, UI-REPORTS-SEASON, UI-REPORTS-GENERATION, UI-COACH-INSIGHTS-ADVANCED, UI-COACH-PROFILES). |
 | 1.4.2 | 2026-11-30 | Capture modes brought up to date: FOCUS, POKER (`FLOW`), GAMEPAD, SPEECH (UI-CAPTURE 1.12, UI-CAPTURE-VOICE); BOARD (`SPEED`) removed. |
 | 1.4.3 | 2026-11-30 | Related specs: UI-COACH-CONFIG, UI-COACH-PROFILES and UI-COACH-INSIGHTS-ADVANCED removed (REQ1, REQ2). |
+| 2.0 | 2026-12-11 | Consolidation with SYS-SHARE and SYS-SUMMARY (`SYS-CONSOLIDATION`). The spec keeps the core (model, client, protocol, plan); the server goes to `SYS-SERVER`, DVW and live providers to `SYS-PROVIDER`, the summary fields to `SYS-SUMMARY`. Decision 4 settled (managed backend), decisions 21 (server sequence) and 22 (roles). One delivery plan (§S20). `SYS-SYNC-02`, `-13` to `-15`, `-17` to `-22` moved to `SYS-PROVIDER`, `-23`, `-24` to `SYS-SERVER`. |
 
 ### Appendix D — Consolidated design references
 
@@ -1742,14 +1066,7 @@ For the target architecture, this specification governs the cross-cutting contra
 
 ### Appendix E — External DVW references
 
-These references describe the interoperability ecosystem; they do not replace this document's normative contracts.
-
-- Hudl Support, **DataVolley Material & Information** — VolleyMetrics code compatibility with DataVolley and DVW availability for analyzed matches according to subscription rights: <https://hudl.my.site.com/support/s/article/data-volley-material-and-information-volleymetrics?language=en_US>
-- Hudl Support, **Download a DataVolley File** — downloading a DVW from a VolleyMetrics match: <https://hudl.my.site.com/support/s/article/download-a-datavolley-file-volleymetrics?topic=DataVolley_DVW_Files>
-- OpenVolley `datavolley`, public `example_data.dvw` — sections, `FILEFORMAT: 2.0`, teams, sets, rosters, and scout codes: <https://github.com/openvolley/datavolley/blob/master/inst/extdata/example_data.dvw>
-- OpenVolley `datavolley` — open-source reader/analysis implementation: <https://github.com/openvolley/datavolley>
-
-VolleyLive MUST validate against legally obtained files and MUST NOT assume all generator variants use identical columns or evaluation conventions.
+Moved to `SYS-PROVIDER`.
 
 ### Appendix F — Alignment with the current specifications
 
@@ -1824,10 +1141,10 @@ Values without a 2.1 equivalent wait for decision 16.
 
 | Specification | Shared topic | Alignment |
 |---|---|---|
-| `SYS-SHARE` (v0.3) | Producer, server, consumers, outbox, ordering, access | One writer per match and no device takeover (D1) in §S12.6; producer sequence (D4) mapped in §S12.5; transport and hosting (D2, D8) in decision 4; consumer states (§S9 there) in §S11.2; share links (D7, D13) in §S11.2. Its latency target (≤ 3 s) is looser than §S5.4.10 and §S17; the stricter value applies. |
+| `SYS-SHARE` (v0.5) | Accounts, links, retention, consumer states | Product rules only; the technical contract is this spec and `SYS-SERVER`. One writer per match and no device takeover (D1) in §S12.6; the producer sequence (D4) is the `clientSequence` and the server assigns `serverSequence` (decision 21); hosting (D2, D8) is decision 4; consumer states are `SYS-SHARE-16`, `-17`; share links (D7, D13) are in §S11.2. The latency of `SYS-SHARE-01` (3 s) is the acceptance threshold; the stricter targets of `SYS-SERVER-13` apply. |
 | UI-CAPTURE-21 (gamepad, as built) | Gamepad as a command adapter | Debounce 40 ms (was 150 ms) in §S5.2; mapping, haptics and timings governed there. |
-| `SYS-SUMMARY` (1.2.0) | Summary contract | Governs the format; §S9 proposes five additive fields for 1.3.0 (was a different structure with `schemaVersion: 2.1.0`). |
-| `UI-REPORTS-SEASON` | Season consolidation | §S10 rules (sum numerators and denominators, deduplicate by match, separate calculation versions) match it; it reads summary schema 1.x, unchanged by the 1.3.0 additions. |
+| `SYS-SUMMARY` (1.3) | Summary contract | Governs the format and the five additive fields for summary schema 1.3.0 (§F4a there). |
+| `UI-REPORTS-SEASON` | Season consolidation | its rules (sum numerators and denominators, deduplicate by match, separate calculation versions) match it; it reads summary schema 1.x, unchanged by the 1.3.0 additions. |
 | `UI-COACH-INSIGHTS` (was the unified Coach Intelligence spec; the configurator and « Analyse » were removed by REQ1, REQ2) | Coach Intelligence | §S11.4: reads versioned analytics only, never writes to the Event Store. |
 | UI-COACH-SET-SUMMARY (end-of-set and timeout cards, as built), `UI-REPORTS-GENERATION` | Consumers of statistics | Read projections or the summary; no formula of their own (§S9). |
 

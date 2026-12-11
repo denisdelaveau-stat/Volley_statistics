@@ -18,3 +18,5 @@ js/orientation-matrix.js
 # Third-party code and the speech model, kept as published
 vendor/
 models/
+
+supabase/config.jsonc

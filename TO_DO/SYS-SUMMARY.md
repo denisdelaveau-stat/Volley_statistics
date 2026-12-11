@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `SYS-SUMMARY` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 1.2.1 (format `match-summary` 1.2.0) |
+| Version | 1.3 (format `match-summary` 1.2.0; 1.3.0 proposed, §F4a) |
 | Applies to | Target, after VolleyLive v1.28.0 |
-| Last review | 2026-11-29 |
+| Last review | 2026-12-11 |
 | Source of truth | None yet. |
-| Related specs | SYS-JSON (match document), SYS-SYNC §9 (additive fields), UI-REPORTS-GENERATION, UI-REPORTS-SEASON, DOM-STATS, UI-COACH-SET-SUMMARY (same indicator definitions) |
+| Related specs | SYS-JSON (match document), SYS-SYNC (`sourceRevision`), SYS-SERVER (where it can be generated), UI-REPORTS-GENERATION, UI-REPORTS-SEASON, DOM-STATS, UI-COACH-SET-SUMMARY (same indicator definitions) |
 
 ## 1. Purpose
 
@@ -53,6 +53,7 @@ the season consolidation (reads N summaries) and, optionally, the Coach View and
 | `SYS-SUMMARY-14` | Every `integrity` check of §F13 passes, and every figure equals the value recomputed from the match document. | §F13 |
 | `SYS-SUMMARY-15` | HTML and PDF reports display only values read from this file. | UI-REPORTS-GENERATION |
 | `SYS-SUMMARY-16` | Indicators share their definitions with the Coach View (side-out, break point, direct errors, runs, receptions: UI-COACH-SET-SUMMARY-08), so a value is the same in the card, the summary and the report. | Single definition |
+| `SYS-SUMMARY-17` | From format 1.3.0 the summary carries `source.matchId`, `source.sourceRevision`, `calculationVersion`, `acquisition` and `coverage` (§F4a), and its generation is idempotent per `(source.matchId, source.sourceRevision, calculationVersion)`; exactly one summary per match is current. | SYS-SYNC §S9 (moved here) |
 
 ## 5. States, errors and edge cases
 
@@ -75,6 +76,8 @@ season/<seasonId>/summaries/<matchId>.summary.json
 ```
 
 Generate or regenerate when: a match is closed, a match is imported, match events are corrected, or the user triggers a manual recompute.
+
+Open (`SYS-CONSOLIDATION`, O-1): whether the summary is generated on the device or on the server (SYS-SYNC §S13 `GET /summary`, `:rebuild`). In both cases it is the same document, produced by the shared derivation module (SYS-SHARE-22), and this spec remains the only definition of its format.
 Encoding: UTF-8, `.` as decimal separator.
 
 ### F4 Top-level structure
@@ -111,6 +114,30 @@ Encoding: UTF-8, `.` as decimal separator.
 | `keyMoments` | yes | Streaks, late-set results and lead profile (§F10). |
 | `calculationRules` | yes | Definitions embedded in the file (§F12). |
 | `integrity` | yes | Self-check results (§F13). |
+
+### F4a Additive fields for format 1.3.0 (proposed)
+
+Moved here from SYS-SYNC §S9 (`SYS-CONSOLIDATION`, 2026-12-11). A minor version: 1.2.x readers ignore these fields.
+
+| Field | Content |
+|---|---|
+| `source.matchId` | Canonical match identifier |
+| `source.sourceRevision` | Match revision the summary was computed from |
+| `calculationVersion` | Version of the statistics engine (SYS-SERVER §S8.3) |
+| `acquisition` | `mode`, `provider` (or `null`), `granularity` (SYS-SYNC §S4.8, SYS-PROVIDER §S5.4.7) |
+| `coverage` | Per metric: available, partial or `INSUFFICIENT_DATA`, with the reason |
+
+```json
+{
+  "schemaVersion": "1.3.0",
+  "source": { "matchId": "match-uuid", "sourceRevision": 420, "schemaVersion": "2.1.0" },
+  "calculationVersion": "stats-1.0.0",
+  "acquisition": { "mode": "MANUAL_VOLLEYLIVE", "provider": null, "granularity": "FULL_SCOUT" },
+  "coverage": {}
+}
+```
+
+Limitations and data-quality warnings stay in `integrity.limitations`. Generation is idempotent per `(source.matchId, source.sourceRevision, calculationVersion)`; reports consume the summary and implement no duplicate formula; unavailable metrics stay `null`; older summaries may be kept for audit, but exactly one is current.
 
 ### F5 `match` and `result`
 
@@ -757,6 +784,7 @@ To be written as unit tests on fixture matches when implemented.
 | `SYS-SUMMARY-09` to `-12` | Sums by phase and rotation, serving break-point, error balance and streaks equal the values recomputed from the match document. |
 | `SYS-SUMMARY-13`, `-14` | Every integrity check passes on the fixtures; `calculationRules` has every key. |
 | `SYS-SUMMARY-15`, `-16` | The report renders only summary values; side-out, break point, errors and runs equal the end-of-set card on the same set. |
+| `SYS-SUMMARY-17` | Two generations of the same revision give the same file; a new revision replaces the previous summary. |
 
 ## 10. History
 
@@ -765,3 +793,4 @@ To be written as unit tests on fixture matches when implemented.
 | 1.1.0 | — | Working spec `TO_DO/Match_Summary_JSON_Format_Spec.md`. |
 | 1.2.0 | — | Attack and efficiency by rotation; attack in side-out and transition; break-point when a player serves; total errors and balance; streaks and key moments (additive; 1.1.x files stay readable). |
 | 1.2.1 | 2026-11-29 | Rewritten on the spec template as `SYS-SUMMARY` (format unchanged, kept in §6 with its numbering §F*n*); principles and acceptance criteria become requirements `-01` to `-16`; `-16` aligns the definitions with the Coach View. |
+| 1.3 | 2026-12-11 | Consolidation (`SYS-CONSOLIDATION`): the additive fields of SYS-SYNC §S9 move here (§F4a, `-17`); generation on device or server left open (O-1). Format 1.2.0 unchanged. |
