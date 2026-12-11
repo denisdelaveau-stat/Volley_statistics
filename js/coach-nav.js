@@ -8,7 +8,20 @@
   var t = window.VolleyI18n.t;
   var C = P.C,
     esc = P.esc;
-  var TABS = ['overview', 'live-court', 'rotations', 'roster', 'ranking', 'matrix', 'set-summary', 'insights'];
+  // PREVIEW (removable): « Synthèse » is offered as four proposals, « Syn A » to « Syn D » (js/coach-synthese-variants.js).
+  var TABS = [
+    'overview',
+    'live-court',
+    'rotations',
+    'roster',
+    'ranking',
+    'matrix',
+    'syn-A',
+    'syn-B',
+    'syn-C',
+    'syn-D',
+    'insights',
+  ];
   var LABELS = {
     overview: 'coach.overviewTitle',
     rotations: 'coach.pageRotations',
@@ -34,13 +47,14 @@
   }
 
   function label(id) {
+    if (id.indexOf('syn-') === 0) return 'Syn ' + id.slice(4);
     return id === 'live-court' ? 'Live court' : t(LABELS[id]);
   }
   // A tab is offered when it can show something for the loaded data.
   function tabAvailable(id) {
     var d = C.data;
     if (!d || d.empty) return ['overview', 'live-court', 'rotations', 'roster'].indexOf(id) >= 0;
-    if (id === 'set-summary') return !!(P.summaryMoments && P.summaryMoments().length);
+    if (id === 'set-summary' || id.indexOf('syn-') === 0) return !!(P.summaryMoments && P.summaryMoments().length);
     return true;
   }
   function tabs() {
@@ -48,10 +62,11 @@
   }
   function activeTab() {
     // The Duel and « Fiche par poste » are reached from « Équipe »: its tab stays highlighted.
+    if (C.view === 'set-summary') return 'syn-' + (C.synVariant || 'A');
     return C.view === 'duel' || C.view === 'team-sheet' ? 'roster' : C.view;
   }
   function tabButton(id, active) {
-    var extra = id === 'set-summary' ? 'set-summary-tab' : '';
+    var extra = id.indexOf('syn-') === 0 ? 'set-summary-tab' : '';
     return (
       '<button type="button" data-coach-tab="' +
       id +
@@ -70,17 +85,9 @@
   function renderBrand() {
     P.screen.classList.toggle(
       'coach-page-compact',
-      [
-        'home',
-        'overview',
-        'rotations',
-        'roster',
-        'ranking',
-        'duel',
-        'team-sheet',
-        'matrix',
-        'insights',
-      ].indexOf(C.view) >= 0
+      ['home', 'overview', 'rotations', 'roster', 'ranking', 'duel', 'team-sheet', 'matrix', 'insights'].indexOf(
+        C.view
+      ) >= 0
     );
   }
   function renderNav() {
