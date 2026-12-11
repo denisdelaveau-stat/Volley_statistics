@@ -243,17 +243,18 @@ test('NAIA MEN worked examples (DOM-THRESHOLDS)', () => {
   assert.equal(s.reception.status, 'good');
   assert.equal(s.metrics.receptionQuality.warning, true);
 
-  // Setter defence: 6 ✓ of 11 = 54.5 % green.
+  // Setter defence: 9 of 11 kept in play (6 ✓ and 3 O) = 81.8 % green; only the 2 faults count against it.
   const setter = [{ number: 20, name: 'S', position: 'setter' }];
   s = V.stats(
     source(setter, [
       ...repeat(6, () => [act(20, 'defense', 'point')]),
-      ...repeat(5, () => [act(20, 'defense', 'continue')]),
+      ...repeat(3, () => [act(20, 'defense', 'continue')]),
+      ...repeat(2, () => [act(20, 'defense', 'error')]),
     ]),
     20,
     { kind: 'match' }
   );
-  assert.equal(Math.round(s.defence.quality * 10) / 10, 54.5);
+  assert.equal(Math.round(s.defence.quality * 10) / 10, 81.8);
   assert.equal(s.defence.status, 'good');
 
   // MB: 2 block points over 2 sets = 1.00 per set, green with a low sample.
@@ -358,7 +359,7 @@ test('the indicators of a position come in one list, the main one first; the Due
     'attackInvolvement',
   ]);
   assert.equal(V.indicators('libero')[0], 'receptionQuality');
-  assert.equal(V.indicators('setter')[0], 'setQuality');
+  assert.equal(V.indicators('setter')[0], 'attackOnSets'); // the pass is not graded: his figure is the attack on his sets
   for (const code of V.ROLE_CODES) {
     const d = plain(V.tiers(code));
     assert.ok(d.K1.length >= 2 && d.K1.length <= 4, `${code}: the key indicators of the Duel hold 2 to 4 indicators`);

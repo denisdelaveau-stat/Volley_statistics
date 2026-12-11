@@ -62,3 +62,19 @@ def test_the_figures_of_the_set_are_told_and_each_block_opens_its_detail(browser
     assert page.locator(f'.rotation-tabs [data-rotation="{key}"]').get_attribute("class") == "active"
     assert errors == []
     page.close()
+
+
+def test_the_best_scorer_counts_attack_serve_and_block_points_only(browser):
+    # A good reception or a defence noted « point » in a file is not a point: the card agrees with the player model.
+    page, errors = open_overview(browser, {"width": 1180, "height": 820})
+    number = page.locator(".ov-todo.use .ov-lead b").first.inner_text().lstrip("#")
+    text = page.locator(".ov-todo.use .ov-lead span").first.inner_text()
+    shown = int(text.split(",")[1].split()[0])
+    model = page.evaluate(
+        "n => { const C = window.VolleyCoachParts.C; return window.VolleyPlayer.stats(C.data, n,"
+        " { kind: 'set', set: +C.data.match.currentSet }).points; }",
+        number,
+    )
+    assert shown == model, (text, model)
+    assert errors == []
+    page.close()

@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `DOM-STATS` |
 | Status | Current |
-| Version | 1.4 |
+| Version | 1.5 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | `js/coach-core.js` (`metrics`, `status`, `pct`), `js/coach-live.js` (`livePlayerStats`, `skillEfficiency`), `coach-live-config.js`, `js/spectator-live-score.js` (`computeMomentum`), `spectator-live-config.js`, `js/spectator-ranking.js`, `js/spectator-core.js` (rally model), `js/index-match-rules.js` (`VolleyStats`) |
@@ -48,8 +48,8 @@ these values; they never compute an indicator of their own.
 
 | ID | Requirement | Source |
 |---|---|---|
-| `DOM-STATS-09` | A player's main skill is set for a setter, reception (or defense if no reception) for a libero, attack otherwise. | Live Court |
-| `DOM-STATS-10` | Skill efficiency: attack and block = (positive − negative) / actions × 100 (block only with intermediate contacts); reception = share of good receptions (level 2); serve = (aces + good) / judged serves (`-05`); defense = actions not negative / actions × 100 (used by the status rules of `-12`; the cards show the indicator of the position, UI-PLAYER-CARD-40). | Live Court |
+| `DOM-STATS-09` | A player's main skill is set for a setter (shown by his attack on his sets, `-10`: the pass is not graded), reception (or defense if no reception) for a libero, attack otherwise. | Product owner, 2026-12-11 |
+| `DOM-STATS-10` | Skill efficiency: attack and block = (positive − negative) / actions × 100 (block only with intermediate contacts); reception = share of good receptions (level 2); serve = (aces + good) / judged serves (`-05`); defense = balls kept in play (not a fault) / actions × 100 (the capture records no point on a defence, DOM-THRESHOLDS-04); attack on sets = (positive − negative) / attacks of the team after his sets × 100 (the cards show the indicator of the position, UI-PLAYER-CARD-40). | Live Court |
 | `DOM-STATS-11` | Player points = positive attacks, blocks and serves; player errors = negative actions. | Live Court |
 | `DOM-STATS-12` | Status (from `coach-live-config.js`, with at least 3 main-skill actions): difficulty when 3 errors in a row, efficiency < 15 after 6 attempts, 4 errors with efficiency < 25, or a drop of 30 points over the last 5 actions; watch when 2 errors in a row, efficiency < 30 after 5 attempts, reception ≥ 40 % negative over the last 5, or a drop of 15; otherwise good. Two positive actions in a row with a rolling efficiency ≥ 30 bring the status back to good. Then one judgement: when the main indicator of the position has a rule (DOM-THRESHOLDS) and its tile is coloured, the card status is the colour of that tile, except 3 errors in a row, which stays « Difficulté »; the setter, whose main indicator has no rule, keeps the status of the rules above. | Live Court thresholds |
 | `DOM-STATS-13` | Trend of an indicator: compares the last 5 actions of that kind with the mean of all the actions before them (at least 3 before). An arrow (up or down) only when the gap is larger than the noise, `factor × spread × √(1/5 + 1/before)` with the spread of the actions at least 30 points (`trendMinBefore`, `trendNoiseFactor`, `trendNoiseFloor` in `coach-live-config.js`); stable otherwise; not known with fewer than 8 actions. The trend is computed once, by `VolleyPlayer` (`trendInfo`). | Live Court; decision of 2026-12-08 |
@@ -63,7 +63,7 @@ these values; they never compute an indicator of their own.
 | `DOM-STATS-16` | Score delta of a rally = HOME score − AWAY score after it. | Spectator graph |
 | `DOM-STATS-17` | A fault is an action in error; it counts for the team of the player who made it. Cumulative faults and fault delta (HOME − AWAY) are counted rally after rally. | Spectator graph |
 | `DOM-STATS-18` | Momentum over the last 8 points of the set (at least 4): share of points won by each team; a team leads when it won at least 70 % of them, otherwise balanced. The current streak is the number of consecutive points won by the last scorer. | `spectator-live-config.js` |
-| `DOM-STATS-19` | Ranking per category (attack, block, defence, reception, service) and per player: points, errors, total and delta = points − errors. Highlight sorts by points, Lowlight by errors, Delta by delta, ties broken by the other counts, then total actions, then first appearance. For the serve, the points are the aces and the efficiency is the serve % of `-05` (« NA » without a judged serve). | Spectator ranking |
+| `DOM-STATS-19` | Ranking per category (attack, block, defence, reception, service) and per player: points, errors, total and delta = points − errors. Highlight sorts by points, Lowlight by errors, Delta by delta, ties broken by the other counts, then total actions, then first appearance. For the serve, the points are the aces and the efficiency is the serve % of `-05` (« NA » without a judged serve). On the cards the figure is named for what it counts: « aces », « bonnes » (receptions), « en jeu » (defences); only the attack and the block count « pts ». | Spectator ranking |
 
 ### 4.4 Report statistics
 
@@ -119,3 +119,4 @@ Not applicable (rules only). Texts: `coach.*`, `spectator.*`, `stats.*` keys (SY
 | 1.2 | 2026-12-10 | One judgement per player: the card status follows the tile of the main indicator (`-12`). |
 | 1.3 | 2026-12-10 | Reception figures on the good receptions only, with their own limits (`-04`, `-07`, `-10`). |
 | 1.4 | 2026-12-11 | Serve graded on four levels: figure (aces + good) / serves, limits 40 / 25 (`-05`, `-07`, `-10`, `-19`). |
+| 1.5 | 2026-12-11 | Setter: main figure is the attack on his sets; defence = balls kept in play (`-09`, `-10`); ranking units (`-19`). |

@@ -500,7 +500,7 @@
   function mix(x) {
     return (
       '<div class="at-mix"><span class="plus">' +
-      esc(t('attackShare.mixPoints', { n: x.kills })) +
+      esc(t(x.kills === 1 ? 'attackShare.mixPoint' : 'attackShare.mixPoints', { n: x.kills })) +
       '</span><span class="' +
       (x.errors ? 'minus' : 'zero') +
       '">' +

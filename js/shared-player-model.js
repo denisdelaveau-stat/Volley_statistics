@@ -64,7 +64,7 @@
       K3: ['defenceQuality'],
     },
     S: {
-      K1: ['setQuality', 'attackOnSets', 'defenceQuality'],
+      K1: ['attackOnSets', 'defenceQuality'],
       K2: ['serveEffectiveness', 'blockImpact'],
       K3: ['attackEfficiency', 'receptionQuality'],
     },
@@ -565,7 +565,7 @@
     if (skill === 'defense')
       return Math.round(
         (count(events, function (e) {
-          return outcome(e) === 'positive';
+          return outcome(e) !== 'negative';
         }) *
           100) /
           events.length
@@ -616,6 +616,13 @@
       x = 0;
     events.forEach(function (e) {
       var o = skill === 'reception' ? receptionGrade(e) : outcome(e);
+      // A defence is successful when the ball stays in play (product owner, 2026-12-11): the capture records no point
+      // on a defence, so only the faults count against it.
+      if (skill === 'defense') {
+        if (o === 'negative') x++;
+        else ok++;
+        return;
+      }
       if (o === 2 || o === 'positive') ok++;
       else if (o === 0 || o === 'negative') x++;
     });
@@ -945,12 +952,12 @@
       ALERT_METRIC = {
         attackEff: 'attackEfficiency',
         receptionUnstable: 'receptionQuality',
-        settingErrors: 'setQuality',
+        settingErrors: 'attackOnSets',
         serveErrors2: 'serveEffectiveness',
       },
       MAIN_METRIC = {
         attack: 'attackEfficiency',
-        set: 'setQuality',
+        set: 'attackOnSets',
         reception: 'receptionQuality',
         defense: 'defenceQuality',
       },

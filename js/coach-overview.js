@@ -225,7 +225,8 @@
       if (!ownEvent(e) || e.player == null) return;
       var x = tally[e.player] || (tally[e.player] = { number: e.player, n: 0, points: 0, errors: 0 });
       x.n++;
-      if (e.result === 'point') x.points++;
+      // Only an attack, a serve or a block scores: a good reception or a defence recorded as « point » is not a point.
+      if (e.result === 'point' && ['attack', 'service', 'block'].indexOf(e.action) >= 0) x.points++;
       if (e.result === 'error') x.errors++;
     });
     var played = Object.keys(tally).map(function (k) {

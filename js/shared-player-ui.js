@@ -151,8 +151,8 @@
     var c = m.counts || {};
     if (m.metricId === 'blockImpact') {
       if (m.sets === 1)
-        return t(m.blocks === 1 ? 'coach.live.blockSubOneSet' : 'coach.live.blockSubSet', { n: m.blocks });
-      return t(m.blocks === 1 ? 'coach.live.blockSubOne' : 'coach.live.blockSub', {
+        return t(m.blocks <= 1 ? 'coach.live.blockSubOneSet' : 'coach.live.blockSubSet', { n: m.blocks || 0 });
+      return t(m.blocks <= 1 ? 'coach.live.blockSubOne' : 'coach.live.blockSub', {
         n: m.blocks || 0,
         sets: m.sets || 0,
       });
@@ -173,7 +173,7 @@
               ? t('player.service.goodOne')
               : t('player.service.goodNone'),
         aces:
-          c.ok > 1
+          c.aces > 1
             ? t('player.service.aces', { n: c.aces })
             : c.aces === 1
               ? t('player.service.aceOne')
