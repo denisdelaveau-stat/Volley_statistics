@@ -50,6 +50,25 @@ def test_without_configuration_the_card_says_matches_stay_local(browser):
     assert errors == []
 
 
+def test_unconfigured_card_saves_the_public_key_and_refuses_a_secret_one(browser):
+    page, errors = open_app(browser, configured=False)
+    page.locator("#homeSettings").click()
+    page.locator("[data-account-cfg]").click()
+    assert "Saisis" in page.locator("#accMsg").inner_text()
+    page.fill("#accCfgKey", "sb_secret_abc")
+    page.locator("[data-account-cfg]").click()
+    assert "secrète" in page.locator("#accMsg").inner_text()
+    assert page.evaluate("localStorage.getItem('volleyLive.syncConfig.v1')") is None
+    page.fill("#accCfgKey", "sb_publishable_test")
+    with page.expect_navigation():
+        page.locator("[data-account-cfg]").click()
+    stored = json.loads(page.evaluate("localStorage.getItem('volleyLive.syncConfig.v1')"))
+    assert stored["key"] == "sb_publishable_test" and stored["url"].startswith("https://")
+    page.locator("#homeSettings").click()
+    assert page.locator("[data-account-in]").count() == 1
+    assert errors == []
+
+
 def test_signed_out_card_asks_for_credentials_and_refuses_empty_ones(browser):
     page, errors = open_app(browser)
     page.locator("#homeSettings").click()

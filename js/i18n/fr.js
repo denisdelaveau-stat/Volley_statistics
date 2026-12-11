@@ -94,7 +94,12 @@ window.VolleyI18nMessages.fr = {
   'settings.account.outHint':
     'Sans compte, les matchs restent sur cet appareil. Avec un compte, ils peuvent être synchronisés et retrouvés sur un autre appareil.',
   'settings.account.unconfigured':
-    'La synchronisation n’est pas configurée sur cet appareil : les matchs restent locaux.',
+    'La synchronisation n’est pas configurée sur cet appareil : les matchs restent locaux. Pour l’activer, saisis l’adresse du serveur et la clé publique (sb_publishable_…).',
+  'settings.account.cfgUrl': 'Adresse du serveur (https://…supabase.co)',
+  'settings.account.cfgKey': 'Clé publique (sb_publishable_…)',
+  'settings.account.cfgSave': 'Enregistrer et activer',
+  'settings.account.cfgNeed': 'Saisis une adresse https:// et la clé publique.',
+  'settings.account.cfgSecret': 'Cette clé est secrète : n’utilise ici que la clé publique (sb_publishable_…).',
   'settings.account.email': 'adresse e-mail',
   'settings.account.password': 'mot de passe (8 caractères minimum)',
   'settings.account.signIn': 'SE CONNECTER',

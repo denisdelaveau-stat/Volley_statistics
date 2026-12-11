@@ -17,7 +17,21 @@
     var s = A.state(),
       h = '<label class="field-label">' + esc(t('settings.account')) + '</label>';
     if (s.status === 'UNCONFIGURED')
-      return h + '<p class="su-hint">' + esc(t('settings.account.unconfigured')) + '</p>';
+      return (
+        h +
+        '<p class="su-hint">' +
+        esc(t('settings.account.unconfigured')) +
+        '</p><input type="url" id="accCfgUrl" class="acc-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' +
+        esc(t('settings.account.cfgUrl')) +
+        '" value="' +
+        esc((window.VolleySyncConfig && window.VolleySyncConfig.url) || '') +
+        '"><input type="text" id="accCfgKey" class="acc-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' +
+        esc(t('settings.account.cfgKey')) +
+        '"><div class="su-format"><button type="button" class="su-btn sel" data-account-cfg>' +
+        esc(t('settings.account.cfgSave')) +
+        '</button></div>' +
+        msgHtml()
+      );
     if (s.status === 'SIGNED_IN') {
       return (
         h +
@@ -67,9 +81,13 @@
     var card = $('accountCard');
     if (!card) return;
     // Typed values survive a redraw caused by a message.
-    var email = $('accEmail') ? $('accEmail').value : '';
+    var email = $('accEmail') ? $('accEmail').value : '',
+      cfgUrl = $('accCfgUrl') ? $('accCfgUrl').value : null,
+      cfgKey = $('accCfgKey') ? $('accCfgKey').value : '';
     card.innerHTML = innerHtml();
     if ($('accEmail')) $('accEmail').value = email;
+    if ($('accCfgUrl') && cfgUrl !== null) $('accCfgUrl').value = cfgUrl;
+    if ($('accCfgKey')) $('accCfgKey').value = cfgKey;
   }
   // State of the synchronized match being captured (js/sync-capture.js), shown in the pill instead of « CONNECTÉ ».
   function syncLabel(st) {
@@ -115,10 +133,32 @@
       pill();
     });
   }
+  // Saves the server address and the PUBLIC key on this device, then reloads: the configuration is read at start.
+  function saveConfig() {
+    var url = ($('accCfgUrl') && $('accCfgUrl').value.trim()) || '',
+      key = ($('accCfgKey') && $('accCfgKey').value.trim()) || '';
+    if (!/^https:\/\/[^/\s]+$/.test(url.replace(/\/+$/, '')) || !key) {
+      message = t('settings.account.cfgNeed');
+      return redraw();
+    }
+    if (/^sb_secret_|service_role/i.test(key)) {
+      message = t('settings.account.cfgSecret');
+      return redraw();
+    }
+    try {
+      localStorage.setItem('volleyLive.syncConfig.v1', JSON.stringify({ url: url.replace(/\/+$/, ''), key: key }));
+    } catch (e) {
+      message = t('settings.account.cfgNeed');
+      return redraw();
+    }
+    window.location.reload();
+  }
   document.addEventListener('click', function (e) {
-    var el = e.target.closest && e.target.closest('[data-account-in],[data-account-up],[data-account-out]');
+    var el =
+      e.target.closest && e.target.closest('[data-account-in],[data-account-up],[data-account-out],[data-account-cfg]');
     if (!el || el.disabled) return;
-    if (el.hasAttribute('data-account-in')) run('signIn');
+    if (el.hasAttribute('data-account-cfg')) saveConfig();
+    else if (el.hasAttribute('data-account-in')) run('signIn');
     else if (el.hasAttribute('data-account-up')) run('signUp');
     else A.signOut().then(redraw);
   });

@@ -92,7 +92,13 @@ window.VolleyI18nMessages.en = {
   'settings.account.out': 'Not signed in',
   'settings.account.outHint':
     'Without an account, matches stay on this device. With an account, they can be synchronized and found on another device.',
-  'settings.account.unconfigured': 'Synchronization is not configured on this device: matches stay local.',
+  'settings.account.unconfigured':
+    'Synchronization is not configured on this device: matches stay local. To enable it, enter the server address and the public key (sb_publishable_…).',
+  'settings.account.cfgUrl': 'Server address (https://…supabase.co)',
+  'settings.account.cfgKey': 'Public key (sb_publishable_…)',
+  'settings.account.cfgSave': 'Save and enable',
+  'settings.account.cfgNeed': 'Enter an https:// address and the public key.',
+  'settings.account.cfgSecret': 'This key is secret: only use the public key (sb_publishable_…) here.',
   'settings.account.email': 'e-mail address',
   'settings.account.password': 'password (8 characters minimum)',
   'settings.account.signIn': 'SIGN IN',
