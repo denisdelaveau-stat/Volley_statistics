@@ -1,0 +1,84 @@
+/* Account card of Settings and account pill of Home (slice A2). Uses the existing .su-card / .su-btn / .su-hint. */
+.su-account .acc-title,
+.su-account .acc-email {
+  font-weight: 700;
+  margin: 2px 0 6px;
+  overflow-wrap: anywhere;
+}
+.su-account .acc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+.su-account .acc-chip {
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.su-account .acc-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 8px;
+  padding: 11px;
+  border: 1px solid #2b5f94;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+  font: inherit;
+}
+.su-account .acc-msg {
+  min-height: 1.2em;
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+.su-account .su-btn[disabled] {
+  opacity: 0.55;
+}
+#homeScreen .home-account-pill {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  right: 12px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 99px;
+  background: rgba(7, 26, 52, 0.75);
+  color: #fff;
+  font:
+    700 11px/1 system-ui,
+    sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+#homeScreen .home-account-pill[hidden] {
+  display: none;
+}
+#homeScreen .home-account-pill .acc-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #5be3a0;
+}
+.su-account .su-hint {
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: none;
+}
+#suCapture .su-hint {
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: none;
+}
+#homeScreen .home-account-pill .acc-dot[data-tone='warn'] {
+  background: #ffb347;
+}
+#homeScreen .home-account-pill .acc-dot[data-tone='bad'] {
+  background: #ff6b6b;
+}

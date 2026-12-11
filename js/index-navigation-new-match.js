@@ -228,6 +228,7 @@
     opp: '',
     name: '',
     nameAuto: true,
+    mode: 'local',
     roster: [],
     sort: 'number',
     setterZone: 'p1',
@@ -415,6 +416,55 @@
     });
     return h + '</div></div>';
   }
+  // One identifier per device, kept for ever: the server keys the single writer of a match on it (SYS-SYNC §S12.6).
+  function deviceId() {
+    var k = 'volleyLive.deviceId.v1',
+      id = localStorage.getItem(k);
+    if (!id) {
+      id = 'dev-' + window.crypto.randomUUID();
+      localStorage.setItem(k, id);
+    }
+    return id;
+  }
+  function accountIn() {
+    return !!(window.VolleyAccount && window.VolleyAccount.signedIn());
+  }
+  // Mock-up A: two buttons on the first screen. Hidden when the synchronization is not configured on this device.
+  function captureCard() {
+    var acc = window.VolleyAccount;
+    if (!acc || !acc.configured()) return '';
+    var signed = acc.signedIn(),
+      sync = S.mode === 'synchronized' && signed;
+    return (
+      '<div class="su-card" id="suCapture"><label class="field-label">' +
+      esc(i18n.t('wizard.capture')) +
+      '</label><div class="su-format"><button type="button" class="su-btn' +
+      (sync ? ' sel' : '') +
+      '" data-capture-mode="synchronized" aria-pressed="' +
+      (sync ? 'true' : 'false') +
+      '"' +
+      (signed ? '' : ' disabled') +
+      '>' +
+      esc(i18n.t('wizard.captureSync')) +
+      '<small>' +
+      esc(i18n.t('wizard.captureSyncDetail')) +
+      '</small></button><button type="button" class="su-btn' +
+      (sync ? '' : ' sel') +
+      '" data-capture-mode="local" aria-pressed="' +
+      (sync ? 'false' : 'true') +
+      '">' +
+      esc(i18n.t('wizard.captureLocal')) +
+      '<small>' +
+      esc(i18n.t('wizard.captureLocalDetail')) +
+      '</small></button></div><div class="su-hint">' +
+      esc(
+        signed
+          ? (sync ? i18n.t('wizard.captureDestination') + ' · ' : '') + i18n.t('wizard.captureFixed')
+          : i18n.t('wizard.captureNeedAccount')
+      ) +
+      '</div></div>'
+    );
+  }
   function renderSetup() {
     var names = teamNames(),
       body = $('suBody'),
@@ -470,7 +520,8 @@
           esc(S.name) +
           '"><div class="su-hint">' +
           esc(i18n.t('wizard.matchNameHint')) +
-          '</div></div>';
+          '</div></div>' +
+          captureCard();
       body.innerHTML = h + '</div>';
       next.textContent = i18n.t('wizard.validate');
       next.disabled = !S.teamKey || !S.opp.trim();
@@ -579,6 +630,7 @@
       opp: '',
       name: '',
       nameAuto: true,
+      mode: accountIn() ? 'synchronized' : 'local',
       roster: [],
       sort: 'number',
       setterZone: 'p1',
@@ -590,6 +642,14 @@
     show(setup);
   }
   $('homeNew').addEventListener('click', openSetup);
+  $('suBody').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-capture-mode]');
+    if (!b || b.disabled) return;
+    S.opp = (($('suOpp') && $('suOpp').value) || S.opp).trim();
+    S.name = (($('suName') && $('suName').value) || S.name).trim();
+    S.mode = b.dataset.captureMode === 'synchronized' ? 'synchronized' : 'local';
+    renderSetup();
+  });
   $('suBody').addEventListener('change', function (e) {
     var t = e.target;
     if (t.id === 'suTeamSelect') {
@@ -737,12 +797,33 @@
         format: { setsToWin: settingsGet().setsToWin, setPoints: 25, decidingSetPoints: 15 },
         currentSet: 1,
         subs: [],
+        capture: { mode: 'local' },
       };
-    localStorage.setItem(KM, JSON.stringify(m));
-    localStorage.setItem(KE, '[]');
-    localStorage.setItem(KD, '[]');
-    sessionStorage.setItem(STAGE, 'capture');
-    location.reload();
+    function save() {
+      localStorage.setItem(KM, JSON.stringify(m));
+      localStorage.setItem(KE, '[]');
+      localStorage.setItem(KD, '[]');
+      sessionStorage.setItem(STAGE, 'capture');
+      location.reload();
+    }
+    if (S.mode === 'synchronized' && accountIn()) {
+      // The server match id and the destination are fixed now; the match is created on the server at the first send.
+      window.VolleyAccount.personalClubId().then(function (clubId) {
+        if (!clubId) {
+          $('suMsg').textContent = i18n.t('wizard.errorClub');
+          return;
+        }
+        m.capture = {
+          mode: 'synchronized',
+          serverMatchId: window.crypto.randomUUID(),
+          clubId: clubId,
+          clientId: deviceId(),
+        };
+        save();
+      });
+      return;
+    }
+    save();
   });
 
   var stage = sessionStorage.getItem(STAGE);

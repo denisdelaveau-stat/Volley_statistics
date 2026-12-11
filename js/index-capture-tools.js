@@ -297,6 +297,8 @@
     function persist(msg) {
       localStorage.setItem(STORAGE_DATA, JSON.stringify(DATA));
       localStorage.setItem(STORAGE_EVENTS, JSON.stringify(EVENTS));
+      // Synchronized matches compare the journal with their outbox (js/sync-capture.js).
+      window.dispatchEvent(new Event('volleylive:events-changed'));
       if (msg) status.textContent = msg;
     }
     VC.logSubstitution = function (ev) {

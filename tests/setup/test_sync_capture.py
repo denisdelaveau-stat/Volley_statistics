@@ -1,0 +1,129 @@
+"""Synchronized capture (slice A2): the local journal feeds the outbox; a fake server stands in for Supabase."""
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "home"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_capture_mode import open_wizard, finish_wizard  # noqa: E402
+
+SERVER = """
+window.__calls = []; window.__stored = []; window.__offline = false; window.__created = [];
+(function () {
+  var cc = __stub.createClient;
+  __stub.createClient = function () {
+    var c = cc();
+    c.rpc = function (name, args) {
+      window.__calls.push(name);
+      if (window.__offline) return Promise.reject(new TypeError('Failed to fetch'));
+      if (name === 'create_match') { window.__created.push(args.p_id); return Promise.resolve({ data: args.p_id }); }
+      var acks = [];
+      args.p_events.forEach(function (e) {
+        var known = window.__stored.filter(function (s) { return s.eventId === e.eventId; })[0];
+        if (!known) { window.__stored.push(e); }
+        acks.push({ eventId: e.eventId, status: 'ACKNOWLEDGED', idempotentReplay: !!known });
+      });
+      return Promise.resolve({ data: { acks: acks, acceptedUpTo: window.__stored.length } });
+    };
+    return c;
+  };
+})();
+"""
+
+
+def start_synchronized_match(browser):
+    # The init script that builds the fake server must run after the supabase stub: open_wizard registers the stub first.
+    page, errors = open_wizard(browser, signed_in=True)
+    page.add_init_script(SERVER)
+    match = finish_wizard(page)  # reloads into the capture screen with the init scripts in place
+    page.wait_for_timeout(500)
+    return page, errors, match
+
+
+def add_event(page, event_id):
+    page.evaluate(
+        """id => { const k = window.VolleyDomain.STORAGE.captureEvents;
+          const list = JSON.parse(localStorage.getItem(k) || '[]');
+          list.push({ id: list.length + 1, eventId: id, set: 1, action: 'attack', result: 'point', player: 3 });
+          localStorage.setItem(k, JSON.stringify(list));
+          window.dispatchEvent(new Event('volleylive:events-changed')); }""",
+        event_id,
+    )
+    page.wait_for_timeout(250)
+
+
+def remove_event(page, event_id):
+    page.evaluate(
+        """id => { const k = window.VolleyDomain.STORAGE.captureEvents;
+          const list = JSON.parse(localStorage.getItem(k) || '[]').filter(e => e.eventId !== id);
+          localStorage.setItem(k, JSON.stringify(list));
+          window.dispatchEvent(new Event('volleylive:events-changed')); }""",
+        event_id,
+    )
+    page.wait_for_timeout(250)
+
+
+def stored_ids(page):
+    return page.evaluate("window.__stored.map(e => e.eventId)")
+
+
+def test_a_synchronized_match_is_created_on_the_server_then_its_events_follow(browser):
+    page, errors, match = start_synchronized_match(browser)
+    assert page.evaluate("window.__created") == [match["capture"]["serverMatchId"]]
+    assert stored_ids(page) == ["match-" + match["capture"]["serverMatchId"]]
+    add_event(page, "e1")
+    add_event(page, "e2")
+    assert stored_ids(page)[1:] == ["e1", "e2"]
+    assert page.evaluate("window.__stored[0].eventType") == "MATCH_CREATED"
+    assert page.evaluate("window.__stored[1].eventType") == "ACTION_RECORDED"
+    assert page.evaluate("window.VolleySyncCapture.outbox().items.length") == 0
+    assert page.evaluate("window.VolleySyncStatus.pending") == 0
+    assert errors == []
+
+
+def test_offline_events_wait_then_arrive_in_order_without_duplicate(browser):
+    page, errors, _ = start_synchronized_match(browser)
+    page.evaluate("window.__offline = true")
+    for n in range(1, 6):
+        add_event(page, f"o{n}")
+    assert page.evaluate("window.VolleySyncCapture.outbox().items.length") == 5
+    assert page.evaluate("window.VolleySyncStatus.state") == "OFFLINE"
+    assert "HORS LIGNE" in page.locator("#homeAccountPill").inner_text()
+    assert [i for i in stored_ids(page) if i.startswith("o")] == []
+    page.evaluate("window.__offline = false; window.dispatchEvent(new Event('online'))")
+    page.wait_for_timeout(500)
+    ids = [i for i in stored_ids(page) if i.startswith("o")]
+    assert ids == ["o1", "o2", "o3", "o4", "o5"]
+    assert len(stored_ids(page)) == len(set(stored_ids(page)))
+    assert page.evaluate("window.VolleySyncCapture.outbox().items.length") == 0
+    assert errors == []
+
+
+def test_undo_before_sending_leaves_no_trace_undo_after_sending_sends_a_cancellation(browser):
+    page, errors, _ = start_synchronized_match(browser)
+    page.evaluate("window.__offline = true")
+    add_event(page, "u1")
+    add_event(page, "u2")
+    remove_event(page, "u2")  # not sent: taken back
+    assert [i["eventId"] for i in page.evaluate("window.VolleySyncCapture.outbox().items")] == ["u1"]
+    page.evaluate("window.__offline = false; window.dispatchEvent(new Event('online'))")
+    page.wait_for_timeout(500)
+    assert "u2" not in stored_ids(page)
+    remove_event(page, "u1")  # already sent: cancelled by a new event
+    page.wait_for_timeout(300)
+    types = page.evaluate("window.__stored.map(e => e.eventType)")
+    assert types[-1] == "EVENT_VOIDED"
+    assert page.evaluate("window.__stored[window.__stored.length - 1].payload.voids") == "u1"
+    assert errors == []
+
+
+def test_a_local_match_never_calls_the_server(browser):
+    page, errors = open_wizard(browser, signed_in=True)
+    page.add_init_script(SERVER)
+    page.click('[data-capture-mode="local"]')
+    finish_wizard(page)
+    page.wait_for_timeout(400)
+    add_event(page, "l1")
+    assert page.evaluate("window.__calls") == []
+    assert page.evaluate("window.VolleySyncCapture.outbox()") is None
+    assert errors == []

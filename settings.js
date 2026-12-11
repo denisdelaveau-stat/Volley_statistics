@@ -207,6 +207,7 @@
   }
   function renderSettings() {
     var h =
+      (window.VolleyAccountUi ? window.VolleyAccountUi.cardHtml() : '') +
       '<div class="su-card"><label class="field-label">' +
       esc(t('settings.matchFormat')) +
       '</label><div class="su-format">' +

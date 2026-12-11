@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <title>Volley Live Capture</title>
-<link rel="stylesheet" href="css/index-theme.css"><!-- TEST MODE (removable) --><link rel="stylesheet" href="css/test-mode.css"><link rel="stylesheet" href="css/player-card.css"><link rel="stylesheet" href="coach.css"><link rel="stylesheet" href="css/coach-set-summary.css"><link rel="stylesheet" href="css/coach-home.css"><link rel="stylesheet" href="css/coach-insights.css"><link rel="stylesheet" href="css/coach-matrix.css"><link rel="stylesheet" href="css/coach-sheet.css"><link rel="stylesheet" href="css/coach-roster.css"><link rel="stylesheet" href="css/coach-duel.css"><link rel="stylesheet" href="css/coach-overview.css"><link rel="stylesheet" href="css/ranking.css"><link rel="stylesheet" href="css/coach-team.css"><link rel="stylesheet" href="match-hub.css"><link rel="stylesheet" href="team-management.css"><link rel="stylesheet" href="runtime-input.css"><link rel="stylesheet" href="css/themes.css"><script src="js/shared-dom.js"></script><script src="js/shared-domain.js"></script><script src="js/shared-theme.js"></script><script src="js/shared-role.js"></script><script src="js/i18n/fr.js"></script><script src="js/i18n/en.js"></script><script src="js/shared-i18n.js"></script><script src="js/shared-player-ui.js"></script><script src="js/shared-score-gap.js"></script><script src="statistics/adapter.js"></script><script src="js/shared-player-model.js"></script><script type="text/plain" id="attCss">.att-section{margin:14px 0}
+<link rel="stylesheet" href="css/index-theme.css"><!-- TEST MODE (removable) --><link rel="stylesheet" href="css/test-mode.css"><link rel="stylesheet" href="css/player-card.css"><link rel="stylesheet" href="coach.css"><link rel="stylesheet" href="css/coach-set-summary.css"><link rel="stylesheet" href="css/coach-home.css"><link rel="stylesheet" href="css/coach-insights.css"><link rel="stylesheet" href="css/coach-matrix.css"><link rel="stylesheet" href="css/coach-sheet.css"><link rel="stylesheet" href="css/coach-roster.css"><link rel="stylesheet" href="css/coach-duel.css"><link rel="stylesheet" href="css/coach-overview.css"><link rel="stylesheet" href="css/ranking.css"><link rel="stylesheet" href="css/coach-team.css"><link rel="stylesheet" href="match-hub.css"><link rel="stylesheet" href="team-management.css"><link rel="stylesheet" href="runtime-input.css"><link rel="stylesheet" href="css/themes.css"><link rel="stylesheet" href="css/sync-account.css"><script src="js/shared-dom.js"></script><script src="js/shared-domain.js"></script><script src="js/shared-theme.js"></script><script src="js/shared-role.js"></script><script src="js/i18n/fr.js"></script><script src="js/i18n/en.js"></script><script src="js/shared-i18n.js"></script><script src="js/shared-player-ui.js"></script><script src="js/shared-score-gap.js"></script><script src="statistics/adapter.js"></script><script src="js/shared-player-model.js"></script><script type="text/plain" id="attCss">.att-section{margin:14px 0}
 .att-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .att-head h3{margin:0;font-size:18px}
 .att-scope{display:flex;gap:6px}
@@ -72,6 +72,7 @@
 </div>
 <div id="homeScreen" role="dialog" aria-labelledby="homeTitle">
   <div class="home-spacer" aria-hidden="true"></div>
+  <button type="button" class="home-account-pill" id="homeAccountPill" hidden><span class="acc-dot" aria-hidden="true"></span><span data-pill-label data-i18n="home.account.label">CONNECTÉ</span></button>
   <div class="home-brand"><h1 id="homeTitle">VolleyLive <span>Insight</span></h1></div>
   <main class="home-actions home-content home-zones" aria-label="Sections de l’application" data-i18n-attr="aria-label:home.sectionsLabel">
     <button type="button" class="home-btn home-zone-card home-zone-setup" id="homeSetupCapture"><span class="home-zone-icon" aria-hidden="true">⌁</span><span class="home-zone-copy"><span class="home-zone-kicker" data-i18n="nav.writeAccess">ACCÈS EN ÉCRITURE</span><span class="home-main" data-i18n="nav.setupCapture">PRÉPARATION &amp; SAISIE</span></span><span class="home-chevron" aria-hidden="true">›</span></button>
@@ -80,7 +81,7 @@
     <button type="button" class="home-btn home-menu-card home-settings" id="homeSettings"><span class="home-menu-icon" aria-hidden="true">⚙</span><span class="home-copy"><span class="home-main" data-i18n="home.settings">RÉGLAGES</span></span><span class="home-chevron" aria-hidden="true">›</span></button>
   </main>
   <div id="homeInstall" hidden><span data-i18n="home.installTap">Pour l’utiliser hors ligne sur iPhone, touchez</span> <b data-i18n="home.installShare">Partager</b><span data-i18n="home.installThen">, puis</span> <b data-i18n="home.installAdd">Sur l’écran d’accueil</b>.</div>
-  <div class="home-version" id="appVersion">sys-deployment · build 351</div>
+  <div class="home-version" id="appVersion">sys-deployment · build 352</div>
 </div>
 
 <div id="setupCaptureScreen" class="app-overlay navigation-screen" hidden aria-labelledby="setupCaptureTitle">
@@ -183,6 +184,13 @@
 <script src="team-management.js"></script>
 <script src="js/orientation-matrix.js"></script>
 <script src="js/orientation-advice.js"></script>
+<script src="vendor/supabase/supabase.js"></script>
+<script src="js/sync-config.js"></script>
+<script src="js/sync-outbox.js"></script>
+<script src="js/sync-client.js"></script>
+<script src="js/sync-account.js"></script>
+<script src="js/sync-account-ui.js"></script>
+<script src="js/sync-capture.js"></script>
 <script src="settings.js"></script>
 <script src="js/index-pwa.js"></script>
 <!-- v1.4.1 global tap guard superseded by the v1.6.0 post-result guard. -->
