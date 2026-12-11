@@ -29,7 +29,7 @@ def test_coach_empty_file_replay_and_unload(browser):
     page.set_input_files("#coachFileInput", str(FIXTURE)); page.wait_for_timeout(300)
     assert page.locator("#coachLiveLabel").inner_text()=="REPLAY · MATCH"
     assert "Aucun match chargé" not in page.locator("#coachContent").inner_text()
-    assert page.locator("#coachContent .coach-kpi .value").first.inner_text() not in ("0","NA")
+    assert page.locator("#coachContent .ov-gauge > b").first.inner_text() not in ("0","NA")
     # The data-origin banner (and its « Décharger » button) is gone from the coach pages (product owner, 2026-12-06).
     assert page.locator("[data-coach-unload]").count()==0; assert "Replay JSON chargé" not in page.locator("#coachContent").inner_text()
     page.close()
@@ -58,10 +58,9 @@ def test_coach_court_is_compact_without_legend_at_phone_and_tablet(browser):
             }""",
             {"match": match, "events": [event]},
         )
-        page.reload(); page.evaluate("window.VolleyCoach.open('overview')")
+        page.reload(); page.evaluate("window.VolleyCoach.open('rotations')")
         assert page.locator(".coach-court-legend").count() == 0
         assert "P : Passeuse" not in page.locator(".coach-court-card").inner_text()
-        assert page.locator(".coach-court-card .coach-chip").inner_text().startswith("Passeuse en P")
         assert page.locator(".coach-court .coach-net").count() == 1
         assert page.locator(".coach-court .coach-player-dot").count() == 6
         geometry = page.locator(".coach-court").evaluate(

@@ -111,27 +111,9 @@
     if (sel.length >= MAX_SELECTED) return 'full';
     return 'ok';
   }
-  // Two players of the same position can start a duel.
-  // A single player can start it too (UI-COACH-DUEL-11): the other slot is filled by default.
-  function defaultMate(all, e) {
-    var same = all
-      .filter(function (x) {
-        return x.position === e.position && x.playerId !== e.playerId;
-      })
-      .sort(function (x, y) {
-        return +x.playerId - +y.playerId;
-      });
-    var wanted = e.status === 'BENCH' ? 'ON_COURT' : 'BENCH';
-    return same.filter(function (x) {
-      return x.status === wanted;
-    })[0];
-  }
+  // Two selected players of the same position can start a duel (never one alone: no partner is chosen for the coach).
   function duelReady(all) {
     var sel = selected();
-    if (sel.length === 1) {
-      var one = entryOf(all, sel[0]);
-      return !!(one && one.status !== 'UNAVAILABLE' && defaultMate(all, one));
-    }
     if (sel.length !== 2) return false;
     var a = entryOf(all, sel[0]),
       b = entryOf(all, sel[1]);
@@ -432,14 +414,6 @@
     var sel = slotIds(all),
       a = entryOf(all, sel[0]),
       b = entryOf(all, sel[1]);
-    if (!b) {
-      // One player alone: he is A, unless he is on the bench (then he takes the right slot, UI-COACH-DUEL-11).
-      var mate = defaultMate(all, a);
-      if (a.status === 'BENCH') {
-        b = a;
-        a = mate;
-      } else b = mate;
-    }
     C.duel = {
       screen: 'DUEL',
       position: a.position,

@@ -201,14 +201,14 @@ def test_every_entry_point_opens_the_right_player(browser):
     # The click may scroll the card clear of the sticky action bar first: the origin scroll is restored, not reset.
     assert page.evaluate("document.getElementById('coachScreen').scrollTop") > 0
     page.set_viewport_size({"width": 1180, "height": 820})
-    # « Vue coach »: a chip of the court opens that player (-74).
+    # « Vue coach »: a player named by a card opens that player (-74).
     page.evaluate("window.VolleyCoach.open('overview')")
-    chip = page.locator(".coach-player-dot[data-open-player]").first
+    chip = page.locator(".ov-todo [data-open-player]").first
     number = chip.get_attribute("data-open-player")
     chip.click()
     assert _title(page).startswith("#" + number.zfill(2))
     page.locator("[data-focus-court]").click()
-    assert page.locator(".coach-player-dot").count() == 6
+    assert page.locator(".ov-page").count() == 1
     # Synthèse: a row of « Joueurs » opens that player (-73).
     page.evaluate("window.VolleyCoach.open('set-summary')")
     row = page.locator(".ss-players tr[data-open-player]").first
@@ -289,7 +289,12 @@ def test_distribution_reception_and_service_are_graphs_of_the_player_model(brows
     sets = page.locator(".sx-service .sx-col")
     assert sets.evaluate_all("x => x.map(e => e.dataset.set)") == ["1", "2", "3", "4", "5"]
     text = page.locator(".sx-service").inner_text()
-    assert "3 aces" in text and "0 aces" in text and not any(line == "3 ace" for line in text.splitlines())
+    # One pile per set, stacked by grade, then (aces + good) / serves and the number of serves.
+    assert "(aces + good) / serves" in text and "Average" in text
+    for column in sets.all():
+        parts = column.locator(".sx-pile i").evaluate_all("x => x.map(e => +e.textContent)")
+        assert f"serves: {sum(parts)}" in column.inner_text()
+        assert column.locator(".sx-net").inner_text().endswith("%")
     for number in (7, 1, 5):
         show(number)
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")

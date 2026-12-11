@@ -405,15 +405,11 @@
       recP = rec.filter(function (e) {
         return window.VolleyPlayer.receptionGrade(e) === 2;
       }).length;
-    var srv = events.filter(function (e) {
+    var srv = window.VolleyPlayer.serveTally(
+      events.filter(function (e) {
         return ownEvent(e) && e.action === 'service';
-      }),
-      aces = srv.filter(function (e) {
-        return e.result === 'point';
-      }).length,
-      se = srv.filter(function (e) {
-        return e.result === 'error';
-      }).length;
+      })
+    );
     var blk = events.filter(function (e) {
         return ownEvent(e) && e.action === 'block';
       }),
@@ -428,18 +424,17 @@
       bp: { n: bpW, d: bp.length },
       att: { kills: kills, errors: ae, d: att.length, n: kills - ae },
       rec: { n: recP, d: rec.length },
-      serve: { aces: aces, errors: se, d: srv.length },
+      serve: { aces: srv.aces, errors: srv.x, d: srv.n, graded: srv.graded, value: srv.value },
       block: { points: bpnt, touches: btouch, d: blk.length },
     };
   }
+  // Team figures, [green from, orange from] in percent. rec: good receptions (grade 2), on the limits of an outside
+  // hitter (DOM-THRESHOLDS-07); serve: serves that trouble the opponent, (aces + good) / serves.
+  var TARGETS = { so: [60, 45], bp: [40, 25], att: [35, 15], rec: [50, 35], serve: [40, 25] };
   function status(kind, v, d) {
-    if (!d || d < 3) return 'neutral';
-    if (kind === 'so') return v >= 60 ? 'strong' : v >= 45 ? 'watch' : 'critical';
-    // Good receptions (grade 2), on the good-reception limits of an outside hitter (DOM-THRESHOLDS-07).
-    if (kind === 'rec') return v >= 50 ? 'strong' : v >= 35 ? 'watch' : 'critical';
-    if (kind === 'bp') return v >= 40 ? 'strong' : v >= 25 ? 'watch' : 'critical';
-    if (kind === 'att') return v >= 35 ? 'strong' : v >= 15 ? 'watch' : 'critical';
-    return 'neutral';
+    var limits = TARGETS[kind];
+    if (!d || d < 3 || !limits) return 'neutral';
+    return v >= limits[0] ? 'strong' : v >= limits[1] ? 'watch' : 'critical';
   }
   function periodLabel() {
     return C.period === 'match'
@@ -824,6 +819,7 @@
   P.ownEvent = ownEvent;
   P.metrics = metrics;
   P.status = status;
+  P.TARGETS = TARGETS;
   P.periodLabel = periodLabel;
   P.scoreNow = scoreNow;
   P.periodButtons = periodButtons;
@@ -849,7 +845,37 @@
       content.querySelector(x[0]).classList.add('coach-jump-target');
     });
     jumpOffsets();
+    // After the page has finished placing its bar.
+    requestAnimationFrame(jumpSpy);
   }
+  // The shortcut of the section on screen is highlighted: the last one that has reached the bar, the very last one at
+  // the bottom of the page. A tapped shortcut stays highlighted while the page moves to it, even if it cannot reach the bar.
+  var jumpHold = 0;
+  function jumpMark(id) {
+    Array.prototype.forEach.call(content.querySelectorAll('.coach-jumps [data-jump]'), function (b) {
+      var on = b.dataset.jump === id;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    });
+  }
+  function jumpSpy() {
+    var bar = content.querySelector('.coach-jumps');
+    if (!bar || Date.now() < jumpHold) return;
+    var buttons = bar.querySelectorAll('[data-jump]'),
+      under = bar.getBoundingClientRect().bottom,
+      current = buttons[0].dataset.jump;
+    Array.prototype.forEach.call(buttons, function (b) {
+      var at = content.querySelector(b.dataset.jump);
+      if (!at) return;
+      var line = Math.max(under, parseFloat(getComputedStyle(at).scrollMarginTop) || 0) + 24;
+      if (at.getBoundingClientRect().top <= line) current = b.dataset.jump;
+    });
+    if (screen.scrollTop > 0 && screen.scrollTop + screen.clientHeight >= screen.scrollHeight - 2)
+      current = buttons[buttons.length - 1].dataset.jump;
+    jumpMark(current);
+  }
+  document.addEventListener('scroll', jumpSpy, true);
   function jumpOffsets() {
     var bar = content.querySelector('.coach-jumps'),
       nav = screen.querySelector('.coach-nav'),
@@ -863,7 +889,10 @@
   content.addEventListener('click', function (e) {
     var b = e.target.closest('[data-jump]'),
       at = b && content.querySelector(b.dataset.jump);
-    if (at) at.scrollIntoView({ block: 'start' });
+    if (!at) return;
+    jumpHold = Date.now() + 400;
+    jumpMark(b.dataset.jump);
+    at.scrollIntoView({ block: 'start' });
   });
   P.jumpBar = jumpBar;
   P.provenance = provenance;

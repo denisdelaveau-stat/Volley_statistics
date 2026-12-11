@@ -166,10 +166,16 @@
       });
     if (m.metricId === 'serveEffectiveness')
       return t('player.counts.serveEffectiveness', {
+        good:
+          c.good > 1
+            ? t('player.service.goods', { n: c.good })
+            : c.good === 1
+              ? t('player.service.goodOne')
+              : t('player.service.goodNone'),
         aces:
           c.ok > 1
-            ? t('player.service.aces', { n: c.ok })
-            : c.ok === 1
+            ? t('player.service.aces', { n: c.aces })
+            : c.aces === 1
               ? t('player.service.aceOne')
               : t('player.service.aceNone'),
         errors:

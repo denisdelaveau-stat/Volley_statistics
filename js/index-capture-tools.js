@@ -89,8 +89,9 @@
     VC.buildReport = function () {
       return window.VolleyReport.build(MATCH, EVENTS);
     };
-    VC.commit = function (p, a, r) {
-      choice = { player: p, action: a, result: r };
+    // q is the quality of a graded ball in play (serve, reception: VolleyDomain.grading).
+    VC.commit = function (p, a, r, q) {
+      choice = { player: p, action: a, result: r, quality: q || null };
       commit(p);
     };
     // End of a set: the Coach View « Fin de set » card opens once per set (UI-COACH-SET-SUMMARY-01). The key is cleared
@@ -196,12 +197,22 @@
       var label = i18n.t(key);
       return label === key ? code : label;
     }
+    // The word of a record: the grade of a serve or a reception, else Point / Neutral / Error.
+    function resultWord(e) {
+      var graded = window.VolleyDomain.grading.find(e.action, e.result, e.quality);
+      if (graded) return i18n.t('grade.' + e.action + '.' + graded.id);
+      return i18n.t(
+        e.result === 'error'
+          ? 'capture.resultError'
+          : e.result === 'point'
+            ? 'capture.resultPoint'
+            : 'capture.resultNeutral'
+      );
+    }
     function historyRow(e, isLatest) {
       var tr = document.createElement('tr'),
         rk = e.result === 'error' ? 'error' : e.result === 'point' ? 'point' : 'neutral',
-        rl = i18n.t(
-          rk === 'error' ? 'capture.resultError' : rk === 'point' ? 'capture.resultPoint' : 'capture.resultNeutral'
-        );
+        rl = resultWord(e);
       if (isLatest) tr.className = 'history-latest';
       tr.innerHTML =
         '<td>' +
@@ -279,7 +290,7 @@
           ' ' +
           esc(actionLabel(EVENTS[EVENTS.length - 1].action)) +
           ' / ' +
-          esc(EVENTS[EVENTS.length - 1].result)
+          esc(resultWord(EVENTS[EVENTS.length - 1]))
         : esc(i18n.t('capture.ready'));
       if (VC.refreshCourt) VC.refreshCourt(EVENTS);
     }
@@ -380,6 +391,7 @@
         inputSource: runtimeContext.inputSource || 'touch',
         schemaVersion: 'runtime-input-v1',
       };
+      if (choice.quality) ev.quality = choice.quality;
       if (
         EVENTS.some(function (existing) {
           return existing.eventId && existing.eventId === ev.eventId;

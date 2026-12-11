@@ -62,7 +62,12 @@
     if (view.pending && view.pending.undo) return t('voice.undoQuestion');
     if (!tokens || !tokens.player) return '';
     var action = tokens.action ? t('action.' + tokens.action) : tokens.result && tokens.player === 'A' ? '' : '?',
-      result = tokens.result ? t('voice.' + 'result_' + tokens.result) : '?';
+      graded = window.VolleyDomain.grading.find(tokens.action, tokens.result, tokens.quality),
+      result = graded
+        ? t('grade.' + tokens.action + '.' + graded.id).toUpperCase()
+        : tokens.result
+          ? t('voice.' + 'result_' + tokens.result)
+          : '?';
     return [tokens.player === 'A' ? 'A' : '#' + tokens.player, action, result]
       .filter(function (x) {
         return x !== '';

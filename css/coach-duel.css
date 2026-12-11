@@ -644,6 +644,15 @@ html[data-tone='light'] .duel-detail {
 .seg-bad {
   background: #c92b46;
 }
+.seg-mid {
+  background: #0f8a90;
+}
+.seg-average {
+  background: #9a6a00;
+}
+.seg-none {
+  background: #5b6b80;
+}
 .duel-key {
   display: flex;
   flex-wrap: wrap;
@@ -893,7 +902,6 @@ html[data-tone='light'] .duel-detail {
 .duel-hb {
   color: var(--duel-b);
 }
-
 
 /* iPad portrait: the two players stay side by side everywhere; the boxes wrap, the cards go one per row. */
 @media (max-width: 999px) {

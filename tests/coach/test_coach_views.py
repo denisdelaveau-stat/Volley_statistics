@@ -38,12 +38,12 @@ def test_coach_navigation_live_data_and_player_detail(browser):
     assert page.locator("#coachContent .coach-title").inner_text().startswith("Vue coach")
     # The score banner is no longer on the page (the coach has the scoreboard in front of them, product owner 2026-12-06).
     assert page.locator("#coachContent .coach-score").count() == 0
-    # Seven cards: the five essential indicators on the first line, the direct errors and the block on the second.
-    assert page.locator("#coachContent .coach-kpi").count() == 7
-    assert page.locator("#coachContent .coach-kpi h3").all_inner_texts() == [
-        "Side-out", "Break point", "Efficacité attaque", "Bonnes réceptions", "Service", "Erreurs directes", "Bloc"
+    # One page: headline, story of the set, points, five figures, what to fix and what to use.
+    assert page.locator("#coachContent .ov-gauge h3").all_inner_texts() == [
+        "Side-out", "Break point", "Attaque", "Réception", "Service"
     ]
-    assert page.locator("#coachContent .coach-kpi").nth(5).locator(".sample").inner_text().startswith("Att. ")
+    for block in (".ov-headline b", ".ov-story", ".ov-points", ".ov-todo.fix", ".ov-todo.use"):
+        assert page.locator("#coachContent " + block).count() >= 1, block
 
     page.locator('[data-coach-tab="rotations"]').click()
     assert page.locator("#coachContent .coach-title").inner_text().startswith("Analyse des rotations")
@@ -110,7 +110,7 @@ def test_coach_courts_use_shared_saturated_role_palette(browser):
         {"match": match, "events": events},
     )
     page.reload()
-    page.evaluate("window.VolleyCoach.open('overview')")
+    page.evaluate("window.VolleyCoach.open('rotations')")
     expected = {
         "opp": ("rgb(79, 168, 232)", "rgb(10, 53, 85)"),
         "setter": ("rgb(242, 201, 76)", "rgb(74, 54, 0)"),
@@ -125,8 +125,6 @@ def test_coach_courts_use_shared_saturated_role_palette(browser):
         assert number.evaluate("e => getComputedStyle(e).backgroundColor") == background
         assert number.evaluate("e => getComputedStyle(e).color") == foreground
         assert dot.locator('.name').evaluate("e => getComputedStyle(e).color") == "rgb(6, 27, 48)"
-    # Rotation analysis reuses the exact same court renderer and palette.
-    page.locator('[data-coach-tab="rotations"]').click()
     assert page.locator('.coach-player-dot[data-player-role]').count() == 6
     assert page.locator('.coach-court').evaluate("e => getComputedStyle(e).backgroundImage").find('rgb(255, 156, 85)') >= 0
     assert not errors

@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-ROSTER` |
 | Status | Current |
-| Version | 2.8 |
+| Version | 2.9 |
 | Applies to | VolleyLive v1.28.0 (builds 310 to 313) |
-| Last review | 2026-12-10 |
+| Last review | 2026-12-11 |
 | Source of truth | `js/coach-roster.js` (page, selection, launches), `js/coach-roster-model.js` (entries, momentum), `css/coach-roster.css`, `js/coach-nav.js` (tab), `js/coach-home.js` (card), `coach.js` (dispatch, state reset) |
 | Related specs | UI-COACH (shell, tabs), UI-COACH-HOME (card), UI-PLAYER-CARD (player model, sheet), DOM-STATS (trends) and UI-COACH-DUEL (destination of the launch) |
 
@@ -51,9 +51,9 @@ Look of the page (Nuit theme, illustrative data): [Équipe](../img/coach/roster_
 | `UI-COACH-ROSTER-09` | A position tab keeps the players of that position; the momentum toggles combine with the tab (and between them: a card is kept when its momentum is one of the toggled ones); the position chip is hidden inside a position tab. | Product |
 | `UI-COACH-ROSTER-10` | **A tap anywhere on a card selects it, a second tap unselects it** (the card is one button; it no longer opens the player sheet). Up to two players, of any position; the selected cards take the colour of their slot (2 px border, tinted background, ring filled with a check). | Product (2026-12-07, 2026-12-10) |
 | `UI-COACH-ROSTER-11` | An unavailable player cannot be selected, nor a third player: the card is `aria-disabled` and a tap shows a notice for about 3 seconds (« Joueur indisponible », « Deux joueurs sont déjà choisis. Retirez-en un pour en changer. ») in the panel; when two are selected the other cards are dimmed (the text is not). | Product |
-| `UI-COACH-ROSTER-12` | The action panel is the sixth column from 1000 px (sticky under the tab bar) and a bar under the cards below: two buttons in this order, « Fiche joueur » (enabled with exactly one player selected) and « Lancer le Duel de poste » (exactly two of the same position, or one, `-14`), then a fixed help text or the refusal notice. The panel never shows the names of the selected players and has no « Effacer » button: the selection is cleared by tapping the cards again. | Product (2026-12-07, 2026-12-10) |
+| `UI-COACH-ROSTER-12` | The action panel is the sixth column from 1000 px (sticky under the tab bar) and a bar under the cards below: two buttons in this order, « Fiche joueur » (enabled with exactly one player selected) and « Lancer le Duel de poste » (exactly two of the same position, `-14`), then a fixed help text or the refusal notice. The panel never shows the names of the selected players and has no « Effacer » button: the selection is cleared by tapping the cards again. | Product (2026-12-07, 2026-12-10) |
 | `UI-COACH-ROSTER-13` | « Fiche joueur » opens the sheet of the selected player; the arrows of the sheet go through the cards shown, and « ← Retour » comes back to « Équipe » with its tab, its filters, its selection and its scroll. | UI-PLAYER-CARD-70 |
-| `UI-COACH-ROSTER-14` | « Lancer le Duel de poste » opens the Duel with the two players; the one on court is on the left when only the second selected is on court; the period of the Coach View is passed. With a single selected player the button is also enabled when the position has another available player: the Duel fills the other slot by default (UI-COACH-DUEL-11). | UI-COACH-DUEL-159, -11 |
+| `UI-COACH-ROSTER-14` | « Lancer le Duel de poste » opens the Duel with the two players; the one on court is on the left when only the second selected is on court; the period of the Coach View is passed. With a single selected player the button is disabled (UI-COACH-DUEL-11). | UI-COACH-DUEL-159, -11 |
 | `UI-COACH-ROSTER-15` | Retired in 2.8: the page « Analyse · Joueurs × Actions » is removed (redundant with the Duel, the ranking and this page); « Équipe » stays the highlighted tab on the Duel. | Product owner, 2026-12-10 |
 | `UI-COACH-ROSTER-16` | Without a match, « Équipe » shows its empty variant (« 0 joueur », « Aucun match chargé ») like the other pages. | UI-COACH-15 |
 | `UI-COACH-ROSTER-17` | **Signaux contrastés**: when one counted indicator rises and another falls (`mixedSignals` of the model), the card shows a « ⇅ » in the accent colour at the top right, next to the status mark; the accessible name of the card adds « Signaux contrastés » and the legend explains « ⇅ Signaux contrastés ». The card keeps the colour of its level. | Product (2026-12-08, variant A) |
@@ -137,3 +137,4 @@ the card is much larger than 44 px. Texts: `coach.roster.*` keys (French and Eng
 | 2.6 | 2026-12-10 | Tab order with « Classement » (`-01`). |
 | 2.7 | 2026-12-10 | Colours say the level, arrows the momentum (`-05`, `-08`, `-17`); « NA » (`-02`, `-07`); button « Fiche par poste » (`-63`). |
 | 2.8 | 2026-12-10 | « Analyser » and the Analysis page removed (`-15` retired); selection of two players at most (`-10` to `-12`). |
+| 2.9 | 2026-12-11 | The Duel needs two selected players (`-12`, `-14`). |

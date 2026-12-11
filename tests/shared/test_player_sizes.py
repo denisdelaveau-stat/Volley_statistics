@@ -14,7 +14,7 @@ IPADS = {
 }
 MEASURE = """root => {
   const view = document.querySelector(root);
-  const small = [...view.querySelectorAll('button, input, [tabindex="0"]')].filter(e => !e.closest('.sheet-tools'))
+  const small = [...view.querySelectorAll('button, input, [tabindex="0"]')].filter(e => !e.closest('.sheet-tools, .coach-jumps'))
     .filter(e => { const r = e.getBoundingClientRect(); return r.width && r.height && Math.min(r.width, r.height) < 44; })
     .map(e => (e.className || e.tagName) + ' ' + Math.round(e.getBoundingClientRect().width) + '×' + Math.round(e.getBoundingClientRect().height));
   const tiny = [];

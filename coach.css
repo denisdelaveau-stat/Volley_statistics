@@ -3180,7 +3180,8 @@ html[data-tone='light'] .focus-legend .neutral {
 }
 .coach-jumps button {
   flex: 1 0 auto;
-  min-height: 44px;
+  height: 28px; /* as the buttons of the title line */
+  min-height: 28px;
   padding: 0 12px;
   border: 1px solid var(--cv-line, #1888bd);
   border-radius: 10px;
@@ -3188,6 +3189,11 @@ html[data-tone='light'] .focus-legend .neutral {
   color: var(--cv-text, #fff);
   font-size: 14px;
   font-weight: 800;
+}
+.coach-jumps button.active {
+  background: var(--coach-cyan);
+  border-color: var(--coach-cyan);
+  color: var(--coach-ink);
 }
 .coach-jump-target {
   scroll-margin-top: var(--jump-scroll, 0);

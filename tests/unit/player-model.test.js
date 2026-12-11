@@ -602,3 +602,33 @@ test('setter distribution counts the sets followed by an attack, by hitter and b
   assert.equal(none.total, 0);
   assert.equal(none.sample, 'insufficient');
 });
+
+test('serve: (aces + good) / judged serves, NA when no ball in play says its quality', () => {
+  const serve = (result, quality) => act(7, 'service', result, quality ? { quality } : {});
+  const graded = [
+    serve('point'),
+    serve('neutral', 'positive'),
+    serve('neutral', 'positive'),
+    serve('neutral', 'poor'),
+    serve('error'),
+  ];
+  assert.deepEqual(plain(V.serveTally(graded)), {
+    n: 5,
+    aces: 1,
+    good: 2,
+    average: 1,
+    x: 1,
+    graded: 5,
+    ungraded: 0,
+    value: 60,
+  });
+  // A ball in play without a quality is left out of the rate; the counts keep it.
+  const mixed = V.serveTally(graded.concat([serve('neutral')]));
+  assert.deepEqual([mixed.n, mixed.graded, mixed.ungraded, mixed.value], [6, 5, 1, 60]);
+  // A match recorded before the grading: no rate, never one made of the aces and faults alone.
+  const old = V.serveTally([serve('point'), serve('neutral'), serve('error')]);
+  assert.deepEqual([old.aces, old.x, old.graded, old.value], [1, 1, 0, null]);
+  // Aces and faults only: nothing is missing.
+  assert.equal(V.serveTally([serve('point'), serve('error')]).value, 50);
+  assert.equal(V.serveTally([]).value, null);
+});

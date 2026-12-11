@@ -53,16 +53,29 @@
           position: p.position,
         };
       CATEGORIES.forEach(function (c) {
-        var n = s.metrics[METRIC[c.key]].counts;
+        var metric = s.metrics[METRIC[c.key]],
+          n = metric.counts;
         if (!n.n) return;
         out.actions[c.key] += n.n;
-        out.rows[c.key].push({ player: player, points: n.ok, errors: n.x, total: n.n, first: first });
+        var row = { player: player, points: n.ok, errors: n.x, total: n.n, first: first };
+        // Serve: the points are the aces, and the efficiency is (aces + good) / serves, as on the player sheet.
+        if (c.key === 'service') {
+          row.points = n.aces;
+          row.rate = metric.value;
+        }
+        out.rows[c.key].push(row);
       });
     });
     return out;
   }
+  // Null when a serve rate cannot be given (no quality recorded).
   function efficiency(row) {
-    return ((row.points - row.errors) * 100) / row.total;
+    return row.rate !== undefined ? row.rate : ((row.points - row.errors) * 100) / row.total;
+  }
+  function efficiencyText(row) {
+    var v = efficiency(row);
+    if (v == null) return 'NA';
+    return row.rate !== undefined ? Math.round(v) + ' %' : signedPercent(v);
   }
   function rows(data, category, mode) {
     return (data.rows[category] || [])
@@ -74,6 +87,7 @@
         if (mode === 'efficiency')
           return (
             (a.total < MIN_ATTEMPTS) - (b.total < MIN_ATTEMPTS) ||
+            (efficiency(a) == null) - (efficiency(b) == null) ||
             efficiency(b) - efficiency(a) ||
             b.total - a.total ||
             a.first - b.first
@@ -97,7 +111,7 @@
   function rowHTML(row, index, mode, options) {
     var main =
         mode === 'efficiency'
-          ? signedPercent(efficiency(row))
+          ? efficiencyText(row)
           : mode === 'highlight'
             ? row.points
             : mode === 'lowlight'
@@ -113,7 +127,7 @@
         ? '<small class="ranking-extra">' +
           esc(t('ranking.attempts', { n: row.total })) +
           // The efficiency is already the large figure when the card is ranked by it.
-          (mode === 'efficiency' ? '' : ' · ' + esc(t('ranking.efficiency', { v: signedPercent(efficiency(row)) }))) +
+          (mode === 'efficiency' ? '' : ' · ' + esc(t('ranking.efficiency', { v: efficiencyText(row) }))) +
           '</small>'
         : '',
       tag = options.button ? 'button' : 'div',

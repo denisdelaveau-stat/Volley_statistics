@@ -45,6 +45,34 @@
   var ROLE_CODES = Object.freeze({ setter: 'SET', oh: 'OH', mb: 'MB', opp: 'OPP', libero: 'LIB' });
   var ROLE_NAMES = Object.freeze({ setter: 'Setter', oh: 'OH', mb: 'MB', opp: 'OPP', libero: 'Libero' });
 
+  // Serve and reception are graded on the quality of the reception (product owner, 2026-12-11). The choices of the
+  // scorer, in display order: what is stored (result, and quality when the ball stays in play) and the colour level.
+  // The other actions keep point / neutral / error.
+  function choice(id, result, quality, tone) {
+    return Object.freeze({ id: id, result: result, quality: quality, tone: tone });
+  }
+  var GRADED = Object.freeze({
+    service: Object.freeze([
+      choice('ace', 'point', null, 'positive'),
+      choice('good', 'neutral', 'positive', 'good'),
+      choice('average', 'neutral', 'poor', 'average'),
+      choice('fault', 'error', null, 'error'),
+    ]),
+    reception: Object.freeze([
+      choice('good', 'neutral', 'positive', 'positive'),
+      choice('poor', 'neutral', 'poor', 'average'),
+      choice('lost', 'error', null, 'error'),
+    ]),
+  });
+  // The graded choice matching a record, or null: an action that is not graded, or a ball in play recorded without
+  // its quality (matches saved before the grading).
+  function gradedChoice(action, result, quality) {
+    var list = GRADED[action] || [];
+    for (var i = 0; i < list.length; i++)
+      if (list[i].result === result && (list[i].quality || null) === (quality || null)) return list[i];
+    return null;
+  }
+
   // Court zones in display order (front row P4 P3 P2, back row P5 P6 P1).
   var POS = Object.freeze(['p4', 'p3', 'p2', 'p5', 'p6', 'p1']);
   // Clockwise rotation: the player in P2 moves to P1, P1 to P6, and so on.
@@ -158,6 +186,7 @@
     readStored: readStored,
     ROLE_CODES: ROLE_CODES,
     ROLE_NAMES: ROLE_NAMES,
+    grading: Object.freeze({ choices: GRADED, find: gradedChoice }),
     court: Object.freeze({ POS: POS, NEXT: NEXT, LIBERO_ZONES: LIBERO_ZONES, rotate: rotate, zoneOf: zoneOf }),
     lineup: Object.freeze({
       ROTATION_ROLES: ROTATION_ROLES,

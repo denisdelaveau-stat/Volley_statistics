@@ -16,6 +16,8 @@
   --rt-status-neutral: linear-gradient(#6585a3, #456680);
   --rt-status-error: linear-gradient(#f15151, #d82f2f);
   --rt-status-border: rgba(255, 255, 255, 0.58);
+  --rt-status-good: linear-gradient(#1aa6a0, #0e817c);
+  --rt-status-average: linear-gradient(#c98a0a, #a46d00);
   --rt-action-service-surface: var(--role-opp-surface);
   --rt-action-reception-surface: color-mix(in srgb, var(--role-opp-surface) 55%, var(--role-opp));
   --rt-action-block-surface: var(--role-oh-surface);
@@ -1066,6 +1068,84 @@ html[data-runtime-mode='GAMEPAD'] #historyToggle {
   }
 }
 
+/* Grades of a serve and a reception (UI-CAPTURE): green, teal, amber, red from the best to the lost point. */
+.runtime-result.good,
+.runtime-flow-status.good,
+.gamepad-inline-status .good {
+  border-color: var(--rt-status-border);
+  background: var(--rt-status-good);
+  color: #fff;
+}
+.runtime-result.average,
+.runtime-flow-status.average,
+.gamepad-inline-status .average {
+  border-color: var(--rt-status-border);
+  background: var(--rt-status-average);
+  color: #fff;
+}
+.runtime-result.graded {
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+.runtime-result small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: none;
+}
+.runtime-result-grid.four {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.runtime-flow-status em {
+  font-size: clamp(11px, 3vw, 24px);
+  font-style: normal;
+  text-transform: uppercase;
+}
+.runtime-flow-status.graded {
+  padding: 0;
+}
+.runtime-result-grid:not(.four) .runtime-result.graded {
+  padding: 2px;
+  font-size: clamp(14px, 4.1vw, 19px);
+}
+.runtime-flow-status.graded-service.grade-ace,
+.runtime-flow-status.graded-reception.grade-good {
+  grid-row: 2;
+}
+.runtime-flow-status.graded-service.grade-good {
+  grid-area: 3 / 3 / 4 / 4;
+}
+.runtime-flow-status.graded-service.grade-average {
+  grid-area: 3 / 4 / 4 / 5;
+}
+.runtime-flow-status.graded-reception.grade-poor {
+  grid-row: 3;
+}
+.runtime-flow-status.graded-service.grade-fault,
+.runtime-flow-status.graded-reception.grade-lost {
+  grid-row: 4;
+}
+.gamepad-inline-status button.graded {
+  font-size: 22px;
+  text-transform: uppercase;
+}
+html.runtime-fit .gamepad-inline-status.four button {
+  height: clamp(44px, calc((min(100cqh, 360px) - 52px) / 4), 84px);
+}
+@container (max-width: 599px) {
+  html.runtime-fit .gamepad-inline-status button.graded {
+    font-size: 17px;
+  }
+  html.runtime-fit .gamepad-inline-layout > .gamepad-inline-status.four {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  html.runtime-fit .gamepad-inline-status.four button {
+    height: 56px;
+    font-size: 15px;
+  }
+}
+
 /* Status colors shared by every input mode (FOCUS colors, UI-CAPTURE-02). */
 .runtime-result.positive,
 .runtime-flow-status.positive,
@@ -1083,7 +1163,8 @@ html[data-runtime-mode='GAMEPAD'] #historyToggle {
 }
 .runtime-result.error,
 .runtime-flow-status.error,
-.gamepad-inline-status .negative {
+.gamepad-inline-status .negative,
+.gamepad-inline-status .error {
   border-color: var(--rt-status-border);
   background: var(--rt-status-error);
   color: #fff;
@@ -1996,6 +2077,12 @@ html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
 }
 .runtime-pad-card.positive {
   --pad-card-color: var(--rt-status-positive);
+}
+.runtime-pad-card.good {
+  --pad-card-color: var(--rt-status-good);
+}
+.runtime-pad-card.average {
+  --pad-card-color: var(--rt-status-average);
 }
 .runtime-pad-card.error {
   --pad-card-color: var(--rt-status-error);

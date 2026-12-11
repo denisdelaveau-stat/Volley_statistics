@@ -129,8 +129,9 @@ def test_live_court_and_player_focus_fit_an_ipad_mini_with_44_px_targets(browser
                 # UI-PLAYER-CARD-61 and O8: the sheet may scroll below the first row of indicators on an iPad mini; that row is fully visible.
                 bottom = page.evaluate("() => document.querySelector('.pc-indicators .pc-tile').getBoundingClientRect().bottom")
                 assert bottom <= viewport["height"], (viewport, bottom)
+            # The section shortcuts are 28 px, as the period buttons beside them (product owner, 2026-12-11).
             small = page.evaluate(
-                "() => [...document.querySelectorAll('#coachContent button:not(.rs-back):not(.coach-period button)')].map(b => b.getBoundingClientRect())"
+                "() => [...document.querySelectorAll('#coachContent button:not(.rs-back):not(.coach-period button):not(.coach-jumps button)')].map(b => b.getBoundingClientRect())"
                 ".filter(r => r.width && Math.min(r.width, r.height) < 44).length"
             )
             assert small == 0, (viewport, view)

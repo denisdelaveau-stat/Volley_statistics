@@ -204,9 +204,10 @@ def test_mode_change_preserves_match_score_events_and_pending_selection(browser)
     assert after["state"]["action"] == before["state"]["action"] == "reception"
     assert after["state"]["stage"] == "result"
     assert after["state"]["mode"] == "FLOW"
-    # Reception allows Continue and Error only (Point is for Serve, Attack and Block: UI-CAPTURE-02).
-    assert page.locator('[data-runtime-result]:disabled').count() == 1
-    assert page.locator('[data-runtime-result="point"]').is_disabled()
+    # A reception has its three grades, all open; no Point (Point is for Serve, Attack and Block: UI-CAPTURE-02).
+    assert page.locator('[data-runtime-result]').count() == 3
+    assert page.locator('[data-runtime-result]:disabled').count() == 0
+    assert page.locator('[data-runtime-result="point"]').count() == 0
     assert errors == []
     page.close()
 
@@ -597,12 +598,10 @@ def test_flow_shows_player_action_and_shared_status_sections(browser):
     assert page.locator('[data-runtime-action]:disabled').count() == 0
     assert page.locator('[data-runtime-result]:disabled').count() == 3
     page.locator('[data-runtime-action="reception"]').click()
-    assert page.locator('[data-runtime-result="point"]').is_disabled()
-    assert page.locator('[data-runtime-result="neutral"]').is_disabled()
+    assert page.locator('[data-runtime-result]:disabled').count() == 3
     page.locator('[data-runtime-author="3"]').click()
-    assert page.locator('[data-runtime-result="point"]').is_disabled()
-    assert page.locator('[data-runtime-result="neutral"]').is_enabled()
-    assert page.locator('[data-runtime-result="error"]').is_enabled()
+    assert page.locator('[data-runtime-result]:enabled').count() == 3
+    assert page.locator('[data-runtime-result="point"]').count() == 0
     assert page.locator('[data-runtime-action="reception"]').get_attribute("aria-pressed") == "true"
     page.locator('[data-runtime-action="attack"]').click()
     assert page.locator('[data-runtime-result="point"]').is_enabled()

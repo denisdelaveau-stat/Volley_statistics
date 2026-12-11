@@ -10,6 +10,8 @@ const DICTIONARIES = ['js/i18n/fr.js', 'js/i18n/en.js'];
 // Keys built at run time from a prefix (t('language.' + code)): every key with these prefixes counts as used.
 // coachInsights.: titles and facts of the insights, returned as keys by the engine (js/coach-insights-model.js).
 const DYNAMIC_PREFIXES = [
+  'coach.ov.',
+  'grade.',
   'language.',
   'action.',
   'settings.theme.',

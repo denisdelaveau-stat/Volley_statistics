@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `UI-COACH` |
 | Status | Current |
-| Version | 1.18 |
+| Version | 1.19 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-10 |
-| Source of truth | `coach.js` (`window.VolleyCoach`), `js/coach-core.js` (data loading, rally model, shared cards, empty states), `js/coach-overview.js`, `coach.css`, `index.html` (`#coachScreen`) |
+| Last review | 2026-12-11 |
+| Source of truth | `coach.js` (`window.VolleyCoach`), `js/coach-core.js` (data loading, rally model, shared cards, empty states), `js/coach-overview.js`, `js/coach-overview-model.js`, `css/coach-overview.css`, `coach.css`, `index.html` (`#coachScreen`) |
 | Related specs | UI-COACH-HOME, UI-COACH-ROTATIONS, UI-COACH-ROSTER, UI-COACH-LIVE, UI-COACH-SET-SUMMARY, UI-LIBRARY (entry), DOM-STATS (indicators), SYS-JSON (data), SYS-ARCH-07 (read only) |
 
 ## 1. Purpose
@@ -50,19 +50,22 @@ player performance. This spec covers its shell, its data source and the overview
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-09` | The overview shows « Vue coach » and « Détecter la dynamique du match », and on the same line, on the right, the three period choices (« SET n », « MATCH », « 10 DERNIERS ») as one compact segmented control (28 px), in the same heading layout as « Rotations » and « Équipe ». | Product |
+| `UI-COACH-09` | « Vue coach » is a one-pager: the state of the set read in three seconds, on **one screen of an iPad held flat** (from 900 px of width the page takes exactly the height left under the tab bar, without scroll; under it the page keeps its natural height). It has no visible title and no period selector: it reads the current set and compares it with the match. From top to bottom: score and headline (`-22`), story of the set (`-23`), where the points come from (`-24`), five figures (`-11`), what to fix and what to use (`-13`). | Product owner, 2026-12-11 |
 | `UI-COACH-10` | Retired in 1.8 (product owner, 2026-12-06): the score banner is removed from « Vue coach »; the coach has the scoreboard in front of them during the match. | Product decision of 2026-12-06 |
-| `UI-COACH-11` | Seven indicator cards. First line, the five essential indicators of a match: Side-out, Break point, Efficacité attaque, Bonnes réceptions (DOM-STATS-04), Service. Second line: « Erreurs directes » (our errors, with « Att. n · Serv. n · Récep. n · Autres n ») and Bloc. Each has its value, sample (« n/d réceptions », « Échantillon limité »…) and, when thresholds exist, its status colour (DOM-STATS-01 to -07); the errors, the service and the block are neutral. Under 700 px the cards go on two columns, then one. | DOM-STATS, product decision of 2026-12-06 |
-| `UI-COACH-12` | « Organisation actuelle » shows the current court (libero included) with « Passeuse en Pn »; under the name of each player, the role abbreviation (Pa, R4, C, Po, L); no zone. | DOM-ROTATION-06 |
-| `UI-COACH-13` | Two insights: « À surveiller » (the rotation with the worst won − lost differential, « n/d rallyes gagnés ») and « Point fort » (the best of attack efficiency, good receptions or team momentum). | DOM-STATS |
-| `UI-COACH-14` | « Dynamique · 10 derniers points » shows the last 10 rallies (H for HOME, A for AWAY) and the count for each team; the two buttons « Analyser les rotations » and « Voir les joueurs » are removed (the tabs are one tap away). | Product decision of 2026-12-06 |
+| `UI-COACH-11` | Five figures of the current set: Side-out, Break point, Attaque (net efficiency), Réception (good receptions, DOM-STATS-04) and Service (DOM-STATS-05). Each has its value (« NA » without data), a gauge with a white mark on its target, its colour (DOM-STATS-07; grey under 3), and « match n » preceded by an arrow without colour: ↑ or ↓ when the set differs from the match by 3 points or more, « = » otherwise. A tap on Side-out or Break point opens « Rotations », on the three others « Classement ». | Product owner, 2026-12-11 |
+| `UI-COACH-12` | Retired in 1.19: the court of « Vue coach » is removed; the court of the current rotation is on « Rotations ». | Product owner, 2026-12-11 |
+| `UI-COACH-13` | Two cards, two lines at most each. « À CORRIGER »: the rotation with the worst won − lost differential (negative, 3 rallies at least, « n rallyes gagnés sur d ») and the most active player in difficulty (DOM-STATS-12). « À EXPLOITER »: the best scorer of the set and the best rotation (positive differential, 3 rallies at least). A card with nothing says « Rien à signaler. ». A tap on a rotation opens « Rotations » on it, on a player their sheet. | Product owner, 2026-12-11 |
+| `UI-COACH-14` | Retired in 1.19: the last 10 rallies are replaced by the story of the set (`-23`). | Product owner, 2026-12-11 |
+| `UI-COACH-22` | **Score and headline**: the score of the current set (HOME : AWAY), the sets (« Set n · sets a-b » and the score of each set), and one headline under « EN CE MOMENT » (« FIN DU SET » once a team has 25 points, 15 in the deciding set, with 2 of lead). The first true rule wins: set over (« Set gagné : de a-b à c-d. » after a deficit of 4, « Set gagné a-b. », « Set perdu a-b. »); under 5 rallies « Début de set : a-b. »; a deficit of 4 or more brought back to level or ahead « Renversement : de a-b à c-d. »; 4 points or more in a row « Série de n points pour / contre nous. »; a gap of 4 or more « On mène de n. » / « Menés de n. »; else « Set serré : a-b. ». A second line names two figures of `-11` at most: the green ones when we are ahead or level (« … font la différence. »), the orange and red ones when we trail or lost (« … coincent. »), the furthest from the target first. | Product owner, 2026-12-11 |
+| `UI-COACH-23` | **Story of the set**: one bar per rally, the gap of the score, above the line when we lead and under it when we trail; the run in progress (4 points or more) and the lowest point (a deficit of 4 or more) are named on the chart. A tap opens « Rallye Matrix ». | Product owner, 2026-12-11 |
+| `UI-COACH-24` | **Where the points come from**: « Nos n points » as one bar split into attaque, service, bloc, autres and fautes adverses; « Leurs n points » split into gagnés par eux and nos fautes. The last action of each rally decides. | Product owner, 2026-12-11 |
 | `UI-COACH-15` | Without any match, every tab shows its empty variant (0 or NA, « Aucun match chargé », « Chargez un match live issu de Capture ou un fichier JSON pour afficher les statistiques. », « MATCH LIVE », « CHARGER JSON »); no demonstration data is ever loaded. | Product |
-| `UI-COACH-16` | **Two frozen lines**: on every page of the Coach View the tab bar and, under it, the second line (the title of the page with its commands: filters, period, buttons) stay at the top when the page is scrolled; only the content under them scrolls. On the player sheet the left column (card, momentum band, position on the court) is frozen under them too. | Product decision of 2026-12-09 |
+| `UI-COACH-16` | **Two frozen lines**: on every page of the Coach View but « Vue coach » (which does not scroll on an iPad, `-09`) the tab bar and, under it, the second line (the title of the page with its commands: filters, period, buttons) stay at the top when the page is scrolled; only the content under them scrolls. On the player sheet the left column (card, momentum band, position on the court) is frozen under them too. | Product decision of 2026-12-09 |
 | `UI-COACH-17` | **Names**: our team is « HOME » and the opponent « AWAY » on every page, in both languages. | Product owner, 2026-12-10 |
 | `UI-COACH-18` | **Colour and arrow**: a colour always says the level (green fine, orange not great, red a problem, grey too little to judge); a trend is an arrow, without colour. | Product owner, 2026-12-10 |
 | `UI-COACH-19` | A missing value is written « NA » on every page, never « – » or « — ». | Product owner, 2026-12-10 |
 | `UI-COACH-20` | The foot of a page only says where the match comes from (« Match live · Capture », « Match rejoué · fichier JSON », « Match chargé », « Aucun match chargé. »): no page reference, no check line and no note to the developer. | Product owner, 2026-12-10 |
-| `UI-COACH-21` | **Shortcuts to the sections** of the long pages (player sheet, « Synthèse »): a row of buttons, 44 px high, one per section present, stays under the title; a tap brings the section just below it. The player sheet lists « Indicateurs » then its parts; « Synthèse » lists « Score », « Écart », « Causes », « Constats », « Rotations », « Joueurs », « Pistes ». | Product owner, 2026-12-10 |
+| `UI-COACH-21` | **Shortcuts to the sections** of the long pages (player sheet, « Synthèse »): a row of buttons, 28 px high, one per section present, stays under the title; the section on screen is highlighted; a tap brings the section just below it. The player sheet lists « Indicateurs » then its parts; « Synthèse » lists « Score », « Écart », « Causes », « Constats », « Rotations », « Joueurs », « Pistes ». | Product owner, 2026-12-10 |
 ## 5. States, errors and edge cases
 
 | Situation | Behaviour |
@@ -79,13 +82,13 @@ source name, unloaded flag).
 
 `#coachScreen` (`data-return-screen`): `#coachHome`, `#coachLiveLabel`, tabs `[data-coach-tab]`, content
 `#coachContent`; empty-variant actions `[data-coach-load-file]`, `[data-coach-live]`; period
-`[data-period]`; overview links `[data-coach-go]`. Public API `window.VolleyCoach` (`open`, `close`, `render`,
+`[data-period]`; overview links `[data-ov-open]` (with `[data-ov-figure]`, `[data-ov-rotation]`, `[data-open-player]`). Public API `window.VolleyCoach` (`open`, `close`, `render`,
 `buildRallies`, `metrics`).
 
 ## 8. Accessibility and language
 
 `role="tablist"` / `role="tab"` with `aria-selected`; the view title receives the focus after each render; touch
-targets at least 44 px (except the compact selectors of the title line and of the sections of « Vue coach », « Rotations », « Équipe », « Rallye Matrix » and « Synthèse » — period, phase, rotation tabs, view buttons — 28 px, by decision of the product owner). Texts: `coach.*` keys.
+targets at least 44 px (except the compact selectors of the title line and of the sections of « Vue coach », « Rotations », « Équipe », « Rallye Matrix » and « Synthèse » — period, phase, rotation tabs, view buttons, shortcuts to the sections — 28 px, by decision of the product owner). Texts: `coach.*` keys.
 
 ## 9. Acceptance and traceability
 
@@ -96,7 +99,9 @@ targets at least 44 px (except the compact selectors of the title line and of th
 | `UI-COACH-16` | `tests/coach/test_player_sheet.py::test_the_tab_bar_the_title_line_and_the_left_column_stay_when_the_sheet_scrolls` |
 | `UI-COACH-04` | `tests/library/test_match_library.py::test_selected_match_actions_keep_coach_spectator_and_reports_routes` |
 | `UI-COACH-08` | `tests/coach/test_json_backed.py::test_values_rebuilt_from_a_capture_v1_are_marked_not_json_backed` |
-| `UI-COACH-09` to `-14` | `tests/coach/test_coach_views.py::test_coach_navigation_live_data_and_player_detail`, `::test_coach_courts_use_shared_saturated_role_palette`; `tests/coach/test_empty_state.py::test_coach_court_is_compact_without_legend_at_phone_and_tablet` |
+| `UI-COACH-09`, `-11`, `-13` | `tests/coach/test_overview_page.py::test_the_page_fits_one_ipad_screen_held_flat`, `::test_the_figures_of_the_set_are_told_and_each_block_opens_its_detail` |
+| `UI-COACH-10`, `-12`, `-14` | Retired |
+| `UI-COACH-22` to `-24` | `tests/unit/coach-overview.test.js` « headline: the first true rule wins », « headline of a finished set, 25 points or 15 in the deciding set », « the story keeps the lowest point and the run in progress », « figures named under the headline: what works when ahead, what holds back otherwise, two at most », « points: how ours were won, and theirs against our errors »; `tests/coach/test_overview_page.py::test_the_figures_of_the_set_are_told_and_each_block_opens_its_detail` |
 | `UI-COACH-17`, `-19`, `-20` | `tests/coach/test_empty_state.py::test_coach_empty_file_replay_and_unload`; `tests/coach/test_set_summary.py::test_card_content_colours_scrubber_set_switch_and_integrity` |
 | `UI-COACH-18` | `tests/coach/test_roster_page.py::test_momentum_band_is_tinted_with_the_trend_and_spans_the_card` |
 | `UI-COACH-21` | `tests/coach/test_section_jumps.py::test_shortcuts_of_the_set_summary_and_of_the_player_sheet` |
@@ -124,3 +129,4 @@ targets at least 44 px (except the compact selectors of the title line and of th
 | 1.16 | 2026-12-09 | The second line of every page (title and commands) is frozen under the tab bar (`-16`). |
 | 1.17 | 2026-12-10 | Tab « Classement » after « Équipe » (`-02`, `-03`; UI-COACH-RANKING). |
 | 1.18 | 2026-12-10 | Tab « Alertes » (`-02`); names HOME / AWAY, colour for the level and arrow for the trend, « NA » (`-17` to `-19`); developer texts removed from the pages (`-20`); shortcuts to the sections (`-21`); « Bonnes réceptions » (`-11`, `-13`). |
+| 1.19 | 2026-12-11 | « Vue coach » rebuilt as a one-pager on one iPad screen: score and headline, story of the set, where the points come from, five figures, two cards (`-09`, `-11`, `-13`, `-16`, `-22` to `-24`; `-12` and `-14` retired); section shortcuts 28 px with the current one highlighted (`-21`). |
