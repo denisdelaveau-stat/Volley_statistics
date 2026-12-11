@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-WIZARD` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-11-28 |
+| Last review | 2026-12-11 |
 | Source of truth | `js/index-navigation-new-match.js` (NEW MATCH part), `index.html` (`#setupScreen`), `css/index-theme.css` |
 | Related specs | UI-HUB (entry), UI-TEAMS (teams), DOM-LINEUP (set 1 line-up), DOM-MATCH (format, first serve), UI-CAPTURE (next screen), SYS-DATA |
 
@@ -36,6 +36,7 @@ See DOM-LINEUP (roles, setter zone).
 | `UI-WIZARD-06` | Step 3 also asks « Premier rôle du match »: RÉCEPTION or SERVICE; « DÉMARRER LE MATCH » appears once it is chosen and stays disabled while a role is missing (« Sélectionne : … »). | DOM-MATCH-11 |
 | `UI-WIZARD-07` | « DÉMARRER LE MATCH » creates the active match (identifier, name, date, team and roster with presence, opponent, set 1 line-up and rotation, first phase, match format from Settings, set 1, no substitution), empties the events and opens the capture screen. | SYS-DATA 6.2 |
 | `UI-WIZARD-08` | The libero is chosen on a separate bench seat below the court, grey when empty, never inside the six court positions. | DOM-LINEUP-06 |
+| `UI-WIZARD-09` | **Where to save** (SYS-SHARE-31, -33). The first screen shows, under the opponent and the name, the card « Où enregistrer ce match ? » with « SYNCHRONISÉ » (« sur le serveur, visible sur tes appareils ») and « LOCAL » (« reste sur cet appareil »); it is not shown where the synchronization is not configured (UI-HOME-19). Signed out, « SYNCHRONISÉ » is disabled and a hint sends to Settings; signed in, it is the default and « LOCAL » can still be chosen; the opponent and the name already typed are kept. The choice is final for the match and is stored in `match.capture`: `{ mode: 'local' }`, or `{ mode: 'synchronized', serverMatchId, clubId, clientId }` where `clubId` is the personal environment of the account and `clientId` the identifier of the device (`volleyLive.deviceId.v1`). A local match never calls the server; a synchronized one is created on the server at its first send (`SYS-SYNC` §S6.2). If the personal environment has never been read, the creation says to sign in once with a network. | SYS-SHARE-31 |
 
 ## 5. States, errors and edge cases
 
@@ -69,9 +70,11 @@ Setter zone tabs use `role="tab"` and `aria-selected`; messages are shown in `#s
 | `UI-WIZARD-04` | `tests/setup/test_rotation_setup.py::test_settings_and_new_match_sequence` (present players); missing positions: manual |
 | `UI-WIZARD-05` | `tests/setup/test_rotation_setup.py::test_settings_and_new_match_sequence`; `tests/unit/set-lineup.test.js` « rotationFromRoles follows the New Match wizard… » |
 | `UI-WIZARD-08` | `tests/setup/test_rotation_setup.py::test_initial_rotation_has_default_grey_libero_circle_on_centred_bench`; `tests/setup/test_libero_bench.py::test_initial_rotation_libero_bench_is_compact_centred_and_label_removed` |
+| `UI-WIZARD-09` | `tests/setup/test_capture_mode.py::test_without_configuration_the_choice_is_not_shown_and_the_match_is_local`, `::test_signed_out_the_synchronized_button_is_disabled_and_the_match_is_local`, `::test_signed_in_the_match_is_synchronized_by_default_with_its_server_identity`, `::test_signed_in_the_user_can_still_choose_local`; `tests/setup/test_sync_capture.py::test_a_local_match_never_calls_the_server`, `::test_a_synchronized_match_is_created_on_the_server_then_its_events_follow` |
 
 ## 10. History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-28 | First version; replaces the setup sections of `docs/FUNCTIONAL_SPEC.md` and `docs/IMPLEMENTATION_SPEC.md` (v1.6.x). |
+| 1.1 | 2026-12-11 | The first screen offers « Où enregistrer ce match ? », local or synchronized (`-09`). |

@@ -1,6 +1,8 @@
-# supabase/ — database of VolleyLive (for review, nothing applied)
+# supabase/ — database of VolleyLive (migrations applied to the test project)
 
-Project: `volleylive-dev` (Frankfurt, PostgreSQL 17, Free plan, development only). Specs: `TO_DO/SYS-SERVER.md` §6.2,
+**Guide de référence complet (en français) : [GUIDE_SUPABASE.md](GUIDE_SUPABASE.md)** — toutes les étapes de configuration, toutes les commandes, le contenu de la base, la sécurité, la recette pour tout refaire.
+
+Projects: `volleylive-test` (throw-away, migrations 001 to 003 applied, tests green) and `volleylive-dev` (no migration yet); Frankfurt, PostgreSQL 17, Free plan. Specs: `TO_DO/SYS-SERVER.md` §6.2,
 `TO_DO/SYS-SHARE.md`, delivery in `TO_DO/SYS-SLICES.md`.
 
 | File | Slice | Content |

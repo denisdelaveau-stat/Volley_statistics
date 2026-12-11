@@ -1,0 +1,75 @@
+/* My matches on the server (slice A2): the list, and the document of one match, rebuilt from its events. The database
+ * rules decide what is visible (SYS-SERVER-17): an account sees the matches of its own clubs and nothing else. */
+(function (root, factory) {
+  var api = factory(root.VolleyAccount, root.VolleySyncDocument);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.VolleySyncLibrary = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (Account, Doc) {
+  'use strict';
+  if (!Doc && typeof require === 'function') Doc = require('./sync-document.js');
+  var PAGE = 1000;
+
+  function client() {
+    return Account && Account.signedIn() ? Account.client() : null;
+  }
+
+  // Resolves { ok, matches: [{ id, title, status, lastSequence, createdAt }] } or { ok: false, error }.
+  function list() {
+    var c = client();
+    if (!c) return Promise.resolve({ ok: false, error: 'SIGNED_OUT' });
+    return Promise.resolve(
+      c.from('matches').select('id, title, status, last_sequence, created_at').order('created_at', { ascending: false })
+    ).then(
+      function (r) {
+        if (r.error) return { ok: false, error: r.error.message };
+        return {
+          ok: true,
+          matches: (r.data || []).map(function (m) {
+            return {
+              id: m.id,
+              title: m.title || '',
+              status: m.status,
+              lastSequence: m.last_sequence,
+              createdAt: m.created_at,
+            };
+          }),
+        };
+      },
+      function (e) {
+        return { ok: false, error: (e && e.message) || 'NETWORK' };
+      }
+    );
+  }
+
+  // Reads all the events of a match, page by page, then builds the document.
+  function fetchDocument(matchId) {
+    var c = client();
+    if (!c) return Promise.resolve({ ok: false, error: 'SIGNED_OUT' });
+    var rows = [];
+    function page(from) {
+      return Promise.resolve(
+        c
+          .from('match_events')
+          .select('server_sequence, event_type, payload')
+          .eq('match_id', matchId)
+          .order('server_sequence', { ascending: true })
+          .range(from, from + PAGE - 1)
+      ).then(function (r) {
+        if (r.error) return Promise.reject(r.error);
+        rows = rows.concat(r.data || []);
+        return (r.data || []).length === PAGE ? page(from + PAGE) : null;
+      });
+    }
+    return page(0).then(
+      function () {
+        var doc = Doc.build(rows, new Date().toISOString());
+        return doc ? { ok: true, document: doc, events: rows.length } : { ok: false, error: 'NO_MATCH_DEFINITION' };
+      },
+      function (e) {
+        return { ok: false, error: (e && e.message) || 'NETWORK' };
+      }
+    );
+  }
+
+  return { list: list, fetchDocument: fetchDocument };
+});

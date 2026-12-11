@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.9 |
+| Version | 1.10 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-09 |
+| Last review | 2026-12-11 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
 | Related specs | UI-HUB, UI-TEAMS, UI-LIBRARY, UI-COACH, UI-SPECTATOR, UI-REPORTS, UI-CAPTURE (gamepad, orientation), SYS-I18N (language), SYS-DESIGN-09 (themes), SYS-PWA (install hint), DOM-MATCH-05 (format) |
 
@@ -59,6 +59,8 @@ it, the navigation between screens, and Settings.
 | `UI-HOME-17` | **Role.** The home offers the card of the role of the user, « Réglages » staying for everyone: SCORER → « PRÉPARATION & SAISIE » (`-02`); COACH (default) → « ANALYSE & CONSULTATION » (`-03`); SPECTATOR → « VOIR MATCHS » (a read card like the insights, `#homeWatch`); ADMIN → every card at once. The role is `html[data-role]`, applied before the first paint, stored under `volleyLive.role.v1`; an unknown stored value is COACH. It chooses what the home offers, not what the app allows (SYS-SEC). | Product (2026-12-08) |
 | `UI-HOME-18` | « Rôle » in Settings offers SCORER, COACH, SPECTATOR and ADMIN with their details (« préparation & saisie », « analyse & consultation », « voir matchs », « tous les rôles à la fois »); like the theme, the choice applies and is stored as soon as it is made. « VOIR MATCHS » opens the match library for the Spectator view (UI-LIBRARY-16) and its back button returns to the home. | Product (2026-12-08) |
 | `UI-HOME-16` | Retired on 2026-12-09 (product owner): Settings no longer has the card « Indicateurs de la fiche joueur »; the indicators of the sheet are fixed by the position (UI-PLAYER-CARD 4.14). The key `volleyLive.playerTiers.v1` is deleted when the Coach View loads. | UI-PLAYER-CARD-97 |
+| `UI-HOME-19` | **Account** (synchronized mode, SYS-SHARE-29, -33). The first card of Settings is « Compte ». Where the synchronization is not configured on the device (no public key, `js/sync-config.js`) it says that the matches stay local and offers nothing else. Signed out it shows « Non connecté », a short explanation, the fields e-mail and password and the buttons « SE CONNECTER » and « CRÉER UN COMPTE »: empty fields are refused with a message, a refusal of the server is shown as text, and when the server asks to confirm the e-mail address the message says so. Signed in it shows the e-mail, the chips « PROFIL INDIVIDUEL » and « ENVIRONNEMENT PERSONNEL » and « SE DÉCONNECTER ». An anonymous session is never shown as signed in. The card does not scroll sideways on a phone or an iPad. | SYS-SHARE-29 |
+| `UI-HOME-20` | **Status pill.** Signed in, the home shows a pill at the top right, « CONNECTÉ »; during a synchronized match (UI-WIZARD-09) it shows the state of the outbox instead: « À JOUR » (green), « N EN ATTENTE » and « NOUVEL ESSAI · N » (orange), « HORS LIGNE · N », « CONFLIT » and « À VÉRIFIER » (red) (SYS-SHARE-16). A tap opens Settings. Hidden when signed out. | SYS-SHARE-16 |
 
 ## 5. States, errors and edge cases
 
@@ -69,7 +71,7 @@ it, the navigation between screens, and Settings.
 
 ## 6. Data
 
-Reads and writes `volleyCapture.settings.v1`, `volleyLive.language.v1` and `volleyLive.theme.v1` (SYS-DATA).
+Reads and writes `volleyCapture.settings.v1`, `volleyLive.language.v1` and `volleyLive.theme.v1` (SYS-DATA). The account (UI-HOME-19) reads `volleyLive.syncConfig.v1` (public URL and key, empty: local mode only) and keeps `volleyLive.account.v1` (the personal environment of the signed-in account, so that a synchronized match can be created without network) and, for the match in progress, `volleyLive.outbox.v1`.
 
 ## 7. Interface
 
@@ -101,6 +103,7 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | `UI-HOME-14` | `tests/capture/test_runtime_input.py::test_settings_recommends_an_orientation_for_the_detected_device`; `tests/unit/orientation-advice.test.js` |
 | `UI-HOME-15` | `tests/capture/test_voice_capture.py::test_settings_recognition_test_asks_each_word_and_moves_on_when_right` |
 | `UI-HOME-17`, `-18` | `tests/home/test_role.py::test_default_role_is_coach_and_settings_stay_for_everyone`, `::test_each_role_shows_its_own_card_and_admin_shows_them_all`, `::test_watch_matches_opens_the_library_with_the_spectator_view_only_and_goes_back_home`; `tests/unit/role.test.js` « the four roles, COACH by default, applied on the document »; `tests/unit/role.test.js` « a role is stored and applied; an unknown role is refused and an unknown stored value falls back to COACH » |
+| `UI-HOME-19`, `-20` | `tests/home/test_account.py::test_without_configuration_the_card_says_matches_stay_local`, `::test_signed_out_card_asks_for_credentials_and_refuses_empty_ones`, `::test_sign_in_shows_the_account_and_the_home_pill_then_sign_out_hides_them`, `::test_sign_up_with_confirmation_tells_the_user_to_confirm_the_e_mail`, `::test_card_fits_a_phone_and_an_ipad_without_horizontal_scroll`; `tests/setup/test_sync_capture.py::test_offline_events_wait_then_arrive_in_order_without_duplicate`; `tests/unit/sync-account.test.js` |
 | `UI-HOME-16` | `tests/coach/test_player_sheet.py::test_the_sheet_lists_the_indicators_of_the_position_in_one_list` (no card in Réglages, no tier on the sheet) |
 
 ## 10. History
@@ -117,3 +120,4 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.7 | 2026-12-08 | Role in Settings: SCORER, COACH (default), SPECTATOR, ADMIN choose the cards of the home; new card « VOIR MATCHS » (`-17`, `-18`). |
 | 1.8 | 2026-12-08 | ANALYSE & CONSULTATION: each card opens the library in its own mode (`-03`, UI-LIBRARY-18). |
 | 1.9 | 2026-12-09 | The card « Indicateurs de la fiche joueur » is removed from Settings (`-16` retired). |
+| 1.10 | 2026-12-11 | Settings: card « Compte » (`-19`); home: status pill of the account and of the synchronization (`-20`). |

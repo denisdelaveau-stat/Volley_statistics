@@ -80,6 +80,7 @@
     }
     function saveMatch() {
       localStorage.setItem(KM_, JSON.stringify(MATCH));
+      window.dispatchEvent(new Event('volleylive:events-changed'));
     }
     function tn(t) {
       return t === 'team1'

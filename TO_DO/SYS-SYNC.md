@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SYNC` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 2.0 |
+| Version | 2.1 |
 | Applies to | Target architecture after VolleyLive v1.28.0; reference document schema `volley-live` 2.1.0 |
 | Last review | 2026-12-11 |
 | Source of truth | None yet. The application as built is described by SYS-ARCH, SYS-DATA and SYS-JSON. |
@@ -208,6 +208,9 @@ These do not block the baseline but require Architecture Decision Records:
 24. Delivery — **decided 2026-12-11**: three deliverable slices A (my matches online, individual profile), B (clubs and roles), C (providers and season), `TO_DO/SYS-SLICES.md`; the migrations are `supabase/migrations/001_core.sql` (A) and `002_clubs_and_roles.sql` (B).
 25. Synchronization engine — **decided 2026-12-11**: the producer's outbox is our own (single writer, append-only events); no third-party synchronization engine.
 26. TypeScript and build step — **timing decided 2026-12-11** (by default, no preference expressed): after slice B; decision 19 stands.
+27. Local match — **decided 2026-12-11**: a match chosen local at its creation stays local for ever, it is never converted to a synchronized match; its exported file can be imported later as a new synchronized match (`SYS-SHARE-13`, `-31`). The choice is final.
+28. Undo in a synchronized match — **decided 2026-12-11** (refines 18): an event not yet sent is taken back from the outbox, an event already sent is cancelled by `EVENT_VOIDED` (§S6.2).
+29. Slice A2 transport — **decided 2026-12-11**: the capture objects travel as they are (the capture-v1 document in `{ match }` payloads and the events as payloads of `ACTION_RECORDED` and `LINEUP_CHANGED`); a second device rebuilds the document the Coach View already reads, so the extraction of P0 is not a prerequisite of slice A. The canonical events of §S4 replace this transport in a later migration.
 
 No decision may weaken idempotency, the canonical journal, or source/derived separation.
 
@@ -347,6 +350,7 @@ Origin-specific requirements:
 | `MATCH_ENDED` | Close match |
 | `EVENT_CORRECTED` | Explicit replacement |
 | `EVENT_VOIDED` | Logical void |
+| `MATCH_UPDATED` | Slice A2 transport of the capture application: a new version of the match definition in `{ match }` (additive, see `SYS-SERVER` §6.2); it disappears when the canonical events replace the capture objects. |
 
 #### S4.6 `ACTION_RECORDED`
 
@@ -624,6 +628,8 @@ validate command
 
 On failure, no write is visible and score does not change. An ACK removes an item from the active outbox but the event remains in the local journal.
 
+As built in slice A2 (`js/sync-outbox.js`, `js/sync-capture.js`), the local journal stays the source of truth on the device and the outbox is brought in line with it after each change (`reconcile`): an event seen for the first time is queued with its own `eventId`; an event gone from the journal (undo) is taken back from the outbox when it has not left (the numbering goes back with it, so that the server never sees a gap) and otherwise cancelled by an `EVENT_VOIDED` event; while a batch is on its way an undo is always cancelled, never taken back. An item refused by the server is set aside and nothing overtakes it; only an explicit decision of the user removes it.
+
 Outbox items track event ID, match ID, client sequence, state, attempts, next attempt, last error, payload hash, and creation/update time. Connectivity states are `ONLINE`, `DEGRADED`, `OFFLINE`, `SYNCING`, `CONFLICT`, and `STALE`. Offline input remains enabled.
 
 #### S6.3 Local snapshot
@@ -838,7 +844,7 @@ phase ends with the gate green (`SYS-QA`) and its specs moved to `docs/specs/`.
 
 | Phase | Content | Specs | Replaces |
 |---|---|---|---|
-| P0 | Shared derivation module extracted from the capture engine: canonical events, pure match engine, replay and invariant tests. The capture is unchanged. | SYS-SYNC §S4, §S18; `SYS-SHARE-22` | Work package 1 (domain) |
+| P0 | Shared derivation module extracted from the capture engine: canonical events, pure match engine, replay and invariant tests. The capture is unchanged. Not a prerequisite of slice A any more (decision 29); planned with the migration to the canonical events. | SYS-SYNC §S4, §S18; `SYS-SHARE-22` | Work package 1 (domain) |
 | P1 | Hosting spike on `volleylive-dev`: schema and RLS, anonymous sign-in, realtime, download, latency. Findings recorded in `SYS-SERVER` §6.2. | SYS-SERVER, SYS-SHARE-19 to -21 | SYS-SHARE P1 |
 | P2 | Accounts, ownership, history, club account. | SYS-SHARE-07 to -11 | SYS-SHARE P2 |
 | P3 | Producer: IndexedDB (decision 20), outbox, ACK and retry, offline batch, upload of a local match, user-visible states. | SYS-SYNC §S6, §S12; SYS-SERVER-03 to -07 | Work packages 2 and 3 |
@@ -1050,6 +1056,7 @@ A VolleyLive data feature is complete only when:
 | 1.4.2 | 2026-11-30 | Capture modes brought up to date: FOCUS, POKER (`FLOW`), GAMEPAD, SPEECH (UI-CAPTURE 1.12, UI-CAPTURE-VOICE); BOARD (`SPEED`) removed. |
 | 1.4.3 | 2026-11-30 | Related specs: UI-COACH-CONFIG, UI-COACH-PROFILES and UI-COACH-INSIGHTS-ADVANCED removed (REQ1, REQ2). |
 | 2.0 | 2026-12-11 | Consolidation with SYS-SHARE and SYS-SUMMARY (`SYS-CONSOLIDATION`). The spec keeps the core (model, client, protocol, plan); the server goes to `SYS-SERVER`, DVW and live providers to `SYS-PROVIDER`, the summary fields to `SYS-SUMMARY`. Decision 4 settled (managed backend), decisions 21 (server sequence) and 22 (roles). One delivery plan (§S20). `SYS-SYNC-02`, `-13` to `-15`, `-17` to `-22` moved to `SYS-PROVIDER`, `-23`, `-24` to `SYS-SERVER`. |
+| 2.1 | 2026-12-11 | Slice A2 as built: `MATCH_UPDATED` (§S4.5), the outbox follows the local journal and the undo rule (§S6.2), decisions 27 (local match stays local), 28 (undo), 29 (A2 transport; P0 no longer a prerequisite). |
 
 ### Appendix D — Consolidated design references
 

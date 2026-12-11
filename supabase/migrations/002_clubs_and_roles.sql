@@ -1,4 +1,4 @@
--- VolleyLive -- 002 clubs and roles (slice B). For review. NOT APPLIED. Needs 001_core.sql.
+-- VolleyLive -- 002 clubs and roles (slice B). Applied to the throw-away project volleylive-test on 2026-12-11. Needs 001_core.sql.
 -- The platform administrator grants the right to create a club (SYS-SHARE-36); the club admin manages members.
 -- Roles ADMIN, COACH and SCORER are already enforced by the policies and functions of 001.
 -- Members join by an invitation link (SYS-SHARE-37): single use, 7 days, role COACH or SCORER.

@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-LIBRARY` |
 | Status | Current |
-| Version | 1.7 |
+| Version | 1.8 |
 | Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-12-10 |
+| Last review | 2026-12-11 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchLibrary`), `match-hub.css`, `index.html` (`#matchLibraryScreen`, `#matchInfoDialog`, `#matchHubDuplicate`) |
 | Related specs | UI-HOME (entries), UI-COACH, UI-SPECTATOR, UI-REPORTS, UI-HUB (saved matches), SYS-JSON, SYS-SEC, SYS-DATA |
 
@@ -65,6 +65,7 @@ Reports. It is also the only place where a match JSON is imported. It never modi
 | `UI-LIBRARY-18` | **Modes of « ANALYSE & CONSULTATION »** (UI-HOME-03): the card « BIBLIOTHÈQUE DE MATCHS » offers the three actions « Vue coach », « Spectateur » and « Rapports »; « VUE COACH » offers « Vue coach » only; « VUE SPECTATEUR » « Spectateur » only; « RAPPORTS DE MATCH » « Rapports » only, as a full-width button of the action bar. The list, the filters and the back button « ‹ ANALYSE » are the same in every mode. | Product (2026-12-08) |
 | `UI-LIBRARY-19` | **Demonstration match**: the match « Atlantique V4 » (`statistics/data/match_demo_v4.json`, served with the application and kept by the offline cache) is a match of the library like any other: listed, read only, selectable, openable in the Coach View, the Spectator view and the Reports. When the library opens it is added if absent, replaced when its stored content differs from the file (so a new version of the demonstration is always the one loaded), and the rows of the former copies (`match_record_reference.json`, `match_demo_v2.json`, `match_demo_v3.json`) are removed; it is never added twice. When the file cannot be read (offline without cache) nothing is changed and no message is shown. | UI-LIBRARY-03, UI-TEST-MODE |
 | `UI-LIBRARY-15` | Library events are dispatched as `volleylive:telemetry` browser events and never sent over the network. | SYS-DATA-01 |
+| `UI-LIBRARY-20` | **Matches of the server** (slice A2). When an account is signed in, the matches of its clubs on the server (`SYS-SERVER` §6.2) are listed with the matches of the device in one list, each marked « ☁ ». A match of the server not yet on the device is shown from its title and its date; opening it (any view, or Enter) downloads a copy, rebuilt from its events, and keeps it in the history of the device (source `server`); a copy already kept is refreshed when it is opened and still opens offline with the last copy. A match already on the device (same `capture.serverMatchId`) is never listed twice. A match in progress on the server counts as « En cours » in the filters. « ☁ ACTUALISER LE SERVEUR » reads the list again (also read when the library opens, quietly) and says when the server is unavailable, keeping the last list; it is hidden, and the list empty, when signed out. The list is kept per account (`volleyLive.serverMatches.v1`); the copies kept on a shared device after sign-out are an open point (`SYS-SHARE` O5). | SYS-SHARE-33 |
 
 ## 5. States, errors and edge cases
 
@@ -105,6 +106,7 @@ Texts: `library.*` keys.
 | `UI-LIBRARY-16` | `tests/home/test_role.py::test_watch_matches_opens_the_library_with_the_spectator_view_only_and_goes_back_home` |
 | `UI-LIBRARY-17` | Manual: on the iPad, in Nuit, Carbone, Clair and Intense, check the accent of the library and the court icon |
 | `UI-LIBRARY-15` | Manual review: `match-hub.js` `emit()` dispatches a `CustomEvent` only |
+| `UI-LIBRARY-20` | `tests/library/test_server_matches.py::test_server_matches_appear_in_the_one_list_with_a_cloud_mark`, `::test_signed_out_there_is_no_server_list_and_no_refresh_button`, `::test_opening_a_server_match_downloads_a_copy_kept_on_the_device`, `::test_a_match_already_on_the_device_is_not_listed_twice`, `::test_refresh_offline_keeps_the_last_list_and_says_so`; `tests/unit/sync-document.test.js` |
 
 ## 10. History
 
@@ -118,3 +120,4 @@ Texts: `library.*` keys.
 | 1.5 | 2026-12-09 | The library holds the demonstration match « Atlantique V3 » instead of the test reference; refreshed when its content changes (`-19`). |
 | 1.6 | 2026-12-09 | The demonstration match is « Atlantique V3 »; the copy of V2 is removed from the device (`-19`). |
 | 1.7 | 2026-12-10 | Demonstration match « Atlantique V4 » (controlled digs recorded, so that the defence is no longer 0 % for everyone); the copy of V3 is removed from the device (`-19`). |
+| 1.8 | 2026-12-11 | Matches of the server in the same list, with a copy downloaded on opening (`-20`). |

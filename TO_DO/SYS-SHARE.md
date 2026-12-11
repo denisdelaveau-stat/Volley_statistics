@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SHARE` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.6 |
+| Version | 0.7 |
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | None yet. The application as built keeps every match on the device (SYS-DATA). |
@@ -68,14 +68,14 @@ matches can be pushed to an account later. Base features work without an account
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `SYS-SHARE-12` | A consumer can download the full schema 2.1 document and view it without network. | R9, D12 |
-| `SYS-SHARE-13` | A match captured locally can be uploaded to the owner's account at any time, idempotently by `matchId` and `eventId`. | R10, D6 |
+| `SYS-SHARE-13` | The file of a match captured locally (`-32`) can be imported into the owner's account by a signed-in user, as a new synchronized match, idempotently by `matchId` and `eventId`. The local match itself is not converted (`-31`). Not built yet. | R10, D6 |
 | `SYS-SHARE-14` | Matches are kept permanently unless deleted by the owner or a club admin, or under a written deletion request; the maintainer runs cleanup only under a written policy. | R12, D11 |
 | `SYS-SHARE-15` | Retired in 0.6 (replaced by `-26`). | D15 |
 | `SYS-SHARE-26` | Player names and data are personal data, and a club may hold data of minors: a privacy review (SYS-SEC), with a rule for minors, is done and recorded before any real data reaches a server. | Multi-club decision |
 | `SYS-SHARE-28` | Protection of user data: a user reads or changes only the content that belongs to a club they are a member of, or the single match of a share link they hold (read only). Everything else is refused by default, whatever the screen, the API or the realtime channel used, and a refusal never reveals whether the content exists. | Data protection decision |
 | `SYS-SHARE-29` | Every club role (`ADMIN`, `COACH`, `SCORER`) needs an account and a signed-in session; a spectator needs none. The role of a member in a club decides what they can do in that club, as in the table of §6.4; the server checks it on every request. | Club roles decision |
 | `SYS-SHARE-30` | The role chosen in the Settings of the application (home screen cards) is a display preference only: it never grants a right. The rights come from the role of the account in the club. | Club roles decision |
-| `SYS-SHARE-31` | Local mode: a match captured in local mode stays on the device. It has no outbox, nothing is sent to the server, and no live sharing (share link) is offered for it. Only an explicit action of a signed-in user (`-13`) moves it to a club; the mode is chosen when the match is created and shown on the capture. | Local mode decision |
+| `SYS-SHARE-31` | Local mode: a match captured in local mode stays on the device. It has no outbox, nothing is sent to the server, and no live sharing (share link) is offered for it. It is never converted: the mode is chosen when the match is created and is final. Its exported file can be imported to the server later (`-13`, `-32`). | Local mode decision |
 | `SYS-SHARE-32` | A local match can be exported as a schema 2.1 file (SYS-JSON) and sent by any means, for example by email, and imported on another device. The imported match is a local match of that device (`-31`): importing never sends it to the server, and the file is validated as any import (SYS-SEC). | Local mode decision |
 | `SYS-SHARE-33` | Two profile types can push to the server: a club profile, whose matches go to the club section and are visible to the club members according to their rights (§6.4); and an individual profile, whose matches go to the personal environment of the account. | Profile types decision |
 | `SYS-SHARE-34` | The personal environment is private to its owner: no other account can read it, it has no members until it is converted (`-35`), and its matches are shared only by share link (`-08`) or by file (`-32`). | Profile types decision |
@@ -218,6 +218,7 @@ To be written as automated tests when implemented (two browsers, network throttl
 | 0.4 | 2026-11-29 | Rewritten on the spec template as `SYS-SHARE` (was `TO_DO/REALTIME_SHARING_WORKING_SPEC.md`); R1–R12 and D1–D15 become `SYS-SHARE-01` to `-22`. |
 | 0.5 | 2026-12-11 | Consolidation with SYS-SYNC (`SYS-CONSOLIDATION`): the canonical sequence is the server's (`serverSequence`; the producer's is `clientSequence`), the technical contract is owned by SYS-SYNC and the new SYS-SERVER (§6.1 reduced to what this spec requires), roles defined, hosting recorded (`volleylive-dev`), the phases P0 to P5 are the plan of SYS-SYNC §S20. Requirement ids unchanged. |
 | 0.6 | 2026-12-11 | Invitation link (`-37`), club link (`-38`), profile types (`-33` to `-35`), club creation right (`-36`), local mode (`-31`, `-32`), club roles (`ADMIN`, `COACH`, `SCORER`; a spectator has no account, §6.4, `-29`, `-30`, `-07` reworded), data protection (`-28`) and multi-club decisions (`SYS-CONSOLIDATION` §2): the club owns matches, teams and players; personal club for a lone user; several clubs per user; separate matches for two clubs; privacy review and minors (`-15` retired, `-26`); backups and quota (`-27`). New `-23` to `-27`. |
+| 0.7 | 2026-12-11 | A local match stays local for ever; its file can be imported as a new synchronized match (`-13`, `-31`). Open point O5 added (copies kept on a shared device). |
 
 ### Open questions
 
@@ -225,6 +226,7 @@ To be written as automated tests when implemented (two browsers, network throttl
 - O2 — Data export: proposed, a user can export their own matches as schema 2.1 JSON at any time.
 - O3 — Deletion policy: definition of « inactive » or « orphaned » data for cleanup, and the notice period.
 - O4 — Link re-issue: can a new link be issued after one expires or is revoked? Assumed yes.
+- O5 — Shared device: the copies of server matches kept in the library of a device (`UI-LIBRARY-20`) stay after sign-out, so a second account on the same iPad would see them. To decide: remove them at sign-out, or mark each copy with its account and show only those of the signed-in account. The list of the server is already per account.
 
 ### Risks
 

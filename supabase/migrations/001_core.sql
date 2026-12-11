@@ -1,4 +1,4 @@
--- VolleyLive -- 001 core: accounts, personal environment, matches, events, share links (slice A). For review. NOT APPLIED.
+-- VolleyLive -- 001 core: accounts, personal environment, matches, events, share links (slice A). Applied to the throw-away project volleylive-test on 2026-12-11.
 -- Clubs, roles and their management functions are in 002_clubs_and_roles.sql (slice B).
 -- Specs: TO_DO/SYS-SERVER.md (6.2), SYS-SHARE.md (-07, -08, -23 to -36), SYS-SYNC.md (S4, S12).
 --

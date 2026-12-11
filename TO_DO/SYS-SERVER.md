@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SERVER` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.1 |
+| Version | 0.2 |
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | None yet. Hosting: Supabase project `volleylive-dev` (EU, PostgreSQL 17), see §6.2. |
@@ -92,6 +92,15 @@ of §S3; the behaviours of SYS-SYNC are kept.
 The schema is stored in Git as versioned migrations (`supabase/migrations/`: `001_core.sql` for slice A, `002_clubs_and_roles.sql`
 for slice B, see `TO_DO/SYS-SLICES.md`), applied to `volleylive-dev` only after review of the schema and of the RLS policies. The
 pgTAP isolation tests are in `supabase/tests/database/`.
+
+Migration `003_match_updated.sql` (slice A2) adds the event type `MATCH_UPDATED`. The capture application keeps the match
+(line-up, current set, substitutions) in an object that changes during the match; until the canonical events of SYS-SYNC
+§S4 replace it, the object travels in the payload `{ match: ... }` of `MATCH_CREATED` (first event) and of each
+`MATCH_UPDATED`, and a reader takes the last one. The state of the match on the server comes from `MATCH_STARTED` (LIVE)
+and `MATCH_ENDED` (ENDED), sent by the capture bridge. A second device rebuilds the capture document from the events
+(`js/sync-document.js`): the last match, the action and line-up events in server order without those cancelled by
+`EVENT_VOIDED`, and the chart data of the current set. The migrations are `001_core.sql`, `002_clubs_and_roles.sql`,
+`003_match_updated.sql`; the tests count 58 assertions and are run without Docker by `supabase/tests/run-remote.mjs`.
 
 Realtime (decided 2026-12-11 on the slice A1 measures, project `volleylive-test`, Free plan, Frankfurt, from a desktop
 browser): the coach views use « Postgres changes » (RLS of the subscriber): capture to viewer median 500 ms, p95 744 ms,
@@ -332,3 +341,4 @@ the user as is.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-11 | Extracted from SYS-SYNC 1.4.4 (§S7.1 to §S7.4, §S8, §S13, §S14, §S15 to §S17); `SYS-SYNC-23`, `-24` become `SYS-SERVER-01`, `-02`; profile on the managed backend added (§6.2); roles reduced to the MVP mapping. |
+| 0.2 | 2026-12-11 | Slice A1 results (realtime decision, measures) and slice A2: migration `003` (`MATCH_UPDATED`), the match definition in `{ match }` payloads, state of the match by `MATCH_STARTED` and `MATCH_ENDED`, rebuild of the capture document by a second device (§6.2). |

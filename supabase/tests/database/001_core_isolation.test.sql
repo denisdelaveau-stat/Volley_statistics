@@ -30,7 +30,8 @@ insert into auth.users (id, aud, role, email) values
 insert into auth.users (id, aud, role, email, is_anonymous) values
   ('cccccccc-0000-0000-0000-000000000003', 'authenticated', 'authenticated', null, true);
 
-select is((select count(*)::int from public.clubs where kind = 'PERSONAL'), 2,
+select is((select count(*)::int from public.clubs where kind = 'PERSONAL' and created_by in (
+  'aaaaaaaa-0000-0000-0000-000000000001', 'bbbbbbbb-0000-0000-0000-000000000002', 'cccccccc-0000-0000-0000-000000000003')), 2,
   'each individual account gets a personal environment, the anonymous one gets none');
 
 do $$ begin perform tests.act_as('aaaaaaaa-0000-0000-0000-000000000001'); end $$;
@@ -115,7 +116,8 @@ select throws_ok($$delete from public.match_events$$, 'P0001', 'EVENTS_ARE_APPEN
 do $$ begin perform tests.act_as('aaaaaaaa-0000-0000-0000-000000000001'); end $$;
 select lives_ok($$select public.delete_match('11111111-0000-0000-0000-00000000000a')$$, 'A deletes its match');
 reset role;
-select is((select count(*)::int from public.match_events), 0, 'its events are deleted with it');
+select is((select count(*)::int from public.match_events where match_id = '11111111-0000-0000-0000-00000000000a'), 0,
+  'its events are deleted with it');
 
 select * from finish();
 rollback;

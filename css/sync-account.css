@@ -82,3 +82,23 @@
 #homeScreen .home-account-pill .acc-dot[data-tone='bad'] {
   background: #ff6b6b;
 }
+.library-server-refresh {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0 0 8px;
+  padding: 8px 14px;
+  border: 1px solid #14d8f5;
+  border-radius: 99px;
+  background: transparent;
+  color: #14d8f5;
+  font:
+    700 12px/1 system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.library-server-refresh[hidden] {
+  display: none;
+}

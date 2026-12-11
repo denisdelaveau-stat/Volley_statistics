@@ -70,12 +70,13 @@ def stored_ids(page):
 def test_a_synchronized_match_is_created_on_the_server_then_its_events_follow(browser):
     page, errors, match = start_synchronized_match(browser)
     assert page.evaluate("window.__created") == [match["capture"]["serverMatchId"]]
-    assert stored_ids(page) == ["match-" + match["capture"]["serverMatchId"]]
+    assert stored_ids(page)[0] == "match-" + match["capture"]["serverMatchId"]
+    assert page.evaluate("window.__stored.map(e => e.eventType)") == ["MATCH_CREATED", "MATCH_STARTED"]
     add_event(page, "e1")
     add_event(page, "e2")
-    assert stored_ids(page)[1:] == ["e1", "e2"]
+    assert stored_ids(page)[2:] == ["e1", "e2"]
     assert page.evaluate("window.__stored[0].eventType") == "MATCH_CREATED"
-    assert page.evaluate("window.__stored[1].eventType") == "ACTION_RECORDED"
+    assert page.evaluate("window.__stored[2].eventType") == "ACTION_RECORDED"
     assert page.evaluate("window.VolleySyncCapture.outbox().items.length") == 0
     assert page.evaluate("window.VolleySyncStatus.pending") == 0
     assert errors == []
@@ -126,4 +127,45 @@ def test_a_local_match_never_calls_the_server(browser):
     add_event(page, "l1")
     assert page.evaluate("window.__calls") == []
     assert page.evaluate("window.VolleySyncCapture.outbox()") is None
+    assert errors == []
+
+
+def test_a_change_of_the_match_travels_once_as_match_updated(browser):
+    page, errors, match = start_synchronized_match(browser)
+    types = lambda: page.evaluate("window.__stored.map(e => e.eventType)")  # noqa: E731
+    assert types() == ["MATCH_CREATED", "MATCH_STARTED"]
+    page.evaluate("window.VolleySyncCapture.reconcileNow()")
+    page.wait_for_timeout(200)
+    assert types() == ["MATCH_CREATED", "MATCH_STARTED"], "an unchanged match sends nothing"
+    page.evaluate(
+        """() => { const k = window.VolleyDomain.STORAGE.captureMatch;
+          const m = JSON.parse(localStorage.getItem(k)); m.currentSet = 2; m.subs = [{ out: 3, in: 8, set: 1 }];
+          localStorage.setItem(k, JSON.stringify(m));
+          window.dispatchEvent(new Event('volleylive:events-changed')); }"""
+    )
+    page.wait_for_timeout(300)
+    assert types() == ["MATCH_CREATED", "MATCH_STARTED", "MATCH_UPDATED"]
+    sent = page.evaluate("window.__stored[2].payload.match")
+    assert sent["currentSet"] == 2 and sent["subs"][0]["in"] == 8
+    assert page.evaluate("window.__stored[0].payload.match.currentSet") == 1, "the first version is not altered afterwards"
+    page.evaluate("window.VolleySyncCapture.reconcileNow()")
+    page.wait_for_timeout(200)
+    assert types() == ["MATCH_CREATED", "MATCH_STARTED", "MATCH_UPDATED"], "sent once"
+    assert errors == []
+
+
+def test_a_completed_match_sends_match_ended_once(browser):
+    page, errors, _ = start_synchronized_match(browser)
+    page.evaluate(
+        """() => { const k = window.VolleyDomain.STORAGE.captureMatch;
+          const m = JSON.parse(localStorage.getItem(k)); m.status = 'completed';
+          localStorage.setItem(k, JSON.stringify(m));
+          window.dispatchEvent(new Event('volleylive:events-changed')); }"""
+    )
+    page.wait_for_timeout(300)
+    page.evaluate("window.VolleySyncCapture.reconcileNow()")
+    page.wait_for_timeout(200)
+    types = page.evaluate("window.__stored.map(e => e.eventType)")
+    assert types.count("MATCH_ENDED") == 1
+    assert types.index("MATCH_UPDATED") < types.index("MATCH_ENDED")
     assert errors == []

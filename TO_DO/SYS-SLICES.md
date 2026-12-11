@@ -19,27 +19,36 @@ later one. Local mode (SYS-SHARE-31) keeps working unchanged in every slice.
 
 ## 2. Slice A: My matches online
 
-### A1 Foundation and spike (no screen)
+### A1 Foundation and spike (no screen) — done 2026-12-11
 
-- Deliver: the shared derivation module extracted from the capture engine, the capture unchanged, gate green
-  (`SYS-SHARE-22`); `001_core.sql` reviewed and applied to a throw-away project; the isolation tests of
-  `supabase/tests/database/001_core_isolation.test.sql` green; a measurement note.
-- Measures (SYS-SHARE §6.3): capture to viewer ≤ 3 s; reconnection after 2 min offline (about 20 events) with all
-  events in order and no duplicate; download of a match under 5 s.
-- Decision to record in SYS-SERVER §6.2: realtime for spectators by « Postgres changes » or by private Broadcast
-  channels (to be chosen on the measures; Broadcast is expected to hold more viewers).
-- Exit: tests green on the throw-away project; measures recorded; the realtime choice written.
+- Done: `001_core.sql` and `002_clubs_and_roles.sql` applied to the throw-away project `volleylive-test`; the pgTAP
+  files (`supabase/tests/database/`, 58 assertions with `003`) green through the Docker-free runner
+  `supabase/tests/run-remote.mjs`; measures taken with `supabase/spike/latency.html` (results and the realtime choice in
+  `SYS-SERVER` §6.2: « Postgres changes » for coaches, polling of `shared_match()` for link viewers). Commit `b855b62`.
+- Not needed: the shared derivation module (P0) is no longer a prerequisite. The Coach View already reads
+  `{ match, events, chartData }`, which a second device rebuilds from the events of the server (A2), so the extraction of
+  `buildRallies`, `currentState` and `setSummary` out of `js/coach-core.js` is dropped from slice A. It stays useful for
+  a canonical-event migration and is then planned with it.
 
-### A2 Account and push
+### A2 Account and push — built 2026-12-11, two-device exit test pending
 
-- Deliver: sign up and sign in (individual profile), the personal environment, an account section in Settings; the
-  capture mode chosen when a match is created, local or synchronized (`SYS-SHARE-31`, `-33`, `-34`); the outbox,
-  ACK, retry and offline batch (`SYS-SYNC` §S6.2, §S12); the producer indicator (`SYS-SHARE-16`); my matches list
-  across devices; download of a match.
-- Storage: the outbox of synchronized matches may live in IndexedDB alone; the move of the other localStorage keys
-  (decision 20) is not part of this slice.
-- Exit (two devices): a match captured on device 1 appears on device 2; 2 min offline then reconnection, no loss, no
-  duplicate; a second account sees none of it; the gate and the pgTAP tests are green.
+- Delivered: sign-up and sign-in (individual profile) in a « Compte » card of Settings and a status pill on the home
+  (`UI-HOME-19`, `-20`); the capture mode chosen when a match is created, local or synchronized (`UI-WIZARD-09`,
+  `SYS-SHARE-31`, `-33`, `-34`); the outbox, ACK, retry with backoff and offline batch (`js/sync-outbox.js`,
+  `js/sync-client.js`, `SYS-SYNC` §S6.2, §S12); the bridge from the local journal to the outbox (`js/sync-capture.js`:
+  `MATCH_CREATED`, `MATCH_STARTED`, one event per action, `MATCH_UPDATED` for each new version of the match,
+  `MATCH_ENDED`; undo is taken back or sent as `EVENT_VOIDED`); the matches of the server in the Match Library
+  (`UI-LIBRARY-20`, `js/sync-document.js`, `js/sync-library.js`). Migration `003_match_updated.sql`.
+- Rules decided: a local match stays local for ever, it can be imported later from an exported file, never converted
+  (`SYS-SHARE-31`); the choice of the mode is final; the synchronization stays off on a device until its public key is
+  set (`js/sync-config.js`, `volleyLive.syncConfig.v1`).
+- Storage: the outbox of the match in progress is in `localStorage` (`volleyLive.outbox.v1`); IndexedDB and the move of
+  the other keys (decision 20) are not part of this slice.
+- Not done yet: download of a match as a file from the list of the server; the update of a match open on a second
+  device while it is played (a copy is read when it is opened, a live update is slice A3); the rule for the copies kept on
+  a shared device after sign-out (open, `SYS-SHARE` O5).
+- Exit (two devices, on `volleylive-test`): a match captured on device 1 appears on device 2; 2 min offline then
+  reconnection, no loss, no duplicate; a second account sees none of it; the gate and the pgTAP tests are green.
 
 ### A3 Sharing
 

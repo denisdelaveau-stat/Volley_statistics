@@ -50,6 +50,9 @@
     window.VolleySyncStatus = s;
     window.dispatchEvent(new CustomEvent('volleylive:sync-state', { detail: s }));
   }
+  function newEventId() {
+    return 'sys-' + window.crypto.randomUUID();
+  }
   function journal() {
     try {
       var list = JSON.parse(localStorage.getItem(EVENTS_KEY) || '[]');
@@ -65,8 +68,39 @@
       save(outbox);
     });
   }
+  // The match object changes during the match (set, line-up, substitutions): each new version travels as MATCH_UPDATED.
+  // `lastMatch` is what the server already has (the version of MATCH_CREATED, or the last MATCH_UPDATED).
+  function snapshotMatch() {
+    var raw = localStorage.getItem(window.VolleyDomain.STORAGE.captureMatch);
+    if (!raw || raw === outbox.lastMatch) return false;
+    var current;
+    try {
+      current = JSON.parse(raw);
+    } catch (e) {
+      return false;
+    }
+    if (!current || current.id !== match.id) return false;
+    Sync.enqueue(
+      outbox,
+      { eventType: 'MATCH_UPDATED', payload: { match: current } },
+      function () {
+        return 'matchupd-' + window.crypto.randomUUID();
+      },
+      Date.now()
+    );
+    outbox.lastMatch = raw;
+    // The server keeps the state of the match (LIVE, ENDED) from these events: the library of the other devices reads it.
+    if (current.status === 'completed' && !outbox.ended) {
+      Sync.enqueue(outbox, { eventType: 'MATCH_ENDED', payload: {} }, newEventId, Date.now());
+      outbox.ended = true;
+    }
+    return true;
+  }
   function reconcileNow() {
-    if (client) client.reconcile(journal(), kindOf);
+    if (!client) return;
+    var changed = snapshotMatch();
+    var r = client.reconcile(journal(), kindOf);
+    if (changed && !r.added && !r.removed) client.run();
   }
   function rpc(name, args) {
     var c = A.client();
@@ -95,11 +129,17 @@
     if (!outbox.opened) {
       Sync.enqueue(
         outbox,
-        { eventId: 'match-' + match.capture.serverMatchId, eventType: 'MATCH_CREATED', payload: match },
+        {
+          eventId: 'match-' + match.capture.serverMatchId,
+          eventType: 'MATCH_CREATED',
+          payload: { match: JSON.parse(JSON.stringify(match)) },
+        },
         null,
         Date.now()
       );
       outbox.opened = true;
+      Sync.enqueue(outbox, { eventType: 'MATCH_STARTED', payload: {} }, newEventId, Date.now());
+      outbox.lastMatch = JSON.stringify(match);
     }
     reconcileNow();
     save(outbox);

@@ -288,7 +288,7 @@
     return !!(summary && ACTIVE[lower(summary.status)]);
   }
   function isLive(summary) {
-    return !!(summary && summary.current && isActive(summary));
+    return !!(summary && (summary.current || summary.sourceType === 'server') && isActive(summary));
   }
   function isFinished(summary) {
     return !!summary && !isLive(summary);
@@ -397,6 +397,84 @@
     }
     return sum;
   }
+  // ---- matches of the server (slice A2, variant C): one list, a cloud mark; opening a match downloads a copy ----
+  var KSRV = 'volleyLive.serverMatches.v1';
+  function serverIdOf(sum) {
+    var m = sum && sum.raw && sum.raw.match;
+    return (m && m.capture && m.capture.serverMatchId) || null;
+  }
+  // The last list read from the server, for the signed-in account only (a shared device never shows another account's list).
+  function serverCache() {
+    var c = storageGet(KSRV, null),
+      A = window.VolleyAccount;
+    if (!c || !A || !A.signedIn() || c.userId !== A.userId() || !Array.isArray(c.matches)) return [];
+    return c.matches;
+  }
+  // A match of the server that is not on this device yet: shown from its title only, downloaded when it is opened.
+  function addServerPlaceholders() {
+    var known = {};
+    state.all.forEach(function (s) {
+      var id = serverIdOf(s);
+      if (id) known[id] = true;
+    });
+    serverCache().forEach(function (m) {
+      if (known[m.id]) return;
+      var parts = String(m.title || '').split('_vs_'),
+        both = parts.length > 1,
+        raw = {
+          match: {
+            id: 'server_' + m.id,
+            name: m.title,
+            status: m.status === 'ENDED' ? 'completed' : 'in_progress',
+            createdAt: m.createdAt,
+            team: { name: both ? parts[0] : m.title || '' },
+            opponent: { name: both ? parts[1].replace(/_\d{4}-\d{2}-\d{2}$/, '') : '' },
+          },
+        },
+        sum = summaryFrom(raw, 'Server', { sourceType: 'server' });
+      if (!sum) return;
+      sum.serverOnly = true;
+      sum.serverId = m.id;
+      sum.lastSequence = m.lastSequence;
+      state.all.push(sum);
+    });
+  }
+  function refreshServer(quiet) {
+    var A = window.VolleyAccount,
+      L = window.VolleySyncLibrary;
+    if (!A || !L || !A.signedIn()) return Promise.resolve(false);
+    if (!quiet) setStatus('matchLibraryStatus', t('library.serverUpdating'), '');
+    return L.list().then(function (r) {
+      if (!r.ok) {
+        if (!quiet) setStatus('matchLibraryStatus', t('library.serverError', { reason: r.error }), 'error');
+        return false;
+      }
+      storageSet(KSRV, { userId: A.userId(), fetchedAt: new Date().toISOString(), matches: r.matches });
+      if (!quiet) setStatus('matchLibraryStatus', t('library.serverUpdated', { n: r.matches.length }), 'success');
+      renderLibrary();
+      return true;
+    });
+  }
+  // Downloads (or refreshes) the copy of a match of the server and keeps it in the history of this device.
+  function downloadServerMatch(sum) {
+    var L = window.VolleySyncLibrary,
+      id = sum.serverId || serverIdOf(sum);
+    if (!L || !id) return Promise.resolve(sum);
+    setStatus('matchLibraryStatus', t('library.serverDownloading'), '');
+    return L.fetchDocument(id).then(function (r) {
+      if (!r.ok) {
+        // Offline or refused: a copy already on the device still opens, a match never downloaded cannot.
+        setStatus('matchLibraryStatus', t('library.serverDownloadFailed', { reason: r.error }), 'error');
+        return sum.serverOnly ? null : sum;
+      }
+      r.document.serverSequence = sum.lastSequence || null;
+      var fresh = upsertHistory(r.document, 'Server', null, 'server');
+      persistSelected(fresh);
+      setStatus('matchLibraryStatus', '', '');
+      renderLibrary();
+      return fresh;
+    });
+  }
   function load() {
     var current = syncCurrent(),
       rows = readHistory(),
@@ -417,6 +495,7 @@
       )
         state.all.push(item);
     });
+    addServerPlaceholders();
     state.all.sort(function (a, b) {
       if (isLive(a) !== isLive(b)) return isLive(a) ? -1 : 1;
       var ad = dateValue(a.matchDate),
@@ -524,7 +603,8 @@
     emit('match_capture_viewed', { hasActiveMatch: !!state.active });
   }
   function rowContext(sum) {
-    return isLive(sum)
+    // A match of the server not downloaded yet has no score: its date is shown.
+    return isLive(sum) && !sum.serverOnly
       ? sum.currentSetNumber === null
         ? 'NA'
         : 'S' +
@@ -646,6 +726,7 @@
               '</span><span class="library-context' +
               (context === 'NA' ? ' library-na' : '') +
               '">' +
+              (sum.sourceType === 'server' ? '☁ ' : '') +
               esc(context) +
               '</span><button type="button" class="library-info" data-library-info data-id="' +
               esc(sum.id) +
@@ -660,6 +741,9 @@
         var selectedRow = list.querySelector('.library-row.selected');
         if (selectedRow) list.setAttribute('aria-activedescendant', selectedRow.id);
       }
+      var serverButton = $('libraryServerRefresh');
+      if (serverButton)
+        serverButton.hidden = !(window.VolleyAccount && window.VolleyAccount.signedIn() && window.VolleySyncLibrary);
       legend.hidden = !items.length;
       renderActionBar();
       var offline = $('libraryOffline');
@@ -743,6 +827,7 @@
     renderLibrary();
     $('matchLibraryList').focus();
     seedReference();
+    refreshServer(true);
   }
   function findSum(id, source) {
     return state.all.find(function (item) {
@@ -1105,6 +1190,16 @@
   function doLibraryAction(action, sum) {
     if (!sum) return;
     persistSelected(sum);
+    if (sum.sourceType === 'server' && action !== 'select' && !sum.openedFresh) {
+      // A match of the server is downloaded (or refreshed) first; offline, a copy already kept still opens.
+      downloadServerMatch(sum).then(function (fresh) {
+        if (fresh) {
+          fresh.openedFresh = true;
+          doLibraryAction(action, fresh);
+        }
+      });
+      return;
+    }
     if (action === 'select') {
       renderLibrary();
       return;
@@ -1216,9 +1311,14 @@
         );
       } else if (event.key === 'Enter' && state.selected) {
         event.preventDefault();
-        openCoach(state.selected);
+        doLibraryAction('coach', state.selected);
       }
     });
+    var refresh = $('libraryServerRefresh');
+    if (refresh)
+      refresh.addEventListener('click', function () {
+        refreshServer(false);
+      });
     document.querySelector('.library-action-bar').addEventListener('click', function (event) {
       var button = event.target.closest('[data-library-open]');
       if (!button || button.disabled || !state.selected) return;
