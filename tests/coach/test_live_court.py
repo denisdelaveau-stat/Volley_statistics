@@ -203,9 +203,10 @@ def test_v2_fixture_derived_pos_good_trend_last_five_and_curves(browser):
     # Reception headline: the share of good receptions (grade 2 of 0 · 1 · 2), counted, not derived.
     assert reception.locator(".pc-value").inner_text() == "83 %"
     assert reception.locator(".pc-counts").inner_text().startswith("good 5 / 6")
-    # DOM-THRESHOLDS: controlled defence ✓ / total; this player's 7 digs are all O (kept alive) → 0 %.
-    assert defense.locator(".pc-value").inner_text() == "0 %"
-    assert "O 7" in defense.locator(".pc-counts").inner_text()
+    # DOM-THRESHOLDS-04 (2026-12-11): a defence is successful when the ball stays in play; this player's 7 digs are all
+    # kept alive → 100 %.
+    assert defense.locator(".pc-value").inner_text() == "100 %"
+    assert "in play 7 / 7" in defense.locator(".pc-counts").inner_text()
     assert attack.locator(".focus-eff-trend").inner_text() == "→"  # 9 attacks: the gap stays within chance
     assert "last 5 contacts" in (attack.locator(".focus-eff-trend").get_attribute("title") or "")
 
@@ -339,11 +340,11 @@ def test_naia_men_thresholds_by_position(browser):
     assert (round(graded["value"]), graded["errorPct"]) == (65, 10)
     assert _perf(page, "reception", "mb", [])["evaluated"] is False  # a middle who does not receive: N/A
     assert _perf(page, "reception", "mb", ["point"] * 5)["evaluated"] is True  # receiving: setter benchmark
-    # Defence: controlled ✓ / total. Setter example: 6 ✓, 3 O, 2 ✕ → 54.5 % → green (S >= 50).
+    # Defence: balls kept in play / total (2026-12-11). Setter example: 6 ✓, 3 O, 2 ✕ → 81.8 % → green (S >= 50).
     s = _perf(page, "defense", "setter", ["point"] * 6 + ["continue"] * 3 + ["error"] * 2)
-    assert (round(s["value"], 1), s["status"]) == (54.5, "good")
-    assert _perf(page, "defense", "mb", ["point"] * 4 + ["continue"] * 6)["status"] == "good"  # 40 %
-    assert _perf(page, "defense", "libero", ["point"] * 11 + ["continue"] * 9)["status"] == "watch"  # 55 %
+    assert (round(s["value"], 1), s["status"]) == (81.8, "good")
+    assert _perf(page, "defense", "mb", ["point"] * 2 + ["continue"] * 4 + ["error"] * 4)["status"] == "good"  # 60 % kept in play
+    assert _perf(page, "defense", "libero", ["point"] * 11 + ["error"] * 9)["status"] == "watch"  # 55 % kept in play
     # Blocks per set over the match (3 sets): OPP #9 has 2 blocks → 0.67 → green (opposite: green from 0.65); MB #10 has
     # 2 blocks → 0.67 → orange (middle: green from 0.9); R4 #08 played two sets only → « low sample ».
     block = "n => window.VolleyPlayer.stats(window.VolleyCoachParts.C.data, n, {kind: 'match'}).metrics.blockImpact"

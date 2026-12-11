@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `DOM-THRESHOLDS` |
 | Status | Current |
-| Version | 1.5 |
+| Version | 1.6 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | `coach-live-config.js` (`performanceThresholds`), `js/coach-live.js` (`performance`, `receptionGrade`, `setsPlayed`, `gradeValue`, `sampleOf`) |
@@ -43,7 +43,7 @@ whether a player meets the benchmark of his position.
 | `DOM-THRESHOLDS-01` | Attack efficiency = (✓ − ✕) / (✓ + O + ✕) × 100, on the attacks of the player in the current set. | NAIA attack percentage |
 | `DOM-THRESHOLDS-02` | Blocks per set = block points of the player / sets he played, over the period of the screen (set, match or last 10 rallies). The capture does not tell solo from assist blocks: each block point counts 1. | NAIA blocks per set |
 | `DOM-THRESHOLDS-03` | Reception has **three levels**, the one rule of every reception figure: 0 = point lost (direct fault), 1 = poor reception, ball still in play, 2 = good. A recorded quality wins over the result (perfect or positive = 2, anything lower in play = 1; a 0 without any result stays a 0); else ✓ = 2, O = 1, ✕ = 0. Good reception % = receptions of level 2 / receptions × 100; reception error % = level 0 / receptions. The capture records the three levels (UI-CAPTURE-23). | Product owner, 2026-12-10 |
-| `DOM-THRESHOLDS-04` | Controlled defence % = ✓ / (✓ + O + ✕) × 100: a point (✓) is a good defence, a « continue » (O) a dig of poor quality, not controlled. | VolleyLive coaching benchmark, coach decision |
+| `DOM-THRESHOLDS-04` | Defence % = balls kept in play / (all defences) × 100: only a fault (✕) is lost, a point (✓) and a « continue » (O) both count (the capture records no point on a defence). The limits of `-06` were set for the former « controlled » definition and still apply until the product owner revises them. | Product owner, 2026-12-11 |
 
 ### 4.2 Thresholds by position (green from / orange from)
 
@@ -110,3 +110,4 @@ position and the green / red limits. Texts: `coach.live.perf*`, `coach.live.coun
 | 1.3 | 2026-12-10 | A reception error is a direct fault only (`-03`, product owner): the override of `-09` no longer counts the bad receptions kept in play. |
 | 1.4 | 2026-12-10 | Reception on three levels, one indicator « bonnes réceptions » (`-03`, `-07`). |
 | 1.5 | 2026-12-11 | Serve limits 40 / 25 on (aces + good) / serves, replacing 5 / −10 on aces minus errors (`-14`); the capture records the reception levels (`-03`). |
+| 1.6 | 2026-12-11 | Defence counts the balls kept in play (`-04`); limits to revise. |

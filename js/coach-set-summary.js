@@ -700,7 +700,7 @@
           ' · ' +
           tg.share +
           ' %</strong><p>' +
-          esc(t('summary.targetedSub', { n: tg.receptions.n, d: m.so.d })) +
+          esc(t('summary.targetedSub', { n: tg.receptions.n, d: m.recordedReceptions })) +
           '</p><p class="ss-qchips"><span class="q-good">✓ ' +
           tg.receptions.good +
           '</span><span class="q-neutral">O ' +
@@ -858,7 +858,9 @@
     // 13. Footer: only a warning, when the data of the set does not add up
     if (!m.integrity.ok)
       h +=
-        '<footer class="coach-footer ss-footer"><b class="ss-warning">' + esc(t('summary.inconsistent')) + '</b></footer>';
+        '<footer class="coach-footer ss-footer"><b class="ss-warning">' +
+        esc(t('summary.inconsistent')) +
+        '</b></footer>';
     h += '</section>';
     content.innerHTML = h;
     P.jumpBar(

@@ -24,7 +24,7 @@
     attack: 'attackEfficiency',
     reception: 'receptionQuality',
     defense: 'defenceQuality',
-    set: 'setQuality',
+    set: 'attackOnSets',
     service: 'serveEffectiveness',
   };
 
@@ -61,7 +61,7 @@
     if (!a) return null;
     if (a.code === 'attackEff') return 'attackEfficiency';
     if (a.code === 'receptionUnstable') return 'receptionQuality';
-    if (a.code === 'settingErrors') return 'setQuality';
+    if (a.code === 'settingErrors') return 'attackOnSets';
     if (a.code === 'serveErrors2') return 'serveEffectiveness';
     return MAIN_METRIC[s.mainSkill] || null;
   }

@@ -105,10 +105,18 @@
     var n = Math.round(v);
     return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n) + ' %';
   }
-  function points(n) {
-    return n + (n === 1 ? ' pt' : ' pts');
+  // What the figure counts, by category: points for the attack and the block, but aces, good receptions and defences
+  // kept in play are not points.
+  var UNIT = {
+    service: ['ranking.aceOne', 'ranking.aceMany'],
+    reception: ['ranking.goodOne', 'ranking.goodMany'],
+    defence: ['ranking.inPlay', 'ranking.inPlay'],
+  };
+  function points(n, category) {
+    var unit = UNIT[category];
+    return unit ? t(unit[n === 1 ? 0 : 1], { n: n }) : n + (n === 1 ? ' pt' : ' pts');
   }
-  function rowHTML(row, index, mode, options) {
+  function rowHTML(row, index, mode, options, category) {
     var main =
         mode === 'efficiency'
           ? efficiencyText(row)
@@ -119,10 +127,13 @@
               : row.delta,
       detail =
         mode === 'lowlight'
-          ? t(row.errors === 1 ? 'spectator.errorPts' : 'spectator.errorsPts', { e: row.errors, p: points(row.points) })
+          ? t(row.errors === 1 ? 'spectator.errorPts' : 'spectator.errorsPts', {
+              e: row.errors,
+              p: points(row.points, category),
+            })
           : mode === 'delta'
-            ? points(row.points) + ' − ' + row.errors + ' err'
-            : points(row.points) + ' · ' + row.errors + ' err',
+            ? points(row.points, category) + ' − ' + row.errors + ' err'
+            : points(row.points, category) + ' · ' + row.errors + ' err',
       extra = options.attempts
         ? '<small class="ranking-extra">' +
           esc(t('ranking.attempts', { n: row.total })) +
@@ -185,7 +196,7 @@
       '<div class="ranking-list">' +
       list
         .map(function (row, index) {
-          return rowHTML(row, index, mode, options);
+          return rowHTML(row, index, mode, options, category.key);
         })
         .join('') +
       '</div></article>'

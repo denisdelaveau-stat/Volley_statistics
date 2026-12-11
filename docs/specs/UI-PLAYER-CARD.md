@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` |
 | Status | Current |
-| Version | 1.31 |
+| Version | 1.32 |
 | Applies to | VolleyLive v1.28.0, build 246 and later |
 | Last review | 2026-12-11 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer`: model, catalogue, tiers), `js/shared-player-ui.js` (`VolleyPlayerUI`: role vocabulary, chip, card, counter strip, indicator tile, table, attack panels), `js/shared-score-gap.js` (`VolleyScoreGap`), `css/player-card.css` (role palette, blocks), `js/coach-sheet.js`, `js/coach-sheet-tabs.js` and `css/coach-sheet.css` (the player sheet), `settings.js` (tiers setting). Baseline measured on v1.28.0 build 226 (inventory `docs/VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). |
@@ -158,7 +158,7 @@ The counter strip is the band of three figures of the cards (PTS, ERR and the ma
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-PLAYER-CARD-40` | `VolleyPlayerUI.counterStrip(stats, {size})` shows PTS, ERR and the main indicator of the position in three cells: EFF when the main skill is the attack, else the short name and the value of that indicator (libero « REC », setter « PAS », or « DEF »); the label is at least 11 px and the value 20 px (`compact`) or 26 px (`header`). | Inventory: labels 10 px today; product owner, 2026-12-10 |
+| `UI-PLAYER-CARD-40` | `VolleyPlayerUI.counterStrip(stats, {size})` shows PTS, ERR and the main indicator of the position in three cells: EFF when the main skill is the attack, else the short name and the value of that indicator (libero « REC », setter « ATT/P », or « DEF »); the label is at least 11 px and the value 20 px (`compact`) or 26 px (`header`). | Inventory: labels 10 px today; product owner, 2026-12-10 |
 | `UI-PLAYER-CARD-41` | EFF is a signed whole percent (« +21% ») and « NA » below the sample; no « ≈ ». The third figure of a non-attacker is the same value as its tile. | UI-COACH-LIVE-03 |
 | `UI-PLAYER-CARD-42` | The strip is 41 px high in `compact` and 59 px in `header`; its width follows the card. | Inventory C3, C4 |
 
@@ -173,7 +173,7 @@ An indicator is one figure of the catalogue of 4.14 (attack efficiency, receptio
 | `UI-PLAYER-CARD-45` | The SERVICE tile shows aces, good serves, errors and services; its value is (aces + good) / judged serves (DOM-STATS-05), coloured by the serve rule of the position (DOM-THRESHOLDS-14), neutral for the libero. | DOM-THRESHOLDS-14 |
 | `UI-PLAYER-CARD-173` | No text of a tile is cut: the headline, the status, the raw counts and the title wrap on a second line. | Readability; product owner, 2026-12-10 |
 | `UI-PLAYER-CARD-174` | Every tile, the block included, follows the period: blocks per set are the blocks of the period over the sets of the period, written « 1 bloc · 1 set » in the singular. | DOM-THRESHOLDS-02 |
-| `UI-PLAYER-CARD-176` | **Set quality** (« PASSE ») = sets recorded perfect or positive / sets followed by an attack × 100; a fault is a ✕, any other quality is in play. When no set of the period says its quality (no grade and no ✓), the indicator is « NA », never 0 %. Its five latest results and its trend read the same grading. | Product owner, 2026-12-10 |
+| `UI-PLAYER-CARD-176` | Retired in 1.34: the pass is not graded by the capture (product owner, 2026-12-11). The setter is read by his attack on his sets (« ATT/P », `attackOnSets`); the set quality (`setQuality`) is no longer an indicator of the sheet, the Live court or the Duel. | Product owner, 2026-12-11 |
 | `UI-PLAYER-CARD-177` | Wording and numbers of the sheet: actions are named in the language (« Passe », « Réception »…), never by their identifier; decimals take the separator of the language (« 0,40/set »); aces and errors agree in number (« 1 ace · 0 erreur », « 3 aces · 2 erreurs »); the texts use the generic masculine (« joueur », « attaquants »). | Product owner, 2026-12-10 |
 | `UI-PLAYER-CARD-46` | In the right column of the sheet (873 px wide at 1180 × 820) the indicators are one grid of three columns; a full tile is at least 200 px high with a curve at least 56 px high, a compact tile is lower. Minimum tile width 200 px. | Inventory C5; mock-up |
 | `UI-PLAYER-CARD-47` | Below 700 px of content width the grid has two columns; below 540 px one column. | SYS-DESIGN-05 |
@@ -263,7 +263,7 @@ An indicator is one figure of the catalogue of 4.14 (attack efficiency, receptio
 The sheet shows the indicators of the player's position in **one section « Indicateurs »**: one title, the position (« poste C »),
 the number of indicators, and one grid of tiles. There is no tier, no fold and no setting. The catalogue is the one of
 UI-COACH-COMPARE (archived) (4.3 there): `attackEfficiency`, `receptionQuality`, `defenceQuality`, `serveEffectiveness`, `blockImpact`,
-`setQuality`, `attackOnSets`, `attackInvolvement` (`receptionStability`, « RÉGULARITÉ », is not an indicator of the sheet: retired on 2026-12-06 by the product owner).
+`attackOnSets`, `attackInvolvement` (`setQuality` retired on 2026-12-11; `receptionStability`, « RÉGULARITÉ », is not an indicator of the sheet: retired on 2026-12-06 by the product owner).
 
 | ID | Requirement | Rule / source |
 |---|---|---|
@@ -283,7 +283,7 @@ UI-COACH-COMPARE (archived) (4.3 there): `attackEfficiency`, `receptionQuality`,
 | OH (réceptionneur-attaquant) | `attackEfficiency`, `receptionQuality`, `defenceQuality` | `serveEffectiveness`, `blockImpact`, `attackInvolvement` | — | `attackEfficiency` |
 | OPP (pointu) | `attackEfficiency`, `blockImpact`, `serveEffectiveness` | `defenceQuality`, `attackInvolvement` | `receptionQuality` | `attackEfficiency` |
 | MB (central) | `attackEfficiency`, `blockImpact` | `serveEffectiveness`, `attackInvolvement` | `defenceQuality` | `attackEfficiency` |
-| S (passeur) | `setQuality`, `attackOnSets`, `defenceQuality` | `serveEffectiveness`, `blockImpact` | `attackEfficiency`, `receptionQuality` | `setQuality` |
+| S (passeur) | `attackOnSets`, `defenceQuality` | `serveEffectiveness`, `blockImpact` | `attackEfficiency`, `receptionQuality` | `attackOnSets` |
 | L (libéro) | `receptionQuality`, `defenceQuality` | — | — | `receptionQuality` |
 
 | ID | Requirement | Rule / source |
@@ -582,7 +582,7 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | `UI-PLAYER-CARD-170` to `-172` | `tests/coach/test_player_sheet.py::test_distribution_reception_and_service_are_graphs_of_the_player_model` |
 | `UI-PLAYER-CARD-173` | Manual: tiles of the setter and the libero on the iPad mini, no « … » |
 | `UI-PLAYER-CARD-174` | `tests/coach/test_live_court.py::test_player_focus_panels_show_value_colour_counts_curve_and_trend` |
-| `UI-PLAYER-CARD-176` | `tests/unit/player-model.test.js` « set quality reads the recorded quality; without any it is not available, never 0 % », « setter indicators: set quality and attack on sets » |
+| `UI-PLAYER-CARD-176` | Retired |
 | `UI-PLAYER-CARD-177` | Manual: sheet of the setter in French (« Passe » under the « Impact » curve, « 0,00/set », « 3 aces ») |
 | `UI-PLAYER-CARD-66` | `tests/coach/test_player_sheet.py::test_export_the_sheet_holds_this_player_only` (« Exporter la fiche », « ← Retour »); « Comparer » comes with UI-COACH-DUEL |
 | `UI-PLAYER-CARD-67` | `tests/coach/test_live_court.py::test_empty_landscape_is_neutral_zero_or_na` |
@@ -669,3 +669,4 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | 1.33 | 2026-12-10 | Reception on three levels (`-154`, `-170`, `-171`); middle blocker attacks from zone 3 (`-153`, `-159`); « NA » (`-133`, `-161`, `-171`); shortcuts to the sections (UI-COACH-21). |
 | 1.30 | 2026-12-10 | Duel variant (4.15) rewritten for the new page of UI-COACH-DUEL 4.0: one grid of indicator cards, player colours, letter of the higher value (`-129`), `-130` and `-136` retired. |
 | 1.31 | 2026-12-11 | Serve on four grades: tile and section (`-45`, `-172`); the player of a card of « Vue coach » opens the sheet (`-74`). |
+| 1.32 | 2026-12-11 | The setter has no set quality: his indicator is the attack on his sets (`-40`, `-106`, `-176` retired); the defence tile reads « en jeu n / total · fautes n ». |

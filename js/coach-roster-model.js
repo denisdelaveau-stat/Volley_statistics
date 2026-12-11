@@ -22,8 +22,8 @@
     OH: ['attackEfficiency', 'receptionQuality', 'defenceQuality', 'serveEffectiveness'],
     OPP: ['attackEfficiency', 'blockImpact', 'defenceQuality', 'serveEffectiveness'],
     MB: ['attackEfficiency', 'blockImpact', 'defenceQuality', 'serveEffectiveness'],
-    S: ['setQuality', 'blockImpact', 'defenceQuality', 'serveEffectiveness'],
-    L: ['receptionQuality', 'defenceQuality', 'setQuality'],
+    S: ['attackOnSets', 'blockImpact', 'defenceQuality', 'serveEffectiveness'],
+    L: ['receptionQuality', 'defenceQuality', 'attackOnSets'],
   };
   // Letter of each indicator, and the six the coach can choose from (in the order of the buttons).
   var LETTER = {
@@ -32,7 +32,7 @@
     defenceQuality: 'D',
     serveEffectiveness: 'S',
     receptionQuality: 'R',
-    setQuality: 'P',
+    attackOnSets: 'P',
   };
   var CHOICES = ['A', 'B', 'D', 'S', 'R', 'P'];
   var MAX_CHOSEN = 4;

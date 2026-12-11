@@ -11,6 +11,7 @@ const DICTIONARIES = ['js/i18n/fr.js', 'js/i18n/en.js'];
 // coachInsights.: titles and facts of the insights, returned as keys by the engine (js/coach-insights-model.js).
 const DYNAMIC_PREFIXES = [
   'coach.ov.',
+  'attackShare.mixPoint',
   'grade.',
   'language.',
   'action.',

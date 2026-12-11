@@ -631,7 +631,7 @@
           '</b><p><span>' +
           esc(
             [
-              t('attackShare.mixPoints', { n: x.kills }),
+              t(x.kills === 1 ? 'attackShare.mixPoint' : 'attackShare.mixPoints', { n: x.kills }),
               t('attackShare.mixErrors', { n: x.errors }),
               t('attackShare.mixBlocked', { n: x.blocked }),
               t('attackShare.mixInPlay', { n: x.inPlay }),
