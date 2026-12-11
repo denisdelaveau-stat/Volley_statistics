@@ -614,10 +614,10 @@ html[data-tone='light'] .band-watch {
   pointer-events: none;
 }
 .at-cols-title.eff {
-  top: 34px;
+  top: 32px;
 }
 .at-cols-title.share {
-  top: 250px;
+  top: 183px;
   color: var(--role-opp);
 }
 .at-axis {
@@ -650,12 +650,12 @@ html[data-tone='light'] .band-watch {
 }
 /* room for the title of the plot and for the values written beyond the ends of the columns */
 .at-plot.eff {
-  height: 150px;
-  margin: 46px 0 24px;
+  height: 90px;
+  margin: 42px 0 20px;
 }
 .at-plot.share {
-  height: 90px;
-  margin: 48px 0 6px;
+  height: 54px;
+  margin: 42px 0 4px;
 }
 .at-zero-line {
   position: absolute;
@@ -1069,15 +1069,62 @@ html[data-tone='light'] .pc-zone-legend .fault {
   margin: 26px 0 6px;
   border-bottom: 2px solid var(--coach-muted);
 }
-.sx-plot.up {
-  height: 80px;
-  margin-bottom: 0;
+/* « Service »: one pile per set, its height following the number of serves. */
+.sx-serve {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  align-self: stretch;
+  height: 100px;
+  margin: 8px 0 6px;
+  border-bottom: 2px solid var(--coach-muted);
 }
-.sx-plot.down {
-  height: 60px;
-  margin: 0 0 26px;
-  border-top: 0;
-  border-bottom: 0;
+.sx-pile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: min(46px, 60%);
+  min-height: 34px;
+}
+.sx-pile i {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  color: #fff;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+}
+.sx-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+.sx-key i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 4px;
+  border-radius: 3px;
+}
+.serve-ace {
+  background: #12875a;
+}
+.serve-good {
+  background: #0f8a90;
+}
+.serve-average {
+  background: #9a6a00;
+}
+.serve-fault {
+  background: #c92b46;
+}
+.serve-ungraded {
+  background: #5b6b80;
 }
 .sx-bar {
   position: absolute;
@@ -1088,17 +1135,7 @@ html[data-tone='light'] .pc-zone-legend .fault {
   border-radius: 5px 5px 0 0;
   background: var(--band);
 }
-.sx-plot.down .sx-bar {
-  top: 0;
-  bottom: auto;
-  border-radius: 0 0 5px 5px;
-}
-.sx-bar.ace {
-  background: var(--coach-green);
-}
-.sx-bar.fault {
-  background: var(--coach-red);
-}
+
 .sx-value {
   white-space: nowrap;
 }
@@ -1109,14 +1146,6 @@ html[data-tone='light'] .pc-zone-legend .fault {
   padding: 2px 0;
   color: var(--band);
   font-size: 17px;
-}
-.sx-plot .sx-value.ace {
-  color: var(--coach-green);
-  font-size: 15px;
-}
-.sx-plot .sx-value.fault {
-  color: var(--coach-red);
-  font-size: 15px;
 }
 .sx-net {
   color: var(--band);

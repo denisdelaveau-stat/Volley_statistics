@@ -6,7 +6,7 @@
 | Status | Current |
 | Version | 4.0 (promoted from the draft 2.1 of `TO_DO/`; the part not built stays in `TO_DO/UI-COACH-DUEL-NEXT.md`) |
 | Applies to | VolleyLive v1.28.0 and later (builds 294 to 346) |
-| Last review | 2026-12-10 |
+| Last review | 2026-12-11 |
 | Source of truth | `js/coach-duel.js` (page, pair, picker, sections, detail panel), `js/coach-duel-model.js` (difference, moments of the score, setting by role), `css/coach-duel.css`; the launch is `launch()` of `js/coach-roster.js`. The indicator cards are those of `UI-PLAYER-CARD` 4.15 (player model `VolleyPlayer`, components `VolleyPlayerUI`). |
 | Related specs | [UI-PLAYER-CARD](UI-PLAYER-CARD.md) (4.15: the indicator cards, `-125` to `-138`), [UI-COACH-ROSTER](UI-COACH-ROSTER.md) (selection and launch), [DOM-STATS](DOM-STATS.md), [DOM-THRESHOLDS](DOM-THRESHOLDS.md), [UI-COACH](UI-COACH.md) |
 
@@ -48,7 +48,7 @@ the same model. This spec holds how the Duel is entered and which pair it shows,
 | `UI-COACH-DUEL-07` | Only the events of the open match in the selected period (« Set en cours », « Match » or « 10 derniers ») are used; previous matches and season data are never mixed in. | Product decision |
 | `UI-COACH-DUEL-08` | When the source lacks a field an element needs, the element shows its « not available » state (« NA »); no value is estimated and a missing value is never shown as zero. | DOM-STATS-06, UI-PLAYER-CARD-133 |
 | `UI-COACH-DUEL-10` | Every value comes from the player model (`VolleyPlayer.stats`) recomputed on each render; no region keeps a total of its own. | UI-PLAYER-CARD-04 |
-| `UI-COACH-DUEL-11` | A single selected player can launch the Duel: a player on court is paired (right) with the first bench player of the position in ascending jersey number; a bench player takes the right slot against the player on court (the first one in ascending number when several are on court). Two selected players keep their own slots (`-159`). | UI-COACH-ROSTER-51 |
+| `UI-COACH-DUEL-11` | The Duel needs two selected players of the same position: no partner is chosen for the coach. | Product owner, 2026-12-11 |
 | `UI-COACH-DUEL-12` | « ⇄ Changer B » is a list of the players of the position of A (A excluded), between the two cards and again with the names that stay on top (`-161`); choosing one replaces B only, A and the period stay. No suggestion is made. | UI-PLAYER-CARD-126 |
 | `UI-COACH-DUEL-13` | Under each name the presence reads « Sur le terrain » (with the zone), « Sur le banc » or « Indisponible » (`data-duel-presence`), from `VolleyPlayer.identity`; a libero off court reads « Sur le banc ». | `coach.roster.statusCourt`, `.statusBench`, `.statusOut` |
 | `UI-COACH-DUEL-90b` | The detail panel of the attack indicator adds two rows, « Après réception » and « Transition »: the number of attacks and the net efficiency of each player in that phase, from the attack model (`VolleyAttackShare.byPhase`); « NA » without attack. The other indicators have no such row. | UI-COACH-OPP-24 |
@@ -73,7 +73,7 @@ the same model. This spec holds how the Duel is entered and which pair it shows,
 | `UI-COACH-DUEL-165` | « Attaque » has a chart by rotation and a chart after reception / in transition (followed by the sets for the period « Match »). Each chart has two column plots, net efficiency over the level zones of the position and share of the team attacks, with the attempts under them; a tap on a situation writes under the chart the points, faults, blocked, in play, the figure of the other attackers and the gap, for both players. A figure under the rotation sample is pale. | Product owner, 2026-12-10; UI-COACH-OPP-14 |
 | `UI-COACH-DUEL-166` | « Zones » is one half-court with, in each zone the position uses, one bar per player (point, in play, fault or blocked) and the net efficiency; beside it the same two bars after a good and after a difficult reception. A bar under 3 attacks is pale. | Product owner, 2026-12-10 |
 | `UI-COACH-DUEL-167` | « Réception » has one box per rotation with two stacked piles, A and B, of three levels (good, playable, point lost), the good reception percentage above and the number of receptions under. | Product owner, 2026-12-10 |
-| `UI-COACH-DUEL-168` | « Service » has one box per set served, plus a total when there are several, with two stacked piles of three levels (ace, in, fault) and the figure « aces minus faults » over the serves. | Product owner, 2026-12-10 |
+| `UI-COACH-DUEL-168` | « Service » has one box per set served, plus a total when there are several, with two stacked piles, A and B, of the grades (ace, good, average, error, and « sans qualité » when needed) and the serve % of DOM-STATS-05 over the number of serves. | Product owner, 2026-12-11 |
 | `UI-COACH-DUEL-169` | « Quand il fait la différence » has four cards: behind (3 points or more), close (2 points apart at most), ahead (3 or more) and the end of the set (from 20 points, 10 in set 5, which counts its rallies again). A rally is filed under the score before it. For each player: points minus direct faults, large; both counts; the rallies played. | Product owner, 2026-12-10; `VolleyDuel.moments` |
 | `UI-COACH-DUEL-170` | « Match » has one card per set where one of the two acted, plus a total: points minus faults, both counts, the actions; a note gives the substitutions of each. | Product owner, 2026-12-10 |
 
@@ -160,7 +160,7 @@ region; colour is never the only signal (the letters A and B tell the players ap
 | `UI-COACH-DUEL-08` | `tests/unit/duel-model.test.js` « a side without data shows neither chevron nor gap, never a zero (-133) » |
 | `UI-COACH-DUEL-98`, `-101` | `tests/coach/test_duel_page.py::test_the_sections_follow_the_position_and_hold_both_players`; `tests/unit/player-model.test.js` « the indicators of a position come in one list, the main one first; the Duel keeps the default tiers (-106) » |
 | `UI-COACH-DUEL-102` | `tests/coach/test_roster_page.py::test_action_bar_messages_clear_notices_and_launch` |
-| `UI-COACH-DUEL-11` | `tests/coach/test_duel_page.py::test_one_player_alone_launches_with_the_default_mate` |
+| `UI-COACH-DUEL-11` | `tests/coach/test_duel_page.py::test_one_player_alone_never_launches_the_duel` |
 | `UI-COACH-DUEL-13` | `tests/coach/test_duel_page.py::test_identity_cards_read_the_presence_of_each_player` |
 | `UI-COACH-DUEL-90b` | `tests/coach/test_duel_page.py::test_the_attack_detail_adds_the_position_fields_after_reception_and_transition` |
 | `UI-COACH-DUEL-100` | `tests/unit/duel-model.test.js` « the balls of a setter are counted by the role of the hitter »; `tests/unit/player-model.test.js` « setter distribution counts the sets followed by an attack, by hitter and by role, and never invents one (-100) »; `tests/coach/test_duel_page.py::test_a_setter_duel_replaces_the_attack_by_the_distribution` |
@@ -186,3 +186,4 @@ region; colour is never the only signal (the letters A and B tell the players ap
 | 3.4 | 2026-12-08 | Live update (`-93`, `-95`, `-96`): the open page is computed again on a live change; shared with the Analysis (decision D4). |
 | 3.5 | 2026-12-10 | « NA » for a missing value (`-08`); the counts under a value wrap instead of being cut. |
 | 4.0 | 2026-12-10 | New page, validated section by section by the product owner: compact header with names that stay on top, one grid of indicators, attack by rotation and phase, zones and pressure, distribution, reception, service, moments of the score, match (`-160` to `-170`); player colours per theme; letter of the higher player instead of chevrons; no K1 / K2 / K3. The shortcut from the Analysis page is gone with that page. |
+| 4.1 | 2026-12-11 | No default partner (`-11`); service on four grades (`-168`); the rates of the attack detail panel are shares of the attempts again (they showed the counts written as percentages). |

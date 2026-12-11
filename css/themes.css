@@ -484,6 +484,12 @@ html[data-theme] .runtime-flow-status {
 html[data-theme] .runtime-flow-status.positive {
   background: var(--rt-status-positive) !important;
 }
+html[data-theme] .runtime-flow-status.good {
+  background: var(--rt-status-good) !important;
+}
+html[data-theme] .runtime-flow-status.average {
+  background: var(--rt-status-average) !important;
+}
 html[data-theme] .runtime-flow-status.neutral {
   background: var(--rt-status-neutral) !important;
 }

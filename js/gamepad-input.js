@@ -352,26 +352,54 @@
       '<circle cx="180" cy="180" r="52"></circle><text x="180" y="180">R</text></g></svg></div>'
     );
   }
+  // The three results, or the grades of the selected action (serve, reception).
+  function statusColumn() {
+    var state = runtime() ? runtime().getState() : {},
+      graded = window.VolleyDomain.grading.choices[state.action],
+      html = graded
+        ? graded
+            .map(function (c) {
+              var label = window.VolleyI18n.t('grade.' + state.action + '.' + c.id);
+              return (
+                '<button type="button" class="gamepad-inline-status graded ' +
+                c.tone +
+                '" data-gamepad-status="' +
+                c.result +
+                '"' +
+                (c.quality ? ' data-gamepad-quality="' + c.quality + '"' : '') +
+                '>' +
+                escapeMarkup(label) +
+                '</button>'
+              );
+            })
+            .join('')
+        : '<button type="button" class="gamepad-inline-status positive" data-gamepad-status="positive" aria-label="Positif">✓</button>' +
+          '<button type="button" class="gamepad-inline-status neutral" data-gamepad-status="neutral" aria-label="Neutre">O</button>' +
+          '<button type="button" class="gamepad-inline-status negative" data-gamepad-status="error" aria-label="Négatif">✕</button>';
+    return (
+      '<div class="gamepad-inline-status' +
+      (graded && graded.length === 4 ? ' four' : '') +
+      '" aria-label="Statut de l action">' +
+      html +
+      '</div>'
+    );
+  }
   function renderInlineCapture() {
     var host = document.getElementById('gamepadInlineView');
     if (!host) return;
     host.innerHTML =
       '<div class="gamepad-inline-layout">' +
       renderInlinePlayerWheel() +
-      '<div class="gamepad-inline-status" aria-label="Statut de l action">' +
-      '<button type="button" class="gamepad-inline-status positive" data-gamepad-status="positive" aria-label="Positif">✓</button>' +
-      '<button type="button" class="gamepad-inline-status neutral" data-gamepad-status="neutral" aria-label="Neutre">O</button>' +
-      '<button type="button" class="gamepad-inline-status negative" data-gamepad-status="error" aria-label="Négatif">✕</button>' +
-      '</div>' +
+      statusColumn() +
       renderInlineActionWheel() +
       '</div>';
   }
-  function touchStatus(statusId) {
+  function touchStatus(result, quality) {
     var rt = runtime();
     if (!rt) return;
     var state = rt.getState();
     if (!state.author || !state.action) return;
-    rt.commit(statusId === 'positive' ? 'point' : statusId === 'neutral' ? 'neutral' : 'error', 'touch');
+    rt.commit(result === 'positive' ? 'point' : result, 'touch', quality);
   }
   function touchPlayer(index) {
     var players = courtPlayers();
@@ -637,7 +665,7 @@
       var status = event.target.closest('[data-gamepad-status]');
       var player = event.target.closest('[data-gamepad-player]');
       var action = event.target.closest('[data-gamepad-action]');
-      if (status) touchStatus(status.dataset.gamepadStatus);
+      if (status) touchStatus(status.dataset.gamepadStatus, status.dataset.gamepadQuality);
       if (player) {
         if (player.dataset.gamepadPlayer === 'A') {
           if (runtime()) runtime().selectPlayer('A');

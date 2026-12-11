@@ -192,6 +192,40 @@
     for (var i = 0; i < RESULTS.length; i++) if (RESULTS[i].id === id) return RESULTS[i];
     return null;
   }
+  var Grading = window.VolleyDomain.grading;
+  function gradeLabel(action, id) {
+    return t('grade.' + action + '.' + id);
+  }
+  // The choices offered for an action: the grades of a serve or a reception, else Point, Neutral and Error.
+  function choicesFor(action) {
+    var graded = Grading.choices[action];
+    if (graded)
+      return graded.map(function (c) {
+        return {
+          result: c.result,
+          quality: c.quality,
+          css: c.tone,
+          id: c.id,
+          graded: true,
+          label: gradeLabel(action, c.id),
+        };
+      });
+    return RESULTS.map(function (r) {
+      return { result: r.id, quality: null, css: r.css, id: r.id, graded: false, label: r.label };
+    });
+  }
+  // The choice of a record; a ball in play without its quality (older match, « continue » said) stays neutral.
+  function choiceMeta(action, result, quality) {
+    var found = choicesFor(action).filter(function (c) {
+      return c.result === result && (c.quality || null) === (quality || null);
+    })[0];
+    if (found) return found;
+    var r = resultMeta(result);
+    return r ? { result: r.id, quality: null, css: r.css, id: r.id, graded: false, label: r.label } : null;
+  }
+  function resultAttributes(c) {
+    return ' data-runtime-result="' + c.result + '"' + (c.quality ? ' data-runtime-quality="' + c.quality + '"' : '');
+  }
   function authorText() {
     if (state.author === 'A') return t('runtime.opponentAuthor');
     var p = player(state.author);
@@ -425,22 +459,35 @@
   function resultGrid() {
     var enabled = !!(state.author && state.action) && !state.pending && Date.now() >= state.lockedUntil,
       swapped = focusStatusSwapped(),
-      order = swapped ? ['neutral', 'point', 'error'] : ['point', 'neutral', 'error'];
+      choices = choicesFor(state.action),
+      // Under the controller cursor by default: Point, or the good grade of a serve or a reception.
+      preferred = Grading.choices[state.action] ? 'good' : 'point';
+    // With the swap the default button of a row of three is in the middle (UI-CAPTURE-22).
+    if (swapped && choices.length === 3) {
+      var middle = choices.filter(function (c) {
+        return c.id === preferred;
+      })[0];
+      if (choices.indexOf(middle) === 0) choices = [choices[1], middle, choices[2]];
+    }
     return (
-      '<div class="runtime-result-grid">' +
-      order
-        .map(resultMeta)
-        .map(function (r) {
+      '<div class="runtime-result-grid' +
+      (choices.length === 4 ? ' four' : '') +
+      '">' +
+      choices
+        .map(function (c) {
           return (
             '<button type="button" class="runtime-result ' +
-            r.css +
-            '" data-runtime-result="' +
-            r.id +
+            c.css +
+            (c.graded ? ' graded' : '') +
             '"' +
-            (swapped && r.id === 'point' ? ' data-pad-default' : '') +
+            resultAttributes(c) +
+            (swapped && c.id === preferred ? ' data-pad-default' : '') +
             (enabled ? '' : ' disabled') +
             '>' +
-            esc(r.label) +
+            esc(c.label) +
+            (c.graded && state.action === 'service' && c.quality
+              ? '<small>' + esc(t('grade.service.' + c.id + 'Hint')) + '</small>'
+              : '') +
             '</button>'
           );
         })
@@ -501,25 +548,31 @@
         );
       }).join('') +
       '<div class="runtime-flow-status-grid">' +
-      RESULTS.map(function (result) {
-        var allowed = flowStatusAllowed(result.id);
-        return (
-          '<button type="button" class="runtime-flow-status ' +
-          result.css +
-          '" data-runtime-result="' +
-          result.id +
-          '"' +
-          (allowed && !state.pending && Date.now() >= state.lockedUntil ? '' : ' disabled') +
-          ' aria-label="' +
-          esc(flowStatusLabel(result.id)) +
-          '">' +
-          '<b>' +
-          (result.id === 'point' ? '✓' : result.id === 'neutral' ? 'O' : '✕') +
-          '</b><span>' +
-          esc(flowStatusLabel(result.id)) +
-          '</span></button>'
-        );
-      }).join('') +
+      choicesFor(state.action)
+        .map(function (c) {
+          var allowed = flowStatusAllowed(c.result),
+            label = c.graded ? c.label : flowStatusLabel(c.result);
+          return (
+            '<button type="button" class="runtime-flow-status ' +
+            c.css +
+            (c.graded ? ' graded graded-' + state.action + ' grade-' + c.id : '') +
+            '"' +
+            resultAttributes(c) +
+            (allowed && !state.pending && Date.now() >= state.lockedUntil ? '' : ' disabled') +
+            ' aria-label="' +
+            esc(label) +
+            '">' +
+            (c.graded
+              ? '<em>' + esc(label) + '</em>'
+              : '<b>' +
+                (c.result === 'point' ? '✓' : c.result === 'neutral' ? 'O' : '✕') +
+                '</b><span>' +
+                esc(label) +
+                '</span>') +
+            '</button>'
+          );
+        })
+        .join('') +
       '</div></div><div class="runtime-flow-players">' +
       '<div class="runtime-flow-player-grid">' +
       players
@@ -569,10 +622,11 @@
       actionLabel = (actionMeta(event.action) || {}).label || '',
       action = actionLabel ? actionLabel.charAt(0).toUpperCase() + actionLabel.slice(1).toLowerCase() : '',
       actionText = action ? ' · ' + action : '';
+    var graded = Grading.find(event.action, event.result, event.quality);
     return t('runtime.flowLastEvent', {
       who: who,
       action: actionText,
-      status: flowStatusLabel(event.result),
+      status: graded ? gradeLabel(event.action, graded.id) : flowStatusLabel(event.result),
     });
   }
   function flowStatusLabel(resultId) {
@@ -618,8 +672,10 @@
     var who =
         e.authorSide === 'AWAY' || e.player === 'A' ? 'A' : '#' + (e.playerNumber != null ? e.playerNumber : e.player),
       a = (actionMeta(e.action) || {}).label || e.actionCode || String(e.action || '').toUpperCase(),
-      s =
-        e.status === 'POSITIVE' || e.result === 'point'
+      graded = Grading.find(e.action, e.result, e.quality),
+      s = graded
+        ? gradeLabel(e.action, graded.id)
+        : e.status === 'POSITIVE' || e.result === 'point'
           ? '+'
           : e.status === 'ERROR' || e.result === 'error'
             ? '×'
@@ -914,7 +970,7 @@
         // Haptic feedback is optional (unsupported or blocked by the browser).
       }
   }
-  function commit(result, inputSource) {
+  function commit(result, inputSource, quality) {
     if (state.pending || Date.now() < state.lockedUntil) return;
     if (!state.author) {
       state.error = t('runtime.errorNoAuthor');
@@ -942,7 +998,7 @@
       eventId = uniqueEventId();
     VC.runtimeContext = { eventId: eventId, inputMode: state.mode, inputSource: inputSource || 'touch' };
     try {
-      VC.commit(state.author, state.action, result);
+      VC.commit(state.author, state.action, result, quality);
     } catch (error) {
       state.pending = false;
       state.error = t('runtime.errorSave', { reason: (error && error.message) || t('runtime.unknownError') });
@@ -960,7 +1016,14 @@
     var committed = patchCanonicalEvent(beforeScore, eventId, inputSource || 'touch'),
       a = actionMeta(state.action),
       r = resultMeta(result);
-    state.feedback = '✓ ' + authorText() + ' · ' + (a ? a.label : state.action) + ' ' + (r ? r.symbol : '');
+    var graded = Grading.find(state.action, result, quality);
+    state.feedback =
+      '✓ ' +
+      authorText() +
+      ' · ' +
+      (a ? a.label : state.action) +
+      ' ' +
+      (graded ? gradeLabel(state.action, graded.id) : r ? r.symbol : '');
     haptic();
     state.lockedUntil = Date.now() + (state.mode === 'FLOW' || inputSource === 'voice' ? 300 : 500);
     state.pending = false;
@@ -1367,7 +1430,7 @@
       return;
     }
     if (target.dataset.runtimeResult) {
-      commit(target.dataset.runtimeResult);
+      commit(target.dataset.runtimeResult, undefined, target.dataset.runtimeQuality);
       return;
     }
     if (target.hasAttribute('data-runtime-back')) {
@@ -1504,7 +1567,7 @@
   function padKey(button) {
     if (button.hasAttribute('data-runtime-author')) return 'author:' + button.dataset.runtimeAuthor;
     if (button.hasAttribute('data-runtime-action')) return 'action:' + button.dataset.runtimeAction;
-    return 'result:' + button.dataset.runtimeResult;
+    return 'result:' + button.dataset.runtimeResult + ':' + (button.dataset.runtimeQuality || '');
   }
   function padCurrent(candidates) {
     for (var i = 0; i < candidates.length; i++) if (padKey(candidates[i]) === padTarget) return candidates[i];
@@ -1579,9 +1642,14 @@
       current.click();
       return true;
     }
-    var record = { author: state.author, action: state.action, result: current.dataset.runtimeResult },
+    var record = {
+        author: state.author,
+        action: state.action,
+        result: current.dataset.runtimeResult,
+        quality: current.dataset.runtimeQuality || null,
+      },
       before = events().length;
-    commit(record.result, 'gamepad');
+    commit(record.result, 'gamepad', record.quality);
     if (events().length > before) showPadCard(record, 'gamepad');
     return true;
   }
@@ -1605,7 +1673,7 @@
   function showPadCard(record, source) {
     var p = record.author === 'A' ? null : player(record.author),
       a = actionMeta(record.action),
-      r = resultMeta(record.result),
+      r = choiceMeta(record.action, record.result, record.quality),
       card = padCardElement(),
       voice = source === 'voice';
     padCard = voice ? null : record;
@@ -1707,13 +1775,21 @@
       state.author = String(command.author);
       state.action = command.action || null;
       state.lockedUntil = 0;
-      commit(command.result, 'voice');
+      commit(command.result, 'voice', command.quality);
       if (events().length <= before) {
         clear(true);
         render();
         return false;
       }
-      showPadCard({ author: command.author, action: command.action || null, result: command.result }, 'voice');
+      showPadCard(
+        {
+          author: command.author,
+          action: command.action || null,
+          result: command.result,
+          quality: command.quality || null,
+        },
+        'voice'
+      );
       return true;
     },
     // « Annule » said in SPEECH: the usual Undo of the last record; true when an event was removed.

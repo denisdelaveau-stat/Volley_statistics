@@ -38,7 +38,7 @@
     attackEfficiency: { kind: 'PERFORMANCE', unit: '%', skill: 'attack', signed: true },
     receptionQuality: { kind: 'PERFORMANCE', unit: '%', skill: 'reception' },
     defenceQuality: { kind: 'PERFORMANCE', unit: '%', skill: 'defense' },
-    serveEffectiveness: { kind: 'PERFORMANCE', unit: '%', skill: 'service', signed: true },
+    serveEffectiveness: { kind: 'PERFORMANCE', unit: '%', skill: 'service' },
     blockImpact: { kind: 'PERFORMANCE', unit: '/set', skill: 'block' },
     setQuality: { kind: 'PERFORMANCE', unit: '%', skill: 'set' },
     attackOnSets: { kind: 'PERFORMANCE', unit: '%', skill: 'set', signed: true },
@@ -137,6 +137,54 @@
       });
     });
   }
+  // A serve is graded on the reception of the opponent: 'ace', 'good' (they receive badly), 'average' (they receive
+  // well) or 'fault'; null for a ball in play whose quality was not recorded.
+  function serveGrade(e) {
+    var o = outcome(e);
+    if (o === 'positive') return 'ace';
+    if (o === 'negative') return 'fault';
+    var q = qualityValue(e);
+    if (!q) return null;
+    return ['3', '2', 'perfect', 'excellent', 'positive', 'good'].indexOf(q) > -1 ? 'good' : 'average';
+  }
+  // The serves that can be judged: all but the balls in play without a quality; none at all when serves stayed in
+  // play and not one says its quality (aces and faults alone would mislead).
+  function gradedServes(events) {
+    var inPlay = events.filter(function (e) {
+      return outcome(e) === 'neutral';
+    });
+    if (
+      inPlay.length &&
+      !inPlay.some(function (e) {
+        return serveGrade(e);
+      })
+    )
+      return [];
+    return events.filter(function (e) {
+      return serveGrade(e) != null;
+    });
+  }
+  // Serve figures (DOM-STATS-10): counts of each grade and the share of the serves that trouble the opponent,
+  // (aces + good) / judged serves in percent, null without a judged serve.
+  function serveTally(events) {
+    var graded = gradedServes(events),
+      of = function (list, grade) {
+        return count(list, function (e) {
+          return serveGrade(e) === grade;
+        });
+      },
+      out = {
+        n: events.length,
+        aces: of(events, 'ace'),
+        good: of(events, 'good'),
+        average: of(events, 'average'),
+        x: of(events, 'fault'),
+        graded: graded.length,
+      };
+    out.ungraded = out.n - out.aces - out.good - out.average - out.x;
+    out.value = graded.length ? ((of(graded, 'ace') + of(graded, 'good')) * 100) / graded.length : null;
+    return out;
+  }
   function hasIntermediate(source, events) {
     return (
       !!source.explicitContext ||
@@ -146,8 +194,8 @@
     );
   }
   // Skill efficiency (DOM-STATS-10): attack and block (✓ − ✕) / n (block only with intermediate contacts), reception:
-  // good (grade 2) / n; defence and set: not negative / n; other skills (✓ − ✕) / n. Whole percent, null on an empty
-  // sample.
+  // good (grade 2) / n; serve: (aces + good) / judged serves; defence and set: not negative / n; other skills
+  // (✓ − ✕) / n. Whole percent, null on an empty sample.
   function skillEfficiency(source, skill, events) {
     if (!events.length) return null;
     var pos = count(events, function (e) {
@@ -157,6 +205,10 @@
         return outcome(e) === 'negative';
       });
     if (skill === 'block' && !hasIntermediate(source, events)) return null;
+    if (skill === 'service') {
+      var serves = serveTally(events).value;
+      return serves == null ? null : Math.round(serves);
+    }
     if (skill === 'reception')
       return Math.round(
         (count(events, function (e) {
@@ -343,13 +395,20 @@
   function receptionByRotation(rallies, number) {
     return tallyBy(rallies, number, 'reception', [1, 2, 3, 4, 5, 6], rotationOf);
   }
+  // One serve tally per set of the period, `key` = the set.
   function serviceBySet(rallies, number) {
-    var sets = [];
+    var sets = [],
+      served = {};
     rallies.forEach(function (r) {
       if (sets.indexOf(r.set) < 0) sets.push(r.set);
+      served[r.set] = (served[r.set] || []).concat(
+        (r.actions || []).filter(function (e) {
+          return own(e) && e.action === 'service' && same(e.player, number);
+        })
+      );
     });
-    return tallyBy(rallies, number, 'service', sets, function (r) {
-      return r.set;
+    return sets.map(function (set) {
+      return Object.assign({ key: set }, serveTally(served[set]));
     });
   }
 
@@ -441,6 +500,7 @@
       floor = c.trendNoiseFloor || 30,
       factor = c.trendNoiseFactor || 1;
     if (skill === 'set') events = gradedSets(events);
+    if (skill === 'service') events = gradedServes(events);
     if (events.length < n + minBefore) return { known: false };
     if (skill === 'block' && !hasIntermediate(source, events)) return { known: false };
     var firstTouch = skill === 'reception' || skill === 'defense',
@@ -448,6 +508,7 @@
         var o = outcome(e);
         if (skill === 'set') return o === 'positive' ? 100 : 0;
         if (skill === 'reception') return receptionGrade(e) === 2 ? 100 : 0;
+        if (skill === 'service') return serveGrade(e) === 'ace' || serveGrade(e) === 'good' ? 100 : 0;
         if (firstTouch) return o === 'negative' ? 0 : 100;
         return o === 'positive' ? 100 : o === 'negative' ? -100 : 0;
       }),
@@ -546,6 +607,11 @@
   }
   // Raw ✓ / O / ✕ counts; reception counts its grades (✓ = grade 2, O = grade 1, ✕ = grade 0).
   function counts(skill, events) {
+    if (skill === 'service') {
+      var s = serveTally(events),
+        better = s.aces + s.good;
+      return { ok: better, o: s.n - better - s.x, x: s.x, n: s.n, aces: s.aces, good: s.good, graded: s.graded };
+    }
     var ok = 0,
       x = 0;
     events.forEach(function (e) {
@@ -605,9 +671,11 @@
       if (rule && out.value != null && out.sample !== 'insufficient') out.status = gradeValue(out.value, rule);
       return out;
     }
-    out.sample = sampleOf(n, T.sample);
+    out.sample = sampleOf(skill === 'service' ? c.graded : n, T.sample);
     if (!n) return out;
-    out.value = skill === 'attack' || skill === 'service' ? ((c.ok - c.x) * 100) / n : (c.ok * 100) / n;
+    if (skill === 'service') out.value = serveTally(events).value;
+    else out.value = skill === 'attack' ? ((c.ok - c.x) * 100) / n : (c.ok * 100) / n;
+    if (out.value == null) return out;
     if (skill === 'reception') {
       out.errorPct = Math.round((c.x * 100) / n);
     }
@@ -1393,7 +1461,8 @@
         },
         serve: {
           total: metrics.serveEffectiveness.counts.n,
-          aces: metrics.serveEffectiveness.counts.ok,
+          aces: metrics.serveEffectiveness.counts.aces,
+          good: metrics.serveEffectiveness.counts.good,
           errors: metrics.serveEffectiveness.counts.x,
           effectiveness: metrics.serveEffectiveness.value,
           sample: metrics.serveEffectiveness.sample,
@@ -1587,6 +1656,9 @@
     },
     outcome: outcome,
     receptionGrade: receptionGrade,
+    serveTally: function (events) {
+      return serveTally(events || []);
+    },
     skillEfficiency: function (source, skill, events) {
       return skillEfficiency(source || {}, skill, events || []);
     },

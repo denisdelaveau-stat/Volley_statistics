@@ -1,7 +1,8 @@
 /* VolleyLive voice capture — command grammar (UI-CAPTURE-VOICE): « PLAYER ACTION RESULT », for example « 12 attaque
-   point », « 4 réception continue », « A service faute ». French and English words are both accepted, whatever the
+   point », « 4 réception bonne », « A service faute ». French and English words are both accepted, whatever the
    recognition language, and normalised to the capture's own ids (players: roster number or 'A'; actions: service,
-   reception, set, attack, block, defense, freeball; results: point, neutral, error). Pure functions, no DOM:
+   reception, set, attack, block, defense, freeball; results: point, neutral, error). A serve or a reception left in
+   play carries its quality (« bon », « moyen » : positive, poor). Pure functions, no DOM:
    tests/unit/voice-command.test.js. */
 (function () {
   'use strict';
@@ -93,6 +94,8 @@
   };
   var ACTION_PAIRS = { 'free ball': 'freeball', 'free balle': 'freeball' };
   // Result words; `only` limits a specific word to some actions (an ace is a serve, a kill an attack or a block).
+  // Actions graded on the quality of the reception (VolleyDomain.grading).
+  var GRADED_ACTIONS = ['service', 'reception'];
   var RESULT_WORDS = {
     point: { result: 'point' },
     points: { result: 'point' },
@@ -106,14 +109,21 @@
     continue: { result: 'neutral' },
     neutre: { result: 'neutral' },
     neutral: { result: 'neutral' },
-    positive: { result: 'neutral' },
-    positif: { result: 'neutral' },
-    parfait: { result: 'neutral' },
-    parfaite: { result: 'neutral' },
-    perfect: { result: 'neutral' },
-    bon: { result: 'neutral' },
-    bonne: { result: 'neutral' },
-    good: { result: 'neutral' },
+    positive: { result: 'neutral', grade: 'positive' },
+    positif: { result: 'neutral', grade: 'positive' },
+    parfait: { result: 'neutral', grade: 'positive' },
+    parfaite: { result: 'neutral', grade: 'positive' },
+    perfect: { result: 'neutral', grade: 'positive' },
+    bon: { result: 'neutral', grade: 'positive' },
+    bonne: { result: 'neutral', grade: 'positive' },
+    good: { result: 'neutral', grade: 'positive' },
+    moyen: { result: 'neutral', grade: 'poor', only: GRADED_ACTIONS },
+    moyenne: { result: 'neutral', grade: 'poor', only: GRADED_ACTIONS },
+    average: { result: 'neutral', grade: 'poor', only: GRADED_ACTIONS },
+    mauvaise: { result: 'neutral', grade: 'poor', only: ['reception'] },
+    poor: { result: 'neutral', grade: 'poor', only: ['reception'] },
+    perdu: { result: 'error', only: ['reception'] },
+    lost: { result: 'error', only: ['reception'] },
     faute: { result: 'error' },
     erreur: { result: 'error' },
     error: { result: 'error' },
@@ -191,10 +201,11 @@
     if (list.length >= 2 && RESULT_PAIRS[list[0] + ' ' + list[1]])
       return { id: RESULT_PAIRS[list[0] + ' ' + list[1]], used: 2, word: list[0] + ' ' + list[1] };
     var r = list[0] && RESULT_WORDS[list[0]];
-    return r ? { id: r.result, only: r.only, used: 1, word: list[0] } : null;
+    return r ? { id: r.result, only: r.only, grade: r.grade, used: 1, word: list[0] } : null;
   }
 
-  /* One transcript → { ok, command: { author, action, result } or { undo: true }, tokens, error, playerNumber }.
+  /* One transcript → { ok, command: { author, action, result, quality? } or { undo: true }, tokens, error,
+     playerNumber }.
      opts.roster: the roster numbers (strings or numbers). Errors: empty, player, playerNotFound, action, status,
      statusForAction, extra. Nothing is guessed: an unknown or missing part is an error. */
   function parse(transcript, opts) {
@@ -242,8 +253,12 @@
     if (actionId && result.id === 'point' && POINT_ACTIONS.indexOf(actionId) < 0)
       return Object.assign(out, { error: 'statusForAction' });
     if (!actionId && result.id === 'neutral') return Object.assign(out, { error: 'action' });
+    var graded = GRADED_ACTIONS.indexOf(actionId) > -1;
+    // A serve or a reception left in play is always graded: « continue » alone is refused.
+    if (graded && result.id === 'neutral' && !result.grade) return Object.assign(out, { error: 'statusForAction' });
     out.ok = true;
     out.command = { author: author, action: actionId, result: result.id };
+    if (graded && result.grade) out.command.quality = out.tokens.quality = result.grade;
     return out;
   }
 
@@ -322,6 +337,12 @@
       'neutre',
       'positive',
       'parfaite',
+      'bon',
+      'bonne',
+      'moyen',
+      'moyenne',
+      'mauvaise',
+      'perdu',
       'faute',
       'erreur',
       'dehors',

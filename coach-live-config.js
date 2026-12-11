@@ -54,7 +54,7 @@
       receptionError: { greenMaximum: 5, orangeMaximum: 10 },
       defense: { libero: [60, 45], oh: [50, 35], setter: [50, 35], opp: [45, 30], mb: [40, 25] },
       // Service (product owner, 2026-12-10): (aces − errors) / serves in %; the libero does not serve.
-      service: { setter: [5, -10], oh: [5, -10], mb: [5, -10], opp: [5, -10], libero: null },
+      service: { setter: [40, 25], oh: [40, 25], mb: [40, 25], opp: [40, 25], libero: null },
       // Secondary block efficiency (the curve of the BLOC panel): >= 20 % green, >= 10 % orange.
       blockEfficiencyCurve: [20, 10],
     },

@@ -29,7 +29,24 @@ test('numbers: digits and French / English words from 0 to 99', () => {
 test('valid commands in French and English, opponent included', () => {
   assert.deepEqual(cmd('12 attaque point'), { author: '12', action: 'attack', result: 'point' });
   assert.deepEqual(cmd('Douze, attaque, point.'), { author: '12', action: 'attack', result: 'point' });
-  assert.deepEqual(cmd('numéro 4 réception parfaite'), { author: '4', action: 'reception', result: 'neutral' });
+  assert.deepEqual(cmd('numéro 4 réception parfaite'), {
+    author: '4',
+    action: 'reception',
+    result: 'neutral',
+    quality: 'positive',
+  });
+  // Serve and reception are graded: « bon » / « moyen » (serve), « bonne » / « mauvaise » / « perdu » (reception).
+  assert.deepEqual(cmd('7 service bon'), { author: '7', action: 'service', result: 'neutral', quality: 'positive' });
+  assert.deepEqual(cmd('7 service moyen'), { author: '7', action: 'service', result: 'neutral', quality: 'poor' });
+  assert.deepEqual(cmd('4 réception mauvaise'), {
+    author: '4',
+    action: 'reception',
+    result: 'neutral',
+    quality: 'poor',
+  });
+  assert.deepEqual(cmd('4 réception perdu'), { author: '4', action: 'reception', result: 'error' });
+  assert.equal(cmd('7 service continue'), 'statusForAction');
+  assert.equal(cmd('12 attaque moyen'), 'statusForAction');
   assert.deepEqual(cmd('7 serve ace'), { author: '7', action: 'service', result: 'point' });
   assert.deepEqual(cmd('twelve spike kill'), { author: '12', action: 'attack', result: 'point' });
   assert.deepEqual(cmd('1 contre point'), { author: '1', action: 'block', result: 'point' });

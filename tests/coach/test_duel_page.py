@@ -299,40 +299,39 @@ def test_the_launch_payload_has_two_players_of_one_position_and_nothing_is_store
     page.close()
 
 
-def test_one_player_alone_launches_with_the_default_mate(browser):
-    # UI-COACH-DUEL-11: a single selected player is paired with the first bench player of the position (ascending number);
-    # a bench player opened alone takes the right slot, against the player on court.
+def test_one_player_alone_never_launches_the_duel(browser):
+    # UI-COACH-DUEL-11: no partner is chosen for the coach; the button needs two selected players.
     page, errors = open_coach(browser, {"width": 1180, "height": 820})
     page.locator('[data-coach-tab="roster"]').click()
     page.wait_for_timeout(120)
     ids = page.locator(".rs-body").evaluate_all("x => x.map(e => e.dataset.rosterPlayer)")
-    launched = 0
     for pid in ids:
-        page.locator(f'[data-roster-select="{pid}"]').click()
-        if page.locator("[data-roster-launch]").is_enabled():
-            page.locator("[data-roster-launch]").click()
-            page.wait_for_timeout(200)
-            duel = page.evaluate("window.VolleyCoachParts.C.duel")
-            assert duel["left"]["playerId"] != duel["right"]["playerId"]
-            assert pid in (duel["left"]["playerId"], duel["right"]["playerId"])
-            presences = page.locator("[data-duel-presence]").evaluate_all("x => x.map(e => e.dataset.duelPresence)")
-            assert presences[0] == "court" or presences[1] == "court"
-            launched += 1
-            page.locator("[data-duel-back]").click()
-            page.wait_for_timeout(150)
-            page.locator(f'[data-roster-select="{pid}"]').click()  # the selection is kept: clear it
-        else:
-            page.locator(f'[data-roster-select="{pid}"]').click()
-    assert launched >= 1 and not errors
+        card = page.locator(f'[data-roster-select="{pid}"]')
+        card.click()
+        assert page.locator("[data-roster-launch]").is_disabled(), pid
+        if card.get_attribute("aria-pressed") == "true":
+            card.click()
+    assert errors == []
+    page.close()
 
 
 def test_the_attack_detail_adds_the_position_fields_after_reception_and_transition(browser):
     # UI-COACH-DUEL-90 (attack): the panel of the attack indicator adds the rows « Après réception » and « Transition ».
-    page, errors = _launch(browser)
+    page, errors = _launch(browser, period="match")
     page.locator('[data-duel-detail="attackEfficiency"]').first.click()
     page.wait_for_timeout(150)
     rows = page.locator(".duel-detail tbody th").all_inner_texts()
     assert "Après réception" in rows and "Transition" in rows, rows
+    # The row of the rates writes shares of the attempts, not the counts themselves.
+    expected = page.evaluate(
+        "() => { const C = window.VolleyCoachParts.C, V = window.VolleyPlayer;"
+        " return [C.duel.left, C.duel.right].map(d => { const x = V.stats(C.data, d.playerId, { kind: 'match' })"
+        ".metrics.attackEfficiency.counts || {}; const f = v => x.n ? Math.round(100 * v / x.n) + ' %' : 'NA';"
+        " return f(x.ok) + ' / ' + f(x.x); }); }"
+    )
+    row = page.locator(".duel-detail tbody tr").filter(has_text="Kill % / faute %")
+    assert row.locator("td").all_inner_texts() == expected
+    assert any("%" in e for e in expected), expected
     page.locator(".duel-detail-x").click()
     # Another indicator has no such rows.
     other = page.locator(".duel-tile[data-duel-detail]:not([data-duel-detail=attackEfficiency])").first

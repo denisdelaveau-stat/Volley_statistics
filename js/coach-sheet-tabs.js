@@ -841,7 +841,7 @@
       '</div></section>'
     );
   }
-  // Serves of each set of the period: aces upwards, errors downwards, (aces − errors) / serves below.
+  // Serves of each set of the period, stacked by grade (ace on top, fault at the bottom), and (aces + good) / serves.
   function serviceTab(p, s) {
     var rows = s.serviceSets.filter(function (x) {
         return x.n;
@@ -851,11 +851,23 @@
         null,
         [1].concat(
           rows.map(function (x) {
-            return Math.max(x.ok, x.x);
+            return x.n;
           })
         )
-      );
+      ),
+      grades = [
+        ['aces', 'ace', t('grade.service.ace')],
+        ['good', 'good', t('grade.service.good')],
+        ['average', 'average', t('grade.service.average')],
+        ['x', 'fault', t('grade.service.fault')],
+      ];
     if (!rows.length) return '<p class="sheet-unavailable">' + esc(t('player.service.none')) + '</p>';
+    if (
+      rows.some(function (x) {
+        return x.ungraded;
+      })
+    )
+      grades.splice(3, 0, ['ungraded', 'ungraded', t('player.service.ungraded')]);
     return (
       '<section class="coach-card sx-service"><h3>' +
       esc(t('player.service.title')) +
@@ -866,41 +878,47 @@
       '">' +
       rows
         .map(function (x) {
-          var net = (x.ok - x.x) / x.n;
           return (
             '<div class="sx-col" data-set="' +
             x.key +
             '"><b class="sx-name">' +
             esc(t('player.period.set', { set: x.key })) +
-            '</b><div class="sx-plot up"><i class="sx-bar ace" style="height:' +
-            percent((x.ok * 100) / max) +
-            '"></i><b class="sx-value ace" style="bottom:' +
-            percent((x.ok * 100) / max) +
+            '</b><div class="sx-serve"><div class="sx-pile" style="height:' +
+            percent((x.n * 100) / max) +
             '">' +
-            esc(
-              x.ok > 1
-                ? t('player.service.aces', { n: x.ok })
-                : x.ok === 1
-                  ? t('player.service.aceOne')
-                  : t('player.service.aceNone')
-            ) +
-            '</b></div><div class="sx-plot down"><i class="sx-bar fault" style="height:' +
-            percent((x.x * 100) / max) +
-            '"></i><b class="sx-value fault" style="top:' +
-            percent((x.x * 100) / max) +
+            grades
+              .map(function (g) {
+                var n = x[g[0]];
+                return n
+                  ? '<i class="serve-' +
+                      g[1] +
+                      '" style="flex:' +
+                      n +
+                      ' 1 0" title="' +
+                      esc(g[2] + ' · ' + n) +
+                      '">' +
+                      n +
+                      '</i>'
+                  : '';
+              })
+              .join('') +
+            '</div></div><b class="sx-net band-' +
+            gradeBand(x.value, limits, x.graded) +
             '">' +
-            esc(t('attackShare.mixErrors', { n: x.x })) +
-            '</b></div><b class="sx-net band-' +
-            gradeBand(net * 100, limits, x.n) +
-            '">' +
-            pct(net, true) +
+            pct(x.value == null ? null : x.value / 100) +
             '</b><small>' +
             esc(t('player.service.serves', { n: x.n })) +
             '</small></div>'
           );
         })
         .join('') +
-      '</div></section>'
+      '</div><p class="sx-key">' +
+      grades
+        .map(function (g) {
+          return '<span><i class="serve-' + g[1] + '"></i>' + esc(g[2]) + '</span>';
+        })
+        .join('') +
+      '</p></section>'
     );
   }
 

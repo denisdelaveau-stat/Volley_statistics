@@ -201,8 +201,8 @@
       '<div class="duel-half duel-' +
       side +
       '"><span class="duel-name"><b class="duel-letter-s duel-' +
-        side +
-        '-key">' +
+      side +
+      '-key">' +
       letter +
       '</b> ' +
       esc(p.name || '') +
@@ -243,7 +243,8 @@
   function sampleSize(m) {
     return m.metricId === 'blockImpact' ? m.sets || 0 : (m.counts && m.counts.n) || 0;
   }
-  function pct(a, n) {
+  // Share of a count, « NA » without any.
+  function rate(a, n) {
     return n ? Math.round((100 * a) / n) + ' %' : 'NA';
   }
   // The reference gap in the unit of the indicator: points of percentage, or blocks per set.
@@ -284,8 +285,8 @@
         cb = b.counts || {};
       rows.push([
         t('coach.duel.detail.rates'),
-        pct(ca.ok, ca.n) + ' / ' + pct(ca.x, ca.n),
-        pct(cb.ok, cb.n) + ' / ' + pct(cb.x, cb.n),
+        rate(ca.ok, ca.n) + ' / ' + rate(ca.x, ca.n),
+        rate(cb.ok, cb.n) + ' / ' + rate(cb.x, cb.n),
       ]);
     }
     if (id === 'attackEfficiency') {
@@ -457,7 +458,9 @@
   // The names that stay with the section shortcuts once the cards are scrolled away.
   function stuckBar(pa, pb) {
     var who = function (l, p) {
-      return '<span class="duel-who duel-who-' + l.toLowerCase() + '">' + letter(l) + '<b>' + fullName(p) + '</b></span>';
+      return (
+        '<span class="duel-who duel-who-' + l.toLowerCase() + '">' + letter(l) + '<b>' + fullName(p) + '</b></span>'
+      );
     };
     return (
       who('A', pa) +
@@ -595,9 +598,7 @@
         return x.attempts < sample;
       },
       band = function (x) {
-        return x.efficiency == null || small(x)
-          ? 'none'
-          : V.efficiencyBand(pa.position, x.efficiency * 100) || 'none';
+        return x.efficiency == null || small(x) ? 'none' : V.efficiencyBand(pa.position, x.efficiency * 100) || 'none';
       },
       percent = function (v) {
         return v == null ? null : v * 100;
@@ -910,8 +911,9 @@
   }
 
   // ------------------------------------------------------------------ reception and service: three levels, stacked
-  // x = { n, ok, x }: good, then in play, then lost. `value` is the figure written above the pile.
-  function stack(l, x, value, band, count) {
+  // x = { n, ok, x }: good, then in play, then lost; or `parts` = [[class, count]] from the bottom up. `value` is the
+  // figure written above the pile.
+  function stack(l, x, value, band, count, parts) {
     return (
       '<div class="duel-stack" data-duel-stack="' +
       l +
@@ -924,11 +926,13 @@
         ? '<span class="duel-pile' +
           (x.n < 3 ? ' pale' : '') +
           '">' +
-          pieces([
-            ['seg-bad', x.x],
-            ['seg-play', x.n - x.ok - x.x],
-            ['seg-good', x.ok],
-          ]) +
+          pieces(
+            parts || [
+              ['seg-bad', x.x],
+              ['seg-play', x.n - x.ok - x.x],
+              ['seg-good', x.ok],
+            ]
+          ) +
           '</span>'
         : '<span class="duel-pile empty"></span>') +
       letter(l) +
@@ -987,8 +991,13 @@
     var title = t('player.service.title'),
       limits = roleLimits('service', pa),
       one = function (l, x) {
-        var v = x.n ? ((x.ok - x.x) * 100) / x.n : null;
-        return stack(l, x, pct(v, true), grade(v, limits, x.n), t('coach.duel.serves', { n: x.n }));
+        return stack(l, x, pct(x.value), grade(x.value, limits, x.graded), t('coach.duel.serves', { n: x.n }), [
+          ['seg-bad', x.x],
+          ['seg-none', x.ungraded],
+          ['seg-average', x.average],
+          ['seg-mid', x.good],
+          ['seg-good', x.aces],
+        ]);
       },
       sets = sa.serviceSets
         .map(function (x, i) {
@@ -997,13 +1006,18 @@
         .filter(function (x) {
           return x.a.n || x.b.n;
         }),
+      // The match total: the counts added up, the rate weighted by the judged serves of each set.
       sum = function (k) {
-        return sets.reduce(
-          function (all, x) {
-            return { n: all.n + x[k].n, ok: all.ok + x[k].ok, x: all.x + x[k].x };
-          },
-          { n: 0, ok: 0, x: 0 }
-        );
+        var all = { n: 0, aces: 0, good: 0, average: 0, x: 0, ungraded: 0, graded: 0 },
+          weighted = 0;
+        sets.forEach(function (x) {
+          Object.keys(all).forEach(function (field) {
+            all[field] += x[k][field];
+          });
+          weighted += (x[k].value || 0) * x[k].graded;
+        });
+        all.value = all.graded ? weighted / all.graded : null;
+        return all;
       };
     if (!sets.length) return section('service', title, '', none(t('player.service.none')));
     var list = sets.map(function (x) {
@@ -1023,9 +1037,10 @@
       boxes(list) +
         legend(
           [
-            ['seg-good', t('coach.duel.serve.ace')],
-            ['seg-play', t('coach.duel.serve.in')],
-            ['seg-bad', t('coach.duel.serve.fault')],
+            ['seg-good', t('grade.service.ace')],
+            ['seg-mid', t('grade.service.good')],
+            ['seg-average', t('grade.service.average')],
+            ['seg-bad', t('grade.service.fault')],
           ],
           t('coach.duel.serve.note')
         )

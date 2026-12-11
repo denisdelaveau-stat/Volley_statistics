@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` |
 | Status | Current |
-| Version | 1.30 |
+| Version | 1.31 |
 | Applies to | VolleyLive v1.28.0, build 246 and later |
-| Last review | 2026-12-10 |
+| Last review | 2026-12-11 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer`: model, catalogue, tiers), `js/shared-player-ui.js` (`VolleyPlayerUI`: role vocabulary, chip, card, counter strip, indicator tile, table, attack panels), `js/shared-score-gap.js` (`VolleyScoreGap`), `css/player-card.css` (role palette, blocks), `js/coach-sheet.js`, `js/coach-sheet-tabs.js` and `css/coach-sheet.css` (the player sheet), `settings.js` (tiers setting). Baseline measured on v1.28.0 build 226 (inventory `docs/VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). |
 | Related specs | UI-COACH-LIVE, UI-COACH-ROSTER, UI-COACH-MATRIX, UI-COACH-SET-SUMMARY, UI-COACH-OPP, UI-COACH-HOME, UI-HOME, SYS-DATA, UI-CAPTURE, UI-SUBS, UI-SETLINEUP, UI-TEAMS, UI-REPORTS-GENERATION, UI-SPECTATOR-RANKING, UI-SPECTATOR-TIMELINE, DOM-STATS, DOM-THRESHOLDS, SYS-ARCH, SYS-DESIGN, SYS-I18N, SYS-PWA, SYS-QA; drafts UI-COACH-DUEL-NEXT, UI-SPECTATOR-FOLLOW |
 
@@ -170,7 +170,7 @@ An indicator is one figure of the catalogue of 4.14 (attack efficiency, receptio
 |---|---|---|
 | `UI-PLAYER-CARD-43` | `VolleyPlayerUI.indicatorTile(stats, metricId, {tier})` draws one indicator of the catalogue of 4.14, SERVICE included; the indicators offered follow the position (DOM-THRESHOLDS, UI-COACH-COMPARE (archived)), and a skill not evaluated for the position is not offered. | Inventory M3 |
 | `UI-PLAYER-CARD-44` | A full tile shows the value coloured by status, the raw counts (with the low-sample « ! » of `-122`), the trend, the counters, the 5 latest results and the curve as UI-COACH-LIVE-10, -13, -14 and -15 state; a compact tile shows the value, the status, the raw counts and the trend. The Duel has its own cards for the two players (4.15). | UI-COACH-LIVE |
-| `UI-PLAYER-CARD-45` | The SERVICE tile shows services, aces and errors; its value is (aces − errors) / services, coloured by the serve rule of the position (DOM-THRESHOLDS-14), neutral for the libero. | DOM-THRESHOLDS-14 |
+| `UI-PLAYER-CARD-45` | The SERVICE tile shows aces, good serves, errors and services; its value is (aces + good) / judged serves (DOM-STATS-05), coloured by the serve rule of the position (DOM-THRESHOLDS-14), neutral for the libero. | DOM-THRESHOLDS-14 |
 | `UI-PLAYER-CARD-173` | No text of a tile is cut: the headline, the status, the raw counts and the title wrap on a second line. | Readability; product owner, 2026-12-10 |
 | `UI-PLAYER-CARD-174` | Every tile, the block included, follows the period: blocks per set are the blocks of the period over the sets of the period, written « 1 bloc · 1 set » in the singular. | DOM-THRESHOLDS-02 |
 | `UI-PLAYER-CARD-176` | **Set quality** (« PASSE ») = sets recorded perfect or positive / sets followed by an attack × 100; a fault is a ✕, any other quality is in play. When no set of the period says its quality (no grade and no ✓), the indicator is « NA », never 0 %. Its five latest results and its trend read the same grading. | Product owner, 2026-12-10 |
@@ -218,7 +218,7 @@ An indicator is one figure of the catalogue of 4.14 (attack efficiency, receptio
 | `UI-PLAYER-CARD-71` | A card of « Équipe » (formerly a row of « Joueurs ») selects the player; « Fiche joueur » of the action panel opens the sheet on its « Indicateurs » section (UI-COACH-ROSTER-12, `-13`); the summary panel is retired (4.12). | UI-COACH-ROSTER; decision D3 |
 | `UI-PLAYER-CARD-72` | The player label of a Rallye Matrix row opens the sheet at « Impact »; the cell pop-up offers « Ouvrir la fiche ». | UI-COACH-MATRIX-02, -11 |
 | `UI-PLAYER-CARD-73` | A row of the Synthèse « Joueurs » table opens the sheet at « Match ». | Inventory M1 |
-| `UI-PLAYER-CARD-74` | A chip of « Organisation actuelle » (Vue coach, Rotations) opens the sheet on its « Indicateurs » section. | Inventory M1 |
+| `UI-PLAYER-CARD-74` | A player named by a card of « Vue coach » (UI-COACH-13) or a chip of « Organisation actuelle » (Rotations) opens the sheet on its « Indicateurs » section. | Inventory M1 |
 | `UI-PLAYER-CARD-75` | A player named in Alertes (« #6 pour #11 ») is a link that opens the sheet at « Match ». | UI-COACH-INSIGHTS |
 | `UI-PLAYER-CARD-175` | A row of « Classement » opens the sheet on its « Indicateurs » section (UI-COACH-RANKING-07). | UI-COACH-RANKING |
 | `UI-PLAYER-CARD-76` | Retired in 0.5: the home card « Part & efficacité » is removed (2.2); the tab « Attaque » is reached from the sheet only. | UI-COACH-HOME-05; decision D2 |
@@ -359,7 +359,7 @@ shows is not repeated in a tab. Mock-ups: `UI-PLAYER-CARD_mockup_tab_impact.png`
 | `UI-PLAYER-CARD-169` | « Après réception / transition » is two cards side by side. Each gives: attempts / team attacks; the net efficiency in large figures, in the colour of the attack limits of the position (grey under 3 attempts); the share with a bar from 0 to 100 %; the kill %, the net efficiency of the other attackers and the gap in points (red below them, green above); the points, errors, blocked and in play. « Par set » keeps its table under them, the net efficiency of each line in the colour of the attack limits of the position. | Product owner, 2026-12-10 (variant B) |
 | `UI-PLAYER-CARD-170` | « Distribution » (setter), card « Distribution selon le premier ballon »: for the sets of the player followed by an attack of the team, in the period, three bars of 100 %: « Après bonne réception » (level 2), « Après mauvaise réception » (other receptions) and « En transition » (defence, free ball or no first ball recorded). Each bar is cut by attacker: the five most served overall, by first name and number, in one colour each, the others together (« Autres »); a segment of 8 % or more is labelled, every segment has a tooltip (name, number of balls, share). At the right of each bar: the balls and the efficiency of these attacks, (points − errors) / attacks, in the colour of the attack limits of an outside hitter, grey under 3 balls. Without such a set: « Aucune passe suivie d’une attaque sur la période ». | Product owner, 2026-12-10 (variant B) |
 | `UI-PLAYER-CARD-171` | « Réception » (libero, OH): six columns P1 to P6, the percentage of good receptions of the player in each rotation, up to the highest value, coloured on the two reception limits of the position (green, yellow, red; grey under 3 receptions), written in the legend; under each column « bonnes ok / n » and the errors (red when there are some). A rotation without a reception shows « NA ». | Product owner, 2026-12-10 (variant A) |
-| `UI-PLAYER-CARD-172` | « Service » (all but the libero): one column per set of the period in which the player served: the aces upwards and the errors downwards on one scale, then (aces − errors) / services coloured by the serve rule of the position (DOM-THRESHOLDS-14; grey under 3 services) and the number of services. Without a serve: « Aucun service sur la période ». | Product owner, 2026-12-10 (graph) |
+| `UI-PLAYER-CARD-172` | « Service » (all but the libero): one column per set of the period in which the player served, a stacked pile as high as the number of serves: ace, good, average, error (and « sans qualité » when some serve has none); under it the serve % of DOM-STATS-05, coloured by the serve rule of the position (DOM-THRESHOLDS-14; grey under 3 judged serves), and the number of serves; the legend names the grades. Without a serve: « Aucun service sur la période ». | Product owner, 2026-12-11 |
 | `UI-PLAYER-CARD-162` | **Comparer avec un autre joueur**: the navigation line of the sheet has a button « ⇄ Comparer » (tooltip « Comparer avec un autre joueur », before « Exporter la fiche »), styled like « Exporter la fiche » and on one line so that the key indicators stay fully visible on an iPad mini; it goes back to « Équipe » with this player selected and the tab of his position (UI-COACH-ROSTER-19). | Product (2026-12-08) |
 | `UI-PLAYER-CARD-163` | **Momentum band**: under the `header` card, a band « ↗ Momentum : En hausse » (or « → Stable », « ↘ En baisse », « – Insuffisant ») with the look of the band of the cards of « Équipe » (3 px line and 30 % tint of the momentum colour), followed by « ⇅ Signaux contrastés » in the accent colour when the signals are contrasted. It uses the model of « Équipe » (`VolleyRoster.momentum`) and the period of the sheet; it is not shown for an unavailable player or without a match. | Product (2026-12-08, variant C) |
 
@@ -431,7 +431,7 @@ VolleyPlayer.stats(source, number, scope) -> {
   attack:    { attempts, kills, errors, blocked, efficiency, netEfficiency, sample, status, trend, lastFive, curve },
   block:     { blocks, sets, perSet, sample, status, trend, lastFive, curve },
   reception: { total, positive, errors, sample, status, trend, lastFive, curve },
-  serve:     { total, aces, errors, sample, trend, lastFive },
+  serve:     { total, aces, good, errors, sample, trend, lastFive },
   defence:   { total, good, errors, sample, status, trend, lastFive, curve },
   status, perRotation, perPhase, perSet, rallies, substitutions, lastAttacks,
   zones:    { z1…z6: { attempts, kills, errors, blocked, netEfficiency, sample } } | null,   // null without attack zones (-156)
@@ -668,3 +668,4 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | 1.32 | 2026-12-10 | Set quality on the recorded quality (`-176`); no serve indicator for the libero (`-106`); three efficiency colours (`-161`); signed percent under pressure (`-154`); wording and numbers (`-177`); `-121` aligned with `-173`. |
 | 1.33 | 2026-12-10 | Reception on three levels (`-154`, `-170`, `-171`); middle blocker attacks from zone 3 (`-153`, `-159`); « NA » (`-133`, `-161`, `-171`); shortcuts to the sections (UI-COACH-21). |
 | 1.30 | 2026-12-10 | Duel variant (4.15) rewritten for the new page of UI-COACH-DUEL 4.0: one grid of indicator cards, player colours, letter of the higher value (`-129`), `-130` and `-136` retired. |
+| 1.31 | 2026-12-11 | Serve on four grades: tile and section (`-45`, `-172`); the player of a card of « Vue coach » opens the sheet (`-74`). |
