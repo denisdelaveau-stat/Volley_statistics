@@ -223,14 +223,20 @@
       closeCoach();
       return;
     }
-    if (b.dataset.coachTab === 'set-summary' && C.view !== 'set-summary') {
+    var tab = b.dataset.coachTab;
+    // PREVIEW (removable): the tabs « Syn A » to « Syn D » open the Synthèse in one of its four proposals.
+    if (tab.indexOf('syn-') === 0) {
+      C.synVariant = tab.slice(4);
+      tab = 'set-summary';
+    }
+    if (tab === 'set-summary' && C.view !== 'set-summary') {
       C.summaryOrigin = C.view;
       C.summarySet = null;
       C.summaryMoment = null;
       C.summaryCursor = null;
     }
     if (C.view === 'home') C.homeScroll = screen.scrollTop;
-    C.view = b.dataset.coachTab;
+    C.view = tab;
     render();
     // Back on the home screen, its previous scroll position is restored (UI-COACH-HOME-05).
     screen.scrollTop = C.view === 'home' ? C.homeScroll || 0 : 0;

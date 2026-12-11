@@ -1,0 +1,202 @@
+/* PREVIEW (removable): the four proposals for a single « Synthèse » page — see js/coach-synthese-variants.js. */
+.ss-view .ov-embed {
+  height: auto !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ss-view .ov-embed .coach-footer {
+  display: none;
+}
+.ss-view > .ov-embed {
+  margin-bottom: 10px;
+}
+.ss-view .ov-embed .ov-story {
+  min-height: 200px;
+}
+/* B: the first screen is the whole Vue coach */
+.ss-view .syn-full {
+  overflow: hidden;
+}
+/* C */
+.ss-view.syn-c-page > * {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.syn-c {
+  display: grid;
+  grid-template-columns: 310px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.syn-c-left {
+  position: sticky;
+  top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.syn-c-left .ov-top {
+  flex-direction: column;
+  gap: 8px;
+}
+.syn-c-left .ov-score p b {
+  font-size: 42px;
+}
+.syn-c-left .ov-sets i {
+  padding: 1px 4px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.syn-c-left .ov-headline b {
+  font-size: 21px;
+}
+.syn-c-left .ov-headline span {
+  font-size: 14px;
+}
+.syn-c-left .ov-gauges {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.syn-c-left .ov-gauge {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 6px 12px;
+}
+.syn-c-left .ov-gauge h3 {
+  grid-column: 1;
+}
+.syn-c-left .ov-gauge > b {
+  grid-column: 2;
+  grid-row: 1 / span 1;
+  font-size: 26px;
+}
+.syn-c-left .ov-gauge .ov-track {
+  grid-column: 1 / span 2;
+  margin: 2px 0;
+}
+.syn-c-left .ov-gauge small {
+  grid-column: 1 / span 2;
+}
+.syn-c-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+/* D */
+.syn-d-band {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  margin: 8px 0;
+}
+.syn-d-band > .ov-page:first-child {
+  flex: 0 0 590px;
+}
+.syn-d-band > .ov-page:last-child {
+  flex: 1;
+}
+.syn-d-band .ov-page {
+  height: auto !important;
+  display: flex;
+  flex-direction: column;
+}
+.syn-d-band .ov-top {
+  gap: 10px;
+  flex: 1;
+}
+.syn-d-band .ov-headline {
+  flex: 1;
+}
+.syn-d-band .ov-score p b {
+  font-size: 38px;
+}
+.syn-d-band .ov-headline b {
+  font-size: 19px;
+}
+.syn-d-band .ov-headline span {
+  font-size: 13px;
+}
+.syn-d-band .ov-gauges {
+  flex: 1;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.syn-d-band .ov-gauge {
+  padding: 6px 10px;
+}
+.syn-d-band .ov-gauge > b {
+  font-size: 25px;
+}
+.syn-d-band .ov-track {
+  display: none;
+}
+.syn-d-band .ov-gauge small {
+  font-size: 12px;
+}
+.syn-d-view {
+  display: none;
+}
+.syn-d-view.on {
+  display: block;
+}
+.syn-d-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 10px;
+  align-items: start;
+}
+.syn-d-grid .ov-story {
+  min-height: 380px;
+}
+.syn-d-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.syn-d-col .ov-page {
+  height: auto !important;
+}
+.syn-d-col .ov-points {
+  grid-template-columns: 1fr;
+}
+.syn-d-col .ov-todo b,
+.syn-d-col .ov-todo .ov-lead b {
+  font-size: 17px;
+}
+.syn-d-col .ov-two {
+  gap: 6px;
+}
+.syn-d-col .ov-todo {
+  padding: 6px 10px;
+}
+/* D: the five views, as the shortcut bar of the long pages */
+.syn-d-nav {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 10px;
+  overflow-x: auto;
+}
+.syn-d-nav button {
+  flex: 1 0 auto;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--cv-line, #1888bd);
+  border-radius: 10px;
+  background: var(--cv-surface, #05203d);
+  color: var(--cv-text, #fff);
+  font-size: 14px;
+  font-weight: 800;
+}
+.syn-d-nav button.active {
+  background: var(--coach-cyan);
+  border-color: var(--coach-cyan);
+  color: var(--coach-ink);
+}
+.syn-d-band .ov-gauge small {
+  white-space: nowrap;
+  font-size: 11px;
+}
