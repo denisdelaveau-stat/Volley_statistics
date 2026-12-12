@@ -161,6 +161,14 @@
   });
   window.VolleySyncCapture = {
     reconcileNow: reconcileNow,
+    // The match being recorded, for the share sheet: { id (on the server), title } or null (local match).
+    matchInfo: function () {
+      var m = syncMatch();
+      if (!m) return null;
+      var team = (m.team && m.team.name) || '',
+        opp = (m.opponent && m.opponent.name) || '';
+      return { id: m.capture.serverMatchId, title: team && opp ? team + ' – ' + opp : m.name || '' };
+    },
     outbox: function () {
       return outbox;
     },

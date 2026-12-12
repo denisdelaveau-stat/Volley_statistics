@@ -8,14 +8,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_capture_mode import open_wizard, finish_wizard  # noqa: E402
 
 SERVER = """
-window.__calls = []; window.__stored = []; window.__offline = false; window.__created = [];
+window.__shareCalls = []; window.__calls = []; window.__stored = []; window.__offline = false; window.__created = [];
 (function () {
   var cc = __stub.createClient;
   __stub.createClient = function () {
     var c = cc();
+    c.from = function () {
+      var q = { select: function () { return q; }, eq: function () { return q; }, order: function () { return q; },
+        then: function (ok, err) { return Promise.resolve({ data: [] }).then(ok, err); } };
+      return q;
+    };
     c.rpc = function (name, args) {
       window.__calls.push(name);
       if (window.__offline) return Promise.reject(new TypeError('Failed to fetch'));
+      if (name === 'create_share_link') { window.__shareCalls.push(args.p_match_id); return Promise.resolve({ data: 'd4'.repeat(24) }); }
       if (name === 'create_match') { window.__created.push(args.p_id); return Promise.resolve({ data: args.p_id }); }
       var acks = [];
       args.p_events.forEach(function (e) {
@@ -183,7 +189,7 @@ def test_the_capture_screen_shows_a_dot_and_a_banner_only_when_needed(browser):
     assert "HORS LIGNE" in page.locator("#syncBanner").inner_text()
     dot.click(force=True)
     assert "Synchronisation" in page.locator("#syncBubble").inner_text()
-    page.locator("#syncBanner").click()
+    dot.click(force=True)
     assert page.locator("#syncBubble").count() == 0
     assert errors == []
 
@@ -193,4 +199,42 @@ def test_a_local_match_shows_no_synchronization_indicator(browser):
     finish_wizard(page)
     page.wait_for_timeout(400)
     assert page.locator("#syncDot").count() == 0 and page.locator("#syncBanner").count() == 0
+    assert errors == []
+
+
+def test_the_person_recording_shares_the_match_from_the_sync_bubble(browser):
+    page, errors, match = start_synchronized_match(browser)
+    page.locator("#syncDot").click(force=True)
+    page.locator("[data-sync-share]").click()
+    page.wait_for_timeout(400)
+    assert page.locator("#matchShareDialog").is_visible()
+    assert "PARTAGER LE MATCH" in page.locator("#matchShareDialog").inner_text()
+    page.locator("[data-share-create]").click()
+    page.wait_for_timeout(500)
+    assert page.evaluate("window.__shareCalls") == [match["capture"]["serverMatchId"]]
+    assert "spectator.html#share=" + "d4" * 24 in page.locator("[data-share-link]").inner_text()
+    assert page.locator("#syncBubble").count() == 0
+    assert errors == []
+
+
+def test_the_person_recording_shares_the_match_from_the_options_menu(browser):
+    page, errors, match = start_synchronized_match(browser)
+    page.locator("[data-runtime-options]").click()
+    button = page.locator("[data-runtime-share]")
+    assert button.is_visible()
+    button.click()
+    page.wait_for_timeout(400)
+    assert page.locator("#matchShareDialog").is_visible()
+    page.locator("[data-share-create]").click()
+    page.wait_for_timeout(500)
+    assert page.evaluate("window.__shareCalls") == [match["capture"]["serverMatchId"]]
+    assert errors == []
+
+
+def test_a_local_match_offers_no_share_line_in_the_options_menu(browser):
+    page, errors = open_wizard(browser, signed_in=False)
+    finish_wizard(page)
+    page.wait_for_timeout(400)
+    page.locator("[data-runtime-options]").click()
+    assert page.locator("[data-runtime-share]").is_hidden()
     assert errors == []

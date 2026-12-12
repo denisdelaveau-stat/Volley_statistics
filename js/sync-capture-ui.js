@@ -42,7 +42,12 @@
         ),
       ];
     if (st.email) lines.push(esc(t('capture.sync.account', { email: st.email })));
-    return lines.join('<br>');
+    return (
+      lines.join('<br>') +
+      '<button type="button" class="sync-bubble-share" data-sync-share>🔗 ' +
+      esc(t('share.captureButton')) +
+      '</button>'
+    );
   }
   function clear() {
     ['syncDot', 'syncBanner', 'syncBubble'].forEach(function (id) {
@@ -51,6 +56,11 @@
     });
   }
   function render() {
+    // The « Partager » line of the options panel only exists for a synchronized match.
+    var onShare = window.VolleySyncStatus && window.VolleySyncStatus.active;
+    document.querySelectorAll('[data-runtime-share]').forEach(function (b) {
+      b.hidden = !onShare;
+    });
     var s = window.VolleySyncStatus,
       head = document.querySelector('#capturePanel > .capture-head'),
       ball = head && head.querySelector('.runtime-brand-ball');
@@ -94,7 +104,17 @@
       bubble.innerHTML = detail(s);
     } else if (bubble) bubble.remove();
   }
+  // Share the match being recorded: the same sheet as the library (js/sync-share.js).
+  function openShare() {
+    var info = window.VolleySyncCapture && window.VolleySyncCapture.matchInfo();
+    if (info && window.VolleyShare) window.VolleyShare.open(info.id, info.title);
+  }
   document.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[data-sync-share],[data-runtime-share]')) {
+      bubbleOpen = false;
+      render();
+      return openShare();
+    }
     var hit = e.target.closest && e.target.closest('#syncDot,#syncBanner');
     if (hit) {
       bubbleOpen = !bubbleOpen;

@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-CAPTURE` |
 | Status | Current |
-| Version | 1.14 |
+| Version | 1.15 |
 | Applies to | VolleyLive v1.28.0+ |
 | Last review | 2026-12-11 |
 | Source of truth | `runtime-input.js`, `runtime-input.css`, `js/voice-capture.js` (SPEECH), `js/index-capture-tools.js`, `js/index-capture-engine.js`, `index.html` (`#capturePanel`), `css/index-*.css` |
@@ -91,6 +91,7 @@ player wheel, a row of three status buttons and the action wheel.
 | `UI-CAPTURE-22` | In FOCUS, the options sheet offers « Disposition des joueurs » : « Position de rotation » (default: tiles by court zone, p4 p3 p2 then p5 p6 p1, A below) or « Position fixe » (tiles by role whatever the rotation: A on top in the middle; row 1 the front-row outside hitter who attacks from zone 4, the middle blocker in the center, the opposite on the right; row 2 the libero when on court (otherwise the second middle blocker) on the left, the setter in the center, the back-row outside hitter (pipe) on the right). Players matching no slot fill the free ones. In the fixed layout the controller cursor starts on the middle blocker; when a controller is connected, the status step shows Continue on the left, Point in the center (with the cursor by default) and Error on the right (without a controller, or in the rotation layout, the order stays Point, Continue, Error). The choice is stored with the input preferences (`runtimeFocusLayout`). The options sheet scrolls on short screens. | Product decision |
 | `UI-CAPTURE-23` | **Grades**: after SERVICE, four choices « ACE » (point), « BON » (neutral, quality `positive`, hint « réception adverse mauvaise »), « MOYEN » (neutral, quality `poor`, hint « réception adverse bonne ») and « ERREUR » (error); after RÉCEPTION, three choices « BONNE » (neutral, quality `positive`), « MAUVAISE » (neutral, quality `poor`) and « POINT PERDU » (error). The same choices in FOCUS (serve on 2 × 2), POKER, GAMEPAD, SPEECH and the physical controller; the event keeps `quality`, and the last action, the history and the check card say the grade. The other actions record no quality. The list is defined once (`VolleyDomain.grading`). | Product owner, 2026-12-11 |
 | `UI-CAPTURE-24` | **Synchronization state** (synchronized match only, SYS-SHARE-16). A coloured dot sits on the ball ◉ of the header: green when everything is sent, orange when events are waiting or being retried, red when offline, in conflict or when an event was refused. Under the header, a thin banner appears only when the coach may need to react: « HORS LIGNE · N EN ATTENTE », « NOUVEL ESSAI · N », « CONFLIT : UN AUTRE APPAREIL SAISIT CE MATCH » or « À VÉRIFIER : UN ÉVÉNEMENT A ÉTÉ REFUSÉ » (the explanation on its right is hidden below 520 px). A tap on the dot or on the banner opens a bubble with the number of events waiting, the state and the account; another tap closes it. The bubble never blocks taps. A local match shows neither dot nor banner. Capture is never slowed or blocked by the state. | SYS-SHARE-16, UI-HOME-20 |
+| `UI-CAPTURE-25` | **Share the match from the capture screen** (synchronized match only, SYS-SHARE-39). The person who records can share without leaving the match: the options menu ☰ has a line « 🔗 PARTAGER LE LIEN DU MATCH », and the bubble of the synchronization dot (`-24`) has the same button. Both open the sheet of `UI-LIBRARY-21` for the match in progress. Neither exists for a local match. The bubble can be tapped (it no longer lets taps through) and closes on a tap elsewhere or on the dot. | SYS-SHARE-39 |
 
 ## 5. States, errors and edge cases
 
@@ -150,6 +151,7 @@ Steps are headings; selected buttons have `aria-pressed`; the options and substi
 | `UI-CAPTURE-22` | `tests/capture/test_runtime_input.py::test_focus_fixed_layout_places_players_by_role_with_a_on_top`, `::test_focus_fixed_layout_without_libero_puts_second_middle_bottom_left`, `::test_fixed_layout_with_controller_puts_point_in_the_center_of_the_status_step` |
 | `UI-CAPTURE-23` | `tests/capture/test_grading.py::test_focus_offers_four_serve_grades_and_three_reception_grades_and_records_the_quality`, `::test_other_actions_keep_point_neutral_and_error`, `::test_poker_and_gamepad_offer_the_same_grades`, `::test_last_action_and_history_say_the_grade` |
 | `UI-CAPTURE-24` | `tests/setup/test_sync_capture.py::test_the_capture_screen_shows_a_dot_and_a_banner_only_when_needed`, `::test_a_local_match_shows_no_synchronization_indicator` |
+| `UI-CAPTURE-25` | `tests/setup/test_sync_capture.py::test_the_person_recording_shares_the_match_from_the_sync_bubble`, `::test_the_person_recording_shares_the_match_from_the_options_menu`, `::test_a_local_match_offers_no_share_line_in_the_options_menu` |
 
 ## 10. History
 
@@ -167,3 +169,4 @@ Steps are headings; selected buttons have `aria-pressed`; the options and substi
 | 1.12 | 2026-11-30 | BOARD (SPEED+ Matrix Full) removed: `-20` retired, `-02` to `-05` and the default mode (POKER above 620 px) updated; SPEECH, the voice capture, is the fourth mode and last tab (UI-CAPTURE-VOICE). |
 | 1.13 | 2026-12-11 | Serve graded on four choices and reception on three, recorded with their quality (`-23`; `-02`, `-06`). |
 | 1.14 | 2026-12-12 | Synchronization state in the capture header: dot and banner (`-24`). |
+| 1.15 | 2026-12-12 | Share the match from the options menu and the synchronization bubble (`-25`). |

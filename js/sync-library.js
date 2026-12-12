@@ -71,5 +71,57 @@
     );
   }
 
-  return { list: list, fetchDocument: fetchDocument };
+  // ---- share links of a match (slice A3a). The token is returned once; the server keeps only its hash. ----
+  function failure(e) {
+    return { ok: false, error: (e && e.message) || 'NETWORK' };
+  }
+  // Resolves { ok, token }.
+  function createLink(matchId) {
+    var c = client();
+    if (!c) return Promise.resolve({ ok: false, error: 'SIGNED_OUT' });
+    return Promise.resolve(c.rpc('create_share_link', { p_match_id: matchId })).then(function (r) {
+      return r && r.error ? { ok: false, error: r.error.message } : { ok: true, token: r.data };
+    }, failure);
+  }
+  // Resolves { ok, links: [{ id, createdAt, expiresAt }] } : the links still working (not revoked, not expired).
+  function listLinks(matchId, nowMs) {
+    var c = client();
+    if (!c) return Promise.resolve({ ok: false, error: 'SIGNED_OUT' });
+    return Promise.resolve(
+      c
+        .from('share_links')
+        .select('id, created_at, expires_at, revoked_at')
+        .eq('match_id', matchId)
+        .eq('scope', 'MATCH')
+        .order('created_at', { ascending: false })
+    ).then(function (r) {
+      if (r.error) return { ok: false, error: r.error.message };
+      var now = nowMs === undefined ? Date.now() : nowMs;
+      return {
+        ok: true,
+        links: (r.data || [])
+          .filter(function (l) {
+            return !l.revoked_at && (!l.expires_at || Date.parse(l.expires_at) > now);
+          })
+          .map(function (l) {
+            return { id: l.id, createdAt: l.created_at, expiresAt: l.expires_at };
+          }),
+      };
+    }, failure);
+  }
+  function revokeLink(linkId) {
+    var c = client();
+    if (!c) return Promise.resolve({ ok: false, error: 'SIGNED_OUT' });
+    return Promise.resolve(c.rpc('revoke_share_link', { p_link_id: linkId })).then(function (r) {
+      return r && r.error ? { ok: false, error: r.error.message } : { ok: true };
+    }, failure);
+  }
+
+  return {
+    list: list,
+    fetchDocument: fetchDocument,
+    createLink: createLink,
+    listLinks: listLinks,
+    revokeLink: revokeLink,
+  };
 });

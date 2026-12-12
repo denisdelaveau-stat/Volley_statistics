@@ -2159,3 +2159,103 @@ html:not([data-theme]) #matchLibraryScreen .library-brand-ball {
   background: var(--mh-accent, #12d7f2);
   color: var(--mh-ink, #031a36);
 }
+
+/* Share a synchronized match by link (js/sync-share.js). */
+.library-action-bar .library-share {
+  width: 100%;
+  margin-top: 10px;
+  min-height: 44px;
+  border: 1.5px solid #35d07f;
+  border-radius: 12px;
+  background: transparent;
+  color: #35d07f;
+  font: inherit;
+  font-weight: 800;
+}
+.library-action-bar .library-share[hidden] {
+  display: none;
+}
+#matchShareDialog .share-match {
+  margin: 0 0 10px;
+  color: var(--mh-muted, #a9c4df);
+  overflow-wrap: anywhere;
+}
+#matchShareDialog .share-link {
+  padding: 8px 10px;
+  border: 1px solid var(--mh-line, rgba(72, 137, 194, 0.45));
+  border-radius: 8px;
+  background: rgba(2, 18, 33, 0.6);
+  color: #8fe3ff;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+#matchShareDialog .share-warn {
+  margin: 6px 0;
+  color: #ffbf47;
+  font-size: 12px;
+}
+#matchShareDialog .share-actions {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+#matchShareDialog .share-actions button {
+  flex: 1;
+  min-height: 44px;
+}
+#matchShareDialog .share-msg {
+  min-height: 1.2em;
+  margin: 4px 0;
+  font-size: 12px;
+}
+#matchShareDialog .share-sub {
+  margin: 12px 0 4px;
+  color: var(--mh-muted, #a9c4df);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+#matchShareDialog .share-list {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+#matchShareDialog .share-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--mh-line, rgba(72, 137, 194, 0.35));
+  font-size: 12px;
+}
+#matchShareDialog .share-revoke,
+#matchShareDialog .share-confirm button {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid #ff6b7d;
+  border-radius: 8px;
+  background: transparent;
+  color: #ff6b7d;
+  font: inherit;
+  font-weight: 700;
+}
+#matchShareDialog .share-confirm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: right;
+}
+
+#matchShareDialog .share-actions button {
+  border: 1.5px solid #36c5f0;
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+}
+#matchShareDialog .share-actions button.mh-primary {
+  background: #12d6f0;
+  color: #06222d;
+}

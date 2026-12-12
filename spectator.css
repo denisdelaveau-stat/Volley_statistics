@@ -1856,3 +1856,54 @@ body {
     font-size: 9px;
   }
 }
+
+/* Spectator opened by a share link (js/spectator-share.js): state pill in the header, banner when it degrades. */
+.spectator-header:has(#shareState) {
+  position: relative;
+}
+.share-state {
+  position: absolute;
+  right: max(10px, 2vw);
+  bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  z-index: 2;
+}
+.share-state i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.share-live {
+  background: #103a28;
+  color: #35d07f;
+}
+.share-end {
+  background: #1d3a58;
+  color: #8fe3ff;
+}
+.share-off {
+  background: #2a3446;
+  color: #a9bdd6;
+}
+.share-warn {
+  background: #4a3410;
+  color: #ffbf47;
+}
+.share-banner {
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.spectator-header:has(#shareState) {
+  padding-bottom: 28px;
+}

@@ -399,9 +399,9 @@
   }
   // ---- matches of the server (slice A2, variant C): one list, a cloud mark; opening a match downloads a copy ----
   var KSRV = 'volleyLive.serverMatches.v1';
-  function serverIdOf(sum) {
+  function serverIdOf(sum, orPlaceholder) {
     var m = sum && sum.raw && sum.raw.match;
-    return (m && m.capture && m.capture.serverMatchId) || null;
+    return (m && m.capture && m.capture.serverMatchId) || (orPlaceholder && sum && sum.serverId) || null;
   }
   // The last list read from the server, for the signed-in account only (a shared device never shows another account's list).
   function serverCache() {
@@ -637,6 +637,18 @@
       button.disabled = !enabled;
       button.setAttribute('aria-disabled', enabled ? 'false' : 'true');
     });
+    // Sharing needs a match that is on the server and an account that can create the link (slice A3a).
+    var share = $('libraryShare'),
+      A = window.VolleyAccount;
+    if (share)
+      share.hidden = !(
+        enabled &&
+        state.selected &&
+        serverIdOf(state.selected, true) &&
+        A &&
+        A.signedIn() &&
+        window.VolleyShare
+      );
   }
   function renderLibrary() {
     if (state.rendering) return;
@@ -890,6 +902,9 @@
     localStorage.setItem(window.VolleyDomain.STORAGE.spectatorArchiveName, sum.sourceName || 'match.json');
     sessionStorage.setItem(KR, JSON.stringify(sum.raw));
     sessionStorage.setItem(KRS, sum.sourceName || 'match.json');
+    window.VolleySpectatorShare
+      ? window.VolleySpectatorShare.forget()
+      : sessionStorage.removeItem('volleyLive.shareToken.v1');
     location.href = 'spectator.html#' + (tab || 'live-score');
   }
   function openDialog(dialog) {
@@ -1318,6 +1333,14 @@
     if (refresh)
       refresh.addEventListener('click', function () {
         refreshServer(false);
+      });
+    var shareButton = $('libraryShare');
+    if (shareButton)
+      shareButton.addEventListener('click', function () {
+        var sum = state.selected,
+          id = serverIdOf(sum, true);
+        if (sum && id && window.VolleyShare)
+          window.VolleyShare.open(id, longName(sum.homeTeam, '') + ' – ' + longName(sum.awayTeam, ''));
       });
     document.querySelector('.library-action-bar').addEventListener('click', function (event) {
       var button = event.target.closest('[data-library-open]');

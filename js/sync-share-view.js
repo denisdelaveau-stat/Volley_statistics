@@ -1,0 +1,135 @@
+/* Following a match by a share link, without an account (slice A3b, SYS-SHARE-08, -11, -17, -18).
+ * Pure core: the transport (rpc), the timers, the clock and the copy kept on the device are injected.
+ *   - polls shared_match(token, after) every second (measured in A1), appends the new events and rebuilds the document;
+ *   - states: LIVE, RECONNECTING (a poll failed), STALE (no answer for STALE_AFTER ms, with the time of the last good
+ *     read), OFFLINE_COPY (the copy kept on the device is shown while the network is unreachable), ENDED (the match
+ *     ended: polling stops, the final state stays on screen), INVALID (revoked, expired or unknown link: polling stops);
+ *   - a link only ever reads: nothing here writes. */
+(function (root, factory) {
+  var api = factory(root.VolleySyncDocument);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  root.VolleyShareView = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (Doc) {
+  'use strict';
+  if (!Doc && typeof require === 'function') Doc = require('./sync-document.js');
+  var STALE_AFTER = 30000,
+    POLL = 1000,
+    MAX_WAIT = 5000;
+
+  // options: { token, rpc(name, args) → Promise<{data, error}>, now(), setTimer?, clearTimer?, onDoc(doc, info),
+  //            onState(state), cache?: { load(): {rows}|null, save(rows) } }
+  function create(options) {
+    var rows = [],
+      last = 0,
+      timer = null,
+      stopped = false,
+      failures = 0,
+      shown = false,
+      lastGood = null,
+      state = { kind: 'RECONNECTING', since: null },
+      setT = options.setTimer || setTimeout,
+      clearT = options.clearTimer || clearTimeout;
+
+    function setState(kind, since) {
+      if (state.kind === kind && state.since === (since || null)) return;
+      state = { kind: kind, since: since || null };
+      options.onState(state);
+    }
+    function ended() {
+      return rows.some(function (r) {
+        return r.event_type === 'MATCH_ENDED';
+      });
+    }
+    function show(offline) {
+      var doc = Doc.build(rows, new Date(options.now()).toISOString());
+      if (doc) options.onDoc(doc, { lastSequence: last, offline: !!offline, ended: ended() });
+      return !!doc;
+    }
+    function addRows(list) {
+      var added = 0;
+      (list || []).forEach(function (r) {
+        if (r.server_sequence > last) {
+          rows.push({ server_sequence: r.server_sequence, event_type: r.event_type, payload: r.payload });
+          last = r.server_sequence;
+          added++;
+        }
+      });
+      return added;
+    }
+    function schedule(ms) {
+      if (stopped) return;
+      timer = setT(poll, ms);
+    }
+    function poll() {
+      timer = null;
+      if (stopped) return;
+      var asked = last;
+      Promise.resolve(options.rpc('shared_match', { p_token: options.token, p_after: asked })).then(
+        function (r) {
+          if (stopped) return;
+          if (r && r.error) return failed(r.error);
+          var data = (r && r.data) || {},
+            added = addRows(data.events);
+          failures = 0;
+          lastGood = options.now();
+          if (added || !shown || state.kind === 'OFFLINE_COPY') shown = show(false) || shown;
+          if (added && options.cache) options.cache.save(rows);
+          if (ended()) {
+            setState('ENDED');
+            stopped = true;
+            return;
+          }
+          setState('LIVE');
+          schedule(POLL);
+        },
+        function (e) {
+          if (!stopped) failed(e);
+        }
+      );
+    }
+    function failed(error) {
+      var text = String((error && (error.message || error.details)) || '');
+      if (text.indexOf('NOT_FOUND') === 0) {
+        // Revoked, expired or unknown: the copy of the device is no longer shown as current.
+        stopped = true;
+        if (options.cache && options.cache.clear) options.cache.clear();
+        setState('INVALID');
+        return;
+      }
+      failures++;
+      var since = lastGood !== null ? lastGood : null;
+      if (rows.length && lastGood === null) setState('OFFLINE_COPY');
+      else if (since !== null && options.now() - since >= STALE_AFTER) setState('STALE', new Date(since).toISOString());
+      else if (since !== null) setState('RECONNECTING');
+      else if (!rows.length) setState('RECONNECTING');
+      schedule(Math.min(POLL * Math.pow(2, failures - 1), MAX_WAIT));
+    }
+    return {
+      start: function () {
+        options.onState(state);
+        var copy = options.cache && options.cache.load();
+        if (copy && copy.length) {
+          copy.forEach(function (r) {
+            addRows([r]);
+          });
+          if (show(true)) {
+            shown = true;
+            setState('OFFLINE_COPY');
+          }
+        }
+        poll();
+      },
+      stop: function () {
+        stopped = true;
+        if (timer) clearT(timer);
+      },
+      state: function () {
+        return state;
+      },
+      lastSequence: function () {
+        return last;
+      },
+    };
+  }
+  return { create: create, STALE_AFTER: STALE_AFTER, POLL: POLL };
+});

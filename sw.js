@@ -1,6 +1,6 @@
 /* Volley Live Capture v1.28.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-live-capture-v1.28.0-b357';
+var CACHE = 'volley-live-capture-v1.28.0-b358';
 var ASSETS = [
   './',
   'index.html',
@@ -68,6 +68,7 @@ var ASSETS = [
   'js/sync-library.js',
   'js/sync-capture.js',
   'js/sync-capture-ui.js',
+  'js/sync-share.js',
   'css/sync-account.css',
   'settings.js',
   'match-hub.js',
@@ -144,6 +145,8 @@ var ASSETS = [
   'sounds/block.wav',
   'sounds/fault.wav',
   'spectator.js',
+  'js/sync-share-view.js',
+  'js/spectator-share.js',
   'statistics/data/match_record_reference.json',
   'statistics/data/match_demo_v4.json',
   'statistics/data/reference-fixture.js',

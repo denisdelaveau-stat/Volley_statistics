@@ -39,7 +39,7 @@ window.__listFails = false;
 """
 
 
-def open_library(browser, signed_in=True, local_history=None):
+def open_library(browser, signed_in=True, local_history=None, extra=None):
     page = browser.new_page(viewport={"width": 390, "height": 844})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -47,6 +47,8 @@ def open_library(browser, signed_in=True, local_history=None):
     if signed_in:
         page.add_init_script("window.__session = { user: { id: 'u1', email: 'coach@exemple.com' } };")
     page.add_init_script(SERVER)
+    if extra:
+        page.add_init_script(extra)
     page.goto(APP_URI)
     page.evaluate("localStorage.clear(); sessionStorage.clear()")
     page.evaluate("localStorage.setItem('volleyLive.syncConfig.v1', JSON.stringify({url: 'https://x.supabase.co', key: 'sb_publishable_test'}))")

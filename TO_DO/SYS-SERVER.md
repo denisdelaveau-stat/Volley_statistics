@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SERVER` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.2 |
+| Version | 0.3 |
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | None yet. Hosting: Supabase project `volleylive-dev` (EU, PostgreSQL 17), see §6.2. |
@@ -342,3 +342,4 @@ the user as is.
 |---|---|---|
 | 0.1 | 2026-12-11 | Extracted from SYS-SYNC 1.4.4 (§S7.1 to §S7.4, §S8, §S13, §S14, §S15 to §S17); `SYS-SYNC-23`, `-24` become `SYS-SERVER-01`, `-02`; profile on the managed backend added (§6.2); roles reduced to the MVP mapping. |
 | 0.2 | 2026-12-11 | Slice A1 results (realtime decision, measures) and slice A2: migration `003` (`MATCH_UPDATED`), the match definition in `{ match }` payloads, state of the match by `MATCH_STARTED` and `MATCH_ENDED`, rebuild of the capture document by a second device (§6.2). |
+| 0.3 | 2026-12-12 | Slice A3: migration `004` (`create_share_link` and `revoke_share_link` accept `SCORER` for a match link; the club link and its revocation stay `COACH` and `ADMIN`; a `SCORER` lists the match links of the club without the token hash; the events stay unreadable to a `SCORER`). Spectator read through `shared_match` from a device without account. |

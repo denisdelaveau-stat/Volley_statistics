@@ -183,9 +183,6 @@
   overflow-wrap: anywhere;
 }
 
-.sync-bubble {
-  pointer-events: none;
-}
 .sync-banner span {
   min-width: 0;
 }
@@ -193,4 +190,21 @@
   .sync-banner small {
     display: none;
   }
+}
+
+.sync-bubble {
+  pointer-events: auto;
+}
+.sync-bubble-share {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 0 10px;
+  border: 1px solid #35d07f;
+  border-radius: 8px;
+  background: transparent;
+  color: #35d07f;
+  font: inherit;
+  font-weight: 700;
 }

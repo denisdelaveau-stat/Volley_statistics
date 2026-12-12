@@ -60,7 +60,15 @@ module.exports = [
   },
   {
     // UMD footer: exports the adapter to Node when loaded outside the browser.
-    files: ['statistics/adapter.js', 'js/sync-outbox.js', 'js/sync-client.js', 'js/sync-account.js', 'js/sync-document.js', 'js/sync-library.js'],
+    files: [
+      'statistics/adapter.js',
+      'js/sync-outbox.js',
+      'js/sync-client.js',
+      'js/sync-account.js',
+      'js/sync-document.js',
+      'js/sync-library.js',
+      'js/sync-share-view.js',
+    ],
     languageOptions: { globals: { module: 'readonly', require: 'readonly' } },
   },
   {

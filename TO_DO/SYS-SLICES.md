@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | Working note (not a spec); delete when the slices are done |
-| Date | 2026-12-11 |
+| Date | 2026-12-12 |
 | Concerns | SYS-SYNC §S20 (the delivery plan, which points here), SYS-SHARE, SYS-SERVER, `supabase/` |
 
 ## 1. Principle
@@ -50,13 +50,20 @@ later one. Local mode (SYS-SHARE-31) keeps working unchanged in every slice.
 - Exit (two devices, on `volleylive-test`): a match captured on device 1 appears on device 2; 2 min offline then
   reconnection, no loss, no duplicate; a second account sees none of it; the gate and the pgTAP tests are green.
 
-### A3 Sharing
+### A3 Sharing — A3a and A3b built 2026-12-12, real two-device test pending
 
-- Deliver: create, expire (one month) and revoke a share link for a match, and one link per club listing its live
-  matches (`SYS-SHARE-38`); the Spectator View opened by a link without an account, live, with the states `LIVE`, `RECONNECTING`, `STALE since HH:MM`, `OFFLINE COPY`
-  (`SYS-SHARE-08`, `-11`, `-12`, `-17`, `-18`); the publication filter (no private notes, no correction reasons).
+- A3a, built: create, expire (one month) and revoke the link of a match, from the library (`UI-LIBRARY-21`) and from the
+  capture screen (`UI-CAPTURE-25`); the person who records can do it (`SYS-SHARE-39`, migration `004`).
+- A3b, built: the Spectator View opened by a link without an account, read every second, with the states `EN DIRECT`,
+  `RECONNEXION`, `FIGÉ DEPUIS HH:MM`, `COPIE HORS LIGNE`, `MATCH TERMINÉ` and the invalid-link screen
+  (`UI-SPECTATOR-10`, `SYS-SHARE-08`, `-11`, `-17`, `-18`). The link carries the project and the public key; to decide in
+  A4: keep that, or put the public key in `js/sync-config.js`.
+- A3c, to do: the club link listing the live matches (`SYS-SHARE-38`: `create_club_link`, `shared_club_live`,
+  `shared_club_match`, already in the database) with its screens; the publication filter (no private notes, no
+  correction reasons: migration `005`, `shared_match` is the point to change).
 - Exit: a viewer without account follows a live match; a revoked or expired link stops; a link never writes and never
-  opens another match (tests).
+  opens another match (tests; the real test: share a match from the phone, open the link on a computer in a private
+  window, cut the network to see the states).
 
 ### A4 Ready for real users
 
@@ -75,6 +82,14 @@ later one. Local mode (SYS-SHARE-31) keeps working unchanged in every slice.
 - **B3 Conversion.** An individual profile becomes a club (`SYS-SHARE-35`).
 - Exit: `002_clubs_roles.test.sql` green; each role tried on each action of SYS-SHARE §6.4.
 - Decided: a scorer does not see the Coach View; invitation by link; one link per club shows the live matches (built in A3). Open: a match assigned to one named scorer.
+
+## 3b. Slice D: Supporters (proposed 2026-12-12)
+
+- **D1 Supporter accounts and followed teams** (`SYS-SHARE-40`, `-41`). A table of followed teams and a function that
+  lists the live matches of the followed teams, the club switch « followable » per team, a library section « Matchs en
+  direct de mes équipes ». Needs A3c first (publication filter) and the decision on minors (`SYS-SHARE-26`, O6).
+- **D2 Start-of-match notification** (`SYS-SHARE-42`, O7). Web Push with the application installed on iPhone, a sender on
+  the server side triggered by `MATCH_STARTED`, opt-in per device and per team. The hardest part: do it last.
 
 ## 4. Slice C: Providers and season
 

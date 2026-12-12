@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SHARE` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.8 |
+| Version | 0.9 |
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | None yet. The application as built keeps every match on the device (SYS-DATA). |
@@ -83,6 +83,10 @@ matches can be pushed to an account later. Base features work without an account
 | `SYS-SHARE-36` | Only an account to which the platform administrator has granted the right can create a club or convert its personal environment into one (`-35`); every other account can join a club only by invitation. The platform administrator is not a club role: they grant and withdraw that right, and have no access to the matches of a club or of a personal environment through the application; any other access is audited. | Club creation decision |
 | `SYS-SHARE-37` | A person joins a club by an invitation link made by the club `ADMIN`: single use, valid 7 days by default, giving the role `COACH` or `SCORER` (never `ADMIN`, set by the admin), and accepted by a signed-in account; the link can be revoked before use. | Invitation decision (proposed values) |
 | `SYS-SHARE-38` | One link per club: its holder, with no account, sees the matches of the club that are live now, and opens them as in `-08`; a match that has ended leaves the list. The club `COACH` or `ADMIN` creates and revokes it. | Club link decision |
+| `SYS-SHARE-39` | The person who records a match (`SCORER`, `COACH` or `ADMIN` of the club) can create and revoke the share links of that match, from the library and from the capture screen (`UI-LIBRARY-21`, `UI-CAPTURE-25`). A link is valid one month, its token is shown once and only its hash is stored, and it carries the project and the public key so that a device without configuration can read the match. The club link (`-38`) stays reserved to `COACH` and `ADMIN`. The `SCORER` still does not read the events of the match. Built (slice A3a, migration `004`). | Product owner, 2026-12-12 |
+| `SYS-SHARE-40` | **Supporter account** (proposed, slice D). A person can create an account with no club role to follow teams: it has no right on any club, it reads like a link holder (`-08`), it can follow and unfollow a team, and a library section « Matchs en direct de mes équipes » lists the live matches of the followed teams and opens them in the Spectator View (`UI-SPECTATOR-10` states). It never sees a match of a team that is not followable (`-41`). A spectator can still follow with a link and no account (`-09`). | Product owner, 2026-12-12 |
+| `SYS-SHARE-41` | **Followable teams** (proposed, slice D). The club `ADMIN` decides, per team, whether it can be followed, and which of its matches are public; the default is not followable. What a supporter sees goes through the publication filter (no private notes, no correction reasons, A3c) and respects the rule for minors (`-26`). Following is a private list of the supporter; the club sees at most a count, never who follows. | Product owner, 2026-12-12 |
+| `SYS-SHARE-42` | **Start-of-match notification** (proposed, last of slice D). A supporter who follows a team and has allowed notifications receives one notification when a match of that team starts (`MATCH_STARTED`), once per match, with the team names only. Opt-in per device, and a supporter can turn it off per team. Delivery is best effort: on iPhone it needs the application installed on the home screen (iOS 16.4 or later) and a permission asked after a tap; no notification is a promise. The private key of the sender stays on the server side and never in the repository. | Product owner, 2026-12-12 |
 | `SYS-SHARE-27` | Before the first real club: backups of the database are in place and a storage quota per club is defined. | Multi-club decision |
 
 ### 4.4 Behaviour shown to the user
@@ -161,7 +165,9 @@ includes `CORRECTION` (SYS-JSON); `clientSequence` and `serverSequence` are defi
 | Create a match, set the line-up, manage teams and players | No | No | Yes | Yes |
 | Correct an event already sent to the server | No | No | Yes | Yes |
 | Reports, season, export | No | No | Yes | Yes |
-| Create and revoke share links | No | No | Yes | Yes |
+| Create and revoke the share links of a match (`-39`) | No | Yes | Yes | Yes |
+| Create and revoke the club link (`-38`) | No | No | Yes | Yes |
+| Follow a team and see the live matches of the followed teams (`-40`, `-41`) | Supporter account only | Yes | Yes | Yes |
 | Delete a match | No | No | No | Yes |
 | Add, remove members and change their role; club settings | No | No | No | Yes |
 
@@ -220,6 +226,7 @@ To be written as automated tests when implemented (two browsers, network throttl
 | 0.6 | 2026-12-11 | Invitation link (`-37`), club link (`-38`), profile types (`-33` to `-35`), club creation right (`-36`), local mode (`-31`, `-32`), club roles (`ADMIN`, `COACH`, `SCORER`; a spectator has no account, §6.4, `-29`, `-30`, `-07` reworded), data protection (`-28`) and multi-club decisions (`SYS-CONSOLIDATION` §2): the club owns matches, teams and players; personal club for a lone user; several clubs per user; separate matches for two clubs; privacy review and minors (`-15` retired, `-26`); backups and quota (`-27`). New `-23` to `-27`. |
 | 0.7 | 2026-12-11 | A local match stays local for ever; its file can be imported as a new synchronized match (`-13`, `-31`). Open point O5 added (copies kept on a shared device). |
 | 0.8 | 2026-12-12 | O5 decided: sign-out removes the copies of the server from the device (`UI-LIBRARY-20`); local matches stay. |
+| 0.9 | 2026-12-12 | The person who records can share (`-39`, §6.4: `SCORER` creates and revokes the links of a match, not the club link). Proposed: supporter accounts, followable teams and start-of-match notifications (`-40` to `-42`, O6, O7), slice D. |
 
 ### Open questions
 
@@ -227,6 +234,8 @@ To be written as automated tests when implemented (two browsers, network throttl
 - O2 — Data export: proposed, a user can export their own matches as schema 2.1 JSON at any time.
 - O3 — Deletion policy: definition of « inactive » or « orphaned » data for cleanup, and the notice period.
 - O4 — Link re-issue: can a new link be issued after one expires or is revoked? Assumed yes.
+- O6 — Followable teams (`-41`): whether the club publishes a team once, or match by match; the default for a youth team; who tells the parents.
+- O7 — Notifications (`-42`): the delivery service and its cost, the behaviour on iPhone when the application is not installed (no push), a fallback (an e-mail or the list in the library), and the volume limit per club.
 - O5 — Shared device: decided 2026-12-12, closed. Sign-out removes the copies of server matches and the list of the account from the device (`UI-LIBRARY-20`); local matches stay; the matches come back as cloud lines after a new sign-in. Remaining detail: a synchronized match captured on the device is not removed (it may hold events not yet sent).
 
 ### Risks

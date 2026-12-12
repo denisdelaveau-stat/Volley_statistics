@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-11-28 |
 | Source of truth | `spectator.html`, `spectator.js` (`window.VolleySpectator`), `js/spectator-core.js` (state, view models), `js/spectator-graph.js` (`updateSetSelector`), `spectator.css` |
@@ -39,6 +39,7 @@ fault evolution, ranking. This spec covers what all four tabs share.
 | `UI-SPECTATOR-07` | « Retour au direct » (visible in replay only) returns to the live set and scrolls the active tab into view; the selected set drives every tab and is not stored, so a reload returns to the live set. | Product |
 | `UI-SPECTATOR-08` | HOME (our team) is always on the left or on top and AWAY on the right or below, in every tab; the labels HOME and AWAY are not translated. | SYS-I18N-08 |
 | `UI-SPECTATOR-09` | The match state is announced (« LIVE » or « TERMINÉ ») for assistive technologies. | Accessibility |
+| `UI-SPECTATOR-10` | **Opened by a share link, without an account** (slice A3b, SYS-SHARE-08, -17, -18). `spectator.html#share=TOKEN&p=PROJECT&k=KEY` follows ONE match read only: the server is read every second (`shared_match`, only what is new), the match is shown like any other and is NOT stored as the archive of the device. A pill in the header says `EN DIRECT`, `RECONNEXION` (a read failed), `FIGÉ DEPUIS HH:MM` (no answer for 30 s: the score shown is the one of that time), `COPIE HORS LIGNE` (the copy kept on the device is shown while the network is unreachable) or `MATCH TERMINÉ`; a banner under the header explains the three degraded states. Reads slow down while the server does not answer (5 s at most). At the end of the match the reads stop and the final state stays on screen. A revoked, expired or unknown link stops the reads and shows « Ce lien n’est plus valable » with the offer to ask the coach for a new link; a malformed token does not start the mode. The pill fits a phone. | SYS-SHARE-08, -11, -17, -18 |
 
 ## 5. States, errors and edge cases
 
@@ -75,9 +76,11 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | `UI-SPECTATOR-06`, `-07` | `tests/spectator/test_set_navigation.py::test_shared_set_selector_defaults_to_live_and_controls_every_tab`, `::test_live_set_is_restored_on_reload_not_stale_replay` |
 | `UI-SPECTATOR-08` | `tests/spectator/test_compact_score_delta.py::test_home_left_header_timeline_graph_and_score_semantics_are_preserved` |
 | `UI-SPECTATOR-09` | `tests/spectator/test_timeline.py::test_capture_v1_and_basic_score_only_are_supported_without_invention` (TERMINÉ) |
+| `UI-SPECTATOR-10` | `tests/spectator/test_share_link.py`, `tests/unit/sync-share-view.test.js` |
 
 ## 10. History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-28 | First version; gathers the shared rules of the former Timeline, Ranking, Live Header and Score / Fault Evolution specs. |
+| 1.1 | 2026-12-12 | Spectator View opened by a share link, with its states (`-10`). |

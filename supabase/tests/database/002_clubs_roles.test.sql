@@ -54,7 +54,7 @@ select lives_ok($$select public.ingest_events('22222222-0000-0000-0000-000000000
 select throws_ok($$select public.ingest_events('22222222-0000-0000-0000-00000000000c', 'dev-s',
   jsonb_build_array(tests.ev(2, 's2', 'EVENT_CORRECTED')))$$, 'P0001', 'FORBIDDEN', 'a scorer cannot correct a sent event');
 select is((select count(*)::int from public.match_events), 0, 'a scorer does not read the events');
-select throws_ok($$select public.create_share_link('22222222-0000-0000-0000-00000000000c')$$, 'P0001', 'NOT_FOUND', 'a scorer cannot create a link');
+select lives_ok($$select public.create_share_link('22222222-0000-0000-0000-00000000000c')$$, 'a scorer can create a match link (migration 004)');
 
 do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000004'); end $$;
 select is((select count(*)::int from public.match_events), 1, 'a coach reads the events');
