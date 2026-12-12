@@ -1,4 +1,4 @@
-# Plan de validation manuelle : synchronisation, partage et supporters (A2, A3a, A3b, A3c, D1)
+# Plan de validation manuelle : synchronisation, partage, supporters et notifications (A2, A3a, A3b, A3c, D1, D2)
 
 Ces essais ne peuvent pas être automatisés : ils demandent le vrai serveur (`volleylive-test`), de vrais appareils, un vrai
 réseau. Les tests automatiques (fausse base) sont déjà verts ; ce plan valide ce qu'ils ne voient pas.
@@ -20,8 +20,8 @@ Compte A = le compte habituel du club. Compte B = un autre compte (partie 3). Co
 
 | # | Appareil / rôle | À faire | Attendu | Résultat |
 |---|---|---|---|---|
-| 0.1 | Ordinateur | `npx.cmd supabase db push --remote` | les migrations `004`, `005` et `006` sont appliquées | |
-| 0.2 | Ordinateur | saisir `$env:SUPABASE_DB_URL = "…"` (toi, jamais dans le chat), puis `node supabase/tests/run-remote.mjs` | tout vert, 105 vérifications (33 + 22 + 3 + 10 + 14 + 23) | |
+| 0.1 | Ordinateur | `npx.cmd supabase db push --remote` | les migrations `004` à `007` sont appliquées | |
+| 0.2 | Ordinateur | saisir `$env:SUPABASE_DB_URL = "…"` (toi, jamais dans le chat), puis `node supabase/tests/run-remote.mjs` | tout vert, 119 vérifications (33 + 22 + 3 + 10 + 14 + 23 + 14) | |
 | 0.3 | iPhone et iPad | recharger l'appli, lire le pied de l'accueil | `sys-deployment · build 362` (ou plus) | |
 | 0.4 | iPhone et iPad | Réglages, carte Compte, adresse et clé publique, « Enregistrer et activer » | la carte propose e-mail et mot de passe | |
 | 0.5 | iPhone et iPad | se connecter avec le compte A | « PROFIL INDIVIDUEL » et « ENVIRONNEMENT PERSONNEL », pastille « CONNECTÉ » à l'accueil | |
@@ -170,15 +170,34 @@ n'y a pas d'écran de gestion des membres, slice B). À faire sur l'iPhone, déc
 | 11.4 | iPhone / supporter | un compte qui n'a jamais suivi de club | aucune section « Matchs en direct de mes équipes », aucun bouton « Mes équipes » | |
 | 11.5 | iPad / coach | le nombre de supporters après 11.3 | revient à « 0 supporter(s) » | |
 
-## 12. Affichage
+## 12. Notifications de début de match (D2), après la migration 007
+
+À préparer une seule fois (toi, sur l'ordinateur, voir `supabase/GUIDE_SUPABASE.md` §5.6) : clés VAPID, secrets, déploiement de la
+fonction, webhook sur `match_notifications`, clé publique dans `js/push-config.js` puis GO BUILD.
 
 | # | Appareil / rôle | À faire | Attendu | Résultat |
 |---|---|---|---|---|
-| 12.1 | iPhone 13, portrait | écran de saisie avec bandeau, fenêtres de partage et d'abonnement, vue Spectateur avec pastille, « Mes équipes » | rien ne déborde, rien ne se chevauche, boutons faciles à toucher | |
-| 12.2 | iPad | bibliothèque, fenêtres « Lien du club » et « Supporters » | mise en page correcte | |
-| 12.3 | iPhone et iPad | thème clair et sombre, français et anglais | textes présents, lisibles | |
+| 12.1 | Ordinateur | suivre les 5 étapes du guide §5.6 (les clés privées, tu les tapes toi-même) | fonction déployée, webhook créé | |
+| 12.2 | iPhone / supporter (compte S) | dans Safari (pas installée) : « Mes équipes » | l'interrupteur « Me notifier » est grisé avec « ajoute d'abord VolleyLive à l'écran d'accueil » | |
+| 12.3 | iPhone / supporter | Partager, « Sur l'écran d'accueil », ouvrir depuis l'icône, se connecter avec S, « Mes équipes » | l'interrupteur est actif (version iOS 16.4 ou plus) | |
+| 12.4 | iPhone / supporter | appuyer sur l'interrupteur, accepter la demande d'autorisation | l'interrupteur passe à « allumé » | |
+| 12.5 | iPad / saisisseur (compte A) | démarrer un match synchronisé de « Antibes U18 » (équipe suivable et cochée par S), appli de l'iPhone fermée | en quelques secondes, notification « Match commencé · Antibes U18 – Nice » sur l'iPhone | |
+| 12.6 | iPhone / supporter | toucher la notification | la vue Spectateur du match s'ouvre, « EN DIRECT » | |
+| 12.7 | iPad / saisisseur | saisir des points, terminer le match, en démarrer un second de la même équipe | une seule notification par match, pas une par point | |
+| 12.8 | iPad / saisisseur | démarrer un match d'une équipe non cochée par S | aucune notification | |
+| 12.9 | iPhone / supporter | décocher « Antibes U18 », puis l'iPad démarre un match de cette équipe | aucune notification | |
+| 12.10 | iPhone / supporter | éteindre l'interrupteur, l'iPad démarre un match d'une équipe cochée | aucune notification | |
+| 12.11 | iPhone / supporter | Réglages iOS : refuser les notifications de VolleyLive, rouvrir « Mes équipes » | l'interrupteur est grisé avec « Notifications refusées » | |
+
+## 13. Affichage
+
+| # | Appareil / rôle | À faire | Attendu | Résultat |
+|---|---|---|---|---|
+| 13.1 | iPhone 13, portrait | écran de saisie avec bandeau, fenêtres de partage et d'abonnement, vue Spectateur avec pastille, « Mes équipes » | rien ne déborde, rien ne se chevauche, boutons faciles à toucher | |
+| 13.2 | iPad | bibliothèque, fenêtres « Lien du club » et « Supporters » | mise en page correcte | |
+| 13.3 | iPhone et iPad | thème clair et sombre, français et anglais | textes présents, lisibles | |
 
 ## Hors de ce plan (pas encore construit)
 
-Notifications automatiques au début d'un match (D2), téléchargement d'un match en fichier depuis la liste serveur,
+Téléchargement d'un match en fichier depuis la liste serveur,
 plan payant et sauvegardes (A4).

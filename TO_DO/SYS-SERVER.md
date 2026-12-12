@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SERVER` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.5 |
+| Version | 0.6 |
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | None yet. Hosting: Supabase project `volleylive-dev` (EU, PostgreSQL 17), see §6.2. |
@@ -343,5 +343,6 @@ the user as is.
 | 0.1 | 2026-12-11 | Extracted from SYS-SYNC 1.4.4 (§S7.1 to §S7.4, §S8, §S13, §S14, §S15 to §S17); `SYS-SYNC-23`, `-24` become `SYS-SERVER-01`, `-02`; profile on the managed backend added (§6.2); roles reduced to the MVP mapping. |
 | 0.2 | 2026-12-11 | Slice A1 results (realtime decision, measures) and slice A2: migration `003` (`MATCH_UPDATED`), the match definition in `{ match }` payloads, state of the match by `MATCH_STARTED` and `MATCH_ENDED`, rebuild of the capture document by a second device (§6.2). |
 | 0.3 | 2026-12-12 | Slice A3: migration `004` (`create_share_link` and `revoke_share_link` accept `SCORER` for a match link; the club link and its revocation stay `COACH` and `ADMIN`; a `SCORER` lists the match links of the club without the token hash; the events stay unreadable to a `SCORER`). Spectator read through `shared_match` from a device without account. |
+| 0.6 | 2026-12-12 | Slice D2: migration `007` (tables `push_subscriptions` and `match_notifications`, queue filled by a trigger on `MATCH_STARTED` and by `register_match_team`, functions `save_push_subscription` and `remove_push_subscription` for a supporter, `notification_targets`, `mark_notification_sent` and `drop_push_endpoint` for the service role only); Edge Function `notify-match-start` (secrets `VAPID_*`, `WEBHOOK_SECRET`; the private key never leaves the project). |
 | 0.5 | 2026-12-12 | Slice D1: migration `006` (supporters): tables `club_teams`, `club_subscriptions`, `team_follows`, `matches.team_id`, scope `CLUB_SUBSCRIBE` of the share links; functions `register_match_team`, `set_team_followable`, `team_follow_counts` (counts only), `create_subscription_link`, `subscription_club` (open to a visitor), `accept_subscription`, `my_subscriptions`, `follow_team`, `leave_club`, `my_live_matches`, `supporter_match` (publication filter, a match ended less than 30 minutes ago stays readable). A supporter reads no table; the club never sees who follows. |
 | 0.4 | 2026-12-12 | Slice A3c: migration `005` (publication filter): `strip_private` and `public_events` (internal), `shared_match`, `shared_club_live` and `shared_club_match` replaced; a public reader receives `server_sequence`, `event_type`, `event_id`, `occurred_at` and a payload without notes, comments, correction reasons or diagnostics; the club list carries the last score; `shared_club_match` also opens a match ended less than 30 minutes ago. |

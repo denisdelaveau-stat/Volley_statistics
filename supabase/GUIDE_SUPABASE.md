@@ -522,6 +522,26 @@ envoyé produit un `EVENT_VOIDED`.
 
 ---
 
+### 5.6 Notifications de début de match (tranche D2, migration `007`)
+
+Une notification « Match commencé » (noms des équipes seulement) part vers les appareils des supporters qui suivent
+l'équipe. Elle est envoyée par la fonction `notify-match-start` (`supabase/functions/`), réveillée par un webhook de base
+de données sur la table `match_notifications` (une ligne par match, créée une seule fois). **La clé privée n'est jamais
+dans le dépôt ni dans le chat : tu la tapes toi-même.**
+
+1. Appliquer la migration : `npx.cmd supabase db push --remote`.
+2. Générer la paire de clés : `npx.cmd web-push generate-vapid-keys`. Garder la clé **privée** pour l'étape 3.
+   Coller la clé **publique** dans `js/push-config.js` (`vapidPublicKey`), c'est la seule des deux qui entre dans le dépôt.
+3. Poser les secrets (toi, dans ton terminal) :
+   `npx.cmd supabase secrets set VAPID_PRIVATE_KEY=… VAPID_PUBLIC_KEY=… VAPID_SUBJECT=mailto:ton-adresse WEBHOOK_SECRET=une-longue-valeur-au-hasard --project-ref ihnbrgiidyrejisvcysj`
+4. Déployer : `npx.cmd supabase functions deploy notify-match-start --no-verify-jwt --project-ref ihnbrgiidyrejisvcysj`
+   (le contrôle d'accès est le secret `WEBHOOK_SECRET`, vérifié dans l'en-tête `x-webhook-secret`).
+5. Tableau de bord Supabase, Database, Webhooks, « Create a new hook » : table `match_notifications`, événement
+   `Insert`, type « Supabase Edge Functions », fonction `notify-match-start`, méthode `POST`, en-tête
+   `x-webhook-secret` = la valeur de `WEBHOOK_SECRET`.
+6. Sur l'iPhone et l'iPad : ajouter VolleyLive à l'écran d'accueil (iOS 16.4 ou plus), l'ouvrir depuis l'icône, puis
+   « Mes équipes » et l'interrupteur « Me notifier ».
+
 ## 6. Les règles de sécurité, expliquées
 
 1. **Aucune écriture directe.** Les rôles `anon` et `authenticated` ne peuvent faire ni `insert`, ni `update`, ni

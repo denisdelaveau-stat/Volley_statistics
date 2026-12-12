@@ -154,3 +154,81 @@ def test_leaving_a_club_asks_then_removes_the_section(browser):
     page.keyboard.press("Escape")
     assert page.locator("#libraryLiveTeams").is_hidden()
     assert errors == []
+
+
+# ---- start-of-match notification (slice D2): one switch per device ----
+PUSH = """
+window.__sub = null;
+(function () {
+  var reg = { pushManager: {
+    getSubscription: function () { return Promise.resolve(window.__sub); },
+    subscribe: function () {
+      window.__sub = { endpoint: 'https://push.example/device-1-endpoint', toJSON: function () { return { endpoint: this.endpoint, keys: { p256dh: 'p256dh-key-of-device-1', auth: 'auth-key-1-xx' } }; },
+        unsubscribe: function () { window.__sub = null; return Promise.resolve(true); } };
+      return Promise.resolve(window.__sub);
+    } } };
+  Object.defineProperty(navigator, 'serviceWorker', { value: { ready: Promise.resolve(reg), register: function () { return Promise.resolve(reg); }, addEventListener: function () {} }, configurable: true });
+  window.PushManager = function () {};
+  window.Notification = { permission: 'default', requestPermission: function () { window.Notification.permission = window.__answer || 'granted'; return Promise.resolve(window.Notification.permission); } };
+})();
+"""
+
+
+def open_teams(browser, extra="", ua=None):
+    page = browser.new_page(viewport={"width": 390, "height": 844}, user_agent=ua) if ua else browser.new_page(viewport={"width": 390, "height": 844})
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(STUB)
+    page.add_init_script("window.__session = { user: { id: 'u1', email: 'fan@exemple.com' } };")
+    page.add_init_script(SERVER)
+    if extra:
+        page.add_init_script(extra)
+    page.goto(APP_URI)
+    page.evaluate("localStorage.setItem('volleyLive.syncConfig.v1', JSON.stringify({url: 'https://x.supabase.co', key: 'sb_publishable_test'}))")
+    page.reload()
+    page.wait_for_timeout(500)
+    if extra:
+        page.evaluate("window.VolleyPushConfig.vapidPublicKey = 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U'")
+    page.evaluate("window.VolleySupporter.openTeams('')")
+    page.wait_for_timeout(600)
+    return page, errors
+
+
+def test_the_switch_turns_notifications_on_and_off_for_this_device(browser):
+    page, errors = open_teams(browser, PUSH)
+    switch = page.locator("[data-sup-push]")
+    assert switch.get_attribute("aria-checked") == "false"
+    switch.click()
+    page.wait_for_timeout(600)
+    assert switch.get_attribute("aria-checked") == "true"
+    saved = calls(page, "save_push_subscription")[0]["args"]
+    assert saved == {"p_endpoint": "https://push.example/device-1-endpoint", "p_p256dh": "p256dh-key-of-device-1", "p_auth": "auth-key-1-xx"}
+    switch.click()
+    page.wait_for_timeout(600)
+    assert switch.get_attribute("aria-checked") == "false"
+    assert calls(page, "remove_push_subscription")[0]["args"] == {"p_endpoint": "https://push.example/device-1-endpoint"}
+    assert errors == []
+
+
+def test_a_refused_permission_says_so_and_saves_nothing(browser):
+    page, errors = open_teams(browser, PUSH + "window.__answer = 'denied';")
+    page.locator("[data-sup-push]").click()
+    page.wait_for_timeout(600)
+    assert "refus" in page.locator("#supporterDialog").inner_text()
+    assert not calls(page, "save_push_subscription")
+    assert errors == []
+
+
+def test_without_the_public_key_the_switch_is_off_and_explained(browser):
+    page, errors = open_teams(browser)
+    assert page.locator("[data-sup-push]").is_disabled()
+    assert "pas encore disponibles" in page.locator("#supporterDialog").inner_text()
+    assert errors == []
+
+
+def test_on_an_iphone_not_installed_the_dialog_asks_to_add_the_app_to_the_home_screen(browser):
+    ua = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1"
+    page, errors = open_teams(browser, PUSH, ua=ua)
+    assert page.locator("[data-sup-push]").is_disabled()
+    assert "écran d’accueil" in page.locator("#supporterDialog").inner_text()
+    assert errors == []

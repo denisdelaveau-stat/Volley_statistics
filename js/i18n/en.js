@@ -1120,6 +1120,12 @@ window.VolleyI18nMessages.en = {
   'supporter.noTeam': 'No followable team for now.',
   'supporter.noClub': 'You are not subscribed to any club.',
   'supporter.leave': 'Leave this club',
+  'supporter.push.label': 'Notify me when a match starts (this device)',
+  'supporter.push.notConfigured': 'Notifications are not available yet.',
+  'supporter.push.needsInstall':
+    'On iPhone and iPad, first add VolleyLive to the home screen (Share, « Add to Home Screen »), then open it from the icon.',
+  'supporter.push.unsupported': 'This browser cannot receive notifications.',
+  'supporter.push.denied': 'Notifications refused: allow them in the settings of the device.',
   'supporter.leaveConfirm': 'Leave? Your followed teams will be removed.',
   'supporter.seeLive': 'SEE THE LIVE MATCHES',
   'supporter.myTeams': 'My teams',

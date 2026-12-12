@@ -84,14 +84,14 @@ later one. Local mode (SYS-SHARE-31) keeps working unchanged in every slice.
 - Exit: `002_clubs_roles.test.sql` green; each role tried on each action of SYS-SHARE §6.4.
 - Decided: a scorer does not see the Coach View; invitation by link; one link per club shows the live matches (built in A3). Open: a match assigned to one named scorer.
 
-## 3b. Slice D: Supporters (D1 built 2026-12-12, real tests pending; D2 proposed)
+## 3b. Slice D: Supporters (D1 and D2 built 2026-12-12, real tests pending)
 
 - **D1 Supporter accounts, club subscription and followed teams** (`SYS-SHARE-40`, `-41`) — built, migration `006`, manual plan parts 8 to 11. A subscription link per club
   (like the club link), a table of subscriptions and of ticked teams, the switch « followable » per team for the club
   admin, a function that lists the live matches of the ticked teams, a screen « Mes équipes » (list of the followable
   teams of the subscribed clubs, ticks) and a library section « Matchs en direct de mes équipes ». Needs A3c first
   (publication filter) and the decision on minors (`SYS-SHARE-26`, O6).
-- **D2 Start-of-match notification** (`SYS-SHARE-42`, O7). Web Push with the application installed on iPhone, a sender on
+- **D2 Start-of-match notification** (`SYS-SHARE-42`, O7) — built: migration `007`, Edge Function `notify-match-start`, switch in « Mes équipes », guide `GUIDE_SUPABASE.md` §5.6. Web Push with the application installed on iPhone, a sender on
   the server side triggered by `MATCH_STARTED`, opt-in per device, only for the ticked teams. The hardest part: do it last.
 
 ## 4. Slice C: Providers and season

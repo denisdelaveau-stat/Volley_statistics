@@ -193,6 +193,13 @@
   function followTeam(teamId, follow) {
     return rpcOf('follow_team', { p_team: teamId, p_follow: !!follow });
   }
+  // Web Push (slice D2): the device of the supporter, saved and removed through functions.
+  function savePush(endpoint, p256dh, auth) {
+    return rpcOf('save_push_subscription', { p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth });
+  }
+  function removePush(endpoint) {
+    return rpcOf('remove_push_subscription', { p_endpoint: endpoint });
+  }
   function leaveClub(clubId) {
     return rpcOf('leave_club', { p_club: clubId });
   }
@@ -226,6 +233,8 @@
     mySubscriptions: mySubscriptions,
     followTeam: followTeam,
     leaveClub: leaveClub,
+    savePush: savePush,
+    removePush: removePush,
     myLiveMatches: myLiveMatches,
     revokeLink: revokeLink,
   };

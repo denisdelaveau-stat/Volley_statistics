@@ -121,7 +121,7 @@
         '</button></div></div>'
       );
     if (view.mode === 'teams') {
-      var h = head(t('supporter.teamsTitle'));
+      var h = head(t('supporter.teamsTitle')) + pushRow();
       if (view.joined) h += '<p class="share-ok">✓ ' + esc(t('supporter.joined', { club: view.joined })) + '</p>';
       (view.clubs || []).forEach(function (c) {
         h += '<h3 class="share-sub">' + esc(t('supporter.teamsOf', { club: c.name })) + '</h3><ul class="share-list">';
@@ -164,6 +164,46 @@
       );
     }
     return head(t('supporter.teamsTitle')) + msg() + '</div>';
+  }
+  // The switch « Me notifier » of this device (slice D2).
+  function pushRow() {
+    var s = view.push;
+    if (!s) return '';
+    var hints = {
+      NOT_CONFIGURED: 'supporter.push.notConfigured',
+      NEEDS_INSTALL: 'supporter.push.needsInstall',
+      UNSUPPORTED: 'supporter.push.unsupported',
+      DENIED: 'supporter.push.denied',
+    };
+    var usable = s === 'ON' || s === 'OFF';
+    return (
+      '<div class="share-actions sup-push"><span>' +
+      esc(t('supporter.push.label')) +
+      (usable ? '' : '<br><small>' + esc(t(hints[s])) + '</small>') +
+      '</span><button type="button" class="share-switch' +
+      (s === 'ON' ? ' on' : '') +
+      '" role="switch" aria-checked="' +
+      (s === 'ON' ? 'true' : 'false') +
+      '" aria-label="' +
+      esc(t('supporter.push.label')) +
+      '" data-sup-push' +
+      (usable ? '' : ' disabled') +
+      '></button></div>'
+    );
+  }
+  function togglePush() {
+    var P = window.VolleyPush;
+    if (!P) return;
+    var on = view.push === 'ON';
+    (on ? P.disable() : P.enable())
+      .then(function (r) {
+        if (r && r.ok === false) view.message = r.error === 'DENIED' ? t('supporter.push.denied') : failText(r);
+        return P.state();
+      })
+      .then(function (s) {
+        view.push = s;
+        draw();
+      });
   }
   function draw() {
     var d = dialog();
@@ -251,6 +291,12 @@
     view = { mode: 'teams', clubs: null, joined: joined || '', message: '', confirmLeave: null };
     openDialog();
     reloadTeams();
+    if (window.VolleyPush)
+      window.VolleyPush.state().then(function (s) {
+        if (view.mode !== 'teams') return;
+        view.push = s;
+        draw();
+      });
   }
   function reloadTeams() {
     return lib()
@@ -345,6 +391,7 @@
     if (el.hasAttribute('data-sup-up')) auth('signUp');
     else if (el.hasAttribute('data-sup-in')) auth('signIn');
     else if (el.hasAttribute('data-sup-close')) closeDialog();
+    else if (el.hasAttribute('data-sup-push')) togglePush();
     else if (el.hasAttribute('data-sup-live')) {
       closeDialog();
       var box = document.getElementById('libraryLiveTeams');

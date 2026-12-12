@@ -1,6 +1,6 @@
 /* Volley Live Capture v1.28.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-live-capture-v1.28.0-b362';
+var CACHE = 'volley-live-capture-v1.28.0-b363';
 var ASSETS = [
   './',
   'index.html',
@@ -69,6 +69,8 @@ var ASSETS = [
   'js/sync-capture.js',
   'js/sync-capture-ui.js',
   'js/sync-share.js',
+  'js/push-config.js',
+  'js/push.js',
   'js/supporter.js',
   'css/sync-account.css',
   'settings.js',
@@ -194,6 +196,32 @@ self.addEventListener('activate', function (e) {
         return self.clients.claim();
       })
   );
+});
+// Start-of-match notification (slice D2): the server sends the names of the teams only, a tap opens the match.
+self.addEventListener('push', function (e) {
+  var d;
+  try {
+    d = e.data ? e.data.json() : {};
+  } catch (err) {
+    d = {};
+  }
+  e.waitUntil(
+    self.registration.showNotification(d.title || 'Match commencé', {
+      body: d.body || '',
+      icon: 'icons/icon-192.png',
+      tag: d.matchId || 'match-start',
+      data: { matchId: d.matchId || '' },
+    })
+  );
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var id = e.notification.data && e.notification.data.matchId,
+    url = new URL(
+      id && /^[0-9a-f-]{36}$/.test(id) ? 'spectator.html#supporter=' + id : 'index.html',
+      self.registration.scope
+    ).href;
+  e.waitUntil(self.clients.openWindow(url));
 });
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
