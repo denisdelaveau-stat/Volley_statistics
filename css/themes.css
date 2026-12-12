@@ -1079,16 +1079,26 @@ html[data-theme='carbon'] #homeScreen .home-brand h1 span {
    cards on the floor and the floor colour below the picture; in landscape its full height on the left. */
 html:is([data-theme], :not([data-theme])) #homeScreen {
   background:
-    url('../images/home/home-scene.jpg') center top / 100% auto no-repeat,
+    url('../images/home/home-scene.jpg') 58% top / cover no-repeat,
     #032653 !important;
 }
 /* Portrait: the brand centred just above the net, whose top band is at 57.7 % of the picture width below the top of
    the picture (centred vertically: (100vh - 150vw) / 2 from the top of the screen). */
 @media (max-aspect-ratio: 1/1) {
+  /* Portrait: the picture fills the whole page (not resized, only cropped at the sides); the brand sits above the cards,
+     which are all visible at the bottom, over the court. */
+  #homeScreen {
+    min-height: 100%;
+  }
+  #homeScreen .home-spacer {
+    height: auto;
+    flex: 1 1 0;
+    min-height: 18vh;
+  }
   #homeScreen .home-brand {
-    margin-top: calc(94vw - max(18px, env(safe-area-inset-top)) - 50px) !important;
-    text-shadow: 0 2px 14px rgba(2, 12, 34, 0.95), 0 0 30px rgba(2, 12, 34, 0.8);
+    margin-top: 0 !important;
     text-align: center !important;
+    text-shadow: 0 2px 14px rgba(2, 12, 34, 0.95), 0 0 30px rgba(2, 12, 34, 0.8);
   }
 }
 /* Landscape (iPad): the whole picture on the left at full height, the brand and the cards on the right. */
@@ -1097,7 +1107,7 @@ html:is([data-theme], :not([data-theme])) #homeScreen {
     justify-content: center !important;
     padding-left: calc(66.67vh + 24px) !important;
     background:
-      url('../images/home/home-scene-land.jpg') left center / auto 100% no-repeat,
+      url('../images/home/home-scene.jpg') left center / auto 100% no-repeat,
       #032653 !important;
   }
   #homeScreen .home-spacer {

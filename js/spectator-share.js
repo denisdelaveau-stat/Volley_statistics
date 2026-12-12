@@ -222,7 +222,7 @@
     el.id = 'clubScreen';
     el.className = 'club-screen';
     el.innerHTML =
-      '<header class="club-head"><b>VOLLEY<span>LIVE</span> · ' +
+      '<header class="club-head"><b>VOLLEY<span>FORESIGHT</span> · ' +
       esc(t('spectator.club.title')) +
       '</b><span id="clubState" class="share-state"></span></header><div id="clubBanner"></div>' +
       '<ul id="clubMatches" class="club-matches"></ul><p id="clubEmpty" class="club-empty" hidden>' +
