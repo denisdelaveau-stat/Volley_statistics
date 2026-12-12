@@ -362,7 +362,7 @@ h2 {
   padding: max(22px, env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));
   text-align: center;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-  background: var(--ix-bg, #071a34) url('../images/home/home-night.jpg') center top/cover no-repeat;
+  background: var(--ix-bg, #071a34) url('../images/home/home-scene.jpg') center top/cover no-repeat;
   overflow: auto;
 }
 #homeScreen::before {

@@ -188,7 +188,7 @@ html[data-theme='intense'] {
 /* ------------------------------------------------------------------ Home */
 html[data-theme] #homeScreen {
   background:
-    url('../images/home/home-night.jpg') center top / cover no-repeat,
+    url('../images/home/home-scene.jpg') center top / cover no-repeat,
     var(--th-bg) !important;
   color: var(--th-text);
 }
@@ -1079,14 +1079,15 @@ html[data-theme='carbon'] #homeScreen .home-brand h1 span {
    cards on the floor and the floor colour below the picture; in landscape its full height on the left. */
 html:is([data-theme], :not([data-theme])) #homeScreen {
   background:
-    url('../images/home/home-night.jpg') center center / 100% auto no-repeat,
+    url('../images/home/home-scene.jpg') center top / 100% auto no-repeat,
     #032653 !important;
 }
 /* Portrait: the brand centred just above the net, whose top band is at 57.7 % of the picture width below the top of
    the picture (centred vertically: (100vh - 150vw) / 2 from the top of the screen). */
 @media (max-aspect-ratio: 1/1) {
   #homeScreen .home-brand {
-    margin-top: calc((100vh - 150vw) / 2 + 57.7vw - max(18px, env(safe-area-inset-top)) - 50px) !important;
+    margin-top: calc(94vw - max(18px, env(safe-area-inset-top)) - 50px) !important;
+    text-shadow: 0 2px 14px rgba(2, 12, 34, 0.95), 0 0 30px rgba(2, 12, 34, 0.8);
     text-align: center !important;
   }
 }
@@ -1096,7 +1097,7 @@ html:is([data-theme], :not([data-theme])) #homeScreen {
     justify-content: center !important;
     padding-left: calc(66.67vh + 24px) !important;
     background:
-      url('../images/home/home-night.jpg') left center / auto 100% no-repeat,
+      url('../images/home/home-scene-land.jpg') left center / auto 100% no-repeat,
       #032653 !important;
   }
   #homeScreen .home-spacer {

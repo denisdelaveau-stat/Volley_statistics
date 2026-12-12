@@ -1482,8 +1482,10 @@
 #matchLibraryScreen .match-library {
   min-height: 0;
   height: 100%;
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  /* Flex column, not a fixed grid: the server tools and the live-teams strip are extra children, and a grid with five
+     fixed rows pushed the list into the last auto row, leaving a large empty gap above the matches. */
+  display: flex;
+  flex-direction: column;
   gap: 0;
   padding: 0;
   border: 0;
@@ -1491,6 +1493,13 @@
   background: transparent;
   box-shadow: none;
   color: var(--library-text);
+}
+#matchLibraryScreen .match-library > * {
+  flex: 0 0 auto;
+}
+#matchLibraryScreen .match-library > .library-scroll {
+  flex: 1 1 0;
+  min-height: 0;
 }
 #matchLibraryScreen .library-heading {
   display: grid;
