@@ -5,7 +5,7 @@
 | Spec ID | `DOM-LINEUP` |
 | Status | Current |
 | Version | 1.0 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Foresight v1.28.0 |
 | Last review | 2026-11-27 |
 | Source of truth | `js/shared-domain.js` (`VolleyDomain.lineup`), `statistics/adapter.js` (`lineupForSetV1`) |
 | Related specs | UI-WIZARD (set 1 line-up), UI-SETLINEUP (line-up of later sets), DOM-ROTATION, DOM-LIBERO, DOM-SUBS, SYS-DATA |

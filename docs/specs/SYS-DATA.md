@@ -5,14 +5,14 @@
 | Spec ID | `SYS-DATA` |
 | Status | Current |
 | Version | 1.14 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Foresight v1.28.0 |
 | Last review | 2026-12-09 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
 | Related specs | SYS-ARCH, SYS-JSON (exported and imported documents), DOM-MATCH, DOM-LINEUP, DOM-SUBS, DOM-LIBERO, UI-* |
 
 ## 1. Purpose
 
-Specifies everything VolleyLive keeps in the browser: the storage keys, who writes and reads them, and the format of
+Specifies everything Volley Foresight keeps in the browser: the storage keys, who writes and reads them, and the format of
 the active match (Capture v1). Nothing is sent to a server.
 
 ## 2. Scope

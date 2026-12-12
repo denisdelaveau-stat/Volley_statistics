@@ -5,7 +5,7 @@
 | Spec ID | `UI-SETLINEUP` |
 | Status | Current |
 | Version | 1.0 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Foresight v1.28.0 |
 | Last review | 2026-11-27 |
 | Source of truth | `js/index-set-lineup.js` (`window.VolleySetLineup`), `runtime-input.css` (`.set-lineup-*`), `js/index-capture-tools.js` (« DÉMARRER LE SET N ») |
 | Related specs | DOM-LINEUP, DOM-LIBERO, UI-CAPTURE (end of set), UI-WIZARD (set 1 line-up) |

@@ -5,7 +5,7 @@
 | Spec ID | `UI-COACH-ROSTER` |
 | Status | Current |
 | Version | 2.9 |
-| Applies to | VolleyLive v1.28.0 (builds 310 to 313) |
+| Applies to | Volley Foresight v1.28.0 (builds 310 to 313) |
 | Last review | 2026-12-11 |
 | Source of truth | `js/coach-roster.js` (page, selection, launches), `js/coach-roster-model.js` (entries, momentum), `css/coach-roster.css`, `js/coach-nav.js` (tab), `js/coach-home.js` (card), `coach.js` (dispatch, state reset) |
 | Related specs | UI-COACH (shell, tabs), UI-COACH-HOME (card), UI-PLAYER-CARD (player model, sheet), DOM-STATS (trends) and UI-COACH-DUEL (destination of the launch) |

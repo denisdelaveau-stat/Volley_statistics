@@ -5,7 +5,7 @@
 | Spec ID | `DOM-THRESHOLDS` |
 | Status | Current |
 | Version | 1.6 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Foresight v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | `coach-live-config.js` (`performanceThresholds`), `js/coach-live.js` (`performance`, `receptionGrade`, `setsPlayed`, `gradeValue`, `sampleOf`) |
 | Related specs | DOM-STATS (indicators), UI-COACH-LIVE (PLAYER FOCUS display), DOM-LIBERO, DOM-ROTATION (players on court) |
@@ -14,7 +14,7 @@
 
 Defines the colour (green, orange, red, grey) given to a player's attack, block, reception and defence indicators
 for the coach, according to the skill **and the player's position**. The default preset is « NAIA MEN — DEFAULT »:
-VolleyLive coaching benchmarks for NAIA men's volleyball, not official NAIA classifications. The coach sees at once
+Volley Foresight coaching benchmarks for NAIA men's volleyball, not official NAIA classifications. The coach sees at once
 whether a player meets the benchmark of his position.
 
 ## 2. Scope
@@ -63,7 +63,7 @@ whether a player meets the benchmark of his position.
 | `DOM-THRESHOLDS-10` | Attack, reception, defence, serve: 0–4 actions grey (« données insuffisantes »), 5–9 coloured with « échantillon faible », 10 or more standard. Block: 0–1 set grey, 2 sets coloured with « échantillon faible », 3 or more standard. | Live sample rule |
 | `DOM-THRESHOLDS-11` | A skill not evaluated for the position shows « N/A » in grey, never red; raw counts stay visible. The absence of a positive action never counts as a negative one. | Coaching rule |
 | `DOM-THRESHOLDS-12` | Thresholds are configurable in `coach-live-config.js` `performanceThresholds` (preset name, sample limits, one rule per skill and position); a rule is `[green from, orange from]` or `null` for not applicable. | Configurable preset |
-| `DOM-THRESHOLDS-13` | The secondary block efficiency (✓ − ✕) / total, shown as the curve of the block panel, is green from 20 %, orange from 10 %, red below, grey below 5 block actions. | VolleyLive coaching benchmark |
+| `DOM-THRESHOLDS-13` | The secondary block efficiency (✓ − ✕) / total, shown as the curve of the block panel, is green from 20 %, orange from 10 %, red below, grey below 5 block actions. | Volley Foresight coaching benchmark |
 
 ## 5. States, errors and edge cases
 

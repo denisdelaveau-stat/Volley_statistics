@@ -5,7 +5,7 @@
 | Spec ID | `UI-COACH-TEAM-SHEET` |
 | Status | Current |
 | Version | 1.0 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Foresight v1.28.0 |
 | Last review | 2026-12-10 |
 | Source of truth | `js/coach-team.js` (page), `js/shared-player-model.js` (`VolleyPlayer.group`), `css/coach-team.css`, `js/coach-roster.js` (button), `coach.js` (dispatch, state reset) |
 | Related specs | UI-COACH-ROSTER (way in), UI-PLAYER-CARD (figures and drawings of the sheet), DOM-THRESHOLDS (limits), UI-COACH (shell) |

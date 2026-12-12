@@ -5,14 +5,14 @@
 | Spec ID | `SYS-QA` |
 | Status | Current |
 | Version | 1.7 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Foresight v1.28.0 |
 | Last review | 2026-12-10 |
 | Source of truth | `.github/workflows/tests.yml`, `tests/run_gate.sh`, `tests/conftest.py`, `tests/support/`, `tests/unit/`, `package.json`, `eslint.config.js`, `.prettierrc.json`, `tools/ci_annotate_failures.py`, `tools/generate_manifest.py` |
 | Related specs | SYS-ARCH, SYS-I18N (test language), every spec (section 9) |
 
 ## 1. Purpose
 
-Defines how VolleyLive is verified before a change is accepted: the kinds of tests, how they are organised, what the
+Defines how Volley Foresight is verified before a change is accepted: the kinds of tests, how they are organised, what the
 continuous integration runs, and what "done" means for a change.
 
 ## 2. Scope

@@ -5,7 +5,7 @@
 | Spec ID | `UI-COACH-INSIGHTS` |
 | Status | Current |
 | Version | 2.8 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Foresight v1.28.0 |
 | Last review | 2026-12-10 |
 | Source of truth | `js/coach-insights-model.js` (`window.VolleyCoachInsights`: rule engine, detectors, thresholds, « since » windows), `js/coach-insights.js` (data mapping, « Alertes » page), `css/coach-insights.css`, `js/coach-home.js` (« Alertes » card), `coach.js` (« Ouvrir la vue ») |
 | Related specs | UI-COACH-HOME, UI-COACH-SET-SUMMARY (timeouts, rally model), UI-COACH-ROTATIONS, DOM-SUBS, DOM-STATS |

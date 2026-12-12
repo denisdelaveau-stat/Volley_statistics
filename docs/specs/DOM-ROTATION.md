@@ -5,7 +5,7 @@
 | Spec ID | `DOM-ROTATION` |
 | Status | Current |
 | Version | 1.0 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Foresight v1.28.0 |
 | Last review | 2026-11-27 |
 | Source of truth | `js/index-rotation.js` (`window.VolleyRotation`), `js/shared-domain.js` (`court`), `statistics/adapter.js` (Spectator matrix) |
 | Related specs | DOM-LINEUP (start of each set), DOM-LIBERO (libero on court), DOM-SUBS (substitutions), DOM-MATCH (first serve) |

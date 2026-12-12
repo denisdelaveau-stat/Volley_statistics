@@ -5,7 +5,7 @@
 | Spec ID | `UI-SPECTATOR-SCORE` |
 | Status | Current |
 | Version | 1.0 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Foresight v1.28.0 |
 | Last review | 2026-11-28 |
 | Source of truth | `js/spectator-live-score.js` (`statusLabel`, `renderScoreboard`, `computeMomentum`, `momentumView`, `renderMomentum`), `spectator-live-config.js`, `spectator.html` (`[data-panel="live-score"]`), `spectator.css` |
 | Related specs | UI-SPECTATOR (shell), DOM-STATS-18 (momentum), DOM-MATCH (sets), SYS-DESIGN |

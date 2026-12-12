@@ -5,7 +5,7 @@
 | Spec ID | `UI-TEAMS` |
 | Status | Current |
 | Version | 1.0 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Foresight v1.28.0 |
 | Last review | 2026-11-28 |
 | Source of truth | `team-management.js` (`window.VolleyTeams`), `team-management.css`, `index.html` (`#teamsScreen`) |
 | Related specs | UI-WIZARD (uses the teams), UI-HOME (entry), SYS-DATA 6.6 (team library), DOM-LIBERO-01 (libero position) |

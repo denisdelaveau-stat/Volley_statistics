@@ -5,14 +5,14 @@
 | Spec ID | `SYS-SEC` |
 | Status | Current |
 | Version | 1.1 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Foresight v1.28.0 |
 | Last review | 2026-11-27 |
 | Source of truth | `js/shared-dom.js` (`VolleyDom.esc`), `statistics/adapter.js` (`validate`), `match-hub.js` (import, `safeName`), `js/index-navigation-new-match.js` (`fileName`), `js/shared-domain.js` (`readStored`) |
 | Related specs | SYS-JSON (validation rules), SYS-DATA, SYS-I18N-09, UI-LIBRARY (import), UI-TEAMS (CSV import) |
 
 ## 1. Purpose
 
-Defines how VolleyLive protects the user and the data: text from files or from other users never runs as code, an
+Defines how Volley Foresight protects the user and the data: text from files or from other users never runs as code, an
 imported document is checked before use, and a damaged or unexpected value never corrupts the active match.
 
 ## 2. Scope

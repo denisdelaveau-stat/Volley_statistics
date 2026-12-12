@@ -4,8 +4,8 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.12 |
-| Applies to | VolleyLive v1.28.0 |
+| Version | 1.13 |
+| Applies to | Volley Foresight v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
 | Related specs | UI-HUB, UI-TEAMS, UI-LIBRARY, UI-COACH, UI-SPECTATOR, UI-REPORTS, UI-CAPTURE (gamepad, orientation), SYS-I18N (language), SYS-DESIGN-09 (themes), SYS-PWA (install hint), DOM-MATCH-05 (format) |
@@ -31,7 +31,7 @@ it, the navigation between screens, and Settings.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-HOME-01` | Home shows, over the official gym artwork shown whole and untouched in every theme (`images/home/home-night.jpg`; portrait: full width, centred vertically between two blue bands of the roof colour, the brand centred just above the net, the cards at the bottom; landscape: full height on the left, the brand and the cards on the right; the brand stays light, only the cards follow the theme), the brand « VolleyLive Insight », (the cards shown depend on the role, `-17`) a compact write card « ACCÈS EN ÉCRITURE · PRÉPARATION & SAISIE », a compact read card « LECTURE SEULE · ANALYSE & CONSULTATION », the « RÉGLAGES » card — without tagline or explanation lines under the titles — and the build label « `<branch>` · build `<n>` », stamped at each commit by `tools/stamp_build.py` (`n` = commits of the branch, merged commits included). | Product |
+| `UI-HOME-01` | Home shows, over the official artwork shown in every theme (a coach in front of a holographic Coach View in a gym during a match; `images/home/home-scene.jpg` in portrait, `images/home/home-scene-land.jpg` in landscape; portrait: full width from the top of the screen, fading into the roof colour at the bottom, the brand centred below the coach, the cards underneath; landscape: full height on the left, the brand and the cards on the right; the brand stays light with a dark halo for legibility, only the cards follow the theme), the brand « Volley Foresight », (the cards shown depend on the role, `-17`) a compact write card « ACCÈS EN ÉCRITURE · PRÉPARATION & SAISIE », a compact read card « LECTURE SEULE · ANALYSE & CONSULTATION », the « RÉGLAGES » card — without tagline or explanation lines under the titles — and the build label « `<branch>` · build `<n>` », stamped at each commit by `tools/stamp_build.py` (`n` = commits of the branch, merged commits included). | Product |
 | `UI-HOME-02` | PRÉPARATION & SAISIE offers, in this order, « SAISIE DE MATCH » (UI-HUB) and « GESTION DES ÉQUIPES » (UI-TEAMS), and reminds that score, service, rotation and events can only be changed in Match Capture. | SYS-ARCH-07 |
 | `UI-HOME-03` | ANALYSE & CONSULTATION offers, in this order, « BIBLIOTHÈQUE DE MATCHS », « VUE COACH », « VUE SPECTATEUR » and « RAPPORTS DE MATCH », and reminds that nothing can be changed from these views. Coach View, Spectator View and reports are always reached through a match chosen in the Match Library, which then offers only the action of the card chosen (UI-LIBRARY-18). | SYS-ARCH-07 |
 | `UI-HOME-04` | In the Nuit theme, write navigation is cyan and read navigation violet; in Carbone, Clair and Intense, the write card carries the theme accent and the read card stays neutral (SYS-DESIGN-09). Red, green and yellow are not used for navigation. | SYS-DESIGN |
@@ -123,3 +123,4 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.10 | 2026-12-11 | Settings: card « Compte » (`-19`); home: status pill of the account and of the synchronization (`-20`). |
 | 1.11 | 2026-12-12 | Unconfigured card: entry of the server address and the public key on the device (`-19`). |
 | 1.12 | 2026-12-12 | Reference to the dot and banner of the capture screen (`-20`, `UI-CAPTURE-24`). |
+| 1.13 | 2026-12-12 | Home artwork replaced by the coach scene (portrait and landscape files); product renamed « Volley Foresight » (`-01`). |

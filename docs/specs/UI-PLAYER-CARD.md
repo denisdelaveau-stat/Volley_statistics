@@ -5,14 +5,14 @@
 | Spec ID | `UI-PLAYER-CARD` |
 | Status | Current |
 | Version | 1.32 |
-| Applies to | VolleyLive v1.28.0, build 246 and later |
+| Applies to | Volley Foresight v1.28.0, build 246 and later |
 | Last review | 2026-12-11 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer`: model, catalogue, tiers), `js/shared-player-ui.js` (`VolleyPlayerUI`: role vocabulary, chip, card, counter strip, indicator tile, table, attack panels), `js/shared-score-gap.js` (`VolleyScoreGap`), `css/player-card.css` (role palette, blocks), `js/coach-sheet.js`, `js/coach-sheet-tabs.js` and `css/coach-sheet.css` (the player sheet), `settings.js` (tiers setting). Baseline measured on v1.28.0 build 226 (inventory `docs/VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). |
 | Related specs | UI-COACH-LIVE, UI-COACH-ROSTER, UI-COACH-MATRIX, UI-COACH-SET-SUMMARY, UI-COACH-OPP, UI-COACH-HOME, UI-HOME, SYS-DATA, UI-CAPTURE, UI-SUBS, UI-SETLINEUP, UI-TEAMS, UI-REPORTS-GENERATION, UI-SPECTATOR-RANKING, UI-SPECTATOR-TIMELINE, DOM-STATS, DOM-THRESHOLDS, SYS-ARCH, SYS-DESIGN, SYS-I18N, SYS-PWA, SYS-QA; drafts UI-COACH-DUEL-NEXT, UI-SPECTATOR-FOLLOW |
 
 ## 1. Purpose
 
-VolleyLive shows a player in 27 places (Coach View 12, capture 8, Teams 1, reports 4, Spectator View 2). Each place was built
+Volley Foresight shows a player in 27 places (Coach View 12, capture 8, Teams 1, reports 4, Spectator View 2). Each place was built
 with its own markup, its own CSS class and, for statistics, its own calculation. The result is eight role-chip classes, four
 parallel calculations of the same figures, four rankings, and only two ways to reach a player's detail (and one of them opens
 the wrong player for a substitute).

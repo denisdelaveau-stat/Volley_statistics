@@ -5,7 +5,7 @@
 | Spec ID | `DOM-SUBS` |
 | Status | Current |
 | Version | 1.0 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Foresight v1.28.0 |
 | Last review | 2026-11-27 |
 | Source of truth | `js/index-substitution-rules.js` (`window.VolleySubstitutions`) |
 | Related specs | UI-SUBS (sheet), DOM-LINEUP (starters of a set), DOM-LIBERO (libero changes), DOM-ROTATION (court after a substitution), UI-REPORTS |

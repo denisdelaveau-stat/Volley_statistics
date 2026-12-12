@@ -5,7 +5,7 @@
 | Spec ID | `UI-CAPTURE` |
 | Status | Current |
 | Version | 1.15 |
-| Applies to | VolleyLive v1.28.0+ |
+| Applies to | Volley Foresight v1.28.0+ |
 | Last review | 2026-12-11 |
 | Source of truth | `runtime-input.js`, `runtime-input.css`, `js/voice-capture.js` (SPEECH), `js/index-capture-tools.js`, `js/index-capture-engine.js`, `index.html` (`#capturePanel`), `css/index-*.css` |
 | Related specs | UI-CAPTURE-VOICE (SPEECH), DOM-MATCH, DOM-ROTATION, DOM-LIBERO, UI-SUBS, UI-SETLINEUP, UI-HUB (entry), SYS-DATA (events), SYS-I18N |

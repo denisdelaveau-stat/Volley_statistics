@@ -5,7 +5,7 @@
 | Spec ID | `UI-COACH-MATRIX` |
 | Status | Current |
 | Version | 1.3 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Foresight v1.28.0 |
 | Last review | 2026-12-08 |
 | Source of truth | `js/coach-matrix.js` (`renderMatrix`, `matrixModel`), `css/coach-matrix.css`, `coach.js` (controls), `js/coach-nav.js` (tab), `js/coach-home.js` (card) |
 | Related specs | UI-COACH (shell, tabs), UI-COACH-HOME (card), UI-COACH-LIVE (on-court rule, outcome of an action), UI-SPECTATOR (GRAPH order and visible rallies), SYS-DESIGN |

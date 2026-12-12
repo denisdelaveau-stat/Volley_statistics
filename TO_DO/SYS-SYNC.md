@@ -5,7 +5,7 @@
 | Spec ID | `SYS-SYNC` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
 | Version | 2.1 |
-| Applies to | Target architecture after VolleyLive v1.28.0; reference document schema `volley-live` 2.1.0 |
+| Applies to | Target architecture after Volley Foresight v1.28.0; reference document schema `volley-live` 2.1.0 |
 | Last review | 2026-12-11 |
 | Source of truth | None yet. The application as built is described by SYS-ARCH, SYS-DATA and SYS-JSON. |
 | Related specs | Current: SYS-ARCH, SYS-DATA, SYS-JSON, SYS-SEC, SYS-PWA, SYS-QA, DOM-MATCH, DOM-LINEUP, DOM-ROTATION, DOM-LIBERO, DOM-SUBS, DOM-STATS, UI-CAPTURE, UI-HUB, UI-LIBRARY, UI-REPORTS, UI-COACH, UI-SPECTATOR. Drafts: SYS-SERVER (server side), SYS-SHARE (accounts, sharing), SYS-SUMMARY (summary format), SYS-PROVIDER (DataVolley / Hudl, after the MVP), UI-REPORTS-SEASON, UI-REPORTS-GENERATION-NEXT |
@@ -30,7 +30,7 @@ section numbers of the working spec are kept, cited as §S*n*; a citation of a m
 
 ## 1. Purpose
 
-This specification defines the components, data contracts, and mechanisms required to implement the VolleyLive environment:
+This specification defines the components, data contracts, and mechanisms required to implement the Volley Foresight environment:
 
 1. data producers;
 2. local storage and offline operation;
@@ -56,7 +56,7 @@ It is the reference contract between the capture, the server (`SYS-SERVER`), the
 - Recalculate statistics from source data instead of manually correcting aggregates.
 - Support multiple simultaneous consumers without direct synchronization between consumers.
 - Support correction and voiding without deleting the audit trail.
-- Remain compatible with VolleyLive portable format 2.1.0 and DataVolley/Hudl DVW imports.
+- Remain compatible with Volley Foresight portable format 2.1.0 and DataVolley/Hudl DVW imports.
 - Convert provider live feeds into the canonical model before any consumption.
 - Feed Coach View and Spectator View in real time without coupling them to a provider format.
 - Separate raw source data, current state, and derived analytics.
@@ -326,7 +326,7 @@ Origin-specific requirements:
 
 | Origin | Additional mandatory fields |
 |---|---|
-| VolleyLive client | `clientId`, `deviceId`, `clientSequence`, `baseRevision` |
+| Volley Foresight client | `clientId`, `deviceId`, `clientSequence`, `baseRevision` |
 | DVW import | `source.importId`, source line or source identifier, `source.mappingProfile` |
 | Live provider | `source.provider`, `source.feedId`, `source.externalMatchId`, `source.inboxSequence`, `source.mappingProfile` |
 | Server/system correction | `causationId` plus system/user actor identity |
@@ -448,7 +448,7 @@ flowchart LR
         LS[Local Snapshot]
     end
 
-    subgraph S[VolleyLive Data Server]
+    subgraph S[Volley Foresight Data Server]
         API[Ingestion API]
         PI[Provider Inbox]
         PC[Provider Conversion Worker]
@@ -525,19 +525,19 @@ Derived data MUST NOT become the only data from which the match can be reconstru
 
 | Mode | Target users | Authoritative input | External dependency |
 |---|---|---|---|
-| **VolleyLive manual capture** | Clubs without video/data tools | VolleyLive tablet/gamepad | None; local-first operation |
+| **Volley Foresight manual capture** | Clubs without video/data tools | Volley Foresight tablet/gamepad | None; local-first operation |
 | **Live provider data** | Equipped clubs and providers | Provider feed linked to the match | API/stream/DVW according to contract |
 
 Both paths converge before projection:
 
 ```mermaid
 flowchart LR
-    M[VolleyLive manual capture<br/>FOCUS · POKER · GAMEPAD · SPEECH]
+    M[Volley Foresight manual capture<br/>FOCUS · POKER · GAMEPAD · SPEECH]
     P[Live data provider<br/>DataVolley · Hudl VolleyMetrics]
     LM[Local Match Engine<br/>Outbox]
     CV[Server-side provider conversion]
     E[Match Event Engine]
-    C[VolleyLive canonical model<br/>Event Store + projections]
+    C[Volley Foresight canonical model<br/>Event Store + projections]
     CO[Coach View]
     SP[Spectator View]
     RP[Reports]
@@ -582,7 +582,7 @@ The modes, the authors offered and the double-tap guard are specified by UI-CAPT
 The gamepad is a command adapter, not a domain engine.
 
 ```text
-Physical signal → versioned mapping profile → VolleyLive command → validation → canonical event
+Physical signal → versioned mapping profile → Volley Foresight command → validation → canonical event
 ```
 
 Requirements: a second press of the same button within 40 ms is ignored (UI-CAPTURE-21 (gamepad, as built), which governs the mapping, timings and haptics); no release event after a handled press; ambiguous mappings disabled; visual feedback; the same idempotency as touch input; touch continuation of a gamepad-started selection.
@@ -657,7 +657,7 @@ waits for the network.
 | Return of the network | The outbox is sent in `clientSequence` order (§S12.3), with retries and idempotency (§S12.4): no event is duplicated or lost, and the user has nothing to do. Conflicts follow §S12.6. |
 | Duration | No limit: pending events never expire (§S12.4). Before the storage quota is reached, the client warns the user; it never drops an event to free space (decision 10). |
 
-### S7 VolleyLive Data Server and S8 Statistics engine
+### S7 Volley Foresight Data Server and S8 Statistics engine
 
 Moved to `SYS-SERVER` §S7.1 to §S7.4 and §S8; the provider subsystem (§S7.5) to `SYS-PROVIDER`. On the managed backend the server is the database and its functions (`SYS-SERVER` §6.2).
 
@@ -978,7 +978,7 @@ data freshness and sync states in text, never colour alone (§S11, §S12).
 
 Unit tests cover enumeration normalization, scoring/set completion, rotation/service, side-out/break-point classification, statistics/division by zero, event apply/replay, correction/void, deduplication, backoff, schema migration, DVW profile mappings, rally/score/lineup reconstruction, raw/semantic hashes, deterministic IDs, acquisition-authority transitions, provider granularities, and absence of false zeroes.
 
-Contract tests cover every event JSON Schema, client/server compatibility, ACK/errors, realtime messages, Match Summary, VolleyLive 2.1.0 import/export, `DvwImportJob`/manifest/quality report, `ProviderConnector`/`ProviderEnvelope`/checkpoints/feed states, and contracted provider fixtures per enabled transport.
+Contract tests cover every event JSON Schema, client/server compatibility, ACK/errors, realtime messages, Match Summary, Volley Foresight 2.1.0 import/export, `DvwImportJob`/manifest/quality report, `ProviderConnector`/`ProviderEnvelope`/checkpoints/feed states, and contracted provider fixtures per enabled transport.
 
 #### S19.2 Integration and convergence tests
 
@@ -1002,7 +1002,7 @@ Regression uses legally obtained anonymized real exports and validates import, m
 
 ### S25 Definition of Done
 
-A VolleyLive data feature is complete only when:
+A Volley Foresight data feature is complete only when:
 
 1. Its event or read model is documented.
 2. Its schema is versioned.

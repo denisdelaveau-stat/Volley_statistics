@@ -5,7 +5,7 @@
 | Spec ID | `UI-TEST-MODE` |
 | Status | Current |
 | Version | 1.3 |
-| Applies to | VolleyLive v1.28.0 and later (branch `test_mode`) |
+| Applies to | Volley Foresight v1.28.0 and later (branch `test_mode`) |
 | Last review | 2026-12-10 |
 | Source of truth | `js/shared-testmode.js` (`window.VolleyTestMode`, the bar, the position), `css/test-mode.css`; the blocks marked « TEST MODE (removable) » of `js/coach-core.js`, `coach.js`, `spectator.js`, `index.html`, `spectator.html`, `sw.js` and the dictionaries `js/i18n/*.js` |
 | Related specs | [UI-HOME](UI-HOME.md) (roles), [UI-COACH](UI-COACH.md), [UI-COACH-INSIGHTS](UI-COACH-INSIGHTS.md) (alerts), [UI-COACH-SET-SUMMARY](UI-COACH-SET-SUMMARY.md) (timeouts), [UI-SPECTATOR](UI-SPECTATOR.md), [SYS-QA](SYS-QA.md) (the reference match, `SYS-QA-13`) |

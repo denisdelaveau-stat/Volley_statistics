@@ -5,14 +5,14 @@
 | Spec ID | `SYS-ARCH` |
 | Status | Current |
 | Version | 1.14 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Foresight v1.28.0 |
 | Last review | 2026-12-05 |
 | Source of truth | `index.html`, `spectator.html`, `js/`, `statistics/adapter.js`, `eslint.config.js` (global namespaces) |
 | Related specs | SYS-DATA (storage), SYS-JSON (match document), SYS-I18N, SYS-PWA, SYS-SEC, SYS-QA, every DOM-* and UI-* spec |
 
 ## 1. Purpose
 
-Describes how VolleyLive is built: the pages, the modules and their load order, the shared contracts between modules
+Describes how Volley Foresight is built: the pages, the modules and their load order, the shared contracts between modules
 and the rules every module follows. A developer reads this first.
 
 ## 2. Scope
