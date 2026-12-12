@@ -102,3 +102,95 @@
 .library-server-refresh[hidden] {
   display: none;
 }
+/* State of the synchronization in the capture screen (js/sync-capture-ui.js). */
+.sync-dot {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 13px;
+  height: 13px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid #0e2a48;
+  border-radius: 50%;
+  background: #35d07f;
+  cursor: pointer;
+}
+.sync-dot::after {
+  /* a touch target wider than the dot, without moving it */
+  content: '';
+  position: absolute;
+  inset: -16px;
+}
+.sync-dot[data-tone='warn'] {
+  background: #ffbf47;
+}
+.sync-dot[data-tone='bad'] {
+  background: #ff5468;
+}
+.sync-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-align: left;
+  cursor: pointer;
+}
+.sync-banner i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.sync-banner small {
+  margin-left: auto;
+  font-weight: 500;
+  opacity: 0.85;
+  text-align: right;
+}
+.sync-banner[data-tone='warn'] {
+  background: #4a3410;
+  color: #ffbf47;
+}
+.sync-banner[data-tone='bad'] {
+  background: #4a1620;
+  color: #ff6b7d;
+}
+.sync-bubble {
+  position: fixed;
+  left: 12px;
+  top: 56px;
+  z-index: 1200;
+  max-width: calc(100vw - 24px);
+  padding: 8px 12px;
+  border: 1px solid #36c5f0;
+  border-radius: 10px;
+  background: #0b1a2c;
+  color: #dbe7f5;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.sync-bubble {
+  pointer-events: none;
+}
+.sync-banner span {
+  min-width: 0;
+}
+@media (max-width: 520px) {
+  .sync-banner small {
+    display: none;
+  }
+}

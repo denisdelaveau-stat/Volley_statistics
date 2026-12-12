@@ -169,3 +169,28 @@ def test_a_completed_match_sends_match_ended_once(browser):
     assert types.count("MATCH_ENDED") == 1
     assert types.index("MATCH_UPDATED") < types.index("MATCH_ENDED")
     assert errors == []
+
+
+def test_the_capture_screen_shows_a_dot_and_a_banner_only_when_needed(browser):
+    page, errors, match = start_synchronized_match(browser)
+    dot = page.locator("#syncDot")
+    assert dot.count() == 1 and dot.get_attribute("data-tone") == "ok"
+    assert page.locator("#syncBanner").count() == 0
+    page.evaluate("window.__offline = true")
+    add_event(page, "e1")
+    page.wait_for_timeout(1500)
+    assert dot.get_attribute("data-tone") == "bad"
+    assert "HORS LIGNE" in page.locator("#syncBanner").inner_text()
+    dot.click(force=True)
+    assert "Synchronisation" in page.locator("#syncBubble").inner_text()
+    page.locator("#syncBanner").click()
+    assert page.locator("#syncBubble").count() == 0
+    assert errors == []
+
+
+def test_a_local_match_shows_no_synchronization_indicator(browser):
+    page, errors = open_wizard(browser, signed_in=False)
+    finish_wizard(page)
+    page.wait_for_timeout(400)
+    assert page.locator("#syncDot").count() == 0 and page.locator("#syncBanner").count() == 0
+    assert errors == []
