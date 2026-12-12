@@ -46,7 +46,7 @@ later one. Local mode (SYS-SHARE-31) keeps working unchanged in every slice.
   the other keys (decision 20) are not part of this slice.
 - Not done yet: download of a match as a file from the list of the server; the update of a match open on a second
   device while it is played (a copy is read when it is opened, a live update is slice A3); the rule for the copies kept on
-  a shared device after sign-out (open, `SYS-SHARE` O5).
+  a shared device after sign-out is decided and built (sign-out removes them, `SYS-SHARE` O5).
 - Exit (two devices, on `volleylive-test`): a match captured on device 1 appears on device 2; 2 min offline then
   reconnection, no loss, no duplicate; a second account sees none of it; the gate and the pgTAP tests are green.
 

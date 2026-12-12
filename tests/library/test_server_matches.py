@@ -96,6 +96,34 @@ def test_opening_a_server_match_downloads_a_copy_kept_on_the_device(browser):
     assert errors == []
 
 
+def test_signing_out_removes_the_server_copies_but_keeps_local_matches(browser):
+    local = [
+        {
+            "id": "local_1",
+            "sourceName": "Completed local match",
+            "sourceType": "finished",
+            "raw": {
+                "format": "volley-live-capture", "version": 1,
+                "match": {"id": "local_1", "status": "completed", "team": {"name": "Mine"}, "opponent": {"name": "Other"}},
+                "events": [], "chartData": [],
+            },
+        }
+    ]
+    page, errors = open_library(browser, local_history=local)
+    page.locator('[data-library-row][data-id="server_srv-1"]').click()
+    page.locator("#libraryOpenCoach").click()
+    page.wait_for_timeout(600)
+    page.evaluate("window.VolleyMatchHub.openLibrary('library', 'insights')")
+    page.wait_for_timeout(300)
+    assert page.evaluate("JSON.parse(localStorage.getItem('volleyMatchHub.history.v1')).length") == 2
+    page.evaluate("window.VolleyAccount.signOut()")
+    page.wait_for_timeout(400)
+    history = page.evaluate("JSON.parse(localStorage.getItem('volleyMatchHub.history.v1'))")
+    assert [row["id"] for row in history] == ["local_1"]
+    assert page.evaluate("localStorage.getItem('volleyLive.serverMatches.v1')") is None
+    assert errors == []
+
+
 def test_a_match_already_on_the_device_is_not_listed_twice(browser):
     local = [
         {

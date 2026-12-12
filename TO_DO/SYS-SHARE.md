@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SHARE` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.7 |
+| Version | 0.8 |
 | Applies to | Target, after VolleyLive v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | None yet. The application as built keeps every match on the device (SYS-DATA). |
@@ -219,6 +219,7 @@ To be written as automated tests when implemented (two browsers, network throttl
 | 0.5 | 2026-12-11 | Consolidation with SYS-SYNC (`SYS-CONSOLIDATION`): the canonical sequence is the server's (`serverSequence`; the producer's is `clientSequence`), the technical contract is owned by SYS-SYNC and the new SYS-SERVER (§6.1 reduced to what this spec requires), roles defined, hosting recorded (`volleylive-dev`), the phases P0 to P5 are the plan of SYS-SYNC §S20. Requirement ids unchanged. |
 | 0.6 | 2026-12-11 | Invitation link (`-37`), club link (`-38`), profile types (`-33` to `-35`), club creation right (`-36`), local mode (`-31`, `-32`), club roles (`ADMIN`, `COACH`, `SCORER`; a spectator has no account, §6.4, `-29`, `-30`, `-07` reworded), data protection (`-28`) and multi-club decisions (`SYS-CONSOLIDATION` §2): the club owns matches, teams and players; personal club for a lone user; several clubs per user; separate matches for two clubs; privacy review and minors (`-15` retired, `-26`); backups and quota (`-27`). New `-23` to `-27`. |
 | 0.7 | 2026-12-11 | A local match stays local for ever; its file can be imported as a new synchronized match (`-13`, `-31`). Open point O5 added (copies kept on a shared device). |
+| 0.8 | 2026-12-12 | O5 decided: sign-out removes the copies of the server from the device (`UI-LIBRARY-20`); local matches stay. |
 
 ### Open questions
 
@@ -226,7 +227,7 @@ To be written as automated tests when implemented (two browsers, network throttl
 - O2 — Data export: proposed, a user can export their own matches as schema 2.1 JSON at any time.
 - O3 — Deletion policy: definition of « inactive » or « orphaned » data for cleanup, and the notice period.
 - O4 — Link re-issue: can a new link be issued after one expires or is revoked? Assumed yes.
-- O5 — Shared device: the copies of server matches kept in the library of a device (`UI-LIBRARY-20`) stay after sign-out, so a second account on the same iPad would see them. To decide: remove them at sign-out, or mark each copy with its account and show only those of the signed-in account. The list of the server is already per account.
+- O5 — Shared device: decided 2026-12-12, closed. Sign-out removes the copies of server matches and the list of the account from the device (`UI-LIBRARY-20`); local matches stay; the matches come back as cloud lines after a new sign-in. Remaining detail: a synchronized match captured on the device is not removed (it may hold events not yet sent).
 
 ### Risks
 

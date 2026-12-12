@@ -1434,11 +1434,38 @@
       }).observe(library, { attributes: true });
     }
   }
+  // Sign-out on a shared device (rule O5): the copies downloaded from the server and the list of the account leave the
+  // device; matches captured here as local matches stay. They come back with a new sign-in (the cloud lines).
+  function forgetServerCopies() {
+    writeHistory(
+      readHistory().filter(function (row) {
+        return row.sourceType !== 'server';
+      })
+    );
+    try {
+      localStorage.removeItem(KSRV);
+    } catch (e) {
+      /* storage unavailable: nothing to remove */
+    }
+    state.selected = state.selected && state.selected.sourceType === 'server' ? null : state.selected;
+    render();
+  }
+  function watchSignOut() {
+    var A = window.VolleyAccount,
+      was = !!(A && A.signedIn && A.signedIn());
+    if (!A || !A.onChange) return;
+    A.onChange(function (st) {
+      var now = st.status === 'SIGNED_IN';
+      if (was && !now && st.status === 'SIGNED_OUT') forgetServerCopies();
+      was = now;
+    });
+  }
   function init() {
     var hub = $('matchHub');
     if (!hub) return;
     hub.setAttribute('aria-busy', 'true');
     bind();
+    watchSignOut();
     render();
     hub.setAttribute('aria-busy', 'false');
     window.VolleyMatchHub = {
