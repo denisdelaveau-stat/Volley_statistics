@@ -33,7 +33,7 @@ def test_full_report_pdf_and_player_page(browser):
     assert page.locator("#matchReportFull").is_enabled()
     with page.expect_download() as download:
         page.locator("#matchReportFull").click()
-    assert download.value.suggested_filename == "VolleyLive_Report_2015-01-25_Braslovce_vs_Nova_KBM_Branik.html"
+    assert download.value.suggested_filename == "VolleyForesight_Report_2015-01-25_Braslovce_vs_Nova_KBM_Branik.html"
     html = open(download.value.path(), encoding="utf-8").read()
     # Open the file alone: content without network, scope toggle, player link.
     report = browser.new_page(viewport={"width": 1180, "height": 820})
@@ -61,7 +61,7 @@ def test_full_report_pdf_and_player_page(browser):
     page.locator("#matchReportPlayer").select_option("15")
     with page.expect_download() as download:
         page.locator("#matchReportPlayerBtn").click()
-    assert download.value.suggested_filename == "VolleyLive_Player_2015-01-25_15_ANJA_HRIBERNIK_97.html"
+    assert download.value.suggested_filename == "VolleyForesight_Player_2015-01-25_15_ANJA_HRIBERNIK_97.html"
     player = open(download.value.path(), encoding="utf-8").read()
     assert 'id="player-15"' in player and 'id="player-9"' not in player and "MARKOVIČ" not in player.upper()
     assert errors == []

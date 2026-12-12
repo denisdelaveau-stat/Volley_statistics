@@ -164,7 +164,7 @@
       (C.view === 'live-court'
         ? '<div class="live-title-block"><h1>' + esc(t('coach.onCourtUpper')) + '</h1>' + statusLegend() + '</div>'
         : '') +
-      '<div class="live-insight-brand"><span class="live-logo">◉</span><b>VolleyLive <em>Insight</em></b></div><button type="button" class="live-mode-pill" data-coach-go="overview">' +
+      '<div class="live-insight-brand"><span class="live-logo">◉</span><b>Volley <em>Foresight</em></b></div><button type="button" class="live-mode-pill" data-coach-go="overview">' +
       esc(t('coach.live.coachViewUpper')) +
       (C.view === 'player-focus' ? ' &gt; ' + esc(t('coach.live.playerUpper')) : '') +
       '</button><div class="live-scoreboard"><span>HOME</span><strong class="' +

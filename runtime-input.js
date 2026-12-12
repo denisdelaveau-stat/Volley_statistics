@@ -815,7 +815,7 @@
     if (!head.querySelector('.runtime-brand'))
       head.insertAdjacentHTML(
         'afterbegin',
-        '<div class="runtime-brand"><span class="runtime-brand-ball">◉</span><span>VolleyLive</span></div>'
+        '<div class="runtime-brand"><span class="runtime-brand-ball">◉</span><span>Volley Foresight</span></div>'
       );
     if (!head.querySelector('.runtime-head-meta'))
       head.insertAdjacentHTML(

@@ -1,4 +1,4 @@
-# VolleyLive : base de données Supabase, structure et règles
+# Volley Foresight : base de données Supabase, structure et règles
 
 | | |
 |---|---|
@@ -6,9 +6,9 @@
 | Date | 2026-12-12 |
 | Projet Supabase | `volleylive-test` (PostgreSQL 17, Francfort) |
 | Source | `supabase/migrations/001` à `007` |
-| Version PDF | `docs/VolleyLive_Base_de_donnees.pdf` |
+| Version PDF | `docs/VolleyForesight_Base_de_donnees.pdf` |
 
-Ce document décrit la base de données Supabase (PostgreSQL) de VolleyLive : ses tables, ses règles d'accès, ses fonctions et les grands flux. Il est la référence de la structure ; il est écrit d'après les migrations `001` à `007` du dossier `supabase/migrations/`, qui font foi en cas de différence.
+Ce document décrit la base de données Supabase (PostgreSQL) de Volley Foresight : ses tables, ses règles d'accès, ses fonctions et les grands flux. Il est la référence de la structure ; il est écrit d'après les migrations `001` à `007` du dossier `supabase/migrations/`, qui font foi en cas de différence.
 
 ## 1. Vue d'ensemble
 

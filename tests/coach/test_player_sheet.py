@@ -524,7 +524,7 @@ def test_export_the_sheet_holds_this_player_only(browser):
     assert button.evaluate("e => e.getBoundingClientRect().height") >= 28
     button.click()
     out = page.evaluate("window.VolleyCoachParts.lastSheetExport")
-    assert out["name"].startswith("VolleyLive_Player_") and "_9_" in out["name"]
+    assert out["name"].startswith("VolleyForesight_Player_") and "_9_" in out["name"]
     names = page.evaluate("window.VolleyCoachParts.teamPlayers(window.VolleyCoachParts.C.data.match).map(p => [String(p.number), p.name])")
     for number, name in names:
         if number != "9" and name and len(name) > 3:

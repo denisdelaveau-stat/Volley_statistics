@@ -190,7 +190,7 @@ les notifications sans installation ; l'essai sur iPad (12.12 et 12.13) est facu
 | 12.9 | PC / spectateur | éteindre l'interrupteur, l'iPhone démarre un match d'une équipe cochée | aucune notification | |
 | 12.10 | PC / spectateur | refuser les notifications dans les réglages du site (cadenas), rouvrir « Mes équipes » | l'interrupteur est grisé avec « Notifications refusées » | |
 | 12.11 | PC / spectateur | fermer complètement le navigateur, l'iPhone démarre un match | pas de notification attendue si le navigateur est fermé : noter ce qui se passe | |
-| 12.12 | iPad / spectateur facultatif (Safari, appli non installée) | se connecter avec S, « Mes équipes » | l'interrupteur est grisé avec « ajoute d'abord VolleyLive à l'écran d'accueil » | |
+| 12.12 | iPad / spectateur facultatif (Safari, appli non installée) | se connecter avec S, « Mes équipes » | l'interrupteur est grisé avec « ajoute d'abord Volley Foresight à l'écran d'accueil » | |
 | 12.13 | iPad / spectateur facultatif | Partager, « Sur l'écran d'accueil », ouvrir depuis l'icône, activer l'interrupteur, puis l'iPhone démarre un match | notification reçue sur l'iPad (iOS 16.4 ou plus), un appui ouvre le match | |
 
 ## 13. Affichage
