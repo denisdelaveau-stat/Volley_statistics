@@ -85,11 +85,13 @@ later one. Local mode (SYS-SHARE-31) keeps working unchanged in every slice.
 
 ## 3b. Slice D: Supporters (proposed 2026-12-12)
 
-- **D1 Supporter accounts and followed teams** (`SYS-SHARE-40`, `-41`). A table of followed teams and a function that
-  lists the live matches of the followed teams, the club switch « followable » per team, a library section « Matchs en
-  direct de mes équipes ». Needs A3c first (publication filter) and the decision on minors (`SYS-SHARE-26`, O6).
+- **D1 Supporter accounts, club subscription and followed teams** (`SYS-SHARE-40`, `-41`). A subscription link per club
+  (like the club link), a table of subscriptions and of ticked teams, the switch « followable » per team for the club
+  admin, a function that lists the live matches of the ticked teams, a screen « Mes équipes » (list of the followable
+  teams of the subscribed clubs, ticks) and a library section « Matchs en direct de mes équipes ». Needs A3c first
+  (publication filter) and the decision on minors (`SYS-SHARE-26`, O6).
 - **D2 Start-of-match notification** (`SYS-SHARE-42`, O7). Web Push with the application installed on iPhone, a sender on
-  the server side triggered by `MATCH_STARTED`, opt-in per device and per team. The hardest part: do it last.
+  the server side triggered by `MATCH_STARTED`, opt-in per device, only for the ticked teams. The hardest part: do it last.
 
 ## 4. Slice C: Providers and season
 
