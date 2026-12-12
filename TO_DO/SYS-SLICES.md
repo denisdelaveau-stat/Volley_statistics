@@ -84,9 +84,9 @@ later one. Local mode (SYS-SHARE-31) keeps working unchanged in every slice.
 - Exit: `002_clubs_roles.test.sql` green; each role tried on each action of SYS-SHARE §6.4.
 - Decided: a scorer does not see the Coach View; invitation by link; one link per club shows the live matches (built in A3). Open: a match assigned to one named scorer.
 
-## 3b. Slice D: Supporters (proposed 2026-12-12)
+## 3b. Slice D: Supporters (D1 built 2026-12-12, real tests pending; D2 proposed)
 
-- **D1 Supporter accounts, club subscription and followed teams** (`SYS-SHARE-40`, `-41`). A subscription link per club
+- **D1 Supporter accounts, club subscription and followed teams** (`SYS-SHARE-40`, `-41`) — built, migration `006`, manual plan parts 8 to 11. A subscription link per club
   (like the club link), a table of subscriptions and of ticked teams, the switch « followable » per team for the club
   admin, a function that lists the live matches of the ticked teams, a screen « Mes équipes » (list of the followable
   teams of the subscribed clubs, ticks) and a library section « Matchs en direct de mes équipes ». Needs A3c first

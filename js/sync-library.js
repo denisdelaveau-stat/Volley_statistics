@@ -117,7 +117,7 @@
       return r && r.error ? { ok: false, error: r.error.message } : { ok: true, token: r.data };
     }, failure);
   }
-  function listClubLinks(clubId, nowMs) {
+  function listClubLinks(clubId, nowMs, scope) {
     var c = client();
     if (!c) return Promise.resolve({ ok: false, error: 'SIGNED_OUT' });
     return Promise.resolve(
@@ -125,7 +125,7 @@
         .from('share_links')
         .select('id, created_at, expires_at, revoked_at')
         .eq('club_id', clubId)
-        .eq('scope', 'CLUB_LIVE')
+        .eq('scope', scope || 'CLUB_LIVE')
         .order('created_at', { ascending: false })
     ).then(function (r) {
       if (r.error) return { ok: false, error: r.error.message };
@@ -142,6 +142,66 @@
       };
     }, failure);
   }
+  // ---- supporters (slice D1). Every call resolves { ok, ... } or { ok: false, error }. ----
+  function rpcOf(name, args, pick, anon) {
+    // anon: the function is open to a visitor with no session (the landing page of a subscription link).
+    var c = anon ? Account && Account.client() : client();
+    if (!c || typeof c.rpc !== 'function') return Promise.resolve({ ok: false, error: 'SIGNED_OUT' });
+    return Promise.resolve(c.rpc(name, args || {})).then(function (r) {
+      if (r && r.error) return { ok: false, error: r.error.message };
+      return pick ? pick(r.data) : { ok: true };
+    }, failure);
+  }
+  // Club side: the teams of the club with their followers, the « followable » switch, the subscription link.
+  function teamCounts(clubId) {
+    return rpcOf('team_follow_counts', { p_club: clubId }, function (d) {
+      return { ok: true, teams: Array.isArray(d) ? d : [] };
+    });
+  }
+  function setTeamFollowable(teamId, followable) {
+    return rpcOf('set_team_followable', { p_team: teamId, p_followable: !!followable });
+  }
+  function createSubscriptionLink(clubId) {
+    return rpcOf('create_subscription_link', { p_club: clubId }, function (d) {
+      return { ok: true, token: d };
+    });
+  }
+  function listSubscriptionLinks(clubId, nowMs) {
+    return listClubLinks(clubId, nowMs, 'CLUB_SUBSCRIBE');
+  }
+  // Supporter side.
+  function subscriptionClub(token) {
+    return rpcOf(
+      'subscription_club',
+      { p_token: token },
+      function (d) {
+        return { ok: true, name: d && d.name };
+      },
+      true
+    );
+  }
+  function acceptSubscription(token) {
+    return rpcOf('accept_subscription', { p_token: token }, function (d) {
+      return { ok: true, clubId: d && d.clubId, name: d && d.name };
+    });
+  }
+  function mySubscriptions() {
+    return rpcOf('my_subscriptions', {}, function (d) {
+      return { ok: true, clubs: Array.isArray(d) ? d : [] };
+    });
+  }
+  function followTeam(teamId, follow) {
+    return rpcOf('follow_team', { p_team: teamId, p_follow: !!follow });
+  }
+  function leaveClub(clubId) {
+    return rpcOf('leave_club', { p_club: clubId });
+  }
+  function myLiveMatches() {
+    return rpcOf('my_live_matches', {}, function (d) {
+      return { ok: true, matches: Array.isArray(d) ? d : [] };
+    });
+  }
+
   function revokeLink(linkId) {
     var c = client();
     if (!c) return Promise.resolve({ ok: false, error: 'SIGNED_OUT' });
@@ -157,6 +217,16 @@
     listLinks: listLinks,
     createClubLink: createClubLink,
     listClubLinks: listClubLinks,
+    teamCounts: teamCounts,
+    setTeamFollowable: setTeamFollowable,
+    createSubscriptionLink: createSubscriptionLink,
+    listSubscriptionLinks: listSubscriptionLinks,
+    subscriptionClub: subscriptionClub,
+    acceptSubscription: acceptSubscription,
+    mySubscriptions: mySubscriptions,
+    followTeam: followTeam,
+    leaveClub: leaveClub,
+    myLiveMatches: myLiveMatches,
     revokeLink: revokeLink,
   };
 });

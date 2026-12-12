@@ -33,7 +33,15 @@
       stored = null;
     }
     var token = q.share || q.club;
-    if (token && /^[0-9a-f]{16,128}$/.test(token)) {
+    if (q.supporter && /^[0-9a-f-]{32,40}$/.test(q.supporter)) {
+      // A supporter follows a match of a team they ticked, with their own session (slice D1).
+      stored = { token: q.supporter, kind: 'SUPPORTER', project: '', key: '' };
+      try {
+        sessionStorage.setItem(TOKEN_KEY, JSON.stringify(stored));
+      } catch (e) {
+        /* the link works for this load anyway */
+      }
+    } else if (token && /^[0-9a-f]{16,128}$/.test(token)) {
       stored = { token: token, kind: q.club ? 'CLUB' : 'MATCH', project: q.p || '', key: q.k || '' };
       try {
         sessionStorage.setItem(TOKEN_KEY, JSON.stringify(stored));
@@ -315,10 +323,45 @@
     startList();
   }
 
+  // A supporter: the match is read through the account (function supporter_match), never through a token.
+  function startSupporter() {
+    var A = window.VolleyAccount,
+      View = window.VolleyShareView;
+    if (!A) return invalid();
+    A.ready().then(function () {
+      if (!A.signedIn()) return invalid();
+      client = A.client();
+      var api = api_();
+      running = View.create({
+        token: found.token,
+        call: function (after) {
+          return client.rpc('supporter_match', { p_match_id: found.token, p_after: after });
+        },
+        now: function () {
+          return Date.now();
+        },
+        cache: makeCache('s' + found.token),
+        onDoc: function (doc) {
+          try {
+            api.setLive(doc);
+          } catch (e) {
+            /* skipped: the next read replaces it */
+          }
+        },
+        onState: function (s) {
+          if (s.kind === 'INVALID') return invalid();
+          paint(s);
+        },
+      });
+      running.start();
+    });
+  }
+
   function start() {
     var cfg = config(),
       View = window.VolleyShareView;
     if (!found || !View) return;
+    if (found.kind === 'SUPPORTER') return startSupporter();
     if (!cfg || !window.supabase || !window.supabase.createClient) {
       paint({ kind: 'RECONNECTING' });
       return invalid();

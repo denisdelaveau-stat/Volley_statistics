@@ -61,11 +61,31 @@
       return [];
     }
   }
+  // The team of the match is told to the server (slice D1) so that a club can make it followable. Best effort: a refusal
+  // or a missing function never stops the capture; one try per page load until it works.
+  var triedTeam = false;
+  function registerTeam() {
+    var name = match.team && match.team.name;
+    if (outbox.teamRegistered || triedTeam || !name) return Promise.resolve();
+    triedTeam = true;
+    return Promise.resolve(rpc('register_match_team', { p_match_id: match.capture.serverMatchId, p_name: name })).then(
+      function (r) {
+        if (r && !r.error) {
+          outbox.teamRegistered = true;
+          save(outbox);
+        }
+      },
+      function () {
+        /* offline or refused: tried again at the next start */
+      }
+    );
+  }
   function ensureCreated() {
-    if (outbox.created) return null;
+    if (outbox.created) return registerTeam();
     return client.createMatch(match.capture.clubId, match.name).then(function () {
       outbox.created = true;
       save(outbox);
+      return registerTeam();
     });
   }
   // The match object changes during the match (set, line-up, substitutions): each new version travels as MATCH_UPDATED.

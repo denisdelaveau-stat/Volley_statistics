@@ -15,6 +15,7 @@ window.__links = [
   { id: 'l-expired', created_at: '2026-10-01T10:00:00Z', expires_at: '2026-11-01T10:00:00Z', revoked_at: null }
 ];
 window.__shareCalls = [];
+window.__teams = [{ id: 't-u18', name: 'Antibes U18', followable: false, followers: 0 }, { id: 't-u15', name: 'Antibes U15', followable: true, followers: 4 }];
 (function () {
   var cc = __stub.createClient;
   __stub.createClient = function () {
@@ -26,6 +27,7 @@ window.__shareCalls = [];
       return q;
     };
     c.rpc = function (name, args) {
+      if (name === 'my_subscriptions' || name === 'my_live_matches') return Promise.resolve({ data: [] });
       window.__shareCalls.push({ name: name, args: args });
       if (name === 'create_share_link') {
         window.__links.unshift({ id: 'l-new', created_at: new Date().toISOString(), expires_at: '2099-01-01T00:00:00Z', revoked_at: null });
@@ -33,6 +35,15 @@ window.__shareCalls = [];
       }
       if (name === 'create_club_link') {
         window.__links.unshift({ id: 'l-club', created_at: new Date().toISOString(), expires_at: null, revoked_at: null });
+        return Promise.resolve({ data: '%s' });
+      }
+      if (name === 'team_follow_counts') return Promise.resolve({ data: window.__teams });
+      if (name === 'set_team_followable') {
+        window.__teams.forEach(function (t) { if (t.id === args.p_team) t.followable = args.p_followable; });
+        return Promise.resolve({ data: null });
+      }
+      if (name === 'create_subscription_link') {
+        window.__links.unshift({ id: 'l-sub', created_at: new Date().toISOString(), expires_at: null, revoked_at: null });
         return Promise.resolve({ data: '%s' });
       }
       if (name === 'revoke_share_link') {
@@ -44,7 +55,7 @@ window.__shareCalls = [];
     return c;
   };
 })();
-""" % (TOKEN, "e5" * 24)
+""" % (TOKEN, "e5" * 24, "f6" * 24)
 
 
 def select_server_match(page):
@@ -161,4 +172,30 @@ def test_the_club_link_sheet_lists_and_revokes_club_links(browser):
 def test_the_club_link_button_is_hidden_when_signed_out(browser):
     page, errors = open_library(browser, signed_in=False, extra=SHARE)
     assert page.locator("#libraryClubLink").is_hidden()
+    assert errors == []
+
+
+def test_the_supporters_sheet_has_followable_switches_counts_and_a_subscription_link(browser):
+    page, errors = open_library(browser, extra=SHARE)
+    page.locator("#librarySupporters").click()
+    page.wait_for_timeout(500)
+    sheet = page.locator("#matchShareDialog")
+    text = sheet.inner_text()
+    assert "SUPPORTERS DU CLUB" in text and "Antibes U18" in text and "4 supporter" in text and "non suivable" in text
+    assert page.locator('[data-team-toggle="t-u15"]').get_attribute("aria-checked") == "true"
+    page.locator('[data-team-toggle="t-u18"]').click()
+    page.wait_for_timeout(500)
+    assert page.locator('[data-team-toggle="t-u18"]').get_attribute("aria-checked") == "true"
+    toggled = [c for c in page.evaluate("window.__shareCalls") if c["name"] == "set_team_followable"]
+    assert toggled[0]["args"] == {"p_team": "t-u18", "p_followable": True}
+    sheet.locator("[data-share-create]").click()
+    page.wait_for_timeout(500)
+    url = page.locator("[data-share-link]").inner_text()
+    assert "index.html#subscribe=" + "f6" * 24 in url and url.endswith("&p=x&k=sb_publishable_test")
+    assert errors == []
+
+
+def test_the_supporters_button_is_hidden_when_signed_out(browser):
+    page, errors = open_library(browser, signed_in=False, extra=SHARE)
+    assert page.locator("#librarySupporters").is_hidden()
     assert errors == []

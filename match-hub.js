@@ -757,6 +757,9 @@
       if (serverButton)
         serverButton.hidden = !(window.VolleyAccount && window.VolleyAccount.signedIn() && window.VolleySyncLibrary);
       // The club link (slice A3c): for the club of the signed-in account (its personal club until the clubs of slice B).
+      var peopleButton = $('librarySupporters');
+      if (peopleButton)
+        peopleButton.hidden = !(window.VolleyAccount && window.VolleyAccount.signedIn() && window.VolleyShare);
       var clubButton = $('libraryClubLink');
       if (clubButton)
         clubButton.hidden = !(window.VolleyAccount && window.VolleyAccount.signedIn() && window.VolleyShare);
@@ -844,6 +847,7 @@
     $('matchLibraryList').focus();
     seedReference();
     refreshServer(true);
+    if (window.VolleySupporter) window.VolleySupporter.refresh();
   }
   function findSum(id, source) {
     return state.all.find(function (item) {
@@ -1337,6 +1341,16 @@
     if (refresh)
       refresh.addEventListener('click', function () {
         refreshServer(false);
+      });
+    var supportersButton = $('librarySupporters');
+    if (supportersButton)
+      supportersButton.addEventListener('click', function () {
+        var A = window.VolleyAccount;
+        if (!A || !window.VolleyShare) return;
+        Promise.resolve(A.cachedClubId() || A.personalClubId()).then(function (id) {
+          if (id) window.VolleyShare.openSupporters(id, t('supporters.button'));
+          else setStatus('matchLibraryStatus', t('share.error', { reason: 'NETWORK' }), 'error');
+        });
       });
     var clubLinkButton = $('libraryClubLink');
     if (clubLinkButton)

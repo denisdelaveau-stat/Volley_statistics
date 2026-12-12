@@ -19,7 +19,8 @@
   font-weight: 700;
   opacity: 0.85;
 }
-.su-account .acc-input {
+.su-account .acc-input,
+#supporterDialog .acc-input {
   width: 100%;
   box-sizing: border-box;
   margin: 0 0 8px;
@@ -223,4 +224,107 @@
 }
 .library-server-tools .library-server-refresh {
   margin: 0;
+}
+
+/* Supporters (js/supporter.js). */
+.library-live-teams {
+  flex: 0 0 auto;
+  margin: 0 0 8px;
+}
+.library-live-teams[hidden] {
+  display: none;
+}
+.live-teams-title {
+  margin: 4px 0;
+  color: var(--mh-muted, #a9c4df);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.live-teams-empty {
+  margin: 4px 0;
+  color: var(--mh-muted, #a9c4df);
+  font-size: 12px;
+}
+.library-live-teams .club-matches {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-live-teams .club-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  width: 100%;
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #35d07f;
+  border-radius: 12px;
+  background: rgba(11, 26, 44, 0.85);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.library-live-teams .club-teams {
+  font-weight: 800;
+}
+.library-live-teams .club-score {
+  font-size: 20px;
+  font-weight: 800;
+}
+.library-live-teams .club-sub {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: #8fa6c2;
+}
+#supporterDialog .share-list {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+#supporterDialog .share-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--mh-line, rgba(72, 137, 194, 0.35));
+}
+#supporterDialog .sup-check {
+  width: 24px;
+  height: 24px;
+}
+#supporterDialog .share-sub {
+  margin: 12px 0 4px;
+  color: var(--mh-muted, #a9c4df);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+#supporterDialog .share-ok {
+  color: #35d07f;
+  font-weight: 700;
+}
+#supporterDialog .share-actions {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+#supporterDialog .share-actions button,
+#supporterDialog .mh-dialog-actions button {
+  flex: 1;
+  min-height: 44px;
+}
+#supporterDialog .share-danger {
+  border: 1px solid #ff6b7d;
+  border-radius: 8px;
+  background: transparent;
+  color: #ff6b7d;
+  font: inherit;
+  font-weight: 700;
+}
+#supporterDialog .share-none,
+#supporterDialog .share-match,
+#supporterDialog .share-msg {
+  color: var(--mh-muted, #a9c4df);
+  font-size: 12px;
 }

@@ -22,7 +22,9 @@ window.__shareCalls = []; window.__calls = []; window.__stored = []; window.__of
       window.__calls.push(name);
       if (window.__offline) return Promise.reject(new TypeError('Failed to fetch'));
       if (name === 'create_share_link') { window.__shareCalls.push(args.p_match_id); return Promise.resolve({ data: 'd4'.repeat(24) }); }
+      if (name === 'register_match_team') { window.__teams = (window.__teams || []).concat([args]); return Promise.resolve({ data: 'team-1' }); }
       if (name === 'create_match') { window.__created.push(args.p_id); return Promise.resolve({ data: args.p_id }); }
+      if (!args || !args.p_events) return Promise.resolve({ data: [] });
       var acks = [];
       args.p_events.forEach(function (e) {
         var known = window.__stored.filter(function (s) { return s.eventId === e.eventId; })[0];
@@ -131,7 +133,7 @@ def test_a_local_match_never_calls_the_server(browser):
     finish_wizard(page)
     page.wait_for_timeout(400)
     add_event(page, "l1")
-    assert page.evaluate("window.__calls") == []
+    assert [c for c in page.evaluate("window.__calls") if c not in ("my_subscriptions", "my_live_matches")] == []
     assert page.evaluate("window.VolleySyncCapture.outbox()") is None
     assert errors == []
 
@@ -237,4 +239,16 @@ def test_a_local_match_offers_no_share_line_in_the_options_menu(browser):
     page.wait_for_timeout(400)
     page.locator("[data-runtime-options]").click()
     assert page.locator("[data-runtime-share]").is_hidden()
+    assert errors == []
+
+
+def test_the_team_of_the_match_is_told_to_the_server_once(browser):
+    page, errors, match = start_synchronized_match(browser)
+    page.wait_for_timeout(500)
+    teams = page.evaluate("window.__teams")
+    assert teams == [{"p_match_id": match["capture"]["serverMatchId"], "p_name": match["team"]["name"]}]
+    add_event(page, "e1")
+    add_event(page, "e2")
+    assert len(page.evaluate("window.__teams")) == 1, "not at every flush"
+    assert page.evaluate("window.VolleySyncCapture.outbox().teamRegistered") is True
     assert errors == []

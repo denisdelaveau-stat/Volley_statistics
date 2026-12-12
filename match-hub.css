@@ -2259,3 +2259,39 @@ html:not([data-theme]) #matchLibraryScreen .library-brand-ball {
   background: #12d6f0;
   color: #06222d;
 }
+
+#matchShareDialog .share-switch {
+  flex: none;
+  position: relative;
+  width: 44px;
+  height: 26px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 99px;
+  background: #27425f;
+  cursor: pointer;
+}
+#matchShareDialog .share-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.15s;
+}
+#matchShareDialog .share-switch.on {
+  background: #35d07f;
+}
+#matchShareDialog .share-switch.on::after {
+  left: 21px;
+}
+#matchShareDialog .share-none {
+  color: var(--mh-muted, #a9c4df);
+}
+#matchShareDialog .share-list small {
+  color: var(--mh-muted, #a9c4df);
+}
