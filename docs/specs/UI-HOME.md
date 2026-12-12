@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.11 |
+| Version | 1.12 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
@@ -60,7 +60,7 @@ it, the navigation between screens, and Settings.
 | `UI-HOME-18` | « Rôle » in Settings offers SCORER, COACH, SPECTATOR and ADMIN with their details (« préparation & saisie », « analyse & consultation », « voir matchs », « tous les rôles à la fois »); like the theme, the choice applies and is stored as soon as it is made. « VOIR MATCHS » opens the match library for the Spectator view (UI-LIBRARY-16) and its back button returns to the home. | Product (2026-12-08) |
 | `UI-HOME-16` | Retired on 2026-12-09 (product owner): Settings no longer has the card « Indicateurs de la fiche joueur »; the indicators of the sheet are fixed by the position (UI-PLAYER-CARD 4.14). The key `volleyLive.playerTiers.v1` is deleted when the Coach View loads. | UI-PLAYER-CARD-97 |
 | `UI-HOME-19` | **Account** (synchronized mode, SYS-SHARE-29, -33). The first card of Settings is « Compte ». Where the synchronization is not configured on the device (no public key, `js/sync-config.js`) it says that the matches stay local and offers two fields, the server address (filled in) and the public key (`sb_publishable_…`), with « ENREGISTRER ET ACTIVER »: both are required, a secret key (`sb_secret_…`, `service_role`) is refused with a message, and the values are stored in `volleyLive.syncConfig.v1` before the application reloads. Signed out it shows « Non connecté », a short explanation, the fields e-mail and password and the buttons « SE CONNECTER » and « CRÉER UN COMPTE »: empty fields are refused with a message, a refusal of the server is shown as text, and when the server asks to confirm the e-mail address the message says so. Signed in it shows the e-mail, the chips « PROFIL INDIVIDUEL » and « ENVIRONNEMENT PERSONNEL » and « SE DÉCONNECTER ». An anonymous session is never shown as signed in. The card does not scroll sideways on a phone or an iPad. | SYS-SHARE-29 |
-| `UI-HOME-20` | **Status pill.** Signed in, the home shows a pill at the top right, « CONNECTÉ »; during a synchronized match (UI-WIZARD-09) it shows the state of the outbox instead: « À JOUR » (green), « N EN ATTENTE » and « NOUVEL ESSAI · N » (orange), « HORS LIGNE · N », « CONFLIT » and « À VÉRIFIER » (red) (SYS-SHARE-16). A tap opens Settings. Hidden when signed out. | SYS-SHARE-16 |
+| `UI-HOME-20` | **Status pill.** Signed in, the home shows a pill at the top right, « CONNECTÉ »; during a synchronized match (UI-WIZARD-09) it shows the state of the outbox instead: « À JOUR » (green), « N EN ATTENTE » and « NOUVEL ESSAI · N » (orange), « HORS LIGNE · N », « CONFLIT » and « À VÉRIFIER » (red) (SYS-SHARE-16). A tap opens Settings. Hidden when signed out. In the capture screen the same states are shown by a dot and a banner (`UI-CAPTURE-24`). | SYS-SHARE-16 |
 
 ## 5. States, errors and edge cases
 
@@ -122,3 +122,4 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.9 | 2026-12-09 | The card « Indicateurs de la fiche joueur » is removed from Settings (`-16` retired). |
 | 1.10 | 2026-12-11 | Settings: card « Compte » (`-19`); home: status pill of the account and of the synchronization (`-20`). |
 | 1.11 | 2026-12-12 | Unconfigured card: entry of the server address and the public key on the device (`-19`). |
+| 1.12 | 2026-12-12 | Reference to the dot and banner of the capture screen (`-20`, `UI-CAPTURE-24`). |
