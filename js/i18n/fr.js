@@ -1088,6 +1088,19 @@ window.VolleyI18nMessages.fr = {
   'spectator.rankingFilters': 'Filtres du classement',
   // Spectator View (dynamic)
   'spectator.finished': 'TERMINÉ',
+  'share.clubTitle': 'LIEN DU CLUB',
+  'share.createClub': '＋ Créer le lien du club',
+  'share.onceClub':
+    'Tous les matchs en direct du club, sans compte. Sans date d’expiration. Affiché une seule fois : copie-le maintenant.',
+  'share.createdNoExpiry': 'créé le {created} · sans expiration',
+  'share.confirmRevokeClub': 'Révoquer ? Ceux qui l’ont reçu ne verront plus les matchs du club.',
+  'share.clubButton': 'Lien du club',
+  'spectator.club.title': 'MATCHS DU CLUB',
+  'spectator.club.empty':
+    'Aucun match en direct pour le moment. Cette page se met à jour toute seule dès qu’un match commence.',
+  'spectator.club.back': '‹ Matchs du club',
+  'spectator.club.set': 'Set {set} · {a} – {b}',
+  'spectator.club.started': 'Match commencé',
   'share.button': 'Partager ce match',
   'share.captureButton': 'Partager le lien du match',
   'share.title': 'PARTAGER LE MATCH',

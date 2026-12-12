@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-LIBRARY` |
 | Status | Current |
-| Version | 1.10 |
+| Version | 1.11 |
 | Applies to | VolleyLive v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchLibrary`), `match-hub.css`, `index.html` (`#matchLibraryScreen`, `#matchInfoDialog`, `#matchHubDuplicate`) |
@@ -67,6 +67,7 @@ Reports. It is also the only place where a match JSON is imported. It never modi
 | `UI-LIBRARY-15` | Library events are dispatched as `volleylive:telemetry` browser events and never sent over the network. | SYS-DATA-01 |
 | `UI-LIBRARY-20` | **Matches of the server** (slice A2). When an account is signed in, the matches of its clubs on the server (`SYS-SERVER` §6.2) are listed with the matches of the device in one list, each marked « ☁ ». A match of the server not yet on the device is shown from its title and its date; opening it (any view, or Enter) downloads a copy, rebuilt from its events, and keeps it in the history of the device (source `server`); a copy already kept is refreshed when it is opened and still opens offline with the last copy. A match already on the device (same `capture.serverMatchId`) is never listed twice. A match in progress on the server counts as « En cours » in the filters. « ☁ ACTUALISER LE SERVEUR » reads the list again (also read when the library opens, quietly) and says when the server is unavailable, keeping the last list; it is hidden, and the list empty, when signed out. The list is kept per account (`volleyLive.serverMatches.v1`). **Sign-out** removes from the device the copies of the server (source `server`) and the list of the account (`volleyLive.serverMatches.v1`): the matches captured as local matches stay, and the matches of the server come back as « ☁ » lines after a new sign-in (shared device, `SYS-SHARE` O5). | SYS-SHARE-33 |
 | `UI-LIBRARY-21` | **Share a match by link** (slice A3a, SYS-SHARE-39). For a match of the server (selected, signed in) the action bar offers « 🔗 PARTAGER CE MATCH » under the three views; it is hidden otherwise (local match, signed out). It opens a sheet: « ＋ CRÉER UN LIEN DE SUIVI » creates a link valid one month, shown ONCE with « COPIER » (and « ENVOYER… » where the system offers it) and the expiry date; closing the sheet forgets the link. The sheet lists the links still working (not revoked, not expired) as « LIENS ACTIFS (n) » with their dates; « RÉVOQUER » asks for a confirmation, then the link stops working. The link is `spectator.html#share=TOKEN&p=PROJECT&k=PUBLISHABLE_KEY`: the token stays after the `#` so that it is never sent to a web server, the public key lets a device without configuration read the match. The sheet fits a phone. | SYS-SHARE-39, SYS-SHARE-11 |
+| `UI-LIBRARY-22` | **Club link** (slice A3c, SYS-SHARE-38). For a signed-in account, « 🔗 LIEN DU CLUB » sits beside « ☁ ACTUALISER LE SERVEUR » (the two side by side on a phone). It opens the sheet of `-21` for the club of the account (its personal club until the clubs of slice B): « ＋ CRÉER LE LIEN DU CLUB » creates a link that lists the live matches of the club, shown ONCE with « COPIER », with no expiry (« sans expiration »); the working club links are listed and « RÉVOQUER » asks for a confirmation (« Ceux qui l’ont reçu ne verront plus les matchs du club »). The link is `spectator.html#club=TOKEN&p=PROJECT&k=PUBLISHABLE_KEY`. Hidden when signed out. | SYS-SHARE-38 |
 
 ## 5. States, errors and edge cases
 
@@ -109,6 +110,7 @@ Texts: `library.*` keys.
 | `UI-LIBRARY-15` | Manual review: `match-hub.js` `emit()` dispatches a `CustomEvent` only |
 | `UI-LIBRARY-20` | `tests/library/test_server_matches.py::test_server_matches_appear_in_the_one_list_with_a_cloud_mark`, `::test_signed_out_there_is_no_server_list_and_no_refresh_button`, `::test_opening_a_server_match_downloads_a_copy_kept_on_the_device`, `::test_a_match_already_on_the_device_is_not_listed_twice`, `::test_refresh_offline_keeps_the_last_list_and_says_so`; `tests/unit/sync-document.test.js` |
 | `UI-LIBRARY-21` | `tests/library/test_share_links.py` (button, list of working links, creation shown once, revocation with confirmation, phone) |
+| `UI-LIBRARY-22` | `tests/library/test_share_links.py::test_the_club_link_button_creates_a_link_with_no_expiry_and_a_club_fragment`, `::test_the_club_link_sheet_lists_and_revokes_club_links`, `::test_the_club_link_button_is_hidden_when_signed_out` |
 
 ## 10. History
 
@@ -125,3 +127,4 @@ Texts: `library.*` keys.
 | 1.8 | 2026-12-11 | Matches of the server in the same list, with a copy downloaded on opening (`-20`). |
 | 1.9 | 2026-12-12 | Sign-out removes the copies of the server from the device (`-20`, `SYS-SHARE` O5). |
 | 1.10 | 2026-12-12 | Share a match by link (`-21`). |
+| 1.11 | 2026-12-12 | Club link button and sheet (`-22`). |

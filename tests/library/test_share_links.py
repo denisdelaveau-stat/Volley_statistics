@@ -31,6 +31,10 @@ window.__shareCalls = [];
         window.__links.unshift({ id: 'l-new', created_at: new Date().toISOString(), expires_at: '2099-01-01T00:00:00Z', revoked_at: null });
         return Promise.resolve({ data: '%s' });
       }
+      if (name === 'create_club_link') {
+        window.__links.unshift({ id: 'l-club', created_at: new Date().toISOString(), expires_at: null, revoked_at: null });
+        return Promise.resolve({ data: '%s' });
+      }
       if (name === 'revoke_share_link') {
         window.__links.forEach(function (l) { if (l.id === args.p_link_id) l.revoked_at = new Date().toISOString(); });
         return Promise.resolve({ data: null });
@@ -40,7 +44,7 @@ window.__shareCalls = [];
     return c;
   };
 })();
-""" % TOKEN
+""" % (TOKEN, "e5" * 24)
 
 
 def select_server_match(page):
@@ -118,4 +122,43 @@ def test_the_sheet_fits_a_phone(browser):
     box = page.locator("#matchShareDialog").bounding_box()
     assert box["x"] >= 0 and box["x"] + box["width"] <= 391
     assert page.evaluate("document.documentElement.scrollWidth") <= 391
+    assert errors == []
+
+
+CLUB_TOKEN = "e5" * 24
+
+
+def test_the_club_link_button_creates_a_link_with_no_expiry_and_a_club_fragment(browser):
+    page, errors = open_library(browser, extra=SHARE)
+    button = page.locator("#libraryClubLink")
+    assert button.is_visible()
+    button.click()
+    page.wait_for_timeout(400)
+    sheet = page.locator("#matchShareDialog")
+    assert "LIEN DU CLUB" in sheet.inner_text()
+    sheet.locator("[data-share-create]").click()
+    page.wait_for_timeout(500)
+    url = page.locator("[data-share-link]").inner_text()
+    assert "spectator.html#club=" + CLUB_TOKEN in url and url.endswith("&p=x&k=sb_publishable_test")
+    assert "Sans date d’expiration" in sheet.inner_text()
+    calls = page.evaluate("window.__shareCalls")
+    assert calls[0]["name"] == "create_club_link" and calls[0]["args"]["p_club"] == "club-1"
+    assert errors == []
+
+
+def test_the_club_link_sheet_lists_and_revokes_club_links(browser):
+    page, errors = open_library(browser, extra=SHARE)
+    page.locator("#libraryClubLink").click()
+    page.wait_for_timeout(400)
+    page.locator("[data-share-revoke]").first.click()
+    assert "matchs du club" in page.locator("#matchShareDialog").inner_text()
+    page.locator("[data-share-revoke-yes]").click()
+    page.wait_for_timeout(500)
+    assert page.evaluate("window.__shareCalls[0].name") == "revoke_share_link"
+    assert errors == []
+
+
+def test_the_club_link_button_is_hidden_when_signed_out(browser):
+    page, errors = open_library(browser, signed_in=False, extra=SHARE)
+    assert page.locator("#libraryClubLink").is_hidden()
     assert errors == []

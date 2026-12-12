@@ -64,7 +64,10 @@
       timer = null;
       if (stopped) return;
       var asked = last;
-      Promise.resolve(options.rpc('shared_match', { p_token: options.token, p_after: asked })).then(
+      var call = options.call
+        ? options.call(asked)
+        : options.rpc('shared_match', { p_token: options.token, p_after: asked });
+      Promise.resolve(call).then(
         function (r) {
           if (stopped) return;
           if (r && r.error) return failed(r.error);
@@ -131,5 +134,65 @@
       },
     };
   }
-  return { create: create, STALE_AFTER: STALE_AFTER, POLL: POLL };
+
+  // The list of the live matches of a club link (slice A3c). options: { token, rpc, now(), setTimer?, clearTimer?,
+  // onList(matches), onState(state) }. Read every LIST_POLL ms; states as above (LIVE, RECONNECTING, STALE, INVALID).
+  var LIST_POLL = 5000;
+  function createList(options) {
+    var timer = null,
+      stopped = false,
+      lastGood = null,
+      state = { kind: 'RECONNECTING', since: null },
+      setT = options.setTimer || setTimeout,
+      clearT = options.clearTimer || clearTimeout;
+    function setState(kind, since) {
+      if (state.kind === kind && state.since === (since || null)) return;
+      state = { kind: kind, since: since || null };
+      options.onState(state);
+    }
+    function next() {
+      if (!stopped) timer = setT(poll, LIST_POLL);
+    }
+    function poll() {
+      timer = null;
+      if (stopped) return;
+      Promise.resolve(options.rpc('shared_club_live', { p_token: options.token })).then(
+        function (r) {
+          if (stopped) return;
+          if (r && r.error) return failed(r.error);
+          lastGood = options.now();
+          options.onList((r && r.data && r.data.matches) || []);
+          setState('LIVE');
+          next();
+        },
+        function (e) {
+          if (!stopped) failed(e);
+        }
+      );
+    }
+    function failed(error) {
+      if (String((error && (error.message || error.details)) || '').indexOf('NOT_FOUND') === 0) {
+        stopped = true;
+        return setState('INVALID');
+      }
+      if (lastGood !== null && options.now() - lastGood >= STALE_AFTER)
+        setState('STALE', new Date(lastGood).toISOString());
+      else setState('RECONNECTING');
+      next();
+    }
+    return {
+      start: function () {
+        options.onState(state);
+        poll();
+      },
+      stop: function () {
+        stopped = true;
+        if (timer) clearT(timer);
+      },
+      state: function () {
+        return state;
+      },
+    };
+  }
+  return { create: create, createList: createList, STALE_AFTER: STALE_AFTER, POLL: POLL, LIST_POLL: LIST_POLL };
 });

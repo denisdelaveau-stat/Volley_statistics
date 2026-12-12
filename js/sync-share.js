@@ -12,13 +12,15 @@
   }
   // The token stays after the « # » (never sent to a web server); the project and the PUBLIC key let a device without
   // configuration reach the server.
-  function buildLink(token, location, cfg) {
+  function buildLink(token, location, cfg, kind) {
     var base =
         String(location)
           .split('#')[0]
           .replace(/[^/]*$/, '') + 'spectator.html',
       m = /^https:\/\/([a-z0-9]+)\.supabase\.co\/?$/.exec((cfg && cfg.url) || '');
-    return base + '#share=' + token + (m && cfg.key ? '&p=' + m[1] + '&k=' + cfg.key : '');
+    return (
+      base + (kind === 'CLUB' ? '#club=' : '#share=') + token + (m && cfg.key ? '&p=' + m[1] + '&k=' + cfg.key : '')
+    );
   }
   function dateText(iso) {
     var d = new Date(iso);
@@ -39,7 +41,7 @@
     var c = current,
       h =
         '<div class="mh-dialog-inner"><div class="library-info-handle" aria-hidden="true"></div><h2 id="matchShareTitle">' +
-        esc(t('share.title')) +
+        esc(t(c.kind === 'CLUB' ? 'share.clubTitle' : 'share.title')) +
         '</h2><p class="share-match">' +
         esc(c.title) +
         '</p>';
@@ -48,7 +50,7 @@
         '<div class="share-link" data-share-link>' +
         esc(c.created.url) +
         '</div><p class="share-warn">' +
-        esc(t('share.once', { date: dateText(c.created.expiresAt) })) +
+        esc(c.kind === 'CLUB' ? t('share.onceClub') : t('share.once', { date: dateText(c.created.expiresAt) })) +
         '</p><div class="share-actions"><button type="button" class="mh-primary" data-share-copy>' +
         esc(t('share.copy')) +
         '</button>' +
@@ -59,7 +61,7 @@
         '<div class="share-actions"><button type="button" class="mh-primary" data-share-create' +
         (c.busy ? ' disabled' : '') +
         '>' +
-        esc(t('share.create')) +
+        esc(t(c.kind === 'CLUB' ? 'share.createClub' : 'share.create')) +
         '</button></div>';
     }
     h += '<p class="share-msg" role="status" aria-live="polite">' + esc(c.message || '') + '</p>';
@@ -70,12 +72,16 @@
     (c.links || []).forEach(function (l) {
       h +=
         '<li><span>' +
-        esc(t('share.created', { created: dateText(l.createdAt), expires: dateText(l.expiresAt) })) +
+        esc(
+          l.expiresAt
+            ? t('share.created', { created: dateText(l.createdAt), expires: dateText(l.expiresAt) })
+            : t('share.createdNoExpiry', { created: dateText(l.createdAt) })
+        ) +
         '</span>';
       if (c.confirm === l.id)
         h +=
           '<span class="share-confirm">' +
-          esc(t('share.confirmRevoke')) +
+          esc(t(c.kind === 'CLUB' ? 'share.confirmRevokeClub' : 'share.confirmRevoke')) +
           ' <button type="button" data-share-revoke-yes="' +
           esc(l.id) +
           '">' +
@@ -102,37 +108,37 @@
     if (current) dialog().innerHTML = html();
   }
   function reload() {
-    return lib()
-      .listLinks(current.matchId)
-      .then(function (r) {
+    var kind = current.kind;
+    return (kind === 'CLUB' ? lib().listClubLinks(current.matchId) : lib().listLinks(current.matchId)).then(
+      function (r) {
         if (!current) return;
         if (r.ok) current.links = r.links;
         else current.message = t('share.error', { reason: r.error });
         draw();
-      });
+      }
+    );
   }
   function create() {
     if (current.busy) return;
     current.busy = true;
     current.message = '';
     draw();
-    lib()
-      .createLink(current.matchId)
-      .then(function (r) {
-        if (!current) return;
-        current.busy = false;
-        if (!r.ok) {
-          current.message = t('share.error', { reason: r.error });
-          return draw();
-        }
-        var expires = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
-        current.created = {
-          url: buildLink(r.token, window.location.href, window.VolleySyncConfig),
-          expiresAt: expires,
-        };
-        draw();
-        return reload();
-      });
+    var kind = current.kind;
+    (kind === 'CLUB' ? lib().createClubLink(current.matchId) : lib().createLink(current.matchId)).then(function (r) {
+      if (!current) return;
+      current.busy = false;
+      if (!r.ok) {
+        current.message = t('share.error', { reason: r.error });
+        return draw();
+      }
+      var expires = new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString();
+      current.created = {
+        url: buildLink(r.token, window.location.href, window.VolleySyncConfig, kind),
+        expiresAt: kind === 'CLUB' ? null : expires,
+      };
+      draw();
+      return reload();
+    });
   }
   function copy() {
     var url = current.created.url,
@@ -194,9 +200,10 @@
     }
   }
   // matchId: id of the match on the server; title: its name.
-  function open(matchId, title) {
+  function open(matchId, title, kind) {
     if (!lib()) return;
     current = {
+      kind: kind === 'CLUB' ? 'CLUB' : 'MATCH',
       matchId: matchId,
       title: title || '',
       links: [],
@@ -219,5 +226,9 @@
     );
     reload();
   }
-  window.VolleyShare = { open: open, buildLink: buildLink };
+  // The club link: id = the club (slice A3c).
+  function openClub(clubId, title) {
+    open(clubId, title, 'CLUB');
+  }
+  window.VolleyShare = { open: open, openClub: openClub, buildLink: buildLink };
 })();

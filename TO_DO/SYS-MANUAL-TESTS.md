@@ -95,6 +95,21 @@ tant qu'il n'y a pas d'écran de gestion des membres, slice B).
 | 7.2 | Avec C : révoquer ce lien | accepté | |
 | 7.3 | Avec C : ouvrir la Vue coach d'un match du club | refusée (un `SCORER` ne lit pas les événements) | |
 
+## 7b. Lien du club (A3c), après les migrations 004 et 005
+
+| # | À faire | Attendu | Résultat |
+|---|---|---|---|
+| 7b.1 | iPhone, bibliothèque : « 🔗 Lien du club » | la fenêtre « LIEN DU CLUB » s'ouvre ; deux boutons côte à côte sous les filtres | |
+| 7b.2 | « Créer le lien du club », « Copier » | le lien commence par `…/spectator.html#club=` ; « sans expiration » | |
+| 7b.3 | Navigation privée : ouvrir ce lien sans match en cours | « Aucun match en direct pour le moment », pastille « EN DIRECT » | |
+| 7b.4 | iPhone : démarrer un match synchronisé | en moins de 5 secondes il apparaît dans la liste avec les noms des équipes | |
+| 7b.5 | iPhone : saisir des points | le score et « Set n · a – b » de la carte se mettent à jour | |
+| 7b.6 | Toucher la carte | le match s'ouvre en direct (pastille « EN DIRECT ») ; « ‹ Matchs du club » ramène à la liste | |
+| 7b.7 | iPhone : terminer le match pendant qu'il est ouvert | « MATCH TERMINÉ », score final conservé, aucun message de lien invalide ; le match quitte la liste | |
+| 7b.8 | Couper le réseau du spectateur | « RECONNEXION » ; la liste reste affichée | |
+| 7b.9 | iPhone : révoquer le lien du club | côté spectateur « Ce lien n'est plus valable » | |
+| 7b.10 | Un second club, ou un autre compte : son lien n'ouvre jamais les matchs du premier | vérifié | |
+
 ## 8. Affichage
 
 | # | À faire | Attendu | Résultat |
@@ -105,5 +120,5 @@ tant qu'il n'y a pas d'écran de gestion des membres, slice B).
 
 ## Hors de ce plan (pas encore construit)
 
-Lien de club et filtre de publication (A3c), comptes supporters, équipes suivies, notifications (slice D), téléchargement
+Comptes supporters, équipes suivies, notifications (slice D), téléchargement
 d'un match en fichier depuis la liste serveur, plan payant et sauvegardes (A4).

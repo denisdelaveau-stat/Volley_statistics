@@ -208,3 +208,19 @@
   font: inherit;
   font-weight: 700;
 }
+
+.library-club-link {
+  border-color: #35d07f;
+  color: #35d07f;
+}
+
+.library-server-tools {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.library-server-tools .library-server-refresh {
+  margin: 0;
+}

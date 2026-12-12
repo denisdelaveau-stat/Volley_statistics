@@ -50,7 +50,7 @@ later one. Local mode (SYS-SHARE-31) keeps working unchanged in every slice.
 - Exit (two devices, on `volleylive-test`): a match captured on device 1 appears on device 2; 2 min offline then
   reconnection, no loss, no duplicate; a second account sees none of it; the gate and the pgTAP tests are green.
 
-### A3 Sharing — A3a and A3b built 2026-12-12, real two-device test pending
+### A3 Sharing — A3a, A3b and A3c built 2026-12-12, real tests pending
 
 - A3a, built: create, expire (one month) and revoke the link of a match, from the library (`UI-LIBRARY-21`) and from the
   capture screen (`UI-CAPTURE-25`); the person who records can do it (`SYS-SHARE-39`, migration `004`).
@@ -58,9 +58,10 @@ later one. Local mode (SYS-SHARE-31) keeps working unchanged in every slice.
   `RECONNEXION`, `FIGÉ DEPUIS HH:MM`, `COPIE HORS LIGNE`, `MATCH TERMINÉ` and the invalid-link screen
   (`UI-SPECTATOR-10`, `SYS-SHARE-08`, `-11`, `-17`, `-18`). The link carries the project and the public key; to decide in
   A4: keep that, or put the public key in `js/sync-config.js`.
-- A3c, to do: the club link listing the live matches (`SYS-SHARE-38`: `create_club_link`, `shared_club_live`,
-  `shared_club_match`, already in the database) with its screens; the publication filter (no private notes, no
-  correction reasons: migration `005`, `shared_match` is the point to change).
+- A3c, built 2026-12-12: the club link listing the live matches (`SYS-SHARE-38`): creation and revocation in the library
+  (`UI-LIBRARY-22`), the list then one match in the Spectator View (`UI-SPECTATOR-11`); the publication filter of the
+  public readers (migration `005`: no private note, comment, correction reason or diagnostic, no technical column).
+  Migrations `004` and `005` still have to be applied to `volleylive-test` and tested (pgTAP) by the owner.
 - Exit: a viewer without account follows a live match; a revoked or expired link stops; a link never writes and never
   opens another match (tests; the real test: share a match from the phone, open the link on a computer in a private
   window, cut the network to see the states).

@@ -246,6 +246,13 @@
     buildViewModel: build,
     setArchive: setArchive,
     setLive: setLive,
+    // Back to the empty state (the club link: from a match to the list of the club).
+    clear: function () {
+      st.raw = null;
+      st.model = emptyModel();
+      selectedSetNumber = null;
+      render();
+    },
     refresh: function () {
       st.model = st.raw ? build(st.raw, selectedSetNumber) : emptyModel();
       render();

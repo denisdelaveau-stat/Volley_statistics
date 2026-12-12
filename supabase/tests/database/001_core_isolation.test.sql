@@ -103,8 +103,10 @@ select lives_ok($$select public.ingest_events('11111111-0000-0000-0000-000000000
 reset role;
 do $$ begin perform tests.act_as_anon(); end $$;
 select is((select jsonb_array_length(public.shared_club_live((select token from t_ctoken)) -> 'matches')), 0, 'an ended match leaves the club link');
-select throws_ok($$select public.shared_club_match((select token from t_ctoken), '11111111-0000-0000-0000-00000000000a')$$,
-  'P0001', 'NOT_FOUND', 'and can no longer be opened by it');
+-- since migration 005 a match that has just ended can still be opened by the club link (final score); the 30 minute
+-- limit is tested in 005_publication_filter.test.sql
+select lives_ok($$select public.shared_club_match((select token from t_ctoken), '11111111-0000-0000-0000-00000000000a')$$,
+  'but can still be opened for a short time, to keep its final score');
 
 -- revocation, expiry, deletion
 reset role;

@@ -1086,6 +1086,18 @@ window.VolleyI18nMessages.en = {
   'spectator.rankingFilters': 'Ranking filters',
   // Spectator View (dynamic)
   'spectator.finished': 'FINISHED',
+  'share.clubTitle': 'CLUB LINK',
+  'share.createClub': '＋ Create the club link',
+  'share.onceClub':
+    'All the live matches of the club, without an account. No expiry date. Shown only once: copy it now.',
+  'share.createdNoExpiry': 'created {created} · no expiry',
+  'share.confirmRevokeClub': 'Revoke? People who received it will no longer see the matches of the club.',
+  'share.clubButton': 'Club link',
+  'spectator.club.title': 'CLUB MATCHES',
+  'spectator.club.empty': 'No live match right now. This page updates by itself as soon as a match starts.',
+  'spectator.club.back': '‹ Club matches',
+  'spectator.club.set': 'Set {set} · {a} – {b}',
+  'spectator.club.started': 'Match started',
   'share.button': 'Share this match',
   'share.captureButton': 'Share the match link',
   'share.title': 'SHARE THE MATCH',

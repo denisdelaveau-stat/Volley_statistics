@@ -756,6 +756,10 @@
       var serverButton = $('libraryServerRefresh');
       if (serverButton)
         serverButton.hidden = !(window.VolleyAccount && window.VolleyAccount.signedIn() && window.VolleySyncLibrary);
+      // The club link (slice A3c): for the club of the signed-in account (its personal club until the clubs of slice B).
+      var clubButton = $('libraryClubLink');
+      if (clubButton)
+        clubButton.hidden = !(window.VolleyAccount && window.VolleyAccount.signedIn() && window.VolleyShare);
       legend.hidden = !items.length;
       renderActionBar();
       var offline = $('libraryOffline');
@@ -1333,6 +1337,17 @@
     if (refresh)
       refresh.addEventListener('click', function () {
         refreshServer(false);
+      });
+    var clubLinkButton = $('libraryClubLink');
+    if (clubLinkButton)
+      clubLinkButton.addEventListener('click', function () {
+        var A = window.VolleyAccount;
+        if (!A || !window.VolleyShare) return;
+        // The id of the club is cached after the first use; without network and without cache nothing can be shared.
+        Promise.resolve(A.cachedClubId() || A.personalClubId()).then(function (id) {
+          if (id) window.VolleyShare.openClub(id, t('share.clubButton'));
+          else setStatus('matchLibraryStatus', t('share.error', { reason: 'NETWORK' }), 'error');
+        });
       });
     var shareButton = $('libraryShare');
     if (shareButton)

@@ -109,6 +109,39 @@
       };
     }, failure);
   }
+  // The club link (slice A3c): one link lists the live matches of the club; no expiry, revoked and replaced.
+  function createClubLink(clubId) {
+    var c = client();
+    if (!c) return Promise.resolve({ ok: false, error: 'SIGNED_OUT' });
+    return Promise.resolve(c.rpc('create_club_link', { p_club: clubId })).then(function (r) {
+      return r && r.error ? { ok: false, error: r.error.message } : { ok: true, token: r.data };
+    }, failure);
+  }
+  function listClubLinks(clubId, nowMs) {
+    var c = client();
+    if (!c) return Promise.resolve({ ok: false, error: 'SIGNED_OUT' });
+    return Promise.resolve(
+      c
+        .from('share_links')
+        .select('id, created_at, expires_at, revoked_at')
+        .eq('club_id', clubId)
+        .eq('scope', 'CLUB_LIVE')
+        .order('created_at', { ascending: false })
+    ).then(function (r) {
+      if (r.error) return { ok: false, error: r.error.message };
+      var now = nowMs === undefined ? Date.now() : nowMs;
+      return {
+        ok: true,
+        links: (r.data || [])
+          .filter(function (l) {
+            return !l.revoked_at && (!l.expires_at || Date.parse(l.expires_at) > now);
+          })
+          .map(function (l) {
+            return { id: l.id, createdAt: l.created_at, expiresAt: l.expires_at };
+          }),
+      };
+    }, failure);
+  }
   function revokeLink(linkId) {
     var c = client();
     if (!c) return Promise.resolve({ ok: false, error: 'SIGNED_OUT' });
@@ -122,6 +155,8 @@
     fetchDocument: fetchDocument,
     createLink: createLink,
     listLinks: listLinks,
+    createClubLink: createClubLink,
+    listClubLinks: listClubLinks,
     revokeLink: revokeLink,
   };
 });

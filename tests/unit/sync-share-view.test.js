@@ -178,3 +178,99 @@ test('stop() ends the polling', async () => {
   await h.tick();
   assert.equal(h.calls.length, 1);
 });
+
+// ---- the list of the live matches of a club link (slice A3c) ----
+function listHarness(script) {
+  let time = 1000;
+  const timers = [];
+  const lists = [];
+  const states = [];
+  const calls = [];
+  const view = View.createList({
+    token: 'club1',
+    rpc: (name, args) => {
+      calls.push({ name, args });
+      const step = script.shift();
+      return typeof step === 'function' ? step() : Promise.resolve(step);
+    },
+    now: () => time,
+    setTimer: (fn, ms) => timers.push({ fn, ms }),
+    clearTimer: () => {},
+    onList: (m) => lists.push(m),
+    onState: (s) => states.push(s.kind),
+  });
+  const flush = () => new Promise((r) => setImmediate(r));
+  return {
+    view,
+    lists,
+    states,
+    calls,
+    timers,
+    flush,
+    advance: (ms) => (time += ms),
+    tick: async () => {
+      timers.shift().fn();
+      await flush();
+    },
+  };
+}
+const live = (matches) => ({ data: { matches } });
+
+test('the list of live matches is read at once, then every 5 seconds', async () => {
+  const h = listHarness([live([{ matchId: 'm1' }]), live([])]);
+  h.view.start();
+  await h.flush();
+  assert.deepEqual(h.states, ['RECONNECTING', 'LIVE']);
+  assert.equal(h.calls[0].name, 'shared_club_live');
+  assert.equal(h.calls[0].args.p_token, 'club1');
+  assert.equal(h.timers[0].ms, 5000);
+  await h.tick();
+  assert.deepEqual(
+    h.lists.map((l) => l.length),
+    [1, 0],
+    'a match that ended leaves the list'
+  );
+});
+
+test('list: a failed read says RECONNECTING, then STALE after 30 s, then LIVE again', async () => {
+  const h = listHarness([live([]), down, down, live([])]);
+  h.view.start();
+  await h.flush();
+  await h.tick();
+  assert.equal(h.states.at(-1), 'RECONNECTING');
+  h.advance(31000);
+  await h.tick();
+  assert.equal(h.states.at(-1), 'STALE');
+  await h.tick();
+  assert.equal(h.states.at(-1), 'LIVE');
+});
+
+test('list: a revoked or unknown club link stops for good', async () => {
+  const h = listHarness([gone]);
+  h.view.start();
+  await h.flush();
+  assert.equal(h.states.at(-1), 'INVALID');
+  assert.equal(h.timers.length, 0);
+});
+
+test('a match opened from the list reads through its own call', async () => {
+  const seen = [];
+  const h = harness([ok([created])]);
+  assert.ok(h);
+  let time = 1;
+  const view = View.create({
+    token: 'club1',
+    call: (after) => {
+      seen.push(after);
+      return Promise.resolve(ok([created]));
+    },
+    now: () => time++,
+    setTimer: () => 1,
+    clearTimer: () => {},
+    onDoc: () => {},
+    onState: () => {},
+  });
+  view.start();
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(seen, [0]);
+});
