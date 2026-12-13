@@ -89,6 +89,9 @@ window.VolleyI18nMessages.fr = {
   'home.settings': 'RÉGLAGES',
   'nav.watchMatches': 'VOIR MATCHS',
   'settings.role': 'Rôle',
+  'settings.admin': 'Administration',
+  'settings.adminOpen': 'ADMINISTRATION WEB',
+  'settings.adminDetail': 'clubs, équipes, joueurs, numéros',
   'settings.account': 'Compte',
   'settings.account.out': 'Non connecté',
   'settings.account.outHint':

@@ -88,6 +88,9 @@ window.VolleyI18nMessages.en = {
   'home.settings': 'SETTINGS',
   'nav.watchMatches': 'WATCH MATCHES',
   'settings.role': 'Role',
+  'settings.admin': 'Administration',
+  'settings.adminOpen': 'WEB ADMINISTRATION',
+  'settings.adminDetail': 'clubs, teams, players, numbers',
   'settings.account': 'Account',
   'settings.account.out': 'Not signed in',
   'settings.account.outHint':

@@ -2392,3 +2392,12 @@ html[data-role='spectator'] #homeSetupCapture,
 html[data-role='spectator'] #homeInsights {
   display: none !important;
 }
+a.su-btn {
+  grid-column: 1 / -1;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 14px;
+  text-align: center;
+  text-decoration: none;
+}

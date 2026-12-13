@@ -205,6 +205,19 @@
       '</div></div>'
     );
   }
+  // Administration web page (UI-ADMIN): offered to the role ADMIN.
+  function adminCard() {
+    if (!window.VolleyRole || window.VolleyRole.current() !== 'admin') return '';
+    return (
+      '<div class="su-card"><label class="field-label">' +
+      esc(t('settings.admin')) +
+      '</label><div class="su-format"><a class="su-btn" href="admin.html" data-setting-admin>' +
+      esc(t('settings.adminOpen')) +
+      '<small>' +
+      esc(t('settings.adminDetail')) +
+      '</small></a></div></div>'
+    );
+  }
   function renderSettings() {
     var h =
       (window.VolleyAccountUi ? window.VolleyAccountUi.cardHtml() : '') +
@@ -221,6 +234,7 @@
       }).join('') +
       '</div></div>' +
       roleCard() +
+      adminCard() +
       themeCard() +
       '<div class="su-card"><label class="field-label">' +
       esc(t('settings.gamepad')) +
