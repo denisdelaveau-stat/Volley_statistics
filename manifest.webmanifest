@@ -1,12 +1,12 @@
 {
-  "name": "Volley Live Capture",
-  "short_name": "Volley Live",
+  "name": "Volley Horizon",
+  "short_name": "Horizon",
   "id": "./",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#071a34",
+  "background_color": "#01030a",
   "theme_color": "#071a34",
   "icons": [
     {

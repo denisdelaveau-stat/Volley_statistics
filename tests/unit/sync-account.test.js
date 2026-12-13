@@ -1,0 +1,159 @@
+'use strict';
+// Account (slice A2): states, sign-up/in/out, anonymous sessions never count, local mode without configuration.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+
+function load(config) {
+  delete require.cache[require.resolve('../../js/sync-account.js')];
+  globalThis.VolleySyncConfig = config;
+  return require('../../js/sync-account.js');
+}
+function fakeClient(over) {
+  let handler = null;
+  const c = {
+    auth: {
+      getSession: async () => ({ data: { session: over && over.session ? over.session : null } }),
+      onAuthStateChange: (fn) => {
+        handler = fn;
+      },
+      signUp: async () => (over && over.signUp) || { data: { user: { id: 'u1' }, session: null } },
+      signInWithPassword: async () =>
+        (over && over.signIn) || { data: { session: { user: { id: 'u1', email: 'a@x.fr' } } } },
+      signOut: async () => ({}),
+    },
+    from: () => ({ select: () => ({ eq: () => ({ limit: async () => ({ data: [{ id: 'club-1' }] }) }) }) }),
+    fire: (s) => handler && handler('X', s),
+  };
+  return c;
+}
+
+test('without URL or key the application stays local: UNCONFIGURED, every action refused', async () => {
+  const A = load({ url: 'https://x.supabase.co', key: '' });
+  assert.equal(A.configured(), false);
+  assert.deepEqual(A.state(), { status: 'UNCONFIGURED', email: null });
+  assert.deepEqual(await A.signIn('a@x.fr', 'password1'), { ok: false, error: 'UNCONFIGURED' });
+});
+
+test('configured and no session: SIGNED_OUT; a stored session is restored by ready()', async () => {
+  const A = load({ url: 'u', key: 'k' });
+  A.use(() => fakeClient());
+  assert.equal(A.state().status, 'SIGNED_OUT');
+  const B = load({ url: 'u', key: 'k' });
+  B.use(() => fakeClient({ session: { user: { id: 'u1', email: 'a@x.fr' } } }));
+  assert.deepEqual(await B.ready(), { status: 'SIGNED_IN', email: 'a@x.fr' });
+});
+
+test('sign in: state SIGNED_IN, listeners told, user id known', async () => {
+  const A = load({ url: 'u', key: 'k' });
+  A.use(() => fakeClient());
+  const seen = [];
+  A.onChange((s) => seen.push(s.status));
+  const r = await A.signIn('a@x.fr', 'password1');
+  assert.equal(r.ok, true);
+  assert.equal(A.state().status, 'SIGNED_IN');
+  assert.equal(A.userId(), 'u1');
+  assert.ok(seen.includes('SIGNED_IN'));
+});
+
+test('sign-up with e-mail confirmation on: account created, not signed in, the caller is told', async () => {
+  const A = load({ url: 'u', key: 'k' });
+  A.use(() => fakeClient());
+  const r = await A.signUp('a@x.fr', 'password1');
+  assert.deepEqual(r, { ok: true, needsConfirmation: true });
+  assert.equal(A.state().status, 'SIGNED_OUT');
+});
+
+test('a server error is returned as text, nothing throws', async () => {
+  const A = load({ url: 'u', key: 'k' });
+  A.use(() => fakeClient({ signIn: { error: { message: 'Invalid login credentials' } } }));
+  assert.deepEqual(await A.signIn('a@x.fr', 'bad'), { ok: false, error: 'Invalid login credentials' });
+  assert.equal(A.state().status, 'SIGNED_OUT');
+});
+
+test('an anonymous session is not an account (SYS-SHARE-29)', async () => {
+  const A = load({ url: 'u', key: 'k' });
+  const c = fakeClient();
+  A.use(() => c);
+  A.client();
+  c.fire({ user: { id: 'anon', is_anonymous: true } });
+  assert.equal(A.state().status, 'SIGNED_OUT');
+  assert.equal(A.userId(), null);
+});
+
+test('sign out returns to SIGNED_OUT; the personal club is read through the database rules', async () => {
+  const A = load({ url: 'u', key: 'k' });
+  A.use(() => fakeClient());
+  await A.signIn('a@x.fr', 'password1');
+  assert.equal(await A.personalClubId(), 'club-1');
+  await A.signOut();
+  assert.equal(A.state().status, 'SIGNED_OUT');
+  assert.equal(await A.personalClubId(), null);
+});
+
+// ---- SYS-SHARE-24: several clubs, one role in each, one active club
+function memoryStorage() {
+  const m = new Map();
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => m.set(k, String(v)),
+    removeItem: (k) => m.delete(k),
+  };
+}
+function clubsClient() {
+  const c = fakeClient();
+  c.from = (table) => {
+    const rows =
+      table === 'clubs'
+        ? [
+            { id: 'club-2', name: 'Antibes VB', kind: 'CLUB' },
+            { id: 'club-1', name: 'Personal', kind: 'PERSONAL' },
+          ]
+        : [
+            { club_id: 'club-1', role: 'ADMIN' },
+            { club_id: 'club-2', role: 'SCORER' },
+          ];
+    const q = {
+      select: () => q,
+      eq: () => q,
+      limit: async () => ({ data: [rows[1]] }),
+      then: (f) => f({ data: rows }),
+    };
+    return q;
+  };
+  return c;
+}
+
+test('the account lists its clubs with its role in each, the personal environment first', async () => {
+  globalThis.localStorage = memoryStorage();
+  const A = load({ url: 'u', key: 'k' });
+  A.use(() => clubsClient());
+  await A.signIn('a@x.fr', 'password1');
+  const list = await A.clubs();
+  assert.deepEqual(
+    list.map((c) => [c.id, c.kind, c.role]),
+    [
+      ['club-1', 'PERSONAL', 'ADMIN'],
+      ['club-2', 'CLUB', 'SCORER'],
+    ]
+  );
+  assert.deepEqual(A.cachedClubs(), list, 'kept for a start without network');
+});
+
+test('the active club is the personal environment until another one is chosen, and only a club of the account', async () => {
+  globalThis.localStorage = memoryStorage();
+  const A = load({ url: 'u', key: 'k' });
+  A.use(() => clubsClient());
+  await A.signIn('a@x.fr', 'password1');
+  await A.clubs();
+  assert.equal(await A.activeClubId(), 'club-1');
+  const seen = [];
+  A.onChange((s) => seen.push(s.status));
+  assert.equal(A.setActiveClub('club-2'), true);
+  assert.equal(await A.activeClubId(), 'club-2');
+  assert.equal(A.cachedClubId(), 'club-2');
+  assert.ok(seen.length, 'the screens are told');
+  A.setActiveClub('club-gone');
+  assert.equal(await A.activeClubId(), 'club-1', 'a club the account left falls back to the personal environment');
+  await A.signOut();
+  assert.equal(A.cachedClubId(), null, 'no club without an account');
+});

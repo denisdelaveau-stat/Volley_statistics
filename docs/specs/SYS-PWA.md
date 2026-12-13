@@ -5,14 +5,14 @@
 | Spec ID | `SYS-PWA` |
 | Status | Current |
 | Version | 1.2 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-11-27 |
 | Source of truth | `sw.js`, `manifest.webmanifest`, `js/index-pwa.js`, `icons/`, `VERSION`, `tools/bump_version.py` |
 | Related specs | SYS-ARCH (files), SYS-DATA (storage durability), UI-HOME (install hint), SYS-DESIGN (icons) |
 
 ## 1. Purpose
 
-Defines how VolleyLive works without network once loaded, how it is installed on a phone or tablet Home screen, and
+Defines how Volley Horizon works without network once loaded, how it is installed on a phone or tablet Home screen, and
 how an installed copy receives a new version.
 
 ## 2. Scope

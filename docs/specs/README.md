@@ -1,6 +1,6 @@
-# VolleyLive specifications
+# Volley Horizon specifications
 
-This folder holds the specifications of VolleyLive as built (v1.28.0 and later): one specification per interface,
+This folder holds the specifications of Volley Horizon as built (v1.28.0 and later): one specification per interface,
 feature or system concern, all written on the same template, each requirement numbered and traced to the tests that
 verify it.
 
@@ -62,6 +62,7 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-SETLINEUP](UI-SETLINEUP.md) | Set line-up sheet | Current |
 | [UI-HUB](UI-HUB.md) | Match Hub (Match Capture) | Current |
 | [UI-LIBRARY](UI-LIBRARY.md) | Match Library | Current |
+| [UI-ADMIN](UI-ADMIN.md) | Administration web page: clubs, teams, players, memberships | Draft |
 | [UI-TEST-MODE](UI-TEST-MODE.md) | TEST mode: the reference match played step by step (removable) | Current |
 | [UI-REPORTS](UI-REPORTS.md) | Match reports and exports | Current |
 | [UI-REPORTS-GENERATION](UI-REPORTS-GENERATION.md) | Match report generation: interactive HTML and PDF | Current |

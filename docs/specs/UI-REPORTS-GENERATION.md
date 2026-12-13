@@ -5,7 +5,7 @@
 | Spec ID | `UI-REPORTS-GENERATION` |
 | Status | Current |
 | Version | 1.4 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-10 |
 | Source of truth | `js/report-model.js` (`window.VolleyReportModel`: model, metric registry, invariants, SHA-256), `js/report-html.js` (`window.VolleyReportHtml`: HTML document, print style, embedded script, file names), `js/report.js` (`window.VolleyReportBuild`: load, validate, normalise), `match-hub.js` (« Rapports de match » buttons), `index.html` (`#matchReportDialog`) |
 | Related specs | UI-REPORTS (dialog and simple exports), UI-REPORTS-GENERATION-NEXT (dedicated PDF engine, bookmarks, fonts, worker, draft), UI-COACH-SET-SUMMARY (metrics and lead rules), UI-COACH-OPP (attack efficiency), SYS-SUMMARY (draft), DOM-STATS, SYS-JSON, SYS-SEC |
@@ -68,7 +68,7 @@ View.
 | `UI-REPORTS-GENERATION-15` | Method A: « Rapport PDF (impression) » opens the report in a new window on its print dialog (`#print`); when a new window is not allowed, the report is downloaded with « Le rapport a été téléchargé : ouvrez-le puis « Imprimer / PDF ». ». A dedicated PDF engine (Method B) waits for a proof that Method A is not enough on the iPad (UI-REPORTS-GENERATION-NEXT). | Decision |
 | `UI-REPORTS-GENERATION-16` | Print: A4 portrait, 12 mm margins, light theme, every section open, match scope with the table by set, status colours plus symbols, vector bars, selectable text. | Readable in black and white |
 | `UI-REPORTS-GENERATION-17` | Pagination: cover and contents on page 1; cards, bars, strips and rows never split; headings kept with what follows; each player on a new page; table headers repeated; appendix on a new page; orphans and widows ≥ 2 lines. | Print quality |
-| `UI-REPORTS-GENERATION-18` | Running header « VolleyLive · Rapport de fin de match · teams · date · sets », footer app version and short log hash on the left, « Page x / y » on the right, no header on page 1 — where the print engine supports page margin boxes; otherwise they are absent and the contents links remain. | Navigation |
+| `UI-REPORTS-GENERATION-18` | Running header « Volley Horizon · Rapport de fin de match · teams · date · sets », footer app version and short log hash on the left, « Page x / y » on the right, no header on page 1 — where the print engine supports page margin boxes; otherwise they are absent and the contents links remain. | Navigation |
 | `UI-REPORTS-GENERATION-19` | Retired in 1.2: bookmarks moved to UI-REPORTS-GENERATION-NEXT-01. | Retired |
 | `UI-REPORTS-GENERATION-20` | Retired in 1.2: embedded fonts, PDF metadata and budgets moved to UI-REPORTS-GENERATION-NEXT-02. | Retired |
 

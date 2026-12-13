@@ -799,7 +799,11 @@
       esc(t('runtime.haptics')) +
       '</span><input type="checkbox" data-runtime-haptic' +
       (prefs.runtimeHaptics ? ' checked' : '') +
-      '></label><button type="button" class="runtime-prefs-close" data-runtime-close-options>' +
+      '></label><button type="button" class="runtime-share" data-runtime-share' +
+      (window.VolleySyncStatus && window.VolleySyncStatus.active ? '' : ' hidden') +
+      '>🔗 ' +
+      esc(t('share.captureButton')) +
+      '</button><button type="button" class="runtime-prefs-close" data-runtime-close-options>' +
       esc(t('runtime.done')) +
       '</button></div>'
     );
@@ -811,7 +815,7 @@
     if (!head.querySelector('.runtime-brand'))
       head.insertAdjacentHTML(
         'afterbegin',
-        '<div class="runtime-brand"><span class="runtime-brand-ball">◉</span><span>VolleyLive</span></div>'
+        '<div class="runtime-brand"><span class="runtime-brand-ball">◉</span><span>Volley Horizon</span></div>'
       );
     if (!head.querySelector('.runtime-head-meta'))
       head.insertAdjacentHTML(

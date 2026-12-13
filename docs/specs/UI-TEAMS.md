@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-TEAMS` |
 | Status | Current |
-| Version | 1.0 |
-| Applies to | VolleyLive v1.28.0 |
-| Last review | 2026-11-28 |
+| Version | 1.1 |
+| Applies to | Volley Horizon v1.28.0 |
+| Last review | 2026-12-13 |
 | Source of truth | `team-management.js` (`window.VolleyTeams`), `team-management.css`, `index.html` (`#teamsScreen`) |
 | Related specs | UI-WIZARD (uses the teams), UI-HOME (entry), SYS-DATA 6.6 (team library), DOM-LIBERO-01 (libero position) |
 
@@ -65,6 +65,8 @@ workspace PRÉPARATION & SAISIE.
 
 `volleyCapture.library.v1`, `team[<name>]` (SYS-DATA 6.6); the team name is the key.
 
+**Target (decided 2026-12-13, not built).** The base element will be the player, attached to one or more teams; in each team the membership carries the position and the number (one current value, no history), and the teams are attached to a club (`TO_DO/SYS-DATABASE.md` chapter 12). The rosters of this screen stay as they are: the new model is not migrated from them. The rule for minors is left for later.
+
 ## 7. Interface
 
 `#teamsScreen`: overview `#teamOverview` (`#teamNew`, `#teamsBody`, `#teamCount`, `#teamImport`, `#teamsBack`);
@@ -89,3 +91,4 @@ with the keyboard. Texts: `teams.*` keys.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-28 | First version; replaces `docs/VolleyLive_Team_Management_Specification.md` (texts now quoted in French). |
+| 1.1 | 2026-12-13 | Target data model noted in section 6: player, membership (position, number), team, club (not built). |

@@ -2663,3 +2663,19 @@ html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
   font-weight: 900;
   text-align: center;
 }
+
+.runtime-share {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 10px 0 0;
+  border: 1.5px solid #35d07f;
+  border-radius: 10px;
+  background: transparent;
+  color: #35d07f;
+  font: inherit;
+  font-weight: 800;
+}
+.runtime-share[hidden] {
+  display: none;
+}

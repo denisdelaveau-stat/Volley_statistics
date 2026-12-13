@@ -64,7 +64,10 @@ def test_match_library_rows_and_fixed_actions_fit_phone_and_tablet(browser):
         page.evaluate("m=>{localStorage.setItem('volleyCapture.match.v1',JSON.stringify(m));localStorage.setItem('volleyCapture.events.v1','[]');localStorage.setItem('volleyCapture.chartData.v1','[]')}", match)
         page.reload(); page.locator("#homeInsights").click(); page.locator("#insightsMatchLibrary").click()
         assert_in_view(page, ".library-row")
-        assert page.locator(".library-action-bar button").evaluate_all("els => els.every(e => e.getBoundingClientRect().height >= 48)")
+        # « Partager ce match » is hidden until a server match is selected: shown here so that its size is checked too.
+        page.evaluate("document.getElementById('libraryShare').hidden = false")
+        sizes = page.locator(".library-action-bar button:not([hidden])").evaluate_all("els => els.map(e => e.getBoundingClientRect().height)")
+        assert len(sizes) == 4 and all(h >= 48 for h in sizes), sizes
         assert page.locator("#matchLibraryScreen").evaluate("e => e.scrollWidth <= e.clientWidth + 1")
         assert not errors
         page.close()

@@ -5,7 +5,7 @@
 | Spec ID | `UI-COACH-RANKING` |
 | Status | Current |
 | Version | 1.3 |
-| Applies to | VolleyLive v1.28.0, build 342 and later |
+| Applies to | Volley Horizon v1.28.0, build 342 and later |
 | Last review | 2026-12-11 |
 | Source of truth | `js/coach-ranking.js` (page), `js/shared-ranking.js` (`VolleyRanking`: figures, orders, cards), `css/ranking.css`, `js/coach-nav.js` (tab), `js/coach-home.js` (card), `coach.js` (dispatch, state reset) |
 | Related specs | UI-SPECTATOR-RANKING (the same ranking for the spectator), DOM-STATS-19 (orders), UI-PLAYER-CARD (player model, chip, sheet), UI-COACH (shell), UI-COACH-HOME |

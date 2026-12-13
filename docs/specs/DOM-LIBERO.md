@@ -5,7 +5,7 @@
 | Spec ID | `DOM-LIBERO` |
 | Status | Current |
 | Version | 1.0 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-11-27 |
 | Source of truth | `js/index-rotation.js` (replay), `js/index-substitution-rules.js` (`liberos`, `liberoSwap`, `liberoUnable`, `unableLiberos`), `statistics/adapter.js` (Spectator matrix) |
 | Related specs | DOM-ROTATION, DOM-LINEUP (acting libero per set), DOM-SUBS, UI-SUBS (sheet), UI-SETLINEUP |

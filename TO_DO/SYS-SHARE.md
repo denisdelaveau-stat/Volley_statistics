@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `SYS-SHARE` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.4 |
-| Applies to | Target, after VolleyLive v1.28.0 |
-| Last review | 2026-11-29 |
+| Version | 0.16 |
+| Applies to | Target, after Volley Horizon v1.28.0 |
+| Last review | 2026-12-13 |
 | Source of truth | None yet. The application as built keeps every match on the device (SYS-DATA). |
-| Related specs | SYS-SYNC (target data architecture, synchronization protocol), SYS-JSON (schema 2.1 document), SYS-DATA, SYS-SEC, UI-HUB (conflict dialog), UI-SPECTATOR, UI-COACH |
+| Related specs | SYS-SYNC (events, ordering, synchronization protocol, delivery plan), SYS-SERVER (server, API, security, hosting), SYS-SUMMARY, SYS-JSON (schema 2.1 document), SYS-DATA, SYS-SEC, UI-HUB (conflict dialog), UI-SPECTATOR, UI-COACH |
 
 ## 1. Purpose
 
@@ -30,8 +30,12 @@ matches can be pushed to an account later. Base features work without an account
 - Producer: the capture device that owns the live match and writes its events.
 - Consumer: a Spectator View or Coach View that reads a match, live or from a downloaded copy.
 - Share link: a read-only link to one match, anonymous by default.
-- Club account: an ordinary account used by several people, with its own history.
+- Club: the organization that owns matches, teams and players. A user without a club works in a personal club, a club of one. A user can belong to several clubs, with one role per club, and works in one active club at a time.
+- Club account: a club used by several people, with its own history.
+- Profile types that can push to the server: a **club profile** (a coach, or a scorer of the club) pushes into the club section, where the matches are visible to the members who have the right to see them (§6.4); an **individual profile** pushes into its own personal environment, visible to its owner only (and, read only, to the holders of a share link). The personal environment is the personal club of one.
+- Capture mode, chosen per match when it is created: **local** (the match stays on the device, never sent to the server, `-31`) or **synchronized** (the match belongs to a club, its events go to the server through the outbox, `-01`, `-03`). A synchronized match still works offline and is sent on reconnection. A local match becomes synchronized only by an explicit upload (`-13`); a synchronized match is never turned back into a local one.
 - Outbox: the events accepted locally and not yet confirmed by the server, persisted on the device.
+- Roles: in a club, a member is `ADMIN`, `COACH` or `SCORER` (the person who records the match). A spectator has no account and no role: a share link gives anonymous read access to one match. Their mapping to the roles of SYS-SYNC §S15 is decision 22 there.
 
 ## 4. Requirements
 
@@ -50,20 +54,40 @@ matches can be pushed to an account later. Base features work without an account
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `SYS-SHARE-07` | One writer per match: writes require the owner's authenticated producer session; a second device trying to write is refused with the Match Hub conflict message; no takeover. | D1, R4 |
-| `SYS-SHARE-08` | Consumers are read-only: through a share link (anonymous session) or signed in. A share link can never write, through the interface or the API. | D7, D9 |
-| `SYS-SHARE-09` | Features without an account: local capture, viewing a shared match live, downloading a shared match. Features that need an account: pushing a live match, uploading a local match, personal history across devices, creating and revoking share links, club account. | R8, §6.2 |
-| `SYS-SHARE-10` | Each match has one owner account; each user sees only their own history; a club account sees its own history; the club account admin adds and removes members. | D10, D14, R11 |
-| `SYS-SHARE-11` | A share link expires one month after creation by default; the owner can revoke it at any time. | D13 |
+| `SYS-SHARE-07` | One writer per match: writes require the authenticated producer session of a member of the club who may capture (`SCORER`, `COACH` or `ADMIN`, §6.4); a second device trying to write is refused with the Match Hub conflict message; no takeover. | D1, R4 |
+| `SYS-SHARE-08` | Consumers are read-only: through a share link (anonymous session) or signed in. A share link can never write, through the interface or the API. | D7, D9 | The public readers apply the publication filter (migration `005`): no private note, comment, correction reason or diagnostic, at any depth, and no technical column.
+| `SYS-SHARE-09` | Features without an account: local capture (a special case kept for now, decided 2026-12-11: the match stays on the device and is not shared), viewing a shared match live, downloading a shared match. Features that need an account: pushing a live match, uploading a local match, personal history across devices, creating and revoking share links, club account. | R8, §6.2 |
+| `SYS-SHARE-10` | Each match belongs to one club (a personal club for a user without one) and has one owner account; each user sees the history of the clubs they belong to; the club admin adds and removes members. | D10, D14, R11, 2026-12-11 |
+| `SYS-SHARE-23` | Every match, event, team and player belongs to one club; a club never reads the data of another club, whatever the role of the user in a third club. | Multi-club decision |
+| `SYS-SHARE-24` | A user can belong to several clubs, with one role per club (`ADMIN`, `COACH` or `SCORER`, §6.4); every screen works in the active club, which the user can change. | Multi-club decision |
+| `SYS-SHARE-25` | Two clubs playing each other keep two separate matches: an opponent is a name and a roster inside the match, never a link to another club's data. A link between clubs, by invitation, is a later extension. | Multi-club decision |
+| `SYS-SHARE-11` | A match link expires one month after creation by default; the owner can revoke it at any time. A club link (`-38`) has no expiry by default and can be revoked and re-issued. | D13 |
 
 ### 4.3 Offline copies, upload and retention
 
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `SYS-SHARE-12` | A consumer can download the full schema 2.1 document and view it without network. | R9, D12 |
-| `SYS-SHARE-13` | A match captured locally can be uploaded to the owner's account at any time, idempotently by `matchId` and `eventId`. | R10, D6 |
+| `SYS-SHARE-13` | The file of a match captured locally (`-32`) can be imported into the owner's account by a signed-in user, as a new synchronized match, idempotently by `matchId` and `eventId`. The local match itself is not converted (`-31`). Built: « Envoyer vers mon compte » in the library (`UI-LIBRARY-26`); the id of the server match comes from the account and the local id, the id of each event from the file, the sender is `import-<server id>`, so a second send adds nothing. | R10, D6 |
 | `SYS-SHARE-14` | Matches are kept permanently unless deleted by the owner or a club admin, or under a written deletion request; the maintainer runs cleanup only under a written policy. | R12, D11 |
-| `SYS-SHARE-15` | No minor-specific handling; player names are personal data under the general privacy review (SYS-SEC), done before any data reaches a server. | D15 |
+| `SYS-SHARE-15` | Retired in 0.6 (replaced by `-26`). | D15 |
+| `SYS-SHARE-26` | Player names and data are personal data, and a club may hold data of minors: a privacy review (SYS-SEC), with a rule for minors, is done and recorded before any real data reaches a server. | Multi-club decision |
+| `SYS-SHARE-28` | Protection of user data: a user reads or changes only the content that belongs to a club they are a member of, or the single match of a share link they hold (read only). Everything else is refused by default, whatever the screen, the API or the realtime channel used, and a refusal never reveals whether the content exists. | Data protection decision |
+| `SYS-SHARE-29` | Every club role (`ADMIN`, `COACH`, `SCORER`) needs an account and a signed-in session; a spectator needs none. The role of a member in a club decides what they can do in that club, as in the table of §6.4; the server checks it on every request. | Club roles decision |
+| `SYS-SHARE-30` | The role chosen in the Settings of the application (home screen cards) is a display preference only: it never grants a right. The rights come from the role of the account in the club. | Club roles decision |
+| `SYS-SHARE-31` | Local mode: a match captured in local mode stays on the device. It has no outbox, nothing is sent to the server, and no live sharing (share link) is offered for it. It is never converted: the mode is chosen when the match is created and is final. Its exported file can be imported to the server later (`-13`, `-32`). | Local mode decision |
+| `SYS-SHARE-32` | A local match can be exported as a schema 2.1 file (SYS-JSON) and sent by any means, for example by email, and imported on another device. The imported match is a local match of that device (`-31`): importing never sends it to the server, and the file is validated as any import (SYS-SEC). | Local mode decision |
+| `SYS-SHARE-33` | Two profile types can push to the server: a club profile, whose matches go to the club section and are visible to the club members according to their rights (§6.4); and an individual profile, whose matches go to the personal environment of the account. | Profile types decision |
+| `SYS-SHARE-34` | The personal environment is private to its owner: no other account can read it, it has no members until it is converted (`-35`), and its matches are shared only by share link (`-08`) or by file (`-32`). | Profile types decision |
+| `SYS-SHARE-35` | A person can hold both an individual profile and club profiles with the same account. An individual profile can become a club: the owner converts the personal environment into a club, keeps all its matches, becomes its `ADMIN` and can then invite members; the conversion is explicit and is never turned back. | Profile types decision |
+| `SYS-SHARE-36` | Only an account to which the platform administrator has granted the right can create a club or convert its personal environment into one (`-35`); every other account can join a club only by invitation. The platform administrator is not a club role: they grant and withdraw that right, and have no access to the matches of a club or of a personal environment through the application; any other access is audited. | Club creation decision |
+| `SYS-SHARE-37` | A person joins a club by an invitation link made by the club `ADMIN`: single use, valid 7 days by default, giving the role `COACH` or `SCORER` (never `ADMIN`, set by the admin), and accepted by a signed-in account; the link can be revoked before use. | Invitation decision (proposed values) |
+| `SYS-SHARE-38` | One link per club: its holder, with no account, sees the matches of the club that are live now, and opens them as in `-08`; a match that has ended leaves the list. The club `COACH` or `ADMIN` creates and revokes it. | Club link decision | Built (slice A3c): `UI-LIBRARY-22` creates and revokes it, `UI-SPECTATOR-11` shows the list then one match; a match that has ended less than 30 minutes ago can still be opened by a viewer who is watching it (final score), though it no longer appears in the list.
+| `SYS-SHARE-39` | The person who records a match (`SCORER`, `COACH` or `ADMIN` of the club) can create and revoke the share links of that match, from the library and from the capture screen (`UI-LIBRARY-21`, `UI-CAPTURE-25`). A link is valid one month, its token is shown once and only its hash is stored, and it carries the project and the public key so that a device without configuration can read the match. The club link (`-38`) stays reserved to `COACH` and `ADMIN`. The `SCORER` still does not read the events of the match. Built (slice A3a, migration `004`). | Product owner, 2026-12-12 |
+| `SYS-SHARE-40` | **Supporter account and club subscription** (built, slice D1, 2026-12-12; verified on the test server by TEST_SYS, 2026-12-13). A person can create an account with no club role. It has no right on any club and reads like a link holder (`-08`). It subscribes to a club through a **subscription link** that the club distributes (made and revoked by the club `COACH` or `ADMIN`, like the club link `-38`; there is no open search of clubs). Once subscribed, the supporter sees the list of the followable teams of that club (`-41`) and ticks those to follow; a library section « Matchs en direct de mes équipes » lists the live matches of the ticked teams and opens them in the Spectator View (`UI-SPECTATOR-10` states). The supporter can untick a team or leave the club at any time. A spectator can still follow a single match with a link and no account (`-09`). | Product owner, 2026-12-12 |
+| `SYS-SHARE-41` | **Followable teams** (built, slice D1, 2026-12-12; verified on the test server by TEST_SYS, 2026-12-13). Teams are created from the team name of each synchronized match (a typo makes a second team; accepted for D1). The club `ADMIN` decides, per team, whether it appears in the list offered to subscribers, and which of its matches are public; the default is not followable. A supporter never sees a team that is not followable, nor a club they are not subscribed to. What a supporter sees goes through the publication filter (no private notes, no correction reasons, A3c) and respects the rule for minors (`-26`). The choice of teams is a private list of the supporter: the club sees at most a count per team, never who follows. | Product owner, 2026-12-12 |
+| `SYS-SHARE-42` | **Start-of-match notification** (built, slice D2, 2026-12-12; the queue and its recipients verified by TEST_SYS when the database is reachable; the delivery by the push service checked by hand). Decided: the sender is an Edge Function woken by a database webhook on a queue table filled once per match (when `MATCH_STARTED` has been received less than 15 minutes ago and the match has a team); the switch « Me notifier » is in « Mes équipes », per device. A supporter who ticked a team (`-40`) and has allowed notifications receives one notification when a match of that team starts (`MATCH_STARTED`), once per match, with the team names only. Opt-in per device, and a supporter can turn it off per team (unticking the team also stops it). Delivery is best effort: on iPhone it needs the application installed on the home screen (iOS 16.4 or later) and a permission asked after a tap; no notification is a promise. The private key of the sender stays on the server side and never in the repository. | Product owner, 2026-12-12 |
+| `SYS-SHARE-27` | Before the first real club: backups of the database are in place and a storage quota per club is defined. | Multi-club decision |
 
 ### 4.4 Behaviour shown to the user
 
@@ -77,9 +101,9 @@ matches can be pushed to an account later. Base features work without an account
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `SYS-SHARE-19` | Transport: producer → server by HTTP POST batches (idempotent, authenticated); server → consumers by the platform's realtime channel, one read-only channel per match; SSE if the platform channel misses `-01`. | D2 |
-| `SYS-SHARE-20` | The server event table is the source of truth; snapshots and downloads are derived and can be rebuilt. The producer assigns `sequenceNumber`; the server reports the highest contiguous sequence; consumers apply contiguous events only and refetch from their last sequence on a gap. | D3, D4 |
-| `SYS-SHARE-21` | Hosting: a managed Postgres backend (Supabase), EU region, with authentication, row-level security and realtime; validated by a spike (phase P1) before commitment. Alternatives considered: Firebase, a self-hosted Python server. | D8 |
+| `SYS-SHARE-19` | Transport: producer → server by HTTP POST batches (idempotent, authenticated); server → consumers by the platform's realtime channel, one read-only channel per match; SSE if the platform channel misses `-01`. The contract (batch, ACK, errors) is defined once, in SYS-SYNC §S12 and SYS-SERVER §S13. | D2 |
+| `SYS-SHARE-20` | The server event table is the source of truth; snapshots and downloads are derived and can be rebuilt. The producer numbers its events with a `clientSequence`; the server assigns the canonical `serverSequence` and reports the highest contiguous one (SYS-SYNC decision 21); consumers apply contiguous `serverSequence` only and refetch from their last one on a gap. | D3, D4 |
+| `SYS-SHARE-21` | Hosting: a managed Postgres backend (Supabase), EU region: project `volleylive-dev`, Frankfurt, created 2026-12-11, with authentication, row-level security and realtime; validated by a spike (phase P1) before commitment (SYS-SERVER §6.2). Alternatives considered: Firebase, a self-hosted Python server. | D8 |
 | `SYS-SHARE-22` | The capture and the consumers compute the match state with the same derivation module, extracted from the capture engine first (phase P0). | Shared rules |
 
 ## 5. States, errors and edge cases
@@ -95,24 +119,20 @@ matches can be pushed to an account later. Base features work without an account
 
 ## 6. Data
 
-### 6.1 Contract (draft)
+### 6.1 Contract
 
-Batch upload, `POST /matches/{matchId}/events` (signed-in owner session):
+This spec owns no technical contract. The batch upload, the ACK, the errors and the realtime messages are those of
+SYS-SYNC §S12.2, §S12.3, §S12.5 and SYS-SERVER §S13; the tables, functions and row-level security are in
+SYS-SERVER §6.2. What this spec requires of them:
 
-```json
-{ "producerId": "string", "events": [{ "...schema 2.1 event...": "" }] }
-```
+- the upload of one batch is authenticated as the owner and idempotent by `eventId`;
+- the snapshot and download, `{ lastSequence, document }` in schema 2.1, are readable with a share link or an owner
+  session, and never writable;
+- the upload of a local match sends the same document once to the owner account;
+- the realtime channel carries one message per event with its `serverSequence`.
 
-Response: `{ "acceptedUpTo": 142, "rejected": [{ "eventId": "string", "reason": "string" }] }`.
-
-Snapshot and download, `GET /matches/{matchId}/snapshot` (share link or owner session):
-`{ "lastSequence": 142, "document": { "...schema 2.1 document...": "" } }`.
-
-Upload of a local match: the same document, sent once to the owner account. Realtime: one message per event with its
-`sequenceNumber`.
-
-Events already carry `eventId`, `matchId`, `sequenceNumber`, `status` (`ACTIVE`, `CORRECTED`, `VOIDED`),
-`provenance`, and `eventType` includes `CORRECTION` (SYS-JSON).
+Events already carry `eventId`, `matchId`, `status` (`ACTIVE`, `CORRECTED`, `VOIDED`), `provenance`, and `eventType`
+includes `CORRECTION` (SYS-JSON); `clientSequence` and `serverSequence` are defined in SYS-SYNC §S4.4.
 
 ### 6.2 Feature split
 
@@ -135,6 +155,27 @@ Events already carry `eventId`, `matchId`, `sequenceNumber`, `status` (`ACTIVE`,
 | Reconnection after 2 min offline (about 20 events) | All events, in order, no duplicates, no reload |
 | Download of a full match | Under 5 s; a few hundred KB per match (to measure) |
 
+### 6.4 Club roles (proposed, to confirm)
+
+| Action in a club | Spectator (share link, no account) | `SCORER` | `COACH` | `ADMIN` |
+|---|---|---|---|---|
+| Spectator View of the match, live or finished (no private notes, no correction reasons) | Yes, the one match of the link | Yes | Yes | Yes |
+| Capture a match (the one writer, `-07`), undo its last action | No | Yes | Yes | Yes |
+| Coach View: statistics, rotations, player sheets | No | No | Yes | Yes |
+| Create a match, set the line-up, manage teams and players | No | No | Yes | Yes |
+| Correct an event already sent to the server | No | No | Yes | Yes |
+| Reports, season, export | No | No | Yes | Yes |
+| Create and revoke the share links of a match (`-39`) | No | Yes | Yes | Yes |
+| Create and revoke the club link (`-38`) | No | No | Yes | Yes |
+| Subscribe to a club, tick its followable teams, see their live matches (`-40`, `-41`) | Supporter account only | Yes | Yes | Yes |
+| Create and revoke the subscription link of the club, make a team followable (`-40`, `-41`) | No | No | Yes | Yes |
+| Delete a match | No | No | No | Yes |
+| Add, remove members and change their role; club settings | No | No | No | Yes |
+
+A spectator never needs an account (`SYS-SHARE-09`): a match link (`-08`) opens one match, a club link (`-38`) opens the
+matches of the club that are live. A `SCORER` does not see the Coach View (decided 2026-12-11). Open point: whether a match
+can be assigned to one named scorer.
+
 ## 7. Interface
 
 ```
@@ -148,10 +189,7 @@ Events already carry `eventId`, `matchId`, `sequenceNumber`, `status` (`ACTIVE`,
  [Spectator View] [Coach View]  — anonymous via share link, or signed in · live state | offline copy
 ```
 
-Phases: P0 shared derivation module (capture unchanged, gate green); P1 hosting spike (anonymous sign-in, row-level
-security so a link is read-only, realtime, download, latency); P2 accounts, ownership, history, club account; P3
-producer outbox and sync, upload of a local match; P4 consumers in Spectator and Coach (snapshot, realtime, download,
-offline copy); P5 share links (create, expire, revoke), deletion and retention, reconnection, `sw.js` assets, SYS-ARCH.
+The phases P0 to P5 are the delivery plan of SYS-SYNC §S20 (one plan for sharing, synchronization and the server), delivered in the slices A, B and C of `TO_DO/SYS-SLICES.md`.
 
 ## 8. Accessibility and language
 
@@ -160,21 +198,41 @@ SYS-I18N.
 
 ## 9. Acceptance and traceability
 
-To be written as automated tests when implemented (two browsers, network throttling).
+Automated by TEST_SYS (`tests/test_sys/`, SYS-QA-15) against the test project: an iPhone, an iPad and a PC as separate
+browser contexts, fresh fictional accounts at every test. « (base) » marks a test that runs only when
+`SUPABASE_DB_URL` is set; pgTAP is `supabase/tests/database/`. A requirement not built yet has an expected failure.
 
 | Requirement | Verified by |
 |---|---|
-| `SYS-SHARE-01`, `-02` | Live path: an event captured on device A appears on device B within 3 s. |
-| `SYS-SHARE-03` | Offline producer: 2 min offline, about 20 events; on reconnection all arrive in order, no duplicate. Outage: with the server unreachable, capture works end to end. |
-| `SYS-SHARE-04` | Late join: a consumer opened mid-match shows the correct score and rotation. Stream drop: recovery without reload or lost sequence. |
-| `SYS-SHARE-05`, `-06` | Correction: a `CORRECTION` event updates the consumer exactly as the local state; older archives still load. |
-| `SYS-SHARE-07`, `-08` | Read-only: a share link cannot write, through the interface or the API; a second producer is refused. |
-| `SYS-SHARE-09` to `-11` | Club account: uploads appear in the club history, individual histories stay separate; link expiry and revocation. |
-| `SYS-SHARE-12` | Download: a consumer downloads a match, turns off the network and views it. |
-| `SYS-SHARE-13` | Upload: a local match uploaded to an account appears in that account's history and not in another's. |
-| `SYS-SHARE-14`, `-15` | Deletion: the owner deletes a match; its channel closes and its link no longer works. Privacy review recorded. |
-| `SYS-SHARE-16` to `-18` | Manual: producer counter, consumer states and match end on two devices. |
-| `SYS-SHARE-19` to `-22` | P1 spike findings recorded in this spec; P0 gate green. |
+| `SYS-SHARE-01` | `tests/test_sys/test_requirements.py::test_share_01_a_point_reaches_the_follower_within_3_seconds` (measured, three points) |
+| `SYS-SHARE-02` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_then_loses_and_finds_the_network` (Spectator View without reload); the Coach View polls the server every 3 s and downloads the match again only when `last_sequence` moved: `test_requirements.py::test_share_02_the_coach_view_follows_the_match_without_reload` |
+| `SYS-SHARE-03` | `tests/test_sys/test_offline_accounts.py::test_2_points_wait_offline_then_arrive_in_order_without_duplicate` (offline, app closed and reopened, order, no duplicate) |
+| `SYS-SHARE-04` | `tests/test_sys/test_requirements.py::test_share_04_a_late_follower_gets_the_whole_current_state`; stream drop: `test_share.py::test_5_a_visitor_follows_live_…` |
+| `SYS-SHARE-05` | `tests/test_sys/test_devices.py::test_1_undo_after_sending_voids_the_point_on_the_server`, `test_requirements.py::test_share_05_an_undo_reaches_the_follower` |
+| `SYS-SHARE-06` | Browser tests of the library and of the import (older archives) |
+| `SYS-SHARE-07` | `tests/test_sys/test_requirements.py::test_share_07_a_second_device_cannot_write_the_match` (API), `::test_share_07_a_second_device_holding_the_match_is_told_and_keeps_its_point` (screen); pgTAP 001 |
+| `SYS-SHARE-08` | `tests/test_sys/test_share.py::test_6_read_only_revoked_and_forged_links`; pgTAP 001, 005 |
+| `SYS-SHARE-09`, `-10` | `tests/test_sys/test_devices.py::test_1_…`, `test_offline_accounts.py::test_3_…` |
+| `SYS-SHARE-11`, `-39` | `tests/test_sys/test_share.py::test_4_the_coach_shares_…`, `::test_6_read_only_revoked_and_forged_links`, `test_club_link_and_rest.py::test_4_5_4_8_4_9_…`; expiry: pgTAP 001 |
+| `SYS-SHARE-12` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_…` (« COPIE HORS LIGNE »), `test_devices.py::test_1_the_phone_records_…` (copy downloaded) |
+| `SYS-SHARE-13` | `tests/test_sys/test_requirements.py::test_share_13_a_local_match_file_is_sent_to_the_account_once`; unit `tests/unit/sync-document.test.js` (import: …) |
+| `SYS-SHARE-14` | `tests/test_sys/test_requirements.py::test_share_14_deleting_a_match_ends_its_link` |
+| `SYS-SHARE-16` | `tests/test_sys/test_requirements.py::test_share_16_the_capture_shows_pending_events_and_the_account`; the time of the last sync is shown in the bubble of the sync dot (`outbox.lastSyncAt`): `::test_share_16_the_capture_shows_the_time_of_the_last_sync` |
+| `SYS-SHARE-17`, `-18` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_…`, `::test_5_8_the_end_of_the_match_reaches_the_visitor` |
+| `SYS-SHARE-19` to `-22` | P1 spike findings recorded in this spec; P0 gate green |
+| `SYS-SHARE-23`, `-28` | `tests/test_sys/test_devices.py::test_3_accounts_are_isolated_…`, `test_supporters.py::test_10_8_…`; pgTAP 001, 002 |
+| `SYS-SHARE-24` | `tests/test_sys/test_requirements.py::test_share_24_the_active_club_is_chosen_in_the_settings_and_filters_the_library` (needs `SUPABASE_DB_URL`); unit `tests/unit/sync-account.test.js` (several clubs, active club) |
+| `SYS-SHARE-25` | pgTAP 002 |
+| `SYS-SHARE-26`, `-27` | Privacy review and backups recorded before the first real club (not a test) |
+| `SYS-SHARE-29` | `tests/test_sys/test_devices.py::test_7_…` (base); pgTAP 002, 004 |
+| `SYS-SHARE-30` | `tests/test_sys/test_requirements.py::test_share_30_the_role_of_the_settings_grants_no_right` |
+| `SYS-SHARE-31` | `tests/test_sys/test_devices.py::test_1_a_local_match_never_reaches_the_server`, `test_share.py::test_4_a_local_match_has_no_share_button` |
+| `SYS-SHARE-32` | Browser tests of the export and import of the library |
+| `SYS-SHARE-33` to `-36` | `tests/test_sys/conftest.py` fixture `club` (base: grant by the platform, conversion of the personal environment), `test_admin_web.py` (base); pgTAP 002 |
+| `SYS-SHARE-37` | `tests/test_sys/test_devices.py::test_7_…` (base: invitation made and accepted); pgTAP 002 |
+| `SYS-SHARE-38` | `tests/test_sys/test_club_link_and_rest.py::test_7b_the_club_link_lists_live_matches_follows_one_and_can_be_revoked`; pgTAP 001, 005 |
+| `SYS-SHARE-40`, `-41` | `tests/test_sys/test_supporters.py` (subscription, ticked teams, count without names, live matches, leaving, revoked link), `test_club_link_and_rest.py::test_10_4_to_10_7_…`; pgTAP 006 |
+| `SYS-SHARE-42` | `tests/test_sys/test_notifications.py::test_12_one_notification_only_for_the_followed_team_and_the_switch_on` (base), `::test_12_10_…`; `tests/unit/sw-push.test.js`; pgTAP 007; delivery by the push service: by hand |
 
 ## 10. History
 
@@ -184,13 +242,28 @@ To be written as automated tests when implemented (two browsers, network throttl
 | 0.2 | 2026-11-25 | Owner decisions: hosting (D8), anonymous consumers with accounts for the rest (D7, D9), per-user history and club account (D10), permanent retention with deletion (D11), no device handover (D1), offline download and upload (D6, D12, R9, R10). |
 | 0.3 | 2026-11-25 | Owner decisions: club admin manages membership (D14), share links expire after one month (D13), no minor-specific handling (D15). |
 | 0.4 | 2026-11-29 | Rewritten on the spec template as `SYS-SHARE` (was `TO_DO/REALTIME_SHARING_WORKING_SPEC.md`); R1–R12 and D1–D15 become `SYS-SHARE-01` to `-22`. |
+| 0.5 | 2026-12-11 | Consolidation with SYS-SYNC (`SYS-CONSOLIDATION`): the canonical sequence is the server's (`serverSequence`; the producer's is `clientSequence`), the technical contract is owned by SYS-SYNC and the new SYS-SERVER (§6.1 reduced to what this spec requires), roles defined, hosting recorded (`volleylive-dev`), the phases P0 to P5 are the plan of SYS-SYNC §S20. Requirement ids unchanged. |
+| 0.6 | 2026-12-11 | Invitation link (`-37`), club link (`-38`), profile types (`-33` to `-35`), club creation right (`-36`), local mode (`-31`, `-32`), club roles (`ADMIN`, `COACH`, `SCORER`; a spectator has no account, §6.4, `-29`, `-30`, `-07` reworded), data protection (`-28`) and multi-club decisions (`SYS-CONSOLIDATION` §2): the club owns matches, teams and players; personal club for a lone user; several clubs per user; separate matches for two clubs; privacy review and minors (`-15` retired, `-26`); backups and quota (`-27`). New `-23` to `-27`. |
+| 0.7 | 2026-12-11 | A local match stays local for ever; its file can be imported as a new synchronized match (`-13`, `-31`). Open point O5 added (copies kept on a shared device). |
+| 0.8 | 2026-12-12 | O5 decided: sign-out removes the copies of the server from the device (`UI-LIBRARY-20`); local matches stay. |
+| 0.9 | 2026-12-12 | The person who records can share (`-39`, §6.4: `SCORER` creates and revokes the links of a match, not the club link). Proposed: supporter accounts, followable teams and start-of-match notifications (`-40` to `-42`, O6, O7), slice D. |
+| 0.10 | 2026-12-12 | Supporters reworked: a supporter subscribes to a club by a subscription link, then ticks the followable teams in a list (`-40`, `-41`, `-42`, §6.4, O6). |
+| 0.11 | 2026-12-12 | Club link built (`-38`); publication filter of the public readers (`-08`, migration `005`). |
+| 0.13 | 2026-12-12 | Start-of-match notification built (`-42`, slice D2, migration `007`, Edge Function `notify-match-start`). |
+| 0.14 | 2026-12-13 | Section 9 written: every requirement is traced to TEST_SYS (`tests/test_sys/`, end-to-end on the test server), pgTAP or a unit test; not built yet: `-02` (Coach View live), `-16` (time of the last sync), `-13`, `-24`. |
+| 0.15 | 2026-12-13 | `-02` (the Coach View of a server match follows it without reload: 3 s read of `last_sequence`, document downloaded again only if it moved) and `-16` (the capture shows « Last sync: HH:MM ») are built; only `-13` and `-24` remain. |
+| 0.16 | 2026-12-13 | `-13` (send the file of a local match to the active club, idempotent) and `-24` (clubs of the account with their role, active club chosen in the Settings and followed by the new match, the club link, the supporters and the server library) are built. Not converted: the copies already downloaded on a device keep no club and stay listed whatever the active club. |
+| 0.12 | 2026-12-12 | Supporters built (slice D1, migration `006`): subscription link, followable teams, « Mes équipes », live matches of the ticked teams, Spectator View by account (`-40`, `-41`). The notification (`-42`) stays proposed (D2). |
 
 ### Open questions
 
-- O1 — Club account governance: the admin manages membership (D14); still open: how the club account is created.
+- O1 — Club account governance: the club admin manages membership (D14); the creation of a club is decided: the platform administrator grants the right (`-36`). Still open: how an account asks for that right.
 - O2 — Data export: proposed, a user can export their own matches as schema 2.1 JSON at any time.
 - O3 — Deletion policy: definition of « inactive » or « orphaned » data for cleanup, and the notice period.
 - O4 — Link re-issue: can a new link be issued after one expires or is revoked? Assumed yes.
+- O6 — Followable teams (`-41`): whether the club publishes a team once, or match by match; the default for a youth team; who tells the parents; whether the subscription link can expire or be limited in number of subscribers; whether a club can remove a subscriber.
+- O7 — Notifications (`-42`): the delivery service and its cost, the behaviour on iPhone when the application is not installed (no push), a fallback (an e-mail or the list in the library), and the volume limit per club.
+- O5 — Shared device: decided 2026-12-12, closed. Sign-out removes the copies of server matches and the list of the account from the device (`UI-LIBRARY-20`); local matches stay; the matches come back as cloud lines after a new sign-in. Remaining detail: a synchronized match captured on the device is not removed (it may hold events not yet sent).
 
 ### Risks
 

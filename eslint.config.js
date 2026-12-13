@@ -60,8 +60,17 @@ module.exports = [
   },
   {
     // UMD footer: exports the adapter to Node when loaded outside the browser.
-    files: ['statistics/adapter.js'],
-    languageOptions: { globals: { module: 'readonly' } },
+    files: [
+      'statistics/adapter.js',
+      'js/sync-outbox.js',
+      'js/sync-client.js',
+      'js/sync-account.js',
+      'js/sync-document.js',
+      'js/sync-library.js',
+      'js/sync-share-view.js',
+      'js/admin.js',
+    ],
+    languageOptions: { globals: { module: 'readonly', require: 'readonly' } },
   },
   {
     files: ['sw.js'],
@@ -73,7 +82,7 @@ module.exports = [
     languageOptions: { sourceType: 'commonjs', globals: { ...globals.node } },
   },
   {
-    files: ['eslint.config.js'],
+    files: ['eslint.config.js', 'supabase/tests/*.mjs', 'tests/test_sys/*.mjs'],
     languageOptions: { globals: { ...globals.node } },
   },
 ];

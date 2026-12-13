@@ -1,0 +1,330 @@
+/* Account card of Settings and account pill of Home (slice A2). Uses the existing .su-card / .su-btn / .su-hint. */
+.su-account .acc-title,
+.su-account .acc-email {
+  font-weight: 700;
+  margin: 2px 0 6px;
+  overflow-wrap: anywhere;
+}
+.su-account .acc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 10px;
+}
+.su-account .acc-chip {
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.su-account .acc-input,
+#supporterDialog .acc-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 8px;
+  padding: 11px;
+  border: 1px solid #2b5f94;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+  font: inherit;
+}
+.su-account .acc-msg {
+  min-height: 1.2em;
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+.su-account .su-btn[disabled] {
+  opacity: 0.55;
+}
+#homeScreen .home-account-pill {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 10px);
+  right: 12px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 99px;
+  background: rgba(7, 26, 52, 0.75);
+  color: #fff;
+  font:
+    700 11px/1 system-ui,
+    sans-serif;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+#homeScreen .home-account-pill[hidden] {
+  display: none;
+}
+#homeScreen .home-account-pill .acc-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #5be3a0;
+}
+.su-account .su-hint {
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: none;
+}
+#suCapture .su-hint {
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: none;
+}
+#homeScreen .home-account-pill .acc-dot[data-tone='warn'] {
+  background: #ffb347;
+}
+#homeScreen .home-account-pill .acc-dot[data-tone='bad'] {
+  background: #ff6b6b;
+}
+.library-server-refresh {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  margin: 0 0 8px;
+  padding: 8px 14px;
+  border: 1px solid #14d8f5;
+  border-radius: 99px;
+  background: transparent;
+  color: #14d8f5;
+  font:
+    700 12px/1 system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+.library-server-refresh[hidden] {
+  display: none;
+}
+/* State of the synchronization in the capture screen (js/sync-capture-ui.js). */
+.sync-dot {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 13px;
+  height: 13px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid #0e2a48;
+  border-radius: 50%;
+  background: #35d07f;
+  cursor: pointer;
+}
+.sync-dot::after {
+  /* a touch target wider than the dot, without moving it */
+  content: '';
+  position: absolute;
+  inset: -16px;
+}
+.sync-dot[data-tone='warn'] {
+  background: #ffbf47;
+}
+.sync-dot[data-tone='bad'] {
+  background: #ff5468;
+}
+.sync-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  margin: 0;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 0;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-align: left;
+  cursor: pointer;
+}
+.sync-banner i {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.sync-banner small {
+  margin-left: auto;
+  font-weight: 500;
+  opacity: 0.85;
+  text-align: right;
+}
+.sync-banner[data-tone='warn'] {
+  background: #4a3410;
+  color: #ffbf47;
+}
+.sync-banner[data-tone='bad'] {
+  background: #4a1620;
+  color: #ff6b7d;
+}
+.sync-bubble {
+  position: fixed;
+  left: 12px;
+  top: 56px;
+  z-index: 1200;
+  max-width: calc(100vw - 24px);
+  padding: 8px 12px;
+  border: 1px solid #36c5f0;
+  border-radius: 10px;
+  background: #0b1a2c;
+  color: #dbe7f5;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.sync-banner span {
+  min-width: 0;
+}
+@media (max-width: 520px) {
+  .sync-banner small {
+    display: none;
+  }
+}
+
+.sync-bubble {
+  pointer-events: auto;
+}
+.sync-bubble-share {
+  display: block;
+  width: 100%;
+  min-height: 40px;
+  margin-top: 8px;
+  padding: 0 10px;
+  border: 1px solid #35d07f;
+  border-radius: 8px;
+  background: transparent;
+  color: #35d07f;
+  font: inherit;
+  font-weight: 700;
+}
+
+.library-club-link {
+  border-color: #35d07f;
+  color: #35d07f;
+}
+
+.library-server-tools {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.library-server-tools .library-server-refresh {
+  margin: 0;
+}
+
+/* Supporters (js/supporter.js). */
+.library-live-teams {
+  flex: 0 0 auto;
+  margin: 0 0 8px;
+}
+.library-live-teams[hidden] {
+  display: none;
+}
+.live-teams-title {
+  margin: 4px 0;
+  color: var(--mh-muted, #a9c4df);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.live-teams-empty {
+  margin: 4px 0;
+  color: var(--mh-muted, #a9c4df);
+  font-size: 12px;
+}
+.library-live-teams .club-matches {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.library-live-teams .club-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  width: 100%;
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #35d07f;
+  border-radius: 12px;
+  background: rgba(11, 26, 44, 0.85);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.library-live-teams .club-teams {
+  font-weight: 800;
+}
+.library-live-teams .club-score {
+  font-size: 20px;
+  font-weight: 800;
+}
+.library-live-teams .club-sub {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: #8fa6c2;
+}
+#supporterDialog .share-list {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+#supporterDialog .share-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--mh-line, rgba(72, 137, 194, 0.35));
+}
+#supporterDialog .sup-check {
+  width: 24px;
+  height: 24px;
+}
+#supporterDialog .share-sub {
+  margin: 12px 0 4px;
+  color: var(--mh-muted, #a9c4df);
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+#supporterDialog .share-ok {
+  color: #35d07f;
+  font-weight: 700;
+}
+#supporterDialog .share-actions {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+#supporterDialog .share-actions button,
+#supporterDialog .mh-dialog-actions button {
+  flex: 1;
+  min-height: 44px;
+}
+#supporterDialog .share-danger {
+  border: 1px solid #ff6b7d;
+  border-radius: 8px;
+  background: transparent;
+  color: #ff6b7d;
+  font: inherit;
+  font-weight: 700;
+}
+#supporterDialog .share-none,
+#supporterDialog .share-match,
+#supporterDialog .share-msg {
+  color: var(--mh-muted, #a9c4df);
+  font-size: 12px;
+}

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0A1628">
-  <title>VolleyLive · Spectateur</title>
+  <title>Volley Horizon · Spectateur</title>
   <link rel="stylesheet" href="css/player-card.css">
   <link rel="stylesheet" href="spectator.css">
   <link rel="stylesheet" href="css/ranking.css">
@@ -20,10 +20,10 @@
 </head>
 <body>
 <div class="spectator-app" id="spectatorApp">
-  <header class="spectator-header" aria-label="VolleyLive">
-    <a class="spectator-brand" href="index.html" aria-label="VolleyLive, retour à la page principale" data-i18n-attr="aria-label:spectator.brandLabel">
+  <header class="spectator-header" aria-label="Volley Horizon">
+    <a class="spectator-brand" href="index.html" aria-label="Volley Horizon, retour à la page principale" data-i18n-attr="aria-label:spectator.brandLabel">
       <svg class="brand-ball" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none"/><path d="M7 7c7 1 11 5 12 12M15 2c1 7-2 12-8 15M29 12c-7-2-12 0-16 6M25 25c-6-4-8-9-6-15M3 20c6 4 12 4 18 1"/></svg>
-      <span class="brand-wordmark"><strong>VOLLEY</strong><strong>LIVE</strong></span>
+      <span class="brand-wordmark"><strong>VOLLEY</strong><strong>HORIZON</strong></span>
     </a>
     <span class="visually-hidden" id="archiveBadge">LIVE</span>
     <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="true">SOUND ON</button>
@@ -186,6 +186,12 @@
 <script src="js/spectator-effects.js"></script>
 <!-- TEST MODE (removable) -->
 <script src="js/shared-testmode.js"></script>
+<script src="vendor/supabase/supabase.js"></script>
+<script src="js/sync-config.js"></script>
+<script src="js/sync-account.js"></script>
+<script src="js/sync-document.js"></script>
+<script src="js/sync-share-view.js"></script>
+<script src="js/spectator-share.js"></script>
 <script src="spectator.js"></script>
 </body>
 </html>

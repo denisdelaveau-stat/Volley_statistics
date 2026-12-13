@@ -362,7 +362,7 @@ h2 {
   padding: max(22px, env(safe-area-inset-top)) 22px max(18px, env(safe-area-inset-bottom));
   text-align: center;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
-  background: var(--ix-bg, #071a34) url('../images/home/home-night.jpg') center top/cover no-repeat;
+  background: var(--ix-bg, #071a34) url('../images/home/home-scene.jpg') center top/cover no-repeat;
   overflow: auto;
 }
 #homeScreen::before {
@@ -2391,4 +2391,13 @@ html[data-role='coach'] #homeWatch,
 html[data-role='spectator'] #homeSetupCapture,
 html[data-role='spectator'] #homeInsights {
   display: none !important;
+}
+a.su-btn {
+  grid-column: 1 / -1;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 14px;
+  text-align: center;
+  text-decoration: none;
 }

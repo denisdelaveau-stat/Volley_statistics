@@ -5,7 +5,7 @@
 | Spec ID | `UI-REPORTS-SEASON` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
 | Version | 1.0.1 (format `consolidated-report` 1.0.0) |
-| Applies to | Target, after VolleyLive v1.28.0 |
+| Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-11-29 |
 | Source of truth | None yet. |
 | Related specs | SYS-SUMMARY (input, `match-summary` 1.x), SYS-SYNC §10 (season consolidation), UI-REPORTS-GENERATION (HTML / PDF rendering), UI-LIBRARY, DOM-STATS |

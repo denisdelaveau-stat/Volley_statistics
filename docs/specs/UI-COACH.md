@@ -5,7 +5,7 @@
 | Spec ID | `UI-COACH` |
 | Status | Current |
 | Version | 1.20 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | `coach.js` (`window.VolleyCoach`), `js/coach-core.js` (data loading, rally model, shared cards, empty states), `js/coach-overview.js`, `js/coach-overview-model.js`, `css/coach-overview.css`, `coach.css`, `index.html` (`#coachScreen`) |
 | Related specs | UI-COACH-HOME, UI-COACH-ROTATIONS, UI-COACH-ROSTER, UI-COACH-LIVE, UI-COACH-SET-SUMMARY, UI-LIBRARY (entry), DOM-STATS (indicators), SYS-JSON (data), SYS-ARCH-07 (read only) |
@@ -59,7 +59,8 @@ player performance. This spec covers its shell, its data source and the overview
 | `UI-COACH-22` | **Score and headline**: the score of the current set (HOME : AWAY), the sets (« Set n · sets a-b » and the score of each set), and one headline under « EN CE MOMENT » (« FIN DU SET » once a team has 25 points, 15 in the deciding set, with 2 of lead). The first true rule wins: set over (« Set gagné : de a-b à c-d. » after a deficit of 4, « Set gagné a-b. », « Set perdu a-b. »); under 5 rallies « Début de set : a-b. »; a deficit of 4 or more brought back to level or ahead « Renversement : de a-b à c-d. »; 4 points or more in a row « Série de n points pour / contre nous. »; a gap of 4 or more « On mène de n. » / « Menés de n. »; else « Set serré : a-b. ». A second line names two figures of `-11` at most: the green ones when we are ahead or level (« … font la différence. »), the orange and red ones when we trail or lost (« … coincent. »), the furthest from the target first. | Product owner, 2026-12-11 |
 | `UI-COACH-23` | **Story of the set**: one bar per rally, the gap of the score, above the line when we lead and under it when we trail; the run in progress (4 points or more) and the lowest point (a deficit of 4 or more) are named on the chart. A tap opens « Rallye Matrix ». | Product owner, 2026-12-11 |
 | `UI-COACH-24` | **Where the points come from**: « Nos n points » as one bar split into attaque, service, bloc, autres and fautes adverses; « Leurs n points » split into gagnés par eux and nos fautes. The last action of each rally decides. | Product owner, 2026-12-11 |
-| `UI-COACH-15` | Without any match, every tab shows its empty variant (0 or NA, « Aucun match chargé », « Chargez un match live issu de Capture ou un fichier JSON pour afficher les statistiques. », « MATCH LIVE », « CHARGER JSON »); no demonstration data is ever loaded. | Product |
+| `UI-COACH-15` | Without any match, every tab shows its empty variant (0 or NA, « Aucun match chargé », « Chargez un match live issu de Capture ou un fichier JSON pour afficher les statistiques. », « MATCH LIVE », « CHARGER JSON »); no demonstration data is ever loaded. | Product |
+
 | `UI-COACH-16` | **Two frozen lines**: on every page of the Coach View but « Vue coach » (which does not scroll on an iPad, `-09`) the tab bar and, under it, the second line (the title of the page with its commands: filters, period, buttons) stay at the top when the page is scrolled; only the content under them scrolls. On the player sheet the left column (card, momentum band, position on the court) is frozen under them too. | Product decision of 2026-12-09 |
 | `UI-COACH-17` | **Names**: our team is « HOME » and the opponent « AWAY » on every page, in both languages. | Product owner, 2026-12-10 |
 | `UI-COACH-18` | **Colour and arrow**: a colour always says the level (green fine, orange not great, red a problem, grey too little to judge); a trend is an arrow, without colour. | Product owner, 2026-12-10 |

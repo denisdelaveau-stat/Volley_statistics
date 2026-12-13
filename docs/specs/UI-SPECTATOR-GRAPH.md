@@ -5,7 +5,7 @@
 | Spec ID | `UI-SPECTATOR-GRAPH` |
 | Status | Current |
 | Version | 1.0 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-11-28 |
 | Source of truth | `js/spectator-graph.js` (`renderValueRows`, `deltaChartMarkup`, `renderGraphs`, `updateSetSelector`), `js/spectator-core.js` (rally model), `spectator.js` (scroll, « Dernier point »), `spectator.html` (`[data-panel="live-graph"]`), `spectator.css` |
 | Related specs | UI-SPECTATOR (shell), UI-SPECTATOR-TIMELINE (shared order and window), DOM-STATS-15 to -17 |

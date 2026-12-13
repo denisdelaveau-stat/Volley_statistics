@@ -5,7 +5,7 @@
 | Spec ID | `<SPEC-ID>` (for example `UI-CAPTURE`) |
 | Status | Draft · Current · Superseded |
 | Version | 1.0 (spec version, independent of the app version) |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Horizon v1.28.0 |
 | Last review | YYYY-MM-DD |
 | Source of truth | Code files that implement this spec |
 | Related specs | Other spec IDs this one depends on or is used by |

@@ -5,7 +5,7 @@
 | Spec ID | `UI-COACH-ROTATIONS` |
 | Status | Current |
 | Version | 2.2 |
-| Applies to | VolleyLive v1.28.0 |
+| Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-10 |
 | Source of truth | `js/coach-rotations.js` (`rotationMetrics`, `renderRotations`, `chartBlock`, `matrixHTML`), `js/coach-core.js` (`rotationTo`, `courtHTML`, `sharedHeading`), `js/coach-nav.js` (page class), `coach.css` |
 | Related specs | UI-COACH (shell, period), UI-COACH-HOME, DOM-ROTATION, DOM-LINEUP, DOM-LIBERO-04, DOM-STATS |

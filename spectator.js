@@ -24,7 +24,8 @@
     visibleRows = P.visibleRows,
     renderRow = P.renderRow,
     renderGraphs = P.renderGraphs;
-  var selectedSetNumber = null;
+  var selectedSetNumber = null,
+    SHARE = !!(window.VolleySpectatorShare && window.VolleySpectatorShare.active);
   // Timeline effects (js/spectator-effects.js): what is loaded is history; only later updates can trigger effects.
   var effects = window.VolleySpectatorEffects || null;
 
@@ -98,6 +99,25 @@
     render();
     return st.model;
   }
+  // Followed by a share link (js/spectator-share.js): the document comes from the server, is never stored as the device's
+  // own archive, and later documents trigger the timeline effects like a live update.
+  function setLive(d) {
+    var v = VolleyStatsAdapter.validate(d);
+    if (!v.valid) throw new Error(v.errors.join(' '));
+    var first = !st.raw;
+    st.raw = d;
+    if (first) {
+      if (effects) effects.markHistory(d);
+      st.model = build(d, null);
+      selectedSetNumber = st.model.currentSet;
+      render();
+      return st.model;
+    }
+    st.model = build(d, selectedSetNumber);
+    render();
+    if (effects) effects.handleUpdate(d, st.model);
+    return st.model;
+  }
   function fatal(message) {
     $('spectatorApp').hidden = true;
     $('fatal').hidden = false;
@@ -112,7 +132,7 @@
   function init() {
     try {
       var tested = testRaw(); // TEST MODE (removable)
-      st.raw = tested !== undefined ? tested : JSON.parse(localStorage.getItem(ARCHIVE_KEY) || 'null');
+      st.raw = SHARE ? null : tested !== undefined ? tested : JSON.parse(localStorage.getItem(ARCHIVE_KEY) || 'null');
       if (effects) effects.markHistory(st.raw);
       selectedSetNumber = null;
       st.model = st.raw ? build(st.raw, null) : emptyModel();
@@ -199,7 +219,7 @@
     });
     // TEST MODE (removable) — end
     window.addEventListener('storage', function (e) {
-      if (e.key === ARCHIVE_KEY) {
+      if (e.key === ARCHIVE_KEY && !SHARE) {
         try {
           st.raw = e.newValue ? JSON.parse(e.newValue) : null;
           st.model = st.raw ? build(st.raw, selectedSetNumber) : emptyModel();
@@ -225,6 +245,14 @@
   window.VolleySpectator = {
     buildViewModel: build,
     setArchive: setArchive,
+    setLive: setLive,
+    // Back to the empty state (the club link: from a match to the list of the club).
+    clear: function () {
+      st.raw = null;
+      st.model = emptyModel();
+      selectedSetNumber = null;
+      render();
+    },
     refresh: function () {
       st.model = st.raw ? build(st.raw, selectedSetNumber) : emptyModel();
       render();
@@ -239,4 +267,5 @@
     config: momentumCfg,
   };
   init();
+  if (SHARE) window.VolleySpectatorShare.start(window.VolleySpectator);
 })();

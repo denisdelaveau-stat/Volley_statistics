@@ -1,0 +1,386 @@
+/* Spectator View opened by a share link, without an account (slice A3b, SYS-SHARE-08, -17, -18, -38).
+ * A match link is « spectator.html#share=TOKEN&p=PROJECT&k=PUBLISHABLE_KEY »; a club link (slice A3c) is
+ * « spectator.html#club=TOKEN&p=…&k=… »: it shows the list of the live matches of the club, then one match at a
+ * time, with a way back to the list. The link is read as follows: the token sits after the « # » so that it is
+ * never sent to a web server; the project and the publishable key (public by design) let a device that never signed in
+ * reach the server. Nothing here writes: the match is only read through shared_match(). The match followed this way is
+ * NOT stored as the device's own spectator archive. */
+(function () {
+  'use strict';
+  var TOKEN_KEY = 'volleyLive.shareToken.v1',
+    COPY_KEY = 'volleyLive.shareCopy.v1',
+    t = window.VolleyI18n.t,
+    esc = window.VolleyDom.esc;
+
+  function parse(hash) {
+    var out = {};
+    String(hash || '')
+      .replace(/^#/, '')
+      .split('&')
+      .forEach(function (p) {
+        var i = p.indexOf('=');
+        if (i > 0) out[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1));
+      });
+    return out;
+  }
+  // Read at load, before spectator.js rewrites the hash; kept for the tab so that a reload stays on the link.
+  var found = (function () {
+    var q = parse(location.hash),
+      stored;
+    try {
+      stored = JSON.parse(sessionStorage.getItem(TOKEN_KEY) || 'null');
+    } catch (e) {
+      stored = null;
+    }
+    var token = q.share || q.club;
+    if (q.supporter && /^[0-9a-f-]{32,40}$/.test(q.supporter)) {
+      // A supporter follows a match of a team they ticked, with their own session (slice D1).
+      stored = { token: q.supporter, kind: 'SUPPORTER', project: '', key: '' };
+      try {
+        sessionStorage.setItem(TOKEN_KEY, JSON.stringify(stored));
+      } catch (e) {
+        /* the link works for this load anyway */
+      }
+    } else if (token && /^[0-9a-f]{16,128}$/.test(token)) {
+      stored = { token: token, kind: q.club ? 'CLUB' : 'MATCH', project: q.p || '', key: q.k || '' };
+      try {
+        sessionStorage.setItem(TOKEN_KEY, JSON.stringify(stored));
+      } catch (e) {
+        /* the link works for this load anyway */
+      }
+    }
+    return stored && stored.token ? stored : null;
+  })();
+
+  function config() {
+    var own = window.VolleySyncConfig || {};
+    if (own.url && own.key) return own;
+    if (found && found.key && /^[a-z0-9]{10,40}$/.test(found.project))
+      return { url: 'https://' + found.project + '.supabase.co', key: found.key };
+    return null;
+  }
+  function idOf(token) {
+    var h = 2166136261;
+    for (var i = 0; i < token.length; i++) h = Math.imul(h ^ token.charCodeAt(i), 16777619) >>> 0;
+    return String(h);
+  }
+  // The copy kept on the device is per link (and per match for a club link).
+  function makeCache(extra) {
+    var id = idOf(found.token + (extra || ''));
+    return {
+      load: function () {
+        try {
+          var o = JSON.parse(localStorage.getItem(COPY_KEY) || 'null');
+          return o && o.id === id && Array.isArray(o.rows) ? o.rows : null;
+        } catch (e) {
+          return null;
+        }
+      },
+      save: function (rows) {
+        try {
+          localStorage.setItem(COPY_KEY, JSON.stringify({ id: id, rows: rows }));
+        } catch (e) {
+          /* storage full: the live read still works, only the offline copy is not refreshed */
+        }
+      },
+      clear: function () {
+        try {
+          localStorage.removeItem(COPY_KEY);
+        } catch (e) {
+          /* nothing to clear */
+        }
+      },
+    };
+  }
+
+  function two(n) {
+    return n < 10 ? '0' + n : '' + n;
+  }
+  function clock(iso) {
+    var d = new Date(iso);
+    return two(d.getHours()) + ':' + two(d.getMinutes());
+  }
+  function label(s) {
+    if (s.kind === 'LIVE') return { tone: 'live', text: t('spectator.share.live') };
+    if (s.kind === 'ENDED') return { tone: 'end', text: t('spectator.share.ended') };
+    if (s.kind === 'OFFLINE_COPY') return { tone: 'off', text: t('spectator.share.offlineCopy') };
+    if (s.kind === 'STALE') return { tone: 'warn', text: t('spectator.share.stale', { time: clock(s.since) }) };
+    return { tone: 'warn', text: t('spectator.share.reconnecting') };
+  }
+  function banner(s) {
+    if (s.kind === 'STALE') return { tone: 'warn', text: t('spectator.share.staleHint', { time: clock(s.since) }) };
+    if (s.kind === 'RECONNECTING') return { tone: 'warn', text: t('spectator.share.reconnectingHint') };
+    if (s.kind === 'OFFLINE_COPY') return { tone: 'off', text: t('spectator.share.offlineHint') };
+    return null;
+  }
+  function paint(s) {
+    var head = document.querySelector('.spectator-header'),
+      pill = document.getElementById('shareState'),
+      bar = document.getElementById('shareBanner');
+    if (!head) return;
+    var l = label(s),
+      b = banner(s);
+    if (!pill) {
+      pill = document.createElement('span');
+      pill.id = 'shareState';
+      pill.setAttribute('role', 'status');
+      pill.setAttribute('aria-live', 'polite');
+      head.appendChild(pill);
+    }
+    pill.className = 'share-state share-' + l.tone;
+    pill.innerHTML = '<i aria-hidden="true"></i>' + esc(l.text);
+    if (!b) {
+      if (bar) bar.remove();
+      return;
+    }
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'shareBanner';
+      head.insertAdjacentElement('afterend', bar);
+    }
+    bar.className = 'share-banner share-' + b.tone;
+    bar.textContent = b.text;
+  }
+  function invalid() {
+    var app = document.getElementById('spectatorApp'),
+      fatal = document.getElementById('fatal'),
+      text = document.getElementById('fatalText');
+    if (app) app.hidden = true;
+    if (fatal) fatal.hidden = false;
+    if (text) text.textContent = t('spectator.share.invalid');
+    try {
+      sessionStorage.removeItem(TOKEN_KEY);
+    } catch (e) {
+      /* nothing to clear */
+    }
+  }
+
+  var running = null,
+    listing = null,
+    client = null;
+
+  function api_() {
+    return window.VolleySpectator;
+  }
+  // « Antibes_vs_Nice_2026-12-11 » → two names (the title given at creation).
+  function teamsOf(title) {
+    var parts = String(title || '').split('_vs_');
+    return parts.length > 1 ? [parts[0], parts[1].replace(/_\d{4}-\d{2}-\d{2}$/, '')] : [String(title || ''), ''];
+  }
+  // Follows one match: with the match link, or from the list of a club link.
+  function follow(matchId) {
+    var View = window.VolleyShareView,
+      api = api_();
+    running = View.create({
+      token: found.token,
+      call: matchId
+        ? function (after) {
+            return client.rpc('shared_club_match', { p_token: found.token, p_match_id: matchId, p_after: after });
+          }
+        : undefined,
+      rpc: function (name, args) {
+        return client.rpc(name, args);
+      },
+      now: function () {
+        return Date.now();
+      },
+      cache: makeCache(matchId || ''),
+      onDoc: function (doc) {
+        try {
+          api.setLive(doc);
+        } catch (e) {
+          /* a document the view cannot read is skipped; the next read replaces it */
+        }
+      },
+      onState: function (s) {
+        if (s.kind === 'INVALID') {
+          // Opened from a club list, the match may simply be over for more than 30 minutes: the link is still good if
+          // the list still answers.
+          if (matchId)
+            return Promise.resolve(client.rpc('shared_club_live', { p_token: found.token })).then(
+              function (r) {
+                if (r && r.error) invalid();
+                else paint({ kind: 'ENDED' });
+              },
+              function () {
+                paint({ kind: 'RECONNECTING' });
+              }
+            );
+          return invalid();
+        }
+        paint(s);
+      },
+    });
+    running.start();
+  }
+
+  // ---- the list of the club link ----
+  function clubScreen() {
+    var el = document.getElementById('clubScreen');
+    if (el) return el;
+    el = document.createElement('section');
+    el.id = 'clubScreen';
+    el.className = 'club-screen';
+    el.innerHTML =
+      '<header class="club-head"><b>VOLLEY<span>HORIZON</span> · ' +
+      esc(t('spectator.club.title')) +
+      '</b><span id="clubState" class="share-state"></span></header><div id="clubBanner"></div>' +
+      '<ul id="clubMatches" class="club-matches"></ul><p id="clubEmpty" class="club-empty" hidden>' +
+      esc(t('spectator.club.empty')) +
+      '</p>';
+    document.body.appendChild(el);
+    el.addEventListener('click', function (e) {
+      var card = e.target.closest && e.target.closest('[data-club-match]');
+      if (card) openMatch(card.getAttribute('data-club-match'));
+    });
+    return el;
+  }
+  function paintList(s) {
+    var l = label(s),
+      pill = document.getElementById('clubState'),
+      b = banner(s),
+      bar = document.getElementById('clubBanner');
+    if (pill) {
+      pill.className = 'share-state share-' + l.tone;
+      pill.innerHTML = '<i aria-hidden="true"></i>' + esc(l.text);
+    }
+    if (bar) {
+      bar.className = b ? 'share-banner share-' + b.tone : '';
+      bar.textContent = b ? b.text : '';
+    }
+  }
+  function showList(matches) {
+    var ul = document.getElementById('clubMatches'),
+      empty = document.getElementById('clubEmpty');
+    if (!ul) return;
+    ul.innerHTML = matches
+      .map(function (m) {
+        var teams = teamsOf(m.title),
+          sc = m.score || null;
+        return (
+          '<li><button type="button" class="club-card" data-club-match="' +
+          esc(m.matchId) +
+          '"><span class="club-teams">' +
+          esc(teams[0]) +
+          (teams[1] ? ' – ' + esc(teams[1]) : '') +
+          '</span><span class="club-score">' +
+          (sc && sc.a !== null && sc.a !== undefined ? esc(sc.a) + ' : ' + esc(sc.b) : '') +
+          '</span><span class="club-sub">' +
+          esc(sc && sc.set ? t('spectator.club.set', { set: sc.set, a: sc.a, b: sc.b }) : t('spectator.club.started')) +
+          '</span></button></li>'
+        );
+      })
+      .join('');
+    empty.hidden = matches.length > 0;
+  }
+  function startList() {
+    var View = window.VolleyShareView,
+      app = document.getElementById('spectatorApp');
+    if (app) app.hidden = true;
+    clubScreen().hidden = false;
+    listing = View.createList({
+      token: found.token,
+      rpc: function (name, args) {
+        return client.rpc(name, args);
+      },
+      now: function () {
+        return Date.now();
+      },
+      onList: showList,
+      onState: function (s) {
+        if (s.kind === 'INVALID') return invalid();
+        paintList(s);
+      },
+    });
+    listing.start();
+  }
+  function openMatch(matchId) {
+    if (listing) listing.stop();
+    listing = null;
+    var app = document.getElementById('spectatorApp'),
+      head = document.querySelector('.spectator-header');
+    clubScreen().hidden = true;
+    if (app) app.hidden = false;
+    if (head && !document.getElementById('clubBack')) {
+      var back = document.createElement('button');
+      back.type = 'button';
+      back.id = 'clubBack';
+      back.className = 'club-back';
+      back.textContent = t('spectator.club.back');
+      back.addEventListener('click', backToList);
+      head.appendChild(back);
+    }
+    follow(matchId);
+  }
+  function backToList() {
+    if (running) running.stop();
+    running = null;
+    ['clubBack', 'shareState', 'shareBanner'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.remove();
+    });
+    api_().clear();
+    startList();
+  }
+
+  // A supporter: the match is read through the account (function supporter_match), never through a token.
+  function startSupporter() {
+    var A = window.VolleyAccount,
+      View = window.VolleyShareView;
+    if (!A) return invalid();
+    A.ready().then(function () {
+      if (!A.signedIn()) return invalid();
+      client = A.client();
+      var api = api_();
+      running = View.create({
+        token: found.token,
+        call: function (after) {
+          return client.rpc('supporter_match', { p_match_id: found.token, p_after: after });
+        },
+        now: function () {
+          return Date.now();
+        },
+        cache: makeCache('s' + found.token),
+        onDoc: function (doc) {
+          try {
+            api.setLive(doc);
+          } catch (e) {
+            /* skipped: the next read replaces it */
+          }
+        },
+        onState: function (s) {
+          if (s.kind === 'INVALID') return invalid();
+          paint(s);
+        },
+      });
+      running.start();
+    });
+  }
+
+  function start() {
+    var cfg = config(),
+      View = window.VolleyShareView;
+    if (!found || !View) return;
+    if (found.kind === 'SUPPORTER') return startSupporter();
+    if (!cfg || !window.supabase || !window.supabase.createClient) {
+      paint({ kind: 'RECONNECTING' });
+      return invalid();
+    }
+    client = window.supabase.createClient(cfg.url, cfg.key, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    if (found.kind === 'CLUB') startList();
+    else follow(null);
+  }
+  window.VolleySpectatorShare = {
+    active: !!found,
+    start: start,
+    forget: function () {
+      try {
+        sessionStorage.removeItem(TOKEN_KEY);
+      } catch (e) {
+        /* nothing to clear */
+      }
+    },
+  };
+})();

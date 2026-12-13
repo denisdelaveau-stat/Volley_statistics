@@ -5,7 +5,7 @@
 | Spec ID | `UI-SPECTATOR-FOLLOW` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
 | Version | 1.0 (implementation-ready baseline, derived from the validated spectator mock-up) |
-| Applies to | Target, after VolleyLive v1.28.0 |
+| Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-12-04 |
 | Source of truth | None yet. The Spectator View as built has no player-following (see [UI-SPECTATOR](../docs/specs/UI-SPECTATOR.md)). |
 | Related specs | Current: [UI-SPECTATOR](../docs/specs/UI-SPECTATOR.md) (shell, set selection), [UI-SPECTATOR-SCORE](../docs/specs/UI-SPECTATOR-SCORE.md), [UI-SPECTATOR-TIMELINE](../docs/specs/UI-SPECTATOR-TIMELINE.md) (effects, event identity), [UI-SPECTATOR-GRAPH](../docs/specs/UI-SPECTATOR-GRAPH.md), [UI-SPECTATOR-RANKING](../docs/specs/UI-SPECTATOR-RANKING.md), [DOM-STATS](../docs/specs/DOM-STATS.md), [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-JSON](../docs/specs/SYS-JSON.md), [SYS-SEC](../docs/specs/SYS-SEC.md). Drafts (same folder): [SYS-SHARE](SYS-SHARE.md), [SYS-SYNC](SYS-SYNC.md), UI-COACH-GRID (abandoned, archived in `docs/archive/superseded-specs/`) (square-module grid and reusable cards), [UI-COACH-ROSTER](../docs/specs/UI-COACH-ROSTER.md) (roster screen and player cards with momentum), [UI-COACH-COMPARE](../docs/archive/superseded-specs/UI-COACH-COMPARE.md) (position-specific indicators, momentum source data), [UI-SPECTATOR-VIDEO](UI-SPECTATOR-VIDEO.md), [UI-SPECTATOR-NOW](UI-SPECTATOR-NOW.md) |
@@ -202,7 +202,7 @@ today (UI-SPECTATOR-03).
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-SPECTATOR-FOLLOW-83` | The header outside the grid is the shell header of UI-SPECTATOR (VolleyLive, « VUE SPECTATEUR », `{HOME} {score} – {score} {AWAY}`, the set and live status of UI-SPECTATOR-06 and UI-SPECTATOR-SCORE-02); the tab defines no header text of its own. | UI-SPECTATOR, UI-SPECTATOR-SCORE-02, O18 |
+| `UI-SPECTATOR-FOLLOW-83` | The header outside the grid is the shell header of UI-SPECTATOR (Volley Horizon, « VUE SPECTATEUR », `{HOME} {score} – {score} {AWAY}`, the set and live status of UI-SPECTATOR-06 and UI-SPECTATOR-SCORE-02); the tab defines no header text of its own. | UI-SPECTATOR, UI-SPECTATOR-SCORE-02, O18 |
 | `UI-SPECTATOR-FOLLOW-84` | « DONNÉES DE DÉMONSTRATION » appears only when the document is a fixture (`match.status: "TEST_FIXTURE"`), never for real data. | SYS-JSON-12, UI-SPECTATOR-RANKING-08 |
 | `UI-SPECTATOR-FOLLOW-85` | The top strip shows « MES JOUEURS » (title, bold) and the caption « Touchez l’étoile d’une carte pour suivre un joueur » (secondary, 12 pt) on the left, and the alert switch « Alertes moments forts » (44 pt high) on the right. | Product decision |
 | `UI-SPECTATOR-FOLLOW-86` | The caption changes in add mode (« Touchez l’étoile d’un joueur », `-25`) and, once three players are followed, reads « Vous suivez 3 joueurs. ». | Product decision |
@@ -395,7 +395,7 @@ The selected set is not stored (UI-SPECTATOR-07). The key is read with `VolleyDo
 
 ### 6.5 Source independence
 
-The public projection is produced from the canonical VolleyLive event model whichever source feeds it (manual capture,
+The public projection is produced from the canonical Volley Horizon event model whichever source feeds it (manual capture,
 DVW import, live provider adapter, SYS-SYNC). If a source cannot supply an event type, the dependent tile or highlight
 is omitted or shown as unavailable (`-09`, `-43`); nothing is estimated.
 
@@ -408,7 +408,7 @@ hash `#follow`); module `js/spectator-follow.js` (planned names, to confirm at i
 ### 7.1 Landscape template (matrix 9 × 6 modules = 18 × 12 cells)
 
 ```text
-┌──────────────── header (outside the grid): VolleyLive | VUE SPECTATEUR · score · set status ─────────────┐
+┌──────────────── header (outside the grid): Volley Horizon | VUE SPECTATEUR · score · set status ─────────────┐
 │ TOP STRIP (1 cell)   MES JOUEURS · caption                                   [ Alertes moments forts ◉ ] │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ FOLLOWED ROW (1 module row)   [ slot 1  3×1 ] [ slot 2  3×1 ] [ slot 3  3×1 ]                            │

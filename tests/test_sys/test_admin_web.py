@@ -1,0 +1,151 @@
+"""Manual plan part 16 automated: the web administration page against the real server (players, teams, memberships,
+rights of each account). Needs SUPABASE_DB_URL for the fictional platform administrator « paul »."""
+import pytest
+
+from conftest import CREATED, PASSWORD, ROOT, account_email, needs_database, needs_server
+
+pytestmark = needs_server
+ADMIN_URI = (ROOT / "admin.html").as_uri()
+
+
+def admin_page(device, who, password=None):
+    if account_email(who) not in CREATED:
+        device("pc", who)  # creates the fictional account the first time
+    dev = device("pc")
+    p = dev.page
+    dev.answer = ""
+    p.on("dialog", lambda d: d.accept(dev.answer) if d.type == "prompt" else d.accept())
+    p.goto(ADMIN_URI)
+    p.wait_for_selector("#adForm", timeout=15000)
+    p.fill("#adEmail", account_email(who))
+    p.fill("#adPass", password or PASSWORD)
+    p.locator("#adForm button[type=submit]").click()
+    return dev
+
+
+def ask(dev, answer):
+    dev.answer = answer
+
+
+def test_16_login_form_wrong_password_and_account_without_club(device):
+    dev = device("pc")
+    dev.page.goto(ADMIN_URI)
+    dev.page.wait_for_selector("#adForm", timeout=15000)  # 16.2
+    assert "Administration" in dev.page.inner_text("body")
+    bad = admin_page(device, "samir", password="wrong-password-1")
+    bad.page.wait_for_selector("text=E-mail ou mot de passe incorrect.", timeout=15000)  # 16.3
+    nobody = admin_page(device, "samir")  # 16.15: a supporter (or any account without a club to manage)
+    nobody.page.wait_for_selector("text=Aucun club à administrer avec ce compte.", timeout=15000)
+    assert nobody.errors == []
+
+
+@needs_database
+def test_16_login_and_the_club_of_the_admin(club, device):
+    dev = admin_page(device, "alice")
+    dev.page.wait_for_selector("#adClub", timeout=15000)  # 16.4
+    assert club["club"] in [o.get_attribute("value") for o in dev.page.locator("#adClub option").all()]
+    dev.page.locator("#adOut").click()  # 16.18
+    dev.page.wait_for_selector("#adForm", timeout=10000)
+
+
+@needs_database
+def test_16_players_teams_memberships(club, device, run_id):
+    dev = admin_page(device, "alice")
+    p = dev.page
+    p.wait_for_selector("#adClub", timeout=15000)
+    p.select_option("#adClub", club["club"])
+    p.wait_for_timeout(800)
+    team = f"E2E équipe {run_id}"
+    p.locator("nav a[data-page=teams]").click()
+    ask(dev, team)
+    p.locator("#adAddTeam, #adNewTeam").first.click()  # 16.5
+    drop = p.locator(".ad-drop", has_text=team)
+    drop.wait_for(timeout=10000)
+    ask(dev, team)
+    p.locator("#adAddTeam, #adNewTeam").first.click()  # 16.6
+    p.wait_for_selector("text=Une équipe du club porte déjà ce nom.", timeout=10000)
+    p.locator("nav a[data-page=players]").click()
+    player = f"Joueur E2E {run_id}"
+    ask(dev, player)
+    p.locator("#adAdd, #adNew").first.click()  # 16.7
+    p.wait_for_selector("#adDrawer.on", timeout=10000)
+    p.locator("#adClose").click()
+    p.locator("nav a[data-page=teams]").click()
+    p.locator(".ad-pool .ad-chip", has_text=player).drag_to(drop)  # 16.8
+    chip = drop.locator(".ad-chip", has_text=player)
+    chip.wait_for(timeout=10000)
+    assert "1" in chip.inner_text()
+    p.locator(".ad-pool .ad-chip", has_text=player).drag_to(drop)  # 16.9
+    p.wait_for_selector("text=Ce joueur est déjà dans cette équipe.", timeout=10000)
+    p.locator("nav a[data-page=players]").click()
+    p.fill("#adQ", player)  # 16.13
+    p.wait_for_timeout(500)
+    assert p.locator("tr.row").count() == 1
+    p.locator("tr.row").click()
+    p.locator("#adDrawer [data-field=number]").first.fill("12")  # 16.10
+    p.locator("#adDrawer [data-field=number]").first.dispatch_event("change")
+    p.wait_for_selector("text=Enregistré", timeout=10000)
+    assert "12" in p.locator("tr.row").inner_text()
+    other = f"E2E autre {run_id}"  # 16.11 and 16.12: a second team with another player numbered 12
+    p.locator("nav a[data-page=teams]").click()
+    ask(dev, other)
+    p.locator("#adAddTeam, #adNewTeam").first.click()
+    second = p.locator(".ad-drop", has_text=other)
+    second.wait_for(timeout=10000)
+    p.locator(".ad-pool .ad-chip", has_text=player).drag_to(second)  # 16.12: keeps its position, a free number
+    second.locator(".ad-chip", has_text=player).wait_for(timeout=10000)
+    mate = f"Coéquipier E2E {run_id}"
+    p.locator("nav a[data-page=players]").click()
+    ask(dev, mate)
+    p.locator("#adAdd, #adNew").first.click()
+    p.wait_for_selector("#adDrawer.on", timeout=10000)
+    p.locator("#adClose").click()
+    p.locator("nav a[data-page=teams]").click()
+    p.locator(".ad-pool .ad-chip", has_text=mate).drag_to(drop)
+    drop.locator(".ad-chip", has_text=mate).wait_for(timeout=10000)
+    p.locator("nav a[data-page=players]").click()
+    p.fill("#adQ", mate)
+    p.wait_for_timeout(500)
+    p.locator("tr.row").first.click()
+    p.locator("#adDrawer [data-field=number]").first.fill("12")
+    p.locator("#adDrawer [data-field=number]").first.dispatch_event("change")
+    p.wait_for_selector("text=Ce numéro est déjà pris dans cette équipe.", timeout=10000)  # 16.11
+    p.locator("#adClose").click()
+    p.fill("#adQ", player)
+    p.wait_for_timeout(500)
+    assert other in p.locator("tr.row").first.inner_text() and team in p.locator("tr.row").first.inner_text(), "16.12"
+    p.reload()  # 16.17: the data comes from the server
+    p.wait_for_selector("#adClub", timeout=15000)
+    p.select_option("#adClub", club["club"])
+    p.fill("#adQ", player)
+    p.wait_for_timeout(1000)
+    assert p.locator("tr.row").count() == 1 and "12" in p.locator("tr.row").inner_text()
+    p.locator("tr.row").click()
+    p.locator("#adDelPlayer").click()  # 16.14 (confirmed by the dialog handler)
+    p.wait_for_timeout(1500)
+    p.fill("#adQ", player)
+    p.wait_for_timeout(500)
+    assert p.locator("tr.row").count() == 0
+    p.locator("nav a[data-page=teams]").click()
+    p.locator(".ad-drop", has_text=team).locator("[data-delete]").first.click()
+    p.wait_for_timeout(1500)
+    assert p.locator(".ad-drop", has_text=team).count() == 0
+
+
+@needs_database
+def test_16_rights_of_the_other_accounts(club, device):
+    bruno = admin_page(device, "bruno")  # 16.16: no club of his own, never Alice's
+    bruno.page.wait_for_selector("text=Aucun club à administrer avec ce compte.", timeout=15000)
+    paul = admin_page(device, "paul")  # 16.20: the platform administrator sees every club
+    paul.page.wait_for_selector("#adClub", timeout=15000)
+    assert club["club"] in [o.get_attribute("value") for o in paul.page.locator("#adClub option").all()]
+
+
+@needs_database
+def test_16_19_narrow_window_keeps_the_list_usable(club, device):
+    dev = admin_page(device, "alice")
+    dev.page.wait_for_selector("#adClub", timeout=15000)
+    dev.page.set_viewport_size({"width": 760, "height": 900})
+    dev.page.wait_for_timeout(400)
+    assert dev.page.locator("nav a[data-page=players]").is_hidden() or not dev.page.locator("nav").is_visible()
+    assert dev.page.locator("#adQ").is_visible()

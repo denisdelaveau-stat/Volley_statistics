@@ -93,4 +93,3 @@ test('the balls of a setter are counted by the role of the hitter', () => {
   const out = D.setting({ byPlayer: { 4: 3, 9: 2, 5: 4, 10: 1, 7: 1 } }, (n) => roles[n]);
   assert.deepEqual({ ...out }, { oh: 5, mb: 4, opp: 1, other: 1 });
 });
-

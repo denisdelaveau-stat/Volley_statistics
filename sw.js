@@ -1,11 +1,14 @@
 /* Volley Live Capture v1.28.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-live-capture-v1.28.0-b351';
+var CACHE = 'volley-live-capture-v1.28.0-b422';
 var ASSETS = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'images/home/home-night.jpg',
+  'images/home/home-scene.jpg',
+  'images/splash/logo-before.png',
+  'css/splash.css',
+  'js/splash.js',
   'images/coach-home/night/overview.jpg',
   'images/coach-home/night/insights.jpg',
   'images/coach-home/night/live-court.jpg',
@@ -58,6 +61,21 @@ var ASSETS = [
   'team-management.js',
   'js/orientation-matrix.js',
   'js/orientation-advice.js',
+  'vendor/supabase/supabase.js',
+  'js/sync-config.js',
+  'js/sync-outbox.js',
+  'js/sync-client.js',
+  'js/sync-account.js',
+  'js/sync-account-ui.js',
+  'js/sync-document.js',
+  'js/sync-library.js',
+  'js/sync-capture.js',
+  'js/sync-capture-ui.js',
+  'js/sync-share.js',
+  'js/push-config.js',
+  'js/push.js',
+  'js/supporter.js',
+  'css/sync-account.css',
   'settings.js',
   'match-hub.js',
   'coach-live-config.js',
@@ -114,6 +132,9 @@ var ASSETS = [
   'statistics/adapter.js',
   'js/shared-player-model.js',
   'spectator.html',
+  'admin.html',
+  'css/admin.css',
+  'js/admin.js',
   'spectator.css',
   'spectator-live-config.js',
   'js/spectator-core.js',
@@ -133,6 +154,8 @@ var ASSETS = [
   'sounds/block.wav',
   'sounds/fault.wav',
   'spectator.js',
+  'js/sync-share-view.js',
+  'js/spectator-share.js',
   'statistics/data/match_record_reference.json',
   'statistics/data/match_demo_v4.json',
   'statistics/data/reference-fixture.js',
@@ -179,6 +202,32 @@ self.addEventListener('activate', function (e) {
         return self.clients.claim();
       })
   );
+});
+// Start-of-match notification (slice D2): the server sends the names of the teams only, a tap opens the match.
+self.addEventListener('push', function (e) {
+  var d;
+  try {
+    d = e.data ? e.data.json() : {};
+  } catch (err) {
+    d = {};
+  }
+  e.waitUntil(
+    self.registration.showNotification(d.title || 'Match commencé', {
+      body: d.body || '',
+      icon: 'icons/icon-192.png',
+      tag: d.matchId || 'match-start',
+      data: { matchId: d.matchId || '' },
+    })
+  );
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var id = e.notification.data && e.notification.data.matchId,
+    url = new URL(
+      id && /^[0-9a-f-]{36}$/.test(id) ? 'spectator.html#supporter=' + id : 'index.html',
+      self.registration.scope
+    ).href;
+  e.waitUntil(self.clients.openWindow(url));
 });
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;

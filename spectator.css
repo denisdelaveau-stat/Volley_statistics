@@ -1856,3 +1856,133 @@ body {
     font-size: 9px;
   }
 }
+
+/* Spectator opened by a share link (js/spectator-share.js): state pill in the header, banner when it degrades. */
+.spectator-header:has(#shareState) {
+  position: relative;
+}
+.share-state {
+  position: absolute;
+  right: max(10px, 2vw);
+  bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  z-index: 2;
+}
+.share-state i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.share-live {
+  background: #103a28;
+  color: #35d07f;
+}
+.share-end {
+  background: #1d3a58;
+  color: #8fe3ff;
+}
+.share-off {
+  background: #2a3446;
+  color: #a9bdd6;
+}
+.share-warn {
+  background: #4a3410;
+  color: #ffbf47;
+}
+.share-banner {
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.spectator-header:has(#shareState) {
+  padding-bottom: 28px;
+}
+
+/* Club link: the list of the live matches (js/spectator-share.js). */
+.club-screen {
+  min-height: 100vh;
+  padding-bottom: 24px;
+  background: var(--sp-bg, #061528);
+  color: var(--sp-text, #dbe7f5);
+}
+.club-screen[hidden] {
+  display: none;
+}
+.club-head {
+  position: relative;
+  padding: 16px 16px 30px;
+  border-bottom: 1px solid var(--sp-line, #0a4168);
+  font-size: 15px;
+  letter-spacing: 0.5px;
+}
+.club-head b span {
+  color: #14d8f5;
+}
+.club-head .share-state {
+  right: 12px;
+  bottom: 6px;
+}
+.club-matches {
+  margin: 0;
+  padding: 0 12px;
+  list-style: none;
+}
+.club-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--sp-line, #27425f);
+  border-radius: 12px;
+  background: rgba(11, 26, 44, 0.85);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.club-teams {
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.club-score {
+  font-size: 22px;
+  font-weight: 800;
+}
+.club-sub {
+  grid-column: 1 / -1;
+  color: #8fa6c2;
+  font-size: 12px;
+}
+.club-empty {
+  margin: 60px 24px;
+  text-align: center;
+  line-height: 1.6;
+  color: #a9bdd6;
+}
+.club-back {
+  position: absolute;
+  left: max(10px, 2vw);
+  bottom: 2px;
+  min-height: 0;
+  padding: 3px 8px;
+  border: 0;
+  background: transparent;
+  color: #14d8f5;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  z-index: 2;
+}

@@ -5,7 +5,7 @@
 | Spec ID | `UI-CAPTURE-VOICE` |
 | Status | Current |
 | Version | 1.12 |
-| Applies to | VolleyLive v1.28.0+ |
+| Applies to | Volley Horizon v1.28.0+ |
 | Last review | 2026-12-11 |
 | Source of truth | `js/voice-command.js` (`window.VolleyVoiceCommand`: grammar, word list, normalisation, confidence decision), `js/voice-engine.js` (`window.VolleyVoiceEngine`: Vosk engine, model download and cache, microphone per press), `vendor/vosk/vosk.js` (vosk-browser 0.0.8), `models/vosk-model-small-fr-0.22.tar.gz` (Vosk French small model), `js/voice-capture.js`, `js/voice-test.js` (Settings: recognition test, controller buttons) (`window.VolleyVoiceCapture`: push-to-talk, recognition, states, messages, local log), `runtime-input.js` (mode SPEECH, `VLRuntimeInput.recordVoice`, shared result card), `runtime-input.css` (`.voice-*`) |
 | Related specs | UI-CAPTURE (input modes, event, Undo), UI-CAPTURE-21 (controller and its result card), DOM-MATCH, SYS-DATA, SYS-I18N, SYS-SEC |
@@ -13,7 +13,7 @@
 ## 1. Purpose
 
 A fast, hands-light way to record an action: the operator presses and holds the button, says one structured
-command — player, action, result — and releases it; VolleyLive recognises, checks and records the same event as a
+command — player, action, result — and releases it; Volley Horizon recognises, checks and records the same event as a
 tap. It is not conversational: a fixed, short grammar that holds up courtside.
 
 ## 2. Scope
@@ -55,7 +55,7 @@ tap. It is not conversational: a fixed, short grammar that holds up courtside.
 | `UI-CAPTURE-VOICE-07` | A recorded command goes through the same commit as a tap (`VLRuntimeInput.recordVoice`): same canonical event, score, rotation, statistics, Coach and Spectator views, with `inputSource: "voice"` and `inputMode: "SPEECH"` as diagnostic fields only. | One event model |
 | `UI-CAPTURE-VOICE-08` | After recording, the controller's result card (UI-CAPTURE-21) shows player, action and result for 2 000 ms — same component, layout, colours and progress bar. For a voice record it takes no tap: the next press starts at once, a newer record replaces the card and restarts its timer, and an outdated timer never hides a newer card. Its hint reads « ↶ Annuler en bas pour corriger ». | Shared component |
 | `UI-CAPTURE-VOICE-09` | « Annuler » stays available during the card and removes the last event and its score through the usual path (UI-CAPTURE-10); the voice capture has no deletion of its own. | UI-CAPTURE-10 |
-| `UI-CAPTURE-VOICE-10` | Privacy: the microphone is opened at each press and closed at its release — no background listening; the audio is recognised in the page and never kept or sent; a refused microphone gives « MICRO REFUSÉ : autorisez le micro pour VolleyLive… »; a browser without WebAssembly, microphone access or the Cache API shows « Saisie vocale indisponible sur ce navigateur : utilisez FOCUS, POKER ou GAMEPAD. » and the other modes stay available. | SYS-SEC |
+| `UI-CAPTURE-VOICE-10` | Privacy: the microphone is opened at each press and closed at its release — no background listening; the audio is recognised in the page and never kept or sent; a refused microphone gives « MICRO REFUSÉ : autorisez le micro pour Volley Horizon… »; a browser without WebAssembly, microphone access or the Cache API shows « Saisie vocale indisponible sur ce navigateur : utilisez FOCUS, POKER ou GAMEPAD. » and the other modes stay available. | SYS-SEC |
 | `UI-CAPTURE-VOICE-11` | Recognition runs in the page with Vosk (1.9: the browser's Web Speech recognition heard only the first command per page on iOS). At each press the microphone is opened (getUserMedia) and its sound fed to a recogniser limited to the command words; partial words are shown while speaking; at the release the final text comes in about 0.1 s. Without it 4 s after the release, « SERVICE VOCAL INDISPONIBLE — réessayez ou utilisez un autre mode »; no partial event, never stuck in « TRAITEMENT… ». The diagnostic under an error gives the words heard and the timeline of the press (« ready 22 · release 2300 · final 2410 »). | Every press works, offline |
 | `UI-CAPTURE-VOICE-12` | A local log of recognitions (`volleyCapture.voiceLog.v1`, the 200 latest): time, mode « VOICE », language, transcript, parsed player / action / result, confidence, decision, error, time from release to decision — never audio, never sent anywhere. | Tuning, no telemetry |
 | `UI-CAPTURE-VOICE-13` | With haptics on (capture options), a short vibration on a record and a distinct pattern on a rejection. | Feedback |
@@ -112,7 +112,7 @@ region, errors in an alert region; texts `voice.*` (fr / en, SYS-I18N).
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-11-30 | Working spec « VolleyLive Voice Sequence Capture Specification » (`docs/archive/superseded-specs/VolleyLive_Voice_Sequence_Capture_Spec.md`). |
+| 1.0 | 2026-11-30 | Working spec « Volley Horizon Voice Sequence Capture Specification » (`docs/archive/superseded-specs/VolleyLive_Voice_Sequence_Capture_Spec.md`). |
 | 1.1 | 2026-11-30 | Implemented and written on the spec template. Decisions: SPEECH replaces BOARD as the last tab; the capture's three results (point, continue, faute) with French / English words, spec words (KILL, ACE, PERFECT, FAULT…) mapped onto them; the opponent « A » included; one-word « annule » (`-14`); recognition by the browser (no service of our own); the controller's card shared and made non-blocking; recognition data kept only in a local log. |
 | 1.2 | 2026-11-30 | `-11`: words heard are processed even when Safari (iOS) gives no end after the release; the error code is shown. |
 | 1.3 | 2026-11-30 | `-11`: a run ended by Safari while the button is held restarts; `-04`: « AUCUNE COMMANDE ENTENDUE » shows what the browser returned. |

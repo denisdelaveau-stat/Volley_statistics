@@ -70,17 +70,9 @@
   function renderBrand() {
     P.screen.classList.toggle(
       'coach-page-compact',
-      [
-        'home',
-        'overview',
-        'rotations',
-        'roster',
-        'ranking',
-        'duel',
-        'team-sheet',
-        'matrix',
-        'insights',
-      ].indexOf(C.view) >= 0
+      ['home', 'overview', 'rotations', 'roster', 'ranking', 'duel', 'team-sheet', 'matrix', 'insights'].indexOf(
+        C.view
+      ) >= 0
     );
   }
   function renderNav() {

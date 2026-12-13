@@ -288,7 +288,7 @@
     return !!(summary && ACTIVE[lower(summary.status)]);
   }
   function isLive(summary) {
-    return !!(summary && summary.current && isActive(summary));
+    return !!(summary && (summary.current || summary.sourceType === 'server') && isActive(summary));
   }
   function isFinished(summary) {
     return !!summary && !isLive(summary);
@@ -397,6 +397,92 @@
     }
     return sum;
   }
+  // ---- matches of the server (slice A2, variant C): one list, a cloud mark; opening a match downloads a copy ----
+  var KSRV = 'volleyLive.serverMatches.v1';
+  function serverIdOf(sum, orPlaceholder) {
+    var m = sum && sum.raw && sum.raw.match;
+    return (m && m.capture && m.capture.serverMatchId) || (orPlaceholder && sum && sum.serverId) || null;
+  }
+  // The last list read from the server, for the signed-in account only (a shared device never shows another account's list).
+  function serverCache() {
+    var c = storageGet(KSRV, null),
+      A = window.VolleyAccount;
+    if (!c || !A || !A.signedIn() || c.userId !== A.userId() || !Array.isArray(c.matches)) return [];
+    // Only the list of the active club (SYS-SHARE-24); a list read before the clubs existed has no club and is kept.
+    if (c.clubId && A.cachedClubId() && c.clubId !== A.cachedClubId()) return [];
+    return c.matches;
+  }
+  // A match of the server that is not on this device yet: shown from its title only, downloaded when it is opened.
+  function addServerPlaceholders() {
+    var known = {};
+    state.all.forEach(function (s) {
+      var id = serverIdOf(s);
+      if (id) known[id] = true;
+    });
+    serverCache().forEach(function (m) {
+      if (known[m.id]) return;
+      var parts = String(m.title || '').split('_vs_'),
+        both = parts.length > 1,
+        raw = {
+          match: {
+            id: 'server_' + m.id,
+            name: m.title,
+            status: m.status === 'ENDED' ? 'completed' : 'in_progress',
+            createdAt: m.createdAt,
+            team: { name: both ? parts[0] : m.title || '' },
+            opponent: { name: both ? parts[1].replace(/_\d{4}-\d{2}-\d{2}$/, '') : '' },
+          },
+        },
+        sum = summaryFrom(raw, 'Server', { sourceType: 'server' });
+      if (!sum) return;
+      sum.serverOnly = true;
+      sum.serverId = m.id;
+      sum.lastSequence = m.lastSequence;
+      state.all.push(sum);
+    });
+  }
+  function refreshServer(quiet) {
+    var A = window.VolleyAccount,
+      L = window.VolleySyncLibrary;
+    if (!A || !L || !A.signedIn()) return Promise.resolve(false);
+    if (!quiet) setStatus('matchLibraryStatus', t('library.serverUpdating'), '');
+    var clubId = A.cachedClubId();
+    return L.list(clubId).then(function (r) {
+      if (!r.ok) {
+        if (!quiet) setStatus('matchLibraryStatus', t('library.serverError', { reason: r.error }), 'error');
+        return false;
+      }
+      storageSet(KSRV, {
+        userId: A.userId(),
+        clubId: clubId || null,
+        fetchedAt: new Date().toISOString(),
+        matches: r.matches,
+      });
+      if (!quiet) setStatus('matchLibraryStatus', t('library.serverUpdated', { n: r.matches.length }), 'success');
+      renderLibrary();
+      return true;
+    });
+  }
+  // Downloads (or refreshes) the copy of a match of the server and keeps it in the history of this device.
+  function downloadServerMatch(sum) {
+    var L = window.VolleySyncLibrary,
+      id = sum.serverId || serverIdOf(sum);
+    if (!L || !id) return Promise.resolve(sum);
+    setStatus('matchLibraryStatus', t('library.serverDownloading'), '');
+    return L.fetchDocument(id).then(function (r) {
+      if (!r.ok) {
+        // Offline or refused: a copy already on the device still opens, a match never downloaded cannot.
+        setStatus('matchLibraryStatus', t('library.serverDownloadFailed', { reason: r.error }), 'error');
+        return sum.serverOnly ? null : sum;
+      }
+      r.document.serverSequence = sum.lastSequence || null;
+      var fresh = upsertHistory(r.document, 'Server', null, 'server');
+      persistSelected(fresh);
+      setStatus('matchLibraryStatus', '', '');
+      renderLibrary();
+      return fresh;
+    });
+  }
   function load() {
     var current = syncCurrent(),
       rows = readHistory(),
@@ -417,6 +503,7 @@
       )
         state.all.push(item);
     });
+    addServerPlaceholders();
     state.all.sort(function (a, b) {
       if (isLive(a) !== isLive(b)) return isLive(a) ? -1 : 1;
       var ad = dateValue(a.matchDate),
@@ -524,7 +611,8 @@
     emit('match_capture_viewed', { hasActiveMatch: !!state.active });
   }
   function rowContext(sum) {
-    return isLive(sum)
+    // A match of the server not downloaded yet has no score: its date is shown.
+    return isLive(sum) && !sum.serverOnly
       ? sum.currentSetNumber === null
         ? 'NA'
         : 'S' +
@@ -557,6 +645,36 @@
       button.disabled = !enabled;
       button.setAttribute('aria-disabled', enabled ? 'false' : 'true');
     });
+    // A match kept on this device only can be sent to the club as a new synchronized match (SYS-SHARE-13).
+    var upload = $('libraryUpload');
+    if (upload) {
+      var s = state.selected;
+      upload.hidden = !(
+        enabled &&
+        s &&
+        !s.current &&
+        s.sourceType !== 'server' &&
+        !serverIdOf(s) &&
+        s.raw &&
+        s.raw.match &&
+        Array.isArray(s.raw.events) &&
+        window.VolleyAccount &&
+        window.VolleyAccount.signedIn() &&
+        window.VolleySyncLibrary
+      );
+    }
+    // Sharing needs a match that is on the server and an account that can create the link (slice A3a).
+    var share = $('libraryShare'),
+      A = window.VolleyAccount;
+    if (share)
+      share.hidden = !(
+        enabled &&
+        state.selected &&
+        serverIdOf(state.selected, true) &&
+        A &&
+        A.signedIn() &&
+        window.VolleyShare
+      );
   }
   function renderLibrary() {
     if (state.rendering) return;
@@ -646,6 +764,7 @@
               '</span><span class="library-context' +
               (context === 'NA' ? ' library-na' : '') +
               '">' +
+              (sum.sourceType === 'server' ? '☁ ' : '') +
               esc(context) +
               '</span><button type="button" class="library-info" data-library-info data-id="' +
               esc(sum.id) +
@@ -660,6 +779,16 @@
         var selectedRow = list.querySelector('.library-row.selected');
         if (selectedRow) list.setAttribute('aria-activedescendant', selectedRow.id);
       }
+      var serverButton = $('libraryServerRefresh');
+      if (serverButton)
+        serverButton.hidden = !(window.VolleyAccount && window.VolleyAccount.signedIn() && window.VolleySyncLibrary);
+      // The club link (slice A3c): for the club of the signed-in account (its personal club until the clubs of slice B).
+      var peopleButton = $('librarySupporters');
+      if (peopleButton)
+        peopleButton.hidden = !(window.VolleyAccount && window.VolleyAccount.signedIn() && window.VolleyShare);
+      var clubButton = $('libraryClubLink');
+      if (clubButton)
+        clubButton.hidden = !(window.VolleyAccount && window.VolleyAccount.signedIn() && window.VolleyShare);
       legend.hidden = !items.length;
       renderActionBar();
       var offline = $('libraryOffline');
@@ -743,6 +872,8 @@
     renderLibrary();
     $('matchLibraryList').focus();
     seedReference();
+    refreshServer(true);
+    if (window.VolleySupporter) window.VolleySupporter.refresh();
   }
   function findSum(id, source) {
     return state.all.find(function (item) {
@@ -797,6 +928,47 @@
     if (coach) coach.dataset.returnScreen = 'matchLibraryScreen';
     if (window.VolleyCoach && window.VolleyCoach.open) window.VolleyCoach.open();
     else setStatus('matchLibraryStatus', t('library.coachUnavailable'), 'error');
+    followServerMatch(sum);
+  }
+  // SYS-SHARE-02: the Coach View of a server match follows it without a manual reload. A light read of the match every
+  // few seconds; the whole document is downloaded again only when the server is ahead of the copy on the device.
+  var coachFollow = null;
+  function stopFollowing() {
+    if (coachFollow) clearInterval(coachFollow.timer);
+    coachFollow = null;
+  }
+  function followServerMatch(sum) {
+    stopFollowing();
+    var L = window.VolleySyncLibrary,
+      id = sum && (sum.serverId || serverIdOf(sum));
+    if (!L || !L.matchState || !id || sum.sourceType !== 'server') return;
+    var follow = (coachFollow = {
+      busy: false,
+      sequence: sum.lastSequence || (sum.raw && sum.raw.serverSequence) || 0,
+    });
+    follow.timer = setInterval(function () {
+      var screen = $('coachScreen');
+      if (coachFollow !== follow || !screen || screen.hidden) return stopFollowing();
+      if (follow.busy) return;
+      follow.busy = true;
+      L.matchState(id)
+        .then(function (s) {
+          if (coachFollow !== follow || !s.ok || s.lastSequence === follow.sequence) return null;
+          return L.fetchDocument(id).then(function (r) {
+            if (coachFollow !== follow || !r.ok) return;
+            follow.sequence = r.lastSequence;
+            r.document.serverSequence = r.lastSequence;
+            var fresh = upsertHistory(r.document, 'Server', null, 'server');
+            persistSelected(fresh);
+            sessionStorage.setItem(KR, JSON.stringify(fresh.raw));
+            if (window.VolleyCoach && window.VolleyCoach.render) window.VolleyCoach.render();
+          });
+        })
+        .catch(function () {})
+        .then(function () {
+          follow.busy = false;
+        });
+    }, 3000);
   }
   function openSpectator(sum, tab) {
     if (!sum) return;
@@ -805,6 +977,9 @@
     localStorage.setItem(window.VolleyDomain.STORAGE.spectatorArchiveName, sum.sourceName || 'match.json');
     sessionStorage.setItem(KR, JSON.stringify(sum.raw));
     sessionStorage.setItem(KRS, sum.sourceName || 'match.json');
+    window.VolleySpectatorShare
+      ? window.VolleySpectatorShare.forget()
+      : sessionStorage.removeItem('volleyLive.shareToken.v1');
     location.href = 'spectator.html#' + (tab || 'live-score');
   }
   function openDialog(dialog) {
@@ -1105,6 +1280,16 @@
   function doLibraryAction(action, sum) {
     if (!sum) return;
     persistSelected(sum);
+    if (sum.sourceType === 'server' && action !== 'select' && !sum.openedFresh) {
+      // A match of the server is downloaded (or refreshed) first; offline, a copy already kept still opens.
+      downloadServerMatch(sum).then(function (fresh) {
+        if (fresh) {
+          fresh.openedFresh = true;
+          doLibraryAction(action, fresh);
+        }
+      });
+      return;
+    }
     if (action === 'select') {
       renderLibrary();
       return;
@@ -1216,9 +1401,68 @@
         );
       } else if (event.key === 'Enter' && state.selected) {
         event.preventDefault();
-        openCoach(state.selected);
+        doLibraryAction('coach', state.selected);
       }
     });
+    // The active club changed in the Settings: the library shows the matches of that club (SYS-SHARE-24).
+    window.addEventListener('volleylive:club-changed', function () {
+      renderLibrary();
+      refreshServer(true);
+    });
+    var refresh = $('libraryServerRefresh');
+    if (refresh)
+      refresh.addEventListener('click', function () {
+        refreshServer(false);
+      });
+    var supportersButton = $('librarySupporters');
+    if (supportersButton)
+      supportersButton.addEventListener('click', function () {
+        var A = window.VolleyAccount;
+        if (!A || !window.VolleyShare) return;
+        Promise.resolve(A.cachedClubId() || A.personalClubId()).then(function (id) {
+          if (id) window.VolleyShare.openSupporters(id, t('supporters.button'));
+          else setStatus('matchLibraryStatus', t('share.error', { reason: 'NETWORK' }), 'error');
+        });
+      });
+    var clubLinkButton = $('libraryClubLink');
+    if (clubLinkButton)
+      clubLinkButton.addEventListener('click', function () {
+        var A = window.VolleyAccount;
+        if (!A || !window.VolleyShare) return;
+        // The id of the club is cached after the first use; without network and without cache nothing can be shared.
+        Promise.resolve(A.cachedClubId() || A.personalClubId()).then(function (id) {
+          if (id) window.VolleyShare.openClub(id, t('share.clubButton'));
+          else setStatus('matchLibraryStatus', t('share.error', { reason: 'NETWORK' }), 'error');
+        });
+      });
+    var uploadButton = $('libraryUpload');
+    if (uploadButton)
+      uploadButton.addEventListener('click', function () {
+        var sum = state.selected,
+          A = window.VolleyAccount,
+          L = window.VolleySyncLibrary;
+        if (!sum || !A || !L || uploadButton.disabled) return;
+        uploadButton.disabled = true;
+        setStatus('matchLibraryStatus', t('library.uploading'), '');
+        Promise.resolve(A.cachedClubId() || A.activeClubId())
+          .then(function (clubId) {
+            return L.uploadDocument(sum.raw, clubId);
+          })
+          .then(function (r) {
+            uploadButton.disabled = false;
+            if (!r.ok) return setStatus('matchLibraryStatus', t('library.uploadFailed', { reason: r.error }), 'error');
+            setStatus('matchLibraryStatus', t('library.uploaded'), 'success');
+            return refreshServer(true);
+          });
+      });
+    var shareButton = $('libraryShare');
+    if (shareButton)
+      shareButton.addEventListener('click', function () {
+        var sum = state.selected,
+          id = serverIdOf(sum, true);
+        if (sum && id && window.VolleyShare)
+          window.VolleyShare.open(id, longName(sum.homeTeam, '') + ' – ' + longName(sum.awayTeam, ''));
+      });
     document.querySelector('.library-action-bar').addEventListener('click', function (event) {
       var button = event.target.closest('[data-library-open]');
       if (!button || button.disabled || !state.selected) return;
@@ -1334,11 +1578,38 @@
       }).observe(library, { attributes: true });
     }
   }
+  // Sign-out on a shared device (rule O5): the copies downloaded from the server and the list of the account leave the
+  // device; matches captured here as local matches stay. They come back with a new sign-in (the cloud lines).
+  function forgetServerCopies() {
+    writeHistory(
+      readHistory().filter(function (row) {
+        return row.sourceType !== 'server';
+      })
+    );
+    try {
+      localStorage.removeItem(KSRV);
+    } catch (e) {
+      /* storage unavailable: nothing to remove */
+    }
+    state.selected = state.selected && state.selected.sourceType === 'server' ? null : state.selected;
+    render();
+  }
+  function watchSignOut() {
+    var A = window.VolleyAccount,
+      was = !!(A && A.signedIn && A.signedIn());
+    if (!A || !A.onChange) return;
+    A.onChange(function (st) {
+      var now = st.status === 'SIGNED_IN';
+      if (was && !now && st.status === 'SIGNED_OUT') forgetServerCopies();
+      was = now;
+    });
+  }
   function init() {
     var hub = $('matchHub');
     if (!hub) return;
     hub.setAttribute('aria-busy', 'true');
     bind();
+    watchSignOut();
     render();
     hub.setAttribute('aria-busy', 'false');
     window.VolleyMatchHub = {
