@@ -1,9 +1,19 @@
-# Plan de validation manuelle : synchronisation, partage, supporters et notifications (A2, A3a, A3b, A3c, D1, D2)
+# Plan de validation manuelle complet, par rôle : synchronisation, partage, supporters, notifications, lancement, rôles et administration web
 
 Ces essais ne peuvent pas être automatisés : ils demandent le vrai serveur (`volleylive-test`), de vrais appareils, un vrai
 réseau. Les tests automatiques (fausse base) sont déjà verts ; ce plan valide ce qu'ils ne voient pas.
 
-Coche chaque ligne : OK, ou KO avec ce que tu vois (capture d'écran si possible).
+Coche chaque ligne : OK, ou KO avec ce que tu vois (capture d'écran si possible). La page HTML garde tes cases et tes notes sur
+l'appareil (elles survivent à un rechargement) et produit un rapport à enregistrer (bouton « Exporter le rapport »).
+
+## Où trouver ton rôle
+
+| Rôle | Ce qu'il fait | Parties du plan |
+|---|---|---|
+| **SCORER** (saisie) | prépare et saisit les matchs | 1, 2, 3, 4, 7, 13, 14, 15 |
+| **COACH** (analyse) | bibliothèque, Vue coach, lien du club, supporters | 4, 7b, 8, 13, 14, 15 |
+| **SPECTATOR** (visiteur ou supporter) | suit les matchs par lien, s'abonne, reçoit les notifications | 5, 6, 9, 10, 11, 12, 13, 14, 15 |
+| **ADMIN** (club ou plateforme) | tous les écrans, gère clubs, équipes et joueurs sur le web | 0, 3, 14, 15, 16 |
 
 ## Appareils et rôles utilisés
 
@@ -21,9 +31,9 @@ Pour passer un lien d'un appareil à l'autre : se l'envoyer par message ou par e
 
 | # | Appareil / rôle | À faire | Attendu | Résultat |
 |---|---|---|---|---|
-| 0.1 | PC / technique | `npx.cmd supabase db push --remote` | les migrations `004` à `007` sont appliquées | |
-| 0.2 | PC / technique | saisir `$env:SUPABASE_DB_URL = "…"` (toi, jamais dans le chat), puis `node supabase/tests/run-remote.mjs` | tout vert, 119 vérifications (33 + 22 + 3 + 10 + 14 + 23 + 14) | |
-| 0.3 | iPhone et iPad | recharger l'appli, lire le pied de l'accueil | `sys-deployment · build 364` (ou plus) | |
+| 0.1 | PC / technique | `npx.cmd supabase db push --remote` | les migrations `004` à `008` sont appliquées | |
+| 0.2 | PC / technique | saisir `$env:SUPABASE_DB_URL = "…"` (toi, jamais dans le chat), puis `node supabase/tests/run-remote.mjs` | tout vert, 138 vérifications (33 + 22 + 3 + 10 + 14 + 23 + 14 + 19) | | |
+| 0.3 | iPhone et iPad | recharger l'appli, lire le pied de l'accueil | `sys-deployment · build 381` (ou plus) | |
 | 0.4 | iPhone et iPad | Réglages, carte Compte, adresse et clé publique, « Enregistrer et activer » | la carte propose e-mail et mot de passe | |
 | 0.5 | iPhone et iPad | se connecter avec le compte A | « PROFIL INDIVIDUEL » et « ENVIRONNEMENT PERSONNEL », pastille « CONNECTÉ » à l'accueil | |
 
@@ -202,6 +212,71 @@ les notifications sans installation ; l'essai sur iPad (12.12 et 12.13) est facu
 | 13.3 | PC / spectateur | vue Spectateur par lien, liste du club, « Mes équipes », section en direct | mise en page correcte | |
 | 13.4 | iPhone, iPad et PC | thème clair et sombre, français et anglais | textes présents, lisibles | |
 
+## 14. Lancement, marque et installation (tous les rôles)
+
+À faire sur l'iPhone 13 d'abord. Pour voir l'écran de lancement iOS (fond noir nuit), **supprime l'icône de l'écran d'accueil, puis
+rouvre l'appli dans Safari et ajoute-la de nouveau** (Partager, « Sur l'écran d'accueil »). Sans cette réinstallation, iOS garde l'ancien écran.
+
+| # | Appareil / rôle | À faire | Attendu | Résultat |
+|---|---|---|---|---|
+| 14.1 | iPhone / tous | fermer complètement l'appli, l'ouvrir depuis l'icône | l'animation démarre tout de suite : fond noir nuit, **pas de flash blanc** | |
+| 14.2 | iPhone / tous | regarder l'animation jusqu'au bout (environ 8 s) | étoiles seules, le ballon se devine, l'aube et le soleil sur l'anneau, puis « VOIR PLUS LOIN » en gros, puis l'accueil avec le coach et les boutons | |
+| 14.3 | iPhone / tous | surveiller le moment où le slogan apparaît | **aucun trait rose** horizontal ou vertical, aucun défaut d'affichage | |
+| 14.4 | iPhone / tous | toucher l'écran pendant l'animation | elle saute à la fin et l'accueil s'affiche | |
+| 14.5 | iPhone / tous | rouvrir l'appli sans la fermer (même session) | pas d'animation, accueil direct ; après fermeture complète elle revient | |
+| 14.6 | iPhone / tous | Réglages, langue English, relancer | le slogan est « SEE FURTHER » | |
+| 14.7 | iPhone / tous | Réglage d'accessibilité iOS « Réduire les animations » activé, relancer | pas d'animation, accueil direct | |
+| 14.8 | iPhone / tous | écouter pendant l'animation | aucun son | |
+| 14.9 | iPad / tous | ouvrir l'appli installée | l'animation est correcte en portrait et en paysage, pas d'écran blanc | |
+| 14.10 | PC / tous | ouvrir le site de l'appli dans le navigateur | l'animation se joue, un clic la passe | |
+| 14.11 | iPhone / tous | lire le nom sous l'icône et le titre de l'accueil | « Horizon » sous l'icône, « Volley Horizon » à l'accueil | |
+| 14.12 | PC / spectateur | ouvrir un lien spectateur et la liste d'un club | en-tête « VOLLEY HORIZON » (liste du club : « VOLLEY HORIZON · MATCHS DU CLUB ») | |
+| 14.13 | iPad / coach | exporter un rapport de match et une fiche joueur | les fichiers s'appellent `VolleyHorizon_Report_…` et `VolleyHorizon_Player_…`, le nom du produit est « Volley Horizon » | |
+| 14.14 | PC / ADMIN | ouvrir les guides PDF du dossier `docs` | `VolleyHorizon_Guide_Utilisateur_FR.pdf`, `VolleyHorizon_User_Guide_EN.pdf`, `VolleyHorizon_Base_de_donnees.pdf` : aucune trace de l'ancien nom « Foresight » | |
+
+## 15. Rôles de l'accueil et des Réglages
+
+Réglages, carte « Rôle » : le choix s'applique tout de suite et reste mémorisé. Les réglages restent pour tout le monde.
+
+| # | Appareil / rôle | À faire | Attendu | Résultat |
+|---|---|---|---|---|
+| 15.1 | iPhone / SCORER | choisir SCORER, revenir à l'accueil | la carte « PRÉPARATION & SAISIE » (saisie de match, gestion des équipes) | |
+| 15.2 | iPad / COACH | choisir COACH (rôle par défaut) | la carte « ANALYSE & CONSULTATION » (bibliothèque, Vue coach, Vue spectateur, rapports) | |
+| 15.3 | PC / SPECTATOR | choisir SPECTATOR | la carte « VOIR MATCHS », qui ouvre la bibliothèque en vue spectateur seulement ; le retour ramène à l'accueil | |
+| 15.4 | PC / ADMIN | choisir ADMIN | toutes les cartes à la fois | |
+| 15.5 | iPad / ADMIN | rester en ADMIN, ouvrir Réglages | la carte « Administration » avec le bouton « ADMINISTRATION WEB » | |
+| 15.6 | iPad / COACH | passer en COACH, SCORER puis SPECTATOR, ouvrir Réglages à chaque fois | la carte « Administration » n'apparaît **pas** | |
+| 15.7 | iPhone / ADMIN | fermer l'appli et la rouvrir | le rôle choisi est conservé, les cartes de l'accueil sont celles du rôle | |
+| 15.8 | iPhone / tous | un appareil neuf (ou données du site effacées) | le rôle est COACH par défaut | |
+| 15.9 | iPad / ADMIN | rôle TEST, si le mode test est présent | toutes les cartes, la barre du match de démonstration (lecture, rallye suivant) sur chaque écran | |
+
+## 16. Administration web (rôle ADMIN), après la migration 008
+
+À faire sur le PC (grand écran, souris), page `admin.html` du site de l'appli. Il faut un compte **administrateur du club** (compte A)
+et, pour les essais 16.15 et 16.16, un compte **sans droits d'administration** (compte B ou S). Les noms de joueurs d'essai sont fictifs.
+
+| # | Appareil / rôle | À faire | Attendu | Résultat |
+|---|---|---|---|---|
+| 16.1 | iPad / ADMIN | Réglages, « ADMINISTRATION WEB » | la page d'administration s'ouvre | |
+| 16.2 | PC / ADMIN | ouvrir la page sans être connecté | un formulaire e-mail et mot de passe, « Administration » | |
+| 16.3 | PC / ADMIN | un mauvais mot de passe | « E-mail ou mot de passe incorrect. » | |
+| 16.4 | PC / ADMIN | se connecter avec le compte A | la liste des joueurs du club, le menu à gauche, le nom du club dans le sélecteur | |
+| 16.5 | PC / ADMIN | menu « Équipes », « + Nouvelle équipe » (nom d'essai) | l'équipe apparaît en colonne | |
+| 16.6 | PC / ADMIN | créer une seconde équipe avec le même nom | « Une équipe du club porte déjà ce nom. » | |
+| 16.7 | PC / ADMIN | « + Nouveau joueur » (nom fictif) | la fiche du joueur s'ouvre à droite | |
+| 16.8 | PC / ADMIN | glisser ce joueur du club sur une équipe | il est ajouté avec le premier numéro libre et le poste R4 | |
+| 16.9 | PC / ADMIN | glisser le même joueur sur la même équipe | « Ce joueur est déjà dans cette équipe. » | |
+| 16.10 | PC / ADMIN | dans la fiche, changer le poste puis le numéro | « Enregistré », la liste montre le nouveau poste et le numéro | |
+| 16.11 | PC / ADMIN | donner à ce joueur le numéro d'un autre joueur de l'équipe | « Ce numéro est déjà pris dans cette équipe. », rien ne change | |
+| 16.12 | PC / ADMIN | ajouter le même joueur à une seconde équipe (bouton de la fiche ou glisser) | il garde son poste et reçoit un numéro libre dans cette équipe ; la liste montre les deux équipes | |
+| 16.13 | PC / ADMIN | menu « Joueurs » : recherche d'un nom, d'une équipe, filtres équipe et poste | la liste se filtre, le décompte est juste | |
+| 16.14 | PC / ADMIN | retirer le joueur d'une équipe (✕), renommer l'équipe, supprimer l'équipe, supprimer le joueur | chaque action est confirmée, les joueurs d'une équipe supprimée restent dans le club | |
+| 16.15 | PC / compte sans droits | se connecter avec un compte qui n'administre aucun club | « Aucun club à administrer avec ce compte. » | |
+| 16.16 | PC / compte d'un autre club | se connecter avec l'administrateur d'un autre club | il ne voit que son propre club, jamais les joueurs du premier | |
+| 16.17 | PC / ADMIN | recharger la page | les données sont celles du serveur (rien n'a disparu, rien n'est resté d'un essai supprimé) | |
+| 16.18 | PC / ADMIN | « Se déconnecter » | retour au formulaire de connexion | |
+| 16.19 | PC / ADMIN | réduire la fenêtre sous 800 px | le menu disparaît, la liste reste utilisable | |
+
 ## Hors de ce plan (pas encore construit)
 
-Téléchargement d'un match en fichier depuis la liste serveur, plan payant et sauvegardes (A4).
+Téléchargement d'un match en fichier depuis la liste serveur, plan payant et sauvegardes (A4). Administration web : clubs, membres et invitations, matchs, liens partagés, règle des mineurs, version anglaise.
