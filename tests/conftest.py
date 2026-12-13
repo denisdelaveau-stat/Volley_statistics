@@ -11,12 +11,17 @@ ROLE_KEY = "volleyLive.role.v1"
 
 
 @pytest.fixture(scope="session")
-def _chromium():
+def _playwright():
     with sync_playwright() as playwright:
-        executable_path = CHROMIUM if CHROMIUM and Path(CHROMIUM).exists() else None
-        instance = playwright.chromium.launch(executable_path=executable_path, headless=True)
-        yield instance
-        instance.close()
+        yield playwright
+
+
+@pytest.fixture(scope="session")
+def _chromium(_playwright):
+    executable_path = CHROMIUM if CHROMIUM and Path(CHROMIUM).exists() else None
+    instance = _playwright.chromium.launch(executable_path=executable_path, headless=True)
+    yield instance
+    instance.close()
 
 
 class LanguageBrowser:

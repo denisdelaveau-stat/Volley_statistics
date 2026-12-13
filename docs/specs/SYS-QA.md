@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `SYS-QA` |
 | Status | Current |
-| Version | 1.7 |
+| Version | 1.8 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-10 |
-| Source of truth | `.github/workflows/tests.yml`, `tests/run_gate.sh`, `tests/conftest.py`, `tests/support/`, `tests/unit/`, `package.json`, `eslint.config.js`, `.prettierrc.json`, `tools/ci_annotate_failures.py`, `tools/generate_manifest.py` |
-| Related specs | SYS-ARCH, SYS-I18N (test language), every spec (section 9) |
+| Last review | 2026-12-13 |
+| Source of truth | `.github/workflows/tests.yml`, `tests/run_gate.sh`, `tests/conftest.py`, `tests/support/`, `tests/unit/`, `package.json`, `eslint.config.js`, `.prettierrc.json`, `tools/ci_annotate_failures.py`, `tools/generate_manifest.py`, `tests/test_sys/` |
+| Related specs | SYS-ARCH, SYS-I18N (test language), SYS-SHARE, SYS-SERVER (TEST_SYS), every spec (section 9) |
 
 ## 1. Purpose
 
@@ -24,6 +24,8 @@ continuous integration runs, and what "done" means for a change.
 
 - Gate: `tests/run_gate.sh`, the whole browser test suite (pytest + Playwright); a release requires it green.
 - Visual baseline: a reference screenshot (`tests/visual_baselines/`) compared with the current rendering.
+- TEST_SYS: the end-to-end suite of `tests/test_sys/`, run against the real Supabase test project with several
+  devices (browser contexts) at once; it replaces the manual test plan `TO_DO/SYS-MANUAL-TESTS`.
 
 ## 4. Requirements
 
@@ -31,7 +33,7 @@ continuous integration runs, and what "done" means for a change.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `SYS-QA-01` | Browser tests are organised by screen: `tests/capture/`, `setup/`, `teams/`, `home/`, `library/`, `coach/`, `spectator/`, `shared/`; a file is named after the feature it tests (`test_<feature>.py`). | Maintainability |
+| `SYS-QA-01` | Browser tests are organised by screen: `tests/capture/`, `setup/`, `teams/`, `home/`, `library/`, `coach/`, `spectator/`, `shared/`, and `test_sys/` for TEST_SYS (`SYS-QA-15`); a file is named after the feature it tests (`test_<feature>.py`). | Maintainability |
 | `SYS-QA-02` | Code shared by tests lives in `tests/support/` (`helpers.py`, `capture_support.py`, `spectator_support.py`, `capture_v1.py`, `visual.py`); a test file never imports another test file. | Maintainability |
 | `SYS-QA-03` | Unit tests (`tests/unit/*.test.js`, `node:test`) cover the pure modules (rules, adapter, storage, translations, specifications) in a Node `vm` context without DOM (`load-browser-scripts.js`). | SYS-ARCH-09 |
 | `SYS-QA-04` | Each browser test module declares the interface language of its assertions (`UI_LANGUAGE = "en"`; French when omitted; `None` for the language tests); the language is written like the test's own data, never from an init script. | SYS-I18N |
@@ -55,6 +57,7 @@ continuous integration runs, and what "done" means for a change.
 | `SYS-QA-12` | A bug fixed gets a test that fails without the fix. | Process |
 | `SYS-QA-13` | **One reference match**: the repository holds one match, `statistics/data/match_record_reference.json` (unified JSON v2.1, interface-validation reference: three sets, six rotations, a squad rotation (four outside hitters, both opposites and both middle blockers with enough actions for a readable momentum, 10 actions of a kind being needed for a trend; the other squad members stay « Insuffisant »), scripted arcs that raise the coach alerts; the opponent appears as the capture records it: an attack that scores or a fault that gives us the point (`OPPONENT_ACTION`, `POINT` or `ERROR`), no other opponent contact), and its generated copy `statistics/data/reference-fixture.js`. The tests read it and nothing else (the demonstration match of the library and TEST mode, `match_demo_v4.json`, is a separate file; one test of the library reads it); the Capture v1 format is derived from it on the fly (`tests/support/capture_v1.py`, `tests/unit/capture-v1.js`, kept identical), never stored as a second file. Small hand-built matches inside a test, made for one case, are scenarios, not references. | Maintainability |
 | `SYS-QA-14` | **Visual baselines run on Linux only** (`tests/support/visual.py`). On Linux (the CI) a screenshot is compared with its PNG of `tests/visual_baselines/`; a failing one is copied to `tests/_visual_actual/` and the CI publishes that folder as the artifact `visual-actual`: when the change is wanted, those files become the new baselines. On another operating system the test is skipped (`COMPARE_VISUAL_BASELINES=1` compares anyway); `UPDATE_VISUAL_BASELINES=1` writes the baselines and is refused outside Linux. A baseline is never produced on Windows or macOS. | Determinism; SYS-QA-06 |
+| `SYS-QA-15` | **TEST_SYS, the end-to-end suite** (`tests/test_sys/`): the server features (synchronized capture, offline, accounts, share links, club link, supporters, notifications, web administration) are verified against the real Supabase test project, with an iPhone, an iPad and a PC as separate browser contexts that run at the same time. Every run creates its own fictional accounts (`sys-<id>-<name>@example.com`, a new set for every test, a random password kept in memory only) and deletes the matches it made; no password is asked or stored. The only input is the public key (`TEST_SYS_KEY`); the checks that need the database (a fictional platform administrator granted and withdrawn within the test, the notification queue, pgTAP) run only when the person running the suite has set `SUPABASE_DB_URL` in their own terminal, and are skipped otherwise. The launch animation and the layout are checked in Chromium and in WebKit (the engine of Safari). A requirement not built yet is an expected failure (`xfail`, strict) naming its requirement, so the report shows it. Without the key, the suite is skipped and the gate stays green. | Process; SYS-SHARE §9, SYS-SERVER §9 |
 
 ## 5. States, errors and edge cases
 
@@ -76,6 +79,7 @@ Fixtures: `tests/data/` (Capture v1 reference) and `statistics/data/` (unified v
 | `npm run format` / `npm run format:check` | Prettier (JavaScript and CSS) |
 | `npm run test:unit` | `node --test "tests/unit/*.test.js"` |
 | `bash tests/run_gate.sh [pytest options]` | `pytest -q tests` |
+| `powershell -ExecutionPolicy Bypass -File tests/test_sys/run.ps1` | TEST_SYS: asks for the public key, then `pytest tests/test_sys` |
 | `python tools/generate_manifest.py` | Regenerates `SOURCE_MANIFEST_v<VERSION>.txt` |
 
 ## 8. Accessibility and language
@@ -97,6 +101,7 @@ spec).
 | `SYS-QA-11` | `tests/unit/specs.test.js` |
 | `SYS-QA-13` | `tests/shared/test_unified_json.py::test_fixture_matches_official_v2_1_contract`, `::test_fixture_validates_against_json_schema`; `tests/unit/adapter.test.js` « detects the two supported document formats » (the Capture v1 derived from the reference and the reference itself) |
 | `SYS-QA-14` | `tests/spectator/test_live_graph.py::test_update10_visual_baselines_at_three_viewports` (skipped outside Linux; on Linux it compares and saves the failing screenshots); `.github/workflows/tests.yml` (step « Publish the screenshots of the failing visual tests ») |
+| `SYS-QA-15` | `tests/test_sys/README.md` (each step of the former manual plan and its test); every run of `tests/test_sys/run.ps1` (2026-12-13: 76 passed, 7 skipped without `SUPABASE_DB_URL`, 2 expected failures: SYS-SHARE-02 and -16) |
 | `SYS-QA-12` | Manual review (for example `tests/capture/test_chart_data.py` fails when the chart data is not saved) |
 
 ## 10. History
@@ -111,3 +116,4 @@ spec).
 | 1.5 | 2026-12-08 | The reference is made to demonstrate every feature: outside hitters #3, #6, #8, #12, opposites #9, #16 and middles #10, #15 have a readable momentum (`SYS-QA-13`); scores and opponent data unchanged. |
 | 1.6 | 2026-12-09 | The demonstration match `statistics/data/match_demo_v3.json` (library, TEST mode) is distinct from the test reference of `SYS-QA-13`, which the tests alone read. |
 | 1.7 | 2026-12-10 | The demonstration match is `statistics/data/match_demo_v4.json` (`SYS-QA-13`). |
+| 1.8 | 2026-12-13 | TEST_SYS (`SYS-QA-15`): the manual test plan of the server features becomes an automated end-to-end suite against the test project; the CI installs WebKit too. |

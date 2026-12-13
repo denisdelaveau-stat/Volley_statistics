@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-SHARE` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.13 |
+| Version | 0.14 |
 | Applies to | Target, after Volley Horizon v1.28.0 |
-| Last review | 2026-12-11 |
+| Last review | 2026-12-13 |
 | Source of truth | None yet. The application as built keeps every match on the device (SYS-DATA). |
 | Related specs | SYS-SYNC (events, ordering, synchronization protocol, delivery plan), SYS-SERVER (server, API, security, hosting), SYS-SUMMARY, SYS-JSON (schema 2.1 document), SYS-DATA, SYS-SEC, UI-HUB (conflict dialog), UI-SPECTATOR, UI-COACH |
 
@@ -84,9 +84,9 @@ matches can be pushed to an account later. Base features work without an account
 | `SYS-SHARE-37` | A person joins a club by an invitation link made by the club `ADMIN`: single use, valid 7 days by default, giving the role `COACH` or `SCORER` (never `ADMIN`, set by the admin), and accepted by a signed-in account; the link can be revoked before use. | Invitation decision (proposed values) |
 | `SYS-SHARE-38` | One link per club: its holder, with no account, sees the matches of the club that are live now, and opens them as in `-08`; a match that has ended leaves the list. The club `COACH` or `ADMIN` creates and revokes it. | Club link decision | Built (slice A3c): `UI-LIBRARY-22` creates and revokes it, `UI-SPECTATOR-11` shows the list then one match; a match that has ended less than 30 minutes ago can still be opened by a viewer who is watching it (final score), though it no longer appears in the list.
 | `SYS-SHARE-39` | The person who records a match (`SCORER`, `COACH` or `ADMIN` of the club) can create and revoke the share links of that match, from the library and from the capture screen (`UI-LIBRARY-21`, `UI-CAPTURE-25`). A link is valid one month, its token is shown once and only its hash is stored, and it carries the project and the public key so that a device without configuration can read the match. The club link (`-38`) stays reserved to `COACH` and `ADMIN`. The `SCORER` still does not read the events of the match. Built (slice A3a, migration `004`). | Product owner, 2026-12-12 |
-| `SYS-SHARE-40` | **Supporter account and club subscription** (built, slice D1, 2026-12-12; real-server tests pending). A person can create an account with no club role. It has no right on any club and reads like a link holder (`-08`). It subscribes to a club through a **subscription link** that the club distributes (made and revoked by the club `COACH` or `ADMIN`, like the club link `-38`; there is no open search of clubs). Once subscribed, the supporter sees the list of the followable teams of that club (`-41`) and ticks those to follow; a library section « Matchs en direct de mes équipes » lists the live matches of the ticked teams and opens them in the Spectator View (`UI-SPECTATOR-10` states). The supporter can untick a team or leave the club at any time. A spectator can still follow a single match with a link and no account (`-09`). | Product owner, 2026-12-12 |
-| `SYS-SHARE-41` | **Followable teams** (built, slice D1, 2026-12-12; real-server tests pending). Teams are created from the team name of each synchronized match (a typo makes a second team; accepted for D1). The club `ADMIN` decides, per team, whether it appears in the list offered to subscribers, and which of its matches are public; the default is not followable. A supporter never sees a team that is not followable, nor a club they are not subscribed to. What a supporter sees goes through the publication filter (no private notes, no correction reasons, A3c) and respects the rule for minors (`-26`). The choice of teams is a private list of the supporter: the club sees at most a count per team, never who follows. | Product owner, 2026-12-12 |
-| `SYS-SHARE-42` | **Start-of-match notification** (built, slice D2, 2026-12-12; real tests pending). Decided: the sender is an Edge Function woken by a database webhook on a queue table filled once per match (when `MATCH_STARTED` has been received less than 15 minutes ago and the match has a team); the switch « Me notifier » is in « Mes équipes », per device. A supporter who ticked a team (`-40`) and has allowed notifications receives one notification when a match of that team starts (`MATCH_STARTED`), once per match, with the team names only. Opt-in per device, and a supporter can turn it off per team (unticking the team also stops it). Delivery is best effort: on iPhone it needs the application installed on the home screen (iOS 16.4 or later) and a permission asked after a tap; no notification is a promise. The private key of the sender stays on the server side and never in the repository. | Product owner, 2026-12-12 |
+| `SYS-SHARE-40` | **Supporter account and club subscription** (built, slice D1, 2026-12-12; verified on the test server by TEST_SYS, 2026-12-13). A person can create an account with no club role. It has no right on any club and reads like a link holder (`-08`). It subscribes to a club through a **subscription link** that the club distributes (made and revoked by the club `COACH` or `ADMIN`, like the club link `-38`; there is no open search of clubs). Once subscribed, the supporter sees the list of the followable teams of that club (`-41`) and ticks those to follow; a library section « Matchs en direct de mes équipes » lists the live matches of the ticked teams and opens them in the Spectator View (`UI-SPECTATOR-10` states). The supporter can untick a team or leave the club at any time. A spectator can still follow a single match with a link and no account (`-09`). | Product owner, 2026-12-12 |
+| `SYS-SHARE-41` | **Followable teams** (built, slice D1, 2026-12-12; verified on the test server by TEST_SYS, 2026-12-13). Teams are created from the team name of each synchronized match (a typo makes a second team; accepted for D1). The club `ADMIN` decides, per team, whether it appears in the list offered to subscribers, and which of its matches are public; the default is not followable. A supporter never sees a team that is not followable, nor a club they are not subscribed to. What a supporter sees goes through the publication filter (no private notes, no correction reasons, A3c) and respects the rule for minors (`-26`). The choice of teams is a private list of the supporter: the club sees at most a count per team, never who follows. | Product owner, 2026-12-12 |
+| `SYS-SHARE-42` | **Start-of-match notification** (built, slice D2, 2026-12-12; the queue and its recipients verified by TEST_SYS when the database is reachable; the delivery by the push service checked by hand). Decided: the sender is an Edge Function woken by a database webhook on a queue table filled once per match (when `MATCH_STARTED` has been received less than 15 minutes ago and the match has a team); the switch « Me notifier » is in « Mes équipes », per device. A supporter who ticked a team (`-40`) and has allowed notifications receives one notification when a match of that team starts (`MATCH_STARTED`), once per match, with the team names only. Opt-in per device, and a supporter can turn it off per team (unticking the team also stops it). Delivery is best effort: on iPhone it needs the application installed on the home screen (iOS 16.4 or later) and a permission asked after a tap; no notification is a promise. The private key of the sender stays on the server side and never in the repository. | Product owner, 2026-12-12 |
 | `SYS-SHARE-27` | Before the first real club: backups of the database are in place and a storage quota per club is defined. | Multi-club decision |
 
 ### 4.4 Behaviour shown to the user
@@ -198,22 +198,41 @@ SYS-I18N.
 
 ## 9. Acceptance and traceability
 
-To be written as automated tests when implemented (two browsers, network throttling).
+Automated by TEST_SYS (`tests/test_sys/`, SYS-QA-15) against the test project: an iPhone, an iPad and a PC as separate
+browser contexts, fresh fictional accounts at every test. « (base) » marks a test that runs only when
+`SUPABASE_DB_URL` is set; pgTAP is `supabase/tests/database/`. A requirement not built yet has an expected failure.
 
 | Requirement | Verified by |
 |---|---|
-| `SYS-SHARE-01`, `-02` | Live path: an event captured on device A appears on device B within 3 s. |
-| `SYS-SHARE-03` | Offline producer: 2 min offline, about 20 events; on reconnection all arrive in order, no duplicate. Outage: with the server unreachable, capture works end to end. |
-| `SYS-SHARE-04` | Late join: a consumer opened mid-match shows the correct score and rotation. Stream drop: recovery without reload or lost sequence. |
-| `SYS-SHARE-05`, `-06` | Correction: a `CORRECTION` event updates the consumer exactly as the local state; older archives still load. |
-| `SYS-SHARE-07`, `-08` | Read-only: a share link cannot write, through the interface or the API; a second producer is refused. |
-| `SYS-SHARE-23`, `-24`, `-28` | Isolation: with two clubs and a user in neither, in one, in both, no read, write, realtime subscription or download crosses a club; an anonymous link opens one match only; a refused request looks the same as a missing one. |
-| `SYS-SHARE-09` to `-11` | Club account: uploads appear in the club history, individual histories stay separate; link expiry and revocation. |
-| `SYS-SHARE-12` | Download: a consumer downloads a match, turns off the network and views it. |
-| `SYS-SHARE-13` | Upload: a local match uploaded to an account appears in that account's history and not in another's. |
-| `SYS-SHARE-14`, `-15` | Deletion: the owner deletes a match; its channel closes and its link no longer works. Privacy review recorded. |
-| `SYS-SHARE-16` to `-18` | Manual: producer counter, consumer states and match end on two devices. |
-| `SYS-SHARE-19` to `-22` | P1 spike findings recorded in this spec; P0 gate green. |
+| `SYS-SHARE-01` | `tests/test_sys/test_requirements.py::test_share_01_a_point_reaches_the_follower_within_3_seconds` (measured, three points) |
+| `SYS-SHARE-02` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_then_loses_and_finds_the_network` (Spectator View without reload); the Coach View is not built: `test_requirements.py::test_share_02_the_coach_view_follows_the_match_without_reload` is an expected failure |
+| `SYS-SHARE-03` | `tests/test_sys/test_offline_accounts.py::test_2_points_wait_offline_then_arrive_in_order_without_duplicate` (offline, app closed and reopened, order, no duplicate) |
+| `SYS-SHARE-04` | `tests/test_sys/test_requirements.py::test_share_04_a_late_follower_gets_the_whole_current_state`; stream drop: `test_share.py::test_5_a_visitor_follows_live_…` |
+| `SYS-SHARE-05` | `tests/test_sys/test_devices.py::test_1_undo_after_sending_voids_the_point_on_the_server`, `test_requirements.py::test_share_05_an_undo_reaches_the_follower` |
+| `SYS-SHARE-06` | Browser tests of the library and of the import (older archives) |
+| `SYS-SHARE-07` | `tests/test_sys/test_requirements.py::test_share_07_a_second_device_cannot_write_the_match` (API), `::test_share_07_a_second_device_holding_the_match_is_told_and_keeps_its_point` (screen); pgTAP 001 |
+| `SYS-SHARE-08` | `tests/test_sys/test_share.py::test_6_read_only_revoked_and_forged_links`; pgTAP 001, 005 |
+| `SYS-SHARE-09`, `-10` | `tests/test_sys/test_devices.py::test_1_…`, `test_offline_accounts.py::test_3_…` |
+| `SYS-SHARE-11`, `-39` | `tests/test_sys/test_share.py::test_4_the_coach_shares_…`, `::test_6_read_only_revoked_and_forged_links`, `test_club_link_and_rest.py::test_4_5_4_8_4_9_…`; expiry: pgTAP 001 |
+| `SYS-SHARE-12` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_…` (« COPIE HORS LIGNE »), `test_devices.py::test_1_the_phone_records_…` (copy downloaded) |
+| `SYS-SHARE-13` | Not built |
+| `SYS-SHARE-14` | `tests/test_sys/test_requirements.py::test_share_14_deleting_a_match_ends_its_link` |
+| `SYS-SHARE-16` | `tests/test_sys/test_requirements.py::test_share_16_the_capture_shows_pending_events_and_the_account`; the time of the last sync is not built: `::test_share_16_the_capture_shows_the_time_of_the_last_sync` is an expected failure |
+| `SYS-SHARE-17`, `-18` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_…`, `::test_5_8_the_end_of_the_match_reaches_the_visitor` |
+| `SYS-SHARE-19` to `-22` | P1 spike findings recorded in this spec; P0 gate green |
+| `SYS-SHARE-23`, `-28` | `tests/test_sys/test_devices.py::test_3_accounts_are_isolated_…`, `test_supporters.py::test_10_8_…`; pgTAP 001, 002 |
+| `SYS-SHARE-24` | Changing the active club in the application: not built (the application uses the personal environment) |
+| `SYS-SHARE-25` | pgTAP 002 |
+| `SYS-SHARE-26`, `-27` | Privacy review and backups recorded before the first real club (not a test) |
+| `SYS-SHARE-29` | `tests/test_sys/test_devices.py::test_7_…` (base); pgTAP 002, 004 |
+| `SYS-SHARE-30` | `tests/test_sys/test_requirements.py::test_share_30_the_role_of_the_settings_grants_no_right` |
+| `SYS-SHARE-31` | `tests/test_sys/test_devices.py::test_1_a_local_match_never_reaches_the_server`, `test_share.py::test_4_a_local_match_has_no_share_button` |
+| `SYS-SHARE-32` | Browser tests of the export and import of the library |
+| `SYS-SHARE-33` to `-36` | `tests/test_sys/conftest.py` fixture `club` (base: grant by the platform, conversion of the personal environment), `test_admin_web.py` (base); pgTAP 002 |
+| `SYS-SHARE-37` | `tests/test_sys/test_devices.py::test_7_…` (base: invitation made and accepted); pgTAP 002 |
+| `SYS-SHARE-38` | `tests/test_sys/test_club_link_and_rest.py::test_7b_the_club_link_lists_live_matches_follows_one_and_can_be_revoked`; pgTAP 001, 005 |
+| `SYS-SHARE-40`, `-41` | `tests/test_sys/test_supporters.py` (subscription, ticked teams, count without names, live matches, leaving, revoked link), `test_club_link_and_rest.py::test_10_4_to_10_7_…`; pgTAP 006 |
+| `SYS-SHARE-42` | `tests/test_sys/test_notifications.py::test_12_one_notification_only_for_the_followed_team_and_the_switch_on` (base), `::test_12_10_…`; `tests/unit/sw-push.test.js`; pgTAP 007; delivery by the push service: by hand |
 
 ## 10. History
 
@@ -231,6 +250,7 @@ To be written as automated tests when implemented (two browsers, network throttl
 | 0.10 | 2026-12-12 | Supporters reworked: a supporter subscribes to a club by a subscription link, then ticks the followable teams in a list (`-40`, `-41`, `-42`, §6.4, O6). |
 | 0.11 | 2026-12-12 | Club link built (`-38`); publication filter of the public readers (`-08`, migration `005`). |
 | 0.13 | 2026-12-12 | Start-of-match notification built (`-42`, slice D2, migration `007`, Edge Function `notify-match-start`). |
+| 0.14 | 2026-12-13 | Section 9 written: every requirement is traced to TEST_SYS (`tests/test_sys/`, end-to-end on the test server), pgTAP or a unit test; not built yet: `-02` (Coach View live), `-16` (time of the last sync), `-13`, `-24`. |
 | 0.12 | 2026-12-12 | Supporters built (slice D1, migration `006`): subscription link, followable teams, « Mes équipes », live matches of the ticked teams, Spectator View by account (`-40`, `-41`). The notification (`-42`) stays proposed (D2). |
 
 ### Open questions
