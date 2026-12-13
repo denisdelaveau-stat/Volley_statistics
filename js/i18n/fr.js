@@ -2,8 +2,6 @@
    (checked by tests/unit/i18n.test.js). Placeholders such as {count} must be kept as they are. */
 window.VolleyI18nMessages = window.VolleyI18nMessages || {};
 window.VolleyI18nMessages.fr = {
-  // Splash
-  'splash.slogan': 'Voir plus loin que les autres',
   // Settings
   'settings.title': 'Réglages',
   'settings.subtitle': 'Format de match par défaut et langue.',

@@ -11,9 +11,11 @@
   sp.setAttribute('aria-hidden', 'true');
   sp.innerHTML = '<canvas></canvas><div class="ball"><img src="images/splash/logo-before.png" alt=""><img src="icons/icon-512.png" alt="" style="opacity:0"></div>' +
     '<div class="slogan"></div>';
-  var text = (window.VolleyI18n && window.VolleyI18n.t('splash.slogan')) || 'Voir plus loin que les autres';
-  sp.querySelector('.slogan').innerHTML = text.split(' ').map(function (w) { return '<span>' + w.replace(/[<&]/g, '') + '</span>'; }).join('');
-  document.body.appendChild(sp);
+  var lang = 'fr';
+  try { lang = JSON.parse(localStorage.getItem('volleyLive.language.v1')) === 'en' ? 'en' : 'fr'; } catch (e) {}
+  var text = lang === 'en' ? 'See further' : 'Voir plus loin';
+  sp.querySelector('.slogan').innerHTML = text.split(' ').map(function (w) { return '<span>' + w + '</span>'; }).join('');
+  (document.body || document.documentElement).appendChild(sp);
   var cv = sp.querySelector('canvas'), ctx = cv.getContext('2d');
   var ball = sp.querySelector('.ball'), b0 = ball.children[0], b1 = ball.children[1];
   var slg = sp.querySelector('.slogan'), words = Array.prototype.slice.call(slg.children);

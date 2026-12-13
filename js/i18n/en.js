@@ -1,8 +1,6 @@
 /* VolleyLive English dictionary. Same keys as js/i18n/fr.js (checked by tests/unit/i18n.test.js). */
 window.VolleyI18nMessages = window.VolleyI18nMessages || {};
 window.VolleyI18nMessages.en = {
-  // Splash
-  'splash.slogan': 'See further than the rest',
   // Settings
   'settings.title': 'Settings',
   'settings.subtitle': 'Default match format and language.',

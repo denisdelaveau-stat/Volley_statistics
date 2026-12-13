@@ -10,7 +10,7 @@ def test_splash_plays_once_per_session_and_leaves_the_home_usable(browser):
     page.evaluate("sessionStorage.clear()")
     page.goto(APP_URI + "?splash")
     assert page.locator("#vhSplash").count() == 1
-    assert page.locator("#vhSplash .slogan span").count() == 6  # six words of the slogan
+    assert page.locator("#vhSplash .slogan span").count() == 3  # three words of the slogan
     page.locator("#vhSplash").click()  # a tap skips to the end
     page.wait_for_selector("#vhSplash", state="detached", timeout=4000)
     assert page.locator("#homeScreen").is_visible()
