@@ -408,6 +408,8 @@
     var c = storageGet(KSRV, null),
       A = window.VolleyAccount;
     if (!c || !A || !A.signedIn() || c.userId !== A.userId() || !Array.isArray(c.matches)) return [];
+    // Only the list of the active club (SYS-SHARE-24); a list read before the clubs existed has no club and is kept.
+    if (c.clubId && A.cachedClubId() && c.clubId !== A.cachedClubId()) return [];
     return c.matches;
   }
   // A match of the server that is not on this device yet: shown from its title only, downloaded when it is opened.
@@ -444,12 +446,18 @@
       L = window.VolleySyncLibrary;
     if (!A || !L || !A.signedIn()) return Promise.resolve(false);
     if (!quiet) setStatus('matchLibraryStatus', t('library.serverUpdating'), '');
-    return L.list().then(function (r) {
+    var clubId = A.cachedClubId();
+    return L.list(clubId).then(function (r) {
       if (!r.ok) {
         if (!quiet) setStatus('matchLibraryStatus', t('library.serverError', { reason: r.error }), 'error');
         return false;
       }
-      storageSet(KSRV, { userId: A.userId(), fetchedAt: new Date().toISOString(), matches: r.matches });
+      storageSet(KSRV, {
+        userId: A.userId(),
+        clubId: clubId || null,
+        fetchedAt: new Date().toISOString(),
+        matches: r.matches,
+      });
       if (!quiet) setStatus('matchLibraryStatus', t('library.serverUpdated', { n: r.matches.length }), 'success');
       renderLibrary();
       return true;
@@ -637,6 +645,24 @@
       button.disabled = !enabled;
       button.setAttribute('aria-disabled', enabled ? 'false' : 'true');
     });
+    // A match kept on this device only can be sent to the club as a new synchronized match (SYS-SHARE-13).
+    var upload = $('libraryUpload');
+    if (upload) {
+      var s = state.selected;
+      upload.hidden = !(
+        enabled &&
+        s &&
+        !s.current &&
+        s.sourceType !== 'server' &&
+        !serverIdOf(s) &&
+        s.raw &&
+        s.raw.match &&
+        Array.isArray(s.raw.events) &&
+        window.VolleyAccount &&
+        window.VolleyAccount.signedIn() &&
+        window.VolleySyncLibrary
+      );
+    }
     // Sharing needs a match that is on the server and an account that can create the link (slice A3a).
     var share = $('libraryShare'),
       A = window.VolleyAccount;
@@ -1378,6 +1404,11 @@
         doLibraryAction('coach', state.selected);
       }
     });
+    // The active club changed in the Settings: the library shows the matches of that club (SYS-SHARE-24).
+    window.addEventListener('volleylive:club-changed', function () {
+      renderLibrary();
+      refreshServer(true);
+    });
     var refresh = $('libraryServerRefresh');
     if (refresh)
       refresh.addEventListener('click', function () {
@@ -1403,6 +1434,26 @@
           if (id) window.VolleyShare.openClub(id, t('share.clubButton'));
           else setStatus('matchLibraryStatus', t('share.error', { reason: 'NETWORK' }), 'error');
         });
+      });
+    var uploadButton = $('libraryUpload');
+    if (uploadButton)
+      uploadButton.addEventListener('click', function () {
+        var sum = state.selected,
+          A = window.VolleyAccount,
+          L = window.VolleySyncLibrary;
+        if (!sum || !A || !L || uploadButton.disabled) return;
+        uploadButton.disabled = true;
+        setStatus('matchLibraryStatus', t('library.uploading'), '');
+        Promise.resolve(A.cachedClubId() || A.activeClubId())
+          .then(function (clubId) {
+            return L.uploadDocument(sum.raw, clubId);
+          })
+          .then(function (r) {
+            uploadButton.disabled = false;
+            if (!r.ok) return setStatus('matchLibraryStatus', t('library.uploadFailed', { reason: r.error }), 'error');
+            setStatus('matchLibraryStatus', t('library.uploaded'), 'success');
+            return refreshServer(true);
+          });
       });
     var shareButton = $('libraryShare');
     if (shareButton)

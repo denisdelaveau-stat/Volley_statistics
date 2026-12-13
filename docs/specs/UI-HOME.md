@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.15 |
+| Version | 1.16 |
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-13 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
@@ -62,6 +62,7 @@ it, the navigation between screens, and Settings.
 | `UI-HOME-19` | **Account** (synchronized mode, SYS-SHARE-29, -33). The first card of Settings is « Compte ». Where the synchronization is not configured on the device (no public key, `js/sync-config.js`) it says that the matches stay local and offers two fields, the server address (filled in) and the public key (`sb_publishable_…`), with « ENREGISTRER ET ACTIVER »: both are required, a secret key (`sb_secret_…`, `service_role`) is refused with a message, and the values are stored in `volleyLive.syncConfig.v1` before the application reloads. Signed out it shows « Non connecté », a short explanation, the fields e-mail and password and the buttons « SE CONNECTER » and « CRÉER UN COMPTE »: empty fields are refused with a message, a refusal of the server is shown as text, and when the server asks to confirm the e-mail address the message says so. Signed in it shows the e-mail, the chips « PROFIL INDIVIDUEL » and « ENVIRONNEMENT PERSONNEL » and « SE DÉCONNECTER ». An anonymous session is never shown as signed in. The card does not scroll sideways on a phone or an iPad. | SYS-SHARE-29 |
 | `UI-HOME-20` | **Status pill.** Signed in, the home shows a pill at the top right, « CONNECTÉ »; during a synchronized match (UI-WIZARD-09) it shows the state of the outbox instead: « À JOUR » (green), « N EN ATTENTE » and « NOUVEL ESSAI · N » (orange), « HORS LIGNE · N », « CONFLIT » and « À VÉRIFIER » (red) (SYS-SHARE-16). A tap opens Settings. Hidden when signed out. In the capture screen the same states are shown by a dot and a banner (`UI-CAPTURE-24`). | SYS-SHARE-16 |
 | `UI-HOME-21` | **Launch animation.** At the first opening of the application in a session, before the home, a full-screen animation of about 8 seconds plays: a night sky with stars only, the ball of the logo (the exact logo) appears in the half-light, the dawn rises with the sun on the ring of the ball, then the slogan « Voir plus loin » (« See further » in English) appears, and the animation fades into the home. Nothing else is shown (no title, no buttons). It starts at once (it is the first element loaded; the page and the launch image of iOS are night black, no white flash), is skipped by a tap, plays once per session, is not played when the device asks for reduced motion, makes no sound, and is not played in automated tests unless the address carries `?splash`. | Product decision |
+| `UI-HOME-22` | **Active club** (SYS-SHARE-24). Signed in, the account card shows the active club in its second chip (« ENVIRONNEMENT PERSONNEL » for the personal one). With two clubs or more, a « Club actif » list shows each club with the role of the account; changing it applies at once: the next match is created in that club, the club link and the supporters sheet are those of that club, and the library shows its server matches. The choice is kept per account; a club the account has left falls back to the personal environment. |
 
 ## 5. States, errors and edge cases
 
@@ -106,6 +107,7 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | `UI-HOME-15` | `tests/capture/test_voice_capture.py::test_settings_recognition_test_asks_each_word_and_moves_on_when_right` |
 | `UI-HOME-17`, `-18` | `tests/home/test_role.py::test_default_role_is_coach_and_settings_stay_for_everyone`, `::test_each_role_shows_its_own_card_and_admin_shows_them_all`, `::test_watch_matches_opens_the_library_with_the_spectator_view_only_and_goes_back_home`; `tests/unit/role.test.js` « the four roles, COACH by default, applied on the document »; `tests/unit/role.test.js` « a role is stored and applied; an unknown role is refused and an unknown stored value falls back to COACH » |
 | `UI-HOME-19`, `-20` | `tests/home/test_account.py::test_without_configuration_the_card_says_matches_stay_local`, `::test_signed_out_card_asks_for_credentials_and_refuses_empty_ones`, `::test_sign_in_shows_the_account_and_the_home_pill_then_sign_out_hides_them`, `::test_sign_up_with_confirmation_tells_the_user_to_confirm_the_e_mail`, `::test_card_fits_a_phone_and_an_ipad_without_horizontal_scroll`; `tests/setup/test_sync_capture.py::test_offline_events_wait_then_arrive_in_order_without_duplicate`; `tests/unit/sync-account.test.js` |
+| `UI-HOME-22` | `tests/test_sys/test_requirements.py::test_share_24_the_active_club_is_chosen_in_the_settings_and_filters_the_library`; `tests/unit/sync-account.test.js` |
 | `UI-HOME-16` | `tests/coach/test_player_sheet.py::test_the_sheet_lists_the_indicators_of_the_position_in_one_list` (no card in Réglages, no tier on the sheet) |
 
 ## 10. History
@@ -128,3 +130,4 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.13 | 2026-12-12 | Home artwork replaced by the coach scene (one 2:3 file, full page in portrait); product renamed « Volley Horizon » (`-01`). |
 | 1.14 | 2026-12-13 | Launch animation: night sky, ball, dawn, slogan « Voir plus loin », then the home (`-21`). |
 | 1.15 | 2026-12-13 | The launch animation is checked in Chromium and WebKit by TEST_SYS (`-21`): dark start without white, dawn, slogan, no pink line, tap, reduced motion, iPad orientations. |
+| 1.16 | 2026-12-13 | « Club actif » in the account card (`-22`, SYS-SHARE-24). |

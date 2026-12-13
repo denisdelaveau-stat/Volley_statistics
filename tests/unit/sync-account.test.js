@@ -89,3 +89,71 @@ test('sign out returns to SIGNED_OUT; the personal club is read through the data
   assert.equal(A.state().status, 'SIGNED_OUT');
   assert.equal(await A.personalClubId(), null);
 });
+
+// ---- SYS-SHARE-24: several clubs, one role in each, one active club
+function memoryStorage() {
+  const m = new Map();
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => m.set(k, String(v)),
+    removeItem: (k) => m.delete(k),
+  };
+}
+function clubsClient() {
+  const c = fakeClient();
+  c.from = (table) => {
+    const rows =
+      table === 'clubs'
+        ? [
+            { id: 'club-2', name: 'Antibes VB', kind: 'CLUB' },
+            { id: 'club-1', name: 'Personal', kind: 'PERSONAL' },
+          ]
+        : [
+            { club_id: 'club-1', role: 'ADMIN' },
+            { club_id: 'club-2', role: 'SCORER' },
+          ];
+    const q = {
+      select: () => q,
+      eq: () => q,
+      limit: async () => ({ data: [rows[1]] }),
+      then: (f) => f({ data: rows }),
+    };
+    return q;
+  };
+  return c;
+}
+
+test('the account lists its clubs with its role in each, the personal environment first', async () => {
+  globalThis.localStorage = memoryStorage();
+  const A = load({ url: 'u', key: 'k' });
+  A.use(() => clubsClient());
+  await A.signIn('a@x.fr', 'password1');
+  const list = await A.clubs();
+  assert.deepEqual(
+    list.map((c) => [c.id, c.kind, c.role]),
+    [
+      ['club-1', 'PERSONAL', 'ADMIN'],
+      ['club-2', 'CLUB', 'SCORER'],
+    ]
+  );
+  assert.deepEqual(A.cachedClubs(), list, 'kept for a start without network');
+});
+
+test('the active club is the personal environment until another one is chosen, and only a club of the account', async () => {
+  globalThis.localStorage = memoryStorage();
+  const A = load({ url: 'u', key: 'k' });
+  A.use(() => clubsClient());
+  await A.signIn('a@x.fr', 'password1');
+  await A.clubs();
+  assert.equal(await A.activeClubId(), 'club-1');
+  const seen = [];
+  A.onChange((s) => seen.push(s.status));
+  assert.equal(A.setActiveClub('club-2'), true);
+  assert.equal(await A.activeClubId(), 'club-2');
+  assert.equal(A.cachedClubId(), 'club-2');
+  assert.ok(seen.length, 'the screens are told');
+  A.setActiveClub('club-gone');
+  assert.equal(await A.activeClubId(), 'club-1', 'a club the account left falls back to the personal environment');
+  await A.signOut();
+  assert.equal(A.cachedClubId(), null, 'no club without an account');
+});

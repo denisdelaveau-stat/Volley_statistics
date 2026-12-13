@@ -99,6 +99,35 @@
       /* storage full or unavailable: the id is read again next time */
     }
   }
+  // The clubs of the account and the one the screens work in (SYS-SHARE-24). The list is kept per account so that the
+  // choice survives a start without network; without a choice, or if the club is gone, the personal environment is active.
+  var CLUBS = 'volleyLive.clubs.v1',
+    ACTIVE = 'volleyLive.activeClub.v1';
+  function readJson(key) {
+    try {
+      return JSON.parse(root.localStorage.getItem(key) || 'null');
+    } catch (e) {
+      return null;
+    }
+  }
+  function cachedClubs() {
+    var o = readJson(CLUBS);
+    return o && signedIn() && o.userId === session.user.id && Array.isArray(o.clubs) ? o.clubs : [];
+  }
+  function activeId() {
+    var o = readJson(ACTIVE),
+      clubs = cachedClubs();
+    if (
+      o &&
+      signedIn() &&
+      o.userId === session.user.id &&
+      clubs.some(function (c) {
+        return c.id === o.clubId;
+      })
+    )
+      return o.clubId;
+    return readCache();
+  }
   function need() {
     var c = getClient();
     return c || null;
@@ -157,7 +186,58 @@
         }
       );
     },
-    cachedClubId: readCache,
+    // The clubs the account belongs to, with its role in each: [{ id, name, kind, role }], the personal environment first.
+    clubs: function () {
+      var c = need();
+      if (!c || !signedIn()) return Promise.resolve([]);
+      return Promise.all([
+        Promise.resolve(c.from('clubs').select('id, name, kind')),
+        Promise.resolve(c.from('club_members').select('club_id, role').eq('user_id', session.user.id)),
+      ]).then(
+        function (r) {
+          var roles = {};
+          ((r[1] && r[1].data) || []).forEach(function (m) {
+            roles[m.club_id] = m.role;
+          });
+          var list = ((r[0] && r[0].data) || [])
+            .map(function (k) {
+              return { id: k.id, name: k.name, kind: k.kind, role: roles[k.id] || '' };
+            })
+            .sort(function (a, b) {
+              return (
+                (a.kind === 'PERSONAL' ? 0 : 1) - (b.kind === 'PERSONAL' ? 0 : 1) ||
+                String(a.name || '').localeCompare(String(b.name || ''))
+              );
+            });
+          try {
+            root.localStorage.setItem(CLUBS, JSON.stringify({ userId: session.user.id, clubs: list }));
+          } catch (e) {
+            /* the list is read again next time */
+          }
+          return list;
+        },
+        function () {
+          return cachedClubs();
+        }
+      );
+    },
+    cachedClubs: cachedClubs,
+    // The club in which the screens work: the chosen one, else the personal environment.
+    activeClubId: function () {
+      var id = activeId();
+      return id ? Promise.resolve(id) : this.personalClubId();
+    },
+    setActiveClub: function (clubId) {
+      if (!signedIn()) return false;
+      try {
+        root.localStorage.setItem(ACTIVE, JSON.stringify({ userId: session.user.id, clubId: clubId }));
+      } catch (e) {
+        return false;
+      }
+      notify();
+      return true;
+    },
+    cachedClubId: activeId,
     // Tests only.
     use: function (f) {
       factory = f;

@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SHARE` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.15 |
+| Version | 0.16 |
 | Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-12-13 |
 | Source of truth | None yet. The application as built keeps every match on the device (SYS-DATA). |
@@ -68,7 +68,7 @@ matches can be pushed to an account later. Base features work without an account
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `SYS-SHARE-12` | A consumer can download the full schema 2.1 document and view it without network. | R9, D12 |
-| `SYS-SHARE-13` | The file of a match captured locally (`-32`) can be imported into the owner's account by a signed-in user, as a new synchronized match, idempotently by `matchId` and `eventId`. The local match itself is not converted (`-31`). Not built yet. | R10, D6 |
+| `SYS-SHARE-13` | The file of a match captured locally (`-32`) can be imported into the owner's account by a signed-in user, as a new synchronized match, idempotently by `matchId` and `eventId`. The local match itself is not converted (`-31`). Built: « Envoyer vers mon compte » in the library (`UI-LIBRARY-26`); the id of the server match comes from the account and the local id, the id of each event from the file, the sender is `import-<server id>`, so a second send adds nothing. | R10, D6 |
 | `SYS-SHARE-14` | Matches are kept permanently unless deleted by the owner or a club admin, or under a written deletion request; the maintainer runs cleanup only under a written policy. | R12, D11 |
 | `SYS-SHARE-15` | Retired in 0.6 (replaced by `-26`). | D15 |
 | `SYS-SHARE-26` | Player names and data are personal data, and a club may hold data of minors: a privacy review (SYS-SEC), with a rule for minors, is done and recorded before any real data reaches a server. | Multi-club decision |
@@ -215,13 +215,13 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | `SYS-SHARE-09`, `-10` | `tests/test_sys/test_devices.py::test_1_…`, `test_offline_accounts.py::test_3_…` |
 | `SYS-SHARE-11`, `-39` | `tests/test_sys/test_share.py::test_4_the_coach_shares_…`, `::test_6_read_only_revoked_and_forged_links`, `test_club_link_and_rest.py::test_4_5_4_8_4_9_…`; expiry: pgTAP 001 |
 | `SYS-SHARE-12` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_…` (« COPIE HORS LIGNE »), `test_devices.py::test_1_the_phone_records_…` (copy downloaded) |
-| `SYS-SHARE-13` | Not built |
+| `SYS-SHARE-13` | `tests/test_sys/test_requirements.py::test_share_13_a_local_match_file_is_sent_to_the_account_once`; unit `tests/unit/sync-document.test.js` (import: …) |
 | `SYS-SHARE-14` | `tests/test_sys/test_requirements.py::test_share_14_deleting_a_match_ends_its_link` |
 | `SYS-SHARE-16` | `tests/test_sys/test_requirements.py::test_share_16_the_capture_shows_pending_events_and_the_account`; the time of the last sync is shown in the bubble of the sync dot (`outbox.lastSyncAt`): `::test_share_16_the_capture_shows_the_time_of_the_last_sync` |
 | `SYS-SHARE-17`, `-18` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_…`, `::test_5_8_the_end_of_the_match_reaches_the_visitor` |
 | `SYS-SHARE-19` to `-22` | P1 spike findings recorded in this spec; P0 gate green |
 | `SYS-SHARE-23`, `-28` | `tests/test_sys/test_devices.py::test_3_accounts_are_isolated_…`, `test_supporters.py::test_10_8_…`; pgTAP 001, 002 |
-| `SYS-SHARE-24` | Changing the active club in the application: not built (the application uses the personal environment) |
+| `SYS-SHARE-24` | `tests/test_sys/test_requirements.py::test_share_24_the_active_club_is_chosen_in_the_settings_and_filters_the_library` (needs `SUPABASE_DB_URL`); unit `tests/unit/sync-account.test.js` (several clubs, active club) |
 | `SYS-SHARE-25` | pgTAP 002 |
 | `SYS-SHARE-26`, `-27` | Privacy review and backups recorded before the first real club (not a test) |
 | `SYS-SHARE-29` | `tests/test_sys/test_devices.py::test_7_…` (base); pgTAP 002, 004 |
@@ -252,6 +252,7 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | 0.13 | 2026-12-12 | Start-of-match notification built (`-42`, slice D2, migration `007`, Edge Function `notify-match-start`). |
 | 0.14 | 2026-12-13 | Section 9 written: every requirement is traced to TEST_SYS (`tests/test_sys/`, end-to-end on the test server), pgTAP or a unit test; not built yet: `-02` (Coach View live), `-16` (time of the last sync), `-13`, `-24`. |
 | 0.15 | 2026-12-13 | `-02` (the Coach View of a server match follows it without reload: 3 s read of `last_sequence`, document downloaded again only if it moved) and `-16` (the capture shows « Last sync: HH:MM ») are built; only `-13` and `-24` remain. |
+| 0.16 | 2026-12-13 | `-13` (send the file of a local match to the active club, idempotent) and `-24` (clubs of the account with their role, active club chosen in the Settings and followed by the new match, the club link, the supporters and the server library) are built. Not converted: the copies already downloaded on a device keep no club and stay listed whatever the active club. |
 | 0.12 | 2026-12-12 | Supporters built (slice D1, migration `006`): subscription link, followable teams, « Mes équipes », live matches of the ticked teams, Spectator View by account (`-40`, `-41`). The notification (`-42`) stays proposed (D2). |
 
 ### Open questions

@@ -7,7 +7,7 @@ import uuid
 
 import pytest
 
-from conftest import VIEWPORTS, needs_server, open_spectator
+from conftest import VIEWPORTS, finish_wizard, needs_database, needs_server, open_spectator
 
 pytestmark = needs_server
 STATE = "(document.getElementById('shareState') || {}).innerText || ''"
@@ -187,3 +187,66 @@ def test_server_12_an_event_too_large_is_refused(live_match, device):
     r = phone.rpc("ingest_events", {"p_match_id": match_id, "p_client_id": client, "p_events": [big]})
     assert isinstance(r, dict) and r.get("status", 200) >= 400, ("SYS-SERVER-12", str(r)[:200])
     assert big["eventId"] not in [e["event_id"] for e in phone.rest(f"match_events?match_id=eq.{match_id}&select=event_id")]
+
+
+def test_share_13_a_local_match_file_is_sent_to_the_account_once(device, run_id):
+    """SYS-SHARE-13: the file of a local match becomes a new synchronized match, idempotently; the local match itself stays local."""
+    phone = device("iphone", "alice")
+    phone.seed_team()
+    p = phone.page
+    opponent = f"Local-{run_id}"
+    p.click("#homeSetupCapture")
+    p.click("#setupMatchCapture")
+    p.click("#homeNew")
+    p.select_option("#suTeamSelect", "Antibes U18")
+    p.fill("#suOpp", opponent)
+    p.click('[data-capture-mode="local"]')
+    assert finish_wizard(p)["capture"] == {"mode": "local"}
+    for n in range(1, 4):
+        phone.add_event(f"{run_id}-u{n}")
+    p.wait_for_timeout(500)
+    before = {m["id"] for m in phone.rest("matches?select=id")}
+    phone.start_synchronized_match(f"After-{run_id}")  # « save and start »: the local match goes to the library
+    phone.open_library("library")
+    phone.row(opponent).first.click()
+    button = p.locator("#libraryUpload")
+    button.wait_for(state="visible", timeout=10000)
+    try:
+        for _ in range(2):  # the second send finds everything already there
+            button.click()
+            p.wait_for_function(
+                "document.getElementById('matchLibraryStatus').textContent.includes('Match envoyé')", timeout=30000
+            )
+            assert {m["id"] for m in phone.rest("matches?select=id")} - before
+        mine = {m["id"] for m in phone.rest("matches?select=id")} - before
+        uploaded = [i for i in mine if len(phone.rest(f"match_events?match_id=eq.{i}&select=event_id")) == 5]
+        assert len(uploaded) == 1, "one new match with the definition, the start and the three events"
+        # the local match is not converted: it still has no outbox and no server id
+        assert p.evaluate("!JSON.parse(localStorage.getItem('volleyMatchHub.history.v1')).some(h => h.raw && h.raw.match && h.raw.match.capture && h.raw.match.capture.serverMatchId && h.raw.match.name && h.raw.match.name.includes('Local-'))")
+    finally:
+        for i in {m["id"] for m in phone.rest("matches?select=id")} - before:
+            phone.rpc("delete_match", {"p_match_id": i})
+
+
+@needs_database
+def test_share_24_the_active_club_is_chosen_in_the_settings_and_filters_the_library(club, device, run_id):
+    """SYS-SHARE-24: an account in two clubs picks the active one; the library and the new matches follow it."""
+    alice, match_id = club["phone"], club["match"]
+    chloe = device("iphone", "chloe")
+    token = alice.rpc("create_invitation", {"p_club": club["club"], "p_role": "COACH"})
+    assert isinstance(token, str), token
+    assert chloe.rpc("accept_invitation", {"p_token": token}) == club["club"]
+    chloe.page.reload()
+    chloe.page.wait_for_function("!!window.VolleyAccount.userId()")
+    clubs = chloe.page.evaluate("window.VolleyAccount.clubs()")
+    assert {c["kind"] for c in clubs} == {"PERSONAL", "CLUB"}
+    personal = next(c["id"] for c in clubs if c["kind"] == "PERSONAL")
+    assert chloe.page.evaluate("window.VolleyAccount.activeClubId()") == personal
+    assert chloe.page.evaluate("id => window.VolleyAccount.setActiveClub(id)", club["club"])
+    assert chloe.page.evaluate("window.VolleyAccount.activeClubId()") == club["club"]
+    chloe.open_library("library")
+    chloe.refresh_server()
+    assert chloe.row(club["opponent"]).count() >= 1, "the matches of the active club"
+    assert chloe.page.evaluate("id => window.VolleyAccount.setActiveClub(id)", personal)
+    chloe.refresh_server()
+    assert chloe.row(club["opponent"]).count() == 0, "the personal environment shows none of the club's matches"

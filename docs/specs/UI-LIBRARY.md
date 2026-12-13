@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-LIBRARY` |
 | Status | Current |
-| Version | 1.15 |
+| Version | 1.16 |
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchLibrary`), `match-hub.css`, `index.html` (`#matchLibraryScreen`, `#matchInfoDialog`, `#matchHubDuplicate`) |
@@ -71,6 +71,7 @@ Reports. It is also the only place where a match JSON is imported. It never modi
 | `UI-LIBRARY-24` | **Supporters, supporter side** (slice D1). Opening a subscription link shows « Suivre les matchs de CLUB » over the home: e-mail and password, « CRÉER MON COMPTE » or « J’AI DÉJÀ UN COMPTE »; a device with no configuration takes the project and public key of the link, and the token leaves the address bar. Then « MES ÉQUIPES »: the followable teams of each subscribed club with a tick each, « QUITTER CE CLUB » (confirmation), « VOIR LES MATCHS EN DIRECT ». At the top of « MES ÉQUIPES », an interrupteur « Me notifier quand un match commence (cet appareil) » (slice D2, SYS-SHARE-42): on a tap it asks the permission and subscribes the device; it is disabled with a reason when notifications are not available yet, the browser cannot, the permission is refused, or (iPhone, iPad) the application is not installed on the home screen. A notification shows « Match commencé » and the two team names; a tap opens the match. A signed-in account with a subscription sees in the library « MATCHS EN DIRECT DE MES ÉQUIPES » (one card per live match of the ticked teams, with the score; a tap opens `spectator.html#supporter=ID`) and a « MES ÉQUIPES » button; an account with no subscription sees neither. A supporter sees no match of the club in the list of the library. | SYS-SHARE-40, -41 |
 | `UI-LIBRARY-22` | **Club link** (slice A3c, SYS-SHARE-38). For a signed-in account, « 🔗 LIEN DU CLUB » sits beside « ☁ ACTUALISER LE SERVEUR » (the two side by side on a phone). It opens the sheet of `-21` for the club of the account (its personal club until the clubs of slice B): « ＋ CRÉER LE LIEN DU CLUB » creates a link that lists the live matches of the club, shown ONCE with « COPIER », with no expiry (« sans expiration »); the working club links are listed and « RÉVOQUER » asks for a confirmation (« Ceux qui l’ont reçu ne verront plus les matchs du club »). The link is `spectator.html#club=TOKEN&p=PROJECT&k=PUBLISHABLE_KEY`. Hidden when signed out. | SYS-SHARE-38 |
 | `UI-LIBRARY-25` | **Layout of the list.** The screen is a column: heading, filters, optional strip of live teams, server tools (refresh, club link, supporters, my teams), the scrollable list, the status line and the action bar. Only the list scrolls and it takes all the remaining height, whatever optional blocks are shown: the server tools never push the list to the bottom nor overlap a row. The wordmark of the top bar is « Volley Horizon ». | Product |
+| `UI-LIBRARY-26` | **Send to my account** (SYS-SHARE-13). For a signed-in account, a match kept on the device only (not the one being captured, not a copy of the server, with its events) shows « ☁ ENVOYER VERS MON COMPTE » in the action bar, a 48 px button like the others. It sends the match to the active club as a new synchronized match, then refreshes the server list; sending it again adds nothing. Status messages: sending, sent, or the reason of the failure. The local match stays local. |
 
 ## 5. States, errors and edge cases
 
@@ -116,6 +117,7 @@ Texts: `library.*` keys.
 | `UI-LIBRARY-23` | `tests/library/test_share_links.py::test_the_supporters_sheet_has_followable_switches_counts_and_a_subscription_link`, `::test_the_supporters_button_is_hidden_when_signed_out`; `tests/test_sys/test_devices.py::test_8_the_coach_supporters_sheet_lists_the_team_and_makes_it_followable` (TEST_SYS, real server) |
 | `UI-LIBRARY-24` | `tests/library/test_supporter.py` (landing, configuration from the link, revoked link, subscription, live list, no section without subscription, leaving, notification switch), `tests/unit/sw-push.test.js` |
 | `UI-LIBRARY-25` | Visual check (6 matches, 2 live, phone 390 px); no automated test yet. |
+| `UI-LIBRARY-26` | `tests/test_sys/test_requirements.py::test_share_13_a_local_match_file_is_sent_to_the_account_once` |
 | `UI-LIBRARY-22` | `tests/library/test_share_links.py::test_the_club_link_button_creates_a_link_with_no_expiry_and_a_club_fragment`, `::test_the_club_link_sheet_lists_and_revokes_club_links`, `::test_the_club_link_button_is_hidden_when_signed_out` |
 
 ## 10. History
@@ -138,3 +140,4 @@ Texts: `library.*` keys.
 | 1.12 | 2026-12-12 | Supporters: club sheet (`-23`), supporter landing, « Mes équipes » and live section (`-24`). |
 | 1.14 | 2026-12-12 | List layout: the server tools no longer push the list down (`-25`); wordmark « Volley Horizon ». |
 | 1.15 | 2026-12-13 | The share button of the action bar is a 48 px touch target like the three others (it was 44 px); TEST_SYS traces `-21`, `-22`, `-23` on the real server. |
+| 1.16 | 2026-12-13 | « Envoyer vers mon compte » in the action bar (`-26`, SYS-SHARE-13). |

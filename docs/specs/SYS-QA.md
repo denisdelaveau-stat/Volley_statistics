@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-QA` |
 | Status | Current |
-| Version | 1.9 |
+| Version | 1.10 |
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-13 |
 | Source of truth | `.github/workflows/tests.yml`, `tests/run_gate.sh`, `tests/conftest.py`, `tests/support/`, `tests/unit/`, `package.json`, `eslint.config.js`, `.prettierrc.json`, `tools/ci_annotate_failures.py`, `tools/generate_manifest.py`, `tests/test_sys/` |
@@ -118,3 +118,4 @@ spec).
 | 1.7 | 2026-12-10 | The demonstration match is `statistics/data/match_demo_v4.json` (`SYS-QA-13`). |
 | 1.8 | 2026-12-13 | TEST_SYS (`SYS-QA-15`): the manual test plan of the server features becomes an automated end-to-end suite against the test project; the CI installs WebKit too. |
 | 1.9 | 2026-12-13 | `SYS-QA-15`: the two expected failures of TEST_SYS (SYS-SHARE-02, -16) are built and their marks removed. |
+| 1.10 | 2026-12-13 | `SYS-QA-15`: TEST_SYS covers SYS-SHARE-13 (send a local match once) and -24 (active club, needs `SUPABASE_DB_URL`). |

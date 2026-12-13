@@ -108,3 +108,44 @@ test('signed out: the library refuses without calling anything', async () => {
   assert.deepEqual(await L.fetchDocument('m1'), { ok: false, error: 'SIGNED_OUT' });
   delete globalThis.VolleyAccount;
 });
+
+// ---- SYS-SHARE-13: the events that bring a match file to the server
+const ids = { serverMatchId: 'srv-1', clubId: 'club-1', clientId: 'import-srv-1' };
+const file = (extra) => ({
+  match: match({ status: 'completed', team: { name: 'A' } }),
+  events: [action('e1'), action('e2'), { eventId: 'e3', set: 1, action: 'substitution' }, { set: 1, action: 'attack' }],
+  ...extra,
+});
+
+test('import: the match definition opens, the events follow in order, the end closes', () => {
+  const d = Doc.importDrafts(file(), ids);
+  assert.deepEqual(
+    d.map((x) => x.eventType),
+    [
+      'MATCH_CREATED',
+      'MATCH_STARTED',
+      'ACTION_RECORDED',
+      'ACTION_RECORDED',
+      'LINEUP_CHANGED',
+      'ACTION_RECORDED',
+      'MATCH_ENDED',
+    ]
+  );
+  assert.equal(d[0].payload.match.capture.serverMatchId, 'srv-1');
+  assert.equal(d[0].payload.match.capture.clubId, 'club-1');
+  assert.ok(d.every((x) => x.provenance === 'IMPORT'));
+});
+
+test('import: the same file always gives the same ids and payloads (idempotent)', () => {
+  assert.deepEqual(Doc.importDrafts(file(), ids), Doc.importDrafts(file(), ids));
+  const noId = Doc.importDrafts(file(), ids).filter((x) => x.eventType === 'ACTION_RECORDED')[2];
+  assert.equal(noId.eventId, 'imp-3-srv-1');
+});
+
+test('import: a running match is not ended; the file is left untouched; nothing without a match', () => {
+  const f = file({ match: match({ status: 'in_progress' }) });
+  const before = JSON.stringify(f);
+  assert.ok(!Doc.importDrafts(f, ids).some((x) => x.eventType === 'MATCH_ENDED'));
+  assert.equal(JSON.stringify(f), before);
+  assert.deepEqual(Doc.importDrafts({ events: [] }, ids), []);
+});

@@ -7,6 +7,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (Account, Doc) {
   'use strict';
   if (!Doc && typeof require === 'function') Doc = require('./sync-document.js');
+  var G = typeof globalThis !== 'undefined' ? globalThis : this;
   var PAGE = 1000;
 
   function client() {
@@ -14,12 +15,13 @@
   }
 
   // Resolves { ok, matches: [{ id, title, status, lastSequence, createdAt }] } or { ok: false, error }.
-  function list() {
+  // With a club id, only the matches of that club (the active club, SYS-SHARE-24).
+  function list(clubId) {
     var c = client();
     if (!c) return Promise.resolve({ ok: false, error: 'SIGNED_OUT' });
-    return Promise.resolve(
-      c.from('matches').select('id, title, status, last_sequence, created_at').order('created_at', { ascending: false })
-    ).then(
+    var q = c.from('matches').select('id, title, status, last_sequence, created_at');
+    if (clubId) q = q.eq('club_id', clubId);
+    return Promise.resolve(q.order('created_at', { ascending: false })).then(
       function (r) {
         if (r.error) return { ok: false, error: r.error.message };
         return {
@@ -76,6 +78,71 @@
         return { ok: false, error: (e && e.message) || 'NETWORK' };
       }
     );
+  }
+
+  // SYS-SHARE-13: sends the file of a match to the club as a new synchronized match. The id of the server match comes
+  // from the account and the id of the local match, the id of every event from the file: sending the same file again
+  // adds nothing. Resolves { ok, matchId, events } or { ok: false, error }.
+  function serverIdFor(userId, localId) {
+    var data = new TextEncoder().encode('volley-horizon-import:' + userId + ':' + localId);
+    return G.crypto.subtle.digest('SHA-256', data).then(function (buf) {
+      var h = Array.prototype.map
+        .call(new Uint8Array(buf), function (b) {
+          return (b < 16 ? '0' : '') + b.toString(16);
+        })
+        .join('');
+      return [h.slice(0, 8), h.slice(8, 12), '5' + h.slice(13, 16), '8' + h.slice(17, 20), h.slice(20, 32)].join('-');
+    });
+  }
+  function uploadDocument(doc, clubId) {
+    var c = client(),
+      Sync = G.VolleySync,
+      Cl = G.VolleySyncClient;
+    if (!c) return Promise.resolve({ ok: false, error: 'SIGNED_OUT' });
+    if (!doc || !doc.match || !doc.match.id) return Promise.resolve({ ok: false, error: 'NO_MATCH_DEFINITION' });
+    if (!clubId || !Sync || !Cl) return Promise.resolve({ ok: false, error: 'NO_CLUB' });
+    return serverIdFor(Account.userId(), doc.match.id).then(function (serverMatchId) {
+      var clientId = 'import-' + serverMatchId,
+        drafts = Doc.importDrafts(doc, { serverMatchId: serverMatchId, clubId: clubId, clientId: clientId }),
+        outbox = Sync.create(serverMatchId, clientId),
+        title = (doc.match.name || '').slice(0, 120),
+        team = doc.match.team && doc.match.team.name,
+        now = Date.now(),
+        sender = Cl.create({
+          rpc: function (name, args) {
+            return c.rpc(name, args);
+          },
+          outbox: outbox,
+          newId: function () {
+            return G.crypto.randomUUID();
+          },
+          now: Date.now,
+          prepare: function () {
+            return sender.createMatch(clubId, title);
+          },
+        });
+      drafts.forEach(function (d) {
+        Sync.enqueue(outbox, d, null, now);
+      });
+      return sender.run().then(function () {
+        sender.stop();
+        // Acknowledged events leave the outbox: what is still there did not arrive.
+        var left = outbox.items;
+        if (left.length) {
+          var why = left[0].lastError;
+          return { ok: false, error: (why && (why.code || why.message || why)) || outbox.state || 'INCOMPLETE' };
+        }
+        // Best effort, as the capture does: the team name lets the club make the team followable.
+        var registering = team
+          ? Promise.resolve(c.rpc('register_match_team', { p_match_id: serverMatchId, p_name: team })).catch(
+              function () {}
+            )
+          : Promise.resolve();
+        return registering.then(function () {
+          return { ok: true, matchId: serverMatchId, events: drafts.length };
+        });
+      });
+    });
   }
 
   // One small read: where the match stands on the server (the last sequence and the status), to know whether the copy
@@ -250,6 +317,7 @@
   return {
     list: list,
     fetchDocument: fetchDocument,
+    uploadDocument: uploadDocument,
     matchState: matchState,
     createLink: createLink,
     listLinks: listLinks,

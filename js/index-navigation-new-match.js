@@ -808,7 +808,7 @@
     }
     if (S.mode === 'synchronized' && accountIn()) {
       // The server match id and the destination are fixed now; the match is created on the server at the first send.
-      window.VolleyAccount.personalClubId().then(function (clubId) {
+      window.VolleyAccount.activeClubId().then(function (clubId) {
         if (!clubId) {
           $('suMsg').textContent = i18n.t('wizard.errorClub');
           return;

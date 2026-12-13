@@ -59,5 +59,41 @@
     };
   }
 
-  return { build: build, chartPoints: chartPoints };
+  function kindOf(e) {
+    return e.type === 'SUBSTITUTION' || e.eventType === 'SUBSTITUTION' || e.action === 'substitution'
+      ? 'LINEUP_CHANGED'
+      : 'ACTION_RECORDED';
+  }
+
+  // The events that bring a match file (a document) to the server as a new synchronized match (SYS-SHARE-13).
+  // Pure and deterministic: the same file gives the same events with the same ids and payloads, so a second import,
+  // from any device, is acknowledged as a replay and adds nothing. ids = { serverMatchId, clubId, clientId }.
+  function importDrafts(doc, ids) {
+    if (!doc || !doc.match || !ids || !ids.serverMatchId) return [];
+    var match = JSON.parse(JSON.stringify(doc.match));
+    match.capture = {
+      mode: 'synchronized',
+      serverMatchId: ids.serverMatchId,
+      clubId: ids.clubId,
+      clientId: ids.clientId,
+    };
+    var drafts = [
+      { eventId: 'match-' + ids.serverMatchId, eventType: 'MATCH_CREATED', payload: { match: match } },
+      { eventId: 'start-' + ids.serverMatchId, eventType: 'MATCH_STARTED', payload: {} },
+    ];
+    (Array.isArray(doc.events) ? doc.events : []).forEach(function (e, i) {
+      if (!e || typeof e !== 'object') return;
+      var payload = JSON.parse(JSON.stringify(e));
+      if (!payload.eventId) payload.eventId = 'imp-' + i + '-' + ids.serverMatchId;
+      drafts.push({ eventId: payload.eventId, eventType: kindOf(payload), payload: payload });
+    });
+    if (match.status === 'completed')
+      drafts.push({ eventId: 'end-' + ids.serverMatchId, eventType: 'MATCH_ENDED', payload: {} });
+    return drafts.map(function (d) {
+      d.provenance = 'IMPORT';
+      return d;
+    });
+  }
+
+  return { build: build, chartPoints: chartPoints, importDrafts: importDrafts };
 });

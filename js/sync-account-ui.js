@@ -9,6 +9,39 @@
   if (!A) return;
   var busy = false,
     message = '';
+  // The active club (SYS-SHARE-24): the clubs are read once the account is signed in, then kept in the account module.
+  function clubPicker() {
+    var clubs = A.cachedClubs(),
+      active = A.cachedClubId();
+    if (clubs.length < 2) return '';
+    return (
+      '<label class="field-label" for="accClub">' +
+      esc(t('settings.account.activeClub')) +
+      '</label><select id="accClub" class="acc-input" data-account-club>' +
+      clubs
+        .map(function (c) {
+          return (
+            '<option value="' +
+            esc(c.id) +
+            '"' +
+            (c.id === active ? ' selected' : '') +
+            '>' +
+            esc(c.kind === 'PERSONAL' ? t('settings.account.personal') : c.name) +
+            (c.role ? ' · ' + esc(c.role) : '') +
+            '</option>'
+          );
+        })
+        .join('') +
+      '</select>'
+    );
+  }
+  function activeChip() {
+    var id = A.cachedClubId(),
+      club = A.cachedClubs().filter(function (c) {
+        return c.id === id;
+      })[0];
+    return club && club.kind !== 'PERSONAL' ? club.name : t('settings.account.personal');
+  }
 
   function $(id) {
     return document.getElementById(id);
@@ -40,8 +73,10 @@
         '</div><div class="acc-chips"><span class="acc-chip">' +
         esc(t('settings.account.profile')) +
         '</span><span class="acc-chip">' +
-        esc(t('settings.account.personal')) +
-        '</span></div><div class="su-format"><button type="button" class="su-btn" data-account-out' +
+        esc(activeChip()) +
+        '</span></div>' +
+        clubPicker() +
+        '<div class="su-format"><button type="button" class="su-btn" data-account-out' +
         (busy ? ' disabled' : '') +
         '>' +
         esc(t('settings.account.signOut')) +
@@ -153,6 +188,10 @@
     }
     window.location.reload();
   }
+  document.addEventListener('change', function (e) {
+    var el = e.target.closest && e.target.closest('[data-account-club]');
+    if (el && A.setActiveClub(el.value)) window.dispatchEvent(new CustomEvent('volleylive:club-changed'));
+  });
   document.addEventListener('click', function (e) {
     var el =
       e.target.closest && e.target.closest('[data-account-in],[data-account-up],[data-account-out],[data-account-cfg]');
@@ -162,9 +201,18 @@
     else if (el.hasAttribute('data-account-up')) run('signUp');
     else A.signOut().then(redraw);
   });
+  function loadClubs() {
+    if (A.state().status === 'SIGNED_IN')
+      A.clubs().then(function () {
+        redraw();
+      });
+  }
   A.onChange(function () {
     redraw();
     pill();
+  });
+  A.onChange(function (s) {
+    if (s.status === 'SIGNED_IN') loadClubs();
   });
   var open = $('homeAccountPill');
   if (open)
@@ -173,6 +221,9 @@
       if (b) b.click();
     });
   window.addEventListener('volleylive:sync-state', pill);
-  A.ready().then(pill);
+  A.ready().then(function () {
+    pill();
+    loadClubs();
+  });
   window.VolleyAccountUi = { cardHtml: cardHtml };
 })();
