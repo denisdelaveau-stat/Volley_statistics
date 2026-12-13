@@ -9,7 +9,7 @@
   var sp = document.createElement('div');
   sp.id = 'vhSplash';
   sp.setAttribute('aria-hidden', 'true');
-  sp.innerHTML = '<canvas></canvas><div class="ball"><img src="images/splash/logo-before.png" alt=""><img src="icons/icon-512.png" alt="" style="opacity:0"></div>' +
+  sp.innerHTML = '<canvas></canvas>' +
     '<div class="slogan"></div>';
   var lang = 'fr';
   try { lang = JSON.parse(localStorage.getItem('volleyLive.language.v1')) === 'en' ? 'en' : 'fr'; } catch (e) {}
@@ -17,7 +17,9 @@
   sp.querySelector('.slogan').innerHTML = text.split(' ').map(function (w) { return '<span>' + w + '</span>'; }).join('');
   (document.body || document.documentElement).appendChild(sp);
   var cv = sp.querySelector('canvas'), ctx = cv.getContext('2d');
-  var ball = sp.querySelector('.ball'), b0 = ball.children[0], b1 = ball.children[1];
+  var b0 = new Image(), b1 = new Image();
+  b0.src = 'images/splash/logo-before.png'; b1.src = 'icons/icon-512.png';
+  var tc = document.createElement('canvas'), tx = tc.getContext('2d');
   var slg = sp.querySelector('.slogan'), words = Array.prototype.slice.call(slg.children);
   var ph = sp;
 const DUR=8200;
@@ -79,13 +81,20 @@ function frame(ms){
   const breathe=1+.012*Math.sin(t*1.6);
   const sc=(.9+.1*out(seg(t,1.4,5.4)))*breathe;
   const fadeOut=ease(seg(t,6.2,7.8));
-  ball.style.left=bx+'px';ball.style.top=by+'px';ball.style.width=ball.style.height=bs+'px';ball.style.margin=(-bs/2)+'px 0 0 '+(-bs/2)+'px';
-  ball.style.opacity=em*(1-fadeOut);
-  ball.style.transform=`scale(${sc*(1+.18*fadeOut)})`;
   const br=.06+.30*em+.64*sun;
-  ball.style.filter=`brightness(${br})`;
-  b1.style.opacity=sun;
-  b0.style.filter=`blur(${(1-sun)*1.1}px) sepia(${1-sun}) hue-rotate(178deg) saturate(${1+3.2*(1-sun)})`;
+  const drawBall=()=>{
+    const al=em*(1-fadeOut);if(al<=.005||!b0.complete||!b0.naturalWidth)return;
+    const d=devicePixelRatio||1,S=Math.round(bs*d);if(tc.width!==S){tc.width=S;tc.height=S}
+    tx.globalCompositeOperation='source-over';tx.globalAlpha=1;tx.clearRect(0,0,S,S);
+    tx.drawImage(b0,0,0,S,S);
+    tx.globalCompositeOperation='source-atop';tx.fillStyle=`rgba(30,80,170,${.55*(1-sun)})`;tx.fillRect(0,0,S,S);   // moonlit blue
+    if(sun>0&&b1.complete&&b1.naturalWidth){tx.globalAlpha=sun;tx.globalCompositeOperation='source-over';tx.drawImage(b1,0,0,S,S);tx.globalAlpha=1}
+    tx.globalCompositeOperation='source-atop';tx.fillStyle=`rgba(0,3,12,${1-br})`;tx.fillRect(0,0,S,S);               // brightness
+    tx.globalCompositeOperation='destination-in';                                                                       // soft round edge
+    const h=S/2,mg=tx.createRadialGradient(h,h,h*.735,h,h,h*1.004);mg.addColorStop(0,'rgba(0,0,0,1)');mg.addColorStop(1,'rgba(0,0,0,0)');
+    tx.fillStyle=mg;tx.fillRect(0,0,S,S);tx.globalCompositeOperation='source-over';
+    ctx.save();ctx.globalAlpha=al;ctx.translate(bx,by);const k=sc*(1+.18*fadeOut);ctx.scale(k,k);ctx.drawImage(tc,-bs/2,-bs/2,bs,bs);ctx.restore();
+  };
   // sun: bloom + rays + flare
   if(sun>0&&fadeOut<1){
     ctx.save();ctx.globalCompositeOperation='lighter';
@@ -106,15 +115,16 @@ function frame(ms){
       const fx=gx*k,fy=gy*k,rr=bs*r*(0.6+.4*rise);const fg=ctx.createRadialGradient(fx,fy,0,fx,fy,rr);
       fg.addColorStop(0,`rgba(${c},${.28*sun*(1-fadeOut)})`);fg.addColorStop(1,`rgba(${c},0)`);ctx.fillStyle=fg;ctx.beginPath();ctx.arc(fx,fy,rr,0,6.283);ctx.fill()});
     ctx.restore();
+    drawBall();
     // gold dust
     ctx.save();ctx.globalCompositeOperation='lighter';
     for(const p of dust){const k=t-p.t0;if(k<0||k>p.l*2.2)continue;const d=p.v*k;const a=Math.sin(Math.min(1,k/(p.l*2.2))*3.1416)*.9*(1-fadeOut);
       ctx.globalAlpha=a;ctx.fillStyle='#ffd27a';ctx.beginPath();ctx.arc(sunx+Math.cos(p.a)*d*.6+8*k,suny+Math.sin(p.a)*d*.6-12*k,p.r,0,6.283);ctx.fill()}
     ctx.restore();ctx.globalAlpha=1;
-  }
+  } else drawBall();
   // slogan
   words.forEach((w,i)=>{const k=out(seg(t,4.5+i*.16,5.2+i*.16));
-    w.style.opacity=k*(1-seg(t,6.2,6.9));w.style.transform=`translateY(${(1-k)*8}px)`;w.style.filter=`blur(${(1-k)*4}px)`});
+    w.style.opacity=k*(1-seg(t,6.2,6.9));w.style.transform=`translateY(${(1-k)*8}px)`});
   slg.style.top=(by/H*100+bs/H*100*.62)+'%';
   const sa=ease(seg(t,6.2,8.0));
   sp.style.opacity=1-sa;
