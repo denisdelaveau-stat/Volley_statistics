@@ -48,7 +48,7 @@ function frame(ms){
   ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   // horizon glow from the right (sun side)
   if(dawn>0){const rg=ctx.createRadialGradient(sunx,suny,0,sunx,suny,H*.9);
-    rg.addColorStop(0,`rgba(255,190,90,${.55*dawn})`);rg.addColorStop(.25,`rgba(255,120,40,${.22*dawn})`);rg.addColorStop(1,'rgba(255,120,40,0)');
+    rg.addColorStop(0,`rgba(255,190,90,${.55*dawn})`);rg.addColorStop(.25,`rgba(255,160,90,${.16*dawn})`);rg.addColorStop(1,'rgba(255,120,40,0)');
     ctx.fillStyle=rg;ctx.fillRect(0,0,W,H)}
   // deep-sky nebula, a milky-way band and a rising horizon (depth of the night)
   const nb=out(seg(t,.2,2.4))*(1-dawn*.85);
@@ -61,7 +61,7 @@ function frame(ms){
     ctx.fillStyle=mg;ctx.fillRect(-H,-H*.09,H*2,H*.18);ctx.restore();
   }
   const hz=ease(seg(t,2.6,5.2));
-  if(hz>0){const hg=ctx.createLinearGradient(0,H*.55,0,H);hg.addColorStop(0,'rgba(255,140,60,0)');hg.addColorStop(1,`rgba(255,150,70,${.38*hz})`);ctx.fillStyle=hg;ctx.fillRect(0,H*.55,W,H*.45)}
+  if(hz>0){const hg=ctx.createLinearGradient(0,H*.55,0,H);hg.addColorStop(0,'rgba(255,140,60,0)');hg.addColorStop(1,`rgba(255,175,110,${.30*hz})`);ctx.fillStyle=hg;ctx.fillRect(0,H*.55,W,H*.45)}
   // stars
   const sfade=1-seg(t,3.6,5.4);
   for(const s of stars){
@@ -95,15 +95,12 @@ function frame(ms){
     let rg=ctx.createRadialGradient(sunx,suny,0,sunx,suny,R);
     rg.addColorStop(0,`rgba(255,250,225,${.95*sun*(1-fadeOut)})`);rg.addColorStop(.12,`rgba(255,215,120,${.6*sun*(1-fadeOut)})`);rg.addColorStop(.4,`rgba(255,150,50,${.2*sun*(1-fadeOut)})`);rg.addColorStop(1,'rgba(255,120,30,0)');
     ctx.fillStyle=rg;ctx.fillRect(0,0,W,H);
-    // rays
-    ctx.translate(sunx,suny);ctx.rotate(t*.05);
-    for(let i=0;i<14;i++){const a=i/14*6.283,L=bs*(.5+.6*rnd(i+3))*rise,w=.05+.03*rnd(i+9);
-      const lg=ctx.createLinearGradient(0,0,Math.cos(a)*L,Math.sin(a)*L);lg.addColorStop(0,`rgba(255,225,150,${.28*sun*(1-fadeOut)})`);lg.addColorStop(1,'rgba(255,200,100,0)');
+    // soft warm-white rays (wide, faint: no thin coloured lines)
+    ctx.translate(sunx,suny);ctx.rotate(t*.04);
+    for(let i=0;i<9;i++){const a=i/9*6.283,L=bs*(.55+.5*rnd(i+3))*rise,w=.09+.04*rnd(i+9);
+      const lg=ctx.createLinearGradient(0,0,Math.cos(a)*L,Math.sin(a)*L);lg.addColorStop(0,`rgba(255,240,205,${.20*sun*(1-fadeOut)})`);lg.addColorStop(1,'rgba(255,230,190,0)');
       ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a-w)*L,Math.sin(a-w)*L);ctx.lineTo(Math.cos(a+w)*L,Math.sin(a+w)*L);ctx.fill()}
-    ctx.rotate(-t*.05);
-    // anamorphic streak
-    const sl=ctx.createLinearGradient(-W*.5,0,W*.5,0);sl.addColorStop(0,'rgba(255,200,110,0)');sl.addColorStop(.5,`rgba(255,235,180,${.55*sun*(1-fadeOut)})`);sl.addColorStop(1,'rgba(255,200,110,0)');
-    ctx.fillStyle=sl;ctx.fillRect(-W*.5*rise,-1.2,W*rise,2.4);
+    ctx.rotate(-t*.04);
     // ghost flares along the axis to the centre
     const gx=bx-sunx,gy=by-suny;
     [[.45,.05,'120,190,255'],[.9,.09,'255,200,120'],[1.5,.035,'150,220,255']].forEach(([k,r,c])=>{
