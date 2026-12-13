@@ -123,6 +123,7 @@ window.VolleyI18nMessages.en = {
   'home.sync.check': 'TO CHECK',
   'capture.sync.title': 'Synchronization',
   'capture.sync.pending': '{n} event(s) waiting',
+  'capture.sync.last': 'Last sync: {time}',
   'capture.sync.account': 'Account: {email}',
   'capture.sync.offline': 'OFFLINE · {n} WAITING',
   'capture.sync.offlineHint': 'Sent automatically when the network returns',

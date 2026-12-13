@@ -80,9 +80,7 @@ Ce qui reste à faire à la main (vrai iPhone installé, vraie notification) est
 
 `test_requirements.py` et `test_secrets.py` vérifient les exigences SYS que le plan manuel ne couvrait pas : délai de 3 s, second appareil refusé, annulation reçue par le spectateur, suppression d'un match, rôle des Réglages sans droit, événements non modifiables, taille maximale, aucun secret dans le dépôt. La traçabilité complète est dans la section 9 de `TO_DO/SYS-SHARE.md` et de `TO_DO/SYS-SERVER.md`.
 
-Deux exigences ne sont pas encore construites. Leur test est un échec attendu (`xfail` strict), qui deviendra une erreur le jour où elles le seront, pour qu'on retire la marque :
-- SYS-SHARE-02 : la Vue coach suit le match sans recharger ;
-- SYS-SHARE-16 : l'heure de la dernière synchronisation est affichée.
+SYS-SHARE-02 (la Vue coach suit le match sans recharger) et SYS-SHARE-16 (l'heure de la dernière synchronisation est affichée) sont construites et testées. Une exigence pas encore construite s'écrit en échec attendu (`xfail` strict) ; il n'en reste aucune dans la suite.
 
 ## Ce qu'un navigateur automatisé ne remplace pas
 

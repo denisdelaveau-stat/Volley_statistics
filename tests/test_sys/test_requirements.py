@@ -129,14 +129,12 @@ def test_share_16_the_capture_shows_pending_events_and_the_account(live_match, r
     phone.wait_synced(timeout=30000)
 
 
-@pytest.mark.xfail(reason="SYS-SHARE-16: the time of the last successful sync is not shown yet", strict=True)
 def test_share_16_the_capture_shows_the_time_of_the_last_sync(live_match):
     phone, _, _ = live_match
     phone.page.locator("#syncDot").click()
     assert re.search(r"\b\d{1,2}:\d{2}\b", phone.page.locator("#syncBubble").inner_text())
 
 
-@pytest.mark.xfail(reason="SYS-SHARE-02: the Coach View of a server match does not refresh by itself yet", strict=True)
 def test_share_02_the_coach_view_follows_the_match_without_reload(live_match, device, run_id):
     phone, opponent, _ = live_match
     pad = device("ipad", "alice")

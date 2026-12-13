@@ -124,6 +124,7 @@ window.VolleyI18nMessages.fr = {
   'home.sync.check': 'À VÉRIFIER',
   'capture.sync.title': 'Synchronisation',
   'capture.sync.pending': '{n} événement(s) en attente',
+  'capture.sync.last': 'Dernière synchronisation : {time}',
   'capture.sync.account': 'Compte : {email}',
   'capture.sync.offline': 'HORS LIGNE · {n} EN ATTENTE',
   'capture.sync.offlineHint': 'Envoi automatique au retour du réseau',

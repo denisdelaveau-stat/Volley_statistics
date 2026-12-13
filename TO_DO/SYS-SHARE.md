@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SHARE` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.14 |
+| Version | 0.15 |
 | Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-12-13 |
 | Source of truth | None yet. The application as built keeps every match on the device (SYS-DATA). |
@@ -205,7 +205,7 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | Requirement | Verified by |
 |---|---|
 | `SYS-SHARE-01` | `tests/test_sys/test_requirements.py::test_share_01_a_point_reaches_the_follower_within_3_seconds` (measured, three points) |
-| `SYS-SHARE-02` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_then_loses_and_finds_the_network` (Spectator View without reload); the Coach View is not built: `test_requirements.py::test_share_02_the_coach_view_follows_the_match_without_reload` is an expected failure |
+| `SYS-SHARE-02` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_then_loses_and_finds_the_network` (Spectator View without reload); the Coach View polls the server every 3 s and downloads the match again only when `last_sequence` moved: `test_requirements.py::test_share_02_the_coach_view_follows_the_match_without_reload` |
 | `SYS-SHARE-03` | `tests/test_sys/test_offline_accounts.py::test_2_points_wait_offline_then_arrive_in_order_without_duplicate` (offline, app closed and reopened, order, no duplicate) |
 | `SYS-SHARE-04` | `tests/test_sys/test_requirements.py::test_share_04_a_late_follower_gets_the_whole_current_state`; stream drop: `test_share.py::test_5_a_visitor_follows_live_…` |
 | `SYS-SHARE-05` | `tests/test_sys/test_devices.py::test_1_undo_after_sending_voids_the_point_on_the_server`, `test_requirements.py::test_share_05_an_undo_reaches_the_follower` |
@@ -217,7 +217,7 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | `SYS-SHARE-12` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_…` (« COPIE HORS LIGNE »), `test_devices.py::test_1_the_phone_records_…` (copy downloaded) |
 | `SYS-SHARE-13` | Not built |
 | `SYS-SHARE-14` | `tests/test_sys/test_requirements.py::test_share_14_deleting_a_match_ends_its_link` |
-| `SYS-SHARE-16` | `tests/test_sys/test_requirements.py::test_share_16_the_capture_shows_pending_events_and_the_account`; the time of the last sync is not built: `::test_share_16_the_capture_shows_the_time_of_the_last_sync` is an expected failure |
+| `SYS-SHARE-16` | `tests/test_sys/test_requirements.py::test_share_16_the_capture_shows_pending_events_and_the_account`; the time of the last sync is shown in the bubble of the sync dot (`outbox.lastSyncAt`): `::test_share_16_the_capture_shows_the_time_of_the_last_sync` |
 | `SYS-SHARE-17`, `-18` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_…`, `::test_5_8_the_end_of_the_match_reaches_the_visitor` |
 | `SYS-SHARE-19` to `-22` | P1 spike findings recorded in this spec; P0 gate green |
 | `SYS-SHARE-23`, `-28` | `tests/test_sys/test_devices.py::test_3_accounts_are_isolated_…`, `test_supporters.py::test_10_8_…`; pgTAP 001, 002 |
@@ -251,6 +251,7 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | 0.11 | 2026-12-12 | Club link built (`-38`); publication filter of the public readers (`-08`, migration `005`). |
 | 0.13 | 2026-12-12 | Start-of-match notification built (`-42`, slice D2, migration `007`, Edge Function `notify-match-start`). |
 | 0.14 | 2026-12-13 | Section 9 written: every requirement is traced to TEST_SYS (`tests/test_sys/`, end-to-end on the test server), pgTAP or a unit test; not built yet: `-02` (Coach View live), `-16` (time of the last sync), `-13`, `-24`. |
+| 0.15 | 2026-12-13 | `-02` (the Coach View of a server match follows it without reload: 3 s read of `last_sequence`, document downloaded again only if it moved) and `-16` (the capture shows « Last sync: HH:MM ») are built; only `-13` and `-24` remain. |
 | 0.12 | 2026-12-12 | Supporters built (slice D1, migration `006`): subscription link, followable teams, « Mes équipes », live matches of the ticked teams, Spectator View by account (`-40`, `-41`). The notification (`-42`) stays proposed (D2). |
 
 ### Open questions

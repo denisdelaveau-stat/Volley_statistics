@@ -63,7 +63,37 @@
     return page(0).then(
       function () {
         var doc = Doc.build(rows, new Date().toISOString());
-        return doc ? { ok: true, document: doc, events: rows.length } : { ok: false, error: 'NO_MATCH_DEFINITION' };
+        return doc
+          ? {
+              ok: true,
+              document: doc,
+              events: rows.length,
+              lastSequence: rows.length ? rows[rows.length - 1].server_sequence : 0,
+            }
+          : { ok: false, error: 'NO_MATCH_DEFINITION' };
+      },
+      function (e) {
+        return { ok: false, error: (e && e.message) || 'NETWORK' };
+      }
+    );
+  }
+
+  // One small read: where the match stands on the server (the last sequence and the status), to know whether the copy
+  // of a device is behind (SYS-SHARE-02).
+  function matchState(matchId) {
+    var c = client();
+    if (!c) return Promise.resolve({ ok: false, error: 'SIGNED_OUT' });
+    return Promise.resolve(c.from('matches').select('id, last_sequence, status').eq('id', matchId)).then(
+      function (r) {
+        var row =
+          r && !r.error
+            ? (r.data || []).filter(function (m) {
+                return m.id === matchId;
+              })[0]
+            : null;
+        return row
+          ? { ok: true, lastSequence: row.last_sequence, status: row.status }
+          : { ok: false, error: 'NOT_FOUND' };
       },
       function (e) {
         return { ok: false, error: (e && e.message) || 'NETWORK' };
@@ -220,6 +250,7 @@
   return {
     list: list,
     fetchDocument: fetchDocument,
+    matchState: matchState,
     createLink: createLink,
     listLinks: listLinks,
     createClubLink: createClubLink,

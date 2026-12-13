@@ -43,7 +43,13 @@
     var rejected = o.items.some(function (it) {
       return it.state === 'REJECTED';
     });
-    return { state: o.state, pending: Sync.pendingCount(o), check: rejected, active: true };
+    return {
+      state: o.state,
+      pending: Sync.pendingCount(o),
+      check: rejected,
+      active: true,
+      lastSyncAt: o.lastSyncAt || null,
+    };
   }
   function emit(o) {
     var s = o ? status(o) : { active: false };

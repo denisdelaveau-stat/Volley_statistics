@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-QA` |
 | Status | Current |
-| Version | 1.8 |
+| Version | 1.9 |
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-13 |
 | Source of truth | `.github/workflows/tests.yml`, `tests/run_gate.sh`, `tests/conftest.py`, `tests/support/`, `tests/unit/`, `package.json`, `eslint.config.js`, `.prettierrc.json`, `tools/ci_annotate_failures.py`, `tools/generate_manifest.py`, `tests/test_sys/` |
@@ -101,7 +101,7 @@ spec).
 | `SYS-QA-11` | `tests/unit/specs.test.js` |
 | `SYS-QA-13` | `tests/shared/test_unified_json.py::test_fixture_matches_official_v2_1_contract`, `::test_fixture_validates_against_json_schema`; `tests/unit/adapter.test.js` « detects the two supported document formats » (the Capture v1 derived from the reference and the reference itself) |
 | `SYS-QA-14` | `tests/spectator/test_live_graph.py::test_update10_visual_baselines_at_three_viewports` (skipped outside Linux; on Linux it compares and saves the failing screenshots); `.github/workflows/tests.yml` (step « Publish the screenshots of the failing visual tests ») |
-| `SYS-QA-15` | `tests/test_sys/README.md` (each step of the former manual plan and its test); every run of `tests/test_sys/run.ps1` (2026-12-13: 76 passed, 7 skipped without `SUPABASE_DB_URL`, 2 expected failures: SYS-SHARE-02 and -16) |
+| `SYS-QA-15` | `tests/test_sys/README.md` (each step of the former manual plan and its test); every run of `tests/test_sys/run.ps1` (2026-12-13: 77 passed, 7 skipped without `SUPABASE_DB_URL`, no expected failure left; SYS-SHARE-02 and -16 are built) |
 | `SYS-QA-12` | Manual review (for example `tests/capture/test_chart_data.py` fails when the chart data is not saved) |
 
 ## 10. History
@@ -117,3 +117,4 @@ spec).
 | 1.6 | 2026-12-09 | The demonstration match `statistics/data/match_demo_v3.json` (library, TEST mode) is distinct from the test reference of `SYS-QA-13`, which the tests alone read. |
 | 1.7 | 2026-12-10 | The demonstration match is `statistics/data/match_demo_v4.json` (`SYS-QA-13`). |
 | 1.8 | 2026-12-13 | TEST_SYS (`SYS-QA-15`): the manual test plan of the server features becomes an automated end-to-end suite against the test project; the CI installs WebKit too. |
+| 1.9 | 2026-12-13 | `SYS-QA-15`: the two expected failures of TEST_SYS (SYS-SHARE-02, -16) are built and their marks removed. |

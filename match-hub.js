@@ -902,6 +902,47 @@
     if (coach) coach.dataset.returnScreen = 'matchLibraryScreen';
     if (window.VolleyCoach && window.VolleyCoach.open) window.VolleyCoach.open();
     else setStatus('matchLibraryStatus', t('library.coachUnavailable'), 'error');
+    followServerMatch(sum);
+  }
+  // SYS-SHARE-02: the Coach View of a server match follows it without a manual reload. A light read of the match every
+  // few seconds; the whole document is downloaded again only when the server is ahead of the copy on the device.
+  var coachFollow = null;
+  function stopFollowing() {
+    if (coachFollow) clearInterval(coachFollow.timer);
+    coachFollow = null;
+  }
+  function followServerMatch(sum) {
+    stopFollowing();
+    var L = window.VolleySyncLibrary,
+      id = sum && (sum.serverId || serverIdOf(sum));
+    if (!L || !L.matchState || !id || sum.sourceType !== 'server') return;
+    var follow = (coachFollow = {
+      busy: false,
+      sequence: sum.lastSequence || (sum.raw && sum.raw.serverSequence) || 0,
+    });
+    follow.timer = setInterval(function () {
+      var screen = $('coachScreen');
+      if (coachFollow !== follow || !screen || screen.hidden) return stopFollowing();
+      if (follow.busy) return;
+      follow.busy = true;
+      L.matchState(id)
+        .then(function (s) {
+          if (coachFollow !== follow || !s.ok || s.lastSequence === follow.sequence) return null;
+          return L.fetchDocument(id).then(function (r) {
+            if (coachFollow !== follow || !r.ok) return;
+            follow.sequence = r.lastSequence;
+            r.document.serverSequence = r.lastSequence;
+            var fresh = upsertHistory(r.document, 'Server', null, 'server');
+            persistSelected(fresh);
+            sessionStorage.setItem(KR, JSON.stringify(fresh.raw));
+            if (window.VolleyCoach && window.VolleyCoach.render) window.VolleyCoach.render();
+          });
+        })
+        .catch(function () {})
+        .then(function () {
+          follow.busy = false;
+        });
+    }, 3000);
   }
   function openSpectator(sum, tab) {
     if (!sum) return;
