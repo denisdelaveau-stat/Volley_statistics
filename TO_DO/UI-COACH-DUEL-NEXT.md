@@ -5,7 +5,7 @@
 | Spec ID | `UI-COACH-DUEL` (the built part is in [`docs/specs/UI-COACH-DUEL.md`](../docs/specs/UI-COACH-DUEL.md)) |
 | Status | Draft |
 | Version | 2.2 (the requirements below keep their numbers; they move to the spec when built) |
-| Applies to | Target, after Volley Foresight v1.28.0 |
+| Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-12-08 |
 | Related specs | [UI-COACH-DUEL](../docs/specs/UI-COACH-DUEL.md), [UI-PLAYER-CARD](../docs/specs/UI-PLAYER-CARD.md), [UI-COACH-ROSTER](../docs/specs/UI-COACH-ROSTER.md), UI-COACH-COMPARE (abandoned, archived), [DOM-SUBS](../docs/specs/DOM-SUBS.md) |
 

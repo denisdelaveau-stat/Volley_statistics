@@ -5,7 +5,7 @@
 | Spec ID | `UI-SPECTATOR-RANKING` |
 | Status | Current |
 | Version | 1.3 |
-| Applies to | Volley Foresight v1.28.0 (implementation last changed in v1.26.x) |
+| Applies to | Volley Horizon v1.28.0 (implementation last changed in v1.26.x) |
 | Last review | 2026-12-10 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer.stats`: counts of each skill, UI-PLAYER-CARD-54), `js/shared-ranking.js` (`VolleyRanking`: categories, figures, orders, cards), `js/spectator-ranking.js` (`renderRanking`), `spectator.html` (`[data-panel="ranking"]`), `css/ranking.css` |
 | Related specs | UI-COACH-RANKING (the same ranking for the coach), UI-SPECTATOR (shell, set selector), DOM-STATS-19 (ranking metrics), SYS-I18N-08 (labels kept in English) |

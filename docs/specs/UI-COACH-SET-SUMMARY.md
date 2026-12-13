@@ -5,7 +5,7 @@
 | Spec ID | `UI-COACH-SET-SUMMARY` |
 | Status | Current |
 | Version | 1.8 |
-| Applies to | Volley Foresight v1.28.0 |
+| Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | `js/coach-set-summary-model.js` (`window.VolleySetSummary`: metrics, rules, thresholds), `js/coach-set-summary.js` (data mapping, rendering), `css/coach-set-summary.css`, `coach.js` (`openSetSummary`, navigation), `js/index-capture-tools.js` (`autoOpenSetSummary`), `js/shared-domain.js` (`VolleyDomain.timeouts`) |
 | Related specs | UI-COACH (shell, data source), UI-CAPTURE-15 (end of set), SYS-DATA (timeouts key), SYS-JSON (match file), UI-SETLINEUP, UI-REPORTS, DOM-MATCH (set winner), DOM-ROTATION, DOM-STATS, SYS-DESIGN-09 (themes) |

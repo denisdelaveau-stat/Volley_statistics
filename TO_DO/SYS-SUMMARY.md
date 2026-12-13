@@ -5,7 +5,7 @@
 | Spec ID | `SYS-SUMMARY` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
 | Version | 1.3 (format `match-summary` 1.2.0; 1.3.0 proposed, §F4a) |
-| Applies to | Target, after Volley Foresight v1.28.0 |
+| Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | None yet. |
 | Related specs | SYS-JSON (match document), SYS-SYNC (`sourceRevision`), SYS-SERVER (where it can be generated), UI-REPORTS-GENERATION, UI-REPORTS-SEASON, DOM-STATS, UI-COACH-SET-SUMMARY (same indicator definitions) |
@@ -697,7 +697,7 @@ Embedded in every file. Minimum keys: `rates`, `dataVolleyGrades`, `sideOut`, `b
 ```json
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Volley Foresight Match Summary",
+  "title": "Volley Horizon Match Summary",
   "type": "object",
   "required": ["schemaVersion", "documentType", "generatedAt", "source", "season", "match", "result", "team", "bySet", "rotations", "players", "keyMoments", "calculationRules", "integrity"],
   "properties": {

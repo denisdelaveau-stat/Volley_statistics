@@ -5,7 +5,7 @@
 | Spec ID | `UI-COACH-DUEL` |
 | Status | Current |
 | Version | 4.0 (promoted from the draft 2.1 of `TO_DO/`; the part not built stays in `TO_DO/UI-COACH-DUEL-NEXT.md`) |
-| Applies to | Volley Foresight v1.28.0 and later (builds 294 to 346) |
+| Applies to | Volley Horizon v1.28.0 and later (builds 294 to 346) |
 | Last review | 2026-12-11 |
 | Source of truth | `js/coach-duel.js` (page, pair, picker, sections, detail panel), `js/coach-duel-model.js` (difference, moments of the score, setting by role), `css/coach-duel.css`; the launch is `launch()` of `js/coach-roster.js`. The indicator cards are those of `UI-PLAYER-CARD` 4.15 (player model `VolleyPlayer`, components `VolleyPlayerUI`). |
 | Related specs | [UI-PLAYER-CARD](UI-PLAYER-CARD.md) (4.15: the indicator cards, `-125` to `-138`), [UI-COACH-ROSTER](UI-COACH-ROSTER.md) (selection and launch), [DOM-STATS](DOM-STATS.md), [DOM-THRESHOLDS](DOM-THRESHOLDS.md), [UI-COACH](UI-COACH.md) |

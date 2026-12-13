@@ -5,7 +5,7 @@
 | Spec ID | `SYS-DESIGN` |
 | Status | Current |
 | Version | 1.6 |
-| Applies to | Volley Foresight v1.28.0 |
+| Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-08 |
 | Source of truth | `css/index-theme.css` (role palette `--role-*`), `css/themes.css` and `js/shared-theme.js` (themes), `runtime-input.css`, `coach.css` (`--coach-*`), `team-management.css` (`--tm-*`), `match-hub.css`, `spectator.css` (`--vl-*`), `icons/` |
 | Related specs | SYS-PWA (icons), every UI-* spec (layout of each screen) |

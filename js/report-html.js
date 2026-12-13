@@ -517,7 +517,7 @@
         ? t('fullReport.playerTitle', { player: players.length ? playerName(players[0]) : only })
         : t('fullReport.title'),
       head = m.us + ' – ' + m.them + ' · ' + m.date + ' · ' + m.setsWon.us + '–' + m.setsWon.them,
-      foot = 'Volley Foresight ' + model.generation.appVersion + ' · ' + model.generation.logHash.slice(0, 12),
+      foot = 'Volley Horizon ' + model.generation.appVersion + ' · ' + model.generation.logHash.slice(0, 12),
       scopes = [{ id: 'match', label: t('fullReport.scopeMatch'), values: model.kpis.match }].concat(
         model.kpis.sets.map(function (s) {
           return { id: 'set' + s.setNo, label: t('fullReport.setN', { n: s.setNo }), values: s.values };
@@ -526,7 +526,7 @@
       h = '';
     // Cover (-18: no running header on page 1).
     h +=
-      '<header class="cover"><p class="meta">Volley Foresight · ' +
+      '<header class="cover"><p class="meta">Volley Horizon · ' +
       esc(t('fullReport.readOnly')) +
       '</p><h1>' +
       esc(title) +
@@ -963,7 +963,7 @@
       esc(lang) +
       '" class="no-js"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
       "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'\">" +
-      '<meta name="generator" content="Volley Foresight ' +
+      '<meta name="generator" content="Volley Horizon ' +
       esc(g.appVersion) +
       '"><meta name="volleylive-report" content="' +
       esc(g.id + ' ' + g.logHash) +
@@ -1008,7 +1008,7 @@
       .replace(/[\\"]/g, '\\$&')
       .replace(/[\n\r<>]/g, ' ');
   }
-  // File names (§6): VolleyForesight_Report_<date>_<us>_vs_<them>.html, characters A–Z a–z 0–9 _ -.
+  // File names (§6): VolleyHorizon_Report_<date>_<us>_vs_<them>.html, characters A–Z a–z 0–9 _ -.
   function fileName(model, player, ext) {
     var clean = function (s) {
         return String(s || '')
@@ -1020,8 +1020,8 @@
       m = model.match,
       date = clean(String(m.date).slice(0, 10)),
       name = player
-        ? 'VolleyForesight_Player_' + date + '_' + clean(player.number) + '_' + clean(player.name)
-        : 'VolleyForesight_Report_' + date + '_' + clean(m.us) + '_vs_' + clean(m.them);
+        ? 'VolleyHorizon_Player_' + date + '_' + clean(player.number) + '_' + clean(player.name)
+        : 'VolleyHorizon_Report_' + date + '_' + clean(m.us) + '_vs_' + clean(m.them);
     return name.replace(/_+/g, '_').replace(/_$/, '').slice(0, 120) + '.' + (ext || 'html');
   }
 

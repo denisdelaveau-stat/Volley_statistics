@@ -5,7 +5,7 @@
 | Spec ID | `UI-SPECTATOR` |
 | Status | Current |
 | Version | 1.4 |
-| Applies to | Volley Foresight v1.28.0 |
+| Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-12 |
 | Source of truth | `spectator.html`, `spectator.js` (`window.VolleySpectator`), `js/spectator-core.js` (state, view models), `js/spectator-graph.js` (`updateSetSelector`), `spectator.css` |
 | Related specs | UI-SPECTATOR-SCORE, UI-SPECTATOR-TIMELINE, UI-SPECTATOR-GRAPH, UI-SPECTATOR-RANKING, UI-LIBRARY-10 (entry), SYS-JSON, SYS-I18N-08 |
@@ -41,7 +41,7 @@ fault evolution, ranking. This spec covers what all four tabs share.
 | `UI-SPECTATOR-09` | The match state is announced (« LIVE » or « TERMINÉ ») for assistive technologies. | Accessibility |
 | `UI-SPECTATOR-10` | **Opened by a share link, without an account** (slice A3b, SYS-SHARE-08, -17, -18). `spectator.html#share=TOKEN&p=PROJECT&k=KEY` follows ONE match read only: the server is read every second (`shared_match`, only what is new), the match is shown like any other and is NOT stored as the archive of the device. A pill in the header says `EN DIRECT`, `RECONNEXION` (a read failed), `FIGÉ DEPUIS HH:MM` (no answer for 30 s: the score shown is the one of that time), `COPIE HORS LIGNE` (the copy kept on the device is shown while the network is unreachable) or `MATCH TERMINÉ`; a banner under the header explains the three degraded states. Reads slow down while the server does not answer (5 s at most). At the end of the match the reads stop and the final state stays on screen. A revoked, expired or unknown link stops the reads and shows « Ce lien n’est plus valable » with the offer to ask the coach for a new link; a malformed token does not start the mode. The pill fits a phone. | SYS-SHARE-08, -11, -17, -18 |
 | `UI-SPECTATOR-12` | **Opened by a supporter** (slice D1, SYS-SHARE-40). `spectator.html#supporter=MATCH_ID` (from the library section of the supporter) follows one match with the SESSION of the account, through `supporter_match` (publication filter, `-10` states and pill, read every second, final state kept; a match ended less than 30 minutes ago still opens). Without a session, or for a match of a team the account does not follow, the screen shows « Ce lien n’est plus valable ». The match is not stored as the archive of the device. | SYS-SHARE-40 |
-| `UI-SPECTATOR-13` | **Brand.** The header wordmark of the page is « VOLLEY FORESIGHT » (two words, the second in the accent colour) and the header of the list of the live matches of a club reads « VOLLEY FORESIGHT · MATCHS DU CLUB ». | Product |
+| `UI-SPECTATOR-13` | **Brand.** The header wordmark of the page is « VOLLEY HORIZON » (two words, the second in the accent colour) and the header of the list of the live matches of a club reads « VOLLEY HORIZON · MATCHS DU CLUB ». | Product |
 | `UI-SPECTATOR-11` | **Opened by the link of a club, without an account** (slice A3c, SYS-SHARE-38). `spectator.html#club=TOKEN&p=PROJECT&k=KEY` first shows « MATCHS DU CLUB »: the matches of the club that are live now, one card each with the two teams, the score and « Set n · a – b » (or « Match commencé » before the first point). The list is read every 5 seconds and updates by itself: a new match appears, a match that has ended leaves; with none, « Aucun match en direct pour le moment… ». The same pill and banner as `-10` say `EN DIRECT`, `RECONNEXION` or `FIGÉ DEPUIS HH:MM` for the list. A tap on a card opens that match as in `-10` (one match read every second, final state kept at the end); « ‹ Matchs du club » returns to the list. A match that ends while it is open keeps its last score and says `MATCH TERMINÉ`, and is never reported as an invalid link; a revoked or unknown club link shows « Ce lien n’est plus valable ». The list fits a phone. | SYS-SHARE-38 |
 
 ## 5. States, errors and edge cases
@@ -91,4 +91,4 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | 1.1 | 2026-12-12 | Spectator View opened by a share link, with its states (`-10`). |
 | 1.2 | 2026-12-12 | Spectator View opened by the link of a club: list of the live matches, then one match (`-11`). |
 | 1.3 | 2026-12-12 | Spectator View opened by a supporter with the session of the account (`-12`). |
-| 1.4 | 2026-12-12 | Brand: wordmark « VOLLEY FORESIGHT » in the header and in the club list (`-13`). |
+| 1.4 | 2026-12-12 | Brand: wordmark « VOLLEY HORIZON » in the header and in the club list (`-13`). |

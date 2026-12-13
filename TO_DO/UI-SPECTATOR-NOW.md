@@ -5,7 +5,7 @@
 | Spec ID | `UI-SPECTATOR-NOW` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
 | Version | 1.0 |
-| Applies to | Target, after Volley Foresight v1.28.0 |
+| Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-12-04 |
 | Source of truth | None yet. The Spectator View as built shows the score, the momentum, the timeline, the score and fault evolution and the ranking, all derived from the archive; it has no insight engine. |
 | Related specs | As built: [UI-SPECTATOR](../docs/specs/UI-SPECTATOR.md) (shell, set bar, HOME / AWAY), [UI-SPECTATOR-SCORE](../docs/specs/UI-SPECTATOR-SCORE.md) (momentum), [UI-SPECTATOR-TIMELINE](../docs/specs/UI-SPECTATOR-TIMELINE.md), [UI-SPECTATOR-GRAPH](../docs/specs/UI-SPECTATOR-GRAPH.md), [UI-SPECTATOR-RANKING](../docs/specs/UI-SPECTATOR-RANKING.md), [UI-COACH-INSIGHTS](../docs/specs/UI-COACH-INSIGHTS.md) (the Coach « Alertes »), [UI-COACH-ROTATIONS](../docs/specs/UI-COACH-ROTATIONS.md), [DOM-STATS](../docs/specs/DOM-STATS.md), [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md), [DOM-MATCH](../docs/specs/DOM-MATCH.md), [SYS-JSON](../docs/specs/SYS-JSON.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-ARCH](../docs/specs/SYS-ARCH.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-SEC](../docs/specs/SYS-SEC.md), [SYS-PWA](../docs/specs/SYS-PWA.md). Drafts: [UI-SPECTATOR-VIDEO](UI-SPECTATOR-VIDEO.md) (video, Companion View, presentation offset), [UI-SPECTATOR-FOLLOW](UI-SPECTATOR-FOLLOW.md) (Follow a player), [SYS-SHARE](SYS-SHARE.md) (live updates, `CORRECTION` events), [SYS-SYNC](SYS-SYNC.md) |
@@ -13,7 +13,7 @@
 ## 1. Purpose
 
 What Matters Now (WMN) is a live contextual-intelligence layer of the Spectator View. It answers one question:
-« what is important in the match right now, and why? ». Volley Foresight evaluates the match events, identifies noteworthy
+« what is important in the match right now, and why? ». Volley Horizon evaluates the match events, identifies noteworthy
 situations, ranks them and shows only the single most relevant insight, when its relevance is high enough. The
 spectator remains free to ignore it and keep watching the match. WMN is not another statistics dashboard.
 
@@ -31,8 +31,8 @@ WMN complements the existing capabilities and replaces none of them:
 WMN is system-driven: the spectator does not choose a metric before receiving the insight. On request it hands off to
 the view that gives more detail (`UI-SPECTATOR-NOW-43`).
 
-Product principle: WMN does not try to prove that Volley Foresight knows everything about the match; it proves that
-Volley Foresight knows when one piece of information is worth the spectator's attention. « Timeline tells you what
+Product principle: WMN does not try to prove that Volley Horizon knows everything about the match; it proves that
+Volley Horizon knows when one piece of information is worth the spectator's attention. « Timeline tells you what
 happened. Momentum shows you the flow. Focus lets you investigate. What Matters Now tells you where to look next. »
 
 Notation: « Draft §n » in the column « Rule / source » is section n of the working document
@@ -57,7 +57,7 @@ Notation: « Draft §n » in the column « Rule / source » is section n of the 
 4. Explain an insight with transparent, factual evidence.
 5. Work with and without live video.
 6. Remain useful on phone, tablet, desktop and Companion View.
-7. Reuse the existing Volley Foresight event model and derived metrics.
+7. Reuse the existing Volley Horizon event model and derived metrics.
 
 ### 2.2 Non-goals of V1 (Draft §4)
 
@@ -191,7 +191,7 @@ are configuration defaults (`UI-SPECTATOR-NOW-27`).
 | `UI-SPECTATOR-NOW-45` | Focus and the player page do not exist in the Spectator View as built (the tabs are SCORES, TIMELINE, GRAPH, RANKING): until they exist, `FOCUS` and `PLAYER` fall back to the closest existing tab (TIMELINE for a rotation, RANKING for a player, SCORES for a team metric), and the insight stays shown. | UI-SPECTATOR-02 |
 | `UI-SPECTATOR-NOW-46` | The card is one region of the Spectator shell, below the set bar and above the tab content, so that it is seen on every tab, close to the live score and before secondary analytics. | Draft §12.2, §13 (phone: WMN + Timeline) |
 | `UI-SPECTATOR-NOW-47` | The card is compact and shows: a type label with its symbol, the message, « Voir le contexte › », « Pourquoi ? » and a dismiss button; it never covers the score, the controls or the video. | Draft §12.1 |
-| `UI-SPECTATOR-NOW-48` | With a video, the card is outside the video iframe and never overlays it; it never permanently reduces the video area because an insight is active, and its appearance and removal do not move the scroll position. | Draft §12.1; UI-SPECTATOR-VIDEO (no Volley Foresight overlay over the iframe) |
+| `UI-SPECTATOR-NOW-48` | With a video, the card is outside the video iframe and never overlays it; it never permanently reduces the video area because an insight is active, and its appearance and removal do not move the scroll position. | Draft §12.1; UI-SPECTATOR-VIDEO (no Volley Horizon overlay over the iframe) |
 | `UI-SPECTATOR-NOW-49` | The primary match and video experience stays usable while the card is displayed, on phone, tablet and desktop. | Draft §21 (responsive) |
 | `UI-SPECTATOR-NOW-50` | The spectator can dismiss the active insight; the dismissal suppresses that instance (same `id`) on that device, including after a rebuild of the view, and does not disable WMN. | Draft §12.4 |
 | `UI-SPECTATOR-NOW-51` | WMN is evaluated for the live set only (« DIRECT · SET n »): in replay of another set (« REPLAY · SET n »), without archive, and once the match is « TERMINÉ », the card is hidden and no insight is raised (proposed). | UI-SPECTATOR-06, -07, -09 |
@@ -405,7 +405,7 @@ Region `#wmnCard` (`.spectator-wmn`, `data-type`, `data-priority`, `data-insight
 ### 7.2 Flow and architecture (Draft §7, §19)
 
 ```text
-Canonical Volley Foresight Event Stream (the archive; the live stream of SYS-SHARE in the target)
+Canonical Volley Horizon Event Stream (the archive; the live stream of SYS-SHARE in the target)
               │
               ▼
         Match State Engine
@@ -543,7 +543,7 @@ and fixtures for replays.
 - Unit tests: each detector against deterministic event sequences: a normal side-out sequence, a 5–1 run, a 5-point
   comeback, a service run, rotation transitions, a player attack streak, set point and match point, a corrected
   event, insufficient sample sizes.
-- Replay tests: complete recorded Volley Foresight matches (the recorded match of `tests/data/` and fixtures) replayed
+- Replay tests: complete recorded Volley Horizon matches (the recorded match of `tests/data/` and fixtures) replayed
   through the engine; review the insights per set, the false-positive rate, the repetition rate, the insight
   lifetime, the relevance around set endings and whether a human reviewer finds each insight useful. The aim of the
   Balanced profile is a small number of high-value insights per set rather than one every few rallies; the exact

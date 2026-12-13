@@ -1,11 +1,11 @@
-# SYS-SERVER — Volley Foresight server: event store, API, projections, statistics and security (managed Postgres backend)
+# SYS-SERVER — Volley Horizon server: event store, API, projections, statistics and security (managed Postgres backend)
 
 | Field | Value |
 |---|---|
 | Spec ID | `SYS-SERVER` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
 | Version | 0.6 |
-| Applies to | Target, after Volley Foresight v1.28.0 |
+| Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | None yet. Hosting: Supabase project `volleylive-dev` (EU, PostgreSQL 17), see §6.2. |
 | Related specs | SYS-SYNC (events, ordering, ACK, offline), SYS-SHARE (accounts, share links, retention), SYS-SUMMARY (summary format), SYS-SEC, SYS-JSON, DOM-STATS, SYS-PROVIDER (later) |
@@ -15,7 +15,7 @@ managed backend (SYS-SYNC decision 4). Its sections keep the numbers of the work
 
 ## 1. Purpose
 
-The server side of Volley Foresight: it receives the events of the capture, stores them as the source of truth, assigns the
+The server side of Volley Horizon: it receives the events of the capture, stores them as the source of truth, assigns the
 canonical order, builds the projections and the statistics, publishes live updates to the consumers, and enforces who can
 read and write. The rules of the events themselves (envelope, ACK, ordering, corrections, offline) are in SYS-SYNC; the
 product rules of accounts and links are in SYS-SHARE.
@@ -275,7 +275,7 @@ Backups are encrypted; retention is configurable; restoration is tested periodic
 - Tokens never appear in exports; secrets never appear in logs.
 - Names, notes, and imported fields are escaped (SYS-SEC-01).
 - Validate types, lengths, enumerations, and object depth; protect against injection and prototype pollution (SYS-SEC-09).
-- Default configurable size limits: 10 MB Volley Foresight JSON (the current import limit, SYS-SEC-09), 25 MB DVW.
+- Default configurable size limits: 10 MB Volley Horizon JSON (the current import limit, SYS-SEC-09), 25 MB DVW.
 - Audit imports, corrections, exports, lease acquisition, remapping, takeover, and resync.
 - Minimize personal data in events and use internal IDs in analytical logs.
 - Apply rate limiting and anti-abuse controls.

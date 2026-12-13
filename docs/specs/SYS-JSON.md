@@ -5,14 +5,14 @@
 | Spec ID | `SYS-JSON` |
 | Status | Current |
 | Version | 1.2 |
-| Applies to | Volley Foresight v1.28.0 (document schema 2.1.0) |
+| Applies to | Volley Horizon v1.28.0 (document schema 2.1.0) |
 | Last review | 2026-12-08 |
 | Source of truth | `docs/volley-live.match.schema.v2.1.json` (normative JSON Schema), `statistics/adapter.js` (`window.VolleyStatsAdapter`), `statistics/data/match_record_reference.json` (the single reference match, SYS-QA-13) |
 | Related specs | SYS-DATA (Capture v1 storage), SYS-SEC (import validation), DOM-LINEUP, DOM-LIBERO, UI-LIBRARY (import), UI-REPORTS (export), UI-COACH, UI-SPECTATOR |
 
 ## 1. Purpose
 
-Defines the match documents Volley Foresight reads and exchanges: the official unified JSON v2.1 document, the Capture v1
+Defines the match documents Volley Horizon reads and exchanges: the official unified JSON v2.1 document, the Capture v1
 document written by the capture, how a document is validated, and how a Capture v1 document is migrated in memory for
 the Coach and Spectator views.
 

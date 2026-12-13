@@ -1,6 +1,6 @@
-# Volley Foresight specifications
+# Volley Horizon specifications
 
-This folder holds the specifications of Volley Foresight as built (v1.28.0 and later): one specification per interface,
+This folder holds the specifications of Volley Horizon as built (v1.28.0 and later): one specification per interface,
 feature or system concern, all written on the same template, each requirement numbered and traced to the tests that
 verify it.
 

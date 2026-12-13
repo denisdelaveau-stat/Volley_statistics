@@ -5,7 +5,7 @@
 | Spec ID | `UI-LIBRARY` |
 | Status | Current |
 | Version | 1.14 |
-| Applies to | Volley Foresight v1.28.0 |
+| Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchLibrary`), `match-hub.css`, `index.html` (`#matchLibraryScreen`, `#matchInfoDialog`, `#matchHubDuplicate`) |
 | Related specs | UI-HOME (entries), UI-COACH, UI-SPECTATOR, UI-REPORTS, UI-HUB (saved matches), SYS-JSON, SYS-SEC, SYS-DATA |
@@ -70,7 +70,7 @@ Reports. It is also the only place where a match JSON is imported. It never modi
 | `UI-LIBRARY-23` | **Supporters, club side** (slice D1, SYS-SHARE-40, -41). « 👥 SUPPORTERS » sits beside « 🔗 LIEN DU CLUB » for a signed-in account. The sheet « SUPPORTERS DU CLUB » lists the teams of the club (created by the synchronized matches) under « ÉQUIPES SUIVABLES », each with a switch (default off, « non suivable ») and, when on, « n supporter(s) » (a count, never names); « ＋ CRÉER LE LIEN D’ABONNEMENT » creates a link shown ONCE (`index.html#subscribe=TOKEN&p=PROJECT&k=KEY`, no expiry) with « COPIER »; working links are listed and revocable with a confirmation (« les abonnés restent »). | SYS-SHARE-40, -41 |
 | `UI-LIBRARY-24` | **Supporters, supporter side** (slice D1). Opening a subscription link shows « Suivre les matchs de CLUB » over the home: e-mail and password, « CRÉER MON COMPTE » or « J’AI DÉJÀ UN COMPTE »; a device with no configuration takes the project and public key of the link, and the token leaves the address bar. Then « MES ÉQUIPES »: the followable teams of each subscribed club with a tick each, « QUITTER CE CLUB » (confirmation), « VOIR LES MATCHS EN DIRECT ». At the top of « MES ÉQUIPES », an interrupteur « Me notifier quand un match commence (cet appareil) » (slice D2, SYS-SHARE-42): on a tap it asks the permission and subscribes the device; it is disabled with a reason when notifications are not available yet, the browser cannot, the permission is refused, or (iPhone, iPad) the application is not installed on the home screen. A notification shows « Match commencé » and the two team names; a tap opens the match. A signed-in account with a subscription sees in the library « MATCHS EN DIRECT DE MES ÉQUIPES » (one card per live match of the ticked teams, with the score; a tap opens `spectator.html#supporter=ID`) and a « MES ÉQUIPES » button; an account with no subscription sees neither. A supporter sees no match of the club in the list of the library. | SYS-SHARE-40, -41 |
 | `UI-LIBRARY-22` | **Club link** (slice A3c, SYS-SHARE-38). For a signed-in account, « 🔗 LIEN DU CLUB » sits beside « ☁ ACTUALISER LE SERVEUR » (the two side by side on a phone). It opens the sheet of `-21` for the club of the account (its personal club until the clubs of slice B): « ＋ CRÉER LE LIEN DU CLUB » creates a link that lists the live matches of the club, shown ONCE with « COPIER », with no expiry (« sans expiration »); the working club links are listed and « RÉVOQUER » asks for a confirmation (« Ceux qui l’ont reçu ne verront plus les matchs du club »). The link is `spectator.html#club=TOKEN&p=PROJECT&k=PUBLISHABLE_KEY`. Hidden when signed out. | SYS-SHARE-38 |
-| `UI-LIBRARY-25` | **Layout of the list.** The screen is a column: heading, filters, optional strip of live teams, server tools (refresh, club link, supporters, my teams), the scrollable list, the status line and the action bar. Only the list scrolls and it takes all the remaining height, whatever optional blocks are shown: the server tools never push the list to the bottom nor overlap a row. The wordmark of the top bar is « Volley Foresight ». | Product |
+| `UI-LIBRARY-25` | **Layout of the list.** The screen is a column: heading, filters, optional strip of live teams, server tools (refresh, club link, supporters, my teams), the scrollable list, the status line and the action bar. Only the list scrolls and it takes all the remaining height, whatever optional blocks are shown: the server tools never push the list to the bottom nor overlap a row. The wordmark of the top bar is « Volley Horizon ». | Product |
 
 ## 5. States, errors and edge cases
 
@@ -136,4 +136,4 @@ Texts: `library.*` keys.
 | 1.11 | 2026-12-12 | Club link button and sheet (`-22`). |
 | 1.13 | 2026-12-12 | Notification switch in « Mes équipes » (`-24`). |
 | 1.12 | 2026-12-12 | Supporters: club sheet (`-23`), supporter landing, « Mes équipes » and live section (`-24`). |
-| 1.14 | 2026-12-12 | List layout: the server tools no longer push the list down (`-25`); wordmark « Volley Foresight ». |
+| 1.14 | 2026-12-12 | List layout: the server tools no longer push the list down (`-25`); wordmark « Volley Horizon ». |

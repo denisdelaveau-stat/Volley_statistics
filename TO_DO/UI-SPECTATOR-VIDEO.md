@@ -5,19 +5,19 @@
 | Spec ID | `UI-SPECTATOR-VIDEO` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
 | Version | 1.0 |
-| Applies to | Target, after Volley Foresight v1.28.0 |
+| Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-12-04 |
 | Source of truth | None yet. The application as built has no video: the Spectator View is `spectator.html` (UI-SPECTATOR). |
 | Related specs | Current: UI-SPECTATOR (shell, set selector), UI-SPECTATOR-SCORE, UI-SPECTATOR-TIMELINE, UI-SPECTATOR-GRAPH, UI-SPECTATOR-RANKING, UI-HUB (where the match is managed), SYS-ARCH, SYS-DATA, SYS-JSON, SYS-PWA, SYS-SEC, SYS-I18N, SYS-DESIGN, SYS-QA. Drafts: SYS-SHARE (accounts, share links, realtime), SYS-SYNC (event envelope, HTTP API, roles), UI-SPECTATOR-FOLLOW, UI-SPECTATOR-NOW |
 
-Working title: « Optional Twitch Live Video Integration for Spectator View » (draft « Volley Foresight Twitch Optional Video
+Working title: « Optional Twitch Live Video Integration for Spectator View » (draft « Volley Horizon Twitch Optional Video
 Integration specification », target platforms: responsive web on desktop, tablet and mobile).
 
 ## 1. Purpose
 
 A club can connect a Twitch channel to a match. While that channel is live, spectators watch the video inside the
 Spectator View, next to the live score, the timeline, the momentum and the score and fault evolution, all driven by the
-Volley Foresight event stream. Twitch only delivers the video; Volley Foresight stays responsible for the match data, the score, the
+Volley Horizon event stream. Twitch only delivers the video; Volley Horizon stays responsible for the match data, the score, the
 events, the statistics, the synchronization, the navigation, the branding and the whole spectator experience. The
 Spectator View works fully without video, and video is never required to create, capture, view or report a match.
 
@@ -31,9 +31,9 @@ Spectator View works fully without video, and video is never required to create,
   - Twitch chat, Twitch Follow / Subscribe workflows;
   - remote control of one spectator device from another;
   - several camera feeds, camera switching, picture-in-picture cameras;
-  - direct streaming from Volley Foresight to Twitch, Twitch stream-key management, storage of Twitch account credentials;
+  - direct streaming from Volley Horizon to Twitch, Twitch stream-key management, storage of Twitch account credentials;
   - automatic computer-vision synchronization, player tracking, frame-accurate synchronization guarantees;
-  - Volley Foresight AR overlays placed over the Twitch iframe;
+  - Volley Horizon AR overlays placed over the Twitch iframe;
   - automatic replay generation;
   - the content of each Spectator tab (its own spec), accounts, share links, realtime transport and the HTTP API
     conventions (SYS-SHARE, SYS-SYNC), the offline application (SYS-PWA).
@@ -43,11 +43,11 @@ Spectator View works fully without video, and video is never required to create,
 Shared terms (HOME / AWAY, rally, Unified JSON v2.1) are in the glossary of `docs/specs/README.md`.
 
 - Data-Only mode: the Spectator View without video, as specified by UI-SPECTATOR and its tab specs.
-- Video-Enhanced mode: the Spectator View with the Twitch player beside the Volley Foresight panels. Video-First mode is its
+- Video-Enhanced mode: the Spectator View with the Twitch player beside the Volley Horizon panels. Video-First mode is its
   default layout: the player uses most of the viewport and no panel is open.
-- Panel: a Volley Foresight block opened beside or below the player: TIMELINE, MOMENTUM, GRAPH (and RANKING in Companion
+- Panel: a Volley Horizon block opened beside or below the player: TIMELINE, MOMENTUM, GRAPH (and RANKING in Companion
   View). Each reuses the content of an existing Spectator tab (`UI-SPECTATOR-VIDEO-28`).
-- Companion View: a presentation of the same public match on a second device, dedicated to Volley Foresight data.
+- Companion View: a presentation of the same public match on a second device, dedicated to Volley Horizon data.
 - Share link: the read-only, anonymous link to a match of SYS-SHARE (`SYS-SHARE-08`, `SYS-SHARE-11`).
 - Match administrator, operator, spectator: the three roles of this spec, mapped to the roles of SYS-SYNC §S15
   (`UI-SPECTATOR-VIDEO-07` to `-09`).
@@ -70,8 +70,8 @@ All French texts in this spec are proposed wording, in the default language (SYS
 | `UI-SPECTATOR-VIDEO-01` | A match runs either in Data-Only mode or in Video-Enhanced mode; Data-Only mode is the Spectator View of UI-SPECTATOR, unchanged, and stays fully functional. | Core principle: the Spectator View works without video |
 | `UI-SPECTATOR-VIDEO-02` | Video is never required to create, capture, view or report a match, and a match never requires a video configuration. | Core principle |
 | `UI-SPECTATOR-VIDEO-03` | The absence, interruption or failure of the Twitch video (channel offline, stream ended, player unavailable, playback blocked by the browser, wrong embedding domain, poor network, unsupported device or viewport) never blocks match capture, score updates, event processing, statistics, timeline, score graph, momentum or match reports, and leaves a usable Data-Only view. | Core principle; graceful degradation |
-| `UI-SPECTATOR-VIDEO-04` | Twitch is a video transport provider only: the score, set state, events, statistics and navigation come from the Volley Foresight match data, and nothing sporting is read from Twitch; V1 embeds the video player only, with no Twitch chat, Follow or Subscribe. | Product decision (V1); UI-SPECTATOR-05 |
-| `UI-SPECTATOR-VIDEO-05` | The Twitch video and the Volley Foresight live-data connection are technically independent: the data connection never waits for the Twitch initialization, and the essential score and event UI loads without it. | Performance; SYS-SHARE-04 |
+| `UI-SPECTATOR-VIDEO-04` | Twitch is a video transport provider only: the score, set state, events, statistics and navigation come from the Volley Horizon match data, and nothing sporting is read from Twitch; V1 embeds the video player only, with no Twitch chat, Follow or Subscribe. | Product decision (V1); UI-SPECTATOR-05 |
+| `UI-SPECTATOR-VIDEO-05` | The Twitch video and the Volley Horizon live-data connection are technically independent: the data connection never waits for the Twitch initialization, and the essential score and event UI loads without it. | Performance; SYS-SHARE-04 |
 | `UI-SPECTATOR-VIDEO-06` | Video enhances the Spectator View and never controls it: no video state changes the match data, the selected set or the consumption of the event stream. | Architectural decision (section 7.5) |
 
 ### 4.2 Roles
@@ -111,7 +111,7 @@ All French texts in this spec are proposed wording, in the default language (SYS
 | `UI-SPECTATOR-VIDEO-22` | The player container keeps `aspect-ratio: 16 / 9`, respects the minimum embed dimensions of Twitch, and the image is never stretched. | Twitch embed rules |
 | `UI-SPECTATOR-VIDEO-23` | `autoplay` is `false` and the playback never depends on autoplay; no sound starts without a user action. | Mobile browser rules; WCAG 2.2 1.4.2 |
 | `UI-SPECTATOR-VIDEO-24` | The native Twitch controls stay available and are neither hidden nor rebuilt: play / pause, mute / volume, quality / settings, fullscreen and the required Twitch branding. | Twitch terms |
-| `UI-SPECTATOR-VIDEO-25` | No Volley Foresight control, card, score bar, trajectory or AR graphic is placed over the Twitch iframe; every Volley Foresight element is beside, above or below the player. | Product decision (V1) |
+| `UI-SPECTATOR-VIDEO-25` | No Volley Horizon control, card, score bar, trajectory or AR graphic is placed over the Twitch iframe; every Volley Horizon element is beside, above or below the player. | Product decision (V1) |
 | `UI-SPECTATOR-VIDEO-26` | The player events (channel online or offline, playback started or blocked, load error) are read through the Twitch embed script, loaded only for a video-enabled match after the spectator's choice (`-89`); they drive the presentation state (section 4.10). | Product decision; exception to SYS-SEC-03 |
 
 ### 4.6 Spectator modes
@@ -158,7 +158,7 @@ All French texts in this spec are proposed wording, in the default language (SYS
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-SPECTATOR-VIDEO-52` | The synchronization is a best-effort manual presentation offset: Volley Foresight does not control the Twitch latency, and the interface never claims a frame-accurate synchronization. | Product decision (V1) |
+| `UI-SPECTATOR-VIDEO-52` | The synchronization is a best-effort manual presentation offset: Volley Horizon does not control the Twitch latency, and the interface never claims a frame-accurate synchronization. | Product decision (V1) |
 | `UI-SPECTATOR-VIDEO-53` | The synchronization uses the event time `occurredAt` of the canonical event, or `recordedAt` when `occurredAt` is absent, and no other timing field is added to the events; the order of events stays the `sequenceNumber`, timestamps being used only for the display time. | SYS-SYNC §S4.4; SYS-JSON-04, -11 |
 | `UI-SPECTATOR-VIDEO-54` | « Régler la synchronisation vidéo » shows « SYNCHRONISATION VIDÉO », « Attendez que le point choisi apparaisse dans la vidéo. Quand vous VOYEZ le point, appuyez sur POINT MAINTENANT. », the reference point chosen among the recent events (for example « 18–16 • n° 12 Martin • Attaque (point) ») and the button « POINT MAINTENANT ». | Product decision |
 | `UI-SPECTATOR-VIDEO-55` | « POINT MAINTENANT » computes `synchronizationOffsetMs = pressedAt − referenceEvent.occurredAt` and stores it with `synchronizationMode: "MANUAL_OFFSET"`, `calibratedAt`, `calibratedByUserId` and the `referenceEventId`; the standard workflow shows only « ✓ Synchronisation vidéo calibrée » and never milliseconds. | Product decision |
@@ -214,7 +214,7 @@ All French texts in this spec are proposed wording, in the default language (SYS
 |---|---|---|
 | `UI-SPECTATOR-VIDEO-86` | Before the video is enabled, the administrator sees « La vidéo sera diffusée et distribuée par Twitch. Les conditions d’utilisation, la politique de confidentialité et les règles de contenu de Twitch s’appliquent. ». | Product decision |
 | `UI-SPECTATOR-VIDEO-87` | The administrator must confirm « Je confirme que l’organisation dispose de l’autorisation nécessaire pour filmer et diffuser ce match. »; without it the configuration is not saved (the server refuses it); the confirmation is stored with the match ID, the confirming user ID, the confirmation timestamp and the version of the consent text. | Product decision |
-| `UI-SPECTATOR-VIDEO-88` | Volley Foresight does not assume the permission to record or broadcast participants, and stores no Twitch account credential, stream key or chat. | Product decision; SYS-SYNC §S15 |
+| `UI-SPECTATOR-VIDEO-88` | Volley Horizon does not assume the permission to record or broadcast participants, and stores no Twitch account credential, stream key or chat. | Product decision; SYS-SYNC §S15 |
 | `UI-SPECTATOR-VIDEO-89` | Before the first request to Twitch, the spectator sees « La vidéo est fournie par Twitch. En l’affichant, votre appareil communique avec Twitch. » and chooses « AFFICHER LA VIDÉO »; nothing is requested from Twitch before, and the choice is remembered on the device (`volleySpectator.video.consent`). | SYS-SEC-03, SYS-DATA-01 (added in this spec; to confirm) |
 
 ### 4.14 Accessibility
@@ -222,7 +222,7 @@ All French texts in this spec are proposed wording, in the default language (SYS
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-SPECTATOR-VIDEO-90` | The video area is a section labelled « Vidéo du match en direct », and the iframe has a descriptive title such as « Vidéo Twitch en direct : Lyon contre Paris » (team names escaped). | WCAG 2.2 2.4.6, 4.1.2; SYS-SEC-01 |
-| `UI-SPECTATOR-VIDEO-91` | Every Volley Foresight video control is keyboard accessible with a visible focus. | WCAG 2.2 2.1.1, 2.4.7 |
+| `UI-SPECTATOR-VIDEO-91` | Every Volley Horizon video control is keyboard accessible with a visible focus. | WCAG 2.2 2.1.1, 2.4.7 |
 | `UI-SPECTATOR-VIDEO-92` | The score and event information exists outside the video. | WCAG 2.2 1.2 |
 | `UI-SPECTATOR-VIDEO-93` | A team is never identified by colour alone, and the momentum keeps its text alternative in the video layouts. | SYS-DESIGN-08; UI-SPECTATOR-SCORE-03 |
 | `UI-SPECTATOR-VIDEO-94` | Reduced motion is respected by the layout changes and the presentation of events. | SYS-DESIGN-06 |
@@ -238,7 +238,7 @@ All French texts in this spec are proposed wording, in the default language (SYS
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-SPECTATOR-VIDEO-96` | The application records these events: `twitch_video_configured`, `twitch_video_disabled`, `twitch_player_created`, `twitch_player_load_failed`, `twitch_stream_offline`, `twitch_playback_started`, `twitch_playback_blocked`, `video_sync_started`, `video_sync_completed`, `video_sync_adjusted`, `video_sync_reset`, `spectator_switched_to_data_only`, `spectator_panel_opened`, `spectator_panel_closed`, `spectator_combined_view_opened`, `companion_share_opened`, `companion_qr_scanned`, `companion_view_started`. | Product decision |
-| `UI-SPECTATOR-VIDEO-97` | Each event carries only `matchId`, `provider`, `deviceCategory`, `browserFamily`, `viewportWidth` and `videoPresentationState`; it is sent to the Volley Foresight server only, never to a third party, is best effort (a failure is silent and never blocks the view) and is not sent offline; no Twitch credential, Twitch chat content, viewer identity, cookie or persistent viewer identifier is recorded. | Product decision; SYS-SEC-03; SYS-SYNC §S15 |
+| `UI-SPECTATOR-VIDEO-97` | Each event carries only `matchId`, `provider`, `deviceCategory`, `browserFamily`, `viewportWidth` and `videoPresentationState`; it is sent to the Volley Horizon server only, never to a third party, is best effort (a failure is silent and never blocks the view) and is not sent offline; no Twitch credential, Twitch chat content, viewer identity, cookie or persistent viewer identifier is recorded. | Product decision; SYS-SEC-03; SYS-SYNC §S15 |
 
 ## 5. States, errors and edge cases
 
@@ -445,7 +445,7 @@ These phases follow SYS-SHARE: the video needs its accounts, share links and rea
 The Twitch integration is an optional presentation capability, never part of the match-data dependency chain.
 
 ```text
-Volley Foresight match events                  Optional Twitch video
+Volley Horizon match events                  Optional Twitch video
    ├── Score                                └── Video-Enhanced Spectator layout
    ├── Timeline
    ├── Score Graph
@@ -453,9 +453,9 @@ Volley Foresight match events                  Optional Twitch video
    └── Reports
 ```
 
-If Twitch disappears, stops, fails or is disabled, every Volley Foresight data feature continues to work (`-03`, `-06`).
+If Twitch disappears, stops, fails or is disabled, every Volley Horizon data feature continues to work (`-03`, `-06`).
 Video enhances Spectator View; video never controls Spectator View. One match may be experienced across several
-screens; each screen stays independently useful and synchronized through the same Volley Foresight event model (`-50`).
+screens; each screen stays independently useful and synchronized through the same Volley Horizon event model (`-50`).
 
 ## 8. Accessibility and language
 

@@ -177,6 +177,6 @@ test('HTML: self-contained, no network, escaped texts, player page without the o
   assert.doesNotMatch(page, /id="player-11"/);
   assert.doesNotMatch(page, /Tristan|&lt;img/);
   assert.ok(page.indexOf(m.generation.logHash) > -1);
-  assert.equal(H.fileName(m, null, 'html'), 'VolleyForesight_Report_2026-11-15_Ascriptb_vs_Frejus.html');
-  assert.equal(H.fileName(m, m.players[0], 'html'), 'VolleyForesight_Player_2026-11-15_4_Mathys.html');
+  assert.equal(H.fileName(m, null, 'html'), 'VolleyHorizon_Report_2026-11-15_Ascriptb_vs_Frejus.html');
+  assert.equal(H.fileName(m, m.players[0], 'html'), 'VolleyHorizon_Player_2026-11-15_4_Mathys.html');
 });

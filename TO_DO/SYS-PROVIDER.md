@@ -5,7 +5,7 @@
 | Spec ID | `SYS-PROVIDER` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft, outside the first release (MVP) |
 | Version | 0.1 |
-| Applies to | Target, after Volley Foresight v1.28.0 |
+| Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | None yet. |
 | Related specs | SYS-SYNC (canonical model, synchronization: the contract every provider converges on), SYS-SERVER (event store, API), SYS-SEC (untrusted input), SYS-JSON (portable document), DOM-STATS |
@@ -14,7 +14,7 @@ This specification was extracted without change from SYS-SYNC 1.4.4 (`SYS-CONSOL
 
 ## 1. Purpose
 
-Two ways to obtain a match that was not captured with the Volley Foresight tablet: a DVW file exported by DataVolley or
+Two ways to obtain a match that was not captured with the Volley Horizon tablet: a DVW file exported by DataVolley or
 Hudl VolleyMetrics (historical import, §S5.3) and a live feed from such a provider (§S5.4). Both are converted to the canonical events of SYS-SYNC
 before any view or statistic reads them. None of this is needed for manual capture, sharing or the Supabase
 milestone: it is kept as a separate, later work package.
@@ -70,7 +70,7 @@ Untrusted DVW file
   → structural parsing
   → DVW intermediate model
   → validation and reconstruction
-  → Volley Foresight normalization
+  → Volley Horizon normalization
   → canonical entities and events
   → projections/statistics
 ```
@@ -86,7 +86,7 @@ Recognized minimum sections are `[3DATAVOLLEYSCOUT]`, `[3MATCH]`, `[3TEAMS]`, `[
 | `DvwFileSniffer` | Detect signature, version, size, encoding, and line endings |
 | `DvwDecoder` | Convert bytes to Unicode without changing archived source |
 | `DvwSectionReader` | Split sections and retain line numbers |
-| `DvwParser` | Build the intermediate model without Volley Foresight logic |
+| `DvwParser` | Build the intermediate model without Volley Horizon logic |
 | `DvwProfileRegistry` | Select rules by version/generator/provenance |
 | `DvwScoutCodeDecoder` | Decode team, player, skill, evaluation, combinations, zones |
 | `DvwRallyReconstructor` | Group actions, scores, and points into rallies |
@@ -110,7 +110,7 @@ flowchart LR
     I --> R[Rally and lineup reconstruction]
     R --> V[Structural and business validation]
     V --> X[Preview + quality report]
-    X -->|Commit| M[Volley Foresight mapping]
+    X -->|Commit| M[Volley Horizon mapping]
     M --> T[Import transaction]
     T --> E[Canonical Event Store]
     T --> A[Provenance manifest]
@@ -186,21 +186,21 @@ Acceptance requires successful supported DataVolley and Hudl imports; no direct 
 
 ##### S5.4.1 Purpose and integration boundary
 
-Volley Foresight must feed Coach View and Spectator View from a live feed provided by DataVolley, Hudl VolleyMetrics, or another compatible provider. The Volley Foresight server retains responsibility for the canonical model, global order, projections, statistics, and view delivery.
+Volley Horizon must feed Coach View and Spectator View from a live feed provided by DataVolley, Hudl VolleyMetrics, or another compatible provider. The Volley Horizon server retains responsibility for the canonical model, global order, projections, statistics, and view delivery.
 
 ```text
 Provider live feed
   → provider connector
   → durable raw inbox
   → conversion/normalization
-  → Volley Foresight commands
+  → Volley Horizon commands
   → Match Event Engine
   → canonical Event Store
   → projections/statistics
   → Coach View / Spectator View
 ```
 
-The available provider contract must be commercially and technically confirmed. Volley Foresight MUST NOT assume an undocumented Hudl or DataVolley API and MUST NOT use screen scraping. DVW remains external interoperability data; even a match-time rolling DVW is diffed and converted before consumers see it.
+The available provider contract must be commercially and technically confirmed. Volley Horizon MUST NOT assume an undocumented Hudl or DataVolley API and MUST NOT use screen scraping. DVW remains external interoperability data; even a match-time rolling DVW is diffed and converted before consumers see it.
 
 ##### S5.4.2 Supported transports and authority
 
@@ -216,10 +216,10 @@ The available provider contract must be commercially and technically confirmed. 
 A connector advertises stable IDs, ordering, corrections, complete snapshots, frequency, lineups, coordinates, heartbeat, authentication, and available data granularity.
 
 ```text
-VOLLEYLIVE_CAPTURE        Volley Foresight is authoritative for capture
+VOLLEYLIVE_CAPTURE        Volley Horizon is authoritative for capture
 EXTERNAL_PROVIDER_LIVE    provider is authoritative for score and actions
-HYBRID_ANNOTATION         provider is authoritative; Volley Foresight adds non-structural notes/tags
-MANUAL_TAKEOVER           explicit switch to Volley Foresight manual capture
+HYBRID_ANNOTATION         provider is authoritative; Volley Horizon adds non-structural notes/tags
+MANUAL_TAKEOVER           explicit switch to Volley Horizon manual capture
 ```
 
 Under `EXTERNAL_PROVIDER_LIVE`, manual score/action/rotation/substitution input is disabled by default and rejected with `PROVIDER_FEED_OWNS_MATCH`; private notes remain allowed. `MANUAL_TAKEOVER` freezes the last provider checkpoint, quarantines or observes incoming provider data, and resumes capture from the last validated projection. A later provider reconnect never silently merges competing score histories.
@@ -362,7 +362,7 @@ Worker sequence:
 5. parse to a provider intermediate model;
 6. normalize teams, players, actions, and evaluations;
 7. validate score, set, rally, rotation, and lineup;
-8. build a Volley Foresight command;
+8. build a Volley Horizon command;
 9. execute through `Match Event Engine`;
 10. atomically commit canonical events and checkpoint, or protect them with a replayable transactional outbox;
 11. publish projections and lag metrics.
@@ -449,7 +449,7 @@ Provider admission, raw storage, conversion, and canonical commit are separated.
 
 ### S12.7 Provider → server → views (moved from SYS-SYNC)
 
-Provider synchronization is distinct from client outbox synchronization. Provider/Edge Relay writes to `ProviderInbox`; conversion commits through the Match Event Engine; views then use standard Volley Foresight snapshot + delta. Provider checkpoint and view checkpoint are independent and linked in traces to measure lag and explain displayed data.
+Provider synchronization is distinct from client outbox synchronization. Provider/Edge Relay writes to `ProviderInbox`; conversion commits through the Match Event Engine; views then use standard Volley Horizon snapshot + delta. Provider checkpoint and view checkpoint are independent and linked in traces to measure lag and explain displayed data.
 
 
 ### S13.1 Provider and import endpoints (moved from SYS-SYNC)
@@ -507,4 +507,4 @@ These references describe the interoperability ecosystem; they do not replace th
 - OpenVolley `datavolley`, public `example_data.dvw` — sections, `FILEFORMAT: 2.0`, teams, sets, rosters, and scout codes: <https://github.com/openvolley/datavolley/blob/master/inst/extdata/example_data.dvw>
 - OpenVolley `datavolley` — open-source reader/analysis implementation: <https://github.com/openvolley/datavolley>
 
-Volley Foresight MUST validate against legally obtained files and MUST NOT assume all generator variants use identical columns or evaluation conventions.
+Volley Horizon MUST validate against legally obtained files and MUST NOT assume all generator variants use identical columns or evaluation conventions.

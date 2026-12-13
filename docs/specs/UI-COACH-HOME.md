@@ -5,7 +5,7 @@
 | Spec ID | `UI-COACH-HOME` |
 | Status | Current |
 | Version | 1.14 |
-| Applies to | Volley Foresight v1.28.0 |
+| Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-10 |
 | Source of truth | `js/coach-home.js` (`renderHome`, card builders), `css/coach-home.css`, `coach.js` (default view, `[data-home-open]`, scroll position), `index.html` (« ⌂ » tab) |
 | Related specs | UI-COACH (shell, tabs), UI-COACH-LIVE, UI-COACH-ROTATIONS, UI-COACH-ROSTER (« Équipe », TO_DO), UI-COACH-OPP, UI-COACH-SET-SUMMARY, UI-COACH-INSIGHTS (« Alertes » card), SYS-DESIGN |
@@ -38,7 +38,7 @@ Concept mockup (illustrative data): [home screen](../img/coach/home_mockup.png).
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-HOME-01` | The Coach View opens on the home screen; the first tab « ⌂ » (label « Accueil » for screen readers) returns to it. On the home screen itself, « ⌂ » leaves the Coach View for the screen it was opened from (the match library, `coach.js` `closeCoach`). | Product decision |
-| `UI-COACH-HOME-02` | The page has no brand header (no « ← ACCUEIL », « VOLLEY FORESIGHT » or live indicator): the tab bar comes first, then the title « Accueil. » like the other pages. No score information and no configuration or profile control (`-18`). | Product (2026-12-08) |
+| `UI-COACH-HOME-02` | The page has no brand header (no « ← ACCUEIL », « VOLLEY HORIZON » or live indicator): the tab bar comes first, then the title « Accueil. » like the other pages. No score information and no configuration or profile control (`-18`). | Product (2026-12-08) |
 | `UI-COACH-HOME-03` | Cards in the order of the tabs, only for pages that exist: « Vue coach », LIVE COURT, « Rotations », « Équipe », « Classement » (UI-COACH-RANKING), « Rallye Matrix » (UI-COACH-MATRIX), « Synthèse » (a set in progress on the live match or a completed set), then « Alertes » (UI-COACH-INSIGHTS-20) last. | Fixed order; REQ4 |
 | `UI-COACH-HOME-04` | Grid of 4 columns above 1000 px (iPad landscape), 2 columns down to 560 px (iPad portrait), 1 below; constant spacing; no horizontal scroll; in iPad landscape all the cards are visible without scroll. Card positions never change with values or alerts. | SYS-DESIGN-05; muscle memory; REQ3 |
 | `UI-COACH-HOME-05` | One tap on a card opens its page (« Rotations » → rotations, « Synthèse » with « Retour » back to the home screen); the « ⌂ » tab brings back the home screen at its previous scroll position. | Product |
