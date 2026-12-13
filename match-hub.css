@@ -2173,7 +2173,7 @@ html:not([data-theme]) #matchLibraryScreen .library-brand-ball {
 .library-action-bar .library-share {
   width: 100%;
   margin-top: 10px;
-  min-height: 44px;
+  min-height: 48px;
   border: 1.5px solid #35d07f;
   border-radius: 12px;
   background: transparent;
