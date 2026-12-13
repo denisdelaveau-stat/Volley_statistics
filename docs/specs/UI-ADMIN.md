@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-ADMIN` |
 | Status | Draft |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | Volley Horizon v1.28.0 and later (branch `sys-deployment`) |
 | Last review | 2026-12-13 |
 | Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`); server: `supabase/migrations/008_players.sql` (functions `admin_*`) |
@@ -43,6 +43,7 @@ bulk preparation; the capture of a match stays in the application.
 | `UI-ADMIN-06` | **Board of the teams.** One column per team lists its players by number; a column « Joueurs du club » lists every player, with a search. Teams are created, renamed and deleted (confirmation; the players stay in the club). | Product decision |
 | `UI-ADMIN-07` | **Drag and drop.** Dropping a player on a team adds him with the position he already has elsewhere (« R4 » for a new player) and the smallest free number from 1 to 99; a player already in the team or a full team shows a message; the sheet then lets the administrator correct the values. | Product decision |
 | `UI-ADMIN-08` | **Server rules.** The rules are enforced by the server, never by the page alone: a number is unique in a team, a team name is unique in a club, a player belongs to one club, and only an administrator of the club (or the platform administrator) can read or write. A refusal shows a clear message (« Ce numéro est déjà pris dans cette équipe. », « Une équipe du club porte déjà ce nom. », « Élément introuvable ou accès refusé. ») and the page reloads the server state. | SYS-SEC, SYS-DATABASE 12 |
+| `UI-ADMIN-10` | **Link from the Settings.** For the role ADMIN, the Settings show a card « Administration » with the button « ADMINISTRATION WEB » (`data-setting-admin`), a link to `admin.html`; the card is absent for the other roles. The role is a display choice only (`SYS-SHARE-30`): the page itself decides, by the server, what the account may administer. | Product decision |
 | `UI-ADMIN-09` | **Feedback.** Every successful change shows a short confirmation; every refusal a message in red; the page keeps no copy of the data other than the last answer of the server. | Product decision |
 
 ## 5. States, errors and edge cases
@@ -53,8 +54,8 @@ bulk preparation; the capture of a match stays in the application.
 - A full team (99 numbers used) refuses a new member; a player already in a team cannot be added twice.
 - Nothing is written offline: the page needs the network for every change.
 - Out of the first version: clubs, members and invitations, matches, shared links (entries of the menu « bientôt »),
-  application of the migration 008 and run of the pgTAP test on the real database (by the owner), link from the Settings
-  for the role ADMIN, the rule for minors, the English interface.
+  application of the migration 008 and run of the pgTAP test on the real database (by the owner), the rule for minors, the
+  English interface.
 
 ## 6. Data
 
@@ -82,9 +83,13 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | `UI-ADMIN-04`, `-05` | `tests/admin/test_admin.py::test_players_list_search_and_drawer_change_position_and_number` |
 | `UI-ADMIN-06`, `-07` | `tests/admin/test_admin.py::test_teams_board_drag_a_player_into_a_team_takes_the_first_free_number`; `tests/unit/admin-model.test.js` |
 | `UI-ADMIN-08` | `supabase/tests/database/008_players.test.sql` (pgTAP, run by the owner); `tests/admin/test_admin.py` (message of the refused number) |
+| `UI-ADMIN-10` | `tests/home/test_admin_link.py::test_admin_link_is_offered_to_the_role_admin_only` |
+| `UI-ADMIN-02`, `-03` (real server) | `tests/test_sys/test_admin_web.py::test_16_login_form_wrong_password_and_account_without_club`, `::test_16_login_and_the_club_of_the_admin`, `::test_16_rights_of_the_other_accounts` (TEST_SYS: another club never seen, the platform administrator sees every club; needs `SUPABASE_DB_URL`) |
+| `UI-ADMIN-04` to `-07` (real server) | `tests/test_sys/test_admin_web.py::test_16_players_teams_memberships`, `::test_16_19_narrow_window_keeps_the_list_usable` (TEST_SYS, same condition) |
 
 ## 10. History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-13 | First version: players, teams and memberships with drag and drop; the rules are on the server. |
+| 1.1 | 2026-12-13 | The link from the Settings for the role ADMIN is built (`-10`); TEST_SYS checks the page on the real server. |

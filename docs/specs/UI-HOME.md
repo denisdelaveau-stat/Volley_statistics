@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.14 |
+| Version | 1.15 |
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-13 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
@@ -101,7 +101,7 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | `UI-HOME-10`, `-11` | `tests/shared/test_i18n.py::test_french_by_default_and_english_from_settings`; `tests/capture/test_runtime_input.py::test_settings_screen_does_not_offer_runtime_mode` |
 | `UI-HOME-12` | `tests/home/test_themes.py::test_theme_is_chosen_in_settings_stored_and_applied_on_load`, `::test_unknown_stored_theme_falls_back_to_night`, `::test_intense_theme_and_migration_of_ciment`; `tests/unit/themes.test.js` |
 | `UI-HOME-13` | `tests/capture/test_runtime_input.py::test_gamepad_setup_is_opened_from_settings_not_from_capture` |
-| `UI-HOME-21` | `tests/home/test_splash.py::test_splash_plays_once_per_session_and_leaves_the_home_usable` |
+| `UI-HOME-21` | `tests/home/test_splash.py::test_splash_plays_once_per_session_and_leaves_the_home_usable`; `tests/test_sys/test_launch_layout.py::test_14_1_to_14_3_the_animation_starts_dark_dawns_shows_the_slogan_without_artefact` (Chromium and WebKit: dark start, no white, dawn, slogan, no pink line), `::test_14_4_and_14_10_a_tap_or_a_click_skips_to_the_home`, `::test_14_6_english_slogan`, `::test_14_7_reduced_motion_goes_straight_home`, `::test_14_9_ipad_portrait_and_landscape_fill_the_screen` |
 | `UI-HOME-14` | `tests/capture/test_runtime_input.py::test_settings_recommends_an_orientation_for_the_detected_device`; `tests/unit/orientation-advice.test.js` |
 | `UI-HOME-15` | `tests/capture/test_voice_capture.py::test_settings_recognition_test_asks_each_word_and_moves_on_when_right` |
 | `UI-HOME-17`, `-18` | `tests/home/test_role.py::test_default_role_is_coach_and_settings_stay_for_everyone`, `::test_each_role_shows_its_own_card_and_admin_shows_them_all`, `::test_watch_matches_opens_the_library_with_the_spectator_view_only_and_goes_back_home`; `tests/unit/role.test.js` « the four roles, COACH by default, applied on the document »; `tests/unit/role.test.js` « a role is stored and applied; an unknown role is refused and an unknown stored value falls back to COACH » |
@@ -127,3 +127,4 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.12 | 2026-12-12 | Reference to the dot and banner of the capture screen (`-20`, `UI-CAPTURE-24`). |
 | 1.13 | 2026-12-12 | Home artwork replaced by the coach scene (one 2:3 file, full page in portrait); product renamed « Volley Horizon » (`-01`). |
 | 1.14 | 2026-12-13 | Launch animation: night sky, ball, dawn, slogan « Voir plus loin », then the home (`-21`). |
+| 1.15 | 2026-12-13 | The launch animation is checked in Chromium and WebKit by TEST_SYS (`-21`): dark start without white, dawn, slogan, no pink line, tap, reduced motion, iPad orientations. |

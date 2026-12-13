@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-LIBRARY` |
 | Status | Current |
-| Version | 1.14 |
+| Version | 1.15 |
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-11 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchLibrary`), `match-hub.css`, `index.html` (`#matchLibraryScreen`, `#matchInfoDialog`, `#matchHubDuplicate`) |
@@ -93,7 +93,7 @@ dialogs `#matchInfoDialog`, `#matchHubDuplicate` (`#matchHubOpenExisting`, `#mat
 
 ## 8. Accessibility and language
 
-Listbox semantics and keyboard navigation; touch targets at least 44 px; the action bar respects the safe areas.
+Listbox semantics and keyboard navigation; touch targets at least 44 px, and at least 48 px for the buttons of the action bar, « 🔗 PARTAGER CE MATCH » included; the action bar respects the safe areas.
 Texts: `library.*` keys.
 
 ## 9. Acceptance and traceability
@@ -112,8 +112,8 @@ Texts: `library.*` keys.
 | `UI-LIBRARY-17` | Manual: on the iPad, in Nuit, Carbone, Clair and Intense, check the accent of the library and the court icon |
 | `UI-LIBRARY-15` | Manual review: `match-hub.js` `emit()` dispatches a `CustomEvent` only |
 | `UI-LIBRARY-20` | `tests/library/test_server_matches.py::test_server_matches_appear_in_the_one_list_with_a_cloud_mark`, `::test_signed_out_there_is_no_server_list_and_no_refresh_button`, `::test_opening_a_server_match_downloads_a_copy_kept_on_the_device`, `::test_a_match_already_on_the_device_is_not_listed_twice`, `::test_refresh_offline_keeps_the_last_list_and_says_so`; `tests/unit/sync-document.test.js` |
-| `UI-LIBRARY-21` | `tests/library/test_share_links.py` (button, list of working links, creation shown once, revocation with confirmation, phone) |
-| `UI-LIBRARY-23` | `tests/library/test_share_links.py::test_the_supporters_sheet_has_followable_switches_counts_and_a_subscription_link`, `::test_the_supporters_button_is_hidden_when_signed_out` |
+| `UI-LIBRARY-21` | `tests/library/test_share_links.py` (button, list of working links, creation shown once, revocation with confirmation, phone); `tests/home/test_navigation_visual.py::test_match_library_rows_and_fixed_actions_fit_phone_and_tablet` (the four buttons of the bar are at least 48 px); `tests/test_sys/test_share.py::test_4_the_coach_shares_a_server_match_and_sees_the_active_link` (TEST_SYS, real server) |
+| `UI-LIBRARY-23` | `tests/library/test_share_links.py::test_the_supporters_sheet_has_followable_switches_counts_and_a_subscription_link`, `::test_the_supporters_button_is_hidden_when_signed_out`; `tests/test_sys/test_devices.py::test_8_the_coach_supporters_sheet_lists_the_team_and_makes_it_followable` (TEST_SYS, real server) |
 | `UI-LIBRARY-24` | `tests/library/test_supporter.py` (landing, configuration from the link, revoked link, subscription, live list, no section without subscription, leaving, notification switch), `tests/unit/sw-push.test.js` |
 | `UI-LIBRARY-25` | Visual check (6 matches, 2 live, phone 390 px); no automated test yet. |
 | `UI-LIBRARY-22` | `tests/library/test_share_links.py::test_the_club_link_button_creates_a_link_with_no_expiry_and_a_club_fragment`, `::test_the_club_link_sheet_lists_and_revokes_club_links`, `::test_the_club_link_button_is_hidden_when_signed_out` |
@@ -137,3 +137,4 @@ Texts: `library.*` keys.
 | 1.13 | 2026-12-12 | Notification switch in « Mes équipes » (`-24`). |
 | 1.12 | 2026-12-12 | Supporters: club sheet (`-23`), supporter landing, « Mes équipes » and live section (`-24`). |
 | 1.14 | 2026-12-12 | List layout: the server tools no longer push the list down (`-25`); wordmark « Volley Horizon ». |
+| 1.15 | 2026-12-13 | The share button of the action bar is a 48 px touch target like the three others (it was 44 px); TEST_SYS traces `-21`, `-22`, `-23` on the real server. |
