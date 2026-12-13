@@ -71,7 +71,6 @@ function frame(ms){
     ctx.globalAlpha=a;ctx.fillStyle=s.w?'#ffe9c0':'#cfe3ff';
     const x=((s.x+dx)%W+W)%W;
     ctx.beginPath();ctx.arc(x,s.y,s.r,0,6.283);ctx.fill();
-    if(s.r>1.1){ctx.globalAlpha=a*.35;ctx.fillRect(x-s.r*3,s.y-.4,s.r*6,.8);ctx.fillRect(x-.4,s.y-s.r*3,.8,s.r*6)}
   }
   ctx.globalAlpha=1;
   // ball: emerges in penumbra
