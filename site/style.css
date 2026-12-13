@@ -919,6 +919,9 @@ h2 em {
 .bento .s4 {
   grid-column: span 4;
 }
+.bento .s6 {
+  grid-column: span 6;
+}
 .bento .ico {
   font-size: 34px;
 }
@@ -1013,7 +1016,8 @@ h2 em {
   }
   .bento .s2,
   .bento .s3,
-  .bento .s4 {
+  .bento .s4,
+  .bento .s6 {
     grid-column: span 2;
   }
   .pain {
