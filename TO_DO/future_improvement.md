@@ -1,7 +1,7 @@
 # Améliorations futures
 
-Sujets reportés à plus tard, par décision du 10/12/2026. Les bugs et incohérences à corriger sont dans
-[to_be_fixed.md](to_be_fixed.md).
+Sujets reportés à plus tard, par décision du 10/12/2026. La liste des corrections de la Vue coach du 10/12/2026
+(`to_be_fixed.md`) est terminée et retirée le 13/12/2026 ; son seul point ouvert est repris en 4.
 
 ## 1. Plusieurs matchs et saison
 
@@ -37,3 +37,8 @@ donne pas.
 - [ ] **Réception sur 3 niveaux** — Faire saisir directement : 0 = point perdu, 1 = réception de mauvaise qualité,
   2 = bonne réception. Les indicateurs lisent déjà cette échelle ; en attendant, « Point » compte 2, « Continue » 1 et
   « Erreur » 0.
+
+## 4. Vue coach sur iPad
+
+- [ ] **Boutons trop petits** — Choix de set, de période et de poste hauts de 28 px (44 px recommandés pour le doigt).
+  À vérifier par vous sur l’iPad avant de changer quoi que ce soit (repris de `to_be_fixed.md`, point 13).

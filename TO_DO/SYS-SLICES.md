@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | Working note (not a spec); delete when the slices are done |
-| Date | 2026-12-12 |
+| Date | 2026-12-13 |
 | Concerns | SYS-SYNC §S20 (the delivery plan, which points here), SYS-SHARE, SYS-SERVER, `supabase/` |
 
 ## 1. Principle
@@ -30,7 +30,7 @@ later one. Local mode (SYS-SHARE-31) keeps working unchanged in every slice.
   `buildRallies`, `currentState` and `setSummary` out of `js/coach-core.js` is dropped from slice A. It stays useful for
   a canonical-event migration and is then planned with it.
 
-### A2 Account and push — built 2026-12-11, two-device exit test pending
+### A2 Account and push — built 2026-12-11, exit tested by TEST_SYS 2026-12-13
 
 - Delivered: sign-up and sign-in (individual profile) in a « Compte » card of Settings and a status pill on the home
   (`UI-HOME-19`, `-20`); the capture mode chosen when a match is created, local or synchronized (`UI-WIZARD-09`,
@@ -44,13 +44,14 @@ later one. Local mode (SYS-SHARE-31) keeps working unchanged in every slice.
   set (`js/sync-config.js`, `volleyLive.syncConfig.v1`).
 - Storage: the outbox of the match in progress is in `localStorage` (`volleyLive.outbox.v1`); IndexedDB and the move of
   the other keys (decision 20) are not part of this slice.
-- Not done yet: download of a match as a file from the list of the server; the update of a match open on a second
-  device while it is played (a copy is read when it is opened, a live update is slice A3); the rule for the copies kept on
+- Built since: the Coach View of a server match follows it without reload (`SYS-SHARE-02`, build 390); the time of the
+  last sync in the capture (`SYS-SHARE-16`); a local match file sent to the account once (`SYS-SHARE-13`, build 391).
+- Not done yet: download of a match as a file from the list of the server; the rule for the copies kept on
   a shared device after sign-out is decided and built (sign-out removes them, `SYS-SHARE` O5).
 - Exit (two devices, on `volleylive-test`): a match captured on device 1 appears on device 2; 2 min offline then
   reconnection, no loss, no duplicate; a second account sees none of it; the gate and the pgTAP tests are green.
 
-### A3 Sharing — A3a, A3b and A3c built 2026-12-12, real tests pending
+### A3 Sharing — A3a, A3b and A3c built 2026-12-12, tested by TEST_SYS 2026-12-13
 
 - A3a, built: create, expire (one month) and revoke the link of a match, from the library (`UI-LIBRARY-21`) and from the
   capture screen (`UI-CAPTURE-25`); the person who records can do it (`SYS-SHARE-39`, migration `004`).
@@ -61,7 +62,7 @@ later one. Local mode (SYS-SHARE-31) keeps working unchanged in every slice.
 - A3c, built 2026-12-12: the club link listing the live matches (`SYS-SHARE-38`): creation and revocation in the library
   (`UI-LIBRARY-22`), the list then one match in the Spectator View (`UI-SPECTATOR-11`); the publication filter of the
   public readers (migration `005`: no private note, comment, correction reason or diagnostic, no technical column).
-  Migrations `004` and `005` still have to be applied to `volleylive-test` and tested (pgTAP) by the owner.
+  Migrations `004` and `005` are on `volleylive-test`: TEST_SYS runs the club link and the publication filter there.
 - Exit: a viewer without account follows a live match; a revoked or expired link stops; a link never writes and never
   opens another match (tests; the real test: share a match from the phone, open the link on a computer in a private
   window, cut the network to see the states).
@@ -77,16 +78,16 @@ later one. Local mode (SYS-SHARE-31) keeps working unchanged in every slice.
 
 - **B1 Club creation.** The platform administrator grants the right (`grant_club_creation`); a minimal way to do it (a
   documented procedure first, a screen later); the club section of the application and the active-club switch
-  (`SYS-SHARE-24`, `-36`).
+  (`SYS-SHARE-24`, `-36`). Built: the active-club switch in Settings (`UI-HOME-22`, build 391).
 - **B2 Members and roles.** `set_member` and `remove_member`; members join by an invitation link (`SYS-SHARE-37`, `create_invitation`, `accept_invitation`); the coach and scorer screens limited by role (the role of Settings stays a display preference, `-30`); the
   scorer assigned to a match (open).
 - **B3 Conversion.** An individual profile becomes a club (`SYS-SHARE-35`).
 - Exit: `002_clubs_roles.test.sql` green; each role tried on each action of SYS-SHARE §6.4.
 - Decided: a scorer does not see the Coach View; invitation by link; one link per club shows the live matches (built in A3). Open: a match assigned to one named scorer.
 
-## 3b. Slice D: Supporters (D1 and D2 built 2026-12-12, real tests pending)
+## 3b. Slice D: Supporters (D1 and D2 built 2026-12-12, tested by TEST_SYS; real push on a device pending)
 
-- **D1 Supporter accounts, club subscription and followed teams** (`SYS-SHARE-40`, `-41`) — built, migration `006`, manual plan parts 8 to 11. A subscription link per club
+- **D1 Supporter accounts, club subscription and followed teams** (`SYS-SHARE-40`, `-41`) — built, migration `006`, tested by TEST_SYS (`test_supporters.py`, `test_notifications.py`). A subscription link per club
   (like the club link), a table of subscriptions and of ticked teams, the switch « followable » per team for the club
   admin, a function that lists the live matches of the ticked teams, a screen « Mes équipes » (list of the followable
   teams of the subscribed clubs, ticks) and a library section « Matchs en direct de mes équipes ». Needs A3c first
