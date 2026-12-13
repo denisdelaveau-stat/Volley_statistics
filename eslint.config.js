@@ -68,6 +68,7 @@ module.exports = [
       'js/sync-document.js',
       'js/sync-library.js',
       'js/sync-share-view.js',
+      'js/admin.js',
     ],
     languageOptions: { globals: { module: 'readonly', require: 'readonly' } },
   },

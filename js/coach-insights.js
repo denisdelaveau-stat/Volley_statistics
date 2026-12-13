@@ -250,8 +250,7 @@
           })
           .join('') +
         '</ol>';
-    h +=
-      '<p class="ci-note">' + esc(t('coachInsights.footerNote')) + '</p>' + P.footer();
+    h += '<p class="ci-note">' + esc(t('coachInsights.footerNote')) + '</p>' + P.footer();
     content.innerHTML = h;
   }
 

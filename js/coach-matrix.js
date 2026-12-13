@@ -442,10 +442,7 @@
     var m = model();
     P.matrixLast = m;
     content.innerHTML =
-      P.sharedHeading(esc(t('matrix.title')), '', controls(m), 'rotations-head') +
-      legend() +
-      grid(m) +
-      P.footer();
+      P.sharedHeading(esc(t('matrix.title')), '', controls(m), 'rotations-head') + legend() + grid(m) + P.footer();
   }
 
   P.renderMatrix = renderMatrix;

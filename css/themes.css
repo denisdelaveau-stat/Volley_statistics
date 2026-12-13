@@ -1098,7 +1098,9 @@ html:is([data-theme], :not([data-theme])) #homeScreen {
   #homeScreen .home-brand {
     margin-top: 0 !important;
     text-align: center !important;
-    text-shadow: 0 2px 14px rgba(2, 12, 34, 0.95), 0 0 30px rgba(2, 12, 34, 0.8);
+    text-shadow:
+      0 2px 14px rgba(2, 12, 34, 0.95),
+      0 0 30px rgba(2, 12, 34, 0.8);
   }
 }
 /* Landscape (iPad): the whole picture on the left at full height, the brand and the cards on the right. */

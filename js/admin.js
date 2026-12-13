@@ -34,7 +34,8 @@
     return null;
   }
   function membership(player, teamId) {
-    for (var i = 0; i < player.memberships.length; i++) if (player.memberships[i].team_id === teamId) return player.memberships[i];
+    for (var i = 0; i < player.memberships.length; i++)
+      if (player.memberships[i].team_id === teamId) return player.memberships[i];
     return null;
   }
   // Smallest number from 1 to 99 not used in the team (null when the team is full).
@@ -111,7 +112,15 @@
 
   // ------------------------------------------------------------------------------------------ page
   var doc = root.document;
-  var state = { clubs: [], clubId: null, data: null, page: 'players', filter: { q: '', teamId: '', position: '' }, drawer: null, dragId: null };
+  var state = {
+    clubs: [],
+    clubId: null,
+    data: null,
+    page: 'players',
+    filter: { q: '', teamId: '', position: '' },
+    drawer: null,
+    dragId: null,
+  };
   var $app = doc.getElementById('adminApp');
 
   function esc(s) {
@@ -153,24 +162,49 @@
 
   function pill(posKey, number) {
     var p = position(posKey);
-    return '<span class="ad-pill p-' + p.code + '" title="' + esc(p.label) + '">' + p.code + (number == null ? '' : ' · #' + number) + '</span>';
+    return (
+      '<span class="ad-pill p-' +
+      p.code +
+      '" title="' +
+      esc(p.label) +
+      '">' +
+      p.code +
+      (number == null ? '' : ' · #' + number) +
+      '</span>'
+    );
   }
 
   // ------------------------------------------------------------------------------------------ rendering
   function renderShell(inner) {
     var clubs = state.clubs
       .map(function (c) {
-        return '<option value="' + esc(c.id) + '"' + (c.id === state.clubId ? ' selected' : '') + '>' + esc(c.name) + '</option>';
+        return (
+          '<option value="' +
+          esc(c.id) +
+          '"' +
+          (c.id === state.clubId ? ' selected' : '') +
+          '>' +
+          esc(c.name) +
+          '</option>'
+        );
       })
       .join('');
     $app.innerHTML =
       '<aside class="ad-side"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div><small class="ad-mut">Administration</small>' +
-      '<nav><a class="ad-soon">Clubs</a><a data-page="teams" class="' + (state.page === 'teams' ? 'on' : '') + '">Équipes</a>' +
-      '<a data-page="players" class="' + (state.page === 'players' ? 'on' : '') + '">Joueurs</a>' +
+      '<nav><a class="ad-soon">Clubs</a><a data-page="teams" class="' +
+      (state.page === 'teams' ? 'on' : '') +
+      '">Équipes</a>' +
+      '<a data-page="players" class="' +
+      (state.page === 'players' ? 'on' : '') +
+      '">Joueurs</a>' +
       '<a class="ad-soon">Membres &amp; invitations</a><a class="ad-soon">Matchs</a><a class="ad-soon">Liens partagés</a></nav>' +
-      '<div class="ad-me"><select id="adClub" class="ad-in" aria-label="Club">' + clubs + '</select>' +
+      '<div class="ad-me"><select id="adClub" class="ad-in" aria-label="Club">' +
+      clubs +
+      '</select>' +
       '<button class="ad-btn ghost sm" id="adOut">Se déconnecter</button><a class="ad-mut" href="index.html">← Retour à l’appli</a></div></aside>' +
-      '<main>' + inner + '</main>';
+      '<main>' +
+      inner +
+      '</main>';
     doc.getElementById('adClub').onchange = function (e) {
       state.clubId = e.target.value;
       state.filter = { q: '', teamId: '', position: '' };
@@ -194,13 +228,29 @@
       '<option value="">Toutes les équipes</option>' +
       d.teams
         .map(function (t) {
-          return '<option value="' + esc(t.id) + '"' + (state.filter.teamId === t.id ? ' selected' : '') + '>' + esc(t.name) + '</option>';
+          return (
+            '<option value="' +
+            esc(t.id) +
+            '"' +
+            (state.filter.teamId === t.id ? ' selected' : '') +
+            '>' +
+            esc(t.name) +
+            '</option>'
+          );
         })
         .join('');
     var posOpts =
       '<option value="">Tous les postes</option>' +
       POSITIONS.map(function (p) {
-        return '<option value="' + p.key + '"' + (state.filter.position === p.key ? ' selected' : '') + '>' + esc(p.label) + '</option>';
+        return (
+          '<option value="' +
+          p.key +
+          '"' +
+          (state.filter.position === p.key ? ' selected' : '') +
+          '>' +
+          esc(p.label) +
+          '</option>'
+        );
       }).join('');
     var body = rows
       .map(function (p) {
@@ -211,19 +261,37 @@
           })
           .join(' ');
         return (
-          '<tr class="row" data-player="' + esc(p.id) + '"><td><span class="ad-av">' + esc(initials(p.name)) + '</span><b>' + esc(p.name) +
-          '</b></td><td>' + (ms || '<span class="ad-mut">sans équipe</span>') + '</td></tr>'
+          '<tr class="row" data-player="' +
+          esc(p.id) +
+          '"><td><span class="ad-av">' +
+          esc(initials(p.name)) +
+          '</span><b>' +
+          esc(p.name) +
+          '</b></td><td>' +
+          (ms || '<span class="ad-mut">sans équipe</span>') +
+          '</td></tr>'
         );
       })
       .join('');
     renderShell(
       '<h1>Joueurs</h1><div class="ad-mut">Un joueur, plusieurs équipes : le poste et le numéro se règlent par équipe.</div>' +
-        '<div class="ad-bar"><input class="ad-in" id="adQ" placeholder="Rechercher un joueur ou une équipe…" value="' + esc(state.filter.q) + '">' +
-        '<select class="ad-in" id="adTeam">' + teamOpts + '</select><select class="ad-in" id="adPos">' + posOpts + '</select>' +
+        '<div class="ad-bar"><input class="ad-in" id="adQ" placeholder="Rechercher un joueur ou une équipe…" value="' +
+        esc(state.filter.q) +
+        '">' +
+        '<select class="ad-in" id="adTeam">' +
+        teamOpts +
+        '</select><select class="ad-in" id="adPos">' +
+        posOpts +
+        '</select>' +
         '<button class="ad-btn" id="adNew">+ Nouveau joueur</button></div>' +
         '<div class="ad-card"><table><thead><tr><th>Joueur</th><th>Équipes · poste · numéro</th></tr></thead><tbody id="adRows">' +
-        (body || '<tr><td colspan="2" class="ad-mut" style="padding:24px">Aucun joueur.</td></tr>') + '</tbody></table></div>' +
-        '<p class="ad-mut">' + rows.length + ' joueur' + (rows.length > 1 ? 's' : '') + ' · cliquez sur une ligne pour modifier.</p>'
+        (body || '<tr><td colspan="2" class="ad-mut" style="padding:24px">Aucun joueur.</td></tr>') +
+        '</tbody></table></div>' +
+        '<p class="ad-mut">' +
+        rows.length +
+        ' joueur' +
+        (rows.length > 1 ? 's' : '') +
+        ' · cliquez sur une ligne pour modifier.</p>'
     );
     doc.getElementById('adQ').oninput = function (e) {
       state.filter.q = e.target.value;
@@ -252,10 +320,30 @@
   function chip(p, teamId) {
     var m = teamId ? membership(p, teamId) : null;
     return (
-      '<div class="ad-chip" draggable="true" data-player="' + esc(p.id) + '">' +
-      '<span class="ad-num">' + (m ? m.number : esc(initials(p.name))) + '</span><div><b>' + esc(p.name) + '</b><br>' +
-      (m ? pill(m.position) : '<span class="ad-mut">' + p.memberships.length + ' équipe' + (p.memberships.length > 1 ? 's' : '') + '</span>') +
-      '</div>' + (m ? '<button class="ad-x" title="Retirer de l’équipe" data-remove="' + esc(teamId) + ':' + esc(p.id) + '">✕</button>' : '') + '</div>'
+      '<div class="ad-chip" draggable="true" data-player="' +
+      esc(p.id) +
+      '">' +
+      '<span class="ad-num">' +
+      (m ? m.number : esc(initials(p.name))) +
+      '</span><div><b>' +
+      esc(p.name) +
+      '</b><br>' +
+      (m
+        ? pill(m.position)
+        : '<span class="ad-mut">' +
+          p.memberships.length +
+          ' équipe' +
+          (p.memberships.length > 1 ? 's' : '') +
+          '</span>') +
+      '</div>' +
+      (m
+        ? '<button class="ad-x" title="Retirer de l’équipe" data-remove="' +
+          esc(teamId) +
+          ':' +
+          esc(p.id) +
+          '">✕</button>'
+        : '') +
+      '</div>'
     );
   }
 
@@ -266,10 +354,27 @@
       .map(function (t) {
         var pl = playersOfTeam(d, t.id);
         return (
-          '<section class="ad-col ad-card" data-team="' + esc(t.id) + '"><header><b>' + esc(t.name) + '</b><span class="ad-mut">' + pl.length +
-          '</span><span class="sp"></span><button class="ad-btn ghost sm" data-rename="' + esc(t.id) + '">Renommer</button>' +
-          '<button class="ad-btn ghost sm" data-delete="' + esc(t.id) + '" title="Supprimer l’équipe">🗑</button></header>' +
-          '<div class="ad-drop" data-team="' + esc(t.id) + '">' + (pl.map(function (p) { return chip(p, t.id); }).join('') || '<div class="ad-empty">Glissez un joueur ici</div>') + '</div></section>'
+          '<section class="ad-col ad-card" data-team="' +
+          esc(t.id) +
+          '"><header><b>' +
+          esc(t.name) +
+          '</b><span class="ad-mut">' +
+          pl.length +
+          '</span><span class="sp"></span><button class="ad-btn ghost sm" data-rename="' +
+          esc(t.id) +
+          '">Renommer</button>' +
+          '<button class="ad-btn ghost sm" data-delete="' +
+          esc(t.id) +
+          '" title="Supprimer l’équipe">🗑</button></header>' +
+          '<div class="ad-drop" data-team="' +
+          esc(t.id) +
+          '">' +
+          (pl
+            .map(function (p) {
+              return chip(p, t.id);
+            })
+            .join('') || '<div class="ad-empty">Glissez un joueur ici</div>') +
+          '</div></section>'
         );
       })
       .join('');
@@ -284,10 +389,17 @@
     renderShell(
       '<h1>Équipes</h1><div class="ad-mut">Glissez un joueur du club sur une équipe pour l’y ajouter ; cliquez sur un joueur pour régler son poste et son numéro.</div>' +
         '<div class="ad-bar"><button class="ad-btn" id="adNewTeam">+ Nouvelle équipe</button><button class="ad-btn ghost" id="adNew">+ Nouveau joueur</button></div>' +
-        '<div class="ad-board">' + cols +
-        '<section class="ad-col ad-card ad-pool"><header><b>Joueurs du club</b><span class="ad-mut">' + d.players.length + '</span></header>' +
-        '<input class="ad-in" id="adQ" placeholder="Rechercher…" value="' + esc(state.filter.q) + '" style="margin:8px">' +
-        '<div class="ad-drop pool">' + (pool || '<div class="ad-empty">Aucun joueur</div>') + '</div></section></div>'
+        '<div class="ad-board">' +
+        cols +
+        '<section class="ad-col ad-card ad-pool"><header><b>Joueurs du club</b><span class="ad-mut">' +
+        d.players.length +
+        '</span></header>' +
+        '<input class="ad-in" id="adQ" placeholder="Rechercher…" value="' +
+        esc(state.filter.q) +
+        '" style="margin:8px">' +
+        '<div class="ad-drop pool">' +
+        (pool || '<div class="ad-empty">Aucun joueur</div>') +
+        '</div></section></div>'
     );
     doc.getElementById('adNew').onclick = newPlayer;
     doc.getElementById('adNewTeam').onclick = function () {
@@ -312,7 +424,12 @@
     Array.prototype.forEach.call($app.querySelectorAll('[data-delete]'), function (b) {
       b.onclick = function () {
         var id = b.getAttribute('data-delete');
-        if (root.confirm('Supprimer l’équipe « ' + teamById(state.data, id).name + ' » ? Les joueurs restent dans le club.')) call('admin_delete_team', { p_team: id }).then(load, fail);
+        if (
+          root.confirm(
+            'Supprimer l’équipe « ' + teamById(state.data, id).name + ' » ? Les joueurs restent dans le club.'
+          )
+        )
+          call('admin_delete_team', { p_team: id }).then(load, fail);
       };
     });
     Array.prototype.forEach.call($app.querySelectorAll('[data-remove]'), function (b) {
@@ -362,7 +479,12 @@
     if (membership(p, teamId)) return toast('Ce joueur est déjà dans cette équipe.', true);
     var n = nextFreeNumber(state.data, teamId);
     if (n == null) return toast('L’équipe est complète.', true);
-    call('admin_set_membership', { p_team: teamId, p_player: playerId, p_position: defaultPosition(p), p_number: n }).then(function () {
+    call('admin_set_membership', {
+      p_team: teamId,
+      p_player: playerId,
+      p_position: defaultPosition(p),
+      p_number: n,
+    }).then(function () {
       toast('Joueur ajouté à l’équipe (n° ' + n + ')');
       return load();
     }, fail);
@@ -396,21 +518,52 @@
       .map(function (m) {
         var t = teamById(d, m.team_id);
         return (
-          '<div class="ad-mem" data-team="' + esc(m.team_id) + '"><span class="ad-chipteam">' + esc(t ? t.name : '?') + '</span>' +
-          '<select class="ad-in" data-field="position">' + POSITIONS.map(function (o) { return '<option value="' + o.key + '"' + (o.key === m.position ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join('') + '</select>' +
-          '<input class="ad-in" data-field="number" type="number" min="0" max="99" value="' + m.number + '">' +
-          '<button class="ad-btn ghost sm" data-drop="' + esc(m.team_id) + '" title="Retirer de l’équipe">✕</button></div>'
+          '<div class="ad-mem" data-team="' +
+          esc(m.team_id) +
+          '"><span class="ad-chipteam">' +
+          esc(t ? t.name : '?') +
+          '</span>' +
+          '<select class="ad-in" data-field="position">' +
+          POSITIONS.map(function (o) {
+            return (
+              '<option value="' +
+              o.key +
+              '"' +
+              (o.key === m.position ? ' selected' : '') +
+              '>' +
+              esc(o.label) +
+              '</option>'
+            );
+          }).join('') +
+          '</select>' +
+          '<input class="ad-in" data-field="number" type="number" min="0" max="99" value="' +
+          m.number +
+          '">' +
+          '<button class="ad-btn ghost sm" data-drop="' +
+          esc(m.team_id) +
+          '" title="Retirer de l’équipe">✕</button></div>'
         );
       })
       .join('');
     el.innerHTML =
-      '<div class="ad-dhead"><h2>' + esc(p.name) + '</h2><button class="ad-btn ghost sm" id="adClose">Fermer ✕</button></div>' +
+      '<div class="ad-dhead"><h2>' +
+      esc(p.name) +
+      '</h2><button class="ad-btn ghost sm" id="adClose">Fermer ✕</button></div>' +
       '<p class="ad-mut">Identité du joueur : une seule fiche, quel que soit le nombre d’équipes.</p>' +
-      '<label class="ad-mut" for="adName">Nom</label><input class="ad-in" id="adName" value="' + esc(p.name) + '" style="width:100%;margin:4px 0 6px">' +
+      '<label class="ad-mut" for="adName">Nom</label><input class="ad-in" id="adName" value="' +
+      esc(p.name) +
+      '" style="width:100%;margin:4px 0 6px">' +
       '<button class="ad-btn ghost sm" id="adRenamePlayer">Renommer</button>' +
-      '<h3>Appartenances</h3>' + (ms || '<p class="ad-mut">Ce joueur n’est dans aucune équipe.</p>') +
+      '<h3>Appartenances</h3>' +
+      (ms || '<p class="ad-mut">Ce joueur n’est dans aucune équipe.</p>') +
       (free.length
-        ? '<div class="ad-add"><select class="ad-in" id="adAddTeam">' + free.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.name) + '</option>'; }).join('') + '</select><button class="ad-btn ghost sm" id="adAdd">+ Ajouter à cette équipe</button></div>'
+        ? '<div class="ad-add"><select class="ad-in" id="adAddTeam">' +
+          free
+            .map(function (t) {
+              return '<option value="' + esc(t.id) + '">' + esc(t.name) + '</option>';
+            })
+            .join('') +
+          '</select><button class="ad-btn ghost sm" id="adAdd">+ Ajouter à cette équipe</button></div>'
         : '') +
       '<div class="ad-dfoot"><button class="ad-btn ghost danger" id="adDelPlayer">Supprimer le joueur</button></div>';
     el.classList.add('on');
@@ -424,11 +577,12 @@
       }, fail);
     };
     doc.getElementById('adDelPlayer').onclick = function () {
-      if (root.confirm('Supprimer « ' + p.name + ' » et toutes ses appartenances ?')) call('admin_delete_player', { p_player: playerId }).then(function () {
-        closeDrawer();
-        toast('Joueur supprimé');
-        return load();
-      }, fail);
+      if (root.confirm('Supprimer « ' + p.name + ' » et toutes ses appartenances ?'))
+        call('admin_delete_player', { p_player: playerId }).then(function () {
+          closeDrawer();
+          toast('Joueur supprimé');
+          return load();
+        }, fail);
     };
     var add = doc.getElementById('adAdd');
     if (add)
@@ -446,17 +600,20 @@
           p_player: playerId,
           p_position: row.querySelector('[data-field=position]').value,
           p_number: parseInt(row.querySelector('[data-field=number]').value, 10),
-        }).then(function () {
-          toast('Enregistré');
-          return load().then(function () {
-            openDrawer(playerId);
-          });
-        }, function (e) {
-          toast(errorText(e), true);
-          return load().then(function () {
-            openDrawer(playerId);
-          });
-        });
+        }).then(
+          function () {
+            toast('Enregistré');
+            return load().then(function () {
+              openDrawer(playerId);
+            });
+          },
+          function (e) {
+            toast(errorText(e), true);
+            return load().then(function () {
+              openDrawer(playerId);
+            });
+          }
+        );
       };
       row.querySelector('[data-field=position]').onchange = save;
       row.querySelector('[data-field=number]').onchange = save;
@@ -484,16 +641,20 @@
   function renderLogin(message) {
     $app.innerHTML =
       '<div class="ad-login ad-card"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div><h1>Administration</h1>' +
-      '<p class="ad-mut">' + esc(message || 'Connectez-vous avec votre compte administrateur.') + '</p>' +
+      '<p class="ad-mut">' +
+      esc(message || 'Connectez-vous avec votre compte administrateur.') +
+      '</p>' +
       '<form id="adForm"><input class="ad-in" id="adEmail" type="email" placeholder="E-mail" autocomplete="username" required>' +
       '<input class="ad-in" id="adPass" type="password" placeholder="Mot de passe" autocomplete="current-password" required>' +
       '<button class="ad-btn" type="submit">Se connecter</button></form></div>';
     doc.getElementById('adForm').onsubmit = function (e) {
       e.preventDefault();
-      root.VolleyAccount.signIn(doc.getElementById('adEmail').value, doc.getElementById('adPass').value).then(function (r) {
-        if (r && r.ok === false) return renderLogin('E-mail ou mot de passe incorrect.');
-        start();
-      });
+      root.VolleyAccount.signIn(doc.getElementById('adEmail').value, doc.getElementById('adPass').value).then(
+        function (r) {
+          if (r && r.ok === false) return renderLogin('E-mail ou mot de passe incorrect.');
+          start();
+        }
+      );
     };
   }
 
@@ -502,17 +663,21 @@
     if (!acc.configured()) return renderLogin('Le serveur n’est pas configuré sur cet appareil.');
     acc.ready().then(function () {
       if (!acc.signedIn()) return renderLogin();
-      call('admin_clubs', {}).then(function (clubs) {
-        state.clubs = clubs || [];
-        if (!state.clubs.length) {
-          $app.innerHTML = '<div class="ad-login ad-card"><h1>Administration</h1><p class="ad-mut">Aucun club à administrer avec ce compte.</p><a class="ad-btn" href="index.html">Retour à l’appli</a></div>';
-          return;
+      call('admin_clubs', {}).then(
+        function (clubs) {
+          state.clubs = clubs || [];
+          if (!state.clubs.length) {
+            $app.innerHTML =
+              '<div class="ad-login ad-card"><h1>Administration</h1><p class="ad-mut">Aucun club à administrer avec ce compte.</p><a class="ad-btn" href="index.html">Retour à l’appli</a></div>';
+            return;
+          }
+          state.clubId = state.clubs[0].id;
+          load();
+        },
+        function (e) {
+          renderLogin(errorText(e));
         }
-        state.clubId = state.clubs[0].id;
-        load();
-      }, function (e) {
-        renderLogin(errorText(e));
-      });
+      );
     });
   }
 

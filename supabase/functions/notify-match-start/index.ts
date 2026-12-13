@@ -38,11 +38,14 @@ Deno.serve(async (req) => {
   let sent = 0;
   for (const d of data.devices) {
     try {
-      await webpush.sendNotification({ endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } }, payload, { TTL: 600 });
+      await webpush.sendNotification({ endpoint: d.endpoint, keys: { p256dh: d.p256dh, auth: d.auth } }, payload, {
+        TTL: 600,
+      });
       sent++;
     } catch (e) {
       // The device is gone (uninstalled, permission removed): forget it.
-      if (e?.statusCode === 404 || e?.statusCode === 410) await db.rpc('drop_push_endpoint', { p_endpoint: d.endpoint });
+      if (e?.statusCode === 404 || e?.statusCode === 410)
+        await db.rpc('drop_push_endpoint', { p_endpoint: d.endpoint });
     }
   }
   await db.rpc('mark_notification_sent', { p_match: matchId });
