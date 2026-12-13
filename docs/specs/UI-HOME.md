@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.13 |
+| Version | 1.14 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-11 |
+| Last review | 2026-12-13 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
 | Related specs | UI-HUB, UI-TEAMS, UI-LIBRARY, UI-COACH, UI-SPECTATOR, UI-REPORTS, UI-CAPTURE (gamepad, orientation), SYS-I18N (language), SYS-DESIGN-09 (themes), SYS-PWA (install hint), DOM-MATCH-05 (format) |
 
@@ -61,6 +61,7 @@ it, the navigation between screens, and Settings.
 | `UI-HOME-16` | Retired on 2026-12-09 (product owner): Settings no longer has the card « Indicateurs de la fiche joueur »; the indicators of the sheet are fixed by the position (UI-PLAYER-CARD 4.14). The key `volleyLive.playerTiers.v1` is deleted when the Coach View loads. | UI-PLAYER-CARD-97 |
 | `UI-HOME-19` | **Account** (synchronized mode, SYS-SHARE-29, -33). The first card of Settings is « Compte ». Where the synchronization is not configured on the device (no public key, `js/sync-config.js`) it says that the matches stay local and offers two fields, the server address (filled in) and the public key (`sb_publishable_…`), with « ENREGISTRER ET ACTIVER »: both are required, a secret key (`sb_secret_…`, `service_role`) is refused with a message, and the values are stored in `volleyLive.syncConfig.v1` before the application reloads. Signed out it shows « Non connecté », a short explanation, the fields e-mail and password and the buttons « SE CONNECTER » and « CRÉER UN COMPTE »: empty fields are refused with a message, a refusal of the server is shown as text, and when the server asks to confirm the e-mail address the message says so. Signed in it shows the e-mail, the chips « PROFIL INDIVIDUEL » and « ENVIRONNEMENT PERSONNEL » and « SE DÉCONNECTER ». An anonymous session is never shown as signed in. The card does not scroll sideways on a phone or an iPad. | SYS-SHARE-29 |
 | `UI-HOME-20` | **Status pill.** Signed in, the home shows a pill at the top right, « CONNECTÉ »; during a synchronized match (UI-WIZARD-09) it shows the state of the outbox instead: « À JOUR » (green), « N EN ATTENTE » and « NOUVEL ESSAI · N » (orange), « HORS LIGNE · N », « CONFLIT » and « À VÉRIFIER » (red) (SYS-SHARE-16). A tap opens Settings. Hidden when signed out. In the capture screen the same states are shown by a dot and a banner (`UI-CAPTURE-24`). | SYS-SHARE-16 |
+| `UI-HOME-21` | **Launch animation.** At the first opening of the application in a session, before the home, a full-screen animation of about 8 seconds plays: a night sky with stars only, the ball of the logo (the exact logo) appears in the half-light, the dawn rises with the sun on the ring of the ball, then the slogan « Voir plus loin » (« See further » in English) appears, and the animation fades into the home. Nothing else is shown (no title, no buttons). It starts at once (it is the first element loaded; the page and the launch image of iOS are night black, no white flash), is skipped by a tap, plays once per session, is not played when the device asks for reduced motion, makes no sound, and is not played in automated tests unless the address carries `?splash`. | Product decision |
 
 ## 5. States, errors and edge cases
 
@@ -100,6 +101,7 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | `UI-HOME-10`, `-11` | `tests/shared/test_i18n.py::test_french_by_default_and_english_from_settings`; `tests/capture/test_runtime_input.py::test_settings_screen_does_not_offer_runtime_mode` |
 | `UI-HOME-12` | `tests/home/test_themes.py::test_theme_is_chosen_in_settings_stored_and_applied_on_load`, `::test_unknown_stored_theme_falls_back_to_night`, `::test_intense_theme_and_migration_of_ciment`; `tests/unit/themes.test.js` |
 | `UI-HOME-13` | `tests/capture/test_runtime_input.py::test_gamepad_setup_is_opened_from_settings_not_from_capture` |
+| `UI-HOME-21` | `tests/home/test_splash.py::test_splash_plays_once_per_session_and_leaves_the_home_usable` |
 | `UI-HOME-14` | `tests/capture/test_runtime_input.py::test_settings_recommends_an_orientation_for_the_detected_device`; `tests/unit/orientation-advice.test.js` |
 | `UI-HOME-15` | `tests/capture/test_voice_capture.py::test_settings_recognition_test_asks_each_word_and_moves_on_when_right` |
 | `UI-HOME-17`, `-18` | `tests/home/test_role.py::test_default_role_is_coach_and_settings_stay_for_everyone`, `::test_each_role_shows_its_own_card_and_admin_shows_them_all`, `::test_watch_matches_opens_the_library_with_the_spectator_view_only_and_goes_back_home`; `tests/unit/role.test.js` « the four roles, COACH by default, applied on the document »; `tests/unit/role.test.js` « a role is stored and applied; an unknown role is refused and an unknown stored value falls back to COACH » |
@@ -124,3 +126,4 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.11 | 2026-12-12 | Unconfigured card: entry of the server address and the public key on the device (`-19`). |
 | 1.12 | 2026-12-12 | Reference to the dot and banner of the capture screen (`-20`, `UI-CAPTURE-24`). |
 | 1.13 | 2026-12-12 | Home artwork replaced by the coach scene (one 2:3 file, full page in portrait); product renamed « Volley Horizon » (`-01`). |
+| 1.14 | 2026-12-13 | Launch animation: night sky, ball, dawn, slogan « Voir plus loin », then the home (`-21`). |

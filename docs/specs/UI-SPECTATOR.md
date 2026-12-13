@@ -81,6 +81,7 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | `UI-SPECTATOR-09` | `tests/spectator/test_timeline.py::test_capture_v1_and_basic_score_only_are_supported_without_invention` (TERMINÉ) |
 | `UI-SPECTATOR-10` | `tests/spectator/test_share_link.py`, `tests/unit/sync-share-view.test.js` |
 | `UI-SPECTATOR-12` | `tests/spectator/test_supporter_link.py` |
+| `UI-SPECTATOR-13` | `tests/spectator/test_brand.py` |
 | `UI-SPECTATOR-11` | `tests/spectator/test_club_link.py`, `tests/unit/sync-share-view.test.js` (list, states, match from the list) |
 
 ## 10. History
