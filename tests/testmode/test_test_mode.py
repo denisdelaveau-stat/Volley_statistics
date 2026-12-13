@@ -69,7 +69,8 @@ def test_the_bar_is_a_discreet_pill_that_opens_and_never_covers_the_screen(brows
     bar = page.locator("#testBar")
     assert "test-folded" in bar.get_attribute("class")
     box = bar.bounding_box()
-    assert box["width"] < 420 and box["height"] < 70, box
+    # 380 px here, 425 px on the Linux CI (wider fonts): a pill, far from the 1180 px of the screen.
+    assert box["width"] < 460 and box["height"] < 70, box
     # No room taken on the page while folded; the full bar adds the room it needs.
     assert page.evaluate("document.documentElement.classList.contains('has-test-bar')") is False
     page.locator("[data-test-fold]").click()
