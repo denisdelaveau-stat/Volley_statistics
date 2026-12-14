@@ -337,10 +337,15 @@ def live_match(device, run_id):
 
 
 DB_URL_SET = bool(os.environ.get("SUPABASE_DB_URL"))
-needs_database = pytest.mark.skipif(
+_skip_without_database = pytest.mark.skipif(
     not DB_URL_SET,
     reason="set SUPABASE_DB_URL (as for pgTAP) so the suite can make its fictional « paul » platform administrator",
 )
+
+
+def needs_database(fn):
+    """Skipped without SUPABASE_DB_URL, and marked `db` so that run.ps1 -DbOnly can run just these checks."""
+    return pytest.mark.db(_skip_without_database(fn))
 
 
 def db(*args):
@@ -398,3 +403,7 @@ def subscribe(device, link, who="samir"):
     CREATED.add(account_email(who))
     pc.page.wait_for_selector("[data-sup-team]", timeout=15000)
     return pc, dialog
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "db: needs the database connection (SUPABASE_DB_URL)")

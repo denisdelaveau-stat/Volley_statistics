@@ -10,7 +10,7 @@ Depuis le dossier du dépôt, dans PowerShell :
 powershell -ExecutionPolicy Bypass -File tests/test_sys/run.ps1
 ```
 
-Le script demande la **clé publique** une fois par terminal. Pour les essais qui ont besoin de la base, définis aussi `$env:SUPABASE_DB_URL` (comme pour pgTAP), toi-même, dans le terminal ; sans elle, ces essais sont ignorés et le rapport le dit. Ils servent à :
+Le script demande la **clé publique** une fois par terminal. Pour les 8 essais qui ont besoin de la base, lance `powershell -ExecutionPolicy Bypass -File tests/test_sys/run.ps1 -DbOnly` : le script demande `SUPABASE_DB_URL` en saisie masquée, la garde dans ce terminal seulement et ne l'écrit nulle part (ou définis `$env:SUPABASE_DB_URL` toi-même avant) ; sans elle, ces essais sont ignorés et le rapport le dit. Ils servent à :
 - donner temporairement le rôle d'administrateur de plateforme au compte fictif « paul » de l'exécution ;
 - lire la file des notifications ;
 - lancer pgTAP.
