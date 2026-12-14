@@ -60,7 +60,7 @@ jobs:
         if: steps.secrets.outputs.ready == 'true'
         run: |
           python -m pip install --upgrade pip
-          pip install pytest playwright
+          pip install pytest playwright numpy pillow python-docx jsonschema
           python -m playwright install --with-deps chromium webkit
 
       - name: The 8 database checks
