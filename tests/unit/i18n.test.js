@@ -12,6 +12,8 @@ const DICTIONARIES = ['js/i18n/fr.js', 'js/i18n/en.js'];
 const DYNAMIC_PREFIXES = [
   'coach.ov.',
   'spectator.follow.role.',
+  'spectator.follow.tile.',
+  'spectator.follow.hl.',
   'attackShare.mixPoint',
   'grade.',
   'language.',
