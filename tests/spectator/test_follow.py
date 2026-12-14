@@ -124,3 +124,18 @@ def test_every_touch_target_is_at_least_44_px_on_a_phone(browser):
     assert small == []
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), "no horizontal scroll"
     page.close()
+
+
+def test_the_detail_card_shows_the_tiles_the_chart_and_the_highlights_and_the_scope_toggle(browser):
+    page, errors = follow_tab(browser)
+    page.locator('[data-follow-open="HOME:7"]').first.click()
+    page.wait_for_selector(".follow-banner")
+    assert page.locator(".follow-cta").count() == 1, "a player not followed offers « Suivre »"
+    assert page.locator(".follow-tile").count() >= 1
+    assert "Points" in page.locator(".follow-tiles").inner_text()
+    assert page.locator(".follow-label", has_text="Moments forts").count() == 1
+    page.locator('[data-follow-scope="set"]').click()
+    assert page.locator('[data-follow-scope="set"]').get_attribute("aria-pressed") == "true"
+    assert json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))["scope"] == "set"
+    assert not errors
+    page.close()

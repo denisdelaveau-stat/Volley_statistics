@@ -27,7 +27,7 @@
     };
 
   function empty() {
-    return { version: 1, followed: [], selected: null, team: 'HOME' };
+    return { version: 1, followed: [], selected: null, team: 'HOME', scope: 'match' };
   }
   // The value read from the storage: an unreadable one gives the empty default and a warning (UI-SPECTATOR-FOLLOW-29).
   function parse(text) {
@@ -58,7 +58,13 @@
           ? { team: v.selected.team === 'AWAY' ? 'AWAY' : 'HOME', number: String(v.selected.number) }
           : null;
       return {
-        state: { version: 1, followed: followed, selected: sel, team: v.team === 'AWAY' ? 'AWAY' : 'HOME' },
+        state: {
+          version: 1,
+          followed: followed,
+          selected: sel,
+          team: v.team === 'AWAY' ? 'AWAY' : 'HOME',
+          scope: v.scope === 'set' ? 'set' : 'match',
+        },
         warning: null,
       };
     } catch (e) {
@@ -139,6 +145,12 @@
     next.selected = number == null ? null : { team: team, number: String(number) };
     return next;
   }
+  // The scope of the tiles: the whole match or the set shown (UI-SPECTATOR-FOLLOW-39).
+  function setScope(state, scope) {
+    var next = copy(state);
+    next.scope = scope === 'set' ? 'set' : 'match';
+    return next;
+  }
   function setTeam(state, team) {
     var next = copy(state);
     next.team = team === 'AWAY' ? 'AWAY' : 'HOME';
@@ -177,6 +189,7 @@
     undo: undo,
     select: select,
     setTeam: setTeam,
+    setScope: setScope,
     prune: prune,
     roleCode: roleCode,
   };

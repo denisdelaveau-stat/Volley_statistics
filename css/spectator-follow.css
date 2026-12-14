@@ -282,3 +282,76 @@
   padding: 0 14px;
   cursor: pointer;
 }
+
+.follow-cta {
+  appearance: none;
+  margin-left: auto;
+  border: 1px solid var(--cyan);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cyan);
+  font: inherit;
+  font-weight: 800;
+  min-height: 44px;
+  padding: 0 16px;
+  cursor: pointer;
+}
+.follow-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+.follow-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.follow-tile b {
+  font-size: 26px;
+  line-height: 1.1;
+}
+.follow-tile span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.follow-chart {
+  width: 100%;
+  height: auto;
+  max-height: 150px;
+}
+.follow-chart .axis {
+  stroke: rgba(255, 255, 255, 0.25);
+  fill: none;
+}
+.follow-chart .line {
+  stroke: var(--c);
+  stroke-width: 2;
+  fill: none;
+}
+.follow-chart circle {
+  fill: var(--c);
+}
+.follow-feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.follow-feed li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 14px;
+}
+.follow-feed em {
+  font-style: normal;
+  color: var(--muted);
+  white-space: nowrap;
+}

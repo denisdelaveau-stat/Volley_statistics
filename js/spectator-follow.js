@@ -8,7 +8,8 @@
     M = window.VolleyFollowModel,
     t = window.VolleyI18n.t,
     esc = window.VolleyDom.esc;
-  if (!P || !M) return;
+  if (!P || !M || !window.VolleyFollowStats) return;
+  var FS = window.VolleyFollowStats;
   var S = null,
     toast = null,
     addUntil = 0,
@@ -138,7 +139,144 @@
       esc(p.name) +
       '</div><div class="meta">' +
       esc([roleLabel(p.position), stt].filter(Boolean).join(' · ')) +
-      '</div></div></section>'
+      '</div></div>' +
+      (f
+        ? ''
+        : '<button type="button" class="follow-cta" data-follow-star="' +
+          esc(key(s.selected.team, p)) +
+          '">' +
+          esc(t('spectator.follow.follow')) +
+          '</button>') +
+      '</section>' +
+      detailHtml(R, s.selected.team, p, f)
+    );
+  }
+  // The set shown: the live one, else the last one played.
+  function shownSet(coach) {
+    var n = st.model && st.model.currentSet;
+    if (n != null) return +n;
+    var r = (coach.rallies || [])[(coach.rallies || []).length - 1];
+    return r ? +r.set || 1 : 1;
+  }
+  function chartHtml(pts, color, n) {
+    var W = 300,
+      H = 110,
+      L = 8,
+      B = 12,
+      ymax = Math.max(5, pts.total + 1),
+      x = function (i) {
+        return pts.rallies > 1 ? L + (i / (pts.rallies - 1)) * (W - L - 8) : L;
+      },
+      y = function (v) {
+        return H - B - (v / ymax) * (H - B - 8);
+      },
+      d = pts.points
+        .map(function (q, i) {
+          return (
+            (i ? 'H' + x(i).toFixed(1) + 'V' : 'M' + x(i).toFixed(1) + ' ') + (i ? '' : '') + y(q.total).toFixed(1)
+          );
+        })
+        .join(''),
+      alt = pts.last
+        ? t('spectator.follow.chartAlt', { set: n, points: pts.total, rally: pts.last })
+        : t('spectator.follow.chartNone');
+    if (!pts.rallies || !pts.total) return '<p class="follow-empty">' + esc(t('spectator.follow.chartNone')) + '</p>';
+    var lastPt = pts.points[pts.points.length - 1];
+    return (
+      '<svg class="follow-chart" viewBox="0 0 ' +
+      W +
+      ' ' +
+      H +
+      '" role="img" aria-label="' +
+      esc(alt) +
+      '" style="--c:' +
+      color +
+      '"><path d="M' +
+      L +
+      ' ' +
+      (H - B) +
+      'H' +
+      (W - 8) +
+      '" class="axis"/><path d="' +
+      d +
+      '" class="line"/><circle cx="' +
+      x(pts.points.length - 1).toFixed(1) +
+      '" cy="' +
+      y(lastPt.total).toFixed(1) +
+      '" r="4"/></svg>'
+    );
+  }
+  function momentText(h, p) {
+    var who = '#' + p.number + ' ' + String(p.name).toUpperCase();
+    return t('spectator.follow.hl.' + h.type, { who: who });
+  }
+  function detailHtml(R, team, p, f) {
+    var s = load(),
+      coach = R.coach,
+      V = window.VolleyPlayer;
+    if (!V || !V.stats || team !== 'HOME') return '';
+    var set = shownSet(coach),
+      scopeSet = s.scope === 'set',
+      scope = scopeSet ? { kind: 'set', set: set } : { kind: 'match' },
+      color = f ? M.SLOT_COLORS[f.slot] : '#21e4df',
+      tiles = FS.tiles(V, coach, p.number, M.roleCode(p.position), scope),
+      pts = FS.setPoints(V, coach, p.number, set),
+      hl = FS.highlights(V, coach, p.number, !!(st.model && st.model.finished));
+    return (
+      '<div class="follow-seg" role="group" aria-label="' +
+      esc(t('spectator.follow.scope')) +
+      '"><button type="button" data-follow-scope="match" aria-pressed="' +
+      !scopeSet +
+      '">' +
+      esc(t('spectator.follow.scopeMatch')) +
+      '</button><button type="button" data-follow-scope="set" aria-pressed="' +
+      scopeSet +
+      '">' +
+      esc(t('spectator.follow.scopeSet', { set: set })) +
+      '</button></div>' +
+      (tiles.length
+        ? '<div class="follow-tiles">' +
+          tiles
+            .map(function (x) {
+              return (
+                '<div class="follow-tile"><b>' +
+                x.value +
+                '</b><span>' +
+                esc(t('spectator.follow.tile.' + x.id)) +
+                '</span></div>'
+              );
+            })
+            .join('') +
+          '</div>'
+        : '') +
+      '<div class="follow-label">' +
+      esc(t('spectator.follow.chartTitle')) +
+      '</div>' +
+      chartHtml(pts, color, set) +
+      '<div class="follow-label">' +
+      esc(t('spectator.follow.highlights')) +
+      '</div>' +
+      (hl.length
+        ? '<ul class="follow-feed">' +
+          hl
+            .map(function (h) {
+              return (
+                '<li><span>' +
+                esc(momentText(h, p)) +
+                '</span><em>' +
+                esc(
+                  t('spectator.follow.hlChip', {
+                    set: h.set,
+                    a: h.scoreA == null ? '–' : h.scoreA,
+                    b: h.scoreB == null ? '–' : h.scoreB,
+                  })
+                ) +
+                '</em></li>'
+              );
+            })
+            .join('') +
+          '</ul>'
+        : '<p class="follow-empty">' + esc(t('spectator.follow.hlNone')) + '</p>')
     );
   }
   function cardHtml(R, team, p) {
@@ -300,7 +438,7 @@
     bound = true;
     root.addEventListener('click', function (e) {
       var el = e.target.closest(
-        '[data-follow-star],[data-follow-open],[data-follow-add],[data-follow-team],[data-follow-undo]'
+        '[data-follow-star],[data-follow-open],[data-follow-add],[data-follow-team],[data-follow-undo],[data-follow-scope]'
       );
       if (!el || el.disabled) return;
       if (el.hasAttribute('data-follow-star')) toggleStar(el.getAttribute('data-follow-star'));
@@ -316,6 +454,9 @@
         addTimer = window.setTimeout(render, 8000);
       } else if (el.hasAttribute('data-follow-team')) {
         S = M.setTeam(load(), el.getAttribute('data-follow-team'));
+        save();
+      } else if (el.hasAttribute('data-follow-scope')) {
+        S = M.setScope(load(), el.getAttribute('data-follow-scope'));
         save();
       } else if (el.hasAttribute('data-follow-undo')) {
         if (toast && toast.undo) {

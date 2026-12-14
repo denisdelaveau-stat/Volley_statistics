@@ -70,6 +70,7 @@ module.exports = [
       'js/sync-share-view.js',
       'js/admin.js',
       'js/spectator-follow-model.js',
+      'js/spectator-follow-stats.js',
     ],
     languageOptions: { globals: { module: 'readonly', require: 'readonly' } },
   },
