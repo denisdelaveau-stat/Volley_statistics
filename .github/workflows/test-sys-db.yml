@@ -67,7 +67,7 @@ jobs:
         if: steps.secrets.outputs.ready == 'true'
         run: |
           set +e
-          python -m pytest tests/test_sys -m db -v -rs 2>&1 | tee test-sys-db.log
+          python -m pytest tests/test_sys -m db -v -rfEs 2>&1 | tee test-sys-db.log
           status=${PIPESTATUS[0]}
           python tools/ci_annotate_failures.py test-sys-db.log
           if [ "$status" -eq 0 ] && grep -qE "[0-9]+ skipped" test-sys-db.log; then
