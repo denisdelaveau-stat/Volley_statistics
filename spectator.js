@@ -36,6 +36,7 @@
     renderScoreboard(st.model);
     renderMomentum(st.model);
     renderRanking();
+    if (P.renderFollow) P.renderFollow();
     $('archiveBadge').textContent = st.model.finished ? t('spectator.finished') : 'LIVE';
     $('awayName').textContent = 'AWAY';
     $('homeName').textContent = 'HOME';
@@ -86,6 +87,7 @@
         renderGraphs(visibleRows());
       });
     if (name === 'ranking') renderRanking();
+    if (name === 'follow' && P.renderFollow) P.renderFollow();
   }
   function setArchive(d) {
     var v = VolleyStatsAdapter.validate(d);
@@ -238,7 +240,9 @@
           ? 'live-graph'
           : location.hash === '#ranking'
             ? 'ranking'
-            : 'live-timeline'
+            : location.hash === '#follow'
+              ? 'follow'
+              : 'live-timeline'
     );
   }
 

@@ -120,7 +120,7 @@ a {
 .spectator-nav {
   height: 54px;
   display: grid;
-  grid-template-columns: repeat(4, minmax(130px, 230px));
+  grid-template-columns: repeat(5, minmax(130px, 230px));
   justify-content: center;
   border-bottom: 1px solid var(--sp-line, #0a4168);
 }
@@ -1327,7 +1327,7 @@ body {
   max-width: 1180px;
   height: 54px;
   margin: 0 auto 10px;
-  grid-template-columns: 54px repeat(4, minmax(110px, 1fr));
+  grid-template-columns: 54px repeat(5, minmax(110px, 1fr));
   border: 1px solid var(--sp-line, #173a5f);
   border-radius: 12px;
   background: var(--sp-surface, rgba(5, 23, 43, 0.72));
@@ -1749,7 +1749,7 @@ body {
     font-size: 22px;
   }
   .spectator-nav {
-    grid-template-columns: 42px repeat(4, minmax(0, 1fr));
+    grid-template-columns: 42px repeat(5, minmax(0, 1fr));
   }
   .spectator-home {
     grid-column: auto;
@@ -1849,7 +1849,7 @@ body {
 }
 @media (max-width: 480px) {
   .spectator-nav {
-    grid-template-columns: 36px repeat(4, minmax(0, 1fr));
+    grid-template-columns: 36px repeat(5, minmax(0, 1fr));
   }
   .spectator-nav button {
     padding: 2px;

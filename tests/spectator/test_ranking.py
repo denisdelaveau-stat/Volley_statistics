@@ -63,7 +63,7 @@ def ranking_fixture():
 def test_archive_tabs_are_renamed_and_ranking_is_available(browser):
     page, errors = open_spectator(browser, ranking_fixture())
     labels = page.locator(".spectator-nav [data-tab]").all_inner_texts()
-    assert labels == ["SCORES", "TIMELINE", "GRAPH", "RANKING"]
+    assert labels == ["SCORES", "TIMELINE", "GRAPH", "RANKING", "FOLLOW"]
     assert page.locator('[data-tab="live-timeline"]').get_attribute("aria-selected") == "true"
     page.locator('[data-tab="ranking"]').click()
     assert page.locator('[data-panel="ranking"]').is_visible()

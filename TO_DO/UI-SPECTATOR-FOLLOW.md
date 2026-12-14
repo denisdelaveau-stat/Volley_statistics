@@ -4,12 +4,23 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-FOLLOW` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 1.0 (implementation-ready baseline, derived from the validated spectator mock-up) |
+| Version | 1.2 (implementation-ready baseline, derived from the validated spectator mock-up; first slice built 2026-12-14) |
 | Applies to | Target, after Volley Horizon v1.28.0 |
-| Last review | 2026-12-04 |
+| Last review | 2026-12-14 |
 | Source of truth | None yet. The Spectator View as built has no player-following (see [UI-SPECTATOR](../docs/specs/UI-SPECTATOR.md)). |
 | Related specs | Current: [UI-SPECTATOR](../docs/specs/UI-SPECTATOR.md) (shell, set selection), [UI-SPECTATOR-SCORE](../docs/specs/UI-SPECTATOR-SCORE.md), [UI-SPECTATOR-TIMELINE](../docs/specs/UI-SPECTATOR-TIMELINE.md) (effects, event identity), [UI-SPECTATOR-GRAPH](../docs/specs/UI-SPECTATOR-GRAPH.md), [UI-SPECTATOR-RANKING](../docs/specs/UI-SPECTATOR-RANKING.md), [DOM-STATS](../docs/specs/DOM-STATS.md), [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-JSON](../docs/specs/SYS-JSON.md), [SYS-SEC](../docs/specs/SYS-SEC.md). Drafts (same folder): [SYS-SHARE](SYS-SHARE.md), [SYS-SYNC](SYS-SYNC.md), UI-COACH-GRID (abandoned, archived in `docs/archive/superseded-specs/`) (square-module grid and reusable cards), [UI-COACH-ROSTER](../docs/specs/UI-COACH-ROSTER.md) (roster screen and player cards with momentum), [UI-COACH-COMPARE](../docs/archive/superseded-specs/UI-COACH-COMPARE.md) (position-specific indicators, momentum source data), [UI-SPECTATOR-VIDEO](UI-SPECTATOR-VIDEO.md), [UI-SPECTATOR-NOW](UI-SPECTATOR-NOW.md) |
 
+> **First slice built (2026-12-14, variant A of the mock-ups, phone first).** Built, with the official wording in `UI-SPECTATOR-14` (docs/specs): `-01`, `-02`, `-03`, `-05`, `-07`, `-08`, `-17` to `-21`, `-23` to `-28`, `-34`. Partly built: `-06` (no `UNAVAILABLE`), `-14` (order, no 12-card capacity), `-15` and `-16` (one column and a team selector, outside the grid), `-22` (slot card without the statistics line), `-29` and `-30` (followed players, selected player and team are stored; scope and alert switch are not), `-31`, `-32` and `-35` (roster card without the form band). Not built: the detail card tiles, chart and highlights (`-36` to `-58`), the form label (`-59` to `-68`), the alerts (`-69` to `-82`), the header strips (`-83` to `-88`) and the club publication (`-89` to `-96`). Deviations decided with the build: on a phone the three followed players are stacked (names were cut when side by side); the status « Sur le terrain » / « Banc » is shown only when the document carries the line-up of the last rally.
+>
+> **Note (2026-12-14), what changed since this draft was written.** (Before the first slice) nothing of this spec was built: the Spectator View
+> has no FOLLOW tab, no star, no followed player. Its dependencies moved: (1) UI-COACH-ROSTER is built (momentum per
+> player, « Équipe » card), so the source of the form label (O15, `-59`) exists; (2) accounts, share links, club links,
+> supporters and team subscription (SYS-SHARE-29 to -41) and the start-of-match Web Push notification (SYS-SHARE-42) are
+> built, so « no account » (`-03`, non-goal), following across devices (O8) and background alerts (O17) are now
+> reachable by an account, which the baseline of this spec does not use; (3) the Spectator View opens by a share link,
+> a club link or a supporter list (UI-SPECTATOR-10 to -12), with the data coming from the server: `-02` and `-29` must
+> say which document the tab reads in each case; (4) the product is named « Volley Horizon ».
+>
 > **Note (2026-12-08).** The square-module grid this draft relies on (UI-COACH-GRID) is abandoned and archived: nothing was
 > built on it and the Coach View uses responsive CSS. The requirements that place this screen on the grid (`-10` and the
 > mentions of modules) must be redefined in responsive CSS before this screen is built.
@@ -37,7 +48,7 @@ Product rule: **one star to follow a player; one screen to understand how the ma
 neutral words, success counts, a points curve and highlights keep families and fans close to the game, while the club
 decides what is public and the coach's tools stay in the Coach View.
 
-This spec replaces the working document `VolleyLive_Spectator_Follow_a_player_spec.md.md` (v1.0).
+This spec replaces the working document `VolleyLive_Spectator_Follow_a_player_spec.md.md` (v1.0, former product name).
 
 ## 2. Scope
 
@@ -305,7 +316,7 @@ the official specs and are decisions the owner must confirm.
 | O12 | Meaning of « Indisponible » | Not present (Capture v1) or not active (v2.1) in the document; no injury data exists | Confirm, or add an availability field to the published data |
 | O13 | Identity and scope of followed players | The documents carry no season and a `playerId` that may differ from one match to the next; the stored entry keeps the team name, the number and, when present, the `playerId`, and a player is matched by `playerId`, else by number within the team; `seasonId` stays empty until a season exists (UI-REPORTS-SEASON, SYS-SYNC) | Confirm the matching rule across matches |
 | O14 | Statistics not defined in DOM-STATS | « Passes décisives » (a set followed by an attack point of the same rally) and `SERVICE_RUN` are new definitions | Confirm; they become DOM-STATS requirements |
-| O15 | Source of the form label | Player momentum of UI-COACH-ROSTER (draft, not built); the only player trend as built is DOM-STATS-13 (efficiency of the last 5 actions against the 5 before) | Confirm that the form waits for UI-COACH-ROSTER, or accept DOM-STATS-13 as the interim source |
+| O15 | Source of the form label | Player momentum of UI-COACH-ROSTER, **built** (2026-12-14: match-wide trend beyond chance, UI-COACH-ROSTER 2.9) | Confirm the mapping of `-60` on that momentum; DOM-STATS-13 is no longer needed as an interim source |
 | O16 | Colour rule and role colours | The as-built Spectator View uses green and red for HOME and AWAY and for outcomes, and SYS-DESIGN-02 gives each role one colour on every screen; the rule « no red, green or blue » therefore applies to the follow tab only (`-64`), the slot colours replace the role colour on its player badges, and amber is close to the setter yellow `#F2C94C` | Confirm slot colours instead of role colours here, and the amber value |
 | O17 | System notifications | Raised by the running page only, no push service (SYS-SEC-03, SYS-DATA-01) | Confirm; real background alerts need the server of SYS-SHARE and a push channel |
 | O18 | Header texts of the mock-up | « EN DIRECT », « TERMINÉ », « À VENIR · {heure} », « DONNÉES DE DÉMONSTRATION » replaced by the as-built statuses (`-83`, `-84`) | Confirm |
@@ -474,7 +485,7 @@ translations are written with the keys at implementation. Time stamps use the ch
 
 | Area | French string |
 |---|---|
-| Header | `VolleyLive`, `VUE SPECTATEUR` (status texts of the shell, `-83`; « DONNÉES DE DÉMONSTRATION » for a fixture, `-84`) |
+| Header | `VOLLEY HORIZON` (UI-SPECTATOR-13), `VUE SPECTATEUR` (status texts of the shell, `-83`; « DONNÉES DE DÉMONSTRATION » for a fixture, `-84`) |
 | Top strip | `MES JOUEURS`, `Touchez l’étoile d’une carte pour suivre un joueur`, `Touchez l’étoile d’un joueur`, `Vous suivez 3 joueurs.`, `Alertes moments forts` |
 | Followed row | `+ Suivre un joueur`, `Sur le terrain`, `Banc`, `Indisponible` |
 | Follow feedback | `Vous suivez déjà 3 joueurs. Retirez-en un pour en ajouter.`, `Joueur retiré · Annuler`, `Ce joueur n’est plus disponible au suivi.` |
@@ -567,10 +578,12 @@ Minimum test fixtures:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-04 | First version on the spec template, from `VolleyLive_Spectator_Follow_a_player_spec.md.md` (v1.0); aligned with the official Spectator, design, data, language, security and sharing specs (section 5, open points O11 to O21; impact below). |
+| 1.1 | 2026-12-14 | Housekeeping: nothing of the spec is built; dependencies updated (note at the top: roster momentum built, accounts and push built, server-fed Spectator View, product name); step 1 of the sequence redefined without the abandoned grid; the UI-COACH-GRID impact row removed; O15 answered. |
+| 1.2 | 2026-12-14 | First slice built (note at the top): tab, followed players, roster, star, limit, undo; official wording in UI-SPECTATOR-14. |
 
 ### Implementation sequence
 
-1. Add the Spectator templates to the grid implementation (`-10` to `-16`), reusing the system strips and the 1 × 1 player card of UI-COACH-ROSTER.
+1. Define the layouts in responsive CSS (the grid is abandoned): the landscape and portrait templates of `-10` to `-14` become a tablet layout and the single-column flow of `-15` (also the phone, O6), reusing the 1 × 1 player card of UI-COACH-ROSTER.
 2. Implement the derivation of the public values (`-06`, `-42`, `-53`, section 6) in a module tested in Node, then the public projection and the club-side publication pipeline (visibility, delay, tile selection) once SYS-SHARE exists (`-89` to `-95`).
 3. Implement the form derivation from momentum with the mapping of `-60` and the damping of `-66` (after UI-COACH-ROSTER, O15).
 4. Build the roster card (Spectator variant) and validate it on the iPad mini in landscape.
@@ -585,8 +598,7 @@ Minimum test fixtures:
 
 ### Impact on official specs
 
-What this draft changes in the specs as built, to update in the same commit as the implementation. Grid and roster
-specs are sibling drafts (same folder).
+What this draft changes in the specs as built, to update in the same commit as the implementation. The grid spec is abandoned (2026-12-08) and the roster spec is built (UI-COACH-ROSTER).
 
 | Spec | Requirement or section | Change |
 |---|---|---|
@@ -600,6 +612,5 @@ specs are sibling drafts (same folder).
 | SYS-SEC | `-03` | Notes that system notifications are raised by the running page with no push service (`-74`, O17); a push service would break `-03` and SYS-DATA-01 |
 | SYS-SHARE | `-04`, `-12`, `-15`, `-17`, new requirements | `-04` and `-12`: a consumer receives a spectator projection, not the full document, in the follow tab (`-95`); `-15`: reconcile « no minor-specific handling » with the default `HIDDEN` and the consent responsibility of `-90` (O19); `-17`: French wording of the stale states (O20); new requirements for the publication settings and the delay (`-92`, `-94`) |
 | SYS-SYNC | §S23 decisions 7 and 14 | Decision 7 « Data allowed in Spectator View »: the projection of section 6; decision 14 « Optional Spectator View publication delay »: 0–120 s, club-level (`-94`) |
-| UI-COACH-GRID (draft, v1.0 → 1.1) | §5.3 catalogue, §6 templates, §12.7 test matrix | Add `followedPlayerCard` (2 × 1 and 3 × 1), `spectatorPlayerCard` (1 × 1, fixed) and `spectatorPlayerDetail` (6 × 4); add the Spectator templates of `-11` and `-12`; add the follow tab on all devices and orientations to the test matrix |
 | UI-COACH-ROSTER (draft, v1.0 → 1.1) | §6 player card, §8 momentum | The Spectator View reuses the card with a star, an always-visible position label and a form band (`-31`); momentum is the source of the public form label (mapping of `-60`) and is never published (`-68`) |
 | Colour rule (all specs) | — | Green, blue and red stay reserved for trend and momentum in the Coach View; they do not appear in the follow tab (`-64`); cyan, lavender and amber identify players (slots) and never express level; the rest of the Spectator View keeps its HOME / AWAY and outcome colours |

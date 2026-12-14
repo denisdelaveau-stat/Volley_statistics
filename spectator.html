@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="css/player-card.css">
   <link rel="stylesheet" href="spectator.css">
   <link rel="stylesheet" href="css/ranking.css">
+  <link rel="stylesheet" href="css/spectator-follow.css">
   <link rel="stylesheet" href="css/spectator-effects.css">
   <link rel="stylesheet" href="css/themes.css">
   <!-- TEST MODE (removable) -->
@@ -35,6 +36,7 @@
     <button type="button" data-tab="live-timeline" aria-selected="true">TIMELINE</button>
     <button type="button" data-tab="live-graph">GRAPH</button>
     <button type="button" data-tab="ranking">RANKING</button>
+    <button type="button" data-tab="follow">FOLLOW</button>
   </nav>
 
   <section class="spectator-livebar" aria-label="Navigation entre les sets" data-i18n-attr="aria-label:spectator.setNavLabel">
@@ -165,6 +167,9 @@
       </section>
       <p class="ranking-note"><b>Highlight</b><span data-i18n="spectator.noteHighlight"> : points marqués.</span> <b>Lowlight</b><span data-i18n="spectator.noteLowlight"> : erreurs.</span> <b>Delta</b><span data-i18n="spectator.noteDelta"> : points marqués − erreurs. Les actions neutres restent comptées dans le total.</span></p>
     </section>
+    <section class="spectator-panel follow-panel" data-panel="follow" hidden aria-label="FOLLOW">
+      <div id="followRoot" class="follow-root"></div>
+    </section>
   </main>
 </div>
 <div class="fatal" id="fatal" hidden><h1 data-i18n="spectator.archiveUnavailable">Archive indisponible</h1><p id="fatalText"></p><a href="index.html" data-i18n="spectator.backToMain">Retour à la page principale</a></div>
@@ -181,6 +186,8 @@
 <script src="js/spectator-live-score.js"></script>
 <script src="js/shared-ranking.js"></script>
 <script src="js/spectator-ranking.js"></script>
+<script src="js/spectator-follow-model.js"></script>
+<script src="js/spectator-follow.js"></script>
 <script src="js/spectator-timeline.js"></script>
 <script src="js/spectator-graph.js"></script>
 <script src="js/spectator-effects.js"></script>

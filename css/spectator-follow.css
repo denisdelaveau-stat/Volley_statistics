@@ -1,0 +1,284 @@
+/* FOLLOW tab of the Spectator View (UI-SPECTATOR-FOLLOW): « Mes joueurs », the card of the player, the roster. */
+.follow-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 8px 0 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.follow-label {
+  margin: 0 2px;
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+.follow-hint {
+  margin: 0 2px;
+  font-size: 13px;
+  color: var(--cyan);
+  font-weight: 700;
+}
+.follow-chips {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+@media (min-width: 648px) {
+  .follow-chips {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.follow-chip {
+  position: relative;
+  min-height: 56px;
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--slot, var(--line));
+  border-radius: 12px;
+  background: var(--panel2);
+  overflow: hidden;
+}
+.follow-chip > .follow-body {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 4px 6px 8px;
+}
+.follow-chip b {
+  display: block;
+  font-size: 14px;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.follow-chip small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.follow-chip.selected {
+  outline: 2px solid #fff;
+}
+.follow-chip.add {
+  border-style: dashed;
+  border-left-width: 1px;
+  align-items: center;
+  justify-content: center;
+  color: var(--cyan);
+  font-weight: 700;
+  font-size: 12px;
+  text-align: center;
+  background: transparent;
+  cursor: pointer;
+}
+.follow-body,
+.follow-star {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.follow-star {
+  flex: 0 0 44px;
+  width: 44px;
+  min-height: 44px;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--slot, var(--cyan));
+}
+.follow-star:focus-visible,
+.follow-body:focus-visible,
+.follow-chip.add:focus-visible,
+.follow-seg button:focus-visible,
+.follow-toast button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.follow-banner {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  min-height: 88px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.follow-banner .ghost {
+  position: absolute;
+  right: -4px;
+  top: -20px;
+  font-size: 128px;
+  font-weight: 900;
+  font-style: italic;
+  opacity: 0.2;
+  color: var(--slot, #cfe0ee);
+  pointer-events: none;
+}
+.follow-badge {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 3px solid var(--slot, var(--muted));
+  color: var(--slot, var(--text));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 18px;
+}
+.follow-banner .name {
+  font-size: 20px;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+.follow-banner .meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+.follow-roster {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+@media (min-width: 648px) {
+  .follow-roster {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (min-width: 900px) {
+  .follow-roster {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+.follow-card {
+  position: relative;
+  min-height: 104px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel2);
+}
+.follow-card.selected {
+  outline: 2px solid #fff;
+}
+.follow-card .follow-body {
+  display: block;
+  width: 100%;
+  min-height: 104px;
+  padding: 8px 44px 8px 10px;
+}
+.follow-card .num {
+  font-size: 26px;
+  font-weight: 900;
+  font-style: italic;
+  color: var(--slot, var(--text));
+}
+.follow-card .nm {
+  display: block;
+  font-weight: 800;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+.follow-card small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+}
+.follow-card .follow-star {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+.follow-card.pulse .follow-star:not(.on) {
+  animation: follow-pulse 1.1s ease-in-out infinite;
+}
+@keyframes follow-pulse {
+  50% {
+    transform: scale(1.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .follow-card.pulse .follow-star:not(.on) {
+    animation: none;
+    outline: 2px dashed var(--cyan);
+  }
+}
+.follow-seg {
+  display: inline-flex;
+  align-self: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.follow-seg button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 800;
+  font-size: 13px;
+  min-height: 44px;
+  padding: 0 20px;
+  cursor: pointer;
+}
+.follow-seg button[aria-pressed='true'] {
+  background: var(--cyan);
+  color: #02233b;
+}
+.follow-seg button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.follow-note {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.follow-empty {
+  margin: 12px 0;
+  text-align: center;
+  color: var(--muted);
+}
+.follow-toast {
+  position: sticky;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #0b3a5e;
+  border: 1px solid var(--cyan);
+  font-size: 14px;
+}
+.follow-toast[hidden] {
+  display: none;
+}
+.follow-toast button {
+  appearance: none;
+  border: 1px solid var(--cyan);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--cyan);
+  font: inherit;
+  font-weight: 800;
+  min-height: 44px;
+  padding: 0 14px;
+  cursor: pointer;
+}

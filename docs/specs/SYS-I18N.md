@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-I18N` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-11-27 |
+| Last review | 2026-12-14 |
 | Source of truth | `js/shared-i18n.js` (`window.VolleyI18n`), `js/i18n/fr.js`, `js/i18n/en.js` (`window.VolleyI18nMessages`), `settings.js` (language choice) |
 | Related specs | UI-HOME (Settings), SYS-ARCH (load order), SYS-QA (test language), every UI-* spec (texts) |
 
@@ -37,7 +37,7 @@ rules every screen follows so that no text is left untranslated.
 | `SYS-I18N-05` | A key missing in English falls back to French; a key missing everywhere shows the key itself and is reported once in the console. | Robustness |
 | `SYS-I18N-06` | Each page translates its static text once its markup is parsed and before its app scripts render (`VolleyI18n.apply()`), so that static text never overwrites what a script has rendered. | SYS-ARCH-03 |
 | `SYS-I18N-07` | `<html lang>` follows the chosen language. | Accessibility |
-| `SYS-I18N-08` | Product names (Volley Horizon, LIVE COURT, PLAYER FOCUS), statistic codes (PTS, ERR, EFF, SO, BP, KILL…), HOME / AWAY and the Spectator View tab and ranking labels already in English (SCORES, TIMELINE, GRAPH, RANKING, Highlight, Lowlight, Delta) stay the same in both languages. | Decision of 2026-11-27 |
+| `SYS-I18N-08` | Product names (Volley Horizon, LIVE COURT, PLAYER FOCUS), statistic codes (PTS, ERR, EFF, SO, BP, KILL…), HOME / AWAY and the Spectator View tab and ranking labels already in English (SCORES, TIMELINE, GRAPH, RANKING, FOLLOW, Highlight, Lowlight, Delta) stay the same in both languages. | Decision of 2026-11-27 |
 | `SYS-I18N-09` | Text inserted as HTML is escaped (`VolleyDom.esc(t(…))`) like any other value. | SYS-SEC |
 | `SYS-I18N-10` | Dates and times use the chosen language (`Intl` / `toLocaleTimeString` with `VolleyI18n.lang()`). | Product rule |
 
@@ -88,3 +88,4 @@ language of their assertions (`UI_LANGUAGE`, SYS-QA).
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-27 | First version; replaces the i18n row of `docs/ARCHITECTURE.md`. |
+| 1.1 | 2026-12-14 | The Spectator tab « FOLLOW » joins the English labels kept in both languages (`-08`). |
