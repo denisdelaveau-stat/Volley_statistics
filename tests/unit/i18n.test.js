@@ -13,6 +13,7 @@ const DYNAMIC_PREFIXES = [
   'coach.ov.',
   'spectator.follow.role.',
   'spectator.follow.tile.',
+  'spectator.follow.form.',
   'spectator.follow.hl.',
   'attackShare.mixPoint',
   'grade.',

@@ -1208,6 +1208,13 @@ window.VolleyI18nMessages.fr = {
   'spectator.follow.open': 'Voir la fiche de {name}',
   'spectator.follow.onCourt': 'Sur le terrain',
   'spectator.follow.bench': 'Banc',
+  'spectator.follow.form.IN_FORM': 'En forme',
+  'spectator.follow.form.IN_RHYTHM': 'Dans son rythme',
+  'spectator.follow.form.IN_THE_MATCH': 'Dans le match',
+  'spectator.follow.form.FINDING_PACE': 'Prend ses marques',
+  'spectator.follow.formInfo': 'La forme',
+  'spectator.follow.formExplain':
+    'La forme décrit l’allure du set en cours pour chaque joueur. « En forme » : le jeu progresse. « Dans son rythme » : le jeu est régulier. « Dans le match » : le joueur est engagé. « Prend ses marques » : pas encore assez d’actions pour juger.',
   'spectator.follow.follow': 'Suivre',
   'spectator.follow.scope': 'Période',
   'spectator.follow.scopeMatch': 'Match',

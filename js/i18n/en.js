@@ -1204,6 +1204,13 @@ window.VolleyI18nMessages.en = {
   'spectator.follow.open': 'Open the card of {name}',
   'spectator.follow.onCourt': 'On court',
   'spectator.follow.bench': 'Bench',
+  'spectator.follow.form.IN_FORM': 'In form',
+  'spectator.follow.form.IN_RHYTHM': 'In rhythm',
+  'spectator.follow.form.IN_THE_MATCH': 'In the match',
+  'spectator.follow.form.FINDING_PACE': 'Finding pace',
+  'spectator.follow.formInfo': 'Form',
+  'spectator.follow.formExplain':
+    'Form describes the pace of the current set for each player. “In form”: the game is improving. “In rhythm”: the game is steady. “In the match”: the player is engaged. “Finding pace”: not enough actions yet to judge.',
   'spectator.follow.follow': 'Follow',
   'spectator.follow.scope': 'Scope',
   'spectator.follow.scopeMatch': 'Match',

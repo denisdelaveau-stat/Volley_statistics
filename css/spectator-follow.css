@@ -355,3 +355,60 @@
   color: var(--muted);
   white-space: nowrap;
 }
+
+.follow-card .follow-body {
+  padding-bottom: 34px;
+}
+.follow-form {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 0 0 11px 11px;
+  background: #2a3a52;
+  color: #e6edf7;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.follow-form.in_form {
+  background: #21e4df;
+  color: #07121f;
+}
+.follow-pill {
+  margin-left: auto;
+  border: 1px solid var(--muted);
+  border-radius: 99px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.follow-info {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--cyan);
+  font: inherit;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 0 8px;
+  cursor: pointer;
+  align-self: flex-start;
+}
+.follow-explain {
+  text-align: left;
+}
+.follow-banner {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.follow-banner .follow-pill {
+  margin-left: 0;
+}

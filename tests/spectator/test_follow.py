@@ -139,3 +139,37 @@ def test_the_detail_card_shows_the_tiles_the_chart_and_the_highlights_and_the_sc
     assert json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))["scope"] == "set"
     assert not errors
     page.close()
+
+
+FORMS = {"En forme", "Dans son rythme", "Dans le match", "Prend ses marques"}
+
+
+def test_every_home_card_carries_a_form_band_with_one_of_the_four_words(browser):
+    page, errors = follow_tab(browser)
+    bands = [b.strip().lstrip("↗→●◔ ").strip() for b in page.locator(".follow-card .follow-form").all_inner_texts()]
+    assert len(bands) == 5
+    assert set(bands) <= FORMS, bands
+    assert not errors
+    page.close()
+
+
+def test_form_bands_use_no_red_green_or_blue_and_the_icon_is_decorative(browser):
+    page, _ = follow_tab(browser)
+    colours = page.evaluate(
+        "[...document.querySelectorAll('.follow-form')].map(e => getComputedStyle(e).backgroundColor)"
+    )
+    allowed = {"rgb(42, 58, 82)", "rgb(33, 228, 223)"}
+    assert set(colours) <= allowed, colours
+    assert page.locator(".follow-form [aria-hidden='true']").count() == page.locator(".follow-form").count()
+    page.close()
+
+
+def test_the_banner_shows_the_form_and_the_info_button_explains_it(browser):
+    page, _ = follow_tab(browser)
+    page.locator('[data-follow-open="HOME:7"]').first.click()
+    assert page.locator(".follow-banner .follow-pill").count() == 1
+    assert page.locator(".follow-explain").count() == 0
+    page.locator("[data-follow-form-info]").click()
+    text = page.locator(".follow-explain").inner_text()
+    assert "allure du set en cours" in text and "Prend ses marques" in text
+    page.close()

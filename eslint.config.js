@@ -71,6 +71,7 @@ module.exports = [
       'js/admin.js',
       'js/spectator-follow-model.js',
       'js/spectator-follow-stats.js',
+      'js/spectator-follow-form.js',
     ],
     languageOptions: { globals: { module: 'readonly', require: 'readonly' } },
   },

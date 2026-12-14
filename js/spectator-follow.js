@@ -9,7 +9,10 @@
     t = window.VolleyI18n.t,
     esc = window.VolleyDom.esc;
   if (!P || !M || !window.VolleyFollowStats) return;
-  var FS = window.VolleyFollowStats;
+  var FS = window.VolleyFollowStats,
+    FF = window.VolleyFollowForm,
+    damp = FF && FF.damper(),
+    formOpen = false;
   var S = null,
     toast = null,
     addUntil = 0,
@@ -76,6 +79,17 @@
   function statusLabel(s) {
     return s === 'ON' ? t('spectator.follow.onCourt') : s === 'BENCH' ? t('spectator.follow.bench') : '';
   }
+  // The form label of a HOME player over the set shown, damped (-65, -66); null when it cannot be given.
+  function formOf(R, team, p) {
+    var V = window.VolleyPlayer;
+    if (!FF || !window.VolleyRoster || team !== 'HOME' || !V || !R.coach) return null;
+    var set = shownSet(R.coach),
+      code = FF.compute(V, window.VolleyRoster, R.coach, p.number, M.roleCode(p.position), set);
+    return damp(key(team, p), set, code, Date.now());
+  }
+  function formLabel(code) {
+    return t('spectator.follow.form.' + code);
+  }
   function slotStyle(slot) {
     return slot == null ? '' : ' style="--slot:' + M.SLOT_COLORS[slot] + '"';
   }
@@ -127,7 +141,8 @@
     })[0];
     if (!p) return '';
     var f = M.find(s, s.selected.team, p),
-      stt = statusLabel(status(R.coach, s.selected.team, p));
+      stt = statusLabel(status(R.coach, s.selected.team, p)),
+      form = formOf(R, s.selected.team, p);
     return (
       '<section class="follow-banner"' +
       slotStyle(f ? f.slot : null) +
@@ -140,6 +155,13 @@
       '</div><div class="meta">' +
       esc([roleLabel(p.position), stt].filter(Boolean).join(' · ')) +
       '</div></div>' +
+      (form
+        ? '<span class="follow-pill"><span aria-hidden="true">' +
+          FF.ICON[form] +
+          '</span> ' +
+          esc(formLabel(form)) +
+          '</span>'
+        : '') +
       (f
         ? ''
         : '<button type="button" class="follow-cta" data-follow-star="' +
@@ -284,6 +306,7 @@
       f = M.find(s, team, p),
       sel = s.selected && s.selected.team === team && s.selected.number === p.number,
       stt = statusLabel(status(R.coach, team, p)),
+      form = formOf(R, team, p),
       adding = Date.now() < addUntil;
     return (
       '<div class="follow-card' +
@@ -303,7 +326,17 @@
       esc(roleLabel(p.position)) +
       '</small><small>' +
       esc(stt) +
-      '</small></button><button type="button" class="follow-star' +
+      '</small>' +
+      (form
+        ? '<span class="follow-form ' +
+          form.toLowerCase() +
+          '"><span aria-hidden="true">' +
+          FF.ICON[form] +
+          '</span> ' +
+          esc(formLabel(form)) +
+          '</span>'
+        : '') +
+      '</button><button type="button" class="follow-star' +
       (f ? ' on' : '') +
       '" data-follow-star="' +
       esc(key(team, p)) +
@@ -376,6 +409,16 @@
       '>' +
       esc(t('spectator.follow.teamAway')) +
       '</button></div>' +
+      (FF
+        ? '<button type="button" class="follow-info" data-follow-form-info aria-expanded="' +
+          formOpen +
+          '">ⓘ ' +
+          esc(t('spectator.follow.formInfo')) +
+          '</button>' +
+          (formOpen
+            ? '<p class="follow-note follow-explain" role="note">' + esc(t('spectator.follow.formExplain')) + '</p>'
+            : '')
+        : '') +
       (R.AWAY ? '' : '<p class="follow-note">' + esc(t('spectator.follow.awayHidden')) + '</p>') +
       '<div class="follow-toast" role="status" aria-live="polite"' +
       (toast ? '' : ' hidden') +
@@ -438,7 +481,7 @@
     bound = true;
     root.addEventListener('click', function (e) {
       var el = e.target.closest(
-        '[data-follow-star],[data-follow-open],[data-follow-add],[data-follow-team],[data-follow-undo],[data-follow-scope]'
+        '[data-follow-star],[data-follow-open],[data-follow-add],[data-follow-team],[data-follow-undo],[data-follow-scope],[data-follow-form-info]'
       );
       if (!el || el.disabled) return;
       if (el.hasAttribute('data-follow-star')) toggleStar(el.getAttribute('data-follow-star'));
@@ -455,6 +498,8 @@
       } else if (el.hasAttribute('data-follow-team')) {
         S = M.setTeam(load(), el.getAttribute('data-follow-team'));
         save();
+      } else if (el.hasAttribute('data-follow-form-info')) {
+        formOpen = !formOpen;
       } else if (el.hasAttribute('data-follow-scope')) {
         S = M.setScope(load(), el.getAttribute('data-follow-scope'));
         save();
