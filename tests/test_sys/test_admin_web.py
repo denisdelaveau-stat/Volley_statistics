@@ -27,6 +27,20 @@ def ask(dev, answer):
     dev.answer = answer
 
 
+def rows_count(p, n, timeout=30000):
+    # The list is drawn again after each answer of the remote server: wait for the expected number of rows, never a pause.
+    p.wait_for_function("n => document.querySelectorAll('tr.row').length === n", arg=n, timeout=timeout)
+
+
+def row_with(p, *texts, timeout=30000):
+    # The row that shows all these texts, once the server data is drawn (e.g. a number changed: « #12 »).
+    loc = p.locator("tr.row")
+    for t in texts:
+        loc = loc.filter(has_text=t)
+    loc.first.wait_for(timeout=timeout)
+    return loc.first
+
+
 def team_column(p, name):
     # The name of a team is in the header of its column; the drop zone (.ad-drop) below holds only its players.
     return p.locator("section.ad-col[data-team]", has=p.locator("header b", has_text=name))
@@ -98,13 +112,12 @@ def test_16_players_teams_memberships(club, device, run_id):
     p.wait_for_selector("text=Ce joueur est déjà dans cette équipe.", timeout=10000)
     p.locator("nav a[data-page=players]").click()
     p.fill("#adQ", player)  # 16.13
-    p.wait_for_timeout(500)
-    assert p.locator("tr.row").count() == 1
+    rows_count(p, 1)
     p.locator("tr.row").click()
     p.locator("#adDrawer [data-field=number]").first.fill("12")  # 16.10
     p.locator("#adDrawer [data-field=number]").first.dispatch_event("change")
     p.wait_for_selector("text=Enregistré", timeout=10000)
-    assert "12" in p.locator("tr.row").inner_text()
+    row_with(p, player, "#12")  # « Enregistré » comes before the list is drawn again with the server data
     other = f"E2E autre {run_id}"  # 16.11 and 16.12: a second team with another player numbered 12
     p.locator("nav a[data-page=teams]").click()
     ask(dev, other)
@@ -124,27 +137,23 @@ def test_16_players_teams_memberships(club, device, run_id):
     drop.locator(".ad-chip", has_text=mate).wait_for(timeout=10000)
     p.locator("nav a[data-page=players]").click()
     p.fill("#adQ", mate)
-    p.wait_for_timeout(500)
-    p.locator("tr.row").first.click()
+    row_with(p, mate).click()
     p.locator("#adDrawer [data-field=number]").first.fill("12")
     p.locator("#adDrawer [data-field=number]").first.dispatch_event("change")
     p.wait_for_selector("text=Ce numéro est déjà pris dans cette équipe.", timeout=10000)  # 16.11
     p.locator("#adClose").click()
     p.fill("#adQ", player)
-    p.wait_for_timeout(500)
-    assert other in p.locator("tr.row").first.inner_text() and team in p.locator("tr.row").first.inner_text(), "16.12"
+    row_with(p, player, other, team)  # 16.12: one player in the two teams
     p.reload()  # 16.17: the data comes from the server
     p.wait_for_selector("#adClub", timeout=15000)
     p.select_option("#adClub", club["club"])
     p.fill("#adQ", player)
-    p.wait_for_timeout(1000)
-    assert p.locator("tr.row").count() == 1 and "12" in p.locator("tr.row").inner_text()
+    row_with(p, player, "#12")
+    rows_count(p, 1)
     p.locator("tr.row").click()
     p.locator("#adDelPlayer").click()  # 16.14 (confirmed by the dialog handler)
-    p.wait_for_timeout(1500)
     p.fill("#adQ", player)
-    p.wait_for_timeout(500)
-    assert p.locator("tr.row").count() == 0
+    rows_count(p, 0)
     p.locator("nav a[data-page=teams]").click()
     team_column(p, team).locator("[data-delete]").click()
     team_column(p, team).wait_for(state="detached", timeout=30000)
