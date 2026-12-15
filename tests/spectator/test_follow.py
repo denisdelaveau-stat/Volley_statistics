@@ -356,7 +356,9 @@ def test_landscape_tablet_puts_the_roster_left_3_wide_and_the_card_of_the_player
     assert b["side"]["x"] < b["main"]["x"] and b["side"]["y"] == b["main"]["y"], b
     assert b["columns"] == 3 and b["square"] and b["width"] >= 98, b
     assert b["main"]["w"] > 1.8 * b["side"]["w"], "the card of the player is about twice the roster"
-    assert not b["overlap"] and b["clipped"] == 0 and b["smallText"] == 0 and not b["hscroll"], b
+    assert not b["overlap"] and b["clipped"] == 0 and b["smallText"] == 0 and not b["hscroll"], {
+        k: b[k] for k in ("overlap", "clipped", "smallText", "hscroll", "width")
+    }
     assert not errors
     page.close()
 
@@ -440,7 +442,7 @@ def test_ipad_mini_landscape_fits_the_whole_follow_grid_under_a_thin_top_line(br
     bottom = page.evaluate("Math.max(...['.follow-side', '.follow-main'].map(s => document.querySelector(s).getBoundingClientRect().bottom))")
     assert bottom <= 744, ("the grid ends on the screen", bottom)
     assert b["columns"] == 3 and b["visibleRows"] == 4 and 98 <= b["width"] <= 120, b
-    assert b["clipped"] == 0 and b["smallText"] == 0 and not b["overlap"], b
+    assert b["clipped"] == 0 and b["smallText"] == 0 and not b["overlap"], {k: b[k] for k in ("clipped", "smallText", "overlap", "width")}
     cut = page.evaluate(
         """() => [...document.querySelectorAll('.follow-roster .follow-card .nm, .follow-roster .follow-card small:not(.follow-stt)')]
           .filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)"""

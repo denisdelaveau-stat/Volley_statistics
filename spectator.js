@@ -37,6 +37,7 @@
     renderMomentum(st.model);
     renderRanking();
     if (P.renderFollow) P.renderFollow();
+    if (P.renderWmn) P.renderWmn();
     $('archiveBadge').textContent = st.model.finished ? t('spectator.finished') : 'LIVE';
     $('awayName').textContent = 'AWAY';
     $('homeName').textContent = 'HOME';

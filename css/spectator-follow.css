@@ -782,4 +782,10 @@
   .follow-roster .follow-form > [aria-hidden='true'] {
     display: none;
   }
+  /* With a wider font (the Linux test machines, a user font) the longest word wraps on two lines instead of being cut. */
+  .follow-roster .follow-form {
+    white-space: normal;
+    text-align: center;
+    line-height: 12px;
+  }
 }

@@ -48,6 +48,9 @@
     <button id="returnToLive" class="return-to-live" type="button" hidden data-i18n="spectator.backToLive">Retour au direct</button>
   </section>
 
+  <section class="spectator-wmn" id="wmnCard" hidden aria-label="Ce qui compte maintenant" data-i18n-attr="aria-label:spectator.wmn.region"></section>
+  <p class="visually-hidden" id="wmnAnnounce" aria-live="polite"></p>
+
   <main>
     <section class="spectator-panel live-score-panel" data-panel="live-score" hidden>
       <section class="live-overview" aria-label="Score et momentum du match" data-i18n-attr="aria-label:spectator.overviewLabel">
@@ -196,6 +199,8 @@
 <script src="js/spectator-timeline.js"></script>
 <script src="js/spectator-graph.js"></script>
 <script src="js/spectator-effects.js"></script>
+<script src="js/spectator-wmn.js"></script>
+<script src="js/spectator-wmn-view.js"></script>
 <!-- TEST MODE (removable) -->
 <script src="js/shared-testmode.js"></script>
 <script src="vendor/supabase/supabase.js"></script>

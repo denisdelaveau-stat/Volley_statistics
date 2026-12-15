@@ -2069,3 +2069,153 @@ body {
     margin: 4px 0 8px;
   }
 }
+
+/* What Matters Now (« Ce qui compte maintenant », docs/specs/UI-SPECTATOR-NOW.md), variant D: an ordinary insight is a
+   quiet line under the set bar; a set or match point (CRITICAL) becomes a large amber banner. */
+.spectator-wmn {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto 8px;
+  color: var(--sp-text, #d9e7f5);
+}
+.spectator-wmn[hidden] {
+  display: none;
+}
+.wmn-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  min-height: 44px;
+  padding: 0 2px;
+  border-bottom: 1px dashed var(--sp-line, #14304d);
+}
+.wmn-type {
+  color: var(--sp-accent, #22d3ee);
+  font-weight: 900;
+  font-size: 11px;
+  letter-spacing: 0.7px;
+  white-space: nowrap;
+}
+.wmn-type i {
+  font-style: normal;
+}
+.wmn-msg {
+  flex: 1 1 260px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--sp-text, #f4fbff);
+}
+.wmn-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+.wmn-act {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: none;
+  color: var(--sp-accent, #22d3ee);
+  font: inherit;
+  font-weight: 800;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.wmn-x {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--sp-text, #a9c2d8);
+  font-size: 14px;
+  cursor: pointer;
+}
+.wmn-act:focus-visible,
+.wmn-x:focus-visible {
+  outline: 2px solid var(--sp-accent, #22d3ee);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+.wmn-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 6px 2px 4px;
+  font-size: 12px;
+  color: var(--sp-text, #a9c2d8);
+}
+.wmn-evidence[hidden] {
+  display: none;
+}
+.wmn-ev {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wmn-ev b {
+  font-size: 14px;
+}
+.wmn-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.wmn-dots i {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 16px;
+  text-align: center;
+}
+/* Team colours of the Spectator View (UI-SPECTATOR-NOW-91), never the side-out / break-point colours. */
+.wmn-dots i.home {
+  background: var(--vl-home-momentum);
+  color: var(--sp-ink, #001f0d);
+}
+.wmn-dots i.away {
+  background: var(--vl-away-momentum);
+  color: var(--sp-text, #fff);
+}
+.spectator-wmn[data-priority='CRITICAL'] .wmn-line {
+  gap: 4px 16px;
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--sp-watch, #ffd15b);
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(255, 209, 91, 0.22), rgba(255, 209, 91, 0.06));
+}
+.spectator-wmn[data-priority='CRITICAL'] .wmn-type {
+  color: var(--sp-watch, #ffd15b);
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+.spectator-wmn[data-priority='CRITICAL'] .wmn-msg {
+  font-size: 17px;
+  font-weight: 600;
+}
+@media (max-width: 560px) {
+  .spectator-wmn {
+    padding: 0 2px;
+  }
+  .wmn-msg {
+    flex-basis: 100%;
+    order: 2;
+  }
+  .wmn-type {
+    order: 1;
+  }
+  .wmn-actions {
+    order: 3;
+    margin-left: -8px;
+  }
+  .spectator-wmn[data-priority='CRITICAL'] .wmn-msg {
+    font-size: 15px;
+  }
+}

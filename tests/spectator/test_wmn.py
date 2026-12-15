@@ -1,0 +1,175 @@
+"""What Matters Now (« Ce qui compte maintenant »), the card of the Spectator View: variant D (docs/specs/UI-SPECTATOR-NOW.md)."""
+from __future__ import annotations
+
+import copy
+
+from spectator_support import archive_v2, open_spectator
+
+IPHONE_13 = {"width": 390, "height": 844}
+IPAD_MINI_LANDSCAPE = {"width": 1133, "height": 744}
+
+
+def rows(winners, first="AWAY"):
+    """Rows of archive_v2 from the winners, 'H' or 'A' per rally."""
+    home = away = 0
+    serving, out = first, []
+    for c in winners:
+        winner = "HOME" if c == "H" else "AWAY"
+        if winner == "HOME":
+            home += 1
+        else:
+            away += 1
+        out.append((away, home, winner, serving))
+        serving = winner
+    return out
+
+
+MOMENTUM = "HAHAHAHHAHHHH"  # 6 of the last 8 points for HOME: momentum shift
+SET_POINT = "HA" * 22 + "HAH"  # 24–23
+SIDE_OUT = "HA" * 8  # nothing worth saying
+
+
+def card(page):
+    return page.evaluate(
+        """() => { const c = document.getElementById('wmnCard');
+          return { hidden: c.hidden, priority: c.dataset.priority, type: c.dataset.type,
+                   label: c.hidden ? '' : document.getElementById('wmnType').textContent.trim(),
+                   message: c.hidden ? '' : document.getElementById('wmnMessage').textContent.trim() }; }"""
+    )
+
+
+def test_a_momentum_shift_is_a_quiet_line_under_the_set_bar_on_every_tab(browser):
+    page, errors = open_spectator(browser, archive_v2(rows(MOMENTUM)))
+    c = card(page)
+    assert not c["hidden"]
+    assert c["priority"] == "HIGH" and c["type"] == "MOMENTUM_SHIFT"
+    assert c["label"] == "▲ CHANGEMENT DE MOMENTUM"
+    assert c["message"] == "HOME a gagné 6 des 8 derniers points."
+    # Below the set bar, above the content, on every tab; the tab never changes by itself.
+    assert page.locator('[data-tab="live-timeline"]').get_attribute("aria-selected") == "true"
+    for tab in ["live-score", "live-timeline", "live-graph", "ranking", "follow"]:
+        page.click(f'[data-tab="{tab}"]')
+        bar = page.locator(".spectator-livebar").bounding_box()
+        box = page.locator("#wmnCard").bounding_box()
+        panel = page.locator(f'[data-panel="{tab}"]').bounding_box()
+        assert bar["y"] + bar["height"] <= box["y"] + 1 and box["y"] + box["height"] <= panel["y"] + 1, tab
+    # Variant D: an ordinary insight is a line, not a banner.
+    assert page.evaluate("getComputedStyle(document.querySelector('#wmnCard .wmn-line')).borderTopStyle") == "none"
+    assert errors == []
+    page.close()
+
+
+def test_a_set_point_becomes_the_amber_banner_with_the_recent_flow(browser):
+    page, errors = open_spectator(browser, archive_v2(rows(SET_POINT)))
+    c = card(page)
+    assert c["priority"] == "CRITICAL" and c["type"] == "CRITICAL_SCORE"
+    assert c["label"] == "● BALLE DE SET"
+    assert c["message"] == "HOME mène 24–23 après 3 des 5 derniers rallyes."
+    assert page.evaluate("getComputedStyle(document.querySelector('#wmnCard .wmn-line')).borderTopStyle") == "solid"
+    assert errors == []
+    page.close()
+
+
+def test_nothing_is_shown_when_nothing_matters(browser):
+    page, errors = open_spectator(browser, archive_v2(rows(SIDE_OUT)))
+    assert card(page)["hidden"]
+    assert page.locator("#wmnCard").bounding_box() is None, "no placeholder, no empty card"
+    page.close()
+
+
+def test_no_card_once_the_match_is_over(browser):
+    page, errors = open_spectator(browser, archive_v2(rows(MOMENTUM), status="COMPLETED"))
+    assert card(page)["hidden"]
+    page.close()
+
+
+def test_why_shows_the_facts_and_view_context_opens_the_momentum(browser):
+    page, errors = open_spectator(browser, archive_v2(rows(MOMENTUM)))
+    assert page.locator("#wmnEvidence").is_hidden()
+    page.click("#wmnWhy")
+    assert page.locator("#wmnWhy").get_attribute("aria-expanded") == "true"
+    dots = page.locator("#wmnEvidence .wmn-dots i").all_text_contents()
+    assert "".join(dots) == MOMENTUM[-8:]
+    assert dots.count("H") == 6
+    page.click("[data-wmn-open]")
+    assert page.locator('[data-tab="live-score"]').get_attribute("aria-selected") == "true"
+    assert not card(page)["hidden"], "the insight stays shown"
+    assert errors == []
+    page.close()
+
+
+def test_a_dismissed_insight_stays_dismissed_after_a_rebuild(browser):
+    doc = archive_v2(rows(MOMENTUM))
+    page, errors = open_spectator(browser, doc)
+    page.click("#wmnDismiss")
+    assert card(page)["hidden"]
+    page.evaluate("window.VolleySpectator.refresh()")
+    assert card(page)["hidden"]
+    assert errors == []
+    page.close()
+
+
+def test_a_new_point_raises_the_insight_without_moving_the_page(browser):
+    page, errors = open_spectator(browser, archive_v2(rows("HAHAHAHHAHH")))
+    assert card(page)["hidden"]
+    page.click('[data-tab="ranking"]')
+    page.evaluate("d => window.VolleySpectator.setArchive(d)", archive_v2(rows("HAHAHAHHAHHH")))
+    assert not card(page)["hidden"]
+    assert page.locator('[data-tab="ranking"]').get_attribute("aria-selected") == "true"
+    assert page.evaluate("document.getElementById('wmnAnnounce').textContent") == (
+        "CHANGEMENT DE MOMENTUM. HOME a gagné 6 des 8 derniers points."
+    )
+    assert errors == []
+    page.close()
+
+
+def test_a_corrected_point_removes_the_insight_at_once(browser):
+    doc = archive_v2(rows(SET_POINT))
+    page, errors = open_spectator(browser, doc)
+    assert card(page)["type"] == "CRITICAL_SCORE"
+    fixed = copy.deepcopy(doc)
+    fixed["rallies"][-1]["status"] = "VOIDED"
+    page.evaluate("d => window.VolleySpectator.setArchive(d)", fixed)
+    assert card(page)["type"] != "CRITICAL_SCORE" or card(page)["hidden"]
+    assert errors == []
+    page.close()
+
+
+def test_english_wording(browser):
+    page, errors = open_spectator(browser, archive_v2(rows(SET_POINT)))
+    page.evaluate("localStorage.setItem('volleyLive.language.v1', JSON.stringify('en'))")
+    page.reload()
+    page.wait_for_timeout(100)
+    c = card(page)
+    assert c["label"] == "● SET POINT"
+    assert c["message"] == "HOME lead 24–23 after winning 3 of the last 5 rallies."
+    page.close()
+
+
+def check_fits(page):
+    width = page.evaluate("document.documentElement.scrollWidth")
+    assert width <= page.viewport_size["width"], width
+    for sel in ["[data-wmn-open]", "#wmnWhy", "#wmnDismiss"]:
+        box = page.locator(sel).bounding_box()
+        assert box["height"] >= 44 and box["width"] >= 44, sel
+        assert box["x"] >= 0 and box["x"] + box["width"] <= page.viewport_size["width"], sel
+
+
+def test_iphone_13_and_360_px_without_horizontal_scroll(browser):
+    for viewport in [IPHONE_13, {"width": 360, "height": 740}]:
+        for seq in [MOMENTUM, SET_POINT]:
+            page, errors = open_spectator(browser, archive_v2(rows(seq)), viewport=viewport)
+            page.click("#wmnWhy")
+            check_fits(page)
+            assert errors == []
+            page.close()
+
+
+def test_ipad_landscape_card_spans_the_width_under_the_thin_top_line(browser):
+    page, errors = open_spectator(browser, archive_v2(rows(SET_POINT)), viewport=IPAD_MINI_LANDSCAPE)
+    check_fits(page)
+    nav = page.locator(".spectator-nav").bounding_box()
+    box = page.locator("#wmnCard").bounding_box()
+    assert box["y"] >= nav["y"] + nav["height"] - 1
+    assert box["width"] >= nav["width"] - 2
+    page.close()

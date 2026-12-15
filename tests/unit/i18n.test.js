@@ -15,6 +15,7 @@ const DYNAMIC_PREFIXES = [
   'spectator.follow.tile.',
   'spectator.follow.form.',
   'spectator.follow.hl.',
+  'spectator.wmn.type.', // type label of an insight (js/spectator-wmn-view.js)
   'attackShare.mixPoint',
   'grade.',
   'language.',

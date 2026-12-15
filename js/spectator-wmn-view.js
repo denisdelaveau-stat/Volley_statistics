@@ -1,0 +1,200 @@
+/* What Matters Now (« Ce qui compte maintenant »), the card of the shell: one insight below the set bar, on every tab.
+ * Variant D: an ordinary insight is a single quiet line; a set or match point becomes a large amber banner.
+ * Shown for the live set only; never changes the tab, the scroll or the focus by itself, plays no sound.
+ * Spec: docs/specs/UI-SPECTATOR-NOW.md (draft TO_DO/UI-SPECTATOR-NOW.md). */
+(function () {
+  'use strict';
+  var t = window.VolleyI18n.t;
+  var P = window.VolleySpectatorParts;
+  var W = window.VolleyWmn;
+  if (!P || !W) return;
+  var $ = P.$,
+    esc = P.esc;
+  var cfg = W.config((window.VolleySpectatorConfig || {}).insights);
+  var policy = W.policy(cfg),
+    timer = null,
+    lastHtml = '',
+    announced = null,
+    whyOpen = {};
+  var TAB = { MOMENTUM: 'live-score', SCORE_EVOLUTION: 'live-graph', TIMELINE: 'live-timeline' };
+
+  function now() {
+    return Date.now();
+  }
+  function ev(insight, metric) {
+    var item = (insight.evidence || []).filter(function (e) {
+      return e.metric === metric;
+    })[0];
+    return item ? item.value : null;
+  }
+  function label(i) {
+    return t('spectator.wmn.type.' + (i.type === 'CRITICAL_SCORE' ? ev(i, 'point') : i.type));
+  }
+  // The text is rebuilt from the evidence only (UI-SPECTATOR-NOW-39, -41, -65).
+  function message(i) {
+    var team = i.team;
+    if (i.type === 'MOMENTUM_SHIFT')
+      return t('spectator.wmn.msg.MOMENTUM_SHIFT', { team: team, won: ev(i, 'won'), window: ev(i, 'window') });
+    if (i.type === 'SERVICE_RUN') return t('spectator.wmn.msg.SERVICE_RUN', { team: team, run: ev(i, 'run') });
+    var mine = team === 'HOME' ? ev(i, 'homeScore') : ev(i, 'awayScore'),
+      theirs = team === 'HOME' ? ev(i, 'awayScore') : ev(i, 'homeScore');
+    if (i.type === 'COMEBACK')
+      return t(ev(i, 'tied') ? 'spectator.wmn.msg.comebackTied' : 'spectator.wmn.msg.comebackAhead', {
+        team: team,
+        deficit: ev(i, 'deficit'),
+        for: mine,
+        against: theirs,
+      });
+    if (i.type === 'LEAD_CHANGE') return t('spectator.wmn.msg.LEAD_CHANGE', { team: team, for: mine, against: theirs });
+    var chase = ev(i, 'flowTeam') !== team;
+    return t(chase ? 'spectator.wmn.msg.critChase' : 'spectator.wmn.msg.critLead', {
+      team: team,
+      lead: ev(i, 'leadScore'),
+      trail: ev(i, 'trailScore'),
+      chaser: ev(i, 'flowTeam'),
+      won: ev(i, 'flowWon'),
+      k: ev(i, 'flowWindow'),
+    });
+  }
+  function dots(sequence) {
+    var s = String(sequence || '');
+    if (!s) return '';
+    var home = s.split('').filter(function (c) {
+      return c === 'H';
+    }).length;
+    var aria = t('spectator.wmn.ev.points', { k: s.length }) + ' : ' + s.split('').join(' ');
+    return (
+      '<span class="wmn-ev"><span>' +
+      esc(t('spectator.wmn.ev.points', { k: s.length })) +
+      '</span><span class="wmn-dots" role="img" aria-label="' +
+      esc(aria) +
+      '">' +
+      s
+        .split('')
+        .map(function (c) {
+          return '<i class="' + (c === 'H' ? 'home' : 'away') + '">' + c + '</i>';
+        })
+        .join('') +
+      '</span></span><span class="wmn-ev"><b>' +
+      home +
+      '</b> ' +
+      esc(t('spectator.wmn.ev.forTeam', { n: '', team: 'HOME' }).trim()) +
+      '</span><span class="wmn-ev"><b>' +
+      (s.length - home) +
+      '</b> ' +
+      esc(t('spectator.wmn.ev.forTeam', { n: '', team: 'AWAY' }).trim()) +
+      '</span>'
+    );
+  }
+  function evidenceHtml(i) {
+    var html = dots(ev(i, 'sequence'));
+    if (i.type === 'MOMENTUM_SHIFT' && ev(i, 'streak') > 1)
+      html +=
+        '<span class="wmn-ev">' +
+        esc(t('spectator.wmn.ev.streak', { n: ev(i, 'streak'), team: ev(i, 'streakTeam') })) +
+        '</span>';
+    if (i.type === 'SERVICE_RUN')
+      html += '<span class="wmn-ev">' + esc(t('spectator.wmn.ev.run', { n: ev(i, 'run') })) + '</span>';
+    if (i.type === 'COMEBACK')
+      html += '<span class="wmn-ev">' + esc(t('spectator.wmn.ev.deficit', { n: ev(i, 'deficit') })) + '</span>';
+    return html;
+  }
+  function cardHtml(i) {
+    var open = !!whyOpen[i.id];
+    return (
+      '<div class="wmn-line">' +
+      '<span class="wmn-type" id="wmnType"><i aria-hidden="true">' +
+      (i.priority === 'CRITICAL' ? '●' : '▲') +
+      '</i> ' +
+      esc(label(i)) +
+      '</span><span class="wmn-msg" id="wmnMessage">' +
+      esc(message(i)) +
+      '</span><span class="wmn-actions"><button type="button" class="wmn-act" data-wmn-open>' +
+      esc(t('spectator.wmn.open')) +
+      '</button><button type="button" class="wmn-act" id="wmnWhy" aria-expanded="' +
+      open +
+      '" aria-controls="wmnEvidence">' +
+      esc(t('spectator.wmn.why')) +
+      '</button><button type="button" class="wmn-x" id="wmnDismiss" aria-label="' +
+      esc(t('spectator.wmn.dismiss')) +
+      '" title="' +
+      esc(t('spectator.wmn.dismiss')) +
+      '">✕</button></span></div>' +
+      '<div class="wmn-evidence" id="wmnEvidence"' +
+      (open ? '' : ' hidden') +
+      '>' +
+      evidenceHtml(i) +
+      '</div>'
+    );
+  }
+  // The live set only (UI-SPECTATOR-NOW-51): not in replay of another set, without archive or once the match is over.
+  function inputOf(m) {
+    if (!m || m.noMatch || m.finished || m.status !== 'IN_PROGRESS' || m.currentSet !== m.liveSet) return null;
+    return { set: m.currentSet, rallies: m.rallies, setsWon: m.sets, rules: m.rules };
+  }
+  function show(insight) {
+    var card = $('wmnCard');
+    if (!card) return;
+    if (!insight) {
+      card.hidden = true;
+      card.removeAttribute('data-insight-id');
+      lastHtml = '';
+      return;
+    }
+    var html = cardHtml(insight);
+    card.dataset.type = insight.type;
+    card.dataset.priority = insight.priority;
+    card.dataset.insightId = insight.id;
+    if (html !== lastHtml) {
+      card.innerHTML = html;
+      lastHtml = html;
+    }
+    card.hidden = false;
+    // Announced once per instance, with its type and message (UI-SPECTATOR-NOW-89).
+    if (announced !== insight.id) {
+      announced = insight.id;
+      $('wmnAnnounce').textContent = label(insight) + '. ' + message(insight);
+    }
+  }
+  function schedule() {
+    clearTimeout(timer);
+    var at = policy.nextCheck(now());
+    if (at != null) timer = setTimeout(update, Math.max(50, at - now() + 20));
+  }
+  function update() {
+    var model = P.state.model,
+      input = inputOf(model);
+    if (!input) {
+      clearTimeout(timer);
+      show(null);
+      return;
+    }
+    show(policy.step(W.detect(input, cfg), now()));
+    schedule();
+  }
+  function bind() {
+    var card = $('wmnCard');
+    if (!card || card.dataset.bound) return;
+    card.dataset.bound = '1';
+    card.addEventListener('click', function (e) {
+      var current = policy.current();
+      if (!current) return;
+      if (e.target.closest('[data-wmn-open]')) {
+        // A spectator's own choice: open the view that gives more detail (UI-SPECTATOR-NOW-43, -45).
+        var tab = document.querySelector('[data-tab="' + (TAB[current.targetView] || 'live-timeline') + '"]');
+        if (tab) tab.click();
+      } else if (e.target.closest('#wmnWhy')) {
+        whyOpen[current.id] = !whyOpen[current.id];
+        show(current);
+      } else if (e.target.closest('#wmnDismiss')) {
+        policy.dismiss(current.id);
+        update();
+      }
+    });
+  }
+
+  P.renderWmn = function () {
+    bind();
+    update();
+  };
+})();

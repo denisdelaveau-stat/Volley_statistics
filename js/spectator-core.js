@@ -125,6 +125,15 @@
     });
     return value.slice(0, 3) || 'NA';
   }
+  // Sets to win and points of a set (match.rules of SYS-JSON-06; format.setsToWin of a Capture v1).
+  function rulesOf(r) {
+    r = r || {};
+    return {
+      setsToWin: num(r.setsToWin, 3) === 2 ? 2 : 3,
+      setPoints: num(r.setPoints, 25),
+      decidingSetPoints: num(r.decidingSetPoints, 15),
+    };
+  }
   function statusFor(matchFinished, setFinished, pointCount) {
     if (matchFinished) return 'MATCH_FINISHED';
     if (setFinished) return 'SET_FINISHED';
@@ -333,6 +342,7 @@
       finished: matchFinished,
       status: state,
       servingSide: servingSide,
+      rules: rulesOf(match.rules || match.format),
       noMatch: false,
     };
   }
@@ -498,6 +508,7 @@
       finished: matchFinished,
       status: state,
       servingSide: state === 'IN_PROGRESS' || state === 'NOT_STARTED' ? (last ? last.winner : initial) : null,
+      rules: rulesOf(m.rules || m.format),
       noMatch: false,
     };
   }
@@ -549,6 +560,7 @@
   P.logoOf = logoOf;
   P.monogram = monogram;
   P.statusFor = statusFor;
+  P.rulesOf = rulesOf;
   P.isFaultEvent = isFaultEvent;
   P.availableSetNumbersV2 = availableSetNumbersV2;
   P.setsWonV2 = setsWonV2;
