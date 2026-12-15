@@ -57,15 +57,24 @@ def test_16_players_teams_memberships(club, device, run_id):
     team = f"E2E équipe {run_id}"
     p.locator("nav a[data-page=teams]").click()
     p.wait_for_selector("#adNewTeam", timeout=20000)  # the data of the club is loaded and the teams page drawn
+    # Keep every answer of the server to the administration calls and every message shown (the toast fades in 2.4 s),
+    # so that a failure says what the server answered.
+    seen = []
+    p.on("response", lambda r: seen.append(f"{r.status} {r.url.split('/rpc/')[-1]}") if "/rpc/admin_" in r.url else None)
+    p.evaluate(
+        "() => { window.__toasts = []; new MutationObserver(() => window.__toasts.push(document.getElementById('adminToast')"
+        ".textContent)).observe(document.getElementById('adminToast'), { childList: true, characterData: true, subtree: true }); }"
+    )
     ask(dev, team)
     p.locator("#adNewTeam").click()  # 16.5
     drop = p.locator(".ad-drop", has_text=team)
-    # The server is remote (from the CI runner it answers in seconds): wait, and say what the page said if it never comes.
     try:
         drop.wait_for(timeout=30000)
     except Exception:
-        toast = p.locator("#adminToast").inner_text()
-        raise AssertionError(f"the team was not drawn; toast: {toast!r}; page: {p.locator('#adminApp').inner_text()[:300]!r}")
+        toasts = p.evaluate("() => window.__toasts")
+        raise AssertionError(
+            f"the team was not drawn; server: {seen}; messages: {toasts}; club: {p.input_value('#adClub')!r} (expected {club['club']!r})"
+        )
     ask(dev, team)
     p.locator("#adAddTeam, #adNewTeam").first.click()  # 16.6
     p.wait_for_selector("text=Une équipe du club porte déjà ce nom.", timeout=10000)
