@@ -1010,6 +1010,7 @@ window.VolleyI18nMessages.fr = {
   'spectator.noteDelta': ' : points marqués − erreurs. Les actions neutres restent comptées dans le total.',
   'spectator.live': 'DIRECT',
   'spectator.backToLive': 'Retour au direct',
+  'spectator.headerSets': 'Sets {home}–{away}',
   'spectator.noMatchUpper': 'AUCUN MATCH',
   'spectator.currentMomentum': 'MOMENTUM ACTUEL',
   'spectator.noMatchLoaded': 'Aucun match chargé',

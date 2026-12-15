@@ -420,3 +420,42 @@ def test_a_narrow_tablet_window_keeps_the_form_words_whole(browser):
         assert b["visibleRows"] * b["columns"] >= 12, ("capacity of 12 cards", viewport, b)
         assert not b["hscroll"] and not errors
         page.close()
+
+
+def test_ipad_mini_landscape_fits_the_whole_follow_grid_under_a_thin_top_line(browser):
+    # Variant B (-83, -85, -11, -13): one thin line (brand, score, set, live status, sound) above the tabs; the alert
+    # switch joins « MES JOUEURS »; the 12 cards (about 100 pt) and the card of the player end on the screen.
+    page, errors, b = board(browser, IPAD_MINI_LANDSCAPE, large_squad())
+    top = page.evaluate(
+        """() => ['.spectator-brand', '#headerMatchScore', '.spectator-livebar', '#soundToggle'].map(s => {
+          const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; })"""
+    )
+    assert all(t >= 0 and bottom <= 48 for t, bottom in top), ("one thin line", top)
+    assert "HOME" in page.locator("#headerMatchScore").inner_text() and "Sets" in page.locator("#headerMatchScore").inner_text()
+    nav_bottom = page.evaluate("document.querySelector('.spectator-nav').getBoundingClientRect().bottom")
+    alert = page.evaluate("document.querySelector('.follow-alertbar').getBoundingClientRect().toJSON()")
+    caption = page.evaluate("document.querySelector('.follow-caption').getBoundingClientRect().toJSON()")
+    assert alert["top"] < caption["bottom"] and alert["bottom"] > caption["top"], "the switch is on the top strip"
+    assert alert["top"] > nav_bottom
+    bottom = page.evaluate("Math.max(...['.follow-side', '.follow-main'].map(s => document.querySelector(s).getBoundingClientRect().bottom))")
+    assert bottom <= 744, ("the grid ends on the screen", bottom)
+    assert b["columns"] == 3 and b["visibleRows"] == 4 and 98 <= b["width"] <= 120, b
+    assert b["clipped"] == 0 and b["smallText"] == 0 and not b["overlap"], b
+    cut = page.evaluate(
+        """() => [...document.querySelectorAll('.follow-roster .follow-card .nm, .follow-roster .follow-card small:not(.follow-stt)')]
+          .filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)"""
+    )
+    assert cut == [], ("names and positions are whole", cut)
+    assert not errors
+    page.close()
+
+
+def test_the_thin_top_line_is_only_for_a_landscape_tablet(browser):
+    # Phone and portrait keep the brand row, the tabs and the set bar of before; the header score is not shown.
+    for viewport in ({"width": 390, "height": 844}, IPAD_MINI_PORTRAIT):
+        page, errors, _ = board(browser, viewport)
+        assert not page.locator("#headerMatchScore").is_visible()
+        nav = page.evaluate("document.querySelector('.spectator-nav').getBoundingClientRect().bottom")
+        bar = page.evaluate("document.querySelector('.spectator-livebar').getBoundingClientRect().top")
+        assert bar >= nav - 1, (viewport, "the set bar stays under the tabs")
+        page.close()

@@ -1986,3 +1986,86 @@ body {
   cursor: pointer;
   z-index: 2;
 }
+
+/* ------------------------------------------------- iPad in landscape: compact top (variant B, UI-SPECTATOR-FOLLOW-83)
+   One thin line (brand, score of the match, set, live status, sound) above the tabs, so that every tab gains the
+   height of the old set bar; the FOLLOW grid then fits the screen of an iPad mini. Phone and portrait are unchanged. */
+.header-match-score {
+  display: none;
+}
+@media (min-width: 1100px) and (orientation: landscape) {
+  .spectator-app {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto auto auto auto;
+    column-gap: 10px;
+    align-items: center;
+    max-width: 1212px;
+    margin: 0 auto;
+  }
+  .spectator-header {
+    display: contents;
+  }
+  .spectator-app > :not(.spectator-header):not(.spectator-livebar) {
+    grid-column: 1 / -1;
+  }
+  .spectator-brand {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 44px;
+    font-size: 17px;
+  }
+  .spectator-brand .brand-ball {
+    width: 22px;
+    height: 22px;
+  }
+  .header-match-score {
+    grid-column: 3;
+    grid-row: 1;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+  .header-match-score[hidden] {
+    display: none;
+  }
+  .header-match-score em {
+    font-style: normal;
+    color: var(--vl-accent, var(--cyan));
+  }
+  .header-match-score small {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  #shareState {
+    grid-column: 4;
+    grid-row: 1;
+  }
+  #clubBack {
+    grid-column: 5;
+    grid-row: 1;
+  }
+  .spectator-livebar {
+    grid-column: 6;
+    grid-row: 1;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .spectator-livebar select {
+    min-height: 34px;
+  }
+  .spectator-app .sound-toggle {
+    grid-column: 7;
+    grid-row: 1;
+    position: static;
+    transform: none;
+  }
+  .spectator-nav {
+    height: 44px;
+    margin: 4px 0 8px;
+  }
+}

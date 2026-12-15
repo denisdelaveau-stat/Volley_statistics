@@ -1008,6 +1008,7 @@ window.VolleyI18nMessages.en = {
   'spectator.noteDelta': ': points scored − errors. Neutral actions are still counted in the total.',
   'spectator.live': 'LIVE',
   'spectator.backToLive': 'Back to live',
+  'spectator.headerSets': 'Sets {home}–{away}',
   'spectator.noMatchUpper': 'NO MATCH',
   'spectator.currentMomentum': 'CURRENT MOMENTUM',
   'spectator.noMatchLoaded': 'No match loaded',

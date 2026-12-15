@@ -635,6 +635,29 @@
     min-height: 0;
     overflow: hidden;
   }
+  /* A square card (-32, -33): only the top line leaves room for the 44 pt star zone; the name and the position use the
+     whole width on one line each, so that a card of about 100 pt shows everything. */
+  .follow-roster .follow-card .follow-body {
+    min-height: 0;
+    height: 100%;
+    padding: 6px 8px 28px;
+  }
+  .follow-roster .follow-card .num {
+    display: block;
+    padding-right: 36px;
+    font-size: 24px;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .follow-roster .follow-card .nm,
+  .follow-roster .follow-card small {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .follow-roster .follow-card .nm {
+    font-size: 13px;
+  }
   /* A square card of about 100 pt (iPad mini, -13): the form word stays whole, at 11 pt at least (-33). */
   .follow-roster .follow-form {
     font-size: 11px;
@@ -697,5 +720,66 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-auto-rows: calc((100cqw - 16px) / 3);
     max-height: calc(4 * (100cqw - 16px) / 3 + 24px);
+  }
+}
+
+/* iPad in landscape with the compact top (variant B): the alert switch joins « MES JOUEURS » on the top strip (-85),
+   and the cards take their size from the height left, so that the whole grid fits the screen (-11, -13). */
+@media (min-width: 1100px) and (orientation: landscape) {
+  .follow-root {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 8px;
+    padding-top: 0;
+  }
+  .follow-root > * {
+    grid-column: 1 / -1;
+  }
+  .follow-root > .follow-label:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .follow-root > .follow-caption {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+  .follow-root > .follow-alertbar {
+    grid-column: 3;
+    grid-row: 1;
+    position: static;
+    margin: 0;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 12px;
+  }
+  /* m: the side of a card. Every height above and below the cards is fixed in this layout (thin line 44, tabs 56, top
+     strip 44, followed row 56, team label, bottom strip 44, gaps): what is left of the screen makes four rows. */
+  .follow-board {
+    --side-m: min(calc((100vw - 64px) / 9), calc((100dvh - 346px) / 4));
+    grid-template-columns: calc(3 * var(--side-m) + 16px) minmax(0, 1fr);
+    height: calc(4 * var(--side-m) + 24px + 92px);
+    gap: 12px;
+  }
+  .follow-side {
+    gap: 8px;
+  }
+  .follow-main {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .follow-main > * {
+    flex-shrink: 0;
+  }
+  .follow-roster {
+    grid-auto-rows: var(--side-m);
+    max-height: calc(4 * var(--side-m) + 24px);
+  }
+  /* A card of about 100 pt keeps the whole form word: its decorative icon gives way (the word carries the meaning). */
+  .follow-roster .follow-form > [aria-hidden='true'] {
+    display: none;
   }
 }
