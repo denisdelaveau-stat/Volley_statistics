@@ -27,6 +27,11 @@ def ask(dev, answer):
     dev.answer = answer
 
 
+def team_column(p, name):
+    # The name of a team is in the header of its column; the drop zone (.ad-drop) below holds only its players.
+    return p.locator("section.ad-col[data-team]", has=p.locator("header b", has_text=name))
+
+
 def test_16_login_form_wrong_password_and_account_without_club(device):
     dev = device("pc")
     dev.page.goto(ADMIN_URI)
@@ -67,7 +72,7 @@ def test_16_players_teams_memberships(club, device, run_id):
     )
     ask(dev, team)
     p.locator("#adNewTeam").click()  # 16.5
-    drop = p.locator(".ad-drop", has_text=team)
+    drop = team_column(p, team).locator(".ad-drop")
     try:
         drop.wait_for(timeout=30000)
     except Exception:
@@ -104,7 +109,7 @@ def test_16_players_teams_memberships(club, device, run_id):
     p.locator("nav a[data-page=teams]").click()
     ask(dev, other)
     p.locator("#adAddTeam, #adNewTeam").first.click()
-    second = p.locator(".ad-drop", has_text=other)
+    second = team_column(p, other).locator(".ad-drop")
     second.wait_for(timeout=10000)
     p.locator(".ad-pool .ad-chip", has_text=player).drag_to(second)  # 16.12: keeps its position, a free number
     second.locator(".ad-chip", has_text=player).wait_for(timeout=10000)
@@ -141,9 +146,8 @@ def test_16_players_teams_memberships(club, device, run_id):
     p.wait_for_timeout(500)
     assert p.locator("tr.row").count() == 0
     p.locator("nav a[data-page=teams]").click()
-    p.locator(".ad-drop", has_text=team).locator("[data-delete]").first.click()
-    p.wait_for_timeout(1500)
-    assert p.locator(".ad-drop", has_text=team).count() == 0
+    team_column(p, team).locator("[data-delete]").click()
+    team_column(p, team).wait_for(state="detached", timeout=30000)
 
 
 @needs_database
