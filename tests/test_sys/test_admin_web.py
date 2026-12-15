@@ -118,6 +118,8 @@ def test_16_players_teams_memberships(club, device, run_id):
     p.locator("#adDrawer [data-field=number]").first.dispatch_event("change")
     p.wait_for_selector("text=Enregistré", timeout=10000)
     row_with(p, player, "#12")  # « Enregistré » comes before the list is drawn again with the server data
+    p.locator("#adClose").click()  # the open sheet of the player would catch the drag of the next step
+    p.locator("#adDrawer.on").wait_for(state="detached", timeout=10000)
     other = f"E2E autre {run_id}"  # 16.11 and 16.12: a second team with another player numbered 12
     p.locator("nav a[data-page=teams]").click()
     ask(dev, other)
