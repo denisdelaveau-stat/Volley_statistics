@@ -135,6 +135,7 @@ def test_16_players_teams_memberships(club, device, run_id):
     p.wait_for_selector("#adDrawer.on", timeout=10000)
     p.locator("#adClose").click()
     p.locator("nav a[data-page=teams]").click()
+    p.fill("#adQ", mate)  # the search is shared by both pages: it still holds the first player
     p.locator(".ad-pool .ad-chip", has_text=mate).drag_to(drop)
     drop.locator(".ad-chip", has_text=mate).wait_for(timeout=10000)
     p.locator("nav a[data-page=players]").click()
