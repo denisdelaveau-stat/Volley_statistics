@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-ADMIN` |
 | Status | Draft |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | Volley Horizon v1.28.0 and later (branch `sys-deployment`) |
-| Last review | 2026-12-13 |
+| Last review | 2026-12-15 |
 | Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`); server: `supabase/migrations/008_players.sql` (functions `admin_*`) |
 | Related specs | [SYS-DATABASE](../../TO_DO/SYS-DATABASE.md) (chapter 12, player model), [UI-TEAMS](UI-TEAMS.md), [SYS-SEC](SYS-SEC.md), [SYS-PWA](SYS-PWA.md) |
 
@@ -39,7 +39,7 @@ bulk preparation; the capture of a match stays in the application.
 | `UI-ADMIN-02` | **Sign-in.** Without a session the page shows a form (e-mail, password); a wrong answer shows « E-mail ou mot de passe incorrect. » ; without configuration it says so. The page never asks for or stores a secret other than through the account of the application. | SYS-SEC |
 | `UI-ADMIN-03` | **Club.** The administered clubs are listed by the server (`admin_clubs`); the first one is opened, a selector changes the club; an account without a club sees « Aucun club à administrer ». | SYS-DATABASE 12 |
 | `UI-ADMIN-04` | **Players list.** The page lists the players of the club, each with his teams, positions and numbers; a search filters on the name or on a team name, two selectors on the team and on the position; the count is shown. | Product decision |
-| `UI-ADMIN-05` | **Player sheet.** A click on a player opens a side sheet: rename, memberships (team, position, number, each saved on change), removal from a team, addition to a team not yet joined, deletion of the player after confirmation. | Product decision |
+| `UI-ADMIN-05` | **Player sheet.** A click on a player opens a side sheet: rename, memberships (team, position, number, each saved on change), removal from a team, addition to a team not yet joined, deletion of the player after confirmation. After a save the sheet is drawn again with the answer of the server only if it is still open on that player: a sheet closed in the meantime stays closed. | Product decision |
 | `UI-ADMIN-06` | **Board of the teams.** One column per team lists its players by number; a column « Joueurs du club » lists every player, with a search. Teams are created, renamed and deleted (confirmation; the players stay in the club). | Product decision |
 | `UI-ADMIN-07` | **Drag and drop.** Dropping a player on a team adds him with the position he already has elsewhere (« R4 » for a new player) and the smallest free number from 1 to 99; a player already in the team or a full team shows a message; the sheet then lets the administrator correct the values. | Product decision |
 | `UI-ADMIN-08` | **Server rules.** The rules are enforced by the server, never by the page alone: a number is unique in a team, a team name is unique in a club, a player belongs to one club, and only an administrator of the club (or the platform administrator) can read or write. A refusal shows a clear message (« Ce numéro est déjà pris dans cette équipe. », « Une équipe du club porte déjà ce nom. », « Élément introuvable ou accès refusé. ») and the page reloads the server state. | SYS-SEC, SYS-DATABASE 12 |
@@ -93,3 +93,4 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 |---|---|---|
 | 1.0 | 2026-12-13 | First version: players, teams and memberships with drag and drop; the rules are on the server. |
 | 1.1 | 2026-12-13 | The link from the Settings for the role ADMIN is built (`-10`); TEST_SYS checks the page on the real server. |
+| 1.2 | 2026-12-15 | A sheet closed while a save is under way is no longer opened again by its answer (`-05`). |

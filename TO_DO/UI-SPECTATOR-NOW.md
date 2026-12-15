@@ -4,11 +4,32 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-NOW` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 1.0 |
+| Version | 1.1 (first slice built 2026-12-15, variant D of the mock-ups) |
 | Applies to | Target, after Volley Horizon v1.28.0 |
-| Last review | 2026-12-04 |
-| Source of truth | None yet. The Spectator View as built shows the score, the momentum, the timeline, the score and fault evolution and the ranking, all derived from the archive; it has no insight engine. |
+| Last review | 2026-12-15 |
+| Source of truth | First slice: `js/spectator-wmn.js` (engine: detectors, relevance, policy; pure), `js/spectator-wmn-view.js` (card), `spectator-live-config.js` (`VolleySpectatorConfig.insights`), `#wmnCard` in `spectator.html`, `spectator.css`. Official wording in `UI-SPECTATOR-16` (docs/specs). |
 | Related specs | As built: [UI-SPECTATOR](../docs/specs/UI-SPECTATOR.md) (shell, set bar, HOME / AWAY), [UI-SPECTATOR-SCORE](../docs/specs/UI-SPECTATOR-SCORE.md) (momentum), [UI-SPECTATOR-TIMELINE](../docs/specs/UI-SPECTATOR-TIMELINE.md), [UI-SPECTATOR-GRAPH](../docs/specs/UI-SPECTATOR-GRAPH.md), [UI-SPECTATOR-RANKING](../docs/specs/UI-SPECTATOR-RANKING.md), [UI-COACH-INSIGHTS](../docs/specs/UI-COACH-INSIGHTS.md) (the Coach « Alertes »), [UI-COACH-ROTATIONS](../docs/specs/UI-COACH-ROTATIONS.md), [DOM-STATS](../docs/specs/DOM-STATS.md), [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md), [DOM-MATCH](../docs/specs/DOM-MATCH.md), [SYS-JSON](../docs/specs/SYS-JSON.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-ARCH](../docs/specs/SYS-ARCH.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-SEC](../docs/specs/SYS-SEC.md), [SYS-PWA](../docs/specs/SYS-PWA.md). Drafts: [UI-SPECTATOR-VIDEO](UI-SPECTATOR-VIDEO.md) (video, Companion View, presentation offset), [UI-SPECTATOR-FOLLOW](UI-SPECTATOR-FOLLOW.md) (Follow a player), [SYS-SHARE](SYS-SHARE.md) (live updates, `CORRECTION` events), [SYS-SYNC](SYS-SYNC.md) |
+
+> **First slice built (2026-12-15, phase 1, variant D of the mock-ups: an ordinary insight is a quiet line, a set or match
+> point a large amber banner).** Built, with the official wording in `UI-SPECTATOR-16` (docs/specs): `-01` to `-07`,
+> `-08` (team insights only), `-09`, `-10` (without the name of the server), `-13` to `-16`, `-18`, `-19`, `-20` to `-36`,
+> `-37` to `-40` (fields used by the page: id, type, class, priority, relevance, team, set, evidence, source rally, target
+> view; no time fields, the policy keeps the times), `-41`, `-42`, `-43` to `-45` (SCORES, TIMELINE, GRAPH), `-46`,
+> `-47`, `-49`, `-50`, `-51`, `-52`, `-60` to `-62`, `-65` to `-70`, `-82`, `-84` to `-95`. Not built: `-11`, `-12`, `-17`
+> (phase 2), `-48`, `-53` to `-59` (video and Companion View, phase 3), `-63` (the `CORRECTION` events of the live stream:
+> the archive corrections are applied), `-64` (stale feed), `-72` to `-77` (switch and frequency, decision D1: WMN is
+> always on, profile « Équilibrée »), `-78` to `-81` (telemetry, D4), `-83` (the service run of WMN is computed in the
+> engine; the shared module with the Coach is still to do).
+>
+> Decisions taken with the build: D2, the card is a region of the shell on every tab, below the set bar; D5, live set
+> only, and also nothing between two sets; D8, the mapping of `-34` and the persistence of `-36`; D9, HOME / AWAY in the
+> texts. Deviations: a momentum shift needs the full momentum window (8 points), so that the text always reads « n des 8
+> derniers points »; novelty is 100 for every candidate (repetition is handled by the cooldown and by the instance that
+> never comes back once expired or dismissed); a set or match point passes the threshold and the cooldown (it is never
+> held back); a set or match point always carries the recent flow (« après n des 5 derniers rallyes », or « mais AWAY a
+> gagné n des 5 derniers rallyes » when the other team has it), so it always adds context to the scoreboard (`-16`); a
+> comeback replaces the lead change of the same team; French wording of the lead change « CHANGEMENT EN TÊTE » · « HOME
+> passe devant à 23–22. » (not in section 8.1); the service run reads « HOME : 4 points d’affilée au service. ».
 
 ## 1. Purpose
 
@@ -484,7 +505,7 @@ presentation is the draft's, with HOME / AWAY in place of the example team names
 
 ## 9. Acceptance and traceability
 
-Nothing is implemented yet: every test below is planned. Test files follow the existing layout of `tests/`: pure rules
+First slice built: `tests/unit/spectator-wmn.test.js` and `tests/spectator/test_wmn.py` cover it (rows marked « Built »); the other tests are planned. Test files follow the existing layout of `tests/`: pure rules
 in `tests/unit/` (Node, `tests/unit/load-browser-scripts.js`), Spectator screens in `tests/spectator/` (Playwright,
 `tests/support/spectator_support.py`), the reference match `statistics/data/match_record_reference.json` (the only reference, SYS-QA-13)
 and fixtures for replays.
@@ -493,23 +514,23 @@ and fixtures for replays.
 
 | Requirement | Verified by |
 |---|---|
-| `UI-SPECTATOR-NOW-01`, `-02`, `-07` | Planned `tests/spectator/test_insights.py`: an insight appears from the event stream; the other tabs keep their content; no tab, scroll or modal change when it appears. |
+| `UI-SPECTATOR-NOW-01`, `-02`, `-07` | Built: `tests/spectator/test_wmn.py::test_a_momentum_shift_is_a_quiet_line_under_the_set_bar_on_every_tab`, `::test_a_new_point_raises_the_insight_without_moving_the_page`. Planned `tests/spectator/test_insights.py`: an insight appears from the event stream; the other tabs keep their content; no tab, scroll or modal change when it appears. |
 | `UI-SPECTATOR-NOW-03`, `-26` | Planned `tests/unit/spectator-insights.test.js`: a candidate below the threshold is discarded; `tests/spectator/test_insights.py`: no card without candidate. |
 | `UI-SPECTATOR-NOW-04`, `-41`, `-70` | Planned `tests/unit/spectator-insights.test.js`: every number of a text is in its evidence; `tests/shared/test_html_escaping.py` (card escapes names). |
 | `UI-SPECTATOR-NOW-05`, `-06`, `-71` | Manual: review of the keys `spectator.wmn.*` (no prediction, odds, advice, subjective label); no model call in the source. |
 | `UI-SPECTATOR-NOW-08`, `-19` | Planned `tests/unit/spectator-insights.test.js`: score-only and Capture v1 fixtures give team-level insights only; AWAY never gets a player, rotation or performance insight. |
-| `UI-SPECTATOR-NOW-09`, `-10`, `-13` to `-16` | Planned `tests/unit/spectator-insights.test.js`: normal side-out sequence (no insight); 5–1 run; 5-point comeback; lead change; service run; set point and match point (25 / 15, two-point lead, sets won). |
+| `UI-SPECTATOR-NOW-09`, `-10`, `-13` to `-16` | Built: `tests/unit/spectator-wmn.test.js` (side-out, momentum and hysteresis, service run, comeback, lead change, set point, match point, deciding set). Planned `tests/unit/spectator-insights.test.js`: normal side-out sequence (no insight); 5–1 run; 5-point comeback; lead change; service run; set point and match point (25 / 15, two-point lead, sets won). |
 | `UI-SPECTATOR-NOW-11`, `-12`, `-17` | Planned `tests/unit/spectator-insights.test.js`: rotation transitions and the 6-rally sample; player attack streak; performance change with sufficient and insufficient samples. |
 | `UI-SPECTATOR-NOW-18` | Planned `tests/unit/spectator-insights.test.js`: a disabled detector raises nothing. |
 | `UI-SPECTATOR-NOW-20`, `-21`, `-22` | Planned `tests/unit/spectator-insights.test.js`: replaying the same events gives the same candidates; presentation-only events run no detector. |
 | `UI-SPECTATOR-NOW-23` to `-25` | Planned `tests/unit/spectator-insights.test.js`: formula and weights from the configuration, relevance bounded 0..100, persistence gate. |
 | `UI-SPECTATOR-NOW-27`, `-75` | Planned `tests/unit/spectator-insights.test.js`: every parameter read from `VolleySpectatorConfig.insights`; manual review: no threshold literal in the detectors or the page. |
-| `UI-SPECTATOR-NOW-28` to `-36` | Planned `tests/unit/spectator-insights.test.js`: one primary insight, lifetimes, cooldown, duplicate suppression, hysteresis, priority classes and mapping, replacement margin, `CRITICAL` persistence. |
+| `UI-SPECTATOR-NOW-28` to `-36` | Built: `tests/unit/spectator-wmn.test.js` (policy tests). Planned `tests/unit/spectator-insights.test.js`: one primary insight, lifetimes, cooldown, duplicate suppression, hysteresis, priority classes and mapping, replacement margin, `CRITICAL` persistence. |
 | `UI-SPECTATOR-NOW-37` to `-40` | Planned `tests/unit/spectator-insights.test.js`: fields, enumerations, structured evidence, source ids resolve to events of the document. |
 | `UI-SPECTATOR-NOW-42`, `-47` | Planned `tests/spectator/test_insights.py`: the card shows type, message, « Voir le contexte › », « Pourquoi ? » with the evidence, and the dismiss button. |
 | `UI-SPECTATOR-NOW-43` to `-45` | Planned `tests/spectator/test_insights.py`: each family opens its destination with its context; `FOCUS` and `PLAYER` fall back to an existing tab. |
 | `UI-SPECTATOR-NOW-46`, `-48`, `-49` | Planned `tests/spectator/test_insights.py`: position of the card in the shell on every tab, no overlay on a video placeholder, no scroll shift; manual check with a Twitch iframe once UI-SPECTATOR-VIDEO exists. |
-| `UI-SPECTATOR-NOW-50` | Planned `tests/spectator/test_insights.py`: a dismissed insight stays dismissed after a rebuild; the next instance is shown. |
+| `UI-SPECTATOR-NOW-50` | Built: `tests/spectator/test_wmn.py::test_a_dismissed_insight_stays_dismissed_after_a_rebuild`. Planned `tests/spectator/test_insights.py`: a dismissed insight stays dismissed after a rebuild; the next instance is shown. |
 | `UI-SPECTATOR-NOW-51`, `-52` | Planned `tests/spectator/test_insights.py`: no card in replay, without archive or when « TERMINÉ »; end of set clears the insight. |
 | `UI-SPECTATOR-NOW-53`, `-54` | Manual: two devices on the same match (UI-SPECTATOR-VIDEO Companion View): dismissal stays local; phone without video. |
 | `UI-SPECTATOR-NOW-55` to `-59` | Planned `tests/unit/spectator-insights.test.js`: presentation time = `occurredAt` + offset, only presented events read, uncalibrated video hides the card, late insight without animation, explicit non-synchronised mode; manual check with a delayed video. |
@@ -573,6 +594,7 @@ do not have; where it does not contradict them, it aligns on them).
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-04 | First version on the spec template, from `VolleyLive What Matters Now – Spectator View.md` (proposal for implementation, replaced). Draft §1–§24 become sections 1 to 9 and requirements `-01` to `-95`; the English examples use HOME / AWAY and Pn (UI-SPECTATOR-08, README glossary); French wording added as proposed; aligned on UI-COACH-INSIGHTS, UI-SPECTATOR-SCORE, DOM-STATS, DOM-THRESHOLDS, SYS-JSON, SYS-DATA, SYS-ARCH, SYS-I18N, SYS-DESIGN and SYS-SEC. |
+| 1.1 | 2026-12-15 | First slice built (phase 1, variant D): four detectors, relevance, policy, card; decisions D2, D5, D8, D9 taken; deviations at the top of this document; traceability rows marked « Built ». |
 
 ### Decisions to confirm
 
