@@ -87,3 +87,10 @@ test('nextIn says when to look again', () => {
   e.observe([ev('old'), ev('a1')], 1000, true, 'm1');
   assert.equal(e.nextIn(1000), A.HOLD_MS);
 });
+
+test('a series of points on the serve raises an alert with its length', () => {
+  const e = started([ev('old')]);
+  e.observe([ev('old'), ev('r1-run', 'SERVICE_RUN', 'HOME:9', { k: 3 })], 1000, true, 'm1');
+  const a = e.due(11000);
+  assert.deepEqual([a.type, a.k], ['SERVICE_RUN', 3]);
+});

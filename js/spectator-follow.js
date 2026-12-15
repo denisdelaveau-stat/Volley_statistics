@@ -115,6 +115,7 @@
           id: key(f.team, f) + ':' + h.id,
           player: key(f.team, f),
           type: h.type,
+          k: h.k,
           set: h.set,
           scoreA: h.scoreA,
           scoreB: h.scoreB,
@@ -127,7 +128,7 @@
     var name = '#' + who.number + ' ' + String(who.name).toUpperCase();
     return a.type === 'GROUP'
       ? t('spectator.follow.alert.group', { k: a.count, who: name })
-      : t('spectator.follow.hl.' + a.type, { who: name });
+      : t('spectator.follow.hl.' + a.type, { who: name, k: a.k });
   }
   function bannerEl() {
     var el = document.getElementById('followBanner');
@@ -404,7 +405,7 @@
   }
   function momentText(h, p) {
     var who = '#' + p.number + ' ' + String(p.name).toUpperCase();
-    return t('spectator.follow.hl.' + h.type, { who: who });
+    return t('spectator.follow.hl.' + h.type, { who: who, k: h.k });
   }
   function detailHtml(R, team, p, f) {
     var s = load(),

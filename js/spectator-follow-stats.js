@@ -25,7 +25,7 @@
     return roleCode === 'L'
       ? ['defences', 'receptions', 'goodReceptions']
       : roleCode === 'S'
-        ? ['points', 'blocks', 'aces']
+        ? ['points', 'assists', 'blocks', 'aces']
         : ['points', 'attacks', 'blocks', 'aces'];
   }
   // A player is known to have been in the match when he is in the line-up of a rally or has an action (-58).
@@ -38,6 +38,25 @@
         })
       );
     });
+  }
+  // « Passes décisives » (-42): the sets of the player followed, in the same rally, by an attack that scores for his team
+  // (by another player; the attack of the same rally that follows the set). Counted in the scope shown.
+  function assists(V, coach, number, scope) {
+    var n = 0;
+    ((coach && coach.rallies) || []).forEach(function (r) {
+      if (scope && scope.kind === 'set' && (+r.set || 1) !== scope.set) return;
+      var list = r.actions || [];
+      list.forEach(function (e, i) {
+        if (!(own(e) && String(e.player) === String(number) && e.action === 'set')) return;
+        for (var j = i + 1; j < list.length; j++) {
+          if (list[j].action === 'attack') {
+            if (V.outcome(list[j]) === 'positive' && String(list[j].player) !== String(number)) n++;
+            return;
+          }
+        }
+      });
+    });
+    return n;
   }
   function tiles(V, coach, number, roleCode, scope) {
     var s = V.stats(coach, number, scope),
@@ -53,6 +72,7 @@
         defences: c('defenceQuality', 'ok'),
         receptions: c('receptionQuality', 'n'),
         goodReceptions: c('receptionQuality', 'ok'),
+        assists: assists(V, coach, number, scope),
       },
       ids = tileIds(roleCode);
     return ids
@@ -114,7 +134,7 @@
           return mineOf(V, e, number) && POINT_ACTIONS.indexOf(e.action) >= 0;
         });
       if (!scoring.length) return;
-      var base = { set: k, scoreA: num(r.scoreA), scoreB: num(r.scoreB) },
+      var base = { set: k, scoreA: num(r.scoreA), scoreB: num(r.scoreB), _rally: i },
         isSetEnd = lastOfSet[k] === i && endedSet[k] === 'team1',
         isMatchEnd = isSetEnd && k === lastSet && matchWinner === 'team1';
       scoring.forEach(function (e, j) {
@@ -126,6 +146,50 @@
       else if (isSetEnd)
         out.push(Object.assign({ id: (r.rallyId || 's' + k + '-' + i) + '-set', type: 'SET_WINNING_POINT' }, base));
     });
+    // The series of points on the serve (-53): three or more consecutive points won while the player serves. One item per
+    // series, with its length so far, placed at the last point of the series.
+    var series = null;
+    rallies.forEach(function (r, i) {
+      var k = +r.set || 1,
+        served = (r.actions || []).some(function (e) {
+          return own(e) && e.action === 'service' && String(e.player) === String(number);
+        });
+      if (served && r.winner === 'team1') {
+        if (series && series.set === k && series.last === i - 1) {
+          series.k++;
+          series.last = i;
+        } else series = { set: k, k: 1, last: i, id: (r.rallyId || 's' + k + '-' + i) + '-run' };
+        if (series.k >= 3) {
+          out = out.filter(function (x) {
+            return x.id !== series.id;
+          });
+          out.push({
+            id: series.id,
+            type: 'SERVICE_RUN',
+            k: series.k,
+            set: k,
+            scoreA: num(r.scoreA),
+            scoreB: num(r.scoreB),
+            _rally: i,
+            _last: 1,
+          });
+        }
+      } else series = null;
+    });
+    // Chronological order: by rally, the series after the other items of its rally.
+    out = out
+      .map(function (x, n) {
+        return { x: x, n: n };
+      })
+      .sort(function (a, b) {
+        return a.x._rally - b.x._rally || (a.x._last || 0) - (b.x._last || 0) || a.n - b.n;
+      })
+      .map(function (w) {
+        var x = w.x;
+        delete x._rally;
+        delete x._last;
+        return x;
+      });
     return out.reverse();
   }
 

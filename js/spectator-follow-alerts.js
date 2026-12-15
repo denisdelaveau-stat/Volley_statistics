@@ -12,8 +12,8 @@
     WINDOW_MS = 20000,
     BANNER_MS = 4000,
     MAX_AGE_MS = 120000,
-    // KILL stays in the feed and raises no alert (too frequent). SERVICE_RUN is not built yet.
-    TYPES = ['ACE', 'BLOCK', 'SET_WINNING_POINT', 'MATCH_WINNING_POINT'];
+    // KILL stays in the feed and raises no alert (too frequent).
+    TYPES = ['ACE', 'BLOCK', 'SET_WINNING_POINT', 'MATCH_WINNING_POINT', 'SERVICE_RUN'];
 
   // items: the highlights of the followed players, { id, player (key), type, set, scoreA, scoreB, at? (ms, when known) }.
   function engine() {
@@ -78,6 +78,7 @@
         player: player,
         count: mine.length,
         type: mine.length === 1 ? last.type : 'GROUP',
+        k: last.k,
         set: last.set,
         scoreA: last.scoreA,
         scoreB: last.scoreB,

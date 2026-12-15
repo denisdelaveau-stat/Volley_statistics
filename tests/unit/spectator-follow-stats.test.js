@@ -19,7 +19,7 @@ const coach = ctx.VolleyStatsAdapter.toCoachData(fixture('statistics/data/match_
 test('tiles by position: attackers get four, the setter three without assists, the libero three', () => {
   const ids = (role) => S.tiles(V, coach, 16, role, { kind: 'match' }).map((t) => t.id);
   assert.deepEqual(ids('OPP'), ['points', 'attacks', 'blocks', 'aces']);
-  assert.deepEqual(ids('S'), ['points', 'blocks', 'aces']);
+  assert.deepEqual(ids('S'), ['points', 'assists', 'blocks', 'aces']);
   assert.deepEqual(ids('L'), ['defences', 'receptions', 'goodReceptions']);
 });
 
@@ -60,7 +60,9 @@ test('a player who did not score in the set has a flat line at 0 and no last poi
 test('highlights are positive only, newest first, with the score after the point', () => {
   const h = S.highlights(V, coach, 16, true);
   assert.ok(h.length > 0);
-  assert.ok(h.every((x) => ['KILL', 'BLOCK', 'ACE', 'SET_WINNING_POINT', 'MATCH_WINNING_POINT'].includes(x.type)));
+  assert.ok(
+    h.every((x) => ['KILL', 'BLOCK', 'ACE', 'SET_WINNING_POINT', 'MATCH_WINNING_POINT', 'SERVICE_RUN'].includes(x.type))
+  );
   assert.ok(h.every((x) => Number.isInteger(x.scoreA) && Number.isInteger(x.scoreB)));
   const kinds = h.filter((x) => ['KILL', 'BLOCK', 'ACE'].includes(x.type)).length;
   assert.equal(kinds, S.tiles(V, coach, 16, 'OH', { kind: 'match' }).find((x) => x.id === 'points').value);
@@ -76,4 +78,28 @@ test("the point that wins a set or the match is marked only when it is the playe
   const live = [];
   coach.match.team.roster.forEach((p) => live.push(...S.highlights(V, coach, p.number, false)));
   assert.equal(live.filter((x) => x.type === 'MATCH_WINNING_POINT').length, 0, 'the match is not over');
+});
+
+test('a series of three or more points on the serve is one item with its length, placed at the last point of the series', () => {
+  // In the reference match, #12 serves 7 points in a row in set 1.
+  const runs = S.highlights(V, coach, 12, true).filter((x) => x.type === 'SERVICE_RUN');
+  assert.equal(runs.length, 1, 'one item per series, not one per point');
+  assert.equal(runs[0].k, 7);
+  assert.equal(runs[0].set, 1);
+  assert.ok(Number.isInteger(runs[0].scoreA));
+  assert.ok(!('_rally' in runs[0]) && !('_last' in runs[0]), 'no private field leaves the module');
+  const live = S.highlights(V, coach, 12, false).filter((x) => x.type === 'SERVICE_RUN');
+  assert.equal(live.length, 1);
+});
+
+test('assists: sets followed by a scoring attack of another player in the same rally, in the scope shown', () => {
+  const setter = coach.match.team.roster.find((p) => /set/i.test(String(p.position || p.role || '')));
+  assert.ok(setter, 'the reference roster has a setter');
+  const total = S.tiles(V, coach, setter.number, 'S', { kind: 'match' }).find((x) => x.id === 'assists').value;
+  assert.ok(Number.isInteger(total) && total >= 0);
+  const sets = [1, 2, 3, 4, 5].reduce(
+    (n, set) => n + S.tiles(V, coach, setter.number, 'S', { kind: 'set', set }).find((x) => x.id === 'assists').value,
+    0
+  );
+  assert.equal(sets, total, 'the sets add up to the match');
 });
