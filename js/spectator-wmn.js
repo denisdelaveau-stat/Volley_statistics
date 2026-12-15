@@ -1,5 +1,6 @@
 /* What Matters Now (« Ce qui compte maintenant »), the engine: detectors, relevance and the presentation policy.
  * Phase 1 of the spec: Momentum Shift, Serving Run, Comeback / Lead Change and Critical Score (set point, match point);
+ * phase 2: Rotation to Watch, Player Hot Stretch and Performance Change (positive reception), about HOME only;
  * one primary insight, threshold, lifetimes, cooldown per type, replacement margin, dismissal.
  * Pure: no DOM, no storage; the detectors read only the rallies of the live set, the policy receives the clock.
  * Spec: docs/specs/UI-SPECTATOR-NOW.md (draft TO_DO/UI-SPECTATOR-NOW.md). */
@@ -24,9 +25,21 @@
     comeback: { enabled: true, minDeficit: 5 },
     leadChange: { enabled: true },
     criticalScore: { enabled: true, flowWindow: 5 },
+    rotationToWatch: { enabled: true, minSample: 6, minDifferential: 4 },
+    playerHotStretch: { enabled: true, minStreak: 3 },
+    performanceChange: { enabled: true, minSample: 10, minChange: 15 },
   };
   // Priority classes (UI-SPECTATOR-NOW-33) and presentation priority (-34).
-  var CLASS = { CRITICAL_SCORE: 1, COMEBACK: 2, LEAD_CHANGE: 2, MOMENTUM_SHIFT: 3, SERVICE_RUN: 5 };
+  var CLASS = {
+    CRITICAL_SCORE: 1,
+    COMEBACK: 2,
+    LEAD_CHANGE: 2,
+    MOMENTUM_SHIFT: 3,
+    ROTATION_TO_WATCH: 4,
+    SERVICE_RUN: 5,
+    PLAYER_HOT_STRETCH: 5,
+    PERFORMANCE_CHANGE: 6,
+  };
   var PRIORITY = { 1: 'CRITICAL', 2: 'HIGH', 3: 'HIGH', 4: 'NORMAL', 5: 'NORMAL', 6: 'NORMAL' };
 
   function merge(base, over) {
@@ -106,7 +119,9 @@
             ? 'TIMELINE'
             : 'SCORE_EVOLUTION',
     };
-    return Object.assign(c, extra || {});
+    Object.assign(c, extra || {});
+    if (c.playerId) c.id += ':' + c.playerId; // one instance per player
+    return c;
   }
 
   // Momentum Shift (UI-SPECTATOR-NOW-09, -32): a team reaches the entry share of the full momentum window; the insight
@@ -322,6 +337,174 @@
     ];
   }
 
+  // ---- Phase 2: HOME only, the only team whose players, rotations and receptions are recorded (UI-SPECTATOR-NOW-08).
+
+  // The rotation HOME plays after a side-out: the setter moves one position on (P3 → P2, P1 → P6).
+  function nextRotation(r) {
+    return r === 1 ? 6 : r - 1;
+  }
+  // Rotation to Watch (UI-SPECTATOR-NOW-11): HOME wins the serve back and enters a rotation whose point differential in
+  // the match is large; at least minSample completed rallies in it. Holds while HOME stays in that rotation.
+  function rotationToWatch(input, cfg) {
+    var o = cfg.rotationToWatch,
+      rallies = input.rallies,
+      n = rallies.length;
+    // The entering rally: the last side-out of HOME, with only rallies of the new rotation after it.
+    for (var t = n - 1; t >= 0; t--) {
+      var r = rallies[t];
+      if (r.winner === 'HOME' && r.serving === 'AWAY' && r.rotation) break;
+      if (r.rotation == null) return [];
+    }
+    if (t < 0) return [];
+    var rot = nextRotation(rallies[t].rotation);
+    for (var k = t + 1; k < n; k++) if (rallies[k].rotation !== rot) return [];
+    var before = (input.history || []).concat(rallies.slice(0, t + 1)),
+      won = 0,
+      lost = 0,
+      allWon = 0;
+    before.forEach(function (x) {
+      if (x.winner === 'HOME') allWon++;
+      if (x.rotation !== rot) return;
+      if (x.winner === 'HOME') won++;
+      else if (x.winner === 'AWAY') lost++;
+    });
+    var played = won + lost,
+      diff = won - lost;
+    if (played < o.minSample || Math.abs(diff) < o.minDifferential) return [];
+    // Materially different from the team: the share of points won in the rotation departs from the team share by 15 %.
+    var teamShare = before.length ? allWon / before.length : 0.5;
+    if (Math.abs(won / played - teamShare) < 0.15) return [];
+    return [
+      candidate(
+        'ROTATION_TO_WATCH',
+        'HOME',
+        input,
+        t,
+        {
+          magnitude: Math.min(100, 40 + 10 * Math.abs(diff)),
+          recency: recency(cfg, rallies, t),
+          matchImportance: importance(input, rallies[n - 1]),
+          confidence: Math.min(100, (played / (2 * o.minSample)) * 100),
+          novelty: 100,
+        },
+        [
+          { metric: 'rotation', value: 'P' + rot },
+          { metric: 'differential', value: diff },
+          { metric: 'won', value: won },
+          { metric: 'lost', value: lost },
+        ],
+        { rotation: 'P' + rot, targetView: 'FOCUS', targetContext: { rotation: 'P' + rot } },
+        cfg
+      ),
+    ];
+  }
+
+  // Player Hot Stretch (UI-SPECTATOR-NOW-12): the last recorded attacks of a HOME player are all points (a neutral or a
+  // faulty attack breaks the series), at least minStreak, the last one in this set. Holds while the series goes on.
+  function playerHotStretch(input, cfg) {
+    var o = cfg.playerHotStretch,
+      rallies = input.rallies,
+      byPlayer = {};
+    (input.history || []).concat(rallies).forEach(function (r, i) {
+      (r.actions || []).forEach(function (a) {
+        if (a.skill !== 'ATTACK' || !a.playerId) return;
+        (byPlayer[a.playerId] || (byPlayer[a.playerId] = [])).push({ a: a, at: r });
+      });
+    });
+    var out = [];
+    Object.keys(byPlayer).forEach(function (id) {
+      var list = byPlayer[id],
+        k = 0;
+      for (var i = list.length - 1; i >= 0 && list[i].a.outcome === 'point'; i--) k++;
+      if (k < o.minStreak) return;
+      var third = list[list.length - k + o.minStreak - 1],
+        t = rallies.indexOf(third.at);
+      if (t < 0 || rallies.indexOf(list[list.length - 1].at) < 0) return; // the series must show in this set
+      var p = list[list.length - 1].a;
+      out.push(
+        candidate(
+          'PLAYER_HOT_STRETCH',
+          'HOME',
+          input,
+          t,
+          {
+            magnitude: Math.min(100, 50 + 15 * (k - o.minStreak)),
+            recency: recency(cfg, rallies, rallies.indexOf(list[list.length - 1].at)),
+            matchImportance: importance(input, rallies[rallies.length - 1]),
+            confidence: 100,
+            novelty: 100,
+          },
+          [
+            { metric: 'number', value: p.number },
+            { metric: 'name', value: p.name || '' },
+            { metric: 'points', value: k },
+            { metric: 'attacks', value: k },
+          ],
+          { playerId: p.playerId, targetView: 'PLAYER', targetContext: { number: p.number } },
+          cfg
+        )
+      );
+    });
+    return out;
+  }
+
+  // Performance Change (UI-SPECTATOR-NOW-17): the good-reception share of HOME (grade 2 of DOM-THRESHOLDS-03) in this set
+  // against the sets before, both with the standard sample of DOM-THRESHOLDS-10; nothing below it.
+  function performanceChange(input, cfg) {
+    var o = cfg.performanceChange,
+      rallies = input.rallies;
+    function tally(list) {
+      var n = 0,
+        good = 0;
+      list.forEach(function (r) {
+        (r.actions || []).forEach(function (a) {
+          if (a.skill !== 'RECEPTION' || a.grade == null) return;
+          n++;
+          if (a.grade === 2) good++;
+        });
+      });
+      return { n: n, good: good };
+    }
+    var earlier = tally(input.history || []);
+    if (earlier.n < o.minSample) return [];
+    var e = Math.round((earlier.good / earlier.n) * 100),
+      trig = -1,
+      now = null;
+    for (var i = 0; i < rallies.length; i++) {
+      var c = tally(rallies.slice(0, i + 1));
+      if (c.n < o.minSample) continue;
+      var pct = Math.round((c.good / c.n) * 100),
+        holds = Math.abs(pct - e) >= o.minChange;
+      if (holds && trig < 0) trig = i;
+      if (!holds) trig = -1;
+      now = { pct: pct, n: c.n };
+    }
+    if (trig < 0) return [];
+    return [
+      candidate(
+        'PERFORMANCE_CHANGE',
+        'HOME',
+        input,
+        trig,
+        {
+          magnitude: Math.min(100, 40 + 2 * Math.abs(now.pct - e)),
+          recency: recency(cfg, rallies, trig),
+          matchImportance: importance(input, rallies[rallies.length - 1]),
+          confidence: Math.min(100, (now.n / (2 * o.minSample)) * 100),
+          novelty: 100,
+        },
+        [
+          { metric: 'before', value: e },
+          { metric: 'now', value: now.pct },
+          { metric: 'beforeCount', value: earlier.n },
+          { metric: 'nowCount', value: now.n },
+        ],
+        { targetView: 'FOCUS', targetContext: { metric: 'reception' } },
+        cfg
+      ),
+    ];
+  }
+
   // Candidates of the live set: a pure function of its rallies (UI-SPECTATOR-NOW-22).
   // input: { set, rallies: [{ id, winner, serving, homeScore, awayScore }], setsWon: { home, away }, rules }.
   function detect(input, cfg) {
@@ -333,6 +516,9 @@
     list = list.concat(comebackAndLead(input, cfg));
     if (cfg.momentumShift.enabled) list = list.concat(momentumShift(input, cfg));
     if (cfg.serviceRun.enabled) list = list.concat(serviceRun(input, cfg));
+    if (cfg.rotationToWatch.enabled) list = list.concat(rotationToWatch(input, cfg));
+    if (cfg.playerHotStretch.enabled) list = list.concat(playerHotStretch(input, cfg));
+    if (cfg.performanceChange.enabled) list = list.concat(performanceChange(input, cfg));
     return list.sort(better);
   }
   function better(a, b) {

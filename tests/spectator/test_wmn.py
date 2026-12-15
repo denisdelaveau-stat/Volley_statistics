@@ -217,3 +217,38 @@ def test_the_brand_and_both_switches_hold_on_one_line_on_a_phone(browser):
             page.click("#wmnToggle")
             page.click("#soundToggle")
         page.close()
+
+
+def reference_in_play(set_number, rallies_in_set):
+    """The reference match cut during set `set_number` after `rallies_in_set` rallies, still in progress."""
+    import json
+
+    from spectator_support import V2_FIXTURE
+
+    doc = json.loads(V2_FIXTURE.read_text(encoding="utf-8"))
+    keep = [r for r in doc["rallies"] if r["setNumber"] < set_number]
+    keep += [r for r in doc["rallies"] if r["setNumber"] == set_number][:rallies_in_set]
+    ids = {r["rallyId"] for r in keep}
+    doc["rallies"] = keep
+    doc["events"] = [e for e in doc["events"] if e.get("rallyId") in ids or not e.get("rallyId")]
+    doc["match"]["lifecycleStatus"] = "IN_PROGRESS"
+    doc["match"]["status"] = "IN_PROGRESS"
+    doc["match"]["currentSetNumber"] = set_number
+    doc["sets"] = [s for s in doc["sets"] if s["setNumber"] <= set_number]
+    doc["sets"][-1]["status"] = "IN_PROGRESS"
+    doc["sets"][-1].pop("finalScore", None)
+    return doc
+
+
+def test_a_player_to_watch_from_the_reference_match_opens_follow_on_that_player(browser):
+    # Phase 2 (-12, -43): on the recorded match, set 2 after 8 rallies, a HOME attacker has 3 points on his last 3 attacks.
+    page, errors = open_spectator(browser, reference_in_play(2, 8))
+    c = card(page)
+    assert c["type"] == "PLAYER_HOT_STRETCH" and c["label"] == "▲ JOUEUR À SUIVRE", c
+    assert " : 3 points sur ses 3 dernières attaques saisies." in c["message"] and c["message"].startswith("#"), c
+    number = c["message"].split(" ")[0][1:]
+    page.click("[data-wmn-open]")
+    assert page.locator('[data-tab="follow"]').get_attribute("aria-selected") == "true"
+    assert page.locator(".follow-banner, .follow-main").first.inner_text().find(number) >= 0
+    assert errors == []
+    page.close()

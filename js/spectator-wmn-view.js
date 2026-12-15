@@ -16,7 +16,12 @@
     lastHtml = '',
     announced = null,
     whyOpen = {};
+  // Focus does not exist in the Spectator View: a rotation falls back to TIMELINE, a team metric to SCORES (-45).
   var TAB = { MOMENTUM: 'live-score', SCORE_EVOLUTION: 'live-graph', TIMELINE: 'live-timeline' };
+  function tabOf(i) {
+    if (i.targetView === 'FOCUS') return i.type === 'ROTATION_TO_WATCH' ? 'live-timeline' : 'live-score';
+    return TAB[i.targetView] || 'live-timeline';
+  }
   var ENABLED_KEY = window.VolleyDomain.STORAGE.spectatorInsightsEnabled;
 
   // The switch « REPÈRES ON / OFF » (UI-SPECTATOR-NOW-72, -73, -76): on by default, kept on the device; anything but
@@ -46,6 +51,11 @@
     })[0];
     return item ? item.value : null;
   }
+  // « #n Nom », « Joueur HOME » when the name is missing (UI-SPECTATOR-NOW-68).
+  function playerName(i) {
+    var name = ev(i, 'name');
+    return name ? '#' + ev(i, 'number') + ' ' + name : t('spectator.wmn.homePlayer');
+  }
   function label(i) {
     return t('spectator.wmn.type.' + (i.type === 'CRITICAL_SCORE' ? ev(i, 'point') : i.type));
   }
@@ -55,6 +65,18 @@
     if (i.type === 'MOMENTUM_SHIFT')
       return t('spectator.wmn.msg.MOMENTUM_SHIFT', { team: team, won: ev(i, 'won'), window: ev(i, 'window') });
     if (i.type === 'SERVICE_RUN') return t('spectator.wmn.msg.SERVICE_RUN', { team: team, run: ev(i, 'run') });
+    if (i.type === 'ROTATION_TO_WATCH') {
+      var d = ev(i, 'differential');
+      return t('spectator.wmn.msg.ROTATION_TO_WATCH', { rotation: ev(i, 'rotation'), diff: (d > 0 ? '+' : '') + d });
+    }
+    if (i.type === 'PLAYER_HOT_STRETCH')
+      return t('spectator.wmn.msg.PLAYER_HOT_STRETCH', {
+        player: playerName(i),
+        points: ev(i, 'points'),
+        attacks: ev(i, 'attacks'),
+      });
+    if (i.type === 'PERFORMANCE_CHANGE')
+      return t('spectator.wmn.msg.PERFORMANCE_CHANGE', { before: ev(i, 'before'), now: ev(i, 'now') });
     var mine = team === 'HOME' ? ev(i, 'homeScore') : ev(i, 'awayScore'),
       theirs = team === 'HOME' ? ev(i, 'awayScore') : ev(i, 'homeScore');
     if (i.type === 'COMEBACK')
@@ -116,6 +138,23 @@
       html += '<span class="wmn-ev">' + esc(t('spectator.wmn.ev.run', { n: ev(i, 'run') })) + '</span>';
     if (i.type === 'COMEBACK')
       html += '<span class="wmn-ev">' + esc(t('spectator.wmn.ev.deficit', { n: ev(i, 'deficit') })) + '</span>';
+    if (i.type === 'ROTATION_TO_WATCH')
+      html +=
+        '<span class="wmn-ev">' +
+        esc(t('spectator.wmn.ev.rotation', { rotation: ev(i, 'rotation'), won: ev(i, 'won'), lost: ev(i, 'lost') })) +
+        '</span>';
+    if (i.type === 'PLAYER_HOT_STRETCH')
+      html +=
+        '<span class="wmn-ev">' +
+        esc(t('spectator.wmn.ev.attacks', { points: ev(i, 'points'), attacks: ev(i, 'attacks') })) +
+        '</span>';
+    if (i.type === 'PERFORMANCE_CHANGE')
+      html +=
+        '<span class="wmn-ev">' +
+        esc(t('spectator.wmn.ev.receptionBefore', { pct: ev(i, 'before'), n: ev(i, 'beforeCount') })) +
+        '</span><span class="wmn-ev">' +
+        esc(t('spectator.wmn.ev.receptionNow', { pct: ev(i, 'now'), n: ev(i, 'nowCount') })) +
+        '</span>';
     return html;
   }
   function cardHtml(i) {
@@ -149,7 +188,7 @@
   // The live set only (UI-SPECTATOR-NOW-51): not in replay of another set, without archive or once the match is over.
   function inputOf(m) {
     if (!m || m.noMatch || m.finished || m.status !== 'IN_PROGRESS' || m.currentSet !== m.liveSet) return null;
-    return { set: m.currentSet, rallies: m.rallies, setsWon: m.sets, rules: m.rules };
+    return { set: m.currentSet, rallies: m.rallies, setsWon: m.sets, rules: m.rules, history: m.history || [] };
   }
   function show(insight) {
     var card = $('wmnCard');
@@ -209,7 +248,11 @@
       if (!current) return;
       if (e.target.closest('[data-wmn-open]')) {
         // A spectator's own choice: open the view that gives more detail (UI-SPECTATOR-NOW-43, -45).
-        var tab = document.querySelector('[data-tab="' + (TAB[current.targetView] || 'live-timeline') + '"]');
+        if (current.targetView === 'PLAYER' && P.openFollowPlayer) {
+          P.openFollowPlayer(String(current.targetContext.number)); // the player in FOLLOW (UI-SPECTATOR-FOLLOW)
+          return;
+        }
+        var tab = document.querySelector('[data-tab="' + tabOf(current) + '"]');
         if (tab) tab.click();
       } else if (e.target.closest('#wmnWhy')) {
         whyOpen[current.id] = !whyOpen[current.id];

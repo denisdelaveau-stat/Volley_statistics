@@ -208,3 +208,97 @@ test('policy: a dismissed instance stays dismissed; WMN goes on', () => {
   assert.equal(p.step([a], 1000), null);
   assert.equal(p.step([a, cand('b', 'COMEBACK', 90, 2, 'HIGH')], 2000).id, 'b');
 });
+
+// ---- Phase 2 (UI-SPECTATOR-NOW-11, -12, -17): HOME only.
+const att = (n, outcome) => ({ playerId: 'p' + n, number: n, name: 'Nom' + n, skill: 'ATTACK', outcome });
+const rec = (grade) => ({ playerId: 'p1', number: 1, name: 'Lib', skill: 'RECEPTION', outcome: 'neutral', grade });
+function withRotation(s, rotations) {
+  s.rallies.forEach((r, i) => (r.rotation = rotations[i]));
+  return s;
+}
+function earlier(list) {
+  return list.map((x, i) => ({
+    set: 1,
+    id: 'h' + i,
+    winner: 'HOME',
+    serving: 'HOME',
+    rotation: null,
+    actions: [],
+    ...x,
+  }));
+}
+
+test('rotation to watch: HOME wins the serve back and enters a rotation with a large differential', () => {
+  // Earlier set: in P2 HOME won 6 and lost 1; elsewhere even.
+  const history = earlier([
+    ...Array.from({ length: 6 }, () => ({ rotation: 2, winner: 'HOME' })),
+    { rotation: 2, winner: 'AWAY' },
+    ...Array.from({ length: 8 }, (_, i) => ({ rotation: 4, winner: i % 2 ? 'HOME' : 'AWAY' })),
+  ]);
+  // This set: AWAY serves, HOME wins it back in P3 → enters P2.
+  const s = withRotation(set('AH', { set: 2, firstServe: 'AWAY' }), [3, 3]);
+  s.history = history;
+  const c = W.detect(s, cfg).find((x) => x.type === 'ROTATION_TO_WATCH');
+  assert.ok(c);
+  const ev = Object.fromEntries(c.evidence.map((e) => [e.metric, e.value]));
+  assert.deepEqual([ev.rotation, ev.differential, ev.won, ev.lost], ['P2', 5, 6, 1]);
+  assert.equal(c.priority, 'NORMAL');
+  // Still in P2 one rally later: same instance; once HOME leaves P2, the condition is over.
+  const s2 = withRotation(set('AHH', { set: 2, firstServe: 'AWAY' }), [3, 3, 2]);
+  s2.history = history;
+  assert.equal(W.detect(s2, cfg).find((x) => x.type === 'ROTATION_TO_WATCH').id, c.id);
+  const s3 = withRotation(set('AHHAH', { set: 2, firstServe: 'AWAY' }), [3, 3, 2, 2, 2]);
+  s3.history = history;
+  assert.equal(
+    W.detect(s3, cfg).find((x) => x.type === 'ROTATION_TO_WATCH' && x.id === c.id),
+    undefined
+  );
+});
+
+test('rotation to watch needs its sample and no rotation data means nothing', () => {
+  const s = withRotation(set('AH', { set: 2, firstServe: 'AWAY' }), [3, 3]);
+  s.history = earlier(Array.from({ length: 5 }, () => ({ rotation: 2, winner: 'HOME' })));
+  assert.equal(
+    W.detect(s, cfg).find((x) => x.type === 'ROTATION_TO_WATCH'),
+    undefined,
+    '5 rallies < 6'
+  );
+  const none = set('AH', { set: 2, firstServe: 'AWAY' });
+  assert.equal(
+    W.detect(none, cfg).find((x) => x.type === 'ROTATION_TO_WATCH'),
+    undefined
+  );
+});
+
+test('player to watch: three attack points in a row, a neutral attack breaks the series', () => {
+  const s = set('HAHAHA');
+  s.rallies[0].actions = [att(9, 'point')];
+  s.rallies[2].actions = [att(9, 'point'), att(4, 'neutral')];
+  s.rallies[4].actions = [att(9, 'point')];
+  const c = W.detect(s, cfg).filter((x) => x.type === 'PLAYER_HOT_STRETCH');
+  assert.equal(c.length, 1);
+  const ev = Object.fromEntries(c[0].evidence.map((e) => [e.metric, e.value]));
+  assert.deepEqual([ev.number, ev.name, ev.points, ev.attacks, c[0].targetView], [9, 'Nom9', 3, 3, 'PLAYER']);
+  s.rallies[5].actions = [att(9, 'neutral')];
+  assert.equal(
+    W.detect(s, cfg).find((x) => x.type === 'PLAYER_HOT_STRETCH'),
+    undefined
+  );
+});
+
+test('performance change: positive reception before this set against this set, with the standard sample', () => {
+  const s = set('HAHAHAHAHAHA', { set: 2 });
+  // Before: 12 receptions, 8 good (67 %). This set: 10 receptions, 4 good (40 %).
+  s.history = earlier(Array.from({ length: 12 }, (_, i) => ({ actions: [rec(i < 8 ? 2 : 1)] })));
+  s.rallies.slice(0, 10).forEach((r, i) => (r.actions = [rec(i < 4 ? 2 : 1)]));
+  const c = W.detect(s, cfg).find((x) => x.type === 'PERFORMANCE_CHANGE');
+  assert.ok(c);
+  const ev = Object.fromEntries(c.evidence.map((e) => [e.metric, e.value]));
+  assert.deepEqual([ev.before, ev.now, ev.beforeCount, ev.nowCount], [67, 40, 12, 10]);
+  // 9 receptions in this set: under the standard sample, nothing.
+  s.rallies[9].actions = [];
+  assert.equal(
+    W.detect(s, cfg).find((x) => x.type === 'PERFORMANCE_CHANGE'),
+    undefined
+  );
+});

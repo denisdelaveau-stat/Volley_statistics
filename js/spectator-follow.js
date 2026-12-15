@@ -748,4 +748,15 @@
   }
 
   P.renderFollow = render;
+  // « Voir le contexte › » of a player insight of What Matters Now (UI-SPECTATOR-NOW-43): FOLLOW on that HOME player.
+  P.openFollowPlayer = function (number) {
+    var who = player(rosters(), 'HOME:' + number);
+    if (who.p) {
+      S = M.select(load(), who.team, who.p.number);
+      save();
+    }
+    var tab = document.querySelector('[data-tab="follow"]');
+    if (tab) tab.click();
+    else render();
+  };
 })();

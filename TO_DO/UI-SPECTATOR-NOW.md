@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-NOW` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 1.1 (first slice built 2026-12-15, variant D of the mock-ups) |
+| Version | 1.2 (phases 1 and 2 built 2026-12-15, variant D of the mock-ups) |
 | Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-12-15 |
 | Source of truth | First slice: `js/spectator-wmn.js` (engine: detectors, relevance, policy; pure), `js/spectator-wmn-view.js` (card), `spectator-live-config.js` (`VolleySpectatorConfig.insights`), `#wmnCard` in `spectator.html`, `spectator.css`. Official wording in `UI-SPECTATOR-16` (docs/specs). |
@@ -12,11 +12,10 @@
 
 > **First slice built (2026-12-15, phase 1, variant D of the mock-ups: an ordinary insight is a quiet line, a set or match
 > point a large amber banner).** Built, with the official wording in `UI-SPECTATOR-16` (docs/specs): `-01` to `-07`,
-> `-08` (team insights only), `-09`, `-10` (without the name of the server), `-13` to `-16`, `-18`, `-19`, `-20` to `-36`,
+> `-08`, `-09`, `-10` (without the name of the server), `-11` to `-16`, `-17` (positive reception only), `-18`, `-19`, `-20` to `-36`,
 > `-37` to `-40` (fields used by the page: id, type, class, priority, relevance, team, set, evidence, source rally, target
-> view; no time fields, the policy keeps the times), `-41`, `-42`, `-43` to `-45` (SCORES, TIMELINE, GRAPH), `-46`,
-> `-47`, `-49`, `-50`, `-51`, `-52`, `-60` to `-62`, `-65` to `-70`, `-82`, `-84` to `-95`. Not built: `-11`, `-12`, `-17`
-> (phase 2), `-48`, `-53` to `-59` (video and Companion View, phase 3), `-63` (the `CORRECTION` events of the live stream:
+> view; no time fields, the policy keeps the times), `-41`, `-42`, `-43` to `-45` (SCORES, TIMELINE, GRAPH, FOLLOW for a player), `-46`,
+> `-47`, `-49`, `-50`, `-51`, `-52`, `-60` to `-62`, `-65` to `-70`, `-82`, `-84` to `-95`. Not built: `-48`, `-53` to `-59` (video and Companion View, phase 3), `-63` (the `CORRECTION` events of the live stream:
 > the archive corrections are applied), `-64` (stale feed), `-74`, `-75` (frequency: D1 keeps the profile « Équilibrée » fixed), `-78` to `-81` (telemetry, D4), `-83` (the service run of WMN is computed in the
 > engine; the shared module with the Coach is still to do).
 >
@@ -29,6 +28,16 @@
 > gagné n des 5 derniers rallyes » when the other team has it), so it always adds context to the scoreboard (`-16`); a
 > comeback replaces the lead change of the same team; French wording of the lead change « CHANGEMENT EN TÊTE » · « HOME
 > passe devant à 23–22. » (not in section 8.1); the service run reads « HOME : 4 points d’affilée au service. ».
+
+> **Phase 2 built (2026-12-15).** Rotation to Watch (`-11`): the rotation entered after a side-out of HOME (the next
+> one, P3 → P2, P1 → P6, as recorded in `setterRotationAtStart`), point differential over the match of at least 4 on at
+> least 6 rallies, and a share of points won that departs from the team share by 15 % (the « team baseline »); holds
+> while HOME stays in that rotation. Player Hot Stretch (`-12`): 3 or more attack points in a row of one HOME player
+> (blocks and serves are not counted in V2). Performance Change (`-17`): the good-reception share (grade 2 of
+> DOM-THRESHOLDS-03) in the set against the sets before, 10 receptions on each side, 15 points of change; no other
+> metric yet. A replay of the reference match gives 8 to 12 insights per set of about 40 rallies, set points
+> included: to tune in phase 4 (`-74`, `-75`). The Spectator model now carries, per rally, the setter rotation of HOME
+> and its recorded actions, and the rallies of the sets before (`history`).
 
 ## 1. Purpose
 
@@ -519,7 +528,7 @@ and fixtures for replays.
 | `UI-SPECTATOR-NOW-05`, `-06`, `-71` | Manual: review of the keys `spectator.wmn.*` (no prediction, odds, advice, subjective label); no model call in the source. |
 | `UI-SPECTATOR-NOW-08`, `-19` | Planned `tests/unit/spectator-insights.test.js`: score-only and Capture v1 fixtures give team-level insights only; AWAY never gets a player, rotation or performance insight. |
 | `UI-SPECTATOR-NOW-09`, `-10`, `-13` to `-16` | Built: `tests/unit/spectator-wmn.test.js` (side-out, momentum and hysteresis, service run, comeback, lead change, set point, match point, deciding set). Planned `tests/unit/spectator-insights.test.js`: normal side-out sequence (no insight); 5–1 run; 5-point comeback; lead change; service run; set point and match point (25 / 15, two-point lead, sets won). |
-| `UI-SPECTATOR-NOW-11`, `-12`, `-17` | Planned `tests/unit/spectator-insights.test.js`: rotation transitions and the 6-rally sample; player attack streak; performance change with sufficient and insufficient samples. |
+| `UI-SPECTATOR-NOW-11`, `-12`, `-17` | Built: `tests/unit/spectator-wmn.test.js` (rotation and its sample, player series, reception with and without the sample); `tests/spectator/test_wmn.py::test_a_player_to_watch_from_the_reference_match_opens_follow_on_that_player`. Planned `tests/unit/spectator-insights.test.js`: rotation transitions and the 6-rally sample; player attack streak; performance change with sufficient and insufficient samples. |
 | `UI-SPECTATOR-NOW-18` | Planned `tests/unit/spectator-insights.test.js`: a disabled detector raises nothing. |
 | `UI-SPECTATOR-NOW-20`, `-21`, `-22` | Planned `tests/unit/spectator-insights.test.js`: replaying the same events gives the same candidates; presentation-only events run no detector. |
 | `UI-SPECTATOR-NOW-23` to `-25` | Planned `tests/unit/spectator-insights.test.js`: formula and weights from the configuration, relevance bounded 0..100, persistence gate. |
@@ -594,6 +603,7 @@ do not have; where it does not contradict them, it aligns on them).
 |---|---|---|
 | 1.0 | 2026-12-04 | First version on the spec template, from `VolleyLive What Matters Now – Spectator View.md` (proposal for implementation, replaced). Draft §1–§24 become sections 1 to 9 and requirements `-01` to `-95`; the English examples use HOME / AWAY and Pn (UI-SPECTATOR-08, README glossary); French wording added as proposed; aligned on UI-COACH-INSIGHTS, UI-SPECTATOR-SCORE, DOM-STATS, DOM-THRESHOLDS, SYS-JSON, SYS-DATA, SYS-ARCH, SYS-I18N, SYS-DESIGN and SYS-SEC. |
 | 1.1 | 2026-12-15 | First slice built (phase 1, variant D): four detectors, relevance, policy, card; decisions D2, D5, D8, D9 taken; deviations at the top of this document; traceability rows marked « Built ». |
+| 1.2 | 2026-12-15 | Phase 2 built (rotation, player, reception) and D1 switch; note at the top. |
 
 ### Decisions to confirm
 

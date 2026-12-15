@@ -16,6 +16,9 @@
       comeback: { enabled: true, minDeficit: 5 },
       leadChange: { enabled: true },
       criticalScore: { enabled: true, flowWindow: 5 },
+      rotationToWatch: { enabled: true, minSample: 6, minDifferential: 4 },
+      playerHotStretch: { enabled: true, minStreak: 3 },
+      performanceChange: { enabled: true, minSample: 10, minChange: 15 },
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
