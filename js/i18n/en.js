@@ -1195,6 +1195,7 @@ window.VolleyI18nMessages.en = {
   'spectator.follow.awayHidden': 'The opponent roster is not published.',
   'spectator.follow.noMatch': 'No match loaded',
   'spectator.follow.noPlayers': 'No player is published for this team.',
+  'spectator.follow.pick': 'Tap a player to see their card.',
   'spectator.follow.full': 'You already follow 3 players. Remove one to add another.',
   'spectator.follow.removed': 'Player removed',
   'spectator.follow.undo': 'Undo',

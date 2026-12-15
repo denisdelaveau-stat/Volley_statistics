@@ -490,7 +490,8 @@
     var s = load(),
       f = M.find(s, team, p),
       sel = s.selected && s.selected.team === team && s.selected.number === p.number,
-      stt = statusLabel(status(R.coach, team, p)),
+      code = status(R.coach, team, p),
+      stt = statusLabel(code),
       form = formOf(R, team, p),
       adding = Date.now() < addUntil;
     return (
@@ -505,11 +506,13 @@
       esc(t('spectator.follow.open', { name: p.name })) +
       '"><span class="num">' +
       esc(p.number) +
+      // On a tablet the square card shows the status as a dot by the number (-32); the words stay for screen readers.
+      (code ? '<i class="follow-dot" aria-hidden="true">' + (code === 'ON' ? '●' : '○') + '</i>' : '') +
       '</span><span class="nm">' +
       esc(p.name) +
       '</span><small>' +
       esc(roleLabel(p.position)) +
-      '</small><small>' +
+      '</small><small class="follow-stt">' +
       esc(stt) +
       '</small>' +
       (form
@@ -576,7 +579,11 @@
       '<div class="follow-chips">' +
       chipsHtml(R) +
       '</div>' +
-      bannerHtml(R) +
+      // The board (UI-SPECTATOR-FOLLOW-11, -12, -15): the card of the player and the roster with its team selector. On a
+      // phone they follow each other; on a tablet the CSS puts them on the grid (roster left or above, card right or below).
+      '<div class="follow-board"><div class="follow-main">' +
+      (bannerHtml(R) || '<p class="follow-pick">' + esc(t('spectator.follow.pick')) + '</p>') +
+      '</div><div class="follow-side">' +
       '<div class="follow-label">' +
       esc(t('spectator.follow.team')) +
       ' ' +
@@ -613,7 +620,7 @@
           esc(t('spectator.follow.formInfo')) +
           '</button>'
         : '') +
-      '</div>' +
+      '</div></div></div>' +
       (FF && formOpen
         ? '<p class="follow-note follow-explain" role="note">' + esc(t('spectator.follow.formExplain')) + '</p>'
         : '') +

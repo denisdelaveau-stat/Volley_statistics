@@ -1199,6 +1199,7 @@ window.VolleyI18nMessages.fr = {
   'spectator.follow.awayHidden': 'L’effectif adverse n’est pas publié.',
   'spectator.follow.noMatch': 'Aucun match chargé',
   'spectator.follow.noPlayers': 'Aucun joueur n’est publié pour cette équipe.',
+  'spectator.follow.pick': 'Touchez un joueur pour voir sa fiche.',
   'spectator.follow.full': 'Vous suivez déjà 3 joueurs. Retirez-en un pour en ajouter.',
   'spectator.follow.removed': 'Joueur retiré',
   'spectator.follow.undo': 'Annuler',

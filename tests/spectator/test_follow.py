@@ -304,3 +304,119 @@ def test_a_new_highlight_carries_the_tag_for_60_seconds_and_history_never_does(b
     assert page.locator(".follow-new").count() == 0
     assert not errors
     page.close()
+
+
+# ------------------------------------------------------------------ the board on a tablet (UI-SPECTATOR-FOLLOW-11 to -16)
+IPAD_MINI_LANDSCAPE = {"width": 1133, "height": 744}
+IPAD_MINI_PORTRAIT = {"width": 744, "height": 1133}
+
+BOARD = """() => {
+  const box = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect();
+    return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; };
+  const roster = document.querySelector('.follow-roster');
+  const cards = [...document.querySelectorAll('.follow-roster .follow-card')].map(c => c.getBoundingClientRect());
+  const tops = [...new Set(cards.map(c => Math.round(c.top)))];
+  return {
+    main: box('.follow-main'), side: box('.follow-side'), roster: box('.follow-roster'),
+    columns: cards.filter(c => Math.round(c.top) === tops[0]).length,
+    square: cards.every(c => Math.abs(c.width - c.height) <= 1),
+    width: cards.length ? Math.round(cards[0].width) : 0,
+    visibleRows: roster ? Math.round(roster.clientHeight / (cards[0].height + 8)) : 0,
+    scrolls: roster ? roster.scrollHeight > roster.clientHeight + 1 : false,
+    clipped: [...document.querySelectorAll('.follow-form')].filter(f => f.scrollWidth > f.clientWidth + 1).length,
+    smallText: [...document.querySelectorAll('.follow-roster .follow-card *')].filter(e => e.offsetParent && e.children.length === 0
+      && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 11).length,
+    overlap: cards.some((a, i) => cards.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)),
+    hscroll: document.documentElement.scrollWidth > innerWidth,
+  };
+}"""
+
+
+def large_squad():
+    data = fixture()
+    data["players"] += [
+        {"playerId": f"x{n}", "teamId": "home", "number": n, "name": f"Extra{n}", "role": "OH"} for n in range(20, 30)
+    ]
+    return data
+
+
+def board(browser, viewport, data=None, select=True):
+    page, errors = open_spectator(browser, data or fixture(), viewport)
+    page.locator('[data-tab="follow"]').click()
+    page.wait_for_selector(".follow-card")
+    if select:
+        page.locator('[data-follow-open="HOME:7"]').first.click()
+        page.wait_for_selector(".follow-banner")
+    return page, errors, page.evaluate(BOARD)
+
+
+def test_landscape_tablet_puts_the_roster_left_3_wide_and_the_card_of_the_player_right(browser):
+    # -11, -13: roster 3 x 4 square cards on the left, the card of the player on the right; nothing overlaps or is cut.
+    page, errors, b = board(browser, IPAD_MINI_LANDSCAPE)
+    assert b["side"]["x"] < b["main"]["x"] and b["side"]["y"] == b["main"]["y"], b
+    assert b["columns"] == 3 and b["square"] and b["width"] >= 98, b
+    assert b["main"]["w"] > 1.8 * b["side"]["w"], "the card of the player is about twice the roster"
+    assert not b["overlap"] and b["clipped"] == 0 and b["smallText"] == 0 and not b["hscroll"], b
+    assert not errors
+    page.close()
+
+
+def test_portrait_tablet_puts_the_roster_6_wide_above_the_card_of_the_player(browser):
+    # -12: roster 6 x 2 square cards above the card of the player.
+    page, errors, b = board(browser, IPAD_MINI_PORTRAIT)
+    assert b["side"]["y"] < b["main"]["y"] and b["side"]["x"] == b["main"]["x"], b
+    assert b["columns"] == 5, "five players: one row, six places"
+    assert b["square"] and b["width"] >= 98 and not b["overlap"] and b["clipped"] == 0 and b["smallText"] == 0, b
+    assert not b["hscroll"] and not errors
+    page.close()
+
+
+def test_a_squad_larger_than_12_scrolls_inside_the_roster_and_the_card_stays(browser):
+    # -14: capacity 12 cards (4 rows of 3 in landscape, 2 rows of 6 in portrait); beyond, the roster scrolls in place.
+    for viewport, rows, cols in ((IPAD_MINI_LANDSCAPE, 4, 3), (IPAD_MINI_PORTRAIT, 2, 6)):
+        page, errors, b = board(browser, viewport, large_squad())
+        assert b["columns"] == cols and b["visibleRows"] == rows and b["scrolls"], (viewport, b)
+        main_before = page.evaluate("document.querySelector('.follow-main').getBoundingClientRect().top")
+        page.evaluate("document.querySelector('.follow-roster').scrollTop = 1000")
+        assert page.evaluate("document.querySelector('.follow-main').getBoundingClientRect().top") == main_before
+        assert page.locator('[data-follow-open="HOME:29"]').first.is_visible(), "the last player is reached by scrolling"
+        assert not errors
+        page.close()
+
+
+def test_on_a_tablet_the_card_shows_the_status_as_a_dot_and_an_empty_card_invites_to_pick(browser):
+    # -32: status dot by the number (words kept for screen readers); with no player selected the right column invites.
+    page, errors, b = board(browser, IPAD_MINI_LANDSCAPE, select=False)
+    assert page.locator(".follow-pick").is_visible()
+    assert page.locator(".follow-pick").inner_text() == "Touchez un joueur pour voir sa fiche."
+    dot = page.locator('.follow-card:has([data-follow-open="HOME:7"]) .follow-dot')
+    if dot.count():  # only when the document carries the line-up of the last rally
+        assert dot.inner_text() in ("●", "○")
+        words = page.locator('.follow-card:has([data-follow-open="HOME:7"]) .follow-stt').bounding_box()
+        assert words["width"] <= 1 and words["height"] <= 1, "the words are kept for screen readers only"
+    page.close()
+    page, _ = follow_tab(browser)  # phone: no invitation and no dot, the roster cards keep their words
+    assert not page.locator(".follow-pick").is_visible()
+    assert page.locator(".follow-dot:visible").count() == 0
+    page.close()
+
+
+def test_the_phone_keeps_one_column_card_of_the_player_first_then_the_roster(browser):
+    # -15: below 648 px, one column, the card of the player above the roster, no horizontal scrolling from 360 px.
+    for viewport in ({"width": 390, "height": 844}, {"width": 360, "height": 740}):
+        page, errors, b = board(browser, viewport)
+        assert b["main"]["y"] < b["side"]["y"] and b["main"]["x"] == b["side"]["x"], (viewport, b)
+        assert b["columns"] == 2 and not b["hscroll"] and b["clipped"] == 0, (viewport, b)
+        assert not errors
+        page.close()
+
+
+def test_a_narrow_tablet_window_keeps_the_form_words_whole(browser):
+    # A split view on an iPad (660 px) and a landscape window under the iPad mini (1000 px): every card keeps the whole
+    # form word at 11 px at least, and the roster still shows 12 cards.
+    for viewport in ({"width": 660, "height": 900}, {"width": 1000, "height": 700}):
+        page, errors, b = board(browser, viewport, large_squad())
+        assert b["square"] and b["clipped"] == 0 and b["smallText"] == 0 and not b["overlap"], (viewport, b)
+        assert b["visibleRows"] * b["columns"] >= 12, ("capacity of 12 cards", viewport, b)
+        assert not b["hscroll"] and not errors
+        page.close()
