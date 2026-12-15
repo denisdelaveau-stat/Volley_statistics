@@ -542,3 +542,51 @@
   color: #9fb0c8;
   font-size: 12px;
 }
+
+.follow-caption {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.follow-demo {
+  display: block;
+  width: fit-content;
+  align-self: flex-start;
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.follow-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0;
+}
+.follow-strip .follow-seg {
+  margin: 0;
+}
+.follow-strip .follow-info {
+  align-self: center;
+}
+.follow-foot {
+  margin: 10px 0 0;
+  text-align: center;
+  font-size: 11px;
+  font-style: italic;
+  color: var(--muted);
+}
+.follow-new {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #21e4df;
+  color: #07121f;
+  font-size: 10px;
+  font-weight: 900;
+}

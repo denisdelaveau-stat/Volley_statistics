@@ -73,10 +73,10 @@ def test_slots_keep_their_colour_and_an_unfollow_can_be_undone(browser):
 def test_the_add_slot_starts_a_mode_where_the_next_star_follows_and_ends_it(browser):
     page, _ = follow_tab(browser)
     page.locator("[data-follow-add]").click()
-    assert "étoile" in page.locator(".follow-hint").inner_text()
+    assert "étoile" in page.locator(".follow-caption").inner_text()
     assert page.locator(".follow-card.pulse").count() == 5
     star(page, 7).click()
-    assert page.locator(".follow-hint").count() == 0
+    assert "étoile d’un joueur" not in page.locator(".follow-caption").inner_text(), "the add mode ended"
     assert page.locator(".follow-card.pulse").count() == 0
     page.close()
 
@@ -252,4 +252,55 @@ def test_nothing_is_raised_for_a_player_not_followed_or_while_the_switch_is_off(
     push(page, with_ace_of_seven())
     page.clock.run_for(40000)
     assert page.locator("#followBanner").count() == 0 or page.locator("#followBanner").is_hidden()
+    page.close()
+
+
+def test_the_caption_follows_the_state_and_the_bottom_strip_holds_team_and_form(browser):
+    page, errors = follow_tab(browser)
+    caption = page.locator(".follow-caption")
+    assert "Touchez l’étoile d’une carte" in caption.inner_text()
+    for n in (7, 8, 9):
+        star(page, n).click()
+    assert "Vous suivez 3 joueurs." in caption.inner_text()
+    strip = page.locator(".follow-strip")
+    assert strip.locator("[data-follow-team]").count() == 2
+    assert strip.locator("[data-follow-form-info]").count() == 1
+    assert "Mises à jour en direct" in page.locator(".follow-foot").inner_text()
+    assert not errors
+    page.close()
+
+
+def test_a_player_not_known_to_have_been_in_the_match_shows_dashes_not_zeros(browser):
+    page, _ = follow_tab(browser)
+    page.locator('[data-follow-open="HOME:3"]').first.click()  # the libero of the fixture has no action and no line-up
+    values = page.locator(".follow-tile b").all_inner_texts()
+    assert values and set(values) == {"–"}, values
+    page.close()
+
+
+def test_the_demonstration_label_appears_only_for_a_fixture(browser):
+    data = fixture()
+    data["match"]["status"] = "TEST_FIXTURE"
+    page, _ = open_spectator(browser, data, {"width": 390, "height": 844})
+    page.locator('[data-tab="follow"]').click()
+    page.wait_for_selector(".follow-card")
+    assert "DONNÉES DE DÉMONSTRATION" in page.locator(".follow-demo").inner_text()
+    page.close()
+    page, _ = follow_tab(browser)
+    assert page.locator(".follow-demo").count() == 0
+    page.close()
+
+
+def test_a_new_highlight_carries_the_tag_for_60_seconds_and_history_never_does(browser):
+    page, errors = follow_tab(browser)
+    page.locator('[data-follow-open="HOME:7"]').first.click()
+    assert page.locator(".follow-new").count() == 0, "what the player already had is not new"
+    page.clock.install()
+    push(page, with_ace_of_seven())
+    page.clock.run_for(1000)
+    assert page.locator(".follow-feed .follow-new").count() == 1
+    assert "NOUVEAU" in page.locator(".follow-feed .follow-new").inner_text()
+    page.clock.run_for(61000)
+    assert page.locator(".follow-new").count() == 0
+    assert not errors
     page.close()

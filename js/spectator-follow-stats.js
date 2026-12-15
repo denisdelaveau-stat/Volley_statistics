@@ -21,6 +21,24 @@
   }
   // The tiles of a position (UI-SPECTATOR-FOLLOW-41): ids in the order shown. « Passes décisives » of the setter is not
   // defined yet (O14), so it is not offered. scope = { kind: 'match' } or { kind: 'set', set: n }.
+  function tileIds(roleCode) {
+    return roleCode === 'L'
+      ? ['defences', 'receptions', 'goodReceptions']
+      : roleCode === 'S'
+        ? ['points', 'blocks', 'aces']
+        : ['points', 'attacks', 'blocks', 'aces'];
+  }
+  // A player is known to have been in the match when he is in the line-up of a rally or has an action (-58).
+  function known(V, coach, number) {
+    return ((coach && coach.rallies) || []).some(function (r) {
+      return (
+        (V.onCourt && V.onCourt(coach, r, number)) ||
+        (r.actions || []).some(function (e) {
+          return own(e) && String(e.player) === String(number);
+        })
+      );
+    });
+  }
   function tiles(V, coach, number, roleCode, scope) {
     var s = V.stats(coach, number, scope),
       m = s.metrics || {},
@@ -36,12 +54,7 @@
         receptions: c('receptionQuality', 'n'),
         goodReceptions: c('receptionQuality', 'ok'),
       },
-      ids =
-        roleCode === 'L'
-          ? ['defences', 'receptions', 'goodReceptions']
-          : roleCode === 'S'
-            ? ['points', 'blocks', 'aces']
-            : ['points', 'attacks', 'blocks', 'aces'];
+      ids = tileIds(roleCode);
     return ids
       .filter(function (id) {
         return all[id] != null;
@@ -116,5 +129,5 @@
     return out.reverse();
   }
 
-  return { tiles: tiles, setPoints: setPoints, highlights: highlights };
+  return { tiles: tiles, tileIds: tileIds, known: known, setPoints: setPoints, highlights: highlights };
 });

@@ -13,7 +13,9 @@
     alertEngine = AL && AL.engine(),
     alertTimer = null,
     bannerTimer = null,
-    sheetOpen = false;
+    sheetOpen = false,
+    newTags = {},
+    newTimer = null;
   var FS = window.VolleyFollowStats,
     FF = window.VolleyFollowForm,
     damp = FF && FF.damper(),
@@ -326,6 +328,32 @@
     var r = (coach.rallies || [])[(coach.rallies || []).length - 1];
     return r ? +r.set || 1 : 1;
   }
+  // The items published in the last 60 seconds and not seen yet (-51): what the player already had when first shown
+  // is not new; nothing is new once the match is finished (-56).
+  function freshIds(k, hl, finished) {
+    var known = newTags[k],
+      now = Date.now(),
+      out = {},
+      soonest = null;
+    if (!known) {
+      known = newTags[k] = {};
+      hl.forEach(function (h) {
+        known[h.id] = 0;
+      });
+    }
+    hl.forEach(function (h) {
+      if (!(h.id in known)) known[h.id] = now;
+      var at = known[h.id];
+      if (!finished && at && now - at < 60000) {
+        out[h.id] = true;
+        var left = 60000 - (now - at);
+        soonest = soonest == null ? left : Math.min(soonest, left);
+      }
+    });
+    window.clearTimeout(newTimer);
+    if (soonest != null) newTimer = window.setTimeout(render, soonest + 50);
+    return out;
+  }
   function chartHtml(pts, color, n) {
     var W = 300,
       H = 110,
@@ -387,9 +415,18 @@
       scopeSet = s.scope === 'set',
       scope = scopeSet ? { kind: 'set', set: set } : { kind: 'match' },
       color = f ? M.SLOT_COLORS[f.slot] : '#21e4df',
-      tiles = FS.tiles(V, coach, p.number, M.roleCode(p.position), scope),
+      roleCode = M.roleCode(p.position),
+      finished = !!(st.model && st.model.finished),
+      notStarted = !(coach.rallies && coach.rallies.length),
+      tiles = FS.tiles(V, coach, p.number, roleCode, scope),
       pts = FS.setPoints(V, coach, p.number, set),
-      hl = FS.highlights(V, coach, p.number, !!(st.model && st.model.finished));
+      hl = FS.highlights(V, coach, p.number, finished);
+    // Before the match, or for a player not known to have been in it: « – », never an invented zero (-55, -58).
+    if (notStarted || !FS.known(V, coach, p.number))
+      tiles = FS.tileIds(roleCode).map(function (id) {
+        return { id: id, value: '–' };
+      });
+    var fresh = freshIds(key(team, p), hl, finished);
     return (
       '<div class="follow-seg" role="group" aria-label="' +
       esc(t('spectator.follow.scope')) +
@@ -431,6 +468,7 @@
               return (
                 '<li><span>' +
                 esc(momentText(h, p)) +
+                (fresh[h.id] ? '<span class="follow-new">' + esc(t('spectator.follow.new')) + '</span>' : '') +
                 '</span><em>' +
                 esc(
                   t('spectator.follow.hlChip', {
@@ -522,7 +560,18 @@
       '<div class="follow-label">' +
       esc(t('spectator.follow.mine')) +
       '</div>' +
-      (adding ? '<p class="follow-hint" role="status">' + esc(t('spectator.follow.addHint')) + '</p>' : '') +
+      (isFixture() ? '<div class="follow-demo">' + esc(t('spectator.follow.demo')) + '</div>' : '') +
+      '<p class="follow-caption"' +
+      (adding ? ' role="status"' : '') +
+      '>' +
+      esc(
+        adding
+          ? t('spectator.follow.addHint')
+          : s.followed.length >= M.MAX
+            ? t('spectator.follow.captionFull', { n: M.MAX })
+            : t('spectator.follow.caption')
+      ) +
+      '</p>' +
       '<div class="follow-chips">' +
       chipsHtml(R) +
       '</div>' +
@@ -543,7 +592,7 @@
             .join('') +
           '</div>'
         : '<p class="follow-empty">' + esc(t('spectator.follow.noPlayers')) + '</p>') +
-      '<div class="follow-seg" role="group" aria-label="' +
+      '<div class="follow-strip"><div class="follow-seg" role="group" aria-label="' +
       esc(t('spectator.follow.team')) +
       '"><button type="button" data-follow-team="HOME" aria-pressed="' +
       (team === 'HOME') +
@@ -561,10 +610,11 @@
           formOpen +
           '">ⓘ ' +
           esc(t('spectator.follow.formInfo')) +
-          '</button>' +
-          (formOpen
-            ? '<p class="follow-note follow-explain" role="note">' + esc(t('spectator.follow.formExplain')) + '</p>'
-            : '')
+          '</button>'
+        : '') +
+      '</div>' +
+      (FF && formOpen
+        ? '<p class="follow-note follow-explain" role="note">' + esc(t('spectator.follow.formExplain')) + '</p>'
         : '') +
       (R.AWAY ? '' : '<p class="follow-note">' + esc(t('spectator.follow.awayHidden')) + '</p>') +
       alertSheetHtml() +
@@ -578,7 +628,13 @@
           (toast.undo ? '<button type="button" data-follow-undo>' + esc(t('spectator.follow.undo')) + '</button>' : '')
         : '') +
       '</div>' +
-      alertBarHtml();
+      alertBarHtml() +
+      '<p class="follow-foot">' +
+      esc(t('spectator.follow.footer')) +
+      '</p>';
+  }
+  function isFixture() {
+    return !!(st.raw && st.raw.match && st.raw.match.status === 'TEST_FIXTURE');
   }
 
   function say(text, undoToken, ms) {
