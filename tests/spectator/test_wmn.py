@@ -9,8 +9,9 @@ IPHONE_13 = {"width": 390, "height": 844}
 IPAD_MINI_LANDSCAPE = {"width": 1133, "height": 744}
 
 
-def rows(winners, first="AWAY"):
-    """Rows of archive_v2 from the winners, 'H' or 'A' per rally."""
+def rows(winners, first="AWAY", skill="ATTACK"):
+    """Rows of archive_v2 from the winners, 'H' or 'A' per rally; every point is an action of that skill by the winner
+    (by default an attack, by the same HOME player: from 3 HOME points, a player to watch)."""
     home = away = 0
     serving, out = first, []
     for c in winners:
@@ -19,14 +20,14 @@ def rows(winners, first="AWAY"):
             home += 1
         else:
             away += 1
-        out.append((away, home, winner, serving))
+        out.append((away, home, winner, serving, winner, skill))
         serving = winner
     return out
 
 
 MOMENTUM = "HAHAHAHHAHHHH"  # 6 of the last 8 points for HOME: momentum shift
 SET_POINT = "HA" * 22 + "HAH"  # 24–23
-SIDE_OUT = "HA" * 8  # nothing worth saying
+SIDE_OUT = "HA" * 8  # nothing worth saying, with blocks (not counted for a player to watch)
 
 
 def card(page):
@@ -71,7 +72,7 @@ def test_a_set_point_becomes_the_amber_banner_with_the_recent_flow(browser):
 
 
 def test_nothing_is_shown_when_nothing_matters(browser):
-    page, errors = open_spectator(browser, archive_v2(rows(SIDE_OUT)))
+    page, errors = open_spectator(browser, archive_v2(rows(SIDE_OUT, skill="BLOCK")))
     assert card(page)["hidden"]
     assert page.locator("#wmnCard").bounding_box() is None, "no placeholder, no empty card"
     page.close()
@@ -99,7 +100,7 @@ def test_why_shows_the_facts_and_view_context_opens_the_momentum(browser):
 
 
 def test_a_dismissed_insight_stays_dismissed_after_a_rebuild(browser):
-    doc = archive_v2(rows(MOMENTUM))
+    doc = archive_v2(rows(MOMENTUM, skill="BLOCK"))
     page, errors = open_spectator(browser, doc)
     page.click("#wmnDismiss")
     assert card(page)["hidden"]
@@ -110,10 +111,10 @@ def test_a_dismissed_insight_stays_dismissed_after_a_rebuild(browser):
 
 
 def test_a_new_point_raises_the_insight_without_moving_the_page(browser):
-    page, errors = open_spectator(browser, archive_v2(rows("HAHAHAHHAHH")))
+    page, errors = open_spectator(browser, archive_v2(rows("HAHAHAHHAHH", skill="BLOCK")))
     assert card(page)["hidden"]
     page.click('[data-tab="ranking"]')
-    page.evaluate("d => window.VolleySpectator.setArchive(d)", archive_v2(rows("HAHAHAHHAHHH")))
+    page.evaluate("d => window.VolleySpectator.setArchive(d)", archive_v2(rows("HAHAHAHHAHHH", skill="BLOCK")))
     assert not card(page)["hidden"]
     assert page.locator('[data-tab="ranking"]').get_attribute("aria-selected") == "true"
     assert page.evaluate("document.getElementById('wmnAnnounce').textContent") == (
