@@ -26,8 +26,13 @@
       LIBERO: 'L',
     };
 
+  // The alert switch (UI-SPECTATOR-FOLLOW-69, -71): off by default; `seen` = the first-activation explanation was shown,
+  // `system` = the spectator also wants system notifications.
+  function noAlerts() {
+    return { on: false, system: false, seen: false };
+  }
   function empty() {
-    return { version: 1, followed: [], selected: null, team: 'HOME', scope: 'match' };
+    return { version: 1, followed: [], selected: null, team: 'HOME', scope: 'match', alerts: noAlerts() };
   }
   // The value read from the storage: an unreadable one gives the empty default and a warning (UI-SPECTATOR-FOLLOW-29).
   function parse(text) {
@@ -64,6 +69,11 @@
           selected: sel,
           team: v.team === 'AWAY' ? 'AWAY' : 'HOME',
           scope: v.scope === 'set' ? 'set' : 'match',
+          alerts: {
+            on: !!(v.alerts && v.alerts.on),
+            system: !!(v.alerts && v.alerts.system),
+            seen: !!(v.alerts && v.alerts.seen),
+          },
         },
         warning: null,
       };
@@ -151,6 +161,12 @@
     next.scope = scope === 'set' ? 'set' : 'match';
     return next;
   }
+  function setAlerts(state, patch) {
+    var next = copy(state),
+      a = Object.assign(noAlerts(), next.alerts || {}, patch || {});
+    next.alerts = { on: !!a.on, system: !!a.system, seen: !!a.seen };
+    return next;
+  }
   function setTeam(state, team) {
     var next = copy(state);
     next.team = team === 'AWAY' ? 'AWAY' : 'HOME';
@@ -190,6 +206,7 @@
     select: select,
     setTeam: setTeam,
     setScope: setScope,
+    setAlerts: setAlerts,
     prune: prune,
     roleCode: roleCode,
   };

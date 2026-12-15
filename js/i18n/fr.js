@@ -1213,6 +1213,16 @@ window.VolleyI18nMessages.fr = {
   'spectator.follow.form.IN_THE_MATCH': 'Dans le match',
   'spectator.follow.form.FINDING_PACE': 'Prend ses marques',
   'spectator.follow.formInfo': 'La forme',
+  'spectator.follow.alert.title': 'Alertes moments forts',
+  'spectator.follow.alert.on': 'Alertes moments forts · activées',
+  'spectator.follow.alert.off': 'Alertes moments forts · désactivées',
+  'spectator.follow.alert.explain':
+    'Vous recevrez une alerte quand un joueur que vous suivez réussit un ace, un bloc, un point de set ou de match. Rien n’est envoyé pour les autres joueurs.',
+  'spectator.follow.alert.askSystem': 'Voulez-vous aussi une notification quand l’application est en arrière-plan ?',
+  'spectator.follow.alert.yesSystem': 'Activer les alertes et les notifications',
+  'spectator.follow.alert.inAppOnly': 'Alertes dans l’application seulement',
+  'spectator.follow.alert.group': '{k} moments forts de {who}',
+  'spectator.follow.alert.sub': 'Set {set} · {a}-{b} · touchez pour ouvrir',
   'spectator.follow.formExplain':
     'La forme décrit l’allure du set en cours pour chaque joueur. « En forme » : le jeu progresse. « Dans son rythme » : le jeu est régulier. « Dans le match » : le joueur est engagé. « Prend ses marques » : pas encore assez d’actions pour juger.',
   'spectator.follow.follow': 'Suivre',

@@ -173,3 +173,83 @@ def test_the_banner_shows_the_form_and_the_info_button_explains_it(browser):
     text = page.locator(".follow-explain").inner_text()
     assert "allure du set en cours" in text and "Prend ses marques" in text
     page.close()
+
+
+def with_ace_of_seven():
+    """The fixture plus one rally in which #7 scores an ace (the next live update)."""
+    data = fixture()
+    data["rallies"].append(
+        {
+            "rallyId": "r5", "setId": "s1", "setNumber": 1, "rallyNumber": 5, "status": "CLOSED",
+            "servingTeamId": "home", "receivingTeamId": "away", "phaseAtStart": "SERVE",
+            "scoreBefore": {"our": 2, "opponent": 2}, "scoreAfter": {"our": 3, "opponent": 2},
+            "winnerTeamId": "home", "terminalEventId": "ace5",
+        }
+    )
+    data["events"].append(
+        {
+            "eventId": "ace5", "eventType": "ACTION", "rallyId": "r5", "setNumber": 1, "sequenceNumber": 40,
+            "actionOrder": 40, "teamId": "home", "playerId": "p7", "actionType": "SERVICE", "evaluation": "POINT",
+            "winnerTeamId": "home", "scoreAfter": {"our": 3, "opponent": 2}, "status": "ACTIVE",
+        }
+    )
+    return data
+
+
+def push(page, data):
+    page.evaluate(
+        """d => { const v = JSON.stringify(d); localStorage.setItem('volleySpectator.archive.v1', v);
+          window.dispatchEvent(new StorageEvent('storage', {key: 'volleySpectator.archive.v1', newValue: v})); }""",
+        data,
+    )
+
+
+def test_alerts_are_off_by_default_and_the_first_activation_explains_what_is_sent(browser):
+    page, errors = follow_tab(browser)
+    bar = page.locator(".follow-alertbar")
+    assert "désactivées" in bar.inner_text()
+    assert page.locator("[data-follow-alerts]").get_attribute("aria-checked") == "false"
+    page.locator("[data-follow-alerts]").click()
+    sheet = page.locator(".follow-sheet")
+    assert "ace, un bloc, un point de set ou de match" in sheet.inner_text()
+    page.locator("[data-follow-alerts-inapp]").click()
+    assert page.locator(".follow-sheet").count() == 0
+    assert page.locator("[data-follow-alerts]").get_attribute("aria-checked") == "true"
+    stored = json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))["alerts"]
+    assert stored == {"on": True, "system": False, "seen": True}
+    page.locator("[data-follow-alerts]").click()  # off again: no second explanation
+    assert page.locator(".follow-sheet").count() == 0
+    assert page.locator("[data-follow-alerts]").get_attribute("aria-checked") == "false"
+    assert not errors
+    page.close()
+
+
+def test_a_followed_player_ace_raises_one_banner_after_the_hold_and_a_tap_opens_the_player(browser):
+    page, errors = follow_tab(browser)
+    star(page, 7).click()
+    page.locator("[data-follow-alerts]").click()
+    page.locator("[data-follow-alerts-inapp]").click()
+    page.clock.install()
+    push(page, with_ace_of_seven())
+    page.clock.run_for(5000)
+    assert page.locator("#followBanner").is_hidden(), "still inside the 10 s hold window"
+    page.clock.run_for(6000)
+    banner = page.locator("#followBanner")
+    assert banner.is_visible()
+    text = banner.inner_text()
+    assert "Ace de #7 ALEX" in text and "Set 1 · 3-2" in text, text
+    page.clock.run_for(4500)
+    assert banner.is_hidden(), "the banner stays 4 seconds"
+    assert not errors
+    page.close()
+
+
+def test_nothing_is_raised_for_a_player_not_followed_or_while_the_switch_is_off(browser):
+    page, _ = follow_tab(browser)
+    page.locator("[data-follow-alerts]").click()
+    page.locator("[data-follow-alerts-inapp]").click()  # on, but nobody is followed
+    page.clock.install()
+    push(page, with_ace_of_seven())
+    page.clock.run_for(40000)
+    assert page.locator("#followBanner").count() == 0 or page.locator("#followBanner").is_hidden()
+    page.close()

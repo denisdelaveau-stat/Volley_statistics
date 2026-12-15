@@ -72,6 +72,7 @@ module.exports = [
       'js/spectator-follow-model.js',
       'js/spectator-follow-stats.js',
       'js/spectator-follow-form.js',
+      'js/spectator-follow-alerts.js',
     ],
     languageOptions: { globals: { module: 'readonly', require: 'readonly' } },
   },

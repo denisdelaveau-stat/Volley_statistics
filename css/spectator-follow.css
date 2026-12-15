@@ -412,3 +412,133 @@
 .follow-banner .follow-pill {
   margin-left: 0;
 }
+
+.follow-toast {
+  bottom: 74px;
+}
+.follow-alertbar {
+  position: sticky;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 800;
+  z-index: 2;
+}
+.follow-switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 52px;
+  min-width: 52px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.follow-switch::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  top: 10px;
+  height: 24px;
+  border-radius: 99px;
+  background: #2a3a52;
+}
+.follow-switch::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 13px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #e6edf7;
+  transition: left 0.15s;
+}
+.follow-switch.on::before {
+  background: #21e4df;
+}
+.follow-switch.on::after {
+  left: 26px;
+}
+.follow-dim {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 40;
+}
+.follow-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 41;
+  padding: 16px;
+  border-radius: 18px 18px 0 0;
+  border-top: 1px solid var(--cyan);
+  background: #0f2238;
+}
+.follow-sheet h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.follow-sheet p {
+  margin: 0 0 8px;
+  color: #c4d2e6;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.follow-btn {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.follow-btn.pri {
+  background: #21e4df;
+  border-color: #21e4df;
+  color: #07121f;
+}
+.follow-banner-alert {
+  position: fixed;
+  left: 8px;
+  right: 8px;
+  top: 8px;
+  z-index: 60;
+  padding: 10px 12px 10px 14px;
+  border-radius: 14px;
+  background: #0b3a5e;
+  border: 1px solid var(--slot, #21e4df);
+  border-left: 6px solid var(--slot, #21e4df);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  cursor: pointer;
+}
+.follow-banner-alert[hidden] {
+  display: none;
+}
+.follow-banner-alert .t {
+  font-weight: 800;
+  font-size: 14px;
+}
+.follow-banner-alert .s {
+  margin-top: 2px;
+  color: #9fb0c8;
+  font-size: 12px;
+}

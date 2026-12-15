@@ -9,6 +9,11 @@
     t = window.VolleyI18n.t,
     esc = window.VolleyDom.esc;
   if (!P || !M || !window.VolleyFollowStats) return;
+  var AL = window.VolleyFollowAlerts,
+    alertEngine = AL && AL.engine(),
+    alertTimer = null,
+    bannerTimer = null,
+    sheetOpen = false;
   var FS = window.VolleyFollowStats,
     FF = window.VolleyFollowForm,
     damp = FF && FF.damper(),
@@ -89,6 +94,147 @@
   }
   function formLabel(code) {
     return t('spectator.follow.form.' + code);
+  }
+  // ---- Highlight alerts (UI-SPECTATOR-FOLLOW-69 to -82) ----
+  function alertsOn() {
+    var a = load().alerts;
+    return !!(a && a.on);
+  }
+  // Highlights of the followed HOME players, as the engine wants them.
+  function alertItems(R) {
+    var V = window.VolleyPlayer,
+      out = [];
+    if (!V || !R.coach) return out;
+    var finished = !!(st.model && st.model.finished);
+    load().followed.forEach(function (f) {
+      if (f.team !== 'HOME') return;
+      FS.highlights(V, R.coach, f.number, finished).forEach(function (h) {
+        out.push({
+          id: key(f.team, f) + ':' + h.id,
+          player: key(f.team, f),
+          type: h.type,
+          set: h.set,
+          scoreA: h.scoreA,
+          scoreB: h.scoreB,
+        });
+      });
+    });
+    return out;
+  }
+  function alertText(a, who) {
+    var name = '#' + who.number + ' ' + String(who.name).toUpperCase();
+    return a.type === 'GROUP'
+      ? t('spectator.follow.alert.group', { k: a.count, who: name })
+      : t('spectator.follow.hl.' + a.type, { who: name });
+  }
+  function bannerEl() {
+    var el = document.getElementById('followBanner');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'followBanner';
+    el.className = 'follow-banner-alert';
+    el.hidden = true;
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.addEventListener('click', function () {
+      var k = el.getAttribute('data-player');
+      el.hidden = true;
+      if (!k) return;
+      var who = player(rosters(), k);
+      if (who.p) {
+        S = M.select(load(), who.team, who.p.number);
+        save();
+      }
+      location.hash = 'follow';
+      render();
+    });
+    document.body.appendChild(el);
+    return el;
+  }
+  function showAlert(a, who, slot) {
+    var text = alertText(a, who),
+      sub = t('spectator.follow.alert.sub', {
+        set: a.set,
+        a: a.scoreA == null ? '–' : a.scoreA,
+        b: a.scoreB == null ? '–' : a.scoreB,
+      }),
+      el = bannerEl();
+    el.style.setProperty('--slot', slot == null ? '#21e4df' : M.SLOT_COLORS[slot]);
+    el.setAttribute('data-player', a.player);
+    el.innerHTML = '<div class="t">' + esc(text) + '</div><div class="s">' + esc(sub) + '</div>';
+    el.hidden = false;
+    window.clearTimeout(bannerTimer);
+    bannerTimer = window.setTimeout(function () {
+      el.hidden = true;
+    }, AL.BANNER_MS);
+    // The same text as a system notification when the page is in the background and the spectator allowed it (-74).
+    var s = load().alerts;
+    if (
+      s &&
+      s.system &&
+      document.hidden &&
+      typeof Notification !== 'undefined' &&
+      Notification.permission === 'granted'
+    ) {
+      try {
+        new Notification(text, { body: sub, silent: true, tag: 'follow-' + a.player });
+      } catch (e) {
+        /* a browser that refuses a page notification: the banner was shown */
+      }
+    }
+  }
+  function tickAlerts() {
+    window.clearTimeout(alertTimer);
+    if (!alertEngine) return;
+    var a = alertEngine.due(Date.now());
+    if (a) {
+      var R = rosters(),
+        who = player(R, a.player),
+        f = who.p ? M.find(load(), who.team, who.p) : null;
+      if (who.p && alertsOn()) showAlert(a, who.p, f ? f.slot : null);
+    }
+    var next = alertEngine.nextIn(Date.now());
+    if (next != null) alertTimer = window.setTimeout(tickAlerts, next + 50);
+  }
+  function observeAlerts(R) {
+    if (!alertEngine) return;
+    var m = (R.coach && R.coach.match && (R.coach.match.id || R.coach.match.matchId)) || '';
+    alertEngine.observe(alertItems(R), Date.now(), alertsOn(), String(m));
+    tickAlerts();
+  }
+  function alertBarHtml() {
+    if (!AL) return '';
+    var on = alertsOn();
+    return (
+      '<div class="follow-alertbar"><span>' +
+      (on ? '🔔 ' : '🔕 ') +
+      esc(t(on ? 'spectator.follow.alert.on' : 'spectator.follow.alert.off')) +
+      '</span><button type="button" class="follow-switch' +
+      (on ? ' on' : '') +
+      '" role="switch" aria-checked="' +
+      on +
+      '" aria-label="' +
+      esc(t('spectator.follow.alert.title')) +
+      '" data-follow-alerts></button></div>'
+    );
+  }
+  function alertSheetHtml() {
+    if (!sheetOpen) return '';
+    return (
+      '<div class="follow-dim" data-follow-alerts-cancel></div><div class="follow-sheet" role="dialog" aria-modal="true" aria-label="' +
+      esc(t('spectator.follow.alert.title')) +
+      '"><h3>' +
+      esc(t('spectator.follow.alert.title')) +
+      '</h3><p>' +
+      esc(t('spectator.follow.alert.explain')) +
+      '</p><p>' +
+      esc(t('spectator.follow.alert.askSystem')) +
+      '</p><button type="button" class="follow-btn pri" data-follow-alerts-system>' +
+      esc(t('spectator.follow.alert.yesSystem')) +
+      '</button><button type="button" class="follow-btn" data-follow-alerts-inapp>' +
+      esc(t('spectator.follow.alert.inAppOnly')) +
+      '</button></div>'
+    );
   }
   function slotStyle(slot) {
     return slot == null ? '' : ' style="--slot:' + M.SLOT_COLORS[slot] + '"';
@@ -368,6 +514,7 @@
       s = S;
       toast = { text: t('spectator.follow.gone'), undo: null };
     }
+    observeAlerts(R);
     var team = s.team === 'AWAY' && R.AWAY ? 'AWAY' : 'HOME',
       list = R[team] || [],
       adding = Date.now() < addUntil;
@@ -420,6 +567,7 @@
             : '')
         : '') +
       (R.AWAY ? '' : '<p class="follow-note">' + esc(t('spectator.follow.awayHidden')) + '</p>') +
+      alertSheetHtml() +
       '<div class="follow-toast" role="status" aria-live="polite"' +
       (toast ? '' : ' hidden') +
       '>' +
@@ -429,7 +577,8 @@
           '</span>' +
           (toast.undo ? '<button type="button" data-follow-undo>' + esc(t('spectator.follow.undo')) + '</button>' : '')
         : '') +
-      '</div>';
+      '</div>' +
+      alertBarHtml();
   }
 
   function say(text, undoToken, ms) {
@@ -481,7 +630,7 @@
     bound = true;
     root.addEventListener('click', function (e) {
       var el = e.target.closest(
-        '[data-follow-star],[data-follow-open],[data-follow-add],[data-follow-team],[data-follow-undo],[data-follow-scope],[data-follow-form-info]'
+        '[data-follow-star],[data-follow-open],[data-follow-add],[data-follow-team],[data-follow-undo],[data-follow-scope],[data-follow-form-info],[data-follow-alerts],[data-follow-alerts-system],[data-follow-alerts-inapp],[data-follow-alerts-cancel]'
       );
       if (!el || el.disabled) return;
       if (el.hasAttribute('data-follow-star')) toggleStar(el.getAttribute('data-follow-star'));
@@ -498,6 +647,26 @@
       } else if (el.hasAttribute('data-follow-team')) {
         S = M.setTeam(load(), el.getAttribute('data-follow-team'));
         save();
+      } else if (el.hasAttribute('data-follow-alerts')) {
+        var al = load().alerts || {};
+        if (al.on) S = M.setAlerts(load(), { on: false });
+        else if (al.seen) S = M.setAlerts(load(), { on: true });
+        else sheetOpen = true;
+        save();
+      } else if (el.hasAttribute('data-follow-alerts-system') || el.hasAttribute('data-follow-alerts-inapp')) {
+        var wantSystem = el.hasAttribute('data-follow-alerts-system');
+        S = M.setAlerts(load(), { on: true, system: wantSystem, seen: true });
+        save();
+        sheetOpen = false;
+        if (wantSystem && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+          try {
+            Notification.requestPermission();
+          } catch (e) {
+            /* the in-app banners still work (-71) */
+          }
+        }
+      } else if (el.hasAttribute('data-follow-alerts-cancel')) {
+        sheetOpen = false;
       } else if (el.hasAttribute('data-follow-form-info')) {
         formOpen = !formOpen;
       } else if (el.hasAttribute('data-follow-scope')) {

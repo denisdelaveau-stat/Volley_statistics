@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.16 |
+| Version | 1.17 |
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-14 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
@@ -77,7 +77,7 @@ the active match (Capture v1). Nothing is sent to a server.
 | `setSummaryShown` = `volleyLive.setSummaryShown.v1` | session | capture | `<match id>:<set>` of the last end-of-set card opened automatically (UI-COACH-SET-SUMMARY-01) |
 | `spectatorArchive` = `volleySpectator.archive.v1`, `spectatorArchiveName` = `volleySpectator.archiveName.v1` | local | Match Library | Document shown by the Spectator View and its name |
 | `spectatorTimelineOrder` = `volleySpectator.timeline.order`, `spectatorTimelineWindow` = `volleySpectator.timeline.window` | local | Spectator View | Timeline order and number of rallies shown |
-| `spectatorFollow` = `volleySpectator.follow.v1` | local | Spectator View, FOLLOW tab | `{ version: 1, followed: [{ slot 0-2, team HOME/AWAY, number, playerId, name }], selected, team, scope match/set }`: the players followed on this device, at most three; an unreadable value gives the empty default and a console warning (UI-SPECTATOR-14) |
+| `spectatorFollow` = `volleySpectator.follow.v1` | local | Spectator View, FOLLOW tab | `{ version: 1, followed: [{ slot 0-2, team HOME/AWAY, number, playerId, name }], selected, team, scope match/set, alerts { on, system, seen } }`: the players followed on this device, at most three; an unreadable value gives the empty default and a console warning (UI-SPECTATOR-14) |
 | `language` = `volleyLive.language.v1` | local | Settings | `fr` or `en` (SYS-I18N) |
 | `theme` = `volleyLive.theme.v1` | local | Settings | `night`, `carbon`, `light` or `intense`; a stored `cement` / `ciment` is migrated to `light`; any other value means `night` (SYS-DESIGN-09, -10) |
 | `playerTiers` = `volleyLive.playerTiers.v1` | none | Retired on 2026-12-09 (UI-PLAYER-CARD-114) | The key is no longer written; a copy left on a device is deleted when the Coach View loads |
@@ -170,3 +170,4 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.14 | 2026-12-09 | The `playerTiers` key is retired and deleted on load (UI-PLAYER-CARD 1.18). |
 | 1.15 | 2026-12-14 | Adds the `spectatorFollow` key (`volleySpectator.follow.v1`, UI-SPECTATOR-14). |
 | 1.16 | 2026-12-14 | `spectatorFollow` gains `scope` (match or set). |
+| 1.17 | 2026-12-15 | `spectatorFollow` gains `alerts` (`on`, `system`, `seen`). |
