@@ -54,13 +54,18 @@ def test_16_players_teams_memberships(club, device, run_id):
     p = dev.page
     p.wait_for_selector("#adClub", timeout=15000)
     p.select_option("#adClub", club["club"])
-    p.wait_for_timeout(800)
     team = f"E2E équipe {run_id}"
     p.locator("nav a[data-page=teams]").click()
+    p.wait_for_selector("#adNewTeam", timeout=20000)  # the data of the club is loaded and the teams page drawn
     ask(dev, team)
-    p.locator("#adAddTeam, #adNewTeam").first.click()  # 16.5
+    p.locator("#adNewTeam").click()  # 16.5
     drop = p.locator(".ad-drop", has_text=team)
-    drop.wait_for(timeout=10000)
+    # The server is remote (from the CI runner it answers in seconds): wait, and say what the page said if it never comes.
+    try:
+        drop.wait_for(timeout=30000)
+    except Exception:
+        toast = p.locator("#adminToast").inner_text()
+        raise AssertionError(f"the team was not drawn; toast: {toast!r}; page: {p.locator('#adminApp').inner_text()[:300]!r}")
     ask(dev, team)
     p.locator("#adAddTeam, #adNewTeam").first.click()  # 16.6
     p.wait_for_selector("text=Une équipe du club porte déjà ce nom.", timeout=10000)

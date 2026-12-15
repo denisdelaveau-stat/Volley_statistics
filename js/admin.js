@@ -152,9 +152,12 @@
     toast(errorText(error), true);
     return load();
   }
+  var loadSeq = 0;
   function load() {
     if (!state.clubId) return Promise.resolve();
+    var mine = ++loadSeq;
     return call('admin_club', { p_club: state.clubId }).then(function (data) {
+      if (mine !== loadSeq) return; // an older answer must never replace a newer one (a slow server answers out of order)
       state.data = data;
       render();
     });
