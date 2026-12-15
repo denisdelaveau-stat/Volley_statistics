@@ -17,6 +17,25 @@
     announced = null,
     whyOpen = {};
   var TAB = { MOMENTUM: 'live-score', SCORE_EVOLUTION: 'live-graph', TIMELINE: 'live-timeline' };
+  var ENABLED_KEY = window.VolleyDomain.STORAGE.spectatorInsightsEnabled;
+
+  // The switch « REPÈRES ON / OFF » (UI-SPECTATOR-NOW-72, -73, -76): on by default, kept on the device; anything but
+  // 'false' reads as on.
+  function enabled() {
+    try {
+      return localStorage.getItem(ENABLED_KEY) !== 'false';
+    } catch (e) {
+      return true;
+    }
+  }
+  function renderToggle() {
+    var button = $('wmnToggle');
+    if (!button) return;
+    var on = enabled();
+    button.textContent = t(on ? 'spectator.wmn.toggleOn' : 'spectator.wmn.toggleOff');
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    button.classList.toggle('off', !on);
+  }
 
   function now() {
     return Date.now();
@@ -163,7 +182,7 @@
   }
   function update() {
     var model = P.state.model,
-      input = inputOf(model);
+      input = enabled() ? inputOf(model) : null; // switched off: no card and no detector runs (-73)
     if (!input) {
       clearTimeout(timer);
       show(null);
@@ -176,6 +195,15 @@
     var card = $('wmnCard');
     if (!card || card.dataset.bound) return;
     card.dataset.bound = '1';
+    var toggle = $('wmnToggle');
+    if (toggle)
+      toggle.addEventListener('click', function () {
+        try {
+          localStorage.setItem(ENABLED_KEY, enabled() ? 'false' : 'true');
+        } catch (e) {}
+        renderToggle();
+        update(); // switched on again: starts from the current points, nothing held meanwhile is shown late
+      });
     card.addEventListener('click', function (e) {
       var current = policy.current();
       if (!current) return;
@@ -195,6 +223,7 @@
 
   P.renderWmn = function () {
     bind();
+    renderToggle();
     update();
   };
 })();

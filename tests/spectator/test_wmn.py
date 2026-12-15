@@ -173,3 +173,47 @@ def test_ipad_landscape_card_spans_the_width_under_the_thin_top_line(browser):
     assert box["y"] >= nav["y"] + nav["height"] - 1
     assert box["width"] >= nav["width"] - 2
     page.close()
+
+
+def test_the_insights_switch_turns_every_insight_off_and_is_kept_on_the_device(browser):
+    # Variant A of the switch (-72, -73, -76): « REPÈRES ON / OFF » beside « SON ON », on by default.
+    page, errors = open_spectator(browser, archive_v2(rows(MOMENTUM)))
+    toggle = page.locator("#wmnToggle")
+    assert toggle.inner_text() == "REPÈRES ON" and toggle.get_attribute("aria-pressed") == "true"
+    assert not card(page)["hidden"]
+    toggle.click()
+    assert toggle.inner_text() == "REPÈRES OFF" and toggle.get_attribute("aria-pressed") == "false"
+    assert card(page)["hidden"]
+    assert page.evaluate("localStorage.getItem('volleySpectator.insights.enabled')") == "false"
+    page.reload()
+    page.wait_for_timeout(100)
+    assert page.locator("#wmnToggle").inner_text() == "REPÈRES OFF" and card(page)["hidden"]
+    page.evaluate("d => window.VolleySpectator.setArchive(d)", archive_v2(rows(SET_POINT)))
+    assert card(page)["hidden"], "switched off: not even a set point"
+    page.locator("#wmnToggle").click()
+    assert card(page)["type"] == "CRITICAL_SCORE", "switched on again: from the current points"
+    assert errors == []
+    page.close()
+
+
+def test_an_unreadable_switch_value_reads_as_on(browser):
+    page, errors = open_spectator(browser, archive_v2(rows(MOMENTUM)))
+    page.evaluate("localStorage.setItem('volleySpectator.insights.enabled', '{oops')")
+    page.reload()
+    page.wait_for_timeout(100)
+    assert page.locator("#wmnToggle").inner_text() == "REPÈRES ON" and not card(page)["hidden"]
+    page.close()
+
+
+def test_the_brand_and_both_switches_hold_on_one_line_on_a_phone(browser):
+    for viewport in [IPHONE_13, {"width": 360, "height": 740}]:
+        page, errors = open_spectator(browser, archive_v2(rows(MOMENTUM)), viewport=viewport)
+        for _ in range(2):  # ON, then OFF (the longer words)
+            brand, wmn, sound = page.evaluate(
+                """() => ['.spectator-brand', '#wmnToggle', '#soundToggle'].map(s => document.querySelector(s).getBoundingClientRect().toJSON())"""
+            )
+            assert brand["right"] <= wmn["left"] - 4 and wmn["right"] <= sound["left"], (viewport, brand, wmn)
+            assert sound["right"] <= viewport["width"] and wmn["height"] >= 36
+            page.click("#wmnToggle")
+            page.click("#soundToggle")
+        page.close()

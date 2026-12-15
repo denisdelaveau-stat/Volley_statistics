@@ -2059,7 +2059,7 @@ body {
   .spectator-livebar select {
     min-height: 34px;
   }
-  .spectator-app .sound-toggle {
+  .spectator-app .header-toggles {
     grid-column: 7;
     grid-row: 1;
     position: static;

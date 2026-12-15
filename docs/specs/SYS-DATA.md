@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.17 |
+| Version | 1.18 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-14 |
+| Last review | 2026-12-15 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
 | Related specs | SYS-ARCH, SYS-JSON (exported and imported documents), DOM-MATCH, DOM-LINEUP, DOM-SUBS, DOM-LIBERO, UI-* |
 
@@ -82,6 +82,7 @@ the active match (Capture v1). Nothing is sent to a server.
 | `theme` = `volleyLive.theme.v1` | local | Settings | `night`, `carbon`, `light` or `intense`; a stored `cement` / `ciment` is migrated to `light`; any other value means `night` (SYS-DESIGN-09, -10) |
 | `playerTiers` = `volleyLive.playerTiers.v1` | none | Retired on 2026-12-09 (UI-PLAYER-CARD-114) | The key is no longer written; a copy left on a device is deleted when the Coach View loads |
 | `spectatorSound` = `volleylive.spectator.soundEnabled` | local | Spectator View | `true` / `false`: SOUND ON/OFF of the timeline effects, default ON (UI-SPECTATOR-TIMELINE-20) |
+| `spectatorInsightsEnabled` = `volleySpectator.insights.enabled` | local | Spectator View | `true` / `false`: REPÈRES ON/OFF of What Matters Now, default ON; anything else reads as ON (UI-SPECTATOR-16) |
 
 ### 6.2 Match object (Capture v1)
 
@@ -171,3 +172,4 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.15 | 2026-12-14 | Adds the `spectatorFollow` key (`volleySpectator.follow.v1`, UI-SPECTATOR-14). |
 | 1.16 | 2026-12-14 | `spectatorFollow` gains `scope` (match or set). |
 | 1.17 | 2026-12-15 | `spectatorFollow` gains `alerts` (`on`, `system`, `seen`). |
+| 1.18 | 2026-12-15 | Adds the `spectatorInsightsEnabled` key (`volleySpectator.insights.enabled`, REPÈRES ON/OFF, UI-SPECTATOR-16). |

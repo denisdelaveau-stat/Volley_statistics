@@ -1,6 +1,6 @@
 /* FOLLOW tab of the Spectator View: « Mes joueurs » (up to three followed players), the card of the selected player and
  * the roster of the team, with a star to follow. The rules are in js/spectator-follow-model.js; what is followed is kept
- * on the device only (UI-SPECTATOR-FOLLOW-03, -29). Spec: TO_DO/UI-SPECTATOR-FOLLOW.md. */
+ * on the device only (UI-SPECTATOR-FOLLOW-03, -29). Spec: docs/specs/UI-SPECTATOR-FOLLOW.md. */
 (function () {
   'use strict';
   var P = window.VolleySpectatorParts,
