@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from spectator_support import open_spectator
+from spectator_support import archive_v2, open_spectator
 from test_ranking import ranking_fixture
 
 KEY = "volleySpectator.follow.v1"
@@ -461,3 +461,16 @@ def test_the_thin_top_line_is_only_for_a_landscape_tablet(browser):
         bar = page.evaluate("document.querySelector('.spectator-livebar').getBoundingClientRect().top")
         assert bar >= nav - 1, (viewport, "the set bar stays under the tabs")
         page.close()
+
+
+def test_the_compact_top_leaves_no_gap_on_a_large_screen_with_little_content(browser):
+    # -15: on a computer in landscape the page is at least the screen high; the free height goes below the content,
+    # never between the top line, the tabs and the tab content.
+    page, errors = open_spectator(browser, archive_v2([(0, 1, "HOME", "HOME")]), {"width": 1536, "height": 1024})
+    page.click('[data-tab="ranking"]')
+    top = page.evaluate(
+        """() => ['.spectator-brand', '.spectator-nav', 'main'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top))"""
+    )
+    assert top[0] <= 4 and top[1] <= 56 and top[2] <= 110, top
+    assert not errors
+    page.close()

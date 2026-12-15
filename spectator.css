@@ -1999,6 +1999,7 @@ body {
     grid-template-columns: auto minmax(0, 1fr) auto auto auto auto auto;
     column-gap: 10px;
     align-items: center;
+    align-content: start; /* the page is at least the screen high: the free height goes below the content, not between rows */
     max-width: 1212px;
     margin: 0 auto;
   }
