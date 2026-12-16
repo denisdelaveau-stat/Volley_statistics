@@ -180,7 +180,7 @@
 @media (max-width: 480px) {
   .spectator-app .spectator-brand {
     gap: 7px;
-    font-size: 17px;
+    font-size: 16px;
     letter-spacing: 0;
   }
   .spectator-app .brand-ball {
@@ -188,18 +188,19 @@
     height: 22px;
   }
   .header-toggles {
-    gap: 6px;
+    gap: 5px;
   }
+  /* Room for wider fonts (Linux): the brand keeps at least 4 px before REPÈRES at 390 px. */
   .header-toggles .sound-toggle {
-    padding: 6px 9px;
+    padding: 6px 8px;
     font-size: 11px;
-    letter-spacing: 0.02em;
+    letter-spacing: 0;
   }
 }
 @media (max-width: 375px) {
   .spectator-app .spectator-brand {
     gap: 5px;
-    font-size: 15px;
+    font-size: 14.5px;
   }
   .spectator-app .brand-ball {
     width: 18px;
