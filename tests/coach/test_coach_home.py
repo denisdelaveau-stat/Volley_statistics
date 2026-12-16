@@ -154,7 +154,13 @@ def test_thumbnails_are_snapshots_of_their_page_in_the_current_theme(browser):
     page, errors = open_home(browser, {"width": 1180, "height": 820})
     for theme in ("night", "carbon", "light", "intense"):
         page.evaluate("t => { window.VolleyTheme.set(t); window.VolleyCoach.open(); }", theme)
-        page.wait_for_timeout(300)
+        # Wait for the 8 snapshots of this theme to be loaded (a fixed pause was flaky on a loaded machine).
+        page.wait_for_function(
+            "t => { const s = document.querySelectorAll('.ch-card .ch-shot'); return s.length === 8 &&"
+            " [...s].every(i => (i.getAttribute('src') || '').includes('/' + t + '/') && i.complete && i.naturalWidth > 0); }",
+            arg=theme,
+            timeout=15000,
+        )
         shots = page.locator(".ch-card .ch-shot").evaluate_all(
             "s => s.map(i => [i.closest('[data-home-open]').dataset.homeOpen, i.getAttribute('src'),"
             " i.complete && i.naturalWidth])"

@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="css/player-card.css">
   <link rel="stylesheet" href="spectator.css">
   <link rel="stylesheet" href="css/ranking.css">
+  <link rel="stylesheet" href="css/spectator-follow.css">
   <link rel="stylesheet" href="css/spectator-effects.css">
   <link rel="stylesheet" href="css/themes.css">
   <!-- TEST MODE (removable) -->
@@ -25,8 +26,12 @@
       <svg class="brand-ball" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none"/><path d="M7 7c7 1 11 5 12 12M15 2c1 7-2 12-8 15M29 12c-7-2-12 0-16 6M25 25c-6-4-8-9-6-15M3 20c6 4 12 4 18 1"/></svg>
       <span class="brand-wordmark"><strong>VOLLEY</strong><strong>HORIZON</strong></span>
     </a>
+    <span class="header-match-score" id="headerMatchScore" hidden></span>
     <span class="visually-hidden" id="archiveBadge">LIVE</span>
-    <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="true">SOUND ON</button>
+    <span class="header-toggles">
+      <button type="button" class="sound-toggle wmn-toggle" id="wmnToggle" aria-pressed="true" title="Afficher les repères en direct" data-i18n-attr="title:spectator.wmn.toggleLabel">REPÈRES ON</button>
+      <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="true">SOUND ON</button>
+    </span>
   </header>
 
   <nav class="spectator-nav" aria-label="Navigation spectateur" data-i18n-attr="aria-label:spectator.navLabel">
@@ -35,6 +40,7 @@
     <button type="button" data-tab="live-timeline" aria-selected="true">TIMELINE</button>
     <button type="button" data-tab="live-graph">GRAPH</button>
     <button type="button" data-tab="ranking">RANKING</button>
+    <button type="button" data-tab="follow">FOLLOW</button>
   </nav>
 
   <section class="spectator-livebar" aria-label="Navigation entre les sets" data-i18n-attr="aria-label:spectator.setNavLabel">
@@ -44,6 +50,9 @@
     <strong id="liveSetStatus" class="live-set-status" role="status" data-i18n="spectator.live">DIRECT</strong>
     <button id="returnToLive" class="return-to-live" type="button" hidden data-i18n="spectator.backToLive">Retour au direct</button>
   </section>
+
+  <section class="spectator-wmn" id="wmnCard" hidden aria-label="Ce qui compte maintenant" data-i18n-attr="aria-label:spectator.wmn.region"></section>
+  <p class="visually-hidden" id="wmnAnnounce" aria-live="polite"></p>
 
   <main>
     <section class="spectator-panel live-score-panel" data-panel="live-score" hidden>
@@ -165,6 +174,9 @@
       </section>
       <p class="ranking-note"><b>Highlight</b><span data-i18n="spectator.noteHighlight"> : points marqués.</span> <b>Lowlight</b><span data-i18n="spectator.noteLowlight"> : erreurs.</span> <b>Delta</b><span data-i18n="spectator.noteDelta"> : points marqués − erreurs. Les actions neutres restent comptées dans le total.</span></p>
     </section>
+    <section class="spectator-panel follow-panel" data-panel="follow" hidden aria-label="FOLLOW">
+      <div id="followRoot" class="follow-root"></div>
+    </section>
   </main>
 </div>
 <div class="fatal" id="fatal" hidden><h1 data-i18n="spectator.archiveUnavailable">Archive indisponible</h1><p id="fatalText"></p><a href="index.html" data-i18n="spectator.backToMain">Retour à la page principale</a></div>
@@ -181,9 +193,17 @@
 <script src="js/spectator-live-score.js"></script>
 <script src="js/shared-ranking.js"></script>
 <script src="js/spectator-ranking.js"></script>
+<script src="js/spectator-follow-model.js"></script>
+<script src="js/coach-roster-model.js"></script>
+<script src="js/spectator-follow-form.js"></script>
+<script src="js/spectator-follow-alerts.js"></script>
+<script src="js/spectator-follow-stats.js"></script>
+<script src="js/spectator-follow.js"></script>
 <script src="js/spectator-timeline.js"></script>
 <script src="js/spectator-graph.js"></script>
 <script src="js/spectator-effects.js"></script>
+<script src="js/spectator-wmn.js"></script>
+<script src="js/spectator-wmn-view.js"></script>
 <!-- TEST MODE (removable) -->
 <script src="js/shared-testmode.js"></script>
 <script src="vendor/supabase/supabase.js"></script>

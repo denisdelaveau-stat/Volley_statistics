@@ -11,6 +11,11 @@ const DICTIONARIES = ['js/i18n/fr.js', 'js/i18n/en.js'];
 // coachInsights.: titles and facts of the insights, returned as keys by the engine (js/coach-insights-model.js).
 const DYNAMIC_PREFIXES = [
   'coach.ov.',
+  'spectator.follow.role.',
+  'spectator.follow.tile.',
+  'spectator.follow.form.',
+  'spectator.follow.hl.',
+  'spectator.wmn.type.', // type label of an insight (js/spectator-wmn-view.js)
   'attackShare.mixPoint',
   'grade.',
   'language.',

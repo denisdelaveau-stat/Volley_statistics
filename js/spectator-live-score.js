@@ -102,6 +102,26 @@
     mono.hidden = false;
     img.src = url;
   }
+  // The thin top line of an iPad in landscape (UI-SPECTATOR-FOLLOW-83, variant B): the teams, the points of the set and the
+  // sets, on every tab. Shown by the CSS only in that layout; hidden when no match is loaded.
+  function renderHeaderScore(m, noMatch) {
+    var el = $('headerMatchScore');
+    if (!el) return;
+    el.hidden = noMatch;
+    if (noMatch) return;
+    el.innerHTML =
+      '<b>' +
+      esc(m.homeName) +
+      '</b> <em>' +
+      esc(m.score.home) +
+      '</em> – <em>' +
+      esc(m.score.away) +
+      '</em> <b>' +
+      esc(m.awayName) +
+      '</b> <small>' +
+      esc(t('spectator.headerSets', { home: m.sets.home, away: m.sets.away })) +
+      '</small>';
+  }
   function renderScoreboard(m) {
     var label = statusLabel(m),
       noMatch = m.status === 'NO_MATCH';
@@ -112,6 +132,7 @@
     $('headerSet').textContent = label;
     $('homeTeamDisplay').textContent = m.homeName;
     $('awayTeamDisplay').textContent = m.awayName;
+    renderHeaderScore(m, noMatch);
     setLogo($('homeTeamLogo'), $('homeMonogram'), m.homeLogo, m.homeName);
     setLogo($('awayTeamLogo'), $('awayMonogram'), m.awayLogo, m.awayName);
     if (m.servingSide === 'HOME') $('serviceHome').removeAttribute('hidden');

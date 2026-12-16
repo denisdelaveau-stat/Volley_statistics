@@ -125,6 +125,66 @@
     });
     return value.slice(0, 3) || 'NA';
   }
+  // Sets to win and points of a set (match.rules of SYS-JSON-06; format.setsToWin of a Capture v1).
+  function rulesOf(r) {
+    r = r || {};
+    return {
+      setsToWin: num(r.setsToWin, 3) === 2 ? 2 : 3,
+      setPoints: num(r.setPoints, 25),
+      decidingSetPoints: num(r.decidingSetPoints, 15),
+    };
+  }
+  // What Matters Now, phase 2 (docs/specs/UI-SPECTATOR-NOW.md -11, -12, -17): the setter rotation of HOME at the start
+  // of a rally (1..6 or null) and the recorded HOME actions of the rally, with the reception grade of DOM-THRESHOLDS-03.
+  function rotationOf(v) {
+    var m = /^P?([1-6])$/i.exec(String(v == null ? '' : v).trim());
+    return m ? +m[1] : null;
+  }
+  function gradeOf(e) {
+    var grade = window.VolleyPlayer && window.VolleyPlayer.receptionGrade;
+    var ev = { result: String(e.evaluation || '').toLowerCase(), quality: e.quality || e.grade };
+    if (grade) return grade(ev);
+    var o = normalizeResult(e.evaluation);
+    return o === 'error' ? 0 : o === 'point' ? 2 : 1;
+  }
+  function homeActionsV2(list, teams, players) {
+    return (list || [])
+      .filter(function (e) {
+        return sideForTeamId(e.teamId, teams) === 'HOME' && e.playerId && players[e.playerId];
+      })
+      .sort(function (a, b) {
+        return num(a.sequenceNumber, 0) - num(b.sequenceNumber, 0);
+      })
+      .map(function (e) {
+        var skill = upper(e.actionType);
+        return {
+          id: e.eventId,
+          playerId: e.playerId,
+          number: players[e.playerId].number,
+          name: players[e.playerId].name,
+          skill: skill,
+          outcome: normalizeResult(e.evaluation),
+          grade: skill === 'RECEPTION' ? gradeOf(e) : null,
+        };
+      });
+  }
+  // The rallies of the sets before the one shown, reduced to what What Matters Now compares with the set.
+  function historyV2(all, current, teams, eventsByRally, players) {
+    return all
+      .filter(function (r) {
+        return num(r.setNumber, 1) < current;
+      })
+      .map(function (r) {
+        return {
+          set: num(r.setNumber, 1),
+          id: r.rallyId,
+          winner: sideForTeamId(r.winnerTeamId, teams),
+          serving: sideForTeamId(r.servingTeamId, teams),
+          rotation: rotationOf(r.setterRotationAtStart),
+          actions: homeActionsV2(eventsByRally[r.rallyId], teams, players),
+        };
+      });
+  }
   function statusFor(matchFinished, setFinished, pointCount) {
     if (matchFinished) return 'MATCH_FINISHED';
     if (setFinished) return 'SET_FINISHED';
@@ -289,6 +349,8 @@
         event: event,
         invalid: invalid,
         id: r.rallyId,
+        rotation: rotationOf(r.setterRotationAtStart),
+        actions: homeActionsV2(eventsByRally[r.rallyId], teams, players),
         cumulativeHomeFaults: cumulativeHomeFaults,
         cumulativeAwayFaults: cumulativeAwayFaults,
         homeFaultIncrement: homeFaultIncrement,
@@ -333,6 +395,8 @@
       finished: matchFinished,
       status: state,
       servingSide: servingSide,
+      rules: rulesOf(match.rules || match.format),
+      history: historyV2(all, current, teams, eventsByRally, players),
       noMatch: false,
     };
   }
@@ -449,6 +513,23 @@
           event: event,
           invalid: false,
           id: 'v1-' + current + '-' + r.rally,
+          rotation: null,
+          actions: (r.actions || [])
+            .filter(function (x) {
+              return x.player != null && x.player !== 'A' && x.player !== 'T' && roster[String(x.player)];
+            })
+            .map(function (x) {
+              var skill = upper(x.action);
+              return {
+                id: x.id,
+                playerId: 'v1-' + x.player,
+                number: roster[String(x.player)].number,
+                name: roster[String(x.player)].name,
+                skill: skill === 'SERVE' ? 'SERVICE' : skill,
+                outcome: normalizeResult(x.result),
+                grade: skill === 'RECEPTION' ? gradeOf({ evaluation: x.result, quality: x.quality }) : null,
+              };
+            }),
           cumulativeHomeFaults: cumulativeHomeFaults,
           cumulativeAwayFaults: cumulativeAwayFaults,
           homeFaultIncrement: homeFaultIncrement,
@@ -498,6 +579,8 @@
       finished: matchFinished,
       status: state,
       servingSide: state === 'IN_PROGRESS' || state === 'NOT_STARTED' ? (last ? last.winner : initial) : null,
+      rules: rulesOf(m.rules || m.format),
+      history: [],
       noMatch: false,
     };
   }
@@ -549,6 +632,7 @@
   P.logoOf = logoOf;
   P.monogram = monogram;
   P.statusFor = statusFor;
+  P.rulesOf = rulesOf;
   P.isFaultEvent = isFaultEvent;
   P.availableSetNumbersV2 = availableSetNumbersV2;
   P.setsWonV2 = setsWonV2;

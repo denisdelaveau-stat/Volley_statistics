@@ -2,17 +2,15 @@
 
 | Field | Value |
 |---|---|
-| Spec ID | `UI-SPECTATOR-FOLLOW` (proposed; the spec moves to `docs/specs/` when it is implemented) |
-| Status | Draft |
-| Version | 1.0 (implementation-ready baseline, derived from the validated spectator mock-up) |
-| Applies to | Target, after Volley Horizon v1.28.0 |
-| Last review | 2026-12-04 |
-| Source of truth | None yet. The Spectator View as built has no player-following (see [UI-SPECTATOR](../docs/specs/UI-SPECTATOR.md)). |
-| Related specs | Current: [UI-SPECTATOR](../docs/specs/UI-SPECTATOR.md) (shell, set selection), [UI-SPECTATOR-SCORE](../docs/specs/UI-SPECTATOR-SCORE.md), [UI-SPECTATOR-TIMELINE](../docs/specs/UI-SPECTATOR-TIMELINE.md) (effects, event identity), [UI-SPECTATOR-GRAPH](../docs/specs/UI-SPECTATOR-GRAPH.md), [UI-SPECTATOR-RANKING](../docs/specs/UI-SPECTATOR-RANKING.md), [DOM-STATS](../docs/specs/DOM-STATS.md), [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-JSON](../docs/specs/SYS-JSON.md), [SYS-SEC](../docs/specs/SYS-SEC.md). Drafts (same folder): [SYS-SHARE](SYS-SHARE.md), [SYS-SYNC](SYS-SYNC.md), UI-COACH-GRID (abandoned, archived in `docs/archive/superseded-specs/`) (square-module grid and reusable cards), [UI-COACH-ROSTER](../docs/specs/UI-COACH-ROSTER.md) (roster screen and player cards with momentum), [UI-COACH-COMPARE](../docs/archive/superseded-specs/UI-COACH-COMPARE.md) (position-specific indicators, momentum source data), [UI-SPECTATOR-VIDEO](UI-SPECTATOR-VIDEO.md), [UI-SPECTATOR-NOW](UI-SPECTATOR-NOW.md) |
+| Spec ID | `UI-SPECTATOR-FOLLOW` |
+| Status | Current |
+| Version | 2.0 |
+| Applies to | Volley Horizon v1.28.0 and later (branch `spectator-view`) |
+| Last review | 2026-12-15 |
+| Source of truth | `js/spectator-follow.js` (tab, board, card of the player, alerts), `js/spectator-follow-model.js` (followed players, stored value), `js/spectator-follow-stats.js` (tiles, points of the set, highlights), `js/spectator-follow-form.js` (form label), `js/spectator-follow-alerts.js` (alert rules), `css/spectator-follow.css`; official wording in UI-SPECTATOR-14 |
+| Related specs | Current: [UI-SPECTATOR](UI-SPECTATOR.md) (shell, set selection), [UI-SPECTATOR-SCORE](UI-SPECTATOR-SCORE.md), [UI-SPECTATOR-TIMELINE](UI-SPECTATOR-TIMELINE.md) (effects, event identity), [UI-SPECTATOR-GRAPH](UI-SPECTATOR-GRAPH.md), [UI-SPECTATOR-RANKING](UI-SPECTATOR-RANKING.md), [DOM-STATS](DOM-STATS.md), [DOM-THRESHOLDS](DOM-THRESHOLDS.md), [SYS-DESIGN](SYS-DESIGN.md), [SYS-I18N](SYS-I18N.md), [SYS-DATA](SYS-DATA.md), [SYS-JSON](SYS-JSON.md), [SYS-SEC](SYS-SEC.md). Drafts (`TO_DO/`): [SYS-SHARE](../../TO_DO/SYS-SHARE.md), [SYS-SYNC](../../TO_DO/SYS-SYNC.md), UI-COACH-GRID (abandoned, archived in `docs/archive/superseded-specs/`) (square-module grid and reusable cards), [UI-COACH-ROSTER](UI-COACH-ROSTER.md) (roster screen and player cards with momentum), [UI-COACH-COMPARE](../archive/superseded-specs/UI-COACH-COMPARE.md) (position-specific indicators, momentum source data), [UI-SPECTATOR-VIDEO](../../TO_DO/UI-SPECTATOR-VIDEO.md), [UI-SPECTATOR-NOW](../../TO_DO/UI-SPECTATOR-NOW.md) |
 
-> **Note (2026-12-08).** The square-module grid this draft relies on (UI-COACH-GRID) is abandoned and archived: nothing was
-> built on it and the Coach View uses responsive CSS. The requirements that place this screen on the grid (`-10` and the
-> mentions of modules) must be redefined in responsive CSS before this screen is built.
+> **Build status (2026-12-15).** Seven slices built; what is not built needs the club publication or data the document does not carry (listed at the end of this note and in section 9). First slice built (2026-12-14, variant A of the mock-ups, phone first). Built, with the official wording in `UI-SPECTATOR-14` (docs/specs): `-01`, `-02`, `-03`, `-05`, `-07`, `-08`, `-17` to `-21`, `-23` to `-28`, `-34`. Partly built: `-06` (no `UNAVAILABLE`), `-14` (order, no 12-card capacity), `-15` and `-16` (one column and a team selector, outside the grid), `-22` (slot card without the statistics line), `-29` and `-30` (followed players, selected player and team are stored; scope and alert switch are not), `-31`, `-32` and `-35` (roster card without the form band). Second slice built the same day: the detail card with the scope toggle, tiles, points-of-the-set chart and highlights (`-36` to `-50`, wording in `UI-SPECTATOR-14`); not built inside it: the series of serve points (SERVICE_RUN, built in the sixth slice), the « NOUVEAU » tag (`-51`) and « passes décisives » (built in the sixth slice, O14). Third slice built the same day: the form label (`-59` to `-68`, wording in `UI-SPECTATOR-14`); not built inside it: the « Indisponible » form (`-60`) and the club switch that disables it. Fourth slice built on 2026-12-15: the highlight alerts (`-69` to `-79`, `-81`, `-82`, wording in `UI-SPECTATOR-14`); not built inside it: `SERVICE_RUN` (sixth slice), the hidden-player and stale-feed rules (`-79` partly), the publication delay (`-80`), the club list of events (`-72`). Fifth slice built on 2026-12-15 (variant A of the strips): the « NOUVEAU » tag (`-51`), the states before the match, finished and not played (`-55` partly, `-56`, `-58`), the demonstration label (`-84`), the caption, the bottom strip and the footer (`-85` to `-88`, without the stale-feed part of `-88`); not built inside it: the kick-off time (`-55`, no time in the document), the unavailable player (`-57`), the alert switch in the top strip (`-85`: the switch stays in the fixed bottom bar, variant C of the alerts). Sixth slice built on 2026-12-15: the series of serve points `SERVICE_RUN` (`-52`, `-53`, `-72`: feed, banner and alert, with its length `{k}`) and the « Passes décisives » tile of the setter (`-41`, `-42`; O14 stays open until DOM-STATS takes the definitions). Seventh slice built on 2026-12-15, the board on a tablet: `-11` to `-14`, `-16` (selector under the roster in both orientations), `-32` (status dot), `-83` and `-85` on a landscape tablet with the compact top of variant B (`UI-SPECTATOR-15`: one thin line with brand, score, set, live status and sound; the alert switch on the top strip; the fixed bottom bar stays on a phone and in portrait). Deviations decided with the build: the card size comes from the height left (about 100 pt on an iPad mini in landscape) and the side of the roster from it, rather than from a fixed 9 × 6 matrix; a narrow tablet window (roster under 700 px) shows 4 × 3 cards; a landscape window under 1100 px keeps the portrait board; on a card of about 100 pt the decorative form icon is hidden so that the word stays whole, and with a wider font the longest word wraps on two lines instead of being cut; with no player selected the place of the card reads « Touchez un joueur pour voir sa fiche. » (not in this draft before); the footer line sits under the grid (reached by scrolling). Not built: the rest of `-52` to `-57`, the club publication (`-89` to `-96`). Deviations decided with the build: on a phone the three followed players are stacked (names were cut when side by side); the status « Sur le terrain » / « Banc » is shown only when the document carries the line-up of the last rally.
 
 ## 1. Purpose
 
@@ -37,14 +35,14 @@ Product rule: **one star to follow a player; one screen to understand how the ma
 neutral words, success counts, a points curve and highlights keep families and fans close to the game, while the club
 decides what is public and the coach's tools stay in the Coach View.
 
-This spec replaces the working document `VolleyLive_Spectator_Follow_a_player_spec.md.md` (v1.0).
+This spec replaces the working document `VolleyLive_Spectator_Follow_a_player_spec.md.md` (v1.0, former product name).
 
 ## 2. Scope
 
 - In scope: the follow tab of the Spectator View (layout on the square-module grid, narrow-window flow), followed
   players and their slots, the Spectator variant of the roster card, the player detail card (banner, statistic tiles,
   points over the set, highlights), the public « form » label, in-app and system alerts for followed players, strips
-  and footer of the tab, club publication controls (target, needs [SYS-SHARE](SYS-SHARE.md)), live behaviour, empty,
+  and footer of the tab, club publication controls (target, needs [SYS-SHARE](../../TO_DO/SYS-SHARE.md)), live behaviour, empty,
   partial and error states, accessibility, UI strings.
 - Out of scope: the shell, navigation and set selection (UI-SPECTATOR); the SCORES, TIMELINE, GRAPH and RANKING tabs
   (their own specs); the momentum algorithm of players (UI-COACH-ROSTER) and its indicators (UI-COACH-COMPARE (archived)); the grid
@@ -57,13 +55,13 @@ This spec replaces the working document `VolleyLive_Spectator_Follow_a_player_sp
 
 ## 3. Definitions
 
-Shared terms (HOME / AWAY, rally, side-out) are in the [glossary](../docs/specs/README.md).
+Shared terms (HOME / AWAY, rally, side-out) are in the [glossary](README.md).
 
 - Follow (verb), followed player: a player the spectator marked with the star; at most three, each in a slot.
 - Slot: one of the three places of the « Mes joueurs » row; it carries a fixed colour.
 - Selected player: the player shown in the detail card; independent of following.
 - Form: the neutral, public wording of a player's momentum over the current set. Not to be confused with the team
-  « MOMENTUM ACTUEL » of the SCORES tab ([UI-SPECTATOR-SCORE](../docs/specs/UI-SPECTATOR-SCORE.md)), which is the
+  « MOMENTUM ACTUEL » of the SCORES tab ([UI-SPECTATOR-SCORE](UI-SPECTATOR-SCORE.md)), which is the
   share of the last points won by each team (DOM-STATS-18).
 - Highlight: a positive event of a player (`ACE`, `BLOCK`, `KILL`, `SET_WINNING_POINT`, `MATCH_WINNING_POINT`,
   `SERVICE_RUN`) shown in the « Moments forts » feed.
@@ -78,7 +76,7 @@ Shared terms (HOME / AWAY, rally, side-out) are in the [glossary](../docs/specs/
 ## 4. Requirements
 
 Requirements of 4.9 (club publication) and the sharing parts of 4.7 and 4.10 depend on drafts not built yet
-([SYS-SHARE](SYS-SHARE.md), [SYS-SYNC](SYS-SYNC.md)); everything else works on the document the Spectator View loads
+([SYS-SHARE](../../TO_DO/SYS-SHARE.md), [SYS-SYNC](../../TO_DO/SYS-SYNC.md)); everything else works on the document the Spectator View loads
 today (UI-SPECTATOR-03).
 
 ### 4.1 Tab, data source and rosters
@@ -145,8 +143,8 @@ today (UI-SPECTATOR-03).
 | `UI-SPECTATOR-FOLLOW-38` | The banner offers « Suivre » (outlined star, 44 pt high) only when the player is not followed; when followed there is no button (the star unfollows). | Product decision |
 | `UI-SPECTATOR-FOLLOW-39` | A scope toggle at the left of the tile row offers `Match` and `Set n` (the set of `-04`); the default is `Match` and the tiles show the value of the chosen scope without changing the chart. | Product decision |
 | `UI-SPECTATOR-FOLLOW-40` | Tiles are counting statistics, successes only (a large italic number and an 11–12 pt label, four tiles on iPad, labels may wrap to two lines): no percentage, no error, no attempt (unless the club adds attempts, `-92`). | Product decision (principle 1) |
-| `UI-SPECTATOR-FOLLOW-41` | The tile set depends on the position: `OPP`, `OH` and `MB` show « Points », « Attaques réussies », « Blocs », « Aces »; `S` shows « Passes décisives », « Points », « Blocs », « Aces »; `L` shows « Défenses réussies », « Réceptions », « Réceptions positives ». | Product decision |
-| `UI-SPECTATOR-FOLLOW-42` | Tile definitions: « Points » = points of the player (attack points, block points and serve points, DOM-STATS-11); « Attaques réussies » = attacks ending in a point; « Blocs » = block points (direct points, DOM-STATS-05); « Aces » = serves ending directly in a point; « Passes décisives » = sets followed by an attack point of the same rally; « Défenses réussies » = defence actions coded ✓ (DOM-THRESHOLDS-04); « Réceptions » = receptions taken; « Réceptions positives » = positive receptions of DOM-STATS-04. | DOM-STATS-04, -05, -11, DOM-THRESHOLDS-04, O14 |
+| `UI-SPECTATOR-FOLLOW-41` | The tile set depends on the position: `OPP`, `OH` and `MB` show « Points », « Attaques réussies », « Blocs », « Aces »; `S` shows « Points », « Passes décisives », « Blocs », « Aces »; `L` shows « Défenses réussies », « Réceptions », « Réceptions positives ». | Product decision |
+| `UI-SPECTATOR-FOLLOW-42` | Tile definitions: « Points » = points of the player (attack points, block points and serve points, DOM-STATS-11); « Attaques réussies » = attacks ending in a point; « Blocs » = block points (direct points, DOM-STATS-05); « Aces » = serves ending directly in a point; « Passes décisives » = sets of the player followed, in the same rally, by an attack that scores for his team and is made by another player (counted in the scope shown); « Défenses réussies » = defence actions coded ✓ (DOM-THRESHOLDS-04); « Réceptions » = receptions taken; « Réceptions positives » = positive receptions of DOM-STATS-04. | DOM-STATS-04, -05, -11, DOM-THRESHOLDS-04, O14 |
 | `UI-SPECTATOR-FOLLOW-43` | A tile that cannot be computed from the active data source is omitted and the remaining tiles share the width. | UI-SPECTATOR-05, `-09` |
 | `UI-SPECTATOR-FOLLOW-44` | « Points au fil du set » is a cumulative step line of the player's points in the chosen set: X axis = rally number of the set (all team rallies), Y axis = cumulative points (integers); the line never decreases and steps up only when the player scores; a dot marks the current point (live set) or the last point (finished set). | Product decision |
 | `UI-SPECTATOR-FOLLOW-45` | The chart title carries the set caption (`Set n`, the set of `-04`); the Y axis maximum is max(5, current value + 1); axis labels 11 pt; subtle grid; a single line in the slot colour (cyan for a player not followed). | Product decision |
@@ -157,7 +155,7 @@ today (UI-SPECTATOR-03).
 | `UI-SPECTATOR-FOLLOW-50` | A feed item shows a chip `Set {n} · {home}-{away}` (the score after the point, HOME first) and one sentence that wraps rather than clips. | UI-SPECTATOR-08 |
 | `UI-SPECTATOR-FOLLOW-51` | The « NOUVEAU » tag (small cyan tag) is on an item published within the last 60 seconds and not yet seen, and disappears when seen or after 60 seconds. | Product decision |
 | `UI-SPECTATOR-FOLLOW-52` | The sentences are: `KILL` « Attaque gagnante de #{n} {NOM} »; `BLOCK` « Bloc de #{n} {NOM} »; `ACE` « Ace de #{n} {NOM} »; `SET_WINNING_POINT` « Point de set de #{n} {NOM} »; `MATCH_WINNING_POINT` « Point de match de #{n} {NOM} »; `SERVICE_RUN` « Série au service de #{n} {NOM} ({k} points) ». | Product decision (O3) |
-| `UI-SPECTATOR-FOLLOW-53` | Highlight events are derived from the closed rallies: `KILL`, `BLOCK`, `ACE` from an attack, block or serve with the result point (the classification of UI-SPECTATOR-TIMELINE-17); `SET_WINNING_POINT` the point that wins the set (the « DERNIER POINT » of UI-SPECTATOR-TIMELINE-10); `MATCH_WINNING_POINT` the point that wins the match; `SERVICE_RUN` three or more consecutive points won on the player's serve. The club chooses the types shown (`-92`), all six by default. | UI-SPECTATOR-TIMELINE-10, -17, DOM-MATCH, O3 |
+| `UI-SPECTATOR-FOLLOW-53` | Highlight events are derived from the closed rallies: `KILL`, `BLOCK`, `ACE` from an attack, block or serve with the result point (the classification of UI-SPECTATOR-TIMELINE-17); `SET_WINNING_POINT` the point that wins the set (the « DERNIER POINT » of UI-SPECTATOR-TIMELINE-10); `MATCH_WINNING_POINT` the point that wins the match; `SERVICE_RUN` three or more consecutive points won on the player's serve, in the same set: one item per series, with its length `{k}` so far, placed at the last point of the series; its id is that of the series, so an alert is raised once and the feed item grows. The club chooses the types shown (`-92`), all six by default. | UI-SPECTATOR-TIMELINE-10, -17, DOM-MATCH, O3 |
 | `UI-SPECTATOR-FOLLOW-54` | The detail card works identically for a player not followed; the differences are the neutral cyan accent (no slot colour) and the « Suivre » button. | Product decision |
 | `UI-SPECTATOR-FOLLOW-55` | Before the match starts: tiles show `–`, the chart is empty, the feed says « Aucun moment fort pour l’instant. » and the banner subtitle adds « Match à 19:30 » (kick-off time). | UI-SPECTATOR-SCORE-02 (« SET n · À VENIR ») |
 | `UI-SPECTATOR-FOLLOW-56` | When the match is finished the shell shows « MATCH TERMINÉ » / « TERMINÉ »; tiles, chart and feed show the final data and no « NOUVEAU » tag. | UI-SPECTATOR-SCORE-02, UI-SPECTATOR-09 |
@@ -305,7 +303,7 @@ the official specs and are decisions the owner must confirm.
 | O12 | Meaning of « Indisponible » | Not present (Capture v1) or not active (v2.1) in the document; no injury data exists | Confirm, or add an availability field to the published data |
 | O13 | Identity and scope of followed players | The documents carry no season and a `playerId` that may differ from one match to the next; the stored entry keeps the team name, the number and, when present, the `playerId`, and a player is matched by `playerId`, else by number within the team; `seasonId` stays empty until a season exists (UI-REPORTS-SEASON, SYS-SYNC) | Confirm the matching rule across matches |
 | O14 | Statistics not defined in DOM-STATS | « Passes décisives » (a set followed by an attack point of the same rally) and `SERVICE_RUN` are new definitions | Confirm; they become DOM-STATS requirements |
-| O15 | Source of the form label | Player momentum of UI-COACH-ROSTER (draft, not built); the only player trend as built is DOM-STATS-13 (efficiency of the last 5 actions against the 5 before) | Confirm that the form waits for UI-COACH-ROSTER, or accept DOM-STATS-13 as the interim source |
+| O15 | Source of the form label | Player momentum of UI-COACH-ROSTER, **built** (2026-12-14: match-wide trend beyond chance, UI-COACH-ROSTER 2.9) | Confirm the mapping of `-60` on that momentum; DOM-STATS-13 is no longer needed as an interim source |
 | O16 | Colour rule and role colours | The as-built Spectator View uses green and red for HOME and AWAY and for outcomes, and SYS-DESIGN-02 gives each role one colour on every screen; the rule « no red, green or blue » therefore applies to the follow tab only (`-64`), the slot colours replace the role colour on its player badges, and amber is close to the setter yellow `#F2C94C` | Confirm slot colours instead of role colours here, and the amber value |
 | O17 | System notifications | Raised by the running page only, no push service (SYS-SEC-03, SYS-DATA-01) | Confirm; real background alerts need the server of SYS-SHARE and a push channel |
 | O18 | Header texts of the mock-up | « EN DIRECT », « TERMINÉ », « À VENIR · {heure} », « DONNÉES DE DÉMONSTRATION » replaced by the as-built statuses (`-83`, `-84`) | Confirm |
@@ -474,7 +472,7 @@ translations are written with the keys at implementation. Time stamps use the ch
 
 | Area | French string |
 |---|---|
-| Header | `VolleyLive`, `VUE SPECTATEUR` (status texts of the shell, `-83`; « DONNÉES DE DÉMONSTRATION » for a fixture, `-84`) |
+| Header | `VOLLEY HORIZON` (UI-SPECTATOR-13), `VUE SPECTATEUR` (status texts of the shell, `-83`; « DONNÉES DE DÉMONSTRATION » for a fixture, `-84`) |
 | Top strip | `MES JOUEURS`, `Touchez l’étoile d’une carte pour suivre un joueur`, `Touchez l’étoile d’un joueur`, `Vous suivez 3 joueurs.`, `Alertes moments forts` |
 | Followed row | `+ Suivre un joueur`, `Sur le terrain`, `Banc`, `Indisponible` |
 | Follow feedback | `Vous suivez déjà 3 joueurs. Retirez-en un pour en ajouter.`, `Joueur retiré · Annuler`, `Ce joueur n’est plus disponible au suivi.` |
@@ -492,49 +490,37 @@ translations are written with the keys at implementation. Time stamps use the ch
 
 ## 9. Acceptance and traceability
 
-Nothing is implemented: every test below is planned. Planned files follow the existing layout (`tests/spectator/`,
-`tests/unit/`); the Spectator pages use the fixtures of `tests/spectator/` and the unified v2.1 fixture.
+The built requirements are covered by `tests/spectator/test_follow.py` and the Node tests `tests/unit/spectator-follow-*.test.js`; the rows « Not built » list what waits for the club publication or for data the document does not carry.
 
-| Requirement | Verified by (planned) |
+| Requirement | Verified by |
 |---|---|
-| `UI-SPECTATOR-FOLLOW-01`, `-02`, `-04`, `-05` | `tests/spectator/test_follow_shell.py::test_follow_tab_hash_set_bar_and_document_source` |
-| `UI-SPECTATOR-FOLLOW-03` | Manual: with the network off and no account, follow a player and reload; the player is still followed, no network call |
-| `UI-SPECTATOR-FOLLOW-06`, `-07`, `-09` | `tests/unit/spectator-follow.test.js` « status from the line-up, position wording and source independence » |
-| `UI-SPECTATOR-FOLLOW-08` | `tests/shared/test_html_escaping.py::test_spectator_follow_escapes_names` |
-| `UI-SPECTATOR-FOLLOW-10` to `-14` | `tests/spectator/test_follow_layout.py::test_landscape_and_portrait_templates_match_the_matrix`, `::test_ipad_mini_landscape_fits_without_overlap`, `::test_roster_order_and_scroll` |
-| `UI-SPECTATOR-FOLLOW-15` | `tests/spectator/test_follow_layout.py::test_narrow_window_single_column_without_horizontal_scroll` (360, 390, 640 px) |
-| `UI-SPECTATOR-FOLLOW-16` | `tests/spectator/test_follow_layout.py::test_team_selector_replaces_the_roster_only` |
-| `UI-SPECTATOR-FOLLOW-17` to `-21` | `tests/spectator/test_follow_players.py::test_three_followed_slot_colours_order_and_independent_selection` |
-| `UI-SPECTATOR-FOLLOW-22`, `-23`, `-24` | `tests/spectator/test_follow_players.py::test_followed_slot_card_content_hit_zones_and_empty_slot` |
-| `UI-SPECTATOR-FOLLOW-25` | `tests/spectator/test_follow_players.py::test_add_mode_pulse_timeout_and_caption` |
-| `UI-SPECTATOR-FOLLOW-26`, `-27` | `tests/spectator/test_follow_players.py::test_fourth_follow_refused_and_unfollow_undo_restores_the_slot` |
-| `UI-SPECTATOR-FOLLOW-28`, `-96` | `tests/spectator/test_follow_players.py::test_followed_player_hidden_by_the_club_is_removed` (with the published fixture, after SYS-SHARE) |
-| `UI-SPECTATOR-FOLLOW-29`, `-30` | `tests/spectator/test_follow_players.py::test_followed_state_persists_across_reload_and_match_change`, `::test_corrupted_follow_key_gives_the_empty_default`; `tests/unit/storage.test.js` (new key) |
-| `UI-SPECTATOR-FOLLOW-31` to `-35` | `tests/spectator/test_follow_roster_card.py::test_card_anatomy_geometry_states_and_hit_zones`; `tests/spectator/test_follow_layout.py::test_card_clearance_and_vertical_budget` |
-| `UI-SPECTATOR-FOLLOW-36`, `-37`, `-38`, `-54` | `tests/spectator/test_follow_detail.py::test_banner_structure_and_follow_button` |
-| `UI-SPECTATOR-FOLLOW-39` to `-43` | `tests/spectator/test_follow_detail.py::test_tiles_by_position_scope_toggle_and_omitted_tile`; `tests/unit/spectator-follow.test.js` « tile definitions: points, kills, blocks, aces, assists, defences, receptions » |
-| `UI-SPECTATOR-FOLLOW-44` to `-48` | `tests/spectator/test_follow_detail.py::test_points_over_the_set_chart_axes_text_alternative_and_empty_state`; `tests/unit/spectator-follow.test.js` « cumulative series is non-decreasing » |
-| `UI-SPECTATOR-FOLLOW-49` to `-53` | `tests/spectator/test_follow_detail.py::test_highlight_feed_templates_new_tag_and_positive_only`; `tests/unit/spectator-follow.test.js` « highlight derivation: six types, service run of three and of five, corrected event » |
-| `UI-SPECTATOR-FOLLOW-55` to `-58` | `tests/spectator/test_follow_detail.py::test_match_not_started_finished_unavailable_and_not_played` |
-| `UI-SPECTATOR-FOLLOW-59` to `-61`, `-65`, `-66`, `-68` | `tests/unit/spectator-follow.test.js` « form mapping, falling is never in rhythm, set reset, 30 s damping, no momentum in the output » |
-| `UI-SPECTATOR-FOLLOW-62`, `-63`, `-64` | `tests/spectator/test_follow_form.py::test_form_band_icons_words_and_no_red_green_blue` |
-| `UI-SPECTATOR-FOLLOW-67` | `tests/spectator/test_follow_form.py::test_form_popover_text` |
-| `UI-SPECTATOR-FOLLOW-69` to `-75` | `tests/spectator/test_follow_alerts.py::test_switch_default_permission_banner_and_notification` |
-| `UI-SPECTATOR-FOLLOW-76` to `-79`, `-82` | `tests/unit/spectator-follow.test.js` « alerts: hold window, 20 s grouping, corrected inside the window, hidden player, deduplication by event id » |
-| `UI-SPECTATOR-FOLLOW-80`, `-81`, `-94` | `tests/spectator/test_follow_alerts.py::test_publication_delay_applies_to_every_element_and_reconnection_sends_no_old_alert` (30 s delay; five-minute reconnection) |
-| `UI-SPECTATOR-FOLLOW-83`, `-84` | `tests/spectator/test_follow_shell.py::test_header_statuses_and_demo_label_for_a_fixture` |
-| `UI-SPECTATOR-FOLLOW-85` to `-88` | `tests/spectator/test_follow_layout.py::test_strips_captions_and_footer_texts` |
-| `UI-SPECTATOR-FOLLOW-89`, `-90`, `-92`, `-93`, `-95` | Manual until SYS-SHARE exists: with a published and a hidden player, check the roster, the feed, the alerts, the tile, event and delay settings, the AWAY roster, and inspect the published payload for errors, trends and momentum; then `tests/spectator/test_follow_publication.py` |
-| `UI-SPECTATOR-FOLLOW-91` | `tests/spectator/test_follow_shell.py::test_local_document_shows_all_home_players` |
-| `UI-SPECTATOR-FOLLOW-97`, `-99` | `tests/spectator/test_follow_live.py::test_rally_updates_only_the_affected_elements_and_corrections_recompute` |
-| `UI-SPECTATOR-FOLLOW-98`, `-112` | `tests/spectator/test_follow_live.py::test_cross_fade_cards_do_not_move_and_reduced_motion_disables_animation` |
-| `UI-SPECTATOR-FOLLOW-100` | Manual: kick-off time and last update shown in French and in English |
-| `UI-SPECTATOR-FOLLOW-101`, `-102` | `tests/spectator/test_follow_live.py::test_stale_banner_and_reconnection_rebuild` (after SYS-SHARE) |
-| `UI-SPECTATOR-FOLLOW-103`, `-104`, `-105` | `tests/unit/themes.test.js` (follow tokens: WCAG AA pairs in Nuit, Carbone, Clair, AAA in Intense); `tests/home/test_themes.py::test_spectator_follow_follows_the_stored_theme` |
-| `UI-SPECTATOR-FOLLOW-106`, `-107` | `tests/spectator/test_follow_detail.py::test_no_coach_tools_errors_ranking_or_comparison_are_shown` |
-| `UI-SPECTATOR-FOLLOW-108` | `tests/unit/i18n.test.js` (same keys and placeholders in both dictionaries, every key used) and `tests/spectator/test_follow_shell.py::test_french_strings_are_exact` |
-| `UI-SPECTATOR-FOLLOW-109` to `-111`, `-113` | `tests/spectator/test_follow_a11y.py::test_touch_targets_accessible_names_keyboard_and_reading_order` |
-| `UI-SPECTATOR-FOLLOW-114` | Manual review: the header comment of each module of the follow tab names this spec |
+| `UI-SPECTATOR-FOLLOW-01`, `-02`, `-04`, `-05`, `-91` | `tests/spectator/test_follow.py::test_the_tab_lists_the_home_roster_by_jersey_number_with_public_positions`; `tests/spectator/test_ranking.py::test_archive_tabs_are_renamed_and_ranking_is_available` (five tabs) |
+| `UI-SPECTATOR-FOLLOW-03` | `tests/spectator/test_follow.py::test_the_choice_stays_on_the_device_and_survives_a_reload`; manual: with the network off and no account, follow a player and reload |
+| `UI-SPECTATOR-FOLLOW-06`, `-07`, `-09` | `tests/unit/spectator-follow-model.test.js` « the public position code comes from the role of the player, nothing is invented »; `tests/spectator/test_follow.py::test_on_a_tablet_the_card_shows_the_status_as_a_dot_and_an_empty_card_invites_to_pick` |
+| `UI-SPECTATOR-FOLLOW-08` | Manual review: every value from the document goes through `VolleyDom.esc` in `js/spectator-follow.js` |
+| `UI-SPECTATOR-FOLLOW-10` to `-15` | Responsive layout in place of the abandoned grid (`-10`): `tests/spectator/test_follow.py::test_landscape_tablet_puts_the_roster_left_3_wide_and_the_card_of_the_player_right`, `::test_portrait_tablet_puts_the_roster_6_wide_above_the_card_of_the_player`, `::test_a_squad_larger_than_12_scrolls_inside_the_roster_and_the_card_stays`, `::test_the_phone_keeps_one_column_card_of_the_player_first_then_the_roster`, `::test_a_narrow_tablet_window_keeps_the_form_words_whole`, `::test_ipad_mini_landscape_fits_the_whole_follow_grid_under_a_thin_top_line` |
+| `UI-SPECTATOR-FOLLOW-16`, `-85` to `-88` | `tests/spectator/test_follow.py::test_the_caption_follows_the_state_and_the_bottom_strip_holds_team_and_form` |
+| `UI-SPECTATOR-FOLLOW-17` to `-21` | `tests/unit/spectator-follow-model.test.js` « at most three players; the fourth is refused and nothing changes », « slots follow the order of following; a freed slot is reused with its colour », « following twice changes nothing; the same number of the other team is another player », « select and team keep the followed list »; `tests/spectator/test_follow.py::test_following_is_limited_to_three_and_the_fourth_is_refused_with_a_message` |
+| `UI-SPECTATOR-FOLLOW-22` to `-27` | `tests/spectator/test_follow.py::test_slots_keep_their_colour_and_an_unfollow_can_be_undone`, `::test_the_add_slot_starts_a_mode_where_the_next_star_follows_and_ends_it`, `::test_following_is_limited_to_three_and_the_fourth_is_refused_with_a_message`; `tests/unit/spectator-follow-model.test.js` « unfollow gives a token and undo restores the player in the same slot » |
+| `UI-SPECTATOR-FOLLOW-28` | `tests/unit/spectator-follow-model.test.js` « a player no longer on the roster leaves the row; an unknown roster removes nobody » (a player hidden by the club: not built, `-96`) |
+| `UI-SPECTATOR-FOLLOW-29`, `-30` | `tests/spectator/test_follow.py::test_the_choice_stays_on_the_device_and_survives_a_reload`, `::test_an_unreadable_stored_value_gives_the_empty_default_without_an_error`; `tests/unit/spectator-follow-model.test.js` « empty state, and an unreadable stored value gives the empty default with a warning naming the key », « the stored value is validated: duplicate slots, bad teams and a fourth entry are dropped » |
+| `UI-SPECTATOR-FOLLOW-31` to `-35`, `-109` | `tests/spectator/test_follow.py::test_every_home_card_carries_a_form_band_with_one_of_the_four_words`, `::test_on_a_tablet_the_card_shows_the_status_as_a_dot_and_an_empty_card_invites_to_pick`, `::test_every_touch_target_is_at_least_44_px_on_a_phone` |
+| `UI-SPECTATOR-FOLLOW-36` to `-43`, `-54`, `-106`, `-107` | `tests/spectator/test_follow.py::test_the_detail_card_shows_the_tiles_the_chart_and_the_highlights_and_the_scope_toggle`; `tests/unit/spectator-follow-stats.test.js` « tiles by position: attackers get four, the setter three without assists, the libero three », « tiles are counting figures that agree with the player model, never a percentage », « the scope narrows the figures: the sets add up to the match », « assists: sets followed by a scoring attack of another player in the same rally, in the scope shown » |
+| `UI-SPECTATOR-FOLLOW-44` to `-48` | `tests/unit/spectator-follow-stats.test.js` « the points of a set never decrease, step up only when the player scores and end on the total of the tile », « a player who did not score in the set has a flat line at 0 and no last point » |
+| `UI-SPECTATOR-FOLLOW-49` to `-53` | `tests/unit/spectator-follow-stats.test.js` « highlights are positive only, newest first, with the score after the point », « a series of three or more points on the serve is one item with its length, placed at the last point of the series »; `tests/spectator/test_follow.py::test_a_new_highlight_carries_the_tag_for_60_seconds_and_history_never_does` |
+| `UI-SPECTATOR-FOLLOW-55`, `-56`, `-58` | `tests/spectator/test_follow.py::test_a_player_not_known_to_have_been_in_the_match_shows_dashes_not_zeros` |
+| `UI-SPECTATOR-FOLLOW-57`, `-100` | Not built: the document carries no availability of a player and no kick-off time |
+| `UI-SPECTATOR-FOLLOW-59` to `-61`, `-65`, `-66`, `-68` | `tests/unit/spectator-follow-form.test.js` « the label is one of the four public wordings, for every player and every set », « a player nobody can judge yet is « Prend ses marques », never a guess », « the output is a bare code: no trend, no count, no mixed-signals flag (-68) », « damping: a label changes at most once every 30 s per player, and a new set starts again » |
+| `UI-SPECTATOR-FOLLOW-62` to `-64`, `-67`, `-103` to `-105` | `tests/spectator/test_follow.py::test_form_bands_use_no_red_green_or_blue_and_the_icon_is_decorative`, `::test_the_banner_shows_the_form_and_the_info_button_explains_it`; `tests/unit/spectator-follow-form.test.js` « the four icons differ »; `tests/home/test_themes.py::test_spectator_page_follows_the_stored_theme` |
+| `UI-SPECTATOR-FOLLOW-69` to `-75` | `tests/spectator/test_follow.py::test_alerts_are_off_by_default_and_the_first_activation_explains_what_is_sent`, `::test_a_followed_player_ace_raises_one_banner_after_the_hold_and_a_tap_opens_the_player`, `::test_nothing_is_raised_for_a_player_not_followed_or_while_the_switch_is_off`; `tests/unit/spectator-follow-alerts.test.js` « a kill raises no alert by default: it stays in the feed only », « a series of points on the serve raises an alert with its length » |
+| `UI-SPECTATOR-FOLLOW-76` to `-79`, `-81`, `-82`, `-99` | `tests/unit/spectator-follow-alerts.test.js` « what is on the page at the opening is history: no alert », « a new ace is held 10 seconds, then sent once with its set and score », « an event corrected or deleted inside the hold window raises no alert », « at most one alert per 20 seconds, the events of one player grouped », « an event older than 2 minutes raises no alert (reconnection) » (hidden player and stale feed of `-79`: not built) |
+| `UI-SPECTATOR-FOLLOW-80`, `-89`, `-90`, `-92` to `-96` | Not built: the club publication (visibility, delay, published tiles, AWAY roster, projection) needs the publication on the server |
+| `UI-SPECTATOR-FOLLOW-83`, `-84` | `tests/spectator/test_follow.py::test_the_thin_top_line_is_only_for_a_landscape_tablet`, `::test_the_demonstration_label_appears_only_for_a_fixture` |
+| `UI-SPECTATOR-FOLLOW-97`, `-98`, `-112` | Manual: during a live match, a rally changes only the tiles, chart, feed item and form label of the player; no card moves; with reduced motion nothing pulses |
+| `UI-SPECTATOR-FOLLOW-101`, `-102` | Not built: the stale feed of a shared match (SYS-SHARE-17) |
+| `UI-SPECTATOR-FOLLOW-108` | `tests/unit/i18n.test.js` (same keys and placeholders in both dictionaries, every key used) |
+| `UI-SPECTATOR-FOLLOW-110`, `-111`, `-113` | Manual: screen reader names of the cards and controls, keyboard order and reading order on an iPad |
+| `UI-SPECTATOR-FOLLOW-114` | Manual review: the header comment of each module of the tab names this spec |
 | `UI-SPECTATOR-FOLLOW-115` | Manual: usability check with three spectators, two taps and one screen, without explanation |
 
 ### Acceptance criteria and fixtures
@@ -567,26 +553,13 @@ Minimum test fixtures:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-04 | First version on the spec template, from `VolleyLive_Spectator_Follow_a_player_spec.md.md` (v1.0); aligned with the official Spectator, design, data, language, security and sharing specs (section 5, open points O11 to O21; impact below). |
-
-### Implementation sequence
-
-1. Add the Spectator templates to the grid implementation (`-10` to `-16`), reusing the system strips and the 1 × 1 player card of UI-COACH-ROSTER.
-2. Implement the derivation of the public values (`-06`, `-42`, `-53`, section 6) in a module tested in Node, then the public projection and the club-side publication pipeline (visibility, delay, tile selection) once SYS-SHARE exists (`-89` to `-95`).
-3. Implement the form derivation from momentum with the mapping of `-60` and the damping of `-66` (after UI-COACH-ROSTER, O15).
-4. Build the roster card (Spectator variant) and validate it on the iPad mini in landscape.
-5. Build the followed row, slot colours, add mode, limit and undo, with the device-local key (`-17` to `-30`).
-6. Build the detail card: banner, statistic tiles with scope toggle, chart, feed.
-7. Implement the highlights (event derivation from closed rallies, sentences, « NOUVEAU »).
-8. Implement the alerts (hold window, rate limit, grouping, permissions).
-9. Add live updates, correction handling, stale-feed behaviour and match states.
-10. Add accessibility labels, keyboard shortcuts and reduced-motion handling.
-11. Add the club publication console (`-89` to `-96`), with SYS-SHARE.
-12. Validate the full fixture and device matrix (section 9); decide the open points with the staff.
+| 1.1 | 2026-12-14 | Housekeeping: nothing of the spec is built; dependencies updated (note at the top: roster momentum built, accounts and push built, server-fed Spectator View, product name); step 1 of the sequence redefined without the abandoned grid; the UI-COACH-GRID impact row removed; O15 answered. |
+| 1.2 | 2026-12-14 | First slice built (note at the top): tab, followed players, roster, star, limit, undo; official wording in UI-SPECTATOR-14. |
+| 2.0 | 2026-12-15 | Seven slices built: the spec leaves `TO_DO/` for `docs/specs/` (status Current); obsolete notes and implementation sequence removed; traceability on the real tests, with the rows not built (club publication, availability, kick-off time, stale feed). |
 
 ### Impact on official specs
 
-What this draft changes in the specs as built, to update in the same commit as the implementation. Grid and roster
-specs are sibling drafts (same folder).
+UI-SPECTATOR (FOLLOW tab, `-14`; compact top, `-15`) is updated. The other rows below remain to align when the club publication is built. The grid spec is abandoned (2026-12-08) and the roster spec is built (UI-COACH-ROSTER).
 
 | Spec | Requirement or section | Change |
 |---|---|---|
@@ -600,6 +573,5 @@ specs are sibling drafts (same folder).
 | SYS-SEC | `-03` | Notes that system notifications are raised by the running page with no push service (`-74`, O17); a push service would break `-03` and SYS-DATA-01 |
 | SYS-SHARE | `-04`, `-12`, `-15`, `-17`, new requirements | `-04` and `-12`: a consumer receives a spectator projection, not the full document, in the follow tab (`-95`); `-15`: reconcile « no minor-specific handling » with the default `HIDDEN` and the consent responsibility of `-90` (O19); `-17`: French wording of the stale states (O20); new requirements for the publication settings and the delay (`-92`, `-94`) |
 | SYS-SYNC | §S23 decisions 7 and 14 | Decision 7 « Data allowed in Spectator View »: the projection of section 6; decision 14 « Optional Spectator View publication delay »: 0–120 s, club-level (`-94`) |
-| UI-COACH-GRID (draft, v1.0 → 1.1) | §5.3 catalogue, §6 templates, §12.7 test matrix | Add `followedPlayerCard` (2 × 1 and 3 × 1), `spectatorPlayerCard` (1 × 1, fixed) and `spectatorPlayerDetail` (6 × 4); add the Spectator templates of `-11` and `-12`; add the follow tab on all devices and orientations to the test matrix |
 | UI-COACH-ROSTER (draft, v1.0 → 1.1) | §6 player card, §8 momentum | The Spectator View reuses the card with a star, an always-visible position label and a form band (`-31`); momentum is the source of the public form label (mapping of `-60`) and is never published (`-68`) |
 | Colour rule (all specs) | — | Green, blue and red stay reserved for trend and momentum in the Coach View; they do not appear in the follow tab (`-64`); cyan, lavender and amber identify players (slots) and never express level; the rest of the Spectator View keeps its HOME / AWAY and outcome colours |

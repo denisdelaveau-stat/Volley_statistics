@@ -85,3 +85,15 @@ def browser(_chromium, request):
     return LanguageBrowser(
         _chromium, getattr(request.module, "UI_LANGUAGE", "fr"), getattr(request.module, "TEST_ROLE", "admin")
     )
+
+
+@pytest.fixture(autouse=True)
+def _visual_baseline_differences():
+    """A test that compares screenshots fails at its end with every difference (tests/support/visual.py)."""
+    from visual import take_failures
+
+    take_failures()
+    yield
+    found = take_failures()
+    if found:
+        pytest.fail("Visual baselines differ:\n" + "\n".join(found), pytrace=False)

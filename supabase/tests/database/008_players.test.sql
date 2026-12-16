@@ -39,8 +39,12 @@ select lives_ok($$select public.admin_set_membership((select v::uuid from t_ids 
 select throws_ok($$select public.admin_set_membership((select v::uuid from t_ids where k = 'team'), (select v::uuid from t_ids where k = 'p2'), 'libero', 3)$$, 'P0001', 'NUMBER_TAKEN', 'a number is unique in a team');
 select throws_ok($$select public.admin_set_membership((select v::uuid from t_ids where k = 'team'), (select v::uuid from t_ids where k = 'p2'), 'goalkeeper', 5)$$, 'P0001', 'INVALID_REQUEST', 'an unknown position is refused');
 select lives_ok($$select public.admin_set_membership((select v::uuid from t_ids where k = 'team'), (select v::uuid from t_ids where k = 'p1'), 'opp', 9)$$, 'position and number are one current value: setting again replaces them');
+-- the table is closed to the accounts (revoke in 008): counted as the owner, then back to the club admin
+do $$ begin perform set_config('role', 'postgres', true); end $$;
 select is((select count(*)::int from public.team_memberships where player_id = (select v::uuid from t_ids where k = 'p1')), 1, 'still one membership after the change');
-select is((public.admin_club('c1c1c1c1-0000-0000-0000-000000000001') -> 'players' -> 0 -> 'memberships' -> 0 ->> 'number')::int, 9, 'the club reads its players with the memberships');
+do $$ begin perform tests.act_as('eeeeeeee-0000-0000-0000-000000000001'); end $$;
+-- players come ordered by name (Jade before Léa): the player is found by name, not by place
+select is((select (p -> 'memberships' -> 0 ->> 'number')::int from jsonb_array_elements(public.admin_club('c1c1c1c1-0000-0000-0000-000000000001') -> 'players') p where p ->> 'name' = 'Léa Martin'), 9, 'the club reads its players with the memberships');
 select is((select count(*)::int from jsonb_array_elements(public.admin_clubs())), 1, 'a club admin sees only his club');
 
 -- the same player in a second team of the club
@@ -60,7 +64,8 @@ select throws_ok($$select public.admin_set_membership((select v::uuid from t_ids
 
 -- the administrator of the platform manages every club
 do $$ begin perform tests.act_as('eeeeeeee-0000-0000-0000-000000000004'); end $$;
-select is((select count(*)::int from jsonb_array_elements(public.admin_clubs())), 2, 'the platform administrator sees every club');
+-- the TEST project also holds the clubs of the end-to-end suite: the two clubs of this file must both be listed
+select is((select count(*)::int from jsonb_array_elements(public.admin_clubs()) c where c ->> 'id' in ('c1c1c1c1-0000-0000-0000-000000000001', 'c2c2c2c2-0000-0000-0000-000000000002')), 2, 'the platform administrator sees every club');
 select lives_ok($$select public.admin_rename_player((select v::uuid from t_ids where k = 'p2'), 'Jade Simon-Petit')$$, 'the platform administrator renames a player of any club');
 
 -- deleting a team keeps the player; deleting the player removes his memberships

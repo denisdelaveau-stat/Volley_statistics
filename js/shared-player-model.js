@@ -1669,6 +1669,8 @@
     skillEfficiency: function (source, skill, events) {
       return skillEfficiency(source || {}, skill, events || []);
     },
+    // True when the player is in the line-up of a rally (libero replacement applied): the Spectator View « FOLLOW » status.
+    onCourt: onCourtIn,
     identity: identity,
     distribution: distribution,
     stats: stats,

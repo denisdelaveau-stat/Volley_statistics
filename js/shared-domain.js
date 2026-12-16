@@ -25,6 +25,8 @@
     spectatorTimelineOrder: 'volleySpectator.timeline.order',
     spectatorTimelineWindow: 'volleySpectator.timeline.window',
     spectatorSound: 'volleylive.spectator.soundEnabled',
+    // What Matters Now switch « REPÈRES ON / OFF » (docs/specs/UI-SPECTATOR-NOW.md -72, -76): 'true' / 'false', default on.
+    spectatorInsightsEnabled: 'volleySpectator.insights.enabled',
     language: 'volleyLive.language.v1',
     theme: 'volleyLive.theme.v1',
     role: 'volleyLive.role.v1',

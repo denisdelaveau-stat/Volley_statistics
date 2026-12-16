@@ -27,6 +27,25 @@ def ask(dev, answer):
     dev.answer = answer
 
 
+def rows_count(p, n, timeout=30000):
+    # The list is drawn again after each answer of the remote server: wait for the expected number of rows, never a pause.
+    p.wait_for_function("n => document.querySelectorAll('tr.row').length === n", arg=n, timeout=timeout)
+
+
+def row_with(p, *texts, timeout=30000):
+    # The row that shows all these texts, once the server data is drawn (e.g. a number changed: « #12 »).
+    loc = p.locator("tr.row")
+    for t in texts:
+        loc = loc.filter(has_text=t)
+    loc.first.wait_for(timeout=timeout)
+    return loc.first
+
+
+def team_column(p, name):
+    # The name of a team is in the header of its column; the drop zone (.ad-drop) below holds only its players.
+    return p.locator("section.ad-col[data-team]", has=p.locator("header b", has_text=name))
+
+
 def test_16_login_form_wrong_password_and_account_without_club(device):
     dev = device("pc")
     dev.page.goto(ADMIN_URI)
@@ -54,13 +73,27 @@ def test_16_players_teams_memberships(club, device, run_id):
     p = dev.page
     p.wait_for_selector("#adClub", timeout=15000)
     p.select_option("#adClub", club["club"])
-    p.wait_for_timeout(800)
     team = f"E2E équipe {run_id}"
     p.locator("nav a[data-page=teams]").click()
+    p.wait_for_selector("#adNewTeam", timeout=20000)  # the data of the club is loaded and the teams page drawn
+    # Keep every answer of the server to the administration calls and every message shown (the toast fades in 2.4 s),
+    # so that a failure says what the server answered.
+    seen = []
+    p.on("response", lambda r: seen.append(f"{r.status} {r.url.split('/rpc/')[-1]}") if "/rpc/admin_" in r.url else None)
+    p.evaluate(
+        "() => { window.__toasts = []; new MutationObserver(() => window.__toasts.push(document.getElementById('adminToast')"
+        ".textContent)).observe(document.getElementById('adminToast'), { childList: true, characterData: true, subtree: true }); }"
+    )
     ask(dev, team)
-    p.locator("#adAddTeam, #adNewTeam").first.click()  # 16.5
-    drop = p.locator(".ad-drop", has_text=team)
-    drop.wait_for(timeout=10000)
+    p.locator("#adNewTeam").click()  # 16.5
+    drop = team_column(p, team).locator(".ad-drop")
+    try:
+        drop.wait_for(timeout=30000)
+    except Exception:
+        toasts = p.evaluate("() => window.__toasts")
+        raise AssertionError(
+            f"the team was not drawn; server: {seen}; messages: {toasts}; club: {p.input_value('#adClub')!r} (expected {club['club']!r})"
+        )
     ask(dev, team)
     p.locator("#adAddTeam, #adNewTeam").first.click()  # 16.6
     p.wait_for_selector("text=Une équipe du club porte déjà ce nom.", timeout=10000)
@@ -79,18 +112,19 @@ def test_16_players_teams_memberships(club, device, run_id):
     p.wait_for_selector("text=Ce joueur est déjà dans cette équipe.", timeout=10000)
     p.locator("nav a[data-page=players]").click()
     p.fill("#adQ", player)  # 16.13
-    p.wait_for_timeout(500)
-    assert p.locator("tr.row").count() == 1
+    rows_count(p, 1)
     p.locator("tr.row").click()
     p.locator("#adDrawer [data-field=number]").first.fill("12")  # 16.10
     p.locator("#adDrawer [data-field=number]").first.dispatch_event("change")
     p.wait_for_selector("text=Enregistré", timeout=10000)
-    assert "12" in p.locator("tr.row").inner_text()
+    row_with(p, player, "#12")  # « Enregistré » comes before the list is drawn again with the server data
+    p.locator("#adClose").click()  # the open sheet of the player would catch the drag of the next step
+    p.locator("#adDrawer.on").wait_for(state="detached", timeout=10000)
     other = f"E2E autre {run_id}"  # 16.11 and 16.12: a second team with another player numbered 12
     p.locator("nav a[data-page=teams]").click()
     ask(dev, other)
     p.locator("#adAddTeam, #adNewTeam").first.click()
-    second = p.locator(".ad-drop", has_text=other)
+    second = team_column(p, other).locator(".ad-drop")
     second.wait_for(timeout=10000)
     p.locator(".ad-pool .ad-chip", has_text=player).drag_to(second)  # 16.12: keeps its position, a free number
     second.locator(".ad-chip", has_text=player).wait_for(timeout=10000)
@@ -101,35 +135,31 @@ def test_16_players_teams_memberships(club, device, run_id):
     p.wait_for_selector("#adDrawer.on", timeout=10000)
     p.locator("#adClose").click()
     p.locator("nav a[data-page=teams]").click()
+    p.fill("#adQ", mate)  # the search is shared by both pages: it still holds the first player
     p.locator(".ad-pool .ad-chip", has_text=mate).drag_to(drop)
     drop.locator(".ad-chip", has_text=mate).wait_for(timeout=10000)
     p.locator("nav a[data-page=players]").click()
     p.fill("#adQ", mate)
-    p.wait_for_timeout(500)
-    p.locator("tr.row").first.click()
+    row_with(p, mate).click()
     p.locator("#adDrawer [data-field=number]").first.fill("12")
     p.locator("#adDrawer [data-field=number]").first.dispatch_event("change")
     p.wait_for_selector("text=Ce numéro est déjà pris dans cette équipe.", timeout=10000)  # 16.11
     p.locator("#adClose").click()
     p.fill("#adQ", player)
-    p.wait_for_timeout(500)
-    assert other in p.locator("tr.row").first.inner_text() and team in p.locator("tr.row").first.inner_text(), "16.12"
+    row_with(p, player, other, team)  # 16.12: one player in the two teams
     p.reload()  # 16.17: the data comes from the server
     p.wait_for_selector("#adClub", timeout=15000)
     p.select_option("#adClub", club["club"])
     p.fill("#adQ", player)
-    p.wait_for_timeout(1000)
-    assert p.locator("tr.row").count() == 1 and "12" in p.locator("tr.row").inner_text()
+    row_with(p, player, "#12")
+    rows_count(p, 1)
     p.locator("tr.row").click()
     p.locator("#adDelPlayer").click()  # 16.14 (confirmed by the dialog handler)
-    p.wait_for_timeout(1500)
     p.fill("#adQ", player)
-    p.wait_for_timeout(500)
-    assert p.locator("tr.row").count() == 0
+    rows_count(p, 0)
     p.locator("nav a[data-page=teams]").click()
-    p.locator(".ad-drop", has_text=team).locator("[data-delete]").first.click()
-    p.wait_for_timeout(1500)
-    assert p.locator(".ad-drop", has_text=team).count() == 0
+    team_column(p, team).locator("[data-delete]").click()
+    team_column(p, team).wait_for(state="detached", timeout=30000)
 
 
 @needs_database

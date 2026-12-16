@@ -152,9 +152,12 @@
     toast(errorText(error), true);
     return load();
   }
+  var loadSeq = 0;
   function load() {
     if (!state.clubId) return Promise.resolve();
+    var mine = ++loadSeq;
     return call('admin_club', { p_club: state.clubId }).then(function (data) {
+      if (mine !== loadSeq) return; // an older answer must never replace a newer one (a slow server answers out of order)
       state.data = data;
       render();
     });
@@ -572,7 +575,7 @@
       call('admin_rename_player', { p_player: playerId, p_name: doc.getElementById('adName').value }).then(function () {
         toast('Enregistré');
         return load().then(function () {
-          openDrawer(playerId);
+          reopenDrawer(playerId);
         });
       }, fail);
     };
@@ -589,7 +592,7 @@
       add.onclick = function () {
         addToTeam(playerId, doc.getElementById('adAddTeam').value);
         setTimeout(function () {
-          openDrawer(playerId);
+          reopenDrawer(playerId);
         }, 300);
       };
     Array.prototype.forEach.call(el.querySelectorAll('.ad-mem'), function (row) {
@@ -604,13 +607,13 @@
           function () {
             toast('Enregistré');
             return load().then(function () {
-              openDrawer(playerId);
+              reopenDrawer(playerId);
             });
           },
           function (e) {
             toast(errorText(e), true);
             return load().then(function () {
-              openDrawer(playerId);
+              reopenDrawer(playerId);
             });
           }
         );
@@ -620,11 +623,16 @@
       row.querySelector('[data-drop]').onclick = function () {
         call('admin_remove_membership', { p_team: teamId, p_player: playerId }).then(function () {
           return load().then(function () {
-            openDrawer(playerId);
+            reopenDrawer(playerId);
           });
         }, fail);
       };
     });
+  }
+  // After a save, the sheet is drawn again with the server data, but only if it is still open on that player: a sheet
+  // closed meanwhile stays closed (a late answer must not cover the page again).
+  function reopenDrawer(playerId) {
+    if (state.drawer === playerId) openDrawer(playerId);
   }
   function closeDrawer() {
     state.drawer = null;

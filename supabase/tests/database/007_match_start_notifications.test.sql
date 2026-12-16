@@ -62,7 +62,9 @@ select throws_ok($$select public.save_push_subscription('https://push.example/en
 do $$ begin perform set_config('role', 'postgres', true); end $$;
 select is((select count(*)::int from public.push_subscriptions where endpoint like '%endpoint-of-s'), 1,
   'a supporter cannot remove the subscription of another');
-select is((select count(*)::int from public.match_notifications), 0, 'nothing is queued before the match starts');
+-- Only the matches of this file: the TEST project also holds the queue lines of the end-to-end suite.
+select is((select count(*)::int from public.match_notifications where match_id::text like '77777777-0000-0000-0000-%'), 0,
+  'nothing is queued before the match starts');
 
 do $$ begin perform tests.act_as('eeeeeeee-0000-0000-0000-000000000001'); end $$;
 select public.ingest_events('77777777-0000-0000-0000-00000000000a', 'dev-7', jsonb_build_array(

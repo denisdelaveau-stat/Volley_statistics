@@ -2,14 +2,21 @@
    card. Only transform, opacity, box-shadow, border and background change, so surrounding cards, the score and the
    scroll position never move. Spec: docs/specs/UI-SPECTATOR-TIMELINE.md (effects). */
 
-/* SOUND ON/OFF master switch, top right of the header (out of the header grid, so nothing shifts). */
+/* REPÈRES ON/OFF (What Matters Now) and SOUND ON/OFF switches, top right of the header (out of the header grid, so
+   nothing shifts). */
 .spectator-header {
   position: relative;
 }
-.sound-toggle {
+.header-toggles {
   position: absolute;
   top: 50%;
   right: max(16px, 3vw);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transform: translateY(-50%);
+}
+.sound-toggle {
   min-width: 44px;
   min-height: 36px;
   padding: 6px 12px;
@@ -21,7 +28,7 @@
   font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.06em;
-  transform: translateY(-50%);
+  white-space: nowrap;
   cursor: pointer;
 }
 .sound-toggle.off {
@@ -166,5 +173,45 @@
   .vl-effect {
     animation: none !important;
     transform: none !important;
+  }
+}
+
+/* A phone holds the brand and the two switches on one line: smaller brand and compact switches. */
+@media (max-width: 480px) {
+  .spectator-app .spectator-brand {
+    gap: 7px;
+    font-size: 16px;
+    letter-spacing: 0;
+  }
+  .spectator-app .brand-ball {
+    width: 22px;
+    height: 22px;
+  }
+  .header-toggles {
+    gap: 5px;
+  }
+  /* Room for wider fonts (Linux): the brand keeps at least 4 px before REPÈRES at 390 px. */
+  .header-toggles .sound-toggle {
+    padding: 6px 8px;
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 375px) {
+  .spectator-app .spectator-brand {
+    gap: 5px;
+    font-size: 14.5px;
+  }
+  .spectator-app .brand-ball {
+    width: 18px;
+    height: 18px;
+  }
+  .header-toggles {
+    gap: 4px;
+  }
+  .header-toggles .sound-toggle {
+    padding: 6px 7px;
+    font-size: 10.5px;
+    letter-spacing: 0;
   }
 }
