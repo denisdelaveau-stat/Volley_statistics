@@ -355,9 +355,11 @@
       return;
     }
     var e = r.event || {},
-      label = e.side === 'AWAY' ? '' : e.label || '',
+      // The action is named only for a point scored by a HOME player (the opponent's actions are not recorded).
+      byPlayer = e.side === 'HOME' && e.outcome === 'point' && e.player,
+      label = byPlayer ? e.label || '' : '',
       who = r.winner === 'HOME' ? m.homeName : m.awayName,
-      num = e.player && e.player.number != null && e.side !== 'AWAY' ? ' · n°' + e.player.number : '';
+      num = byPlayer && e.player.number != null ? ' · n°' + e.player.number : '';
     last.innerHTML =
       '<span class="video-last-title">' +
       esc(t('spectator.video.lastPoint')) +

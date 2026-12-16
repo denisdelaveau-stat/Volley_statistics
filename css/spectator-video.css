@@ -30,7 +30,23 @@ body.video-on .spectator-nav {
 .video-score:empty {
   display: none;
 }
+.video-score {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.video-score b {
+  min-width: 0;
+  max-width: 34%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.video-score small {
+  flex-basis: 100%;
+  text-align: center;
+}
 .video-score strong {
+  white-space: nowrap;
   font-size: 24px;
   font-weight: 900;
   letter-spacing: 0.03em;
