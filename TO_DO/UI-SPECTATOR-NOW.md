@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-NOW` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 1.2 (phases 1 and 2 built 2026-12-15, variant D of the mock-ups) |
+| Version | 1.3 (phases 1 and 2 built 2026-12-15, variant D of the mock-ups; first tuning 2026-12-16) |
 | Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-12-15 |
 | Source of truth | First slice: `js/spectator-wmn.js` (engine: detectors, relevance, policy; pure), `js/spectator-wmn-view.js` (card), `spectator-live-config.js` (`VolleySpectatorConfig.insights`), `#wmnCard` in `spectator.html`, `spectator.css`. Official wording in `UI-SPECTATOR-16` (docs/specs). |
@@ -16,7 +16,7 @@
 > `-37` to `-40` (fields used by the page: id, type, class, priority, relevance, team, set, evidence, source rally, target
 > view; no time fields, the policy keeps the times), `-41`, `-42`, `-43` to `-45` (SCORES, TIMELINE, GRAPH, FOLLOW for a player), `-46`,
 > `-47`, `-49`, `-50`, `-51`, `-52`, `-60` to `-62`, `-65` to `-70`, `-82`, `-84` to `-95`. Not built: `-48`, `-53` to `-59` (video and Companion View, phase 3), `-63` (the `CORRECTION` events of the live stream:
-> the archive corrections are applied), `-64` (stale feed), `-74`, `-75` (frequency: D1 keeps the profile « Équilibrée » fixed), `-78` to `-81` (telemetry, D4), `-83` (the service run of WMN is computed in the
+> the archive corrections are applied), `-64` (stale feed), `-74` (frequency: D1 keeps the profile « Équilibrée » fixed), `-75` (no profiles; the defaults are tuned with `tools/wmn_replay.py`), `-78` to `-81` (telemetry, D4), `-83` (the service run of WMN is computed in the
 > engine; the shared module with the Coach is still to do).
 >
 > Decisions taken with the build: D1, the switch « REPÈRES ON / OFF » beside « SON ON » (variant A, `-72`, `-73`, `-76`, `-77`; key `spectatorInsightsEnabled` = `volleySpectator.insights.enabled`), no frequency control; D2, the card is a region of the shell on every tab, below the set bar; D5, live set
@@ -38,6 +38,15 @@
 > metric yet. A replay of the reference match gives 8 to 12 insights per set of about 40 rallies, set points
 > included: to tune in phase 4 (`-74`, `-75`). The Spectator model now carries, per rally, the setter rotation of HOME
 > and its recorded actions, and the rallies of the sets before (`history`).
+
+> **Phase 4, first tuning (2026-12-16).** Replayed on the test reference and on the demonstration match « Atlantique
+> V3 » (`tools/wmn_replay.py`, 30 s per rally, the matches carry no time): from 8 to 12 cards per set to 4 to 7 (about 5),
+> set point included. Changes: a run of set points of one team is one instance whose score follows (`-31`); nothing once
+> the set is won on the score (`-15`); the cooldown is per type and team, 6 minutes (`-30`); momentum shift, service
+> run, comeback and lead change are one story per team: after one of them, another one about the same team waits for
+> the cooldown unless it is of a higher class (`-30`); no momentum shift and no service run for a team that already led
+> by more than 4 points when its run began (`-09`, `-10`). The threshold stays 70 (75 changes almost nothing). To
+> confirm on recorded matches with real times; the frequency profiles (`-74`) are not built (D1).
 
 ## 1. Purpose
 
@@ -161,13 +170,13 @@ are configuration defaults (`UI-SPECTATOR-NOW-27`).
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-SPECTATOR-NOW-08` | Insights about a team (momentum shift, serving run, comeback, lead change, critical score) concern HOME or AWAY; insights about a player, a rotation or a performance metric (`-11`, `-12`, `-17`) concern HOME only, because only HOME players, rotations and receptions are recorded (the opponent is the « A » marker, `playerId` null). | SYS-JSON-11, UI-SPECTATOR-RANKING-03, UI-SPECTATOR-TIMELINE-09 |
-| `UI-SPECTATOR-NOW-09` | Momentum Shift: a candidate is raised when the leader of the momentum window changes to a team (window size, minimum points and advantage threshold read from `VolleySpectatorConfig.momentum`, DOM-STATS-18); its evidence is the points won by each team in the window, the current streak, the lead regained and the point differential over the window. Example: « HOME a gagné 6 des 8 derniers points. » | Draft §6.1; UI-SPECTATOR-SCORE-04, -05, -07 |
-| `UI-SPECTATOR-NOW-10` | Serving Run: a candidate is raised when one team wins at least a minimum number of consecutive rallies while serving (consecutive break points, DOM-STATS-15; default minimum 4); when the same HOME server served them, the evidence names him (« 4 points d'affilée au service de #7 Lopez »); for AWAY the insight is about the team, never a player. | Draft §6.2; UI-COACH-INSIGHTS-05 (same run definition and wording) |
+| `UI-SPECTATOR-NOW-09` | Momentum Shift: a candidate is raised when the leader of the momentum window changes to a team (window size, minimum points and advantage threshold read from `VolleySpectatorConfig.momentum`, DOM-STATS-18); its evidence is the points won by each team in the window, the current streak, the lead regained and the point differential over the window. Example: « HOME a gagné 6 des 8 derniers points. » Not raised for a team that already led by more than `maxLeadAtStart` (4) points when its run began: it only widens a lead the scoreboard shows. | Draft §6.1; UI-SPECTATOR-SCORE-04, -05, -07 |
+| `UI-SPECTATOR-NOW-10` | Serving Run: a candidate is raised when one team wins at least a minimum number of consecutive rallies while serving (consecutive break points, DOM-STATS-15; default minimum 4); when the same HOME server served them, the evidence names him (« 4 points d'affilée au service de #7 Lopez »); for AWAY the insight is about the team, never a player. Not raised either for a team that led by more than 4 points before the run. | Draft §6.2; UI-COACH-INSIGHTS-05 (same run definition and wording) |
 | `UI-SPECTATOR-NOW-11` | Rotation to Watch: a candidate is raised when the rotation Pn of HOME that enters play (setter rotation at the start of the next rally, SYS-JSON-10) has a point differential in this match materially different from the team baseline; it requires a minimum sample, default 6 completed rallies in that rotation, configurable. Example: « HOME entre en P4 : +5 de différentiel de points aujourd'hui. » Rotations are named P1 to P6. | Draft §6.3; UI-COACH-ROTATIONS, UI-COACH-INSIGHTS-07, -11 |
 | `UI-SPECTATOR-NOW-12` | Player Hot Stretch: a candidate is raised when a HOME player has a clearly supported short-term contribution on his last recorded actions of one kind (for example 3 points on his last 3 recorded attacks, evaluation `POINT`), neutral and error actions breaking the streak; only positive contributions are detected in V1. | Draft §6.4; DOM-STATS-19, DOM-MATCH-01 |
 | `UI-SPECTATOR-NOW-13` | Comeback: a candidate (type `COMEBACK`) is raised when a team erases a deficit of at least a minimum number of points (example: 5) and ties or takes the lead in the set; evidence: the previous deficit and the score. Example: « HOME a effacé un retard de 5 points et égalisé à 22–22. » | Draft §6.5 |
 | `UI-SPECTATOR-NOW-14` | Lead Change: a candidate (type `LEAD_CHANGE`) is raised when the lead of the set passes from one team to the other; it is shown only if its relevance reaches the threshold (`-26`). | Draft §6.5, §10 |
-| `UI-SPECTATOR-NOW-15` | Critical Score Context: a candidate is raised when a team has a set point or a match point, judged with the set targets, the two-point lead and the sets won (DOM-MATCH-06, -07, -08; `match.rules` of SYS-JSON-06). Examples: « BALLE DE SET : HOME mène 24–23 après 4 des 5 derniers rallyes. », « BALLE DE MATCH : HOME fait face à une balle de match à 23–24. » | Draft §6.6 |
+| `UI-SPECTATOR-NOW-15` | Critical Score Context: a candidate is raised when a team has a set point or a match point, judged with the set targets, the two-point lead and the sets won (DOM-MATCH-06, -07, -08; `match.rules` of SYS-JSON-06). Examples: « BALLE DE SET : HOME mène 24–23 après 4 des 5 derniers rallyes. », « BALLE DE MATCH : HOME fait face à une balle de match à 23–24. » No candidate at all once the set is won on the score (target reached with two points ahead), until the next set. | Draft §6.6 |
 | `UI-SPECTATOR-NOW-16` | A Critical Score Context insight is shown only when it adds context the scoreboard does not give (for example the recent flow); the score state itself stays on the scoreboard (UI-SPECTATOR-SCORE-02). | Draft §6.6 |
 | `UI-SPECTATOR-NOW-17` | Performance Change: a candidate is raised when a HOME metric changes materially between an earlier period of the match and the current set; the metric uses its definition of DOM-STATS / DOM-THRESHOLDS (for example positive reception, DOM-THRESHOLDS-03) and both periods reach the standard sample of DOM-THRESHOLDS-10, otherwise nothing is raised. Example: « La réception positive de HOME est passée de 61 % à 42 % dans ce set. » | Draft §6.7; DOM-THRESHOLDS-10, -11 |
 | `UI-SPECTATOR-NOW-18` | Each detector is enabled or disabled independently through the configuration. | Draft §20 |
@@ -192,8 +201,8 @@ are configuration defaults (`UI-SPECTATOR-NOW-27`).
 |---|---|---|
 | `UI-SPECTATOR-NOW-28` | At most one primary insight is shown at a time (`maximumSimultaneousPrimaryInsights` = 1). | Draft §5 |
 | `UI-SPECTATOR-NOW-29` | A normal insight stays shown at least 12 s and at most 30 s (defaults), then expires at its `expiresAt`. | Draft §5 |
-| `UI-SPECTATOR-NOW-30` | After an insight of a type was presented, no new insight of the same type is shown for the cooldown (default 45 s). | Draft §5 |
-| `UI-SPECTATOR-NOW-31` | A condition that still holds does not create a new instance: the `id` of an insight is stable for its type, subject and trigger, so a duplicate is suppressed. | Draft §5; UI-COACH-INSIGHTS-12 |
+| `UI-SPECTATOR-NOW-30` | After an insight of a type about a team was presented, no new insight of the same type about that team is shown for the cooldown (default 6 min, tuned 2026-12-16; the draft said 45 s for the type); momentum shift, service run, comeback and lead change are one story (family) per team: after one of them, another one about the same team waits for the cooldown unless it is of a higher class. | Draft §5; tuning on replays (`-75`) |
+| `UI-SPECTATOR-NOW-31` | A condition that still holds does not create a new instance: the `id` of an insight is stable for its type, subject and trigger, so a duplicate is suppressed. A run of set or match points of one team is one instance, whose score follows (tuning 2026-12-16). | Draft §5; UI-COACH-INSIGHTS-12 |
 | `UI-SPECTATOR-NOW-32` | Entry and exit thresholds of a detector differ (hysteresis), so a condition oscillating around its threshold does not raise and drop an insight repeatedly. | UI-COACH-INSIGHTS-12 |
 | `UI-SPECTATOR-NOW-33` | The priority classes, from highest, are: 1 critical score context, 2 major comeback / lead change, 3 strong momentum shift, 4 rotation context, 5 player or service streak, 6 performance change. | Draft §9 |
 | `UI-SPECTATOR-NOW-34` | The presentation priority of an insight is `CRITICAL` for class 1, `HIGH` for classes 2 and 3, `NORMAL` for classes 4 to 6 (proposed mapping). | Draft §10 (the draft gives the enumeration but not the mapping) |
@@ -415,7 +424,9 @@ Localisation example: key `spectator.wmn.comebackTied` (draft name `WMN_COMEBACK
 minimumRelevanceScore = 70 / 100
 normalInsightMinLifetime = 12 s
 normalInsightMaxLifetime = 30 s
-sameInsightTypeCooldown = 45 s
+sameInsightTypeCooldown = 6 min, per type and team (45 s before the tuning of 2026-12-16)
+runStoryFamily = momentum shift, service run, comeback, lead change (one cooldown per team, a higher class passes)
+maxLeadAtStart = 4 points (momentum shift and service run of a team already further ahead are not raised)
 maximumSimultaneousPrimaryInsights = 1
 replacementMargin = 15 points
 ```
@@ -532,7 +543,7 @@ and fixtures for replays.
 | `UI-SPECTATOR-NOW-18` | Planned `tests/unit/spectator-insights.test.js`: a disabled detector raises nothing. |
 | `UI-SPECTATOR-NOW-20`, `-21`, `-22` | Planned `tests/unit/spectator-insights.test.js`: replaying the same events gives the same candidates; presentation-only events run no detector. |
 | `UI-SPECTATOR-NOW-23` to `-25` | Planned `tests/unit/spectator-insights.test.js`: formula and weights from the configuration, relevance bounded 0..100, persistence gate. |
-| `UI-SPECTATOR-NOW-27`, `-75` | Planned `tests/unit/spectator-insights.test.js`: every parameter read from `VolleySpectatorConfig.insights`; manual review: no threshold literal in the detectors or the page. |
+| `UI-SPECTATOR-NOW-27`, `-75` | Built: `tools/wmn_replay.py` (replay of the recorded matches, counts per set and type; manual). Planned `tests/unit/spectator-insights.test.js`: every parameter read from `VolleySpectatorConfig.insights`; manual review: no threshold literal in the detectors or the page. |
 | `UI-SPECTATOR-NOW-28` to `-36` | Built: `tests/unit/spectator-wmn.test.js` (policy tests). Planned `tests/unit/spectator-insights.test.js`: one primary insight, lifetimes, cooldown, duplicate suppression, hysteresis, priority classes and mapping, replacement margin, `CRITICAL` persistence. |
 | `UI-SPECTATOR-NOW-37` to `-40` | Planned `tests/unit/spectator-insights.test.js`: fields, enumerations, structured evidence, source ids resolve to events of the document. |
 | `UI-SPECTATOR-NOW-42`, `-47` | Planned `tests/spectator/test_insights.py`: the card shows type, message, « Voir le contexte › », « Pourquoi ? » with the evidence, and the dismiss button. |
@@ -604,6 +615,7 @@ do not have; where it does not contradict them, it aligns on them).
 | 1.0 | 2026-12-04 | First version on the spec template, from `VolleyLive What Matters Now – Spectator View.md` (proposal for implementation, replaced). Draft §1–§24 become sections 1 to 9 and requirements `-01` to `-95`; the English examples use HOME / AWAY and Pn (UI-SPECTATOR-08, README glossary); French wording added as proposed; aligned on UI-COACH-INSIGHTS, UI-SPECTATOR-SCORE, DOM-STATS, DOM-THRESHOLDS, SYS-JSON, SYS-DATA, SYS-ARCH, SYS-I18N, SYS-DESIGN and SYS-SEC. |
 | 1.1 | 2026-12-15 | First slice built (phase 1, variant D): four detectors, relevance, policy, card; decisions D2, D5, D8, D9 taken; deviations at the top of this document; traceability rows marked « Built ». |
 | 1.2 | 2026-12-15 | Phase 2 built (rotation, player, reception) and D1 switch; note at the top. |
+| 1.3 | 2026-12-16 | First tuning on replays (note at the top): set point run, set won, cooldown per type and team 6 min, story family, large lead (`-09`, `-10`, `-15`, `-30`, `-31`); `tools/wmn_replay.py`. |
 
 ### Decisions to confirm
 

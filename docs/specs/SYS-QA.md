@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-QA` |
 | Status | Current |
-| Version | 1.10 |
+| Version | 1.11 |
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-13 |
 | Source of truth | `.github/workflows/tests.yml`, `tests/run_gate.sh`, `tests/conftest.py`, `tests/support/`, `tests/unit/`, `package.json`, `eslint.config.js`, `.prettierrc.json`, `tools/ci_annotate_failures.py`, `tools/generate_manifest.py`, `tests/test_sys/` |
@@ -56,7 +56,7 @@ continuous integration runs, and what "done" means for a change.
 | `SYS-QA-11` | Every requirement of every specification is traced to a test or a manual check, every cited test exists, and every specification follows the template; `tests/unit/specs.test.js` checks it. | Traceability |
 | `SYS-QA-12` | A bug fixed gets a test that fails without the fix. | Process |
 | `SYS-QA-13` | **One reference match**: the repository holds one match, `statistics/data/match_record_reference.json` (unified JSON v2.1, interface-validation reference: three sets, six rotations, a squad rotation (four outside hitters, both opposites and both middle blockers with enough actions for a readable momentum, 10 actions of a kind being needed for a trend; the other squad members stay « Insuffisant »), scripted arcs that raise the coach alerts; the opponent appears as the capture records it: an attack that scores or a fault that gives us the point (`OPPONENT_ACTION`, `POINT` or `ERROR`), no other opponent contact), and its generated copy `statistics/data/reference-fixture.js`. The tests read it and nothing else (the demonstration match of the library and TEST mode, `match_demo_v4.json`, is a separate file; one test of the library reads it); the Capture v1 format is derived from it on the fly (`tests/support/capture_v1.py`, `tests/unit/capture-v1.js`, kept identical), never stored as a second file. Small hand-built matches inside a test, made for one case, are scenarios, not references. | Maintainability |
-| `SYS-QA-14` | **Visual baselines run on Linux only** (`tests/support/visual.py`). On Linux (the CI) a screenshot is compared with its PNG of `tests/visual_baselines/`; a failing one is copied to `tests/_visual_actual/` and the CI publishes that folder as the artifact `visual-actual`: when the change is wanted, those files become the new baselines. On another operating system the test is skipped (`COMPARE_VISUAL_BASELINES=1` compares anyway); `UPDATE_VISUAL_BASELINES=1` writes the baselines and is refused outside Linux. A baseline is never produced on Windows or macOS. | Determinism; SYS-QA-06 |
+| `SYS-QA-14` | **Visual baselines run on Linux only** (`tests/support/visual.py`). On Linux (the CI) a screenshot is compared with its PNG of `tests/visual_baselines/`; a failing one is copied to `tests/_visual_actual/` and the CI publishes that folder as the artifact `visual-actual`; a difference does not stop the test: every screenshot of the test is compared and kept, and the test fails at its end with the list, so one CI run gives every baseline to replace: when the change is wanted, those files become the new baselines. On another operating system the test is skipped (`COMPARE_VISUAL_BASELINES=1` compares anyway); `UPDATE_VISUAL_BASELINES=1` writes the baselines and is refused outside Linux. A baseline is never produced on Windows or macOS. | Determinism; SYS-QA-06 |
 | `SYS-QA-15` | **TEST_SYS, the end-to-end suite** (`tests/test_sys/`): the server features (synchronized capture, offline, accounts, share links, club link, supporters, notifications, web administration) are verified against the real Supabase test project, with an iPhone, an iPad and a PC as separate browser contexts that run at the same time. Every run creates its own fictional accounts (`sys-<id>-<name>@example.com`, a new set for every test, a random password kept in memory only) and deletes the matches it made; no password is asked or stored. The only input is the public key (`TEST_SYS_KEY`); the checks that need the database (a fictional platform administrator granted and withdrawn within the test, the notification queue, pgTAP) run only when the person running the suite has set `SUPABASE_DB_URL` in their own terminal, and are skipped otherwise. The launch animation and the layout are checked in Chromium and in WebKit (the engine of Safari). A requirement not built yet is an expected failure (`xfail`, strict) naming its requirement, so the report shows it. Without the key, the suite is skipped and the gate stays green. | Process; SYS-SHARE §9, SYS-SERVER §9 |
 
 ## 5. States, errors and edge cases
@@ -81,6 +81,7 @@ Fixtures: `tests/data/` (Capture v1 reference) and `statistics/data/` (unified v
 | `bash tests/run_gate.sh [pytest options]` | `pytest -q tests` |
 | `powershell -ExecutionPolicy Bypass -File tests/test_sys/run.ps1` | TEST_SYS: asks for the public key, then `pytest tests/test_sys` |
 | `python tools/generate_manifest.py` | Regenerates `SOURCE_MANIFEST_v<VERSION>.txt` |
+| `python tools/wmn_replay.py [--summary] [--config JSON]` | Replays the reference and demonstration matches through What Matters Now and lists the cards per set (tuning, UI-SPECTATOR-NOW-75) |
 
 ## 8. Accessibility and language
 
@@ -119,3 +120,4 @@ spec).
 | 1.8 | 2026-12-13 | TEST_SYS (`SYS-QA-15`): the manual test plan of the server features becomes an automated end-to-end suite against the test project; the CI installs WebKit too. |
 | 1.9 | 2026-12-13 | `SYS-QA-15`: the two expected failures of TEST_SYS (SYS-SHARE-02, -16) are built and their marks removed. |
 | 1.10 | 2026-12-13 | `SYS-QA-15`: TEST_SYS covers SYS-SHARE-13 (send a local match once) and -24 (active club, needs `SUPABASE_DB_URL`). |
+| 1.11 | 2026-12-16 | `SYS-QA-14`: every screenshot of a visual test is compared before it fails; `tools/wmn_replay.py`. |
