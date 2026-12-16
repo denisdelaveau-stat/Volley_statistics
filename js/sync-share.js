@@ -177,7 +177,8 @@
   function videoHtml(c) {
     var m = recordedMatch(c.matchId),
       saved = (m && m.video && m.video.channel) || '',
-      h = '<section class="share-video" aria-labelledby="shareVideoTitle"><h3 class="share-sub" id="shareVideoTitle">' +
+      h =
+        '<section class="share-video" aria-labelledby="shareVideoTitle"><h3 class="share-sub" id="shareVideoTitle">' +
         esc(t('share.video.title')) +
         '</h3>';
     if (!m) return h + '<p class="share-video-note">' + esc(t('share.video.otherDevice')) + '</p></section>';

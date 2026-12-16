@@ -1025,8 +1025,10 @@ window.VolleyI18nMessages.en = {
   'spectator.video.delayPill': '⏱ Score −{s} s',
   'spectator.video.delayLabel': 'The score waits {s} seconds for the video. Set the delay',
   'spectator.video.delayTitle': 'THE SCORE WAITS FOR THE VIDEO',
-  'spectator.video.delayText': 'The Twitch video comes a few seconds late. The score waits here so that it never gives the point away before you see it.',
-  'spectator.video.delayHint': 'Score before the point? Add delay. After it? Remove some. From 0 to {max} s, kept on this device.',
+  'spectator.video.delayText':
+    'The Twitch video comes a few seconds late. The score waits here so that it never gives the point away before you see it.',
+  'spectator.video.delayHint':
+    'Score before the point? Add delay. After it? Remove some. From 0 to {max} s, kept on this device.',
   'spectator.video.delayZero': '0 s (no wait)',
   'spectator.video.lastPoint': 'LAST POINT',
   'spectator.video.setLine': 'SET {set} · SETS {home}–{away}',

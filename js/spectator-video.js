@@ -159,7 +159,9 @@
       esc(t('spectator.video.panels')) +
       '">' +
       PANELS.map(function (p) {
-        return '<button type="button" data-video-panel="' + p + '" aria-pressed="false">' + p.toUpperCase() + '</button>';
+        return (
+          '<button type="button" data-video-panel="' + p + '" aria-pressed="false">' + p.toUpperCase() + '</button>'
+        );
       }).join('') +
       '</div><div class="video-wmn" id="videoWmn"></div></div></div>' +
       '<div class="video-panels" id="videoPanels"></div>' +

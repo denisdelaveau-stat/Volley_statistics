@@ -1027,8 +1027,10 @@ window.VolleyI18nMessages.fr = {
   'spectator.video.delayPill': '⏱ Score −{s} s',
   'spectator.video.delayLabel': 'Le score attend la vidéo {s} secondes. Régler le retard',
   'spectator.video.delayTitle': 'LE SCORE ATTEND LA VIDÉO',
-  'spectator.video.delayText': 'La vidéo Twitch arrive avec quelques secondes de retard. Le score attend ici pour ne pas vous dévoiler le point avant de le voir.',
-  'spectator.video.delayHint': 'Le score arrive avant le point ? Ajoutez du retard. Il arrive après ? Retirez-en. De 0 à {max} s, retenu sur cet appareil.',
+  'spectator.video.delayText':
+    'La vidéo Twitch arrive avec quelques secondes de retard. Le score attend ici pour ne pas vous dévoiler le point avant de le voir.',
+  'spectator.video.delayHint':
+    'Le score arrive avant le point ? Ajoutez du retard. Il arrive après ? Retirez-en. De 0 à {max} s, retenu sur cet appareil.',
   'spectator.video.delayZero': '0 s (sans attente)',
   'spectator.video.lastPoint': 'DERNIER POINT',
   'spectator.video.setLine': 'SET {set} · SETS {home}–{away}',
