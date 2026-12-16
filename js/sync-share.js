@@ -64,6 +64,8 @@
     d.setAttribute('aria-labelledby', 'matchShareTitle');
     document.body.appendChild(d);
     d.addEventListener('click', onClick);
+    d.addEventListener('input', onInput);
+    d.addEventListener('change', onInput);
     return d;
   }
   function html() {
@@ -95,6 +97,7 @@
         '</button></div>';
     }
     h += '<p class="share-msg" role="status" aria-live="polite">' + esc(c.message || '') + '</p>';
+    if (c.kind === 'MATCH') h += videoHtml(c);
     h +=
       '<h3 class="share-sub">' +
       esc(t('share.active', { n: c.links ? c.links.length : 0 })) +
@@ -156,6 +159,93 @@
     });
     return h + '</ul>';
   }
+  // ------------------------------------------------ Twitch video of the match (short version of UI-SPECTATOR-VIDEO)
+  // The channel is stored in the match object (match.video) of the match recorded on this device: it travels to the
+  // spectators with the next MATCH_UPDATED (js/sync-capture.js), so it can be set or changed at any time, even during
+  // the match. Another device cannot change it.
+  function recordedMatch(matchId) {
+    var VC = window.VolleyCapture,
+      m = VC && VC.match;
+    if (m && m.capture && m.capture.serverMatchId === matchId) return m;
+    try {
+      m = JSON.parse(localStorage.getItem(window.VolleyDomain.STORAGE.captureMatch) || 'null');
+    } catch (e) {
+      m = null;
+    }
+    return m && m.capture && m.capture.serverMatchId === matchId ? m : null;
+  }
+  function videoHtml(c) {
+    var m = recordedMatch(c.matchId),
+      saved = (m && m.video && m.video.channel) || '',
+      h = '<section class="share-video" aria-labelledby="shareVideoTitle"><h3 class="share-sub" id="shareVideoTitle">' +
+        esc(t('share.video.title')) +
+        '</h3>';
+    if (!m) return h + '<p class="share-video-note">' + esc(t('share.video.otherDevice')) + '</p></section>';
+    if (c.videoInput == null) c.videoInput = saved;
+    return (
+      h +
+      '<p class="share-video-note">' +
+      esc(t('share.video.intro')) +
+      '</p><label class="share-video-field"><span>' +
+      esc(t('share.video.field')) +
+      '</span><input type="text" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" data-share-video-input placeholder="' +
+      esc(t('share.video.placeholder')) +
+      '" value="' +
+      esc(c.videoInput) +
+      '"></label><label class="share-video-consent"><input type="checkbox" data-share-video-consent' +
+      (c.videoConsent || saved ? ' checked' : '') +
+      '><span>' +
+      esc(t('share.video.consent')) +
+      '</span></label><div class="share-actions"><button type="button" class="mh-primary" data-share-video-save>' +
+      esc(t('share.video.save')) +
+      '</button>' +
+      (saved ? '<button type="button" data-share-video-remove>' + esc(t('share.video.remove')) + '</button>' : '') +
+      '</div><p class="share-video-msg" role="status" aria-live="polite">' +
+      esc(c.videoMessage || '') +
+      '</p></section>'
+    );
+  }
+  function storeVideo(video) {
+    var m = recordedMatch(current.matchId);
+    if (!m) return false;
+    if (video) m.video = video;
+    else delete m.video;
+    // m is the live object of the capture when the capture holds this match, so its next saves keep the video.
+    localStorage.setItem(window.VolleyDomain.STORAGE.captureMatch, JSON.stringify(m));
+    if (window.VolleySyncCapture && window.VolleySyncCapture.reconcileNow) window.VolleySyncCapture.reconcileNow();
+    return true;
+  }
+  function saveVideo() {
+    var V = window.VolleyVideo,
+      channel = V ? V.normalizeChannel(current.videoInput) : '';
+    if (!channel) current.videoMessage = t('share.video.invalid');
+    else if (!current.videoConsent && !(recordedMatch(current.matchId) || {}).video)
+      current.videoMessage = t('share.video.needConsent');
+    else {
+      storeVideo({
+        provider: 'TWITCH',
+        channel: channel,
+        consentConfirmedAt: new Date().toISOString(),
+        consentTextVersion: 1,
+      });
+      current.videoInput = channel;
+      current.videoMessage = t('share.video.saved');
+    }
+    draw();
+  }
+  function removeVideo() {
+    storeVideo(null);
+    current.videoInput = '';
+    current.videoConsent = false;
+    current.videoMessage = t('share.video.removed');
+    draw();
+  }
+  function onInput(e) {
+    if (!current || !e.target) return;
+    if (e.target.hasAttribute('data-share-video-input')) current.videoInput = e.target.value;
+    if (e.target.hasAttribute('data-share-video-consent')) current.videoConsent = e.target.checked;
+  }
+
   function draw() {
     if (current) dialog().innerHTML = html();
   }
@@ -260,6 +350,8 @@
     var el = e.target.closest && e.target.closest('button');
     if (!el || !current || el.disabled) return;
     if (el.hasAttribute('data-share-create')) create();
+    else if (el.hasAttribute('data-share-video-save')) saveVideo();
+    else if (el.hasAttribute('data-share-video-remove')) removeVideo();
     else if (el.hasAttribute('data-team-toggle')) toggleTeam(el.getAttribute('data-team-toggle'));
     else if (el.hasAttribute('data-share-copy')) copy();
     else if (el.hasAttribute('data-share-send'))
@@ -294,6 +386,9 @@
       confirm: null,
       message: '',
       busy: false,
+      videoInput: null,
+      videoConsent: false,
+      videoMessage: '',
     };
     var d = dialog();
     draw();

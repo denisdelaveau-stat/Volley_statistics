@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Spec ID | `UI-SPECTATOR-VIDEO` (proposed; the spec moves to `docs/specs/` when it is implemented) |
+| Spec ID | `UI-SPECTATOR-VIDEO` (full target; a short version is built and specified in `docs/specs/UI-SPECTATOR-VIDEO.md`, 2026-12-16) |
 | Status | Draft |
 | Version | 1.0 |
 | Applies to | Target, after Volley Horizon v1.28.0 |
@@ -12,6 +12,10 @@
 
 Working title: « Optional Twitch Live Video Integration for Spectator View » (draft « Volley Horizon Twitch Optional Video
 Integration specification », target platforms: responsive web on desktop, tablet and mobile).
+
+> **2026-12-16:** the short version is built (`docs/specs/UI-SPECTATOR-VIDEO.md`): channel in the match object (no
+> video API), notice, layout E, delay per device (6 s). This draft keeps the later phases: video API and central
+> calibration, online / offline detection, Companion View, telemetry, provider abstraction.
 
 ## 1. Purpose
 

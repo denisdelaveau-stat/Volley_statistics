@@ -199,3 +199,55 @@ def test_the_supporters_button_is_hidden_when_signed_out(browser):
     page, errors = open_library(browser, signed_in=False, extra=SHARE)
     assert page.locator("#librarySupporters").is_hidden()
     assert errors == []
+
+
+# Twitch video of the match (short version of UI-SPECTATOR-VIDEO): set in the share sheet of the match recorded on this
+# device, stored in the match object (match.video), so that it travels to the spectators with the next MATCH_UPDATED.
+def recorded(page, server_id="srv-1"):
+    page.evaluate(
+        """id => localStorage.setItem('volleyCapture.match.v1', JSON.stringify(
+             { id: 'local-1', name: 'A – B', capture: { mode: 'SYNC', serverMatchId: id } }))""",
+        server_id,
+    )
+
+
+def stored_video(page):
+    return page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.match.v1')).video || null")
+
+
+def open_sheet(page, server_id="srv-1"):
+    page.evaluate("id => VolleyShare.open(id, 'A – B')", server_id)
+    page.wait_for_timeout(300)
+    return page.locator("#matchShareDialog")
+
+
+def test_the_share_sheet_sets_and_removes_the_twitch_channel_of_the_recorded_match(browser):
+    page, errors = open_library(browser, extra=SHARE)
+    recorded(page)
+    sheet = open_sheet(page)
+    assert sheet.locator(".share-video").is_visible()
+    # A wrong channel, then no confirmation: nothing is stored.
+    sheet.locator("[data-share-video-input]").fill("not a channel!")
+    sheet.locator("[data-share-video-save]").click()
+    assert "non valide" in sheet.locator(".share-video-msg").inner_text()
+    sheet.locator("[data-share-video-input]").fill("https://www.twitch.tv/Club_44")
+    sheet.locator("[data-share-video-save]").click()
+    assert "Cochez" in sheet.locator(".share-video-msg").inner_text()
+    assert stored_video(page) is None
+    sheet.locator("[data-share-video-consent]").check()
+    sheet.locator("[data-share-video-save]").click()
+    video = stored_video(page)
+    assert video["provider"] == "TWITCH" and video["channel"] == "club_44" and video["consentTextVersion"] == 1
+    assert sheet.locator("[data-share-video-input]").input_value() == "club_44"
+    sheet.locator("[data-share-video-remove]").click()
+    assert stored_video(page) is None
+    assert errors == []
+
+
+def test_another_device_cannot_set_the_video(browser):
+    page, errors = open_library(browser, extra=SHARE)
+    recorded(page, "srv-other")
+    sheet = open_sheet(page)
+    assert "l’appareil qui enregistre" in sheet.locator(".share-video").inner_text()
+    assert sheet.locator("[data-share-video-input]").count() == 0
+    assert errors == []

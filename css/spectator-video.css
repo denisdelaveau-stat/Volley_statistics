@@ -1,0 +1,401 @@
+/* Spectator View: Twitch video, layout E « vidéo d'abord, données sur demande » (js/spectator-video.js).
+   Phone portrait: score, video, last point, switches, then the open panels. Phone landscape: video and a column on
+   the right. Computer: the video almost full width; with a panel open, video about 65 % and the panels on the right.
+   Nothing of Volley Horizon is ever placed over the Twitch player. */
+body.video-on .spectator-nav {
+  display: none;
+}
+.video-stage[hidden] {
+  display: none;
+}
+.video-stage {
+  position: relative;
+  padding: 0 0 12px;
+}
+.video-main {
+  display: grid;
+  grid-template-areas: 'score' 'frame' 'side';
+  grid-template-columns: minmax(0, 1fr);
+}
+.video-score {
+  grid-area: score;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 12px;
+  font-weight: 800;
+  color: var(--sp-text, var(--text));
+}
+.video-score:empty {
+  display: none;
+}
+.video-score strong {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+.video-score small {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.video-frame {
+  grid-area: frame;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  overflow: hidden;
+}
+.video-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+/* The notice and the error text may need more height than a 16:9 box on a narrow phone. */
+.video-stage:not([data-video-state='LIVE']) .video-frame {
+  aspect-ratio: auto;
+  min-height: 56.25vw;
+}
+.video-notice {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  min-height: inherit;
+  padding: 16px;
+  text-align: center;
+  color: var(--muted);
+  background: #0a0f18;
+  border: 1px dashed #3b2470;
+}
+.video-notice strong {
+  display: block;
+  color: var(--sp-text, var(--text));
+  font-size: 16px;
+}
+.video-notice p {
+  margin: 6px auto 12px;
+  max-width: 420px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.video-notice-play {
+  display: block;
+  font-size: 30px;
+  color: #c9b3ff;
+}
+.video-primary,
+.video-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  margin: 4px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-weight: 800;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.video-primary {
+  border: 0;
+  background: #9146ff;
+  color: #fff;
+}
+.video-secondary {
+  border: 1px solid var(--sp-line, var(--line));
+  background: transparent;
+  color: var(--muted);
+}
+.video-side {
+  grid-area: side;
+  display: grid;
+  gap: 8px;
+  padding: 8px 10px 0;
+}
+.video-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.video-tools:has(.video-delay[hidden]) {
+  justify-content: flex-end;
+}
+.video-toggle {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--sp-line, var(--line));
+  border-radius: 999px;
+  background: transparent;
+  color: var(--vl-accent, var(--cyan));
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.video-toggle[hidden] {
+  display: none;
+}
+.spectator-livebar .video-toggle {
+  margin-left: auto;
+}
+.video-delay {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid #6b5a10;
+  border-radius: 999px;
+  background: #2a2405;
+  color: var(--yellow);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.video-delay[hidden] {
+  display: none;
+}
+.video-last {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--sp-line, #0a4168);
+  border-radius: 12px;
+  background: var(--sp-card, var(--panel));
+  font-size: 13px;
+}
+.video-last:empty {
+  display: none;
+}
+.video-last-title {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+.video-last b.home {
+  color: var(--vl-accent, var(--cyan));
+}
+.video-last b.away {
+  color: #ff6b81;
+}
+.video-last-action {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.video-last strong {
+  margin-left: auto;
+  font-weight: 900;
+}
+.video-switches {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.video-switches button {
+  min-height: 44px;
+  border: 1px solid var(--sp-line, var(--line));
+  border-radius: 10px;
+  background: transparent;
+  color: var(--vl-accent, var(--cyan));
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.video-switches button[aria-pressed='true'] {
+  background: var(--vl-accent, var(--cyan));
+  color: #02182f;
+}
+.video-wmn:empty {
+  display: none;
+}
+.video-wmn .spectator-wmn {
+  margin: 0;
+}
+.video-panels {
+  display: none;
+}
+.video-stage.panels-open .video-panels {
+  display: block;
+  padding-top: 8px;
+}
+/* MOMENTUM is the momentum card alone: the score is already above the video. */
+body.video-on .live-score-card {
+  display: none;
+}
+body.video-on .live-card-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The delay sheet: under the pill, never over the player. */
+.video-delay-sheet {
+  margin: 10px;
+  padding: 16px;
+  border: 1px solid var(--sp-line, var(--line));
+  border-radius: 16px;
+  background: var(--sp-card, var(--panel));
+  font-size: 14px;
+  line-height: 1.45;
+}
+.video-delay-sheet[hidden] {
+  display: none;
+}
+.video-delay-sheet h2 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--vl-accent, var(--cyan));
+}
+.video-delay-sheet p {
+  margin: 0;
+}
+.video-delay-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+.video-stepper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+}
+.video-stepper button {
+  min-width: 56px;
+  min-height: 44px;
+  border: 1px solid var(--sp-line, var(--line));
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sp-text, var(--text));
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.video-stepper strong {
+  min-width: 70px;
+  text-align: center;
+  font-size: 28px;
+}
+.video-sheet-actions .video-primary {
+  background: var(--vl-accent, var(--cyan));
+  color: #02182f;
+}
+
+/* Phone and tablet in portrait: the video from one edge of the screen to the other, whatever the page padding. */
+@media (max-width: 1023px) and (orientation: portrait) {
+  .video-stage {
+    margin-left: calc(50% - 50vw);
+    margin-right: calc(50% - 50vw);
+  }
+  .video-stage.panels-open .video-panels {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
+/* Phone in landscape: the video on the left, the score, last point and switches in a column on the right. */
+@media (orientation: landscape) and (max-height: 500px) {
+  body.video-on .spectator-header {
+    display: none;
+  }
+  body.video-on .spectator-app {
+    padding-left: max(8px, env(safe-area-inset-left));
+    padding-right: max(8px, env(safe-area-inset-right));
+  }
+  .video-stage {
+    padding-top: 6px;
+  }
+  .video-main {
+    grid-template-areas: 'frame score' 'frame side';
+    grid-template-columns: minmax(0, 1fr) 190px;
+    grid-template-rows: auto 1fr;
+    column-gap: 8px;
+    align-items: start;
+  }
+  .video-frame {
+    align-self: center;
+    max-height: calc(100dvh - 14px);
+  }
+  .video-stage:not([data-video-state='LIVE']) .video-frame {
+    min-height: calc(100dvh - 14px);
+  }
+  .video-score {
+    flex-wrap: wrap;
+    padding: 4px 0;
+  }
+  .video-side {
+    padding: 0;
+  }
+  .video-tools {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .video-last {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .video-switches {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Computer and tablet in landscape: the video almost full width; a panel open puts it at about 65 %. */
+@media (min-width: 1024px) and (min-height: 501px) {
+  .video-stage {
+    padding: 12px 16px;
+  }
+  .video-main {
+    width: min(100%, calc((100vh - 250px) * 16 / 9));
+    margin: 0 auto;
+  }
+  .video-side {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 10px 0 0;
+  }
+  .video-switches {
+    grid-template-columns: repeat(3, 130px);
+  }
+  .video-wmn {
+    grid-column: 1 / -1;
+  }
+  .video-stage.panels-open {
+    display: grid;
+    grid-template-columns: minmax(0, 65fr) minmax(320px, 35fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .video-stage.panels-open .video-main {
+    width: 100%;
+  }
+  .video-stage.panels-open .video-side {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .video-stage.panels-open .video-tools {
+    grid-column: 1 / -1;
+  }
+  .video-stage.panels-open .video-panels {
+    max-height: calc(100vh - 110px);
+    overflow: auto;
+    padding-top: 0;
+  }
+  .video-stage:not([data-video-state='LIVE']) .video-frame {
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+  }
+}
+
+/* iPad and computer in landscape: the header already shows the score (UI-SPECTATOR-FOLLOW-83). */
+@media (min-width: 1100px) and (orientation: landscape) {
+  .video-score {
+    display: none;
+  }
+}
