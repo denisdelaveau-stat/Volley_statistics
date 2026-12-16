@@ -314,6 +314,15 @@
   flex: 1;
   min-height: 44px;
 }
+/* The « Me notifier » switch keeps its switch size: the buttons of an action row are stretched, not the switch. */
+#supporterDialog .share-actions .share-switch {
+  flex: none;
+  min-height: 0;
+}
+#supporterDialog .sup-push {
+  align-items: center;
+  justify-content: space-between;
+}
 #supporterDialog .share-danger {
   border: 1px solid #ff6b7d;
   border-radius: 8px;
