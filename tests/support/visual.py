@@ -32,8 +32,28 @@ def visual_baselines_or_skip():
         pytest.skip("Visual baselines are compared on Linux, the CI reference (SYS-QA-06); COMPARE_VISUAL_BASELINES=1 compares here anyway.")
 
 
+FAILURES: list[str] = []  # differences of the running test, reported at its end (tests/conftest.py)
+
+
 def check_baseline(actual, baseline, limit, label, size=None):
-    """Compare a screenshot with its baseline: the largest channel mean of the difference must stay under `limit`."""
+    """Compare a screenshot with its baseline: the largest channel mean of the difference must stay under `limit`.
+
+    A difference does not stop the test: every screenshot of the test is compared and kept for the CI artifact, so one
+    CI run gives every baseline to replace; the test fails at its end with the list of the differences."""
+    try:
+        _compare(actual, baseline, limit, label, size)
+    except AssertionError as error:
+        FAILURES.append(f"{Path(baseline).name}: {error}")
+
+
+def take_failures():
+    """The differences recorded since the last call, emptied."""
+    found = FAILURES[:]
+    FAILURES.clear()
+    return found
+
+
+def _compare(actual, baseline, limit, label, size):
     actual, baseline = Path(actual), Path(baseline)
     if UPDATING:
         shutil.copyfile(actual, baseline)
