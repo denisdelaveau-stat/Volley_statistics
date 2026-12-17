@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SERVER` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.9 |
+| Version | 0.10 |
 | Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-12-17 |
 | Source of truth | None yet. Hosting: Supabase project `volleylive-dev` (EU, PostgreSQL 17), see §6.2. |
@@ -354,3 +354,4 @@ the user as is.
 | 0.4 | 2026-12-12 | Slice A3c: migration `005` (publication filter): `strip_private` and `public_events` (internal), `shared_match`, `shared_club_live` and `shared_club_match` replaced; a public reader receives `server_sequence`, `event_type`, `event_id`, `occurred_at` and a payload without notes, comments, correction reasons or diagnostics; the club list carries the last score; `shared_club_match` also opens a match ended less than 30 minutes ago. |
 | 0.8 | 2026-12-17 | Migration `009` (match video): columns `matches.video`, `video_set_at`, `video_set_by`; functions `can_set_match_video` and `video_of` (internal), `match_video_rights` and `set_match_video` (signed-in accounts: club staff or trusted spectator, SYS-SHARE-43); `shared_match`, `shared_club_match` and `supporter_match` replaced to add `video` once the server has one. |
 | 0.9 | 2026-12-17 | Migration `010` (privacy): `first_name` and `public_names` (internal) cut a player name to its first word in `public_events` (rosters, `players`, `PLAYER_REGISTERED`), so every public view gets the first name and the number only; `account_deletion_preview` and `delete_my_account` (signed-in accounts, SYS-SHARE-14); author columns (`clubs.created_by`, `matches.owner_id`, `share_links.created_by`, `club_invitations.created_by`, `used_by`) nullable with `on delete set null`. pgTAP 010 (22 checks) green on the test project. |
+| 0.10 | 2026-12-17 | Migration `011` (be notified from a share link, SYS-SHARE-44): `share_link_match` (internal: the match of a match link, or of a club link for a live match of that club), `share_notify_target` (anyone with the link: the followable team of the match, with `followed` for the signed-in account, else null) and `notify_from_share` (signed-in account: subscribes to the club and follows the team; `NOT_FOLLOWABLE` otherwise). Auth: sign-in by a link by e-mail (PKCE), the redirect URLs of the app allowed in the dashboard. |

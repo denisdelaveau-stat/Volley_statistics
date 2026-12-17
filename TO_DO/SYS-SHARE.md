@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SHARE` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.18 |
+| Version | 0.19 |
 | Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-12-17 |
 | Source of truth | None yet. The application as built keeps every match on the device (SYS-DATA). |
@@ -88,6 +88,7 @@ matches can be pushed to an account later. Base features work without an account
 | `SYS-SHARE-41` | **Followable teams** (built, slice D1, 2026-12-12; verified on the test server by TEST_SYS, 2026-12-13). Teams are created from the team name of each synchronized match (a typo makes a second team; accepted for D1). The club `ADMIN` decides, per team, whether it appears in the list offered to subscribers, and which of its matches are public; the default is not followable. A supporter never sees a team that is not followable, nor a club they are not subscribed to. What a supporter sees goes through the publication filter (no private notes, no correction reasons, A3c) and respects the rule for minors (`-26`). The choice of teams is a private list of the supporter: the club sees at most a count per team, never who follows. | Product owner, 2026-12-12 |
 | `SYS-SHARE-42` | **Start-of-match notification** (built, slice D2, 2026-12-12; the queue and its recipients verified by TEST_SYS when the database is reachable; the delivery by the push service checked by hand). Decided: the sender is an Edge Function woken by a database webhook on a queue table filled once per match (when `MATCH_STARTED` has been received less than 15 minutes ago and the match has a team); the switch « Me notifier » is in « Mes équipes », per device. A supporter who ticked a team (`-40`) and has allowed notifications receives one notification when a match of that team starts (`MATCH_STARTED`), once per match, with the team names only. Opt-in per device, and a supporter can turn it off per team (unticking the team also stops it). Delivery is best effort: on iPhone it needs the application installed on the home screen (iOS 16.4 or later) and a permission asked after a tap; no notification is a promise. The private key of the sender stays on the server side and never in the repository. | Product owner, 2026-12-12 |
 | `SYS-SHARE-43` | **Trusted spectator and the match video** (built 2026-12-17, migration 009, UI-SPECTATOR-VIDEO-18 to -23; pgTAP 009 green on the test server). A supporter who is signed in, subscribed to the club (`-40`) and follows the team of the match (`-41`) is a trusted spectator: besides the club staff, they may set, change or remove the Twitch channel of that match, and nothing else. The channel is kept on the server; the last change wins; the server keeps who and when, shown only to those who may change it, never to a link holder. A link holder (`-08`, `-09`) still only reads. To be restricted later if abused (product owner: « on verra plus tard si on restreint »). | Product owner, 2026-12-17 |
+| `SYS-SHARE-44` | **Be notified from a share link** (spectator onboarding S1 + S2, built 2026-12-17, migration 011, UI-SPECTATOR-17). A spectator who opened a match link, or a live match of a club link, may ask to be told when the team of that match plays (« 🔔 ÊTRE PRÉVENU »), only if the club made the team followable (`-41`). Signed in, the account is then subscribed to the club (`-40`) and follows the team, as with a subscription link; the club still sees a count, never who. A visitor without an account signs in from the Spectator View: by a link sent by e-mail (no password; a new address creates the account, with the « 15 ans ou plus » box, `-26`) or with a password. The request waits on the device and is applied by itself once signed in, also when the e-mail link brings the visitor back (same browser only). The link by e-mail is also offered in Settings (UI-HOME-26). Watching never needs an account. | External spec FS-SPEC-ONBOARD-001 v0.2 (§6.2, §6.3, §6.6.3), product owner 2026-12-17 |
 | `SYS-SHARE-27` | Before the first real club: backups of the database are in place and a storage quota per club is defined. | Multi-club decision |
 
 ### 4.4 Behaviour shown to the user
@@ -235,6 +236,7 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | `SYS-SHARE-40`, `-41` | `tests/test_sys/test_supporters.py` (subscription, ticked teams, count without names, live matches, leaving, revoked link), `test_club_link_and_rest.py::test_10_4_to_10_7_…`; pgTAP 006 |
 | `SYS-SHARE-42` | `tests/test_sys/test_notifications.py::test_12_one_notification_only_for_the_followed_team_and_the_switch_on` (base), `::test_12_10_…`; `tests/unit/sw-push.test.js`; pgTAP 007; delivery by the push service: by hand |
 | `SYS-SHARE-43` | pgTAP 009 (21 checks); `tests/spectator/test_video_share.py`; `tests/unit/sync-share-view.test.js` |
+| `SYS-SHARE-44` | pgTAP 011 (16 checks); `tests/spectator/test_notify.py` (10); `tests/test_sys/test_notify_from_share.py` (real server); `tests/unit/sync-account.test.js` « a link by e-mail », « PKCE »; the e-mail itself: SYS-MANUAL-TESTS 4.1 to 4.3 |
 
 ## 10. History
 
@@ -258,6 +260,7 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | 0.12 | 2026-12-12 | Supporters built (slice D1, migration `006`): subscription link, followable teams, « Mes équipes », live matches of the ticked teams, Spectator View by account (`-40`, `-41`). The notification (`-42`) stays proposed (D2). |
 | 0.17 | 2026-12-17 | `-43` trusted spectator: may set the Twitch channel of a match of a followed team (migration 009). |
 | 0.18 | 2026-12-17 | Privacy (migration 010): `-14` delete a match from the server, delete my account (club matches kept, `LAST_ADMIN`); `-26` rule for minors (15 or older for an account, first name and number in public views), privacy review and page. |
+| 0.19 | 2026-12-17 | `-44` be notified from a share link, sign-in by a link by e-mail (spectator onboarding S1 + S2, migration 011). |
 
 ### Open questions
 

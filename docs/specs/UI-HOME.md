@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.17 |
+| Version | 1.18 |
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-17 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
@@ -66,6 +66,7 @@ it, the navigation between screens, and Settings.
 | `UI-HOME-23` | **Age and privacy at sign-up** (SYS-SHARE-26, mock-up 1A). Signed out, the account card shows under the password the box « J’ai 15 ans ou plus et j’ai lu la politique de confidentialité », the last words a link to `privacy.html`. « CRÉER UN COMPTE » stays greyed until the box is ticked; « SE CONNECTER » does not need it. The box keeps its state when the card redraws (a message, a refusal). Signed in, the card links the privacy page under its buttons. | SYS-SHARE-26 |
 | `UI-HOME-24` | **Delete my account** (SYS-SHARE-14, mock-up 2A). Signed in, the account card shows « SUPPRIMER MON COMPTE » (red outline) under « SE DÉCONNECTER », after a separator. It opens a bottom sheet that reads the server first (`account_deletion_preview`): it lists what is erased (the account, the personal space and its n matches, the subscriptions and followed teams), what the club keeps (the n matches recorded for a club, handed to another admin; the line is left out at 0) and that the matches stay on this device. The final button « SUPPRIMER DÉFINITIVEMENT » (red) is enabled only once the word SUPPRIMER (English: DELETE) is typed, in any case; « Annuler » or a tap outside closes the sheet and changes nothing. On success the device is signed out, the account lists of the device are forgotten, the matches of the device stay and the card says « Compte supprimé. Les matchs de cet appareil sont toujours là. ». If the account is the last admin of a club that has other members (`LAST_ADMIN`), the sheet says « SUPPRESSION IMPOSSIBLE POUR L’INSTANT », names the club, asks to name another admin first and offers « GÉRER LE CLUB » (`admin.html`), without a delete button. A server failure is shown in the sheet. The sheet fits the iPhone 13. | SYS-SHARE-14 |
 | `UI-HOME-25` | **Privacy page** (SYS-SHARE-26, mock-up 4). The home shows a small « Confidentialité » link just above the build label. `privacy.html` is a standalone page, French or English after the language of the application (FR / EN buttons switch it): who is responsible and the contact, without an account, with an account (Supabase, Frankfurt; GitHub Pages), what spectators see (first name and number, Twitch after consent), notifications, age (15 or older), retention and deletion, rights (CNIL). The publisher name and the contact stay « [À COMPLÉTER] » until the product owner gives them. It fits the iPhone 13 without sideways scroll and is kept by the service worker. | SYS-SHARE-26 |
+| `UI-HOME-26` | **Sign-in by a link by e-mail** (spectator onboarding S2, SYS-SHARE-44, mock-up 5). Signed out, the account card shows in this order: the e-mail, the « 15 ans ou plus » box (`-23`), « RECEVOIR UN LIEN PAR E-MAIL » (full width, the main button, enabled once the box is ticked), the password, then « SE CONNECTER » and « CRÉER UN COMPTE ». The link button needs an e-mail address (« Saisis ton adresse e-mail. ») and sends a link that opens this page on this device, signed in; a new address creates the account. The card says « Lien envoyé à {e-mail}. Ouvre-le sur cet appareil pour te connecter. », or the reason of a refusal (for instance the e-mail limit of the server). Back from the link, the code leaves the address. The password stays for those who have one. | SYS-SHARE-44 |
 
 ## 5. States, errors and edge cases
 
@@ -114,6 +115,7 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | `UI-HOME-23` | `tests/home/test_privacy.py::test_sign_up_needs_the_15_or_older_box_and_sign_in_does_not`; `tests/home/test_account.py::test_sign_up_with_confirmation_tells_the_user_to_confirm_the_e_mail` |
 | `UI-HOME-24` | `tests/home/test_privacy.py::test_delete_my_account_shows_the_preview_and_needs_the_word`, `::test_cancel_keeps_the_account`, `::test_the_last_admin_of_a_club_is_sent_to_the_club_page`, `::test_delete_sheet_fits_the_iphone_13`; `tests/unit/sync-account.test.js` « account deletion »; pgTAP 010 |
 | `UI-HOME-25` | `tests/home/test_privacy.py::test_home_links_the_privacy_page_in_both_languages` |
+| `UI-HOME-26` | `tests/home/test_account.py::test_a_link_by_e_mail_needs_the_box_and_an_address_then_says_where_it_went`; `tests/unit/sync-account.test.js` « a link by e-mail », « back from the e-mail link », « PKCE » |
 | `UI-HOME-16` | `tests/coach/test_player_sheet.py::test_the_sheet_lists_the_indicators_of_the_position_in_one_list` (no card in Réglages, no tier on the sheet) |
 
 ## 10. History
@@ -138,3 +140,4 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.15 | 2026-12-13 | The launch animation is checked in Chromium and WebKit by TEST_SYS (`-21`): dark start without white, dawn, slogan, no pink line, tap, reduced motion, iPad orientations. |
 | 1.16 | 2026-12-13 | « Club actif » in the account card (`-22`, SYS-SHARE-24). |
 | 1.17 | 2026-12-17 | Privacy: the « 15 ans ou plus » box at sign-up (`-23`), « SUPPRIMER MON COMPTE » (`-24`), the « Confidentialité » link and `privacy.html` (`-25`). |
+| 1.18 | 2026-12-17 | « RECEVOIR UN LIEN PAR E-MAIL » first in the account card (`-26`). |

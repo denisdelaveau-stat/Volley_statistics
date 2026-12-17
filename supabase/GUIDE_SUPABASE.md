@@ -565,6 +565,24 @@ admin d'un club qui a d'autres membres est refusé (`LAST_ADMIN`).
    `010_privacy.test.sql`), ou le job CI « TEST_SYS database ».
 3. Rien à régler dans le tableau de bord. Appliquée et vérifiée sur le projet de test le 2026-12-17.
 
+### 5.9 « Être prévenu » depuis un lien et connexion par lien e-mail (migration `011`)
+
+Un spectateur qui a ouvert un lien de match peut demander à être prévenu des matchs de l'équipe, si le club l'a rendue
+suivable : une fois connecté, il est abonné au club et suit l'équipe. Il peut se connecter sans mot de passe, par un
+lien reçu par e-mail.
+
+1. Appliquer la migration : `npx.cmd supabase db push --remote` (la CLI ne liste que `011_notify_from_share.sql`,
+   répondre `Y`).
+2. Relancer les tests de sécurité : `node supabase/tests/run-remote.mjs` (16 vérifications de plus dans
+   `011_notify_from_share.test.sql`), ou le job CI « TEST_SYS database ».
+3. Tableau de bord › Authentication › URL Configuration › **Redirect URLs** : ajouter l'adresse de l'appli, par exemple
+   `https://<compte>.github.io/<dépôt>/**` (le lien e-mail ramène sur `spectator.html` ou `index.html`). Sans cela, le
+   lien ramène sur la « Site URL » et la demande en attente n'est pas appliquée.
+4. Facultatif : Authentication › Email Templates › **Magic Link** : objet et texte en français, par exemple « Connexion
+   à Volley Horizon » et « Touche le bouton pour te connecter. Ce lien marche une heure et une seule fois. ».
+5. À savoir : le serveur d'e-mails intégré de Supabase limite le nombre d'e-mails par heure. Pour de vrais utilisateurs,
+   brancher un serveur SMTP (Authentication › SMTP Settings), à prévoir pour la production.
+
 ## 6. Les règles de sécurité, expliquées
 
 1. **Aucune écriture directe.** Les rôles `anon` et `authenticated` ne peuvent faire ni `insert`, ni `update`, ni
