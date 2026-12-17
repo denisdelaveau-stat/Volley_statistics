@@ -1,6 +1,6 @@
 /* Volley Live Capture v1.28.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-live-capture-v1.28.0-b481';
+var CACHE = 'volley-live-capture-v1.28.0-b483';
 var ASSETS = [
   './',
   'index.html',
@@ -71,6 +71,9 @@ var ASSETS = [
   'js/sync-library.js',
   'js/sync-capture.js',
   'js/sync-capture-ui.js',
+  'vendor/qrcode/qrcode.js',
+  'js/invite-kit.js',
+  'css/invite-kit.css',
   'js/sync-share.js',
   'js/push-config.js',
   'js/push.js',

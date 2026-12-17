@@ -76,7 +76,7 @@
         '</h2><p class="share-match">' +
         esc(c.title) +
         '</p>';
-    if (c.kind === 'SUBSCRIBE') h += teamsHtml(c);
+    if (c.kind === 'SUBSCRIBE') h += sourcesHtml(c) + teamsHtml(c);
     if (c.created) {
       h +=
         '<div class="share-link" data-share-link>' +
@@ -87,7 +87,10 @@
         esc(t('share.copy')) +
         '</button>' +
         (navigator.share ? '<button type="button" data-share-send>' + esc(t('share.send')) + '</button>' : '') +
-        '</div>';
+        '</div>' +
+        (c.kind === 'SUBSCRIBE' && window.VolleyInviteKit
+          ? '<button type="button" class="mh-primary share-kit" data-share-kit>' + esc(t('kit.open')) + '</button>'
+          : '');
     } else {
       h +=
         '<div class="share-actions"><button type="button" class="mh-primary" data-share-create' +
@@ -136,6 +139,47 @@
       esc(t('common.close')) +
       '</button></div></div>';
     return h;
+  }
+  // The name of the club for the kit, from the clubs of the account kept on the device (none: the kit goes without).
+  function clubName(id) {
+    var A = window.VolleyAccount,
+      club = (A && A.cachedClubs ? A.cachedClubs() : []).filter(function (k) {
+        return k.id === id;
+      })[0];
+    return (club && club.name) || '';
+  }
+  // Where the subscribers come from (slice S3): a number per channel, never who.
+  function sourcesHtml(c) {
+    if (!c.sources) return '';
+    var max = Math.max.apply(
+      null,
+      [1].concat(
+        c.sources.sources.map(function (x) {
+          return x.n;
+        })
+      )
+    );
+    return (
+      '<h3 class="share-sub">' +
+      esc(t('supporters.sources', { n: c.sources.total })) +
+      '</h3><ul class="share-list share-sources" data-source-list>' +
+      c.sources.sources
+        .map(function (x) {
+          return (
+            '<li data-source="' +
+            esc(x.source) +
+            '"><span>' +
+            esc(t('supporters.source.' + x.source)) +
+            '</span><span class="share-source-n"><b>' +
+            esc(String(x.n)) +
+            '</b><i class="share-source-bar" style="width:' +
+            Math.round((x.n / max) * 80) +
+            'px"></i></span></li>'
+          );
+        })
+        .join('') +
+      '</ul>'
+    );
   }
   // The teams of the club with the « followable » switch and the number of followers (never who they are).
   function teamsHtml(c) {
@@ -290,6 +334,13 @@
     return Promise.all([
       links,
       lib()
+        .subscriptionSources(current.matchId)
+        .then(function (r) {
+          if (!current || !r.ok) return; // an older server: no counts, the rest of the sheet works
+          current.sources = { total: r.total, sources: r.sources };
+          draw();
+        }),
+      lib()
         .teamCounts(current.matchId)
         .then(function (r) {
           if (!current) return;
@@ -382,6 +433,8 @@
     else if (el.hasAttribute('data-share-video-remove')) removeVideo();
     else if (el.hasAttribute('data-team-toggle')) toggleTeam(el.getAttribute('data-team-toggle'));
     else if (el.hasAttribute('data-share-copy')) copy();
+    else if (el.hasAttribute('data-share-kit'))
+      window.VolleyInviteKit.open({ url: current.created.url, club: clubName(current.matchId), intro: t('kit.intro') });
     else if (el.hasAttribute('data-share-send'))
       navigator.share({ title: current.title, url: current.created.url }).catch(function () {
         /* cancelled by the user */

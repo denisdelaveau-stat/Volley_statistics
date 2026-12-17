@@ -1,0 +1,223 @@
+/* Invitation kit (onboarding slice S3, js/invite-kit.js) and the counts per channel of the supporters sheet. */
+#inviteKitDialog .share-match {
+  margin: 0 0 10px;
+  color: var(--mh-muted, #a9c4df);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#inviteKitDialog .share-link {
+  padding: 8px 10px;
+  border: 1px solid var(--mh-line, rgba(72, 137, 194, 0.45));
+  border-radius: 8px;
+  background: rgba(2, 18, 33, 0.6);
+  color: #8fe3ff;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+#inviteKitDialog .share-actions {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+#inviteKitDialog .share-actions button,
+#inviteKitDialog .kit-size {
+  flex: 1;
+  min-height: 44px;
+  border: 1.5px solid #36c5f0;
+  border-radius: 10px;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+}
+#inviteKitDialog .share-actions button.mh-primary,
+#inviteKitDialog .kit-size.on {
+  background: #12d6f0;
+  color: #06222d;
+}
+#inviteKitDialog .share-msg {
+  min-height: 1.2em;
+  margin: 4px 0;
+  font-size: 12px;
+}
+.kit-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0 12px;
+}
+.kit-tab {
+  flex: 1;
+  min-height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--mh-muted, #a9c4df);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+}
+.kit-tab.on {
+  background: #f5c518;
+  color: #111;
+}
+.kit-qr-box {
+  width: 200px;
+  margin: 6px auto 4px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #fff;
+}
+.kit-qr-box svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.kit-hint {
+  margin: 6px 0;
+  color: var(--mh-muted, #a9c4df);
+  font-size: 12px;
+  text-align: center;
+}
+.kit-sizes {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 0;
+}
+.kit-preview {
+  display: flex;
+  justify-content: center;
+}
+.kit-insta canvas {
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  border-radius: 8px;
+}
+
+/* The poster: an A-series sheet (1 : 1.414); the preview is small, the printed one fills the page. */
+.kit-poster {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  width: 240px;
+  aspect-ratio: 1 / 1.414;
+  padding: 16px;
+  border-radius: 6px;
+  background: #fff;
+  color: #111;
+  font-family: Arial, Helvetica, sans-serif;
+  text-align: center;
+}
+.kit-poster-club {
+  color: #555;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+.kit-poster-title {
+  margin: 8px 0;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.05;
+}
+.kit-poster .kit-qr {
+  width: 55%;
+  height: auto;
+}
+.kit-poster-scan {
+  margin-top: 6px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.kit-poster-steps {
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+  color: #333;
+  font-size: 9px;
+  line-height: 1.5;
+  text-align: left;
+}
+
+/* The supporters sheet: a number per channel and a bar. */
+#matchShareDialog .share-kit {
+  width: 100%;
+  min-height: 44px;
+  margin: 4px 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: #f5c518;
+  color: #111;
+  font: inherit;
+  font-weight: 800;
+}
+#matchShareDialog .share-source-n {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#matchShareDialog .share-source-n b {
+  color: #f5c518;
+}
+#matchShareDialog .share-source-bar {
+  display: inline-block;
+  min-width: 2px;
+  height: 8px;
+  border-radius: 4px;
+  background: #f5c518;
+}
+
+/* Printing the poster: only the poster, the size of the page (@page set by js/invite-kit.js). */
+#kitPrint {
+  display: none;
+}
+@media print {
+  html.kit-printing body > *:not(#kitPrint) {
+    display: none !important;
+  }
+  html.kit-printing #kitPrint {
+    display: block;
+  }
+  html.kit-printing body {
+    margin: 0;
+    background: #fff;
+  }
+  #kitPrint .kit-poster {
+    width: 100vw;
+    height: 100vh;
+    aspect-ratio: auto;
+    padding: 10vh 8vw 8vh;
+    border-radius: 0;
+  }
+  #kitPrint .kit-poster-club {
+    font-size: 3vh;
+  }
+  #kitPrint .kit-poster-title {
+    margin: 3vh 0;
+    font-size: 8vh;
+  }
+  #kitPrint .kit-poster-scan {
+    margin-top: 2vh;
+    font-size: 2.6vh;
+  }
+  #kitPrint .kit-poster-steps {
+    font-size: 2.2vh;
+  }
+}
+
+/* « 👋 INVITER UN PROCHE » in « Mes équipes » (js/supporter.js). */
+#supporterDialog [data-sup-invite] {
+  flex: 1;
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: #f5c518;
+  color: #111;
+  font: inherit;
+  font-weight: 800;
+}
+#supporterDialog [data-sup-invite]:disabled {
+  opacity: 0.5;
+}
