@@ -553,6 +553,18 @@ club et qui suit l'équipe du match. Un lien de match ou de club ne fait que la 
    `009_match_video.test.sql`), ou le job CI « TEST_SYS database ».
 3. Rien à régler dans le tableau de bord : pas de secret, pas de fonction à déployer.
 
+### 5.8 Prénoms publics et suppression de compte (migration `010`)
+
+Les vues publiques (lien de match, lien de club, supporter) ne montrent plus que le prénom et le numéro d'un joueur :
+le nom de famille reste au club. Un compte peut se supprimer lui-même (Réglages › Compte) : son espace perso et ses
+matchs sont effacés, les matchs qu'il a saisis pour un club restent au club et passent à un autre admin. Le dernier
+admin d'un club qui a d'autres membres est refusé (`LAST_ADMIN`).
+
+1. Appliquer la migration : `npx.cmd supabase db push --remote` (la CLI ne liste que `010_privacy.sql`, répondre `Y`).
+2. Relancer les tests de sécurité : `node supabase/tests/run-remote.mjs` (22 vérifications de plus dans
+   `010_privacy.test.sql`), ou le job CI « TEST_SYS database ».
+3. Rien à régler dans le tableau de bord. Appliquée et vérifiée sur le projet de test le 2026-12-17.
+
 ## 6. Les règles de sécurité, expliquées
 
 1. **Aucune écriture directe.** Les rôles `anon` et `authenticated` ne peuvent faire ni `insert`, ni `update`, ni

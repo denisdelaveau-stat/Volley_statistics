@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Statut | Brouillon à valider par l'éditeur (TO_DO/RELEASE-1.0 §3) |
-| Version | 0.1 |
+| Version | 0.2 |
 | Date | 2026-12-17 |
 | Exigences | SYS-SHARE-26 (relecture avant toute vraie donnée sur un serveur), SYS-SHARE-14 (conservation), SYS-SEC |
 | Décisions du 2026-12-17 | Éditeur particulier ; supporters dès 15 ans ; vues publiques en numéro + prénom ; suppression de compte : les matchs du club restent au club ; conservation sans limite |
@@ -102,21 +102,22 @@ responsabilité et de celle du club (droit à l'image des joueurs, surtout mineu
 
 ## 8. Écarts trouvés et actions
 
-| # | Écart | Action | Qui |
-|---|---|---|---|
-| 1 | SYS-DATA-01 et SYS-SEC-03 disent « rien n'est envoyé sur le réseau » : faux depuis la synchronisation, les notifications et Twitch | Réécrire ces exigences (local par défaut ; serveur seulement avec un compte ; tiers listés) | moi |
-| 2 | Aucune page « Confidentialité » ni mentions légales | Page `privacy.html` (FR/EN) dans l'appli et sur le site, liens depuis l'accueil, la création de compte et le pied du site | moi |
-| 3 | Pas de limite d'âge pour un compte supporter | Case « J'ai 15 ans ou plus » obligatoire à la création d'un compte | moi |
-| 4 | Les vues publiques reçoivent les noms complets des joueurs | Filtre serveur : dans ce que reçoivent les liens et les supporters, le nom devient le prénom (premier mot du nom saisi) ; conseil de saisie « Prénom Nom » | moi |
-| 5 | Impossible de supprimer son compte | Migration 010 + bouton « Supprimer mon compte » avec confirmation | moi |
-| 6 | Pas de bouton pour supprimer un match du serveur | « Supprimer du serveur » pour l'admin du club, avec confirmation | moi |
-| 7 | Texte d'autorisation de filmer sans version notée | Noter la version (déjà `consentTextVersion: 1` côté marqueur) et l'ajouter côté supporter | moi |
-| 8 | Éditeur et contact | Nom publié (ou non) et adresse e-mail dédiée | toi |
-| 9 | Validation de cette relecture | Relire, corriger, valider | toi |
-| 10 | Confirmation d'e-mail désactivée sur le projet de test | L'activer en production | toi |
+| # | Écart | Action | Qui | État |
+|---|---|---|---|---|
+| 1 | SYS-DATA-01 et SYS-SEC-03 disent « rien n'est envoyé sur le réseau » : faux depuis la synchronisation, les notifications et Twitch | Réécrire ces exigences (local par défaut ; serveur seulement avec un compte ; tiers listés) | moi | Fait (SYS-DATA 1.19, SYS-SEC 1.2) |
+| 2 | Aucune page « Confidentialité » ni mentions légales | Page `privacy.html` (FR/EN) dans l'appli et sur le site, liens depuis l'accueil, la création de compte et le pied du site | moi | Appli faite (build 475) ; site à faire (GO WEB) |
+| 3 | Pas de limite d'âge pour un compte supporter | Case « J'ai 15 ans ou plus » obligatoire à la création d'un compte | moi | Fait (build 475, UI-HOME-23) |
+| 4 | Les vues publiques reçoivent les noms complets des joueurs | Filtre serveur : dans ce que reçoivent les liens et les supporters, le nom devient le prénom (premier mot du nom saisi) ; conseil de saisie « Prénom Nom » | moi | Fait (migration 010, pgTAP vert) |
+| 5 | Impossible de supprimer son compte | Migration 010 + bouton « Supprimer mon compte » avec confirmation | moi | Fait (migration 010, build 475, UI-HOME-24) |
+| 6 | Pas de bouton pour supprimer un match du serveur | « Supprimer du serveur » pour l'admin du club, avec confirmation | moi | Fait (build 475, UI-LIBRARY-27) |
+| 7 | Texte d'autorisation de filmer sans version notée | Noter la version (déjà `consentTextVersion: 1` côté marqueur) et l'ajouter côté supporter | moi | À faire |
+| 8 | Éditeur et contact | Nom publié (ou non) et adresse e-mail dédiée | toi | À faire |
+| 9 | Validation de cette relecture | Relire, corriger, valider | toi | À faire |
+| 10 | Confirmation d'e-mail désactivée sur le projet de test | L'activer en production | toi | À faire (production) |
 
 ## 9. Historique
 
 | Version | Date | Changement |
 |---|---|---|
 | 0.1 | 2026-12-17 | Premier brouillon : inventaire, mineurs, droits, écarts. |
+| 0.2 | 2026-12-17 | Colonne « État » : écarts 1 et 3 à 6 corrigés (migration 010, build 475), page de l'appli faite. |

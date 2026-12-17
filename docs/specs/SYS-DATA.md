@@ -4,16 +4,17 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.18 |
+| Version | 1.19 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-15 |
+| Last review | 2026-12-17 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
 | Related specs | SYS-ARCH, SYS-JSON (exported and imported documents), DOM-MATCH, DOM-LINEUP, DOM-SUBS, DOM-LIBERO, UI-* |
 
 ## 1. Purpose
 
 Specifies everything Volley Horizon keeps in the browser: the storage keys, who writes and reads them, and the format of
-the active match (Capture v1). Nothing is sent to a server.
+the active match (Capture v1). Without an account nothing is sent to a server; what an account sends is specified by
+SYS-SHARE and SYS-SERVER.
 
 ## 2. Scope
 
@@ -31,7 +32,7 @@ the active match (Capture v1). Nothing is sent to a server.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `SYS-DATA-01` | All data stays on the device, in the browser storage of the application origin; nothing is sent over the network. | Product decision (privacy, offline) |
+| `SYS-DATA-01` | Without an account, all data stays on the device, in the browser storage of the application origin, and nothing is sent over the network. With an account (SYS-SHARE-29), the synchronized matches, the clubs, teams and players go to the server of the configuration (SYS-SERVER); a share link sends the public view only (SYS-SHARE). The page `privacy.html` tells the user what is sent, where and for how long. | Product decision (privacy, offline); privacy review 2026-12-17 |
 | `SYS-DATA-02` | Every storage key is defined once in `VolleyDomain.STORAGE` (section 6.1); a key never changes meaning: a new format gets a new versioned key. | SYS-ARCH-11 |
 | `SYS-DATA-03` | There is one active match at a time; starting a new match requires saving or discarding the current one (UI-HUB). | Product decision |
 | `SYS-DATA-04` | The active match is stored as three keys: the match object, its events and its chart data; they are written together after every change. | Product rule |
@@ -142,7 +143,7 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 
 | Requirement | Verified by |
 |---|---|
-| `SYS-DATA-01` | Manual review: the application has no network call (`fetch`, `XMLHttpRequest`) other than the service worker cache (SYS-PWA) |
+| `SYS-DATA-01` | Manual review: without a configuration or a session the application makes no network call other than the service worker cache (SYS-PWA); `tests/home/test_account.py::test_without_configuration_the_card_says_matches_stay_local`; `tests/home/test_privacy.py::test_home_links_the_privacy_page_in_both_languages` |
 | `SYS-DATA-02` | `tests/unit/storage.test.js` « returns the stored value »; SYS-ARCH-11 review |
 | `SYS-DATA-03` | `tests/library/test_match_hub_save.py::test_save_failure_keeps_the_current_match`, `::test_successful_save_archives_then_clears_the_current_match` |
 | `SYS-DATA-04`, `-05` | `tests/capture/test_chart_data.py::test_scoring_rallies_are_stored_reloaded_and_exported_without_a_statistics_panel`; `tests/capture/test_history_delete.py::test_only_latest_row_is_deletable_and_double_delete_is_guarded`; `tests/capture/test_runtime_input.py::test_rapid_double_result_tap_creates_one_event` |
@@ -173,3 +174,4 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.16 | 2026-12-14 | `spectatorFollow` gains `scope` (match or set). |
 | 1.17 | 2026-12-15 | `spectatorFollow` gains `alerts` (`on`, `system`, `seen`). |
 | 1.18 | 2026-12-15 | Adds the `spectatorInsightsEnabled` key (`volleySpectator.insights.enabled`, REPÈRES ON/OFF, UI-SPECTATOR-16). |
+| 1.19 | 2026-12-17 | `-01` corrected: nothing leaves the device without an account; with an account or a share link the data goes to the server (SYS-SHARE, SYS-SERVER); the privacy page `privacy.html`. |

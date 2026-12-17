@@ -15,8 +15,9 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 - [ ] **toi** : numéro de version de la sortie : « 1.0 » publique (l'appli affiche aujourd'hui 1.28.0 en interne) ou
       garder la numérotation actuelle et appeler la sortie « 1.0 » seulement en communication.
 - [ ] **toi** : périmètre confirmé « A + D » (individuel + supporters), ou tranche B (clubs avec membres) incluse.
-- [ ] **toi** : règle pour les mineurs (SYS-SHARE-26, O6) : âge minimum d'un compte supporter, données affichées pour un
-      joueur mineur (nom complet, initiale, numéro seul).
+- [x] **toi** : règle pour les mineurs (SYS-SHARE-26, O6) : âge minimum d'un compte supporter, données affichées pour un
+      joueur mineur (nom complet, initiale, numéro seul). Décidé le 2026-12-17 : compte à partir de 15 ans, prénom et
+      numéro dans toutes les vues publiques ; éditeur = particulier ; pas de durée limite.
 - [ ] **toi** : clé publique dans le lien de partage (actuel) ou dans `js/sync-config.js` (A3b, à trancher en A4).
 
 ## 1. Nom et marque
@@ -29,28 +30,34 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 ## 2. Serveur de production (A4)
 
 - [ ] **toi** : projet Supabase de production sur un forfait payant (sauvegardes quotidiennes).
-- [ ] **moi** : migrations 001 à 009 appliquées en production ; tests pgTAP verts en production.
+- [ ] **moi** : migrations 001 à 010 appliquées en production ; tests pgTAP verts en production.
 - [ ] **toi + moi** : une restauration de sauvegarde essayée une fois, notée (SYS-SHARE-27, SYS-SERVER-16).
 - [ ] **toi** : confirmation d'email activée en production (désactivée sur le projet de test).
 - [ ] **moi** : quota de stockage par compte ou par club, et message clair quand il est atteint.
-- [ ] **moi** : suppression d'un match ; suppression d'un compte (aujourd'hui `owner_id` l'empêche) : ce qui est
-      supprimé, ce qui reste anonymisé.
+- [x] **moi** : suppression d'un match ; suppression d'un compte (aujourd'hui `owner_id` l'empêche) : ce qui est
+      supprimé, ce qui reste anonymisé. Fait le 2026-12-17 (migration 010, build 475) : « SUPPRIMER MON COMPTE » et
+      « SUPPRIMER DU SERVEUR » ; les matchs du club restent au club ; pgTAP 010 vert sur le projet de test.
 - [ ] **moi** : surveillance de base (erreurs de la fonction de notification, taille de la base, échecs de synchro).
 - [ ] **toi** : fonction `notify-match-start` déployée en production avec ses clés (guide `GUIDE_SUPABASE.md` §5.6 ; les
       clés privées, tu les tapes toi-même).
 
 ## 3. Vie privée et textes
 
-- [ ] **moi** : relecture vie privée écrite (données collectées, durée, qui voit quoi, Twitch, notifications).
+- [x] **moi** : relecture vie privée écrite (données collectées, durée, qui voit quoi, Twitch, notifications) :
+      [PRIVACY-REVIEW](PRIVACY-REVIEW.md) 0.1, 2026-12-17.
 - [ ] **toi** : validation de cette relecture.
-- [ ] **moi** : page « Confidentialité » et mentions légales (site et appli), avec un contact.
+- [x] **moi** : page « Confidentialité » dans l'appli (`privacy.html` FR/EN, liée de l'accueil, de l'inscription et du
+      compte), 2026-12-17 ; case « 15 ans ou plus » à l'inscription.
+- [ ] **toi** : nom de l'éditeur et e-mail de contact, pour remplacer les « [À COMPLÉTER] » de la page.
+- [ ] **moi** : lien « Confidentialité » en pied de page du site (GO WEB).
 - [ ] **moi** : texte de l'autorisation de filmer (vidéo) relu ; version du texte notée.
 
 ## 4. Tests automatiques
 
-- [ ] **moi** : non-régression complète verte sur la branche (en cours le 2026-12-16).
-- [ ] **moi** : builds 462 à 465 poussés (`spectator_v2`).
-- [ ] **toi** : PR `spectator_v2` → `main` ouverte ; **moi** : CI verte sur la PR ; **toi** : fusion.
+- [x] **moi** : non-régression complète verte sur la branche (2026-12-17 : 502 réussis, 55 ignorés, 0 échec ; unitaires
+      447/447).
+- [x] **moi** : builds 462 à 465 poussés (`spectator_v2`), puis jusqu'à 472.
+- [x] **toi** : PR `spectator_v2` → `main` ouverte ; **moi** : CI verte sur la PR ; **toi** : fusion (PR #21, 2026-12-17).
 - [ ] **toi** (GO HOME, IPv6) : secret `SUPABASE_DB_URL` = adresse « Session pooler » ; **moi** : job
       « TEST_SYS database » relancé et vert.
 - [ ] **moi** : TEST_SYS complet vert contre le serveur de production (comptes fictifs, nettoyés après).

@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SHARE` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.17 |
+| Version | 0.18 |
 | Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-12-17 |
 | Source of truth | None yet. The application as built keeps every match on the device (SYS-DATA). |
@@ -69,9 +69,9 @@ matches can be pushed to an account later. Base features work without an account
 |---|---|---|
 | `SYS-SHARE-12` | A consumer can download the full schema 2.1 document and view it without network. | R9, D12 |
 | `SYS-SHARE-13` | The file of a match captured locally (`-32`) can be imported into the owner's account by a signed-in user, as a new synchronized match, idempotently by `matchId` and `eventId`. The local match itself is not converted (`-31`). Built: « Envoyer vers mon compte » in the library (`UI-LIBRARY-26`); the id of the server match comes from the account and the local id, the id of each event from the file, the sender is `import-<server id>`, so a second send adds nothing. | R10, D6 |
-| `SYS-SHARE-14` | Matches are kept permanently unless deleted by the owner or a club admin, or under a written deletion request; the maintainer runs cleanup only under a written policy. | R12, D11 |
+| `SYS-SHARE-14` | Matches are kept permanently unless deleted by the owner or a club admin, or under a written deletion request; the maintainer runs cleanup only under a written policy. A club admin deletes a match from the server in the match details of the Match Library (« SUPPRIMER DU SERVEUR », UI-LIBRARY-27); the copy on the device stays. An account deletes itself (« SUPPRIMER MON COMPTE », built 2026-12-17, migration 010): its account, its personal environment and its matches, its subscriptions and follows are erased; the matches it recorded for a club stay with the club and pass to another admin; the last admin of a club that has other members is refused (`LAST_ADMIN`) until another admin is named; a club where it is alone is erased with it. No retention limit (decision 2026-12-17). | R12, D11; product owner, 2026-12-17 |
 | `SYS-SHARE-15` | Retired in 0.6 (replaced by `-26`). | D15 |
-| `SYS-SHARE-26` | Player names and data are personal data, and a club may hold data of minors: a privacy review (SYS-SEC), with a rule for minors, is done and recorded before any real data reaches a server. | Multi-club decision |
+| `SYS-SHARE-26` | Player names and data are personal data, and a club may hold data of minors: a privacy review (SYS-SEC), with a rule for minors, is done and recorded before any real data reaches a server. Rule for minors (decision 2026-12-17): an account needs « J’ai 15 ans ou plus » ticked at sign-up; every public view (match link, club link, supporter) shows a player by first name and number only, the family name never leaves the club (migration 010, `public_names`). The review is `TO_DO/PRIVACY-REVIEW.md`; the user-facing text is `privacy.html` (FR/EN), linked from the home, the sign-up and the account. | Multi-club decision; product owner, 2026-12-17 |
 | `SYS-SHARE-28` | Protection of user data: a user reads or changes only the content that belongs to a club they are a member of, or the single match of a share link they hold (read only). Everything else is refused by default, whatever the screen, the API or the realtime channel used, and a refusal never reveals whether the content exists. | Data protection decision |
 | `SYS-SHARE-29` | Every club role (`ADMIN`, `COACH`, `SCORER`) needs an account and a signed-in session; a spectator needs none. The role of a member in a club decides what they can do in that club, as in the table of §6.4; the server checks it on every request. | Club roles decision |
 | `SYS-SHARE-30` | The role chosen in the Settings of the application (home screen cards) is a display preference only: it never grants a right. The rights come from the role of the account in the club. | Club roles decision |
@@ -217,14 +217,14 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | `SYS-SHARE-11`, `-39` | `tests/test_sys/test_share.py::test_4_the_coach_shares_…`, `::test_6_read_only_revoked_and_forged_links`, `test_club_link_and_rest.py::test_4_5_4_8_4_9_…`; expiry: pgTAP 001 |
 | `SYS-SHARE-12` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_…` (« COPIE HORS LIGNE »), `test_devices.py::test_1_the_phone_records_…` (copy downloaded) |
 | `SYS-SHARE-13` | `tests/test_sys/test_requirements.py::test_share_13_a_local_match_file_is_sent_to_the_account_once`; unit `tests/unit/sync-document.test.js` (import: …) |
-| `SYS-SHARE-14` | `tests/test_sys/test_requirements.py::test_share_14_deleting_a_match_ends_its_link` |
+| `SYS-SHARE-14` | `tests/test_sys/test_requirements.py::test_share_14_deleting_a_match_ends_its_link`; pgTAP 010 (deletion of an account, `LAST_ADMIN`); `tests/home/test_privacy.py` (delete my account, delete from the server); `tests/unit/sync-account.test.js` « account deletion » |
 | `SYS-SHARE-16` | `tests/test_sys/test_requirements.py::test_share_16_the_capture_shows_pending_events_and_the_account`; the time of the last sync is shown in the bubble of the sync dot (`outbox.lastSyncAt`): `::test_share_16_the_capture_shows_the_time_of_the_last_sync` |
 | `SYS-SHARE-17`, `-18` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_…`, `::test_5_8_the_end_of_the_match_reaches_the_visitor` |
 | `SYS-SHARE-19` to `-22` | P1 spike findings recorded in this spec; P0 gate green |
 | `SYS-SHARE-23`, `-28` | `tests/test_sys/test_devices.py::test_3_accounts_are_isolated_…`, `test_supporters.py::test_10_8_…`; pgTAP 001, 002 |
 | `SYS-SHARE-24` | `tests/test_sys/test_requirements.py::test_share_24_the_active_club_is_chosen_in_the_settings_and_filters_the_library` (needs `SUPABASE_DB_URL`); unit `tests/unit/sync-account.test.js` (several clubs, active club) |
 | `SYS-SHARE-25` | pgTAP 002 |
-| `SYS-SHARE-26`, `-27` | Privacy review and backups recorded before the first real club (not a test) |
+| `SYS-SHARE-26`, `-27` | Privacy review and backups recorded before the first real club (not a test); pgTAP 010 (first names in the public views); `tests/home/test_privacy.py::test_sign_up_needs_the_15_or_older_box_and_sign_in_does_not` |
 | `SYS-SHARE-29` | `tests/test_sys/test_devices.py::test_7_…` (base); pgTAP 002, 004 |
 | `SYS-SHARE-30` | `tests/test_sys/test_requirements.py::test_share_30_the_role_of_the_settings_grants_no_right` |
 | `SYS-SHARE-31` | `tests/test_sys/test_devices.py::test_1_a_local_match_never_reaches_the_server`, `test_share.py::test_4_a_local_match_has_no_share_button` |
@@ -257,6 +257,7 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | 0.16 | 2026-12-13 | `-13` (send the file of a local match to the active club, idempotent) and `-24` (clubs of the account with their role, active club chosen in the Settings and followed by the new match, the club link, the supporters and the server library) are built. Not converted: the copies already downloaded on a device keep no club and stay listed whatever the active club. |
 | 0.12 | 2026-12-12 | Supporters built (slice D1, migration `006`): subscription link, followable teams, « Mes équipes », live matches of the ticked teams, Spectator View by account (`-40`, `-41`). The notification (`-42`) stays proposed (D2). |
 | 0.17 | 2026-12-17 | `-43` trusted spectator: may set the Twitch channel of a match of a followed team (migration 009). |
+| 0.18 | 2026-12-17 | Privacy (migration 010): `-14` delete a match from the server, delete my account (club matches kept, `LAST_ADMIN`); `-26` rule for minors (15 or older for an account, first name and number in public views), privacy review and page. |
 
 ### Open questions
 
