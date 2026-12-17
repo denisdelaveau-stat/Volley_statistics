@@ -534,3 +534,8 @@
   opacity: 0.85;
   text-decoration: underline;
 }
+/* « RECEVOIR UN LIEN PAR E-MAIL » (spectator onboarding S2): the first button, full width. */
+.su-account .su-btn.acc-wide {
+  flex: 1 1 100%;
+  margin-bottom: 8px;
+}

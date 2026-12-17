@@ -32,6 +32,19 @@
     } catch (e) {
       stored = null;
     }
+    // Back from the e-mail link of « ÊTRE PRÉVENU » (js/spectator-notify.js): the address has lost the link of the
+    // match; the request waiting on this device gives it back.
+    if (!q.share && !q.club && !q.supporter && !(stored && stored.token)) {
+      try {
+        var p = JSON.parse(localStorage.getItem('volleySpectator.notifyPending.v1') || 'null');
+        if (p && p.hash && Date.now() - (p.at || 0) < 3600000) {
+          q = parse(p.hash);
+          history.replaceState(history.state, '', location.pathname + location.search + p.hash);
+        }
+      } catch (e) {
+        /* no request waiting */
+      }
+    }
     var token = q.share || q.club;
     if (q.supporter && /^[0-9a-f-]{32,40}$/.test(q.supporter)) {
       // A supporter follows a match of a team they ticked, with their own session (slice D1).
@@ -163,9 +176,13 @@
     return window.VolleySpectator;
   }
   // The match now shown: a trusted spectator may add its video (js/spectator-video-share.js, migration 009).
+  var shownMatch = null;
   function knownMatch(id) {
-    var VS = window.VolleySpectatorVideoShare;
+    shownMatch = id || null;
+    var VS = window.VolleySpectatorVideoShare,
+      N = window.VolleySpectatorNotify;
     if (id && VS && VS.setMatch) VS.setMatch(id);
+    if (id && N && N.setMatch) N.setMatch(id);
   }
   // « Antibes_vs_Nice_2026-12-11 » → two names (the title given at creation).
   function teamsOf(title) {
@@ -322,6 +339,8 @@
     if (running) running.stop();
     running = null;
     if (window.VolleySpectatorVideoShare) window.VolleySpectatorVideoShare.setMatch(null);
+    shownMatch = null;
+    if (window.VolleySpectatorNotify) window.VolleySpectatorNotify.setMatch(null);
     ['clubBack', 'shareState', 'shareBanner'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.remove();
@@ -382,6 +401,15 @@
   }
   window.VolleySpectatorShare = {
     active: !!found,
+    // The link opened (« ÊTRE PRÉVENU », js/spectator-notify.js) and a call with its client (anonymous).
+    link: found ? { kind: found.kind, token: found.token, project: found.project, key: found.key } : null,
+    // The match shown now: a module loaded after the first read asks for it.
+    shownMatch: function () {
+      return shownMatch;
+    },
+    rpc: function (name, args) {
+      return client ? client.rpc(name, args) : Promise.resolve({ error: { message: 'NO_CLIENT' } });
+    },
     start: start,
     forget: function () {
       try {

@@ -73,7 +73,8 @@ def test_a_link_shows_the_match_live_without_an_account_and_follows_new_points(b
     page.evaluate("window.__rows = window.__rows.concat([%s])" % json.dumps(point(4, 3, 0)))
     page.wait_for_timeout(1600)
     assert page.evaluate("VolleySpectator.getModel().rallies.length") == 3
-    assert {c["name"] for c in page.evaluate("window.__calls")} == {"shared_match"}
+    # Reads only: the match, and whether its team can be followed (« ÊTRE PRÉVENU », js/spectator-notify.js).
+    assert {c["name"] for c in page.evaluate("window.__calls")} <= {"shared_match", "share_notify_target"}
     assert errors == []
 
 
