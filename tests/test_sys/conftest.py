@@ -399,6 +399,8 @@ def subscribe(device, link, who="samir"):
     dialog.wait_for(state="visible", timeout=15000)
     pc.page.fill("#supEmail", account_email(who))
     pc.page.fill("#supPassword", PASSWORD)
+    if account_email(who) not in CREATED:
+        pc.page.locator("#supAge").check()  # « J'ai 15 ans ou plus » to create the account (SYS-SHARE-26)
     pc.page.locator("[data-sup-in]" if account_email(who) in CREATED else "[data-sup-up]").click()
     CREATED.add(account_email(who))
     pc.page.wait_for_selector("[data-sup-team]", timeout=15000)

@@ -236,3 +236,17 @@ def test_on_an_iphone_not_installed_the_dialog_asks_to_add_the_app_to_the_home_s
     assert page.locator("[data-sup-push]").is_disabled()
     assert "écran d’accueil" in page.locator("#supporterDialog").inner_text()
     assert errors == []
+
+
+def test_creating_a_supporter_account_needs_the_15_or_older_box(browser):
+    page, errors = open_app(browser, link=LINK)
+    dialog = page.locator("#supporterDialog")
+    assert "J’ai 15 ans ou plus" in dialog.inner_text()
+    assert dialog.locator("a[href='privacy.html']").count() == 1
+    assert page.locator("[data-sup-up]").is_disabled()
+    assert page.locator("[data-sup-in]").is_enabled(), "signing in to an existing account does not need the box"
+    page.locator("#supAge").check()
+    assert page.locator("[data-sup-up]").is_enabled()
+    page.locator("#supAge").uncheck()
+    assert page.locator("[data-sup-up]").is_disabled()
+    assert errors == []

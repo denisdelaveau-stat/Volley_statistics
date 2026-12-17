@@ -200,3 +200,63 @@ test('account deletion signed out: refused without a call', async () => {
   assert.deepEqual(await A.deleteAccount(), { ok: false, error: 'SIGNED_OUT' });
   assert.deepEqual(await A.deletionPreview(), { ok: false, error: 'SIGNED_OUT' });
 });
+
+test('a link by e-mail: signInWithOtp with the page to come back to, a new address creates the account', async () => {
+  const A = load({ url: 'u', key: 'k' });
+  let sent = null;
+  A.use(() => {
+    const c = fakeClient();
+    c.auth.signInWithOtp = async (o) => {
+      sent = o;
+      return { data: {} };
+    };
+    return c;
+  });
+  assert.deepEqual(await A.sendLink('fan@x.fr', 'https://site/spectator.html'), { ok: true });
+  assert.deepEqual(sent, {
+    email: 'fan@x.fr',
+    options: { emailRedirectTo: 'https://site/spectator.html', shouldCreateUser: true },
+  });
+  A.use(() => {
+    const c = fakeClient();
+    c.auth.signInWithOtp = async () => ({ error: { message: 'Email rate limit exceeded' } });
+    return c;
+  });
+  assert.deepEqual(await A.sendLink('fan@x.fr', 'x'), { ok: false, error: 'Email rate limit exceeded' });
+  const B = load({ url: 'u', key: '' });
+  assert.deepEqual(await B.sendLink('fan@x.fr', 'x'), { ok: false, error: 'UNCONFIGURED' });
+});
+
+test('back from the e-mail link: the code leaves the address, the « # » of a share link stays', async () => {
+  const seen = [];
+  globalThis.location = { pathname: '/spectator.html', search: '?code=abc&x=1', hash: '#share=t' };
+  globalThis.history = { state: null, replaceState: (s, t, url) => seen.push(url) };
+  try {
+    const A = load({ url: 'u', key: 'k' });
+    A.use(() => fakeClient({ session: { user: { id: 'u1', email: 'a@x.fr' } } }));
+    await A.ready();
+    assert.deepEqual(seen, ['/spectator.html?x=1#share=t']);
+  } finally {
+    delete globalThis.location;
+    delete globalThis.history;
+  }
+});
+
+test('the account client uses PKCE so the e-mail link comes back as « ?code= »', () => {
+  const A = load({ url: 'https://p.supabase.co', key: 'k' });
+  let options = null;
+  globalThis.supabase = {
+    createClient: (u, k, o) => {
+      options = o;
+      return fakeClient();
+    },
+  };
+  try {
+    A.use(null);
+    A.client();
+    assert.equal(options.auth.flowType, 'pkce');
+    assert.equal(options.auth.detectSessionInUrl, true);
+  } finally {
+    delete globalThis.supabase;
+  }
+});

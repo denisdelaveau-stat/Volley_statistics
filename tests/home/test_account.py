@@ -17,6 +17,7 @@ window.__stub = { createClient: function () { return {
       return { data: { session: window.__session } };
     },
     signUp: async function (c) { return { data: { user: { id: 'u2' }, session: null } }; },
+    signInWithOtp: async function (o) { window.__otp = (window.__otp || []).concat([o]); return { data: {} }; },
     signOut: async function () { window.__session = null; window.__authHandler && window.__authHandler('SIGNED_OUT', null); return {}; }
   },
   from: function () { return { select: function () { return { eq: function () { return { limit: async function () { return { data: [{ id: 'club-1' }] }; } }; } }; } }; }
@@ -126,3 +127,26 @@ def test_card_fits_a_phone_and_an_ipad_without_horizontal_scroll(browser):
         assert overflow <= 0
         assert errors == []
         page.close()
+
+
+def test_a_link_by_e_mail_needs_the_box_and_an_address_then_says_where_it_went(browser):
+    page, errors = open_app(browser)
+    page.locator("#homeSettings").click()
+    link = page.locator("[data-account-link]")
+    assert link.inner_text() == "RECEVOIR UN LIEN PAR E-MAIL"
+    assert link.is_disabled()
+    # The link comes first, the password under it.
+    order = page.evaluate("[...document.querySelectorAll('#accEmail, #accAge, [data-account-link], #accPassword, [data-account-in]')].map(e => e.id || e.getAttribute('data-account-link') !== null && 'link' || 'in')")
+    assert order == ["accEmail", "accAge", "link", "accPassword", "in"]
+    page.locator("#accAge").check()
+    assert link.is_enabled()
+    link.click()
+    assert "adresse e-mail" in page.locator("#accMsg").inner_text()
+    page.fill("#accEmail", "fan@exemple.com")
+    page.locator("[data-account-link]").click()
+    page.wait_for_timeout(150)
+    otp = page.evaluate("window.__otp")
+    assert len(otp) == 1 and otp[0]["email"] == "fan@exemple.com"
+    assert otp[0]["options"]["emailRedirectTo"].endswith("/index.html")
+    assert "Lien envoyé à fan@exemple.com" in page.locator("#accMsg").inner_text()
+    assert errors == []

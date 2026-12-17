@@ -21,7 +21,11 @@
     return !!(c.url && c.key);
   }
   function defaultFactory(url, key) {
-    return root.supabase.createClient(url, key, { auth: { persistSession: true, autoRefreshToken: true } });
+    // PKCE: the link of an e-mail comes back as « ?code=… » (the « # » of a share link is left alone) and only works in
+    // the browser that asked for it (spectator onboarding S2).
+    return root.supabase.createClient(url, key, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
+    });
   }
   function getClient() {
     if (client) return client;
@@ -52,6 +56,24 @@
       : { status: 'SIGNED_OUT', email: null };
   }
   // Restores a stored session once, without ever blocking the interface.
+  // The « ?code=… » of an e-mail link is used once by the client: it is removed from the address afterwards, the
+  // « # » (a share link) kept.
+  function dropCode() {
+    try {
+      var l = root.location;
+      if (!l || !/[?&]code=/.test(l.search || '') || !root.history) return;
+      var q = l.search
+        .replace(/^\?/, '')
+        .split('&')
+        .filter(function (p) {
+          return p && !/^code=/.test(p);
+        })
+        .join('&');
+      root.history.replaceState(root.history.state, '', l.pathname + (q ? '?' + q : '') + (l.hash || ''));
+    } catch (e) {
+      /* the address keeps the code: harmless, it cannot be used twice */
+    }
+  }
   function ready() {
     if (readyPromise) return readyPromise;
     var c = getClient();
@@ -59,6 +81,7 @@
       ? Promise.resolve(c.auth.getSession()).then(
           function (r) {
             session = (r && r.data && r.data.session) || null;
+            dropCode();
             notify();
             return state();
           },
@@ -154,6 +177,22 @@
     signUp: function (email, password) {
       var c = need();
       return c ? answer(c.auth.signUp({ email: email, password: password })) : NO;
+    },
+    // Sign-in by a link sent by e-mail (no password, S2). A new address creates the account. redirectTo: the page the
+    // link opens, on this device. Resolves { ok } or { ok: false, error }.
+    sendLink: function (email, redirectTo) {
+      var c = need();
+      if (!c) return NO;
+      return Promise.resolve(
+        c.auth.signInWithOtp({ email: email, options: { emailRedirectTo: redirectTo, shouldCreateUser: true } })
+      ).then(
+        function (r) {
+          return r && r.error ? { ok: false, error: r.error.message || String(r.error) } : { ok: true };
+        },
+        function (e) {
+          return { ok: false, error: (e && e.message) || 'NETWORK' };
+        }
+      );
     },
     signIn: function (email, password) {
       var c = need();

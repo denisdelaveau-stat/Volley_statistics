@@ -99,15 +99,19 @@
       esc(t('settings.account.outHint')) +
       '</p><input type="email" id="accEmail" class="acc-input" autocomplete="username" placeholder="' +
       esc(t('settings.account.email')) +
-      '"><input type="password" id="accPassword" class="acc-input" autocomplete="current-password" placeholder="' +
-      esc(t('settings.account.password')) +
       '"><label class="acc-age"><input type="checkbox" id="accAge"' +
       (ageChecked ? ' checked' : '') +
       '><span>' +
       esc(t('settings.account.age')) +
       ' ' +
       privacyLink() +
-      '.</span></label><div class="su-format"><button type="button" class="su-btn sel" data-account-in' +
+      '.</span></label><div class="su-format"><button type="button" class="su-btn sel acc-wide" data-account-link' +
+      (busy || !ageChecked ? ' disabled' : '') +
+      '>' +
+      esc(t('settings.account.sendLink')) +
+      '</button></div><input type="password" id="accPassword" class="acc-input" autocomplete="current-password" placeholder="' +
+      esc(t('settings.account.password')) +
+      '"><div class="su-format"><button type="button" class="su-btn" data-account-in' +
       (busy ? ' disabled' : '') +
       '>' +
       esc(t('settings.account.signIn')) +
@@ -193,6 +197,28 @@
       pill();
     });
   }
+  // « RECEVOIR UN LIEN PAR E-MAIL » (S2): the link opens this page again, on this device, signed in.
+  function sendLink() {
+    var email = ($('accEmail') && $('accEmail').value.trim()) || '';
+    if (!ageChecked) {
+      message = t('settings.account.ageNeed');
+      return redraw();
+    }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      message = t('settings.account.needEmail');
+      return redraw();
+    }
+    busy = true;
+    message = t('settings.account.working');
+    redraw();
+    A.sendLink(email, location.origin + location.pathname).then(function (r) {
+      busy = false;
+      message = r.ok
+        ? t('settings.account.linkSent', { email: email })
+        : t('settings.account.error', { message: r.error });
+      redraw();
+    });
+  }
   // Saves the server address and the PUBLIC key on this device, then reloads: the configuration is read at start.
   function saveConfig() {
     var url = ($('accCfgUrl') && $('accCfgUrl').value.trim()) || '',
@@ -216,8 +242,10 @@
   document.addEventListener('change', function (e) {
     if (e.target && e.target.id === 'accAge') {
       ageChecked = !!e.target.checked;
-      var up = document.querySelector('[data-account-up]');
-      if (up) up.disabled = busy || !ageChecked;
+      ['[data-account-up]', '[data-account-link]'].forEach(function (sel) {
+        var b = document.querySelector(sel);
+        if (b) b.disabled = busy || !ageChecked;
+      });
       return;
     }
     var el = e.target.closest && e.target.closest('[data-account-club]');
@@ -227,11 +255,12 @@
     var el =
       e.target.closest &&
       e.target.closest(
-        '[data-account-in],[data-account-up],[data-account-out],[data-account-cfg],[data-account-delete]'
+        '[data-account-in],[data-account-up],[data-account-out],[data-account-cfg],[data-account-delete],[data-account-link]'
       );
     if (!el || el.disabled) return;
     if (el.hasAttribute('data-account-delete')) openDelete();
     else if (el.hasAttribute('data-account-cfg')) saveConfig();
+    else if (el.hasAttribute('data-account-link')) sendLink();
     else if (el.hasAttribute('data-account-in')) run('signIn');
     else if (el.hasAttribute('data-account-up')) run('signUp');
     else A.signOut().then(redraw);

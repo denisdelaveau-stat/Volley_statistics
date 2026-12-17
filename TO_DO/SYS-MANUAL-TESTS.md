@@ -36,6 +36,14 @@ powershell -ExecutionPolicy Bypass -File tests/test_sys/run.ps1
 | 3.4 | PC / supporter | cliquer la notification | la vue Spectateur du match s'ouvre, « EN DIRECT » | |
 | 3.5 | iPad / supporter (appli installée) | se connecter, « Mes équipes », allumer « Me notifier », puis l'iPhone démarre un match | notification reçue sur l'iPad | |
 
+## 4. Lien e-mail (« Être prévenu », guide §5.9 fait)
+
+| # | Appareil / rôle | À faire | Attendu | Résultat |
+|---|---|---|---|---|
+| 4.1 | iPhone / visiteur sans compte | ouvrir un lien de match d'une équipe suivable, « 🔔 ÊTRE PRÉVENU », une vraie adresse e-mail, cocher 15 ans, « RECEVOIR UN LIEN PAR E-MAIL » | « Regarde tes e-mails » ; un e-mail arrive en moins d'une minute | |
+| 4.2 | iPhone / visiteur | ouvrir le lien de l'e-mail dans Safari (même appareil) | la Vue Spectateur du même match, connecté, « 🔔 PRÉVENU ✓ », message « Connecté : … » | |
+| 4.3 | PC / Réglages | « RECEVOIR UN LIEN PAR E-MAIL » avec une adresse, puis ouvrir le lien sur le PC | l'accueil, connecté ; plus de `?code=` dans l'adresse | |
+
 ## Hors de ce plan (pas encore construit)
 
 Téléchargement d'un match en fichier depuis la liste serveur, plan payant et sauvegardes (A4). Administration web : clubs, membres et invitations, matchs, liens partagés, règle des mineurs, version anglaise.

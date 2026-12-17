@@ -338,7 +338,8 @@
   font-size: 12px;
 }
 /* Privacy and account deletion (migration 010, mock-ups 1A and 2A). */
-.su-account .acc-age {
+.su-account .acc-age,
+#supporterDialog .acc-age {
   display: flex;
   gap: 10px;
   align-items: flex-start;
@@ -346,14 +347,16 @@
   font-size: 13px;
   line-height: 1.35;
 }
-.su-account .acc-age input {
+.su-account .acc-age input,
+#supporterDialog .acc-age input {
   flex: 0 0 auto;
   width: 22px;
   height: 22px;
   margin: 0;
   accent-color: #22d3ee;
 }
-.su-account .acc-link {
+.su-account .acc-link,
+#supporterDialog .acc-link {
   color: #22d3ee;
   text-decoration: underline;
 }
@@ -533,4 +536,9 @@
   font-size: 11px;
   opacity: 0.85;
   text-decoration: underline;
+}
+/* « RECEVOIR UN LIEN PAR E-MAIL » (spectator onboarding S2): the first button, full width. */
+.su-account .su-btn.acc-wide {
+  flex: 1 1 100%;
+  margin-bottom: 8px;
 }
