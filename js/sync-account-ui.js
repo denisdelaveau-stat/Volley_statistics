@@ -8,7 +8,8 @@
     t = window.VolleyI18n.t;
   if (!A) return;
   var busy = false,
-    message = '';
+    message = '',
+    ageChecked = false;
   // The active club (SYS-SHARE-24): the clubs are read once the account is signed in, then kept in the account module.
   function clubPicker() {
     var clubs = A.cachedClubs(),
@@ -80,7 +81,13 @@
         (busy ? ' disabled' : '') +
         '>' +
         esc(t('settings.account.signOut')) +
-        '</button></div>' +
+        '</button></div><div class="acc-sep"></div><div class="su-format"><button type="button" class="su-btn acc-danger" data-account-delete' +
+        (busy ? ' disabled' : '') +
+        '>' +
+        esc(t('settings.account.delete')) +
+        '</button></div><p class="su-hint acc-links">' +
+        privacyLink() +
+        '</p>' +
         msgHtml()
       );
     }
@@ -94,16 +101,30 @@
       esc(t('settings.account.email')) +
       '"><input type="password" id="accPassword" class="acc-input" autocomplete="current-password" placeholder="' +
       esc(t('settings.account.password')) +
-      '"><div class="su-format"><button type="button" class="su-btn sel" data-account-in' +
+      '"><label class="acc-age"><input type="checkbox" id="accAge"' +
+      (ageChecked ? ' checked' : '') +
+      '><span>' +
+      esc(t('settings.account.age')) +
+      ' ' +
+      privacyLink() +
+      '.</span></label><div class="su-format"><button type="button" class="su-btn sel" data-account-in' +
       (busy ? ' disabled' : '') +
       '>' +
       esc(t('settings.account.signIn')) +
       '</button><button type="button" class="su-btn" data-account-up' +
-      (busy ? ' disabled' : '') +
+      (busy || !ageChecked ? ' disabled' : '') +
       '>' +
       esc(t('settings.account.signUp')) +
       '</button></div>' +
       msgHtml()
+    );
+  }
+  // The privacy page (privacy.html), linked from the sign-up and from the signed-in card.
+  function privacyLink() {
+    return (
+      '<a class="acc-link" href="privacy.html" target="_blank" rel="noopener">' +
+      esc(t('settings.account.privacy')) +
+      '</a>'
     );
   }
   function msgHtml() {
@@ -150,6 +171,10 @@
   function run(kind) {
     var email = ($('accEmail') && $('accEmail').value.trim()) || '',
       password = ($('accPassword') && $('accPassword').value) || '';
+    if (kind === 'signUp' && !ageChecked) {
+      message = t('settings.account.ageNeed');
+      return redraw();
+    }
     if (!email || !password) {
       message = t('settings.account.need');
       return redraw();
@@ -189,18 +214,157 @@
     window.location.reload();
   }
   document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'accAge') {
+      ageChecked = !!e.target.checked;
+      var up = document.querySelector('[data-account-up]');
+      if (up) up.disabled = busy || !ageChecked;
+      return;
+    }
     var el = e.target.closest && e.target.closest('[data-account-club]');
     if (el && A.setActiveClub(el.value)) window.dispatchEvent(new CustomEvent('volleylive:club-changed'));
   });
   document.addEventListener('click', function (e) {
     var el =
-      e.target.closest && e.target.closest('[data-account-in],[data-account-up],[data-account-out],[data-account-cfg]');
+      e.target.closest &&
+      e.target.closest(
+        '[data-account-in],[data-account-up],[data-account-out],[data-account-cfg],[data-account-delete]'
+      );
     if (!el || el.disabled) return;
-    if (el.hasAttribute('data-account-cfg')) saveConfig();
+    if (el.hasAttribute('data-account-delete')) openDelete();
+    else if (el.hasAttribute('data-account-cfg')) saveConfig();
     else if (el.hasAttribute('data-account-in')) run('signIn');
     else if (el.hasAttribute('data-account-up')) run('signUp');
     else A.signOut().then(redraw);
   });
+  // « Supprimer mon compte » (mock-up A): a sheet shows what is erased and what the clubs keep, then the word
+  // SUPPRIMER typed enables the final button. The last admin of a club with other members is sent to the club page.
+  function sheet() {
+    var d = $('accDeleteSheet');
+    if (d) return d;
+    d = document.createElement('dialog');
+    d.id = 'accDeleteSheet';
+    d.className = 'acc-delete-sheet';
+    d.setAttribute('aria-labelledby', 'accDeleteTitle');
+    document.body.appendChild(d);
+    d.addEventListener('input', function (e) {
+      if (e.target.id !== 'accDeleteWord') return;
+      var go = $('accDeleteGo');
+      if (go) go.disabled = !wordOk(e.target.value);
+    });
+    d.addEventListener('click', function (e) {
+      var el = e.target.closest && e.target.closest('[data-delete-close],[data-delete-go]');
+      if (e.target === d || (el && el.hasAttribute('data-delete-close'))) return closeDelete();
+      if (el && !el.disabled && el.hasAttribute('data-delete-go')) confirmDelete();
+    });
+    return d;
+  }
+  function wordOk(v) {
+    return (
+      String(v || '')
+        .trim()
+        .toUpperCase() === t('settings.account.deleteWord')
+    );
+  }
+  function closeDelete() {
+    var d = $('accDeleteSheet');
+    if (d && d.open) d.close();
+  }
+  function fillDelete(html) {
+    var d = sheet();
+    d.innerHTML =
+      '<div class="acc-delete-inner"><div class="acc-delete-grip" aria-hidden="true"></div>' + html + '</div>';
+    if (!d.open) {
+      if (typeof d.showModal === 'function') d.showModal();
+      else d.setAttribute('open', '');
+    }
+  }
+  function sheetMsg(text) {
+    return '<p class="acc-delete-msg" id="accDeleteMsg" role="status" aria-live="polite">' + esc(text || '') + '</p>';
+  }
+  function closeBtn(key) {
+    return '<button type="button" class="su-btn" data-delete-close>' + esc(t(key)) + '</button>';
+  }
+  function showBlocked(clubs) {
+    fillDelete(
+      '<h3 id="accDeleteTitle" class="acc-delete-title">' +
+        esc(t('settings.account.blockedTitle')) +
+        '</h3><div class="acc-delete-warn">' +
+        esc(
+          t('settings.account.blockedText', {
+            clubs: clubs
+              .map(function (c) {
+                return c.name;
+              })
+              .join(', '),
+          })
+        ) +
+        '</div><div class="su-format"><a class="su-btn sel" href="admin.html">' +
+        esc(t('settings.account.manageClub')) +
+        '</a>' +
+        closeBtn('common.close') +
+        '</div>'
+    );
+  }
+  function openDelete() {
+    fillDelete(
+      '<h3 id="accDeleteTitle" class="acc-delete-title">' +
+        esc(t('settings.account.deleteTitle')) +
+        '</h3>' +
+        sheetMsg(t('settings.account.working')) +
+        '<div class="su-format">' +
+        closeBtn('common.cancel') +
+        '</div>'
+    );
+    A.deletionPreview().then(function (r) {
+      var d = $('accDeleteSheet');
+      if (!d || !d.open) return;
+      if (!r.ok) {
+        var m = $('accDeleteMsg');
+        if (m) m.textContent = t('settings.account.error', { message: r.error });
+        return;
+      }
+      if (r.blockingClubs.length) return showBlocked(r.blockingClubs);
+      fillDelete(
+        '<h3 id="accDeleteTitle" class="acc-delete-title">' +
+          esc(t('settings.account.deleteTitle')) +
+          '</h3><ul class="acc-delete-list"><li>' +
+          esc(t('settings.account.deleteErased', { n: r.erasedMatches })) +
+          '</li>' +
+          (r.keptMatches ? '<li>' + esc(t('settings.account.deleteKept', { n: r.keptMatches })) + '</li>' : '') +
+          '<li>' +
+          esc(t('settings.account.deleteDevice')) +
+          '</li></ul><label class="acc-delete-label" for="accDeleteWord">' +
+          esc(t('settings.account.deleteType', { word: t('settings.account.deleteWord') })) +
+          '</label><input type="text" id="accDeleteWord" class="acc-input" autocomplete="off" autocapitalize="characters" spellcheck="false">' +
+          '<div class="su-format"><button type="button" class="su-btn acc-danger-fill" id="accDeleteGo" data-delete-go disabled>' +
+          esc(t('settings.account.deleteGo')) +
+          '</button>' +
+          closeBtn('common.cancel') +
+          '</div>' +
+          sheetMsg('')
+      );
+    });
+  }
+  function confirmDelete() {
+    var go = $('accDeleteGo'),
+      m = $('accDeleteMsg');
+    if (!go || !wordOk($('accDeleteWord') && $('accDeleteWord').value)) return;
+    go.disabled = true;
+    if (m) m.textContent = t('settings.account.working');
+    A.deleteAccount().then(function (r) {
+      if (r.ok) {
+        closeDelete();
+        message = t('settings.account.deleted');
+        redraw();
+        pill();
+        return;
+      }
+      if (r.error === 'LAST_ADMIN') return openDelete();
+      go.disabled = false;
+      var msg = $('accDeleteMsg');
+      if (msg) msg.textContent = t('settings.account.error', { message: r.error });
+    });
+  }
   function loadClubs() {
     if (A.state().status === 'SIGNED_IN')
       A.clubs().then(function () {

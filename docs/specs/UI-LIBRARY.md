@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-LIBRARY` |
 | Status | Current |
-| Version | 1.19 |
+| Version | 1.20 |
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-17 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchLibrary`), `match-hub.css`, `index.html` (`#matchLibraryScreen`, `#matchInfoDialog`, `#matchHubDuplicate`) |
@@ -72,6 +72,7 @@ Reports. It is also the only place where a match JSON is imported. It never modi
 | `UI-LIBRARY-22` | **Club link** (slice A3c, SYS-SHARE-38). For a signed-in account, « 🔗 LIEN DU CLUB » sits beside « ☁ ACTUALISER LE SERVEUR » (the two side by side on a phone). It opens the sheet of `-21` for the club of the account (its personal club until the clubs of slice B): « ＋ CRÉER LE LIEN DU CLUB » creates a link that lists the live matches of the club, shown ONCE with « COPIER », with no expiry (« sans expiration »); the working club links are listed and « RÉVOQUER » asks for a confirmation (« Ceux qui l’ont reçu ne verront plus les matchs du club »). The link is `spectator.html#club=TOKEN&p=PROJECT&k=PUBLISHABLE_KEY`. Hidden when signed out. | SYS-SHARE-38 |
 | `UI-LIBRARY-25` | **Layout of the list.** The screen is a column: heading, filters, optional strip of live teams, server tools (refresh, club link, supporters, my teams), the scrollable list, the status line and the action bar. Only the list scrolls and it takes all the remaining height, whatever optional blocks are shown: the server tools never push the list to the bottom nor overlap a row. The wordmark of the top bar is « Volley Horizon ». | Product |
 | `UI-LIBRARY-26` | **Send to my account** (SYS-SHARE-13). For a signed-in account, a match kept on the device only (not the one being captured, not a copy of the server, with its events) shows « ☁ ENVOYER VERS MON COMPTE » in the action bar, a 48 px button like the others. It sends the match to the active club as a new synchronized match, then refreshes the server list; sending it again adds nothing. Status messages: sending, sent, or the reason of the failure. The local match stays local. |
+| `UI-LIBRARY-27` | **Delete from the server** (SYS-SHARE-14, migration 010 mock-up 3). In the details of a match of the server (a copy or a match not yet downloaded), an admin of the active club sees « SUPPRIMER DU SERVEUR » under the fields; it is hidden for another role, when signed out, for a local match and for the match being captured on this device. The button opens a confirmation in the same sheet: the match and all its actions are erased from the server for the whole club, its share links stop working, the copy on this device stays and can still be exported; « SUPPRIMER DU SERVEUR » (red) or « Annuler ». On success the sheet closes, the match leaves the server list and the status says « Match supprimé du serveur. La copie de cet appareil reste. »; a failure gives its reason and keeps the sheet. | SYS-SHARE-14 |
 
 ## 5. States, errors and edge cases
 
@@ -118,6 +119,7 @@ Texts: `library.*` keys.
 | `UI-LIBRARY-24` | `tests/library/test_supporter.py` (landing, configuration from the link, revoked link, subscription, live list, no section without subscription, leaving, notification switch), `tests/unit/sw-push.test.js` |
 | `UI-LIBRARY-25` | Visual check (6 matches, 2 live, phone 390 px); no automated test yet. |
 | `UI-LIBRARY-26` | `tests/test_sys/test_requirements.py::test_share_13_a_local_match_file_is_sent_to_the_account_once` |
+| `UI-LIBRARY-27` | `tests/home/test_privacy.py::test_a_club_admin_deletes_a_match_from_the_server`, `::test_a_coach_does_not_see_delete_from_the_server`; pgTAP 001 (`delete_match`, club admin only) |
 | `UI-LIBRARY-22` | `tests/library/test_share_links.py::test_the_club_link_button_creates_a_link_with_no_expiry_and_a_club_fragment`, `::test_the_club_link_sheet_lists_and_revokes_club_links`, `::test_the_club_link_button_is_hidden_when_signed_out` |
 
 ## 10. History
@@ -144,3 +146,4 @@ Texts: `library.*` keys.
 | 1.17 | 2026-12-16 | The share sheet sets the optional Twitch channel of the recorded match (`-21`, UI-SPECTATOR-VIDEO). |
 | 1.18 | 2026-12-16 | The « Me notifier » switch of « MES ÉQUIPES » is a 44 × 26 px switch (`-24`; it was shown as an unstyled white button). |
 | 1.19 | 2026-12-17 | The Twitch channel set in the share sheet is also written on the server (`-21`, UI-SPECTATOR-VIDEO-19). |
+| 1.20 | 2026-12-17 | `-27` delete a match from the server in the match details (club admin, the copy on the device stays). |

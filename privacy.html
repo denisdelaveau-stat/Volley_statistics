@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061529">
+<title>Volley Horizon · Confidentialité</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: linear-gradient(180deg, #0c2747, #061529 320px); background-color: #061529; color: #e8f3fb;
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 14px) 18px 40px; }
+  header { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; }
+  header a.back { border: 1px solid #1b4f7a; border-radius: 10px; padding: 6px 11px; color: inherit; text-decoration: none; font-weight: 900; }
+  header h1 { margin: 0; font-size: 18px; letter-spacing: .03em; }
+  .langs { margin-left: auto; display: flex; gap: 6px; }
+  .langs button { border: 1px solid #1b4f7a; border-radius: 999px; padding: 5px 10px; background: transparent; color: inherit; font: inherit; font-size: 12px; font-weight: 900; cursor: pointer; }
+  .langs button[aria-pressed="true"] { background: #22d3ee; border-color: #22d3ee; color: #02182f; }
+  .version { color: #93acc2; font-size: 13px; margin: 0 0 6px; }
+  h2 { margin: 20px 0 6px; font-size: 14px; color: #22d3ee; letter-spacing: .05em; text-transform: uppercase; }
+  p, li { color: #cfe0ee; }
+  p { margin: 0 0 8px; }
+  ul { margin: 0 0 8px; padding-left: 20px; }
+  li { margin: 0 0 4px; }
+  a { color: #22d3ee; }
+  .todo { background: #4a3c00; color: #ffd43b; border-radius: 4px; padding: 0 4px; font-weight: 800; }
+  [lang="en"] { display: none; }
+  body.en [lang="fr"] { display: none; }
+  body.en [lang="en"] { display: block; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="back" href="index.html">‹</a>
+    <h1><span lang="fr">CONFIDENTIALITÉ</span><span lang="en">PRIVACY</span></h1>
+    <div class="langs"><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </header>
+
+  <section lang="fr">
+    <p class="version">Version 1 · 17 décembre 2026</p>
+    <h2>Qui est responsable</h2>
+    <p>Volley Horizon est publié par <span class="todo">[À COMPLÉTER]</span>, particulier, à titre non professionnel. Contact : <span class="todo">[À COMPLÉTER]</span>.</p>
+    <h2>Sans compte</h2>
+    <p>Tout reste sur ton appareil (stockage du navigateur). Rien n’est envoyé à un serveur.</p>
+    <h2>Avec un compte</h2>
+    <p>Ton e-mail et ton mot de passe (chiffré), tes clubs, équipes, joueurs (nom, numéro, poste) et matchs sont stockés chez Supabase, à Francfort (Union européenne). Les fichiers de l’appli sont servis par GitHub Pages, qui voit l’adresse IP de chaque visiteur.</p>
+    <h2>Ce que voient les spectateurs</h2>
+    <p>Un lien de match ou de club montre le prénom et le numéro des joueurs, jamais le nom de famille. Les notes privées du staff ne sont jamais envoyées.</p>
+    <p>La vidéo d’un match vient de Twitch. Elle est ajoutée par le club ou par un supporter connecté, et ne s’affiche que si le spectateur l’accepte : Twitch reçoit alors son adresse IP.</p>
+    <h2>Notifications</h2>
+    <p>Si tu actives l’alerte « match commencé », l’adresse de notification de ton navigateur est gardée sur le serveur. Apple, Google ou Mozilla acheminent la notification.</p>
+    <h2>Âge</h2>
+    <p>Il faut avoir 15 ans ou plus pour créer un compte. Les joueurs plus jeunes peuvent être saisis par leur club, qui en est responsable.</p>
+    <h2>Durée et suppression</h2>
+    <p>Les données sont gardées tant que le compte existe. « Supprimer mon compte » (Réglages › Compte) efface ton compte, ton espace perso et ses matchs, tes abonnements et les équipes que tu suis. Les matchs que tu as saisis pour un club restent au club. Un admin de club peut supprimer un match du serveur.</p>
+    <h2>Tes droits</h2>
+    <p>Accès, rectification, effacement, opposition, portabilité : écris au contact ci-dessus. Tu peux aussi adresser une réclamation à la CNIL (<a href="https://www.cnil.fr" rel="noopener">cnil.fr</a>).</p>
+  </section>
+
+  <section lang="en">
+    <p class="version">Version 1 · 17 December 2026</p>
+    <h2>Who is responsible</h2>
+    <p>Volley Horizon is published by <span class="todo">[À COMPLÉTER]</span>, a private individual, on a non-professional basis. Contact: <span class="todo">[À COMPLÉTER]</span>.</p>
+    <h2>Without an account</h2>
+    <p>Everything stays on your device (browser storage). Nothing is sent to a server.</p>
+    <h2>With an account</h2>
+    <p>Your e-mail and password (encrypted), your clubs, teams, players (name, number, position) and matches are stored by Supabase, in Frankfurt (European Union). The app files are served by GitHub Pages, which sees the IP address of each visitor.</p>
+    <h2>What spectators see</h2>
+    <p>A match or club link shows the first name and number of the players, never the last name. The private notes of the staff are never sent.</p>
+    <p>The video of a match comes from Twitch. It is added by the club or by a signed-in supporter, and is shown only if the spectator accepts it: Twitch then receives their IP address.</p>
+    <h2>Notifications</h2>
+    <p>If you turn on the « match started » alert, the notification address of your browser is kept on the server. Apple, Google or Mozilla deliver the notification.</p>
+    <h2>Age</h2>
+    <p>You must be 15 or older to create an account. Younger players can be recorded by their club, which is responsible for them.</p>
+    <h2>Retention and deletion</h2>
+    <p>The data is kept as long as the account exists. « Delete my account » (Settings › Account) erases your account, your personal space and its matches, your subscriptions and the teams you follow. The matches you recorded for a club stay with the club. A club admin can delete a match from the server.</p>
+    <h2>Your rights</h2>
+    <p>Access, correction, erasure, objection, portability: write to the contact above. You can also lodge a complaint with your data protection authority (in France, the CNIL: <a href="https://www.cnil.fr" rel="noopener">cnil.fr</a>).</p>
+  </section>
+</main>
+<script>
+  (function () {
+    function set(lang) {
+      document.body.classList.toggle('en', lang === 'en');
+      document.documentElement.lang = lang;
+      document.title = 'Volley Horizon · ' + (lang === 'en' ? 'Privacy' : 'Confidentialité');
+      document.querySelectorAll('[data-lang]').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
+      });
+    }
+    var lang = 'fr';
+    try {
+      lang = JSON.parse(localStorage.getItem('volleyLive.language.v1') || '"fr"') === 'en' ? 'en' : 'fr';
+    } catch (e) {}
+    if (/[?&]lang=en\b/.test(location.search)) lang = 'en';
+    set(lang);
+    document.querySelector('.langs').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-lang]');
+      if (b) set(b.getAttribute('data-lang'));
+    });
+  })();
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SERVER` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.8 |
+| Version | 0.9 |
 | Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-12-17 |
 | Source of truth | None yet. Hosting: Supabase project `volleylive-dev` (EU, PostgreSQL 17), see §6.2. |
@@ -353,3 +353,4 @@ the user as is.
 | 0.5 | 2026-12-12 | Slice D1: migration `006` (supporters): tables `club_teams`, `club_subscriptions`, `team_follows`, `matches.team_id`, scope `CLUB_SUBSCRIBE` of the share links; functions `register_match_team`, `set_team_followable`, `team_follow_counts` (counts only), `create_subscription_link`, `subscription_club` (open to a visitor), `accept_subscription`, `my_subscriptions`, `follow_team`, `leave_club`, `my_live_matches`, `supporter_match` (publication filter, a match ended less than 30 minutes ago stays readable). A supporter reads no table; the club never sees who follows. |
 | 0.4 | 2026-12-12 | Slice A3c: migration `005` (publication filter): `strip_private` and `public_events` (internal), `shared_match`, `shared_club_live` and `shared_club_match` replaced; a public reader receives `server_sequence`, `event_type`, `event_id`, `occurred_at` and a payload without notes, comments, correction reasons or diagnostics; the club list carries the last score; `shared_club_match` also opens a match ended less than 30 minutes ago. |
 | 0.8 | 2026-12-17 | Migration `009` (match video): columns `matches.video`, `video_set_at`, `video_set_by`; functions `can_set_match_video` and `video_of` (internal), `match_video_rights` and `set_match_video` (signed-in accounts: club staff or trusted spectator, SYS-SHARE-43); `shared_match`, `shared_club_match` and `supporter_match` replaced to add `video` once the server has one. |
+| 0.9 | 2026-12-17 | Migration `010` (privacy): `first_name` and `public_names` (internal) cut a player name to its first word in `public_events` (rosters, `players`, `PLAYER_REGISTERED`), so every public view gets the first name and the number only; `account_deletion_preview` and `delete_my_account` (signed-in accounts, SYS-SHARE-14); author columns (`clubs.created_by`, `matches.owner_id`, `share_links.created_by`, `club_invitations.created_by`, `used_by`) nullable with `on delete set null`. pgTAP 010 (22 checks) green on the test project. |

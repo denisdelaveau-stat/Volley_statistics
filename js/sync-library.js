@@ -306,6 +306,11 @@
     });
   }
 
+  // Deletes a match and its events from the server (SYS-SHARE-14, club admin only). NOT_FOUND: not an admin, or gone.
+  function deleteMatch(matchId) {
+    return rpcOf('delete_match', { p_match_id: matchId });
+  }
+
   function revokeLink(linkId) {
     var c = client();
     if (!c) return Promise.resolve({ ok: false, error: 'SIGNED_OUT' });
@@ -336,5 +341,6 @@
     removePush: removePush,
     myLiveMatches: myLiveMatches,
     revokeLink: revokeLink,
+    deleteMatch: deleteMatch,
   };
 });

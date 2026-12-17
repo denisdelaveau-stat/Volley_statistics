@@ -157,3 +157,46 @@ test('the active club is the personal environment until another one is chosen, a
   await A.signOut();
   assert.equal(A.cachedClubId(), null, 'no club without an account');
 });
+
+test('account deletion: the preview is read, LAST_ADMIN is named, a success signs out locally', async () => {
+  const A = load({ url: 'u', key: 'k' });
+  const calls = [];
+  let answer = { data: null };
+  let scope = null;
+  A.use(() => {
+    const c = fakeClient({ session: { user: { id: 'u1', email: 'a@x.fr' } } });
+    c.rpc = async (name) => {
+      calls.push(name);
+      if (name === 'account_deletion_preview')
+        return { data: { blockingClubs: [{ id: 'c1', name: 'Club' }], erasedMatches: 2, keptMatches: 5 } };
+      return answer;
+    };
+    c.auth.signOut = async (o) => {
+      scope = o && o.scope;
+      return {};
+    };
+    return c;
+  });
+  await A.ready();
+  assert.deepEqual(await A.deletionPreview(), {
+    ok: true,
+    blockingClubs: [{ id: 'c1', name: 'Club' }],
+    erasedMatches: 2,
+    keptMatches: 5,
+  });
+  answer = { error: { message: 'LAST_ADMIN' } };
+  assert.deepEqual(await A.deleteAccount(), { ok: false, error: 'LAST_ADMIN' });
+  assert.equal(A.state().status, 'SIGNED_IN');
+  answer = { data: null };
+  assert.deepEqual(await A.deleteAccount(), { ok: true });
+  assert.equal(scope, 'local');
+  assert.equal(A.state().status, 'SIGNED_OUT');
+  assert.deepEqual(calls, ['account_deletion_preview', 'delete_my_account', 'delete_my_account']);
+});
+
+test('account deletion signed out: refused without a call', async () => {
+  const A = load({ url: 'u', key: 'k' });
+  A.use(() => fakeClient());
+  assert.deepEqual(await A.deleteAccount(), { ok: false, error: 'SIGNED_OUT' });
+  assert.deepEqual(await A.deletionPreview(), { ok: false, error: 'SIGNED_OUT' });
+});

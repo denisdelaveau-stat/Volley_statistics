@@ -907,8 +907,73 @@
         );
       })
       .join('');
+    renderServerDelete(sum, false);
     openDialog($('matchInfoDialog'));
     emit('match_library_details_opened', { status: stateLabel(sum), origin: origin });
+  }
+  // « SUPPRIMER DU SERVEUR » (privacy, mock-up 3): an admin of the active club erases a match of the server for the
+  // whole club; the copy on this device stays. Not offered for the match being captured here.
+  function serverDeletable(sum) {
+    var A = window.VolleyAccount,
+      L = window.VolleySyncLibrary,
+      id = sum && (sum.serverId || serverIdOf(sum));
+    if (!A || !L || !L.deleteMatch || !A.signedIn() || !id || (sum.current && isActive(sum))) return null;
+    var active = A.cachedClubId(),
+      club = A.cachedClubs().filter(function (c) {
+        return c.id === active;
+      })[0];
+    return club && club.role === 'ADMIN' ? id : null;
+  }
+  function renderServerDelete(sum, confirming) {
+    var box = $('matchInfoServer'),
+      id = serverDeletable(sum);
+    if (!box) return;
+    box.hidden = !id;
+    if (!id) return (box.innerHTML = '');
+    box.innerHTML = confirming
+      ? '<h3 class="library-server-delete-title">' +
+        esc(t('library.serverDeleteTitle')) +
+        '</h3><ul class="library-server-delete-list"><li>' +
+        esc(t('library.serverDeleteAll')) +
+        '</li><li>' +
+        esc(t('library.serverDeleteLinks')) +
+        '</li><li>' +
+        esc(t('library.serverDeleteLocal')) +
+        '</li></ul><div class="library-server-delete-actions"><button type="button" class="library-server-delete-go" data-server-delete-go>' +
+        esc(t('library.serverDelete')) +
+        '</button><button type="button" data-server-delete-cancel>' +
+        esc(t('common.cancel')) +
+        '</button></div><p class="library-server-delete-msg" role="status" aria-live="polite"></p>'
+      : '<button type="button" class="library-server-delete" data-server-delete>' +
+        esc(t('library.serverDelete')) +
+        '</button>';
+  }
+  function deleteFromServer(sum) {
+    var id = serverDeletable(sum),
+      box = $('matchInfoServer'),
+      go = box && box.querySelector('[data-server-delete-go]'),
+      msg = box && box.querySelector('.library-server-delete-msg');
+    if (!id || !go) return;
+    go.disabled = true;
+    if (msg) msg.textContent = t('library.serverDeleting');
+    window.VolleySyncLibrary.deleteMatch(id).then(function (r) {
+      if (!r.ok) {
+        go.disabled = false;
+        if (msg) msg.textContent = t('library.serverDeleteFailed', { reason: r.error });
+        return;
+      }
+      var c = storageGet(KSRV, null);
+      if (c && Array.isArray(c.matches)) {
+        c.matches = c.matches.filter(function (m) {
+          return m.id !== id;
+        });
+        storageSet(KSRV, c);
+      }
+      closeDialog($('matchInfoDialog'));
+      renderLibrary();
+      setStatus('matchLibraryStatus', t('library.serverDeleted'), 'success');
+      emit('match_library_server_deleted', {});
+    });
   }
   function prepareReplay(sum) {
     persistSelected(sum);
@@ -1467,6 +1532,12 @@
       var button = event.target.closest('[data-library-open]');
       if (!button || button.disabled || !state.selected) return;
       doLibraryAction(button.dataset.libraryOpen, state.selected);
+    });
+    $('matchInfoServer').addEventListener('click', function (event) {
+      var el = event.target.closest('[data-server-delete],[data-server-delete-go],[data-server-delete-cancel]');
+      if (!el || el.disabled || !state.info) return;
+      if (el.hasAttribute('data-server-delete-go')) deleteFromServer(state.info);
+      else renderServerDelete(state.info, el.hasAttribute('data-server-delete'));
     });
     document.querySelectorAll('[data-dialog-close]').forEach(function (button) {
       button.addEventListener('click', function () {
