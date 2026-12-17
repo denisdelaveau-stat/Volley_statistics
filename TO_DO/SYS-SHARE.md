@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SHARE` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.19 |
+| Version | 0.20 |
 | Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-12-17 |
 | Source of truth | None yet. The application as built keeps every match on the device (SYS-DATA). |
@@ -71,7 +71,7 @@ matches can be pushed to an account later. Base features work without an account
 | `SYS-SHARE-13` | The file of a match captured locally (`-32`) can be imported into the owner's account by a signed-in user, as a new synchronized match, idempotently by `matchId` and `eventId`. The local match itself is not converted (`-31`). Built: « Envoyer vers mon compte » in the library (`UI-LIBRARY-26`); the id of the server match comes from the account and the local id, the id of each event from the file, the sender is `import-<server id>`, so a second send adds nothing. | R10, D6 |
 | `SYS-SHARE-14` | Matches are kept permanently unless deleted by the owner or a club admin, or under a written deletion request; the maintainer runs cleanup only under a written policy. A club admin deletes a match from the server in the match details of the Match Library (« SUPPRIMER DU SERVEUR », UI-LIBRARY-27); the copy on the device stays. An account deletes itself (« SUPPRIMER MON COMPTE », built 2026-12-17, migration 010): its account, its personal environment and its matches, its subscriptions and follows are erased; the matches it recorded for a club stay with the club and pass to another admin; the last admin of a club that has other members is refused (`LAST_ADMIN`) until another admin is named; a club where it is alone is erased with it. No retention limit (decision 2026-12-17). | R12, D11; product owner, 2026-12-17 |
 | `SYS-SHARE-15` | Retired in 0.6 (replaced by `-26`). | D15 |
-| `SYS-SHARE-26` | Player names and data are personal data, and a club may hold data of minors: a privacy review (SYS-SEC), with a rule for minors, is done and recorded before any real data reaches a server. Rule for minors (decision 2026-12-17): an account needs « J’ai 15 ans ou plus » ticked at sign-up; every public view (match link, club link, supporter) shows a player by first name and number only, the family name never leaves the club (migration 010, `public_names`). The review is `TO_DO/PRIVACY-REVIEW.md`; the user-facing text is `privacy.html` (FR/EN), linked from the home, the sign-up and the account. | Multi-club decision; product owner, 2026-12-17 |
+| `SYS-SHARE-26` | Player names and data are personal data, and a club may hold data of minors: a privacy review (SYS-SEC), with a rule for minors, is done and recorded before any real data reaches a server. Rule for minors (decision 2026-12-17): an account needs « J’ai 15 ans ou plus » ticked at sign-up, wherever it is created (Settings, the subscription dialog of a supporter, the « ÊTRE PRÉVENU » sheet of the Spectator View); every public view (match link, club link, supporter) shows a player by first name and number only, the family name never leaves the club (migration 010, `public_names`). The review is `TO_DO/PRIVACY-REVIEW.md`; the user-facing text is `privacy.html` (FR/EN), linked from the home, the sign-up and the account. | Multi-club decision; product owner, 2026-12-17 |
 | `SYS-SHARE-28` | Protection of user data: a user reads or changes only the content that belongs to a club they are a member of, or the single match of a share link they hold (read only). Everything else is refused by default, whatever the screen, the API or the realtime channel used, and a refusal never reveals whether the content exists. | Data protection decision |
 | `SYS-SHARE-29` | Every club role (`ADMIN`, `COACH`, `SCORER`) needs an account and a signed-in session; a spectator needs none. The role of a member in a club decides what they can do in that club, as in the table of §6.4; the server checks it on every request. | Club roles decision |
 | `SYS-SHARE-30` | The role chosen in the Settings of the application (home screen cards) is a display preference only: it never grants a right. The rights come from the role of the account in the club. | Club roles decision |
@@ -236,7 +236,7 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | `SYS-SHARE-40`, `-41` | `tests/test_sys/test_supporters.py` (subscription, ticked teams, count without names, live matches, leaving, revoked link), `test_club_link_and_rest.py::test_10_4_to_10_7_…`; pgTAP 006 |
 | `SYS-SHARE-42` | `tests/test_sys/test_notifications.py::test_12_one_notification_only_for_the_followed_team_and_the_switch_on` (base), `::test_12_10_…`; `tests/unit/sw-push.test.js`; pgTAP 007; delivery by the push service: by hand |
 | `SYS-SHARE-43` | pgTAP 009 (21 checks); `tests/spectator/test_video_share.py`; `tests/unit/sync-share-view.test.js` |
-| `SYS-SHARE-44` | pgTAP 011 (16 checks); `tests/spectator/test_notify.py` (10); `tests/test_sys/test_notify_from_share.py` (real server); `tests/unit/sync-account.test.js` « a link by e-mail », « PKCE »; the e-mail itself: SYS-MANUAL-TESTS 4.1 to 4.3 |
+| `SYS-SHARE-44` | pgTAP 011 (16 checks); `tests/spectator/test_notify.py` (10); `tests/test_sys/test_notify_from_share.py` (real server, green 2026-12-17: TEST_SYS 81 passed); `tests/unit/sync-account.test.js` « a link by e-mail », « PKCE »; the e-mail itself: SYS-MANUAL-TESTS 4.1 to 4.3 |
 
 ## 10. History
 
@@ -261,6 +261,7 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | 0.17 | 2026-12-17 | `-43` trusted spectator: may set the Twitch channel of a match of a followed team (migration 009). |
 | 0.18 | 2026-12-17 | Privacy (migration 010): `-14` delete a match from the server, delete my account (club matches kept, `LAST_ADMIN`); `-26` rule for minors (15 or older for an account, first name and number in public views), privacy review and page. |
 | 0.19 | 2026-12-17 | `-44` be notified from a share link, sign-in by a link by e-mail (spectator onboarding S1 + S2, migration 011). |
+| 0.20 | 2026-12-17 | `-26` the « 15 ans ou plus » box wherever an account is created (also the supporter subscription dialog); `-44` verified on the test server (migration 011 applied, TEST_SYS green). |
 
 ### Open questions
 
