@@ -583,6 +583,19 @@ lien reçu par e-mail.
 5. À savoir : le serveur d'e-mails intégré de Supabase limite le nombre d'e-mails par heure. Pour de vrais utilisateurs,
    brancher un serveur SMTP (Authentication › SMTP Settings), à prévoir pour la production.
 
+### 5.10 Kit d'invitation et canaux des abonnés (migration `012`)
+
+Le club fait, à partir d'un lien d'abonnement, un QR code, une affiche et un visuel Instagram ; chaque abonnement garde
+son canal (QR, affiche, Instagram, invitation, « Être prévenu », lien), le club en voit le nombre, jamais qui. Un
+supporter abonné peut inviter un proche avec un lien à lui (un mois, 10 en cours au plus).
+
+1. Appliquer la migration : `npx.cmd supabase db push --remote` (la CLI ne liste que `012_invite_kit.sql`, répondre
+   `Y`).
+2. Relancer les tests de sécurité : `node supabase/tests/run-remote.mjs` (18 vérifications de plus dans
+   `012_invite_kit.test.sql`), ou le job CI « TEST_SYS database ».
+3. Rien à régler dans le tableau de bord. L'ancienne appli continue de marcher : `accept_subscription` avec un seul
+   argument est toujours accepté.
+
 ## 6. Les règles de sécurité, expliquées
 
 1. **Aucune écriture directe.** Les rôles `anon` et `authenticated` ne peuvent faire ni `insert`, ni `update`, ni
