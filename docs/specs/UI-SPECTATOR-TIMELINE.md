@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-TIMELINE` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.3 |
 | Applies to | Volley Horizon v1.28.0 (timeline geometry last changed in v1.26.1) |
-| Last review | 2026-11-29 |
+| Last review | 2026-12-17 |
 | Source of truth | `js/spectator-timeline.js` (`visibleRows`, `renderRow`, `eventCard`), `js/spectator-core.js` (`modelV2`, `modelV1`, `terminalV2`), `spectator.js` (`render`), `spectator.html` (`[data-panel="live-timeline"]`, `#soundToggle`), `spectator.css`, `js/spectator-effects.js`, `css/spectator-effects.css`, `sounds/` |
 | Related specs | UI-SPECTATOR (shell, set selector), DOM-STATS-15 (SO / BP), SYS-JSON, SYS-DESIGN-02 (role colours) |
 
@@ -99,7 +99,8 @@ Elements: `[data-order]`, `#windowSize`, `#homeName`, `#awayName`, `#timelineSet
 
 Geometry (v1.26.1): row grid 460 / 156 / 460 px, row height ≤ 105 px, spine at 49–51 % of the board at 1536 × 1024;
 connectors 40 px; delta bars 38 × 28 px; score pill 50 px high, at least 148 px wide; HOME avatar 62 px (52 px at
-≤ 1100 px); list 1100 px wide at ≤ 900 px; title and footer at least 690 px at ≤ 780 px.
+≤ 1100 px); list 1100 px wide at ≤ 900 px; title and footer at least 690 px at ≤ 780 px. In the video view the
+timeline has its own narrow layout instead (number above the action, no name, no lead bars): UI-SPECTATOR-VIDEO-16.
 
 Tokens: cyan `#22d3ee`, score background `#05070b`, side-out `#ffd43b`, HOME green `#18b85a`, AWAY red `#d90429`.
 
@@ -134,3 +135,4 @@ least 44 px; contrast at least 4.5:1. Texts: `spectator.*` keys.
 | 1.0 | 2026-11-28 | First version; replaces `docs/VolleyLive_Spectator_Timeline_Specification.md` (which had consolidated the v1.0 draft and the v1.16–v1.18 notes; its table of resolved conflicts stays in the archived copy). |
 | 1.1 | 2026-11-28 | Live KILL / ACE / BLOCK / FAULT effects (sound and card animation) for Activity Focus players, SOUND ON/OFF switch, deduplication and reduced motion (UI-SPECTATOR-TIMELINE-17 to -22), from `docs/archive/superseded-specs/VOLLEYLIVE_SPECTATOR_EFFECTS_SPEC.md`. |
 | 1.2 | 2026-11-29 | References only: the effects working spec moved to `docs/archive/superseded-specs/`. |
+| 1.3 | 2026-12-17 | Reference only: the narrow layout of the video view is UI-SPECTATOR-VIDEO-16. |

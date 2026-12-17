@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-VIDEO` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | Volley Horizon v1.28.0, branch `spectator_v2` |
-| Last review | 2026-12-16 |
-| Source of truth | `js/shared-video.js` (`normalizeChannel`, `channelOf`, `createDelay`, `playerUrl`), `js/spectator-video.js`, `css/spectator-video.css`, `js/sync-share.js` (section « VIDÉO EN DIRECT ») |
+| Last review | 2026-12-17 |
+| Source of truth | `js/shared-video.js` (`normalizeChannel`, `channelOf`, `createDelay`, `playerUrl`), `js/spectator-video.js`, `css/spectator-video.css`, `js/spectator-wmn-view.js` (`playerName`, `refreshWmnText`), `js/sync-share.js` (section « VIDÉO EN DIRECT ») |
 | Related specs | UI-SPECTATOR (shell), UI-SPECTATOR-SCORE, UI-SPECTATOR-TIMELINE, UI-SPECTATOR-GRAPH, UI-SPECTATOR-NOW (draft), UI-LIBRARY (share sheet, `-21`), SYS-SEC, SYS-I18N. Full target with later phases: `TO_DO/UI-SPECTATOR-VIDEO.md` (draft) |
 
 ## 1. Purpose
@@ -51,6 +51,8 @@ and the statistics always come from the Volley Horizon match data, and the Spect
 | `UI-SPECTATOR-VIDEO-12` | The switch of the video is never in the header (its room is the brand's on a phone): « ✕ VIDÉO » next to the delay pill while the video is on, « ▶ VIDÉO » at the end of the set bar while it is off. Switching off gives back the usual Spectator View with the tab chosen before, the set bar and the panels in their place. | Decision 2026-12-16 |
 | `UI-SPECTATOR-VIDEO-13` | While the player is shown, each new match document waits the delay before it is shown (score, timeline, graph, momentum, What Matters Now and effects alike), in arrival order; the first document is shown at once. The default delay is 6 s, from 0 to 30 s, kept on the device (`volleySpectator.video.delay`). With 0 s, without the player, or when the video is switched off, nothing waits and what waited is shown at once. | Decision 2026-12-16 (6 s) |
 | `UI-SPECTATOR-VIDEO-14` | The yellow pill « ⏱ Score −N s » opens the sheet « LE SCORE ATTEND LA VIDÉO » with an explanation, « −1 s » / « +1 s », the value, the hint « Le score arrive avant le point ? Ajoutez du retard. Il arrive après ? Retirez-en. De 0 à 30 s, retenu sur cet appareil. », « OK » and « 0 s (sans attente) ». The sheet sits under the pill, never over the player. | Mock-ups 2026-12-16 |
+| `UI-SPECTATOR-VIDEO-16` | In the video view the timeline fits the width it is given (the column on the right on a computer, from about 330 px; the full width under the video in portrait and in phone landscape) instead of its own 1100 px layout (UI-SPECTATOR-TIMELINE geometry): each row is « HOME card | score | AWAY marker » with no sideways scroll and nothing cut at either edge; a HOME card shows the player number (30 px circle) above the action, without the player name and without the position; no lead bars or connectors (the score pill says the lead); the spine stops at the title; the filter bar is compact (96 px controls). Without the video the timeline is unchanged. | Defect « timeline rognée » (TO_DO/RELEASE-1.0 §6); user decision 2026-12-17 |
+| `UI-SPECTATOR-VIDEO-17` | No player name in the video view: the « DERNIER POINT » card gives the number (`-09`), the timeline the number above the action (`-16`), and the What Matters Now card names a HOME player « #n » only (« #12 : 4 points sur ses 4 dernières attaques saisies. »). Switching the video on or off rebuilds the shown card at once: « #n Nom » comes back without the video (UI-SPECTATOR-NOW-68). | User decision 2026-12-17 |
 | `UI-SPECTATOR-VIDEO-15` | `window.VolleySpectator.video` gives `getState()`, `getChannelName()`, `getDelaySeconds()` and `waiting()` (documents waiting). | Testability |
 
 ## 5. States, errors and edge cases
@@ -96,6 +98,7 @@ Every control is a button of at least 44 px high (the pills 32 px, with an `aria
 | `UI-SPECTATOR-VIDEO-09`, `-10` | `tests/spectator/test_video.py::test_iphone_13_portrait_score_video_last_point_and_closed_panels` |
 | `UI-SPECTATOR-VIDEO-11` | `tests/spectator/test_video.py::test_iphone_13_portrait_score_video_last_point_and_closed_panels`, `::test_iphone_13_landscape_video_on_the_left_column_on_the_right`, `::test_computer_video_almost_full_width_then_about_65_percent_with_a_panel` |
 | `UI-SPECTATOR-VIDEO-12` | `tests/spectator/test_video.py::test_not_now_gives_the_usual_view_and_the_video_switch_brings_it_back` |
+| `UI-SPECTATOR-VIDEO-16`, `-17` | `tests/spectator/test_video.py::test_video_timeline_fits_its_column_with_a_long_set` (computer 1440 and 1024 px, iPhone 13 portrait and landscape), `::test_computer_video_almost_full_width_then_about_65_percent_with_a_panel` |
 | `UI-SPECTATOR-VIDEO-13`, `-14`, `-15` | `tests/spectator/test_video.py::test_the_score_waits_the_delay_and_the_pill_changes_it`; `tests/unit/shared-video.test.js` « the first document shows at once, the next ones wait the delay », « documents keep their order and a late check shows only the latest due », « with no delay nothing waits; changing the delay applies to what waits », « the delay stays between 0 and 30 s, 6 s when unreadable » |
 | Real Twitch channel on a real match | Manual check on GitHub Pages: player, delay felt right, iPhone 13 portrait and landscape (not automated: Twitch is never called by the tests). |
 
@@ -104,3 +107,4 @@ Every control is a button of at least 44 px high (the pills 32 px, with an `aria
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-16 | Short version built: channel in the match object, Twitch notice, layout E, delay per device (6 s by default). |
+| 1.1 | 2026-12-17 | The timeline fits its column in the video view (`-16`, the clipped timeline on a computer); no player name in the video view (`-17`). Build 469. |

@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-NOW` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 1.3 (phases 1 and 2 built 2026-12-15, variant D of the mock-ups; first tuning 2026-12-16) |
+| Version | 1.4 (phases 1 and 2 built 2026-12-15, variant D of the mock-ups; first tuning 2026-12-16) |
 | Applies to | Target, after Volley Horizon v1.28.0 |
-| Last review | 2026-12-15 |
+| Last review | 2026-12-17 |
 | Source of truth | First slice: `js/spectator-wmn.js` (engine: detectors, relevance, policy; pure), `js/spectator-wmn-view.js` (card), `spectator-live-config.js` (`VolleySpectatorConfig.insights`), `#wmnCard` in `spectator.html`, `spectator.css`. Official wording in `UI-SPECTATOR-16` (docs/specs). |
 | Related specs | As built: [UI-SPECTATOR](../docs/specs/UI-SPECTATOR.md) (shell, set bar, HOME / AWAY), [UI-SPECTATOR-SCORE](../docs/specs/UI-SPECTATOR-SCORE.md) (momentum), [UI-SPECTATOR-TIMELINE](../docs/specs/UI-SPECTATOR-TIMELINE.md), [UI-SPECTATOR-GRAPH](../docs/specs/UI-SPECTATOR-GRAPH.md), [UI-SPECTATOR-RANKING](../docs/specs/UI-SPECTATOR-RANKING.md), [UI-COACH-INSIGHTS](../docs/specs/UI-COACH-INSIGHTS.md) (the Coach « Alertes »), [UI-COACH-ROTATIONS](../docs/specs/UI-COACH-ROTATIONS.md), [DOM-STATS](../docs/specs/DOM-STATS.md), [DOM-THRESHOLDS](../docs/specs/DOM-THRESHOLDS.md), [DOM-MATCH](../docs/specs/DOM-MATCH.md), [SYS-JSON](../docs/specs/SYS-JSON.md), [SYS-DATA](../docs/specs/SYS-DATA.md), [SYS-ARCH](../docs/specs/SYS-ARCH.md), [SYS-I18N](../docs/specs/SYS-I18N.md), [SYS-DESIGN](../docs/specs/SYS-DESIGN.md), [SYS-SEC](../docs/specs/SYS-SEC.md), [SYS-PWA](../docs/specs/SYS-PWA.md). Drafts: [UI-SPECTATOR-VIDEO](UI-SPECTATOR-VIDEO.md) (video, Companion View, presentation offset), [UI-SPECTATOR-FOLLOW](../docs/specs/UI-SPECTATOR-FOLLOW.md) (Follow a player, built), [SYS-SHARE](SYS-SHARE.md) (live updates, `CORRECTION` events), [SYS-SYNC](SYS-SYNC.md) |
 
@@ -267,7 +267,7 @@ like the timeline, the momentum and the score evolution.
 | `UI-SPECTATOR-NOW-65` | An insight text is built from a structured template: a dictionary key and its parameters (team, numbers, score, player), not from free text; detector logic does not depend on the language. | Draft §16; SYS-I18N-03 |
 | `UI-SPECTATOR-NOW-66` | The texts are keys `spectator.wmn.*` present in French and English with the same placeholders (the French default applies, SYS-I18N-01, -04); the French wording of section 8.1 is proposed and the English wording is its translation. | Draft §16; SYS-I18N-01, -04, -05 |
 | `UI-SPECTATOR-NOW-67` | A change of language re-renders the shown insight from its evidence, without recomputing it. | Draft §10, §16 |
-| `UI-SPECTATOR-NOW-68` | The texts name the teams « HOME » and « AWAY », not translated, and HOME players as « #n Nom » (« Joueur HOME » when the name is missing). | UI-SPECTATOR-08, SYS-I18N-08, UI-SPECTATOR-TIMELINE-08 |
+| `UI-SPECTATOR-NOW-68` | The texts name the teams « HOME » and « AWAY », not translated, and HOME players as « #n Nom » (« Joueur HOME » when the name is missing); « #n » only while the video is on (UI-SPECTATOR-VIDEO-17). | UI-SPECTATOR-08, SYS-I18N-08, UI-SPECTATOR-TIMELINE-08 |
 | `UI-SPECTATOR-NOW-69` | The wording states facts: no cause, no subjective label (« imbattable », « en difficulté ») and no claim beyond the evidence. | Draft §6.4; UI-COACH-INSIGHTS-04 |
 | `UI-SPECTATOR-NOW-70` | Texts and names inserted as HTML are escaped (`VolleyDom.esc`). | SYS-I18N-09, SYS-SEC-01 |
 | `UI-SPECTATOR-NOW-71` | If a generative model rewrites the copy in a later version, the generated wording never introduces a factual claim beyond the structured evidence; V1 has none. | Draft §16 |
@@ -616,6 +616,7 @@ do not have; where it does not contradict them, it aligns on them).
 | 1.1 | 2026-12-15 | First slice built (phase 1, variant D): four detectors, relevance, policy, card; decisions D2, D5, D8, D9 taken; deviations at the top of this document; traceability rows marked « Built ». |
 | 1.2 | 2026-12-15 | Phase 2 built (rotation, player, reception) and D1 switch; note at the top. |
 | 1.3 | 2026-12-16 | First tuning on replays (note at the top): set point run, set won, cooldown per type and team 6 min, story family, large lead (`-09`, `-10`, `-15`, `-30`, `-31`); `tools/wmn_replay.py`. |
+| 1.4 | 2026-12-17 | `-68`: a HOME player is « #n » only while the video is on (UI-SPECTATOR-VIDEO-17). |
 
 ### Decisions to confirm
 
