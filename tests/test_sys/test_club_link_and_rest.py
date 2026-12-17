@@ -20,6 +20,7 @@ def test_0b_settings_card_configures_the_server_and_signs_in(device):
     p.wait_for_selector("#accEmail", timeout=10000)
     p.fill("#accEmail", account_email("olivia"))  # 0b.5 (a new account: « CRÉER UN COMPTE »)
     p.fill("#accPassword", PASSWORD)
+    p.locator("#accAge").check()  # « J'ai 15 ans ou plus » (UI-HOME-23)
     p.locator("[data-account-up]").click()
     CREATED.add(account_email("olivia"))
     p.wait_for_selector("[data-account-email]", timeout=15000)

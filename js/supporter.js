@@ -57,7 +57,7 @@
     return;
   }
 
-  var view = { mode: 'closed', clubName: '', clubs: null, message: '', busy: false, confirmLeave: null };
+  var view = { mode: 'closed', clubName: '', clubs: null, message: '', busy: false, confirmLeave: null, age: false };
 
   function dialog() {
     var d = document.getElementById('supporterDialog');
@@ -68,6 +68,13 @@
     d.setAttribute('aria-labelledby', 'supporterTitle');
     document.body.appendChild(d);
     d.addEventListener('click', onClick);
+    // « J'ai 15 ans ou plus » (SYS-SHARE-26): needed to create an account, not to sign in.
+    d.addEventListener('change', function (e) {
+      if (e.target.id !== 'supAge') return;
+      view.age = !!e.target.checked;
+      var up = d.querySelector('[data-sup-up]');
+      if (up) up.disabled = view.busy || !view.age;
+    });
     d.addEventListener('close', function () {
       view.mode = 'closed';
     });
@@ -106,8 +113,14 @@
         esc(t('settings.account.email')) +
         '"><input type="password" id="supPassword" class="acc-input" autocomplete="current-password" placeholder="' +
         esc(t('settings.account.password')) +
-        '"><div class="share-actions"><button type="button" class="mh-primary" data-sup-up' +
-        (view.busy ? ' disabled' : '') +
+        '"><label class="acc-age"><input type="checkbox" id="supAge"' +
+        (view.age ? ' checked' : '') +
+        '><span>' +
+        esc(t('settings.account.age')) +
+        ' <a class="acc-link" href="privacy.html" target="_blank" rel="noopener">' +
+        esc(t('settings.account.privacy')) +
+        '</a>.</span></label><div class="share-actions"><button type="button" class="mh-primary" data-sup-up' +
+        (view.busy || !view.age ? ' disabled' : '') +
         '>' +
         esc(t('supporter.createAccount')) +
         '</button><button type="button" data-sup-in' +
@@ -265,6 +278,10 @@
     var email = (document.getElementById('supEmail') || {}).value || '',
       password = (document.getElementById('supPassword') || {}).value || '';
     email = email.trim();
+    if (kind === 'signUp' && !view.age) {
+      view.message = t('settings.account.ageNeed');
+      return draw();
+    }
     if (!email || !password) {
       view.message = t('settings.account.need');
       return draw();

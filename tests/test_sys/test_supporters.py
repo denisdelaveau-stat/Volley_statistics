@@ -17,6 +17,7 @@ def test_8_9_a_supporter_subscribes_by_the_link_and_ticks_the_team(club_with_lin
     assert "subscribe" not in pc.page.evaluate("location.hash"), "9.2: the token leaves the address bar"
     pc.page.fill("#supEmail", account_email("samir"))
     pc.page.fill("#supPassword", PASSWORD)
+    pc.page.locator("#supAge").check()  # « J'ai 15 ans ou plus » (SYS-SHARE-26)
     pc.page.locator("[data-sup-up]").click()
     CREATED.add(account_email("samir"))
     pc.page.wait_for_selector("[data-sup-team]", timeout=15000)

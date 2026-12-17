@@ -28,8 +28,17 @@ def open_link(_chromium, hash):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto(SPECTATOR_URI + hash)
-    page.wait_for_function("!!(window.VolleySpectatorNotify && window.VolleySpectator.getModel().rallies.length)", timeout=20000)
-    page.wait_for_timeout(2000)
+    page.wait_for_function(
+        "!!window.VolleySpectatorNotify && /EN DIRECT/.test((document.getElementById('shareState') || {}).innerText || '')",
+        timeout=20000,
+    )
+    page.wait_for_timeout(1500)
+    probe = page.evaluate(
+        "h => VolleySpectatorShare.rpc('share_notify_target', { p_token: h.slice(7).split('&')[0], p_match_id: null })"
+        ".then(r => r.error ? r.error.message : 'ok')",
+        hash,
+    )
+    assert probe == "ok", f"share_notify_target: {probe} (migration 011 applied on the test project?)"
     return context, page, errors
 
 
