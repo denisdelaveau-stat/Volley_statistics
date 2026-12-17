@@ -4,7 +4,9 @@
  *   - states: LIVE, RECONNECTING (a poll failed), STALE (no answer for STALE_AFTER ms, with the time of the last good
  *     read), OFFLINE_COPY (the copy kept on the device is shown while the network is unreachable), ENDED (the match
  *     ended: polling stops, the final state stays on screen), INVALID (revoked, expired or unknown link: polling stops);
- *   - a link only ever reads: nothing here writes. */
+ *   - a link only ever reads: nothing here writes;
+ *   - the Twitch channel kept on the server (« video » of the answer, migration 009) replaces the one of the match
+ *     object once the server has one (null: removed); a change of it alone shows the document again. */
 (function (root, factory) {
   var api = factory(root.VolleySyncDocument);
   if (typeof module === 'object' && module.exports) module.exports = api;
@@ -26,6 +28,8 @@
       failures = 0,
       shown = false,
       lastGood = null,
+      video, // undefined: the server never had one (the match object decides); else { provider, channel } or null
+      matchId = null,
       state = { kind: 'RECONNECTING', since: null },
       setT = options.setTimer || setTimeout,
       clearT = options.clearTimer || clearTimeout;
@@ -42,7 +46,12 @@
     }
     function show(offline) {
       var doc = Doc.build(rows, new Date(options.now()).toISOString());
-      if (doc) options.onDoc(doc, { lastSequence: last, offline: !!offline, ended: ended() });
+      if (doc && video !== undefined) {
+        doc.match = doc.match || {};
+        if (video) doc.match.video = video;
+        else delete doc.match.video;
+      }
+      if (doc) options.onDoc(doc, { lastSequence: last, offline: !!offline, ended: ended(), matchId: matchId });
       return !!doc;
     }
     function addRows(list) {
@@ -72,10 +81,19 @@
           if (stopped) return;
           if (r && r.error) return failed(r.error);
           var data = (r && r.data) || {},
-            added = addRows(data.events);
+            added = addRows(data.events),
+            videoChanged = false;
+          if (data.matchId) matchId = data.matchId;
+          if (
+            Object.prototype.hasOwnProperty.call(data, 'video') &&
+            JSON.stringify(data.video) !== JSON.stringify(video)
+          ) {
+            video = data.video || null;
+            videoChanged = true;
+          }
           failures = 0;
           lastGood = options.now();
-          if (added || !shown || state.kind === 'OFFLINE_COPY') shown = show(false) || shown;
+          if (added || videoChanged || !shown || state.kind === 'OFFLINE_COPY') shown = show(false) || shown;
           if (added && options.cache) options.cache.save(rows);
           if (ended()) {
             setState('ENDED');

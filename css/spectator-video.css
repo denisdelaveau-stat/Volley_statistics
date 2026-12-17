@@ -305,6 +305,168 @@ body.video-on .live-card-grid {
   color: #02182f;
 }
 
+/* A trusted spectator adds the video (js/spectator-video-share.js, UI-SPECTATOR-VIDEO-20 to -23): « ＋ VIDÉO » at the
+   end of the set bar, the invitation under it, the link in the delay sheet and the bottom sheet. */
+.video-add {
+  min-height: 36px;
+}
+.video-invite {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: start;
+  margin: 8px 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--vl-accent, var(--cyan));
+  border-radius: 14px;
+  background: var(--sp-card, var(--panel));
+  font-size: 13px;
+  line-height: 1.35;
+}
+.video-invite[hidden] {
+  display: none;
+}
+.video-invite-icon {
+  font-size: 22px;
+}
+.video-invite strong {
+  display: block;
+}
+.video-invite span:not(.video-invite-icon) {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.video-invite .video-primary {
+  margin-top: 8px;
+  min-height: 40px;
+  background: var(--vl-accent, var(--cyan));
+  color: #02182f;
+}
+.video-invite-close {
+  min-width: 44px;
+  min-height: 44px;
+  margin: -8px -8px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.video-change-link {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--vl-accent, var(--cyan));
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.video-share-sheet {
+  width: min(100%, 520px);
+  max-width: 100%;
+  margin: auto auto 0;
+  padding: 10px 18px max(22px, env(safe-area-inset-bottom));
+  border: 1px solid var(--sp-line, var(--line));
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background: var(--sp-card, var(--panel));
+  color: var(--sp-text, var(--text));
+  font-size: 14px;
+  line-height: 1.45;
+}
+.video-share-sheet::backdrop {
+  background: #000a;
+}
+.video-share-grab {
+  width: 44px;
+  height: 5px;
+  margin: 0 auto 12px;
+  border-radius: 3px;
+  background: var(--sp-line, var(--line));
+}
+.video-share-sheet h2 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--vl-accent, var(--cyan));
+}
+.video-share-sheet p {
+  margin: 0 0 10px;
+}
+.video-share-who {
+  color: #6ff0a3;
+  font-size: 12px;
+}
+.video-share-field span {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+.video-share-field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--sp-line, var(--line));
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+.video-share-consent {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-bottom: 10px;
+}
+.video-share-consent input {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--vl-accent, var(--cyan));
+}
+.video-share-hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+.video-share-msg:empty {
+  display: none;
+}
+.video-share-msg {
+  color: var(--yellow);
+  font-size: 13px;
+}
+.video-share-sheet .video-sheet-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.video-share-sheet .video-sheet-actions button {
+  min-height: 46px;
+}
+.video-share-remove {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+  border: 0;
+  background: transparent;
+  color: #ff8a9a;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
 /* The timeline in the video view (right column on a computer, under the video in portrait): its own 1100 px
    layout was clipped on both sides. Here it fits: card | score | card, small cards with the number above the
    action (no player name), no lead bars (the score says it), and a compact filter bar. */

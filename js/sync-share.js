@@ -162,7 +162,8 @@
   // ------------------------------------------------ Twitch video of the match (short version of UI-SPECTATOR-VIDEO)
   // The channel is stored in the match object (match.video) of the match recorded on this device: it travels to the
   // spectators with the next MATCH_UPDATED (js/sync-capture.js), so it can be set or changed at any time, even during
-  // the match. Another device cannot change it.
+  // the match. Another device cannot change it. Since migration 009 the channel is also written on the server
+  // (set_match_video), where a trusted spectator may change it too: the last change wins (UI-SPECTATOR-VIDEO-19).
   function recordedMatch(matchId) {
     var VC = window.VolleyCapture,
       m = VC && VC.match;
@@ -214,7 +215,33 @@
     // m is the live object of the capture when the capture holds this match, so its next saves keep the video.
     localStorage.setItem(window.VolleyDomain.STORAGE.captureMatch, JSON.stringify(m));
     if (window.VolleySyncCapture && window.VolleySyncCapture.reconcileNow) window.VolleySyncCapture.reconcileNow();
+    sendVideo(video);
     return true;
+  }
+  // The same change on the server. A failure (offline) is said; the match object still carries the channel.
+  function sendVideo(video) {
+    var A = window.VolleyAccount,
+      c = current;
+    if (!A || !A.signedIn || !A.signedIn() || !c) return;
+    Promise.resolve(
+      A.client().rpc('set_match_video', {
+        p_match_id: c.matchId,
+        p_channel: video ? video.channel : '',
+        p_consent: !!video,
+      })
+    ).then(
+      function (r) {
+        if (r && r.error) failedVideo(c);
+      },
+      function () {
+        failedVideo(c);
+      }
+    );
+  }
+  function failedVideo(c) {
+    if (current !== c) return;
+    current.videoMessage = t('share.video.serverFailed');
+    draw();
   }
   function saveVideo() {
     var V = window.VolleyVideo,

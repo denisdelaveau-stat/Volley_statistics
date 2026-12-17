@@ -162,6 +162,11 @@
   function api_() {
     return window.VolleySpectator;
   }
+  // The match now shown: a trusted spectator may add its video (js/spectator-video-share.js, migration 009).
+  function knownMatch(id) {
+    var VS = window.VolleySpectatorVideoShare;
+    if (id && VS && VS.setMatch) VS.setMatch(id);
+  }
   // « Antibes_vs_Nice_2026-12-11 » → two names (the title given at creation).
   function teamsOf(title) {
     var parts = String(title || '').split('_vs_');
@@ -185,7 +190,8 @@
         return Date.now();
       },
       cache: makeCache(matchId || ''),
-      onDoc: function (doc) {
+      onDoc: function (doc, info) {
+        knownMatch(matchId || (info && info.matchId));
         try {
           api.setLive(doc);
         } catch (e) {
@@ -315,6 +321,7 @@
   function backToList() {
     if (running) running.stop();
     running = null;
+    if (window.VolleySpectatorVideoShare) window.VolleySpectatorVideoShare.setMatch(null);
     ['clubBack', 'shareState', 'shareBanner'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.remove();
@@ -342,6 +349,7 @@
         },
         cache: makeCache('s' + found.token),
         onDoc: function (doc) {
+          knownMatch(found.token);
           try {
             api.setLive(doc);
           } catch (e) {

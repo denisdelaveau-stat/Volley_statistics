@@ -267,6 +267,11 @@
     applyPanels();
     syncQueue();
     renderSide();
+    after();
+  }
+  // js/spectator-video-share.js (trusted spectator) adds its button, invitation and link after each render.
+  function after() {
+    if (S.video && S.video.afterRender) S.video.afterRender();
   }
   function applyPanels() {
     var on = document.body.classList.contains('video-on');
@@ -380,7 +385,7 @@
   function renderSheet() {
     var sheet = stage.querySelector('#videoDelaySheet');
     sheet.hidden = !state.sheet;
-    if (!state.sheet) return;
+    if (!state.sheet) return after();
     sheet.innerHTML =
       '<h2 id="videoDelayTitle">' +
       esc(t('spectator.video.delayTitle')) +
@@ -394,6 +399,7 @@
       '<button type="button" class="video-secondary" id="videoDelayZero">' +
       esc(t('spectator.video.delayZero')) +
       '</button></div>';
+    after();
   }
 
   build();
