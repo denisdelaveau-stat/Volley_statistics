@@ -305,6 +305,127 @@ body.video-on .live-card-grid {
   color: #02182f;
 }
 
+/* The timeline in the video view (right column on a computer, under the video in portrait): its own 1100 px
+   layout was clipped on both sides. Here it fits: card | score | card, small cards with the number above the
+   action (no player name), no lead bars (the score says it), and a compact filter bar. */
+.video-panels .timeline-filterbar {
+  min-height: 0;
+  gap: 8px;
+  padding: 0 0 8px;
+}
+.video-panels .segment button,
+.video-panels .timeline-filterbar select {
+  width: 96px;
+  min-height: 40px;
+  font-size: 12px;
+}
+.video-panels .timeline-board {
+  overflow-x: hidden;
+}
+.video-panels .timeline-title,
+.video-panels .timeline-list,
+.video-panels .timeline-footer {
+  width: auto;
+  min-width: 0;
+}
+.video-panels .timeline-title {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  padding: 8px;
+}
+.video-panels .timeline-title > div {
+  width: auto;
+}
+.video-panels .timeline-title > strong {
+  width: auto;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.video-panels .timeline-title h1 {
+  font-size: 15px;
+}
+.video-panels .timeline-list {
+  padding: 6px 8px 10px;
+}
+.video-panels .tl-row {
+  grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr);
+  column-gap: 6px;
+  min-height: 72px;
+}
+.video-panels .timeline-connector,
+.video-panels .delta-lane {
+  display: none;
+}
+.video-panels .event-slot,
+.video-panels .event-card {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+.video-panels .event-slot {
+  min-height: 56px;
+}
+.video-panels .event-card {
+  min-height: 54px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 6px;
+}
+.video-panels .avatar {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border-width: 2px;
+}
+.video-panels .avatar strong {
+  font-size: 13px;
+}
+.video-panels .avatar small {
+  display: none;
+}
+.video-panels .event-copy {
+  flex: 0 1 auto;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+}
+/* Only the number (in the circle) and the action: no player name in this narrow column. */
+.video-panels .event-name {
+  display: none;
+}
+.video-panels .home-action {
+  margin-top: 0;
+  padding: 2px 4px;
+  font-size: 10px;
+  letter-spacing: 0;
+}
+.video-panels .away-marker {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-width: 2px;
+  font-size: 15px;
+}
+.video-panels .score-node {
+  height: 38px;
+}
+/* The spine joins the shorter rows and stops at the title. */
+.video-panels .score-node::before {
+  top: -18px;
+  bottom: -18px;
+}
+.video-panels .score-pill {
+  height: 36px;
+  grid-template-columns: 1fr 10px 1fr;
+  font-size: 17px;
+}
+.video-panels .rally-caption {
+  width: 62px;
+  height: 18px;
+  font-size: 9px;
+}
+
 /* Phone and tablet in portrait: the video from one edge of the screen to the other, whatever the page padding. */
 @media (max-width: 1023px) and (orientation: portrait) {
   .video-stage {

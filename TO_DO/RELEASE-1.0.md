@@ -68,7 +68,7 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 
 ## 6. Défauts connus à corriger avant la sortie
 
-- [ ] **moi** : sur ordinateur, la timeline est rognée dans la colonne de droite (vidéo + panneau ouvert).
+- [x] **moi** : sur ordinateur, la timeline est rognée dans la colonne de droite (vidéo + panneau ouvert).
 - [ ] **moi** : générateur du site (`site_gen.py`) retrouvé ou réécrit, pour ne plus modifier le site à la main.
 
 ## 7. Sortie

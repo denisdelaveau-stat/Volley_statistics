@@ -8,7 +8,7 @@ import mimetypes
 import os
 
 from helpers import ROOT
-from spectator_support import archive_v1
+from spectator_support import archive_v1, evolution_fixture
 
 HOST = "http://vh.test/"
 IPHONE_13 = {"width": 390, "height": 844}
@@ -155,8 +155,42 @@ def test_computer_video_almost_full_width_then_about_65_percent_with_a_panel(bro
     frame, panel, stage = box(page, "#videoFrame"), box(page, "#videoPanels"), box(page, "#videoStage")
     assert 0.55 < frame["width"] / stage["width"] < 0.7
     assert panel["x"] >= frame["x"] + frame["width"]
+    assert_timeline_fits_the_column(page)
     assert errors == []
     page.close()
+
+
+def assert_timeline_fits_the_column(page):
+    # The timeline fits the right column: no sideways scroll, no card, score or marker cut at either edge.
+    fit = page.evaluate(
+        """() => { const b = document.querySelector('#videoPanels .timeline-board'), r = b.getBoundingClientRect();
+        const cut = [...b.querySelectorAll('.event-card, .score-pill, .away-marker, .rally-caption')]
+          .filter(e => { const q = e.getBoundingClientRect(); return q.left < r.left - 0.5 || q.right > r.right + 0.5; });
+        return {scroll: b.scrollWidth - b.clientWidth, cut: cut.length, rows: b.querySelectorAll('.tl-row').length}; }"""
+    )
+    assert fit["rows"] > 0 and fit["scroll"] <= 1 and fit["cut"] == 0, fit
+
+
+def test_video_timeline_fits_its_column_with_a_long_set(browser):
+    for viewport in (COMPUTER, {"width": 1024, "height": 768}, IPHONE_13, IPHONE_13_LANDSCAPE):
+        doc = evolution_fixture()
+        doc["match"]["video"] = {"provider": "TWITCH", "channel": "club_44"}
+        page, errors, _ = open_video(browser, doc, viewport=viewport, consent=True)
+        page.click('[data-video-panel="timeline"]')
+        page.wait_for_timeout(100)
+        shot(page, "video-timeline-%dx%d" % (viewport["width"], viewport["height"]))
+        assert_timeline_fits_the_column(page)
+        # Number above the action, no player name in this column.
+        card = page.locator("#videoPanels .event-card").first
+        assert card.locator(".event-name").is_hidden()
+        assert card.locator(".avatar").bounding_box()["y"] < card.locator(".home-action").bounding_box()["y"]
+        # The « À SUIVRE » card names the player by the number only while the video is on, by name without it.
+        wmn = page.locator("#wmnCard")
+        assert "#12" in wmn.inner_text() and "Sam" not in wmn.inner_text()
+        page.click("#videoToggle")
+        assert "#12 Sam Delaveau" in wmn.inner_text()
+        assert errors == []
+        page.close()
 
 
 def test_the_score_waits_the_delay_and_the_pill_changes_it(browser):

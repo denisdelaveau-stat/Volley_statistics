@@ -240,6 +240,8 @@
     toggle.textContent = on ? t('spectator.video.hide') : t('spectator.video.showShort');
     toggle.setAttribute('aria-label', on ? t('spectator.video.hideLabel') : t('spectator.video.showLabel'));
     document.body.classList.toggle('video-on', on);
+    if (window.VolleySpectatorParts && window.VolleySpectatorParts.refreshWmnText)
+      window.VolleySpectatorParts.refreshWmnText();
     stage.hidden = !on;
     stage.dataset.videoState = videoState();
     if (on) tools.appendChild(toggle);
