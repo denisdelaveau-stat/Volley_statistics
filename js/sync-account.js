@@ -238,6 +238,57 @@
       return true;
     },
     cachedClubId: activeId,
+    // Account deletion (migration 010): what would be erased and what the clubs keep, read before the confirmation.
+    deletionPreview: function () {
+      var c = need();
+      if (!c || !signedIn()) return Promise.resolve({ ok: false, error: 'SIGNED_OUT' });
+      return Promise.resolve(c.rpc('account_deletion_preview', {})).then(
+        function (r) {
+          if (r && r.error) return { ok: false, error: r.error.message || String(r.error) };
+          var d = (r && r.data) || {};
+          return {
+            ok: true,
+            blockingClubs: Array.isArray(d.blockingClubs) ? d.blockingClubs : [],
+            erasedMatches: d.erasedMatches || 0,
+            keptMatches: d.keptMatches || 0,
+          };
+        },
+        function (e) {
+          return { ok: false, error: (e && e.message) || 'NETWORK' };
+        }
+      );
+    },
+    // Deletes the account on the server, then forgets the session and the account's lists on this device. The matches
+    // of this device stay. LAST_ADMIN: the account is the last admin of a club that has other members.
+    deleteAccount: function () {
+      var c = need();
+      if (!c || !signedIn()) return Promise.resolve({ ok: false, error: 'SIGNED_OUT' });
+      return Promise.resolve(c.rpc('delete_my_account', {})).then(
+        function (r) {
+          if (r && r.error) {
+            var m = r.error.message || String(r.error);
+            return { ok: false, error: /LAST_ADMIN/.test(m) ? 'LAST_ADMIN' : m };
+          }
+          [CACHE, CLUBS, ACTIVE].forEach(function (k) {
+            try {
+              root.localStorage.removeItem(k);
+            } catch (e) {
+              /* nothing kept */
+            }
+          });
+          return Promise.resolve(c.auth.signOut({ scope: 'local' }))
+            .catch(function () {})
+            .then(function () {
+              session = null;
+              notify();
+              return { ok: true };
+            });
+        },
+        function (e) {
+          return { ok: false, error: (e && e.message) || 'NETWORK' };
+        }
+      );
+    },
     // Tests only.
     use: function (f) {
       factory = f;
