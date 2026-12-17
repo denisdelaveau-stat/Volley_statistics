@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-SHARE` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.16 |
+| Version | 0.17 |
 | Applies to | Target, after Volley Horizon v1.28.0 |
-| Last review | 2026-12-13 |
+| Last review | 2026-12-17 |
 | Source of truth | None yet. The application as built keeps every match on the device (SYS-DATA). |
 | Related specs | SYS-SYNC (events, ordering, synchronization protocol, delivery plan), SYS-SERVER (server, API, security, hosting), SYS-SUMMARY, SYS-JSON (schema 2.1 document), SYS-DATA, SYS-SEC, UI-HUB (conflict dialog), UI-SPECTATOR, UI-COACH |
 
@@ -87,6 +87,7 @@ matches can be pushed to an account later. Base features work without an account
 | `SYS-SHARE-40` | **Supporter account and club subscription** (built, slice D1, 2026-12-12; verified on the test server by TEST_SYS, 2026-12-13). A person can create an account with no club role. It has no right on any club and reads like a link holder (`-08`). It subscribes to a club through a **subscription link** that the club distributes (made and revoked by the club `COACH` or `ADMIN`, like the club link `-38`; there is no open search of clubs). Once subscribed, the supporter sees the list of the followable teams of that club (`-41`) and ticks those to follow; a library section « Matchs en direct de mes équipes » lists the live matches of the ticked teams and opens them in the Spectator View (`UI-SPECTATOR-10` states). The supporter can untick a team or leave the club at any time. A spectator can still follow a single match with a link and no account (`-09`). | Product owner, 2026-12-12 |
 | `SYS-SHARE-41` | **Followable teams** (built, slice D1, 2026-12-12; verified on the test server by TEST_SYS, 2026-12-13). Teams are created from the team name of each synchronized match (a typo makes a second team; accepted for D1). The club `ADMIN` decides, per team, whether it appears in the list offered to subscribers, and which of its matches are public; the default is not followable. A supporter never sees a team that is not followable, nor a club they are not subscribed to. What a supporter sees goes through the publication filter (no private notes, no correction reasons, A3c) and respects the rule for minors (`-26`). The choice of teams is a private list of the supporter: the club sees at most a count per team, never who follows. | Product owner, 2026-12-12 |
 | `SYS-SHARE-42` | **Start-of-match notification** (built, slice D2, 2026-12-12; the queue and its recipients verified by TEST_SYS when the database is reachable; the delivery by the push service checked by hand). Decided: the sender is an Edge Function woken by a database webhook on a queue table filled once per match (when `MATCH_STARTED` has been received less than 15 minutes ago and the match has a team); the switch « Me notifier » is in « Mes équipes », per device. A supporter who ticked a team (`-40`) and has allowed notifications receives one notification when a match of that team starts (`MATCH_STARTED`), once per match, with the team names only. Opt-in per device, and a supporter can turn it off per team (unticking the team also stops it). Delivery is best effort: on iPhone it needs the application installed on the home screen (iOS 16.4 or later) and a permission asked after a tap; no notification is a promise. The private key of the sender stays on the server side and never in the repository. | Product owner, 2026-12-12 |
+| `SYS-SHARE-43` | **Trusted spectator and the match video** (built 2026-12-17, migration 009, UI-SPECTATOR-VIDEO-18 to -23; pgTAP 009 green on the test server). A supporter who is signed in, subscribed to the club (`-40`) and follows the team of the match (`-41`) is a trusted spectator: besides the club staff, they may set, change or remove the Twitch channel of that match, and nothing else. The channel is kept on the server; the last change wins; the server keeps who and when, shown only to those who may change it, never to a link holder. A link holder (`-08`, `-09`) still only reads. To be restricted later if abused (product owner: « on verra plus tard si on restreint »). | Product owner, 2026-12-17 |
 | `SYS-SHARE-27` | Before the first real club: backups of the database are in place and a storage quota per club is defined. | Multi-club decision |
 
 ### 4.4 Behaviour shown to the user
@@ -233,6 +234,7 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | `SYS-SHARE-38` | `tests/test_sys/test_club_link_and_rest.py::test_7b_the_club_link_lists_live_matches_follows_one_and_can_be_revoked`; pgTAP 001, 005 |
 | `SYS-SHARE-40`, `-41` | `tests/test_sys/test_supporters.py` (subscription, ticked teams, count without names, live matches, leaving, revoked link), `test_club_link_and_rest.py::test_10_4_to_10_7_…`; pgTAP 006 |
 | `SYS-SHARE-42` | `tests/test_sys/test_notifications.py::test_12_one_notification_only_for_the_followed_team_and_the_switch_on` (base), `::test_12_10_…`; `tests/unit/sw-push.test.js`; pgTAP 007; delivery by the push service: by hand |
+| `SYS-SHARE-43` | pgTAP 009 (21 checks); `tests/spectator/test_video_share.py`; `tests/unit/sync-share-view.test.js` |
 
 ## 10. History
 
@@ -254,6 +256,7 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | 0.15 | 2026-12-13 | `-02` (the Coach View of a server match follows it without reload: 3 s read of `last_sequence`, document downloaded again only if it moved) and `-16` (the capture shows « Last sync: HH:MM ») are built; only `-13` and `-24` remain. |
 | 0.16 | 2026-12-13 | `-13` (send the file of a local match to the active club, idempotent) and `-24` (clubs of the account with their role, active club chosen in the Settings and followed by the new match, the club link, the supporters and the server library) are built. Not converted: the copies already downloaded on a device keep no club and stay listed whatever the active club. |
 | 0.12 | 2026-12-12 | Supporters built (slice D1, migration `006`): subscription link, followable teams, « Mes équipes », live matches of the ticked teams, Spectator View by account (`-40`, `-41`). The notification (`-42`) stays proposed (D2). |
+| 0.17 | 2026-12-17 | `-43` trusted spectator: may set the Twitch channel of a match of a followed team (migration 009). |
 
 ### Open questions
 

@@ -4,15 +4,15 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR` |
 | Status | Current |
-| Version | 1.14 |
+| Version | 1.15 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-16 |
+| Last review | 2026-12-17 |
 | Source of truth | `spectator.html`, `spectator.js` (`window.VolleySpectator`), `js/spectator-core.js` (state, view models), `js/spectator-graph.js` (`updateSetSelector`), `js/spectator-wmn.js` and `js/spectator-wmn-view.js` (What Matters Now), `spectator.css` |
 | Related specs | UI-SPECTATOR-SCORE, UI-SPECTATOR-TIMELINE, UI-SPECTATOR-GRAPH, UI-SPECTATOR-RANKING, UI-SPECTATOR-FOLLOW, UI-SPECTATOR-NOW (draft, `TO_DO/`), UI-LIBRARY-10 (entry), SYS-JSON, SYS-DATA, SYS-I18N-08 |
 
 ## 1. Purpose
 
-The Spectator View is the read-only page (`spectator.html`) for the public: score and momentum, timeline, score and
+The Spectator View is the read-only page (`spectator.html`) for the public (one exception: a trusted spectator may set the Twitch channel of the match, UI-SPECTATOR-VIDEO-18): score and momentum, timeline, score and
 fault evolution, ranking, followed players. This spec covers what all five tabs share.
 
 ## 2. Scope
@@ -111,3 +111,4 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | 1.12 | 2026-12-15 | What Matters Now: switch « REPÈRES ON / OFF » and phase 2 (rotation, player, reception) (`-16`). |
 | 1.13 | 2026-12-16 | What Matters Now, first tuning on replays: about 5 cards per set (`-16`). |
 | 1.14 | 2026-12-16 | When the match has a Twitch channel, the Spectator View can show the video first (layout E, tabs bar hidden, panels on demand): see UI-SPECTATOR-VIDEO. |
+| 1.15 | 2026-12-17 | A trusted spectator may add, change or remove the Twitch video of the match (« ＋ VIDÉO », invitation, sheet): see UI-SPECTATOR-VIDEO 1.2. |
