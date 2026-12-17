@@ -198,6 +198,10 @@ def test_the_switch_turns_notifications_on_and_off_for_this_device(browser):
     page, errors = open_teams(browser, PUSH)
     switch = page.locator("[data-sup-push]")
     assert switch.get_attribute("aria-checked") == "false"
+    # A switch, not a stretched white button (it was unstyled in this sheet): 44 × 26 px, dark track.
+    box = switch.bounding_box()
+    assert abs(box["width"] - 44) < 1 and abs(box["height"] - 26) < 1
+    assert page.evaluate("getComputedStyle(document.querySelector('[data-sup-push]')).backgroundColor") == "rgb(39, 66, 95)"
     switch.click()
     page.wait_for_timeout(600)
     assert switch.get_attribute("aria-checked") == "true"

@@ -140,12 +140,13 @@ test('the critical score comes first, then comeback / lead change, momentum, ser
 });
 
 // Policy
-const cand = (id, type, relevanceScore, cls, priority = 'NORMAL') => ({
+const cand = (id, type, relevanceScore, cls, priority = 'NORMAL', team = 'HOME') => ({
   id,
   type,
   relevanceScore,
   class: cls,
   priority,
+  team,
 });
 
 test('policy: nothing below the threshold, one insight at a time', () => {
@@ -172,7 +173,7 @@ test('policy: cooldown per type, but a set point is never held back', () => {
   p.step([cand('a', 'SERVICE_RUN', 80, 5)], 0);
   p.step([], 1000);
   assert.equal(p.step([cand('b', 'SERVICE_RUN', 90, 5)], 20000), null, 'same type in the cooldown');
-  assert.equal(p.step([cand('c', 'SERVICE_RUN', 90, 5)], 46000 + 1000).id, 'c');
+  assert.equal(p.step([cand('c', 'SERVICE_RUN', 90, 5)], cfg.cooldownMs + 1000).id, 'c');
   const q = W.policy(cfg);
   q.step([cand('s1', 'CRITICAL_SCORE', 100, 1, 'CRITICAL')], 0);
   q.step([], 1000);
@@ -187,10 +188,43 @@ test('policy: replacement by a higher class at once, by the margin only after th
   assert.equal(p.step([a, better], 1000).id, 'b', 'higher class');
   const q = W.policy(cfg);
   const x = cand('x', 'SERVICE_RUN', 72, 5);
-  const y = cand('y', 'MOMENTUM_SHIFT', 90, 5);
+  const y = cand('y', 'PLAYER_HOT_STRETCH', 90, 5);
   q.step([x], 0);
   assert.equal(q.step([x, y], 5000).id, 'x', 'before the minimum lifetime');
   assert.equal(q.step([x, y], cfg.minLifetimeMs).id, 'y', 'margin reached after the minimum lifetime');
+});
+
+test('policy: the cooldown is per team, and a run tells one story until a higher class', () => {
+  const p = W.policy(cfg);
+  p.step([cand('m', 'MOMENTUM_SHIFT', 85, 3, 'HIGH')], 0);
+  p.step([], 1000);
+  assert.equal(p.step([cand('s', 'SERVICE_RUN', 90, 5)], 60000), null, 'a service run of the same team: same story');
+  assert.equal(
+    p.step([cand('m2', 'MOMENTUM_SHIFT', 85, 3, 'HIGH', 'AWAY')], 61000).id,
+    'm2',
+    'a swing to the other team'
+  );
+  p.step([], 62000);
+  assert.equal(p.step([cand('c', 'COMEBACK', 90, 2, 'HIGH')], 63000).id, 'c', 'a comeback of the same team is news');
+});
+
+test('tuning: a set point run is one instance; nothing once the set is won on the score', () => {
+  const a = W.detect(set('HA'.repeat(11) + 'HHH'), cfg).filter((c) => c.type === 'CRITICAL_SCORE');
+  assert.equal(a.length, 0);
+  const s24 = set('HA'.repeat(21) + 'HHH'); // 24–21
+  const s24b = set('HA'.repeat(21) + 'HHHA'); // 24–22: the same run of set points
+  const id1 = W.detect(s24, cfg).filter((c) => c.type === 'CRITICAL_SCORE')[0].id;
+  const id2 = W.detect(s24b, cfg).filter((c) => c.type === 'CRITICAL_SCORE')[0].id;
+  assert.equal(id1, id2);
+  assert.deepEqual(W.detect(set('HA'.repeat(21) + 'HHHH'), cfg), [], '25–21: the set is over');
+});
+
+test('tuning: a run that only widens a large lead raises no momentum and no service run', () => {
+  const lead = 'HHHHHH' + 'AH'.repeat(6); // 12–6 after an even stretch that ends the first momentum
+  const c = W.detect(set(lead + 'HHHHHH'), cfg).map((x) => x.type);
+  assert.ok(!c.includes('MOMENTUM_SHIFT') && !c.includes('SERVICE_RUN'), c.join());
+  const close = W.detect(set('HAHAHA' + 'HHHHHH'), cfg).map((x) => x.type);
+  assert.ok(close.includes('MOMENTUM_SHIFT') && close.includes('SERVICE_RUN'), close.join());
 });
 
 test('policy: a CRITICAL insight is not expired by the maximum lifetime while it holds', () => {

@@ -274,3 +274,29 @@ test('a match opened from the list reads through its own call', async () => {
   await new Promise((r) => setImmediate(r));
   assert.deepEqual(seen, [0]);
 });
+
+// UI-SPECTATOR-VIDEO-19: the channel kept on the server (migration 009) replaces the one of the match object.
+test('the video of the server replaces the channel of the match object; a change of it alone shows the match again', async () => {
+  const withVideo = (events, video) => ({ data: { matchId: 'm1', lastSequence: 9, events, video } });
+  const own = ev(1, 'MATCH_CREATED', {
+    match: { id: 'm1', currentSet: 1, video: { provider: 'TWITCH', channel: 'scorer_tv' } },
+  });
+  const h = harness([
+    ok([own, action(2)]),
+    withVideo([], { provider: 'TWITCH', channel: 'fan_cam' }),
+    withVideo([], null),
+    withVideo([], null),
+  ]);
+  h.view.start();
+  await h.flush();
+  assert.equal(h.docs[0].doc.match.video.channel, 'scorer_tv', 'no video key: the match object decides');
+  assert.equal(h.docs[0].info.matchId, 'm1');
+  await h.tick();
+  assert.equal(h.docs.length, 2, 'only the video changed: the match is shown again');
+  assert.equal(h.docs[1].doc.match.video.channel, 'fan_cam');
+  await h.tick();
+  assert.equal(h.docs.length, 3);
+  assert.equal(h.docs[2].doc.match.video, undefined, 'video null: removed, even if the match object had one');
+  await h.tick();
+  assert.equal(h.docs.length, 3, 'the same answer again: nothing shown again');
+});

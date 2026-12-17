@@ -1,6 +1,6 @@
 /* Volley Live Capture v1.28.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-live-capture-v1.28.0-b460';
+var CACHE = 'volley-live-capture-v1.28.0-b472';
 var ASSETS = [
   './',
   'index.html',
@@ -158,6 +158,10 @@ var ASSETS = [
   'js/spectator-wmn.js',
   'js/spectator-wmn-view.js',
   'css/spectator-effects.css',
+  'css/spectator-video.css',
+  'js/spectator-video.js',
+  'js/spectator-video-share.js',
+  'js/shared-video.js',
   'sounds/kill.wav',
   'sounds/ace.wav',
   'sounds/block.wav',

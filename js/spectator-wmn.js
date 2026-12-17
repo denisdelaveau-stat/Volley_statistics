@@ -16,12 +16,12 @@
     threshold: 70,
     minLifetimeMs: 12000,
     maxLifetimeMs: 30000,
-    cooldownMs: 45000,
+    cooldownMs: 360000,
     replacementMargin: 15,
     weights: { magnitude: 0.25, recency: 0.2, matchImportance: 0.25, confidence: 0.15, novelty: 0.15 },
     recencyDecayPerRally: 20,
-    momentumShift: { enabled: true, windowSize: 8, entryThreshold: 0.7, exitThreshold: 0.6 },
-    serviceRun: { enabled: true, minRun: 4 },
+    momentumShift: { enabled: true, windowSize: 8, entryThreshold: 0.7, exitThreshold: 0.6, maxLeadAtStart: 4 },
+    serviceRun: { enabled: true, minRun: 4, maxLeadAtStart: 4 },
     comeback: { enabled: true, minDeficit: 5 },
     leadChange: { enabled: true },
     criticalScore: { enabled: true, flowWindow: 5 },
@@ -39,6 +39,14 @@
     SERVICE_RUN: 5,
     PLAYER_HOT_STRETCH: 5,
     PERFORMANCE_CHANGE: 6,
+  };
+  // Insights that tell the same story, a team on a run: after one of them about a team, another one about that team waits
+  // for the cooldown unless it is of a higher class (a comeback after a momentum shift is news; a service run is not).
+  var FAMILY = {
+    MOMENTUM_SHIFT: 'RUN',
+    SERVICE_RUN: 'RUN',
+    COMEBACK: 'RUN',
+    LEAD_CHANGE: 'RUN',
   };
   var PRIORITY = { 1: 'CRITICAL', 2: 'HIGH', 3: 'HIGH', 4: 'NORMAL', 5: 'NORMAL', 6: 'NORMAL' };
 
@@ -150,6 +158,9 @@
           break;
         }
       if (trig < 0) return;
+      // A team already well ahead when its run began only widens a lead the scoreboard shows: nothing new to say.
+      var before = trig - w >= 0 ? rallies[trig - w] : null;
+      if (before && scoreOf(before, side) - scoreOf(before, other(side)) > o.maxLeadAtStart) return;
       var won = Math.round(share(n - 1, side) * w),
         streak = 0;
       for (var k = n - 1; k >= 0 && rallies[k].winner === rallies[n - 1].winner; k--) streak++;
@@ -191,6 +202,10 @@
     var run = 0;
     for (var i = n - 1; i >= 0 && rallies[i].winner === last.winner && rallies[i].serving === last.winner; i--) run++;
     if (run < cfg.serviceRun.minRun) return [];
+    // As for the momentum: a run that only widens a large lead says nothing the scoreboard does not.
+    var side = last.winner,
+      before = n - run - 1 >= 0 ? rallies[n - run - 1] : null;
+    if (before && scoreOf(before, side) - scoreOf(before, other(side)) > cfg.serviceRun.maxLeadAtStart) return [];
     var first = n - run,
       trig = first + cfg.serviceRun.minRun - 1;
     return [
@@ -301,6 +316,9 @@
 
   // Critical Score Context (UI-SPECTATOR-NOW-15, -16): set point or match point at the current score, with the recent
   // flow that the scoreboard does not give.
+  function leaderAtPoint(r, side, t) {
+    return scoreOf(r, side) > scoreOf(r, other(side)) && scoreOf(r, side) >= t - 1;
+  }
   function criticalScore(input, cfg) {
     var rallies = input.rallies,
       n = rallies.length;
@@ -309,6 +327,10 @@
       t = target(input),
       side = last.homeScore > last.awayScore ? 'HOME' : last.awayScore > last.homeScore ? 'AWAY' : null;
     if (!side || scoreOf(last, side) < t - 1) return [];
+    // One instance for the whole run of set points of that team (-31): its trigger is the first of them, and the
+    // evidence follows the current score.
+    var start = n - 1;
+    while (start - 1 >= 0 && leaderAtPoint(rallies[start - 1], side, t)) start--;
     var toWin = (input.rules || {}).setsToWin === 2 ? 2 : 3,
       won = ((input.setsWon || {})[side.toLowerCase()] || 0) === toWin - 1,
       k = Math.min(cfg.criticalScore.flowWindow, n),
@@ -320,7 +342,7 @@
         'CRITICAL_SCORE',
         side,
         input,
-        n - 1,
+        start,
         { magnitude: 100, recency: 100, matchImportance: 100, confidence: 100, novelty: 100 },
         [
           { metric: 'point', value: won ? 'MATCH' : 'SET' },
@@ -505,12 +527,20 @@
     ];
   }
 
+  // The set is won on the score (target reached with two points ahead): nothing is said until the next set starts.
+  function setOver(input, last) {
+    var t = target(input),
+      hi = Math.max(last.homeScore, last.awayScore),
+      lo = Math.min(last.homeScore, last.awayScore);
+    return hi >= t && hi - lo >= 2;
+  }
+
   // Candidates of the live set: a pure function of its rallies (UI-SPECTATOR-NOW-22).
   // input: { set, rallies: [{ id, winner, serving, homeScore, awayScore }], setsWon: { home, away }, rules }.
   function detect(input, cfg) {
     cfg = cfg && cfg.weights ? cfg : config(cfg);
     var rallies = (input && input.rallies) || [];
-    if (!rallies.length) return [];
+    if (!rallies.length || setOver(input, rallies[rallies.length - 1])) return [];
     var list = [];
     if (cfg.criticalScore.enabled) list = list.concat(criticalScore(input, cfg));
     list = list.concat(comebackAndLead(input, cfg));
@@ -534,16 +564,22 @@
       dismissed = {},
       retired = {}; // ids that expired: never shown again
 
+    function coolKey(c) {
+      return (FAMILY[c.type] || c.type) + ':' + c.team;
+    }
     function eligible(c, now) {
       if (dismissed[c.id] || retired[c.id]) return false;
       if (c.priority === 'CRITICAL') return true; // a set or match point is never held back
       if (c.relevanceScore < cfg.threshold) return false;
-      return !(lastByType[c.type] != null && now - lastByType[c.type] < cfg.cooldownMs);
+      // The cooldown is per type (or family) and team: the same kind of news about the same team waits; a swing to the
+      // other team does not, nor a story of a higher class.
+      var last = lastByType[coolKey(c)];
+      return !(last && now - last.at < cfg.cooldownMs && last.class <= c.class);
     }
     function present(c, now) {
       shown = c;
       shownAt = now;
-      lastByType[c.type] = now;
+      lastByType[coolKey(c)] = { at: now, class: c.class };
       return shown;
     }
     // Returns the insight to show now, or null.

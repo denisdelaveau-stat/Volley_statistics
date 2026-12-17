@@ -51,10 +51,13 @@
     })[0];
     return item ? item.value : null;
   }
-  // « #n Nom », « Joueur HOME » when the name is missing (UI-SPECTATOR-NOW-68).
+  // « #n Nom », « Joueur HOME » when the name is missing (UI-SPECTATOR-NOW-68). With the video on, the number only
+  // (UI-SPECTATOR-VIDEO: no player name in the video view).
   function playerName(i) {
-    var name = ev(i, 'name');
-    return name ? '#' + ev(i, 'number') + ' ' + name : t('spectator.wmn.homePlayer');
+    var name = ev(i, 'name'),
+      number = ev(i, 'number');
+    if (document.body.classList.contains('video-on') && number != null) return '#' + number;
+    return name ? '#' + number + ' ' + name : t('spectator.wmn.homePlayer');
   }
   function label(i) {
     return t('spectator.wmn.type.' + (i.type === 'CRITICAL_SCORE' ? ev(i, 'point') : i.type));
@@ -263,6 +266,12 @@
       }
     });
   }
+
+  // The video switched on or off: the same card, its text rebuilt (with or without the player name).
+  P.refreshWmnText = function () {
+    if (!$('wmnCard') || $('wmnCard').hidden) return;
+    show(policy.current());
+  };
 
   P.renderWmn = function () {
     bind();

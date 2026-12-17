@@ -542,6 +542,17 @@ dans le dépôt ni dans le chat : tu la tapes toi-même.**
 6. Sur l'iPhone et l'iPad : ajouter VolleyLive à l'écran d'accueil (iOS 16.4 ou plus), l'ouvrir depuis l'icône, puis
    « Mes équipes » et l'interrupteur « Me notifier ».
 
+### 5.7 Vidéo Twitch du match, spectateur de confiance (migration `009`)
+
+La chaîne Twitch d'un match est rangée sur le serveur (`matches.video`). Peuvent la poser, la changer ou la retirer :
+le staff du club (marqueur, coach, admin) et un **spectateur de confiance**, c'est-à-dire un compte connecté, abonné au
+club et qui suit l'équipe du match. Un lien de match ou de club ne fait que la lire. Le dernier changement gagne.
+
+1. Appliquer la migration : `npx.cmd supabase db push --remote` (la CLI ne liste que `009_match_video.sql`, répondre `Y`).
+2. Relancer les tests de sécurité : `node supabase/tests/run-remote.mjs` (21 vérifications de plus dans
+   `009_match_video.test.sql`), ou le job CI « TEST_SYS database ».
+3. Rien à régler dans le tableau de bord : pas de secret, pas de fonction à déployer.
+
 ## 6. Les règles de sécurité, expliquées
 
 1. **Aucune écriture directe.** Les rôles `anon` et `authenticated` ne peuvent faire ni `insert`, ni `update`, ni

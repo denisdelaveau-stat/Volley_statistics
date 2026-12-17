@@ -74,6 +74,7 @@ module.exports = [
       'js/spectator-follow-form.js',
       'js/spectator-follow-alerts.js',
       'js/spectator-wmn.js',
+      'js/shared-video.js',
     ],
     languageOptions: { globals: { module: 'readonly', require: 'readonly' } },
   },
