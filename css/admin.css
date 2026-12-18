@@ -413,9 +413,41 @@ tr.row:hover td {
 @media (max-width: 800px) {
   .ad-app {
     grid-template-columns: 1fr;
+    align-content: start;
   }
+  /* Narrow window: the menu becomes a bar above the page (never hidden: every screen stays reachable). */
   .ad-side {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    border-right: 0;
+    border-bottom: 1px solid var(--ad-line);
+    padding: 10px 12px;
+  }
+  .ad-side > small,
+  .ad-side nav a.ad-soon,
+  .ad-side nav small {
     display: none;
+  }
+  .ad-side nav {
+    order: 3;
+    width: 100%;
+    display: flex;
+    overflow-x: auto;
+    margin: 4px 0 0;
+  }
+  .ad-side nav a {
+    white-space: nowrap;
+    padding: 8px 10px;
+  }
+  .ad-side nav a i {
+    float: none;
+    margin-left: 6px;
+  }
+  .ad-me {
+    margin: 0 0 0 auto;
+    display: flex;
+    align-items: center;
   }
   .ad-app main {
     padding: 16px;
