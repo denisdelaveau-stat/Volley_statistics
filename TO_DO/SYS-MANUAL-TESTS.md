@@ -44,6 +44,31 @@ powershell -ExecutionPolicy Bypass -File tests/test_sys/run.ps1
 | 4.2 | iPhone / visiteur | ouvrir le lien de l'e-mail dans Safari (même appareil) | la Vue Spectateur du même match, connecté, « 🔔 PRÉVENU ✓ », message « Connecté : … » | |
 | 4.3 | PC / Réglages | « RECEVOIR UN LIEN PAR E-MAIL » avec une adresse, puis ouvrir le lien sur le PC | l'accueil, connecté ; plus de `?code=` dans l'adresse | |
 
+## 5. Kit d'invitation (migration 012 appliquée)
+
+| # | Appareil / rôle | À faire | Attendu | Résultat |
+|---|---|---|---|---|
+| 5.1 | iPad / coach | « Supporters », « ＋ Créer le lien d'abonnement », « 🎁 KIT D'INVITATION », AFFICHE, A4, « 🖨 IMPRIMER / PDF » | la feuille d'impression ne montre que l'affiche, sur une page A4 ; « Enregistrer en PDF » donne un PDF lisible | |
+| 5.2 | iPhone / autre personne | scanner le QR de l'affiche avec l'appareil photo, créer un compte | l'accueil « Suivre les matchs de … » ; dans « Supporters » du coach, « Affiche » passe à 1 | |
+| 5.3 | iPad / coach | onglet INSTAGRAM, « ⬇︎ ENREGISTRER L'IMAGE » | la feuille de partage d'iOS propose « Enregistrer l'image » ; l'image carrée est dans Photos, le QR se scanne | |
+| 5.4 | iPhone / supporter | « Mes équipes », « 👋 INVITER UN PROCHE », « Envoyer » par Messages à un autre téléphone qui s'abonne | dans « Supporters » du coach, « Invitation d'un supporter » passe à 1 | |
+
+## 6. Résultat final (migration 013 appliquée, fonction redéployée)
+
+| # | Appareil / rôle | À faire | Attendu | Résultat |
+|---|---|---|---|---|
+| 6.1 | iPhone / supporter | « Mes équipes » : « Me notifier » activé, « Résultat final » activé pour l'équipe | rien ne change pour le club | |
+| 6.2 | iPad / marqueur | finir un match de cette équipe | dans la minute, l'iPhone reçoit « Fin du match : X gagne » et le score par set | |
+| 6.3 | iPhone / supporter | « Résultat final » coupé, un autre match se finit | pas de notification de fin ; celle du début arrive toujours | |
+
+## 7. Annuaire « Clubs » (migration 013 appliquée)
+
+| # | Appareil / rôle | À faire | Attendu | Résultat |
+|---|---|---|---|---|
+| 7.1 | iPad / admin | « Supporters » : ville, « Apparaître dans l'annuaire », une équipe en « PUBLIQUE » | enregistré sans erreur | |
+| 7.2 | iPhone / sans compte | accueil, carte « CLUBS » | le club dans la liste ; en direct, son match en haut avec le score ; « REGARDER » ouvre le match | |
+| 7.3 | iPhone / sans compte | page du club, « 🔔 SUIVRE », lien e-mail, l'ouvrir | retour sur la page du club, équipe « SUIVIE ✓ » ; dans « Supporters », « Annuaire « Clubs » » passe à 1 | |
+
 ## Hors de ce plan (pas encore construit)
 
 Téléchargement d'un match en fichier depuis la liste serveur, plan payant et sauvegardes (A4). Administration web : clubs, membres et invitations, matchs, liens partagés, règle des mineurs, version anglaise.

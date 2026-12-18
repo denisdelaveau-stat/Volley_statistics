@@ -176,7 +176,7 @@ def main():
         return 0
     code = 0
     if js:
-        code |= subprocess.run(["npx", "eslint", "--max-warnings", "0", *js], cwd=ROOT, shell=sys.platform == "win32").returncode
+        code |= subprocess.run(["npx", "eslint", "--no-warn-ignored", "--max-warnings", "0", *js], cwd=ROOT, shell=sys.platform == "win32").returncode
         code |= subprocess.run(["npx", "prettier", "--check", *js], cwd=ROOT, shell=sys.platform == "win32").returncode
     if units:
         code |= subprocess.run(["node", "--test", *units], cwd=ROOT).returncode

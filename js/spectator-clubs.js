@@ -1,0 +1,360 @@
+/* The directory « Clubs » of the Spectator View (spectator onboarding S4, SYS-SHARE-47, UI-SPECTATOR-18). Opened by
+ * « spectator.html#clubs » (the card « 🏐 CLUBS » of the home): no account, no link. Mock-up 2B: the live matches of the
+ * public teams first, with their score (a tap watches the match), then the listed clubs A → Z, searched by name or city.
+ * A club page lists its PUBLIC teams only, with « REGARDER » when one plays and « 🔔 SUIVRE » (js/spectator-notify.js:
+ * the sign-in sheet for a visitor, follow_public_team once signed in). Reads club_directory() and club_public_page()
+ * (migration 013); the club page asks with the account when signed in, to show what is already followed.
+ *   VolleySpectatorClubs.start({ client, club, open }), .hide() */
+(function () {
+  'use strict';
+  var t = window.VolleyI18n.t,
+    esc = window.VolleyDom.esc,
+    REFRESH_MS = 30000;
+  var state = null, // { client, open, clubs, page, query, message, timer }
+    lastClub = ''; // the club page left for a match: shown again on the way back
+
+  function A() {
+    var acc = window.VolleyAccount;
+    return acc && acc.configured && acc.configured() ? acc : null;
+  }
+  function signedIn() {
+    var acc = A();
+    return !!(acc && acc.signedIn());
+  }
+  function fold(s) {
+    return String(s || '')
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase();
+  }
+  // « Biot U15_vs_Nice_2026-12-18 » → « Biot U15 – Nice »
+  function teams(title) {
+    var parts = String(title || '').split('_vs_');
+    return parts.length > 1 ? parts[0] + ' – ' + parts[1].replace(/_\d{4}-\d{2}-\d{2}$/, '') : String(title || '');
+  }
+  function score(sc) {
+    return sc && sc.a != null && sc.b != null ? esc(sc.a) + ' : ' + esc(sc.b) : '';
+  }
+  function scoreSub(sc) {
+    return sc && sc.set ? t('spectator.club.set', { set: sc.set, a: sc.a, b: sc.b }) : t('spectator.club.started');
+  }
+
+  function screen() {
+    var el = document.getElementById('clubsScreen');
+    if (el) return el;
+    el = document.createElement('section');
+    el.id = 'clubsScreen';
+    el.className = 'clubs-screen';
+    document.body.appendChild(el);
+    el.addEventListener('click', onClick);
+    el.addEventListener('input', function (e) {
+      if (!state || !e.target.hasAttribute('data-clubs-search')) return;
+      state.query = e.target.value;
+      drawList(true);
+    });
+    return el;
+  }
+  function head(title, back) {
+    return (
+      '<header class="clubs-head">' +
+      (back
+        ? '<button type="button" class="clubs-back" data-clubs-back>‹ ' + esc(title) + '</button>'
+        : '<b>VOLLEY<span>HORIZON</span> · ' + esc(title) + '</b>') +
+      '<span class="clubs-session' +
+      (signedIn() ? ' on' : '') +
+      '">' +
+      esc(t(signedIn() ? 'spectator.clubs.signedIn' : 'spectator.clubs.guest')) +
+      '</span></header>'
+    );
+  }
+  function liveCards(clubs) {
+    var cards = [];
+    clubs.forEach(function (c) {
+      (c.live || []).forEach(function (m) {
+        cards.push(
+          '<li><button type="button" class="clubs-live" data-clubs-match="' +
+            esc(m.matchId) +
+            '"><span class="clubs-live-club">' +
+            esc(c.name) +
+            (c.city ? ' · ' + esc(c.city) : '') +
+            '</span><span class="clubs-live-teams">' +
+            esc(teams(m.title)) +
+            '</span><span class="clubs-live-score">' +
+            score(m.score) +
+            ' <i class="clubs-badge">' +
+            esc(t('spectator.clubs.live')) +
+            '</i></span><span class="clubs-live-sub">' +
+            esc(scoreSub(m.score)) +
+            '</span></button></li>'
+        );
+      });
+    });
+    return cards;
+  }
+  function filtered() {
+    var q = fold(state.query).trim();
+    return (state.clubs || []).filter(function (c) {
+      return !q || fold(c.name).indexOf(q) >= 0 || fold(c.city).indexOf(q) >= 0;
+    });
+  }
+  // keepSearch: the search field keeps its focus while typing.
+  function drawList(keepSearch) {
+    var el = screen();
+    if (!state.client) {
+      el.innerHTML =
+        head(t('spectator.clubs.title')) + '<p class="clubs-empty">' + esc(t('spectator.clubs.unavailable')) + '</p>';
+      return;
+    }
+    var clubs = filtered(),
+      live = liveCards(clubs),
+      body =
+        (live.length
+          ? '<h3 class="clubs-sub clubs-sub-live">● ' +
+            esc(t('spectator.clubs.liveNow')) +
+            '</h3><ul class="clubs-lives">' +
+            live.join('') +
+            '</ul>'
+          : '') +
+        '<h3 class="clubs-sub">' +
+        esc(t('spectator.clubs.all')) +
+        '</h3>' +
+        (clubs.length
+          ? '<ul class="clubs-list">' +
+            clubs
+              .map(function (c) {
+                return (
+                  '<li><button type="button" class="clubs-club" data-clubs-club="' +
+                  esc(c.clubId) +
+                  '"><span><b>' +
+                  esc(c.name) +
+                  '</b><small>' +
+                  esc(c.city || '') +
+                  '</small></span><i aria-hidden="true">›</i></button></li>'
+                );
+              })
+              .join('') +
+            '</ul>'
+          : '<p class="clubs-empty">' +
+            esc(t(state.clubs === null ? 'spectator.clubs.loading' : 'spectator.clubs.none')) +
+            '</p>') +
+        '<p class="clubs-msg" role="status" aria-live="polite">' +
+        esc(state.message || '') +
+        '</p>';
+    if (keepSearch && el.querySelector('[data-clubs-body]')) {
+      el.querySelector('[data-clubs-body]').innerHTML = body;
+      return;
+    }
+    el.innerHTML =
+      head(t('spectator.clubs.title')) +
+      '<input type="search" class="clubs-search" data-clubs-search autocomplete="off" placeholder="' +
+      esc(t('spectator.clubs.search')) +
+      '" aria-label="' +
+      esc(t('spectator.clubs.search')) +
+      '" value="' +
+      esc(state.query) +
+      '"><div data-clubs-body>' +
+      body +
+      '</div>';
+  }
+  function drawPage() {
+    var p = state.page,
+      el = screen();
+    if (!p.data) {
+      el.innerHTML =
+        head(p.name || t('spectator.clubs.title'), true) +
+        '<p class="clubs-empty">' +
+        esc(t(p.failed ? 'spectator.clubs.pageGone' : 'spectator.clubs.loading')) +
+        '</p>';
+      return;
+    }
+    var d = p.data;
+    el.innerHTML =
+      head(d.name, true) +
+      '<p class="clubs-city">' +
+      esc(d.city || '') +
+      '</p><ul class="clubs-teams">' +
+      (d.teams || [])
+        .map(function (team) {
+          return (
+            '<li class="clubs-team"><div class="clubs-team-row"><b>' +
+            esc(team.name) +
+            '</b><button type="button" class="clubs-follow' +
+            (team.followed ? ' on' : '') +
+            '" data-clubs-follow="' +
+            esc(team.id) +
+            '" aria-pressed="' +
+            !!team.followed +
+            '"' +
+            (team.followed ? ' disabled' : '') +
+            '>' +
+            esc(t(team.followed ? 'spectator.clubs.followed' : 'spectator.clubs.follow')) +
+            '</button></div>' +
+            (team.live
+              ? '<button type="button" class="clubs-live clubs-live-in" data-clubs-match="' +
+                esc(team.live.matchId) +
+                '"><span class="clubs-live-teams">' +
+                esc(teams(team.live.title)) +
+                '</span><span class="clubs-live-score">' +
+                score(team.live.score) +
+                ' <i class="clubs-badge">' +
+                esc(t('spectator.clubs.watch')) +
+                '</i></span></button>'
+              : '<small class="clubs-idle">' + esc(t('spectator.clubs.noLive')) + '</small>') +
+            '</li>'
+          );
+        })
+        .join('') +
+      '</ul><p class="clubs-note">' +
+      esc(t('spectator.clubs.otherTeams')) +
+      '</p><p class="clubs-msg" role="status" aria-live="polite">' +
+      esc(state.message || '') +
+      '</p>';
+  }
+  function draw() {
+    if (!state) return;
+    screen().hidden = false;
+    if (state.page) drawPage();
+    else drawList(false);
+  }
+
+  function loadList() {
+    if (!state || !state.client) return Promise.resolve();
+    return Promise.resolve(state.client.rpc('club_directory')).then(
+      function (r) {
+        if (!state) return;
+        if (r && r.error) state.message = t('spectator.clubs.failed');
+        else {
+          state.clubs = Array.isArray(r && r.data) ? r.data : [];
+          state.message = '';
+        }
+        if (!state.page) drawList(!!document.querySelector('#clubsScreen [data-clubs-body]'));
+      },
+      function () {
+        if (!state) return;
+        state.message = t('spectator.clubs.failed');
+        if (!state.page) drawList(true);
+      }
+    );
+  }
+  function loadPage() {
+    var p = state.page,
+      acc = A();
+    // Signed in, the page is asked with the account: it says which teams are already followed.
+    return Promise.resolve(acc ? acc.ready() : null)
+      .then(function () {
+        var ask = signedIn() ? acc.client() : state.client;
+        return ask.rpc('club_public_page', { p_club: p.id });
+      })
+      .then(
+        function (r) {
+          if (!state || state.page !== p) return;
+          if (r && r.error) p.failed = true;
+          else p.data = r.data;
+          drawPage();
+        },
+        function () {
+          if (!state || state.page !== p) return;
+          state.message = t('spectator.clubs.failed');
+          drawPage();
+        }
+      );
+  }
+  function openClub(id) {
+    var c = (state.clubs || []).filter(function (x) {
+      return x.clubId === id;
+    })[0];
+    state.page = { id: id, name: c ? c.name : '', data: null, failed: false };
+    lastClub = id;
+    state.message = '';
+    try {
+      history.replaceState(history.state, '', location.pathname + location.search + '#clubs&c=' + id);
+    } catch (e) {
+      /* the address stays on the list */
+    }
+    drawPage();
+    loadPage();
+  }
+  function backToList() {
+    state.page = null;
+    lastClub = '';
+    state.message = '';
+    try {
+      history.replaceState(history.state, '', location.pathname + location.search + '#clubs');
+    } catch (e) {
+      /* the address stays on the club */
+    }
+    drawList(false);
+    loadList();
+  }
+  function follow(teamId) {
+    var N = window.VolleySpectatorNotify,
+      d = state.page && state.page.data,
+      team = d
+        ? (d.teams || []).filter(function (x) {
+            return x.id === teamId;
+          })[0]
+        : null;
+    if (!team || !N || !N.followTeam) return;
+    N.followTeam({ teamId: team.id, team: team.name, club: d.name, followed: false });
+  }
+  function onClick(e) {
+    var el = e.target.closest && e.target.closest('button');
+    if (!el || !state || el.disabled) return;
+    if (el.hasAttribute('data-clubs-match')) state.open(el.getAttribute('data-clubs-match'));
+    else if (el.hasAttribute('data-clubs-club')) openClub(el.getAttribute('data-clubs-club'));
+    else if (el.hasAttribute('data-clubs-back')) backToList();
+    else if (el.hasAttribute('data-clubs-follow')) follow(el.getAttribute('data-clubs-follow'));
+  }
+  // Signed in or out meanwhile: the chip and the page follow.
+  if (window.VolleyAccount && window.VolleyAccount.onChange)
+    window.VolleyAccount.onChange(function () {
+      if (!state || !state.client || screen().hidden) return;
+      if (state.page) loadPage();
+      else drawList(!!document.querySelector('#clubsScreen [data-clubs-body]'));
+    });
+  // A team followed from the page (js/spectator-notify.js), at once or after signing in.
+  window.addEventListener('volley:team-followed', function (e) {
+    var d = state && state.page && state.page.data,
+      id = e.detail && e.detail.teamId;
+    if (!d) return;
+    (d.teams || []).forEach(function (x) {
+      if (x.id === id) x.followed = true;
+    });
+    drawPage();
+  });
+
+  function start(opts) {
+    stop();
+    state = {
+      client: opts.client || null,
+      open: opts.open || function () {},
+      clubs: null,
+      page: null,
+      query: '',
+      message: '',
+      timer: null,
+    };
+    draw();
+    if (!state.client) return;
+    var first = loadList(),
+      club = opts.club || lastClub;
+    if (club)
+      first.then(function () {
+        if (state && !state.page) openClub(club);
+      });
+    state.timer = setInterval(function () {
+      if (document.hidden || !state) return;
+      if (state.page) loadPage();
+      else loadList();
+    }, REFRESH_MS);
+  }
+  function stop() {
+    if (state && state.timer) clearInterval(state.timer);
+  }
+  function hide() {
+    stop();
+    var el = document.getElementById('clubsScreen');
+    if (el) el.hidden = true;
+  }
+  window.VolleySpectatorClubs = { start: start, hide: hide };
+})();

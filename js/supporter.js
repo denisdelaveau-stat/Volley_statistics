@@ -36,7 +36,13 @@
       stored = null;
     }
     if (q.subscribe && /^[0-9a-f]{16,128}$/.test(q.subscribe)) {
-      stored = { token: q.subscribe, project: q.p || '', key: q.k || '' };
+      // src: the channel of the club kit (slice S3), counted by the server; an invitation needs none.
+      stored = {
+        token: q.subscribe,
+        project: q.p || '',
+        key: q.k || '',
+        src: /^(qr|poster|insta)$/.test(q.src) ? q.src : '',
+      };
       try {
         sessionStorage.setItem(PENDING, JSON.stringify(stored));
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -149,9 +155,18 @@
             (team.followed ? ' checked' : '') +
             ' aria-label="' +
             esc(team.name) +
-            '"></li>';
+            '"></li>' +
+            (team.followed ? prefsHtml(team) : '');
         });
         h += '</ul>';
+        h +=
+          '<div class="share-actions"><button type="button" class="mh-primary" data-sup-invite="' +
+          esc(c.clubId) +
+          '"' +
+          (view.busy ? ' disabled' : '') +
+          '>' +
+          esc(t('kit.invite')) +
+          '</button></div>';
         h +=
           view.confirmLeave === c.clubId
             ? '<div class="share-actions"><button type="button" class="share-danger" data-sup-leave-yes="' +
@@ -177,6 +192,47 @@
       );
     }
     return head(t('supporter.teamsTitle')) + msg() + '</div>';
+  }
+  // What a followed team notifies (slice S5): the start and the final result, both on by default.
+  function prefsHtml(team) {
+    return ['start', 'end']
+      .map(function (k) {
+        var on = k === 'start' ? team.notifyStart !== false : team.notifyEnd !== false;
+        return (
+          '<li class="sup-pref"><span>' +
+          esc(t('supporter.pref.' + k)) +
+          '</span><button type="button" class="share-switch' +
+          (on ? ' on' : '') +
+          '" role="switch" aria-checked="' +
+          on +
+          '" aria-label="' +
+          esc(team.name + ' : ' + t('supporter.pref.' + k)) +
+          '" data-sup-pref="' +
+          esc(team.id) +
+          '" data-pref="' +
+          k +
+          '"></button></li>'
+        );
+      })
+      .join('');
+  }
+  function setPref(teamId, key) {
+    var team = null;
+    (view.clubs || []).forEach(function (c) {
+      (c.teams || []).forEach(function (x) {
+        if (x.id === teamId) team = x;
+      });
+    });
+    if (!team) return;
+    var field = key === 'start' ? 'notifyStart' : 'notifyEnd',
+      next = team[field] === false;
+    lib()
+      .setFollowNotify(teamId, key === 'start' ? next : null, key === 'end' ? next : null)
+      .then(function (r) {
+        if (r.ok) team[field] = next;
+        else view.message = failText(r);
+        draw();
+      });
   }
   // The switch « Me notifier » of this device (slice D2).
   function pushRow() {
@@ -263,7 +319,7 @@
     var token = link && link.token;
     if (!token) return;
     lib()
-      .acceptSubscription(token)
+      .acceptSubscription(token, link.src || '')
       .then(function (r) {
         if (!r.ok) {
           clearPending();
@@ -332,6 +388,35 @@
       .then(function (r) {
         view.message = r.ok ? '' : failText(r);
         return reloadTeams();
+      });
+  }
+  // Slice S3: a link of one month for a relative, made on the server for this supporter; shown once in the kit (LIEN, QR).
+  function invite(clubId) {
+    var club = (view.clubs || []).filter(function (c) {
+      return c.clubId === clubId;
+    })[0];
+    if (!club || view.busy || !window.VolleyInviteKit) return;
+    view.busy = true;
+    view.message = t('kit.working');
+    draw();
+    lib()
+      .createInviteLink(clubId)
+      .then(function (r) {
+        view.busy = false;
+        view.message = r.ok ? '' : r.error === 'TOO_MANY' ? t('kit.tooMany') : failText(r);
+        draw();
+        if (!r.ok) return;
+        var url = window.VolleyShare
+          ? window.VolleyShare.buildLink(r.token, window.location.href, window.VolleySyncConfig, 'SUBSCRIBE')
+          : '';
+        window.VolleyInviteKit.open({
+          url: url,
+          club: club.name,
+          tabs: ['link', 'qr'],
+          channels: false,
+          title: t('kit.inviteTitle'),
+          intro: t('kit.inviteIntro', { club: club.name }),
+        });
       });
   }
   function leave(id) {
@@ -416,6 +501,8 @@
         window.VolleyMatchHub.openLibrary('library', 'home');
       if (box && box.scrollIntoView) box.scrollIntoView();
     } else if (el.hasAttribute('data-sup-team')) follow(el.getAttribute('data-sup-team'), el.checked);
+    else if (el.hasAttribute('data-sup-invite')) invite(el.getAttribute('data-sup-invite'));
+    else if (el.hasAttribute('data-sup-pref')) setPref(el.getAttribute('data-sup-pref'), el.getAttribute('data-pref'));
     else if (el.hasAttribute('data-sup-leave')) {
       view.confirmLeave = el.getAttribute('data-sup-leave');
       draw();

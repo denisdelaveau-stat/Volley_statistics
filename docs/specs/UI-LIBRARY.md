@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-LIBRARY` |
 | Status | Current |
-| Version | 1.21 |
+| Version | 1.23 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-17 |
+| Last review | 2026-12-18 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchLibrary`), `match-hub.css`, `index.html` (`#matchLibraryScreen`, `#matchInfoDialog`, `#matchHubDuplicate`) |
 | Related specs | UI-HOME (entries), UI-COACH, UI-SPECTATOR, UI-REPORTS, UI-HUB (saved matches), SYS-JSON, SYS-SEC, SYS-DATA |
 
@@ -73,6 +73,9 @@ Reports. It is also the only place where a match JSON is imported. It never modi
 | `UI-LIBRARY-25` | **Layout of the list.** The screen is a column: heading, filters, optional strip of live teams, server tools (refresh, club link, supporters, my teams), the scrollable list, the status line and the action bar. Only the list scrolls and it takes all the remaining height, whatever optional blocks are shown: the server tools never push the list to the bottom nor overlap a row. The wordmark of the top bar is « Volley Horizon ». | Product |
 | `UI-LIBRARY-26` | **Send to my account** (SYS-SHARE-13). For a signed-in account, a match kept on the device only (not the one being captured, not a copy of the server, with its events) shows « ☁ ENVOYER VERS MON COMPTE » in the action bar, a 48 px button like the others. It sends the match to the active club as a new synchronized match, then refreshes the server list; sending it again adds nothing. Status messages: sending, sent, or the reason of the failure. The local match stays local. |
 | `UI-LIBRARY-27` | **Delete from the server** (SYS-SHARE-14, migration 010 mock-up 3). In the details of a match of the server (a copy or a match not yet downloaded), an admin of the active club sees « SUPPRIMER DU SERVEUR » under the fields; it is hidden for another role, when signed out, for a local match and for the match being captured on this device. The button opens a confirmation in the same sheet: the match and all its actions are erased from the server for the whole club, its share links stop working, the copy on this device stays and can still be exported; « SUPPRIMER DU SERVEUR » (red) or « Annuler ». On success the sheet closes, the match leaves the server list and the status says « Match supprimé du serveur. La copie de cet appareil reste. »; a failure gives its reason and keeps the sheet. | SYS-SHARE-14 |
+| `UI-LIBRARY-28` | **Invitation kit** (onboarding S3, mock-up B). In « SUPPORTERS DU CLUB », above the followable teams, « D’OÙ VIENNENT LES N ABONNÉS » lists six channels with a number and a yellow bar each: QR au bord du terrain, Affiche, Instagram, Invitation d’un supporter, « 🔔 ÊTRE PRÉVENU » en direct, Lien copié / autre (hidden when the server does not answer). Once a subscription link is made, « 🎁 KIT D’INVITATION » (yellow, full width) opens a sheet « KIT D’INVITATION » that says the link will not be shown again, with four tabs: LIEN (the link, « Copier », « Envoyer »), QR (the QR code, « ⬇︎ ENREGISTRER LE QR (PNG) », 1024 px), AFFICHE (preview of the poster: club name, « Suivez nos matchs en direct », QR code, « Scannez · abonnez-vous · soyez prévenu », three steps including « 15 ans ou plus »; A4 / A3; « 🖨 IMPRIMER / PDF » prints the poster alone on the page) and INSTAGRAM (a 1080 × 1080 picture: club name, « Nos matchs en direct », QR code, « 🔔 Soyez prévenu à chaque match »; « ⬇︎ ENREGISTRER L’IMAGE » shares the file on iPhone and iPad, downloads it elsewhere; « COPIER LA LÉGENDE », with the link, and a note that Instagram links are clickable only in the bio or a story). The club name comes from the clubs of the account kept on the device; without it the kit goes without the name. In « MES ÉQUIPES », each club has « 👋 INVITER UN PROCHE » (yellow): the sheet « INVITER UN PROCHE » with LIEN and QR only, and a line saying the club never sees from whom; « Tu as déjà 10 invitations en cours… » when the limit is reached. Closing a sheet forgets the link. | SYS-SHARE-45, -46 |
+| `UI-LIBRARY-29` | **Three levels and the directory, club side** (onboarding S4, mock-up 4A, SYS-SHARE-47). In « SUPPORTERS DU CLUB », the section « ANNUAIRE « CLUBS » » comes first: a switch « Apparaître dans l’annuaire » and the field « Ville du club »; the switch needs a city (« Indique la ville du club pour apparaître dans l’annuaire. ») and then says « Le club apparaît dans l’annuaire, avec ses équipes publiques. »; a new city is saved when the field is left; a personal club gets a note instead (« Un club personnel n’apparaît jamais dans l’annuaire. »). The channels of `-28` gain « Annuaire « Clubs » » (seven). Each team of the list has a three-position control « NON SUIVABLE · PAR LIEN · PUBLIQUE » (one choice, radio semantics, 44 px), saved at once. Only the club `ADMIN` can change them; a refusal of the server is shown. | SYS-SHARE-47 |
+| `UI-LIBRARY-30` | **Start and final result, supporter side** (onboarding S5, SYS-SHARE-49). In « MES ÉQUIPES », under each followed team, two switches « Début du match » and « Résultat final » (on by default), saved at once for that team; a team not followed has none. The device switch « Me notifier » stays the one of `-24`. | SYS-SHARE-49 |
 
 ## 5. States, errors and edge cases
 
@@ -120,6 +123,9 @@ Texts: `library.*` keys.
 | `UI-LIBRARY-25` | Visual check (6 matches, 2 live, phone 390 px); no automated test yet. |
 | `UI-LIBRARY-26` | `tests/test_sys/test_requirements.py::test_share_13_a_local_match_file_is_sent_to_the_account_once` |
 | `UI-LIBRARY-27` | `tests/home/test_privacy.py::test_a_club_admin_deletes_a_match_from_the_server`, `::test_a_coach_does_not_see_delete_from_the_server`; pgTAP 001 (`delete_match`, club admin only) |
+| `UI-LIBRARY-28` | `tests/library/test_invite_kit.py` (counts per channel, four tabs, plain link, channel of the QR, PNG, poster A4/A3 printed alone, Instagram 1080 × 1080 and caption, no club name, iPhone 13 width, link forgotten, channel sent with the subscription, unknown channel dropped, invitation by a supporter, `TOO_MANY`) |
+| `UI-LIBRARY-29` | `tests/library/test_directory_settings.py` (three levels, directory needs a city, new city saved, personal club, channels); `tests/library/test_share_links.py`; pgTAP 013 |
+| `UI-LIBRARY-30` | `tests/library/test_directory_settings.py::test_a_follower_chooses_the_start_and_the_final_result_per_team`; pgTAP 013 |
 | `UI-LIBRARY-22` | `tests/library/test_share_links.py::test_the_club_link_button_creates_a_link_with_no_expiry_and_a_club_fragment`, `::test_the_club_link_sheet_lists_and_revokes_club_links`, `::test_the_club_link_button_is_hidden_when_signed_out` |
 
 ## 10. History
@@ -148,3 +154,5 @@ Texts: `library.*` keys.
 | 1.19 | 2026-12-17 | The Twitch channel set in the share sheet is also written on the server (`-21`, UI-SPECTATOR-VIDEO-19). |
 | 1.20 | 2026-12-17 | `-27` delete a match from the server in the match details (club admin, the copy on the device stays). |
 | 1.21 | 2026-12-17 | `-24` the « 15 ans ou plus » box to create a supporter account. |
+| 1.22 | 2026-12-17 | `-28` invitation kit (QR, poster, Instagram), subscribers per channel, « INVITER UN PROCHE » (onboarding S3). |
+| 1.23 | 2026-12-18 | `-29` three levels per team and the directory section, `-30` start and final result per followed team (onboarding S4 + S5). |

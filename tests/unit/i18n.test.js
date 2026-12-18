@@ -18,6 +18,10 @@ const DYNAMIC_PREFIXES = [
   'spectator.wmn.type.', // type label of an insight (js/spectator-wmn-view.js)
   'attackShare.mixPoint',
   'grade.',
+  'supporters.source.', // channel of a subscription (js/sync-share.js, slice S3)
+  'kit.tab.', // tabs of the invitation kit (js/invite-kit.js)
+  'supporters.level.', // three levels of a team (js/sync-share.js, slice S4)
+  'supporter.pref.', // notification choices of a followed team (js/supporter.js, slice S5)
   'language.',
   'action.',
   'settings.theme.',

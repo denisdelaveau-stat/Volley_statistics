@@ -34,7 +34,9 @@
     }
     // Back from the e-mail link of « ÊTRE PRÉVENU » (js/spectator-notify.js): the address has lost the link of the
     // match; the request waiting on this device gives it back.
-    if (!q.share && !q.club && !q.supporter && !(stored && stored.token)) {
+    var directory = /^#clubs(&|$)/.test(location.hash),
+      isId = /^[0-9a-f-]{32,40}$/;
+    if (!q.share && !q.club && !q.supporter && !q.public && !directory && !(stored && stored.token)) {
       try {
         var p = JSON.parse(localStorage.getItem('volleySpectator.notifyPending.v1') || 'null');
         if (p && p.hash && Date.now() - (p.at || 0) < 3600000) {
@@ -46,7 +48,17 @@
       }
     }
     var token = q.share || q.club;
-    if (q.supporter && /^[0-9a-f-]{32,40}$/.test(q.supporter)) {
+    if (/^#clubs(&|$)/.test(location.hash) || (q.public && isId.test(q.public))) {
+      // The directory « Clubs » and a match of a public team (slice S4): no token, the public key of the device.
+      stored = /^#clubs/.test(location.hash)
+        ? { token: 'clubs', kind: 'DIRECTORY', club: isId.test(q.c || '') ? q.c : '', project: '', key: '' }
+        : { token: q.public, kind: 'PUBLIC', project: '', key: '' };
+      try {
+        sessionStorage.setItem(TOKEN_KEY, JSON.stringify(stored));
+      } catch (e) {
+        /* the address works for this load anyway */
+      }
+    } else if (q.supporter && /^[0-9a-f-]{32,40}$/.test(q.supporter)) {
       // A supporter follows a match of a team they ticked, with their own session (slice D1).
       stored = { token: q.supporter, kind: 'SUPPORTER', project: '', key: '' };
       try {
@@ -349,6 +361,76 @@
     startList();
   }
 
+  // ---- the directory « Clubs » and the matches of public teams (slice S4) ----
+  // A match of a public team, read without link (function public_match). fromDirectory: a way back to the directory.
+  function followPublic(matchId, fromDirectory) {
+    var View = window.VolleyShareView,
+      api = api_();
+    running = View.create({
+      token: matchId,
+      call: function (after) {
+        return client.rpc('public_match', { p_match_id: matchId, p_after: after });
+      },
+      now: function () {
+        return Date.now();
+      },
+      cache: makeCache('p' + matchId),
+      onDoc: function (doc) {
+        knownMatch(matchId);
+        try {
+          api.setLive(doc);
+        } catch (e) {
+          /* skipped: the next read replaces it */
+        }
+      },
+      onState: function (s) {
+        if (s.kind === 'INVALID') {
+          if (fromDirectory) return paint({ kind: 'ENDED' });
+          return invalid();
+        }
+        paint(s);
+      },
+    });
+    running.start();
+  }
+  function openPublic(matchId) {
+    var C = window.VolleySpectatorClubs,
+      app = document.getElementById('spectatorApp'),
+      head = document.querySelector('.spectator-header');
+    if (C) C.hide();
+    if (app) app.hidden = false;
+    if (head && !document.getElementById('clubBack')) {
+      var back = document.createElement('button');
+      back.type = 'button';
+      back.id = 'clubBack';
+      back.className = 'club-back';
+      back.textContent = t('spectator.clubs.back');
+      back.addEventListener('click', backToDirectory);
+      head.appendChild(back);
+    }
+    followPublic(matchId, true);
+  }
+  function backToDirectory() {
+    if (running) running.stop();
+    running = null;
+    shownMatch = null;
+    if (window.VolleySpectatorVideoShare) window.VolleySpectatorVideoShare.setMatch(null);
+    if (window.VolleySpectatorNotify) window.VolleySpectatorNotify.setMatch(null);
+    ['clubBack', 'shareState', 'shareBanner'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.remove();
+    });
+    api_().clear();
+    startDirectory();
+  }
+  function startDirectory() {
+    var C = window.VolleySpectatorClubs,
+      app = document.getElementById('spectatorApp');
+    if (app) app.hidden = true;
+    if (!C) return invalid();
+    C.start({ client: client, club: found.club || '', open: openPublic });
+  }
+
   // A supporter: the match is read through the account (function supporter_match), never through a token.
   function startSupporter() {
     var A = window.VolleyAccount,
@@ -390,6 +472,8 @@
     if (!found || !View) return;
     if (found.kind === 'SUPPORTER') return startSupporter();
     if (!cfg || !window.supabase || !window.supabase.createClient) {
+      // No server known on this device: the directory says so instead of a broken link.
+      if (found.kind === 'DIRECTORY' && window.VolleySpectatorClubs) return startDirectory();
       paint({ kind: 'RECONNECTING' });
       return invalid();
     }
@@ -397,6 +481,8 @@
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     });
     if (found.kind === 'CLUB') startList();
+    else if (found.kind === 'DIRECTORY') startDirectory();
+    else if (found.kind === 'PUBLIC') followPublic(found.token, false);
     else follow(null);
   }
   window.VolleySpectatorShare = {

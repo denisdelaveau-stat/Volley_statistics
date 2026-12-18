@@ -76,7 +76,7 @@
         '</h2><p class="share-match">' +
         esc(c.title) +
         '</p>';
-    if (c.kind === 'SUBSCRIBE') h += teamsHtml(c);
+    if (c.kind === 'SUBSCRIBE') h += directoryHtml(c) + sourcesHtml(c) + teamsHtml(c);
     if (c.created) {
       h +=
         '<div class="share-link" data-share-link>' +
@@ -87,7 +87,10 @@
         esc(t('share.copy')) +
         '</button>' +
         (navigator.share ? '<button type="button" data-share-send>' + esc(t('share.send')) + '</button>' : '') +
-        '</div>';
+        '</div>' +
+        (c.kind === 'SUBSCRIBE' && window.VolleyInviteKit
+          ? '<button type="button" class="mh-primary share-kit" data-share-kit>' + esc(t('kit.open')) + '</button>'
+          : '');
     } else {
       h +=
         '<div class="share-actions"><button type="button" class="mh-primary" data-share-create' +
@@ -137,27 +140,115 @@
       '</button></div></div>';
     return h;
   }
-  // The teams of the club with the « followable » switch and the number of followers (never who they are).
+  // The name of the club for the kit, from the clubs of the account kept on the device (none: the kit goes without).
+  function clubName(id) {
+    var A = window.VolleyAccount,
+      club = (A && A.cachedClubs ? A.cachedClubs() : []).filter(function (k) {
+        return k.id === id;
+      })[0];
+    return (club && club.name) || '';
+  }
+  // Where the subscribers come from (slice S3): a number per channel, never who.
+  function sourcesHtml(c) {
+    if (!c.sources) return '';
+    var max = Math.max.apply(
+      null,
+      [1].concat(
+        c.sources.sources.map(function (x) {
+          return x.n;
+        })
+      )
+    );
+    return (
+      '<h3 class="share-sub">' +
+      esc(t('supporters.sources', { n: c.sources.total })) +
+      '</h3><ul class="share-list share-sources" data-source-list>' +
+      c.sources.sources
+        .map(function (x) {
+          return (
+            '<li data-source="' +
+            esc(x.source) +
+            '"><span>' +
+            esc(t('supporters.source.' + x.source)) +
+            '</span><span class="share-source-n"><b>' +
+            esc(String(x.n)) +
+            '</b><i class="share-source-bar" style="width:' +
+            Math.round((x.n / max) * 80) +
+            'px"></i></span></li>'
+          );
+        })
+        .join('') +
+      '</ul>'
+    );
+  }
+  // The teams of the club, each with three levels (mock-up 4A, slice S4): not followable, by link, public; the number of
+  // followers (never who they are).
+  var LEVELS = ['NONE', 'LINK', 'PUBLIC'];
+  function levelOf(team) {
+    return team.public ? 'PUBLIC' : team.followable ? 'LINK' : 'NONE';
+  }
   function teamsHtml(c) {
-    var h = '<h3 class="share-sub">' + esc(t('supporters.teams')) + '</h3><ul class="share-list" data-team-list>';
+    var h =
+      '<h3 class="share-sub">' + esc(t('supporters.teams')) + '</h3><ul class="share-list share-teams" data-team-list>';
     if (!(c.teams || []).length) h += '<li class="share-none">' + esc(t('supporters.noTeam')) + '</li>';
     (c.teams || []).forEach(function (team) {
+      var level = levelOf(team);
       h +=
-        '<li><span>' +
-        esc(team.name) +
-        '<br><small>' +
-        esc(team.followable ? t('supporters.followers', { n: team.followers }) : t('supporters.notFollowable')) +
-        '</small></span><button type="button" class="share-switch' +
-        (team.followable ? ' on' : '') +
-        '" role="switch" aria-checked="' +
-        (team.followable ? 'true' : 'false') +
-        '" aria-label="' +
-        esc(team.name) +
-        '" data-team-toggle="' +
+        '<li data-team="' +
         esc(team.id) +
-        '"></button></li>';
+        '"><span><b>' +
+        esc(team.name) +
+        '</b> <small>' +
+        esc(team.followable ? t('supporters.followers', { n: team.followers }) : t('supporters.notFollowable')) +
+        '</small></span><span class="share-levels" role="radiogroup" aria-label="' +
+        esc(team.name) +
+        '">' +
+        LEVELS.map(function (l) {
+          return (
+            '<button type="button" role="radio" class="share-level' +
+            (l === level ? ' on' : '') +
+            '" aria-checked="' +
+            (l === level) +
+            '" data-team-level="' +
+            esc(team.id) +
+            '" data-level="' +
+            l +
+            '">' +
+            esc(t('supporters.level.' + l)) +
+            '</button>'
+          );
+        }).join('') +
+        '</span></li>';
     });
     return h + '</ul>';
+  }
+  // The directory « Clubs » (slice S4): the club appears only when its admin turns it on, with a city; never a personal club.
+  function directoryHtml(c) {
+    var d = c.directory;
+    if (!d) return '';
+    return (
+      '<h3 class="share-sub">' +
+      esc(t('supporters.directory')) +
+      '</h3><div class="share-directory" data-directory>' +
+      (d.personal
+        ? '<p class="share-none">' + esc(t('supporters.directoryPersonal')) + '</p>'
+        : '<label class="share-dir-row"><span>' +
+          esc(t('supporters.directoryListed')) +
+          '</span><button type="button" class="share-switch' +
+          (d.listed ? ' on' : '') +
+          '" role="switch" aria-checked="' +
+          (d.listed ? 'true' : 'false') +
+          '" aria-label="' +
+          esc(t('supporters.directoryListed')) +
+          '" data-dir-listed></button></label><input type="text" class="share-dir-city" data-dir-city maxlength="80" autocomplete="address-level2" placeholder="' +
+          esc(t('supporters.directoryCity')) +
+          '" aria-label="' +
+          esc(t('supporters.directoryCity')) +
+          '" value="' +
+          esc(d.cityInput != null ? d.cityInput : d.city) +
+          '">') +
+      '</div>'
+    );
   }
   // ------------------------------------------------ Twitch video of the match (short version of UI-SPECTATOR-VIDEO)
   // The channel is stored in the match object (match.video) of the match recorded on this device: it travels to the
@@ -270,6 +361,12 @@
   }
   function onInput(e) {
     if (!current || !e.target) return;
+    if (e.target.hasAttribute('data-dir-city') && current.directory) {
+      current.directory.cityInput = e.target.value;
+      // A city changed while listed is saved when the field is left (« change »).
+      if (e.type === 'change' && current.directory.listed) saveDirectory(true);
+      return;
+    }
     if (e.target.hasAttribute('data-share-video-input')) current.videoInput = e.target.value;
     if (e.target.hasAttribute('data-share-video-consent')) current.videoConsent = e.target.checked;
   }
@@ -289,6 +386,20 @@
     if (kind !== 'SUBSCRIBE') return links;
     return Promise.all([
       links,
+      lib()
+        .directorySettings(current.matchId)
+        .then(function (r) {
+          if (!current || !r.ok) return; // an older server: no directory, the rest of the sheet works
+          current.directory = { listed: r.listed, city: r.city, personal: r.personal, cityInput: null };
+          draw();
+        }),
+      lib()
+        .subscriptionSources(current.matchId)
+        .then(function (r) {
+          if (!current || !r.ok) return; // an older server: no counts, the rest of the sheet works
+          current.sources = { total: r.total, sources: r.sources };
+          draw();
+        }),
       lib()
         .teamCounts(current.matchId)
         .then(function (r) {
@@ -322,13 +433,9 @@
       return reload();
     });
   }
-  function toggleTeam(id) {
-    var team = (current.teams || []).filter(function (x) {
-      return x.id === id;
-    })[0];
-    if (!team) return;
+  function setLevel(id, level) {
     lib()
-      .setTeamFollowable(id, !team.followable)
+      .setTeamVisibility(id, level)
       .then(function (r) {
         if (!current) return;
         if (!r.ok) {
@@ -337,6 +444,30 @@
         }
         current.message = '';
         return reload();
+      });
+  }
+  function saveDirectory(listed) {
+    var d = current.directory,
+      city = d.cityInput != null ? d.cityInput : d.city;
+    if (listed && !String(city || '').trim()) {
+      current.message = t('supporters.directoryCityNeeded');
+      return draw();
+    }
+    lib()
+      .setDirectory(current.matchId, listed, city)
+      .then(function (r) {
+        if (!current) return;
+        if (!r.ok) {
+          current.message = /CITY_NEEDED/.test(r.error)
+            ? t('supporters.directoryCityNeeded')
+            : t('share.error', { reason: r.error });
+          return draw();
+        }
+        d.listed = !!listed;
+        d.city = String(city || '').trim();
+        d.cityInput = null;
+        current.message = t(listed ? 'supporters.directoryOn' : 'supporters.directoryOff');
+        draw();
       });
   }
   function copy() {
@@ -380,8 +511,12 @@
     if (el.hasAttribute('data-share-create')) create();
     else if (el.hasAttribute('data-share-video-save')) saveVideo();
     else if (el.hasAttribute('data-share-video-remove')) removeVideo();
-    else if (el.hasAttribute('data-team-toggle')) toggleTeam(el.getAttribute('data-team-toggle'));
+    else if (el.hasAttribute('data-team-level'))
+      setLevel(el.getAttribute('data-team-level'), el.getAttribute('data-level'));
+    else if (el.hasAttribute('data-dir-listed')) saveDirectory(!current.directory.listed);
     else if (el.hasAttribute('data-share-copy')) copy();
+    else if (el.hasAttribute('data-share-kit'))
+      window.VolleyInviteKit.open({ url: current.created.url, club: clubName(current.matchId), intro: t('kit.intro') });
     else if (el.hasAttribute('data-share-send'))
       navigator.share({ title: current.title, url: current.created.url }).catch(function () {
         /* cancelled by the user */

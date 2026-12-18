@@ -266,6 +266,33 @@
   function listSubscriptionLinks(clubId, nowMs) {
     return listClubLinks(clubId, nowMs, 'CLUB_SUBSCRIBE');
   }
+  // Slice S3: the number of subscribers per channel (never who), and the invitation link of a supporter (one month).
+  function subscriptionSources(clubId) {
+    return rpcOf('subscription_sources', { p_club: clubId }, function (d) {
+      return { ok: true, total: (d && d.total) || 0, sources: (d && d.sources) || [] };
+    });
+  }
+  // Slices S4 and S5: the level of a team (NONE, LINK, PUBLIC), the directory settings of the club, the choices of a
+  // follower (start, final result).
+  function setTeamVisibility(teamId, level) {
+    return rpcOf('set_team_visibility', { p_team: teamId, p_level: level });
+  }
+  function directorySettings(clubId) {
+    return rpcOf('club_directory_settings', { p_club: clubId }, function (d) {
+      return { ok: true, listed: !!(d && d.listed), city: (d && d.city) || '', personal: !!(d && d.personal) };
+    });
+  }
+  function setDirectory(clubId, listed, city) {
+    return rpcOf('set_club_directory', { p_club: clubId, p_listed: !!listed, p_city: city || null });
+  }
+  function setFollowNotify(teamId, start, end) {
+    return rpcOf('set_follow_notify', { p_team: teamId, p_start: start, p_end: end });
+  }
+  function createInviteLink(clubId) {
+    return rpcOf('create_invite_link', { p_club: clubId }, function (d) {
+      return { ok: true, token: d };
+    });
+  }
   // Supporter side.
   function subscriptionClub(token) {
     return rpcOf(
@@ -277,8 +304,11 @@
       true
     );
   }
-  function acceptSubscription(token) {
-    return rpcOf('accept_subscription', { p_token: token }, function (d) {
+  // src: the channel of the club kit read in the address (qr, poster, insta); the server keeps « link » otherwise.
+  function acceptSubscription(token, src) {
+    var args = { p_token: token };
+    if (src) args.p_src = src;
+    return rpcOf('accept_subscription', args, function (d) {
       return { ok: true, clubId: d && d.clubId, name: d && d.name };
     });
   }
@@ -332,6 +362,12 @@
     setTeamFollowable: setTeamFollowable,
     createSubscriptionLink: createSubscriptionLink,
     listSubscriptionLinks: listSubscriptionLinks,
+    subscriptionSources: subscriptionSources,
+    createInviteLink: createInviteLink,
+    setTeamVisibility: setTeamVisibility,
+    directorySettings: directorySettings,
+    setDirectory: setDirectory,
+    setFollowNotify: setFollowNotify,
     subscriptionClub: subscriptionClub,
     acceptSubscription: acceptSubscription,
     mySubscriptions: mySubscriptions,

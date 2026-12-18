@@ -583,6 +583,42 @@ lien reçu par e-mail.
 5. À savoir : le serveur d'e-mails intégré de Supabase limite le nombre d'e-mails par heure. Pour de vrais utilisateurs,
    brancher un serveur SMTP (Authentication › SMTP Settings), à prévoir pour la production.
 
+### 5.10 Kit d'invitation et canaux des abonnés (migration `012`)
+
+Le club fait, à partir d'un lien d'abonnement, un QR code, une affiche et un visuel Instagram ; chaque abonnement garde
+son canal (QR, affiche, Instagram, invitation, « Être prévenu », lien), le club en voit le nombre, jamais qui. Un
+supporter abonné peut inviter un proche avec un lien à lui (un mois, 10 en cours au plus).
+
+1. Appliquer la migration : `npx.cmd supabase db push --remote` (la CLI ne liste que `012_invite_kit.sql`, répondre
+   `Y`). Si Windows bloque la CLI (« spawn UNKNOWN » : son programme n'est pas signé), utiliser à la place
+   `node supabase/apply-remote.mjs` (liste ce qui manque) puis `node supabase/apply-remote.mjs --yes`, avec la même
+   variable `SUPABASE_DB_URL` (adresse « Session pooler » du bouton **Connect**). Fait sur le projet de test le
+   2026-12-18.
+2. Relancer les tests de sécurité : `node supabase/tests/run-remote.mjs` (18 vérifications de plus dans
+   `012_invite_kit.test.sql`), ou le job CI « TEST_SYS database ».
+3. Rien à régler dans le tableau de bord. L'ancienne appli continue de marcher : `accept_subscription` avec un seul
+   argument est toujours accepté.
+
+### 5.11 Annuaire « Clubs » et résultat final (migration `013`)
+
+Chaque équipe a trois niveaux (non suivable, par lien, publique) ; l'admin du club peut le faire apparaître dans
+l'annuaire « Clubs » (avec sa ville), que tout le monde ouvre sans compte ; à la fin d'un match, les supporters reçoivent
+le résultat (« Fin du match : X gagne », les sets).
+
+1. Appliquer la migration : `node supabase/apply-remote.mjs` (doit lister `013_directory_and_final_result.sql`
+   seulement), puis `node supabase/apply-remote.mjs --yes`, avec `SUPABASE_DB_URL` (adresse « Session pooler »).
+2. Relancer les tests de sécurité : `node supabase/tests/run-remote.mjs` (30 vérifications de plus dans
+   `013_directory_and_final_result.test.sql`).
+3. **Déployer la fonction** `notify-match-start` (elle sait maintenant envoyer le résultat). Constat du 2026-12-18 :
+   elle n'a jamais été déployée sur le projet de test (§5.6 jamais fait, pas de clé publique dans `js/push-config.js`) ;
+   l'installation est reportée (RELEASE-1.0 §2). La CLI étant bloquée par Windows, le déploiement passe par
+   `node supabase/deploy-function.mjs notify-match-start --yes` avec `SUPABASE_ACCESS_TOKEN` (jeton personnel du
+   compte, tapé dans le terminal, révoqué après). Les secrets et le webhook (§5.6) ne
+   changent pas : la file `match_notifications` reçoit une ligne `START` puis une ligne `END` par match, toutes deux
+   par `Insert`.
+4. Rien d'autre dans le tableau de bord. Pour le test : dans l'appli, « Supporters », « ANNUAIRE « CLUBS » », une
+   ville, l'interrupteur, une équipe en « PUBLIQUE » ; puis `spectator.html#clubs` sans compte.
+
 ## 6. Les règles de sécurité, expliquées
 
 1. **Aucune écriture directe.** Les rôles `anon` et `authenticated` ne peuvent faire ni `insert`, ni `update`, ni
@@ -771,6 +807,8 @@ localStorage.setItem('volleyLive.syncConfig.v1', JSON.stringify({url:'https://<r
 | la page de mesure affiche une ligne rouge à l'inscription | URL ou clé mal recopiée | recopier la clé `sb_publishable_…` en entier |
 | l'application reste en mode local alors qu'un compte existe | clé non posée sur l'appareil | étape 16 |
 | `permission denied` en appelant une fonction depuis l'application | droit `execute` manquant | vérifier le `grant execute` de la fonction dans la migration |
+| `Error: spawn UNKNOWN` (errno -4094) avec `npx.cmd supabase …` | le programme de la CLI (3.7.0, non signé) est bloqué par le contrôle d'application de Windows | `node supabase/apply-remote.mjs` puis `--yes` pour les migrations (§5.10) ; `node supabase/tests/run-remote.mjs` pour les tests |
+| `getaddrinfo ENOTFOUND ....pooler.supabase.com` | l'exemple `....` a été recopié au lieu du vrai nom du serveur | copier l'adresse entière depuis **Connect** › **Session pooler**, ne remplacer que `[YOUR-PASSWORD]` |
 
 ---
 
