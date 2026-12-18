@@ -609,9 +609,11 @@ le résultat (« Fin du match : X gagne », les sets).
    seulement), puis `node supabase/apply-remote.mjs --yes`, avec `SUPABASE_DB_URL` (adresse « Session pooler »).
 2. Relancer les tests de sécurité : `node supabase/tests/run-remote.mjs` (30 vérifications de plus dans
    `013_directory_and_final_result.test.sql`).
-3. **Redéployer la fonction** `notify-match-start` (elle sait maintenant envoyer le résultat). La CLI étant bloquée
-   par Windows : tableau de bord Supabase, Edge Functions, `notify-match-start`, onglet « Code », remplacer le contenu
-   par celui de `supabase/functions/notify-match-start/index.ts`, « Deploy ». Les secrets et le webhook (§5.6) ne
+3. **Déployer la fonction** `notify-match-start` (elle sait maintenant envoyer le résultat). Constat du 2026-12-18 :
+   elle n'a jamais été déployée sur le projet de test (§5.6 jamais fait, pas de clé publique dans `js/push-config.js`) ;
+   l'installation est reportée (RELEASE-1.0 §2). La CLI étant bloquée par Windows, le déploiement passe par
+   `node supabase/deploy-function.mjs notify-match-start --yes` avec `SUPABASE_ACCESS_TOKEN` (jeton personnel du
+   compte, tapé dans le terminal, révoqué après). Les secrets et le webhook (§5.6) ne
    changent pas : la file `match_notifications` reçoit une ligne `START` puis une ligne `END` par match, toutes deux
    par `Insert`.
 4. Rien d'autre dans le tableau de bord. Pour le test : dans l'appli, « Supporters », « ANNUAIRE « CLUBS » », une

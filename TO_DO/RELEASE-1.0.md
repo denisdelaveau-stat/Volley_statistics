@@ -35,6 +35,11 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 - [ ] **toi** : confirmation d'email activée en production (désactivée sur le projet de test).
 - [ ] **toi** : en production, adresses de retour de l'appli (« Redirect URLs ») et serveur SMTP pour les liens e-mail
       (guide §5.9) ; modèle « Magic Link » en français.
+- [ ] **toi + moi** : **notifications jamais installées sur le serveur de test** (constat du 2026-12-18) : la fonction
+      `notify-match-start` n'existe pas (`NOT_FOUND`), `js/push-config.js` n'a pas de clé publique, secrets et webhook
+      sans doute absents. À faire plus tard (décision du 2026-12-18) : script `supabase/setup-push.mjs` (clés VAPID,
+      clé publique dans `push-config.js`, secrets par l'API, déploiement par `supabase/deploy-function.mjs`), puis le
+      webhook à la main (guide §5.6) ; ensuite SYS-MANUAL-TESTS §3 et §6.
 - [ ] **moi** : la clé publique (« publishable ») du serveur de production dans `js/sync-config.js`, pour que
       l'annuaire « Clubs » marche sur un appareil qui n'a jamais ouvert de lien (SPECTATOR-ONBOARDING §6).
 - [ ] **moi** : quota de stockage par compte ou par club, et message clair quand il est atteint.
