@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SHARE` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.22 |
+| Version | 0.23 |
 | Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-12-18 |
 | Source of truth | None yet. The application as built keeps every match on the device (SYS-DATA). |
@@ -94,6 +94,7 @@ matches can be pushed to an account later. Base features work without an account
 | `SYS-SHARE-47` | **Public teams and the « CLUBS » directory** (spectator onboarding S4, built 2026-12-18, migration 013, UI-SPECTATOR-18, UI-LIBRARY-29). Each team of a club has one of three levels, set by the club `ADMIN`: « NON SUIVABLE » (no follow, no directory), « PAR LIEN » (followable with a subscription link, as `-41`) or « PUBLIQUE » (also in the directory; only a followable team can be public, making a team non-followable makes it private again). The club `ADMIN` lists the club in the directory (off by default) and gives its city, which is required; a personal club is never listed. Anyone, without an account, opens the directory « CLUBS »: the live matches of the public teams of the listed clubs first, with their score, then the clubs from A to Z with their city, a search by name or city (accents ignored), and a club page with its public teams, each with « REGARDER » when it plays and « 🔔 SUIVRE ». A public match is read as through a match link (`-08`, publication filter) while it is live and for 30 minutes after its end, then no more. Other teams of the club are seen only with a link of the club. No « members only » level, no « near me ». | External spec FS-SPEC-ONBOARD-001 v0.2 (§6.6, §7.2), product owner 2026-12-18 (« Publique + par lien », « l'admin l'active », mock-ups 2B and 4A) |
 | `SYS-SHARE-48` | **Follow a public team from the directory** (spectator onboarding S4, built 2026-12-18, migration 013). « 🔔 SUIVRE » on a public team, or « 🔔 ÊTRE PRÉVENU » (`-44`) on a match opened from the directory, follows the team and subscribes the account to its club, with the channel `directory` (`-45`); the club sees a count per channel, never who. Signed in, it is one tap; without an account, the sign-in sheet of `-44` opens and the request waits on the device, applied once signed in (also back from the e-mail link, to the club page). Watching never needs an account. | External spec FS-SPEC-ONBOARD-001 v0.2 (§6.6.3), product owner 2026-12-18 |
 | `SYS-SHARE-49` | **Final result notification** (spectator onboarding S5, built 2026-12-18, migration 013). When a match of a followed team ends (`MATCH_ENDED` received less than 15 minutes after it happened), each follower gets one notification « Fin du match : {vainqueur} gagne » with « {A} – {B} : n sets à m (25-21, 22-25, …) », as `-42` (same devices, same switch « Me notifier »). In « Mes équipes », each followed team has two switches, « Début du match » and « Résultat final », both on by default; the club sees nothing of them. The score of each set is the last score recorded in it. Not built: the reminder one hour before, quiet hours, the e-mail digest. | External spec FS-SPEC-ONBOARD-001 v0.2 (§8, NOT-02), product owner 2026-12-18 (« Résultat final ») |
+| `SYS-SHARE-50` | **The platform administrator reads everything** (admin console C1, built 2026-12-18, migration 014, UI-ADMIN-17). The platform administrator (SYS-SHARE-33 to -36, table `platform_admins`, granted by SQL only) reads every account with its e-mail, roles, subscriptions, followed teams, devices and dates, every subscription with its channel and followed teams, every match with its score and author, every share link with its state and author (never its token), and reads and sets the directory, the team levels and the subscribers per channel of every club. This is for the administration and the support of the service by its publisher (SYS-SHARE-26, privacy page). A club, whatever its role, still sees counts only, never who subscribed (`-40`, `-45`). | Product owner 2026-12-18 |
 | `SYS-SHARE-27` | Before the first real club: backups of the database are in place and a storage quota per club is defined. | Multi-club decision |
 
 ### 4.4 Behaviour shown to the user
@@ -245,6 +246,7 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | `SYS-SHARE-45`, `-46` | pgTAP 012 (green on the test project 2026-12-18; 18 checks: channel kept, unknown channel, invitation by a supporter only, `invite` wins, first channel kept, `TOO_MANY`, `notify`, counts for the club only, revoked invitation); `tests/library/test_invite_kit.py` (12) |
 | `SYS-SHARE-47`, `-48` | pgTAP 013 (30 checks with `-49`: levels and their errors, directory of listed clubs only, no personal club, city needed, club page, public match live or ended < 30 min, no private team, follow with `directory`, 7 channels); `tests/spectator/test_clubs.py` (10); `tests/library/test_directory_settings.py`; `tests/library/test_share_links.py`; `tests/test_sys/test_devices.py::test_8_…` (levels) |
 | `SYS-SHARE-49` | pgTAP 013 (preferences, one `END` row per match, recipients with `notify_end`, result `3–1` and its sets); `tests/library/test_directory_settings.py::test_a_follower_chooses_the_start_and_the_final_result_per_team`; delivery by the push service: by hand (SYS-MANUAL-TESTS §6) |
+| `SYS-SHARE-50` | pgTAP 014 (22 checks: nobody else reads the platform lists or changes a club, a visitor cannot call them, the platform reads a club it is not member of and sets its level and directory, accounts with subscriptions, follows, roles and the platform mark, subscriptions with channel and teams, matches, links with state and author, never a token); `tests/admin/test_console.py` |
 
 ## 10. History
 
@@ -272,6 +274,7 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | 0.20 | 2026-12-17 | `-26` the « 15 ans ou plus » box wherever an account is created (also the supporter subscription dialog); `-44` verified on the test server (migration 011 applied, TEST_SYS green). |
 | 0.21 | 2026-12-17 | `-45` invitation kit (QR, poster, Instagram) and subscribers counted per channel, `-46` a supporter invites someone (spectator onboarding S3, migration 012). |
 | 0.22 | 2026-12-18 | `-47` three levels per team and the « CLUBS » directory, `-48` follow a public team from the directory, `-49` final result notification (spectator onboarding S4 + S5, migration 013). |
+| 0.23 | 2026-12-18 | `-50` the platform administrator reads everything (admin console C1, migration 014). |
 
 ### Open questions
 

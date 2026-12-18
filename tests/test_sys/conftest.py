@@ -9,7 +9,8 @@ password that lives only in memory. The only input is the PUBLIC key, the same o
     $env:TEST_SYS_KEY = "sb_publishable_..."
     python -m pytest tests/test_sys -v
 
-The accounts stay in the test project (users cannot be deleted from the client); the matches are deleted at the end.
+The matches are deleted at the end of their test. With SUPABASE_DB_URL set, the accounts of the run and the clubs
+only they are in are deleted at the end of the run (db.mjs cleanup); without it they stay in the test project.
 Not covered here: the platform-admin account (it can only be granted by SQL, see the manual plan part C)."""
 import json
 import os
@@ -72,6 +73,19 @@ TEST = {"id": "0000"}  # renewed for every test (autouse fixture below): each te
 
 def account_email(who):
     return f"sys-{RUN}{TEST['id']}-{who}@example.com"
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _clean_up_the_run():
+    """The fictional accounts of this run, and the clubs only they are in, are deleted once the run is over (they used
+    to pile up in the test project: 200 clubs in the admin console on 2026-12-18). Needs the database itself."""
+    yield
+    if not os.environ.get("SUPABASE_DB_URL"):
+        return
+    try:
+        print("\n" + db("cleanup", RUN, "--yes"))
+    except Exception as error:  # the run is over: a failed clean-up is reported, never a failed test
+        print(f"\nTEST_SYS clean-up failed: {error}")
 
 
 @pytest.fixture(autouse=True)
