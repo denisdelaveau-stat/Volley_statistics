@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-ADMIN` |
 | Status | Draft |
-| Version | 1.3 |
+| Version | 1.4 |
 | Applies to | Volley Horizon v1.28.0 and later (console C1: branch `admin_console`, build 491) |
 | Last review | 2026-12-18 |
 | Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`); server: `supabase/migrations/008_players.sql` (functions `admin_*`), `014_admin_console.sql` (platform reads) |
@@ -81,7 +81,7 @@ the clients; only these functions. Since C1 it also reads `team_follow_counts`, 
 ## 7. Interface
 
 Left menu (`-11`; section « PLATEFORME » for the platform administrator), club selector and sign-out at the bottom; main
-area with the list and its detail column. Below 800 px the menu is hidden (PC only: no phone layout). Night-blue look of
+area with the list and its detail column. Below 800 px the menu becomes a bar above the page, scrolling sideways, so every screen stays reachable; the « Bientôt » entries are hidden there (PC only: no phone layout, this is for a narrow window). Night-blue look of
 the product, or light when the system asks for it.
 
 ## 8. Accessibility and language
@@ -111,3 +111,4 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | 1.1 | 2026-12-13 | The link from the Settings for the role ADMIN is built (`-10`); TEST_SYS checks the page on the real server. |
 | 1.2 | 2026-12-15 | A sheet closed while a save is under way is no longer opened again by its answer (`-05`). |
 | 1.3 | 2026-12-18 | Console C1 (TO_DO/ADMIN-CONSOLE.md): layout, lists with sort, search and CSV, overview, clubs with the directory, teams with their level, players beside the list, light theme (`-11` to `-16`); platform screens and full reads for the platform administrator (`-17`, migration 014). |
+| 1.4 | 2026-12-18 | Narrow window (under 800 px): the menu becomes a bar above the page instead of disappearing (TEST_SYS 16.19 found the overview could not be left). |
