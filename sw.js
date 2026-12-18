@@ -1,6 +1,6 @@
 /* Volley Live Capture v1.28.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-live-capture-v1.28.0-b486';
+var CACHE = 'volley-live-capture-v1.28.0-b487';
 var ASSETS = [
   './',
   'index.html',
@@ -166,6 +166,8 @@ var ASSETS = [
   'js/spectator-video.js',
   'js/spectator-video-share.js',
   'js/spectator-notify.js',
+  'js/spectator-clubs.js',
+  'css/spectator-clubs.css',
   'css/spectator-notify.css',
   'js/shared-video.js',
   'sounds/kill.wav',
@@ -234,7 +236,7 @@ self.addEventListener('push', function (e) {
     self.registration.showNotification(d.title || 'Match commencé', {
       body: d.body || '',
       icon: 'icons/icon-192.png',
-      tag: d.matchId || 'match-start',
+      tag: d.tag || d.matchId || 'match-start', // start and end of a match: two notifications
       data: { matchId: d.matchId || '' },
     })
   );

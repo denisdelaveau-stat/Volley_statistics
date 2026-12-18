@@ -272,6 +272,22 @@
       return { ok: true, total: (d && d.total) || 0, sources: (d && d.sources) || [] };
     });
   }
+  // Slices S4 and S5: the level of a team (NONE, LINK, PUBLIC), the directory settings of the club, the choices of a
+  // follower (start, final result).
+  function setTeamVisibility(teamId, level) {
+    return rpcOf('set_team_visibility', { p_team: teamId, p_level: level });
+  }
+  function directorySettings(clubId) {
+    return rpcOf('club_directory_settings', { p_club: clubId }, function (d) {
+      return { ok: true, listed: !!(d && d.listed), city: (d && d.city) || '', personal: !!(d && d.personal) };
+    });
+  }
+  function setDirectory(clubId, listed, city) {
+    return rpcOf('set_club_directory', { p_club: clubId, p_listed: !!listed, p_city: city || null });
+  }
+  function setFollowNotify(teamId, start, end) {
+    return rpcOf('set_follow_notify', { p_team: teamId, p_start: start, p_end: end });
+  }
   function createInviteLink(clubId) {
     return rpcOf('create_invite_link', { p_club: clubId }, function (d) {
       return { ok: true, token: d };
@@ -348,6 +364,10 @@
     listSubscriptionLinks: listSubscriptionLinks,
     subscriptionSources: subscriptionSources,
     createInviteLink: createInviteLink,
+    setTeamVisibility: setTeamVisibility,
+    directorySettings: directorySettings,
+    setDirectory: setDirectory,
+    setFollowNotify: setFollowNotify,
     subscriptionClub: subscriptionClub,
     acceptSubscription: acceptSubscription,
     mySubscriptions: mySubscriptions,

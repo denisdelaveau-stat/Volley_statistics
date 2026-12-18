@@ -209,25 +209,34 @@ class Device:
         self.open_library()
         self.page.click("#librarySupporters")
         self.page.locator("#matchShareDialog").wait_for(state="visible")
-        self.page.wait_for_selector("[data-team-toggle]", timeout=15000)
+        self.page.wait_for_selector("[data-team-level]", timeout=15000)
         return self.page.locator("#matchShareDialog")
 
     def close_sheet(self):
         self.page.keyboard.press("Escape")
         self.page.wait_for_timeout(300)
 
-    def team_toggle(self, team="Antibes U18"):
-        row = self.page.locator("#matchShareDialog li, #matchShareDialog .share-team, #matchShareDialog div", has_text=team)
-        return row.locator("[data-team-toggle]").first
+    def team_row(self, team="Antibes U18"):
+        return self.page.locator("#matchShareDialog li[data-team]", has_text=team).first
+
+    def set_level(self, level, team="Antibes U18"):
+        """The three levels of a team (slice S4): NONE, LINK, PUBLIC."""
+        button = self.team_row(team).locator("[data-level='%s']" % level)
+        if button.get_attribute("aria-checked") != "true":
+            team_id = button.get_attribute("data-team-level")
+            button.click()
+            self.page.wait_for_function(
+                "([id, l]) => { const b = document.querySelector(`[data-team-level='${id}'][data-level='${l}']`); "
+                "return b && b.getAttribute('aria-checked') === 'true'; }",
+                arg=[team_id, level],
+            )
 
     def set_followable(self, on, team="Antibes U18"):
-        toggle = self.team_toggle(team)
-        if (toggle.get_attribute("aria-checked") == "true") != on:
-            toggle.click()
-            self.page.wait_for_function(
-                "([sel, v]) => document.querySelector(sel) && document.querySelector(sel).getAttribute('aria-checked') === v",
-                arg=["[data-team-toggle='" + toggle.get_attribute("data-team-toggle") + "']", "true" if on else "false"],
-            )
+        level = self.team_row(team).locator("[aria-checked='true']").get_attribute("data-level")
+        if on and level == "NONE":
+            self.set_level("LINK", team)
+        elif not on and level != "NONE":
+            self.set_level("NONE", team)
 
     def create_subscription_link(self):
         self.page.locator("#matchShareDialog [data-share-create]").click()

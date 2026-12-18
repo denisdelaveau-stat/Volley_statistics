@@ -53,6 +53,10 @@
   function matchArg() {
     return link.kind === 'CLUB' ? matchId : null;
   }
+  // The directory and its public matches (slice S4): the team is followed by its id, never through a token.
+  function isPublic() {
+    return link.kind === 'PUBLIC' || link.kind === 'DIRECTORY';
+  }
   function live() {
     var m = S.getModel && S.getModel();
     return !!(m && !m.noMatch && !m.finished);
@@ -65,14 +69,14 @@
       args = { p_token: link.token, p_match_id: matchArg() },
       acc = A();
     if (!id || link.kind === 'SUPPORTER') return Promise.resolve();
+    var fn = isPublic() ? 'public_notify_target' : 'share_notify_target';
+    if (isPublic()) args = { p_match_id: id };
     var ask =
       acc && acc.configured()
         ? acc.ready().then(function () {
-            return acc.signedIn()
-              ? acc.client().rpc('share_notify_target', args)
-              : Share.rpc('share_notify_target', args);
+            return acc.signedIn() ? acc.client().rpc(fn, args) : Share.rpc(fn, args);
           })
-        : Promise.resolve(Share.rpc('share_notify_target', args));
+        : Promise.resolve(Share.rpc(fn, args));
     return ask.then(
       function (r) {
         if (n !== asked) return;
@@ -119,13 +123,14 @@
   }
   function follow(token) {
     var acc = A(),
-      args = token || { p_token: link.token, p_match_id: matchArg() };
+      teamId = (token && token.p_team) || (isPublic() && target ? target.teamId : null),
+      args = teamId ? { p_team: teamId } : token || { p_token: link.token, p_match_id: matchArg() };
     if (sheet) {
       sheet.busy = true;
       sheet.message = t('spectator.notify.working');
       draw();
     }
-    return Promise.resolve(acc.client().rpc('notify_from_share', args)).then(
+    return Promise.resolve(acc.client().rpc(teamId ? 'follow_public_team' : 'notify_from_share', args)).then(
       function (r) {
         if (r && r.error) {
           var m = r.error.message || '';
@@ -138,6 +143,11 @@
         }
         var d = (r && r.data) || {};
         if (target && (!d.teamId || d.teamId === target.teamId)) target.followed = true;
+        try {
+          window.dispatchEvent(new CustomEvent('volley:team-followed', { detail: { teamId: d.teamId || teamId } }));
+        } catch (e) {
+          /* an old browser: the club page shows it at its next read */
+        }
         closeSheet();
         render();
         afterFollow(d.team || (target && target.team) || '');
@@ -175,13 +185,17 @@
         PENDING,
         JSON.stringify({
           at: Date.now(),
-          hash:
-            '#' +
-            (link.kind === 'CLUB' ? 'club=' : 'share=') +
-            link.token +
-            (link.project ? '&p=' + encodeURIComponent(link.project) : '') +
-            (link.key ? '&k=' + encodeURIComponent(link.key) : ''),
+          hash: isPublic()
+            ? link.kind === 'PUBLIC'
+              ? '#public=' + link.token
+              : location.hash || '#clubs'
+            : '#' +
+              (link.kind === 'CLUB' ? 'club=' : 'share=') +
+              link.token +
+              (link.project ? '&p=' + encodeURIComponent(link.project) : '') +
+              (link.key ? '&k=' + encodeURIComponent(link.key) : ''),
           token: link.token,
+          teamId: isPublic() && target ? target.teamId : null,
           matchId: matchArg(),
         })
       );
@@ -214,7 +228,7 @@
     acc.ready().then(function () {
       if (!acc.signedIn() || !readPending()) return;
       dropPending();
-      follow({ p_token: p.token, p_match_id: p.matchId || null });
+      follow(p.teamId ? { p_team: p.teamId } : { p_token: p.token, p_match_id: p.matchId || null });
     });
   }
 
@@ -519,6 +533,12 @@
     },
     // Tests only: the invitation without waiting.
     prompt: maybePrompt,
+    // A public team of a club page (js/spectator-clubs.js): { teamId, team, club, followed }.
+    followTeam: function (team) {
+      if (!team || !team.teamId || !isPublic()) return;
+      target = team;
+      ask();
+    },
   };
   // The first read of the match may come before this file is loaded.
   if (Share.shownMatch && Share.shownMatch()) window.VolleySpectatorNotify.setMatch(Share.shownMatch());

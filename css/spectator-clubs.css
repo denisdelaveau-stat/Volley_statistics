@@ -1,0 +1,205 @@
+/* The directory « Clubs » of the Spectator View (slice S4, js/spectator-clubs.js), mock-up 2B and the club page. */
+.clubs-screen {
+  min-height: 100vh;
+  padding-bottom: 28px;
+  background: var(--sp-bg, #061528);
+  color: var(--sp-text, #dbe7f5);
+}
+.clubs-screen[hidden] {
+  display: none;
+}
+.clubs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: max(16px, env(safe-area-inset-top)) 16px 12px;
+  border-bottom: 1px solid var(--sp-line, #0a4168);
+  font-size: 15px;
+  letter-spacing: 0.5px;
+}
+.clubs-head b span {
+  color: #14d8f5;
+}
+.clubs-back {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 900;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.clubs-session {
+  flex: none;
+  padding: 5px 10px;
+  border: 1px solid #36c5f0;
+  border-radius: 999px;
+  color: #8fe3ff;
+  font-size: 11px;
+  font-weight: 800;
+}
+.clubs-session.on {
+  border-color: #2fd27a;
+  color: #2fd27a;
+}
+.clubs-search {
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  min-height: 46px;
+  margin: 12px 16px 4px;
+  padding: 10px 12px;
+  border: 1px solid #23466b;
+  border-radius: 12px;
+  background: #0f2236;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+}
+.clubs-sub {
+  margin: 16px 16px 6px;
+  color: #8aa4bf;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+.clubs-sub-live {
+  color: #ff6b81;
+}
+.clubs-lives,
+.clubs-list,
+.clubs-teams {
+  margin: 0;
+  padding: 0 16px;
+  list-style: none;
+}
+.clubs-live {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 10px;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 12px 14px;
+  border: 1px solid #1f3d5c;
+  border-radius: 14px;
+  background: #0d1d2e;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.clubs-live-club {
+  grid-column: 1 / -1;
+  color: #8aa4bf;
+  font-size: 12px;
+}
+.clubs-live-teams {
+  font-weight: 800;
+}
+.clubs-live-score {
+  font-size: 18px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.clubs-live-sub {
+  grid-column: 1 / -1;
+  color: #8aa4bf;
+  font-size: 12px;
+}
+.clubs-badge {
+  display: inline-block;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: #ff3b5c;
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  vertical-align: middle;
+}
+.clubs-club {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 56px;
+  margin: 0 0 8px;
+  padding: 10px 14px;
+  border: 1px solid #1f3d5c;
+  border-radius: 14px;
+  background: #0d1d2e;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.clubs-club b {
+  display: block;
+  font-size: 16px;
+}
+.clubs-club small {
+  color: #8aa4bf;
+  font-size: 12px;
+}
+.clubs-club i {
+  color: #5e7c9b;
+  font-size: 22px;
+  font-style: normal;
+}
+.clubs-city {
+  margin: 8px 16px 10px;
+  color: #8aa4bf;
+  font-size: 13px;
+}
+.clubs-team {
+  margin: 0 0 10px;
+  padding: 12px 14px;
+  border: 1px solid #1f3d5c;
+  border-radius: 14px;
+  background: #0d1d2e;
+}
+.clubs-team-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.clubs-follow {
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid #f5c518;
+  border-radius: 999px;
+  background: #f5c518;
+  color: #111;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 900;
+}
+.clubs-follow.on {
+  background: transparent;
+  color: #f5c518;
+  opacity: 1;
+}
+.clubs-live-in {
+  margin: 10px 0 0;
+  background: #13283f;
+}
+.clubs-idle {
+  display: block;
+  margin-top: 6px;
+  color: #8aa4bf;
+  font-size: 12px;
+}
+.clubs-note,
+.clubs-empty,
+.clubs-msg {
+  margin: 10px 16px;
+  color: #8aa4bf;
+  font-size: 13px;
+  line-height: 1.4;
+}

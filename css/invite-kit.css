@@ -221,3 +221,69 @@
 #supporterDialog [data-sup-invite]:disabled {
   opacity: 0.5;
 }
+
+/* Slice S4 in « SUPPORTERS DU CLUB »: three levels per team (mock-up 4A) and the directory settings. */
+#matchShareDialog .share-teams li {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+#matchShareDialog .share-teams small {
+  color: var(--mh-muted, #a9c4df);
+}
+#matchShareDialog .share-levels {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(2, 18, 33, 0.6);
+}
+#matchShareDialog .share-level {
+  flex: 1;
+  min-height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mh-muted, #a9c4df);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+}
+#matchShareDialog .share-level.on {
+  background: #12d6f0;
+  color: #06222d;
+}
+#matchShareDialog .share-directory {
+  margin: 0 0 8px;
+}
+#matchShareDialog .share-dir-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 13px;
+}
+#matchShareDialog .share-dir-city {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--mh-line, rgba(72, 137, 194, 0.45));
+  border-radius: 8px;
+  background: rgba(2, 18, 33, 0.6);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+}
+
+/* « MES ÉQUIPES »: the notification choices under a followed team (slice S5). */
+#supporterDialog .sup-pref {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0 4px 16px;
+  border-top: 0;
+  color: var(--mh-muted, #a9c4df);
+  font-size: 13px;
+}

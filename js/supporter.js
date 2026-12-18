@@ -155,7 +155,8 @@
             (team.followed ? ' checked' : '') +
             ' aria-label="' +
             esc(team.name) +
-            '"></li>';
+            '"></li>' +
+            (team.followed ? prefsHtml(team) : '');
         });
         h += '</ul>';
         h +=
@@ -191,6 +192,47 @@
       );
     }
     return head(t('supporter.teamsTitle')) + msg() + '</div>';
+  }
+  // What a followed team notifies (slice S5): the start and the final result, both on by default.
+  function prefsHtml(team) {
+    return ['start', 'end']
+      .map(function (k) {
+        var on = k === 'start' ? team.notifyStart !== false : team.notifyEnd !== false;
+        return (
+          '<li class="sup-pref"><span>' +
+          esc(t('supporter.pref.' + k)) +
+          '</span><button type="button" class="share-switch' +
+          (on ? ' on' : '') +
+          '" role="switch" aria-checked="' +
+          on +
+          '" aria-label="' +
+          esc(team.name + ' : ' + t('supporter.pref.' + k)) +
+          '" data-sup-pref="' +
+          esc(team.id) +
+          '" data-pref="' +
+          k +
+          '"></button></li>'
+        );
+      })
+      .join('');
+  }
+  function setPref(teamId, key) {
+    var team = null;
+    (view.clubs || []).forEach(function (c) {
+      (c.teams || []).forEach(function (x) {
+        if (x.id === teamId) team = x;
+      });
+    });
+    if (!team) return;
+    var field = key === 'start' ? 'notifyStart' : 'notifyEnd',
+      next = team[field] === false;
+    lib()
+      .setFollowNotify(teamId, key === 'start' ? next : null, key === 'end' ? next : null)
+      .then(function (r) {
+        if (r.ok) team[field] = next;
+        else view.message = failText(r);
+        draw();
+      });
   }
   // The switch « Me notifier » of this device (slice D2).
   function pushRow() {
@@ -460,6 +502,7 @@
       if (box && box.scrollIntoView) box.scrollIntoView();
     } else if (el.hasAttribute('data-sup-team')) follow(el.getAttribute('data-sup-team'), el.checked);
     else if (el.hasAttribute('data-sup-invite')) invite(el.getAttribute('data-sup-invite'));
+    else if (el.hasAttribute('data-sup-pref')) setPref(el.getAttribute('data-sup-pref'), el.getAttribute('data-pref'));
     else if (el.hasAttribute('data-sup-leave')) {
       view.confirmLeave = el.getAttribute('data-sup-leave');
       draw();

@@ -42,6 +42,10 @@ window.__teams = [{ id: 't-u18', name: 'Antibes U18', followable: false, followe
         window.__teams.forEach(function (t) { if (t.id === args.p_team) t.followable = args.p_followable; });
         return Promise.resolve({ data: null });
       }
+      if (name === 'set_team_visibility') {
+        window.__teams.forEach(function (t) { if (t.id === args.p_team) { t.followable = args.p_level !== 'NONE'; t.public = args.p_level === 'PUBLIC'; } });
+        return Promise.resolve({ data: null });
+      }
       if (name === 'create_subscription_link') {
         window.__links.unshift({ id: 'l-sub', created_at: new Date().toISOString(), expires_at: null, revoked_at: null });
         return Promise.resolve({ data: '%s' });
@@ -182,12 +186,13 @@ def test_the_supporters_sheet_has_followable_switches_counts_and_a_subscription_
     sheet = page.locator("#matchShareDialog")
     text = sheet.inner_text()
     assert "SUPPORTERS DU CLUB" in text and "Antibes U18" in text and "4 supporter" in text and "non suivable" in text
-    assert page.locator('[data-team-toggle="t-u15"]').get_attribute("aria-checked") == "true"
-    page.locator('[data-team-toggle="t-u18"]').click()
+    assert page.locator('[data-team-level="t-u15"][data-level="LINK"]').get_attribute("aria-checked") == "true"
+    assert page.locator('[data-team-level="t-u18"][data-level="NONE"]').get_attribute("aria-checked") == "true"
+    page.locator('[data-team-level="t-u18"][data-level="PUBLIC"]').click()
     page.wait_for_timeout(500)
-    assert page.locator('[data-team-toggle="t-u18"]').get_attribute("aria-checked") == "true"
-    toggled = [c for c in page.evaluate("window.__shareCalls") if c["name"] == "set_team_followable"]
-    assert toggled[0]["args"] == {"p_team": "t-u18", "p_followable": True}
+    assert page.locator('[data-team-level="t-u18"][data-level="PUBLIC"]').get_attribute("aria-checked") == "true"
+    toggled = [c for c in page.evaluate("window.__shareCalls") if c["name"] == "set_team_visibility"]
+    assert toggled[0]["args"] == {"p_team": "t-u18", "p_level": "PUBLIC"}
     sheet.locator("[data-share-create]").click()
     page.wait_for_timeout(500)
     url = page.locator("[data-share-link]").inner_text()

@@ -108,8 +108,8 @@ select is(tests.n(public.subscription_sources((select v::uuid from t_ids where k
   + tests.n(public.subscription_sources((select v::uuid from t_ids where k = 'club')), 'invite')
   + tests.n(public.subscription_sources((select v::uuid from t_ids where k = 'club')), 'notify')
   + tests.n(public.subscription_sources((select v::uuid from t_ids where k = 'club')), 'link'), 4, 'one per channel');
-select is(jsonb_array_length(public.subscription_sources((select v::uuid from t_ids where k = 'club')) -> 'sources'), 6,
-  'the six channels, in a fixed order');
+select is(jsonb_array_length(public.subscription_sources((select v::uuid from t_ids where k = 'club')) -> 'sources'), 7,
+  'the seven channels (« directory » since 013), in a fixed order');
 do $$ begin perform tests.act_as('eeeeeeee-0000-0000-0000-000000000002'); end $$;
 select throws_ok(format('select public.subscription_sources(%L)', (select v from t_ids where k = 'club')), 'P0001', 'NOT_FOUND',
   'a supporter does not read the counts');

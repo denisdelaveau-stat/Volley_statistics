@@ -29,7 +29,7 @@ def choose_role(page, role):
 def test_default_role_is_coach_and_settings_stay_for_everyone(browser):
     page, errors = open_empty(browser)
     assert page.evaluate("document.documentElement.dataset.role") == "coach"
-    assert cards(page) == ["INSIGHTS & VIEWING", "SETTINGS"]
+    assert cards(page) == ["INSIGHTS & VIEWING", "CLUBS", "SETTINGS"]
     assert errors == []
     page.close()
 
@@ -38,11 +38,11 @@ def test_each_role_shows_its_own_card_and_admin_shows_them_all(browser):
     page, errors = open_empty(browser)
     expected = {
         "scorer": ["SETUP & CAPTURE", "SETTINGS"],
-        "coach": ["INSIGHTS & VIEWING", "SETTINGS"],
-        "spectator": ["WATCH MATCHES", "SETTINGS"],
-        "admin": ["SETUP & CAPTURE", "INSIGHTS & VIEWING", "WATCH MATCHES", "SETTINGS"],
+        "coach": ["INSIGHTS & VIEWING", "CLUBS", "SETTINGS"],
+        "spectator": ["WATCH MATCHES", "CLUBS", "SETTINGS"],
+        "admin": ["SETUP & CAPTURE", "INSIGHTS & VIEWING", "WATCH MATCHES", "CLUBS", "SETTINGS"],
         # TEST (docs/specs/UI-TEST-MODE.md, removable): every card, like ADMIN, and the bar of the reference match.
-        "test": ["SETUP & CAPTURE", "INSIGHTS & VIEWING", "WATCH MATCHES", "SETTINGS"],
+        "test": ["SETUP & CAPTURE", "INSIGHTS & VIEWING", "WATCH MATCHES", "CLUBS", "SETTINGS"],
     }
     page.locator("#homeSettings").click()
     assert page.locator("[data-setting-role]").evaluate_all("b => b.map(x => x.dataset.settingRole)") == list(expected)

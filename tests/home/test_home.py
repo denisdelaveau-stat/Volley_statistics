@@ -31,7 +31,7 @@ def test_home_workspace_navigation_and_back_paths(browser):
     assert "images/home/home-scene.jpg" in page.locator("#homeScreen").evaluate("e => getComputedStyle(e).backgroundImage")
     assert page.locator("#homeTitle").inner_text() == "Volley Horizon"
     assert page.locator("#homeScreen .home-main").all_inner_texts() == [
-        "SETUP & CAPTURE", "INSIGHTS & VIEWING", "WATCH MATCHES", "SETTINGS"  # the test role is ADMIN: every card
+        "SETUP & CAPTURE", "INSIGHTS & VIEWING", "WATCH MATCHES", "CLUBS", "SETTINGS"  # the test role is ADMIN: every card
     ]
     # Branch and build number, stamped at each commit by tools/stamp_build.py.
     assert re.fullmatch(r"\S+ · build \d+", page.locator("#appVersion").inner_text())

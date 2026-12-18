@@ -86,15 +86,11 @@ def test_8_the_coach_supporters_sheet_lists_the_team_and_makes_it_followable(liv
     button.click()
     sheet = pad.page.locator("#matchShareDialog")
     sheet.wait_for(state="visible")
-    pad.page.wait_for_selector("[data-team-toggle]")
+    pad.page.wait_for_selector("[data-team-level]")
     assert "SUPPORTERS DU CLUB" in sheet.inner_text() and "Antibes U18" in sheet.inner_text()
-    toggle = pad.page.locator("[data-team-toggle]", has_text="Antibes U18").first
-    if toggle.count() == 0:
-        toggle = pad.page.locator("[data-team-toggle]").first
-    if toggle.get_attribute("aria-checked") != "true":
-        toggle.click()
-        pad.page.wait_for_timeout(800)
-    assert toggle.get_attribute("aria-checked") == "true"
+    pad.set_followable(True)
+    row = pad.team_row()
+    assert row.locator("[aria-checked='true']").get_attribute("data-level") in ("LINK", "PUBLIC")
     sheet.locator("[data-share-create]").click()
     pad.page.wait_for_selector("[data-share-link]")
     assert "#subscribe=" in pad.page.locator("[data-share-link]").inner_text()
