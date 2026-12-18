@@ -619,6 +619,22 @@ le résultat (« Fin du match : X gagne », les sets).
 4. Rien d'autre dans le tableau de bord. Pour le test : dans l'appli, « Supporters », « ANNUAIRE « CLUBS » », une
    ville, l'interrupteur, une équipe en « PUBLIQUE » ; puis `spectator.html#clubs` sans compte.
 
+### 5.12 Console d'administration et admin plateforme (migration `014`)
+
+L'admin plateforme (table `platform_admins`) lit tout depuis `admin.html` : comptes avec e-mail, abonnés, matchs, liens
+partagés, et règle l'annuaire et les niveaux d'équipe de tous les clubs. Un club ne voit toujours jamais qui est abonné.
+
+1. Appliquer la migration : `node supabase/apply-remote.mjs`, puis `--yes` (fait sur le projet de test le 2026-12-18).
+2. Tests : `node supabase/tests/run-remote.mjs` (22 vérifications de plus dans `014_admin_console.test.sql`, vert).
+3. Se déclarer admin plateforme (tableau de bord, SQL Editor, ton adresse tapée par toi) :
+   `insert into public.platform_admins (user_id) select id from auth.users where email = '…' on conflict do nothing;`
+4. Un compte créé par lien e-mail n'a pas de mot de passe ; la console n'accepte que le mot de passe. Pour en poser un
+   (SQL Editor, valeurs tapées par toi, jamais dans le chat) :
+   `update auth.users set encrypted_password = extensions.crypt('…', extensions.gen_salt('bf')), updated_at = now() where email = '…' returning email, updated_at;`
+5. Ménage des comptes fictifs de TEST_SYS : `node tests/test_sys/db.mjs cleanup` (compte seulement), puis `--yes`. Fait
+   le 2026-12-18 (1 283 comptes et leurs clubs, 9 matchs) ; ensuite chaque exécution de TEST_SYS fait le sien à la fin
+   quand `SUPABASE_DB_URL` est défini.
+
 ## 6. Les règles de sécurité, expliquées
 
 1. **Aucune écriture directe.** Les rôles `anon` et `authenticated` ne peuvent faire ni `insert`, ni `update`, ni

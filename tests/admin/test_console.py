@@ -1,0 +1,275 @@
+"""Administration console, slice C1 (TO_DO/ADMIN-CONSOLE.md, mock-up C with the overview of B): overview, lists with sort,
+search and CSV, detail beside the list, directory and team levels, platform screens. The server is a stand-in; the server
+rules are in supabase/tests/database/014_admin_console.test.sql."""
+from helpers import ROOT
+
+UI_LANGUAGE = None
+TEST_ROLE = None
+ADMIN_URI = (ROOT / "admin.html").as_uri()
+
+STUB = """
+(function () {
+  var club = { id: 'c1', name: 'AS Biot Volley' };
+  var teams = [{ id: 't1', name: 'Biot U15' }, { id: 't2', name: 'Biot Seniors F' }, { id: 't3', name: 'Biot M13' }];
+  var players = [
+    { id: 'p1', name: 'Léa Martin', memberships: [{ team_id: 't1', position: 'setter', number: 1 }] },
+    { id: 'p2', name: 'Inès Dubois', memberships: [{ team_id: 't1', position: 'oh', number: 4 }, { team_id: 't2', position: 'oh', number: 9 }] },
+    { id: 'p3', name: 'Clara Laurent', memberships: [] }
+  ];
+  var follow = [
+    { id: 't1', name: 'Biot U15', followable: true, public: true, followers: 58 },
+    { id: 't2', name: 'Biot Seniors F', followable: true, public: false, followers: 37 },
+    { id: 't3', name: 'Biot M13', followable: false, public: false, followers: 0 }
+  ];
+  var dir = { listed: false, city: null, personal: false };
+  var platform = !!window.__platform;
+  window.__rpcLog = [];
+  function ok(data) { return Promise.resolve({ data: data, error: null }); }
+  function ko(code) { return Promise.resolve({ data: null, error: { message: code } }); }
+  function copy(x) { return JSON.parse(JSON.stringify(x)); }
+  var rpc = {
+    admin_me: function () { return ok({ platform: platform }); },
+    admin_clubs: function () { return ok([club, { id: 'c2', name: 'Antibes Volley' }]); },
+    admin_club: function (a) {
+      if (a.p_club === 'c2') return ok({ club: { id: 'c2', name: 'Antibes Volley' }, teams: [], players: [] });
+      return ok(copy({ club: club, teams: teams, players: players }));
+    },
+    team_follow_counts: function (a) { return a.p_club === 'c1' ? ok(copy(follow)) : ok([]); },
+    subscription_sources: function () {
+      return ok({ total: 95, sources: [{ source: 'qr', n: 41 }, { source: 'poster', n: 18 }, { source: 'insta', n: 9 },
+        { source: 'invite', n: 14 }, { source: 'notify', n: 3 }, { source: 'directory', n: 7 }, { source: 'link', n: 3 }] });
+    },
+    club_directory_settings: function (a) { return a.p_club === 'c1' ? ok(copy(dir)) : ok({ listed: true, city: 'Antibes', personal: false }); },
+    set_club_directory: function (a) {
+      if (a.p_listed && !a.p_city) return ko('CITY_NEEDED');
+      dir = { listed: a.p_listed, city: a.p_city, personal: false };
+      return ok(null);
+    },
+    set_team_visibility: function (a) {
+      follow.forEach(function (f) { if (f.id === a.p_team) { f.followable = a.p_level !== 'NONE'; f.public = a.p_level === 'PUBLIC'; } });
+      return ok(null);
+    },
+    admin_accounts: function () {
+      return ok([
+        { id: 'u1', email: 'camille@exemple.fr', name: 'Camille', createdAt: '2026-12-10T10:00:00Z', lastSignIn: '2026-12-18T09:00:00Z',
+          canCreateClub: true, platform: false, roles: [{ clubId: 'c1', club: 'AS Biot Volley', role: 'ADMIN' }], subscriptions: 0, follows: 0, devices: 1 },
+        { id: 'u2', email: 'fan@exemple.fr', name: 'fan', createdAt: '2026-12-12T10:00:00Z', lastSignIn: null,
+          canCreateClub: false, platform: false, roles: [], subscriptions: 1, follows: 2, devices: 0 }
+      ]);
+    },
+    admin_subscriptions: function () {
+      return ok([{ userId: 'u2', email: 'fan@exemple.fr', clubId: 'c1', club: 'AS Biot Volley', source: 'qr',
+        createdAt: '2026-12-12T10:00:00Z', teams: ['Biot U15', 'Biot Seniors F'] }]);
+    },
+    admin_all_matches: function () {
+      return ok([{ id: 'm1', clubId: 'c1', club: 'AS Biot Volley', team: 'Biot U15', title: 'Biot U15_vs_Nice', status: 'ENDED',
+        createdAt: '2026-12-14T15:00:00Z', events: 412, owner: 'camille@exemple.fr', score: null,
+        result: { setsA: 3, setsB: 1, sets: [{ a: 25, b: 21 }, { a: 22, b: 25 }, { a: 25, b: 18 }, { a: 25, b: 20 }] } }]);
+    },
+    admin_share_links: function () {
+      return ok([{ id: 'l1', scope: 'MATCH', clubId: 'c1', club: 'AS Biot Volley', match: 'Biot U15_vs_Nice', author: 'camille@exemple.fr',
+        createdAt: '2026-12-14T15:00:00Z', expiresAt: '2027-01-14T15:00:00Z', revokedAt: null, state: 'ACTIVE' }]);
+    }
+  };
+  var matches = [
+    { id: 'm1', title: 'Biot U15_vs_Nice', status: 'LIVE', created_at: '2026-12-18T15:00:00Z' },
+    { id: 'm2', title: 'Biot Seniors F_vs_Cannes', status: 'ENDED', created_at: '2026-12-14T15:00:00Z' }
+  ];
+  function query() {
+    var q = { select: function () { return q; }, eq: function () { return q; }, order: function () { return Promise.resolve({ data: copy(matches), error: null }); } };
+    return q;
+  }
+  window.VolleyAccount = {
+    configured: function () { return true; },
+    ready: function () { return Promise.resolve(); },
+    signedIn: function () { return true; },
+    signOut: function () { return Promise.resolve(); },
+    signIn: function () { return Promise.resolve({ ok: true }); },
+    client: function () {
+      return {
+        rpc: function (name, args) { window.__rpcLog.push([name, args]); return rpc[name] ? rpc[name](args) : ko('NOT_FOUND'); },
+        from: function () { return query(); }
+      };
+    }
+  };
+})();
+"""
+
+
+def open_console(browser, platform=False, scheme="dark"):
+    context = browser.new_context(viewport={"width": 1440, "height": 900}, color_scheme=scheme, accept_downloads=True)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("dialog", lambda d: d.accept())
+    if platform:
+        page.add_init_script("window.__platform = true;")
+    page.route("**/js/sync-account.js", lambda route: route.fulfill(content_type="text/javascript", body=STUB))
+    page.goto(ADMIN_URI)
+    page.wait_for_selector(".ad-tile")
+    page.wait_for_timeout(200)
+    return page, errors
+
+
+def calls(page, name):
+    return [c[1] for c in page.evaluate("window.__rpcLog") if c[0] == name]
+
+
+def go(page, name):
+    page.locator(f"nav a[data-page={name}]").click()
+    page.wait_for_timeout(150)
+
+
+def test_the_console_opens_on_the_overview(browser):
+    page, errors = open_console(browser)
+    tiles = page.locator(".ad-tile").all_inner_texts()
+    assert [t.split("\n")[0] for t in tiles] == ["3", "3", "95", "2", "1"], tiles
+    assert "QR au bord du terrain" in page.locator("#adChannels").inner_text()
+    assert page.locator('#adChannels [data-channel="directory"]').inner_text().endswith("7")
+    attention = page.locator("#adAttention").inner_text()
+    assert "1 joueur sans équipe" in attention
+    assert "Équipe « Biot M13 » : aucun joueur" in attention
+    assert "1 équipe non suivable" in attention
+    assert "Équipes publiques, mais le club n’est pas dans l’annuaire" in attention
+    assert "Biot U15" in page.locator(".ad-box", has_text="Équipes les plus suivies").inner_text()
+    live = page.locator(".ad-box", has=page.locator("h3", has_text="En direct")).inner_text()
+    assert "Biot U15 – Nice" in live and "● DIRECT" in live
+    # A point of attention opens its list; a tile too.
+    page.locator(".ad-warn", has_text="joueur sans équipe").click()
+    assert page.locator("nav a.on").inner_text().startswith("Joueurs")
+    go(page, "overview")
+    page.locator(".ad-tile", has_text="équipes").click()
+    assert page.locator("nav a.on").inner_text().startswith("Équipes")
+    assert errors == []
+
+
+def test_teams_sort_select_and_change_the_level(browser):
+    page, errors = open_console(browser)
+    go(page, "team-list")
+    names = lambda: [r.locator("td").first.inner_text() for r in page.locator("tr.row").all()]
+    assert names() == ["Biot M13", "Biot Seniors F", "Biot U15"]
+    page.locator("th[data-sort=followers]").click()
+    assert names() == ["Biot M13", "Biot Seniors F", "Biot U15"]
+    page.locator("th[data-sort=followers]").click()
+    assert names() == ["Biot U15", "Biot Seniors F", "Biot M13"]
+    assert page.locator("th[data-sort=followers]").get_attribute("aria-sort") == "descending"
+    assert "Choisissez une équipe" in page.locator("#adDetail").inner_text()
+    page.locator("tr.row", has_text="Biot Seniors F").click()
+    detail = page.locator("#adDetail")
+    assert "37 abonnés" in detail.inner_text()
+    assert detail.locator('[data-ad-level="LINK"]').get_attribute("aria-checked") == "true"
+    assert "#9 Inès Dubois" in detail.inner_text()
+    detail.locator('[data-ad-level="PUBLIC"]').click()
+    page.wait_for_timeout(300)
+    assert calls(page, "set_team_visibility")[-1] == {"p_team": "t2", "p_level": "PUBLIC"}
+    assert page.locator('#adDetail [data-ad-level="PUBLIC"]').get_attribute("aria-checked") == "true"
+    assert "PUBLIQUE" in page.locator("tr.row", has_text="Biot Seniors F").inner_text()
+    # Search keeps the focus in the field.
+    page.locator("#adQ").fill("u15")
+    assert names() == ["Biot U15"]
+    assert page.evaluate("document.activeElement.id") == "adQ"
+    assert errors == []
+
+
+def test_the_club_needs_a_city_to_be_listed(browser):
+    page, errors = open_console(browser)
+    go(page, "clubs")
+    page.wait_for_timeout(200)
+    assert [r.locator("td").first.inner_text() for r in page.locator("tr.row").all()] == ["Antibes Volley", "AS Biot Volley"]
+    assert "Antibes" in page.locator("tr.row", has_text="Antibes Volley").inner_text()
+    detail = page.locator("#adDetail")
+    assert "AS Biot Volley" in detail.inner_text() and "95 abonnés" in detail.inner_text()
+    detail.locator("#adListed").click()
+    assert "ville" in page.locator(".ad-toast").inner_text()
+    assert calls(page, "set_club_directory") == []
+    detail.locator("#adCity").fill("Biot")
+    detail.locator("#adListed").click()
+    page.wait_for_timeout(300)
+    assert calls(page, "set_club_directory")[-1] == {"p_club": "c1", "p_listed": True, "p_city": "Biot"}
+    assert page.locator("#adListed").get_attribute("aria-checked") == "true"
+    assert "Le club apparaît dans l’annuaire" in page.locator("#adDetail").inner_text()
+    # Choosing another club makes it the active club.
+    page.locator("tr.row", has_text="Antibes Volley").click()
+    page.wait_for_timeout(300)
+    assert page.locator("#adClub").input_value() == "c2"
+    assert "Antibes Volley" in page.locator("#adDetail h2").inner_text()
+    assert errors == []
+
+
+def test_players_detail_beside_the_list_and_the_arrows(browser):
+    page, errors = open_console(browser)
+    go(page, "players")
+    assert "Choisissez un joueur" in page.locator("#adDetail").inner_text()
+    page.locator("tr.row", has_text="Clara Laurent").click()
+    assert page.locator("#adDetail #adDrawer.on h2").inner_text() == "Clara Laurent"
+    assert page.locator("tr.row.sel").inner_text().startswith("CL")
+    page.keyboard.press("ArrowDown")
+    assert page.locator("#adDetail #adDrawer.on h2").inner_text() == "Inès Dubois"
+    assert page.evaluate("document.activeElement.getAttribute('data-player')") == "p2"
+    page.keyboard.press("Escape")
+    assert page.locator("#adDrawer.on").count() == 0
+    assert page.locator("#adDetail .ad-ph").is_visible()
+    # Sorting by the number of teams, most first.
+    page.locator("th[data-sort=teams]").click()
+    page.locator("th[data-sort=teams]").click()
+    assert page.locator("tr.row").first.inner_text().startswith("ID")
+    assert errors == []
+
+
+def test_csv_holds_the_rows_shown_for_excel(browser):
+    page, errors = open_console(browser)
+    go(page, "team-list")
+    page.locator("#adQ").fill("biot s")
+    with page.expect_download() as info:
+        page.locator("#adCsv").click()
+    data = open(info.value.path(), "rb").read().decode("utf-8")
+    assert data.startswith("﻿")
+    assert data.splitlines() == ["﻿Équipe;Niveau;Joueurs;Abonnés", "Biot Seniors F;PAR LIEN;1;37"]
+    go(page, "players")
+    with page.expect_download() as info:
+        page.locator("#adCsv").click()
+    lines = open(info.value.path(), "rb").read().decode("utf-8").splitlines()
+    assert lines[0] == "﻿Joueur;Biot U15;Biot Seniors F;Biot M13"
+    assert "Inès Dubois;#4 R4;#9 R4;" in lines
+    assert errors == []
+
+
+def test_the_platform_sees_every_account_subscription_match_and_link(browser):
+    page, errors = open_console(browser, platform=True)
+    assert "PLATEFORME" in page.locator("nav").inner_text()
+    go(page, "accounts")
+    page.wait_for_selector("tr.row")
+    rows = page.locator("tr.row")
+    assert rows.count() == 2
+    assert rows.first.inner_text().startswith("fan@exemple.fr"), "the newest account first"
+    assert "Admin · AS Biot Volley" in page.locator("tr.row", has_text="camille").inner_text()
+    page.locator("tr.row", has_text="camille").click()
+    assert "Dernière connexion" in page.locator("#adDetail").inner_text()
+    go(page, "subscriptions")
+    page.wait_for_selector("tr.row")
+    assert "QR au bord du terrain" in page.locator("tr.row").inner_text()
+    assert "Biot U15, Biot Seniors F" in page.locator("tr.row").inner_text()
+    go(page, "matches")
+    page.wait_for_selector("tr.row")
+    assert "3–1 (25-21, 22-25, 25-18, 25-20)" in page.locator("tr.row").inner_text()
+    assert "Biot U15 – Nice" in page.locator("tr.row").inner_text()
+    go(page, "links")
+    page.wait_for_selector("tr.row")
+    assert "Actif" in page.locator("tr.row").inner_text()
+    assert errors == []
+
+
+def test_a_club_admin_has_no_platform_screens(browser):
+    page, errors = open_console(browser, platform=False)
+    assert "PLATEFORME" not in page.locator("nav").inner_text()
+    assert page.locator("nav a[data-page=accounts]").count() == 0
+    assert calls(page, "admin_accounts") == []
+    assert errors == []
+
+
+def test_the_light_theme_follows_the_system(browser):
+    page, errors = open_console(browser, scheme="light")
+    assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(243, 246, 251)"
+    dark, _ = open_console(browser, scheme="dark")
+    assert dark.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(6, 20, 43)"
+    assert errors == []

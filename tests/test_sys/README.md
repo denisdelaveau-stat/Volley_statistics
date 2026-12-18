@@ -15,7 +15,7 @@ Le script demande la **clé publique** une fois par terminal. Pour les 8 essais 
 - lire la file des notifications ;
 - lancer pgTAP.
 
-**Comptes.** Chaque exécution crée ses propres comptes fictifs (`sys-<id>-alice@example.com`, `…-bruno…`, `…-chloe…`, `…-paul…`, `…-samir…`, `…-olivia…`), avec un mot de passe aléatoire gardé en mémoire seulement. Aucun mot de passe n'est à fournir. Les matchs créés sont supprimés à la fin. Les comptes restent, car un client ne peut pas supprimer un utilisateur. Le droit d'administrateur de plateforme de « paul » est retiré à la fin de chaque test.
+**Comptes.** Chaque exécution crée ses propres comptes fictifs (`sys-<id>-alice@example.com`, `…-bruno…`, `…-chloe…`, `…-paul…`, `…-samir…`, `…-olivia…`), avec un mot de passe aléatoire gardé en mémoire seulement. Aucun mot de passe n'est à fournir. Les matchs créés sont supprimés à la fin. Avec `SUPABASE_DB_URL`, les comptes de l'exécution et les clubs où ils sont seuls sont supprimés à la fin de l'exécution (`node tests/test_sys/db.mjs cleanup <run> --yes`) ; sans elle, ils restent. Pour vider le projet de test de tous les comptes fictifs d'avant : `node tests/test_sys/db.mjs cleanup` (compte seulement), puis la même commande avec `--yes`. Le droit d'administrateur de plateforme de « paul » est retiré à la fin de chaque test.
 
 **Moteurs.** Les tests de lancement et d'affichage tournent sur Chromium **et** sur WebKit, le moteur de Safari sur iPhone et iPad.
 

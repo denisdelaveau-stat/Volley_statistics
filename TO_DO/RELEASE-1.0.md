@@ -30,7 +30,7 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 ## 2. Serveur de production (A4)
 
 - [ ] **toi** : projet Supabase de production sur un forfait payant (sauvegardes quotidiennes).
-- [ ] **moi** : migrations 001 à 013 appliquées en production ; fonction `notify-match-start` à jour (résultat final) ; tests pgTAP verts en production.
+- [ ] **moi** : migrations 001 à 014 appliquées en production ; fonction `notify-match-start` à jour (résultat final) ; tests pgTAP verts en production.
 - [ ] **toi + moi** : une restauration de sauvegarde essayée une fois, notée (SYS-SHARE-27, SYS-SERVER-16).
 - [ ] **toi** : confirmation d'email activée en production (désactivée sur le projet de test).
 - [ ] **toi** : en production, adresses de retour de l'appli (« Redirect URLs ») et serveur SMTP pour les liens e-mail
@@ -51,6 +51,9 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
       clés privées, tu les tapes toi-même).
 
 ## 3. Vie privée et textes
+
+- [ ] **moi** : la page de confidentialité dit que l'éditeur (admin plateforme) accède aux comptes, abonnements et
+      matchs pour administrer le service et aider les utilisateurs (SYS-SHARE-50).
 
 - [x] **moi** : relecture vie privée écrite (données collectées, durée, qui voit quoi, Twitch, notifications) :
       [PRIVACY-REVIEW](PRIVACY-REVIEW.md) 0.1, 2026-12-17.

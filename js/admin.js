@@ -22,6 +22,8 @@
     NOT_FOUND: 'Élément introuvable ou accès refusé.',
     INVALID_REQUEST: 'Valeur non valide.',
     UNAUTHENTICATED: 'Connectez-vous.',
+    CITY_NEEDED: 'Indiquez la ville du club pour apparaître dans l’annuaire.',
+    PERSONAL: 'Un club personnel n’apparaît jamais dans l’annuaire.',
   };
 
   // ------------------------------------------------------------------------------------------ model (pure)
@@ -96,8 +98,133 @@
     return 'Une erreur est survenue. Réessayez.';
   }
 
+  // ------------------------------------------------------------------------------------------ console C1 (pure)
+  // Channels of the subscribers (SYS-SHARE-45, -48), in the order of subscription_sources.
+  var CHANNELS = [
+    { key: 'qr', label: 'QR au bord du terrain' },
+    { key: 'poster', label: 'Affiche' },
+    { key: 'insta', label: 'Instagram' },
+    { key: 'invite', label: 'Invitation d’un supporter' },
+    { key: 'notify', label: '« Être prévenu » en direct' },
+    { key: 'directory', label: 'Annuaire « Clubs »' },
+    { key: 'link', label: 'Lien copié / autre' },
+  ];
+  // Levels of a team (SYS-SHARE-47).
+  var LEVELS = [
+    {
+      key: 'NONE',
+      label: 'NON SUIVABLE',
+      note: 'Personne ne peut suivre cette équipe ; elle n’est pas dans l’annuaire.',
+    },
+    { key: 'LINK', label: 'PAR LIEN', note: 'Suivable avec le lien d’abonnement du club ; pas dans l’annuaire.' },
+    {
+      key: 'PUBLIC',
+      label: 'PUBLIQUE',
+      note: 'Suivable, et visible dans l’annuaire « Clubs » quand le club y apparaît.',
+    },
+  ];
+  function levelOf(follow) {
+    if (!follow) return null;
+    return follow.public ? 'PUBLIC' : follow.followable ? 'LINK' : 'NONE';
+  }
+  function level(key) {
+    for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i].key === key) return LEVELS[i];
+    return null;
+  }
+  function channelLabel(key) {
+    for (var i = 0; i < CHANNELS.length; i++) if (CHANNELS[i].key === key) return CHANNELS[i].label;
+    return CHANNELS[CHANNELS.length - 1].label;
+  }
+  // Natural order: numbers as numbers, text without case or accents (« Équipe 10 » after « Équipe 9 »); empty last.
+  function compareValues(a, b) {
+    var ea = a == null || a === '',
+      eb = b == null || b === '';
+    if (ea || eb) return ea === eb ? 0 : ea ? 1 : -1;
+    if (typeof a === 'number' && typeof b === 'number') return a - b;
+    return String(a).localeCompare(String(b), 'fr', { numeric: true, sensitivity: 'base' });
+  }
+  // columns: [{ key, value(row) }]; sort: { key, dir: 'asc' | 'desc' }. Empty values stay at the end both ways.
+  function sortRows(rows, columns, sort) {
+    var col = null;
+    for (var i = 0; i < columns.length; i++) if (sort && columns[i].key === sort.key) col = columns[i];
+    var list = rows.slice();
+    if (!col) return list;
+    var dir = sort.dir === 'desc' ? -1 : 1;
+    return list.sort(function (x, y) {
+      var a = col.value(x),
+        b = col.value(y);
+      var ea = a == null || a === '',
+        eb = b == null || b === '';
+      if (ea || eb) return ea === eb ? 0 : ea ? 1 : -1;
+      return dir * compareValues(a, b);
+    });
+  }
+  function csvCell(v) {
+    var s = v == null ? '' : String(v);
+    return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  // The rows and columns shown, for Excel in French: UTF-8 with BOM, « ; » between cells (FR-LST-06).
+  function toCsv(columns, rows) {
+    var lines = [
+      columns.map(function (c) {
+        return csvCell(c.label);
+      }),
+    ];
+    rows.forEach(function (r) {
+      lines.push(
+        columns.map(function (c) {
+          return csvCell(c.text ? c.text(r) : c.value(r));
+        })
+      );
+    });
+    return (
+      '﻿' +
+      lines
+        .map(function (l) {
+          return l.join(';');
+        })
+        .join('\r\n') +
+      '\r\n'
+    );
+  }
+  // Points of attention of the overview: [{ text, page }].
+  function attention(data, extra) {
+    var out = [];
+    if (!data) return out;
+    var alone = data.players.filter(function (p) {
+      return !p.memberships.length;
+    }).length;
+    if (alone)
+      out.push({ text: alone + (alone > 1 ? ' joueurs sans équipe' : ' joueur sans équipe'), page: 'players' });
+    data.teams.forEach(function (t) {
+      if (!playersOfTeam(data, t.id).length)
+        out.push({ text: 'Équipe « ' + t.name + ' » : aucun joueur', page: 'team-list' });
+    });
+    var follow = (extra && extra.follow) || null;
+    if (follow) {
+      var none = follow.filter(function (f) {
+        return levelOf(f) === 'NONE';
+      }).length;
+      var pub = follow.filter(function (f) {
+        return levelOf(f) === 'PUBLIC';
+      }).length;
+      if (none)
+        out.push({
+          text: none + (none > 1 ? ' équipes non suivables' : ' équipe non suivable') + ' : aucun abonné possible',
+          page: 'team-list',
+        });
+      var dir = extra.dir;
+      if (dir && dir.listed && !pub) out.push({ text: 'Club dans l’annuaire sans équipe publique', page: 'team-list' });
+      if (dir && !dir.listed && !dir.personal && pub)
+        out.push({ text: 'Équipes publiques, mais le club n’est pas dans l’annuaire', page: 'clubs' });
+    }
+    return out;
+  }
+
   var model = {
     POSITIONS: POSITIONS,
+    CHANNELS: CHANNELS,
+    LEVELS: LEVELS,
     position: position,
     teamById: teamById,
     membership: membership,
@@ -107,24 +234,39 @@
     filterPlayers: filterPlayers,
     initials: initials,
     errorText: errorText,
+    levelOf: levelOf,
+    channelLabel: channelLabel,
+    compareValues: compareValues,
+    sortRows: sortRows,
+    toCsv: toCsv,
+    attention: attention,
   };
   if (!root || !root.document) return model;
 
   // ------------------------------------------------------------------------------------------ page
   var doc = root.document;
   var state = {
+    platform: false,
     clubs: [],
     clubId: null,
     data: null,
-    page: 'players',
+    extra: { follow: null, sources: null, dir: null, matches: null },
+    dirs: {},
+    dirsAsked: {},
+    platformData: {},
+    page: 'overview',
     filter: { q: '', teamId: '', position: '' },
+    q: {},
+    sort: {},
+    sel: {},
+    focus: null,
     drawer: null,
     dragId: null,
   };
   var $app = doc.getElementById('adminApp');
 
   function esc(s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
@@ -132,11 +274,35 @@
     return root.VolleyAccount.client();
   }
   function call(name, args) {
-    var c = client();
-    if (!c) return Promise.reject({ message: 'UNCONFIGURED' });
-    return Promise.resolve(c.rpc(name, args)).then(function (r) {
-      if (r && r.error) return Promise.reject(r.error);
-      return r ? r.data : null;
+    return Promise.resolve().then(function () {
+      var c = client();
+      if (!c) return Promise.reject({ message: 'UNCONFIGURED' });
+      return Promise.resolve(c.rpc(name, args)).then(function (r) {
+        if (r && r.error) return Promise.reject(r.error);
+        return r ? r.data : null;
+      });
+    });
+  }
+  // A read that the page can do without: null when refused or missing (a coach, an older server).
+  function soft(promise) {
+    return promise.then(
+      function (v) {
+        return v == null ? null : v;
+      },
+      function () {
+        return null;
+      }
+    );
+  }
+  function clubMatches(clubId) {
+    return Promise.resolve().then(function () {
+      var c = client();
+      if (!c || typeof c.from !== 'function') return null;
+      var q = c.from('matches').select('id, title, status, created_at').eq('club_id', clubId);
+      return Promise.resolve(q.order('created_at', { ascending: false })).then(function (r) {
+        if (r && r.error) return Promise.reject(r.error);
+        return (r && r.data) || [];
+      });
     });
   }
   function toast(text, bad) {
@@ -154,11 +320,23 @@
   }
   var loadSeq = 0;
   function load() {
-    if (!state.clubId) return Promise.resolve();
+    if (!state.clubId) {
+      render();
+      return Promise.resolve();
+    }
     var mine = ++loadSeq;
-    return call('admin_club', { p_club: state.clubId }).then(function (data) {
+    var id = state.clubId;
+    return Promise.all([
+      call('admin_club', { p_club: id }),
+      soft(call('team_follow_counts', { p_club: id })),
+      soft(call('subscription_sources', { p_club: id })),
+      soft(call('club_directory_settings', { p_club: id })),
+      soft(clubMatches(id)),
+    ]).then(function (r) {
       if (mine !== loadSeq) return; // an older answer must never replace a newer one (a slow server answers out of order)
-      state.data = data;
+      state.data = r[0];
+      state.extra = { follow: r[1], sources: r[2], dir: r[3], matches: r[4] };
+      if (r[3]) state.dirs[id] = r[3];
       render();
     });
   }
@@ -176,9 +354,44 @@
       '</span>'
     );
   }
+  function lvlPill(key) {
+    var l = level(key);
+    return l ? '<span class="ad-lvl ' + l.key + '">' + l.label + '</span>' : '<span class="ad-mut">—</span>';
+  }
+  function followOf(teamId) {
+    var f = state.extra.follow || [];
+    for (var i = 0; i < f.length; i++) if (f[i].id === teamId) return f[i];
+    return null;
+  }
+  function plural(n, one, many) {
+    return n + ' ' + (n > 1 ? many : one);
+  }
+  function day(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleDateString('fr-FR');
+  }
+  function all(sel, el) {
+    return Array.prototype.slice.call((el || $app).querySelectorAll(sel));
+  }
 
-  // ------------------------------------------------------------------------------------------ rendering
+  // ------------------------------------------------------------------------------------------ shell
+  function navLink(page, label, count) {
+    return (
+      '<a data-page="' +
+      page +
+      '" class="' +
+      (state.page === page ? 'on' : '') +
+      '">' +
+      label +
+      (count == null ? '' : '<i>' + count + '</i>') +
+      '</a>'
+    );
+  }
   function renderShell(inner) {
+    var drawer = doc.getElementById('adDrawer');
+    if (drawer && drawer.parentNode !== doc.body) doc.body.appendChild(drawer); // kept when the page is drawn again
+    var d = state.data;
     var clubs = state.clubs
       .map(function (c) {
         return (
@@ -192,41 +405,646 @@
         );
       })
       .join('');
+    var pd = state.platformData;
     $app.innerHTML =
-      '<aside class="ad-side"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div><small class="ad-mut">Administration</small>' +
-      '<nav><a class="ad-soon">Clubs</a><a data-page="teams" class="' +
-      (state.page === 'teams' ? 'on' : '') +
-      '">Équipes</a>' +
-      '<a data-page="players" class="' +
-      (state.page === 'players' ? 'on' : '') +
-      '">Joueurs</a>' +
-      '<a class="ad-soon">Membres &amp; invitations</a><a class="ad-soon">Matchs</a><a class="ad-soon">Liens partagés</a></nav>' +
-      '<div class="ad-me"><select id="adClub" class="ad-in" aria-label="Club">' +
-      clubs +
-      '</select>' +
+      '<aside class="ad-side"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div><small class="ad-mut">Administration' +
+      (state.platform ? ' · plateforme' : '') +
+      '</small>' +
+      '<nav>' +
+      navLink('overview', 'Vue d’ensemble') +
+      navLink('clubs', 'Clubs', state.clubs.length) +
+      (d
+        ? navLink('team-list', 'Équipes', d.teams.length) +
+          navLink('teams', 'Composition') +
+          navLink('players', 'Joueurs', d.players.length)
+        : '') +
+      '<a class="ad-soon">Coachs &amp; marqueurs</a><a class="ad-soon">Membres &amp; invitations</a>' +
+      (state.platform
+        ? '<small class="ad-mut" style="margin:12px 12px 2px">PLATEFORME</small>' +
+          navLink('accounts', 'Comptes', pd.accounts ? pd.accounts.length : null) +
+          navLink('subscriptions', 'Abonnés', pd.subscriptions ? pd.subscriptions.length : null) +
+          navLink('matches', 'Matchs', pd.matches ? pd.matches.length : null) +
+          navLink('links', 'Liens partagés', pd.links ? pd.links.length : null)
+        : '<a class="ad-soon">Matchs</a>') +
+      '</nav>' +
+      '<div class="ad-me">' +
+      (clubs ? '<select id="adClub" class="ad-in" aria-label="Club">' + clubs + '</select>' : '') +
       '<button class="ad-btn ghost sm" id="adOut">Se déconnecter</button><a class="ad-mut" href="index.html">← Retour à l’appli</a></div></aside>' +
       '<main>' +
       inner +
       '</main>';
-    doc.getElementById('adClub').onchange = function (e) {
-      state.clubId = e.target.value;
-      state.filter = { q: '', teamId: '', position: '' };
-      load();
-    };
+    var sel = doc.getElementById('adClub');
+    if (sel)
+      sel.onchange = function (e) {
+        selectClub(e.target.value);
+      };
     doc.getElementById('adOut').onclick = function () {
       root.VolleyAccount.signOut().then(start);
     };
-    Array.prototype.forEach.call($app.querySelectorAll('nav a[data-page]'), function (a) {
+    all('nav a[data-page]').forEach(function (a) {
       a.onclick = function () {
-        state.page = a.getAttribute('data-page');
-        render();
+        go(a.getAttribute('data-page'));
+      };
+    });
+    all('[data-go]').forEach(function (b) {
+      b.onclick = function () {
+        go(b.getAttribute('data-go'), b.getAttribute('data-sel'));
       };
     });
   }
+  function go(page, selId) {
+    if (state.page === 'players' && page !== 'players') closeDrawer();
+    state.page = page;
+    if (selId) state.sel[page] = selId;
+    render();
+  }
+  function selectClub(id) {
+    if (id === state.clubId) return;
+    state.clubId = id;
+    state.filter = { q: '', teamId: '', position: '' };
+    state.sel['team-list'] = null;
+    closeDrawer();
+    load();
+  }
 
+  // ------------------------------------------------------------------------------------------ lists (C1)
+  // o: { page, columns: [{ key, label, value(row), html(row)?, text(row)?, num? }], rows, attr, empty, search(row) }
+  function listHtml(o) {
+    var sort = state.sort[o.page] || o.sort || { key: o.columns[0].key, dir: 'asc' };
+    var q = String(state.q[o.page] || '')
+      .trim()
+      .toLowerCase();
+    var rows = o.rows;
+    if (q)
+      rows = rows.filter(function (r) {
+        return (
+          o.columns
+            .map(function (c) {
+              return c.text ? c.text(r) : c.value(r);
+            })
+            .join(' ')
+            .toLowerCase()
+            .indexOf(q) >= 0
+        );
+      });
+    rows = sortRows(rows, o.columns, sort);
+    o.shown = rows;
+    var head = o.columns
+      .map(function (c) {
+        var s = sort.key === c.key ? (sort.dir === 'desc' ? 'descending' : 'ascending') : 'none';
+        return (
+          '<th data-sort="' +
+          c.key +
+          '" aria-sort="' +
+          s +
+          '"' +
+          (c.num ? ' class="num"' : '') +
+          '>' +
+          esc(c.label) +
+          '</th>'
+        );
+      })
+      .join('');
+    var body = rows
+      .map(function (r) {
+        return (
+          '<tr class="row' +
+          (o.selected === r.id ? ' sel' : '') +
+          '" tabindex="0" data-row="' +
+          esc(r.id) +
+          '"' +
+          (o.attr ? ' data-' + o.attr + '="' + esc(r.id) + '"' : '') +
+          '>' +
+          o.columns
+            .map(function (c) {
+              var v = c.html ? c.html(r) : esc(c.text ? c.text(r) : c.value(r));
+              return '<td' + (c.num ? ' class="num"' : '') + '>' + v + '</td>';
+            })
+            .join('') +
+          '</tr>'
+        );
+      })
+      .join('');
+    return (
+      '<div class="ad-card"><table><thead><tr>' +
+      head +
+      '</tr></thead><tbody>' +
+      (body ||
+        '<tr><td colspan="' +
+          o.columns.length +
+          '" class="ad-mut" style="padding:24px">' +
+          esc(o.empty || 'Aucune ligne.') +
+          '</td></tr>') +
+      '</tbody></table></div><p class="ad-mut">' +
+      plural(rows.length, o.unit[0], o.unit[1]) +
+      (o.hint ? ' · ' + o.hint : '') +
+      '</p>'
+    );
+  }
+  function searchHtml(page, placeholder) {
+    return (
+      '<input class="ad-in" id="adQ" placeholder="' +
+      esc(placeholder) +
+      '" value="' +
+      esc(state.q[page] || '') +
+      '" aria-label="Rechercher">'
+    );
+  }
+  // Sorting, search, CSV, click, Enter and the arrows of a list drawn by listHtml.
+  function wireList(o, onSelect) {
+    all('th[data-sort]').forEach(function (th) {
+      th.onclick = function () {
+        var k = th.getAttribute('data-sort');
+        var cur = state.sort[o.page] || o.sort || { key: o.columns[0].key, dir: 'asc' };
+        state.sort[o.page] = { key: k, dir: cur.key === k && cur.dir === 'asc' ? 'desc' : 'asc' };
+        render();
+      };
+    });
+    var q = doc.getElementById('adQ');
+    if (q && o.page !== 'players')
+      q.oninput = function (e) {
+        state.q[o.page] = e.target.value;
+        var keep = e.target.selectionStart;
+        render();
+        var again = doc.getElementById('adQ');
+        again.focus();
+        again.setSelectionRange(keep, keep);
+      };
+    var csv = doc.getElementById('adCsv');
+    if (csv)
+      csv.onclick = function () {
+        download(o.file, toCsv(o.columns, o.shown || []));
+      };
+    var rows = all('tr.row[data-row]');
+    rows.forEach(function (r, i) {
+      var id = r.getAttribute('data-row');
+      r.onclick = function () {
+        state.focus = id;
+        onSelect(id);
+      };
+      r.onkeydown = function (e) {
+        var next = null;
+        if (e.key === 'ArrowDown') next = rows[i + 1];
+        else if (e.key === 'ArrowUp') next = rows[i - 1];
+        else if (e.key === 'Enter') next = r;
+        if (!next) return;
+        e.preventDefault();
+        state.focus = next.getAttribute('data-row');
+        onSelect(state.focus);
+      };
+    });
+    if (state.focus) {
+      var f = $app.querySelector('tr.row[data-row="' + state.focus + '"]');
+      if (f) f.focus();
+      state.focus = null;
+    }
+  }
+  function download(name, text) {
+    var blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+    var a = doc.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    doc.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 0);
+  }
+  function split(list, detail) {
+    return (
+      '<div class="ad-split"><section class="ad-list">' +
+      list +
+      '</section><section class="ad-detail" id="adDetail">' +
+      detail +
+      '</section></div>'
+    );
+  }
+  function headHtml(title, sub, buttons) {
+    return (
+      '<div class="ad-head"><h1>' +
+      esc(title) +
+      '</h1>' +
+      (buttons || '') +
+      '</div>' +
+      (sub ? '<div class="ad-mut">' + sub + '</div>' : '')
+    );
+  }
+  var CSV_BTN = '<button class="ad-btn ghost sm" id="adCsv" title="Exporter les lignes affichées">⬇ CSV</button>';
+
+  // ------------------------------------------------------------------------------------------ overview
+  function renderOverview() {
+    var d = state.data,
+      x = state.extra;
+    var matches = x.matches || [];
+    var live = matches.filter(function (m) {
+      return m.status === 'LIVE';
+    });
+    var total = x.sources ? x.sources.total : null;
+    function tile(n, label, page) {
+      return (
+        '<button class="ad-tile"' +
+        (page ? ' data-go="' + page + '"' : '') +
+        '><b>' +
+        (n == null ? '—' : n) +
+        '</b><span>' +
+        label +
+        '</span></button>'
+      );
+    }
+    var channels = '<p class="ad-note">Réservé aux membres du club (coach ou admin).</p>';
+    if (x.sources) {
+      var max = 1;
+      (x.sources.sources || []).forEach(function (s) {
+        max = Math.max(max, s.n);
+      });
+      channels = (x.sources.sources || [])
+        .map(function (s) {
+          return (
+            '<div class="ad-chan" data-channel="' +
+            esc(s.source) +
+            '"><span>' +
+            esc(channelLabel(s.source)) +
+            '</span><i style="width:' +
+            Math.round((100 * s.n) / max) +
+            '%"></i><b>' +
+            s.n +
+            '</b></div>'
+          );
+        })
+        .join('');
+    }
+    var top = (x.follow || [])
+      .slice()
+      .sort(function (a, b) {
+        return b.followers - a.followers;
+      })
+      .slice(0, 6)
+      .map(function (t) {
+        return (
+          '<div class="ad-kv"><span>' +
+          esc(t.name) +
+          ' ' +
+          lvlPill(levelOf(t)) +
+          '</span><b>' +
+          t.followers +
+          '</b></div>'
+        );
+      })
+      .join('');
+    var warn = attention(d, x)
+      .map(function (w) {
+        return '<button class="ad-warn" data-go="' + w.page + '">⚠ ' + esc(w.text) + '</button>';
+      })
+      .join('');
+    var liveHtml = live
+      .map(function (m) {
+        return (
+          '<div class="ad-kv"><span>' +
+          esc((m.title || 'Match').replace(/_vs_/, ' – ')) +
+          '</span><span class="ad-live">● DIRECT</span></div>'
+        );
+      })
+      .join('');
+    renderShell(
+      headHtml('Vue d’ensemble', esc(d ? d.club.name : '')) +
+        '<div class="ad-tiles">' +
+        tile(d ? d.teams.length : null, 'équipes', 'team-list') +
+        tile(d ? d.players.length : null, 'joueurs', 'players') +
+        tile(total, 'abonnés') +
+        tile(x.matches ? matches.length : null, 'matchs') +
+        tile(x.matches ? live.length : null, 'en direct') +
+        '</div><div class="ad-grid2">' +
+        '<div class="ad-box" id="adChannels"><h3>D’où viennent les abonnés</h3>' +
+        channels +
+        '</div>' +
+        '<div class="ad-box" id="adAttention"><h3>Points d’attention</h3>' +
+        (warn || '<p class="ad-note">Rien à signaler.</p>') +
+        '</div>' +
+        '<div class="ad-box"><h3>Équipes les plus suivies</h3>' +
+        (top || '<p class="ad-note">' + (x.follow ? 'Aucune équipe.' : 'Réservé aux membres du club.') + '</p>') +
+        '</div>' +
+        '<div class="ad-box"><h3>En direct</h3>' +
+        (liveHtml || '<p class="ad-note">Aucun match en direct.</p>') +
+        '</div></div>'
+    );
+  }
+
+  // ------------------------------------------------------------------------------------------ clubs
+  function askDirs() {
+    state.clubs.forEach(function (c) {
+      if (state.dirsAsked[c.id]) return;
+      state.dirsAsked[c.id] = true;
+      soft(call('club_directory_settings', { p_club: c.id })).then(function (dir) {
+        if (!dir) return;
+        state.dirs[c.id] = dir;
+        if (state.page === 'clubs') render();
+      });
+    });
+  }
+  function renderClubs() {
+    askDirs();
+    var o = {
+      page: 'clubs',
+      file: 'clubs.csv',
+      unit: ['club', 'clubs'],
+      attr: 'club',
+      selected: state.clubId,
+      hint: 'le club choisi devient le club actif',
+      rows: state.clubs.map(function (c) {
+        var dir = state.dirs[c.id];
+        return { id: c.id, name: c.name, city: dir ? dir.city : null, listed: dir ? dir.listed : null };
+      }),
+      columns: [
+        {
+          key: 'name',
+          label: 'Club',
+          value: function (r) {
+            return r.name;
+          },
+        },
+        {
+          key: 'city',
+          label: 'Ville',
+          value: function (r) {
+            return r.city;
+          },
+        },
+        {
+          key: 'listed',
+          label: 'Annuaire',
+          value: function (r) {
+            return r.listed == null ? null : r.listed ? 'Oui' : 'Non';
+          },
+        },
+      ],
+    };
+    var list =
+      headHtml('Clubs', '', CSV_BTN) +
+      '<div class="ad-bar">' +
+      searchHtml('clubs', 'Rechercher un club ou une ville…') +
+      '</div>' +
+      listHtml(o);
+    renderShell(split(list, clubDetail()));
+    wireList(o, selectClub);
+    wireClubDetail();
+  }
+  function clubDetail() {
+    var d = state.data,
+      x = state.extra;
+    if (!d) return '<div class="ad-ph">Choisissez un club.</div>';
+    var dir = x.dir;
+    var dirHtml;
+    if (!dir) dirHtml = '<p class="ad-note">Réservé aux membres du club (coach ou admin).</p>';
+    else if (dir.personal) dirHtml = '<p class="ad-note">Un club personnel n’apparaît jamais dans l’annuaire.</p>';
+    else
+      dirHtml =
+        '<div class="ad-kv"><label for="adCity">Ville du club</label></div>' +
+        '<input class="ad-in" id="adCity" value="' +
+        esc(dir.city || '') +
+        '" maxlength="80" style="width:100%;margin:2px 0 8px">' +
+        '<div class="ad-kv"><span>Apparaître dans l’annuaire</span><button class="ad-switch" role="switch" id="adListed" aria-checked="' +
+        (dir.listed ? 'true' : 'false') +
+        '" aria-label="Apparaître dans l’annuaire"></button></div>' +
+        '<p class="ad-note">' +
+        (dir.listed
+          ? 'Le club apparaît dans l’annuaire, avec ses équipes publiques.'
+          : 'Le club n’apparaît pas dans l’annuaire.') +
+        '</p>';
+    var teams = d.teams
+      .map(function (t) {
+        var f = followOf(t.id);
+        return (
+          '<div class="ad-kv"><button class="ad-x" style="color:inherit;font-size:14px;padding:0" data-go="team-list" data-sel="' +
+          esc(t.id) +
+          '">' +
+          esc(t.name) +
+          '</button>' +
+          lvlPill(levelOf(f)) +
+          '</div>'
+        );
+      })
+      .join('');
+    return (
+      '<h2>' +
+      esc(d.club.name) +
+      '</h2><div class="ad-mut">' +
+      plural(d.teams.length, 'équipe', 'équipes') +
+      ' · ' +
+      plural(d.players.length, 'joueur', 'joueurs') +
+      (x.sources ? ' · ' + plural(x.sources.total, 'abonné', 'abonnés') : '') +
+      '</div>' +
+      '<div class="ad-lbl">Annuaire « Clubs »</div>' +
+      dirHtml +
+      '<div class="ad-lbl">Équipes</div>' +
+      (teams || '<p class="ad-note">Aucune équipe.</p>') +
+      '<div style="margin-top:14px"><button class="ad-btn sm" id="adNewTeam">+ Nouvelle équipe</button></div>'
+    );
+  }
+  function saveDirectory(listed) {
+    var city = (doc.getElementById('adCity') || {}).value || '';
+    if (listed && !city.trim()) return toast(ERRORS.CITY_NEEDED, true);
+    call('set_club_directory', { p_club: state.clubId, p_listed: !!listed, p_city: city.trim() || null }).then(
+      function () {
+        state.dirsAsked[state.clubId] = false;
+        toast('Enregistré');
+        return load();
+      },
+      fail
+    );
+  }
+  function wireClubDetail() {
+    var sw = doc.getElementById('adListed');
+    if (sw)
+      sw.onclick = function () {
+        saveDirectory(sw.getAttribute('aria-checked') !== 'true');
+      };
+    var city = doc.getElementById('adCity');
+    if (city)
+      city.onchange = function () {
+        if (state.extra.dir && state.extra.dir.listed) saveDirectory(true);
+      };
+    var nt = doc.getElementById('adNewTeam');
+    if (nt) nt.onclick = newTeam;
+  }
+  function newTeam() {
+    var name = root.prompt('Nom de la nouvelle équipe');
+    if (name && name.trim()) call('admin_create_team', { p_club: state.clubId, p_name: name }).then(load, fail);
+  }
+
+  // ------------------------------------------------------------------------------------------ teams (list)
+  function renderTeamList() {
+    var d = state.data;
+    var o = {
+      page: 'team-list',
+      file: 'equipes.csv',
+      unit: ['équipe', 'équipes'],
+      attr: 'team-row',
+      selected: state.sel['team-list'],
+      rows: d.teams.map(function (t) {
+        var f = followOf(t.id);
+        return {
+          id: t.id,
+          name: t.name,
+          level: levelOf(f),
+          players: playersOfTeam(d, t.id).length,
+          followers: f ? f.followers : null,
+        };
+      }),
+      columns: [
+        {
+          key: 'name',
+          label: 'Équipe',
+          value: function (r) {
+            return r.name;
+          },
+        },
+        {
+          key: 'level',
+          label: 'Niveau',
+          value: function (r) {
+            return r.level ? ['NONE', 'LINK', 'PUBLIC'].indexOf(r.level) : null;
+          },
+          text: function (r) {
+            return r.level ? level(r.level).label : '';
+          },
+          html: function (r) {
+            return lvlPill(r.level);
+          },
+        },
+        {
+          key: 'players',
+          label: 'Joueurs',
+          num: true,
+          value: function (r) {
+            return r.players;
+          },
+        },
+        {
+          key: 'followers',
+          label: 'Abonnés',
+          num: true,
+          value: function (r) {
+            return r.followers;
+          },
+        },
+      ],
+    };
+    var list =
+      headHtml(
+        'Équipes',
+        esc(d.club.name),
+        CSV_BTN + '<button class="ad-btn sm" id="adNewTeam">+ Nouvelle équipe</button>'
+      ) +
+      '<div class="ad-bar">' +
+      searchHtml('team-list', 'Rechercher une équipe…') +
+      '</div>' +
+      listHtml(o);
+    renderShell(split(list, teamDetail(state.sel['team-list'])));
+    wireList(o, function (id) {
+      state.sel['team-list'] = id;
+      render();
+    });
+    doc.getElementById('adNewTeam').onclick = newTeam;
+    wireTeamDetail(state.sel['team-list']);
+  }
+  function teamDetail(id) {
+    var d = state.data;
+    var t = id ? teamById(d, id) : null;
+    if (!t) return '<div class="ad-ph">Choisissez une équipe : son niveau, son effectif.</div>';
+    var f = followOf(t.id);
+    var lv = levelOf(f);
+    var seg = f
+      ? '<div class="ad-seg" role="radiogroup" aria-label="Niveau de l’équipe">' +
+        LEVELS.map(function (l) {
+          return (
+            '<button role="radio" data-ad-level="' +
+            l.key +
+            '" aria-checked="' +
+            (l.key === lv ? 'true' : 'false') +
+            '">' +
+            l.label +
+            '</button>'
+          );
+        }).join('') +
+        '</div><p class="ad-note">' +
+        esc(level(lv).note) +
+        '</p>'
+      : '<p class="ad-note">Réservé aux membres du club (coach ou admin).</p>';
+    var roster = playersOfTeam(d, t.id)
+      .map(function (p) {
+        var m = membership(p, t.id);
+        return '<div class="ad-kv"><span>#' + m.number + ' ' + esc(p.name) + '</span>' + pill(m.position) + '</div>';
+      })
+      .join('');
+    return (
+      '<h2>' +
+      esc(t.name) +
+      '</h2><div class="ad-mut">' +
+      plural(playersOfTeam(d, t.id).length, 'joueur', 'joueurs') +
+      (f ? ' · ' + plural(f.followers, 'abonné', 'abonnés') : '') +
+      '</div><div class="ad-lbl">Niveau</div>' +
+      seg +
+      '<div class="ad-lbl">Effectif</div>' +
+      (roster || '<p class="ad-note">Aucun joueur. Ajoutez-en dans « Composition ».</p>') +
+      '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="ad-btn ghost sm" data-go="teams">Composition ›</button>' +
+      '<button class="ad-btn ghost sm" id="adRenameTeam">Renommer</button><button class="ad-btn ghost sm danger" id="adDeleteTeam">Supprimer</button></div>'
+    );
+  }
+  function wireTeamDetail(id) {
+    if (!id) return;
+    all('[data-ad-level]').forEach(function (b) {
+      b.onclick = function () {
+        if (b.getAttribute('aria-checked') === 'true') return;
+        call('set_team_visibility', { p_team: id, p_level: b.getAttribute('data-ad-level') }).then(function () {
+          toast('Enregistré');
+          return load();
+        }, fail);
+      };
+    });
+    var rn = doc.getElementById('adRenameTeam');
+    if (rn)
+      rn.onclick = function () {
+        renameTeam(id);
+      };
+    var del = doc.getElementById('adDeleteTeam');
+    if (del)
+      del.onclick = function () {
+        deleteTeam(id);
+      };
+  }
+  function renameTeam(id) {
+    var name = root.prompt('Nouveau nom de l’équipe', teamById(state.data, id).name);
+    if (name && name.trim()) call('admin_rename_team', { p_team: id, p_name: name }).then(load, fail);
+  }
+  function deleteTeam(id) {
+    if (
+      root.confirm('Supprimer l’équipe « ' + teamById(state.data, id).name + ' » ? Les joueurs restent dans le club.')
+    )
+      call('admin_delete_team', { p_team: id }).then(function () {
+        if (state.sel['team-list'] === id) state.sel['team-list'] = null;
+        return load();
+      }, fail);
+  }
+
+  // ------------------------------------------------------------------------------------------ players
   function renderPlayers() {
     var d = state.data;
     var rows = filterPlayers(d, state.filter);
+    var sort = state.sort.players || { key: 'name', dir: 'asc' };
+    var nameCol = {
+      key: 'name',
+      value: function (p) {
+        return p.name;
+      },
+    };
+    var teamsCol = {
+      key: 'teams',
+      value: function (p) {
+        return p.memberships.length;
+      },
+    };
+    rows = sortRows(rows, [nameCol, teamsCol], sort);
     var teamOpts =
       '<option value="">Toutes les équipes</option>' +
       d.teams
@@ -255,6 +1073,10 @@
           '</option>'
         );
       }).join('');
+    function th(key, label) {
+      var s = sort.key === key ? (sort.dir === 'desc' ? 'descending' : 'ascending') : 'none';
+      return '<th data-sort="' + key + '" aria-sort="' + s + '">' + label + '</th>';
+    }
     var body = rows
       .map(function (p) {
         var ms = p.memberships
@@ -264,7 +1086,11 @@
           })
           .join(' ');
         return (
-          '<tr class="row" data-player="' +
+          '<tr class="row' +
+          (state.drawer === p.id ? ' sel' : '') +
+          '" tabindex="0" data-row="' +
+          esc(p.id) +
+          '" data-player="' +
           esc(p.id) +
           '"><td><span class="ad-av">' +
           esc(initials(p.name)) +
@@ -276,26 +1102,34 @@
         );
       })
       .join('');
-    renderShell(
-      '<h1>Joueurs</h1><div class="ad-mut">Un joueur, plusieurs équipes : le poste et le numéro se règlent par équipe.</div>' +
-        '<div class="ad-bar"><input class="ad-in" id="adQ" placeholder="Rechercher un joueur ou une équipe…" value="' +
-        esc(state.filter.q) +
-        '">' +
-        '<select class="ad-in" id="adTeam">' +
-        teamOpts +
-        '</select><select class="ad-in" id="adPos">' +
-        posOpts +
-        '</select>' +
-        '<button class="ad-btn" id="adNew">+ Nouveau joueur</button></div>' +
-        '<div class="ad-card"><table><thead><tr><th>Joueur</th><th>Équipes · poste · numéro</th></tr></thead><tbody id="adRows">' +
-        (body || '<tr><td colspan="2" class="ad-mut" style="padding:24px">Aucun joueur.</td></tr>') +
-        '</tbody></table></div>' +
-        '<p class="ad-mut">' +
-        rows.length +
-        ' joueur' +
-        (rows.length > 1 ? 's' : '') +
-        ' · cliquez sur une ligne pour modifier.</p>'
-    );
+    var list =
+      headHtml(
+        'Joueurs',
+        'Un joueur, plusieurs équipes : le poste et le numéro se règlent par équipe.',
+        CSV_BTN + '<button class="ad-btn sm" id="adNew">+ Nouveau joueur</button>'
+      ) +
+      '<div class="ad-bar"><input class="ad-in" id="adQ" placeholder="Rechercher un joueur ou une équipe…" value="' +
+      esc(state.filter.q) +
+      '">' +
+      '<select class="ad-in" id="adTeam">' +
+      teamOpts +
+      '</select><select class="ad-in" id="adPos">' +
+      posOpts +
+      '</select></div>' +
+      '<div class="ad-card"><table><thead><tr>' +
+      th('name', 'Joueur') +
+      th('teams', 'Équipes · poste · numéro') +
+      '</tr></thead><tbody id="adRows">' +
+      (body || '<tr><td colspan="2" class="ad-mut" style="padding:24px">Aucun joueur.</td></tr>') +
+      '</tbody></table></div>' +
+      '<p class="ad-mut">' +
+      plural(rows.length, 'joueur', 'joueurs') +
+      ' · ↑ ↓ pour passer d’un joueur à l’autre.</p>';
+    renderShell(split(list, '<div class="ad-ph">Choisissez un joueur : ses équipes, son poste, son numéro.</div>'));
+    var detail = doc.getElementById('adDetail');
+    detail.insertBefore(doc.getElementById('adDrawer'), detail.firstChild);
+    detail.querySelector('.ad-ph').style.display = state.drawer ? 'none' : '';
+    if (state.drawer) fillDrawer(state.drawer);
     doc.getElementById('adQ').oninput = function (e) {
       state.filter.q = e.target.value;
       var keep = e.target.selectionStart;
@@ -313,13 +1147,40 @@
       renderPlayers();
     };
     doc.getElementById('adNew').onclick = newPlayer;
-    Array.prototype.forEach.call($app.querySelectorAll('tr.row'), function (r) {
-      r.onclick = function () {
-        openDrawer(r.getAttribute('data-player'));
-      };
-    });
+    var csvCols = [
+      {
+        label: 'Joueur',
+        value: function (p) {
+          return p.name;
+        },
+      },
+    ].concat(
+      d.teams.map(function (t) {
+        return {
+          label: t.name,
+          value: function (p) {
+            var m = membership(p, t.id);
+            return m ? '#' + m.number + ' ' + position(m.position).code : '';
+          },
+        };
+      })
+    );
+    wireList(
+      {
+        page: 'players',
+        columns: [nameCol, teamsCol],
+        sort: { key: 'name', dir: 'asc' },
+        file: 'joueurs.csv',
+        shown: rows,
+      },
+      openDrawer
+    );
+    doc.getElementById('adCsv').onclick = function () {
+      download('joueurs.csv', toCsv(csvCols, rows));
+    };
   }
 
+  // ------------------------------------------------------------------------------------------ composition (board)
   function chip(p, teamId) {
     var m = teamId ? membership(p, teamId) : null;
     return (
@@ -390,7 +1251,7 @@
       })
       .join('');
     renderShell(
-      '<h1>Équipes</h1><div class="ad-mut">Glissez un joueur du club sur une équipe pour l’y ajouter ; cliquez sur un joueur pour régler son poste et son numéro.</div>' +
+      '<h1>Composition des équipes</h1><div class="ad-mut">Glissez un joueur du club sur une équipe pour l’y ajouter ; cliquez sur un joueur pour régler son poste et son numéro.</div>' +
         '<div class="ad-bar"><button class="ad-btn" id="adNewTeam">+ Nouvelle équipe</button><button class="ad-btn ghost" id="adNew">+ Nouveau joueur</button></div>' +
         '<div class="ad-board">' +
         cols +
@@ -405,10 +1266,7 @@
         '</div></section></div>'
     );
     doc.getElementById('adNew').onclick = newPlayer;
-    doc.getElementById('adNewTeam').onclick = function () {
-      var name = root.prompt('Nom de la nouvelle équipe');
-      if (name && name.trim()) call('admin_create_team', { p_club: state.clubId, p_name: name }).then(load, fail);
-    };
+    doc.getElementById('adNewTeam').onclick = newTeam;
     doc.getElementById('adQ').oninput = function (e) {
       state.filter.q = e.target.value;
       var keep = e.target.selectionStart;
@@ -417,25 +1275,17 @@
       el.focus();
       el.setSelectionRange(keep, keep);
     };
-    Array.prototype.forEach.call($app.querySelectorAll('[data-rename]'), function (b) {
+    all('[data-rename]').forEach(function (b) {
       b.onclick = function () {
-        var id = b.getAttribute('data-rename');
-        var name = root.prompt('Nouveau nom de l’équipe', teamById(state.data, id).name);
-        if (name && name.trim()) call('admin_rename_team', { p_team: id, p_name: name }).then(load, fail);
+        renameTeam(b.getAttribute('data-rename'));
       };
     });
-    Array.prototype.forEach.call($app.querySelectorAll('[data-delete]'), function (b) {
+    all('[data-delete]').forEach(function (b) {
       b.onclick = function () {
-        var id = b.getAttribute('data-delete');
-        if (
-          root.confirm(
-            'Supprimer l’équipe « ' + teamById(state.data, id).name + ' » ? Les joueurs restent dans le club.'
-          )
-        )
-          call('admin_delete_team', { p_team: id }).then(load, fail);
+        deleteTeam(b.getAttribute('data-delete'));
       };
     });
-    Array.prototype.forEach.call($app.querySelectorAll('[data-remove]'), function (b) {
+    all('[data-remove]').forEach(function (b) {
       b.onclick = function (e) {
         e.stopPropagation();
         var parts = b.getAttribute('data-remove').split(':');
@@ -445,7 +1295,7 @@
         }, fail);
       };
     });
-    Array.prototype.forEach.call($app.querySelectorAll('.ad-chip'), function (c) {
+    all('.ad-chip').forEach(function (c) {
       c.onclick = function () {
         openDrawer(c.getAttribute('data-player'));
       };
@@ -454,7 +1304,7 @@
         if (e.dataTransfer) e.dataTransfer.setData('text/plain', state.dragId);
       };
     });
-    Array.prototype.forEach.call($app.querySelectorAll('.ad-drop[data-team]'), function (zone) {
+    all('.ad-drop[data-team]').forEach(function (zone) {
       zone.ondragover = function (e) {
         e.preventDefault();
         zone.classList.add('over');
@@ -472,7 +1322,7 @@
     });
   }
 
-  // Adds the player to the team with the position he has elsewhere and the first free number; the drawer then lets the
+  // Adds the player to the team with the position he has elsewhere and the first free number; the sheet then lets the
   // administrator correct them.
   function addToTeam(playerId, teamId) {
     var p = state.data.players.filter(function (x) {
@@ -503,13 +1353,19 @@
     }, fail);
   }
 
+  // ------------------------------------------------------------------------------------------ player sheet
+  // On « Joueurs » the sheet is the detail column; on « Composition » it slides over the board.
   function openDrawer(playerId) {
+    state.drawer = playerId;
+    if (state.page === 'players') renderPlayers();
+    else fillDrawer(playerId);
+  }
+  function fillDrawer(playerId) {
     var d = state.data;
     var p = d.players.filter(function (x) {
       return x.id === playerId;
     })[0];
-    if (!p) return;
-    state.drawer = playerId;
+    if (!p) return closeDrawer();
     var el = doc.getElementById('adDrawer');
     var used = p.memberships.map(function (m) {
       return m.team_id;
@@ -595,7 +1451,7 @@
           reopenDrawer(playerId);
         }, 300);
       };
-    Array.prototype.forEach.call(el.querySelectorAll('.ad-mem'), function (row) {
+    all('.ad-mem', el).forEach(function (row) {
       var teamId = row.getAttribute('data-team');
       var save = function () {
         call('admin_set_membership', {
@@ -632,17 +1488,334 @@
   // After a save, the sheet is drawn again with the server data, but only if it is still open on that player: a sheet
   // closed meanwhile stays closed (a late answer must not cover the page again).
   function reopenDrawer(playerId) {
-    if (state.drawer === playerId) openDrawer(playerId);
+    if (state.drawer === playerId) fillDrawer(playerId);
   }
   function closeDrawer() {
     state.drawer = null;
-    doc.getElementById('adDrawer').classList.remove('on');
+    var el = doc.getElementById('adDrawer');
+    if (el) el.classList.remove('on');
+    var ph = doc.querySelector('#adDetail .ad-ph');
+    if (ph) ph.style.display = '';
+    all('tr.row.sel').forEach(function (r) {
+      r.classList.remove('sel');
+    });
+  }
+
+  // ------------------------------------------------------------------------------------------ platform (014)
+  var PLATFORM = {
+    accounts: { rpc: 'admin_accounts', title: 'Comptes', unit: ['compte', 'comptes'], file: 'comptes.csv' },
+    subscriptions: {
+      rpc: 'admin_subscriptions',
+      title: 'Abonnés',
+      unit: ['abonnement', 'abonnements'],
+      file: 'abonnes.csv',
+    },
+    matches: { rpc: 'admin_all_matches', title: 'Matchs', unit: ['match', 'matchs'], file: 'matchs.csv' },
+    links: { rpc: 'admin_share_links', title: 'Liens partagés', unit: ['lien', 'liens'], file: 'liens.csv' },
+  };
+  var ROLE = { ADMIN: 'Admin', COACH: 'Coach', SCORER: 'Marqueur' };
+  var STATUS = { SCHEDULED: 'Prévu', LIVE: 'En direct', ENDED: 'Terminé' };
+  var LINK_STATE = { ACTIVE: 'Actif', EXPIRED: 'Expiré', REVOKED: 'Révoqué' };
+  var SCOPE = {
+    MATCH: 'Match',
+    CLUB_LIVE: 'Club (direct)',
+    CLUB_SUBSCRIBE: 'Abonnement',
+    CLUB_INVITE: 'Invitation',
+  };
+  function col(key, label, value, extra) {
+    var c = { key: key, label: label, value: value };
+    for (var k in extra || {}) c[k] = extra[k];
+    return c;
+  }
+  function resultText(m) {
+    if (m.result && m.result.setsA != null) {
+      return (
+        m.result.setsA +
+        '–' +
+        m.result.setsB +
+        ' (' +
+        (m.result.sets || [])
+          .map(function (s) {
+            return s.a + '-' + s.b;
+          })
+          .join(', ') +
+        ')'
+      );
+    }
+    if (m.score && m.score.a != null) return 'Set ' + m.score.set + ' · ' + m.score.a + '–' + m.score.b;
+    return '';
+  }
+  function platformColumns(page) {
+    if (page === 'accounts')
+      return [
+        col('email', 'E-mail', function (r) {
+          return r.email;
+        }),
+        col('name', 'Nom', function (r) {
+          return r.name;
+        }),
+        col('roles', 'Rôles', function (r) {
+          return (
+            (r.platform ? 'Plateforme ' : '') +
+            r.roles
+              .map(function (x) {
+                return (ROLE[x.role] || x.role) + ' · ' + x.club;
+              })
+              .join(', ')
+          );
+        }),
+        col(
+          'subscriptions',
+          'Abonnements',
+          function (r) {
+            return r.subscriptions;
+          },
+          { num: true }
+        ),
+        col(
+          'follows',
+          'Équipes suivies',
+          function (r) {
+            return r.follows;
+          },
+          { num: true }
+        ),
+        col(
+          'devices',
+          'Appareils',
+          function (r) {
+            return r.devices;
+          },
+          { num: true }
+        ),
+        col(
+          'createdAt',
+          'Créé le',
+          function (r) {
+            return r.createdAt;
+          },
+          {
+            text: function (r) {
+              return day(r.createdAt);
+            },
+          }
+        ),
+        col(
+          'lastSignIn',
+          'Dernière connexion',
+          function (r) {
+            return r.lastSignIn;
+          },
+          {
+            text: function (r) {
+              return day(r.lastSignIn);
+            },
+          }
+        ),
+      ];
+    if (page === 'subscriptions')
+      return [
+        col('email', 'E-mail', function (r) {
+          return r.email;
+        }),
+        col('club', 'Club', function (r) {
+          return r.club;
+        }),
+        col('source', 'Canal', function (r) {
+          return channelLabel(r.source);
+        }),
+        col('teams', 'Équipes suivies', function (r) {
+          return (r.teams || []).join(', ');
+        }),
+        col(
+          'createdAt',
+          'Abonné le',
+          function (r) {
+            return r.createdAt;
+          },
+          {
+            text: function (r) {
+              return day(r.createdAt);
+            },
+          }
+        ),
+      ];
+    if (page === 'matches')
+      return [
+        col(
+          'createdAt',
+          'Date',
+          function (r) {
+            return r.createdAt;
+          },
+          {
+            text: function (r) {
+              return day(r.createdAt);
+            },
+          }
+        ),
+        col('club', 'Club', function (r) {
+          return r.club;
+        }),
+        col('team', 'Équipe', function (r) {
+          return r.team;
+        }),
+        col('title', 'Match', function (r) {
+          return (r.title || '').replace(/_vs_/, ' – ');
+        }),
+        col('status', 'État', function (r) {
+          return STATUS[r.status] || r.status;
+        }),
+        col('result', 'Score', function (r) {
+          return resultText(r);
+        }),
+        col(
+          'events',
+          'Évènements',
+          function (r) {
+            return r.events;
+          },
+          { num: true }
+        ),
+        col('owner', 'Saisi par', function (r) {
+          return r.owner;
+        }),
+      ];
+    return [
+      col(
+        'createdAt',
+        'Créé le',
+        function (r) {
+          return r.createdAt;
+        },
+        {
+          text: function (r) {
+            return day(r.createdAt);
+          },
+        }
+      ),
+      col('scope', 'Type', function (r) {
+        return SCOPE[r.scope] || r.scope;
+      }),
+      col('club', 'Club', function (r) {
+        return r.club;
+      }),
+      col('match', 'Match', function (r) {
+        return (r.match || '').replace(/_vs_/, ' – ');
+      }),
+      col('author', 'Créé par', function (r) {
+        return r.author;
+      }),
+      col('state', 'État', function (r) {
+        return LINK_STATE[r.state] || r.state;
+      }),
+      col(
+        'expiresAt',
+        'Expire le',
+        function (r) {
+          return r.expiresAt;
+        },
+        {
+          text: function (r) {
+            return day(r.expiresAt);
+          },
+        }
+      ),
+    ];
+  }
+  function loadPlatform(page) {
+    var def = PLATFORM[page];
+    return soft(call(def.rpc, {})).then(function (rows) {
+      state.platformData[page] = rows || [];
+      if (state.page === page) render();
+    });
+  }
+  function platformDetail(page, r) {
+    if (!r) return '<div class="ad-ph">Choisissez une ligne pour voir le détail.</div>';
+    return (
+      '<h2>' +
+      esc(
+        page === 'accounts' ? r.email : page === 'matches' ? (r.title || 'Match').replace(/_vs_/, ' – ') : r.club || ''
+      ) +
+      '</h2>' +
+      platformColumns(page)
+        .map(function (c) {
+          var v = c.text ? c.text(r) : c.value(r);
+          return (
+            '<div class="ad-kv"><span class="ad-mut">' +
+            esc(c.label) +
+            '</span><b>' +
+            esc(v == null || v === '' ? '—' : v) +
+            '</b></div>'
+          );
+        })
+        .join('')
+    );
+  }
+  function renderPlatform(page) {
+    var def = PLATFORM[page];
+    var rows = state.platformData[page];
+    if (!rows) {
+      renderShell(headHtml(def.title, 'Chargement…'));
+      loadPlatform(page);
+      return;
+    }
+    rows = rows.map(function (r, i) {
+      if (!r.id) r.id = (r.userId || '') + ':' + (r.clubId || '') + ':' + i;
+      return r;
+    });
+    var o = {
+      page: page,
+      file: def.file,
+      unit: def.unit,
+      selected: state.sel[page],
+      rows: rows,
+      columns: platformColumns(page),
+      sort:
+        page === 'accounts' || page === 'subscriptions' || page === 'matches' || page === 'links'
+          ? { key: 'createdAt', dir: 'desc' }
+          : null,
+      empty: 'Aucune ligne.',
+    };
+    var selRow = rows.filter(function (r) {
+      return r.id === state.sel[page];
+    })[0];
+    var list =
+      headHtml(
+        def.title,
+        'Toute la plateforme · lecture seule',
+        CSV_BTN + '<button class="ad-btn ghost sm" id="adReload">↻ Actualiser</button>'
+      ) +
+      '<div class="ad-bar">' +
+      searchHtml(page, 'Rechercher…') +
+      '</div>' +
+      listHtml(o);
+    renderShell(split(list, platformDetail(page, selRow)));
+    wireList(o, function (id) {
+      state.sel[page] = id;
+      render();
+    });
+    doc.getElementById('adReload').onclick = function () {
+      state.platformData[page] = null;
+      render();
+    };
   }
 
   function render() {
-    if (!state.data) return;
+    if (PLATFORM[state.page]) {
+      if (state.platform) return renderPlatform(state.page);
+      state.page = 'overview';
+    }
+    if (!state.data) {
+      if (state.page === 'overview' || state.page === 'clubs')
+        return renderShell(headHtml('Administration', 'Aucun club ouvert.'));
+      return;
+    }
     if (state.page === 'teams') renderTeams();
-    else renderPlayers();
+    else if (state.page === 'players') renderPlayers();
+    else if (state.page === 'team-list') renderTeamList();
+    else if (state.page === 'clubs') renderClubs();
+    else renderOverview();
   }
 
   // ------------------------------------------------------------------------------------------ sign-in and start
@@ -671,15 +1844,19 @@
     if (!acc.configured()) return renderLogin('Le serveur n’est pas configuré sur cet appareil.');
     acc.ready().then(function () {
       if (!acc.signedIn()) return renderLogin();
-      call('admin_clubs', {}).then(
-        function (clubs) {
-          state.clubs = clubs || [];
-          if (!state.clubs.length) {
+      Promise.all([call('admin_clubs', {}), soft(call('admin_me', {}))]).then(
+        function (r) {
+          state.clubs = r[0] || [];
+          state.platform = !!(r[1] && r[1].platform);
+          state.platformData = {};
+          state.page = 'overview';
+          if (!state.clubs.length && !state.platform) {
             $app.innerHTML =
               '<div class="ad-login ad-card"><h1>Administration</h1><p class="ad-mut">Aucun club à administrer avec ce compte.</p><a class="ad-btn" href="index.html">Retour à l’appli</a></div>';
             return;
           }
-          state.clubId = state.clubs[0].id;
+          state.clubId = state.clubs.length ? state.clubs[0].id : null;
+          if (!state.clubId) state.page = 'accounts';
           load();
         },
         function (e) {
@@ -689,6 +1866,9 @@
     });
   }
 
+  doc.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && state.drawer) closeDrawer();
+  });
   if (doc.getElementById('adminApp')) start();
   return model;
 });

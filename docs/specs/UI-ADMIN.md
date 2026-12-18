@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `UI-ADMIN` |
 | Status | Draft |
-| Version | 1.2 |
-| Applies to | Volley Horizon v1.28.0 and later (branch `sys-deployment`) |
-| Last review | 2026-12-15 |
-| Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`); server: `supabase/migrations/008_players.sql` (functions `admin_*`) |
-| Related specs | [SYS-DATABASE](../../TO_DO/SYS-DATABASE.md) (chapter 12, player model), [UI-TEAMS](UI-TEAMS.md), [SYS-SEC](SYS-SEC.md), [SYS-PWA](SYS-PWA.md) |
+| Version | 1.3 |
+| Applies to | Volley Horizon v1.28.0 and later (console C1: branch `admin_console`, build 491) |
+| Last review | 2026-12-18 |
+| Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`); server: `supabase/migrations/008_players.sql` (functions `admin_*`), `014_admin_console.sql` (platform reads) |
+| Related specs | [SYS-DATABASE](../../TO_DO/SYS-DATABASE.md) (chapter 12, player model), [UI-TEAMS](UI-TEAMS.md), [SYS-SEC](SYS-SEC.md), [SYS-PWA](SYS-PWA.md); next steps: [ADMIN-CONSOLE](../../TO_DO/ADMIN-CONSOLE.md) (external spec FS-SPEC-ADMIN-001 aligned, slices C1 to C5) |
 
 ## 1. Purpose
 
@@ -19,8 +19,10 @@ bulk preparation; the capture of a match stays in the application.
 ## 2. Scope
 
 - In scope: sign-in, choice of the club, list and search of the players, player sheet, board of the teams with drag and
-  drop, creation / renaming / deletion of teams and players, messages of refusal.
-- Out of scope: clubs, members and invitations, matches, shared links (entries of the menu shown « bientôt »); the rule for
+  drop, creation / renaming / deletion of teams and players, messages of refusal. Since C1: overview, lists of clubs and
+  teams with their detail, directory and team levels, sort, search and CSV, light theme, platform screens.
+- Out of scope: members and invitations, coaches and scorers (C2), support role and audit log (C4), connection
+  statistics (C5, after 1.0); the rule for
   minors (decided for later); the English interface (French only in this first version); the migration of the rosters
   already embedded in the matches (no migration, SYS-DATABASE chapter 12).
 
@@ -45,30 +47,42 @@ bulk preparation; the capture of a match stays in the application.
 | `UI-ADMIN-08` | **Server rules.** The rules are enforced by the server, never by the page alone: a number is unique in a team, a team name is unique in a club, a player belongs to one club, and only an administrator of the club (or the platform administrator) can read or write. A refusal shows a clear message (« Ce numéro est déjà pris dans cette équipe. », « Une équipe du club porte déjà ce nom. », « Élément introuvable ou accès refusé. ») and the page reloads the server state. | SYS-SEC, SYS-DATABASE 12 |
 | `UI-ADMIN-10` | **Link from the Settings.** For the role ADMIN, the Settings show a card « Administration » with the button « ADMINISTRATION WEB » (`data-setting-admin`), a link to `admin.html`; the card is absent for the other roles. The role is a display choice only (`SYS-SHARE-30`): the page itself decides, by the server, what the account may administer. | Product decision |
 | `UI-ADMIN-09` | **Feedback.** Every successful change shows a short confirmation; every refusal a message in red; the page keeps no copy of the data other than the last answer of the server. | Product decision |
+| `UI-ADMIN-11` | **Console layout** (C1, mock-up C with the overview of B, 2026-12-18). PC only. The menu lists « Vue d’ensemble », « Clubs », « Équipes », « Composition » (the board of `-06`), « Joueurs », with their number of rows; « Coachs & marqueurs » and « Membres & invitations » stay greyed out (C2). The page opens on « Vue d’ensemble ». Clubs, Équipes, Joueurs and the platform screens are a list with its detail in a fixed column on the right (« Choisissez … » until a row is chosen); below 1200 px the detail goes under the list. Colours follow the system setting (dark or light theme). | TO_DO/ADMIN-CONSOLE.md, FS-SPEC-ADMIN-001 §5.1, NFR-02 |
+| `UI-ADMIN-12` | **Lists.** Every list has a search field over its shown columns (the focus stays while typing), sorting by a click on a column header (ascending, then descending, ▲ / ▼, `aria-sort`; numbers as numbers, text without case or accents, empty values last), the number of rows under it, and « ⬇ CSV » that downloads the rows and columns shown (UTF-8 with BOM, « ; » between cells, for Excel in French; the players file has one column per team with « #number position »). A row is chosen by a click or Entrée; ↑ and ↓ choose the next or the previous row and keep the focus; Échap closes the player sheet. | FS-SPEC-ADMIN-001 FR-LST-01 to -06, NFR-03 |
+| `UI-ADMIN-13` | **Overview.** Five key figures (équipes, joueurs, abonnés, matchs, en direct), each opening its list when there is one; « D’où viennent les abonnés » (the seven channels of SYS-SHARE-45 and -48, a yellow bar each); « Points d’attention » (players without a team, a team without players, teams not followable, a club in the directory without a public team, public teams of a club not in the directory), each opening the list concerned, else « Rien à signaler. »; « Équipes les plus suivies » (six at most, with their level); « En direct » (the live matches of the club). A figure the account may not read shows « — » or « Réservé aux membres du club ». | FS-SPEC-ADMIN-001 §6.1 (without the scheduled matches) |
+| `UI-ADMIN-14` | **Clubs.** The list of the clubs of the account (all of them for the platform administrator) with their city and « Annuaire » Oui / Non; choosing a club makes it the active club (as the selector of the menu). The detail: teams, players and subscribers, « Ville du club » and the switch « Apparaître dans l’annuaire » (it needs a city: « Indiquez la ville du club… »; a new city is saved when the field is left while the club is listed; a personal club gets a note instead), the teams with their level (a click opens the team), « + Nouvelle équipe ». | SYS-SHARE-47, UI-LIBRARY-29 |
+| `UI-ADMIN-15` | **Équipes.** Columns Équipe, Niveau, Joueurs, Abonnés. The detail: players and subscribers, the three-position control « NON SUIVABLE · PAR LIEN · PUBLIQUE » (saved at once, with one sentence on what the level means), the roster by number with the position, « Composition › », « Renommer », « Supprimer » (confirmation; the players stay in the club). | SYS-SHARE-47 |
+| `UI-ADMIN-16` | **Joueurs.** The list of `-04`, sortable by name or by number of teams; the player sheet of `-05` is the detail column (on « Composition » it still slides over the board). | `-04`, `-05` |
+| `UI-ADMIN-17` | **Platform screens** (migration 014). For the platform administrator only (`admin_me`), a section « PLATEFORME » adds four read-only lists, newest first, with their detail and CSV: « Comptes » (e-mail, name, roles per club and platform, subscriptions, followed teams, devices, created, last sign-in), « Abonnés » (account, club, channel, followed teams, date), « Matchs » (date, club, team, match, state, score: sets and points of each set once ended, the current set while live; events, who recorded it), « Liens partagés » (date, type, club, match, author, state Actif / Expiré / Révoqué, expiry; never the token). « ↻ Actualiser » reads again. The platform administrator also reads and sets the directory, the levels and the subscribers per channel of every club. A club administrator never sees these screens and never learns who subscribed. | Product owner 2026-12-18 (« en tant qu’admin je veux avoir accès à toutes les informations de la database »); SYS-SHARE-50 |
 
 ## 5. States, errors and edge cases
 
-- Not configured: « Le serveur n'est pas configuré sur cet appareil. » ; not signed in: the form; no club: « Aucun club à administrer ».
+- Not configured: « Le serveur n'est pas configuré sur cet appareil. » ; not signed in: the form; no club: « Aucun club à
+  administrer » (the platform administrator without a club opens on « Comptes »). Known defect: when the server is not
+  configured the form is still shown and a sign-in answers « E-mail ou mot de passe incorrect. » (to fix).
 - A refusal of the server (number taken, name taken, not found or no access, invalid value) shows its message and reloads
   the state of the server; the sheet stays open on the player.
 - A full team (99 numbers used) refuses a new member; a player already in a team cannot be added twice.
 - Nothing is written offline: the page needs the network for every change.
-- Out of the first version: clubs, members and invitations, matches, shared links (entries of the menu « bientôt »),
-  application of the migration 008 and run of the pgTAP test on the real database (by the owner), the rule for minors, the
-  English interface.
+- A read the account may not do (a coach, or an older server) leaves its block with « — » or « Réservé aux membres du
+  club » instead of failing the page.
+- Not built yet: members and invitations, coaches and scorers (C2), the rule for minors, the English interface.
 
 ## 6. Data
 
 Reads `admin_clubs()` and `admin_club(club)` (club, teams, players with their memberships); writes `admin_create_team`,
 `admin_rename_team`, `admin_delete_team`, `admin_create_player`, `admin_rename_player`, `admin_delete_player`,
 `admin_set_membership`, `admin_remove_membership`. The tables `players` and `team_memberships` have no direct access for
-the clients; only these functions.
+the clients; only these functions. Since C1 it also reads `team_follow_counts`, `subscription_sources`,
+`club_directory_settings` and the `matches` of the club (row-level security), writes `set_club_directory` and
+`set_team_visibility`, and for the platform administrator `admin_me`, `admin_accounts`, `admin_subscriptions`,
+`admin_all_matches`, `admin_share_links` (migration 014).
 
 ## 7. Interface
 
-Left menu (Clubs, Équipes, Joueurs, Membres & invitations, Matchs, Liens partagés; the first and the last three greyed out),
-club selector and sign-out at the bottom; main area with the page; right drawer for the player. Below 800 px the menu is
-hidden. Night-blue look of the product.
+Left menu (`-11`; section « PLATEFORME » for the platform administrator), club selector and sign-out at the bottom; main
+area with the list and its detail column. Below 800 px the menu is hidden (PC only: no phone layout). Night-blue look of
+the product, or light when the system asks for it.
 
 ## 8. Accessibility and language
 
@@ -85,6 +99,8 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | `UI-ADMIN-08` | `supabase/tests/database/008_players.test.sql` (pgTAP, run by the owner); `tests/admin/test_admin.py` (message of the refused number) |
 | `UI-ADMIN-10` | `tests/home/test_admin_link.py::test_admin_link_is_offered_to_the_role_admin_only` |
 | `UI-ADMIN-02`, `-03` (real server) | `tests/test_sys/test_admin_web.py::test_16_login_form_wrong_password_and_account_without_club`, `::test_16_login_and_the_club_of_the_admin`, `::test_16_rights_of_the_other_accounts` (TEST_SYS: another club never seen, the platform administrator sees every club; needs `SUPABASE_DB_URL`) |
+| `UI-ADMIN-11` to `-16` | `tests/admin/test_console.py` (overview figures, channels, points of attention opening their list, live; teams sorted, chosen, level changed, search keeping the focus; city needed for the directory, active club; players detail beside the list, arrows, Échap, sort; CSV of the rows shown; light theme); `tests/unit/admin-model.test.js` (natural sort, CSV, levels, attention) |
+| `UI-ADMIN-17` | `tests/admin/test_console.py::test_the_platform_sees_every_account_subscription_match_and_link`, `::test_a_club_admin_has_no_platform_screens`; pgTAP 014 (22 checks, green on the test project 2026-12-18) |
 | `UI-ADMIN-04` to `-07` (real server) | `tests/test_sys/test_admin_web.py::test_16_players_teams_memberships`, `::test_16_19_narrow_window_keeps_the_list_usable` (TEST_SYS, same condition) |
 
 ## 10. History
@@ -94,3 +110,4 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | 1.0 | 2026-12-13 | First version: players, teams and memberships with drag and drop; the rules are on the server. |
 | 1.1 | 2026-12-13 | The link from the Settings for the role ADMIN is built (`-10`); TEST_SYS checks the page on the real server. |
 | 1.2 | 2026-12-15 | A sheet closed while a save is under way is no longer opened again by its answer (`-05`). |
+| 1.3 | 2026-12-18 | Console C1 (TO_DO/ADMIN-CONSOLE.md): layout, lists with sort, search and CSV, overview, clubs with the directory, teams with their level, players beside the list, light theme (`-11` to `-16`); platform screens and full reads for the platform administrator (`-17`, migration 014). |

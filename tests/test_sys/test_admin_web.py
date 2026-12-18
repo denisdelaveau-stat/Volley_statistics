@@ -150,6 +150,7 @@ def test_16_players_teams_memberships(club, device, run_id):
     p.reload()  # 16.17: the data comes from the server
     p.wait_for_selector("#adClub", timeout=15000)
     p.select_option("#adClub", club["club"])
+    p.locator("nav a[data-page=players]").click()  # the console opens on its overview (UI-ADMIN-11)
     p.fill("#adQ", player)
     row_with(p, player, "#12")
     rows_count(p, 1)
@@ -177,5 +178,9 @@ def test_16_19_narrow_window_keeps_the_list_usable(club, device):
     dev.page.wait_for_selector("#adClub", timeout=15000)
     dev.page.set_viewport_size({"width": 760, "height": 900})
     dev.page.wait_for_timeout(400)
-    assert dev.page.locator("nav a[data-page=players]").is_hidden() or not dev.page.locator("nav").is_visible()
+    # The menu becomes a bar above the page: every screen stays reachable, the list keeps its search.
+    dev.page.locator("nav a[data-page=players]").click()
     assert dev.page.locator("#adQ").is_visible()
+    box = dev.page.locator("nav").bounding_box()
+    assert box["width"] <= 760 and box["y"] < dev.page.locator("#adQ").bounding_box()["y"]
+    assert dev.page.evaluate("document.documentElement.scrollWidth") <= 760

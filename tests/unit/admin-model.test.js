@@ -73,3 +73,75 @@ test('initials and error messages', () => {
   assert.match(A.errorText({ message: 'NUMBER_TAKEN' }), /numéro/);
   assert.match(A.errorText({ message: 'boom' }), /erreur/);
 });
+
+test('console C1: natural sort, empty values last in both directions', () => {
+  const cols = [
+    { key: 'name', value: (r) => r.name },
+    { key: 'n', value: (r) => r.n },
+  ];
+  const rows = [
+    { name: 'Équipe 10', n: 3 },
+    { name: 'équipe 9', n: null },
+    { name: 'Alpha', n: 12 },
+  ];
+  assert.deepEqual(
+    A.sortRows(rows, cols, { key: 'name', dir: 'asc' }).map((r) => r.name),
+    ['Alpha', 'équipe 9', 'Équipe 10']
+  );
+  assert.deepEqual(
+    A.sortRows(rows, cols, { key: 'n', dir: 'asc' }).map((r) => r.n),
+    [3, 12, null]
+  );
+  assert.deepEqual(
+    A.sortRows(rows, cols, { key: 'n', dir: 'desc' }).map((r) => r.n),
+    [12, 3, null]
+  );
+  assert.equal(rows[0].name, 'Équipe 10', 'the rows given are not changed');
+});
+
+test('console C1: CSV for Excel in French (BOM, semicolons, quotes)', () => {
+  const cols = [
+    { label: 'Nom', value: (r) => r.a },
+    { label: 'Note', value: (r) => r.b, text: (r) => '«' + r.b + '»' },
+  ];
+  const csv = A.toCsv(cols, [
+    { a: 'Léa; "la passeuse"', b: 1 },
+    { a: null, b: 2 },
+  ]);
+  assert.equal(csv, '﻿Nom;Note\r\n"Léa; ""la passeuse""";«1»\r\n;«2»\r\n');
+});
+
+test('console C1: levels and points of attention', () => {
+  assert.equal(A.levelOf({ followable: true, public: true }), 'PUBLIC');
+  assert.equal(A.levelOf({ followable: true, public: false }), 'LINK');
+  assert.equal(A.levelOf({ followable: false, public: false }), 'NONE');
+  assert.equal(A.levelOf(null), null);
+  assert.equal(A.channelLabel('directory'), 'Annuaire « Clubs »');
+  assert.equal(A.channelLabel('???'), 'Lien copié / autre');
+  const data = {
+    teams: [
+      { id: 't1', name: 'U15' },
+      { id: 't2', name: 'M13' },
+    ],
+    players: [
+      { id: 'p1', name: 'A', memberships: [{ team_id: 't1', position: 'oh', number: 1 }] },
+      { id: 'p2', name: 'B', memberships: [] },
+    ],
+  };
+  const follow = [
+    { id: 't1', followable: true, public: true },
+    { id: 't2', followable: false, public: false },
+  ];
+  const texts = (extra) => A.attention(data, extra).map((w) => w.text);
+  assert.deepEqual(texts({ follow, dir: { listed: false, personal: false } }), [
+    '1 joueur sans équipe',
+    'Équipe « M13 » : aucun joueur',
+    '1 équipe non suivable : aucun abonné possible',
+    'Équipes publiques, mais le club n’est pas dans l’annuaire',
+  ]);
+  assert.deepEqual(
+    texts({ follow: [{ id: 't1', followable: true, public: false }], dir: { listed: true } }).slice(-1),
+    ['Club dans l’annuaire sans équipe publique']
+  );
+  assert.deepEqual(texts({ follow: null, dir: null }), ['1 joueur sans équipe', 'Équipe « M13 » : aucun joueur']);
+});
