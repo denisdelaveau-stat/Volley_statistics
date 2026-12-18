@@ -610,18 +610,39 @@
     if (off) off.hidden = navigator.onLine;
     emit('match_capture_viewed', { hasActiveMatch: !!state.active });
   }
-  function rowContext(sum) {
+  // Second level of a row, centred under the match: « EN DIRECT · Set 2 · 18–16 » or the date, then the entry mode, then
+  // « serveur » for a match the server has (variant C, decision of 2026-12-18).
+  var SEP = '<i class="library-meta-sep" aria-hidden="true"></i>',
+    CLOUD_SVG =
+      '<svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 15.5h8.2a3.3 3.3 0 0 0 .4-6.6 4.6 4.6 0 0 0-8.8 1.2A2.75 2.75 0 0 0 6 15.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    INFO_SVG =
+      '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 9v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="10" cy="6.2" r="1.05" fill="currentColor"/></svg>';
+  function rowMeta(sum) {
+    var parts = [];
     // A match of the server not downloaded yet has no score: its date is shown.
-    return isLive(sum) && !sum.serverOnly
-      ? sum.currentSetNumber === null
-        ? 'NA'
-        : 'S' +
-          sum.currentSetNumber +
-          ' · ' +
-          (sum.currentHomePoints === null || sum.currentAwayPoints === null
-            ? 'NA'
-            : sum.currentHomePoints + '–' + sum.currentAwayPoints)
-      : formatRowDate(sum.matchDate);
+    if (isLive(sum) && !sum.serverOnly) {
+      parts.push('<span class="library-onair">' + esc(t('library.onAir')) + '</span>');
+      if (sum.currentSetNumber !== null)
+        parts.push(
+          '<span>' +
+            esc(
+              t('library.setScore', {
+                n: sum.currentSetNumber,
+                score:
+                  sum.currentHomePoints === null || sum.currentAwayPoints === null
+                    ? 'NA'
+                    : sum.currentHomePoints + '–' + sum.currentAwayPoints,
+              })
+            ) +
+            '</span>'
+        );
+    } else {
+      var date = formatRowDate(sum.matchDate);
+      parts.push('<span' + (date === 'NA' ? ' class="library-na"' : '') + '>' + esc(date) + '</span>');
+    }
+    if (entryOf(sum)) parts.push(entryBadge(sum));
+    if (onServer(sum)) parts.push('<span class="library-cloud">' + CLOUD_SVG + esc(t('library.server')) + '</span>');
+    return parts.join(SEP);
   }
   function setScoresLabel(sum) {
     var sets = Array.isArray(sum.raw && sum.raw.sets) ? sum.raw.sets : [],
@@ -635,6 +656,37 @@
     });
     return labels.length ? labels.join(' · ') : 'NA';
   }
+  // SCORE and PLAYER matches open in the Spectator View only; the Coach View and the reports need the FULL entry
+  // (TO_DO/MATCH-ENTRY-MODES.md, decision of 2026-12-18).
+  // A match of the server not downloaded yet has its title and date only: its mode is unknown (null) until it is opened,
+  // and the opening, which downloads it first, sends a SCORE or PLAYER match to the Spectator View (doLibraryAction).
+  function fullEntry(sum) {
+    var mode = entryOf(sum);
+    return mode === 'FULL' || mode === null;
+  }
+  // Entry mode of a library match, written on its row in a frame of its colour.
+  var ENTRY_LABEL = { SCORE: 'wizard.entrySCORE', PLAYER: 'wizard.entryPLAYER', FULL: 'wizard.entryFULL' };
+  function entryOf(sum) {
+    if (sum && sum.serverOnly) return null;
+    var raw = sum && sum.raw,
+      m = raw && raw.match && typeof raw.match === 'object' ? raw.match : raw;
+    return window.VolleyEntryMode && m ? window.VolleyEntryMode.of(m) : 'FULL';
+  }
+  function entryBadge(sum) {
+    var mode = entryOf(sum);
+    if (!mode) return '';
+    return (
+      '<span class="library-entry library-entry-' + mode.toLowerCase() + '">' + esc(t(ENTRY_LABEL[mode])) + '</span>'
+    );
+  }
+  // A small cloud marks a match the server has (read from the server, or entered here as a synchronized match); a match
+  // kept on this device only shows nothing.
+  function onServer(sum) {
+    return !!sum && (sum.sourceType === 'server' || !!serverIdOf(sum, true));
+  }
+  function needsFull(action) {
+    return action === 'coach' || action === 'report' || action === 'reports';
+  }
   function renderActionBar() {
     var enabled =
       !!state.selected &&
@@ -642,8 +694,9 @@
         return item.id === state.selected.id && item.sourceType === state.selected.sourceType;
       });
     document.querySelectorAll('[data-library-open]').forEach(function (button) {
-      button.disabled = !enabled;
-      button.setAttribute('aria-disabled', enabled ? 'false' : 'true');
+      var on = enabled && (!needsFull(button.dataset.libraryOpen) || fullEntry(state.selected));
+      button.disabled = !on;
+      button.setAttribute('aria-disabled', on ? 'false' : 'true');
     });
     // A match kept on this device only can be sent to the club as a new synchronized match (SYS-SHARE-13).
     var upload = $('libraryUpload');
@@ -719,7 +772,6 @@
               home = longName(sum.homeTeam, 'NA'),
               away = longName(sum.awayTeam, 'NA'),
               score = resultLabel(sum),
-              context = rowContext(sum),
               label =
                 home +
                 ' ' +
@@ -729,7 +781,9 @@
                 ', ' +
                 stateText(sum) +
                 ', ' +
-                (formatRowDate(sum.matchDate) === 'NA' ? t('library.dateUnknown') : formatRowDate(sum.matchDate));
+                (formatRowDate(sum.matchDate) === 'NA' ? t('library.dateUnknown') : formatRowDate(sum.matchDate)) +
+                (entryOf(sum) ? ', ' + t('library.entryMode', { mode: t(ENTRY_LABEL[entryOf(sum)]) }) : '') +
+                (onServer(sum) ? ', ' + t('library.onServer') : '');
             return (
               '<div id="libraryOption' +
               index +
@@ -743,36 +797,32 @@
               esc(sum.id) +
               '" data-source="' +
               esc(sum.sourceType) +
-              '" tabindex="-1"><i class="status-dot ' +
-              (isLive(sum) ? 'live' : 'finished') +
-              '" aria-hidden="true"></i><span class="library-team' +
+              '" tabindex="-1"><span class="library-check" aria-hidden="true">✓</span><span class="library-main">' +
+              '<span class="library-team library-home' +
               (home === 'NA' ? ' library-na' : '') +
-              '" title="' +
-              esc(home) +
               '">' +
               esc(home) +
               '</span><strong class="library-score' +
               (score === 'NA' ? ' library-na' : '') +
+              (isLive(sum) ? ' library-score-live' : '') +
               '">' +
               esc(score) +
-              '</strong><span class="library-team' +
+              '</strong><span class="library-team library-away' +
               (away === 'NA' ? ' library-na' : '') +
-              '" title="' +
-              esc(away) +
               '">' +
               esc(away) +
-              '</span><span class="library-context' +
-              (context === 'NA' ? ' library-na' : '') +
-              '">' +
-              (sum.sourceType === 'server' ? '☁ ' : '') +
-              esc(context) +
-              '</span><button type="button" class="library-info" data-library-info data-id="' +
+              '</span></span><button type="button" class="library-info" data-library-info data-id="' +
               esc(sum.id) +
               '" data-source="' +
               esc(sum.sourceType) +
               '" aria-label="' +
               esc(t('library.detailsFor', { home: home, away: away })) +
-              '">ⓘ</button><span class="library-check" aria-hidden="true">✓</span></div>'
+              '">' +
+              INFO_SVG +
+              '</button><span class="library-meta" aria-hidden="true">' +
+              rowMeta(sum) +
+              '</span>' +
+              '</div>'
             );
           })
           .join('');
@@ -890,6 +940,24 @@
         [t('library.fieldScore'), resultLabel(sum)],
         [t('library.fieldSets'), setScoresLabel(sum)],
         [t('library.fieldStatus'), t(isLive(sum) ? 'library.statusLive' : 'library.statusFinished')],
+        [
+          t('library.fieldEntry'),
+          entryOf(sum)
+            ? t(ENTRY_LABEL[entryOf(sum)]) +
+              ' · ' +
+              t(entryOf(sum) === 'FULL' ? 'library.entryAllViews' : 'library.entrySpectatorOnly')
+            : 'NA',
+        ],
+        [
+          t('library.fieldStorage'),
+          t(
+            sum.sourceType === 'server'
+              ? 'library.storageServer'
+              : onServer(sum)
+                ? 'library.storageBoth'
+                : 'library.storageLocal'
+          ),
+        ],
         [t('library.fieldOrigin'), t(sum.imported ? 'library.originImported' : 'library.originLocal')],
         [t('library.fieldAccess'), t(sum.imported ? 'library.accessReadOnly' : 'library.accessLocal')],
         [t('library.fieldSource'), sum.sourceName || 'NA'],
@@ -1343,6 +1411,8 @@
     }, 60000);
   }
   function doLibraryAction(action, sum) {
+    // Enter and double click open the Coach View: a SCORE or PLAYER match opens in the Spectator View instead.
+    if (needsFull(action) && sum && !fullEntry(sum)) action = 'spectator';
     if (!sum) return;
     persistSelected(sum);
     if (sum.sourceType === 'server' && action !== 'select' && !sum.openedFresh) {
@@ -1450,7 +1520,8 @@
     });
     $('matchLibraryList').addEventListener('dblclick', function (event) {
       var row = event.target.closest('[data-library-row]');
-      if (row && !event.target.closest('[data-library-info]')) openCoach(findSum(row.dataset.id, row.dataset.source));
+      if (row && !event.target.closest('[data-library-info]'))
+        doLibraryAction('coach', findSum(row.dataset.id, row.dataset.source));
     });
     $('matchLibraryList').addEventListener('keydown', function (event) {
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {

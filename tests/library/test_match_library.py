@@ -72,7 +72,7 @@ def test_live_match_is_one_selected_row_with_fixed_action_bar(browser):
     row = page.locator(".library-row")
     assert row.get_attribute("aria-selected") == "true"
     assert "Antibes" in row.inner_text() and "Nice" in row.inner_text()
-    assert "1 – 1" in row.inner_text() and "S2 · 18–16" in row.inner_text()
+    assert "1 – 1" in row.inner_text() and "Set 2 · 18–16" in row.inner_text()
     assert page.locator(".library-row .library-check").inner_text() == "✓"
     assert page.locator("#libraryOpenCoach").is_enabled()
     assert page.locator("#libraryOpenSpectator").is_enabled()
@@ -191,14 +191,18 @@ def test_selected_match_actions_keep_coach_spectator_and_reports_routes(browser)
     page.close()
 
 
-def test_rows_stay_single_line_at_narrow_phone_width(browser):
+def test_rows_keep_the_match_and_its_details_readable_at_narrow_phone_width(browser):
     page, errors = open_empty(browser, {"width": 360, "height": 800})
     rows = [{"id": "long", "raw": archive("long", "A very long home team name", "Another very long away team name", "2026-11-22T10:00:00Z"), "sourceName": "long.json", "sourceType": "finished"}]
     page.evaluate("rows => localStorage.setItem('volleyMatchHub.history.v1', JSON.stringify(rows))", rows)
     page.reload(); open_library(page)
+    # Variant C: the match above, its details centred below; nothing runs out of the row.
     box = page.locator(".library-row").bounding_box()
-    assert box and box["height"] <= 59
-    assert page.locator(".library-context").evaluate("el => getComputedStyle(el).display") == "none"
+    assert box and box["height"] <= 96
+    assert page.locator(".library-row").evaluate("el => el.scrollWidth <= el.clientWidth")
+    main, meta = page.locator(".library-main").bounding_box(), page.locator(".library-meta").bounding_box()
+    assert meta["y"] >= main["y"] + main["height"] - 1
+    assert "22/11" in page.locator(".library-meta").inner_text()
     assert not errors
     page.close()
 
@@ -274,3 +278,22 @@ def test_the_older_reference_copy_is_removed_and_a_changed_demo_match_replaces_t
         page.reload()
     assert not errors
     page.close()
+
+
+def test_a_score_or_player_match_opens_in_the_spectator_view_only(browser):
+    # Entry modes (TO_DO/MATCH-ENTRY-MODES.md): the Coach View and the reports need the FULL entry.
+    page, errors = open_empty(browser)
+    seed_active(page)
+    page.evaluate(
+        "() => { const m = JSON.parse(localStorage.getItem('volleyCapture.match.v1')); m.entryMode = 'SCORE';"
+        " localStorage.setItem('volleyCapture.match.v1', JSON.stringify(m)); }"
+    )
+    page.reload()
+    open_library(page)
+    assert page.locator("#libraryOpenSpectator").is_enabled()
+    assert page.locator("#libraryOpenCoach").is_disabled()
+    assert page.locator("#libraryOpenReports").is_disabled()
+    page.locator(".library-row").dblclick()
+    page.wait_for_timeout(300)
+    assert page.locator("#coachScreen").is_hidden()
+    assert not errors

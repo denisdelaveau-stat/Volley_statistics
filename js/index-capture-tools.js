@@ -108,6 +108,8 @@
           return;
         }
         if (sessionStorage.getItem(key) === id || !window.VolleyCoach || !window.VolleyCoach.openSetSummary) return;
+        // The Coach View needs the FULL entry mode (TO_DO/MATCH-ENTRY-MODES.md).
+        if (window.VolleyEntryMode && window.VolleyEntryMode.of(MATCH) !== 'FULL') return;
         sessionStorage.setItem(key, id);
       } catch (error) {
         return;
@@ -352,7 +354,9 @@
         runtimePlayer = playerValue === 'A' || playerValue === 'T' ? null : rosterInfo(playerValue),
         runtimeRole = runtimePlayer
           ? window.VolleyDomain.ROLE_CODES[runtimePlayer.position] || String(runtimePlayer.position || '').toUpperCase()
-          : 'OPPONENT',
+          : playerValue === 'T'
+            ? 'TEAM'
+            : 'OPPONENT',
         runtimeAction =
           {
             service: 'SERVE',
@@ -476,6 +480,25 @@
       var su = VS.summary(MATCH, EVENTS);
       if (!su.current || !su.current.winner || su.matchWinner) return;
       var next = curSet() + 1;
+      // SCORE and PLAYER have no line-up: serve or reception (and the followed player's zone) only.
+      var EM = window.VolleyEntryMode;
+      if (EM && EM.of(MATCH) !== 'FULL' && window.VolleySetStart) {
+        window.VolleySetStart.open(MATCH, next, function (choice) {
+          MATCH.setStarts = MATCH.setStarts || {};
+          MATCH.setStarts[next] = { first: choice.first };
+          if (EM.of(MATCH) === 'PLAYER') {
+            MATCH.setLineups = MATCH.setLineups || {};
+            MATCH.setLineups[next] = { startingLineup: {}, startingRotation: EM.focusRotation(MATCH, choice.zone) };
+          }
+          MATCH.currentSet = next;
+          saveMatch();
+          DATA.length = 0;
+          persist();
+          sessionStorage.setItem(window.VolleyDomain.STORAGE.captureStage, 'capture');
+          location.reload();
+        });
+        return;
+      }
       window.VolleySetLineup.open(
         MATCH,
         next,

@@ -241,6 +241,7 @@ def test_themes_restyle_the_new_match_wizard(browser):
         page.locator("#homeSetupCapture").click()
         page.locator("#setupMatchCapture").click()
         page.locator("#homeNew").click()
+        page.click("#suNext")  # « Que vas-tu saisir ? » : COMPLET by default
         assert page.locator("#setupScreen").evaluate("e => getComputedStyle(e).backgroundColor") == background
         page.select_option("#suTeamSelect", "Antibes U18")
         page.fill("#suOpp", "Nice")

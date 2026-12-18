@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `DOM-MATCH` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-11-27 |
+| Last review | 2026-12-18 |
 | Source of truth | `js/index-match-rules.js` (`window.VolleySets`), `js/index-capture-tools.js` (`commit()`, `renderSets()`) |
 | Related specs | DOM-ROTATION (serving team), UI-CAPTURE (end-of-set box, lock), UI-SETLINEUP (next set), SYS-DATA (events) |
 
@@ -43,7 +43,7 @@ actions. These rules feed the score of every screen (capture, Match Hub, Coach V
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `DOM-MATCH-05` | A match is played best of five (3 sets to win), or best of three when the match format says 2 sets to win (`match.format.setsToWin`, chosen in Settings). | FIVB 6.3 / product option |
+| `DOM-MATCH-05` | A match is played best of five (3 sets to win), or best of three when the match format says 2 sets to win (`match.format.setsToWin`, chosen on the entry screen of New Match, UI-WIZARD-10, prefilled from Settings). | FIVB 6.3 / product option |
 | `DOM-MATCH-06` | A set is played to 25 points; the deciding set (5th, or 3rd in best of three) to 15 points. | FIVB 6.2.1, 6.2.2 |
 | `DOM-MATCH-07` | A set is won by the team that reaches the target with at least a two-point lead; play continues without limit until the lead is two points (26-24, 27-25 …). | FIVB 6.2.1 |
 | `DOM-MATCH-08` | The match is won by the first team to win 3 sets (2 in best of three). The match status becomes `completed`. | FIVB 6.3.1 |
@@ -54,8 +54,14 @@ actions. These rules feed the score of every screen (capture, Match Hub, Coach V
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `DOM-MATCH-11` | In set 1, our team serves first unless the New Match wizard says it starts in reception (`match.firstRally.antibesState`). | FIVB 7.1 (toss) |
-| `DOM-MATCH-12` | The first serve alternates from set to set (the team that received first in a set serves first in the next one), including the deciding set. | FIVB 7.1; the deciding-set toss is not modelled |
+| `DOM-MATCH-11` | In set 1, our team serves first unless the New Match wizard says it starts in reception (`match.firstRally.antibesState`), or a set start says otherwise (`-12`). | FIVB 7.1 (toss) |
+| `DOM-MATCH-12` | The first serve alternates from set to set (the team that received first in a set serves first in the next one), including the deciding set. In SCORE and JOUEUR the scorer confirms or changes it at each set (UI-CAPTURE-28): `match.setStarts[N].first` (`service` or `reception`) then decides set N, and the alternation goes on from the nearest set with such a choice. | FIVB 7.1; the deciding-set toss is left to the scorer |
+
+### 4.4 Entry mode
+
+| ID | Requirement | Rule / source |
+|---|---|---|
+| `DOM-MATCH-13` | A match has one entry mode, `match.entryMode`: `SCORE`, `PLAYER` (shown « JOUEUR ») or `FULL` (« COMPLET »); a match without it, or with an unknown value, is `FULL`. It is chosen in New Match (UI-WIZARD-10) and does not change during the match. The scoring rules (`-01` to `-12`) are the same in the three modes: one event carries its point and « Annuler » removes it whole. A point of SCORE is an event of author `T` or `A` with the result `point` and no action; in PLAYER, `match.focus.player` is the followed player. | Product owner, 2026-12-18 (TO_DO/MATCH-ENTRY-MODES.md) |
 
 ## 5. States, errors and edge cases
 
@@ -68,7 +74,7 @@ actions. These rules feed the score of every screen (capture, Match Hub, Coach V
 
 ## 6. Data
 
-Reads `match.format.setsToWin`, `match.currentSet`, `match.firstRally` and the events (`set`, `winningTeam`); writes
+Reads `match.format.setsToWin`, `match.currentSet`, `match.firstRally`, `match.setStarts`, `match.entryMode`, `match.focus` and the events (`set`, `winningTeam`); writes
 the event fields `winningTeam`, `pointOrigin`, `scoreA`, `scoreB`, `scoreBefore`, `scoreAfter` and `match.status`.
 Formats: SYS-DATA.
 
@@ -85,6 +91,10 @@ Formats: SYS-DATA.
 | `winner(match, events, set)` | `'team1'`, `'team2'` or `null` |
 | `summary(match, events)` | `{sets: [{set, a, b, winner, target}], wonA, wonB, setsToWin, current, matchWinner}` |
 
+`window.VolleyEntryMode` (`js/entry-mode.js`, pure): `of(match)`, `focusPlayer(match)`, `authors(match)`,
+`firstServer(match, set)` (`'A'` our team, `'B'` the opponent), `proposedFirst(match, set)`, `focusZone(match, rotation)`,
+`focusRotation(match, zone)`.
+
 ## 8. Accessibility and language
 
 Not applicable (rules only). The texts that show the result are specified in UI-CAPTURE.
@@ -100,10 +110,12 @@ Not applicable (rules only). The texts that show the result are specified in UI-
 | `DOM-MATCH-07` | `tests/unit/match-rules.test.js` « a set is won at the target with a two-point lead »; `tests/capture/test_capture_regressions.py::test_set_end_lock_undo_next_set_and_exports` |
 | `DOM-MATCH-08` | `tests/unit/match-rules.test.js` « summary counts won sets and declares the match winner » |
 | `DOM-MATCH-09`, `-10` | `tests/capture/test_capture_regressions.py::test_set_end_lock_undo_next_set_and_exports` |
-| `DOM-MATCH-11`, `-12` | `tests/unit/rotation.test.js` « the first serve alternates from set to set » |
+| `DOM-MATCH-11`, `-12` | `tests/unit/rotation.test.js` « the first serve alternates from set to set »; `tests/unit/entry-mode.test.js` « the first serve alternates unless a set was started with an explicit choice », « the rotation replay serves first as the set start says » |
+| `DOM-MATCH-13` | `tests/unit/entry-mode.test.js` « a match without entry mode is FULL; an unknown mode too »; `tests/setup/test_entry_modes.py::test_score_needs_no_player_and_two_buttons_give_the_points` |
 
 ## 10. History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-27 | First version; replaces the scoring sections of `docs/FUNCTIONAL_SPEC.md` (v1.6.x). |
+| 1.1 | 2026-12-18 | Match format chosen in New Match (`-05`); serve or reception confirmed at each set in SCORE and JOUEUR (`-11`, `-12`); entry mode of a match (`-13`). |

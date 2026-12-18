@@ -83,7 +83,7 @@
   </main>
   <div id="homeInstall" hidden><span data-i18n="home.installTap">Pour l’utiliser hors ligne sur iPhone, touchez</span> <b data-i18n="home.installShare">Partager</b><span data-i18n="home.installThen">, puis</span> <b data-i18n="home.installAdd">Sur l’écran d’accueil</b>.</div>
   <a class="home-privacy" id="homePrivacy" href="privacy.html" data-i18n="home.privacy">Confidentialité</a>
-  <div class="home-version" id="appVersion">admin_console · build 493</div>
+  <div class="home-version" id="appVersion">match_entry_modes · build 497</div>
 </div>
 
 <div id="setupCaptureScreen" class="app-overlay navigation-screen" hidden aria-labelledby="setupCaptureTitle">
@@ -134,7 +134,7 @@
       <div id="libraryLiveTeams" class="library-live-teams" hidden></div><div class="library-server-tools"><button type="button" class="library-server-refresh" id="libraryServerRefresh" hidden data-i18n="library.serverRefresh">☁ ACTUALISER LE SERVEUR</button><button type="button" class="library-server-refresh library-club-link" id="libraryClubLink" hidden>🔗 <span data-i18n="share.clubButton">Lien du club</span></button><button type="button" class="library-server-refresh library-club-link" id="librarySupporters" hidden>👥 <span data-i18n="supporters.button">Supporters</span></button><button type="button" class="library-server-refresh library-club-link" id="libraryMyTeams" hidden>👥 <span data-i18n="supporter.myTeams">Mes équipes</span></button></div>
       <div class="library-scroll" id="matchLibraryScroll">
         <section class="library-list" id="matchLibraryList" role="listbox" aria-label="Matchs" aria-live="polite" tabindex="0" data-i18n-attr="aria-label:library.listLabel"></section>
-        <div class="library-legend" id="libraryLegend" hidden aria-label="Légende des statuts" data-i18n-attr="aria-label:library.legendLabel"><span><i class="status-dot live" aria-hidden="true"></i><span data-i18n="library.live">En cours</span></span><span><i class="status-dot finished" aria-hidden="true"></i><span data-i18n="library.finished">Terminés</span></span></div>
+        <div class="library-legend" id="libraryLegend" hidden><span class="library-legend-note" data-i18n="library.entryNote">SCORE et JOUEUR : Vue spectateur seulement</span></div>
       </div>
       <input type="file" id="matchLibraryFile" accept=".json,application/json" hidden>
       <p class="library-status" id="matchLibraryStatus" role="status" aria-live="polite"></p>
@@ -176,6 +176,7 @@
 </section>
 <script>window.VolleyI18n.apply();</script>
 <script src="js/index-match-rules.js"></script>
+<script src="js/entry-mode.js"></script>
 <script src="js/index-rotation.js"></script>
 <script src="js/index-substitution-rules.js"></script>
 <script src="js/index-capture-engine.js"></script>
@@ -183,7 +184,7 @@
 <script src="js/report-model.js"></script>
 <script src="js/report-html.js"></script>
 <script src="js/report.js"></script>
-<script src="js/index-set-lineup.js"></script><script src="js/index-capture-tools.js"></script><script src="js/index-navigation-new-match.js"></script>
+<script src="js/index-set-lineup.js"></script><script src="js/index-set-start.js"></script><script src="js/index-capture-tools.js"></script><script src="js/index-navigation-new-match.js"></script>
 <script src="team-management.js"></script>
 <script src="js/orientation-matrix.js"></script>
 <script src="js/orientation-advice.js"></script>

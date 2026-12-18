@@ -25,6 +25,7 @@ def test_initial_rotation_has_default_grey_libero_circle_on_centred_bench(browse
     page.reload()
     page.click("#homeSetupCapture"); page.click("#setupMatchCapture")
     page.click("#homeNew")
+    page.click("#suNext")  # « Que vas-tu saisir ? » : COMPLET by default
     page.select_option("#suTeamSelect", "Antibes U18")
     page.fill("#suOpp", "Nice")
     page.click("#suNext")
@@ -59,6 +60,7 @@ def test_settings_and_new_match_sequence(browser):
 
     page.click("#homeSetupCapture"); page.click("#setupMatchCapture")
     page.click("#homeNew")
+    page.click("#suNext")  # « Que vas-tu saisir ? » : COMPLET by default
     assert page.locator("#suTitle").inner_text() == "Sélectionne ton équipe"
     assert page.locator(".su-steps").is_hidden()
     page.select_option("#suTeamSelect", "Antibes U18")

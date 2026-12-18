@@ -42,6 +42,12 @@
       return String(p.number);
     });
   }
+  // PLAYER entry mode: the followed player is the default author (js/entry-mode.js).
+  function voiceOptions() {
+    var m = window.VolleyCapture && window.VolleyCapture.match,
+      focus = window.VolleyEntryMode && window.VolleyEntryMode.focusPlayer(m);
+    return focus ? { roster: roster(), defaultAuthor: focus } : { roster: roster() };
+  }
   function prefs() {
     try {
       return JSON.parse(localStorage.getItem(STORAGE.runtimeInputPreferences) || '{}') || {};
@@ -234,7 +240,7 @@
         onPartial: function (text) {
           if (session !== s) return;
           s.partial = text;
-          var parsed = V.parse(text, { roster: roster() });
+          var parsed = V.parse(text, voiceOptions());
           view.live = tokenText(parsed.tokens) || text;
           update();
         },
@@ -288,7 +294,7 @@
     s.text = text || '';
     clearTimeout(timeoutTimer);
     session = null;
-    var d = V.decide([{ transcript: s.text, confidence: confidence }], { roster: roster() }),
+    var d = V.decide([{ transcript: s.text, confidence: confidence }], voiceOptions()),
       parsed = d.parsed;
     if (d.decision === 'accept' && parsed.command.undo) {
       undoLast();

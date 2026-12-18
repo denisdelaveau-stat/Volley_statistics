@@ -84,6 +84,18 @@
       C.summarySet = null;
     }
     updateShell();
+    // The Coach View needs the whole team: a match entered in SCORE or PLAYER mode shows a notice instead
+    // (decision of 2026-12-18, TO_DO/MATCH-ENTRY-MODES.md).
+    var entry = window.VolleyEntryMode && !C.data.empty ? window.VolleyEntryMode.of(C.data.match) : 'FULL';
+    if (entry !== 'FULL') {
+      content.innerHTML =
+        '<section class="coach-card coach-entry-notice"><h2 class="coach-title" tabindex="-1">' +
+        P.esc(t('coach.fullOnlyTitle')) +
+        '</h2><p>' +
+        P.esc(t('coach.fullOnly', { mode: t(entry === 'SCORE' ? 'wizard.entrySCORE' : 'wizard.entryPLAYER') })) +
+        '</p></section>';
+      return;
+    }
     if (C.data.empty && C.view === 'set-summary') C.view = 'overview';
     if (C.view === 'home') {
       P.renderHome();

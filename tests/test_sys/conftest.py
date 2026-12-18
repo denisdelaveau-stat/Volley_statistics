@@ -144,6 +144,7 @@ class Device:
         p.click("#homeNew")
         if p.locator("#matchHubDecision").is_visible():  # a match is in progress: save it and start the new one
             p.click("#matchHubSaveStart")
+        p.click("#suNext")  # « Que vas-tu saisir ? » : COMPLET by default
         p.select_option("#suTeamSelect", team)
         p.fill("#suOpp", opponent)
         p.click('[data-capture-mode="synchronized"]')  # 1.1: the scorer chooses « synchronisé »

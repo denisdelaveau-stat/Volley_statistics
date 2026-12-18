@@ -2679,3 +2679,71 @@ html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
 .runtime-share[hidden] {
   display: none;
 }
+
+/* Entry modes (TO_DO/MATCH-ENTRY-MODES.md). PLAYER: the « T » tile (another player of our team) beside the followed
+   player. SCORE: two large buttons, one per team, in place of the input. */
+.runtime-team-tile,
+.runtime-flow-team {
+  border-color: #bbf7d0;
+  background: #16a34a;
+  color: #fff;
+}
+.runtime-team-tile.selected {
+  outline: 3px solid var(--rt-cyan);
+  outline-offset: 2px;
+}
+.runtime-flow-team.selected {
+  outline: 3px solid #fff;
+  outline-offset: -5px;
+  box-shadow: inset 0 0 0 2px #22d3ee;
+}
+.runtime-score-stage {
+  display: grid;
+  grid-template-rows: 1fr 1fr;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+  padding: 6px 0;
+}
+.runtime-score-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 160px;
+  border-radius: 18px;
+  border: 2px solid transparent;
+  font-weight: 900;
+  cursor: pointer;
+}
+.runtime-score-team b {
+  font-size: 24px;
+  text-transform: uppercase;
+}
+.runtime-score-team small {
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.runtime-score-plus {
+  font-size: 56px;
+  line-height: 1;
+}
+.runtime-score-us {
+  background: #16a34a;
+  color: #fff;
+}
+.runtime-score-them {
+  background: #0b0d12;
+  border-color: #fff;
+  color: #fff;
+}
+.runtime-score-team:active {
+  transform: scale(0.98);
+}
+html[data-entry-mode='SCORE'] .runtime-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}

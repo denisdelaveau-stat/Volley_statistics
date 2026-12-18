@@ -1613,22 +1613,6 @@
   display: block;
   min-height: 0;
 }
-.library-row {
-  position: relative;
-  min-height: 58px;
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 60px minmax(0, 1fr) 90px 44px 38px;
-  align-items: center;
-  gap: 5px;
-  padding: 0 5px;
-  border: 0;
-  border-bottom: 1px solid var(--library-divider);
-  background: transparent;
-  color: var(--library-text);
-  cursor: pointer;
-  touch-action: manipulation;
-  outline: 0;
-}
 .library-row:hover,
 .library-row:active,
 .library-row:focus-visible {
@@ -1650,80 +1634,12 @@
   border-radius: 4px;
   background: var(--library-accent);
 }
-.status-dot {
-  width: 14px;
-  height: 14px;
-  display: inline-block;
-  border-radius: 50%;
-  background: var(--library-finished);
-}
-.status-dot.live {
-  background: var(--library-live);
-}
-.status-dot.finished {
-  background: var(--library-finished);
-}
-.library-row .status-dot {
-  justify-self: center;
-  width: 13px;
-  height: 13px;
-}
-.library-team {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--mh-text, #fff);
-  font-size: clamp(13px, 3.9vw, 16px);
-  font-weight: 700;
-  line-height: 1.1;
-}
-.library-score {
-  color: var(--mh-text, #fff);
-  font-size: 19px;
-  font-weight: 900;
-  text-align: center;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.library-context {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--library-muted);
-  font-size: 12px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
 .library-na {
   color: var(--mh-muted, #7890aa) !important;
   font-weight: 600 !important;
 }
-.library-info {
-  width: 44px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  background: transparent;
-  color: var(--mh-text, #9fc8ff);
-  font-size: 26px;
-  line-height: 1;
-  padding: 0;
-}
 .library-info:hover {
   color: var(--mh-text, #fff);
-}
-.library-check {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  justify-self: center;
-  border-radius: 50%;
-  color: transparent;
-  font-size: 20px;
-  font-weight: 900;
 }
 .library-row.selected .library-check {
   background: linear-gradient(135deg, var(--library-accent-strong), var(--library-accent));
@@ -1770,10 +1686,6 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-}
-.library-legend .status-dot {
-  width: 12px;
-  height: 12px;
 }
 #matchLibraryScreen .library-status {
   min-height: 0;
@@ -1930,28 +1842,6 @@
     padding: 7px 9px;
     font-size: 14px;
   }
-  .library-row {
-    grid-template-columns: 21px minmax(0, 1fr) 51px minmax(0, 1fr) 42px 34px;
-    gap: 3px;
-    padding-left: 3px;
-    padding-right: 2px;
-  }
-  .library-context {
-    display: none;
-  }
-  .library-team {
-    font-size: 12px;
-  }
-  .library-score {
-    font-size: 17px;
-  }
-  .library-info {
-    width: 42px;
-  }
-  .library-check {
-    width: 30px;
-    height: 30px;
-  }
   .library-action-bar {
     margin-left: -8px;
     margin-right: -8px;
@@ -1969,16 +1859,6 @@
 @media (min-width: 620px) {
   #matchLibraryScreen .match-library {
     padding: 0;
-  }
-  .library-row {
-    grid-template-columns: 26px minmax(0, 1fr) 68px minmax(0, 1fr) 108px 48px 42px;
-    min-height: 62px;
-  }
-  .library-team {
-    font-size: 17px;
-  }
-  .library-context {
-    font-size: 14px;
   }
   .library-action-bar {
     margin-left: 0;
@@ -2058,36 +1938,6 @@
   #matchLibraryScreen .library-import svg {
     width: 22px;
     height: 22px;
-  }
-  .library-row {
-    grid-template-columns: 20px minmax(0, 1fr) 52px minmax(0, 1.25fr) 74px 40px 34px;
-    gap: 3px;
-    padding-left: 3px;
-    padding-right: 2px;
-  }
-  .library-team {
-    font-size: 13px;
-  }
-  .library-score {
-    font-size: 18px;
-  }
-  .library-context {
-    font-size: 11px;
-  }
-  .library-info {
-    width: 40px;
-  }
-  .library-check {
-    width: 30px;
-    height: 30px;
-  }
-}
-@media (max-width: 379px) {
-  .library-row {
-    grid-template-columns: 20px minmax(0, 1fr) 50px minmax(0, 1.2fr) 40px 32px;
-  }
-  .library-context {
-    display: none;
   }
 }
 
@@ -2307,4 +2157,191 @@ html:not([data-theme]) #matchLibraryScreen .library-brand-ball {
 }
 #matchShareDialog .share-list small {
   color: var(--mh-muted, #a9c4df);
+}
+
+/* Library row, variant C (decision of 2026-12-18). Two levels: the match (home · score · away) and, centred below it,
+   what is known about it (« EN DIRECT · Set 2 · 18–16 » or the date, the entry mode, « serveur »). The selection
+   check opens the row and ⓘ closes it, both centred on the two levels. A live match shows its score in red. */
+.library-row {
+  position: relative;
+  min-height: 64px;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) 30px;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 5px;
+  padding: 10px 8px 10px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--library-divider);
+  background: transparent;
+  color: var(--library-text);
+  cursor: pointer;
+  touch-action: manipulation;
+  outline: 0;
+}
+.library-check {
+  grid-row: 1 / 3;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  border-radius: 50%;
+  color: transparent;
+  font-size: 11px;
+  font-weight: 900;
+}
+.library-main {
+  grid-column: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 12px;
+  min-width: 0;
+}
+/* The team names are shown whole: a very long one goes on two lines. */
+.library-team {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mh-text, #fff);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.library-team.library-home {
+  text-align: right;
+}
+.library-team.library-away {
+  text-align: left;
+}
+.library-score {
+  min-width: 44px;
+  color: var(--mh-text, #fff);
+  font-size: 18px;
+  font-weight: 900;
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.library-score.library-score-live {
+  color: #ef4444;
+}
+.library-meta {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 8px;
+  min-width: 0;
+  color: var(--library-muted);
+  font-size: 12px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.library-meta-sep {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+.library-onair {
+  color: #ef4444;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+}
+.library-cloud {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.library-cloud svg,
+.library-info svg {
+  display: block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: transparent;
+}
+.library-info svg {
+  width: 20px;
+  height: 20px;
+}
+.library-info {
+  grid-column: 3;
+  grid-row: 1 / 3;
+  width: 30px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--library-muted);
+}
+.library-info:hover {
+  color: var(--mh-text, #fff);
+}
+/* Entry mode: a word in a frame of its colour. */
+.library-entry {
+  display: inline-grid;
+  place-items: center;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  line-height: 1;
+}
+.library-entry-score {
+  background: rgba(245, 158, 11, 0.16);
+  color: #fbbf24;
+  box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.45);
+}
+.library-entry-player {
+  background: rgba(233, 196, 106, 0.14);
+  color: #f3d98b;
+  box-shadow: inset 0 0 0 1px rgba(233, 196, 106, 0.4);
+}
+.library-entry-full {
+  background: rgba(59, 130, 246, 0.18);
+  color: #93c5fd;
+  box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.5);
+}
+html[data-theme='light'] .library-entry-score {
+  color: #92400e;
+}
+html[data-theme='light'] .library-entry-player {
+  color: #7c5a00;
+}
+html[data-theme='light'] .library-entry-full {
+  color: #1d4ed8;
+}
+/* Below the list: the one rule a user cannot guess from the row. */
+.library-legend .library-legend-note {
+  color: var(--library-muted);
+  font-size: 12px;
+}
+@media (min-width: 620px) {
+  .library-row {
+    min-height: 70px;
+    padding: 11px 12px 11px 14px;
+  }
+  .library-team {
+    font-size: 17px;
+  }
+  .library-score {
+    min-width: 56px;
+    font-size: 21px;
+  }
+  .library-meta {
+    font-size: 13px;
+  }
 }

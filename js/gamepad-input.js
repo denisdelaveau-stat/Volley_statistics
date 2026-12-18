@@ -113,6 +113,9 @@
   function courtPlayers() {
     var match = readStoredCapture();
     if (!match) return [];
+    // PLAYER entry mode: the followed player and T (another player of our team) only (js/entry-mode.js).
+    var authors = window.VolleyEntryMode && window.VolleyEntryMode.authors(match);
+    if (authors) return authors;
     var out = [];
     if (window.VolleyRotation && match.startingRotation) {
       var events = readObject(window.VolleyDomain.STORAGE.captureEvents, []);

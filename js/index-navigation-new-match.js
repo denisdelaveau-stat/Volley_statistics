@@ -465,6 +465,127 @@
       '</div></div>'
     );
   }
+  // Entry modes (TO_DO/MATCH-ENTRY-MODES.md, mock-up B): the first screen chooses what will be entered and the match
+  // format; SCORE and PLAYER then skip the presence and rotation steps (steps 3 and 4 below).
+  var ENTRY_ICON = { SCORE: '🔢', PLAYER: '👤', FULL: '🏐' },
+    ENTRY_LABEL = { SCORE: 'wizard.entrySCORE', PLAYER: 'wizard.entryPLAYER', FULL: 'wizard.entryFULL' },
+    ENTRY_DETAIL = {
+      SCORE: 'wizard.entrySCOREDetail',
+      PLAYER: 'wizard.entryPLAYERDetail',
+      FULL: 'wizard.entryFULLDetail',
+    };
+  function entryHtml() {
+    return (
+      '<div class="su-card su-entry" role="radiogroup" aria-label="' +
+      esc(i18n.t('wizard.entryTitle')) +
+      '">' +
+      ['SCORE', 'PLAYER', 'FULL']
+        .map(function (m) {
+          var on = S.entry === m;
+          return (
+            '<button type="button" class="su-btn su-entry-mode' +
+            (on ? ' sel' : '') +
+            '" data-entry-mode="' +
+            m +
+            '" role="radio" aria-checked="' +
+            (on ? 'true' : 'false') +
+            '"><i aria-hidden="true">' +
+            ENTRY_ICON[m] +
+            '</i><span><b>' +
+            esc(i18n.t(ENTRY_LABEL[m])) +
+            '</b><small>' +
+            esc(i18n.t(ENTRY_DETAIL[m])) +
+            '</small></span></button>'
+          );
+        })
+        .join('') +
+      '</div><div class="su-card" id="suFormat"><label class="field-label">' +
+      esc(i18n.t('wizard.format')) +
+      '</label><div class="su-format">' +
+      [2, 3]
+        .map(function (n) {
+          var on = S.setsToWin === n;
+          return (
+            '<button type="button" class="su-btn' +
+            (on ? ' sel' : '') +
+            '" data-sets-to-win="' +
+            n +
+            '" aria-pressed="' +
+            (on ? 'true' : 'false') +
+            '">' +
+            esc(i18n.t('wizard.setsToWin', { n: n })) +
+            '<small>' +
+            esc(i18n.t('wizard.bestOf', { n: n * 2 - 1 })) +
+            '</small></button>'
+          );
+        })
+        .join('') +
+      '</div></div>'
+    );
+  }
+  function firstCard() {
+    return (
+      '<div class="su-card first-rally-card"><label class="field-label">' +
+      esc(i18n.t('wizard.startsIn', { team: S.teamName })) +
+      '</label><div class="su-grid su-slots"><button type="button" class="su-btn' +
+      (S.first === 'service' ? ' sel' : '') +
+      '" data-first="service">' +
+      esc(i18n.t('wizard.service')) +
+      '</button><button type="button" class="su-btn' +
+      (S.first === 'reception' ? ' sel' : '') +
+      '" data-first="reception">' +
+      esc(i18n.t('wizard.reception')) +
+      '</button></div></div>'
+    );
+  }
+  function focusHtml() {
+    var h =
+      '<div class="su-card"><label class="field-label">' +
+      esc(i18n.t('wizard.focusWho')) +
+      '</label><div class="su-focus-list">' +
+      sortedRoster()
+        .map(function (r) {
+          var on = String(S.focus) === String(r.number);
+          return (
+            '<button type="button" class="su-btn' +
+            (on ? ' sel' : '') +
+            '" data-focus-player="' +
+            esc(r.number) +
+            '" aria-pressed="' +
+            (on ? 'true' : 'false') +
+            '"><b>' +
+            esc(r.number) +
+            '</b> ' +
+            esc(r.name || '') +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div></div><div class="su-card"><label class="field-label">' +
+      esc(i18n.t('wizard.focusZone')) +
+      '</label><div class="su-grid su-zones">';
+    ['p4', 'p3', 'p2', 'p5', 'p6', 'p1'].forEach(function (z) {
+      var on = S.focusZone === z;
+      h +=
+        '<button type="button" class="su-btn' +
+        (on ? ' sel' : '') +
+        '" data-focus-zone="' +
+        z +
+        '" aria-pressed="' +
+        (on ? 'true' : 'false') +
+        '">' +
+        z.toUpperCase() +
+        '</button>';
+    });
+    return h + '</div><div class="su-hint">' + esc(i18n.t('wizard.focusZoneHint')) + '</div></div>' + firstCard();
+  }
+  function entryReminder() {
+    return (
+      i18n.t('wizard.entryReminder', { mode: i18n.t(ENTRY_LABEL[S.entry]) }) +
+      ' · ' +
+      i18n.t('wizard.setsToWin', { n: S.setsToWin })
+    );
+  }
   function renderSetup() {
     var names = teamNames(),
       body = $('suBody'),
@@ -472,15 +593,31 @@
       next = $('suNext'),
       steps = document.querySelector('.su-steps');
     setup.setAttribute('data-setup-step', String(S.step));
-    steps.hidden = S.step === 0;
+    steps.hidden = S.step !== 1 && S.step !== 2;
     $('suS0').className = S.step === 0 ? 'on' : '';
     $('suS1').className = S.step === 1 ? 'on' : '';
     $('suS2').className = S.step === 2 ? 'on' : '';
     msg.textContent = '';
     next.hidden = false;
+    next.disabled = false;
+    if (S.step === -1) {
+      $('suTitle').textContent = i18n.t('wizard.entryTitle');
+      $('suSub').textContent = i18n.t('wizard.entrySub');
+      body.innerHTML = entryHtml();
+      next.textContent = i18n.t('wizard.next');
+      return;
+    }
+    if (S.step === 3 || S.step === 4) {
+      $('suTitle').textContent = i18n.t(S.step === 3 ? 'wizard.scoreTitle' : 'wizard.focusTitle');
+      $('suSub').textContent = entryReminder();
+      body.innerHTML = S.step === 3 ? firstCard() : focusHtml();
+      next.textContent = i18n.t('wizard.start');
+      next.disabled = !S.first || (S.step === 4 && S.focus == null);
+      return;
+    }
     if (S.step === 0) {
       $('suTitle').textContent = i18n.t('wizard.chooseTeam');
-      $('suSub').textContent = i18n.t('wizard.chooseTeamSub');
+      $('suSub').textContent = entryReminder();
       var opts =
         '<option value="">' +
         esc(i18n.t('wizard.chooseTeamOption')) +
@@ -624,7 +761,11 @@
   }
   function openSetup() {
     S = {
-      step: 0,
+      step: -1,
+      entry: 'FULL',
+      setsToWin: settingsGet().setsToWin,
+      focus: null,
+      focusZone: null,
       teamKey: '',
       teamName: '',
       opp: '',
@@ -706,6 +847,18 @@
     } else if (t.dataset.first) {
       S.first = t.dataset.first;
       renderSetup();
+    } else if (t.dataset.entryMode) {
+      S.entry = t.dataset.entryMode;
+      renderSetup();
+    } else if (t.dataset.setsToWin) {
+      S.setsToWin = +t.dataset.setsToWin === 2 ? 2 : 3;
+      renderSetup();
+    } else if (t.dataset.focusPlayer) {
+      S.focus = t.dataset.focusPlayer;
+      renderSetup();
+    } else if (t.dataset.focusZone) {
+      S.focusZone = S.focusZone === t.dataset.focusZone ? null : t.dataset.focusZone;
+      renderSetup();
     }
   });
   $('suBack').addEventListener('click', function () {
@@ -713,8 +866,11 @@
       S.step = 1;
       S.pickerRole = null;
       renderSetup();
-    } else if (S.step === 1) {
+    } else if (S.step === 1 || S.step === 3 || S.step === 4) {
       S.step = 0;
+      renderSetup();
+    } else if (S.step === 0) {
+      S.step = -1;
       renderSetup();
     } else {
       show(matchHubScreen);
@@ -723,6 +879,12 @@
     }
   });
   $('suNext').addEventListener('click', function () {
+    if (S.step === -1) {
+      S.step = 0;
+      renderSetup();
+      setup.scrollTop = 0;
+      return;
+    }
     if (S.step === 0) {
       S.opp = (($('suOpp') && $('suOpp').value) || S.opp).trim();
       S.name = (($('suName') && $('suName').value) || S.name || defName(S.teamName, S.opp)).trim();
@@ -734,9 +896,18 @@
         $('suMsg').textContent = i18n.t('wizard.errorOpponent');
         return;
       }
-      S.step = 1;
+      S.step = S.entry === 'SCORE' ? 3 : S.entry === 'PLAYER' ? 4 : 1;
+      if (S.step !== 1) S.first = null;
       renderSetup();
       setup.scrollTop = 0;
+      return;
+    }
+    if (S.step === 3 || S.step === 4) {
+      if (!S.first || (S.step === 4 && S.focus == null)) {
+        $('suMsg').textContent = i18n.t(S.first ? 'wizard.errorFocus' : 'wizard.errorFirst');
+        return;
+      }
+      createMatch(quickMatch());
       return;
     }
     if (S.step === 1) {
@@ -794,11 +965,50 @@
           p6: rr.numbers.p6,
         },
         firstRally: { antibesState: S.first },
-        format: { setsToWin: settingsGet().setsToWin, setPoints: 25, decidingSetPoints: 15 },
+        format: { setsToWin: S.setsToWin, setPoints: 25, decidingSetPoints: 15 },
+        entryMode: 'FULL',
         currentSet: 1,
         subs: [],
         capture: { mode: 'local' },
       };
+    createMatch(m);
+  });
+  // SCORE and PLAYER: the whole roster (no presence step), no line-up; PLAYER keeps the followed player and, when
+  // given, its starting zone as the only player of the starting rotation (VolleyEntryMode.focusRotation).
+  function quickMatch() {
+    var m = {
+      id: 'match_' + Date.now(),
+      name: S.name || defName(S.teamName, S.opp),
+      status: 'in_progress',
+      detailLevel: S.entry === 'SCORE' ? 'basic' : 'focus',
+      createdAt: new Date().toISOString(),
+      team: {
+        name: S.teamName,
+        rosterMax: 40,
+        players: S.roster.map(function (r) {
+          return r.number;
+        }),
+        roster: S.roster.map(function (r) {
+          return { number: r.number, name: r.name, position: r.pos, present: true, focus: false };
+        }),
+      },
+      opponent: { name: S.opp || 'Opponent' },
+      startingLineup: {},
+      startingRotation: {},
+      firstRally: { antibesState: S.first },
+      format: { setsToWin: S.setsToWin, setPoints: 25, decidingSetPoints: 15 },
+      entryMode: S.entry,
+      currentSet: 1,
+      subs: [],
+      capture: { mode: 'local' },
+    };
+    if (S.entry === 'PLAYER') {
+      m.focus = { player: Number(S.focus) || S.focus };
+      m.startingRotation = window.VolleyEntryMode.focusRotation(m, S.focusZone);
+    }
+    return m;
+  }
+  function createMatch(m) {
     function save() {
       localStorage.setItem(KM, JSON.stringify(m));
       localStorage.setItem(KE, '[]');
@@ -824,7 +1034,7 @@
       return;
     }
     save();
-  });
+  }
 
   var stage = sessionStorage.getItem(STAGE);
   sessionStorage.removeItem(STAGE);

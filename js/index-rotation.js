@@ -26,7 +26,9 @@
     return a != null && b != null && String(a) === String(b);
   }
   // Team A serves first in set 1 unless it starts in reception; the first serve alternates from set to set.
+  // A set started with an explicit choice (SCORE and PLAYER modes, match.setStarts) uses it (VolleyEntryMode).
   function initialServing(match, setNo) {
+    if (window.VolleyEntryMode) return window.VolleyEntryMode.firstServer(match, setNo);
     var serving = match.firstRally && match.firstRally.antibesState === 'reception' ? 'B' : 'A';
     if (setNo % 2 === 0) serving = serving === 'A' ? 'B' : 'A';
     return serving;

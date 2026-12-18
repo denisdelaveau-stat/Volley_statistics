@@ -696,6 +696,53 @@ h2 {
 .su-format .su-btn.sel {
   background: #1565c0;
 }
+/* Entry modes (TO_DO/MATCH-ENTRY-MODES.md, mock-up B): the three modes as large cards, then the followed player. */
+.su-entry {
+  display: grid;
+  gap: 10px;
+}
+.su-entry .su-entry-mode {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 16px 14px;
+}
+.su-entry .su-entry-mode i {
+  font-style: normal;
+  font-size: 28px;
+  width: 40px;
+  text-align: center;
+}
+.su-entry .su-entry-mode b {
+  display: block;
+  font-size: 19px;
+}
+.su-entry .su-entry-mode small {
+  font-size: 12px;
+}
+.su-entry .su-entry-mode.sel,
+.su-focus-list .su-btn.sel,
+.su-zones .su-btn.sel {
+  background: #1565c0;
+}
+.su-focus-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.su-focus-list .su-btn {
+  text-align: left;
+  font-size: 13px;
+}
+.su-focus-list .su-btn b {
+  font-size: 16px;
+}
+.su-zones {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
 .su-net {
   height: 25px;
   margin: 0 0 8px;

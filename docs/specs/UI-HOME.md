@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.19 |
+| Version | 1.20 |
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-18 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
@@ -49,7 +49,7 @@ it, the navigation between screens, and Settings.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-HOME-09` | « Réglages » sets the default match format: « 2 SETS GAGNANTS » (best of 3, third set to 15) or « 3 SETS GAGNANTS » (best of 5, fifth set to 15); it applies to new matches. | DOM-MATCH-05 |
+| `UI-HOME-09` | « Réglages » sets the default match format: « 2 SETS GAGNANTS » (best of 3, third set to 15) or « 3 SETS GAGNANTS » (best of 5, fifth set to 15); it is the format proposed on the entry screen of New Match, where it can be changed for the match (UI-WIZARD-10). | DOM-MATCH-05 |
 | `UI-HOME-10` | « Réglages » sets the language, Français or English (SYS-I18N-02). | SYS-I18N |
 | `UI-HOME-11` | « ENREGISTRER » saves and shows « Réglages enregistrés. » (and reloads when the language changed); « ← ACCUEIL » returns without saving. The capture input modes are not set here (UI-CAPTURE-11). | Product |
 | `UI-HOME-12` | « Thème » offers « NUIT » (default), « CARBONE », « CLAIR » and « INTENSE » (EN: NIGHT, CARBON, LIGHT, INTENSE) with their subtitles (« bleu nuit · cyan », « noir · graphite · champagne », « gris · cobalt », « blanc · noir · contraste max »), four on one row from 720 px, two by two below (SYS-DESIGN-09, -10); the chosen theme applies at once, is stored on the device and is restored before the page is painted; a stored « ciment » becomes « CLAIR ». | SYS-DESIGN-09 |
@@ -144,3 +144,4 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.17 | 2026-12-17 | Privacy: the « 15 ans ou plus » box at sign-up (`-23`), « SUPPRIMER MON COMPTE » (`-24`), the « Confidentialité » link and `privacy.html` (`-25`). |
 | 1.18 | 2026-12-17 | « RECEVOIR UN LIEN PAR E-MAIL » first in the account card (`-26`). |
 | 1.19 | 2026-12-18 | Card « CLUBS » to the directory (`-27`). |
+| 1.20 | 2026-12-18 | `-09`: the format of Settings is the default proposed in New Match (UI-WIZARD-10). |

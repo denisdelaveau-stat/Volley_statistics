@@ -29,6 +29,7 @@ def open_wizard(browser, configured=True, signed_in=False):
     page.click("#homeSetupCapture")
     page.click("#setupMatchCapture")
     page.click("#homeNew")
+    page.click("#suNext")  # « Que vas-tu saisir ? » : COMPLET by default
     page.select_option("#suTeamSelect", "Antibes U18")
     page.fill("#suOpp", "Nice")
     return page, errors

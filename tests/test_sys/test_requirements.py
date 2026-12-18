@@ -198,6 +198,7 @@ def test_share_13_a_local_match_file_is_sent_to_the_account_once(device, run_id)
     p.click("#homeSetupCapture")
     p.click("#setupMatchCapture")
     p.click("#homeNew")
+    p.click("#suNext")  # « Que vas-tu saisir ? » : COMPLET by default
     p.select_option("#suTeamSelect", "Antibes U18")
     p.fill("#suOpp", opponent)
     p.click('[data-capture-mode="local"]')
