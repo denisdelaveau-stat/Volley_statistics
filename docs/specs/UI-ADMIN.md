@@ -8,7 +8,7 @@
 | Applies to | Volley Horizon v1.28.0 and later (branch `sys-deployment`) |
 | Last review | 2026-12-15 |
 | Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`); server: `supabase/migrations/008_players.sql` (functions `admin_*`) |
-| Related specs | [SYS-DATABASE](../../TO_DO/SYS-DATABASE.md) (chapter 12, player model), [UI-TEAMS](UI-TEAMS.md), [SYS-SEC](SYS-SEC.md), [SYS-PWA](SYS-PWA.md) |
+| Related specs | [SYS-DATABASE](../../TO_DO/SYS-DATABASE.md) (chapter 12, player model), [UI-TEAMS](UI-TEAMS.md), [SYS-SEC](SYS-SEC.md), [SYS-PWA](SYS-PWA.md); next steps: [ADMIN-CONSOLE](../../TO_DO/ADMIN-CONSOLE.md) (external spec FS-SPEC-ADMIN-001 aligned, slices C1 to C5) |
 
 ## 1. Purpose
 
