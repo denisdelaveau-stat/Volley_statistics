@@ -128,7 +128,7 @@ Texts: `library.*` keys.
 | `UI-LIBRARY-29` | `tests/library/test_directory_settings.py` (three levels, directory needs a city, new city saved, personal club, channels); `tests/library/test_share_links.py`; pgTAP 013 |
 | `UI-LIBRARY-30` | `tests/library/test_directory_settings.py::test_a_follower_chooses_the_start_and_the_final_result_per_team`; pgTAP 013 |
 | `UI-LIBRARY-22` | `tests/library/test_share_links.py::test_the_club_link_button_creates_a_link_with_no_expiry_and_a_club_fragment`, `::test_the_club_link_sheet_lists_and_revokes_club_links`, `::test_the_club_link_button_is_hidden_when_signed_out` |
-| `UI-LIBRARY-31` | `tests/library/test_match_library.py::test_a_score_or_player_match_opens_in_the_spectator_view_only`; TEST_SYS `tests/test_sys/test_entry_modes.py::test_a_score_match_reaches_the_server_and_opens_in_the_spectator_view_only` (real server: points T and A kept, mode known after the download) |
+| `UI-LIBRARY-31` | `tests/library/test_match_library.py::test_a_score_or_player_match_opens_in_the_spectator_view_only`; TEST_SYS `tests/test_sys/test_score_entry.py::test_a_score_match_reaches_the_server_and_opens_in_the_spectator_view_only` (real server: points T and A kept, mode known after the download) |
 
 ## 10. History
 
