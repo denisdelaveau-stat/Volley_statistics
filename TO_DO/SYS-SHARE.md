@@ -239,7 +239,7 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | `SYS-SHARE-42` | `tests/test_sys/test_notifications.py::test_12_one_notification_only_for_the_followed_team_and_the_switch_on` (base), `::test_12_10_…`; `tests/unit/sw-push.test.js`; pgTAP 007; delivery by the push service: by hand |
 | `SYS-SHARE-43` | pgTAP 009 (21 checks); `tests/spectator/test_video_share.py`; `tests/unit/sync-share-view.test.js` |
 | `SYS-SHARE-44` | pgTAP 011 (16 checks); `tests/spectator/test_notify.py` (10); `tests/test_sys/test_notify_from_share.py` (real server, green 2026-12-17: TEST_SYS 81 passed); `tests/unit/sync-account.test.js` « a link by e-mail », « PKCE »; the e-mail itself: SYS-MANUAL-TESTS 4.1 to 4.3 |
-| `SYS-SHARE-45`, `-46` | pgTAP 012 (18 checks: channel kept, unknown channel, invitation by a supporter only, `invite` wins, first channel kept, `TOO_MANY`, `notify`, counts for the club only, revoked invitation); `tests/library/test_invite_kit.py` (12) |
+| `SYS-SHARE-45`, `-46` | pgTAP 012 (green on the test project 2026-12-18; 18 checks: channel kept, unknown channel, invitation by a supporter only, `invite` wins, first channel kept, `TOO_MANY`, `notify`, counts for the club only, revoked invitation); `tests/library/test_invite_kit.py` (12) |
 
 ## 10. History
 

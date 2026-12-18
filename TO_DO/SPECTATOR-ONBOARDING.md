@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Statut | Note de travail (pas une spec) : ce qui est retenu de la spec externe et où c'est construit |
-| Version | 0.3 |
+| Version | 0.4 |
 | Date | 2026-12-17 |
 | Source | Spec externe « VolleyLive – Spectator Onboarding & Club / Team / Player Following », FS-SPEC-ONBOARD-001 v0.2 (2026-12-17, proposition non validée) |
 | Specs liées | SYS-SHARE (-26, -40, -41, -44, -45, -46), UI-SPECTATOR-17, UI-HOME-23, -26, UI-LIBRARY-28, SYS-SERVER (migrations 011, 012), SYS-MANUAL-TESTS §4, §5 |
@@ -27,7 +27,7 @@ La spec externe dit « VolleyLive » et `volleylive.app` : la marque est Volley 
 |---|---|---|
 | S1 | « 🔔 ÊTRE PRÉVENU » dans la Vue Spectateur, invitation (fin de set, 3 min, une fois par match), feuille de connexion avec « Plus tard », demande en attente appliquée après connexion (FR-PRM-01 à -03, FR-APP-09 à -13, FR-GST-02) | **Fait** (build 478, migration 011, SYS-SHARE-44, UI-SPECTATOR-17) ; TEST_SYS vert sur le serveur de test (build 480) |
 | S2 | Connexion par lien e-mail, sans mot de passe (FR-AUT-01/02), dans la Vue Spectateur et les Réglages | **Fait** (build 478, UI-HOME-26) ; e-mail réel : SYS-MANUAL-TESTS §4 |
-| S3 | QR du lien d'abonnement, affiche A4/A3, visuel Instagram, lien d'invitation par un supporter, comptage par canal `src` (§5, FR-KIT, FR-DSH-02) | **Fait** (build 483, maquette B, migration 012, SYS-SHARE-45/-46, UI-LIBRARY-28) ; pgTAP 012 et TEST_SYS après application de 012 |
+| S3 | QR du lien d'abonnement, affiche A4/A3, visuel Instagram, lien d'invitation par un supporter, comptage par canal `src` (§5, FR-KIT, FR-DSH-02) | **Fait** (build 483, maquette B, migration 012, SYS-SHARE-45/-46, UI-LIBRARY-28) ; migration 012 appliquée sur le serveur de test (`supabase/apply-remote.mjs`), pgTAP 012 vert (18), TEST_SYS vert (81 passés, 2026-12-18) |
 | S4 | Écran « Clubs » sans compte, recherche, `listed`, équipes publiques / par lien / membres seulement (§6.6, §7.2) | À faire (lourd : modèle de visibilité) |
 | S5 | Notifications en plus : résultat final, rappel 1 h avant, heures calmes, résumé par e-mail (§8) | À faire |
 | S6 | Suivre un joueur, rôle « proche » validé par le club, accord parental (§7.3, §10) | Après la 1.0 |

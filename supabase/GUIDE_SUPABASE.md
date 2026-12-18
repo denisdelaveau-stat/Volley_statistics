@@ -590,7 +590,10 @@ son canal (QR, affiche, Instagram, invitation, « Être prévenu », lien), le c
 supporter abonné peut inviter un proche avec un lien à lui (un mois, 10 en cours au plus).
 
 1. Appliquer la migration : `npx.cmd supabase db push --remote` (la CLI ne liste que `012_invite_kit.sql`, répondre
-   `Y`).
+   `Y`). Si Windows bloque la CLI (« spawn UNKNOWN » : son programme n'est pas signé), utiliser à la place
+   `node supabase/apply-remote.mjs` (liste ce qui manque) puis `node supabase/apply-remote.mjs --yes`, avec la même
+   variable `SUPABASE_DB_URL` (adresse « Session pooler » du bouton **Connect**). Fait sur le projet de test le
+   2026-12-18.
 2. Relancer les tests de sécurité : `node supabase/tests/run-remote.mjs` (18 vérifications de plus dans
    `012_invite_kit.test.sql`), ou le job CI « TEST_SYS database ».
 3. Rien à régler dans le tableau de bord. L'ancienne appli continue de marcher : `accept_subscription` avec un seul
@@ -784,6 +787,8 @@ localStorage.setItem('volleyLive.syncConfig.v1', JSON.stringify({url:'https://<r
 | la page de mesure affiche une ligne rouge à l'inscription | URL ou clé mal recopiée | recopier la clé `sb_publishable_…` en entier |
 | l'application reste en mode local alors qu'un compte existe | clé non posée sur l'appareil | étape 16 |
 | `permission denied` en appelant une fonction depuis l'application | droit `execute` manquant | vérifier le `grant execute` de la fonction dans la migration |
+| `Error: spawn UNKNOWN` (errno -4094) avec `npx.cmd supabase …` | le programme de la CLI (3.7.0, non signé) est bloqué par le contrôle d'application de Windows | `node supabase/apply-remote.mjs` puis `--yes` pour les migrations (§5.10) ; `node supabase/tests/run-remote.mjs` pour les tests |
+| `getaddrinfo ENOTFOUND ....pooler.supabase.com` | l'exemple `....` a été recopié au lieu du vrai nom du serveur | copier l'adresse entière depuis **Connect** › **Session pooler**, ne remplacer que `[YOUR-PASSWORD]` |
 
 ---
 
