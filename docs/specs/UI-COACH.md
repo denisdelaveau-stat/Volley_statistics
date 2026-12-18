@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH` |
 | Status | Current |
-| Version | 1.20 |
+| Version | 1.21 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-11 |
+| Last review | 2026-12-18 |
 | Source of truth | `coach.js` (`window.VolleyCoach`), `js/coach-core.js` (data loading, rally model, shared cards, empty states), `js/coach-overview.js`, `js/coach-overview-model.js`, `css/coach-overview.css`, `coach.css`, `index.html` (`#coachScreen`) |
 | Related specs | UI-COACH-HOME, UI-COACH-ROTATIONS, UI-COACH-ROSTER, UI-COACH-LIVE, UI-COACH-SET-SUMMARY, UI-LIBRARY (entry), DOM-STATS (indicators), SYS-JSON (data), SYS-ARCH-07 (read only) |
 
@@ -67,6 +67,8 @@ player performance. This spec covers its shell, its data source and the overview
 | `UI-COACH-19` | A missing value is written « NA » on every page, never « – » or « — ». | Product owner, 2026-12-10 |
 | `UI-COACH-20` | The foot of a page only says where the match comes from (« Match live · Capture », « Match rejoué · fichier JSON », « Match chargé », « Aucun match chargé. »): no page reference, no check line and no note to the developer. | Product owner, 2026-12-10 |
 | `UI-COACH-21` | **Shortcuts to the sections** of the long pages (player sheet, « Synthèse »): a row of buttons, 28 px high, one per section present, stays under the title; the section on screen is highlighted; a tap brings the section just below it. The player sheet lists « Indicateurs » then its parts; « Synthèse » lists « Score », « Écart », « Causes », « Constats », « Rotations », « Joueurs », « Pistes ». | Product owner, 2026-12-10 |
+| `UI-COACH-25` | **COMPLET only.** The Coach View needs a match entered in COMPLET (DOM-MATCH-13). For a match in SCORE or JOUEUR, the content shows, instead of the pages, « Vue coach » and « Ce match est saisi en mode X. La Vue coach demande la saisie COMPLET (toute l’équipe) ; le score du match reste dans la bibliothèque et la Vue spectateur. »; the set summary does not open by itself at the end of a set, and the library does not offer « Vue coach » for such a match (UI-LIBRARY-31). | Product owner, 2026-12-18 |
+
 ## 5. States, errors and edge cases
 
 | Situation | Behaviour |
@@ -106,6 +108,7 @@ targets at least 44 px (except the compact selectors of the title line and of th
 | `UI-COACH-17`, `-19`, `-20` | `tests/coach/test_empty_state.py::test_coach_empty_file_replay_and_unload`; `tests/coach/test_set_summary.py::test_card_content_colours_scrubber_set_switch_and_integrity` |
 | `UI-COACH-18` | `tests/coach/test_roster_page.py::test_momentum_band_is_tinted_with_the_trend_and_spans_the_card` |
 | `UI-COACH-21` | `tests/coach/test_section_jumps.py::test_shortcuts_of_the_set_summary_and_of_the_player_sheet` |
+| `UI-COACH-25` | `tests/setup/test_entry_modes.py::test_score_needs_no_player_and_two_buttons_give_the_points`, `::test_a_new_set_asks_serve_or_reception_with_the_alternation_and_the_zone`; `tests/library/test_match_library.py::test_a_score_or_player_match_opens_in_the_spectator_view_only` |
 
 ## 10. History
 
@@ -132,3 +135,4 @@ targets at least 44 px (except the compact selectors of the title line and of th
 | 1.18 | 2026-12-10 | Tab « Alertes » (`-02`); names HOME / AWAY, colour for the level and arrow for the trend, « NA » (`-17` to `-19`); developer texts removed from the pages (`-20`); shortcuts to the sections (`-21`); « Bonnes réceptions » (`-11`, `-13`). |
 | 1.19 | 2026-12-11 | « Vue coach » rebuilt as a one-pager on one iPad screen: score and headline, story of the set, where the points come from, five figures, two cards (`-09`, `-11`, `-13`, `-16`, `-22` to `-24`; `-12` and `-14` retired); section shortcuts 28 px with the current one highlighted (`-21`). |
 | 1.20 | 2026-12-11 | « Vue coach »: the best scorer counts attack, serve and block points only (`-13`). |
+| 1.21 | 2026-12-18 | The Coach View needs a match entered in COMPLET; SCORE and JOUEUR show a message instead (`-25`). |

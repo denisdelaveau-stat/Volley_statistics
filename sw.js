@@ -1,6 +1,6 @@
 /* Volley Live Capture v1.28.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-live-capture-v1.28.0-b495';
+var CACHE = 'volley-live-capture-v1.28.0-b496';
 var ASSETS = [
   './',
   'index.html',
@@ -121,6 +121,8 @@ var ASSETS = [
   'js/shared-player-ui.js',
   'js/shared-score-gap.js',
   'js/index-match-rules.js',
+  'js/entry-mode.js',
+  'js/index-set-start.js',
   'js/index-rotation.js',
   'js/index-substitution-rules.js',
   'js/index-capture-engine.js',

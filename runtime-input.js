@@ -7,6 +7,12 @@
     panel = document.getElementById('capturePanel');
   if (!M || !VC.commit || !panel) return;
   var t = window.VolleyI18n.t;
+  // Entry mode of the match (js/entry-mode.js, TO_DO/MATCH-ENTRY-MODES.md): FULL keeps everything below as it was;
+  // PLAYER offers the followed player (selected by default), T (another player of our team) and A; SCORE replaces the
+  // input with two buttons.
+  var EM = window.VolleyEntryMode,
+    ENTRY = EM ? EM.of(M) : 'FULL',
+    FOCUS_N = EM ? EM.focusPlayer(M) : null;
   var SETTINGS_KEY = window.VolleyDomain.STORAGE.runtimeInputPreferences,
     EVENTS_KEY = window.VolleyDomain.STORAGE.captureEvents;
   // SPEECH (voice, js/voice-capture.js) is the last tab (UI-CAPTURE-VOICE). BOARD (id SPEED) was removed: a stored
@@ -60,7 +66,9 @@
   var subState = { out: null, error: '', unable: false };
   var prefs = readPrefs();
   state.mode = prefs.runtimeMode;
+  toFocusPlayer();
   document.documentElement.classList.add('runtime-capture-active');
+  document.documentElement.setAttribute('data-entry-mode', ENTRY);
   document.documentElement.setAttribute('data-runtime-mode', state.mode);
 
   var esc = window.VolleyDom.esc;
@@ -226,17 +234,35 @@
   function resultAttributes(c) {
     return ' data-runtime-result="' + c.result + '"' + (c.quality ? ' data-runtime-quality="' + c.quality + '"' : '');
   }
+  // PLAYER: after each recording (and at the start) the followed player is selected again: only the action and the status
+  // are left to enter.
+  function toFocusPlayer() {
+    if (!FOCUS_N) return;
+    state.author = FOCUS_N;
+    state.action = null;
+    state.stage = 'action';
+  }
   function authorText() {
     if (state.author === 'A') return t('runtime.opponentAuthor');
-    var p = player(state.author);
-    return p
-      ? '#' + p.number + ' · ' + (ROLE_LABEL[role(p)] || String(role(p) || '').toUpperCase())
-      : '#' + state.author;
+    if (state.author === 'T') return t('runtime.team');
+    var p = player(state.author),
+      text = p
+        ? '#' + p.number + ' · ' + (ROLE_LABEL[role(p)] || String(role(p) || '').toUpperCase())
+        : '#' + state.author;
+    // PLAYER: the followed player's rotation zone, followed rally by rally; unknown when not given at the set start.
+    if (FOCUS_N && String(state.author) === FOCUS_N) {
+      var zone = window.VolleyRotation
+        ? EM.focusZone(M, window.VolleyRotation.replay(M, currentSetEvents()).rot)
+        : null;
+      text += ' · ' + (zone ? zone.toUpperCase() : t('runtime.focusZoneUnknown'));
+    }
+    return text;
   }
   function scoreNow() {
     return window.VolleySets ? window.VolleySets.score(events(), M.currentSet || 1) : { a: 0, b: 0 };
   }
   function courtPlayers() {
+    if (FOCUS_N) return EM.authors(M);
     var out = [],
       setEvents = currentSetEvents();
     if (window.VolleyRotation && M.startingRotation) {
@@ -260,7 +286,24 @@
     }
     return out.slice(0, 6);
   }
+  function teamButton() {
+    var selected = state.author === 'T';
+    return (
+      '<button type="button" class="runtime-player runtime-team-tile' +
+      (selected ? ' selected' : '') +
+      '" data-runtime-author="T" aria-pressed="' +
+      (selected ? 'true' : 'false') +
+      '" aria-label="' +
+      esc(t('runtime.team')) +
+      '"><span class="number">T</span><span class="role">' +
+      esc(t('runtime.team')) +
+      '</span><span class="name">' +
+      esc(t('runtime.teamDetail')) +
+      '</span></button>'
+    );
+  }
   function playerButton(number, court) {
+    if (number === 'T') return teamButton();
     var p = player(number) || { number: number, name: '', position: '' },
       r = role(p),
       selected = String(state.author) === String(number);
@@ -358,7 +401,7 @@
   function plainPlayers() {
     var players = courtPlayers(),
       tiles;
-    if (prefs.runtimeFocusLayout === 'fixed') {
+    if (prefs.runtimeFocusLayout === 'fixed' && !FOCUS_N) {
       // A on top in the middle, then the two rows of fixed slots; the controller cursor starts on the middle blocker.
       tiles =
         opponentButton().replace('<button ', '<button style="grid-row:1;grid-column:2" ') +
@@ -577,6 +620,16 @@
       '<div class="runtime-flow-player-grid">' +
       players
         .map(function (number) {
+          if (number === 'T')
+            return (
+              '<button type="button" class="runtime-flow-player runtime-flow-team' +
+              (state.author === 'T' ? ' selected' : '') +
+              '" data-runtime-author="T" aria-pressed="' +
+              (state.author === 'T' ? 'true' : 'false') +
+              '" aria-label="' +
+              esc(t('runtime.team')) +
+              '"><b>T</b></button>'
+            );
           var p = player(number) || { number: number, position: '' };
           var selected = String(state.author) === String(number);
           var playerRole = role(p);
@@ -670,7 +723,15 @@
     if (!e) return t('runtime.noEvent');
     if (e.type === 'SUBSTITUTION') return t('runtime.lastSubstitution', { in: e.playerIn, out: e.playerOut });
     var who =
-        e.authorSide === 'AWAY' || e.player === 'A' ? 'A' : '#' + (e.playerNumber != null ? e.playerNumber : e.player),
+        e.authorSide === 'AWAY' || e.player === 'A'
+          ? ENTRY === 'SCORE'
+            ? (M.opponent && M.opponent.name) || 'A'
+            : 'A'
+          : e.player === 'T'
+            ? ENTRY === 'SCORE'
+              ? (M.team && M.team.name) || t('runtime.team')
+              : t('runtime.team')
+            : '#' + (e.playerNumber != null ? e.playerNumber : e.player),
       a = (actionMeta(e.action) || {}).label || e.actionCode || String(e.action || '').toUpperCase(),
       graded = Grading.find(e.action, e.result, e.quality),
       s = graded
@@ -682,9 +743,13 @@
             : '−';
     return t('runtime.lastEvent', { who: who, action: a, result: s });
   }
+  // FLOW: an author other than the one selected by default counts as a selection in progress.
+  function flowSelection() {
+    return !!state.author && state.author !== FOCUS_N;
+  }
   function undoDisabled() {
     // In FLOW, Undo first clears an in-progress selection (undo()), so it stays available.
-    if (state.mode === 'FLOW' && (state.author || state.action)) return false;
+    if (state.mode === 'FLOW' && (flowSelection() || state.action)) return false;
     return !events().length;
   }
   function modes() {
@@ -735,7 +800,54 @@
       '</button></div>'
     );
   }
+  // SCORE (mock-up 2): two large buttons; one tap is one point for that team (author T or A, no action).
+  function scoreLayout() {
+    var serving = window.VolleyRotation ? window.VolleyRotation.replay(M, currentSetEvents()).serving : null;
+    function button(side, name) {
+      return (
+        '<button type="button" class="runtime-score-team runtime-score-' +
+        (side === 'T' ? 'us' : 'them') +
+        '" data-runtime-score="' +
+        side +
+        '"><span class="runtime-score-plus">' +
+        esc(t('runtime.scorePoint')) +
+        '</span><b>' +
+        esc(name) +
+        '</b>' +
+        (serving === (side === 'T' ? 'A' : 'B') ? '<small>' + esc(t('runtime.scoreServes')) + '</small>' : '') +
+        '</button>'
+      );
+    }
+    return (
+      '<section class="runtime-stage runtime-score-stage">' +
+      button('T', (M.team && M.team.name) || t('runtime.team')) +
+      button('A', (M.opponent && M.opponent.name) || t('runtime.opponent')) +
+      '</section>'
+    );
+  }
+  function scorePoint(side) {
+    if (captureLocked() || state.pending || Date.now() < state.lockedUntil) return;
+    state.author = side;
+    state.action = null;
+    commit('point', 'touch');
+  }
   function rootHtml() {
+    if (ENTRY === 'SCORE')
+      return (
+        '<div class="runtime-shell" data-runtime-layout="SCORE">' +
+        scoreLayout() +
+        '<p class="runtime-error" role="alert">' +
+        esc(state.error) +
+        '</p><div class="runtime-footer"><div class="runtime-last"><b>' +
+        esc(lastEvent()) +
+        '</b></div><button type="button" class="runtime-undo" data-runtime-undo' +
+        (undoDisabled() ? ' disabled' : '') +
+        '>↶ ' +
+        esc(t('runtime.undo')) +
+        '</button></div><div class="runtime-feedback" id="runtimeFeedback" role="status" aria-live="polite">' +
+        esc(state.feedback) +
+        '</div></div>'
+      );
     var body =
       state.mode === 'FOCUS'
         ? focusLayout()
@@ -955,7 +1067,11 @@
     e.authorSide = state.author === 'A' ? 'AWAY' : 'HOME';
     e.playerId = p ? 'player_' + p.number : null;
     e.playerNumber = p ? Number(p.number) : null;
-    e.playerRole = p ? window.VolleyDomain.ROLE_CODES[role(p)] || String(role(p) || '').toUpperCase() : 'OPPONENT';
+    e.playerRole = p
+      ? window.VolleyDomain.ROLE_CODES[role(p)] || String(role(p) || '').toUpperCase()
+      : state.author === 'T'
+        ? 'TEAM'
+        : 'OPPONENT';
     e.actionCode = a ? a.code : state.action == null ? null : String(e.action || '').toUpperCase();
     e.status = r ? r.code : String(e.result || '').toUpperCase();
     e.inputSource = inputSource || 'touch';
@@ -983,7 +1099,9 @@
     }
     // POKER and voice: the opponent may score or concede without an action (UI-CAPTURE, UI-CAPTURE-VOICE).
     var quickModes = state.mode === 'FLOW' || inputSource === 'voice',
-      opponentQuickResult = quickModes && state.author === 'A' && (result === 'point' || result === 'error');
+      opponentQuickResult =
+        (quickModes && state.author === 'A' && (result === 'point' || result === 'error')) ||
+        (ENTRY === 'SCORE' && result === 'point');
     if (!state.action && !opponentQuickResult) {
       state.error = t('runtime.errorNoAction');
       render();
@@ -1032,17 +1150,19 @@
     state.lockedUntil = Date.now() + (state.mode === 'FLOW' || inputSource === 'voice' ? 300 : 500);
     state.pending = false;
     clear(true);
+    toFocusPlayer();
     render();
     setTimeout(render, 520);
     document.dispatchEvent(new CustomEvent('volleylive:runtime-event', { detail: { event: committed } }));
   }
   function undo() {
     if (state.pending) return;
-    if (state.mode === 'FLOW' && (state.author || state.action)) {
+    if (state.mode === 'FLOW' && (flowSelection() || state.action)) {
       state.author = null;
       state.action = null;
       state.stage = 'player';
       state.error = '';
+      toFocusPlayer();
       render();
       return;
     }
@@ -1055,6 +1175,7 @@
     var ok = VC.deleteLastAction();
     if (ok) {
       clear(true);
+      toFocusPlayer();
       state.feedback = t('runtime.undone');
       state.lockedUntil = Date.now() + 460;
       render();
@@ -1423,6 +1544,10 @@
     }
     if (target.dataset.runtimeMode) {
       setMode(target.dataset.runtimeMode, true);
+      return;
+    }
+    if (target.dataset.runtimeScore) {
+      scorePoint(target.dataset.runtimeScore);
       return;
     }
     if (target.dataset.runtimeAuthor) {

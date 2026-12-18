@@ -72,7 +72,7 @@ See `SYS-DESIGN-03`, `-04`, `-06`, `-08`. Texts never live in images (except the
 | `SYS-DESIGN-01`, `-02` | `tests/shared/test_visual_theme.py::test_saturated_role_palette_and_coach_setup_background`, `::test_theme_css_preserves_orange_courts_and_coloured_actions`; `tests/capture/test_player_court_palette.py` |
 | `SYS-DESIGN-03` | `tests/capture/test_player_court_palette.py::test_five_role_colors_are_saturated_and_wcag_aa` |
 | `SYS-DESIGN-04` | `tests/home/test_home.py::test_home_workspaces_library_and_landscape_are_responsive_with_touch_targets` |
-| `SYS-DESIGN-05` | `tests/home/test_navigation_visual.py::test_home_visual_geometry_at_phone_tablet_and_landscape`; `tests/capture/test_history_delete.py::test_history_delete_fits_390_by_844_without_horizontal_overflow`; `tests/library/test_match_library.py::test_rows_stay_single_line_at_narrow_phone_width`; `tests/coach/test_live_court.py::test_live_court_requests_rotation_in_portrait` |
+| `SYS-DESIGN-05` | `tests/home/test_navigation_visual.py::test_home_visual_geometry_at_phone_tablet_and_landscape`; `tests/capture/test_history_delete.py::test_history_delete_fits_390_by_844_without_horizontal_overflow`; `tests/library/test_match_library.py::test_rows_keep_the_match_and_its_details_readable_at_narrow_phone_width`; `tests/coach/test_live_court.py::test_live_court_requests_rotation_in_portrait` |
 | `SYS-DESIGN-06` | `tests/spectator/test_score_fault_evolution.py::test_empty_one_rally_accessibility_keyboard_touch_and_reduced_motion` |
 | `SYS-DESIGN-07` | `tests/shared/test_icon.py::test_icons_are_full_square_opaque_and_borderless` |
 | `SYS-DESIGN-08` | Manual review of each screen (status text next to colours, for example Live Court alerts and the Spectator legend) |

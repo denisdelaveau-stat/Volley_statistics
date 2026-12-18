@@ -70,7 +70,8 @@ def test_server_matches_appear_in_the_one_list_with_a_cloud_mark(browser):
     assert rows(page).count() == 2
     assert page.locator('[data-library-row][data-source="server"]').count() == 2
     text = page.locator("#matchLibraryList").inner_text()
-    assert "☁" in text and "Nice" in text and "Cannes" in text
+    assert "Nice" in text and "Cannes" in text
+    assert page.locator(".library-row .library-cloud").count() == 2 and "serveur" in text
     assert page.locator("#libraryServerRefresh").is_visible()
     assert page.locator('[data-library-filter="live"]').inner_text().strip().endswith("1")
     assert errors == []

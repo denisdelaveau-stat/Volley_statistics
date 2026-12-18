@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Statut | Note de travail (pas une spec) : ce qui est retenu de la spec externe, où c'est déjà construit, ce qui reste |
-| Version | 0.1 |
+| Version | 0.3 |
 | Date | 2026-12-18 |
 | Source | Spec externe « Volley Horizon — Match Creation & Entry Modes », v1.2 (proposition ; « automatic scoring » validé, option B) |
 | Specs liées | UI-WIZARD (Nouveau match), UI-CAPTURE (saisie, Annuler, historique), UI-SETLINEUP (début de set), DOM-MATCH (points, sets, format, premier service), DOM-ROTATION, DOM-STATS, SYS-DATA (événements), SYS-SHARE (synchronisation), UI-COACH, UI-SPECTATOR, UI-REPORTS |
@@ -24,7 +24,12 @@ entreront dans UI-WIZARD, UI-CAPTURE, DOM-MATCH et DOM-ROTATION au fil des tranc
 | Points automatiques (§4, option B) | Validé : l'action qui donne le point marque le point | **Déjà notre règle** : une action est un seul événement qui porte son point (DOM-MATCH-01 à -03). Pas d'événement « point » séparé ni de lien `linked_point_event_id` |
 | Quels résultats donnent un point (§9, à trancher dans la spec) | Carte `awards_point` / `scoring_team` à établir ; « ✓ ne veut pas toujours dire point » | **Notre taxonomie existante** : « ✓ POSITIF » = point pour notre équipe, « × ERREUR » = point pour l'adversaire, « ○ NEUTRE » et les notes du service et de la réception (BON, MOYEN, BONNE, MAUVAISE) = pas de point ; ACE = point, POINT PERDU = point adverse (UI-CAPTURE-06, -23). Aucun code ambigu |
 | Changer de mode en cours de match (§6) | Proposé, non validé | **Pas dans la première version** |
-| Calendrier | — | **Après la console admin C2** : maquettes d'abord, puis tranches E1 à E4 |
+| Calendrier | — | **Tout de suite** (2026-12-18, avant C2 ; C2 : maquette A retenue, mise de côté) |
+| Choix du mode (maquette B) | — | **Un écran « Que vas-tu saisir ? » avant l'étape 1** : les trois modes en grand, le format dessous ; l'étape 1 actuelle ne change pas (rappel du mode en haut) |
+| Écran JOUEUR | Écran dédié action + résultat, deux boutons d'équipe | **Les quatre modes de saisie existants, au choix** (FOCUS · POKER · GAMEPAD · SPEECH), **FOCUS et POKER strictement inchangés** : seules les cases joueurs changent : la joueuse suivie (choisie par défaut, la sélection y revient après chaque saisie), « T Équipe » (une autre joueuse de notre équipe) et « A Adversaire » ; les autres cases restent vides à leur place. On ne saisit que l'action et le statut. Un point d'une autre joueuse : « Changer de joueur » → T ou A → action → statut. Pas de boutons « +1 » en JOUEUR. GAMEPAD et SPEECH suivent la même règle (SPEECH : plus de numéro à dire) |
+| Vue coach (§10, E4) | Les statistiques partielles marquées « non observé » | **La Vue coach demande la saisie COMPLET** (2026-12-18) : un match SCORE ou JOUEUR affiche un message à la place, et la fin de set n'ouvre plus la synthèse ; le score reste dans la bibliothèque et la Vue spectateur |
+| Écran SCORE | — | Deux grands boutons « +1 » (notre équipe, adversaire), « Annuler » actuel ; feuille de début de set avec service ou réception pré-coché |
+| Bibliothèque | — | **Maquette C** (2026-12-18) : ligne à deux niveaux, le match puis, centrés dessous, « EN DIRECT · Set N · x–y » ou la date, le mode écrit dans un cadre de sa couleur et « serveur » avec un nuage ; score en rouge pour un match en cours (plus de rond) ; ⓘ donne le type de saisie et où le match est enregistré. Un match SCORE ou JOUEUR s'ouvre en Vue spectateur seulement (Vue coach et Rapports désactivés) |
 
 ## 2. Correspondance avec l'existant
 
@@ -48,9 +53,9 @@ entreront dans UI-WIZARD, UI-CAPTURE, DOM-MATCH et DOM-ROTATION au fil des tranc
 
 | Tranche | Contenu | État |
 |---|---|---|
-| E1 | Assistant : étape 1 avec le format (2 ou 3 sets gagnants) et le mode SCORE · JOUEUR · COMPLET ; COMPLET garde les étapes 2 et 3 actuelles ; `match.entryMode` (absent = COMPLET pour les anciens matchs) | À faire, maquettes d'abord |
-| E2 | SCORE : choix de l'équipe, service ou réception, écran à deux grands boutons (notre équipe → événement auteur `T`, adversaire → `A`, sans action), score, set, sets gagnés, « Annuler » actuel ; feuille de début de set réduite au service ou réception pré-coché | À faire (critères 2, 10, 12, 14) |
-| E3 | JOUEUR : choix de la joueuse suivie (nom et numéro fixés en haut), position de départ P1 à P6 facultative (« inconnue » sinon), service ou réception ; saisie action + résultat sans numéro, deux boutons d'équipe pour les autres points ; position suivie mise à jour au side-out, corrigeable ; à chaque set, nouvelle position facultative et service ou réception pré-coché ; changement de joueuse suivie | À faire (critères 3 à 7, 9, 11) |
+| E1 | Assistant : écran « Que vas-tu saisir ? » avec le mode SCORE · JOUEUR · COMPLET et le format (2 ou 3 sets gagnants) ; COMPLET garde les étapes 2 et 3 actuelles ; `match.entryMode` (absent = COMPLET pour les anciens matchs) | Fait (UI-WIZARD-10, DOM-MATCH-13) |
+| E2 | SCORE : choix de l'équipe, service ou réception, écran à deux grands boutons (notre équipe → événement auteur `T`, adversaire → `A`, sans action), score, set, sets gagnés, « Annuler » actuel ; feuille de début de set réduite au service ou réception pré-coché | Fait (UI-WIZARD-11, UI-CAPTURE-26, -28) |
+| E3 | JOUEUR : choix de la joueuse suivie, position de départ P1 à P6 facultative (« inconnue » sinon), service ou réception ; saisie dans les quatre modes existants avec les cases 7 / T / A (joueuse choisie par défaut) ; position suivie mise à jour au side-out, corrigeable ; à chaque set, nouvelle position facultative et service ou réception pré-coché | Fait (UI-WIZARD-12, UI-CAPTURE-27, -28) ; changement de joueuse suivie en cours de match : plus tard |
 | E4 | Couverture : intervalles d'observation (joueuse, set, début, fin) dans le match ; Vue coach, rapports et Vue spectateur montrent « non observé » au lieu de zéro et ne calculent pas de moyennes d'équipe sur un match SCORE ou JOUEUR | À faire (critère 13) |
 | Plus tard | Changer de mode en cours de match ; remplacements et libéro dans la position suivie ; commande à distance de la caméra, envoi de la vidéo, synchronisation d'horloge | Non retenu pour la première version (spec §9) |
 
@@ -78,4 +83,6 @@ entreront dans UI-WIZARD, UI-CAPTURE, DOM-MATCH et DOM-ROTATION au fil des tranc
 
 | Version | Date | Changement |
 |---|---|---|
+| 0.3 | 2026-12-18 | E1 à E3 construits et entrés dans les specs (UI-WIZARD 1.2, UI-CAPTURE 1.16, DOM-MATCH 1.1, UI-COACH 1.21, UI-LIBRARY 1.24, UI-HOME 1.20) ; Vue coach réservée à COMPLET ; bibliothèque en maquette C. |
+| 0.2 | 2026-12-18 | Maquettes : B pour le choix du mode ; JOUEUR dans les quatre modes de saisie, FOCUS et POKER inchangés (cases joueuse suivie / T / A, joueuse choisie par défaut) ; SCORE à deux boutons ; construction tout de suite. |
 | 0.1 | 2026-12-18 | Première version : spec externe v1.2 alignée sur notre modèle ; décisions (noms, format, service par set, calendrier) ; tranches E1 à E4. |

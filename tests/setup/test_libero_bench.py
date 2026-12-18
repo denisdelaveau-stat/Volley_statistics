@@ -27,6 +27,7 @@ def test_initial_rotation_libero_bench_is_compact_centred_and_label_removed(brow
     page.reload()
     page.click("#homeSetupCapture"); page.click("#setupMatchCapture")
     page.click("#homeNew")
+    page.click("#suNext")  # « Que vas-tu saisir ? » : COMPLET by default
     page.select_option("#suTeamSelect", "Antibes U18")
     page.fill("#suOpp", "Nice")
     page.click("#suNext")

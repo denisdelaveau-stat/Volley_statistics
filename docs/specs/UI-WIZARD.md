@@ -4,16 +4,17 @@
 |---|---|
 | Spec ID | `UI-WIZARD` |
 | Status | Current |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-11 |
+| Last review | 2026-12-18 |
 | Source of truth | `js/index-navigation-new-match.js` (NEW MATCH part), `index.html` (`#setupScreen`), `css/index-theme.css` |
 | Related specs | UI-HUB (entry), UI-TEAMS (teams), DOM-LINEUP (set 1 line-up), DOM-MATCH (format, first serve), UI-CAPTURE (next screen), SYS-DATA |
 
 ## 1. Purpose
 
-The three-step wizard that creates a match: which team plays whom, which players are present, and the starting line-up
-of set 1. It ends on the capture screen.
+The wizard that creates a match: what will be entered (SCORE, JOUEUR or COMPLET) and the match format, which team
+plays whom, then, for COMPLET, which players are present and the starting line-up of set 1. It ends on the capture
+screen.
 
 ## 2. Scope
 
@@ -28,15 +29,18 @@ See DOM-LINEUP (roles, setter zone).
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-WIZARD-01` | The wizard « Nouveau match » has three steps shown as « 1 MATCH », « 2 ÉQUIPE », « 3 ROTATION »; « ← RETOUR » goes back one step without losing what was entered. | Product |
+| `UI-WIZARD-01` | After the entry screen (`-10`), the wizard « Nouveau match » has three steps for COMPLET shown as « 1 MATCH », « 2 ÉQUIPE », « 3 ROTATION »; « ← RETOUR » goes back one step without losing what was entered. | Product |
 | `UI-WIZARD-02` | Step 1: the scorer chooses a team of the team library (« Sélectionne ton équipe »), types the opponent's name and may change the match name (a name is proposed from both teams); without a team or an opponent, « Sélectionne une équipe. » or « Entre le nom de l’adversaire. ». | Product |
 | `UI-WIZARD-03` | Without any team in the library, step 1 says « Aucune équipe configurée. Crée d’abord une équipe. » and offers « OUVRIR LA GESTION DES ÉQUIPES ». | UI-TEAMS |
 | `UI-WIZARD-04` | Step 2 (« JOUEURS PRÉSENTS ») lists the roster, sortable by number, position or name; the scorer marks each player present or absent. At least 7 present players are required, including 1 setter, 2 outside hitters, 2 middle blockers, 1 opposite and 1 libero; otherwise « Sélectionne au moins 7 joueurs présents. » or « Postes manquants : … ». | FIVB 4.1, product |
 | `UI-WIZARD-05` | Step 3 (« Rotation initiale »): the scorer picks the setter's starting zone (P1…P6) and a present player for each role (setter, OH 1, MB 1, opposite, OH 2, MB 2) and for the libero; the court shows the resulting rotation (DOM-LINEUP-05); a player can hold one role only. | DOM-LINEUP |
 | `UI-WIZARD-06` | Step 3 also asks « Premier rôle du match »: RÉCEPTION or SERVICE; « DÉMARRER LE MATCH » appears once it is chosen and stays disabled while a role is missing (« Sélectionne : … »). | DOM-MATCH-11 |
-| `UI-WIZARD-07` | « DÉMARRER LE MATCH » creates the active match (identifier, name, date, team and roster with presence, opponent, set 1 line-up and rotation, first phase, match format from Settings, set 1, no substitution), empties the events and opens the capture screen. | SYS-DATA 6.2 |
+| `UI-WIZARD-07` | « DÉMARRER LE MATCH » creates the active match (identifier, name, date, team and roster with presence, opponent, set 1 line-up and rotation, first phase, match format chosen on the entry screen (`-10`), `entryMode: 'FULL'`, set 1, no substitution), empties the events and opens the capture screen. | SYS-DATA 6.2 |
 | `UI-WIZARD-08` | The libero is chosen on a separate bench seat below the court, grey when empty, never inside the six court positions. | DOM-LINEUP-06 |
 | `UI-WIZARD-09` | **Where to save** (SYS-SHARE-31, -33). The first screen shows, under the opponent and the name, the card « Où enregistrer ce match ? » with « SYNCHRONISÉ » (« sur le serveur, visible sur tes appareils ») and « LOCAL » (« reste sur cet appareil »); it is not shown where the synchronization is not configured (UI-HOME-19). Signed out, « SYNCHRONISÉ » is disabled and a hint sends to Settings; signed in, it is the default and « LOCAL » can still be chosen; the opponent and the name already typed are kept. The choice is final for the match and is stored in `match.capture`: `{ mode: 'local' }`, or `{ mode: 'synchronized', serverMatchId, clubId, clientId }` where `clubId` is the personal environment of the account and `clientId` the identifier of the device (`volleyLive.deviceId.v1`). A local match never calls the server; a synchronized one is created on the server at its first send (`SYS-SYNC` §S6.2). If the personal environment has never been read, the creation says to sign in once with a network. | SYS-SHARE-31 |
+| `UI-WIZARD-10` | **What will be entered** (TO_DO/MATCH-ENTRY-MODES.md, mock-up B). « Nouveau match » opens on « Que vas-tu saisir ? » (« Choisis selon le temps que tu as pendant le match. »): three large cards « SCORE » (« Le score seulement : deux boutons, un par équipe »), « JOUEUR » (« Une joueuse suivie : action + statut, le score avance seul ») and « COMPLET » (« Toute l’équipe : présents, rotation, saisie complète »), COMPLET selected; under them « Format du match »: « 2 sets gagnants » (« au meilleur des 3 ») or « 3 sets gagnants » (« au meilleur des 5 »), prefilled with the format of Settings (UI-HOME-09). « SUIVANT » opens step 1, whose subtitle recalls « Mode X · N sets gagnants »; « ← RETOUR » on step 1 comes back to this screen. The choice is stored as `match.entryMode` (`SCORE`, `PLAYER`, `FULL`) and `match.format.setsToWin`. | Product owner, 2026-12-18 |
+| `UI-WIZARD-11` | **SCORE**: after step 1, one screen « Début du match » asks « <notre équipe> commence en » SERVICE or RÉCEPTION (nothing chosen; « DÉMARRER LE MATCH » stays disabled until one is); it creates the match with the whole roster present, no line-up and no rotation, `detailLevel: 'basic'`, and opens the capture screen (UI-CAPTURE-26). Steps 2 and 3 are skipped. | Product owner, 2026-12-18 |
+| `UI-WIZARD-12` | **JOUEUR**: after step 1, one screen « Joueuse suivie » asks « Qui suis-tu ? » (the roster, one player to choose; « DÉMARRER LE MATCH » stays disabled until one is chosen), « Position au début du set (facultatif) » as six zones P4 P3 P2 / P5 P6 P1 (a second tap clears it; « Sans position, elle reste « inconnue » : rien n’est deviné. ») and SERVICE or RÉCEPTION as in `-11`. The match stores `focus: { player }`, `detailLevel: 'focus'` and, when a zone is chosen, a rotation holding that player only (`startingRotation`); steps 2 and 3 are skipped (UI-CAPTURE-27). | Product owner, 2026-12-18 |
 
 ## 5. States, errors and edge cases
 
@@ -54,7 +58,7 @@ Reads the team library and the settings; writes `volleyCapture.match.v1`, `volle
 ## 7. Interface
 
 `#setupScreen`: steps `#suS0`…`#suS2`, title `#suTitle`, body `#suBody`, message `#suMsg`, buttons `#suBack`,
-`#suNext`; step 1 `#suTeamSelect`, `#suOpp`, `#suName`, `#suOpenTeams`; step 3 `[data-setter-zone]`, `[data-rotation-role]`,
+`#suNext`; entry screen `[data-entry-mode]`, `[data-sets-to-win]`; SCORE and JOUEUR `[data-first]`, `[data-focus-player]`, `[data-focus-zone]`; step 1 `#suTeamSelect`, `#suOpp`, `#suName`, `#suOpenTeams`; step 3 `[data-setter-zone]`, `[data-rotation-role]`,
 `[data-first]`.
 
 ## 8. Accessibility and language
@@ -71,6 +75,9 @@ Setter zone tabs use `role="tab"` and `aria-selected`; messages are shown in `#s
 | `UI-WIZARD-05` | `tests/setup/test_rotation_setup.py::test_settings_and_new_match_sequence`; `tests/unit/set-lineup.test.js` « rotationFromRoles follows the New Match wizard… » |
 | `UI-WIZARD-08` | `tests/setup/test_rotation_setup.py::test_initial_rotation_has_default_grey_libero_circle_on_centred_bench`; `tests/setup/test_libero_bench.py::test_initial_rotation_libero_bench_is_compact_centred_and_label_removed` |
 | `UI-WIZARD-09` | `tests/setup/test_capture_mode.py::test_without_configuration_the_choice_is_not_shown_and_the_match_is_local`, `::test_signed_out_the_synchronized_button_is_disabled_and_the_match_is_local`, `::test_signed_in_the_match_is_synchronized_by_default_with_its_server_identity`, `::test_signed_in_the_user_can_still_choose_local`; `tests/setup/test_sync_capture.py::test_a_local_match_never_calls_the_server`, `::test_a_synchronized_match_is_created_on_the_server_then_its_events_follow` |
+| `UI-WIZARD-10` | `tests/setup/test_entry_modes.py::test_the_wizard_opens_on_the_entry_choice_with_full_and_the_settings_format` |
+| `UI-WIZARD-11` | `tests/setup/test_entry_modes.py::test_score_needs_no_player_and_two_buttons_give_the_points` |
+| `UI-WIZARD-12` | `tests/setup/test_entry_modes.py::test_player_selects_the_followed_player_by_default_and_follows_its_zone`, `::test_player_without_a_zone_keeps_it_unknown_and_poker_offers_7_t_a` |
 
 ## 10. History
 
@@ -78,3 +85,4 @@ Setter zone tabs use `role="tab"` and `aria-selected`; messages are shown in `#s
 |---|---|---|
 | 1.0 | 2026-11-28 | First version; replaces the setup sections of `docs/FUNCTIONAL_SPEC.md` and `docs/IMPLEMENTATION_SPEC.md` (v1.6.x). |
 | 1.1 | 2026-12-11 | The first screen offers « Où enregistrer ce match ? », local or synchronized (`-09`). |
+| 1.2 | 2026-12-18 | Entry screen « Que vas-tu saisir ? » with the match format (`-10`); SCORE (`-11`) and JOUEUR (`-12`) skip the present players and the rotation; `-01`, `-07` for COMPLET. |

@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-CAPTURE` |
 | Status | Current |
-| Version | 1.15 |
+| Version | 1.16 |
 | Applies to | Volley Horizon v1.28.0+ |
-| Last review | 2026-12-11 |
+| Last review | 2026-12-18 |
 | Source of truth | `runtime-input.js`, `runtime-input.css`, `js/voice-capture.js` (SPEECH), `js/index-capture-tools.js`, `js/index-capture-engine.js`, `index.html` (`#capturePanel`), `css/index-*.css` |
 | Related specs | UI-CAPTURE-VOICE (SPEECH), DOM-MATCH, DOM-ROTATION, DOM-LIBERO, UI-SUBS, UI-SETLINEUP, UI-HUB (entry), SYS-DATA (events), SYS-I18N |
 
@@ -24,7 +24,8 @@ result. It shows the score and the sets, lets the scorer correct the last action
 
 ## 3. Definitions
 
-- Author: one of the six players on court, or « A » for the opponent.
+- Author: one of the six players on court, « T » for our team without a player (SCORE and JOUEUR, `-26`, `-27`), or
+  « A » for the opponent.
 - Step: author, action and result; the event is recorded when the result is chosen. FLOW allows author and action to be
   selected in either order on the same screen.
 
@@ -82,7 +83,7 @@ player wheel, a row of three status buttons and the action wheel.
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-CAPTURE-15` | When a set is won, a box shows « SET N TERMINÉ », the winner and the score, the sets, and « DÉMARRER LE SET N+1 → »; the input is locked (DOM-MATCH-09). The Coach View end-of-set card opens over it at once (UI-COACH-SET-SUMMARY-01). | Product |
-| `UI-CAPTURE-16` | « DÉMARRER LE SET N+1 » opens the set line-up sheet (UI-SETLINEUP); the new set starts only once the line-up is confirmed. | FIVB 7.3.2 |
+| `UI-CAPTURE-16` | In a COMPLET match, « DÉMARRER LE SET N+1 » opens the set line-up sheet (UI-SETLINEUP); in SCORE and JOUEUR it opens the set start sheet (`-28`); the new set starts only once the line-up is confirmed. | FIVB 7.3.2 |
 | `UI-CAPTURE-17` | When the match is won, the box shows the winner, the sets and the set scores, the button reads « MATCH TERMINÉ » and stays disabled; the match status becomes `completed`. | DOM-MATCH-08 |
 | `UI-CAPTURE-18` | « ⇄ Remplacement » opens the substitution and libero sheet (UI-SUBS). | Product |
 | `UI-CAPTURE-19` | FLOW1 uses separate blue action (`rgba(13, 54, 93, 0.72)`), violet status (`rgba(155, 114, 243, 0.56)`) and emerald player (`rgba(32, 199, 102, 0.32)`) section backgrounds. Player cards use the shared role palette. SET and DEFENCE are centered together as a pair beneath the action grid. | `docs/img/capture/flow1_portrait_reference.jpg`; `css/index-theme.css`; `runtime-input.css` |
@@ -92,6 +93,14 @@ player wheel, a row of three status buttons and the action wheel.
 | `UI-CAPTURE-23` | **Grades**: after SERVICE, four choices « ACE » (point), « BON » (neutral, quality `positive`, hint « réception adverse mauvaise »), « MOYEN » (neutral, quality `poor`, hint « réception adverse bonne ») and « ERREUR » (error); after RÉCEPTION, three choices « BONNE » (neutral, quality `positive`), « MAUVAISE » (neutral, quality `poor`) and « POINT PERDU » (error). The same choices in FOCUS (serve on 2 × 2), POKER, GAMEPAD, SPEECH and the physical controller; the event keeps `quality`, and the last action, the history and the check card say the grade. The other actions record no quality. The list is defined once (`VolleyDomain.grading`). | Product owner, 2026-12-11 |
 | `UI-CAPTURE-24` | **Synchronization state** (synchronized match only, SYS-SHARE-16). A coloured dot sits on the ball ◉ of the header: green when everything is sent, orange when events are waiting or being retried, red when offline, in conflict or when an event was refused. Under the header, a thin banner appears only when the coach may need to react: « HORS LIGNE · N EN ATTENTE », « NOUVEL ESSAI · N », « CONFLIT : UN AUTRE APPAREIL SAISIT CE MATCH » or « À VÉRIFIER : UN ÉVÉNEMENT A ÉTÉ REFUSÉ » (the explanation on its right is hidden below 520 px). A tap on the dot or on the banner opens a bubble with the number of events waiting, the state and the account; another tap closes it. The bubble never blocks taps. A local match shows neither dot nor banner. Capture is never slowed or blocked by the state. | SYS-SHARE-16, UI-HOME-20 |
 | `UI-CAPTURE-25` | **Share the match from the capture screen** (synchronized match only, SYS-SHARE-39). The person who records can share without leaving the match: the options menu ☰ has a line « 🔗 PARTAGER LE LIEN DU MATCH », and the bubble of the synchronization dot (`-24`) has the same button. Both open the sheet of `UI-LIBRARY-21` for the match in progress. Neither exists for a local match. The bubble can be tapped (it no longer lets taps through) and closes on a tap elsewhere or on the dot. | SYS-SHARE-39 |
+
+### 4.6 Entry modes SCORE and JOUEUR (TO_DO/MATCH-ENTRY-MODES.md, decisions of 2026-12-18)
+
+| ID | Requirement | Rule / source |
+|---|---|---|
+| `UI-CAPTURE-26` | **SCORE** (UI-WIZARD-11). Under the score header, two large buttons, one per team (our team, the opponent), each « +1 »; the side that serves shows « au service ». A tap records one event with the result `point` and no action: author `T` (role `TEAM`) for our team, `A` for the opponent; it counts like any point (DOM-MATCH-01, -13). There are no mode tabs and no « ⇄ Remplacement »; « Annuler », the history and the end of set work as in COMPLET. | Product owner, 2026-12-18 |
+| `UI-CAPTURE-27` | **JOUEUR** (UI-WIZARD-12). The four input modes FOCUS, POKER, GAMEPAD and SPEECH stay available and unchanged; only the player tiles change: the followed player (« #7 · Prénom », then « · P2 » with its rotation zone, or « · position inconnue » when no zone was given), « T » « Équipe » (« autre joueuse ») and « A »; the other tiles stay empty in their place, and the fixed FOCUS layout (`-22`) is not used. The followed player is selected by default and the selection comes back to it after each record and each « Annuler »: the scorer enters the action and the status only. Another player of our team or the opponent: « Changer de joueur », then T or A. GAMEPAD offers the followed player and T on its wheel; SPEECH needs no number (the followed player by default; « équipe », « nous », « team », « us » say T). The zone follows the side-outs as in DOM-ROTATION. There are no « +1 » buttons in JOUEUR. | Product owner, 2026-12-18 |
+| `UI-CAPTURE-28` | **Set start sheet** (SCORE and JOUEUR). « DÉMARRER LE SET N+1 » opens « Set N+1 »: « <notre équipe> commence en <service ou réception> (alternance FIVB). Change si besoin. » with SERVICE and RÉCEPTION, the alternation preselected (DOM-MATCH-12); in JOUEUR, « Position de <joueuse> au début du set (facultatif) » with the six zones (a second tap clears it). « Annuler » closes without starting the set; « DÉMARRER LE SET N+1 » stores the choice in `match.setStarts[N+1]` (and, in JOUEUR, the zone in `match.setLineups[N+1]`) and starts the set. The set summary of the Coach View does not open by itself at the end of a set (UI-COACH-25). | Product owner, 2026-12-18 |
 
 ## 5. States, errors and edge cases
 
@@ -113,7 +122,7 @@ preferences (`volleyCapture.runtimeInput.preferences.v1`).
 (`[data-runtime-author]`, `[data-runtime-action]`, `[data-runtime-result]`, `[data-runtime-undo]`,
 `[data-runtime-options]`, `[data-runtime-sub-open]`), options `#runtimePrefs` (`[data-runtime-pref-mode]`,
 `[data-runtime-highlight]`, `[data-runtime-haptic]`), history `#historyToggle`, `#historyPanel`,
-`[data-delete-last]`, end of set `#setOver`, `#setOverTitle`, `#setOverText`, `#nextSetBtn`. FLOW1 adds
+`[data-delete-last]`, SCORE buttons `[data-runtime-score="T"|"A"]`, JOUEUR tiles `.runtime-team-tile` and `.runtime-flow-team`, set start sheet `#setStartSheet` (`[data-start-first]`, `[data-start-zone]`, `[data-start-cancel]`, `[data-start-confirm]`), end of set `#setOver`, `#setOverTitle`, `#setOverText`, `#nextSetBtn`. FLOW1 adds
 `.runtime-flow-actions`, `.runtime-flow-status-grid` and `.runtime-flow-players` in one portrait capture view. The action, status and player regions have distinct blue, violet and emerald backgrounds; player-card colors use the shared role tokens, and SET/DEFENCE are centered together beneath the grid.
 Contract with the
 capture modules: `window.VolleyCapture` (SYS-ARCH 7.3).
@@ -152,6 +161,9 @@ Steps are headings; selected buttons have `aria-pressed`; the options and substi
 | `UI-CAPTURE-23` | `tests/capture/test_grading.py::test_focus_offers_four_serve_grades_and_three_reception_grades_and_records_the_quality`, `::test_other_actions_keep_point_neutral_and_error`, `::test_poker_and_gamepad_offer_the_same_grades`, `::test_last_action_and_history_say_the_grade` |
 | `UI-CAPTURE-24` | `tests/setup/test_sync_capture.py::test_the_capture_screen_shows_a_dot_and_a_banner_only_when_needed`, `::test_a_local_match_shows_no_synchronization_indicator` |
 | `UI-CAPTURE-25` | `tests/setup/test_sync_capture.py::test_the_person_recording_shares_the_match_from_the_sync_bubble`, `::test_the_person_recording_shares_the_match_from_the_options_menu`, `::test_a_local_match_offers_no_share_line_in_the_options_menu` |
+| `UI-CAPTURE-26` | `tests/setup/test_entry_modes.py::test_score_needs_no_player_and_two_buttons_give_the_points` |
+| `UI-CAPTURE-27` | `tests/setup/test_entry_modes.py::test_player_selects_the_followed_player_by_default_and_follows_its_zone`, `::test_player_without_a_zone_keeps_it_unknown_and_poker_offers_7_t_a`; `tests/unit/entry-mode.test.js` « PLAYER offers the followed player and T… », « the followed player moves one zone at each side-out… » |
+| `UI-CAPTURE-28` | `tests/setup/test_entry_modes.py::test_a_new_set_asks_serve_or_reception_with_the_alternation_and_the_zone`; `tests/unit/entry-mode.test.js` « the choice proposed at a set start is the alternation from the previous set » |
 
 ## 10. History
 
@@ -170,3 +182,4 @@ Steps are headings; selected buttons have `aria-pressed`; the options and substi
 | 1.13 | 2026-12-11 | Serve graded on four choices and reception on three, recorded with their quality (`-23`; `-02`, `-06`). |
 | 1.14 | 2026-12-12 | Synchronization state in the capture header: dot and banner (`-24`). |
 | 1.15 | 2026-12-12 | Share the match from the options menu and the synchronization bubble (`-25`). |
+| 1.16 | 2026-12-18 | Entry modes: SCORE with two buttons (`-26`), JOUEUR in the four input modes with the tiles followed player / T / A (`-27`), set start sheet with serve or reception preselected (`-28`); `-16` for COMPLET only. |

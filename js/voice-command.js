@@ -66,6 +66,7 @@
   var NUMBER_HOMOPHONES = { cette: 7, sete: 7, oui: 8, dis: 10, to: 2, too: 2, for: 4, ate: 8 };
   var FILLERS = ['numero', 'number', 'no', 'n', 'joueur', 'joueuse', 'player', 'le', 'la', 'the'];
   var OPPONENT = ['a', 'adversaire', 'adverse', 'opponent', 'opponents', 'eux', 'them'];
+  var TEAM = ['équipe', 'equipe', 'team', 'nous', 'us'];
   var ACTION_WORDS = {
     service: 'service',
     serve: 'service',
@@ -219,10 +220,18 @@
       out.command = { undo: true };
       return out;
     }
-    var author;
+    var author,
+      // PLAYER entry mode (js/entry-mode.js): the followed player is the author unless another one is said; « équipe »
+      // names another player of our team (T).
+      byDefault = opts && opts.defaultAuthor ? String(opts.defaultAuthor) : null;
     if (OPPONENT.indexOf(list[0]) > -1) {
       author = 'A';
       list.shift();
+    } else if (byDefault && TEAM.indexOf(list[0]) > -1) {
+      author = 'T';
+      list.shift();
+    } else if (byDefault && !readNumber(list)) {
+      author = byDefault;
     } else {
       var n = readNumber(list);
       if (!n) return Object.assign(out, { error: 'player' });

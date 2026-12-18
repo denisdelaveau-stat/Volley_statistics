@@ -49,6 +49,7 @@ def test_1_a_local_match_never_reaches_the_server(device, run_id):
     p.click("#homeSetupCapture")
     p.click("#setupMatchCapture")
     p.click("#homeNew")
+    p.click("#suNext")  # « Que vas-tu saisir ? » : COMPLET by default
     p.select_option("#suTeamSelect", "Antibes U18")
     p.fill("#suOpp", f"Local-{run_id}")
     p.click('[data-capture-mode="local"]')
