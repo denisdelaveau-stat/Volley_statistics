@@ -30,11 +30,13 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 ## 2. Serveur de production (A4)
 
 - [ ] **toi** : projet Supabase de production sur un forfait payant (sauvegardes quotidiennes).
-- [ ] **moi** : migrations 001 à 012 appliquées en production ; tests pgTAP verts en production.
+- [ ] **moi** : migrations 001 à 013 appliquées en production ; fonction `notify-match-start` à jour (résultat final) ; tests pgTAP verts en production.
 - [ ] **toi + moi** : une restauration de sauvegarde essayée une fois, notée (SYS-SHARE-27, SYS-SERVER-16).
 - [ ] **toi** : confirmation d'email activée en production (désactivée sur le projet de test).
 - [ ] **toi** : en production, adresses de retour de l'appli (« Redirect URLs ») et serveur SMTP pour les liens e-mail
       (guide §5.9) ; modèle « Magic Link » en français.
+- [ ] **moi** : la clé publique (« publishable ») du serveur de production dans `js/sync-config.js`, pour que
+      l'annuaire « Clubs » marche sur un appareil qui n'a jamais ouvert de lien (SPECTATOR-ONBOARDING §6).
 - [ ] **moi** : quota de stockage par compte ou par club, et message clair quand il est atteint.
 - [x] **moi** : suppression d'un match ; suppression d'un compte (aujourd'hui `owner_id` l'empêche) : ce qui est
       supprimé, ce qui reste anonymisé. Fait le 2026-12-17 (migration 010, build 475) : « SUPPRIMER MON COMPTE » et

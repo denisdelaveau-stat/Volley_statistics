@@ -599,6 +599,24 @@ supporter abonné peut inviter un proche avec un lien à lui (un mois, 10 en cou
 3. Rien à régler dans le tableau de bord. L'ancienne appli continue de marcher : `accept_subscription` avec un seul
    argument est toujours accepté.
 
+### 5.11 Annuaire « Clubs » et résultat final (migration `013`)
+
+Chaque équipe a trois niveaux (non suivable, par lien, publique) ; l'admin du club peut le faire apparaître dans
+l'annuaire « Clubs » (avec sa ville), que tout le monde ouvre sans compte ; à la fin d'un match, les supporters reçoivent
+le résultat (« Fin du match : X gagne », les sets).
+
+1. Appliquer la migration : `node supabase/apply-remote.mjs` (doit lister `013_directory_and_final_result.sql`
+   seulement), puis `node supabase/apply-remote.mjs --yes`, avec `SUPABASE_DB_URL` (adresse « Session pooler »).
+2. Relancer les tests de sécurité : `node supabase/tests/run-remote.mjs` (30 vérifications de plus dans
+   `013_directory_and_final_result.test.sql`).
+3. **Redéployer la fonction** `notify-match-start` (elle sait maintenant envoyer le résultat). La CLI étant bloquée
+   par Windows : tableau de bord Supabase, Edge Functions, `notify-match-start`, onglet « Code », remplacer le contenu
+   par celui de `supabase/functions/notify-match-start/index.ts`, « Deploy ». Les secrets et le webhook (§5.6) ne
+   changent pas : la file `match_notifications` reçoit une ligne `START` puis une ligne `END` par match, toutes deux
+   par `Insert`.
+4. Rien d'autre dans le tableau de bord. Pour le test : dans l'appli, « Supporters », « ANNUAIRE « CLUBS » », une
+   ville, l'interrupteur, une équipe en « PUBLIQUE » ; puis `spectator.html#clubs` sans compte.
+
 ## 6. Les règles de sécurité, expliquées
 
 1. **Aucune écriture directe.** Les rôles `anon` et `authenticated` ne peuvent faire ni `insert`, ni `update`, ni

@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-SERVER` (proposed; the spec moves to `docs/specs/` when it is implemented) |
 | Status | Draft |
-| Version | 0.12 |
+| Version | 0.13 |
 | Applies to | Target, after Volley Horizon v1.28.0 |
-| Last review | 2026-12-17 |
+| Last review | 2026-12-18 |
 | Source of truth | None yet. Hosting: Supabase project `volleylive-dev` (EU, PostgreSQL 17), see §6.2. |
 | Related specs | SYS-SYNC (events, ordering, ACK, offline), SYS-SHARE (accounts, share links, retention), SYS-SUMMARY (summary format), SYS-SEC, SYS-JSON, DOM-STATS, SYS-PROVIDER (later) |
 
@@ -357,3 +357,4 @@ the user as is.
 | 0.10 | 2026-12-17 | Migration `011` (be notified from a share link, SYS-SHARE-44): `share_link_match` (internal: the match of a match link, or of a club link for a live match of that club), `share_notify_target` (anyone with the link: the followable team of the match, with `followed` for the signed-in account, else null) and `notify_from_share` (signed-in account: subscribes to the club and follows the team; `NOT_FOLLOWABLE` otherwise). Auth: sign-in by a link by e-mail (PKCE), the redirect URLs of the app allowed in the dashboard. Applied on the test project 2026-12-17; TEST_SYS green (81 passed). |
 | 0.11 | 2026-12-17 | Migration `012` (invitation kit, SYS-SHARE-45, -46): `club_subscriptions.source` (channel of the first subscription), share link scope `CLUB_INVITE` (a supporter's link, one month, 10 working at most per club), `create_invite_link`, `subscription_sources` (COACH / ADMIN: counts per channel), `accept_subscription(token, src)` (the old one-argument call still works), `subscription_club` accepts an invitation, `notify_from_share` records `notify`. |
 | 0.12 | 2026-12-18 | Migration `012` applied on the test project with `supabase/apply-remote.mjs` (the Supabase CLI 3.7.0 Windows binary is unsigned and blocked by Windows application control; the tool applies the missing migrations and records them in `supabase_migrations.schema_migrations` like `db push`); pgTAP 012 green (18 checks); TEST_SYS green (81 passed, 8 skipped). |
+| 0.13 | 2026-12-18 | Migration `013` (directory and final result, SYS-SHARE-47 to -49): `clubs.listed`, `clubs.city`, `club_teams.is_public` (only a followable team), `set_team_visibility` (`NONE`, `LINK`, `PUBLIC`, ADMIN), `set_team_followable` also clears `is_public`, `club_directory_settings` and `set_club_directory` (ADMIN; `PERSONAL`, `CITY_NEEDED`), for anon: `club_directory`, `club_public_page`, `public_match` (public team of a listed club, live or ended less than 30 minutes ago, through `public_events`) and `public_notify_target`; `follow_public_team` (source `directory`); `team_follows.notify_start` / `notify_end` and `set_follow_notify`; `match_notifications.kind` (`START`, `END`, key `(match_id, kind)`), a trigger on `MATCH_ENDED` queues `END`, `match_score`, `match_result` (sets from the last `ACTION_RECORDED` of each set), `notification_targets` and `mark_notification_sent` take the kind. Edge Function `notify-match-start` sends the `END` text (to redeploy). pgTAP 013 (30 checks), not yet run on the test project. |

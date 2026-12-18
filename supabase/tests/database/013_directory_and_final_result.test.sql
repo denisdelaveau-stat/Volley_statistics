@@ -50,7 +50,6 @@ update public.profiles set can_create_club = true where id = 'abababab-0000-0000
 
 do $$ begin perform tests.act_as('abababab-0000-0000-0000-000000000001'); end $$;
 insert into t_ids select 'club', public.create_club('Biot Volley 13')::text;
-insert into t_ids select 'personal', id::text from public.clubs where created_by = 'abababab-0000-0000-0000-000000000003';
 select public.create_match('acacacac-0000-0000-0000-00000000000a', (select v::uuid from t_ids where k = 'club'), 'Biot U15_vs_Nice');
 insert into t_ids select 'u15', public.register_match_team('acacacac-0000-0000-0000-00000000000a', 'Biot U15')::text;
 select public.create_match('acacacac-0000-0000-0000-00000000000b', (select v::uuid from t_ids where k = 'club'), 'Biot Seniors_vs_Cannes');
@@ -86,6 +85,9 @@ select lives_ok(format('select public.set_club_directory(%L, true, %L)', (select
   'the admin lists the club');
 select is(public.club_directory_settings((select v::uuid from t_ids where k = 'club')) ->> 'city', 'Biot', 'the city is trimmed');
 do $$ begin perform tests.act_as('abababab-0000-0000-0000-000000000003'); end $$;
+-- Read as P: the club of another account is hidden from A.
+insert into t_ids select 'personal', id::text from public.clubs
+  where created_by = 'abababab-0000-0000-0000-000000000003' and kind = 'PERSONAL';
 select throws_ok(format('select public.set_club_directory(%L, true, %L)', (select v from t_ids where k = 'personal'), 'Nice'),
   'P0001', 'PERSONAL', 'a personal club is never listed');
 
