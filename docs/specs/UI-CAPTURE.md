@@ -4,8 +4,8 @@
 |---|---|
 | Spec ID | `UI-CAPTURE` |
 | Status | Current |
-| Version | 1.17 |
-| Applies to | Volley Horizon v1.28.0+ |
+| Version | 1.18 |
+| Applies to | Volley Horizon v1.29.0+ |
 | Last review | 2026-12-19 |
 | Source of truth | `runtime-input.js`, `runtime-input.css`, `js/voice-capture.js` (SPEECH), `js/index-capture-tools.js`, `js/index-capture-engine.js`, `index.html` (`#capturePanel`), `css/index-*.css` |
 | Related specs | UI-CAPTURE-VOICE (SPEECH), DOM-MATCH, DOM-ROTATION, DOM-LIBERO, UI-SUBS, UI-SETLINEUP, UI-HUB (entry), SYS-DATA (events), SYS-I18N |
@@ -101,6 +101,7 @@ player wheel, a row of three status buttons and the action wheel.
 | `UI-CAPTURE-26` | **SCORE** (UI-WIZARD-11). Under the score header, two large buttons, one per team (our team, the opponent), each « +1 »; the side that serves shows « au service ». A tap records one event with the result `point` and no action: author `T` (role `TEAM`) for our team, `A` for the opponent; it counts like any point (DOM-MATCH-01, -13). There are no mode tabs and no « ⇄ Remplacement »; « Annuler », the history and the end of set work as in COMPLET. | Product owner, 2026-12-18 |
 | `UI-CAPTURE-27` | **JOUEUR** (UI-WIZARD-12). The four input modes FOCUS, POKER, GAMEPAD and SPEECH stay available and unchanged; only the player tiles change: the followed player (« #7 · Prénom », then « · P2 » with its rotation zone, or « · position inconnue » when no zone was given), « T » « Équipe » (« autre joueuse ») and « A »; the other tiles stay empty in their place, and the fixed FOCUS layout (`-22`) is not used. The followed player is selected by default and the selection comes back to it after each record and each « Annuler »: the scorer enters the action and the status only. Another player of our team or the opponent: « Changer de joueur », then T or A. GAMEPAD offers the followed player and T on its wheel; SPEECH needs no number (the followed player by default; « équipe », « nous », « team », « us » say T). The zone follows the side-outs as in DOM-ROTATION. There are no « +1 » buttons in JOUEUR. | Product owner, 2026-12-18 |
 | `UI-CAPTURE-28` | **Set start sheet** (SCORE and JOUEUR). « DÉMARRER LE SET N+1 » opens « Set N+1 »: « <notre équipe> commence en <service ou réception> (alternance FIVB). Change si besoin. » with SERVICE and RÉCEPTION, the alternation preselected (DOM-MATCH-12); in JOUEUR, « Position de <joueuse> au début du set (facultatif) » with the six zones (a second tap clears it). « Annuler » closes without starting the set; « DÉMARRER LE SET N+1 » stores the choice in `match.setStarts[N+1]` (and, in JOUEUR, the zone in `match.setLineups[N+1]`) and starts the set. The set summary of the Coach View does not open by itself at the end of a set (UI-COACH-25). | Product owner, 2026-12-18 |
+| `UI-CAPTURE-29` | **Full storage** (audit lot B-3). A point or a substitution that the device cannot write is never lost in silence: the capture shows « Enregistrement impossible : plus de place sur l’appareil » (another failure gives the browser's reason), the score and the journal stay as before, the selection is kept, and a second tap once there is room records the point once. The journal and the chart data are written together or not at all. A refused substitution keeps the sheet open with the reason and the previous line-up. A failure after the point is written never blocks the capture. | Data integrity |
 
 ## 5. States, errors and edge cases
 
@@ -110,6 +111,7 @@ player wheel, a row of three status buttons and the action wheel.
 | Nothing to undo | Message « Aucun événement à annuler. » |
 | Tap during the guard | Ignored. |
 | Set won | Input locked until the next set starts or the last action is deleted. |
+| Storage full | `UI-CAPTURE-29`; the library frees room (UI-LIBRARY-33, -34). |
 
 ## 6. Data
 
@@ -164,6 +166,7 @@ Steps are headings; selected buttons have `aria-pressed`; the options and substi
 | `UI-CAPTURE-26` | `tests/setup/test_entry_modes.py::test_score_needs_no_player_and_two_buttons_give_the_points` |
 | `UI-CAPTURE-27` | `tests/setup/test_entry_modes.py::test_player_selects_the_followed_player_by_default_and_follows_its_zone`, `::test_player_without_a_zone_keeps_it_unknown_and_poker_offers_7_t_a`; `tests/unit/entry-mode.test.js` « PLAYER offers the followed player and T… », « the followed player moves one zone at each side-out… » |
 | `UI-CAPTURE-28` | `tests/setup/test_entry_modes.py::test_a_new_set_asks_serve_or_reception_with_the_alternation_and_the_zone`; `tests/unit/entry-mode.test.js` « the choice proposed at a set start is the alternation from the previous set » |
+| `UI-CAPTURE-29` | `tests/capture/test_storage_full.py::test_a_refused_point_is_said_kept_selected_then_recorded_once`, `::test_a_failure_after_the_point_is_written_never_blocks_the_capture`, `::test_a_refused_substitution_keeps_the_sheet_and_the_previous_line_up` |
 
 ## 10. History
 
@@ -184,3 +187,4 @@ Steps are headings; selected buttons have `aria-pressed`; the options and substi
 | 1.15 | 2026-12-12 | Share the match from the options menu and the synchronization bubble (`-25`). |
 | 1.16 | 2026-12-18 | Entry modes: SCORE with two buttons (`-26`), JOUEUR in the four input modes with the tiles followed player / T / A (`-27`), set start sheet with serve or reception preselected (`-28`); `-16` for COMPLET only. |
 | 1.17 | 2026-12-19 | Audit: `-02` no longer cites a test removed on 2026-11-28. |
+| 1.18 | 2026-12-19 | `-29` full storage: nothing lost in silence, a point recorded once after a refusal, the capture never blocked (audit lot B-3). |

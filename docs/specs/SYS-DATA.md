@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.21 |
+| Version | 1.22 |
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-19 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
@@ -45,7 +45,7 @@ SYS-SHARE and SYS-SERVER.
 
 | Situation | Behaviour |
 |---|---|
-| Storage unavailable (private mode, quota) | Reads return the default (`SYS-DATA-06`); writes may fail and are reported by the screen that writes. |
+| Storage unavailable (private mode, quota) | Reads return the default (`SYS-DATA-06`); writes may fail and are reported by the screen that writes; the capture writes its journal and chart data together or not at all (UI-CAPTURE-29). |
 | Corrupted JSON in a key | Default value, console warning naming the key. |
 | Match recorded by an older version | Read as is: missing fields take their defaults (for example no `setLineups`: DOM-LINEUP-04). |
 
@@ -179,3 +179,4 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.19 | 2026-12-17 | `-01` corrected: nothing leaves the device without an account; with an account or a share link the data goes to the server (SYS-SHARE, SYS-SERVER); the privacy page `privacy.html`. |
 | 1.20 | 2026-12-19 | Adds the `splash` key; the history keeps at most 3.5 million characters (UI-LIBRARY-32). |
 | 1.21 | 2026-12-19 | Adds the `reset` key (forgotten password, UI-HOME-29). |
+| 1.22 | 2026-12-19 | Storage full: the capture writes its journal and chart data together or not at all (UI-CAPTURE-29). |
