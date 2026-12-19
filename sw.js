@@ -1,6 +1,6 @@
 /* Volley Horizon v1.29.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-horizon-v1.29.0-b504';
+var CACHE = 'volley-horizon-v1.29.0-b507';
 var ASSETS = [
   './',
   'index.html',
@@ -139,6 +139,7 @@ var ASSETS = [
   'statistics/adapter.js',
   'js/shared-player-model.js',
   'spectator.html',
+  'spectator.webmanifest',
   'admin.html',
   'privacy.html',
   'css/admin.css',
@@ -149,7 +150,6 @@ var ASSETS = [
   'js/spectator-live-score.js',
   'js/spectator-ranking.js',
   'js/spectator-follow-model.js',
-  'js/coach-roster-model.js',
   'js/spectator-follow-form.js',
   'js/spectator-follow-alerts.js',
   'js/spectator-follow-stats.js',
