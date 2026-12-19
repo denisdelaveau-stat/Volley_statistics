@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-SEC` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.3 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-17 |
+| Last review | 2026-12-19 |
 | Source of truth | `js/shared-dom.js` (`VolleyDom.esc`), `statistics/adapter.js` (`validate`), `match-hub.js` (import, `safeName`), `js/index-navigation-new-match.js` (`fileName`), `js/shared-domain.js` (`readStored`) |
 | Related specs | SYS-JSON (validation rules), SYS-DATA, SYS-I18N-09, UI-LIBRARY (import), UI-TEAMS (CSV import) |
 
@@ -38,6 +38,9 @@ imported document is checked before use, and a damaged or unexpected value never
 | `SYS-SEC-07` | An unreadable stored value falls back to its default without stopping the application, and is reported in the console (SYS-DATA-06). | Robustness |
 | `SYS-SEC-08` | Generated files are built in the browser (`Blob`) and their names keep only safe characters (letters, digits, `_`, `-`). | Robustness |
 | `SYS-SEC-09` | A file import accepts `.json` files only, of 10 MB at most, and rejects any object key `__proto__`, `prototype` or `constructor` at any depth (« Les clés d’objet non sûres sont interdites. »). | OWASP (prototype pollution) |
+| `SYS-SEC-10` | A share, supporter or notification link may carry a project and a publishable key for a device never set up; only the project of the build (`js/sync-config.js`, `window.VolleySyncHome`) is accepted. A link naming another project neither configures the device nor reads anything (audit D1, 2026-12-19). | Phishing |
+| `SYS-SEC-11` | A malformed value in a link (a lone « % ») is ignored; the rest of the link still works and no module stops. | Robustness |
+| `SYS-SEC-12` | The CSV export of the admin console prefixes with « ' » a text cell that starts with `=`, `+`, `-`, `@`, a tab or a return, so that a spreadsheet shows it as text; a plain number (`-3`, `+2,5 %`) stays a number. | CSV injection (OWASP) |
 
 ## 5. States, errors and edge cases
 
@@ -71,6 +74,9 @@ Not applicable. Refusal reasons are translated (`adapter.*`, `library.*` keys).
 | `SYS-SEC-07` | `tests/unit/storage.test.js` « returns the fallback for corrupted JSON and reports the key » |
 | `SYS-SEC-08` | `tests/capture/test_capture_regressions.py::test_set_end_lock_undo_next_set_and_exports` (downloaded JSON file) |
 | `SYS-SEC-09` | Manual: import a `.txt` file, a file over 10 MB and a JSON with a `__proto__` key; each is refused with its message |
+| `SYS-SEC-10` | `tests/library/test_supporter.py::test_a_link_to_another_server_is_not_taken_as_the_configuration`; `tests/spectator/test_share_link.py::test_a_link_to_another_server_reads_nothing` |
+| `SYS-SEC-11` | `tests/spectator/test_share_link.py::test_a_lone_percent_in_the_link_is_ignored_and_the_match_still_opens`; `tests/library/test_supporter.py::test_a_lone_percent_in_the_link_does_not_stop_the_supporter_module` |
+| `SYS-SEC-12` | `tests/unit/admin-model.test.js` « console C1: a name that starts like a formula is exported as text, a number stays a number » |
 
 ## 10. History
 
@@ -79,3 +85,4 @@ Not applicable. Refusal reasons are translated (`adapter.*`, `library.*` keys).
 | 1.0 | 2026-11-27 | First version; gathers the escaping rule of `docs/ARCHITECTURE.md` and the import rules of the former Match Library spec. |
 | 1.1 | 2026-11-30 | `-03`: the self-hosted speech engine and the microphone rule of the voice capture. |
 | 1.2 | 2026-12-17 | `-03` corrected: the server of the configuration (account, share link), the push service and the Twitch player after consent are the network exchanges; no script from another origin. |
+| 1.3 | 2026-12-19 | Audit: links accept only the project of the build (`-10`), a malformed link value is ignored (`-11`), the admin CSV export neutralises formulas (`-12`). |
