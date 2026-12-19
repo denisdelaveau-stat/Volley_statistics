@@ -7,7 +7,7 @@ from test_account import STUB  # noqa: E402
 from helpers import APP_URI  # noqa: E402
 
 TOKEN = "d4" * 24
-LINK = "#subscribe=" + TOKEN + "&p=xprojectref12&k=sb_publishable_test"
+LINK = "#subscribe=" + TOKEN + "&p=ihnbrgiidyrejisvcysj&k=sb_publishable_test"
 
 SERVER = """
 window.__calls = [];
@@ -97,8 +97,21 @@ def test_the_link_shows_the_club_then_signing_in_subscribes_and_shows_the_teams(
 def test_a_device_with_no_configuration_takes_the_project_and_key_of_the_link(browser):
     page, errors = open_app(browser, configured=False, link=LINK)
     stored = page.evaluate("JSON.parse(localStorage.getItem('volleyLive.syncConfig.v1'))")
-    assert stored["url"] == "https://xprojectref12.supabase.co" and stored["key"] == "sb_publishable_test"
+    assert stored["url"] == "https://ihnbrgiidyrejisvcysj.supabase.co" and stored["key"] == "sb_publishable_test"
     assert page.locator("#supporterDialog").is_visible()
+    assert errors == []
+
+
+def test_a_lone_percent_in_the_link_does_not_stop_the_supporter_module(browser):
+    page, errors = open_app(browser, link=LINK + "&x=%E0%")
+    assert page.evaluate("window.VolleySupporter.hasLink") is True
+    assert errors == []
+
+
+def test_a_link_to_another_server_is_not_taken_as_the_configuration(browser):
+    # Only the project of the build is accepted from a link (audit D1): a crafted link cannot point the device elsewhere.
+    page, errors = open_app(browser, configured=False, link=LINK.replace("ihnbrgiidyrejisvcysj", "attackerproject1"))
+    assert page.evaluate("localStorage.getItem('volleyLive.syncConfig.v1')") is None
     assert errors == []
 
 

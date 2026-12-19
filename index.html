@@ -83,7 +83,7 @@
   </main>
   <div id="homeInstall" hidden><span data-i18n="home.installTap">Pour l’utiliser hors ligne sur iPhone, touchez</span> <b data-i18n="home.installShare">Partager</b><span data-i18n="home.installThen">, puis</span> <b data-i18n="home.installAdd">Sur l’écran d’accueil</b>.</div>
   <a class="home-privacy" id="homePrivacy" href="privacy.html" data-i18n="home.privacy">Confidentialité</a>
-  <div class="home-version" id="appVersion">match_entry_modes · build 497</div>
+  <div class="home-version" id="appVersion">audit_fixes · build 502</div>
 </div>
 
 <div id="setupCaptureScreen" class="app-overlay navigation-screen" hidden aria-labelledby="setupCaptureTitle">
@@ -131,7 +131,7 @@
     <main class="match-library">
       <header class="library-heading"><div><h2 id="matchLibraryTitle" data-i18n="nav.matchLibrary">BIBLIOTHÈQUE DE MATCHS</h2><p id="matchLibrarySubtitle" data-i18n="library.subtitle">Choisissez un match, puis ouvrez une vue.</p></div><button type="button" class="library-import" id="matchLibraryImport" aria-label="Importer un match JSON" data-i18n-attr="aria-label:library.importLabel"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m0 0L7 8m5-5 5 5M5 13v6h14v-6"/></svg><span data-i18n="library.import">Importer</span></button></header>
       <nav class="library-filters" aria-label="Filtres par statut" data-i18n-attr="aria-label:library.filtersLabel"><button type="button" data-library-filter="all"><span data-i18n="library.all">Tous</span> <span id="libraryAllCount">0</span></button><button type="button" data-library-filter="live"><span data-i18n="library.live">En cours</span> <span id="libraryLiveCount">0</span></button><button type="button" data-library-filter="finished"><span data-i18n="library.finished">Terminés</span> <span id="libraryFinishedCount">0</span></button></nav>
-      <div id="libraryLiveTeams" class="library-live-teams" hidden></div><div class="library-server-tools"><button type="button" class="library-server-refresh" id="libraryServerRefresh" hidden data-i18n="library.serverRefresh">☁ ACTUALISER LE SERVEUR</button><button type="button" class="library-server-refresh library-club-link" id="libraryClubLink" hidden>🔗 <span data-i18n="share.clubButton">Lien du club</span></button><button type="button" class="library-server-refresh library-club-link" id="librarySupporters" hidden>👥 <span data-i18n="supporters.button">Supporters</span></button><button type="button" class="library-server-refresh library-club-link" id="libraryMyTeams" hidden>👥 <span data-i18n="supporter.myTeams">Mes équipes</span></button></div>
+      <div id="libraryStorageBanner" class="library-storage-banner" role="status" hidden></div><div id="libraryLiveTeams" class="library-live-teams" hidden></div><div class="library-server-tools"><button type="button" class="library-server-refresh" id="libraryServerRefresh" hidden data-i18n="library.serverRefresh">☁ ACTUALISER LE SERVEUR</button><button type="button" class="library-server-refresh library-club-link" id="libraryClubLink" hidden>🔗 <span data-i18n="share.clubButton">Lien du club</span></button><button type="button" class="library-server-refresh library-club-link" id="librarySupporters" hidden>👥 <span data-i18n="supporters.button">Supporters</span></button><button type="button" class="library-server-refresh library-club-link" id="libraryMyTeams" hidden>👥 <span data-i18n="supporter.myTeams">Mes équipes</span></button></div>
       <div class="library-scroll" id="matchLibraryScroll">
         <section class="library-list" id="matchLibraryList" role="listbox" aria-label="Matchs" aria-live="polite" tabindex="0" data-i18n-attr="aria-label:library.listLabel"></section>
         <div class="library-legend" id="libraryLegend" hidden><span class="library-legend-note" data-i18n="library.entryNote">SCORE et JOUEUR : Vue spectateur seulement</span></div>
@@ -207,6 +207,7 @@
 <script src="js/supporter.js"></script>
 <script src="settings.js"></script>
 <script src="js/index-pwa.js"></script>
+<script src="js/update-prompt.js"></script>
 <!-- v1.4.1 global tap guard superseded by the v1.6.0 post-result guard. -->
 
 <!-- ===== v1.6.4 : normative capture UI and position-aware Advanced grid ===== -->
@@ -238,6 +239,8 @@
 <script src="js/coach-insights.js"></script>
 <!-- TEST MODE (removable) --><script src="js/shared-testmode.js"></script>
 <script src="coach.js"></script>
+<dialog id="libraryStorageDialog" class="library-storage-sheet" aria-labelledby="libraryStorageTitle"><div id="libraryStorageBody"></div></dialog>
+<script src="js/library-storage.js"></script>
 <script src="match-hub.js"></script>
 <script src="runtime-input.js"></script>
 <script src="js/gamepad-input.js"></script>

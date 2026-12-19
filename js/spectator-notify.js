@@ -36,7 +36,7 @@
     var acc = A();
     if (!acc) return false;
     if (acc.configured()) return true;
-    if (!link.key || !/^[a-z0-9]{10,40}$/.test(link.project || '')) return false;
+    if (!link.key || !(window.VolleySyncHome && window.VolleySyncHome.accepts(link.project))) return false;
     var cfg = { url: 'https://' + link.project + '.supabase.co', key: link.key };
     window.VolleySyncConfig = cfg;
     try {

@@ -47,7 +47,7 @@ def main() -> None:
         r'<div class="home-version" id="appVersion">[^<]*</div>',
         f'<div class="home-version" id="appVersion">{label}</div>',
     )
-    rewrite(ROOT / "sw.js", r"var CACHE = '[^']*';", f"var CACHE = 'volley-live-capture-v{version}-b{build}';")
+    rewrite(ROOT / "sw.js", r"var CACHE = '[^']*';", f"var CACHE = 'volley-horizon-v{version}-b{build}';")
     git("add", "index.html", "sw.js")
     print(f"stamp_build: {branch} · build {build}")
 

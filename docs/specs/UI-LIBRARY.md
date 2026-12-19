@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-LIBRARY` |
 | Status | Current |
-| Version | 1.24 |
+| Version | 1.25 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-18 |
+| Last review | 2026-12-19 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchLibrary`), `match-hub.css`, `index.html` (`#matchLibraryScreen`, `#matchInfoDialog`, `#matchHubDuplicate`) |
 | Related specs | UI-HOME (entries), UI-COACH, UI-SPECTATOR, UI-REPORTS, UI-HUB (saved matches), SYS-JSON, SYS-SEC, SYS-DATA |
 
@@ -77,6 +77,9 @@ Reports. It is also the only place where a match JSON is imported. It never modi
 | `UI-LIBRARY-29` | **Three levels and the directory, club side** (onboarding S4, mock-up 4A, SYS-SHARE-47). In « SUPPORTERS DU CLUB », the section « ANNUAIRE « CLUBS » » comes first: a switch « Apparaître dans l’annuaire » and the field « Ville du club »; the switch needs a city (« Indique la ville du club pour apparaître dans l’annuaire. ») and then says « Le club apparaît dans l’annuaire, avec ses équipes publiques. »; a new city is saved when the field is left; a personal club gets a note instead (« Un club personnel n’apparaît jamais dans l’annuaire. »). The channels of `-28` gain « Annuaire « Clubs » » (seven). Each team of the list has a three-position control « NON SUIVABLE · PAR LIEN · PUBLIQUE » (one choice, radio semantics, 44 px), saved at once. Only the club `ADMIN` can change them; a refusal of the server is shown. | SYS-SHARE-47 |
 | `UI-LIBRARY-30` | **Start and final result, supporter side** (onboarding S5, SYS-SHARE-49). In « MES ÉQUIPES », under each followed team, two switches « Début du match » and « Résultat final » (on by default), saved at once for that team; a team not followed has none. The device switch « Me notifier » stays the one of `-24`. | SYS-SHARE-49 |
 | `UI-LIBRARY-31` | **Views of a match in SCORE or JOUEUR** (product owner, 2026-12-18). Such a match opens in the Spectator View only: « Vue coach » and « Rapports » are disabled in the action bar while it is selected, and a double-click or Enter opens the Spectator View; a COMPLET match keeps the three views (UI-COACH-25). A match of the server not downloaded yet keeps the three buttons: opening it downloads it first, then a SCORE or JOUEUR match opens in the Spectator View, and its row then shows its mode. | Product owner, 2026-12-18 |
+| `UI-LIBRARY-32` | **Room of the device** (audit D4, mock-up C, `js/library-storage.js`). The browser gives the application about 5 MB; the history of the library keeps at most 3.5 MB of it. Beyond, the oldest matches kept on the server (downloaded from it, or captured synchronized) leave the device first; they can be downloaded again. A match kept on this device only is never removed by this budget. | Product owner, 2026-12-19 |
+| `UI-LIBRARY-33` | From 80 % of the room used by the application, a banner « Appareil presque plein » sits above the list with the room used (« 4,1 Mo sur les 5,0 Mo de l’appareil ») and « Libérer de la place › », which opens the sheet of `-34`. | Product owner, 2026-12-19 |
+| `UI-LIBRARY-34` | When saving to the library fails because the device is full, the save throws as before (the current match is never cleared) and the sheet « Plus de place sur l’appareil » opens at the bottom: a bar of the room used, « N matchs · X Mo utilisés sur l’appareil », « Exporter puis supprimer les anciens » (the oldest matches are ticked until the application would use 60 % of the room), « Choisir les matchs à supprimer » (nothing ticked) and « Plus tard ». The list shows each match with its date, its size and « aussi sur le serveur »; neither the current match nor the demonstration match is offered. Exporting saves each match as its own `.json` file that the library can import again (shared in one go on iPhone and iPad, downloaded one by one elsewhere); the matches are deleted only once the export went through. | Product owner, 2026-12-19 |
 
 ## 5. States, errors and edge cases
 
@@ -84,6 +87,7 @@ Reports. It is also the only place where a match JSON is imported. It never modi
 |---|---|
 | Offline | « HORS LIGNE » in the top bar; everything works. |
 | Imported name with HTML | Shown as text (SYS-SEC-01). |
+| Device full | Banner from 80 % (`-33`); a failed save keeps the current match and opens the sheet (`-34`). |
 
 ## 6. Data
 
@@ -95,7 +99,7 @@ selected document for a view (SYS-DATA 6.1).
 `#matchLibraryScreen`: `#matchLibraryBack`, `#matchLibraryImport` / `#matchLibraryFile`, `[data-library-filter]`,
 `#libraryAllCount`, `#libraryLiveCount`, `#libraryFinishedCount`, list `#matchLibraryList` (`role="listbox"`),
 `.library-main`, `.library-meta`, `.library-entry-score|player|full`, `.library-cloud`, `[data-library-info]`, `#libraryLegend` (the note), `#matchLibraryStatus`, `.library-action-bar` (`[data-library-open]`);
-dialogs `#matchInfoDialog`, `#matchHubDuplicate` (`#matchHubOpenExisting`, `#matchHubImportCopy`).
+dialogs `#matchInfoDialog`, `#matchHubDuplicate` (`#matchHubOpenExisting`, `#matchHubImportCopy`); room of the device `#libraryStorageBanner`, `#libraryStorageDialog` (`[data-storage-step]`, `[data-storage-pick]`, `[data-storage-go]`), `window.VolleyLibraryStorage`.
 
 ## 8. Accessibility and language
 
@@ -129,6 +133,9 @@ Texts: `library.*` keys.
 | `UI-LIBRARY-30` | `tests/library/test_directory_settings.py::test_a_follower_chooses_the_start_and_the_final_result_per_team`; pgTAP 013 |
 | `UI-LIBRARY-22` | `tests/library/test_share_links.py::test_the_club_link_button_creates_a_link_with_no_expiry_and_a_club_fragment`, `::test_the_club_link_sheet_lists_and_revokes_club_links`, `::test_the_club_link_button_is_hidden_when_signed_out` |
 | `UI-LIBRARY-31` | `tests/library/test_match_library.py::test_a_score_or_player_match_opens_in_the_spectator_view_only`; TEST_SYS `tests/test_sys/test_score_entry.py::test_a_score_match_reaches_the_server_and_opens_in_the_spectator_view_only` (real server: points T and A kept, mode known after the download) |
+| `UI-LIBRARY-32` | `tests/unit/library-storage.test.js` « over the budget, the oldest matches kept on the server leave the device first » |
+| `UI-LIBRARY-33` | `tests/library/test_storage_room.py::test_no_banner_while_the_device_has_room`, `::test_from_80_percent_the_banner_says_the_device_is_almost_full` |
+| `UI-LIBRARY-34` | `tests/library/test_storage_room.py::test_a_failed_save_opens_the_sheet_and_keeps_the_current_match`, `::test_choosing_the_matches_deletes_only_those_from_the_device`, `::test_export_then_delete_downloads_each_oldest_match_as_its_own_file`; `tests/unit/library-storage.test.js` « the oldest matches are proposed until enough room is freed, never the current or the demonstration match » |
 
 ## 10. History
 
@@ -159,3 +166,4 @@ Texts: `library.*` keys.
 | 1.22 | 2026-12-17 | `-28` invitation kit (QR, poster, Instagram), subscribers per channel, « INVITER UN PROCHE » (onboarding S3). |
 | 1.23 | 2026-12-18 | `-29` three levels per team and the directory section, `-30` start and final result per followed team (onboarding S4 + S5). |
 | 1.24 | 2026-12-18 | Row in two levels: the match, then centred below « EN DIRECT » or the date, the entry mode and « serveur »; red score instead of the live dot; outline ⓘ (`-04`, mock-up C); the legend becomes one note (`-02`); details give the entry mode and where the match is saved (`-08`); SCORE and JOUEUR open in the Spectator View only (`-31`). |
+| 1.25 | 2026-12-19 | Room of the device (audit D4, mock-up C chosen by the product owner): budget of the library (`-32`), banner from 80 % (`-33`), sheet to export then delete or choose the matches (`-34`). |

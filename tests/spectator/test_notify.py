@@ -102,18 +102,18 @@ def test_a_guest_gets_a_link_by_e_mail_and_the_request_waits_on_the_device(brows
     assert otp[0]["options"]["shouldCreateUser"] is True
     assert "Regarde tes e-mails" in sheet.inner_text() and "camille@exemple.fr" in sheet.inner_text()
     pending = json.loads(page.evaluate("localStorage.getItem('volleySpectator.notifyPending.v1')"))
-    assert pending["token"] == TOKEN and pending["hash"].startswith("#share=" + TOKEN + "&p=xprojectref12&k=")
+    assert pending["token"] == TOKEN and pending["hash"].startswith("#share=" + TOKEN + "&p=ihnbrgiidyrejisvcysj&k=")
     cfg = json.loads(page.evaluate("localStorage.getItem('volleyLive.syncConfig.v1')"))
-    assert cfg == {"url": "https://xprojectref12.supabase.co", "key": "sb_publishable_test"}
+    assert cfg == {"url": "https://ihnbrgiidyrejisvcysj.supabase.co", "key": "sb_publishable_test"}
     assert calls(page, "notify_from_share") == []
     assert errors == []
 
 
 def test_back_from_the_e_mail_link_the_team_is_followed_without_a_second_tap(browser):
-    pending = json.dumps({"at": 9_999_999_999_999, "hash": "#share=" + TOKEN + "&p=xprojectref12&k=sb_publishable_test",
+    pending = json.dumps({"at": 9_999_999_999_999, "hash": "#share=" + TOKEN + "&p=ihnbrgiidyrejisvcysj&k=sb_publishable_test",
                           "token": TOKEN, "matchId": None})
     storage = {"volleySpectator.notifyPending.v1": pending,
-               "volleyLive.syncConfig.v1": json.dumps({"url": "https://xprojectref12.supabase.co", "key": "sb_publishable_test"})}
+               "volleyLive.syncConfig.v1": json.dumps({"url": "https://ihnbrgiidyrejisvcysj.supabase.co", "key": "sb_publishable_test"})}
     page, errors = open_link(browser, link=SPECTATOR_URI + "?code=abc", storage=storage, session=True)
     # The link of the match comes back from the waiting request (the match is read with its token); the code is gone.
     assert "code=" not in page.url
@@ -167,7 +167,7 @@ def test_the_invitation_comes_once_per_match(browser):
     page.close()
     # A spectator who already gets the notifications never sees it.
     page, errors = open_link(browser, target=dict(TEAM, followed=True), session=True,
-                             storage={"volleyLive.syncConfig.v1": json.dumps({"url": "https://xprojectref12.supabase.co", "key": "sb_publishable_test"})})
+                             storage={"volleyLive.syncConfig.v1": json.dumps({"url": "https://ihnbrgiidyrejisvcysj.supabase.co", "key": "sb_publishable_test"})})
     assert page.locator("#notifyTeam").inner_text() == "🔔 PRÉVENU ✓"
     assert calls(page, "share_notify_target")[-1]["account"] is True
     page.evaluate("VolleySpectatorNotify.prompt()")

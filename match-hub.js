@@ -347,8 +347,18 @@
         })
       : [];
   }
+  // The library keeps its share of the device (js/library-storage.js, audit D4): beyond it the oldest matches kept on the
+  // server leave the device first. A save that still fails opens the sheet to free room and throws, so that the
+  // caller keeps the current match (test_save_failure_keeps_the_current_match).
   function writeHistory(rows) {
-    storageSet(KH, rows.slice(0, 100));
+    var room = window.VolleyLibraryStorage,
+      kept = room ? room.trim(rows.slice(0, 100)) : rows.slice(0, 100);
+    try {
+      storageSet(KH, kept);
+    } catch (error) {
+      if (room && room.isQuota(error)) room.open('full');
+      throw error;
+    }
   }
   function upsertHistory(raw, sourceName, copyId, sourceType) {
     var value = raw;
@@ -840,6 +850,7 @@
       if (clubButton)
         clubButton.hidden = !(window.VolleyAccount && window.VolleyAccount.signedIn() && window.VolleyShare);
       legend.hidden = !items.length;
+      if (window.VolleyLibraryStorage) window.VolleyLibraryStorage.renderBanner();
       renderActionBar();
       var offline = $('libraryOffline');
       if (offline) offline.hidden = navigator.onLine;
@@ -1750,6 +1761,30 @@
     var hub = $('matchHub');
     if (!hub) return;
     hub.setAttribute('aria-busy', 'true');
+    if (window.VolleyLibraryStorage)
+      window.VolleyLibraryStorage.connect({
+        read: readHistory,
+        write: function (rows) {
+          storageSet(KH, rows);
+        },
+        render: render,
+        current: function () {
+          var sum = summaryFrom(archiveCurrent(), 'Current match', { sourceType: 'active' });
+          return sum ? sum.id : null;
+        },
+        describe: function (row) {
+          var sum = summaryFrom(row.raw, row.sourceName, row);
+          if (!sum) return null;
+          var date = formatRowDate(sum.matchDate);
+          return {
+            title:
+              text(first(sum.homeTeam.name, sum.homeTeam.shortName, '')) +
+              ' – ' +
+              text(first(sum.awayTeam.name, sum.awayTeam.shortName, '')),
+            date: date === 'NA' ? '' : date,
+          };
+        },
+      });
     bind();
     watchSignOut();
     render();

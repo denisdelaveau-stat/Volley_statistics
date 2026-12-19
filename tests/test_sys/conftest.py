@@ -46,8 +46,9 @@ def finish_wizard(page):
 
 PASSWORD = "Pw" + secrets.token_hex(8)  # random, in memory only, new at every run
 KEY = os.environ.get("TEST_SYS_KEY") or os.environ.get("E2E_SUPABASE_KEY", "")
-URL = os.environ.get("TEST_SYS_URL") or re.search(
-    r"url: '(https://[^']+)'", (ROOT / "js" / "sync-config.js").read_text(encoding="utf-8")
+# The project of the build (js/sync-config.js, PROJECT: the only one a link may use, audit D1).
+URL = os.environ.get("TEST_SYS_URL") or "https://%s.supabase.co" % re.search(
+    r"var PROJECT = '([a-z0-9]+)'", (ROOT / "js" / "sync-config.js").read_text(encoding="utf-8")
 ).group(1)
 
 

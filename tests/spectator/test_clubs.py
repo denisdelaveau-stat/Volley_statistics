@@ -10,7 +10,7 @@ from test_share_link import rows
 # No role stored by the test browser: it would reload the page after the first load (tests/conftest.py).
 TEST_ROLE = None
 IPHONE_13 = {"width": 390, "height": 844}
-CONFIG = json.dumps({"url": "https://xprojectref12.supabase.co", "key": "sb_publishable_test"})
+CONFIG = json.dumps({"url": "https://ihnbrgiidyrejisvcysj.supabase.co", "key": "sb_publishable_test"})
 MATCH = "4c1f0a52-3c1d-4e0b-9a37-2f6d8c1e7a91"
 BIOT = "b1070000-0000-0000-0000-000000000001"
 DIRECTORY = [
