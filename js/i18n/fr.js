@@ -467,6 +467,7 @@ window.VolleyI18nMessages.fr = {
   'runtime.errorBadResult': 'Résultat invalide.',
   'runtime.errorSave': 'Enregistrement impossible : {reason}',
   'runtime.unknownError': 'erreur inconnue',
+  'runtime.storageFull': 'plus de place sur l’appareil',
   'runtime.errorNotRecorded': 'L’événement n’a pas été enregistré. La sélection est conservée.',
   'runtime.errorUndoUnavailable': 'Annulation indisponible.',
   'runtime.undone': 'Dernier événement annulé',

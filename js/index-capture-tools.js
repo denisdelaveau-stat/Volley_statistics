@@ -297,16 +297,34 @@
         : esc(i18n.t('capture.ready'));
       if (VC.refreshCourt) VC.refreshCourt(EVENTS);
     }
+    // Both keys are written, or neither: when the events cannot be written (full storage), the chart data goes back
+    // to what it was and the error reaches the caller, which takes its change back.
     function persist(msg) {
+      var previousData = localStorage.getItem(STORAGE_DATA);
       localStorage.setItem(STORAGE_DATA, JSON.stringify(DATA));
-      localStorage.setItem(STORAGE_EVENTS, JSON.stringify(EVENTS));
+      try {
+        localStorage.setItem(STORAGE_EVENTS, JSON.stringify(EVENTS));
+      } catch (error) {
+        try {
+          if (previousData == null) localStorage.removeItem(STORAGE_DATA);
+          else localStorage.setItem(STORAGE_DATA, previousData);
+        } catch (ignored) {
+          // Writing back a value of the previous size does not fail; if it does, the events stay the reference.
+        }
+        throw error;
+      }
       // Synchronized matches compare the journal with their outbox (js/sync-capture.js).
       window.dispatchEvent(new Event('volleylive:events-changed'));
       if (msg) status.textContent = msg;
     }
     VC.logSubstitution = function (ev) {
       EVENTS.push(ev);
-      persist();
+      try {
+        persist();
+      } catch (error) {
+        EVENTS.pop();
+        throw error;
+      }
       render();
     };
     function currentRotationNumber() {
@@ -421,7 +439,14 @@
           pointOrigin: pointOrigin,
           ts: ev.timestamp,
         });
-      persist();
+      try {
+        persist();
+      } catch (error) {
+        // Not recorded: the memory goes back to the stored journal, so a second tap records the point once.
+        EVENTS.pop();
+        if (choice.result !== 'neutral') DATA.pop();
+        throw error;
+      }
       choice = { player: null, action: null, result: null };
       render();
     }

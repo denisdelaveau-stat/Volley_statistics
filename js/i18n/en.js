@@ -464,6 +464,7 @@ window.VolleyI18nMessages.en = {
   'runtime.errorBadResult': 'Invalid result.',
   'runtime.errorSave': 'Could not record: {reason}',
   'runtime.unknownError': 'unknown error',
+  'runtime.storageFull': 'no room left on the device',
   'runtime.errorNotRecorded': 'The event was not recorded. The selection is kept.',
   'runtime.errorUndoUnavailable': 'Undo is not available.',
   'runtime.undone': 'Last event undone',
