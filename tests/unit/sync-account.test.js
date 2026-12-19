@@ -260,3 +260,48 @@ test('the account client uses PKCE so the e-mail link comes back as « ?code= »
     delete globalThis.supabase;
   }
 });
+
+test('forgot password: the reset e-mail is asked, the link comes back in recovery, the new password ends it', async () => {
+  const A = load({ url: 'u', key: 'k' });
+  const asked = [];
+  let handler = null;
+  const client = fakeClient();
+  client.auth.onAuthStateChange = (fn) => {
+    handler = fn;
+  };
+  client.auth.resetPasswordForEmail = async (email, o) => {
+    asked.push([email, o.redirectTo]);
+    return { data: {} };
+  };
+  client.auth.updateUser = async (u) => {
+    asked.push(['update', u.password]);
+    return { data: { user: { id: 'u1' } } };
+  };
+  A.use(() => client);
+  assert.deepEqual(await A.resetPassword('a@x.fr', 'https://app/'), { ok: true });
+  assert.deepEqual(asked[0], ['a@x.fr', 'https://app/']);
+  handler('PASSWORD_RECOVERY', { user: { id: 'u1', email: 'a@x.fr' } });
+  assert.deepEqual(A.state(), { status: 'SIGNED_IN', email: 'a@x.fr', recovery: true });
+  assert.deepEqual(await A.updatePassword('nouveau123'), { ok: true });
+  assert.deepEqual(asked[1], ['update', 'nouveau123']);
+  assert.equal(A.state().recovery, undefined);
+});
+
+test('forgot password: an error of the server is passed on; cancelling keeps the account signed in', async () => {
+  const A = load({ url: 'u', key: 'k' });
+  let handler = null;
+  const client = fakeClient();
+  client.auth.onAuthStateChange = (fn) => {
+    handler = fn;
+  };
+  client.auth.resetPasswordForEmail = async () => ({ error: { message: 'rate limit' } });
+  A.use(() => client);
+  assert.deepEqual(await A.resetPassword('a@x.fr', 'https://app/'), { ok: false, error: 'rate limit' });
+  handler('PASSWORD_RECOVERY', { user: { id: 'u1', email: 'a@x.fr' } });
+  A.endRecovery();
+  assert.deepEqual(A.state(), { status: 'SIGNED_IN', email: 'a@x.fr' });
+  assert.deepEqual(await load({ url: 'u', key: '' }).updatePassword('nouveau123'), {
+    ok: false,
+    error: 'UNCONFIGURED',
+  });
+});

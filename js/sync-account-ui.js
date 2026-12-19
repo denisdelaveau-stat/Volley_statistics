@@ -9,7 +9,8 @@
   if (!A) return;
   var busy = false,
     message = '',
-    ageChecked = false;
+    ageChecked = false,
+    pwOpen = false; // « CHANGER DE MOT DE PASSE » opened by the user (the reset link opens it by itself)
   // The active club (SYS-SHARE-24): the clubs are read once the account is signed in, then kept in the account module.
   function clubPicker() {
     var clubs = A.cachedClubs(),
@@ -77,7 +78,12 @@
         esc(activeChip()) +
         '</span></div>' +
         clubPicker() +
-        '<div class="su-format"><button type="button" class="su-btn" data-account-out' +
+        passwordBox(s) +
+        '<div class="su-format"><button type="button" class="su-btn" data-account-pw' +
+        (busy || s.recovery || pwOpen ? ' hidden' : '') +
+        '>' +
+        esc(t('settings.account.pwChange')) +
+        '</button><button type="button" class="su-btn" data-account-out' +
         (busy ? ' disabled' : '') +
         '>' +
         esc(t('settings.account.signOut')) +
@@ -119,9 +125,75 @@
       (busy || !ageChecked ? ' disabled' : '') +
       '>' +
       esc(t('settings.account.signUp')) +
-      '</button></div>' +
+      '</button></div><button type="button" class="acc-forgot" data-account-forgot' +
+      (busy ? ' disabled' : '') +
+      '>' +
+      esc(t('settings.account.forgot')) +
+      '</button>' +
       msgHtml()
     );
+  }
+  // « NOUVEAU MOT DE PASSE » (mock-up A): opened by the reset link (recovery) or by « CHANGER DE MOT DE PASSE ».
+  function passwordBox(s) {
+    if (!s.recovery && !pwOpen) return '';
+    return (
+      '<div class="acc-newpw" id="accNewPw"><div class="acc-newpw-title">' +
+      esc(t('settings.account.pwTitle')) +
+      '</div>' +
+      (s.recovery ? '<p class="su-hint">' + esc(t('settings.account.pwRecovery')) + '</p>' : '') +
+      '<input type="password" id="accNewPassword" class="acc-input" autocomplete="new-password" minlength="8" placeholder="' +
+      esc(t('settings.account.pwNew')) +
+      '"><input type="password" id="accNewPassword2" class="acc-input" autocomplete="new-password" minlength="8" placeholder="' +
+      esc(t('settings.account.pwConfirm')) +
+      '"><div class="su-format"><button type="button" class="su-btn sel" data-account-pw-save' +
+      (busy ? ' disabled' : '') +
+      '>' +
+      esc(t('settings.account.pwSave')) +
+      '</button><button type="button" class="su-btn" data-account-pw-cancel' +
+      (busy ? ' disabled' : '') +
+      '>' +
+      esc(t('settings.account.pwLater')) +
+      '</button></div></div>'
+    );
+  }
+  function savePassword() {
+    var a = ($('accNewPassword') && $('accNewPassword').value) || '',
+      b = ($('accNewPassword2') && $('accNewPassword2').value) || '';
+    if (a.length < 8) {
+      message = t('settings.account.pwShort');
+      return redraw();
+    }
+    if (a !== b) {
+      message = t('settings.account.pwMismatch');
+      return redraw();
+    }
+    busy = true;
+    message = t('settings.account.working');
+    redraw();
+    A.updatePassword(a).then(function (r) {
+      busy = false;
+      if (r.ok) pwOpen = false;
+      message = r.ok ? t('settings.account.pwSaved') : t('settings.account.error', { message: r.error });
+      redraw();
+    });
+  }
+  // « Mot de passe oublié ? »: no age box (the account exists); the link opens this page again, on this device.
+  function forgot() {
+    var email = ($('accEmail') && $('accEmail').value.trim()) || '';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      message = t('settings.account.needEmail');
+      return redraw();
+    }
+    busy = true;
+    message = t('settings.account.working');
+    redraw();
+    A.resetPassword(email, location.origin + location.pathname).then(function (r) {
+      busy = false;
+      message = r.ok
+        ? t('settings.account.forgotSent', { email: email })
+        : t('settings.account.error', { message: r.error });
+      redraw();
+    });
   }
   // The privacy page (privacy.html), linked from the sign-up and from the signed-in card.
   function privacyLink() {
@@ -143,8 +215,12 @@
     // Typed values survive a redraw caused by a message.
     var email = $('accEmail') ? $('accEmail').value : '',
       cfgUrl = $('accCfgUrl') ? $('accCfgUrl').value : null,
-      cfgKey = $('accCfgKey') ? $('accCfgKey').value : '';
+      cfgKey = $('accCfgKey') ? $('accCfgKey').value : '',
+      pw1 = $('accNewPassword') ? $('accNewPassword').value : '',
+      pw2 = $('accNewPassword2') ? $('accNewPassword2').value : '';
     card.innerHTML = innerHtml();
+    if ($('accNewPassword')) $('accNewPassword').value = pw1;
+    if ($('accNewPassword2')) $('accNewPassword2').value = pw2;
     if ($('accEmail')) $('accEmail').value = email;
     if ($('accCfgUrl') && cfgUrl !== null) $('accCfgUrl').value = cfgUrl;
     if ($('accCfgKey')) $('accCfgKey').value = cfgKey;
@@ -255,9 +331,20 @@
     var el =
       e.target.closest &&
       e.target.closest(
-        '[data-account-in],[data-account-up],[data-account-out],[data-account-cfg],[data-account-delete],[data-account-link]'
+        '[data-account-in],[data-account-up],[data-account-out],[data-account-cfg],[data-account-delete],[data-account-link],' +
+          '[data-account-forgot],[data-account-pw],[data-account-pw-save],[data-account-pw-cancel]'
       );
     if (!el || el.disabled) return;
+    if (el.hasAttribute('data-account-forgot')) return forgot();
+    if (el.hasAttribute('data-account-pw-save')) return savePassword();
+    if (el.hasAttribute('data-account-pw') || el.hasAttribute('data-account-pw-cancel')) {
+      pwOpen = el.hasAttribute('data-account-pw');
+      if (!pwOpen) A.endRecovery();
+      message = '';
+      redraw();
+      if (pwOpen && $('accNewPassword')) $('accNewPassword').focus();
+      return;
+    }
     if (el.hasAttribute('data-account-delete')) openDelete();
     else if (el.hasAttribute('data-account-cfg')) saveConfig();
     else if (el.hasAttribute('data-account-link')) sendLink();
@@ -414,9 +501,25 @@
       if (b) b.click();
     });
   window.addEventListener('volleylive:sync-state', pill);
+  // Back from a reset link: Settings opens on the new password.
+  var shownRecovery = false;
+  function showRecovery() {
+    var s = A.state();
+    if (shownRecovery || !s.recovery) return;
+    shownRecovery = true;
+    var b = $('homeSettings');
+    if (b) b.click();
+    setTimeout(function () {
+      var box = $('accNewPw');
+      if (box && box.scrollIntoView) box.scrollIntoView({ block: 'center' });
+      if ($('accNewPassword')) $('accNewPassword').focus();
+    }, 50);
+  }
+  A.onChange(showRecovery);
   A.ready().then(function () {
     pill();
     loadClubs();
+    showRecovery();
   });
   window.VolleyAccountUi = { cardHtml: cardHtml };
 })();

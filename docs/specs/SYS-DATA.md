@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.20 |
+| Version | 1.21 |
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-19 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
@@ -82,6 +82,7 @@ SYS-SHARE and SYS-SERVER.
 | `language` = `volleyLive.language.v1` | local | Settings | `fr` or `en` (SYS-I18N) |
 | `theme` = `volleyLive.theme.v1` | local | Settings | `night`, `carbon`, `light` or `intense`; a stored `cement` / `ciment` is migrated to `light`; any other value means `night` (SYS-DESIGN-09, -10) |
 | `splash` = `volleyLive.splash.v1` | local | Settings, `js/splash.js` | `on` or `off`; absent means `on`: the launch animation plays (UI-HOME-21, -28) |
+| `reset` = `volleyLive.reset.v1` | local | `js/sync-account.js` | time (ms) of the last « Mot de passe oublié ? » request; a link used within an hour opens the new password (UI-HOME-29); removed once the password is saved or the box cancelled |
 | `playerTiers` = `volleyLive.playerTiers.v1` | none | Retired on 2026-12-09 (UI-PLAYER-CARD-114) | The key is no longer written; a copy left on a device is deleted when the Coach View loads |
 | `spectatorSound` = `volleylive.spectator.soundEnabled` | local | Spectator View | `true` / `false`: SOUND ON/OFF of the timeline effects, default ON (UI-SPECTATOR-TIMELINE-20) |
 | `spectatorInsightsEnabled` = `volleySpectator.insights.enabled` | local | Spectator View | `true` / `false`: REPÈRES ON/OFF of What Matters Now, default ON; anything else reads as ON (UI-SPECTATOR-16) |
@@ -177,3 +178,4 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.18 | 2026-12-15 | Adds the `spectatorInsightsEnabled` key (`volleySpectator.insights.enabled`, REPÈRES ON/OFF, UI-SPECTATOR-16). |
 | 1.19 | 2026-12-17 | `-01` corrected: nothing leaves the device without an account; with an account or a share link the data goes to the server (SYS-SHARE, SYS-SERVER); the privacy page `privacy.html`. |
 | 1.20 | 2026-12-19 | Adds the `splash` key; the history keeps at most 3.5 million characters (UI-LIBRARY-32). |
+| 1.21 | 2026-12-19 | Adds the `reset` key (forgotten password, UI-HOME-29). |
