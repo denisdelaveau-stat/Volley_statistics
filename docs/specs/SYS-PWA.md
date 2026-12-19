@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-PWA` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.4 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-11-27 |
+| Last review | 2026-12-19 |
 | Source of truth | `sw.js`, `manifest.webmanifest`, `js/index-pwa.js`, `icons/`, `VERSION`, `tools/bump_version.py` |
 | Related specs | SYS-ARCH (files), SYS-DATA (storage durability), UI-HOME (install hint), SYS-DESIGN (icons) |
 
@@ -29,14 +29,15 @@ how an installed copy receives a new version.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `SYS-PWA-01` | Served over HTTPS (or `localhost`), the application registers a service worker (`sw.js`) that stores the app shell in a cache named `volley-live-capture-v<VERSION>`. Opened from `file://`, it runs without service worker. | Offline use |
+| `SYS-PWA-01` | Served over HTTPS (or `localhost`), the application registers a service worker (`sw.js`) that stores the app shell in a cache named `volley-horizon-v<VERSION>-b<build>`. Opened from `file://`, it runs without service worker. | Offline use |
 | `SYS-PWA-02` | The app shell list contains every page, script, stylesheet, icon and reference file the application loads; a new file is added to `ASSETS` in the same change. | Offline use |
 | `SYS-PWA-03` | Once cached, every GET request is answered from the cache first, then from the network; a successful same-origin answer is added to the cache, except the speech engine and model (`vendor/vosk/`, `models/`), which `js/voice-engine.js` keeps in its own cache; without network, a page request falls back to `index.html`. | Offline use |
 | `SYS-PWA-04` | A release changes `VERSION` (`tools/bump_version.py`), hence the cache name; on activation the new service worker deletes every older cache — except the speech model cache `volleylive-voice-model-v1`, kept across versions (UI-CAPTURE-VOICE-15) — and takes control of the open pages (`skipWaiting`, `clients.claim`). Between two releases, a changed `sw.js` reinstalls and refreshes the files of `ASSETS` in the same cache. The install reads every file from the server, bypassing the browser HTTP cache (`cache: "reload"`), so a new version is never installed with files of the previous one. | Updates |
-| `SYS-PWA-05` | The manifest declares the name « Volley Live Capture », short name « Volley Live », start URL `./index.html`, standalone display, any orientation, theme and background `#071a34`, and the 192 and 512 px icons. | Installability |
+| `SYS-PWA-05` | The manifest declares the name « Volley Horizon », short name « Horizon », start URL `./index.html`, standalone display, any orientation, theme `#071a34` and background `#01030a`, and the 192 and 512 px icons. | Installability |
 | `SYS-PWA-06` | Icons are square, opaque and borderless; the Home-screen artwork (`apple-touch-icon.png` and the manifest icons) comes from the supplied master. | SYS-DESIGN |
 | `SYS-PWA-07` | On iPhone and iPad, when the application is not installed, the Home screen shows how to add it to the Home screen. | iOS has no install prompt |
 | `SYS-PWA-08` | The application asks the browser for persistent storage so that the recorded matches are not evicted. | Data durability |
+| `SYS-PWA-09` | **New version** (audit D5, mock-up B, `js/update-prompt.js`). When a new service worker takes control of a page that already had one, a bubble « Nouvelle version prête · Recharger › » appears near the bottom of the screen, above the bottom bar of the library; a tap reloads the page. It never shows during a capture: it waits until a menu screen (Home, library, Coach View, Settings…) is shown. | Product owner, 2026-12-19 |
 
 ## 5. States, errors and edge cases
 
@@ -48,7 +49,7 @@ how an installed copy receives a new version.
 
 ## 6. Data
 
-Cache `volley-live-capture-v<VERSION>` (`VERSION` file). No match data is stored in the cache.
+Cache `volley-horizon-v<VERSION>-b<build>` (`VERSION` file and build number). No match data is stored in the cache.
 
 ## 7. Interface
 
@@ -67,6 +68,7 @@ The install hint is a Home-screen text translated like the others (`home.install
 | `SYS-PWA-03`, `-04` | Manual: install over HTTPS, go offline, reload (the application opens); release a new `VERSION`, reopen online (the old cache is deleted, new files served) |
 | `SYS-PWA-05`, `-06` | `tests/shared/test_icon.py::test_manifest_html_and_service_worker_reference_correct_assets`, `::test_icons_are_full_square_opaque_and_borderless`; `tests/shared/test_pwa_icons.py::test_supplied_artwork_drives_all_pwa_icons` |
 | `SYS-PWA-07` | Manual: open on iPhone in Safari (hint shown), then from the Home screen (hint hidden) |
+| `SYS-PWA-09` | `tests/home/test_update_prompt.py::test_no_bubble_until_a_new_version_is_ready`, `::test_on_home_the_bubble_offers_to_reload`, `::test_never_during_a_capture_then_shown_back_on_a_menu`, `::test_in_the_library_the_bubble_sits_above_the_bottom_bar`; manual: publish a build, keep the app open, the bubble appears |
 | `SYS-PWA-08` | Manual: in the browser developer tools, the site storage is « persistent » after the first visit (browser support permitting) |
 
 ## 10. History
@@ -76,3 +78,5 @@ The install hint is a Home-screen text translated like the others (`home.install
 | 1.0 | 2026-11-27 | First version; replaces `docs/IOS_IMPLEMENTATION_SPEC.md` and `docs/INSTALL_IPHONE.md` (v1.6.10) and the service worker notes of `docs/IMPLEMENTATION_SPEC.md`. |
 | 1.1 | 2026-11-30 | `-04`: the install bypasses the browser HTTP cache. |
 | 1.2 | 2026-11-30 | `-03`, `-04`: the speech engine and model (42 MB) live in their own cache, kept across versions (UI-CAPTURE-VOICE-15). |
+| 1.3 | 2026-12-19 | `-05`: the product is « Volley Horizon » (short name « Horizon »), background `#01030a` as shipped; the cache is named `volley-horizon-v<version>-b<build>`; the reference match and its fixture, used by the tests only, are no longer precached. |
+| 1.4 | 2026-12-19 | `-09` « Nouvelle version prête » (audit D5, mock-up B chosen by the product owner). |

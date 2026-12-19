@@ -131,10 +131,11 @@
     return list;
   }
   // « Money time »: the last 5 points of the set, from the end of the rally where a team reaches 20 (10 in the
-  // deciding set) to the end of the set.
+  // deciding set: set 5, or set 3 in a best-of-3 match) to the end of the set.
   function moneyTime(m) {
     var from = 0,
-      start = (m.set === 5 ? 15 : 25) - 5;
+      format = (C.data.match && C.data.match.format) || {},
+      start = (m.set === (format.setsToWin === 2 ? 3 : 5) ? 15 : 25) - 5;
     m.scores.forEach(function (x, i) {
       if (!from && i > 0 && Math.max(x.us, x.opp) >= start) from = i;
     });

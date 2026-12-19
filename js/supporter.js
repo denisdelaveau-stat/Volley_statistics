@@ -21,7 +21,12 @@
       .split('&')
       .forEach(function (p) {
         var i = p.indexOf('=');
-        if (i > 0) out[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1));
+        if (i <= 0) return;
+        try {
+          out[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1));
+        } catch (e) {
+          /* a malformed value (a lone « % ») is left out: the rest of the link still works */
+        }
       });
     return out;
   }
@@ -52,7 +57,8 @@
     }
     return stored && stored.token ? stored : null;
   })();
-  var needsConfig = link && !A.configured() && link.key && /^[a-z0-9]{10,40}$/.test(link.project);
+  var needsConfig =
+    link && !A.configured() && link.key && window.VolleySyncHome && window.VolleySyncHome.accepts(link.project);
   if (needsConfig) {
     try {
       localStorage.setItem(CONFIG, JSON.stringify({ url: 'https://' + link.project + '.supabase.co', key: link.key }));

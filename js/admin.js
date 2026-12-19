@@ -159,8 +159,11 @@
       return dir * compareValues(a, b);
     });
   }
+  // A text that starts like a formula (= + - @, tab, return) is prefixed with « ' » so that Excel shows it as text and never
+  // runs it (CSV injection); a plain number such as -3 or +2,5 % stays a number.
   function csvCell(v) {
     var s = v == null ? '' : String(v);
+    if (/^[=+\-@\t\r]/.test(s) && !/^[-+]?\d+([.,]\d+)?\s?%?$/.test(s)) s = "'" + s;
     return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   }
   // The rows and columns shown, for Excel in French: UTF-8 with BOM, « ; » between cells (FR-LST-06).

@@ -1034,7 +1034,9 @@
       : null;
   }
   function perSet(source, number) {
-    var sets = {};
+    var sets = {},
+      format = (source && source.match && source.match.format) || {},
+      deciding = format.setsToWin === 2 ? 3 : 5;
     allEvents(source).forEach(function (e) {
       var s = +e.set || 1;
       sets[s] = sets[s] || { set: s, actions: 0, points: 0, errors: 0 };
@@ -1044,7 +1046,7 @@
       if (outcome(e) === 'negative') sets[s].errors++;
     });
     // Money time (UI-PLAYER-CARD-164): the last 5 points of the set, i.e. the rallies played once a team has reached 20
-    // (10 in set 5); the points and the errors of the player in them are counted apart.
+    // (10 in the deciding set: set 5, or set 3 in a best-of-3 match); the points and the errors of the player in them are counted apart.
     (source.rallies || []).forEach(function (r) {
       var s = +r.set || 1,
         x = sets[s];
@@ -1056,7 +1058,7 @@
           if (outcome(e) === 'negative') x.moneyErrors++;
         });
       }
-      if (!x.moneyTime && Math.max(+r.scoreA || 0, +r.scoreB || 0) >= (s === 5 ? 15 : 25) - 5) {
+      if (!x.moneyTime && Math.max(+r.scoreA || 0, +r.scoreB || 0) >= (s === deciding ? 15 : 25) - 5) {
         x.moneyTime = true;
         x.moneyPoints = 0;
         x.moneyErrors = 0;

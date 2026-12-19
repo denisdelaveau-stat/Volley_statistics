@@ -633,3 +633,22 @@ test('serve: (aces + good) / judged serves, NA when no ball in play says its qua
   assert.equal(V.serveTally([serve('point'), serve('error')]).value, 50);
   assert.equal(V.serveTally([]).value, null);
 });
+
+test('money time starts at 10 in the deciding set: set 5, or set 3 in a best-of-3 match (UI-PLAYER-CARD-164)', () => {
+  const money = (setsToWin) => {
+    const data = captureData();
+    data.match = Object.assign({}, data.match, { format: Object.assign({}, data.match.format, { setsToWin }) });
+    const bySet = {};
+    data.match.team.roster.forEach((p) =>
+      V.stats(data, p.number, { kind: 'match' }).perSet.forEach((x) => {
+        bySet[x.set] = (bySet[x.set] || 0) + (x.moneyPoints || 0) + (x.moneyErrors || 0);
+      })
+    );
+    return bySet;
+  };
+  const five = money(3),
+    three = money(2);
+  assert.equal(three[1], five[1], 'set 1 is played to 25 in both formats');
+  assert.equal(three[2], five[2], 'set 2 is played to 25 in both formats');
+  assert.ok(three[3] > five[3], 'set 3 is the deciding set of a best-of-3 match: money time from 10');
+});

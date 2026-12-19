@@ -111,6 +111,18 @@ test('console C1: CSV for Excel in French (BOM, semicolons, quotes)', () => {
   assert.equal(csv, '﻿Nom;Note\r\n"Léa; ""la passeuse""";«1»\r\n;«2»\r\n');
 });
 
+test('console C1: a name that starts like a formula is exported as text, a number stays a number', () => {
+  const cols = [{ label: 'Nom', value: (r) => r.a }];
+  const csv = A.toCsv(cols, [
+    { a: '=HYPERLINK("x")' },
+    { a: '@SUM(A1)' },
+    { a: '+33 6' },
+    { a: '-3' },
+    { a: '+2,5 %' },
+  ]);
+  assert.equal(csv, '\ufeffNom\r\n"\'=HYPERLINK(""x"")"\r\n\'@SUM(A1)\r\n\'+33 6\r\n-3\r\n+2,5 %\r\n');
+});
+
 test('console C1: levels and points of attention', () => {
   assert.equal(A.levelOf({ followable: true, public: true }), 'PUBLIC');
   assert.equal(A.levelOf({ followable: true, public: false }), 'LINK');

@@ -18,7 +18,7 @@
                 value has no threshold rule (-131)
    The limits are proposals (open point O11 of the spec): constants here, not user settings.
 
-     VolleyDuel.moments(rallies, states, counted) -> { behind, close, ahead, money }, each { played, points, faults }
+     VolleyDuel.moments(rallies, states, counted, decidingSet) -> { behind, close, ahead, money }, each { played, points, faults }
        rallies  every rally of the match in order, { set, scoreA, scoreB } = the score after the rally
        states   the state of one player in each of them: 'off' | 'point' | 'fault' | 'touch' | 'idle'
        counted  (rally, index) -> false to leave a rally out of the period
@@ -60,7 +60,9 @@
     };
   }
 
-  function moments(rallies, states, counted) {
+  // decidingSet: the number of the deciding set, played to 15 (5 by default, 3 in a best-of-3 match).
+  function moments(rallies, states, counted, decidingSet) {
+    var last = +decidingSet || 5;
     var out = {},
       set = null,
       us = 0,
@@ -86,7 +88,7 @@
         });
       us = +r.scoreA || 0;
       them = +r.scoreB || 0;
-      if (Math.max(us, them) >= (+set === 5 ? 15 : 25) - 5) money = true;
+      if (Math.max(us, them) >= (+set === last ? 15 : 25) - 5) money = true;
     });
     return out;
   }

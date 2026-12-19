@@ -185,6 +185,27 @@
       '</div></div>'
     );
   }
+  // Opening animation (js/splash.js): on by default, applied and stored as soon as the box changes, like the theme.
+  function splashOn() {
+    try {
+      return localStorage.getItem(window.VolleyDomain.STORAGE.splash) !== 'off';
+    } catch (e) {
+      return true;
+    }
+  }
+  function splashCard() {
+    return (
+      '<div class="su-card su-splash"><span class="field-label" id="settingsSplashTitle">' +
+      esc(t('settings.splash')) +
+      '</span><label class="su-check"><input type="checkbox" data-setting-splash aria-describedby="settingsSplashTitle"' +
+      (splashOn() ? ' checked' : '') +
+      '><span>' +
+      esc(t('settings.splashShow')) +
+      '<small>' +
+      esc(t('settings.splashDetail')) +
+      '</small></span></label></div>'
+    );
+  }
   // Role (js/shared-role.js): applied and stored as soon as it is chosen, like the theme.
   function roleCard() {
     var role = window.VolleyRole;
@@ -236,6 +257,7 @@
       roleCard() +
       adminCard() +
       themeCard() +
+      splashCard() +
       '<div class="su-card"><label class="field-label">' +
       esc(t('settings.gamepad')) +
       '</label><div class="su-format"><button type="button" class="su-btn" data-setting-gamepad>' +
@@ -285,6 +307,14 @@
     } else if (lang) {
       language = lang.dataset.settingLanguage;
       renderSettings();
+    }
+  });
+  $('settingsBody').addEventListener('change', function (e) {
+    if (!e.target.hasAttribute('data-setting-splash')) return;
+    try {
+      localStorage.setItem(window.VolleyDomain.STORAGE.splash, e.target.checked ? 'on' : 'off');
+    } catch (x) {
+      /* storage refused: the setting lasts for this visit only */
     }
   });
   $('settingsSave').addEventListener('click', function () {

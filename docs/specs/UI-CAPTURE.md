@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-CAPTURE` |
 | Status | Current |
-| Version | 1.16 |
+| Version | 1.17 |
 | Applies to | Volley Horizon v1.28.0+ |
-| Last review | 2026-12-18 |
+| Last review | 2026-12-19 |
 | Source of truth | `runtime-input.js`, `runtime-input.css`, `js/voice-capture.js` (SPEECH), `js/index-capture-tools.js`, `js/index-capture-engine.js`, `index.html` (`#capturePanel`), `css/index-*.css` |
 | Related specs | UI-CAPTURE-VOICE (SPEECH), DOM-MATCH, DOM-ROTATION, DOM-LIBERO, UI-SUBS, UI-SETLINEUP, UI-HUB (entry), SYS-DATA (events), SYS-I18N |
 
@@ -138,7 +138,7 @@ Steps are headings; selected buttons have `aria-pressed`; the options and substi
 | Requirement | Verified by |
 |---|---|
 | `UI-CAPTURE-01` | `tests/capture/test_capture_regressions.py::test_set_end_lock_undo_next_set_and_exports` (score and set badges); `tests/capture/test_history_delete.py::test_delete_home_point_restores_empty_score_and_history` |
-| `UI-CAPTURE-02` | `tests/capture/test_runtime_input.py::test_focus_is_three_distinct_steps_and_commits_immediately`, `::test_focus_steps_keep_buttons_at_the_same_page_position`, `::test_focus_action_and_status_buttons_match_player_dimensions`, `::test_focus_relance_matches_other_action_button_dimensions_and_is_centered`, `::test_focus_actions_are_arranged_in_vertical_pairs_with_relance_below`, `::test_focus_middle_button_row_is_present_and_aligned_across_steps`, `::test_status_button_colors_match_focus_across_modes`, `::test_action_colors_match_across_input_modes_with_paired_tones`, `::test_speed_keeps_court_visible_through_action_and_result`, `::test_flow_shows_player_action_and_shared_status_sections`, `::test_flow1_matches_action_and_player_card_visuals`, `::test_flow_allows_either_selection_order_and_toggles_selection`, `::test_flow_opponent_can_record_point_or_error_without_an_action`, `::test_non_focus_selections_stay_highlighted_until_status`, `::test_gamepad_capture_mode_displays_dual_selectors` |
+| `UI-CAPTURE-02` | `tests/capture/test_runtime_input.py::test_focus_is_three_distinct_steps_and_commits_immediately`, `::test_focus_steps_keep_buttons_at_the_same_page_position`, `::test_focus_action_and_status_buttons_match_player_dimensions`, `::test_focus_relance_matches_other_action_button_dimensions_and_is_centered`, `::test_focus_actions_are_arranged_in_vertical_pairs_with_relance_below`, `::test_focus_middle_button_row_is_present_and_aligned_across_steps`, `::test_status_button_colors_match_focus_across_modes`, `::test_action_colors_match_across_input_modes_with_paired_tones`, `::test_flow_shows_player_action_and_shared_status_sections`, `::test_flow1_matches_action_and_player_card_visuals`, `::test_flow_allows_either_selection_order_and_toggles_selection`, `::test_flow_opponent_can_record_point_or_error_without_an_action`, `::test_non_focus_selections_stay_highlighted_until_status`, `::test_gamepad_capture_mode_displays_dual_selectors` |
 | `UI-CAPTURE-03` | `tests/capture/test_runtime_input.py::test_runtime_options_are_available_and_persisted`, `::test_mode_change_preserves_match_score_events_and_pending_selection` |
 | `UI-CAPTURE-04` | `tests/capture/test_runtime_input.py::test_opponent_is_not_stored_as_a_local_player`, `::test_focus_opponent_is_seventh_tile_matching_player_dimensions`, `::test_cards_opponent_width_matches_player_button_height`; `tests/capture/test_set_lineup.py::test_next_set_line_up_is_prefilled_changed_and_used_for_that_set` (authors of set 2) |
 | `UI-CAPTURE-05` | `tests/capture/test_runtime_input.py::test_action_order_matches_each_mode_layout`, `::test_focus_relance_matches_other_action_button_dimensions_and_is_centered`, `::test_focus_actions_are_arranged_in_vertical_pairs_with_relance_below`, `::test_action_colors_match_across_input_modes_with_paired_tones`, `::test_role_preferences_highlight_without_reordering_or_disabling` |
@@ -183,3 +183,4 @@ Steps are headings; selected buttons have `aria-pressed`; the options and substi
 | 1.14 | 2026-12-12 | Synchronization state in the capture header: dot and banner (`-24`). |
 | 1.15 | 2026-12-12 | Share the match from the options menu and the synchronization bubble (`-25`). |
 | 1.16 | 2026-12-18 | Entry modes: SCORE with two buttons (`-26`), JOUEUR in the four input modes with the tiles followed player / T / A (`-27`), set start sheet with serve or reception preselected (`-28`); `-16` for COMPLET only. |
+| 1.17 | 2026-12-19 | Audit: `-02` no longer cites a test removed on 2026-11-28. |

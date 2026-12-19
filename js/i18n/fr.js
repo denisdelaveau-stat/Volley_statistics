@@ -1,4 +1,4 @@
-/* VolleyLive French dictionary (default language). Keys are grouped by screen; js/i18n/en.js must have the same keys
+/* Volley Horizon French dictionary (default language). Keys are grouped by screen; js/i18n/en.js must have the same keys
    (checked by tests/unit/i18n.test.js). Placeholders such as {count} must be kept as they are. */
 window.VolleyI18nMessages = window.VolleyI18nMessages || {};
 window.VolleyI18nMessages.fr = {
@@ -12,6 +12,9 @@ window.VolleyI18nMessages.fr = {
   'settings.format3Detail': 'au meilleur des 5 · 5e set en 15 points',
   'settings.language': 'Langue',
   'settings.theme': 'Thème',
+  'settings.splash': 'Écran de démarrage',
+  'settings.splashShow': 'Afficher l’animation au lancement',
+  'settings.splashDetail': '« Voir plus loin » · une touche pour la passer',
   'settings.theme.night': 'NUIT',
   'settings.theme.nightDetail': 'bleu nuit · cyan',
   'settings.theme.carbon': 'CARBONE',
@@ -525,6 +528,29 @@ window.VolleyI18nMessages.fr = {
   'library.onAir': 'EN DIRECT',
   'library.setScore': 'Set {n} · {score}',
   'library.server': 'serveur',
+  'update.ready': 'Nouvelle version prête',
+  'update.reload': 'Recharger ›',
+  'library.storage.mb': '{n} Mo',
+  'library.storage.kb': '{n} Ko',
+  'library.storage.nearTitle': 'Appareil presque plein',
+  'library.storage.nearText':
+    'L’appli utilise {used} sur les {limit} de l’appareil. Les nouveaux matchs risquent de ne pas être enregistrés.',
+  'library.storage.free': 'Libérer de la place ›',
+  'library.storage.fullTitle': 'Plus de place sur l’appareil',
+  'library.storage.fullText':
+    'Le match en cours est conservé, mais il n’a pas pu être ajouté à la bibliothèque. Libère de la place :',
+  'library.storage.nearDialogText': 'Libère de la place pour que les prochains matchs soient enregistrés :',
+  'library.storage.summary': '{n} matchs · {used} utilisés sur l’appareil',
+  'library.storage.exportOld': 'Exporter puis supprimer les anciens',
+  'library.storage.choose': 'Choisir les matchs à supprimer',
+  'library.storage.later': 'Plus tard',
+  'library.storage.pickTitle': 'Matchs à supprimer de cet appareil',
+  'library.storage.onServer': 'aussi sur le serveur',
+  'library.storage.none': 'Aucun match à supprimer.',
+  'library.storage.exportDelete': 'Exporter et supprimer ({n})',
+  'library.storage.delete': 'Supprimer ({n})',
+  'library.storage.back': 'Retour',
+  'library.storage.exportTitle': 'Matchs exportés',
   'library.onServer': 'sur le serveur',
   'library.fieldEntry': 'Type de saisie',
   'library.entryAllViews': 'Vue coach, spectateur et rapports',
@@ -1592,7 +1618,7 @@ window.VolleyI18nMessages.fr = {
   'adapter.eventsArray': 'events doit être un tableau.',
   'adapter.fixtureLineups': 'Les compositions de départ de la fixture sont déduites et non confirmées par le coach.',
   'adapter.formatCapture': 'format doit valoir "volley-live-capture".',
-  'adapter.captureVersion': 'Cette version attend un export Volley Live Capture version 1.',
+  'adapter.captureVersion': 'Cette version attend un export de saisie Volley Horizon, version 1.',
   'adapter.rosterRequired': 'match.team.roster est obligatoire.',
   'adapter.unknownFormat':
     'Format non reconnu : utilisez un document volley-live v2.1 (ou un export Capture v1 à migrer).',
