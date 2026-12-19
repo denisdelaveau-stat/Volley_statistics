@@ -6,7 +6,7 @@ from test_share_link import MATCH, point
 
 TEST_ROLE = None
 TOKEN = "b2" * 24
-LINK = SPECTATOR_URI + "#club=" + TOKEN + "&p=xprojectref12&k=sb_publishable_test"
+LINK = SPECTATOR_URI + "#club=" + TOKEN + "&p=ihnbrgiidyrejisvcysj&k=sb_publishable_test"
 
 SERVER = """
 window.__live = []; window.__rows = {}; window.__mode = 'ok'; window.__calls = [];

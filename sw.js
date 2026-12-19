@@ -1,6 +1,6 @@
-/* Volley Live Capture v1.28.0 - offline service worker.
+/* Volley Horizon v1.29.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-live-capture-v1.28.0-b497';
+var CACHE = 'volley-horizon-v1.29.0-b499';
 var ASSETS = [
   './',
   'index.html',
@@ -81,6 +81,7 @@ var ASSETS = [
   'css/sync-account.css',
   'settings.js',
   'match-hub.js',
+  'js/library-storage.js',
   'coach-live-config.js',
   'js/coach-core.js',
   'js/coach-rotations.js',
@@ -134,6 +135,7 @@ var ASSETS = [
   'js/report.js',
   'js/index-navigation-new-match.js',
   'js/index-pwa.js',
+  'js/update-prompt.js',
   'statistics/adapter.js',
   'js/shared-player-model.js',
   'spectator.html',
@@ -179,9 +181,7 @@ var ASSETS = [
   'spectator.js',
   'js/sync-share-view.js',
   'js/spectator-share.js',
-  'statistics/data/match_record_reference.json',
   'statistics/data/match_demo_v4.json',
-  'statistics/data/reference-fixture.js',
   'icons/apple-touch-icon.png',
   'icons/favicon-32.png',
   'icons/icon-192.png',

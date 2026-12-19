@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-DUEL` |
 | Status | Current |
-| Version | 4.0 (promoted from the draft 2.1 of `TO_DO/`; the part not built stays in `TO_DO/UI-COACH-DUEL-NEXT.md`) |
+| Version | 4.2 (promoted from the draft 2.1 of `TO_DO/`; the part not built stays in `TO_DO/UI-COACH-DUEL-NEXT.md`) |
 | Applies to | Volley Horizon v1.28.0 and later (builds 294 to 346) |
-| Last review | 2026-12-11 |
+| Last review | 2026-12-19 |
 | Source of truth | `js/coach-duel.js` (page, pair, picker, sections, detail panel), `js/coach-duel-model.js` (difference, moments of the score, setting by role), `css/coach-duel.css`; the launch is `launch()` of `js/coach-roster.js`. The indicator cards are those of `UI-PLAYER-CARD` 4.15 (player model `VolleyPlayer`, components `VolleyPlayerUI`). |
 | Related specs | [UI-PLAYER-CARD](UI-PLAYER-CARD.md) (4.15: the indicator cards, `-125` to `-138`), [UI-COACH-ROSTER](UI-COACH-ROSTER.md) (selection and launch), [DOM-STATS](DOM-STATS.md), [DOM-THRESHOLDS](DOM-THRESHOLDS.md), [UI-COACH](UI-COACH.md) |
 
@@ -74,7 +74,7 @@ the same model. This spec holds how the Duel is entered and which pair it shows,
 | `UI-COACH-DUEL-166` | « Zones » is one half-court with, in each zone the position uses, one bar per player (point, in play, fault or blocked) and the net efficiency; beside it the same two bars after a good and after a difficult reception. A bar under 3 attacks is pale. | Product owner, 2026-12-10 |
 | `UI-COACH-DUEL-167` | « Réception » has one box per rotation with two stacked piles, A and B, of three levels (good, playable, point lost), the good reception percentage above and the number of receptions under. | Product owner, 2026-12-10 |
 | `UI-COACH-DUEL-168` | « Service » has one box per set served, plus a total when there are several, with two stacked piles, A and B, of the grades (ace, good, average, error, and « sans qualité » when needed) and the serve % of DOM-STATS-05 over the number of serves. | Product owner, 2026-12-11 |
-| `UI-COACH-DUEL-169` | « Quand il fait la différence » has four cards: behind (3 points or more), close (2 points apart at most), ahead (3 or more) and the end of the set (from 20 points, 10 in set 5, which counts its rallies again). A rally is filed under the score before it. For each player: points minus direct faults, large; both counts; the rallies played. | Product owner, 2026-12-10; `VolleyDuel.moments` |
+| `UI-COACH-DUEL-169` | « Quand il fait la différence » has four cards: behind (3 points or more), close (2 points apart at most), ahead (3 or more) and the end of the set (from 20 points, 10 in the deciding set: set 5, or set 3 in a best-of-3 match; it counts its rallies again). A rally is filed under the score before it. For each player: points minus direct faults, large; both counts; the rallies played. | Product owner, 2026-12-10; `VolleyDuel.moments` |
 | `UI-COACH-DUEL-170` | « Match » has one card per set where one of the two acted, plus a total: points minus faults, both counts, the actions; a note gives the substitutions of each. | Product owner, 2026-12-10 |
 
 ### 4.2 Detail panel
@@ -172,7 +172,7 @@ region; colour is never the only signal (the letters A and B tell the players ap
 | `UI-COACH-DUEL-162` | `tests/coach/test_duel_page.py::test_the_two_players_keep_their_own_colour_in_every_theme` |
 | `UI-COACH-DUEL-165` | `tests/coach/test_duel_page.py::test_the_figures_of_the_attack_follow_the_situation_touched` |
 | `UI-COACH-DUEL-166` to `-168`, `-170` | `tests/coach/test_duel_page.py::test_the_sections_follow_the_position_and_hold_both_players`; Manual: on the iPad, check the zones, the reception and service piles and the match cards against the player sheets |
-| `UI-COACH-DUEL-169` | `tests/unit/duel-model.test.js` « a rally is filed under the score before it, and the end of a set counts it again », `tests/unit/duel-model.test.js` « a rally off the court or outside the period is not counted » |
+| `UI-COACH-DUEL-169` | `tests/unit/duel-model.test.js` « a rally is filed under the score before it, and the end of a set counts it again », `tests/unit/duel-model.test.js` « a rally off the court or outside the period is not counted », `tests/unit/duel-model.test.js` « the end of the set starts at 10 in the deciding set given by the match format » |
 | Layout on iPad portrait | `tests/coach/test_duel_page.py::test_the_duel_fits_an_ipad_in_portrait_without_horizontal_scroll` |
 
 ## 10. History
@@ -187,3 +187,4 @@ region; colour is never the only signal (the letters A and B tell the players ap
 | 3.5 | 2026-12-10 | « NA » for a missing value (`-08`); the counts under a value wrap instead of being cut. |
 | 4.0 | 2026-12-10 | New page, validated section by section by the product owner: compact header with names that stay on top, one grid of indicators, attack by rotation and phase, zones and pressure, distribution, reception, service, moments of the score, match (`-160` to `-170`); player colours per theme; letter of the higher player instead of chevrons; no K1 / K2 / K3. The shortcut from the Analysis page is gone with that page. |
 | 4.1 | 2026-12-11 | No default partner (`-11`); service on four grades (`-168`); the rates of the attack detail panel are shares of the attempts again (they showed the counts written as percentages). |
+| 4.2 | 2026-12-19 | Audit: the end of the set starts at 10 in the deciding set of the match format, set 3 in a best-of-3 match (`-169`); the header version follows the history. |

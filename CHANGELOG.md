@@ -1,6 +1,40 @@
 # Changelog
 
-## Unreleased (since v1.28.0)
+## v1.29.0 — 2026-12-19
+
+The product is named **Volley Horizon** (formerly VolleyLive). Data stays compatible: the storage keys and the
+export formats keep their names.
+
+### Entry modes
+- New Match asks « Que vas-tu saisir ? »: SCORE (two « +1 » buttons), JOUEUR (one followed player in the four input
+  modes) or COMPLET; the match format (2 or 3 winning sets) is chosen there. At each set, serve or reception is
+  preselected with the FIVB alternation. The Coach View and the reports need COMPLET.
+
+### Synchronized mode, server and sharing
+- Optional account and server (Supabase): a match can be captured synchronized, sent event by event with an offline
+  outbox, and opened on another device; the server matches appear in the library.
+- Share a live match by link or QR code: the Spectator View follows it without an account; public club pages, club
+  directory and supporter links.
+- Follow a team: e-mail sign-in, per-team notification choices; video of the match (Twitch) next to the score.
+- Admin console (`admin.html`): clubs, teams, players and memberships, CSV export.
+- Privacy page and account deletion.
+
+### Coach View and Spectator View
+- The configurator, the profiles and « Analyse » are removed again (one Coach View, fewer settings); Duel page, player
+  sheet, ranking, team sheet and roster pages.
+- Spectator View: What Matters Now, follow a player, ranking, live score graph and momentum.
+- TEST role: a reference match replayed step by step to check the screens.
+
+### Quality
+- Audit of 2026-12-19 (`TO_DO/AUDIT-2026-12-19.md`): money time follows the match format (set 3 in a best-of-3
+  match); a link can only use the server of the build; a malformed link no longer stops the sharing; the admin CSV
+  export neutralises formulas; the spec checker resolves every cited test; 970 KB of test files left the offline
+  cache.
+- Room of the device: the library keeps at most 3.5 MB, a banner warns from 80 %, and a full device opens a sheet
+  to export then delete old matches (the current match is never cleared).
+- « Nouvelle version prête · Recharger »: a bubble offers to reload after an update, never during a capture.
+
+### Earlier in this version (v1.28.0 to the coach simplification)
 
 ### Coach View
 - Visual home screen « Accueil »: one live card per page; the Coach View opens on it.
@@ -23,7 +57,8 @@
 - SPEECH, voice capture: hold the button, say « 12 attaque point », release; same event as a tap, the controller's
   2-second result card, « annule », no guess on unknown words. Recognition by Vosk in the page with a French model
   (42 MB, downloaded once, then offline; nothing leaves the device). It replaces BOARD, which is removed.
-- Capture modes fit the screen (FOCUS, BOARD, GAMEPAD, POKER); orientation advice per mode in Settings.
+- Capture modes fit the screen (FOCUS, GAMEPAD, POKER, and BOARD until SPEECH replaced it); orientation advice per
+  mode in Settings.
 - Physical controller drives FOCUS; fixed role-based player layout option.
 - Matrix Full capture interface, portrait FLOW update.
 - Starting line-up per set, second libero and libero re-designation, substitutions restored (FIVB rules 7.3.2, 15,

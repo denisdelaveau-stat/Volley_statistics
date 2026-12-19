@@ -122,8 +122,11 @@ def test_pwa_cache_version_and_shell_assets():
     assert CACHE_NAME in service_worker
     assert "coach.css" in service_worker
     assert "coach.js" in service_worker
-    assert "match_record_reference.json" in service_worker
-    assert "reference-fixture.js" in service_worker
+    # The reference match and its fixture serve the tests only: the app never loads them, so they are not precached
+    # (about 970 KB, audit 2026-12-19). The demonstration match is.
+    assert "match_record_reference.json" not in service_worker
+    assert "reference-fixture.js" not in service_worker
+    assert "statistics/data/match_demo_v4.json" in service_worker
     for asset in ("index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png"):
         assert asset in service_worker
         assert (ROOT / asset).exists()

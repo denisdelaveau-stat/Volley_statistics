@@ -100,6 +100,19 @@ for (const file of specFiles) {
       }
       if (m[2] && !new RegExp('def ' + m[2] + '\\(').test(fs.readFileSync(testFile, 'utf8'))) missing.push(m[0]);
     }
+    // A short reference `::test_x` names a test of the last file cited before it, on the same table row.
+    for (const row of text.split('\n')) {
+      let file = null;
+      for (const m of row.matchAll(/`(tests\/[\w/.-]+\.py)(?:::\w+)?`|`::(\w+)`/g)) {
+        if (m[1]) file = m[1];
+        else if (!file) missing.push(m[0] + ' (no file before it)');
+        else {
+          const testFile = path.join(ROOT, file);
+          if (fs.existsSync(testFile) && !new RegExp('def ' + m[2] + '\\(').test(fs.readFileSync(testFile, 'utf8')))
+            missing.push(file + '::' + m[2]);
+        }
+      }
+    }
     for (const m of text.matchAll(/`(tests\/unit\/[\w-]+\.test\.js)` « ([^»]+?)(?:…)? »/g)) {
       const source = fs.readFileSync(path.join(ROOT, m[1]), 'utf8');
       const title = m[2].trim().replace(/…$/, '');

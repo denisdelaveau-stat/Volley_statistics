@@ -93,3 +93,12 @@ test('the balls of a setter are counted by the role of the hitter', () => {
   const out = D.setting({ byPlayer: { 4: 3, 9: 2, 5: 4, 10: 1, 7: 1 } }, (n) => roles[n]);
   assert.deepEqual({ ...out }, { oh: 5, mb: 4, opp: 1, other: 1 });
 });
+
+test('the end of the set starts at 10 in the deciding set given by the match format', () => {
+  const rallies = [
+    { set: 3, scoreA: 10, scoreB: 8 },
+    { set: 3, scoreA: 11, scoreB: 8 },
+  ];
+  assert.equal(D.moments(rallies, ['point', 'point']).money.played, 0, 'set 3 of a best-of-5 match is played to 25');
+  assert.equal(D.moments(rallies, ['point', 'point'], null, 3).money.played, 1, 'set 3 of a best-of-3 match');
+});

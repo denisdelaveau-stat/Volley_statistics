@@ -1,7 +1,7 @@
 {
-  "name": "volley-live",
+  "name": "volley-horizon",
   "private": true,
-  "description": "Development tooling for VolleyLive (formatting, lint and unit tests). The app itself has no build step.",
+  "description": "Development tooling for Volley Horizon (formatting, lint and unit tests). The app itself has no build step.",
   "scripts": {
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",

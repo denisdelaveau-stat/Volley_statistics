@@ -1,4 +1,4 @@
-# VolleyLive v1.28.0
+# Volley Horizon v1.29.0
 
 Offline-first volleyball capture, coach, spectator, library and reporting application. It is a progressive web app made of classic browser scripts: there is no build step.
 

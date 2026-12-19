@@ -7,7 +7,16 @@
 (function () {
   'use strict';
   var STORED = 'volleyLive.syncConfig.v1';
-  var cfg = { url: 'https://ihnbrgiidyrejisvcysj.supabase.co', key: '' };
+  // The project of this build. A share or supporter link carries a project and a key for a device that was never set
+  // up; only this project is accepted, so that a crafted link cannot point the device at another server (audit D1).
+  var PROJECT = 'ihnbrgiidyrejisvcysj';
+  window.VolleySyncHome = {
+    project: PROJECT,
+    accepts: function (project) {
+      return project === PROJECT;
+    },
+  };
+  var cfg = { url: 'https://' + PROJECT + '.supabase.co', key: '' };
   try {
     var o = JSON.parse(localStorage.getItem(STORED) || 'null');
     if (o && o.url && o.key) cfg = { url: String(o.url), key: String(o.key) };

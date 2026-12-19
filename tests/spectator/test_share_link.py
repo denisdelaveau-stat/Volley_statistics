@@ -7,7 +7,7 @@ from spectator_support import SPECTATOR_URI
 TEST_ROLE = None
 
 TOKEN = "a1" * 24
-LINK = SPECTATOR_URI + "#share=" + TOKEN + "&p=xprojectref12&k=sb_publishable_test"
+LINK = SPECTATOR_URI + "#share=" + TOKEN + "&p=ihnbrgiidyrejisvcysj&k=sb_publishable_test"
 
 # A fake server: shared_match() answers from window.__rows; window.__mode: ok | down | gone.
 SERVER = """
@@ -68,7 +68,7 @@ def test_a_link_shows_the_match_live_without_an_account_and_follows_new_points(b
     page, errors = open_link(browser, rows(2))
     assert "EN DIRECT" in state(page)
     assert page.evaluate("VolleySpectator.getModel().rallies.length") == 2
-    assert page.evaluate("window.__clientOptions.url") == "https://xprojectref12.supabase.co"
+    assert page.evaluate("window.__clientOptions.url") == "https://ihnbrgiidyrejisvcysj.supabase.co"
     assert page.evaluate("window.__clientOptions.options.auth.persistSession") is False
     page.evaluate("window.__rows = window.__rows.concat([%s])" % json.dumps(point(4, 3, 0)))
     page.wait_for_timeout(1600)
@@ -131,8 +131,24 @@ def test_offline_at_opening_shows_the_copy_kept_on_the_device(browser):
 
 
 def test_a_malformed_link_does_not_start_the_follow_mode(browser):
-    page, errors = open_link(browser, rows(1), link=SPECTATOR_URI + "#share=not-a-token&p=xprojectref12&k=sb_publishable_test")
+    page, errors = open_link(browser, rows(1), link=SPECTATOR_URI + "#share=not-a-token&p=ihnbrgiidyrejisvcysj&k=sb_publishable_test")
     assert page.locator("#shareState").count() == 0
+    assert page.evaluate("window.__calls.length") == 0
+    assert errors == []
+
+
+def test_a_lone_percent_in_the_link_is_ignored_and_the_match_still_opens(browser):
+    # decodeURIComponent throws on « %E0% »: the bad value is left out, the share module still starts (audit 2026-12-19).
+    page, errors = open_link(browser, rows(1), link=LINK + "&x=%E0%")
+    assert page.evaluate("typeof window.VolleySpectatorShare") == "object"
+    assert "EN DIRECT" in state(page)
+    assert errors == []
+
+
+def test_a_link_to_another_server_reads_nothing(browser):
+    # Only the project of the build is accepted from a link (audit D1).
+    page, errors = open_link(browser, rows(1), link=LINK.replace("ihnbrgiidyrejisvcysj", "attackerproject1"))
+    assert page.evaluate("window.__clientOptions") is None
     assert page.evaluate("window.__calls.length") == 0
     assert errors == []
 

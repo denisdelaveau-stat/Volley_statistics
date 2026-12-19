@@ -1101,11 +1101,17 @@
         return r.state;
       }),
       rallies = C.data.rallies || [],
-      current = +C.data.match.currentSet || 1;
-    return D.moments(rallies, states, function (r, i) {
-      if (C.period === 'match') return true;
-      return C.period === 'last10' ? i >= rallies.length - 10 : +r.set === current;
-    });
+      current = +C.data.match.currentSet || 1,
+      format = C.data.match.format || {};
+    return D.moments(
+      rallies,
+      states,
+      function (r, i) {
+        if (C.period === 'match') return true;
+        return C.period === 'last10' ? i >= rallies.length - 10 : +r.set === current;
+      },
+      format.setsToWin === 2 ? 3 : 5
+    );
   }
   function momentsSection(pa, pb) {
     var a = momentsOf(pa),

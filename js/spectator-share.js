@@ -19,7 +19,12 @@
       .split('&')
       .forEach(function (p) {
         var i = p.indexOf('=');
-        if (i > 0) out[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1));
+        if (i <= 0) return;
+        try {
+          out[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1));
+        } catch (e) {
+          /* a malformed value (a lone « % ») is left out: the rest of the link still works */
+        }
       });
     return out;
   }
@@ -80,7 +85,7 @@
   function config() {
     var own = window.VolleySyncConfig || {};
     if (own.url && own.key) return own;
-    if (found && found.key && /^[a-z0-9]{10,40}$/.test(found.project))
+    if (found && found.key && window.VolleySyncHome && window.VolleySyncHome.accepts(found.project))
       return { url: 'https://' + found.project + '.supabase.co', key: found.key };
     return null;
   }
