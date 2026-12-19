@@ -83,6 +83,35 @@
   function writeObject(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
   }
+  function saveReason(error) {
+    if (window.VolleyLibraryStorage && window.VolleyLibraryStorage.isQuota(error)) return t('runtime.storageFull');
+    return (error && error.message) || t('runtime.unknownError');
+  }
+  // Records a substitution in the match and the journal, or nothing: on a failure (full storage) the sheet stays open
+  // with the reason, the match keeps its previous substitutions.
+  function recordSubstitution(built, list) {
+    M.subs = M.subs || [];
+    M.subs.push(built.sub);
+    try {
+      writeObject(window.VolleyDomain.STORAGE.captureMatch, M);
+      if (typeof VC.logSubstitution === 'function') VC.logSubstitution(built.event);
+      else {
+        list.push(built.event);
+        writeObject(EVENTS_KEY, list);
+      }
+      return true;
+    } catch (error) {
+      M.subs.pop();
+      try {
+        writeObject(window.VolleyDomain.STORAGE.captureMatch, M);
+      } catch (ignored) {
+        // Writing back the previous match does not grow the storage.
+      }
+      subState.error = t('runtime.errorSave', { reason: saveReason(error) });
+      renderSubs();
+      return false;
+    }
+  }
   function defaultMode() {
     return window.matchMedia && window.matchMedia('(max-width:620px)').matches ? 'FOCUS' : 'FLOW';
   }
@@ -1079,7 +1108,12 @@
     e.scoreAfter = after;
     e.inputMode = state.mode;
     e.schemaVersion = 'runtime-input-v1';
-    writeObject(EVENTS_KEY, list);
+    try {
+      writeObject(EVENTS_KEY, list);
+    } catch (error) {
+      // The event is already recorded with the same fields by the capture; only this rewrite failed (full storage):
+      // the capture goes on, the next point shows the error.
+    }
     return e;
   }
   function haptic() {
@@ -1123,7 +1157,7 @@
       VC.commit(state.author, state.action, result, quality);
     } catch (error) {
       state.pending = false;
-      state.error = t('runtime.errorSave', { reason: (error && error.message) || t('runtime.unknownError') });
+      state.error = t('runtime.errorSave', { reason: saveReason(error) });
       render();
       return;
     } finally {
@@ -1454,15 +1488,7 @@
       unable: mode !== 'swap',
       redesignated: mode === 'redesignate',
     });
-    M.subs = M.subs || [];
-    M.subs.push(built.sub);
-    writeObject(window.VolleyDomain.STORAGE.captureMatch, M);
-    if (typeof VC.logSubstitution === 'function') VC.logSubstitution(built.event);
-    else {
-      var all = events();
-      all.push(built.event);
-      writeObject(EVENTS_KEY, all);
-    }
+    if (!recordSubstitution(built, events())) return false;
     state.feedback = t(
       mode === 'swap' ? 'subs.liberoSwapDone' : mode === 'unable' ? 'subs.unableDone' : 'subs.redesignateDone',
       { in: incoming, out: rule.current }
@@ -1497,15 +1523,7 @@
       eventId: uniqueEventId(),
       exceptional: !!exceptional,
     });
-    M.subs = M.subs || [];
-    M.subs.push(built.sub);
-    writeObject(window.VolleyDomain.STORAGE.captureMatch, M);
-    if (typeof VC.logSubstitution === 'function') VC.logSubstitution(built.event);
-    else {
-      var list = events();
-      list.push(built.event);
-      writeObject(EVENTS_KEY, list);
-    }
+    if (!recordSubstitution(built, events())) return false;
     state.feedback = t(exceptional ? 'subs.doneExceptional' : 'subs.done', { in: incoming, out: out });
     closeSubs();
     clear(true);
