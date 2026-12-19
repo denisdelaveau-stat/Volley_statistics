@@ -11,7 +11,13 @@
     client = null,
     session = null,
     listeners = [],
-    readyPromise = null;
+    readyPromise = null,
+    recovery = false;
+  // « Mot de passe oublié » (SYS-SHARE): the e-mail link of a reset opens the page signed in, in recovery: the card then
+  // asks for a new password. Known by the PASSWORD_RECOVERY event, or by a link used less than an hour after this
+  // device asked for it (the key below), in case the event is missed.
+  var RESET = 'volleyLive.reset.v1',
+    RESET_TTL = 3600 * 1000;
 
   function config() {
     return root.VolleySyncConfig || {};
@@ -33,8 +39,10 @@
     var make = factory || (root.supabase && root.supabase.createClient ? defaultFactory : null);
     if (!make) return null;
     client = make(config().url, config().key);
-    client.auth.onAuthStateChange(function (_event, s) {
+    client.auth.onAuthStateChange(function (event, s) {
       session = s || null;
+      if (event === 'PASSWORD_RECOVERY') recovery = true;
+      if (event === 'SIGNED_OUT') recovery = false;
       notify();
     });
     return client;
@@ -51,17 +59,35 @@
   }
   function state() {
     if (!configured()) return { status: 'UNCONFIGURED', email: null };
-    return signedIn()
-      ? { status: 'SIGNED_IN', email: session.user.email || '' }
-      : { status: 'SIGNED_OUT', email: null };
+    if (!signedIn()) return { status: 'SIGNED_OUT', email: null };
+    var s = { status: 'SIGNED_IN', email: session.user.email || '' };
+    if (recovery) s.recovery = true;
+    return s;
   }
   // Restores a stored session once, without ever blocking the interface.
   // The « ?code=… » of an e-mail link is used once by the client: it is removed from the address afterwards, the
   // « # » (a share link) kept.
+  function resetAsked() {
+    try {
+      var at = +root.localStorage.getItem(RESET);
+      return at > 0 && Date.now() - at < RESET_TTL;
+    } catch (e) {
+      return false;
+    }
+  }
+  function forgetReset() {
+    try {
+      root.localStorage.removeItem(RESET);
+    } catch (e) {
+      /* nothing kept */
+    }
+  }
   function dropCode() {
     try {
       var l = root.location;
-      if (!l || !/[?&]code=/.test(l.search || '') || !root.history) return;
+      if (!l || !/[?&]code=/.test(l.search || '')) return;
+      if (signedIn() && resetAsked()) recovery = true;
+      if (!root.history) return;
       var q = l.search
         .replace(/^\?/, '')
         .split('&')
@@ -194,6 +220,51 @@
         }
       );
     },
+    // « Mot de passe oublié ? »: Supabase sends a reset link to the address; it opens redirectTo on this device, signed
+    // in and in recovery. Resolves { ok } or { ok: false, error }. An unknown address is not revealed (Supabase answers
+    // ok as well).
+    resetPassword: function (email, redirectTo) {
+      var c = need();
+      if (!c) return NO;
+      return Promise.resolve(c.auth.resetPasswordForEmail(email, { redirectTo: redirectTo })).then(
+        function (r) {
+          if (r && r.error) return { ok: false, error: r.error.message || String(r.error) };
+          try {
+            root.localStorage.setItem(RESET, String(Date.now()));
+          } catch (e) {
+            /* the PASSWORD_RECOVERY event is enough */
+          }
+          return { ok: true };
+        },
+        function (e) {
+          return { ok: false, error: (e && e.message) || 'NETWORK' };
+        }
+      );
+    },
+    // New password of the signed-in account (after a reset link, or « CHANGER DE MOT DE PASSE »). Ends the recovery.
+    updatePassword: function (password) {
+      var c = need();
+      if (!c || !signedIn()) return NO;
+      return Promise.resolve(c.auth.updateUser({ password: password })).then(
+        function (r) {
+          if (r && r.error) return { ok: false, error: r.error.message || String(r.error) };
+          recovery = false;
+          forgetReset();
+          notify();
+          return { ok: true };
+        },
+        function (e) {
+          return { ok: false, error: (e && e.message) || 'NETWORK' };
+        }
+      );
+    },
+    // « ANNULER » of the new password: the account stays signed in with its password unchanged.
+    endRecovery: function () {
+      if (!recovery) return;
+      recovery = false;
+      forgetReset();
+      notify();
+    },
     signIn: function (email, password) {
       var c = need();
       return c ? answer(c.auth.signInWithPassword({ email: email, password: password })) : NO;
@@ -203,6 +274,7 @@
       if (!c) return NO;
       return Promise.resolve(c.auth.signOut()).then(function () {
         session = null;
+        recovery = false;
         notify();
         return { ok: true };
       });

@@ -1,6 +1,6 @@
 /* Volley Horizon v1.29.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-horizon-v1.29.0-b502';
+var CACHE = 'volley-horizon-v1.29.0-b504';
 var ASSETS = [
   './',
   'index.html',

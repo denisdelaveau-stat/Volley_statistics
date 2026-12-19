@@ -4,8 +4,8 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.21 |
-| Applies to | Volley Horizon v1.28.0 |
+| Version | 1.22 |
+| Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-19 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
 | Related specs | UI-HUB, UI-TEAMS, UI-LIBRARY, UI-COACH, UI-SPECTATOR, UI-REPORTS, UI-CAPTURE (gamepad, orientation), SYS-I18N (language), SYS-DESIGN-09 (themes), SYS-PWA (install hint), DOM-MATCH-05 (format) |
@@ -69,6 +69,7 @@ it, the navigation between screens, and Settings.
 | `UI-HOME-26` | **Sign-in by a link by e-mail** (spectator onboarding S2, SYS-SHARE-44, mock-up 5). Signed out, the account card shows in this order: the e-mail, the « 15 ans ou plus » box (`-23`), « RECEVOIR UN LIEN PAR E-MAIL » (full width, the main button, enabled once the box is ticked), the password, then « SE CONNECTER » and « CRÉER UN COMPTE ». The link button needs an e-mail address (« Saisis ton adresse e-mail. ») and sends a link that opens this page on this device, signed in; a new address creates the account. The card says « Lien envoyé à {e-mail}. Ouvre-le sur cet appareil pour te connecter. », or the reason of a refusal (for instance the e-mail limit of the server). Back from the link, the code leaves the address. The password stays for those who have one. | SYS-SHARE-44 |
 | `UI-HOME-27` | **Card « CLUBS »** (onboarding S4, SYS-SHARE-47). After the card of `-17` for SPECTATOR, COACH, ADMIN and TEST (not for SCORER, who records), a read card « SANS COMPTE » / « CLUBS » opens the directory of the Spectator View (`spectator.html#clubs`, UI-SPECTATOR-18). | SYS-SHARE-47 |
 | `UI-HOME-28` | **Setting « Écran de démarrage »** (product owner, 2026-12-19, mock-up A). After « Thème », a card « Écran de démarrage » holds one box « Afficher l’animation au lancement » (« « Voir plus loin » · une touche pour la passer »), ticked by default. The change is stored at once, like the theme (`volleyLive.splash.v1`: `on` / `off`); unticked, the animation of `-21` never plays, even when forced by `?splash`. | Product owner |
+| `UI-HOME-29` | **Forgotten password** (product owner, 2026-12-19, mock-up A). Signed out, a link « Mot de passe oublié ? » under « SE CONNECTER » / « CRÉER UN COMPTE » needs the typed e-mail (« Saisis ton adresse e-mail. »), not the « 15 ans ou plus » box, and asks the server for a reset e-mail; the card says « E-mail envoyé à {e-mail}. Ouvre le lien sur cet appareil pour choisir un nouveau mot de passe. » or the reason of a refusal. The link opens this page on this device, signed in and in recovery (event `PASSWORD_RECOVERY`, or a link used within an hour of the request, key `volleyLive.reset.v1`): Settings open by themselves on a box « NOUVEAU MOT DE PASSE » (« Tu es connecté par le lien reçu. Choisis ton nouveau mot de passe. »), with the new password, its confirmation, « ENREGISTRER » and « ANNULER ». Fewer than 8 characters or two different entries are refused with a message and the typed values stay; saved, the card says « Mot de passe enregistré. » and the box closes. « ANNULER » keeps the account signed in with its password unchanged. Signed in, « CHANGER DE MOT DE PASSE » opens the same box. | SYS-SHARE-29 |
 
 ## 5. States, errors and edge cases
 
@@ -120,6 +121,7 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | `UI-HOME-26` | `tests/home/test_account.py::test_a_link_by_e_mail_needs_the_box_and_an_address_then_says_where_it_went`; `tests/unit/sync-account.test.js` « a link by e-mail », « back from the e-mail link », « PKCE » |
 | `UI-HOME-27` | `tests/home/test_role.py` (the card per role), `tests/home/test_home.py::test_home_workspace_navigation_and_back_paths` |
 | `UI-HOME-28` | `tests/home/test_splash.py::test_the_setting_turns_the_animation_off_and_on_again` |
+| `UI-HOME-29` | `tests/home/test_account.py::test_forgot_password_sends_the_reset_e_mail_to_the_typed_address`, `::test_back_from_the_reset_link_settings_open_on_the_new_password`, `::test_signed_in_the_password_can_be_changed_or_the_box_cancelled`; `tests/unit/sync-account.test.js` « forgot password » |
 | `UI-HOME-16` | `tests/coach/test_player_sheet.py::test_the_sheet_lists_the_indicators_of_the_position_in_one_list` (no card in Réglages, no tier on the sheet) |
 
 ## 10. History
@@ -148,3 +150,4 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.19 | 2026-12-18 | Card « CLUBS » to the directory (`-27`). |
 | 1.20 | 2026-12-18 | `-09`: the format of Settings is the default proposed in New Match (UI-WIZARD-10). |
 | 1.21 | 2026-12-19 | Setting « Écran de démarrage », a box ticked by default (`-28`, mock-up A). |
+| 1.22 | 2026-12-19 | « Mot de passe oublié ? », the new password back from the link and « CHANGER DE MOT DE PASSE » (`-29`, mock-up A). |
