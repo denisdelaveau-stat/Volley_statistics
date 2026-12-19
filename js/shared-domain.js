@@ -29,6 +29,8 @@
     spectatorInsightsEnabled: 'volleySpectator.insights.enabled',
     language: 'volleyLive.language.v1',
     theme: 'volleyLive.theme.v1',
+    // Settings « Écran de démarrage »: 'off' hides the opening animation (js/splash.js); absent or 'on' shows it.
+    splash: 'volleyLive.splash.v1',
     role: 'volleyLive.role.v1',
     // Indicator tiers of the player sheet, setting removed (2026-12-09): deleted on load by js/coach-nav.js.
     playerTiers: 'volleyLive.playerTiers.v1',

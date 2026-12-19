@@ -3,6 +3,13 @@
   var KEY = 'vhSplashShown';
   var forced = /[?&]splash/.test(location.search);
   if (navigator.webdriver && !forced) return; /* automated tests: the overlay would block every click */
+  // Setting « Écran de démarrage » (UI-HOME, Settings): 'off' turns the animation off; on by default. The key is also
+  // VolleyDomain.STORAGE.splash, written here as text because this script runs before every other one.
+  try {
+    if (localStorage.getItem('volleyLive.splash.v1') === 'off') return; /* even with ?splash */
+  } catch (e) {
+    /* storage unreadable: the animation stays on */
+  }
   try {
     if (sessionStorage.getItem(KEY) && !forced) return;
     sessionStorage.setItem(KEY, '1');
