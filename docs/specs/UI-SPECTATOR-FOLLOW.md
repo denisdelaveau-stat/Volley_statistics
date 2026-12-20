@@ -42,7 +42,7 @@ This spec replaces the working document `VolleyLive_Spectator_Follow_a_player_sp
 - In scope: the follow tab of the Spectator View (layout on the square-module grid, narrow-window flow), followed
   players and their slots, the Spectator variant of the roster card, the player detail card (banner, statistic tiles,
   points over the set, highlights), the public « form » label, in-app and system alerts for followed players, strips
-  and footer of the tab, club publication controls (target, needs [SYS-SHARE](../../TO_DO/SYS-SHARE.md)), live behaviour, empty,
+  and footer of the tab, club publication controls (target, needs [SYS-SHARE](SYS-SHARE.md)), live behaviour, empty,
   partial and error states, accessibility, UI strings.
 - Out of scope: the shell, navigation and set selection (UI-SPECTATOR); the SCORES, TIMELINE, GRAPH and RANKING tabs
   (their own specs); the momentum algorithm of players (UI-COACH-ROSTER) and its indicators (UI-COACH-COMPARE (archived)); the grid
@@ -76,7 +76,7 @@ Shared terms (HOME / AWAY, rally, side-out) are in the [glossary](README.md).
 ## 4. Requirements
 
 Requirements of 4.9 (club publication) and the sharing parts of 4.7 and 4.10 depend on drafts not built yet
-([SYS-SHARE](../../TO_DO/SYS-SHARE.md), [SYS-SYNC](../../TO_DO/SYS-SYNC.md)); everything else works on the document the Spectator View loads
+([SYS-SHARE](SYS-SHARE.md), [SYS-SYNC](../../TO_DO/SYS-SYNC.md)); everything else works on the document the Spectator View loads
 today (UI-SPECTATOR-03).
 
 ### 4.1 Tab, data source and rosters

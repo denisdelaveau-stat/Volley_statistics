@@ -7,7 +7,7 @@
 | Version | 2.1 |
 | Applies to | Target architecture after Volley Horizon v1.28.0; reference document schema `volley-live` 2.1.0 |
 | Last review | 2026-12-11 |
-| Source of truth | None yet. The application as built is described by SYS-ARCH, SYS-DATA and SYS-JSON. |
+| Source of truth | None yet for this target. As built: SYS-ARCH, SYS-DATA, SYS-JSON, and for the server SYS-SHARE and SYS-SERVER (`docs/specs/`); the outbox, ACK and sequences of §S6.2 and §S12 are built there, the rest of this document is the target. |
 | Related specs | Current: SYS-ARCH, SYS-DATA, SYS-JSON, SYS-SEC, SYS-PWA, SYS-QA, DOM-MATCH, DOM-LINEUP, DOM-ROTATION, DOM-LIBERO, DOM-SUBS, DOM-STATS, UI-CAPTURE, UI-HUB, UI-LIBRARY, UI-REPORTS, UI-COACH, UI-SPECTATOR. Drafts: SYS-SERVER (server side), SYS-SHARE (accounts, sharing), SYS-SUMMARY (summary format), SYS-PROVIDER (DataVolley / Hudl, after the MVP), UI-REPORTS-SEASON, UI-REPORTS-GENERATION-NEXT |
 
 **Target:** Mobile-first web/PWA application for tablets and phones  
@@ -205,7 +205,7 @@ These do not block the baseline but require Architecture Decision Records:
 21. Sequence numbers — **decided 2026-12-11**: the server assigns `serverSequence` (`SYS-SYNC-07`, `-35`); the producer numbering of `SYS-SHARE` (D4) is the `clientSequence`, kept for ordering and gap detection on the producer side. Consumers apply contiguous `serverSequence` only (§S12.5).
 22. Roles — **decided 2026-12-11**: the MVP uses the roles of `SYS-SHARE` §6.4: anonymous (share link) = `VIEWER_PUBLIC`; a spectator has no account (the share link is `VIEWER_PUBLIC`); club `SCORER` = `SCORER`; club `COACH` = `COACH` + `MATCH_ADMIN` (without deletion); club `ADMIN` = `TENANT_ADMIN` + `MATCH_ADMIN`. The other roles of §S15 belong to the provider subsystem and are not offered in the MVP.
 23. Multi-club — **decided 2026-12-11**: every match, event, team and player carries a `clubId`; a lone user works in a personal club; a user can belong to several clubs; two clubs playing each other keep separate matches; a privacy review with a rule for minors comes before real data; backups and a quota per club come before the first real club (`SYS-SHARE-23` to `-27`).
-24. Delivery — **decided 2026-12-11**: three deliverable slices A (my matches online, individual profile), B (clubs and roles), C (providers and season), `TO_DO/SYS-SLICES.md`; the migrations are `supabase/migrations/001_core.sql` (A) and `002_clubs_and_roles.sql` (B).
+24. Delivery — **decided 2026-12-11**: three deliverable slices A (my matches online, individual profile), B (clubs and roles), C (providers and season), now `TO_DO/SERVER-NEXT.md`; the migrations are `supabase/migrations/001_core.sql` (A) and `002_clubs_and_roles.sql` (B).
 25. Synchronization engine — **decided 2026-12-11**: the producer's outbox is our own (single writer, append-only events); no third-party synchronization engine.
 26. TypeScript and build step — **timing decided 2026-12-11** (by default, no preference expressed): after slice B; decision 19 stands.
 27. Local match — **decided 2026-12-11**: a match chosen local at its creation stays local for ever, it is never converted to a synchronized match; its exported file can be imported later as a new synchronized match (`SYS-SHARE-13`, `-31`). The choice is final.
@@ -852,7 +852,7 @@ phase ends with the gate green (`SYS-QA`) and its specs moved to `docs/specs/`.
 | P5 | Share links (create, expire, revoke), deletion and retention, reconnection, `sw.js` assets, SYS-ARCH, observability, load and backup tests. | SYS-SHARE-11, -14; SYS-SERVER-02, -13 | Work package 6 (production); SYS-SHARE P5 |
 | After the MVP | Season consolidation and Coach Intelligence (`UI-REPORTS-SEASON`, `UI-COACH-INSIGHTS`); DataVolley / Hudl import and live feeds (`SYS-PROVIDER`). | | Work packages 3B and 6 (season) |
 
-The phases are delivered in three slices, detailed in `TO_DO/SYS-SLICES.md`: slice A (P0, P1, P3, and the share links and consumers of P4 and P5) gives an individual profile its matches online and a live link; slice B (P2) adds clubs and roles; slice C is the providers and the season. Each slice is usable on its own.
+The phases are delivered in three slices, now built up to slices A3 and D2 (`docs/specs/SYS-SHARE.md`, `docs/specs/SYS-SERVER.md`; what remains: `TO_DO/SERVER-NEXT.md`): slice A (P0, P1, P3, and the share links and consumers of P4 and P5) gives an individual profile its matches online and a live link; slice B (P2) adds clubs and roles; slice C is the providers and the season. Each slice is usable on its own.
 
 The first work on the backend is P1: a reviewed migration (`supabase/migrations/`), applied to `volleylive-dev` only after
 the schema and the RLS policies have been reviewed.

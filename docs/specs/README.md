@@ -33,6 +33,8 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [SYS-JSON](SYS-JSON.md) | Match document: unified JSON v2.1 and Capture v1 migration | Current |
 | [SYS-I18N](SYS-I18N.md) | Interface language (French / English) | Current |
 | [SYS-PWA](SYS-PWA.md) | Offline application, installation and updates | Current |
+| [SYS-SHARE](SYS-SHARE.md) | Server: real-time match sharing, accounts, clubs, share links, supporters, notifications | Current |
+| [SYS-SERVER](SYS-SERVER.md) | Server as built: Supabase database, writing function, access rules, notifications | Current |
 | [SYS-SEC](SYS-SEC.md) | Security and data integrity | Current |
 | [SYS-QA](SYS-QA.md) | Quality: tests, gate and continuous integration | Current |
 | [SYS-DESIGN](SYS-DESIGN.md) | Visual design system | Current |
@@ -93,7 +95,7 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | ID | Title |
 |---|---|
 | [SYS-SYNC](../../TO_DO/SYS-SYNC.md) | Data architecture and synchronization (target) |
-| [SYS-SHARE](../../TO_DO/SYS-SHARE.md) | Real-time match sharing, accounts and share links |
+| [SYS-SERVER-NEXT](../../TO_DO/SYS-SERVER-NEXT.md) | Server target not built: event engine, projections, statistics, API, observability, backups |
 | [SYS-SUMMARY](../../TO_DO/SYS-SUMMARY.md) | Match Summary JSON |
 | [UI-REPORTS-GENERATION-NEXT](../../TO_DO/UI-REPORTS-GENERATION-NEXT.md) | Match report generation: dedicated PDF, bookmarks, fonts, worker, log |
 | [UI-REPORTS-SEASON](../../TO_DO/UI-REPORTS-SEASON.md) | Consolidated season report |

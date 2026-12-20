@@ -8,7 +8,7 @@
 | Applies to | Volley Horizon v1.28.0 and later (console C1: branch `admin_console`, build 491) |
 | Last review | 2026-12-18 |
 | Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`); server: `supabase/migrations/008_players.sql` (functions `admin_*`), `014_admin_console.sql` (platform reads) |
-| Related specs | [SYS-DATABASE](../../TO_DO/SYS-DATABASE.md) (chapter 12, player model), [UI-TEAMS](UI-TEAMS.md), [SYS-SEC](SYS-SEC.md), [SYS-PWA](SYS-PWA.md); next steps: [ADMIN-CONSOLE](../../TO_DO/ADMIN-CONSOLE.md) (external spec FS-SPEC-ADMIN-001 aligned, slices C1 to C5) |
+| Related specs | [SYS-SERVER](SYS-SERVER.md) (migration 008, player model), [UI-TEAMS](UI-TEAMS.md), [SYS-SEC](SYS-SEC.md), [SYS-PWA](SYS-PWA.md); next steps: [ADMIN-CONSOLE](../../TO_DO/ADMIN-CONSOLE.md) (external spec FS-SPEC-ADMIN-001 aligned, slices C1 to C5) |
 
 ## 1. Purpose
 
@@ -24,7 +24,7 @@ bulk preparation; the capture of a match stays in the application.
 - Out of scope: members and invitations, coaches and scorers (C2), support role and audit log (C4), connection
   statistics (C5, after 1.0); the rule for
   minors (decided for later); the English interface (French only in this first version); the migration of the rosters
-  already embedded in the matches (no migration, SYS-DATABASE chapter 12).
+  already embedded in the matches (no migration, SYS-SERVER migration 008).
 
 ## 3. Definitions
 
