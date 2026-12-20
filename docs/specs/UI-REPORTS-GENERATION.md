@@ -8,7 +8,7 @@
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-10 |
 | Source of truth | `js/report-model.js` (`window.VolleyReportModel`: model, metric registry, invariants, SHA-256), `js/report-html.js` (`window.VolleyReportHtml`: HTML document, print style, embedded script, file names), `js/report.js` (`window.VolleyReportBuild`: load, validate, normalise), `match-hub.js` (« Rapports de match » buttons), `index.html` (`#matchReportDialog`) |
-| Related specs | UI-REPORTS (dialog and simple exports), UI-REPORTS-GENERATION-NEXT (dedicated PDF engine, bookmarks, fonts, worker, draft), UI-COACH-SET-SUMMARY (metrics and lead rules), UI-COACH-OPP (attack efficiency), SYS-SUMMARY (draft), DOM-STATS, SYS-JSON, SYS-SEC |
+| Related specs | UI-REPORTS (dialog and simple exports), a dedicated PDF engine (bookmarks, fonts, worker: not planned, dropped 2026-12-20), UI-COACH-SET-SUMMARY (metrics and lead rules), UI-COACH-OPP (attack efficiency), SYS-SUMMARY (draft), DOM-STATS, SYS-JSON, SYS-SEC |
 
 ## 1. Purpose
 
@@ -22,7 +22,7 @@ View.
   report model, its invariants and its log hash; the HTML report and its interaction; the PDF through the browser
   print engine (Method A); the player page; the entries of « Rapports de match »; errors.
 - Out of scope: dedicated PDF engine, bookmarks, embedded fonts and PDF metadata, Web Worker, generation log and
-  progress, prompt at the end of capture, report settings screen (UI-REPORTS-GENERATION-NEXT, draft); the match
+  progress, prompt at the end of capture, report settings screen (not planned); the match
   summary file (SYS-SUMMARY); season consolidation (UI-REPORTS-SEASON); sharing (SYS-SHARE).
 
 ## 3. Definitions

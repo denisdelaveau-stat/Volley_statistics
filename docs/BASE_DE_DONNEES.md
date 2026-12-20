@@ -7,6 +7,7 @@
 | Projet Supabase | `volleylive-test` (PostgreSQL 17, Francfort) |
 | Source | `supabase/migrations/001` à `007` |
 | Version PDF | `docs/VolleyHorizon_Base_de_donnees.pdf` |
+| Spec | [`docs/specs/SYS-SERVER.md`](specs/SYS-SERVER.md) : exigences, et migrations 008 à 014 résumées (§6) |
 
 Ce document décrit la base de données Supabase (PostgreSQL) de Volley Horizon : ses tables, ses règles d'accès, ses fonctions et les grands flux. Il est la référence de la structure ; il est écrit d'après les migrations `001` à `007` du dossier `supabase/migrations/`, qui font foi en cas de différence.
 
@@ -437,7 +438,4 @@ Total : 119 vérifications.
 
 ## 11. Évolutions prévues
 
-- Écran de gestion des membres et des invitations (les fonctions existent, pas l'écran) : tranche B.
-- Plan payant et sauvegardes, quotas, confirmation d'e-mail : tranche A4.
-- Règle pour les mineurs (visibilité des matchs publics) : question ouverte O6 de `TO_DO/SYS-SHARE.md`.
-- Équipes : un nom mal écrit crée une seconde équipe ; un écran de fusion serait utile.
+Les tâches restantes sont dans `docs/BACKLOG.md` (dont la mise à jour de ce document pour les migrations 008 à 014).

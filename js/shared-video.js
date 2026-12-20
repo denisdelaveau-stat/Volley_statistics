@@ -1,4 +1,4 @@
-/* Twitch video of a match, the pure part (short version of TO_DO/UI-SPECTATOR-VIDEO.md, layout E).
+/* Twitch video of a match, the pure part (short version of docs/archive/future-specs/UI-SPECTATOR-VIDEO.md, layout E).
  * - normalizeChannel: what the scorer types (a channel name or a twitch.tv address) → the channel name, or '' when
  *   the input is not a Twitch channel (4 to 25 letters, digits or _, lower case).
  * - channelOf: the channel stored in a match document (match.video.channel), or ''.

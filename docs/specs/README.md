@@ -33,6 +33,8 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [SYS-JSON](SYS-JSON.md) | Match document: unified JSON v2.1 and Capture v1 migration | Current |
 | [SYS-I18N](SYS-I18N.md) | Interface language (French / English) | Current |
 | [SYS-PWA](SYS-PWA.md) | Offline application, installation and updates | Current |
+| [SYS-SHARE](SYS-SHARE.md) | Server: real-time match sharing, accounts, clubs, share links, supporters, notifications | Current |
+| [SYS-SERVER](SYS-SERVER.md) | Server as built: Supabase database, writing function, access rules, notifications | Current |
 | [SYS-SEC](SYS-SEC.md) | Security and data integrity | Current |
 | [SYS-QA](SYS-QA.md) | Quality: tests, gate and continuous integration | Current |
 | [SYS-DESIGN](SYS-DESIGN.md) | Visual design system | Current |
@@ -86,20 +88,20 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-SPECTATOR-FOLLOW](UI-SPECTATOR-FOLLOW.md) | Spectator View: follow a player, player detail, highlights and alerts | Current |
 | [UI-SPECTATOR-VIDEO](UI-SPECTATOR-VIDEO.md) | Spectator View: Twitch live video (short version) | Current |
 
-### 2.4 Drafts (not implemented, in `TO_DO/`)
+### 2.4 Drafts
 
-Written on the same template, with status Draft; a draft moves here when it is implemented.
+`TO_DO/` holds only the work of release 1.0. What comes after it is listed in `docs/BACKLOG.md`; the drafts kept for
+those ideas are archived in `docs/archive/future-specs/`, to bring up to date before any work restarts. The other
+drafts (target synchronization SYS-SYNC, custom server SYS-SERVER-NEXT, report generation NEXT) were deleted on
+2026-12-20 and stay in the git history.
 
 | ID | Title |
 |---|---|
-| [SYS-SYNC](../../TO_DO/SYS-SYNC.md) | Data architecture and synchronization (target) |
-| [SYS-SHARE](../../TO_DO/SYS-SHARE.md) | Real-time match sharing, accounts and share links |
-| [SYS-SUMMARY](../../TO_DO/SYS-SUMMARY.md) | Match Summary JSON |
-| [UI-REPORTS-GENERATION-NEXT](../../TO_DO/UI-REPORTS-GENERATION-NEXT.md) | Match report generation: dedicated PDF, bookmarks, fonts, worker, log |
-| [UI-REPORTS-SEASON](../../TO_DO/UI-REPORTS-SEASON.md) | Consolidated season report |
-| [UI-COACH-DUEL-NEXT](../../TO_DO/UI-COACH-DUEL-NEXT.md) | Coach View: « Duel de poste », what is not built yet (transitions and reduced motion, stale-feed indicator, rest of the position fields, timed trial) |
-| [UI-SPECTATOR-VIDEO](../../TO_DO/UI-SPECTATOR-VIDEO.md) | Spectator View: Twitch live video, full target (later phases: API, central calibration, Companion View); the short version is built (`docs/specs/UI-SPECTATOR-VIDEO.md`) |
-| [UI-SPECTATOR-NOW](../../TO_DO/UI-SPECTATOR-NOW.md) | Spectator View: « What Matters Now » contextual insight |
+| [UI-COACH-DUEL-NEXT](../archive/future-specs/UI-COACH-DUEL-NEXT.md) | Coach View: « Duel de poste », rest of the position fields, setter distribution, libero regularity |
+| [SYS-SUMMARY](../archive/future-specs/SYS-SUMMARY.md) | Match Summary JSON |
+| [UI-REPORTS-SEASON](../archive/future-specs/UI-REPORTS-SEASON.md) | Consolidated season report |
+| [SYS-PROVIDER](../archive/future-specs/SYS-PROVIDER.md) | Provider imports (DataVolley, Hudl) |
+| [UI-SPECTATOR-VIDEO](../archive/future-specs/UI-SPECTATOR-VIDEO.md) | Spectator View: Twitch live video, full target (API, central calibration, Companion View); the short version is built (`UI-SPECTATOR-VIDEO`) |
 
 ## 3. Glossary
 
@@ -131,7 +133,7 @@ Written on the same template, with status Draft; a draft moves here when it is i
 | `VolleyLive_Coach_View_Specification.md`, `Volley_Live_Live_Statistics_UI_Specification_v1.1.md` | UI-COACH, UI-COACH-ROTATIONS, UI-COACH-ROSTER, UI-COACH-LIVE |
 | `UI-COACH-PLAYERS.md` (« Joueurs ») | UI-COACH-ROSTER (« Équipe »): the page « Joueurs » is replaced by « Équipe » (2026-12-07) |
 | `UI-COACH-GRID.md` (square-module grid) | Abandoned (2026-12-08): nothing built, the Coach View stays fixed (REQ1, REQ2); the 44 pt touch size is SYS-DESIGN-04, the square card is UI-COACH-ROSTER |
-| `UI-COACH-COMPARE.md` (position comparison page) | Abandoned (2026-12-08): not built; the Duel (UI-COACH-DUEL) covers its use; the indicator catalogue is UI-PLAYER-CARD 4.14; setter distribution, libero stability and the volume guard of the middle blockers are in `TO_DO/UI-COACH-DUEL-NEXT.md` |
+| `UI-COACH-COMPARE.md` (position comparison page) | Abandoned (2026-12-08): not built; the Duel (UI-COACH-DUEL) covers its use; the indicator catalogue is UI-PLAYER-CARD 4.14; setter distribution, libero stability and the volume guard of the middle blockers are in `docs/archive/future-specs/UI-COACH-DUEL-NEXT.md` |
 | `UI-COACH-ANALYSIS.md`, `UI-COACH-ANALYSIS-NEXT.md` (« Analyse · Joueurs × Actions ») | Removed on 2026-12-10: redundant with the Duel, the ranking and « Équipe » |
 | `UI-COACH-ANALYSIS` saved views, options pane, player picker | Abandoned (2026-12-08, REQ1): `docs/archive/superseded-specs/UI-COACH-ANALYSIS-views-and-options.md` |
 | `VolleyLive_Mobile_Coach_View_OPP_Rotation_Spec_EN.md` | UI-COACH-OPP |

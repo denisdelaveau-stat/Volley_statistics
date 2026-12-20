@@ -1,0 +1,126 @@
+# SYS-SERVER — Server as built: Supabase database, writing function, access rules and notifications
+
+| Field | Value |
+|---|---|
+| Spec ID | `SYS-SERVER` |
+| Status | Current |
+| Version | 1.0 |
+| Applies to | Volley Horizon v1.29.0 |
+| Last review | 2026-12-20 |
+| Source of truth | `supabase/migrations/001_core.sql` to `014_admin_console.sql`, `supabase/functions/notify-match-start/`, `supabase/tests/database/` (pgTAP), `supabase/apply-remote.mjs`, `supabase/tests/run-remote.mjs` |
+| Related specs | SYS-SHARE (product rules: accounts, clubs, links, supporters, notifications), SYS-SEC, SYS-JSON, SYS-QA (TEST_SYS) |
+
+The table-by-table description in French is `docs/BASE_DE_DONNEES.md` (migrations 001 to 007; the later ones are
+summarized in §6 and §10 below). The requirement numbers come from the draft extracted from SYS-SYNC 1.4.4 on
+2026-12-11; those not built (`-02`, `-04`, `-07` to `-11`) described a custom server replaced by Supabase and were dropped on
+2026-12-20 (git history); `-16`, backups, is tracked in `TO_DO/RELEASE-1.0.md`.
+
+## 1. Purpose
+
+The server side of Volley Horizon as it runs today: a managed Postgres backend (Supabase) that stores the events of the
+capture as the source of truth, gives them their server order, lets the consumers read them, and enforces who can read
+and write. The product rules (who may share, subscribe, delete) are in SYS-SHARE; this spec says how the database
+carries them.
+
+## 2. Scope
+
+- In scope: the tables, the writing function and its acknowledgements, row-level security, the functions open to a
+  visitor with a link, the notification queue and its Edge Function, the migrations and their tests, secrets.
+- Out of scope: the product rules (SYS-SHARE); the client side of the synchronization (`js/sync-*.js`, SYS-SHARE §6);
+  a custom server with an event engine, projections, statistics and a REST API (not planned).
+
+## 3. Definitions
+
+- Backend: the Supabase project (database, authentication, row-level security, Edge Functions). Development and tests
+  use `volleylive-test` (Frankfurt, PostgreSQL 17, Free plan); `volleylive-dev` was created on 2026-12-11.
+- `serverSequence`: the order the server gives to the events of one match, 1, 2, 3 … with no gap.
+- `clientSequence`: the order the capturing device gives to its own events.
+- `matchRevision`: a counter of the match, raised by every accepted event.
+- RPC: a database function called by the browser; it is the only way to write.
+
+## 4. Requirements
+
+| ID | Requirement | Rule / source |
+|---|---|---|
+| `SYS-SERVER-01` | Access controls prevent unauthorized read and write: every table has row-level security, clients write only through functions, and a refused request never says whether the content exists (`NOT_FOUND` for missing and forbidden alike). | SYS-SYNC-23, SYS-SHARE-28 |
+| `SYS-SERVER-03` | Events are written by one function, `ingest_events(match, client, events)`, in one transaction, all or nothing: signed-in account, membership of the club of the match with role `SCORER`, `COACH` or `ADMIN`, one writing device per match (`WRITER_CONFLICT`), envelope fields present (`INVALID_EVENT`), `EVENT_CORRECTED` only for `COACH` and `ADMIN`, `clientSequence` without gap (`CLIENT_SEQUENCE_GAP` with the next expected one), then the next `serverSequence` and `matchRevision`, and an acknowledgement per event. An `eventId` already stored with the same payload is acknowledged again (`idempotentReplay: true`) and nothing is written; with another payload it is refused (`EVENT_ID_PAYLOAD_MISMATCH`). | SYS-SYNC §S7.1, §S12.2 |
+| `SYS-SERVER-05` | The event table is append-only: no client updates or deletes a row; `eventId` is unique; `(matchId, serverSequence)` is the key. An undo is a new `EVENT_VOIDED` event. Rows are removed only with their match (`delete_match`, account deletion, SYS-SHARE-14). | SYS-SYNC §S7.3 |
+| `SYS-SERVER-06` | The event, the new `matchRevision`, the `serverSequence` and the state of the match (`LIVE` on `MATCH_STARTED`, `ENDED` on `MATCH_ENDED`) are written in the same transaction; the acknowledgement is returned only after it. | SYS-SYNC §S14 |
+| `SYS-SERVER-12` | Traffic is TLS only (Supabase); authorization is checked per match; an event payload over 64 KB is refused (`match_events.payload`); secrets and share-link tokens never appear in the data a client reads (only a token hash is stored). | SYS-SYNC §S15 |
+| `SYS-SERVER-13` | An event reaches a viewer within 3 s on a mobile network (SYS-SHARE-01). Measured: coach views by « Postgres changes », median 500 ms, p95 744 ms; link viewers by polling `shared_match()` every second, median 887 ms, p95 1271 ms; ingestion round trip median 232 ms. | SYS-SHARE-01 |
+| `SYS-SERVER-14` | The service-role key and the database password are never in the client code or in the repository; the browser uses the publishable key only. The private keys of the notifications (`VAPID_PRIVATE_KEY`, `WEBHOOK_SECRET`) are secrets of the Edge Function. | Security |
+| `SYS-SERVER-15` | Every table that holds club data carries `club_id`, each event row included; the row-level-security policies test club membership with an indexed function, never a single owner. | SYS-SHARE-23 |
+| `SYS-SERVER-17` | Deny by default: row-level security is on for every table of the exposed schema, a table without a policy is unreadable and unwritable, and a visitor without an account reads only through functions that apply the publication filter (no private note, comment, correction reason or diagnostic; first name and number only, SYS-SHARE-26). | SYS-SHARE-28 |
+| `SYS-SERVER-18` | The schema lives in Git as numbered migrations (`supabase/migrations/`), each with a pgTAP test file (`supabase/tests/database/`); a migration is applied to the test project by `supabase/apply-remote.mjs`, which records it like `db push`, and its pgTAP file passes there before the next one. | Delivery rule |
+| `SYS-SERVER-19` | Notifications go through a queue table filled by the database (a trigger on `MATCH_STARTED` and `MATCH_ENDED`, once per match and kind) and an Edge Function `notify-match-start` woken by a database webhook; it sends Web Push to the devices of the followers and forgets a device the push service no longer knows (404, 410). | SYS-SHARE-42, -49 |
+
+## 5. States, errors and edge cases
+
+| Situation | Behaviour |
+|---|---|
+| Same `eventId`, same content | The same acknowledgement, `idempotentReplay: true`; nothing is written. |
+| Same `eventId`, different content | `EVENT_ID_PAYLOAD_MISMATCH`; the batch is refused. |
+| Match of another club, or missing | `NOT_FOUND`, the same answer in both cases. |
+| A second device writes the match | `WRITER_CONFLICT`; the capture shows the Match Hub conflict message (SYS-SHARE-07). |
+| Gap in `clientSequence` | `CLIENT_SEQUENCE_GAP` with the next expected sequence; the outbox sends again from there. |
+| Backend unavailable | The capture keeps working on the device; the outbox sends later (SYS-SHARE-03). |
+| Last admin deletes their account while the club has other members | `LAST_ADMIN` until another admin is named (SYS-SHARE-14). |
+
+## 6. Data
+
+| Migration | Content |
+|---|---|
+| `001_core` | `profiles`, `platform_admins`, `clubs` (`kind` `CLUB` or `PERSONAL`), `club_members` (one role per club), `matches` (`club_id`, `owner_id`, `last_sequence`, `match_revision`, `status`, writer), `match_events`, `share_links` (token hash, expiry, revocation); `ingest_events`, `delete_match`, `shared_match` |
+| `002_clubs_and_roles` | `club_invitations`; club creation granted by the platform, conversion of the personal club, invitations, members and roles |
+| `003_match_updated` | Event type `MATCH_UPDATED`: the match object travels in `{ match }` of `MATCH_CREATED` and each `MATCH_UPDATED`; a reader takes the last one |
+| `004_scorer_share_links` | A `SCORER` creates and revokes the links of a match; the club link stays `COACH` and `ADMIN` |
+| `005_publication_filter` | `strip_private`, `public_events`; `shared_match`, `shared_club_live`, `shared_club_match` (a match ended less than 30 minutes ago still opens) |
+| `006_supporters` | `club_teams`, `club_subscriptions`, `team_follows`, `matches.team_id`; subscription links, followable teams, live matches of the followed teams, `supporter_match` |
+| `007_match_start_notifications` | `push_subscriptions`, `match_notifications` (queue), recipients, sent marks |
+| `008_players` | Players and memberships of the administration page (UI-ADMIN) |
+| `009_match_video` | `matches.video`; who may set the Twitch channel (SYS-SHARE-43) |
+| `010_privacy` | First name only in public views (`public_names`); `delete_my_account`; author columns set to null on deletion |
+| `011_notify_from_share` | « ÊTRE PRÉVENU » from a link (SYS-SHARE-44) |
+| `012_invite_kit` | Channel of the first subscription, invitation by a supporter (SYS-SHARE-45, -46) |
+| `013_directory_and_final_result` | Team levels, club directory, `public_match`, final result notification (SYS-SHARE-47 to -49) |
+| `014_admin_console` | Lists and settings for the platform administrator (SYS-SHARE-50) |
+
+A second device rebuilds the capture document from the events (`js/sync-document.js`): the last match object, the
+action and line-up events in server order without those voided by `EVENT_VOIDED`, and the chart data of the current set.
+
+## 7. Interface
+
+The browser calls the functions through the Supabase client with the publishable key: `ingest_events` for the capture,
+`shared_match`, `shared_club_live`, `shared_club_match`, `public_match` and `club_directory` for a visitor, and the
+account, club, link, supporter and administration functions listed per migration in §6. The Edge Function
+`notify-match-start` is called only by the database webhook. Deployment: `supabase/apply-remote.mjs` (migrations),
+`supabase/deploy-function.mjs` (function), guide `supabase/GUIDE_SUPABASE.md`.
+
+## 8. Accessibility and language
+
+The server returns machine-readable error codes; the clients translate them (SYS-I18N). Nothing in this spec is shown to
+the user as is.
+
+## 9. Acceptance and traceability
+
+| Requirement | Verified by |
+|---|---|
+| `SYS-SERVER-01`, `-15`, `-17` | pgTAP 001 to 014 on the test project, run by `tests/test_sys/test_database.py::test_0b_every_pgtap_check_passes_on_the_test_project` (base); `tests/test_sys/test_devices.py::test_3_accounts_are_isolated_bruno_never_sees_alices_matches`, `::test_7_a_scorer_reads_neither_events_nor_links_but_sees_the_club` (base), `tests/test_sys/test_supporters.py::test_10_8_a_supporter_never_reads_the_club_matches_themselves` |
+| `SYS-SERVER-03` | `tests/test_sys/test_offline_accounts.py::test_2_points_wait_offline_then_arrive_in_order_without_duplicate` (no duplicate after a resend); `tests/test_sys/test_requirements.py::test_share_07_a_second_device_cannot_write_the_match` (`WRITER_CONFLICT`); pgTAP 001 |
+| `SYS-SERVER-05` | `tests/test_sys/test_requirements.py::test_server_05_events_are_append_only` |
+| `SYS-SERVER-06` | pgTAP 001 (revision, sequence and state in one call); `tests/test_sys/test_share.py::test_5_8_the_end_of_the_match_reaches_the_visitor` |
+| `SYS-SERVER-12` | `tests/test_sys/test_requirements.py::test_server_12_an_event_too_large_is_refused`; the rate limit is not tested |
+| `SYS-SERVER-13` | `tests/test_sys/test_requirements.py::test_share_01_a_point_reaches_the_follower_within_3_seconds`; spike `supabase/spike/latency.html` (2026-12-11) |
+| `SYS-SERVER-14` | `tests/test_sys/test_secrets.py::test_server_14_no_secret_in_the_repository` |
+| `SYS-SERVER-18` | pgTAP files 001 to 014, one per migration, green on the test project (`tests/test_sys/test_database.py::test_0b_every_pgtap_check_passes_on_the_test_project`) |
+| `SYS-SERVER-19` | pgTAP 007 and 013 (queue, recipients, kinds); `tests/test_sys/test_notifications.py::test_12_one_notification_only_for_the_followed_team_and_the_switch_on` (base); delivery by the push service: by hand (SYS-MANUAL-TESTS §3, §6), not yet installed on the test project |
+
+## 10. History
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-11 | Draft extracted from SYS-SYNC 1.4.4; profile on the managed backend. |
+| 0.2 – 0.6 | 2026-12-11 – 12 | Slices A1 to A3 and D1, D2: migrations 001 to 007, realtime choice and measures. |
+| 0.7 | 2026-12-13 | TEST_SYS traces `-03`, `-05`, `-12`, `-13`, `-14`, `-15`, `-17`. |
+| 0.8 – 0.14 | 2026-12-17 – 18 | Migrations 009 to 014 (video, privacy, notify from a link, invitation kit, directory and final result, admin console); `apply-remote.mjs`; test data cleanup by `tests/test_sys/db.mjs cleanup`. |
+| 1.0 | 2026-12-20 | The built part moves to `docs/specs/` with status Current: `-01`, `-03`, `-05`, `-06`, `-12` to `-15`, `-17`, rewritten to match the code; new `-18` (migrations and their tests) and `-19` (notification queue). The target (`-02`, `-04`, `-07` to `-11`, `-16`, event engine, projections, statistics, API, observability) stays in `docs/archive/future-specs/SYS-SERVER-NEXT.md`. |

@@ -2,13 +2,13 @@
 
 | Field | Value |
 |---|---|
-| Spec ID | `SYS-SHARE` (proposed; the spec moves to `docs/specs/` when it is implemented) |
-| Status | Draft |
-| Version | 0.23 |
-| Applies to | Target, after Volley Horizon v1.28.0 |
-| Last review | 2026-12-18 |
-| Source of truth | None yet. The application as built keeps every match on the device (SYS-DATA). |
-| Related specs | SYS-SYNC (events, ordering, synchronization protocol, delivery plan), SYS-SERVER (server, API, security, hosting), SYS-SUMMARY, SYS-JSON (schema 2.1 document), SYS-DATA, SYS-SEC, UI-HUB (conflict dialog), UI-SPECTATOR, UI-COACH |
+| Spec ID | `SYS-SHARE` |
+| Status | Current |
+| Version | 1.0 |
+| Applies to | Volley Horizon v1.29.0 |
+| Last review | 2026-12-20 |
+| Source of truth | `supabase/migrations/` (001 to 014: tables, functions, row-level security), `supabase/functions/` (notifications), `js/sync-*.js` (account, outbox, capture bridge, library, share links, Spectator View by link) |
+| Related specs | SYS-SERVER (the server as built), SYS-SUMMARY, SYS-JSON (schema 2.1 document), SYS-DATA, SYS-SEC, UI-HUB (conflict dialog), UI-SPECTATOR, UI-COACH |
 
 ## 1. Purpose
 
@@ -155,7 +155,7 @@ includes `CORRECTION` (SYS-JSON); `clientSequence` and `serverSequence` are defi
 | Create and revoke share links | No | Yes |
 | Club account | No | Yes |
 
-### 6.3 Targets (to validate in P1)
+### 6.3 Targets (measured by TEST_SYS, `-01`, `-03`)
 
 | Metric | Target |
 |---|---|
@@ -163,7 +163,7 @@ includes `CORRECTION` (SYS-JSON); `clientSequence` and `serverSequence` are defi
 | Reconnection after 2 min offline (about 20 events) | All events, in order, no duplicates, no reload |
 | Download of a full match | Under 5 s; a few hundred KB per match (to measure) |
 
-### 6.4 Club roles (proposed, to confirm)
+### 6.4 Club roles
 
 | Action in a club | Spectator (share link, no account) | `SCORER` | `COACH` | `ADMIN` |
 |---|---|---|---|---|
@@ -197,7 +197,7 @@ can be assigned to one named scorer.
  [Spectator View] [Coach View]  — anonymous via share link, or signed in · live state | offline copy
 ```
 
-The phases P0 to P5 are the delivery plan of SYS-SYNC §S20 (one plan for sharing, synchronization and the server), delivered in the slices A, B and C of `TO_DO/SYS-SLICES.md`.
+What remains of the server work (slices A4, B, C, the open questions below) is in `docs/BACKLOG.md`.
 
 ## 8. Accessibility and language
 
@@ -208,43 +208,44 @@ SYS-I18N.
 
 Automated by TEST_SYS (`tests/test_sys/`, SYS-QA-15) against the test project: an iPhone, an iPad and a PC as separate
 browser contexts, fresh fictional accounts at every test. « (base) » marks a test that runs only when
-`SUPABASE_DB_URL` is set; pgTAP is `supabase/tests/database/`. A requirement not built yet has an expected failure.
+`SUPABASE_DB_URL` is set; pgTAP is `supabase/tests/database/`. Every requirement is built; `-27` (backups and storage quota) is a check before the first real club, not a test.
 
 | Requirement | Verified by |
 |---|---|
 | `SYS-SHARE-01` | `tests/test_sys/test_requirements.py::test_share_01_a_point_reaches_the_follower_within_3_seconds` (measured, three points) |
 | `SYS-SHARE-02` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_then_loses_and_finds_the_network` (Spectator View without reload); the Coach View polls the server every 3 s and downloads the match again only when `last_sequence` moved: `test_requirements.py::test_share_02_the_coach_view_follows_the_match_without_reload` |
 | `SYS-SHARE-03` | `tests/test_sys/test_offline_accounts.py::test_2_points_wait_offline_then_arrive_in_order_without_duplicate` (offline, app closed and reopened, order, no duplicate) |
-| `SYS-SHARE-04` | `tests/test_sys/test_requirements.py::test_share_04_a_late_follower_gets_the_whole_current_state`; stream drop: `test_share.py::test_5_a_visitor_follows_live_…` |
+| `SYS-SHARE-04` | `tests/test_sys/test_requirements.py::test_share_04_a_late_follower_gets_the_whole_current_state`; stream drop: `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_then_loses_and_finds_the_network` |
 | `SYS-SHARE-05` | `tests/test_sys/test_devices.py::test_1_undo_after_sending_voids_the_point_on_the_server`, `test_requirements.py::test_share_05_an_undo_reaches_the_follower` |
 | `SYS-SHARE-06` | Browser tests of the library and of the import (older archives) |
 | `SYS-SHARE-07` | `tests/test_sys/test_requirements.py::test_share_07_a_second_device_cannot_write_the_match` (API), `::test_share_07_a_second_device_holding_the_match_is_told_and_keeps_its_point` (screen); pgTAP 001 |
 | `SYS-SHARE-08` | `tests/test_sys/test_share.py::test_6_read_only_revoked_and_forged_links`; pgTAP 001, 005 |
-| `SYS-SHARE-09`, `-10` | `tests/test_sys/test_devices.py::test_1_…`, `test_offline_accounts.py::test_3_…` |
-| `SYS-SHARE-11`, `-39` | `tests/test_sys/test_share.py::test_4_the_coach_shares_…`, `::test_6_read_only_revoked_and_forged_links`, `test_club_link_and_rest.py::test_4_5_4_8_4_9_…`; expiry: pgTAP 001 |
-| `SYS-SHARE-12` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_…` (« COPIE HORS LIGNE »), `test_devices.py::test_1_the_phone_records_…` (copy downloaded) |
+| `SYS-SHARE-09`, `-10` | `tests/test_sys/test_devices.py::test_1_the_phone_records_and_the_pad_sees_every_point_once`, `tests/test_sys/test_offline_accounts.py::test_3_signing_out_removes_the_server_copies_and_signing_in_brings_them_back` |
+| `SYS-SHARE-11`, `-39` | `tests/test_sys/test_share.py::test_4_the_coach_shares_a_server_match_and_sees_the_active_link`, `::test_6_read_only_revoked_and_forged_links`, `test_club_link_and_rest.py::test_4_5_4_8_4_9_…`; expiry: pgTAP 001 |
+| `SYS-SHARE-12` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_then_loses_and_finds_the_network` (« COPIE HORS LIGNE »), `tests/test_sys/test_devices.py::test_1_the_phone_records_and_the_pad_sees_every_point_once` (copy downloaded) |
 | `SYS-SHARE-13` | `tests/test_sys/test_requirements.py::test_share_13_a_local_match_file_is_sent_to_the_account_once`; unit `tests/unit/sync-document.test.js` (import: …) |
 | `SYS-SHARE-14` | `tests/test_sys/test_requirements.py::test_share_14_deleting_a_match_ends_its_link`; pgTAP 010 (deletion of an account, `LAST_ADMIN`); `tests/home/test_privacy.py` (delete my account, delete from the server); `tests/unit/sync-account.test.js` « account deletion » |
+| `SYS-SHARE-15` | Retired in 0.6 (no test) |
 | `SYS-SHARE-16` | `tests/test_sys/test_requirements.py::test_share_16_the_capture_shows_pending_events_and_the_account`; the time of the last sync is shown in the bubble of the sync dot (`outbox.lastSyncAt`): `::test_share_16_the_capture_shows_the_time_of_the_last_sync` |
-| `SYS-SHARE-17`, `-18` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_…`, `::test_5_8_the_end_of_the_match_reaches_the_visitor` |
-| `SYS-SHARE-19` to `-22` | P1 spike findings recorded in this spec; P0 gate green |
-| `SYS-SHARE-23`, `-28` | `tests/test_sys/test_devices.py::test_3_accounts_are_isolated_…`, `test_supporters.py::test_10_8_…`; pgTAP 001, 002 |
+| `SYS-SHARE-17`, `-18` | `tests/test_sys/test_share.py::test_5_a_visitor_follows_live_then_loses_and_finds_the_network`, `::test_5_8_the_end_of_the_match_reaches_the_visitor` |
+| `SYS-SHARE-19` to `-22` | P1 spike (`supabase/spike/`), P0 gate green; in use by every TEST_SYS test above |
+| `SYS-SHARE-23`, `-28` | `tests/test_sys/test_devices.py::test_3_accounts_are_isolated_bruno_never_sees_alices_matches`, `test_supporters.py::test_10_8_…`; pgTAP 001, 002 |
 | `SYS-SHARE-24` | `tests/test_sys/test_requirements.py::test_share_24_the_active_club_is_chosen_in_the_settings_and_filters_the_library` (needs `SUPABASE_DB_URL`); unit `tests/unit/sync-account.test.js` (several clubs, active club) |
 | `SYS-SHARE-25` | pgTAP 002 |
 | `SYS-SHARE-26`, `-27` | Privacy review and backups recorded before the first real club (not a test); pgTAP 010 (first names in the public views); `tests/home/test_privacy.py::test_sign_up_needs_the_15_or_older_box_and_sign_in_does_not` |
-| `SYS-SHARE-29` | `tests/test_sys/test_devices.py::test_7_…` (base); pgTAP 002, 004 |
+| `SYS-SHARE-29` | `tests/test_sys/test_devices.py::test_7_a_scorer_reads_neither_events_nor_links_but_sees_the_club` (base); pgTAP 002, 004 |
 | `SYS-SHARE-30` | `tests/test_sys/test_requirements.py::test_share_30_the_role_of_the_settings_grants_no_right` |
 | `SYS-SHARE-31` | `tests/test_sys/test_devices.py::test_1_a_local_match_never_reaches_the_server`, `test_share.py::test_4_a_local_match_has_no_share_button` |
 | `SYS-SHARE-32` | Browser tests of the export and import of the library |
 | `SYS-SHARE-33` to `-36` | `tests/test_sys/conftest.py` fixture `club` (base: grant by the platform, conversion of the personal environment), `test_admin_web.py` (base); pgTAP 002 |
-| `SYS-SHARE-37` | `tests/test_sys/test_devices.py::test_7_…` (base: invitation made and accepted); pgTAP 002 |
+| `SYS-SHARE-37` | `tests/test_sys/test_devices.py::test_7_a_scorer_reads_neither_events_nor_links_but_sees_the_club` (base: invitation made and accepted); pgTAP 002 |
 | `SYS-SHARE-38` | `tests/test_sys/test_club_link_and_rest.py::test_7b_the_club_link_lists_live_matches_follows_one_and_can_be_revoked`; pgTAP 001, 005 |
 | `SYS-SHARE-40`, `-41` | `tests/test_sys/test_supporters.py` (subscription, ticked teams, count without names, live matches, leaving, revoked link), `test_club_link_and_rest.py::test_10_4_to_10_7_…`; pgTAP 006 |
 | `SYS-SHARE-42` | `tests/test_sys/test_notifications.py::test_12_one_notification_only_for_the_followed_team_and_the_switch_on` (base), `::test_12_10_…`; `tests/unit/sw-push.test.js`; pgTAP 007; delivery by the push service: by hand |
 | `SYS-SHARE-43` | pgTAP 009 (21 checks); `tests/spectator/test_video_share.py`; `tests/unit/sync-share-view.test.js` |
 | `SYS-SHARE-44` | pgTAP 011 (16 checks); `tests/spectator/test_notify.py` (10); `tests/test_sys/test_notify_from_share.py` (real server, green 2026-12-17: TEST_SYS 81 passed); `tests/unit/sync-account.test.js` « a link by e-mail », « PKCE »; the e-mail itself: SYS-MANUAL-TESTS 4.1 to 4.3 |
 | `SYS-SHARE-45`, `-46` | pgTAP 012 (green on the test project 2026-12-18; 18 checks: channel kept, unknown channel, invitation by a supporter only, `invite` wins, first channel kept, `TOO_MANY`, `notify`, counts for the club only, revoked invitation); `tests/library/test_invite_kit.py` (12) |
-| `SYS-SHARE-47`, `-48` | pgTAP 013 (30 checks with `-49`: levels and their errors, directory of listed clubs only, no personal club, city needed, club page, public match live or ended < 30 min, no private team, follow with `directory`, 7 channels); `tests/spectator/test_clubs.py` (10); `tests/library/test_directory_settings.py`; `tests/library/test_share_links.py`; `tests/test_sys/test_devices.py::test_8_…` (levels) |
+| `SYS-SHARE-47`, `-48` | pgTAP 013 (30 checks with `-49`: levels and their errors, directory of listed clubs only, no personal club, city needed, club page, public match live or ended < 30 min, no private team, follow with `directory`, 7 channels); `tests/spectator/test_clubs.py` (10); `tests/library/test_directory_settings.py`; `tests/library/test_share_links.py`; `tests/test_sys/test_devices.py::test_8_the_coach_supporters_sheet_lists_the_team_and_makes_it_followable` (levels) |
 | `SYS-SHARE-49` | pgTAP 013 (preferences, one `END` row per match, recipients with `notify_end`, result `3–1` and its sets); `tests/library/test_directory_settings.py::test_a_follower_chooses_the_start_and_the_final_result_per_team`; delivery by the push service: by hand (SYS-MANUAL-TESTS §6) |
 | `SYS-SHARE-50` | pgTAP 014 (22 checks: nobody else reads the platform lists or changes a club, a visitor cannot call them, the platform reads a club it is not member of and sets its level and directory, accounts with subscriptions, follows, roles and the platform mark, subscriptions with channel and teams, matches, links with state and author, never a token); `tests/admin/test_console.py` |
 
@@ -275,19 +276,4 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | 0.21 | 2026-12-17 | `-45` invitation kit (QR, poster, Instagram) and subscribers counted per channel, `-46` a supporter invites someone (spectator onboarding S3, migration 012). |
 | 0.22 | 2026-12-18 | `-47` three levels per team and the « CLUBS » directory, `-48` follow a public team from the directory, `-49` final result notification (spectator onboarding S4 + S5, migration 013). |
 | 0.23 | 2026-12-18 | `-50` the platform administrator reads everything (admin console C1, migration 014). |
-
-### Open questions
-
-- O1 — Club account governance: the club admin manages membership (D14); the creation of a club is decided: the platform administrator grants the right (`-36`). Still open: how an account asks for that right.
-- O2 — Data export: proposed, a user can export their own matches as schema 2.1 JSON at any time.
-- O3 — Deletion policy: definition of « inactive » or « orphaned » data for cleanup, and the notice period.
-- O4 — Link re-issue: can a new link be issued after one expires or is revoked? Assumed yes.
-- O6 — Followable teams (`-41`): whether the club publishes a team once, or match by match; the default for a youth team; who tells the parents; whether the subscription link can expire or be limited in number of subscribers; whether a club can remove a subscriber.
-- O7 — Notifications (`-42`): the delivery service and its cost, the behaviour on iPhone when the application is not installed (no push), a fallback (an e-mail or the list in the library), and the volume limit per club.
-- O5 — Shared device: decided 2026-12-12, closed. Sign-out removes the copies of server matches and the list of the account from the device (`UI-LIBRARY-20`); local matches stay; the matches come back as cloud lines after a new sign-in. Remaining detail: a synchronized match captured on the device is not removed (it may hold events not yet sent).
-
-### Risks
-
-Personal data (privacy review before any server); vendor dependency (plain SQL, schema 2.1 export, check pricing and
-EU residency in P1); two captures by mistake (`-07`); schema drift between producer versions (§5); storage growth
-with permanent retention (estimate in P1); scope creep into a live platform (one producer, read-only consumers).
+| 1.0 | 2026-12-20 | Every requirement is built: the spec moves from `TO_DO/` to `docs/specs/` with status Current; the open questions move to `docs/BACKLOG.md`. |

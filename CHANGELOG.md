@@ -26,7 +26,7 @@ export formats keep their names.
 - TEST role: a reference match replayed step by step to check the screens.
 
 ### Quality
-- Audit of 2026-12-19 (`TO_DO/AUDIT-2026-12-19.md`): money time follows the match format (set 3 in a best-of-3
+- Audit of 2026-12-19 (`docs/archive/AUDIT-2026-12-19.md`): money time follows the match format (set 3 in a best-of-3
   match); a link can only use the server of the build; a malformed link no longer stops the sharing; the admin CSV
   export neutralises formulas; the spec checker resolves every cited test; 970 KB of test files left the offline
   cache.

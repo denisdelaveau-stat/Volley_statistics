@@ -465,7 +465,7 @@
       '</div></div>'
     );
   }
-  // Entry modes (TO_DO/MATCH-ENTRY-MODES.md, mock-up B): the first screen chooses what will be entered and the match
+  // Entry modes (docs/specs/UI-WIZARD.md, mock-up B): the first screen chooses what will be entered and the match
   // format; SCORE and PLAYER then skip the presence and rotation steps (steps 3 and 4 below).
   var ENTRY_ICON = { SCORE: '🔢', PLAYER: '👤', FULL: '🏐' },
     ENTRY_LABEL = { SCORE: 'wizard.entrySCORE', PLAYER: 'wizard.entryPLAYER', FULL: 'wizard.entryFULL' },

@@ -843,5 +843,5 @@ localStorage.setItem('volleyLive.syncConfig.v1', JSON.stringify({url:'https://<r
   (`002`), pas encore d'écran (tranche B).
 - **Mesures sur iPad en 4G** : à faire.
 
-Spécifications de référence : `TO_DO/SYS-SERVER.md` (serveur, §6.2), `TO_DO/SYS-SYNC.md` (protocole), `TO_DO/SYS-SHARE.md`
-(comptes, rôles, liens), `TO_DO/SYS-SLICES.md` (tranches de livraison).
+Spécifications de référence : `docs/specs/SYS-SERVER.md` (serveur construit), `docs/specs/SYS-SHARE.md` (comptes, rôles,
+liens), `docs/BACKLOG.md` (ce qui reste à faire).

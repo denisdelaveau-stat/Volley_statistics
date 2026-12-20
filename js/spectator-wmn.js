@@ -3,7 +3,7 @@
  * phase 2: Rotation to Watch, Player Hot Stretch and Performance Change (positive reception), about HOME only;
  * one primary insight, threshold, lifetimes, cooldown per type, replacement margin, dismissal.
  * Pure: no DOM, no storage; the detectors read only the rallies of the live set, the policy receives the clock.
- * Spec: docs/specs/UI-SPECTATOR-NOW.md (draft TO_DO/UI-SPECTATOR-NOW.md). */
+ * Spec: docs/specs/UI-SPECTATOR.md (UI-SPECTATOR-16; not built yet: docs/BACKLOG.md). */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;

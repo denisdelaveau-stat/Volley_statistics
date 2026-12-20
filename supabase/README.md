@@ -2,8 +2,8 @@
 
 **Guide de référence complet (en français) : [GUIDE_SUPABASE.md](GUIDE_SUPABASE.md)** — toutes les étapes de configuration, toutes les commandes, le contenu de la base, la sécurité, la recette pour tout refaire.
 
-Projects: `volleylive-test` (throw-away, migrations 001 to 003 applied, tests green) and `volleylive-dev` (no migration yet); Frankfurt, PostgreSQL 17, Free plan. Specs: `TO_DO/SYS-SERVER.md` §6.2,
-`TO_DO/SYS-SHARE.md`, delivery in `TO_DO/SYS-SLICES.md`.
+Projects: `volleylive-test` (throw-away, migrations 001 to 014 applied, tests green) and `volleylive-dev` (no migration yet); Frankfurt, PostgreSQL 17, Free plan. Specs:
+`docs/specs/SYS-SHARE.md`, server as built in `docs/specs/SYS-SERVER.md`, what remains in `docs/BACKLOG.md`.
 
 | File | Slice | Content |
 |---|---|---|
@@ -23,7 +23,7 @@ Projects: `volleylive-test` (throw-away, migrations 001 to 003 applied, tests gr
 
 Slice A1 (2026-12-11): both migrations apply on the throw-away project `volleylive-test`, and the 55 pgTAP assertions
 pass (`node supabase/tests/run-remote.mjs`, Docker-free runner; `supabase test db` needs Docker). Latency and offline
-replay are measured with `supabase/spike/latency.html` (results in TO_DO/SYS-SERVER.md §6.2).
+replay are measured with `supabase/spike/latency.html` (results in docs/specs/SYS-SERVER.md, `SYS-SERVER-13`).
 
 ## Known points to settle
 

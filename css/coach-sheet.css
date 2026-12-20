@@ -362,14 +362,7 @@ path.sg-end {
   font-size: 12px;
   font-weight: 700;
 }
-.pc-visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
+
 .pc-zone-court {
   position: relative;
   display: grid;

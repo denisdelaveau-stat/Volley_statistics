@@ -71,4 +71,5 @@ powershell -ExecutionPolicy Bypass -File tests/test_sys/run.ps1
 
 ## Hors de ce plan (pas encore construit)
 
-Téléchargement d'un match en fichier depuis la liste serveur, plan payant et sauvegardes (A4). Administration web : clubs, membres et invitations, matchs, liens partagés, règle des mineurs, version anglaise.
+Téléchargement d'un match en fichier depuis la liste serveur (`docs/BACKLOG.md`) ; plan payant et sauvegardes
+(`TO_DO/RELEASE-1.0.md` §2) ; console d'administration C2 à C4 (`docs/specs/UI-ADMIN.md`).

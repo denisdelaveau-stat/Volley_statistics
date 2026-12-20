@@ -1,6 +1,6 @@
 /* Volley Horizon v1.29.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version. */
-var CACHE = 'volley-horizon-v1.29.0-b511';
+var CACHE = 'volley-horizon-v1.29.0-b515';
 var ASSETS = [
   './',
   'index.html',
@@ -107,7 +107,6 @@ var ASSETS = [
   'css/index-theme.css',
   'css/player-card.css',
   'css/index-capture-layout.css',
-  'css/index-focus.css',
   'css/index-result-grammar.css',
   'css/themes.css',
   'css/test-mode.css', // TEST MODE (removable)
