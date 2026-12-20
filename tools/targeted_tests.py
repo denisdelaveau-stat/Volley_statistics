@@ -178,6 +178,11 @@ def main():
     if js:
         code |= subprocess.run(["npx", "eslint", "--no-warn-ignored", "--max-warnings", "0", *js], cwd=ROOT, shell=sys.platform == "win32").returncode
         code |= subprocess.run(["npx", "prettier", "--check", *js], cwd=ROOT, shell=sys.platform == "win32").returncode
+    css = [f for f in files if f.endswith(".css") and not f.startswith(("site/", "docs/", "tests/")) and (ROOT / f).exists()]
+    if css:
+        # No new duplicate selector or !important (audit lot C, point 5; baseline in tools/css-baseline.json).
+        code |= subprocess.run(["node", "tools/check_css.mjs", *css], cwd=ROOT).returncode
+        code |= subprocess.run(["npx", "prettier", "--check", *css], cwd=ROOT, shell=sys.platform == "win32").returncode
     if units:
         code |= subprocess.run(["node", "--test", *units], cwd=ROOT).returncode
     if pys:

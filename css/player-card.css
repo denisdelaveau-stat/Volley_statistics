@@ -604,7 +604,6 @@ button.pc-chip:focus-visible {
 }
 .pc-evo-plot svg {
   fill: none;
-  background: none;
   position: absolute;
   inset: 0;
   width: 100%;

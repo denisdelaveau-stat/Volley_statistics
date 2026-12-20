@@ -31,6 +31,9 @@ jobs:
       - name: Prettier (JavaScript and CSS)
         run: npx prettier --check .
 
+      - name: CSS (no new duplicate selector or !important)
+        run: npm run lint:css
+
       - name: Unit tests (node:test)
         run: npm run test:unit
 

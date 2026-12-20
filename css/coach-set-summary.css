@@ -266,7 +266,6 @@ html[data-tone='light'] .ss-moment select {
   height: auto;
   aspect-ratio: 640 / 214;
   overflow: visible;
-  background: transparent;
 }
 .ss-grid {
   stroke: var(--cv-line, #245b80);

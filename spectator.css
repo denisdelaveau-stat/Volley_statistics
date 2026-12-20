@@ -20,12 +20,12 @@ body {
   margin: 0;
   min-height: 100%;
   background: var(
-    --sp-panel,
-    radial-gradient(circle at 50% -20%, #0a4975 0, transparent 45%),
-    linear-gradient(180deg, #02182f, #020f22 65%)
+    --sp-page,
+    radial-gradient(circle at 50% -20%, #123b63 0, transparent 43%),
+    linear-gradient(180deg, var(--vl-bg-page), #061126 72%)
   );
   color: var(--text);
-  font-family: Inter, 'Segoe UI', Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
 }
 button,
 select,
@@ -1258,15 +1258,6 @@ a {
   --vl-text-muted: #8291a6;
   --vl-divider: #2a4264;
   --vl-neutral: #596579;
-}
-html,
-body {
-  background: var(
-    --sp-page,
-    radial-gradient(circle at 50% -20%, #123b63 0, transparent 43%),
-    linear-gradient(180deg, var(--vl-bg-page), #061126 72%)
-  );
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
 }
 .spectator-app {
   padding: 0 16px 16px;

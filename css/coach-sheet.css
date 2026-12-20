@@ -247,7 +247,6 @@ path.sg-end {
 }
 .sg-cells {
   display: block;
-  background: transparent;
   width: 100%;
   height: auto;
   aspect-ratio: 640 / 18;

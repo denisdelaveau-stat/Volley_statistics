@@ -20,12 +20,6 @@ h1 {
   font-size: 13px;
   margin-bottom: 10px;
 }
-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-  background: #fff;
-}
 button {
   font: inherit;
   font-size: 13px;

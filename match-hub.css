@@ -239,10 +239,10 @@
   color: var(--mh-text, #fff);
 }
 .match-hub-card .mh-icon svg {
+  display: block;
   width: 48px;
   height: 48px;
   overflow: visible;
-  background: transparent;
   fill: none;
   stroke: currentColor;
   stroke-width: 2.2;
@@ -1268,6 +1268,7 @@
   background: var(--mh-surface, rgba(17, 69, 112, 0.75));
 }
 #matchLibraryScreen .library-import svg {
+  display: block;
   width: 25px;
   height: 25px;
   fill: none;
@@ -1453,6 +1454,7 @@
   font-weight: 850;
 }
 .library-action-bar svg {
+  display: block;
   width: 30px;
   height: 27px;
   fill: none;
@@ -1638,10 +1640,6 @@
   display: none !important;
 }
 
-#matchLibraryScreen .library-import svg,
-#matchLibraryScreen .library-action-bar svg {
-  background: transparent !important;
-}
 @media (max-width: 440px) {
   #matchLibraryScreen .library-heading {
     gap: 8px;
@@ -1988,7 +1986,6 @@ html:not([data-theme]) #matchLibraryScreen .library-brand-ball {
   flex: none;
   width: 14px;
   height: 14px;
-  background: transparent;
 }
 .library-info svg {
   width: 20px;
