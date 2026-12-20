@@ -337,40 +337,7 @@ html.runtime-capture-active .score-line {
   outline: 3px solid var(--rt-cyan);
   outline-offset: 2px;
 }
-.runtime-court {
-  position: relative;
-  overflow: hidden;
-  border: 3px solid #e5f5ff;
-  border-radius: 13px;
-  padding: 14px 10px;
-  background: linear-gradient(155deg, #ffae63, #e87c36);
-  box-shadow: inset 0 0 0 2px rgba(6, 26, 51, 0.18);
-}
-.runtime-court::after {
-  content: '';
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  top: 50%;
-  border-top: 3px dashed rgba(255, 255, 255, 0.92);
-}
-.runtime-court-grid {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px 7px;
-}
-.runtime-court .runtime-player {
-  min-height: 68px;
-  border-radius: 50%;
-  max-width: 78px;
-  width: 100%;
-  justify-self: center;
-}
-.runtime-court .runtime-player .name {
-  display: none;
-}
+
 .runtime-author-chip {
   display: flex;
   align-items: center;
@@ -473,8 +440,7 @@ html.runtime-capture-active .score-line {
 }
 .runtime-action:focus-visible,
 .runtime-player:focus-visible,
-.runtime-result:focus-visible,
-.runtime-opponent:focus-visible {
+.runtime-result:focus-visible {
   outline: 4px solid #fff;
   outline-offset: 2px;
 }
@@ -516,22 +482,7 @@ html.runtime-capture-active .score-line {
   color: #b9d6e8;
   font-size: 11px;
 }
-.runtime-flow {
-  display: grid;
-  grid-template-columns: minmax(240px, 30fr) minmax(340px, 45fr) minmax(210px, 25fr);
-  gap: 10px;
-  align-items: center;
-}
 
-.runtime-flow-block > h3 {
-  margin: 0 0 7px;
-  color: #fff;
-  font-size: 13px;
-  letter-spacing: 0.1em;
-}
-.runtime-flow .runtime-panel {
-  width: 100%;
-}
 .runtime-flow-screen {
   display: grid;
   gap: 0;
@@ -1269,7 +1220,6 @@ html.runtime-fit .gamepad-inline-status.four button {
 }
 .runtime-capture-active #captureBack,
 .runtime-capture-active #pickChip,
-.runtime-capture-active .capture-sub-toggle,
 .runtime-capture-active #subHint,
 .runtime-capture-active #subLog {
   display: none !important;
@@ -1363,51 +1313,8 @@ html.runtime-fit .gamepad-inline-status.four button {
   color: #fff;
   font-weight: 1000;
 }
-.runtime-settings-card {
-  border-color: #2f78aa !important;
-}
-.runtime-setting-modes {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 7px;
-}
-.runtime-setting-modes .su-btn {
-  min-height: 58px !important;
-  font-size: 13px !important;
-}
-.runtime-setting-modes .su-btn.sel {
-  background: #13bfe2 !important;
-  color: #06223f !important;
-  border-color: #67e7ff !important;
-}
-.runtime-setting-toggle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 10px;
-  color: #dcecf6;
-  font-size: 13px;
-  font-weight: 800;
-}
-.runtime-setting-toggle input {
-  width: 23px;
-  height: 23px;
-  accent-color: #20b95c;
-}
+
 @media (max-width: 720px) {
-  .runtime-flow {
-    grid-template-columns: 1fr;
-    align-items: stretch;
-  }
-  .runtime-flow-block {
-    width: 100%;
-  }
-  .runtime-flow-block > h3 {
-    text-align: center;
-  }
-  .runtime-court-grid {
-    gap: 10px 5px;
-  }
   .runtime-action {
     min-height: 60px;
   }
@@ -1494,9 +1401,6 @@ html.runtime-fit .gamepad-inline-status.four button {
   html[data-runtime-mode='FLOW'] .runtime-footer {
     position: relative;
   }
-  .runtime-flow {
-    gap: 8px;
-  }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .runtime-capture-active #capturePanel > .capture-head {
@@ -1506,9 +1410,7 @@ html.runtime-fit .gamepad-inline-status.four button {
   .runtime-player {
     min-height: 58px;
   }
-  .runtime-court .runtime-player {
-    min-height: 54px;
-  }
+
   .runtime-action {
     min-height: 48px;
   }

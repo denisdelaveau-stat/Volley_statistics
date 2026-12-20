@@ -877,7 +877,6 @@ html[data-tone='light']:has(#spectatorApp) {
   --vl-away-momentum-text: #b0182f;
   --sp-good: #17763f;
 }
-html[data-theme] .brand-mark,
 html[data-theme] .segment button.active {
   background: var(--th-accent);
   color: var(--th-accent-ink);
@@ -1030,13 +1029,11 @@ html[data-theme='intense']:has(#spectatorApp) {
   --sp-good: #005a24;
 }
 /* Charts: solid areas (no gradient, no transparency) under black lines. */
-html[data-theme='intense'] .ss-area-up,
-html[data-theme='intense'] .ch-gap .up {
+html[data-theme='intense'] .ss-area-up {
   fill: #b9dcc4;
   fill-opacity: 1;
 }
-html[data-theme='intense'] .ss-area-down,
-html[data-theme='intense'] .ch-gap .down {
+html[data-theme='intense'] .ss-area-down {
   fill: #f0c0c0;
   fill-opacity: 1;
 }

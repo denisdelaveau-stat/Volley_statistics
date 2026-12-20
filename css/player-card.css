@@ -157,54 +157,17 @@ button.pc-chip:focus-visible {
   border-radius: 10px;
   background: var(--cv-bg, #06152c);
 }
-.pc-tier-k1 {
-  border-color: var(--cv-accent, #11d9f6);
-}
-.pc-tier-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  padding: 4px 12px;
-  border-bottom: 1px solid var(--cv-line, #0b6b9d);
-  border-radius: 10px 10px 0 0;
-  background: var(--cv-surface, #071f3b);
-}
-.pc-tier-head h2 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 850;
-  white-space: nowrap;
-}
-.pc-tier-extra {
-  color: var(--cv-muted, #9cc2dd);
-  font-size: 13px;
-  white-space: nowrap;
-}
-.pc-tier-count {
-  margin-left: auto;
-  color: var(--cv-muted, #9cc2dd);
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-}
+
 .pc-tier-grid {
   display: grid;
   gap: 10px;
   padding: 10px;
 }
-.pc-k1-grid {
-  grid-template-columns: repeat(var(--pc-k1-count, 3), minmax(0, 1fr));
-}
-.pc-k2-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
+
 .pc-ind-grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.pc-k3-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
+
 @container (max-width: 700px) {
   .pc-k1-grid,
   .pc-ind-grid,
