@@ -667,7 +667,7 @@
     return labels.length ? labels.join(' · ') : 'NA';
   }
   // SCORE and PLAYER matches open in the Spectator View only; the Coach View and the reports need the FULL entry
-  // (TO_DO/MATCH-ENTRY-MODES.md, decision of 2026-12-18).
+  // (docs/specs/UI-WIZARD.md, decision of 2026-12-18).
   // A match of the server not downloaded yet has its title and date only: its mode is unknown (null) until it is opened,
   // and the opening, which downloads it first, sends a SCORE or PLAYER match to the Spectator View (doLibraryAction).
   function fullEntry(sum) {

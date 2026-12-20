@@ -85,7 +85,7 @@
     }
     updateShell();
     // The Coach View needs the whole team: a match entered in SCORE or PLAYER mode shows a notice instead
-    // (decision of 2026-12-18, TO_DO/MATCH-ENTRY-MODES.md).
+    // (decision of 2026-12-18, docs/specs/UI-WIZARD.md).
     var entry = window.VolleyEntryMode && !C.data.empty ? window.VolleyEntryMode.of(C.data.match) : 'FULL';
     if (entry !== 'FULL') {
       content.innerHTML =

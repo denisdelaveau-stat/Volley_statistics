@@ -94,7 +94,7 @@ player wheel, a row of three status buttons and the action wheel.
 | `UI-CAPTURE-24` | **Synchronization state** (synchronized match only, SYS-SHARE-16). A coloured dot sits on the ball ◉ of the header: green when everything is sent, orange when events are waiting or being retried, red when offline, in conflict or when an event was refused. Under the header, a thin banner appears only when the coach may need to react: « HORS LIGNE · N EN ATTENTE », « NOUVEL ESSAI · N », « CONFLIT : UN AUTRE APPAREIL SAISIT CE MATCH » or « À VÉRIFIER : UN ÉVÉNEMENT A ÉTÉ REFUSÉ » (the explanation on its right is hidden below 520 px). A tap on the dot or on the banner opens a bubble with the number of events waiting, the state and the account; another tap closes it. The bubble never blocks taps. A local match shows neither dot nor banner. Capture is never slowed or blocked by the state. | SYS-SHARE-16, UI-HOME-20 |
 | `UI-CAPTURE-25` | **Share the match from the capture screen** (synchronized match only, SYS-SHARE-39). The person who records can share without leaving the match: the options menu ☰ has a line « 🔗 PARTAGER LE LIEN DU MATCH », and the bubble of the synchronization dot (`-24`) has the same button. Both open the sheet of `UI-LIBRARY-21` for the match in progress. Neither exists for a local match. The bubble can be tapped (it no longer lets taps through) and closes on a tap elsewhere or on the dot. | SYS-SHARE-39 |
 
-### 4.6 Entry modes SCORE and JOUEUR (TO_DO/MATCH-ENTRY-MODES.md, decisions of 2026-12-18)
+### 4.6 Entry modes SCORE and JOUEUR (decisions of 2026-12-18)
 
 | ID | Requirement | Rule / source |
 |---|---|---|

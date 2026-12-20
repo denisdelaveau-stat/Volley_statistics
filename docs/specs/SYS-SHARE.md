@@ -8,7 +8,7 @@
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-20 |
 | Source of truth | `supabase/migrations/` (001 to 014: tables, functions, row-level security), `supabase/functions/` (notifications), `js/sync-*.js` (account, outbox, capture bridge, library, share links, Spectator View by link) |
-| Related specs | SYS-SYNC and SYS-SERVER (drafts in `TO_DO/`: target protocol and server), SYS-SUMMARY, SYS-JSON (schema 2.1 document), SYS-DATA, SYS-SEC, UI-HUB (conflict dialog), UI-SPECTATOR, UI-COACH |
+| Related specs | SYS-SERVER (the server as built), SYS-SUMMARY, SYS-JSON (schema 2.1 document), SYS-DATA, SYS-SEC, UI-HUB (conflict dialog), UI-SPECTATOR, UI-COACH |
 
 ## 1. Purpose
 
@@ -197,7 +197,7 @@ can be assigned to one named scorer.
  [Spectator View] [Coach View]  — anonymous via share link, or signed in · live state | offline copy
 ```
 
-What remains of the server work (slices A4, B, C, the open questions below) is in `TO_DO/SERVER-NEXT.md`.
+What remains of the server work (slices A4, B, C, the open questions below) is in `docs/BACKLOG.md`.
 
 ## 8. Accessibility and language
 
@@ -276,4 +276,4 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | 0.21 | 2026-12-17 | `-45` invitation kit (QR, poster, Instagram) and subscribers counted per channel, `-46` a supporter invites someone (spectator onboarding S3, migration 012). |
 | 0.22 | 2026-12-18 | `-47` three levels per team and the « CLUBS » directory, `-48` follow a public team from the directory, `-49` final result notification (spectator onboarding S4 + S5, migration 013). |
 | 0.23 | 2026-12-18 | `-50` the platform administrator reads everything (admin console C1, migration 014). |
-| 1.0 | 2026-12-20 | Every requirement is built: the spec moves from `TO_DO/` to `docs/specs/` with status Current; the open questions and risks move to `TO_DO/SERVER-NEXT.md`. |
+| 1.0 | 2026-12-20 | Every requirement is built: the spec moves from `TO_DO/` to `docs/specs/` with status Current; the open questions move to `docs/BACKLOG.md`. |

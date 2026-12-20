@@ -1,4 +1,4 @@
-// Roster model (js/coach-roster-model.js, spec TO_DO/UI-COACH-ROSTER.md 4.1, 4.6 and 6.1): the momentum rule, the
+// Roster model (js/coach-roster-model.js, spec docs/specs/UI-COACH-ROSTER.md 4.1, 4.6 and 6.1): the momentum rule, the
 // counted indicators by position, « Insuffisant » never turned into « Stable », and the entries of a real match.
 const test = require('node:test');
 const assert = require('node:assert/strict');

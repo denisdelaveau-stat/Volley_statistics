@@ -5,8 +5,9 @@ retirée (décision du 2026-12-20), ce qu'elle a construit est dans les specs of
 
 **Définition de la 1.0** : un club réel peut saisir ses matchs, les synchroniser, les partager en direct (lien de
 match, lien du club, vidéo Twitch) et ses supporters peuvent s'abonner et recevoir une notification, sur un serveur de
-production sauvegardé. Périmètre : tranches A et D du serveur ([SERVER-NEXT](SERVER-NEXT.md)). Hors périmètre : tranche B
-(membres, rôles, invitations), tranche C (imports, saison), vidéo complète, What Matters Now phase 4, télémétrie.
+production sauvegardé. Périmètre : tranches A et D du serveur ([BACKLOG](../docs/BACKLOG.md)). Hors périmètre : tranche B
+(membres, rôles, invitations), tranche C (imports, saison), vidéo complète, What Matters Now phase 4, télémétrie ;
+la suite est dans `docs/BACKLOG.md`.
 
 Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; **moi** = code, tests, specs.
 
@@ -15,7 +16,9 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 - [ ] **toi** : numéro de version de la sortie : « 1.0 » publique (l'appli affiche aujourd'hui 1.28.0 en interne) ou
       garder la numérotation actuelle et appeler la sortie « 1.0 » seulement en communication.
 - [ ] **toi** : périmètre confirmé « A + D » (individuel + supporters), ou tranche B (clubs avec membres) incluse.
-- [ ] **toi** : clé publique dans le lien de partage (actuel) ou dans `js/sync-config.js` (A3b, à trancher en A4).
+
+- [ ] **toi** : notifications : coût du service d'envoi, repli quand l'appli n'est pas installée sur l'iPhone (aucun,
+      e-mail ou liste dans la bibliothèque), limite de volume par club.
 
 ## 1. Nom et marque
 
@@ -40,6 +43,8 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 - [ ] **moi** : la clé publique (« publishable ») du serveur de production dans `js/sync-config.js`, pour que
       l'annuaire « Clubs » marche sur un appareil qui n'a jamais ouvert de lien (annuaire « CLUBS », SYS-SHARE-47).
 - [ ] **moi** : quota de stockage par compte ou par club, et message clair quand il est atteint.
+- [ ] **moi** : vérifier que le serveur accepte un point d'équipe sans joueur ni action (auteur `T`, boutons de SCORE
+      et JOUEUR) dans un match synchronisé ; sinon le corriger par une migration.
 - [ ] **moi** : surveillance de base (erreurs de la fonction de notification, taille de la base, échecs de synchro).
 - [ ] **toi** : fonction `notify-match-start` déployée en production avec ses clés (guide `GUIDE_SUPABASE.md` §5.6 ; les
       clés privées, tu les tapes toi-même).
@@ -65,6 +70,8 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 - [ ] **toi** : iPhone, appli ajoutée à l'écran d'accueil : icône « Horizon », lancement sans flash blanc,
       « Réduire les animations » respecté (2.1 à 2.3).
 - [ ] **toi** : iPad, même chose en portrait et paysage (2.4).
+- [ ] **toi** : Vue coach sur iPad : les boutons de set, de période et de poste (28 px de haut) se touchent-ils bien
+      au doigt ? Sinon, je les passe à 44 px.
 - [ ] **toi** : vraie notification « match commencé » reçue sur PC, iPhone et iPad, un clic ouvre le match (3.1 à 3.5).
 - [ ] **toi** : un vrai match saisi en entier sur l'iPhone 13, synchronisé, suivi sur un autre appareil par un lien,
       coupure de réseau pendant le match.

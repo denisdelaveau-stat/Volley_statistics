@@ -1,4 +1,4 @@
-"""Entry modes SCORE · JOUEUR · COMPLET (TO_DO/MATCH-ENTRY-MODES.md, mock-up B, JOUEUR with the existing input modes).
+"""Entry modes SCORE · JOUEUR · COMPLET (docs/specs/UI-WIZARD.md, mock-up B, JOUEUR with the existing input modes).
 A stub replaces supabase-js; the library has one team of eight players."""
 import json
 import sys

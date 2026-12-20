@@ -53,7 +53,7 @@ def open_admin(browser):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.route("**/js/sync-account.js", lambda route: route.fulfill(content_type="text/javascript", body=FAKE_ACCOUNT))
     page.goto(ADMIN_URI)
-    page.wait_for_selector(".ad-tile")  # the console opens on the overview (TO_DO/ADMIN-CONSOLE.md, C1)
+    page.wait_for_selector(".ad-tile")  # the console opens on the overview (docs/specs/UI-ADMIN.md, C1)
     page.locator("nav a[data-page=players]").click()
     page.wait_for_selector("tr.row")
     return page, errors

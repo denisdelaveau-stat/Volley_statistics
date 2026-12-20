@@ -108,7 +108,7 @@
           return;
         }
         if (sessionStorage.getItem(key) === id || !window.VolleyCoach || !window.VolleyCoach.openSetSummary) return;
-        // The Coach View needs the FULL entry mode (TO_DO/MATCH-ENTRY-MODES.md).
+        // The Coach View needs the FULL entry mode (docs/specs/UI-WIZARD.md).
         if (window.VolleyEntryMode && window.VolleyEntryMode.of(MATCH) !== 'FULL') return;
         sessionStorage.setItem(key, id);
       } catch (error) {

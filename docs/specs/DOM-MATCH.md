@@ -61,7 +61,7 @@ actions. These rules feed the score of every screen (capture, Match Hub, Coach V
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `DOM-MATCH-13` | A match has one entry mode, `match.entryMode`: `SCORE`, `PLAYER` (shown « JOUEUR ») or `FULL` (« COMPLET »); a match without it, or with an unknown value, is `FULL`. It is chosen in New Match (UI-WIZARD-10) and does not change during the match. The scoring rules (`-01` to `-12`) are the same in the three modes: one event carries its point and « Annuler » removes it whole. A point of SCORE is an event of author `T` or `A` with the result `point` and no action; in PLAYER, `match.focus.player` is the followed player. | Product owner, 2026-12-18 (TO_DO/MATCH-ENTRY-MODES.md) |
+| `DOM-MATCH-13` | A match has one entry mode, `match.entryMode`: `SCORE`, `PLAYER` (shown « JOUEUR ») or `FULL` (« COMPLET »); a match without it, or with an unknown value, is `FULL`. It is chosen in New Match (UI-WIZARD-10) and does not change during the match. The scoring rules (`-01` to `-12`) are the same in the three modes: one event carries its point and « Annuler » removes it whole. A point of SCORE is an event of author `T` or `A` with the result `point` and no action; in PLAYER, `match.focus.player` is the followed player. | Product owner, 2026-12-18 (decisions of 2026-12-18) |
 
 ## 5. States, errors and edge cases
 

@@ -1,7 +1,7 @@
 /* What Matters Now (« Ce qui compte maintenant »), the card of the shell: one insight below the set bar, on every tab.
  * Variant D: an ordinary insight is a single quiet line; a set or match point becomes a large amber banner.
  * Shown for the live set only; never changes the tab, the scroll or the focus by itself, plays no sound.
- * Spec: docs/specs/UI-SPECTATOR.md (UI-SPECTATOR-16; not built yet: TO_DO/UI-SPECTATOR-NOW.md). */
+ * Spec: docs/specs/UI-SPECTATOR.md (UI-SPECTATOR-16; not built yet: docs/BACKLOG.md). */
 (function () {
   'use strict';
   var t = window.VolleyI18n.t;

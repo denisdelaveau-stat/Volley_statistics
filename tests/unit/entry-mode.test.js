@@ -1,4 +1,4 @@
-// Unit tests for the entry modes (window.VolleyEntryMode in js/entry-mode.js, TO_DO/MATCH-ENTRY-MODES.md) and their
+// Unit tests for the entry modes (window.VolleyEntryMode in js/entry-mode.js, docs/specs/UI-WIZARD.md) and their
 // effect on the rotation replay (js/index-rotation.js).
 const test = require('node:test');
 const assert = require('node:assert/strict');

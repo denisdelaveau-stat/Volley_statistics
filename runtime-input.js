@@ -7,7 +7,7 @@
     panel = document.getElementById('capturePanel');
   if (!M || !VC.commit || !panel) return;
   var t = window.VolleyI18n.t;
-  // Entry mode of the match (js/entry-mode.js, TO_DO/MATCH-ENTRY-MODES.md): FULL keeps everything below as it was;
+  // Entry mode of the match (js/entry-mode.js, docs/specs/UI-WIZARD.md): FULL keeps everything below as it was;
   // PLAYER offers the followed player (selected by default), T (another player of our team) and A; SCORE replaces the
   // input with two buttons.
   var EM = window.VolleyEntryMode,

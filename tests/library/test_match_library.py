@@ -281,7 +281,7 @@ def test_the_older_reference_copy_is_removed_and_a_changed_demo_match_replaces_t
 
 
 def test_a_score_or_player_match_opens_in_the_spectator_view_only(browser):
-    # Entry modes (TO_DO/MATCH-ENTRY-MODES.md): the Coach View and the reports need the FULL entry.
+    # Entry modes (docs/specs/UI-WIZARD.md): the Coach View and the reports need the FULL entry.
     page, errors = open_empty(browser)
     seed_active(page)
     page.evaluate(

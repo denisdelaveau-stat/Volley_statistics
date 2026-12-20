@@ -8,11 +8,12 @@
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-20 |
 | Source of truth | `supabase/migrations/001_core.sql` to `014_admin_console.sql`, `supabase/functions/notify-match-start/`, `supabase/tests/database/` (pgTAP), `supabase/apply-remote.mjs`, `supabase/tests/run-remote.mjs` |
-| Related specs | SYS-SHARE (product rules: accounts, clubs, links, supporters, notifications), SYS-SEC, SYS-JSON, SYS-QA (TEST_SYS); target drafts in `TO_DO/`: SYS-SERVER-NEXT (event engine, projections, statistics, API, observability), SYS-SYNC (protocol), SYS-SUMMARY |
+| Related specs | SYS-SHARE (product rules: accounts, clubs, links, supporters, notifications), SYS-SEC, SYS-JSON, SYS-QA (TEST_SYS) |
 
 The table-by-table description in French is `docs/BASE_DE_DONNEES.md` (migrations 001 to 007; the later ones are
 summarized in §6 and §10 below). The requirement numbers come from the draft extracted from SYS-SYNC 1.4.4 on
-2026-12-11; those not built (`-02`, `-04`, `-07` to `-11`, `-16`) stay in `TO_DO/SYS-SERVER-NEXT.md`.
+2026-12-11; those not built (`-02`, `-04`, `-07` to `-11`) described a custom server replaced by Supabase and were dropped on
+2026-12-20 (git history); `-16`, backups, is tracked in `TO_DO/RELEASE-1.0.md`.
 
 ## 1. Purpose
 
@@ -26,7 +27,7 @@ carries them.
 - In scope: the tables, the writing function and its acknowledgements, row-level security, the functions open to a
   visitor with a link, the notification queue and its Edge Function, the migrations and their tests, secrets.
 - Out of scope: the product rules (SYS-SHARE); the client side of the synchronization (`js/sync-*.js`, SYS-SHARE §6);
-  the target server with an event engine, projections, statistics and a REST API (`TO_DO/SYS-SERVER-NEXT.md`).
+  a custom server with an event engine, projections, statistics and a REST API (not planned).
 
 ## 3. Definitions
 
@@ -122,4 +123,4 @@ the user as is.
 | 0.2 – 0.6 | 2026-12-11 – 12 | Slices A1 to A3 and D1, D2: migrations 001 to 007, realtime choice and measures. |
 | 0.7 | 2026-12-13 | TEST_SYS traces `-03`, `-05`, `-12`, `-13`, `-14`, `-15`, `-17`. |
 | 0.8 – 0.14 | 2026-12-17 – 18 | Migrations 009 to 014 (video, privacy, notify from a link, invitation kit, directory and final result, admin console); `apply-remote.mjs`; test data cleanup by `tests/test_sys/db.mjs cleanup`. |
-| 1.0 | 2026-12-20 | The built part moves to `docs/specs/` with status Current: `-01`, `-03`, `-05`, `-06`, `-12` to `-15`, `-17`, rewritten to match the code; new `-18` (migrations and their tests) and `-19` (notification queue). The target (`-02`, `-04`, `-07` to `-11`, `-16`, event engine, projections, statistics, API, observability) stays in `TO_DO/SYS-SERVER-NEXT.md`. |
+| 1.0 | 2026-12-20 | The built part moves to `docs/specs/` with status Current: `-01`, `-03`, `-05`, `-06`, `-12` to `-15`, `-17`, rewritten to match the code; new `-18` (migrations and their tests) and `-19` (notification queue). The target (`-02`, `-04`, `-07` to `-11`, `-16`, event engine, projections, statistics, API, observability) stays in `docs/archive/future-specs/SYS-SERVER-NEXT.md`. |

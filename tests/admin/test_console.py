@@ -1,4 +1,4 @@
-"""Administration console, slice C1 (TO_DO/ADMIN-CONSOLE.md, mock-up C with the overview of B): overview, lists with sort,
+"""Administration console, slice C1 (docs/specs/UI-ADMIN.md, mock-up C with the overview of B): overview, lists with sort,
 search and CSV, detail beside the list, directory and team levels, platform screens. The server is a stand-in; the server
 rules are in supabase/tests/database/014_admin_console.test.sql."""
 from helpers import ROOT

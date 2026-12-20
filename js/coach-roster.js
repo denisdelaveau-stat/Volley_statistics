@@ -1,6 +1,6 @@
 /* VolleyLive Coach View — « Effectif »: every player of our team as a minimal square card with a momentum band
    (rising / stable / falling); the body of a card opens the player sheet (UI-COACH-ROSTER-36).
-   Spec: TO_DO/UI-COACH-ROSTER.md (4.1 to 4.4, 4.6, 4.7). Model: js/coach-roster-model.js.
+   Spec: docs/specs/UI-COACH-ROSTER.md (4.1 to 4.4, 4.6, 4.7). Model: js/coach-roster-model.js.
    Not built yet in this version: the selection circle, the action bar and the duel launch (4.5). */
 (function () {
   'use strict';

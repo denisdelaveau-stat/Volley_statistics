@@ -1,4 +1,4 @@
-"""Coach View « Équipe » (spec TO_DO/UI-COACH-ROSTER.md): one big square card per player with its momentum band and its
+"""Coach View « Équipe » (spec docs/specs/UI-COACH-ROSTER.md): one big square card per player with its momentum band and its
 selection circle, the position tabs and the status filters on the line of the title, the legend, a tap on a card opens the
 player sheet and « ← Retour » comes back to the roster."""
 from test_coach_consistency import open_coach

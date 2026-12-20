@@ -8,7 +8,7 @@
 | Applies to | Volley Horizon v1.28.0, branch `spectator_v2` |
 | Last review | 2026-12-17 |
 | Source of truth | `js/shared-video.js` (`normalizeChannel`, `channelOf`, `createDelay`, `playerUrl`), `js/spectator-video.js`, `css/spectator-video.css`, `js/spectator-wmn-view.js` (`playerName`, `refreshWmnText`), `js/sync-share.js` (section « VIDÉO EN DIRECT », `sendVideo`), `js/spectator-video-share.js`, `js/sync-share-view.js` (`video` of the answer), `supabase/migrations/009_match_video.sql` |
-| Related specs | UI-SPECTATOR (shell), UI-SPECTATOR-SCORE, UI-SPECTATOR-TIMELINE, UI-SPECTATOR-GRAPH, UI-SPECTATOR-NOW (draft), UI-LIBRARY (share sheet, `-21`), SYS-SEC, SYS-I18N. Full target with later phases: `TO_DO/UI-SPECTATOR-VIDEO.md` (draft) |
+| Related specs | UI-SPECTATOR (shell), UI-SPECTATOR-SCORE, UI-SPECTATOR-TIMELINE, UI-SPECTATOR-GRAPH, UI-SPECTATOR-NOW (draft), UI-LIBRARY (share sheet, `-21`), SYS-SEC, SYS-I18N. Full target with later phases: `docs/archive/future-specs/UI-SPECTATOR-VIDEO.md` (draft) |
 
 ## 1. Purpose
 
@@ -21,7 +21,7 @@ and the statistics always come from the Volley Horizon match data, and the Spect
 - In scope: the channel set by the scorer, the Twitch notice, the player, layout E « vidéo d'abord, données sur
   demande » (phone portrait and landscape, tablet, computer), the switch of the video, the delay of the score chosen
   on each device, the state when the page cannot embed Twitch.
-- Out of scope (later phases, `TO_DO/UI-SPECTATOR-VIDEO.md`): the video HTTP API and central calibration
+- Out of scope (later phases, `docs/archive/future-specs/UI-SPECTATOR-VIDEO.md`): the video HTTP API and central calibration
   (« POINT MAINTENANT »), online / offline detection of the channel (Twitch embed script), the Companion View,
   telemetry, other providers, Twitch chat.
 

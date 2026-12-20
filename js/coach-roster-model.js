@@ -1,6 +1,6 @@
 /* VolleyLive Coach View — roster model: one entry per player of our team and the player momentum (rising / stable /
    falling), derived from the trends of the player model.
-   Spec: TO_DO/UI-COACH-ROSTER.md (4.1 data, 4.6 momentum, 6.1 roster entry).
+   Spec: docs/specs/UI-COACH-ROSTER.md (4.1 data, 4.6 momentum, 6.1 roster entry).
 
    Pure module: no DOM, no storage. It reads nothing but what it is given: the Coach data and `window.VolleyPlayer`
    (js/shared-player-model.js), the only place where a trend is computed (UI-PLAYER-CARD-14, DOM-STATS-13).

@@ -1,5 +1,5 @@
 /* Volley Horizon start of a set in the SCORE and PLAYER entry modes: window.VolleySetStart.
-   Working note: TO_DO/MATCH-ENTRY-MODES.md. These modes have no line-up, so « Start set N » opens this small sheet
+   Working note: docs/specs/UI-WIZARD.md. These modes have no line-up, so « Start set N » opens this small sheet
    instead of the line-up sheet (js/index-set-lineup.js): serve or reception, filled with the FIVB alternation
    (VolleyEntryMode.proposedFirst) and changeable; in PLAYER, the optional starting zone of the followed player.
    open(match, setNo, onConfirm): onConfirm({ first: 'service' | 'reception', zone: 'p1'…'p6' | null }). */
