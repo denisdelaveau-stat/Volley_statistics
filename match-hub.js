@@ -1,4 +1,5 @@
-/* VolleyLive navigation, Match Capture and shared Match Library */
+/* VolleyLive navigation, Match Capture and shared Match Library
+   Spec: docs/specs/UI-HUB.md, UI-LIBRARY, UI-HOME. */
 (function () {
   'use strict';
   var KE = window.VolleyDomain.STORAGE.captureEvents,

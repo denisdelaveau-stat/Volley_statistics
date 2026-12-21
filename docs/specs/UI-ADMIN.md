@@ -3,12 +3,12 @@
 | Field | Value |
 |---|---|
 | Spec ID | `UI-ADMIN` |
-| Status | Draft |
-| Version | 1.4 |
-| Applies to | Volley Horizon v1.28.0 and later (console C1: branch `admin_console`, build 491) |
-| Last review | 2026-12-18 |
+| Status | Current |
+| Version | 1.5 |
+| Applies to | Volley Horizon v1.29.0 (console C1, built 2026-12-18) |
+| Last review | 2026-12-21 |
 | Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`); server: `supabase/migrations/008_players.sql` (functions `admin_*`), `014_admin_console.sql` (platform reads) |
-| Related specs | [SYS-SERVER](SYS-SERVER.md) (migration 008, player model), [UI-TEAMS](UI-TEAMS.md), [SYS-SEC](SYS-SEC.md), [SYS-PWA](SYS-PWA.md); next steps: [ADMIN-CONSOLE](../BACKLOG.md) (external spec FS-SPEC-ADMIN-001 aligned, slices C1 to C5) |
+| Related specs | [SYS-SERVER](SYS-SERVER.md) (migration 008, player model), [UI-TEAMS](UI-TEAMS.md), [SYS-SEC](SYS-SEC.md), [SYS-PWA](SYS-PWA.md); next steps: [`docs/BACKLOG.md`](../BACKLOG.md) §4 (slices C2 to C5 of the external spec FS-SPEC-ADMIN-001, aligned) |
 
 ## 1. Purpose
 
@@ -39,12 +39,12 @@ bulk preparation; the capture of a match stays in the application.
 |---|---|---|
 | `UI-ADMIN-01` | **Separate page.** The page `admin.html` is distinct from the application, installed in its cache (works from the cache, reads and writes need the network), and offers a « Retour à l'appli » link. | Product decision |
 | `UI-ADMIN-02` | **Sign-in.** Without a session the page shows a form (e-mail, password); a wrong answer shows « E-mail ou mot de passe incorrect. » ; without configuration it says so. The page never asks for or stores a secret other than through the account of the application. | SYS-SEC |
-| `UI-ADMIN-03` | **Club.** The administered clubs are listed by the server (`admin_clubs`); the first one is opened, a selector changes the club; an account without a club sees « Aucun club à administrer ». | SYS-DATABASE 12 |
+| `UI-ADMIN-03` | **Club.** The administered clubs are listed by the server (`admin_clubs`); the first one is opened, a selector changes the club; an account without a club sees « Aucun club à administrer ». | SYS-SERVER |
 | `UI-ADMIN-04` | **Players list.** The page lists the players of the club, each with his teams, positions and numbers; a search filters on the name or on a team name, two selectors on the team and on the position; the count is shown. | Product decision |
 | `UI-ADMIN-05` | **Player sheet.** A click on a player opens a side sheet: rename, memberships (team, position, number, each saved on change), removal from a team, addition to a team not yet joined, deletion of the player after confirmation. After a save the sheet is drawn again with the answer of the server only if it is still open on that player: a sheet closed in the meantime stays closed. | Product decision |
 | `UI-ADMIN-06` | **Board of the teams.** One column per team lists its players by number; a column « Joueurs du club » lists every player, with a search. Teams are created, renamed and deleted (confirmation; the players stay in the club). | Product decision |
 | `UI-ADMIN-07` | **Drag and drop.** Dropping a player on a team adds him with the position he already has elsewhere (« R4 » for a new player) and the smallest free number from 1 to 99; a player already in the team or a full team shows a message; the sheet then lets the administrator correct the values. | Product decision |
-| `UI-ADMIN-08` | **Server rules.** The rules are enforced by the server, never by the page alone: a number is unique in a team, a team name is unique in a club, a player belongs to one club, and only an administrator of the club (or the platform administrator) can read or write. A refusal shows a clear message (« Ce numéro est déjà pris dans cette équipe. », « Une équipe du club porte déjà ce nom. », « Élément introuvable ou accès refusé. ») and the page reloads the server state. | SYS-SEC, SYS-DATABASE 12 |
+| `UI-ADMIN-08` | **Server rules.** The rules are enforced by the server, never by the page alone: a number is unique in a team, a team name is unique in a club, a player belongs to one club, and only an administrator of the club (or the platform administrator) can read or write. A refusal shows a clear message (« Ce numéro est déjà pris dans cette équipe. », « Une équipe du club porte déjà ce nom. », « Élément introuvable ou accès refusé. ») and the page reloads the server state. | SYS-SEC, SYS-SERVER |
 | `UI-ADMIN-10` | **Link from the Settings.** For the role ADMIN, the Settings show a card « Administration » with the button « ADMINISTRATION WEB » (`data-setting-admin`), a link to `admin.html`; the card is absent for the other roles. The role is a display choice only (`SYS-SHARE-30`): the page itself decides, by the server, what the account may administer. | Product decision |
 | `UI-ADMIN-09` | **Feedback.** Every successful change shows a short confirmation; every refusal a message in red; the page keeps no copy of the data other than the last answer of the server. | Product decision |
 | `UI-ADMIN-11` | **Console layout** (C1, mock-up C with the overview of B, 2026-12-18). PC only. The menu lists « Vue d’ensemble », « Clubs », « Équipes », « Composition » (the board of `-06`), « Joueurs », with their number of rows; « Coachs & marqueurs » and « Membres & invitations » stay greyed out (C2). The page opens on « Vue d’ensemble ». Clubs, Équipes, Joueurs and the platform screens are a list with its detail in a fixed column on the right (« Choisissez … » until a row is chosen); below 1200 px the detail goes under the list. Colours follow the system setting (dark or light theme). | FS-SPEC-ADMIN-001 §5.1, NFR-02 |
@@ -58,15 +58,17 @@ bulk preparation; the capture of a match stays in the application.
 ## 5. States, errors and edge cases
 
 - Not configured: « Le serveur n'est pas configuré sur cet appareil. » ; not signed in: the form; no club: « Aucun club à
-  administrer » (the platform administrator without a club opens on « Comptes »). Known defect: when the server is not
-  configured the form is still shown and a sign-in answers « E-mail ou mot de passe incorrect. » (to fix).
+  administrer » (the platform administrator without a club opens on « Comptes »). Known defect, kept for after 1.0
+  (`docs/BACKLOG.md` §4): when the server is not configured the form is still shown and a sign-in answers « E-mail ou mot
+  de passe incorrect. ».
 - A refusal of the server (number taken, name taken, not found or no access, invalid value) shows its message and reloads
   the state of the server; the sheet stays open on the player.
 - A full team (99 numbers used) refuses a new member; a player already in a team cannot be added twice.
 - Nothing is written offline: the page needs the network for every change.
 - A read the account may not do (a coach, or an older server) leaves its block with « — » or « Réservé aux membres du
   club » instead of failing the page.
-- Not built yet: members and invitations, coaches and scorers (C2), the rule for minors, the English interface.
+- Not in this version (`docs/BACKLOG.md` §4): members and invitations, coaches and scorers (C2), the rule for minors,
+  the English interface.
 
 ## 6. Data
 
@@ -112,3 +114,4 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | 1.2 | 2026-12-15 | A sheet closed while a save is under way is no longer opened again by its answer (`-05`). |
 | 1.3 | 2026-12-18 | Console C1 (TO_DO/ADMIN-CONSOLE.md): layout, lists with sort, search and CSV, overview, clubs with the directory, teams with their level, players beside the list, light theme (`-11` to `-16`); platform screens and full reads for the platform administrator (`-17`, migration 014). |
 | 1.4 | 2026-12-18 | Narrow window (under 800 px): the menu becomes a bar above the page instead of disappearing (TEST_SYS 16.19 found the overview could not be left). |
+| 1.5 | 2026-12-21 | Audit lot D: status Current, every requirement being built (console C1); what is not built (C2 to C5, known defects) is in `docs/BACKLOG.md` §4; sources point to SYS-SERVER. |

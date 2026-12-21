@@ -128,7 +128,7 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-11-28 | First version; replaces `docs/VolleyLive_Navigation_Home_Specification.md` (texts now quoted in French, language setting added). |
+| 1.0 | 2026-11-28 | First version; replaces `docs/archive/superseded-specs/VolleyLive_Navigation_Home_Specification.md` (texts now quoted in French, language setting added). |
 | 1.1 | 2026-11-28 | Settings adds the theme (UI-HOME-12), the gamepad setup (-13) and the recommended capture orientation (-14); Home shows the branch and build label; navigation colours per theme (-04). |
 | 1.2 | 2026-11-28 | The gamepad setup keeps the VALIDATE, BACK and UNDO bindings and haptics (UI-HOME-13). |
 | 1.3 | 2026-11-30 | Theme « CIMENT » renamed « CLAIR »; fourth theme « INTENSE »; 2 × 2 layout below 720 px (UI-HOME-12). |

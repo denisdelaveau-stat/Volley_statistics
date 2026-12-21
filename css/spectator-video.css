@@ -1,7 +1,8 @@
 /* Spectator View: Twitch video, layout E « vidéo d'abord, données sur demande » (js/spectator-video.js).
    Phone portrait: score, video, last point, switches, then the open panels. Phone landscape: video and a column on
    the right. Computer: the video almost full width; with a panel open, video about 65 % and the panels on the right.
-   Nothing of Volley Horizon is ever placed over the Twitch player. */
+   Nothing of Volley Horizon is ever placed over the Twitch player.
+   Spec: docs/specs/UI-SPECTATOR-VIDEO.md. */
 body.video-on .spectator-nav {
   display: none;
 }

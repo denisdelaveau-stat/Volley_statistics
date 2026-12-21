@@ -1,7 +1,8 @@
 /* VolleyLive — speech recognition test (Settings, UI-CAPTURE-VOICE-17): the numbers 1 to 25, every action and every
    result, one after the other. The screen shows what to say; hold the button (or R2 on a controller) and say it; a
    right answer moves to the next one, a wrong one is asked again. A summary ends the test. Uses the speech engine of
-   the SPEECH capture (js/voice-engine.js) and the vocabulary of js/voice-command.js. Nothing is recorded in a match. */
+   the SPEECH capture (js/voice-engine.js) and the vocabulary of js/voice-command.js. Nothing is recorded in a match.
+   Spec: docs/specs/UI-CAPTURE-VOICE.md. */
 (function () {
   'use strict';
   var V = window.VolleyVoiceCommand,

@@ -1,4 +1,5 @@
-/* Volley Live Coach UI — shared core: storage keys, state, data loading, rally model, metrics, shared cards and empty states */
+/* Volley Live Coach UI — shared core: storage keys, state, data loading, rally model, metrics, shared cards and empty states
+   Spec: docs/specs/UI-COACH.md, DOM-STATS. */
 (function () {
   'use strict';
   var KM = window.VolleyDomain.STORAGE.captureMatch,

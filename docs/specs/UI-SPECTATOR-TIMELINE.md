@@ -132,7 +132,7 @@ least 44 px; contrast at least 4.5:1. Texts: `spectator.*` keys.
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-11-28 | First version; replaces `docs/VolleyLive_Spectator_Timeline_Specification.md` (which had consolidated the v1.0 draft and the v1.16–v1.18 notes; its table of resolved conflicts stays in the archived copy). |
+| 1.0 | 2026-11-28 | First version; replaces `docs/archive/superseded-specs/VolleyLive_Spectator_Timeline_Specification.md` (which had consolidated the v1.0 draft and the v1.16–v1.18 notes; its table of resolved conflicts stays in the archived copy). |
 | 1.1 | 2026-11-28 | Live KILL / ACE / BLOCK / FAULT effects (sound and card animation) for Activity Focus players, SOUND ON/OFF switch, deduplication and reduced motion (UI-SPECTATOR-TIMELINE-17 to -22), from `docs/archive/superseded-specs/VOLLEYLIVE_SPECTATOR_EFFECTS_SPEC.md`. |
 | 1.2 | 2026-11-29 | References only: the effects working spec moved to `docs/archive/superseded-specs/`. |
 | 1.3 | 2026-12-17 | Reference only: the narrow layout of the video view is UI-SPECTATOR-VIDEO-16. |

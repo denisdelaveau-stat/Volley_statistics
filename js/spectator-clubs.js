@@ -4,7 +4,8 @@
  * A club page lists its PUBLIC teams only, with « REGARDER » when one plays and « 🔔 SUIVRE » (js/spectator-notify.js:
  * the sign-in sheet for a visitor, follow_public_team once signed in). Reads club_directory() and club_public_page()
  * (migration 013); the club page asks with the account when signed in, to show what is already followed.
- *   VolleySpectatorClubs.start({ client, club, open }), .hide() */
+ *   VolleySpectatorClubs.start({ client, club, open }), .hide()
+ * Spec: docs/specs/UI-SPECTATOR.md (UI-SPECTATOR-18), SYS-SHARE. */
 (function () {
   'use strict';
   var t = window.VolleyI18n.t,

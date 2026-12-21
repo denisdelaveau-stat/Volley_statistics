@@ -3,7 +3,8 @@
    - set by js/index-capture-tools.js: commit(player, action, result), logSubstitution(event), deleteLastAction(),
      buildReport() and deletesBlocked (taps refused by the delete guard);
    - set by runtime-input.js: refreshCourt(events) and runtimeContext (input mode and event id of the current commit).
-   The court, the action input and substitutions are rendered by runtime-input.js. */
+   The court, the action input and substitutions are rendered by runtime-input.js.
+   Spec: docs/specs/UI-CAPTURE.md. */
 (function () {
   'use strict';
   var m = window.VolleyDomain.readStored(window.VolleyDomain.STORAGE.captureMatch, null);

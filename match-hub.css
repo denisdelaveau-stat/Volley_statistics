@@ -1,4 +1,5 @@
-/* VolleyLive Home + Match Hub v1.23.0 — mobile-first navigation */
+/* VolleyLive Home + Match Hub v1.23.0 — mobile-first navigation
+   Spec: docs/specs/UI-HUB.md, UI-LIBRARY, UI-HOME. */
 :root {
   --match-hub-bg: #062e57;
   --match-hub-surface: #0c4a86;

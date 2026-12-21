@@ -1,7 +1,7 @@
 # Plan de remise à niveau — suite de l'audit du 2026-12-19 : ce qui reste
 
 Source : `docs/archive/AUDIT-2026-12-19.md`. Seules les tâches non faites restent ici (règle du 2026-12-20) : F1 à F5,
-D1 à D5, lot A points 1 et 2, lot B, le lot C et le point 4 du lot D sont faits et décrits dans les specs.
+D1 à D5, lot A points 1 et 2, lot B, le lot C et le lot D sont faits et décrits dans les specs.
 Chaque lot = une branche, GO TEST, GO BUILD, une PR.
 
 ## Lots de travail
@@ -9,14 +9,6 @@ Chaque lot = une branche, GO TEST, GO BUILD, une PR.
 ### Lot A — Sécurité et robustesse
 3. Fonction serveur `notify-match-start` : comparaison du secret en temps constant et marquage « envoyé » avant l'envoi
    (évite le double envoi). Avec le setup push (`TO_DO/RELEASE-1.0.md` §2).
-
-### Lot D — Specs et documentation (GO SPEC)
-1. Mettre à jour SYS-ARCH (pages, dépendances, ordre de chargement), SYS-PWA (nom, push, précache), SYS-DATA et SYS-JSON (`entryMode`, `focus`, `setStarts`), DOM-ROTATION, UI-HUB, UI-REPORTS.
-2. Corriger les contradictions : `detailLevel`, push dans UI-SPECTATOR-FOLLOW, 44 px contre 28 px, modèle joueur de UI-TEAMS.
-3. UI-ADMIN : passer en Current la partie construite (C1), le reste dans `docs/BACKLOG.md`. (SYS-SHARE et SYS-SERVER sont promus ; What Matters Now est décrit par UI-SPECTATOR-16.)
-5. En-têtes `Spec:` orphelins dans le code ; ajouter les en-têtes manquants des modules principaux.
-6. Vérificateur de specs : refuser « Not built » dans une spec Current, contrôler en-tête et historique, et les identifiants cités.
-7. Supprimer `COPY_INSTRUCTIONS.md` et `SOURCE_MANIFEST_v1.28.0.txt` ; compléter le README.
 
 ### Lot E — Tests plus rapides et plus solides (reste après la build 518)
 Fait en build 518 (suite complète 17 min 28 s → environ 6 min, `docs/specs/SYS-QA.md` v1.12, SYS-QA-16 à -19).
@@ -29,6 +21,9 @@ Reste :
 2. Retirer le code mort : gestionnaire `#homeCoach` (`coach.js:223`), alias `VolleyMatchLibrary`, nettoyages hérités au démarrage.
 3. Ne plus comparer le match démo entier à chaque ouverture (numéro de version).
 4. `runtime-input.js` : garder les événements parsés en mémoire entre deux appels.
+5. `statistics/adapter.js` (`phaseForSetV1`) : lire `match.setStarts` (SCORE et JOUEUR) via la même règle que
+   `VolleyEntryMode.firstServer`, et partir au service quand `firstRally` manque (aujourd'hui : en réception).
+   Écart noté dans DOM-ROTATION §5.
 
 ### Lot G — Accessibilité et i18n (P2, environ ½ journée)
 1. Focus des boîtes de dialogue maison (ouverture, Échap, retour) ; `role="dialog"` retiré de l'écran d'accueil.

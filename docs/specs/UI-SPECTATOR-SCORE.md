@@ -80,4 +80,4 @@ rules of SYS-DESIGN. Texts: `spectator.*` keys.
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-11-28 | First version; replaces `docs/VolleyLive_Live_Header_Momentum_Spec.md`, `docs/LIVE_HEADER_MOMENTUM_v1.19.0.md` and `docs/LIVE_SCORE_MOMENTUM_PLACEMENT_v1.19.1.md`. |
+| 1.0 | 2026-11-28 | First version; replaces `docs/archive/superseded-specs/VolleyLive_Live_Header_Momentum_Spec.md`, `docs/archive/superseded-specs/LIVE_HEADER_MOMENTUM_v1.19.0.md` and `docs/archive/superseded-specs/LIVE_SCORE_MOMENTUM_PLACEMENT_v1.19.1.md`. |

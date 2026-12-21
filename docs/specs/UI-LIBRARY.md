@@ -141,7 +141,7 @@ Texts: `library.*` keys.
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-11-28 | First version; replaces the library part of `docs/VolleyLive_Match_Library_Specification.md` (texts now quoted in French). |
+| 1.0 | 2026-11-28 | First version; replaces the library part of `docs/archive/superseded-specs/VolleyLive_Match_Library_Specification.md` (texts now quoted in French). |
 | 1.1 | 2026-11-29 | The title wraps on phones instead of running under « Importer » (-02). |
 | 1.2 | 2026-12-08 | Spectator mode « VOIR MATCHS » (`-16`); cyan accent in Nuit and a volleyball court icon on « Vue coach » (`-17`). |
 | 1.3 | 2026-12-08 | The cards of ANALYSE & CONSULTATION open the library in their own mode (`-18`). |

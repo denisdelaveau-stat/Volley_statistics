@@ -1,5 +1,6 @@
 /* « Vue coach »: one iPad screen held flat. The page is a column whose height is set by js/coach-overview.js; the
-   story of the set takes what is left. */
+   story of the set takes what is left.
+   Spec: docs/specs/UI-COACH.md. */
 /* No room kept under the page: it must use the whole screen of an iPad held flat. */
 @media (min-width: 900px) {
   #coachScreen:has(.ov-page) {

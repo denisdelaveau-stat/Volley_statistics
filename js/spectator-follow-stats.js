@@ -1,7 +1,8 @@
 /* Figures of the card of a followed player (UI-SPECTATOR-FOLLOW-39 to -52): the counting tiles, the points of the set
  * rally by rally and the highlights. Successes only: no percentage, no error. Pure: it reads the data of the Coach View
  * (adapter.toCoachData) and the player model (VolleyPlayer) given by the caller. A figure the document cannot give is
- * left out, never estimated (UI-SPECTATOR-FOLLOW-43). */
+ * left out, never estimated (UI-SPECTATOR-FOLLOW-43).
+ * Spec: docs/specs/UI-SPECTATOR-FOLLOW.md. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;

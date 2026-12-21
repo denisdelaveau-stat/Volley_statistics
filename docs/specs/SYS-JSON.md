@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-JSON` |
 | Status | Current |
-| Version | 1.2 |
-| Applies to | Volley Horizon v1.28.0 (document schema 2.1.0) |
-| Last review | 2026-12-08 |
+| Version | 1.3 |
+| Applies to | Volley Horizon v1.29.0 (document schema 2.1.0) |
+| Last review | 2026-12-21 |
 | Source of truth | `docs/volley-live.match.schema.v2.1.json` (normative JSON Schema), `statistics/adapter.js` (`window.VolleyStatsAdapter`), `statistics/data/match_record_reference.json` (the single reference match, SYS-QA-13) |
 | Related specs | SYS-DATA (Capture v1 storage), SYS-SEC (import validation), DOM-LINEUP, DOM-LIBERO, UI-LIBRARY (import), UI-REPORTS (export), UI-COACH, UI-SPECTATOR |
 
@@ -83,7 +83,9 @@ the Coach and Spectator views.
 ## 6. Data
 
 Normative schema: `docs/volley-live.match.schema.v2.1.json`. Canonical fixture: 365 events (94 captured, 271
-synthetic neutral contacts), line-ups marked unverified. Capture v1 fields: SYS-DATA 6.2 to 6.5.
+synthetic neutral contacts), line-ups marked unverified. Capture v1 fields: SYS-DATA 6.2 to 6.5; the fields of the entry
+modes (`entryMode`, `focus`, `setStarts`) and of the synchronized capture (`capture`) travel in the match object of
+an exported or sent Capture v1, unchanged.
 
 ## 7. Interface
 
@@ -122,6 +124,7 @@ Not applicable. Validation messages: `adapter.*` keys (SYS-I18N).
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-11-27 | First version; replaces `docs/VolleyLive_Unified_JSON_Format_Specification.md` (document version 2.1.0). Corrected to the implementation: the capture writes Capture v1, the in-app validation is listed as built. |
+| 1.0 | 2026-11-27 | First version; replaces `docs/archive/superseded-specs/VolleyLive_Unified_JSON_Format_Specification.md` (document version 2.1.0). Corrected to the implementation: the capture writes Capture v1, the in-app validation is listed as built. |
 | 1.1 | 2026-11-29 | Capture v1 documents may carry `timeouts` (UI-COACH-SET-SUMMARY-28). |
 | 1.2 | 2026-12-08 | The canonical fixture is the single reference match `match_record_reference.json` (SYS-QA-13). |
+| 1.3 | 2026-12-21 | Audit lot D: the match fields of the entry modes and of the synchronized capture travel unchanged in a Capture v1 (§6). |

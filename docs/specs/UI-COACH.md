@@ -114,7 +114,7 @@ targets at least 44 px (except the compact selectors of the title line and of th
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-11-28 | First version; replaces `docs/VolleyLive_Coach_View_Specification.md` (shell, data) and the overview part of `docs/Volley_Live_Live_Statistics_UI_Specification_v1.1.md`. |
+| 1.0 | 2026-11-28 | First version; replaces `docs/archive/superseded-specs/VolleyLive_Coach_View_Specification.md` (shell, data) and the overview part of `docs/archive/superseded-specs/Volley_Live_Live_Statistics_UI_Specification_v1.1.md`. |
 | 1.1 | 2026-11-29 | Adds the « Fin de set » tab (UI-COACH-02, UI-COACH-SET-SUMMARY). |
 | 1.2 | 2026-11-29 | Adds the « Temps mort » tab (UI-COACH-02); the Coach View records timeouts (UI-COACH-04). |
 | 1.3 | 2026-11-29 | UI-COACH-10: the sets won count the current set once it is over (a set just ended reads « SETS 1–1 », not « 1–0 »). |

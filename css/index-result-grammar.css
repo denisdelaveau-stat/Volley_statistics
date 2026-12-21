@@ -1,4 +1,5 @@
-/* Advanced: fixed six-row combined action/result grid. */
+/* Advanced: fixed six-row combined action/result grid.
+   Spec: docs/specs/UI-CAPTURE.md. */
 
 .vlc-action-row {
   display: grid;

@@ -4,7 +4,8 @@
  * time, with a way back to the list. The link is read as follows: the token sits after the « # » so that it is
  * never sent to a web server; the project and the publishable key (public by design) let a device that never signed in
  * reach the server. Nothing here writes: the match is only read through shared_match(). The match followed this way is
- * NOT stored as the device's own spectator archive. */
+ * NOT stored as the device's own spectator archive.
+ * Spec: docs/specs/UI-SPECTATOR.md (UI-SPECTATOR-11), SYS-SHARE. */
 (function () {
   'use strict';
   var TOKEN_KEY = 'volleyLive.shareToken.v1',

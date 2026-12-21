@@ -9,7 +9,8 @@
  *   VolleyLibraryStorage.connect(hooks)            -> the Match Library gives read, write, render, describe, current
  *   VolleyLibraryStorage.renderBanner()            -> shows or hides the banner of the library
  *   VolleyLibraryStorage.open(reason)              -> opens the sheet ('full' after a failed save, 'near' otherwise)
- *   VolleyLibraryStorage.isQuota(error)            -> true for a full storage error */
+ *   VolleyLibraryStorage.isQuota(error)            -> true for a full storage error
+ * Spec: docs/specs/UI-LIBRARY.md. */
 (function () {
   'use strict';
   var LIMIT = 5000000,

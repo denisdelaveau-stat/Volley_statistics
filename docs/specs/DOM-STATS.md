@@ -114,7 +114,7 @@ Not applicable (rules only). Texts: `coach.*`, `spectator.*`, `stats.*` keys (SY
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-11-27 | First version; replaces the metric definitions spread over `docs/VolleyLive_Statistics_Implementation_Specification.md`, `docs/Volley_Live_Live_Statistics_UI_Specification_v1.1.md` and the Coach / Spectator specs. |
+| 1.0 | 2026-11-27 | First version; replaces the metric definitions spread over `docs/archive/superseded-specs/VolleyLive_Statistics_Implementation_Specification.md`, `docs/archive/superseded-specs/Volley_Live_Live_Statistics_UI_Specification_v1.1.md` and the Coach / Spectator specs. |
 | 1.1 | 2026-12-09 | Trend rule of `-13` replaced: last 5 against the mean of the earlier actions, beyond the noise (the old rule, ±10 points on 5 against 5, left most players « Insuffisant »). |
 | 1.2 | 2026-12-10 | One judgement per player: the card status follows the tile of the main indicator (`-12`). |
 | 1.3 | 2026-12-10 | Reception figures on the good receptions only, with their own limits (`-04`, `-07`, `-10`). |

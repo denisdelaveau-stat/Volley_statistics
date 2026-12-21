@@ -1,6 +1,7 @@
 /* Account card of Settings and the account pill of Home (slice A2, mock-up A + pill of C).
  * The card redraws itself when the account changes; settings.js only asks for its first HTML (cardHtml) like the
- * voice pad. The pill stays hidden until the account is signed in. */
+ * voice pad. The pill stays hidden until the account is signed in.
+ * Spec: docs/specs/UI-HOME.md, SYS-SHARE. */
 (function () {
   'use strict';
   var A = window.VolleyAccount,

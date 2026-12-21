@@ -1,6 +1,7 @@
 /* Form label of a followed player (UI-SPECTATOR-FOLLOW-59 to -68): the neutral public wording of the momentum of the
  * player in the current set. Only the label leaves this module, never the trends, the counts or the mixed-signals flag
- * (-68). Pure: the player model and the roster model are given by the caller. */
+ * (-68). Pure: the player model and the roster model are given by the caller.
+ * Spec: docs/specs/UI-SPECTATOR-FOLLOW.md. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;

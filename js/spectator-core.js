@@ -1,4 +1,5 @@
-/* VolleyLive spectator view — shared core: storage keys, state, helpers and view-model builders. */
+/* VolleyLive spectator view — shared core: storage keys, state, helpers and view-model builders.
+   Spec: docs/specs/UI-SPECTATOR.md, DOM-STATS. */
 (function () {
   'use strict';
   var t = window.VolleyI18n.t;

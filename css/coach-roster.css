@@ -1,5 +1,6 @@
 /* VolleyLive Coach View — « Effectif » (spec TO_DO/UI-COACH-ROSTER.md): tab strip, grid of square cards with a
-   momentum band, legend. Colours are tokens; colours say the level, arrows the momentum. */
+   momentum band, legend. Colours are tokens; colours say the level, arrows the momentum.
+   Spec: docs/specs/UI-COACH-ROSTER.md. */
 .rs-view {
   --rs-good: var(--live-good, #24ef9e);
   --rs-watch: var(--live-watch, #ffc433);

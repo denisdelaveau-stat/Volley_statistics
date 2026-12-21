@@ -1,6 +1,6 @@
 /* VolleyLive Coach Live Court configuration.
  * This file contains configurable rules only. Match/player values always come from the loaded match JSON.
- */
+ * Spec: docs/specs/UI-COACH-LIVE.md, DOM-THRESHOLDS. */
 (function (root) {
   'use strict';
   root.VolleyCoachConfig = {

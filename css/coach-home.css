@@ -1,5 +1,6 @@
 /* VolleyLive Coach View — visual home screen (UI-COACH-HOME): one thumbnail card per page, fixed order,
-   3 columns in iPad landscape, 2 in portrait, 1 on narrow screens. Colours from the Coach View variables (themes). */
+   3 columns in iPad landscape, 2 in portrait, 1 on narrow screens. Colours from the Coach View variables (themes).
+   Spec: docs/specs/UI-COACH-HOME.md. */
 .coach-nav {
   position: sticky;
   overflow: visible;

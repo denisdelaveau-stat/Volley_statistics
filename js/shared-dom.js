@@ -1,5 +1,6 @@
 /* VolleyLive shared DOM helpers. Loaded first by index.html and spectator.html.
-   Every value inserted with innerHTML / insertAdjacentHTML that does not come from a constant must go through esc(). */
+   Every value inserted with innerHTML / insertAdjacentHTML that does not come from a constant must go through esc().
+   Spec: docs/specs/SYS-SEC.md. */
 (function () {
   'use strict';
   var HTML_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };

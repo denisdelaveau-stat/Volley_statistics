@@ -1,3 +1,4 @@
+/* Spec: docs/specs/UI-HOME.md. */
 (function () {
   'use strict';
   var KEY = 'vhSplashShown';

@@ -132,12 +132,14 @@ test('the player modules name their spec, are precached and declare their global
     'css/coach-sheet.css',
   ];
   const worker = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-  const manifest = fs.readFileSync(path.join(ROOT, 'SOURCE_MANIFEST_v1.28.0.txt'), 'utf8');
+  const tracked = require('node:child_process')
+    .execFileSync('git', ['ls-files', ...files], { cwd: ROOT, encoding: 'utf8' })
+    .split('\n');
   for (const file of files) {
     const head = fs.readFileSync(path.join(ROOT, file), 'utf8').slice(0, 1200);
     assert.match(head, /Spec: docs\/specs\/UI-PLAYER-CARD\.md/, file + ' names its spec');
     assert.ok(worker.includes("'" + file + "'"), file + ' is in the precache of sw.js');
-    assert.ok(manifest.includes('  ' + file), file + ' is in the source manifest');
+    assert.ok(tracked.includes(file), file + ' is tracked by git');
   }
   const eslint = fs.readFileSync(path.join(ROOT, 'eslint.config.js'), 'utf8');
   for (const name of ['VolleyPlayer', 'VolleyPlayerUI', 'VolleyScoreGap'])

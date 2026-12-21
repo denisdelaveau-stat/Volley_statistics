@@ -1,5 +1,6 @@
 /* My matches on the server (slice A2): the list, and the document of one match, rebuilt from its events. The database
- * rules decide what is visible (SYS-SERVER-17): an account sees the matches of its own clubs and nothing else. */
+ * rules decide what is visible (SYS-SERVER-17): an account sees the matches of its own clubs and nothing else.
+ * Spec: docs/specs/SYS-SHARE.md, UI-LIBRARY. */
 (function (root, factory) {
   var api = factory(root.VolleyAccount, root.VolleySyncDocument);
   if (typeof module === 'object' && module.exports) module.exports = api;

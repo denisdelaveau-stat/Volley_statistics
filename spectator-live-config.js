@@ -1,4 +1,5 @@
-/* VolleyLive spectator Live configuration. Match values never belong in this file. */
+/* VolleyLive spectator Live configuration. Match values never belong in this file.
+   Spec: docs/specs/UI-SPECTATOR-SCORE.md, DOM-STATS. */
 (function (root) {
   'use strict';
   root.VolleySpectatorConfig = {

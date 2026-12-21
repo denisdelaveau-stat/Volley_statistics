@@ -2,7 +2,8 @@
    (js/report-model.js). Content is rendered statically (readable without JavaScript); a small script adds the scope
    toggle, player selector, table filter / sort / totals, timeline ↔ table link, theme and print. The print style
    gives the A4 PDF through the browser print engine (Method A). No network access (CSP), every text escaped.
-   Pure string building: tests/unit/report-html.test.js. */
+   Pure string building: tests/unit/report-html.test.js.
+   Spec: docs/specs/UI-REPORTS-GENERATION.md. */
 (function () {
   'use strict';
   var WON = ['K', 'S', 'B', 'E', 'W'],

@@ -1,4 +1,5 @@
-/* VolleyLive Team Management v1.24.0 — Match Hub hierarchy with Coach View styling */
+/* VolleyLive Team Management v1.24.0 — Match Hub hierarchy with Coach View styling
+   Spec: docs/specs/UI-TEAMS.md. */
 :root {
   --tm-bg: #031a33;
   --tm-bg-2: #062848;

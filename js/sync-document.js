@@ -4,7 +4,7 @@
  *   - match: the last MATCH_UPDATED, else MATCH_CREATED (payload.match);
  *   - events: ACTION_RECORDED and LINEUP_CHANGED payloads in server order, without those cancelled by EVENT_VOIDED;
  *   - chartData: the scoring rallies of the current set, as the capture screen rebuilds them (rebuildData).
- */
+ * Spec: docs/specs/SYS-SHARE.md, SYS-SERVER. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;

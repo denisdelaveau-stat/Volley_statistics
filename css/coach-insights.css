@@ -1,5 +1,6 @@
 /* VolleyLive Coach View — « Alertes » (UI-COACH-INSIGHTS). Severity with colour, symbol and word: critical red,
-   watch yellow, opportunity green. Text at least 13 px. */
+   watch yellow, opportunity green. Text at least 13 px.
+   Spec: docs/specs/UI-COACH-INSIGHTS.md. */
 .ci-head-row {
   justify-content: space-between;
 }

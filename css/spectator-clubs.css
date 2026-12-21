@@ -1,4 +1,5 @@
-/* The directory « Clubs » of the Spectator View (slice S4, js/spectator-clubs.js), mock-up 2B and the club page. */
+/* The directory « Clubs » of the Spectator View (slice S4, js/spectator-clubs.js), mock-up 2B and the club page.
+   Spec: docs/specs/UI-SPECTATOR.md (UI-SPECTATOR-18). */
 .clubs-screen {
   min-height: 100vh;
   padding-bottom: 28px;

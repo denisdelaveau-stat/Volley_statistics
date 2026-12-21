@@ -1,4 +1,5 @@
-/* FOLLOW tab of the Spectator View (UI-SPECTATOR-FOLLOW): « Mes joueurs », the card of the player, the roster. */
+/* FOLLOW tab of the Spectator View (UI-SPECTATOR-FOLLOW): « Mes joueurs », the card of the player, the roster.
+   Spec: docs/specs/UI-SPECTATOR-FOLLOW.md. */
 .follow-root {
   display: flex;
   flex-direction: column;

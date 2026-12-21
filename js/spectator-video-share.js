@@ -6,7 +6,8 @@
  *   while the match is live (closed with ✕ for the browser session).
  * - A video: « Changer la chaîne Twitch › » in the sheet of the delay pill.
  * - Both open the same sheet: the channel, « J'ai l'autorisation de filmer et de diffuser ce match. », ENREGISTRER /
- *   Annuler, and « Retirer la vidéo » when changing. The new channel reaches every spectator with the next read. */
+ *   Annuler, and « Retirer la vidéo » when changing. The new channel reaches every spectator with the next read.
+ * Spec: docs/specs/UI-SPECTATOR-VIDEO.md. */
 (function () {
   'use strict';
   var S = window.VolleySpectator,

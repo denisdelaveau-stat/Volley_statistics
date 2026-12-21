@@ -6,7 +6,8 @@
      apply(root) translates them. A page calls VolleyI18n.apply() once its markup is parsed and before its app
      scripts render anything (otherwise the static text would overwrite what they render); when it does not, the
      whole page is translated when the DOM is ready.
-   - language: French by default; the choice made in Settings is stored (VolleyDomain.STORAGE.language). */
+   - language: French by default; the choice made in Settings is stored (VolleyDomain.STORAGE.language).
+   Spec: docs/specs/SYS-I18N.md. */
 (function () {
   'use strict';
   var SUPPORTED = ['fr', 'en'],

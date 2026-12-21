@@ -48,7 +48,7 @@ WHOLE_FOLDER = {"runtime-input", "match-hub"}
 FIXED = {
     "sw.js": ["tests/unit/sw-push.test.js", "tests/capture/test_capture_regressions.py::test_pwa_cache_version_and_shell_assets"],
 }
-IGNORED = ("site/", "TO_DO/", "SOURCE_MANIFEST", "CHANGELOG", "RELEASE_NOTES", "README", "tests/visual_baselines/")
+IGNORED = ("site/", "TO_DO/", "CHANGELOG", "RELEASE_NOTES", "README", "tests/visual_baselines/")
 
 
 def git(*args):

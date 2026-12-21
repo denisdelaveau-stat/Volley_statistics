@@ -1,4 +1,5 @@
-/* VolleyLive spectator view — TIMELINE rows and window preferences. */
+/* VolleyLive spectator view — TIMELINE rows and window preferences.
+   Spec: docs/specs/UI-SPECTATOR-TIMELINE.md. */
 (function () {
   'use strict';
   var t = window.VolleyI18n.t;

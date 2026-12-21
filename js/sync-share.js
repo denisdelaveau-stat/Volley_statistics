@@ -1,6 +1,7 @@
 /* Share a synchronized match by link (slice A3a, SYS-SHARE-08, -11). The sheet creates a link (valid one month), shows
  * it ONCE (the server keeps only its hash), lists the links still working and revokes one on request.
- * The link opens the Spectator View without an account: « spectator.html#share=TOKEN&p=PROJECT&k=PUBLISHABLE_KEY ». */
+ * The link opens the Spectator View without an account: « spectator.html#share=TOKEN&p=PROJECT&k=PUBLISHABLE_KEY ».
+ * Spec: docs/specs/SYS-SHARE.md, UI-LIBRARY. */
 (function () {
   'use strict';
   var t = window.VolleyI18n.t,

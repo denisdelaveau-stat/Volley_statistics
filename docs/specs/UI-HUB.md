@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `UI-HUB` |
 | Status | Current |
-| Version | 1.0 |
-| Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-11-28 |
+| Version | 1.1 |
+| Applies to | Volley Horizon v1.29.0 |
+| Last review | 2026-12-21 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchHub`), `match-hub.css`, `index.html` (`#matchHubScreen`, `#matchHubDecision`) |
-| Related specs | UI-HOME (entry « SAISIE DE MATCH »), UI-WIZARD, UI-CAPTURE, UI-LIBRARY (history), SYS-DATA-03 (one active match) |
+| Related specs | UI-HOME (entry « SAISIE DE MATCH »), UI-WIZARD, UI-CAPTURE, UI-LIBRARY (history, room of the device `UI-LIBRARY-32` to `-34`), UI-REPORTS-05 (saved file), SYS-DATA-03 (one active match) |
 
 ## 1. Purpose
 
@@ -41,13 +41,14 @@ See SYS-DATA (active match, history).
 
 | Situation | Behaviour |
 |---|---|
-| Storage full when saving | `UI-HUB-05` failure message; nothing is cleared. |
+| Storage full when saving | The history first keeps its share of the device (UI-LIBRARY-32: at most 100 matches, the oldest matches kept on the server leave first); if the save still fails, the sheet to free room opens (UI-LIBRARY-34), the `UI-HUB-05` failure message shows and nothing is cleared. |
 | Finished match still active | Shown in « REPRENDRE LA SAISIE » until a new match replaces it. |
 
 ## 6. Data
 
-Reads the active match (SYS-DATA 6.2); writes the history (`volleyMatchHub.history.v1`) and clears the active match
-keys when a new match starts.
+Reads the active match (SYS-DATA 6.2) and its timeouts; writes the history (`volleyMatchHub.history.v1`, a Capture v1
+record `{format, version, savedAt, match, events, chartData, timeouts}`) and clears the active match keys when a new
+match starts. The match keeps its entry mode (`entryMode`, `focus`, `setStarts`, SYS-DATA 6.2).
 
 ## 7. Interface
 
@@ -66,7 +67,7 @@ Texts: `hub.*` keys.
 |---|---|
 | `UI-HUB-01`, `-02` | `tests/home/test_home.py::test_match_capture_continue_summary_uses_current_official_match` |
 | `UI-HUB-03` | `tests/setup/test_rotation_setup.py::test_settings_and_new_match_sequence` |
-| `UI-HUB-04`, `-05` | `tests/library/test_match_hub_save.py::test_successful_save_archives_then_clears_the_current_match`, `::test_save_failure_keeps_the_current_match` |
+| `UI-HUB-04`, `-05` | `tests/library/test_match_hub_save.py::test_successful_save_archives_then_clears_the_current_match`, `::test_save_failure_keeps_the_current_match`; `tests/library/test_storage_room.py::test_a_failed_save_opens_the_sheet_and_keeps_the_current_match` |
 | `UI-HUB-06` | Manual: with a match in progress, NOUVEAU MATCH → « Abandonner et en démarrer un autre »; the wizard opens and the old match is gone |
 | `UI-HUB-07` | Manual: switch the device offline; « HORS LIGNE » appears |
 
@@ -74,4 +75,5 @@ Texts: `hub.*` keys.
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-11-28 | First version; replaces `docs/VolleyLive_Match_Hub_Implementation_Specification.md` and `docs/MATCH_HUB_v1.21.0.md`. |
+| 1.0 | 2026-11-28 | First version; replaces `docs/archive/superseded-specs/VolleyLive_Match_Hub_Implementation_Specification.md` and `docs/archive/superseded-specs/MATCH_HUB_v1.21.0.md`. |
+| 1.1 | 2026-12-21 | Audit lot D: reviewed against `match-hub.js` (whose other changes since 1.0 belong to the Match Library, UI-LIBRARY); the saved record carries the timeouts and the entry mode; a full storage first trims the history, then opens the sheet to free room (UI-LIBRARY-32, -34). |

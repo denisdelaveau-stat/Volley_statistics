@@ -117,5 +117,5 @@ Not applicable (rules only). The texts that show the result are specified in UI-
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-11-27 | First version; replaces the scoring sections of `docs/FUNCTIONAL_SPEC.md` (v1.6.x). |
+| 1.0 | 2026-11-27 | First version; replaces the scoring sections of `docs/archive/superseded-specs/FUNCTIONAL_SPEC.md` (v1.6.x). |
 | 1.1 | 2026-12-18 | Match format chosen in New Match (`-05`); serve or reception confirmed at each set in SCORE and JOUEUR (`-11`, `-12`); entry mode of a match (`-13`). |

@@ -172,7 +172,7 @@ Steps are headings; selected buttons have `aria-pressed`; the options and substi
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-11-27 | First version; replaces `docs/specification_saisie_action.md` (design of the input modes) and the capture sections of `docs/FUNCTIONAL_SPEC.md` and `docs/IMPLEMENTATION_SPEC.md` (v1.6.x). |
+| 1.0 | 2026-11-27 | First version; replaces `docs/archive/superseded-specs/specification_saisie_action.md` (design of the input modes) and the capture sections of `docs/archive/superseded-specs/FUNCTIONAL_SPEC.md` and `docs/archive/superseded-specs/IMPLEMENTATION_SPEC.md` (v1.6.x). |
 | 1.1 | 2026-11-28 | Adds the portrait, same-screen FLOW capture layout and its selection, status, opponent shortcut and debounce rules. |
 | 1.2 | 2026-11-28 | Baselines FLOW1 section backgrounds, shared player-role colors and centered SET/DEFENCE placement. |
 | 1.3 | 2026-11-29 | Adds the SPEED+ Matrix Full layouts, flexible selection, status filtering and substitution-slot behavior. |

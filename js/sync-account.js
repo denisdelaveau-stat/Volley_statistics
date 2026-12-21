@@ -1,6 +1,7 @@
 /* Account of the synchronized mode (SYS-SHARE-29, -33; slice A2): sign up, sign in, sign out, current state.
  * Local mode never needs it: without a configuration or a session the application works as before. The supabase-js
- * client is created lazily and can be replaced for tests with `VolleyAccount.use(factory)`. */
+ * client is created lazily and can be replaced for tests with `VolleyAccount.use(factory)`.
+ * Spec: docs/specs/UI-HOME.md, SYS-SHARE. */
 (function (root, factory) {
   var api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;

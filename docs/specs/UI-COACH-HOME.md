@@ -111,7 +111,7 @@ keys and the page titles (SYS-I18N).
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | — | Proposed working spec `TO_DO/coach_view_visual_home_screen_spec.md`. |
+| 1.0 | — | Proposed working spec `docs/archive/superseded-specs/coach_view_visual_home_screen_spec.md`. |
 | 1.1 | 2026-11-29 | Draft on the spec template in `TO_DO/`. |
 | 1.2 | 2026-11-29 | Implemented; moved to `docs/specs/` as Current. Decisions: the Coach View opens on the home screen; only pages that exist get a card. Cards are recomputed on display (no background refresh while the screen stays open). |
 | 1.3 | 2026-11-29 | « ⚙ Configurer » in the header (`-02`, UI-COACH-CONFIG). |

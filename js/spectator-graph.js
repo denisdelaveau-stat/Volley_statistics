@@ -1,4 +1,5 @@
-/* VolleyLive spectator view — GRAPH: score and fault evolution charts. */
+/* VolleyLive spectator view — GRAPH: score and fault evolution charts.
+   Spec: docs/specs/UI-SPECTATOR-GRAPH.md. */
 (function () {
   'use strict';
   var t = window.VolleyI18n.t;

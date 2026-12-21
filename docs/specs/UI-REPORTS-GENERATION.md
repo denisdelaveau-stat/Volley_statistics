@@ -132,7 +132,7 @@ the end-of-set leads `summary.sug*`, actions `action.*`.
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | — | Working spec `TO_DO/Match_Report_Generation.md`. |
+| 1.0 | — | Working spec `docs/archive/superseded-specs/Match_Report_Generation.md`. |
 | 1.1 | 2026-11-29 | Rewritten on the spec template as `UI-REPORTS-GENERATION`; acceptance criteria 1–15 become requirements `-01` to `-27`. |
 | 1.2 | 2026-11-29 | Phase 1 implemented; moved to `docs/specs/` as Current. Decisions: content defined here (the « End-of-Match Report » companion spec does not exist); PDF by Method A; model fields instead of generic block types; the dedicated PDF engine, bookmarks, fonts and metadata, worker, generation log, progress and the end-of-capture prompt move to UI-REPORTS-GENERATION-NEXT. Open questions answered: Method A first (1), bookmarks later (2), tagged PDF later (3), on the device (4), app language (5), downloaded only (6), Coach View formula and sample 5 (7), current registry on re-generation (8). |
 | 1.3 | 2026-12-05 | `-21`: « Exporter la fiche » of the player sheet, with the custom tiers note (`VolleyReportBuild.html` option `note`). |

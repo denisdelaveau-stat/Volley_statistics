@@ -3,7 +3,8 @@
  * secret or service key in this file.
  * Development: the values can also be set on a device, without touching the file:
  *   localStorage.setItem('volleyLive.syncConfig.v1', JSON.stringify({ url: '…', key: 'sb_publishable_…' }))
- * Empty values leave the application in local mode only. */
+ * Empty values leave the application in local mode only.
+ * Spec: docs/specs/SYS-SHARE.md, SYS-SEC. */
 (function () {
   'use strict';
   var STORED = 'volleyLive.syncConfig.v1';

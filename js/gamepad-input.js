@@ -5,7 +5,8 @@
      pointed button, BACK (✕) or □ cancels and goes one step back, UNDO undoes. In the other modes the controller does
      nothing (runtime-input.js offers to switch to FOCUS).
    - Touch GAMEPAD mode: two wheels (players, actions) and three status buttons, drawn by renderInlineCapture().
-   - Setup dialog (opened from Settings): bindings, haptics. */
+   - Setup dialog (opened from Settings): bindings, haptics.
+   Spec: docs/specs/UI-CAPTURE.md. */
 (function () {
   'use strict';
 

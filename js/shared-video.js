@@ -5,7 +5,8 @@
  * - createDelay: the presentation queue of the Spectator View. Each new document waits `delayMs` after its arrival
  *   before it is shown, so that the score never shows a point before it is seen in the Twitch video. The first
  *   document is shown at once (it is history), and with a delay of 0 nothing waits. Order is kept: a later document is
- *   never shown before an earlier one. */
+ *   never shown before an earlier one.
+ * Spec: docs/specs/UI-SPECTATOR-VIDEO.md. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;
