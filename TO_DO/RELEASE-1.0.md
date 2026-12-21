@@ -40,6 +40,8 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
       sans doute absents. À faire plus tard (décision du 2026-12-18) : script `supabase/setup-push.mjs` (clés VAPID,
       clé publique dans `push-config.js`, secrets par l'API, déploiement par `supabase/deploy-function.mjs`), puis le
       webhook à la main (guide §5.6) ; ensuite SYS-MANUAL-TESTS §3 et §6.
+- [ ] **moi** : avec ce setup, fonction `notify-match-start` durcie (reste de l'audit du 2026-12-19, lot A point 3) :
+      comparaison du secret en temps constant, et match marqué « envoyé » avant l'envoi (évite le double envoi).
 - [ ] **moi** : la clé publique (« publishable ») du serveur de production dans `js/sync-config.js`, pour que
       l'annuaire « Clubs » marche sur un appareil qui n'a jamais ouvert de lien (annuaire « CLUBS », SYS-SHARE-47).
 - [ ] **moi** : quota de stockage par compte ou par club, et message clair quand il est atteint.
