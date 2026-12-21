@@ -50,10 +50,6 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 
 ## 3. Vie privée et textes
 
-- [ ] **moi** : la page de confidentialité dit que l'éditeur (admin plateforme) accède aux comptes, abonnements et
-      matchs pour administrer le service et aider les utilisateurs (SYS-SHARE-50).
-
-- [ ] **toi** : validation de cette relecture.
 - [ ] **toi** : nom de l'éditeur et e-mail de contact, pour remplacer les « [À COMPLÉTER] » de la page.
 - [ ] **moi** : lien « Confidentialité » en pied de page du site (GO WEB).
 - [ ] **moi** : texte de l'autorisation de filmer (vidéo) relu ; version du texte notée.
