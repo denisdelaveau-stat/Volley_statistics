@@ -1,0 +1,52 @@
+---
+name: go-build
+description: GO BUILD — commit the work of the current change on its branch, stamp the build number, push (the pre-push hook runs the targeted tests) and report the build. Use automatically at the end of each finished change (after the targeted tests and the spec update), or when the user types GO BUILD or /go-build. Never on main, never with --no-verify; a visible change waits for the product owner's OK on the before/after page first.
+argument-hint: "[short subject of the commit]"
+---
+
+# GO BUILD (SYS-FACTORY-11)
+
+Report in French, one short line each minute while the push runs.
+
+## 0. When (automatic chain, SYS-FACTORY-18)
+Run it on your own once a change the user asked for is finished, in this order: targeted tests
+(`tools/targeted_tests.py`), specs brought in step with the code, then this skill. A visible change (CSS, layout,
+visible text) first goes through the before-after skill and waits for the product owner's OK. Not for a draft, an
+exploration or a set of lettered proposals waiting for a choice. After the push the CI is watched in the background
+(section 5), never by waiting. Opening a pull request, merging and GO WEB stay on request.
+
+## 1. Check the branch
+- `git branch --show-current`. On `main`: stop, say « pas de commit sur main », propose a branch name
+  (snake_case, from the subject of the work) and wait.
+- `git status --short`: look at every file. Only the files of the current change go in the commit. A file that
+  belongs to another piece of work (another branch, a draft) is set aside first (copy to the scratchpad, then
+  restore it on its own branch later) and named in the report.
+- Never commit: `.env`, keys, `.claude/settings.local.json`, `.claude/scheduled_tasks.lock`, screenshots.
+
+## 2. Commit
+- `git add` the files of the change; `git commit -F -` with a message in English: a subject line, a blank line, then
+  what changed and why, the tests run and their counts, the specs touched. End with the attribution line given by
+  the session.
+- The pre-commit hook (`tools/stamp_build.py`) stamps the build into `index.html` and `sw.js`: read it back with
+  `grep -o "build [0-9]*" index.html | head -1`.
+
+## 3. Push
+- `git push -u origin <branch>` in the background, output to a log in the scratchpad; the pre-push hook
+  (`.githooks/pre-push`) runs `tools/targeted_tests.py`: several minutes when a shared file changed.
+- Do not edit files of the working tree while it runs (the hook tests the working tree).
+- In a separate worktree, first link `node_modules` from the main checkout
+  (`New-Item -ItemType Junction -Path <worktree>\node_modules -Target D:\Git\Volley_statistics\node_modules`),
+  otherwise the CSS guard and ESLint fail.
+- Hook failure: read the failures. Timeouts of `page.goto` under load: rerun the failed tests alone; if they pass,
+  push again and say so. A real failure: stop and report; never `--no-verify`.
+
+## 4. Report
+Branch, commit, build number, the result of the hook (passed / skipped), and « tu peux ouvrir la PR » when the branch
+has none. Never open or merge the pull request unless asked, never push to `main`.
+
+## 5. Watch the CI (SYS-FACTORY-19)
+Right after a successful push, start in the background (Bash `run_in_background`, never a foreground wait):
+`python .claude/skills/go-cli/ci_status.py <branch> --wait > <scratchpad>/ci_<build>.log 2>&1`, and nothing after
+it on the line: the exit code of the task is the script's (0 green, 1 failure, 2 timeout or no run).
+Go on with the work. When it ends, the notification brings the result: handle it with the go-cli skill (step 3).
+A newer push makes the older watcher useless: stop it by its task id.
