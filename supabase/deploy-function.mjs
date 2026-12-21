@@ -15,7 +15,7 @@ if (!slug) {
   process.exit(2);
 }
 const dir = join('supabase', 'functions', slug);
-const files = readdirSync(dir).filter((name) => /\.(ts|js|json)$/.test(name));
+const files = readdirSync(dir).filter((name) => /\.(ts|js|mjs|json)$/.test(name));
 if (!files.includes('index.ts')) {
   console.error(`No ${dir}/index.ts`);
   process.exit(2);

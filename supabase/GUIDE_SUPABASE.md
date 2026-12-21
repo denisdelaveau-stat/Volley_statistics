@@ -666,6 +666,16 @@ de synchro signalés par les appareils) : l'écran « Santé » de la console ad
    surveiller, la production) ; la variable `HEALTH_DB_LIMIT_BYTES` si le forfait n'est pas de 8 Go (500 Mo en gratuit :
    `524288000`). Un job en échec = un e-mail de GitHub.
 
+### 5.16 Notification réservée avant l'envoi (migration `018`)
+
+La fonction `notify-match-start` réserve la notification (`claim_notification`) avant de l'envoyer : un webhook reçu
+deux fois n'envoie qu'une fois. Elle compare aussi son secret en temps constant. La fonction a maintenant deux fichiers
+(`index.ts`, `lib.mjs`) : `supabase/deploy-function.mjs` envoie les deux.
+
+1. Appliquer la migration : `node supabase/apply-remote.mjs`, puis `--yes`.
+2. Tests : `node supabase/tests/run-remote.mjs` (9 vérifications de plus dans `018_notification_claim.test.sql`).
+3. Une fonction déjà déployée doit être redéployée après la migration (elle appelle `claim_notification`).
+
 ## 6. Les règles de sécurité, expliquées
 
 1. **Aucune écriture directe.** Les rôles `anon` et `authenticated` ne peuvent faire ni `insert`, ni `update`, ni

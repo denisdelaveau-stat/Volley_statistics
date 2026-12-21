@@ -2,7 +2,7 @@
 
 **Guide de référence complet (en français) : [GUIDE_SUPABASE.md](GUIDE_SUPABASE.md)** — toutes les étapes de configuration, toutes les commandes, le contenu de la base, la sécurité, la recette pour tout refaire.
 
-Projects: `volleylive-test` (throw-away, migrations 001 to 017 applied, tests green) and `volleylive-dev` (no migration yet); Frankfurt, PostgreSQL 17, Free plan. Specs:
+Projects: `volleylive-test` (throw-away, migrations 001 to 018 applied, tests green) and `volleylive-dev` (no migration yet); Frankfurt, PostgreSQL 17, Free plan. Specs:
 `docs/specs/SYS-SHARE.md`, server as built in `docs/specs/SYS-SERVER.md`, what remains in `docs/BACKLOG.md`.
 
 | File | Slice | Content |
