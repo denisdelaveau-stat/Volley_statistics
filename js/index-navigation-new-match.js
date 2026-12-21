@@ -421,12 +421,63 @@
   function accountIn() {
     return !!(window.VolleyAccount && window.VolleyAccount.signedIn());
   }
+  // Storage quota of the club (migration 015, UI-WIZARD-13): matches on the server and the quota, read once when the
+  // screen opens. Unknown (offline, older server without club_storage): nothing is shown and nothing is blocked; the
+  // server still refuses a match beyond the quota.
+  var QUOTA_WARN = 0.8;
+  function quotaFull() {
+    return !!(S.storage && S.storage.used >= S.storage.quota);
+  }
+  function loadStorage() {
+    var acc = window.VolleyAccount;
+    if (!acc || !acc.configured() || !acc.signedIn() || !acc.client) return;
+    var opened = S;
+    acc
+      .activeClubId()
+      .then(function (clubId) {
+        var c = clubId && acc.client();
+        return c ? c.rpc('club_storage', { p_club: clubId }) : null;
+      })
+      .then(function (r) {
+        var d = r && !r.error && r.data;
+        if (opened !== S || !d || !(+d.quota > 0)) return;
+        S.storage = { used: +d.used || 0, quota: +d.quota };
+        if (quotaFull()) S.mode = 'local';
+        if ($('suCapture')) {
+          S.opp = (($('suOpp') && $('suOpp').value) || S.opp).trim();
+          S.name = (($('suName') && $('suName').value) || S.name).trim();
+          renderSetup();
+        }
+      })
+      .catch(function () {
+        /* unknown: nothing shown, the server keeps the last word */
+      });
+  }
+  function quotaBlock() {
+    var st = S.storage;
+    if (!st || st.used < st.quota * QUOTA_WARN) return '';
+    var full = quotaFull(),
+      pct = Math.min(100, Math.round((st.used / st.quota) * 100)),
+      vals = { used: st.used, quota: st.quota };
+    return (
+      '<div class="su-quota' +
+      (full ? ' full' : '') +
+      '" role="status"><div class="su-quota-bar"><div class="su-quota-fill" style="width:' +
+      pct +
+      '%"></div></div><div class="su-quota-text">' +
+      esc(i18n.t(full ? 'wizard.quotaFull' : 'wizard.quotaWarn', vals)) +
+      '</div>' +
+      (full ? '<div class="su-quota-help">' + esc(i18n.t('wizard.quotaFullHelp')) + '</div>' : '') +
+      '</div>'
+    );
+  }
   // Mock-up A: two buttons on the first screen. Hidden when the synchronization is not configured on this device.
   function captureCard() {
     var acc = window.VolleyAccount;
     if (!acc || !acc.configured()) return '';
-    var signed = acc.signedIn(),
-      sync = S.mode === 'synchronized' && signed;
+    var full = quotaFull(),
+      signed = acc.signedIn(),
+      sync = S.mode === 'synchronized' && signed && !full;
     return (
       '<div class="su-card" id="suCapture"><label class="field-label">' +
       esc(i18n.t('wizard.capture')) +
@@ -435,11 +486,11 @@
       '" data-capture-mode="synchronized" aria-pressed="' +
       (sync ? 'true' : 'false') +
       '"' +
-      (signed ? '' : ' disabled') +
+      (signed && !full ? '' : ' disabled') +
       '>' +
       esc(i18n.t('wizard.captureSync')) +
       '<small>' +
-      esc(i18n.t('wizard.captureSyncDetail')) +
+      esc(i18n.t(full ? 'wizard.quotaReached' : 'wizard.captureSyncDetail')) +
       '</small></button><button type="button" class="su-btn' +
       (sync ? '' : ' sel') +
       '" data-capture-mode="local" aria-pressed="' +
@@ -448,7 +499,9 @@
       esc(i18n.t('wizard.captureLocal')) +
       '<small>' +
       esc(i18n.t('wizard.captureLocalDetail')) +
-      '</small></button></div><div class="su-hint">' +
+      '</small></button></div>' +
+      quotaBlock() +
+      '<div class="su-hint">' +
       esc(
         signed
           ? (sync ? i18n.t('wizard.captureDestination') + ' · ' : '') + i18n.t('wizard.captureFixed')
@@ -764,6 +817,7 @@
       name: '',
       nameAuto: true,
       mode: accountIn() ? 'synchronized' : 'local',
+      storage: null,
       roster: [],
       sort: 'number',
       setterZone: 'p1',
@@ -773,6 +827,7 @@
     };
     renderSetup();
     show(setup);
+    loadStorage();
   }
   $('homeNew').addEventListener('click', openSetup);
   $('suBody').addEventListener('click', function (e) {
@@ -1008,7 +1063,7 @@
       sessionStorage.setItem(STAGE, 'capture');
       location.reload();
     }
-    if (S.mode === 'synchronized' && accountIn()) {
+    if (S.mode === 'synchronized' && accountIn() && !quotaFull()) {
       // The server match id and the destination are fixed now; the match is created on the server at the first send.
       window.VolleyAccount.activeClubId().then(function (clubId) {
         if (!clubId) {

@@ -9,10 +9,13 @@ LIBRARY = """() => localStorage.setItem('volleyCapture.library.v1', JSON.stringi
     5:{name:'OH 2',pos:'oh'}, 6:{name:'MB 2',pos:'mb'}, 7:{name:'Opposite',pos:'opp'}, 8:{name:'Reserve OH',pos:'oh'}}}}}))"""
 
 
-def open_wizard(browser, configured=True, signed_in=False):
+def open_wizard(browser, configured=True, signed_in=False, init=None):
+    """init: a script run after the supabase-js stub, to change its answers (for example the club storage)."""
     page = browser.new_page(viewport={"width": 390, "height": 844})
     errors = page_errors(page)
     page.add_init_script(STUB)
+    if init:
+        page.add_init_script(init)
     if signed_in:
         page.add_init_script("window.__session = { user: { id: 'u1', email: 'coach@exemple.com' } };")
     page.goto(APP_URI)

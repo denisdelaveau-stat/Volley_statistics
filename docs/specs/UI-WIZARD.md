@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-WIZARD` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.3 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-18 |
+| Last review | 2026-12-21 |
 | Source of truth | `js/index-navigation-new-match.js` (NEW MATCH part), `index.html` (`#setupScreen`), `css/index-theme.css` |
 | Related specs | UI-HUB (entry), UI-TEAMS (teams), DOM-LINEUP (set 1 line-up), DOM-MATCH (format, first serve), UI-CAPTURE (next screen), SYS-DATA |
 
@@ -41,6 +41,7 @@ See DOM-LINEUP (roles, setter zone).
 | `UI-WIZARD-10` | **What will be entered** (mock-up B, 2026-12-18). « Nouveau match » opens on « Que vas-tu saisir ? » (« Choisis selon le temps que tu as pendant le match. »): three large cards « SCORE » (« Le score seulement : deux boutons, un par équipe »), « JOUEUR » (« Une joueuse suivie : action + statut, le score avance seul ») and « COMPLET » (« Toute l’équipe : présents, rotation, saisie complète »), COMPLET selected; under them « Format du match »: « 2 sets gagnants » (« au meilleur des 3 ») or « 3 sets gagnants » (« au meilleur des 5 »), prefilled with the format of Settings (UI-HOME-09). « SUIVANT » opens step 1, whose subtitle recalls « Mode X · N sets gagnants »; « ← RETOUR » on step 1 comes back to this screen. The choice is stored as `match.entryMode` (`SCORE`, `PLAYER`, `FULL`) and `match.format.setsToWin`. | Product owner, 2026-12-18 |
 | `UI-WIZARD-11` | **SCORE**: after step 1, one screen « Début du match » asks « <notre équipe> commence en » SERVICE or RÉCEPTION (nothing chosen; « DÉMARRER LE MATCH » stays disabled until one is); it creates the match with the whole roster present, no line-up and no rotation, `detailLevel: 'basic'`, and opens the capture screen (UI-CAPTURE-26). Steps 2 and 3 are skipped. | Product owner, 2026-12-18 |
 | `UI-WIZARD-12` | **JOUEUR**: after step 1, one screen « Joueuse suivie » asks « Qui suis-tu ? » (the roster, one player to choose; « DÉMARRER LE MATCH » stays disabled until one is chosen), « Position au début du set (facultatif) » as six zones P4 P3 P2 / P5 P6 P1 (a second tap clears it; « Sans position, elle reste « inconnue » : rien n’est deviné. ») and SERVICE or RÉCEPTION as in `-11`. The match stores `focus: { player }`, `detailLevel: 'focus'` and, when a zone is chosen, a rotation holding that player only (`startingRotation`); steps 2 and 3 are skipped (UI-CAPTURE-27). | Product owner, 2026-12-18 |
+| `UI-WIZARD-13` | **Storage of the club** (mock-up A, 2026-12-21; SYS-SHARE-27). Signed in, the « Saisie » card reads once, when the screen opens, the matches of the active club on the server and its quota (`club_storage`, migration 015). From 80 % of the quota a bar and an amber line under the two buttons: « Stockage du club : 164 / 200 matchs. Pense à supprimer les vieux matchs dans la bibliothèque. »; nothing is blocked. At the quota, « SYNCHRONISÉ » is disabled with « limite atteinte », « LOCAL » is chosen, and under the buttons a red bar, « Stockage du club plein : 200 / 200 matchs. » and « Ce match sera saisi en LOCAL. Pour le synchroniser, supprime d'anciens matchs dans la bibliothèque ou demande à l'administrateur de relever la limite. ». Unknown storage (offline, server without migration 015): nothing is shown and nothing is blocked; the server keeps the last word (SYS-SHARE-27). | Product owner, 2026-12-21 |
 
 ## 5. States, errors and edge cases
 
@@ -49,6 +50,7 @@ See DOM-LINEUP (roles, setter zone).
 | A match is already in progress | The Match Hub asks first (UI-HUB); the wizard never overwrites the active match silently. |
 | A player assigned to a role becomes absent | The assignment is cleared. |
 | Team edited after the match is created | The match keeps its own copy of the roster. |
+| The club storage is full when the match is created on the server (another device took the last place) | The server refuses it (`QUOTA_REACHED`); the first event is set aside and the sync shows « à vérifier »; the match stays complete on this device (`-13`). |
 
 ## 6. Data
 
@@ -78,6 +80,7 @@ Setter zone tabs use `role="tab"` and `aria-selected`; messages are shown in `#s
 | `UI-WIZARD-10` | `tests/setup/test_entry_modes.py::test_the_wizard_opens_on_the_entry_choice_with_full_and_the_settings_format` |
 | `UI-WIZARD-11` | `tests/setup/test_entry_modes.py::test_score_needs_no_player_and_two_buttons_give_the_points` |
 | `UI-WIZARD-12` | `tests/setup/test_entry_modes.py::test_player_selects_the_followed_player_by_default_and_follows_its_zone`, `::test_player_without_a_zone_keeps_it_unknown_and_poker_offers_7_t_a` |
+| `UI-WIZARD-13` | `tests/setup/test_capture_mode.py::test_below_80_percent_nothing_is_said`, `::test_from_80_percent_the_card_warns_and_the_match_stays_synchronized`, `::test_when_the_club_is_full_the_match_is_local_and_the_card_says_what_to_do` |
 
 ## 10. History
 
@@ -86,3 +89,4 @@ Setter zone tabs use `role="tab"` and `aria-selected`; messages are shown in `#s
 | 1.0 | 2026-11-28 | First version; replaces the setup sections of `docs/archive/superseded-specs/FUNCTIONAL_SPEC.md` and `docs/archive/superseded-specs/IMPLEMENTATION_SPEC.md` (v1.6.x). |
 | 1.1 | 2026-12-11 | The first screen offers « Où enregistrer ce match ? », local or synchronized (`-09`). |
 | 1.2 | 2026-12-18 | Entry screen « Que vas-tu saisir ? » with the match format (`-10`); SCORE (`-11`) and JOUEUR (`-12`) skip the present players and the rotation; `-01`, `-07` for COMPLET. |
+| 1.3 | 2026-12-21 | Storage of the club in the « Saisie » card: warning from 80 %, « SYNCHRONISÉ » disabled at the quota (`-13`, mock-up A). |

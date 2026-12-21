@@ -635,6 +635,16 @@ partagés, et règle l'annuaire et les niveaux d'équipe de tous les clubs. Un c
    le 2026-12-18 (1 283 comptes et leurs clubs, 9 matchs) ; ensuite chaque exécution de TEST_SYS fait le sien à la fin
    quand `SUPABASE_DB_URL` est défini.
 
+### 5.13 Quota de stockage par club (migration `015`)
+
+Un club garde au plus 200 matchs sur le serveur (environ 1 Mo chacun) ; un match de plus est refusé
+(`QUOTA_REACHED`), jamais un match déjà créé. L'écran « Nouveau match » prévient à 80 % et propose LOCAL à la limite.
+
+1. Appliquer la migration : `node supabase/apply-remote.mjs`, puis `--yes`.
+2. Tests : `node supabase/tests/run-remote.mjs` (12 vérifications de plus dans `015_club_quota.test.sql`).
+3. Relever la limite d'un club (admin plateforme, SQL Editor) :
+   `select public.admin_set_club_quota('<id du club>', 400);`
+
 ## 6. Les règles de sécurité, expliquées
 
 1. **Aucune écriture directe.** Les rôles `anon` et `authenticated` ne peuvent faire ni `insert`, ni `update`, ni

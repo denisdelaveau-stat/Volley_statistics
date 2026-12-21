@@ -218,6 +218,12 @@ window.VolleyI18nMessages.fr = {
   'wizard.captureSyncDetail': 'sur le serveur, visible sur tes appareils',
   'wizard.captureLocal': 'LOCAL',
   'wizard.captureLocalDetail': 'reste sur cet appareil',
+  'wizard.quotaReached': 'limite atteinte',
+  'wizard.quotaWarn':
+    'Stockage du club : {used} / {quota} matchs. Pense à supprimer les vieux matchs dans la bibliothèque.',
+  'wizard.quotaFull': 'Stockage du club plein : {used} / {quota} matchs.',
+  'wizard.quotaFullHelp':
+    "Ce match sera saisi en LOCAL. Pour le synchroniser, supprime d'anciens matchs dans la bibliothèque ou demande à l'administrateur de relever la limite.",
   'wizard.captureNeedAccount': 'Pour synchroniser, connecte-toi dans les Réglages.',
   'wizard.captureDestination': 'Destination : mon environnement personnel',
   'wizard.captureFixed': 'Le choix est définitif pour ce match.',

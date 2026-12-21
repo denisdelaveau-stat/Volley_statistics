@@ -163,6 +163,14 @@ test('a refused event is set aside and nothing overtakes it', async () => {
   assert.equal(S.pendingCount(o), 1);
 });
 
+test('a full club (QUOTA_REACHED, migration 015) is set aside, never resent blindly', () => {
+  const o = S.create('m1', 'dev-1');
+  S.enqueue(o, draft(1), newId, 0);
+  assert.equal(S.applyFailure(o, [o.items[0]], { code: 'QUOTA_REACHED' }, 0), 'REJECTED');
+  assert.equal(o.items[0].state, 'REJECTED');
+  assert.equal(S.nextBatch(o, 99999).length, 0);
+});
+
 test('a second writer: the batch is in CONFLICT, the user decides', async () => {
   const o = S.create('m1', 'dev-1');
   S.enqueue(o, draft(1), newId, 0);
