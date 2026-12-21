@@ -13,9 +13,14 @@ function fakeRpc() {
     online: true,
     created: [],
     calls: [],
+    reports: [],
     rpc(name, args) {
       f.calls.push(name);
       if (!f.online) return Promise.reject(new TypeError('Failed to fetch'));
+      if (name === 'report_sync_rejection') {
+        f.reports.push(args);
+        return Promise.resolve({ data: null });
+      }
       if (name === 'create_match') {
         if (f.created.includes(args.p_id))
           return Promise.resolve({ error: { message: 'duplicate key value violates unique constraint' } });
@@ -179,6 +184,39 @@ test('a gap on the server side is a conflict to look at, not an endless retry', 
   await settle();
   assert.equal(c.outbox.state, 'CONFLICT');
   assert.equal(c.outbox.items[0].state, 'CONFLICT');
+});
+
+test('an event set aside is reported once to the server, code and match only (migration 017)', async () => {
+  const f = fakeRpc(),
+    ev = env(),
+    c = make(f, ev);
+  f.failWith = 'INVALID_EVENT';
+  c.record(act(1));
+  await settle();
+  assert.equal(c.outbox.items[0].state, 'REJECTED');
+  assert.deepEqual(f.reports, [{ p_match_id: 'm1', p_code: 'INVALID_EVENT' }]);
+  c.kick(); // nothing new is due: no second report
+  await settle();
+  assert.equal(f.reports.length, 1);
+  // Sent again by the user and refused again: reported again.
+  c.resolve(c.outbox.items[0].eventId, 'RETRY');
+  await settle();
+  assert.equal(f.reports.length, 2);
+  f.failWith = null;
+});
+
+test('a report that fails is not retried and does not break the sync', async () => {
+  const f = fakeRpc(),
+    ev = env();
+  const base = f.rpc;
+  f.rpc = (name, args) => (name === 'report_sync_rejection' ? Promise.reject(new Error('down')) : base(name, args));
+  const c2 = C.create({ rpc: f.rpc, outbox: S.create('m3', 'd'), newId: () => 'y' + ++n, now: ev.now });
+  f.failWith = 'FORBIDDEN';
+  c2.record(act(1));
+  await settle();
+  assert.equal(c2.outbox.items[0].state, 'REJECTED');
+  assert.equal(c2.outbox.items[0].reported, true);
+  f.failWith = null;
 });
 
 test('createMatch can be called twice: a duplicate means the match exists', async () => {

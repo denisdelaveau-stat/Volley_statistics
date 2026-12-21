@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-ADMIN` |
 | Status | Current |
-| Version | 1.5 |
+| Version | 1.6 |
 | Applies to | Volley Horizon v1.29.0 (console C1, built 2026-12-18) |
 | Last review | 2026-12-21 |
 | Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`); server: `supabase/migrations/008_players.sql` (functions `admin_*`), `014_admin_console.sql` (platform reads) |
@@ -54,6 +54,7 @@ bulk preparation; the capture of a match stays in the application.
 | `UI-ADMIN-15` | **Équipes.** Columns Équipe, Niveau, Joueurs, Abonnés. The detail: players and subscribers, the three-position control « NON SUIVABLE · PAR LIEN · PUBLIQUE » (saved at once, with one sentence on what the level means), the roster by number with the position, « Composition › », « Renommer », « Supprimer » (confirmation; the players stay in the club). | SYS-SHARE-47 |
 | `UI-ADMIN-16` | **Joueurs.** The list of `-04`, sortable by name or by number of teams; the player sheet of `-05` is the detail column (on « Composition » it still slides over the board). | `-04`, `-05` |
 | `UI-ADMIN-17` | **Platform screens** (migration 014). For the platform administrator only (`admin_me`), a section « PLATEFORME » adds four read-only lists, newest first, with their detail and CSV: « Comptes » (e-mail, name, roles per club and platform, subscriptions, followed teams, devices, created, last sign-in), « Abonnés » (account, club, channel, followed teams, date), « Matchs » (date, club, team, match, state, score: sets and points of each set once ended, the current set while live; events, who recorded it), « Liens partagés » (date, type, club, match, author, state Actif / Expiré / Révoqué, expiry; never the token). « ↻ Actualiser » reads again. The platform administrator also reads and sets the directory, the levels and the subscribers per channel of every club. A club administrator never sees these screens and never learns who subscribed. | Product owner 2026-12-18 (« en tant qu’admin je veux avoir accès à toutes les informations de la database »); SYS-SHARE-50 |
+| `UI-ADMIN-18` | **Santé** (variant B, product owner 2026-12-21; migration 017, SYS-SERVER-20). For the platform administrator only, « Santé » is the first entry of PLATEFORME, with an orange dot when the report holds an alert (the report is read once at sign-in). The screen « Santé du service »: « Contrôlé à HH:MM · N points à regarder » (or « rien à signaler ») and « ↻ Actualiser »; a table Contrôle · Valeur · Seuil · État with five rows: Taille de la base (« 132 Mo / 8,0 Go (2 %) », 80 % du forfait), Clubs proches du quota (≥ 80 % du quota), Notifications bloquées (en attente depuis 10 min), Directs sans nouvelles (rien depuis 2 h, « ouvrir le match › » opens it in « Matchs »), Refus de synchro (« N en 24 h · M en 7 jours », au moins 1 en 24 h); the state is « OK » (green) or « À REGARDER » (orange), and only a row to look at shows its detail under it. Under the table: points received in 24 h, notifications sent in 7 days, live matches. When the report cannot be read: « Rapport indisponible… », never a table. | SYS-SERVER-20 |
 
 ## 5. States, errors and edge cases
 
@@ -103,6 +104,7 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | `UI-ADMIN-02`, `-03` (real server) | `tests/test_sys/test_admin_web.py::test_16_login_form_wrong_password_and_account_without_club`, `::test_16_login_and_the_club_of_the_admin`, `::test_16_rights_of_the_other_accounts` (TEST_SYS: another club never seen, the platform administrator sees every club; needs `SUPABASE_DB_URL`) |
 | `UI-ADMIN-11` to `-16` | `tests/admin/test_console.py` (overview figures, channels, points of attention opening their list, live; teams sorted, chosen, level changed, search keeping the focus; city needed for the directory, active club; players detail beside the list, arrows, Échap, sort; CSV of the rows shown; light theme); `tests/unit/admin-model.test.js` (natural sort, CSV, levels, attention) |
 | `UI-ADMIN-17` | `tests/admin/test_console.py::test_the_platform_sees_every_account_subscription_match_and_link`, `::test_a_club_admin_has_no_platform_screens`; pgTAP 014 (22 checks, green on the test project 2026-12-18) |
+| `UI-ADMIN-18` | `tests/admin/test_console.py::test_health_shows_each_check_with_its_threshold_and_opens_what_to_look_at`, `::test_health_says_when_the_report_is_unavailable`, `::test_a_club_admin_has_no_platform_screens` |
 | `UI-ADMIN-04` to `-07` (real server) | `tests/test_sys/test_admin_web.py::test_16_players_teams_memberships`, `::test_16_19_narrow_window_keeps_the_list_usable` (TEST_SYS, same condition) |
 
 ## 10. History
@@ -115,3 +117,4 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | 1.3 | 2026-12-18 | Console C1 (TO_DO/ADMIN-CONSOLE.md): layout, lists with sort, search and CSV, overview, clubs with the directory, teams with their level, players beside the list, light theme (`-11` to `-16`); platform screens and full reads for the platform administrator (`-17`, migration 014). |
 | 1.4 | 2026-12-18 | Narrow window (under 800 px): the menu becomes a bar above the page instead of disappearing (TEST_SYS 16.19 found the overview could not be left). |
 | 1.5 | 2026-12-21 | Audit lot D: status Current, every requirement being built (console C1); what is not built (C2 to C5, known defects) is in `docs/BACKLOG.md` §4; sources point to SYS-SERVER. |
+| 1.6 | 2026-12-21 | Screen « Santé » (`-18`, variant B, migration 017). |

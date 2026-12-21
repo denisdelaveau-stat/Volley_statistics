@@ -66,6 +66,17 @@ STUB = """
         createdAt: '2026-12-14T15:00:00Z', events: 412, owner: 'camille@exemple.fr', score: null,
         result: { setsA: 3, setsB: 1, sets: [{ a: 25, b: 21 }, { a: 22, b: 25 }, { a: 25, b: 18 }, { a: 25, b: 20 }] } }]);
     },
+    admin_health: function () {
+      if (window.__healthDown) return ko('FUNCTION_NOT_FOUND');
+      return ok({ checkedAt: '2026-12-21T17:42:00Z', alerts: ['CLUB_QUOTA', 'LIVE_SILENT', 'SYNC_REJECTED'],
+        db: { bytes: 138412032, limitBytes: 8589934592 },
+        clubsNearQuota: [{ clubId: 'c1', club: 'AS Biot Volley', used: 172, quota: 200 }],
+        stuckNotifications: [],
+        silentLive: [{ matchId: 'm1', title: 'Biot U15_vs_Nice', club: 'AS Biot Volley', lastEventAt: '2026-12-21T13:05:00Z' }],
+        rejections: { total: 3, lastDay: 1, byCode: [{ code: 'QUOTA_REACHED', n: 2 }, { code: 'CLIENT_SEQUENCE_GAP', n: 1 }],
+          recent: [{ code: 'QUOTA_REACHED', matchId: null, title: null, club: 'AS Biot Volley', at: '2026-12-21T10:00:00Z' }] },
+        activity: { events24h: 1284, notificationsSent7d: 46, live: 1 } });
+    },
     admin_share_links: function () {
       return ok([{ id: 'l1', scope: 'MATCH', clubId: 'c1', club: 'AS Biot Volley', match: 'Biot U15_vs_Nice', author: 'camille@exemple.fr',
         createdAt: '2026-12-14T15:00:00Z', expiresAt: '2027-01-14T15:00:00Z', revokedAt: null, state: 'ACTIVE' }]);
@@ -259,11 +270,54 @@ def test_the_platform_sees_every_account_subscription_match_and_link(browser):
     assert errors == []
 
 
+def test_health_shows_each_check_with_its_threshold_and_opens_what_to_look_at(browser):
+    # UI-ADMIN-18 (variant B, migration 017): one row per check; a row to look at shows its detail under it.
+    page, errors = open_console(browser, platform=True)
+    assert page.locator("nav a[data-page=health] .ad-hdot").count() == 1, "the menu shows that something is to look at"
+    go(page, "health")
+    page.wait_for_selector("tr[data-check]")
+    assert page.locator("tr[data-check]").count() == 5
+    def row(check):
+        return page.locator(f"tr[data-check={check}]").inner_text()
+    assert "132 Mo / 8,0 Go (2 %)" in row("DB_SIZE") and "OK" in row("DB_SIZE")
+    assert "À REGARDER" in row("CLUB_QUOTA") and "≥ 80 % du quota" in row("CLUB_QUOTA")
+    assert "OK" in row("NOTIFICATION_STUCK")
+    assert "1 en 24 h · 3 en 7 jours" in row("SYNC_REJECTED")
+    details = page.locator("tr.ad-hdet")
+    assert details.count() == 3, "only the rows to look at open their detail"
+    text = page.locator(".ad-health").inner_text()
+    assert "AS Biot Volley : 172 / 200 matchs (86 %)" in text
+    assert "2 × QUOTA_REACHED · 1 × CLIENT_SEQUENCE_GAP" in text
+    assert "match non créé" in text
+    assert "3 points à regarder" in page.locator("main").inner_text()
+    assert "Points reçus (24 h) : 1284" in page.locator(".ad-hfoot").inner_text()
+    # The silent live match opens in the list of the matches.
+    page.locator("tr.ad-hdet button[data-go=matches]").click()
+    page.wait_for_selector("tr.row")
+    assert page.locator("nav a.on").get_attribute("data-page") == "matches"
+    assert errors == []
+
+
+def test_health_says_when_the_report_is_unavailable(browser):
+    context = browser.new_context(viewport={"width": 1440, "height": 900})
+    page = context.new_page()
+    page.add_init_script("window.__platform = true; window.__healthDown = true;")
+    page.route("**/js/sync-account.js", lambda route: route.fulfill(content_type="text/javascript", body=STUB))
+    page.goto(ADMIN_URI)
+    page.wait_for_selector(".ad-tile")
+    assert page.locator("nav a[data-page=health] .ad-hdot").count() == 0
+    go(page, "health")
+    assert "Rapport indisponible" in page.locator("main").inner_text()
+    assert page.locator("tr[data-check]").count() == 0, "never a table of OK without a report"
+
+
 def test_a_club_admin_has_no_platform_screens(browser):
     page, errors = open_console(browser, platform=False)
     assert "PLATEFORME" not in page.locator("nav").inner_text()
     assert page.locator("nav a[data-page=accounts]").count() == 0
+    assert page.locator("nav a[data-page=health]").count() == 0
     assert calls(page, "admin_accounts") == []
+    assert calls(page, "admin_health") == []
     assert errors == []
 
 

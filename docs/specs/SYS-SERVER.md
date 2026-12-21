@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `SYS-SERVER` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.3 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-21 |
-| Source of truth | `supabase/migrations/001_core.sql` to `016_video_consent_version.sql`, `supabase/functions/notify-match-start/`, `supabase/tests/database/` (pgTAP), `supabase/apply-remote.mjs`, `supabase/tests/run-remote.mjs` |
+| Source of truth | `supabase/migrations/001_core.sql` to `017_health.sql`, `supabase/functions/notify-match-start/`, `supabase/tests/database/` (pgTAP), `supabase/apply-remote.mjs`, `supabase/tests/run-remote.mjs` |
 | Related specs | SYS-SHARE (product rules: accounts, clubs, links, supporters, notifications), SYS-SEC, SYS-JSON, SYS-QA (TEST_SYS) |
 
 The table-by-table description in French is `docs/BASE_DE_DONNEES.md` (migrations 001 to 007; the later ones are
@@ -53,6 +53,7 @@ carries them.
 | `SYS-SERVER-17` | Deny by default: row-level security is on for every table of the exposed schema, a table without a policy is unreadable and unwritable, and a visitor without an account reads only through functions that apply the publication filter (no private note, comment, correction reason or diagnostic; first name and number only, SYS-SHARE-26). | SYS-SHARE-28 |
 | `SYS-SERVER-18` | The schema lives in Git as numbered migrations (`supabase/migrations/`), each with a pgTAP test file (`supabase/tests/database/`); a migration is applied to the test project by `supabase/apply-remote.mjs`, which records it like `db push`, and its pgTAP file passes there before the next one. | Delivery rule |
 | `SYS-SERVER-19` | Notifications go through a queue table filled by the database (a trigger on `MATCH_STARTED` and `MATCH_ENDED`, once per match and kind) and an Edge Function `notify-match-start` woken by a database webhook; it sends Web Push to the devices of the followers and forgets a device the push service no longer knows (404, 410). | SYS-SHARE-42, -49 |
+| `SYS-SERVER-20` | **Basic monitoring** (release 1.0, product owner 2026-12-21). `health_report` (owner of the database only) gives the state of the service: database size against the limit of the plan, clubs at 80 % or more of their match quota, start notifications queued more than 10 minutes ago and not sent, LIVE matches with no event for 2 hours, sync refusals reported by the devices (7 days, by code, the last 20), activity (events in 24 h, notifications sent in 7 days, live matches), and `alerts`: `DB_SIZE`, `CLUB_QUOTA`, `NOTIFICATION_STUCK`, `LIVE_SILENT`, `SYNC_REJECTED` (a refusal in the last 24 h). `admin_health` gives it to the platform administrator (UI-ADMIN-18). A device reports an event set aside for good (REJECTED or CONFLICT) once with `report_sync_rejection(match, code)`: the code, the match, its club and the account, never the event; 50 a day per account at most, kept 30 days. Every night `.github/workflows/health-nightly.yml` runs `supabase/health-check.mjs` on the project of the secret `HEALTH_DB_URL` (limit of the plan: variable `HEALTH_DB_LIMIT_BYTES`, 8 GB by default) and fails on an alert, so GitHub e-mails the owner; without the secret it stops without failing. Migration 017. | Release 1.0 §2 |
 
 ## 5. States, errors and edge cases
 
@@ -86,6 +87,7 @@ carries them.
 | `014_admin_console` | Lists and settings for the platform administrator (SYS-SHARE-50) |
 | `015_club_quota` | Storage quota per club: `clubs.match_quota` (200), `club_storage`, `create_match` refuses a new match beyond it, `admin_set_club_quota` (SYS-SHARE-27) |
 | `016_video_consent_version` | Version of the filming authorization text kept with the video: `matches.video_consent_version`, `set_match_video(…, p_consent_version)` (UI-SPECTATOR-VIDEO-24) |
+| `017_health` | Monitoring: `sync_rejections`, `report_sync_rejection`, `health_report`, `admin_health` (`-20`, UI-ADMIN-18) |
 
 A second device rebuilds the capture document from the events (`js/sync-document.js`): the last match object, the
 action and line-up events in server order without those voided by `EVENT_VOIDED`, and the chart data of the current set.
@@ -107,15 +109,16 @@ the user as is.
 
 | Requirement | Verified by |
 |---|---|
-| `SYS-SERVER-01`, `-15`, `-17` | pgTAP 001 to 016 on the test project, run by `tests/test_sys/test_database.py::test_0b_every_pgtap_check_passes_on_the_test_project` (base); `tests/test_sys/test_devices.py::test_3_accounts_are_isolated_bruno_never_sees_alices_matches`, `::test_7_a_scorer_reads_neither_events_nor_links_but_sees_the_club` (base), `tests/test_sys/test_supporters.py::test_10_8_a_supporter_never_reads_the_club_matches_themselves` |
+| `SYS-SERVER-01`, `-15`, `-17` | pgTAP 001 to 017 on the test project, run by `tests/test_sys/test_database.py::test_0b_every_pgtap_check_passes_on_the_test_project` (base); `tests/test_sys/test_devices.py::test_3_accounts_are_isolated_bruno_never_sees_alices_matches`, `::test_7_a_scorer_reads_neither_events_nor_links_but_sees_the_club` (base), `tests/test_sys/test_supporters.py::test_10_8_a_supporter_never_reads_the_club_matches_themselves` |
 | `SYS-SERVER-03` | `tests/test_sys/test_offline_accounts.py::test_2_points_wait_offline_then_arrive_in_order_without_duplicate` (no duplicate after a resend); `tests/test_sys/test_requirements.py::test_share_07_a_second_device_cannot_write_the_match` (`WRITER_CONFLICT`); pgTAP 001 |
 | `SYS-SERVER-05` | `tests/test_sys/test_requirements.py::test_server_05_events_are_append_only` |
 | `SYS-SERVER-06` | pgTAP 001 (revision, sequence and state in one call); `tests/test_sys/test_share.py::test_5_8_the_end_of_the_match_reaches_the_visitor` |
 | `SYS-SERVER-12` | `tests/test_sys/test_requirements.py::test_server_12_an_event_too_large_is_refused`; the rate limit is not tested |
 | `SYS-SERVER-13` | `tests/test_sys/test_requirements.py::test_share_01_a_point_reaches_the_follower_within_3_seconds`; spike `supabase/spike/latency.html` (2026-12-11) |
 | `SYS-SERVER-14` | `tests/test_sys/test_secrets.py::test_server_14_no_secret_in_the_repository` |
-| `SYS-SERVER-18` | pgTAP files 001 to 016, one per migration, green on the test project (`tests/test_sys/test_database.py::test_0b_every_pgtap_check_passes_on_the_test_project`) |
+| `SYS-SERVER-18` | pgTAP files 001 to 017, one per migration, green on the test project (`tests/test_sys/test_database.py::test_0b_every_pgtap_check_passes_on_the_test_project`) |
 | `SYS-SERVER-19` | pgTAP 007 and 013 (queue, recipients, kinds); `tests/test_sys/test_notifications.py::test_12_one_notification_only_for_the_followed_team_and_the_switch_on` (base); delivery by the push service: by hand (SYS-MANUAL-TESTS §3, §6), not yet installed on the test project |
+| `SYS-SERVER-20` | pgTAP `017_health.test.sql` (16 checks: reports kept as code only, unknown code as OTHER, 50 a day, visitors and club admins refused, the alerts and the rows named, DB_SIZE from the limit); `tests/unit/sync-client.test.js` (a set-aside event reported once, again after a new refusal, a failed report harmless); `tests/admin/test_console.py` (screen « Santé ») |
 
 ## 10. History
 
@@ -128,3 +131,4 @@ the user as is.
 | 1.0 | 2026-12-20 | The built part moves to `docs/specs/` with status Current: `-01`, `-03`, `-05`, `-06`, `-12` to `-15`, `-17`, rewritten to match the code; new `-18` (migrations and their tests) and `-19` (notification queue). The target (`-02`, `-04`, `-07` to `-11`, `-16`, event engine, projections, statistics, API, observability) stays in `docs/archive/future-specs/SYS-SERVER-NEXT.md`. |
 | 1.1 | 2026-12-21 | Migration 015 (storage quota per club, SYS-SHARE-27) and its pgTAP file. |
 | 1.2 | 2026-12-21 | Migration 016 (version of the filming authorization, UI-SPECTATOR-VIDEO-24) and its pgTAP file. |
+| 1.3 | 2026-12-21 | Basic monitoring (`-20`): migration 017, its pgTAP file, the report of the devices, the nightly check. |
