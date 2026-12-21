@@ -82,7 +82,7 @@ select ok((select r -> 'clubsNearQuota' from t_report) @> '[{"club": "Santé Vol
   'the club at its quota is named');
 select ok((select r -> 'stuckNotifications' from t_report) @> '[{"title": "Santé_vs_Nice"}]', 'the stuck notification is named');
 select ok((select r -> 'silentLive' from t_report) @> '[{"title": "Santé_vs_Nice"}]', 'the silent live match is named');
-select ok((select r -> 'rejections' -> 'byCode') @> '[{"code": "QUOTA_REACHED"}]' from t_report, 'the refusals are counted by code');
+select ok((select (r -> 'rejections' -> 'byCode') @> '[{"code": "QUOTA_REACHED"}]' from t_report), 'the refusals are counted by code');
 
 -- The nightly check calls the report as the owner of the database, with the size of the plan.
 reset role;
