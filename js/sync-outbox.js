@@ -20,6 +20,9 @@
     EVENT_ID_PAYLOAD_MISMATCH: 'REJECTED',
     FORBIDDEN: 'REJECTED',
     NOT_FOUND: 'REJECTED',
+    // create_match (migration 015): the club is full; the New Match screen says it before, this is the race between two
+    // devices. A resend cannot make room: the match stays on this device, marked « à vérifier ».
+    QUOTA_REACHED: 'REJECTED',
     WRITER_CONFLICT: 'CONFLICT',
     // The server lacks an older event of this outbox: a person must look, a blind resend cannot fill the gap.
     CLIENT_SEQUENCE_GAP: 'CONFLICT',

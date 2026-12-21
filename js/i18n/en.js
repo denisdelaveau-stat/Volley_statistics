@@ -216,6 +216,11 @@ window.VolleyI18nMessages.en = {
   'wizard.captureSyncDetail': 'on the server, visible on your devices',
   'wizard.captureLocal': 'LOCAL',
   'wizard.captureLocalDetail': 'stays on this device',
+  'wizard.quotaReached': 'limit reached',
+  'wizard.quotaWarn': 'Club storage: {used} / {quota} matches. Remember to delete old matches in the library.',
+  'wizard.quotaFull': 'Club storage full: {used} / {quota} matches.',
+  'wizard.quotaFullHelp':
+    'This match will be entered LOCAL. To synchronize it, delete old matches in the library or ask the administrator to raise the limit.',
   'wizard.captureNeedAccount': 'To synchronize, sign in from Settings.',
   'wizard.captureDestination': 'Destination: my personal environment',
   'wizard.captureFixed': 'The choice is final for this match.',

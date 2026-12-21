@@ -432,6 +432,42 @@ h2 {
   color: var(--ix-muted, #64748b);
   margin-top: 5px;
 }
+/* Storage quota of the club in the « Saisie » card (UI-WIZARD-13, mock-up A): amber from 80 %, red when full. The
+   colours are mixed with the text colour of the theme, so they stay light on the dark cards (Nuit, Carbone) and dark on
+   the light ones (Clair, Intense). */
+.su-quota {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+.su-quota-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ix-text, #c9dff1) 22%, transparent);
+  overflow: hidden;
+}
+.su-quota-fill {
+  height: 6px;
+  background: #f59e0b;
+}
+.su-quota-text {
+  font-size: 12px;
+  font-weight: 700;
+  color: color-mix(in srgb, #f59e0b 55%, var(--ix-text, #fff));
+}
+.su-quota.full .su-quota-fill {
+  background: #ef4444;
+}
+.su-quota.full .su-quota-text {
+  font-size: 13px;
+  font-weight: 800;
+  color: color-mix(in srgb, #ef4444 55%, var(--ix-text, #fff));
+}
+.su-quota-help {
+  font-size: 12px;
+  color: var(--ix-text, #a9c8de);
+}
 .su-msg {
   max-width: 620px;
   margin: 0 auto;
