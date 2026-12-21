@@ -67,6 +67,7 @@ select is(public.claim_notification('18181818-0000-0000-0000-00000000000b') ->> 
 select throws_ok($$select public.notification_content('18181818-0000-0000-0000-00000000000a')$$, '42501', null,
   'the content is internal: not even the sender reads it directly');
 
+reset role; -- service_role has no access to the schema tests
 do $$ begin perform tests.act_as('e018e018-0000-0000-0000-000000000002'); end $$;
 select throws_ok($$select public.claim_notification('18181818-0000-0000-0000-00000000000a')$$, '42501', null,
   'an account cannot claim a notification');
