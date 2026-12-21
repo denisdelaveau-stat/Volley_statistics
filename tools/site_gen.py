@@ -34,7 +34,7 @@ def load() -> tuple[str, dict]:
 
 
 def render(lang: str, template: str, content: dict) -> str:
-    page = "".join(template.split("\n"))
+    page = "".join(template.splitlines())  # CRLF or LF: git may check the template out either way
     missing: list[str] = []
 
     def fill(match: re.Match) -> str:
