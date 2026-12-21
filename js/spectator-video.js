@@ -15,15 +15,11 @@
     S = window.VolleySpectator;
   if (!V || !S) return;
   var t = window.VolleyI18n.t,
-    esc = function (s) {
-      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-      });
-    };
-  var CONSENT_KEY = 'volleySpectator.video.consent',
-    DELAY_KEY = 'volleySpectator.video.delay',
-    OFF_KEY = 'volleySpectator.video.off',
-    PANELS_KEY = 'volleySpectator.video.panels',
+    esc = window.VolleyDom.esc;
+  var CONSENT_KEY = window.VolleyDomain.STORAGE.videoConsent,
+    DELAY_KEY = window.VolleyDomain.STORAGE.videoDelay,
+    OFF_KEY = window.VolleyDomain.STORAGE.videoOff,
+    PANELS_KEY = window.VolleyDomain.STORAGE.videoPanels,
     PANELS = ['timeline', 'momentum', 'graph'],
     PANEL_OF = { timeline: 'live-timeline', momentum: 'live-score', graph: 'live-graph' };
 

@@ -117,7 +117,7 @@ def test_home_layout_on_a_replay_on_a_phone_and_without_match(browser):
     page.close()
 
 
-def test_saved_configuration_profiles_and_analysis_history_are_ignored_then_deleted(browser):
+def test_saved_configuration_profiles_and_analysis_history_are_ignored(browser):
     # UI-COACH-HOME-18 (REQ1 criterion 3): a user who had saved a configuration gets the default Coach View, no error.
     page = browser.new_page(viewport={"width": 1180, "height": 820})
     errors = []
@@ -137,11 +137,6 @@ def test_saved_configuration_profiles_and_analysis_history_are_ignored_then_dele
     page.wait_for_timeout(200)
     page.evaluate("window.VolleyCoach.open()")
     page.wait_for_timeout(150)
-    left = page.evaluate(
-        "['volleyLive.coachView.v1', 'volleyLive.coachProfiles.v1', 'volleyLive.coachInsightsLog.v1']"
-        ".map(k => localStorage.getItem(k)).concat(sessionStorage.getItem('volleyLive.coachSession.v1'))"
-    )
-    assert left == [None, None, None, None]
     assert page.locator(".coach-nav [data-coach-tab]").count() == 9
     assert page.locator(".ch-card").count() == 8
     assert errors == []

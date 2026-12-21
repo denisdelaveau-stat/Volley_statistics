@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'volleyCapture.gamepadConfig.v1';
+  var STORAGE_KEY = window.VolleyDomain.STORAGE.gamepadConfig;
   var MAPPING_NAMES = [
     '✕',
     '○',
@@ -50,12 +50,8 @@
   var INLINE_ACTIONS = ['reception', 'set', 'attack', 'block', 'defense', 'service'];
 
   function readObject(key, fallback) {
-    try {
-      var value = JSON.parse(localStorage.getItem(key) || 'null');
-      return value && typeof value === 'object' ? value : fallback;
-    } catch (error) {
-      return fallback;
-    }
+    var value = window.VolleyDomain.readStored(key, null);
+    return value && typeof value === 'object' ? value : fallback;
   }
   function writeObject(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
@@ -157,11 +153,7 @@
   function roleTextColor(position) {
     return 'var(--role-' + roleToken(position) + '-text)';
   }
-  function escapeMarkup(value) {
-    return String(value).replace(/[&<>"]/g, function (character) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character];
-    });
-  }
+  var escapeMarkup = window.VolleyDom.esc;
   function polarPoint(radius, angle) {
     var radians = (angle * Math.PI) / 180;
     return { x: 180 + Math.cos(radians) * radius, y: 180 + Math.sin(radians) * radius };

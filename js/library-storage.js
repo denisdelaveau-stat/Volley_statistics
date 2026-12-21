@@ -25,7 +25,7 @@
     return window.VolleyI18n ? window.VolleyI18n.t(key, values) : key;
   }
   function esc(value) {
-    return window.VolleyDom ? window.VolleyDom.esc(value) : String(value);
+    return window.VolleyDom.esc(value);
   }
   function usage(storage) {
     var n = 0;

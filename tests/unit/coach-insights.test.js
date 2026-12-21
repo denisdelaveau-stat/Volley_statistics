@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { loadBrowserScripts, plain } = require('./load-browser-scripts');
 
-const { VolleyCoachInsights: I } = loadBrowserScripts('js/coach-insights-model.js');
+const { VolleyCoachInsights: I } = loadBrowserScripts('js/shared-domain.js', 'js/coach-insights-model.js');
 
 // Rally builder: 'W' / 'L' winner, server, rotation, optional receiver and cause.
 function rallies(specs) {

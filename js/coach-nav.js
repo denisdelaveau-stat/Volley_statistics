@@ -18,20 +18,6 @@
     'set-summary': 'summary.tab',
     insights: 'coachInsights.title',
   };
-  // Keys left by the configurator and profiles removed in REQ1 and by the tiers setting of the player sheet: ignored, then deleted (no effect on start-up).
-  var S = window.VolleyDomain.STORAGE;
-  [S.coachViewProfile, S.coachProfiles, S.coachInsightsLog, S.playerTiers].forEach(function (k) {
-    try {
-      localStorage.removeItem(k);
-    } catch (e) {
-      /* storage unavailable: nothing to clean */
-    }
-  });
-  try {
-    sessionStorage.removeItem(S.coachSession);
-  } catch (e) {
-    /* storage unavailable: nothing to clean */
-  }
 
   function label(id) {
     return id === 'live-court' ? 'Live court' : t(LABELS[id]);

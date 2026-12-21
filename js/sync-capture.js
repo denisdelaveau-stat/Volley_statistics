@@ -9,7 +9,7 @@
     Sync = window.VolleySync,
     Client = window.VolleySyncClient;
   if (!A || !Sync || !Client) return;
-  var KEY = 'volleyLive.outbox.v1',
+  var KEY = window.VolleyDomain.STORAGE.outbox,
     EVENTS_KEY = window.VolleyDomain.STORAGE.captureEvents,
     outbox = null,
     client = null,
@@ -26,7 +26,7 @@
   }
   function loadOutbox(m) {
     try {
-      var o = JSON.parse(localStorage.getItem(KEY) || 'null');
+      var o = window.VolleyDomain.readStored(KEY, null);
       if (o && o.matchId === m.capture.serverMatchId && Array.isArray(o.items)) return o;
     } catch (e) {
       /* corrupt: a new outbox is made, the journal rebuilds it */
@@ -61,12 +61,8 @@
     return 'sys-' + window.crypto.randomUUID();
   }
   function journal() {
-    try {
-      var list = JSON.parse(localStorage.getItem(EVENTS_KEY) || '[]');
-      return Array.isArray(list) ? list : [];
-    } catch (e) {
-      return [];
-    }
+    var list = window.VolleyDomain.readStored(EVENTS_KEY, []);
+    return Array.isArray(list) ? list : [];
   }
   // The team of the match is told to the server (slice D1) so that a club can make it followable. Best effort: a refusal
   // or a missing function never stops the capture; one try per page load until it works.

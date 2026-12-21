@@ -29,9 +29,7 @@
     LOST = ['a', 's', 'r', 'o', 'k', 'c', 'b', 'x'],
     OWN_ERRORS = ['a', 's', 'r', 'o'];
 
-  function pct(n, d) {
-    return d ? Math.round((n * 100) / d) : null;
-  }
+  var pct = window.VolleyDomain.pct;
   function ratio(n, d) {
     return { n: n, d: d, pct: pct(n, d) };
   }

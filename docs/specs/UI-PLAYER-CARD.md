@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` |
 | Status | Current |
-| Version | 1.34 |
+| Version | 1.35 |
 | Applies to | Volley Horizon v1.28.0, build 246 and later |
-| Last review | 2026-12-19 |
+| Last review | 2026-12-21 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer`: model, catalogue, tiers), `js/shared-player-ui.js` (`VolleyPlayerUI`: role vocabulary, chip, card, counter strip, indicator tile, table, attack panels), `js/shared-score-gap.js` (`VolleyScoreGap`), `css/player-card.css` (role palette, blocks), `js/coach-sheet.js`, `js/coach-sheet-tabs.js` and `css/coach-sheet.css` (the player sheet), `settings.js` (tiers setting). Baseline measured on v1.28.0 build 226 (inventory `docs/VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). |
 | Related specs | UI-COACH-LIVE, UI-COACH-ROSTER, UI-COACH-MATRIX, UI-COACH-SET-SUMMARY, UI-COACH-OPP, UI-COACH-HOME, UI-HOME, SYS-DATA, UI-CAPTURE, UI-SUBS, UI-SETLINEUP, UI-TEAMS, UI-REPORTS-GENERATION, UI-SPECTATOR-RANKING, UI-SPECTATOR-TIMELINE, DOM-STATS, DOM-THRESHOLDS, SYS-ARCH, SYS-DESIGN, SYS-I18N, SYS-PWA, SYS-QA; drafts UI-COACH-DUEL-NEXT, UI-SPECTATOR-FOLLOW |
 
@@ -290,7 +290,7 @@ UI-COACH-COMPARE (archived) (4.3 there): `attackEfficiency`, `receptionQuality`,
 |---|---|---|
 | `UI-PLAYER-CARD-107` | `VolleyPlayer.tiers(position)` returns the three ordered lists of the table above, with no coach assignment; only the Duel (4.15) and LIVE COURT read it. | Single source |
 | `UI-PLAYER-CARD-108` to `-116`, `-118`, `-119` | Retired on 2026-12-09 (product owner): the setting of the tiers in Réglages, its validation, its reset buttons, its preview and its texts are gone. | Decision of 2026-12-09 |
-| `UI-PLAYER-CARD-114` | The key `volleyLive.playerTiers.v1` is no longer written; a copy left on a device is deleted when the Coach View loads (`js/coach-nav.js`). | SYS-DATA |
+| `UI-PLAYER-CARD-114` | The key `volleyLive.playerTiers.v1` is no longer written nor read; a copy left on a device changes nothing. | SYS-DATA |
 | `UI-PLAYER-CARD-117` | `tests/coach/test_player_sheet.py::test_export_the_sheet_holds_this_player_only` |
 | `UI-PLAYER-CARD-120` | The sheet is rendered from `VolleyPlayer.indicators` only. | UI-PLAYER-CARD-04 |
 | `UI-PLAYER-CARD-121` | Every indicator tile shows each piece of information on a single line, always in the same order (label, value, status, raw counts, 5 latest results); nothing is cut: an overlong headline, status, counts line or title wraps (`-173`). | Decision of 2026-12-04, changed on 2026-12-10 |
@@ -671,3 +671,4 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | 1.31 | 2026-12-11 | Serve on four grades: tile and section (`-45`, `-172`); the player of a card of « Vue coach » opens the sheet (`-74`). |
 | 1.32 | 2026-12-11 | The setter has no set quality: his indicator is the attack on his sets (`-40`, `-106`, `-176` retired); the defence tile reads « en jeu n / total · fautes n ». |
 | 1.34 | 2026-12-19 | Audit: money time starts at 10 in the deciding set of the match format, set 3 in a best-of-3 match (`-164`); the iPhone size test of `-90` left with the settings card on 2026-12-09; the header follows the history (1.30 to 1.32 of 2026-12-10 and 2026-12-11 came from two branches, 1.33 is older than them). |
+| 1.35 | 2026-12-21 | Audit lot F: `-114` the former key `volleyLive.playerTiers.v1` is no longer deleted at each load, only never read. |

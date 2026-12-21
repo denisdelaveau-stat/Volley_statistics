@@ -50,11 +50,7 @@
     return focus ? { roster: roster(), defaultAuthor: focus } : { roster: roster() };
   }
   function prefs() {
-    try {
-      return JSON.parse(localStorage.getItem(STORAGE.runtimeInputPreferences) || '{}') || {};
-    } catch (error) {
-      return {};
-    }
+    return window.VolleyDomain.readStored(STORAGE.runtimeInputPreferences, {});
   }
   function vibrate(pattern) {
     if (!prefs().runtimeHaptics || !navigator.vibrate) return;
@@ -342,7 +338,7 @@
   function log(s, d, error) {
     try {
       var key = STORAGE.voiceLog,
-        list = JSON.parse(localStorage.getItem(key) || '[]');
+        list = window.VolleyDomain.readStored(key, []);
       if (!Array.isArray(list)) list = [];
       var cmd = d && d.parsed && d.parsed.command;
       list.push({

@@ -220,13 +220,7 @@
     };
     reader.readAsText(file);
   });
-  var legacyCoach = document.getElementById('homeCoach');
-  if (legacyCoach)
-    legacyCoach.addEventListener('click', function () {
-      openCoach();
-    });
   document.getElementById('coachHome').addEventListener('click', closeCoach);
-  window.VolleyCoach = { open: openCoach, close: closeCoach, render: render };
   screen.querySelector('.coach-nav').addEventListener('click', function (e) {
     var b = e.target.closest('[data-coach-tab]');
     if (!b) return;

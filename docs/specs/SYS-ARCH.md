@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-ARCH` |
 | Status | Current |
-| Version | 1.15 |
+| Version | 1.16 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-21 |
 | Source of truth | `index.html`, `spectator.html`, `admin.html`, `privacy.html`, `js/`, `vendor/`, `statistics/adapter.js`, `eslint.config.js` (global namespaces) |
@@ -49,7 +49,7 @@ and the rules every module follows. A developer reads this first.
 | `SYS-ARCH-08` | Score, sets, service, rotation, libero, statistics and reports are rebuilt from the recorded events; no derived value is the source of another. The chart data (`volleyCapture.chartData.v1`) and the per-event snapshots (rotation, scores) are caches written with the events. | Event sourcing |
 | `SYS-ARCH-09` | The volleyball rules live in pure modules without DOM access (`VolleySets`, `VolleyRotation`, `VolleySubstitutions`, `VolleyDomain.lineup`), shared by every screen and unit-tested in Node. | Single source of truth |
 | `SYS-ARCH-10` | `statistics/adapter.js` is the boundary for match documents (validation, Capture v1 migration, Coach and Spectator data); it also runs in Node, so it keeps its own copy of the rotation and line-up rules, kept identical by a consistency test. | SYS-JSON, DOM-ROTATION-08 |
-| `SYS-ARCH-11` | Storage keys and role maps are only defined in `js/shared-domain.js` (`VolleyDomain`); no module writes a key as a literal (except `statistics/adapter.js`, see `SYS-ARCH-10`). | SYS-DATA |
+| `SYS-ARCH-11` | Storage keys and role maps are only defined in `js/shared-domain.js` (`VolleyDomain`); no module writes a key as a literal, except those that run without it, whose literal is the value of the map: `statistics/adapter.js` (see `SYS-ARCH-10`; it also reads the keys of former formats), `js/splash.js` (loaded before it), `js/sync-config.js` and `js/sync-account.js` (also on `admin.html`), `js/spectator-follow-model.js` (also loaded by Node). Small helpers shared by the screens live there too: `readStored`, `pct`, `parseHash`, `hhmm`; HTML escaping is `VolleyDom.esc` only. | SYS-DATA, audit lot F |
 
 ## 5. States, errors and edge cases
 
@@ -75,7 +75,7 @@ The lists below are the `<script>` tags of each page, in order.
 
 `spectator.html`, in the head: `js/shared-dom.js`, `js/shared-domain.js`, `js/shared-theme.js`, `js/shared-role.js`. In the body: `js/i18n/fr.js`, `js/i18n/en.js`, `js/shared-i18n.js`, `js/shared-player-ui.js`, `VolleyI18n.apply()`, then `statistics/adapter.js`, `js/shared-player-model.js`, `coach-live-config.js`, `spectator-live-config.js`, `js/spectator-core.js`, `js/spectator-live-score.js`, `js/shared-ranking.js`, `js/spectator-ranking.js`, `js/spectator-follow-model.js`, `js/coach-roster-model.js`, `js/spectator-follow-form.js`, `js/spectator-follow-alerts.js`, `js/spectator-follow-stats.js`, `js/spectator-follow.js`, `js/spectator-timeline.js`, `js/spectator-graph.js`, `js/spectator-effects.js`, `js/spectator-wmn.js`, `js/spectator-wmn-view.js`, `js/shared-testmode.js`, `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-account.js`, `js/sync-document.js`, `js/sync-share-view.js`, `js/spectator-share.js`, `js/spectator-clubs.js`, `spectator.js`, `js/shared-video.js`, `js/spectator-video.js`, `js/spectator-video-share.js`, `js/sync-library.js`, `js/push-config.js`, `js/push.js`, `js/index-pwa.js`, `js/spectator-notify.js`.
 
-`admin.html`: `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-account.js`, `js/admin.js`.
+`admin.html`: `js/shared-dom.js`, `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-account.js`, `js/admin.js`.
 
 `privacy.html`: no script file (one inline language switch).
 
@@ -84,7 +84,7 @@ The lists below are the `<script>` tags of each page, in order.
 | Namespace | Module | Role | Spec |
 |---|---|---|---|
 | `VolleyDom` | `js/shared-dom.js` | `esc()` for HTML | SYS-SEC |
-| `VolleyDomain` | `js/shared-domain.js` | Storage keys, `readStored()`, role maps, `court`, `lineup` | SYS-DATA, DOM-ROTATION, DOM-LINEUP |
+| `VolleyDomain` | `js/shared-domain.js` | Storage keys, `readStored()`, `pct()`, `parseHash()`, `hhmm()`, role maps, `court`, `lineup` | SYS-DATA, DOM-ROTATION, DOM-LINEUP |
 | `VolleyTheme` | `js/shared-theme.js` | Visual theme (NUIT, CARBONE, CLAIR, INTENSE), applied before the first paint | SYS-DESIGN, UI-HOME |
 | `VolleyRole` | `js/shared-role.js` | Role chosen in Settings (home cards) | UI-HOME |
 | `VolleyI18nMessages`, `VolleyI18n` | `js/i18n/*.js`, `js/shared-i18n.js` | Translations | SYS-I18N |
@@ -126,7 +126,7 @@ The lists below are the `<script>` tags of each page, in order.
 | `VolleySetSummary` | `js/coach-set-summary-model.js` | Set summary model | UI-COACH-SET-SUMMARY |
 | `VolleyAttackShare` | `js/coach-attack-model.js` | Attack distribution of the tab « Attaque » | UI-PLAYER-CARD |
 | `VolleyCoachInsights` | `js/coach-insights-model.js` | Insights model | UI-COACH-INSIGHTS |
-| `VolleyMatchHub`, `VolleyMatchLibrary` | `match-hub.js` | Match Hub, Match Library | UI-HUB, UI-LIBRARY |
+| `VolleyMatchHub` | `match-hub.js` | Match Hub and Match Library | UI-HUB, UI-LIBRARY |
 | `VolleyLibraryStorage` | `js/library-storage.js` | Room of the device kept by the Match Library | UI-LIBRARY |
 | `VolleyGamepad` | `js/gamepad-input.js` | Gamepad capture | UI-CAPTURE |
 | `VolleyVoiceCommand`, `VolleyVoiceEngine`, `VolleyVoiceCapture`, `VolleyVoiceTest`, `VolleyVoicePad` | `js/voice-*.js` | SPEECH capture and its test screen | UI-CAPTURE-VOICE |
@@ -165,7 +165,7 @@ parsed (SYS-I18N). Accessibility rules are specified per screen (UI-*) and globa
 | `SYS-ARCH-08` | `tests/capture/test_history_delete.py::test_delete_rolls_back_sideout_rotation`, `::test_deleted_state_persists_after_reload` |
 | `SYS-ARCH-09` | `tests/unit/` (rules loaded in a Node `vm` context without DOM: `tests/unit/load-browser-scripts.js`) |
 | `SYS-ARCH-10` | `tests/unit/court-consistency.test.js` « rotation engine and adapter give the same players on court at every event » |
-| `SYS-ARCH-11` | `tests/unit/storage.test.js` « returns the stored value »; manual review (search for `'volleyCapture.` outside `js/shared-domain.js` and `statistics/adapter.js`) |
+| `SYS-ARCH-11` | `tests/unit/storage-keys.test.js` (every literal key is in the map and in an allowed module); `tests/unit/storage.test.js` « returns the stored value »; `tests/unit/shared-domain.test.js` |
 
 ## 10. History
 
@@ -187,3 +187,4 @@ parsed (SYS-I18N). Accessibility rules are specified per screen (UI-*) and globa
 | 1.13 | 2026-11-30 | Load order: `js/coach-nav.js` (fixed tab bar) replaces the configurator, profiles and « Analyse » modules (REQ1, REQ2). |
 | 1.14 | 2026-12-05 | UI-PLAYER-CARD: namespaces `VolleyPlayer`, `VolleyPlayerUI`, `VolleyScoreGap`; load order with the player model, the player sheet and its tabs; `js/coach-attack.js` removed (its rows are the tab « Attaque »). |
 | 1.15 | 2026-12-21 | Audit lot D: four pages (`admin.html`, `privacy.html`); bundled `vendor/supabase` and `vendor/qrcode` in `-01`; load order regenerated from the pages (theme, role, entry mode, set start, sync, sharing, push, supporters, roster, duel, ranking, team, test mode, video, follow, WMN, notifications); namespaces table completed; `-04` states which namespaces ESLint declares. |
+| 1.16 | 2026-12-21 | Audit lot F: `-11` lists the modules that may keep a literal key and the shared helpers (`pct`, `parseHash`, `hhmm`, `VolleyDom.esc` only); `admin.html` loads `js/shared-dom.js`; the unused alias `VolleyMatchLibrary` is removed. |

@@ -25,9 +25,7 @@
   var RANK = { CRITICAL: 3, WATCH: 2, OPPORTUNITY: 1 };
   var OWN_ERRORS = ['a', 's', 'r', 'o'];
 
-  function pct(n, d) {
-    return d ? Math.round((n * 100) / d) : null;
-  }
+  var pct = window.VolleyDomain.pct;
   function trailingRun(rallies) {
     var last = rallies[rallies.length - 1];
     if (!last) return null;

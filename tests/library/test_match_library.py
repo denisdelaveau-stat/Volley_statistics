@@ -251,7 +251,8 @@ def test_the_reference_match_is_a_match_of_the_library_like_any_other(browser):
 
 
 def test_the_older_reference_copy_is_removed_and_a_changed_demo_match_replaces_the_stored_one(browser):
-    # The device keeps the match: an older copy never hides the served file.
+    # The device keeps the match: an older copy never hides the served file. A copy that carries the revision of the
+    # served file (DEMO_REV) is up to date: the library no longer downloads nor compares it (audit lot F).
     from helpers import ROOT
 
     demo = (ROOT / "statistics/data/match_demo_v4.json").read_text(encoding="utf-8")
@@ -260,22 +261,34 @@ def test_the_older_reference_copy_is_removed_and_a_changed_demo_match_replaces_t
     reference = json.loads((ROOT / "statistics/data/match_record_reference.json").read_text(encoding="utf-8"))
     page, errors = open_empty(browser, {"width": 1180, "height": 820})
     page.evaluate(
-        "raw => localStorage.setItem('volleyMatchHub.history.v1', JSON.stringify([{id: raw.match.matchId, raw,"
-        " sourceName: 'match_record_reference.json', sourceType: 'imported'}]))",
-        reference,
+        "([ref, old]) => localStorage.setItem('volleyMatchHub.history.v1', JSON.stringify(["
+        "{id: ref.match.matchId, raw: ref, sourceName: 'match_record_reference.json', sourceType: 'imported'},"
+        "{id: old.match.matchId, raw: old, sourceName: 'match_demo_v4.json', sourceType: 'imported', demoRev: 'old'}]))",
+        [reference, older],
     )
     stored = (
         "() => Object.values(localStorage).map(v => { try { return JSON.parse(v) } catch (e) { return null } })"
         ".filter(Array.isArray).flat().filter(r => r && r.raw).map(r => [r.sourceName, r.raw.events.length])"
     )
-    serve = "text => { window.fetch = url => Promise.resolve(new Response(text, { status: 200 })); }"
-    for text in (json.dumps(older), demo):
-        page.evaluate(serve, text)
-        open_library(page)
-        page.wait_for_timeout(600)
-        assert page.evaluate(stored) == [["match_demo_v4.json", len(json.loads(text)["events"])]]
-        assert page.locator(".library-row").count() == 1
-        page.reload()
+    serve = (
+        "text => { window.__demoFetches = 0; window.fetch = url => { window.__demoFetches += 1;"
+        " return Promise.resolve(new Response(text, { status: 200 })); }; }"
+    )
+    full = [["match_demo_v4.json", len(json.loads(demo)["events"])]]
+    page.evaluate(serve, demo)
+    open_library(page)
+    page.wait_for_timeout(600)
+    assert page.evaluate(stored) == full
+    assert page.locator(".library-row").count() == 1
+    assert page.evaluate("window.__demoFetches") == 1
+    # Opened again: the copy is up to date, nothing is downloaded.
+    page.reload()
+    page.evaluate(serve, demo)
+    open_library(page)
+    page.wait_for_timeout(400)
+    assert page.evaluate(stored) == full
+    assert page.locator(".library-row").count() == 1
+    assert page.evaluate("window.__demoFetches") == 0
     assert not errors
     page.close()
 

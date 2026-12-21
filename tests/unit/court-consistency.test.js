@@ -139,3 +139,41 @@ test('they agree when the second libero replaces the first one (19.3.2), at ever
   assert.ok(breaks > 5, 'legal breaks tested: ' + breaks);
   assert.ok(compared > 500, 'events compared: ' + compared);
 });
+
+// Set start (DOM-ROTATION-09): with js/entry-mode.js loaded, the capture engine serves first as match.setStarts says
+// (SCORE and PLAYER modes); the adapter follows the same rule, whatever match.firstRally holds or lacks.
+test('the adapter serves first in each set as the entry mode rule says, set starts and missing first rally included', () => {
+  const W = loadBrowserScripts(
+    'statistics/adapter.js',
+    'js/shared-domain.js',
+    'js/entry-mode.js',
+    'js/index-rotation.js'
+  );
+  const base = fixture('capture-v1');
+  const setsOf = Object.keys(eventsBySet(base.events)).map(Number);
+  assert.ok(setsOf.length >= 2, 'the fixture has several sets');
+  const firstRallies = [{ antibesState: 'service' }, { antibesState: 'reception' }, undefined];
+  const starts = [{}, { 2: { first: 'service' } }, { 2: { first: 'reception' } }, { 1: { first: 'reception' } }];
+  let checked = 0;
+  for (const firstRally of firstRallies) {
+    for (const setStarts of starts) {
+      const raw = JSON.parse(JSON.stringify(base));
+      if (firstRally) raw.match.firstRally = firstRally;
+      else delete raw.match.firstRally;
+      raw.match.setStarts = setStarts;
+      const cols = W.VolleyStatsAdapter.toReportData(raw).cols;
+      for (const set of setsOf) {
+        const first = cols.find((c) => c.set === set);
+        const expected = W.VolleyEntryMode.firstServer(raw.match, set) === 'A' ? 'S' : 'R';
+        assert.equal(
+          first.phase,
+          expected,
+          `firstRally ${JSON.stringify(firstRally)}, setStarts ${JSON.stringify(setStarts)}, set ${set}`
+        );
+        assert.equal(W.VolleyRotation.initialServing(raw.match, set) === 'A' ? 'S' : 'R', expected);
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked >= 24);
+});

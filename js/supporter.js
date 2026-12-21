@@ -8,39 +8,20 @@
   var t = window.VolleyI18n.t,
     esc = window.VolleyDom.esc,
     A = window.VolleyAccount,
-    PENDING = 'volleyLive.subscribe.v1',
-    CONFIG = 'volleyLive.syncConfig.v1';
+    PENDING = window.VolleyDomain.STORAGE.subscribe,
+    CONFIG = window.VolleyDomain.STORAGE.syncConfig;
   if (!A) return;
 
   function lib() {
     return window.VolleySyncLibrary;
   }
-  function parse(hash) {
-    var out = {};
-    String(hash || '')
-      .replace(/^#/, '')
-      .split('&')
-      .forEach(function (p) {
-        var i = p.indexOf('=');
-        if (i <= 0) return;
-        try {
-          out[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1));
-        } catch (e) {
-          /* a malformed value (a lone « % ») is left out: the rest of the link still works */
-        }
-      });
-    return out;
-  }
+  var parse = window.VolleyDomain.parseHash;
   // The link is read once, then removed from the address bar; a device without configuration takes the public project and
   // key of the link, stored like a typed configuration, and the page reloads once.
   var link = (function () {
     var q = parse(window.location.hash),
       stored;
-    try {
-      stored = JSON.parse(sessionStorage.getItem(PENDING) || 'null');
-    } catch (e) {
-      stored = null;
-    }
+    stored = window.VolleyDomain.readStored(PENDING, null, sessionStorage);
     if (q.subscribe && /^[0-9a-f]{16,128}$/.test(q.subscribe)) {
       // src: the channel of the club kit (slice S3), counted by the server; an invitation needs none.
       stored = {

@@ -409,7 +409,7 @@
     return sum;
   }
   // ---- matches of the server (slice A2, variant C): one list, a cloud mark; opening a match downloads a copy ----
-  var KSRV = 'volleyLive.serverMatches.v1';
+  var KSRV = window.VolleyDomain.STORAGE.serverMatches;
   function serverIdOf(sum, orPlaceholder) {
     var m = sum && sum.raw && sum.raw.match;
     return (m && m.capture && m.capture.serverMatchId) || (orPlaceholder && sum && sum.serverId) || null;
@@ -882,12 +882,33 @@
   // origin: the screen the library goes back to, « home » for the card « VOIR MATCHS » of the home (role SPECTATOR),
   // otherwise « insights » (the cards of « ANALYSE & CONSULTATION »).
   // The demonstration match of the application (statistics/data/match_demo_v4.json, served with it and kept by the
-  // offline cache; the older reference match is for the tests only, and its copy and those of the previous versions V2 and V3 are removed from the device) is a match of the library like any other: when it is not in the list it is added, read only, and the
-  // copy kept on the device is replaced, at the same place, when the served file has changed. Silent when the file
-  // cannot be read.
+  // offline cache; the older reference match is for the tests only, and its copy and those of the previous versions V2
+  // and V3 are removed from the device) is a match of the library like any other: when it is not in the list it is
+  // added, read only, and the copy kept on the device is replaced, at the same place, when the served file has changed.
+  // DEMO_REV names the content of the file (the first 12 hex digits of the SHA-256 of its JSON.stringify): a copy that
+  // carries it is up to date, so the file is neither downloaded nor compared again (audit lot F). The unit test
+  // tests/unit/demo-revision.test.js fails when the file changes without DEMO_REV. Silent when the file cannot be read.
+  var DEMO_FILE = 'match_demo_v4.json',
+    DEMO_REV = 'b687ff6bc8b1',
+    DEMO_FORMER = ['match_record_reference.json', 'match_demo_v2.json', 'match_demo_v3.json'];
   function seedReference() {
+    var all = readHistory(),
+      rows = all.filter(function (row) {
+        return DEMO_FORMER.indexOf(row.sourceName) < 0;
+      }),
+      removed = rows.length !== all.length,
+      kept = rows.filter(function (row) {
+        return row.sourceName === DEMO_FILE;
+      })[0];
+    if (kept && kept.demoRev === DEMO_REV) {
+      if (!removed) return;
+      writeHistory(rows);
+      load();
+      renderLibrary();
+      return;
+    }
     if (!window.fetch) return;
-    fetch('statistics/data/match_demo_v4.json')
+    fetch('statistics/data/' + DEMO_FILE)
       .then(function (response) {
         if (!response.ok) throw new Error('http ' + response.status);
         return response.json();
@@ -895,26 +916,27 @@
       .then(function (raw) {
         var sum = validateImport(raw);
         load();
-        var all = readHistory(),
-          rows = all.filter(function (row) {
-            return (
-              ['match_record_reference.json', 'match_demo_v2.json', 'match_demo_v3.json'].indexOf(row.sourceName) < 0
-            );
+        var now = readHistory().filter(function (row) {
+            return DEMO_FORMER.indexOf(row.sourceName) < 0;
           }),
-          removed = rows.length !== all.length,
-          kept = rows.filter(function (row) {
-            return row.id === sum.id && row.sourceName === 'match_demo_v4.json';
+          copy = now.filter(function (row) {
+            return row.id === sum.id && row.sourceName === DEMO_FILE;
           })[0];
-        if (removed) writeHistory(rows);
-        if (kept) {
-          if (JSON.stringify(kept.raw) === JSON.stringify(raw)) {
-            if (!removed) return;
-          } else {
-            kept.raw = raw;
-            writeHistory(rows);
-          }
-        } else if (!findSum(sum.id)) upsertHistory(raw, 'match_demo_v4.json', null, 'imported');
-        else if (!removed) return;
+        if (copy) {
+          copy.raw = raw;
+          copy.demoRev = DEMO_REV;
+        } else if (!findSum(sum.id)) {
+          now.unshift({
+            id: sum.id,
+            raw: raw,
+            sourceName: DEMO_FILE,
+            sourceType: 'imported',
+            importedAt: new Date().toISOString(),
+            updatedAt: first(sum.updatedAt, new Date().toISOString()),
+            demoRev: DEMO_REV,
+          });
+        } else if (!removed) return;
+        writeHistory(now);
         load();
         renderLibrary();
       })
@@ -1124,7 +1146,7 @@
     sessionStorage.setItem(KRS, sum.sourceName || 'match.json');
     window.VolleySpectatorShare
       ? window.VolleySpectatorShare.forget()
-      : sessionStorage.removeItem('volleyLive.shareToken.v1');
+      : sessionStorage.removeItem(window.VolleyDomain.STORAGE.shareToken);
     location.href = 'spectator.html#' + (tab || 'live-score');
   }
   function openDialog(dialog) {
@@ -1799,7 +1821,6 @@
       openLibrary: openLibrary,
       archiveCurrent: archiveCurrent,
     };
-    window.VolleyMatchLibrary = window.VolleyMatchHub;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

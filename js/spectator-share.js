@@ -8,43 +8,24 @@
  * Spec: docs/specs/UI-SPECTATOR.md (UI-SPECTATOR-11), SYS-SHARE. */
 (function () {
   'use strict';
-  var TOKEN_KEY = 'volleyLive.shareToken.v1',
-    COPY_KEY = 'volleyLive.shareCopy.v1',
+  var TOKEN_KEY = window.VolleyDomain.STORAGE.shareToken,
+    COPY_KEY = window.VolleyDomain.STORAGE.shareCopy,
     t = window.VolleyI18n.t,
     esc = window.VolleyDom.esc;
 
-  function parse(hash) {
-    var out = {};
-    String(hash || '')
-      .replace(/^#/, '')
-      .split('&')
-      .forEach(function (p) {
-        var i = p.indexOf('=');
-        if (i <= 0) return;
-        try {
-          out[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1));
-        } catch (e) {
-          /* a malformed value (a lone « % ») is left out: the rest of the link still works */
-        }
-      });
-    return out;
-  }
+  var parse = window.VolleyDomain.parseHash;
   // Read at load, before spectator.js rewrites the hash; kept for the tab so that a reload stays on the link.
   var found = (function () {
     var q = parse(location.hash),
       stored;
-    try {
-      stored = JSON.parse(sessionStorage.getItem(TOKEN_KEY) || 'null');
-    } catch (e) {
-      stored = null;
-    }
+    stored = window.VolleyDomain.readStored(TOKEN_KEY, null, sessionStorage);
     // Back from the e-mail link of « ÊTRE PRÉVENU » (js/spectator-notify.js): the address has lost the link of the
     // match; the request waiting on this device gives it back.
     var directory = /^#clubs(&|$)/.test(location.hash),
       isId = /^[0-9a-f-]{32,40}$/;
     if (!q.share && !q.club && !q.supporter && !q.public && !directory && !(stored && stored.token)) {
       try {
-        var p = JSON.parse(localStorage.getItem('volleySpectator.notifyPending.v1') || 'null');
+        var p = window.VolleyDomain.readStored(window.VolleyDomain.STORAGE.notifyPending, null);
         if (p && p.hash && Date.now() - (p.at || 0) < 3600000) {
           q = parse(p.hash);
           history.replaceState(history.state, '', location.pathname + location.search + p.hash);
@@ -100,12 +81,8 @@
     var id = idOf(found.token + (extra || ''));
     return {
       load: function () {
-        try {
-          var o = JSON.parse(localStorage.getItem(COPY_KEY) || 'null');
-          return o && o.id === id && Array.isArray(o.rows) ? o.rows : null;
-        } catch (e) {
-          return null;
-        }
+        var o = window.VolleyDomain.readStored(COPY_KEY, null);
+        return o && o.id === id && Array.isArray(o.rows) ? o.rows : null;
       },
       save: function (rows) {
         try {
@@ -124,13 +101,7 @@
     };
   }
 
-  function two(n) {
-    return n < 10 ? '0' + n : '' + n;
-  }
-  function clock(iso) {
-    var d = new Date(iso);
-    return two(d.getHours()) + ':' + two(d.getMinutes());
-  }
+  var clock = window.VolleyDomain.hhmm;
   function label(s) {
     if (s.kind === 'LIVE') return { tone: 'live', text: t('spectator.share.live') };
     if (s.kind === 'ENDED') return { tone: 'end', text: t('spectator.share.ended') };

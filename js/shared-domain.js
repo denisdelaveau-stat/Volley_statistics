@@ -26,24 +26,42 @@
     spectatorTimelineOrder: 'volleySpectator.timeline.order',
     spectatorTimelineWindow: 'volleySpectator.timeline.window',
     spectatorSound: 'volleylive.spectator.soundEnabled',
-    // What Matters Now switch « REPÈRES ON / OFF » (docs/specs/UI-SPECTATOR-NOW.md -72, -76): 'true' / 'false', default on.
+    // What Matters Now switch « REPÈRES ON / OFF » (UI-SPECTATOR-16): 'true' / 'false', default on.
     spectatorInsightsEnabled: 'volleySpectator.insights.enabled',
     language: 'volleyLive.language.v1',
     theme: 'volleyLive.theme.v1',
     // Settings « Écran de démarrage »: 'off' hides the opening animation (js/splash.js); absent or 'on' shows it.
     splash: 'volleyLive.splash.v1',
     role: 'volleyLive.role.v1',
-    // Indicator tiers of the player sheet, setting removed (2026-12-09): deleted on load by js/coach-nav.js.
-    playerTiers: 'volleyLive.playerTiers.v1',
     setSummaryShown: 'volleyLive.setSummaryShown.v1',
     captureTimeouts: 'volleyCapture.timeouts.v1',
-    // Coach View configurator, profiles and « Analyse » history: removed (REQ1, REQ2), deleted on load by js/coach-nav.js.
-    coachViewProfile: 'volleyLive.coachView.v1',
-    coachProfiles: 'volleyLive.coachProfiles.v1',
-    coachSession: 'volleyLive.coachSession.v1',
-    coachInsightsLog: 'volleyLive.coachInsightsLog.v1',
     voiceLog: 'volleyCapture.voiceLog.v1',
     voicePad: 'volleyCapture.voicePad.v1',
+    gamepadConfig: 'volleyCapture.gamepadConfig.v1',
+    deviceId: 'volleyLive.deviceId.v1',
+    testMode: 'volleyLive.testMode.v1',
+    // Server, account and sharing (SYS-SHARE). js/sync-config.js and js/sync-account.js also run on admin.html, and
+    // js/sync-account.js and js/spectator-follow-model.js in Node: they keep their key as a literal, checked equal to
+    // this map by tests/unit/storage-keys.test.js (SYS-ARCH-11).
+    syncConfig: 'volleyLive.syncConfig.v1',
+    account: 'volleyLive.account.v1',
+    clubs: 'volleyLive.clubs.v1',
+    activeClub: 'volleyLive.activeClub.v1',
+    reset: 'volleyLive.reset.v1',
+    outbox: 'volleyLive.outbox.v1',
+    serverMatches: 'volleyLive.serverMatches.v1',
+    shareToken: 'volleyLive.shareToken.v1',
+    shareCopy: 'volleyLive.shareCopy.v1',
+    subscribe: 'volleyLive.subscribe.v1',
+    spectatorFollow: 'volleySpectator.follow.v1',
+    notifyPending: 'volleySpectator.notifyPending.v1',
+    notifyPrompted: 'volleySpectator.notifyPrompted.v1',
+    // Video of the Spectator View (UI-SPECTATOR-VIDEO).
+    videoConsent: 'volleySpectator.video.consent',
+    videoDelay: 'volleySpectator.video.delay',
+    videoOff: 'volleySpectator.video.off',
+    videoPanels: 'volleySpectator.video.panels',
+    videoInviteOff: 'volleySpectator.video.inviteOff',
   });
 
   // Role labels used by the capture screens (the Coach View has its own French labels).
@@ -186,9 +204,43 @@
     return list;
   }
 
+  // Share of n in d, in whole percent (Math.round), or null when d is 0: the percentages of the Coach View.
+  function pct(n, d) {
+    return d ? Math.round((n * 100) / d) : null;
+  }
+
+  // Parameters of a link « #a=1&b=2 » (share, club, supporter links): a malformed value (a lone « % ») is left out,
+  // the rest of the link still works.
+  function parseHash(hash) {
+    var out = {};
+    String(hash || '')
+      .replace(/^#/, '')
+      .split('&')
+      .forEach(function (p) {
+        var i = p.indexOf('=');
+        if (i <= 0) return;
+        try {
+          out[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1));
+        } catch (e) {
+          /* malformed value: left out */
+        }
+      });
+    return out;
+  }
+
+  // Local time « HH:MM » of a date or an ISO string, or '' when it is not a date.
+  function hhmm(value) {
+    var d = value instanceof Date ? value : value ? new Date(value) : null;
+    if (!d || isNaN(d)) return '';
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+
   window.VolleyDomain = Object.freeze({
     STORAGE: STORAGE,
     readStored: readStored,
+    pct: pct,
+    parseHash: parseHash,
+    hhmm: hhmm,
     ROLE_CODES: ROLE_CODES,
     ROLE_NAMES: ROLE_NAMES,
     grading: Object.freeze({ choices: GRADED, find: gradedChoice }),

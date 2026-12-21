@@ -23,7 +23,6 @@ const projectGlobals = {
   VolleySubstitutions: 'readonly',
   VolleyTeams: 'readonly',
   VolleyMatchHub: 'readonly',
-  VolleyMatchLibrary: 'readonly',
   VolleyCoach: 'readonly',
   VolleyCoachConfig: 'readonly',
   VolleyCoachParts: 'readonly',

@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-HOME` |
 | Status | Current |
-| Version | 1.14 |
-| Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-10 |
+| Version | 1.15 |
+| Applies to | Volley Horizon v1.29.0 |
+| Last review | 2026-12-21 |
 | Source of truth | `js/coach-home.js` (`renderHome`, card builders), `css/coach-home.css`, `coach.js` (default view, `[data-home-open]`, scroll position), `index.html` (« ⌂ » tab) |
 | Related specs | UI-COACH (shell, tabs), UI-COACH-LIVE, UI-COACH-ROTATIONS, UI-COACH-ROSTER (« Équipe », TO_DO), UI-COACH-OPP, UI-COACH-SET-SUMMARY, UI-COACH-INSIGHTS (« Alertes » card), SYS-DESIGN |
 
@@ -64,7 +64,7 @@ Concept mockup (illustrative data): [home screen](../img/coach/home_mockup.png).
 | `UI-COACH-HOME-15` | Without a match, the home screen shows « Aucun match chargé » with « MATCH LIVE » and « CHARGER JSON » (UI-COACH-15), and the four cards « Vue coach », LIVE COURT, « Rotations », « Équipe » with « Pas assez de données ». On a replay, the « Temps mort » card is absent. | UI-COACH-15 |
 | `UI-COACH-HOME-16` | Cards are recomputed each time the home screen is displayed (opening the Coach View, returning to it); they do not move or resize when their values change. | Product |
 | `UI-COACH-HOME-17` | The screen follows the Coach View visual language and themes (SYS-DESIGN-09); text at least 13 px outside the snapshots; reduced motion removes the pressed animation. | SYS-DESIGN |
-| `UI-COACH-HOME-18` | The Coach View has no user configuration: no configurator, no profiles, no « Analyse » page. Every page keeps its fixed content and is reached from the home screen; a link to a removed page (`config`, `profiles`, `analysis`) opens the home screen; the keys left by them (`coachViewProfile`, `coachProfiles`, `coachSession`, `coachInsightsLog`) are deleted on load without error. | REQ1, REQ2 |
+| `UI-COACH-HOME-18` | The Coach View has no user configuration: no configurator, no profiles, no « Analyse » page. Every page keeps its fixed content and is reached from the home screen; a link to a removed page (`config`, `profiles`, `analysis`) opens the home screen; the keys left by them (`coachViewProfile`, `coachProfiles`, `coachSession`, `coachInsightsLog`) are never read: a copy left on a device changes nothing and causes no error. | REQ1, REQ2 |
 
 ## 5. States, errors and edge cases
 
@@ -99,7 +99,7 @@ keys and the page titles (SYS-I18N).
 
 | Requirement | Verified by |
 |---|---|
-| `UI-COACH-HOME-01` to `-03`, `-07`, `-11` to `-13`, `-18` | `tests/coach/test_coach_home.py::test_home_opens_first_with_one_card_per_page_and_attention_states` , `::test_saved_configuration_profiles_and_analysis_history_are_ignored_then_deleted` |
+| `UI-COACH-HOME-01` to `-03`, `-07`, `-11` to `-13`, `-18` | `tests/coach/test_coach_home.py::test_home_opens_first_with_one_card_per_page_and_attention_states` , `::test_saved_configuration_profiles_and_analysis_history_are_ignored` |
 | `UI-COACH-HOME-01` (« ⌂ » on the home), `-02`, `-03` (order) | `tests/library/test_match_library.py::test_selected_match_actions_keep_coach_spectator_and_reports_routes`, `tests/coach/test_coach_home.py::test_home_opens_first_with_one_card_per_page_and_attention_states` |
 | `UI-COACH-HOME-12` (LIVE COURT) | `tests/coach/test_live_court.py::test_the_live_court_card_of_the_home_warns_when_a_player_on_court_is_in_the_red` |
 | `UI-COACH-HOME-04`, `-15` | `tests/coach/test_coach_home.py::test_home_opens_first_with_one_card_per_page_and_attention_states`, `::test_home_layout_on_a_replay_on_a_phone_and_without_match` |
@@ -126,3 +126,4 @@ keys and the page titles (SYS-I18N).
 | 1.12 | 2026-12-10 | Card « Classement » after « Équipe »: at most eight cards (`-03`). |
 | 1.13 | 2026-12-10 | The thumbnails present the features, not the current match (`-08`). |
 | 1.14 | 2026-12-10 | Thumbnails taken on the demo match, « Alertes » and « Rallye Matrix » zoomed (`-08`). |
+| 1.15 | 2026-12-21 | Audit lot F: `-18` the keys of the removed configuration are never read (no longer deleted at each load). |
