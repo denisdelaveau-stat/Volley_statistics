@@ -41,15 +41,21 @@ def rows_for(count):
     return out
 
 
-def open_club(browser, live=LIVE, rows=None, mode="ok", link=LINK):
+def open_club(browser, live=LIVE, rows=None, mode="ok", link=LINK, clock=False):
+    """clock=True: the page runs on Playwright's simulated clock (the tests of the 5-second refresh move time on with
+    page.clock.run_for instead of waiting for it)."""
     page = browser.new_page(viewport={"width": 390, "height": 844})
+    if clock:
+        page.clock.install()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.add_init_script(SERVER)
     page.add_init_script("window.__live = %s; window.__rows = %s; window.__mode = %s;" % (
         json.dumps(live), json.dumps(rows or {"m-nice": rows_for(2)}), json.dumps(mode)))
     page.goto(link)
-    page.wait_for_timeout(1200)
+    if clock:
+        page.clock.run_for(1200)
+    page.wait_for_timeout(1200 if not clock else 100)
     return page, errors
 
 
@@ -68,14 +74,14 @@ def test_the_club_link_lists_the_live_matches_with_their_score(browser):
 
 
 def test_the_list_follows_new_and_ended_matches_by_itself(browser):
-    page, errors = open_club(browser, live=[])
+    page, errors = open_club(browser, live=[], clock=True)
     assert page.locator("#clubEmpty").is_visible()
     page.evaluate("window.__live = %s" % json.dumps(LIVE[:1]))
-    page.wait_for_timeout(5600)
+    page.clock.run_for(5600)
     assert page.locator("[data-club-match]").count() == 1
     assert page.locator("#clubEmpty").is_hidden()
     page.evaluate("window.__live = []")
-    page.wait_for_timeout(5600)
+    page.clock.run_for(5600)
     assert page.locator("[data-club-match]").count() == 0
     assert errors == []
 
@@ -118,13 +124,13 @@ def test_a_revoked_club_link_shows_the_invalid_link_message(browser):
 
 
 def test_losing_the_network_says_reconnecting_and_keeps_the_list(browser):
-    page, errors = open_club(browser)
+    page, errors = open_club(browser, clock=True)
     page.evaluate("window.__mode = 'down'")
-    page.wait_for_timeout(5600)
+    page.clock.run_for(5600)
     assert "RECONNEXION" in page.locator("#clubState").inner_text()
     assert page.locator("[data-club-match]").count() == 2
     page.evaluate("window.__mode = 'ok'")
-    page.wait_for_timeout(5600)
+    page.clock.run_for(5600)
     assert "EN DIRECT" in page.locator("#clubState").inner_text()
     assert errors == []
 

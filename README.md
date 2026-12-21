@@ -31,11 +31,13 @@ npm run format:check
 npm run test:unit     # node:test unit tests (tests/unit)
 ```
 
-Acceptance gate (Python 3 with `pytest`, `playwright` (Chromium), `numpy`, `pillow`, `python-docx` and `jsonschema`):
+Acceptance gate (Python 3 with `pytest`, `pytest-xdist`, `pytest-timeout`, `playwright` (Chromium), `numpy`, `pillow`, `python-docx` and `jsonschema`):
 
 ```bash
 bash tests/run_gate.sh
 ```
+
+With `pytest-xdist` installed the gate runs on every core (about 6 minutes on 4 cores, 17 without it); `pytest-timeout` fails a test that hangs for more than 2 minutes (`pytest.ini`).
 
 CI (`.github/workflows/tests.yml`) runs the syntax check, ESLint, Prettier, the unit tests and the acceptance gate on every pull request and every push to `main`. Run `npm run format` before committing JavaScript changes.
 

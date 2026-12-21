@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parent / "support"))
 from helpers import CHROMIUM
 
+BLANK_URI = (Path(__file__).resolve().parent / "support" / "blank.html").as_uri()
 LANGUAGE_KEY = "volleyLive.language.v1"
 ROLE_KEY = "volleyLive.role.v1"
 
@@ -28,7 +29,8 @@ class LanguageBrowser:
     """Chromium browser whose new pages open the app in a given interface language.
 
     French is the app default: nothing is written. For another language, the choice is written to localStorage
-    after the first navigation and before every reload, unless the page already stored one (so a test can still
+    before the first load of a page of the app (on tests/support/blank.html, same file:// origin), after the first
+    navigation to any other page, and before every reload, unless the page already stored one (so a test can still
     switch the language from Settings). It is written the way the tests write their own data, never from an init
     script: a localStorage access at document start made the data a test writes just before a reload get lost,
     intermittently, on the Linux CI."""
@@ -37,6 +39,7 @@ class LanguageBrowser:
         self._browser = browser
         self._language = language
         self._role = role
+        self._opened = []  # pages and contexts of the test, closed at its end (fixture browser)
 
     def _store_if_missing(self, page, key, value):
         return page.evaluate(
@@ -57,12 +60,21 @@ class LanguageBrowser:
 
     def new_page(self, *args, **kwargs):
         page = self._browser.new_page(*args, **kwargs)
+        self._opened.append(page)
         if (not self._language or self._language == "fr") and not self._role:
             return page
         goto, reload = page.goto, page.reload
 
-        def goto_in_language(*a, **k):
-            response = goto(*a, **k)
+        def goto_in_language(url, *a, **k):
+            # The first page of the app (file://) opened in a new page gets its role and language before its first
+            # load: they are written on an empty page of the same origin (tests/support/blank.html), which saves one
+            # full start of the app per test. Any later navigation keeps the reload (a link that only changes the
+            # #fragment must still start the app again).
+            if str(url).startswith("file:") and not page.url.startswith("file:"):
+                goto(BLANK_URI)
+                self._store_language(page)
+                return goto(url, *a, **k)
+            response = goto(url, *a, **k)
             if self._store_language(page):
                 response = reload()
             return response
@@ -74,6 +86,21 @@ class LanguageBrowser:
         page.goto, page.reload = goto_in_language, reload_in_language
         return page
 
+    def new_context(self, *args, **kwargs):
+        context = self._browser.new_context(*args, **kwargs)
+        self._opened.append(context)
+        return context
+
+    def close_opened(self):
+        """Closes what the test opened and left open: each worker keeps one Chromium for the whole run, so a page left
+        open would keep its context, its app and its timers alive until the end."""
+        for item in reversed(self._opened):
+            try:
+                item.close()
+            except Exception:  # already closed by the test, or the browser is gone
+                pass
+        self._opened.clear()
+
     def __getattr__(self, name):
         return getattr(self._browser, name)
 
@@ -82,9 +109,11 @@ class LanguageBrowser:
 def browser(_chromium, request):
     """Each test module may set UI_LANGUAGE = "en" or "fr" (French, the app default, when omitted).
     UI_LANGUAGE = None leaves the language untouched (tests of the language choice itself)."""
-    return LanguageBrowser(
+    wrapper = LanguageBrowser(
         _chromium, getattr(request.module, "UI_LANGUAGE", "fr"), getattr(request.module, "TEST_ROLE", "admin")
     )
+    yield wrapper
+    wrapper.close_opened()
 
 
 @pytest.fixture(autouse=True)

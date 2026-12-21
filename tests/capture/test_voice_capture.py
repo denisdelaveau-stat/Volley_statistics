@@ -19,22 +19,31 @@ FAKE_ENGINE = """
       state.status = 'loading';
       state.progress = 0.4;
       onChange && onChange();
-      return new Promise(resolve => setTimeout(() => {
-        state.status = 'ready';
-        state.progress = 1;
-        onChange && onChange();
-        resolve();
-      }, 60));
+      // The model loads in 60 ms; with __voiceHoldLoad the test ends the loading itself (window.__voiceFinishLoad()),
+      // so the « loading » state can be read without a race.
+      return new Promise(resolve => {
+        const done = () => {
+          state.status = 'ready';
+          state.progress = 1;
+          onChange && onChange();
+          resolve();
+        };
+        if (window.__voiceHoldLoad) window.__voiceFinishLoad = done;
+        else setTimeout(done, 60);
+      });
     },
     listen(h) {
       window.__voiceStarts++;
       window.__voiceMicOpen = true;
-      // The microphone opens a moment after the press.
-      setTimeout(() => {
+      // The microphone opens a moment after the press; with __voiceHoldMic the test opens it itself
+      // (window.__voiceOpenMic()), so the state before the microphone hears can be read without a race.
+      const open = () => {
         if (!window.__voiceMicOpen) return;
         if (window.__voiceError) h.onError(window.__voiceError);
         else h.onReady();
-      }, 15);
+      };
+      if (window.__voiceHoldMic) window.__voiceOpenMic = open;
+      else setTimeout(open, 15);
       return {
         finish() {
           window.__voiceMicOpen = false;
@@ -78,10 +87,12 @@ def test_speech_is_the_last_tab_and_records_the_same_event_as_a_tap(browser):
     assert "MAINTENIR POUR PARLER" in button.inner_text()
     # The microphone is never used before a press.
     assert page.evaluate("window.__voiceStarts") == 0
-    page.evaluate("window.__voiceNext = ['trois attaque point', 1]")
+    page.evaluate("window.__voiceNext = ['trois attaque point', 1]; window.__voiceHoldMic = true")
     page.dispatch_event("[data-voice-ptt]", "pointerdown")
     # « PATIENTEZ… » until the microphone really listens, then « PARLEZ ».
     assert "PATIENTEZ" in button.inner_text() and button.get_attribute("aria-pressed") == "true"
+    assert "ready" not in button.get_attribute("class")
+    page.evaluate("window.__voiceHoldMic = false; window.__voiceOpenMic()")
     page.wait_for_timeout(60)
     assert "PARLEZ" in button.inner_text() and "ready" in button.get_attribute("class")
     assert page.evaluate("window.__voiceMicOpen") is True
@@ -194,11 +205,13 @@ def test_saying_annule_undoes_the_last_record(browser):
 
 def test_the_model_is_downloaded_once_then_loaded_by_itself(browser):
     # First use: nothing downloaded without asking.
-    page, errors = open_speech(browser, setup="window.__voiceInitialStatus = 'absent';")
+    page, errors = open_speech(browser, setup="window.__voiceInitialStatus = 'absent'; window.__voiceHoldLoad = true;")
     assert "42 Mo" in page.locator(".voice-model").inner_text()
     assert page.locator("[data-voice-ptt]").count() == 0
     page.locator("[data-voice-download]").click()
     assert "Chargement du modèle vocal" in page.locator(".voice-model").inner_text()
+    assert page.locator("[data-voice-ptt]").count() == 0
+    page.evaluate("window.__voiceFinishLoad()")
     page.wait_for_timeout(150)
     assert page.locator("[data-voice-ptt]").count() == 1
     page.close()

@@ -44,7 +44,13 @@ def start_synchronized_match(browser):
     page, errors = open_wizard(browser, signed_in=True)
     page.add_init_script(SERVER)
     match = finish_wizard(page)  # reloads into the capture screen with the init scripts in place
-    page.wait_for_timeout(500)
+    # The match is on the server (MATCH_CREATED, MATCH_STARTED), nothing waits in the outbox and the capture screen shows
+    # its dot: a state, not a fixed time, which a busy machine could overrun.
+    page.wait_for_function(
+        "window.__stored && window.__stored.some(e => e.eventType === 'MATCH_STARTED')"
+        " && window.VolleySyncCapture.outbox().items.length === 0 && !!document.querySelector('#syncDot')",
+        timeout=10000,
+    )
     return page, errors, match
 
 

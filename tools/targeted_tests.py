@@ -6,15 +6,16 @@
     python tools/targeted_tests.py --list        # only print what would run
 
 How a test is chosen, for each changed file:
-  - a changed test runs itself;
+  - a changed test runs itself and the test files that import it; tests/conftest.py runs the whole suite, a helper of tests/support the files that import it;
   - js/<stem>.js, css/<stem>.css, <stem>.js at the root: tests/unit/<stem>.test.js, the unit tests that load the file,
     the pytest files that name the stem, and in the folder of the screen (spectator, coach, admin...) the files whose name
     carries a word of the stem (spectator-follow-stats -> tests/spectator/test_follow.py); no such file -> the whole folder;
   - a page (spectator.html...): the pytest files that open it;
   - i18n, specs, service worker: their own checks; supabase/: said, the database tests run in the CI only.
-Lint and format checks run on the changed js files.
+Lint and format checks run on the changed js files. The pytest files run in parallel when pytest-xdist is installed.
 """
 import argparse
+import importlib.util
 import re
 import subprocess
 import sys
@@ -35,13 +36,15 @@ FOLDER = {
     "gamepad": "capture",
     "orientation": "capture",
     "team": "teams",
-    "match": "home",
+    "match": ("home", "library"),  # match-hub.js: the home and the match library
     "settings": "setup",
     "splash": "home",
     "sync": "test_sys",
     "push": "test_sys",
     "shared": "shared",
 }
+# Files the whole screen depends on: their whole folder runs, not only the test file named after them.
+WHOLE_FOLDER = {"runtime-input", "match-hub"}
 FIXED = {
     "sw.js": ["tests/unit/sw-push.test.js", "tests/capture/test_capture_regressions.py::test_pwa_cache_version_and_shell_assets"],
 }
@@ -92,8 +95,14 @@ def text(path):
 def tests_for(name, py_files, unit_files):
     picked, notes = set(), []
     path = Path(name)
-    if name == "tests/conftest.py":
-        notes.append("tests/conftest.py touche toute la suite : non-régression complète recommandée")
+    if name in ("tests/conftest.py", "tests/support/blank.html"):
+        # Every browser test goes through it: the whole suite (about 6 minutes in parallel).
+        picked.update(f.relative_to(ROOT).as_posix() for f in py_files)
+        return picked, notes
+    if name.startswith("tests/support/") and path.suffix == ".py":
+        # A shared helper: the test files that import it.
+        uses = re.compile(rf"^\s*(from|import)\s+{re.escape(path.stem)}\b", re.M)
+        picked.update(f.relative_to(ROOT).as_posix() for f in py_files if uses.search(text(f)))
         return picked, notes
     if name.startswith("tests/") and path.name == "conftest.py":
         picked.update(f.relative_to(ROOT).as_posix() for f in sorted((ROOT / path.parent).glob("test_*.py")))
@@ -106,6 +115,10 @@ def tests_for(name, py_files, unit_files):
     if name.startswith("tests/"):
         if path.suffix in (".py", ".js") and (path.name.startswith("test_") or path.name.endswith(".test.js")):
             picked.add(name)
+        if path.suffix == ".py" and path.name.startswith("test_"):
+            # The test files that take a helper from it (from test_account import STUB...).
+            uses = re.compile(rf"^\s*(from|import)\s+{re.escape(path.stem)}\b", re.M)
+            picked.update(f.relative_to(ROOT).as_posix() for f in py_files if uses.search(text(f)))
         return picked, notes
     if name.startswith("supabase/"):
         notes.append(f"{name} : tests de base de données, lancés par le job CI TEST_SYS database (GO CLI après le push)")
@@ -137,11 +150,20 @@ def tests_for(name, py_files, unit_files):
         if stem in text(f):
             picked.add(f.relative_to(ROOT).as_posix())
     words = stem.split("-")
-    folder = FOLDER.get(words[0])
-    if folder and (TESTS / folder).is_dir():
+    # The test file named after the file, in any folder: sync-capture -> tests/setup/test_sync_capture.py,
+    # invite-kit -> tests/library/test_invite_kit.py (the longest prefix of its words that names a test file).
+    for n in range(len(words), 1, -1):
+        named = [f for f in py_files if "_".join(words[:n]) in f.stem]
+        if named:
+            picked.update(f.relative_to(ROOT).as_posix() for f in named)
+            break
+    folders = FOLDER.get(words[0]) or ()
+    for folder in (folders,) if isinstance(folders, str) else folders:
+        if not (TESTS / folder).is_dir():
+            continue
         own = sorted((TESTS / folder).glob("test_*.py"))
         rest = [w for w in words[1:] if len(w) > 2 and w not in ("model", "core", "config")]
-        hit = [f for f in own if any(w in f.stem for w in rest)]
+        hit = [] if stem in WHOLE_FOLDER else [f for f in own if any(w in f.stem for w in rest)]
         for f in hit or own:
             picked.add(f.relative_to(ROOT).as_posix())
     return picked, notes
@@ -186,7 +208,10 @@ def main():
     if units:
         code |= subprocess.run(["node", "--test", *units], cwd=ROOT).returncode
     if pys:
-        code |= subprocess.run([sys.executable, "-m", "pytest", "-q", "-rfE", "-p", "no:cacheprovider", *pys], cwd=ROOT).returncode
+        # In parallel on every core (pytest-xdist) when it is installed and there is more than one file: starting the
+        # workers costs a few seconds, the run of a whole folder is about 3 times shorter.
+        parallel = ["-n", "logical"] if len(pys) > 1 and importlib.util.find_spec("xdist") else []
+        code |= subprocess.run([sys.executable, "-m", "pytest", "-q", "-rfE", "-p", "no:cacheprovider", *parallel, *pys], cwd=ROOT).returncode
     print("RÉSULTAT :", "OK" if code == 0 else "ÉCHEC")
     return code
 

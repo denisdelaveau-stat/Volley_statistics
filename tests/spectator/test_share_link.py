@@ -46,8 +46,12 @@ def rows(count):
     return out
 
 
-def open_link(browser, initial=None, link=LINK, mode="ok", storage=None):
+def open_link(browser, initial=None, link=LINK, mode="ok", storage=None, clock=False):
+    """clock=True: the page runs on Playwright's simulated clock (the tests of the timed reads move time on with
+    page.clock.run_for instead of waiting for it)."""
     page = browser.new_page(viewport={"width": 390, "height": 844})
+    if clock:
+        page.clock.install()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.add_init_script(SERVER)
@@ -56,7 +60,9 @@ def open_link(browser, initial=None, link=LINK, mode="ok", storage=None):
     for key, value in (storage or {}).items():
         page.add_init_script("localStorage.setItem(%s, %s);" % (json.dumps(key), json.dumps(value)))
     page.goto(link)
-    page.wait_for_timeout(1500)
+    if clock:
+        page.clock.run_for(1500)
+    page.wait_for_timeout(1500 if not clock else 100)
     return page, errors
 
 
@@ -85,35 +91,35 @@ def test_the_followed_match_is_not_stored_as_the_device_archive(browser):
 
 
 def test_losing_the_network_says_reconnecting_then_live_again(browser):
-    page, errors = open_link(browser, rows(1))
+    page, errors = open_link(browser, rows(1), clock=True)
     page.evaluate("window.__mode = 'down'")
-    page.wait_for_timeout(2500)
+    page.clock.run_for(2500)
     assert "RECONNEXION" in state(page)
     assert page.locator("#shareBanner").is_visible()
     assert page.evaluate("VolleySpectator.getModel().rallies.length") == 1, "the last score stays on screen"
     page.evaluate("window.__mode = 'ok'")
-    page.wait_for_timeout(6000)
+    page.clock.run_for(6000)
     assert "EN DIRECT" in state(page)
     assert page.locator("#shareBanner").count() == 0
     assert errors == []
 
 
 def test_a_revoked_or_expired_link_shows_a_clear_message_and_stops(browser):
-    page, errors = open_link(browser, rows(1), mode="gone")
+    page, errors = open_link(browser, rows(1), mode="gone", clock=True)
     assert page.locator("#fatal").is_visible()
     assert "plus valable" in page.locator("#fatalText").inner_text()
     n = len(page.evaluate("window.__calls"))
-    page.wait_for_timeout(2500)
+    page.clock.run_for(30000)  # half a minute of simulated time: longer than the 2.5 s waited before, at no cost
     assert len(page.evaluate("window.__calls")) == n, "no more reads once the link is invalid"
     assert errors == []
 
 
 def test_the_end_of_the_match_stops_the_reads_and_keeps_the_final_score(browser):
     data = rows(2) + [{"server_sequence": 4, "event_type": "MATCH_ENDED", "payload": {}}]
-    page, errors = open_link(browser, data)
+    page, errors = open_link(browser, data, clock=True)
     assert "TERMINÉ" in state(page)
     n = len(page.evaluate("window.__calls"))
-    page.wait_for_timeout(2500)
+    page.clock.run_for(30000)  # half a minute of simulated time: longer than the 2.5 s waited before, at no cost
     assert len(page.evaluate("window.__calls")) == n
     assert page.evaluate("VolleySpectator.getModel().rallies.length") == 2
     assert errors == []

@@ -75,6 +75,9 @@ def test_the_add_slot_starts_a_mode_where_the_next_star_follows_and_ends_it(brow
     page.locator("[data-follow-add]").click()
     assert "étoile" in page.locator(".follow-caption").inner_text()
     assert page.locator(".follow-card.pulse").count() == 5
+    # The stars pulse without end: Playwright clicks only an element that does not move, which took about 8 seconds of
+    # retries. The animation is paused (the star stays visible, and the click still checks that it receives it).
+    page.add_style_tag(content=".follow-star { animation-play-state: paused !important; }")
     star(page, 7).click()
     assert "étoile d’un joueur" not in page.locator(".follow-caption").inner_text(), "the add mode ended"
     assert page.locator(".follow-card.pulse").count() == 0
