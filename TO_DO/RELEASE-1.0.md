@@ -45,8 +45,6 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 - [ ] **moi** : la clé publique (« publishable ») du serveur de production dans `js/sync-config.js`, pour que
       l'annuaire « Clubs » marche sur un appareil qui n'a jamais ouvert de lien (annuaire « CLUBS », SYS-SHARE-47).
 - [ ] **moi** : quota de stockage par compte ou par club, et message clair quand il est atteint.
-- [ ] **moi** : vérifier que le serveur accepte un point d'équipe sans joueur ni action (auteur `T`, boutons de SCORE
-      et JOUEUR) dans un match synchronisé ; sinon le corriger par une migration.
 - [ ] **moi** : surveillance de base (erreurs de la fonction de notification, taille de la base, échecs de synchro).
 - [ ] **toi** : fonction `notify-match-start` déployée en production avec ses clés (guide `GUIDE_SUPABASE.md` §5.6 ; les
       clés privées, tu les tapes toi-même).
