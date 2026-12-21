@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-TEAMS` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.3 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-21 |
 | Source of truth | `team-management.js` (`window.VolleyTeams`), `team-management.css`, `index.html` (`#teamsScreen`) |
@@ -31,7 +31,7 @@ workspace PRÉPARATION & SAISIE.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-TEAMS-01` | The overview shows, in this order: the title « GESTION DES ÉQUIPES » (« DES ÉQUIPES » in cyan) with « Créez, organisez et réutilisez vos effectifs. », the « NOUVELLE ÉQUIPE » card, « ÉQUIPES ENREGISTRÉES » with its counter, and « IMPORTER UNE ÉQUIPE » (CSV, first row Numero, Nom, Poste). | Product |
+| `UI-TEAMS-01` | The overview shows, in this order: the title « GESTION DES ÉQUIPES » (« DES ÉQUIPES » in cyan) with « Créez, organisez et réutilisez vos effectifs. », the « NOUVELLE ÉQUIPE » card, « ÉQUIPES ENREGISTRÉES » with its counter, and « IMPORTER UNE ÉQUIPE » (CSV, first row « Numéro, Nom, Poste », translated in English). | Product |
 | `UI-TEAMS-02` | A registered team opens for editing by click, Enter, Space or ✎; × deletes it after confirmation (« Supprimer l’équipe enregistrée « nom » ? »). | Product |
 | `UI-TEAMS-03` | The back button returns to PRÉPARATION & SAISIE (UI-HOME-07). | UI-HOME |
 
@@ -93,3 +93,4 @@ with the keyboard. Texts: `teams.*` keys.
 | 1.0 | 2026-11-28 | First version; replaces `docs/archive/superseded-specs/VolleyLive_Team_Management_Specification.md` (texts now quoted in French). |
 | 1.1 | 2026-12-13 | Target data model noted in section 6: player, membership (position, number), team, club (not built). |
 | 1.2 | 2026-12-21 | Audit lot D: the server model of section 6 is built (migration 008, UI-ADMIN); the local rosters of this screen stay separate. |
+| 1.3 | 2026-12-21 | Audit lot G: the CSV hint of the import card is translated (`-01`). |

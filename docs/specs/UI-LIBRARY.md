@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-LIBRARY` |
 | Status | Current |
-| Version | 1.26 |
+| Version | 1.27 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-21 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchHub`), `match-hub.css`, `index.html` (`#matchLibraryScreen`, `#matchInfoDialog`, `#matchHubDuplicate`) |
@@ -43,7 +43,7 @@ Reports. It is also the only place where a match JSON is imported. It never modi
 |---|---|---|
 | `UI-LIBRARY-06` | Exactly one match is selected; the selection and the filter survive a reload; when the selected match is hidden by the filter, the first visible row is selected. | Product |
 | `UI-LIBRARY-07` | Click selects; double-click or Enter opens the Coach View; Arrow up / down, Home and End move the selection; the action bar is disabled while nothing is selected. | Accessibility |
-| `UI-LIBRARY-08` | The details button opens « DÉTAILS DU MATCH » (teams, date, score, set scores, status, « Type de saisie » — « SCORE · Vue spectateur seulement » or « COMPLET · Vue coach, spectateur et rapports » —, « Enregistré » — « sur le serveur », « sur cet appareil et sur le serveur » or « sur cet appareil seulement » —, origin, access, file) without changing the selection. | Product |
+| `UI-LIBRARY-08` | The details button opens « DÉTAILS DU MATCH » (teams, date, score, set scores, status, « Type de saisie » — « SCORE · Vue spectateur seulement » or « COMPLET · Vue coach, spectateur et rapports » —, « Enregistré » — « sur le serveur », « sur cet appareil et sur le serveur » or « sur cet appareil seulement » —, origin, access, file, whose source is shown in the interface language) without changing the selection. | Product |
 
 ### 4.3 Opening a view
 
@@ -168,3 +168,4 @@ Texts: `library.*` keys.
 | 1.24 | 2026-12-18 | Row in two levels: the match, then centred below « EN DIRECT » or the date, the entry mode and « serveur »; red score instead of the live dot; outline ⓘ (`-04`, mock-up C); the legend becomes one note (`-02`); details give the entry mode and where the match is saved (`-08`); SCORE and JOUEUR open in the Spectator View only (`-31`). |
 | 1.25 | 2026-12-19 | Room of the device (audit D4, mock-up C chosen by the product owner): budget of the library (`-32`), banner from 80 % (`-33`), sheet to export then delete or choose the matches (`-34`). |
 | 1.26 | 2026-12-21 | Audit lot F: `-19` the demonstration match carries its revision (`demoRev`); a copy with the current revision is neither downloaded nor compared at each opening. |
+| 1.27 | 2026-12-21 | Audit lot G: the source of the file in the details is translated (`-08`). |

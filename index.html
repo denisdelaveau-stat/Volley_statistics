@@ -49,7 +49,7 @@
         <div class="tm-section-head"><h3 data-i18n="teams.registered">ÉQUIPES ENREGISTRÉES</h3><span class="tm-count" id="teamCount">0 TEAMS</span></div>
         <div class="tm-team-list" id="teamsBody"></div>
         <div class="tm-section-head"><h3 data-i18n="teams.importTitle">IMPORTER UNE ÉQUIPE</h3><span class="tm-count">CSV</span></div>
-        <button type="button" class="tm-import-card" id="teamImport"><span class="tm-import-icon" aria-hidden="true">⇧</span><span><strong data-i18n="teams.import">Importer une équipe</strong><small>Numero, Nom, Poste</small></span><span class="tm-chevron" aria-hidden="true">›</span></button>
+        <button type="button" class="tm-import-card" id="teamImport"><span class="tm-import-icon" aria-hidden="true">⇧</span><span><strong data-i18n="teams.import">Importer une équipe</strong><small data-i18n="teams.csvColumns">Numéro, Nom, Poste</small></span><span class="tm-chevron" aria-hidden="true">›</span></button>
         <input type="file" id="teamCsvFile" accept=".csv,text/csv" hidden>
         <p class="tm-file-note" data-i18n="teams.csvNote">La première ligne doit contenir Numero, Nom et Poste. Les joueurs importés sont vérifiés avant l’enregistrement de l’équipe.</p>
       </section>
@@ -69,7 +69,7 @@
   <div class="screen-body" id="settingsBody"></div><div class="su-msg" id="settingsMsg"></div>
   <div class="screen-actions"><button type="button" class="btn-back" id="settingsBack" data-i18n="settings.back">← ACCUEIL</button><button type="button" class="btn-save" id="settingsSave" data-i18n="settings.save">ENREGISTRER</button></div>
 </div>
-<div id="homeScreen" role="dialog" aria-labelledby="homeTitle">
+<div id="homeScreen" aria-labelledby="homeTitle">
   <div class="home-spacer" aria-hidden="true"></div>
   <button type="button" class="home-account-pill" id="homeAccountPill" hidden><span class="acc-dot" aria-hidden="true"></span><span data-pill-label data-i18n="home.account.label">CONNECTÉ</span></button>
   <div class="home-brand"><h1 id="homeTitle">Volley <span>Horizon</span></h1></div>
@@ -82,7 +82,7 @@
   </main>
   <div id="homeInstall" hidden><span data-i18n="home.installTap">Pour l’utiliser hors ligne sur iPhone, touchez</span> <b data-i18n="home.installShare">Partager</b><span data-i18n="home.installThen">, puis</span> <b data-i18n="home.installAdd">Sur l’écran d’accueil</b>.</div>
   <a class="home-privacy" id="homePrivacy" href="privacy.html" data-i18n="home.privacy">Confidentialité</a>
-  <div class="home-version" id="appVersion">shared_code · build 521</div>
+  <div class="home-version" id="appVersion">a11y_i18n · build 523</div>
 </div>
 
 <div id="setupCaptureScreen" class="app-overlay navigation-screen" hidden aria-labelledby="setupCaptureTitle">

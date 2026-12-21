@@ -295,13 +295,13 @@
   display: block;
   margin-top: 2px;
   color: var(--tm-muted);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
 }
 .tm-file-note {
   margin: 6px 4px 0;
   color: var(--tv-muted, #83aac7);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.4;
 }
 .tm-editor[hidden],
@@ -373,7 +373,7 @@
 .tm-help {
   margin: 6px 0 0;
   color: var(--tv-muted, #86a9c3);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.35;
 }
 .tm-player-form {
@@ -424,7 +424,7 @@
   border-radius: 999px;
   background: var(--tv-surface, #062743);
   color: var(--tv-text, #bfd8ec);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 900;
   white-space: nowrap;
 }
@@ -481,7 +481,7 @@
   display: block;
   margin-top: 2px;
   color: var(--tv-muted, #9cbcd3);
-  font-size: 10px;
+  font-size: 11px;
 }
 .tm-role-pill {
   min-width: 48px;
@@ -490,7 +490,7 @@
   background: var(--role-color, #68839c);
   color: var(--role-text, #fff);
   text-align: center;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 950;
 }
 .tm-remove-player {

@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-I18N` |
 | Status | Current |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-14 |
+| Last review | 2026-12-21 |
 | Source of truth | `js/shared-i18n.js` (`window.VolleyI18n`), `js/i18n/fr.js`, `js/i18n/en.js` (`window.VolleyI18nMessages`), `settings.js` (language choice) |
 | Related specs | UI-HOME (Settings), SYS-ARCH (load order), SYS-QA (test language), every UI-* spec (texts) |
 
@@ -48,6 +48,7 @@ rules every screen follows so that no text is left untranslated.
 | Stored language unknown or unreadable | French (`SYS-I18N-01`). |
 | Key missing | Fallback of `SYS-I18N-05`; the unit test fails before release. |
 | `statistics/adapter.js` in Node (no dictionaries) | Returns the key instead of the text. |
+| Admin console (`admin.html`, UI-ADMIN) | French only: its translation is after release 1.0 (`docs/BACKLOG.md` §4, decision of 2026-12-21). |
 
 ## 6. Data
 
@@ -89,3 +90,4 @@ language of their assertions (`UI_LANGUAGE`, SYS-QA).
 |---|---|---|
 | 1.0 | 2026-11-27 | First version; replaces the i18n row of `docs/ARCHITECTURE.md`. |
 | 1.1 | 2026-12-14 | The Spectator tab « FOLLOW » joins the English labels kept in both languages (`-08`). |
+| 1.2 | 2026-12-21 | Audit lot G: the controller panel, the source labels of the match library, the CSV hint of team management and the back link of `privacy.html` go through the dictionaries; the admin console stays French until after 1.0 (section 5). |

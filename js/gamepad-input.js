@@ -207,15 +207,18 @@
       return candidate && candidate.type === input.type && candidate.index === input.index;
     });
   }
+  function t(key, params) {
+    return window.VolleyI18n.t(key, params);
+  }
   function friendlyName(input) {
-    if (!input) return 'Unassigned';
+    if (!input) return t('gamepad.unassigned');
     if (input.type === 'button') {
       if (!activeGamepad || activeGamepad.mapping === 'standard')
-        return MAPPING_NAMES[input.index] || 'Button ' + input.index;
-      return 'Button ' + input.index;
+        return MAPPING_NAMES[input.index] || t('gamepad.button', { n: input.index });
+      return t('gamepad.button', { n: input.index });
     }
-    if (input.type === 'axis') return 'Axis ' + input.index + (input.direction < 0 ? ' −' : ' +');
-    return 'Unassigned';
+    if (input.type === 'axis') return t('gamepad.axis', { n: input.index, dir: input.direction < 0 ? '−' : '+' });
+    return t('gamepad.unassigned');
   }
 
   function haptic(preset) {
@@ -257,7 +260,9 @@
     var state = runtime() ? runtime().getState() : {};
     var opponentSelected = state.author === 'A';
     return (
-      '<div class="gamepad-touch-wheel gamepad-player-circle"><svg viewBox="0 0 360 360" role="group" aria-label="Sélection du joueur">' +
+      '<div class="gamepad-touch-wheel gamepad-player-circle"><svg viewBox="0 0 360 360" role="group" aria-label="' +
+      escapeMarkup(t('gamepad.playerWheel')) +
+      '">' +
       '<circle class="gamepad-wheel-disc" cx="180" cy="180" r="178"></circle>' +
       players
         .map(function (number, index) {
@@ -294,7 +299,9 @@
         .join('') +
       '<g class="gamepad-touch-center gamepad-player-center' +
       (opponentSelected ? ' selected' : '') +
-      '" data-gamepad-player="A" role="button" tabindex="0" aria-label="Adversaire" aria-pressed="' +
+      '" data-gamepad-player="A" role="button" tabindex="0" aria-label="' +
+      escapeMarkup(t('runtime.opponent')) +
+      '" aria-pressed="' +
       opponentSelected +
       '">' +
       '<circle cx="180" cy="180" r="52"></circle><text x="180" y="180">A</text></g></svg></div>'
@@ -305,7 +312,9 @@
     var selectedId = state.action;
     var freeballSelected = selectedId === 'freeball';
     return (
-      '<div class="gamepad-touch-wheel gamepad-action-circle"><svg viewBox="0 0 360 360" role="group" aria-label="Sélection de l action">' +
+      '<div class="gamepad-touch-wheel gamepad-action-circle"><svg viewBox="0 0 360 360" role="group" aria-label="' +
+      escapeMarkup(t('gamepad.actionWheel')) +
+      '">' +
       '<circle class="gamepad-wheel-disc" cx="180" cy="180" r="178"></circle>' +
       INLINE_ACTIONS.map(function (actionId, index) {
         var action = ACTIONS.filter(function (item) {
@@ -342,7 +351,9 @@
       }).join('') +
       '<g class="gamepad-touch-center gamepad-action-center' +
       (freeballSelected ? ' selected' : '') +
-      '" data-gamepad-action="freeball" role="button" tabindex="0" aria-label="Relance" aria-pressed="' +
+      '" data-gamepad-action="freeball" role="button" tabindex="0" aria-label="' +
+      escapeMarkup(t('stats.freeball')) +
+      '" aria-pressed="' +
       freeballSelected +
       '">' +
       '<circle cx="180" cy="180" r="52"></circle><text x="180" y="180">R</text></g></svg></div>'
@@ -369,13 +380,21 @@
               );
             })
             .join('')
-        : '<button type="button" class="gamepad-inline-status positive" data-gamepad-status="positive" aria-label="Positif">✓</button>' +
-          '<button type="button" class="gamepad-inline-status neutral" data-gamepad-status="neutral" aria-label="Neutre">O</button>' +
-          '<button type="button" class="gamepad-inline-status negative" data-gamepad-status="error" aria-label="Négatif">✕</button>';
+        : '<button type="button" class="gamepad-inline-status positive" data-gamepad-status="positive" aria-label="' +
+          escapeMarkup(t('gamepad.positive')) +
+          '">✓</button>' +
+          '<button type="button" class="gamepad-inline-status neutral" data-gamepad-status="neutral" aria-label="' +
+          escapeMarkup(t('gamepad.neutral')) +
+          '">O</button>' +
+          '<button type="button" class="gamepad-inline-status negative" data-gamepad-status="error" aria-label="' +
+          escapeMarkup(t('gamepad.negative')) +
+          '">✕</button>';
     return (
       '<div class="gamepad-inline-status' +
       (graded && graded.length === 4 ? ' four' : '') +
-      '" aria-label="Statut de l action">' +
+      '" aria-label="' +
+      escapeMarkup(t('gamepad.statusGroup')) +
+      '">' +
       html +
       '</div>'
     );
@@ -533,44 +552,71 @@
     var overlay = ensureSettings();
     overlay.hidden = false;
     var bindingRows = [
-      { group: 'control', target: 'VALIDATE', label: 'VALIDATE' },
-      { group: 'control', target: 'BACK', label: 'BACK / CANCEL' },
-      { group: 'control', target: 'UNDO', label: 'UNDO' },
+      { group: 'control', target: 'VALIDATE', label: t('gamepad.validate') },
+      { group: 'control', target: 'BACK', label: t('gamepad.back') },
+      { group: 'control', target: 'UNDO', label: t('gamepad.undo') },
     ];
     overlay.innerHTML =
-      '<div class="gamepad-settings-card" role="dialog" aria-modal="true"><header><b>Controller: ' +
-      escapeMarkup(activeGamepad ? activeGamepad.id : 'Not connected') +
-      '</b><button type="button" data-gamepad-close>✕</button></header><p>Status: ' +
-      (activeGamepad ? '● Connected' : '○ Not connected') +
-      ' · Mapping: ' +
-      escapeMarkup(activeGamepad ? activeGamepad.mapping : config.mapping) +
-      '</p><p>FOCUS only · D-pad / sticks: move · L1 R1 L2 R2: validate · □: back · same at the status step</p><div class="gamepad-settings-grid">' +
+      '<div class="gamepad-settings-card" role="dialog" aria-modal="true" aria-label="' +
+      escapeMarkup(t('gamepad.title')) +
+      '"><header><b>' +
+      escapeMarkup(t('gamepad.controller', { name: activeGamepad ? activeGamepad.id : t('gamepad.notConnected') })) +
+      '</b><button type="button" data-gamepad-close aria-label="' +
+      escapeMarkup(t('common.close')) +
+      '">✕</button></header><p>' +
+      escapeMarkup(
+        t('gamepad.status', {
+          state: t(activeGamepad ? 'gamepad.connected' : 'gamepad.disconnected'),
+          mapping: activeGamepad ? activeGamepad.mapping : config.mapping,
+        })
+      ) +
+      '</p><p>' +
+      escapeMarkup(t('gamepad.help')) +
+      '</p><div class="gamepad-settings-grid">' +
       bindingRows
         .map(function (row) {
           var input = binding(row.group, row.target);
           return (
             '<div class="gamepad-binding-row"><b>' +
-            row.label +
+            escapeMarkup(row.label) +
             '</b><span>' +
-            friendlyName(input) +
+            escapeMarkup(friendlyName(input)) +
             '</span><button type="button" data-gamepad-change="' +
             row.group +
             ':' +
             row.target +
-            '">CHANGE</button><button type="button" data-gamepad-clear="' +
+            '">' +
+            escapeMarkup(t('gamepad.change')) +
+            '</button><button type="button" data-gamepad-clear="' +
             row.group +
             ':' +
             row.target +
-            '" class="clear">CLEAR</button></div>'
+            '" class="clear">' +
+            escapeMarkup(t('gamepad.clear')) +
+            '</button></div>'
           );
         })
         .join('') +
-      '</div><div class="gamepad-settings-options"><label>Haptics <input type="checkbox" data-gamepad-haptics' +
+      '</div><div class="gamepad-settings-options"><label>' +
+      escapeMarkup(t('gamepad.haptics')) +
+      ' <input type="checkbox" data-gamepad-haptics' +
       (config.haptics ? ' checked' : '') +
-      '></label></div><button type="button" data-gamepad-reset class="gamepad-reset">Reset to defaults</button></div>';
+      '></label></div><button type="button" data-gamepad-reset class="gamepad-reset">' +
+      escapeMarkup(t('gamepad.reset')) +
+      '</button></div>';
+    if (setupHold) setupHold.refocus();
+    else
+      setupHold = window.VolleyDom.holdFocus(function () {
+        var el = document.getElementById('gamepadSettings');
+        return el && !el.hidden ? el : null;
+      }, closeSetup);
   }
+  // The setup dialog keeps the keyboard while it is open; Escape closes it and gives the focus back.
+  var setupHold = null;
   function closeSetup() {
     ensureSettings().hidden = true;
+    if (setupHold) setupHold.release();
+    setupHold = null;
   }
   function learnBinding(group, target) {
     var overlay = ensureSettings();
@@ -578,7 +624,11 @@
       .querySelector('.gamepad-settings-card')
       .insertAdjacentHTML(
         'beforeend',
-        '<div class="gamepad-learn" role="status">Press a button on your controller…<button type="button" data-gamepad-learn-cancel>Cancel</button></div>'
+        '<div class="gamepad-learn" role="status">' +
+          escapeMarkup(t('gamepad.learn')) +
+          '<button type="button" data-gamepad-learn-cancel>' +
+          escapeMarkup(t('common.cancel')) +
+          '</button></div>'
       );
     var timeout = setTimeout(function () {
       var learn = overlay.querySelector('.gamepad-learn');

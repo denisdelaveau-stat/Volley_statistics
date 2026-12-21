@@ -640,6 +640,31 @@
       '<p class="follow-foot">' +
       esc(t('spectator.follow.footer')) +
       '</p>';
+    holdSheetFocus(root);
+  }
+  // The alert sheet keeps the keyboard while it is open; Escape cancels it; closed, the focus goes back to the switch.
+  var sheetHold = null;
+  function holdSheetFocus(root) {
+    if (sheetOpen && !sheetHold)
+      sheetHold = window.VolleyDom.holdFocus(
+        function () {
+          return root.querySelector('.follow-sheet');
+        },
+        function () {
+          sheetOpen = false;
+          render();
+        },
+        {
+          back: function () {
+            return root.querySelector('[data-follow-alerts]');
+          },
+        }
+      );
+    else if (sheetOpen) sheetHold.refocus();
+    else if (sheetHold) {
+      sheetHold.release();
+      sheetHold = null;
+    }
   }
   function isFixture() {
     return !!(st.raw && st.raw.match && st.raw.match.status === 'TEST_FIXTURE');

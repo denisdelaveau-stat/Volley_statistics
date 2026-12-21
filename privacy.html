@@ -33,7 +33,7 @@
 <body>
 <main>
   <header>
-    <a class="back" href="index.html">‹</a>
+    <a class="back" href="index.html" aria-label="Retour à l’application">‹</a>
     <h1><span lang="fr">CONFIDENTIALITÉ</span><span lang="en">PRIVACY</span></h1>
     <div class="langs"><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
   </header>
@@ -85,6 +85,7 @@
     function set(lang) {
       document.body.classList.toggle('en', lang === 'en');
       document.documentElement.lang = lang;
+      document.querySelector('a.back').setAttribute('aria-label', lang === 'en' ? 'Back to the app' : 'Retour à l’application');
       document.title = 'Volley Horizon · ' + (lang === 'en' ? 'Privacy' : 'Confidentialité');
       document.querySelectorAll('[data-lang]').forEach(function (b) {
         b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));

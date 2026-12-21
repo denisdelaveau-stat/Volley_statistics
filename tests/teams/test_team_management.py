@@ -28,7 +28,7 @@ def test_team_management_shell_matches_requested_information_architecture(browse
     assert page.locator("#teamNew").inner_text().startswith("＋\nNEW TEAM")
     assert page.locator("#teamOverview").inner_text().find("REGISTERED TEAMS") > 0
     assert page.locator("#teamImport").is_visible()
-    assert "Numero, Nom, Poste" in page.locator("#teamImport").inner_text()
+    assert "Number, Name, Position" in page.locator("#teamImport").inner_text()
     assert page.locator("#teamCsvFile").get_attribute("accept") == ".csv,text/csv"
     assert page.locator("#teamsBack").get_attribute("aria-label") == "Back to Setup and Capture"
     page.click("#teamsBack")

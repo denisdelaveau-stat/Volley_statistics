@@ -259,9 +259,12 @@
     focusHeading();
   });
   // « Rallye Matrix » pop-up: closing gives the focus back to the cell that opened it.
-  var matrixOpener = null;
+  var matrixOpener = null,
+    matrixHold = null;
   function closeMatrixPopup() {
     var open = content.querySelectorAll('.mx-pop, .mx-pop-backdrop');
+    if (matrixHold) matrixHold.release();
+    matrixHold = null;
     if (!open.length) return false;
     open.forEach(function (x) {
       x.remove();
@@ -305,6 +308,14 @@
       matrixOpener = b;
       var closeButton = content.querySelector('.mx-pop-close');
       if (closeButton) closeButton.focus();
+      // Tab stays inside the pop-up (Escape and the way back to the cell are handled by closeMatrixPopup).
+      matrixHold = window.VolleyDom.holdFocus(
+        function () {
+          return content.querySelector('.mx-pop');
+        },
+        null,
+        { back: function () {} }
+      );
       return;
     }
     // « Rallye Matrix »: a state of the legend toggles its highlight (REQ5).

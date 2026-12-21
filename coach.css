@@ -985,7 +985,7 @@
     grid-template-columns: 38px 1fr 38px;
   }
   .coach-footer {
-    font-size: 10px;
+    font-size: 11px;
   }
 }
 @media (max-width: 340px) {
@@ -1281,7 +1281,7 @@
   border-radius: 3px;
   background: var(--cv-bg, #06162d);
   color: var(--cv-text, #c8e6f4);
-  font-size: 10px;
+  font-size: 11px;
 }
 .live-court-grid {
   position: absolute;
@@ -1452,7 +1452,7 @@
   position: absolute;
   top: -17px;
   color: var(--live-cyan);
-  font-size: 10px;
+  font-size: 11px;
   font-style: normal;
 }
 .live-rally.now::after {
@@ -1460,7 +1460,7 @@
   position: absolute;
   top: -5px;
   color: var(--live-cyan);
-  font-size: 8px;
+  font-size: 11px;
 }
 .live-empty-rallies {
   position: relative;
@@ -1815,7 +1815,7 @@
   min-width: 0;
   padding: 0 3px;
   text-align: center;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--cv-muted, #9fc4d9);
 }
 .focus-stat-grid span + span {
@@ -1845,7 +1845,7 @@
 .focus-curve-title {
   margin: 3px 8px;
   color: var(--cv-text, #a9cade);
-  font-size: 10px;
+  font-size: 11px;
 }
 .focus-last-title {
   text-align: center;
@@ -1884,7 +1884,7 @@ html[data-tone='light'] .focus-last-five .neutral {
 }
 .focus-last-five .na {
   color: var(--cv-muted, #66798a);
-  font-size: 8px;
+  font-size: 11px;
   box-shadow: none;
 }
 .focus-curve {
@@ -1902,7 +1902,7 @@ html[data-tone='light'] .focus-last-five .neutral {
 }
 .focus-curve text {
   fill: var(--cv-text, #a6c9dc);
-  font-size: 9px;
+  font-size: 11px;
 }
 .focus-curve path {
   fill: none;
@@ -2200,7 +2200,7 @@ html[data-tone='light'] .focus-legend .neutral {
     min-height: 16px;
     margin-top: 3px;
     padding: 1px 8px;
-    font-size: 10px;
+    font-size: 11px;
   }
   .live-trend {
     top: 5px;
@@ -2213,7 +2213,7 @@ html[data-tone='light'] .focus-legend .neutral {
     margin-top: 4px;
   }
   .live-mini span {
-    font-size: 9px;
+    font-size: 11px;
   }
   .live-mini b {
     font-size: 15px;
@@ -2483,7 +2483,7 @@ html[data-tone='light'] .focus-legend .neutral {
 }
 .rm-cell small {
   color: var(--cv-muted, #9cc2dd);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
 }
 .rm-cell.strong {
@@ -2653,7 +2653,7 @@ html[data-tone='light'] .focus-legend .neutral {
 }
 .rotations-head .coach-period button {
   padding: 7px 6px;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: -0.01em;
 }
 .rotation-matrix th button {
@@ -2870,7 +2870,7 @@ html[data-tone='light'] .focus-legend .neutral {
 }
 @media (max-width: 340px) {
   .coach-nav button {
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: -0.02em;
   }
 }
