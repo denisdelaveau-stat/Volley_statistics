@@ -2,7 +2,7 @@
 import re
 import subprocess
 
-from conftest import ROOT
+from sys_support import ROOT
 
 
 def test_server_14_no_secret_in_the_repository():

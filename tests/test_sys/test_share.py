@@ -2,28 +2,9 @@
 the end of the match, a revoked or forged link. Fresh fictional accounts at every run."""
 import pytest
 
-from conftest import VIEWPORTS, needs_server, open_spectator, share_state
+from sys_support import VIEWPORTS, create_match_link, needs_server, open_spectator, server_row, share_state
 
 pytestmark = needs_server
-
-
-def server_row(dev, opponent):
-    dev.open_library()
-    dev.refresh_server()
-    row = dev.row(opponent)
-    assert row.count() == 1
-    row.click()
-    return row
-
-
-def create_match_link(dev):
-    dev.page.click("#libraryShare")
-    sheet = dev.page.locator("#matchShareDialog")
-    sheet.wait_for(state="visible")
-    sheet.locator("[data-share-create]").click()
-    dev.page.wait_for_selector("[data-share-link]", timeout=15000)
-    url = dev.page.locator("[data-share-link]").inner_text().strip()
-    return sheet, url
 
 
 @pytest.fixture
@@ -132,7 +113,7 @@ def test_6_read_only_revoked_and_forged_links(match_link, visitor):
 
 def test_6_5_the_spectator_page_without_a_link_shows_the_archive(visitor):
     page = visitor.new_page()
-    from conftest import SPECTATOR_URI
+    from sys_support import SPECTATOR_URI
 
     page.goto(SPECTATOR_URI)
     page.wait_for_timeout(1500)

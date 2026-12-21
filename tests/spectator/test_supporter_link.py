@@ -1,12 +1,9 @@
 """Spectator View opened by a supporter from the library (slice D1): read through the account, never through a token."""
 import json
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "home"))
-from test_account import STUB  # noqa: E402
-from spectator_support import SPECTATOR_URI  # noqa: E402
-from test_share_link import MATCH, point  # noqa: E402
+from account_support import STUB
+from spectator_support import LIVE_MATCH as MATCH
+from spectator_support import SPECTATOR_URI
+from spectator_support import live_point as point
 
 TEST_ROLE = None
 MATCH_ID = "5b1f0a52-3c1d-4e0b-9a37-2f6d8c1e7a90"

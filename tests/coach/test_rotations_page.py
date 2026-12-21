@@ -3,7 +3,7 @@ one line, the court and five indicator cards sharing the screen, the comparison 
 the overview table of the indicators of every rotation."""
 import re
 
-from test_coach_consistency import open_coach
+from coach_support import open_coach
 
 
 def _open(browser, viewport=None):

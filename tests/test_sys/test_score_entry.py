@@ -1,7 +1,7 @@
 """TEST_SYS: a match entered in SCORE on the real server (docs/specs/UI-WIZARD.md, UI-WIZARD-11, UI-CAPTURE-26,
 UI-LIBRARY-31). The phone records two points with the team buttons (authors T and A, no action); the server keeps
 them and the entry mode; the PC opens it in the Spectator View, then lists it with « SCORE » and « serveur » and the Spectator View only."""
-from conftest import APP_URI, needs_server
+from sys_support import APP_URI, needs_server
 
 pytestmark = needs_server
 

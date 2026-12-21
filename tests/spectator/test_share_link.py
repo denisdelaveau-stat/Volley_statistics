@@ -1,13 +1,16 @@
 """Spectator View opened by a share link, without an account (slice A3b): live read, states, invalid link."""
 import json
 
+from spectator_support import LIVE_MATCH as MATCH
+from spectator_support import SHARE_LINK as LINK
+from spectator_support import SHARE_TOKEN as TOKEN
 from spectator_support import SPECTATOR_URI
+from spectator_support import live_point as point
+from spectator_support import live_rows as rows
 
 # The link must be opened once, as a viewer does: no role is written and no reload is done by the test fixture.
 TEST_ROLE = None
 
-TOKEN = "a1" * 24
-LINK = SPECTATOR_URI + "#share=" + TOKEN + "&p=ihnbrgiidyrejisvcysj&k=sb_publishable_test"
 
 # A fake server: shared_match() answers from window.__rows; window.__mode: ok | down | gone.
 SERVER = """
@@ -25,25 +28,6 @@ window.__rows = []; window.__mode = 'ok'; window.__calls = [];
   Object.defineProperty(window, 'supabase', { get: function () { return stub; }, set: function () {}, configurable: true });
 })();
 """
-
-MATCH = {
-    "id": "m1", "name": "Live", "status": "in_progress", "detailLevel": "advanced", "currentSet": 1,
-    "team": {"name": "HOME", "roster": [{"number": 12, "name": "Sam", "position": "oh", "focus": True}]},
-    "opponent": {"name": "AWAY"}, "firstRally": {"antibesState": "reception"},
-}
-
-
-def point(n, a, b):
-    return {"server_sequence": n, "event_type": "ACTION_RECORDED", "payload": {
-        "eventId": "e%d" % n, "id": n, "set": 1, "player": 12, "action": "attack", "result": "point",
-        "winningTeam": "team1", "scoreA": a, "scoreB": b}}
-
-
-def rows(count):
-    out = [{"server_sequence": 1, "event_type": "MATCH_CREATED", "payload": {"match": MATCH}}]
-    for i in range(count):
-        out.append(point(i + 2, i + 1, 0))
-    return out
 
 
 def open_link(browser, initial=None, link=LINK, mode="ok", storage=None, clock=False):

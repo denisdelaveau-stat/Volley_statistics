@@ -4,28 +4,8 @@ the view concerned, and the empty variant."""
 import json
 
 from helpers import APP_URI, ROOT
-from capture_v1 import capture_v1
-
-V1 = capture_v1()
-
-
-def open_coach(browser, events, timeouts=None):
-    page = browser.new_page(viewport={"width": 1180, "height": 820})
-    errors = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(APP_URI)
-    page.evaluate(
-        "([m, ev, to]) => { localStorage.clear(); sessionStorage.clear();"
-        " if (m) { localStorage.setItem('volleyCapture.match.v1', JSON.stringify(m));"
-        " localStorage.setItem('volleyCapture.events.v1', JSON.stringify(ev)); }"
-        " if (to) localStorage.setItem('volleyCapture.timeouts.v1', JSON.stringify({ matchId: m.id, timeouts: to })); }",
-        [V1["match"] if events is not None else None, events, timeouts],
-    )
-    page.reload()
-    page.wait_for_timeout(200)
-    page.evaluate("window.VolleyCoach.open()")
-    page.wait_for_timeout(150)
-    return page, errors
+from coach_support import V1
+from coach_support import open_coach_events as open_coach
 
 
 def test_alerts_page_home_card_since_windows_and_history(browser):

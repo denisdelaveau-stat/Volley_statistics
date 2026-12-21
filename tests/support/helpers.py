@@ -113,3 +113,15 @@ def open_reference(browser, viewport=None):
     page.evaluate("window.VolleyCoach.open()")
     page.wait_for_timeout(150)
     return page, errors
+
+
+def page_errors(page) -> list:
+    """The uncaught errors of `page`, collected from now on (a test asserts the list is empty at its end)."""
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    return errors
+
+
+def calls(page, name) -> list:
+    """The calls to the fake server function `name` recorded by the page's stub in window.__calls."""
+    return page.evaluate("n => (window.__calls || []).filter(c => c.name === n)", name)

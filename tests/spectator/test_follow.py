@@ -4,8 +4,7 @@ from __future__ import annotations
 
 import json
 
-from spectator_support import archive_v2, open_spectator
-from test_ranking import ranking_fixture
+from spectator_support import archive_v2, open_spectator, ranking_fixture
 
 KEY = "volleySpectator.follow.v1"
 

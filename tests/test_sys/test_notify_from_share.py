@@ -5,8 +5,8 @@ Not automated: the e-mail of the link itself (it needs a real mailbox, and the a
 what follows the click is covered by tests/spectator/test_notify.py."""
 import pytest
 
-from conftest import PASSWORD, SPECTATOR_URI, VIEWPORTS, account_email, needs_server
-from test_share import create_match_link, server_row
+from sys_support import PASSWORD, SPECTATOR_URI, VIEWPORTS, account_email, needs_server
+from sys_support import create_match_link, server_row
 
 pytestmark = needs_server
 

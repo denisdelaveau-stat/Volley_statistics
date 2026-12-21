@@ -9,31 +9,13 @@ from pathlib import Path
 
 from helpers import APP_URI
 from capture_v1 import capture_v1
+from coach_support import open_replay as _open
 
 UI_LANGUAGE = "en"
 
 ROOT = Path(__file__).resolve().parents[2]
 V2_FIXTURE = json.loads((ROOT / "statistics/data/match_record_reference.json").read_text(encoding="utf-8"))
 V1_REFERENCE = capture_v1()
-
-
-def _open(browser, raw, viewport=None):
-    page = browser.new_page(viewport=viewport or {"width": 1180, "height": 820})
-    errors = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(APP_URI)
-    page.evaluate(
-        """raw => {
-          localStorage.clear(); sessionStorage.clear();
-          sessionStorage.setItem('volleyAnalysis.replay.v1', JSON.stringify(raw));
-          sessionStorage.setItem('volleyAnalysis.replay.source.v1', 'acceptance.json');
-        }""",
-        raw,
-    )
-    page.reload()
-    page.evaluate("window.VolleyCoach.open()")
-    page.locator('[data-coach-tab="live-court"]').click()
-    return page, errors
 
 
 def _fixture():

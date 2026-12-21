@@ -3,7 +3,7 @@ the same charts, from the roster; compact cards, section shortcuts, one card per
 zones, setting, reception, service, moments of the score and sets; no verdict."""
 import pytest
 from helpers import open_reference
-from test_coach_consistency import V1, open_coach
+from coach_support import V1, open_coach
 
 
 def _launch(browser, viewport=None, period=None):

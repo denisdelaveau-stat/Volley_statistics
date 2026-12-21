@@ -1,11 +1,6 @@
 """Synchronized capture (slice A2): the local journal feeds the outbox; a fake server stands in for Supabase."""
 import json
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "home"))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_capture_mode import open_wizard, finish_wizard  # noqa: E402
+from setup_support import finish_wizard, open_wizard
 
 SERVER = """
 window.__shareCalls = []; window.__calls = []; window.__stored = []; window.__offline = false; window.__created = [];

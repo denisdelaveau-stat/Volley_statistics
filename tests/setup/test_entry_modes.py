@@ -1,13 +1,9 @@
 """Entry modes SCORE · JOUEUR · COMPLET (docs/specs/UI-WIZARD.md, mock-up B, JOUEUR with the existing input modes).
 A stub replaces supabase-js; the library has one team of eight players."""
 import json
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "home"))
-from test_account import STUB  # noqa: E402
-from helpers import APP_URI  # noqa: E402
-from test_capture_mode import LIBRARY  # noqa: E402
+from account_support import STUB
+from helpers import APP_URI
+from setup_support import LIBRARY
 
 
 def open_entry(browser):

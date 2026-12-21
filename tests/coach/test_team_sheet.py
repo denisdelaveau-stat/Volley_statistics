@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from test_player_sheet import _open
+from coach_support import open_replay as _open
 
 UI_LANGUAGE = "en"
 
