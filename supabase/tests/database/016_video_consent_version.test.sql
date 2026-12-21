@@ -4,6 +4,12 @@ select plan(8);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
+-- Created before any act_as: an account may not create in the schema tests.
+-- Reads the column whatever the role (owned by the test runner).
+create function tests.consent_version() returns integer language sql stable security definer as $$
+  select video_consent_version from public.matches where id = '16161616-0000-0000-0000-00000000000a'
+$$;
+grant execute on function tests.consent_version() to anon, authenticated;
 create function tests.act_as(p_user uuid) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated', 'is_anonymous', false)::text, true);
@@ -53,11 +59,6 @@ select public.follow_team((select v::uuid from t_ids where k = 'team'), true);
 do $$ begin perform tests.act_as('e016e016-0000-0000-0000-000000000003'); end $$;
 select public.accept_subscription((select v from t_ids where k = 'sub'));
 
--- Reads the column whatever the role (owned by the test runner).
-create function tests.consent_version() returns integer language sql stable security definer as $$
-  select video_consent_version from public.matches where id = '16161616-0000-0000-0000-00000000000a'
-$$;
-grant execute on function tests.consent_version() to anon, authenticated;
 
 -- The staff ticks the text of version 2.
 do $$ begin perform tests.act_as('e016e016-0000-0000-0000-000000000001'); end $$;
