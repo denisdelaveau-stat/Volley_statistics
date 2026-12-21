@@ -18,13 +18,11 @@ Chaque lot = une branche, GO TEST, GO BUILD, une PR.
 6. Vérificateur de specs : refuser « Not built » dans une spec Current, contrôler en-tête et historique, et les identifiants cités.
 7. Supprimer `COPY_INSTRUCTIONS.md` et `SOURCE_MANIFEST_v1.28.0.txt` ; compléter le README.
 
-### Lot E — Tests plus rapides et plus solides (P2, environ 1 journée)
-1. Remplacer les attentes fixes par des attentes d'état ou l'horloge simulée, en commençant par `test_club_link.py`, `test_share_link.py`, `test_supporters.py`, `test_launch_layout.py`, `test_voice_capture.py`.
-2. Fixtures communes : erreurs de page, ouverture de l'app, `calls()` ; plus d'imports entre fichiers de test ; conftest de `test_sys` importé proprement.
-3. `pytest.ini` : timeout par test, `--strict-markers`.
-4. Les références visuelles qui manquent font échouer le test au lieu de se recréer.
-5. `tools/targeted_tests.py` : corriger les correspondances `sync-capture`, `match-hub`, `settings`.
-6. CI : un job nocturne pour les tests TEST_SYS serveur (secrets déjà en place pour le job base).
+### Lot E — Tests plus rapides et plus solides (reste après la build 518)
+Fait en build 518 (suite complète 17 min 28 s → environ 6 min, `docs/specs/SYS-QA.md` v1.12, SYS-QA-16 à -19).
+Reste :
+1. Fixtures communes : erreurs de page, ouverture de l'app, `calls()` ; plus d'imports entre fichiers de test (une trentaine, par exemple `STUB` de `tests/home/test_account.py`) ; conftest de `test_sys` importé proprement.
+2. `tests/test_sys/test_supporters.py` : attentes fixes à remplacer par des attentes d'état. Il faut le serveur de test pour le vérifier : `run.ps1` ou le job nocturne.
 
 ### Lot F — Code partagé (P2, environ 1 journée)
 1. Centraliser dans `shared-*` : échappement HTML, lecture du stockage, clés de stockage, `pct`, score de set, set décisif, lecture du hash, format de l'heure.

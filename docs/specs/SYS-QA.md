@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `SYS-QA` |
 | Status | Current |
-| Version | 1.11 |
-| Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-13 |
-| Source of truth | `.github/workflows/tests.yml`, `tests/run_gate.sh`, `tests/conftest.py`, `tests/support/`, `tests/unit/`, `package.json`, `eslint.config.js`, `.prettierrc.json`, `tools/ci_annotate_failures.py`, `tools/generate_manifest.py`, `tests/test_sys/` |
+| Version | 1.12 |
+| Applies to | Volley Horizon v1.29.0 |
+| Last review | 2026-12-21 |
+| Source of truth | `.github/workflows/tests.yml`, `.github/workflows/test-sys-db.yml`, `.github/workflows/test-sys-nightly.yml`, `tests/run_gate.sh`, `pytest.ini`, `.githooks/pre-push`, `tools/targeted_tests.py`, `tools/check_css.mjs`, `tests/conftest.py`, `tests/support/`, `tests/unit/`, `package.json`, `eslint.config.js`, `.prettierrc.json`, `tools/ci_annotate_failures.py`, `tools/generate_manifest.py`, `tests/test_sys/` |
 | Related specs | SYS-ARCH, SYS-I18N (test language), SYS-SHARE, SYS-SERVER (TEST_SYS), every spec (section 9) |
 
 ## 1. Purpose
@@ -23,6 +23,8 @@ continuous integration runs, and what "done" means for a change.
 ## 3. Definitions
 
 - Gate: `tests/run_gate.sh`, the whole browser test suite (pytest + Playwright); a release requires it green.
+- Targeted tests: `tools/targeted_tests.py`, the tests related to the files a change touches; the pre-push hook runs
+  them on the commits being pushed.
 - Visual baseline: a reference screenshot (`tests/visual_baselines/`) compared with the current rendering.
 - TEST_SYS: the end-to-end suite of `tests/test_sys/`, run against the real Supabase test project with several
   devices (browser contexts) at once; it replaces the manual test plan `TO_DO/SYS-MANUAL-TESTS`.
@@ -34,7 +36,7 @@ continuous integration runs, and what "done" means for a change.
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `SYS-QA-01` | Browser tests are organised by screen: `tests/capture/`, `setup/`, `teams/`, `home/`, `library/`, `coach/`, `spectator/`, `shared/`, and `test_sys/` for TEST_SYS (`SYS-QA-15`); a file is named after the feature it tests (`test_<feature>.py`). | Maintainability |
-| `SYS-QA-02` | Code shared by tests lives in `tests/support/` (`helpers.py`, `capture_support.py`, `spectator_support.py`, `capture_v1.py`, `visual.py`); a test file never imports another test file. | Maintainability |
+| `SYS-QA-02` | Code shared by tests lives in `tests/support/` (`helpers.py`, `capture_support.py`, `spectator_support.py`, `capture_v1.py`, `visual.py`). Some test files still take a helper from another test file (for example `STUB` of `tests/home/test_account.py`); moving them to `tests/support/` is open (`TO_DO/AUDIT-PLAN.md`, lot E point 2), and the targeted tests run the importing files too (`SYS-QA-19`). | Maintainability |
 | `SYS-QA-03` | Unit tests (`tests/unit/*.test.js`, `node:test`) cover the pure modules (rules, adapter, storage, translations, specifications) in a Node `vm` context without DOM (`load-browser-scripts.js`). | SYS-ARCH-09 |
 | `SYS-QA-04` | Each browser test module declares the interface language of its assertions (`UI_LANGUAGE = "en"`; French when omitted; `None` for the language tests); the language is written like the test's own data, never from an init script. | SYS-I18N |
 | `SYS-QA-05` | A browser test fails on any page error (`pageerror`) it collects. | Robustness |
@@ -44,7 +46,7 @@ continuous integration runs, and what "done" means for a change.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `SYS-QA-07` | On every push to `main` and every pull request, the CI runs in order: JavaScript syntax check, ESLint with zero warnings, Prettier check (JavaScript and CSS), unit tests, and the gate; any failure fails the run. | Quality gate |
+| `SYS-QA-07` | On every push to `main` and every pull request, the CI runs in order: JavaScript syntax check, ESLint with zero warnings, Prettier check (JavaScript and CSS), the CSS guard (`npm run lint:css`, `tools/check_css.mjs`: no new duplicate selector and no new `!important` per file against `tools/css-baseline.json`, whose counts may only go down), unit tests, and the gate; any failure fails the run. | Quality gate |
 | `SYS-QA-08` | Every failing browser test is published as an annotation with its first error lines (`tools/ci_annotate_failures.py`), readable on the run page and through the public check-runs API. | Diagnosability |
 | `SYS-QA-09` | The CI uses current runtimes (Node.js 24 LTS, Python 3.12, GitHub actions running on Node 24). | Maintenance |
 
@@ -58,6 +60,10 @@ continuous integration runs, and what "done" means for a change.
 | `SYS-QA-13` | **One reference match**: the repository holds one match, `statistics/data/match_record_reference.json` (unified JSON v2.1, interface-validation reference: three sets, six rotations, a squad rotation (four outside hitters, both opposites and both middle blockers with enough actions for a readable momentum, 10 actions of a kind being needed for a trend; the other squad members stay « Insuffisant »), scripted arcs that raise the coach alerts; the opponent appears as the capture records it: an attack that scores or a fault that gives us the point (`OPPONENT_ACTION`, `POINT` or `ERROR`), no other opponent contact), and its generated copy `statistics/data/reference-fixture.js`. The tests read it and nothing else (the demonstration match of the library and TEST mode, `match_demo_v4.json`, is a separate file; one test of the library reads it); the Capture v1 format is derived from it on the fly (`tests/support/capture_v1.py`, `tests/unit/capture-v1.js`, kept identical), never stored as a second file. Small hand-built matches inside a test, made for one case, are scenarios, not references. | Maintainability |
 | `SYS-QA-14` | **Visual baselines run on Linux only** (`tests/support/visual.py`). On Linux (the CI) a screenshot is compared with its PNG of `tests/visual_baselines/`; a failing one is copied to `tests/_visual_actual/` and the CI publishes that folder as the artifact `visual-actual`; a difference does not stop the test: every screenshot of the test is compared and kept, and the test fails at its end with the list, so one CI run gives every baseline to replace: when the change is wanted, those files become the new baselines. On another operating system the test is skipped (`COMPARE_VISUAL_BASELINES=1` compares anyway); `UPDATE_VISUAL_BASELINES=1` writes the baselines and is refused outside Linux. A baseline is never produced on Windows or macOS. | Determinism; SYS-QA-06 |
 | `SYS-QA-15` | **TEST_SYS, the end-to-end suite** (`tests/test_sys/`): the server features (synchronized capture, offline, accounts, share links, club link, supporters, notifications, web administration) are verified against the real Supabase test project, with an iPhone, an iPad and a PC as separate browser contexts that run at the same time. Every run creates its own fictional accounts (`sys-<id>-<name>@example.com`, a new set for every test, a random password kept in memory only) and deletes the matches it made; no password is asked or stored. The only input is the public key (`TEST_SYS_KEY`); the checks that need the database (a fictional platform administrator granted and withdrawn within the test, the notification queue, pgTAP) run only when the person running the suite has set `SUPABASE_DB_URL` in their own terminal, and are skipped otherwise. The launch animation and the layout are checked in Chromium and in WebKit (the engine of Safari). A requirement not built yet is an expected failure (`xfail`, strict) naming its requirement, so the report shows it. Without the key, the suite is skipped and the gate stays green. | Process; SYS-SHARE §9, SYS-SERVER §9 |
+| `SYS-QA-16` | **The gate runs in parallel**: with `pytest-xdist` installed (the CI installs it), `tests/run_gate.sh` runs `pytest -n logical`, one worker per logical core (`-n auto` would count only the physical cores). Each worker has its own Chromium and each test its own browser context; the `browser` fixture closes at the end of a test every page and context the test opened. A test therefore shares no state with another and does not depend on their order. Without `pytest-xdist` the gate runs one test after the other, with the same result. | Speed (17 min 28 s → about 6 min on 4 cores) |
+| `SYS-QA-17` | **No hidden waits, no silent passes** (`pytest.ini`): a test that runs more than 120 seconds fails (`pytest-timeout`; the slowest test takes about 13 seconds); a marker not declared is an error (`--strict-markers`). A missing baseline fails its test: the visual PNGs (`SYS-QA-14`) and the JSON baselines of the rally matrix and the player card are written only on purpose (`UPDATE_VISUAL_BASELINES=1`, `UPDATE_BASELINES=1`), never by a normal run. | Robustness |
+| `SYS-QA-18` | **TEST_SYS every night**: the workflow `test-sys-nightly.yml` runs the whole TEST_SYS suite (`SYS-QA-15`) at 03:00 UTC on the default branch, one test after the other, with the secrets `TEST_SYS_KEY` and `SUPABASE_DB_URL`; without them it says so and stops without failing, with them a skipped check counts as a failure. It shares its concurrency group with the database job (`test-sys-db.yml`, the checks marked `db` on every pull request): one run at a time on the test project. | Server regressions caught without a manual run |
+| `SYS-QA-19` | **Targeted tests before a push** (`tools/targeted_tests.py`, run by `.githooks/pre-push` on the commits pushed). For each file changed: a test file runs itself and the test files that import it; `tests/conftest.py` runs the whole suite; a helper of `tests/support/` runs the files that import it; a script or style sheet runs its unit tests, the test files that name it, the test file named after it in any folder (`sync-capture` → `tests/setup/test_sync_capture.py`), and the tests of its screen folder (only the matching files when there are some; the whole folder for `match-hub` and `runtime-input`, which the whole screen depends on); a page runs the test files that open it; the specifications run `tests/unit/specs.test.js`. The changed scripts get ESLint and Prettier, the changed style sheets the CSS guard and Prettier; the pytest files run in parallel (`SYS-QA-16`). The CI still runs everything. | Fast feedback without losing coverage |
 
 ## 5. States, errors and edge cases
 
@@ -65,6 +71,8 @@ continuous integration runs, and what "done" means for a change.
 |---|---|
 | Visual baseline differs on Windows | Known font difference: the Linux CI decides. |
 | Flaky test | Investigated and fixed, never retried until green (see the init-script fix of 2026-11-27). |
+| A test checks a short-lived state (a « loading » label, a 5-second refresh) | The test waits for a state, or drives the time itself: Playwright's simulated clock (`page.clock`) for the timed reads of the share and club links, a fake engine the test opens itself for the voice microphone and model. A fixed wait shorter than what a busy machine needs is a flaky test (found by running the gate on 6 workers on 4 cores). The waits of the double-tap guard of the capture (about 500 ms) are real waits: they are the app's own rule. |
+| An element animates without end | Paused just before the test clicks it: Playwright clicks only an element that does not move, and still checks that it receives the click. |
 
 ## 6. Data
 
@@ -78,7 +86,9 @@ Fixtures: `tests/data/` (Capture v1 reference) and `statistics/data/` (unified v
 | `npm run lint` | ESLint, zero warnings |
 | `npm run format` / `npm run format:check` | Prettier (JavaScript and CSS) |
 | `npm run test:unit` | `node --test "tests/unit/*.test.js"` |
-| `bash tests/run_gate.sh [pytest options]` | `pytest -q tests` |
+| `bash tests/run_gate.sh [pytest options]` | `python -m pytest -q tests -n logical` (in parallel when `pytest-xdist` is installed, `SYS-QA-16`) |
+| `python tools/targeted_tests.py [--since REF \| --range A B \| --list]` | The tests related to the changed files (`SYS-QA-19`); the pre-push hook passes `--range` |
+| `npm run lint:css` | The CSS guard (`tools/check_css.mjs`; `--update` rewrites `tools/css-baseline.json`) |
 | `powershell -ExecutionPolicy Bypass -File tests/test_sys/run.ps1` | TEST_SYS: asks for the public key, then `pytest tests/test_sys` |
 | `python tools/generate_manifest.py` | Regenerates `SOURCE_MANIFEST_v<VERSION>.txt` |
 | `python tools/wmn_replay.py [--summary] [--config JSON]` | Replays the reference and demonstration matches through What Matters Now and lists the cards per set (tuning, UI-SPECTATOR-NOW-75) |
@@ -104,6 +114,10 @@ spec).
 | `SYS-QA-14` | `tests/spectator/test_live_graph.py::test_update10_visual_baselines_at_three_viewports` (skipped outside Linux; on Linux it compares and saves the failing screenshots); `.github/workflows/tests.yml` (step « Publish the screenshots of the failing visual tests ») |
 | `SYS-QA-15` | `tests/test_sys/README.md` (each step of the former manual plan and its test); every run of `tests/test_sys/run.ps1` (2026-12-13: 77 passed, 7 skipped without `SUPABASE_DB_URL`, no expected failure left; SYS-SHARE-02 and -16 are built) |
 | `SYS-QA-12` | Manual review (for example `tests/capture/test_chart_data.py` fails when the chart data is not saved) |
+| `SYS-QA-16` | `tests/run_gate.sh` and `tests/conftest.py` (fixture `browser`); every run of the CI; 2026-12-21: 14 full runs in parallel on 4 and 6 workers, the same 585 passed and 58 skipped as the run one after the other |
+| `SYS-QA-17` | `pytest.ini`; `tests/coach/test_matrix_baseline.py::test_rallye_matrix_matches_the_validated_baseline`, `tests/coach/test_player_card_baseline.py::test_player_blocks_match_the_baseline_in_every_theme` (fail when their baseline is missing) |
+| `SYS-QA-18` | `.github/workflows/test-sys-nightly.yml` (each nightly run once on `main`) |
+| `SYS-QA-19` | `python tools/targeted_tests.py --list` (manual review of what a change selects); each push (`.githooks/pre-push`) |
 
 ## 10. History
 
@@ -121,3 +135,4 @@ spec).
 | 1.9 | 2026-12-13 | `SYS-QA-15`: the two expected failures of TEST_SYS (SYS-SHARE-02, -16) are built and their marks removed. |
 | 1.10 | 2026-12-13 | `SYS-QA-15`: TEST_SYS covers SYS-SHARE-13 (send a local match once) and -24 (active club, needs `SUPABASE_DB_URL`). |
 | 1.11 | 2026-12-16 | `SYS-QA-14`: every screenshot of a visual test is compared before it fails; `tools/wmn_replay.py`. |
+| 1.12 | 2026-12-21 | Audit lots C and E: CSS guard in the CI (`SYS-QA-07`); gate in parallel (`SYS-QA-16`); `pytest.ini`, missing baselines fail (`SYS-QA-17`); TEST_SYS every night (`SYS-QA-18`); targeted tests before a push (`SYS-QA-19`); short-lived states checked without a race (§5); `SYS-QA-02` states the test files that still import each other. |
