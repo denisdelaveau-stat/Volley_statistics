@@ -30,7 +30,7 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 ## 2. Serveur de production (A4)
 
 - [ ] **toi** : projet Supabase de production sur un forfait payant (sauvegardes quotidiennes).
-- [ ] **moi** : migrations 001 à 017 appliquées en production ; fonction `notify-match-start` à jour (résultat final) ; tests pgTAP verts en production.
+- [ ] **moi** : migrations 001 à 018 appliquées en production ; fonction `notify-match-start` à jour (résultat final) ; tests pgTAP verts en production.
 - [ ] **toi + moi** : une restauration de sauvegarde essayée une fois, notée (SYS-SHARE-27, SYS-SERVER-16).
 - [ ] **toi** : confirmation d'email activée en production (désactivée sur le projet de test).
 - [ ] **toi** : en production, adresses de retour de l'appli (« Redirect URLs ») et serveur SMTP pour les liens e-mail
@@ -40,8 +40,6 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
       sans doute absents. À faire plus tard (décision du 2026-12-18) : script `supabase/setup-push.mjs` (clés VAPID,
       clé publique dans `push-config.js`, secrets par l'API, déploiement par `supabase/deploy-function.mjs`), puis le
       webhook à la main (guide §5.6) ; ensuite SYS-MANUAL-TESTS §3 et §6.
-- [ ] **moi** : avec ce setup, fonction `notify-match-start` durcie (reste de l'audit du 2026-12-19, lot A point 3) :
-      comparaison du secret en temps constant, et match marqué « envoyé » avant l'envoi (évite le double envoi).
 - [ ] **moi** : la clé publique (« publishable ») du serveur de production dans `js/sync-config.js`, pour que
       l'annuaire « Clubs » marche sur un appareil qui n'a jamais ouvert de lien (annuaire « CLUBS », SYS-SHARE-47).
 - [ ] **toi** : contrôle de santé de nuit sur la production : secret GitHub `HEALTH_DB_URL` (adresse « Session pooler » de la
@@ -56,8 +54,6 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 
 ## 4. Tests automatiques
 
-- [ ] **toi** (GO HOME, IPv6) : secret `SUPABASE_DB_URL` = adresse « Session pooler » ; **moi** : job
-      « TEST_SYS database » relancé et vert.
 - [ ] **moi** : TEST_SYS complet vert contre le serveur de production (comptes fictifs, nettoyés après).
 
 ## 5. Vrais appareils ([SYS-MANUAL-TESTS](SYS-MANUAL-TESTS.md))
