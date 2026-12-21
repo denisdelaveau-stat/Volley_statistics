@@ -209,8 +209,9 @@
   .header-toggles {
     gap: 4px;
   }
+  /* 11 px minimum (SYS-DESIGN-11): narrower sides keep the brand 4 px before the switches at 360 px (Linux fonts). */
   .header-toggles .sound-toggle {
-    padding: 6px 7px;
+    padding: 6px 5px;
     font-size: 11px;
     letter-spacing: 0;
   }
