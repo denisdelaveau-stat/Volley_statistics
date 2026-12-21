@@ -1,4 +1,5 @@
-/* VolleyLive — capture input modes FOCUS, POKER (FLOW), GAMEPAD and SPEECH (voice) */
+/* VolleyLive — capture input modes FOCUS, POKER (FLOW), GAMEPAD and SPEECH (voice)
+   Spec: docs/specs/UI-CAPTURE.md, UI-CAPTURE-VOICE. */
 :root {
   --rt-bg: #061a33;
   --rt-panel: #092b4d;

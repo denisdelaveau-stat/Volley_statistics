@@ -1,5 +1,6 @@
 /* VolleyLive Coach View — « Fiche par poste »: the figures of the player sheet added up for the team or for one
-   position, on one set or on the whole match; no figure of one player. Reached from « Équipe ». */
+   position, on one set or on the whole match; no figure of one player. Reached from « Équipe ».
+   Spec: docs/specs/UI-COACH-TEAM-SHEET.md. */
 (function () {
   'use strict';
   var P = window.VolleyCoachParts;

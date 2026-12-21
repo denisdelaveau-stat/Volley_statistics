@@ -1,7 +1,8 @@
 /* State of the synchronization inside the capture screen (slice A2): a coloured dot on the ball of the header and, only
  * when something needs attention, a thin banner under the header. Reads window.VolleySyncStatus (js/sync-capture.js);
  * a local match shows nothing. The capture header is built later by runtime-input.js, so the dot is (re)attached on
- * every state change and when the DOM changes. */
+ * every state change and when the DOM changes.
+ * Spec: docs/specs/SYS-SHARE.md, SYS-SERVER. */
 (function () {
   'use strict';
   var t = window.VolleyI18n.t,

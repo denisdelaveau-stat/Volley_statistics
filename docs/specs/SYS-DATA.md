@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.22 |
-| Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-19 |
+| Version | 1.23 |
+| Applies to | Volley Horizon v1.29.0 |
+| Last review | 2026-12-21 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
 | Related specs | SYS-ARCH, SYS-JSON (exported and imported documents), DOM-MATCH, DOM-LINEUP, DOM-SUBS, DOM-LIBERO, UI-* |
 
@@ -92,10 +92,14 @@ SYS-SHARE and SYS-SERVER.
 | Field | Content |
 |---|---|
 | `id`, `name`, `createdAt`, `status` | `match_<time>`, display name, ISO date, `in_progress` or `completed` |
-| `detailLevel` | `advanced` (older matches may say `basic`) |
+| `detailLevel` | `advanced` (COMPLET, `entryMode` FULL), `basic` (SCORE: the Spectator View shows the score and no player event) or `focus` (JOUEUR); an older match may say `basic` |
+| `entryMode` | `SCORE`, `PLAYER` or `FULL`, chosen in the wizard (UI-WIZARD-10); absent on an older match, which reads as `FULL` (`VolleyEntryMode.of`, `js/entry-mode.js`) |
+| `focus` | `PLAYER` only: `{player}`, the number of the followed player (UI-WIZARD-12) |
+| `setStarts` | `SCORE` and `PLAYER` only: `{<set>: {first: 'service' or 'reception'}}`, the choice made when a set after the first starts (set start sheet, UI-CAPTURE-28); a set without one alternates from the closest earlier known start (DOM-MATCH-12, `VolleyEntryMode.firstServer`) |
+| `capture` | `{mode: 'local'}`, or `{mode: 'synchronized', serverMatchId, clubId, clientId}` for a match sent to the server as it is captured (SYS-SHARE) |
 | `team` | `{name, rosterMax, players: [numbers present], roster: [{number, name, position, present, focus}]}`; `position` is `setter`, `oh`, `mb`, `opp` or `libero` |
 | `opponent` | `{name}` |
-| `startingLineup`, `startingRotation`, `setLineups` | Line-up of set 1 and of later sets (DOM-LINEUP) |
+| `startingLineup`, `startingRotation`, `setLineups` | Line-up of set 1 and of later sets (DOM-LINEUP); empty in `SCORE`; in `PLAYER` the rotation holds only the followed player, in the zone given at the start of the set, or nothing |
 | `firstRally` | `{antibesState: 'service' or 'reception'}` (DOM-MATCH-11) |
 | `format` | `{setsToWin, setPoints: 25, decidingSetPoints: 15}` |
 | `currentSet` | Number of the set being played |
@@ -180,3 +184,4 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.20 | 2026-12-19 | Adds the `splash` key; the history keeps at most 3.5 million characters (UI-LIBRARY-32). |
 | 1.21 | 2026-12-19 | Adds the `reset` key (forgotten password, UI-HOME-29). |
 | 1.22 | 2026-12-19 | Storage full: the capture writes its journal and chart data together or not at all (UI-CAPTURE-29). |
+| 1.23 | 2026-12-21 | Audit lot D: the match object of the entry modes (`entryMode`, `focus`, `setStarts`, `detailLevel` per mode) and `capture` (local or synchronized). |

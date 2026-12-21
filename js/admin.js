@@ -1,7 +1,8 @@
 /* Volley Horizon administration (UI-ADMIN): clubs, teams, players and their memberships (position and number per team).
  * Pure model functions at the top (tested in Node, tests/unit/admin-model.test.js), page below. Every read and write is a
  * function of the server (supabase/migrations/008_players.sql): the rules (who may do what) are enforced there, the page
- * only displays the answer. French only in this first version. */
+ * only displays the answer. French only in this first version.
+ * Spec: docs/specs/UI-ADMIN.md. */
 (function (root, factory) {
   var api = factory(root);
   if (typeof module === 'object' && module.exports) module.exports = api;

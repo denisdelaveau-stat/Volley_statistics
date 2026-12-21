@@ -1,3 +1,4 @@
+/* Spec: docs/specs/UI-WIZARD.md, UI-HOME, SYS-DATA. */
 (function () {
   var KE = window.VolleyDomain.STORAGE.captureEvents,
     KD = window.VolleyDomain.STORAGE.captureChartData,

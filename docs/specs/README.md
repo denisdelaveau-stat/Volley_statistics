@@ -4,7 +4,7 @@ This folder holds the specifications of Volley Horizon as built (v1.28.0 and lat
 feature or system concern, all written on the same template, each requirement numbered and traced to the tests that
 verify it.
 
-Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents are kept in `docs/archive/`; change requests once done in `docs/archive/change-requests/`.
+Requirements not implemented yet are in `TO_DO/` (release 1.0) or `docs/BACKLOG.md` (later), not here. `tests/unit/specs.test.js` checks every rule of section 1 that a program can check. Earlier documents are kept in `docs/archive/`; change requests once done in `docs/archive/change-requests/`.
 
 ## 1. Conventions
 
@@ -14,13 +14,13 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | Atomicity | One spec per screen, sheet, domain rule set or system concern. A behaviour is specified in one place only; other specs link to it. |
 | As built | A spec describes what the code does today. A change of behaviour updates the spec in the same commit. |
 | Spec ID | `SYS-…` (system), `DOM-…` (domain rules), `UI-…` (interface). The file name is the ID: `SYS-DATA.md`. |
-| Requirement ID | `<SPEC-ID>-<nn>`, for example `DOM-SUBS-04`. IDs are never reused or renumbered; a removed requirement is marked "Retired". |
+| Requirement ID | `<SPEC-ID>-<nn>`, for example `DOM-SUBS-04`; a letter may follow a requirement added between two others (`UI-COACH-DUEL-87b`). IDs are never reused or renumbered; a removed requirement is marked "Retired" (one left out of a release says where it waits, for example `docs/BACKLOG.md`). A requirement ID cited anywhere must exist in its spec. |
 | Wording | Present tense, one testable behaviour per requirement ("The capture refuses …"). Rules cite their source (FIVB Official Volleyball Rules 2025-2028, product decision). |
 | Traceability | Section 9 of each spec maps every requirement to an automated test (`tests/…`) or to a manual check with its procedure. |
 | Language | Specifications are written in English. Interface texts are quoted in French (the default language), with the translation key when useful. |
-| Versioning | A spec has its own version (1.0, 1.1 …) and a history table. "Applies to" gives the app version. |
-| Status | Draft (being written), Current (matches the code), Superseded (kept for history, moved to `docs/archive/`). |
-| Code headers | A module that implements a spec names it in its header comment: `Spec: docs/specs/UI-TEAMS.md`. |
+| Versioning | A spec has its own version (1.0, 1.1 …) and a history table: the header gives the version of its last line, and "Last review" is not older than that line. "Applies to" gives the app version. |
+| Status | Draft (being written), Current (matches the code: no « Not built » in its section 9), Superseded (kept for history, moved to `docs/archive/`). |
+| Code headers | Every script and style sheet of the application names, in its header comment, the specs it implements: `Spec: docs/specs/UI-TEAMS.md`, possibly followed by other IDs (`Spec: docs/specs/UI-HUB.md, UI-LIBRARY, UI-HOME.`); each one must exist. |
 
 ## 2. Catalogue
 
@@ -64,7 +64,7 @@ Requirements not implemented yet are in `TO_DO/`, not here. Earlier documents ar
 | [UI-SETLINEUP](UI-SETLINEUP.md) | Set line-up sheet | Current |
 | [UI-HUB](UI-HUB.md) | Match Hub (Match Capture) | Current |
 | [UI-LIBRARY](UI-LIBRARY.md) | Match Library | Current |
-| [UI-ADMIN](UI-ADMIN.md) | Administration web page: clubs, teams, players, memberships | Draft |
+| [UI-ADMIN](UI-ADMIN.md) | Administration web page: clubs, teams, players, memberships | Current |
 | [UI-TEST-MODE](UI-TEST-MODE.md) | TEST mode: the reference match played step by step (removable) | Current |
 | [UI-REPORTS](UI-REPORTS.md) | Match reports and exports | Current |
 | [UI-REPORTS-GENERATION](UI-REPORTS-GENERATION.md) | Match report generation: interactive HTML and PDF | Current |

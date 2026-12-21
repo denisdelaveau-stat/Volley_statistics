@@ -1,4 +1,5 @@
-/* Self-contained HTML match report. Takes the official match and its events; no capture state. */
+/* Self-contained HTML match report. Takes the official match and its events; no capture state.
+   Spec: docs/specs/UI-REPORTS.md. */
 (function () {
   function buildReport(MATCH, EVENTS) {
     var VSt = window.VolleyStats,

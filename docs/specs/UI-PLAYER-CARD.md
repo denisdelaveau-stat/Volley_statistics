@@ -254,7 +254,7 @@ An indicator is one figure of the catalogue of 4.14 (attack efficiency, receptio
 | `UI-PLAYER-CARD-91` | Visual baselines freeze each variant in the four themes (Nuit, Carbone, Clair, Intense), after `tests/coach/test_matrix_baseline.py`; colours and sizes are compared exactly, except the height of a tile whose text wraps with the fonts of the machine (a tolerance of 3 px). | SYS-DESIGN-09 |
 | `UI-PLAYER-CARD-92` | The family is keyboard-operable in reading order and honours `prefers-reduced-motion`. | SYS-DESIGN-06 |
 | `UI-PLAYER-CARD-93` | Opening the sheet and switching a tab render within 100 ms on the test match in the browser tests (threshold to confirm). | Performance budget |
-| `UI-PLAYER-CARD-94` | The new files are in the `sw.js` precache and in `SOURCE_MANIFEST_v1.28.0.txt`, and the build counter is bumped. | SYS-PWA |
+| `UI-PLAYER-CARD-94` | The new files are in the `sw.js` precache and tracked by git, and the build counter is bumped. | SYS-PWA |
 | `UI-PLAYER-CARD-95` | Every text comes from `player.*` keys with the same key set in French and English. | SYS-I18N |
 | `UI-PLAYER-CARD-96` | Each new module names its spec in its header (`Spec: docs/specs/UI-PLAYER-CARD.md`) and its globals are declared in `eslint.config.js`. | README; SYS-ARCH-04, -05 |
 
@@ -314,7 +314,7 @@ sections are specified there; this part holds the indicator cards of its section
 | `UI-PLAYER-CARD-131` | The gap takes the status colour of the higher value (green, orange, red) and is grey when the higher value has no threshold rule. | SYS-DESIGN-08 |
 | `UI-PLAYER-CARD-132` | A `WORKLOAD` indicator (implication, sollicitation) shows its gap as a grey number without letter: nothing is better or worse. | Product decision |
 | `UI-PLAYER-CARD-133` | When a player has no eligible data for an indicator, that side shows « NA » and the centre shows neither letter nor gap; a missing value is never shown as zero. | DOM-STATS-06 |
-| `UI-PLAYER-CARD-134` | Each half shows, on one line each and in the same order for both players: letter and name, value, status, raw counts, the five latest results; the low-sample « ! » of `-122` sits against the inner edge of the counts line (right of the counts for A, left of them for B); the halves are mirrored (A left-aligned, B right-aligned) and no line wraps. | UI-COACH-DUEL-120; `-121`, `-122` |
+| `UI-PLAYER-CARD-134` | Each half shows, on one line each and in the same order for both players: letter and name, value, status, raw counts, the five latest results; the low-sample « ! » of `-122` sits against the inner edge of the counts line (right of the counts for A, left of them for B); the halves are mirrored (A left-aligned, B right-aligned) and no line wraps. | UI-PLAYER-CARD-121, `-122` |
 | `UI-PLAYER-CARD-135` | A card draws one chart superimposing the two curves (A solid, B dashed) over the pale level zones of the position, with a legend « A (trait plein) » and « B (tirets) »; a workload indicator has no chart. | Product owner, 2026-12-10 |
 | `UI-PLAYER-CARD-136` | Retired in 1.30: no K2 / K3 rows and no tabs; every indicator has a card (`-128`) and the sections are those of UI-COACH-DUEL-98. | Product owner, 2026-12-10 |
 | `UI-PLAYER-CARD-137` | The duel states no verdict: no word « avantage », « meilleur », « recommandé » or « remplacer », no score, no count of indicators won; the letter over a gap only says which value is higher. | UI-COACH-DUEL-05 |

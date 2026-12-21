@@ -1,4 +1,5 @@
-/* TEST mode (js/shared-testmode.js): the bar fixed at the bottom of every screen that plays the reference match. */
+/* TEST mode (js/shared-testmode.js): the bar fixed at the bottom of every screen that plays the reference match.
+   Spec: docs/specs/UI-TEST-MODE.md. */
 .test-bar {
   position: fixed;
   left: 0;

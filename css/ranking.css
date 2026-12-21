@@ -1,4 +1,5 @@
-/* Roster ranking: Spectator View (UI-SPECTATOR-RANKING) and Coach View. */
+/* Roster ranking: Spectator View (UI-SPECTATOR-RANKING) and Coach View.
+   Spec: docs/specs/UI-COACH-RANKING.md, UI-SPECTATOR-RANKING. */
 .ranking-panel {
   max-width: 1180px;
   padding: 0 0 24px;

@@ -6,7 +6,8 @@
  *     ended: polling stops, the final state stays on screen), INVALID (revoked, expired or unknown link: polling stops);
  *   - a link only ever reads: nothing here writes;
  *   - the Twitch channel kept on the server (« video » of the answer, migration 009) replaces the one of the match
- *     object once the server has one (null: removed); a change of it alone shows the document again. */
+ *     object once the server has one (null: removed); a change of it alone shows the document again.
+ * Spec: docs/specs/SYS-SHARE.md, UI-SPECTATOR. */
 (function (root, factory) {
   var api = factory(root.VolleySyncDocument);
   if (typeof module === 'object' && module.exports) module.exports = api;

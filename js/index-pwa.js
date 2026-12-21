@@ -1,4 +1,5 @@
-/* PWA: offline cache, durable storage, install hint */
+/* PWA: offline cache, durable storage, install hint
+   Spec: docs/specs/SYS-PWA.md. */
 (function () {
   var standalone =
     window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);

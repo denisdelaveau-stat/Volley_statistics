@@ -1,5 +1,6 @@
 /* VolleyLive Coach View — « Rallye Matrix » (REQ5, UI-COACH-MATRIX): players × rallies, one coloured cell each.
-   The table scrolls sideways inside its own box; the player column stays visible. Colours from the theme variables. */
+   The table scrolls sideways inside its own box; the player column stays visible. Colours from the theme variables.
+   Spec: docs/specs/UI-COACH-MATRIX.md. */
 .mx-controls {
   display: flex;
   flex-wrap: wrap;

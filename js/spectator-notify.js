@@ -6,7 +6,8 @@
  * - An invitation sheet comes once per match: at the end of a set, or after 3 minutes of watching.
  * - A visitor without an account gets the sign-in sheet: e-mail first (a link by e-mail, no password; the
  *   « 15 ans ou plus » box), « J'ai un mot de passe › », « Plus tard, continuer en invité ». The request waits on the
- *   device (PENDING) and is applied by itself once signed in, also when the e-mail link brings the visitor back. */
+ *   device (PENDING) and is applied by itself once signed in, also when the e-mail link brings the visitor back.
+ * Spec: docs/specs/UI-SPECTATOR.md (UI-SPECTATOR-17), SYS-SHARE (SYS-SHARE-44). */
 (function () {
   'use strict';
   var S = window.VolleySpectator,

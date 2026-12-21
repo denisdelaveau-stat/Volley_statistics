@@ -1,7 +1,8 @@
 /* Supporters (slice D1, SYS-SHARE-40, -41): the landing page of a subscription link, « Mes équipes » (tick the followable
  * teams of the clubs subscribed to) and the live matches of the ticked teams in the library.
  * A subscription link is « index.html#subscribe=TOKEN&p=PROJECT&k=PUBLISHABLE_KEY ». Nothing here reads a club table:
- * everything goes through the functions of the server (migration 006). */
+ * everything goes through the functions of the server (migration 006).
+ * Spec: docs/specs/SYS-SHARE.md (supporters), UI-HOME. */
 (function () {
   'use strict';
   var t = window.VolleyI18n.t,

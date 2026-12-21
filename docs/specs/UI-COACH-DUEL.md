@@ -59,7 +59,7 @@ the same model. This spec holds how the Duel is entered and which pair it shows,
 | `UI-COACH-DUEL-100` | For two setters, « Distribution » replaces « Attaque » and « Zones »: one card per situation (after a good reception, after a difficult one, in transition) with a column per role of the hitter (R4, central, pointu, others when any) and two bars per role, the share of A and of B; under each card the passes followed by an attack and the share ending in a point. Pale under 3 passes. Descriptive: a balanced distribution is never shown as better. Source: `setFlow` of `VolleyPlayer.stats`, grouped by `VolleyDuel.setting`. | DOM-STATS; product owner, 2026-12-10 |
 | `UI-COACH-DUEL-101` | The duel of two liberos has no attack, zone, block or service element. | DOM-THRESHOLDS-05, -06 |
 | `UI-COACH-DUEL-102` | A position with a single player (a 5-1 setter, a single libero) cannot be launched: the button stays disabled until a second player of the position exists (or is selected) and is available. | UI-COACH-ROSTER-14 |
-| `UI-COACH-DUEL-159` | The launch carries `{ screen: "DUEL", position, left: { playerId, slot: "LEFT" }, right: { playerId, slot: "RIGHT" }, period }` (section 6); the Duel opens with exactly these two players. When only one of the two is on court he is the left player, otherwise the first selected is on the left (UI-COACH-ROSTER-51). | UI-COACH-ROSTER 6.4 |
+| `UI-COACH-DUEL-159` | The launch carries `{ screen: "DUEL", position, left: { playerId, slot: "LEFT" }, right: { playerId, slot: "RIGHT" }, period }` (section 6); the Duel opens with exactly these two players. When only one of the two is on court he is the left player, otherwise the first selected is on the left (UI-COACH-ROSTER-14). | UI-COACH-ROSTER 6.4 |
 
 ### 4.1b Header and sections
 
@@ -179,7 +179,7 @@ region; colour is never the only signal (the letters A and B tell the players ap
 
 | Version | Date | Change |
 |---|---|---|
-| 3.0 | 2026-12-08 | Promoted to `docs/specs/` as built (builds 294 to 313): entry from « Équipe », pair and picker of B, payload, detail panel (a sheet from the bottom). The requirements not built (default pair with a bench player, « Sur le terrain » / « Sur le banc », position fields of the panel, live behaviour, setter distribution, usability trial) are in `TO_DO/UI-COACH-DUEL-NEXT.md`. History of the drafts 1.0 to 2.1: `TO_DO/UI-COACH-DUEL-NEXT.md`. |
+| 3.0 | 2026-12-08 | Promoted to `docs/specs/` as built (builds 294 to 313): entry from « Équipe », pair and picker of B, payload, detail panel (a sheet from the bottom). The requirements not built (default pair with a bench player, « Sur le terrain » / « Sur le banc », position fields of the panel, live behaviour, setter distribution, usability trial) are in `docs/archive/future-specs/UI-COACH-DUEL-NEXT.md`. History of the drafts 1.0 to 2.1: `docs/archive/future-specs/UI-COACH-DUEL-NEXT.md`. |
 | 3.1 | 2026-12-08 | `-11` (one selected player launches with a default mate) and `-13` (presence on the identity cards) built and tested. |
 | 3.2 | 2026-12-08 | `-90b`: « Après réception » and « Transition » rows in the attack detail panel; the rest of `-90` stays in `TO_DO`. |
 | 3.3 | 2026-12-08 | `-100` built: « Où ils distribuent » for two setters (model member `VolleyPlayer.distribution`). |

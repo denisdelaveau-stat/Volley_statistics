@@ -1,6 +1,7 @@
 /* Volley Live Coach UI — OVERVIEW view « Vue coach »: the match on one iPad screen held flat (product owner,
    2026-12-11). Score and headline, the story of the set, where the points come from, five figures against their target
-   and the match, then what to fix and what to use. Rules: js/coach-overview-model.js. */
+   and the match, then what to fix and what to use. Rules: js/coach-overview-model.js.
+   Spec: docs/specs/UI-COACH.md. */
 (function () {
   'use strict';
   var P = window.VolleyCoachParts;

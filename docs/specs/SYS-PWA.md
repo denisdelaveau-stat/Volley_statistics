@@ -4,11 +4,11 @@
 |---|---|
 | Spec ID | `SYS-PWA` |
 | Status | Current |
-| Version | 1.5 |
+| Version | 1.6 |
 | Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-19 |
+| Last review | 2026-12-21 |
 | Source of truth | `sw.js`, `manifest.webmanifest`, `spectator.webmanifest`, `js/index-pwa.js`, `icons/`, `VERSION`, `tools/bump_version.py` |
-| Related specs | SYS-ARCH (files), SYS-DATA (storage durability), UI-HOME (install hint), SYS-DESIGN (icons), UI-SPECTATOR-19 (installable Spectator View) |
+| Related specs | SYS-ARCH (files), SYS-DATA (storage durability), UI-HOME (install hint), SYS-DESIGN (icons), UI-SPECTATOR-19 (installable Spectator View), SYS-SHARE-42 and -49 (notifications) |
 
 ## 1. Purpose
 
@@ -17,8 +17,9 @@ how an installed copy receives a new version.
 
 ## 2. Scope
 
-- In scope: service worker cache, web app manifest, icons, install hint, persistent storage, update rule.
-- Out of scope: what the application stores (SYS-DATA).
+- In scope: service worker cache, web app manifest, icons, install hint, persistent storage, update rule, display of
+  push notifications.
+- Out of scope: what the application stores (SYS-DATA); who receives a notification and when (SYS-SHARE).
 
 ## 3. Definitions
 
@@ -29,7 +30,7 @@ how an installed copy receives a new version.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `SYS-PWA-01` | Served over HTTPS (or `localhost`), both pages, `index.html` and `spectator.html`, register the same service worker (`sw.js`, through `js/index-pwa.js`) that stores the app shell in a cache named `volley-horizon-v<VERSION>-b<build>`. Opened from `file://`, it runs without service worker. | Offline use |
+| `SYS-PWA-01` | Served over HTTPS (or `localhost`), both pages, `index.html` and `spectator.html`, register the same service worker (`sw.js`, through `js/index-pwa.js`) that stores the app shell in a cache named `volley-horizon-v<VERSION>-b<build>`. `admin.html` and `privacy.html` are in the app shell but register nothing. Opened from `file://`, the application runs without service worker. | Offline use |
 | `SYS-PWA-02` | The app shell list contains every page, script, stylesheet, icon and reference file the application loads; a new file is added to `ASSETS` in the same change. Each file appears once and exists: `Cache.addAll()` rejects the whole install for a duplicate request or a missing file, and then no device can install or update the application. | Offline use |
 | `SYS-PWA-03` | Once cached, every GET request is answered from the cache first, then from the network; a successful same-origin answer is added to the cache, except the speech engine and model (`vendor/vosk/`, `models/`), which `js/voice-engine.js` keeps in its own cache; without network, a page request falls back to `index.html`. | Offline use |
 | `SYS-PWA-04` | A release changes `VERSION` (`tools/bump_version.py`), hence the cache name; on activation the new service worker deletes every older cache — except the speech model cache `volleylive-voice-model-v1`, kept across versions (UI-CAPTURE-VOICE-15) — and takes control of the open pages (`skipWaiting`, `clients.claim`). Between two releases, a changed `sw.js` reinstalls and refreshes the files of `ASSETS` in the same cache. The install reads every file from the server, bypassing the browser HTTP cache (`cache: "reload"`), so a new version is never installed with files of the previous one. | Updates |
@@ -38,6 +39,7 @@ how an installed copy receives a new version.
 | `SYS-PWA-07` | On iPhone and iPad, when the application is not installed, the Home screen shows how to add it to the Home screen. | iOS has no install prompt |
 | `SYS-PWA-08` | The application asks the browser for persistent storage so that the recorded matches are not evicted. | Data durability |
 | `SYS-PWA-09` | **New version** (audit D5, mock-up B, `js/update-prompt.js`). When a new service worker takes control of a page that already had one, a bubble « Nouvelle version prête · Recharger › » appears near the bottom of the screen, above the bottom bar of the library; a tap reloads the page. It never shows during a capture: it waits until a menu screen (Home, library, Coach View, Settings…) is shown. | Product owner, 2026-12-19 |
+| `SYS-PWA-10` | **Notifications.** The service worker shows a received push message as a notification (title, text, the 192 px icon, one notification per match and kind through its tag); a tap opens the Spectator View on that match (`spectator.html#supporter=<match id>`), or Home when the message names no valid match. For release 1.0 no push service is deployed (no sending function, no key): the handlers are in place but no message arrives. | SYS-SHARE-42, -49 |
 
 ## 5. States, errors and edge cases
 
@@ -54,7 +56,8 @@ Cache `volley-horizon-v<VERSION>-b<build>` (`VERSION` file and build number). No
 
 ## 7. Interface
 
-`sw.js` handles `install` (cache `ASSETS`), `activate` (delete older caches) and `fetch` (`SYS-PWA-03`).
+`sw.js` handles `install` (cache `ASSETS`), `activate` (delete older caches), `fetch` (`SYS-PWA-03`), `push` and
+`notificationclick` (`SYS-PWA-10`).
 `js/index-pwa.js`, loaded by both pages, registers it, shows `#homeInstall` (Home only) and calls `navigator.storage.persist()`.
 
 ## 8. Accessibility and language
@@ -71,14 +74,16 @@ The install hint is a Home-screen text translated like the others (`home.install
 | `SYS-PWA-07` | Manual: open on iPhone in Safari (hint shown), then from the Home screen (hint hidden) |
 | `SYS-PWA-09` | `tests/home/test_update_prompt.py::test_no_bubble_until_a_new_version_is_ready`, `::test_on_home_the_bubble_offers_to_reload`, `::test_never_during_a_capture_then_shown_back_on_a_menu`, `::test_in_the_library_the_bubble_sits_above_the_bottom_bar`; manual: publish a build, keep the app open, the bubble appears |
 | `SYS-PWA-08` | Manual: in the browser developer tools, the site storage is « persistent » after the first visit (browser support permitting) |
+| `SYS-PWA-10` | `tests/unit/sw-push.test.js`; delivery by a push service: by hand, once it is deployed |
 
 ## 10. History
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-11-27 | First version; replaces `docs/IOS_IMPLEMENTATION_SPEC.md` and `docs/INSTALL_IPHONE.md` (v1.6.10) and the service worker notes of `docs/IMPLEMENTATION_SPEC.md`. |
+| 1.0 | 2026-11-27 | First version; replaces `docs/archive/superseded-specs/IOS_IMPLEMENTATION_SPEC.md` and `docs/archive/superseded-specs/INSTALL_IPHONE.md` (v1.6.10) and the service worker notes of `docs/archive/superseded-specs/IMPLEMENTATION_SPEC.md`. |
 | 1.1 | 2026-11-30 | `-04`: the install bypasses the browser HTTP cache. |
 | 1.2 | 2026-11-30 | `-03`, `-04`: the speech engine and model (42 MB) live in their own cache, kept across versions (UI-CAPTURE-VOICE-15). |
 | 1.3 | 2026-12-19 | `-05`: the product is « Volley Horizon » (short name « Horizon »), background `#01030a` as shipped; the cache is named `volley-horizon-v<version>-b<build>`; the reference match and its fixture, used by the tests only, are no longer precached. |
 | 1.4 | 2026-12-19 | `-09` « Nouvelle version prête » (audit D5, mock-up B chosen by the product owner). |
 | 1.5 | 2026-12-19 | `-01`, `-05` the Spectator View registers the service worker and has its own manifest (audit lot A-2); `-02` each file of `ASSETS` once (a duplicate blocked every install since 2026-12-14). |
+| 1.6 | 2026-12-21 | Audit lot D: `-10` the service worker shows push notifications (built, no push service deployed for 1.0); `-01` `admin.html` and `privacy.html` are precached without registering the worker. |

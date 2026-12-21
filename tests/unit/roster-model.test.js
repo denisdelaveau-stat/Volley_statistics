@@ -24,7 +24,7 @@ function stats(trends) {
   return { metrics };
 }
 
-test('the indicators counted by position are the PERFORMANCE ones of UI-COACH-ROSTER-59', () => {
+test('the indicators counted by position are the PERFORMANCE ones of UI-COACH-ROSTER-07', () => {
   assert.deepEqual(Array.from(R.GROUPS), ['OH', 'OPP', 'MB', 'S', 'L']);
   assert.deepEqual(Array.from(R.COUNTED.OH), [
     'attackEfficiency',

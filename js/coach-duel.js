@@ -3,7 +3,8 @@
    « Attaque » and « Zones » (attackers), « Distribution » (setters), « Réception » (libero, outside hitter),
    « Service » (all but the libero), « Moments » and « Match ». A is on the left, B on the right; each has its letter and
    its colour, and the colour of a figure always tells its level. No verdict is given (-137). Entered from the roster
-   (UI-COACH-ROSTER-57); the period is the one of the Coach View. */
+   (UI-COACH-ROSTER-57); the period is the one of the Coach View.
+   Spec: docs/specs/UI-COACH-DUEL.md. */
 (function () {
   'use strict';
   var P = window.VolleyCoachParts;

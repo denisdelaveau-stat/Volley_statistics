@@ -1,5 +1,6 @@
 /* VolleyLive Coach View — attack share and efficiency of one attacker (OPP first), overall, recent, by rotation and
-   rally by rally. Pure functions, no DOM: tests/unit/attack-share.test.js. Spec: docs/specs/UI-COACH-OPP.md.
+   rally by rally. Pure functions, no DOM: tests/unit/attack-share.test.js.
+   Spec: docs/specs/UI-PLAYER-CARD.md (`-158`: the tab « Attaque » of the player sheet).
 
    Input rally (one per rally, in order):
      { set, number (rally number in the set), rotation: 1..6 or null, onCourt: [playerId], scoreUs, scoreOpp,

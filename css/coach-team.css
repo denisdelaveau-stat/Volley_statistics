@@ -1,5 +1,6 @@
 /* Coach View « Fiche par poste » (js/coach-team.js). The zone panel, the distribution bars and the colour bands are
-   those of the player sheet (css/coach-sheet.css). */
+   those of the player sheet (css/coach-sheet.css).
+   Spec: docs/specs/UI-COACH-TEAM-SHEET.md. */
 .coach-teampage {
   display: grid;
   gap: 12px;

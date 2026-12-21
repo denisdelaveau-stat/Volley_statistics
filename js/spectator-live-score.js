@@ -1,4 +1,5 @@
-/* VolleyLive spectator view — LIVE SCORE: scoreboard and momentum. */
+/* VolleyLive spectator view — LIVE SCORE: scoreboard and momentum.
+   Spec: docs/specs/UI-SPECTATOR-SCORE.md. */
 (function () {
   'use strict';
   var t = window.VolleyI18n.t;

@@ -1,7 +1,8 @@
 /* Highlight alerts of the followed players (UI-SPECTATOR-FOLLOW-72, -76 to -79, -81, -82): which events raise an alert and
  * when. An event is held for 10 seconds (one corrected or deleted in that window raises nothing), at most one alert goes
  * out per 20 seconds, several events of one player in that window are grouped, an event already seen never alerts again,
- * and what is on the page when it opens is history, not news. Pure: no DOM, no storage, the clock is given. */
+ * and what is on the page when it opens is history, not news. Pure: no DOM, no storage, the clock is given.
+ * Spec: docs/specs/UI-SPECTATOR-FOLLOW.md. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;

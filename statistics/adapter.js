@@ -1,7 +1,7 @@
 /* VolleyLive shared data adapter.
  * Unified volley-live v2.1 is authoritative for Coach and Advanced Statistics.
  * Capture v1 remains a migration input for an in-progress local match only.
- */
+ * Spec: docs/specs/SYS-JSON.md. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;

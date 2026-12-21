@@ -7,7 +7,8 @@
  *   MOMENTUM / GRAPH, whose panels are closed at the start. The set bar and the panels move into the video area and
  *   go back when the video is switched off (button VIDÉO of the header).
  * - While the player is shown, each new document waits the delay chosen on the device (6 s by default, 0 to 30 s)
- *   so that the score never shows a point before it is seen in the video. */
+ *   so that the score never shows a point before it is seen in the video.
+ * Spec: docs/specs/UI-SPECTATOR-VIDEO.md. */
 (function () {
   'use strict';
   var V = window.VolleyVideo,

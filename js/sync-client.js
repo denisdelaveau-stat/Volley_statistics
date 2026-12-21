@@ -1,7 +1,7 @@
 /* VolleyLive sync client (slice A2): connects the outbox (sync-outbox.js) to the Supabase functions of
  * supabase/migrations/001_core.sql. The network layer is injected as `rpc(name, args) -> Promise<{data, error}>`
  * (the shape of supabase-js), and the timer and the clock too, so the whole behaviour is testable in Node.
- */
+ * Spec: docs/specs/SYS-SHARE.md, SYS-SERVER. */
 (function (root, factory) {
   var api = factory(root.VolleySync);
   if (typeof module === 'object' && module.exports) module.exports = api;

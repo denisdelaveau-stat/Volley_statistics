@@ -1,4 +1,5 @@
-/* « 🔔 ÊTRE PRÉVENU » in the Spectator View (spectator onboarding S1 + S2, js/spectator-notify.js). */
+/* « 🔔 ÊTRE PRÉVENU » in the Spectator View (spectator onboarding S1 + S2, js/spectator-notify.js).
+   Spec: docs/specs/UI-SPECTATOR.md (UI-SPECTATOR-17). */
 .notify-team {
   min-height: 36px;
   margin-left: auto;

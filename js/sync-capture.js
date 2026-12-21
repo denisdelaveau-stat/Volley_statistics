@@ -1,7 +1,8 @@
 /* Bridge between the capture screen and the sync client (slice A2). For a match chosen « synchronized » at its creation
  * (match.capture.mode), the local journal stays the source of truth on the device; after each change it is compared
  * with the outbox (VolleySync.reconcile): new events are queued and sent, an undo is taken back or cancelled.
- * A local match is never touched. The first event of the outbox is MATCH_CREATED, carrying the match definition. */
+ * A local match is never touched. The first event of the outbox is MATCH_CREATED, carrying the match definition.
+ * Spec: docs/specs/SYS-SHARE.md, SYS-SERVER. */
 (function () {
   'use strict';
   var A = window.VolleyAccount,

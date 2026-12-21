@@ -1,6 +1,7 @@
 /* VolleyLive Coach View — « Duel de poste » (UI-PLAYER-CARD 4.15, docs/specs/UI-COACH-DUEL.md): two players of the same
    position on the same charts. Each has its colour, its letter, its side and its line style; the colour of a figure
-   always tells its level, never the player. */
+   always tells its level, never the player.
+   Spec: docs/specs/UI-COACH-DUEL.md. */
 .rs-back {
   min-height: 40px;
   padding: 0 14px;

@@ -1,4 +1,5 @@
-/* Account card of Settings and account pill of Home (slice A2). Uses the existing .su-card / .su-btn / .su-hint. */
+/* Account card of Settings and account pill of Home (slice A2). Uses the existing .su-card / .su-btn / .su-hint.
+   Spec: docs/specs/UI-HOME.md, SYS-SHARE. */
 .su-account .acc-title,
 .su-account .acc-email {
   font-weight: 700;

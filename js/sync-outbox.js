@@ -3,7 +3,7 @@
  * so every rule is testable in Node. The outbox is plain JSON: the caller keeps it wherever it wants (IndexedDB later).
  *
  * An item leaves the outbox only when the server acknowledged it. Nothing expires and nothing is dropped to free space.
- */
+ * Spec: docs/specs/SYS-SHARE.md, SYS-SERVER. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;

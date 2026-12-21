@@ -27,7 +27,12 @@ reprise ici repasse dans `TO_DO/`, avec ses maquettes et sa spec, avant d'être 
   [UI-SPECTATOR-VIDEO](archive/future-specs/UI-SPECTATOR-VIDEO.md).
 - Suivre un joueur, rôle « proche » validé par le club, accord parental (S6 de l'accueil des spectateurs), avec les
   écrans parents et consentements de la console.
-- Notifications en plus : rappel une heure avant le match, heures calmes, résumé par e-mail.
+- Suivi d'un joueur, ce qui attend la publication par le club : joueurs publiés ou masqués (un nouveau joueur masqué
+  jusqu'à sa publication), délai de publication, tuiles publiées, effectif adverse, données projetées sans erreurs ;
+  joueur indisponible, heure du coup d'envoi, bandeau « Connexion perdue » et reprise du flux (UI-SPECTATOR-FOLLOW-57,
+  -80, -89, -90, -92 à -96, -100 à -102, retirés de la 1.0 le 2026-12-21, texte gardé dans la spec).
+- Notifications en plus : rappel une heure avant le match, heures calmes, résumé par e-mail ; alertes d'un joueur suivi
+  (as, série de services…) envoyées même appli fermée.
 - Connexion Apple et Google.
 
 ## 4. Clubs et administration

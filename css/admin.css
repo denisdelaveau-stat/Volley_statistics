@@ -1,4 +1,5 @@
-/* Volley Horizon administration page (UI-ADMIN). Same night-blue look as the other pages; French only. */
+/* Volley Horizon administration page (UI-ADMIN). Same night-blue look as the other pages; French only.
+   Spec: docs/specs/UI-ADMIN.md. */
 :root {
   color-scheme: dark;
   --ad-bg: #06142b;

@@ -1,4 +1,5 @@
-/* Volley Live Coach UI — ROTATIONS view */
+/* Volley Live Coach UI — ROTATIONS view
+   Spec: docs/specs/UI-COACH-ROTATIONS.md. */
 (function () {
   'use strict';
   var P = window.VolleyCoachParts;

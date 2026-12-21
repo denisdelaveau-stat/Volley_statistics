@@ -1,6 +1,7 @@
 /* Followed players of the Spectator View (UI-SPECTATOR-FOLLOW-17 to -30): the pure rules of the « Mes joueurs » row.
  * At most three players, one slot each, the slot colour belongs to the slot, an unfollow can be undone, the whole state
- * is a small versioned value kept on the device only. No DOM here: js/spectator-follow.js draws it. */
+ * is a small versioned value kept on the device only. No DOM here: js/spectator-follow.js draws it.
+ * Spec: docs/specs/UI-SPECTATOR-FOLLOW.md. */
 (function (root, factory) {
   var api = factory();
   if (typeof module === 'object' && module.exports) module.exports = api;

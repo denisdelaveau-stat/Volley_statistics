@@ -3,7 +3,8 @@
  * service worker takes control of a page that already had one, a small bubble above the bottom buttons offers to
  * reload. Never during a capture: the bubble waits until a menu screen (Home, library, Coach View…) is shown.
  *   VolleyUpdate.notify()  -> a new version is ready (called by the service worker change; tests call it directly)
- *   VolleyUpdate.pending() -> true once a new version is ready */
+ *   VolleyUpdate.pending() -> true once a new version is ready
+ * Spec: docs/specs/SYS-PWA.md. */
 (function () {
   'use strict';
   var MENUS = [

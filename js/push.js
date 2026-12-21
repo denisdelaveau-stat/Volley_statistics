@@ -1,6 +1,7 @@
 /* Web Push of the supporter (slice D2, SYS-SHARE-42): one switch per device. The state is read from the browser, the
  * subscription is saved on the server through functions (never a table). On iPhone it only works for the application
- * installed on the home screen (iOS 16.4 or later), and the permission is asked after a tap. */
+ * installed on the home screen (iOS 16.4 or later), and the permission is asked after a tap.
+ * Spec: docs/specs/SYS-SHARE.md (SYS-SHARE-42, -49). */
 (function () {
   'use strict';
   function lib() {

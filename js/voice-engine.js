@@ -5,7 +5,8 @@
    window.VolleyVoiceEngine:
      supported() · state { status: absent | loading | ready | failed, progress 0..1, error } · cached() → Promise<bool>
      load(onChange) → Promise · listen({ onReady, onPartial, onError }) → { finish() → Promise<{ text, confidence }>, cancel() }
-   A test may define window.VolleyVoiceEngine before this file: it is then kept. */
+   A test may define window.VolleyVoiceEngine before this file: it is then kept.
+   Spec: docs/specs/UI-CAPTURE-VOICE.md. */
 (function () {
   'use strict';
   if (window.VolleyVoiceEngine) return;

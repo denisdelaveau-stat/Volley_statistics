@@ -1,4 +1,5 @@
-/* Volley Live Coach UI v1.13.0 — LIVE COURT, PLAYER FOCUS and shared pastel role palette */
+/* Volley Live Coach UI v1.13.0 — LIVE COURT, PLAYER FOCUS and shared pastel role palette
+   Spec: docs/specs/UI-COACH.md. */
 :root {
   --coach-bg: #031a33;
   --coach-bg2: #062848;

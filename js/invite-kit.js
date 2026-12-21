@@ -6,7 +6,8 @@
  * The invitation of a supporter (scope CLUB_INVITE) opens the same sheet with LIEN and QR only and no channel: the server
  * records « invite » for it.
  *   VolleyInviteKit.open({ url, club, tabs, channels, title, intro })
- * Needs vendor/qrcode/qrcode.js (window.qrcode). */
+ * Needs vendor/qrcode/qrcode.js (window.qrcode).
+ * Spec: docs/specs/UI-LIBRARY.md (UI-LIBRARY-28), SYS-SHARE (SYS-SHARE-45). */
 (function () {
   'use strict';
   var t = window.VolleyI18n.t,

@@ -1,4 +1,4 @@
-/* Volley Horizon entry modes: window.VolleyEntryMode. Working note: docs/specs/UI-WIZARD.md.
+/* Volley Horizon entry modes: window.VolleyEntryMode. Spec: docs/specs/UI-WIZARD.md, UI-CAPTURE.
    A match is entered in one of three modes, chosen in the New Match wizard and stored in match.entryMode:
    SCORE (the score only: two buttons), PLAYER (one followed player, match.focus.player, with T for another player of
    our team and A for the opponent) and FULL (the whole team: the capture as it was before; also every older match).

@@ -76,4 +76,4 @@ motion respected. Texts: `spectator.*` keys.
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-11-28 | First version; replaces `docs/VolleyLive_Score_Fault_Evolution_View_Specification_v1.0.md`, `docs/SCORE_FAULT_EVOLUTION_VIEW_v1.18.0.md` and `docs/LIVE_GRAPH_UPDATE_v1.17.0.md`. |
+| 1.0 | 2026-11-28 | First version; replaces `docs/archive/superseded-specs/VolleyLive_Score_Fault_Evolution_View_Specification_v1.0.md`, `docs/archive/superseded-specs/SCORE_FAULT_EVOLUTION_VIEW_v1.18.0.md` and `docs/archive/superseded-specs/LIVE_GRAPH_UPDATE_v1.17.0.md`. |

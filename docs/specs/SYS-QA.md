@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `SYS-QA` |
 | Status | Current |
-| Version | 1.12 |
+| Version | 1.13 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-21 |
-| Source of truth | `.github/workflows/tests.yml`, `.github/workflows/test-sys-db.yml`, `.github/workflows/test-sys-nightly.yml`, `tests/run_gate.sh`, `pytest.ini`, `.githooks/pre-push`, `tools/targeted_tests.py`, `tools/check_css.mjs`, `tests/conftest.py`, `tests/support/`, `tests/unit/`, `package.json`, `eslint.config.js`, `.prettierrc.json`, `tools/ci_annotate_failures.py`, `tools/generate_manifest.py`, `tests/test_sys/` |
+| Source of truth | `.github/workflows/tests.yml`, `.github/workflows/test-sys-db.yml`, `.github/workflows/test-sys-nightly.yml`, `tests/run_gate.sh`, `pytest.ini`, `.githooks/pre-push`, `tools/targeted_tests.py`, `tools/check_css.mjs`, `tests/conftest.py`, `tests/support/`, `tests/unit/`, `package.json`, `eslint.config.js`, `.prettierrc.json`, `tools/ci_annotate_failures.py`, `tests/test_sys/` |
 | Related specs | SYS-ARCH, SYS-I18N (test language), SYS-SHARE, SYS-SERVER (TEST_SYS), every spec (section 9) |
 
 ## 1. Purpose
@@ -54,8 +54,8 @@ continuous integration runs, and what "done" means for a change.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `SYS-QA-10` | A change is done when lint, Prettier, the unit tests and the gate pass, the specifications it affects are updated in the same commit, and the source manifest is regenerated. | Process |
-| `SYS-QA-11` | Every requirement of every specification is traced to a test or a manual check, every cited test exists, and every specification follows the template; `tests/unit/specs.test.js` checks it. | Traceability |
+| `SYS-QA-10` | A change is done when lint, Prettier, the unit tests and the gate pass, and the specifications it affects are updated in the same commit (git holds the list and the hashes of the source files: there is no separate manifest). | Process |
+| `SYS-QA-11` | Every requirement of every specification is traced to a test or a manual check, every cited test exists, every requirement ID cited exists in its spec, every link leads to a file that exists, the header gives the version and date of the last line of the history, a Current specification has no « Not built » in its traceability, every script and style sheet names existing specs in its header, and every specification follows the template; `tests/unit/specs.test.js` checks it. | Traceability |
 | `SYS-QA-12` | A bug fixed gets a test that fails without the fix. | Process |
 | `SYS-QA-13` | **One reference match**: the repository holds one match, `statistics/data/match_record_reference.json` (unified JSON v2.1, interface-validation reference: three sets, six rotations, a squad rotation (four outside hitters, both opposites and both middle blockers with enough actions for a readable momentum, 10 actions of a kind being needed for a trend; the other squad members stay « Insuffisant »), scripted arcs that raise the coach alerts; the opponent appears as the capture records it: an attack that scores or a fault that gives us the point (`OPPONENT_ACTION`, `POINT` or `ERROR`), no other opponent contact), and its generated copy `statistics/data/reference-fixture.js`. The tests read it and nothing else (the demonstration match of the library and TEST mode, `match_demo_v4.json`, is a separate file; one test of the library reads it); the Capture v1 format is derived from it on the fly (`tests/support/capture_v1.py`, `tests/unit/capture-v1.js`, kept identical), never stored as a second file. Small hand-built matches inside a test, made for one case, are scenarios, not references. | Maintainability |
 | `SYS-QA-14` | **Visual baselines run on Linux only** (`tests/support/visual.py`). On Linux (the CI) a screenshot is compared with its PNG of `tests/visual_baselines/`; a failing one is copied to `tests/_visual_actual/` and the CI publishes that folder as the artifact `visual-actual`; a difference does not stop the test: every screenshot of the test is compared and kept, and the test fails at its end with the list, so one CI run gives every baseline to replace: when the change is wanted, those files become the new baselines. On another operating system the test is skipped (`COMPARE_VISUAL_BASELINES=1` compares anyway); `UPDATE_VISUAL_BASELINES=1` writes the baselines and is refused outside Linux. A baseline is never produced on Windows or macOS. | Determinism; SYS-QA-06 |
@@ -90,8 +90,7 @@ Fixtures: `tests/data/` (Capture v1 reference) and `statistics/data/` (unified v
 | `python tools/targeted_tests.py [--since REF \| --range A B \| --list]` | The tests related to the changed files (`SYS-QA-19`); the pre-push hook passes `--range` |
 | `npm run lint:css` | The CSS guard (`tools/check_css.mjs`; `--update` rewrites `tools/css-baseline.json`) |
 | `powershell -ExecutionPolicy Bypass -File tests/test_sys/run.ps1` | TEST_SYS: asks for the public key, then `pytest tests/test_sys` |
-| `python tools/generate_manifest.py` | Regenerates `SOURCE_MANIFEST_v<VERSION>.txt` |
-| `python tools/wmn_replay.py [--summary] [--config JSON]` | Replays the reference and demonstration matches through What Matters Now and lists the cards per set (tuning, UI-SPECTATOR-NOW-75) |
+| `python tools/wmn_replay.py [--summary] [--config JSON]` | Replays the reference and demonstration matches through What Matters Now and lists the cards per set (tuning of UI-SPECTATOR-16) |
 
 ## 8. Accessibility and language
 
@@ -112,7 +111,7 @@ spec).
 | `SYS-QA-11` | `tests/unit/specs.test.js` |
 | `SYS-QA-13` | `tests/shared/test_unified_json.py::test_fixture_matches_official_v2_1_contract`, `::test_fixture_validates_against_json_schema`; `tests/unit/adapter.test.js` « detects the two supported document formats » (the Capture v1 derived from the reference and the reference itself) |
 | `SYS-QA-14` | `tests/spectator/test_live_graph.py::test_update10_visual_baselines_at_three_viewports` (skipped outside Linux; on Linux it compares and saves the failing screenshots); `.github/workflows/tests.yml` (step « Publish the screenshots of the failing visual tests ») |
-| `SYS-QA-15` | `tests/test_sys/README.md` (each step of the former manual plan and its test); every run of `tests/test_sys/run.ps1` (2026-12-13: 77 passed, 7 skipped without `SUPABASE_DB_URL`, no expected failure left; SYS-SHARE-02 and -16 are built) |
+| `SYS-QA-15` | `tests/test_sys/README.md` (each step of the former manual plan and its test); every run of `tests/test_sys/run.ps1` (2026-12-13: 77 passed, 7 skipped without `SUPABASE_DB_URL`, no expected failure left; SYS-SHARE-02 and -16 are built; 2026-12-21, after audit lot E: 82 passed, the 8 database checks skipped without `SUPABASE_DB_URL` and green in the CI job) |
 | `SYS-QA-12` | Manual review (for example `tests/capture/test_chart_data.py` fails when the chart data is not saved) |
 | `SYS-QA-16` | `tests/run_gate.sh` and `tests/conftest.py` (fixture `browser`); every run of the CI; 2026-12-21: 14 full runs in parallel on 4 and 6 workers, the same 585 passed and 58 skipped as the run one after the other |
 | `SYS-QA-17` | `pytest.ini`; `tests/coach/test_matrix_baseline.py::test_rallye_matrix_matches_the_validated_baseline`, `tests/coach/test_player_card_baseline.py::test_player_blocks_match_the_baseline_in_every_theme` (fail when their baseline is missing) |
@@ -136,3 +135,4 @@ spec).
 | 1.10 | 2026-12-13 | `SYS-QA-15`: TEST_SYS covers SYS-SHARE-13 (send a local match once) and -24 (active club, needs `SUPABASE_DB_URL`). |
 | 1.11 | 2026-12-16 | `SYS-QA-14`: every screenshot of a visual test is compared before it fails; `tools/wmn_replay.py`. |
 | 1.12 | 2026-12-21 | Audit lots C and E: CSS guard in the CI (`SYS-QA-07`); gate in parallel (`SYS-QA-16`); `pytest.ini`, missing baselines fail (`SYS-QA-17`); TEST_SYS every night (`SYS-QA-18`); targeted tests before a push (`SYS-QA-19`); short-lived states checked without a race (§5); `SYS-QA-02` states the test files that still import each other. |
+| 1.13 | 2026-12-21 | Audit lot D: the specification checker also refuses a requirement ID that does not exist, a dead link, a module without a valid `Spec:` header, a header that differs from the last line of the history and a « Not built » in a Current specification (`SYS-QA-11`); no source manifest any more, git holds the files and their hashes (`SYS-QA-10`). |

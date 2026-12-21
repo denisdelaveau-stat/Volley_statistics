@@ -94,7 +94,7 @@ colour only. Texts: `coach.live.*` keys.
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-11-28 | First version; replaces the LIVE COURT part of `docs/VolleyLive_Coach_View_Specification.md`. |
+| 1.0 | 2026-11-28 | First version; replaces the LIVE COURT part of `docs/archive/superseded-specs/VolleyLive_Coach_View_Specification.md`. |
 | 1.1 | 2026-11-28 | PLAYER FOCUS values coloured by status, signed efficiencies, trend colour by direction (-10); the full-screen header fits iPhone landscape. |
 | 1.2 | 2026-11-28 | Coach View targets iPad: LIVE COURT and PLAYER FOCUS fit the screen in portrait and landscape with 44 px buttons; the rotate screen only on phones held in portrait and re-rendered on rotation; SO/BP unsigned (-01, -02). |
 | 1.3 | 2026-12-01 | PLAYER FOCUS (REQ6): values coloured by position with the NAIA MEN — DEFAULT preset (DOM-THRESHOLDS) and their raw counts line (`-10`); curve coloured by value, no black area on Safari (`-13`); trend per skill (`-14`); « neutre » blue and point green for every skill (`-15`); status card, pill and alert in the status colour, « Bon » green only with enough sample (`-16`); attack status by position (`-17`). |

@@ -3,7 +3,8 @@
    recognition language, and normalised to the capture's own ids (players: roster number or 'A'; actions: service,
    reception, set, attack, block, defense, freeball; results: point, neutral, error). A serve or a reception left in
    play carries its quality (« bon », « moyen » : positive, poor). Pure functions, no DOM:
-   tests/unit/voice-command.test.js. */
+   tests/unit/voice-command.test.js.
+   Spec: docs/specs/UI-CAPTURE-VOICE.md. */
 (function () {
   'use strict';
   // Thresholds of the recognition confidence (UI-CAPTURE-VOICE-06), to be calibrated on real gym recordings.

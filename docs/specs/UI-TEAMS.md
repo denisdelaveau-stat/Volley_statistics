@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-TEAMS` |
 | Status | Current |
-| Version | 1.1 |
-| Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-13 |
+| Version | 1.2 |
+| Applies to | Volley Horizon v1.29.0 |
+| Last review | 2026-12-21 |
 | Source of truth | `team-management.js` (`window.VolleyTeams`), `team-management.css`, `index.html` (`#teamsScreen`) |
 | Related specs | UI-WIZARD (uses the teams), UI-HOME (entry), SYS-DATA 6.6 (team library), DOM-LIBERO-01 (libero position) |
 
@@ -65,7 +65,7 @@ workspace PRÉPARATION & SAISIE.
 
 `volleyCapture.library.v1`, `team[<name>]` (SYS-DATA 6.6); the team name is the key.
 
-**Target (decided 2026-12-13, not built).** The base element will be the player, attached to one or more teams; in each team the membership carries the position and the number (one current value, no history), and the teams are attached to a club (migration 008, `docs/specs/SYS-SERVER.md`). The rosters of this screen stay as they are: the new model is not migrated from them. The rule for minors is left for later.
+**Server model (decided 2026-12-13, built: migration 008, administration console UI-ADMIN).** On the server the base element is the player, attached to one or more teams; in each team the membership carries the position and the number (one current value, no history), and the teams are attached to a club (`docs/specs/SYS-SERVER.md`). The rosters of this screen are local and stay as they are: they are neither migrated to the server model nor read from it. The rule for minors is left for later (`docs/BACKLOG.md` §3).
 
 ## 7. Interface
 
@@ -90,5 +90,6 @@ with the keyboard. Texts: `teams.*` keys.
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-11-28 | First version; replaces `docs/VolleyLive_Team_Management_Specification.md` (texts now quoted in French). |
+| 1.0 | 2026-11-28 | First version; replaces `docs/archive/superseded-specs/VolleyLive_Team_Management_Specification.md` (texts now quoted in French). |
 | 1.1 | 2026-12-13 | Target data model noted in section 6: player, membership (position, number), team, club (not built). |
+| 1.2 | 2026-12-21 | Audit lot D: the server model of section 6 is built (migration 008, UI-ADMIN); the local rosters of this screen stay separate. |

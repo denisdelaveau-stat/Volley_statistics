@@ -75,7 +75,7 @@ rank is text. View and category names stay in English (SYS-I18N-08). Texts: `spe
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-11-28 | First version; replaces `docs/VolleyLive_Spectator_Ranking_Specification.md` and `docs/ADVANCED_STATISTICS_RANKING_v1.20.0.md`. |
+| 1.0 | 2026-11-28 | First version; replaces `docs/archive/superseded-specs/VolleyLive_Spectator_Ranking_Specification.md` and `docs/archive/superseded-specs/ADVANCED_STATISTICS_RANKING_v1.20.0.md`. |
 | 1.1 | 2026-12-05 | The figures come from the player model (`VolleyPlayer.stats`: ✓, ✕ and actions of each skill for the set or the match) and each row shows the shared chip (UI-PLAYER-CARD-54, -78); the categories and the three orders are unchanged. |
 | 1.2 | 2026-12-10 | The ranking module and its styles are shared with the Coach View (UI-COACH-RANKING); no change of the screen. |
 | 1.3 | 2026-12-10 | No medal for a value of 0 or less, singular « pt » and « erreur » (`-06`). |

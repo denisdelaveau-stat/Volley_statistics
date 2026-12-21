@@ -1,5 +1,6 @@
 /* Volley Live Coach UI — LIVE COURT, the header shared with the player sheet, and the sheet navigation.
-   The player sheet (PLAYER FOCUS) itself is js/coach-sheet.js; every player figure comes from js/shared-player-model.js. */
+   The player sheet (PLAYER FOCUS) itself is js/coach-sheet.js; every player figure comes from js/shared-player-model.js.
+   Spec: docs/specs/UI-COACH-LIVE.md, DOM-STATS. */
 (function () {
   'use strict';
   var P = window.VolleyCoachParts;

@@ -1,5 +1,6 @@
 /* VolleyLive spectator view — RANKING tab: the shared roster ranking (js/shared-ranking.js) of the set shown
-   (UI-SPECTATOR-RANKING, UI-PLAYER-CARD-54, -78). */
+   (UI-SPECTATOR-RANKING, UI-PLAYER-CARD-54, -78).
+   Spec: docs/specs/UI-SPECTATOR-RANKING.md. */
 (function () {
   'use strict';
   var P = window.VolleySpectatorParts,

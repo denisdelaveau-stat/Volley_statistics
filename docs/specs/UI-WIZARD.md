@@ -83,6 +83,6 @@ Setter zone tabs use `role="tab"` and `aria-selected`; messages are shown in `#s
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-11-28 | First version; replaces the setup sections of `docs/FUNCTIONAL_SPEC.md` and `docs/IMPLEMENTATION_SPEC.md` (v1.6.x). |
+| 1.0 | 2026-11-28 | First version; replaces the setup sections of `docs/archive/superseded-specs/FUNCTIONAL_SPEC.md` and `docs/archive/superseded-specs/IMPLEMENTATION_SPEC.md` (v1.6.x). |
 | 1.1 | 2026-12-11 | The first screen offers « Où enregistrer ce match ? », local or synchronized (`-09`). |
 | 1.2 | 2026-12-18 | Entry screen « Que vas-tu saisir ? » with the match format (`-10`); SCORE (`-11`) and JOUEUR (`-12`) skip the present players and the rotation; `-01`, `-07` for COMPLET. |

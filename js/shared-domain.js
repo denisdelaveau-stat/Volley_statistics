@@ -1,6 +1,7 @@
 /* VolleyLive shared domain constants: storage keys, role labels and court geometry.
    Loaded right after js/shared-dom.js by index.html and spectator.html. Values are frozen: never mutate them.
-   statistics/adapter.js keeps its own copies because it must also run standalone (Node). */
+   statistics/adapter.js keeps its own copies because it must also run standalone (Node).
+   Spec: docs/specs/SYS-DATA.md, DOM-LINEUP, DOM-ROTATION. */
 (function () {
   'use strict';
 

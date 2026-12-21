@@ -2,7 +2,8 @@
    release. The speech engine (js/voice-engine.js: Vosk in the page, French model, offline once downloaded) hears only
    while the button is held; js/voice-command.js parses the words; runtime-input.js records the same event as a tap
    (input source « voice ») and shows the 2-second result card shared with the controller.
-   No audio is kept; a short local log of recognitions (text, decision, timing) helps tuning. */
+   No audio is kept; a short local log of recognitions (text, decision, timing) helps tuning.
+   Spec: docs/specs/UI-CAPTURE-VOICE.md. */
 (function () {
   'use strict';
   var V = window.VolleyVoiceCommand,

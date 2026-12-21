@@ -1,4 +1,5 @@
-/* Invitation kit (onboarding slice S3, js/invite-kit.js) and the counts per channel of the supporters sheet. */
+/* Invitation kit (onboarding slice S3, js/invite-kit.js) and the counts per channel of the supporters sheet.
+   Spec: docs/specs/UI-LIBRARY.md (UI-LIBRARY-28). */
 #inviteKitDialog .share-match {
   margin: 0 0 10px;
   color: var(--mh-muted, #a9c4df);

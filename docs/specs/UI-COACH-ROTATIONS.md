@@ -92,7 +92,7 @@ decision of the product owner.
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-11-28 | First version; replaces the rotations part of `docs/Volley_Live_Live_Statistics_UI_Specification_v1.1.md`. |
+| 1.0 | 2026-11-28 | First version; replaces the rotations part of `docs/archive/superseded-specs/Volley_Live_Live_Statistics_UI_Specification_v1.1.md`. |
 | 1.1 | 2026-11-28 | Side-out and Break point show their own counts (réceptions, services) under the percentage (-04). |
 | 2.0 | 2026-12-06 | Page reworked with the product owner: renamed « Rotations », no top bar, title and selectors on one line (-01); court and five indicators sharing the screen, attack split in SO and BP, status colours (-03, -04); comparison in consolidated and detail modes with bars diverging from 0 and four colours (-05, -07); cards of the best and weakest rotation and the button to the players retired (-06); new overview table with its « % » / « Nombres » views (-08, -09). |
 | 2.1 | 2026-12-06 | Yellow more vivid and orange more orange so that the two tiers differ clearly (section 3, `-07`, `-08`); the « Nombres » view writes the attack as « 2/5/0 » with a legend under the table (`-09`). |

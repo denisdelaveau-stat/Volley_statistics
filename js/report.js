@@ -1,6 +1,7 @@
 /* VolleyLive — Match report generation (UI-REPORTS-GENERATION): load and validate a match document, normalise it into
    the rallies of the Coach View, build the report model (js/report-model.js) and render the HTML report
-   (js/report-html.js). Used by « Rapports de match » (match-hub.js). */
+   (js/report-html.js). Used by « Rapports de match » (match-hub.js).
+   Spec: docs/specs/UI-REPORTS-GENERATION.md. */
 (function () {
   'use strict';
   var t = function (k, p) {
