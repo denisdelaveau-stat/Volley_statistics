@@ -89,7 +89,14 @@ module.exports = [
     languageOptions: { sourceType: 'commonjs', globals: { ...globals.node } },
   },
   {
-    files: ['eslint.config.js', 'supabase/*.mjs', 'supabase/tests/*.mjs', 'tests/test_sys/*.mjs', 'tools/*.mjs'],
+    files: [
+      'eslint.config.js',
+      'supabase/*.mjs',
+      'supabase/functions/**/*.mjs',
+      'supabase/tests/*.mjs',
+      'tests/test_sys/*.mjs',
+      'tools/*.mjs',
+    ],
     languageOptions: { globals: { ...globals.node } },
   },
 ];
