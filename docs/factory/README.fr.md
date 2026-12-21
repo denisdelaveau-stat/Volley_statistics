@@ -51,8 +51,10 @@ Trois règles traversent tout le schéma :
 
 Un skill est un dossier `.claude/skills/<nom>/` avec un fichier `SKILL.md` : un en-tête (nom, description, outils
 permis) puis les instructions, et parfois des scripts. Claude le charge quand le product owner tape `/<nom>`, ou quand
-la description correspond à la tâche. Les skills des commandes GO portent `disable-model-invocation: true` : seul le
-product owner les déclenche, Claude ne commit ni ne pousse de lui-même.
+la description correspond à la tâche. Depuis le 2026-12-21 les mots-clés GO sont facultatifs (SYS-FACTORY-18) : à la fin de chaque changement terminé,
+Claude lance les tests ciblés, met les specs à jour, commit et pousse sur la branche (`go-build`), puis vérifie la CI
+une fois au début de la tâche suivante (`go-cli`). Un changement visible s'arrête d'abord sur la page avant/après.
+Les PR, les merges, GO WEB et `main` restent à la demande.
 
 ### 3.1 `go-build` — GO BUILD
 

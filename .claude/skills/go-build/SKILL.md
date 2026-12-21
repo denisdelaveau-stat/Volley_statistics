@@ -1,13 +1,19 @@
 ---
 name: go-build
-description: GO BUILD — commit the work of the current change on its branch, stamp the build number, push (the pre-push hook runs the targeted tests) and report the build. Use only when the user types GO BUILD or /go-build.
-disable-model-invocation: true
+description: GO BUILD — commit the work of the current change on its branch, stamp the build number, push (the pre-push hook runs the targeted tests) and report the build. Use automatically at the end of each finished change (after the targeted tests and the spec update), or when the user types GO BUILD or /go-build. Never on main, never with --no-verify; a visible change waits for the product owner's OK on the before/after page first.
 argument-hint: "[short subject of the commit]"
 ---
 
 # GO BUILD (SYS-FACTORY-11)
 
 Report in French, one short line each minute while the push runs.
+
+## 0. When (automatic chain, SYS-FACTORY-18)
+Run it on your own once a change the user asked for is finished, in this order: targeted tests
+(`tools/targeted_tests.py`), specs brought in step with the code, then this skill. A visible change (CSS, layout,
+visible text) first goes through the before-after skill and waits for the product owner's OK. Not for a draft, an
+exploration or a set of lettered proposals waiting for a choice. The CI is checked once (go-cli) at the start of the
+next task, never by waiting after the push. Opening a pull request, merging and GO WEB stay on request.
 
 ## 1. Check the branch
 - `git branch --show-current`. On `main`: stop, say « pas de commit sur main », propose a branch name

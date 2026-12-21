@@ -1,7 +1,6 @@
 ---
 name: go-cli
-description: GO CLI — check the CI (GitHub Actions) of the last push of the current branch, or of a given branch or commit, and explain any failure. Use only when the user types GO CLI or /go-cli.
-disable-model-invocation: true
+description: GO CLI — check the CI (GitHub Actions) of the last push of the current branch, or of a given branch or commit, and explain any failure. Use when the user types GO CLI (as plain text) or /go-cli. Read only: never commits, pushes or changes a pull request.
 argument-hint: "[branch|sha]"
 allowed-tools: Bash(python .claude/skills/go-cli/ci_status.py:*), Bash(git fetch:*), Bash(git rev-parse:*), mcp__github__actions_list, mcp__github__actions_get, mcp__github__get_job_logs, mcp__github__list_pull_requests, mcp__github__pull_request_read
 ---
