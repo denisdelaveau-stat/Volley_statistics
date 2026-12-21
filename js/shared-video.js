@@ -98,6 +98,9 @@
     createDelay: createDelay,
     playerUrl: playerUrl,
     DEFAULT_DELAY_S: DEFAULT_DELAY_S,
+    // Version of the filming authorization text ticked by the staff and the trusted spectator (UI-SPECTATOR-VIDEO-24):
+    // bump it with the text of 'share.video.consent' / 'spectator.video.consentSelf'.
+    CONSENT_VERSION: 2,
     MAX_DELAY_S: MAX_DELAY_S,
   };
 });

@@ -1182,7 +1182,8 @@ window.VolleyI18nMessages.en = {
   'spectator.video.addText': 'Filming this match live on Twitch? Every spectator of this match will see your video.',
   'spectator.video.changeText': 'Every spectator of this match will see the new channel.',
   'spectator.video.setBy': 'Added by {name} at {time}.',
-  'spectator.video.consentSelf': 'I am allowed to film and broadcast this match.',
+  'spectator.video.consentSelf':
+    'The home club and the people filmed (the parents for minors) have agreed that this match is filmed and broadcast.',
   'spectator.video.replaces': 'If a video is already shown, yours replaces it.',
   'spectator.video.save': 'SAVE',
   'spectator.video.cancel': 'Cancel',
@@ -1195,7 +1196,8 @@ window.VolleyI18nMessages.en = {
   'share.video.intro': 'The Spectator View works without video.',
   'share.video.field': 'Twitch channel name or address',
   'share.video.placeholder': 'volleyliveclub',
-  'share.video.consent': 'I confirm that the club is allowed to film and broadcast this match.',
+  'share.video.consent':
+    'The home club and the people filmed (the parents for minors) have agreed that this match is filmed and broadcast.',
   'share.video.save': 'SAVE THE VIDEO',
   'share.video.remove': 'Remove the video',
   'share.video.saved': 'Video saved: spectators will see it at the next update.',

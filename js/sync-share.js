@@ -316,6 +316,7 @@
         p_match_id: c.matchId,
         p_channel: video ? video.channel : '',
         p_consent: !!video,
+        p_consent_version: window.VolleyVideo.CONSENT_VERSION, // migration 016
       })
     ).then(
       function (r) {
@@ -342,7 +343,7 @@
         provider: 'TWITCH',
         channel: channel,
         consentConfirmedAt: new Date().toISOString(),
-        consentTextVersion: 1,
+        consentTextVersion: window.VolleyVideo.CONSENT_VERSION,
       });
       current.videoInput = channel;
       current.videoMessage = t('share.video.saved');

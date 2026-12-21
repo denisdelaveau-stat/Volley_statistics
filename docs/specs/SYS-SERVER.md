@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `SYS-SERVER` |
 | Status | Current |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-21 |
-| Source of truth | `supabase/migrations/001_core.sql` to `015_club_quota.sql`, `supabase/functions/notify-match-start/`, `supabase/tests/database/` (pgTAP), `supabase/apply-remote.mjs`, `supabase/tests/run-remote.mjs` |
+| Source of truth | `supabase/migrations/001_core.sql` to `016_video_consent_version.sql`, `supabase/functions/notify-match-start/`, `supabase/tests/database/` (pgTAP), `supabase/apply-remote.mjs`, `supabase/tests/run-remote.mjs` |
 | Related specs | SYS-SHARE (product rules: accounts, clubs, links, supporters, notifications), SYS-SEC, SYS-JSON, SYS-QA (TEST_SYS) |
 
 The table-by-table description in French is `docs/BASE_DE_DONNEES.md` (migrations 001 to 007; the later ones are
@@ -85,6 +85,7 @@ carries them.
 | `013_directory_and_final_result` | Team levels, club directory, `public_match`, final result notification (SYS-SHARE-47 to -49) |
 | `014_admin_console` | Lists and settings for the platform administrator (SYS-SHARE-50) |
 | `015_club_quota` | Storage quota per club: `clubs.match_quota` (200), `club_storage`, `create_match` refuses a new match beyond it, `admin_set_club_quota` (SYS-SHARE-27) |
+| `016_video_consent_version` | Version of the filming authorization text kept with the video: `matches.video_consent_version`, `set_match_video(…, p_consent_version)` (UI-SPECTATOR-VIDEO-24) |
 
 A second device rebuilds the capture document from the events (`js/sync-document.js`): the last match object, the
 action and line-up events in server order without those voided by `EVENT_VOIDED`, and the chart data of the current set.
@@ -106,14 +107,14 @@ the user as is.
 
 | Requirement | Verified by |
 |---|---|
-| `SYS-SERVER-01`, `-15`, `-17` | pgTAP 001 to 015 on the test project, run by `tests/test_sys/test_database.py::test_0b_every_pgtap_check_passes_on_the_test_project` (base); `tests/test_sys/test_devices.py::test_3_accounts_are_isolated_bruno_never_sees_alices_matches`, `::test_7_a_scorer_reads_neither_events_nor_links_but_sees_the_club` (base), `tests/test_sys/test_supporters.py::test_10_8_a_supporter_never_reads_the_club_matches_themselves` |
+| `SYS-SERVER-01`, `-15`, `-17` | pgTAP 001 to 016 on the test project, run by `tests/test_sys/test_database.py::test_0b_every_pgtap_check_passes_on_the_test_project` (base); `tests/test_sys/test_devices.py::test_3_accounts_are_isolated_bruno_never_sees_alices_matches`, `::test_7_a_scorer_reads_neither_events_nor_links_but_sees_the_club` (base), `tests/test_sys/test_supporters.py::test_10_8_a_supporter_never_reads_the_club_matches_themselves` |
 | `SYS-SERVER-03` | `tests/test_sys/test_offline_accounts.py::test_2_points_wait_offline_then_arrive_in_order_without_duplicate` (no duplicate after a resend); `tests/test_sys/test_requirements.py::test_share_07_a_second_device_cannot_write_the_match` (`WRITER_CONFLICT`); pgTAP 001 |
 | `SYS-SERVER-05` | `tests/test_sys/test_requirements.py::test_server_05_events_are_append_only` |
 | `SYS-SERVER-06` | pgTAP 001 (revision, sequence and state in one call); `tests/test_sys/test_share.py::test_5_8_the_end_of_the_match_reaches_the_visitor` |
 | `SYS-SERVER-12` | `tests/test_sys/test_requirements.py::test_server_12_an_event_too_large_is_refused`; the rate limit is not tested |
 | `SYS-SERVER-13` | `tests/test_sys/test_requirements.py::test_share_01_a_point_reaches_the_follower_within_3_seconds`; spike `supabase/spike/latency.html` (2026-12-11) |
 | `SYS-SERVER-14` | `tests/test_sys/test_secrets.py::test_server_14_no_secret_in_the_repository` |
-| `SYS-SERVER-18` | pgTAP files 001 to 015, one per migration, green on the test project (`tests/test_sys/test_database.py::test_0b_every_pgtap_check_passes_on_the_test_project`) |
+| `SYS-SERVER-18` | pgTAP files 001 to 016, one per migration, green on the test project (`tests/test_sys/test_database.py::test_0b_every_pgtap_check_passes_on_the_test_project`) |
 | `SYS-SERVER-19` | pgTAP 007 and 013 (queue, recipients, kinds); `tests/test_sys/test_notifications.py::test_12_one_notification_only_for_the_followed_team_and_the_switch_on` (base); delivery by the push service: by hand (SYS-MANUAL-TESTS §3, §6), not yet installed on the test project |
 
 ## 10. History
@@ -126,3 +127,4 @@ the user as is.
 | 0.8 – 0.14 | 2026-12-17 – 18 | Migrations 009 to 014 (video, privacy, notify from a link, invitation kit, directory and final result, admin console); `apply-remote.mjs`; test data cleanup by `tests/test_sys/db.mjs cleanup`. |
 | 1.0 | 2026-12-20 | The built part moves to `docs/specs/` with status Current: `-01`, `-03`, `-05`, `-06`, `-12` to `-15`, `-17`, rewritten to match the code; new `-18` (migrations and their tests) and `-19` (notification queue). The target (`-02`, `-04`, `-07` to `-11`, `-16`, event engine, projections, statistics, API, observability) stays in `docs/archive/future-specs/SYS-SERVER-NEXT.md`. |
 | 1.1 | 2026-12-21 | Migration 015 (storage quota per club, SYS-SHARE-27) and its pgTAP file. |
+| 1.2 | 2026-12-21 | Migration 016 (version of the filming authorization, UI-SPECTATOR-VIDEO-24) and its pgTAP file. |

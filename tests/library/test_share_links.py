@@ -183,7 +183,7 @@ def test_the_share_sheet_sets_and_removes_the_twitch_channel_of_the_recorded_mat
     sheet.locator("[data-share-video-consent]").check()
     sheet.locator("[data-share-video-save]").click()
     video = stored_video(page)
-    assert video["provider"] == "TWITCH" and video["channel"] == "club_44" and video["consentTextVersion"] == 1
+    assert video["provider"] == "TWITCH" and video["channel"] == "club_44" and video["consentTextVersion"] == 2
     assert sheet.locator("[data-share-video-input]").input_value() == "club_44"
     sheet.locator("[data-share-video-remove]").click()
     assert stored_video(page) is None

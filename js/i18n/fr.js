@@ -1189,7 +1189,8 @@ window.VolleyI18nMessages.fr = {
     'Vous filmez ce match en direct sur Twitch ? Tous les spectateurs de ce match verront votre vidéo.',
   'spectator.video.changeText': 'Tous les spectateurs de ce match verront la nouvelle chaîne.',
   'spectator.video.setBy': 'Ajoutée par {name} à {time}.',
-  'spectator.video.consentSelf': 'J’ai l’autorisation de filmer et de diffuser ce match.',
+  'spectator.video.consentSelf':
+    'Le club qui reçoit le match et les personnes filmées (les parents pour les mineurs) ont accepté que ce match soit filmé et diffusé.',
   'spectator.video.replaces': 'Si une vidéo est déjà affichée, la vôtre la remplace.',
   'spectator.video.save': 'ENREGISTRER',
   'spectator.video.cancel': 'Annuler',
@@ -1202,7 +1203,8 @@ window.VolleyI18nMessages.fr = {
   'share.video.intro': 'La vue Spectateur fonctionne sans vidéo.',
   'share.video.field': 'Nom ou adresse de la chaîne Twitch',
   'share.video.placeholder': 'volleyliveclub',
-  'share.video.consent': 'Je confirme que le club a l’autorisation de filmer et diffuser ce match.',
+  'share.video.consent':
+    'Le club qui reçoit le match et les personnes filmées (les parents pour les mineurs) ont accepté que ce match soit filmé et diffusé.',
   'share.video.save': 'ENREGISTRER LA VIDÉO',
   'share.video.remove': 'Retirer la vidéo',
   'share.video.saved': 'Vidéo enregistrée : les spectateurs la verront à la prochaine mise à jour.',
