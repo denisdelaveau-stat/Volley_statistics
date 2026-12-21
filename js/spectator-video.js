@@ -382,7 +382,11 @@
   function renderSheet() {
     var sheet = stage.querySelector('#videoDelaySheet');
     sheet.hidden = !state.sheet;
-    if (!state.sheet) return after();
+    if (!state.sheet) {
+      if (sheetHold) sheetHold.release();
+      sheetHold = null;
+      return after();
+    }
     sheet.innerHTML =
       '<h2 id="videoDelayTitle">' +
       esc(t('spectator.video.delayTitle')) +
@@ -396,8 +400,26 @@
       '<button type="button" class="video-secondary" id="videoDelayZero">' +
       esc(t('spectator.video.delayZero')) +
       '</button></div>';
+    // The delay sheet keeps the keyboard; Escape closes it and the focus goes back to « Retard ».
+    if (!sheetHold)
+      sheetHold = window.VolleyDom.holdFocus(
+        function () {
+          return stage.querySelector('#videoDelaySheet:not([hidden])');
+        },
+        function () {
+          state.sheet = false;
+          renderSheet();
+        },
+        {
+          back: function () {
+            return stage.querySelector('#videoDelay');
+          },
+        }
+      );
+    else sheetHold.refocus();
     after();
   }
+  var sheetHold = null;
 
   build();
   // The document already loaded before this script (archive of the device, or the copy kept for a share link).

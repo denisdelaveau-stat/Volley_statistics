@@ -557,7 +557,7 @@
   padding: 2px 8px;
   border: 1px solid var(--muted);
   border-radius: 6px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.06em;
   color: var(--muted);
@@ -588,7 +588,7 @@
   border-radius: 6px;
   background: #21e4df;
   color: #07121f;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 900;
 }
 

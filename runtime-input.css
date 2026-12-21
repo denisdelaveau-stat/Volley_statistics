@@ -162,7 +162,7 @@ html.runtime-capture-active .score-line {
   color: #fff;
 }
 .runtime-capture-active .board .set-badge {
-  font-size: 10px;
+  font-size: 11px;
 }
 .runtime-capture-active .board .digit-box {
   min-width: 36px;
@@ -294,7 +294,7 @@ html.runtime-capture-active .score-line {
   display: block;
   overflow: hidden;
   margin-top: 2px;
-  font-size: 9px;
+  font-size: 11px;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -1333,7 +1333,7 @@ html.runtime-fit .gamepad-inline-status.four button {
     gap: 4px;
   }
   .runtime-set {
-    font-size: 10px;
+    font-size: 11px;
   }
 }
 
@@ -1587,7 +1587,7 @@ html.runtime-fit .gamepad-inline-status.four button {
 }
 .set-lineup-slot small {
   color: #ffd9b8;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 900;
 }
 .set-lineup-slot strong {

@@ -349,7 +349,7 @@ h2 {
 }
 .home-btn small {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
   opacity: 0.78;
@@ -359,7 +359,7 @@ h2 {
 }
 
 .home-version {
-  font-size: 10px;
+  font-size: 11px;
   opacity: 0.68;
   margin-top: 8px;
 }
@@ -469,7 +469,7 @@ h2 {
 }
 .su-btn small {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   opacity: 0.82;
   margin-top: 2px;
@@ -702,7 +702,7 @@ h2 {
   white-space: nowrap;
 }
 .roster-player-role {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 1000;
   letter-spacing: 0.06em;
   color: var(--ix-ink, #0d2b4f);
@@ -713,7 +713,7 @@ h2 {
   justify-content: center;
   gap: 9px;
   flex-wrap: wrap;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 900;
 }
 .roster-checks label {
@@ -860,7 +860,7 @@ h2 {
 }
 .rotation-slot-role {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 1000;
   letter-spacing: 0.04em;
 }
@@ -909,7 +909,7 @@ h2 {
 .rotation-picker-grid button small,
 .libero-picker-button small {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
 }
 .rotation-picker-grid button.selected,
 .libero-picker-button.selected {
@@ -1069,7 +1069,7 @@ h2 {
     gap: 4px;
   }
   .team-role-row button {
-    font-size: 10px;
+    font-size: 11px;
   }
 
   .rotation-circle,
@@ -1118,7 +1118,7 @@ h2 {
   overflow: hidden;
 }
 .bench-row .touch small {
-  font-size: 9px;
+  font-size: 11px;
   line-height: 1.05;
   max-width: 100%;
 }
@@ -1197,7 +1197,7 @@ h2 {
   color: var(--rc);
 }
 .touch small.tag {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   color: #c2410c;
   opacity: 1;
@@ -1390,7 +1390,7 @@ h2 {
   display: none;
 }
 .bench-row .touch .rl {
-  font-size: 9px;
+  font-size: 11px;
   margin-top: 1px;
 }
 .bench-row .touch .tag {
@@ -1502,7 +1502,7 @@ h2 {
 .su-matrix-all td small {
   display: block;
   color: var(--ix-muted, #64748b);
-  font-size: 10px;
+  font-size: 11px;
 }
 .su-matrix-all tr.current th,
 .su-matrix-all tr.current td {

@@ -48,6 +48,8 @@ reprise ici repasse dans `TO_DO/`, avec ses maquettes et sa spec, avant d'être 
 - Abonnés : qui prévient les parents ; un lien d'abonnement qui expire ou limité en nombre ; un club qui retire un
   abonné.
 - Équipes : un nom mal écrit dans un match crée une seconde équipe ; écran de fusion.
+- Console en anglais : `admin.html` et `js/admin.js` sont en français en dur (environ 140 textes) ; les passer par
+  `VolleyI18n` (audit lot G, reporté après la 1.0 le 2026-12-21).
 
 ## 5. Imports
 

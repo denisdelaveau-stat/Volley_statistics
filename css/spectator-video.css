@@ -191,7 +191,7 @@ body.video-on .spectator-nav {
   display: none;
 }
 .video-last-title {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   color: var(--muted);
 }
@@ -560,7 +560,7 @@ body.video-on .live-card-grid {
 .video-panels .home-action {
   margin-top: 0;
   padding: 2px 4px;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0;
 }
 .video-panels .away-marker {
@@ -586,7 +586,7 @@ body.video-on .live-card-grid {
 .video-panels .rally-caption {
   width: 62px;
   height: 18px;
-  font-size: 9px;
+  font-size: 11px;
 }
 
 /* Phone and tablet in portrait: the video from one edge of the screen to the other, whatever the page padding. */

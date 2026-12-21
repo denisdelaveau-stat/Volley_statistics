@@ -888,6 +888,13 @@
   // DEMO_REV names the content of the file (the first 12 hex digits of the SHA-256 of its JSON.stringify): a copy that
   // carries it is up to date, so the file is neither downloaded nor compared again (audit lot F). The unit test
   // tests/unit/demo-revision.test.js fails when the file changes without DEMO_REV. Silent when the file cannot be read.
+  // The source of a match made on this device is stored as a fixed English name (kept in the saved data): it is shown
+  // in the language of the interface.
+  var SOURCE_LABEL = {
+    'Saved local match': 'library.sourceSaved',
+    'Completed local match': 'library.sourceCompleted',
+    'Current match': 'library.sourceCurrent',
+  };
   var DEMO_FILE = 'match_demo_v4.json',
     DEMO_REV = 'b687ff6bc8b1',
     DEMO_FORMER = ['match_record_reference.json', 'match_demo_v2.json', 'match_demo_v3.json'];
@@ -994,7 +1001,10 @@
         ],
         [t('library.fieldOrigin'), t(sum.imported ? 'library.originImported' : 'library.originLocal')],
         [t('library.fieldAccess'), t(sum.imported ? 'library.accessReadOnly' : 'library.accessLocal')],
-        [t('library.fieldSource'), sum.sourceName || 'NA'],
+        [
+          t('library.fieldSource'),
+          SOURCE_LABEL[sum.sourceName] ? t(SOURCE_LABEL[sum.sourceName]) : sum.sourceName || 'NA',
+        ],
       ];
     $('matchInfoFields').innerHTML = fields
       .map(function (field) {

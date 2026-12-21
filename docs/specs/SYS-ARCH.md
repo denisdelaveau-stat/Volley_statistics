@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-ARCH` |
 | Status | Current |
-| Version | 1.16 |
+| Version | 1.17 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-21 |
 | Source of truth | `index.html`, `spectator.html`, `admin.html`, `privacy.html`, `js/`, `vendor/`, `statistics/adapter.js`, `eslint.config.js` (global namespaces) |
@@ -83,7 +83,7 @@ The lists below are the `<script>` tags of each page, in order.
 
 | Namespace | Module | Role | Spec |
 |---|---|---|---|
-| `VolleyDom` | `js/shared-dom.js` | `esc()` for HTML | SYS-SEC |
+| `VolleyDom` | `js/shared-dom.js` | `esc()` for HTML; `holdFocus()` keeps the keyboard in a dialog built of plain elements | SYS-SEC, SYS-DESIGN-12 |
 | `VolleyDomain` | `js/shared-domain.js` | Storage keys, `readStored()`, `pct()`, `parseHash()`, `hhmm()`, role maps, `court`, `lineup` | SYS-DATA, DOM-ROTATION, DOM-LINEUP |
 | `VolleyTheme` | `js/shared-theme.js` | Visual theme (NUIT, CARBONE, CLAIR, INTENSE), applied before the first paint | SYS-DESIGN, UI-HOME |
 | `VolleyRole` | `js/shared-role.js` | Role chosen in Settings (home cards) | UI-HOME |
@@ -188,3 +188,4 @@ parsed (SYS-I18N). Accessibility rules are specified per screen (UI-*) and globa
 | 1.14 | 2026-12-05 | UI-PLAYER-CARD: namespaces `VolleyPlayer`, `VolleyPlayerUI`, `VolleyScoreGap`; load order with the player model, the player sheet and its tabs; `js/coach-attack.js` removed (its rows are the tab « Attaque »). |
 | 1.15 | 2026-12-21 | Audit lot D: four pages (`admin.html`, `privacy.html`); bundled `vendor/supabase` and `vendor/qrcode` in `-01`; load order regenerated from the pages (theme, role, entry mode, set start, sync, sharing, push, supporters, roster, duel, ranking, team, test mode, video, follow, WMN, notifications); namespaces table completed; `-04` states which namespaces ESLint declares. |
 | 1.16 | 2026-12-21 | Audit lot F: `-11` lists the modules that may keep a literal key and the shared helpers (`pct`, `parseHash`, `hhmm`, `VolleyDom.esc` only); `admin.html` loads `js/shared-dom.js`; the unused alias `VolleyMatchLibrary` is removed. |
+| 1.17 | 2026-12-21 | Audit lot G: `VolleyDom.holdFocus` (focus of the dialogs built of plain elements, SYS-DESIGN-12). |

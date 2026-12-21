@@ -655,7 +655,7 @@ a {
   background: var(--sp-surface, #053450);
   color: var(--sp-accent, #6feaff);
   padding: 3px 9px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 1000;
 }
 .tl-row.newest-first .last-point {
@@ -670,7 +670,7 @@ a {
   position: absolute;
   top: calc(100% + 31px);
   color: var(--sp-watch, #fde68a);
-  font-size: 10px;
+  font-size: 11px;
 }
 .timeline-empty,
 .timeline-warning {
@@ -1010,7 +1010,7 @@ a {
 .rally-label {
   fill: var(--sp-text, #a9c8e0);
   font:
-    10px Inter,
+    11px Inter,
     'Segoe UI',
     Arial,
     sans-serif;
@@ -1240,7 +1240,7 @@ a {
     font-size: 16px;
   }
   .chart-y-labels {
-    font-size: 10px;
+    font-size: 11px;
   }
 }
 
@@ -1825,7 +1825,7 @@ a {
   }
   .spectator-nav button {
     padding: 2px;
-    font-size: 9px;
+    font-size: 11px;
   }
 }
 
@@ -1842,7 +1842,7 @@ a {
   gap: 5px;
   padding: 3px 9px;
   border-radius: 99px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.5px;
   white-space: nowrap;
@@ -2143,7 +2143,7 @@ a {
   height: 16px;
   border-radius: 3px;
   font-style: normal;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 900;
   line-height: 16px;
   text-align: center;

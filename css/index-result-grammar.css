@@ -29,7 +29,7 @@
   font-size: 14px;
 }
 .bench-row .touch .rl {
-  font-size: 8px;
+  font-size: 11px;
 }
 
 @media (max-width: 360px) {
@@ -223,7 +223,7 @@
   border-radius: 7px;
   background: #fff1f2;
   color: #b91c1c;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 900;
   line-height: 1;
   touch-action: manipulation;
@@ -255,7 +255,7 @@
     min-width: 40px !important;
     padding-left: 4px !important;
     padding-right: 4px !important;
-    font-size: 9px !important;
+    font-size: 11px !important;
   }
 }
 
@@ -306,7 +306,7 @@
 .libero-seat-name {
   max-width: 100%;
   color: #f8fafc;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 900;
   white-space: nowrap;
   overflow: hidden;
@@ -314,6 +314,6 @@
 }
 .libero-seat small {
   color: #cbd5e1;
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 0.08em;
 }

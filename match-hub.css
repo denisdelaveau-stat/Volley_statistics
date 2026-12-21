@@ -700,7 +700,7 @@
   border: 1px solid var(--nav-cyan);
   border-radius: 999px;
   color: var(--nav-cyan);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 950;
   letter-spacing: 0.12em;
 }
@@ -808,7 +808,7 @@
   border: 1px solid var(--nav-cyan);
   border-radius: 999px;
   color: var(--nav-cyan);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 950;
   letter-spacing: 0.12em;
 }
@@ -885,7 +885,7 @@
 }
 .navigation-principle strong {
   color: var(--nav-cyan);
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.1em;
 }
 .navigation-principle span {
@@ -922,7 +922,7 @@
   border: 1px solid var(--mh-line, #7e8fa4);
   border-radius: 999px;
   color: var(--mh-text, #c8d2dd);
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 900;
 }
 
@@ -953,7 +953,7 @@
   margin-left: 3px;
   border-radius: 999px;
   background: var(--mh-surface, rgba(0, 0, 0, 0.25));
-  font-size: 10px;
+  font-size: 11px;
 }
 .library-list {
   display: grid;
@@ -1051,7 +1051,7 @@
     height: 44px;
   }
   .library-filters button {
-    font-size: 9px;
+    font-size: 11px;
     padding: 5px 2px;
   }
 
@@ -1163,7 +1163,7 @@
   text-align: left;
 }
 .library-topbar > button span {
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.08em;
   vertical-align: 2px;
 }
@@ -1198,7 +1198,7 @@
   border: 1px solid var(--mh-line, #6e87a2);
   border-radius: 999px;
   color: var(--mh-text, #d5dfeb);
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 900;
 }
 #matchLibraryScreen .match-library {
@@ -2014,7 +2014,7 @@ html:not([data-theme]) #matchLibraryScreen .library-brand-ball {
   height: 18px;
   padding: 0 6px;
   border-radius: 4px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.4px;
   line-height: 1;
