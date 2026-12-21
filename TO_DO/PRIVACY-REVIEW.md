@@ -107,7 +107,7 @@ Les écarts 1 et 3 à 6 sont corrigés (SYS-DATA 1.19, SYS-SEC 1.2, migration 01
 | # | Écart | Action | Qui | État |
 |---|---|---|---|---|
 | 2 | Pas de lien « Confidentialité » sur le site | Lien dans le pied du site (la page de l'appli est faite, build 475) | moi | À faire (GO WEB) |
-| 7 | Texte d'autorisation de filmer sans version notée | Noter la version (déjà `consentTextVersion: 1` côté marqueur) et l'ajouter côté supporter | moi | À faire |
+| 7 | Texte d'autorisation de filmer sans version notée | Texte unique version 2, gardé par le serveur (migration 016, UI-SPECTATOR-VIDEO-24) | moi | Fait (2026-12-21) |
 | 8 | Éditeur et contact | Nom publié (ou non) et adresse e-mail dédiée | toi | À faire |
 | 9 | Validation de cette relecture | Relire, corriger, valider | toi | À faire |
 | 10 | Confirmation d'e-mail désactivée sur le projet de test | L'activer en production | toi | À faire (production) |

@@ -5,7 +5,7 @@
  * - No video yet: « ＋ VIDÉO » at the end of the set bar, and an invitation « Vous filmez ce match sur Twitch ? » under it
  *   while the match is live (closed with ✕ for the browser session).
  * - A video: « Changer la chaîne Twitch › » in the sheet of the delay pill.
- * - Both open the same sheet: the channel, « J'ai l'autorisation de filmer et de diffuser ce match. », ENREGISTRER /
+ * - Both open the same sheet: the channel, the filming authorization (text version 2, UI-SPECTATOR-VIDEO-24), ENREGISTRER /
  *   Annuler, and « Retirer la vidéo » when changing. The new channel reaches every spectator with the next read.
  * Spec: docs/specs/UI-SPECTATOR-VIDEO.md. */
 (function () {
@@ -229,7 +229,12 @@
     sheet.message = '';
     draw();
     Promise.resolve(
-      A.client().rpc('set_match_video', { p_match_id: matchId, p_channel: channelName, p_consent: !!sheet.consent })
+      A.client().rpc('set_match_video', {
+        p_match_id: matchId,
+        p_channel: channelName,
+        p_consent: !!sheet.consent,
+        p_consent_version: window.VolleyVideo.CONSENT_VERSION, // migration 016
+      })
     ).then(
       function (r) {
         if (!sheet) return;

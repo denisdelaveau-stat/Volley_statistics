@@ -645,6 +645,14 @@ Un club garde au plus 200 matchs sur le serveur (environ 1 Mo chacun) ; un match
 3. Relever la limite d'un club (admin plateforme, SQL Editor) :
    `select public.admin_set_club_quota('<id du club>', 400);`
 
+### 5.14 Version de l'autorisation de filmer (migration `016`)
+
+Le serveur garde la version du texte « autorisation de filmer » cochée avec la vidéo d'un match
+(`matches.video_consent_version`, version 2 depuis le 2026-12-21).
+
+1. Appliquer la migration : `node supabase/apply-remote.mjs`, puis `--yes`.
+2. Tests : `node supabase/tests/run-remote.mjs` (8 vérifications de plus dans `016_video_consent_version.test.sql`).
+
 ## 6. Les règles de sécurité, expliquées
 
 1. **Aucune écriture directe.** Les rôles `anon` et `authenticated` ne peuvent faire ni `insert`, ni `update`, ni

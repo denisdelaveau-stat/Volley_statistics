@@ -68,7 +68,7 @@ def test_a_trusted_spectator_sees_the_button_and_the_invitation_and_adds_the_vid
     page.check("#videoShareConsent")
     page.click("#videoShareSave")
     page.wait_for_timeout(100)
-    assert rpc(page, "set_match_video") == [{"p_match_id": "m1", "p_channel": "fan_cam", "p_consent": True}]
+    assert rpc(page, "set_match_video") == [{"p_match_id": "m1", "p_channel": "fan_cam", "p_consent": True, "p_consent_version": 2}]
     assert sheet.is_hidden()
     # The next read of the match brings the channel: the button and the invitation go, the video comes.
     page.evaluate("d => VolleySpectator.setLive(d)", with_video(live_match(), "fan_cam"))
@@ -128,7 +128,7 @@ def test_with_a_video_the_delay_sheet_changes_or_removes_the_channel(browser):
     shot(page, "video-share-iphone13-change")
     page.click("#videoShareRemove")
     page.wait_for_timeout(100)
-    assert rpc(page, "set_match_video") == [{"p_match_id": "m1", "p_channel": "", "p_consent": False}]
+    assert rpc(page, "set_match_video") == [{"p_match_id": "m1", "p_channel": "", "p_consent": False, "p_consent_version": 2}]
     assert sheet.is_hidden()
     assert errors == []
     page.close()
