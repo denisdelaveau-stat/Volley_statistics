@@ -36,6 +36,7 @@ do $$ begin perform tests.act_as('17171717-0000-0000-0000-000000000001'); end $$
 insert into t_ids select 'club', public.create_club('Santé Volley 17')::text;
 select public.create_match('17171717-0000-0000-0000-0000000000a1', (select v::uuid from t_ids where k = 'club'), 'Santé_vs_Nice');
 select public.create_match('17171717-0000-0000-0000-0000000000a2', (select v::uuid from t_ids where k = 'club'), 'Santé_vs_Cannes');
+select public.create_match('17171717-0000-0000-0000-0000000000a3', (select v::uuid from t_ids where k = 'club'), 'Santé_vs_Antibes');
 select public.ingest_events('17171717-0000-0000-0000-0000000000a1', 'dev-17', jsonb_build_array(
   tests.ev(1, 'h1', 'MATCH_CREATED', '{"match":{"id":"x"}}'),
   tests.ev(2, 'h2', 'MATCH_STARTED')));
@@ -67,10 +68,12 @@ do $$ begin perform tests.act_as('17171717-0000-0000-0000-000000000001'); end $$
 select throws_ok($$select public.admin_health()$$, 'P0001', 'FORBIDDEN', 'a club admin does not read the report');
 select throws_ok($$select public.health_report()$$, '42501', null, 'nor the internal report');
 
--- The thresholds: the club at its quota, a notification stuck, a live match silent for 3 hours.
+-- The thresholds: the club at its quota, a notification stuck, a live match silent for 3 hours. Events are append only
+-- (001): the silent match is a LIVE match with no event, created 3 hours ago.
 reset role;
-update public.clubs set match_quota = 2 where id = (select v::uuid from t_ids where k = 'club');
-update public.match_events set received_at = now() - interval '3 hours' where match_id = '17171717-0000-0000-0000-0000000000a1';
+update public.clubs set match_quota = 3 where id = (select v::uuid from t_ids where k = 'club');
+update public.matches set status = 'LIVE', created_at = now() - interval '3 hours'
+  where id = '17171717-0000-0000-0000-0000000000a3';
 delete from public.match_notifications where match_id = '17171717-0000-0000-0000-0000000000a1';
 insert into public.match_notifications (match_id, queued_at) values ('17171717-0000-0000-0000-0000000000a1', now() - interval '20 minutes');
 
@@ -78,10 +81,11 @@ do $$ begin perform tests.act_as('17171717-0000-0000-0000-000000000003'); end $$
 create temp table t_report as select public.admin_health() as r;
 select ok((select r -> 'alerts' from t_report) @> '["CLUB_QUOTA", "NOTIFICATION_STUCK", "LIVE_SILENT", "SYNC_REJECTED"]',
   'the platform reads the report and its alerts');
-select ok((select r -> 'clubsNearQuota' from t_report) @> '[{"club": "Santé Volley 17", "used": 2, "quota": 2}]',
+select ok((select r -> 'clubsNearQuota' from t_report) @> '[{"club": "Santé Volley 17", "used": 3, "quota": 3}]',
   'the club at its quota is named');
 select ok((select r -> 'stuckNotifications' from t_report) @> '[{"title": "Santé_vs_Nice"}]', 'the stuck notification is named');
-select ok((select r -> 'silentLive' from t_report) @> '[{"title": "Santé_vs_Nice"}]', 'the silent live match is named');
+select ok((select r -> 'silentLive' from t_report) @> '[{"title": "Santé_vs_Antibes"}]', 'the silent live match is named');
+
 select ok((select (r -> 'rejections' -> 'byCode') @> '[{"code": "QUOTA_REACHED"}]' from t_report), 'the refusals are counted by code');
 
 -- The nightly check calls the report as the owner of the database, with the size of the plan.
