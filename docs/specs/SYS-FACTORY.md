@@ -119,6 +119,7 @@ the tooling (skills, agents, comments): English, like the code.
 |---|---|
 | `SYS-FACTORY-01`, `-02` | Manual: review of the pull request of each slice; `git grep` finds no key (`sb_publishable_`, `ghp_`, `github_pat_`, `sbp_`) under `.claude/` and in `.mcp.json` |
 | `SYS-FACTORY-03`, `-17` | Manual: `/go-build` on `main` is refused; the permissions of `.claude/settings.json` deny a push to `main` and `--no-verify` |
+| `SYS-FACTORY-18` | Manual: one change carried to the end without a keyword: the targeted tests, the spec update, the commit and the push follow on their own; a visible change stops on the before/after page |
 | `SYS-FACTORY-04`, `-05` | Manual: one run of each keyword command, its steps compared with the requirement |
 | `SYS-FACTORY-10` to `-16` | Manual: one real use of each skill on a lot of work (for example the next audit or release item), result noted in the pull request |
 | `SYS-FACTORY-20`, `-23`, `-24` | Manual: one run of each subagent; the main conversation receives the report only |
