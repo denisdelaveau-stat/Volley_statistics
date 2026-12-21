@@ -20,6 +20,7 @@
 .vl-cel {
   --vl-cel-color: #ff542d;
   --vl-cel-ms: 1500ms;
+  --vl-cel-band: min(46%, 360px);
   position: relative;
   display: grid;
   place-items: center;
@@ -33,9 +34,9 @@
 }
 
 /* Variant B « case de manga » (2026-12-21): a screen-toned band of the action colour crosses the view diagonally like
-   a manga panel, speed streaks run along it, the title slides across, the player sits in a caption box. No onomatopoeia. */
-.vl-cel {
-  --vl-cel-band: min(46%, 360px);
+   a manga panel, speed streaks run along it, the title slides across, the player sits in a caption box. No onomatopoeia.
+   The band gives one short jolt from 16 % of the duration. */
+.vl-cel-layer > .vl-cel {
   animation: vl-cel-shake 260ms steps(2) calc(var(--vl-cel-ms) * 0.16) 1;
 }
 .vl-cel-band,
