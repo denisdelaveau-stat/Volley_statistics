@@ -206,17 +206,21 @@ def test_an_unreadable_switch_value_reads_as_on(browser):
     page.close()
 
 
-def test_the_brand_and_both_switches_hold_on_one_line_on_a_phone(browser):
+def test_the_brand_and_the_switches_hold_on_one_line_on_a_phone(browser):
+    # « REPÈRES ON », the « Son » icon and the « Anim. » check box, 44 px each (UI-SPECTATOR-CELEBRATIONS-40).
     for viewport in [IPHONE_13, {"width": 360, "height": 740}]:
         page, errors = open_spectator(browser, archive_v2(rows(MOMENTUM)), viewport=viewport)
         for _ in range(2):  # ON, then OFF (the longer words)
-            brand, wmn, sound = page.evaluate(
-                """() => ['.spectator-brand', '#wmnToggle', '#soundToggle'].map(s => document.querySelector(s).getBoundingClientRect().toJSON())"""
+            brand, wmn, sound, anim = page.evaluate(
+                """() => ['.spectator-brand', '#wmnToggle', '#soundToggle', '#animCheck'].map(s => document.querySelector(s).getBoundingClientRect().toJSON())"""
             )
             assert brand["right"] <= wmn["left"] - 4 and wmn["right"] <= sound["left"], (viewport, brand, wmn)
-            assert sound["right"] <= viewport["width"] and wmn["height"] >= 36
+            assert sound["right"] <= anim["left"] and anim["right"] <= viewport["width"], (viewport, sound, anim)
+            assert wmn["height"] >= 36 and sound["width"] >= 44 and anim["width"] >= 44
+            assert wmn["top"] == sound["top"] == anim["top"] or abs(wmn["top"] - anim["top"]) < 6
             page.click("#wmnToggle")
             page.click("#soundToggle")
+            page.click("#animCheck")
         page.close()
 
 

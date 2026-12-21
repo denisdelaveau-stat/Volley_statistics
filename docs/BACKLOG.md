@@ -25,9 +25,6 @@ reprise ici repasse dans `TO_DO/`, avec ses maquettes et sa spec, avant d'être 
   tests encore à écrire (détecteur désactivé, rejeu identique, chiffres du texte présents dans la preuve).
 - Vidéo complète (API Twitch, calage central, Companion View) : brouillon
   [UI-SPECTATOR-VIDEO](archive/future-specs/UI-SPECTATOR-VIDEO.md).
-- Animations de diffusion (KILL, BLOCK, ACE, SET POINT, SET WON, SET LOST, MATCH WON) en grand calque au-dessus de la vue,
-  à la place des cartes animées : brouillon aligné
-  [UI-SPECTATOR-CELEBRATIONS](archive/future-specs/UI-SPECTATOR-CELEBRATIONS.md) (décisions du 2026-12-21, maquettes à faire).
 - Suivre un joueur, rôle « proche » validé par le club, accord parental (S6 de l'accueil des spectateurs), avec les
   écrans parents et consentements de la console.
 - Suivi d'un joueur, ce qui attend la publication par le club : joueurs publiés ou masqués (un nouveau joueur masqué

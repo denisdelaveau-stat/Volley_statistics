@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/ranking.css">
   <link rel="stylesheet" href="css/spectator-follow.css">
   <link rel="stylesheet" href="css/spectator-effects.css">
+  <link rel="stylesheet" href="css/spectator-celebrations.css">
   <link rel="stylesheet" href="css/spectator-video.css">
   <link rel="stylesheet" href="css/spectator-notify.css">
   <link rel="stylesheet" href="css/spectator-clubs.css">
@@ -41,7 +42,8 @@
     <span class="visually-hidden" id="archiveBadge">LIVE</span>
     <span class="header-toggles">
       <button type="button" class="sound-toggle wmn-toggle" id="wmnToggle" aria-pressed="true" title="Afficher les repères en direct" data-i18n-attr="title:spectator.wmn.toggleLabel">REPÈRES ON</button>
-      <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="true">SOUND ON</button>
+      <button type="button" class="sound-toggle icon-toggle" id="soundToggle" aria-pressed="true" aria-label="Son" title="Son activé" data-i18n-attr="aria-label:spectator.soundLabel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="ico-on" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="ico-off" d="M16 9l6 6M22 9l-6 6"/></svg></button>
+      <label class="anim-check" id="animCheck" title="Animations activées"><input type="checkbox" id="animToggle" checked aria-label="Animations" data-i18n-attr="aria-label:spectator.animLabel"><span aria-hidden="true" data-i18n="spectator.animShort">Anim.</span></label>
     </span>
   </header>
 
@@ -212,6 +214,7 @@
 <script src="js/spectator-follow.js"></script>
 <script src="js/spectator-timeline.js"></script>
 <script src="js/spectator-graph.js"></script>
+<script src="js/spectator-celebrations.js"></script>
 <script src="js/spectator-effects.js"></script>
 <script src="js/spectator-wmn.js"></script>
 <script src="js/spectator-wmn-view.js"></script>

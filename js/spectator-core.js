@@ -265,6 +265,8 @@
       players[p.playerId] = {
         number: p.number,
         name: p.name || t('spectator.playerN', { n: p.number }),
+        // First name as given, empty when unknown (badge of the action overlays, js/spectator-celebrations.js).
+        firstName: p.name || '',
         role: role(p.role || p.position),
         teamId: p.teamId,
         focus: p.activityFocus === true || p.focus === true,
@@ -432,6 +434,7 @@
       roster[String(p.number)] = {
         number: p.number,
         name: p.name || t('spectator.playerN', { n: p.number }),
+        firstName: p.name || '',
         role: role(p.position || p.role),
         // Activity Focus (set per player in the new-match wizard): timeline effects (js/spectator-effects.js).
         focus: p.focus === true || p.activityFocus === true,

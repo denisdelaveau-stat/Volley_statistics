@@ -176,11 +176,11 @@
   }
 }
 
-/* A phone holds the brand and the two switches on one line: smaller brand and compact switches. */
+/* A phone holds the brand, « REPÈRES » and the two 44 px icons on one line: smaller brand and compact switches. */
 @media (max-width: 480px) {
   .spectator-app .spectator-brand {
-    gap: 7px;
-    font-size: 16px;
+    gap: 6px;
+    font-size: 15px;
     letter-spacing: 0;
   }
   .spectator-app .brand-ball {
@@ -188,7 +188,7 @@
     height: 22px;
   }
   .header-toggles {
-    gap: 5px;
+    gap: 4px;
   }
   /* Room for wider fonts (Linux): the brand keeps at least 4 px before REPÈRES at 390 px. */
   .header-toggles .sound-toggle {
@@ -200,14 +200,15 @@
 @media (max-width: 375px) {
   .spectator-app .spectator-brand {
     gap: 5px;
-    font-size: 14.5px;
+    font-size: 13.5px;
   }
   .spectator-app .brand-ball {
     width: 18px;
     height: 18px;
   }
   .header-toggles {
-    gap: 4px;
+    right: 10px;
+    gap: 3px;
   }
   /* 11 px minimum (SYS-DESIGN-11): narrower sides keep the brand 4 px before the switches at 360 px (Linux fonts). */
   .header-toggles .sound-toggle {
