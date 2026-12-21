@@ -38,6 +38,7 @@ Requirements not implemented yet are in `TO_DO/` (release 1.0) or `docs/BACKLOG.
 | [SYS-SEC](SYS-SEC.md) | Security and data integrity | Current |
 | [SYS-QA](SYS-QA.md) | Quality: tests, gate and continuous integration | Current |
 | [SYS-DESIGN](SYS-DESIGN.md) | Visual design system | Current |
+| [SYS-FACTORY](SYS-FACTORY.md) | Development factory: skills, subagents and MCP servers | Draft |
 
 ### 2.2 Domain rules
 
