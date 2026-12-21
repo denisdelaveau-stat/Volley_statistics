@@ -2,6 +2,7 @@
 engine of Safari on iPhone and iPad), the brand, and the layout of the main screens on the three devices, in both
 languages and both themes. Runs in every test run (no key needed)."""
 import io
+import time
 import json
 
 import pytest
@@ -62,17 +63,24 @@ def mean_light(png):
 
 def test_14_1_to_14_3_the_animation_starts_dark_dawns_shows_the_slogan_without_artefact(engine):
     context, page, errors = launch(engine)
+    opened = time.monotonic()
+
+    def at(ms):
+        # Waits until `ms` after the opening: the time a screenshot takes (long on a busy machine) does not add up
+        # over the 8.2 s of the animation.
+        page.wait_for_timeout(max(0, ms - (time.monotonic() - opened) * 1000))
+
     assert page.locator("#vhSplash").count() == 1, "14.1: it starts at once"
     assert page.evaluate("getComputedStyle(document.documentElement).backgroundColor") == "rgb(1, 3, 10)", "14.1: no white"
-    page.wait_for_timeout(600)
+    at(600)
     night = mean_light(page.screenshot())
     assert night < 40, ("14.2: night sky first", night)
-    page.wait_for_timeout(4800)
+    at(5400)
     dawn = mean_light(page.screenshot())
     assert dawn > night + 5, ("14.2: the dawn lights the screen", night, dawn)
-    page.wait_for_timeout(900)
-    shot = page.screenshot()
+    at(6300)
     words = page.locator("#vhSplash .slogan span").all_inner_texts()
+    shot = page.screenshot()
     assert " ".join(words).upper() == "VOIR PLUS LOIN", words
     rows, cols = pink_lines(shot)
     assert rows == [] and cols == [], ("14.3: no pink line", engine[0], rows[:5], cols[:5])

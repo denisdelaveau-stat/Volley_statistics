@@ -114,7 +114,7 @@
 }
 .coach-nav {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 5px;
   padding: 5px;
   border-radius: 16px;
@@ -1015,9 +1015,6 @@
 }
 
 /* v1.13.0 — LIVE COURT and PLAYER FOCUS, landscape reference layouts */
-.coach-nav {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
 .coach-nav .player-focus-tab:not([hidden]) {
   display: block;
 }

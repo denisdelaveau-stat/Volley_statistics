@@ -846,7 +846,6 @@ html[data-runtime-mode='GAMEPAD'] #historyToggle {
   width: 100%;
   height: 100%;
   overflow: visible;
-  background: transparent;
 }
 .gamepad-touch-sector {
   cursor: pointer;

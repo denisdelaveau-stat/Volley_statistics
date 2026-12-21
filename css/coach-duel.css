@@ -374,7 +374,6 @@ html[data-tone='light'] .duel-detail {
   height: auto;
   margin: 0 auto;
   border: 0;
-  background: transparent;
 }
 .duel-curve-na {
   display: grid;

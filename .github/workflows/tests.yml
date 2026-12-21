@@ -31,6 +31,9 @@ jobs:
       - name: Prettier (JavaScript and CSS)
         run: npx prettier --check .
 
+      - name: CSS (no new duplicate selector or !important)
+        run: npm run lint:css
+
       - name: Unit tests (node:test)
         run: npm run test:unit
 
@@ -41,7 +44,7 @@ jobs:
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install pytest playwright numpy pillow python-docx jsonschema
+          pip install pytest pytest-xdist pytest-timeout playwright numpy pillow python-docx jsonschema
           python -m playwright install --with-deps chromium webkit
 
       # Each failing test is also published as an annotation, readable on the run page and through the public

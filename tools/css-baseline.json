@@ -1,0 +1,122 @@
+{
+  "coach.css": {
+    "duplicates": 17,
+    "important": 18
+  },
+  "css/admin.css": {
+    "duplicates": 1,
+    "important": 0
+  },
+  "css/coach-duel.css": {
+    "duplicates": 2,
+    "important": 3
+  },
+  "css/coach-home.css": {
+    "duplicates": 0,
+    "important": 0
+  },
+  "css/coach-insights.css": {
+    "duplicates": 0,
+    "important": 1
+  },
+  "css/coach-matrix.css": {
+    "duplicates": 0,
+    "important": 0
+  },
+  "css/coach-overview.css": {
+    "duplicates": 0,
+    "important": 0
+  },
+  "css/coach-roster.css": {
+    "duplicates": 2,
+    "important": 0
+  },
+  "css/coach-set-summary.css": {
+    "duplicates": 0,
+    "important": 6
+  },
+  "css/coach-sheet.css": {
+    "duplicates": 1,
+    "important": 0
+  },
+  "css/coach-team.css": {
+    "duplicates": 0,
+    "important": 0
+  },
+  "css/index-capture-layout.css": {
+    "duplicates": 0,
+    "important": 0
+  },
+  "css/index-result-grammar.css": {
+    "duplicates": 2,
+    "important": 14
+  },
+  "css/index-theme.css": {
+    "duplicates": 16,
+    "important": 15
+  },
+  "css/invite-kit.css": {
+    "duplicates": 0,
+    "important": 1
+  },
+  "css/player-card.css": {
+    "duplicates": 3,
+    "important": 0
+  },
+  "css/ranking.css": {
+    "duplicates": 0,
+    "important": 0
+  },
+  "css/spectator-clubs.css": {
+    "duplicates": 0,
+    "important": 0
+  },
+  "css/spectator-effects.css": {
+    "duplicates": 0,
+    "important": 3
+  },
+  "css/spectator-follow.css": {
+    "duplicates": 4,
+    "important": 0
+  },
+  "css/spectator-notify.css": {
+    "duplicates": 0,
+    "important": 1
+  },
+  "css/spectator-video.css": {
+    "duplicates": 2,
+    "important": 0
+  },
+  "css/splash.css": {
+    "duplicates": 0,
+    "important": 0
+  },
+  "css/sync-account.css": {
+    "duplicates": 1,
+    "important": 1
+  },
+  "css/test-mode.css": {
+    "duplicates": 0,
+    "important": 0
+  },
+  "css/themes.css": {
+    "duplicates": 0,
+    "important": 73
+  },
+  "match-hub.css": {
+    "duplicates": 12,
+    "important": 56
+  },
+  "runtime-input.css": {
+    "duplicates": 4,
+    "important": 11
+  },
+  "spectator.css": {
+    "duplicates": 10,
+    "important": 13
+  },
+  "team-management.css": {
+    "duplicates": 0,
+    "important": 8
+  }
+}

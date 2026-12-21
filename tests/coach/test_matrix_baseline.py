@@ -57,8 +57,10 @@ def snapshot(browser):
 
 def test_rallye_matrix_matches_the_validated_baseline(browser):
     current = snapshot(browser)
-    if os.environ.get("UPDATE_BASELINES") == "1" or not BASELINE.exists():
+    if os.environ.get("UPDATE_BASELINES") == "1":
         BASELINE.write_text(json.dumps(current, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    # A missing baseline fails: it is written only on purpose (UPDATE_BASELINES=1), never by a normal run.
+    assert BASELINE.exists(), f"Missing baseline {BASELINE.name}: UPDATE_BASELINES=1 writes it"
     expected = json.loads(BASELINE.read_text(encoding="utf-8"))
     for theme in THEMES:
         assert current[theme]["header"] == expected[theme]["header"], theme
