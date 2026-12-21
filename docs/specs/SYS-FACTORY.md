@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-FACTORY` |
 | Status | Draft |
-| Version | 1.3 |
+| Version | 1.4 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-21 |
 | Source of truth | `.claude/skills/`, `.claude/agents/`, `.claude/settings.json`, `.mcp.json`; also: `.githooks/`, `tools/targeted_tests.py`, `tools/stamp_build.py`, `tests/run_gate.sh` |
@@ -63,7 +63,7 @@ Supabase after release 1.0.
 | `SYS-FACTORY-14` | `/before-after` takes screenshots of the screens touched by a visual change at `main` (worktree) and on the branch, for iPhone 13 (390 × 844), iPad (landscape and portrait) and computer, Nuit theme, Coach View on iPad only; compares them pixel by pixel; puts the changed screens side by side in one private page for the product owner and waits for his choice. Its scripts live in the skill folder, not in the scratchpad. | `SYS-DESIGN`; product owner (mock-ups before build) |
 | `SYS-FACTORY-15` | `/test-sys` runs `tests/test_sys` against the test server with the public key given in the command, in parallel, and reports the failures; it says which tests were skipped for lack of `SUPABASE_DB_URL`. | `SYS-QA-18` |
 | `SYS-FACTORY-16` | `/audit-lot` starts a lot of `TO_DO/AUDIT-PLAN.md`: branch from the up-to-date base, work, then on completion removes the lot from the plan, updates the specs and states what is left. | Rule of 2026-12-20 (TO_DO = open work only) |
-| `SYS-FACTORY-17` | The keyword skills `go-build` and `go-cli` may be loaded by Claude (no `disable-model-invocation`); the product owner can still type them. The limits that keep commits safe are the branch rule, the pre-push hook and the denied commands (`SYS-FACTORY-03`, `-04`), not the trigger. | `SYS-FACTORY-03`, `-04` |
+| `SYS-FACTORY-17` | The keyword skills of the automatic chain (`go-test`, `go-spec`, `go-build`, `go-cli`) and `test-sys` may be loaded by Claude (no `disable-model-invocation`); the product owner can still type them. `audit-lot` starts a lot only on the product owner's request (`disable-model-invocation: true`). The limits that keep commits safe are the branch rule, the pre-push hook and the denied commands (`SYS-FACTORY-03`, `-04`), not the trigger. | `SYS-FACTORY-03`, `-04` |
 
 ### 4.3 Subagents
 
@@ -133,3 +133,4 @@ the tooling (skills, agents, comments): English, like the code.
 | 1.1 | 2026-12-21 | Slice F2: GitHub MCP server in `.mcp.json` (remote, toolsets limited, token `GITHUB_PAT`) and `.claude/settings.json` (writing tools denied); `ci_status.py` uses the same token (`-30`, section 7). |
 | 1.2 | 2026-12-21 | `go-cli` is read only and no longer carries `disable-model-invocation`: « GO CLI » typed as plain text runs it (`-17`). |
 | 1.3 | 2026-12-21 | Automatic chain: tests, specs, commit and push at the end of each change without a GO keyword; `go-build` loadable by Claude; stop for the before/after of a visible change (`-17`, `-18`). |
+| 1.4 | 2026-12-21 | Slice F3: skills `go-test`, `go-spec`, `test-sys`, `audit-lot` and subagents `test-runner` (model haiku), `reviewer` (read only) in `.claude/skills/` and `.claude/agents/` (`-10`, `-13`, `-15`, `-16`, `-17`, `-20`, `-23`). |

@@ -41,8 +41,8 @@ Three rules run through the whole diagram:
 | Skill `go-build` | `.claude/skills/go-build/SKILL.md` | GO BUILD: commit, build, push, report | Delivered (F1) |
 | Skill `go-cli` | `.claude/skills/go-cli/` (`ci_status.py`) | GO CLI: state of the CI and cause of a failure | Delivered (F1) |
 | Skill `before-after` | `.claude/skills/before-after/` (`shots.py`, `compare.py`) | Before/after screenshots and validation page | Delivered (F1) |
-| Skills `go-test`, `go-spec`, `test-sys`, `audit-lot` | `.claude/skills/…` | The other commands and procedures | Planned |
-| Subagents `test-runner`, `reviewer` | `.claude/agents/*.md` | Verbose tests and review outside the conversation | Planned (F3) |
+| Skills `go-test`, `go-spec`, `test-sys`, `audit-lot` | `.claude/skills/…` | The other commands and procedures | Delivered (F3) |
+| Subagents `test-runner`, `reviewer` | `.claude/agents/*.md` | Verbose tests and review outside the conversation | Delivered (F3) |
 | GitHub MCP server | `.mcp.json`, `.claude/settings.json` | PRs, CI, logs, annotations | Delivered (F2) |
 | Supabase MCP server | `.mcp.json` | Read only: logs, state of migrations | After 1.0 (F4) |
 
@@ -136,7 +136,7 @@ flowchart LR
 - Two runs of the same code give identical pixels: any difference is a real change.
 - `compare.py` crops the changed area and writes `index.html`, published as a private page.
 
-### 3.4 Planned skills
+### 3.4 Other skills (F3)
 
 | Skill | Command | What it does |
 |---|---|---|
@@ -286,7 +286,7 @@ sequenceDiagram
 |---|---|---|
 | F1 | skills `go-build`, `go-cli`, `before-after`; this documentation | Delivered |
 | F2 | GitHub MCP server, `.claude/settings.json` | Delivered |
-| F3 | subagents `test-runner` and `reviewer`; skills `go-test`, `go-spec`, `test-sys`, `audit-lot` | Planned |
+| F3 | subagents `test-runner` and `reviewer`; skills `go-test`, `go-spec`, `test-sys`, `audit-lot` | Delivered |
 | F4 | Supabase MCP server, read only | After 1.0 |
 
 This documentation is updated at each delivered slice, together with the SYS-FACTORY specification.

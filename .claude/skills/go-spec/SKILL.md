@@ -1,0 +1,20 @@
+---
+name: go-spec
+description: GO SPEC — bring the specifications in docs/specs up to date with the current change (requirements, traceability, version, history), then check them. Use automatically at the end of each finished change, after go-test and before go-build, or when the user types GO SPEC or /go-spec.
+allowed-tools: Bash(node --test tests/unit/specs.test.js), Bash(npx prettier:*), Bash(git diff:*), Bash(git status:*)
+---
+
+# GO SPEC (SYS-FACTORY-13)
+
+Step 2 of the automatic chain (SYS-FACTORY-18). Edits spec files only; the commit is go-build's.
+
+1. `git diff --name-only` (and `git diff --name-only origin/main...` for the branch): find the specs the change
+   touches. Each spec's header names its `Source of truth`; `docs/specs/` lists them all.
+2. For each spec touched:
+   - add or rewrite the requirement rows (`SYS-XXX-NN`, never reuse a number), in English;
+   - trace every new requirement in the acceptance section (a test file or « Manual: ... »);
+   - add a history row; the header `Version` equals the last history row; `Last review` = today;
+   - a built item leaves `TO_DO/` (TO_DO holds open release-1.0 work only; after 1.0 → `docs/BACKLOG.md`).
+3. `node --test tests/unit/specs.test.js` (numbering, traceability, versions) and
+   `npx prettier --check docs/` (`--write` on the files you changed only).
+4. Report in French in one line: the specs touched and their new version. No commit.

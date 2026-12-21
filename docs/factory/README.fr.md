@@ -42,8 +42,8 @@ Trois règles traversent tout le schéma :
 | Skill `go-build` | `.claude/skills/go-build/SKILL.md` | GO BUILD : commit, build, push, compte rendu | Livré (F1) |
 | Skill `go-cli` | `.claude/skills/go-cli/` (`ci_status.py`) | GO CLI : état de la CI et cause d'un échec | Livré (F1) |
 | Skill `before-after` | `.claude/skills/before-after/` (`shots.py`, `compare.py`) | Captures avant/après et page de validation | Livré (F1) |
-| Skills `go-test`, `go-spec`, `test-sys`, `audit-lot` | `.claude/skills/…` | Les autres commandes et procédures | Prévu |
-| Subagents `test-runner`, `reviewer` | `.claude/agents/*.md` | Tests bavards et relecture hors de la conversation | Prévu (F3) |
+| Skills `go-test`, `go-spec`, `test-sys`, `audit-lot` | `.claude/skills/…` | Les autres commandes et procédures | Livré (F3) |
+| Subagents `test-runner`, `reviewer` | `.claude/agents/*.md` | Tests bavards et relecture hors de la conversation | Livré (F3) |
 | Serveur MCP GitHub | `.mcp.json`, `.claude/settings.json` | PR, CI, journaux, annotations | Livré (F2) |
 | Serveur MCP Supabase | `.mcp.json` | Lecture seule : journaux, état des migrations | Après la 1.0 (F4) |
 
@@ -137,7 +137,7 @@ flowchart LR
 - Deux séries du même code donnent des pixels identiques : toute différence est un vrai changement.
 - `compare.py` recadre la zone modifiée et produit `index.html`, publiée comme page privée.
 
-### 3.4 Skills prévus
+### 3.4 Autres skills (F3)
 
 | Skill | Commande | Ce qu'il fait |
 |---|---|---|
@@ -287,7 +287,7 @@ sequenceDiagram
 |---|---|---|
 | F1 | skills `go-build`, `go-cli`, `before-after` ; cette documentation | Livré |
 | F2 | serveur MCP GitHub, `.claude/settings.json` | Livré |
-| F3 | subagents `test-runner` et `reviewer` ; skills `go-test`, `go-spec`, `test-sys`, `audit-lot` | Prévu |
+| F3 | subagents `test-runner` et `reviewer` ; skills `go-test`, `go-spec`, `test-sys`, `audit-lot` | Livré |
 | F4 | serveur MCP Supabase en lecture seule | Après la 1.0 |
 
 Cette documentation est mise à jour à chaque tranche livrée, en même temps que la spec SYS-FACTORY.
