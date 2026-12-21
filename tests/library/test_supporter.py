@@ -1,75 +1,8 @@
 """Supporters (slice D1): landing page of a subscription link, « Mes équipes », live matches of the ticked teams."""
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "home"))
-from test_account import STUB  # noqa: E402
-from helpers import APP_URI  # noqa: E402
-
-TOKEN = "d4" * 24
-LINK = "#subscribe=" + TOKEN + "&p=ihnbrgiidyrejisvcysj&k=sb_publishable_test"
-
-SERVER = """
-window.__calls = [];
-window.__subs = [{ clubId: 'club-1', name: 'Antibes Volley', teams: [
-  { id: 't-u18', name: 'Antibes U18', followed: false }, { id: 't-u15', name: 'Antibes U15', followed: true }] }];
-window.__live = [{ matchId: '5b1f0a52-3c1d-4e0b-9a37-2f6d8c1e7a90', title: 'Antibes U15_vs_Nice_2026-12-12', lastSequence: 4, score: { set: 1, a: 9, b: 7 } }];
-window.__linkOk = true;
-(function () {
-  var cc = __stub.createClient;
-  __stub.createClient = function () {
-    var c = cc();
-    c.from = function () {
-      var q = { select: function () { return q; }, eq: function () { return q; }, order: function () { return q; },
-        limit: function () { return Promise.resolve({ data: [{ id: 'club-1' }] }); },
-        then: function (ok, err) { return Promise.resolve({ data: [] }).then(ok, err); } };
-      return q;
-    };
-    c.rpc = function (name, args) {
-      window.__calls.push({ name: name, args: args });
-      if (name === 'subscription_club') return Promise.resolve(window.__linkOk ? { data: { name: 'Antibes Volley' } } : { error: { message: 'NOT_FOUND' } });
-      if (name === 'accept_subscription') return Promise.resolve(window.__linkOk ? { data: { clubId: 'club-1', name: 'Antibes Volley' } } : { error: { message: 'NOT_FOUND' } });
-      if (name === 'my_subscriptions') return Promise.resolve({ data: window.__subs });
-      if (name === 'my_live_matches') return Promise.resolve({ data: window.__subs.length ? window.__live : [] });
-      if (name === 'follow_team') {
-        window.__subs[0].teams.forEach(function (t) { if (t.id === args.p_team) t.followed = args.p_follow; });
-        return Promise.resolve({ data: null });
-      }
-      if (name === 'leave_club') { window.__subs = []; return Promise.resolve({ data: null }); }
-      return Promise.resolve({ data: null });
-    };
-    return c;
-  };
-})();
-"""
-
-
-def open_app(browser, signed_in=False, configured=True, subs=True, link=None, invalid=False):
-    page = browser.new_page(viewport={"width": 390, "height": 844})
-    errors = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.add_init_script(STUB)
-    if signed_in:
-        page.add_init_script("window.__session = { user: { id: 'u1', email: 'fan@exemple.com' } };")
-    page.add_init_script(SERVER)
-    if not subs:
-        page.add_init_script("window.__subs = [];")
-    if invalid:
-        page.add_init_script("window.__linkOk = false;")
-    page.goto(APP_URI)
-    page.evaluate("localStorage.clear(); sessionStorage.clear()")
-    if configured:
-        page.evaluate("localStorage.setItem('volleyLive.syncConfig.v1', JSON.stringify({url: 'https://x.supabase.co', key: 'sb_publishable_test'}))")
-    if link:
-        page.goto(APP_URI + link)
-    else:
-        page.reload()
-    page.wait_for_timeout(700)
-    return page, errors
-
-
-def calls(page, name):
-    return page.evaluate("window.__calls.filter(c => c.name === %r)" % name)
+from account_support import STUB
+from helpers import APP_URI
+from library_support import LINK, TOKEN, calls, open_app
+from library_support import SUPPORTERS as SERVER
 
 
 def test_the_link_shows_the_club_then_signing_in_subscribes_and_shows_the_teams(browser):

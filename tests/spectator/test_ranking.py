@@ -6,58 +6,10 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageStat
 
 from helpers import APP_URI
-from spectator_support import archive_v2, open_spectator
+from spectator_support import archive_v2, open_spectator, ranking_fixture
 from visual import check_baseline, visual_baselines_or_skip
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-def ranking_fixture():
-    data = archive_v2([
-        (0, 1, "HOME", "AWAY"),
-        (0, 2, "HOME", "HOME"),
-        (1, 2, "AWAY", "HOME"),
-        (1, 3, "HOME", "AWAY"),
-    ])
-    data["players"] = [
-        {"playerId": "p12", "teamId": "home", "number": 12, "name": "Sam", "role": "OH"},
-        {"playerId": "p7", "teamId": "home", "number": 7, "name": "Alex", "role": "OPP"},
-        {"playerId": "p8", "teamId": "home", "number": 8, "name": "Blair", "role": "MB"},
-        {"playerId": "p99", "teamId": "away", "number": 99, "name": "Opponent", "role": "OH"},
-    ]
-    # Keep the rally timeline valid while excluding its terminal actions from Ranking.
-    for event in data["events"]:
-        event["actionType"] = "SET"
-        event["playerId"] = "p12"
-    extras = [
-        ("x1", "r1", "p7", "ATTACK", "POINT"),
-        ("x2", "r2", "p7", "ATTACK", "POINT"),
-        ("x3", "r3", "p8", "ATTACK", "POINT"),
-        ("x4", "r4", "p8", "ATTACK", "ERROR"),
-        ("x5", "r1", "p8", "BLOCK", "POINT"),
-        ("x6", "r2", "p8", "DEFENCE", "CONTINUE"),
-        ("x7", "r3", "p7", "RECEPTION", "CONTINUE"),
-        ("x8", "r4", "p7", "SERVICE", "ERROR"),
-        ("x9", "r4", "p7", "SERVICE", "ERROR"),
-        ("x10", "r4", "p99", "ATTACK", "POINT"),
-    ]
-    for order, (event_id, rally_id, player_id, action, result) in enumerate(extras, 20):
-        data["events"].append(
-            {
-                "eventId": event_id,
-                "eventType": "ACTION",
-                "rallyId": rally_id,
-                "setNumber": 1,
-                "sequenceNumber": order,
-                "actionOrder": order,
-                "teamId": "away" if player_id == "p99" else "home",
-                "playerId": player_id,
-                "actionType": action,
-                "evaluation": result,
-                "status": "ACTIVE",
-            }
-        )
-    return data
 
 
 def test_archive_tabs_are_renamed_and_ranking_is_available(browser):
@@ -117,7 +69,6 @@ def test_ranking_empty_state_is_gray_zero_na_and_has_no_demo_values(browser):
     assert color == "rgb(154, 167, 182)"
     assert not errors
     page.close()
-
 
 
 def test_v1_20_visual_baselines_for_ranking(browser, tmp_path):

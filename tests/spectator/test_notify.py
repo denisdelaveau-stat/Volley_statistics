@@ -3,8 +3,13 @@
 recorded; the server checks themselves are in supabase/tests/database/011_notify_from_share.test.sql."""
 import json
 
+from helpers import calls
 from spectator_support import SPECTATOR_URI
-from test_share_link import TOKEN, LINK, rows
+from spectator_support import LIVE_MATCH as MATCH
+from spectator_support import SHARE_LINK as LINK
+from spectator_support import SHARE_TOKEN as TOKEN
+from spectator_support import live_point as point
+from spectator_support import live_rows as rows
 
 TEST_ROLE = None
 IPHONE_13 = {"width": 390, "height": 844}
@@ -64,9 +69,6 @@ def open_link(browser, target=TEAM, link=LINK, storage=None, session=False):
     page.wait_for_timeout(1500)
     return page, errors
 
-
-def calls(page, name):
-    return [c for c in page.evaluate("window.__calls") if c["name"] == name]
 
 
 def test_no_button_when_the_club_did_not_make_the_team_followable(browser):
@@ -187,7 +189,6 @@ def test_the_button_and_the_sheet_fit_the_iphone_13(browser):
 
 
 def test_the_invitation_comes_at_the_end_of_a_set(browser):
-    from test_share_link import MATCH, point
     page, errors = open_link(browser)
     assert page.locator("#notifySheet").count() == 0
     more = [point(i + 4, i + 3, 0) for i in range(23)]

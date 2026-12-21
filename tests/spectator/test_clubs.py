@@ -4,8 +4,9 @@ and follow_public_team answer from window.__dir; the server checks are in
 supabase/tests/database/013_directory_and_final_result.test.sql."""
 import json
 
+from helpers import calls
 from spectator_support import SPECTATOR_URI
-from test_share_link import rows
+from spectator_support import live_rows as rows
 
 # No role stored by the test browser: it would reload the page after the first load (tests/conftest.py).
 TEST_ROLE = None
@@ -91,9 +92,6 @@ def open_directory(browser, hash_="#clubs", configured=True, session=False, stor
     page.wait_for_timeout(900)
     return page, errors
 
-
-def calls(page, name):
-    return [c for c in page.evaluate("window.__calls") if c["name"] == name]
 
 
 def screen(page):

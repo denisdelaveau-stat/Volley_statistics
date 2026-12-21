@@ -128,3 +128,80 @@ def two_set_fixture():
     data["rallies"] = data["rallies"][:5]
     data["events"] = [e for e in data["events"] if e["rallyId"] in keep]
     return data
+
+
+# A live match of the server, as the share and club links send it (MATCH_CREATED then ACTION_RECORDED rows).
+SHARE_TOKEN = "a1" * 24
+
+
+SHARE_LINK = SPECTATOR_URI + "#share=" + SHARE_TOKEN + "&p=ihnbrgiidyrejisvcysj&k=sb_publishable_test"
+
+
+LIVE_MATCH = {
+    "id": "m1", "name": "Live", "status": "in_progress", "detailLevel": "advanced", "currentSet": 1,
+    "team": {"name": "HOME", "roster": [{"number": 12, "name": "Sam", "position": "oh", "focus": True}]},
+    "opponent": {"name": "AWAY"}, "firstRally": {"antibesState": "reception"},
+}
+
+
+
+def live_point(n, a, b):
+    return {"server_sequence": n, "event_type": "ACTION_RECORDED", "payload": {
+        "eventId": "e%d" % n, "id": n, "set": 1, "player": 12, "action": "attack", "result": "point",
+        "winningTeam": "team1", "scoreA": a, "scoreB": b}}
+
+
+
+def live_rows(count):
+    out = [{"server_sequence": 1, "event_type": "MATCH_CREATED", "payload": {"match": LIVE_MATCH}}]
+    for i in range(count):
+        out.append(live_point(i + 2, i + 1, 0))
+    return out
+
+
+def ranking_fixture():
+    data = archive_v2([
+        (0, 1, "HOME", "AWAY"),
+        (0, 2, "HOME", "HOME"),
+        (1, 2, "AWAY", "HOME"),
+        (1, 3, "HOME", "AWAY"),
+    ])
+    data["players"] = [
+        {"playerId": "p12", "teamId": "home", "number": 12, "name": "Sam", "role": "OH"},
+        {"playerId": "p7", "teamId": "home", "number": 7, "name": "Alex", "role": "OPP"},
+        {"playerId": "p8", "teamId": "home", "number": 8, "name": "Blair", "role": "MB"},
+        {"playerId": "p99", "teamId": "away", "number": 99, "name": "Opponent", "role": "OH"},
+    ]
+    # Keep the rally timeline valid while excluding its terminal actions from Ranking.
+    for event in data["events"]:
+        event["actionType"] = "SET"
+        event["playerId"] = "p12"
+    extras = [
+        ("x1", "r1", "p7", "ATTACK", "POINT"),
+        ("x2", "r2", "p7", "ATTACK", "POINT"),
+        ("x3", "r3", "p8", "ATTACK", "POINT"),
+        ("x4", "r4", "p8", "ATTACK", "ERROR"),
+        ("x5", "r1", "p8", "BLOCK", "POINT"),
+        ("x6", "r2", "p8", "DEFENCE", "CONTINUE"),
+        ("x7", "r3", "p7", "RECEPTION", "CONTINUE"),
+        ("x8", "r4", "p7", "SERVICE", "ERROR"),
+        ("x9", "r4", "p7", "SERVICE", "ERROR"),
+        ("x10", "r4", "p99", "ATTACK", "POINT"),
+    ]
+    for order, (event_id, rally_id, player_id, action, result) in enumerate(extras, 20):
+        data["events"].append(
+            {
+                "eventId": event_id,
+                "eventType": "ACTION",
+                "rallyId": rally_id,
+                "setNumber": 1,
+                "sequenceNumber": order,
+                "actionOrder": order,
+                "teamId": "away" if player_id == "p99" else "home",
+                "playerId": player_id,
+                "actionType": action,
+                "evaluation": result,
+                "status": "ACTIVE",
+            }
+        )
+    return data

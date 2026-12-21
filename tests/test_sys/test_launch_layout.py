@@ -8,7 +8,7 @@ import json
 import pytest
 from PIL import Image, ImageStat
 
-from conftest import APP_URI, ROOT, SPECTATOR_URI, VIEWPORTS
+from sys_support import APP_URI, ROOT, SPECTATOR_URI, VIEWPORTS
 
 NOT_A_ROBOT = "Object.defineProperty(navigator, 'webdriver', { get: () => false });"  # the real start-up path
 

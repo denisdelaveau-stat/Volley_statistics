@@ -1,36 +1,11 @@
 """Invitation kit (onboarding slice S3): QR, poster, Instagram picture, counts per channel, a supporter invites."""
 import re
 
-from test_share_links import SHARE
-from test_server_matches import open_library
-from test_supporter import LINK, TOKEN, calls, open_app
+from library_support import CLUB, LINK, TOKEN, calls, open_app, open_library
 
 SUB_TOKEN = "f6" * 24
 INVITE_TOKEN = "a7" * 24
 
-# On top of the club sheet: the counts per channel, the clipboard, the printer.
-CLUB = SHARE + """
-window.__copied = [];
-window.__printed = [];
-Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: function (s) { window.__copied.push(s); return Promise.resolve(); } } });
-window.print = function () {
-  window.__printed.push({ printing: document.documentElement.classList.contains('kit-printing'),
-    page: (document.getElementById('kitPage') || {}).textContent, poster: !!document.querySelector('#kitPrint [data-kit-poster]') });
-};
-(function () {
-  var cc = __stub.createClient;
-  __stub.createClient = function () {
-    var c = cc(), rpc = c.rpc;
-    c.rpc = function (name, args) {
-      if (name === 'subscription_sources') return Promise.resolve({ data: { total: 12, sources: [
-        { source: 'qr', n: 6 }, { source: 'poster', n: 3 }, { source: 'insta', n: 0 }, { source: 'invite', n: 2 },
-        { source: 'notify', n: 1 }, { source: 'link', n: 0 }] } });
-      return rpc(name, args);
-    };
-    return c;
-  };
-})();
-"""
 
 # On top of the supporter side: the invitation link of the supporter.
 INVITE = """

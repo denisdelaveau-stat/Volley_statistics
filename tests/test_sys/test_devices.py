@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from conftest import finish_wizard, needs_database, needs_server
+from sys_support import finish_wizard, needs_database, needs_server
 
 pytestmark = needs_server
 

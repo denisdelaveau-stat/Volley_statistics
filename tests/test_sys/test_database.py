@@ -2,7 +2,7 @@
 applied, the rules hold). Needs SUPABASE_DB_URL, read by supabase/tests/run-remote.mjs from your environment."""
 import subprocess
 
-from conftest import ROOT, needs_database
+from sys_support import ROOT, needs_database
 
 
 @needs_database

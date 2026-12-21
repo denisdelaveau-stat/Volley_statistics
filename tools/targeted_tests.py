@@ -93,6 +93,24 @@ def text(path):
         return ""
 
 
+def importers_of(stem, py_files, seen=None):
+    """The test files that import the helper module `stem`, directly or through other helper modules."""
+    seen = seen if seen is not None else set()
+    if stem in seen:
+        return set()
+    seen.add(stem)
+    uses = re.compile(rf"^\s*(from|import)\s+{re.escape(stem)}\b", re.M)
+    found = set()
+    helpers = [h for h in (ROOT / "tests").rglob("*.py") if not h.name.startswith("test_") and h.name != "conftest.py"]
+    for f in py_files:
+        if uses.search(text(f)):
+            found.add(f.relative_to(ROOT).as_posix())
+    for h in helpers:
+        if h.stem != stem and uses.search(text(h)):
+            found |= importers_of(h.stem, py_files, seen)
+    return found
+
+
 def tests_for(name, py_files, unit_files):
     picked, notes = set(), []
     path = Path(name)
@@ -100,10 +118,10 @@ def tests_for(name, py_files, unit_files):
         # Every browser test goes through it: the whole suite (about 6 minutes in parallel).
         picked.update(f.relative_to(ROOT).as_posix() for f in py_files)
         return picked, notes
-    if name.startswith("tests/support/") and path.suffix == ".py":
-        # A shared helper: the test files that import it.
-        uses = re.compile(rf"^\s*(from|import)\s+{re.escape(path.stem)}\b", re.M)
-        picked.update(f.relative_to(ROOT).as_posix() for f in py_files if uses.search(text(f)))
+    if name.startswith("tests/") and path.suffix == ".py" and (name.startswith("tests/support/") or path.stem.endswith("_support")):
+        # A shared helper (tests/support/*.py, tests/test_sys/sys_support.py): the test files that import it, also
+        # through another helper (setup_support imports account_support).
+        picked.update(importers_of(path.stem, py_files))
         return picked, notes
     if name.startswith("tests/") and path.name == "conftest.py":
         picked.update(f.relative_to(ROOT).as_posix() for f in sorted((ROOT / path.parent).glob("test_*.py")))

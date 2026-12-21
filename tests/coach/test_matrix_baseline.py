@@ -12,7 +12,7 @@ import json
 import os
 
 from helpers import ROOT
-from test_matrix import open_matrix
+from coach_support import open_matrix
 
 BASELINE = ROOT / "tests" / "visual_baselines" / "rallye_matrix_v1.json"
 THEMES = ("night", "carbon", "light", "intense")

@@ -2,7 +2,7 @@
 rights of each account). Needs SUPABASE_DB_URL for the fictional platform administrator « paul »."""
 import pytest
 
-from conftest import CREATED, PASSWORD, ROOT, account_email, needs_database, needs_server
+from sys_support import CREATED, PASSWORD, ROOT, account_email, needs_database, needs_server
 
 pytestmark = needs_server
 ADMIN_URI = (ROOT / "admin.html").as_uri()

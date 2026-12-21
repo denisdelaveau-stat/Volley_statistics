@@ -3,7 +3,7 @@ devices of supporters who follow its team and kept the switch on. Needs SUPABASE
 by any account). The browser side (the notification shown, the click that opens the match) is tests/unit/sw-push."""
 import pytest
 
-from conftest import needs_database, needs_server, notification, subscribe
+from sys_support import needs_database, needs_server, notification, subscribe
 
 pytestmark = needs_server
 

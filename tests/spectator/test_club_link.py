@@ -2,7 +2,8 @@
 import json
 
 from spectator_support import SPECTATOR_URI
-from test_share_link import MATCH, point
+from spectator_support import LIVE_MATCH as MATCH
+from spectator_support import live_point as point
 
 TEST_ROLE = None
 TOKEN = "b2" * 24

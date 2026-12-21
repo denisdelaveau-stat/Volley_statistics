@@ -7,7 +7,7 @@ import uuid
 
 import pytest
 
-from conftest import VIEWPORTS, finish_wizard, needs_database, needs_server, open_spectator
+from sys_support import VIEWPORTS, finish_wizard, needs_database, needs_server, open_spectator
 
 pytestmark = needs_server
 STATE = "(document.getElementById('shareState') || {}).innerText || ''"

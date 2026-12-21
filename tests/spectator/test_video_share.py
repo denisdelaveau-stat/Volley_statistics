@@ -8,7 +8,7 @@ import copy
 import re
 
 from spectator_support import archive_v1
-from test_video import IPHONE_13, open_video, shot, with_video
+from video_support import IPHONE_13, open_video, shot, with_video
 
 FAKE_ACCOUNT = """(rights) => {
   window.__rpc = [];

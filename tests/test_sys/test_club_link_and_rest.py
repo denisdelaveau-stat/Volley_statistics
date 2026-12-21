@@ -1,5 +1,5 @@
 """Manual plan part 7b (the club link) and the single steps of parts 0b, 1, 4, 5, 8 and 10 not covered elsewhere."""
-from conftest import (
+from sys_support import (
     APP_URI, CREATED, PASSWORD, SPECTATOR_URI, URL, KEY, VIEWPORTS, account_email, needs_server, open_spectator,
     share_state, subscribe,
 )

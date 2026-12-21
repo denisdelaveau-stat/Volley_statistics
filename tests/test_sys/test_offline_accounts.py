@@ -1,5 +1,5 @@
 """Manual plan parts 2 and 3 automated: capture without network, then a shared device that changes account."""
-from conftest import needs_server
+from sys_support import needs_server
 
 pytestmark = needs_server
 

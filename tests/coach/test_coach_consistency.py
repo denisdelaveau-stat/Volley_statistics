@@ -3,25 +3,7 @@ iPhone 13 (portrait and landscape), brand and source badge never overlap."""
 import json
 
 from helpers import APP_URI, ROOT
-from capture_v1 import capture_v1
-
-V1 = capture_v1()
-
-
-def open_coach(browser, viewport):
-    page = browser.new_page(viewport=viewport)
-    errors = []
-    page.on("pageerror", lambda error: errors.append(str(error)))
-    page.goto(APP_URI)
-    page.evaluate(
-        "raw => { localStorage.clear(); sessionStorage.clear();"
-        " sessionStorage.setItem('volleyAnalysis.replay.v1', JSON.stringify(raw)); }",
-        V1,
-    )
-    page.reload()
-    page.evaluate("window.VolleyCoach.open()")
-    page.wait_for_timeout(150)
-    return page, errors
+from coach_support import open_coach
 
 
 def test_rotation_side_out_and_break_point_counts_match_their_percentages(browser):

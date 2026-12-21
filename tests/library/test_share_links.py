@@ -1,65 +1,6 @@
 """Share a synchronized match by link (slice A3a): create, show once, list, revoke."""
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "home"))
-from test_server_matches import open_library  # noqa: E402
-
-TOKEN = "c3" * 24
-
-# share_links and the two share functions, on top of the fake server of the library tests.
-SHARE = """
-window.__links = [
-  { id: 'l-old', created_at: '2026-12-10T10:00:00Z', expires_at: '2027-01-10T10:00:00Z', revoked_at: null },
-  { id: 'l-gone', created_at: '2026-12-01T10:00:00Z', expires_at: '2027-01-01T10:00:00Z', revoked_at: '2026-12-02T10:00:00Z' },
-  { id: 'l-expired', created_at: '2026-10-01T10:00:00Z', expires_at: '2026-11-01T10:00:00Z', revoked_at: null }
-];
-window.__shareCalls = [];
-window.__teams = [{ id: 't-u18', name: 'Antibes U18', followable: false, followers: 0 }, { id: 't-u15', name: 'Antibes U15', followable: true, followers: 4 }];
-(function () {
-  var cc = __stub.createClient;
-  __stub.createClient = function () {
-    var c = cc(), from = c.from;
-    c.from = function (table) {
-      if (table !== 'share_links') return from(table);
-      var q = { select: function () { return q; }, eq: function () { return q; }, order: function () { return q; },
-        then: function (ok, err) { return Promise.resolve({ data: window.__links }).then(ok, err); } };
-      return q;
-    };
-    c.rpc = function (name, args) {
-      if (name === 'my_subscriptions' || name === 'my_live_matches') return Promise.resolve({ data: [] });
-      window.__shareCalls.push({ name: name, args: args });
-      if (name === 'create_share_link') {
-        window.__links.unshift({ id: 'l-new', created_at: new Date().toISOString(), expires_at: '2099-01-01T00:00:00Z', revoked_at: null });
-        return Promise.resolve({ data: '%s' });
-      }
-      if (name === 'create_club_link') {
-        window.__links.unshift({ id: 'l-club', created_at: new Date().toISOString(), expires_at: null, revoked_at: null });
-        return Promise.resolve({ data: '%s' });
-      }
-      if (name === 'team_follow_counts') return Promise.resolve({ data: window.__teams });
-      if (name === 'set_team_followable') {
-        window.__teams.forEach(function (t) { if (t.id === args.p_team) t.followable = args.p_followable; });
-        return Promise.resolve({ data: null });
-      }
-      if (name === 'set_team_visibility') {
-        window.__teams.forEach(function (t) { if (t.id === args.p_team) { t.followable = args.p_level !== 'NONE'; t.public = args.p_level === 'PUBLIC'; } });
-        return Promise.resolve({ data: null });
-      }
-      if (name === 'create_subscription_link') {
-        window.__links.unshift({ id: 'l-sub', created_at: new Date().toISOString(), expires_at: null, revoked_at: null });
-        return Promise.resolve({ data: '%s' });
-      }
-      if (name === 'revoke_share_link') {
-        window.__links.forEach(function (l) { if (l.id === args.p_link_id) l.revoked_at = new Date().toISOString(); });
-        return Promise.resolve({ data: null });
-      }
-      return Promise.resolve({ data: null });
-    };
-    return c;
-  };
-})();
-""" % (TOKEN, "e5" * 24, "f6" * 24)
+from library_support import SHARE, open_library
+from library_support import SHARE_TOKEN as TOKEN
 
 
 def select_server_match(page):

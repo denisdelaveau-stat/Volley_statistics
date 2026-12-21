@@ -1,6 +1,7 @@
 """Shortcuts to the sections of the long pages (player sheet, « Synthèse »): they stay under the title, are as high as its
 buttons, bring the section just below them and highlight the section on screen."""
-from test_coach_insights import V1, open_coach
+from coach_support import V1
+from coach_support import open_coach_events as open_coach
 
 
 def jump(page, selector):

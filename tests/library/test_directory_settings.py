@@ -1,9 +1,7 @@
 """Slices S4 and S5 in the app: the « SUPPORTERS DU CLUB » sheet (directory switch and city, three levels per team,
 mock-up 4A) and « MES ÉQUIPES » (start and final result per followed team, mock-up 6)."""
-from test_invite_kit import CLUB
-from test_server_matches import open_library
-from test_supporter import calls as sup_calls
-from test_supporter import open_app
+from library_support import CLUB, open_app, open_library
+from library_support import calls as sup_calls
 
 DIRECTORY = CLUB + """
 window.__dirSettings = { listed: false, city: null, personal: false };
