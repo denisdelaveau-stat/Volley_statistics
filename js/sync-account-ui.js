@@ -309,7 +309,10 @@
       return redraw();
     }
     try {
-      localStorage.setItem('volleyLive.syncConfig.v1', JSON.stringify({ url: url.replace(/\/+$/, ''), key: key }));
+      localStorage.setItem(
+        window.VolleyDomain.STORAGE.syncConfig,
+        JSON.stringify({ url: url.replace(/\/+$/, ''), key: key })
+      );
     } catch (e) {
       message = t('settings.account.cfgNeed');
       return redraw();

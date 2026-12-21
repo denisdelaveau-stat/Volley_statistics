@@ -135,7 +135,7 @@
   function init() {
     try {
       var tested = testRaw(); // TEST MODE (removable)
-      st.raw = SHARE ? null : tested !== undefined ? tested : JSON.parse(localStorage.getItem(ARCHIVE_KEY) || 'null');
+      st.raw = SHARE ? null : tested !== undefined ? tested : window.VolleyDomain.readStored(ARCHIVE_KEY, null);
       if (effects) effects.markHistory(st.raw);
       selectedSetNumber = null;
       st.model = st.raw ? build(st.raw, null) : emptyModel();

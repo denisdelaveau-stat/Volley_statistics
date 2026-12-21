@@ -441,10 +441,25 @@
     });
     return lineup;
   }
+  // Our team serves first ('S') or receives ('R'), with the rule of VolleyEntryMode.firstServer (js/entry-mode.js,
+  // DOM-ROTATION-03, -09): set 1 follows match.firstRally (« service » unless « reception »); a set started with an
+  // explicit choice (match.setStarts[n].first, SCORE and PLAYER modes) uses it; any other set alternates from the closest
+  // earlier set whose start is known. Kept identical by tests/unit/court-consistency.test.js.
   function phaseForSetV1(raw, setNumber) {
-    var first = raw.match && raw.match.firstRally && raw.match.firstRally.antibesState;
-    var setOne = String(first || 'reception').toLowerCase() === 'service' ? 'S' : 'R';
-    return setNumber % 2 === 1 ? setOne : setOne === 'S' ? 'R' : 'S';
+    var match = raw.match || {},
+      starts = match.setStarts || {},
+      setNo = +setNumber || 1;
+    for (var k = setNo; k >= 1; k--) {
+      var first =
+        k === 1 && !(starts[1] && starts[1].first)
+          ? match.firstRally && match.firstRally.antibesState
+          : starts[k] && starts[k].first;
+      if (k === 1 || first) {
+        var serving = String(first || '').toLowerCase() === 'reception' ? 'R' : 'S';
+        return (setNo - k) % 2 === 0 ? serving : serving === 'S' ? 'R' : 'S';
+      }
+    }
+    return 'S';
   }
   function setterRotationV1(lineup, setter) {
     var z = ZONES.find(function (x) {

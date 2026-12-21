@@ -43,11 +43,7 @@
         ),
       ];
     if (s.lastSyncAt) {
-      var at = new Date(s.lastSyncAt),
-        two = function (n) {
-          return (n < 10 ? '0' : '') + n;
-        };
-      lines.push(esc(t('capture.sync.last', { time: two(at.getHours()) + ':' + two(at.getMinutes()) })));
+      lines.push(esc(t('capture.sync.last', { time: window.VolleyDomain.hhmm(s.lastSyncAt) })));
     }
     if (st.email) lines.push(esc(t('capture.sync.account', { email: st.email })));
     return (

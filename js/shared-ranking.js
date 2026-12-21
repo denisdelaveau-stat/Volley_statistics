@@ -27,11 +27,7 @@
     var key = String(v || '').toUpperCase();
     return ROLE[key] || key || 'NA';
   }
-  function esc(v) {
-    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
+  var esc = window.VolleyDom.esc;
   // `coach` is the data of the Coach View (or of the adapter); `scope` a period of the player model.
   function source(coach, scope) {
     var out = { rows: {}, actions: {} };

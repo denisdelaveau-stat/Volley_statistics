@@ -9,6 +9,7 @@ function load(lang) {
   const document = { documentElement: {}, readyState: 'complete', querySelectorAll: () => [] };
   return loadBrowserScriptsWith(
     { document, localStorage },
+    'js/shared-dom.js',
     'js/shared-domain.js',
     'js/i18n/fr.js',
     'js/i18n/en.js',

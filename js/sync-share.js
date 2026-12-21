@@ -260,11 +260,7 @@
     var VC = window.VolleyCapture,
       m = VC && VC.match;
     if (m && m.capture && m.capture.serverMatchId === matchId) return m;
-    try {
-      m = JSON.parse(localStorage.getItem(window.VolleyDomain.STORAGE.captureMatch) || 'null');
-    } catch (e) {
-      m = null;
-    }
+    m = window.VolleyDomain.readStored(window.VolleyDomain.STORAGE.captureMatch, null);
     return m && m.capture && m.capture.serverMatchId === matchId ? m : null;
   }
   function videoHtml(c) {

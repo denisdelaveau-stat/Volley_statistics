@@ -8,7 +8,13 @@ const {
   VolleyReportModel: M,
   VolleyReportHtml: H,
   VolleySetSummary: S,
-} = loadBrowserScripts('js/coach-set-summary-model.js', 'js/report-model.js', 'js/report-html.js');
+} = loadBrowserScripts(
+  'js/shared-dom.js',
+  'js/shared-domain.js',
+  'js/coach-set-summary-model.js',
+  'js/report-model.js',
+  'js/report-html.js'
+);
 
 // One rally: our serve or reception, a terminal action of ours or of A.
 let nextId = 0;

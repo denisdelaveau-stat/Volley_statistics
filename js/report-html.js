@@ -11,14 +11,7 @@
     STATUS_MARK = { strong: '✓', watch: '○', critical: '✕', neutral: '' },
     OUTCOME_MARK = { point: '✓', error: '✕', neutral: '○' };
 
-  function esc(v) {
-    return String(v == null ? '' : v)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
+  var esc = window.VolleyDom.esc;
   // JSON inside <script type="application/json">: nothing can close the element (-13).
   function safeJson(v) {
     return JSON.stringify(v)

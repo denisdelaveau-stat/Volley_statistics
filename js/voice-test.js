@@ -409,7 +409,7 @@
     learning = null; // { which, baseline, timer, raf }
   function padGet() {
     try {
-      var v = JSON.parse(localStorage.getItem(PAD_KEY) || 'null');
+      var v = window.VolleyDomain.readStored(PAD_KEY, null);
       if (v && typeof v.talk === 'number' && typeof v.undo === 'number' && v.talk !== v.undo) return v;
     } catch (error) {
       // Unreadable: defaults.

@@ -133,7 +133,7 @@ def test_match_library_escapes_imported_names(browser):
          "savedAt": "2026-11-15T13:00:00.000Z"},
     ]
     page, errors = open_page(browser, APP_URI, {"volleyMatchHub.history.v1": history})
-    page.evaluate("VolleyMatchLibrary.openLibrary('all')")
+    page.evaluate("VolleyMatchHub.openLibrary('all')")
     page.wait_for_timeout(200)
     assert hits(page) == []
     assert escaped_count(page) > 0

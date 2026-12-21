@@ -19,12 +19,7 @@
     MR = 10,
     MT = 22,
     MB = 22;
-  function esc(v) {
-    if (root.VolleyDom && root.VolleyDom.esc) return root.VolleyDom.esc(v);
-    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
+  var esc = root.VolleyDom.esc;
   function signed(n) {
     return (n > 0 ? '+' : '') + n;
   }

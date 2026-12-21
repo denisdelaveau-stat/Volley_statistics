@@ -47,6 +47,7 @@ FOLDER = {
 WHOLE_FOLDER = {"runtime-input", "match-hub"}
 FIXED = {
     "sw.js": ["tests/unit/sw-push.test.js", "tests/capture/test_capture_regressions.py::test_pwa_cache_version_and_shell_assets"],
+    "statistics/data/match_demo_v4.json": ["tests/unit/demo-revision.test.js", "tests/library/test_match_library.py"],
 }
 IGNORED = ("site/", "TO_DO/", "CHANGELOG", "RELEASE_NOTES", "README", "tests/visual_baselines/")
 

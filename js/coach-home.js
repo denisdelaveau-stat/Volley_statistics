@@ -26,9 +26,7 @@
     });
     return out;
   }
-  function pct(n, d) {
-    return d ? Math.round((n * 100) / d) : null;
-  }
+  var pct = window.VolleyDomain.pct;
 
   // ------------------------------------------------------------------ cards (fixed order, spec -03)
   function card(id, title, attention, status) {

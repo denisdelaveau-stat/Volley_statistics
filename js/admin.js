@@ -269,10 +269,9 @@
   };
   var $app = doc.getElementById('adminApp');
 
+  // HTML escaping of js/shared-dom.js (SYS-SEC), loaded by admin.html before this module.
   function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
+    return root.VolleyDom.esc(s);
   }
   function client() {
     return root.VolleyAccount.client();

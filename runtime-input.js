@@ -73,14 +73,13 @@
 
   var esc = window.VolleyDom.esc;
   function readObject(key, fallback) {
-    try {
-      var value = JSON.parse(localStorage.getItem(key) || 'null');
-      return value && typeof value === 'object' ? value : fallback;
-    } catch (error) {
-      return fallback;
-    }
+    var value = window.VolleyDomain.readStored(key, null);
+    return value && typeof value === 'object' ? value : fallback;
   }
+  // Parsed journal of the match (events(), below).
+  var cachedEvents = { raw: null, list: [] };
   function writeObject(key, value) {
+    if (key === EVENTS_KEY) cachedEvents.raw = null;
     localStorage.setItem(key, JSON.stringify(value));
   }
   function saveReason(error) {
@@ -145,9 +144,20 @@
     writeObject(SETTINGS_KEY, raw);
     prefs = readPrefs();
   }
+  // The journal of the match, parsed once per stored text (audit lot F): a tap reads it up to 19 times. The stored text
+  // is compared on each read, so a write by another module (js/index-capture-tools.js) is seen at once; a write of this
+  // module clears the copy first, so a list changed here and not saved (full storage) is never served again.
   function events() {
+    var raw;
+    try {
+      raw = localStorage.getItem(EVENTS_KEY);
+    } catch (error) {
+      return [];
+    }
+    if (raw !== null && raw === cachedEvents.raw) return cachedEvents.list;
     var list = readObject(EVENTS_KEY, []);
-    return Array.isArray(list) ? list : [];
+    cachedEvents = { raw: raw, list: Array.isArray(list) ? list : [] };
+    return cachedEvents.list;
   }
   function currentSetEvents() {
     return events().filter(function (e) {

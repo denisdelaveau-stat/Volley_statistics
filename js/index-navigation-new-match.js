@@ -36,23 +36,14 @@
     );
   }
   function libGet() {
-    try {
-      var l = JSON.parse(localStorage.getItem(LIBK) || '{}');
-      return { team: l.team || {}, lineup: l.lineup || {}, rot: l.rot || {} };
-    } catch (e) {
-      return { team: {}, lineup: {}, rot: {} };
-    }
+    var l = window.VolleyDomain.readStored(LIBK, {});
+    return { team: l.team || {}, lineup: l.lineup || {}, rot: l.rot || {} };
   }
   function libPut(l) {
     localStorage.setItem(LIBK, JSON.stringify(l));
   }
   function settingsGet() {
-    try {
-      var x = JSON.parse(localStorage.getItem(SETK) || '{}');
-      return { setsToWin: x.setsToWin === 2 ? 2 : 3 };
-    } catch (e) {
-      return { setsToWin: 3 };
-    }
+    return { setsToWin: window.VolleyDomain.readStored(SETK, {}).setsToWin === 2 ? 2 : 3 };
   }
   function settingsPut(x) {
     localStorage.setItem(SETK, JSON.stringify(x));
@@ -419,7 +410,7 @@
   }
   // One identifier per device, kept for ever: the server keys the single writer of a match on it (SYS-SYNC §S12.6).
   function deviceId() {
-    var k = 'volleyLive.deviceId.v1',
+    var k = window.VolleyDomain.STORAGE.deviceId,
       id = localStorage.getItem(k);
     if (!id) {
       id = 'dev-' + window.crypto.randomUUID();

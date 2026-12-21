@@ -65,19 +65,12 @@
   };
   var esc = window.VolleyDom.esc;
   function read(k, fallback) {
-    try {
-      var x = JSON.parse(localStorage.getItem(k) || 'null');
-      return x == null ? fallback : x;
-    } catch (e) {
-      return fallback;
-    }
+    return window.VolleyDomain.readStored(k, fallback);
   }
   function clone(x) {
     return JSON.parse(JSON.stringify(x));
   }
-  function pct(n, d) {
-    return d ? Math.round((n * 100) / d) : null;
-  }
+  var pct = window.VolleyDomain.pct;
   function pctText(n, d, sign) {
     var v = pct(n, d);
     return v == null ? 'NA' : (sign && v > 0 ? '+' : '') + v + '%';
@@ -162,11 +155,7 @@
     };
   }
   function replayRaw() {
-    try {
-      return JSON.parse(sessionStorage.getItem(KR) || 'null');
-    } catch (error) {
-      return null;
-    }
+    return window.VolleyDomain.readStored(KR, null, sessionStorage);
   }
   function liveRaw() {
     try {

@@ -28,13 +28,8 @@
       : [];
   // ---- tablet capture, persistence and export ----
   (function captureModule() {
-    var EVENTS = [];
-    try {
-      EVENTS = JSON.parse(localStorage.getItem(STORAGE_EVENTS) || '[]');
-      if (!Array.isArray(EVENTS)) EVENTS = [];
-    } catch (e) {
-      EVENTS = [];
-    }
+    var EVENTS = window.VolleyDomain.readStored(STORAGE_EVENTS, []);
+    if (!Array.isArray(EVENTS)) EVENTS = [];
     // Action being committed; set by VolleyCapture.commit (runtime-input.js owns the input UI).
     var choice = { player: null, action: null, result: null };
     function rosterInfo(n) {

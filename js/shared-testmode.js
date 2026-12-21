@@ -128,7 +128,7 @@
   }
 
   // ------------------------------------------------------------------ browser part
-  var KEY = 'volleyLive.testMode.v1',
+  var KEY = root.VolleyDomain.STORAGE.testMode,
     t = function (key, params) {
       return root.VolleyI18n ? root.VolleyI18n.t(key, params) : key;
     },
@@ -145,7 +145,7 @@
   }
   function read() {
     try {
-      var stored = JSON.parse(localStorage.getItem(KEY) || 'null');
+      var stored = root.VolleyDomain.readStored(KEY, null);
       if (stored && Number(stored.rally) >= 0)
         cursor = {
           rally: Math.floor(Number(stored.rally)),

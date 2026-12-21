@@ -14,12 +14,8 @@
     V = window.VolleyVideo;
   if (!S || !S.video || !V) return;
   var t = window.VolleyI18n.t,
-    esc = function (s) {
-      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-      });
-    };
-  var INVITE_KEY = 'volleySpectator.video.inviteOff';
+    esc = window.VolleyDom.esc;
+  var INVITE_KEY = window.VolleyDomain.STORAGE.videoInviteOff;
   var matchId = null,
     rights = null, // { canSet, me, as, team, video, setAt, setBy } from the server
     asked = 0, // the answer of an older question is ignored
@@ -161,11 +157,7 @@
     return d;
   }
   // « 20:14 », the same in every language (24-hour clock of the device's time zone).
-  function timeOf(iso) {
-    var d = iso ? new Date(iso) : null;
-    if (!d || isNaN(d)) return '';
-    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
-  }
+  var timeOf = window.VolleyDomain.hhmm;
   function draw() {
     var d = dialog();
     if (!sheet) return;

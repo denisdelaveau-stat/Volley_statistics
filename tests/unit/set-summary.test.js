@@ -5,6 +5,8 @@ const assert = require('node:assert/strict');
 const { loadBrowserScripts, plain } = require('./load-browser-scripts');
 
 const { VolleySetSummary: S, VolleyScoreGap: G } = loadBrowserScripts(
+  'js/shared-dom.js',
+  'js/shared-domain.js',
   'js/shared-score-gap.js',
   'js/coach-set-summary-model.js'
 );

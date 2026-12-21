@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.23 |
+| Version | 1.24 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-21 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
@@ -67,13 +67,13 @@ SYS-SHARE and SYS-SERVER.
 | `libraryFilter` = `vl.library.filter`, `librarySelectedId` = `vl.library.selectedId` | local | Match Library | Filter and selected row |
 | `analysisReplay` = `volleyAnalysis.replay.v1`, `analysisReplaySource` = `volleyAnalysis.replay.source.v1` | session | Match Library, Coach View | Document opened in the Coach View and its file name |
 | `analysisUnloaded` = `volleyAnalysis.unloaded.v1` | session | Coach View | `1` when the coach unloaded the data |
-| `coachViewProfile` = `volleyLive.coachView.v1` | local | Removed | Former configuration of the Coach View tab bar; deleted on load (UI-COACH-HOME-18) |
-| `coachProfiles` = `volleyLive.coachProfiles.v1` | local | Removed | Former Coach View profiles; deleted on load (UI-COACH-HOME-18) |
+| `coachViewProfile` = `volleyLive.coachView.v1` | local | Removed | Former configuration of the Coach View tab bar; never read (UI-COACH-HOME-18) |
+| `coachProfiles` = `volleyLive.coachProfiles.v1` | local | Removed | Former Coach View profiles; never read (UI-COACH-HOME-18) |
 | Cache `volleylive-voice-model-v1` | Cache API | voice capture | `vendor/vosk/vosk.js` and `models/vosk-model-small-fr-0.22.tar.gz` (42 MB) after the first SPEECH use; kept by the service worker across versions (UI-CAPTURE-VOICE-15) |
 | `voicePad` = `volleyCapture.voicePad.v1` | local | Settings | `{talk, undo}`: controller button indexes of the voice capture (default 7 = R2, 6 = L2; UI-CAPTURE-VOICE-17) |
 | `voiceLog` = `volleyCapture.voiceLog.v1` | local | voice capture | The 200 latest recognitions: time, language, transcript, parsed command, confidence, decision, error, time from release; never audio (UI-CAPTURE-VOICE-12) |
-| `coachInsightsLog` = `volleyLive.coachInsightsLog.v1` | local | Removed | Former insight history of « Analyse »; deleted on load (UI-COACH-HOME-18) |
-| `coachSession` = `volleyLive.coachSession.v1` | session | Removed | Former profile session; deleted on load (UI-COACH-HOME-18) |
+| `coachInsightsLog` = `volleyLive.coachInsightsLog.v1` | local | Removed | Former insight history of « Analyse »; never read (UI-COACH-HOME-18) |
+| `coachSession` = `volleyLive.coachSession.v1` | session | Removed | Former profile session; never read (UI-COACH-HOME-18) |
 | `captureTimeouts` = `volleyCapture.timeouts.v1` | local | Coach View « Synthèse » | `{matchId, timeouts: [{set, team: "US" or "OPP", afterRally, scoreA, scoreB, at}]}`; ignored for another match (UI-COACH-SET-SUMMARY-27) |
 | `setSummaryShown` = `volleyLive.setSummaryShown.v1` | session | capture | `<match id>:<set>` of the last end-of-set card opened automatically (UI-COACH-SET-SUMMARY-01) |
 | `spectatorArchive` = `volleySpectator.archive.v1`, `spectatorArchiveName` = `volleySpectator.archiveName.v1` | local | Match Library | Document shown by the Spectator View and its name |
@@ -83,9 +83,24 @@ SYS-SHARE and SYS-SERVER.
 | `theme` = `volleyLive.theme.v1` | local | Settings | `night`, `carbon`, `light` or `intense`; a stored `cement` / `ciment` is migrated to `light`; any other value means `night` (SYS-DESIGN-09, -10) |
 | `splash` = `volleyLive.splash.v1` | local | Settings, `js/splash.js` | `on` or `off`; absent means `on`: the launch animation plays (UI-HOME-21, -28) |
 | `reset` = `volleyLive.reset.v1` | local | `js/sync-account.js` | time (ms) of the last « Mot de passe oublié ? » request; a link used within an hour opens the new password (UI-HOME-29); removed once the password is saved or the box cancelled |
-| `playerTiers` = `volleyLive.playerTiers.v1` | none | Retired on 2026-12-09 (UI-PLAYER-CARD-114) | The key is no longer written; a copy left on a device is deleted when the Coach View loads |
+| `playerTiers` = `volleyLive.playerTiers.v1` | none | Retired on 2026-12-09 (UI-PLAYER-CARD-114) | The key is no longer written nor read; a copy left on a device changes nothing |
 | `spectatorSound` = `volleylive.spectator.soundEnabled` | local | Spectator View | `true` / `false`: SOUND ON/OFF of the timeline effects, default ON (UI-SPECTATOR-TIMELINE-20) |
 | `spectatorInsightsEnabled` = `volleySpectator.insights.enabled` | local | Spectator View | `true` / `false`: REPÈRES ON/OFF of What Matters Now, default ON; anything else reads as ON (UI-SPECTATOR-16) |
+| `gamepadConfig` = `volleyCapture.gamepadConfig.v1` | local | capture (GAMEPAD) | Button mapping of the controller (UI-CAPTURE) |
+| `deviceId` = `volleyLive.deviceId.v1` | local | synchronized capture | `dev-<uuid>`, one per device, kept for ever: the server knows the single writer of a match by it (SYS-SHARE) |
+| `testMode` = `volleyLive.testMode.v1` | local | TEST role | `{rally, speed, folded}`: the position in the reference match (UI-TEST-MODE) |
+| `syncConfig` = `volleyLive.syncConfig.v1` | local | account, links | `{url, key}`: server address and public key of the device when `js/sync-config.js` has none (development, or given by a subscription or notification link) |
+| `account` = `volleyLive.account.v1` | local | `js/sync-account.js` | `{userId, clubId}`: the club the account worked in, for a start without network |
+| `clubs` = `volleyLive.clubs.v1`, `activeClub` = `volleyLive.activeClub.v1` | local | `js/sync-account.js` | The clubs of the account and the active one (SYS-SHARE-24) |
+| `outbox` = `volleyLive.outbox.v1` | local | synchronized capture | `{matchId, items, …}`: changes not yet acknowledged by the server (SYS-SHARE, SYS-SERVER) |
+| `serverMatches` = `volleyLive.serverMatches.v1` | local | Match Library | The last list of the server matches, for the signed-in account only |
+| `shareToken` = `volleyLive.shareToken.v1` | session | Spectator View | The share or club link being followed (UI-SPECTATOR-11) |
+| `shareCopy` = `volleyLive.shareCopy.v1` | local | Spectator View | `{id, rows}`: the last read copy of a shared match, shown offline |
+| `subscribe` = `volleyLive.subscribe.v1` | session | supporters | A subscription link waiting for the sign-in (SYS-SHARE) |
+| `notifyPending` = `volleySpectator.notifyPending.v1` | local | « 🔔 ÊTRE PRÉVENU » | `{token, hash, at}`: the request waiting for the e-mail link, one hour at most (UI-SPECTATOR-17) |
+| `notifyPrompted` = `volleySpectator.notifyPrompted.v1` | local | « 🔔 ÊTRE PRÉVENU » | The matches whose invitation was already shown |
+| `videoConsent` = `volleySpectator.video.consent`, `videoDelay` = `volleySpectator.video.delay` | local | Spectator View video | `1` once the video is accepted; the delay in seconds (UI-SPECTATOR-VIDEO) |
+| `videoOff` = `volleySpectator.video.off`, `videoPanels` = `volleySpectator.video.panels`, `videoInviteOff` = `volleySpectator.video.inviteOff` | session | Spectator View video | Video hidden, panels shown beside it, invitation closed for the visit |
 
 ### 6.2 Match object (Capture v1)
 
@@ -185,3 +200,4 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.21 | 2026-12-19 | Adds the `reset` key (forgotten password, UI-HOME-29). |
 | 1.22 | 2026-12-19 | Storage full: the capture writes its journal and chart data together or not at all (UI-CAPTURE-29). |
 | 1.23 | 2026-12-21 | Audit lot D: the match object of the entry modes (`entryMode`, `focus`, `setStarts`, `detailLevel` per mode) and `capture` (local or synchronized). |
+| 1.24 | 2026-12-21 | Audit lot F: the keys of the server, sharing, notifications, video, gamepad, device and TEST role are listed (all in `VolleyDomain.STORAGE`); the former Coach View keys and `playerTiers` are no longer deleted on load, only never read. |

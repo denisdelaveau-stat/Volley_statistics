@@ -34,12 +34,7 @@
     var raw = String(position == null ? '' : position).trim();
     return raw ? raw.toUpperCase() : 'NA';
   }
-  function esc(v) {
-    if (root.VolleyDom && root.VolleyDom.esc) return root.VolleyDom.esc(v);
-    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
+  var esc = root.VolleyDom.esc;
   var SIZES = ['xs', 'sm', 'md', 'lg'];
   // Chip of a player (-26 to -32): the jersey number in a circle of the role colour, then the optional name, role code
   // and zone. player = { number, name, position | role }; options = { size: 'xs' | 'sm' | 'md' | 'lg' (default sm),

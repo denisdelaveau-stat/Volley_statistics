@@ -15,9 +15,9 @@
   if (!S || !Share || !Share.link) return;
   var t = window.VolleyI18n.t,
     esc = window.VolleyDom.esc,
-    PENDING = 'volleySpectator.notifyPending.v1',
-    PROMPTED = 'volleySpectator.notifyPrompted.v1',
-    CONFIG = 'volleyLive.syncConfig.v1',
+    PENDING = window.VolleyDomain.STORAGE.notifyPending,
+    PROMPTED = window.VolleyDomain.STORAGE.notifyPrompted,
+    CONFIG = window.VolleyDomain.STORAGE.syncConfig,
     PENDING_MS = 60 * 60 * 1000,
     PROMPT_AFTER_MS = 3 * 60 * 1000;
   var link = Share.link, // { kind, token, project, key }
@@ -206,7 +206,7 @@
   }
   function readPending() {
     try {
-      var p = JSON.parse(localStorage.getItem(PENDING) || 'null');
+      var p = window.VolleyDomain.readStored(PENDING, null);
       if (p && p.token && Date.now() - (p.at || 0) < PENDING_MS) return p;
       localStorage.removeItem(PENDING);
     } catch (e) {
@@ -476,11 +476,8 @@
 
   // ------------------------------------------------------------------ the invitation, once per match
   function prompted() {
-    try {
-      return JSON.parse(localStorage.getItem(PROMPTED) || '[]');
-    } catch (e) {
-      return [];
-    }
+    var list = window.VolleyDomain.readStored(PROMPTED, []);
+    return Array.isArray(list) ? list : [];
   }
   function maybePrompt() {
     if (!matchId || !target || target.followed || sheet || !live()) return;
