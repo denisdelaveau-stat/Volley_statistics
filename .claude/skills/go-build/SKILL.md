@@ -46,6 +46,7 @@ has none. Never open or merge the pull request unless asked, never push to `main
 
 ## 5. Watch the CI (SYS-FACTORY-19)
 Right after a successful push, start in the background (Bash `run_in_background`, never a foreground wait):
-`python .claude/skills/go-cli/ci_status.py <branch> --wait > <scratchpad>/ci_<build>.log 2>&1`.
+`python .claude/skills/go-cli/ci_status.py <branch> --wait > <scratchpad>/ci_<build>.log 2>&1`, and nothing after
+it on the line: the exit code of the task is the script's (0 green, 1 failure, 2 timeout or no run).
 Go on with the work. When it ends, the notification brings the result: handle it with the go-cli skill (step 3).
 A newer push makes the older watcher useless: stop it by its task id.

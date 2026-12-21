@@ -83,6 +83,8 @@ def runs_of(sha):
 
 
 def main():
+    # UTF-8 output even when redirected to a file on Windows (else the accents come out in cp1252).
+    sys.stdout.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser()
     ap.add_argument("target", nargs="?")
     ap.add_argument("--wait", action="store_true")
