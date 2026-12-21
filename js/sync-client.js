@@ -43,7 +43,28 @@
       busyNow = false;
 
     function changed() {
+      reportRejections();
       if (options.onChange) options.onChange(outbox);
+    }
+
+    // An event set aside for good (REJECTED or CONFLICT) is reported once to the server: the code and the match only,
+    // never the event (monitoring, migration 017, SYS-SERVER-20). Best effort: a failed report is not retried. An event
+    // the user sends again (RETRY) is reported again if it is refused again.
+    function reportRejections() {
+      outbox.items.forEach(function (it) {
+        var setAside = it.state === 'REJECTED' || it.state === 'CONFLICT';
+        if (!setAside) {
+          delete it.reported;
+          return;
+        }
+        if (it.reported || !it.lastError) return;
+        it.reported = true;
+        Promise.resolve()
+          .then(function () {
+            return options.rpc('report_sync_rejection', { p_match_id: outbox.matchId, p_code: it.lastError });
+          })
+          .catch(function () {});
+      });
     }
 
     function send(events) {

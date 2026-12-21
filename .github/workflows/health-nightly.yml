@@ -1,0 +1,51 @@
+name: Health nightly
+
+# Every night, the health report of the server (SYS-SERVER-20, migration 017, supabase/health-check.mjs): the job fails
+# when the report holds an alert (database size, a club near its quota, a notification stuck, a live match silent for
+# 2 hours, a sync refusal in the last 24 hours), and GitHub e-mails the owner of the repository.
+#   HEALTH_DB_URL          secret: the connection string of the project to watch (production once it exists)
+#   HEALTH_DB_LIMIT_BYTES  variable (optional): the database size of the plan, 8 GB by default
+# Without the secret the job says so and stops without failing.
+# GitHub runs a scheduled workflow from the default branch only: it starts once this file is on main.
+
+on:
+  schedule:
+    - cron: "30 4 * * *" # 04:30 UTC, after the TEST_SYS nightly run
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HEALTH_DB_URL: ${{ secrets.HEALTH_DB_URL }}
+      HEALTH_DB_LIMIT_BYTES: ${{ vars.HEALTH_DB_LIMIT_BYTES }}
+    steps:
+      - name: Secret present?
+        id: secret
+        run: |
+          if [ -z "$HEALTH_DB_URL" ]; then
+            echo "::notice::HEALTH_DB_URL is not set as a repository secret: no health check."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.secret.outputs.ready == 'true'
+
+      - uses: actions/setup-node@v7
+        if: steps.secret.outputs.ready == 'true'
+        with:
+          node-version: "24"
+
+      - name: Install node dependencies (pg)
+        if: steps.secret.outputs.ready == 'true'
+        run: npm ci
+
+      - name: The health report
+        if: steps.secret.outputs.ready == 'true'
+        run: node supabase/health-check.mjs

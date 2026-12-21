@@ -424,6 +424,10 @@
       '<a class="ad-soon">Coachs &amp; marqueurs</a><a class="ad-soon">Membres &amp; invitations</a>' +
       (state.platform
         ? '<small class="ad-mut" style="margin:12px 12px 2px">PLATEFORME</small>' +
+          navLink(
+            'health',
+            'Santé' + (pd.health && pd.health.alerts.length ? ' <b class="ad-hdot" title="À regarder"></b>' : '')
+          ) +
           navLink('accounts', 'Comptes', pd.accounts ? pd.accounts.length : null) +
           navLink('subscriptions', 'Abonnés', pd.subscriptions ? pd.subscriptions.length : null) +
           navLink('matches', 'Matchs', pd.matches ? pd.matches.length : null) +
@@ -1804,7 +1808,196 @@
     };
   }
 
+  // ------------------------------------------------------------------------------------------ health (017)
+  // « Santé » (UI-ADMIN-18, variant B): one row per check with its value, threshold and state; a row to look at opens
+  // its detail under it. The same alerts fail the nightly check (supabase/health-check.mjs).
+  function mb(bytes) {
+    return bytes >= 1024 * 1024 * 1024
+      ? (bytes / 1024 / 1024 / 1024).toFixed(1).replace('.', ',') + ' Go'
+      : Math.round(bytes / 1024 / 1024) + ' Mo';
+  }
+  function hhmm(iso) {
+    var d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+  function matchName(t) {
+    return (t || 'Match').replace(/_vs_/, ' – ');
+  }
+  function healthChecks(h) {
+    var on = function (code) {
+      return h.alerts.indexOf(code) >= 0;
+    };
+    var rej = h.rejections || { total: 0, lastDay: 0, byCode: [], recent: [] };
+    return [
+      {
+        id: 'DB_SIZE',
+        label: 'Taille de la base',
+        value:
+          mb(h.db.bytes) +
+          ' / ' +
+          mb(h.db.limitBytes) +
+          ' (' +
+          Math.round((100 * h.db.bytes) / h.db.limitBytes) +
+          ' %)',
+        limit: '80 % du forfait',
+        alert: on('DB_SIZE'),
+        detail: ['Supprimer de vieux matchs ou passer à un forfait plus grand.'],
+      },
+      {
+        id: 'CLUB_QUOTA',
+        label: 'Clubs proches du quota',
+        value: String(h.clubsNearQuota.length),
+        limit: '≥ 80 % du quota',
+        alert: on('CLUB_QUOTA'),
+        detail: h.clubsNearQuota.map(function (c) {
+          return (
+            esc(c.club) + ' : ' + c.used + ' / ' + c.quota + ' matchs (' + Math.round((100 * c.used) / c.quota) + ' %)'
+          );
+        }),
+      },
+      {
+        id: 'NOTIFICATION_STUCK',
+        label: 'Notifications bloquées',
+        value: String(h.stuckNotifications.length),
+        limit: 'en attente depuis 10 min',
+        alert: on('NOTIFICATION_STUCK'),
+        detail: h.stuckNotifications.map(function (n) {
+          return esc(matchName(n.title)) + ' (' + esc(n.club) + ') : en attente depuis ' + hhmm(n.queuedAt);
+        }),
+      },
+      {
+        id: 'LIVE_SILENT',
+        label: 'Directs sans nouvelles',
+        value: String(h.silentLive.length),
+        limit: 'rien depuis 2 h',
+        alert: on('LIVE_SILENT'),
+        detail: h.silentLive.map(function (m) {
+          return (
+            esc(matchName(m.title)) +
+            ' (' +
+            esc(m.club) +
+            ') : dernier point à ' +
+            hhmm(m.lastEventAt) +
+            ' · <button class="ad-link" data-go="matches" data-sel="' +
+            esc(m.matchId) +
+            '">ouvrir le match ›</button>'
+          );
+        }),
+      },
+      {
+        id: 'SYNC_REJECTED',
+        label: 'Refus de synchro',
+        value: rej.lastDay + ' en 24 h · ' + rej.total + ' en 7 jours',
+        limit: 'au moins 1 en 24 h',
+        alert: on('SYNC_REJECTED'),
+        detail: rej.byCode.length
+          ? [
+              rej.byCode
+                .map(function (b) {
+                  return b.n + ' × ' + esc(b.code);
+                })
+                .join(' · '),
+            ].concat(
+              rej.recent.slice(0, 5).map(function (r) {
+                return (
+                  esc(r.code) +
+                  ' · ' +
+                  esc(r.title ? matchName(r.title) : 'match non créé') +
+                  (r.club ? ' (' + esc(r.club) + ')' : '') +
+                  ' · ' +
+                  day(r.at) +
+                  ' ' +
+                  hhmm(r.at)
+                );
+              })
+            )
+          : [],
+      },
+    ];
+  }
+  function renderHealth() {
+    var h = state.platformData.health;
+    if (!h) {
+      renderShell(headHtml('Santé du service', 'Chargement…'));
+      loadHealth();
+      return;
+    }
+    if (h.unavailable) {
+      renderShell(
+        headHtml(
+          'Santé du service',
+          'Rapport indisponible : le serveur ne répond pas ou n’a pas la migration 017.',
+          '<button class="ad-btn ghost sm" id="adReload">↻ Actualiser</button>'
+        )
+      );
+      doc.getElementById('adReload').onclick = function () {
+        state.platformData.health = null;
+        render();
+      };
+      return;
+    }
+    var checks = healthChecks(h);
+    var rows = checks
+      .map(function (c) {
+        return (
+          '<tr data-check="' +
+          c.id +
+          '"><td>' +
+          c.label +
+          '</td><td>' +
+          c.value +
+          '</td><td class="ad-mut">' +
+          c.limit +
+          '</td><td><span class="ad-state ' +
+          (c.alert ? 'warn">À REGARDER' : 'ok">OK') +
+          '</span></td></tr>' +
+          (c.alert && c.detail.length
+            ? '<tr class="ad-hdet"><td colspan="4">' + c.detail.join('<br>') + '</td></tr>'
+            : '')
+        );
+      })
+      .join('');
+    var a = h.activity || {};
+    var n = h.alerts.length;
+    renderShell(
+      headHtml(
+        'Santé du service',
+        'Contrôlé à ' +
+          hhmm(h.checkedAt) +
+          ' · ' +
+          (n ? n + (n > 1 ? ' points à regarder' : ' point à regarder') : 'rien à signaler') +
+          ' · le contrôle de nuit envoie un e-mail quand un seuil est franchi',
+        '<button class="ad-btn ghost sm" id="adReload">↻ Actualiser</button>'
+      ) +
+        '<div class="ad-box ad-health"><table><thead><tr><th>Contrôle</th><th>Valeur</th><th>Seuil</th><th>État</th></tr></thead><tbody>' +
+        rows +
+        '</tbody></table></div>' +
+        '<p class="ad-mut ad-hfoot">Points reçus (24 h) : ' +
+        (a.events24h || 0) +
+        ' · notifications envoyées (7 j) : ' +
+        (a.notificationsSent7d || 0) +
+        ' · en direct : ' +
+        (a.live || 0) +
+        '</p>'
+    );
+    doc.getElementById('adReload').onclick = function () {
+      state.platformData.health = null;
+      render();
+    };
+  }
+  function loadHealth() {
+    return soft(call('admin_health', {})).then(function (h) {
+      state.platformData.health = h || { alerts: [], unavailable: true };
+      if (state.page === 'health') render();
+      else if (state.platform) render();
+    });
+  }
+
   function render() {
+    if (state.page === 'health') {
+      if (state.platform) return renderHealth();
+      state.page = 'overview';
+    }
     if (PLATFORM[state.page]) {
       if (state.platform) return renderPlatform(state.page);
       state.page = 'overview';
@@ -1861,6 +2054,7 @@
           state.clubId = state.clubs.length ? state.clubs[0].id : null;
           if (!state.clubId) state.page = 'accounts';
           load();
+          if (state.platform) loadHealth(); // the dot of « Santé » in the menu
         },
         function (e) {
           renderLogin(errorText(e));

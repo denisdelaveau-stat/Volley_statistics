@@ -653,6 +653,19 @@ Le serveur garde la version du texte « autorisation de filmer » cochée avec l
 1. Appliquer la migration : `node supabase/apply-remote.mjs`, puis `--yes`.
 2. Tests : `node supabase/tests/run-remote.mjs` (8 vérifications de plus dans `016_video_consent_version.test.sql`).
 
+### 5.15 Surveillance de base (migration `017`)
+
+Un rapport de santé (taille de la base, clubs proches du quota, notifications bloquées, directs sans nouvelles, refus
+de synchro signalés par les appareils) : l'écran « Santé » de la console admin (plateforme) et un contrôle chaque nuit.
+
+1. Appliquer la migration : `node supabase/apply-remote.mjs`, puis `--yes`.
+2. Tests : `node supabase/tests/run-remote.mjs` (16 vérifications de plus dans `017_health.test.sql`).
+3. À la main : `$env:HEALTH_DB_URL = "<adresse Session pooler>"`, puis `node supabase/health-check.mjs` (code 1 s'il y a
+   une alerte).
+4. Contrôle de nuit : dans GitHub, Settings › Secrets and variables › Actions, le secret `HEALTH_DB_URL` (la base à
+   surveiller, la production) ; la variable `HEALTH_DB_LIMIT_BYTES` si le forfait n'est pas de 8 Go (500 Mo en gratuit :
+   `524288000`). Un job en échec = un e-mail de GitHub.
+
 ## 6. Les règles de sécurité, expliquées
 
 1. **Aucune écriture directe.** Les rôles `anon` et `authenticated` ne peuvent faire ni `insert`, ni `update`, ni

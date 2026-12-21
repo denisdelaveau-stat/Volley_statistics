@@ -30,7 +30,7 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 ## 2. Serveur de production (A4)
 
 - [ ] **toi** : projet Supabase de production sur un forfait payant (sauvegardes quotidiennes).
-- [ ] **moi** : migrations 001 à 016 appliquées en production ; fonction `notify-match-start` à jour (résultat final) ; tests pgTAP verts en production.
+- [ ] **moi** : migrations 001 à 017 appliquées en production ; fonction `notify-match-start` à jour (résultat final) ; tests pgTAP verts en production.
 - [ ] **toi + moi** : une restauration de sauvegarde essayée une fois, notée (SYS-SHARE-27, SYS-SERVER-16).
 - [ ] **toi** : confirmation d'email activée en production (désactivée sur le projet de test).
 - [ ] **toi** : en production, adresses de retour de l'appli (« Redirect URLs ») et serveur SMTP pour les liens e-mail
@@ -44,7 +44,8 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
       comparaison du secret en temps constant, et match marqué « envoyé » avant l'envoi (évite le double envoi).
 - [ ] **moi** : la clé publique (« publishable ») du serveur de production dans `js/sync-config.js`, pour que
       l'annuaire « Clubs » marche sur un appareil qui n'a jamais ouvert de lien (annuaire « CLUBS », SYS-SHARE-47).
-- [ ] **moi** : surveillance de base (erreurs de la fonction de notification, taille de la base, échecs de synchro).
+- [ ] **toi** : contrôle de santé de nuit sur la production : secret GitHub `HEALTH_DB_URL` (adresse « Session pooler » de la
+      base de production) et, si le forfait n'est pas de 8 Go, la variable `HEALTH_DB_LIMIT_BYTES` (SYS-SERVER-20).
 - [ ] **toi** : fonction `notify-match-start` déployée en production avec ses clés (guide `GUIDE_SUPABASE.md` §5.6 ; les
       clés privées, tu les tapes toi-même).
 
