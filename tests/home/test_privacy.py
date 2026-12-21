@@ -198,7 +198,9 @@ def test_home_links_the_privacy_page_in_both_languages(browser):
     assert "QUI EST RESPONSABLE" in page.locator("main").inner_text().upper()
     assert "Prénom" in page.locator("main").inner_text() or "prénom" in page.locator("main").inner_text()
     assert "[À COMPLÉTER]" in page.locator("main").inner_text()
+    assert "CE QUE VOIT L’ÉDITEUR" in page.locator("main").inner_text().upper()  # SYS-SHARE-50
     page.locator("[data-lang=en]").click()
     assert "WHO IS RESPONSIBLE" in page.locator("main").inner_text().upper()
+    assert "WHAT THE PUBLISHER SEES" in page.locator("main").inner_text().upper()
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
     assert errors == []
