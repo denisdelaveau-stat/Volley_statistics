@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-FACTORY` |
 | Status | Draft |
-| Version | 1.5 |
+| Version | 1.6 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-21 |
 | Source of truth | `.claude/skills/`, `.claude/agents/`, `.claude/settings.json`, `.mcp.json`; also: `.githooks/`, `tools/targeted_tests.py`, `tools/stamp_build.py`, `tests/run_gate.sh` |
@@ -79,6 +79,7 @@ Supabase after release 1.0.
 |---|---|---|
 | `SYS-FACTORY-18` | **Automatic chain** (decided by the product owner on 2026-12-21): at the end of each finished change Claude runs, without a keyword, the targeted tests, the spec update, the commit and the push on the working branch (`go-build`), and watches the CI in the background (`-19`). A visible change waits for the product owner's OK on the before/after page before the push. Opening a pull request, merging, GO WEB and anything on `main` stay on request. | `SYS-FACTORY-03`, `-04`, `-20` |
 | `SYS-FACTORY-19` | **CI watched after each push** (decided by the product owner on 2026-12-21): `go-build` starts `ci_status.py <branch> --wait` in the background (one read every 90 s, at most 30 min, a line only when a state changes; exit 0 green, 1 failure, 2 timeout or no run); the work goes on meanwhile. On a failure Claude reproduces it locally; a real fault of the change is fixed and pushed again through the chain (`-18`), a flake is shown to pass alone and left for a rerun (the token cannot rerun a job), a fault that predates the branch is reported only. | `SYS-FACTORY-12`, `-18`, `-30` |
+| `SYS-FACTORY-25` | **Public site generated** (release 1.0, decided by the product owner on 2026-12-21): `site/index.html` and `site/en/index.html` are written by `tools/site_gen.py` from one template (`tools/site/template.html`, one tag or text per line, `{{lang}}`, `{{root}}`, `{{key}}`) and the French and English texts (`tools/site/content.json`); never edited by hand. Images and guides are files of `site/img/` and `site/downloads/`. `--check` fails when a committed page differs from its sources; a change of the site or its sources runs `tests/shared/test_site_gen.py` (targeted tests). GO WEB stays on request. | Release 1.0 §6 |
 | `SYS-FACTORY-30` | **GitHub**: reads pull requests, CI runs, logs and annotations of `denisdelaveau-stat/Volley_statistics`, and may open a pull request when the product owner asks; remote server `https://api.githubcopilot.com/mcp/` limited to the toolsets `pull_requests`, `actions`, `repos`; its token is fine-grained, limited to this repository (pull requests: read and write; actions, contents, commit statuses: read only; 90 days), held in the user's environment variable `GITHUB_PAT`; the writing tools it does not need (merge, push of files, branches, workflow runs...) are denied in `.claude/settings.json`, and the token could not use them anyway. GO CLI uses it for logs and pull requests; `ci_status.py` uses the same token. | `SYS-FACTORY-02`, `-03` |
 | `SYS-FACTORY-31` | **Supabase**, after release 1.0 only: read only (`--read-only`), bound to one project (`--project-ref`), for the logs of the functions and the state of the migrations. Migrations are still applied by the product owner or by the CI, never through the MCP server. | `SYS-SERVER`; `TO_DO/RELEASE-1.0.md` §2 |
 | `SYS-FACTORY-33` | Each MCP server can be turned off without breaking a skill: the skill falls back to the shell (`ci_status.py`, Python scripts). | Robustness |
@@ -122,6 +123,7 @@ the tooling (skills, agents, comments): English, like the code.
 | `SYS-FACTORY-03`, `-17` | Manual: `/go-build` on `main` is refused; the permissions of `.claude/settings.json` deny a push to `main` and `--no-verify` |
 | `SYS-FACTORY-18` | Manual: one change carried to the end without a keyword: the targeted tests, the spec update, the commit and the push follow on their own; a visible change stops on the before/after page |
 | `SYS-FACTORY-19` | Manual: after a push the watcher ends on its own with the CI result; `ci_status.py <sha> --wait` on a finished commit returns at once with exit 0 |
+| `SYS-FACTORY-25` | `tests/shared/test_site_gen.py` (the pages are what the generator gives; every local file the pages link exists) |
 | `SYS-FACTORY-04`, `-05` | Manual: one run of each keyword command, its steps compared with the requirement |
 | `SYS-FACTORY-10` to `-16` | Manual: one real use of each skill on a lot of work (for example the next audit or release item), result noted in the pull request |
 | `SYS-FACTORY-20`, `-23`, `-24` | Manual: one run of each subagent; the main conversation receives the report only |
@@ -137,3 +139,4 @@ the tooling (skills, agents, comments): English, like the code.
 | 1.3 | 2026-12-21 | Automatic chain: tests, specs, commit and push at the end of each change without a GO keyword; `go-build` loadable by Claude; stop for the before/after of a visible change (`-17`, `-18`). |
 | 1.4 | 2026-12-21 | Slice F3: skills `go-test`, `go-spec`, `test-sys`, `audit-lot` and subagents `test-runner` (model haiku), `reviewer` (read only) in `.claude/skills/` and `.claude/agents/` (`-10`, `-13`, `-15`, `-16`, `-17`, `-20`, `-23`). |
 | 1.5 | 2026-12-21 | CI watched in the background after each push (`ci_status.py --wait`), failures fixed and pushed again (`-18`, `-19`); `go-build` §5, `go-cli` step 3. |
+| 1.6 | 2026-12-21 | Public site generator rewritten from the current site (`-25`); the three images of « Comment ça marche » are files; the guides of `site/downloads/` renamed Volley Horizon (the links were broken). |

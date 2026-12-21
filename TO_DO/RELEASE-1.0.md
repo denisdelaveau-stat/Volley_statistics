@@ -51,7 +51,7 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 ## 3. Vie privée et textes
 
 - [ ] **toi** : nom de l'éditeur et e-mail de contact, pour remplacer les « [À COMPLÉTER] » de la page.
-- [ ] **moi** : lien « Confidentialité » en pied de page du site (GO WEB).
+- [ ] **moi** : lien « Confidentialité » en pied de page du site : fait dans le site, reste à le mettre en ligne (GO WEB).
 
 ## 4. Tests automatiques
 
@@ -74,7 +74,7 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 
 ## 6. Défauts connus à corriger avant la sortie
 
-- [ ] **moi** : générateur du site (`site_gen.py`) retrouvé ou réécrit, pour ne plus modifier le site à la main.
+Aucun pour l'instant (générateur du site réécrit le 2026-12-21, SYS-FACTORY-25).
 
 ## 7. Sortie
 
