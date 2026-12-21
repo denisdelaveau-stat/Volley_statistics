@@ -1,0 +1,139 @@
+# SYS-FACTORY — Development factory: skills, subagents and MCP servers
+
+| Field | Value |
+|---|---|
+| Spec ID | `SYS-FACTORY` |
+| Status | Draft |
+| Version | 1.5 |
+| Applies to | Volley Horizon v1.29.0 |
+| Last review | 2026-12-21 |
+| Source of truth | `.claude/skills/`, `.claude/agents/`, `.claude/settings.json`, `.mcp.json`; also: `.githooks/`, `tools/targeted_tests.py`, `tools/stamp_build.py`, `tests/run_gate.sh` |
+| Related specs | `SYS-QA` (tests, gate, CI, targeted tests), `SYS-SEC` (secrets), `SYS-SERVER` (Supabase), `SYS-DESIGN` (before/after of visual changes) |
+
+## 1. Purpose
+
+The product owner and Claude Code build Volley Horizon with a fixed routine: keyword commands (GO TEST, GO BUILD,
+GO SPEC, GO PUSH, GO CLI, GO WEB, TEST_SYS), one branch and one pull request per change, specifications kept in step
+with the code, before/after screenshots before any visual change. Today the routine lives in Claude's memory and is
+rebuilt in each session (scripts rewritten, rules recalled). This spec turns it into versioned tooling in the
+repository, so that every session (and a future contributor) runs the same steps, with less context spent and fewer
+omissions: **skills** for the commands, two **subagents** for verbose work, and **MCP servers** for GitHub now and
+Supabase after release 1.0.
+
+## 2. Scope
+
+- In scope: the files under `.claude/` and `.mcp.json`, their rules of use, the order of delivery, the security rules
+  that apply to them.
+- Out of scope: the tests and the CI themselves (`SYS-QA`), the hooks of git (`.githooks/`, kept as they are), the
+  application code.
+- Left out for now (decision of 2026-12-21, one developer on one machine): a **plugin** (the files of `.claude/` come
+  with `git clone`; to reconsider when a second machine or a contributor arrives); a **Playwright MCP server** (the
+  pytest suite and the skill `before-after` already open and photograph the screens); the subagents `ci-doctor` and
+  `spec-writer` (the skills `go-cli` and `go-spec` do that work).
+
+## 3. Definitions
+
+| Term | Meaning |
+|---|---|
+| Skill | A folder `.claude/skills/<name>/` with a `SKILL.md` (front matter `name`, `description`, then instructions) and optional scripts. Called by `/<name>`, or loaded by Claude when its description matches the task. |
+| Subagent | A file `.claude/agents/<name>.md` (front matter `name`, `description`, `tools`, `model`, then a system prompt): a separate Claude with its own context, which returns only its report. |
+| MCP server | A tool server declared in `.mcp.json` (project) or in the user's settings: GitHub, later Supabase. |
+| Keyword command | The words the product owner types: GO TEST, GO BUILD, GO SPEC, GO PUSH, GO CLI, GO WEB, TEST_SYS, GO HOME. |
+
+## 4. Requirements
+
+### 4.1 Common rules
+
+| ID | Requirement | Rule / source |
+|---|---|---|
+| `SYS-FACTORY-01` | Every piece of tooling is a file versioned in the repository (`.claude/`, `.mcp.json`), reviewed in a pull request like code; nothing of the routine depends on Claude's memory alone. Memory keeps only decisions and the state of the work. | Product owner, 2026-12-21 |
+| `SYS-FACTORY-02` | No tooling file holds a secret: keys and tokens are read from environment variables (`${VAR}` in `.mcp.json`) set by the product owner on his machine or in GitHub secrets. The TEST_SYS public key is passed to a command for one run and never written to disk; `SUPABASE_DB_URL` is never asked for. | `SYS-SEC`; product owner |
+| `SYS-FACTORY-03` | No skill, subagent or MCP tool commits on `main`, merges a pull request or pushes with `--no-verify`; `main` changes only through a pull request the product owner opens and merges. | Branch protection; product owner |
+| `SYS-FACTORY-04` | A keyword command does what it names and nothing more: GO TEST tests, GO BUILD commits and pushes, GO SPEC writes specs without a commit; a step that a command does not name is proposed, not done. | Product owner (« changes only on request ») |
+| `SYS-FACTORY-05` | Messages to the product owner stay in French and short; the specs and code stay in English (`SYS-I18N` for the app). | Product owner |
+
+### 4.2 Skills (one per keyword command, plus the recurring procedures)
+
+| ID | Requirement | Rule / source |
+|---|---|---|
+| `SYS-FACTORY-10` | `/go-test` runs `tools/targeted_tests.py` on the working tree, then reports in French: counts, each failure with its cause; the full suite only when the selector says so (`js/shared-*`, `tests/conftest.py`). | `SYS-QA-19` |
+| `SYS-FACTORY-11` | `/go-build` refuses to run on `main`; stages the work of the current change only, commits with a message in English that ends with the attribution line, reads the build number stamped by the pre-commit hook, pushes (the pre-push hook runs the targeted tests), and reports branch, commit and build. It never waits for the CI. In a separate worktree it links `node_modules` first, so the CSS guard and ESLint can run. | Workflow of 2026-12; incident of 2026-12-21 (build 523) |
+| `SYS-FACTORY-12` | `/go-cli` reads the CI runs of the branch through the GitHub API (MCP server of `-30` when present, `ci_status.py` otherwise), and for a failure the failed step and its annotations; it says when no run exists because the CI runs only on pull requests and `main`. | `SYS-QA` |
+| `SYS-FACTORY-13` | `/go-spec` updates the specs touched by the change: requirement rows, traceability, header version equal to the last history row, `Last review`; then runs `tests/unit/specs.test.js` and Prettier on `docs/`. No commit. | `SYS-QA-11` |
+| `SYS-FACTORY-14` | `/before-after` takes screenshots of the screens touched by a visual change at `main` (worktree) and on the branch, for iPhone 13 (390 × 844), iPad (landscape and portrait) and computer, Nuit theme, Coach View on iPad only; compares them pixel by pixel; puts the changed screens side by side in one private page for the product owner and waits for his choice. Its scripts live in the skill folder, not in the scratchpad. | `SYS-DESIGN`; product owner (mock-ups before build) |
+| `SYS-FACTORY-15` | `/test-sys` runs `tests/test_sys` against the test server with the public key given in the command, in parallel, and reports the failures; it says which tests were skipped for lack of `SUPABASE_DB_URL`. | `SYS-QA-18` |
+| `SYS-FACTORY-16` | `/audit-lot` starts a lot of `TO_DO/AUDIT-PLAN.md`: branch from the up-to-date base, work, then on completion removes the lot from the plan, updates the specs and states what is left. | Rule of 2026-12-20 (TO_DO = open work only) |
+| `SYS-FACTORY-17` | The keyword skills of the automatic chain (`go-test`, `go-spec`, `go-build`, `go-cli`) and `test-sys` may be loaded by Claude (no `disable-model-invocation`); the product owner can still type them. `audit-lot` starts a lot only on the product owner's request (`disable-model-invocation: true`). The limits that keep commits safe are the branch rule, the pre-push hook and the denied commands (`SYS-FACTORY-03`, `-04`), not the trigger. | `SYS-FACTORY-03`, `-04` |
+
+### 4.3 Subagents
+
+| ID | Requirement | Rule / source |
+|---|---|---|
+| `SYS-FACTORY-20` | `test-runner` (light model, tools: shell and read only) runs a given set of tests and returns only the counts and, for each failure, the test, the assertion and the likely cause; the logs stay out of the main conversation. | Context cost |
+| `SYS-FACTORY-23` | `reviewer` (read only) reviews a diff before GO BUILD against the project's rules: HTML escaped (`VolleyDom.esc`), texts in both dictionaries, storage keys in `VolleyDomain.STORAGE`, touch targets of 44 px, text of 11 px or more, no secret, specs touched; it returns findings ranked by severity. | `SYS-SEC`, `SYS-I18N`, `SYS-ARCH-11`, `SYS-DESIGN` |
+| `SYS-FACTORY-24` | Two subagents only (`-20`, `-23`); a subagent is started only for work that is long, parallel or verbose (test runs, CI logs, wide reviews); a short task stays in the main session. | Cost |
+
+### 4.4 MCP servers (`.mcp.json`)
+
+| ID | Requirement | Rule / source |
+|---|---|---|
+| `SYS-FACTORY-18` | **Automatic chain** (decided by the product owner on 2026-12-21): at the end of each finished change Claude runs, without a keyword, the targeted tests, the spec update, the commit and the push on the working branch (`go-build`), and watches the CI in the background (`-19`). A visible change waits for the product owner's OK on the before/after page before the push. Opening a pull request, merging, GO WEB and anything on `main` stay on request. | `SYS-FACTORY-03`, `-04`, `-20` |
+| `SYS-FACTORY-19` | **CI watched after each push** (decided by the product owner on 2026-12-21): `go-build` starts `ci_status.py <branch> --wait` in the background (one read every 90 s, at most 30 min, a line only when a state changes; exit 0 green, 1 failure, 2 timeout or no run); the work goes on meanwhile. On a failure Claude reproduces it locally; a real fault of the change is fixed and pushed again through the chain (`-18`), a flake is shown to pass alone and left for a rerun (the token cannot rerun a job), a fault that predates the branch is reported only. | `SYS-FACTORY-12`, `-18`, `-30` |
+| `SYS-FACTORY-30` | **GitHub**: reads pull requests, CI runs, logs and annotations of `denisdelaveau-stat/Volley_statistics`, and may open a pull request when the product owner asks; remote server `https://api.githubcopilot.com/mcp/` limited to the toolsets `pull_requests`, `actions`, `repos`; its token is fine-grained, limited to this repository (pull requests: read and write; actions, contents, commit statuses: read only; 90 days), held in the user's environment variable `GITHUB_PAT`; the writing tools it does not need (merge, push of files, branches, workflow runs...) are denied in `.claude/settings.json`, and the token could not use them anyway. GO CLI uses it for logs and pull requests; `ci_status.py` uses the same token. | `SYS-FACTORY-02`, `-03` |
+| `SYS-FACTORY-31` | **Supabase**, after release 1.0 only: read only (`--read-only`), bound to one project (`--project-ref`), for the logs of the functions and the state of the migrations. Migrations are still applied by the product owner or by the CI, never through the MCP server. | `SYS-SERVER`; `TO_DO/RELEASE-1.0.md` §2 |
+| `SYS-FACTORY-33` | Each MCP server can be turned off without breaking a skill: the skill falls back to the shell (`ci_status.py`, Python scripts). | Robustness |
+
+## 5. States, errors and edge cases
+
+| Situation | Behaviour |
+|---|---|
+| `/go-build` on `main` | Refused with the reason; proposes a branch name. |
+| Pre-push hook fails | `/go-build` stops, reports the failing test in French, never retries with `--no-verify`. |
+| Worktree without `node_modules` | `/go-build` links the repository's `node_modules` before pushing (`SYS-FACTORY-11`). |
+| GitHub MCP server missing or token expired | `/go-cli` uses `ci_status.py` on the public API (`SYS-FACTORY-33`). |
+| TEST_SYS key not given | `/test-sys` stops and asks for it; it never reads it from a file. |
+| A skill and memory disagree | The skill wins; the memory entry is corrected. |
+
+## 6. Data
+
+No application data. The tooling reads the repository, the GitHub API and, read only, the Supabase test project.
+Secrets: environment variables only (`SYS-FACTORY-02`). Screenshots of `/before-after` go to the scratchpad and the
+private comparison page, never to the repository.
+
+## 7. Interface
+
+| Path | Content |
+|---|---|
+| `.claude/skills/go-test/`, `go-build/`, `go-cli/`, `go-spec/`, `before-after/`, `test-sys/`, `audit-lot/` | `SKILL.md` and the skill's scripts (for example `before-after/shots.py`, `compare.py`, `page.py`) |
+| `.claude/agents/test-runner.md`, `reviewer.md` | One subagent each |
+| `.mcp.json` | `github` (HTTP, header `Authorization: Bearer ${GITHUB_PAT}`, toolsets `pull_requests,actions,repos`); `supabase` (read only) after release 1.0 |
+| `.claude/settings.json` | `enabledMcpjsonServers: [github]`; permissions: allow the reading tools of the GitHub server and `ci_status.py`; ask before creating or changing a pull request; deny merge, push of files, branch and repository creation, workflow runs, `git push origin main`, `git push --no-verify` |
+
+## 8. Accessibility and language
+
+Reports to the product owner: French, short, one status line at least every two minutes during long runs. Files of
+the tooling (skills, agents, comments): English, like the code.
+
+## 9. Acceptance and traceability
+
+| Requirement | Verified by |
+|---|---|
+| `SYS-FACTORY-01`, `-02` | Manual: review of the pull request of each slice; `git grep` finds no key (`sb_publishable_`, `ghp_`, `github_pat_`, `sbp_`) under `.claude/` and in `.mcp.json` |
+| `SYS-FACTORY-03`, `-17` | Manual: `/go-build` on `main` is refused; the permissions of `.claude/settings.json` deny a push to `main` and `--no-verify` |
+| `SYS-FACTORY-18` | Manual: one change carried to the end without a keyword: the targeted tests, the spec update, the commit and the push follow on their own; a visible change stops on the before/after page |
+| `SYS-FACTORY-19` | Manual: after a push the watcher ends on its own with the CI result; `ci_status.py <sha> --wait` on a finished commit returns at once with exit 0 |
+| `SYS-FACTORY-04`, `-05` | Manual: one run of each keyword command, its steps compared with the requirement |
+| `SYS-FACTORY-10` to `-16` | Manual: one real use of each skill on a lot of work (for example the next audit or release item), result noted in the pull request |
+| `SYS-FACTORY-20`, `-23`, `-24` | Manual: one run of each subagent; the main conversation receives the report only |
+| `SYS-FACTORY-30`, `-31`, `-33` | Manual: `/mcp` lists the servers connected; GO CLI works with the GitHub server off (fallback); a write attempt through the Supabase server is refused |
+
+## 10. History
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0 | 2026-12-21 | First version (draft), scope reduced by the product owner the same day: skills for the keyword commands and the recurring procedures, two subagents (`test-runner`, `reviewer`), the GitHub MCP server now and Supabase (read only) after release 1.0; no plugin and no Playwright MCP server for now. Delivery in slices F1 (skills `go-build`, `go-cli`, `before-after` and the documentation `docs/factory/`), F2 (GitHub MCP server), F3 (subagents and the other skills), F4 (Supabase MCP server, after 1.0). |
+| 1.1 | 2026-12-21 | Slice F2: GitHub MCP server in `.mcp.json` (remote, toolsets limited, token `GITHUB_PAT`) and `.claude/settings.json` (writing tools denied); `ci_status.py` uses the same token (`-30`, section 7). |
+| 1.2 | 2026-12-21 | `go-cli` is read only and no longer carries `disable-model-invocation`: « GO CLI » typed as plain text runs it (`-17`). |
+| 1.3 | 2026-12-21 | Automatic chain: tests, specs, commit and push at the end of each change without a GO keyword; `go-build` loadable by Claude; stop for the before/after of a visible change (`-17`, `-18`). |
+| 1.4 | 2026-12-21 | Slice F3: skills `go-test`, `go-spec`, `test-sys`, `audit-lot` and subagents `test-runner` (model haiku), `reviewer` (read only) in `.claude/skills/` and `.claude/agents/` (`-10`, `-13`, `-15`, `-16`, `-17`, `-20`, `-23`). |
+| 1.5 | 2026-12-21 | CI watched in the background after each push (`ci_status.py --wait`), failures fixed and pushed again (`-18`, `-19`); `go-build` §5, `go-cli` step 3. |

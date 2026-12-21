@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "enabledMcpjsonServers": [
+    "github"
+  ],
+  "permissions": {
+    "allow": [
+      "mcp__github__actions_get",
+      "mcp__github__actions_list",
+      "mcp__github__get_job_logs",
+      "mcp__github__list_pull_requests",
+      "mcp__github__pull_request_read",
+      "mcp__github__search_pull_requests",
+      "mcp__github__get_commit",
+      "mcp__github__list_commits",
+      "mcp__github__list_branches",
+      "Bash(python .claude/skills/go-cli/ci_status.py:*)"
+    ],
+    "ask": [
+      "mcp__github__create_pull_request",
+      "mcp__github__update_pull_request"
+    ],
+    "deny": [
+      "mcp__github__merge_pull_request",
+      "mcp__github__push_files",
+      "mcp__github__create_or_update_file",
+      "mcp__github__delete_file",
+      "mcp__github__create_branch",
+      "mcp__github__create_repository",
+      "mcp__github__fork_repository",
+      "mcp__github__actions_run_trigger",
+      "mcp__github__update_pull_request_branch",
+      "Bash(git push origin main:*)",
+      "Bash(git push --no-verify:*)",
+      "Bash(git push -u origin main:*)"
+    ]
+  }
+}
