@@ -12,8 +12,8 @@ Report in French, one short line each minute while the push runs.
 Run it on your own once a change the user asked for is finished, in this order: targeted tests
 (`tools/targeted_tests.py`), specs brought in step with the code, then this skill. A visible change (CSS, layout,
 visible text) first goes through the before-after skill and waits for the product owner's OK. Not for a draft, an
-exploration or a set of lettered proposals waiting for a choice. The CI is checked once (go-cli) at the start of the
-next task, never by waiting after the push. Opening a pull request, merging and GO WEB stay on request.
+exploration or a set of lettered proposals waiting for a choice. After the push the CI is watched in the background
+(section 5), never by waiting. Opening a pull request, merging and GO WEB stay on request.
 
 ## 1. Check the branch
 - `git branch --show-current`. On `main`: stop, say « pas de commit sur main », propose a branch name
@@ -41,5 +41,11 @@ next task, never by waiting after the push. Opening a pull request, merging and 
   push again and say so. A real failure: stop and report; never `--no-verify`.
 
 ## 4. Report
-Branch, commit, build number, the result of the hook (passed / skipped), and « tu peux ouvrir la PR ». Never wait for
-the CI (that is GO CLI), never open or merge the pull request unless asked, never push to `main`.
+Branch, commit, build number, the result of the hook (passed / skipped), and « tu peux ouvrir la PR » when the branch
+has none. Never open or merge the pull request unless asked, never push to `main`.
+
+## 5. Watch the CI (SYS-FACTORY-19)
+Right after a successful push, start in the background (Bash `run_in_background`, never a foreground wait):
+`python .claude/skills/go-cli/ci_status.py <branch> --wait > <scratchpad>/ci_<build>.log 2>&1`.
+Go on with the work. When it ends, the notification brings the result: handle it with the go-cli skill (step 3).
+A newer push makes the older watcher useless: stop it by its task id.

@@ -1,6 +1,11 @@
 """CI status of a branch or a commit of Volley Horizon, read from the GitHub API (SYS-FACTORY-12).
 
-    python .claude/skills/go-cli/ci_status.py [branch|sha]     (default: the current branch)
+    python .claude/skills/go-cli/ci_status.py [branch|sha]          (default: the current branch)
+    python .claude/skills/go-cli/ci_status.py [branch|sha] --wait   watch until every run is finished (SYS-FACTORY-19)
+
+--wait reads the runs every 90 s (--interval) for at most 30 min (--timeout), prints one line only when a state
+changes, then the final report. Exit code: 0 all green, 1 a failure, 2 timeout or no run. Started in the background
+after each push, so nobody waits for it.
 
 Without a token the API allows 60 calls an hour: this script makes 1 call per run, plus 2 per failed job. The token
 of the GITHUB_PAT (or GITHUB_TOKEN) environment variable is used when present: 5000 calls an hour; never stored in a
@@ -8,10 +13,12 @@ file. Prints, in French, each run of
 the commit, and for a failure the failed steps and the annotations of the job."""
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -37,37 +44,74 @@ def git(*args):
     return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout.strip()
 
 
-def main():
-    target = sys.argv[1] if len(sys.argv) > 1 else git("branch", "--show-current")
-    sha = None
+def resolve(target):
     for ref in ("origin/" + target, target):
         try:
-            sha = git("rev-parse", "--verify", "--quiet", ref + "^{commit}")
-            break
+            return git("rev-parse", "--verify", "--quiet", ref + "^{commit}")
         except subprocess.CalledProcessError:
             continue
-    if not sha:
-        sys.exit(f"Ni branche ni commit connu : {target} (faire git fetch ?)")
-    runs = get(f"{API}/actions/runs?head_sha={sha}&per_page=20").get("workflow_runs", [])
+    sys.exit(f"Ni branche ni commit connu : {target} (faire git fetch ?)")
+
+
+def report(sha, target, runs):
     print(f"Commit {sha[:7]} ({target})")
     if not runs:
         print("Aucun passage de CI : la CI ne tourne que sur une PR et sur main (ouvrir la PR pour la lancer).")
-        return
+        return 2
+    code = 0
     for run in runs:
         state = run["conclusion"] or run["status"]
         print(f"- {run['name']} ({run['event']}) : {state}")
         if run["conclusion"] != "failure":
             continue
+        code = 1
         for job in get(run["jobs_url"]).get("jobs", []):
             if job["conclusion"] != "failure":
                 continue
+            print(f"    job {job['name']} (id {job['id']}) {job['html_url']}")
             for step in job["steps"]:
                 if step["conclusion"] == "failure":
                     print(f"    étape en échec : {step['name']}")
             for a in get(f"{API}/check-runs/{job['id']}/annotations"):
                 if a.get("annotation_level") == "failure" and "Process completed" not in a["message"]:
                     print(f"    {a['path']}:{a['start_line']} {a['message'][:700]}")
+    return code
+
+
+def runs_of(sha):
+    return get(f"{API}/actions/runs?head_sha={sha}&per_page=20").get("workflow_runs", [])
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("target", nargs="?")
+    ap.add_argument("--wait", action="store_true")
+    ap.add_argument("--interval", type=int, default=90)
+    ap.add_argument("--timeout", type=int, default=1800)
+    args = ap.parse_args()
+    target = args.target or git("branch", "--show-current")
+    sha = resolve(target)
+    runs = runs_of(sha)
+    if args.wait:
+        start, seen = time.time(), {}
+        while True:
+            for run in runs:
+                state = run["conclusion"] or run["status"]
+                if seen.get(run["id"]) != state:
+                    seen[run["id"]] = state
+                    print(f"[{int(time.time() - start) // 60} min] {run['name']} : {state}", flush=True)
+            # No run after 3 min: no pull request, the CI will not start.
+            done = runs and all(r["status"] == "completed" for r in runs)
+            if done or (not runs and time.time() - start > 180):
+                break
+            if time.time() - start > args.timeout:
+                print(f"Délai de {args.timeout // 60} min dépassé : la CI tourne encore.")
+                report(sha, target, runs)
+                return 2
+            time.sleep(args.interval)
+            runs = runs_of(sha)
+    return report(sha, target, runs)
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

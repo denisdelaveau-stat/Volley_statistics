@@ -52,8 +52,8 @@ Trois règles traversent tout le schéma :
 Un skill est un dossier `.claude/skills/<nom>/` avec un fichier `SKILL.md` : un en-tête (nom, description, outils
 permis) puis les instructions, et parfois des scripts. Claude le charge quand le product owner tape `/<nom>`, ou quand
 la description correspond à la tâche. Depuis le 2026-12-21 les mots-clés GO sont facultatifs (SYS-FACTORY-18) : à la fin de chaque changement terminé,
-Claude lance les tests ciblés, met les specs à jour, commit et pousse sur la branche (`go-build`), puis vérifie la CI
-une fois au début de la tâche suivante (`go-cli`). Un changement visible s'arrête d'abord sur la page avant/après.
+Claude lance les tests ciblés, met les specs à jour, commit et pousse sur la branche (`go-build`), puis surveille la CI
+en arrière-plan (`ci_status.py --wait`, SYS-FACTORY-19) : vert, une ligne ; rouge, il corrige et repousse. Un changement visible s'arrête d'abord sur la page avant/après.
 Les PR, les merges, GO WEB et `main` restent à la demande.
 
 ### 3.1 `go-build` — GO BUILD
@@ -92,7 +92,7 @@ Points précis :
 
 - Un fichier qui n'appartient pas au changement est mis de côté avant le commit, puis remis sur sa propre branche.
 - Dans un worktree séparé, `node_modules` est d'abord relié au dépôt principal, sinon le contrôle CSS échoue.
-- GO BUILD n'attend jamais la CI : c'est le rôle de GO CLI.
+- GO BUILD n'attend jamais la CI au premier plan : il lance une surveillance en arrière-plan (SYS-FACTORY-19).
 
 ### 3.2 `go-cli` — GO CLI
 

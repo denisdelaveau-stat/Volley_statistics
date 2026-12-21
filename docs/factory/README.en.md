@@ -51,8 +51,8 @@ Three rules run through the whole diagram:
 A skill is a folder `.claude/skills/<name>/` with a `SKILL.md` file: a header (name, description, allowed tools) then
 the instructions, sometimes with scripts. Claude loads it when the product owner types `/<name>`, or when its
 description matches the task. Since 2026-12-21 the GO keywords are optional (SYS-FACTORY-18): at the end of each finished change Claude runs the
-targeted tests, brings the specs in step, commits and pushes on the branch (`go-build`), and checks the CI once at
-the start of the next task (`go-cli`). A visible change stops first for the before/after page. Pull requests,
+targeted tests, brings the specs in step, commits and pushes on the branch (`go-build`), and watches the CI in
+the background (`ci_status.py --wait`, SYS-FACTORY-19): green, one line; red, it fixes and pushes again. A visible change stops first for the before/after page. Pull requests,
 merges, GO WEB and `main` stay on request.
 
 ### 3.1 `go-build` — GO BUILD
@@ -91,7 +91,7 @@ Details:
 
 - A file that does not belong to the change is set aside before the commit, then restored on its own branch.
 - In a separate worktree, `node_modules` is first linked to the main checkout, otherwise the CSS guard fails.
-- GO BUILD never waits for the CI: that is GO CLI.
+- GO BUILD never waits for the CI in the foreground: it starts a watcher in the background (SYS-FACTORY-19).
 
 ### 3.2 `go-cli` — GO CLI
 

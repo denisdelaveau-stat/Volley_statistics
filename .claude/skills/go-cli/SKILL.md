@@ -17,11 +17,15 @@ The user says « CLI » for the CI. Report in French, short.
    `pull_request_read`.
 3. Report each workflow: Tests, TEST_SYS database, Pages.
    - No run: the CI runs only on a pull request and on `main`; say so, nothing else to do.
-   - Run in progress: say it; do not poll in a loop (rule: never wait for the CI after a push). One more check
-     only if the user asks.
-   - Failure: give the failed step and the assertion. Reproduce the failing test locally when possible. If it is a
-     flake (timeout under load), say so with the evidence (passes alone). If it is a real fault, propose the fix and
-     wait for the user, unless the user asked to fix it.
+   - Run in progress: say it, and if no watcher runs for this commit, start one in the background
+     (`ci_status.py <branch> --wait`, SYS-FACTORY-19); never a foreground wait.
+   - Success: one line in French, nothing else.
+   - Failure (decided by the product owner on 2026-12-21: fix and push again): read the failed step and the
+     assertion (the full log with `get_job_logs` when the annotations are not enough), reproduce the test locally.
+     A flake (timeout under load, passes alone): say so with that evidence; the token cannot rerun a job, so the
+     product owner reruns it on GitHub or the next push does. A real fault of the change: fix it, then the automatic
+     chain again (go-test, go-spec, go-build), and say it in one line. A visible fix stops on the before/after page.
+     A fault that predates the branch (also red on `main`): report it, do not fix it unasked.
 4. When the GitHub MCP server is not connected (token expired, server down), the script alone is enough
    (SYS-FACTORY-33).
 
