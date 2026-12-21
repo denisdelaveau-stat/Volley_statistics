@@ -306,14 +306,34 @@ def subscribe(device, link, who="samir"):
     pc = device("pc", configured=False, hash=link)
     dialog = pc.page.locator("#supporterDialog")
     dialog.wait_for(state="visible", timeout=15000)
-    pc.page.fill("#supEmail", account_email(who))
-    pc.page.fill("#supPassword", PASSWORD)
-    if account_email(who) not in CREATED:
-        pc.page.locator("#supAge").check()  # « J'ai 15 ans ou plus » to create the account (SYS-SHARE-26)
-    pc.page.locator("[data-sup-in]" if account_email(who) in CREATED else "[data-sup-up]").click()
-    CREATED.add(account_email(who))
-    pc.page.wait_for_selector("[data-sup-team]", timeout=15000)
+    supporter_sign_in(pc, who)
     return pc, dialog
+
+
+def supporter_sign_in(dev, who):
+    """Fills the supporter form of the link (creates the account the first time) and waits for « Mes équipes ». The
+    auth server limits sign-ups and sign-ins per period: on « rate limit » the form is sent again after 15 s, as
+    Device.sign_in does."""
+    new = account_email(who) not in CREATED
+    for attempt in range(6):
+        dev.page.fill("#supEmail", account_email(who))
+        dev.page.fill("#supPassword", PASSWORD)
+        if new and not dev.page.locator("#supAge").is_checked():
+            dev.page.locator("#supAge").check()  # « J'ai 15 ans ou plus » to create the account (SYS-SHARE-26)
+        dev.page.locator("[data-sup-up]" if new else "[data-sup-in]").click()
+        try:
+            dev.page.wait_for_function(
+                "() => document.querySelector('[data-sup-team]') || /rate limit/i.test("
+                "(document.getElementById('supporterDialog') || {}).innerText || '')",
+                timeout=15000,
+            )
+        except Exception:
+            break  # wait_for_teams below reports what the dialog shows
+        if dev.page.locator("[data-sup-team]").count():
+            break
+        dev.page.wait_for_timeout(15000)
+    CREATED.add(account_email(who))
+    wait_for_teams(dev)
 
 
 def server_row(dev, opponent):
@@ -349,3 +369,14 @@ def followed_teams(dev):
     """Names of the teams this supporter follows, as the server sees them."""
     subs = dev.rpc("my_subscriptions", {}) or []
     return [t["name"] for c in subs if isinstance(c, dict) for t in c.get("teams", []) if t.get("followed")]
+
+
+def wait_for_teams(dev, timeout=15000):
+    """Waits for the teams of « Mes équipes » in the supporter dialog; on a timeout the failure says what the dialog
+    shows instead (a message of the server, the sign-in form...)."""
+    try:
+        dev.page.wait_for_selector("[data-sup-team]", timeout=timeout)
+    except Exception:
+        dialog = dev.page.locator("#supporterDialog")
+        shown = " ".join(dialog.inner_text().split()) if dialog.count() and dialog.is_visible() else "(dialog hidden)"
+        raise AssertionError(f"{dev.name}: no team after {timeout} ms; the dialog shows: {shown[:400]}; errors: {dev.errors}")

@@ -2,7 +2,7 @@
 the live match, then the club and the supporter end it. Fresh fictional accounts at every run."""
 from playwright.sync_api import expect
 
-from sys_support import CREATED, PASSWORD, account_email, followed_teams, needs_server, subscribe, wait_until
+from sys_support import account_email, followed_teams, needs_server, subscribe, supporter_sign_in, wait_until
 
 pytestmark = needs_server
 
@@ -15,12 +15,7 @@ def test_8_9_a_supporter_subscribes_by_the_link_and_ticks_the_team(club_with_lin
     stored = pc.page.evaluate("JSON.parse(localStorage.getItem('volleyLive.syncConfig.v1'))")
     assert stored and stored["key"], "9.1: the device takes the project and key of the link"
     assert "subscribe" not in pc.page.evaluate("location.hash"), "9.2: the token leaves the address bar"
-    pc.page.fill("#supEmail", account_email("samir"))
-    pc.page.fill("#supPassword", PASSWORD)
-    pc.page.locator("#supAge").check()  # « J'ai 15 ans ou plus » (SYS-SHARE-26)
-    pc.page.locator("[data-sup-up]").click()
-    CREATED.add(account_email("samir"))
-    pc.page.wait_for_selector("[data-sup-team]", timeout=15000)
+    supporter_sign_in(pc, "samir")  # creates the account: « J'ai 15 ans ou plus » is ticked (SYS-SHARE-26)
     teams = pc.page.locator("[data-sup-team]")
     assert teams.count() == 1, "9.4: only the followable teams are offered"
     assert "Antibes U18" in pc.page.locator("#supporterDialog").inner_text()
