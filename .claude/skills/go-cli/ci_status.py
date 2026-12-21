@@ -2,8 +2,9 @@
 
     python .claude/skills/go-cli/ci_status.py [branch|sha]     (default: the current branch)
 
-Without a token the API allows 60 calls an hour: this script makes 1 call per run, plus 2 per failed job. A token in
-the GITHUB_TOKEN environment variable is used when present (never stored in a file). Prints, in French, each run of
+Without a token the API allows 60 calls an hour: this script makes 1 call per run, plus 2 per failed job. The token
+of the GITHUB_PAT (or GITHUB_TOKEN) environment variable is used when present: 5000 calls an hour; never stored in a
+file. Prints, in French, each run of
 the commit, and for a failure the failed steps and the annotations of the job."""
 from __future__ import annotations
 
@@ -20,14 +21,15 @@ API = f"https://api.github.com/repos/{REPO}"
 
 def get(url):
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "volley-horizon-factory"}
-    if os.environ.get("GITHUB_TOKEN"):
-        headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
+    token = os.environ.get("GITHUB_PAT") or os.environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = "Bearer " + token
     try:
         with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=20) as r:
             return json.load(r)
     except urllib.error.HTTPError as e:
         if e.code == 403:
-            sys.exit("Limite de l'API GitHub atteinte (60 appels par heure sans jeton) : réessayer plus tard.")
+            sys.exit("Limite de l'API GitHub atteinte (60 appels par heure sans jeton, 5000 avec GITHUB_PAT) : réessayer plus tard.")
         raise
 
 

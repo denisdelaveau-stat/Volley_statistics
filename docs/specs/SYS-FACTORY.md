@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-FACTORY` |
 | Status | Draft |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-21 |
 | Source of truth | `.claude/skills/`, `.claude/agents/`, `.claude/settings.json`, `.mcp.json`; also: `.githooks/`, `tools/targeted_tests.py`, `tools/stamp_build.py`, `tests/run_gate.sh` |
@@ -77,7 +77,7 @@ Supabase after release 1.0.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `SYS-FACTORY-30` | **GitHub**: reads pull requests, CI runs, logs and annotations of `denisdelaveau-stat/Volley_statistics`, and may open a pull request when the product owner asks; its token is fine-grained, limited to this repository, read and write on pull requests and read on actions, held in an environment variable. It replaces the calls of `ci_status.py` in GO CLI. | `SYS-FACTORY-02`, `-03` |
+| `SYS-FACTORY-30` | **GitHub**: reads pull requests, CI runs, logs and annotations of `denisdelaveau-stat/Volley_statistics`, and may open a pull request when the product owner asks; remote server `https://api.githubcopilot.com/mcp/` limited to the toolsets `pull_requests`, `actions`, `repos`; its token is fine-grained, limited to this repository (pull requests: read and write; actions, contents, commit statuses: read only; 90 days), held in the user's environment variable `GITHUB_PAT`; the writing tools it does not need (merge, push of files, branches, workflow runs...) are denied in `.claude/settings.json`, and the token could not use them anyway. GO CLI uses it for logs and pull requests; `ci_status.py` uses the same token. | `SYS-FACTORY-02`, `-03` |
 | `SYS-FACTORY-31` | **Supabase**, after release 1.0 only: read only (`--read-only`), bound to one project (`--project-ref`), for the logs of the functions and the state of the migrations. Migrations are still applied by the product owner or by the CI, never through the MCP server. | `SYS-SERVER`; `TO_DO/RELEASE-1.0.md` §2 |
 | `SYS-FACTORY-33` | Each MCP server can be turned off without breaking a skill: the skill falls back to the shell (`ci_status.py`, Python scripts). | Robustness |
 
@@ -104,8 +104,8 @@ private comparison page, never to the repository.
 |---|---|
 | `.claude/skills/go-test/`, `go-build/`, `go-cli/`, `go-spec/`, `before-after/`, `test-sys/`, `audit-lot/` | `SKILL.md` and the skill's scripts (for example `before-after/shots.py`, `compare.py`, `page.py`) |
 | `.claude/agents/test-runner.md`, `reviewer.md` | One subagent each |
-| `.mcp.json` | `github`; `supabase` (read only) after release 1.0; tokens as `${VAR}` |
-| `.claude/settings.json` | Permissions: allow the read-only commands of the routine (tests, `git status/diff/log`, `curl` to the GitHub API), ask for `git push`; deny `git push --no-verify`, `git push origin main` |
+| `.mcp.json` | `github` (HTTP, header `Authorization: Bearer ${GITHUB_PAT}`, toolsets `pull_requests,actions,repos`); `supabase` (read only) after release 1.0 |
+| `.claude/settings.json` | `enabledMcpjsonServers: [github]`; permissions: allow the reading tools of the GitHub server and `ci_status.py`; ask before creating or changing a pull request; deny merge, push of files, branch and repository creation, workflow runs, `git push origin main`, `git push --no-verify` |
 
 ## 8. Accessibility and language
 
@@ -128,3 +128,4 @@ the tooling (skills, agents, comments): English, like the code.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-21 | First version (draft), scope reduced by the product owner the same day: skills for the keyword commands and the recurring procedures, two subagents (`test-runner`, `reviewer`), the GitHub MCP server now and Supabase (read only) after release 1.0; no plugin and no Playwright MCP server for now. Delivery in slices F1 (skills `go-build`, `go-cli`, `before-after` and the documentation `docs/factory/`), F2 (GitHub MCP server), F3 (subagents and the other skills), F4 (Supabase MCP server, after 1.0). |
+| 1.1 | 2026-12-21 | Slice F2: GitHub MCP server in `.mcp.json` (remote, toolsets limited, token `GITHUB_PAT`) and `.claude/settings.json` (writing tools denied); `ci_status.py` uses the same token (`-30`, section 7). |

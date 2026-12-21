@@ -43,7 +43,7 @@ Three rules run through the whole diagram:
 | Skill `before-after` | `.claude/skills/before-after/` (`shots.py`, `compare.py`) | Before/after screenshots and validation page | Delivered (F1) |
 | Skills `go-test`, `go-spec`, `test-sys`, `audit-lot` | `.claude/skills/…` | The other commands and procedures | Planned |
 | Subagents `test-runner`, `reviewer` | `.claude/agents/*.md` | Verbose tests and review outside the conversation | Planned (F3) |
-| GitHub MCP server | `.mcp.json` | PRs, CI, logs, annotations | Planned (F2) |
+| GitHub MCP server | `.mcp.json`, `.claude/settings.json` | PRs, CI, logs, annotations | Delivered (F2) |
 | Supabase MCP server | `.mcp.json` | Read only: logs, state of migrations | After 1.0 (F4) |
 
 ## 3. Skills
@@ -184,6 +184,50 @@ flowchart LR
 
 Each server can be turned off without breaking a skill: the skill falls back to the shell.
 
+### 5.1 Configuration of the GitHub server (delivered)
+
+`.mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_PAT}",
+        "X-MCP-Toolsets": "pull_requests,actions,repos"
+      }
+    }
+  }
+}
+```
+
+- **Token**: `GITHUB_PAT`, an environment variable of the Windows user (never in a file). Fine-grained token of 90
+  days limited to `Volley_statistics`: Pull requests read and write; Actions, Contents and Commit statuses read only.
+  `ci_status.py` uses it too (5,000 calls an hour instead of 60).
+- **Tools**: the `X-MCP-Toolsets` filter keeps 33 tools out of 50 (PRs, Actions, repository).
+- **Two barriers** against writing:
+
+```mermaid
+flowchart LR
+    C[Claude wants to merge<br/>or push through MCP] --> D{.claude/settings.json}
+    D -->|deny| X1[refused before the call]
+    D -->|if the call went out anyway| T{token rights}
+    T -->|Contents read only| X2[refused by GitHub]
+    L[Claude reads a PR,<br/>a CI run, a log] --> A{.claude/settings.json}
+    A -->|allow| OK[answer from GitHub]
+```
+
+| Rule of `.claude/settings.json` | Tools |
+|---|---|
+| allow (no question) | `actions_list`, `actions_get`, `get_job_logs`, `list_pull_requests`, `pull_request_read`, `search_pull_requests`, `get_commit`, `list_commits`, `list_branches`, `ci_status.py` |
+| ask (the product owner confirms) | `create_pull_request`, `update_pull_request` |
+| deny (never) | `merge_pull_request`, `push_files`, `create_or_update_file`, `delete_file`, `create_branch`, `create_repository`, `fork_repository`, `actions_run_trigger`, `update_pull_request_branch`, `git push origin main`, `git push --no-verify` |
+
+When the token expires: create a new one with the same settings, replace the value of `GITHUB_PAT`, restart VS Code.
+Meanwhile GO CLI works with `ci_status.py` alone (60 calls an hour).
+
 ## 6. Left out for now
 
 Decision of 2026-12-21: one developer, one machine.
@@ -228,18 +272,18 @@ sequenceDiagram
 
 | Forbidden | Safeguard |
 |---|---|
-| Commit or push to `main` | protected branch on GitHub; `go-build` refuses; permissions in `.claude/settings.json` (planned) |
-| `git push --no-verify` | instruction of `go-build`; denied permission (planned) |
+| Commit or push to `main` | protected branch on GitHub; `go-build` refuses; `.claude/settings.json` denies `git push origin main` |
+| `git push --no-verify` | instruction of `go-build`; `.claude/settings.json` denies `git push --no-verify` |
 | Secret in a file | environment variables; `${VAR}` in `.mcp.json`; search for key prefixes before each tooling PR |
 | Writing to production through MCP | `--read-only` and a single `--project-ref` |
-| Claude merging a PR | no skill or subagent merges; only the product owner merges |
+| Claude merging a PR | no skill or subagent merges; `merge_pull_request` denied; the token has no Contents write right |
 
 ## 9. Delivery
 
 | Slice | Content | State |
 |---|---|---|
-| F1 | skills `go-build`, `go-cli`, `before-after`; this documentation | In progress |
-| F2 | GitHub MCP server | Planned |
+| F1 | skills `go-build`, `go-cli`, `before-after`; this documentation | Delivered |
+| F2 | GitHub MCP server, `.claude/settings.json` | Delivered |
 | F3 | subagents `test-runner` and `reviewer`; skills `go-test`, `go-spec`, `test-sys`, `audit-lot` | Planned |
 | F4 | Supabase MCP server, read only | After 1.0 |
 

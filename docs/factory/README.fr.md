@@ -44,7 +44,7 @@ Trois règles traversent tout le schéma :
 | Skill `before-after` | `.claude/skills/before-after/` (`shots.py`, `compare.py`) | Captures avant/après et page de validation | Livré (F1) |
 | Skills `go-test`, `go-spec`, `test-sys`, `audit-lot` | `.claude/skills/…` | Les autres commandes et procédures | Prévu |
 | Subagents `test-runner`, `reviewer` | `.claude/agents/*.md` | Tests bavards et relecture hors de la conversation | Prévu (F3) |
-| Serveur MCP GitHub | `.mcp.json` | PR, CI, journaux, annotations | Prévu (F2) |
+| Serveur MCP GitHub | `.mcp.json`, `.claude/settings.json` | PR, CI, journaux, annotations | Livré (F2) |
 | Serveur MCP Supabase | `.mcp.json` | Lecture seule : journaux, état des migrations | Après la 1.0 (F4) |
 
 ## 3. Les skills
@@ -185,6 +185,50 @@ flowchart LR
 
 Chaque serveur peut être coupé sans casser un skill : le skill repasse par le shell.
 
+### 5.1 Configuration du serveur GitHub (livrée)
+
+`.mcp.json` :
+
+```json
+{
+  "mcpServers": {
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_PAT}",
+        "X-MCP-Toolsets": "pull_requests,actions,repos"
+      }
+    }
+  }
+}
+```
+
+- **Jeton** : `GITHUB_PAT`, variable d'environnement de l'utilisateur Windows (jamais dans un fichier). Jeton
+  « fine-grained » de 90 jours limité à `Volley_statistics` : Pull requests en lecture et écriture ; Actions, Contents
+  et Commit statuses en lecture seule. Il sert aussi à `ci_status.py` (5 000 appels par heure au lieu de 60).
+- **Outils** : le filtre `X-MCP-Toolsets` garde 33 outils sur 50 (PR, Actions, dépôt).
+- **Deux barrières** contre l'écriture :
+
+```mermaid
+flowchart LR
+    C[Claude veut fusionner<br/>ou pousser par MCP] --> D{.claude/settings.json}
+    D -->|deny| X1[refusé avant l'appel]
+    D -->|si l'appel partait quand même| T{droits du jeton}
+    T -->|Contents en lecture seule| X2[refusé par GitHub]
+    L[Claude lit une PR,<br/>un passage de CI, un journal] --> A{.claude/settings.json}
+    A -->|allow| OK[réponse de GitHub]
+```
+
+| Règle de `.claude/settings.json` | Outils |
+|---|---|
+| allow (sans question) | `actions_list`, `actions_get`, `get_job_logs`, `list_pull_requests`, `pull_request_read`, `search_pull_requests`, `get_commit`, `list_commits`, `list_branches`, `ci_status.py` |
+| ask (le product owner confirme) | `create_pull_request`, `update_pull_request` |
+| deny (jamais) | `merge_pull_request`, `push_files`, `create_or_update_file`, `delete_file`, `create_branch`, `create_repository`, `fork_repository`, `actions_run_trigger`, `update_pull_request_branch`, `git push origin main`, `git push --no-verify` |
+
+À l'expiration du jeton : en créer un nouveau avec les mêmes réglages et remplacer la valeur de `GITHUB_PAT`, puis
+redémarrer VS Code. En attendant, GO CLI marche avec `ci_status.py` seul (60 appels par heure).
+
 ## 6. Écartés pour l'instant
 
 Décision du 2026-12-21 : un seul développeur, une seule machine.
@@ -229,18 +273,18 @@ sequenceDiagram
 
 | Interdit | Garde-fou |
 |---|---|
-| Commit ou push sur `main` | branche protégée sur GitHub ; `go-build` refuse ; permissions de `.claude/settings.json` (prévu) |
-| `git push --no-verify` | consigne de `go-build` ; permission refusée (prévu) |
+| Commit ou push sur `main` | branche protégée sur GitHub ; `go-build` refuse ; `.claude/settings.json` refuse `git push origin main` |
+| `git push --no-verify` | consigne de `go-build` ; `.claude/settings.json` refuse `git push --no-verify` |
 | Secret dans un fichier | variables d'environnement ; `${VAR}` dans `.mcp.json` ; recherche des préfixes de clés avant chaque PR de l'outillage |
 | Écrire en production par MCP | `--read-only` et un seul `--project-ref` |
-| Fusion d'une PR par Claude | aucun skill ni subagent ne fusionne ; seul le product owner fusionne |
+| Fusion d'une PR par Claude | aucun skill ni subagent ne fusionne ; `merge_pull_request` refusé ; le jeton n'a pas le droit Contents en écriture |
 
 ## 9. Livraison
 
 | Tranche | Contenu | État |
 |---|---|---|
-| F1 | skills `go-build`, `go-cli`, `before-after` ; cette documentation | En cours |
-| F2 | serveur MCP GitHub | Prévu |
+| F1 | skills `go-build`, `go-cli`, `before-after` ; cette documentation | Livré |
+| F2 | serveur MCP GitHub, `.claude/settings.json` | Livré |
 | F3 | subagents `test-runner` et `reviewer` ; skills `go-test`, `go-spec`, `test-sys`, `audit-lot` | Prévu |
 | F4 | serveur MCP Supabase en lecture seule | Après la 1.0 |
 
