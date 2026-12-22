@@ -21,8 +21,8 @@ the work starts; each step is declared (progress) and each row is closed (done, 
 UserPromptSubmit hook prints the state of the board into Claude's context at each message, as a reminder.
 
 Usage of the plan (SYS-FACTORY-48): Claude Code gives the use of its limits (5-hour session, week) only to the status
-line command, on its standard input. The « statusline » command keeps them in .claude/progress/usage.json and the
-board shows them on its first line, with the reset times and the time they were read.
+line command, on its standard input; the « statusline » command prints them there. The board no longer shows them
+(product owner, 2026-12-22).
 
 Percent and time left of a running task:
 - with --log (a push, a test run): the last « [ NN%] » of pytest in the log; the end of the push (« -> » line, « error:
@@ -46,7 +46,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STATE_DIR = ROOT / ".claude" / "progress"
 TASKS = STATE_DIR / "tasks.json"
-USAGE = STATE_DIR / "usage.json"  # last limits read by the status line (SYS-FACTORY-48)
 PID = STATE_DIR / "watch.pid"
 HISTORY = STATE_DIR / "history.json"  # estimate against actual time of finished tasks, kept across sessions
 # Calibration (SYS-FACTORY-46): the estimates are multiplied by the median ratio actual / estimate of the last finished
@@ -216,10 +215,6 @@ def statusline(stdin=None):
     except ValueError:
         data = {}
     limits = read_limits(data)
-    if limits:
-        STATE_DIR.mkdir(parents=True, exist_ok=True)
-        USAGE.write_text(json.dumps({"at": now().isoformat(), **limits}), encoding="utf-8")
-        render()
     print(usage_text(limits) if limits else "Usage : pas encore relevé")
     return 0
 
@@ -235,18 +230,6 @@ def usage_text(limits, at=None):
     if "week" in limits:
         parts.append(f"semaine {limits['week']['pct']:.0f} % consommés{reset(limits['week'].get('resets'), '%d/%m %H:%M')}")
     return "Usage : crédits Claude, " + " · ".join(parts) + (f" — relevé à {at:%H:%M}" if at else "")
-
-
-def usage_line():
-    try:
-        u = json.loads(USAGE.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return ("**Usage** : pas encore relevé (part des crédits Claude consommée, sur la session de 5 h et sur la "
-                "semaine). Claude Code ne donne ces chiffres qu'à sa ligne d'état, que l'extension "
-                "VS Code ne fait pas tourner : lance `claude` dans un terminal à la racine du projet ; après sa première "
-                "réponse, les deux pourcentages s'affichent ici.")
-    text = usage_text(u, datetime.datetime.fromisoformat(u["at"]))
-    return "**Usage** :" + text[len("Usage :"):]
 
 
 def render(tasks=None, at=None):
@@ -270,8 +253,6 @@ def render(tasks=None, at=None):
     running = sum(t["state"] == "running" for t in tasks)
     head = [
         "# Avancement",
-        "",
-        usage_line(),
         "",
         f"Mis à jour à **{at:%H:%M}** (chaque minute) · {running} en cours · temps restant estimé : **{minutes(total) if total else '—'}**",
         "",
