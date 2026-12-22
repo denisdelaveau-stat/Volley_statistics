@@ -14,6 +14,11 @@ when Claude is silent.
     python tools/progress_board.py watch [--every 60]                   # rewrite it every minute
     python tools/progress_board.py daemon                               # watch in a detached process (SessionStart hook)
     python tools/progress_board.py statusline                           # status line of Claude Code (reads its JSON)
+    python tools/progress_board.py remind                               # state of the board, for the UserPromptSubmit hook
+
+Rule (SYS-FACTORY-49): the board is up to date at all times. Every request of the product owner gets its rows before
+the work starts; each step is declared (progress) and each row is closed (done, block, remove) when it ends. The
+UserPromptSubmit hook prints the state of the board into Claude's context at each message, as a reminder.
 
 Usage of the plan (SYS-FACTORY-48): Claude Code gives the use of its limits (5-hour session, week) only to the status
 line command, on its standard input. The « statusline » command keeps them in .claude/progress/usage.json and the
@@ -164,7 +169,7 @@ def measure(t, at, k=1.0):
     updated = datetime.datetime.fromisoformat(t.get("updated") or t["started"]) if t.get("started") else at
     stale = (at - updated).total_seconds() / 60 > STALE_MIN
     said = t.get("pct")
-    if said and 0 < said < 100:  # the progress Claude declared at a step: the rest at the pace measured so far
+    if said and 0 < said < 100 and (elapsed >= 1 or not est):  # the progress Claude declared at a step: the rest at the pace measured so far
         return said, elapsed, elapsed * (100 - said) / said, "à vérifier" if stale else "réestimé"
     if est:
         left = est - elapsed
@@ -173,6 +178,25 @@ def measure(t, at, k=1.0):
             left, note = max(2.0, elapsed * 0.25), note or "réestimé"
         return min(95, int(100 * elapsed / (elapsed + left))), elapsed, left, note
     return None, elapsed, None, "à vérifier" if stale else ""
+
+
+def remind(tasks=None, at=None):
+    """One reminder line for Claude (UserPromptSubmit hook, SYS-FACTORY-49)."""
+    at = at or now()
+    tasks = load() if tasks is None else tasks
+    running = [t for t in tasks if t["state"] == "running"]
+    todo = [t for t in tasks if t["state"] == "todo"]
+    stamps = [t.get("updated") or t.get("started") or t.get("added") for t in tasks]
+    stamps = [datetime.datetime.fromisoformat(s) for s in stamps if s]
+    ago = minutes((at - max(stamps)).total_seconds() / 60) if stamps else None
+    if not running and not todo:
+        state = "aucune tâche en cours ni à faire"
+    else:
+        state = f"{len(running)} en cours ({'; '.join(t['title'] for t in running) or '—'}), {len(todo)} à faire"
+    return (f"Tableau AVANCEMENT.md (SYS-FACTORY-49) : {state}"
+            + (f", dernière mise à jour il y a {ago}" if ago else "")
+            + ". Avant d'agir : ajoute les tâches de ce message (add/start avec estimation), déclare chaque étape "
+              "(progress), ferme ce qui est fini (done/block/remove).")
 
 
 def read_limits(data):
@@ -304,6 +328,8 @@ def daemon():
 
 
 def main(argv=None):
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # the hooks read UTF-8 (Windows consoles default to cp1252)
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("add"); a.add_argument("id"); a.add_argument("title"); a.add_argument("--estimate", type=float)
@@ -312,7 +338,7 @@ def main(argv=None):
     g = sub.add_parser("progress"); g.add_argument("id"); g.add_argument("pct", type=int)
     b = sub.add_parser("block"); b.add_argument("id"); b.add_argument("reason")
     r = sub.add_parser("remove"); r.add_argument("id")
-    sub.add_parser("clear"); sub.add_parser("render"); sub.add_parser("daemon"); sub.add_parser("statusline")
+    sub.add_parser("clear"); sub.add_parser("render"); sub.add_parser("daemon"); sub.add_parser("statusline"); sub.add_parser("remind")
     w = sub.add_parser("watch"); w.add_argument("--every", type=int, default=60)
     args = ap.parse_args(argv)
     if args.cmd == "watch":
@@ -321,6 +347,9 @@ def main(argv=None):
         return daemon()
     if args.cmd == "statusline":
         return statusline()
+    if args.cmd == "remind":
+        print(remind())
+        return 0
     tasks, at = load(), now().isoformat()
     t = find(tasks, getattr(args, "id", None)) if hasattr(args, "id") else None
     if args.cmd == "add":

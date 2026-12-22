@@ -213,3 +213,25 @@ def test_the_board_shows_the_usage_of_the_plan_read_by_the_status_line(tmp_path,
     # Only the week given: the session part is left out.
     assert pb.statusline(io.StringIO(json.dumps({"rate_limits": {"seven_day": {"used_percentage": 3}}}))) == 0
     assert capsys.readouterr().out.strip() == "Usage : semaine 3 %"
+
+
+def test_the_board_reminds_claude_of_its_state_at_each_message(tmp_path, monkeypatch):
+    pb = load("progress_board", "tools/progress_board.py")
+    for name, value in (("STATE_DIR", tmp_path), ("TASKS", tmp_path / "tasks.json"), ("BOARD", tmp_path / "AVANCEMENT.md"),
+                        ("HISTORY", tmp_path / "history.json"), ("USAGE", tmp_path / "usage.json")):
+        monkeypatch.setattr(pb, name, value)
+    assert "aucune tâche en cours ni à faire" in pb.remind([])
+    assert pb.main(["start", "srv", "Serveur", "--estimate", "40"]) == 0
+    assert pb.main(["add", "app", "App", "--estimate", "20"]) == 0
+    tasks = pb.load()
+    t0 = datetime.datetime.fromisoformat(pb.find(tasks, "srv")["started"])
+    line = pb.remind(tasks, at=t0 + datetime.timedelta(minutes=7))
+    assert "1 en cours (Serveur), 1 à faire, dernière mise à jour il y a 7 min" in line and "progress" in line
+    # A step declared at once: the time left keeps the estimate until a minute has passed, never « 0 ».
+    assert pb.main(["progress", "srv", "10"]) == 0
+    tasks = pb.load()
+    row = [l for l in pb.render(tasks, at=t0).splitlines() if l.startswith("| Serveur")][0]
+    assert "~0 min" not in row
+    settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    assert "progress_board.py\\\" remind" in json.dumps(settings["hooks"]["UserPromptSubmit"]) or \
+        "remind" in settings["hooks"]["UserPromptSubmit"][0]["hooks"][0]["command"]
