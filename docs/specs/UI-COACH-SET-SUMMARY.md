@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-SET-SUMMARY` |
 | Status | Current |
-| Version | 1.8 |
+| Version | 1.9 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-11 |
+| Last review | 2026-12-22 |
 | Source of truth | `js/coach-set-summary-model.js` (`window.VolleySetSummary`: metrics, rules, thresholds), `js/coach-set-summary.js` (data mapping, rendering), `css/coach-set-summary.css`, `coach.js` (`openSetSummary`, navigation), `js/index-capture-tools.js` (`autoOpenSetSummary`), `js/shared-domain.js` (`VolleyDomain.timeouts`) |
 | Related specs | UI-COACH (shell, data source), UI-CAPTURE-15 (end of set), SYS-DATA (timeouts key), SYS-JSON (match file), UI-SETLINEUP, UI-REPORTS, DOM-MATCH (set winner), DOM-ROTATION, DOM-STATS, SYS-DESIGN-09 (themes) |
 
@@ -63,7 +63,7 @@ Visual reference: [card, part 1](../img/set-summary/end_set_card1.jpg),
 | `UI-COACH-SET-SUMMARY-02` | The Coach View shows one « Synthèse » tab (and home card) as soon as there is a moment to show: a set in progress on the live match or a completed set. It opens on the set in progress when there is one, else on the last end of set. A link to the former « timeout » view opens it on the set in progress. | Product; REQ4 |
 | `UI-COACH-SET-SUMMARY-03` | A drop-down list « Moment » (48 px high) lists, in chronological order, for each set: its recorded timeouts in the order taken (« Set 2 · TM HOME à 12–16 », « Set 2 · TM AWAY à 15–19 »), then its end (« Set 1 · Fin de set 25–22 ») or, for the set being played on the live match, « Set 2 · En cours 19–21 ». Choosing a moment re-renders every section and resets the scrubber. A timeout moment shows the set up to the rally of that timeout, with the timeouts taken up to it: pill « TEMPS MORT », « Set N · temps mort à a–b · n rallys », no timeout buttons, leads for the restart. | Product; REQ4 |
 | `UI-COACH-SET-SUMMARY-04` | « ‹ Retour » (top left) and « Fermer » close the card: back to the capture screen when the capture opened it (the « SET N TERMINÉ » box is still shown), otherwise back to the Coach View tab that opened it. | Product |
-| `UI-COACH-SET-SUMMARY-05` | When the capture opened the card on the set that just ended and the match is not over, « Set N+1 ▶ » (2/3 of the width, 70 px high) closes the card and opens the set line-up sheet of the next set (UI-SETLINEUP, as « DÉMARRER LE SET N+1 »). After the last set of the match it reads « Rapport de match ▶ » and opens the match report dialog (UI-REPORTS). Otherwise only « Fermer » is shown, full width. | UI-CAPTURE-16 |
+| `UI-COACH-SET-SUMMARY-05` | When the capture opened the card on the set that just ended and the match is not over, « Set N+1 ▶ » (2/3 of the width, 70 px high) closes the card and opens the set line-up sheet of the next set (UI-SETLINEUP, as « DÉMARRER LE SET N+1 »). After the last set of the match it reads « MVP du match ▶ » when the capture opened the card: the MVP dialog (UI-COACH-MVP-01), then the match report; otherwise « Rapport de match ▶ » opens the match report dialog (UI-REPORTS). Otherwise only « Fermer » is shown, full width. | UI-CAPTURE-16 |
 | `UI-COACH-SET-SUMMARY-06` | The card writes nothing in the match, except the timeouts recorded from the timeout card (`-26`): it is a view of the events. | UI-COACH-04 |
 
 ### 4.2 Data
@@ -185,3 +185,4 @@ The fixtures of `tests/unit/set-summary.test.js` are the two demonstration sets 
 | 1.6 | 2026-12-07 | No « ‹ Retour » and no status pill: the tab bar and « Fermer » are enough (`-11`). |
 | 1.7 | 2026-12-10 | HOME / AWAY (`-03`, `-12`, `-13`, `-16`, `-17`); rotation bars of « Rotations » (`-19`); title of the leads after the last set (`-21`); no check line when the data adds up (`-22`); « NA »; shortcuts to the sections (`-11`). |
 | 1.8 | 2026-12-11 | « Qui est ciblé »: the share is of the recorded receptions and the line says so (`-18`, `-21`). |
+| 1.9 | 2026-12-22 | Last set opened by the capture: « MVP du match ▶ » before the match report (`-05`, UI-COACH-MVP-01). |

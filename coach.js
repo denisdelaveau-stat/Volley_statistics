@@ -397,6 +397,18 @@
       if (nextBtn && !nextBtn.disabled) nextBtn.click();
       return;
     }
+    // Last set of the match, opened by the capture: the coach chooses the MVP, then the match report opens
+    // (UI-COACH-MVP). « Retour » in the dialog comes back to this card.
+    if (b.dataset.summaryMvp !== undefined) {
+      window.VolleyMvp.open({
+        after: function () {
+          var hub = window.VolleyMatchHub,
+            live = P.liveRaw();
+          if (hub && hub.openReports && live) hub.openReports(hub.summaryFrom(live, 'live'));
+        },
+      });
+      return;
+    }
     if (b.dataset.summaryReport !== undefined) {
       var hub = window.VolleyMatchHub,
         raw = (!C.forceLive && P.replayRaw()) || P.liveRaw();

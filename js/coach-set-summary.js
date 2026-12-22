@@ -839,6 +839,8 @@
     // 12. Actions
     var primary = '';
     if (!setOver) primary = '';
+    else if (lastOfMatch && C.summaryOrigin === 'capture' && window.VolleyMvp)
+      primary = '<button type="button" class="ss-primary" data-summary-mvp>' + esc(t('summary.mvp')) + ' ▶</button>';
     else if (lastOfMatch && window.VolleyMatchHub && window.VolleyMatchHub.openReports)
       primary =
         '<button type="button" class="ss-primary" data-summary-report>' + esc(t('summary.matchReport')) + ' ▶</button>';

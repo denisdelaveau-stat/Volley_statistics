@@ -70,7 +70,9 @@ def test_the_library_lists_the_live_matches_of_the_ticked_teams(browser):
     assert "Nice" in box.inner_text() and "9 : 7" in box.inner_text()
     assert page.locator("#libraryMyTeams").is_visible()
     page.locator("[data-sup-match]").click()
-    page.wait_for_timeout(300)
+    page.wait_for_url("**/spectator.html*")  # under load the Spectator View may take longer than 300 ms
+    page.wait_for_load_state("load")
+    page.wait_for_function("!!sessionStorage.getItem('volleyLive.shareToken.v1')")
     assert "spectator.html" in page.url
     assert "5b1f0a52-3c1d-4e0b-9a37-2f6d8c1e7a90" in page.evaluate("sessionStorage.getItem('volleyLive.shareToken.v1')")
 

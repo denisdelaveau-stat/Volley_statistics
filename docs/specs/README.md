@@ -78,6 +78,7 @@ Requirements not implemented yet are in `TO_DO/` (release 1.0) or `docs/BACKLOG.
 | [UI-COACH-ROSTER](UI-COACH-ROSTER.md) | Coach View: « Équipe », the squad with momentum | Current |
 | [UI-COACH-DUEL](UI-COACH-DUEL.md) | Coach View: « Duel de poste », two players on the same charts | Current |
 | [UI-COACH-LIVE](UI-COACH-LIVE.md) | Coach View: Live court and PLAYER FOCUS | Current |
+| [UI-COACH-MVP](UI-COACH-MVP.md) | Match MVP: the coach's post-match choice | Current |
 | [UI-COACH-SET-SUMMARY](UI-COACH-SET-SUMMARY.md) | Coach View: « Synthèse » (end of set and timeouts) | Current |
 | [UI-COACH-MATRIX](UI-COACH-MATRIX.md) | Coach View: « Rallye Matrix » (players × rallies) | Current |
 | [UI-PLAYER-CARD](UI-PLAYER-CARD.md) | Player model, shared player blocks and player sheet | Current |
