@@ -173,12 +173,46 @@
         '</p>';
       return;
     }
-    var d = p.data;
+    var d = p.data,
+      CP = window.VolleyClubPage,
+      lang = window.VolleyI18n.lang ? window.VolleyI18n.lang() : 'fr',
+      tab = p.tab || 'teams',
+      n = (d.teams || []).length;
+    // Variant C (P4): the head with the logo, the hall, « ↗ PARTAGER », then the tabs.
+    var top =
+      '<header class="clubs-head clubs-head-club"><button type="button" class="clubs-back" data-clubs-back aria-label="' +
+      esc(t('spectator.clubs.back')) +
+      '">‹</button><span class="cp-logo" data-cp-logo aria-hidden="true"><i>' +
+      esc(CP.initials(d.name)) +
+      '</i></span><div class="cp-id"><h1>' +
+      esc(d.name) +
+      '</h1><small>' +
+      esc(
+        [d.city, n === 1 ? t('clubPage.publicTeam') : t('clubPage.publicTeams', { n: n })].filter(Boolean).join(' · ')
+      ) +
+      '</small></div><span class="clubs-session' +
+      (signedIn() ? ' on' : '') +
+      '">' +
+      esc(t(signedIn() ? 'spectator.clubs.signedIn' : 'spectator.clubs.guest')) +
+      '</span></header>' +
+      CP.hall(d, Date.now(), t, esc, lang) +
+      (d.slug && window.VolleyPageShare
+        ? '<div class="cp-acts"><button type="button" class="clubs-share" data-clubs-share>' +
+          esc(t('pageShare.button')) +
+          '</button></div>'
+        : '') +
+      CP.tabs(tab, t, esc);
+    if (tab === 'up') {
+      el.innerHTML = top + '<div class="cp-body">' + CP.upcoming(d, t, esc, lang) + '</div>';
+      return showLogo(d);
+    }
+    if (tab === 'res') {
+      el.innerHTML = top + '<div class="cp-body">' + CP.results(d, t, esc, lang) + '</div>';
+      return showLogo(d);
+    }
     el.innerHTML =
-      head(d.name, true, !!(d.slug && window.VolleyPageShare)) +
-      '<p class="clubs-city">' +
-      esc(d.city || '') +
-      '</p><ul class="clubs-teams">' +
+      top +
+      '<ul class="clubs-teams">' +
       (d.teams || [])
         .map(function (team) {
           return (
@@ -213,7 +247,7 @@
                 ' <i class="clubs-badge">' +
                 esc(t('spectator.clubs.watch')) +
                 '</i></span></button>'
-              : '<small class="clubs-idle">' + esc(t('spectator.clubs.noLive')) + '</small>') +
+              : CP.teamNext(team, t, esc, lang)) +
             '</li>'
           );
         })
@@ -223,6 +257,32 @@
       '</p><p class="clubs-msg" role="status" aria-live="polite">' +
       esc(state.message || '') +
       '</p>';
+    showLogo(d);
+  }
+  // The logo of a listed club, downloaded once per page from the bucket of the club (readable without an account, 023).
+  var logos = {};
+  function showLogo(d) {
+    var path = d.logo,
+      slot = document.querySelector('#clubsScreen [data-cp-logo]');
+    if (!path || !slot) return;
+    var put = function (url) {
+      var el = document.querySelector('#clubsScreen [data-cp-logo]');
+      if (el && url) el.innerHTML = '<img alt="" src="' + esc(url) + '">';
+    };
+    if (logos[path]) return put(logos[path]);
+    var c = state && state.client;
+    if (!c || !c.storage) return;
+    Promise.resolve(c.storage.from('club-media').download(path)).then(
+      function (r) {
+        if (r && r.data && !r.error) {
+          logos[path] = URL.createObjectURL(r.data);
+          put(logos[path]);
+        }
+      },
+      function () {
+        /* no logo: the initials stay */
+      }
+    );
   }
   function draw() {
     if (!state) return;
@@ -358,7 +418,10 @@
     else if (el.hasAttribute('data-clubs-club')) openClub(el.getAttribute('data-clubs-club'));
     else if (el.hasAttribute('data-clubs-back')) backToList();
     else if (el.hasAttribute('data-clubs-follow')) follow(el.getAttribute('data-clubs-follow'));
-    else if (el.hasAttribute('data-clubs-share')) share('');
+    else if (el.hasAttribute('data-clubs-tab')) {
+      if (state.page) state.page.tab = el.getAttribute('data-clubs-tab');
+      drawPage();
+    } else if (el.hasAttribute('data-clubs-share')) share('');
     else if (el.hasAttribute('data-clubs-share-team')) share(el.getAttribute('data-clubs-share-team'));
   }
   // « ↗ PARTAGER » (the club) or « ↗ » (a team): the sheet of js/spectator-page-share.js with the stable address.

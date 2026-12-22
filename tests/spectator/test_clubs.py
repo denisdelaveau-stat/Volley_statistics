@@ -2,6 +2,7 @@
 -48, UI-SPECTATOR-18). The server is a stand-in: club_directory, club_public_page, public_match, public_notify_target
 and follow_public_team answer from window.__dir; the server checks are in
 supabase/tests/database/013_directory_and_final_result.test.sql."""
+import datetime
 import json
 
 from helpers import calls
@@ -40,6 +41,9 @@ window.__dir = %s; window.__page = %s; window.__down = false;
   function make(options) {
     var account = !!(options && options.auth && options.auth.persistSession);
     return {
+      storage: { from: function (bucket) { return { download: function (path) {
+        window.__calls.push({ name: 'download', args: { bucket: bucket, path: path }, account: account });
+        return Promise.resolve({ data: new Blob(['<svg xmlns="http://www.w3.org/2000/svg"/>'], { type: 'image/svg+xml' }) }); } }; } },
       auth: {
         getSession: function () { return Promise.resolve({ data: { session: window.__session } }); },
         onAuthStateChange: function (fn) { handler = fn; },
@@ -327,4 +331,82 @@ def test_the_share_buttons_and_sheet_fit_an_iphone_13(browser):
     screen(page).locator("[data-clubs-share]").click()
     sheet = page.locator("#pageShareDialog").bounding_box()
     assert sheet["x"] >= 0 and sheet["x"] + sheet["width"] <= 390 and sheet["y"] + sheet["height"] <= 844
+    assert errors == []
+
+
+# P4, variant C (UI-SPECTATOR-21): the club page v2, the hall and the tabs.
+def v2_page():
+    now = datetime.datetime.now(datetime.timezone.utc)
+    iso = lambda d, h=0: (now + datetime.timedelta(days=d, hours=h)).replace(microsecond=0).isoformat()
+    nxt = {"id": "p2", "teamId": "t-sen", "team": "Biot Seniors F", "startsAt": iso(3), "timezone": "Europe/Paris",
+           "opponent": "Les Mouettes", "home": True, "venue": "Salle Océane", "competition": "Régionale 2", "status": "SCHEDULED"}
+    up = [{**nxt, "id": "p1", "startsAt": iso(1), "opponent": "Annulé VB", "status": "CANCELLED", "venue": None},
+          nxt,
+          {**nxt, "id": "p3", "teamId": "t-u15", "team": "Biot U15", "startsAt": iso(5), "opponent": "VB Estuaire",
+           "home": False, "venue": "Gymnase du Port", "status": "POSTPONED"}]
+    res = [{"matchId": "r1", "teamId": "t-sen", "team": "Biot Seniors F", "endedAt": iso(-2), "opponent": "Les Albatros",
+            "setsA": 3, "setsB": 1, "won": True, "sets": [{"a": 25, "b": 18}, {"a": 21, "b": 25}, {"a": 25, "b": 19}, {"a": 25, "b": 22}],
+            "mvp": {"type": "PLAYER", "number": 9, "name": "Lina"}},
+           {"matchId": "r2", "teamId": "t-u15", "team": "Biot U15", "endedAt": iso(-9), "opponent": "Côte Sauvage",
+            "setsA": 1, "setsB": 3, "won": False, "sets": [], "mvp": {"type": "NONE"}}]
+    page = json.loads(json.dumps(PAGE))
+    page.update(logo=BIOT + "/logo.png", next=nxt, upcoming=up, results=res)
+    page["teams"][1]["next"] = nxt
+    return page
+
+
+def open_v2(browser, viewport=IPHONE_13):
+    page = browser.new_page(viewport=viewport)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(SERVER)
+    page.add_init_script("window.__page = %s;" % json.dumps(v2_page()))
+    page.add_init_script("localStorage.setItem('volleyLive.syncConfig.v1', %s);" % json.dumps(CONFIG))
+    page.goto(SPECTATOR_URI + "#clubs&c=as-biot-volley")
+    page.wait_for_timeout(900)
+    return page, errors
+
+
+def test_the_club_page_v2_shows_the_hall_with_the_next_match_and_the_logo(browser):
+    page, errors = open_v2(browser)
+    hall = screen(page).locator(".cp-hall")
+    text = hall.inner_text()
+    assert "PROCHAIN MATCH" in text and "Biot Seniors F" in text and "Les Mouettes" in text
+    assert "À domicile · Salle Océane" in text and "dans 3 j" in text
+    assert "Annulé VB" not in text, "the next match skips a cancelled one"
+    assert screen(page).locator(".cp-board").is_hidden(), "no scoreboard on a phone"
+    assert "2 équipes publiques" in screen(page).locator(".cp-id").inner_text()
+    assert calls(page, "download")[0]["args"] == {"bucket": "club-media", "path": BIOT + "/logo.png"}
+    assert screen(page).locator("[data-cp-logo] img").count() == 1
+    assert "Prochain :" in screen(page).locator(".clubs-team").nth(1).inner_text()
+    assert errors == []
+
+
+def test_the_tabs_show_the_matches_to_come_and_the_results(browser):
+    page, errors = open_v2(browser)
+    screen(page).locator('[data-clubs-tab="up"]').click()
+    rows = screen(page).locator("[data-cp-planned]")
+    assert rows.count() == 3
+    assert "ANNULÉ" in rows.nth(0).inner_text() and "REPORTÉ" in rows.nth(2).inner_text()
+    assert "À l’extérieur · Gymnase du Port" in rows.nth(2).inner_text()
+    screen(page).locator('[data-clubs-tab="res"]').click()
+    res = screen(page).locator("[data-cp-result]")
+    assert "GAGNÉ 3–1" in res.nth(0).inner_text() and "🏅 MVP #9 Lina" in res.nth(0).inner_text()
+    assert "25-18 · 21-25" in res.nth(0).inner_text()
+    assert "PERDU 1–3" in res.nth(1).inner_text() and "Pas de MVP attribué" in res.nth(1).inner_text()
+    screen(page).locator('[data-clubs-tab="teams"]').click()
+    assert screen(page).locator(".clubs-team").count() == 2
+    assert errors == []
+
+
+def test_the_club_page_v2_fits_an_iphone_13_and_shows_the_scoreboard_on_an_ipad(browser):
+    page, errors = open_v2(browser)
+    assert page.evaluate("document.documentElement.scrollWidth") <= 390
+    for sel in ('[data-clubs-tab="up"]', "[data-clubs-share]", "[data-clubs-back]"):
+        box = screen(page).locator(sel).bounding_box()
+        assert box["height"] >= 44
+    page.close()
+    page, errors = open_v2(browser, {"width": 1024, "height": 768})
+    assert screen(page).locator(".cp-board").is_visible()
+    assert "J-3" in screen(page).locator(".cp-board").inner_text()
     assert errors == []

@@ -330,3 +330,310 @@
   font-size: 14px;
   text-align: center;
 }
+
+/* The club page v2 (P4, variant C « le hall du club », js/spectator-club-page.js). UI-SPECTATOR-21. */
+.clubs-head-club {
+  justify-content: flex-start;
+}
+.clubs-head-club .clubs-back {
+  flex: none;
+  min-width: 32px;
+  font-size: 24px;
+}
+.cp-logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 54px;
+  background: #d8b25a;
+  clip-path: polygon(50% 0, 100% 15%, 93% 70%, 50% 100%, 7% 70%, 0 15%);
+}
+.cp-logo i {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 46px;
+  background: #0b1d4d;
+  clip-path: inherit;
+  color: #d8b25a;
+  font-style: normal;
+  font-weight: 900;
+  font-size: 14px;
+}
+.cp-logo img {
+  width: 48px;
+  height: 54px;
+  object-fit: contain;
+  background: #fff;
+}
+.cp-id {
+  min-width: 0;
+}
+.cp-id h1 {
+  margin: 0;
+  color: #fff;
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+.cp-id small {
+  color: #8aa4bf;
+  font-size: 13px;
+}
+.clubs-head-club .clubs-session {
+  margin-left: auto;
+}
+.cp-hall {
+  position: relative;
+  overflow: hidden;
+  height: 300px;
+  background:
+    radial-gradient(ellipse 25% 50% at 20% 0, rgba(255, 250, 230, 0.55), transparent 70%),
+    radial-gradient(ellipse 25% 50% at 80% 0, rgba(255, 250, 230, 0.55), transparent 70%),
+    repeating-linear-gradient(180deg, transparent 0 46px, rgba(0, 0, 0, 0.13) 46px 49px), #d9d6cd;
+}
+.cp-hall::before,
+.cp-hall::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.cp-hall::before {
+  background: repeating-linear-gradient(90deg, transparent 0 95px, rgba(0, 0, 0, 0.11) 95px 98px);
+  -webkit-mask: repeating-linear-gradient(180deg, #000 0 49px, transparent 49px 98px);
+  mask: repeating-linear-gradient(180deg, #000 0 49px, transparent 49px 98px);
+}
+.cp-hall::after {
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 46px,
+    rgba(0, 0, 0, 0.11) 46px 49px,
+    transparent 49px 98px
+  );
+  -webkit-mask: repeating-linear-gradient(180deg, transparent 0 49px, #000 49px 98px);
+  mask: repeating-linear-gradient(180deg, transparent 0 49px, #000 49px 98px);
+}
+.cp-base {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 56px;
+  background: linear-gradient(180deg, #d8b25a 0 4px, #2350c9 4px);
+  mix-blend-mode: multiply;
+}
+.cp-name {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 16px;
+  z-index: 3;
+  overflow: hidden;
+  color: #fff;
+  font-family: 'Arial Black', sans-serif;
+  font-size: 16px;
+  letter-spacing: 0.3em;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cp-poster {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  z-index: 2;
+  box-sizing: border-box;
+  width: 200px;
+  padding: 12px 10px;
+  transform: translateX(-50%);
+  border: 5px solid #fff;
+  outline: 2px solid #d8b25a;
+  outline-offset: -10px;
+  background: #0b1d4d;
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-family: 'Arial Black', sans-serif;
+  text-align: center;
+}
+.cp-k {
+  color: #d8b25a;
+  font-size: 10px;
+  letter-spacing: 0.25em;
+}
+.cp-team {
+  margin: 4px 0;
+  font-size: 16px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.cp-vs {
+  color: #d8b25a;
+  font-size: 11px;
+}
+.cp-date {
+  margin: 8px -10px 4px;
+  padding: 5px 4px;
+  background: #d8b25a;
+  color: #1a1300;
+  font-size: 12px;
+}
+.cp-meta,
+.cp-count,
+.cp-none {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+.cp-count {
+  margin-top: 4px;
+  opacity: 0.85;
+}
+.cp-none {
+  margin: 18px 0;
+  font-size: 14px;
+}
+.cp-postponed {
+  margin-top: 4px;
+  color: #ffd24a;
+  font-size: 11px;
+}
+.cp-board {
+  display: none;
+  position: absolute;
+  top: 26px;
+  left: 4%;
+  z-index: 2;
+  padding: 6px 12px;
+  border: 5px solid #2a2a2a;
+  border-radius: 6px;
+  background: #111;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4);
+  font-family: Consolas, monospace;
+  text-align: center;
+}
+.cp-board span {
+  display: block;
+  color: #9fb6ff;
+  font-size: 11px;
+}
+.cp-board b {
+  color: #ff4b3a;
+  font-size: 24px;
+  font-weight: 400;
+  text-shadow: 0 0 6px rgba(255, 75, 58, 0.6);
+}
+@media (min-width: 700px) {
+  .cp-board {
+    display: block;
+  }
+}
+.cp-acts {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 16px 0;
+}
+.cp-acts .clubs-share {
+  margin: 0;
+}
+.cp-tabs {
+  display: flex;
+  margin: 14px 16px 6px;
+  overflow: hidden;
+  border: 1px solid #2c3d66;
+  border-radius: 12px;
+}
+.cp-tab {
+  flex: 1;
+  min-height: 46px;
+  border: 0;
+  background: transparent;
+  color: #dbe7f5;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+.cp-tab.on {
+  background: #d8b25a;
+  color: #1a1300;
+}
+.cp-body {
+  padding: 6px 16px 0;
+}
+.cp-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cp-ev {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 2px 12px;
+  align-items: center;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: 1px solid #1f3d5c;
+  border-radius: 14px;
+  background: #0d1d2e;
+}
+.cp-d {
+  grid-row: 1 / 3;
+  min-width: 52px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: #13283f;
+  text-align: center;
+}
+.cp-d b {
+  display: block;
+  color: #fff;
+  font-size: 19px;
+}
+.cp-d small {
+  color: #8aa4bf;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+.cp-t {
+  color: #fff;
+  font-size: 15px;
+}
+.cp-x {
+  grid-column: 2 / 4;
+  color: #8aa4bf;
+  font-size: 13px;
+}
+.cp-st {
+  justify-self: end;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(18, 214, 242, 0.16);
+  color: #5fe3f7;
+  font-size: 11px;
+  font-weight: 900;
+}
+.cp-st.p {
+  background: rgba(255, 210, 74, 0.16);
+  color: #ffd24a;
+}
+.cp-st.c {
+  background: rgba(255, 92, 92, 0.15);
+  color: #ff8a7a;
+  text-decoration: line-through;
+}
+.cp-win,
+.cp-lose {
+  justify-self: end;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.cp-win {
+  color: #6ee7a1;
+}
+.cp-lose {
+  color: #ff8a7a;
+}
+.cp-mvp {
+  color: #d8b25a;
+  font-weight: 700;
+}
