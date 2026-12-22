@@ -190,3 +190,26 @@ def test_the_time_left_is_estimated_again_as_the_work_goes(tmp_path, monkeypatch
     pb.main(["start", "m3"])
     pb.main(["done", "m3"])
     assert "attend" not in (tmp_path / "AVANCEMENT.md").read_text(encoding="utf-8")
+
+
+def test_the_board_shows_the_usage_of_the_plan_read_by_the_status_line(tmp_path, monkeypatch, capsys):
+    import io
+
+    pb = load("progress_board", "tools/progress_board.py")
+    for name, value in (("STATE_DIR", tmp_path), ("TASKS", tmp_path / "tasks.json"), ("BOARD", tmp_path / "AVANCEMENT.md"),
+                        ("HISTORY", tmp_path / "history.json"), ("USAGE", tmp_path / "usage.json")):
+        monkeypatch.setattr(pb, name, value)
+    assert "**Usage** : pas encore relevé" in pb.render([])
+    # Signed in with an API key, or before the first answer: no limits, nothing written.
+    assert pb.statusline(io.StringIO('{"model": {"id": "x"}}')) == 0
+    assert "pas encore relevé" in capsys.readouterr().out and not (tmp_path / "usage.json").exists()
+    reset = datetime.datetime(2026, 12, 22, 15, 30).timestamp()
+    data = {"rate_limits": {"five_hour": {"used_percentage": 42.4, "resets_at": reset},
+                            "seven_day": {"used_percentage": 17, "resets_at": reset}}}
+    assert pb.statusline(io.StringIO(json.dumps(data))) == 0
+    assert capsys.readouterr().out.strip() == "Usage : session 42 % (reset 15:30) · semaine 17 % (reset 22/12 15:30)"
+    first = (tmp_path / "AVANCEMENT.md").read_text(encoding="utf-8").splitlines()[2]
+    assert first.startswith("**Usage** : session 42 % (reset 15:30) · semaine 17 %") and "— relevé à " in first
+    # Only the week given: the session part is left out.
+    assert pb.statusline(io.StringIO(json.dumps({"rate_limits": {"seven_day": {"used_percentage": 3}}}))) == 0
+    assert capsys.readouterr().out.strip() == "Usage : semaine 3 %"

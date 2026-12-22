@@ -13,6 +13,11 @@ when Claude is silent.
     python tools/progress_board.py render                               # write AVANCEMENT.md once
     python tools/progress_board.py watch [--every 60]                   # rewrite it every minute
     python tools/progress_board.py daemon                               # watch in a detached process (SessionStart hook)
+    python tools/progress_board.py statusline                           # status line of Claude Code (reads its JSON)
+
+Usage of the plan (SYS-FACTORY-48): Claude Code gives the use of its limits (5-hour session, week) only to the status
+line command, on its standard input. The « statusline » command keeps them in .claude/progress/usage.json and the
+board shows them on its first line, with the reset times and the time they were read.
 
 Percent and time left of a running task:
 - with --log (a push, a test run): the last « [ NN%] » of pytest in the log; the end of the push (« -> » line, « error:
@@ -36,6 +41,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STATE_DIR = ROOT / ".claude" / "progress"
 TASKS = STATE_DIR / "tasks.json"
+USAGE = STATE_DIR / "usage.json"  # last limits read by the status line (SYS-FACTORY-48)
 PID = STATE_DIR / "watch.pid"
 HISTORY = STATE_DIR / "history.json"  # estimate against actual time of finished tasks, kept across sessions
 # Calibration (SYS-FACTORY-46): the estimates are multiplied by the median ratio actual / estimate of the last finished
@@ -169,6 +175,53 @@ def measure(t, at, k=1.0):
     return None, elapsed, None, "à vérifier" if stale else ""
 
 
+def read_limits(data):
+    """The two windows of the plan from the status line JSON: {"session"|"week": {"pct", "resets"}}."""
+    limits = (data or {}).get("rate_limits") or {}
+    out = {}
+    for key, name in (("five_hour", "session"), ("seven_day", "week")):
+        w = limits.get(key) or {}
+        if w.get("used_percentage") is not None:
+            out[name] = {"pct": float(w["used_percentage"]), "resets": w.get("resets_at")}
+    return out
+
+
+def statusline(stdin=None):
+    try:
+        data = json.loads((stdin or sys.stdin).read() or "{}")
+    except ValueError:
+        data = {}
+    limits = read_limits(data)
+    if limits:
+        STATE_DIR.mkdir(parents=True, exist_ok=True)
+        USAGE.write_text(json.dumps({"at": now().isoformat(), **limits}), encoding="utf-8")
+        render()
+    print(usage_text(limits) if limits else "Usage : pas encore relevé")
+    return 0
+
+
+def usage_text(limits, at=None):
+    def reset(value, fmt):
+        if not value:
+            return ""
+        return " (reset " + datetime.datetime.fromtimestamp(float(value)).strftime(fmt) + ")"
+    parts = []
+    if "session" in limits:
+        parts.append(f"session {limits['session']['pct']:.0f} %{reset(limits['session'].get('resets'), '%H:%M')}")
+    if "week" in limits:
+        parts.append(f"semaine {limits['week']['pct']:.0f} %{reset(limits['week'].get('resets'), '%d/%m %H:%M')}")
+    return "Usage : " + " · ".join(parts) + (f" — relevé à {at:%H:%M}" if at else "")
+
+
+def usage_line():
+    try:
+        u = json.loads(USAGE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return "**Usage** : pas encore relevé (la ligne d'état de Claude Code le donne après la première réponse)."
+    text = usage_text(u, datetime.datetime.fromisoformat(u["at"]))
+    return "**Usage** :" + text[len("Usage :"):]
+
+
 def render(tasks=None, at=None):
     at = at or now()
     tasks = load() if tasks is None else tasks
@@ -189,6 +242,8 @@ def render(tasks=None, at=None):
     running = sum(t["state"] == "running" for t in tasks)
     head = [
         "# Avancement",
+        "",
+        usage_line(),
         "",
         f"Mis à jour à **{at:%H:%M}** (chaque minute) · {running} en cours · temps restant estimé : **{minutes(total) if total else '—'}**",
         "",
@@ -257,13 +312,15 @@ def main(argv=None):
     g = sub.add_parser("progress"); g.add_argument("id"); g.add_argument("pct", type=int)
     b = sub.add_parser("block"); b.add_argument("id"); b.add_argument("reason")
     r = sub.add_parser("remove"); r.add_argument("id")
-    sub.add_parser("clear"); sub.add_parser("render"); sub.add_parser("daemon")
+    sub.add_parser("clear"); sub.add_parser("render"); sub.add_parser("daemon"); sub.add_parser("statusline")
     w = sub.add_parser("watch"); w.add_argument("--every", type=int, default=60)
     args = ap.parse_args(argv)
     if args.cmd == "watch":
         return watch(args.every)
     if args.cmd == "daemon":
         return daemon()
+    if args.cmd == "statusline":
+        return statusline()
     tasks, at = load(), now().isoformat()
     t = find(tasks, getattr(args, "id", None)) if hasattr(args, "id") else None
     if args.cmd == "add":
