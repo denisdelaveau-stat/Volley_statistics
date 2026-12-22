@@ -767,3 +767,102 @@ tr.ad-hdet td {
   font: inherit;
   cursor: pointer;
 }
+
+/* Logo and photos of the MVP card (js/admin-media.js, UI-ADMIN-20 to -23) */
+.ad-media {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin: 6px 0 10px;
+  padding: 10px;
+  border: 1px dashed transparent;
+  border-radius: 12px;
+}
+.ad-media.drag {
+  border-color: var(--ad-accent);
+  background: var(--ad-sel);
+}
+.ad-media-prev {
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(160deg, #1f4fd1, #0b1d4d);
+  color: #cfe0f7;
+  font-size: 12px;
+  text-align: center;
+}
+.ad-media-prev img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ad-media-club {
+  width: 72px;
+  height: 72px;
+  background: var(--ad-row);
+  color: var(--ad-mut);
+}
+.ad-media-team {
+  width: 132px;
+  height: 76px;
+}
+.ad-media-team img {
+  object-fit: cover;
+}
+.ad-media-player {
+  width: 72px;
+  height: 96px;
+}
+.ad-media-side {
+  flex: 1;
+  min-width: 0;
+}
+.ad-media-side .ad-note {
+  margin: 0 0 4px;
+}
+.ad-media-status {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.ad-media-agree {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0 0 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ad-media-agree input {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  flex: none;
+}
+.ad-media-btns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ad-media-pick {
+  cursor: pointer;
+}
+.ad-media [hidden] {
+  display: none;
+}
+.ad-media-pick.off {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ad-av.photo {
+  background-size: cover;
+  background-position: center 20%;
+  color: transparent;
+  box-shadow: 0 0 0 2px #d8b25a;
+}
+.ad-ok {
+  color: #1a9b55;
+  font-weight: 800;
+}

@@ -16,6 +16,16 @@ if (!url) {
   console.error('SUPABASE_DB_URL is not set.');
   process.exit(2);
 }
+// Not an address (an example text, a space or a quote in front): pg would read it as a path and try a host named
+// « base ». Say what is wrong without ever printing the value, which holds the password.
+if (!/^postgres(ql)?:\/\//.test(url)) {
+  console.error(
+    'SUPABASE_DB_URL is not a database address: it must start with « postgresql:// » ' +
+      `(it holds ${url.length} characters${/^[\s'"<]/.test(url) ? ' and starts with a space, a quote or « < »' : ''}). ` +
+      'Copy the Session pooler URI of the project (Supabase › Connect) and set it between single quotes.'
+  );
+  process.exit(2);
+}
 const apply = process.argv.includes('--yes');
 const dir = join(dirname(fileURLToPath(import.meta.url)), 'migrations');
 const files = readdirSync(dir)

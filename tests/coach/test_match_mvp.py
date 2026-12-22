@@ -9,8 +9,10 @@ IPAD = {"width": 1180, "height": 820}
 PHONE = {"width": 390, "height": 844}
 
 
-def open_finished(browser, viewport=IPAD, mode=None, mvp=None):
+def open_finished(browser, viewport=IPAD, mode=None, mvp=None, club=None):
     match = dict(DOC["match"])
+    if club:
+        match["capture"] = dict(match.get("capture") or {}, clubId=club)
     if mode:
         match["entryMode"] = mode
     if mode == "PLAYER":
@@ -244,4 +246,59 @@ def test_m4a_the_mvp_card_image_in_both_formats_and_its_download(browser):
     page.keyboard.press("Escape")  # saved: Escape goes on like « Continuer »
     assert not dialog_open(page)
     assert page.evaluate("document.getElementById('matchReportDialog').open")
+    assert errors == []
+
+
+FAKE_MEDIA = """() => {
+  const png = (w, h, color) => new Promise(res => { const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.fillStyle = color; x.fillRect(0, 0, w, h); c.toBlob(res, 'image/png'); });
+  window.__asked = [];
+  window.__online = true;
+  const files = { 'c1/logo-c1-1.png': png(400, 400, '#ff0000'), 'c1/player-p9-1.png': png(600, 1000, '#00c000') };
+  window.VolleyAccount = {
+    configured: () => true, ready: () => Promise.resolve(), signedIn: () => window.__online,
+    client: () => ({
+      rpc: (name, args) => { window.__asked.push([name, args]);
+        return Promise.resolve({ data: { logo: 'c1/logo-c1-1.png', team: null, players: { '9': 'c1/player-p9-1.png' } }, error: null }); },
+      storage: { from: () => ({ download: p => files[p].then(b => ({ data: b, error: null })) }) }
+    })
+  };
+}"""
+
+
+def test_m4b_the_card_takes_the_club_logo_and_the_player_photo_from_the_server_and_keeps_them_offline(browser):
+    page, errors = open_finished(browser, club="c1")
+    page.evaluate(FAKE_MEDIA)
+    page.evaluate("VolleyCoach.openSetSummary(3, 'capture')")
+    page.locator("[data-summary-mvp]").click()
+    page.locator('[data-mvp-player="9"]').first.click()
+    page.locator("[data-mvp-confirm]").click()
+    page.locator("[data-mvp-card]").click()
+    team = page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.match.v1')).team.name")
+    page.wait_for_function("window.__asked.length === 1")
+    assert page.evaluate("window.__asked")[0] == ["team_media", {"p_club": "c1", "p_team_name": team}]
+    probe = """() => new Promise(res => { const i = document.getElementById('mvpCardImg');
+        i.decode().then(() => { const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight;
+        const x = c.getContext('2d'); x.drawImage(i, 0, 0); const at = (px, py) => Array.from(x.getImageData(px, py, 1, 1).data.slice(0, 3));
+        res({ logo: at(100, 70), photo: at(980, 420), left: at(300, 420) }); }); })"""
+    page.wait_for_function(
+        """() => { const i = document.getElementById('mvpCardImg'); const c = document.createElement('canvas');
+           c.width = i.naturalWidth; c.height = i.naturalHeight; if (!c.width) return false; const x = c.getContext('2d');
+           x.drawImage(i, 0, 0); const d = x.getImageData(100, 70, 1, 1).data; return d[0] > 200 && d[1] < 60; }"""
+    )
+    px = page.evaluate(probe)
+    assert px["logo"][0] > 200 and px["logo"][1] < 60, px  # the logo top left, in place of the team name
+    assert px["photo"][1] > 120 and px["photo"][0] < 80, px  # the player photo on the right
+    assert px["left"][1] < px["left"][2], px  # faded: the left keeps the club blue
+    # Offline (signed out, no answer): the last paths and the device copies still give the images.
+    page.evaluate("window.__online = false")
+    got = page.evaluate(
+        """() => VolleyMvpMedia.load(VolleyStatsAdapter.fromLocalStorage(localStorage), { type: 'PLAYER', number: 9 })
+             .then(r => [!!r.logo, !!r.photo, r.photo && r.photo.naturalHeight])"""
+    )
+    assert got == [True, True, 1000]
+    assert page.evaluate("window.__asked.length") == 1
+    # No club on the match (local only): nothing asked, the card stays as in M4a.
+    none = page.evaluate("() => VolleyMvpMedia.load({ match: { team: { name: 'X' } } }, { type: 'TEAM' }).then(r => [r.logo, r.photo])")
+    assert none == [None, None]
     assert errors == []

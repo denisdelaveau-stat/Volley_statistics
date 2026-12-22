@@ -442,6 +442,15 @@
       var raw = liveRaw();
       state.done = mvp;
       state.card = raw ? window.VolleyMvpCard.model(raw, mvp) : null;
+      // M4b: the logo and the photo set in the console come in the background; the preview is drawn again with them.
+      if (state.card && window.VolleyMvpMedia) {
+        var card = state.card;
+        window.VolleyMvpMedia.load(raw, mvp).then(function (images) {
+          if (state.card !== card || (!images.logo && !images.photo)) return;
+          card.images = images;
+          if (state.view === 'card') drawPreview();
+        });
+      }
       state.view = 'done';
       state.saving = false;
       render();

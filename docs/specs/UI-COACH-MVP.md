@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `UI-COACH-MVP` |
 | Status | Current |
-| Version | 1.3 |
-| Applies to | Volley Horizon v1.28.0, slices M1 to M3 (M4 in `TO_DO/UI-COACH-MVP.md`) |
+| Version | 1.4 |
+| Applies to | Volley Horizon v1.29.0, slices M1 to M4 |
 | Last review | 2026-12-22 |
-| Source of truth | `js/match-mvp-model.js` (`window.VolleyMvpModel`: candidates, ranking, decision), `js/match-mvp.js` (`window.VolleyMvp`: dialog), `css/match-mvp.css`, `js/index-capture-tools.js` (`VolleyCapture.setMvp`, automatic opening, « MVP » button), `js/coach-set-summary.js` and `coach.js` (« MVP du match ▶ »), `coach-live-config.js` (`mvp` limits); M2: `js/report.js` and `js/report-html.js` (cover), `match-hub.js` (`mvpEntries`, match details, library copy), `js/coach-mvp-history.js` (`window.VolleyMvpHistory`), `js/coach-team.js`, `js/coach-sheet.js`; M3: `js/spectator-mvp.js` (`window.VolleySpectatorMvp`), `js/spectator-celebrations.js` (effect `MVP`), `js/spectator-effects.js` (sound), `spectator.js`, `css/spectator-celebrations.css` |
+| Source of truth | `js/match-mvp-model.js` (`window.VolleyMvpModel`: candidates, ranking, decision), `js/match-mvp.js` (`window.VolleyMvp`: dialog), `css/match-mvp.css`, `js/index-capture-tools.js` (`VolleyCapture.setMvp`, automatic opening, « MVP » button), `js/coach-set-summary.js` and `coach.js` (« MVP du match ▶ »), `coach-live-config.js` (`mvp` limits); M2: `js/report.js` and `js/report-html.js` (cover), `match-hub.js` (`mvpEntries`, match details, library copy), `js/coach-mvp-history.js` (`window.VolleyMvpHistory`), `js/coach-team.js`, `js/coach-sheet.js`; M3: `js/spectator-mvp.js` (`window.VolleySpectatorMvp`), `js/spectator-celebrations.js` (effect `MVP`), `js/spectator-effects.js` (sound), `spectator.js`, `css/spectator-celebrations.css`; M4: `js/match-mvp-card.js` (`window.VolleyMvpCard`), `js/match-mvp-media.js` (`window.VolleyMvpMedia`) |
 | Related specs | UI-CAPTURE-17 (end of match), UI-COACH-SET-SUMMARY-05 (last set), DOM-MATCH-13 (entry modes), DOM-STATS-09 and -10 (efficiencies), UI-PLAYER-CARD (player model), UI-REPORTS, SYS-DATA, SYS-JSON, SYS-I18N, SYS-DESIGN |
 
 ## 1. Purpose
@@ -15,7 +15,7 @@
 After the last set, the coach chooses the match MVP. Volley Horizon suggests candidates from the match figures, but
 the coach always decides: a suggested player, any other player of the team, the entire team, or no MVP. The choice is
 saved in the match and syncs with it. Built from the external brief « Volley Horizon — Post-Match MVP Selection v1.0 »,
-aligned with the application on 2026-12-22 (decisions D1 to D6 in `TO_DO/UI-COACH-MVP.md`).
+aligned with the application on 2026-12-22 (decisions D1 to D6 of the product owner, recorded in the requirements below).
 
 ## 2. Scope
 
@@ -25,7 +25,7 @@ aligned with the application on 2026-12-22 (decisions D1 to D6 in `TO_DO/UI-COAC
 - In scope (slice M2): the MVP on the cover of the full match report, in the details of a library match, the « Palmarès
   MVP » of the team page and the awards on the player sheet of the Coach View.
 - In scope (slice M3): the MVP announcement in the Spectator View.
-- Out of scope: the MVP card image with the club logo and the player photo (M4): `TO_DO/UI-COACH-MVP.md`.
+- Out of scope: the club colours on the card gradient (`docs/BACKLOG.md` §4).
   The opponent's players are never offered (they are not recorded).
 
 ## 3. Definitions
@@ -92,7 +92,10 @@ aligned with the application on 2026-12-22 (decisions D1 to D6 in `TO_DO/UI-COAC
 | `UI-COACH-MVP-52` | « Pas de MVP », an undecided match or a decision without a number: no overlay and no strip. The number and the name as given to the team, as in the rest of the Spectator View (SYS-SHARE-26). | Privacy, P6 |
 | `UI-COACH-MVP-60` | After « Valider » with a player or the whole team, the dialog shows « ✓ MVP enregistré : #N Nom » (or « Toute l'équipe ») with « 🏅 Carte MVP » and « Continuer › »; « Continuer » or Escape goes on as before (the report opens). « Pas de MVP » and « Passer » close the dialog as before. | Product owner, 2026-12-22 (button after the choice) |
 | `UI-COACH-MVP-61` | « Carte MVP » shows the card as a PNG preview in two formats, « Fil 4:5 » (1080 × 1350, default) and « Story 9:16 » (1080 × 1920), look A without photo: club gradient, the team name top left and the competition top right (only when the match has one, never the match name), « MVP DU MATCH », the gold band « #N NOM » with the position (or « TOUTE L'ÉQUIPE » with the team name), the large number (or a star) in the background, three figures (the decision's figures; for the team: sets, points scored, players), the score, the opponent and the date at the foot. Every text shrinks to its room, never overlapping. | Product owner, look A (2026-12-22) |
-| `UI-COACH-MVP-62` | « Télécharger » saves `MVP_<équipe>_<date>_<feed\|story>.png`; « Partager » uses the device share sheet and appears only where the device can share files; « Retour » goes back to the saved view. The card is drawn on the device, nothing is sent. Photos and club logo: slice M4b. | Product owner, 2026-12-22 |
+| `UI-COACH-MVP-62` | « Télécharger » saves `MVP_<équipe>_<date>_<feed\|story>.png`; « Partager » uses the device share sheet and appears only where the device can share files; « Retour » goes back to the saved view. The card is drawn on the device, nothing is sent. | Product owner, 2026-12-22 |
+| `UI-COACH-MVP-63` | **Media (M4b).** When the match belongs to a club (`capture.clubId`) and the account is signed in, the card asks `team_media` for the logo of the club, the photo of the MVP player (by his number in the team of the match) or of the team, set in the web console (UI-ADMIN-20); the files are downloaded once and kept on the device with the last answer, so the card is the same offline. The preview first shows the card without media, then again with them (6 s at most). A local match, an account signed out with nothing kept, or no file: the card of `-61`. | Product owner, 2026-12-22 |
+| `UI-COACH-MVP-64` | **Look A « avec photo »** (validated 2026-12-22): the logo replaces the team name top left; the player photo stands on the right, faded into the gradient on its left and at its bottom, beside « MVP » when it fits, else below « MVP DU MATCH » (story), never over the text; « MVP » is smaller and the number watermark goes away. A team photo covers the upper part, darkened by the club colour on the left so « MVP » stays readable. | Product owner, look A with photo |
+| `UI-COACH-MVP-65` | The media are shown on this card only, never in the Spectator View, a share link or the report; the card made with them is shared only by the coach. | Privacy (SYS-SHARE-26) |
 
 ## 5. States, errors and edge cases
 
@@ -156,6 +159,7 @@ mark). Touch targets at least 44 px (cards 48 px, buttons 48 px, list rows 52 px
 
 | `UI-COACH-MVP-50` to `-52` | `tests/spectator/test_mvp_announcement.py` (once, again for a new decision, strip on every tab inside 390 px, nothing for « Pas de MVP » or undecided, « Anim. » off keeps the strip); Manual: captures validated on 2026-12-22 (iPhone 13, iPad) |
 | `UI-COACH-MVP-60` to `-62` | `tests/coach/test_match_mvp.py::test_m4a_the_mvp_card_image_in_both_formats_and_its_download` (saved view, both sizes, colours, model, file name, back, Escape) and the first M1 test (« Continuer »); Manual: captures validated on 2026-12-22 (iPhone 13, iPad) |
+| `UI-COACH-MVP-63` to `-65` | `tests/coach/test_match_mvp.py::test_m4b_the_card_takes_the_club_logo_and_the_player_photo_from_the_server_and_keeps_them_offline` (asked once with club and team, logo top left, photo on the right faded, offline from the device copy, local match asks nothing); Manual: captures validated on 2026-12-22 (feed, story, team) |
 | `UI-COACH-MVP-40` to `-44` | `tests/coach/test_match_mvp.py::test_m2_report_cover_match_details_palmares_and_player_sheet`; `tests/unit/mvp-model.test.js` « M2: the saved decision of a stored match, and the figures of the report cover », « M2: the palmarès counts the awards of one team, latest first, ties by the lower number »; Manual: captures validated on 2026-12-22 (report screen and print, iPhone 13 and iPad details, team page and player sheet on iPad) |
 
 ## 10. History
@@ -166,3 +170,4 @@ mark). Touch targets at least 44 px (cards 48 px, buttons 48 px, list rows 52 px
 | 1.1 | 2026-12-22 | Slice M2: MVP block on the report cover (1B), MVP in the match details (2B), « Palmarès MVP » on the team page and awards on the player sheet (3C) (`-40` to `-43`); the library copy of the finished match follows its MVP (`-44`). |
 | 1.2 | 2026-12-22 | Slice M3: the MVP in the Spectator View, overlay once then a permanent strip (variant C, `-50` to `-52`). |
 | 1.3 | 2026-12-22 | Slice M4a: the MVP card without photo, feed and story, download and share (`-60` to `-62`). |
+| 1.4 | 2026-12-22 | Slice M4b: club logo and player or team photo on the card, from the console, kept on the device (`-63` to `-65`). |

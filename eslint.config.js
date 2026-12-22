@@ -68,6 +68,7 @@ module.exports = [
       'js/sync-library.js',
       'js/sync-share-view.js',
       'js/admin.js',
+      'js/admin-media.js',
       'js/entry-mode.js',
       'js/spectator-follow-model.js',
       'js/spectator-follow-stats.js',

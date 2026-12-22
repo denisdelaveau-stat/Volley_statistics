@@ -235,7 +235,7 @@ def test_csv_holds_the_rows_shown_for_excel(browser):
         page.locator("#adCsv").click()
     data = open(info.value.path(), "rb").read().decode("utf-8")
     assert data.startswith("﻿")
-    assert data.splitlines() == ["﻿Équipe;Niveau;Joueurs;Abonnés", "Biot Seniors F;PAR LIEN;1;37"]
+    assert data.splitlines() == ["﻿Équipe;Niveau;Joueurs;Abonnés;Photo", "Biot Seniors F;PAR LIEN;1;37;"]
     go(page, "players")
     with page.expect_download() as info:
         page.locator("#adCsv").click()

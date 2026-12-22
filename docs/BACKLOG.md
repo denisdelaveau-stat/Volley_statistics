@@ -50,6 +50,7 @@ reprise ici repasse dans `TO_DO/`, avec ses maquettes et sa spec, avant d'être 
 - Équipes : un nom mal écrit dans un match crée une seconde équipe ; écran de fusion.
 - Console en anglais : `admin.html` et `js/admin.js` sont en français en dur (environ 140 textes) ; les passer par
   `VolleyI18n` (audit lot G, reporté après la 1.0 le 2026-12-21).
+- Carte MVP : le dégradé de la carte prend les couleurs du club (couleurs saisies dans la console avec le logo) ; aujourd’hui le bleu Volley Horizon (UI-COACH-MVP-64, décision D6 du 2026-12-22).
 
 ## 5. Imports
 
