@@ -186,6 +186,9 @@ def tests_for(name, py_files, unit_files, quick=False):
     if path.suffix not in (".js", ".css"):
         return picked, notes
     stem = path.stem
+    if path.suffix == ".css":
+        # The text-size floor (11 px) is checked on every stylesheet, whatever the stem.
+        picked.add("tests/unit/font-size.test.js")
     unit = TESTS / "unit" / f"{stem}.test.js"
     if unit.exists():
         picked.add(unit.relative_to(ROOT).as_posix())
