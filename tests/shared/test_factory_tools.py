@@ -143,9 +143,10 @@ def test_the_estimates_are_corrected_by_the_measured_ratio_of_finished_tasks(tmp
     assert pb.factor() == (pb.PRIOR, 0)  # nothing measured yet: the prior of 2026-12-22
     pb.main(["add", "m3", "MVP M3", "--estimate", "90"])
     assert f"~{pb.minutes(90 * pb.PRIOR)}" in pb.render()
-    history = [{"estimate": 60, "actual": a} for a in (12, 30, 18, 600)]  # ratios 0.2, 0.5, 0.3, 10
-    assert pb.factor(history) == (0.4, 4)  # median, so one outlier does not move it much
-    assert pb.factor([{"estimate": 10, "actual": 100}] * 3) == (3.0, 3)  # clamped
+    history = [{"estimate": 60, "actual": a} for a in (36, 60, 48, 600)]  # ratios 0.6, 1.0, 0.8, 10
+    assert pb.factor(history) == (0.9, 4)  # median, so one outlier does not move it much
+    assert pb.factor([{"estimate": 10, "actual": 100}] * 3) == (2.0, 3)  # clamped between 0.5 and 2
+    assert pb.factor([{"estimate": 100, "actual": 5}] * 3) == (0.5, 3)
     # A task running again keeps its start; « done » records its actual time against its estimate.
     pb.main(["start", "m3"])
     tasks = pb.load()
@@ -161,6 +162,27 @@ def test_the_estimates_are_corrected_by_the_measured_ratio_of_finished_tasks(tmp
     pb.main(["start", "ci_1", "CI", "--estimate", "40"])
     pb.main(["done", "ci_1"])
     assert len(pb.load_history()) == 1  # a CI run is not a measure of the estimates
+
+
+def test_a_block_keeps_the_time_already_worked(tmp_path, monkeypatch):
+    """SYS-FACTORY-50: blocking then starting again never resets the clock of a task."""
+    pb = load("progress_board", "tools/progress_board.py")
+    for name, value in (("STATE_DIR", tmp_path), ("TASKS", tmp_path / "tasks.json"), ("BOARD", tmp_path / "AVANCEMENT.md"),
+                        ("HISTORY", tmp_path / "history.json")):
+        monkeypatch.setattr(pb, name, value)
+    pb.main(["start", "p3", "P3", "--estimate", "60"])
+    tasks = pb.load()
+    pb.find(tasks, "p3")["started"] = (pb.now() - datetime.timedelta(minutes=40)).isoformat()
+    pb.save(tasks)
+    pb.main(["block", "p3", "attend ton choix"])
+    assert 39.5 <= pb.find(pb.load(), "p3")["spent"] <= 41
+    assert "| 40 min |" in pb.render() or "| 41 min |" in pb.render()
+    pb.main(["start", "p3"])
+    tasks = pb.load()
+    pb.find(tasks, "p3")["started"] = (pb.now() - datetime.timedelta(minutes=10)).isoformat()
+    pb.save(tasks)
+    pb.main(["done", "p3"])
+    assert 49.5 <= pb.load_history()[-1]["actual"] <= 51
 
 
 def test_the_time_left_is_estimated_again_as_the_work_goes(tmp_path, monkeypatch):

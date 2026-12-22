@@ -51,7 +51,7 @@ HISTORY = STATE_DIR / "history.json"  # estimate against actual time of finished
 # Calibration (SYS-FACTORY-46): the estimates are multiplied by the median ratio actual / estimate of the last finished
 # tasks. Before three tasks are measured, the prior of 2026-12-22 applies: MVP M2 was estimated at 2 h and took about
 # 35 min, the progress board at 40 min and took about 20 min, the M2 mock-ups at 20 min and took 4 min.
-PRIOR = 0.3
+PRIOR = 1.0
 SAMPLES = 10
 # Re-estimation (SYS-FACTORY-47): a running task past its corrected estimate is given a quarter of its elapsed time more
 # (at least 2 min), and a running task without news for this long is flagged « à vérifier ».
@@ -130,7 +130,7 @@ def factor(history=None):
     samples.sort()
     mid = len(samples) // 2
     median = samples[mid] if len(samples) % 2 else (samples[mid - 1] + samples[mid]) / 2
-    return min(3.0, max(0.1, median)), len(samples)
+    return min(2.0, max(0.5, median)), len(samples)
 
 
 def record(t, at):
@@ -139,7 +139,7 @@ def record(t, at):
         return
     if str(t.get("id", "")).startswith("ci_"):  # a CI run waits on GitHub: it says nothing of Claude's estimates
         return
-    actual = (at - datetime.datetime.fromisoformat(t["started"])).total_seconds() / 60
+    actual = worked(t, at)
     if actual < 1:
         return
     history = load_history() + [{"id": t["id"], "estimate": t["estimate"], "actual": round(actual, 1), "date": at.date().isoformat()}]
@@ -147,12 +147,18 @@ def record(t, at):
     HISTORY.write_text(json.dumps(history[-100:], ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def worked(t, at):
+    """Minutes worked on a task: the runs before a block (« spent ») plus the current run (SYS-FACTORY-50)."""
+    spent = t.get("spent") or 0
+    if t.get("state") != "running" or not t.get("started"):
+        return spent
+    return spent + (at - datetime.datetime.fromisoformat(t["started"])).total_seconds() / 60
+
+
 def measure(t, at, k=1.0):
     """Updates a running task from its log; returns (percent, elapsed min, left min or None, note).
     note: '' (on track), 'réestimé' (the time left is computed again from the time spent) or 'à vérifier' (stale)."""
-    started = datetime.datetime.fromisoformat(t["started"]) if t.get("started") else None
-    ended = datetime.datetime.fromisoformat(t["ended"]) if t.get("ended") else None
-    elapsed = ((ended or at) - started).total_seconds() / 60 if started else 0
+    elapsed = worked(t, at)
     est = t.get("estimate") * k if t.get("estimate") else None
     if t["state"] == "done":
         return 100, elapsed, 0, ""
@@ -249,7 +255,7 @@ def render(tasks=None, at=None):
         reason = t.get("reason") if t["state"] in ("blocked", "failed") else None
         state = LABEL.get(t["state"], t["state"]) + (f" ({reason})" if reason else "")
         rows.append(f"| {t['title']} | {state} | {bar} {pct if pct is not None else '—'}{' %' if pct is not None else ''} | "
-                    f"{minutes(elapsed) if t.get('started') else '—'} | {left_txt} |")
+                    f"{minutes(elapsed) if t.get('started') or t.get('spent') else '—'} | {left_txt} |")
     running = sum(t["state"] == "running" for t in tasks)
     head = [
         "# Avancement",
@@ -352,7 +358,7 @@ def main(argv=None):
         if not t:
             t = {"id": args.id, "added": at, "title": args.title or args.id}
             tasks.append(t)
-        if t.get("state") != "running" or not t.get("started"):  # a task already running keeps its start
+        if t.get("state") != "running" or not t.get("started"):  # a new run; the time before a block stays in « spent »
             t["started"] = at
         t.update(state="running", reason=None)
         t.pop("ended", None)
@@ -372,6 +378,9 @@ def main(argv=None):
             return 1
         if args.cmd == "done" and t.get("state") == "running":
             record(t, now())
+        if t.get("state") == "running":  # the time of this run is kept: a block never resets the clock
+            t["spent"] = round(worked(t, now()), 1)
+            t["started"] = None
         t["state"], t["ended"] = ("done", at) if args.cmd == "done" else ("blocked", at)
         if args.cmd == "block":
             t["reason"] = args.reason
