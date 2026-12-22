@@ -70,6 +70,15 @@
       say: 'spectator.celebration.sayMatchWon',
       rank: 3,
     },
+    // The coach's MVP, once the match is over (UI-COACH-MVP M3, js/spectator-mvp.js): gold, the name in the caption.
+    MVP: {
+      ms: 5000,
+      color: '#FFC31A',
+      symbol: '🏅',
+      title: 'spectator.celebration.mvp',
+      say: 'spectator.celebration.sayMvp',
+      rank: 3,
+    },
     MATCHLOST: {
       ms: 3000,
       color: '#E5383B',
