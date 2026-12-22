@@ -70,6 +70,7 @@ module.exports = [
       'js/admin.js',
       'js/admin-media.js',
       'js/admin-calendar.js',
+      'js/admin-publication.js',
       'js/planned-match.js',
       'js/spectator-club-page.js',
       'js/spectator-team-page.js',

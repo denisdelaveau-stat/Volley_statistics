@@ -7,7 +7,7 @@
 | Version | 1.3 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-22 |
-| Source of truth | `supabase/migrations/` (001 to 023: tables, functions, row-level security), `supabase/functions/` (notifications), `js/sync-*.js` (account, outbox, capture bridge, library, share links, Spectator View by link) |
+| Source of truth | `supabase/migrations/` (001 to 024: tables, functions, row-level security), `supabase/functions/` (notifications), `js/sync-*.js` (account, outbox, capture bridge, library, share links, Spectator View by link) |
 | Related specs | SYS-SERVER (the server as built), SYS-SUMMARY, SYS-JSON (schema 2.1 document), SYS-DATA, SYS-SEC, UI-HUB (conflict dialog), UI-SPECTATOR, UI-COACH |
 
 ## 1. Purpose
