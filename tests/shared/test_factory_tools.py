@@ -207,12 +207,12 @@ def test_the_board_shows_the_usage_of_the_plan_read_by_the_status_line(tmp_path,
     data = {"rate_limits": {"five_hour": {"used_percentage": 42.4, "resets_at": reset},
                             "seven_day": {"used_percentage": 17, "resets_at": reset}}}
     assert pb.statusline(io.StringIO(json.dumps(data))) == 0
-    assert capsys.readouterr().out.strip() == "Usage : session 42 % (reset 15:30) · semaine 17 % (reset 22/12 15:30)"
+    assert capsys.readouterr().out.strip() == "Usage : crédits Claude, session (5 h) 42 % consommés (reset 15:30) · semaine 17 % consommés (reset 22/12 15:30)"
     first = (tmp_path / "AVANCEMENT.md").read_text(encoding="utf-8").splitlines()[2]
-    assert first.startswith("**Usage** : session 42 % (reset 15:30) · semaine 17 %") and "— relevé à " in first
+    assert first.startswith("**Usage** : crédits Claude, session (5 h) 42 % consommés (reset 15:30) · semaine 17 % consommés") and "— relevé à " in first
     # Only the week given: the session part is left out.
     assert pb.statusline(io.StringIO(json.dumps({"rate_limits": {"seven_day": {"used_percentage": 3}}}))) == 0
-    assert capsys.readouterr().out.strip() == "Usage : semaine 3 %"
+    assert capsys.readouterr().out.strip() == "Usage : crédits Claude, semaine 3 % consommés"
 
 
 def test_the_board_reminds_claude_of_its_state_at_each_message(tmp_path, monkeypatch):

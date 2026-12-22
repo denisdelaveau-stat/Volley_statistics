@@ -231,19 +231,20 @@ def usage_text(limits, at=None):
         return " (reset " + datetime.datetime.fromtimestamp(float(value)).strftime(fmt) + ")"
     parts = []
     if "session" in limits:
-        parts.append(f"session {limits['session']['pct']:.0f} %{reset(limits['session'].get('resets'), '%H:%M')}")
+        parts.append(f"session (5 h) {limits['session']['pct']:.0f} % consommés{reset(limits['session'].get('resets'), '%H:%M')}")
     if "week" in limits:
-        parts.append(f"semaine {limits['week']['pct']:.0f} %{reset(limits['week'].get('resets'), '%d/%m %H:%M')}")
-    return "Usage : " + " · ".join(parts) + (f" — relevé à {at:%H:%M}" if at else "")
+        parts.append(f"semaine {limits['week']['pct']:.0f} % consommés{reset(limits['week'].get('resets'), '%d/%m %H:%M')}")
+    return "Usage : crédits Claude, " + " · ".join(parts) + (f" — relevé à {at:%H:%M}" if at else "")
 
 
 def usage_line():
     try:
         u = json.loads(USAGE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return ("**Usage** : pas encore relevé. Claude Code ne donne ces chiffres qu'à sa ligne d'état, que l'extension "
+        return ("**Usage** : pas encore relevé (part des crédits Claude consommée, sur la session de 5 h et sur la "
+                "semaine). Claude Code ne donne ces chiffres qu'à sa ligne d'état, que l'extension "
                 "VS Code ne fait pas tourner : lance `claude` dans un terminal à la racine du projet ; après sa première "
-                "réponse, la session et la semaine s'affichent ici.")
+                "réponse, les deux pourcentages s'affichent ici.")
     text = usage_text(u, datetime.datetime.fromisoformat(u["at"]))
     return "**Usage** :" + text[len("Usage :"):]
 
