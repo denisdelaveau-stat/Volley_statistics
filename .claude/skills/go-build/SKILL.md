@@ -34,6 +34,9 @@ exploration or a set of lettered proposals waiting for a choice. After the push 
 - `git push -u origin <branch>` in the background, output to a log in the scratchpad; the pre-push hook
   (`.githooks/pre-push`) runs `tools/targeted_tests.py --quick` (SYS-FACTORY-42): the unit tests and the browser
   tests named after the changed files, 1 to 2 minutes; the CI runs the whole suite after the push.
+- Board (SYS-FACTORY-45): `python tools/progress_board.py start push_<build> "Push <branch> (build <n>)" --log <log>`;
+  the board closes the row at the end of the log. Same for the CI watcher (`start ci_<build> ... --estimate 12`,
+  then `done` or `block` when it ends).
 - Progress (SYS-FACTORY-43): start the Monitor tool at once on
   `python .claude/skills/go-build/progress.py <log>`; each line it prints is one notification (palier at 25 %, each
   failed test by name, each verdict of a rerun alone, the result). Relay them in one short French line; no other

@@ -99,3 +99,33 @@ def test_the_progress_lines_count_failed_tests_not_characters():
     state = {"step": 0, "failed": set(), "done": False}
     assert pg.events(" * [new branch]      match_mvp -> match_mvp", state) == ["résultat : push réussi"]
     assert pg.events("   24a92f1..ad18c8f  factory_speed -> factory_speed", state) == ["résultat : push réussi"]
+
+
+def test_the_progress_board_shows_each_task_with_its_state_and_time_left(tmp_path, monkeypatch):
+    pb = load("progress_board", "tools/progress_board.py")
+    monkeypatch.setattr(pb, "STATE_DIR", tmp_path)
+    monkeypatch.setattr(pb, "TASKS", tmp_path / "tasks.json")
+    monkeypatch.setattr(pb, "BOARD", tmp_path / "AVANCEMENT.md")
+    log = tmp_path / "push.log"
+    log.write_text("....   [ 25%]\n", encoding="utf-8")
+    assert pb.main(["add", "m2", "MVP M2", "--estimate", "120"]) == 0
+    assert pb.main(["start", "push", "Push", "--log", str(log)]) == 0
+    assert pb.main(["start", "spec", "Spec", "--estimate", "30"]) == 0
+    tasks = pb.load()
+    t0 = datetime.datetime.fromisoformat(pb.find(tasks, "push")["started"])
+    board = pb.render(tasks, at=t0 + datetime.timedelta(minutes=4))
+    rows = {line.split(" | ")[0][2:]: line for line in board.splitlines() if line.startswith("| ") and "---" not in line}
+    assert "en cours" in rows["Push"] and "25 %" in rows["Push"] and "~12 min" in rows["Push"]  # 4 min for 25 %
+    assert "en cours" in rows["Spec"] and "~26 min" in rows["Spec"]
+    assert "à faire" in rows["MVP M2"] and "~2 h 00" in rows["MVP M2"]
+    assert "temps restant estimé : **2 h 38**" in board
+    assert pb.render(tasks, at=t0 + datetime.timedelta(minutes=45)).count("dépassé") == 1  # Spec past its estimate
+    log.write_text("....   [100%]\n 342 passed, 29 skipped in 61.2s\n * [new branch]      b -> b\n", encoding="utf-8")
+    pb.render(tasks)
+    assert pb.find(tasks, "push")["state"] == "done"
+    log.write_text("error: failed to push some refs\n", encoding="utf-8")
+    assert pb.main(["start", "push"]) == 0 and pb.main(["block", "spec", "attend ton choix"]) == 0
+    tasks = pb.load()
+    pb.render(tasks)
+    assert pb.find(tasks, "push")["state"] == "failed"
+    assert "bloqué (attend ton choix)" in (tmp_path / "AVANCEMENT.md").read_text(encoding="utf-8")

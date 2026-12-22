@@ -47,6 +47,17 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/tools/progress_board.py\" daemon",
+            "timeout": 20
+          }
+        ]
+      }
     ]
   }
 }

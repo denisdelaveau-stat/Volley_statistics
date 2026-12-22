@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-FACTORY` |
 | Status | Draft |
-| Version | 1.7 |
+| Version | 1.8 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-22 |
 | Source of truth | `.claude/skills/`, `.claude/agents/`, `.claude/settings.json`, `.mcp.json`; also: `.githooks/`, `tools/targeted_tests.py`, `tools/quick_check.py`, `tests/quarantine.txt`, `tools/stamp_build.py`, `tests/run_gate.sh` |
@@ -92,6 +92,7 @@ Supabase after release 1.0.
 | `SYS-FACTORY-41` | **Quarantine of flaky tests**: when tests fail, `tools/targeted_tests.py` reruns each failed test alone. A test that fails alone too is a real failure. A test that passes alone blocks too (« instable probable », to fix or to quarantine), unless it is listed in `tests/quarantine.txt` (node id, date, reason) since 7 days at most: then it is reported and does not block. An entry older than 7 days blocks again. | Pushes of 2026-12-22 (supporter, entry modes) |
 | `SYS-FACTORY-42` | **Light push gate**: the pre-push hook runs `tools/targeted_tests.py --quick`: the unit tests and the browser tests whose name carries a word of the changed file; never the whole browser suite (a change of `tests/conftest.py` leaves it to the CI and says so). The CI runs the whole suite and the database tests on the pull request; a red CI is fixed through the chain (`-19`). | Reflection on the factory, 2026-12-22; replaces the 5-6 minute pushes |
 | `SYS-FACTORY-43` | **Progress notified**: a long push or test run is followed by the Monitor tool on `.claude/skills/go-build/progress.py <log>`, which prints one line per event: each 25 % of a pytest run, each failed test by name (never a count of characters), each verdict of a rerun alone, the result. Claude relays each line to the product owner in one short French line. | Rule « progress reported regularly » |
+| `SYS-FACTORY-45` | **Progress board, always up to date** (decided by the product owner on 2026-12-22, variant A): `tools/progress_board.py` keeps the tasks of the session (`.claude/progress/tasks.json`, local) and rewrites `AVANCEMENT.md` at the root (local, not versioned) every minute: one row per task with its state (à faire, en cours, fait, bloqué with the reason, échec), a progress bar and percent, the time elapsed and the time left, then the total time left. A run with a log (push, tests) takes its percent from the log, time left = elapsed × (100 − p) / p, and closes itself at the end of the log; a task without a log is measured against its estimate and shows « dépassé » past it. A `SessionStart` hook starts one detached watcher per machine (stops after 6 hours without a running task). Claude adds the tasks of each request with an estimate, starts and closes them as the work goes; the product owner keeps the file open in the Markdown preview of VS Code. | Product owner, 2026-12-22 (« toujours savoir où on en est ») |
 | `SYS-FACTORY-44` | **Work in parallel**: while a push, a test run or screenshots run in the background, Claude goes on with work that does not touch the working tree; the before and after screenshots run at the same time; a wide diff is reviewed by `reviewer` while the tests run; a long or verbose run goes to `test-runner`. A short task stays in the main session (`-24`). | Reflection on the factory, 2026-12-22 |
 
 ## 5. States, errors and edge cases
@@ -122,8 +123,9 @@ private comparison page, never to the repository.
 | `.mcp.json` | `github` (HTTP, header `Authorization: Bearer ${GITHUB_PAT}`, toolsets `pull_requests,actions,repos`); `supabase` (read only) after release 1.0 |
 | `tools/quick_check.py` | The quick check of one edited file (`-40`); as a hook it reads the JSON of the tool call on its input |
 | `tests/quarantine.txt` | One flaky test per line: `node-id  YYYY-MM-DD  reason` (`-41`) |
+| `tools/progress_board.py`, `AVANCEMENT.md` | The progress board (`-45`): `add`, `start`, `done`, `block`, `remove`, `clear`, `render`, `watch`, `daemon`; the board itself is local |
 | `.claude/skills/go-build/progress.py` | Progress lines of a push log for the Monitor tool (`-43`) |
-| `.claude/settings.json` | `hooks.PostToolUse` (`Edit|Write|MultiEdit` → `quick_check.py`, `-40`); `enabledMcpjsonServers: [github]`; permissions: allow the reading tools of the GitHub server and `ci_status.py`; ask before creating or changing a pull request; deny merge, push of files, branch and repository creation, workflow runs, `git push origin main`, `git push --no-verify` |
+| `.claude/settings.json` | `hooks.PostToolUse` (`Edit|Write|MultiEdit` → `quick_check.py`, `-40`); `hooks.SessionStart` (`progress_board.py daemon`, `-45`); `enabledMcpjsonServers: [github]`; permissions: allow the reading tools of the GitHub server and `ci_status.py`; ask before creating or changing a pull request; deny merge, push of files, branch and repository creation, workflow runs, `git push origin main`, `git push --no-verify` |
 
 ## 8. Accessibility and language
 
@@ -143,6 +145,7 @@ the tooling (skills, agents, comments): English, like the code.
 | `SYS-FACTORY-10` to `-16` | Manual: one real use of each skill on a lot of work (for example the next audit or release item), result noted in the pull request |
 | `SYS-FACTORY-20`, `-23`, `-24` | Manual: one run of each subagent; the main conversation receives the report only |
 | `SYS-FACTORY-40` to `-43` | `tests/shared/test_factory_tools.py` (checks chosen by kind of file, the hook silent or exit 2, the quarantine verdicts, the quick gate smaller than the full selection, the progress lines count failed tests); manual: one push followed to the end by its notifications |
+| `SYS-FACTORY-45` | `tests/shared/test_factory_tools.py` (rows, states, percent and time left from a log or an estimate, « dépassé », closing from the log, total); manual: the board open in VS Code follows a push minute by minute |
 | `SYS-FACTORY-44` | Manual: during a push the next task goes on; before and after screenshots taken at the same time |
 | `SYS-FACTORY-30`, `-31`, `-33` | Manual: `/mcp` lists the servers connected; GO CLI works with the GitHub server off (fallback); a write attempt through the Supabase server is refused |
 
@@ -158,3 +161,4 @@ the tooling (skills, agents, comments): English, like the code.
 | 1.5 | 2026-12-21 | CI watched in the background after each push (`ci_status.py --wait`), failures fixed and pushed again (`-18`, `-19`); `go-build` §5, `go-cli` step 3. |
 | 1.6 | 2026-12-21 | Public site generator rewritten from the current site (`-25`); the three images of « Comment ça marche » are files; the guides of `site/downloads/` renamed Volley Horizon (the links were broken). |
 | 1.7 | 2026-12-22 | Speed of the loop (§4.5): quick check after each edit (`-40`), quarantine of flaky tests (`-41`), light push gate `--quick` (`-42`), progress notified through the Monitor tool (`-43`), work in parallel (`-44`). Pre-push hook and skills `go-build`, `before-after` updated. |
+| 1.8 | 2026-12-22 | Progress board `AVANCEMENT.md` rewritten every minute, with time left (`-45`); `SessionStart` hook. |

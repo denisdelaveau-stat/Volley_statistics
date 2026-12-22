@@ -1,0 +1,239 @@
+"""Progress board of the work in progress (SYS-FACTORY-45).
+
+Keeps the list of the tasks of the session in .claude/progress/tasks.json (local, not versioned) and writes, every
+minute, a French table into AVANCEMENT.md at the root of the repository (not versioned either), which the product
+owner keeps open in the Markdown preview of VS Code: the preview follows the file, so it is always up to date, even
+when Claude is silent.
+
+    python tools/progress_board.py add ID "Titre" [--estimate MIN]     # a task to do, with its estimate in minutes
+    python tools/progress_board.py start ID ["Titre"] [--log FILE] [--estimate MIN]
+    python tools/progress_board.py done ID | block ID "raison" | remove ID
+    python tools/progress_board.py clear                                # drop the finished tasks
+    python tools/progress_board.py render                               # write AVANCEMENT.md once
+    python tools/progress_board.py watch [--every 60]                   # rewrite it every minute
+    python tools/progress_board.py daemon                               # watch in a detached process (SessionStart hook)
+
+Percent and time left of a running task:
+- with --log (a push, a test run): the last « [ NN%] » of pytest in the log; the end of the push (« -> » line, « error:
+  failed to push ») or of pytest (« N passed in Xs ») closes the task on its own; time left = elapsed × (100 − p) / p;
+- without a log: elapsed against the estimate (at most 95 % until « done »); past the estimate the table says
+  « dépassé ».
+"""
+
+import argparse
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+STATE_DIR = ROOT / ".claude" / "progress"
+TASKS = STATE_DIR / "tasks.json"
+PID = STATE_DIR / "watch.pid"
+BOARD = ROOT / "AVANCEMENT.md"
+IDLE_STOP_HOURS = 6  # the detached watcher stops after this long without a running task
+
+PERCENT = re.compile(r"\[\s*(\d{1,3})%\]\s*$")
+END_OK = re.compile(r"^\s+(?:\* \[new branch\]|\+?\s*[0-9a-f]+\.\.\.?[0-9a-f]+)\s+\S+ -> \S+|^Everything up-to-date|^=*\s*\d+ passed(?!.*failed).* in [\d.]+s")
+END_KO = re.compile(r"^error: failed to push|^=*\s*\d+ failed.* in [\d.]+s")
+LABEL = {"todo": "à faire", "running": "en cours", "done": "fait", "blocked": "bloqué", "failed": "échec"}
+ORDER = {"running": 0, "blocked": 1, "failed": 1, "todo": 2, "done": 3}
+
+
+def now():
+    return datetime.datetime.now().replace(microsecond=0)
+
+
+def load():
+    try:
+        return json.loads(TASKS.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+
+
+def save(tasks):
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = TASKS.with_suffix(".tmp")
+    tmp.write_text(json.dumps(tasks, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, TASKS)
+
+
+def find(tasks, tid):
+    for t in tasks:
+        if t["id"] == tid:
+            return t
+    return None
+
+
+def minutes(text):
+    m = int(round(text))
+    return f"{m // 60} h {m % 60:02d}" if m >= 60 else f"{m} min"
+
+
+def read_log(path):
+    """(percent or None, 'ok' / 'ko' / None) from the log of a running task."""
+    try:
+        lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return None, None
+    pct, end = None, None
+    for line in lines:
+        m = PERCENT.search(line)
+        if m:
+            pct = min(int(m.group(1)), 100)
+        if END_KO.search(line.strip()):
+            end = "ko"
+        elif END_OK.search(line.strip()) and end != "ko":
+            end = "ok"
+    return pct, end
+
+
+def measure(t, at):
+    """Updates a running task from its log; returns (percent, elapsed min, left min or None, overdue)."""
+    started = datetime.datetime.fromisoformat(t["started"]) if t.get("started") else None
+    ended = datetime.datetime.fromisoformat(t["ended"]) if t.get("ended") else None
+    elapsed = ((ended or at) - started).total_seconds() / 60 if started else 0
+    est = t.get("estimate")
+    if t["state"] == "done":
+        return 100, elapsed, 0, False
+    if t["state"] in ("todo", "blocked", "failed"):
+        return None, elapsed, est if t["state"] == "todo" else None, False
+    pct, end = read_log(t["log"]) if t.get("log") else (None, None)
+    if end:
+        t["state"], t["ended"] = ("done" if end == "ok" else "failed"), at.isoformat()
+        return measure(t, at)
+    if pct:
+        left = elapsed * (100 - pct) / pct if pct < 100 else 0
+        return pct, elapsed, left, False
+    if est:
+        pct = min(95, int(100 * elapsed / est)) if est else None
+        return pct, elapsed, max(0, est - elapsed), elapsed > est
+    return None, elapsed, None, False
+
+
+def render(tasks=None, at=None):
+    at = at or now()
+    tasks = load() if tasks is None else tasks
+    rows, total = [], 0.0
+    for t in sorted(tasks, key=lambda t: (ORDER.get(t["state"], 9), t.get("added", ""))):
+        pct, elapsed, left, overdue = measure(t, at)
+        if left and t["state"] in ("running", "todo"):
+            total += left
+        bar = "▓" * (pct // 10) + "░" * (10 - pct // 10) if pct is not None else ""
+        left_txt = "—" if t["state"] in ("done", "blocked", "failed") else ("dépassé" if overdue else (f"~{minutes(left)}" if left is not None else "?"))
+        state = LABEL.get(t["state"], t["state"]) + (f" ({t['reason']})" if t.get("reason") else "")
+        rows.append(f"| {t['title']} | {state} | {bar} {pct if pct is not None else '—'}{' %' if pct is not None else ''} | "
+                    f"{minutes(elapsed) if t.get('started') else '—'} | {left_txt} |")
+    running = sum(t["state"] == "running" for t in tasks)
+    head = [
+        "# Avancement",
+        "",
+        f"Mis à jour à **{at:%H:%M}** (chaque minute) · {running} en cours · temps restant estimé : **{minutes(total) if total else '—'}**",
+        "",
+        "| Tâche | État | Avancement | Écoulé | Reste |",
+        "|---|---|---|---|---|",
+    ]
+    if not rows:
+        rows = ["| (aucune tâche) | | | | |"]
+    text = "\n".join(head + rows) + "\n\n_Ouvrir l'aperçu : Ctrl+Maj+V sur ce fichier. Source : SYS-FACTORY-45._\n"
+    if not BOARD.exists() or BOARD.read_text(encoding="utf-8") != text:
+        BOARD.write_text(text, encoding="utf-8")
+    return text
+
+
+def watch(every):
+    idle_since = time.time()
+    while True:
+        tasks = load()
+        before = json.dumps(tasks)
+        render(tasks)
+        if json.dumps(tasks) != before:
+            save(tasks)  # a task closed from its log stays closed
+        if any(t["state"] == "running" for t in tasks):
+            idle_since = time.time()
+        elif time.time() - idle_since > IDLE_STOP_HOURS * 3600:
+            return 0
+        time.sleep(every)
+
+
+def alive(pid):
+    if os.name == "nt":
+        out = subprocess.run(["tasklist", "/FI", f"PID eq {pid}", "/NH"], capture_output=True, text=True).stdout
+        return str(pid) in out
+    try:
+        os.kill(pid, 0)
+        return True
+    except OSError:
+        return False
+
+
+def daemon():
+    """Starts one detached watcher (none when one already runs); returns at once, prints nothing (hook)."""
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    try:
+        if alive(int(PID.read_text())):
+            return 0
+    except (OSError, ValueError):
+        pass
+    flags = 0x00000008 | 0x00000200 if os.name == "nt" else 0  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+    proc = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "watch"], cwd=ROOT, creationflags=flags,
+                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                            start_new_session=os.name != "nt")
+    PID.write_text(str(proc.pid))
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    a = sub.add_parser("add"); a.add_argument("id"); a.add_argument("title"); a.add_argument("--estimate", type=float)
+    s = sub.add_parser("start"); s.add_argument("id"); s.add_argument("title", nargs="?"); s.add_argument("--log"); s.add_argument("--estimate", type=float)
+    d = sub.add_parser("done"); d.add_argument("id")
+    b = sub.add_parser("block"); b.add_argument("id"); b.add_argument("reason")
+    r = sub.add_parser("remove"); r.add_argument("id")
+    sub.add_parser("clear"); sub.add_parser("render"); sub.add_parser("daemon")
+    w = sub.add_parser("watch"); w.add_argument("--every", type=int, default=60)
+    args = ap.parse_args(argv)
+    if args.cmd == "watch":
+        return watch(args.every)
+    if args.cmd == "daemon":
+        return daemon()
+    tasks, at = load(), now().isoformat()
+    t = find(tasks, getattr(args, "id", None)) if hasattr(args, "id") else None
+    if args.cmd == "add":
+        if not t:
+            t = {"id": args.id, "added": at, "state": "todo"}
+            tasks.append(t)
+        t.update(title=args.title, estimate=args.estimate)
+    elif args.cmd == "start":
+        if not t:
+            t = {"id": args.id, "added": at, "title": args.title or args.id}
+            tasks.append(t)
+        t.update(state="running", started=at, ended=None, reason=None)
+        t.pop("ended", None)
+        for key in ("title", "log", "estimate"):
+            if getattr(args, key) is not None:
+                t[key] = getattr(args, key)
+    elif args.cmd in ("done", "block"):
+        if not t:
+            print(f"Tâche inconnue : {args.id}", file=sys.stderr)
+            return 1
+        t["state"], t["ended"] = ("done", at) if args.cmd == "done" else ("blocked", at)
+        if args.cmd == "block":
+            t["reason"] = args.reason
+    elif args.cmd == "remove":
+        tasks = [x for x in tasks if x["id"] != args.id]
+    elif args.cmd == "clear":
+        tasks = [x for x in tasks if x["state"] != "done"]
+    save(tasks)
+    render(tasks)
+    save(tasks)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

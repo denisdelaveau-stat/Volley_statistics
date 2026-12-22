@@ -7,3 +7,7 @@ node_modules/
 
 # Screenshots of failing visual tests, published by the CI (SYS-QA-14).
 tests/_visual_actual/
+
+# Progress board of the session (SYS-FACTORY-45), local only.
+AVANCEMENT.md
+.claude/progress/
