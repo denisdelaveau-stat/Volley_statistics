@@ -8,6 +8,10 @@
        { mode, ranked, groups: [{ id, items: [{ number, name, position, figures, also }], enough }], focus, roster }
      VolleyMvpModel.decide(choice, previous, nowIso) -> the `match.mvp` object to save (null for an invalid choice)
      VolleyMvpModel.label(mvp)                       -> { kind: 'PLAYER' | 'TEAM' | 'NONE', number, name } or null
+     VolleyMvpModel.of(raw)                          -> the saved `match.mvp` of a stored match, or null
+     VolleyMvpModel.figures(mvp, data, roster)       -> { group, items: [{ label, value }] } for a chosen player (report)
+     VolleyMvpModel.history(entries, team)           -> { matches, decided, players: [{ number, name, count, matches }],
+                                                          team: { count, matches } } (palmarès, M2)
    choice = { type: 'PLAYER', number, source: 'RECOMMENDED' | 'OTHER_PLAYER', group } | { type: 'TEAM' } | { type: 'NONE' } */
 (function (root) {
   'use strict';
@@ -201,5 +205,122 @@
     return { kind: mvp.type, number: mvp.type === 'PLAYER' ? mvp.number : null, name: mvp.name || '' };
   }
 
-  root.VolleyMvpModel = { GROUPS: GROUPS, options: options, decide: decide, label: label, limits: limitsOf };
+  // ------------------------------------------------------------------ M2: report and history
+  // The saved decision of a stored match (Capture v1 document, or its match object); null when undecided or invalid.
+  function of(raw) {
+    var m = raw && raw.match && typeof raw.match === 'object' ? raw.match : raw,
+      mvp = m && m.mvp;
+    return label(mvp) ? mvp : null;
+  }
+  function pct(v) {
+    return v == null ? 'NA' : v + ' %';
+  }
+  function count(v) {
+    return v == null ? 'NA' : String(v);
+  }
+  // The figures shown with a chosen player (report cover, UI-COACH-MVP-40): those of the group he was chosen from;
+  // for a player picked from the list, the group his match fits (setter, else attacker when he attacked, else
+  // defender). Labels are i18n keys of the MVP screen.
+  function figures(mvp, data, roster) {
+    if (!mvp || mvp.type !== 'PLAYER') return null;
+    var f = figuresOf(data, mvp.number);
+    if (!f) return null;
+    var p = cleanRoster(roster).filter(function (r) {
+        return r.number === mvp.number;
+      })[0],
+      group = GROUPS.indexOf(mvp.group) >= 0 ? mvp.group : null;
+    if (!group)
+      group =
+        p && p.role === 'setter' && f.setterAttacks ? 'SETTER' : f.attacks || !f.defences ? 'ATTACKER' : 'DEFENDER';
+    var items = {
+      ATTACKER: [
+        ['mvp.mEfficiency', pct(f.attackEfficiency)],
+        ['mvp.mPoints', count(f.kills)],
+        ['mvp.mAttacks', count(f.attacks)],
+      ],
+      DEFENDER: [
+        ['mvp.mKept', count(f.kept)],
+        ['mvp.mRate', pct(f.defenceRate)],
+        ['mvp.mDefences', count(f.defences)],
+      ],
+      SETTER: [
+        ['mvp.mOnSets', pct(f.attackOnSets)],
+        ['mvp.mAttacks', count(f.setterAttacks)],
+      ],
+    }[group];
+    return {
+      group: group,
+      items: items.map(function (x) {
+        return { label: x[0], value: x[1] };
+      }),
+    };
+  }
+  function sameTeam(entry, team) {
+    if (!team) return true;
+    if (team.id && entry.teamId) return String(team.id) === String(entry.teamId);
+    return (
+      String(team.name || '')
+        .trim()
+        .toLowerCase() ===
+      String(entry.teamName || '')
+        .trim()
+        .toLowerCase()
+    );
+  }
+  // Palmarès (UI-COACH-MVP-41, -42): the decisions of the matches of one team, counted from the matches themselves
+  // (nothing stored apart). entries: [{ id, date, title, opponent, result, teamId, teamName, mvp }]; team: { id, name }.
+  // Players are keyed by shirt number (the name of the latest award); sorted by awards, then latest award, then number.
+  function history(entries, team) {
+    var list = (entries || [])
+        .filter(function (e) {
+          return e && sameTeam(e, team);
+        })
+        .sort(function (a, b) {
+          return String(b.date || '').localeCompare(String(a.date || ''));
+        }),
+      players = {},
+      out = { matches: list.length, decided: 0, players: [], team: { count: 0, matches: [] } };
+    list.forEach(function (e) {
+      var mvp = label(e.mvp) ? e.mvp : null;
+      if (!mvp) return;
+      out.decided++;
+      var award = {
+        id: e.id,
+        date: e.date || '',
+        title: e.title || '',
+        opponent: e.opponent || '',
+        result: e.result || '',
+      };
+      if (mvp.type === 'TEAM') {
+        out.team.count++;
+        out.team.matches.push(award);
+      } else if (mvp.type === 'PLAYER') {
+        var key = Number(mvp.number),
+          row = players[key] || (players[key] = { number: key, name: mvp.name || '', count: 0, matches: [] });
+        row.count++;
+        row.matches.push(award);
+      }
+    });
+    out.players = Object.keys(players)
+      .map(function (k) {
+        return players[k];
+      })
+      .sort(function (a, b) {
+        return (
+          b.count - a.count || String(b.matches[0].date).localeCompare(String(a.matches[0].date)) || a.number - b.number
+        );
+      });
+    return out;
+  }
+
+  root.VolleyMvpModel = {
+    GROUPS: GROUPS,
+    options: options,
+    decide: decide,
+    label: label,
+    limits: limitsOf,
+    of: of,
+    figures: figures,
+    history: history,
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

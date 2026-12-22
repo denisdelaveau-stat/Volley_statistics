@@ -108,6 +108,17 @@
     if (model.error) return { error: model.error };
     // A failed invariant aborts the generation with its diagnostic, and no file (-09).
     if (!model.invariants.ok) return { error: 'invariant', detail: model.invariants.failures.join(', ') };
+    // The MVP chosen at the end of the match, on the cover (UI-COACH-MVP-40); « Pas de MVP » and undecided show nothing.
+    var MV = window.VolleyMvpModel,
+      mvp = MV ? MV.of(raw) : null;
+    if (mvp && mvp.type !== 'NONE')
+      model.mvp = {
+        type: mvp.type,
+        number: mvp.type === 'PLAYER' ? mvp.number : null,
+        name: mvp.name || '',
+        source: mvp.source,
+        figures: MV.figures(mvp, data, team.roster || []),
+      };
     return { model: model };
   }
   // options.note: a line under the title of a player page (UI-PLAYER-CARD-117, « Sélection personnalisée des

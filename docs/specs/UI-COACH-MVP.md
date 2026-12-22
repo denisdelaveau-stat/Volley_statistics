@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `UI-COACH-MVP` |
 | Status | Current |
-| Version | 1.0 |
-| Applies to | Volley Horizon v1.28.0, slice M1 (M2 to M4 in `TO_DO/UI-COACH-MVP.md`) |
+| Version | 1.1 |
+| Applies to | Volley Horizon v1.28.0, slices M1 and M2 (M3 and M4 in `TO_DO/UI-COACH-MVP.md`) |
 | Last review | 2026-12-22 |
-| Source of truth | `js/match-mvp-model.js` (`window.VolleyMvpModel`: candidates, ranking, decision), `js/match-mvp.js` (`window.VolleyMvp`: dialog), `css/match-mvp.css`, `js/index-capture-tools.js` (`VolleyCapture.setMvp`, automatic opening, « MVP » button), `js/coach-set-summary.js` and `coach.js` (« MVP du match ▶ »), `coach-live-config.js` (`mvp` limits) |
+| Source of truth | `js/match-mvp-model.js` (`window.VolleyMvpModel`: candidates, ranking, decision), `js/match-mvp.js` (`window.VolleyMvp`: dialog), `css/match-mvp.css`, `js/index-capture-tools.js` (`VolleyCapture.setMvp`, automatic opening, « MVP » button), `js/coach-set-summary.js` and `coach.js` (« MVP du match ▶ »), `coach-live-config.js` (`mvp` limits); M2: `js/report.js` and `js/report-html.js` (cover), `match-hub.js` (`mvpEntries`, match details, library copy), `js/coach-mvp-history.js` (`window.VolleyMvpHistory`), `js/coach-team.js`, `js/coach-sheet.js` |
 | Related specs | UI-CAPTURE-17 (end of match), UI-COACH-SET-SUMMARY-05 (last set), DOM-MATCH-13 (entry modes), DOM-STATS-09 and -10 (efficiencies), UI-PLAYER-CARD (player model), UI-REPORTS, SYS-DATA, SYS-JSON, SYS-I18N, SYS-DESIGN |
 
 ## 1. Purpose
@@ -22,8 +22,9 @@ aligned with the application on 2026-12-22 (decisions D1 to D6 in `TO_DO/UI-COAC
 - In scope (slice M1): the « MVP du match » dialog (variant A, three columns), its opening after the match, the
   ranking of the suggestions, « Autre joueur », « Toute l'équipe », « Pas de MVP », « Passer », the decision stored in
   the match and the « MVP » button of the capture.
-- Out of scope: the MVP in the match report and the MVP history of the Coach View (M2), the MVP announcement in the
-  Spectator View (M3), the MVP card image with the club logo and the player photo (M4): `TO_DO/UI-COACH-MVP.md`.
+- In scope (slice M2): the MVP on the cover of the full match report, in the details of a library match, the « Palmarès
+  MVP » of the team page and the awards on the player sheet of the Coach View.
+- Out of scope: the MVP announcement in the Spectator View (M3), the MVP card image with the club logo and the player photo (M4): `TO_DO/UI-COACH-MVP.md`.
   The opponent's players are never offered (they are not recorded).
 
 ## 3. Definitions
@@ -71,6 +72,16 @@ aligned with the application on 2026-12-22 (decisions D1 to D6 in `TO_DO/UI-COAC
 | `UI-COACH-MVP-30` | iPad (landscape and portrait): a modal dialog up to 1180 × 820 px, header (title, « Suggéré d'après les statistiques du match. La décision finale est la tienne. » or « La décision est la tienne. » without ranking, score and set scores), body that scrolls, footer « ‹ Retour », the choice, « Passer », « Confirmer le MVP ». Colours follow the theme (Nuit by default: the Coach View blues). | D5, SYS-DESIGN |
 | `UI-COACH-MVP-31` | Phone (≤ 700 px): full screen, one column, the choice on its own line above the buttons; no horizontal scroll at 390 px. | iPhone 13 |
 
+### 4.5 Report and history (slice M2, variants 1B, 2B, 3C of 2026-12-22)
+
+| ID | Requirement | Rule / source |
+|---|---|---|
+| `UI-COACH-MVP-40` | The cover of the full match report (HTML, print, PDF; UI-REPORTS-GENERATION) shows, under the set scores, a block « MVP du match : #N Nom » with a medal, why (« Meilleur attaquant / défenseur / passeur · choisi par le coach », « Choisi dans la liste de l'équipe » for « Autre joueur ») and the figures of his group as on the MVP screen (attacker: efficacité, points, attaques; defender: gardés, taux, défenses; setter: attaque sur ses passes, attaques); for a player picked from the list, the group his match fits (setter, else attacker when he attacked, else defender). « Toute l'équipe »: the block without figures (« Distinction collective · choisie par le coach »). Undecided or « Pas de MVP »: no block. | Product owner, variant 1B |
+| `UI-COACH-MVP-41` | The team page of the Coach View (« Fiche par poste », tab ÉQUIPE only) ends with « 🏅 Palmarès MVP »: « {matches} matchs · {decided} MVP décidés », then one row per awarded player (#N Nom, latest award « contre {adversaire} · jj/mm », count) sorted by awards, then latest award, then lower number, and a row « Toute l'équipe » when the team was awarded; « Aucun MVP décidé pour l'instant. » otherwise. Counted from the matches of the library of the same team (team id, else team name) and the current match, each match once; « Pas de MVP » counts as decided, not as an award. Nothing is stored apart. | Product owner, variant 3C |
+| `UI-COACH-MVP-42` | The player sheet of the Coach View shows, under the court of the left column, « 🏅 MVP ×N » and his last five awards (opponent, date, result) when he has at least one; nothing otherwise. | Product owner, variant 3C |
+| `UI-COACH-MVP-43` | The details (ⓘ) of a library match show a row « MVP du match »: « #N Nom », « Toute l'équipe », « Pas de MVP » or « Non décidé ». The row of the match in the list does not change. | Product owner, variant 2B |
+| `UI-COACH-MVP-44` | The library copy of a finished current match follows its MVP: a decision taken or changed after the end of the match is written into the copy, so the palmarès keeps it once a new match replaces the current one. | Palmarès (-41) |
+
 ## 5. States, errors and edge cases
 
 | Situation | Behaviour |
@@ -79,6 +90,8 @@ aligned with the application on 2026-12-22 (decisions D1 to D6 in `TO_DO/UI-COAC
 | Statistics change after a decision | The decision is kept as saved; the suggestions are computed again when the dialog opens. |
 | No roster (SCORE match without players) | « Autre joueur » is not offered; « Toute l'équipe » and « Pas de MVP » remain. |
 | Player removed from the roster after the decision | The saved number and name stay in the match. |
+| Library of another team | Its matches are not counted in the palmarès of this team (`-41`). |
+| A match archived before M2 (no `mvp`) | Undecided: not counted as decided, « Non décidé » in its details. |
 | Offline | The decision is saved on the device in the match and syncs with it later (SYS-SHARE). |
 
 ## 6. Data
@@ -96,6 +109,12 @@ limits `VolleyCoachConfig.mvp = { attacks: 5, defences: 5, setterAttacks: 10 }`.
   limits }`; `decide(choice, previous, nowIso, roster)` → the `match.mvp` object or `null`; `label(mvp)`; `limits()`.
 - `window.VolleyMvp`: `open({ after })` (false when no match), `close()`, `isOpen()`.
 - `window.VolleyCapture.setMvp(mvp)`.
+- M2: `VolleyMvpModel.of(raw)` (the saved decision of a stored match), `figures(mvp, data, roster)` → `{ group, items:
+  [{ label, value }] }`, `history(entries, team)` → `{ matches, decided, players: [{ number, name, count, matches }],
+  team: { count, matches } }`; `VolleyMatchHub.mvpEntries()` → `[{ id, date, title, opponent, result, teamId,
+  teamName, mvp }]`; `window.VolleyMvpHistory.palmares(match)`, `.playerBlock(match, number)`; report model
+  `model.mvp`; selectors `[data-figure-id="match.mvp"]`, `[data-mvp-history]`, `[data-mvp-history-player]`,
+  `[data-mvp-history-team]`, `[data-mvp-player-history]`.
 - Dialog `#mvpDialog` (`.mvp-dialog`): cards `[data-mvp-player][data-mvp-group]` and `[data-mvp-alt="OTHER" | "TEAM"
   | "NONE"]` (`role="radio"`, `aria-checked`), `[data-mvp-back]`, `[data-mvp-skip]`, `[data-mvp-confirm]`, picker
   `#mvpPickQuery`, `[data-mvp-pick]`, `[data-mvp-pick-cancel]`. Capture `#mvpBtn`; « Synthèse » `[data-summary-mvp]`.
@@ -104,7 +123,7 @@ limits `VolleyCoachConfig.mvp = { attacks: 5, defences: 5, setterAttacks: 10 }`.
 
 A native modal `<dialog>` (focus kept inside, Escape closes the list then the dialog); the body is a `radiogroup`
 named by the title; the choice is announced by the footer (`aria-live="polite"`) and never shown by colour alone (✓
-mark). Touch targets at least 44 px (cards 48 px, buttons 48 px, list rows 52 px). Texts: `mvp.*`, `summary.mvp`
+mark). Touch targets at least 44 px (cards 48 px, buttons 48 px, list rows 52 px). Texts: `mvp.*`, `summary.mvp`, `fullReport.mvp*`, `mvpHistory.*`, `library.fieldMvp`, `library.mvpUndecided`
 (SYS-I18N), French and English.
 
 ## 9. Acceptance and traceability
@@ -123,8 +142,11 @@ mark). Touch targets at least 44 px (cards 48 px, buttons 48 px, list rows 52 px
 | `UI-COACH-MVP-24` | Manual: in the browser console, `VolleyCapture.setMvp = () => { throw new Error() }`, confirm a choice: the message shows and the dialog stays open |
 | `UI-COACH-MVP-30`, `-31` | `tests/coach/test_match_mvp.py::test_score_match_on_a_phone_opens_once_without_ranking` (390 px, 44 px targets); Manual: before/after page of 2026-12-22 (iPad and iPhone 13) |
 
+| `UI-COACH-MVP-40` to `-44` | `tests/coach/test_match_mvp.py::test_m2_report_cover_match_details_palmares_and_player_sheet`; `tests/unit/mvp-model.test.js` « M2: the saved decision of a stored match, and the figures of the report cover », « M2: the palmarès counts the awards of one team, latest first, ties by the lower number »; Manual: captures validated on 2026-12-22 (report screen and print, iPhone 13 and iPad details, team page and player sheet on iPad) |
+
 ## 10. History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-22 | Slice M1 built from the external brief v1.0: dialog variant A, suggestions per group with limits, three entry modes, « Autre joueur », « Toute l'équipe », « Pas de MVP », « Passer », decision stored in the match, « MVP » button of the capture. |
+| 1.1 | 2026-12-22 | Slice M2: MVP block on the report cover (1B), MVP in the match details (2B), « Palmarès MVP » on the team page and awards on the player sheet (3C) (`-40` to `-43`); the library copy of the finished match follows its MVP (`-44`). |

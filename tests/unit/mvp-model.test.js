@@ -90,3 +90,58 @@ test('decide: player, team or none; a later change keeps the first date; an unkn
   assert.equal(M.decide({ type: 'PLAYER', number: 99 }, null, 'T4', roster), null);
   assert.equal(M.decide({ type: 'SKIP' }, null, 'T5', roster), null);
 });
+
+test('M2: the saved decision of a stored match, and the figures of the report cover', () => {
+  assert.equal(M.of(null), null);
+  assert.equal(M.of({ match: {} }), null);
+  assert.equal(M.of({ match: { mvp: { type: 'BOGUS' } } }), null);
+  const chosen = M.decide({ type: 'PLAYER', number: 8, group: 'ATTACKER' }, null, '2026-12-22T10:00:00Z', roster);
+  assert.equal(M.of({ match: { mvp: chosen } }).number, 8);
+  const f = M.figures(chosen, data, roster);
+  assert.equal(f.group, 'ATTACKER');
+  assert.deepEqual(plain(f.items.map((x) => x.label)), ['mvp.mEfficiency', 'mvp.mPoints', 'mvp.mAttacks']);
+  assert.equal(f.items[0].value, '75 %');
+  const setter = M.decide({ type: 'PLAYER', number: 4, source: 'OTHER_PLAYER' }, null, null, roster);
+  assert.equal(M.figures(setter, data, roster).group, 'SETTER'); // picked from the list: the group his match fits
+  assert.equal(M.figures(M.decide({ type: 'TEAM' }), data, roster), null);
+});
+
+test('M2: the palmarès counts the awards of one team, latest first, ties by the lower number', () => {
+  const P = (n, name) => ({ type: 'PLAYER', number: n, name });
+  const e = (id, date, mvp, teamName = 'Atlantique') => ({
+    id,
+    date,
+    title: id,
+    opponent: 'Opp ' + id,
+    result: '3–1',
+    teamName,
+    mvp,
+  });
+  const h = M.history(
+    [
+      e('j1', '2026-11-10', P(8, 'Léa')),
+      e('j2', '2026-11-17', P(9, 'Manon')),
+      e('j3', '2026-11-24', P(4, 'Inès')),
+      e('j4', '2026-12-01', { type: 'TEAM' }),
+      e('j5', '2026-12-08', P(8, 'Léa')),
+      e('j6', '2026-12-15', { type: 'NONE' }),
+      e('j7', '2026-12-22', null),
+      e('x1', '2026-12-20', P(2, 'Other team'), 'Les Mouettes'),
+    ],
+    { name: 'atlantique ' }
+  );
+  assert.equal(h.matches, 7);
+  assert.equal(h.decided, 6); // « Pas de MVP » is a decision; undecided is not
+  assert.deepEqual(plain(h.players.map((p) => [p.number, p.count])), [
+    [8, 2],
+    [4, 1],
+    [9, 1],
+  ]);
+  assert.deepEqual(plain(h.players[0].matches.map((m) => m.id)), ['j5', 'j1']);
+  assert.equal(h.team.count, 1);
+  assert.equal(M.history([e('a', '2026-12-01', P(5, 'X'), 'B')], { id: 't1', name: 'B' }).players.length, 1); // no id on the match: by name
+  assert.equal(
+    M.history([{ ...e('a', '2026-12-01', P(5, 'X')), teamId: 't2' }], { id: 't1', name: 'Atlantique' }).players.length,
+    0
+  );
+});

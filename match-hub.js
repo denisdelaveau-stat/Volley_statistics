@@ -391,9 +391,18 @@
       sum = summaryFrom(raw, 'Current match', { sourceType: 'active' });
     if (sum && sum.status === 'completed') {
       var rows = readHistory(),
-        exists = rows.some(function (row) {
+        found = rows.filter(function (row) {
           return row.id === sum.id;
-        });
+        })[0],
+        exists = !!found;
+      // The MVP decided after the end of the match reaches its library copy (UI-COACH-MVP-44): the palmarès counts it
+      // even once a new match has replaced the current one.
+      var archivedMatch = found && found.raw && found.raw.match;
+      if (archivedMatch && JSON.stringify(archivedMatch.mvp || null) !== JSON.stringify(raw.match.mvp || null)) {
+        if (raw.match.mvp) archivedMatch.mvp = raw.match.mvp;
+        else delete archivedMatch.mvp;
+        writeHistory(rows);
+      }
       if (!exists) {
         rows.unshift({
           id: sum.id,
@@ -971,6 +980,49 @@
       return item.id === id && (!source || item.sourceType === source);
     });
   }
+  // The MVP of the match in its details (UI-COACH-MVP-43, variant B of 2026-12-22): number and first name, « Toute
+  // l'équipe », « Pas de MVP », or « Non décidé ».
+  function mvpText(sum) {
+    var M = window.VolleyMvpModel,
+      mvp = M && sum && sum.raw ? M.of(sum.raw) : null;
+    if (!mvp) return t('library.mvpUndecided');
+    if (mvp.type === 'TEAM') return t('mvp.team');
+    if (mvp.type === 'NONE') return t('mvp.none');
+    return '#' + mvp.number + (mvp.name ? ' ' + mvp.name : '');
+  }
+  // The matches of the library for the MVP palmarès of the Coach View (UI-COACH-MVP-41): one entry per stored match.
+  function mvpEntries() {
+    load();
+    var seen = {};
+    // One entry per match: the current match first (its copy in the library is the same match).
+    return state.all
+      .filter(function (sum) {
+        return sum && sum.raw && !sum.serverOnly;
+      })
+      .sort(function (a, b) {
+        return (b.sourceType === 'active') - (a.sourceType === 'active');
+      })
+      .filter(function (sum) {
+        if (seen[sum.id]) return false;
+        seen[sum.id] = true;
+        return true;
+      })
+      .map(function (sum) {
+        var raw = sum.raw,
+          m = raw.match && typeof raw.match === 'object' ? raw.match : raw,
+          team = (m && m.team) || {};
+        return {
+          id: sum.id,
+          date: String(sum.matchDate || '').slice(0, 10),
+          title: matchName(sum),
+          opponent: longName(sum.awayTeam, ''),
+          result: resultLabel(sum),
+          teamId: team.id || '',
+          teamName: team.name || longName(sum.homeTeam, ''),
+          mvp: window.VolleyMvpModel ? window.VolleyMvpModel.of(raw) : null,
+        };
+      });
+  }
   function openInfo(sum) {
     if (!sum) return;
     state.info = sum;
@@ -989,6 +1041,7 @@
               t(entryOf(sum) === 'FULL' ? 'library.entryAllViews' : 'library.entrySpectatorOnly')
             : 'NA',
         ],
+        [t('library.fieldMvp'), mvpText(sum)],
         [
           t('library.fieldStorage'),
           t(
@@ -1829,6 +1882,7 @@
       openViewer: openSpectator,
       openReports: openReports,
       openLibrary: openLibrary,
+      mvpEntries: mvpEntries,
       archiveCurrent: archiveCurrent,
     };
   }

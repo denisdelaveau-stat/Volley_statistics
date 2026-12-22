@@ -22,7 +22,8 @@ const DYNAMIC_PREFIXES = [
   'kit.tab.', // tabs of the invitation kit (js/invite-kit.js)
   'supporters.level.', // three levels of a team (js/sync-share.js, slice S4)
   'supporter.pref.', // notification choices of a followed team (js/supporter.js, slice S5)
-  'mvp.group.', // column titles of the MVP dialog, one per group (js/match-mvp.js)
+  'mvp.group.',
+  'fullReport.mvpBy.', // column titles of the MVP dialog, one per group (js/match-mvp.js)
   'mvp.rule.', // ranking rule under each column (js/match-mvp.js)
   'mvp.also.', // « Aussi en … » on a card in two groups (js/match-mvp.js)
   'language.',

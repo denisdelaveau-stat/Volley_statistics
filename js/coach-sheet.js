@@ -465,6 +465,8 @@
       headerCard(p, s, zone, empty) +
       (empty ? '' : momentumBand(s, id)) +
       P.miniCourt(zone || 0, empty ? 'neutral' : s.status, empty ? '' : teamPhase()) +
+      // His MVP awards across the matches of the team (UI-COACH-MVP-42); nothing without an award.
+      (!empty && window.VolleyMvpHistory ? window.VolleyMvpHistory.playerBlock(C.data.match, p.number) : '') +
       '</aside><div class="sheet-sections">' +
       sections(s, ids, empty ? null : alertMetric(s)) +
       (!empty && P.sheetTabs ? P.sheetTabs(p, s) : '') +
