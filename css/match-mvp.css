@@ -2,7 +2,9 @@
    Theme colours come from css/themes.css (--th-*), so the dialog follows Nuit, Carbone, Clair and high contrast. */
 /* Colours: the theme tokens (css/themes.css, html[data-theme]) or, in the default Nuit theme, the Coach View blues. */
 .mvp-dialog,
-.set-over.match .mvp-open {
+.set-over.match .mvp-open,
+.mvp-history,
+.mvp-player {
   --mvp-bg: var(--th-bg, #031a33);
   --mvp-s1: var(--th-surface, #073054);
   --mvp-s2: var(--th-surface-2, #0a3a63);
@@ -350,4 +352,89 @@
   margin-top: 10px;
   background: var(--mvp-accent);
   color: var(--mvp-ink);
+}
+
+/* M2 (variant C of 2026-12-22): « Palmarès MVP » on the team page of the Coach View, « MVP ×N » on the player sheet. */
+.mvp-history {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--mvp-line);
+  border-radius: 12px;
+  background: var(--mvp-s1);
+  color: var(--mvp-text);
+}
+.mvp-history-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+.mvp-history-head h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.mvp-history-head span,
+.mvp-history-empty {
+  color: var(--mvp-muted);
+  font-size: 13px;
+}
+.mvp-history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.mvp-history-table th {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--mvp-line);
+  color: var(--mvp-muted);
+  font-size: 12px;
+  text-align: left;
+}
+.mvp-history-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--mvp-s3);
+}
+.mvp-history-table .mvp-history-n {
+  text-align: right;
+}
+.mvp-history-table td.mvp-history-n {
+  color: var(--mvp-accent);
+  font-weight: 900;
+}
+.mvp-player {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--mvp-s1);
+  color: var(--mvp-text);
+}
+.mvp-player-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--mvp-accent);
+  color: var(--mvp-ink);
+  font-size: 13px;
+  font-weight: 900;
+}
+.mvp-player ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+.mvp-player li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--mvp-s3);
+}
+.mvp-player li span + span {
+  color: var(--mvp-muted);
+  white-space: nowrap;
 }

@@ -141,3 +141,64 @@ def test_player_match_shows_the_followed_player_as_context(browser):
     page.locator("[data-mvp-confirm]").click()
     assert saved(page)["number"] == 9 and saved(page)["group"] is None
     assert errors == []
+
+
+def archived(match_id, date, mvp):
+    match = dict(DOC["match"])
+    match.update({"id": match_id, "matchDate": date, "updatedAt": date, "mvp": mvp})
+    return {"id": match_id, "raw": {"format": "volley-live-capture", "version": 1, "match": match, "events": DOC["events"], "chartData": []},
+            "sourceName": "local.json", "sourceType": "finished"}
+
+
+def test_m2_report_cover_match_details_palmares_and_player_sheet(browser):
+    page, errors = open_finished(browser)
+    page.evaluate(
+        """() => { const m = JSON.parse(localStorage.getItem('volleyCapture.match.v1'));
+          VolleyCapture.setMvp(VolleyMvpModel.decide({ type: 'PLAYER', number: 9, group: 'ATTACKER' }, null,
+            '2026-12-22T10:00:00Z', m.team.roster)); }"""
+    )
+    name = saved(page)["name"]
+    # 1B: the MVP block of the report cover, with the figures of his group.
+    cover = page.evaluate(
+        """() => { const r = VolleyReportBuild.build(window.VolleyCoachParts.liveRaw(), {});
+          if (!r.model) return 'error: ' + r.error + ' ' + (r.detail || '');
+          const html = VolleyReportBuild.html(r.model);
+          const box = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-figure-id="match.mvp"]');
+          return box ? box.textContent : null; }"""
+    )
+    assert cover and cover.startswith("MVPMVP du match : #9 " + name)
+    assert "Meilleur attaquant · choisi par le coach" in cover and "efficacité" in cover and "attaques" in cover
+    # Two older matches of the same team in the library: one more award for #9, one for the whole team.
+    rows = [archived("old-1", "2026-12-01T10:00:00Z", {"type": "PLAYER", "number": 9, "name": name}),
+            archived("old-2", "2026-12-08T10:00:00Z", {"type": "TEAM"})]
+    page.evaluate("rows => localStorage.setItem('volleyMatchHub.history.v1', JSON.stringify(rows))", rows)
+    # 2B: the MVP in the details of the match, not on its row.
+    page.evaluate("window.VolleyCoach.close(); VolleyMatchHub.openLibrary('library', 'home')")
+    current = page.locator('.library-row[data-source="active"]')
+    assert "#9" not in current.inner_text()
+    current.locator(".library-info").click()
+    fields = page.locator("#matchInfoFields").inner_text()
+    assert "MVP du match" in fields and ("#9 " + name) in fields
+    page.locator("#matchInfoDialog [data-close], #matchInfoDialog .mh-dialog-actions button").first.click()
+    # 3C: the palmarès of the team page, and « MVP ×2 » on the player sheet.
+    page.evaluate("window.VolleyCoach.open('team-sheet')")
+    record = page.locator("[data-mvp-history]")
+    assert record.is_visible()
+    assert "3 matchs · 3 MVP décidés" in record.inner_text()
+    assert record.locator('[data-mvp-history-player="9"] td').all_inner_texts()[2] == "2"
+    assert record.locator("[data-mvp-history-team] td").all_inner_texts()[2] == "1"
+    page.evaluate("window.VolleyCoach.open('roster')")
+    page.locator('#coachContent [data-roster-player="9"]').first.click()
+    page.locator(".rs-sheet").click()
+    page.wait_for_timeout(130)
+    block = page.locator('[data-mvp-player-history="9"]')
+    assert block.is_visible()
+    assert "MVP ×2" in block.inner_text() and block.locator("li").count() == 2
+    # The library copy of the finished match carries the decision too (-44).
+    copy = page.evaluate(
+        "id => JSON.parse(localStorage.getItem('volleyMatchHub.history.v1')).filter(r => r.id === id)[0].raw.match.mvp",
+        DOC["match"]["id"],
+    )
+    assert copy and copy["number"] == 9
+    assert errors == []
+    page.close()

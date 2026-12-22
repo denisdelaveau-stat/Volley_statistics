@@ -400,7 +400,9 @@
         rotations(g, position) +
         phases(g, position) +
         zones(g, position) +
-        (position === 'all' ? byPosition(g) : '');
+        (position === 'all' ? byPosition(g) : '') +
+        // The MVP palmarès of the team, on the whole-team page only (UI-COACH-MVP-41).
+        (position === 'all' && window.VolleyMvpHistory ? window.VolleyMvpHistory.palmares(C.data.match) : '');
     content.innerHTML =
       '<div class="coach-teampage">' +
       P.sharedHeading(t('teampage.title'), '', tools, 'rotations-head team-head') +

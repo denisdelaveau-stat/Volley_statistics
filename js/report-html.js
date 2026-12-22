@@ -43,6 +43,9 @@
     '.cover{padding:24px 0 8px}.cover h1{margin:0;font-size:30px}.cover .teams{font-size:22px;font-weight:800;margin:8px 0}',
     '.cover .final{font-size:40px;font-weight:900;color:var(--accent)}.cover .sets{color:var(--muted);font-weight:700}',
     '.meta{color:var(--muted);font-size:13px}',
+    '.mvp{display:flex;gap:14px;align-items:center;max-width:560px;margin:14px 0 8px;padding:12px 16px;border:2px solid var(--watch);border-radius:14px;background:var(--panel)}',
+    '.mvp .medal{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:#ffc31a;color:#1a1300;font-weight:900;font-size:13px;box-shadow:inset 0 0 0 3px #e0a800}',
+    '.mvp .who{font-size:19px;font-weight:900}.mvp .what{color:var(--muted);font-size:13px}.mvp .figs{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:4px;font-size:13px;color:var(--muted)}.mvp .figs b{color:var(--text);font-size:16px}',
     'section,article{margin:22px 0}h2{font-size:20px;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid var(--line)}h3{font-size:17px;margin:14px 0 8px}',
     'details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-marker{display:none}details>summary h2::after{content:" ▾";color:var(--muted)}details:not([open])>summary h2::after{content:" ▸"}',
     '.toc ol{columns:2;margin:0;padding-left:20px}',
@@ -496,6 +499,42 @@
   }
 
   // ------------------------------------------------------------------ document
+  // The MVP block of the cover (UI-COACH-MVP-40, variant B of 2026-12-22): medal, number and name, why, and the
+  // figures of the group he was chosen from; « Toute l'équipe » without figures.
+  function mvpBlock(t, mvp) {
+    if (!mvp) return '';
+    var who = mvp.type === 'TEAM' ? t('mvp.team') : '#' + mvp.number + (mvp.name ? ' ' + mvp.name : ''),
+      why =
+        mvp.type === 'TEAM'
+          ? t('fullReport.mvpTeamWhy')
+          : t('fullReport.mvpWhy', {
+              by: t(
+                'fullReport.mvpBy.' +
+                  (mvp.source === 'OTHER_PLAYER' ? 'OTHER' : (mvp.figures && mvp.figures.group) || 'OTHER')
+              ),
+            }),
+      figs =
+        mvp.figures && mvp.figures.items.length
+          ? '<div class="figs">' +
+            mvp.figures.items
+              .map(function (f) {
+                return '<span><b>' + esc(f.value) + '</b> ' + esc(t(f.label)) + '</span>';
+              })
+              .join('') +
+            '</div>'
+          : '';
+    return (
+      '<div class="mvp" data-figure-id="match.mvp"><div class="medal" aria-hidden="true">MVP</div><div><div class="who">' +
+      esc(t('fullReport.mvpTitle')) +
+      ' : ' +
+      esc(who) +
+      '</div><div class="what">' +
+      esc(why) +
+      '</div>' +
+      figs +
+      '</div></div>'
+    );
+  }
   function render(model, opts) {
     var t = opts.t,
       lang = opts.lang || 'fr',
@@ -540,7 +579,9 @@
           return esc(t('fullReport.setN', { n: s.setNo })) + ' ' + s.us + '–' + s.them;
         })
         .join(' · ') +
-      '</p><p class="meta">' +
+      '</p>' +
+      mvpBlock(t, model.mvp) +
+      '<p class="meta">' +
       esc(m.date) +
       (m.name ? ' · ' + esc(m.name) : '') +
       (m.partial ? ' · ' + esc(t('fullReport.partial')) : '') +
