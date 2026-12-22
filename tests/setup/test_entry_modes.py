@@ -147,6 +147,8 @@ def test_a_new_set_asks_serve_or_reception_with_the_alternation_and_the_zone(bro
         {"id": i + 1, "eventId": f"e{i}", "set": 1, "player": "T", "result": "point", "winningTeam": "team1"}
         for i in range(25)
     ]
+    page.wait_for_load_state("load")  # under load the wizard may still be navigating
+    page.wait_for_function("!!window.VolleyDomain")
     page.evaluate(
         "evs => { localStorage.setItem('volleyCapture.events.v1', JSON.stringify(evs));"
         " sessionStorage.setItem(window.VolleyDomain.STORAGE.captureStage, 'capture'); }",
