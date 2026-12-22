@@ -291,7 +291,13 @@ def render(tasks=None, at=None):
 
 def watch(every):
     idle_since = time.time()
+    me = Path(__file__).resolve()
+    born = me.stat().st_mtime
     while True:
+        # This script was changed (a new version of the board): a new watcher runs the new code, this one stops.
+        if me.stat().st_mtime != born:
+            PID.unlink(missing_ok=True)
+            return daemon()
         tasks = load()
         before = json.dumps(tasks)
         render(tasks)
