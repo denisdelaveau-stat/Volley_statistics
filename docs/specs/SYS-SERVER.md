@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SERVER` |
 | Status | Current |
-| Version | 1.5 |
+| Version | 1.6 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-22 |
 | Source of truth | `supabase/migrations/001_core.sql` to `018_notification_claim.sql`, `supabase/functions/notify-match-start/`, `supabase/tests/database/` (pgTAP), `supabase/apply-remote.mjs`, `supabase/tests/run-remote.mjs` |
@@ -55,6 +55,7 @@ carries them.
 | `SYS-SERVER-19` | Notifications go through a queue table filled by the database (a trigger on `MATCH_STARTED` and `MATCH_ENDED`, once per match and kind) and an Edge Function `notify-match-start` woken by a database webhook; it sends Web Push to the devices of the followers and forgets a device the push service no longer knows (404, 410). | SYS-SHARE-42, -49 |
 | `SYS-SERVER-20` | **Basic monitoring** (release 1.0, product owner 2026-12-21). `health_report` (owner of the database only) gives the state of the service: database size against the limit of the plan, clubs at 80 % or more of their match quota, start notifications queued more than 10 minutes ago and not sent, LIVE matches with no event for 2 hours, sync refusals reported by the devices (7 days, by code, the last 20), activity (events in 24 h, notifications sent in 7 days, live matches), and `alerts`: `DB_SIZE`, `CLUB_QUOTA`, `NOTIFICATION_STUCK`, `LIVE_SILENT`, `SYNC_REJECTED` (a refusal in the last 24 h). `admin_health` gives it to the platform administrator (UI-ADMIN-18). A device reports an event set aside for good (REJECTED or CONFLICT) once with `report_sync_rejection(match, code)`: the code, the match, its club and the account, never the event; 50 a day per account at most, kept 30 days. Every night `.github/workflows/health-nightly.yml` runs `supabase/health-check.mjs` on the project of the secret `HEALTH_DB_URL` (limit of the plan: variable `HEALTH_DB_LIMIT_BYTES`, 8 GB by default) and fails on an alert, so GitHub e-mails the owner; without the secret it stops without failing. Migration 017. | Release 1.0 §2 |
 | `SYS-SERVER-21` | **Media of the MVP card** (UI-COACH-MVP M4b, product owner 2026-12-22: set in the web console, stored on the server). The files live in the private storage bucket `club-media` (never public, 5 MB, PNG, JPEG or WebP), under a folder named after the club: members of the club read them, only an administrator of the club or of the platform writes, updates or deletes them (policies on `storage.objects`). `admin_set_media(kind, id, path, consent)` sets or clears the logo (`CLUB`), a team photo (`TEAM`) or a player photo (`PLAYER`): the path must sit in the folder of the club of the target (`INVALID_REQUEST`), a photo needs the consent (`CONSENT_NEEDED`), its date is kept and cleared with it; it returns the previous path. `team_media(club, team name)` gives a member the logo, the team photo and the photos by number in that team (no names). No supporter, share link or visitor reads them. Migration 019. | Privacy (SYS-SHARE-26) |
+| `SYS-SERVER-22` | **Planned matches** (public pages P1, product owner 2026-12-22). Table `planned_matches` (club, team, start, time zone `Europe/Paris`, opponent, home, gym, competition, state `SCHEDULED` / `POSTPONED` / `CANCELLED`, linked server match), no grant to the accounts. `save_planned_match` creates or changes one and `delete_planned_match` removes it: the coach or the administrator of the club, or a platform administrator (`can_plan_club`); a team of another club, an empty opponent or an unknown state is refused. `club_planned_matches(club)` lists them for the console; `team_planned_matches(club, team name)` gives a member the matches of a team from 12 hours ago to 14 days ahead, not cancelled and not linked; `link_planned_match(planned, match)` links a server match of the same club once (`ALREADY_LINKED` for another match). Nothing is public yet (P4, P5). Migration 020. | TO_DO/PUBLIC-PAGES.md |
 
 ## 5. States, errors and edge cases
 
@@ -91,6 +92,7 @@ carries them.
 | `017_health` | Monitoring: `sync_rejections`, `report_sync_rejection`, `health_report`, `admin_health` (`-20`, UI-ADMIN-18) |
 | `018_notification_claim` | `claim_notification`: the sender marks a notification sent and gets its recipients in one statement; `notification_content` (internal); `notification_targets` built on it (SYS-SHARE-42) |
 | `019_club_media` | Columns `clubs.logo_path`, `club_teams.photo_path`/`photo_consent_at`, `players.photo_path`/`photo_consent_at`; private bucket `club-media` (5 MB, PNG/JPEG/WebP) with policies on `storage.objects` by the club folder (`media_club`); `admin_set_media`, `admin_club` with the media, `team_media` (SYS-SERVER-21) |
+| `020_planned_matches` | Table `planned_matches`; `can_plan_club`, `save_planned_match`, `delete_planned_match`, `club_planned_matches`, `team_planned_matches`, `link_planned_match` (SYS-SERVER-22) |
 
 A second device rebuilds the capture document from the events (`js/sync-document.js`): the last match object, the
 action and line-up events in server order without those voided by `EVENT_VOIDED`, and the chart data of the current set.
@@ -119,10 +121,11 @@ the user as is.
 | `SYS-SERVER-12` | `tests/test_sys/test_requirements.py::test_server_12_an_event_too_large_is_refused`; the rate limit is not tested |
 | `SYS-SERVER-13` | `tests/test_sys/test_requirements.py::test_share_01_a_point_reaches_the_follower_within_3_seconds`; spike `supabase/spike/latency.html` (2026-12-11) |
 | `SYS-SERVER-14` | `tests/test_sys/test_secrets.py::test_server_14_no_secret_in_the_repository` |
-| `SYS-SERVER-18` | pgTAP files 001 to 019, one per migration, green on the test project (`tests/test_sys/test_database.py::test_0b_every_pgtap_check_passes_on_the_test_project`) |
+| `SYS-SERVER-18` | pgTAP files 001 to 020, one per migration, green on the test project (`tests/test_sys/test_database.py::test_0b_every_pgtap_check_passes_on_the_test_project`) |
 | `SYS-SERVER-19` | pgTAP 007 and 013 (queue, recipients, kinds); `tests/test_sys/test_notifications.py::test_12_one_notification_only_for_the_followed_team_and_the_switch_on` (base); delivery by the push service: by hand (SYS-MANUAL-TESTS §3, §6), not yet installed on the test project |
 | `SYS-SERVER-20` | pgTAP `017_health.test.sql` (16 checks: reports kept as code only, unknown code as OTHER, 50 a day, visitors and club admins refused, the alerts and the rows named, DB_SIZE from the limit); `tests/unit/sync-client.test.js` (a set-aside event reported once, again after a new refusal, a failed report harmless); `tests/admin/test_console.py` (screen « Santé ») |
 | `SYS-SERVER-21` | pgTAP `019_club_media.test.sql` (16 checks: private bucket, logo without consent, photo refused without it then saved with its date, path of another club and unknown kind refused, the console and a coach read, a coach cannot write, outsiders and visitors refused, old path returned and consent cleared); `tests/admin/test_admin_media.py`; `tests/coach/test_match_mvp.py::test_m4b_the_card_takes_the_club_logo_and_the_player_photo_from_the_server_and_keeps_them_offline` |
+| `SYS-SERVER-22` | pgTAP `020_planned_matches.test.sql` (18 checks: the administrator and the coach plan and change, trimmed opponent, list by date with team names, empty opponent, unknown state and team of another club refused, the scorer reads but does not plan nor reads the console list, cancelled and far matches left out, link once, again harmless, another match refused, a linked match no longer offered, outsiders and visitors refused); `tests/admin/test_admin_calendar.py`; `tests/setup/test_planned_match.py` |
 
 ## 10. History
 
@@ -138,3 +141,4 @@ the user as is.
 | 1.3 | 2026-12-21 | Basic monitoring (`-20`): migration 017, its pgTAP file, the report of the devices, the nightly check. |
 | 1.4 | 2026-12-21 | Migration 018 (a notification claimed before it is sent) and its pgTAP file; `notify-match-start` hardened. |
 | 1.5 | 2026-12-22 | Migration 019 (logo and photos of the MVP card in a private bucket, consent) and its pgTAP file (`-21`). |
+| 1.6 | 2026-12-22 | Migration 020 (planned matches) and its pgTAP file (`-22`). |

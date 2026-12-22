@@ -3,7 +3,7 @@
 | Champ | Valeur |
 |---|---|
 | Statut | Note de travail (pas une spec) : ce qui est retenu de la spec externe, où c'est déjà construit, les tranches |
-| Version | 0.1 |
+| Version | 0.2 |
 | Date | 2026-12-22 |
 | Source | Spec externe « Volley Horizon — Public Club & Team Pages », Functional Specification v1.0 (2026-12-21, proposée) |
 | Specs liées | SYS-SHARE (-08, -40, -44, -47, -48), SYS-SERVER (013, 019), UI-SPECTATOR (-18), UI-LIBRARY (-29), UI-ADMIN (-14, -15, -20 à -23), UI-COACH-MVP, UI-CAPTURE, page de confidentialité |
@@ -40,15 +40,16 @@ des tranches.
 
 | Tranche | Contenu | État |
 |---|---|---|
-| P1 | **Matchs planifiés** : table `planned_matches` (équipe, date et heure, fuseau `Europe/Paris` par défaut, adversaire, domicile / extérieur, salle publique en texte, compétition, statut `SCHEDULED` / `POSTPONED` / `CANCELLED`, lien vers le match saisi) ; création et modification dans la console (fiche équipe, onglet « Calendrier ») par l'ADMIN et le COACH du club ; dans l'appli, « NOUVEAU MATCH » propose les matchs prévus de l'équipe et en reprend adversaire, compétition et salle (§5.3, §6.2, §6.3, critère 4) | À faire ; maquettes d'abord |
+| P1 | **Matchs planifiés** : page « Calendrier » de la console et prochain match dans la fiche équipe (B + C), match du jour choisi dans « Nouveau match » (2), liaison au match saisi | Fait le 2026-12-22 (migration 020 ; UI-ADMIN-24 à -26, UI-WIZARD-14 à -16, SYS-SERVER-22) ; migration 020 à appliquer au projet de test |
 | P2 | **Résumé public d'un match fini** : à la fin, la base garde score, sets et MVP (`PLAYER` avec prénom + numéro, `TEAM`, `NONE` ; non décidé = rien) ; l'envoi du MVP au serveur quand le coach le choisit ou le change ; fonction publique des résultats d'une équipe publique (critères 6, 7, 12, 13) | À faire |
 | P3 | **Adresses stables** : `slug` unique du club et de l'équipe dans son club, fait du nom à la création, gardé au renommage ; anciens `slug` gardés et redirigés (table d'alias) ; adresse `…/?club={slug}` et `…/?club={slug}&team={slug}` ; QR code et partage (« Copier le lien », partage du système) sur chaque page (§4, §10, critères 1, 10, 11) | À faire |
 | P4 | **Page club v2** : logo (lisible sans compte quand le club est listé), ville, bouton « 🔔 SUIVRE LE CLUB » et « VOIR LES ÉQUIPES » ; équipes avec leur photo si son accord le permet (voir §5) ; prochains matchs de toutes les équipes publiques, le prochain en avant, reportés et annulés marqués ; derniers résultats (§5, critères 4, 5) | À faire ; maquettes d'abord |
 | P5 | **Page équipe** : en-tête (nom, club, logo, photo), prochain match avec compte à rebours (« REGARDER » en direct), calendrier et résultats de la saison (états prévu, en direct, reporté, annulé, terminé), distinctions MVP (« Toute l'équipe » en badge collectif, « Pas de MVP attribué », rien si non décidé) ; « 🔔 SUIVRE » (§6.1 à §6.4, critère 5, 6) | À faire ; maquettes d'abord |
 | P6 | **Contrôles et journal** : activation unique de la page par l'ADMIN (= lister le club, déjà là), règle du club pour les résultats (« publiés à la fin » par défaut ou « après accord de l'ADMIN »), retrait d'un résultat ou d'un MVP de la page ; journal des publications (auteur, objet, action, date, avant / après), gardé 12 mois ; écran dans la console (§8.2, critères 7, 9) | À faire |
 | P7 | **Suivre un club** sans équipe, avec le retour après connexion (§7, critère 3) | À faire |
+| P8 | **Mur de la salle** (demande du 2026-12-22) : sur la page publique, un vrai rendu de mur de salle de sport avec des affiches (« prochain match », cartes MVP), en plus de la vue calendrier classique | À faire ; maquettes d'abord |
 
-Ordre proposé : P1 → P2 → P3 → P4 et P5 (une seule série de maquettes) → P6 → P7. Chaque tranche : maquettes en
+Ordre proposé : P1 → P2 → P3 → P4, P5 et P8 (une seule série de maquettes) → P6 → P7. Chaque tranche : maquettes en
 variantes lettrées quand elle se voit, tests pgTAP et navigateur, specs, puis la suivante.
 
 ## 4. Écarts assumés

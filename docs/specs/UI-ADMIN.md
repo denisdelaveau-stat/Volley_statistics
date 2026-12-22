@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-ADMIN` |
 | Status | Current |
-| Version | 1.7 |
+| Version | 1.8 |
 | Applies to | Volley Horizon v1.29.0 (console C1, built 2026-12-18) |
 | Last review | 2026-12-22 |
 | Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`); server: `supabase/migrations/008_players.sql` (functions `admin_*`), `014_admin_console.sql` (platform reads), `019_club_media.sql` (logo and photos); `js/admin-media.js` (`window.VolleyAdminMedia`) |
@@ -59,6 +59,9 @@ bulk preparation; the capture of a match stays in the application.
 | `UI-ADMIN-21` | **Consent.** A photo of a player or a team is sent only once « Le joueur (ou ses parents s’il a moins de 15 ans) accepte… » / « Les joueurs sur la photo (ou leurs parents…) acceptent… » is ticked: until then the file button is greyed and disabled. With a photo already there, « Remplacer » first opens the box for the new photo. The server refuses a photo without consent (`CONSENT_NEEDED`) and keeps its date; the logo needs none. | Privacy (SYS-SHARE-26) |
 | `UI-ADMIN-22` | **Checks before sending.** PNG, JPEG or WebP (an SVG logo is drawn into a PNG of 1024 px at most, so no SVG is stored), 5 MB at most, at least 1000 px high for a player, 1080 px wide for a team, 200 px for a logo; a refused file shows « Format non accepté… », « Fichier trop lourd : 5 Mo au maximum. » or « Image trop petite : … ». | Product |
 | `UI-ADMIN-23` | **Storage.** The file goes to the private bucket `club-media` under the folder of the club, with a new name each time (`<club>/<logo\|team\|player>-<id>-<time>.<ext>`); `admin_set_media` records it and gives back the previous path, which is then removed from the bucket; « Supprimer » (confirmation) clears the record, then the file. A file refused by the server is removed at once. The previews use signed URLs valid one hour. | SYS-SERVER-21 |
+| `UI-ADMIN-24` | **Calendrier page** (public pages P1, variant B of 2026-12-22). A menu entry « Calendrier » with the number of matches to come lists the planned matches of the club: date and time in the time of the club (France, whatever the computer), team, opponent with (DOM) or (EXT), competition, state (PRÉVU, REPORTÉ, ANNULÉ struck through). « À venir » (until 3 hours after the start) by date, or « Passés » the latest first; a team filter, a search, sorting and CSV as the other lists. | Product owner, 2026-12-22 |
+| `UI-ADMIN-25` | **Planning a match.** « + Prévoir un match », or a row of the list, opens the form beside it: team, date, time, opponent (required, 80 characters), DOMICILE / EXTÉRIEUR, competition, gym « affichée en public » (120 characters), state. A missing opponent or an invalid date is said under the form and nothing is sent; « Enregistrer » calls `save_planned_match` and keeps the match open; « Supprimer » (confirmation) calls `delete_planned_match`. The coach and the administrator of the club plan (SYS-SERVER-22). | Product owner, 2026-12-22 |
+| `UI-ADMIN-26` | **Next match in the team sheet** (variant C). Under the level, « Prochain match »: the first match to come that is not cancelled (date, opponent, place, gym and competition, state), or « Aucun match prévu. »; « Calendrier de l’équipe (n) › » opens the page filtered on the team. | Product owner, 2026-12-22 |
 
 ## 5. States, errors and edge cases
 
@@ -110,6 +113,7 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | `UI-ADMIN-17` | `tests/admin/test_console.py::test_the_platform_sees_every_account_subscription_match_and_link`, `::test_a_club_admin_has_no_platform_screens`; pgTAP 014 (22 checks, green on the test project 2026-12-18) |
 | `UI-ADMIN-18` | `tests/admin/test_console.py::test_health_shows_each_check_with_its_threshold_and_opens_what_to_look_at`, `::test_health_says_when_the_report_is_unavailable`, `::test_a_club_admin_has_no_platform_screens` |
 | `UI-ADMIN-20` to `-23` | `tests/admin/test_admin_media.py` (logo without consent, replaced and the old file removed; player photo: disabled before the consent, too small refused, saved with its date, « Remplacer » asks again, ✓ and avatar, deleted; team photo too narrow refused then saved, ✓ in the list), `tests/unit/admin-media.test.js` (types, weight, sizes, paths, escaping), `tests/admin/test_console.py` (CSV with « Photo »); pgTAP 019; Manual: captures validated on 2026-12-22 |
+| `UI-ADMIN-24` to `-26` | `tests/admin/test_admin_calendar.py` (list by date with states and filters, past view; a match planned in the time of the club and the form check; postponed then deleted; next match of the team and its calendar), `tests/unit/admin-calendar.test.js` (winter and summer time, invalid dates, lists, next match); pgTAP 020; Manual: captures validated on 2026-12-22 |
 | `UI-ADMIN-04` to `-07` (real server) | `tests/test_sys/test_admin_web.py::test_16_players_teams_memberships`, `::test_16_19_narrow_window_keeps_the_list_usable` (TEST_SYS, same condition) |
 
 ## 10. History
@@ -124,3 +128,4 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | 1.5 | 2026-12-21 | Audit lot D: status Current, every requirement being built (console C1); what is not built (C2 to C5, known defects) is in `docs/BACKLOG.md` §4; sources point to SYS-SERVER. |
 | 1.6 | 2026-12-21 | Screen « Santé » (`-18`, variant B, migration 017). |
 | 1.7 | 2026-12-22 | Logo of the club, photo of a team and of a player for the MVP card, with consent (`-20` to `-23`, migration 019). |
+| 1.8 | 2026-12-22 | Planned matches: « Calendrier » page and next match in the team sheet (`-24` to `-26`, migration 020; public pages P1). |
