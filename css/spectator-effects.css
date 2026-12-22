@@ -188,6 +188,7 @@
     height: 22px;
   }
   .header-toggles {
+    right: 10px;
     gap: 3px;
   }
   /* Room for wider fonts (Linux CI, 2026-12-22): the brand keeps at least 4 px before REPÈRES at 390 px, with the « Son »
@@ -201,15 +202,15 @@
 @media (max-width: 375px) {
   .spectator-app .spectator-brand {
     gap: 4px;
-    font-size: 13px;
+    font-size: 12.5px;
   }
   .spectator-app .brand-ball {
     width: 18px;
     height: 18px;
   }
   .header-toggles {
-    right: 10px;
-    gap: 3px;
+    right: 8px;
+    gap: 2px;
   }
   /* 11 px minimum (SYS-DESIGN-11): narrower sides keep the brand 4 px before the switches at 360 px (Linux fonts). */
   .header-toggles .sound-toggle {
