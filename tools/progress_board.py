@@ -34,6 +34,12 @@ ROOT = Path(__file__).resolve().parents[1]
 STATE_DIR = ROOT / ".claude" / "progress"
 TASKS = STATE_DIR / "tasks.json"
 PID = STATE_DIR / "watch.pid"
+HISTORY = STATE_DIR / "history.json"  # estimate against actual time of finished tasks, kept across sessions
+# Calibration (SYS-FACTORY-46): the estimates are multiplied by the median ratio actual / estimate of the last finished
+# tasks. Before three tasks are measured, the prior of 2026-12-22 applies: MVP M2 was estimated at 2 h and took about
+# 35 min, the progress board at 40 min and took about 20 min, the M2 mock-ups at 20 min and took 4 min.
+PRIOR = 0.3
+SAMPLES = 10
 BOARD = ROOT / "AVANCEMENT.md"
 IDLE_STOP_HOURS = 6  # the detached watcher stops after this long without a running task
 
@@ -69,8 +75,8 @@ def find(tasks, tid):
     return None
 
 
-def minutes(text):
-    m = int(round(text))
+def minutes(value):
+    m = int(round(value))
     return f"{m // 60} h {m % 60:02d}" if m >= 60 else f"{m} min"
 
 
@@ -92,12 +98,43 @@ def read_log(path):
     return pct, end
 
 
-def measure(t, at):
+def load_history():
+    try:
+        return json.loads(HISTORY.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+
+
+def factor(history=None):
+    """(factor, number of measured tasks): the median of actual / estimate of the last tasks, else the prior."""
+    samples = [h["actual"] / h["estimate"] for h in (load_history() if history is None else history)[-SAMPLES:]
+               if h.get("estimate") and h.get("actual") is not None]
+    if len(samples) < 3:
+        return PRIOR, len(samples)
+    samples.sort()
+    mid = len(samples) // 2
+    median = samples[mid] if len(samples) % 2 else (samples[mid - 1] + samples[mid]) / 2
+    return min(3.0, max(0.1, median)), len(samples)
+
+
+def record(t, at):
+    """Keeps estimate and actual time of a finished task measured against its estimate (no log, at least 1 min)."""
+    if not t.get("estimate") or t.get("log") or not t.get("started"):
+        return
+    actual = (at - datetime.datetime.fromisoformat(t["started"])).total_seconds() / 60
+    if actual < 1:
+        return
+    history = load_history() + [{"id": t["id"], "estimate": t["estimate"], "actual": round(actual, 1), "date": at.date().isoformat()}]
+    STATE_DIR.mkdir(parents=True, exist_ok=True)
+    HISTORY.write_text(json.dumps(history[-100:], ensure_ascii=False, indent=1), encoding="utf-8")
+
+
+def measure(t, at, k=1.0):
     """Updates a running task from its log; returns (percent, elapsed min, left min or None, overdue)."""
     started = datetime.datetime.fromisoformat(t["started"]) if t.get("started") else None
     ended = datetime.datetime.fromisoformat(t["ended"]) if t.get("ended") else None
     elapsed = ((ended or at) - started).total_seconds() / 60 if started else 0
-    est = t.get("estimate")
+    est = t.get("estimate") * k if t.get("estimate") else None
     if t["state"] == "done":
         return 100, elapsed, 0, False
     if t["state"] in ("todo", "blocked", "failed"):
@@ -105,7 +142,7 @@ def measure(t, at):
     pct, end = read_log(t["log"]) if t.get("log") else (None, None)
     if end:
         t["state"], t["ended"] = ("done" if end == "ok" else "failed"), at.isoformat()
-        return measure(t, at)
+        return measure(t, at, k)
     if pct:
         left = elapsed * (100 - pct) / pct if pct < 100 else 0
         return pct, elapsed, left, False
@@ -119,8 +156,9 @@ def render(tasks=None, at=None):
     at = at or now()
     tasks = load() if tasks is None else tasks
     rows, total = [], 0.0
+    k, measured = factor()
     for t in sorted(tasks, key=lambda t: (ORDER.get(t["state"], 9), t.get("added", ""))):
-        pct, elapsed, left, overdue = measure(t, at)
+        pct, elapsed, left, overdue = measure(t, at, k)
         if left and t["state"] in ("running", "todo"):
             total += left
         bar = "▓" * (pct // 10) + "░" * (10 - pct // 10) if pct is not None else ""
@@ -133,6 +171,9 @@ def render(tasks=None, at=None):
         "# Avancement",
         "",
         f"Mis à jour à **{at:%H:%M}** (chaque minute) · {running} en cours · temps restant estimé : **{minutes(total) if total else '—'}**",
+        "",
+        f"_Estimations corrigées ×{k:.2f}".replace(".", ",")
+        + (f" d'après les {measured} dernières tâches finies._" if measured >= 3 else " (facteur de départ, mesuré le 2026-12-22)._"),
         "",
         "| Tâche | État | Avancement | Écoulé | Reste |",
         "|---|---|---|---|---|",
@@ -213,7 +254,9 @@ def main(argv=None):
         if not t:
             t = {"id": args.id, "added": at, "title": args.title or args.id}
             tasks.append(t)
-        t.update(state="running", started=at, ended=None, reason=None)
+        if t.get("state") != "running" or not t.get("started"):  # a task already running keeps its start
+            t["started"] = at
+        t.update(state="running", reason=None)
         t.pop("ended", None)
         for key in ("title", "log", "estimate"):
             if getattr(args, key) is not None:
@@ -222,6 +265,8 @@ def main(argv=None):
         if not t:
             print(f"Tâche inconnue : {args.id}", file=sys.stderr)
             return 1
+        if args.cmd == "done" and t.get("state") == "running":
+            record(t, now())
         t["state"], t["ended"] = ("done", at) if args.cmd == "done" else ("blocked", at)
         if args.cmd == "block":
             t["reason"] = args.reason

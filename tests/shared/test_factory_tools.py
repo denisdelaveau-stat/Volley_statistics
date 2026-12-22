@@ -106,6 +106,8 @@ def test_the_progress_board_shows_each_task_with_its_state_and_time_left(tmp_pat
     monkeypatch.setattr(pb, "STATE_DIR", tmp_path)
     monkeypatch.setattr(pb, "TASKS", tmp_path / "tasks.json")
     monkeypatch.setattr(pb, "BOARD", tmp_path / "AVANCEMENT.md")
+    monkeypatch.setattr(pb, "HISTORY", tmp_path / "history.json")
+    (tmp_path / "history.json").write_text(json.dumps([{"estimate": 10, "actual": 10}] * 3), encoding="utf-8")  # ×1
     log = tmp_path / "push.log"
     log.write_text("....   [ 25%]\n", encoding="utf-8")
     assert pb.main(["add", "m2", "MVP M2", "--estimate", "120"]) == 0
@@ -129,3 +131,28 @@ def test_the_progress_board_shows_each_task_with_its_state_and_time_left(tmp_pat
     pb.render(tasks)
     assert pb.find(tasks, "push")["state"] == "failed"
     assert "bloqué (attend ton choix)" in (tmp_path / "AVANCEMENT.md").read_text(encoding="utf-8")
+
+
+def test_the_estimates_are_corrected_by_the_measured_ratio_of_finished_tasks(tmp_path, monkeypatch):
+    pb = load("progress_board", "tools/progress_board.py")
+    for name, value in (("STATE_DIR", tmp_path), ("TASKS", tmp_path / "tasks.json"), ("BOARD", tmp_path / "AVANCEMENT.md"),
+                        ("HISTORY", tmp_path / "history.json")):
+        monkeypatch.setattr(pb, name, value)
+    assert pb.factor() == (pb.PRIOR, 0)  # nothing measured yet: the prior of 2026-12-22
+    pb.main(["add", "m3", "MVP M3", "--estimate", "90"])
+    assert f"~{pb.minutes(90 * pb.PRIOR)}" in pb.render()
+    history = [{"estimate": 60, "actual": a} for a in (12, 30, 18, 600)]  # ratios 0.2, 0.5, 0.3, 10
+    assert pb.factor(history) == (0.4, 4)  # median, so one outlier does not move it much
+    assert pb.factor([{"estimate": 10, "actual": 100}] * 3) == (3.0, 3)  # clamped
+    # A task running again keeps its start; « done » records its actual time against its estimate.
+    pb.main(["start", "m3"])
+    tasks = pb.load()
+    start = datetime.datetime.fromisoformat(pb.find(tasks, "m3")["started"])
+    pb.main(["start", "m3", "--estimate", "60"])
+    assert datetime.datetime.fromisoformat(pb.find(pb.load(), "m3")["started"]) == start
+    tasks = pb.load()
+    pb.find(tasks, "m3")["started"] = (start - datetime.timedelta(minutes=20)).isoformat()
+    pb.save(tasks)
+    pb.main(["done", "m3"])
+    recorded = pb.load_history()[-1]
+    assert recorded["estimate"] == 60 and 19.5 <= recorded["actual"] <= 21
