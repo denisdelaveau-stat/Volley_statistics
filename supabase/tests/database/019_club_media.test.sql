@@ -34,7 +34,10 @@ insert into t_ids select 'team', public.admin_create_team((select v::uuid from t
 insert into t_ids select 'player', public.admin_create_player((select v::uuid from t_ids where k = 'club'), 'Lina H.')::text;
 select public.admin_set_membership((select v::uuid from t_ids where k = 'team'), (select v::uuid from t_ids where k = 'player'), 'opp', 9);
 
+-- Direct reads of the tables as the owner (no grant to the accounts: everything goes through functions).
+reset role;
 select is((select count(*)::int from storage.buckets where id = 'club-media' and not public), 1, 'the bucket is private');
+do $$ begin perform tests.act_as('19191919-0000-0000-0000-000000000001'); end $$;
 
 -- The logo needs no consent; a photo does.
 select lives_ok(format('select public.admin_set_media(%L, %L, %L)', 'CLUB', (select v from t_ids where k = 'club'),
@@ -43,8 +46,10 @@ select throws_ok(format('select public.admin_set_media(%L, %L, %L)', 'PLAYER', (
   (select v from t_ids where k = 'club') || '/player-1.png'), 'P0001', 'CONSENT_NEEDED', 'a player photo without consent is refused');
 select lives_ok(format('select public.admin_set_media(%L, %L, %L, true)', 'PLAYER', (select v from t_ids where k = 'player'),
   (select v from t_ids where k = 'club') || '/player-1.png'), 'with the consent it is saved');
+reset role;
 select isnt((select photo_consent_at from public.players where id = (select v::uuid from t_ids where k = 'player')), null,
   'the date of the consent is kept');
+do $$ begin perform tests.act_as('19191919-0000-0000-0000-000000000001'); end $$;
 select lives_ok(format('select public.admin_set_media(%L, %L, %L, true)', 'TEAM', (select v from t_ids where k = 'team'),
   (select v from t_ids where k = 'club') || '/team-1.jpg'), 'a team photo with consent');
 select throws_ok(format('select public.admin_set_media(%L, %L, %L, true)', 'TEAM', (select v from t_ids where k = 'team'),
@@ -77,6 +82,7 @@ select throws_ok(format('select public.team_media(%L, %L)', (select v from t_ids
 do $$ begin perform tests.act_as('19191919-0000-0000-0000-000000000001'); end $$;
 select is(public.admin_set_media('PLAYER', (select v::uuid from t_ids where k = 'player'), null),
   (select v from t_ids where k = 'club') || '/player-1.png', 'the old path is returned');
+reset role;
 select is((select photo_consent_at from public.players where id = (select v::uuid from t_ids where k = 'player')), null,
   'and the consent is cleared with the photo');
 
