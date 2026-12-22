@@ -175,7 +175,9 @@
     }
     var d = p.data,
       CP = window.VolleyClubPage,
-      lang = window.VolleyI18n.lang ? window.VolleyI18n.lang() : 'fr',
+      team = p.team ? teamOf(d, p.team) : null;
+    if (team && window.VolleyTeamPage) return drawTeam(p, team);
+    var lang = window.VolleyI18n.lang ? window.VolleyI18n.lang() : 'fr',
       tab = p.tab || 'teams',
       n = (d.teams || []).length;
     // Variant C (P4): the head with the logo, the hall, « ↗ PARTAGER », then the tabs.
@@ -216,9 +218,13 @@
       (d.teams || [])
         .map(function (team) {
           return (
-            '<li class="clubs-team"><div class="clubs-team-row"><b>' +
+            '<li class="clubs-team"><div class="clubs-team-row"><button type="button" class="clubs-team-open" data-clubs-team="' +
+            esc(team.id) +
+            '" aria-label="' +
+            esc(t('teamPage.open', { team: team.name })) +
+            '">' +
             esc(team.name) +
-            '</b><button type="button" class="clubs-follow' +
+            ' <i aria-hidden="true">›</i></button><button type="button" class="clubs-follow' +
             (team.followed ? ' on' : '') +
             '" data-clubs-follow="' +
             esc(team.id) +
@@ -258,6 +264,108 @@
       esc(state.message || '') +
       '</p>';
     showLogo(d);
+  }
+  function teamOf(d, id) {
+    return (d.teams || []).filter(function (x) {
+      return x.id === id || x.slug === id;
+    })[0];
+  }
+  // « Biot U15_vs_Nice_2026-12-18 » → « Nice »: the opponent of a live match, for the poster of the team page.
+  function opponent(title) {
+    var parts = String(title || '').split('_vs_');
+    return parts.length > 1 ? parts[1].replace(/_\d{4}-\d{2}-\d{2}$/, '') : '';
+  }
+  // The team page (P5 + the wall of P8): the head with « 🔔 SUIVRE », « ↗ PARTAGER », then MUR / CALENDRIER.
+  function drawTeam(p, team) {
+    var d = p.data,
+      TP = window.VolleyTeamPage,
+      lang = window.VolleyI18n.lang ? window.VolleyI18n.lang() : 'fr',
+      tab = p.teamTab || 'wall',
+      v = {
+        club: d,
+        team: team,
+        upcoming: (d.upcoming || []).filter(function (x) {
+          return x.teamId === team.id;
+        }),
+        results: p.results ? p.results[team.id] : null,
+        live: team.live
+          ? { matchId: team.live.matchId, opponent: opponent(team.live.title), score: team.live.score }
+          : null,
+      },
+      el = screen();
+    if (!p.results || !(team.id in p.results)) loadResults(p, team.id);
+    el.innerHTML =
+      '<header class="clubs-head clubs-head-club tp-head"><button type="button" class="clubs-back" data-clubs-up aria-label="' +
+      esc(t('teamPage.back')) +
+      '">‹</button><span class="cp-logo" data-cp-logo aria-hidden="true"><i>' +
+      esc(window.VolleyClubPage.initials(d.name)) +
+      '</i></span><div class="cp-id"><h1>' +
+      esc(team.name) +
+      '</h1><small>' +
+      esc([d.name, (TP.next(v.upcoming) || {}).competition].filter(Boolean).join(' · ')) +
+      '</small></div><button type="button" class="clubs-follow tp-follow' +
+      (team.followed ? ' on' : '') +
+      '" data-clubs-follow="' +
+      esc(team.id) +
+      '" aria-pressed="' +
+      !!team.followed +
+      '"' +
+      (team.followed ? ' disabled' : '') +
+      '>' +
+      esc(t(team.followed ? 'spectator.clubs.followed' : 'spectator.clubs.follow')) +
+      '</button></header>' +
+      TP.tabs(tab, t, esc) +
+      (tab === 'cal'
+        ? '<div class="cp-body tp-cal">' + TP.calendar(v, t, esc, lang) + '</div>'
+        : TP.wall(v, Date.now(), t, esc, lang)) +
+      (d.slug && team.slug && window.VolleyPageShare
+        ? '<div class="cp-acts"><button type="button" class="clubs-share" data-clubs-share-team="' +
+          esc(team.id) +
+          '">' +
+          esc(t('pageShare.button')) +
+          '</button></div>'
+        : '') +
+      '<p class="clubs-msg" role="status" aria-live="polite">' +
+      esc(state.message || '') +
+      '</p>';
+    showLogo(d);
+  }
+  // The results of the season of one team (021), once per visit of the page.
+  function loadResults(p, id) {
+    p.results = p.results || {};
+    p.results[id] = null;
+    Promise.resolve(state.client.rpc('team_public_results', { p_team: id })).then(
+      function (r) {
+        if (!state || state.page !== p) return;
+        p.results[id] = r && !r.error && Array.isArray(r.data) ? r.data : [];
+        drawPage();
+      },
+      function () {
+        if (!state || state.page !== p) return;
+        p.results[id] = [];
+        drawPage();
+      }
+    );
+  }
+  function openTeam(id) {
+    var p = state.page;
+    if (!p || !p.data) return;
+    p.team = id;
+    p.teamTab = 'wall';
+    showAddress(p);
+    drawPage();
+    try {
+      window.scrollTo(0, 0);
+    } catch (e) {
+      /* no scroll */
+    }
+  }
+  function upToClub() {
+    var p = state.page;
+    if (!p) return;
+    p.team = '';
+    showAddress(p);
+    drawPage();
   }
   // The logo of a listed club, downloaded once per page from the bucket of the club (readable without an account, 023).
   var logos = {};
@@ -418,8 +526,11 @@
     else if (el.hasAttribute('data-clubs-club')) openClub(el.getAttribute('data-clubs-club'));
     else if (el.hasAttribute('data-clubs-back')) backToList();
     else if (el.hasAttribute('data-clubs-follow')) follow(el.getAttribute('data-clubs-follow'));
+    else if (el.hasAttribute('data-clubs-team')) openTeam(el.getAttribute('data-clubs-team'));
+    else if (el.hasAttribute('data-clubs-up')) upToClub();
     else if (el.hasAttribute('data-clubs-tab')) {
-      if (state.page) state.page.tab = el.getAttribute('data-clubs-tab');
+      var tb = el.getAttribute('data-clubs-tab');
+      if (state.page) state.page[tb === 'wall' || tb === 'cal' ? 'teamTab' : 'tab'] = tb;
       drawPage();
     } else if (el.hasAttribute('data-clubs-share')) share('');
     else if (el.hasAttribute('data-clubs-share-team')) share(el.getAttribute('data-clubs-share-team'));

@@ -72,6 +72,7 @@ module.exports = [
       'js/admin-calendar.js',
       'js/planned-match.js',
       'js/spectator-club-page.js',
+      'js/spectator-team-page.js',
       'js/entry-mode.js',
       'js/spectator-follow-model.js',
       'js/spectator-follow-stats.js',
