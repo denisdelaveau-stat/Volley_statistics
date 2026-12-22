@@ -60,6 +60,9 @@ window.__dir = %s; window.__page = %s; window.__down = false;
         if (window.__down) return Promise.reject(new TypeError('Failed to fetch'));
         if (name === 'club_directory') return Promise.resolve({ data: window.__dir });
         if (name === 'club_public_page') return Promise.resolve({ data: window.__page });
+        if (name === 'follow_public_club') { window.__clubFollowed = true;
+          return Promise.resolve({ data: { clubId: args.p_club, club: 'AS Biot Volley', followed: true } }); }
+        if (name === 'club_followed') return Promise.resolve({ data: !!window.__clubFollowed });
         if (name === 'team_public_results') return Promise.resolve({ data: (window.__results || {})[args.p_team] || [] });
         if (name === 'public_address') {
           if (args.p_club !== 'as-biot-volley' && args.p_club !== window.__page.clubId) return Promise.resolve({ data: null, error: { message: 'NOT_FOUND' } });
@@ -505,3 +508,50 @@ def test_the_team_wall_on_an_ipad_shows_the_scoreboard_and_fits(browser):
     for sel in ('[data-clubs-tab="cal"]', "[data-clubs-up]", "[data-clubs-follow]"):
         assert screen(page).locator(sel).bounding_box()["height"] >= 44
     assert errors == []
+
+
+# P7 (UI-SPECTATOR-23): « 🔔 SUIVRE LE CLUB » follows the whole club, as a team: the guest signs in first.
+def test_a_guest_who_follows_the_club_gets_the_sign_in_sheet_and_the_request_waits(browser):
+    page, errors = open_directory(browser, hash_="#clubs&c=" + BIOT)
+    page.wait_for_timeout(300)
+    button = screen(page).locator("[data-clubs-follow-club]")
+    assert button.inner_text() == "🔔 SUIVRE LE CLUB" and button.bounding_box()["height"] >= 44
+    button.click()
+    sheet = page.locator("#notifySheet")
+    assert sheet.is_visible() and "AS Biot Volley" in sheet.inner_text()
+    page.fill("#notifyEmail", "camille@exemple.fr")
+    page.check("#notifyAge")
+    sheet.locator("[data-notify=link]").click()
+    page.wait_for_timeout(200)
+    pending = json.loads(page.evaluate("localStorage.getItem('volleySpectator.notifyPending.v1')"))
+    assert pending["clubId"] == BIOT and pending["teamId"] is None
+    assert calls(page, "follow_public_club") == []
+    assert errors == []
+
+
+def test_back_from_the_e_mail_link_the_club_is_followed(browser):
+    pending = json.dumps({"at": 9_999_999_999_999, "hash": "#clubs&c=" + BIOT, "token": "clubs", "teamId": None,
+                          "clubId": BIOT, "matchId": None})
+    page, errors = open_directory(browser, hash_="?code=abc", session=True,
+                                  storage={"volleySpectator.notifyPending.v1": pending})
+    page.wait_for_timeout(600)
+    assert calls(page, "follow_public_club")[0]["args"] == {"p_club": BIOT}
+    assert calls(page, "follow_public_team") == []
+    assert errors == []
+
+
+def test_signed_in_follow_the_club_is_one_tap_and_marks_every_team(browser):
+    page, errors = open_directory(browser, hash_="#clubs&c=" + BIOT, session=True)
+    page.wait_for_timeout(300)
+    assert calls(page, "club_followed")[0]["args"] == {"p_club": BIOT}
+    screen(page).locator("[data-clubs-follow-club]").click()
+    page.wait_for_timeout(400)
+    assert calls(page, "follow_public_club")[0]["args"] == {"p_club": BIOT}
+    assert screen(page).locator("[data-clubs-follow-club]").inner_text() == "🔔 CLUB SUIVI ✓"
+    assert screen(page).locator('[data-clubs-follow="t-u15"]').inner_text() == "🔔 SUIVIE ✓"
+    screen(page).locator("[data-clubs-back]").click()
+    screen(page).locator('[data-clubs-club="%s"]' % BIOT).click()
+    page.wait_for_timeout(500)
+    assert screen(page).locator("[data-clubs-follow-club]").inner_text() == "🔔 CLUB SUIVI ✓", "read back signed in"
+    assert errors == []
+

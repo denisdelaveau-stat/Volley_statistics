@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SERVER` |
 | Status | Current |
-| Version | 1.10 |
+| Version | 1.11 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-22 |
 | Source of truth | `supabase/migrations/001_core.sql` to `018_notification_claim.sql`, `supabase/functions/notify-match-start/`, `supabase/tests/database/` (pgTAP), `supabase/apply-remote.mjs`, `supabase/tests/run-remote.mjs` |
@@ -60,6 +60,7 @@ carries them.
 | `SYS-SERVER-24` | **Stable public addresses** (public pages P3, product owner 2026-12-22). Each club of kind `CLUB` gets a `slug` unique on the platform, each team one unique in its club: made from the name when the row is created, whatever function creates it (lower case, accents removed, « œ » → « oe », other characters → « - », 56 characters at most; `club` or `equipe` when nothing is left; « -2 », « -3 »… when taken), kept when the club or the team is renamed. The clubs and teams already there get theirs, oldest first. `public_address(club, team)`, open to anyone, reads back a slug or an id (older addresses) of a listed club and of one of its public teams, case and spaces ignored: `{ clubId, clubSlug, teamId, teamSlug }`, else `NOT_FOUND`. `club_public_page` gives the slug of the club and of each team; `club_directory_settings` the slug of the club for the console. Migration 022. | TO_DO/PUBLIC-PAGES.md |
 | `SYS-SERVER-25` | **Club page v2** (public pages P4, variant C, product owner 2026-12-22). Anyone downloads the logo file of a listed club from the private bucket `club-media` (policy `club_media_public_logo`: that file only, nothing else of the bucket, nothing of an unlisted club). `club_public_page` also gives `logo` (its path), `next` (the first planned match of its public teams that is not cancelled), `upcoming` (planned matches of its public teams from 3 hours ago to 60 days ahead, 12 at most, not yet ended, with team, start, time zone, opponent, home, gym, competition and state), `results` (the last 10 summaries of the season of its public teams, `SYS-SERVER-23`, with the team) and the `next` match of each team. A team by link stays out. `season_start()` gives 1 August in Paris time. Migration 023. | TO_DO/PUBLIC-PAGES.md |
 | `SYS-SERVER-26` | **Publication controls and log** (public pages P6, variant A, product owner 2026-12-22). Each club has a rule for its results: `AUTO` (published at the end, default) or `APPROVAL`. A new summary (021) is `PUBLISHED` or `PENDING` by that rule; the administrator of the club publishes a waiting or withdrawn result (`PUBLISH`), withdraws it (`HIDE`), withdraws or puts back only its MVP (`HIDE_MVP`, `SHOW_MVP`). The public functions (`team_public_results`, `club_public_page`) give only the published results, without a withdrawn MVP. Every change (end of match, rule, action) writes one line of `publication_log`: author (name of the account, else its e-mail; « Système » at the end of a match), object, action, before, after; lines older than 12 months are forgotten at the next change. `admin_publication` gives the rule, the results of the season with their state and the log; no direct access to the tables. | UI-ADMIN-27 to -29 |
+| `SYS-SERVER-27` | **Follow a club without a team** (public pages P7, product owner 2026-12-22). `follow_public_club` (signed in, listed club) subscribes the account (`club_subscriptions.all_teams`, source `directory`) and follows all the public teams of the club; a team made public later is followed at once by these accounts (trigger on `club_teams`); a team by link is not. `club_followed` tells the account whether it follows the whole club. | UI-SPECTATOR-23 |
 
 ## 5. States, errors and edge cases
 
@@ -101,6 +102,7 @@ carries them.
 | `022_public_addresses` | Columns `clubs.slug`, `club_teams.slug`; `slugify`, triggers `clubs_slug` and `club_teams_slug`, `public_address`; `club_public_page` and `club_directory_settings` with the slugs (SYS-SERVER-24) |
 | `023_club_page_v2` | Storage policy `club_media_public_logo`; `season_start`; `club_public_page` with the logo, the next match, the matches to come and the results (SYS-SERVER-25) |
 | `024_publication_controls` | `clubs.results_policy`; `match_summaries.state` and `mvp_hidden`; table `publication_log` (no grant); triggers on new summaries; `team_public_results` and `club_public_page` with the published results only; `admin_publication`, `set_results_policy`, `set_result_publication` (authenticated, administrator of the club). |
+| `025_follow_club` | `club_subscriptions.all_teams`; `follow_public_club`, `club_followed` (authenticated); trigger `club_teams_public_follow`. |
 
 A second device rebuilds the capture document from the events (`js/sync-document.js`): the last match object, the
 action and line-up events in server order without those voided by `EVENT_VOIDED`, and the chart data of the current set.
@@ -129,7 +131,7 @@ the user as is.
 | `SYS-SERVER-12` | `tests/test_sys/test_requirements.py::test_server_12_an_event_too_large_is_refused`; the rate limit is not tested |
 | `SYS-SERVER-13` | `tests/test_sys/test_requirements.py::test_share_01_a_point_reaches_the_follower_within_3_seconds`; spike `supabase/spike/latency.html` (2026-12-11) |
 | `SYS-SERVER-14` | `tests/test_sys/test_secrets.py::test_server_14_no_secret_in_the_repository` |
-| `SYS-SERVER-18` | pgTAP files 001 to 024, one per migration, green on the test project (`tests/test_sys/test_database.py::test_0b_every_pgtap_check_passes_on_the_test_project`) |
+| `SYS-SERVER-18` | pgTAP files 001 to 025, one per migration, green on the test project (`tests/test_sys/test_database.py::test_0b_every_pgtap_check_passes_on_the_test_project`) |
 | `SYS-SERVER-19` | pgTAP 007 and 013 (queue, recipients, kinds); `tests/test_sys/test_notifications.py::test_12_one_notification_only_for_the_followed_team_and_the_switch_on` (base); delivery by the push service: by hand (SYS-MANUAL-TESTS §3, §6), not yet installed on the test project |
 | `SYS-SERVER-20` | pgTAP `017_health.test.sql` (16 checks: reports kept as code only, unknown code as OTHER, 50 a day, visitors and club admins refused, the alerts and the rows named, DB_SIZE from the limit); `tests/unit/sync-client.test.js` (a set-aside event reported once, again after a new refusal, a failed report harmless); `tests/admin/test_console.py` (screen « Santé ») |
 | `SYS-SERVER-21` | pgTAP `019_club_media.test.sql` (16 checks: private bucket, logo without consent, photo refused without it then saved with its date, path of another club and unknown kind refused, the console and a coach read, a coach cannot write, outsiders and visitors refused, old path returned and consent cleared); `tests/admin/test_admin_media.py`; `tests/coach/test_match_mvp.py::test_m4b_the_card_takes_the_club_logo_and_the_player_photo_from_the_server_and_keeps_them_offline` |
@@ -138,6 +140,7 @@ the user as is.
 | `SYS-SERVER-24` | pgTAP `022_public_addresses.test.sql` (17 checks: address from the name, « -2 » for a second club or team, the same team address in another club, fallback, length, kept on rename, console settings, nothing for an unlisted club, read back by slug in any case and by the older id, public team only, club page with the slugs) |
 | `SYS-SERVER-25` | pgTAP `023_club_page_v2.test.sql` (14 checks: no file and no page of an unlisted club, the logo and nothing else once listed, logo path, three matches to come without the far one nor the team by link, cancelled and postponed marked, next match skipping the cancelled one, gym, team name, one result of the season with the MVP in public form and the opponent, next match of each team, team by link out) |
 | `SYS-SERVER-26` | pgTAP `024_publication_controls.test.sql` (19 checks: published at the end by default with « Système » in the log, rule logged with the name, waiting result off both pages, published, MVP withdrawn on both pages and seen by the console, result withdrawn, log order and before, unknown action or rule refused, no console for another account, log not readable, 12 months) |
+| `SYS-SERVER-27` | pgTAP `025_follow_club.test.sql` (10 checks: guest refused, state before and after, unlisted club refused, twice is fine, only the public teams, one subscription for the whole club, a team made public later followed, not by other accounts) |
 
 ## 10. History
 
@@ -157,4 +160,5 @@ the user as is.
 | 1.7 | 2026-12-22 | Migration 021 (public summary of a finished match, MVP in public form, results of a public team) and its pgTAP file (`-23`). |
 | 1.8 | 2026-12-22 | Migration 022 (stable public addresses of clubs and teams) and its pgTAP file (`-24`). |
 | 1.9 | 2026-12-22 | Migration 023 (club page v2: public logo, next match, matches to come, results) and its pgTAP file (`-25`). |
-| 1.10 | 2026-12-22 | Migration 024 (publication controls and log) and its pgTAP file (`-26`); pgTAP files 001 to 024. |
+| 1.10 | 2026-12-22 | Migration 024 (publication controls and log) and its pgTAP file (`-26`); pgTAP files 001 to 025. |
+| 1.11 | 2026-12-22 | Migration 025 (follow a club without a team) and its pgTAP file (`-27`); pgTAP files 001 to 025. |

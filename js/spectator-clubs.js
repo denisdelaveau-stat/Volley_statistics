@@ -198,11 +198,19 @@
       esc(t(signedIn() ? 'spectator.clubs.signedIn' : 'spectator.clubs.guest')) +
       '</span></header>' +
       CP.hall(d, Date.now(), t, esc, lang) +
+      '<div class="cp-acts"><button type="button" class="clubs-follow cp-follow-club' +
+      (p.clubFollowed ? ' on' : '') +
+      '" data-clubs-follow-club aria-pressed="' +
+      !!p.clubFollowed +
+      '"' +
+      (p.clubFollowed ? ' disabled' : '') +
+      '>' +
+      esc(p.clubFollowed ? t('clubPage.clubFollowed') : t('clubPage.followClub')) +
+      '</button>' +
       (d.slug && window.VolleyPageShare
-        ? '<div class="cp-acts"><button type="button" class="clubs-share" data-clubs-share>' +
-          esc(t('pageShare.button')) +
-          '</button></div>'
+        ? '<button type="button" class="clubs-share" data-clubs-share>' + esc(t('pageShare.button')) + '</button>'
         : '') +
+      '</div>' +
       CP.tabs(tab, t, esc);
     if (tab === 'up') {
       el.innerHTML = top + '<div class="cp-body">' + CP.upcoming(d, t, esc, lang) + '</div>';
@@ -434,6 +442,7 @@
           else {
             p.data = r.data;
             showAddress(p);
+            if (signedIn()) loadClubFollowed(p);
           }
           drawPage();
         },
@@ -443,6 +452,26 @@
           drawPage();
         }
       );
+  }
+  // Signed in: whether the account follows the whole club (P7, 025).
+  function loadClubFollowed(p) {
+    var acc = A();
+    Promise.resolve(acc.client().rpc('club_followed', { p_club: p.id })).then(
+      function (r) {
+        if (!state || state.page !== p || !r || r.error) return;
+        p.clubFollowed = r.data === true;
+        if (p.clubFollowed && !p.team) drawPage();
+      },
+      function () {
+        /* the button stays « SUIVRE LE CLUB » */
+      }
+    );
+  }
+  function followClub() {
+    var N = window.VolleySpectatorNotify,
+      d = state.page && state.page.data;
+    if (!d || !N || !N.followClub) return;
+    N.followClub({ clubId: d.clubId || state.page.id, club: d.name });
   }
   var ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   // The stable address of the page in the bar: the slug of the club, and of the team asked for, when there is one.
@@ -526,6 +555,7 @@
     else if (el.hasAttribute('data-clubs-club')) openClub(el.getAttribute('data-clubs-club'));
     else if (el.hasAttribute('data-clubs-back')) backToList();
     else if (el.hasAttribute('data-clubs-follow')) follow(el.getAttribute('data-clubs-follow'));
+    else if (el.hasAttribute('data-clubs-follow-club')) followClub();
     else if (el.hasAttribute('data-clubs-team')) openTeam(el.getAttribute('data-clubs-team'));
     else if (el.hasAttribute('data-clubs-up')) upToClub();
     else if (el.hasAttribute('data-clubs-tab')) {
@@ -559,6 +589,17 @@
       if (state.page) loadPage();
       else drawList(!!document.querySelector('#clubsScreen [data-clubs-body]'));
     });
+  // The whole club followed (P7): the button and every public team show it.
+  window.addEventListener('volley:club-followed', function () {
+    var p = state && state.page,
+      d = p && p.data;
+    if (!d) return;
+    p.clubFollowed = true;
+    (d.teams || []).forEach(function (x) {
+      x.followed = true;
+    });
+    drawPage();
+  });
   // A team followed from the page (js/spectator-notify.js), at once or after signing in.
   window.addEventListener('volley:team-followed', function (e) {
     var d = state && state.page && state.page.data,

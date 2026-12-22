@@ -1456,6 +1456,8 @@ window.VolleyI18nMessages.en = {
   'teamPage.toCome': 'COMING UP',
   'teamPage.open': 'Open the page of the team {team}',
   'teamPage.back': 'Back to the club',
+  'clubPage.followClub': '🔔 FOLLOW THE CLUB',
+  'clubPage.clubFollowed': '🔔 CLUB FOLLOWED ✓',
   'pageShare.club': 'Share the club',
   'pageShare.team': 'Share the team',
   'pageShare.button': '↗ SHARE',

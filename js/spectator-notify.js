@@ -124,14 +124,21 @@
   }
   function follow(token) {
     var acc = A(),
-      teamId = (token && token.p_team) || (isPublic() && target ? target.teamId : null),
-      args = teamId ? { p_team: teamId } : token || { p_token: link.token, p_match_id: matchArg() };
+      clubId = (token && token.p_club) || (!(token && token.p_team) && isPublic() && target ? target.clubId : null),
+      teamId = clubId ? null : (token && token.p_team) || (isPublic() && target ? target.teamId : null),
+      args = clubId
+        ? { p_club: clubId }
+        : teamId
+          ? { p_team: teamId }
+          : token || { p_token: link.token, p_match_id: matchArg() };
     if (sheet) {
       sheet.busy = true;
       sheet.message = t('spectator.notify.working');
       draw();
     }
-    return Promise.resolve(acc.client().rpc(teamId ? 'follow_public_team' : 'notify_from_share', args)).then(
+    return Promise.resolve(
+      acc.client().rpc(clubId ? 'follow_public_club' : teamId ? 'follow_public_team' : 'notify_from_share', args)
+    ).then(
       function (r) {
         if (r && r.error) {
           var m = r.error.message || '';
@@ -145,13 +152,17 @@
         var d = (r && r.data) || {};
         if (target && (!d.teamId || d.teamId === target.teamId)) target.followed = true;
         try {
-          window.dispatchEvent(new CustomEvent('volley:team-followed', { detail: { teamId: d.teamId || teamId } }));
+          window.dispatchEvent(
+            clubId
+              ? new CustomEvent('volley:club-followed', { detail: { clubId: d.clubId || clubId } })
+              : new CustomEvent('volley:team-followed', { detail: { teamId: d.teamId || teamId } })
+          );
         } catch (e) {
           /* an old browser: the club page shows it at its next read */
         }
         closeSheet();
         render();
-        afterFollow(d.team || (target && target.team) || '');
+        afterFollow(d.club && clubId ? d.club : d.team || (target && target.team) || '');
         return true;
       },
       function () {
@@ -196,7 +207,8 @@
               (link.project ? '&p=' + encodeURIComponent(link.project) : '') +
               (link.key ? '&k=' + encodeURIComponent(link.key) : ''),
           token: link.token,
-          teamId: isPublic() && target ? target.teamId : null,
+          teamId: isPublic() && target ? target.teamId || null : null,
+          clubId: isPublic() && target ? target.clubId || null : null,
           matchId: matchArg(),
         })
       );
@@ -229,7 +241,13 @@
     acc.ready().then(function () {
       if (!acc.signedIn() || !readPending()) return;
       dropPending();
-      follow(p.teamId ? { p_team: p.teamId } : { p_token: p.token, p_match_id: p.matchId || null });
+      follow(
+        p.clubId
+          ? { p_club: p.clubId }
+          : p.teamId
+            ? { p_team: p.teamId }
+            : { p_token: p.token, p_match_id: p.matchId || null }
+      );
     });
   }
 
@@ -535,6 +553,12 @@
     followTeam: function (team) {
       if (!team || !team.teamId || !isPublic()) return;
       target = team;
+      ask();
+    },
+    // The whole club of a club page (P7): { clubId, club }; the sheets name the club.
+    followClub: function (club) {
+      if (!club || !club.clubId || !isPublic()) return;
+      target = { clubId: club.clubId, team: club.club, club: club.club, followed: false };
       ask();
     },
   };

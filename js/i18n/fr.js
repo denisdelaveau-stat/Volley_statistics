@@ -1467,6 +1467,8 @@ window.VolleyI18nMessages.fr = {
   'teamPage.toCome': 'À VENIR',
   'teamPage.open': 'Ouvrir la page de l’équipe {team}',
   'teamPage.back': 'Retour au club',
+  'clubPage.followClub': '🔔 SUIVRE LE CLUB',
+  'clubPage.clubFollowed': '🔔 CLUB SUIVI ✓',
   'pageShare.club': 'Partager le club',
   'pageShare.team': 'Partager l’équipe',
   'pageShare.button': '↗ PARTAGER',

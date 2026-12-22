@@ -533,8 +533,14 @@
 }
 .cp-acts {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
+  gap: 10px;
   padding: 12px 16px 0;
+}
+.cp-acts .cp-follow-club {
+  min-height: 44px;
+  margin-right: auto;
 }
 .cp-acts .clubs-share {
   margin: 0;
