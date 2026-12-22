@@ -57,12 +57,15 @@
     });
     return el;
   }
-  function head(title, back) {
+  function head(title, back, share) {
     return (
       '<header class="clubs-head">' +
       (back
         ? '<button type="button" class="clubs-back" data-clubs-back>‹ ' + esc(title) + '</button>'
         : '<b>VOLLEY<span>HORIZON</span> · ' + esc(title) + '</b>') +
+      (share
+        ? '<button type="button" class="clubs-share" data-clubs-share>' + esc(t('pageShare.button')) + '</button>'
+        : '') +
       '<span class="clubs-session' +
       (signedIn() ? ' on' : '') +
       '">' +
@@ -172,7 +175,7 @@
     }
     var d = p.data;
     el.innerHTML =
-      head(d.name, true) +
+      head(d.name, true, !!(d.slug && window.VolleyPageShare)) +
       '<p class="clubs-city">' +
       esc(d.city || '') +
       '</p><ul class="clubs-teams">' +
@@ -191,7 +194,15 @@
             (team.followed ? ' disabled' : '') +
             '>' +
             esc(t(team.followed ? 'spectator.clubs.followed' : 'spectator.clubs.follow')) +
-            '</button></div>' +
+            '</button>' +
+            (d.slug && team.slug && window.VolleyPageShare
+              ? '<button type="button" class="clubs-team-share" data-clubs-share-team="' +
+                esc(team.id) +
+                '" aria-label="' +
+                esc(t('pageShare.teamButton', { team: team.name })) +
+                '">↗</button>'
+              : '') +
+            '</div>' +
             (team.live
               ? '<button type="button" class="clubs-live clubs-live-in" data-clubs-match="' +
                 esc(team.live.matchId) +
@@ -347,6 +358,25 @@
     else if (el.hasAttribute('data-clubs-club')) openClub(el.getAttribute('data-clubs-club'));
     else if (el.hasAttribute('data-clubs-back')) backToList();
     else if (el.hasAttribute('data-clubs-follow')) follow(el.getAttribute('data-clubs-follow'));
+    else if (el.hasAttribute('data-clubs-share')) share('');
+    else if (el.hasAttribute('data-clubs-share-team')) share(el.getAttribute('data-clubs-share-team'));
+  }
+  // « ↗ PARTAGER » (the club) or « ↗ » (a team): the sheet of js/spectator-page-share.js with the stable address.
+  function share(teamId) {
+    var d = state.page && state.page.data,
+      team = d
+        ? (d.teams || []).filter(function (x) {
+            return x.id === teamId;
+          })[0]
+        : null;
+    if (!d || !d.slug || (teamId && !(team && team.slug))) return;
+    var url = location.href.split('#')[0] + '#clubs&c=' + d.slug + (team ? '&t=' + team.slug : '');
+    window.VolleyPageShare.open({
+      url: url,
+      title: team ? t('pageShare.team') : t('pageShare.club'),
+      sub: team ? team.name + ' · ' + d.name : d.name + (d.city ? ' · ' + d.city : ''),
+      name: team ? d.name + ' · ' + team.name : d.name,
+    });
   }
   // Signed in or out meanwhile: the chip and the page follow.
   if (window.VolleyAccount && window.VolleyAccount.onChange)

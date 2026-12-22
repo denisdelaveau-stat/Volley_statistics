@@ -256,3 +256,75 @@ def test_the_directory_fits_an_iphone_13(browser):
     follow = screen(page).locator('[data-clubs-follow="t-u15"]').bounding_box()
     assert follow["height"] >= 40
     assert errors == []
+
+
+# P3, mock-up C (UI-SPECTATOR-20): share the club page or one of its teams.
+SHARE_STUBS = """
+window.__copied = []; window.__shared = []; window.__printed = 0;
+Object.defineProperty(navigator, 'clipboard', { value: { writeText: function (s) { window.__copied.push(s); return Promise.resolve(); } }, configurable: true });
+navigator.share = function (o) { window.__shared.push(o); return Promise.resolve(); };
+window.print = function () { window.__printed++; };
+"""
+
+
+def open_club_page(browser, viewport=IPHONE_13):
+    page = browser.new_page(viewport=viewport)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(SERVER)
+    page.add_init_script(SHARE_STUBS)
+    page.add_init_script("localStorage.setItem('volleyLive.syncConfig.v1', %s);" % json.dumps(CONFIG))
+    page.goto(SPECTATOR_URI + "#clubs&c=as-biot-volley")
+    page.wait_for_timeout(900)
+    return page, errors
+
+
+def test_share_the_club_shows_the_qr_code_and_the_stable_address(browser):
+    page, errors = open_club_page(browser)
+    screen(page).locator("[data-clubs-share]").click()
+    sheet = page.locator("#pageShareDialog")
+    assert sheet.is_visible()
+    assert "Partager le club" in sheet.inner_text() and "AS Biot Volley · Biot" in sheet.inner_text()
+    url = sheet.locator("svg.kit-qr").get_attribute("data-kit-url")
+    assert url.endswith("spectator.html#clubs&c=as-biot-volley")
+    assert sheet.locator("[data-page-share-addr]").inner_text().endswith("spectator.html#clubs&c=as-biot-volley")
+    sheet.locator("[data-page-share-copy]").click()
+    page.wait_for_timeout(100)
+    assert page.evaluate("window.__copied") == [url]
+    assert sheet.locator(".page-share-msg").inner_text() == "Lien copié."
+    sheet.locator("[data-page-share-system]").click()
+    page.wait_for_timeout(100)
+    assert page.evaluate("window.__shared")[0]["url"] == url
+    sheet.locator("[data-page-share-poster]").click()
+    assert page.evaluate("window.__printed") == 1
+    poster = page.locator("#kitPrint").inner_text()
+    assert "AS BIOT VOLLEY" in poster and "Regardez les matchs en direct, sans compte" in poster
+    sheet.locator("[data-page-share-close]").click()
+    assert not sheet.is_visible()
+    assert errors == []
+
+
+def test_share_a_team_gives_the_address_of_the_team(browser):
+    page, errors = open_club_page(browser)
+    assert screen(page).locator("[data-clubs-share-team]").count() == 2
+    screen(page).locator('[data-clubs-share-team="t-sen"]').click()
+    sheet = page.locator("#pageShareDialog")
+    assert "Partager l’équipe" in sheet.inner_text() and "Biot Seniors F · AS Biot Volley" in sheet.inner_text()
+    assert sheet.locator("svg.kit-qr").get_attribute("data-kit-url").endswith(
+        "#clubs&c=as-biot-volley&t=biot-seniors-f")
+    assert errors == []
+
+
+def test_the_share_buttons_and_sheet_fit_an_iphone_13(browser):
+    page, errors = open_club_page(browser)
+    width = page.evaluate("document.documentElement.scrollWidth")
+    assert width <= 390
+    head = screen(page).locator(".clubs-head").bounding_box()
+    assert head["height"] < 90, "the head stays on one line"
+    for box in (screen(page).locator("[data-clubs-share]").bounding_box(),
+                screen(page).locator('[data-clubs-share-team="t-sen"]').bounding_box()):
+        assert box["height"] >= 44 and box["width"] >= 44
+    screen(page).locator("[data-clubs-share]").click()
+    sheet = page.locator("#pageShareDialog").bounding_box()
+    assert sheet["x"] >= 0 and sheet["x"] + sheet["width"] <= 390 and sheet["y"] + sheet["height"] <= 844
+    assert errors == []
