@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-CAPTURE` |
 | Status | Current |
-| Version | 1.19 |
+| Version | 1.20 |
 | Applies to | Volley Horizon v1.29.0+ |
-| Last review | 2026-12-21 |
+| Last review | 2026-12-22 |
 | Source of truth | `runtime-input.js`, `runtime-input.css`, `js/voice-capture.js` (SPEECH), `js/index-capture-tools.js`, `js/index-capture-engine.js`, `index.html` (`#capturePanel`), `css/index-*.css` |
 | Related specs | UI-CAPTURE-VOICE (SPEECH), DOM-MATCH, DOM-ROTATION, DOM-LIBERO, UI-SUBS, UI-SETLINEUP, UI-HUB (entry), SYS-DATA (events), SYS-I18N |
 
@@ -84,7 +84,7 @@ player wheel, a row of three status buttons and the action wheel.
 |---|---|---|
 | `UI-CAPTURE-15` | When a set is won, a box shows « SET N TERMINÉ », the winner and the score, the sets, and « DÉMARRER LE SET N+1 → »; the input is locked (DOM-MATCH-09). The Coach View end-of-set card opens over it at once (UI-COACH-SET-SUMMARY-01). | Product |
 | `UI-CAPTURE-16` | In a COMPLET match, « DÉMARRER LE SET N+1 » opens the set line-up sheet (UI-SETLINEUP); in SCORE and JOUEUR it opens the set start sheet (`-28`); the new set starts only once the line-up is confirmed. | FIVB 7.3.2 |
-| `UI-CAPTURE-17` | When the match is won, the box shows the winner, the sets and the set scores, the button reads « MATCH TERMINÉ » and stays disabled; the match status becomes `completed`. | DOM-MATCH-08 |
+| `UI-CAPTURE-17` | When the match is won, the box shows the winner, the sets and the set scores, the button reads « MATCH TERMINÉ » and stays disabled; the match status becomes `completed`. Below it, « MVP » opens the match MVP dialog (UI-COACH-MVP-03). | DOM-MATCH-08 |
 | `UI-CAPTURE-18` | « ⇄ Remplacement » opens the substitution and libero sheet (UI-SUBS). | Product |
 | `UI-CAPTURE-19` | FLOW1 uses separate blue action (`rgba(13, 54, 93, 0.72)`), violet status (`rgba(155, 114, 243, 0.56)`) and emerald player (`rgba(32, 199, 102, 0.32)`) section backgrounds. Player cards use the shared role palette. SET and DEFENCE are centered together as a pair beneath the action grid. | `docs/img/capture/flow1_portrait_reference.jpg`; `css/index-theme.css`; `runtime-input.css` |
 | `UI-CAPTURE-20` | Retired in 1.12: the BOARD mode (SPEED+ Matrix Full) is removed; SPEECH takes its tab (UI-CAPTURE-VOICE). | Retired |
@@ -189,3 +189,4 @@ Steps are headings; selected buttons have `aria-pressed`; the options and substi
 | 1.17 | 2026-12-19 | Audit: `-02` no longer cites a test removed on 2026-11-28. |
 | 1.18 | 2026-12-19 | `-29` full storage: nothing lost in silence, a point recorded once after a refusal, the capture never blocked (audit lot B-3). |
 | 1.19 | 2026-12-21 | Release 1.0 check: a team point without a player (SCORE « +1 », JOUEUR tile T) is kept by the server as it is, no migration needed; proved by TEST_SYS (`-26`, `-27`). |
+| 1.20 | 2026-12-22 | « MVP » button in the « MATCH TERMINÉ » box (`-17`, UI-COACH-MVP-03). |

@@ -12,6 +12,8 @@
     trendNoiseFloor: 30,
     timelineLength: 12,
     minimumSample: 3,
+    // Match MVP suggestions (docs/specs/UI-COACH-MVP.md): least actions before a player is ranked in a group.
+    mvp: { attacks: 5, defences: 5, setterAttacks: 10 },
     status: {
       difficulty: {
         errorStreak: 3,

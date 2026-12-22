@@ -1,0 +1,353 @@
+/* « MVP du match » dialog (variant A, three columns). Spec: docs/specs/UI-COACH-MVP.md.
+   Theme colours come from css/themes.css (--th-*), so the dialog follows Nuit, Carbone, Clair and high contrast. */
+/* Colours: the theme tokens (css/themes.css, html[data-theme]) or, in the default Nuit theme, the Coach View blues. */
+.mvp-dialog,
+.set-over.match .mvp-open {
+  --mvp-bg: var(--th-bg, #031a33);
+  --mvp-s1: var(--th-surface, #073054);
+  --mvp-s2: var(--th-surface-2, #0a3a63);
+  --mvp-s3: var(--th-surface-3, #0e4774);
+  --mvp-line: var(--th-line, #0d5c88);
+  --mvp-line2: var(--th-line-strong, #0f7fb0);
+  --mvp-text: var(--th-text, #f5f9ff);
+  --mvp-muted: var(--th-muted, #a8c5e5);
+  --mvp-accent: var(--th-accent, #ffc31a);
+  --mvp-ink: var(--th-accent-ink, #031a33);
+}
+.mvp-dialog {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  width: min(1180px, 100vw);
+  max-width: 100vw;
+  height: min(820px, 100dvh);
+  max-height: 100dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--mvp-line2);
+  border-radius: 18px;
+  background: var(--mvp-bg);
+  color: var(--mvp-text);
+  overflow: hidden;
+}
+.mvp-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+.mvp-sheet {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.mvp-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 18px 24px 8px;
+}
+.mvp-head h2 {
+  margin: 0;
+  font-size: 26px;
+}
+.mvp-head p {
+  margin: 4px 0 0;
+  color: var(--mvp-muted);
+  font-size: 15px;
+}
+.mvp-ctx {
+  text-align: right;
+}
+.mvp-ctx b {
+  display: block;
+  font-size: 19px;
+}
+.mvp-ctx small {
+  color: var(--mvp-muted);
+  font-size: 13px;
+}
+.mvp-body {
+  flex: 1;
+  overflow: auto;
+  padding: 4px 24px 14px;
+}
+.mvp-group {
+  margin: 10px 0 8px;
+  font-size: 13px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mvp-muted);
+}
+.mvp-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.mvp-col > .mvp-card + .mvp-card {
+  margin-top: 10px;
+}
+.mvp-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 2px solid var(--mvp-line);
+  border-radius: 14px;
+  background: var(--mvp-s1);
+  color: var(--mvp-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mvp-card:focus-visible,
+.mvp-btn:focus-visible,
+.mvp-pick-list button:focus-visible {
+  outline: 3px solid var(--mvp-accent);
+  outline-offset: 2px;
+}
+.mvp-card[aria-checked='true'] {
+  border-color: var(--mvp-accent);
+  background: var(--mvp-s2);
+  box-shadow: inset 0 0 0 1px var(--mvp-accent);
+}
+.mvp-check {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--mvp-line2);
+  border-radius: 50%;
+  color: transparent;
+  font-weight: 800;
+}
+.mvp-card[aria-checked='true'] .mvp-check {
+  border-color: var(--mvp-accent);
+  background: var(--mvp-accent);
+  color: var(--mvp-ink);
+}
+.mvp-who {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding-right: 34px;
+}
+.mvp-num {
+  flex: none;
+  min-width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--mvp-s3);
+  font-weight: 800;
+  font-size: 18px;
+}
+.mvp-icon {
+  font-size: 20px;
+}
+.mvp-id {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mvp-name {
+  font-weight: 700;
+  font-size: 17px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mvp-pos,
+.mvp-why,
+.mvp-rule {
+  color: var(--mvp-muted);
+  font-size: 14px;
+}
+.mvp-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 10px 0 6px;
+}
+.mvp-metric b {
+  display: block;
+  font-size: 20px;
+}
+.mvp-metric small {
+  color: var(--mvp-muted);
+  font-size: 13px;
+}
+.mvp-why {
+  display: block;
+}
+.mvp-also {
+  display: inline-block;
+  margin-top: 6px;
+  color: var(--mvp-accent);
+  font-size: 13px;
+}
+.mvp-rule {
+  margin: 8px 2px 0;
+  font-size: 13px;
+}
+.mvp-empty {
+  margin: 0;
+  padding: 14px;
+  border: 2px dashed var(--mvp-line);
+  border-radius: 14px;
+  color: var(--mvp-muted);
+  font-size: 14px;
+  list-style: none;
+}
+.mvp-context {
+  margin: 4px 0 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--mvp-line);
+  border-radius: 14px;
+  background: var(--mvp-s1);
+  color: var(--mvp-muted);
+  font-size: 15px;
+}
+.mvp-alts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.mvp-error {
+  margin: 12px 0 0;
+  padding-left: 10px;
+  border-left: 4px solid #e0606a;
+  color: var(--mvp-text);
+  font-weight: 700;
+}
+.mvp-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 24px 16px;
+  border-top: 1px solid var(--mvp-line);
+}
+.mvp-sel {
+  flex: 1;
+  min-width: 0;
+  color: var(--mvp-muted);
+  font-size: 14px;
+}
+.mvp-btn {
+  min-height: 48px;
+  padding: 0 20px;
+  border: 1px solid var(--mvp-line2);
+  border-radius: 12px;
+  background: var(--mvp-s2);
+  color: var(--mvp-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mvp-primary {
+  border-color: var(--mvp-accent);
+  background: var(--mvp-accent);
+  color: var(--mvp-ink);
+}
+.mvp-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.mvp-picker {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+.mvp-picker-box {
+  width: min(520px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--mvp-line2);
+  border-radius: 16px;
+  background: var(--mvp-s2);
+}
+.mvp-picker-box h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.mvp-picker-box input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--mvp-line2);
+  border-radius: 10px;
+  background: var(--mvp-s1);
+  color: var(--mvp-text);
+  font: inherit;
+  font-size: 16px;
+}
+.mvp-pick-list {
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.mvp-pick-list button {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 0 6px;
+  border: 0;
+  border-bottom: 1px solid var(--mvp-line);
+  background: none;
+  color: var(--mvp-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* Phone (SCORE and JOUEUR matches are captured on a phone too): one column, the footer on two lines. */
+@media (max-width: 700px) {
+  .mvp-dialog {
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .mvp-head {
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px 6px;
+  }
+  .mvp-head h2 {
+    font-size: 22px;
+  }
+  .mvp-ctx {
+    text-align: left;
+  }
+  .mvp-body {
+    padding: 4px 16px 12px;
+  }
+  .mvp-cols,
+  .mvp-alts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mvp-foot {
+    flex-wrap: wrap;
+    padding: 10px 16px 14px;
+  }
+  .mvp-sel {
+    flex-basis: 100%;
+    order: -1;
+  }
+  .mvp-foot .mvp-primary {
+    flex: 1;
+  }
+}
+/* « MVP » button in the « MATCH TERMINÉ » box of the capture (opens the dialog again, shows the decision). */
+.set-over.match .mvp-open {
+  margin-top: 10px;
+  background: var(--mvp-accent);
+  color: var(--mvp-ink);
+}
