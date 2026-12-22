@@ -18,7 +18,7 @@ built and records the product owner's decisions.
 
 | # | Decision |
 |---|---|
-| D1 | Built **now**, in slices: M1 coach screen and storage, M2 match report and MVP history, M3 MVP announcement in the Spectator View. **M1 and M2 are built** (`docs/specs/UI-COACH-MVP.md` 1.1); M3 and M4 stay here. |
+| D1 | Built **now**, in slices: M1 coach screen and storage, M2 match report and MVP history, M3 MVP announcement in the Spectator View. **M1, M2 and M3 are built** (`docs/specs/UI-COACH-MVP.md` 1.2); M4 stays here. |
 | D2 | The decision is stored **in the match** (`match.mvp`), not in a separate server table: it works offline, syncs with the match and reaches the spectators through the shared match. No migration. Who may change it = who may change the match (its owner; club roles are slice B, after 1.0). |
 | D3 | « Meilleur passeur » is ranked by **attack on his sets** (DOM-STATS-10, `attackOnSets`): the capture does not grade the pass (DOM-STATS-09), so there are no « assists ». |
 | D5 | Screen layout: variant **A** (three columns: attackers, defenders, setter; the three other choices below), with the ranking defaults P3 and P4 (2026-12-22). |

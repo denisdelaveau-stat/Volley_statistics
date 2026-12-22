@@ -265,3 +265,48 @@ html[data-theme] .hdr-check {
 html[data-theme] .hdr-check input {
   accent-color: var(--th-accent);
 }
+
+/* The MVP of the match (UI-COACH-MVP M3, variant C of 2026-12-22): a gold strip under the tabs, on every tab. */
+.spectator-mvp {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 16px 0;
+  padding: 7px 12px;
+  border: 1.5px solid #ffc31a;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #3a2a00, #0b2741 60%);
+  color: #fff;
+}
+.spectator-mvp[hidden] {
+  display: none;
+}
+.spectator-mvp-medal {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #ffc31a;
+  color: #1a1300;
+  font-size: 11px;
+  font-weight: 900;
+}
+.spectator-mvp-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.spectator-mvp-text small {
+  color: #ffd970;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.spectator-mvp-text b {
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

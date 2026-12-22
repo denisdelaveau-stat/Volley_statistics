@@ -35,6 +35,8 @@
       v = visibleRows();
     renderScoreboard(st.model);
     renderMomentum(st.model);
+    // The MVP of the match: strip under the tabs, overlay once (UI-COACH-MVP M3).
+    if (window.VolleySpectatorMvp) window.VolleySpectatorMvp.update(st.raw);
     renderRanking();
     if (P.renderFollow) P.renderFollow();
     if (P.renderWmn) P.renderWmn();

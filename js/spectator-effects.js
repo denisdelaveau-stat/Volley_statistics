@@ -32,6 +32,7 @@
     SETLOST: 'sounds/setlost.wav',
     MATCHWON: 'sounds/matchwon.wav',
     MATCHLOST: 'sounds/matchlost.wav',
+    MVP: 'sounds/matchwon.wav', // the MVP announcement (UI-COACH-MVP M3) cheers like a victory
   };
   var processed = {};
   // Rallies of the live set already known: a team-only point (no recorded event) is new when this count grows.
@@ -332,6 +333,7 @@
     markHistory: markHistory,
     handleUpdate: handleUpdate,
     playEffect: playEffect,
+    playSound: playSound,
     soundEnabled: soundEnabled,
     setSoundEnabled: setSoundEnabled,
   };
