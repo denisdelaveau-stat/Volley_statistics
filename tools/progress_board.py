@@ -56,6 +56,8 @@ SAMPLES = 10
 # Re-estimation (SYS-FACTORY-47): a running task past its corrected estimate is given a quarter of its elapsed time more
 # (at least 2 min), and a running task without news for this long is flagged « à vérifier ».
 STALE_MIN = 20
+# Under this many minutes worked, the pace is not measured yet: the time left is the share of the estimate still to do.
+PACE_MIN = 10
 BOARD = ROOT / "AVANCEMENT.md"
 IDLE_STOP_HOURS = 6  # the detached watcher stops after this long without a running task
 
@@ -175,7 +177,10 @@ def measure(t, at, k=1.0):
     stale = (at - updated).total_seconds() / 60 > STALE_MIN
     said = t.get("pct")
     if said and 0 < said < 100 and (elapsed >= 1 or not est):  # the progress Claude declared at a step: the rest at the pace measured so far
-        return said, elapsed, elapsed * (100 - said) / said, "à vérifier" if stale else "réestimé"
+        left = elapsed * (100 - said) / said
+        if est and elapsed < PACE_MIN:  # too few minutes to know the pace: the share of the estimate still to do
+            left = est * (100 - said) / 100
+        return said, elapsed, left, "à vérifier" if stale else "réestimé"
     if est:
         left = est - elapsed
         note = "à vérifier" if stale else ""

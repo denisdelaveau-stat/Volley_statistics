@@ -183,6 +183,13 @@ def test_a_block_keeps_the_time_already_worked(tmp_path, monkeypatch):
     pb.save(tasks)
     pb.main(["done", "p3"])
     assert 49.5 <= pb.load_history()[-1]["actual"] <= 51
+    # Under 10 min worked the pace is unknown: the share of the estimate still to do (not « 0 min »).
+    pb.main(["start", "p4", "P4", "--estimate", "40"])
+    tasks = pb.load()
+    pb.find(tasks, "p4")["started"] = (pb.now() - datetime.timedelta(minutes=2)).isoformat()
+    pb.save(tasks)
+    pb.main(["progress", "p4", "70"])
+    assert "~12 min" in pb.render() or "~11 min" in pb.render()
 
 
 def test_the_time_left_is_estimated_again_as_the_work_goes(tmp_path, monkeypatch):
