@@ -1686,15 +1686,9 @@ a.home-zone-clubs {
   gap: 4px 18px;
   margin-top: 4px;
 }
-.su-link {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: none;
+.su-planned-links .su-link {
+  margin-top: 0;
   color: inherit;
-  font: inherit;
   font-size: 15px;
-  font-weight: 700;
-  text-decoration: underline;
   touch-action: manipulation;
 }
