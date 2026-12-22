@@ -1,9 +1,10 @@
-/* VolleyLive Spectator timeline effects: KILL, ACE, BLOCK and FAULT cues (sound + card animation) for live points of
-   Activity Focus players. Spec: docs/specs/UI-SPECTATOR-TIMELINE.md (effects).
+/* VolleyLive Spectator timeline effects: KILL, ACE, BLOCK and FAULT cues for live events of our team.
+   Spec: docs/specs/UI-SPECTATOR-TIMELINE.md (effects) and docs/specs/UI-SPECTATOR-CELEBRATIONS.md (overlays).
    - Eligible: a live event first seen on a timeline update (never one present when the view loads or when an archive
-     is opened), by our team (HOME), with a known player whose Activity Focus is on, and a point (ATTACK -> KILL,
-     SERVE -> ACE, BLOCK -> BLOCK) or a fault (any action -> FAULT). Continue, opponent and team-only events stay
-     silent and static.
+     is opened), by our team (HOME), with a known player: a point of any player (ATTACK -> KILL, SERVE -> ACE,
+     BLOCK -> BLOCK) shows the large overlay (js/spectator-celebrations.js); a fault (any action -> FAULT) of an
+     Activity Focus player keeps its card animation. Continue, opponent and team-only events stay silent and static.
+   - One overlay per update: when one read brings several actions, only the last one is shown (never stacked).
    - Deduplication by event id: every id of the archive is marked processed before the next update is compared.
    - Sound: one WAV per action (sounds/), master switch SOUND ON/OFF stored on the device (default ON); a refused
      playback never blocks the visual cue. Reduced motion keeps a short colour/status indication without movement. */
@@ -40,9 +41,8 @@
 
   // The effect of one timeline event (js/spectator-core.js rally.event), or null.
   function qualify(event) {
-    if (!event || event.side !== 'HOME') return null;
-    if (!event.player || event.player.focus !== true) return null;
-    if (event.outcome === 'error') return 'FAULT';
+    if (!event || event.side !== 'HOME' || !event.player) return null;
+    if (event.outcome === 'error') return event.player.focus === true ? 'FAULT' : null;
     if (event.outcome !== 'point') return null;
     var skill = upper(event.skill);
     if (skill === 'ATTACK') return 'KILL';
@@ -140,14 +140,20 @@
     }, EFFECT_MS);
     return true;
   }
-  function playEffect(eventId, action) {
-    animateCard(eventId, action);
+  // FAULT animates its card; KILL, ACE and BLOCK show the overlay instead (when « Animations » is on).
+  function playEffect(eventId, action, player) {
+    if (action === 'FAULT') animateCard(eventId, action);
+    else if (celebrations()) celebrations().show(action, player);
     playSound(action);
+  }
+  function celebrations() {
+    return window.VolleySpectatorCelebrations || null;
   }
 
   // ---------------------------------------------------------------- timeline hooks (spectator.js)
   // Everything already in the archive is history: no effect, now or later.
   function markHistory(raw) {
+    if (celebrations()) celebrations().cancel(); // another match or a reload: no overlay carries over
     eventIds(raw).forEach(function (id) {
       processed[id] = true;
     });
@@ -164,16 +170,23 @@
         return r.event && r.event.eventId != null && fresh[String(r.event.eventId)];
       })
       .map(function (r) {
-        return { id: r.event.eventId, action: qualify(r.event) };
+        return { id: r.event.eventId, action: qualify(r.event), player: r.event.player };
       })
       .filter(function (item) {
         return item.action;
       });
+    var lastOverlay = -1;
     queue.forEach(function (item, index) {
-      if (index === 0) playEffect(item.id, item.action);
+      if (item.action !== 'FAULT') lastOverlay = index;
+    });
+    queue = queue.filter(function (item, index) {
+      return item.action === 'FAULT' || index === lastOverlay;
+    });
+    queue.forEach(function (item, index) {
+      if (index === 0) playEffect(item.id, item.action, item.player);
       else
         setTimeout(function () {
-          playEffect(item.id, item.action);
+          playEffect(item.id, item.action, item.player);
         }, index * STAGGER_MS);
     });
     return queue.map(function (item) {
@@ -181,12 +194,12 @@
     });
   }
 
-  // ---------------------------------------------------------------- SOUND ON/OFF control
+  // ---------------------------------------------------------------- « Son » icon switch
   function renderToggle() {
     var button = document.getElementById('soundToggle');
     if (!button) return;
     var on = soundEnabled();
-    button.textContent = t(on ? 'spectator.soundOn' : 'spectator.soundOff');
+    button.title = t(on ? 'spectator.soundOn' : 'spectator.soundOff');
     button.setAttribute('aria-pressed', on ? 'true' : 'false');
     button.classList.toggle('off', !on);
   }

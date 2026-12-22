@@ -1,0 +1,263 @@
+/* Volley Horizon Spectator View: action overlays (js/spectator-celebrations.js).
+   Spec: docs/specs/UI-SPECTATOR-CELEBRATIONS.md.
+   The layer is fixed under the score header, never takes a click and clips its own effects; only transform, opacity
+   and background position move, so nothing under it is laid out again. Durations scale every keyframe. */
+
+.vl-cel-layer {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+.vl-cel-layer[hidden] {
+  display: none;
+}
+.vl-cel {
+  --vl-cel-color: #ff542d;
+  --vl-cel-ms: 1500ms;
+  --vl-cel-band: min(46%, 360px);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.vl-cel > * {
+  position: absolute;
+  animation-duration: var(--vl-cel-ms);
+  animation-fill-mode: both;
+}
+
+/* Variant B « case de manga » (2026-12-21): a screen-toned band of the action colour crosses the view diagonally like
+   a manga panel, speed streaks run along it, the title slides across, the player sits in a caption box. No onomatopoeia.
+   The band gives one short jolt from 16 % of the duration. */
+.vl-cel-layer > .vl-cel {
+  animation: vl-cel-shake 260ms steps(2) calc(var(--vl-cel-ms) * 0.16) 1;
+}
+.vl-cel-band,
+.vl-cel-speed {
+  top: calc(50% - var(--vl-cel-band) / 2);
+  left: -10%;
+  right: -10%;
+  height: var(--vl-cel-band);
+}
+.vl-cel-band {
+  border-top: 6px solid #000;
+  border-bottom: 6px solid #000;
+  background:
+    radial-gradient(circle, rgba(0, 0, 0, 0.35) 1.6px, transparent 2px) 0 0 / 9px 9px,
+    var(--vl-cel-color);
+  box-shadow: 0 0 0 4px #fff;
+  transform: rotate(-9deg) scaleX(0);
+  animation-name: vl-cel-band;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+.vl-cel-speed {
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 34px,
+    rgba(255, 255, 255, 0.75) 34px 36px,
+    transparent 36px 70px
+  );
+  opacity: 0;
+  transform: rotate(-9deg);
+  animation-name: vl-cel-speed;
+  animation-timing-function: linear;
+}
+.vl-cel-title {
+  color: #fff;
+  font-family: Impact, 'Arial Black', 'Haettenschweiler', sans-serif;
+  font-size: clamp(64px, 22vw, 150px);
+  font-weight: 900;
+  line-height: 0.9;
+  white-space: nowrap;
+  text-shadow: 7px 7px 0 #000;
+  -webkit-text-stroke: 4px #000;
+  paint-order: stroke fill;
+  opacity: 0;
+  transform: rotate(-9deg) skewX(-14deg);
+  animation-name: vl-cel-title;
+}
+.vl-cel-badge {
+  /* Under the title, near the centre: the band edge rises to the right (-9°), so the caption stays on it. */
+  top: calc(50% + var(--vl-cel-band) / 2 - 34px);
+  left: calc(50% + 10px);
+  padding: 5px 14px;
+  border: 3px solid #000;
+  background: #fff;
+  box-shadow: 4px 4px 0 #000;
+  color: #000;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: rotate(-9deg);
+  animation-name: vl-cel-badge;
+  animation-timing-function: ease-out;
+}
+
+@keyframes vl-cel-shake {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-5px, 3px);
+  }
+  50% {
+    transform: translate(4px, -3px);
+  }
+  75% {
+    transform: translate(-3px, -2px);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes vl-cel-band {
+  0%,
+  6% {
+    transform: rotate(-9deg) scaleX(0);
+  }
+  18% {
+    transform: rotate(-9deg) scaleX(1);
+  }
+  76% {
+    opacity: 1;
+    transform: rotate(-9deg) scaleX(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-9deg) scaleX(1) translateX(30%);
+  }
+}
+@keyframes vl-cel-speed {
+  0%,
+  14% {
+    opacity: 0;
+    background-position: 0 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  76% {
+    opacity: 1;
+    background-position: -420px 0;
+  }
+  100% {
+    opacity: 0;
+    background-position: -560px 0;
+  }
+}
+@keyframes vl-cel-title {
+  0%,
+  14% {
+    opacity: 0;
+    transform: rotate(-9deg) skewX(-14deg) translateX(-120%);
+  }
+  24% {
+    opacity: 1;
+    transform: rotate(-9deg) skewX(-14deg) translateX(4%);
+  }
+  30% {
+    transform: rotate(-9deg) skewX(-14deg);
+  }
+  76% {
+    opacity: 1;
+    transform: rotate(-9deg) skewX(-14deg) translateX(3%);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-9deg) skewX(-14deg) translateX(120%);
+  }
+}
+@keyframes vl-cel-badge {
+  0%,
+  32% {
+    opacity: 0;
+    transform: rotate(-9deg) translateY(16px);
+  }
+  42%,
+  78% {
+    opacity: 1;
+    transform: rotate(-9deg);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: the band, the title and the badge shown still (no slide, streaks or shake). */
+.vl-cel-still,
+.vl-cel-still > * {
+  animation: none;
+}
+.vl-cel-still > * {
+  opacity: 1;
+}
+.vl-cel-still .vl-cel-band {
+  transform: rotate(-9deg);
+}
+
+/* « Son » icon switch (variant C): a 44 px round button beside « REPÈRES ON ». */
+.sound-toggle.icon-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+}
+.icon-toggle svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon-toggle .ico-off,
+.icon-toggle.off .ico-on {
+  display: none;
+}
+.icon-toggle.off .ico-off {
+  display: inline;
+}
+
+/* « Animations » check box, checked by default: the box over the word « Anim. », 44 × 36 px touch target. */
+.anim-check {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 44px;
+  min-height: 36px;
+  color: #dff5ff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+.anim-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #22d3ee;
+  cursor: pointer;
+}
+.anim-check input:focus-visible {
+  outline: 3px solid #5fd8f5;
+  outline-offset: 2px;
+}
+html[data-theme] .anim-check {
+  color: var(--th-text);
+}
+html[data-theme] .anim-check input {
+  accent-color: var(--th-accent);
+}

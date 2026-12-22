@@ -26,6 +26,8 @@
     spectatorTimelineOrder: 'volleySpectator.timeline.order',
     spectatorTimelineWindow: 'volleySpectator.timeline.window',
     spectatorSound: 'volleylive.spectator.soundEnabled',
+    // « Animations » icon switch of the action overlays (UI-SPECTATOR-CELEBRATIONS-40): 'true' / 'false', default on.
+    spectatorAnimations: 'volleySpectator.animations.enabled',
     // What Matters Now switch « REPÈRES ON / OFF » (UI-SPECTATOR-16): 'true' / 'false', default on.
     spectatorInsightsEnabled: 'volleySpectator.insights.enabled',
     language: 'volleyLive.language.v1',

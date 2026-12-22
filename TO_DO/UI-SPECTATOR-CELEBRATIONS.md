@@ -3,11 +3,11 @@
 | Field | Value |
 |---|---|
 | Spec ID | `UI-SPECTATOR-CELEBRATIONS` |
-| Status | Draft (after release 1.0) |
-| Version | 1.0 |
-| Applies to | Target, after Volley Horizon 1.0 |
+| Status | Draft (slice C2 to build; slice C1 built) |
+| Version | 1.1 |
+| Applies to | Slice C2 (result overlays); C1 is specified in `docs/specs/UI-SPECTATOR-CELEBRATIONS.md` |
 | Last review | 2026-12-21 |
-| Source of truth | None yet. Built today: the card cues of UI-SPECTATOR-TIMELINE-17 to -22 (`js/spectator-effects.js`, `css/spectator-effects.css`). |
+| Source of truth | C1 built: `docs/specs/UI-SPECTATOR-CELEBRATIONS.md` (`js/spectator-celebrations.js`, `css/spectator-celebrations.css`). C2: none yet. |
 | Related specs | UI-SPECTATOR (shell), UI-SPECTATOR-TIMELINE (card cues, sound, deduplication), UI-SPECTATOR-SCORE, UI-SPECTATOR-VIDEO (layout E), SYS-SHARE-26 (first name and number only in public views), SYS-I18N, SYS-DESIGN |
 
 Aligned on 2026-12-21 from the external document « Volley Horizon — Spectator Action Animations, functional & technical
@@ -19,7 +19,10 @@ application as built and records the product owner's decisions.
 
 | # | Decision |
 |---|---|
-| D1 | Built **after release 1.0**: listed in `docs/BACKLOG.md` §3; moved back to `TO_DO/` with its mock-ups before it is built. |
+| D1 | Changed on 2026-12-21: built **now**. Slice C1 (KILL, BLOCK, ACE) is built and specified in `docs/specs/UI-SPECTATOR-CELEBRATIONS.md`; this draft keeps slice C2. |
+| D5 | Titles T3: the actions stay in English (« KILL! », « BLOCK! », « ACE! », « SET POINT »), the results in French (« SET GAGNÉ ! », « SET PERDU », « VICTOIRE ! »; English « SET WON! », « SET LOST », « MATCH WON! »). |
+| D6 | Look variant B « case de manga » (diagonal screen-toned band, speed streaks, caption box), no onomatopoeia: C2 uses the same look in its own colours (symbols 🏆, ◈, 👑 to be reviewed on mock-ups). |
+| D7 | « Anim. » check box in the header, checked by default, after the « Son » speaker icon; it also governs C2. |
 | D2 | The overlay **replaces** the card animation for KILL, BLOCK and ACE; FAULT keeps its card cue (UI-SPECTATOR-TIMELINE-18). The existing sounds stay, under the « SON ON / OFF » switch (the external « no sound » is not taken). |
 | D3 | KILL, BLOCK and ACE for **every player of our team (HOME)** with a recorded winning action, no longer only the Activity Focus players; never for the opponent. |
 | D4 | The **followed team is HOME** for every viewer (match link, club link, supporter): HOME loses a set → SET LOST; otherwise SET WON with the winner. MATCH WON always names the winner. |
@@ -100,10 +103,10 @@ frame.
 
 ## 6. Delivery slices (when it is taken up)
 
-1. C1: overlay layer and KILL / BLOCK / ACE (`-01` to `-13`, `-30` to `-33` for actions, `-40` to `-43`), replacing the
-   card cues; mock-ups first (French titles, place of the « Animations » switch).
-2. C2: SET POINT, SET WON, SET LOST, MATCH WON (`-20` to `-23`, arbitration), with the set rules moved to a shared
-   module.
+1. C1: **built 2026-12-21** (`docs/specs/UI-SPECTATOR-CELEBRATIONS.md`): overlay layer and KILL / BLOCK / ACE, look B,
+   « Anim. » check box. Requirements `-01` to `-13`, `-30` to `-33` and `-40` to `-43` of this draft are replaced there.
+2. C2 (next): SET POINT, SET WON, SET LOST, MATCH WON (`-20` to `-23`, arbitration with the actions), with the set rules
+   moved to a shared module; mock-ups in look B first.
 
 ## 7. Acceptance (to become tests)
 
@@ -118,3 +121,4 @@ motion and « Animations OFF » respected; screen reader message once.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-21 | Aligned from the external v1.1 document; decisions D1 to D4 of the product owner. |
+| 1.1 | 2026-12-21 | Back in `TO_DO/` (D1 changed); C1 built (D5 titles T3, D6 manga look B, D7 « Anim. » check box); this draft keeps C2. |

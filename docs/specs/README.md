@@ -84,6 +84,7 @@ Requirements not implemented yet are in `TO_DO/` (release 1.0) or `docs/BACKLOG.
 | [UI-SPECTATOR](UI-SPECTATOR.md) | Spectator View: shell, navigation and set selection | Current |
 | [UI-SPECTATOR-SCORE](UI-SPECTATOR-SCORE.md) | Spectator View: live score and momentum | Current |
 | [UI-SPECTATOR-TIMELINE](UI-SPECTATOR-TIMELINE.md) | Spectator View: timeline | Current |
+| [UI-SPECTATOR-CELEBRATIONS](UI-SPECTATOR-CELEBRATIONS.md) | Spectator View: action overlays | Current |
 | [UI-SPECTATOR-GRAPH](UI-SPECTATOR-GRAPH.md) | Spectator View: score and fault evolution | Current |
 | [UI-SPECTATOR-RANKING](UI-SPECTATOR-RANKING.md) | Spectator View: ranking | Current |
 | [UI-SPECTATOR-FOLLOW](UI-SPECTATOR-FOLLOW.md) | Spectator View: follow a player, player detail, highlights and alerts | Current |
