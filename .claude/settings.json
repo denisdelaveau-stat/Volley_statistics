@@ -34,5 +34,30 @@
       "Bash(git push --no-verify:*)",
       "Bash(git push -u origin main:*)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/tools/quick_check.py\"",
+            "timeout": 90
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"$CLAUDE_PROJECT_DIR/tools/progress_board.py\" daemon",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
   }
 }

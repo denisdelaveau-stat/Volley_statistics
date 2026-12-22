@@ -28,5 +28,8 @@ def open_runtime(browser, mode="FOCUS", viewport=None):
         {"match": match, "mode": mode},
     )
     page.reload()
+    # Every script loaded (the CI is slower): a gamepad connected before js/gamepad-input.js listens would be missed.
+    page.wait_for_load_state("load")
+    page.wait_for_function("() => !!window.VolleyGamepad && !!window.VolleyCapture")
     page.wait_for_timeout(160)
     return page, errors

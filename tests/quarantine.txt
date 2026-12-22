@@ -1,0 +1,4 @@
+# Flaky browser tests in quarantine (SYS-FACTORY-41, read by tools/targeted_tests.py).
+# One test per line: node id, date it entered (YYYY-MM-DD), reason. A quarantined test that fails with the others but
+# passes alone does not stop the push; after 7 days it blocks again: fix it, then remove its line.
+# Example: tests/library/test_supporter.py::test_the_library_lists_the_live_matches_of_the_ticked_teams  2026-12-22  page read before load

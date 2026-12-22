@@ -6,7 +6,7 @@ argument-hint: "[short subject of the commit]"
 
 # GO BUILD (SYS-FACTORY-11)
 
-Report in French, one short line each minute while the push runs.
+Report in French: one short line per progress notification while the push runs (section 3).
 
 ## 0. When (automatic chain, SYS-FACTORY-18)
 Run it on your own once a change the user asked for is finished, in this order: targeted tests
@@ -32,13 +32,24 @@ exploration or a set of lettered proposals waiting for a choice. After the push 
 
 ## 3. Push
 - `git push -u origin <branch>` in the background, output to a log in the scratchpad; the pre-push hook
-  (`.githooks/pre-push`) runs `tools/targeted_tests.py`: several minutes when a shared file changed.
+  (`.githooks/pre-push`) runs `tools/targeted_tests.py --quick` (SYS-FACTORY-42): the unit tests and the browser
+  tests named after the changed files, 1 to 2 minutes; the CI runs the whole suite after the push.
+- Board (SYS-FACTORY-45): `python tools/progress_board.py start push_<build> "Push <branch> (build <n>)" --log <log>`;
+  the board closes the row at the end of the log. Same for the CI watcher (`start ci_<build> ... --estimate 12`,
+  then `done` or `block` when it ends).
+- Progress (SYS-FACTORY-43): start the Monitor tool at once on
+  `python .claude/skills/go-build/progress.py <log>`; each line it prints is one notification (palier at 25 %, each
+  failed test by name, each verdict of a rerun alone, the result). Relay them in one short French line; no other
+  polling of the log.
+- Meanwhile (SYS-FACTORY-44): go on with work that does not touch the working tree (next spec draft, mock-ups, a
+  `reviewer` subagent on the diff), or hand a long run to the `test-runner` subagent.
 - Do not edit files of the working tree while it runs (the hook tests the working tree).
 - In a separate worktree, first link `node_modules` from the main checkout
   (`New-Item -ItemType Junction -Path <worktree>\node_modules -Target D:\Git\Volley_statistics\node_modules`),
   otherwise the CSS guard and ESLint fail.
-- Hook failure: read the failures. Timeouts of `page.goto` under load: rerun the failed tests alone; if they pass,
-  push again and say so. A real failure: stop and report; never `--no-verify`.
+- Hook failure: the hook already reruns each failed test alone (SYS-FACTORY-41). « Échec réel »: fix it. « Instable
+  probable »: fix the test (wait for the page, the state it reads), or, when the fix is not in this change, add it to
+  `tests/quarantine.txt` (node id, date, reason; 7 days at most) in the commit and say so. Never `--no-verify`.
 
 ## 4. Report
 Branch, commit, build number, the result of the hook (passed / skipped), and « tu peux ouvrir la PR » when the branch

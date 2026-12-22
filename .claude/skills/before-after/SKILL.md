@@ -19,7 +19,8 @@ Choose `--only` from the screens the change touches (all four when a shared styl
 python .claude/skills/before-after/shots.py <scratchpad>/wt_before <scratchpad>/ba/before --only <areas>
 python .claude/skills/before-after/shots.py .                      <scratchpad>/ba/after  --only <areas>
 ```
-Each side uses its own `tests/support` helpers, so the fixtures are the same. Devices: iPhone 13 (390 × 844),
+Run the two sides at the same time (two background shells, SYS-FACTORY-44) and, while they run, the targeted tests of
+the change. Each side uses its own `tests/support` helpers, so the fixtures are the same. Devices: iPhone 13 (390 × 844),
 iPad landscape and portrait, computer; Coach View on iPad only. Theme Nuit by default (`--theme`).
 Two runs of the same code give identical pixels: any difference is a real change.
 
