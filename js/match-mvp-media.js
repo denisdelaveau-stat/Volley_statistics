@@ -11,21 +11,22 @@
   var BUCKET = 'club-media';
   var DB = 'volleyMvpMedia';
   var STORE = 'files';
-  var PATHS_KEY = 'volleyLive.mvpMediaPaths.v1'; // last team_media answer per club and team, for offline use
   var TIMEOUT = 6000;
 
+  // The last team_media answer per club and team, for offline use (SYS-DATA `mvpMediaPaths`).
   function storageKey() {
     var S = window.VolleyDomain && window.VolleyDomain.STORAGE;
-    return (S && S.mvpMediaPaths) || PATHS_KEY;
+    return S && S.mvpMediaPaths;
   }
   function readPaths() {
     try {
-      return JSON.parse(localStorage.getItem(storageKey()) || '{}') || {};
+      return (storageKey() && JSON.parse(localStorage.getItem(storageKey()) || '{}')) || {};
     } catch (error) {
       return {};
     }
   }
   function writePaths(key, paths) {
+    if (!storageKey()) return;
     try {
       var all = readPaths();
       all[key] = paths;
