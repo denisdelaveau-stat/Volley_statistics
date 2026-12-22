@@ -65,6 +65,10 @@ def test_full_match_last_set_summary_leads_to_the_mvp_then_the_report(browser):
     assert page.locator('[data-mvp-player="9"]').first.get_attribute("aria-checked") == "true"
     assert "n° 9" in page.locator(".mvp-sel").inner_text()
     confirm.click()
+    # M4a: « MVP enregistré », the MVP card offered, « Continuer » goes on to the report.
+    assert dialog_open(page)
+    assert page.locator(".mvp-saved").inner_text().startswith("✓ MVP enregistré : #9 ")
+    page.locator("[data-mvp-continue]").click()
     assert not dialog_open(page)
     mvp = saved(page)
     assert mvp["type"] == "PLAYER" and mvp["number"] == 9 and mvp["source"] == "RECOMMENDED"
@@ -202,3 +206,42 @@ def test_m2_report_cover_match_details_palmares_and_player_sheet(browser):
     assert copy and copy["number"] == 9
     assert errors == []
     page.close()
+
+
+def test_m4a_the_mvp_card_image_in_both_formats_and_its_download(browser):
+    page, errors = open_finished(browser)
+    page.evaluate("VolleyCoach.openSetSummary(3, 'capture')")
+    page.locator("[data-summary-mvp]").click()
+    page.locator('[data-mvp-player="9"]').first.click()
+    page.locator("[data-mvp-confirm]").click()
+    page.locator("[data-mvp-card]").click()
+    img = page.locator("#mvpCardImg")
+    size = lambda: img.evaluate("i => i.decode().then(() => [i.naturalWidth, i.naturalHeight, i.dataset.format])")  # noqa: E731
+    assert size() == [1080, 1350, "feed"]
+    assert page.locator('[data-mvp-format="feed"]').get_attribute("aria-pressed") == "true"
+    # The card: gold band across the middle, club blue at the top left, dark foot band.
+    pixels = page.evaluate(
+        """() => new Promise(res => { const i = document.getElementById('mvpCardImg'), c = document.createElement('canvas');
+          c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0);
+          const at = (px, py) => Array.from(x.getImageData(px, py, 1, 1).data.slice(0, 3));
+          res({ band: at(1000, 640), top: at(10, 10), foot: at(540, 1340) }); })"""
+    )
+    r, g, b = pixels["band"]
+    assert r > 180 and g > 150 and b < 140, pixels  # gold
+    assert pixels["top"][2] > pixels["top"][0] + 60, pixels  # blue
+    assert max(pixels["foot"]) < 60, pixels  # dark foot
+    model = page.evaluate("() => VolleyMvpCard.model(VolleyStatsAdapter.fromLocalStorage(localStorage))")
+    assert model["name"].startswith("#9 ") and model["score"] == "3 – 0" and len(model["stats"]) == 3
+    assert [s[1] for s in model["stats"]] == ["efficacité", "points", "attaques"]
+    page.locator('[data-mvp-format="story"]').click()
+    assert size() == [1080, 1920, "story"]
+    with page.expect_download() as info:
+        page.locator("[data-mvp-download]").click()
+    name = info.value.suggested_filename
+    assert name.startswith("MVP_") and name.endswith("_story.png")
+    page.locator("[data-mvp-card-back]").click()
+    assert page.locator("[data-mvp-card]").is_visible()
+    page.keyboard.press("Escape")  # saved: Escape goes on like « Continuer »
+    assert not dialog_open(page)
+    assert page.evaluate("document.getElementById('matchReportDialog').open")
+    assert errors == []

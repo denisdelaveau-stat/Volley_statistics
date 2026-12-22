@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-MVP` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.3 |
 | Applies to | Volley Horizon v1.28.0, slices M1 to M3 (M4 in `TO_DO/UI-COACH-MVP.md`) |
 | Last review | 2026-12-22 |
 | Source of truth | `js/match-mvp-model.js` (`window.VolleyMvpModel`: candidates, ranking, decision), `js/match-mvp.js` (`window.VolleyMvp`: dialog), `css/match-mvp.css`, `js/index-capture-tools.js` (`VolleyCapture.setMvp`, automatic opening, « MVP » button), `js/coach-set-summary.js` and `coach.js` (« MVP du match ▶ »), `coach-live-config.js` (`mvp` limits); M2: `js/report.js` and `js/report-html.js` (cover), `match-hub.js` (`mvpEntries`, match details, library copy), `js/coach-mvp-history.js` (`window.VolleyMvpHistory`), `js/coach-team.js`, `js/coach-sheet.js`; M3: `js/spectator-mvp.js` (`window.VolleySpectatorMvp`), `js/spectator-celebrations.js` (effect `MVP`), `js/spectator-effects.js` (sound), `spectator.js`, `css/spectator-celebrations.css` |
@@ -90,6 +90,9 @@ aligned with the application on 2026-12-22 (decisions D1 to D6 in `TO_DO/UI-COAC
 | `UI-COACH-MVP-50` | When the shared match carries a decision (a player or the whole team), the Spectator View plays once per device and per decision the « MVP DU MATCH » overlay of the celebrations (UI-SPECTATOR-CELEBRATIONS: gold manga band, 🏅, 5 s, the caption « #N NOM » or « TOUTE L'ÉQUIPE », a polite live-region message « MVP du match : … »), with the victory sound when « Son » is checked; at the opening of an already decided match too. A changed decision is announced again. « Anim. » unchecked: no overlay. | Product owner, variant C |
 | `UI-COACH-MVP-51` | Then, and whenever the match is open, a gold strip under the tabs, on every tab: medal « MVP », « MVP DU MATCH · CHOIX DU COACH » and « #N Nom » or « Toute l'équipe »; one line, cut with an ellipsis when too long, never wider than the screen. | Product owner, variant C |
 | `UI-COACH-MVP-52` | « Pas de MVP », an undecided match or a decision without a number: no overlay and no strip. The number and the name as given to the team, as in the rest of the Spectator View (SYS-SHARE-26). | Privacy, P6 |
+| `UI-COACH-MVP-60` | After « Valider » with a player or the whole team, the dialog shows « ✓ MVP enregistré : #N Nom » (or « Toute l'équipe ») with « 🏅 Carte MVP » and « Continuer › »; « Continuer » or Escape goes on as before (the report opens). « Pas de MVP » and « Passer » close the dialog as before. | Product owner, 2026-12-22 (button after the choice) |
+| `UI-COACH-MVP-61` | « Carte MVP » shows the card as a PNG preview in two formats, « Fil 4:5 » (1080 × 1350, default) and « Story 9:16 » (1080 × 1920), look A without photo: club gradient, the team name top left and the competition top right (only when the match has one, never the match name), « MVP DU MATCH », the gold band « #N NOM » with the position (or « TOUTE L'ÉQUIPE » with the team name), the large number (or a star) in the background, three figures (the decision's figures; for the team: sets, points scored, players), the score, the opponent and the date at the foot. Every text shrinks to its room, never overlapping. | Product owner, look A (2026-12-22) |
+| `UI-COACH-MVP-62` | « Télécharger » saves `MVP_<équipe>_<date>_<feed\|story>.png`; « Partager » uses the device share sheet and appears only where the device can share files; « Retour » goes back to the saved view. The card is drawn on the device, nothing is sent. Photos and club logo: slice M4b. | Product owner, 2026-12-22 |
 
 ## 5. States, errors and edge cases
 
@@ -152,6 +155,7 @@ mark). Touch targets at least 44 px (cards 48 px, buttons 48 px, list rows 52 px
 | `UI-COACH-MVP-30`, `-31` | `tests/coach/test_match_mvp.py::test_score_match_on_a_phone_opens_once_without_ranking` (390 px, 44 px targets); Manual: before/after page of 2026-12-22 (iPad and iPhone 13) |
 
 | `UI-COACH-MVP-50` to `-52` | `tests/spectator/test_mvp_announcement.py` (once, again for a new decision, strip on every tab inside 390 px, nothing for « Pas de MVP » or undecided, « Anim. » off keeps the strip); Manual: captures validated on 2026-12-22 (iPhone 13, iPad) |
+| `UI-COACH-MVP-60` to `-62` | `tests/coach/test_match_mvp.py::test_m4a_the_mvp_card_image_in_both_formats_and_its_download` (saved view, both sizes, colours, model, file name, back, Escape) and the first M1 test (« Continuer »); Manual: captures validated on 2026-12-22 (iPhone 13, iPad) |
 | `UI-COACH-MVP-40` to `-44` | `tests/coach/test_match_mvp.py::test_m2_report_cover_match_details_palmares_and_player_sheet`; `tests/unit/mvp-model.test.js` « M2: the saved decision of a stored match, and the figures of the report cover », « M2: the palmarès counts the awards of one team, latest first, ties by the lower number »; Manual: captures validated on 2026-12-22 (report screen and print, iPhone 13 and iPad details, team page and player sheet on iPad) |
 
 ## 10. History
@@ -161,3 +165,4 @@ mark). Touch targets at least 44 px (cards 48 px, buttons 48 px, list rows 52 px
 | 1.0 | 2026-12-22 | Slice M1 built from the external brief v1.0: dialog variant A, suggestions per group with limits, three entry modes, « Autre joueur », « Toute l'équipe », « Pas de MVP », « Passer », decision stored in the match, « MVP » button of the capture. |
 | 1.1 | 2026-12-22 | Slice M2: MVP block on the report cover (1B), MVP in the match details (2B), « Palmarès MVP » on the team page and awards on the player sheet (3C) (`-40` to `-43`); the library copy of the finished match follows its MVP (`-44`). |
 | 1.2 | 2026-12-22 | Slice M3: the MVP in the Spectator View, overlay once then a permanent strip (variant C, `-50` to `-52`). |
+| 1.3 | 2026-12-22 | Slice M4a: the MVP card without photo, feed and story, download and share (`-60` to `-62`). |

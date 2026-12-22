@@ -1,7 +1,7 @@
 /* Volley Horizon v1.29.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version.
    Spec: docs/specs/SYS-PWA.md. */
-var CACHE = 'volley-horizon-v1.29.0-b589';
+var CACHE = 'volley-horizon-v1.29.0-b594';
 var ASSETS = [
   './',
   'index.html',
@@ -100,6 +100,7 @@ var ASSETS = [
   'js/coach-set-summary-model.js',
   'js/coach-set-summary.js',
   'js/match-mvp-model.js',
+  'js/match-mvp-card.js',
   'js/match-mvp.js',
   'js/coach-mvp-history.js',
   'js/coach-attack-model.js',
@@ -168,6 +169,7 @@ var ASSETS = [
   'js/spectator-graph.js',
   'js/spectator-effects.js',
   'js/spectator-celebrations.js',
+  'js/spectator-mvp.js',
   'js/spectator-wmn.js',
   'js/spectator-wmn-view.js',
   'css/spectator-effects.css',
