@@ -190,7 +190,125 @@
     if (sel && sel.key === 'OTHER') return t('mvp.otherChosen', { number: sel.number, name: sel.name || '' });
     return t('mvp.otherHint');
   }
+  // ---------------------------------------------------------------- M4a: « MVP enregistré », then the MVP card
+  function savedWho(mvp) {
+    return mvp.type === 'TEAM' ? t('mvp.team') : '#' + mvp.number + (mvp.name ? ' ' + mvp.name : '');
+  }
+  function doneHtml() {
+    return (
+      '<div class="mvp-sheet mvp-done"><header class="mvp-head"><div><h2 id="mvpTitle">' +
+      esc(t('mvp.title')) +
+      '</h2><p>' +
+      esc(state.ctx.line) +
+      '</p></div></header><div class="mvp-body"><p class="mvp-saved" role="status"><span aria-hidden="true">✓</span> ' +
+      esc(t('mvp.saved', { who: savedWho(state.done) })) +
+      '</p><p class="mvp-saved-hint">' +
+      esc(t('mvpCard.hint')) +
+      '</p></div><footer class="mvp-foot"><span class="mvp-sel"></span><button type="button" class="mvp-btn" data-mvp-card>🏅 ' +
+      esc(t('mvpCard.open')) +
+      '</button><button type="button" class="mvp-btn mvp-primary" data-mvp-continue>' +
+      esc(t('mvp.continue')) +
+      ' ›</button></footer></div>'
+    );
+  }
+  function cardHtml() {
+    var canShare = !!(navigator.share && navigator.canShare);
+    return (
+      '<div class="mvp-sheet mvp-cardview"><header class="mvp-head"><div><h2 id="mvpTitle">' +
+      esc(t('mvpCard.title')) +
+      '</h2><p>' +
+      esc(t('mvpCard.subtitle')) +
+      '</p></div><div class="mvp-formats" role="group" aria-label="' +
+      esc(t('mvpCard.format')) +
+      '">' +
+      ['feed', 'story']
+        .map(function (f) {
+          return (
+            '<button type="button" class="mvp-btn" data-mvp-format="' +
+            f +
+            '" aria-pressed="' +
+            (state.format === f) +
+            '">' +
+            esc(t('mvpCard.' + f)) +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div></header><div class="mvp-body mvp-card-preview"><img id="mvpCardImg" alt="' +
+      esc(t('mvpCard.alt', { who: savedWho(state.done) })) +
+      '"></div>' +
+      (state.error ? '<p class="mvp-error" role="alert">' + esc(state.error) + '</p>' : '') +
+      '<footer class="mvp-foot"><button type="button" class="mvp-btn" data-mvp-card-back>‹ ' +
+      esc(t('mvp.back')) +
+      '</button><span class="mvp-sel"></span><button type="button" class="mvp-btn" data-mvp-download>⇩ ' +
+      esc(t('mvpCard.download')) +
+      '</button>' +
+      (canShare
+        ? '<button type="button" class="mvp-btn" data-mvp-share>⇪ ' + esc(t('mvpCard.share')) + '</button>'
+        : '') +
+      '<button type="button" class="mvp-btn mvp-primary" data-mvp-continue>' +
+      esc(t('mvp.continue')) +
+      ' ›</button></footer></div>'
+    );
+  }
+  function drawPreview() {
+    var img = dialog.querySelector('#mvpCardImg');
+    if (!img || !state.card) return;
+    var canvas = document.createElement('canvas');
+    window.VolleyMvpCard.draw(canvas, state.card, state.format);
+    img.src = canvas.toDataURL('image/png');
+    img.dataset.format = state.format;
+  }
+  function cardFile() {
+    var C = window.VolleyMvpCard;
+    return C.blob(state.card, state.format).then(function (b) {
+      return { blob: b, name: C.fileName(state.card, state.format) };
+    });
+  }
+  function download() {
+    cardFile()
+      .then(function (f) {
+        var url = URL.createObjectURL(f.blob),
+          a = document.createElement('a');
+        a.href = url;
+        a.download = f.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 4000);
+      })
+      .catch(function () {
+        state.error = t('mvpCard.error');
+        render();
+      });
+  }
+  function share() {
+    cardFile()
+      .then(function (f) {
+        var file = new File([f.blob], f.name, { type: 'image/png' });
+        if (!navigator.canShare || !navigator.canShare({ files: [file] })) return download();
+        return navigator.share({ files: [file], title: t('mvpCard.title') }).catch(function () {
+          // Closed by the coach (AbortError) or refused: nothing to do, the card stays on screen.
+        });
+      })
+      .catch(function () {
+        state.error = t('mvpCard.error');
+        render();
+      });
+  }
+
   function render() {
+    if (state.view === 'done') {
+      dialog.innerHTML = doneHtml();
+      return;
+    }
+    if (state.view === 'card') {
+      dialog.innerHTML = cardHtml();
+      drawPreview();
+      return;
+    }
     var o = state.options,
       sel = state.sel,
       h =
@@ -319,12 +437,42 @@
       render();
       return;
     }
+    // A player or the whole team: « MVP enregistré » and the MVP card (M4a); « Pas de MVP » goes on at once.
+    if ((mvp.type === 'PLAYER' || mvp.type === 'TEAM') && window.VolleyMvpCard) {
+      var raw = liveRaw();
+      state.done = mvp;
+      state.card = raw ? window.VolleyMvpCard.model(raw, mvp) : null;
+      state.view = 'done';
+      state.saving = false;
+      render();
+      if (!state.card) dialog.querySelector('[data-mvp-card]').hidden = true;
+      return focusCurrent('[data-mvp-continue]');
+    }
     finish(mvp);
   }
 
   function onClick(e) {
     var b = e.target.closest('button');
     if (!b || !dialog.contains(b)) return;
+    if (b.hasAttribute('data-mvp-continue')) return finish(state.done);
+    if (b.hasAttribute('data-mvp-card')) {
+      state.view = 'card';
+      state.error = '';
+      render();
+      return focusCurrent('[data-mvp-format="' + state.format + '"]');
+    }
+    if (b.hasAttribute('data-mvp-card-back')) {
+      state.view = 'done';
+      render();
+      return focusCurrent('[data-mvp-card]');
+    }
+    if (b.dataset.mvpFormat) {
+      state.format = b.dataset.mvpFormat === 'story' ? 'story' : 'feed';
+      render();
+      return focusCurrent('[data-mvp-format="' + state.format + '"]');
+    }
+    if (b.hasAttribute('data-mvp-download')) return download();
+    if (b.hasAttribute('data-mvp-share')) return share();
     if (b.hasAttribute('data-mvp-back')) return close();
     if (b.hasAttribute('data-mvp-skip')) return finish(null);
     if (b.hasAttribute('data-mvp-confirm')) return confirm();
@@ -392,6 +540,7 @@
     dialog.addEventListener('input', onInput);
     dialog.addEventListener('cancel', function (e) {
       e.preventDefault();
+      if (state && state.done) return finish(state.done); // the decision is saved: Escape goes on
       if (state && state.picker) {
         state.picker = false;
         render();
@@ -425,6 +574,10 @@
       query: '',
       error: '',
       saving: false,
+      view: 'choose', // 'choose' | 'done' | 'card'
+      done: null,
+      card: null,
+      format: 'feed',
     };
     render();
     if (typeof dialog.showModal === 'function') {
