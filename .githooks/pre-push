@@ -1,6 +1,7 @@
 #!/bin/sh
-# Smart testing: before a push, runs the tests of the files changed by the commits being pushed (tools/targeted_tests.py).
-# A failing test stops the push. The CI still runs the whole suite and the database tests after the push.
+# Push gate (SYS-FACTORY-42): before a push, the unit tests and the browser tests named after the files changed by the
+# commits being pushed (tools/targeted_tests.py --quick, 1-2 minutes). A failing test stops the push; a quarantined
+# flaky test that passes alone does not (SYS-FACTORY-41). The CI runs the whole suite and the database tests after the push.
 # Emergency only: git push --no-verify skips it.
 if command -v python3 >/dev/null 2>&1 && python3 -c "" >/dev/null 2>&1; then PY=python3; else PY=python; fi
 TOP="$(git rev-parse --show-toplevel)"
@@ -15,7 +16,7 @@ while read -r LOCAL_REF LOCAL_SHA REMOTE_REF REMOTE_SHA; do
     BASE="$REMOTE_SHA"
   fi
   echo "pre-push : tests ciblés de $BASE..$LOCAL_SHA"
-  "$PY" "$TOP/tools/targeted_tests.py" --range "$BASE" "$LOCAL_SHA" </dev/null || STATUS=1
+  "$PY" "$TOP/tools/targeted_tests.py" --quick --range "$BASE" "$LOCAL_SHA" </dev/null || STATUS=1
 done
 if [ "$STATUS" -ne 0 ]; then
   echo "pre-push : un test ciblé échoue, push arrêté (corriger, ou git push --no-verify en urgence)."

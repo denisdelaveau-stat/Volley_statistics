@@ -1,0 +1,101 @@
+"""Tooling of the factory (SYS-FACTORY-40 to -43): the quick check after each edit, the quarantine of flaky tests and
+the --quick push gate of tools/targeted_tests.py, the progress lines of a long push."""
+import datetime
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def load(name, rel):
+    spec = importlib.util.spec_from_file_location(name, ROOT / rel)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_the_quick_check_picks_the_checks_by_kind_of_file():
+    qc = load("quick_check", "tools/quick_check.py")
+    labels = lambda rel: [label for label, _ in qc.checks_for(rel)]  # noqa: E731
+    assert labels("js/match-mvp.js") == ["eslint", "prettier", "i18n"]
+    assert labels("js/i18n/fr.js") == ["i18n"]
+    assert "css" in labels("css/match-mvp.css")
+    assert "specs" in labels("docs/specs/SYS-FACTORY.md")
+    assert labels("tools/targeted_tests.py") == ["python"]
+    assert labels("site/index.html") == [] and labels("node_modules/x/y.js") == []
+
+
+def test_the_quick_check_hook_is_silent_when_right_and_blocks_with_exit_2_when_wrong():
+    probe = ROOT / "tests" / "shared" / f"_quick_check_probe_{os.getpid()}.py"
+    try:
+        for source, code in (("x = 1\n", 0), ("def broken(:\n", 2)):
+            probe.write_text(source, encoding="utf-8")
+            hook = json.dumps({"tool_name": "Edit", "tool_input": {"file_path": str(probe)}})
+            run = subprocess.run([sys.executable, "tools/quick_check.py"], cwd=ROOT, input=hook, capture_output=True,
+                                 text=True, encoding="utf-8", timeout=60)
+            assert run.returncode == code, run.stdout + run.stderr
+            assert (run.stderr == "") == (code == 0)
+            if code:
+                assert "SYS-FACTORY-40" in run.stderr
+    finally:
+        probe.unlink(missing_ok=True)
+
+
+def test_a_failure_that_passes_alone_blocks_unless_it_is_in_a_recent_quarantine(tmp_path, monkeypatch, capsys):
+    tt = load("targeted_tests", "tools/targeted_tests.py")
+    node = "tests/x/test_y.py::test_z"
+    monkeypatch.setattr(tt, "QUARANTINE", tmp_path / "quarantine.txt")
+    monkeypatch.setattr(tt, "run_pytest", lambda args: (0, []))  # passes alone
+    (tmp_path / "quarantine.txt").write_text("# comment\n", encoding="utf-8")
+    assert tt.retry_alone([node]) == 1
+    today = datetime.date.today()
+    (tmp_path / "quarantine.txt").write_text(f"{node}  {today}  slow page\n", encoding="utf-8")
+    assert tt.quarantine() == {node: today}
+    assert tt.retry_alone([node]) == 0
+    old = today - datetime.timedelta(days=tt.QUARANTINE_DAYS + 1)
+    (tmp_path / "quarantine.txt").write_text(f"{node}  {old}  slow page\n", encoding="utf-8")
+    assert tt.retry_alone([node]) == 1
+    monkeypatch.setattr(tt, "run_pytest", lambda args: (1, [node]))  # fails alone too: a real failure
+    (tmp_path / "quarantine.txt").write_text(f"{node}  {today}  slow page\n", encoding="utf-8")
+    assert tt.retry_alone([node]) == 1
+    out = capsys.readouterr().out
+    assert "Instable probable" in out and "Quarantaine expirée" in out and "Échec réel" in out
+
+
+def test_the_quick_push_gate_keeps_the_screen_tests_named_after_the_file_only():
+    tt = load("targeted_tests", "tools/targeted_tests.py")
+    py_files = sorted(tt.TESTS.rglob("test_*.py"))
+    unit_files = sorted((tt.TESTS / "unit").glob("*.test.js"))
+    full, _ = tt.tests_for("coach.js", py_files, unit_files)
+    quick, _ = tt.tests_for("coach.js", py_files, unit_files, quick=True)
+    assert set(quick) <= set(full) and len(quick) < len(full) / 4
+    assert tt.tests_for("js/coach-set-summary.js", py_files, unit_files, quick=True)[0] == {"tests/coach/test_set_summary.py"}
+    whole, notes = tt.tests_for("tests/conftest.py", py_files, unit_files, quick=True)
+    assert whole == set() and notes  # the whole browser suite is left to the CI, and said
+
+
+def test_the_progress_lines_count_failed_tests_not_characters():
+    pg = load("progress", ".claude/skills/go-build/progress.py")
+    state = {"step": 0, "failed": set(), "done": False}
+    log = [
+        "....E..F..   [ 26%]",
+        "Error: something printed by a test, with F and E inside",
+        "......       [ 52%]",
+        "FAILED tests/a/test_b.py::test_c - AssertionError: x",
+        "FAILED tests/a/test_b.py::test_c - AssertionError: x",
+        "✖ every key used in the code exists (59.8ms)",
+        "1 failed, 340 passed, 29 skipped in 356.20s (0:05:56)",
+        "    async def run(self) -> R:",
+        "error: failed to push some refs to 'https://github.com/o/r.git'",
+    ]
+    lines = [e for line in log for e in pg.events(line, state)]
+    assert lines[:2] == ["palier : tests à 25 %", "palier : tests à 50 %"]
+    assert sum(e.startswith("échec") for e in lines) == 2
+    assert lines[-1] == "résultat : push arrêté (2 test(s) en échec)"
+    state = {"step": 0, "failed": set(), "done": False}
+    assert pg.events(" * [new branch]      match_mvp -> match_mvp", state) == ["résultat : push réussi"]
+    assert pg.events("   24a92f1..ad18c8f  factory_speed -> factory_speed", state) == ["résultat : push réussi"]

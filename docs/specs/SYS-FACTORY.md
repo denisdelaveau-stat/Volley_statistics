@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `SYS-FACTORY` |
 | Status | Draft |
-| Version | 1.6 |
+| Version | 1.7 |
 | Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-21 |
-| Source of truth | `.claude/skills/`, `.claude/agents/`, `.claude/settings.json`, `.mcp.json`; also: `.githooks/`, `tools/targeted_tests.py`, `tools/stamp_build.py`, `tests/run_gate.sh` |
+| Last review | 2026-12-22 |
+| Source of truth | `.claude/skills/`, `.claude/agents/`, `.claude/settings.json`, `.mcp.json`; also: `.githooks/`, `tools/targeted_tests.py`, `tools/quick_check.py`, `tests/quarantine.txt`, `tools/stamp_build.py`, `tests/run_gate.sh` |
 | Related specs | `SYS-QA` (tests, gate, CI, targeted tests), `SYS-SEC` (secrets), `SYS-SERVER` (Supabase), `SYS-DESIGN` (before/after of visual changes) |
 
 ## 1. Purpose
@@ -24,8 +24,8 @@ Supabase after release 1.0.
 
 - In scope: the files under `.claude/` and `.mcp.json`, their rules of use, the order of delivery, the security rules
   that apply to them.
-- Out of scope: the tests and the CI themselves (`SYS-QA`), the hooks of git (`.githooks/`, kept as they are), the
-  application code.
+- Out of scope: the tests and the CI themselves (`SYS-QA`), the application code. The hooks of git (`.githooks/`) are
+  in scope only for what the push gate runs (`-42`).
 - Left out for now (decision of 2026-12-21, one developer on one machine): a **plugin** (the files of `.claude/` come
   with `git clone`; to reconsider when a second machine or a contributor arrives); a **Playwright MCP server** (the
   pytest suite and the skill `before-after` already open and photograph the screens); the subagents `ci-doctor` and
@@ -84,12 +84,24 @@ Supabase after release 1.0.
 | `SYS-FACTORY-31` | **Supabase**, after release 1.0 only: read only (`--read-only`), bound to one project (`--project-ref`), for the logs of the functions and the state of the migrations. Migrations are still applied by the product owner or by the CI, never through the MCP server. | `SYS-SERVER`; `TO_DO/RELEASE-1.0.md` §2 |
 | `SYS-FACTORY-33` | Each MCP server can be turned off without breaking a skill: the skill falls back to the shell (`ci_status.py`, Python scripts). | Robustness |
 
+### 4.5 Speed of the loop (decided by the product owner on 2026-12-22)
+
+| ID | Requirement | Rule / source |
+|---|---|---|
+| `SYS-FACTORY-40` | **Quick check after each edit**: a `PostToolUse` hook of Claude Code (`.claude/settings.json`, edits and writes) runs `tools/quick_check.py` on the file edited, in a few seconds: ESLint, Prettier and the i18n keys for a script; the CSS guard and Prettier for a stylesheet; the spec rules and Prettier for a spec; Python compilation for a test or a tool. Silent when right; when wrong it prints the failure and exits 2, so Claude fixes it at once instead of at the push. | Reflection on the factory, 2026-12-22 |
+| `SYS-FACTORY-41` | **Quarantine of flaky tests**: when tests fail, `tools/targeted_tests.py` reruns each failed test alone. A test that fails alone too is a real failure. A test that passes alone blocks too (« instable probable », to fix or to quarantine), unless it is listed in `tests/quarantine.txt` (node id, date, reason) since 7 days at most: then it is reported and does not block. An entry older than 7 days blocks again. | Pushes of 2026-12-22 (supporter, entry modes) |
+| `SYS-FACTORY-42` | **Light push gate**: the pre-push hook runs `tools/targeted_tests.py --quick`: the unit tests and the browser tests whose name carries a word of the changed file; never the whole browser suite (a change of `tests/conftest.py` leaves it to the CI and says so). The CI runs the whole suite and the database tests on the pull request; a red CI is fixed through the chain (`-19`). | Reflection on the factory, 2026-12-22; replaces the 5-6 minute pushes |
+| `SYS-FACTORY-43` | **Progress notified**: a long push or test run is followed by the Monitor tool on `.claude/skills/go-build/progress.py <log>`, which prints one line per event: each 25 % of a pytest run, each failed test by name (never a count of characters), each verdict of a rerun alone, the result. Claude relays each line to the product owner in one short French line. | Rule « progress reported regularly » |
+| `SYS-FACTORY-44` | **Work in parallel**: while a push, a test run or screenshots run in the background, Claude goes on with work that does not touch the working tree; the before and after screenshots run at the same time; a wide diff is reviewed by `reviewer` while the tests run; a long or verbose run goes to `test-runner`. A short task stays in the main session (`-24`). | Reflection on the factory, 2026-12-22 |
+
 ## 5. States, errors and edge cases
 
 | Situation | Behaviour |
 |---|---|
 | `/go-build` on `main` | Refused with the reason; proposes a branch name. |
-| Pre-push hook fails | `/go-build` stops, reports the failing test in French, never retries with `--no-verify`. |
+| Pre-push hook fails | `/go-build` stops, reports the failing test in French, never retries with `--no-verify`. A flaky test is fixed or quarantined (`-41`). |
+| Quick check fails after an edit | Claude reads the message of the hook and fixes the file before going on (`-40`). |
+| `tests/quarantine.txt` entry older than 7 days | The test blocks the push again until it is fixed and removed from the file (`-41`). |
 | Worktree without `node_modules` | `/go-build` links the repository's `node_modules` before pushing (`SYS-FACTORY-11`). |
 | GitHub MCP server missing or token expired | `/go-cli` uses `ci_status.py` on the public API (`SYS-FACTORY-33`). |
 | TEST_SYS key not given | `/test-sys` stops and asks for it; it never reads it from a file. |
@@ -108,7 +120,10 @@ private comparison page, never to the repository.
 | `.claude/skills/go-test/`, `go-build/`, `go-cli/`, `go-spec/`, `before-after/`, `test-sys/`, `audit-lot/` | `SKILL.md` and the skill's scripts (for example `before-after/shots.py`, `compare.py`, `page.py`) |
 | `.claude/agents/test-runner.md`, `reviewer.md` | One subagent each |
 | `.mcp.json` | `github` (HTTP, header `Authorization: Bearer ${GITHUB_PAT}`, toolsets `pull_requests,actions,repos`); `supabase` (read only) after release 1.0 |
-| `.claude/settings.json` | `enabledMcpjsonServers: [github]`; permissions: allow the reading tools of the GitHub server and `ci_status.py`; ask before creating or changing a pull request; deny merge, push of files, branch and repository creation, workflow runs, `git push origin main`, `git push --no-verify` |
+| `tools/quick_check.py` | The quick check of one edited file (`-40`); as a hook it reads the JSON of the tool call on its input |
+| `tests/quarantine.txt` | One flaky test per line: `node-id  YYYY-MM-DD  reason` (`-41`) |
+| `.claude/skills/go-build/progress.py` | Progress lines of a push log for the Monitor tool (`-43`) |
+| `.claude/settings.json` | `hooks.PostToolUse` (`Edit|Write|MultiEdit` → `quick_check.py`, `-40`); `enabledMcpjsonServers: [github]`; permissions: allow the reading tools of the GitHub server and `ci_status.py`; ask before creating or changing a pull request; deny merge, push of files, branch and repository creation, workflow runs, `git push origin main`, `git push --no-verify` |
 
 ## 8. Accessibility and language
 
@@ -127,6 +142,8 @@ the tooling (skills, agents, comments): English, like the code.
 | `SYS-FACTORY-04`, `-05` | Manual: one run of each keyword command, its steps compared with the requirement |
 | `SYS-FACTORY-10` to `-16` | Manual: one real use of each skill on a lot of work (for example the next audit or release item), result noted in the pull request |
 | `SYS-FACTORY-20`, `-23`, `-24` | Manual: one run of each subagent; the main conversation receives the report only |
+| `SYS-FACTORY-40` to `-43` | `tests/shared/test_factory_tools.py` (checks chosen by kind of file, the hook silent or exit 2, the quarantine verdicts, the quick gate smaller than the full selection, the progress lines count failed tests); manual: one push followed to the end by its notifications |
+| `SYS-FACTORY-44` | Manual: during a push the next task goes on; before and after screenshots taken at the same time |
 | `SYS-FACTORY-30`, `-31`, `-33` | Manual: `/mcp` lists the servers connected; GO CLI works with the GitHub server off (fallback); a write attempt through the Supabase server is refused |
 
 ## 10. History
@@ -140,3 +157,4 @@ the tooling (skills, agents, comments): English, like the code.
 | 1.4 | 2026-12-21 | Slice F3: skills `go-test`, `go-spec`, `test-sys`, `audit-lot` and subagents `test-runner` (model haiku), `reviewer` (read only) in `.claude/skills/` and `.claude/agents/` (`-10`, `-13`, `-15`, `-16`, `-17`, `-20`, `-23`). |
 | 1.5 | 2026-12-21 | CI watched in the background after each push (`ci_status.py --wait`), failures fixed and pushed again (`-18`, `-19`); `go-build` §5, `go-cli` step 3. |
 | 1.6 | 2026-12-21 | Public site generator rewritten from the current site (`-25`); the three images of « Comment ça marche » are files; the guides of `site/downloads/` renamed Volley Horizon (the links were broken). |
+| 1.7 | 2026-12-22 | Speed of the loop (§4.5): quick check after each edit (`-40`), quarantine of flaky tests (`-41`), light push gate `--quick` (`-42`), progress notified through the Monitor tool (`-43`), work in parallel (`-44`). Pre-push hook and skills `go-build`, `before-after` updated. |
