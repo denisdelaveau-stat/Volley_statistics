@@ -69,6 +69,13 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 - [ ] **toi** : vidéo Twitch sur une vraie chaîne pendant un vrai match : lecteur affiché, retard de 6 s ressenti juste,
       iPhone 13 en portrait et en paysage, ordinateur.
 
+## 5 bis. Pages publiques des clubs et des équipes
+
+- [ ] **moi** : tranches P1 à P7 de [PUBLIC-PAGES](PUBLIC-PAGES.md) (matchs planifiés, résumé public d'un match fini,
+      adresses stables et QR code, page club v2, page équipe, contrôles et journal, suivre un club) ; décision du
+      2026-12-22 : toute la V1 de la spec externe dans la 1.0.
+- [ ] **toi** : points ouverts de PUBLIC-PAGES §5 (photo d'équipe en public, équipes de jeunes, règle des résultats).
+
 ## 6. Défauts connus à corriger avant la sortie
 
 Aucun pour l'instant (générateur du site réécrit le 2026-12-21, SYS-FACTORY-25).
