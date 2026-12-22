@@ -127,6 +127,8 @@ def record(t, at):
     """Keeps estimate and actual time of a finished task measured against its estimate (no log, at least 1 min)."""
     if not t.get("estimate") or t.get("log") or not t.get("started"):
         return
+    if str(t.get("id", "")).startswith("ci_"):  # a CI run waits on GitHub: it says nothing of Claude's estimates
+        return
     actual = (at - datetime.datetime.fromisoformat(t["started"])).total_seconds() / 60
     if actual < 1:
         return

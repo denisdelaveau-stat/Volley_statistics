@@ -158,6 +158,9 @@ def test_the_estimates_are_corrected_by_the_measured_ratio_of_finished_tasks(tmp
     pb.main(["done", "m3"])
     recorded = pb.load_history()[-1]
     assert recorded["estimate"] == 60 and 19.5 <= recorded["actual"] <= 21
+    pb.main(["start", "ci_1", "CI", "--estimate", "40"])
+    pb.main(["done", "ci_1"])
+    assert len(pb.load_history()) == 1  # a CI run is not a measure of the estimates
 
 
 def test_the_time_left_is_estimated_again_as_the_work_goes(tmp_path, monkeypatch):
