@@ -254,7 +254,8 @@ def render(tasks=None, at=None):
     tasks = load() if tasks is None else tasks
     rows, total = [], 0.0
     k, measured = factor()
-    for t in sorted(tasks, key=lambda t: (ORDER.get(t["state"], 9), t.get("added", ""))):
+    # A finished task leaves the board (product owner, 2026-12-22); blocked and failed ones stay until removed.
+    for t in sorted((t for t in tasks if t["state"] != "done"), key=lambda t: (ORDER.get(t["state"], 9), t.get("added", ""))):
         pct, elapsed, left, note = measure(t, at, k)
         if left and t["state"] in ("running", "todo"):
             total += left

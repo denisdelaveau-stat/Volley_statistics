@@ -189,7 +189,10 @@ def test_the_time_left_is_estimated_again_as_the_work_goes(tmp_path, monkeypatch
     pb.main(["block", "m3", "attend ton OK"])
     pb.main(["start", "m3"])
     pb.main(["done", "m3"])
-    assert "attend" not in (tmp_path / "AVANCEMENT.md").read_text(encoding="utf-8")
+    board = (tmp_path / "AVANCEMENT.md").read_text(encoding="utf-8")
+    assert "attend" not in board
+    # A finished task leaves the board (product owner, 2026-12-22).
+    assert "| fait |" not in board
 
 
 def test_the_board_shows_the_usage_of_the_plan_read_by_the_status_line(tmp_path, monkeypatch, capsys):
