@@ -35,6 +35,10 @@
       "Bash(git push -u origin main:*)"
     ]
   },
+  "statusLine": {
+    "type": "command",
+    "command": "python \"$CLAUDE_PROJECT_DIR/tools/progress_board.py\" statusline"
+  },
   "hooks": {
     "PostToolUse": [
       {
