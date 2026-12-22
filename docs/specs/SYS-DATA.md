@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.27 |
+| Version | 1.28 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-22 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
@@ -77,6 +77,7 @@ SYS-SHARE and SYS-SERVER.
 | `captureTimeouts` = `volleyCapture.timeouts.v1` | local | Coach View « Synthèse » | `{matchId, timeouts: [{set, team: "US" or "OPP", afterRally, scoreA, scoreB, at}]}`; ignored for another match (UI-COACH-SET-SUMMARY-27) |
 | `setSummaryShown` = `volleyLive.setSummaryShown.v1` | session | capture | `<match id>:<set>` of the last end-of-set card opened automatically (UI-COACH-SET-SUMMARY-01) |
 | `mvpShown` = `volleyLive.mvpShown.v1` | session | capture | `<match id>` of the last SCORE or JOUEUR match whose MVP dialog opened automatically (UI-COACH-MVP-02) |
+| `spectatorMvpShown` = `volleySpectator.mvpShown.v1` | local | spectator | `{ <match id>: { s: '<type>:<number>', at } }`, the MVP decisions already announced on this device, the 50 latest matches (UI-COACH-MVP-50) |
 | `spectatorArchive` = `volleySpectator.archive.v1`, `spectatorArchiveName` = `volleySpectator.archiveName.v1` | local | Match Library | Document shown by the Spectator View and its name |
 | `spectatorTimelineOrder` = `volleySpectator.timeline.order`, `spectatorTimelineWindow` = `volleySpectator.timeline.window` | local | Spectator View | Timeline order and number of rallies shown |
 | `spectatorFollow` = `volleySpectator.follow.v1` | local | Spectator View, FOLLOW tab | `{ version: 1, followed: [{ slot 0-2, team HOME/AWAY, number, playerId, name }], selected, team, scope match/set, alerts { on, system, seen } }`: the players followed on this device, at most three; an unreadable value gives the empty default and a console warning (UI-SPECTATOR-14) |
@@ -206,3 +207,4 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.25 | 2026-12-21 | Adds the `spectatorAnimations` key (`volleySpectator.animations.enabled`, « Anim. » check box, UI-SPECTATOR-CELEBRATIONS-40). |
 | 1.26 | 2026-12-22 | `spectatorSound` is now the « Son » check box (UI-SPECTATOR-CELEBRATIONS-40). |
 | 1.27 | 2026-12-22 | Adds the `mvpShown` key (`volleyLive.mvpShown.v1`); the match MVP decision is `match.mvp` (UI-COACH-MVP). |
+| 1.28 | 2026-12-22 | Adds the `spectatorMvpShown` key (`volleySpectator.mvpShown.v1`, UI-COACH-MVP M3). |
