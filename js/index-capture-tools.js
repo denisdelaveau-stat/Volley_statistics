@@ -82,6 +82,14 @@
         ? (MATCH && MATCH.team.name) || i18n.t('common.teamA')
         : (MATCH && MATCH.opponent.name) || i18n.t('common.teamB');
     }
+    // Match MVP (docs/specs/UI-COACH-MVP.md): the decision lives in the match and syncs with it; a later change keeps
+    // the first decision date (js/match-mvp-model.js decide). Never touches the score, the sets or the events.
+    VC.setMvp = function (mvp) {
+      if (!MATCH) throw new Error('No match');
+      MATCH.mvp = mvp;
+      saveMatch();
+      renderSets();
+    };
     VC.buildReport = function () {
       return window.VolleyReport.build(MATCH, EVENTS);
     };
@@ -113,6 +121,45 @@
         window.VolleyCoach.openSetSummary(c.set, 'capture');
       }, 0);
     }
+    // End of match in SCORE and JOUEUR (no Coach View there): the MVP dialog opens once per match, until a decision
+    // exists (UI-COACH-MVP). FULL opens it from the « Synthèse » of the last set.
+    function autoOpenMvp(su) {
+      var key = window.VolleyDomain.STORAGE.mvpShown,
+        id = MATCH && su.matchWinner ? String(MATCH.id || '') : '';
+      try {
+        if (!id) {
+          sessionStorage.removeItem(key);
+          return;
+        }
+        if (MATCH.mvp || sessionStorage.getItem(key) === id) return;
+        if (!window.VolleyEntryMode || window.VolleyEntryMode.of(MATCH) === 'FULL') return;
+        sessionStorage.setItem(key, id);
+      } catch (error) {
+        return;
+      }
+      // js/match-mvp.js loads after this script: open once the page is complete.
+      var go = function () {
+        if (window.VolleyMvp) window.VolleyMvp.open();
+      };
+      if (document.readyState === 'complete') setTimeout(go, 0);
+      else window.addEventListener('load', go, { once: true });
+    }
+    function mvpButton(su) {
+      var b = document.getElementById('mvpBtn');
+      if (!b) return;
+      b.hidden = !su.matchWinner;
+      if (b.hidden) return;
+      var m = MATCH.mvp,
+        label =
+          m && m.type === 'PLAYER'
+            ? '#' + m.number + ' ' + (m.name || '')
+            : m && m.type === 'TEAM'
+              ? i18n.t('mvp.labelTeam')
+              : m && m.type === 'NONE'
+                ? i18n.t('mvp.labelNone')
+                : '';
+      b.textContent = label ? i18n.t('mvp.openChosen', { label: label }) : i18n.t('mvp.open');
+    }
     function renderSets() {
       var line = document.getElementById('setsLine'),
         box = document.getElementById('setOver'),
@@ -126,6 +173,8 @@
       var su = VS.summary(MATCH, EVENTS);
       line.innerHTML = '';
       autoOpenSetSummary(su);
+      autoOpenMvp(su);
+      mvpButton(su);
       var c = su.current,
         t = document.getElementById('setOverTitle'),
         tx = document.getElementById('setOverText'),
@@ -496,6 +545,9 @@
     VC.deleteLastAction = deleteLastAction;
     // Next set: the coach confirms or changes the line-up first (FIVB 7.3.2, js/index-set-lineup.js), stored in
     // match.setLineups[set]; then the capture screen restarts on the new set.
+    document.getElementById('mvpBtn').addEventListener('click', function () {
+      if (window.VolleyMvp) window.VolleyMvp.open();
+    });
     document.getElementById('nextSetBtn').addEventListener('click', function () {
       var su = VS.summary(MATCH, EVENTS);
       if (!su.current || !su.current.winner || su.matchWinner) return;
