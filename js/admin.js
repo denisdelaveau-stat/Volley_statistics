@@ -276,6 +276,29 @@
   function client() {
     return root.VolleyAccount.client();
   }
+  // Logo and photos of the MVP card (js/admin-media.js): the block of a target, then its previews and its buttons.
+  function mediaBlock(kind, id, path, consentAt) {
+    var m = root.VolleyAdminMedia;
+    return m ? m.block({ kind: kind, id: id, path: path, consentAt: consentAt, esc: esc }) : '';
+  }
+  function mediaWire(scope, after) {
+    var m = root.VolleyAdminMedia;
+    if (!m || !scope) return;
+    m.hydrate(scope, client);
+    m.wire(scope, {
+      client: client,
+      call: call,
+      clubId: state.clubId,
+      toast: toast,
+      fail: fail,
+      done: function () {
+        return load().then(after || function () {});
+      },
+    });
+  }
+  function photoMark(path) {
+    return path ? '<span class="ad-ok" title="Photo enregistrée">✓</span>' : '<span class="ad-mut">—</span>';
+  }
   function call(name, args) {
     return Promise.resolve().then(function () {
       var c = client();
@@ -841,6 +864,8 @@
       plural(d.players.length, 'joueur', 'joueurs') +
       (x.sources ? ' · ' + plural(x.sources.total, 'abonné', 'abonnés') : '') +
       '</div>' +
+      '<div class="ad-lbl">Logo du club · carte MVP</div>' +
+      mediaBlock('CLUB', d.club.id, d.club.logo_path) +
       '<div class="ad-lbl">Annuaire « Clubs »</div>' +
       dirHtml +
       '<div class="ad-lbl">Équipes</div>' +
@@ -861,6 +886,7 @@
     );
   }
   function wireClubDetail() {
+    mediaWire(doc.getElementById('adDetail'));
     var sw = doc.getElementById('adListed');
     if (sw)
       sw.onclick = function () {
@@ -896,6 +922,7 @@
           level: levelOf(f),
           players: playersOfTeam(d, t.id).length,
           followers: f ? f.followers : null,
+          photo: t.photo_path || null,
         };
       }),
       columns: [
@@ -933,6 +960,16 @@
           num: true,
           value: function (r) {
             return r.followers;
+          },
+        },
+        {
+          key: 'photo',
+          label: 'Photo',
+          value: function (r) {
+            return r.photo ? 'Oui' : null;
+          },
+          html: function (r) {
+            return photoMark(r.photo);
           },
         },
       ],
@@ -992,6 +1029,8 @@
       (f ? ' · ' + plural(f.followers, 'abonné', 'abonnés') : '') +
       '</div><div class="ad-lbl">Niveau</div>' +
       seg +
+      '<div class="ad-lbl">Photo de l’équipe · carte MVP « Toute l’équipe »</div>' +
+      mediaBlock('TEAM', t.id, t.photo_path, t.photo_consent_at) +
       '<div class="ad-lbl">Effectif</div>' +
       (roster || '<p class="ad-note">Aucun joueur. Ajoutez-en dans « Composition ».</p>') +
       '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="ad-btn ghost sm" data-go="teams">Composition ›</button>' +
@@ -1000,6 +1039,7 @@
   }
   function wireTeamDetail(id) {
     if (!id) return;
+    mediaWire(doc.getElementById('adDetail'));
     all('[data-ad-level]').forEach(function (b) {
       b.onclick = function () {
         if (b.getAttribute('aria-checked') === 'true') return;
@@ -1099,12 +1139,16 @@
           esc(p.id) +
           '" data-player="' +
           esc(p.id) +
-          '"><td><span class="ad-av">' +
+          '"><td><span class="ad-av"' +
+          (p.photo_path ? ' data-media-bg="' + esc(p.photo_path) + '"' : '') +
+          '>' +
           esc(initials(p.name)) +
           '</span><b>' +
           esc(p.name) +
           '</b></td><td>' +
           (ms || '<span class="ad-mut">sans équipe</span>') +
+          '</td><td>' +
+          photoMark(p.photo_path) +
           '</td></tr>'
         );
       })
@@ -1126,8 +1170,8 @@
       '<div class="ad-card"><table><thead><tr>' +
       th('name', 'Joueur') +
       th('teams', 'Équipes · poste · numéro') +
-      '</tr></thead><tbody id="adRows">' +
-      (body || '<tr><td colspan="2" class="ad-mut" style="padding:24px">Aucun joueur.</td></tr>') +
+      '<th>Photo</th></tr></thead><tbody id="adRows">' +
+      (body || '<tr><td colspan="3" class="ad-mut" style="padding:24px">Aucun joueur.</td></tr>') +
       '</tbody></table></div>' +
       '<p class="ad-mut">' +
       plural(rows.length, 'joueur', 'joueurs') +
@@ -1137,6 +1181,7 @@
     detail.insertBefore(doc.getElementById('adDrawer'), detail.firstChild);
     detail.querySelector('.ad-ph').style.display = state.drawer ? 'none' : '';
     if (state.drawer) fillDrawer(state.drawer);
+    root.VolleyAdminMedia && root.VolleyAdminMedia.hydrate(doc.getElementById('adRows'), client);
     doc.getElementById('adQ').oninput = function (e) {
       state.filter.q = e.target.value;
       var keep = e.target.selectionStart;
@@ -1420,6 +1465,8 @@
       esc(p.name) +
       '" style="width:100%;margin:4px 0 6px">' +
       '<button class="ad-btn ghost sm" id="adRenamePlayer">Renommer</button>' +
+      '<h3>Photo · carte MVP</h3>' +
+      mediaBlock('PLAYER', p.id, p.photo_path, p.photo_consent_at) +
       '<h3>Appartenances</h3>' +
       (ms || '<p class="ad-mut">Ce joueur n’est dans aucune équipe.</p>') +
       (free.length
@@ -1433,6 +1480,9 @@
         : '') +
       '<div class="ad-dfoot"><button class="ad-btn ghost danger" id="adDelPlayer">Supprimer le joueur</button></div>';
     el.classList.add('on');
+    mediaWire(el, function () {
+      reopenDrawer(playerId);
+    });
     doc.getElementById('adClose').onclick = closeDrawer;
     doc.getElementById('adRenamePlayer').onclick = function () {
       call('admin_rename_player', { p_player: playerId, p_name: doc.getElementById('adName').value }).then(function () {

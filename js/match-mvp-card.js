@@ -7,7 +7,11 @@
      VolleyMvpCard.model(raw, mvp)         -> the texts of the card, or null (no decision, « Pas de MVP »)
      VolleyMvpCard.draw(canvas, model, f)  -> draws the card in format f ('feed' | 'story') on the canvas
      VolleyMvpCard.blob(model, f)          -> Promise of the PNG Blob
-     VolleyMvpCard.fileName(model, f)      -> « MVP_<team>_<date>_<feed|story>.png » (safe characters only) */
+     VolleyMvpCard.fileName(model, f)      -> « MVP_<team>_<date>_<feed|story>.png » (safe characters only)
+
+   M4b: model.images = { logo, photo } (js/match-mvp-media.js) gives the look A « avec photo » validated on 2026-12-22:
+   the club logo top left in place of the club name; the photo on the right, faded into the gradient (a cut-out PNG
+   keeps its outline), « MVP » smaller and clear of the face; the number watermark goes away. */
 (function () {
   'use strict';
   var t = function (key, params) {
@@ -165,6 +169,84 @@
     return s;
   }
 
+  // The photo of the MVP on its own canvas, faded on the left and at the bottom, then laid on the card: a cut-out player
+  // stands on the right; a team photo (not cut out) covers the upper part.
+  // room: { right, bottom } of the « MVP / DU MATCH » block, which the face must not cover.
+  function drawPhoto(ctx, img, W, F, s, team, room) {
+    var iw = img.naturalWidth || img.width,
+      ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return;
+    var bottom = (F.stripe + 34) * s,
+      x,
+      y,
+      w,
+      h;
+    if (team) {
+      w = W;
+      h = (w * ih) / iw;
+      if (h < bottom) {
+        h = bottom;
+        w = (h * iw) / ih;
+      }
+      x = (W - w) / 2;
+      y = bottom - h;
+    } else {
+      // Beside « MVP » when the player fits on its right, else below « DU MATCH » (a tall story).
+      h = bottom - F.headTop * s - 22 * s;
+      w = (h * iw) / ih;
+      if (w > W * 0.62) {
+        w = W * 0.62;
+        h = (w * ih) / iw;
+      }
+      if (W - w - 6 * s < room.right - 20 * s) {
+        h = bottom - room.bottom;
+        w = (h * iw) / ih;
+        if (w > W * 0.75) {
+          w = W * 0.75;
+          h = (w * ih) / iw;
+        }
+      }
+      x = W - w - 6 * s;
+      y = bottom - h;
+    }
+    var layer = document.createElement('canvas');
+    layer.width = W;
+    layer.height = Math.ceil(bottom);
+    var lc = layer.getContext('2d');
+    lc.drawImage(img, x, y, w, h);
+    if (team) {
+      // A team photo is not cut out: the club colour darkens its left part, where « MVP » is written.
+      lc.globalCompositeOperation = 'source-atop';
+      var shade = lc.createLinearGradient(0, 0, W, 0);
+      shade.addColorStop(0, 'rgba(11,29,77,0.82)');
+      shade.addColorStop(0.55, 'rgba(11,29,77,0.45)');
+      shade.addColorStop(1, 'rgba(11,29,77,0.15)');
+      lc.fillStyle = shade;
+      lc.fillRect(0, 0, W, bottom);
+    }
+    lc.globalCompositeOperation = 'destination-in';
+    var fadeX = lc.createLinearGradient(team ? 0 : x, 0, team ? W * 0.75 : x + w * 0.35, 0);
+    fadeX.addColorStop(0, team ? 'rgba(0,0,0,0.25)' : 'rgba(0,0,0,0)');
+    fadeX.addColorStop(1, 'rgba(0,0,0,1)');
+    lc.fillStyle = fadeX;
+    lc.fillRect(0, 0, W, bottom);
+    var fadeY = lc.createLinearGradient(0, bottom * 0.7, 0, bottom);
+    fadeY.addColorStop(0, 'rgba(0,0,0,1)');
+    fadeY.addColorStop(1, 'rgba(0,0,0,0)');
+    lc.fillStyle = fadeY;
+    lc.fillRect(0, 0, W, bottom);
+    ctx.drawImage(layer, 0, 0);
+  }
+  // The logo in a box of the head line, its proportions kept; returns the width used.
+  function drawLogo(ctx, img, x, y, box) {
+    var iw = img.naturalWidth || img.width,
+      ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return 0;
+    var k = Math.min(box / iw, box / ih);
+    ctx.drawImage(img, x, y, iw * k, ih * k);
+    return iw * k;
+  }
+
   function draw(canvas, card, format) {
     var F = FORMATS[format] || FORMATS.feed,
       s = F.s,
@@ -181,29 +263,48 @@
     g.addColorStop(1, COLORS.night);
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
-    // The number (or ★) in a large watermark on the right.
-    font(ctx, F.big * s, 900, true);
-    ctx.fillStyle = 'rgba(255,255,255,0.08)';
-    ctx.textAlign = 'right';
-    ctx.fillText(card.big, W + 26 * s, F.bigTop * s);
-    // Head line: the team (left) and the competition (right).
+    var images = card.images || {},
+      photo = images.photo,
+      logo = images.logo;
+    var mvpSize = photo ? F.mvp * 0.7 : F.mvp,
+      mvpTop = F.mvpTop + (logo ? 8 : 0);
+    font(ctx, mvpSize * s, 900, true);
+    var room = { right: 20 * s + ctx.measureText('MVP').width, bottom: (mvpTop + mvpSize * 0.85 + 30) * s };
+    if (photo) drawPhoto(ctx, photo, W, F, s, card.kind === 'TEAM', room);
+    else {
+      // The number (or ★) in a large watermark on the right.
+      font(ctx, F.big * s, 900, true);
+      ctx.fillStyle = 'rgba(255,255,255,0.08)';
+      ctx.textAlign = 'right';
+      ctx.fillText(card.big, W + 26 * s, F.bigTop * s);
+    }
+    // Head line: the logo of the club, else the team (left), and the competition (right).
+    ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(255,255,255,0.82)';
     font(ctx, 11 * s, 800);
-    spaced(ctx, upper(card.team), 24 * s, F.headTop * s, 2 * s, 'left');
+    if (logo) drawLogo(ctx, logo, 22 * s, (F.headTop - 8) * s, 34 * s);
+    else spaced(ctx, upper(card.team), 24 * s, F.headTop * s, 2 * s, 'left');
     if (card.competition && format === 'feed') {
       fit(ctx, upper(card.competition), 11 * s, 800, false, 150 * s);
       spaced(ctx, upper(card.competition), W - 24 * s, F.headTop * s, 2 * s, 'right');
     }
-    // « MVP » and « DU MATCH ».
-    font(ctx, F.mvp * s, 900, true);
+    // « MVP » and « DU MATCH »; smaller with a photo, clear of the face.
+    font(ctx, mvpSize * s, 900, true);
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(0,0,0,0.25)';
-    ctx.fillText('MVP', 20 * s, F.mvpTop * s + 6 * s);
+    ctx.fillText('MVP', 20 * s, mvpTop * s + 6 * s);
     ctx.fillStyle = '#fff';
-    ctx.fillText('MVP', 20 * s, F.mvpTop * s);
-    font(ctx, 20 * s, 900);
+    ctx.fillText('MVP', 20 * s, mvpTop * s);
+    font(ctx, (photo ? 15 : 20) * s, 900);
     ctx.fillStyle = COLORS.gold2;
-    spaced(ctx, upper(t('mvpCard.ofTheMatch')), 22 * s, F.mvpTop * s + F.mvp * 0.85 * s + 6 * s, 6 * s, 'left');
+    spaced(
+      ctx,
+      upper(t('mvpCard.ofTheMatch')),
+      22 * s,
+      mvpTop * s + mvpSize * 0.85 * s + 6 * s,
+      (photo ? 4 : 6) * s,
+      'left'
+    );
     // The gold band, tilted, with the name and the position.
     ctx.save();
     ctx.translate(0, F.stripe * s);

@@ -38,6 +38,7 @@
     role: 'volleyLive.role.v1',
     setSummaryShown: 'volleyLive.setSummaryShown.v1',
     mvpShown: 'volleyLive.mvpShown.v1',
+    mvpMediaPaths: 'volleyLive.mvpMediaPaths.v1',
     captureTimeouts: 'volleyCapture.timeouts.v1',
     voiceLog: 'volleyCapture.voiceLog.v1',
     voicePad: 'volleyCapture.voicePad.v1',
