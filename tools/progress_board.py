@@ -241,7 +241,9 @@ def usage_line():
     try:
         u = json.loads(USAGE.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return "**Usage** : pas encore relevé (la ligne d'état de Claude Code le donne après la première réponse)."
+        return ("**Usage** : pas encore relevé. Claude Code ne donne ces chiffres qu'à sa ligne d'état, que l'extension "
+                "VS Code ne fait pas tourner : lance `claude` dans un terminal à la racine du projet ; après sa première "
+                "réponse, la session et la semaine s'affichent ici.")
     text = usage_text(u, datetime.datetime.fromisoformat(u["at"]))
     return "**Usage** :" + text[len("Usage :"):]
 
