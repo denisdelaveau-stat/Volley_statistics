@@ -866,3 +866,81 @@ tr.ad-hdet td {
   color: #1a9b55;
   font-weight: 800;
 }
+
+/* Calendar of the planned matches (public pages P1, UI-ADMIN-24 to -26). */
+.ad-st {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  background: #12d6f229;
+  color: var(--ad-accent);
+}
+.ad-st.POSTPONED {
+  background: #ffd24a29;
+  color: #b88a00;
+}
+.ad-st.CANCELLED {
+  background: #ff5a4a24;
+  color: #d8402f;
+  text-decoration: line-through;
+}
+.ad-ev {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 2px 10px;
+  padding: 8px 0;
+  font-size: 13px;
+}
+.ad-ev small {
+  grid-column: 2 / 4;
+  color: var(--ad-mut);
+}
+.ad-ev + .ad-btn {
+  margin-top: 6px;
+}
+.ad-bar .ad-in.ad-cal-team {
+  flex: 0 1 190px;
+  min-width: 150px;
+}
+.ad-bar .ad-in.ad-cal-view {
+  flex: 0 1 120px;
+  min-width: 110px;
+}
+.ad-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 10px;
+}
+.ad-form > label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--ad-mut);
+}
+.ad-form .ad-in {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.ad-form .full {
+  grid-column: 1 / 3;
+}
+.ad-form .ad-err {
+  margin: 0;
+  min-height: 1em;
+  color: #d8402f;
+  font-size: 13px;
+}
+.ad-form-btns {
+  display: flex;
+  gap: 8px;
+}
+.ad-form-btns .danger {
+  margin-left: auto;
+}

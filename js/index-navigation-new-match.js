@@ -227,6 +227,7 @@
     assign: {},
     first: null,
     pickerRole: null,
+    planned: { list: null, chosen: null, picking: false }, // the planned match (P1, js/planned-match.js)
   };
   var ROLE_KEYS = ['setter', 'oh1', 'mb1', 'opp', 'oh2', 'mb2', 'libero'],
     ROLE_POS = { setter: 'setter', oh1: 'oh', oh2: 'oh', mb1: 'mb', mb2: 'mb', opp: 'opp', libero: 'libero' },
@@ -253,6 +254,38 @@
     S.pickerRole = null;
     S.nameAuto = true;
     S.name = defName(S.teamName, S.opp);
+    S.planned = { list: null, chosen: null, picking: false };
+    loadPlanned();
+  }
+  // The planned matches of the team (signed-in member of a club): the one of today is chosen when no opponent is typed.
+  function loadPlanned() {
+    var pm = window.VolleyPlannedMatch,
+      opened = S,
+      team = S.teamName;
+    if (!pm || !team) return;
+    pm.load(team).then(function (list) {
+      if (opened !== S || S.teamName !== team || !list) return;
+      S.planned.list = list;
+      var shown = S.step === 0 && $('suTeamSelect');
+      if (shown) keepTyped();
+      var today = pm.ofDay(list, Date.now());
+      if (today && !S.opp.trim()) choosePlanned(today);
+      if (shown) renderSetup();
+    });
+  }
+  function keepTyped() {
+    S.opp = (($('suOpp') && $('suOpp').value) || S.opp).trim();
+    S.name = (($('suName') && $('suName').value) || S.name).trim();
+  }
+  function choosePlanned(p) {
+    S.planned.chosen = p;
+    S.planned.picking = false;
+    S.opp = p ? p.opponent : '';
+    if (S.nameAuto) S.name = defName(S.teamName, S.opp);
+  }
+  function plannedCard() {
+    var pm = window.VolleyPlannedMatch;
+    return pm ? pm.cardHtml(S.planned, Date.now(), i18n.t, esc, i18n.lang && i18n.lang()) : '';
   }
   function compatible(role) {
     var pos = ROLE_POS[role];
@@ -690,6 +723,7 @@
         '</div>';
       if (S.teamKey)
         h +=
+          plannedCard() +
           '<div class="su-card"><label class="field-label" for="suOpp">' +
           esc(i18n.t('wizard.opponent')) +
           '</label><input type="text" id="suOpp" autocomplete="off" placeholder="' +
@@ -875,6 +909,26 @@
   $('suBody').addEventListener('click', function (e) {
     var t = e.target.closest('button');
     if (!t) return;
+    if (
+      t.dataset.plannedId !== undefined ||
+      t.dataset.plannedNone !== undefined ||
+      t.dataset.plannedMore !== undefined
+    ) {
+      keepTyped();
+      if (t.dataset.plannedMore !== undefined) S.planned.picking = true;
+      else if (t.dataset.plannedNone !== undefined) {
+        if (S.planned.chosen && S.opp === S.planned.chosen.opponent) choosePlanned(null);
+        S.planned.chosen = null;
+        S.planned.picking = false;
+      } else
+        choosePlanned(
+          (S.planned.list || []).filter(function (p) {
+            return p.id === t.dataset.plannedId;
+          })[0] || null
+        );
+      renderSetup();
+      return;
+    }
     if (t.id === 'suOpenTeams') {
       window.VolleyTeams.open();
     } else if (t.dataset.setterZone) {
@@ -1056,6 +1110,12 @@
     return m;
   }
   function createMatch(m) {
+    // The planned match chosen (P1): kept in the match; its competition is the one of the MVP card and the reports.
+    var chosen = S.planned.chosen;
+    if (chosen && window.VolleyPlannedMatch && S.opp === chosen.opponent) {
+      m.planned = window.VolleyPlannedMatch.forMatch(chosen);
+      if (chosen.competition && !m.competition) m.competition = chosen.competition;
+    }
     function save() {
       localStorage.setItem(KM, JSON.stringify(m));
       localStorage.setItem(KE, '[]');

@@ -4,7 +4,9 @@
  * A club page lists its PUBLIC teams only, with « REGARDER » when one plays and « 🔔 SUIVRE » (js/spectator-notify.js:
  * the sign-in sheet for a visitor, follow_public_team once signed in). Reads club_directory() and club_public_page()
  * (migration 013); the club page asks with the account when signed in, to show what is already followed.
- *   VolleySpectatorClubs.start({ client, club, open }), .hide()
+ * The address of a club page is « #clubs&c={slug} », and « &t={slug} » for one of its teams (P3, migration 022): a
+ * slug is read back with public_address(); an id (older links) still works and is replaced by the slug once loaded.
+ *   VolleySpectatorClubs.start({ client, club, team, open }), .hide()
  * Spec: docs/specs/UI-SPECTATOR.md (UI-SPECTATOR-18), SYS-SHARE. */
 (function () {
   'use strict';
@@ -55,12 +57,15 @@
     });
     return el;
   }
-  function head(title, back) {
+  function head(title, back, share) {
     return (
       '<header class="clubs-head">' +
       (back
         ? '<button type="button" class="clubs-back" data-clubs-back>‹ ' + esc(title) + '</button>'
         : '<b>VOLLEY<span>HORIZON</span> · ' + esc(title) + '</b>') +
+      (share
+        ? '<button type="button" class="clubs-share" data-clubs-share>' + esc(t('pageShare.button')) + '</button>'
+        : '') +
       '<span class="clubs-session' +
       (signedIn() ? ' on' : '') +
       '">' +
@@ -170,7 +175,7 @@
     }
     var d = p.data;
     el.innerHTML =
-      head(d.name, true) +
+      head(d.name, true, !!(d.slug && window.VolleyPageShare)) +
       '<p class="clubs-city">' +
       esc(d.city || '') +
       '</p><ul class="clubs-teams">' +
@@ -189,7 +194,15 @@
             (team.followed ? ' disabled' : '') +
             '>' +
             esc(t(team.followed ? 'spectator.clubs.followed' : 'spectator.clubs.follow')) +
-            '</button></div>' +
+            '</button>' +
+            (d.slug && team.slug && window.VolleyPageShare
+              ? '<button type="button" class="clubs-team-share" data-clubs-share-team="' +
+                esc(team.id) +
+                '" aria-label="' +
+                esc(t('pageShare.teamButton', { team: team.name })) +
+                '">↗</button>'
+              : '') +
+            '</div>' +
             (team.live
               ? '<button type="button" class="clubs-live clubs-live-in" data-clubs-match="' +
                 esc(team.live.matchId) +
@@ -250,7 +263,10 @@
         function (r) {
           if (!state || state.page !== p) return;
           if (r && r.error) p.failed = true;
-          else p.data = r.data;
+          else {
+            p.data = r.data;
+            showAddress(p);
+          }
           drawPage();
         },
         function () {
@@ -260,11 +276,48 @@
         }
       );
   }
-  function openClub(id) {
+  var ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  // The stable address of the page in the bar: the slug of the club, and of the team asked for, when there is one.
+  function showAddress(p) {
+    var d = p.data,
+      team = p.team
+        ? (d.teams || []).filter(function (x) {
+            return x.id === p.team || x.slug === p.team;
+          })[0]
+        : null;
+    if (!d.slug) return;
+    try {
+      history.replaceState(
+        history.state,
+        '',
+        location.pathname + location.search + '#clubs&c=' + d.slug + (team && team.slug ? '&t=' + team.slug : '')
+      );
+    } catch (e) {
+      /* the address stays as it was */
+    }
+  }
+  // A slug is read back first; an unknown address shows the list with a message.
+  function openAddress(club, team) {
+    if (ID.test(club) && !team) return openClub(club);
+    return state.client.rpc('public_address', { p_club: club, p_team: team || null }).then(
+      function (r) {
+        if (!state || state.page) return;
+        if (r && !r.error && r.data && r.data.clubId) return openClub(r.data.clubId, r.data.teamId);
+        state.message = t('spectator.clubs.pageGone');
+        drawList(false);
+      },
+      function () {
+        if (!state || state.page) return;
+        state.message = t('spectator.clubs.failed');
+        drawList(false);
+      }
+    );
+  }
+  function openClub(id, team) {
     var c = (state.clubs || []).filter(function (x) {
       return x.clubId === id;
     })[0];
-    state.page = { id: id, name: c ? c.name : '', data: null, failed: false };
+    state.page = { id: id, team: team || '', name: c ? c.name : '', data: null, failed: false };
     lastClub = id;
     state.message = '';
     try {
@@ -305,6 +358,25 @@
     else if (el.hasAttribute('data-clubs-club')) openClub(el.getAttribute('data-clubs-club'));
     else if (el.hasAttribute('data-clubs-back')) backToList();
     else if (el.hasAttribute('data-clubs-follow')) follow(el.getAttribute('data-clubs-follow'));
+    else if (el.hasAttribute('data-clubs-share')) share('');
+    else if (el.hasAttribute('data-clubs-share-team')) share(el.getAttribute('data-clubs-share-team'));
+  }
+  // « ↗ PARTAGER » (the club) or « ↗ » (a team): the sheet of js/spectator-page-share.js with the stable address.
+  function share(teamId) {
+    var d = state.page && state.page.data,
+      team = d
+        ? (d.teams || []).filter(function (x) {
+            return x.id === teamId;
+          })[0]
+        : null;
+    if (!d || !d.slug || (teamId && !(team && team.slug))) return;
+    var url = location.href.split('#')[0] + '#clubs&c=' + d.slug + (team ? '&t=' + team.slug : '');
+    window.VolleyPageShare.open({
+      url: url,
+      title: team ? t('pageShare.team') : t('pageShare.club'),
+      sub: team ? team.name + ' · ' + d.name : d.name + (d.city ? ' · ' + d.city : ''),
+      name: team ? d.name + ' · ' + team.name : d.name,
+    });
   }
   // Signed in or out meanwhile: the chip and the page follow.
   if (window.VolleyAccount && window.VolleyAccount.onChange)
@@ -338,10 +410,11 @@
     draw();
     if (!state.client) return;
     var first = loadList(),
-      club = opts.club || lastClub;
+      club = opts.club || lastClub,
+      team = opts.club ? opts.team || '' : '';
     if (club)
       first.then(function () {
-        if (state && !state.page) openClub(club);
+        if (state && !state.page) openAddress(club, team);
       });
     state.timer = setInterval(function () {
       if (document.hidden || !state) return;

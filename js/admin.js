@@ -254,7 +254,8 @@
     clubs: [],
     clubId: null,
     data: null,
-    extra: { follow: null, sources: null, dir: null, matches: null },
+    extra: { follow: null, sources: null, dir: null, matches: null, planned: null },
+    cal: { view: 'upcoming', teamId: '' }, // page « Calendrier » (P1)
     dirs: {},
     dirsAsked: {},
     platformData: {},
@@ -358,10 +359,11 @@
       soft(call('subscription_sources', { p_club: id })),
       soft(call('club_directory_settings', { p_club: id })),
       soft(clubMatches(id)),
+      soft(call('club_planned_matches', { p_club: id })),
     ]).then(function (r) {
       if (mine !== loadSeq) return; // an older answer must never replace a newer one (a slow server answers out of order)
       state.data = r[0];
-      state.extra = { follow: r[1], sources: r[2], dir: r[3], matches: r[4] };
+      state.extra = { follow: r[1], sources: r[2], dir: r[3], matches: r[4], planned: r[5] };
       if (r[3]) state.dirs[id] = r[3];
       render();
     });
@@ -441,6 +443,7 @@
       navLink('clubs', 'Clubs', state.clubs.length) +
       (d
         ? navLink('team-list', 'Équipes', d.teams.length) +
+          navLink('calendar', 'Calendrier', state.extra.planned ? calendarCount() : null) +
           navLink('teams', 'Composition') +
           navLink('players', 'Joueurs', d.players.length)
         : '') +
@@ -992,6 +995,311 @@
     doc.getElementById('adNewTeam').onclick = newTeam;
     wireTeamDetail(state.sel['team-list']);
   }
+  // ------------------------------------------------------------------------------------------ calendar (P1)
+  // The planned matches of the club (public pages P1, variants B + C of 2026-12-22): a page with the list and the form
+  // beside it, and the next match in the team sheet. Helpers in js/admin-calendar.js; server: migration 020.
+  function cal() {
+    return root.VolleyAdminCalendar;
+  }
+  function calendarCount() {
+    return cal().filter(state.extra.planned, 'upcoming', '', Date.now()).length;
+  }
+  function stateTag(key) {
+    return '<span class="ad-st ' + esc(key) + '">' + esc(cal().stateLabel(key)) + '</span>';
+  }
+  function placeText(home) {
+    return home ? 'DOM' : 'EXT';
+  }
+  function nextMatchHtml(teamId) {
+    if (!state.extra.planned || !cal()) return '';
+    var n = cal().nextOf(state.extra.planned, teamId, Date.now());
+    return (
+      '<div class="ad-lbl">Prochain match</div>' +
+      (n.next
+        ? '<div class="ad-ev"><b>' +
+          esc(cal().when(n.next.startsAt)) +
+          '</b><span>' +
+          esc(n.next.opponent) +
+          ' <span class="ad-mut">(' +
+          placeText(n.next.home) +
+          ')</span></span>' +
+          stateTag(n.next.status) +
+          '<small>' +
+          esc([n.next.venue, n.next.competition].filter(Boolean).join(' · ')) +
+          '</small></div>'
+        : '<p class="ad-note">Aucun match prévu.</p>') +
+      '<button class="ad-btn ghost sm" id="adTeamCalendar">Calendrier de l’équipe (' +
+      n.count +
+      ') ›</button>'
+    );
+  }
+  function plannedById(id) {
+    var list = state.extra.planned || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function segHtml(name, options, value) {
+    return (
+      '<div class="ad-seg" role="radiogroup" data-cal-seg="' +
+      name +
+      '">' +
+      options
+        .map(function (o) {
+          return (
+            '<button type="button" role="radio" data-value="' +
+            esc(o.key) +
+            '" aria-checked="' +
+            (o.key === value ? 'true' : 'false') +
+            '">' +
+            esc(o.label) +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div>'
+    );
+  }
+  function calendarForm(p) {
+    var d = state.data;
+    var f = p ? cal().fields(p.startsAt) : { date: '', time: '' };
+    var teamId = p ? p.teamId : state.cal.teamId || (d.teams[0] && d.teams[0].id) || '';
+    var teams = d.teams
+      .map(function (t) {
+        return (
+          '<option value="' + esc(t.id) + '"' + (t.id === teamId ? ' selected' : '') + '>' + esc(t.name) + '</option>'
+        );
+      })
+      .join('');
+    return (
+      (p
+        ? '<h2>' +
+          esc((p.team || '') + ' – ' + p.opponent) +
+          '</h2><div class="ad-mut">' +
+          esc(cal().when(p.startsAt)) +
+          (p.matchId ? ' · saisi' : ' · pas encore commencé') +
+          '</div><div class="ad-lbl">Match prévu</div>'
+        : '<h2>Prévoir un match</h2><div class="ad-mut">Heure du club (France)</div><div class="ad-lbl">Nouveau match</div>') +
+      '<form class="ad-form" id="adCalForm">' +
+      '<label class="full">Équipe<select class="ad-in" name="team">' +
+      teams +
+      '</select></label>' +
+      '<label>Date<input class="ad-in" type="date" name="date" value="' +
+      esc(f.date) +
+      '"></label>' +
+      '<label>Heure<input class="ad-in" type="time" name="time" value="' +
+      esc(f.time) +
+      '"></label>' +
+      '<label class="full">Adversaire<input class="ad-in" name="opponent" maxlength="80" value="' +
+      esc(p ? p.opponent : '') +
+      '"></label>' +
+      '<label>Lieu' +
+      segHtml(
+        'home',
+        [
+          { key: 'true', label: 'DOMICILE' },
+          { key: 'false', label: 'EXTÉRIEUR' },
+        ],
+        p && !p.home ? 'false' : 'true'
+      ) +
+      '</label>' +
+      '<label>Compétition<input class="ad-in" name="competition" maxlength="80" value="' +
+      esc((p && p.competition) || '') +
+      '"></label>' +
+      '<label class="full">Salle (affichée en public)<input class="ad-in" name="venue" maxlength="120" value="' +
+      esc((p && p.venue) || '') +
+      '"></label>' +
+      '<label class="full">État' +
+      segHtml('status', cal().STATES, p ? p.status : 'SCHEDULED') +
+      '</label>' +
+      '<p class="ad-err full" id="adCalErr" role="alert"></p>' +
+      '<div class="ad-form-btns full"><button class="ad-btn sm" type="submit">Enregistrer</button>' +
+      '<button class="ad-btn ghost sm" type="button" id="adCalCancel">Annuler</button>' +
+      (p ? '<button class="ad-btn ghost sm danger" type="button" id="adCalDelete">Supprimer</button>' : '') +
+      '</div></form>'
+    );
+  }
+  function renderCalendar() {
+    var d = state.data;
+    var C = cal();
+    var all = state.extra.planned;
+    var rows = all ? C.filter(all, state.cal.view, state.cal.teamId, Date.now()) : [];
+    var o = {
+      page: 'calendar',
+      file: 'calendrier.csv',
+      unit: ['match', 'matchs'],
+      attr: 'planned-row',
+      selected: state.sel.calendar,
+      sort: { key: 'date', dir: state.cal.view === 'past' ? 'desc' : 'asc' },
+      empty: all ? 'Aucun match ' + (state.cal.view === 'past' ? 'passé.' : 'à venir.') : 'Calendrier indisponible.',
+      rows: rows,
+      columns: [
+        {
+          key: 'date',
+          label: 'Date',
+          value: function (r) {
+            return r.startsAt;
+          },
+          text: function (r) {
+            return C.when(r.startsAt);
+          },
+        },
+        {
+          key: 'team',
+          label: 'Équipe',
+          value: function (r) {
+            return r.team || '';
+          },
+        },
+        {
+          key: 'opponent',
+          label: 'Adversaire',
+          value: function (r) {
+            return r.opponent;
+          },
+          text: function (r) {
+            return r.opponent + ' (' + placeText(r.home) + ')';
+          },
+          html: function (r) {
+            return esc(r.opponent) + ' <span class="ad-mut">(' + placeText(r.home) + ')</span>';
+          },
+        },
+        {
+          key: 'competition',
+          label: 'Compétition',
+          value: function (r) {
+            return r.competition || '';
+          },
+        },
+        {
+          key: 'status',
+          label: 'État',
+          value: function (r) {
+            return r.status;
+          },
+          text: function (r) {
+            return C.stateLabel(r.status);
+          },
+          html: function (r) {
+            return stateTag(r.status);
+          },
+        },
+      ],
+    };
+    var teams =
+      '<option value="">Toutes les équipes</option>' +
+      d.teams
+        .map(function (t) {
+          return (
+            '<option value="' +
+            esc(t.id) +
+            '"' +
+            (t.id === state.cal.teamId ? ' selected' : '') +
+            '>' +
+            esc(t.name) +
+            '</option>'
+          );
+        })
+        .join('');
+    var list =
+      headHtml(
+        'Calendrier',
+        esc(d.club.name) + ' · heure du club (France)',
+        CSV_BTN + '<button class="ad-btn sm" id="adCalNew">+ Prévoir un match</button>'
+      ) +
+      '<div class="ad-bar">' +
+      searchHtml('calendar', 'Rechercher un adversaire…') +
+      '<select class="ad-in ad-cal-team" id="adCalTeam" aria-label="Équipe">' +
+      teams +
+      '</select><select class="ad-in ad-cal-view" id="adCalView" aria-label="Période"><option value="upcoming"' +
+      (state.cal.view !== 'past' ? ' selected' : '') +
+      '>À venir</option><option value="past"' +
+      (state.cal.view === 'past' ? ' selected' : '') +
+      '>Passés</option></select></div>' +
+      listHtml(o);
+    var sel = state.sel.calendar;
+    var p = sel && sel !== 'new' ? plannedById(sel) : null;
+    var detail =
+      sel === 'new' || p ? calendarForm(p) : '<div class="ad-ph">Choisissez un match, ou « + Prévoir un match ».</div>';
+    renderShell(split(list, detail));
+    wireList(o, function (id) {
+      state.sel.calendar = id;
+      render();
+    });
+    doc.getElementById('adCalNew').onclick = function () {
+      state.sel.calendar = 'new';
+      render();
+    };
+    doc.getElementById('adCalTeam').onchange = function (e) {
+      state.cal.teamId = e.target.value;
+      render();
+    };
+    doc.getElementById('adCalView').onchange = function (e) {
+      state.cal.view = e.target.value;
+      render();
+    };
+    wireCalendarForm(p);
+  }
+  function wireCalendarForm(p) {
+    var form = doc.getElementById('adCalForm');
+    if (!form) return;
+    all('[data-cal-seg] [role=radio]', form).forEach(function (b) {
+      b.onclick = function () {
+        all('[role=radio]', b.parentNode).forEach(function (x) {
+          x.setAttribute('aria-checked', x === b ? 'true' : 'false');
+        });
+      };
+    });
+    function seg(name) {
+      var on = form.querySelector('[data-cal-seg="' + name + '"] [aria-checked="true"]');
+      return on ? on.getAttribute('data-value') : null;
+    }
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      var v = {
+        team: form.team.value,
+        date: form.date.value,
+        time: form.time.value,
+        opponent: form.opponent.value,
+        venue: form.venue.value,
+        competition: form.competition.value,
+      };
+      var bad = cal().check(v);
+      if (bad) {
+        doc.getElementById('adCalErr').textContent = bad;
+        return;
+      }
+      call('save_planned_match', {
+        p_id: p ? p.id : null,
+        p_team: v.team,
+        p_starts_at: cal().toIso(v.date, v.time),
+        p_opponent: v.opponent,
+        p_home: seg('home') !== 'false',
+        p_venue: v.venue,
+        p_competition: v.competition,
+        p_status: seg('status') || 'SCHEDULED',
+      }).then(function (id) {
+        toast('Enregistré');
+        state.sel.calendar = id || null;
+        return load();
+      }, fail);
+    };
+    doc.getElementById('adCalCancel').onclick = function () {
+      state.sel.calendar = null;
+      render();
+    };
+    var del = doc.getElementById('adCalDelete');
+    if (del)
+      del.onclick = function () {
+        if (!root.confirm('Supprimer le match contre « ' + p.opponent + ' » du ' + cal().when(p.startsAt) + ' ?'))
+          return;
+        call('delete_planned_match', { p_id: p.id }).then(function () {
+          toast('Supprimé');
+          state.sel.calendar = null;
+          return load();
+        }, fail);
+      };
+  }
+
   function teamDetail(id) {
     var d = state.data;
     var t = id ? teamById(d, id) : null;
@@ -1029,6 +1337,7 @@
       (f ? ' · ' + plural(f.followers, 'abonné', 'abonnés') : '') +
       '</div><div class="ad-lbl">Niveau</div>' +
       seg +
+      nextMatchHtml(t.id) +
       '<div class="ad-lbl">Photo de l’équipe · carte MVP « Toute l’équipe »</div>' +
       mediaBlock('TEAM', t.id, t.photo_path, t.photo_consent_at) +
       '<div class="ad-lbl">Effectif</div>' +
@@ -1039,6 +1348,13 @@
   }
   function wireTeamDetail(id) {
     if (!id) return;
+    var cal = doc.getElementById('adTeamCalendar');
+    if (cal)
+      cal.onclick = function () {
+        state.cal = { view: 'upcoming', teamId: id };
+        state.sel.calendar = null;
+        go('calendar');
+      };
     mediaWire(doc.getElementById('adDetail'));
     all('[data-ad-level]').forEach(function (b) {
       b.onclick = function () {
@@ -2060,6 +2376,7 @@
     if (state.page === 'teams') renderTeams();
     else if (state.page === 'players') renderPlayers();
     else if (state.page === 'team-list') renderTeamList();
+    else if (state.page === 'calendar') renderCalendar();
     else if (state.page === 'clubs') renderClubs();
     else renderOverview();
   }

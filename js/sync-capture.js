@@ -83,12 +83,36 @@
       }
     );
   }
+  // The planned match it was started from (public pages P1, migration 020) is linked to the server match. Best effort, as
+  // registerTeam: one try per page load until it works; ALREADY_LINKED (another match took it) is not tried again.
+  var triedPlanned = false;
+  function linkPlanned() {
+    var planned = match.planned && match.planned.id;
+    if (!planned || outbox.plannedLinked || triedPlanned) return Promise.resolve();
+    triedPlanned = true;
+    return Promise.resolve(
+      rpc('link_planned_match', { p_planned: planned, p_match: match.capture.serverMatchId })
+    ).then(
+      function (r) {
+        if (r && (!r.error || /ALREADY_LINKED/.test(r.error.message || ''))) {
+          outbox.plannedLinked = true;
+          save(outbox);
+        }
+      },
+      function () {
+        /* offline or refused: tried again at the next start */
+      }
+    );
+  }
+  function afterCreated() {
+    return registerTeam().then(linkPlanned);
+  }
   function ensureCreated() {
-    if (outbox.created) return registerTeam();
+    if (outbox.created) return afterCreated();
     return client.createMatch(match.capture.clubId, match.name).then(function () {
       outbox.created = true;
       save(outbox);
-      return registerTeam();
+      return afterCreated();
     });
   }
   // The match object changes during the match (set, line-up, substitutions): each new version travels as MATCH_UPDATED.

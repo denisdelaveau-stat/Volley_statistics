@@ -21,8 +21,8 @@ the work starts; each step is declared (progress) and each row is closed (done, 
 UserPromptSubmit hook prints the state of the board into Claude's context at each message, as a reminder.
 
 Usage of the plan (SYS-FACTORY-48): Claude Code gives the use of its limits (5-hour session, week) only to the status
-line command, on its standard input. The « statusline » command keeps them in .claude/progress/usage.json and the
-board shows them on its first line, with the reset times and the time they were read.
+line command, on its standard input; the « statusline » command prints them there. The board no longer shows them
+(product owner, 2026-12-22).
 
 Percent and time left of a running task:
 - with --log (a push, a test run): the last « [ NN%] » of pytest in the log; the end of the push (« -> » line, « error:
@@ -46,17 +46,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 STATE_DIR = ROOT / ".claude" / "progress"
 TASKS = STATE_DIR / "tasks.json"
-USAGE = STATE_DIR / "usage.json"  # last limits read by the status line (SYS-FACTORY-48)
 PID = STATE_DIR / "watch.pid"
 HISTORY = STATE_DIR / "history.json"  # estimate against actual time of finished tasks, kept across sessions
 # Calibration (SYS-FACTORY-46): the estimates are multiplied by the median ratio actual / estimate of the last finished
 # tasks. Before three tasks are measured, the prior of 2026-12-22 applies: MVP M2 was estimated at 2 h and took about
 # 35 min, the progress board at 40 min and took about 20 min, the M2 mock-ups at 20 min and took 4 min.
-PRIOR = 0.3
+PRIOR = 1.0
 SAMPLES = 10
 # Re-estimation (SYS-FACTORY-47): a running task past its corrected estimate is given a quarter of its elapsed time more
 # (at least 2 min), and a running task without news for this long is flagged « à vérifier ».
 STALE_MIN = 20
+# Under this many minutes worked, the pace is not measured yet: the time left is the share of the estimate still to do.
+PACE_MIN = 10
 BOARD = ROOT / "AVANCEMENT.md"
 IDLE_STOP_HOURS = 6  # the detached watcher stops after this long without a running task
 
@@ -131,7 +132,7 @@ def factor(history=None):
     samples.sort()
     mid = len(samples) // 2
     median = samples[mid] if len(samples) % 2 else (samples[mid - 1] + samples[mid]) / 2
-    return min(3.0, max(0.1, median)), len(samples)
+    return min(2.0, max(0.5, median)), len(samples)
 
 
 def record(t, at):
@@ -140,7 +141,7 @@ def record(t, at):
         return
     if str(t.get("id", "")).startswith("ci_"):  # a CI run waits on GitHub: it says nothing of Claude's estimates
         return
-    actual = (at - datetime.datetime.fromisoformat(t["started"])).total_seconds() / 60
+    actual = worked(t, at)
     if actual < 1:
         return
     history = load_history() + [{"id": t["id"], "estimate": t["estimate"], "actual": round(actual, 1), "date": at.date().isoformat()}]
@@ -148,12 +149,18 @@ def record(t, at):
     HISTORY.write_text(json.dumps(history[-100:], ensure_ascii=False, indent=1), encoding="utf-8")
 
 
+def worked(t, at):
+    """Minutes worked on a task: the runs before a block (« spent ») plus the current run (SYS-FACTORY-50)."""
+    spent = t.get("spent") or 0
+    if t.get("state") != "running" or not t.get("started"):
+        return spent
+    return spent + (at - datetime.datetime.fromisoformat(t["started"])).total_seconds() / 60
+
+
 def measure(t, at, k=1.0):
     """Updates a running task from its log; returns (percent, elapsed min, left min or None, note).
     note: '' (on track), 'réestimé' (the time left is computed again from the time spent) or 'à vérifier' (stale)."""
-    started = datetime.datetime.fromisoformat(t["started"]) if t.get("started") else None
-    ended = datetime.datetime.fromisoformat(t["ended"]) if t.get("ended") else None
-    elapsed = ((ended or at) - started).total_seconds() / 60 if started else 0
+    elapsed = worked(t, at)
     est = t.get("estimate") * k if t.get("estimate") else None
     if t["state"] == "done":
         return 100, elapsed, 0, ""
@@ -170,7 +177,10 @@ def measure(t, at, k=1.0):
     stale = (at - updated).total_seconds() / 60 > STALE_MIN
     said = t.get("pct")
     if said and 0 < said < 100 and (elapsed >= 1 or not est):  # the progress Claude declared at a step: the rest at the pace measured so far
-        return said, elapsed, elapsed * (100 - said) / said, "à vérifier" if stale else "réestimé"
+        left = elapsed * (100 - said) / said
+        if est and elapsed < PACE_MIN:  # too few minutes to know the pace: the share of the estimate still to do
+            left = est * (100 - said) / 100
+        return said, elapsed, left, "à vérifier" if stale else "réestimé"
     if est:
         left = est - elapsed
         note = "à vérifier" if stale else ""
@@ -216,10 +226,6 @@ def statusline(stdin=None):
     except ValueError:
         data = {}
     limits = read_limits(data)
-    if limits:
-        STATE_DIR.mkdir(parents=True, exist_ok=True)
-        USAGE.write_text(json.dumps({"at": now().isoformat(), **limits}), encoding="utf-8")
-        render()
     print(usage_text(limits) if limits else "Usage : pas encore relevé")
     return 0
 
@@ -231,21 +237,10 @@ def usage_text(limits, at=None):
         return " (reset " + datetime.datetime.fromtimestamp(float(value)).strftime(fmt) + ")"
     parts = []
     if "session" in limits:
-        parts.append(f"session {limits['session']['pct']:.0f} %{reset(limits['session'].get('resets'), '%H:%M')}")
+        parts.append(f"session (5 h) {limits['session']['pct']:.0f} % consommés{reset(limits['session'].get('resets'), '%H:%M')}")
     if "week" in limits:
-        parts.append(f"semaine {limits['week']['pct']:.0f} %{reset(limits['week'].get('resets'), '%d/%m %H:%M')}")
-    return "Usage : " + " · ".join(parts) + (f" — relevé à {at:%H:%M}" if at else "")
-
-
-def usage_line():
-    try:
-        u = json.loads(USAGE.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return ("**Usage** : pas encore relevé. Claude Code ne donne ces chiffres qu'à sa ligne d'état, que l'extension "
-                "VS Code ne fait pas tourner : lance `claude` dans un terminal à la racine du projet ; après sa première "
-                "réponse, la session et la semaine s'affichent ici.")
-    text = usage_text(u, datetime.datetime.fromisoformat(u["at"]))
-    return "**Usage** :" + text[len("Usage :"):]
+        parts.append(f"semaine {limits['week']['pct']:.0f} % consommés{reset(limits['week'].get('resets'), '%d/%m %H:%M')}")
+    return "Usage : crédits Claude, " + " · ".join(parts) + (f" — relevé à {at:%H:%M}" if at else "")
 
 
 def render(tasks=None, at=None):
@@ -253,7 +248,8 @@ def render(tasks=None, at=None):
     tasks = load() if tasks is None else tasks
     rows, total = [], 0.0
     k, measured = factor()
-    for t in sorted(tasks, key=lambda t: (ORDER.get(t["state"], 9), t.get("added", ""))):
+    # A finished task leaves the board (product owner, 2026-12-22); blocked and failed ones stay until removed.
+    for t in sorted((t for t in tasks if t["state"] != "done"), key=lambda t: (ORDER.get(t["state"], 9), t.get("added", ""))):
         pct, elapsed, left, note = measure(t, at, k)
         if left and t["state"] in ("running", "todo"):
             total += left
@@ -264,12 +260,10 @@ def render(tasks=None, at=None):
         reason = t.get("reason") if t["state"] in ("blocked", "failed") else None
         state = LABEL.get(t["state"], t["state"]) + (f" ({reason})" if reason else "")
         rows.append(f"| {t['title']} | {state} | {bar} {pct if pct is not None else '—'}{' %' if pct is not None else ''} | "
-                    f"{minutes(elapsed) if t.get('started') else '—'} | {left_txt} |")
+                    f"{minutes(elapsed) if t.get('started') or t.get('spent') else '—'} | {left_txt} |")
     running = sum(t["state"] == "running" for t in tasks)
     head = [
         "# Avancement",
-        "",
-        usage_line(),
         "",
         f"Mis à jour à **{at:%H:%M}** (chaque minute) · {running} en cours · temps restant estimé : **{minutes(total) if total else '—'}**",
         "",
@@ -289,7 +283,13 @@ def render(tasks=None, at=None):
 
 def watch(every):
     idle_since = time.time()
+    me = Path(__file__).resolve()
+    born = me.stat().st_mtime
     while True:
+        # This script was changed (a new version of the board): a new watcher runs the new code, this one stops.
+        if me.stat().st_mtime != born:
+            PID.unlink(missing_ok=True)
+            return daemon()
         tasks = load()
         before = json.dumps(tasks)
         render(tasks)
@@ -363,7 +363,7 @@ def main(argv=None):
         if not t:
             t = {"id": args.id, "added": at, "title": args.title or args.id}
             tasks.append(t)
-        if t.get("state") != "running" or not t.get("started"):  # a task already running keeps its start
+        if t.get("state") != "running" or not t.get("started"):  # a new run; the time before a block stays in « spent »
             t["started"] = at
         t.update(state="running", reason=None)
         t.pop("ended", None)
@@ -383,6 +383,9 @@ def main(argv=None):
             return 1
         if args.cmd == "done" and t.get("state") == "running":
             record(t, now())
+        if t.get("state") == "running":  # the time of this run is kept: a block never resets the clock
+            t["spent"] = round(worked(t, now()), 1)
+            t["started"] = None
         t["state"], t["ended"] = ("done", at) if args.cmd == "done" else ("blocked", at)
         if args.cmd == "block":
             t["reason"] = args.reason

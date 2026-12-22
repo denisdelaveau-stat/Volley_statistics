@@ -30,7 +30,7 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 ## 2. Serveur de production (A4)
 
 - [ ] **toi** : projet Supabase de production sur un forfait payant (sauvegardes quotidiennes).
-- [ ] **moi** : migrations 001 à 018 appliquées en production ; fonction `notify-match-start` à jour (résultat final) ; tests pgTAP verts en production.
+- [ ] **moi** : migrations 001 à 022 appliquées en production ; fonction `notify-match-start` à jour (résultat final) ; tests pgTAP verts en production.
 - [ ] **toi + moi** : une restauration de sauvegarde essayée une fois, notée (SYS-SHARE-27, SYS-SERVER-16).
 - [ ] **toi** : confirmation d'email activée en production (désactivée sur le projet de test).
 - [ ] **toi** : en production, adresses de retour de l'appli (« Redirect URLs ») et serveur SMTP pour les liens e-mail
@@ -68,6 +68,13 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
       coupure de réseau pendant le match.
 - [ ] **toi** : vidéo Twitch sur une vraie chaîne pendant un vrai match : lecteur affiché, retard de 6 s ressenti juste,
       iPhone 13 en portrait et en paysage, ordinateur.
+
+## 5 bis. Pages publiques des clubs et des équipes
+
+- [ ] **moi** : tranches P1 à P7 de [PUBLIC-PAGES](PUBLIC-PAGES.md) (matchs planifiés, résumé public d'un match fini,
+      adresses stables et QR code, page club v2, page équipe, contrôles et journal, suivre un club) ; décision du
+      2026-12-22 : toute la V1 de la spec externe dans la 1.0.
+- [ ] **toi** : points ouverts de PUBLIC-PAGES §5 (photo d'équipe en public, équipes de jeunes, règle des résultats).
 
 ## 6. Défauts connus à corriger avant la sortie
 

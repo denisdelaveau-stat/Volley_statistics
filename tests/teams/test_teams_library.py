@@ -21,6 +21,10 @@ def test_team_management_editor_saves_reusable_team(browser):
         page.fill("#teamPlayerName", f"Player {index + 1}")
         page.select_option("#teamPlayerPosition", role)
         page.click("#teamAdd")
+        # CI flake (build 615): the first player was once missing; wait for each row before the next one.
+        page.wait_for_function(
+            "n => document.querySelector('#teamRosterCount').textContent === '· ' + n", arg=index + 1
+        )
     page.fill("#teamName", "Antibes U18")
     page.click("#teamsSave")
     page.wait_for_function("() => !document.querySelector('#teamOverview').hidden")

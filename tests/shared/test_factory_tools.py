@@ -143,9 +143,10 @@ def test_the_estimates_are_corrected_by_the_measured_ratio_of_finished_tasks(tmp
     assert pb.factor() == (pb.PRIOR, 0)  # nothing measured yet: the prior of 2026-12-22
     pb.main(["add", "m3", "MVP M3", "--estimate", "90"])
     assert f"~{pb.minutes(90 * pb.PRIOR)}" in pb.render()
-    history = [{"estimate": 60, "actual": a} for a in (12, 30, 18, 600)]  # ratios 0.2, 0.5, 0.3, 10
-    assert pb.factor(history) == (0.4, 4)  # median, so one outlier does not move it much
-    assert pb.factor([{"estimate": 10, "actual": 100}] * 3) == (3.0, 3)  # clamped
+    history = [{"estimate": 60, "actual": a} for a in (36, 60, 48, 600)]  # ratios 0.6, 1.0, 0.8, 10
+    assert pb.factor(history) == (0.9, 4)  # median, so one outlier does not move it much
+    assert pb.factor([{"estimate": 10, "actual": 100}] * 3) == (2.0, 3)  # clamped between 0.5 and 2
+    assert pb.factor([{"estimate": 100, "actual": 5}] * 3) == (0.5, 3)
     # A task running again keeps its start; « done » records its actual time against its estimate.
     pb.main(["start", "m3"])
     tasks = pb.load()
@@ -161,6 +162,34 @@ def test_the_estimates_are_corrected_by_the_measured_ratio_of_finished_tasks(tmp
     pb.main(["start", "ci_1", "CI", "--estimate", "40"])
     pb.main(["done", "ci_1"])
     assert len(pb.load_history()) == 1  # a CI run is not a measure of the estimates
+
+
+def test_a_block_keeps_the_time_already_worked(tmp_path, monkeypatch):
+    """SYS-FACTORY-50: blocking then starting again never resets the clock of a task."""
+    pb = load("progress_board", "tools/progress_board.py")
+    for name, value in (("STATE_DIR", tmp_path), ("TASKS", tmp_path / "tasks.json"), ("BOARD", tmp_path / "AVANCEMENT.md"),
+                        ("HISTORY", tmp_path / "history.json")):
+        monkeypatch.setattr(pb, name, value)
+    pb.main(["start", "p3", "P3", "--estimate", "60"])
+    tasks = pb.load()
+    pb.find(tasks, "p3")["started"] = (pb.now() - datetime.timedelta(minutes=40)).isoformat()
+    pb.save(tasks)
+    pb.main(["block", "p3", "attend ton choix"])
+    assert 39.5 <= pb.find(pb.load(), "p3")["spent"] <= 41
+    assert "| 40 min |" in pb.render() or "| 41 min |" in pb.render()
+    pb.main(["start", "p3"])
+    tasks = pb.load()
+    pb.find(tasks, "p3")["started"] = (pb.now() - datetime.timedelta(minutes=10)).isoformat()
+    pb.save(tasks)
+    pb.main(["done", "p3"])
+    assert 49.5 <= pb.load_history()[-1]["actual"] <= 51
+    # Under 10 min worked the pace is unknown: the share of the estimate still to do (not « 0 min »).
+    pb.main(["start", "p4", "P4", "--estimate", "40"])
+    tasks = pb.load()
+    pb.find(tasks, "p4")["started"] = (pb.now() - datetime.timedelta(minutes=2)).isoformat()
+    pb.save(tasks)
+    pb.main(["progress", "p4", "70"])
+    assert "~12 min" in pb.render() or "~11 min" in pb.render()
 
 
 def test_the_time_left_is_estimated_again_as_the_work_goes(tmp_path, monkeypatch):
@@ -189,36 +218,38 @@ def test_the_time_left_is_estimated_again_as_the_work_goes(tmp_path, monkeypatch
     pb.main(["block", "m3", "attend ton OK"])
     pb.main(["start", "m3"])
     pb.main(["done", "m3"])
-    assert "attend" not in (tmp_path / "AVANCEMENT.md").read_text(encoding="utf-8")
+    board = (tmp_path / "AVANCEMENT.md").read_text(encoding="utf-8")
+    assert "attend" not in board
+    # A finished task leaves the board (product owner, 2026-12-22).
+    assert "| fait |" not in board
 
 
-def test_the_board_shows_the_usage_of_the_plan_read_by_the_status_line(tmp_path, monkeypatch, capsys):
+def test_the_status_line_prints_the_usage_of_the_plan_and_the_board_does_not(tmp_path, monkeypatch, capsys):
     import io
 
     pb = load("progress_board", "tools/progress_board.py")
     for name, value in (("STATE_DIR", tmp_path), ("TASKS", tmp_path / "tasks.json"), ("BOARD", tmp_path / "AVANCEMENT.md"),
-                        ("HISTORY", tmp_path / "history.json"), ("USAGE", tmp_path / "usage.json")):
+                        ("HISTORY", tmp_path / "history.json")):
         monkeypatch.setattr(pb, name, value)
-    assert "**Usage** : pas encore relevé" in pb.render([])
-    # Signed in with an API key, or before the first answer: no limits, nothing written.
+    # Signed in with an API key, or before the first answer: no limits.
     assert pb.statusline(io.StringIO('{"model": {"id": "x"}}')) == 0
-    assert "pas encore relevé" in capsys.readouterr().out and not (tmp_path / "usage.json").exists()
+    assert "pas encore relevé" in capsys.readouterr().out
     reset = datetime.datetime(2026, 12, 22, 15, 30).timestamp()
     data = {"rate_limits": {"five_hour": {"used_percentage": 42.4, "resets_at": reset},
                             "seven_day": {"used_percentage": 17, "resets_at": reset}}}
     assert pb.statusline(io.StringIO(json.dumps(data))) == 0
-    assert capsys.readouterr().out.strip() == "Usage : session 42 % (reset 15:30) · semaine 17 % (reset 22/12 15:30)"
-    first = (tmp_path / "AVANCEMENT.md").read_text(encoding="utf-8").splitlines()[2]
-    assert first.startswith("**Usage** : session 42 % (reset 15:30) · semaine 17 %") and "— relevé à " in first
+    assert capsys.readouterr().out.strip() == "Usage : crédits Claude, session (5 h) 42 % consommés (reset 15:30) · semaine 17 % consommés (reset 22/12 15:30)"
     # Only the week given: the session part is left out.
     assert pb.statusline(io.StringIO(json.dumps({"rate_limits": {"seven_day": {"used_percentage": 3}}}))) == 0
-    assert capsys.readouterr().out.strip() == "Usage : semaine 3 %"
+    assert capsys.readouterr().out.strip() == "Usage : crédits Claude, semaine 3 % consommés"
+    # The board shows no usage (product owner, 2026-12-22: « enlève usage de la page avancement »).
+    assert "Usage" not in pb.render([]) and not (tmp_path / "usage.json").exists()
 
 
 def test_the_board_reminds_claude_of_its_state_at_each_message(tmp_path, monkeypatch):
     pb = load("progress_board", "tools/progress_board.py")
     for name, value in (("STATE_DIR", tmp_path), ("TASKS", tmp_path / "tasks.json"), ("BOARD", tmp_path / "AVANCEMENT.md"),
-                        ("HISTORY", tmp_path / "history.json"), ("USAGE", tmp_path / "usage.json")):
+                        ("HISTORY", tmp_path / "history.json")):
         monkeypatch.setattr(pb, name, value)
     assert "aucune tâche en cours ni à faire" in pb.remind([])
     assert pb.main(["start", "srv", "Serveur", "--estimate", "40"]) == 0

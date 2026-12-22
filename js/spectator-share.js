@@ -22,7 +22,9 @@
     // Back from the e-mail link of « ÊTRE PRÉVENU » (js/spectator-notify.js): the address has lost the link of the
     // match; the request waiting on this device gives it back.
     var directory = /^#clubs(&|$)/.test(location.hash),
-      isId = /^[0-9a-f-]{32,40}$/;
+      isId = /^[0-9a-f-]{32,40}$/,
+      // The address of a club or a team: its slug (« club-atlantique », migration 022) or its id (older links).
+      isAddr = /^[0-9a-z-]{1,64}$/i;
     if (!q.share && !q.club && !q.supporter && !q.public && !directory && !(stored && stored.token)) {
       try {
         var p = window.VolleyDomain.readStored(window.VolleyDomain.STORAGE.notifyPending, null);
@@ -38,7 +40,14 @@
     if (/^#clubs(&|$)/.test(location.hash) || (q.public && isId.test(q.public))) {
       // The directory « Clubs » and a match of a public team (slice S4): no token, the public key of the device.
       stored = /^#clubs/.test(location.hash)
-        ? { token: 'clubs', kind: 'DIRECTORY', club: isId.test(q.c || '') ? q.c : '', project: '', key: '' }
+        ? {
+            token: 'clubs',
+            kind: 'DIRECTORY',
+            club: isAddr.test(q.c || '') ? q.c : '',
+            team: isAddr.test(q.t || '') ? q.t : '',
+            project: '',
+            key: '',
+          }
         : { token: q.public, kind: 'PUBLIC', project: '', key: '' };
       try {
         sessionStorage.setItem(TOKEN_KEY, JSON.stringify(stored));
@@ -405,7 +414,7 @@
       app = document.getElementById('spectatorApp');
     if (app) app.hidden = true;
     if (!C) return invalid();
-    C.start({ client: client, club: found.club || '', open: openPublic });
+    C.start({ client: client, club: found.club || '', team: found.team || '', open: openPublic });
   }
 
   // A supporter: the match is read through the account (function supporter_match), never through a token.

@@ -204,3 +204,129 @@
   font-size: 13px;
   line-height: 1.4;
 }
+
+/* Share a public page (P3, mock-up C): « ↗ PARTAGER » in the head, « ↗ » on each team, the sheet
+   (js/spectator-page-share.js). UI-SPECTATOR-20. */
+.clubs-share {
+  flex: none;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 12px;
+  border: 2px solid #f5c518;
+  border-radius: 999px;
+  background: transparent;
+  color: #f5c518;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.clubs-team-row .clubs-follow {
+  margin-left: auto;
+}
+.clubs-team-share {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #2d4a7a;
+  border-radius: 50%;
+  background: #1c3157;
+  color: #eaf2ff;
+  font-size: 18px;
+}
+.page-share {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 520px;
+  margin: auto auto 0;
+  padding: 18px 20px max(24px, env(safe-area-inset-bottom));
+  border: 1px solid #27406b;
+  border-radius: 22px 22px 0 0;
+  background: #0f1d33;
+  color: #eaf2ff;
+}
+.page-share::backdrop {
+  background: rgba(0, 0, 0, 0.65);
+}
+.page-share-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.page-share h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.page-share-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: #1c3157;
+  color: #eaf2ff;
+  font-size: 17px;
+}
+.page-share-sub {
+  margin: 2px 0 14px;
+  color: #9fb3d1;
+  font-size: 15px;
+}
+.page-share-qr {
+  width: 200px;
+  margin: 0 auto 14px;
+  padding: 10px;
+  border-radius: 14px;
+  background: #fff;
+}
+.page-share-qr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.page-share-addr {
+  margin-bottom: 14px;
+  padding: 12px;
+  border: 1px solid #27406b;
+  border-radius: 12px;
+  background: #06142a;
+  color: #cfe0ff;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.page-share-row {
+  display: flex;
+  gap: 10px;
+}
+.page-share-main,
+.page-share-alt {
+  flex: 1;
+  min-height: 48px;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 900;
+}
+.page-share-main {
+  border: 0;
+  background: #f5c518;
+  color: #1a1300;
+}
+.page-share-alt {
+  border: 1px solid #2d4a7a;
+  background: #1c3157;
+  color: #eaf2ff;
+}
+.page-share-poster {
+  width: 100%;
+  margin-top: 10px;
+}
+.page-share-msg {
+  min-height: 20px;
+  margin: 10px 0 0;
+  color: #9fb3d1;
+  font-size: 14px;
+  text-align: center;
+}
