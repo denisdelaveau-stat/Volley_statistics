@@ -7,6 +7,7 @@ when Claude is silent.
 
     python tools/progress_board.py add ID "Titre" [--estimate MIN]     # a task to do, with its estimate in minutes
     python tools/progress_board.py start ID ["Titre"] [--log FILE] [--estimate MIN]
+    python tools/progress_board.py progress ID PCT                     # progress reached at a step (re-estimation)
     python tools/progress_board.py done ID | block ID "raison" | remove ID
     python tools/progress_board.py clear                                # drop the finished tasks
     python tools/progress_board.py render                               # write AVANCEMENT.md once
@@ -16,8 +17,10 @@ when Claude is silent.
 Percent and time left of a running task:
 - with --log (a push, a test run): the last « [ NN%] » of pytest in the log; the end of the push (« -> » line, « error:
   failed to push ») or of pytest (« N passed in Xs ») closes the task on its own; time left = elapsed × (100 − p) / p;
-- without a log: elapsed against the estimate (at most 95 % until « done »); past the estimate the table says
-  « dépassé ».
+- without a log: the progress declared at the last step (« progress »), the time left = elapsed × (100 − p) / p;
+  else elapsed against the corrected estimate; past it, a quarter of the elapsed time more (at least 2 min), marked
+  « réestimé » (SYS-FACTORY-47). Every minute the board computes again; a running task without news for 20 min is
+  marked « à vérifier ».
 """
 
 import argparse
@@ -40,6 +43,9 @@ HISTORY = STATE_DIR / "history.json"  # estimate against actual time of finished
 # 35 min, the progress board at 40 min and took about 20 min, the M2 mock-ups at 20 min and took 4 min.
 PRIOR = 0.3
 SAMPLES = 10
+# Re-estimation (SYS-FACTORY-47): a running task past its corrected estimate is given a quarter of its elapsed time more
+# (at least 2 min), and a running task without news for this long is flagged « à vérifier ».
+STALE_MIN = 20
 BOARD = ROOT / "AVANCEMENT.md"
 IDLE_STOP_HOURS = 6  # the detached watcher stops after this long without a running task
 
@@ -130,26 +136,35 @@ def record(t, at):
 
 
 def measure(t, at, k=1.0):
-    """Updates a running task from its log; returns (percent, elapsed min, left min or None, overdue)."""
+    """Updates a running task from its log; returns (percent, elapsed min, left min or None, note).
+    note: '' (on track), 'réestimé' (the time left is computed again from the time spent) or 'à vérifier' (stale)."""
     started = datetime.datetime.fromisoformat(t["started"]) if t.get("started") else None
     ended = datetime.datetime.fromisoformat(t["ended"]) if t.get("ended") else None
     elapsed = ((ended or at) - started).total_seconds() / 60 if started else 0
     est = t.get("estimate") * k if t.get("estimate") else None
     if t["state"] == "done":
-        return 100, elapsed, 0, False
+        return 100, elapsed, 0, ""
     if t["state"] in ("todo", "blocked", "failed"):
-        return None, elapsed, est if t["state"] == "todo" else None, False
+        return None, elapsed, est if t["state"] == "todo" else None, ""
     pct, end = read_log(t["log"]) if t.get("log") else (None, None)
     if end:
         t["state"], t["ended"] = ("done" if end == "ok" else "failed"), at.isoformat()
         return measure(t, at, k)
     if pct:
         left = elapsed * (100 - pct) / pct if pct < 100 else 0
-        return pct, elapsed, left, False
+        return pct, elapsed, left, ""
+    updated = datetime.datetime.fromisoformat(t.get("updated") or t["started"]) if t.get("started") else at
+    stale = (at - updated).total_seconds() / 60 > STALE_MIN
+    said = t.get("pct")
+    if said and 0 < said < 100:  # the progress Claude declared at a step: the rest at the pace measured so far
+        return said, elapsed, elapsed * (100 - said) / said, "à vérifier" if stale else "réestimé"
     if est:
-        pct = min(95, int(100 * elapsed / est)) if est else None
-        return pct, elapsed, max(0, est - elapsed), elapsed > est
-    return None, elapsed, None, False
+        left = est - elapsed
+        note = "à vérifier" if stale else ""
+        if left <= 0:  # past the estimate: re-estimated from the time spent, never « 0 »
+            left, note = max(2.0, elapsed * 0.25), note or "réestimé"
+        return min(95, int(100 * elapsed / (elapsed + left))), elapsed, left, note
+    return None, elapsed, None, "à vérifier" if stale else ""
 
 
 def render(tasks=None, at=None):
@@ -158,12 +173,15 @@ def render(tasks=None, at=None):
     rows, total = [], 0.0
     k, measured = factor()
     for t in sorted(tasks, key=lambda t: (ORDER.get(t["state"], 9), t.get("added", ""))):
-        pct, elapsed, left, overdue = measure(t, at, k)
+        pct, elapsed, left, note = measure(t, at, k)
         if left and t["state"] in ("running", "todo"):
             total += left
         bar = "▓" * (pct // 10) + "░" * (10 - pct // 10) if pct is not None else ""
-        left_txt = "—" if t["state"] in ("done", "blocked", "failed") else ("dépassé" if overdue else (f"~{minutes(left)}" if left is not None else "?"))
-        state = LABEL.get(t["state"], t["state"]) + (f" ({t['reason']})" if t.get("reason") else "")
+        left_txt = "—" if t["state"] in ("done", "blocked", "failed") else (f"~{minutes(left)}" if left is not None else "?")
+        if note:
+            left_txt += f" ({note})"
+        reason = t.get("reason") if t["state"] in ("blocked", "failed") else None
+        state = LABEL.get(t["state"], t["state"]) + (f" ({reason})" if reason else "")
         rows.append(f"| {t['title']} | {state} | {bar} {pct if pct is not None else '—'}{' %' if pct is not None else ''} | "
                     f"{minutes(elapsed) if t.get('started') else '—'} | {left_txt} |")
     running = sum(t["state"] == "running" for t in tasks)
@@ -234,6 +252,7 @@ def main(argv=None):
     a = sub.add_parser("add"); a.add_argument("id"); a.add_argument("title"); a.add_argument("--estimate", type=float)
     s = sub.add_parser("start"); s.add_argument("id"); s.add_argument("title", nargs="?"); s.add_argument("--log"); s.add_argument("--estimate", type=float)
     d = sub.add_parser("done"); d.add_argument("id")
+    g = sub.add_parser("progress"); g.add_argument("id"); g.add_argument("pct", type=int)
     b = sub.add_parser("block"); b.add_argument("id"); b.add_argument("reason")
     r = sub.add_parser("remove"); r.add_argument("id")
     sub.add_parser("clear"); sub.add_parser("render"); sub.add_parser("daemon")
@@ -258,9 +277,16 @@ def main(argv=None):
             t["started"] = at
         t.update(state="running", reason=None)
         t.pop("ended", None)
+        if args.estimate is not None:
+            t.pop("pct", None)  # a new estimate replaces the declared progress
         for key in ("title", "log", "estimate"):
             if getattr(args, key) is not None:
                 t[key] = getattr(args, key)
+    elif args.cmd == "progress":
+        if not t:
+            print(f"Tâche inconnue : {args.id}", file=sys.stderr)
+            return 1
+        t["pct"] = max(0, min(99, args.pct))
     elif args.cmd in ("done", "block"):
         if not t:
             print(f"Tâche inconnue : {args.id}", file=sys.stderr)
@@ -270,10 +296,14 @@ def main(argv=None):
         t["state"], t["ended"] = ("done", at) if args.cmd == "done" else ("blocked", at)
         if args.cmd == "block":
             t["reason"] = args.reason
+        else:
+            t.pop("reason", None)
     elif args.cmd == "remove":
         tasks = [x for x in tasks if x["id"] != args.id]
     elif args.cmd == "clear":
         tasks = [x for x in tasks if x["state"] != "done"]
+    if t is not None and args.cmd != "remove":
+        t["updated"] = at  # any news of a task: it is not stale
     save(tasks)
     render(tasks)
     save(tasks)

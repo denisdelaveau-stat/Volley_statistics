@@ -121,7 +121,9 @@ def test_the_progress_board_shows_each_task_with_its_state_and_time_left(tmp_pat
     assert "en cours" in rows["Spec"] and "~26 min" in rows["Spec"]
     assert "à faire" in rows["MVP M2"] and "~2 h 00" in rows["MVP M2"]
     assert "temps restant estimé : **2 h 38**" in board
-    assert pb.render(tasks, at=t0 + datetime.timedelta(minutes=45)).count("dépassé") == 1  # Spec past its estimate
+    late = pb.render(tasks, at=t0 + datetime.timedelta(minutes=45))
+    # Spec, past its estimate and without news for 45 min: re-estimated from the time spent, and flagged.
+    assert "| Spec | en cours |" in late and "~11 min (à vérifier)" in late and "dépassé" not in late
     log.write_text("....   [100%]\n 342 passed, 29 skipped in 61.2s\n * [new branch]      b -> b\n", encoding="utf-8")
     pb.render(tasks)
     assert pb.find(tasks, "push")["state"] == "done"
@@ -156,3 +158,32 @@ def test_the_estimates_are_corrected_by_the_measured_ratio_of_finished_tasks(tmp
     pb.main(["done", "m3"])
     recorded = pb.load_history()[-1]
     assert recorded["estimate"] == 60 and 19.5 <= recorded["actual"] <= 21
+
+
+def test_the_time_left_is_estimated_again_as_the_work_goes(tmp_path, monkeypatch):
+    pb = load("progress_board", "tools/progress_board.py")
+    for name, value in (("STATE_DIR", tmp_path), ("TASKS", tmp_path / "tasks.json"), ("BOARD", tmp_path / "AVANCEMENT.md"),
+                        ("HISTORY", tmp_path / "history.json")):
+        monkeypatch.setattr(pb, name, value)
+    (tmp_path / "history.json").write_text(json.dumps([{"estimate": 10, "actual": 10}] * 3), encoding="utf-8")  # ×1
+    pb.main(["start", "m3", "M3", "--estimate", "30"])
+    tasks = pb.load()
+    t = pb.find(tasks, "m3")
+    t0 = datetime.datetime.fromisoformat(t["started"])
+    row = lambda board: [l for l in board.splitlines() if l.startswith("| M3 |")][0]  # noqa: E731
+    assert "~20 min |" in row(pb.render(tasks, at=t0 + datetime.timedelta(minutes=10)))  # on track
+    # Past the estimate with recent news: a quarter of the time spent more, « réestimé », never « 0 ».
+    t["updated"] = (t0 + datetime.timedelta(minutes=35)).isoformat()
+    assert "~10 min (réestimé)" in row(pb.render(tasks, at=t0 + datetime.timedelta(minutes=40)))
+    # The progress declared at a step wins: 60 % after 12 min leaves 8 min.
+    t["pct"], t["updated"] = 60, (t0 + datetime.timedelta(minutes=12)).isoformat()
+    assert "60 %" in row(pb.render(tasks, at=t0 + datetime.timedelta(minutes=12))) and "~8 min (réestimé)" in row(
+        pb.render(tasks, at=t0 + datetime.timedelta(minutes=12)))
+    # No news for more than 20 min: « à vérifier ».
+    assert "(à vérifier)" in row(pb.render(tasks, at=t0 + datetime.timedelta(minutes=40)))
+    # The command « progress » records it, and a finished task no longer shows its old reason.
+    assert pb.main(["progress", "m3", "50"]) == 0 and pb.find(pb.load(), "m3")["pct"] == 50
+    pb.main(["block", "m3", "attend ton OK"])
+    pb.main(["start", "m3"])
+    pb.main(["done", "m3"])
+    assert "attend" not in (tmp_path / "AVANCEMENT.md").read_text(encoding="utf-8")

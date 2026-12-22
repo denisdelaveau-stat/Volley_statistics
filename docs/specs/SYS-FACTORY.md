@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-FACTORY` |
 | Status | Draft |
-| Version | 1.9 |
+| Version | 1.10 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-22 |
 | Source of truth | `.claude/skills/`, `.claude/agents/`, `.claude/settings.json`, `.mcp.json`; also: `.githooks/`, `tools/targeted_tests.py`, `tools/quick_check.py`, `tests/quarantine.txt`, `tools/stamp_build.py`, `tests/run_gate.sh` |
@@ -94,6 +94,7 @@ Supabase after release 1.0.
 | `SYS-FACTORY-43` | **Progress notified**: a long push or test run is followed by the Monitor tool on `.claude/skills/go-build/progress.py <log>`, which prints one line per event: each 25 % of a pytest run, each failed test by name (never a count of characters), each verdict of a rerun alone, the result. Claude relays each line to the product owner in one short French line. | Rule « progress reported regularly » |
 | `SYS-FACTORY-45` | **Progress board, always up to date** (decided by the product owner on 2026-12-22, variant A): `tools/progress_board.py` keeps the tasks of the session (`.claude/progress/tasks.json`, local) and rewrites `AVANCEMENT.md` at the root (local, not versioned) every minute: one row per task with its state (à faire, en cours, fait, bloqué with the reason, échec), a progress bar and percent, the time elapsed and the time left, then the total time left. A run with a log (push, tests) takes its percent from the log, time left = elapsed × (100 − p) / p, and closes itself at the end of the log; a task without a log is measured against its estimate and shows « dépassé » past it. A `SessionStart` hook starts one detached watcher per machine (stops after 6 hours without a running task). Claude adds the tasks of each request with an estimate, starts and closes them as the work goes; the product owner keeps the file open in the Markdown preview of VS Code. | Product owner, 2026-12-22 (« toujours savoir où on en est ») |
 | `SYS-FACTORY-46` | **Estimates corrected by measure** (product owner, 2026-12-22: « les estimations semblent beaucoup trop longues »): when a task measured against its estimate is done, its actual time is kept with the estimate (`.claude/progress/history.json`, local, across sessions); the board multiplies every estimate by the median ratio actual / estimate of the last 10 such tasks (between 0.1 and 3), and before 3 tasks are measured by the prior 0.3 measured on 2026-12-22 (MVP M2 estimated 2 h, done in about 35 min). The board says which factor it applies. A task started again while running keeps its start time. | Product owner, 2026-12-22 |
+| `SYS-FACTORY-47` | **Estimates re-evaluated as the work goes** (product owner, 2026-12-22: « les temps estimés doivent être réévalués au cours du temps pour vérifier qu'ils sont cohérents »): every minute the board computes the time left again. At each step of a task Claude declares the progress reached (`progress ID PCT`); the time left is then elapsed × (100 − p) / p. A task past its corrected estimate gets a quarter of its elapsed time more (at least 2 min), marked « réestimé », never « 0 » nor « dépassé ». A running task without news for 20 min is marked « à vérifier ». A finished task no longer shows the reason it was blocked; a task replaced by another row is removed at once, so the total never counts the same work twice. | Product owner, 2026-12-22 |
 | `SYS-FACTORY-44` | **Work in parallel**: while a push, a test run or screenshots run in the background, Claude goes on with work that does not touch the working tree; the before and after screenshots run at the same time; a wide diff is reviewed by `reviewer` while the tests run; a long or verbose run goes to `test-runner`. A short task stays in the main session (`-24`). | Reflection on the factory, 2026-12-22 |
 
 ## 5. States, errors and edge cases
@@ -148,6 +149,7 @@ the tooling (skills, agents, comments): English, like the code.
 | `SYS-FACTORY-40` to `-43` | `tests/shared/test_factory_tools.py` (checks chosen by kind of file, the hook silent or exit 2, the quarantine verdicts, the quick gate smaller than the full selection, the progress lines count failed tests); manual: one push followed to the end by its notifications |
 | `SYS-FACTORY-45` | `tests/shared/test_factory_tools.py` (rows, states, percent and time left from a log or an estimate, « dépassé », closing from the log, total); manual: the board open in VS Code follows a push minute by minute |
 | `SYS-FACTORY-46` | `tests/shared/test_factory_tools.py::test_the_estimates_are_corrected_by_the_measured_ratio_of_finished_tasks` (prior, median, clamp, start kept, time recorded) |
+| `SYS-FACTORY-47` | `tests/shared/test_factory_tools.py::test_the_time_left_is_estimated_again_as_the_work_goes` (on track, re-estimated past the estimate, declared progress, « à vérifier », old reason gone) |
 | `SYS-FACTORY-44` | Manual: during a push the next task goes on; before and after screenshots taken at the same time |
 | `SYS-FACTORY-30`, `-31`, `-33` | Manual: `/mcp` lists the servers connected; GO CLI works with the GitHub server off (fallback); a write attempt through the Supabase server is refused |
 
@@ -165,3 +167,4 @@ the tooling (skills, agents, comments): English, like the code.
 | 1.7 | 2026-12-22 | Speed of the loop (§4.5): quick check after each edit (`-40`), quarantine of flaky tests (`-41`), light push gate `--quick` (`-42`), progress notified through the Monitor tool (`-43`), work in parallel (`-44`). Pre-push hook and skills `go-build`, `before-after` updated. |
 | 1.8 | 2026-12-22 | Progress board `AVANCEMENT.md` rewritten every minute, with time left (`-45`); `SessionStart` hook. |
 | 1.9 | 2026-12-22 | Estimates corrected by the measured ratio of finished tasks (`-46`); a running task keeps its start. |
+| 1.10 | 2026-12-22 | Time left re-evaluated as the work goes: declared progress, re-estimation past the estimate, stale tasks flagged (`-47`). |

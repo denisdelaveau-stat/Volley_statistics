@@ -36,7 +36,8 @@ exploration or a set of lettered proposals waiting for a choice. After the push 
   tests named after the changed files, 1 to 2 minutes; the CI runs the whole suite after the push.
 - Board (SYS-FACTORY-45): `python tools/progress_board.py start push_<build> "Push <branch> (build <n>)" --log <log>`;
   the board closes the row at the end of the log. Same for the CI watcher (`start ci_<build> ... --estimate 12`,
-  then `done` or `block` when it ends).
+  then `done` or `block` when it ends). At each step of a task, `progress <id> <pct>` (SYS-FACTORY-47); a row that
+  another one replaces is removed at once.
 - Progress (SYS-FACTORY-43): start the Monitor tool at once on
   `python .claude/skills/go-build/progress.py <log>`; each line it prints is one notification (palier at 25 %, each
   failed test by name, each verdict of a rerun alone, the result). Relay them in one short French line; no other
