@@ -372,7 +372,13 @@ def test_settings_choose_the_controller_buttons_for_talk_and_undo(browser):
 def test_chosen_controller_button_talks_in_speech(browser):
     page, errors = open_speech(browser, setup="localStorage.setItem('volleyCapture.voicePad.v1', JSON.stringify({talk: 5, undo: 4}));")
     page.evaluate(CONNECT_PAD)
-    page.wait_for_timeout(80)
+    # Under load the event can come before the screen listens: sent again until the pad is shown (CI flake 2026-12-22).
+    page.wait_for_function(
+        """() => { if (document.querySelector('.runtime-pad-status')) return true;
+            const e = new Event('gamepadconnected'); e.gamepad = window.__pad; window.dispatchEvent(e); return false; }""",
+        polling=200,
+        timeout=10000,
+    )
     assert "R1 maintenu : parler · L1 : annuler la dernière saisie" in page.locator(".runtime-pad-status").inner_text()
     page.evaluate("window.__voiceNext = ['trois attaque point', 1]")
     hold(page, 5, True)
