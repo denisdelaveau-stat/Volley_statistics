@@ -4,7 +4,9 @@
  * A club page lists its PUBLIC teams only, with « REGARDER » when one plays and « 🔔 SUIVRE » (js/spectator-notify.js:
  * the sign-in sheet for a visitor, follow_public_team once signed in). Reads club_directory() and club_public_page()
  * (migration 013); the club page asks with the account when signed in, to show what is already followed.
- *   VolleySpectatorClubs.start({ client, club, open }), .hide()
+ * The address of a club page is « #clubs&c={slug} », and « &t={slug} » for one of its teams (P3, migration 022): a
+ * slug is read back with public_address(); an id (older links) still works and is replaced by the slug once loaded.
+ *   VolleySpectatorClubs.start({ client, club, team, open }), .hide()
  * Spec: docs/specs/UI-SPECTATOR.md (UI-SPECTATOR-18), SYS-SHARE. */
 (function () {
   'use strict';
@@ -250,7 +252,10 @@
         function (r) {
           if (!state || state.page !== p) return;
           if (r && r.error) p.failed = true;
-          else p.data = r.data;
+          else {
+            p.data = r.data;
+            showAddress(p);
+          }
           drawPage();
         },
         function () {
@@ -260,11 +265,48 @@
         }
       );
   }
-  function openClub(id) {
+  var ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  // The stable address of the page in the bar: the slug of the club, and of the team asked for, when there is one.
+  function showAddress(p) {
+    var d = p.data,
+      team = p.team
+        ? (d.teams || []).filter(function (x) {
+            return x.id === p.team || x.slug === p.team;
+          })[0]
+        : null;
+    if (!d.slug) return;
+    try {
+      history.replaceState(
+        history.state,
+        '',
+        location.pathname + location.search + '#clubs&c=' + d.slug + (team && team.slug ? '&t=' + team.slug : '')
+      );
+    } catch (e) {
+      /* the address stays as it was */
+    }
+  }
+  // A slug is read back first; an unknown address shows the list with a message.
+  function openAddress(club, team) {
+    if (ID.test(club) && !team) return openClub(club);
+    return state.client.rpc('public_address', { p_club: club, p_team: team || null }).then(
+      function (r) {
+        if (!state || state.page) return;
+        if (r && !r.error && r.data && r.data.clubId) return openClub(r.data.clubId, r.data.teamId);
+        state.message = t('spectator.clubs.pageGone');
+        drawList(false);
+      },
+      function () {
+        if (!state || state.page) return;
+        state.message = t('spectator.clubs.failed');
+        drawList(false);
+      }
+    );
+  }
+  function openClub(id, team) {
     var c = (state.clubs || []).filter(function (x) {
       return x.clubId === id;
     })[0];
-    state.page = { id: id, name: c ? c.name : '', data: null, failed: false };
+    state.page = { id: id, team: team || '', name: c ? c.name : '', data: null, failed: false };
     lastClub = id;
     state.message = '';
     try {
@@ -338,10 +380,11 @@
     draw();
     if (!state.client) return;
     var first = loadList(),
-      club = opts.club || lastClub;
+      club = opts.club || lastClub,
+      team = opts.club ? opts.team || '' : '';
     if (club)
       first.then(function () {
-        if (state && !state.page) openClub(club);
+        if (state && !state.page) openAddress(club, team);
       });
     state.timer = setInterval(function () {
       if (document.hidden || !state) return;

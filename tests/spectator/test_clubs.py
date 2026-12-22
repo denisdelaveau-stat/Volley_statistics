@@ -23,10 +23,10 @@ DIRECTORY = [
     {"clubId": "c0000000-0000-0000-0000-000000000001", "name": "Cannes Volley Club", "city": "Cannes", "publicTeams": 4,
      "live": []},
 ]
-PAGE = {"clubId": BIOT, "name": "AS Biot Volley", "city": "Biot", "teams": [
-    {"id": "t-u15", "name": "Biot U15", "followed": False,
+PAGE = {"clubId": BIOT, "slug": "as-biot-volley", "name": "AS Biot Volley", "city": "Biot", "teams": [
+    {"id": "t-u15", "slug": "biot-u15", "name": "Biot U15", "followed": False,
      "live": {"matchId": MATCH, "title": "Biot U15_vs_Nice_2026-12-18", "score": {"set": 3, "a": 12, "b": 9}}},
-    {"id": "t-sen", "name": "Biot Seniors F", "followed": True, "live": None}]}
+    {"id": "t-sen", "slug": "biot-seniors-f", "name": "Biot Seniors F", "followed": True, "live": None}]}
 
 # Playwright runs the init scripts again when the page changes its own address (history.replaceState): the stand-in is
 # installed once per document, so that the calls already recorded stay.
@@ -56,6 +56,12 @@ window.__dir = %s; window.__page = %s; window.__down = false;
         if (window.__down) return Promise.reject(new TypeError('Failed to fetch'));
         if (name === 'club_directory') return Promise.resolve({ data: window.__dir });
         if (name === 'club_public_page') return Promise.resolve({ data: window.__page });
+        if (name === 'public_address') {
+          if (args.p_club !== 'as-biot-volley' && args.p_club !== window.__page.clubId) return Promise.resolve({ data: null, error: { message: 'NOT_FOUND' } });
+          var tm = window.__page.teams.filter(function (t) { return t.slug === args.p_team || t.id === args.p_team; })[0];
+          if (args.p_team && !tm) return Promise.resolve({ data: null, error: { message: 'NOT_FOUND' } });
+          return Promise.resolve({ data: { clubId: window.__page.clubId, clubSlug: 'as-biot-volley', teamId: tm ? tm.id : null, teamSlug: tm ? tm.slug : null } });
+        }
         if (name === 'public_notify_target') return Promise.resolve({ data: { teamId: 't-u15', team: 'Biot U15', club: 'AS Biot Volley', followed: false } });
         if (name === 'follow_public_team') {
           window.__page.teams.forEach(function (t) { if (t.id === args.p_team) t.followed = true; });
@@ -152,10 +158,36 @@ def test_the_club_page_shows_its_public_teams_watch_and_follow(browser):
     assert "ne se voient qu’avec un lien du club" in text
     assert screen(page).locator('[data-clubs-follow="t-sen"]').inner_text() == "🔔 SUIVIE ✓"
     assert screen(page).locator(".clubs-live-in").count() == 1
-    assert page.evaluate("location.hash") == "#clubs&c=" + BIOT
+    assert page.evaluate("location.hash") == "#clubs&c=as-biot-volley", "the stable address replaces the id"
     screen(page).locator("[data-clubs-back]").click()
     page.wait_for_timeout(300)
     assert screen(page).locator(".clubs-club").count() == 3
+    assert errors == []
+
+
+def test_the_stable_address_of_a_club_and_of_a_team_opens_the_club_page(browser):
+    """P3 (SYS-SERVER-24): « #clubs&c={slug}&t={slug} » is read back with public_address, then the page opens."""
+    page, errors = open_directory(browser, hash_="#clubs&c=as-biot-volley&t=biot-seniors-f")
+    assert calls(page, "public_address")[0]["args"] == {"p_club": "as-biot-volley", "p_team": "biot-seniors-f"}
+    assert calls(page, "club_public_page")[0]["args"] == {"p_club": BIOT}
+    assert "Biot Seniors F" in screen(page).inner_text()
+    assert page.evaluate("location.hash") == "#clubs&c=as-biot-volley&t=biot-seniors-f"
+    assert errors == []
+
+
+def test_an_older_address_with_the_id_still_opens_and_shows_the_stable_one(browser):
+    page, errors = open_directory(browser, hash_="#clubs&c=" + BIOT)
+    assert calls(page, "public_address") == []
+    assert calls(page, "club_public_page")[0]["args"] == {"p_club": BIOT}
+    assert page.evaluate("location.hash") == "#clubs&c=as-biot-volley"
+    assert errors == []
+
+
+def test_an_unknown_address_shows_the_directory_with_a_message(browser):
+    page, errors = open_directory(browser, hash_="#clubs&c=club-disparu")
+    assert calls(page, "club_public_page") == []
+    assert screen(page).locator(".clubs-club").count() == 3
+    assert "plus dans l’annuaire" in screen(page).inner_text()
     assert errors == []
 
 
@@ -171,7 +203,7 @@ def test_a_guest_who_follows_gets_the_sign_in_sheet_and_the_request_waits(browse
     page.wait_for_timeout(200)
     assert page.evaluate("window.__otp")[0]["options"]["emailRedirectTo"].endswith("/spectator.html")
     pending = json.loads(page.evaluate("localStorage.getItem('volleySpectator.notifyPending.v1')"))
-    assert pending["teamId"] == "t-u15" and pending["hash"] == "#clubs&c=" + BIOT
+    assert pending["teamId"] == "t-u15" and pending["hash"] == "#clubs&c=as-biot-volley"
     assert calls(page, "follow_public_team") == []
     assert errors == []
 
