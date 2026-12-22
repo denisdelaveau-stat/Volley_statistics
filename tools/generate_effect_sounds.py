@@ -1,10 +1,11 @@
-"""Generate the Spectator timeline effect cues: sounds/kill.wav, ace.wav, block.wav, fault.wav.
+"""Generate the Spectator effect cues: sounds/kill.wav, ace.wav, block.wav, fault.wav (actions) and setpoint.wav,
+setwon.wav, setlost.wav, matchwon.wav, matchlost.wav (results, UI-SPECTATOR-CELEBRATIONS-25).
 
 Usage: python tools/generate_effect_sounds.py
 
 Original synthetic sounds (no sample), 44.1 kHz, 16-bit, mono, with a conservative peak (about -6 dBFS) so they do not
 clip over commentary or arena audio. Durations follow the effects spec: KILL 0.52 s, ACE 0.62 s, BLOCK 0.58 s,
-FAULT 0.50 s. The player applies a 0.40 gain (js/spectator-effects.js). Deterministic: same files on every run.
+FAULT 0.50 s; SET POINT 0.45 s, SET WON 0.90 s, SET LOST 0.70 s, MATCH WON 1.20 s, MATCH LOST 1.00 s. The player applies a 0.40 gain (js/spectator-effects.js). Deterministic: same files on every run.
 """
 from __future__ import annotations
 
@@ -68,7 +69,67 @@ def fault(t, noise):
     return 0.7 * tone * gate * envelope(t, 0.005, 0.22)
 
 
-CUES = {"kill": (kill, 0.52), "ace": (ace, 0.62), "block": (block, 0.58), "fault": (fault, 0.50)}
+def bell(t, freq):
+    """A struck bell: the fundamental and two inharmonic partials, a fast attack and a ringing decay."""
+    if t < 0:
+        return 0.0
+    return (
+        math.sin(2 * math.pi * freq * t) * envelope(t, 0.004, 0.32)
+        + 0.45 * math.sin(2 * math.pi * freq * 2.76 * t) * envelope(t, 0.002, 0.12)
+        + 0.25 * math.sin(2 * math.pi * freq * 5.4 * t) * envelope(t, 0.002, 0.06)
+    )
+
+
+def soft(t, freq, decay):
+    """A soft low tone (no attack click)."""
+    if t < 0:
+        return 0.0
+    return math.sin(2 * math.pi * freq * t) * envelope(t, 0.03, decay) * (1 + 0.15 * math.sin(2 * math.pi * 5 * t))
+
+
+def setpoint(t, noise):
+    # Tension: two short referee-whistle pips with a slight warble.
+    out = 0.0
+    for start in (0.0, 0.2):
+        local = t - start
+        if 0 <= local < 0.16:
+            freq = 2300 + 60 * math.sin(2 * math.pi * 28 * local)
+            out += math.sin(2 * math.pi * freq * local) * envelope(local, 0.01, 0.09) + 0.08 * noise * envelope(local, 0.005, 0.05)
+    return out
+
+
+def setwon(t, noise):
+    # A bright bell chord (C6, E6, G6).
+    return bell(t, 1046.5) + 0.8 * bell(t - 0.03, 1318.5) + 0.7 * bell(t - 0.06, 1568.0)
+
+
+def setlost(t, noise):
+    # Two soft falling tones, never harsh.
+    return soft(t, 392.0, 0.18) + 0.9 * soft(t - 0.28, 293.7, 0.22)
+
+
+def matchwon(t, noise):
+    # Three rising bell notes, then a held chord.
+    return bell(t, 784.0) + bell(t - 0.14, 987.8) + bell(t - 0.28, 1318.5) + 0.6 * bell(t - 0.28, 1568.0)
+
+
+def matchlost(t, noise):
+    # Three soft falling tones.
+    return soft(t, 329.6, 0.16) + 0.9 * soft(t - 0.22, 261.6, 0.16) + 0.85 * soft(t - 0.44, 196.0, 0.25)
+
+
+# Order matters: the seed of each cue is its position, so the cues of the actions stay byte-identical.
+CUES = {
+    "kill": (kill, 0.52),
+    "ace": (ace, 0.62),
+    "block": (block, 0.58),
+    "fault": (fault, 0.50),
+    "setpoint": (setpoint, 0.45),
+    "setwon": (setwon, 0.90),
+    "setlost": (setlost, 0.70),
+    "matchwon": (matchwon, 1.20),
+    "matchlost": (matchlost, 1.00),
+}
 
 
 def render(shape, duration, seed):
