@@ -38,6 +38,8 @@ exploration or a set of lettered proposals waiting for a choice. After the push 
   the board closes the row at the end of the log. Same for the CI watcher (`start ci_<build> ... --estimate 12`,
   then `done` or `block` when it ends). At each step of a task, `progress <id> <pct>` (SYS-FACTORY-47); a row that
   another one replaces is removed at once.
+- Rule (SYS-FACTORY-49): the board is up to date at all times, for every request and not only the push: rows added
+  before the work starts, steps declared, rows closed at the end. The reminder of the `UserPromptSubmit` hook gives its state.
 - Progress (SYS-FACTORY-43): start the Monitor tool at once on
   `python .claude/skills/go-build/progress.py <log>`; each line it prints is one notification (palier at 25 %, each
   failed test by name, each verdict of a rerun alone, the result). Relay them in one short French line; no other

@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-FACTORY` |
 | Status | Draft |
-| Version | 1.11 |
+| Version | 1.12 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-22 |
 | Source of truth | `.claude/skills/`, `.claude/agents/`, `.claude/settings.json`, `.mcp.json`; also: `.githooks/`, `tools/targeted_tests.py`, `tools/quick_check.py`, `tests/quarantine.txt`, `tools/stamp_build.py`, `tests/run_gate.sh` |
@@ -96,6 +96,7 @@ Supabase after release 1.0.
 | `SYS-FACTORY-46` | **Estimates corrected by measure** (product owner, 2026-12-22: « les estimations semblent beaucoup trop longues »): when a task measured against its estimate is done, its actual time is kept with the estimate (`.claude/progress/history.json`, local, across sessions); the board multiplies every estimate by the median ratio actual / estimate of the last 10 such tasks (between 0.1 and 3; the CI runs, ids `ci_…`, are not counted), and before 3 tasks are measured by the prior 0.3 measured on 2026-12-22 (MVP M2 estimated 2 h, done in about 35 min). The board says which factor it applies. A task started again while running keeps its start time. | Product owner, 2026-12-22 |
 | `SYS-FACTORY-47` | **Estimates re-evaluated as the work goes** (product owner, 2026-12-22: « les temps estimés doivent être réévalués au cours du temps pour vérifier qu'ils sont cohérents »): every minute the board computes the time left again. At each step of a task Claude declares the progress reached (`progress ID PCT`); the time left is then elapsed × (100 − p) / p. A task past its corrected estimate gets a quarter of its elapsed time more (at least 2 min), marked « réestimé », never « 0 » nor « dépassé ». A running task without news for 20 min is marked « à vérifier ». A finished task no longer shows the reason it was blocked; a task replaced by another row is removed at once, so the total never counts the same work twice. | Product owner, 2026-12-22 |
 | `SYS-FACTORY-48` | **Usage of the plan on the board** (product owner, 2026-12-22: « dans la page avancement je veux voir en haut /usage »): Claude Code gives the use of its limits only to the status line command (`statusLine` in `.claude/settings.json`), on its standard input: `rate_limits.five_hour` and `rate_limits.seven_day`, each with `used_percentage` and `resets_at`. `progress_board.py statusline` keeps them in `.claude/progress/usage.json` (local) and prints them as the status line; the first line of `AVANCEMENT.md` shows « Usage : session X % (reset HH:MM) · semaine Y % (reset JJ/MM HH:MM) — relevé à HH:MM », or « pas encore relevé » when Claude Code gave nothing (API key sign-in, before the first answer, or a client that does not run the status line). A window that is missing is left out. | Product owner, 2026-12-22 |
+| `SYS-FACTORY-49` | **Rule: the board is up to date at all times** (product owner, 2026-12-22: « la page avancement doit être à jour en permanence, écris-le comme règle de la software factory »). Every request gets its rows (`add`/`start` with an estimate) before the work starts, including mock-ups, server work and fixes, not only pushes; each step is declared (`progress`); each row is closed when its work ends (`done`, `block` with the reason, `remove` when another row replaces it). A `UserPromptSubmit` hook (`progress_board.py remind`) puts the state of the board in Claude's context at each message: tasks running and to do, and the minutes since the last update. A step declared in the first minute does not set the time left to 0: the estimate holds until a minute has passed. | Product owner, 2026-12-22 |
 | `SYS-FACTORY-44` | **Work in parallel**: while a push, a test run or screenshots run in the background, Claude goes on with work that does not touch the working tree; the before and after screenshots run at the same time; a wide diff is reviewed by `reviewer` while the tests run; a long or verbose run goes to `test-runner`. A short task stays in the main session (`-24`). | Reflection on the factory, 2026-12-22 |
 
 ## 5. States, errors and edge cases
@@ -152,6 +153,7 @@ the tooling (skills, agents, comments): English, like the code.
 | `SYS-FACTORY-46` | `tests/shared/test_factory_tools.py::test_the_estimates_are_corrected_by_the_measured_ratio_of_finished_tasks` (prior, median, clamp, start kept, time recorded) |
 | `SYS-FACTORY-47` | `tests/shared/test_factory_tools.py::test_the_time_left_is_estimated_again_as_the_work_goes` (on track, re-estimated past the estimate, declared progress, « à vérifier », old reason gone) |
 | `SYS-FACTORY-48` | `tests/shared/test_factory_tools.py::test_the_board_shows_the_usage_of_the_plan_read_by_the_status_line` (nothing read, both windows, one window) |
+| `SYS-FACTORY-49` | `tests/shared/test_factory_tools.py::test_the_board_reminds_claude_of_its_state_at_each_message` (empty board, running and to do with the minutes since the last update, no « 0 min » in the first minute, hook configured) |
 | `SYS-FACTORY-44` | Manual: during a push the next task goes on; before and after screenshots taken at the same time |
 | `SYS-FACTORY-30`, `-31`, `-33` | Manual: `/mcp` lists the servers connected; GO CLI works with the GitHub server off (fallback); a write attempt through the Supabase server is refused |
 
@@ -171,3 +173,4 @@ the tooling (skills, agents, comments): English, like the code.
 | 1.9 | 2026-12-22 | Estimates corrected by the measured ratio of finished tasks (`-46`); a running task keeps its start. |
 | 1.10 | 2026-12-22 | Time left re-evaluated as the work goes: declared progress, re-estimation past the estimate, stale tasks flagged (`-47`). |
 | 1.11 | 2026-12-22 | Usage of the plan (session and week) at the top of the progress board, read by the status line (`-48`). |
+| 1.12 | 2026-12-22 | Rule: the board up to date at all times, reminder at each message (`-49`). |
