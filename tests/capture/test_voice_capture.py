@@ -370,15 +370,12 @@ def test_settings_choose_the_controller_buttons_for_talk_and_undo(browser):
 
 
 def test_chosen_controller_button_talks_in_speech(browser):
-    page, errors = open_speech(browser, setup="localStorage.setItem('volleyCapture.voicePad.v1', JSON.stringify({talk: 5, undo: 4}));")
+    page, errors = open_speech(browser)
+    # Written after the opening, never from an init script: a localStorage write at document start made the match
+    # written before the reload get lost on the Linux CI (see LanguageBrowser). The buttons are read on every use.
+    page.evaluate("localStorage.setItem('volleyCapture.voicePad.v1', JSON.stringify({talk: 5, undo: 4}))")
     page.evaluate(CONNECT_PAD)
-    # Under load the event can come before the screen listens: sent again until the pad is shown (CI flake 2026-12-22).
-    page.wait_for_function(
-        """() => { if (document.querySelector('.runtime-pad-status')) return true;
-            const e = new Event('gamepadconnected'); e.gamepad = window.__pad; window.dispatchEvent(e); return false; }""",
-        polling=200,
-        timeout=10000,
-    )
+    page.wait_for_selector(".runtime-pad-status", timeout=5000)
     assert "R1 maintenu : parler · L1 : annuler la dernière saisie" in page.locator(".runtime-pad-status").inner_text()
     page.evaluate("window.__voiceNext = ['trois attaque point', 1]")
     hold(page, 5, True)
