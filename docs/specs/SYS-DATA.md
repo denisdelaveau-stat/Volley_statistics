@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.25 |
+| Version | 1.26 |
 | Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-21 |
+| Last review | 2026-12-22 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
 | Related specs | SYS-ARCH, SYS-JSON (exported and imported documents), DOM-MATCH, DOM-LINEUP, DOM-SUBS, DOM-LIBERO, UI-* |
 
@@ -84,7 +84,7 @@ SYS-SHARE and SYS-SERVER.
 | `splash` = `volleyLive.splash.v1` | local | Settings, `js/splash.js` | `on` or `off`; absent means `on`: the launch animation plays (UI-HOME-21, -28) |
 | `reset` = `volleyLive.reset.v1` | local | `js/sync-account.js` | time (ms) of the last « Mot de passe oublié ? » request; a link used within an hour opens the new password (UI-HOME-29); removed once the password is saved or the box cancelled |
 | `playerTiers` = `volleyLive.playerTiers.v1` | none | Retired on 2026-12-09 (UI-PLAYER-CARD-114) | The key is no longer written nor read; a copy left on a device changes nothing |
-| `spectatorSound` = `volleylive.spectator.soundEnabled` | local | Spectator View | `true` / `false`: « Son » speaker icon of the live effects, default ON (UI-SPECTATOR-TIMELINE-20) |
+| `spectatorSound` = `volleylive.spectator.soundEnabled` | local | Spectator View | `true` / `false`: « Son » check box of the live effects and results, default ON (UI-SPECTATOR-TIMELINE-20) |
 | `spectatorAnimations` = `volleySpectator.animations.enabled` | local | Spectator View | `true` / `false`: « Anim. » check box of the action overlays, checked by default (UI-SPECTATOR-CELEBRATIONS-40) |
 | `spectatorInsightsEnabled` = `volleySpectator.insights.enabled` | local | Spectator View | `true` / `false`: REPÈRES ON/OFF of What Matters Now, default ON; anything else reads as ON (UI-SPECTATOR-16) |
 | `gamepadConfig` = `volleyCapture.gamepadConfig.v1` | local | capture (GAMEPAD) | Button mapping of the controller (UI-CAPTURE) |
@@ -203,3 +203,4 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.23 | 2026-12-21 | Audit lot D: the match object of the entry modes (`entryMode`, `focus`, `setStarts`, `detailLevel` per mode) and `capture` (local or synchronized). |
 | 1.24 | 2026-12-21 | Audit lot F: the keys of the server, sharing, notifications, video, gamepad, device and TEST role are listed (all in `VolleyDomain.STORAGE`); the former Coach View keys and `playerTiers` are no longer deleted on load, only never read. |
 | 1.25 | 2026-12-21 | Adds the `spectatorAnimations` key (`volleySpectator.animations.enabled`, « Anim. » check box, UI-SPECTATOR-CELEBRATIONS-40). |
+| 1.26 | 2026-12-22 | `spectatorSound` is now the « Son » check box (UI-SPECTATOR-CELEBRATIONS-40). |

@@ -102,6 +102,35 @@
   animation-timing-function: ease-out;
 }
 
+/* Results (slice C2, variant A): a symbol above the band (🏆, ◈, 👑). */
+.vl-cel-symbol {
+  top: calc(50% - var(--vl-cel-band) / 2 - 20px);
+  left: calc(50% - 150px);
+  font-size: 58px;
+  line-height: 1;
+  filter: drop-shadow(3px 3px 0 #000);
+  opacity: 0;
+  animation-name: vl-cel-symbol;
+}
+@keyframes vl-cel-symbol {
+  0%,
+  24% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-30deg);
+  }
+  32% {
+    opacity: 1;
+    transform: scale(1.2) rotate(8deg);
+  }
+  38%,
+  84% {
+    opacity: 1;
+    transform: scale(1) rotate(-6deg);
+  }
+  100% {
+    opacity: 0;
+  }
+}
 @keyframes vl-cel-shake {
   0% {
     transform: translate(0, 0);
@@ -204,33 +233,8 @@
   transform: rotate(-9deg);
 }
 
-/* « Son » icon switch (variant C): a 44 px round button beside « REPÈRES ON ». */
-.sound-toggle.icon-toggle {
-  display: inline-grid;
-  place-items: center;
-  width: 44px;
-  min-width: 44px;
-  padding: 0;
-}
-.icon-toggle svg {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.icon-toggle .ico-off,
-.icon-toggle.off .ico-on {
-  display: none;
-}
-.icon-toggle.off .ico-off {
-  display: inline;
-}
-
-/* « Animations » check box, checked by default: the box over the word « Anim. », 44 × 36 px touch target. */
-.anim-check {
+/* « Son » and « Anim. » check boxes, checked by default: the box over its word, 44 × 36 px touch target. */
+.hdr-check {
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -244,20 +248,20 @@
   line-height: 1;
   cursor: pointer;
 }
-.anim-check input {
+.hdr-check input {
   width: 18px;
   height: 18px;
   margin: 0;
   accent-color: #22d3ee;
   cursor: pointer;
 }
-.anim-check input:focus-visible {
+.hdr-check input:focus-visible {
   outline: 3px solid #5fd8f5;
   outline-offset: 2px;
 }
-html[data-theme] .anim-check {
+html[data-theme] .hdr-check {
   color: var(--th-text);
 }
-html[data-theme] .anim-check input {
+html[data-theme] .hdr-check input {
   accent-color: var(--th-accent);
 }

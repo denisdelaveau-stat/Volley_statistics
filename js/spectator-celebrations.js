@@ -1,9 +1,13 @@
-/* Volley Horizon Spectator View: broadcast-style overlays for the actions of our team (KILL, BLOCK, ACE).
-   Spec: docs/specs/UI-SPECTATOR-CELEBRATIONS.md, slice C1.
+/* Volley Horizon Spectator View: broadcast-style overlays for the actions of our team (KILL, BLOCK, ACE) and for the
+   results (SET POINT, SET GAGNÉ, SET PERDU, VICTOIRE, MATCH PERDU).
+   Spec: docs/specs/UI-SPECTATOR-CELEBRATIONS.md, slices C1 and C2.
    - One layer under the score header, over the content, centred, never takes a click (pointer-events: none) and is
      hidden from assistive technology; one polite live-region message says the action instead.
-   - At most one overlay at a time: a new one replaces the running one at once; leaving or switching match cancels it.
-   - « Animations » check box (beside the sound icon), stored on the device, checked by default; unchecked, no overlay (the
+   - At most one overlay at a time: a new one replaces the running one at once, unless the running one ranks higher
+     (match end > set end > set point > action); leaving or switching match cancels it.
+   - Results (variant A, 2026-12-22): the same band with a symbol (🏆, ◈, 👑) and the team in the caption; the defeats
+     are red, the victories green.
+   - « Anim. » check box (after the « Son » check box), stored on the device, checked by default; unchecked, no overlay (the
      sounds follow their own switch, js/spectator-effects.js).
    - Look: variant B « case de manga » (2026-12-21): a screen-toned band crosses the view diagonally, the title slides
      across it with speed streaks, the player in a caption box; no onomatopoeia.
@@ -35,10 +39,50 @@
       title: 'spectator.celebration.ace',
       word: 'spectator.celebration.wordAce',
     },
+    SETPOINT: {
+      ms: 2000,
+      color: '#F7CB52',
+      title: 'spectator.celebration.setPoint',
+      say: 'spectator.celebration.saySetPoint',
+      rank: 1,
+    },
+    SETWON: {
+      ms: 3000,
+      color: '#35E5A2',
+      symbol: '🏆',
+      title: 'spectator.celebration.setWon',
+      say: 'spectator.celebration.saySetWon',
+      rank: 2,
+    },
+    SETLOST: {
+      ms: 2000,
+      color: '#E5383B',
+      symbol: '◈',
+      title: 'spectator.celebration.setLost',
+      say: 'spectator.celebration.saySetLost',
+      rank: 2,
+    },
+    MATCHWON: {
+      ms: 5000,
+      color: '#22C55E',
+      symbol: '👑',
+      title: 'spectator.celebration.matchWon',
+      say: 'spectator.celebration.sayMatchWon',
+      rank: 3,
+    },
+    MATCHLOST: {
+      ms: 3000,
+      color: '#E5383B',
+      symbol: '◈',
+      title: 'spectator.celebration.matchLost',
+      say: 'spectator.celebration.sayMatchLost',
+      rank: 3,
+    },
   };
   var layer = null,
     live = null,
-    timer = null;
+    timer = null,
+    running = -1; // rank of the overlay on screen, -1 when none
 
   function enabled() {
     try {
@@ -66,8 +110,11 @@
     var name = String(player.firstName || '').trim();
     return '#' + player.number + (name ? ' ' + name.toUpperCase() : '');
   }
-  function message(action, player) {
-    var word = t(EFFECTS[action].word);
+  function message(action, info) {
+    var fx = EFFECTS[action],
+      player = info.player;
+    if (fx.say) return t(fx.say, { team: info.team || '' });
+    var word = t(fx.word);
     if (!player || player.number == null) return word;
     var name = String(player.firstName || '').trim();
     return name
@@ -114,17 +161,22 @@
   function cancel() {
     if (timer) clearTimeout(timer);
     timer = null;
+    running = -1;
     if (layer) {
       layer.textContent = '';
       layer.hidden = true;
     }
   }
-  // Shows the overlay of one action of our team; false when it is not one or the switch is off.
-  function show(action, player) {
-    var fx = EFFECTS[action];
-    if (!fx || !enabled()) return false;
+  // Shows the overlay of an action ({ player }) or a result ({ team }); false when it is not one, when the check box is
+  // unchecked or when a higher-ranked overlay is on screen.
+  function show(action, info) {
+    var fx = EFFECTS[action],
+      rank = (fx && fx.rank) || 0;
+    info = info || {};
+    if (!fx || !enabled() || rank < running) return false;
     ensureLayer();
     cancel();
+    running = rank;
     var still = reducedMotion(),
       ms = still ? STILL_MS : fx.ms;
     var box = element('div', 'vl-cel vl-cel-' + action.toLowerCase() + (still ? ' vl-cel-still' : ''));
@@ -133,15 +185,16 @@
     // Variant B « case de manga »: a toned band, speed streaks, the title, the caption badge (no onomatopoeia).
     box.appendChild(element('div', 'vl-cel-band'));
     if (!still) box.appendChild(element('div', 'vl-cel-speed'));
+    if (fx.symbol) box.appendChild(element('div', 'vl-cel-symbol', fx.symbol));
     var title = element('div', 'vl-cel-title', t(fx.title));
     box.appendChild(title);
-    var badge = badgeText(player);
+    var badge = info.team ? String(info.team).toUpperCase() : badgeText(info.player);
     if (badge) box.appendChild(element('div', 'vl-cel-badge', badge));
     layer.hidden = false;
     placeLayer();
     layer.appendChild(box);
     fitTitle(title);
-    live.textContent = message(action, player);
+    live.textContent = message(action, info);
     timer = setTimeout(cancel, ms);
     return true;
   }
@@ -167,7 +220,13 @@
 
   window.VolleySpectatorCelebrations = {
     ACTIONS: Object.keys(EFFECTS),
-    DURATIONS: { KILL: EFFECTS.KILL.ms, BLOCK: EFFECTS.BLOCK.ms, ACE: EFFECTS.ACE.ms, STILL: STILL_MS },
+    DURATIONS: Object.keys(EFFECTS).reduce(
+      function (all, key) {
+        all[key] = EFFECTS[key].ms;
+        return all;
+      },
+      { STILL: STILL_MS }
+    ),
     show: show,
     cancel: cancel,
     enabled: enabled,
