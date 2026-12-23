@@ -234,7 +234,9 @@
       esc(CP.initials(d.name)) +
       '</i></span><div class="cp-id"><h1>' +
       esc(d.name) +
-      '</h1><small>' +
+      '</h1>' +
+      (d.fullName && d.fullName !== d.name ? '<span class="cp-full">' + esc(d.fullName) + '</span>' : '') +
+      '<small>' +
       esc(
         [d.city, n === 1 ? t('clubPage.publicTeam') : t('clubPage.publicTeams', { n: n })].filter(Boolean).join(' · ')
       ) +
@@ -253,6 +255,13 @@
       '</button>' +
       (d.slug && window.VolleyPageShare
         ? '<button type="button" class="clubs-share" data-clubs-share>' + esc(t('pageShare.button')) + '</button>'
+        : '') +
+      (/^https?:\/\/\S+$/.test(d.website || '')
+        ? '<a class="clubs-share cp-site" href="' +
+          esc(d.website) +
+          '" target="_blank" rel="noopener noreferrer">🌐 ' +
+          esc(t('clubPage.site')) +
+          '</a>'
         : '') +
       '</div>' +
       CP.tabs(tab, t, esc);

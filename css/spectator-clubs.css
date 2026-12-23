@@ -1152,6 +1152,23 @@
   color: #8aa4bf;
 }
 
+/* The full name and the web site of the club (migration 032). */
+.cp-full {
+  display: block;
+  color: #cfe0f5;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.cp-site {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0;
+  text-decoration: none;
+}
+.cp-acts .clubs-share + .cp-site {
+  margin-left: 0;
+}
+
 /* The wall of the club (variant B): one poster per team, a grid of 2 columns on a phone, 3 from 700 px. */
 .cp-hall.cp-wall {
   overflow: clip; /* never scrollable: the tabs of the posters overhang by a few pixels */

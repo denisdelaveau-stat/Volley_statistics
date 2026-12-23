@@ -1,0 +1,50 @@
+"""The full name and the web site of a club on its public page (UI-SPECTATOR-25, migration 032, variant C of
+2026-12-23): the full name under the short name, a « 🌐 SITE DU CLUB » button opening the site in a new tab without a
+link back; nothing when the club did not fill them; an address that is not http(s) is never made a link."""
+import json
+
+from clubs_support import CONFIG, IPHONE_13, SERVER, screen, v2_page
+from spectator_support import SPECTATOR_URI
+
+UI_LANGUAGE = None
+TEST_ROLE = None
+
+
+def open_club(browser, **identity):
+    page = browser.new_page(viewport=IPHONE_13)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    data = v2_page()
+    data.update(identity)
+    page.add_init_script(SERVER)
+    page.add_init_script("window.__page = %s;" % json.dumps(data))
+    page.add_init_script("localStorage.setItem('volleyLive.syncConfig.v1', %s);" % json.dumps(CONFIG))
+    page.goto(SPECTATOR_URI + "#clubs&c=as-biot-volley")
+    page.wait_for_timeout(900)
+    return page, errors
+
+
+def test_the_full_name_and_the_site_button_are_shown(browser):
+    page, errors = open_club(browser, fullName="Association Sportive de Biot Volley", website="https://exemple.fr/club")
+    assert "Association Sportive de Biot Volley" in screen(page).locator(".cp-id").inner_text()
+    site = screen(page).locator("a.cp-site")
+    assert site.count() == 1 and "SITE DU CLUB" in site.inner_text()
+    assert site.get_attribute("href") == "https://exemple.fr/club"
+    assert site.get_attribute("target") == "_blank" and "noopener" in site.get_attribute("rel")
+    assert site.bounding_box()["height"] >= 44
+    assert page.evaluate("document.documentElement.scrollWidth") <= 390
+    assert errors == []
+
+
+def test_nothing_is_added_when_the_club_did_not_fill_them(browser):
+    page, errors = open_club(browser, fullName=None, website=None)
+    assert screen(page).locator(".cp-full").count() == 0
+    assert screen(page).locator("a.cp-site").count() == 0
+    assert errors == []
+
+
+def test_an_address_that_is_not_http_is_never_a_link(browser):
+    page, errors = open_club(browser, fullName="AS Biot Volley", website="javascript:alert(1)")
+    assert screen(page).locator("a.cp-site").count() == 0
+    assert screen(page).locator(".cp-full").count() == 0, "the full name equal to the name is not repeated"
+    assert errors == []

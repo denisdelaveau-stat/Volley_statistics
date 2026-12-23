@@ -1426,6 +1426,7 @@ window.VolleyI18nMessages.fr = {
   'clubPage.today': 'aujourd’hui',
   'clubPage.inDays': 'dans {n} j',
   'clubPage.boardToday': 'JOUR J',
+  'clubPage.site': 'SITE DU CLUB',
   'clubPage.leader': '★ LEADER',
   'clubPage.wallAll': 'Voir toutes les équipes ({n})',
   'clubPage.wallLess': 'Réduire',
