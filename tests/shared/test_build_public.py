@@ -41,3 +41,28 @@ def test_a_file_over_the_cloudflare_limit_stops_the_build_and_is_named(tmp_path)
         assert run.returncode == 1 and "vosk-model-small-fr-0.22.tar.gz" in run.stderr
     else:
         assert run.returncode == 0, run.stderr
+
+
+REF = "abcdefghij0123456789"
+KEY = "sb_publishable_" + "AbCdEf0123456789_-" * 2
+
+
+def test_a_production_build_writes_its_own_project_and_key_in_the_copy_only(tmp_path):
+    before = (ROOT / "js" / "sync-config.js").read_text(encoding="utf-8")
+    run = build(tmp_path, "--exclude", "models", "--project", REF, "--key", KEY)
+    assert run.returncode == 0, run.stdout + run.stderr
+    built = (tmp_path / "app" / "js" / "sync-config.js").read_text(encoding="utf-8")
+    assert "var PROJECT = '%s';" % REF in built and "var KEY = '%s';" % KEY in built
+    assert "ihnbrgiidyrejisvcysj" not in built, "the test project is gone from the built copy"
+    assert (ROOT / "js" / "sync-config.js").read_text(encoding="utf-8") == before, "the repository is not touched"
+
+
+def test_a_secret_key_or_half_a_setting_is_refused_and_nothing_is_built(tmp_path):
+    for args in (["--project", REF, "--key", "sb_secret_" + "x" * 30],
+                 ["--project", REF, "--key", "eyJhbGciOiJIUzI1NiJ9." + "x" * 40],
+                 ["--project", "not a ref", "--key", KEY],
+                 ["--project", REF],
+                 ["--key", KEY]):
+        run = build(tmp_path, "--exclude", "models", *args)
+        assert run.returncode != 0 and "ERROR" in run.stderr, args
+    assert not (tmp_path / "app").exists(), "refused before anything is built"

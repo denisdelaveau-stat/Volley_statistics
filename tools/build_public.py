@@ -5,12 +5,19 @@ docs/, supabase/, tests/, tools/, Backlog/.
     python tools/build_public.py                       # both folders in dist/
     python tools/build_public.py --app-url https://app.example.org/   # the site links to the privacy page of the app
     python tools/build_public.py --exclude models      # leave out a path (the voice model, see below)
+    python tools/build_public.py --project <ref> --key sb_publishable_...   # the Supabase project of this build
+
+The project and the key written in js/sync-config.js are those of the test project. A production build sets its own
+with --project and --key, or with the variables VOLLEY_SUPABASE_PROJECT and VOLLEY_SUPABASE_KEY (the settings of the
+Cloudflare project): only the copy in dist/app changes, never the repository. Only a PUBLISHABLE key is accepted (a
+secret or service key must never reach a browser); both or none are needed.
 
 Cloudflare Pages refuses a file over 25 MiB: the build stops and names it. The French voice model
 (models/vosk-model-small-fr-0.22.tar.gz, 40 MB) is over the limit; it has to be hosted elsewhere (modelUrl in
 js/voice-engine.js) and left out with --exclude models. Check: every file listed by sw.js must exist in dist/app.
 """
 import argparse
+import os
 import re
 import shutil
 import sys
@@ -22,6 +29,8 @@ APP_DIRS = ("css", "js", "icons", "images", "sounds", "statistics", "vendor", "m
 APP_ROOT_SUFFIXES = (".html", ".js", ".css", ".webmanifest")
 NOT_PUBLISHED_ROOT = ("eslint.config.js",)
 PAGES_BASE = "https://denisdelaveau-stat.github.io/Volley_statistics/"
+PROJECT_REF = re.compile(r"^[a-z0-9]{20}$")
+PUBLISHABLE_KEY = re.compile(r"^sb_publishable_[A-Za-z0-9_-]{20,}$")
 
 
 def copy_tree(src, dst, excluded):
@@ -45,6 +54,26 @@ def build_app(out, excluded):
         if (ROOT / name).is_dir() and name not in excluded:
             copy_tree(ROOT / name, app / name, excluded)
     return app
+
+
+def check_supabase(project, key):
+    """Refuses a bad project or a key that is not publishable, before anything is built."""
+    if not PROJECT_REF.match(project or ""):
+        raise SystemExit("ERROR: the project must be the 20 letters and digits of the Supabase project reference")
+    if not PUBLISHABLE_KEY.match(key or ""):
+        raise SystemExit("ERROR: only a publishable key (sb_publishable_...) can go in the browser files; "
+                         "a secret or service key is refused")
+
+
+def set_supabase(app, project, key):
+    """Writes the project and the key of this build in the copy of js/sync-config.js (SYS-SERVER, SYS-SEC)."""
+    path = app / "js" / "sync-config.js"
+    text = path.read_text(encoding="utf-8")
+    for name, value in (("PROJECT", project), ("KEY", key)):
+        text, count = re.subn(r"(var %s = ')[^']*(';)" % name, lambda m: m.group(1) + value + m.group(2), text)
+        if count != 1:
+            raise SystemExit("ERROR: js/sync-config.js has no single « var %s = '...'; » line to replace" % name)
+    path.write_text(text, encoding="utf-8")
 
 
 def build_site(out, app_url):
@@ -79,17 +108,28 @@ def main(argv=None):
     parser.add_argument("--out", default="dist")
     parser.add_argument("--app-url", default="", help="address of the app, used by the site for the privacy page")
     parser.add_argument("--exclude", action="append", default=[], help="a path of the repository to leave out")
+    parser.add_argument("--project", default=os.environ.get("VOLLEY_SUPABASE_PROJECT", ""),
+                        help="Supabase project reference of this build (default: the one of js/sync-config.js)")
+    parser.add_argument("--key", default=os.environ.get("VOLLEY_SUPABASE_KEY", ""),
+                        help="its publishable key (sb_publishable_...)")
     args = parser.parse_args(argv)
+    if bool(args.project) != bool(args.key):
+        raise SystemExit("ERROR: --project and --key go together (or neither: the project of js/sync-config.js)")
+    if args.project:
+        check_supabase(args.project, args.key)
     out = Path(args.out) if Path(args.out).is_absolute() else ROOT / args.out
     if out.exists():
         shutil.rmtree(out)
     excluded = tuple(e.strip("/") for e in args.exclude)
     app, site = build_app(out, excluded), build_site(out, args.app_url)
+    if args.project:
+        set_supabase(app, args.project, args.key)
     found = problems(app, site)
     for line in found:
         print("ERROR:", line, file=sys.stderr)
     files = sum(1 for p in out.rglob("*") if p.is_file())
-    print("%s: %d files (app + site)%s" % (out, files, "" if not found else ", %d problem(s)" % len(found)))
+    print("%s: %d files (app + site)%s%s" % (out, files, ", Supabase project " + args.project if args.project else "",
+                                              "" if not found else ", %d problem(s)" % len(found)))
     return 1 if found else 0
 
 
