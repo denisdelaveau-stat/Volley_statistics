@@ -1426,6 +1426,7 @@ window.VolleyI18nMessages.fr = {
   'clubPage.today': 'aujourd’hui',
   'clubPage.inDays': 'dans {n} j',
   'clubPage.boardToday': 'JOUR J',
+  'clubPage.site': 'SITE DU CLUB',
   'clubPage.noNext': 'Pas de match prévu pour l’instant.',
   'clubPage.tabTeams': 'ÉQUIPES',
   'clubPage.tabUpcoming': 'À VENIR',

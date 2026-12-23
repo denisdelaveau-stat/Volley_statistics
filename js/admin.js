@@ -367,6 +367,7 @@
       soft(call('club_official_sources', { p_club: id })),
       soft(call('club_identity', { p_club: id })),
       soft(call('player_licences', { p_club: id })),
+      state.platform ? soft(call('club_storage', { p_club: id })) : Promise.resolve(null),
     ]).then(function (r) {
       if (mine !== loadSeq) return; // an older answer must never replace a newer one (a slow server answers out of order)
       state.data = r[0];
@@ -380,6 +381,7 @@
         official: r[7],
         identity: r[8],
         licences: r[9] || {},
+        storage: r[10] || null,
       };
       if (r[3]) state.dirs[id] = r[3];
       render();
@@ -909,6 +911,7 @@
       (x.sources ? ' · ' + plural(x.sources.total, 'abonné', 'abonnés') : '') +
       '</div>' +
       identityHtml(x.identity) +
+      quotaHtml(x.storage) +
       '<div class="ad-lbl">Logo du club · carte MVP</div>' +
       mediaBlock('CLUB', d.club.id, d.club.logo_path) +
       '<div class="ad-lbl">Annuaire « Clubs »</div>' +
@@ -917,6 +920,25 @@
       (teams || '<p class="ad-note">Aucune équipe.</p>') +
       '<div style="margin-top:14px"><button class="ad-btn sm" id="adNewTeam">+ Nouvelle équipe</button> <button class="ad-btn sm ghost" id="adNewPlayer">+ Nouveau joueur</button></div>'
     );
+  }
+  // Platform administrator only: the matches kept on the server and the quota of the club (migration 015).
+  function quotaHtml(st) {
+    if (!state.platform || !st) return '';
+    return (
+      '<div class="ad-lbl">Stockage des matchs</div><div class="ad-mut">' +
+      esc(st.used + ' / ' + st.quota + ' matchs (' + Math.round((100 * st.used) / st.quota) + ' %)') +
+      '</div><div class="ad-kv"><label for="adQuota">Quota de matchs</label></div><input class="ad-in" id="adQuota" type="number" min="1" max="100000" value="' +
+      esc(st.quota) +
+      '"><div style="margin-top:8px"><button class="ad-btn sm" id="adQuotaSave">Enregistrer le quota</button></div>'
+    );
+  }
+  function saveQuota() {
+    var n = parseInt(doc.getElementById('adQuota').value, 10);
+    if (!(n >= 1 && n <= 100000)) return toast('Le quota doit être un nombre de 1 à 100 000.', true);
+    call('admin_set_club_quota', { p_club: state.clubId, p_quota: n }).then(function () {
+      toast('Quota enregistré');
+      return load();
+    }, fail);
   }
   function identityHtml(id) {
     if (!id) return '';
@@ -972,6 +994,8 @@
     if (np) np.onclick = newPlayer;
     var ids = doc.getElementById('adIdSave');
     if (ids) ids.onclick = saveIdentity;
+    var qs = doc.getElementById('adQuotaSave');
+    if (qs) qs.onclick = saveQuota;
   }
   // A small form in a window (name, optional fields); onSubmit returns a promise, an error stays in the window.
   function formDialog(o) {

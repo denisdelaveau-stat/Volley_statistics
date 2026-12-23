@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR` |
 | Status | Current |
-| Version | 1.27 |
+| Version | 1.28 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-23 |
 | Source of truth | `spectator.html`, `spectator.webmanifest`, `spectator.js` (`window.VolleySpectator`), `js/spectator-core.js` (state, view models), `js/spectator-graph.js` (`updateSetSelector`), `js/spectator-wmn.js` and `js/spectator-wmn-view.js` (What Matters Now), `spectator.css` |
@@ -53,6 +53,7 @@ fault evolution, ranking, followed players. This spec covers what all five tabs 
 | `UI-SPECTATOR-22` | **Team page with the gym wall** (public pages P5, with the wall of P8 validated by the product owner on 2026-12-22). On the club page the name of a team (« › », 44 px) opens its page; the address `#clubs&c={club}&t={team}` (`-18`) opens it directly; « ‹ » goes back to the club page and its address. The head shows the logo of the club, the team name, « club · competition of the next match » and « 🔔 SUIVRE » (« 🔔 SUIVIE ✓ » when followed, 44 px). Tabs MUR / CALENDRIER, then « ↗ PARTAGER » (the address of the team, `-20`). MUR: the painted brick wall of the gym; in the centre the poster of the next match of the team that is not cancelled (« PROCHAIN MATCH », « À DOMICILE » or « À L’EXTÉRIEUR », team vs opponent, date and time in Paris time, gym · competition, « REPORTÉ » when postponed, « ENTRÉE LIBRE · VENEZ NOMBREUX ! » at home, « dans n j » or « aujourd’hui »; « Pas de match prévu pour l’instant. » when none); during a live match the poster says « EN DIRECT » with the opponent, the score and « REGARDER ». The cards of the last two MVP of the season in black frames (« MVP DU MATCH », « #n FIRST NAME » with a shirt, or « TOUTE L’ÉQUIPE », the sets, the opponent and the date; « no MVP » and « not decided » give no card; no photo). On a screen 700 px wide or more, the scoreboard « TEAM J-n OPPONENT 00 time 00 » above the first card; on a phone, the posters slide sideways (« ‹ glisse pour voir les MVP › » when there is a card), without the scoreboard. The club name painted in white on the blue base, the parquet floor. CALENDRIER: À VENIR (the live match first, then the matches planned for the team, as in `-21`), then RÉSULTATS of the season (`team_public_results`): opponent, « GAGNÉ a–b » or « PERDU a–b », the points of each set and the MVP as in `-21`. Fits the iPhone 13. | SYS-SERVER-23, SYS-SERVER-25 |
 | `UI-SPECTATOR-19` | **Installable and offline** (audit lot A-2). `spectator.html` links `spectator.webmanifest` and registers the service worker of the application (`js/index-pwa.js`): a supporter can add the Spectator View to the Home screen, where it opens on `spectator.html`, and reopen it without network (the match data shown then is what the device already has). | SYS-PWA-01, -05 |
 | `UI-SPECTATOR-23` | **Follow the club** (public pages P7, product owner 2026-12-22: « toutes les équipes »). Under the hall of a club page, « 🔔 SUIVRE LE CLUB » (44 px) at the left of « ↗ PARTAGER ». Signed in: one tap follows the club and all its public teams (also those made public later); the button becomes « 🔔 CLUB SUIVI ✓ » and every team « 🔔 SUIVIE ✓ »; signed in, the page reads it back. A guest gets the sign-in sheet of `-18` in the name of the club; the request waits on the device (1 hour) and is applied back from the e-mail link, without a second tap. | SYS-SERVER-27, SYS-SHARE-48 |
+| `UI-SPECTATOR-25` | **Full name and web site of the club** (migration 032, variant C of 2026-12-23). The public page of a LISTED club gives `fullName` and `website` (entered in the console, UI-ADMIN-30). The club page shows the full name under the name in the head (not repeated when it equals the name) and, next to « ↗ PARTAGER », a « 🌐 SITE DU CLUB » button (44 px) that opens the site in a new tab without a link back (`rel="noopener noreferrer"`). Nothing is added when the club did not fill them, and an address that is not `http(s)://` is never made a link. | SYS-SHARE-47, UI-ADMIN-30 |
 
 ## 5. States, errors and edge cases
 
@@ -105,6 +106,7 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | `UI-SPECTATOR-22` | `tests/spectator/test_clubs.py` (wall with the next match and the MVP cards, calendar with the MVP texts, open from the club page and back, live poster with « REGARDER », scoreboard on iPad); `tests/unit/team-page.test.js` (cards of the wall, next match) |
 | `UI-SPECTATOR-19` | `tests/spectator/test_pwa.py` (manifest opens `spectator.html`; over `http://127.0.0.1` the worker takes control and the page reloads offline); `tests/unit/sw-assets.test.js`; manual: on iPhone, Safari → Share → « Sur l'écran d'accueil », open it in airplane mode |
 | `UI-SPECTATOR-23` | `tests/spectator/test_clubs.py` (guest sign-in sheet and request kept, back from the e-mail link, one tap signed in with every team marked, read back) |
+| `UI-SPECTATOR-25` | `tests/spectator/test_club_identity.py` (full name and button with `target` and `rel`, nothing when empty, a non-http address is no link); `supabase/tests/database/032_club_public_identity.test.sql` (listed club gives both, a club without them gives null, an unlisted club has no page) |
 
 ## 10. History
 
@@ -139,3 +141,4 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 
 | 1.26 | 2026-12-22 | `-23`: « 🔔 SUIVRE LE CLUB » on the club page, public pages P7. |
 | 1.27 | 2026-12-23 | Fix: on a wide landscape screen (computer, iPad) the club and team pages no longer show below the hidden match view. |
+| 1.28 | 2026-12-23 | `-25`: full name and « SITE DU CLUB » button on the public club page (migration 032). |

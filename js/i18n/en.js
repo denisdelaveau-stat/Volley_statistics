@@ -1416,6 +1416,7 @@ window.VolleyI18nMessages.en = {
   'clubPage.today': 'today',
   'clubPage.inDays': 'in {n} d',
   'clubPage.boardToday': 'MATCH DAY',
+  'clubPage.site': 'CLUB WEBSITE',
   'clubPage.noNext': 'No match planned yet.',
   'clubPage.tabTeams': 'TEAMS',
   'clubPage.tabUpcoming': 'UPCOMING',
