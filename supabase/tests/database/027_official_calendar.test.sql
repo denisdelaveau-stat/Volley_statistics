@@ -3,7 +3,7 @@
 -- official code, changes them on the next reading and never deletes one that is missing; the standings keep the
 -- official order; nothing is public before the confirmation; the job functions are not open to the accounts.
 begin;
-select plan(21);
+select plan(25);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -88,6 +88,13 @@ select is(public.official_apply((select (v::jsonb ->> 'id')::uuid from t_ids whe
 select is((select count(*)::int from public.planned_matches where source_id = (select (v::jsonb ->> 'id')::uuid from t_ids where k = 'src')), 2,
   'a match missing from one reading is kept');
 select is((select time_tbc from public.planned_matches where official_code = 'PMAR084'), false, 'the time is now known');
+select is(public.official_apply((select (v::jsonb ->> 'id')::uuid from t_ids where k = 'src'), 'PMA - CHAMPIONNAT PRE NATIONAL MASCULIN POULE A',
+  '[]', format('[{"code": "PMAA046", "date": "%s", "time": "20:00", "timeTbc": false, "home": true, "opponent": "Côte Sauvage", "venue": null,
+    "status": "PLAYED", "setsFor": 3, "setsAgainst": 1, "competition": "Pré-Nationale M · Poule A"}]',
+    to_char(now() - interval '2 days', 'YYYY-MM-DD'))::jsonb, '[]'),
+  '{"added": 1, "changed": 0}'::jsonb, 'a played match is imported with its score');
+select is((select competition || ' ' || official_sets_for || '-' || official_sets_against from public.planned_matches
+  where official_code = 'PMAA046'), 'Pré-Nationale M · Poule A 3-1', 'the short pool name and the official score are kept');
 
 do $$ begin perform tests.act_as_anon(); end $$;
 select is((select array_agg(r ->> 'team' order by (r ->> 'position')::int)::text
@@ -99,6 +106,11 @@ select is((select r ->> 'position'
   'the club team is marked');
 select is((select e ->> 'official' from jsonb_array_elements(public.club_public_page((select v::uuid from t_ids where k = 'club')) -> 'upcoming') e
   where e ->> 'opponent' = 'VB Estuaire'), 'true', 'the club page marks an official match');
+select is((select e ->> 'setsA' || '-' || (e ->> 'setsB') || ' ' || (e ->> 'won') || ' ' || (e ->> 'official')
+  from jsonb_array_elements(public.team_public_results((select v::uuid from t_ids where k = 'team'))) e
+  where e ->> 'opponent' = 'Côte Sauvage'), '3-1 true true', 'the official result is in the results of the team');
+select is((select count(*)::int from jsonb_array_elements(public.club_public_page((select v::uuid from t_ids where k = 'club')) -> 'results') e
+  where e ->> 'official' = 'true'), 1, 'and in the results of the club page');
 
 do $$ begin perform tests.act_as('27272727-0000-0000-0000-000000000001'); end $$;
 select throws_ok(format('select public.request_official_sync(%L)', (select v from t_ids where k = 'team')),
@@ -106,7 +118,7 @@ select throws_ok(format('select public.request_official_sync(%L)', (select v fro
 select public.remove_official_source((select v::uuid from t_ids where k = 'team'));
 reset role;
 select is((select count(*)::int from public.planned_matches where team_id = (select v::uuid from t_ids where k = 'team')
-  and official_code is null and source_id is null), 2, 'removing the page keeps the matches as ordinary planned matches');
+  and official_code is null and source_id is null), 3, 'removing the page keeps the matches as ordinary planned matches');
 
 select * from finish();
 rollback;

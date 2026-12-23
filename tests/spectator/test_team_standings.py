@@ -18,8 +18,16 @@ STANDINGS = {"t-sen": {
              for i, (n, p) in enumerate(ROWS)]}}
 
 
-def open_team(browser, viewport=IPHONE_13, standings=STANDINGS, flag=True, official_next=False):
+OFFICIAL_RESULT = {"matchId": None, "official": True, "teamId": "t-sen", "team": "Biot Seniors F",
+                   "endedAt": "2026-12-19T19:00:00+00:00", "opponent": "Côte Sauvage", "home": True,
+                   "competition": "Régionale 2 F · Poule A", "setsA": 1, "setsB": 3, "sets": [], "won": False, "mvp": None}
+
+
+def open_team(browser, viewport=IPHONE_13, standings=STANDINGS, flag=True, official_next=False, results=None,
+              hash_="#clubs&c=as-biot-volley&t=biot-seniors-f"):
     page_data = v2_page()
+    if results is not None:
+        page_data["results"] = results["t-sen"]
     page_data["teams"][1]["standings"] = flag
     if official_next:
         for m in page_data["upcoming"]:
@@ -31,9 +39,9 @@ def open_team(browser, viewport=IPHONE_13, standings=STANDINGS, flag=True, offic
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.add_init_script(SERVER)
     page.add_init_script("window.__page = %s; window.__results = %s; window.__standings = %s;"
-                         % (json.dumps(page_data), json.dumps(team_results()), json.dumps(standings)))
+                         % (json.dumps(page_data), json.dumps(results or team_results()), json.dumps(standings)))
     page.add_init_script("localStorage.setItem('volleyLive.syncConfig.v1', %s);" % json.dumps(CONFIG))
-    page.goto(SPECTATOR_URI + "#clubs&c=as-biot-volley&t=biot-seniors-f")
+    page.goto(SPECTATOR_URI + hash_)
     page.wait_for_timeout(900)
     return page, errors
 
@@ -95,5 +103,26 @@ def test_an_official_match_without_time_says_time_to_be_confirmed(browser):
     screen(page).locator('[data-clubs-tab="cal"]').click()
     row = screen(page).locator('[data-cp-planned="p2"]').inner_text()
     assert "heure à confirmer" in row and "FFVolley" in row
+    assert errors == []
+    page.close()
+
+
+def test_an_official_result_is_in_the_results_with_its_score_and_the_source_without_sets_nor_mvp(browser):
+    results = team_results()
+    results["t-sen"] = sorted(results["t-sen"] + [OFFICIAL_RESULT], key=lambda r: r["endedAt"], reverse=True)
+    page, errors = open_team(browser, results=results)
+    screen(page).locator('[data-clubs-tab="cal"]').click()
+    row = screen(page).locator("[data-cp-official]")
+    assert row.count() == 1
+    text = row.inner_text()
+    assert "Côte Sauvage" in text and "PERDU 1–3" in text and "À domicile · FFVolley" in text
+    assert "MVP" not in text
+    assert screen(page).locator("[data-cp-result]").count() == 5, "mixed with the captured results"
+    assert errors == []
+    page.close()
+    page, errors = open_team(browser, results=results, hash_="#clubs&c=as-biot-volley")
+    screen(page).locator('[data-clubs-tab="res"]').click()
+    club_row = screen(page).locator("[data-cp-official]")
+    assert club_row.count() == 1 and "FFVolley" in club_row.inner_text()
     assert errors == []
     page.close()

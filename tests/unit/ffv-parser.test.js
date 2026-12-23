@@ -172,3 +172,33 @@ test('the same match listed twice is kept once', () => {
   const p = F.parse(page(standingsTable(STANDINGS) + MATCHES + MATCHES));
   assert.equal(p.matches.length, 6);
 });
+
+test('shortPool: the level written out, the sex and the pool; the code when the level is not recognised', () => {
+  assert.equal(F.shortPool('PMA - CHAMPIONNAT PRE NATIONAL MASCULIN POULE A'), 'Pré-Nationale M · Poule A');
+  assert.equal(F.shortPool('R2F - CHAMPIONNAT REGIONAL 2 FEMININ POULE B'), 'Régionale 2 F · Poule B');
+  assert.equal(F.shortPool('N3M - NATIONALE 3 MASCULINE POULE C'), 'Nationale 3 M · Poule C');
+  assert.equal(F.shortPool('DMA - COUPE DES JEUNES'), 'DMA');
+  assert.equal(F.shortPool(''), '');
+});
+
+test('niceName: capitals and small letters, acronyms and small words kept, mixed names untouched', () => {
+  assert.equal(F.niceName('NICE VOLLEY-BALL'), 'Nice Volley-Ball');
+  assert.equal(F.niceName('MANDELIEU LA NAPOULE V.B.'), 'Mandelieu la Napoule V.B.');
+  assert.equal(F.niceName('AS CANNES VOLLEY-BALL'), 'AS Cannes Volley-Ball');
+  assert.equal(F.niceName("ASS SPORTIVE DE L'ESTUAIRE"), "Ass Sportive de l'Estuaire");
+  assert.equal(F.niceName('VB ESTUAIRE'), 'VB Estuaire');
+  assert.equal(F.niceName('Les Mouettes'), 'Les Mouettes');
+});
+
+test('forTeam: names in capitals come out readable, each fixture carries the short pool name', () => {
+  const html = page(
+    standingsTable([
+      [1, 'COTE SAUVAGE', 22, 9, 8, 1],
+      [2, 'AS BIOT VOLLEY', 19, 9, 6, 3],
+    ]) + MATCHES
+  );
+  const t = F.forTeam(F.parse(html), 'AS Biot Volley');
+  assert.deepEqual(plain(t.standings.map((s) => s.team)), ['Cote Sauvage', 'AS Biot Volley']);
+  assert.ok(t.standings[1].me);
+  assert.ok(t.fixtures.every((f) => f.competition === 'Pré-Nationale M · Poule A'));
+});

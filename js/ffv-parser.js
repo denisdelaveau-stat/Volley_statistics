@@ -10,6 +10,9 @@
      VolleyFfv.parse(html)              -> { poolLabel, teams, standings, matches, warnings }
      VolleyFfv.forTeam(parsed, name)    -> { fixtures, standings, found } for one team of the pool
      VolleyFfv.sameTeam(a, b)           -> true when two team names are the same once spaces, case and accents are put aside
+     VolleyFfv.shortPool(label)         -> « Pré-Nationale M · Poule A » for « PMA - CHAMPIONNAT PRE NATIONAL MASCULIN
+                                           POULE A »; the code « PMA » when the level is not recognised
+     VolleyFfv.niceName(name)           -> « Nice Volley-Ball » for « NICE VOLLEY-BALL » (acronyms kept in capitals)
 
    standings: [{ position, team, points, played, won, lost }] in the official order (never sorted again)
    matches:   [{ code, date: 'YYYY-MM-DD', time: 'HH:MM' | null, home, away, setsHome, setsAway, venue, status }]
@@ -324,7 +327,67 @@
     };
   }
 
+  // The level of a pool label, written out (SYS-OFFICIAL-13): the site writes « PMA - CHAMPIONNAT PRE NATIONAL
+  // MASCULIN POULE A », five lines in a header on a phone.
+  var LEVELS = [
+    [/\bPRE[\s-]*NATIONALE?\b/, 'Pré-Nationale'],
+    [/\bNATIONALE?\s*(\d)\b/, 'Nationale $1'],
+    [/\bELITE\b/, 'Élite'],
+    [/\bREGIONALE?\s*(\d)\b/, 'Régionale $1'],
+    [/\bREGIONALE?\b/, 'Régionale'],
+    [/\bDEPARTEMENTALE?\s*(\d)\b/, 'Départementale $1'],
+    [/\bDEPARTEMENTALE?\b/, 'Départementale'],
+  ];
+  function shortPool(label) {
+    var full = String(label || '').trim(),
+      dash = full.match(/^([A-Z0-9]{2,6})\s+-\s+(.*)$/),
+      code = dash ? dash[1] : '',
+      rest = (dash ? dash[2] : full)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase(),
+      level = '';
+    for (var i = 0; i < LEVELS.length && !level; i++) {
+      var m = rest.match(LEVELS[i][0]);
+      if (m) level = m[0].replace(LEVELS[i][0], LEVELS[i][1]);
+    }
+    if (!level) return code || full;
+    var sex = /\bMASCULINE?S?\b/.test(rest) ? ' M' : /\bFEMININE?S?\b/.test(rest) ? ' F' : '',
+      pool = rest.match(/\bPOULE\s+([A-Z0-9]{1,3})\b/);
+    return level + sex + (pool ? ' · Poule ' + pool[1] : '');
+  }
+
+  // Capitals and small letters for a name written in capitals only (SYS-OFFICIAL-14): every word starts with a
+  // capital, the small words stay small, and the acronyms stay as written (VB, AS, V.B., ASPTT…). A name that already has
+  // small letters is kept as written.
+  var ACRONYMS = ['AS', 'ASPTT', 'US', 'UA', 'SC', 'VC', 'CS', 'ES', 'AL', 'AJ', 'OGC', 'ASM', 'CA', 'UGS', 'RC', 'SA'];
+  var SMALL = ['DE', 'DU', 'DES', 'LA', 'LE', 'LES', 'ET', 'EN', 'SUR', 'AUX', 'AU'];
+  function word(w, first) {
+    if (!w) return w;
+    if (/[.\d]/.test(w) || ACRONYMS.indexOf(w) >= 0 || !/[AEIOUYÀÂÄÉÈÊËÎÏÔÖÙÛÜ]/.test(w)) return w;
+    if (!first && SMALL.indexOf(w) >= 0) return w.toLowerCase();
+    var apos = w.match(/^([LD])['’](.+)$/);
+    if (apos) return (first ? apos[1] : apos[1].toLowerCase()) + "'" + word(apos[2], true);
+    return w
+      .split('-')
+      .map(function (part) {
+        return part.charAt(0) + part.slice(1).toLowerCase();
+      })
+      .join('-');
+  }
+  function niceName(name) {
+    var s = String(name == null ? '' : name);
+    if (/[a-zà-ÿ]/.test(s)) return s;
+    return s
+      .split(/\s+/)
+      .map(function (w, i) {
+        return word(w, i === 0);
+      })
+      .join(' ');
+  }
+
   function forTeam(parsed, name) {
+    var competition = shortPool(parsed.poolLabel);
     var fixtures = parsed.matches
       .filter(function (m) {
         return sameTeam(m.home, name) || sameTeam(m.away, name);
@@ -337,8 +400,9 @@
           time: m.time,
           timeTbc: !m.time,
           home: home,
-          opponent: home ? m.away : m.home,
-          venue: m.venue,
+          opponent: niceName(home ? m.away : m.home),
+          venue: m.venue == null ? m.venue : niceName(m.venue),
+          competition: competition,
           status: m.status,
           setsFor: m.status === 'PLAYED' ? (home ? m.setsHome : m.setsAway) : null,
           setsAgainst: m.status === 'PLAYED' ? (home ? m.setsAway : m.setsHome) : null,
@@ -354,7 +418,7 @@
       standings: parsed.standings.map(function (s) {
         return {
           position: s.position,
-          team: s.team,
+          team: niceName(s.team),
           points: s.points,
           played: s.played,
           won: s.won,
@@ -365,5 +429,13 @@
     };
   }
 
-  root.VolleyFfv = { checkUrl: checkUrl, decode: decode, parse: parse, forTeam: forTeam, sameTeam: sameTeam };
+  root.VolleyFfv = {
+    checkUrl: checkUrl,
+    decode: decode,
+    parse: parse,
+    forTeam: forTeam,
+    sameTeam: sameTeam,
+    shortPool: shortPool,
+    niceName: niceName,
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

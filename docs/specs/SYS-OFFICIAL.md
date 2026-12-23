@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-OFFICIAL` |
 | Status | Current |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | Volley Horizon v1.29.0+ |
 | Last review | 2026-12-23 |
 | Source of truth | `supabase/migrations/027_official_calendar.sql`, `js/ffv-parser.js` (`window.VolleyFfv`), `supabase/official-sync-core.mjs`, `supabase/official-sync.mjs`, `.github/workflows/official-sync.yml`, `js/admin-official.js` and `js/admin.js` (console), `js/spectator-team-page.js` and `js/spectator-clubs.js` (public team page), `css/spectator-clubs.css`, `css/admin.css` |
@@ -54,6 +54,9 @@ the official standings on the public team page, without anyone typing them again
 | `SYS-OFFICIAL-10` | On the public wall of a team whose page is confirmed, the standings sheet (variant B: white printed sheet, red pin, blue header, the team row in gold) shows five rows around the team, the pool, « Source FFVolley · date » and « Classement complet › ». The whole sheet is one button to the CLASSEMENT tab. On a phone it slides right after the poster and the hint says « glisse pour voir le classement et les MVP »; on a wide screen it heads the right column. The wall itself does not change. | Product owner, variant B (2026-12-23); spec v1.2 « preserve existing wall » |
 | `SYS-OFFICIAL-11` | The CLASSEMENT tab lists every row in the official order with #, Équipe, Pts, J, G, P, the team row marked (`aria-current`), and the source with its date; data older than 3 days say so. When the standings cannot be read the wall shows « Classement indisponible », not a button, and never an invented rank. A team without an official page has neither sheet nor tab. | Spec v1.2 « Official standings integration » |
 | `SYS-OFFICIAL-12` | An official match shows « heure à confirmer » instead of a time when the federation has not given it, on the poster and in the calendar, and « Source officielle FFVolley » on the poster (« FFVolley » in the calendar line). | Spec v1.2 §11 |
+| `SYS-OFFICIAL-13` | The competition of an imported match is the short name of the pool (`VolleyFfv.shortPool`): the level written out (Pré-Nationale, Nationale 3, Élite, Régionale 2, Départementale), M or F, « · Poule A »; « PMA - CHAMPIONNAT PRE NATIONAL MASCULIN POULE A » becomes « Pré-Nationale M · Poule A ». An unknown level gives the pool code. The full label stays above the standings. | Product owner, 1 A (2026-12-23), after a real pool page |
+| `SYS-OFFICIAL-14` | Team and gym names written in capitals only are shown in capitals and small letters (`VolleyFfv.niceName`): each word starts with a capital, the small words (de, la, du, des, et…) stay small, acronyms (VB, AS, V.B., ASPTT…) and words with digits stay as written; a name with small letters is kept. Only the case changes, so the team row is still found. | Product owner, 3 B (2026-12-23) |
+| `SYS-OFFICIAL-15` | The score in sets of a played official match is kept (`official_sets_for`, `official_sets_against`). The results of the team and of the club show the official results of the season among the captured ones, newest first, with GAGNÉ/PERDU, the side and « FFVolley », without sets detail nor MVP (the federation does not give them). A match captured in the app wins: an official result linked to a match, or on the same day as a published result of the team, is not shown. | Product owner, 2 A (2026-12-23) |
 
 ## 5. States, errors and edge cases
 
@@ -107,6 +110,9 @@ French and English (SYS-I18N); the smallest text is 11 px; the console field err
 | `SYS-OFFICIAL-10` | `tests/spectator/test_team_standings.py::test_the_sheet_on_the_wall_shows_five_rows_around_the_team_and_opens_the_full_standings`, `::test_on_an_iphone_the_sheet_follows_the_poster_without_widening_the_page` |
 | `SYS-OFFICIAL-11` | `tests/spectator/test_team_standings.py::test_unavailable_standings_say_so_and_are_not_a_button`, `::test_a_team_without_an_official_page_has_no_sheet_nor_tab` |
 | `SYS-OFFICIAL-12` | `tests/spectator/test_team_standings.py::test_an_official_match_without_time_says_time_to_be_confirmed` |
+| `SYS-OFFICIAL-13` | `tests/unit/ffv-parser.test.js` « shortPool: the level written out, the sex and the pool; the code when the level is not recognised », « forTeam: names in capitals come out readable, each fixture carries the short pool name »; `supabase/tests/database/027_official_calendar.test.sql` (short pool name kept) |
+| `SYS-OFFICIAL-14` | `tests/unit/ffv-parser.test.js` « niceName: capitals and small letters, acronyms and small words kept, mixed names untouched », « forTeam: names in capitals come out readable, each fixture carries the short pool name » |
+| `SYS-OFFICIAL-15` | `supabase/tests/database/027_official_calendar.test.sql` (played match with its score, in the results of the team and of the club page); `tests/spectator/test_team_standings.py::test_an_official_result_is_in_the_results_with_its_score_and_the_source_without_sets_nor_mvp` |
 
 ## 10. History
 
@@ -114,3 +120,4 @@ French and English (SYS-I18N); the smallest text is 11 px; the console field err
 |---|---|---|
 | 1.0 | 2026-12-23 | First version: slices CO1 to CO5 built (migration 027, page reader, job switched off until the FFVB consent, console block, standings sheet variant B and CLASSEMENT tab, « heure à confirmer »). |
 | 1.1 | 2026-12-23 | -07: a blank won or lost cell is read as 0 (seen on a real pool page: the last team showed no won count). |
+| 1.2 | 2026-12-23 | -13 short pool name, -14 names in capitals and small letters, -15 official results in the results (choices 1 A, 2 A, 3 B). |

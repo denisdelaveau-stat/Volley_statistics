@@ -49,6 +49,10 @@ revoke all on public.official_standings from public, anon, authenticated;
 alter table public.planned_matches add column source_id uuid references public.official_sources (id) on delete set null;
 alter table public.planned_matches add column official_code text check (official_code is null or official_code ~ '^[A-Z0-9]{2,6}[AR]\d{3}$');
 alter table public.planned_matches add column time_tbc boolean not null default false;
+-- The score in sets of a played official match, as read on the federation page (SYS-OFFICIAL-15): shown in the results
+-- of the team when the match was not captured in the app.
+alter table public.planned_matches add column official_sets_for smallint check (official_sets_for between 0 and 5);
+alter table public.planned_matches add column official_sets_against smallint check (official_sets_against between 0 and 5);
 create unique index planned_matches_official on public.planned_matches (source_id, official_code) where source_id is not null;
 
 create function public.official_source_json(s public.official_sources) returns jsonb
@@ -100,7 +104,8 @@ declare v_club uuid;
 begin
   select club_id into v_club from public.club_teams where id = p_team;
   if v_club is null or not public.can_manage_club(v_club) then raise exception 'NOT_FOUND'; end if;
-  update public.planned_matches set official_code = null, time_tbc = false, updated_at = now()
+  update public.planned_matches set official_code = null, time_tbc = false, official_sets_for = null,
+    official_sets_against = null, updated_at = now()
   where source_id in (select id from public.official_sources where team_id = p_team);
   delete from public.official_sources where team_id = p_team;
 end $$;
@@ -180,7 +185,7 @@ create function public.official_apply(p_source uuid, p_pool_label text, p_teams 
 returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare v_src public.official_sources; f jsonb; v_added int := 0; v_changed int := 0; v_starts timestamptz;
-  v_status text; v_competition text;
+  v_status text; v_competition text; v_comp text; v_for smallint; v_against smallint;
 begin
   select * into v_src from public.official_sources where id = p_source for update;
   if not found or v_src.state <> 'VERIFIED' then raise exception 'NOT_FOUND'; end if;
@@ -192,20 +197,27 @@ begin
   for f in select * from jsonb_array_elements(p_fixtures) loop
     v_starts := ((f ->> 'date') || ' ' || coalesce(f ->> 'time', '00:00'))::timestamp at time zone 'Europe/Paris';
     v_status := case f ->> 'status' when 'POSTPONED' then 'POSTPONED' when 'CANCELLED' then 'CANCELLED' else 'SCHEDULED' end;
+    -- The short name of the pool given by the reader (« Pré-Nationale M · Poule A », SYS-OFFICIAL-13), else the label.
+    v_comp := left(coalesce(nullif(btrim(f ->> 'competition'), ''), v_competition), 80);
+    v_for := case when f ->> 'status' = 'PLAYED' and (f ->> 'setsFor') ~ '^[0-5]$' and (f ->> 'setsAgainst') ~ '^[0-5]$'
+                  then (f ->> 'setsFor')::smallint end;
+    v_against := case when v_for is not null then (f ->> 'setsAgainst')::smallint end;
     update public.planned_matches set starts_at = v_starts, opponent = left(f ->> 'opponent', 80),
-      home = (f ->> 'home')::boolean, venue = coalesce(left(f ->> 'venue', 120), venue), competition = v_competition,
-      status = v_status, time_tbc = coalesce((f ->> 'timeTbc')::boolean, false), updated_at = now()
+      home = (f ->> 'home')::boolean, venue = coalesce(left(f ->> 'venue', 120), venue), competition = v_comp,
+      status = v_status, time_tbc = coalesce((f ->> 'timeTbc')::boolean, false),
+      official_sets_for = v_for, official_sets_against = v_against, updated_at = now()
     where source_id = p_source and official_code = f ->> 'code' and match_id is null
-      and (starts_at, opponent, home, coalesce(venue, ''), status, time_tbc) is distinct from
+      and (starts_at, opponent, home, coalesce(venue, ''), coalesce(competition, ''), status, time_tbc,
+           official_sets_for, official_sets_against) is distinct from
           (v_starts, left(f ->> 'opponent', 80), (f ->> 'home')::boolean, coalesce(left(f ->> 'venue', 120), venue, ''),
-           v_status, coalesce((f ->> 'timeTbc')::boolean, false));
+           v_comp, v_status, coalesce((f ->> 'timeTbc')::boolean, false), v_for, v_against);
     if found then v_changed := v_changed + 1; end if;
     if not exists (select 1 from public.planned_matches where source_id = p_source and official_code = f ->> 'code') then
       insert into public.planned_matches (club_id, team_id, starts_at, opponent, home, venue, competition, status,
-        source_id, official_code, time_tbc, created_by)
+        source_id, official_code, time_tbc, official_sets_for, official_sets_against, created_by)
       values (v_src.club_id, v_src.team_id, v_starts, left(f ->> 'opponent', 80), (f ->> 'home')::boolean,
-        left(f ->> 'venue', 120), v_competition, v_status, p_source, f ->> 'code',
-        coalesce((f ->> 'timeTbc')::boolean, false), null);
+        left(f ->> 'venue', 120), v_comp, v_status, p_source, f ->> 'code',
+        coalesce((f ->> 'timeTbc')::boolean, false), v_for, v_against, null);
       v_added := v_added + 1;
     end if;
   end loop;
@@ -256,7 +268,46 @@ begin
              from public.official_standings o where o.source_id = v_src.id));
 end $$;
 
--- Same as 024, with « timeTbc » and « official » for each match to come.
+-- The official results of the season (SYS-OFFICIAL-15): the played official matches of the public teams of a club (or
+-- of one team) with their score in sets, when the match was not captured in the app (no link, and no published result of
+-- the same team on the same day). No sets detail nor MVP: the federation page does not give them.
+create function public.official_results(p_club uuid, p_team uuid) returns table (ended_at timestamptz, j jsonb)
+language sql stable security definer set search_path = '' as $$
+  select p.starts_at, jsonb_build_object('matchId', null, 'official', true, 'teamId', t.id, 'team', t.name,
+      'endedAt', p.starts_at, 'opponent', p.opponent, 'home', p.home, 'competition', p.competition,
+      'setsA', p.official_sets_for, 'setsB', p.official_sets_against, 'sets', '[]'::jsonb,
+      'won', p.official_sets_for > p.official_sets_against, 'mvp', null)
+  from public.planned_matches p
+    join public.official_sources s on s.id = p.source_id and s.state = 'VERIFIED'
+    join public.club_teams t on t.id = p.team_id and t.is_public
+  where (p_club is null or p.club_id = p_club) and (p_team is null or p.team_id = p_team)
+    and p.official_sets_for is not null and p.match_id is null and p.starts_at >= public.season_start()
+    and not exists (select 1 from public.match_summaries ms join public.matches m on m.id = ms.match_id
+                    where m.team_id = p.team_id and ms.state = 'PUBLISHED'
+                      and (ms.ended_at at time zone 'Europe/Paris')::date = (p.starts_at at time zone 'Europe/Paris')::date)
+$$;
+
+-- Same as 024, with the official results of the season mixed in, newest first (SYS-OFFICIAL-15).
+create or replace function public.team_public_results(p_team uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not exists (select 1 from public.club_teams t join public.clubs c on c.id = t.club_id and c.listed and c.kind = 'CLUB'
+                 where t.id = p_team and t.is_public) then
+    raise exception 'NOT_FOUND';
+  end if;
+  return coalesce((select jsonb_agg(x.j order by x.ended_at desc) from (
+    select s.ended_at, jsonb_build_object('matchId', s.match_id, 'endedAt', s.ended_at, 'opponent', s.opponent,
+        'home', p.home, 'competition', p.competition, 'setsA', s.sets_a, 'setsB', s.sets_b, 'sets', s.sets,
+        'won', s.sets_a > s.sets_b, 'mvp', public.public_summary_mvp(s)) as j
+    from public.match_summaries s
+    join public.matches m on m.id = s.match_id and m.team_id = p_team
+    left join public.planned_matches p on p.match_id = s.match_id
+    where s.ended_at >= public.season_start() and s.state = 'PUBLISHED'
+    union all
+    select o.ended_at, o.j from public.official_results(null, p_team) o) x), '[]'::jsonb);
+end $$;
+
+-- Same as 024, with « timeTbc » and « official » for each match to come, and the official results (SYS-OFFICIAL-15).
 create or replace function public.club_public_page(p_club uuid) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare v_club public.clubs%rowtype; v_user uuid := public.current_account(); v_upcoming jsonb;
@@ -278,13 +329,16 @@ begin
     'next', (select e from jsonb_array_elements(v_upcoming) e where e ->> 'status' <> 'CANCELLED' limit 1),
     'upcoming', v_upcoming,
     'results', coalesce((select jsonb_agg(r.j order by r.ended_at desc) from (
+      select * from (
       select s.ended_at, jsonb_build_object('matchId', s.match_id, 'teamId', t.id, 'team', t.name, 'endedAt', s.ended_at,
         'opponent', s.opponent, 'setsA', s.sets_a, 'setsB', s.sets_b, 'sets', s.sets, 'won', s.sets_a > s.sets_b,
         'mvp', public.public_summary_mvp(s)) as j
       from public.match_summaries s join public.matches m on m.id = s.match_id
         join public.club_teams t on t.id = m.team_id and t.is_public
       where s.club_id = v_club.id and s.ended_at >= public.season_start() and s.state = 'PUBLISHED'
-      order by s.ended_at desc limit 10) r), '[]'::jsonb),
+      union all
+      select o.ended_at, o.j from public.official_results(v_club.id, null) o) u
+      order by u.ended_at desc limit 10) r), '[]'::jsonb),
     'teams', coalesce((
     select jsonb_agg(jsonb_build_object('id', t.id, 'slug', t.slug, 'name', t.name,
       'followed', v_user is not null and exists (select 1 from public.team_follows f where f.team_id = t.id and f.user_id = v_user),
@@ -308,6 +362,7 @@ revoke execute on function public.official_record_preview(uuid, text, jsonb) fro
 revoke execute on function public.official_apply(uuid, text, jsonb, jsonb, jsonb) from public, anon, authenticated;
 revoke execute on function public.official_record_error(uuid, text) from public, anon, authenticated;
 revoke execute on function public.team_public_standings(uuid) from public;
+revoke execute on function public.official_results(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.save_official_source(uuid, text, text, text) to authenticated;
 grant execute on function public.remove_official_source(uuid) to authenticated;
 grant execute on function public.confirm_official_team(uuid, text) to authenticated;

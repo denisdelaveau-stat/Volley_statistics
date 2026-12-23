@@ -409,9 +409,11 @@
               })
               .join(' · '),
             mvp = CP.mvpText(r.mvp, t);
+          // An official result (SYS-OFFICIAL-15) has no sets detail nor MVP: the side and « FFVolley » instead.
+          if (r.official) sets = [place(r, t), t('teamPage.officialShort')].join(' · ');
           return row(
             '',
-            'data-cp-result="' + esc(r.matchId) + '"',
+            'data-cp-result="' + esc(r.matchId || '') + '"' + (r.official ? ' data-cp-official="1"' : ''),
             { day: esc(w.day), month: esc(w.month) },
             esc(r.opponent || t('clubPage.opponent')),
             '<span class="' +
