@@ -24,8 +24,28 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 
 - [ ] **toi** : recherche de marque « Volley Horizon » (INPI, EUIPO), classes 9 et 41 au moins.
 - [ ] **toi** : dépôt de la marque si la recherche est libre.
-- [ ] **toi** : réservation des domaines (`volleyhorizon.com`, `.fr`, `.app` étaient libres le 2026-12-13).
+- [ ] **toi** : réservation des domaines `volleyhorizon.fr` et `volleyhorizon.com` (libres le 2026-12-13 ; `.app` laissé),
+  chez un vendeur qui propose le `.fr` ; le `.com` sera redirigé vers le `.fr`.
 - [ ] **moi** : site et appli sur le domaine choisi (adresse du site, `parent` Twitch, liens de partage).
+
+## 1 bis. Hébergement (décidé le 2026-12-23)
+
+Cloudflare Pages à la place de GitHub Pages, deux projets reliés au dépôt : le site vitrine sur `volleyhorizon.fr`
+(dossier `dist/site`) et l'appli sur `app.volleyhorizon.fr` (dossier `dist/app`). Le guide est dans
+[CLOUDFLARE-PAGES.md](CLOUDFLARE-PAGES.md) ; le script `tools/build_public.py` fabrique les deux dossiers sans rien
+publier du côté développement.
+
+- [ ] **moi** : **modèle vocal hors du site** : l'archive française de Vosk (40 Mo) dépasse la limite de 25 Mo par
+  fichier de Cloudflare Pages. Elle est hébergée à part (par exemple un espace de stockage Cloudflare R2 avec une adresse
+  publique) et `modelUrl` de `js/voice-engine.js` change ; le build la laisse de côté (`--exclude models`).
+- [ ] **toi** : compte Cloudflare ; deux projets Pages reliés au dépôt GitHub (commande de build
+  `python tools/build_public.py --exclude models --app-url https://app.volleyhorizon.fr`, dossier de sortie `dist/app` pour
+  l'appli et `dist/site` pour le site) ; les domaines ajoutés dans chaque projet.
+- [ ] **moi** : une fois le domaine actif, remplacer `github.io` par `app.volleyhorizon.fr` (paramètre `parent` de Twitch,
+  liens de partage, page de confidentialité du site) ; **toi** : adresses de retour de l'authentification du projet de
+  production (« Redirect URLs »).
+- [ ] **toi + moi** : essai sur l'adresse `pages.dev` avant de basculer le domaine ; GitHub Pages reste en place jusqu'au
+  contrôle (retour en arrière possible).
 
 ## 2. Serveur de production (A4)
 

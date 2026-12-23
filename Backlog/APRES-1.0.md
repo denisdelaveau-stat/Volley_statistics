@@ -67,7 +67,5 @@ reprise ici repasse dans `Backlog/`, avec ses maquettes et sa spec, avant d'êtr
 - Content-Security-Policy.
 - Migrations rejouées sur une base neuve en CI.
 - Audit d'accessibilité automatique (axe) et parcours au clavier.
-- Archive Vosk (42 Mo) hors du dépôt, téléchargée au premier usage de la voix.
-- Hébergement sur Cloudflare Pages à la place de GitHub Pages : guide et points propres au projet (dossier de sortie
-  sans `docs/`, `supabase/`, `tests/`, projet Supabase de production) dans
-  [CLOUDFLARE-PAGES.md](CLOUDFLARE-PAGES.md).
+- Archive Vosk (42 Mo) hors du dépôt, téléchargée au premier usage de la voix (pour l'hébergement, c'est déjà dans
+  [RELEASE-1.0.md](RELEASE-1.0.md) § 1 bis ; sortir l'archive du dépôt est la suite).
