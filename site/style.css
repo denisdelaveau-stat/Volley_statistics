@@ -1053,3 +1053,20 @@ h2 em {
     transform: none;
   }
 }
+.vc-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 10px;
+  margin: 26px auto 0;
+  padding: 0;
+  list-style: none;
+}
+.vc-pills li {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #0b1d3a;
+  font-size: 14px;
+  font-weight: 700;
+}

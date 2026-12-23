@@ -59,10 +59,6 @@
   "fr": "Saisissez le match au bord du terrain, analysez-le comme coach, laissez les supporters le suivre en direct. Même sans réseau, rien n’est perdu.",
   "en": "Score the match courtside, analyse it as a coach, let supporters follow it live. Even with no network, nothing is lost."
  },
- "top.06": {
-  "fr": "Découvrir les fonctions",
-  "en": "Discover the features"
- },
  "top.07": {
   "fr": "Rien à installer : l’appli s’ouvre dans le navigateur et peut s’ajouter à l’écran d’accueil.",
   "en": "Nothing to install: the app opens in the browser and can be added to the home screen."
@@ -156,12 +152,12 @@
   "en": "Player ranking"
  },
  "top.30": {
-  "fr": "Ouvrir l’appli",
-  "en": "Open the app"
+  "fr": "Bilan par set",
+  "en": "Set summary"
  },
  "top.31": {
-  "fr": "Trouver mon club",
-  "en": "Find my club"
+  "fr": "LE PROBLÈME",
+  "en": "THE PROBLEM"
  },
  "top.32": {
   "fr": "Le carnet, le tableur, le « on t’envoie ça demain »",
@@ -619,46 +615,6 @@
   "fr": "Touchez un onglet pour explorer · captures d&#x27;un match de démonstration",
   "en": "Tap a tab to explore · screenshots of a demonstration match"
  },
- "coach.74": {
-  "fr": "L’appli en images",
-  "en": "The app in pictures"
- },
- "coach.75": {
-  "fr": "Le même match, vu par ceux qui le saisissent, l’analysent ou le suivent.",
-  "en": "The same match, seen by those who record it, analyse it or follow it."
- },
- "coach.76": {
-  "fr": "Saisie sur iPhone",
-  "en": "Recording on iPhone"
- },
- "coach.77": {
-  "fr": "Saisie sur iPhone",
-  "en": "Recording on iPhone"
- },
- "coach.78": {
-  "fr": "Bibliothèque des matchs",
-  "en": "Match library"
- },
- "coach.79": {
-  "fr": "Bibliothèque des matchs",
-  "en": "Match library"
- },
- "coach.80": {
-  "fr": "Vue spectateur : la vidéo d’abord",
-  "en": "Spectator view: the video first"
- },
- "coach.81": {
-  "fr": "Vue spectateur : la vidéo d’abord",
-  "en": "Spectator view: the video first"
- },
- "coach.82": {
-  "fr": "Vue spectateur : score et momentum",
-  "en": "Spectator view: score and momentum"
- },
- "coach.83": {
-  "fr": "Vue spectateur : score et momentum",
-  "en": "Spectator view: score and momentum"
- },
  "week.01": {
   "fr": "DE BOUT EN BOUT",
   "en": "END TO END"
@@ -726,250 +682,6 @@
  "week.17": {
   "fr": "Saisissez, même sans réseau",
   "en": "Record, even with no network"
- },
- "week.18": {
-  "fr": "3 · PARTAGER",
-  "en": "3 · SHARE"
- },
- "week.19": {
-  "fr": "Un lien, et le match est suivi en direct",
-  "en": "One link, and the match is followed live"
- },
- "week.20": {
-  "fr": "Créez en deux touches le lien d’un match. Il s’affiche une seule fois, valable un mois, révocable à tout moment. Celui qui l’ouvre voit le score en direct, sans compte.",
-  "en": "Create a match link in two taps. It is shown only once, valid for a month and revocable at any time. Whoever opens it sees the live score, with no account."
- },
- "week.21": {
-  "fr": "Lien d’un match ou lien du club",
-  "en": "Match link or club link"
- },
- "week.22": {
-  "fr": "Révocation immédiate",
-  "en": "Instant revocation"
- },
- "week.23": {
-  "fr": "Lecture seule",
-  "en": "Read-only"
- },
- "week.24": {
-  "fr": "Un lien, et le match est suivi en direct",
-  "en": "One link, and the match is followed live"
- },
- "week.25": {
-  "fr": "4 · SUIVRE",
-  "en": "4 · FOLLOW"
- },
- "week.26": {
-  "fr": "Les spectateurs voient le match évoluer",
-  "en": "Spectators watch the match unfold"
- },
- "week.27": {
-  "fr": "Le score se met à jour tout seul. L’état du suivi est toujours clair : en direct, reconnexion, figé, copie hors ligne, match terminé.",
-  "en": "The score updates by itself. The state is always clear: live, reconnecting, stale, offline copy, match ended."
- },
- "week.28": {
-  "fr": "Aucune installation",
-  "en": "Nothing to install"
- },
- "week.29": {
-  "fr": "Liste des matchs du club en direct",
-  "en": "List of the live club matches"
- },
- "week.30": {
-  "fr": "Tient sur un téléphone",
-  "en": "Fits a phone"
- },
- "week.31": {
-  "fr": "Les spectateurs voient le match évoluer",
-  "en": "Spectators watch the match unfold"
- },
- "week.32": {
-  "fr": "5 · REGARDER",
-  "en": "5 · WATCH"
- },
- "week.33": {
-  "fr": "La vidéo du match, le score qui l’attend",
-  "en": "The match video, the score that waits for it"
- },
- "week.34": {
-  "fr": "Celui qui filme branche sa chaîne Twitch : le marqueur dans la feuille de partage, ou un supporter de l’équipe, connecté, directement depuis la vue Spectateur. Les spectateurs voient la vidéo en premier, puis ouvrent la timeline, le momentum ou le graphe sous l’image. Chacun règle de combien de secondes le score attend la vidéo.",
-  "en": "Whoever films plugs in their Twitch channel: the scorer in the share sheet, or a signed-in supporter of the team, straight from the Spectator View. Spectators see the video first, then open the timeline, the momentum or the graph under the picture. Each one sets how many seconds the score waits for the video."
- },
- "week.35": {
-  "fr": "Vidéo Twitch, sans compte pour regarder",
-  "en": "Twitch video, no account needed to watch"
- },
- "week.36": {
-  "fr": "Ajoutée par le club ou un supporter de l’équipe",
-  "en": "Added by the club or a supporter of the team"
- },
- "week.37": {
-  "fr": "Rien n’est chargé chez Twitch sans son accord",
-  "en": "Nothing is loaded from Twitch without their consent"
- },
- "week.38": {
-  "fr": "Score retardé de 6 s par défaut, réglable",
-  "en": "Score delayed 6 s by default, adjustable"
- },
- "week.39": {
-  "fr": "La vidéo du match, le score qui l’attend",
-  "en": "The match video, the score that waits for it"
- },
- "week.40": {
-  "fr": "Abonnement au club, équipes suivies, notification",
-  "en": "Club subscription, followed teams, notification"
- },
- "week.41": {
-  "fr": "Un supporter s’abonne par le lien, le QR code ou la page publique du club, ou le trouve dans l’annuaire « CLUBS », coche les équipes qu’il suit (ou suit tout le club d’un geste) et reçoit une notification quand un match commence, puis son résultat final. Le club ne voit qu’un nombre de suiveurs par canal, jamais leurs noms.",
-  "en": "A supporter subscribes through the club link, QR code or public club page, or finds the club in the « CLUBS » directory, ticks the teams they follow (or follows the whole club in one tap) and gets a notification when a match starts, then its final result. The club only sees a number of followers per channel, never their names."
- },
- "week.42": {
-  "fr": "Équipe non suivable, par lien ou publique : le club choisit",
-  "en": "Team not followable, by link or public: the club decides"
- },
- "week.43": {
-  "fr": "Notifications « Match commencé » et résultat final",
-  "en": "« Match started » and final result notifications"
- },
- "week.44": {
-  "fr": "Page publique du club : le mur des équipes, les affiches des matchs, le QR code",
-  "en": "Public club page: the wall of teams, the match posters, the QR code"
- },
- "week.45": {
-  "fr": "Quitter le club en un geste",
-  "en": "Leave the club in one tap"
- },
- "week.46": {
-  "fr": "Abonnement au club, équipes suivies, notification",
-  "en": "Club subscription, followed teams, notification"
- },
- "week.47": {
-  "fr": "8 · APRÈS LE MATCH",
-  "en": "8 · AFTER THE MATCH"
- },
- "week.48": {
-  "fr": "Analysez avec la Vue coach",
-  "en": "Analyse with the Coach View"
- },
- "week.49": {
-  "fr": "Retrouvez le match sur l’iPad : tous les points, mis à jour pendant la rencontre, avec la chronologie, les rotations, le classement des joueurs et le bilan de chaque set. En fin de match, l’appli propose le MVP, et sa carte se partage en un geste.",
-  "en": "Find the match on the iPad: every point, updated during the game, with the timeline, rotations, player ranking and the summary of each set. At the end, the app suggests the MVP, and the MVP card is shared in one tap."
- },
- "week.50": {
-  "fr": "Synchronisé sur tous vos appareils",
-  "en": "Synchronized on all your devices"
- },
- "week.51": {
-  "fr": "Chronologie, rotations, matrice, classement, MVP",
-  "en": "Timeline, rotations, matrix, ranking, MVP"
- },
- "week.52": {
-  "fr": "Analysez avec la Vue coach",
-  "en": "Analyse with the Coach View"
- },
- "features.01": {
-  "fr": "TOUT-EN-UN",
-  "en": "ALL-IN-ONE"
- },
- "features.02": {
-  "fr": "Tout ce qu’il faut autour d’un match",
-  "en": "Everything around a match"
- },
- "features.03": {
-  "fr": "Une seule appli pour la saisie, l’analyse, le partage et le suivi.",
-  "en": "One app for recording, analysis, sharing and following."
- },
- "features.04": {
-  "fr": "Saisie rapide",
-  "en": "Fast recording"
- },
- "features.05": {
-  "fr": "Vous choisissez quoi saisir : le score seul, un joueur suivi ou le match complet. Trois modes de saisie, Focus, Poker et Voix, et une manette physique en option, pour suivre le rythme du jeu.",
-  "en": "You choose what to record: the score only, one followed player or the full match. Three input modes, Focus, Poker and Voice, and an optional physical gamepad, to keep up with the game."
- },
- "features.06": {
-  "fr": "Synchronisation",
-  "en": "Synchronization"
- },
- "features.07": {
-  "fr": "Le match saisi sur l’iPhone apparaît sur l’iPad, sans doublon, dans l’ordre. L’heure de la dernière synchro est affichée, et un match gardé sur l’appareil peut être envoyé plus tard vers le compte.",
-  "en": "A match recorded on the iPhone shows on the iPad, with no duplicate, in order. The time of the last sync is shown, and a match kept on the device can be sent to the account later."
- },
- "features.08": {
-  "fr": "Fonctionne hors ligne",
-  "en": "Works offline"
- },
- "features.09": {
-  "fr": "Les points attendent dans l’appareil et partent au retour du réseau. L’appli prévient avant que l’appareil soit plein, et une nouvelle version s’installe d’un geste.",
-  "en": "Points wait in the device and leave when the network returns. The app warns before the device is full, and a new version installs with one tap."
- },
- "features.10": {
-  "fr": "Vue coach",
-  "en": "Coach View"
- },
- "features.11": {
-  "fr": "Chronologie, graphe en direct, rotations, matrice, duels, classement et bilan par set. Un match en cours se met à jour tout seul.",
-  "en": "Timeline, live graph, rotations, matrix, duels, ranking and a summary per set. A running match updates by itself."
- },
- "features.12": {
-  "fr": "Partage par lien",
-  "en": "Sharing by link"
- },
- "features.13": {
-  "fr": "Un lien par match ou par club : lecture seule, jeton montré une seule fois, révocable.",
-  "en": "One link per match or per club: read-only, token shown once, revocable."
- },
- "features.14": {
-  "fr": "Supporters et équipes",
-  "en": "Supporters and teams"
- },
- "features.15": {
-  "fr": "Abonnement au club par son lien, son QR code ou son affiche, annuaire « CLUBS » pour trouver un club, matchs en direct et résultat final de mes équipes.",
-  "en": "Club subscription through its link, QR code or poster, a « CLUBS » directory to find a club, live matches and final result of my teams."
- },
- "features.16": {
-  "fr": "Une notification quand un match de votre équipe commence (appli ajoutée à l’écran d’accueil sur iPhone).",
-  "en": "A notification when a match of your team starts (app added to the home screen on iPhone)."
- },
- "features.17": {
-  "fr": "Administration web",
-  "en": "Web administration"
- },
- "features.18": {
-  "fr": "Une console sur PC pour le responsable du club : vue d’ensemble, clubs, équipes et joueurs en listes avec recherche, tri et export Excel, visibilité de chaque équipe, composition par glisser-déposer, logo et photos pour les affiches, et un écran « Santé ». Les règles (numéro déjà pris, doublon) sont appliquées par le serveur.",
-  "en": "A console on PC for the club manager: overview, clubs, teams and players in lists with search, sort and Excel export, the visibility of each team, line-up by drag and drop, logo and photos for the posters, and a « Health » screen. The rules (number already taken, duplicate) are enforced by the server."
- },
- "features.19": {
-  "fr": "Un lancement soigné",
-  "en": "A polished launch"
- },
- "features.20": {
-  "fr": "Une courte animation à l’ouverture, sans écran blanc, puis l’accueil : « Voir plus loin ». Elle se désactive d’une case dans les Réglages.",
-  "en": "A short animation when the app opens, with no white flash, then the home: “See further”. One box in Settings turns it off."
- },
- "features.21": {
-  "fr": "Vidéo en direct",
-  "en": "Live video"
- },
- "features.22": {
-  "fr": "Le club diffuse le match sur sa chaîne Twitch : les spectateurs regardent la vidéo dans la vue spectateur, avec le score, le dernier point et les données à la demande. Le score attend la vidéo pour ne jamais dévoiler un point trop tôt.",
-  "en": "The club streams the match on its Twitch channel: spectators watch the video in the spectator view, with the score, the last point and the data on demand. The score waits for the video so that it never gives a point away too early."
- },
- "features.23": {
-  "fr": "Ce qui compte maintenant",
-  "en": "What matters now"
- },
- "features.24": {
-  "fr": "Des repères en direct pour les spectateurs : changement de momentum, série au service, balle de set. Et l’onglet FOLLOW pour suivre jusqu’à trois joueurs.",
-  "en": "Live insights for spectators: momentum shift, service run, set point. And the FOLLOW tab to follow up to three players."
- },
- "features.25": {
-  "fr": "Données protégées",
-  "en": "Protected data"
- },
- "features.26": {
-  "fr": "Rôles par club, club actif au choix, notes privées jamais publiées, seulement le prénom et le numéro dans les vues publiques, aucune écriture directe dans la base.",
-  "en": "Roles per club, active club of your choice, private notes never published, only first name and number in public views, no direct write to the database."
  },
  "who.01": {
   "fr": "UN BANC, TROIS RÔLES",
@@ -1043,61 +755,25 @@
   "fr": "Reçoit une notification au début du match",
   "en": "Gets a notification when a match starts"
  },
- "who.19": {
-  "fr": "ANALYSES",
-  "en": "ANALYSIS"
- },
- "who.20": {
-  "fr": "Des analyses lisibles",
-  "en": "Readable analysis"
- },
- "who.21": {
-  "fr": "Pensées pour le banc : on voit tout de suite ce qui compte.",
-  "en": "Designed for the bench: you see at once what matters."
- },
  "who.22": {
   "fr": "Chronologie du match",
   "en": "Match timeline"
- },
- "who.23": {
-  "fr": "Chaque point, avec l’action, son auteur et le score après le rallye.",
-  "en": "Every point, with the action, who did it and the score after the rally."
  },
  "who.24": {
   "fr": "Graphe en direct",
   "en": "Live graph"
  },
- "who.25": {
-  "fr": "L’évolution du score et des fautes au fil du set.",
-  "en": "How the score and the faults evolve through the set."
- },
- "who.26": {
-  "fr": "Qui est où, avec les conseils d’orientation.",
-  "en": "Who is where, with orientation advice."
- },
  "who.27": {
   "fr": "Classement des joueurs",
   "en": "Player ranking"
- },
- "who.28": {
-  "fr": "Les notes de service et de réception, par joueur.",
-  "en": "Serve and reception grades, player by player."
  },
  "who.29": {
   "fr": "Matrice et duels",
   "en": "Matrix and duels"
  },
- "who.30": {
-  "fr": "Qui réussit contre qui, d’un coup d’œil.",
-  "en": "Who succeeds against whom, at a glance."
- },
  "who.31": {
   "fr": "Bilan par set",
   "en": "Set summary"
- },
- "who.32": {
-  "fr": "Un résumé du set pour la causerie de fin de rencontre.",
-  "en": "A summary of the set for the end-of-match talk."
  },
  "security.01": {
   "fr": "CONFIANCE",
@@ -1223,49 +899,9 @@
   "fr": "Confidentialité",
   "en": "Privacy"
  },
- "week.53": {
-  "fr": "Animations en direct : KILL!, ACE!, SET GAGNÉ !, avec ou sans son",
-  "en": "Live animations: KILL!, ACE!, SET WON!, with or without sound"
- },
- "week.54": {
-  "fr": "MVP choisi en fin de match, carte prête pour Instagram",
-  "en": "MVP chosen after the match, card ready for Instagram"
- },
- "features.27": {
-  "fr": "La page du club",
-  "en": "The club page"
- },
- "features.28": {
-  "fr": "Une page publique par club : le mur des équipes, une page par équipe avec son tableau de score, les affiches des prochains matchs. Un bouton pour suivre tout le club, un autre pour partager.",
-  "en": "One public page per club: the wall of teams, a page per team with its scoreboard, posters of the next matches. One button to follow the whole club, another to share."
- },
- "features.29": {
-  "fr": "MVP du match",
-  "en": "Match MVP"
- },
- "features.30": {
-  "fr": "À la fin du match, l’appli classe les joueurs et propose le MVP. Le coach valide, les spectateurs le voient annoncé, et une carte MVP (avec photo si le joueur l’accepte) se partage sur Instagram.",
-  "en": "At the end of the match, the app ranks the players and suggests the MVP. The coach confirms, spectators see it announced, and an MVP card (with a photo if the player agrees) is shared on Instagram."
- },
- "features.31": {
-  "fr": "Les temps forts, animés",
-  "en": "Highlights, animated"
- },
- "features.32": {
-  "fr": "Chez les spectateurs, chaque KILL!, BLOCK!, ACE!, balle de set ou set gagné s’affiche en grand, façon case de BD, avec ou sans son. Deux cases à cocher pour les couper.",
-  "en": "On spectator screens, each KILL!, BLOCK!, ACE!, set point or set won shows big, comic-panel style, with or without sound. Two check boxes turn them off."
- },
- "features.33": {
-  "fr": "Prêt à l’emploi",
-  "en": "Ready to use"
- },
- "features.34": {
-  "fr": "Le serveur est intégré : on ouvre l’appli, on se connecte, on saisit. Jusqu’à 200 matchs synchronisés par club, avec un avertissement avant la limite ; le mode local reste toujours possible.",
-  "en": "The server is built in: open the app, sign in, record. Up to 200 synchronized matches per club, with a warning before the limit; local mode always stays possible."
- },
  "week.55": {
-  "fr": "7 · LA PAGE DU CLUB",
-  "en": "7 · THE CLUB PAGE"
+  "fr": "3 · LA PAGE DU CLUB",
+  "en": "3 · THE CLUB PAGE"
  },
  "week.56": {
   "fr": "Une page web pour le club et chaque équipe",
@@ -1292,8 +928,8 @@
   "en": "A web page for the club and for each team"
  },
  "week.62": {
-  "fr": "9 · ADMINISTRER",
-  "en": "9 · MANAGE"
+  "fr": "4 · ADMINISTRER",
+  "en": "4 · MANAGE"
  },
  "week.63": {
   "fr": "Le club se gère depuis un ordinateur",
@@ -1318,5 +954,13 @@
  "week.68": {
   "fr": "Le club se gère depuis un ordinateur",
   "en": "The club is managed from a computer"
+ },
+ "top.90": {
+  "fr": "Ouvrir l’appli",
+  "en": "Open the app"
+ },
+ "top.91": {
+  "fr": "Trouver mon club",
+  "en": "Find my club"
  }
 }
