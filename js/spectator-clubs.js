@@ -296,12 +296,16 @@
           return x.teamId === team.id;
         }),
         results: p.results ? p.results[team.id] : null,
+        // SYS-OFFICIAL (027): only for a team whose official page is confirmed.
+        standings: team.standings ? (p.standings && team.id in p.standings ? p.standings[team.id] : false) : undefined,
         live: team.live
           ? { matchId: team.live.matchId, opponent: opponent(team.live.title), score: team.live.score }
           : null,
       },
       el = screen();
     if (!p.results || !(team.id in p.results)) loadResults(p, team.id);
+    if (team.standings && (!p.standings || !(team.id in p.standings))) loadStandings(p, team.id);
+    if (tab === 'rank' && !team.standings) tab = 'wall';
     el.innerHTML =
       '<header class="clubs-head clubs-head-club tp-head"><button type="button" class="clubs-back" data-clubs-up aria-label="' +
       esc(t('teamPage.back')) +
@@ -322,10 +326,12 @@
       '>' +
       esc(t(team.followed ? 'spectator.clubs.followed' : 'spectator.clubs.follow')) +
       '</button></header>' +
-      TP.tabs(tab, t, esc) +
+      TP.tabs(tab, t, esc, !!team.standings) +
       (tab === 'cal'
         ? '<div class="cp-body tp-cal">' + TP.calendar(v, t, esc, lang) + '</div>'
-        : TP.wall(v, Date.now(), t, esc, lang)) +
+        : tab === 'rank'
+          ? '<div class="cp-body tp-cal">' + TP.standings(v, t, esc, lang) + '</div>'
+          : TP.wall(v, Date.now(), t, esc, lang)) +
       (d.slug && team.slug && window.VolleyPageShare
         ? '<div class="cp-acts"><button type="button" class="clubs-share" data-clubs-share-team="' +
           esc(team.id) +
@@ -351,6 +357,23 @@
       function () {
         if (!state || state.page !== p) return;
         p.results[id] = [];
+        drawPage();
+      }
+    );
+  }
+  // The official standings of one team (027), once per visit of the page; null when they cannot be read.
+  function loadStandings(p, id) {
+    p.standings = p.standings || {};
+    p.standings[id] = false;
+    Promise.resolve(state.client.rpc('team_public_standings', { p_team: id })).then(
+      function (r) {
+        if (!state || state.page !== p) return;
+        p.standings[id] = r && !r.error && r.data && r.data.rows ? r.data : null;
+        drawPage();
+      },
+      function () {
+        if (!state || state.page !== p) return;
+        p.standings[id] = null;
         drawPage();
       }
     );
@@ -560,7 +583,7 @@
     else if (el.hasAttribute('data-clubs-up')) upToClub();
     else if (el.hasAttribute('data-clubs-tab')) {
       var tb = el.getAttribute('data-clubs-tab');
-      if (state.page) state.page[tb === 'wall' || tb === 'cal' ? 'teamTab' : 'tab'] = tb;
+      if (state.page) state.page[tb === 'wall' || tb === 'cal' || tb === 'rank' ? 'teamTab' : 'tab'] = tb;
       drawPage();
     } else if (el.hasAttribute('data-clubs-share')) share('');
     else if (el.hasAttribute('data-clubs-share-team')) share(el.getAttribute('data-clubs-share-team'));

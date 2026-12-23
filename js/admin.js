@@ -25,6 +25,7 @@
     UNAUTHENTICATED: 'Connectez-vous.',
     CITY_NEEDED: 'Indiquez la ville du club pour apparaître dans l’annuaire.',
     PERSONAL: 'Un club personnel n’apparaît jamais dans l’annuaire.',
+    TOO_SOON: 'Une lecture vient d’être faite ou demandée : réessaie dans 10 minutes.',
   };
 
   // ------------------------------------------------------------------------------------------ model (pure)
@@ -361,10 +362,11 @@
       soft(clubMatches(id)),
       soft(call('club_planned_matches', { p_club: id })),
       soft(call('admin_publication', { p_club: id })),
+      soft(call('club_official_sources', { p_club: id })),
     ]).then(function (r) {
       if (mine !== loadSeq) return; // an older answer must never replace a newer one (a slow server answers out of order)
       state.data = r[0];
-      state.extra = { follow: r[1], sources: r[2], dir: r[3], matches: r[4], planned: r[5], pub: r[6] };
+      state.extra = { follow: r[1], sources: r[2], dir: r[3], matches: r[4], planned: r[5], pub: r[6], official: r[7] };
       if (r[3]) state.dirs[id] = r[3];
       render();
     });
@@ -1619,6 +1621,7 @@
       '</div><div class="ad-lbl">Niveau</div>' +
       seg +
       nextMatchHtml(t.id) +
+      officialHtml(t.id) +
       '<div class="ad-lbl">Photo de l’équipe · carte MVP « Toute l’équipe »</div>' +
       mediaBlock('TEAM', t.id, t.photo_path, t.photo_consent_at) +
       '<div class="ad-lbl">Effectif</div>' +
@@ -1627,8 +1630,71 @@
       '<button class="ad-btn ghost sm" id="adRenameTeam">Renommer</button><button class="ad-btn ghost sm danger" id="adDeleteTeam">Supprimer</button></div>'
     );
   }
+  // ------------------------------------------------------------------------------------------ official page (CO4)
+  // The official FFVolley page of a team (docs/specs/SYS-OFFICIAL.md, migration 027): rendering in
+  // js/admin-official.js, the address checked with js/ffv-parser.js before it is sent; the server job reads the page.
+  function officialOf(teamId) {
+    var list = state.extra.official || [];
+    for (var i = 0; i < list.length; i++) if (list[i].teamId === teamId) return list[i];
+    return null;
+  }
+  function officialHtml(teamId) {
+    // Without the function on the server (migration 027 not applied) or for a coach, nothing is shown.
+    if (!state.extra.official || !root.VolleyAdminOfficial) return '';
+    return root.VolleyAdminOfficial.block(officialOf(teamId), esc, Date.now());
+  }
+  function wireOfficial(teamId) {
+    var save = doc.getElementById('adOffSave');
+    if (save)
+      save.onclick = function () {
+        var err = doc.getElementById('adOffErr');
+        var checked = root.VolleyFfv.checkUrl(doc.getElementById('adOffUrl').value);
+        if (!checked.ok) {
+          err.textContent = root.VolleyAdminOfficial.urlError(checked.reason);
+          doc.getElementById('adOffUrl').setAttribute('aria-invalid', 'true');
+          return;
+        }
+        call('save_official_source', {
+          p_team: teamId,
+          p_url: checked.url,
+          p_season: checked.season,
+          p_pool: checked.pool,
+        }).then(function () {
+          toast('Lien enregistré');
+          return load();
+        }, fail);
+      };
+    var confirmBtn = doc.getElementById('adOffConfirm');
+    if (confirmBtn)
+      confirmBtn.onclick = function () {
+        var name = doc.getElementById('adOffTeam').value;
+        if (!name) return toast('Choisis ton équipe dans la liste.', true);
+        call('confirm_official_team', { p_team: teamId, p_name: name }).then(function () {
+          toast('Équipe confirmée : import au prochain passage');
+          return load();
+        }, fail);
+      };
+    var sync = doc.getElementById('adOffSync');
+    if (sync)
+      sync.onclick = function () {
+        call('request_official_sync', { p_team: teamId }).then(function () {
+          toast('Mise à jour demandée');
+          return load();
+        }, fail);
+      };
+    var remove = doc.getElementById('adOffRemove');
+    if (remove)
+      remove.onclick = function () {
+        if (!root.confirm('Retirer le lien officiel ? Les matchs déjà importés restent dans le calendrier.')) return;
+        call('remove_official_source', { p_team: teamId }).then(function () {
+          toast('Lien retiré');
+          return load();
+        }, fail);
+      };
+  }
   function wireTeamDetail(id) {
     if (!id) return;
+    wireOfficial(id);
     var cal = doc.getElementById('adTeamCalendar');
     if (cal)
       cal.onclick = function () {
