@@ -6,7 +6,7 @@
 | Date    | 2026-12-23 (reçue)                                                                                          |
 | Source  | « Volley Horizon — Image Processing Specification », version 1.0, proposée pour implémentation              |
 | Portée  | Photos de joueurs, logos de club et d'équipe ; backend Supabase (PostgreSQL, Storage, Edge Functions)       |
-| À faire | La classer (1.0 ou après), l'aligner sur l'existant comme PUBLIC-PAGES, puis décider des tranches          |
+| À faire | La classer (1.0 ou après), l'aligner sur l'existant comme les pages publiques, puis décider des tranches          |
 
 Le texte ci-dessous est celui de la spec externe, remis en forme seulement (titres, tableaux, numérotation) ; son
 contenu n'est ni modifié ni commenté.
