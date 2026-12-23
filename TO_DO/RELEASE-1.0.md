@@ -71,10 +71,14 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 
 ## 5 bis. Pages publiques des clubs et des équipes
 
-- [ ] **moi** : tranches P1 à P7 de [PUBLIC-PAGES](PUBLIC-PAGES.md) (matchs planifiés, résumé public d'un match fini,
-      adresses stables et QR code, page club v2, page équipe, contrôles et journal, suivre un club) ; décision du
-      2026-12-22 : toute la V1 de la spec externe dans la 1.0.
-- [ ] **toi** : points ouverts de PUBLIC-PAGES §5 (photo d'équipe en public, équipes de jeunes, règle des résultats).
+Fait le 2026-12-23 (PR #58, #59) : tranches P1 à P7, toute la V1 de la spec externe (migrations 020 à 026) ; note
+archivée dans [PUBLIC-PAGES](../docs/archive/change-requests/PUBLIC-PAGES.md). Restent deux points ouverts :
+
+- [ ] **toi** : photo d'équipe en public : elle n'a qu'un accord « carte MVP » (019). (Ma recommandation : une case
+      « page publique » dans l'accord de la photo d'équipe et la page de confidentialité à jour ; sans elle, pas de
+      photo en public.)
+- [ ] **toi** : équipes de jeunes : cacher le prénom du MVP en public pour une équipe de mineurs ? (Ma recommandation :
+      non dans la 1.0, prénom + numéro comme ailleurs ; une équipe de jeunes peut rester « PAR LIEN ».)
 
 ## 6. Défauts connus à corriger avant la sortie
 
