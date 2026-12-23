@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import sys
 import pytest
 from playwright.sync_api import sync_playwright
@@ -9,6 +10,16 @@ from helpers import CHROMIUM
 BLANK_URI = (Path(__file__).resolve().parent / "support" / "blank.html").as_uri()
 LANGUAGE_KEY = "volleyLive.language.v1"
 ROLE_KEY = "volleyLive.role.v1"
+# The build ships the publishable key of the server (js/sync-config.js, S01). The tests stay in local mode unless they
+# set their own server (a stub at x.supabase.co): this init script blanks the built-in key, so no test reaches the
+# real project. It touches no storage (see LanguageBrowser). TEST_SYS opens its own contexts and keeps the key.
+_BUILT_IN_KEY = re.search(
+    r"var KEY = '([^']*)'", (Path(__file__).resolve().parent.parent / "js" / "sync-config.js").read_text(encoding="utf-8")
+).group(1)
+LOCAL_MODE_SCRIPT = (
+    "(() => { let v; Object.defineProperty(window, 'VolleySyncConfig', { configurable: true,"
+    " get: () => v, set: (c) => { v = c && c.key === %r ? { url: c.url, key: '' } : c; } }); })();" % _BUILT_IN_KEY
+)
 
 
 @pytest.fixture(scope="session")
@@ -60,6 +71,7 @@ class LanguageBrowser:
 
     def new_page(self, *args, **kwargs):
         page = self._browser.new_page(*args, **kwargs)
+        page.add_init_script(LOCAL_MODE_SCRIPT)
         self._opened.append(page)
         if (not self._language or self._language == "fr") and not self._role:
             return page
@@ -88,6 +100,7 @@ class LanguageBrowser:
 
     def new_context(self, *args, **kwargs):
         context = self._browser.new_context(*args, **kwargs)
+        context.add_init_script(LOCAL_MODE_SCRIPT)
         self._opened.append(context)
         return context
 

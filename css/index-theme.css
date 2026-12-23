@@ -168,7 +168,8 @@ h2 {
   cursor: pointer;
   touch-action: manipulation;
 }
-.stats-toggle span {
+.stats-toggle #historyArrow {
+  /* The label stays on the left, the arrow alone on the right (passe 1.0, S23: « ▼HISTORIQUE » before). */
   float: right;
 }
 .stats-toggle[aria-expanded='true'] {
@@ -358,10 +359,30 @@ h2 {
   line-height: 1.25;
 }
 
-.home-version {
-  font-size: 11px;
-  opacity: 0.68;
-  margin-top: 8px;
+/* Settings, top: privacy link and version (passe 1.0, S04: moved from the home). */
+.settings-about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin: 0 0 12px;
+  padding: 4px 14px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 12px;
+  font-size: 15px;
+}
+.settings-about .settings-privacy {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.settings-about .home-version {
+  font-size: 14px;
+  opacity: 0.8;
 }
 #homeInstall {
   font-size: 12px;
@@ -982,12 +1003,29 @@ h2 {
 }
 /* v1.10.1 · Coach View blue theme for the complete New Match setup */
 #setupScreen {
+  display: flex;
+  flex-direction: column;
   background: var(
     --ix-panel,
     radial-gradient(circle at 88% 8%, rgba(0, 214, 255, 0.14), transparent 30%),
     linear-gradient(160deg, #061a33 0%, #082b4d 52%, #071f3b 100%)
   );
   color: var(--ix-text, #fff);
+}
+/* Wizard: RETOUR / SUIVANT / DÉMARRER stay at the bottom of the screen; the page scrolls under them (passe 1.0, S05). */
+#setupScreen .screen-actions {
+  position: sticky;
+  bottom: 0;
+  width: 100%;
+  margin-top: auto;
+  z-index: 3;
+  padding: 10px 0 max(10px, env(safe-area-inset-bottom));
+  background: var(--ix-bg, #071f3b);
+  box-shadow: 0 0 0 100vmax var(--ix-bg, #071f3b);
+  clip-path: inset(0 -100vmax -100vmax);
+}
+#setupScreen > * {
+  width: 100%; /* the flex column must not shrink the steps and the cards to their content */
 }
 #setupScreen .screen-head h2 {
   color: var(--ix-text, #fff);
@@ -1249,7 +1287,7 @@ h2 {
   font-size: 12px;
   color: var(--ix-muted, #64748b);
   margin-top: 4px;
-  word-break: break-all;
+  overflow-wrap: break-word; /* long words only, never in the middle of a word (passe 1.0, S14) */
 }
 /* ---- sets / match end ---- */
 .sets-line {
@@ -1314,6 +1352,19 @@ h2 {
 #capturePanel.locked #pickChip,
 #capturePanel.locked #captureBack {
   display: none !important;
+}
+/* End of a set or of the match: the card and HISTORIQUE sit in the middle of the free height (passe 1.0, S21). */
+#capturePanel.locked {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+#capturePanel.locked > .set-over {
+  margin-top: auto;
+}
+#capturePanel.locked > #historyToggle[aria-expanded='false'],
+#capturePanel.locked > #historyPanel {
+  margin-bottom: auto;
 }
 .su-format {
   display: grid;
@@ -1389,21 +1440,6 @@ h2 {
 .board .score-side.serving .service-line {
   visibility: visible;
 }
-.board .set-badge {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 36px;
-  height: 36px;
-  padding: 0 8px;
-  border-radius: 7px;
-  background: var(--ix-bg, #000);
-  color: var(--ix-text, #fff);
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
 /* v1.6.4 compact BENCH controls: narrower, shorter and centred as a pair. */
 .bench-row {
   display: flex;
@@ -1438,11 +1474,6 @@ h2 {
     min-width: 54px;
     font-size: 36px;
   }
-  .board .set-badge {
-    min-width: 32px;
-    height: 32px;
-    font-size: 18px;
-  }
   .bench-row {
     gap: 6px;
   }
@@ -1470,10 +1501,6 @@ h2 {
 }
 #homeInstall[hidden] {
   display: none;
-}
-#appVersion {
-  font-size: 11px;
-  opacity: 0.55;
 }
 /* Settings > Theme (settings.js) */
 .su-theme .su-format {

@@ -29,16 +29,6 @@ window.VolleyOrientationMatrix = {
       "fits": true
      }
     },
-    "GAMEPAD": {
-     "portrait": {
-      "button": 56,
-      "fits": true
-     },
-     "landscape": {
-      "button": 63,
-      "fits": true
-     }
-    },
     "SPEECH": {
      "portrait": {
       "button": 370,
@@ -73,16 +63,6 @@ window.VolleyOrientationMatrix = {
      },
      "landscape": {
       "button": 55,
-      "fits": true
-     }
-    },
-    "GAMEPAD": {
-     "portrait": {
-      "button": 56,
-      "fits": true
-     },
-     "landscape": {
-      "button": 64,
       "fits": true
      }
     },
@@ -123,16 +103,6 @@ window.VolleyOrientationMatrix = {
       "fits": true
      }
     },
-    "GAMEPAD": {
-     "portrait": {
-      "button": 56,
-      "fits": true
-     },
-     "landscape": {
-      "button": 75,
-      "fits": true
-     }
-    },
     "SPEECH": {
      "portrait": {
       "button": 410,
@@ -167,16 +137,6 @@ window.VolleyOrientationMatrix = {
      },
      "landscape": {
       "button": 57,
-      "fits": true
-     }
-    },
-    "GAMEPAD": {
-     "portrait": {
-      "button": 56,
-      "fits": true
-     },
-     "landscape": {
-      "button": 66,
       "fits": true
      }
     },
@@ -217,16 +177,6 @@ window.VolleyOrientationMatrix = {
       "fits": true
      }
     },
-    "GAMEPAD": {
-     "portrait": {
-      "button": 56,
-      "fits": true
-     },
-     "landscape": {
-      "button": 77,
-      "fits": true
-     }
-    },
     "SPEECH": {
      "portrait": {
       "button": 412,
@@ -261,16 +211,6 @@ window.VolleyOrientationMatrix = {
      },
      "landscape": {
       "button": 61,
-      "fits": true
-     }
-    },
-    "GAMEPAD": {
-     "portrait": {
-      "button": 75,
-      "fits": true
-     },
-     "landscape": {
-      "button": 99,
       "fits": true
      }
     },
@@ -311,16 +251,6 @@ window.VolleyOrientationMatrix = {
       "fits": true
      }
     },
-    "GAMEPAD": {
-     "portrait": {
-      "button": 83,
-      "fits": true
-     },
-     "landscape": {
-      "button": 99,
-      "fits": true
-     }
-    },
     "SPEECH": {
      "portrait": {
       "button": 792,
@@ -355,16 +285,6 @@ window.VolleyOrientationMatrix = {
      },
      "landscape": {
       "button": 98,
-      "fits": true
-     }
-    },
-    "GAMEPAD": {
-     "portrait": {
-      "button": 99,
-      "fits": true
-     },
-     "landscape": {
-      "button": 99,
       "fits": true
      }
     },

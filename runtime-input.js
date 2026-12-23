@@ -1,4 +1,4 @@
-/* VolleyLive capture input: FOCUS / POKER (FLOW) / GAMEPAD / SPEECH modes, undo and substitutions.
+/* VolleyLive capture input: FOCUS / POKER (FLOW) / SPEECH modes, undo and substitutions.
    Spec: docs/specs/UI-CAPTURE.md, docs/specs/UI-SUBS.md. */
 (function () {
   'use strict';
@@ -17,8 +17,9 @@
     EVENTS_KEY = window.VolleyDomain.STORAGE.captureEvents;
   // SPEECH (voice, js/voice-capture.js) is the last tab (UI-CAPTURE-VOICE). BOARD (id SPEED) was removed: a stored
   // SPEED preference falls back to the default mode.
-  var MODES = ['FOCUS', 'FLOW', 'GAMEPAD', 'SPEECH'];
-  var FIT_MODES = ['FOCUS', 'FLOW', 'GAMEPAD', 'SPEECH'];
+  // GAMEPAD was removed (passe 1.0, S07): a stored GAMEPAD choice falls back to the default mode (readPrefs).
+  var MODES = ['FOCUS', 'FLOW', 'SPEECH'];
+  var FIT_MODES = ['FOCUS', 'FLOW', 'SPEECH'];
   // FOCUS player layout: by rotation zone (p4 p3 p2 / p5 p6 p1, A below) or fixed by role (A above, UI-CAPTURE-22).
   var FOCUS_LAYOUTS = ['rotation', 'fixed'];
   var ACTIONS = [
@@ -229,7 +230,8 @@
     );
   }
   function modeLabel(mode) {
-    return mode === 'FLOW' ? 'POKER' : mode;
+    // Visible names (passe 1.0, S10): POKER for FLOW, VOIX / VOICE for SPEECH; the identifiers stay.
+    return mode === 'FLOW' ? 'POKER' : mode === 'SPEECH' ? t('runtime.modeSpeech') : mode;
   }
   function actionMeta(id) {
     for (var i = 0; i < ACTIONS.length; i++) if (ACTIONS[i].id === id) return ACTIONS[i];
@@ -736,42 +738,25 @@
       '"><div id="voiceCaptureView"></div></section>'
     );
   }
-  function gamepadLayout() {
-    return (
-      '<section class="runtime-stage runtime-gamepad-layout" aria-label="Saisie type manette">' +
-      '<p class="gamepad-inline-last-action" role="status">' +
-      esc(lastEvent()) +
-      '</p><div class="gamepad-inline-toolbar"><button type="button" class="gamepad-inline-tool" data-runtime-undo' +
-      (undoDisabled() ? ' disabled' : '') +
-      '>↶ ' +
-      esc(t('runtime.undo')) +
-      '</button>' +
-      (Subs
-        ? '<button type="button" class="gamepad-inline-tool" data-runtime-sub-open aria-haspopup="dialog">⇄ ' +
-          esc(t('subs.title')) +
-          '</button>'
-        : '') +
-      '</div>' +
-      '<div id="gamepadInlineView"></div>' +
-      '</section>'
-    );
-  }
   function lastEvent() {
     var list = events(),
       e = list[list.length - 1];
     if (!e) return t('runtime.noEvent');
     if (e.type === 'SUBSTITUTION') return t('runtime.lastSubstitution', { in: e.playerIn, out: e.playerOut });
+    var sc = e.scoreAfter;
     var who =
-        e.authorSide === 'AWAY' || e.player === 'A'
+      e.authorSide === 'AWAY' || e.player === 'A'
+        ? ENTRY === 'SCORE'
+          ? (M.opponent && M.opponent.name) || 'A'
+          : 'A'
+        : e.player === 'T'
           ? ENTRY === 'SCORE'
-            ? (M.opponent && M.opponent.name) || 'A'
-            : 'A'
-          : e.player === 'T'
-            ? ENTRY === 'SCORE'
-              ? (M.team && M.team.name) || t('runtime.team')
-              : t('runtime.team')
-            : '#' + (e.playerNumber != null ? e.playerNumber : e.player),
-      a = (actionMeta(e.action) || {}).label || e.actionCode || String(e.action || '').toUpperCase(),
+            ? (M.team && M.team.name) || t('runtime.team')
+            : t('runtime.team')
+          : '#' + (e.playerNumber != null ? e.playerNumber : e.player);
+    // SCORE records points only: « Dernier point : Antibes U18 (12–0) » (passe 1.0, S18).
+    if (ENTRY === 'SCORE' && sc) return t('runtime.lastPoint', { who: who, home: sc.home, away: sc.away });
+    var a = (actionMeta(e.action) || {}).label || e.actionCode || String(e.action || '').toUpperCase(),
       graded = Grading.find(e.action, e.result, e.quality),
       s = graded
         ? gradeLabel(e.action, graded.id)
@@ -841,14 +826,19 @@
   }
   // SCORE (mock-up 2): two large buttons; one tap is one point for that team (author T or A, no action).
   function scoreLayout() {
-    var serving = window.VolleyRotation ? window.VolleyRotation.replay(M, currentSetEvents()).serving : null;
+    var serving = window.VolleyRotation ? window.VolleyRotation.replay(M, currentSetEvents()).serving : null,
+      // Greyed while the double-tap guard runs, so an ignored tap is visible (passe 1.0, S25); render() draws them
+      // again when it ends.
+      locked = state.pending || Date.now() < state.lockedUntil;
     function button(side, name) {
       return (
         '<button type="button" class="runtime-score-team runtime-score-' +
         (side === 'T' ? 'us' : 'them') +
         '" data-runtime-score="' +
         side +
-        '"><span class="runtime-score-plus">' +
+        '"' +
+        (locked ? ' disabled' : '') +
+        '><span class="runtime-score-plus">' +
         esc(t('runtime.scorePoint')) +
         '</span><b>' +
         esc(name) +
@@ -887,14 +877,7 @@
         esc(state.feedback) +
         '</div></div>'
       );
-    var body =
-      state.mode === 'FOCUS'
-        ? focusLayout()
-        : state.mode === 'GAMEPAD'
-          ? gamepadLayout()
-          : state.mode === 'SPEECH'
-            ? speechLayout()
-            : flowLayout();
+    var body = state.mode === 'FOCUS' ? focusLayout() : state.mode === 'SPEECH' ? speechLayout() : flowLayout();
     var lastAction = lastEvent();
     return (
       '<div class="runtime-shell" data-runtime-layout="' +
@@ -959,20 +942,20 @@
       '</button></div>'
     );
   }
+  // « Sets 1–0 · S2 » at the right of the header (passe 1.0, S06).
+  function setsLine() {
+    var su = window.VolleySets && window.VolleySets.summary ? window.VolleySets.summary(M, events()) : null;
+    return t('capture.setsLine', { a: (su && su.wonA) || 0, b: (su && su.wonB) || 0, set: M.currentSet || 1 });
+  }
   function ensureStructure() {
     var steps = panel.querySelector('.steps');
     steps.innerHTML = '<div id="runtimeInputRoot"></div>';
     var head = panel.querySelector('.capture-head');
-    if (!head.querySelector('.runtime-brand'))
-      head.insertAdjacentHTML(
-        'afterbegin',
-        '<div class="runtime-brand"><span class="runtime-brand-ball">◉</span><span>Volley Horizon</span></div>'
-      );
     if (!head.querySelector('.runtime-head-meta'))
       head.insertAdjacentHTML(
         'beforeend',
-        '<div class="runtime-head-meta"><span class="runtime-set">S' +
-          esc(M.currentSet || 1) +
+        '<div class="runtime-head-meta"><span class="runtime-set">' +
+          esc(setsLine()) +
           '</span><button type="button" class="runtime-options-button" data-runtime-options aria-label="' +
           esc(t('runtime.optionsLabel')) +
           '">☰</button></div>'
@@ -997,10 +980,7 @@
     document.documentElement.classList.toggle('runtime-fit', FIT_MODES.indexOf(state.mode) >= 0);
     root.innerHTML = rootHtml();
     var setLabel = panel.querySelector('.runtime-set');
-    if (setLabel) setLabel.textContent = 'S' + (M.currentSet || 1);
-    if (state.mode === 'GAMEPAD' && window.VolleyGamepad) {
-      window.VolleyGamepad.renderInlineCapture();
-    }
+    if (setLabel) setLabel.textContent = setsLine();
     if (state.mode === 'SPEECH' && window.VolleyVoiceCapture) window.VolleyVoiceCapture.renderInline();
     if (state.feedback) {
       var f = document.getElementById('runtimeFeedback');
@@ -1151,7 +1131,8 @@
       render();
       return;
     }
-    if (quickModes && !flowStatusAllowed(result)) return;
+    // SCORE records a point without an action in every input mode: POKER is the default on an iPad (passe 1.0).
+    if (quickModes && ENTRY !== 'SCORE' && !flowStatusAllowed(result)) return;
     if (!resultMeta(result)) {
       state.error = t('runtime.errorBadResult');
       render();

@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-HUB` |
 | Status | Current |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-21 |
+| Last review | 2026-12-23 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchHub`), `match-hub.css`, `index.html` (`#matchHubScreen`, `#matchHubDecision`) |
 | Related specs | UI-HOME (entry « SAISIE DE MATCH »), UI-WIZARD, UI-CAPTURE, UI-LIBRARY (history, room of the device `UI-LIBRARY-32` to `-34`), UI-REPORTS-05 (saved file), SYS-DATA-03 (one active match) |
 
@@ -29,8 +29,8 @@ See SYS-DATA (active match, history).
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-HUB-01` | « SAISIE DE MATCH » shows « Créez et mettez à jour les données officielles du match », the card « NOUVEAU MATCH » (« Créez et démarrez un match officiel »), the card « REPRENDRE LA SAISIE » and the note « MODE ÉCRITURE » (« Les modifications sont enregistrées dans le JSON officiel et l’historique des événements. »). | Product |
-| `UI-HUB-02` | With an active match, « REPRENDRE LA SAISIE » summarises it (teams, current set, last save: « Enregistré à l’instant », « Enregistré il y a N min », « Enregistré à HH:MM » or « Enregistré le date à HH:MM ») and opens the capture; without one it shows « Aucun match en cours » and is disabled. | Product |
+| `UI-HUB-01` | « SAISIE DE MATCH » shows « Crée un match ou reprends celui en cours », the card « NOUVEAU MATCH » (« Crée et démarre un match ») and, with a match in progress, the card « REPRENDRE LA SAISIE ». No « ACCÈS EN ÉCRITURE » kicker and no « MODE ÉCRITURE » note (passe 1.0, S09). | Product |
+| `UI-HUB-02` | With an active match, « REPRENDRE LA SAISIE » summarises it (teams, current set, last save: « Enregistré à l’instant », « Enregistré il y a N min », « Enregistré à HH:MM » or « Enregistré le date à HH:MM ») and opens the capture; without one the card is not shown (passe 1.0, S22). | Product |
 | `UI-HUB-03` | « NOUVEAU MATCH » opens the wizard directly when no match is in progress. | UI-WIZARD |
 | `UI-HUB-04` | When a match is in progress, « NOUVEAU MATCH » opens « Match déjà en cours » (« Un match est déjà en cours : nom… ») with « Continuer le match en cours », « Enregistrer et en démarrer un autre », « Abandonner et en démarrer un autre » and « Annuler », and the reminder that Volley Horizon keeps one editable match at a time. | SYS-DATA-03 |
 | `UI-HUB-05` | « Enregistrer et en démarrer un autre » downloads the match JSON file and adds it to the Match Library history, then clears the active match and opens the wizard; if saving fails, the active match is kept and the dialog says why (« Échec de l’enregistrement, le match en cours est conservé : … »). | Data integrity |
@@ -77,3 +77,4 @@ Texts: `hub.*` keys.
 |---|---|---|
 | 1.0 | 2026-11-28 | First version; replaces `docs/archive/superseded-specs/VolleyLive_Match_Hub_Implementation_Specification.md` and `docs/archive/superseded-specs/MATCH_HUB_v1.21.0.md`. |
 | 1.1 | 2026-12-21 | Audit lot D: reviewed against `match-hub.js` (whose other changes since 1.0 belong to the Match Library, UI-LIBRARY); the saved record carries the timeouts and the entry mode; a full storage first trims the history, then opens the sheet to free room (UI-LIBRARY-32, -34). |
+| 1.2 | 2026-12-23 | Passe 1.0 saisie: simpler texts, no « MODE ÉCRITURE » note (S09); « REPRENDRE LA SAISIE » hidden without a match in progress (S22) (`-01`, `-02`). |

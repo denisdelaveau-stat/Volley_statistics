@@ -6,8 +6,8 @@ from helpers import APP_URI
 from setup_support import LIBRARY
 
 
-def open_entry(browser):
-    page = browser.new_page(viewport={"width": 390, "height": 844})
+def open_entry(browser, viewport=None):
+    page = browser.new_page(viewport=viewport or {"width": 390, "height": 844})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.add_init_script(STUB)
@@ -55,7 +55,10 @@ def test_the_wizard_opens_on_the_entry_choice_with_full_and_the_settings_format(
     assert page.locator("#setupScreen").get_attribute("data-setup-step") == "-1"
     assert page.locator('[data-entry-mode="FULL"]').get_attribute("aria-checked") == "true"
     assert page.locator('[data-sets-to-win="3"]').get_attribute("aria-pressed") == "true"
-    assert page.locator(".su-steps").is_hidden()
+    assert page.locator("#suS0").inner_text() == "1 MODE" and page.locator("#suS0").get_attribute("class") == "on"
+    page.click('[data-entry-mode="SCORE"]')  # SCORE and JOUEUR: three steps (passe 1.0, S17)
+    assert page.locator(".su-steps span").all_inner_texts() == ["1 MODE", "2 MATCH", "3 DÉBUT"]
+    page.click('[data-entry-mode="FULL"]')
     page.click("#suNext")
     assert page.locator("#suTitle").inner_text() == "Sélectionne ton équipe"
     assert page.locator("#suSub").inner_text() == "Mode COMPLET · 3 sets gagnants"
@@ -95,6 +98,25 @@ def test_score_needs_no_player_and_two_buttons_give_the_points(browser):
     page.evaluate("window.VolleyCoach.open()")
     assert "demande la saisie COMPLET" in page.locator("#coachScreen").inner_text()
     assert page.locator(".coach-kpis").count() == 0
+    assert errors == []
+
+
+def test_score_on_an_ipad_records_points_and_greys_the_buttons_during_the_guard(browser):
+    # POKER is the default input mode above 620 px: SCORE must still record a point without an action (passe 1.0).
+    page, errors = open_entry(browser, {"width": 1180, "height": 820})
+    to_team_step(page, "SCORE")
+    page.click('[data-first="service"]')
+    page.click("#suNext")
+    page.wait_for_timeout(500)
+    page.click('[data-runtime-score="T"]')
+    # S25: both buttons are disabled while the 500 ms guard runs, then enabled again.
+    assert page.locator('[data-runtime-score="A"]').is_disabled()
+    page.wait_for_timeout(600)
+    assert page.locator('[data-runtime-score="A"]').is_enabled()
+    assert [(e["player"], e["result"]) for e in events(page)] == [("T", "point")]
+    # S18: « Dernier point » with the score, shown in landscape too.
+    last = page.locator(".runtime-last")
+    assert last.is_visible() and last.inner_text() == "Dernier point : Antibes U18 (1–0)"
     assert errors == []
 
 

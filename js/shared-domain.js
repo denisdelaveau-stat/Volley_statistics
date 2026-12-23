@@ -44,7 +44,6 @@
     voicePad: 'volleyCapture.voicePad.v1',
     gamepadConfig: 'volleyCapture.gamepadConfig.v1',
     deviceId: 'volleyLive.deviceId.v1',
-    testMode: 'volleyLive.testMode.v1',
     // Server, account and sharing (SYS-SHARE). js/sync-config.js and js/sync-account.js also run on admin.html, and
     // js/sync-account.js and js/spectator-follow-model.js in Node: they keep their key as a literal, checked equal to
     // this map by tests/unit/storage-keys.test.js (SYS-ARCH-11).

@@ -61,7 +61,7 @@
     return '<span class="mvp-metric"><b>' + esc(value) + '</b><small>' + esc(label) + '</small></span>';
   }
   function pct(v) {
-    return v == null ? 'NA' : v + ' %';
+    return v == null ? '—' : v + ' %';
   }
   function figuresHtml(group, f) {
     if (!f) return '';
@@ -74,7 +74,7 @@
     if (group === 'DEFENDER')
       return (
         metric(f.kept, t('mvp.mKept')) +
-        metric(pct(f.defenceRate), t('mvp.mRate')) +
+        metric(pct(f.defenceRate), f.defenceRate == null ? t('mvp.mNoDefence') : t('mvp.mRate')) +
         metric(f.defences, t('mvp.mDefences'))
       );
     if (group === 'SETTER')
@@ -82,7 +82,7 @@
     return (
       metric(pct(f.attackEfficiency), t('mvp.mAttack')) +
       metric(f.kills, t('mvp.mPoints')) +
-      metric(pct(f.defenceRate), t('mvp.mDefence'))
+      metric(pct(f.defenceRate), f.defenceRate == null ? t('mvp.mNoDefence') : t('mvp.mDefence'))
     );
   }
   function whyText(group, f) {
@@ -196,15 +196,19 @@
   }
   function doneHtml() {
     return (
-      '<div class="mvp-sheet mvp-done"><header class="mvp-head"><div><h2 id="mvpTitle">' +
+      '<div class="mvp-sheet mvp-done"><header class="mvp-head"><div><h2 id="mvpTitle" tabindex="-1">' +
       esc(t('mvp.title')) +
       '</h2><p>' +
       esc(state.ctx.line) +
       '</p></div></header><div class="mvp-body"><p class="mvp-saved" role="status"><span aria-hidden="true">✓</span> ' +
       esc(t('mvp.saved', { who: savedWho(state.done) })) +
-      '</p><p class="mvp-saved-hint">' +
-      esc(t('mvpCard.hint')) +
-      '</p></div><footer class="mvp-foot"><span class="mvp-sel"></span><button type="button" class="mvp-btn" data-mvp-card>🏅 ' +
+      '</p>' +
+      (state.card
+        ? '<div class="mvp-card-preview mvp-done-preview"><img id="mvpCardImg" alt="' +
+          esc(t('mvpCard.alt', { who: savedWho(state.done) })) +
+          '"></div>'
+        : '') +
+      '</div><footer class="mvp-foot"><span class="mvp-sel"></span><button type="button" class="mvp-btn" data-mvp-card>⇪ ' +
       esc(t('mvpCard.open')) +
       '</button><button type="button" class="mvp-btn mvp-primary" data-mvp-continue>' +
       esc(t('mvp.continue')) +
@@ -214,7 +218,7 @@
   function cardHtml() {
     var canShare = !!(navigator.share && navigator.canShare);
     return (
-      '<div class="mvp-sheet mvp-cardview"><header class="mvp-head"><div><h2 id="mvpTitle">' +
+      '<div class="mvp-sheet mvp-cardview"><header class="mvp-head"><div><h2 id="mvpTitle" tabindex="-1">' +
       esc(t('mvpCard.title')) +
       '</h2><p>' +
       esc(t('mvpCard.subtitle')) +
@@ -302,6 +306,7 @@
   function render() {
     if (state.view === 'done') {
       dialog.innerHTML = doneHtml();
+      drawPreview();
       return;
     }
     if (state.view === 'card') {
@@ -312,7 +317,7 @@
     var o = state.options,
       sel = state.sel,
       h =
-        '<div class="mvp-sheet"><header class="mvp-head"><div><h2 id="mvpTitle">' +
+        '<div class="mvp-sheet"><header class="mvp-head"><div><h2 id="mvpTitle" tabindex="-1">' +
         esc(t('mvp.title')) +
         '</h2><p>' +
         esc(o.mode === 'FULL' ? t('mvp.subtitle') : t('mvp.subtitleManual')) +
@@ -448,7 +453,7 @@
         window.VolleyMvpMedia.load(raw, mvp).then(function (images) {
           if (state.card !== card || (!images.logo && !images.photo)) return;
           card.images = images;
-          if (state.view === 'card') drawPreview();
+          if (state.view === 'card' || state.view === 'done') drawPreview();
         });
       }
       state.view = 'done';
@@ -592,8 +597,9 @@
     if (typeof dialog.showModal === 'function') {
       if (!dialog.open) dialog.showModal();
     } else dialog.setAttribute('open', '');
+    // S26 M1: the chosen option when there is one, else the title (no ring on an option nobody touched).
     focusCurrent('[aria-checked="true"]');
-    if (!dialog.contains(document.activeElement)) focusCurrent('.mvp-card');
+    if (!dialog.contains(document.activeElement)) focusCurrent('#mvpTitle');
     return true;
   }
   function close() {

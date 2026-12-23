@@ -17,7 +17,7 @@
     language = i18n.lang(),
     orientationView = 'closed'; // 'closed', 'device' or 'all'
   // Visible names of the capture modes (runtime-input.js keeps the internal identifiers).
-  var MODE_LABELS = { FOCUS: 'FOCUS', FLOW: 'POKER', GAMEPAD: 'GAMEPAD', SPEECH: 'SPEECH' };
+  var MODE_LABELS = { FOCUS: 'FOCUS', FLOW: 'POKER', SPEECH: t('runtime.modeSpeech') };
   function orientationCell(entry, orientation, advice) {
     var cell = entry[orientation],
       best = advice === orientation;

@@ -62,21 +62,23 @@ def test_settings_and_new_match_sequence(browser):
     page.click("#homeNew")
     page.click("#suNext")  # « Que vas-tu saisir ? » : COMPLET by default
     assert page.locator("#suTitle").inner_text() == "Sélectionne ton équipe"
-    assert page.locator(".su-steps").is_hidden()
+    # Step indicator from the mode on (passe 1.0, S17): COMPLET has four steps.
+    assert page.locator(".su-steps span").all_inner_texts() == ["1 MODE", "2 MATCH", "3 ÉQUIPE", "4 ROTATION"]
+    assert page.locator("#suS1").get_attribute("class") == "on"
     page.select_option("#suTeamSelect", "Antibes U18")
     page.fill("#suOpp", "Nice")
-    assert "Antibes U18_vs_Nice" in page.locator("#suName").input_value()
-    assert page.locator("#suNext").inner_text() == "VALIDER"
+    # A readable name in the field; the stored title stays « Antibes U18_vs_Nice_<date> » (passe 1.0, S13).
+    assert page.locator("#suName").input_value().startswith("Antibes U18 – Nice · ")
+    assert page.locator("#suNext").inner_text() == "SUIVANT"  # SUIVANT at every step but the last (S16)
     page.click("#suNext")
 
-    assert page.locator("#suS1").inner_text() == "2 ÉQUIPE"
-    assert page.locator("#suS1").get_attribute("class") == "on"
+    assert page.locator("#suS2").inner_text() == "3 ÉQUIPE"
+    assert page.locator("#suS2").get_attribute("class") == "on"
     assert page.locator(".roster-player").count() == 8
     assert page.locator("[data-present]").count() == 8
-    assert page.locator("[data-focus]").count() == 8
+    assert page.locator("[data-focus]").count() == 0  # no Focus check box (passe 1.0, S24)
     page.select_option("#rosterSort", "name")
     assert page.locator(".roster-player-name").first.inner_text() == "Libero"
-    page.uncheck('[data-focus="7"]')
     page.click("#suNext")
 
     assert page.locator('[data-setter-zone="p1"]').get_attribute("class") == "active"
@@ -100,10 +102,11 @@ def test_settings_and_new_match_sequence(browser):
 
     match = page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.match.v1'))")
     assert match["detailLevel"] == "advanced"
+    assert match["name"].startswith("Antibes U18_vs_Nice_")  # the stored title stays technical (S13)
     assert match["format"]["setsToWin"] == 2
     assert match["startingRotation"] == {"p1": 1, "p2": 3, "p3": 4, "p4": 7, "p5": 5, "p6": 6}
     assert match["startingLineup"]["libero"] == 2
     assert match["firstRally"]["antibesState"] == "reception"
-    assert match["team"]["roster"][7]["focus"] is False
+    assert all(player["focus"] for player in match["team"]["roster"])  # every present player is followed
     assert not errors
     page.close()

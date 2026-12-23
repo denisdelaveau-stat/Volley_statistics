@@ -119,6 +119,12 @@
   background: #35d07f;
   cursor: pointer;
 }
+.runtime-head-meta .sync-dot {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  flex: none;
+}
 .sync-dot::after {
   /* a touch target wider than the dot, without moving it */
   content: '';
@@ -526,17 +532,6 @@
   min-height: 1.2em;
   margin: 8px 0 0;
   font-size: 13px;
-}
-/* Privacy link of the home, above the build number. */
-#homeScreen .home-privacy {
-  order: 3;
-  align-self: center;
-  display: inline-block;
-  margin-top: 8px;
-  color: #ffffff !important;
-  font-size: 11px;
-  opacity: 0.85;
-  text-decoration: underline;
 }
 /* « RECEVOIR UN LIEN PAR E-MAIL » (spectator onboarding S2): the first button, full width. */
 .su-account .su-btn.acc-wide {

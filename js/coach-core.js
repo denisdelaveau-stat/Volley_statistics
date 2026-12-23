@@ -168,23 +168,6 @@
     return !!liveRaw();
   }
   function load() {
-    // TEST mode: the reference match played up to the position of the bar (js/shared-testmode.js, UI-TEST-MODE-04).
-    var test = window.VolleyTestMode;
-    if (test && test.active()) {
-      var played = test.doc();
-      if (!played) return emptyData();
-      try {
-        var tested = window.VolleyStatsAdapter.toCoachData(played);
-        tested.empty = false;
-        tested.replay = false;
-        tested.test = true;
-        return tested;
-      } catch (error) {
-        console.error('Coach data adapter (test mode):', error);
-        return emptyData();
-      }
-    }
-    // TEST MODE (removable) — end
     // Opened by the capture at the end of a set: the live match, whatever replay the session holds (UI-COACH-SET-SUMMARY).
     if (!C.forceLive && sessionStorage.getItem(KU) === '1') return emptyData();
     try {
@@ -468,13 +451,11 @@
   function footer() {
     var source = C.data.empty
       ? t('coach.sourceNone')
-      : C.data.test // TEST MODE (removable)
-        ? t('coach.sourceTest') // TEST MODE (removable)
-        : C.data.replay
-          ? t('coach.sourceReplay')
-          : C.data.explicitContext
-            ? t('coach.sourceV21')
-            : t('coach.sourceLive');
+      : C.data.replay
+        ? t('coach.sourceReplay')
+        : C.data.explicitContext
+          ? t('coach.sourceV21')
+          : t('coach.sourceLive');
     return '<footer class="coach-footer"><span>' + source + '</span></footer>';
   }
   function provenance(kind) {

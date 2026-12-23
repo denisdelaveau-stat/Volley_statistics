@@ -82,7 +82,7 @@ def events(page):
 
 def test_speech_is_the_last_tab_and_records_the_same_event_as_a_tap(browser):
     page, errors = open_speech(browser)
-    assert page.locator(".runtime-mode-tabs [data-runtime-mode]").all_inner_texts() == ["FOCUS", "POKER", "GAMEPAD", "SPEECH"]
+    assert page.locator(".runtime-mode-tabs [data-runtime-mode]").all_inner_texts() == ["FOCUS", "POKER", "VOIX"]
     button = page.locator("[data-voice-ptt]")
     assert "MAINTENIR POUR PARLER" in button.inner_text()
     # The microphone is never used before a press.
@@ -355,7 +355,7 @@ def test_settings_choose_the_controller_buttons_for_talk_and_undo(browser):
     page.evaluate(CONNECT_PAD)
     page.wait_for_timeout(60)
     page.locator('[data-voice-pad-change="talk"]').click()
-    assert "appuyez sur un bouton" in page.locator('[data-voice-pad-button="talk"]').inner_text()
+    assert "appuie sur un bouton" in page.locator('[data-voice-pad-button="talk"]').inner_text()
     hold(page, 5, True)
     hold(page, 5, False)
     assert page.locator('[data-voice-pad-button="talk"]').inner_text() == "R1"

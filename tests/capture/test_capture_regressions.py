@@ -60,7 +60,7 @@ def test_set_end_lock_undo_next_set_and_exports(browser):
     assert _score(page) == ["26", "24"] and _locked(page)
     assert page.inner_text("#setOverTitle") == "SET 1 TERMINÉ"
     assert "26-24" in page.inner_text("#setOverText") and "Sets 1 : 0" in page.inner_text("#setOverText")
-    assert page.inner_text("#nextSetBtn") == "DÉMARRER LE SET 2 →"
+    assert page.inner_text("#nextSetBtn") == "PRÉPARER LE SET 2 →"
     # The end-of-set card opens over the capture (UI-COACH-SET-SUMMARY-01); « Fermer » goes back to it.
     _close_set_summary(page)
 
@@ -110,7 +110,7 @@ def test_set_end_lock_undo_next_set_and_exports(browser):
     page.wait_for_timeout(300)
     assert _score(page) == ["0", "0"] and not _locked(page)
     assert page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.match.v1')).currentSet") == 2
-    assert page.locator("#liveScore .set-badge").all_inner_texts() == ["1", "0"]
+    assert page.locator("#capturePanel .runtime-set").inner_text() == "Sets 1–0 · S2"  # header, passe 1.0 S06
     _point(page, "3")
     assert _score(page) == ["1", "0"]
     assert not errors, errors

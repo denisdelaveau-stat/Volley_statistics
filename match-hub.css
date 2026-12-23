@@ -121,11 +121,6 @@
   text-align: right;
 }
 
-#homeScreen .home-version {
-  width: min(100%, 540px);
-  margin: 9px auto 0;
-  text-align: center;
-}
 #homeInstall {
   width: min(100%, 540px);
   margin-top: 10px;
@@ -285,6 +280,9 @@
 }
 .match-hub-card.mh-new .mh-subtitle {
   color: var(--mh-text, #fff);
+}
+.match-hub-card.mh-continue[hidden] {
+  display: none !important; /* .match-hub-card forces display: grid !important */
 }
 .match-hub-card.mh-continue {
   grid-template-rows: auto auto;

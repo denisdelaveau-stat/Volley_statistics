@@ -254,8 +254,13 @@
   color: var(--mvp-ink);
 }
 .mvp-primary:disabled {
-  opacity: 0.45;
+  border-color: var(--mvp-line2);
+  background: var(--mvp-s2);
+  color: var(--mvp-muted);
   cursor: not-allowed;
+}
+#mvpTitle:focus {
+  outline: none;
 }
 .mvp-picker {
   position: absolute;
@@ -449,10 +454,11 @@
 .mvp-saved span {
   color: var(--mvp-accent);
 }
-.mvp-saved-hint {
-  margin: 0;
-  color: var(--mvp-muted);
-  font-size: 15px;
+.mvp-done-preview {
+  margin-top: 8px;
+}
+.mvp-done-preview img {
+  max-height: min(46dvh, 420px);
 }
 .mvp-formats {
   display: flex;

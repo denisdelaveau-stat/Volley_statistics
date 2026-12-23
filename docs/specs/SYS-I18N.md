@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-I18N` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.3 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-21 |
+| Last review | 2026-12-23 |
 | Source of truth | `js/shared-i18n.js` (`window.VolleyI18n`), `js/i18n/fr.js`, `js/i18n/en.js` (`window.VolleyI18nMessages`), `settings.js` (language choice) |
 | Related specs | UI-HOME (Settings), SYS-ARCH (load order), SYS-QA (test language), every UI-* spec (texts) |
 
@@ -40,6 +40,7 @@ rules every screen follows so that no text is left untranslated.
 | `SYS-I18N-08` | Product names (Volley Horizon, LIVE COURT, PLAYER FOCUS), statistic codes (PTS, ERR, EFF, SO, BP, KILL…), HOME / AWAY and the Spectator View tab and ranking labels already in English (SCORES, TIMELINE, GRAPH, RANKING, FOLLOW, Highlight, Lowlight, Delta) stay the same in both languages. | Decision of 2026-11-27 |
 | `SYS-I18N-09` | Text inserted as HTML is escaped (`VolleyDom.esc(t(…))`) like any other value. | SYS-SEC |
 | `SYS-I18N-10` | Dates and times use the chosen language (`Intl` / `toLocaleTimeString` with `VolleyI18n.lang()`). | Product rule |
+| `SYS-I18N-11` | The French texts address the user with « tu » everywhere, never « vous » (passe 1.0, S08). | Product owner, 2026-12-23 |
 
 ## 5. States, errors and edge cases
 
@@ -83,6 +84,7 @@ language of their assertions (`UI_LANGUAGE`, SYS-QA).
 | `SYS-I18N-08` | `tests/coach/test_live_court.py::test_good_watch_difficulty_and_alert_strips` (codes and HOME/AWAY in English mode); manual check of the Spectator tabs in French |
 | `SYS-I18N-09` | `tests/shared/test_html_escaping.py::test_capture_screen_escapes_names` |
 | `SYS-I18N-10` | Manual: Match Library dates and times shown in the chosen language |
+| `SYS-I18N-11` | `tests/unit/i18n.test.js` « the French texts use tu, not vous » |
 
 ## 10. History
 
@@ -91,3 +93,4 @@ language of their assertions (`UI_LANGUAGE`, SYS-QA).
 | 1.0 | 2026-11-27 | First version; replaces the i18n row of `docs/ARCHITECTURE.md`. |
 | 1.1 | 2026-12-14 | The Spectator tab « FOLLOW » joins the English labels kept in both languages (`-08`). |
 | 1.2 | 2026-12-21 | Audit lot G: the controller panel, the source labels of the match library, the CSV hint of team management and the back link of `privacy.html` go through the dictionaries; the admin console stays French until after 1.0 (section 5). |
+| 1.3 | 2026-12-23 | Passe 1.0 saisie (S08): French texts say « tu » everywhere (`-11`). |

@@ -59,11 +59,19 @@
     "duplicates": 0,
     "important": 1
   },
+  "css/match-mvp.css": {
+    "duplicates": 0,
+    "important": 0
+  },
   "css/player-card.css": {
     "duplicates": 3,
     "important": 0
   },
   "css/ranking.css": {
+    "duplicates": 0,
+    "important": 0
+  },
+  "css/spectator-celebrations.css": {
     "duplicates": 0,
     "important": 0
   },
@@ -93,23 +101,19 @@
   },
   "css/sync-account.css": {
     "duplicates": 1,
-    "important": 1
-  },
-  "css/test-mode.css": {
-    "duplicates": 0,
     "important": 0
   },
   "css/themes.css": {
     "duplicates": 0,
-    "important": 73
+    "important": 65
   },
   "match-hub.css": {
     "duplicates": 12,
-    "important": 56
+    "important": 57
   },
   "runtime-input.css": {
     "duplicates": 4,
-    "important": 11
+    "important": 10
   },
   "spectator.css": {
     "duplicates": 10,

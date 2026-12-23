@@ -67,8 +67,8 @@
     });
     var s = window.VolleySyncStatus,
       head = document.querySelector('#capturePanel > .capture-head'),
-      ball = head && head.querySelector('.runtime-brand-ball');
-    if (!s || !s.active || !head || !ball) return clear();
+      meta = head && head.querySelector('.runtime-head-meta'); // the dot sits before « Sets » (passe 1.0, S06)
+    if (!s || !s.active || !head || !meta) return clear();
     var tn = tone(s),
       dot = document.getElementById('syncDot');
     if (!dot) {
@@ -76,8 +76,7 @@
       dot.type = 'button';
       dot.id = 'syncDot';
       dot.className = 'sync-dot';
-      ball.style.position = 'relative';
-      ball.appendChild(dot);
+      meta.insertBefore(dot, meta.firstChild);
     }
     dot.setAttribute('data-tone', tn);
     dot.setAttribute('aria-label', t('capture.sync.title'));
@@ -134,8 +133,8 @@
   var scheduled = false;
   new MutationObserver(function () {
     if (scheduled || !window.VolleySyncStatus || !window.VolleySyncStatus.active) return;
-    var ball = document.querySelector('#capturePanel > .capture-head .runtime-brand-ball');
-    if (!ball || ball.querySelector('#syncDot')) return; // header not built yet, or the dot is already there
+    var meta = document.querySelector('#capturePanel > .capture-head .runtime-head-meta');
+    if (!meta || meta.querySelector('#syncDot')) return; // header not built yet, or the dot is already there
     scheduled = true;
     setTimeout(function () {
       scheduled = false;

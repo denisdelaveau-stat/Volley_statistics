@@ -48,7 +48,7 @@ def test_a_trusted_spectator_sees_the_button_and_the_invitation_and_adds_the_vid
     assert page.locator(".spectator-livebar #videoAdd").is_visible()
     assert page.locator("#videoAdd").inner_text() == "＋ VIDÉO"
     invite = page.locator("#videoInvite")
-    assert invite.is_visible() and "Vous filmez ce match sur Twitch ?" in invite.inner_text()
+    assert invite.is_visible() and "Tu filmes ce match sur Twitch ?" in invite.inner_text()
     assert page.evaluate("document.querySelector('#videoInvite').previousElementSibling.classList.contains('spectator-livebar')")
     page.click("#videoInviteGo")
     sheet = page.locator("#videoShareSheet")
@@ -63,7 +63,7 @@ def test_a_trusted_spectator_sees_the_button_and_the_invitation_and_adds_the_vid
     assert "non valide" in page.locator(".video-share-msg").inner_text()
     page.fill("#videoShareInput", "https://www.twitch.tv/Fan_Cam")
     page.click("#videoShareSave")
-    assert "Cochez la confirmation" in page.locator(".video-share-msg").inner_text()
+    assert "Coche la confirmation" in page.locator(".video-share-msg").inner_text()
     assert rpc(page, "set_match_video") == []
     page.check("#videoShareConsent")
     page.click("#videoShareSave")

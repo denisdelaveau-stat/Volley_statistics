@@ -18,9 +18,38 @@ const files = readdirSync(dir)
   .filter((f) => f.endsWith('.test.sql'))
   .sort();
 
+// The recent migrations, each with one object it creates: a test file of a migration not applied on the project
+// fails with an error that does not say so (« permission denied for table clubs » for 026, CI 2026-12-23).
+const PROBES = [
+  ['019_club_media', "to_regprocedure('public.media_club(text)') is not null"],
+  ['020_planned_matches', "to_regclass('public.planned_matches') is not null"],
+  ['021_match_summaries', "to_regprocedure('public.refresh_match_summary(uuid)') is not null"],
+  ['022_public_addresses', "to_regprocedure('public.slugify(text, text)') is not null"],
+  ['023_club_page_v2', "to_regprocedure('public.season_start()') is not null"],
+  ['024_publication_controls', "to_regprocedure('public.admin_publication(uuid)') is not null"],
+  ['025_follow_club', "to_regprocedure('public.follow_public_club(uuid)') is not null"],
+  [
+    '026_public_logo_policy',
+    "exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' " +
+      "and policyname = 'club_media_public_logo' and qual like '%is_public_club_logo%')",
+  ],
+];
+
 const client = new pg.Client({ connectionString: url, ssl: { rejectUnauthorized: false } });
 await client.connect();
 let failed = 0;
+const missing = [];
+for (const [name, probe] of PROBES) {
+  const ok = (await client.query(`select (${probe}) as ok`)).rows[0].ok;
+  if (!ok) missing.push(name);
+}
+if (missing.length) {
+  console.error(
+    '\nMigration(s) not applied on this project: ' + missing.join(', ') + '. Apply them (SQL editor), then run again.'
+  );
+  await client.end();
+  process.exit(1);
+}
 try {
   await client.query('create extension if not exists pgtap with schema extensions');
   await client.query('set search_path = public, extensions');
