@@ -35,9 +35,10 @@ Cloudflare Pages à la place de GitHub Pages, deux projets reliés au dépôt : 
 [CLOUDFLARE-PAGES.md](CLOUDFLARE-PAGES.md) ; le script `tools/build_public.py` fabrique les deux dossiers sans rien
 publier du côté développement.
 
-- [ ] **moi** : **modèle vocal hors du site** : l'archive française de Vosk (40 Mo) dépasse la limite de 25 Mo par
-  fichier de Cloudflare Pages. Elle est hébergée à part (par exemple un espace de stockage Cloudflare R2 avec une adresse
-  publique) et `modelUrl` de `js/voice-engine.js` change ; le build la laisse de côté (`--exclude models`).
+- **Modèle vocal** : l'archive française de Vosk (40 Mo) dépasse la limite de 25 Mo par fichier de Cloudflare Pages.
+  Décision du 2026-12-23 : on la traite dans un second temps (voir [APRES-1.0.md](APRES-1.0.md), « Technique »). Le build
+  la laisse de côté (`--exclude models`) : sur Cloudflare, la saisie à la voix affiche son message d'échec de
+  téléchargement (`voice.modelFailed`) tant qu'elle n'est pas hébergée ailleurs ; le reste de l'appli n'est pas touché.
 - [ ] **toi** : compte Cloudflare ; deux projets Pages reliés au dépôt GitHub (commande de build
   `python tools/build_public.py --exclude models --app-url https://app.volleyhorizon.fr`, dossier de sortie `dist/app` pour
   l'appli et `dist/site` pour le site) ; les domaines ajoutés dans chaque projet.
