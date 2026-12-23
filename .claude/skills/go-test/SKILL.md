@@ -20,4 +20,11 @@ Step 1 of the automatic chain (SYS-FACTORY-18): go-test, then go-spec, then go-b
    the test alone; if it passes, say it was a flake with that evidence. A failure that predates the change: say so and
    go on; do not fix it unasked.
 
+Do not run the whole targeted set twice: the pre-push hook runs `tools/targeted_tests.py` again as the gate
+(SYS-FACTORY-42, the light gate). Here run only what the change adds or touches (the new test file, the files of the same screen) with
+`python -m pytest <files> -x -q -p no:cacheprovider`, written to a log file in the scratchpad when it takes more than
+a minute; read the log, never wait with `sleep`. Before pushing, search the tests for the behaviour that changed
+(`grep` the selectors, the default tab, the text), because that is where a side effect shows up. The gate then
+catches the rest.
+
 Never the full suite on your own: the CI runs it on every pull request (`SYS-QA-19`). Never commit here.
