@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-CAPTURE` |
 | Status | Current |
-| Version | 1.23 |
+| Version | 1.24 |
 | Applies to | Volley Horizon v1.29.0+ |
 | Last review | 2026-12-23 |
 | Source of truth | `runtime-input.js`, `runtime-input.css`, `js/voice-capture.js` (SPEECH), `js/index-capture-tools.js`, `js/index-capture-engine.js`, `index.html` (`#capturePanel`), `css/index-*.css` |
@@ -35,7 +35,7 @@ result. It shows the score and the sets, lets the scorer correct the last action
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-CAPTURE-01` | The header shows the score of the current set (our team first), the short name of each team beside its score, a yellow « au service » under the serving team, « Sets 1–0 · S2 » at the right before the options button (no logo), and is green when our team leads, red when it trails, neutral when tied (passe 1.0, S06). | Product; passe 1.0 S06 |
+| `UI-CAPTURE-01` | The header shows the score of the current set (our team first), the short name of each team beside its score, a yellow « au service » under the serving team (hidden once the set or the match is over, passe 1.0 S26 M5), a long team name on two lines in a smaller size before it is cut (S26 M4), « Sets 1–0 · S2 » at the right before the options button (no logo), and is green when our team leads, red when it trails, neutral when tied (passe 1.0, S06). | Product; passe 1.0 S06 |
 
 ### 4.2 Input
 
@@ -192,3 +192,4 @@ Steps are headings; selected buttons have `aria-pressed`; the options and substi
 | 1.21 | 2026-12-23 | Passe 1.0 saisie (S07): the touch GAMEPAD mode is removed, three tabs FOCUS · POKER · SPEECH; a stored GAMEPAD choice opens the default mode; the physical controller stays (`-02`, `-03`, `-05`, `-27`). |
 | 1.22 | 2026-12-23 | Passe 1.0 saisie: « Dernier point » in SCORE (S18, `-09`); « PRÉPARER LE SET » then one « DÉMARRER » in the sheet, « on alterne à chaque set » (S23, `-15`, `-16`, `-28`); VOIX tab, CONTRE, words under the POKER symbols (S10, S20); SCORE buttons greyed during the guard (S25, `-26`). |
 | 1.23 | 2026-12-23 | Passe 1.0 saisie: team names, « au service » and « Sets 1–0 · S2 » in the header, logo removed, sync dot beside the sets (S06, `-01`, `-24`); « Annuler » on the right in every mode (S19), tiles and end-of-set card centred (S21) (`-10`). |
+| 1.24 | 2026-12-23 | Passe 1.0 saisie L5 (S26): team names on two lines, « au service » hidden at the end of a set or of the match (`-01`). |

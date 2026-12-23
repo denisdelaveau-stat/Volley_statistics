@@ -15,6 +15,14 @@
     setupCaptureScreen = shell.screens.setupCaptureScreen;
   var TS = { name: '', rows: [], selected: '', sort: 'number', dir: 1 };
   var ROLE_ORDER = { setter: 1, oh: 2, mb: 3, opp: 4, libero: 5 };
+  // S27 T6: the position in words under the name.
+  var POS_WORDS = {
+    setter: 'teams.pos.setter',
+    oh: 'teams.pos.oh',
+    mb: 'teams.pos.mb',
+    opp: 'teams.pos.opp',
+    libero: 'teams.pos.libero',
+  };
   function tmRoleClass(pos) {
     return 'tm-role-' + (pos || '');
   }
@@ -24,6 +32,44 @@
     el.textContent = message || '';
     if (tone) el.dataset.tone = tone;
     else el.removeAttribute('data-tone');
+  }
+  // S27 T3: the error goes under the field it is about, and the field turns red.
+  function fieldError(id, message) {
+    clearFieldErrors();
+    var input = $(id),
+      box = input.closest('.tm-player-form') || input.parentNode,
+      p = document.createElement('p');
+    input.setAttribute('aria-invalid', 'true');
+    p.className = 'tm-field-error';
+    p.id = id + 'Error';
+    p.setAttribute('role', 'alert');
+    p.textContent = message;
+    box.appendChild(p);
+    input.setAttribute('aria-describedby', p.id);
+    tmMessage('');
+    input.focus();
+  }
+  function clearFieldErrors() {
+    var errs = document.querySelectorAll('#teamEditor .tm-field-error'),
+      bad = document.querySelectorAll('#teamEditor [aria-invalid]');
+    for (var i = 0; i < errs.length; i++) errs[i].remove();
+    for (var j = 0; j < bad.length; j++) {
+      bad[j].removeAttribute('aria-invalid');
+      bad[j].removeAttribute('aria-describedby');
+    }
+  }
+  // S27 T7: a player row being changed in the form (its number), or null when the form adds a player.
+  function setEditing(number) {
+    TS.editing = number == null ? null : +number;
+    var add = $('teamAdd');
+    add.textContent = t(TS.editing == null ? 'teams.addButton' : 'teams.updateButton');
+    add.classList.toggle('tm-updating', TS.editing != null);
+  }
+  function clearPlayerForm() {
+    $('teamPlayerNumber').value = '';
+    $('teamPlayerName').value = '';
+    $('teamPlayerPosition').value = '';
+    setEditing(null);
   }
   function tmInitials(name) {
     var words = String(name || '')
@@ -131,14 +177,20 @@
     list.innerHTML = rows
       .map(function (r) {
         return (
-          '<div class="tm-player-row"><span class="tm-player-number ' +
+          '<div class="tm-player-row' +
+          (TS.editing === +r.number ? ' tm-editing' : '') +
+          '" role="button" tabindex="0" data-team-player="' +
+          esc(r.number) +
+          '" aria-label="' +
+          esc(t('teams.editNamed', { name: '#' + r.number + ' ' + r.name })) +
+          '"><span class="tm-player-number ' +
           tmRoleClass(r.pos) +
           '">' +
           esc(r.number) +
           '</span><span class="tm-player-name"><strong>' +
           esc(r.name) +
           '</strong><small>' +
-          esc(t('teams.jersey', { number: r.number })) +
+          esc(POS_WORDS[r.pos] ? t(POS_WORDS[r.pos]) : '') +
           '</small></span><span class="tm-role-pill ' +
           tmRoleClass(r.pos) +
           '">' +
@@ -156,6 +208,7 @@
     TS = { name: '', rows: [], selected: '', sort: 'number', dir: 1 };
     $('teamEditor').hidden = true;
     $('teamOverview').hidden = false;
+    $('teamsBackLabel').textContent = t('nav.setup');
     renderTeamOverview();
     tmMessage('');
     setTimeout(function () {
@@ -171,15 +224,16 @@
       selected: selected || '',
       sort: 'number',
       dir: 1,
+      editing: null,
     };
     $('teamOverview').hidden = true;
     $('teamEditor').hidden = false;
+    $('teamsBackLabel').textContent = t('teams.backList');
     $('teamName').value = TS.name;
     $('teamEditorTitle').textContent = selected ? t('teams.editorEdit') : t('teams.editorNew');
     $('teamEditorSub').textContent = selected ? t('teams.editorEditHint') : t('teams.editorNewHint');
-    $('teamPlayerNumber').value = '';
-    $('teamPlayerName').value = '';
-    $('teamPlayerPosition').value = '';
+    clearPlayerForm();
+    clearFieldErrors();
     renderTeamRoster();
     tmMessage('');
     setTimeout(function () {
@@ -198,49 +252,38 @@
     var number = +$('teamPlayerNumber').value,
       name = $('teamPlayerName').value.trim(),
       pos = $('teamPlayerPosition').value;
-    if (!Number.isInteger(number) || number < 1 || number > 99) {
-      tmMessage(t('teams.errorNumber'), 'error');
-      $('teamPlayerNumber').focus();
-      return;
-    }
-    if (!name) {
-      tmMessage(t('teams.errorName'), 'error');
-      $('teamPlayerName').focus();
-      return;
-    }
-    if (!pos) {
-      tmMessage(t('teams.errorPosition'), 'error');
-      $('teamPlayerPosition').focus();
-      return;
-    }
+    if (!Number.isInteger(number) || number < 1 || number > 99)
+      return fieldError('teamPlayerNumber', t('teams.errorNumber'));
+    if (!name) return fieldError('teamPlayerName', t('teams.errorName'));
+    if (!pos) return fieldError('teamPlayerPosition', t('teams.errorPosition'));
     if (
       TS.rows.some(function (r) {
-        return +r.number === number;
+        return +r.number === number && +r.number !== TS.editing;
       })
-    ) {
-      tmMessage(t('teams.errorUnique'), 'error');
-      $('teamPlayerNumber').focus();
-      return;
+    )
+      return fieldError('teamPlayerNumber', t('teams.errorUnique'));
+    clearFieldErrors();
+    var editing = TS.editing;
+    if (editing != null) {
+      TS.rows = TS.rows.map(function (r) {
+        return +r.number === editing ? { number: number, name: name, pos: pos } : r;
+      });
+    } else {
+      if (TS.rows.length >= 40) {
+        tmMessage(t('teams.errorMax'), 'error');
+        return;
+      }
+      TS.rows.push({ number: number, name: name, pos: pos });
     }
-    if (TS.rows.length >= 40) {
-      tmMessage(t('teams.errorMax'), 'error');
-      return;
-    }
-    TS.rows.push({ number: number, name: name, pos: pos });
-    $('teamPlayerNumber').value = '';
-    $('teamPlayerName').value = '';
-    $('teamPlayerPosition').value = '';
+    clearPlayerForm();
     renderTeamRoster();
-    tmMessage(t('teams.playerAdded', { name: name }), 'success');
+    tmMessage(t(editing != null ? 'teams.playerUpdated' : 'teams.playerAdded', { name: name }), 'success');
     $('teamPlayerNumber').focus();
   }
   function saveTeam() {
     TS.name = $('teamName').value.trim();
-    if (!TS.name) {
-      tmMessage(t('teams.errorTeamName'), 'error');
-      $('teamName').focus();
-      return;
-    }
+    if (!TS.name) return fieldError('teamName', t('teams.errorTeamName'));
+    clearFieldErrors();
     if (!TS.rows.length) {
       tmMessage(t('teams.errorNoPlayer'), 'error');
       return;
@@ -394,6 +437,7 @@
   }
   $('setupTeamManagement').addEventListener('click', openTeams);
   $('teamsBack').addEventListener('click', function () {
+    if (!$('teamEditor').hidden) return showTeamOverview();
     show(setupCaptureScreen);
     updateHome();
     $('setupTeamManagement').focus();
@@ -401,7 +445,12 @@
   $('teamNew').addEventListener('click', function () {
     openTeamEditor('', []);
   });
-  $('teamEditorBack').addEventListener('click', showTeamOverview);
+  // S27 T1: one back button; in a team it goes back to the list.
+  ['teamName', 'teamPlayerNumber', 'teamPlayerName', 'teamPlayerPosition'].forEach(function (id) {
+    $(id).addEventListener(id === 'teamPlayerPosition' ? 'change' : 'input', function () {
+      if (this.hasAttribute('aria-invalid')) clearFieldErrors();
+    });
+  });
   $('teamCancel').addEventListener('click', showTeamOverview);
   $('teamAdd').addEventListener('click', addTeamPlayer);
   $('teamsSave').addEventListener('click', saveTeam);
@@ -472,9 +521,35 @@
       TS.rows = TS.rows.filter(function (r) {
         return +r.number !== number;
       });
+      if (TS.editing === number) clearPlayerForm();
       renderTeamRoster();
       tmMessage(t('teams.playerRemoved'), 'info');
+      return;
+    }
+    var row = e.target.closest('[data-team-player]');
+    if (row) editPlayer(+row.dataset.teamPlayer);
+  });
+  $('teamRoster').addEventListener('keydown', function (e) {
+    var row = e.target.closest('[data-team-player]');
+    if (row && e.target === row && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      editPlayer(+row.dataset.teamPlayer);
     }
   });
+  // S27 T7: touching a player fills the form; « ✓ ENREGISTRER » then changes that player.
+  function editPlayer(number) {
+    var r = TS.rows.filter(function (x) {
+      return +x.number === number;
+    })[0];
+    if (!r) return;
+    clearFieldErrors();
+    $('teamPlayerNumber').value = r.number;
+    $('teamPlayerName').value = r.name;
+    $('teamPlayerPosition').value = r.pos;
+    setEditing(r.number);
+    renderTeamRoster();
+    tmMessage(t('teams.editingPlayer'), 'info');
+    $('teamPlayerName').focus();
+  }
   window.VolleyTeams = { open: openTeams };
 })();

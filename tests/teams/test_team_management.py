@@ -42,7 +42,11 @@ def test_add_validate_sort_save_and_reopen_team(browser):
     page, errors = open_team_management(browser)
     page.click("#teamNew")
     page.click("#teamAdd")
-    assert "The number must be" in page.locator("#teamsMsg").inner_text()
+    # Passe 1.0 S27 T3: the error under the field, the field marked invalid.
+    assert "The number must be" in page.locator("#teamPlayerNumberError").inner_text()
+    assert page.locator("#teamPlayerNumber").get_attribute("aria-invalid") == "true"
+    page.fill("#teamPlayerNumber", "4")
+    assert page.locator("#teamPlayerNumberError").count() == 0
 
     players = [(12, "Zoé Martin", "oh"), (3, "Alice Bernard", "setter"), (8, "Marc Durand", "mb")]
     for number, name, position in players:
@@ -57,6 +61,17 @@ def test_add_validate_sort_save_and_reopen_team(browser):
     assert page.locator("#teamRoster .tm-player-name strong").all_inner_texts() == ["Alice Bernard", "Marc Durand", "Zoé Martin"]
     page.click('[data-team-sort="pos"]')
     assert page.locator("#teamRoster .tm-role-pill").all_inner_texts() == ["S", "OH", "MB"]
+    # S27 T6: the position in words under the name.
+    assert page.locator("#teamRoster .tm-player-name small").first.inner_text() == "Setter"
+    # S27 T7: touching a player fills the form; the button saves the change.
+    page.click('#teamRoster [data-team-player="8"]')
+    assert page.locator("#teamPlayerName").input_value() == "Marc Durand"
+    assert page.locator("#teamAdd").inner_text() == "✓ SAVE"
+    page.fill("#teamPlayerName", "Marc Duval")
+    page.click("#teamAdd")
+    assert page.locator('#teamRoster [data-team-player="8"] strong').inner_text() == "Marc Duval"
+    assert page.locator("#teamRoster .tm-player-row").count() == 3
+    assert page.locator("#teamAdd").inner_text() == "+ ADD"
 
     page.fill("#teamName", "Cannes Espoir")
     page.click("#teamsSave")
@@ -65,6 +80,11 @@ def test_add_validate_sort_save_and_reopen_team(browser):
     page.click('[data-team-open="Cannes Espoir"]')
     assert page.locator("#teamName").input_value() == "Cannes Espoir"
     assert page.locator("#teamRoster .tm-player-row").count() == 3
+    # S27 T1: one back button; in a team it goes back to the list.
+    assert page.locator("#teamsBackLabel").inner_text() == "TEAMS"
+    page.click("#teamsBack")
+    assert page.locator("#teamOverview").is_visible()
+    assert page.locator("#teamsBackLabel").inner_text() == "SETUP"
     assert not errors
     page.close()
 

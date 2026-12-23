@@ -56,6 +56,8 @@ def test_full_match_last_set_summary_leads_to_the_mvp_then_the_report(browser):
     page.locator("[data-summary-mvp]").click()
     assert dialog_open(page)
     assert page.locator("#mvpTitle").inner_text() == "MVP du match"
+    # Passe 1.0 S26 M1: nothing chosen yet, so the title has the focus, not the first option.
+    assert page.evaluate("document.activeElement.id") == "mvpTitle"
     groups = page.locator(".mvp-group").all_inner_texts()
     assert groups[:3] == ["MEILLEURS ATTAQUANTS", "MEILLEURS DÉFENSEURS", "MEILLEUR PASSEUR"]
     # Capture v1 keeps the rally-ending actions only: attackers ranked, the other groups say there is not enough data.
@@ -70,6 +72,9 @@ def test_full_match_last_set_summary_leads_to_the_mvp_then_the_report(browser):
     # M4a: « MVP enregistré », the MVP card offered, « Continuer » goes on to the report.
     assert dialog_open(page)
     assert page.locator(".mvp-saved").inner_text().startswith("✓ MVP enregistré : #9 ")
+    # S26 M6: the card is shown at once, the button shares it.
+    page.wait_for_function("() => (document.getElementById('mvpCardImg') || {}).naturalWidth > 0")
+    assert page.locator("[data-mvp-card]").inner_text().endswith("Partager la carte")
     page.locator("[data-mvp-continue]").click()
     assert not dialog_open(page)
     mvp = saved(page)

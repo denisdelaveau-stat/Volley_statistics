@@ -37,8 +37,8 @@ Règles : une maquette à lettres avant tout changement de mise en page ; un ava
 | S23   | Fin de set : détails                                   | À corriger                                                                          |
 | S24   | Case « Focus » des joueurs présents                    | **Case Focus retirée** : le suivi d'un joueur passe par le mode JOUEUR              |
 | S25   | SCORE : tape ignorée sans retour                       | À corriger (boutons grisés pendant le verrou)                                       |
-| S26   | Dialogue MVP de fin de match (non vu)                  | À analyser                                                                          |
-| S27   | Gestion des équipes (non vue)                          | À analyser                                                                          |
+| S26   | Dialogue MVP de fin de match                           | Check-list L5 (2026-12-23), propositions retenues : M1 pas de cadre à l'ouverture, M2 Confirmer gris, M3 « — » au lieu de NA, M4 noms sur deux lignes, M5 « au service » masqué en fin de set/match, M6 aperçu de la carte |
+| S27   | Gestion des équipes                                    | Check-list L5, propositions retenues : T1 un seul retour, T2 « + AJOUTER », T3 erreur sous le champ, T4 « N° », T5 barre fixe, T6 poste en clair, T7 modifier un joueur, T8 exemple fictif, T9 phrase d'explication (fusion après 1.0) |
 
 ## Lots
 
@@ -48,4 +48,4 @@ Règles : une maquette à lettres avant tout changement de mise en page ; un ava
       chaque joueur présent reste « suivi » dans les données, sans case).
 - [x] **L3 — textes** (fait) : S08 à S16, S18, S20, S22, S23, S25 ; SCORE sur iPad corrigé (aucun point enregistré en POKER).
 - [x] **L4 — mise en page** (maquettes à lettres d'abord) : S04, S05, S06, S17, S19, S21.
-- [ ] **L5 — compléments** : S26 et S27, même check-list que cette passe.
+- [x] **L5 — compléments** : S26 et S27, même check-list que cette passe.
