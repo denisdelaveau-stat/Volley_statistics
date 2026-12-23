@@ -35,6 +35,7 @@ const PROBES = [
   ],
   ['027_official_calendar', "to_regclass('public.official_sources') is not null"],
   ['032_club_public_identity', "(select prosrc from pg_proc where proname = 'club_public_page') like '%fullName%'"],
+  ['031_official_weekly', "(select prosrc from pg_proc where proname = 'official_sources_due') like '%6 days%'"],
   ['030_player_licence', "to_regprocedure('public.player_licences(uuid)') is not null"],
   ['029_club_requests', "to_regclass('public.club_requests') is not null"],
   ['028_club_identity', "to_regprocedure('public.admin_create_club(text, text, text, text, boolean)') is not null"],
