@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-ADMIN` |
 | Status | Current |
-| Version | 1.9 |
+| Version | 2.0 |
 | Applies to | Volley Horizon v1.29.0 (console C1, built 2026-12-18) |
-| Last review | 2026-12-22 |
+| Last review | 2026-12-23 |
 | Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`); server: `supabase/migrations/008_players.sql` (functions `admin_*`), `014_admin_console.sql` (platform reads), `019_club_media.sql` (logo and photos); `js/admin-media.js` (`window.VolleyAdminMedia`) |
 | Related specs | [SYS-SERVER](SYS-SERVER.md) (migration 008, player model), [UI-TEAMS](UI-TEAMS.md), [SYS-SEC](SYS-SEC.md), [SYS-PWA](SYS-PWA.md); next steps: [`Backlog/APRES-1.0.md`](../../Backlog/APRES-1.0.md) §4 (slices C2 to C5 of the external spec FS-SPEC-ADMIN-001, aligned) |
 
@@ -65,6 +65,7 @@ bulk preparation; the capture of a match stays in the application.
 | `UI-ADMIN-27` | **Publication page** (public pages P6, variant A of 2026-12-22). For the administrator of the club (or of the platform) only, the menu shows « Publication » with the number of results waiting. Head « Publication · club · ce que la page publique montre », « ⬇ CSV ». The rule of the club « Résultats des matchs finis »: PUBLIÉS À LA FIN (default) or APRÈS MON ACCORD, saved at once, with « n en attente » or « Rien en attente ». Two tabs: « Résultats de la saison » and « Journal ». The results of the season (all teams) in a sortable list with search: date, team, opponent, score, MVP (struck through when withdrawn), « Page publique »: PUBLIÉ, EN ATTENTE, PUBLIÉ · MVP RETIRÉ or RETIRÉ. | SYS-SERVER-26 |
 | `UI-ADMIN-28` | **Sheet of a result.** Team – opponent, date, score, points of each set; « Équipe non publique » when its team is not public; the state of the result and of its MVP; the buttons: « Publier » and « Ne pas publier » for a waiting result, « Retirer le résultat » for a published one, « Remettre en ligne » for a withdrawn one, « Retirer le MVP » / « Remettre le MVP » when the MVP is a player or the whole team; then its history (action, before → after, date, author). | SYS-SERVER-26 |
 | `UI-ADMIN-29` | **Journal tab.** Every change of the last 12 months, latest first: date, author (« Système » for a result published or waiting at the end of a match), object, action, before → after; search, sort and CSV. | SYS-SERVER-26 |
+| `UI-ADMIN-30` | **Create a club, a team, a player from the console** (migration 028). In a window with a form: « + Nouveau club » (name, full name, city, web site address starting with `http(s)://`, and the mandatory acceptance of the privacy policy, dated on the server; the club is not listed in the directory until its administrator decides), « + Nouvelle équipe » (name; the sheet of the team opens for its photo and its players) and « + Nouveau joueur » (name, team, position; the number is proposed; the sheet opens), from the club sheet or from the lists. An account without the right to create a club is told to ask the platform administrator (`FORBIDDEN`, SYS-SHARE-36); an account with no club sees « Créer mon club ». « Comptes » (platform): the column « Peut créer un club » and, in the detail, « Autoriser / Retirer le droit de créer un club » (`grant_club_creation`). The club sheet shows « Identité du club » (full name, web site) with « Enregistrer ». | SYS-SHARE-35, -36 |
 
 ## 5. States, errors and edge cases
 
@@ -94,7 +95,7 @@ the clients; only these functions. Since C1 it also reads `team_follow_counts`, 
 ## 7. Interface
 
 Left menu (`-11`; section « PLATEFORME » for the platform administrator), club selector and sign-out at the bottom; main
-area with the list and its detail column. Below 800 px the menu becomes a bar above the page, scrolling sideways, so every screen stays reachable; the « Bientôt » entries are hidden there (PC only: no phone layout, this is for a narrow window). Night-blue look of
+area with the list and its detail column. Below 800 px the menu is folded behind a « ☰ » button above the page and opens as a column (counts on the right), so every screen stays reachable; the « Bientôt » entries are hidden there (PC only: no phone layout, this is for a narrow window). Night-blue look of
 the product, or light when the system asks for it.
 
 ## 8. Accessibility and language
@@ -118,6 +119,7 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | `UI-ADMIN-20` to `-23` | `tests/admin/test_admin_media.py` (logo without consent, replaced and the old file removed; player photo: disabled before the consent, too small refused, saved with its date, « Remplacer » asks again, ✓ and avatar, deleted; team photo too narrow refused then saved, ✓ in the list), `tests/unit/admin-media.test.js` (types, weight, sizes, paths, escaping), `tests/admin/test_console.py` (CSV with « Photo »); pgTAP 019; Manual: captures validated on 2026-12-22 |
 | `UI-ADMIN-24` to `-26` | `tests/admin/test_admin_calendar.py` (list by date with states and filters, past view; a match planned in the time of the club and the form check; postponed then deleted; next match of the team and its calendar), `tests/unit/admin-calendar.test.js` (winter and summer time, invalid dates, lists, next match); pgTAP 020; Manual: captures validated on 2026-12-22 |
 | `UI-ADMIN-27` to `-29` | `tests/admin/test_admin_publication.py` (menu count, states, rule, publish, MVP put back, withdrawn result, log tab, no menu without the right); `tests/unit/admin-publication.test.js` (states, buttons, log texts) |
+| `UI-ADMIN-30` | `tests/admin/test_admin_club_create.py` (club created with its identity and the privacy acceptance, made active; name required, bad web address and missing acceptance refused; account without the right told whom to ask); `supabase/tests/database/028_club_identity.test.sql` |
 | `UI-ADMIN-04` to `-07` (real server) | `tests/test_sys/test_admin_web.py::test_16_players_teams_memberships`, `::test_16_19_narrow_window_keeps_the_list_usable` (TEST_SYS, same condition) |
 
 ## 10. History
@@ -134,3 +136,4 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | 1.7 | 2026-12-22 | Logo of the club, photo of a team and of a player for the MVP card, with consent (`-20` to `-23`, migration 019). |
 | 1.8 | 2026-12-22 | Planned matches: « Calendrier » page and next match in the team sheet (`-24` to `-26`, migration 020; public pages P1). |
 | 1.9 | 2026-12-22 | Publication page: rule of the club, results with their public state, sheet with publish / withdraw, log tab (`-27` to `-29`), public pages P6. |
+| 2.0 | 2026-12-23 | Web pass 1.0: menu folded behind « ☰ » on a narrow window; « + Nouveau club », « Créer mon club » and the right to create a club in « Comptes » (`-30`). |
