@@ -25,7 +25,7 @@ aligned with the application on 2026-12-22 (decisions D1 to D6 of the product ow
 - In scope (slice M2): the MVP on the cover of the full match report, in the details of a library match, the « Palmarès
   MVP » of the team page and the awards on the player sheet of the Coach View.
 - In scope (slice M3): the MVP announcement in the Spectator View.
-- Out of scope: the club colours on the card gradient (`docs/BACKLOG.md` §4).
+- Out of scope: the club colours on the card gradient (`Backlog/APRES-1.0.md` §4).
   The opponent's players are never offered (they are not recorded).
 
 ## 3. Definitions

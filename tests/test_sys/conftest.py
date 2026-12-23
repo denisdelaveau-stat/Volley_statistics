@@ -1,4 +1,4 @@
-"""TEST_SYS: end-to-end suite on the REAL test server (replaces the manual test plan TO_DO/SYS-MANUAL-TESTS).
+"""TEST_SYS: end-to-end suite on the REAL test server (replaces the manual test plan Backlog/SYS-MANUAL-TESTS).
 
 Several "devices" (iPhone, iPad, PC) are independent browser contexts: separate storage, session and viewport, all
 running the working copy of the application against the Supabase test project.

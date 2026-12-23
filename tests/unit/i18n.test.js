@@ -75,7 +75,7 @@ function sourceFiles() {
   (function walk(dir) {
     for (const name of fs.readdirSync(path.join(ROOT, dir))) {
       const rel = path.join(dir, name);
-      if (/^(node_modules|tests|docs|TO_DO|icons|\.git|statistics[\\/]data)/.test(rel)) continue;
+      if (/^(node_modules|tests|docs|Backlog|icons|\.git|statistics[\\/]data)/.test(rel)) continue;
       const stat = fs.statSync(path.join(ROOT, rel));
       if (stat.isDirectory()) walk(rel);
       // The dictionaries and the i18n module itself (its comments show the syntax) are not scanned.

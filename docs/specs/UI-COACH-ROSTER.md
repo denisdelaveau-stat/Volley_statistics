@@ -127,11 +127,11 @@ the card is much larger than 44 px. Texts: `coach.roster.*` keys (French and Eng
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0–1.4 | 2026-12-07 | Draft `TO_DO/UI-COACH-ROSTER.md` (« Effectif »): roster of square cards with a momentum band, Duel selection of two players. |
+| 1.0–1.4 | 2026-12-07 | Draft `Backlog/UI-COACH-ROSTER.md` (« Effectif »): roster of square cards with a momentum band, Duel selection of two players. |
 | 2.0 | 2026-12-08 | Implemented and moved to `docs/specs/` (builds 293 to 308). Decisions: the page is « Équipe » and replaces « Joueurs »; selection of up to four players serving the Duel (two of the same position) and the Analysis (two to four); a tap anywhere on a card selects it; the action panel on the right (« Fiche joueur », « Analyser », « Lancer le Duel de poste »), no « Effacer » and no names of the selected players; five cards per row in landscape; name on one line; no ball for the players on court; tinted momentum band over the full width; filters like « Analyse des rotations ». The unit tests keep the numbers of the draft in their titles. |
 | 2.1 | 2026-12-08 | « Signaux contrastés » ⇅ on the card (`-17`), removal of a player who becomes unavailable (`-18`), « Comparer avec un autre joueur » from the sheet (`-19`); the momentum band of the sheet is in UI-PLAYER-CARD-163. |
 | 2.2 | 2026-12-08 | The sheet button of `-19` reads « ⇄ Comparer » (see UI-PLAYER-CARD `-162`). |
-| 2.3 | 2026-12-08 | The notes `TO_DO/UI-COACH-ROSTER-NEXT.md` are removed: every item was built (`-17`, `-18`, `-19`, UI-PLAYER-CARD-163), dropped (filter by position after the first tap) or out of scope (our team only), now in section 2. |
+| 2.3 | 2026-12-08 | The notes `Backlog/UI-COACH-ROSTER-NEXT.md` are removed: every item was built (`-17`, `-18`, `-19`, UI-PLAYER-CARD-163), dropped (filter by position after the first tap) or out of scope (our team only), now in section 2. |
 | 2.4 | 2026-12-08 | The reference match gives a readable momentum (not « Insuffisant ») to four outside hitters, both opposites and both middles; the bench players who never play stay « Insuffisant » (`-61`). |
 | 2.5 | 2026-12-09 | Momentum reads the whole match with the new trend rule (`-07`, `-08`); segmented band, colour only (`-05`); picker of indicators A B D S R P (`-62`). |
 | 2.6 | 2026-12-10 | Tab order with « Classement » (`-01`). |

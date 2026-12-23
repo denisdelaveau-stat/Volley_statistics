@@ -1,18 +1,18 @@
 # Après la 1.0 : idées et suites retenues
 
-Ce qui n'est pas dans la première version de production (2026-12-20). `TO_DO/` ne garde que les points de la
+Ce qui n'est pas dans la première version de production (2026-12-20). `Backlog/` ne garde que les points de la
 release 1.0 ; ce document garde, en une ligne chacune, les suites qui ajoutent quelque chose à l'appli. Une suite
-reprise ici repasse dans `TO_DO/`, avec ses maquettes et sa spec, avant d'être construite.
+reprise ici repasse dans `Backlog/`, avec ses maquettes et sa spec, avant d'être construite.
 
 ## 1. Vue coach
 
 - Comparer deux matchs (équipe : side-out, break point, attaque, réception, fautes ; rotations P1 à P6) et un joueur
   d'un match à l'autre. À décider : combien de matchs par défaut, et quelles pages les montrent.
 - Tendance de l'équipe et de chaque joueur sur les N derniers matchs, avec les chiffres cumulés.
-- Rapport de saison consolidé : brouillons [UI-REPORTS-SEASON](archive/future-specs/UI-REPORTS-SEASON.md) et
-  [SYS-SUMMARY](archive/future-specs/SYS-SUMMARY.md) (format du résumé de match), à remettre à jour.
+- Rapport de saison consolidé : brouillons [UI-REPORTS-SEASON](future-specs/UI-REPORTS-SEASON.md) et
+  [SYS-SUMMARY](future-specs/SYS-SUMMARY.md) (format du résumé de match), à remettre à jour.
 - Duel de poste : le reste des champs du panneau de détail, la distribution du passeur, la régularité du libéro, la
-  garde de volume des centraux : brouillon [UI-COACH-DUEL-NEXT](archive/future-specs/UI-COACH-DUEL-NEXT.md).
+  garde de volume des centraux : brouillon [UI-COACH-DUEL-NEXT](future-specs/UI-COACH-DUEL-NEXT.md).
 
 ## 2. Saisie
 
@@ -24,7 +24,7 @@ reprise ici repasse dans `TO_DO/`, avec ses maquettes et sa spec, avant d'être 
   correction reçue en direct retire le repère qu'elle avait déclenché (les corrections de l'archive sont déjà lues) ;
   tests encore à écrire (détecteur désactivé, rejeu identique, chiffres du texte présents dans la preuve).
 - Vidéo complète (API Twitch, calage central, Companion View) : brouillon
-  [UI-SPECTATOR-VIDEO](archive/future-specs/UI-SPECTATOR-VIDEO.md).
+  [UI-SPECTATOR-VIDEO](future-specs/UI-SPECTATOR-VIDEO.md).
 - Suivre un joueur, rôle « proche » validé par le club, accord parental (S6 de l'accueil des spectateurs), avec les
   écrans parents et consentements de la console.
 - Suivi d'un joueur, ce qui attend la publication par le club : joueurs publiés ou masqués (un nouveau joueur masqué
@@ -54,10 +54,10 @@ reprise ici repasse dans `TO_DO/`, avec ses maquettes et sa spec, avant d'être 
 
 ## 5. Imports
 
-- Import DataVolley / Hudl : brouillon [SYS-PROVIDER](archive/future-specs/SYS-PROVIDER.md) ; il apporterait les
+- Import DataVolley / Hudl : brouillon [SYS-PROVIDER](future-specs/SYS-PROVIDER.md) ; il apporterait les
   actions de l'adversaire (comment il marque, ses attaquants et zones, qui il vise au service).
 - Calendrier et classement officiels FFVolley (prochain match importé, tableau de classement sur le mur) : préparé, phase
-  0 faite et décisions D1–D8 prises le 2026-12-23, dans [OFFICIAL-CALENDAR](archive/future-specs/OFFICIAL-CALENDAR.md).
+  0 faite et décisions D1–D8 prises le 2026-12-23, dans [OFFICIAL-CALENDAR](../docs/archive/future-specs/OFFICIAL-CALENDAR.md).
   Bloqué par l'accord écrit de la FFVB : la demande (brouillon §6) peut partir dès maintenant.
 
 ## 6. Technique
@@ -70,4 +70,4 @@ reprise ici repasse dans `TO_DO/`, avec ses maquettes et sa spec, avant d'être 
 - Archive Vosk (42 Mo) hors du dépôt, téléchargée au premier usage de la voix.
 - Hébergement sur Cloudflare Pages à la place de GitHub Pages : guide et points propres au projet (dossier de sortie
   sans `docs/`, `supabase/`, `tests/`, projet Supabase de production) dans
-  [deployment/CLOUDFLARE-PAGES.md](deployment/CLOUDFLARE-PAGES.md).
+  [CLOUDFLARE-PAGES.md](CLOUDFLARE-PAGES.md).

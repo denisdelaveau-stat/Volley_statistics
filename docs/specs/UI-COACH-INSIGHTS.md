@@ -127,7 +127,7 @@ buttons are 44 px high. Texts: `coachInsights.*` keys, returned by the engine as
 |---|---|---|
 | 1.0 | — | `VolleyLive_Live_Coach_Intelligence_Spec.md` (French), archived. |
 | 2.0 | — | Part I and Part III of the unified Coach Intelligence spec (French). |
-| 2.1 | 2026-11-29 | Draft on the spec template in `TO_DO/`. |
+| 2.1 | 2026-11-29 | Draft on the spec template in `Backlog/`. |
 | 2.2 | 2026-11-29 | Phases 1 and 2 implemented; moved to `docs/specs/` as Current. Lifecycle reduced to ACTIVE / RESOLVED; recomputation by replay on display instead of an incremental engine; page, home card and configurator view added (`-18` to `-20`); Rally DNA, position compare and insight history moved to the draft UI-COACH-INSIGHTS-ADVANCED. |
 | 2.3 | 2026-11-29 | The engine carries an algorithm version (`VolleyCoachInsights.ALGORITHM`), kept with the insights of the live match (UI-COACH-INSIGHTS-ADVANCED-05). |
 | 2.4 | 2026-11-30 | Configurator view and « Analyse » links removed (`-19`, `-20`); the algorithm version is no longer kept with the match. Change requests REQ1 and REQ2 (`docs/archive/change-requests/VolleyLive_Change_Requests.md`). |

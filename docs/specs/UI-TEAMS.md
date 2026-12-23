@@ -66,7 +66,7 @@ workspace PRÉPARATION & SAISIE.
 
 `volleyCapture.library.v1`, `team[<name>]` (SYS-DATA 6.6); the team name is the key.
 
-**Server model (decided 2026-12-13, built: migration 008, administration console UI-ADMIN).** On the server the base element is the player, attached to one or more teams; in each team the membership carries the position and the number (one current value, no history), and the teams are attached to a club (`docs/specs/SYS-SERVER.md`). The rosters of this screen are local and stay as they are: they are neither migrated to the server model nor read from it. The rule for minors is left for later (`docs/BACKLOG.md` §3).
+**Server model (decided 2026-12-13, built: migration 008, administration console UI-ADMIN).** On the server the base element is the player, attached to one or more teams; in each team the membership carries the position and the number (one current value, no history), and the teams are attached to a club (`docs/specs/SYS-SERVER.md`). The rosters of this screen are local and stay as they are: they are neither migrated to the server model nor read from it. The rule for minors is left for later (`Backlog/APRES-1.0.md` §3).
 
 ## 7. Interface
 

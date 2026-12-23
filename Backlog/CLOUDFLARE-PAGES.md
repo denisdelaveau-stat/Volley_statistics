@@ -1,14 +1,14 @@
 # Volley Horizon sur Cloudflare Pages : guide gardé pour plus tard
 
 **Statut :** à préparer pour le futur (2026-12-23). Rien n'est déployé sur Cloudflare. La ligne de suivi est dans
-[BACKLOG.md](../BACKLOG.md), section « Technique ».
+[APRES-1.0.md](APRES-1.0.md), section « Technique ».
 
 ## Ce qui concerne Volley Horizon (à lire avant le guide)
 
 - **Hébergement actuel :** GitHub Pages. Le passage à Cloudflare remplacerait cet hébergement ; ce n'est pas une
   tâche de la 1.0.
 - **Dossier publié :** le site est à la racine du dépôt, ce qui correspond à l'option B du guide. Publier la racine
-  telle quelle exposerait `docs/`, `supabase/`, `tests/`, `TO_DO/` et `tools/`. Il faut d'abord un dossier de sortie
+  telle quelle exposerait `docs/`, `supabase/`, `tests/`, `Backlog/` et `tools/`. Il faut d'abord un dossier de sortie
   qui ne contient que les fichiers publics (pages HTML, `css/`, `js/`, images, `sw.js`, manifeste). On peut l'obtenir
   avec un petit script de copie lancé comme « build command », sans déplacer les fichiers ni casser les chemins
   relatifs. La liste des fichiers mis en cache par `sw.js` doit rester juste.

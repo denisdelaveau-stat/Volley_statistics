@@ -5,9 +5,9 @@ retirée (décision du 2026-12-20), ce qu'elle a construit est dans les specs of
 
 **Définition de la 1.0** : un club réel peut saisir ses matchs, les synchroniser, les partager en direct (lien de
 match, lien du club, vidéo Twitch) et ses supporters peuvent s'abonner et recevoir une notification, sur un serveur de
-production sauvegardé. Périmètre : tranches A et D du serveur ([BACKLOG](../docs/BACKLOG.md)). Hors périmètre : tranche B
+production sauvegardé. Périmètre : tranches A et D du serveur ([BACKLOG](APRES-1.0.md)). Hors périmètre : tranche B
 (membres, rôles, invitations), tranche C (imports, saison), vidéo complète, What Matters Now phase 4, télémétrie ;
-la suite est dans `docs/BACKLOG.md`.
+la suite est dans `Backlog/APRES-1.0.md`.
 
 Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; **moi** = code, tests, specs.
 

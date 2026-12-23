@@ -8,7 +8,7 @@
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-21 |
 | Source of truth | `js/coach-home.js` (`renderHome`, card builders), `css/coach-home.css`, `coach.js` (default view, `[data-home-open]`, scroll position), `index.html` (« ⌂ » tab) |
-| Related specs | UI-COACH (shell, tabs), UI-COACH-LIVE, UI-COACH-ROTATIONS, UI-COACH-ROSTER (« Équipe », TO_DO), UI-COACH-OPP, UI-COACH-SET-SUMMARY, UI-COACH-INSIGHTS (« Alertes » card), SYS-DESIGN |
+| Related specs | UI-COACH (shell, tabs), UI-COACH-LIVE, UI-COACH-ROTATIONS, UI-COACH-ROSTER (« Équipe », Backlog), UI-COACH-OPP, UI-COACH-SET-SUMMARY, UI-COACH-INSIGHTS (« Alertes » card), SYS-DESIGN |
 
 ## 1. Purpose
 
@@ -112,7 +112,7 @@ keys and the page titles (SYS-I18N).
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | — | Proposed working spec `docs/archive/superseded-specs/coach_view_visual_home_screen_spec.md`. |
-| 1.1 | 2026-11-29 | Draft on the spec template in `TO_DO/`. |
+| 1.1 | 2026-11-29 | Draft on the spec template in `Backlog/`. |
 | 1.2 | 2026-11-29 | Implemented; moved to `docs/specs/` as Current. Decisions: the Coach View opens on the home screen; only pages that exist get a card. Cards are recomputed on display (no background refresh while the screen stays open). |
 | 1.3 | 2026-11-29 | « ⚙ Configurer » in the header (`-02`, UI-COACH-CONFIG). |
 | 1.4 | 2026-11-29 | « Alertes » card after « Vue coach » (`-03`, UI-COACH-INSIGHTS-20). |

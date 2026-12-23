@@ -2,12 +2,12 @@
 
 | Field | Value |
 |---|---|
-| Spec ID | `UI-COACH-DUEL` (the built part is in [`docs/specs/UI-COACH-DUEL.md`](../../specs/UI-COACH-DUEL.md)) |
+| Spec ID | `UI-COACH-DUEL` (the built part is in [`docs/specs/UI-COACH-DUEL.md`](../../docs/specs/UI-COACH-DUEL.md)) |
 | Status | Draft |
 | Version | 2.2 (the requirements below keep their numbers; they move to the spec when built) |
 | Applies to | Target, after Volley Horizon v1.28.0 |
 | Last review | 2026-12-08 |
-| Related specs | [UI-COACH-DUEL](../../specs/UI-COACH-DUEL.md), [UI-PLAYER-CARD](../../specs/UI-PLAYER-CARD.md), [UI-COACH-ROSTER](../../specs/UI-COACH-ROSTER.md), UI-COACH-COMPARE (abandoned, archived), [DOM-SUBS](../../specs/DOM-SUBS.md) |
+| Related specs | [UI-COACH-DUEL](../../docs/specs/UI-COACH-DUEL.md), [UI-PLAYER-CARD](../../docs/specs/UI-PLAYER-CARD.md), [UI-COACH-ROSTER](../../docs/specs/UI-COACH-ROSTER.md), UI-COACH-COMPARE (abandoned, archived), [DOM-SUBS](../../docs/specs/DOM-SUBS.md) |
 
 The entry, the pair, the picker of B, the launch payload and the detail panel are built and specified in
 `docs/specs/UI-COACH-DUEL.md` (2026-12-08, builds 294 to 312). This file keeps what is not built.

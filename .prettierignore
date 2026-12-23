@@ -4,7 +4,7 @@ node_modules/
 docs/
 tests/data/
 tests/visual_baselines/
-TO_DO/
+Backlog/
 icons/
 statistics/data/
 *.html

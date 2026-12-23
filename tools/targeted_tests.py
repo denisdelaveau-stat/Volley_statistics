@@ -62,7 +62,7 @@ SITE = ("site/index.html", "site/en/index.html", "tools/site/", "tools/site_gen.
 # The factory tooling (SYS-FACTORY-40 to -43): one test file checks it.
 FACTORY = ("tools/quick_check.py", "tools/targeted_tests.py", ".claude/skills/go-build/progress.py", "tests/quarantine.txt",
            "tools/progress_board.py")
-IGNORED = ("site/", "TO_DO/", "CHANGELOG", "RELEASE_NOTES", "README", "tests/visual_baselines/")
+IGNORED = ("site/", "Backlog/", "CHANGELOG", "RELEASE_NOTES", "README", "tests/visual_baselines/")
 QUARANTINE = TESTS / "quarantine.txt"
 QUARANTINE_DAYS = 7
 

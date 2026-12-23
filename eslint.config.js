@@ -38,7 +38,7 @@ module.exports = [
       'docs/**',
       'tests/data/**',
       'tests/visual_baselines/**',
-      'TO_DO/**',
+      'Backlog/**',
       'statistics/data/**',
       'vendor/**',
       'icons/**',

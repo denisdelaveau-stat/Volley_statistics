@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-COACH-DUEL` |
 | Status | Current |
-| Version | 4.2 (promoted from the draft 2.1 of `TO_DO/`; the part not built stays in `docs/archive/future-specs/UI-COACH-DUEL-NEXT.md`) |
+| Version | 4.2 (promoted from the draft 2.1 of `Backlog/`; the part not built stays in `Backlog/future-specs/UI-COACH-DUEL-NEXT.md`) |
 | Applies to | Volley Horizon v1.28.0 and later (builds 294 to 346) |
 | Last review | 2026-12-19 |
 | Source of truth | `js/coach-duel.js` (page, pair, picker, sections, detail panel), `js/coach-duel-model.js` (difference, moments of the score, setting by role), `css/coach-duel.css`; the launch is `launch()` of `js/coach-roster.js`. The indicator cards are those of `UI-PLAYER-CARD` 4.15 (player model `VolleyPlayer`, components `VolleyPlayerUI`). |
@@ -25,7 +25,7 @@ the same model. This spec holds how the Duel is entered and which pair it shows,
 - In scope: the entry from « Équipe », the launch payload, the pair and the picker of B, the header, the sections and
   their charts, the colours of the players, what the page writes, the detail panel of an indicator.
 - Out of scope: the figures of an indicator card (UI-PLAYER-CARD 4.15); the selection of the players and the launch
-  button (UI-COACH-ROSTER); what is not built yet: `docs/archive/future-specs/UI-COACH-DUEL-NEXT.md`.
+  button (UI-COACH-ROSTER); what is not built yet: `Backlog/future-specs/UI-COACH-DUEL-NEXT.md`.
 
 ## 3. Definitions
 
@@ -179,9 +179,9 @@ region; colour is never the only signal (the letters A and B tell the players ap
 
 | Version | Date | Change |
 |---|---|---|
-| 3.0 | 2026-12-08 | Promoted to `docs/specs/` as built (builds 294 to 313): entry from « Équipe », pair and picker of B, payload, detail panel (a sheet from the bottom). The requirements not built (default pair with a bench player, « Sur le terrain » / « Sur le banc », position fields of the panel, live behaviour, setter distribution, usability trial) are in `docs/archive/future-specs/UI-COACH-DUEL-NEXT.md`. History of the drafts 1.0 to 2.1: `docs/archive/future-specs/UI-COACH-DUEL-NEXT.md`. |
+| 3.0 | 2026-12-08 | Promoted to `docs/specs/` as built (builds 294 to 313): entry from « Équipe », pair and picker of B, payload, detail panel (a sheet from the bottom). The requirements not built (default pair with a bench player, « Sur le terrain » / « Sur le banc », position fields of the panel, live behaviour, setter distribution, usability trial) are in `Backlog/future-specs/UI-COACH-DUEL-NEXT.md`. History of the drafts 1.0 to 2.1: `Backlog/future-specs/UI-COACH-DUEL-NEXT.md`. |
 | 3.1 | 2026-12-08 | `-11` (one selected player launches with a default mate) and `-13` (presence on the identity cards) built and tested. |
-| 3.2 | 2026-12-08 | `-90b`: « Après réception » and « Transition » rows in the attack detail panel; the rest of `-90` stays in `TO_DO`. |
+| 3.2 | 2026-12-08 | `-90b`: « Après réception » and « Transition » rows in the attack detail panel; the rest of `-90` stays in `Backlog`. |
 | 3.3 | 2026-12-08 | `-100` built: « Où ils distribuent » for two setters (model member `VolleyPlayer.distribution`). |
 | 3.4 | 2026-12-08 | Live update (`-93`, `-95`, `-96`): the open page is computed again on a live change; shared with the Analysis (decision D4). |
 | 3.5 | 2026-12-10 | « NA » for a missing value (`-08`); the counts under a value wrap instead of being cut. |

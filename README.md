@@ -20,7 +20,7 @@ python3 serve_local.py
 - `docs/specs/`: the specifications, one per interface, feature or rule set (FIVB rules: DOM-MATCH, DOM-LINEUP, DOM-ROTATION, DOM-LIBERO, DOM-SUBS), on one template, with numbered requirements traced to the tests; `tests/unit/specs.test.js` checks them. Index and conventions: `docs/specs/README.md`.
 - `tests/`: Playwright acceptance suite and approved gate. `tests/unit/` holds the `node:test` unit tests of the pure modules.
 - `tools/`: build stamp and version bump, targeted tests, CSS guard, CI helpers.
-- `docs/archive/`: release history and superseded specifications. `TO_DO/`: requirements not implemented yet.
+- `docs/archive/`: release history and superseded specifications. `Backlog/`: requirements not implemented yet.
 
 ## Develop and validate
 

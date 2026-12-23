@@ -2,7 +2,7 @@
 
 | Champ | Valeur |
 |---|---|
-| Statut | Brouillon à valider par l'éditeur (TO_DO/RELEASE-1.0 §3) |
+| Statut | Brouillon à valider par l'éditeur (Backlog/RELEASE-1.0 §3) |
 | Version | 0.2 |
 | Date | 2026-12-17 |
 | Exigences | SYS-SHARE-26 (relecture avant toute vraie donnée sur un serveur), SYS-SHARE-14 (conservation), SYS-SEC |

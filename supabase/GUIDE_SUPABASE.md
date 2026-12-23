@@ -885,4 +885,4 @@ localStorage.setItem('volleyLive.syncConfig.v1', JSON.stringify({url:'https://<r
 - **Mesures sur iPad en 4G** : à faire.
 
 Spécifications de référence : `docs/specs/SYS-SERVER.md` (serveur construit), `docs/specs/SYS-SHARE.md` (comptes, rôles,
-liens), `docs/BACKLOG.md` (ce qui reste à faire).
+liens), `Backlog/APRES-1.0.md` (ce qui reste à faire).

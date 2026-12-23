@@ -2287,7 +2287,7 @@ html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
   display: none;
 }
 
-/* Entry modes (TO_DO/MATCH-ENTRY-MODES.md). PLAYER: the « T » tile (another player of our team) beside the followed
+/* Entry modes (Backlog/MATCH-ENTRY-MODES.md). PLAYER: the « T » tile (another player of our team) beside the followed
    player. SCORE: two large buttons, one per team, in place of the input. */
 .runtime-team-tile,
 .runtime-flow-team {

@@ -20,7 +20,7 @@ Take the diff you were given (default `git diff origin/main...HEAD` plus the unc
 5. **Secrets** (`SYS-FACTORY-02`): no key or token (`sb_secret_`, `ghp_`, `github_pat_`, `sbp_`, a database URL with a
    password); a public key `sb_publishable_` only where the app already holds one.
 6. **Specs** (`SYS-FACTORY-13`): a change of behaviour has its requirement row, its trace in the acceptance section and
-   a history row; a built item left `TO_DO/`.
+   a history row; a built item left `Backlog/`.
 7. **Correctness**: a plain bug the diff brings (wrong variable, missing `await`, unhandled empty state).
 
 Answer in French: findings ranked most severe first, each with `file:line`, the rule, what goes wrong and the fix in

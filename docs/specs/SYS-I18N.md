@@ -49,7 +49,7 @@ rules every screen follows so that no text is left untranslated.
 | Stored language unknown or unreadable | French (`SYS-I18N-01`). |
 | Key missing | Fallback of `SYS-I18N-05`; the unit test fails before release. |
 | `statistics/adapter.js` in Node (no dictionaries) | Returns the key instead of the text. |
-| Admin console (`admin.html`, UI-ADMIN) | French only: its translation is after release 1.0 (`docs/BACKLOG.md` §4, decision of 2026-12-21). |
+| Admin console (`admin.html`, UI-ADMIN) | French only: its translation is after release 1.0 (`Backlog/APRES-1.0.md` §4, decision of 2026-12-21). |
 
 ## 6. Data
 

@@ -708,7 +708,7 @@ To be written as unit tests on a library of fixture summaries when implemented.
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0.0 | — | Working spec `TO_DO/Consolidated_Report_Spec.md`. |
+| 1.0.0 | — | Working spec `Backlog/Consolidated_Report_Spec.md`. |
 | 1.0.1 | 2026-11-29 | Rewritten on the spec template as `UI-REPORTS-SEASON` (format unchanged, kept in §6 with its numbering §F*n*); principles and acceptance criteria become requirements `-01` to `-16`. |
 
 ### Open points

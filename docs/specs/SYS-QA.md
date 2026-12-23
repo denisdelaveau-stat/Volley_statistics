@@ -27,7 +27,7 @@ continuous integration runs, and what "done" means for a change.
   them on the commits being pushed.
 - Visual baseline: a reference screenshot (`tests/visual_baselines/`) compared with the current rendering.
 - TEST_SYS: the end-to-end suite of `tests/test_sys/`, run against the real Supabase test project with several
-  devices (browser contexts) at once; it replaces the manual test plan `TO_DO/SYS-MANUAL-TESTS`.
+  devices (browser contexts) at once; it replaces the manual test plan `Backlog/SYS-MANUAL-TESTS`.
 
 ## 4. Requirements
 
