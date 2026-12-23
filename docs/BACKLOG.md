@@ -56,6 +56,9 @@ reprise ici repasse dans `TO_DO/`, avec ses maquettes et sa spec, avant d'être 
 
 - Import DataVolley / Hudl : brouillon [SYS-PROVIDER](archive/future-specs/SYS-PROVIDER.md) ; il apporterait les
   actions de l'adversaire (comment il marque, ses attaquants et zones, qui il vise au service).
+- Calendrier et classement officiels FFVolley (prochain match importé, tableau de classement sur le mur) : préparé, phase
+  0 faite et décisions D1–D8 prises le 2026-12-23, dans [OFFICIAL-CALENDAR](archive/future-specs/OFFICIAL-CALENDAR.md).
+  Bloqué par l'accord écrit de la FFVB : la demande (brouillon §6) peut partir dès maintenant.
 
 ## 6. Technique
 

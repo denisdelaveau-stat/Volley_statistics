@@ -108,12 +108,12 @@
   "en": "Link in 2 taps"
  },
  "top.18": {
-  "fr": "Manette et voix",
-  "en": "Gamepad and voice"
+  "fr": "MVP du match",
+  "en": "Match MVP"
  },
  "top.19": {
-  "fr": "Administration web",
-  "en": "Web administration"
+  "fr": "Mur du club",
+  "en": "Club wall"
  },
  "top.20": {
   "fr": "Classement des joueurs",
@@ -144,12 +144,12 @@
   "en": "Link in 2 taps"
  },
  "top.27": {
-  "fr": "Manette et voix",
-  "en": "Gamepad and voice"
+  "fr": "MVP du match",
+  "en": "Match MVP"
  },
  "top.28": {
-  "fr": "Administration web",
-  "en": "Web administration"
+  "fr": "Mur du club",
+  "en": "Club wall"
  },
  "top.29": {
   "fr": "Classement des joueurs",
@@ -680,8 +680,8 @@
   "en": "Prepare the teams and choose where to save"
  },
  "week.06": {
-  "fr": "Composez l’équipe, la rotation de départ et le premier service. Choisissez si le match reste sur l’appareil ou s’il est synchronisé sur le serveur, visible sur vos autres appareils.",
-  "en": "Set up the team, the starting rotation and the first serve. Choose whether the match stays on the device or is synchronized to the server, visible on your other devices."
+  "fr": "Composez l’équipe, la rotation de départ et le premier service. Rien à configurer : le serveur est déjà intégré. Choisissez si le match reste sur l’appareil ou s’il est synchronisé, visible sur vos autres appareils.",
+  "en": "Set up the team, the starting rotation and the first serve. Nothing to configure: the server is built in. Choose whether the match stays on the device or is synchronized, visible on your other devices."
  },
  "week.07": {
   "fr": "Équipes, joueurs, rotations",
@@ -712,8 +712,8 @@
   "en": "A green dot shows everything is sent. If the network drops, a banner counts the points waiting: they leave by themselves when the network returns, even after the app was closed."
  },
  "week.14": {
-  "fr": "Plusieurs modes de saisie : Focus, Poker, Voix, et une manette en option",
-  "en": "Several input modes: Focus, Poker, Speech, and an optional gamepad"
+  "fr": "Trois modes de saisie : Focus, Poker et Voix, et une manette physique en option",
+  "en": "Three input modes: Focus, Poker and Voice, and an optional physical gamepad"
  },
  "week.15": {
   "fr": "Annulation du dernier point",
@@ -820,8 +820,8 @@
   "en": "Club subscription, followed teams, notification"
  },
  "week.41": {
-  "fr": "Un supporter s’abonne par le lien, le QR code ou l’affiche du club, ou le trouve dans l’annuaire « CLUBS », coche les équipes qu’il suit et reçoit une notification quand un match commence, puis son résultat final. Le club ne voit qu’un nombre de suiveurs par canal, jamais leurs noms.",
-  "en": "A supporter subscribes through the club link, QR code or poster, or finds the club in the « CLUBS » directory, ticks the teams they follow and gets a notification when a match starts, then its final result. The club only sees a number of followers per channel, never their names."
+  "fr": "Un supporter s’abonne par le lien, le QR code ou la page publique du club, ou le trouve dans l’annuaire « CLUBS », coche les équipes qu’il suit (ou suit tout le club d’un geste) et reçoit une notification quand un match commence, puis son résultat final. Le club ne voit qu’un nombre de suiveurs par canal, jamais leurs noms.",
+  "en": "A supporter subscribes through the club link, QR code or public club page, or finds the club in the « CLUBS » directory, ticks the teams they follow (or follows the whole club in one tap) and gets a notification when a match starts, then its final result. The club only sees a number of followers per channel, never their names."
  },
  "week.42": {
   "fr": "Équipe non suivable, par lien ou publique : le club choisit",
@@ -832,8 +832,8 @@
   "en": "« Match started » and final result notifications"
  },
  "week.44": {
-  "fr": "Kit d’invitation : QR code, affiche A4 / A3, visuel Instagram",
-  "en": "Invitation kit: QR code, A4 / A3 poster, Instagram picture"
+  "fr": "Page publique du club : le mur des équipes, les affiches des matchs, le QR code",
+  "en": "Public club page: the wall of teams, the match posters, the QR code"
  },
  "week.45": {
   "fr": "Quitter le club en un geste",
@@ -844,24 +844,24 @@
   "en": "Club subscription, followed teams, notification"
  },
  "week.47": {
-  "fr": "7 · APRÈS LE MATCH",
-  "en": "7 · AFTER THE MATCH"
+  "fr": "8 · APRÈS LE MATCH",
+  "en": "8 · AFTER THE MATCH"
  },
  "week.48": {
   "fr": "Analysez avec la Vue coach",
   "en": "Analyse with the Coach View"
  },
  "week.49": {
-  "fr": "Retrouvez le match sur l’iPad : tous les points, mis à jour pendant la rencontre, avec la chronologie, les rotations, le classement des joueurs et le bilan de chaque set.",
-  "en": "Find the match on the iPad: every point, updated during the game, with the timeline, rotations, player ranking and the summary of each set."
+  "fr": "Retrouvez le match sur l’iPad : tous les points, mis à jour pendant la rencontre, avec la chronologie, les rotations, le classement des joueurs et le bilan de chaque set. En fin de match, l’appli propose le MVP, et sa carte se partage en un geste.",
+  "en": "Find the match on the iPad: every point, updated during the game, with the timeline, rotations, player ranking and the summary of each set. At the end, the app suggests the MVP, and the MVP card is shared in one tap."
  },
  "week.50": {
   "fr": "Synchronisé sur tous vos appareils",
   "en": "Synchronized on all your devices"
  },
  "week.51": {
-  "fr": "Chronologie, rotations, matrice, classement",
-  "en": "Timeline, rotations, matrix, ranking"
+  "fr": "Chronologie, rotations, matrice, classement, MVP",
+  "en": "Timeline, rotations, matrix, ranking, MVP"
  },
  "week.52": {
   "fr": "Analysez avec la Vue coach",
@@ -884,8 +884,8 @@
   "en": "Fast recording"
  },
  "features.05": {
-  "fr": "Vous choisissez quoi saisir : le score seul, un joueur suivi ou le match complet. Trois modes de saisie, dont la voix, et une manette en option, pour suivre le rythme du jeu.",
-  "en": "You choose what to record: the score only, one followed player or the full match. Three input modes, including speech, and an optional gamepad, to keep up with the game."
+  "fr": "Vous choisissez quoi saisir : le score seul, un joueur suivi ou le match complet. Trois modes de saisie, Focus, Poker et Voix, et une manette physique en option, pour suivre le rythme du jeu.",
+  "en": "You choose what to record: the score only, one followed player or the full match. Three input modes, Focus, Poker and Voice, and an optional physical gamepad, to keep up with the game."
  },
  "features.06": {
   "fr": "Synchronisation",
@@ -936,8 +936,8 @@
   "en": "Web administration"
  },
  "features.18": {
-  "fr": "Une console sur PC pour le responsable du club : vue d’ensemble, clubs, équipes et joueurs en listes avec recherche, tri et export Excel, visibilité de chaque équipe, composition par glisser-déposer. Les règles (numéro déjà pris, doublon) sont appliquées par le serveur.",
-  "en": "A console on PC for the club manager: overview, clubs, teams and players in lists with search, sort and Excel export, the visibility of each team, line-up by drag and drop. The rules (number already taken, duplicate) are enforced by the server."
+  "fr": "Une console sur PC pour le responsable du club : vue d’ensemble, clubs, équipes et joueurs en listes avec recherche, tri et export Excel, visibilité de chaque équipe, composition par glisser-déposer, logo et photos pour les affiches, et un écran « Santé ». Les règles (numéro déjà pris, doublon) sont appliquées par le serveur.",
+  "en": "A console on PC for the club manager: overview, clubs, teams and players in lists with search, sort and Excel export, the visibility of each team, line-up by drag and drop, logo and photos for the posters, and a « Health » screen. The rules (number already taken, duplicate) are enforced by the server."
  },
  "features.19": {
   "fr": "Un lancement soigné",
@@ -968,8 +968,8 @@
   "en": "Protected data"
  },
  "features.26": {
-  "fr": "Rôles par club, club actif au choix, notes privées jamais publiées, aucune écriture directe dans la base.",
-  "en": "Roles per club, active club of your choice, private notes never published, no direct write to the database."
+  "fr": "Rôles par club, club actif au choix, notes privées jamais publiées, seulement le prénom et le numéro dans les vues publiques, aucune écriture directe dans la base.",
+  "en": "Roles per club, active club of your choice, private notes never published, only first name and number in public views, no direct write to the database."
  },
  "who.01": {
   "fr": "UN BANC, TROIS RÔLES",
@@ -1012,8 +1012,8 @@
   "en": "Analyses every match in the Coach View"
  },
  "who.11": {
-  "fr": "Crée le lien du club et gère les supporters",
-  "en": "Creates the club link and manages supporters"
+  "fr": "Crée le lien et la page publique du club, gère les supporters",
+  "en": "Creates the club link and public page, manages supporters"
  },
  "who.12": {
   "fr": "Choisit les équipes suivables",
@@ -1222,5 +1222,101 @@
  "faq.20": {
   "fr": "Confidentialité",
   "en": "Privacy"
+ },
+ "week.53": {
+  "fr": "Animations en direct : KILL!, ACE!, SET GAGNÉ !, avec ou sans son",
+  "en": "Live animations: KILL!, ACE!, SET WON!, with or without sound"
+ },
+ "week.54": {
+  "fr": "MVP choisi en fin de match, carte prête pour Instagram",
+  "en": "MVP chosen after the match, card ready for Instagram"
+ },
+ "features.27": {
+  "fr": "La page du club",
+  "en": "The club page"
+ },
+ "features.28": {
+  "fr": "Une page publique par club : le mur des équipes, une page par équipe avec son tableau de score, les affiches des prochains matchs. Un bouton pour suivre tout le club, un autre pour partager.",
+  "en": "One public page per club: the wall of teams, a page per team with its scoreboard, posters of the next matches. One button to follow the whole club, another to share."
+ },
+ "features.29": {
+  "fr": "MVP du match",
+  "en": "Match MVP"
+ },
+ "features.30": {
+  "fr": "À la fin du match, l’appli classe les joueurs et propose le MVP. Le coach valide, les spectateurs le voient annoncé, et une carte MVP (avec photo si le joueur l’accepte) se partage sur Instagram.",
+  "en": "At the end of the match, the app ranks the players and suggests the MVP. The coach confirms, spectators see it announced, and an MVP card (with a photo if the player agrees) is shared on Instagram."
+ },
+ "features.31": {
+  "fr": "Les temps forts, animés",
+  "en": "Highlights, animated"
+ },
+ "features.32": {
+  "fr": "Chez les spectateurs, chaque KILL!, BLOCK!, ACE!, balle de set ou set gagné s’affiche en grand, façon case de BD, avec ou sans son. Deux cases à cocher pour les couper.",
+  "en": "On spectator screens, each KILL!, BLOCK!, ACE!, set point or set won shows big, comic-panel style, with or without sound. Two check boxes turn them off."
+ },
+ "features.33": {
+  "fr": "Prêt à l’emploi",
+  "en": "Ready to use"
+ },
+ "features.34": {
+  "fr": "Le serveur est intégré : on ouvre l’appli, on se connecte, on saisit. Jusqu’à 200 matchs synchronisés par club, avec un avertissement avant la limite ; le mode local reste toujours possible.",
+  "en": "The server is built in: open the app, sign in, record. Up to 200 synchronized matches per club, with a warning before the limit; local mode always stays possible."
+ },
+ "week.55": {
+  "fr": "7 · LA PAGE DU CLUB",
+  "en": "7 · THE CLUB PAGE"
+ },
+ "week.56": {
+  "fr": "Une page web pour le club et chaque équipe",
+  "en": "A web page for the club and for each team"
+ },
+ "week.57": {
+  "fr": "Chaque club a sa page publique, et chaque équipe la sienne : un mur de gymnase avec le tableau de score, l’affiche du prochain match et les cartes MVP des derniers matchs. Le calendrier liste les matchs à venir et les résultats. Rien à installer : un lien, un QR code ou l’annuaire « CLUBS » suffit.",
+  "en": "Each club has its public page, and each team its own: a gym wall with the scoreboard, the poster of the next match and the MVP cards of the last matches. The calendar lists the matches to come and the results. Nothing to install: a link, a QR code or the « CLUBS » directory is enough."
+ },
+ "week.58": {
+  "fr": "Page du club : équipes, matchs à venir, résultats",
+  "en": "Club page: teams, matches to come, results"
+ },
+ "week.59": {
+  "fr": "Page d’équipe : mur, affiche du prochain match, MVP",
+  "en": "Team page: wall, next match poster, MVP"
+ },
+ "week.60": {
+  "fr": "« Suivre le club » et « Partager » en un geste",
+  "en": "« Follow the club » and « Share » in one tap"
+ },
+ "week.61": {
+  "fr": "Une page web pour le club et chaque équipe",
+  "en": "A web page for the club and for each team"
+ },
+ "week.62": {
+  "fr": "9 · ADMINISTRER",
+  "en": "9 · MANAGE"
+ },
+ "week.63": {
+  "fr": "Le club se gère depuis un ordinateur",
+  "en": "The club is managed from a computer"
+ },
+ "week.64": {
+  "fr": "Le responsable du club ouvre la console d’administration : vue d’ensemble, d’où viennent les abonnés, équipes les plus suivies, points d’attention. Il gère les équipes, les joueurs, la composition, le calendrier des matchs, la publication des pages et les médias (logo, photos).",
+  "en": "The club manager opens the administration console: overview, where the subscribers come from, most followed teams, points to check. They manage teams, players, line-ups, the match calendar, what the public pages show and the media (logo, photos)."
+ },
+ "week.65": {
+  "fr": "Équipes, joueurs, composition, calendrier",
+  "en": "Teams, players, line-ups, calendar"
+ },
+ "week.66": {
+  "fr": "Visibilité de chaque équipe : privée, par lien ou publique",
+  "en": "Visibility of each team: private, by link or public"
+ },
+ "week.67": {
+  "fr": "Écran « Santé » et quota de 200 matchs par club",
+  "en": "« Health » screen and a quota of 200 matches per club"
+ },
+ "week.68": {
+  "fr": "Le club se gère depuis un ordinateur",
+  "en": "The club is managed from a computer"
  }
 }
