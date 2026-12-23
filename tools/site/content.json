@@ -962,5 +962,9 @@
  "top.91": {
   "fr": "Trouver mon club",
   "en": "Find my club"
+ },
+ "head.92": {
+  "fr": "Créer mon club",
+  "en": "Request my club"
  }
 }

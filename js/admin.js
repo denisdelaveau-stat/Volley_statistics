@@ -472,6 +472,15 @@
             'health',
             'Santé' + (pd.health && pd.health.alerts.length ? ' <b class="ad-hdot" title="À regarder"></b>' : '')
           ) +
+          navLink(
+            'requests',
+            'Demandes',
+            pd.requests
+              ? pd.requests.filter(function (q) {
+                  return q.state === 'PENDING';
+                }).length || null
+              : null
+          ) +
           navLink('accounts', 'Comptes', pd.accounts ? pd.accounts.length : null) +
           navLink('subscriptions', 'Abonnés', pd.subscriptions ? pd.subscriptions.length : null) +
           navLink('matches', 'Matchs', pd.matches ? pd.matches.length : null) +
@@ -2455,6 +2464,7 @@
 
   // ------------------------------------------------------------------------------------------ platform (014)
   var PLATFORM = {
+    requests: { rpc: 'admin_club_requests', title: 'Demandes', unit: ['demande', 'demandes'], file: 'demandes.csv' },
     accounts: { rpc: 'admin_accounts', title: 'Comptes', unit: ['compte', 'comptes'], file: 'comptes.csv' },
     subscriptions: {
       rpc: 'admin_subscriptions',
@@ -2497,7 +2507,35 @@
     if (m.score && m.score.a != null) return 'Set ' + m.score.set + ' · ' + m.score.a + '–' + m.score.b;
     return '';
   }
+  var REQUEST_STATE = { PENDING: 'En attente', APPROVED: 'Validée', REFUSED: 'Refusée' };
   function platformColumns(page) {
+    if (page === 'requests')
+      return [
+        col('name', 'Club', function (r) {
+          return r.name;
+        }),
+        col('city', 'Ville', function (r) {
+          return r.city;
+        }),
+        col('email', 'E-mail de l’administrateur', function (r) {
+          return r.email;
+        }),
+        col('state', 'État', function (r) {
+          return REQUEST_STATE[r.state] || r.state;
+        }),
+        col(
+          'createdAt',
+          'Reçue le',
+          function (r) {
+            return r.createdAt;
+          },
+          {
+            text: function (r) {
+              return day(r.createdAt);
+            },
+          }
+        ),
+      ];
     if (page === 'accounts')
       return [
         col('email', 'E-mail', function (r) {
@@ -2682,7 +2720,7 @@
     var def = PLATFORM[page];
     return soft(call(def.rpc, {})).then(function (rows) {
       state.platformData[page] = rows || [];
-      if (state.page === page) render();
+      render();
     });
   }
   function platformDetail(page, r) {
@@ -2705,11 +2743,39 @@
           );
         })
         .join('') +
+      (page === 'requests' ? requestActions(r) : '') +
       (page === 'accounts'
         ? '<div style="margin-top:14px"><button class="ad-btn sm" id="adGrant">' +
           (r.canCreateClub ? 'Retirer le droit de créer un club' : 'Autoriser à créer un club') +
           '</button></div>'
         : '')
+    );
+  }
+  function requestActions(r) {
+    if (r.state === 'PENDING')
+      return '<div style="margin-top:14px"><button class="ad-btn sm" id="adApprove">Valider</button> <button class="ad-btn sm ghost" id="adRefuse">Refuser…</button></div>';
+    if (r.state === 'REFUSED' && r.reason) return '<p class="ad-note">Motif : ' + esc(r.reason) + '</p>';
+    if (r.state === 'APPROVED')
+      return (
+        '<p class="ad-note">' +
+        (r.attached
+          ? 'Club créé : le compte de cette adresse l’administre.'
+          : 'Club créé. Dès que cette adresse aura un compte confirmé, il en sera l’administrateur.') +
+        '</p>'
+      );
+    return '';
+  }
+  function decideRequest(r, approve, reason) {
+    return call('admin_decide_club_request', { p_id: r.id, p_approve: approve, p_reason: reason || null }).then(
+      function () {
+        toast(approve ? 'Demande validée : club créé' : 'Demande refusée');
+        state.platformData.requests = null;
+        return call('admin_clubs', {}).then(function (list) {
+          state.clubs = list || state.clubs;
+          render();
+        });
+      },
+      fail
     );
   }
   function grantClubCreation(r) {
@@ -2739,7 +2805,7 @@
       rows: rows,
       columns: platformColumns(page),
       sort:
-        page === 'accounts' || page === 'subscriptions' || page === 'matches' || page === 'links'
+        page === 'accounts' || page === 'subscriptions' || page === 'matches' || page === 'links' || page === 'requests'
           ? { key: 'createdAt', dir: 'desc' }
           : null,
       empty: 'Aucune ligne.',
@@ -2750,7 +2816,7 @@
     var list =
       headHtml(
         def.title,
-        'Toute la plateforme · lecture seule',
+        page === 'requests' ? 'Demandes de création de club reçues du site' : 'Toute la plateforme · lecture seule',
         CSV_BTN + '<button class="ad-btn ghost sm" id="adReload">↻ Actualiser</button>'
       ) +
       '<div class="ad-bar">' +
@@ -2766,6 +2832,24 @@
       state.platformData[page] = null;
       render();
     };
+    var approve = doc.getElementById('adApprove');
+    if (approve && selRow)
+      approve.onclick = function () {
+        decideRequest(selRow, true);
+      };
+    var refuse = doc.getElementById('adRefuse');
+    if (refuse && selRow)
+      refuse.onclick = function () {
+        formDialog({
+          title: 'Refuser la demande',
+          submit: 'Refuser',
+          fields: [{ id: 'reason', label: 'Motif', optional: true, placeholder: 'Club déjà présent, doublon…' }],
+          note: 'Le motif reste visible dans la console, pas pour le demandeur.',
+          onSubmit: function (v) {
+            return decideRequest(selRow, false, v.reason);
+          },
+        });
+      };
     var grant = doc.getElementById('adGrant');
     if (grant && selRow)
       grant.onclick = function () {
@@ -3022,7 +3106,10 @@
           state.clubId = state.clubs.length ? state.clubs[0].id : null;
           if (!state.clubId) state.page = 'accounts';
           load();
-          if (state.platform) loadHealth(); // the dot of « Santé » in the menu
+          if (state.platform) {
+            loadHealth(); // the dot of « Santé » in the menu
+            loadPlatform('requests'); // the count of the requests waiting
+          }
         },
         function (e) {
           renderLogin(errorText(e));
