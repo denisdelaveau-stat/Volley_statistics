@@ -44,9 +44,25 @@ for (const [name, probe] of PROBES) {
   const ok = (await client.query(`select (${probe}) as ok`)).rows[0].ok;
   if (!ok) missing.push(name);
 }
+// The project reference only (never the password): it tells which Supabase project the address points to.
+function projectRef(address) {
+  try {
+    const u = new URL(address);
+    const user = decodeURIComponent(u.username || '');
+    return (
+      (user.match(/^postgres\.([a-z0-9]+)$/) || u.hostname.match(/^db\.([a-z0-9]+)\.supabase\.co$/) || [])[1] || '?'
+    );
+  } catch {
+    return '?';
+  }
+}
 if (missing.length) {
   console.error(
-    '\nMigration(s) not applied on this project: ' + missing.join(', ') + '. Apply them (SQL editor), then run again.'
+    '\nMigration(s) not applied on project ' +
+      projectRef(url) +
+      ': ' +
+      missing.join(', ') +
+      '. Apply them (SQL editor of that project), then run again.'
   );
   await client.end();
   process.exit(1);

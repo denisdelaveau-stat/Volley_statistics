@@ -4,7 +4,8 @@ order; « Classement indisponible » when they cannot be read; nothing for a tea
 confirmer » and « Source officielle FFVolley » on an official match. Against the stand-in of test_clubs.py."""
 import json
 
-from test_clubs import CONFIG, IPHONE_13, SERVER, SPECTATOR_URI, screen, team_results, v2_page
+from clubs_support import CONFIG, IPHONE_13, SERVER, screen, team_results, v2_page
+from spectator_support import SPECTATOR_URI
 
 UI_LANGUAGE = None
 TEST_ROLE = None
