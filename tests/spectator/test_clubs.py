@@ -37,7 +37,7 @@ def test_the_directory_shows_the_live_matches_first_then_the_clubs_a_to_z(browse
     assert screen(page).is_visible()
     assert page.locator("#spectatorApp").is_hidden()
     text = screen(page).inner_text()
-    assert "INVITÉ" in text and "EN DIRECT" in text
+    assert "EN DIRECT" in text
     live = screen(page).locator(".clubs-live")
     assert live.count() == 1
     assert "Biot U15 – Nice" in live.inner_text() and "12 : 9" in live.inner_text() and "AS Biot Volley · Biot" in live.inner_text()

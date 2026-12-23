@@ -27,6 +27,13 @@ def ask(dev, answer):
     dev.answer = answer
 
 
+def create(p, dev, selector):
+    """The creation windows of the console (name field): open, fill with the last ask(), confirm."""
+    p.locator(selector).first.click()
+    p.fill("#adF_name", dev.answer)
+    p.click("#adFormOk")
+
+
 def rows_count(p, n, timeout=30000):
     # The list is drawn again after each answer of the remote server: wait for the expected number of rows, never a pause.
     p.wait_for_function("n => document.querySelectorAll('tr.row').length === n", arg=n, timeout=timeout)
@@ -85,7 +92,7 @@ def test_16_players_teams_memberships(club, device, run_id):
         ".textContent)).observe(document.getElementById('adminToast'), { childList: true, characterData: true, subtree: true }); }"
     )
     ask(dev, team)
-    p.locator("#adNewTeam").click()  # 16.5
+    create(p, dev, "#adNewTeam")  # 16.5
     drop = team_column(p, team).locator(".ad-drop")
     try:
         drop.wait_for(timeout=30000)
@@ -95,12 +102,13 @@ def test_16_players_teams_memberships(club, device, run_id):
             f"the team was not drawn; server: {seen}; messages: {toasts}; club: {p.input_value('#adClub')!r} (expected {club['club']!r})"
         )
     ask(dev, team)
-    p.locator("#adAddTeam, #adNewTeam").first.click()  # 16.6
-    p.wait_for_selector("text=Une équipe du club porte déjà ce nom.", timeout=10000)
+    create(p, dev, "#adAddTeam, #adNewTeam")  # 16.6
+    p.wait_for_selector("#adFormErr:text('Une équipe du club porte déjà ce nom.')", timeout=10000)  # the window keeps the message
+    p.click("#adFormNo")
     p.locator("nav a[data-page=players]").click()
     player = f"Joueur E2E {run_id}"
     ask(dev, player)
-    p.locator("#adAdd, #adNew").first.click()  # 16.7
+    create(p, dev, "#adAdd, #adNew")  # 16.7
     p.wait_for_selector("#adDrawer.on", timeout=10000)
     p.locator("#adClose").click()
     p.locator("nav a[data-page=teams]").click()
@@ -123,7 +131,7 @@ def test_16_players_teams_memberships(club, device, run_id):
     other = f"E2E autre {run_id}"  # 16.11 and 16.12: a second team with another player numbered 12
     p.locator("nav a[data-page=teams]").click()
     ask(dev, other)
-    p.locator("#adAddTeam, #adNewTeam").first.click()
+    create(p, dev, "#adAddTeam, #adNewTeam")
     second = team_column(p, other).locator(".ad-drop")
     second.wait_for(timeout=10000)
     p.locator(".ad-pool .ad-chip", has_text=player).drag_to(second)  # 16.12: keeps its position, a free number
@@ -131,7 +139,7 @@ def test_16_players_teams_memberships(club, device, run_id):
     mate = f"Coéquipier E2E {run_id}"
     p.locator("nav a[data-page=players]").click()
     ask(dev, mate)
-    p.locator("#adAdd, #adNew").first.click()
+    create(p, dev, "#adAdd, #adNew")
     p.wait_for_selector("#adDrawer.on", timeout=10000)
     p.locator("#adClose").click()
     p.locator("nav a[data-page=teams]").click()
@@ -178,9 +186,11 @@ def test_16_19_narrow_window_keeps_the_list_usable(club, device):
     dev.page.wait_for_selector("#adClub", timeout=15000)
     dev.page.set_viewport_size({"width": 760, "height": 900})
     dev.page.wait_for_timeout(400)
-    # The menu becomes a bar above the page: every screen stays reachable, the list keeps its search.
+    # The menu is folded behind the ☰ button above the page: every screen stays reachable, the list keeps its search.
+    dev.page.locator("#adMenu").click()
     dev.page.locator("nav a[data-page=players]").click()
     assert dev.page.locator("#adQ").is_visible()
+    dev.page.locator("#adMenu").click()
     box = dev.page.locator("nav").bounding_box()
     assert box["width"] <= 760 and box["y"] < dev.page.locator("#adQ").bounding_box()["y"]
     assert dev.page.evaluate("document.documentElement.scrollWidth") <= 760

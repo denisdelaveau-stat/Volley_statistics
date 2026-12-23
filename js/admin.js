@@ -25,6 +25,8 @@
     UNAUTHENTICATED: 'Connectez-vous.',
     CITY_NEEDED: 'Indiquez la ville du club pour apparaître dans l’annuaire.',
     PERSONAL: 'Un club personnel n’apparaît jamais dans l’annuaire.',
+    FORBIDDEN:
+      'Ton compte n’est pas autorisé à créer un club. Demande l’autorisation à l’administrateur de la plateforme.',
     TOO_SOON: 'Une lecture vient d’être faite ou demandée : réessaie dans 10 minutes.',
   };
 
@@ -299,7 +301,7 @@
     });
   }
   function photoMark(path) {
-    return path ? '<span class="ad-ok" title="Photo enregistrée">✓</span>' : '<span class="ad-mut">—</span>';
+    return path ? '<span class="ad-ok" title="Photo enregistrée">✓</span>' : '<span class="ad-mut">À renseigner</span>';
   }
   function call(name, args) {
     return Promise.resolve().then(function () {
@@ -363,10 +365,20 @@
       soft(call('club_planned_matches', { p_club: id })),
       soft(call('admin_publication', { p_club: id })),
       soft(call('club_official_sources', { p_club: id })),
+      soft(call('club_identity', { p_club: id })),
     ]).then(function (r) {
       if (mine !== loadSeq) return; // an older answer must never replace a newer one (a slow server answers out of order)
       state.data = r[0];
-      state.extra = { follow: r[1], sources: r[2], dir: r[3], matches: r[4], planned: r[5], pub: r[6], official: r[7] };
+      state.extra = {
+        follow: r[1],
+        sources: r[2],
+        dir: r[3],
+        matches: r[4],
+        planned: r[5],
+        pub: r[6],
+        official: r[7],
+        identity: r[8],
+      };
       if (r[3]) state.dirs[id] = r[3];
       render();
     });
@@ -438,10 +450,10 @@
       .join('');
     var pd = state.platformData;
     $app.innerHTML =
-      '<aside class="ad-side"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div><small class="ad-mut">Administration' +
+      '<aside class="ad-side"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div><button type="button" class="ad-burger" id="adMenu" aria-expanded="false" aria-controls="adNav" aria-label="Menu">☰</button><small class="ad-mut">Administration' +
       (state.platform ? ' · plateforme' : '') +
       '</small>' +
-      '<nav>' +
+      '<nav id="adNav">' +
       navLink('overview', 'Vue d’ensemble') +
       navLink('clubs', 'Clubs', state.clubs.length) +
       (d
@@ -453,18 +465,27 @@
           navLink('teams', 'Composition') +
           navLink('players', 'Joueurs', d.players.length)
         : '') +
-      '<a class="ad-soon">Coachs &amp; marqueurs</a><a class="ad-soon">Membres &amp; invitations</a>' +
+      '<a class="ad-soon" data-soon="1" title="Bientôt : ajout et retrait des coachs et marqueurs">Coachs &amp; marqueurs</a><a class="ad-soon" data-soon="1" title="Bientôt : membres et invitations du club">Membres &amp; invitations</a>' +
       (state.platform
         ? '<small class="ad-mut" style="margin:12px 12px 2px">PLATEFORME</small>' +
           navLink(
             'health',
             'Santé' + (pd.health && pd.health.alerts.length ? ' <b class="ad-hdot" title="À regarder"></b>' : '')
           ) +
+          navLink(
+            'requests',
+            'Demandes',
+            pd.requests
+              ? pd.requests.filter(function (q) {
+                  return q.state === 'PENDING';
+                }).length || null
+              : null
+          ) +
           navLink('accounts', 'Comptes', pd.accounts ? pd.accounts.length : null) +
           navLink('subscriptions', 'Abonnés', pd.subscriptions ? pd.subscriptions.length : null) +
           navLink('matches', 'Matchs', pd.matches ? pd.matches.length : null) +
           navLink('links', 'Liens partagés', pd.links ? pd.links.length : null)
-        : '<a class="ad-soon">Matchs</a>') +
+        : '<a class="ad-soon" data-soon="1" title="Réservé aux administrateurs de la plateforme">Matchs</a>') +
       '</nav>' +
       '<div class="ad-me">' +
       (clubs ? '<select id="adClub" class="ad-in" aria-label="Club">' + clubs + '</select>' : '') +
@@ -480,6 +501,17 @@
     doc.getElementById('adOut').onclick = function () {
       root.VolleyAccount.signOut().then(start);
     };
+    var burger = doc.getElementById('adMenu');
+    burger.onclick = function () {
+      var open = !$app.querySelector('.ad-side').classList.contains('open');
+      $app.querySelector('.ad-side').classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    all('nav a[data-soon]').forEach(function (a) {
+      a.onclick = function () {
+        toast(a.getAttribute('title'));
+      };
+    });
     all('nav a[data-page]').forEach(function (a) {
       a.onclick = function () {
         go(a.getAttribute('data-page'));
@@ -819,7 +851,7 @@
       ],
     };
     var list =
-      headHtml('Clubs', '', CSV_BTN) +
+      headHtml('Clubs', '', CSV_BTN + '<button class="ad-btn sm" id="adNewClub">+ Nouveau club</button>') +
       '<div class="ad-bar">' +
       searchHtml('clubs', 'Rechercher un club ou une ville…') +
       '</div>' +
@@ -827,6 +859,7 @@
     renderShell(split(list, clubDetail()));
     wireList(o, selectClub);
     wireClubDetail();
+    doc.getElementById('adNewClub').onclick = createClub;
   }
   function clubDetail() {
     var d = state.data,
@@ -873,14 +906,39 @@
       plural(d.players.length, 'joueur', 'joueurs') +
       (x.sources ? ' · ' + plural(x.sources.total, 'abonné', 'abonnés') : '') +
       '</div>' +
+      identityHtml(x.identity) +
       '<div class="ad-lbl">Logo du club · carte MVP</div>' +
       mediaBlock('CLUB', d.club.id, d.club.logo_path) +
       '<div class="ad-lbl">Annuaire « Clubs »</div>' +
       dirHtml +
       '<div class="ad-lbl">Équipes</div>' +
       (teams || '<p class="ad-note">Aucune équipe.</p>') +
-      '<div style="margin-top:14px"><button class="ad-btn sm" id="adNewTeam">+ Nouvelle équipe</button></div>'
+      '<div style="margin-top:14px"><button class="ad-btn sm" id="adNewTeam">+ Nouvelle équipe</button> <button class="ad-btn sm ghost" id="adNewPlayer">+ Nouveau joueur</button></div>'
     );
+  }
+  function identityHtml(id) {
+    if (!id) return '';
+    return (
+      '<div class="ad-lbl">Identité du club</div>' +
+      '<div class="ad-kv"><label for="adFull">Nom complet</label></div><input class="ad-in" id="adFull" value="' +
+      esc(id.fullName || '') +
+      '">' +
+      '<div class="ad-kv"><label for="adSite">Lien du site web</label></div><input class="ad-in" id="adSite" placeholder="https://…" value="' +
+      esc(id.website || '') +
+      '"><div style="margin-top:8px"><button class="ad-btn sm" id="adIdSave">Enregistrer</button></div>'
+    );
+  }
+  function saveIdentity() {
+    var site = doc.getElementById('adSite').value.trim();
+    if (site && !SITE.test(site)) return toast('Le lien doit commencer par http:// ou https://.', true);
+    call('admin_set_club_identity', {
+      p_club: state.clubId,
+      p_full_name: doc.getElementById('adFull').value.trim(),
+      p_website: site,
+    }).then(function () {
+      toast('Enregistré');
+      return load();
+    }, fail);
   }
   function saveDirectory(listed) {
     var city = (doc.getElementById('adCity') || {}).value || '';
@@ -908,10 +966,151 @@
       };
     var nt = doc.getElementById('adNewTeam');
     if (nt) nt.onclick = newTeam;
+    var np = doc.getElementById('adNewPlayer');
+    if (np) np.onclick = newPlayer;
+    var ids = doc.getElementById('adIdSave');
+    if (ids) ids.onclick = saveIdentity;
   }
+  // A small form in a window (name, optional fields); onSubmit returns a promise, an error stays in the window.
+  function formDialog(o) {
+    var old = doc.getElementById('adModal');
+    if (old) old.remove();
+    var box = doc.createElement('div');
+    box.id = 'adModal';
+    box.className = 'ad-modal';
+    box.innerHTML =
+      '<form class="ad-card ad-modal-card" role="dialog" aria-modal="true" aria-labelledby="adFormT" novalidate><h2 id="adFormT">' +
+      esc(o.title) +
+      '</h2>' +
+      o.fields
+        .map(function (f) {
+          return (
+            '<label class="ad-lbl" for="adF_' +
+            f.id +
+            '">' +
+            esc(f.label) +
+            (f.optional ? ' <span class="ad-mut">(facultatif)</span>' : '') +
+            '</label>' +
+            (f.options
+              ? '<select class="ad-in" id="adF_' +
+                f.id +
+                '" name="' +
+                f.id +
+                '">' +
+                f.options
+                  .map(function (op) {
+                    return '<option value="' + esc(op.value) + '">' + esc(op.label) + '</option>';
+                  })
+                  .join('') +
+                '</select>'
+              : '<input class="ad-in" id="adF_' +
+                f.id +
+                '" name="' +
+                f.id +
+                '" autocomplete="off"' +
+                (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') +
+                '>') +
+            (f.hint ? '<div class="ad-note">' + esc(f.hint) + '</div>' : '')
+          );
+        })
+        .join('') +
+      (o.note ? '<div class="ad-note">' + esc(o.note) + '</div>' : '') +
+      (o.privacy
+        ? '<label class="ad-chk"><input type="checkbox" id="adF_privacy" name="privacy"> J’ai lu la <a href="privacy.html" target="_blank" rel="noopener">politique de confidentialité</a> et je l’accepte.</label>'
+        : '') +
+      '<p class="ad-err" id="adFormErr" role="alert"></p><div class="ad-bar"><button type="button" class="ad-btn ghost" id="adFormNo">Annuler</button><button type="submit" class="ad-btn" id="adFormOk">' +
+      esc(o.submit) +
+      '</button></div></form>';
+    doc.body.appendChild(box);
+    var form = box.firstChild,
+      err = doc.getElementById('adFormErr'),
+      ok = doc.getElementById('adFormOk');
+    function close() {
+      box.remove();
+    }
+    box.onclick = function (e) {
+      if (e.target === box) close();
+    };
+    doc.getElementById('adFormNo').onclick = close;
+    form.onsubmit = function (e) {
+      e.preventDefault();
+      var v = {};
+      o.fields.forEach(function (f) {
+        v[f.id] = form.elements[f.id].value.trim();
+      });
+      if (o.privacy) v.privacy = form.elements.privacy.checked;
+      var bad = o.check && o.check(v);
+      if (bad) {
+        err.textContent = bad;
+        return;
+      }
+      ok.disabled = true;
+      Promise.resolve(o.onSubmit(v)).then(close, function (e2) {
+        ok.disabled = false;
+        err.textContent = errorText(e2);
+      });
+    };
+    form.elements[o.fields[0].id].focus();
+  }
+  var SITE = /^https?:\/\/\S+$/;
+  // « + Nouveau club »: the server checks the right (admin_create_club); the slug of the address is made by the server.
+  function createClub() {
+    formDialog({
+      title: 'Nouveau club',
+      submit: 'Créer le club',
+      fields: [
+        { id: 'name', label: 'Nom du club', placeholder: 'OAJLP Volley' },
+        { id: 'full', label: 'Nom complet', optional: true, placeholder: 'Olympique Antibes Juan-les-Pins Volley' },
+        { id: 'city', label: 'Ville', optional: true, placeholder: 'Antibes' },
+        { id: 'site', label: 'Lien du site web', optional: true, placeholder: 'https://…' },
+      ],
+      privacy: true,
+      note: 'Le club n’apparaît pas dans l’annuaire public tant que tu ne l’as pas décidé, dans sa fiche.',
+      check: function (v) {
+        if (!v.name) return 'Indique le nom du club.';
+        if (v.site && !SITE.test(v.site)) return 'Le lien doit commencer par http:// ou https://.';
+        if (!v.privacy) return 'Accepte la politique de confidentialité pour créer le club.';
+        return '';
+      },
+      onSubmit: function (v) {
+        return call('admin_create_club', {
+          p_name: v.name,
+          p_full_name: v.full,
+          p_city: v.city,
+          p_website: v.site,
+          p_accept_privacy: v.privacy,
+        }).then(function (id) {
+          return call('admin_clubs', {}).then(function (list) {
+            state.clubs = list || [];
+            state.clubId = id;
+            state.page = 'clubs';
+            state.data = null;
+            toast('Club créé');
+            return load();
+          });
+        });
+      },
+    });
+  }
+  // « + Nouvelle équipe »: the name, then the sheet of the team opens (photo with consent, players in « Composition »).
   function newTeam() {
-    var name = root.prompt('Nom de la nouvelle équipe');
-    if (name && name.trim()) call('admin_create_team', { p_club: state.clubId, p_name: name }).then(load, fail);
+    formDialog({
+      title: 'Nouvelle équipe',
+      submit: 'Créer l’équipe',
+      fields: [{ id: 'name', label: 'Nom de l’équipe', placeholder: 'Prénationale M' }],
+      note: 'La photo de l’équipe (facultative, avec l’accord des personnes) et ses joueurs s’ajoutent dans sa fiche, juste après.',
+      check: function (v) {
+        return v.name ? '' : 'Indique le nom de l’équipe.';
+      },
+      onSubmit: function (v) {
+        return call('admin_create_team', { p_club: state.clubId, p_name: v.name }).then(function (id) {
+          state.sel['team-list'] = id;
+          state.page = 'team-list';
+          toast('Équipe créée : ajoute sa photo, puis ses joueurs dans « Composition ».');
+          return load();
+        });
+      },
+    });
   }
 
   // ------------------------------------------------------------------------------------------ teams (list)
@@ -952,7 +1151,7 @@
             return r.level ? level(r.level).label : '';
           },
           html: function (r) {
-            return lvlPill(r.level);
+            return r.level ? lvlPill(r.level) : '<span class="ad-mut">À renseigner</span>';
           },
         },
         {
@@ -1586,7 +1785,8 @@
   function teamDetail(id) {
     var d = state.data;
     var t = id ? teamById(d, id) : null;
-    if (!t) return '<div class="ad-ph">Choisissez une équipe : son niveau, son effectif.</div>';
+    if (!t)
+      return '<div class="ad-ph">Choisissez une équipe dans la liste pour voir et régler son niveau de visibilité, son effectif et sa photo.</div>';
     var f = followOf(t.id);
     var lv = levelOf(f);
     var seg = f
@@ -2058,14 +2258,55 @@
     }, fail);
   }
 
+  // « + Nouveau joueur »: name, position and team (the position and the number belong to a team); the sheet of the
+  // player opens afterwards (photo with consent, other teams, number).
   function newPlayer() {
-    var name = root.prompt('Nom du nouveau joueur');
-    if (!name || !name.trim()) return;
-    call('admin_create_player', { p_club: state.clubId, p_name: name }).then(function (id) {
-      return load().then(function () {
-        openDrawer(id);
-      });
-    }, fail);
+    var teams = state.data.teams;
+    formDialog({
+      title: 'Nouveau joueur',
+      submit: 'Créer le joueur',
+      fields: [
+        { id: 'name', label: 'Nom Prénom', placeholder: 'Dupont Léa' },
+        {
+          id: 'team',
+          label: 'Équipe',
+          optional: true,
+          options: [{ value: '', label: '— aucune pour l’instant —' }].concat(
+            teams.map(function (t) {
+              return { value: t.id, label: t.name };
+            })
+          ),
+        },
+        {
+          id: 'pos',
+          label: 'Poste',
+          options: POSITIONS.map(function (p) {
+            return { value: p.key, label: p.label };
+          }),
+        },
+      ],
+      note: 'Le numéro est proposé automatiquement (modifiable dans la fiche). La photo du joueur, facultative et avec son accord, s’ajoute dans la fiche, juste après.',
+      check: function (v) {
+        return v.name ? '' : 'Indique le nom du joueur.';
+      },
+      onSubmit: function (v) {
+        return call('admin_create_player', { p_club: state.clubId, p_name: v.name }).then(function (id) {
+          var n = v.team ? nextFreeNumber(state.data, v.team) : null;
+          var link =
+            v.team && n != null
+              ? call('admin_set_membership', { p_team: v.team, p_player: id, p_position: v.pos, p_number: n })
+              : null;
+          return Promise.resolve(link)
+            .then(function () {
+              state.page = 'players';
+              return load();
+            })
+            .then(function () {
+              openDrawer(id);
+            });
+        });
+      },
+    });
   }
 
   // ------------------------------------------------------------------------------------------ player sheet
@@ -2223,6 +2464,7 @@
 
   // ------------------------------------------------------------------------------------------ platform (014)
   var PLATFORM = {
+    requests: { rpc: 'admin_club_requests', title: 'Demandes', unit: ['demande', 'demandes'], file: 'demandes.csv' },
     accounts: { rpc: 'admin_accounts', title: 'Comptes', unit: ['compte', 'comptes'], file: 'comptes.csv' },
     subscriptions: {
       rpc: 'admin_subscriptions',
@@ -2265,7 +2507,35 @@
     if (m.score && m.score.a != null) return 'Set ' + m.score.set + ' · ' + m.score.a + '–' + m.score.b;
     return '';
   }
+  var REQUEST_STATE = { PENDING: 'En attente', APPROVED: 'Validée', REFUSED: 'Refusée' };
   function platformColumns(page) {
+    if (page === 'requests')
+      return [
+        col('name', 'Club', function (r) {
+          return r.name;
+        }),
+        col('city', 'Ville', function (r) {
+          return r.city;
+        }),
+        col('email', 'E-mail de l’administrateur', function (r) {
+          return r.email;
+        }),
+        col('state', 'État', function (r) {
+          return REQUEST_STATE[r.state] || r.state;
+        }),
+        col(
+          'createdAt',
+          'Reçue le',
+          function (r) {
+            return r.createdAt;
+          },
+          {
+            text: function (r) {
+              return day(r.createdAt);
+            },
+          }
+        ),
+      ];
     if (page === 'accounts')
       return [
         col('email', 'E-mail', function (r) {
@@ -2273,6 +2543,9 @@
         }),
         col('name', 'Nom', function (r) {
           return r.name;
+        }),
+        col('canCreate', 'Peut créer un club', function (r) {
+          return r.canCreateClub ? 'Oui' : 'Non';
         }),
         col('roles', 'Rôles', function (r) {
           return (
@@ -2447,7 +2720,7 @@
     var def = PLATFORM[page];
     return soft(call(def.rpc, {})).then(function (rows) {
       state.platformData[page] = rows || [];
-      if (state.page === page) render();
+      render();
     });
   }
   function platformDetail(page, r) {
@@ -2469,8 +2742,48 @@
             '</b></div>'
           );
         })
-        .join('')
+        .join('') +
+      (page === 'requests' ? requestActions(r) : '') +
+      (page === 'accounts'
+        ? '<div style="margin-top:14px"><button class="ad-btn sm" id="adGrant">' +
+          (r.canCreateClub ? 'Retirer le droit de créer un club' : 'Autoriser à créer un club') +
+          '</button></div>'
+        : '')
     );
+  }
+  function requestActions(r) {
+    if (r.state === 'PENDING')
+      return '<div style="margin-top:14px"><button class="ad-btn sm" id="adApprove">Valider</button> <button class="ad-btn sm ghost" id="adRefuse">Refuser…</button></div>';
+    if (r.state === 'REFUSED' && r.reason) return '<p class="ad-note">Motif : ' + esc(r.reason) + '</p>';
+    if (r.state === 'APPROVED')
+      return (
+        '<p class="ad-note">' +
+        (r.attached
+          ? 'Club créé : le compte de cette adresse l’administre.'
+          : 'Club créé. Dès que cette adresse aura un compte confirmé, il en sera l’administrateur.') +
+        '</p>'
+      );
+    return '';
+  }
+  function decideRequest(r, approve, reason) {
+    return call('admin_decide_club_request', { p_id: r.id, p_approve: approve, p_reason: reason || null }).then(
+      function () {
+        toast(approve ? 'Demande validée : club créé' : 'Demande refusée');
+        state.platformData.requests = null;
+        return call('admin_clubs', {}).then(function (list) {
+          state.clubs = list || state.clubs;
+          render();
+        });
+      },
+      fail
+    );
+  }
+  function grantClubCreation(r) {
+    call('grant_club_creation', { p_user: r.id, p_allowed: !r.canCreateClub }).then(function () {
+      toast(r.canCreateClub ? 'Droit retiré' : 'Droit accordé');
+      state.platformData.accounts = null;
+      render();
+    }, fail);
   }
   function renderPlatform(page) {
     var def = PLATFORM[page];
@@ -2492,7 +2805,7 @@
       rows: rows,
       columns: platformColumns(page),
       sort:
-        page === 'accounts' || page === 'subscriptions' || page === 'matches' || page === 'links'
+        page === 'accounts' || page === 'subscriptions' || page === 'matches' || page === 'links' || page === 'requests'
           ? { key: 'createdAt', dir: 'desc' }
           : null,
       empty: 'Aucune ligne.',
@@ -2503,7 +2816,7 @@
     var list =
       headHtml(
         def.title,
-        'Toute la plateforme · lecture seule',
+        page === 'requests' ? 'Demandes de création de club reçues du site' : 'Toute la plateforme · lecture seule',
         CSV_BTN + '<button class="ad-btn ghost sm" id="adReload">↻ Actualiser</button>'
       ) +
       '<div class="ad-bar">' +
@@ -2519,6 +2832,29 @@
       state.platformData[page] = null;
       render();
     };
+    var approve = doc.getElementById('adApprove');
+    if (approve && selRow)
+      approve.onclick = function () {
+        decideRequest(selRow, true);
+      };
+    var refuse = doc.getElementById('adRefuse');
+    if (refuse && selRow)
+      refuse.onclick = function () {
+        formDialog({
+          title: 'Refuser la demande',
+          submit: 'Refuser',
+          fields: [{ id: 'reason', label: 'Motif', optional: true, placeholder: 'Club déjà présent, doublon…' }],
+          note: 'Le motif reste visible dans la console, pas pour le demandeur.',
+          onSubmit: function (v) {
+            return decideRequest(selRow, false, v.reason);
+          },
+        });
+      };
+    var grant = doc.getElementById('adGrant');
+    if (grant && selRow)
+      grant.onclick = function () {
+        grantClubCreation(selRow);
+      };
   }
 
   // ------------------------------------------------------------------------------------------ health (017)
@@ -2763,13 +3099,17 @@
           state.page = 'overview';
           if (!state.clubs.length && !state.platform) {
             $app.innerHTML =
-              '<div class="ad-login ad-card"><h1>Administration</h1><p class="ad-mut">Aucun club à administrer avec ce compte.</p><a class="ad-btn" href="index.html">Retour à l’appli</a></div>';
+              '<div class="ad-login ad-card"><h1>Administration</h1><p class="ad-mut">Aucun club à administrer avec ce compte.</p><button class="ad-btn" id="adNewClub">Créer mon club</button> <a class="ad-btn ghost" href="index.html">Retour à l’appli</a></div>';
+            doc.getElementById('adNewClub').onclick = createClub;
             return;
           }
           state.clubId = state.clubs.length ? state.clubs[0].id : null;
           if (!state.clubId) state.page = 'accounts';
           load();
-          if (state.platform) loadHealth(); // the dot of « Santé » in the menu
+          if (state.platform) {
+            loadHealth(); // the dot of « Santé » in the menu
+            loadPlatform('requests'); // the count of the requests waiting
+          }
         },
         function (e) {
           renderLogin(errorText(e));
@@ -2779,7 +3119,9 @@
   }
 
   doc.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && state.drawer) closeDrawer();
+    var form = doc.getElementById('adModal');
+    if (e.key === 'Escape' && form) form.remove();
+    else if (e.key === 'Escape' && state.drawer) closeDrawer();
   });
   if (doc.getElementById('adminApp')) start();
   return model;

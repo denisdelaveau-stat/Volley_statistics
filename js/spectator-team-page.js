@@ -163,7 +163,9 @@
           );
         })
         .join('') +
-      '</tbody></table><p class="tp-rank-src">' +
+      '</tbody></table><p class="tp-rank-legend">' +
+      esc(t('teamPage.rankLegend')) +
+      '</p><p class="tp-rank-src">' +
       esc(sourceText(s, t, lang)) +
       '</p>'
     );
@@ -295,6 +297,7 @@
           esc(v.standings !== undefined ? t('teamPage.slideRank') : t('teamPage.slide')) +
           '</p>'
         : '') +
+      '<div class="tp-dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>' +
       '<div class="tp-base" aria-hidden="true"></div><div class="tp-name" aria-hidden="true">' +
       esc(String(v.club.name || '').toUpperCase()) +
       '</div><div class="tp-floor" aria-hidden="true"></div></section>'
