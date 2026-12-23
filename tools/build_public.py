@@ -21,8 +21,6 @@ LIMIT = 25 * 1024 * 1024
 APP_DIRS = ("css", "js", "icons", "images", "sounds", "statistics", "vendor", "models")
 APP_ROOT_SUFFIXES = (".html", ".js", ".css", ".webmanifest")
 NOT_PUBLISHED_ROOT = ("eslint.config.js",)
-# Not used by the pages of the site (artwork of the old name « Foresight »): 25 MB left out of the published folder.
-NOT_PUBLISHED_SITE = ("site/img/foresight",)
 PAGES_BASE = "https://denisdelaveau-stat.github.io/Volley_statistics/"
 
 
@@ -51,7 +49,7 @@ def build_app(out, excluded):
 
 def build_site(out, app_url):
     site = out / "site"
-    copy_tree(ROOT / "site", site, NOT_PUBLISHED_SITE)
+    copy_tree(ROOT / "site", site, ())
     if app_url:
         base = app_url if app_url.endswith("/") else app_url + "/"
         for page in site.rglob("*.html"):

@@ -32,7 +32,6 @@ def test_the_site_folder_is_the_site_and_links_the_privacy_page_of_the_app(tmp_p
         html = (tmp_path / "site" / page).read_text(encoding="utf-8")
         assert "https://app.example.org/privacy.html" in html and "github.io" not in html
     assert (tmp_path / "site" / "downloads" / "VolleyHorizon_Guide_Utilisateur_FR.pdf").is_file()
-    assert not (tmp_path / "site" / "img" / "foresight").exists(), "artwork of the old name is not published"
 
 
 def test_a_file_over_the_cloudflare_limit_stops_the_build_and_is_named(tmp_path):
