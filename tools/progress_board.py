@@ -132,7 +132,7 @@ def factor(history=None):
     samples.sort()
     mid = len(samples) // 2
     median = samples[mid] if len(samples) % 2 else (samples[mid - 1] + samples[mid]) / 2
-    return min(2.0, max(0.5, median)), len(samples)
+    return min(2.0, max(0.2, median)), len(samples)
 
 
 def record(t, at):

@@ -74,6 +74,7 @@ def test_the_quick_push_gate_keeps_the_screen_tests_named_after_the_file_only():
     quick, _ = tt.tests_for("coach.js", py_files, unit_files, quick=True)
     assert set(quick) <= set(full) and len(quick) < len(full) / 4
     assert tt.tests_for("js/coach-set-summary.js", py_files, unit_files, quick=True)[0] == {"tests/coach/test_set_summary.py"}
+    assert "tests/unit/font-size.test.js" in tt.tests_for("css/spectator-clubs.css", py_files, unit_files, quick=True)[0]
     whole, notes = tt.tests_for("tests/conftest.py", py_files, unit_files, quick=True)
     assert whole == set() and notes  # the whole browser suite is left to the CI, and said
 
@@ -145,8 +146,8 @@ def test_the_estimates_are_corrected_by_the_measured_ratio_of_finished_tasks(tmp
     assert f"~{pb.minutes(90 * pb.PRIOR)}" in pb.render()
     history = [{"estimate": 60, "actual": a} for a in (36, 60, 48, 600)]  # ratios 0.6, 1.0, 0.8, 10
     assert pb.factor(history) == (0.9, 4)  # median, so one outlier does not move it much
-    assert pb.factor([{"estimate": 10, "actual": 100}] * 3) == (2.0, 3)  # clamped between 0.5 and 2
-    assert pb.factor([{"estimate": 100, "actual": 5}] * 3) == (0.5, 3)
+    assert pb.factor([{"estimate": 10, "actual": 100}] * 3) == (2.0, 3)  # clamped between 0.2 and 2
+    assert pb.factor([{"estimate": 100, "actual": 5}] * 3) == (0.2, 3)
     # A task running again keeps its start; « done » records its actual time against its estimate.
     pb.main(["start", "m3"])
     tasks = pb.load()
