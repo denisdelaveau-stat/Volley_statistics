@@ -1,14 +1,32 @@
 """The live matches on the club page (UI-SPECTATOR-26, variant B of 2026-12-23): a red sticker on the poster of a team
 playing, the tab « EN DIRECT (n) » that opens first with one card per match (teams, score, set, « SUIVRE LE MATCH » and
 « VIDÉO » only when the server knows a channel), and nothing at all while no match is live."""
+import datetime
 import json
 
-from clubs_support import CONFIG, IPHONE_13, SERVER, screen
+from clubs_support import CONFIG, IPHONE_13, SERVER, screen, v2_page
 from spectator_support import SPECTATOR_URI
-from test_club_wall import eight_teams
 
 UI_LANGUAGE = None
 TEST_ROLE = None
+
+
+def eight_teams():
+    """Eight public teams, each with a next match a day apart (a test file never imports another test file)."""
+    page = v2_page()
+    now = datetime.datetime.now(datetime.timezone.utc)
+    base = dict(page["teams"][1])
+    teams = []
+    for i in range(8):
+        tid = "t%d" % i
+        team = {**base, "id": tid, "slug": tid, "name": "Équipe %d" % i, "standings": False, "live": None}
+        team["next"] = {
+            "id": "n%d" % i, "teamId": tid, "team": team["name"], "timezone": "Europe/Paris", "home": True, "venue": "Salle",
+            "startsAt": (now + datetime.timedelta(days=20 - i)).replace(microsecond=0).isoformat(),
+            "opponent": "Adverse %d" % i, "competition": "R2", "status": "SCHEDULED"}
+        teams.append(team)
+    page["teams"] = teams
+    return page
 
 
 def open_club(browser, lives, viewport=IPHONE_13):
