@@ -1,4 +1,4 @@
-// The official FFVolley calendar job (docs/specs/SYS-OFFICIAL.md, slice CO3), run every hour by
+// The official FFVolley calendar job (docs/specs/SYS-OFFICIAL.md, slice CO3), run once a week (Sunday evening, plus a manual first reading) by
 // .github/workflows/official-sync.yml. Reads the due sources of the project of OFFICIAL_SYNC_DB_URL (migration 027).
 // SWITCHED OFF until the FFVB gives its written consent: it reads nothing unless FFVB_PERMISSION is « granted »
 // (SYS-OFFICIAL-01). The connection string is read from the environment, never stored.

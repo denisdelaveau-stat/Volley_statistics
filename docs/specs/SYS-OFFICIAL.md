@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-OFFICIAL` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.3 |
 | Applies to | Volley Horizon v1.29.0+ |
 | Last review | 2026-12-23 |
 | Source of truth | `supabase/migrations/027_official_calendar.sql`, `js/ffv-parser.js` (`window.VolleyFfv`), `supabase/official-sync-core.mjs`, `supabase/official-sync.mjs`, `.github/workflows/official-sync.yml`, `js/admin-official.js` and `js/admin.js` (console), `js/spectator-team-page.js` and `js/spectator-clubs.js` (public team page), `css/spectator-clubs.css`, `css/admin.css` |
@@ -36,7 +36,7 @@ the official standings on the public team page, without anyone typing them again
 - Source: the official page linked to one team of the club (`official_sources`), in one of four states: PENDING
   (waiting for the first reading), TO_CONFIRM (teams read, the administrator chooses), VERIFIED (imported), ERROR (the
   first reading failed).
-- Job: `supabase/official-sync.mjs`, run by GitHub Actions every hour; never the browser.
+- Job: `supabase/official-sync.mjs`, run by GitHub Actions once a week, on Sunday evening (19:00 UTC), and by hand for the first reading of a page; never the browser.
 
 ## 4. Requirements
 
@@ -46,13 +46,13 @@ the official standings on the public team page, without anyone typing them again
 | `SYS-OFFICIAL-02` | The console team sheet has « Compétition officielle (FFVolley) » with an optional address field. « Vérifier le lien » first checks the address in the browser (`VolleyFfv.checkUrl`): an address that is not https/http, not `www.ffvbbeach.org`, with a login or another port, not the calendar page, or without a season `AAAA/AAAA`, an entity and a pool, is explained under the field and never sent. The address is rebuilt from its parts on https before it is stored; the server checks it again. | Spec v1.2 §4; SYS-SEC |
 | `SYS-OFFICIAL-03` | Only the administrator of the club (or of the platform) adds, replaces, confirms, refreshes or removes an official page. A new address starts again from PENDING and drops the standings. | SYS-SHARE (rights) |
 | `SYS-OFFICIAL-04` | After the first reading the console proposes the teams of the pool; the administrator picks the club team and confirms. Only a name read on the page is accepted. Nothing is public before this confirmation. | Spec v1.2 §4 (confirm the mapping) |
-| `SYS-OFFICIAL-05` | The job reads one page at a time with 2 s between pages, follows no redirection, accepts HTML only, 1 MB and 15 s at most, and sends a generic user agent. A source is read when asked for, or when it was not read for 20 hours (once a day, D4). | D3, D4; SYS-SEC |
+| `SYS-OFFICIAL-05` | The job reads one page at a time with 2 s between pages, follows no redirection, accepts HTML only, 1 MB and 15 s at most, and sends a generic user agent. A source is read when asked for, or when it was not read for 6 days (once a week on Sunday evening, decision of 2026-12-23, migration 031); the first reading of a newly linked page is run by hand from the workflow, and « Mettre à jour » waits for the next run. | D3, D4; SYS-SEC |
 | `SYS-OFFICIAL-06` | The import keeps one planned match per official code: a new code adds a match, a changed date, time, opponent, gym or state changes it, a code missing from one reading is kept, a match already captured is never changed. Postponed and cancelled are read from the row. A time 00:00 or missing is stored as « heure à confirmer » (`time_tbc`). | Spec v1.2 §7, §10; D2 |
 | `SYS-OFFICIAL-07` | The standings are stored as read, in the official order (never sorted again, never computed from Volley Horizon data): position, team, points, played, won, lost (a blank won or lost cell, the site's way of writing 0, is read as 0). They are replaced by each successful reading; a reading without standings keeps the last ones. | D5 |
 | `SYS-OFFICIAL-08` | A failed reading records a short code (redirection, HTTP status, not HTML, too large, unreachable, team not found, nothing read), never the page; the console says it in words. « Mettre à jour » asks for a reading at most once every 10 minutes. Removing the link keeps the imported matches as ordinary planned matches. | Spec v1.2 §9, §11 |
 | `SYS-OFFICIAL-09` | Referees, players and licensees of the federation page are never read nor stored; only teams, dates, times, gyms, states, codes and the standings. | D8; privacy |
 | `SYS-OFFICIAL-10` | On the public wall of a team whose page is confirmed, the standings sheet (variant B: white printed sheet, red pin, blue header, the team row in gold) shows five rows around the team, the pool, « Source FFVolley · date » and « Classement complet › ». The whole sheet is one button to the CLASSEMENT tab. On a phone it slides right after the poster and the hint says « glisse pour voir le classement et les MVP »; on a wide screen it heads the right column. The wall itself does not change. | Product owner, variant B (2026-12-23); spec v1.2 « preserve existing wall » |
-| `SYS-OFFICIAL-11` | The CLASSEMENT tab lists every row in the official order with #, Équipe, Pts, J, G, P, the team row marked (`aria-current`), and the source with its date; data older than 3 days say so. When the standings cannot be read the wall shows « Classement indisponible », not a button, and never an invented rank. A team without an official page has neither sheet nor tab. | Spec v1.2 « Official standings integration » |
+| `SYS-OFFICIAL-11` | The CLASSEMENT tab lists every row in the official order with #, Équipe, Pts, J, G, P, the team row marked (`aria-current`), and the source with its date; data older than 8 days say so. When the standings cannot be read the wall shows « Classement indisponible », not a button, and never an invented rank. A team without an official page has neither sheet nor tab. | Spec v1.2 « Official standings integration » |
 | `SYS-OFFICIAL-12` | An official match shows « heure à confirmer » instead of a time when the federation has not given it, on the poster and in the calendar, and « Source officielle FFVolley » on the poster (« FFVolley » in the calendar line). | Spec v1.2 §11 |
 | `SYS-OFFICIAL-13` | The competition of an imported match is the short name of the pool (`VolleyFfv.shortPool`): the level written out (Pré-Nationale, Nationale 3, Élite, Régionale 2, Départementale), M or F, « · Poule A »; « PMA - CHAMPIONNAT PRE NATIONAL MASCULIN POULE A » becomes « Pré-Nationale M · Poule A ». An unknown level gives the pool code. The full label stays above the standings. | Product owner, 1 A (2026-12-23), after a real pool page |
 | `SYS-OFFICIAL-14` | Team and gym names written in capitals only are shown in capitals and small letters (`VolleyFfv.niceName`): each word starts with a capital, the small words (de, la, du, des, et…) stay small, acronyms (VB, AS, V.B., ASPTT…) and words with digits stay as written; a name with small letters is kept. Only the case changes, so the team row is still found. | Product owner, 3 B (2026-12-23) |
@@ -87,7 +87,7 @@ the official standings on the public team page, without anyone typing them again
 - Job RPC: `official_sources_due()`, `official_record_preview(source, label, teams)`,
   `official_apply(source, label, teams, fixtures, standings)`, `official_record_error(source, code)`.
 - Public RPC: `team_public_standings(team)`.
-- Workflow `Official calendar`: hourly; variable `FFVB_PERMISSION`, secret `OFFICIAL_SYNC_DB_URL`.
+- Workflow `Official calendar`: weekly (Sunday 19:00 UTC) and on demand; variable `FFVB_PERMISSION`, secret `OFFICIAL_SYNC_DB_URL`.
 
 ## 8. Accessibility and language
 
@@ -102,13 +102,13 @@ French and English (SYS-I18N); the smallest text is 11 px; the console field err
 | `SYS-OFFICIAL-01` | Manual: run `node supabase/official-sync.mjs` without `FFVB_PERMISSION`: « désactivé », exit 0; the workflow has `if: vars.FFVB_PERMISSION == 'granted'` |
 | `SYS-OFFICIAL-02` | `tests/unit/ffv-parser.test.js` « checkUrl keeps an official calendar address and rebuilds it on https », « checkUrl refuses another site, another page, a login in the address and a bad season »; `tests/admin/test_admin_official.py::test_a_wrong_address_is_explained_and_never_sent`; `supabase/tests/database/027_official_calendar.test.sql` (another site refused) |
 | `SYS-OFFICIAL-03`, `-04` | `supabase/tests/database/027_official_calendar.test.sql` (stranger refused, teams to confirm, unknown name refused, nothing public before); `tests/admin/test_admin_official.py::test_link_confirm_the_team_update_then_remove` |
-| `SYS-OFFICIAL-05` | `tests/unit/official-sync.test.js` « a page not confirmed yet: the teams of the pool are recorded for the administrator », « pages are read one at a time with a pause between them », « an address that is not an official calendar is never fetched »; `supabase/tests/database/027_official_calendar.test.sql` (the job sees the source) |
+| `SYS-OFFICIAL-05` | `supabase/tests/database/031_official_weekly.test.sql` (not due after 3 days, due after 7 days, due at once when asked for); `tests/unit/official-sync.test.js` « a page not confirmed yet: the teams of the pool are recorded for the administrator », « pages are read one at a time with a pause between them », « an address that is not an official calendar is never fetched »; `supabase/tests/database/027_official_calendar.test.sql` (the job sees the source) |
 | `SYS-OFFICIAL-06` | `tests/unit/ffv-parser.test.js` « parse: a played match, a match without time, postponed and cancelled »; `supabase/tests/database/027_official_calendar.test.sql` (added, changed, kept, time known) |
 | `SYS-OFFICIAL-07` | `tests/unit/ffv-parser.test.js` « parse: the pool label, the standings in the official order, the matches with their code »; `tests/unit/official-sync.test.js` « a confirmed page: the matches of the team and the standings with its row marked »; `supabase/tests/database/027_official_calendar.test.sql` (official order) |
 | `SYS-OFFICIAL-08` | `tests/unit/official-sync.test.js` « failures are short codes: redirection, error status, not HTML, too large, unreachable, team not on the page »; `tests/admin/test_admin_official.py::test_a_failed_first_reading_says_why`; `supabase/tests/database/027_official_calendar.test.sql` (TOO_SOON, removal keeps the matches) |
 | `SYS-OFFICIAL-09` | `tests/unit/ffv-parser.test.js` « the referees are never read » |
 | `SYS-OFFICIAL-10` | `tests/spectator/test_team_standings.py::test_the_sheet_on_the_wall_shows_five_rows_around_the_team_and_opens_the_full_standings`, `::test_on_an_iphone_the_sheet_follows_the_poster_without_widening_the_page` |
-| `SYS-OFFICIAL-11` | `tests/spectator/test_team_standings.py::test_unavailable_standings_say_so_and_are_not_a_button`, `::test_a_team_without_an_official_page_has_no_sheet_nor_tab` |
+| `SYS-OFFICIAL-11` | `supabase/tests/database/031_official_weekly.test.sql` (stale after 8 days, not at 5); `tests/spectator/test_team_standings.py::test_unavailable_standings_say_so_and_are_not_a_button`, `::test_a_team_without_an_official_page_has_no_sheet_nor_tab` |
 | `SYS-OFFICIAL-12` | `tests/spectator/test_team_standings.py::test_an_official_match_without_time_says_time_to_be_confirmed` |
 | `SYS-OFFICIAL-13` | `tests/unit/ffv-parser.test.js` « shortPool: the level written out, the sex and the pool; the code when the level is not recognised », « forTeam: names in capitals come out readable, each fixture carries the short pool name »; `supabase/tests/database/027_official_calendar.test.sql` (short pool name kept) |
 | `SYS-OFFICIAL-14` | `tests/unit/ffv-parser.test.js` « niceName: capitals and small letters, acronyms and small words kept, mixed names untouched », « forTeam: names in capitals come out readable, each fixture carries the short pool name » |
@@ -121,3 +121,4 @@ French and English (SYS-I18N); the smallest text is 11 px; the console field err
 | 1.0 | 2026-12-23 | First version: slices CO1 to CO5 built (migration 027, page reader, job switched off until the FFVB consent, console block, standings sheet variant B and CLASSEMENT tab, « heure à confirmer »). |
 | 1.1 | 2026-12-23 | -07: a blank won or lost cell is read as 0 (seen on a real pool page: the last team showed no won count). |
 | 1.2 | 2026-12-23 | -13 short pool name, -14 names in capitals and small letters, -15 official results in the results (choices 1 A, 2 A, 3 B). |
+| 1.3 | 2026-12-23 | Reading once a week on Sunday evening (6 days, standings stale after 8 days), first reading by hand (-05, -11, migration 031). |
