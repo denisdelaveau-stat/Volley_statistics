@@ -411,10 +411,27 @@ tr.row:hover td {
   display: grid;
   gap: 10px;
 }
+.ad-burger {
+  display: none;
+}
 @media (max-width: 800px) {
   .ad-app {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
+  }
+  .ad-burger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin-left: auto;
+    border-radius: 10px;
+    border: 1px solid var(--ad-line);
+    background: transparent;
+    color: var(--ad-soft);
+    font-size: 22px;
+    cursor: pointer;
   }
   /* Narrow window: the menu becomes a bar above the page (never hidden: every screen stays reachable). */
   .ad-side {
@@ -430,27 +447,42 @@ tr.row:hover td {
   .ad-side nav small {
     display: none;
   }
+  /* Menu folded behind the ☰ button: opened, a column with the count on the right, as on the iPad. */
   .ad-side nav {
     order: 3;
     width: 100%;
-    display: flex;
-    overflow-x: auto;
+    display: none;
     margin: 4px 0 0;
   }
+  .ad-side.open nav {
+    display: grid;
+  }
+  .ad-side.open nav a.ad-soon,
+  .ad-side.open nav small {
+    display: flex;
+  }
   .ad-side nav a {
-    white-space: nowrap;
-    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 12px;
   }
   .ad-side nav a i {
     float: none;
     margin-left: 6px;
   }
   .ad-me {
-    margin: 0 0 0 auto;
-    display: flex;
-    align-items: center;
+    order: 4;
+    width: 100%;
+    display: none;
+  }
+  .ad-side.open .ad-me {
+    display: grid;
+    margin: 8px 0 0;
   }
   .ad-app main {
+    min-width: 0;
     padding: 16px;
   }
   .ad-mem {

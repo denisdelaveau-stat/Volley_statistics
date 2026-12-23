@@ -299,7 +299,7 @@
     });
   }
   function photoMark(path) {
-    return path ? '<span class="ad-ok" title="Photo enregistrée">✓</span>' : '<span class="ad-mut">—</span>';
+    return path ? '<span class="ad-ok" title="Photo enregistrée">✓</span>' : '<span class="ad-mut">À renseigner</span>';
   }
   function call(name, args) {
     return Promise.resolve().then(function () {
@@ -438,10 +438,10 @@
       .join('');
     var pd = state.platformData;
     $app.innerHTML =
-      '<aside class="ad-side"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div><small class="ad-mut">Administration' +
+      '<aside class="ad-side"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div><button type="button" class="ad-burger" id="adMenu" aria-expanded="false" aria-controls="adNav" aria-label="Menu">☰</button><small class="ad-mut">Administration' +
       (state.platform ? ' · plateforme' : '') +
       '</small>' +
-      '<nav>' +
+      '<nav id="adNav">' +
       navLink('overview', 'Vue d’ensemble') +
       navLink('clubs', 'Clubs', state.clubs.length) +
       (d
@@ -453,7 +453,7 @@
           navLink('teams', 'Composition') +
           navLink('players', 'Joueurs', d.players.length)
         : '') +
-      '<a class="ad-soon">Coachs &amp; marqueurs</a><a class="ad-soon">Membres &amp; invitations</a>' +
+      '<a class="ad-soon" data-soon="1" title="Bientôt : ajout et retrait des coachs et marqueurs">Coachs &amp; marqueurs</a><a class="ad-soon" data-soon="1" title="Bientôt : membres et invitations du club">Membres &amp; invitations</a>' +
       (state.platform
         ? '<small class="ad-mut" style="margin:12px 12px 2px">PLATEFORME</small>' +
           navLink(
@@ -464,7 +464,7 @@
           navLink('subscriptions', 'Abonnés', pd.subscriptions ? pd.subscriptions.length : null) +
           navLink('matches', 'Matchs', pd.matches ? pd.matches.length : null) +
           navLink('links', 'Liens partagés', pd.links ? pd.links.length : null)
-        : '<a class="ad-soon">Matchs</a>') +
+        : '<a class="ad-soon" data-soon="1" title="Réservé aux administrateurs de la plateforme">Matchs</a>') +
       '</nav>' +
       '<div class="ad-me">' +
       (clubs ? '<select id="adClub" class="ad-in" aria-label="Club">' + clubs + '</select>' : '') +
@@ -480,6 +480,17 @@
     doc.getElementById('adOut').onclick = function () {
       root.VolleyAccount.signOut().then(start);
     };
+    var burger = doc.getElementById('adMenu');
+    burger.onclick = function () {
+      var open = !$app.querySelector('.ad-side').classList.contains('open');
+      $app.querySelector('.ad-side').classList.toggle('open', open);
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    all('nav a[data-soon]').forEach(function (a) {
+      a.onclick = function () {
+        toast(a.getAttribute('title'));
+      };
+    });
     all('nav a[data-page]').forEach(function (a) {
       a.onclick = function () {
         go(a.getAttribute('data-page'));
@@ -952,7 +963,7 @@
             return r.level ? level(r.level).label : '';
           },
           html: function (r) {
-            return lvlPill(r.level);
+            return r.level ? lvlPill(r.level) : '<span class="ad-mut">À renseigner</span>';
           },
         },
         {
@@ -1586,7 +1597,7 @@
   function teamDetail(id) {
     var d = state.data;
     var t = id ? teamById(d, id) : null;
-    if (!t) return '<div class="ad-ph">Choisissez une équipe : son niveau, son effectif.</div>';
+    if (!t) return '<div class="ad-ph">Choisissez une équipe dans la liste pour voir et régler son niveau de visibilité, son effectif et sa photo.</div>';
     var f = followOf(t.id);
     var lv = levelOf(f);
     var seg = f

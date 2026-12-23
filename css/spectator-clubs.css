@@ -810,7 +810,45 @@
 .tp-sheet table,
 .tp-rank {
   width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
   border-collapse: collapse;
+}
+.tp-rank-legend {
+  max-width: 720px;
+  margin: 8px auto 0;
+  color: #8aa4bf;
+  font-size: 12px;
+}
+.tp-dots {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.tp-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #24324f55;
+}
+.tp-dots i.on {
+  background: #24324f;
+}
+.clubs-foot {
+  margin: 24px 16px 0;
+  color: #8aa4bf;
+  font-size: 13px;
+  text-align: center;
+}
+.clubs-foot span {
+  color: #14d8f5;
+}
+.clubs-foot a {
+  color: inherit;
+  text-decoration: underline;
 }
 .tp-sheet th,
 .tp-sheet td {
@@ -1056,7 +1094,8 @@
   .tp-poster {
     order: 0;
   }
-  .tp-hint {
+  .tp-hint,
+  .tp-dots {
     display: none;
   }
   .tp-board {

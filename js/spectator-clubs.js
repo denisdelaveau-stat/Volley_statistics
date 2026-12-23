@@ -24,6 +24,10 @@
     var acc = A();
     return !!(acc && acc.signedIn());
   }
+  // The signed-in mark only: a visitor sees nothing (a « guest » tag looked like a button and did nothing).
+  function badge() {
+    return signedIn() ? '<span class="clubs-session on">' + esc(t('spectator.clubs.signedIn')) + '</span>' : '';
+  }
   function fold(s) {
     return String(s || '')
       .normalize('NFD')
@@ -49,6 +53,27 @@
     el.id = 'clubsScreen';
     el.className = 'clubs-screen';
     document.body.appendChild(el);
+    // The small foot of every club screen (W09), put back after each redraw.
+    new MutationObserver(function () {
+      if (el.lastElementChild && el.lastElementChild.className === 'clubs-foot') return;
+      var f = document.createElement('p');
+      f.className = 'clubs-foot';
+      f.innerHTML = '<b>Volley <span>Horizon</span></b> · <a href="index.html">' + esc(t('spectator.clubs.openApp')) + '</a>';
+      el.appendChild(f);
+    }).observe(el, { childList: true });
+    // The dots under the wall follow the sideways scroll (W07).
+    el.addEventListener(
+      'scroll',
+      function (e) {
+        var row = e.target;
+        if (!row.classList || !row.classList.contains('tp-row')) return;
+        var span = row.scrollWidth - row.clientWidth,
+          at = span > 0 ? row.scrollLeft / span : 0,
+          dots = el.querySelectorAll('.tp-dots i');
+        for (var i = 0; i < dots.length; i++) dots[i].className = (at < 0.34 ? 0 : at < 0.67 ? 1 : 2) === i ? 'on' : '';
+      },
+      true
+    );
     el.addEventListener('click', onClick);
     el.addEventListener('input', function (e) {
       if (!state || !e.target.hasAttribute('data-clubs-search')) return;
@@ -66,11 +91,8 @@
       (share
         ? '<button type="button" class="clubs-share" data-clubs-share>' + esc(t('pageShare.button')) + '</button>'
         : '') +
-      '<span class="clubs-session' +
-      (signedIn() ? ' on' : '') +
-      '">' +
-      esc(t(signedIn() ? 'spectator.clubs.signedIn' : 'spectator.clubs.guest')) +
-      '</span></header>'
+      badge() +
+      '</header>'
     );
   }
   function liveCards(clubs) {
@@ -123,6 +145,7 @@
           : '') +
         '<h3 class="clubs-sub">' +
         esc(t('spectator.clubs.all')) +
+        (clubs.length ? ' · ' + esc(t('spectator.clubs.count', { n: clubs.length })) : '') +
         '</h3>' +
         (clubs.length
           ? '<ul class="clubs-list">' +
@@ -143,7 +166,9 @@
           : '<p class="clubs-empty">' +
             esc(t(state.clubs === null ? 'spectator.clubs.loading' : 'spectator.clubs.none')) +
             '</p>') +
-        '<p class="clubs-msg" role="status" aria-live="polite">' +
+        '<p class="clubs-empty clubs-help">' +
+        esc(t('spectator.clubs.missing')) +
+        '</p><p class="clubs-msg" role="status" aria-live="polite">' +
         esc(state.message || '') +
         '</p>';
     if (keepSearch && el.querySelector('[data-clubs-body]')) {
@@ -192,11 +217,9 @@
       esc(
         [d.city, n === 1 ? t('clubPage.publicTeam') : t('clubPage.publicTeams', { n: n })].filter(Boolean).join(' · ')
       ) +
-      '</small></div><span class="clubs-session' +
-      (signedIn() ? ' on' : '') +
-      '">' +
-      esc(t(signedIn() ? 'spectator.clubs.signedIn' : 'spectator.clubs.guest')) +
-      '</span></header>' +
+      '</small></div>' +
+      badge() +
+      '</header>' +
       CP.hall(d, Date.now(), t, esc, lang) +
       '<div class="cp-acts"><button type="button" class="clubs-follow cp-follow-club' +
       (p.clubFollowed ? ' on' : '') +
