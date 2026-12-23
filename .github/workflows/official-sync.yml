@@ -1,15 +1,16 @@
 name: Official calendar
 
-# Every hour, the official FFVolley calendars and standings of the teams linked in the console (docs/specs/SYS-OFFICIAL.md,
+# Once a week, on Sunday evening, the official FFVolley calendars and standings of the teams linked in the console (docs/specs/SYS-OFFICIAL.md,
 # migration 027, supabase/official-sync.mjs): a source is read when the administrator asked for it (« Mettre à jour »,
-# « Vérifier le lien ») or once a day. SWITCHED OFF until the FFVB gives its written consent:
+# « Vérifier le lien ») or once a week (migration 031). The first reading of a newly linked page is run by hand
+# (Actions › Official calendar › Run workflow). SWITCHED OFF until the FFVB gives its written consent:
 #   FFVB_PERMISSION        variable: set it to « granted » only once the written consent is received
 #   OFFICIAL_SYNC_DB_URL   secret: the connection string of the project (production once it exists)
 # GitHub runs a scheduled workflow from the default branch only: it starts once this file is on main.
 
 on:
   schedule:
-    - cron: "17 * * * *"
+    - cron: "0 19 * * 0" # Sunday 19:00 UTC (20:00 or 21:00 in France)
   workflow_dispatch:
 
 permissions:
