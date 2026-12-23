@@ -185,6 +185,7 @@ window.VolleyI18nMessages.fr = {
   'library.serverDeleted': 'Match supprimé du serveur. La copie de cet appareil reste.',
   'library.serverDeleteFailed': 'Suppression impossible : {reason}',
   'home.privacy': 'Confidentialité',
+  'home.help': 'Aide',
   'home.account.title': 'Compte connecté : {email}',
   'home.account.label': 'CONNECTÉ',
   'home.sync.ok': 'À JOUR',

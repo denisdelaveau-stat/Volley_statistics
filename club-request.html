@@ -26,12 +26,13 @@
   a { color: #22d3ee; }
   button.go, a.go { display: inline-block; margin-top: 16px; min-height: 44px; border: 0; border-radius: 12px; padding: 10px 18px; background: #22d3ee; color: #02182f; font: inherit; font-weight: 900; text-decoration: none; }
   button.go:disabled { opacity: .6; }
+  .help { margin: 14px 0 0; font-size: 14px; }
   .err { color: #ff8a8a; font-weight: 700; min-height: 1.4em; margin: 10px 0 0; }
   .trap { position: absolute; left: -5000px; width: 1px; height: 1px; overflow: hidden; }
   #done { display: none; }
   body.sent #ask { display: none; }
   body.sent #done { display: block; }
-  [lang="en"] { display: none; }
+  body [lang="en"] { display: none; }
   body.en [lang="fr"] { display: none; }
   body.en [lang="en"] { display: revert; }
 </style>
@@ -59,6 +60,7 @@
       <p class="err" id="err" role="alert"></p>
       <button class="go" id="send" type="submit"><span lang="fr">Envoyer ma demande</span><span lang="en">Send my request</span></button>
     </form>
+    <p class="help"><a href="aide.html#club"><span lang="fr">Guide pas à pas : créer mon club</span><span lang="en">Step-by-step guide: create my club</span></a></p>
   </section>
 
   <section id="done">
@@ -66,6 +68,7 @@
     <p lang="fr">Merci. Nous la regardons et nous validons ton club. <b>Crée dès maintenant ton compte</b> avec l’adresse <b class="mail"></b> : dès la validation, tu administreras ton club.</p>
     <p lang="en">Thank you. We will review it and approve your club. <b>Create your account now</b> with the address <b class="mail"></b>: as soon as it is approved, you will administer your club.</p>
     <a class="go" href="index.html"><span lang="fr">Créer mon compte</span><span lang="en">Create my account</span></a>
+    <p class="help"><a href="aide.html#club"><span lang="fr">Voir le guide pas à pas</span><span lang="en">See the step-by-step guide</span></a></p>
   </section>
 </main>
 <script src="vendor/supabase/supabase.js"></script>

@@ -493,7 +493,7 @@
       '</nav>' +
       '<div class="ad-me">' +
       (clubs ? '<select id="adClub" class="ad-in" aria-label="Club">' + clubs + '</select>' : '') +
-      '<button class="ad-btn ghost sm" id="adOut">Se déconnecter</button><a class="ad-mut" href="index.html">← Retour à l’appli</a></div></aside>' +
+      '<button class="ad-btn ghost sm" id="adOut">Se déconnecter</button><a class="ad-mut" href="index.html">← Retour à l’appli</a> <a class="ad-mut" href="aide.html#club" target="_blank" rel="noopener">Aide : créer mon club</a></div></aside>' +
       '<main>' +
       inner +
       '</main>';

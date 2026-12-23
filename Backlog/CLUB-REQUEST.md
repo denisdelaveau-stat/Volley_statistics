@@ -1,4 +1,6 @@
-# Demande de création de club (à construire, décidé le 2026-12-23)
+# Demande de création de club (construit le 2026-12-23)
+
+**État : construit et fusionné** (migrations 029 à 032, spécifications `UI-ADMIN-31` et `-34`, `SYS-SHARE-35` et `-36`). Page de demande `club-request.html`, écran « Demandes » de la console, guide officiel `aide.html#club`, plan de test manuel `Backlog/SYS-MANUAL-TESTS.md` §8. Décision 1 : option C (compteur dans la console) ; l'envoi automatique d'e-mails (option A) est à revoir près du lancement.
 
 Le parcours voulu par le propriétaire :
 
