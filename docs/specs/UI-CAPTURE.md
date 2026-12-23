@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-CAPTURE` |
 | Status | Current |
-| Version | 1.21 |
+| Version | 1.22 |
 | Applies to | Volley Horizon v1.29.0+ |
 | Last review | 2026-12-23 |
 | Source of truth | `runtime-input.js`, `runtime-input.css`, `js/voice-capture.js` (SPEECH), `js/index-capture-tools.js`, `js/index-capture-engine.js`, `index.html` (`#capturePanel`), `css/index-*.css` |
@@ -48,12 +48,12 @@ result. It shows the score and the sets, lets the scorer correct the last action
 | `UI-CAPTURE-06` | The results are « ✓ POSITIF » (point), « ○ NEUTRE » and « × ERREUR », except for the serve and the reception, which are graded (`-23`); choosing a result records the action immediately as one event, identical whatever the mode. | DOM-MATCH-01 to -03 |
 | `UI-CAPTURE-07` | « Changer de joueur » clears the selection in progress without recording anything. | Product |
 | `UI-CAPTURE-08` | Duplicate status taps are guarded for 300 ms in FLOW and 500 ms in the other modes; FLOW selection remains available immediately after a recorded event. An event whose identifier already exists is refused. | Robustness |
-| `UI-CAPTURE-09` | A message confirms the last recording; the status line shows « Dernière : » and the last action, or « Prêt pour une nouvelle action. ». | Feedback |
+| `UI-CAPTURE-09` | A message confirms the last recording; the status line shows « Dernière : » and the last action, or « Prêt pour une nouvelle action. »; in SCORE it reads « Dernier point : <équipe> (12–0) », shown in landscape too (passe 1.0, S18). | Feedback |
 | `UI-CAPTURE-10` | « Annuler » removes the last event and its score change in one step. | Product |
 
 Outside FOCUS, the selected player and action remain clearly highlighted until a status is recorded. Where role-preferred action highlights apply, they remain distinct and visible alongside the selection highlight. FOCUS keeps its existing selection behavior.
 
-The visible mode tabs label FLOW as **POKER**; the internal mode identifiers remain unchanged. The tabs read FOCUS · POKER · SPEECH.
+The visible mode tabs label FLOW as **POKER**; the internal mode identifiers remain unchanged. The tabs read FOCUS · POKER · VOIX (VOICE in English; SPEECH stays the identifier, passe 1.0, S10). POKER writes a small word under each result symbol: « POSITIF », « NEUTRE », « ERREUR » (S20). The block action reads « CONTRE ».
 In POKER, the opponent A button is as wide as one adjacent player button is high, while spanning both player rows; the A label matches the player-number font size. POKER action labels use the interface language, like the other modes.
 
 **Fit to screen.** In every mode the input area takes exactly the screen height left under the score header (iPhone 13
@@ -81,8 +81,8 @@ the status column, players on the right).
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-CAPTURE-15` | When a set is won, a box shows « SET N TERMINÉ », the winner and the score, the sets, and « DÉMARRER LE SET N+1 → »; the input is locked (DOM-MATCH-09). The Coach View end-of-set card opens over it at once (UI-COACH-SET-SUMMARY-01). | Product |
-| `UI-CAPTURE-16` | In a COMPLET match, « DÉMARRER LE SET N+1 » opens the set line-up sheet (UI-SETLINEUP); in SCORE and JOUEUR it opens the set start sheet (`-28`); the new set starts only once the line-up is confirmed. | FIVB 7.3.2 |
+| `UI-CAPTURE-15` | When a set is won, a box shows « SET N TERMINÉ », the winner and the score, the sets, and « PRÉPARER LE SET N+1 → » (the sheet it opens says « DÉMARRER », so there is one start button, passe 1.0, S23); the input is locked (DOM-MATCH-09). The Coach View end-of-set card opens over it at once (UI-COACH-SET-SUMMARY-01). | Product |
+| `UI-CAPTURE-16` | In a COMPLET match, « PRÉPARER LE SET N+1 » opens the set line-up sheet (UI-SETLINEUP); in SCORE and JOUEUR it opens the set start sheet (`-28`); the new set starts only once the line-up is confirmed. | FIVB 7.3.2 |
 | `UI-CAPTURE-17` | When the match is won, the box shows the winner, the sets and the set scores, the button reads « MATCH TERMINÉ » and stays disabled; the match status becomes `completed`. Below it, « MVP » opens the match MVP dialog (UI-COACH-MVP-03). | DOM-MATCH-08 |
 | `UI-CAPTURE-18` | « ⇄ Remplacement » opens the substitution and libero sheet (UI-SUBS). | Product |
 | `UI-CAPTURE-19` | FLOW1 uses separate blue action (`rgba(13, 54, 93, 0.72)`), violet status (`rgba(155, 114, 243, 0.56)`) and emerald player (`rgba(32, 199, 102, 0.32)`) section backgrounds. Player cards use the shared role palette. SET and DEFENCE are centered together as a pair beneath the action grid. | `docs/img/capture/flow1_portrait_reference.jpg`; `css/index-theme.css`; `runtime-input.css` |
@@ -97,9 +97,9 @@ the status column, players on the right).
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-CAPTURE-26` | **SCORE** (UI-WIZARD-11). Under the score header, two large buttons, one per team (our team, the opponent), each « +1 »; the side that serves shows « au service ». A tap records one event with the result `point` and no action: author `T` (role `TEAM`) for our team, `A` for the opponent; it counts like any point (DOM-MATCH-01, -13). In a synchronized match the server keeps such a point as it is (no player, no action): it checks only the envelope of an event, never its payload (SYS-SERVER). There are no mode tabs and no « ⇄ Remplacement »; « Annuler », the history and the end of set work as in COMPLET. | Product owner, 2026-12-18 |
+| `UI-CAPTURE-26` | **SCORE** (UI-WIZARD-11). Under the score header, two large buttons, one per team (our team, the opponent), each « +1 »; the side that serves shows « au service ». A tap records one event with the result `point` and no action: author `T` (role `TEAM`) for our team, `A` for the opponent; it counts like any point (DOM-MATCH-01, -13). In a synchronized match the server keeps such a point as it is (no player, no action): it checks only the envelope of an event, never its payload (SYS-SERVER). There are no mode tabs and no « ⇄ Remplacement »; « Annuler », the history and the end of set work as in COMPLET. During the double-tap guard (500 ms after a point) both buttons are greyed and disabled, so an ignored tap is visible (passe 1.0, S25). | Product owner, 2026-12-18 |
 | `UI-CAPTURE-27` | **JOUEUR** (UI-WIZARD-12). The three input modes FOCUS, POKER and SPEECH stay available and unchanged; only the player tiles change: the followed player (« #7 · Prénom », then « · P2 » with its rotation zone, or « · position inconnue » when no zone was given), « T » « Équipe » (« autre joueuse ») and « A »; the other tiles stay empty in their place, and the fixed FOCUS layout (`-22`) is not used. The followed player is selected by default and the selection comes back to it after each record and each « Annuler »: the scorer enters the action and the status only. Another player of our team or the opponent: « Changer de joueur », then T or A. SPEECH needs no number (the followed player by default; « équipe », « nous », « team », « us » say T). The zone follows the side-outs as in DOM-ROTATION. There are no « +1 » buttons in JOUEUR. | Product owner, 2026-12-18 |
-| `UI-CAPTURE-28` | **Set start sheet** (SCORE and JOUEUR). « DÉMARRER LE SET N+1 » opens « Set N+1 »: « <notre équipe> commence en <service ou réception> (alternance FIVB). Change si besoin. » with SERVICE and RÉCEPTION, the alternation preselected (DOM-MATCH-12); in JOUEUR, « Position de <joueuse> au début du set (facultatif) » with the six zones (a second tap clears it). « Annuler » closes without starting the set; « DÉMARRER LE SET N+1 » stores the choice in `match.setStarts[N+1]` (and, in JOUEUR, the zone in `match.setLineups[N+1]`) and starts the set. The set summary of the Coach View does not open by itself at the end of a set (UI-COACH-25). | Product owner, 2026-12-18 |
+| `UI-CAPTURE-28` | **Set start sheet** (SCORE and JOUEUR). « PRÉPARER LE SET N+1 » opens « Set N+1 »: « <notre équipe> commence en <service ou réception> (on alterne à chaque set). Change si besoin. » with SERVICE and RÉCEPTION, the alternation preselected (DOM-MATCH-12); in JOUEUR, « Position de <joueuse> au début du set (facultatif) » with the six zones (a second tap clears it). « Annuler » closes without starting the set; « DÉMARRER LE SET N+1 » stores the choice in `match.setStarts[N+1]` (and, in JOUEUR, the zone in `match.setLineups[N+1]`) and starts the set. The set summary of the Coach View does not open by itself at the end of a set (UI-COACH-25). | Product owner, 2026-12-18 |
 | `UI-CAPTURE-29` | **Full storage** (audit lot B-3). A point or a substitution that the device cannot write is never lost in silence: the capture shows « Enregistrement impossible : plus de place sur l’appareil » (another failure gives the browser's reason), the score and the journal stay as before, the selection is kept, and a second tap once there is room records the point once. The journal and the chart data are written together or not at all. A refused substitution keeps the sheet open with the reason and the previous line-up. A failure after the point is written never blocks the capture. | Data integrity |
 
 ## 5. States, errors and edge cases
@@ -190,3 +190,4 @@ Steps are headings; selected buttons have `aria-pressed`; the options and substi
 | 1.19 | 2026-12-21 | Release 1.0 check: a team point without a player (SCORE « +1 », JOUEUR tile T) is kept by the server as it is, no migration needed; proved by TEST_SYS (`-26`, `-27`). |
 | 1.20 | 2026-12-22 | « MVP » button in the « MATCH TERMINÉ » box (`-17`, UI-COACH-MVP-03). |
 | 1.21 | 2026-12-23 | Passe 1.0 saisie (S07): the touch GAMEPAD mode is removed, three tabs FOCUS · POKER · SPEECH; a stored GAMEPAD choice opens the default mode; the physical controller stays (`-02`, `-03`, `-05`, `-27`). |
+| 1.22 | 2026-12-23 | Passe 1.0 saisie: « Dernier point » in SCORE (S18, `-09`); « PRÉPARER LE SET » then one « DÉMARRER » in the sheet, « on alterne à chaque set » (S23, `-15`, `-16`, `-28`); VOIX tab, CONTRE, words under the POKER symbols (S10, S20); SCORE buttons greyed during the guard (S25, `-26`). |

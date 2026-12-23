@@ -60,7 +60,7 @@ def test_set_end_lock_undo_next_set_and_exports(browser):
     assert _score(page) == ["26", "24"] and _locked(page)
     assert page.inner_text("#setOverTitle") == "SET 1 TERMINÉ"
     assert "26-24" in page.inner_text("#setOverText") and "Sets 1 : 0" in page.inner_text("#setOverText")
-    assert page.inner_text("#nextSetBtn") == "DÉMARRER LE SET 2 →"
+    assert page.inner_text("#nextSetBtn") == "PRÉPARER LE SET 2 →"
     # The end-of-set card opens over the capture (UI-COACH-SET-SUMMARY-01); « Fermer » goes back to it.
     _close_set_summary(page)
 

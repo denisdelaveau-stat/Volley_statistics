@@ -38,11 +38,12 @@ def test_home_workspace_navigation_and_back_paths(browser):
 
     page.locator("#homeSetupCapture").click()
     assert page.locator("#setupCaptureTitle").inner_text() == "SETUP & CAPTURE"
-    assert page.locator("#setupCaptureScreen .navigation-mode").inner_text() == "WRITE ACCESS"
+    assert page.locator("#setupCaptureScreen .navigation-mode").count() == 0  # no « write access » kicker (passe 1.0, S09)
     assert page.locator("#setupCaptureScreen .navigation-card strong").all_inner_texts() == ["MATCH CAPTURE", "TEAM MANAGEMENT"]
     page.locator("#setupMatchCapture").click()
     assert page.locator("#matchHubTitle").inner_text() == "MATCH CAPTURE"
-    assert page.locator(".match-hub-card .mh-title").all_inner_texts() == ["NEW MATCH", "CONTINUE CAPTURE"]
+    assert page.locator(".match-hub-card .mh-title").first.inner_text() == "NEW MATCH"
+    assert page.locator("#homeContinue").is_hidden()  # no match in progress: no « CONTINUE CAPTURE » card (S22)
     page.locator("#matchHubBack").click()
     page.locator("#setupCaptureBack").click()
 
@@ -75,8 +76,8 @@ def test_match_capture_continue_summary_uses_current_official_match(browser):
     page.reload()
     page.locator("#homeSetupCapture").click()
     page.locator("#setupMatchCapture").click()
-    assert not page.locator("#homeContinue").is_disabled()
-    assert page.locator("#homeContinueInfo").inner_text() == "Resume official data entry"
+    assert page.locator("#homeContinue").is_visible() and not page.locator("#homeContinue").is_disabled()
+    assert page.locator("#homeContinueInfo").inner_text() == "Resume data entry"
     summary = page.locator("#matchHubActiveSummary").inner_text()
     assert "Antibes vs Nice" in summary and "Set 1" in summary and "1 – 0" in summary
     assert not errors

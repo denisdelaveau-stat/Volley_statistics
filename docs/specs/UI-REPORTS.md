@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-REPORTS` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.3 |
 | Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-21 |
+| Last review | 2026-12-23 |
 | Source of truth | `match-hub.js` (`reportHtml`, `reportCsv`, `download`), `index.html` (`#matchReportDialog`), `js/index-report.js` (`window.VolleyReport`), `js/index-match-rules.js` (`VolleyStats`), `js/index-navigation-new-match.js` (`saveMatchJson`) |
 | Related specs | UI-REPORTS-GENERATION (full match report), UI-LIBRARY (entry), UI-HUB (save before a new match), UI-COACH-25 and UI-LIBRARY-31 (COMPLET only), DOM-STATS-20, SYS-JSON-03, SYS-SEC-08 |
 
@@ -30,10 +30,10 @@ generated on the device and available offline.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-REPORTS-01` | « RAPPORTS DE MATCH » shows the selected match (name, state, « LECTURE SEULE », event count) or « Sélectionnez un match pour préparer ses rapports. », with « Rapport de match (HTML interactif) », « Rapport PDF (impression) », « Fiche joueur » and « Exporter la fiche joueur » (UI-REPORTS-GENERATION-23), « Exporter les événements (HTML) », « Exporter les événements CSV », « Exporter le JSON officiel » and « Les exports sont générés localement et restent disponibles hors ligne. ». | Product |
+| `UI-REPORTS-01` | « RAPPORTS DE MATCH » shows the selected match (name, state, « LECTURE SEULE », event count) or « Sélectionne un match pour préparer ses rapports. », with « Rapport de match (HTML interactif) », « Rapport PDF (impression) », « Fiche joueur » and « Exporter la fiche joueur » (UI-REPORTS-GENERATION-23), « Exporter les événements (HTML) », « Exporter les événements CSV », « Exporter le JSON officiel » and « Les exports sont générés localement et restent disponibles hors ligne. ». | Product |
 | `UI-REPORTS-02` | The HTML report is one standalone file in the interface language: « LECTURE SEULE » and state, match name, date, result, event count, then one row per event (number, set, player, action, result, score) and « Généré localement par Volley Horizon version. ». | Product |
 | `UI-REPORTS-03` | The CSV has the header `Sequence,Set,Player,Action,Result,HomeScore,AwayScore` (kept in English for spreadsheets), one line per event, every cell quoted, CRLF line endings. | Interoperability |
-| `UI-REPORTS-04` | « Exporter le JSON officiel » writes the stored document unchanged (Capture v1 or unified v2.1). | SYS-JSON-03 |
+| `UI-REPORTS-04` | « Exporter le fichier du match (JSON) » writes the stored document unchanged (Capture v1 or unified v2.1). | SYS-JSON-03 |
 | `UI-REPORTS-05` | Saving from the Match Hub downloads the active match as a Capture v1 file (`{format, version, savedAt, match, score, events, chartData, timeouts}`), the score being the last chart point (SYS-DATA 6.5); on iPhone and iPad the file goes through the share sheet when the browser allows it. | UI-HUB-05 |
 | `UI-REPORTS-06` | File names are built from the match name with safe characters only (`<name>.html`, `<name>_events.csv`, `<name>.json`). | SYS-SEC-08 |
 | `UI-REPORTS-07` | The detailed report (`VolleyReport.build`) gives the result, the sets table (score, winner, substitution count without libero changes), per-player points / faults / neutral by action, team totals, opponent points, the attacker cards, the substitutions (libero changes labelled) and the action log. | DOM-STATS-20 |
@@ -81,3 +81,4 @@ Native `<dialog>`; the report HTML declares its language (`<html lang>`). Texts:
 | 1.0 | 2026-11-28 | First version; replaces the reports part of `docs/archive/superseded-specs/VolleyLive_Match_Library_Specification.md`; documents the detailed report and its missing entry. |
 | 1.1 | 2026-11-29 | `-01`: the full match report, its PDF and the player page join the dialog (UI-REPORTS-GENERATION); the simple report is now « Exporter les événements (HTML) ». |
 | 1.2 | 2026-12-21 | Audit lot D: `-08` reports for COMPLET matches only (SCORE and JOUEUR open in the Spectator View); `-05` the saved file carries the timeouts and uses the share sheet on iPhone and iPad. |
+| 1.3 | 2026-12-23 | Passe 1.0 saisie (S08, S09): « Sélectionne », « Exporter le fichier du match (JSON) » (`-01`, `-04`). |

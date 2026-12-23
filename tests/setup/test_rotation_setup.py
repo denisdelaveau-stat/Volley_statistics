@@ -65,8 +65,9 @@ def test_settings_and_new_match_sequence(browser):
     assert page.locator(".su-steps").is_hidden()
     page.select_option("#suTeamSelect", "Antibes U18")
     page.fill("#suOpp", "Nice")
-    assert "Antibes U18_vs_Nice" in page.locator("#suName").input_value()
-    assert page.locator("#suNext").inner_text() == "VALIDER"
+    # A readable name in the field; the stored title stays « Antibes U18_vs_Nice_<date> » (passe 1.0, S13).
+    assert page.locator("#suName").input_value().startswith("Antibes U18 – Nice · ")
+    assert page.locator("#suNext").inner_text() == "SUIVANT"  # SUIVANT at every step but the last (S16)
     page.click("#suNext")
 
     assert page.locator("#suS1").inner_text() == "2 ÉQUIPE"
@@ -99,6 +100,7 @@ def test_settings_and_new_match_sequence(browser):
 
     match = page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.match.v1'))")
     assert match["detailLevel"] == "advanced"
+    assert match["name"].startswith("Antibes U18_vs_Nice_")  # the stored title stays technical (S13)
     assert match["format"]["setsToWin"] == 2
     assert match["startingRotation"] == {"p1": 1, "p2": 3, "p3": 4, "p4": 7, "p5": 5, "p6": 6}
     assert match["startingLineup"]["libero"] == 2

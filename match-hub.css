@@ -286,6 +286,9 @@
 .match-hub-card.mh-new .mh-subtitle {
   color: var(--mh-text, #fff);
 }
+.match-hub-card.mh-continue[hidden] {
+  display: none !important; /* .match-hub-card forces display: grid !important */
+}
 .match-hub-card.mh-continue {
   grid-template-rows: auto auto;
   padding-bottom: 11px !important;

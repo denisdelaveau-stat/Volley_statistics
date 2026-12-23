@@ -23,8 +23,24 @@
     var d = new Date();
     return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
   }
+  // The stored title stays « Team_vs_Opponent_YYYY-MM-DD »: other screens split it on « _vs_ » (passe 1.0, S13).
   function defName(team, opp) {
     return (team || 'Team_A') + '_vs_' + (opp || 'Opponent') + '_' + today();
+  }
+  // What the scorer reads in the field while the name is automatic: « Antibes U18 – Nice · 23 déc. 2026 ».
+  function shownName() {
+    if (!S.nameAuto) return S.name;
+    var day = new Date().toLocaleDateString(i18n.lang ? i18n.lang() : 'fr', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+    return (S.teamName || '') + ' – ' + (S.opp.trim() || '…') + ' · ' + day;
+  }
+  // The title to keep: the automatic one until the scorer types a name of their own.
+  function readName() {
+    if (S.nameAuto) return defName(S.teamName, S.opp);
+    return (($('suName') && $('suName').value) || S.name || defName(S.teamName, S.opp)).trim();
   }
   function fileName(n) {
     return (
@@ -144,6 +160,7 @@
     var c = $('homeContinue'),
       info = $('homeContinueInfo');
     c.disabled = !match;
+    c.hidden = !match; // no match in progress: the card is not shown (passe 1.0, S22)
     if (!match) {
       info.textContent = i18n.t('hub.noSavedMatch');
       return;
@@ -275,7 +292,7 @@
   }
   function keepTyped() {
     S.opp = (($('suOpp') && $('suOpp').value) || S.opp).trim();
-    S.name = (($('suName') && $('suName').value) || S.name).trim();
+    S.name = readName();
   }
   function choosePlanned(p) {
     S.planned.chosen = p;
@@ -471,7 +488,7 @@
         if (quotaFull()) S.mode = 'local';
         if ($('suCapture')) {
           S.opp = (($('suOpp') && $('suOpp').value) || S.opp).trim();
-          S.name = (($('suName') && $('suName').value) || S.name).trim();
+          S.name = readName();
           renderSetup();
         }
       })
@@ -700,7 +717,7 @@
           .join('');
       var h =
         '<div class="setup-intro"><div class="su-card"><div class="setup-intro-title">' +
-        esc(i18n.t('wizard.chooseTeam')) +
+        esc(i18n.t('wizard.teamLabel')) +
         '</div><select id="suTeamSelect" class="su-select"' +
         (names.length ? '' : ' disabled') +
         '>' +
@@ -726,13 +743,13 @@
           '"><label class="field-label" for="suName">' +
           esc(i18n.t('wizard.matchName')) +
           '</label><input type="text" id="suName" value="' +
-          esc(S.name) +
+          esc(shownName()) +
           '"><div class="su-hint">' +
           esc(i18n.t('wizard.matchNameHint')) +
           '</div></div>' +
           captureCard();
       body.innerHTML = h + '</div>';
-      next.textContent = i18n.t('wizard.validate');
+      next.textContent = i18n.t('wizard.next'); // SUIVANT at every step but the last (passe 1.0, S16)
       next.disabled = !S.teamKey || !S.opp.trim();
       return;
     }
@@ -861,7 +878,7 @@
     var b = e.target.closest && e.target.closest('[data-capture-mode]');
     if (!b || b.disabled) return;
     S.opp = (($('suOpp') && $('suOpp').value) || S.opp).trim();
-    S.name = (($('suName') && $('suName').value) || S.name).trim();
+    S.name = readName();
     S.mode = b.dataset.captureMode === 'synchronized' ? 'synchronized' : 'local';
     renderSetup();
   });
@@ -888,7 +905,7 @@
       if (S.nameAuto) {
         S.name = defName(S.teamName, S.opp);
         var nameField = $('suName');
-        if (nameField) nameField.value = S.name;
+        if (nameField) nameField.value = shownName();
       }
       var n = $('suNext');
       if (n) n.disabled = !S.teamKey || !S.opp.trim();
@@ -979,7 +996,7 @@
     }
     if (S.step === 0) {
       S.opp = (($('suOpp') && $('suOpp').value) || S.opp).trim();
-      S.name = (($('suName') && $('suName').value) || S.name || defName(S.teamName, S.opp)).trim();
+      S.name = readName();
       if (!S.teamKey) {
         $('suMsg').textContent = i18n.t('wizard.errorTeam');
         return;

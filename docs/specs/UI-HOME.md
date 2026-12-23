@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.27 |
+| Version | 1.28 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-23 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
@@ -31,7 +31,7 @@ it, the navigation between screens, and Settings.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-HOME-01` | Home shows, over the official artwork shown in every theme (a coach in front of a holographic Coach View in a gym during a match, in one file `images/home/home-scene.jpg` at 2:3; portrait: the picture fills the whole page, only cropped at the sides, never stretched, the brand above the cards and all the cards visible in the foreground at the bottom, over the court; landscape: the picture at full height on the left, not resized, the brand and the cards on the right; the brand stays light with a dark halo for legibility, only the cards follow the theme), the brand « Volley Horizon », (the cards shown depend on the role, `-17`) a compact write card « ACCÈS EN ÉCRITURE · PRÉPARATION & SAISIE », a compact read card « LECTURE SEULE · ANALYSE & CONSULTATION », the « RÉGLAGES » card — without tagline or explanation lines under the titles — and the build label « Version `<VERSION>` · build `<n>` » (the branch only in its tooltip), stamped at each commit by `tools/stamp_build.py` (`n` = commits of the branch, merged commits included). | Product |
+| `UI-HOME-01` | Home shows, over the official artwork shown in every theme (a coach in front of a holographic Coach View in a gym during a match, in one file `images/home/home-scene.jpg` at 2:3; portrait: the picture fills the whole page, only cropped at the sides, never stretched, the brand above the cards and all the cards visible in the foreground at the bottom, over the court; landscape: the picture at full height on the left, not resized, the brand and the cards on the right; the brand stays light with a dark halo for legibility, only the cards follow the theme), the brand « Volley Horizon », (the cards shown depend on the role, `-17`) a compact write card « MODIFIABLE · PRÉPARATION & SAISIE », a compact read card « LECTURE SEULE · ANALYSE & CONSULTATION », the « RÉGLAGES » card — without tagline or explanation lines under the titles — and the build label « Version `<VERSION>` · build `<n>` » (the branch only in its tooltip), stamped at each commit by `tools/stamp_build.py` (`n` = commits of the branch, merged commits included). | Product |
 | `UI-HOME-02` | PRÉPARATION & SAISIE offers, in this order, « SAISIE DE MATCH » (UI-HUB) and « GESTION DES ÉQUIPES » (UI-TEAMS), and reminds that score, service, rotation and events can only be changed in Match Capture. | SYS-ARCH-07 |
 | `UI-HOME-03` | ANALYSE & CONSULTATION offers, in this order, « BIBLIOTHÈQUE DE MATCHS », « VUE COACH », « VUE SPECTATEUR » and « RAPPORTS DE MATCH », and reminds that nothing can be changed from these views. Coach View, Spectator View and reports are always reached through a match chosen in the Match Library, which then offers only the action of the card chosen (UI-LIBRARY-18). | SYS-ARCH-07 |
 | `UI-HOME-04` | In the Nuit theme, write navigation is cyan and read navigation violet; in Carbone, Clair and Intense, the write card carries the theme accent and the read card stays neutral (SYS-DESIGN-09). Red, green and yellow are not used for navigation. | SYS-DESIGN |
@@ -156,3 +156,4 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.25 | 2026-12-21 | `-25`: the device reports a refused point (SYS-SERVER-20), text version 3. |
 | 1.26 | 2026-12-23 | Passe 1.0 saisie (S02): no TEST role any more; the roles are shown in French (`-18`, `-27`); S03: the home shows « Version … · build … », no branch name (`-01`). |
 | 1.27 | 2026-12-23 | Passe 1.0 saisie (S01): the publishable key ships with the build, the server fields of the account card are no longer shown (`-19`). |
+| 1.28 | 2026-12-23 | Passe 1.0 saisie (S09): the write card kicker reads « MODIFIABLE » (`-01`). |

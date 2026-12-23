@@ -602,7 +602,14 @@ html.runtime-capture-active .score-line {
   background: #4a1520;
 }
 .runtime-flow-status span {
-  display: none;
+  /* A small word under the symbol, as FOCUS writes it (passe 1.0, S20). */
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
 }
 .runtime-flow-status:disabled {
   opacity: 0.82;
@@ -2297,8 +2304,17 @@ html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
 .runtime-score-team:active {
   transform: scale(0.98);
 }
+.runtime-score-team:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
 html[data-entry-mode='SCORE'] .runtime-shell {
   display: flex;
   flex-direction: column;
   height: 100%;
+}
+/* SCORE has no mode tabs: the « Dernier point » line stays shown in landscape too (passe 1.0, S18). */
+html.runtime-fit[data-entry-mode='SCORE'] .runtime-footer .runtime-last {
+  display: block;
+  text-align: center;
 }

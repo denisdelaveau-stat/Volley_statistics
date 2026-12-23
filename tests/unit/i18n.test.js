@@ -117,6 +117,19 @@ test('both dictionaries have the same keys, no empty text and the same placehold
   }
 });
 
+// SYS-I18N-11 (passe 1.0, S08): the French texts say « tu », never « vous ».
+test('the French texts use tu, not vous', () => {
+  const { VolleyI18nMessages: M } = load();
+  const formal =
+    /\b(vous|votre|vos)\b|-vous\b|\b(Créez|Choisissez|Sélectionnez|Touchez|Appuyez|Saisissez|Vérifiez|Ajoutez|Utilisez|Suivez|Scannez|Dites|Maintenez|Réessayez|Cochez|Soyez)\b/i;
+  const found = Object.entries(M.fr).filter(([, v]) => formal.test(v));
+  assert.deepEqual(
+    found.map(([k]) => k),
+    [],
+    'texts with vous'
+  );
+});
+
 test('every key used in the code exists, and every key is used', () => {
   const { VolleyI18nMessages: M } = load();
   const defined = new Set(Object.keys(M.fr));

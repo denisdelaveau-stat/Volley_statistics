@@ -55,7 +55,7 @@ def test_gamepad_mode_is_gone_and_a_stored_choice_falls_back(browser):
 def test_runtime_options_are_available_and_persisted(browser):
     page, errors = open_runtime(browser)
     # BOARD was replaced by SPEECH, the last tab (UI-CAPTURE-VOICE).
-    assert page.locator(".runtime-mode-tabs [data-runtime-mode]").all_inner_texts() == ["FOCUS", "POKER", "SPEECH"]
+    assert page.locator(".runtime-mode-tabs [data-runtime-mode]").all_inner_texts() == ["FOCUS", "POKER", "VOIX"]
     page.locator('[data-runtime-options]').click()
     assert page.locator('[data-runtime-pref-mode]').count() == 3
     assert page.locator('[data-runtime-pref-mode="SPEED"]').count() == 0
@@ -502,7 +502,7 @@ def test_flow_shows_player_action_and_shared_status_sections(browser):
     # #3 is still selected (a second tap would deselect it): the status records the action.
     page.locator('[data-runtime-result="neutral"]').click()
     assert page.locator(".runtime-flow-last").inner_text() == (
-        "Dernière action : #3 · Attaque · Continue"
+        "Dernière action : #3 · Attaque · Neutre"
     )
     assert errors == []
     page.close()
@@ -581,7 +581,7 @@ def test_flow1_matches_action_and_player_card_visuals(browser):
     assert all(abs(box[1] - action_boxes[0][1]) < 1 for box in status_boxes)
     assert page.locator('[data-runtime-result="point"] span').evaluate(
         "node => getComputedStyle(node).display"
-    ) == "none"
+    ) == "block"  # a word under the symbol (passe 1.0, S20)
     assert page.locator('[data-runtime-author="3"]').evaluate(
         "node => getComputedStyle(node).backgroundColor"
     ) == "rgb(255, 209, 214)"

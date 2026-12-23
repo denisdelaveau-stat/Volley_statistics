@@ -605,6 +605,7 @@
     if (button) {
       button.disabled = !state.active;
       button.setAttribute('aria-disabled', state.active ? 'false' : 'true');
+      button.hidden = !state.active; // no match in progress: the card is not shown (passe 1.0, S22)
     }
     if (!state.active) {
       if (info) info.textContent = t('hub.noActive');

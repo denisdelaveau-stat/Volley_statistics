@@ -168,7 +168,8 @@ h2 {
   cursor: pointer;
   touch-action: manipulation;
 }
-.stats-toggle span {
+.stats-toggle #historyArrow {
+  /* The label stays on the left, the arrow alone on the right (passe 1.0, S23: « ▼HISTORIQUE » before). */
   float: right;
 }
 .stats-toggle[aria-expanded='true'] {
@@ -1249,7 +1250,7 @@ h2 {
   font-size: 12px;
   color: var(--ix-muted, #64748b);
   margin-top: 4px;
-  word-break: break-all;
+  overflow-wrap: break-word; /* long words only, never in the middle of a word (passe 1.0, S14) */
 }
 /* ---- sets / match end ---- */
 .sets-line {

@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-JSON` |
 | Status | Current |
-| Version | 1.3 |
+| Version | 1.4 |
 | Applies to | Volley Horizon v1.29.0 (document schema 2.1.0) |
-| Last review | 2026-12-21 |
+| Last review | 2026-12-23 |
 | Source of truth | `docs/volley-live.match.schema.v2.1.json` (normative JSON Schema), `statistics/adapter.js` (`window.VolleyStatsAdapter`), `statistics/data/match_record_reference.json` (the single reference match, SYS-QA-13) |
 | Related specs | SYS-DATA (Capture v1 storage), SYS-SEC (import validation), DOM-LINEUP, DOM-LIBERO, UI-LIBRARY (import), UI-REPORTS (export), UI-COACH, UI-SPECTATOR |
 
@@ -38,7 +38,7 @@ the Coach and Spectator views.
 |---|---|---|
 | `SYS-JSON-01` | The application reads two document formats: unified v2.1 and Capture v1; any other document is refused with « Format non reconnu : utilisez un document volley-live v2.1 (ou un export Capture v1 à migrer). ». | Product contract |
 | `SYS-JSON-02` | A unified document is accepted for schema version 2.x after validation; another major version is refused. | Compatibility |
-| `SYS-JSON-03` | The capture writes Capture v1; unified v2.1 documents enter the application by import (Match Library) or as reference fixtures. The « Exporter le JSON officiel » export writes the stored document unchanged, in its own format. | As built |
+| `SYS-JSON-03` | The capture writes Capture v1; unified v2.1 documents enter the application by import (Match Library) or as reference fixtures. The « Exporter le fichier du match (JSON) » export writes the stored document unchanged, in its own format. | As built |
 
 ### 4.2 Unified v2.1 contract
 
@@ -128,3 +128,4 @@ Not applicable. Validation messages: `adapter.*` keys (SYS-I18N).
 | 1.1 | 2026-11-29 | Capture v1 documents may carry `timeouts` (UI-COACH-SET-SUMMARY-28). |
 | 1.2 | 2026-12-08 | The canonical fixture is the single reference match `match_record_reference.json` (SYS-QA-13). |
 | 1.3 | 2026-12-21 | Audit lot D: the match fields of the entry modes and of the synchronized capture travel unchanged in a Capture v1 (§6). |
+| 1.4 | 2026-12-23 | Passe 1.0 saisie (S09): the export entry reads « Exporter le fichier du match (JSON) » (`-03`). |

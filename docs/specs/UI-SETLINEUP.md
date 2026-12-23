@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `UI-SETLINEUP` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-11-27 |
-| Source of truth | `js/index-set-lineup.js` (`window.VolleySetLineup`), `runtime-input.css` (`.set-lineup-*`), `js/index-capture-tools.js` (« DÉMARRER LE SET N ») |
+| Last review | 2026-12-23 |
+| Source of truth | `js/index-set-lineup.js` (`window.VolleySetLineup`), `runtime-input.css` (`.set-lineup-*`), `js/index-capture-tools.js` (« PRÉPARER LE SET N ») |
 | Related specs | DOM-LINEUP, DOM-LIBERO, UI-CAPTURE (end of set), UI-WIZARD (set 1 line-up) |
 
 ## 1. Purpose
@@ -28,7 +28,7 @@ See DOM-LINEUP (roles, setter zone).
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-SETLINEUP-01` | « DÉMARRER LE SET N → » opens the sheet « Composition du set N », with the rule reminder (« Règle FIVB 7.3.2 : la composition peut changer à chaque set… »). | FIVB 7.3.2 |
+| `UI-SETLINEUP-01` | « PRÉPARER LE SET N → » (passe 1.0, S23) opens the sheet « Composition du set N », with the rule reminder (« Règle FIVB 7.3.2 : la composition peut changer à chaque set… »). | FIVB 7.3.2 |
 | `UI-SETLINEUP-02` | The sheet is filled with the previous set's line-up: setter zone (P1…P6), one player per role (Passeur, Réceptionneur-attaquant 1, Central 1, Pointu, Réceptionneur-attaquant 2, Central 2); when the stored line-up does not name the roles, they are read from the rotation starting at the setter. | DOM-LINEUP-04 |
 | `UI-SETLINEUP-03` | A court preview (P4 P3 P2 / P5 P6 P1) shows the number and name of the player in each zone and follows every change at once. | Product |
 | `UI-SETLINEUP-04` | Each role list offers the present players who are not liberos. | DOM-LINEUP-06 |
@@ -76,3 +76,4 @@ Modal dialog labelled by its title; setter zone buttons use `aria-pressed`; sele
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-27 | First version, written with the feature. |
+| 1.1 | 2026-12-23 | Passe 1.0 saisie (S23): the sheet is opened by « PRÉPARER LE SET N → » (`-01`). |

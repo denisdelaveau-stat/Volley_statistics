@@ -230,7 +230,8 @@
     );
   }
   function modeLabel(mode) {
-    return mode === 'FLOW' ? 'POKER' : mode;
+    // Visible names (passe 1.0, S10): POKER for FLOW, VOIX / VOICE for SPEECH; the identifiers stay.
+    return mode === 'FLOW' ? 'POKER' : mode === 'SPEECH' ? t('runtime.modeSpeech') : mode;
   }
   function actionMeta(id) {
     for (var i = 0; i < ACTIONS.length; i++) if (ACTIONS[i].id === id) return ACTIONS[i];
@@ -742,17 +743,20 @@
       e = list[list.length - 1];
     if (!e) return t('runtime.noEvent');
     if (e.type === 'SUBSTITUTION') return t('runtime.lastSubstitution', { in: e.playerIn, out: e.playerOut });
+    var sc = e.scoreAfter;
     var who =
-        e.authorSide === 'AWAY' || e.player === 'A'
+      e.authorSide === 'AWAY' || e.player === 'A'
+        ? ENTRY === 'SCORE'
+          ? (M.opponent && M.opponent.name) || 'A'
+          : 'A'
+        : e.player === 'T'
           ? ENTRY === 'SCORE'
-            ? (M.opponent && M.opponent.name) || 'A'
-            : 'A'
-          : e.player === 'T'
-            ? ENTRY === 'SCORE'
-              ? (M.team && M.team.name) || t('runtime.team')
-              : t('runtime.team')
-            : '#' + (e.playerNumber != null ? e.playerNumber : e.player),
-      a = (actionMeta(e.action) || {}).label || e.actionCode || String(e.action || '').toUpperCase(),
+            ? (M.team && M.team.name) || t('runtime.team')
+            : t('runtime.team')
+          : '#' + (e.playerNumber != null ? e.playerNumber : e.player);
+    // SCORE records points only: « Dernier point : Antibes U18 (12–0) » (passe 1.0, S18).
+    if (ENTRY === 'SCORE' && sc) return t('runtime.lastPoint', { who: who, home: sc.home, away: sc.away });
+    var a = (actionMeta(e.action) || {}).label || e.actionCode || String(e.action || '').toUpperCase(),
       graded = Grading.find(e.action, e.result, e.quality),
       s = graded
         ? gradeLabel(e.action, graded.id)
@@ -822,14 +826,19 @@
   }
   // SCORE (mock-up 2): two large buttons; one tap is one point for that team (author T or A, no action).
   function scoreLayout() {
-    var serving = window.VolleyRotation ? window.VolleyRotation.replay(M, currentSetEvents()).serving : null;
+    var serving = window.VolleyRotation ? window.VolleyRotation.replay(M, currentSetEvents()).serving : null,
+      // Greyed while the double-tap guard runs, so an ignored tap is visible (passe 1.0, S25); render() draws them
+      // again when it ends.
+      locked = state.pending || Date.now() < state.lockedUntil;
     function button(side, name) {
       return (
         '<button type="button" class="runtime-score-team runtime-score-' +
         (side === 'T' ? 'us' : 'them') +
         '" data-runtime-score="' +
         side +
-        '"><span class="runtime-score-plus">' +
+        '"' +
+        (locked ? ' disabled' : '') +
+        '><span class="runtime-score-plus">' +
         esc(t('runtime.scorePoint')) +
         '</span><b>' +
         esc(name) +
@@ -1122,7 +1131,8 @@
       render();
       return;
     }
-    if (quickModes && !flowStatusAllowed(result)) return;
+    // SCORE records a point without an action in every input mode: POKER is the default on an iPad (passe 1.0).
+    if (quickModes && ENTRY !== 'SCORE' && !flowStatusAllowed(result)) return;
     if (!resultMeta(result)) {
       state.error = t('runtime.errorBadResult');
       render();

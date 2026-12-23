@@ -208,9 +208,13 @@
           i18n.t('capture.setWonBy', { team: tn(c.winner), score: Math.max(c.a, c.b) + '-' + Math.min(c.a, c.b) }) +
           ' \u00B7 ' +
           i18n.t('capture.setsScore', { a: su.wonA, b: su.wonB });
-        nb.textContent = i18n.t(c.set + 1 === VS.decidingSet(MATCH) ? 'capture.startDecidingSet' : 'capture.startSet', {
-          set: c.set + 1,
-        });
+        // The page button prepares the set; the sheet that opens says « DÉMARRER » (passe 1.0, S23: one start button).
+        nb.textContent = i18n.t(
+          c.set + 1 === VS.decidingSet(MATCH) ? 'capture.prepareDecidingSet' : 'capture.prepareSet',
+          {
+            set: c.set + 1,
+          }
+        );
         nb.dataset.mode = 'next';
         nb.disabled = false;
         panel.classList.add('locked');
