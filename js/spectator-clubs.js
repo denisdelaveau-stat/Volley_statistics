@@ -58,7 +58,8 @@
       if (el.lastElementChild && el.lastElementChild.className === 'clubs-foot') return;
       var f = document.createElement('p');
       f.className = 'clubs-foot';
-      f.innerHTML = '<b>Volley <span>Horizon</span></b> · <a href="index.html">' + esc(t('spectator.clubs.openApp')) + '</a>';
+      f.innerHTML =
+        '<b>Volley <span>Horizon</span></b> · <a href="index.html">' + esc(t('spectator.clubs.openApp')) + '</a>';
       el.appendChild(f);
     }).observe(el, { childList: true });
     // The dots under the wall follow the sideways scroll (W07).

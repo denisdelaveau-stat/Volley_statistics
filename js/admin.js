@@ -1597,7 +1597,8 @@
   function teamDetail(id) {
     var d = state.data;
     var t = id ? teamById(d, id) : null;
-    if (!t) return '<div class="ad-ph">Choisissez une équipe dans la liste pour voir et régler son niveau de visibilité, son effectif et sa photo.</div>';
+    if (!t)
+      return '<div class="ad-ph">Choisissez une équipe dans la liste pour voir et régler son niveau de visibilité, son effectif et sa photo.</div>';
     var f = followOf(t.id);
     var lv = levelOf(f);
     var seg = f
