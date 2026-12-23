@@ -1,0 +1,38 @@
+name: Official calendar
+
+# Every hour, the official FFVolley calendars and standings of the teams linked in the console (docs/specs/SYS-OFFICIAL.md,
+# migration 027, supabase/official-sync.mjs): a source is read when the administrator asked for it (« Mettre à jour »,
+# « Vérifier le lien ») or once a day. SWITCHED OFF until the FFVB gives its written consent:
+#   FFVB_PERMISSION        variable: set it to « granted » only once the written consent is received
+#   OFFICIAL_SYNC_DB_URL   secret: the connection string of the project (production once it exists)
+# GitHub runs a scheduled workflow from the default branch only: it starts once this file is on main.
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: official-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: vars.FFVB_PERMISSION == 'granted'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FFVB_PERMISSION: ${{ vars.FFVB_PERMISSION }}
+      OFFICIAL_SYNC_DB_URL: ${{ secrets.OFFICIAL_SYNC_DB_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Install node dependencies (pg)
+        run: npm ci
+      - name: Read the official pages
+        run: node supabase/official-sync.mjs

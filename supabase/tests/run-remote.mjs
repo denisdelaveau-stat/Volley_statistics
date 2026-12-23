@@ -33,6 +33,7 @@ const PROBES = [
     "exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' " +
       "and policyname = 'club_media_public_logo' and qual like '%is_public_club_logo%')",
   ],
+  ['027_official_calendar', "to_regclass('public.official_sources') is not null"],
 ];
 
 const client = new pg.Client({ connectionString: url, ssl: { rejectUnauthorized: false } });

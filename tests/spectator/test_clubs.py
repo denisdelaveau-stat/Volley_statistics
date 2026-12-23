@@ -64,6 +64,7 @@ window.__dir = %s; window.__page = %s; window.__down = false;
           return Promise.resolve({ data: { clubId: args.p_club, club: 'AS Biot Volley', followed: true } }); }
         if (name === 'club_followed') return Promise.resolve({ data: !!window.__clubFollowed });
         if (name === 'team_public_results') return Promise.resolve({ data: (window.__results || {})[args.p_team] || [] });
+        if (name === 'team_public_standings') return Promise.resolve({ data: (window.__standings || {})[args.p_team] || null });
         if (name === 'public_address') {
           if (args.p_club !== 'as-biot-volley' && args.p_club !== window.__page.clubId) return Promise.resolve({ data: null, error: { message: 'NOT_FOUND' } });
           var tm = window.__page.teams.filter(function (t) { return t.slug === args.p_team || t.id === args.p_team; })[0];

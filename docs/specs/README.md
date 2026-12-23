@@ -35,6 +35,7 @@ Requirements not implemented yet are in `TO_DO/` (release 1.0) or `docs/BACKLOG.
 | [SYS-PWA](SYS-PWA.md) | Offline application, installation and updates | Current |
 | [SYS-SHARE](SYS-SHARE.md) | Server: real-time match sharing, accounts, clubs, share links, supporters, notifications | Current |
 | [SYS-SERVER](SYS-SERVER.md) | Server as built: Supabase database, writing function, access rules, notifications | Current |
+| [SYS-OFFICIAL](SYS-OFFICIAL.md) | Official FFVolley calendar and standings: link, server job, import, standings sheet | Current |
 | [SYS-SEC](SYS-SEC.md) | Security and data integrity | Current |
 | [SYS-QA](SYS-QA.md) | Quality: tests, gate and continuous integration | Current |
 | [SYS-DESIGN](SYS-DESIGN.md) | Visual design system | Current |

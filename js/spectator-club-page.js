@@ -185,10 +185,14 @@
               })
               .join(' · '),
             mvp = mvpText(r.mvp, t);
+          // An official result (SYS-OFFICIAL-15): no sets detail nor MVP, the source instead.
+          if (r.official) sets = t('teamPage.officialShort');
           return (
             '<li class="cp-ev" data-cp-result="' +
-            esc(r.matchId) +
-            '">' +
+            esc(r.matchId || '') +
+            '"' +
+            (r.official ? ' data-cp-official="1"' : '') +
+            '>' +
             dateBox({ day: esc(w.day), month: esc(w.month) }) +
             '<b class="cp-t">' +
             esc(r.team + ' ' + t('clubPage.vs') + ' ' + (r.opponent || t('clubPage.opponent'))) +
