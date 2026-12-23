@@ -750,6 +750,151 @@
 .tp-board {
   display: none;
 }
+/* SYS-OFFICIAL: the official standings pinned on the wall (« feuille imprimée punaisée », variant B of 2026-12-23).
+   On a phone it slides right after the poster; on a wide screen it heads the right column. */
+.tp-sheet {
+  position: relative;
+  order: -1;
+  flex: none;
+  align-self: center;
+  box-sizing: border-box;
+  width: min(76vw, 260px);
+  margin: 8px 0 0;
+  padding: 14px 12px 10px;
+  border: 1px solid #c9c3b4;
+  background: #fbfaf6;
+  box-shadow: 0 12px 22px rgba(0, 0, 0, 0.38);
+  color: #0b1d4d;
+  font:
+    13px Arial,
+    sans-serif;
+  text-align: left;
+  transform: rotate(1.2deg);
+  scroll-snap-align: center;
+  cursor: pointer;
+}
+.tp-sheet::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: #d23b2e;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.4);
+}
+.tp-sheet:focus-visible {
+  outline: 3px solid #ffd447;
+  outline-offset: 4px;
+}
+.tp-sheet-h {
+  display: block;
+  margin: -4px -4px 6px;
+  padding: 6px 8px;
+  background: #0b1d4d;
+  color: #fff;
+  font-family: 'Arial Black', sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+.tp-sheet-h small {
+  display: block;
+  color: #d8b25a;
+  font:
+    700 11px Arial,
+    sans-serif;
+  letter-spacing: 0;
+}
+.tp-sheet table,
+.tp-rank {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tp-sheet th,
+.tp-sheet td {
+  padding: 4px 5px;
+  border-bottom: 1px solid #e2ddd0;
+  text-align: right;
+  white-space: nowrap;
+}
+.tp-sheet th {
+  border-bottom: 2px solid #0b1d4d;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+.tp-sheet td:nth-child(2),
+.tp-sheet th:nth-child(2) {
+  width: 100%;
+  max-width: 120px;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+.tp-sheet td:first-child,
+.tp-sheet th:first-child {
+  text-align: left;
+}
+.tp-sheet tr.me td {
+  background: #d8b25a;
+  font-weight: 900;
+}
+.tp-sheet-f {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  color: #5a6478;
+  font-size: 11px;
+}
+.tp-sheet-f b {
+  color: #2350c9;
+  white-space: nowrap;
+}
+.tp-sheet-none {
+  cursor: default;
+}
+.tp-sheet-none p {
+  margin: 4px 0;
+  color: #5a6478;
+}
+.tp-source {
+  margin-top: 6px;
+  color: #c6d2e8;
+  font:
+    700 11px Arial,
+    sans-serif;
+  letter-spacing: 0.04em;
+}
+.tp-rank th,
+.tp-rank td {
+  padding: 8px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  text-align: right;
+}
+.tp-rank th:nth-child(2),
+.tp-rank td:nth-child(2) {
+  text-align: left;
+}
+.tp-rank th:first-child,
+.tp-rank td:first-child {
+  text-align: left;
+}
+.tp-rank th {
+  color: #9fb3cc;
+  font-size: 11px;
+}
+.tp-rank tr.me td {
+  background: rgba(216, 178, 90, 0.22);
+  color: #f5d98a;
+  font-weight: 800;
+}
+.tp-rank-src {
+  margin: 10px 0 0;
+  color: #9fb3cc;
+  font-size: 12px;
+}
 .tp-card {
   flex: none;
   margin: 0;

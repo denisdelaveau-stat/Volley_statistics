@@ -1003,3 +1003,76 @@ tr.ad-hdet td {
   display: block;
   color: var(--ad-mut);
 }
+
+/* Official FFVolley page of a team (SYS-OFFICIAL, slice CO4). */
+.ad-off {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--ad-line);
+  border-radius: 10px;
+  background: var(--ad-field);
+}
+.ad-off-field {
+  display: grid;
+  gap: 4px;
+  color: var(--ad-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ad-off-pool {
+  color: var(--ad-text);
+  font-size: 13px;
+  font-weight: 800;
+}
+.ad-off-st {
+  justify-self: start;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 11px;
+  font-weight: 800;
+  background: #12d6f229;
+  color: var(--ad-accent);
+}
+.ad-off-st.ok {
+  background: #1a9b5529;
+  color: #1a9b55;
+}
+.ad-off-st.wait,
+.ad-off-st.warn {
+  background: #ffd24a29;
+  color: #b88a00;
+}
+.ad-off-st.bad {
+  background: #ff5a4a24;
+  color: #d8402f;
+}
+.ad-off-err {
+  margin: 0;
+  color: #d8402f;
+  font-size: 12px;
+  font-weight: 700;
+}
+.ad-off-err:empty {
+  display: none;
+}
+.ad-off-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ad-off-change summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--ad-mut);
+  font-size: 12px;
+  cursor: pointer;
+}
+.ad-off-change[open] {
+  display: grid;
+  gap: 8px;
+}
+.ad-off [aria-invalid='true'] {
+  border-color: #d8402f;
+}
