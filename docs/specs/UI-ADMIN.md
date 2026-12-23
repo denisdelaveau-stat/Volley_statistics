@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-ADMIN` |
 | Status | Current |
-| Version | 1.8 |
+| Version | 1.9 |
 | Applies to | Volley Horizon v1.29.0 (console C1, built 2026-12-18) |
 | Last review | 2026-12-22 |
 | Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`); server: `supabase/migrations/008_players.sql` (functions `admin_*`), `014_admin_console.sql` (platform reads), `019_club_media.sql` (logo and photos); `js/admin-media.js` (`window.VolleyAdminMedia`) |
@@ -62,6 +62,9 @@ bulk preparation; the capture of a match stays in the application.
 | `UI-ADMIN-24` | **Calendrier page** (public pages P1, variant B of 2026-12-22). A menu entry « Calendrier » with the number of matches to come lists the planned matches of the club: date and time in the time of the club (France, whatever the computer), team, opponent with (DOM) or (EXT), competition, state (PRÉVU, REPORTÉ, ANNULÉ struck through). « À venir » (until 3 hours after the start) by date, or « Passés » the latest first; a team filter, a search, sorting and CSV as the other lists. | Product owner, 2026-12-22 |
 | `UI-ADMIN-25` | **Planning a match.** « + Prévoir un match », or a row of the list, opens the form beside it: team, date, time, opponent (required, 80 characters), DOMICILE / EXTÉRIEUR, competition, gym « affichée en public » (120 characters), state. A missing opponent or an invalid date is said under the form and nothing is sent; « Enregistrer » calls `save_planned_match` and keeps the match open; « Supprimer » (confirmation) calls `delete_planned_match`. The coach and the administrator of the club plan (SYS-SERVER-22). | Product owner, 2026-12-22 |
 | `UI-ADMIN-26` | **Next match in the team sheet** (variant C). Under the level, « Prochain match »: the first match to come that is not cancelled (date, opponent, place, gym and competition, state), or « Aucun match prévu. »; « Calendrier de l’équipe (n) › » opens the page filtered on the team. | Product owner, 2026-12-22 |
+| `UI-ADMIN-27` | **Publication page** (public pages P6, variant A of 2026-12-22). For the administrator of the club (or of the platform) only, the menu shows « Publication » with the number of results waiting. Head « Publication · club · ce que la page publique montre », « ⬇ CSV ». The rule of the club « Résultats des matchs finis »: PUBLIÉS À LA FIN (default) or APRÈS MON ACCORD, saved at once, with « n en attente » or « Rien en attente ». Two tabs: « Résultats de la saison » and « Journal ». The results of the season (all teams) in a sortable list with search: date, team, opponent, score, MVP (struck through when withdrawn), « Page publique »: PUBLIÉ, EN ATTENTE, PUBLIÉ · MVP RETIRÉ or RETIRÉ. | SYS-SERVER-26 |
+| `UI-ADMIN-28` | **Sheet of a result.** Team – opponent, date, score, points of each set; « Équipe non publique » when its team is not public; the state of the result and of its MVP; the buttons: « Publier » and « Ne pas publier » for a waiting result, « Retirer le résultat » for a published one, « Remettre en ligne » for a withdrawn one, « Retirer le MVP » / « Remettre le MVP » when the MVP is a player or the whole team; then its history (action, before → after, date, author). | SYS-SERVER-26 |
+| `UI-ADMIN-29` | **Journal tab.** Every change of the last 12 months, latest first: date, author (« Système » for a result published or waiting at the end of a match), object, action, before → after; search, sort and CSV. | SYS-SERVER-26 |
 
 ## 5. States, errors and edge cases
 
@@ -114,6 +117,7 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | `UI-ADMIN-18` | `tests/admin/test_console.py::test_health_shows_each_check_with_its_threshold_and_opens_what_to_look_at`, `::test_health_says_when_the_report_is_unavailable`, `::test_a_club_admin_has_no_platform_screens` |
 | `UI-ADMIN-20` to `-23` | `tests/admin/test_admin_media.py` (logo without consent, replaced and the old file removed; player photo: disabled before the consent, too small refused, saved with its date, « Remplacer » asks again, ✓ and avatar, deleted; team photo too narrow refused then saved, ✓ in the list), `tests/unit/admin-media.test.js` (types, weight, sizes, paths, escaping), `tests/admin/test_console.py` (CSV with « Photo »); pgTAP 019; Manual: captures validated on 2026-12-22 |
 | `UI-ADMIN-24` to `-26` | `tests/admin/test_admin_calendar.py` (list by date with states and filters, past view; a match planned in the time of the club and the form check; postponed then deleted; next match of the team and its calendar), `tests/unit/admin-calendar.test.js` (winter and summer time, invalid dates, lists, next match); pgTAP 020; Manual: captures validated on 2026-12-22 |
+| `UI-ADMIN-27` to `-29` | `tests/admin/test_admin_publication.py` (menu count, states, rule, publish, MVP put back, withdrawn result, log tab, no menu without the right); `tests/unit/admin-publication.test.js` (states, buttons, log texts) |
 | `UI-ADMIN-04` to `-07` (real server) | `tests/test_sys/test_admin_web.py::test_16_players_teams_memberships`, `::test_16_19_narrow_window_keeps_the_list_usable` (TEST_SYS, same condition) |
 
 ## 10. History
@@ -129,3 +133,4 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | 1.6 | 2026-12-21 | Screen « Santé » (`-18`, variant B, migration 017). |
 | 1.7 | 2026-12-22 | Logo of the club, photo of a team and of a player for the MVP card, with consent (`-20` to `-23`, migration 019). |
 | 1.8 | 2026-12-22 | Planned matches: « Calendrier » page and next match in the team sheet (`-24` to `-26`, migration 020; public pages P1). |
+| 1.9 | 2026-12-22 | Publication page: rule of the club, results with their public state, sheet with publish / withdraw, log tab (`-27` to `-29`), public pages P6. |

@@ -2,6 +2,7 @@
 -48, UI-SPECTATOR-18). The server is a stand-in: club_directory, club_public_page, public_match, public_notify_target
 and follow_public_team answer from window.__dir; the server checks are in
 supabase/tests/database/013_directory_and_final_result.test.sql."""
+import datetime
 import json
 
 from helpers import calls
@@ -40,6 +41,9 @@ window.__dir = %s; window.__page = %s; window.__down = false;
   function make(options) {
     var account = !!(options && options.auth && options.auth.persistSession);
     return {
+      storage: { from: function (bucket) { return { download: function (path) {
+        window.__calls.push({ name: 'download', args: { bucket: bucket, path: path }, account: account });
+        return Promise.resolve({ data: new Blob(['<svg xmlns="http://www.w3.org/2000/svg"/>'], { type: 'image/svg+xml' }) }); } }; } },
       auth: {
         getSession: function () { return Promise.resolve({ data: { session: window.__session } }); },
         onAuthStateChange: function (fn) { handler = fn; },
@@ -56,6 +60,10 @@ window.__dir = %s; window.__page = %s; window.__down = false;
         if (window.__down) return Promise.reject(new TypeError('Failed to fetch'));
         if (name === 'club_directory') return Promise.resolve({ data: window.__dir });
         if (name === 'club_public_page') return Promise.resolve({ data: window.__page });
+        if (name === 'follow_public_club') { window.__clubFollowed = true;
+          return Promise.resolve({ data: { clubId: args.p_club, club: 'AS Biot Volley', followed: true } }); }
+        if (name === 'club_followed') return Promise.resolve({ data: !!window.__clubFollowed });
+        if (name === 'team_public_results') return Promise.resolve({ data: (window.__results || {})[args.p_team] || [] });
         if (name === 'public_address') {
           if (args.p_club !== 'as-biot-volley' && args.p_club !== window.__page.clubId) return Promise.resolve({ data: null, error: { message: 'NOT_FOUND' } });
           var tm = window.__page.teams.filter(function (t) { return t.slug === args.p_team || t.id === args.p_team; })[0];
@@ -328,3 +336,222 @@ def test_the_share_buttons_and_sheet_fit_an_iphone_13(browser):
     sheet = page.locator("#pageShareDialog").bounding_box()
     assert sheet["x"] >= 0 and sheet["x"] + sheet["width"] <= 390 and sheet["y"] + sheet["height"] <= 844
     assert errors == []
+
+
+# P4, variant C (UI-SPECTATOR-21): the club page v2, the hall and the tabs.
+def v2_page():
+    now = datetime.datetime.now(datetime.timezone.utc)
+    iso = lambda d, h=0: (now + datetime.timedelta(days=d, hours=h)).replace(microsecond=0).isoformat()
+    nxt = {"id": "p2", "teamId": "t-sen", "team": "Biot Seniors F", "startsAt": iso(3), "timezone": "Europe/Paris",
+           "opponent": "Les Mouettes", "home": True, "venue": "Salle Océane", "competition": "Régionale 2", "status": "SCHEDULED"}
+    up = [{**nxt, "id": "p1", "startsAt": iso(1), "opponent": "Annulé VB", "status": "CANCELLED", "venue": None},
+          nxt,
+          {**nxt, "id": "p3", "teamId": "t-u15", "team": "Biot U15", "startsAt": iso(5), "opponent": "VB Estuaire",
+           "home": False, "venue": "Gymnase du Port", "status": "POSTPONED"}]
+    res = [{"matchId": "r1", "teamId": "t-sen", "team": "Biot Seniors F", "endedAt": iso(-2), "opponent": "Les Albatros",
+            "setsA": 3, "setsB": 1, "won": True, "sets": [{"a": 25, "b": 18}, {"a": 21, "b": 25}, {"a": 25, "b": 19}, {"a": 25, "b": 22}],
+            "mvp": {"type": "PLAYER", "number": 9, "name": "Lina"}},
+           {"matchId": "r2", "teamId": "t-u15", "team": "Biot U15", "endedAt": iso(-9), "opponent": "Côte Sauvage",
+            "setsA": 1, "setsB": 3, "won": False, "sets": [], "mvp": {"type": "NONE"}}]
+    page = json.loads(json.dumps(PAGE))
+    page.update(logo=BIOT + "/logo.png", next=nxt, upcoming=up, results=res)
+    page["teams"][1]["next"] = nxt
+    return page
+
+
+def open_v2(browser, viewport=IPHONE_13):
+    page = browser.new_page(viewport=viewport)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(SERVER)
+    page.add_init_script("window.__page = %s;" % json.dumps(v2_page()))
+    page.add_init_script("localStorage.setItem('volleyLive.syncConfig.v1', %s);" % json.dumps(CONFIG))
+    page.goto(SPECTATOR_URI + "#clubs&c=as-biot-volley")
+    page.wait_for_timeout(900)
+    return page, errors
+
+
+def test_the_club_page_v2_shows_the_hall_with_the_next_match_and_the_logo(browser):
+    page, errors = open_v2(browser)
+    hall = screen(page).locator(".cp-hall")
+    text = hall.inner_text()
+    assert "PROCHAIN MATCH" in text and "Biot Seniors F" in text and "Les Mouettes" in text
+    assert "À domicile · Salle Océane" in text and "dans 3 j" in text
+    assert "Annulé VB" not in text, "the next match skips a cancelled one"
+    assert screen(page).locator(".cp-board").is_hidden(), "no scoreboard on a phone"
+    assert "2 équipes publiques" in screen(page).locator(".cp-id").inner_text()
+    assert calls(page, "download")[0]["args"] == {"bucket": "club-media", "path": BIOT + "/logo.png"}
+    assert screen(page).locator("[data-cp-logo] img").count() == 1
+    assert "Prochain :" in screen(page).locator(".clubs-team").nth(1).inner_text()
+    assert errors == []
+
+
+def test_the_tabs_show_the_matches_to_come_and_the_results(browser):
+    page, errors = open_v2(browser)
+    screen(page).locator('[data-clubs-tab="up"]').click()
+    rows = screen(page).locator("[data-cp-planned]")
+    assert rows.count() == 3
+    assert "ANNULÉ" in rows.nth(0).inner_text() and "REPORTÉ" in rows.nth(2).inner_text()
+    assert "À l’extérieur · Gymnase du Port" in rows.nth(2).inner_text()
+    screen(page).locator('[data-clubs-tab="res"]').click()
+    res = screen(page).locator("[data-cp-result]")
+    assert "GAGNÉ 3–1" in res.nth(0).inner_text() and "🏅 MVP #9 Lina" in res.nth(0).inner_text()
+    assert "25-18 · 21-25" in res.nth(0).inner_text()
+    assert "PERDU 1–3" in res.nth(1).inner_text() and "Pas de MVP attribué" in res.nth(1).inner_text()
+    screen(page).locator('[data-clubs-tab="teams"]').click()
+    assert screen(page).locator(".clubs-team").count() == 2
+    assert errors == []
+
+
+def test_the_club_page_v2_fits_an_iphone_13_and_shows_the_scoreboard_on_an_ipad(browser):
+    page, errors = open_v2(browser)
+    assert page.evaluate("document.documentElement.scrollWidth") <= 390
+    for sel in ('[data-clubs-tab="up"]', "[data-clubs-share]", "[data-clubs-back]"):
+        box = screen(page).locator(sel).bounding_box()
+        assert box["height"] >= 44
+    page.close()
+    page, errors = open_v2(browser, {"width": 1024, "height": 768})
+    assert screen(page).locator(".cp-board").is_visible()
+    assert "J-3" in screen(page).locator(".cp-board").inner_text()
+    assert errors == []
+
+
+# P5 (UI-SPECTATOR-22): the team page with the gym wall of P8 and the calendar.
+def team_results():
+    now = datetime.datetime.now(datetime.timezone.utc)
+    iso = lambda d: (now + datetime.timedelta(days=d)).replace(microsecond=0).isoformat()
+    base = {"home": True, "competition": "Régionale 2", "sets": [{"a": 25, "b": 18}, {"a": 25, "b": 21}, {"a": 25, "b": 19}]}
+    return {"t-sen": [
+        {**base, "matchId": "r1", "endedAt": iso(-2), "opponent": "Les Mouettes", "setsA": 3, "setsB": 0, "won": True,
+         "mvp": {"type": "PLAYER", "number": 9, "name": "Lina"}},
+        {**base, "matchId": "r2", "endedAt": iso(-9), "opponent": "Les Albatros", "setsA": 3, "setsB": 2, "won": True,
+         "mvp": {"type": "TEAM"}},
+        {**base, "matchId": "r3", "endedAt": iso(-15), "opponent": "VB Estuaire", "setsA": 1, "setsB": 3, "won": False,
+         "mvp": {"type": "NONE"}},
+        {**base, "matchId": "r4", "endedAt": iso(-22), "opponent": "Côte Sauvage", "setsA": 3, "setsB": 1, "won": True,
+         "mvp": None}]}
+
+
+def open_team(browser, viewport=IPHONE_13, hash_="#clubs&c=as-biot-volley&t=biot-seniors-f"):
+    page = browser.new_page(viewport=viewport)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(SERVER)
+    page.add_init_script("window.__page = %s; window.__results = %s;" % (json.dumps(v2_page()), json.dumps(team_results())))
+    page.add_init_script("localStorage.setItem('volleyLive.syncConfig.v1', %s);" % json.dumps(CONFIG))
+    page.goto(SPECTATOR_URI + hash_)
+    page.wait_for_timeout(900)
+    return page, errors
+
+
+def test_the_team_page_shows_the_wall_with_the_next_match_and_the_mvp_cards(browser):
+    page, errors = open_team(browser)
+    assert calls(page, "team_public_results")[0]["args"] == {"p_team": "t-sen"}
+    head = screen(page).locator(".tp-head").inner_text()
+    assert "Biot Seniors F" in head and "AS Biot Volley · Régionale 2" in head and "SUIVIE ✓" in head
+    poster = screen(page).locator(".tp-poster").inner_text()
+    assert "PROCHAIN MATCH" in poster and "À DOMICILE" in poster and "LES MOUETTES" in poster
+    assert "Salle Océane · Régionale 2" in poster and "dans 3 j" in poster and "VENEZ NOMBREUX" in poster
+    cards = screen(page).locator("[data-tp-mvp]")
+    assert cards.count() == 2, "the last two MVP: a player and the whole team, never « no MVP »"
+    assert "#9 LINA" in cards.nth(0).inner_text() and "TOUTE L’ÉQUIPE" in cards.nth(1).inner_text()
+    assert "3 – 0 vs Les Mouettes" in cards.nth(0).inner_text()
+    assert screen(page).locator(".tp-board").is_hidden() and "glisse pour voir les MVP" in screen(page).inner_text()
+    assert page.evaluate("document.documentElement.scrollWidth") <= 390, "the posters slide inside the wall"
+    assert errors == []
+
+
+def test_the_team_calendar_shows_what_comes_then_the_results_with_the_mvp(browser):
+    page, errors = open_team(browser)
+    screen(page).locator('[data-clubs-tab="cal"]').click()
+    planned = screen(page).locator("[data-cp-planned]")
+    assert planned.count() == 2, "only the matches of this team"
+    assert "ANNULÉ" in planned.nth(0).inner_text() and "Les Mouettes" in planned.nth(1).inner_text()
+    res = screen(page).locator("[data-cp-result]")
+    assert res.count() == 4
+    assert "GAGNÉ 3–0" in res.nth(0).inner_text() and "🏅 MVP #9 Lina" in res.nth(0).inner_text()
+    assert "🏅 MVP Toute l’équipe" in res.nth(1).inner_text()
+    assert "PERDU 1–3" in res.nth(2).inner_text() and "Pas de MVP attribué" in res.nth(2).inner_text()
+    assert "MVP" not in res.nth(3).inner_text(), "not decided: nothing"
+    screen(page).locator('[data-clubs-tab="wall"]').click()
+    assert screen(page).locator(".tp-wall").count() == 1
+    assert errors == []
+
+
+def test_a_team_opens_from_the_club_page_and_back_returns_to_it(browser):
+    page, errors = open_v2(browser)
+    screen(page).locator('[data-clubs-team="t-sen"]').click()
+    page.wait_for_timeout(300)
+    assert screen(page).locator(".tp-wall").count() == 1
+    assert page.evaluate("location.hash") == "#clubs&c=as-biot-volley&t=biot-seniors-f"
+    screen(page).locator("[data-clubs-up]").click()
+    assert screen(page).locator(".cp-hall").count() == 1
+    assert page.evaluate("location.hash") == "#clubs&c=as-biot-volley"
+    assert errors == []
+
+
+def test_a_live_team_shows_watch_on_the_poster(browser):
+    page, errors = open_team(browser, hash_="#clubs&c=as-biot-volley&t=biot-u15")
+    poster = screen(page).locator(".tp-poster")
+    assert "EN DIRECT" in poster.inner_text() and "NICE" in poster.inner_text() and "12 : 9" in poster.inner_text()
+    poster.locator("[data-clubs-match]").click()
+    page.wait_for_timeout(500)
+    assert screen(page).is_hidden()
+    assert errors == []
+
+
+def test_the_team_wall_on_an_ipad_shows_the_scoreboard_and_fits(browser):
+    page, errors = open_team(browser, {"width": 1024, "height": 768})
+    board = screen(page).locator(".tp-board")
+    assert board.is_visible() and "J-3" in board.inner_text() and "LES MOUETTES" in board.inner_text()
+    assert page.evaluate("document.documentElement.scrollWidth") <= 1024
+    for sel in ('[data-clubs-tab="cal"]', "[data-clubs-up]", "[data-clubs-follow]"):
+        assert screen(page).locator(sel).bounding_box()["height"] >= 44
+    assert errors == []
+
+
+# P7 (UI-SPECTATOR-23): « 🔔 SUIVRE LE CLUB » follows the whole club, as a team: the guest signs in first.
+def test_a_guest_who_follows_the_club_gets_the_sign_in_sheet_and_the_request_waits(browser):
+    page, errors = open_directory(browser, hash_="#clubs&c=" + BIOT)
+    page.wait_for_timeout(300)
+    button = screen(page).locator("[data-clubs-follow-club]")
+    assert button.inner_text() == "🔔 SUIVRE LE CLUB" and button.bounding_box()["height"] >= 44
+    button.click()
+    sheet = page.locator("#notifySheet")
+    assert sheet.is_visible() and "AS Biot Volley" in sheet.inner_text()
+    page.fill("#notifyEmail", "camille@exemple.fr")
+    page.check("#notifyAge")
+    sheet.locator("[data-notify=link]").click()
+    page.wait_for_timeout(200)
+    pending = json.loads(page.evaluate("localStorage.getItem('volleySpectator.notifyPending.v1')"))
+    assert pending["clubId"] == BIOT and pending["teamId"] is None
+    assert calls(page, "follow_public_club") == []
+    assert errors == []
+
+
+def test_back_from_the_e_mail_link_the_club_is_followed(browser):
+    pending = json.dumps({"at": 9_999_999_999_999, "hash": "#clubs&c=" + BIOT, "token": "clubs", "teamId": None,
+                          "clubId": BIOT, "matchId": None})
+    page, errors = open_directory(browser, hash_="?code=abc", session=True,
+                                  storage={"volleySpectator.notifyPending.v1": pending})
+    page.wait_for_timeout(600)
+    assert calls(page, "follow_public_club")[0]["args"] == {"p_club": BIOT}
+    assert calls(page, "follow_public_team") == []
+    assert errors == []
+
+
+def test_signed_in_follow_the_club_is_one_tap_and_marks_every_team(browser):
+    page, errors = open_directory(browser, hash_="#clubs&c=" + BIOT, session=True)
+    page.wait_for_timeout(300)
+    assert calls(page, "club_followed")[0]["args"] == {"p_club": BIOT}
+    screen(page).locator("[data-clubs-follow-club]").click()
+    page.wait_for_timeout(400)
+    assert calls(page, "follow_public_club")[0]["args"] == {"p_club": BIOT}
+    assert screen(page).locator("[data-clubs-follow-club]").inner_text() == "🔔 CLUB SUIVI ✓"
+    assert screen(page).locator('[data-clubs-follow="t-u15"]').inner_text() == "🔔 SUIVIE ✓"
+    screen(page).locator("[data-clubs-back]").click()
+    screen(page).locator('[data-clubs-club="%s"]' % BIOT).click()
+    page.wait_for_timeout(500)
+    assert screen(page).locator("[data-clubs-follow-club]").inner_text() == "🔔 CLUB SUIVI ✓", "read back signed in"
+    assert errors == []
+
