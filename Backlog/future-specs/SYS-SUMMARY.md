@@ -790,7 +790,7 @@ To be written as unit tests on fixture matches when implemented.
 
 | Version | Date | Change |
 |---|---|---|
-| 1.1.0 | — | Working spec `TO_DO/Match_Summary_JSON_Format_Spec.md`. |
+| 1.1.0 | — | Working spec `Backlog/Match_Summary_JSON_Format_Spec.md`. |
 | 1.2.0 | — | Attack and efficiency by rotation; attack in side-out and transition; break-point when a player serves; total errors and balance; streaks and key moments (additive; 1.1.x files stay readable). |
 | 1.2.1 | 2026-11-29 | Rewritten on the spec template as `SYS-SUMMARY` (format unchanged, kept in §6 with its numbering §F*n*); principles and acceptance criteria become requirements `-01` to `-16`; `-16` aligns the definitions with the Coach View. |
 | 1.3 | 2026-12-11 | Consolidation (`SYS-CONSOLIDATION`): the additive fields of SYS-SYNC §S9 move here (§F4a, `-17`); generation on device or server left open (O-1). Format 1.2.0 unchanged. |

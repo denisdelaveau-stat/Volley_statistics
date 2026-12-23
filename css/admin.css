@@ -460,7 +460,7 @@ tr.row:hover td {
 .ad-app:has(> .ad-login) {
   display: block;
 }
-/* Console C1 (TO_DO/ADMIN-CONSOLE.md, mock-up C with the overview of B): list and detail side by side, overview. */
+/* Console C1 (Backlog/ADMIN-CONSOLE.md, mock-up C with the overview of B): list and detail side by side, overview. */
 .ad-side nav a.on {
   color: var(--ad-accent);
 }

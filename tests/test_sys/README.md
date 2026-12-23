@@ -1,6 +1,6 @@
 # TEST_SYS : suite de bout en bout (remplace le plan de test manuel)
 
-Cette suite remplace `TO_DO/SYS-MANUAL-TESTS` (158 étapes). Chaque « appareil » (iPhone, iPad, PC) est un contexte de navigateur isolé : il a sa propre session, son propre stockage et sa propre taille d'écran. L'appli testée est la copie de travail, qui parle au vrai projet Supabase d'essai.
+Cette suite remplace `Backlog/SYS-MANUAL-TESTS` (158 étapes). Chaque « appareil » (iPhone, iPad, PC) est un contexte de navigateur isolé : il a sa propre session, son propre stockage et sa propre taille d'écran. L'appli testée est la copie de travail, qui parle au vrai projet Supabase d'essai.
 
 ## Lancer
 
@@ -74,7 +74,7 @@ Le script demande la **clé publique** une fois par terminal. Pour les 8 essais 
 | | 16.16, 16.20 | `test_admin_web.py::test_16_rights_of_the_other_accounts` (base requise) |
 | | 16.19 | `test_admin_web.py::test_16_19_…` (base requise) |
 
-Ce qui reste à faire à la main (vrai iPhone installé, vraie notification) est dans `TO_DO/SYS-MANUAL-TESTS.md`.
+Ce qui reste à faire à la main (vrai iPhone installé, vraie notification) est dans `Backlog/SYS-MANUAL-TESTS.md`.
 
 ## Exigences SYS
 

@@ -119,5 +119,5 @@ input with its own name (« Son », « Animations »). Touch targets are 44 px w
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-12-21 | Slice C1 built: overlay layer, KILL / BLOCK / ACE in the manga panel look (variant B, no onomatopoeia) for every player of our team, « Anim. » check box and sound icon; from the draft aligned the same day (now `TO_DO/UI-SPECTATOR-CELEBRATIONS.md` for slice C2). |
-| 1.1 | 2026-12-22 | Slice C2 built: SET POINT, SET GAGNÉ, SET PERDU, VICTOIRE and the new MATCH PERDU (look A, red defeats, green victories, `-20` to `-25`), one sound per result, ranks between overlays; « Son » becomes a check box (`-40`); the draft in `TO_DO/` is removed. |
+| 1.0 | 2026-12-21 | Slice C1 built: overlay layer, KILL / BLOCK / ACE in the manga panel look (variant B, no onomatopoeia) for every player of our team, « Anim. » check box and sound icon; from the draft aligned the same day (now `Backlog/UI-SPECTATOR-CELEBRATIONS.md` for slice C2). |
+| 1.1 | 2026-12-22 | Slice C2 built: SET POINT, SET GAGNÉ, SET PERDU, VICTOIRE and the new MATCH PERDU (look A, red defeats, green victories, `-20` to `-25`), one sound per result, ranks between overlays; « Son » becomes a check box (`-40`); the draft in `Backlog/` is removed. |

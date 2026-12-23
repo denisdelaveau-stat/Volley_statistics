@@ -1,4 +1,4 @@
--- pgTAP: migration 014 (administration console C1, TO_DO/ADMIN-CONSOLE.md): the platform administrator reads every
+-- pgTAP: migration 014 (administration console C1, Backlog/ADMIN-CONSOLE.md): the platform administrator reads every
 -- account, subscription, match and share link, and manages the directory and the team levels of any club; nobody else.
 begin;
 select plan(22);

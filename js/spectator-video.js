@@ -1,5 +1,5 @@
 /* Spectator View: the Twitch video of the match, layout E « vidéo d'abord, données sur demande » (short version of
- * docs/archive/future-specs/UI-SPECTATOR-VIDEO.md, decided 2026-12-16).
+ * Backlog/future-specs/UI-SPECTATOR-VIDEO.md, decided 2026-12-16).
  * - The channel comes with the match (match.video.channel, set by the scorer in the share sheet). Without a channel
  *   nothing here shows and the Spectator View is unchanged.
  * - Nothing is requested from Twitch before the spectator accepts the notice (remembered on the device).

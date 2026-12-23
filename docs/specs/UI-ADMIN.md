@@ -8,7 +8,7 @@
 | Applies to | Volley Horizon v1.29.0 (console C1, built 2026-12-18) |
 | Last review | 2026-12-22 |
 | Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`); server: `supabase/migrations/008_players.sql` (functions `admin_*`), `014_admin_console.sql` (platform reads), `019_club_media.sql` (logo and photos); `js/admin-media.js` (`window.VolleyAdminMedia`) |
-| Related specs | [SYS-SERVER](SYS-SERVER.md) (migration 008, player model), [UI-TEAMS](UI-TEAMS.md), [SYS-SEC](SYS-SEC.md), [SYS-PWA](SYS-PWA.md); next steps: [`docs/BACKLOG.md`](../BACKLOG.md) §4 (slices C2 to C5 of the external spec FS-SPEC-ADMIN-001, aligned) |
+| Related specs | [SYS-SERVER](SYS-SERVER.md) (migration 008, player model), [UI-TEAMS](UI-TEAMS.md), [SYS-SEC](SYS-SEC.md), [SYS-PWA](SYS-PWA.md); next steps: [`Backlog/APRES-1.0.md`](../../Backlog/APRES-1.0.md) §4 (slices C2 to C5 of the external spec FS-SPEC-ADMIN-001, aligned) |
 
 ## 1. Purpose
 
@@ -70,7 +70,7 @@ bulk preparation; the capture of a match stays in the application.
 
 - Not configured: « Le serveur n'est pas configuré sur cet appareil. » ; not signed in: the form; no club: « Aucun club à
   administrer » (the platform administrator without a club opens on « Comptes »). Known defect, kept for after 1.0
-  (`docs/BACKLOG.md` §4): when the server is not configured the form is still shown and a sign-in answers « E-mail ou mot
+  (`Backlog/APRES-1.0.md` §4): when the server is not configured the form is still shown and a sign-in answers « E-mail ou mot
   de passe incorrect. ».
 - A refusal of the server (number taken, name taken, not found or no access, invalid value) shows its message and reloads
   the state of the server; the sheet stays open on the player.
@@ -78,7 +78,7 @@ bulk preparation; the capture of a match stays in the application.
 - Nothing is written offline: the page needs the network for every change.
 - A read the account may not do (a coach, or an older server) leaves its block with « — » or « Réservé aux membres du
   club » instead of failing the page.
-- Not in this version (`docs/BACKLOG.md` §4): members and invitations, coaches and scorers (C2), the rule for minors,
+- Not in this version (`Backlog/APRES-1.0.md` §4): members and invitations, coaches and scorers (C2), the rule for minors,
   the English interface.
 
 ## 6. Data
@@ -127,9 +127,9 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | 1.0 | 2026-12-13 | First version: players, teams and memberships with drag and drop; the rules are on the server. |
 | 1.1 | 2026-12-13 | The link from the Settings for the role ADMIN is built (`-10`); TEST_SYS checks the page on the real server. |
 | 1.2 | 2026-12-15 | A sheet closed while a save is under way is no longer opened again by its answer (`-05`). |
-| 1.3 | 2026-12-18 | Console C1 (TO_DO/ADMIN-CONSOLE.md): layout, lists with sort, search and CSV, overview, clubs with the directory, teams with their level, players beside the list, light theme (`-11` to `-16`); platform screens and full reads for the platform administrator (`-17`, migration 014). |
+| 1.3 | 2026-12-18 | Console C1 (Backlog/ADMIN-CONSOLE.md): layout, lists with sort, search and CSV, overview, clubs with the directory, teams with their level, players beside the list, light theme (`-11` to `-16`); platform screens and full reads for the platform administrator (`-17`, migration 014). |
 | 1.4 | 2026-12-18 | Narrow window (under 800 px): the menu becomes a bar above the page instead of disappearing (TEST_SYS 16.19 found the overview could not be left). |
-| 1.5 | 2026-12-21 | Audit lot D: status Current, every requirement being built (console C1); what is not built (C2 to C5, known defects) is in `docs/BACKLOG.md` §4; sources point to SYS-SERVER. |
+| 1.5 | 2026-12-21 | Audit lot D: status Current, every requirement being built (console C1); what is not built (C2 to C5, known defects) is in `Backlog/APRES-1.0.md` §4; sources point to SYS-SERVER. |
 | 1.6 | 2026-12-21 | Screen « Santé » (`-18`, variant B, migration 017). |
 | 1.7 | 2026-12-22 | Logo of the club, photo of a team and of a player for the MVP card, with consent (`-20` to `-23`, migration 019). |
 | 1.8 | 2026-12-22 | Planned matches: « Calendrier » page and next match in the team sheet (`-24` to `-26`, migration 020; public pages P1). |

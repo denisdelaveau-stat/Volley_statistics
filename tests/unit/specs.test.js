@@ -118,7 +118,7 @@ for (const file of specFiles) {
     const rows = section(text, 9)
       .split('\n')
       .filter((row) => /not built/i.test(row));
-    assert.deepEqual(rows, [], 'retire the requirement from the release (docs/BACKLOG.md) or build it');
+    assert.deepEqual(rows, [], 'retire the requirement from the release (Backlog/APRES-1.0.md) or build it');
   });
 
   test(specId + ': every requirement ID cited exists in its spec', () => {

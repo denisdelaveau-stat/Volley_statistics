@@ -72,7 +72,7 @@ test('the role palette is declared once: css/player-card.css, overridden by css/
   const fs = require('node:fs');
   const path = require('node:path');
   const { ROOT } = require('./load-browser-scripts');
-  const skip = new Set(['node_modules', 'docs', 'tests', 'TO_DO', 'vendor', '.git']);
+  const skip = new Set(['node_modules', 'docs', 'tests', 'Backlog', 'vendor', '.git']);
   const files = [];
   (function walk(dir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

@@ -129,7 +129,7 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | 1.16 | 2026-12-17 | « 🔔 ÊTRE PRÉVENU », its invitation and the sign-in by a link by e-mail (`-17`, SYS-SHARE-44). |
 | 1.17 | 2026-12-18 | Directory « CLUBS » without an account (`-18`, SYS-SHARE-47, -48). |
 | 1.18 | 2026-12-19 | Installable and offline: own manifest, service worker (`-19`, SYS-PWA 1.5). |
-| 1.19 | 2026-12-21 | Audit lot D: `-16` is the specification of What Matters Now (its draft in `TO_DO/` was removed on 2026-12-20); the parts not built are in `docs/BACKLOG.md`. |
+| 1.19 | 2026-12-21 | Audit lot D: `-16` is the specification of What Matters Now (its draft in `Backlog/` was removed on 2026-12-20); the parts not built are in `Backlog/APRES-1.0.md`. |
 | 1.20 | 2026-12-21 | Header: « SON ON » becomes the « Son » speaker icon and the « Anim. » check box follows it (UI-SPECTATOR-CELEBRATIONS-40); smaller brand on phones. |
 | 1.21 | 2026-12-22 | Header: « Son » becomes a check box like « Anim. » (UI-SPECTATOR-CELEBRATIONS-40). |
 | 1.22 | 2026-12-22 | `-18`: stable address of the club page and of a team (`#clubs&c={slug}&t={slug}`, public pages P3). |

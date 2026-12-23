@@ -4,7 +4,7 @@ This folder holds the specifications of Volley Horizon as built (v1.28.0 and lat
 feature or system concern, all written on the same template, each requirement numbered and traced to the tests that
 verify it.
 
-Requirements not implemented yet are in `TO_DO/` (release 1.0) or `docs/BACKLOG.md` (later), not here. `tests/unit/specs.test.js` checks every rule of section 1 that a program can check. Earlier documents are kept in `docs/archive/`; change requests once done in `docs/archive/change-requests/`.
+Requirements not implemented yet are in `Backlog/` (release 1.0) or `Backlog/APRES-1.0.md` (later), not here. `tests/unit/specs.test.js` checks every rule of section 1 that a program can check. Earlier documents are kept in `docs/archive/`; change requests once done in `docs/archive/change-requests/`.
 
 ## 1. Conventions
 
@@ -14,7 +14,7 @@ Requirements not implemented yet are in `TO_DO/` (release 1.0) or `docs/BACKLOG.
 | Atomicity | One spec per screen, sheet, domain rule set or system concern. A behaviour is specified in one place only; other specs link to it. |
 | As built | A spec describes what the code does today. A change of behaviour updates the spec in the same commit. |
 | Spec ID | `SYS-…` (system), `DOM-…` (domain rules), `UI-…` (interface). The file name is the ID: `SYS-DATA.md`. |
-| Requirement ID | `<SPEC-ID>-<nn>`, for example `DOM-SUBS-04`; a letter may follow a requirement added between two others (`UI-COACH-DUEL-87b`). IDs are never reused or renumbered; a removed requirement is marked "Retired" (one left out of a release says where it waits, for example `docs/BACKLOG.md`). A requirement ID cited anywhere must exist in its spec. |
+| Requirement ID | `<SPEC-ID>-<nn>`, for example `DOM-SUBS-04`; a letter may follow a requirement added between two others (`UI-COACH-DUEL-87b`). IDs are never reused or renumbered; a removed requirement is marked "Retired" (one left out of a release says where it waits, for example `Backlog/APRES-1.0.md`). A requirement ID cited anywhere must exist in its spec. |
 | Wording | Present tense, one testable behaviour per requirement ("The capture refuses …"). Rules cite their source (FIVB Official Volleyball Rules 2025-2028, product decision). |
 | Traceability | Section 9 of each spec maps every requirement to an automated test (`tests/…`) or to a manual check with its procedure. |
 | Language | Specifications are written in English. Interface texts are quoted in French (the default language), with the translation key when useful. |
@@ -92,18 +92,19 @@ Requirements not implemented yet are in `TO_DO/` (release 1.0) or `docs/BACKLOG.
 
 ### 2.4 Drafts
 
-`TO_DO/` holds only the work of release 1.0. What comes after it is listed in `docs/BACKLOG.md`; the drafts kept for
-those ideas are archived in `docs/archive/future-specs/`, to bring up to date before any work restarts. The other
+`Backlog/` holds everything still to do (2026-12-23): the work of release 1.0 (`Backlog/RELEASE-1.0.md` and the files
+beside it), what comes after it (`Backlog/APRES-1.0.md`), and the drafts kept for those ideas in
+`Backlog/future-specs/`, to bring up to date before any work restarts. The other
 drafts (target synchronization SYS-SYNC, custom server SYS-SERVER-NEXT, report generation NEXT) were deleted on
 2026-12-20 and stay in the git history.
 
 | ID | Title |
 |---|---|
-| [UI-COACH-DUEL-NEXT](../archive/future-specs/UI-COACH-DUEL-NEXT.md) | Coach View: « Duel de poste », rest of the position fields, setter distribution, libero regularity |
-| [SYS-SUMMARY](../archive/future-specs/SYS-SUMMARY.md) | Match Summary JSON |
-| [UI-REPORTS-SEASON](../archive/future-specs/UI-REPORTS-SEASON.md) | Consolidated season report |
-| [SYS-PROVIDER](../archive/future-specs/SYS-PROVIDER.md) | Provider imports (DataVolley, Hudl) |
-| [UI-SPECTATOR-VIDEO](../archive/future-specs/UI-SPECTATOR-VIDEO.md) | Spectator View: Twitch live video, full target (API, central calibration, Companion View); the short version is built (`UI-SPECTATOR-VIDEO`) |
+| [UI-COACH-DUEL-NEXT](../../Backlog/future-specs/UI-COACH-DUEL-NEXT.md) | Coach View: « Duel de poste », rest of the position fields, setter distribution, libero regularity |
+| [SYS-SUMMARY](../../Backlog/future-specs/SYS-SUMMARY.md) | Match Summary JSON |
+| [UI-REPORTS-SEASON](../../Backlog/future-specs/UI-REPORTS-SEASON.md) | Consolidated season report |
+| [SYS-PROVIDER](../../Backlog/future-specs/SYS-PROVIDER.md) | Provider imports (DataVolley, Hudl) |
+| [UI-SPECTATOR-VIDEO](../../Backlog/future-specs/UI-SPECTATOR-VIDEO.md) | Spectator View: Twitch live video, full target (API, central calibration, Companion View); the short version is built (`UI-SPECTATOR-VIDEO`) |
 
 ## 3. Glossary
 
@@ -135,7 +136,7 @@ drafts (target synchronization SYS-SYNC, custom server SYS-SERVER-NEXT, report g
 | `VolleyLive_Coach_View_Specification.md`, `Volley_Live_Live_Statistics_UI_Specification_v1.1.md` | UI-COACH, UI-COACH-ROTATIONS, UI-COACH-ROSTER, UI-COACH-LIVE |
 | `UI-COACH-PLAYERS.md` (« Joueurs ») | UI-COACH-ROSTER (« Équipe »): the page « Joueurs » is replaced by « Équipe » (2026-12-07) |
 | `UI-COACH-GRID.md` (square-module grid) | Abandoned (2026-12-08): nothing built, the Coach View stays fixed (REQ1, REQ2); the 44 pt touch size is SYS-DESIGN-04, the square card is UI-COACH-ROSTER |
-| `UI-COACH-COMPARE.md` (position comparison page) | Abandoned (2026-12-08): not built; the Duel (UI-COACH-DUEL) covers its use; the indicator catalogue is UI-PLAYER-CARD 4.14; setter distribution, libero stability and the volume guard of the middle blockers are in `docs/archive/future-specs/UI-COACH-DUEL-NEXT.md` |
+| `UI-COACH-COMPARE.md` (position comparison page) | Abandoned (2026-12-08): not built; the Duel (UI-COACH-DUEL) covers its use; the indicator catalogue is UI-PLAYER-CARD 4.14; setter distribution, libero stability and the volume guard of the middle blockers are in `Backlog/future-specs/UI-COACH-DUEL-NEXT.md` |
 | `UI-COACH-ANALYSIS.md`, `UI-COACH-ANALYSIS-NEXT.md` (« Analyse · Joueurs × Actions ») | Removed on 2026-12-10: redundant with the Duel, the ranking and « Équipe » |
 | `UI-COACH-ANALYSIS` saved views, options pane, player picker | Abandoned (2026-12-08, REQ1): `docs/archive/superseded-specs/UI-COACH-ANALYSIS-views-and-options.md` |
 | `VolleyLive_Mobile_Coach_View_OPP_Rotation_Spec_EN.md` | UI-COACH-OPP |

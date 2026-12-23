@@ -1,4 +1,4 @@
--- pgTAP: migration 010 (privacy: first names for public readers, deleting one's account). TO_DO/PRIVACY-REVIEW.md.
+-- pgTAP: migration 010 (privacy: first names for public readers, deleting one's account). Backlog/PRIVACY-REVIEW.md.
 begin;
 select plan(22);
 

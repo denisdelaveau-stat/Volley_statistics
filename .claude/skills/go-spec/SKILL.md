@@ -14,7 +14,7 @@ Step 2 of the automatic chain (SYS-FACTORY-18). Edits spec files only; the commi
    - add or rewrite the requirement rows (`SYS-XXX-NN`, never reuse a number), in English;
    - trace every new requirement in the acceptance section (a test file or « Manual: ... »);
    - add a history row; the header `Version` equals the last history row; `Last review` = today;
-   - a built item leaves `TO_DO/` (TO_DO holds open release-1.0 work only; after 1.0 → `docs/BACKLOG.md`).
+   - a built item leaves `Backlog/` (`Backlog/` holds everything still to do: release 1.0 in `Backlog/RELEASE-1.0.md`, after 1.0 in `Backlog/APRES-1.0.md`, drafts in `Backlog/future-specs/`).
 3. `node --test tests/unit/specs.test.js` (numbering, traceability, versions) and
    `npx prettier --check docs/` (`--write` on the files you changed only).
 4. Report in French in one line: the specs touched and their new version. No commit.

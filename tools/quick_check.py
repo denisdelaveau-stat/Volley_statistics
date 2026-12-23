@@ -8,7 +8,7 @@ By file:
     a script may use or stop using a text key;
   - js/i18n/*.js: the i18n keys;
   - css/**/*.css: no new duplicate selector or !important (tools/check_css.mjs) and Prettier;
-  - docs/**/*.md: the spec rules (tests/unit/specs.test.js) and Prettier; TO_DO/*.md: Prettier;
+  - docs/**/*.md: the spec rules (tests/unit/specs.test.js) and Prettier; Backlog/*.md: Prettier;
   - *.html of the app: the i18n keys;
   - tests/**/*.py and tools/*.py: Python compiles it.
 Silent when everything passes. On a failure it prints the first lines of each failed check on stderr and exits 2, so
@@ -51,7 +51,7 @@ def checks_for(rel):
         return [("css", ["node", "tools/check_css.mjs", rel]), ("prettier", ["npx", "prettier", "--check", rel])]
     if p.suffix == ".md" and rel.startswith("docs/"):
         return [("specs", ["node", "--test", "tests/unit/specs.test.js"]), ("prettier", ["npx", "prettier", "--check", rel])]
-    if p.suffix == ".md" and rel.startswith("TO_DO/"):
+    if p.suffix == ".md" and rel.startswith("Backlog/"):
         return [("prettier", ["npx", "prettier", "--check", rel])]
     if p.suffix == ".html" and "/" not in rel:
         return [("i18n", ["node", "--test", "tests/unit/i18n.test.js"])]

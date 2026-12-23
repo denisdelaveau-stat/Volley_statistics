@@ -542,7 +542,7 @@ h2 {
 .su-format .su-btn.sel {
   background: #1565c0;
 }
-/* Entry modes (TO_DO/MATCH-ENTRY-MODES.md, mock-up B): the three modes as large cards, then the followed player. */
+/* Entry modes (Backlog/MATCH-ENTRY-MODES.md, mock-up B): the three modes as large cards, then the followed player. */
 .su-entry {
   display: grid;
   gap: 10px;

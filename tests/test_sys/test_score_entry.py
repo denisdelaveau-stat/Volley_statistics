@@ -1,5 +1,5 @@
 """TEST_SYS: team points without a player on the real server (docs/specs/UI-WIZARD.md, UI-WIZARD-11, UI-CAPTURE-26,
-UI-CAPTURE-27, UI-LIBRARY-31; TO_DO/RELEASE-1.0.md §2).
+UI-CAPTURE-27, UI-LIBRARY-31; Backlog/RELEASE-1.0.md §2).
 - SCORE: the phone records two points with the team buttons (authors T and A, no action); the server keeps them and the
   entry mode; the PC opens it in the Spectator View, then lists it with « SCORE » and « serveur » and the Spectator View only.
 - JOUEUR: a point of the tile T (another player of our team: an action, no player number) reaches the server as it is."""

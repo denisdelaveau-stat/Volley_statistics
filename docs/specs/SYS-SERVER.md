@@ -13,7 +13,7 @@
 The table-by-table description in French is `docs/BASE_DE_DONNEES.md` (migrations 001 to 007; the later ones are
 summarized in §6 and §10 below). The requirement numbers come from the draft extracted from SYS-SYNC 1.4.4 on
 2026-12-11; those not built (`-02`, `-04`, `-07` to `-11`) described a custom server replaced by Supabase and were dropped on
-2026-12-20 (git history); `-16`, backups, is tracked in `TO_DO/RELEASE-1.0.md`.
+2026-12-20 (git history); `-16`, backups, is tracked in `Backlog/RELEASE-1.0.md`.
 
 ## 1. Purpose
 

@@ -1,5 +1,5 @@
 """Spectator View, Twitch video, layout E « vidéo d'abord, données sur demande » (js/spectator-video.js,
-short version of docs/archive/future-specs/UI-SPECTATOR-VIDEO.md). The page is served from a fake web host (Twitch refuses its player
+short version of Backlog/future-specs/UI-SPECTATOR-VIDEO.md). The page is served from a fake web host (Twitch refuses its player
 from a file) and the Twitch player is a local stand-in: nothing is requested from the real Twitch."""
 from __future__ import annotations
 
