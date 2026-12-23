@@ -13,7 +13,7 @@ Run it on your own once a change the user asked for is finished, in this order: 
 (`tools/targeted_tests.py`), specs brought in step with the code, then this skill. A visible change (CSS, layout,
 visible text) first goes through the before-after skill and waits for the product owner's OK. Not for a draft, an
 exploration or a set of lettered proposals waiting for a choice. After the push the CI is watched in the background
-(section 5), never by waiting. Opening a pull request, merging and GO WEB stay on request.
+(section 5), never by waiting. Opening a pull request and merging stay on request. The web step (GO WEB) runs by itself when the site changed, once the pages it links to are live on main (memory web-auto-update).
 
 ## 1. Check the branch
 - `git branch --show-current`. On `main`: stop, say « pas de commit sur main », propose a branch name

@@ -224,7 +224,11 @@
       });
     if (team && window.VolleyTeamPage) return drawTeam(p, team);
     var lang = window.VolleyI18n.lang ? window.VolleyI18n.lang() : 'fr',
-      tab = p.tab || 'teams',
+      liveTeams = (d.teams || []).filter(function (x) {
+        return x.live;
+      }),
+      // Variant B (2026-12-23): the tab « En direct » opens first while a team of the club plays, and goes away after.
+      tab = p.tab === 'live' && !liveTeams.length ? 'teams' : p.tab || (liveTeams.length ? 'live' : 'teams'),
       n = (d.teams || []).length;
     // Variant C (P4): the head with the logo, the hall, « ↗ PARTAGER », then the tabs.
     var top =
@@ -264,7 +268,11 @@
           '</a>'
         : '') +
       '</div>' +
-      CP.tabs(tab, t, esc);
+      CP.tabs(tab, t, esc, liveTeams.length);
+    if (tab === 'live') {
+      el.innerHTML = top + '<div class="cp-body">' + clubLiveCards(liveTeams) + '</div>';
+      return showLogo(d);
+    }
     if (tab === 'up') {
       el.innerHTML = top + '<div class="cp-body">' + CP.upcoming(d, t, esc, lang) + '</div>';
       return showLogo(d);
@@ -325,6 +333,46 @@
       esc(state.message || '') +
       '</p>';
     showLogo(d);
+  }
+  // The tab « En direct »: one card per match being played, with the teams, the score, the set, « Suivre le match » and,
+  // when the server knows a video channel for the match, « 🎥 VIDÉO » (both open the match; the player is there).
+  function clubLiveCards(list) {
+    return (
+      '<ul class="cp-lives">' +
+      list
+        .map(function (team) {
+          var m = team.live;
+          return (
+            '<li class="cp-livecard" data-cp-live="' +
+            esc(m.matchId) +
+            '"><div class="cp-lk">' +
+            esc(team.name) +
+            ' <b>' +
+            esc(t('clubPage.liveTab')) +
+            '</b></div><div class="cp-lrow"><span class="cp-lt">👥 ' +
+            esc(teams(m.title)) +
+            '</span><span class="cp-ls">🏐 ' +
+            score(m.score) +
+            '</span></div><div class="cp-lk">' +
+            esc(scoreSub(m.score)) +
+            '</div><div class="cp-lbtn"><button type="button" data-clubs-match="' +
+            esc(m.matchId) +
+            '">▶ ' +
+            esc(t('clubPage.liveWatch')) +
+            '</button>' +
+            (m.video
+              ? '<button type="button" class="cp-lvideo" data-clubs-match="' +
+                esc(m.matchId) +
+                '">🎥 ' +
+                esc(t('clubPage.liveVideo')) +
+                '</button>'
+              : '') +
+            '</div></li>'
+          );
+        })
+        .join('') +
+      '</ul>'
+    );
   }
   function teamOf(d, id) {
     return (d.teams || []).filter(function (x) {
