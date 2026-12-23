@@ -54,8 +54,9 @@ select is((select count(*)::int from public.club_members m join public.clubs c o
 do $$ begin perform tests.act_as_anon(); end $$;
 select public.request_club('Club Deux 29', 'Cannes', 'late29@test.local', true, '');
 reset role;
+insert into t_ids select 'req2', id::text from public.club_requests where name = 'Club Deux 29';
 do $$ begin perform tests.act_as('29292929-0000-0000-0000-000000000001'); end $$;
-select public.admin_decide_club_request((select id from public.club_requests where name = 'Club Deux 29'), true, null);
+select public.admin_decide_club_request((select v::uuid from t_ids where k = 'req2'), true, null);
 reset role;
 insert into auth.users (id, aud, role, email, email_confirmed_at) values
   ('29292929-0000-0000-0000-000000000004', 'authenticated', 'authenticated', 'late29@test.local', now());

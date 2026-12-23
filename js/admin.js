@@ -366,6 +366,7 @@
       soft(call('admin_publication', { p_club: id })),
       soft(call('club_official_sources', { p_club: id })),
       soft(call('club_identity', { p_club: id })),
+      soft(call('player_licences', { p_club: id })),
     ]).then(function (r) {
       if (mine !== loadSeq) return; // an older answer must never replace a newer one (a slow server answers out of order)
       state.data = r[0];
@@ -378,6 +379,7 @@
         pub: r[6],
         official: r[7],
         identity: r[8],
+        licences: r[9] || {},
       };
       if (r[3]) state.dirs[id] = r[3];
       render();
@@ -2369,6 +2371,11 @@
       esc(p.name) +
       '" style="width:100%;margin:4px 0 6px">' +
       '<button class="ad-btn ghost sm" id="adRenamePlayer">Renommer</button>' +
+      '<label class="ad-mut" for="adLicence" style="display:block;margin-top:10px">Numéro de licence (visible des administrateurs du club seulement)</label>' +
+      '<input class="ad-in" id="adLicence" maxlength="30" value="' +
+      esc((state.extra && state.extra.licences && state.extra.licences[p.id]) || '') +
+      '" style="width:100%;margin:4px 0 6px">' +
+      '<button class="ad-btn ghost sm" id="adSaveLicence">Enregistrer la licence</button>' +
       '<h3>Photo · carte MVP</h3>' +
       mediaBlock('PLAYER', p.id, p.photo_path, p.photo_consent_at) +
       '<h3>Appartenances</h3>' +
@@ -2395,6 +2402,17 @@
           reopenDrawer(playerId);
         });
       }, fail);
+    };
+    doc.getElementById('adSaveLicence').onclick = function () {
+      call('admin_set_player_licence', { p_player: playerId, p_licence: doc.getElementById('adLicence').value }).then(
+        function () {
+          toast('Licence enregistrée');
+          return load().then(function () {
+            reopenDrawer(playerId);
+          });
+        },
+        fail
+      );
     };
     doc.getElementById('adDelPlayer').onclick = function () {
       if (root.confirm('Supprimer « ' + p.name + ' » et toutes ses appartenances ?'))
