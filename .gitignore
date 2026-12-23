@@ -11,3 +11,6 @@ tests/_visual_actual/
 # Progress board of the session (SYS-FACTORY-45), local only.
 AVANCEMENT.md
 .claude/progress/
+
+# Folders built for Cloudflare Pages (tools/build_public.py).
+dist/
