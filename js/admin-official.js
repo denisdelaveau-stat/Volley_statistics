@@ -51,7 +51,7 @@
       'inputmode="url" autocomplete="off" placeholder="https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php?…" value="' +
       esc(value || '') +
       '"></label><p class="ad-off-err" id="adOffErr" role="alert"></p>' +
-      '<p class="ad-note">Colle l’adresse du calendrier de la poule sur le site FFVolley : les matchs de l’équipe et le classement arrivent tout seuls, une fois par jour.</p>' +
+      '<p class="ad-note">Colle l’adresse du calendrier de la poule sur le site FFVolley : les matchs de l’équipe et le classement arrivent tout seuls, une fois par semaine (le dimanche soir).</p>' +
       '<div class="ad-off-actions"><button class="ad-btn sm" id="adOffSave">Vérifier le lien</button></div>'
     );
   }
