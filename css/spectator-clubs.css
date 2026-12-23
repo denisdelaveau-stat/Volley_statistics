@@ -1151,3 +1151,120 @@
 .cp-nomvp {
   color: #8aa4bf;
 }
+
+/* The wall of the club (variant B): one poster per team, a grid of 2 columns on a phone, 3 from 700 px. */
+.cp-hall.cp-wall {
+  overflow: clip; /* never scrollable: the tabs of the posters overhang by a few pixels */
+  height: auto;
+  padding: 34px 0 82px;
+}
+.cp-posters {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 10px;
+  justify-items: center;
+  padding: 0 10px;
+}
+/* Pinned by hand: each poster stays straight but is a few pixels off its neighbours, sideways and in height. */
+.cp-wall .cp-posters .cp-tposter:nth-child(6n + 1) {
+  transform: translate(-3px, 2px);
+}
+.cp-wall .cp-posters .cp-tposter:nth-child(6n + 2) {
+  transform: translate(4px, -7px);
+}
+.cp-wall .cp-posters .cp-tposter:nth-child(6n + 3) {
+  transform: translate(-4px, 5px);
+}
+.cp-wall .cp-posters .cp-tposter:nth-child(6n + 4) {
+  transform: translate(3px, -4px);
+}
+.cp-wall .cp-posters .cp-tposter:nth-child(6n + 5) {
+  transform: translate(-2px, -6px);
+}
+.cp-wall .cp-posters .cp-tposter:nth-child(6n) {
+  transform: translate(5px, 3px);
+}
+.cp-wall .cp-poster.cp-tposter {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 100%;
+  max-width: 190px;
+  min-height: 44px;
+  transform: none;
+  cursor: pointer;
+  font: inherit;
+  font-family: 'Arial Black', sans-serif;
+}
+.cp-wall .cp-tposter .cp-team {
+  font-size: 14px;
+}
+.cp-tposter.cp-c0 {
+  background: #0b1d4d;
+}
+.cp-tposter.cp-c1 {
+  background: #1c4fb0;
+}
+.cp-tposter.cp-c2 {
+  background: #2b2a7a;
+}
+.cp-tposter.cp-c3 {
+  background: #0b5d8a;
+}
+.cp-tposter.cp-c4 {
+  background: #34527f;
+}
+.cp-tposter.cp-c5 {
+  background: #12306b;
+}
+.cp-tposter.cp-tnone {
+  opacity: 0.85;
+}
+.cp-more {
+  position: relative;
+  z-index: 3;
+  display: block;
+  min-height: 44px;
+  margin: 14px auto 0;
+  padding: 8px 18px;
+  border: 2px solid #d8b25a;
+  border-radius: 22px;
+  background: #0b1d4d;
+  color: #fff;
+  font:
+    700 13px 'Segoe UI',
+    system-ui,
+    sans-serif;
+  cursor: pointer;
+}
+@media (min-width: 700px) {
+  .cp-hall.cp-wall {
+    padding-top: 96px;
+  }
+  .cp-posters {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px 16px;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+}
+
+/* « LEADER »: a small red tab sticking out above the poster of a team that leads its official standings. */
+.cp-lead {
+  position: absolute;
+  top: -19px;
+  left: 50%;
+  padding: 4px 12px;
+  transform: translateX(-50%);
+  border-radius: 3px 3px 0 0;
+  background: #d6362f;
+  box-shadow: 0 -2px 5px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  white-space: nowrap;
+  pointer-events: none;
+}

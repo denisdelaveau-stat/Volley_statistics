@@ -62,7 +62,105 @@
   function countdown(n, t) {
     return n <= 0 ? t('clubPage.today') : t('clubPage.inDays', { n: n });
   }
-  function hall(d, now, t, esc, lang) {
+  // Variant B (2026-12-23): the wall holds one poster per team, the nearest match first, 6 at most until « Voir toutes
+  // les équipes » (a team without a planned match has a quiet poster). Without any team the old single poster stays.
+  var WALL_MAX = 6;
+  // A colour per team (one of 6 deep tones): its place in the list of the club, so that the teams of a club never
+  // share a tone up to 6 teams and a colour does not change when the wall is sorted.
+  function tone(d, team) {
+    var i = (d.teams || []).indexOf(team);
+    return 'cp-c' + (i < 0 ? 0 : i % 6);
+  }
+  // A strip stuck across the bottom of the poster of a team that leads its official standings (SYS-OFFICIAL).
+  function ribbon(team, t, esc, lead) {
+    return lead && lead[team.id] ? '<span class="cp-lead">' + esc(t('clubPage.leader')) + '</span>' : '';
+  }
+  function teamPoster(d, team, now, t, esc, lang, lead) {
+    var n = team.next;
+    if (!n)
+      return (
+        '<button type="button" class="cp-poster cp-tposter cp-tnone ' +
+        tone(d, team) +
+        '" data-clubs-poster="' +
+        esc(team.id) +
+        '"><div class="cp-k">' +
+        esc(team.name) +
+        '</div><div class="cp-none">' +
+        esc(t('clubPage.teamNoNext')) +
+        '</div>' +
+        ribbon(team, t, esc, lead) +
+        '</button>'
+      );
+    var w = when(n.startsAt, lang);
+    return (
+      '<button type="button" class="cp-poster cp-tposter ' +
+      tone(d, team) +
+      '" data-clubs-poster="' +
+      esc(team.id) +
+      '"><div class="cp-k">' +
+      esc(t('clubPage.next')) +
+      '</div><div class="cp-team">' +
+      esc(team.name) +
+      '</div><div class="cp-vs">' +
+      esc(t('clubPage.vs')) +
+      '</div><div class="cp-team">' +
+      esc(n.opponent) +
+      '</div><div class="cp-date">' +
+      esc(w.text) +
+      '</div><div class="cp-meta">' +
+      esc([place(n, t), n.venue].filter(Boolean).join(' · ')) +
+      '</div>' +
+      (n.status === 'POSTPONED' ? '<div class="cp-postponed">' + esc(t('clubPage.postponed')) + '</div>' : '') +
+      '<div class="cp-count">' +
+      esc(countdown(daysTo(n.startsAt, now), t)) +
+      '</div>' +
+      ribbon(team, t, esc, lead) +
+      '</button>'
+    );
+  }
+  function board(n, now, t, esc) {
+    var days = daysTo(n.startsAt, now);
+    return (
+      '<div class="cp-board" aria-hidden="true"><span>' +
+      esc(n.team.toUpperCase() + ' · ' + n.opponent.toUpperCase()) +
+      '</span><b>' +
+      esc(days <= 0 ? t('clubPage.boardToday') : 'J-' + days) +
+      '</b></div>'
+    );
+  }
+  function wall(d, now, t, esc, lang, all, lead) {
+    var teams = (d.teams || []).slice().sort(function (a, b) {
+      var x = a.next ? Date.parse(a.next.startsAt) : Infinity,
+        y = b.next ? Date.parse(b.next.startsAt) : Infinity;
+      return x === y ? 0 : x < y ? -1 : 1;
+    });
+    var shown = all ? teams : teams.slice(0, WALL_MAX);
+    return (
+      '<section class="cp-hall cp-wall" aria-label="' +
+      esc(t('clubPage.hall')) +
+      '">' +
+      (d.next ? board(d.next, now, t, esc) : '') +
+      '<div class="cp-posters">' +
+      shown
+        .map(function (x) {
+          return teamPoster(d, x, now, t, esc, lang, lead);
+        })
+        .join('') +
+      '</div>' +
+      (teams.length > WALL_MAX
+        ? '<button type="button" class="cp-more" data-clubs-wall-all aria-expanded="' +
+          !!all +
+          '">' +
+          esc(all ? t('clubPage.wallLess') : t('clubPage.wallAll', { n: teams.length })) +
+          '</button>'
+        : '') +
+      '<div class="cp-base" aria-hidden="true"></div><div class="cp-name" aria-hidden="true">' +
+      esc(String(d.name || '').toUpperCase()) +
+      '</div></section>'
+    );
+  }
+  function hall(d, now, t, esc, lang, all, lead) {
+    if ((d.teams || []).length) return wall(d, now, t, esc, lang, all, lead);
     var n = d.next,
       w = n ? when(n.startsAt, lang) : null,
       days = n ? daysTo(n.startsAt, now) : null;
