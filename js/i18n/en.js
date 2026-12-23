@@ -183,6 +183,7 @@ window.VolleyI18nMessages.en = {
   'library.serverDeleted': 'Match deleted from the server. The copy on this device stays.',
   'library.serverDeleteFailed': 'Cannot delete: {reason}',
   'home.privacy': 'Privacy',
+  'home.help': 'Help',
   'home.account.title': 'Signed in: {email}',
   'home.account.label': 'SIGNED IN',
   'home.sync.ok': 'UP TO DATE',
