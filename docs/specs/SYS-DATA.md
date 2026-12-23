@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.29 |
+| Version | 1.30 |
 | Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-22 |
+| Last review | 2026-12-23 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
 | Related specs | SYS-ARCH, SYS-JSON (exported and imported documents), DOM-MATCH, DOM-LINEUP, DOM-SUBS, DOM-LIBERO, UI-* |
 
@@ -92,7 +92,6 @@ SYS-SHARE and SYS-SERVER.
 | `spectatorInsightsEnabled` = `volleySpectator.insights.enabled` | local | Spectator View | `true` / `false`: REPÈRES ON/OFF of What Matters Now, default ON; anything else reads as ON (UI-SPECTATOR-16) |
 | `gamepadConfig` = `volleyCapture.gamepadConfig.v1` | local | capture (GAMEPAD) | Button mapping of the controller (UI-CAPTURE) |
 | `deviceId` = `volleyLive.deviceId.v1` | local | synchronized capture | `dev-<uuid>`, one per device, kept for ever: the server knows the single writer of a match by it (SYS-SHARE) |
-| `testMode` = `volleyLive.testMode.v1` | local | TEST role | `{rally, speed, folded}`: the position in the reference match (UI-TEST-MODE) |
 | `syncConfig` = `volleyLive.syncConfig.v1` | local | account, links | `{url, key}`: server address and public key of the device when `js/sync-config.js` has none (development, or given by a subscription or notification link) |
 | `account` = `volleyLive.account.v1` | local | `js/sync-account.js` | `{userId, clubId}`: the club the account worked in, for a start without network |
 | `clubs` = `volleyLive.clubs.v1`, `activeClub` = `volleyLive.activeClub.v1` | local | `js/sync-account.js` | The clubs of the account and the active one (SYS-SHARE-24) |
@@ -210,3 +209,4 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.27 | 2026-12-22 | Adds the `mvpShown` key (`volleyLive.mvpShown.v1`); the match MVP decision is `match.mvp` (UI-COACH-MVP). |
 | 1.28 | 2026-12-22 | Adds the `spectatorMvpShown` key (`volleySpectator.mvpShown.v1`, UI-COACH-MVP M3). |
 | 1.29 | 2026-12-22 | Adds the `mvpMediaPaths` key and the IndexedDB `volleyMvpMedia` (UI-COACH-MVP M4b). |
+| 1.30 | 2026-12-23 | The `testMode` key is removed with the TEST mode (passe 1.0 saisie, S02). |

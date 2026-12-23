@@ -40,9 +40,7 @@ def test_each_role_shows_its_own_card_and_admin_shows_them_all(browser):
         "scorer": ["SETUP & CAPTURE", "SETTINGS"],
         "coach": ["INSIGHTS & VIEWING", "CLUBS", "SETTINGS"],
         "spectator": ["WATCH MATCHES", "CLUBS", "SETTINGS"],
-        "admin": ["SETUP & CAPTURE", "INSIGHTS & VIEWING", "WATCH MATCHES", "CLUBS", "SETTINGS"],
-        # TEST (docs/specs/UI-TEST-MODE.md, removable): every card, like ADMIN, and the bar of the reference match.
-        "test": ["SETUP & CAPTURE", "INSIGHTS & VIEWING", "WATCH MATCHES", "CLUBS", "SETTINGS"],
+        "admin": ["SETUP & CAPTURE", "INSIGHTS & VIEWING", "WATCH MATCHES", "CLUBS", "SETTINGS"],
     }
     page.locator("#homeSettings").click()
     assert page.locator("[data-setting-role]").evaluate_all("b => b.map(x => x.dataset.settingRole)") == list(expected)

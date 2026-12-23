@@ -4,7 +4,7 @@
    the role needs. Loaded in <head> right after js/shared-domain.js, like the theme, so the home never flashes.
      VolleyRole.ROLES -> ['scorer', 'coach', 'spectator', 'admin']   VolleyRole.DEFAULT -> 'coach'
      VolleyRole.current() -> the stored role (the default when none or unknown)   VolleyRole.set(id) -> false for an unknown id
-     VolleyRole.register(id) -> adds a role of an optional module (the TEST mode, removable); « volleylive:role » is sent on document when the role changes
+     « volleylive:role » is sent on document when the role changes
    Spec: docs/specs/UI-HOME.md (Settings, role). */
 (function () {
   'use strict';
@@ -19,14 +19,6 @@
 
   function apply(id) {
     document.documentElement.setAttribute('data-role', id);
-  }
-
-  // A role added by an optional module (TEST mode, js/shared-testmode.js): known from now on, applied if it is the stored one.
-  function register(id) {
-    if (ROLES.indexOf(id) < 0) ROLES.push(id);
-    apply(current());
-    if (typeof CustomEvent === 'function' && document.dispatchEvent)
-      document.dispatchEvent(new CustomEvent('volleylive:role', { detail: current() }));
   }
 
   function set(id) {
@@ -44,5 +36,5 @@
   }
 
   apply(current());
-  window.VolleyRole = Object.freeze({ ROLES: ROLES, DEFAULT: DEFAULT, current: current, set: set, register: register });
+  window.VolleyRole = Object.freeze({ ROLES: ROLES, DEFAULT: DEFAULT, current: current, set: set });
 })();

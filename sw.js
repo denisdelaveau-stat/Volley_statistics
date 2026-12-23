@@ -1,7 +1,7 @@
 /* Volley Horizon v1.29.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version.
    Spec: docs/specs/SYS-PWA.md. */
-var CACHE = 'volley-horizon-v1.29.0-b639';
+var CACHE = 'volley-horizon-v1.29.0-b641';
 var ASSETS = [
   './',
   'index.html',
@@ -116,12 +116,10 @@ var ASSETS = [
   'css/index-capture-layout.css',
   'css/index-result-grammar.css',
   'css/themes.css',
-  'css/test-mode.css', // TEST MODE (removable)
   'js/shared-dom.js',
   'js/shared-domain.js',
   'js/shared-theme.js',
   'js/shared-role.js',
-  'js/shared-testmode.js', // TEST MODE (removable)
   'js/i18n/fr.js',
   'js/i18n/en.js',
   'js/shared-i18n.js',
