@@ -96,12 +96,6 @@
   padding: 2px 8px;
   font-size: 38px;
 }
-.board .set-badge {
-  min-width: 32px;
-  height: 32px;
-  padding: 0 6px;
-  font-size: 18px;
-}
 .board .sep {
   font-size: 30px;
 }
@@ -118,12 +112,6 @@
     padding-left: 7px;
     padding-right: 7px;
     font-size: 36px;
-  }
-  .board .set-badge {
-    min-width: 30px;
-    height: 30px;
-    padding: 0 5px;
-    font-size: 17px;
   }
 }
 /* v1.12.1 · reference-layout result-first quick capture */

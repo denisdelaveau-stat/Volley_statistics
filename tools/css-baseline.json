@@ -101,11 +101,11 @@
   },
   "css/sync-account.css": {
     "duplicates": 1,
-    "important": 1
+    "important": 0
   },
   "css/themes.css": {
     "duplicates": 0,
-    "important": 70
+    "important": 65
   },
   "match-hub.css": {
     "duplicates": 12,

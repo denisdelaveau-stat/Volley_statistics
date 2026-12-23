@@ -674,6 +674,37 @@
       i18n.t('wizard.setsToWin', { n: S.setsToWin })
     );
   }
+  // Step indicator, shown from the choice of the mode (passe 1.0, S17): COMPLET has four steps, SCORE and JOUEUR three.
+  function renderSteps(steps) {
+    var list =
+      S.entry === 'FULL'
+        ? [
+            [-1, 'wizard.stepMode'],
+            [0, 'wizard.stepMatch'],
+            [1, 'wizard.stepTeam'],
+            [2, 'wizard.stepRotation'],
+          ]
+        : [
+            [-1, 'wizard.stepMode'],
+            [0, 'wizard.stepMatch'],
+            [S.entry === 'SCORE' ? 3 : 4, 'wizard.stepStart'],
+          ];
+    steps.innerHTML = list
+      .map(function (s, i) {
+        return (
+          '<span id="suS' +
+          i +
+          '"' +
+          (s[0] === S.step ? ' class="on" aria-current="step"' : '') +
+          '>' +
+          (i + 1) +
+          ' ' +
+          esc(i18n.t(s[1])) +
+          '</span>'
+        );
+      })
+      .join('');
+  }
   function renderSetup() {
     var names = teamNames(),
       body = $('suBody'),
@@ -681,10 +712,7 @@
       next = $('suNext'),
       steps = document.querySelector('.su-steps');
     setup.setAttribute('data-setup-step', String(S.step));
-    steps.hidden = S.step !== 1 && S.step !== 2;
-    $('suS0').className = S.step === 0 ? 'on' : '';
-    $('suS1').className = S.step === 1 ? 'on' : '';
-    $('suS2').className = S.step === 2 ? 'on' : '';
+    renderSteps(steps);
     msg.textContent = '';
     next.hidden = false;
     next.disabled = false;

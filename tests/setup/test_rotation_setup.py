@@ -62,7 +62,9 @@ def test_settings_and_new_match_sequence(browser):
     page.click("#homeNew")
     page.click("#suNext")  # « Que vas-tu saisir ? » : COMPLET by default
     assert page.locator("#suTitle").inner_text() == "Sélectionne ton équipe"
-    assert page.locator(".su-steps").is_hidden()
+    # Step indicator from the mode on (passe 1.0, S17): COMPLET has four steps.
+    assert page.locator(".su-steps span").all_inner_texts() == ["1 MODE", "2 MATCH", "3 ÉQUIPE", "4 ROTATION"]
+    assert page.locator("#suS1").get_attribute("class") == "on"
     page.select_option("#suTeamSelect", "Antibes U18")
     page.fill("#suOpp", "Nice")
     # A readable name in the field; the stored title stays « Antibes U18_vs_Nice_<date> » (passe 1.0, S13).
@@ -70,8 +72,8 @@ def test_settings_and_new_match_sequence(browser):
     assert page.locator("#suNext").inner_text() == "SUIVANT"  # SUIVANT at every step but the last (S16)
     page.click("#suNext")
 
-    assert page.locator("#suS1").inner_text() == "2 ÉQUIPE"
-    assert page.locator("#suS1").get_attribute("class") == "on"
+    assert page.locator("#suS2").inner_text() == "3 ÉQUIPE"
+    assert page.locator("#suS2").get_attribute("class") == "on"
     assert page.locator(".roster-player").count() == 8
     assert page.locator("[data-present]").count() == 8
     assert page.locator("[data-focus]").count() == 0  # no Focus check box (passe 1.0, S24)

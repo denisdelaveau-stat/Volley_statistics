@@ -295,17 +295,27 @@
         '</div></td>';
       return tr;
     }
+    function teamTag(side, name) {
+      return (
+        '<span class="score-team score-team-' +
+        side +
+        '"><span class="score-team-name">' +
+        esc(name) +
+        '</span><span class="score-serve">' +
+        esc(i18n.t('capture.serving')) +
+        '</span></span>'
+      );
+    }
     function render() {
       var sc = lastScore(),
         suHead = MATCH ? VS.summary(MATCH, EVENTS) : { wonA: 0, wonB: 0 };
       score.classList.remove('lead', 'trail', 'tie');
       score.classList.add(sc.a > sc.b ? 'lead' : sc.a < sc.b ? 'trail' : 'tie');
+      // Header (passe 1.0, S06): each team's name beside its score, « au service » under the serving team
+      // (#liveScore[data-serving]), the sets and the current set at the right (.runtime-set, runtime-input.js).
       score.innerHTML =
-        '<span class="set-badge set-badge-a" aria-label="' +
-        esc(i18n.t('capture.setsWonBy', { team: tn('team1') })) +
-        '">' +
-        esc(suHead.wonA) +
-        '</span><span class="score-side side-a"><span class="digit-box" aria-label="' +
+        teamTag('a', tn('team1')) +
+        '<span class="score-side side-a"><span class="digit-box" aria-label="' +
         esc(i18n.t('capture.teamScore', { team: tn('team1') })) +
         '">' +
         esc(sc.a) +
@@ -313,11 +323,15 @@
         esc(i18n.t('capture.teamScore', { team: tn('team2') })) +
         '">' +
         esc(sc.b) +
-        '</span><span class="service-line" aria-hidden="true"></span></span><span class="set-badge set-badge-b" aria-label="' +
-        esc(i18n.t('capture.setsWonBy', { team: tn('team2') })) +
-        '">' +
-        esc(suHead.wonB) +
-        '</span>';
+        '</span><span class="service-line" aria-hidden="true"></span></span>' +
+        teamTag('b', tn('team2'));
+      var setsLabel = document.querySelector('#capturePanel .runtime-set');
+      if (setsLabel && MATCH)
+        setsLabel.textContent = i18n.t('capture.setsLine', {
+          a: suHead.wonA,
+          b: suHead.wonB,
+          set: MATCH.currentSet || 1,
+        });
       score.title =
         tn('team1') + ' ' + sc.a + ' : ' + sc.b + ' ' + tn('team2') + ' · Sets ' + suHead.wonA + ' : ' + suHead.wonB;
       hist.innerHTML = '';

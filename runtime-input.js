@@ -942,20 +942,20 @@
       '</button></div>'
     );
   }
+  // « Sets 1–0 · S2 » at the right of the header (passe 1.0, S06).
+  function setsLine() {
+    var su = window.VolleySets && window.VolleySets.summary ? window.VolleySets.summary(M, events()) : null;
+    return t('capture.setsLine', { a: (su && su.wonA) || 0, b: (su && su.wonB) || 0, set: M.currentSet || 1 });
+  }
   function ensureStructure() {
     var steps = panel.querySelector('.steps');
     steps.innerHTML = '<div id="runtimeInputRoot"></div>';
     var head = panel.querySelector('.capture-head');
-    if (!head.querySelector('.runtime-brand'))
-      head.insertAdjacentHTML(
-        'afterbegin',
-        '<div class="runtime-brand"><span class="runtime-brand-ball">◉</span><span>Volley Horizon</span></div>'
-      );
     if (!head.querySelector('.runtime-head-meta'))
       head.insertAdjacentHTML(
         'beforeend',
-        '<div class="runtime-head-meta"><span class="runtime-set">S' +
-          esc(M.currentSet || 1) +
+        '<div class="runtime-head-meta"><span class="runtime-set">' +
+          esc(setsLine()) +
           '</span><button type="button" class="runtime-options-button" data-runtime-options aria-label="' +
           esc(t('runtime.optionsLabel')) +
           '">☰</button></div>'
@@ -980,7 +980,7 @@
     document.documentElement.classList.toggle('runtime-fit', FIT_MODES.indexOf(state.mode) >= 0);
     root.innerHTML = rootHtml();
     var setLabel = panel.querySelector('.runtime-set');
-    if (setLabel) setLabel.textContent = 'S' + (M.currentSet || 1);
+    if (setLabel) setLabel.textContent = setsLine();
     if (state.mode === 'SPEECH' && window.VolleyVoiceCapture) window.VolleyVoiceCapture.renderInline();
     if (state.feedback) {
       var f = document.getElementById('runtimeFeedback');

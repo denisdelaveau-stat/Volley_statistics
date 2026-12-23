@@ -34,7 +34,9 @@ def test_home_workspace_navigation_and_back_paths(browser):
         "SETUP & CAPTURE", "INSIGHTS & VIEWING", "WATCH MATCHES", "CLUBS", "SETTINGS"  # the test role is ADMIN: every card
     ]
     # Branch and build number, stamped at each commit by tools/stamp_build.py.
-    assert re.fullmatch(r"Version \d+\.\d+\.\d+ · build \d+", page.locator("#appVersion").inner_text())
+    # Shown at the top of Settings, no longer on the home (passe 1.0, S04).
+    assert page.locator("#settingsScreen #appVersion").count() == 1 and page.locator("#homeScreen #appVersion").count() == 0
+    assert re.fullmatch(r"Version \d+\.\d+\.\d+ · build \d+", page.locator("#appVersion").text_content())
 
     page.locator("#homeSetupCapture").click()
     assert page.locator("#setupCaptureTitle").inner_text() == "SETUP & CAPTURE"

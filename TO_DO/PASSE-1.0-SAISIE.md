@@ -47,5 +47,5 @@ Règles : une maquette à lettres avant tout changement de mise en page ; un ava
 - [x] **L2 — retraits** (fait) : S07 (onglet et écran GAMEPAD retirés ; la manette physique reste en FOCUS et SPEECH), S24 (case Focus :
       chaque joueur présent reste « suivi » dans les données, sans case).
 - [x] **L3 — textes** (fait) : S08 à S16, S18, S20, S22, S23, S25 ; SCORE sur iPad corrigé (aucun point enregistré en POKER).
-- [ ] **L4 — mise en page** (maquettes à lettres d'abord) : S04, S05, S06, S17, S19, S21.
+- [x] **L4 — mise en page** (maquettes à lettres d'abord) : S04, S05, S06, S17, S19, S21.
 - [ ] **L5 — compléments** : S26 et S27, même check-list que cette passe.

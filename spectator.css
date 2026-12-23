@@ -1887,6 +1887,9 @@ a {
   background: var(--sp-bg, #061528);
   color: var(--sp-text, #dbe7f5);
 }
+.spectator-app[hidden] {
+  display: none; /* the wide-landscape grid below must not show it behind the club pages */
+}
 .club-screen[hidden] {
   display: none;
 }

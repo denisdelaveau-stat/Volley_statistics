@@ -191,6 +191,7 @@ def test_a_coach_does_not_see_delete_from_the_server(browser):
 
 def test_home_links_the_privacy_page_in_both_languages(browser):
     page, errors = open_app(browser)
+    page.locator("#homeSettings").click()  # the link sits at the top of Settings (passe 1.0, S04)
     link = page.locator("#homePrivacy")
     assert link.is_visible() and link.get_attribute("href") == "privacy.html"
     link.click()

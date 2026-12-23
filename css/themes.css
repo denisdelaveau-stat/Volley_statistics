@@ -260,9 +260,6 @@ html[data-theme] .home-menu-card .home-chevron,
 html[data-theme] .home-zone-card .home-chevron {
   color: var(--th-faint) !important;
 }
-html[data-theme] .home-version {
-  color: var(--th-faint);
-}
 
 /* ------------------------------------------------------------------ Settings */
 /* Nuit has no dark Settings in the base styles: the rules below also apply to Nuit with these tokens. */
@@ -350,17 +347,6 @@ html[data-theme].runtime-capture-active #capturePanel > .capture-head {
   box-shadow: none;
   backdrop-filter: blur(10px);
 }
-html[data-theme] .runtime-brand {
-  color: var(--th-text);
-}
-html[data-theme] .runtime-brand-ball {
-  border-color: var(--th-accent);
-  color: var(--th-accent);
-}
-html[data-theme] .runtime-brand::after {
-  border-color: var(--th-line-strong) !important;
-  color: var(--th-muted);
-}
 html[data-theme] .runtime-set {
   color: var(--th-muted);
 }
@@ -377,11 +363,6 @@ html[data-theme] .board.tie .digit-box {
   background: var(--th-score-box) !important;
   color: var(--th-score-ink) !important;
   box-shadow: none !important;
-}
-html[data-theme] .board .set-badge {
-  border-color: var(--th-line) !important;
-  background: var(--th-surface-3) !important;
-  color: var(--th-text) !important;
 }
 html[data-theme] .runtime-mode-tabs {
   border: 1px solid var(--th-line);
@@ -1011,10 +992,6 @@ html[data-theme='light'] #homeScreen .home-brand h1 span {
 html[data-theme='intense'] #homeScreen .home-brand h1 span {
   color: #ffffff;
 }
-html[data-theme] #homeScreen .home-version {
-  opacity: 1;
-  color: #ffffff !important;
-}
 html[data-theme='intense'] #homeScreen .home-brand h1 {
   display: inline-block;
   padding: 2px 10px;
@@ -1081,7 +1058,4 @@ html:is([data-theme], :not([data-theme])) #homeScreen::before {
 }
 #homeScreen .home-actions {
   order: 2;
-}
-#homeScreen .home-version {
-  order: 3;
 }

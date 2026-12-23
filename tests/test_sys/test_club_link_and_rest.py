@@ -24,7 +24,7 @@ def test_0b_the_app_comes_configured_and_settings_signs_in(device):
     assert p.locator("[data-account-email]").inner_text() == account_email("olivia")
     p.goto(APP_URI)
     p.wait_for_function("/CONNECTÉ/.test(document.getElementById('homeAccountPill').innerText)", timeout=15000)
-    assert "build" in p.locator("#appVersion").inner_text(), "0b.3: the build is shown at the foot of the home"
+    assert "build" in p.locator("#appVersion").text_content(), "0b.3: the build is shown at the top of Settings"
 
 
 def test_1_2_and_1_6_green_dot_no_banner_and_the_sync_bubble(live_match):

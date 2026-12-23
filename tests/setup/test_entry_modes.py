@@ -55,7 +55,10 @@ def test_the_wizard_opens_on_the_entry_choice_with_full_and_the_settings_format(
     assert page.locator("#setupScreen").get_attribute("data-setup-step") == "-1"
     assert page.locator('[data-entry-mode="FULL"]').get_attribute("aria-checked") == "true"
     assert page.locator('[data-sets-to-win="3"]').get_attribute("aria-pressed") == "true"
-    assert page.locator(".su-steps").is_hidden()
+    assert page.locator("#suS0").inner_text() == "1 MODE" and page.locator("#suS0").get_attribute("class") == "on"
+    page.click('[data-entry-mode="SCORE"]')  # SCORE and JOUEUR: three steps (passe 1.0, S17)
+    assert page.locator(".su-steps span").all_inner_texts() == ["1 MODE", "2 MATCH", "3 DÉBUT"]
+    page.click('[data-entry-mode="FULL"]')
     page.click("#suNext")
     assert page.locator("#suTitle").inner_text() == "Sélectionne ton équipe"
     assert page.locator("#suSub").inner_text() == "Mode COMPLET · 3 sets gagnants"

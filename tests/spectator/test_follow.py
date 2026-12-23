@@ -260,10 +260,10 @@ def test_nothing_is_raised_for_a_player_not_followed_or_while_the_switch_is_off(
 def test_the_caption_follows_the_state_and_the_bottom_strip_holds_team_and_form(browser):
     page, errors = follow_tab(browser)
     caption = page.locator(".follow-caption")
-    assert "Touchez l’étoile d’une carte" in caption.inner_text()
+    assert "Touche l’étoile d’une carte" in caption.inner_text()
     for n in (7, 8, 9):
         star(page, n).click()
-    assert "Vous suivez 3 joueurs." in caption.inner_text()
+    assert "Tu suis 3 joueurs." in caption.inner_text()
     strip = page.locator(".follow-strip")
     assert strip.locator("[data-follow-team]").count() == 2
     assert strip.locator("[data-follow-form-info]").count() == 1
@@ -392,7 +392,7 @@ def test_on_a_tablet_the_card_shows_the_status_as_a_dot_and_an_empty_card_invite
     # -32: status dot by the number (words kept for screen readers); with no player selected the right column invites.
     page, errors, b = board(browser, IPAD_MINI_LANDSCAPE, select=False)
     assert page.locator(".follow-pick").is_visible()
-    assert page.locator(".follow-pick").inner_text() == "Touchez un joueur pour voir sa fiche."
+    assert page.locator(".follow-pick").inner_text() == "Touche un joueur pour voir sa fiche."
     dot = page.locator('.follow-card:has([data-follow-open="HOME:7"]) .follow-dot')
     if dot.count():  # only when the document carries the line-up of the last rally
         assert dot.inner_text() in ("●", "○")

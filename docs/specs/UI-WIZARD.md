@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-WIZARD` |
 | Status | Current |
-| Version | 1.6 |
+| Version | 1.7 |
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-23 |
 | Source of truth | `js/index-navigation-new-match.js` (NEW MATCH part), `index.html` (`#setupScreen`), `css/index-theme.css` |
@@ -29,7 +29,7 @@ See DOM-LINEUP (roles, setter zone).
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-WIZARD-01` | After the entry screen (`-10`), the wizard « Nouveau match » has three steps for COMPLET shown as « 1 MATCH », « 2 ÉQUIPE », « 3 ROTATION »; « ← RETOUR » goes back one step without losing what was entered. | Product |
+| `UI-WIZARD-01` | After the entry screen (`-10`), the wizard « Nouveau match » shows its steps from the choice of the mode on (passe 1.0, S17): « 1 MODE · 2 MATCH · 3 ÉQUIPE · 4 ROTATION » for COMPLET, « 1 MODE · 2 MATCH · 3 DÉBUT » for SCORE and JOUEUR, the current one highlighted; « ← RETOUR » goes back one step without losing what was entered. « ← RETOUR » and « SUIVANT » / « DÉMARRER LE MATCH » stay at the bottom of the screen and the page scrolls under them (S05). | Product |
 | `UI-WIZARD-02` | Step 1 (« Sélectionne ton équipe »): the scorer chooses a team of the team library (field « Équipe »), types the opponent's name and may change the match name. While it is automatic the field reads « Antibes U18 – Nice · 23 déc. 2026 » and the stored title stays « Antibes U18_vs_Nice_2026-12-23 » (other screens split it on « _vs_ »); a name typed by the scorer is kept as typed. The green button reads « SUIVANT » at every step but the last one, « DÉMARRER LE MATCH » (passe 1.0, S13, S15, S16); without a team or an opponent, « Sélectionne une équipe. » or « Entre le nom de l’adversaire. ». | Product |
 | `UI-WIZARD-03` | Without any team in the library, step 1 says « Aucune équipe configurée. Crée d’abord une équipe. » and offers « OUVRIR LA GESTION DES ÉQUIPES ». | UI-TEAMS |
 | `UI-WIZARD-04` | Step 2 (« JOUEURS PRÉSENTS ») lists the roster, sortable by number, position or name; the scorer marks each player present or absent; there is no « Focus » check box (passe 1.0, S24): every present player is followed in the data (`focus`), and JOUEUR follows one player (`-12`). At least 7 present players are required, including 1 setter, 2 outside hitters, 2 middle blockers, 1 opposite and 1 libero; otherwise « Sélectionne au moins 7 joueurs présents. » or « Postes manquants : … ». | FIVB 4.1, product |
@@ -62,7 +62,7 @@ Reads the team library and the settings; writes `volleyCapture.match.v1`, `volle
 
 ## 7. Interface
 
-`#setupScreen`: steps `#suS0`…`#suS2`, title `#suTitle`, body `#suBody`, message `#suMsg`, buttons `#suBack`,
+`#setupScreen`: steps `#suS0`…`#suS3` (built by the script), title `#suTitle`, body `#suBody`, message `#suMsg`, buttons `#suBack`,
 `#suNext`; entry screen `[data-entry-mode]`, `[data-sets-to-win]`; SCORE and JOUEUR `[data-first]`, `[data-focus-player]`, `[data-focus-zone]`; step 1 `#suTeamSelect`, `#suOpp`, `#suName`, `#suOpenTeams`; step 3 `[data-setter-zone]`, `[data-rotation-role]`,
 `[data-first]`.
 
@@ -97,3 +97,4 @@ Setter zone tabs use `role="tab"` and `aria-selected`; messages are shown in `#s
 | 1.4 | 2026-12-22 | Planned match of the day chosen, another one or none, kept in the match and linked on the server (`-14` to `-16`, public pages P1). |
 | 1.5 | 2026-12-23 | Passe 1.0 saisie (S24): no « Focus » check box at step 2, every present player is followed (`-04`). |
 | 1.6 | 2026-12-23 | Passe 1.0 saisie: readable match name in the field, field « Équipe », « SUIVANT » at every step but the last (S13, S15, S16, `-02`); « Joueur suivi », « Quel numéro suis-tu ? » (S11, S12, `-10`, `-12`). |
+| 1.7 | 2026-12-23 | Passe 1.0 saisie: step indicator from the mode on, four steps for COMPLET and three for SCORE / JOUEUR (S17); buttons fixed at the bottom (S05) (`-01`). |

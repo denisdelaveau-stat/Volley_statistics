@@ -246,7 +246,7 @@ def test_themes_restyle_the_new_match_wizard(browser):
         page.select_option("#suTeamSelect", "Antibes U18")
         page.fill("#suOpp", "Nice")
         page.locator("#suNext").click()
-        assert page.locator("#suS1").evaluate("e => getComputedStyle(e).backgroundColor") == active_step
+        assert page.locator("#suS2").evaluate("e => getComputedStyle(e).backgroundColor") == active_step
         name = page.locator(".roster-player-name").first.evaluate("e => getComputedStyle(e).color")
         card = page.locator(".roster-player").first.evaluate("e => getComputedStyle(e).backgroundColor")
         assert name != card

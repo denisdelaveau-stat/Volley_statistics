@@ -110,7 +110,7 @@ def test_set_end_lock_undo_next_set_and_exports(browser):
     page.wait_for_timeout(300)
     assert _score(page) == ["0", "0"] and not _locked(page)
     assert page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.match.v1')).currentSet") == 2
-    assert page.locator("#liveScore .set-badge").all_inner_texts() == ["1", "0"]
+    assert page.locator("#capturePanel .runtime-set").inner_text() == "Sets 1–0 · S2"  # header, passe 1.0 S06
     _point(page, "3")
     assert _score(page) == ["1", "0"]
     assert not errors, errors

@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR` |
 | Status | Current |
-| Version | 1.26 |
+| Version | 1.27 |
 | Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-22 |
+| Last review | 2026-12-23 |
 | Source of truth | `spectator.html`, `spectator.webmanifest`, `spectator.js` (`window.VolleySpectator`), `js/spectator-core.js` (state, view models), `js/spectator-graph.js` (`updateSetSelector`), `js/spectator-wmn.js` and `js/spectator-wmn-view.js` (What Matters Now), `spectator.css` |
 | Related specs | UI-SPECTATOR-SCORE, UI-SPECTATOR-TIMELINE, UI-SPECTATOR-GRAPH, UI-SPECTATOR-RANKING, UI-SPECTATOR-FOLLOW, UI-LIBRARY-10 (entry), SYS-JSON, SYS-DATA, SYS-I18N-08, SYS-PWA |
 
@@ -138,3 +138,4 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | 1.25 | 2026-12-22 | `-22`: team page with the gym wall (MUR / CALENDRIER), public pages P5. |
 
 | 1.26 | 2026-12-22 | `-23`: « 🔔 SUIVRE LE CLUB » on the club page, public pages P7. |
+| 1.27 | 2026-12-23 | Fix: on a wide landscape screen (computer, iPad) the club and team pages no longer show below the hidden match view. |

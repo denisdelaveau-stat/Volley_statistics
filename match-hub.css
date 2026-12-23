@@ -121,11 +121,6 @@
   text-align: right;
 }
 
-#homeScreen .home-version {
-  width: min(100%, 540px);
-  margin: 9px auto 0;
-  text-align: center;
-}
 #homeInstall {
   width: min(100%, 540px);
   margin-top: 10px;

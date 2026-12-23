@@ -89,7 +89,7 @@ html.runtime-capture-active #capturePanel > .capture-head {
   top: 0;
   z-index: 30;
   display: grid;
-  grid-template-columns: minmax(120px, 1fr) auto minmax(120px, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
   min-height: 62px;
@@ -99,23 +99,6 @@ html.runtime-capture-active #capturePanel > .capture-head {
   border-bottom: 1px solid #27628d;
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.28);
 }
-.runtime-brand {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 900;
-  white-space: nowrap;
-}
-.runtime-brand-ball {
-  display: grid;
-  place-items: center;
-  width: 27px;
-  height: 27px;
-  border: 2px solid var(--rt-cyan);
-  border-radius: 50%;
-  color: var(--rt-cyan);
-}
 .runtime-head-meta {
   display: flex;
   justify-content: flex-end;
@@ -123,8 +106,11 @@ html.runtime-capture-active #capturePanel > .capture-head {
   gap: 8px;
 }
 .runtime-set {
+  max-width: 64px; /* « Sets 0–0 · » over « S1 »: room for the team names (passe 1.0, S06) */
   font-size: 12px;
   font-weight: 900;
+  line-height: 1.2;
+  text-align: right;
   color: #d9edfa;
 }
 .runtime-options-button {
@@ -149,11 +135,54 @@ html.runtime-capture-active .score-line {
   font-size: 24px;
   color: #fff;
 }
-.runtime-capture-active .board .set-badge {
-  font-size: 11px;
-}
 .runtime-capture-active .board .digit-box {
   min-width: 36px;
+}
+/* Header (passe 1.0, S06): the name of each team beside its score, « au service » under the serving team. */
+.runtime-capture-active .score-line,
+.runtime-capture-active .score-live.board {
+  min-width: 0;
+}
+html.runtime-capture-active #capturePanel .score-line .score-live.board {
+  width: 100%;
+}
+.score-team {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.score-team-a {
+  align-items: flex-end;
+  text-align: right;
+}
+.score-team-b {
+  align-items: flex-start;
+  text-align: left;
+}
+.score-team-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.score-serve {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #facc15;
+  color: #1c1917;
+  font-size: 11px;
+  font-weight: 900;
+  white-space: nowrap;
+  visibility: hidden;
+}
+#liveScore[data-serving='A'] .score-team-a .score-serve,
+#liveScore[data-serving='B'] .score-team-b .score-serve {
+  visibility: visible;
 }
 .runtime-mode-tabs {
   display: grid;
@@ -683,12 +712,13 @@ html[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
   color: #fff;
   font-size: clamp(16px, 2.6vw, 23px);
 }
+/* Annuler on the right, under the thumb, in every mode (passe 1.0, S19). */
 html[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
-  grid-column: 1;
+  grid-column: 2;
   grid-row: 1;
 }
 html[data-runtime-mode='FLOW'] .runtime-footer .runtime-sub-open {
-  grid-column: 2;
+  grid-column: 1;
   grid-row: 1;
 }
 html[data-runtime-mode='FLOW'] #historyToggle,
@@ -1053,13 +1083,6 @@ html[data-runtime-mode='FLOW'] .runtime-footer .runtime-last {
     min-height: 64px;
   }
 
-  html.runtime-capture-active #capturePanel > .capture-head {
-    grid-template-columns: 44px minmax(140px, 1fr) auto;
-  }
-  .runtime-brand {
-    font-size: 12px;
-    overflow: hidden;
-  }
   .runtime-head-meta {
     gap: 4px;
   }
@@ -1108,9 +1131,6 @@ html[data-runtime-mode='FLOW'] .runtime-footer .runtime-last {
     margin-right: 0;
     padding-left: 8px;
     padding-right: 8px;
-  }
-  .runtime-brand span:last-child {
-    display: none;
   }
   .runtime-mode-tabs {
     margin-bottom: 7px;
@@ -1482,6 +1502,8 @@ html.runtime-fit .runtime-focus-stage > .runtime-question {
 /* FOCUS: one row height shared by the player, action and status steps, so buttons keep their page position.
    Fixed parts: context 100 px, panel border and padding 23 px, two row gaps 16 px. */
 html.runtime-fit .runtime-focus-stage {
+  display: flex;
+  flex-direction: column;
   --rt-focus-fixed: 100px;
   --rt-focus-row: clamp(44px, calc((100cqh - var(--rt-focus-fixed) - 39px) / 3), 120px);
 }
@@ -1490,7 +1512,19 @@ html.runtime-fit .runtime-focus-stage > .runtime-question {
   flex: none;
 }
 html.runtime-fit .runtime-focus-stage > .runtime-panel {
+  flex: none;
   height: calc(var(--rt-focus-row) * 3 + 39px);
+  min-height: 0;
+  margin-bottom: auto;
+}
+/* The free height is shared above and below the tiles (passe 1.0, S21): a spacer as high as the context box
+   follows the panel, so the tiles sit in the middle; it shrinks first when the screen is short. */
+html.runtime-fit .runtime-focus-stage > .runtime-focus-context {
+  margin-top: auto;
+}
+html.runtime-fit .runtime-focus-stage::after {
+  content: '';
+  flex: 0 1 var(--rt-focus-fixed);
   min-height: 0;
 }
 html.runtime-fit .runtime-focus-stage .runtime-player-grid,
@@ -1761,7 +1795,7 @@ html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
     grid-template-areas:
       'pad pad pad'
       'stage stage stage'
-      'undo tabs sub';
+      'sub tabs undo'; /* Annuler on the right in every mode (passe 1.0, S19) */
   }
   html.runtime-fit .runtime-pad-status {
     grid-area: pad;
@@ -1865,7 +1899,7 @@ html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
     grid-template-rows: minmax(0, 1fr) auto;
     grid-template-areas:
       'stage stage stage'
-      'undo tabs sub';
+      'sub tabs undo'; /* Annuler on the right in every mode (passe 1.0, S19) */
     column-gap: var(--rt-fit-gap);
     row-gap: var(--rt-fit-gap);
   }
@@ -1908,6 +1942,9 @@ html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
       'panel';
     row-gap: 6px;
     align-content: start;
+  }
+  html.runtime-fit .runtime-focus-stage::after {
+    display: none;
   }
   html.runtime-fit .runtime-focus-stage > .runtime-focus-context {
     grid-area: context;

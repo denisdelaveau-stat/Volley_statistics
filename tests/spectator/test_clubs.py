@@ -306,7 +306,7 @@ def test_share_the_club_shows_the_qr_code_and_the_stable_address(browser):
     sheet.locator("[data-page-share-poster]").click()
     assert page.evaluate("window.__printed") == 1
     poster = page.locator("#kitPrint").inner_text()
-    assert "AS BIOT VOLLEY" in poster and "Regardez les matchs en direct, sans compte" in poster
+    assert "AS BIOT VOLLEY" in poster and "Regarde les matchs en direct, sans compte" in poster
     sheet.locator("[data-page-share-close]").click()
     assert not sheet.is_visible()
     assert errors == []

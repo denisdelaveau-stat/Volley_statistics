@@ -233,7 +233,7 @@ def test_action_bar_messages_clear_notices_and_launch(browser):
     page, errors = _open(browser)
     message = lambda: page.locator(".rs-message").inner_text()
     launch = page.locator("[data-roster-launch]")
-    assert message().startswith("Touchez une carte pour la choisir")
+    assert message().startswith("Touche une carte pour la choisir")
     assert page.locator("[data-roster-clear]").count() == 0 and launch.is_disabled()  # -55, -57
     assert page.locator(".rs-message").get_attribute("aria-live") == "polite"  # -56
     ids = page.locator(".rs-body").evaluate_all("x => x.map(e => e.dataset.rosterPlayer)")
@@ -243,7 +243,7 @@ def test_action_bar_messages_clear_notices_and_launch(browser):
     other = [i for i in ids if positions[i] != positions[first]][0]
     select = lambda number: page.locator(f'[data-roster-select="{number}"]')
     select(first).click()
-    assert message().startswith("Touchez une carte") and page.locator(".rs-sheet").is_enabled(), "no player name in the panel"
+    assert message().startswith("Touche une carte") and page.locator(".rs-sheet").is_enabled(), "no player name in the panel"
     # Two of another position: no action, the Duel needs the same position.
     select(other).click()
     assert page.locator(".rs-sheet").is_disabled() and launch.is_disabled()
