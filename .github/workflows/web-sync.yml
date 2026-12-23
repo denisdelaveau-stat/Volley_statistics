@@ -30,7 +30,7 @@ jobs:
     steps:
       - name: Skipped without the token
         if: env.SITE_REPO_TOKEN == ''
-        run: echo "SITE_REPO_TOKEN is not set: the site is not copied."
+        run: echo 'SITE_REPO_TOKEN is not set, the site is not copied.'
       - uses: actions/checkout@v4
         if: env.SITE_REPO_TOKEN != ''
       - name: Copy site/ to the site repository
