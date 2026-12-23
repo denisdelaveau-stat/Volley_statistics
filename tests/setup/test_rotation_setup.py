@@ -73,10 +73,9 @@ def test_settings_and_new_match_sequence(browser):
     assert page.locator("#suS1").get_attribute("class") == "on"
     assert page.locator(".roster-player").count() == 8
     assert page.locator("[data-present]").count() == 8
-    assert page.locator("[data-focus]").count() == 8
+    assert page.locator("[data-focus]").count() == 0  # no Focus check box (passe 1.0, S24)
     page.select_option("#rosterSort", "name")
     assert page.locator(".roster-player-name").first.inner_text() == "Libero"
-    page.uncheck('[data-focus="7"]')
     page.click("#suNext")
 
     assert page.locator('[data-setter-zone="p1"]').get_attribute("class") == "active"
@@ -104,6 +103,6 @@ def test_settings_and_new_match_sequence(browser):
     assert match["startingRotation"] == {"p1": 1, "p2": 3, "p3": 4, "p4": 7, "p5": 5, "p6": 6}
     assert match["startingLineup"]["libero"] == 2
     assert match["firstRally"]["antibesState"] == "reception"
-    assert match["team"]["roster"][7]["focus"] is False
+    assert all(player["focus"] for player in match["team"]["roster"])  # every present player is followed
     assert not errors
     page.close()

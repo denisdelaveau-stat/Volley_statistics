@@ -82,7 +82,7 @@ def events(page):
 
 def test_speech_is_the_last_tab_and_records_the_same_event_as_a_tap(browser):
     page, errors = open_speech(browser)
-    assert page.locator(".runtime-mode-tabs [data-runtime-mode]").all_inner_texts() == ["FOCUS", "POKER", "GAMEPAD", "SPEECH"]
+    assert page.locator(".runtime-mode-tabs [data-runtime-mode]").all_inner_texts() == ["FOCUS", "POKER", "SPEECH"]
     button = page.locator("[data-voice-ptt]")
     assert "MAINTENIR POUR PARLER" in button.inner_text()
     # The microphone is never used before a press.

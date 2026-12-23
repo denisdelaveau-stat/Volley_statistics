@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-CAPTURE-VOICE` |
 | Status | Current |
-| Version | 1.12 |
+| Version | 1.13 |
 | Applies to | Volley Horizon v1.28.0+ |
-| Last review | 2026-12-11 |
+| Last review | 2026-12-23 |
 | Source of truth | `js/voice-command.js` (`window.VolleyVoiceCommand`: grammar, word list, normalisation, confidence decision), `js/voice-engine.js` (`window.VolleyVoiceEngine`: Vosk engine, model download and cache, microphone per press), `vendor/vosk/vosk.js` (vosk-browser 0.0.8), `models/vosk-model-small-fr-0.22.tar.gz` (Vosk French small model), `js/voice-capture.js`, `js/voice-test.js` (Settings: recognition test, controller buttons) (`window.VolleyVoiceCapture`: push-to-talk, recognition, states, messages, local log), `runtime-input.js` (mode SPEECH, `VLRuntimeInput.recordVoice`, shared result card), `runtime-input.css` (`.voice-*`) |
 | Related specs | UI-CAPTURE (input modes, event, Undo), UI-CAPTURE-21 (controller and its result card), DOM-MATCH, SYS-DATA, SYS-I18N, SYS-SEC |
 
@@ -46,7 +46,7 @@ tap. It is not conversational: a fixed, short grammar that holds up courtside.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-CAPTURE-VOICE-01` | SPEECH is the fourth capture mode and the last tab (FOCUS · POKER · GAMEPAD · SPEECH), replacing BOARD; it shows « Dites : numéro · action · résultat » with examples, a large « 🎙 MAINTENIR POUR PARLER » surface that can be pressed without looking, the live words, the messages, and the usual footer (last event, « Remplacement », « Annuler »). | Product (replaces UI-CAPTURE-20) |
+| `UI-CAPTURE-VOICE-01` | SPEECH is the third capture mode and the last tab (FOCUS · POKER · SPEECH), replacing BOARD; it shows « Dites : numéro · action · résultat » with examples, a large « 🎙 MAINTENIR POUR PARLER » surface that can be pressed without looking, the live words, the messages, and the usual footer (last event, « Remplacement », « Annuler »). | Product (replaces UI-CAPTURE-20) |
 | `UI-CAPTURE-VOICE-02` | Recording starts on press (pointer down, or Space / Enter held): the surface shows « PATIENTEZ… » (amber) until the microphone really hears, then « PARLEZ » (red), with a short vibration when haptics are on — a word said before is lost; it stops on release and the command is processed at once (« TRAITEMENT… »), without waiting for silence. A cancelled press (pointer cancel, the page hidden) stops the microphone and records nothing. | Push-to-talk |
 | `UI-CAPTURE-VOICE-03` | Grammar: player, action, result in this order, all three required for a player; the serve and the reception take their grades instead of « continue »; the opponent may say only a result that ends the rally (« A point », « A faute »), as in POKER. The engine hears French words only, among the command words (`VolleyVoiceCommand.GRAMMAR`: numbers 0–99 in words, actions, results, « A » / « adversaire », « annule »); the parser also accepts the English words of the vocabulary. | Strict order |
 | `UI-CAPTURE-VOICE-04` | Nothing is guessed: a number not in the roster gives « JOUEUR n ABSENT DE L'EFFECTIF »; a missing or unknown part gives « JOUEUR NON RECONNU », « ACTION NON RECONNUE » or « RÉSULTAT NON RECONNU » with the parts understood (« #12 · ATTAQUE · ? »); extra words give « COMMANDE TROP LONGUE »; nothing heard gives « AUCUNE COMMANDE ENTENDUE » with what the browser returned (« 0 résultat(s) · 2 relance(s) · erreur : no-speech · précédente interrompue : non »). No event is created. | No guess |
@@ -125,3 +125,4 @@ region, errors in an alert region; texts `voice.*` (fr / en, SYS-I18N).
 | 1.10 | 2026-11-30 | Controller: R2 held to talk, L2 to undo (`-16`). |
 | 1.11 | 2026-11-30 | Settings: recognition test of 35 words and choice of the two controller buttons (`-17`). |
 | 1.12 | 2026-12-11 | Words of the serve and reception grades (section 3, `-03`, `-05`). |
+| 1.13 | 2026-12-23 | Passe 1.0 saisie (S07): SPEECH is the third tab, GAMEPAD removed (`-01`). |

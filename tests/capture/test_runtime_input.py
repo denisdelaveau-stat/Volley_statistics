@@ -25,7 +25,7 @@ def canonical_subset(event):
 
 def test_gamepad_setup_is_opened_from_settings_not_from_capture(browser):
     page, errors = open_runtime(browser)
-    for mode in ("FOCUS", "FLOW", "GAMEPAD", "SPEECH"):
+    for mode in ("FOCUS", "FLOW", "SPEECH"):
         page.locator(f'.runtime-mode-tabs [data-runtime-mode="{mode}"]').click()
         assert page.get_by_text("CONFIGURER LA MANETTE").count() == 0
     page.evaluate("sessionStorage.removeItem('volleyCapture.stage')")
@@ -42,89 +42,12 @@ def test_gamepad_setup_is_opened_from_settings_not_from_capture(browser):
     page.close()
 
 
-def test_gamepad_capture_mode_displays_dual_selectors(browser):
-    page, errors = open_runtime(browser, viewport={"width": 1228, "height": 819})
-    page.locator('[data-runtime-mode="GAMEPAD"]').click()
-    mode_tabs = page.locator(".runtime-mode-tabs")
-    assert mode_tabs.is_visible()
-    assert mode_tabs.locator('[data-runtime-mode="GAMEPAD"]').get_attribute("aria-pressed") == "true"
-    mode_tabs.locator('[data-runtime-mode="FLOW"]').click()
-    assert page.locator("html").get_attribute("data-runtime-mode") == "FLOW"
-    page.locator('[data-runtime-mode="GAMEPAD"]').click()
-    assert page.locator('.runtime-gamepad-layout').count() == 1
-    assert page.locator('.gamepad-inline-layout').count() == 1
-    assert page.locator('.gamepad-player-circle').count() == 1
-    assert page.locator('.gamepad-action-circle').count() == 1
-    assert page.locator('.gamepad-inline-status button').count() == 3
-    assert page.locator('.gamepad-touch-sector[data-gamepad-player]').count() == 6
-    assert page.locator('.gamepad-touch-sector[data-gamepad-action]').count() == 6
-    assert page.locator('.gamepad-touch-center[data-gamepad-player="A"]').get_attribute('aria-label') == "Adversaire"
-    assert page.locator('.gamepad-touch-center[data-gamepad-action="freeball"]').get_attribute('aria-label') == "Relance"
-    assert page.locator('.gamepad-inline-toolbar [data-runtime-undo]').count() == 1
-    assert page.locator('.gamepad-inline-toolbar [data-runtime-sub-open]').count() == 1
-    assert page.locator('.gamepad-player-circle [aria-pressed="true"]').count() == 0
-    assert page.locator('.gamepad-action-circle [aria-pressed="true"]').count() == 0
-    wheel_backgrounds = page.evaluate("""() => ({
-      players: getComputedStyle(document.querySelector('.gamepad-player-circle')).backgroundColor,
-      actions: getComputedStyle(document.querySelector('.gamepad-action-circle')).backgroundColor,
-      results: getComputedStyle(document.querySelector('.gamepad-inline-status')).backgroundColor,
-      playerSector: getComputedStyle(document.querySelector('.gamepad-player-circle [data-gamepad-player="0"] path')).fill,
-      actionSector: getComputedStyle(document.querySelector('.gamepad-action-circle [data-gamepad-action="attack"] path')).fill,
-      relance: getComputedStyle(document.querySelector('.gamepad-action-center circle')).fill
-    })""")
-    assert wheel_backgrounds == {
-        "players": "rgba(32, 199, 102, 0.32)",
-        "actions": "rgba(13, 54, 93, 0.72)",
-        "results": "rgba(155, 114, 243, 0.56)",
-        "playerSector": "rgb(207, 234, 250)",
-        "actionSector": "color(srgb 0.964706 0.646667 0.676863)",
-        "relance": "rgb(255, 240, 168)",
-    }
-    player_number_size = page.locator('.gamepad-player-circle .gamepad-touch-sector text').first.evaluate(
-        "(element) => getComputedStyle(element).fontSize"
-    )
-    assert player_number_size == "36px"
-    status_alignment = page.locator('.gamepad-inline-status button').first.evaluate(
-        "(element) => ({display: getComputedStyle(element).display, align: getComputedStyle(element).alignItems, justify: getComputedStyle(element).justifyItems})"
-    )
-    assert status_alignment == {"display": "grid", "align": "center", "justify": "center"}
-    status_button_height = page.locator('.gamepad-inline-status button').first.evaluate(
-        "(element) => getComputedStyle(element).height"
-    )
-    assert status_button_height == "100px"
-    page.locator('.gamepad-touch-center[data-gamepad-player="A"]').click()
-    assert page.evaluate("window.VLRuntimeInput.getState().author") == "A"
-    opponent = page.locator('.gamepad-touch-center[data-gamepad-player="A"]')
-    assert opponent.get_attribute("aria-pressed") == "true"
-    assert opponent.evaluate("node => getComputedStyle(node.querySelector('circle')).strokeWidth") == "12px"
-    page.locator('.gamepad-touch-center[data-gamepad-action="freeball"]').click()
-    assert page.evaluate("window.VLRuntimeInput.getState().action") == "freeball"
-    relance = page.locator('.gamepad-touch-center[data-gamepad-action="freeball"]')
-    assert relance.get_attribute("aria-pressed") == "true"
-    assert relance.evaluate("node => getComputedStyle(node.querySelector('circle')).strokeWidth") == "12px"
-    page.locator('.gamepad-touch-sector[data-gamepad-player="0"]').click()
-    assert page.evaluate("window.VLRuntimeInput.getState().author") != "A"
-    selected_players = page.locator('.gamepad-player-circle .gamepad-touch-sector[aria-pressed="true"]')
-    assert selected_players.count() == 1
-    assert selected_players.first.evaluate("node => getComputedStyle(node.querySelector('path')).strokeWidth") == "12px"
-    page.locator('.gamepad-touch-sector[data-gamepad-action="attack"]').click()
-    assert page.evaluate("window.VLRuntimeInput.getState().action") == "attack"
-    selected_actions = page.locator('.gamepad-action-circle .gamepad-touch-sector[aria-pressed="true"]')
-    assert selected_actions.count() == 1
-    assert selected_actions.first.evaluate("node => getComputedStyle(node.querySelector('path')).strokeWidth") == "12px"
-    page.locator('.gamepad-inline-status [data-gamepad-status="positive"]').click()
-    page.wait_for_timeout(30)
-    recorded = page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.events.v1'))")
-    assert recorded[-1]["inputSource"] == "touch"
-    assert page.locator('#gamepadCaptureOverlay').count() == 0
-    assert page.locator('.gamepad-player-circle [aria-pressed="true"]').count() == 0
-    assert page.locator('.gamepad-action-circle [aria-pressed="true"]').count() == 0
-    wheel_width = page.locator('.gamepad-player-circle').evaluate("(element) => element.getBoundingClientRect().width")
-    status_width = page.locator('div.gamepad-inline-status').evaluate(
-        "(element) => element.getBoundingClientRect().width"
-    )
-    assert 340 <= wheel_width <= 360
-    assert 180 <= status_width <= 200
+def test_gamepad_mode_is_gone_and_a_stored_choice_falls_back(browser):
+    # Passe 1.0, S07: no GAMEPAD tab any more; a device that had chosen it opens the default mode (FOCUS on a phone).
+    page, errors = open_runtime(browser, "GAMEPAD")
+    assert page.locator('[data-runtime-mode="GAMEPAD"]').count() == 0
+    assert page.locator("html").get_attribute("data-runtime-mode") == "FOCUS"
+    assert page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.runtimeInput.preferences.v1')).runtimeMode") == "FOCUS"
     assert errors == []
     page.close()
 
@@ -132,9 +55,9 @@ def test_gamepad_capture_mode_displays_dual_selectors(browser):
 def test_runtime_options_are_available_and_persisted(browser):
     page, errors = open_runtime(browser)
     # BOARD was replaced by SPEECH, the last tab (UI-CAPTURE-VOICE).
-    assert page.locator(".runtime-mode-tabs [data-runtime-mode]").all_inner_texts() == ["FOCUS", "POKER", "GAMEPAD", "SPEECH"]
+    assert page.locator(".runtime-mode-tabs [data-runtime-mode]").all_inner_texts() == ["FOCUS", "POKER", "SPEECH"]
     page.locator('[data-runtime-options]').click()
-    assert page.locator('[data-runtime-pref-mode]').count() == 4
+    assert page.locator('[data-runtime-pref-mode]').count() == 3
     assert page.locator('[data-runtime-pref-mode="SPEED"]').count() == 0
     assert page.locator('[data-runtime-pref-mode="FLOW"]').inner_text() == "POKER"
     page.locator('[data-runtime-pref-mode="FLOW"]').click()
@@ -156,7 +79,7 @@ def test_settings_recommends_an_orientation_for_the_detected_device(browser):
     assert "iPhone 13 / 14" in button.inner_text()
     button.click()
     rows = page.locator("[data-orientation-mode]")
-    assert rows.count() == 4
+    assert rows.count() == 3  # FOCUS, POKER, SPEECH
     assert page.locator('[data-orientation-mode="FOCUS"]').get_attribute("data-orientation-advice") == "portrait"
     assert page.locator(".su-matrix td.best").count() >= 1
     page.locator("[data-setting-orientation-all]").click()
@@ -487,11 +410,6 @@ def test_status_button_colors_match_focus_across_modes(browser):
             "neutral": ".runtime-flow-status.neutral",
             "error": ".runtime-flow-status.error",
         }),
-        ("GAMEPAD", {
-            "positive": ".gamepad-inline-status .positive",
-            "neutral": ".gamepad-inline-status .neutral",
-            "error": ".gamepad-inline-status .negative",
-        }),
     ):
         page.locator(f'[data-runtime-mode="{mode}"]').click()
         assert colors(selectors) == expected
@@ -519,20 +437,6 @@ def test_player_role_colors_match_focus_across_modes(browser):
         }))"""
     )
     assert flow_colors == focus_colors
-
-    page.locator('[data-runtime-mode="GAMEPAD"]').click()
-    gamepad_colors = page.locator(
-        ".gamepad-player-circle .gamepad-touch-sector[data-gamepad-player]"
-    ).evaluate_all(
-        """nodes => Object.fromEntries(nodes.map(node => [
-          node.textContent.trim(),
-          [
-            getComputedStyle(node.querySelector('path')).fill,
-            getComputedStyle(node.querySelector('text')).fill
-          ]
-        ]))"""
-    )
-    assert gamepad_colors == focus_colors
     assert errors == []
     page.close()
 
@@ -571,18 +475,6 @@ def test_action_colors_match_across_input_modes_with_paired_tones(browser):
         "nodes => Object.fromEntries(nodes.map(node => [node.dataset.runtimeAction, getComputedStyle(node).backgroundColor]))"
     )
     assert flow_colors == focus_colors
-
-    page.locator('[data-runtime-mode="GAMEPAD"]').click()
-    gamepad_colors = page.locator(".gamepad-action-circle .gamepad-touch-sector[data-gamepad-action]").evaluate_all(
-        """nodes => Object.fromEntries(nodes.map(node => [
-          node.dataset.gamepadAction,
-          getComputedStyle(node.querySelector('path')).fill
-        ]))"""
-    )
-    gamepad_colors["freeball"] = page.locator(".gamepad-action-center circle").evaluate(
-        "node => getComputedStyle(node).fill"
-    )
-    assert gamepad_colors == focus_colors
 
     assert errors == []
     assert events(page) == []

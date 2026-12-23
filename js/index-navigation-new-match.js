@@ -378,13 +378,6 @@
       (r.present ? ' checked' : '') +
       '> ' +
       esc(i18n.t('wizard.present')) +
-      '</label><label><input type="checkbox" data-focus="' +
-      i +
-      '"' +
-      (r.focus ? ' checked' : '') +
-      (r.present ? '' : ' disabled') +
-      '> ' +
-      esc(i18n.t('wizard.focus')) +
       '</label></div></article>'
     );
   }
@@ -883,12 +876,10 @@
     } else if (t.dataset.present !== undefined) {
       var r = S.roster[+t.dataset.present];
       r.present = t.checked;
-      if (!r.present) r.focus = false;
-      else r.focus = true;
+      // No Focus check box any more (passe 1.0, S24): every present player is followed; PLAYER mode follows one.
+      r.focus = r.present;
       clearInvalidAssignments();
       renderSetup();
-    } else if (t.dataset.focus !== undefined) {
-      S.roster[+t.dataset.focus].focus = t.checked;
     }
   });
   $('suBody').addEventListener('input', function (e) {
@@ -1044,7 +1035,7 @@
             return r.number;
           }),
           roster: S.roster.map(function (r) {
-            return { number: r.number, name: r.name, position: r.pos, present: r.present, focus: r.present && r.focus };
+            return { number: r.number, name: r.name, position: r.pos, present: r.present, focus: r.present };
           }),
         },
         opponent: { name: S.opp || 'Opponent' },

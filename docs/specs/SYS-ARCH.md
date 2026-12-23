@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-ARCH` |
 | Status | Current |
-| Version | 1.18 |
+| Version | 1.19 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-23 |
 | Source of truth | `index.html`, `spectator.html`, `admin.html`, `privacy.html`, `js/`, `vendor/`, `statistics/adapter.js`, `eslint.config.js` (global namespaces) |
@@ -127,7 +127,7 @@ The lists below are the `<script>` tags of each page, in order.
 | `VolleyCoachInsights` | `js/coach-insights-model.js` | Insights model | UI-COACH-INSIGHTS |
 | `VolleyMatchHub` | `match-hub.js` | Match Hub and Match Library | UI-HUB, UI-LIBRARY |
 | `VolleyLibraryStorage` | `js/library-storage.js` | Room of the device kept by the Match Library | UI-LIBRARY |
-| `VolleyGamepad` | `js/gamepad-input.js` | Gamepad capture | UI-CAPTURE |
+| `VolleyGamepad` | `js/gamepad-input.js` | Physical controller (FOCUS, SPEECH) and its setup | UI-CAPTURE |
 | `VolleyVoiceCommand`, `VolleyVoiceEngine`, `VolleyVoiceCapture`, `VolleyVoiceTest`, `VolleyVoicePad` | `js/voice-*.js` | SPEECH capture and its test screen | UI-CAPTURE-VOICE |
 | `VolleySpectatorConfig`, `VolleySpectatorParts`, `VolleySpectator` | `spectator-live-config.js`, `js/spectator-*.js`, `spectator.js` | Spectator View | UI-SPECTATOR* |
 | `VolleyFollowModel`, `VolleyFollowForm`, `VolleyFollowAlerts`, `VolleyFollowStats` | `js/spectator-follow-*.js` | Followed player | UI-SPECTATOR-FOLLOW |
@@ -189,3 +189,4 @@ parsed (SYS-I18N). Accessibility rules are specified per screen (UI-*) and globa
 | 1.16 | 2026-12-21 | Audit lot F: `-11` lists the modules that may keep a literal key and the shared helpers (`pct`, `parseHash`, `hhmm`, `VolleyDom.esc` only); `admin.html` loads `js/shared-dom.js`; the unused alias `VolleyMatchLibrary` is removed. |
 | 1.17 | 2026-12-21 | Audit lot G: `VolleyDom.holdFocus` (focus of the dialogs built of plain elements, SYS-DESIGN-12). |
 | 1.18 | 2026-12-23 | Passe 1.0 saisie (S02): the TEST mode is removed, `js/shared-testmode.js` and `css/test-mode.css` with it; `UI-TEST-MODE` archived. |
+| 1.19 | 2026-12-23 | Passe 1.0 saisie (S07): `VolleyGamepad` keeps the physical controller only, the touch GAMEPAD mode is removed. |

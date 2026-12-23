@@ -1,10 +1,9 @@
-/* VolleyLive gamepad support (Browser Gamepad API) and the touch GAMEPAD capture mode.
+/* VolleyLive gamepad support (Browser Gamepad API): the physical controller.
    - Physical controller in SPEECH (UI-CAPTURE-VOICE-16): R2 held = push-to-talk, L2 = undo (or cancel the listening).
    - Physical controller: the FOCUS capture mode (UI-CAPTURE-21). Every step (players, actions,
      statuses) works the same way: the D-pad or either stick moves the cursor, VALIDATE (○) or L1/R1/L2/R2 picks the
      pointed button, BACK (✕) or □ cancels and goes one step back, UNDO undoes. In the other modes the controller does
      nothing (runtime-input.js offers to switch to FOCUS).
-   - Touch GAMEPAD mode: two wheels (players, actions) and three status buttons, drawn by renderInlineCapture().
    - Setup dialog (opened from Settings): bindings, haptics.
    Spec: docs/specs/UI-CAPTURE.md. */
 (function () {
@@ -38,16 +37,6 @@
   var SHOULDERS = [4, 5, 6, 7];
   var STICK_THRESHOLD = 0.6;
   var STICK_REPEAT_MS = 260;
-  var ACTIONS = [
-    { id: 'service', color: 'var(--rt-action-service-surface)', textColor: 'var(--role-opp-text)' },
-    { id: 'reception', color: 'var(--rt-action-reception-surface)', textColor: 'var(--role-opp-text)' },
-    { id: 'set', color: 'var(--rt-action-set-surface)', textColor: 'var(--role-mb-text)' },
-    { id: 'attack', color: 'var(--rt-action-attack-surface)', textColor: 'var(--role-oh-text)' },
-    { id: 'block', color: 'var(--rt-action-block-surface)', textColor: 'var(--role-oh-text)' },
-    { id: 'defense', color: 'var(--rt-action-defense-surface)', textColor: 'var(--role-mb-text)' },
-    { id: 'freeball', color: 'var(--rt-action-freeball-surface)', textColor: 'var(--role-setter-text)' },
-  ];
-  var INLINE_ACTIONS = ['reception', 'set', 'attack', 'block', 'defense', 'service'];
 
   function readObject(key, fallback) {
     var value = window.VolleyDomain.readStored(key, null);
@@ -84,7 +73,6 @@
     return base;
   }
   var config = readConfig();
-  var panel = document.getElementById('capturePanel');
   var activeIndex = null;
   var activeGamepad = null;
   var previousButtons = [];
@@ -92,107 +80,13 @@
   var stickDirection = null;
   var stickMovedAt = 0;
   var rafId = 0;
-  var playerIndex = 0;
   var disconnected = false;
 
   function runtime() {
     return window.VLRuntimeInput || null;
   }
-  function actionLabel(id) {
-    var rt = runtime(),
-      list = (rt && rt.actions) || [];
-    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].label;
-    return id;
-  }
-  function readStoredCapture() {
-    return readObject(window.VolleyDomain.STORAGE.captureMatch, null);
-  }
-  function courtPlayers() {
-    var match = readStoredCapture();
-    if (!match) return [];
-    // PLAYER entry mode: the followed player and T (another player of our team) only (js/entry-mode.js).
-    var authors = window.VolleyEntryMode && window.VolleyEntryMode.authors(match);
-    if (authors) return authors;
-    var out = [];
-    if (window.VolleyRotation && match.startingRotation) {
-      var events = readObject(window.VolleyDomain.STORAGE.captureEvents, []);
-      var replay = window.VolleyRotation.replay(match, events);
-      var court = window.VolleyRotation.court(match, replay.rot, replay);
-      ['p4', 'p3', 'p2', 'p5', 'p6', 'p1'].forEach(function (position) {
-        var number = court[position] && court[position].num;
-        if (number != null && out.indexOf(String(number)) < 0) out.push(String(number));
-      });
-    }
-    if (!out.length) {
-      ((match.team && match.team.roster) || []).forEach(function (player) {
-        if (out.length < 6 && player.present !== false) out.push(String(player.number));
-      });
-    }
-    return out.slice(0, 6);
-  }
-  function playerMeta(number) {
-    var match = readStoredCapture();
-    var roster = (match && match.team && match.team.roster) || [];
-    for (var i = 0; i < roster.length; i++) {
-      if (String(roster[i].number) === String(number)) return roster[i];
-    }
-    return { number: number, position: '' };
-  }
-  function roleToken(position) {
-    var role = String(position || '').toLowerCase();
-    if (role === 'setter' || role === 'set') return 'setter';
-    if (role === 'libero' || role === 'lib') return 'libero';
-    if (role === 'opposite' || role === 'opp') return 'opp';
-    if (role === 'middle' || role === 'mb') return 'mb';
-    if (role === 'outside' || role === 'oh') return 'oh';
-    return 'libero';
-  }
-  function roleSurface(position) {
-    return 'var(--role-' + roleToken(position) + '-surface)';
-  }
-  function roleTextColor(position) {
-    return 'var(--role-' + roleToken(position) + '-text)';
-  }
+
   var escapeMarkup = window.VolleyDom.esc;
-  function polarPoint(radius, angle) {
-    var radians = (angle * Math.PI) / 180;
-    return { x: 180 + Math.cos(radians) * radius, y: 180 + Math.sin(radians) * radius };
-  }
-  function sectorPath(index, count) {
-    if (count === 1) {
-      return (
-        'M180 0 A180 180 0 1 1 180 360 A180 180 0 1 1 180 0 Z' + ' M180 125 A55 55 0 1 0 180 235 A55 55 0 1 0 180 125 Z'
-      );
-    }
-    var width = 360 / count;
-    var center = -90 + index * width;
-    var start = polarPoint(180, center - width / 2);
-    var end = polarPoint(180, center + width / 2);
-    var innerEnd = polarPoint(55, center + width / 2);
-    var innerStart = polarPoint(55, center - width / 2);
-    return (
-      'M' +
-      start.x.toFixed(2) +
-      ' ' +
-      start.y.toFixed(2) +
-      ' A180 180 0 0 1 ' +
-      end.x.toFixed(2) +
-      ' ' +
-      end.y.toFixed(2) +
-      ' L' +
-      innerEnd.x.toFixed(2) +
-      ' ' +
-      innerEnd.y.toFixed(2) +
-      ' A55 55 0 0 0 ' +
-      innerStart.x.toFixed(2) +
-      ' ' +
-      innerStart.y.toFixed(2) +
-      ' Z'
-    );
-  }
-  function sectorLabelPoint(index, count) {
-    return polarPoint(119, -90 + index * (360 / count));
-  }
 
   function binding(group, target) {
     for (var i = 0; i < config.bindings.length; i++) {
@@ -251,176 +145,6 @@
     overlay.hidden = true;
     document.body.appendChild(overlay);
     return overlay;
-  }
-
-  // ---------------------------------------------------------------- touch GAMEPAD mode (wheels)
-  function renderInlinePlayerWheel() {
-    var players = courtPlayers();
-    if (!players.length) players = ['#0'];
-    var state = runtime() ? runtime().getState() : {};
-    var opponentSelected = state.author === 'A';
-    return (
-      '<div class="gamepad-touch-wheel gamepad-player-circle"><svg viewBox="0 0 360 360" role="group" aria-label="' +
-      escapeMarkup(t('gamepad.playerWheel')) +
-      '">' +
-      '<circle class="gamepad-wheel-disc" cx="180" cy="180" r="178"></circle>' +
-      players
-        .map(function (number, index) {
-          var point = sectorLabelPoint(index, players.length);
-          var selected = state.author != null && String(state.author) === String(number);
-          var color = roleSurface(playerMeta(number).position);
-          var labelColor = roleTextColor(playerMeta(number).position);
-          return (
-            '<g class="gamepad-touch-sector' +
-            (selected ? ' selected' : '') +
-            '" data-gamepad-player="' +
-            index +
-            '" role="button" tabindex="0" aria-label="Joueur numéro ' +
-            escapeMarkup(number) +
-            '" aria-pressed="' +
-            selected +
-            '">' +
-            '<path d="' +
-            sectorPath(index, players.length) +
-            '" fill="' +
-            color +
-            '"></path>' +
-            '<text x="' +
-            point.x.toFixed(2) +
-            '" y="' +
-            point.y.toFixed(2) +
-            '" fill="' +
-            labelColor +
-            '">' +
-            escapeMarkup(number) +
-            '</text></g>'
-          );
-        })
-        .join('') +
-      '<g class="gamepad-touch-center gamepad-player-center' +
-      (opponentSelected ? ' selected' : '') +
-      '" data-gamepad-player="A" role="button" tabindex="0" aria-label="' +
-      escapeMarkup(t('runtime.opponent')) +
-      '" aria-pressed="' +
-      opponentSelected +
-      '">' +
-      '<circle cx="180" cy="180" r="52"></circle><text x="180" y="180">A</text></g></svg></div>'
-    );
-  }
-  function renderInlineActionWheel() {
-    var state = runtime() ? runtime().getState() : {};
-    var selectedId = state.action;
-    var freeballSelected = selectedId === 'freeball';
-    return (
-      '<div class="gamepad-touch-wheel gamepad-action-circle"><svg viewBox="0 0 360 360" role="group" aria-label="' +
-      escapeMarkup(t('gamepad.actionWheel')) +
-      '">' +
-      '<circle class="gamepad-wheel-disc" cx="180" cy="180" r="178"></circle>' +
-      INLINE_ACTIONS.map(function (actionId, index) {
-        var action = ACTIONS.filter(function (item) {
-          return item.id === actionId;
-        })[0];
-        var label = actionLabel(actionId);
-        var point = sectorLabelPoint(index, INLINE_ACTIONS.length);
-        var selected = selectedId === actionId;
-        return (
-          '<g class="gamepad-touch-sector' +
-          (selected ? ' selected' : '') +
-          '" data-gamepad-action="' +
-          action.id +
-          '" role="button" tabindex="0" aria-label="' +
-          escapeMarkup(label) +
-          '" aria-pressed="' +
-          selected +
-          '">' +
-          '<path d="' +
-          sectorPath(index, INLINE_ACTIONS.length) +
-          '" fill="' +
-          action.color +
-          '"></path>' +
-          '<text x="' +
-          point.x.toFixed(2) +
-          '" y="' +
-          point.y.toFixed(2) +
-          '" fill="' +
-          action.textColor +
-          '">' +
-          escapeMarkup(label) +
-          '</text></g>'
-        );
-      }).join('') +
-      '<g class="gamepad-touch-center gamepad-action-center' +
-      (freeballSelected ? ' selected' : '') +
-      '" data-gamepad-action="freeball" role="button" tabindex="0" aria-label="' +
-      escapeMarkup(t('stats.freeball')) +
-      '" aria-pressed="' +
-      freeballSelected +
-      '">' +
-      '<circle cx="180" cy="180" r="52"></circle><text x="180" y="180">R</text></g></svg></div>'
-    );
-  }
-  // The three results, or the grades of the selected action (serve, reception).
-  function statusColumn() {
-    var state = runtime() ? runtime().getState() : {},
-      graded = window.VolleyDomain.grading.choices[state.action],
-      html = graded
-        ? graded
-            .map(function (c) {
-              var label = window.VolleyI18n.t('grade.' + state.action + '.' + c.id);
-              return (
-                '<button type="button" class="gamepad-inline-status graded ' +
-                c.tone +
-                '" data-gamepad-status="' +
-                c.result +
-                '"' +
-                (c.quality ? ' data-gamepad-quality="' + c.quality + '"' : '') +
-                '>' +
-                escapeMarkup(label) +
-                '</button>'
-              );
-            })
-            .join('')
-        : '<button type="button" class="gamepad-inline-status positive" data-gamepad-status="positive" aria-label="' +
-          escapeMarkup(t('gamepad.positive')) +
-          '">✓</button>' +
-          '<button type="button" class="gamepad-inline-status neutral" data-gamepad-status="neutral" aria-label="' +
-          escapeMarkup(t('gamepad.neutral')) +
-          '">O</button>' +
-          '<button type="button" class="gamepad-inline-status negative" data-gamepad-status="error" aria-label="' +
-          escapeMarkup(t('gamepad.negative')) +
-          '">✕</button>';
-    return (
-      '<div class="gamepad-inline-status' +
-      (graded && graded.length === 4 ? ' four' : '') +
-      '" aria-label="' +
-      escapeMarkup(t('gamepad.statusGroup')) +
-      '">' +
-      html +
-      '</div>'
-    );
-  }
-  function renderInlineCapture() {
-    var host = document.getElementById('gamepadInlineView');
-    if (!host) return;
-    host.innerHTML =
-      '<div class="gamepad-inline-layout">' +
-      renderInlinePlayerWheel() +
-      statusColumn() +
-      renderInlineActionWheel() +
-      '</div>';
-  }
-  function touchStatus(result, quality) {
-    var rt = runtime();
-    if (!rt) return;
-    var state = rt.getState();
-    if (!state.author || !state.action) return;
-    rt.commit(result === 'positive' ? 'point' : result, 'touch', quality);
-  }
-  function touchPlayer(index) {
-    var players = courtPlayers();
-    if (!players.length || !runtime()) return;
-    playerIndex = ((index % players.length) + players.length) % players.length;
-    runtime().selectPlayer(players[playerIndex]);
   }
 
   // ---------------------------------------------------------------- physical controller (FOCUS, and SPEECH: R2 / L2)
@@ -706,28 +430,6 @@
   window.addEventListener('blur', function () {
     previousButtons = [];
   });
-  if (panel) {
-    panel.addEventListener('click', function (event) {
-      var status = event.target.closest('[data-gamepad-status]');
-      var player = event.target.closest('[data-gamepad-player]');
-      var action = event.target.closest('[data-gamepad-action]');
-      if (status) touchStatus(status.dataset.gamepadStatus, status.dataset.gamepadQuality);
-      if (player) {
-        if (player.dataset.gamepadPlayer === 'A') {
-          if (runtime()) runtime().selectPlayer('A');
-        } else touchPlayer(Number(player.dataset.gamepadPlayer));
-      }
-      if (action && runtime()) runtime().selectAction(action.dataset.gamepadAction);
-    });
-    panel.addEventListener('keydown', function (event) {
-      if (event.key !== 'Enter' && event.key !== ' ') return;
-      var target = event.target.closest('[data-gamepad-player], [data-gamepad-action]');
-      if (!target) return;
-      event.preventDefault();
-      event.stopPropagation();
-      target.click();
-    });
-  }
   var settingsOverlay = ensureSettings();
   settingsOverlay.addEventListener('click', handleSettingClick);
   settingsOverlay.addEventListener('change', handleSettingsChange);
@@ -757,12 +459,10 @@
     },
     openSetup: openSetup,
     closeSetup: closeSetup,
-    renderInlineCapture: renderInlineCapture,
     // Test and diagnostics hook: handles one controller button press as if it came from the Gamepad API.
     pressButton: handleButton,
   };
   window.VLGamepad = window.VolleyGamepad;
-  if (runtime() && runtime().getState().mode === 'GAMEPAD') renderInlineCapture();
 
   var initial = navigator.getGamepads ? navigator.getGamepads() : [];
   for (var i = 0; i < initial.length; i++) {

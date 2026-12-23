@@ -406,7 +406,6 @@ html[data-theme] .runtime-last b {
 }
 html[data-theme] .runtime-undo,
 html[data-theme] .runtime-sub-open,
-html[data-theme] .gamepad-inline-tool,
 html[data-theme][data-runtime-mode='FLOW'] .runtime-footer .runtime-sub-open,
 html[data-theme][data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
   border: 1px solid var(--th-line-strong) !important;
@@ -419,8 +418,7 @@ html[data-theme] .stats-toggle {
   background: var(--th-surface) !important;
   color: var(--th-text) !important;
 }
-html[data-theme] .runtime-flow-last,
-html[data-theme] .gamepad-inline-last-action {
+html[data-theme] .runtime-flow-last {
   color: var(--th-muted);
 }
 
@@ -511,42 +509,6 @@ html[data-theme] .runtime-flow-player.runtime-flow-opponent.selected {
   box-shadow: inset 0 0 0 2px var(--th-accent);
 }
 
-/* ------------------------------------------------------------------ Capture: GAMEPAD */
-html[data-theme] .gamepad-player-circle {
-  border-color: var(--th-sec-players-line);
-  background: var(--th-sec-players);
-}
-html[data-theme] .gamepad-action-circle {
-  border-color: var(--th-sec-actions-line);
-  background: var(--th-sec-actions);
-}
-html[data-theme] .gamepad-player-circle .gamepad-wheel-disc,
-html[data-theme] .gamepad-action-circle .gamepad-wheel-disc {
-  fill: var(--th-surface);
-  stroke: var(--th-line);
-}
-html[data-theme] .gamepad-touch-sector path,
-html[data-theme] .gamepad-touch-center circle {
-  stroke: var(--th-bg);
-}
-html[data-theme] .gamepad-touch-center.gamepad-player-center circle {
-  fill: var(--th-opponent);
-}
-html[data-theme] .gamepad-touch-sector.selected path,
-html[data-theme] .gamepad-touch-center.selected circle {
-  stroke: var(--th-accent);
-  filter: none;
-}
-html[data-theme] .gamepad-inline-layout > .gamepad-inline-status {
-  border-color: var(--th-sec-status-line);
-  background: var(--th-sec-status);
-  box-shadow: var(--th-shadow);
-}
-html[data-theme] .gamepad-inline-status button {
-  border-width: 1px !important;
-  border-color: var(--rt-status-border) !important;
-}
-
 /* ------------------------------------------------------------------ Physical controller (FOCUS) */
 html[data-theme] .runtime-pad-status {
   border-color: var(--th-line-strong);
@@ -603,10 +565,6 @@ html[data-tone='light'] .runtime-focus-stage .runtime-action {
   border-top-width: 5px;
   box-shadow: var(--th-key-shadow);
 }
-html[data-tone='light'] .gamepad-touch-sector path {
-  stroke: var(--th-surface);
-}
-
 /* ------------------------------------------------------------------ Coach View
    coach.css writes its colours as var(--cv-<role>, <Nuit colour>): Nuit needs no token, the themes define them here.
    The orange court of the overview and the role colours keep their own colours. */
@@ -988,10 +946,6 @@ html[data-theme='intense'] #settingsScreen .su-format .su-btn.sel {
 html[data-theme='intense'] .runtime-player .number {
   color: #000000;
   font-weight: 800;
-}
-
-html[data-theme='intense'] .gamepad-inline-status .neutral {
-  color: #000000 !important;
 }
 html[data-theme='intense'] .runtime-result:disabled {
   opacity: 1;

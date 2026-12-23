@@ -712,8 +712,8 @@
   "en": "A green dot shows everything is sent. If the network drops, a banner counts the points waiting: they leave by themselves when the network returns, even after the app was closed."
  },
  "week.14": {
-  "fr": "Plusieurs modes de saisie : Focus, Poker, Manette, Voix",
-  "en": "Several input modes: Focus, Poker, Gamepad, Speech"
+  "fr": "Plusieurs modes de saisie : Focus, Poker, Voix, et une manette en option",
+  "en": "Several input modes: Focus, Poker, Speech, and an optional gamepad"
  },
  "week.15": {
   "fr": "Annulation du dernier point",
@@ -884,8 +884,8 @@
   "en": "Fast recording"
  },
  "features.05": {
-  "fr": "Vous choisissez quoi saisir : le score seul, un joueur suivi ou le match complet. Quatre modes de saisie, dont la manette et la voix, pour suivre le rythme du jeu.",
-  "en": "You choose what to record: the score only, one followed player or the full match. Four input modes, including gamepad and speech, to keep up with the game."
+  "fr": "Vous choisissez quoi saisir : le score seul, un joueur suivi ou le match complet. Trois modes de saisie, dont la voix, et une manette en option, pour suivre le rythme du jeu.",
+  "en": "You choose what to record: the score only, one followed player or the full match. Three input modes, including speech, and an optional gamepad, to keep up with the game."
  },
  "features.06": {
   "fr": "Synchronisation",

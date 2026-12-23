@@ -44,7 +44,7 @@ Règles : une maquette à lettres avant tout changement de mise en page ; un ava
 
 - [x] **L1 — production** (fait, builds 641-642) : S01 (clé publique du projet de test dans `js/sync-config.js`, à remplacer par celle de production), S02 (suppression du mode TEST : rôle,
       `js/shared-testmode.js`, `css/test-mode.css`, tests, spec UI-TEST-MODE archivée ; rôles en français), S03.
-- [ ] **L2 — retraits** : S07 (mode GAMEPAD : `js/gamepad-input.js`, onglet, aides, specs, tests), S24 (case Focus :
+- [x] **L2 — retraits** (fait) : S07 (onglet et écran GAMEPAD retirés ; la manette physique reste en FOCUS et SPEECH), S24 (case Focus :
       chaque joueur présent reste « suivi » dans les données, sans case).
 - [ ] **L3 — textes** : S08 à S16, S18, S20, S22, S23, S25 ; un avant/après.
 - [ ] **L4 — mise en page** (maquettes à lettres d'abord) : S04, S05, S06, S17, S19, S21.

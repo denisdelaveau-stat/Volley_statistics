@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.30 |
+| Version | 1.31 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-23 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
@@ -61,7 +61,7 @@ SYS-SHARE and SYS-SERVER.
 | `captureStage` = `volleyCapture.stage` | session | navigation | `capture` to reopen the capture screen after a reload |
 | `teamLibrary` = `volleyCapture.library.v1` | local | Team Management, wizard | Reusable teams (6.6) |
 | `settings` = `volleyCapture.settings.v1` | local | Settings | `{setsToWin: 2 or 3}` |
-| `runtimeInputPreferences` = `volleyCapture.runtimeInput.preferences.v1` | local | capture options | `{runtimeMode: 'FOCUS', 'FLOW', 'GAMEPAD' or 'SPEECH' (a former 'SPEED' opens the default mode), runtimeHighlights, runtimeHaptics, runtimeFocusLayout}` |
+| `runtimeInputPreferences` = `volleyCapture.runtimeInput.preferences.v1` | local | capture options | `{runtimeMode: 'FOCUS', 'FLOW' or 'SPEECH' (a former 'SPEED' or 'GAMEPAD' opens the default mode), runtimeHighlights, runtimeHaptics, runtimeFocusLayout}` |
 | `matchHistory` = `volleyMatchHub.history.v1` | local | Match Hub, Match Library | Saved and imported matches, max 100 and at most 3.5 million characters: beyond, the oldest matches kept on the server are removed first (6.7, UI-LIBRARY-32) |
 | `matchLibrarySelected` = `volleyMatchLibrary.selected.v1` | local | Match Library | Last opened match |
 | `libraryFilter` = `vl.library.filter`, `librarySelectedId` = `vl.library.selectedId` | local | Match Library | Filter and selected row |
@@ -90,7 +90,7 @@ SYS-SHARE and SYS-SERVER.
 | `spectatorSound` = `volleylive.spectator.soundEnabled` | local | Spectator View | `true` / `false`: « Son » check box of the live effects and results, default ON (UI-SPECTATOR-TIMELINE-20) |
 | `spectatorAnimations` = `volleySpectator.animations.enabled` | local | Spectator View | `true` / `false`: « Anim. » check box of the action overlays, checked by default (UI-SPECTATOR-CELEBRATIONS-40) |
 | `spectatorInsightsEnabled` = `volleySpectator.insights.enabled` | local | Spectator View | `true` / `false`: REPÈRES ON/OFF of What Matters Now, default ON; anything else reads as ON (UI-SPECTATOR-16) |
-| `gamepadConfig` = `volleyCapture.gamepadConfig.v1` | local | capture (GAMEPAD) | Button mapping of the controller (UI-CAPTURE) |
+| `gamepadConfig` = `volleyCapture.gamepadConfig.v1` | local | capture (physical controller) | Button mapping of the controller (UI-CAPTURE) |
 | `deviceId` = `volleyLive.deviceId.v1` | local | synchronized capture | `dev-<uuid>`, one per device, kept for ever: the server knows the single writer of a match by it (SYS-SHARE) |
 | `syncConfig` = `volleyLive.syncConfig.v1` | local | account, links | `{url, key}`: server address and public key of the device when `js/sync-config.js` has none (development, or given by a subscription or notification link) |
 | `account` = `volleyLive.account.v1` | local | `js/sync-account.js` | `{userId, clubId}`: the club the account worked in, for a start without network |
@@ -133,7 +133,7 @@ SYS-SHARE and SYS-SERVER.
 | `action`, `actionCode`, `result`, `status` | `service`, `reception`, `set`, `attack`, `block`, `defense`, `freeball` (and `team`, `adverse`); `point`, `error`, `neutral`; canonical codes |
 | `winningTeam`, `pointOrigin` | `team1`, `team2` or `null`; `earned` or `opponent_error` (DOM-MATCH) |
 | `scoreA`, `scoreB`, `scoreBefore`, `scoreAfter`, `rotation` | Score after the event, score before and after, number of rotations of the set |
-| `inputMode`, `inputSource`, `schemaVersion` | `FOCUS`, `FLOW`, `GAMEPAD`, `SPEECH` (former events may hold `SPEED`); `touch`, `gamepad` or `voice` (diagnostic only); `runtime-input-v1` |
+| `inputMode`, `inputSource`, `schemaVersion` | `FOCUS`, `FLOW`, `SPEECH` (former events may hold `SPEED` or `GAMEPAD`); `touch`, `gamepad` or `voice` (diagnostic only); `runtime-input-v1` |
 | `type` / `eventType` = `SUBSTITUTION` | Substitution or libero change event: `playerOut`, `playerIn`, `exceptional`, `libero`, `unable`, `redesignated` |
 
 ### 6.4 Substitution entry (`match.subs[]`)
@@ -210,3 +210,4 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.28 | 2026-12-22 | Adds the `spectatorMvpShown` key (`volleySpectator.mvpShown.v1`, UI-COACH-MVP M3). |
 | 1.29 | 2026-12-22 | Adds the `mvpMediaPaths` key and the IndexedDB `volleyMvpMedia` (UI-COACH-MVP M4b). |
 | 1.30 | 2026-12-23 | The `testMode` key is removed with the TEST mode (passe 1.0 saisie, S02). |
+| 1.31 | 2026-12-23 | Passe 1.0 saisie (S07): `runtimeMode` no longer takes GAMEPAD (a stored one opens the default mode); `gamepadConfig` is for the physical controller. |

@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-WIZARD` |
 | Status | Current |
-| Version | 1.4 |
+| Version | 1.5 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-22 |
+| Last review | 2026-12-23 |
 | Source of truth | `js/index-navigation-new-match.js` (NEW MATCH part), `index.html` (`#setupScreen`), `css/index-theme.css` |
 | Related specs | UI-HUB (entry), UI-TEAMS (teams), DOM-LINEUP (set 1 line-up), DOM-MATCH (format, first serve), UI-CAPTURE (next screen), SYS-DATA |
 
@@ -32,7 +32,7 @@ See DOM-LINEUP (roles, setter zone).
 | `UI-WIZARD-01` | After the entry screen (`-10`), the wizard « Nouveau match » has three steps for COMPLET shown as « 1 MATCH », « 2 ÉQUIPE », « 3 ROTATION »; « ← RETOUR » goes back one step without losing what was entered. | Product |
 | `UI-WIZARD-02` | Step 1: the scorer chooses a team of the team library (« Sélectionne ton équipe »), types the opponent's name and may change the match name (a name is proposed from both teams); without a team or an opponent, « Sélectionne une équipe. » or « Entre le nom de l’adversaire. ». | Product |
 | `UI-WIZARD-03` | Without any team in the library, step 1 says « Aucune équipe configurée. Crée d’abord une équipe. » and offers « OUVRIR LA GESTION DES ÉQUIPES ». | UI-TEAMS |
-| `UI-WIZARD-04` | Step 2 (« JOUEURS PRÉSENTS ») lists the roster, sortable by number, position or name; the scorer marks each player present or absent. At least 7 present players are required, including 1 setter, 2 outside hitters, 2 middle blockers, 1 opposite and 1 libero; otherwise « Sélectionne au moins 7 joueurs présents. » or « Postes manquants : … ». | FIVB 4.1, product |
+| `UI-WIZARD-04` | Step 2 (« JOUEURS PRÉSENTS ») lists the roster, sortable by number, position or name; the scorer marks each player present or absent; there is no « Focus » check box (passe 1.0, S24): every present player is followed in the data (`focus`), and JOUEUR follows one player (`-12`). At least 7 present players are required, including 1 setter, 2 outside hitters, 2 middle blockers, 1 opposite and 1 libero; otherwise « Sélectionne au moins 7 joueurs présents. » or « Postes manquants : … ». | FIVB 4.1, product |
 | `UI-WIZARD-05` | Step 3 (« Rotation initiale »): the scorer picks the setter's starting zone (P1…P6) and a present player for each role (setter, OH 1, MB 1, opposite, OH 2, MB 2) and for the libero; the court shows the resulting rotation (DOM-LINEUP-05); a player can hold one role only. | DOM-LINEUP |
 | `UI-WIZARD-06` | Step 3 also asks « Premier rôle du match »: RÉCEPTION or SERVICE; « DÉMARRER LE MATCH » appears once it is chosen and stays disabled while a role is missing (« Sélectionne : … »). | DOM-MATCH-11 |
 | `UI-WIZARD-07` | « DÉMARRER LE MATCH » creates the active match (identifier, name, date, team and roster with presence, opponent, set 1 line-up and rotation, first phase, match format chosen on the entry screen (`-10`), `entryMode: 'FULL'`, set 1, no substitution), empties the events and opens the capture screen. | SYS-DATA 6.2 |
@@ -95,3 +95,4 @@ Setter zone tabs use `role="tab"` and `aria-selected`; messages are shown in `#s
 | 1.2 | 2026-12-18 | Entry screen « Que vas-tu saisir ? » with the match format (`-10`); SCORE (`-11`) and JOUEUR (`-12`) skip the present players and the rotation; `-01`, `-07` for COMPLET. |
 | 1.3 | 2026-12-21 | Storage of the club in the « Saisie » card: warning from 80 %, « SYNCHRONISÉ » disabled at the quota (`-13`, mock-up A). |
 | 1.4 | 2026-12-22 | Planned match of the day chosen, another one or none, kept in the match and linked on the server (`-14` to `-16`, public pages P1). |
+| 1.5 | 2026-12-23 | Passe 1.0 saisie (S24): no « Focus » check box at step 2, every present player is followed (`-04`). |

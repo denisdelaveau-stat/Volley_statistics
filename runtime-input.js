@@ -1,4 +1,4 @@
-/* VolleyLive capture input: FOCUS / POKER (FLOW) / GAMEPAD / SPEECH modes, undo and substitutions.
+/* VolleyLive capture input: FOCUS / POKER (FLOW) / SPEECH modes, undo and substitutions.
    Spec: docs/specs/UI-CAPTURE.md, docs/specs/UI-SUBS.md. */
 (function () {
   'use strict';
@@ -17,8 +17,9 @@
     EVENTS_KEY = window.VolleyDomain.STORAGE.captureEvents;
   // SPEECH (voice, js/voice-capture.js) is the last tab (UI-CAPTURE-VOICE). BOARD (id SPEED) was removed: a stored
   // SPEED preference falls back to the default mode.
-  var MODES = ['FOCUS', 'FLOW', 'GAMEPAD', 'SPEECH'];
-  var FIT_MODES = ['FOCUS', 'FLOW', 'GAMEPAD', 'SPEECH'];
+  // GAMEPAD was removed (passe 1.0, S07): a stored GAMEPAD choice falls back to the default mode (readPrefs).
+  var MODES = ['FOCUS', 'FLOW', 'SPEECH'];
+  var FIT_MODES = ['FOCUS', 'FLOW', 'SPEECH'];
   // FOCUS player layout: by rotation zone (p4 p3 p2 / p5 p6 p1, A below) or fixed by role (A above, UI-CAPTURE-22).
   var FOCUS_LAYOUTS = ['rotation', 'fixed'];
   var ACTIONS = [
@@ -736,26 +737,6 @@
       '"><div id="voiceCaptureView"></div></section>'
     );
   }
-  function gamepadLayout() {
-    return (
-      '<section class="runtime-stage runtime-gamepad-layout" aria-label="Saisie type manette">' +
-      '<p class="gamepad-inline-last-action" role="status">' +
-      esc(lastEvent()) +
-      '</p><div class="gamepad-inline-toolbar"><button type="button" class="gamepad-inline-tool" data-runtime-undo' +
-      (undoDisabled() ? ' disabled' : '') +
-      '>↶ ' +
-      esc(t('runtime.undo')) +
-      '</button>' +
-      (Subs
-        ? '<button type="button" class="gamepad-inline-tool" data-runtime-sub-open aria-haspopup="dialog">⇄ ' +
-          esc(t('subs.title')) +
-          '</button>'
-        : '') +
-      '</div>' +
-      '<div id="gamepadInlineView"></div>' +
-      '</section>'
-    );
-  }
   function lastEvent() {
     var list = events(),
       e = list[list.length - 1];
@@ -887,14 +868,7 @@
         esc(state.feedback) +
         '</div></div>'
       );
-    var body =
-      state.mode === 'FOCUS'
-        ? focusLayout()
-        : state.mode === 'GAMEPAD'
-          ? gamepadLayout()
-          : state.mode === 'SPEECH'
-            ? speechLayout()
-            : flowLayout();
+    var body = state.mode === 'FOCUS' ? focusLayout() : state.mode === 'SPEECH' ? speechLayout() : flowLayout();
     var lastAction = lastEvent();
     return (
       '<div class="runtime-shell" data-runtime-layout="' +
@@ -998,9 +972,6 @@
     root.innerHTML = rootHtml();
     var setLabel = panel.querySelector('.runtime-set');
     if (setLabel) setLabel.textContent = 'S' + (M.currentSet || 1);
-    if (state.mode === 'GAMEPAD' && window.VolleyGamepad) {
-      window.VolleyGamepad.renderInlineCapture();
-    }
     if (state.mode === 'SPEECH' && window.VolleyVoiceCapture) window.VolleyVoiceCapture.renderInline();
     if (state.feedback) {
       var f = document.getElementById('runtimeFeedback');

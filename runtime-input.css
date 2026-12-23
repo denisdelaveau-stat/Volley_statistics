@@ -1,4 +1,4 @@
-/* VolleyLive — capture input modes FOCUS, POKER (FLOW), GAMEPAD and SPEECH (voice)
+/* VolleyLive — capture input modes FOCUS, POKER (FLOW) and SPEECH (voice), physical controller setup
    Spec: docs/specs/UI-CAPTURE.md, UI-CAPTURE-VOICE. */
 :root {
   --rt-bg: #061a33;
@@ -99,9 +99,6 @@ html.runtime-capture-active #capturePanel > .capture-head {
   border-bottom: 1px solid #27628d;
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.28);
 }
-html[data-runtime-mode='GAMEPAD'].runtime-capture-active #capturePanel > .capture-head {
-  border-bottom-color: var(--rt-cyan);
-}
 .runtime-brand {
   display: flex;
   align-items: center;
@@ -109,15 +106,6 @@ html[data-runtime-mode='GAMEPAD'].runtime-capture-active #capturePanel > .captur
   font-size: 15px;
   font-weight: 900;
   white-space: nowrap;
-}
-html[data-runtime-mode='GAMEPAD'] .runtime-brand::after {
-  content: 'SAISIE MANUELLE';
-  margin-left: 10px;
-  padding: 3px 8px;
-  border: 1px solid var(--rt-cyan);
-  border-radius: 6px;
-  font-size: 11px;
-  line-height: 1.2;
 }
 .runtime-brand-ball {
   display: grid;
@@ -169,7 +157,7 @@ html.runtime-capture-active .score-line {
 }
 .runtime-mode-tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 6px;
   max-width: 620px;
   margin: 0 auto 10px;
@@ -781,255 +769,15 @@ html[data-runtime-mode='FLOW'] .runtime-footer .runtime-last {
   display: none;
 }
 
-/* Inline GAMEPAD capture mode */
-.runtime-gamepad-layout {
-  width: 100%;
-}
-.runtime-shell[data-runtime-layout='GAMEPAD'] {
-  max-width: none;
-}
-.runtime-shell[data-runtime-layout='GAMEPAD'] .runtime-footer {
-  display: none;
-}
-html[data-runtime-mode='GAMEPAD'] #historyToggle {
-  display: none !important;
-}
-.gamepad-inline-last-action {
-  margin: 0;
-  color: #a9c9de;
-  font-size: 15px;
-  font-weight: 800;
-  text-align: center;
-}
-.gamepad-inline-toolbar {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 22px 0 83px;
-}
-.gamepad-inline-tool {
-  min-width: 160px;
-  min-height: 48px;
-  padding: 8px 16px;
-  border: 2px solid #35d9ff;
-  border-radius: 12px;
-  background: rgba(6, 26, 51, 0.8);
-  color: #fff;
-  font-size: 16px;
-  font-weight: 900;
-}
-.gamepad-inline-tool:disabled {
-  opacity: 0.48;
-}
-.gamepad-inline-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 360px) minmax(150px, 200px) minmax(0, 360px);
-  justify-content: space-between;
-  gap: 12px;
-  align-items: center;
-  justify-items: center;
-  min-height: 420px;
-  padding: 8px 0 16px;
-}
-.gamepad-touch-wheel {
-  display: grid;
-  place-items: center;
-  width: min(100%, 360px);
-  aspect-ratio: 1;
-  padding: 8px;
-  border: 1px solid transparent;
-  border-radius: 50%;
-  justify-self: center;
-}
-.gamepad-touch-wheel svg {
-  grid-area: 1 / 1;
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.gamepad-touch-sector {
-  cursor: pointer;
-  outline: none;
-  touch-action: manipulation;
-}
-.gamepad-touch-sector path {
-  stroke: #061a33;
-  stroke-width: 8;
-  transition:
-    stroke 0.12s,
-    stroke-width 0.12s;
-}
-.gamepad-touch-sector.selected path {
-  stroke: #fff;
-  stroke-width: 12;
-  filter: drop-shadow(0 0 3px #22d3ee);
-}
-.gamepad-player-circle .gamepad-wheel-disc {
-  fill: rgba(32, 199, 102, 0.32);
-  stroke: rgba(32, 199, 102, 0.62);
-  stroke-width: 1;
-}
-.gamepad-player-circle {
-  border-color: rgba(32, 199, 102, 0.62);
-  background: rgba(32, 199, 102, 0.32);
-}
-.gamepad-action-circle .gamepad-wheel-disc {
-  fill: rgba(13, 54, 93, 0.72);
-  stroke: rgba(95, 142, 180, 0.62);
-  stroke-width: 1;
-}
-.gamepad-action-circle {
-  border-color: rgba(95, 142, 180, 0.62);
-  background: rgba(13, 54, 93, 0.72);
-}
-.gamepad-touch-sector text,
-.gamepad-touch-center text {
-  font-family: inherit;
-  font-weight: 900;
-  pointer-events: none;
-  text-anchor: middle;
-  dominant-baseline: central;
-}
-.gamepad-touch-sector text {
-  font-size: 16px;
-}
-.gamepad-player-circle .gamepad-touch-sector text {
-  font-size: clamp(28px, 3vw, 36px);
-}
-.gamepad-touch-sector:focus-visible path {
-  stroke: #fff;
-  stroke-width: 10;
-}
-.gamepad-touch-center {
-  cursor: pointer;
-  outline: none;
-  touch-action: manipulation;
-}
-.gamepad-touch-center circle {
-  fill: #05080d;
-  stroke: #061a33;
-  stroke-width: 8;
-  transition:
-    stroke 0.12s,
-    stroke-width 0.12s;
-}
-.gamepad-touch-center text {
-  fill: #fff;
-  font-size: 42px;
-}
-.gamepad-touch-center.gamepad-action-center circle {
-  fill: var(--rt-action-freeball-surface);
-  stroke: var(--role-setter);
-}
-.gamepad-touch-center.gamepad-action-center text {
-  fill: var(--role-setter-text);
-}
-.gamepad-touch-center.selected circle {
-  stroke: #fff;
-  stroke-width: 12;
-  filter: drop-shadow(0 0 3px #22d3ee);
-}
-.gamepad-touch-center:focus-visible circle {
-  stroke: #35d9ff;
-  stroke-width: 10;
-}
-.gamepad-inline-status {
-  display: grid;
-  gap: 12px;
-  width: 100%;
-  padding: 8px;
-  border: 1px solid rgba(155, 114, 243, 0.9);
-  border-radius: 18px;
-  background: rgba(155, 114, 243, 0.56);
-}
-.gamepad-inline-status button {
-  display: grid;
-  place-items: center;
-  min-height: 100px;
-  width: 100%;
-  border: 3px solid currentColor;
-  border-radius: 14px;
-  background: #102e50;
-  color: #fff;
-  font-size: 48px;
-  font-weight: 1000;
-  line-height: 1;
-}
-.gamepad-inline-status .positive {
-  color: #fff;
-}
-.gamepad-inline-status .neutral {
-  color: #fff;
-}
-.gamepad-inline-status .negative {
-  color: #fff;
-}
-.gamepad-inline-status button:active {
-  transform: scale(0.97);
-}
-@media (max-width: 700px), (orientation: portrait) {
-  .gamepad-inline-tool {
-    min-width: 0;
-    width: min(48%, 180px);
-    min-height: 44px;
-    padding: 6px 8px;
-    font-size: 14px;
-  }
-  .gamepad-inline-toolbar {
-    margin: 16px 0 24px;
-  }
-  .gamepad-inline-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(72px, 20vw) minmax(0, 1fr);
-    justify-content: initial;
-    gap: 6px;
-    min-height: 0;
-    padding: 8px 0;
-  }
-  .gamepad-inline-status {
-    gap: 8px;
-    padding: 6px;
-    border-radius: 14px;
-  }
-  .gamepad-inline-status button {
-    min-height: clamp(64px, 8vh, 88px);
-    padding: 0;
-    font-size: clamp(30px, 8vw, 42px);
-  }
-  .gamepad-touch-sector text {
-    font-size: 18px;
-  }
-  .gamepad-player-circle .gamepad-touch-sector text {
-    font-size: clamp(24px, 6vw, 30px);
-  }
-}
-@media (min-width: 701px) and (max-width: 900px) {
-  .gamepad-inline-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(150px, 20vw) minmax(0, 1fr);
-    justify-content: initial;
-  }
-  .gamepad-inline-status button {
-    min-height: 92px;
-  }
-  .gamepad-touch-sector text {
-    font-size: 15px;
-  }
-  .gamepad-player-circle .gamepad-touch-sector text {
-    font-size: clamp(28px, 3vw, 32px);
-  }
-}
-
 /* Grades of a serve and a reception (UI-CAPTURE): green, teal, amber, red from the best to the lost point. */
 .runtime-result.good,
-.runtime-flow-status.good,
-.gamepad-inline-status .good {
+.runtime-flow-status.good {
   border-color: var(--rt-status-border);
   background: var(--rt-status-good);
   color: #fff;
 }
 .runtime-result.average,
-.runtime-flow-status.average,
-.gamepad-inline-status .average {
+.runtime-flow-status.average {
   border-color: var(--rt-status-border);
   background: var(--rt-status-average);
   color: #fff;
@@ -1077,45 +825,21 @@ html[data-runtime-mode='GAMEPAD'] #historyToggle {
 .runtime-flow-status.graded-reception.grade-lost {
   grid-row: 4;
 }
-.gamepad-inline-status button.graded {
-  font-size: 22px;
-  text-transform: uppercase;
-}
-html.runtime-fit .gamepad-inline-status.four button {
-  height: clamp(44px, calc((min(100cqh, 360px) - 52px) / 4), 84px);
-}
-@container (max-width: 599px) {
-  html.runtime-fit .gamepad-inline-status button.graded {
-    font-size: 17px;
-  }
-  html.runtime-fit .gamepad-inline-layout > .gamepad-inline-status.four {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-  html.runtime-fit .gamepad-inline-status.four button {
-    height: 56px;
-    font-size: 15px;
-  }
-}
-
 /* Status colors shared by every input mode (FOCUS colors, UI-CAPTURE-02). */
 .runtime-result.positive,
-.runtime-flow-status.positive,
-.gamepad-inline-status .positive {
+.runtime-flow-status.positive {
   border-color: var(--rt-status-border);
   background: var(--rt-status-positive);
   color: #fff;
 }
 .runtime-result.neutral,
-.runtime-flow-status.neutral,
-.gamepad-inline-status .neutral {
+.runtime-flow-status.neutral {
   border-color: var(--rt-status-border);
   background: var(--rt-status-neutral);
   color: #fff;
 }
 .runtime-result.error,
-.runtime-flow-status.error,
-.gamepad-inline-status .negative,
-.gamepad-inline-status .error {
+.runtime-flow-status.error {
   border-color: var(--rt-status-border);
   background: var(--rt-status-error);
   color: #fff;
@@ -1271,7 +995,7 @@ html.runtime-fit .gamepad-inline-status.four button {
 }
 .runtime-pref-modes {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 7px;
 }
 .runtime-pref-modes button {
@@ -1782,69 +1506,6 @@ html.runtime-fit .runtime-focus-stage .runtime-player {
   }
 }
 
-/* GAMEPAD: the wheels take the height left under the last-action line and the Undo/Substitution toolbar.
-   Side by side (wide areas): wheel = min(column, height, 360 px). Stacked (narrow areas, phone portrait): player
-   wheel, a row of three status buttons, then the action wheel. */
-html.runtime-fit .runtime-gamepad-layout {
-  display: flex;
-  flex-direction: column;
-}
-html.runtime-fit .gamepad-inline-last-action {
-  flex: none;
-}
-html.runtime-fit .gamepad-inline-toolbar {
-  flex: none;
-  margin: 8px 0;
-}
-html.runtime-fit #gamepadInlineView {
-  flex: 1 1 0;
-  min-height: 0;
-  container-type: size;
-}
-html.runtime-fit .gamepad-inline-layout {
-  grid-template-columns: minmax(0, 1fr) clamp(72px, 20cqw, 200px) minmax(0, 1fr);
-  justify-content: initial;
-  gap: 12px;
-  height: 100%;
-  min-height: 0;
-  padding: 0;
-}
-html.runtime-fit .gamepad-touch-wheel {
-  width: min(100%, 100cqh, 360px);
-}
-html.runtime-fit .gamepad-inline-layout > .gamepad-inline-status {
-  align-content: center;
-}
-html.runtime-fit .gamepad-inline-status button {
-  height: clamp(44px, calc((min(100cqh, 360px) - 40px) / 3), 100px);
-  min-height: 0;
-  padding: 0;
-}
-@container (max-height: 300px) {
-  html.runtime-fit .gamepad-inline-status button {
-    font-size: 36px;
-  }
-}
-@container (max-width: 599px) {
-  html.runtime-fit .gamepad-inline-layout {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto auto auto;
-    align-content: space-evenly;
-    gap: 6px;
-  }
-  html.runtime-fit .gamepad-touch-wheel {
-    width: min(100%, calc((100cqh - 86px) / 2), 360px);
-  }
-  html.runtime-fit .gamepad-inline-layout > .gamepad-inline-status {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: min(100%, 360px);
-  }
-  html.runtime-fit .gamepad-inline-status button {
-    height: 56px;
-    font-size: 32px;
-  }
-}
-
 /* POKER (FLOW): the five action/status rows and the two player rows share one row height.
    Fixed parts: last-action line 28 px, four action-row gaps 32 px, player block margin 10 px, padding 20 px,
    border 2 px and row gap 8 px = 100 px. */
@@ -2191,14 +1852,6 @@ html.runtime-fit[data-runtime-mode='FLOW'] .runtime-footer .runtime-undo {
     display: contents;
   }
 
-  /* GAMEPAD joins the shared bottom row: its own toolbar and last-action line give way to the footer buttons. */
-  html.runtime-fit .runtime-shell[data-runtime-layout='GAMEPAD'] .runtime-footer {
-    display: contents;
-  }
-  html.runtime-fit .gamepad-inline-last-action,
-  html.runtime-fit .gamepad-inline-toolbar {
-    display: none;
-  }
   html.runtime-fit .runtime-shell {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;

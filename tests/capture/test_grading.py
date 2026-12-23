@@ -63,12 +63,10 @@ def test_other_actions_keep_point_neutral_and_error(browser):
     page.close()
 
 
-def test_poker_and_gamepad_offer_the_same_grades(browser):
+def test_poker_offers_the_grades(browser):
     for mode, viewport, selector in (
         ("FLOW", IPHONE_13, ".runtime-flow-status"),
         ("FLOW", IPAD, ".runtime-flow-status"),
-        ("GAMEPAD", IPHONE_13, ".gamepad-inline-status button"),
-        ("GAMEPAD", IPAD, ".gamepad-inline-status button"),
     ):
         page, errors = open_runtime(browser, mode, viewport)
         for action, choices in (("service", SERVE), ("reception", RECEPTION)):
