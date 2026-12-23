@@ -34,6 +34,7 @@ const PROBES = [
       "and policyname = 'club_media_public_logo' and qual like '%is_public_club_logo%')",
   ],
   ['027_official_calendar', "to_regclass('public.official_sources') is not null"],
+  ['030_player_licence', "to_regprocedure('public.player_licences(uuid)') is not null"],
   ['029_club_requests', "to_regclass('public.club_requests') is not null"],
   ['028_club_identity', "to_regprocedure('public.admin_create_club(text, text, text, text, boolean)') is not null"],
 ];
