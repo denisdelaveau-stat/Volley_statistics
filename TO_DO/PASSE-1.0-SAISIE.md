@@ -42,7 +42,7 @@ Règles : une maquette à lettres avant tout changement de mise en page ; un ava
 
 ## Lots
 
-- [ ] **L1 — production** : S01 (clé publique dans `js/sync-config.js`), S02 (suppression du mode TEST : rôle,
+- [x] **L1 — production** (fait, builds 641-642) : S01 (clé publique du projet de test dans `js/sync-config.js`, à remplacer par celle de production), S02 (suppression du mode TEST : rôle,
       `js/shared-testmode.js`, `css/test-mode.css`, tests, spec UI-TEST-MODE archivée ; rôles en français), S03.
 - [ ] **L2 — retraits** : S07 (mode GAMEPAD : `js/gamepad-input.js`, onglet, aides, specs, tests), S24 (case Focus :
       chaque joueur présent reste « suivi » dans les données, sans case).

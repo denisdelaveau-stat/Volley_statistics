@@ -12,8 +12,8 @@ def test_8_9_a_supporter_subscribes_by_the_link_and_ticks_the_team(club_with_lin
     assert link.startswith("#subscribe=")
     pc = device("pc", configured=False, hash=link)
     pc.page.locator("#supporterDialog").wait_for(state="visible", timeout=15000)
-    stored = pc.page.evaluate("JSON.parse(localStorage.getItem('volleyLive.syncConfig.v1'))")
-    assert stored and stored["key"], "9.1: the device takes the project and key of the link"
+    cfg = pc.page.evaluate("window.VolleySyncConfig")
+    assert cfg and cfg["key"], "9.1: the device has the server (built in, or the project and key of the link)"
     assert "subscribe" not in pc.page.evaluate("location.hash"), "9.2: the token leaves the address bar"
     supporter_sign_in(pc, "samir")  # creates the account: « J'ai 15 ans ou plus » is ticked (SYS-SHARE-26)
     teams = pc.page.locator("[data-sup-team]")
