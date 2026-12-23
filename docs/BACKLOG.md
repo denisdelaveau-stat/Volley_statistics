@@ -68,3 +68,6 @@ reprise ici repasse dans `TO_DO/`, avec ses maquettes et sa spec, avant d'être 
 - Migrations rejouées sur une base neuve en CI.
 - Audit d'accessibilité automatique (axe) et parcours au clavier.
 - Archive Vosk (42 Mo) hors du dépôt, téléchargée au premier usage de la voix.
+- Hébergement sur Cloudflare Pages à la place de GitHub Pages : guide et points propres au projet (dossier de sortie
+  sans `docs/`, `supabase/`, `tests/`, projet Supabase de production) dans
+  [deployment/CLOUDFLARE-PAGES.md](deployment/CLOUDFLARE-PAGES.md).
