@@ -176,14 +176,20 @@
         at = function (k) {
           return k == null ? null : num(cells[k + shift]);
         },
-        team = cells[1];
+        team = cells[1],
+        played = at(col.played),
+        // The site leaves a zero empty (« 0 won » is a blank cell): with the matches played known, blank means 0.
+        zero = function (k) {
+          var v = at(k);
+          return v == null && k != null && played != null && !String(cells[k + shift] || '').trim() ? 0 : v;
+        };
       out.push({
         position: pos,
         team: team,
         points: at(col.points),
-        played: at(col.played),
-        won: at(col.won),
-        lost: at(col.lost),
+        played: played,
+        won: zero(col.won),
+        lost: zero(col.lost),
       });
     }
     if (!out.length) warnings.push('NO_STANDINGS');

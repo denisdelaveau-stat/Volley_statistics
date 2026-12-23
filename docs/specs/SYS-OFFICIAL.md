@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-OFFICIAL` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | Volley Horizon v1.29.0+ |
 | Last review | 2026-12-23 |
 | Source of truth | `supabase/migrations/027_official_calendar.sql`, `js/ffv-parser.js` (`window.VolleyFfv`), `supabase/official-sync-core.mjs`, `supabase/official-sync.mjs`, `.github/workflows/official-sync.yml`, `js/admin-official.js` and `js/admin.js` (console), `js/spectator-team-page.js` and `js/spectator-clubs.js` (public team page), `css/spectator-clubs.css`, `css/admin.css` |
@@ -48,7 +48,7 @@ the official standings on the public team page, without anyone typing them again
 | `SYS-OFFICIAL-04` | After the first reading the console proposes the teams of the pool; the administrator picks the club team and confirms. Only a name read on the page is accepted. Nothing is public before this confirmation. | Spec v1.2 §4 (confirm the mapping) |
 | `SYS-OFFICIAL-05` | The job reads one page at a time with 2 s between pages, follows no redirection, accepts HTML only, 1 MB and 15 s at most, and sends a generic user agent. A source is read when asked for, or when it was not read for 20 hours (once a day, D4). | D3, D4; SYS-SEC |
 | `SYS-OFFICIAL-06` | The import keeps one planned match per official code: a new code adds a match, a changed date, time, opponent, gym or state changes it, a code missing from one reading is kept, a match already captured is never changed. Postponed and cancelled are read from the row. A time 00:00 or missing is stored as « heure à confirmer » (`time_tbc`). | Spec v1.2 §7, §10; D2 |
-| `SYS-OFFICIAL-07` | The standings are stored as read, in the official order (never sorted again, never computed from Volley Horizon data): position, team, points, played, won, lost. They are replaced by each successful reading; a reading without standings keeps the last ones. | D5 |
+| `SYS-OFFICIAL-07` | The standings are stored as read, in the official order (never sorted again, never computed from Volley Horizon data): position, team, points, played, won, lost (a blank won or lost cell, the site's way of writing 0, is read as 0). They are replaced by each successful reading; a reading without standings keeps the last ones. | D5 |
 | `SYS-OFFICIAL-08` | A failed reading records a short code (redirection, HTTP status, not HTML, too large, unreachable, team not found, nothing read), never the page; the console says it in words. « Mettre à jour » asks for a reading at most once every 10 minutes. Removing the link keeps the imported matches as ordinary planned matches. | Spec v1.2 §9, §11 |
 | `SYS-OFFICIAL-09` | Referees, players and licensees of the federation page are never read nor stored; only teams, dates, times, gyms, states, codes and the standings. | D8; privacy |
 | `SYS-OFFICIAL-10` | On the public wall of a team whose page is confirmed, the standings sheet (variant B: white printed sheet, red pin, blue header, the team row in gold) shows five rows around the team, the pool, « Source FFVolley · date » and « Classement complet › ». The whole sheet is one button to the CLASSEMENT tab. On a phone it slides right after the poster and the hint says « glisse pour voir le classement et les MVP »; on a wide screen it heads the right column. The wall itself does not change. | Product owner, variant B (2026-12-23); spec v1.2 « preserve existing wall » |
@@ -113,3 +113,4 @@ French and English (SYS-I18N); the smallest text is 11 px; the console field err
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-23 | First version: slices CO1 to CO5 built (migration 027, page reader, job switched off until the FFVB consent, console block, standings sheet variant B and CLASSEMENT tab, « heure à confirmer »). |
+| 1.1 | 2026-12-23 | -07: a blank won or lost cell is read as 0 (seen on a real pool page: the last team showed no won count). |

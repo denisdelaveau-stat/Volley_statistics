@@ -142,6 +142,11 @@ test('the referees are never read', () => {
   assert.ok(!/DUPONT|MARTIN/.test(text));
 });
 
+test('parse: a blank won or lost cell is 0 (the site leaves zeros empty), never a missing number', () => {
+  const p = F.parse(page(standingsTable([...STANDINGS, [6, 'VB Océan', 0, 9, '', 9]]) + MATCHES));
+  assert.deepEqual(plain(p.standings[5]), { position: 6, team: 'VB Océan', points: 0, played: 9, won: 0, lost: 9 });
+});
+
 test('forTeam: the fixtures of one team, home or away, and its row marked in the standings', () => {
   const t = F.forTeam(F.parse(page(standingsTable(STANDINGS) + MATCHES)), 'as biot  VOLLEY');
   assert.equal(t.found, true);
