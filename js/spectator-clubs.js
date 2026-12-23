@@ -188,6 +188,21 @@
       body +
       '</div>';
   }
+  // The teams that lead their official standings (a fresh snapshot, the team marked first): their poster gets a strip.
+  function leaders(p) {
+    var out = {};
+    (p.data.teams || []).forEach(function (x) {
+      var s = p.standings && p.standings[x.id];
+      if (!s || s.stale || !s.rows) return;
+      if (
+        s.rows.some(function (r) {
+          return r.me && r.position === 1;
+        })
+      )
+        out[x.id] = true;
+    });
+    return out;
+  }
   function drawPage() {
     var p = state.page,
       el = screen();
@@ -202,6 +217,11 @@
     var d = p.data,
       CP = window.VolleyClubPage,
       team = p.team ? teamOf(d, p.team) : null;
+    // The strips of the wall: the standings of every team that has an official page, read once per visit.
+    if (!team)
+      (d.teams || []).forEach(function (x) {
+        if (x.standings && (!p.standings || !(x.id in p.standings))) loadStandings(p, x.id);
+      });
     if (team && window.VolleyTeamPage) return drawTeam(p, team);
     var lang = window.VolleyI18n.lang ? window.VolleyI18n.lang() : 'fr',
       tab = p.tab || 'teams',
@@ -221,7 +241,7 @@
       '</small></div>' +
       badge() +
       '</header>' +
-      CP.hall(d, Date.now(), t, esc, lang) +
+      CP.hall(d, Date.now(), t, esc, lang, p.wallAll, leaders(p)) +
       '<div class="cp-acts"><button type="button" class="clubs-follow cp-follow-club' +
       (p.clubFollowed ? ' on' : '') +
       '" data-clubs-follow-club aria-pressed="' +
@@ -604,7 +624,11 @@
     else if (el.hasAttribute('data-clubs-follow')) follow(el.getAttribute('data-clubs-follow'));
     else if (el.hasAttribute('data-clubs-follow-club')) followClub();
     else if (el.hasAttribute('data-clubs-team')) openTeam(el.getAttribute('data-clubs-team'));
-    else if (el.hasAttribute('data-clubs-up')) upToClub();
+    else if (el.hasAttribute('data-clubs-poster')) openTeam(el.getAttribute('data-clubs-poster'));
+    else if (el.hasAttribute('data-clubs-wall-all')) {
+      if (state.page) state.page.wallAll = !state.page.wallAll;
+      drawPage();
+    } else if (el.hasAttribute('data-clubs-up')) upToClub();
     else if (el.hasAttribute('data-clubs-tab')) {
       var tb = el.getAttribute('data-clubs-tab');
       if (state.page) state.page[tb === 'wall' || tb === 'cal' || tb === 'rank' ? 'teamTab' : 'tab'] = tb;
