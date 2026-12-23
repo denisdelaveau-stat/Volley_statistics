@@ -1,12 +1,16 @@
 # Volley Horizon sur Cloudflare Pages : guide gardé pour plus tard
 
-**Statut :** à préparer pour le futur (2026-12-23). Rien n'est déployé sur Cloudflare. La ligne de suivi est dans
-[APRES-1.0.md](APRES-1.0.md), section « Technique ».
+**Statut :** décidé le 2026-12-23 pour la 1.0 (voir « 1 bis » de [RELEASE-1.0.md](RELEASE-1.0.md)). Rien n'est
+déployé sur Cloudflare. Choix : deux projets Pages, le site sur `volleyhorizon.fr` et l'appli sur
+`app.volleyhorizon.fr` ; domaines `.fr` et `.com`. Le script `tools/build_public.py` fabrique `dist/app` et `dist/site`.
 
 ## Ce qui concerne Volley Horizon (à lire avant le guide)
 
-- **Hébergement actuel :** GitHub Pages. Le passage à Cloudflare remplacerait cet hébergement ; ce n'est pas une
-  tâche de la 1.0.
+- **Hébergement actuel :** GitHub Pages, gardé jusqu'au contrôle sur Cloudflare.
+- **Limite de taille :** Cloudflare Pages refuse un fichier de plus de 25 Mo. L'archive du modèle vocal
+  (`models/vosk-model-small-fr-0.22.tar.gz`, 40 Mo) doit donc être hébergée ailleurs (traité dans un second temps, voir
+  [APRES-1.0.md](APRES-1.0.md)) ; le script s'arrête et la nomme s'il la trouve dans le dossier à publier, d'où
+  `--exclude models`.
 - **Dossier publié :** le site est à la racine du dépôt, ce qui correspond à l'option B du guide. Publier la racine
   telle quelle exposerait `docs/`, `supabase/`, `tests/`, `Backlog/` et `tools/`. Il faut d'abord un dossier de sortie
   qui ne contient que les fichiers publics (pages HTML, `css/`, `js/`, images, `sw.js`, manifeste). On peut l'obtenir

@@ -67,7 +67,7 @@ reprise ici repasse dans `Backlog/`, avec ses maquettes et sa spec, avant d'êtr
 - Content-Security-Policy.
 - Migrations rejouées sur une base neuve en CI.
 - Audit d'accessibilité automatique (axe) et parcours au clavier.
-- Archive Vosk (42 Mo) hors du dépôt, téléchargée au premier usage de la voix.
-- Hébergement sur Cloudflare Pages à la place de GitHub Pages : guide et points propres au projet (dossier de sortie
-  sans `docs/`, `supabase/`, `tests/`, projet Supabase de production) dans
-  [CLOUDFLARE-PAGES.md](CLOUDFLARE-PAGES.md).
+- Modèle vocal (archive Vosk, 40 Mo) : trop gros pour Cloudflare Pages (25 Mo par fichier), donc absent du site publié
+  tant qu'il n'est pas hébergé à part (par exemple Cloudflare R2 avec une adresse publique, `modelUrl` de
+  `js/voice-engine.js`), et sorti du dépôt. À ce moment, voir aussi s'il y a un modèle plus léger ou une meilleure
+  compression, et ce que la saisie à la voix fait en attendant (message d'échec, ou mode caché).

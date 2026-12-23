@@ -24,8 +24,45 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 
 - [ ] **toi** : recherche de marque « Volley Horizon » (INPI, EUIPO), classes 9 et 41 au moins.
 - [ ] **toi** : dépôt de la marque si la recherche est libre.
-- [ ] **toi** : réservation des domaines (`volleyhorizon.com`, `.fr`, `.app` étaient libres le 2026-12-13).
+- [ ] **toi** : réservation des domaines `volleyhorizon.fr` et `volleyhorizon.com` (libres le 2026-12-13 ; `.app` laissé),
+  chez un vendeur qui propose le `.fr` ; le `.com` sera redirigé vers le `.fr`.
 - [ ] **moi** : site et appli sur le domaine choisi (adresse du site, `parent` Twitch, liens de partage).
+
+## 1 bis. Hébergement (décidé le 2026-12-23)
+
+Cloudflare Pages à la place de GitHub Pages, deux projets reliés au dépôt : le site vitrine sur `volleyhorizon.fr`
+(dossier `dist/site`) et l'appli sur `app.volleyhorizon.fr` (dossier `dist/app`). Le guide est dans
+[CLOUDFLARE-PAGES.md](CLOUDFLARE-PAGES.md) ; le script `tools/build_public.py` fabrique les deux dossiers sans rien
+publier du côté développement.
+
+- **Modèle vocal** : l'archive française de Vosk (40 Mo) dépasse la limite de 25 Mo par fichier de Cloudflare Pages.
+  Décision du 2026-12-23 : on la traite dans un second temps (voir [APRES-1.0.md](APRES-1.0.md), « Technique »). Le build
+  la laisse de côté (`--exclude models`) : sur Cloudflare, la saisie à la voix affiche son message d'échec de
+  téléchargement (`voice.modelFailed`) tant qu'elle n'est pas hébergée ailleurs ; le reste de l'appli n'est pas touché.
+
+**Quand :** pas avant la fin de la 1.0. GitHub Pages sert le développement et les essais sur les appareils (projet
+Supabase de test) ; rien ne presse tant que le projet Supabase de production et le domaine n'existent pas. Ordre prévu :
+recherche de marque, réservation des domaines, projet Supabase de production (§ 2), puis Cloudflare juste avant la sortie.
+
+**Comment on publie (branche de production) :** chaque projet Cloudflare a `production` pour branche de production. Le
+développement continue sur `main` (GitHub Pages le republie à chaque merge, avec la clé de test) ; Cloudflare ne publie
+qu'à une sortie officielle : tag `v1.x.y` sur `main`, puis PR de `main` vers `production`. Un retour en arrière se fait
+dans l'historique des publications de Cloudflare. Les PR reçoivent une adresse d'essai en `pages.dev` (désactivable).
+
+**La clé Supabase de la production :** `js/sync-config.js` garde le projet et la clé de test dans `main`. Le build de
+production écrit les siens dans la copie publiée seulement, avec les variables `VOLLEY_SUPABASE_PROJECT` et
+`VOLLEY_SUPABASE_KEY` réglées dans le projet Cloudflare (ou `--project` et `--key`). Il n'accepte qu'une clé
+« publishable » (`sb_publishable_…`) : une clé secrète est refusée avant toute construction.
+
+- [ ] **toi** : compte Cloudflare ; deux projets Pages reliés au dépôt GitHub, branche de production `production`
+  (commande de build `python tools/build_public.py --exclude models --app-url https://app.volleyhorizon.fr`, dossier de
+  sortie `dist/app` pour l'appli et `dist/site` pour le site, variables `VOLLEY_SUPABASE_PROJECT` et
+  `VOLLEY_SUPABASE_KEY` dans le projet de l'appli) ; les domaines ajoutés dans chaque projet.
+- [ ] **moi** : une fois le domaine actif, remplacer `github.io` par `app.volleyhorizon.fr` (paramètre `parent` de Twitch,
+  liens de partage, page de confidentialité du site) ; **toi** : adresses de retour de l'authentification du projet de
+  production (« Redirect URLs »).
+- [ ] **toi + moi** : essai sur l'adresse `pages.dev` avant de basculer le domaine ; GitHub Pages reste en place jusqu'au
+  contrôle (retour en arrière possible).
 
 ## 2. Serveur de production (A4)
 
