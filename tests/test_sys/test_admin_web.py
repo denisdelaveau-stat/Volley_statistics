@@ -93,6 +93,7 @@ def test_16_players_teams_memberships(club, device, run_id):
     )
     ask(dev, team)
     create(p, dev, "#adNewTeam")  # 16.5
+    p.locator("nav a[data-page=teams]").click()  # the new team opens its sheet on the list: back to the board
     drop = team_column(p, team).locator(".ad-drop")
     try:
         drop.wait_for(timeout=30000)
@@ -132,6 +133,7 @@ def test_16_players_teams_memberships(club, device, run_id):
     p.locator("nav a[data-page=teams]").click()
     ask(dev, other)
     create(p, dev, "#adAddTeam, #adNewTeam")
+    p.locator("nav a[data-page=teams]").click()  # the new team opens its sheet on the list: back to the board
     second = team_column(p, other).locator(".ad-drop")
     second.wait_for(timeout=10000)
     p.locator(".ad-pool .ad-chip", has_text=player).drag_to(second)  # 16.12: keeps its position, a free number
