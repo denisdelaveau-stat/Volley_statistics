@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR` |
 | Status | Current |
-| Version | 1.29 |
+| Version | 1.30 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-23 |
 | Source of truth | `spectator.html`, `spectator.webmanifest`, `spectator.js` (`window.VolleySpectator`), `js/spectator-core.js` (state, view models), `js/spectator-graph.js` (`updateSetSelector`), `js/spectator-wmn.js` and `js/spectator-wmn-view.js` (What Matters Now), `spectator.css` |
@@ -55,6 +55,7 @@ fault evolution, ranking, followed players. This spec covers what all five tabs 
 | `UI-SPECTATOR-23` | **Follow the club** (public pages P7, product owner 2026-12-22: « toutes les équipes »). Under the hall of a club page, « 🔔 SUIVRE LE CLUB » (44 px) at the left of « ↗ PARTAGER ». Signed in: one tap follows the club and all its public teams (also those made public later); the button becomes « 🔔 CLUB SUIVI ✓ » and every team « 🔔 SUIVIE ✓ »; signed in, the page reads it back. A guest gets the sign-in sheet of `-18` in the name of the club; the request waits on the device (1 hour) and is applied back from the e-mail link, without a second tap. | SYS-SERVER-27, SYS-SHARE-48 |
 | `UI-SPECTATOR-24` | **The wall of the club: one poster per team** (public pages, variant B chosen by the product owner on 2026-12-23). When the club has public teams, the hall of the club page holds a poster for the next match of EACH team instead of the single poster (a club without team keeps it): « PROCHAIN MATCH », the team, the opponent, the date, the place and « dans n j », the nearest match first; a team without a planned match has a quiet poster « Pas de match prévu. ». Two posters a row on a phone, three from 700 px (the « J-x » scoreboard stays on a wide screen). Six posters at most, then « Voir toutes les équipes (n) » (and « Réduire »). Each team has its own tone of blue (its place in the list of the club, six tones), the posters are straight but a few pixels off each other, as pinned by hand. A poster opens the page of its team. A team that leads its official standings (SYS-OFFICIAL, a fresh snapshot where the club team is marked first) wears a small red tab « ★ LEADER » above its poster; nothing while the standings cannot be read or are stale (the official reading stays off until the written consent of the federation). | SYS-SHARE-47, SYS-OFFICIAL |
 | `UI-SPECTATOR-25` | **Full name and web site of the club** (migration 032, variant C of 2026-12-23). The public page of a LISTED club gives `fullName` and `website` (entered in the console, UI-ADMIN-30). The club page shows the full name under the name in the head (not repeated when it equals the name) and, next to « ↗ PARTAGER », a « 🌐 SITE DU CLUB » button (44 px) that opens the site in a new tab without a link back (`rel="noopener noreferrer"`). Nothing is added when the club did not fill them, and an address that is not `http(s)://` is never made a link. | SYS-SHARE-47, UI-ADMIN-30 |
+| `UI-SPECTATOR-26` | **Live matches on the club page** (migration 033, variant B of 2026-12-23). A team of the club playing live carries a red « EN DIRECT » sticker stuck askew on the corner of its poster, and its poster comes first on the wall. While at least one team plays, the tab « ● EN DIRECT (n) » is added before « ÉQUIPES » and opens first, with one card per match: the teams, the score, the set, « SUIVRE LE MATCH » and « VIDÉO » (44 px, both open the match). « VIDÉO » shows only when the server knows a video channel (`live.video` true or false, never the channel). Without a live match nothing is added and « ÉQUIPES » opens first; the tab goes away when the match ends. | SYS-SHARE-47, SYS-SHARE-22 |
 
 ## 5. States, errors and edge cases
 
@@ -109,6 +110,7 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | `UI-SPECTATOR-23` | `tests/spectator/test_clubs.py` (guest sign-in sheet and request kept, back from the e-mail link, one tap signed in with every team marked, read back) |
 | `UI-SPECTATOR-24` | `tests/spectator/test_club_wall.py` (six posters nearest first and all on demand, one tone per team and the poster opens the team, the red tab on a leader, no tab on a stale snapshot) |
 | `UI-SPECTATOR-25` | `tests/spectator/test_club_identity.py` (full name and button with `target` and `rel`, nothing when empty, a non-http address is no link); `supabase/tests/database/032_club_public_identity.test.sql` (listed club gives both, a club without them gives null, an unlisted club has no page) |
+| `UI-SPECTATOR-26` | `tests/spectator/test_club_live.py` (tab first with a card per match, video button only with a channel, stickers and order on the wall, nothing without a live match, fits the phone); `supabase/tests/database/033_club_live_video.test.sql` (video false without channel, true with one, never the channel) |
 
 ## 10. History
 
@@ -145,3 +147,4 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | 1.27 | 2026-12-23 | Fix: on a wide landscape screen (computer, iPad) the club and team pages no longer show below the hidden match view. |
 | 1.28 | 2026-12-23 | `-24`: the wall of the club with one poster per team, « Voir toutes les équipes », a tone per team, the red « ★ LEADER » tab. |
 | 1.29 | 2026-12-23 | `-25`: full name and « SITE DU CLUB » button on the public club page (migration 032). |
+| 1.30 | 2026-12-23 | `-26`: live matches on the club page, sticker on the poster and tab « EN DIRECT » (migration 033). |

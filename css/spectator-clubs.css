@@ -1285,3 +1285,101 @@
   white-space: nowrap;
   pointer-events: none;
 }
+
+/* Variant B (2026-12-23): the red sticker of a team playing live, stuck askew on the corner of its poster, and the tab
+   « EN DIRECT » with one card per match being played (UI-SPECTATOR-26). */
+.cp-live {
+  position: absolute;
+  top: -10px;
+  left: -8px;
+  z-index: 3;
+  padding: 5px 9px;
+  transform: rotate(-3deg);
+  border-radius: 3px;
+  background: #d6362f;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.cp-live::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: #fff;
+}
+.cp-tab-live.on {
+  color: #8c1620;
+}
+.cp-tab-live:not(.on) {
+  color: #ff6b81;
+}
+.cp-lives {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 700px) {
+  .cp-lives {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.cp-livecard {
+  padding: 14px;
+  border: 1px solid #1f3d5c;
+  border-radius: 14px;
+  background: #10243a;
+}
+.cp-lk {
+  color: #8aa4bf;
+  font-size: 12px;
+}
+.cp-lk b {
+  color: #ff6b81;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.cp-lrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 0;
+}
+.cp-lt {
+  font-weight: 800;
+}
+.cp-ls {
+  font-size: 26px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.cp-lbtn {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.cp-lbtn button {
+  flex: 1;
+  min-height: 44px;
+  padding: 10px;
+  border: 0;
+  border-radius: 10px;
+  background: #d8b25a;
+  color: #0b1626;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+}
+.cp-lbtn .cp-lvideo {
+  background: #6441a5;
+  color: #fff;
+}

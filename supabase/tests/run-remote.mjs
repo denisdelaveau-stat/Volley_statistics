@@ -34,6 +34,10 @@ const PROBES = [
       "and policyname = 'club_media_public_logo' and qual like '%is_public_club_logo%')",
   ],
   ['027_official_calendar', "to_regclass('public.official_sources') is not null"],
+  [
+    '033_club_live_video',
+    "(select prosrc from pg_proc where proname = 'club_public_page') like '%''video'', m.video%'",
+  ],
   ['032_club_public_identity', "(select prosrc from pg_proc where proname = 'club_public_page') like '%fullName%'"],
   ['031_official_weekly', "(select prosrc from pg_proc where proname = 'official_sources_due') like '%6 days%'"],
   ['030_player_licence', "to_regprocedure('public.player_licences(uuid)') is not null"],

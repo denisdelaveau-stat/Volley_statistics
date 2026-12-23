@@ -9,6 +9,13 @@ from helpers import calls
 from spectator_support import SPECTATOR_URI
 from spectator_support import live_rows as rows
 
+
+def teams_tab(page):
+    """A club with a team playing opens on « EN DIRECT » (UI-SPECTATOR-26): these tests look at the team list."""
+    tab = page.locator('#clubsScreen [data-clubs-tab="teams"]')
+    if tab.count() and "on" not in (tab.get_attribute("class") or "").split():
+        tab.click()
+
 # No role stored by the test browser: it would reload the page after the first load (tests/conftest.py).
 TEST_ROLE = None
 
@@ -29,6 +36,7 @@ def open_directory(browser, hash_="#clubs", configured=True, session=False, stor
             % (json.dumps(key), json.dumps(key), json.dumps(value), json.dumps(key)))
     page.goto(SPECTATOR_URI + hash_)
     page.wait_for_timeout(900)
+    teams_tab(page)
     return page, errors
 
 
@@ -80,6 +88,7 @@ def test_the_club_page_shows_its_public_teams_watch_and_follow(browser):
     page, errors = open_directory(browser)
     screen(page).locator('[data-clubs-club="%s"]' % BIOT).click()
     page.wait_for_timeout(400)
+    teams_tab(page)
     assert calls(page, "club_public_page")[0]["args"] == {"p_club": BIOT}
     text = screen(page).inner_text()
     assert "AS Biot Volley" in text and "Biot U15" in text and "Biot Seniors F" in text
@@ -180,6 +189,7 @@ def test_the_directory_fits_an_iphone_13(browser):
     assert page.evaluate("document.documentElement.scrollWidth <= 390")
     screen(page).locator('[data-clubs-club="%s"]' % BIOT).click()
     page.wait_for_timeout(400)
+    teams_tab(page)
     assert page.evaluate("document.documentElement.scrollWidth <= 390")
     follow = screen(page).locator('[data-clubs-follow="t-u15"]').bounding_box()
     assert follow["height"] >= 40
@@ -204,6 +214,7 @@ def open_club_page(browser, viewport=IPHONE_13):
     page.add_init_script("localStorage.setItem('volleyLive.syncConfig.v1', %s);" % json.dumps(CONFIG))
     page.goto(SPECTATOR_URI + "#clubs&c=as-biot-volley")
     page.wait_for_timeout(900)
+    teams_tab(page)
     return page, errors
 
 
@@ -270,6 +281,7 @@ def open_v2(browser, viewport=IPHONE_13):
     page.add_init_script("localStorage.setItem('volleyLive.syncConfig.v1', %s);" % json.dumps(CONFIG))
     page.goto(SPECTATOR_URI + "#clubs&c=as-biot-volley")
     page.wait_for_timeout(900)
+    teams_tab(page)
     return page, errors
 
 
@@ -330,6 +342,7 @@ def open_team(browser, viewport=IPHONE_13, hash_="#clubs&c=as-biot-volley&t=biot
     page.add_init_script("localStorage.setItem('volleyLive.syncConfig.v1', %s);" % json.dumps(CONFIG))
     page.goto(SPECTATOR_URI + hash_)
     page.wait_for_timeout(900)
+    teams_tab(page)
     return page, errors
 
 

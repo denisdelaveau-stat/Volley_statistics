@@ -75,6 +75,10 @@
   function ribbon(team, t, esc, lead) {
     return lead && lead[team.id] ? '<span class="cp-lead">' + esc(t('clubPage.leader')) + '</span>' : '';
   }
+  // The red sticker stuck on the poster of a team playing live (UI-SPECTATOR-26).
+  function liveTab(team, t, esc) {
+    return team.live ? '<span class="cp-live">' + esc(t('clubPage.liveTab')) + '</span>' : '';
+  }
   function teamPoster(d, team, now, t, esc, lang, lead) {
     var n = team.next;
     if (!n)
@@ -88,6 +92,7 @@
         '</div><div class="cp-none">' +
         esc(t('clubPage.teamNoNext')) +
         '</div>' +
+        liveTab(team, t, esc) +
         ribbon(team, t, esc, lead) +
         '</button>'
       );
@@ -114,6 +119,7 @@
       '<div class="cp-count">' +
       esc(countdown(daysTo(n.startsAt, now), t)) +
       '</div>' +
+      liveTab(team, t, esc) +
       ribbon(team, t, esc, lead) +
       '</button>'
     );
@@ -130,6 +136,7 @@
   }
   function wall(d, now, t, esc, lang, all, lead) {
     var teams = (d.teams || []).slice().sort(function (a, b) {
+      if (!a.live !== !b.live) return a.live ? -1 : 1;
       var x = a.next ? Date.parse(a.next.startsAt) : Infinity,
         y = b.next ? Date.parse(b.next.startsAt) : Infinity;
       return x === y ? 0 : x < y ? -1 : 1;
@@ -200,17 +207,19 @@
       '</div></section>'
     );
   }
-  function tabs(on, t, esc) {
+  function tabs(on, t, esc, liveCount) {
     return (
       '<div class="cp-tabs" role="tablist">' +
-      [
-        ['teams', t('clubPage.tabTeams')],
-        ['up', t('clubPage.tabUpcoming')],
-        ['res', t('clubPage.tabResults')],
-      ]
+      (liveCount ? [['live', t('clubPage.tabLive', { n: liveCount })]] : [])
+        .concat([
+          ['teams', t('clubPage.tabTeams')],
+          ['up', t('clubPage.tabUpcoming')],
+          ['res', t('clubPage.tabResults')],
+        ])
         .map(function (x) {
           return (
             '<button type="button" role="tab" class="cp-tab' +
+            (x[0] === 'live' ? ' cp-tab-live' : '') +
             (x[0] === on ? ' on' : '') +
             '" aria-selected="' +
             (x[0] === on) +
