@@ -69,6 +69,23 @@ powershell -ExecutionPolicy Bypass -File tests/test_sys/run.ps1
 | 7.2 | iPhone / sans compte | accueil, carte « CLUBS » | le club dans la liste ; en direct, son match en haut avec le score ; « REGARDER » ouvre le match | |
 | 7.3 | iPhone / sans compte | page du club, « 🔔 SUIVRE », lien e-mail, l'ouvrir | retour sur la page du club, équipe « SUIVIE ✓ » ; dans « Supporters », « Annuaire « Clubs » » passe à 1 | |
 
+## 8. Parcours d'un nouveau club (migrations 029 à 032 appliquées ; guide : `aide.html#club`)
+
+À faire avec une adresse e-mail neuve, sur l'appli de test, en suivant le guide comme un nouveau venu.
+
+| # | Appareil / rôle | À faire | Attendu | Résultat |
+|---|---|---|---|---|
+| 8.1 | ordinateur / sans compte | `club-request.html` : nom, ville, e-mail, confidentialité, envoyer | « Demande reçue » ; le lien « Aide : créer mon club » s'ouvre | |
+| 8.2 | iPhone / nouveau | Réglages › Compte : même e-mail, mot de passe, « J'ai 15 ans ou plus », créer, confirmer l'e-mail, se connecter | connecté ; rien ne donne encore accès au club | |
+| 8.3 | ordinateur / plateforme | console › Demandes : la demande, « Valider » | club créé ; la demande passe à « approuvée » | |
+| 8.4 | ordinateur / nouveau | `admin.html`, se connecter | le club apparaît, le compte en est ADMIN | |
+| 8.5 | ordinateur / admin club | identité : nom complet, ville, site | enregistré ; visible sur la page du club une fois dans l'annuaire | |
+| 8.6 | ordinateur / admin club | « + Nouvelle équipe », photo avec consentement, visibilité | l'équipe s'ouvre ; la visibilité choisie est gardée | |
+| 8.7 | ordinateur / admin club | « + Nouveau joueur », numéro de licence, Composition | joueur dans l'équipe ; licence enregistrée | |
+| 8.8 | iPhone / sans compte | « Apparaître dans l'annuaire » coché, carte « CLUBS » | le club et son mur d'affiches s'affichent | |
+| 8.9 | iPad / marqueur | premier match du club | le match est lié au club | |
+| 8.10 | tous | relire l'aide en français et en anglais | rien d'inexact, chaque lien s'ouvre | |
+
 ## Hors de ce plan (pas encore construit)
 
 Téléchargement d'un match en fichier depuis la liste serveur (`Backlog/APRES-1.0.md`) ; plan payant et sauvegardes
