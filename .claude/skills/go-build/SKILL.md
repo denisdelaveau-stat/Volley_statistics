@@ -1,6 +1,6 @@
 ---
 name: go-build
-description: GO BUILD — commit the work of the current change on its branch, stamp the build number, push (the pre-push hook runs the targeted tests) and report the build. Use automatically at the end of each finished change (after the targeted tests and the spec update), or when the user types GO BUILD or /go-build. Never on main, never with --no-verify; a visible change waits for the product owner's OK on the before/after page first.
+description: GO BUILD — commit the work of the current change on its branch, push (the pre-push hook runs the targeted tests) and report the commit. Use automatically at the end of each finished change (after the targeted tests and the spec update), or when the user types GO BUILD or /go-build. Never on main, never with --no-verify; a visible change waits for the product owner's OK on the before/after page first.
 argument-hint: "[short subject of the commit]"
 ---
 
@@ -27,8 +27,8 @@ exploration or a set of lettered proposals waiting for a choice. After the push 
 - `git add` the files of the change; `git commit -F -` with a message in English: a subject line, a blank line, then
   what changed and why, the tests run and their counts, the specs touched. End with the attribution line given by
   the session.
-- The pre-commit hook (`tools/stamp_build.py`) stamps the build into `index.html` and `sw.js`: read it back with
-  `grep -o "build [0-9]*" index.html | head -1`.
+- A commit stamps nothing: the build number is stamped at deployment by `.github/workflows/pages.yml`
+  (SYS-FACTORY-51), the files keep « build dev ». Report the commit, not a build number.
 
 ## 3. Push
 - `git push -u origin <branch>` in the background, output to a log in the scratchpad; the pre-push hook
@@ -55,7 +55,7 @@ exploration or a set of lettered proposals waiting for a choice. After the push 
   `tests/quarantine.txt` (node id, date, reason; 7 days at most) in the commit and say so. Never `--no-verify`.
 
 ## 4. Report
-Branch, commit, build number, the result of the hook (passed / skipped), and « tu peux ouvrir la PR » when the branch
+Branch, commit, the result of the hook (passed / skipped), and « tu peux ouvrir la PR » when the branch
 has none. Never open or merge the pull request unless asked, never push to `main`.
 
 ## 5. Watch the CI (SYS-FACTORY-19)

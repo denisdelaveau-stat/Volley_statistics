@@ -1,0 +1,45 @@
+name: Pages
+
+# Publishes the application on GitHub Pages with the build number stamped at deployment (SYS-FACTORY-50): the files of
+# the repository carry the build « dev », so two branches never conflict on index.html / sw.js. One setting, once:
+# Settings > Pages > Build and deployment > Source = « GitHub Actions ».
+# What is published is what the repository tracks, like the former « deploy from a branch » (git archive).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Copy the tracked files and stamp the build number
+        run: |
+          mkdir _site
+          git archive HEAD | tar -x -C _site
+          touch _site/.nojekyll
+          BUILD="$(git rev-list --count HEAD)"
+          python3 tools/stamp_build.py --ci "$BUILD" --root _site
+          echo "Build $BUILD"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

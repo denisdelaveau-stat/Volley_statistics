@@ -3,8 +3,8 @@
 Usage: python tools/bump_version.py 1.29.0
 
 Updates VERSION, the service-worker cache name and header and the README title. Tests read VERSION, so they
-follow automatically. The Home label shows the branch and build number instead (tools/stamp_build.py, run by the
-pre-commit hook), which also adds the build number to the cache name at the next commit.
+follow automatically. The build number is stamped at deployment (tools/stamp_build.py, run by the workflow
+.github/workflows/pages.yml); the files of the repository keep the build « dev ».
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 # (file, pattern, replacement template) — each pattern must match exactly once.
 TARGETS = [
-    ("sw.js", r"var CACHE = 'volley-horizon-v[^']*';", "var CACHE = 'volley-horizon-v{v}';"),
+    ("sw.js", r"var CACHE = 'volley-horizon-v[^']*';", "var CACHE = 'volley-horizon-v{v}-bdev';"),
     ("sw.js", r"^/\* Volley Horizon v[\d.]+", "/* Volley Horizon v{v}"),
     ("README.md", r"^# Volley Horizon v[\d.]+", "# Volley Horizon v{v}"),
 ]

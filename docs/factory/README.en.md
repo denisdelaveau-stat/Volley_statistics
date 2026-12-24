@@ -15,7 +15,6 @@ flowchart LR
     CC -->|delegates| SA[Subagents<br/>test-runner, reviewer]
     CC -->|calls| MCP[GitHub MCP server<br/>.mcp.json]
     CC -->|git commit / push| GIT[(git repository<br/>working branch)]
-    GIT -->|pre-commit| STAMP[stamp_build.py<br/>build number]
     GIT -->|pre-push| TT[targeted_tests.py<br/>targeted tests]
     GIT -->|push| GH[(GitHub<br/>PR, CI, Pages)]
     MCP --> GH
@@ -36,7 +35,7 @@ Three rules run through the whole diagram:
 
 | Component | File | Role | State |
 |---|---|---|---|
-| pre-commit hook | `.githooks/pre-commit` → `tools/stamp_build.py` | Writes the build number into `index.html` and `sw.js` | In place |
+| Pages workflow | `.github/workflows/pages.yml` → `tools/stamp_build.py` | Publishes the app and stamps the build number at deployment (the repository keeps « build dev ») | In place |
 | pre-push hook | `.githooks/pre-push` → `tools/targeted_tests.py` | Runs the tests of the changed files; blocks the push on a failure | In place |
 | Skill `go-build` | `.claude/skills/go-build/SKILL.md` | GO BUILD: commit, build, push, report | Delivered (F1) |
 | Skill `go-cli` | `.claude/skills/go-cli/` (`ci_status.py`) | GO CLI: state of the CI and cause of a failure | Delivered (F1) |
@@ -62,7 +61,6 @@ sequenceDiagram
     actor PO as Product owner
     participant CC as Claude Code
     participant G as git (branch)
-    participant H1 as pre-commit<br/>stamp_build.py
     participant H2 as pre-push<br/>targeted_tests.py
     participant GH as GitHub
     PO->>CC: GO BUILD
@@ -72,14 +70,12 @@ sequenceDiagram
     else working branch
         CC->>G: git add (files of the change only)
         CC->>G: git commit (message in English)
-        G->>H1: before the commit
-        H1-->>G: build N written into index.html and sw.js
         CC->>G: git push (in the background)
         G->>H2: before the push
         H2-->>G: targeted tests: OK or FAILED
         alt OK
             G->>GH: branch pushed
-            CC-->>PO: branch, commit, build N, « you can open the PR »
+            CC-->>PO: branch, commit, « you can open the PR »
         else FAILED
             CC->>CC: reruns the failed tests alone
             CC-->>PO: proven flake → push again; real fault → report, no --no-verify
@@ -261,7 +257,7 @@ sequenceDiagram
     CC-->>PO: counts, failures explained
     PO->>GB: GO BUILD
     GB->>GH: push (after the targeted tests)
-    GB-->>PO: build N, « you can open the PR »
+    GB-->>PO: commit, « you can open the PR »
     PO->>GH: opens the PR
     PO->>GC: GO CLI
     GC->>GH: state of the CI
