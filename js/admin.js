@@ -824,9 +824,11 @@
       return m.status === 'LIVE';
     });
     var total = x.sources ? x.sources.total : null;
-    function tile(n, label, page) {
+    function tile(n, label, page, on) {
       return (
-        '<button class="ad-tile"' +
+        '<button class="ad-tile' +
+        (on ? ' on' : '') +
+        '"' +
         (page ? ' data-go="' + page + '"' : '') +
         '><b>' +
         (n == null ? '—' : n) +
@@ -896,7 +898,7 @@
         tile(d ? d.players.length : null, 'joueurs', 'players') +
         tile(total, 'abonnés') +
         tile(x.matches ? matches.length : null, 'matchs') +
-        tile(x.matches ? live.length : null, 'en direct') +
+        tile(x.matches ? live.length : null, 'en direct', null, live.length > 0) +
         '</div><div class="ad-grid2">' +
         '<div class="ad-box" id="adChannels"><h3>D’où viennent les abonnés</h3>' +
         channels +
@@ -2703,9 +2705,24 @@
         col('name', 'Nom', function (r) {
           return r.name;
         }),
-        col('canCreate', 'Peut créer un club', function (r) {
-          return r.canCreateClub ? 'Oui' : 'Non';
-        }),
+        col(
+          'canCreate',
+          'Peut créer un club',
+          function (r) {
+            return r.canCreateClub ? 'Oui' : 'Non';
+          },
+          {
+            html: function (r) {
+              return (
+                '<span class="ad-ps ' +
+                (r.canCreateClub ? 'o' : 'n') +
+                '">' +
+                (r.canCreateClub ? 'Oui' : 'Non') +
+                '</span>'
+              );
+            },
+          }
+        ),
         col('roles', 'Rôles', function (r) {
           return (
             (r.platform ? 'Plateforme ' : '') +

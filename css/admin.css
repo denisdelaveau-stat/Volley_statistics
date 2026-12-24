@@ -306,10 +306,13 @@ th {
   text-align: left;
   color: var(--ad-mut);
   font-size: 12px;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 10px 12px;
   border-bottom: 1px solid var(--ad-line);
+  background: color-mix(in srgb, var(--ad-card) 70%, var(--ad-bg));
+  white-space: nowrap;
 }
 td {
   padding: 11px 12px;
@@ -808,24 +811,34 @@ th.num {
   margin: 18px 0;
 }
 .ad-tile {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
   background: var(--ad-card);
   border: 1px solid var(--ad-line);
-  border-radius: 14px;
-  padding: 14px;
+  border-radius: 12px;
+  padding: 14px 16px;
   text-align: left;
   color: inherit;
   cursor: pointer;
 }
 .ad-tile:hover {
   border-color: var(--ad-accent);
+  box-shadow: 0 2px 10px #0b1f3f14;
 }
 .ad-tile b {
   display: block;
-  font-size: 28px;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.15;
 }
 .ad-tile span {
   color: var(--ad-mut);
   font-size: 13px;
+  font-weight: 500;
+}
+.ad-tile.on b {
+  color: #15845b;
 }
 .ad-grid2 {
   display: grid;
@@ -841,6 +854,7 @@ th.num {
 .ad-box h3 {
   margin: 0 0 10px;
   font-size: 14px;
+  font-weight: 800;
 }
 .ad-chan {
   display: grid;
@@ -852,9 +866,9 @@ th.num {
 }
 .ad-chan i {
   display: block;
-  height: 9px;
+  height: 8px;
   border-radius: 5px;
-  background: #ffd24a;
+  background: var(--ad-accent);
   min-width: 2px;
 }
 .ad-chan b {
@@ -880,10 +894,7 @@ th.num {
   .ad-split {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* a wide table scrolls inside its card instead of widening the page */
-  .ad-card:has(> table) {
-    overflow-x: auto;
-  }
+
   .ad-detail {
     position: static;
     max-height: none;
@@ -1439,6 +1450,14 @@ tr.ad-hdet td {
 .ad-acts .ad-btn {
   min-height: 44px;
   text-align: center;
+}
+.ad-ps.n {
+  background: #8a99b22e;
+  color: var(--ad-mut);
+}
+/* a wide table scrolls inside its card instead of overflowing it or widening the page */
+.ad-card:has(> table) {
+  overflow-x: auto;
 }
 .ad-acts .ad-btn.danger {
   color: #c0392b;

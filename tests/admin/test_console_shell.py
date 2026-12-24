@@ -82,3 +82,43 @@ def test_on_a_phone_the_menu_is_folded_and_the_switch_stays_reachable(browser):
     assert page.locator("#adNav").is_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     page.close()
+
+
+ACCOUNTS = """
+  rpc.admin_accounts = function () { return ok([
+    { id: 'u1', email: 'a-very-long-address-for-a-test@example.org', name: 'Camille R.', canCreateClub: false, platform: false,
+      roles: [{ role: 'ADMIN', club: 'AS Exemple' }], subscriptions: 1, follows: 2, devices: 1, createdAt: '2026-12-12T10:00:00Z', lastSeen: '2026-12-23T09:00:00Z' },
+    { id: 'u2', email: 'second@example.org', name: 'Denis D.', canCreateClub: true, platform: true,
+      roles: [], subscriptions: 0, follows: 0, devices: 2, createdAt: '2026-12-01T10:00:00Z', lastSeen: '2026-12-24T09:00:00Z' }
+  ]); };
+"""
+
+
+def open_accounts(browser, width):
+    page = browser.new_page(viewport={"width": width, "height": 860})
+    body = FAKE_ACCOUNT.replace("  window.VolleyAccount = {", PLATFORM + ACCOUNTS + "  window.VolleyAccount = {\n" + ME)
+    page.route("**/js/sync-account.js", lambda r: r.fulfill(content_type="text/javascript", body=body))
+    page.goto(ADMIN_URI)
+    page.wait_for_selector("nav a[data-page=accounts]", state="attached")
+    if width < 800:
+        page.locator("#adMenu").click()
+    page.locator("nav a[data-page=accounts]").click()
+    page.wait_for_selector("tr.row")
+    return page
+
+
+def test_a_wide_list_scrolls_inside_its_card_and_the_yes_no_column_is_a_pill(browser):
+    for width in (1440, 390):
+        page = open_accounts(browser, width)
+        card = page.locator(".ad-card:has(> table)")
+        assert card.evaluate("e => e.scrollWidth >= e.clientWidth && getComputedStyle(e).overflowX === 'auto'")
+        assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+        assert page.locator("tr.row .ad-ps.o").count() == 1 and page.locator("tr.row .ad-ps.n").count() == 1
+        page.close()
+
+
+def test_the_live_tile_is_green_only_while_a_match_is_live(browser):
+    page, _ = open_console(browser, platform=False)
+    page.wait_for_selector(".ad-tile")
+    assert page.locator(".ad-tile.on").count() == 0
+    page.close()
