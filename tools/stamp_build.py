@@ -1,58 +1,56 @@
-"""Stamp the current branch and build number into the app before each commit.
+"""Stamp the build number into a copy of the app, at deployment (SYS-FACTORY-51).
 
-Run by the pre-commit hook (.githooks/pre-commit). The build number is the number of commits on the current
-branch once this commit is made, so it grows with every commit (and therefore with every push).
+    python tools/stamp_build.py --ci <build> [--root DIR]
 
-- index.html: the Home version label shows "Version <VERSION> · build <n>", the branch in its tooltip.
-- sw.js: the cache name gets "-b<n>", so installed phones download the new version after each push.
+Run by the workflow .github/workflows/pages.yml on the files it is about to publish. The files of the repository carry
+the neutral build « dev » and are never stamped by a commit: two branches no longer touch the same lines, so merging
+one after the other does not conflict any more (it did on index.html and sw.js with the stamp of each commit).
+
+- index.html: the label of Settings shows "Version <VERSION> · build <n>".
+- sw.js: the cache name gets "-b<n>", so installed phones download the new version after each deployment.
+The build number is the number of commits of main at the deployment (it grows with every merge).
 """
 from __future__ import annotations
 
+import argparse
 import html
 import re
-import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def git(*args: str) -> str:
-    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
-
-
 def rewrite(path: Path, pattern: str, replacement: str) -> None:
     text = path.read_text(encoding="utf-8")
-    new, count = re.subn(pattern, replacement, text, count=1)
+    new, count = re.subn(pattern, lambda _m: replacement, text, count=1)
     if count != 1:
         raise SystemExit(f"stamp_build: pattern not found in {path.name}")
     if new != text:
         path.write_bytes(new.encode("utf-8"))
 
 
-def main() -> None:
-    branch = git("rev-parse", "--abbrev-ref", "HEAD")
-    # During a merge, the commits being merged count too, so merging a branch never lowers the build number.
-    heads = ["HEAD"]
-    if (ROOT / ".git" / "MERGE_HEAD").exists():
-        heads.append("MERGE_HEAD")
-    try:
-        count = int(git("rev-list", "--count", *heads))
-    except subprocess.CalledProcessError:  # first commit of the repository
-        count = 0
-    build = count + 1
-    version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
-    # The users read the version and the build; the branch stays in the tooltip for testing (passe 1.0 saisie, S03).
-    # A pull request merged on GitHub keeps the label of its branch, so the label must already be the public one.
-    label = f"Version {html.escape(version)} · build {build}"
+def stamp(root: Path, build: str) -> None:
+    version = (root / "VERSION").read_text(encoding="utf-8").strip()
+    label = f"Version {html.escape(version)} · build {html.escape(build)}"
     rewrite(
-        ROOT / "index.html",
+        root / "index.html",
         r'<div class="home-version" id="appVersion"[^>]*>[^<]*</div>',
-        f'<div class="home-version" id="appVersion" title="{html.escape(branch)}">{label}</div>',
+        f'<div class="home-version" id="appVersion">{label}</div>',
     )
-    rewrite(ROOT / "sw.js", r"var CACHE = '[^']*';", f"var CACHE = 'volley-horizon-v{version}-b{build}';")
-    git("add", "index.html", "sw.js")
-    print(f"stamp_build: {branch} · build {build}")
+    rewrite(root / "sw.js", r"var CACHE = '[^']*';", f"var CACHE = 'volley-horizon-v{version}-b{build}';")
+
+
+def main(argv: list[str]) -> None:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--ci", required=True, help="build number to stamp (a number, or « dev »)")
+    ap.add_argument("--root", default=str(ROOT), help="folder holding index.html, sw.js and VERSION")
+    args = ap.parse_args(argv)
+    if not re.fullmatch(r"\d+|dev", args.ci):
+        raise SystemExit("stamp_build: the build must be a number or « dev »")
+    stamp(Path(args.root), args.ci)
+    print(f"stamp_build: build {args.ci} in {args.root}")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

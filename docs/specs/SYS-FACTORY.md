@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-FACTORY` |
 | Status | Draft |
-| Version | 1.15 |
+| Version | 1.16 |
 | Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-22 |
+| Last review | 2026-12-24 |
 | Source of truth | `.claude/skills/`, `.claude/agents/`, `.claude/settings.json`, `.mcp.json`; also: `.githooks/`, `tools/targeted_tests.py`, `tools/quick_check.py`, `tests/quarantine.txt`, `tools/stamp_build.py`, `tests/run_gate.sh` |
 | Related specs | `SYS-QA` (tests, gate, CI, targeted tests), `SYS-SEC` (secrets), `SYS-SERVER` (Supabase), `SYS-DESIGN` (before/after of visual changes) |
 
@@ -57,7 +57,7 @@ Supabase after release 1.0.
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `SYS-FACTORY-10` | `/go-test` runs `tools/targeted_tests.py` on the working tree, then reports in French: counts, each failure with its cause; the full suite only when the selector says so (`js/shared-*`, `tests/conftest.py`). | `SYS-QA-19` |
-| `SYS-FACTORY-11` | `/go-build` refuses to run on `main`; stages the work of the current change only, commits with a message in English that ends with the attribution line, reads the build number stamped by the pre-commit hook, pushes (the pre-push hook runs the targeted tests), and reports branch, commit and build. It never waits for the CI. In a separate worktree it links `node_modules` first, so the CSS guard and ESLint can run. | Workflow of 2026-12; incident of 2026-12-21 (build 523) |
+| `SYS-FACTORY-11` | `/go-build` refuses to run on `main`; stages the work of the current change only, commits with a message in English that ends with the attribution line, pushes (the pre-push hook runs the targeted tests), and reports branch, commit and build. It never waits for the CI. In a separate worktree it links `node_modules` first, so the CSS guard and ESLint can run. | Workflow of 2026-12; incident of 2026-12-21 (build 523) |
 | `SYS-FACTORY-12` | `/go-cli` reads the CI runs of the branch through the GitHub API (MCP server of `-30` when present, `ci_status.py` otherwise), and for a failure the failed step and its annotations; it says when no run exists because the CI runs only on pull requests and `main`. | `SYS-QA` |
 | `SYS-FACTORY-13` | `/go-spec` updates the specs touched by the change: requirement rows, traceability, header version equal to the last history row, `Last review`; then runs `tests/unit/specs.test.js` and Prettier on `docs/`. No commit. | `SYS-QA-11` |
 | `SYS-FACTORY-14` | `/before-after` takes screenshots of the screens touched by a visual change at `main` (worktree) and on the branch, for iPhone 13 (390 × 844), iPad (landscape and portrait) and computer, Nuit theme, Coach View on iPad only; compares them pixel by pixel; puts the changed screens side by side in one private page for the product owner and waits for his choice. Its scripts live in the skill folder, not in the scratchpad. | `SYS-DESIGN`; product owner (mock-ups before build) |
@@ -98,6 +98,7 @@ Supabase after release 1.0.
 | `SYS-FACTORY-48` | **Usage of the plan in the status line** (product owner, 2026-12-22: « dans la page avancement je veux voir en haut /usage », then « enlève usage de la page avancement »): Claude Code gives the use of its limits only to the status line command (`statusLine` in `.claude/settings.json`), on its standard input: `rate_limits.five_hour` and `rate_limits.seven_day`, each with `used_percentage` and `resets_at`. `progress_board.py statusline` prints « Usage : crédits Claude, session (5 h) X % consommés (reset HH:MM) · semaine Y % consommés (reset JJ/MM HH:MM) » as the status line, or « pas encore relevé » when Claude Code gave nothing; a window that is missing is left out. `AVANCEMENT.md` does not show it. | Product owner, 2026-12-22 |
 | `SYS-FACTORY-49` | **Rule: the board is up to date at all times** (product owner, 2026-12-22: « la page avancement doit être à jour en permanence, écris-le comme règle de la software factory »). Every request gets its rows (`add`/`start` with an estimate) before the work starts, including mock-ups, server work and fixes, not only pushes; each step is declared (`progress`); each row is closed when its work ends (`done`, `block` with the reason, `remove` when another row replaces it). A `UserPromptSubmit` hook (`progress_board.py remind`) puts the state of the board in Claude's context at each message: tasks running and to do, and the minutes since the last update. A step declared in the first minute does not set the time left to 0: the estimate holds until a minute has passed. | Product owner, 2026-12-22 |
 | `SYS-FACTORY-50` | **The clock of a task survives a block** (product owner, 2026-12-22: « les temps c'est n'importe quoi »: P3 showed 2 min worked after more than an hour, and the correction factor had fallen to ×0.10). `block` keeps the time of the current run in `spent`; `start` after it opens a new run; the time worked shown on the board and recorded at `done` is `spent` plus the current run. The history polluted by the reset clocks was cleared on 2026-12-22. Under 10 minutes worked, the pace is not measured yet: after a declared progress the time left is the share of the corrected estimate still to do (« reste 37 min ? » then « 0 min » for a mock-up nearly done). | Product owner, 2026-12-22 |
+| `SYS-FACTORY-51` | **Build number stamped at deployment** (product owner, 2026-12-24, after the merge conflicts on `index.html` and `sw.js`). A commit no longer stamps anything (no pre-commit hook): the files of the repository carry the neutral build « dev » (`Version <v> · build dev`, cache `volley-horizon-v<v>-bdev`), so two branches never touch the same lines. The workflow `.github/workflows/pages.yml` publishes the tracked files on GitHub Pages after each push to `main`, with `tools/stamp_build.py --ci <number of commits of main>` applied to the copy it publishes: the label of Settings shows the real build and the cache name changes at each deployment, so installed phones update. Prerequisite, once: Settings > Pages > Source = « GitHub Actions ». | Conflicts of 2026-12-21 to 2026-12-24 |
 | `SYS-FACTORY-44` | **Work in parallel**: while a push, a test run or screenshots run in the background, Claude goes on with work that does not touch the working tree; the before and after screenshots run at the same time; a wide diff is reviewed by `reviewer` while the tests run; a long or verbose run goes to `test-runner`. A short task stays in the main session (`-24`). | Reflection on the factory, 2026-12-22 |
 
 ## 5. States, errors and edge cases
@@ -156,6 +157,7 @@ the tooling (skills, agents, comments): English, like the code.
 | `SYS-FACTORY-48` | `tests/shared/test_factory_tools.py::test_the_status_line_prints_the_usage_of_the_plan_and_the_board_does_not` (nothing read, both windows, one window, nothing on the board) |
 | `SYS-FACTORY-49` | `tests/shared/test_factory_tools.py::test_the_board_reminds_claude_of_its_state_at_each_message` (empty board, running and to do with the minutes since the last update, no « 0 min » in the first minute, hook configured) |
 | `SYS-FACTORY-50` | `tests/shared/test_factory_tools.py::test_a_block_keeps_the_time_already_worked` |
+| `SYS-FACTORY-51` | `tests/shared/test_stamp_build.py` (the repository keeps « dev », the tool stamps a copy and refuses a bad build, the workflow stamps what it publishes); `tests/home/test_home.py` (the label) |
 | `SYS-FACTORY-44` | Manual: during a push the next task goes on; before and after screenshots taken at the same time |
 | `SYS-FACTORY-30`, `-31`, `-33` | Manual: `/mcp` lists the servers connected; GO CLI works with the GitHub server off (fallback); a write attempt through the Supabase server is refused |
 
@@ -179,3 +181,4 @@ the tooling (skills, agents, comments): English, like the code.
 | 1.13 | 2026-12-22 | A finished task leaves the board; the usage of the plan is shown in the status line only, no longer on the board (`-45`, `-48`). |
 | 1.14 | 2026-12-22 | A block keeps the time worked (`-50`); correction factor between 0.5 and 2, prior 1 (`-46`). |
 | 1.15 | 2026-12-22 | Correction factor floor lowered to 0.2 (`-46`); the push gate runs the text-size test for any stylesheet (`-42`). |
+| 1.16 | 2026-12-24 | Build number stamped at deployment by the Pages workflow, no pre-commit stamp (`-51`); `-11` no longer reads a build. |
