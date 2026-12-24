@@ -538,6 +538,100 @@ tr.row:hover td {
   display: grid;
   gap: 10px;
 }
+/* Sign-in screen A (UI-ADMIN-39): a card on the night-blue background. */
+.ad-login.ad-lw {
+  max-width: none;
+  margin: 0;
+  padding: 28px 16px;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(160deg, #06142b, #0b1f3f 60%, #12305c);
+}
+.ad-lcard {
+  width: 100%;
+  max-width: 400px;
+  display: grid;
+  gap: 14px;
+  padding: 26px;
+  border-radius: 16px;
+  background: var(--ad-card);
+  color: var(--ad-text);
+  box-shadow: 0 12px 40px #00000040;
+}
+.ad-lcard h1 {
+  margin: 0;
+  font-size: 22px;
+}
+.ad-lcard p {
+  margin: 0;
+}
+.ad-lcard label {
+  display: grid;
+  gap: 5px;
+  font-weight: 700;
+  font-size: 13px;
+}
+.ad-lcard .ad-in {
+  min-height: 46px;
+  width: 100%;
+}
+.ad-lcard .ad-btn {
+  min-height: 46px;
+  width: 100%;
+}
+.ad-ltabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--ad-row);
+}
+.ad-ltabs button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ad-mut);
+  font-weight: 700;
+  cursor: pointer;
+}
+.ad-ltabs button.on {
+  background: var(--ad-card);
+  color: var(--ad-text);
+  box-shadow: 0 1px 3px #0b1f3f26;
+}
+.ad-llinks {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 14px;
+}
+.ad-lnk {
+  background: none;
+  border: 0;
+  padding: 0;
+  min-height: 24px;
+  color: var(--ad-accent);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.ad-lnote {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #34d39926;
+  color: #15845b;
+  font-weight: 600;
+  font-size: 14px;
+}
+.ad-lerr {
+  color: #c0392b;
+  font-weight: 600;
+  font-size: 14px;
+}
 .ad-burger {
   display: none;
 }

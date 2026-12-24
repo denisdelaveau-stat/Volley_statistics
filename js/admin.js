@@ -3391,24 +3391,155 @@
   }
 
   // ------------------------------------------------------------------------------------------ sign-in and start
-  function renderLogin(message) {
-    $app.innerHTML =
-      '<div class="ad-login ad-card"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div><h1>Administration</h1>' +
-      '<p class="ad-mut">' +
-      esc(message || 'Connectez-vous avec votre compte administrateur.') +
-      '</p>' +
-      '<form id="adForm"><input class="ad-in" id="adEmail" type="email" placeholder="E-mail" autocomplete="username" required>' +
-      '<input class="ad-in" id="adPass" type="password" placeholder="Mot de passe" autocomplete="current-password" required>' +
-      '<button class="ad-btn" type="submit">Se connecter</button></form></div>';
-    doc.getElementById('adForm').onsubmit = function (e) {
-      e.preventDefault();
-      root.VolleyAccount.signIn(doc.getElementById('adEmail').value, doc.getElementById('adPass').value).then(
-        function (r) {
-          if (r && r.ok === false) return renderLogin('E-mail ou mot de passe incorrect.');
-          start();
-        }
+  // Sign-in screen « A » (UI-ADMIN-39, 2026-12-24): one card with two modes (password | link by e-mail), « mot de passe
+  // oublié », the confirmation of a link sent, and the choice of a new password after a reset link.
+  function loginBack() {
+    return String(root.location.href).split('#')[0].split('?')[0];
+  }
+  function renderLogin(message, mode, email) {
+    mode = mode || 'pw';
+    email = email || '';
+    var acc = root.VolleyAccount;
+    var title = {
+      pw: 'Connexion à la console',
+      link: 'Connexion à la console',
+      forgot: 'Mot de passe oublié',
+      sent: 'Regarde ta boîte e-mail',
+      newpw: 'Nouveau mot de passe',
+    }[mode];
+    var sub = {
+      pw: 'Gère ton club, tes équipes et tes joueurs.',
+      link: 'Pas besoin de mot de passe : un lien t’ouvre la console.',
+      forgot: 'On t’envoie un lien pour en choisir un nouveau.',
+      sent: '',
+      newpw: 'Choisis-le pour les prochaines connexions (8 caractères au moins).',
+    }[mode];
+    function field(id, label, type, value, extra) {
+      return (
+        '<label>' +
+        label +
+        '<input class="ad-in" id="' +
+        id +
+        '" type="' +
+        type +
+        '" value="' +
+        esc(value || '') +
+        '" ' +
+        (extra || '') +
+        ' required></label>'
       );
-    };
+    }
+    var tabs =
+      mode === 'pw' || mode === 'link'
+        ? '<div class="ad-ltabs" role="tablist"><button type="button" role="tab" id="adTabPw" class="' +
+          (mode === 'pw' ? 'on' : '') +
+          '" aria-selected="' +
+          (mode === 'pw') +
+          '">Mot de passe</button><button type="button" role="tab" id="adTabLink" class="' +
+          (mode === 'link' ? 'on' : '') +
+          '" aria-selected="' +
+          (mode === 'link') +
+          '">Lien par e-mail</button></div>'
+        : '';
+    var body;
+    if (mode === 'pw')
+      body =
+        '<form id="adForm">' +
+        field('adEmail', 'Adresse e-mail', 'email', email, 'autocomplete="username"') +
+        field('adPass', 'Mot de passe', 'password', '', 'autocomplete="current-password"') +
+        '<button class="ad-btn" type="submit">Se connecter</button></form>' +
+        '<div class="ad-llinks"><button type="button" class="ad-lnk" id="adForgot">Mot de passe oublié ?</button><a class="ad-lnk" href="club-request.html">Demander la création de mon club</a></div>';
+    else if (mode === 'link')
+      body =
+        '<form id="adForm">' +
+        field('adEmail', 'Adresse e-mail', 'email', email, 'autocomplete="username"') +
+        '<button class="ad-btn" type="submit">Recevoir un lien</button></form>';
+    else if (mode === 'forgot')
+      body =
+        '<form id="adForm">' +
+        field('adEmail', 'Adresse e-mail', 'email', email, 'autocomplete="username"') +
+        '<button class="ad-btn" type="submit">Envoyer le lien</button></form><div class="ad-llinks"><button type="button" class="ad-lnk" id="adBack">← Retour</button></div>';
+    else if (mode === 'sent')
+      body =
+        '<p class="ad-lnote" role="status">Lien envoyé à <b>' +
+        esc(email) +
+        '</b>. Ouvre-le sur cet appareil. Rien reçu ? Regarde tes courriers indésirables.</p>' +
+        '<button class="ad-btn" type="button" id="adAgain">Renvoyer le lien</button><div class="ad-llinks"><button type="button" class="ad-lnk" id="adBack">Changer d’adresse</button></div>';
+    else
+      body =
+        '<form id="adForm">' +
+        field('adNew', 'Nouveau mot de passe', 'password', '', 'autocomplete="new-password"') +
+        field('adNew2', 'Confirme-le', 'password', '', 'autocomplete="new-password"') +
+        '<button class="ad-btn" type="submit">Enregistrer et entrer</button></form><div class="ad-llinks"><button type="button" class="ad-lnk" id="adCancelPw">Plus tard</button></div>';
+    $app.innerHTML =
+      '<div class="ad-login ad-lw"><div class="ad-lcard"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div><h1>' +
+      title +
+      '</h1>' +
+      (sub ? '<p class="ad-mut">' + sub + '</p>' : '') +
+      tabs +
+      body +
+      (message ? '<p class="ad-lerr" role="alert">' + esc(message) + '</p>' : '') +
+      '</div></div>';
+    function go2(m, msg, mail) {
+      renderLogin(msg, m, mail != null ? mail : (doc.getElementById('adEmail') || {}).value || email);
+    }
+    function wire(id, fn) {
+      var el = doc.getElementById(id);
+      if (el) el.onclick = fn;
+    }
+    wire('adTabPw', function () {
+      go2('pw');
+    });
+    wire('adTabLink', function () {
+      go2('link');
+    });
+    wire('adForgot', function () {
+      go2('forgot');
+    });
+    wire('adBack', function () {
+      go2(mode === 'sent' ? 'link' : 'pw', '', email);
+    });
+    wire('adCancelPw', function () {
+      acc.endRecovery();
+      start();
+    });
+    wire('adAgain', function () {
+      acc.sendLink(email, loginBack()).then(function (r) {
+        go2(r && r.ok ? 'sent' : 'link', r && r.ok ? '' : sendError(r), email);
+      });
+    });
+    var form = doc.getElementById('adForm');
+    if (form)
+      form.onsubmit = function (e) {
+        e.preventDefault();
+        var mail = (doc.getElementById('adEmail') || {}).value;
+        if (mode === 'pw')
+          return acc.signIn(mail, doc.getElementById('adPass').value).then(function (r) {
+            if (r && r.ok === false)
+              return go2('pw', 'E-mail ou mot de passe incorrect. Tu peux aussi recevoir un lien par e-mail.', mail);
+            start();
+          });
+        if (mode === 'link' || mode === 'forgot')
+          return (mode === 'link' ? acc.sendLink(mail, loginBack()) : acc.resetPassword(mail, loginBack())).then(
+            function (r) {
+              if (r && r.ok) return go2('sent', '', mail);
+              go2(mode, sendError(r), mail);
+            }
+          );
+        var p = doc.getElementById('adNew').value;
+        if (p !== doc.getElementById('adNew2').value) return go2('newpw', 'Les deux mots de passe sont différents.');
+        if (p.length < 8) return go2('newpw', 'Au moins 8 caractères.');
+        acc.updatePassword(p).then(function (r) {
+          if (r && r.ok) return start();
+          go2('newpw', 'Impossible d’enregistrer ce mot de passe. Réessaie.');
+        });
+      };
+  }
+  function sendError(r) {
+    var e = String((r && r.error) || '');
+    return /rate|limit|seconds/i.test(e)
+      ? 'Trop d’e-mails envoyés pour l’instant. Réessaie dans quelques minutes.'
+      : 'L’e-mail n’est pas parti. Vérifie l’adresse et réessaie.';
   }
 
   // The link of the e-mail of the approval comes back with the tokens in the address (implicit flow, it works on any
@@ -3437,6 +3568,7 @@
       })
       .then(function () {
         if (!acc.signedIn()) return renderLogin();
+        if (acc.state && acc.state().recovery) return renderLogin('', 'newpw');
         Promise.all([call('admin_clubs', {}), soft(call('admin_me', {}))]).then(
           function (r) {
             state.clubs = r[0] || [];
