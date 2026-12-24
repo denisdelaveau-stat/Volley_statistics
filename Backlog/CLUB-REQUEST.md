@@ -1,13 +1,13 @@
 # Demande de création de club (construit le 2026-12-23)
 
-**État : construit et fusionné** (migrations 029 à 032, spécifications `UI-ADMIN-31` et `-34`, `SYS-SHARE-35` et `-36`). Page de demande `club-request.html`, écran « Demandes » de la console, guide officiel `aide.html#club`, plan de test manuel `Backlog/SYS-MANUAL-TESTS.md` §8. Décision 1 : option C (compteur dans la console) ; l'envoi automatique d'e-mails (option A) est à revoir près du lancement.
+**État : construit et fusionné ; inscription devenue automatique le 2026-12-24 (migration 034, variante B)** (migrations 029 à 032, spécifications `UI-ADMIN-31` et `-34`, `SYS-SHARE-35` et `-36`). Page de demande `club-request.html`, écran « Demandes » de la console, guide officiel `aide.html#club`, plan de test manuel `Backlog/SYS-MANUAL-TESTS.md` §8. Décision 1 : option C (compteur dans la console) ; l'envoi automatique d'e-mails (option A) est à revoir près du lancement.
 
 Le parcours voulu par le propriétaire :
 
 1. **Site vitrine** : une entrée du menu « Demande de création de club ».
 2. **Formulaire** : nom du club, ville, e-mail de l'administrateur du club (+ acceptation de la confidentialité).
 3. **Notification** : un e-mail prévient l'administrateur de Volley Horizon.
-4. **Validation** : l'administrateur de Volley Horizon valide la demande dans la console (Plateforme › Demandes).
+4. **Confirmation de l'adresse** (depuis le 2026-12-24, plus de validation par l'administrateur) : la page envoie un lien à l'adresse ; le club est **créé au clic** sur ce lien, ce qui prouve que l'adresse existe et est celle du demandeur. L'administrateur de Volley Horizon peut renvoyer l'e-mail, annuler une demande, ou suspendre un club en cas de doute (Plateforme › Demandes, Clubs). Un club n'est jamais public de lui-même : il apparaît dans l'annuaire quand son administrateur le décide ; deux clubs ne peuvent pas être listés sous le même nom et la même ville.
 5. **Ensuite** : l'administrateur du club saisit toutes les informations de son club, crée ses équipes et ses joueurs (console, migration 028).
 
 ## Conception proposée (sans clé de service dans le navigateur)

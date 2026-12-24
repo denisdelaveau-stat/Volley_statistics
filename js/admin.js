@@ -25,6 +25,8 @@
     UNAUTHENTICATED: 'Connectez-vous.',
     CITY_NEEDED: 'Indiquez la ville du club pour apparaître dans l’annuaire.',
     PERSONAL: 'Un club personnel n’apparaît jamais dans l’annuaire.',
+    CLUB_NAME_TAKEN: 'Un club de cette ville porte déjà ce nom dans l’annuaire. Précise le nom ou contacte-nous.',
+    SUSPENDED: 'Ce club est suspendu : il ne peut pas apparaître dans l’annuaire.',
     FORBIDDEN:
       'Ton compte n’est pas autorisé à créer un club. Demande l’autorisation à l’administrateur de la plateforme.',
     TOO_SOON: 'Une lecture vient d’être faite ou demandée : réessaie dans 10 minutes.',
@@ -1020,6 +1022,7 @@
       plural(d.players.length, 'joueur', 'joueurs') +
       (x.sources ? ' · ' + plural(x.sources.total, 'abonné', 'abonnés') : '') +
       '</div>' +
+      suspendHtml(x.dir) +
       identityHtml(x.identity) +
       quotaHtml(x.storage) +
       '<div class="ad-lbl">Logo du club · carte MVP</div>' +
@@ -1030,6 +1033,38 @@
       (teams || '<p class="ad-note">Aucune équipe.</p>') +
       '<div style="margin-top:14px"><button class="ad-btn sm" id="adNewTeam">+ Nouvelle équipe</button> <button class="ad-btn sm ghost" id="adNewPlayer">+ Nouveau joueur</button></div>'
     );
+  }
+  // Platform administrator only: suspend a club (hidden from every public page) or restore it (migration 034).
+  function suspendHtml(dir) {
+    if (!state.platform || !dir || dir.personal) return '';
+    return dir.suspended
+      ? '<p class="ad-note"><span class="ad-ps b">Suspendu</span> Le club est caché de toutes les pages publiques.</p><div style="margin:6px 0 10px"><button class="ad-btn sm" id="adSuspend" data-suspend="0">Rétablir le club</button></div>'
+      : '<div style="margin:8px 0 10px"><button class="ad-btn sm ghost danger" id="adSuspend" data-suspend="1">Suspendre le club</button></div>';
+  }
+  function suspendClub(on) {
+    var c = state.clubs.filter(function (k) {
+      return k.id === state.clubId;
+    })[0];
+    var go2 = function () {
+      call('admin_suspend_club', { p_club: state.clubId, p_suspend: on }).then(function () {
+        state.dirsAsked[state.clubId] = false;
+        toast(on ? 'Club suspendu' : 'Club rétabli');
+        return load();
+      }, fail);
+    };
+    if (!on) return go2();
+    formDialog({
+      title: 'Suspendre le club',
+      submit: 'Suspendre',
+      fields: [],
+      note:
+        'Le club disparaît de l’annuaire et de toutes les pages publiques. Son administrateur ne peut plus l’y remettre tant que tu ne l’as pas rétabli. ' +
+        (c ? '« ' + c.name + ' »' : ''),
+      onSubmit: function () {
+        go2();
+        return Promise.resolve();
+      },
+    });
   }
   // Platform administrator only: the matches kept on the server and the quota of the club (migration 015).
   function quotaHtml(st) {
@@ -1106,6 +1141,11 @@
     if (ids) ids.onclick = saveIdentity;
     var qs = doc.getElementById('adQuotaSave');
     if (qs) qs.onclick = saveQuota;
+    var susp = doc.getElementById('adSuspend');
+    if (susp)
+      susp.onclick = function () {
+        suspendClub(susp.getAttribute('data-suspend') === '1');
+      };
   }
   // A small form in a window (name, optional fields); onSubmit returns a promise, an error stays in the window.
   function formDialog(o) {
@@ -1186,7 +1226,7 @@
         err.textContent = errorText(e2);
       });
     };
-    form.elements[o.fields[0].id].focus();
+    if (o.fields[0]) form.elements[o.fields[0].id].focus();
   }
   var SITE = /^https?:\/\/\S+$/;
   // « + Nouveau club »: the server checks the right (admin_create_club); the slug of the address is made by the server.
@@ -2659,7 +2699,7 @@
     if (m.score && m.score.a != null) return 'Set ' + m.score.set + ' · ' + m.score.a + '–' + m.score.b;
     return '';
   }
-  var REQUEST_STATE = { PENDING: 'En attente', APPROVED: 'Validée', REFUSED: 'Refusée' };
+  var REQUEST_STATE = { PENDING: 'À confirmer', APPROVED: 'Club créé', REFUSED: 'Annulée' };
   function platformColumns(page) {
     if (page === 'requests')
       return [
@@ -2955,9 +2995,9 @@
     return (
       '<div class="ad-fchips" role="group" aria-label="Filtrer par état">' +
       [
-        ['PENDING', 'En attente'],
-        ['APPROVED', 'Validées'],
-        ['REFUSED', 'Refusées'],
+        ['PENDING', 'À confirmer'],
+        ['APPROVED', 'Clubs créés'],
+        ['REFUSED', 'Annulées'],
         ['ALL', 'Toutes'],
       ]
         .map(function (c) {
@@ -2981,7 +3021,6 @@
   }
   // What happened to a request, as a short track in the detail.
   function requestSteps(r) {
-    var ok = r.state !== 'REFUSED';
     function step(done, label) {
       return '<li class="' + (done ? 'ok' : '') + '">' + (done ? '✓ ' : '○ ') + label + '</li>';
     }
@@ -2989,14 +3028,17 @@
       '<ul class="ad-steps">' +
       step(true, 'Demande reçue') +
       (r.state === 'REFUSED'
-        ? '<li class="no">✕ Refusée</li>'
-        : step(r.state === 'APPROVED', 'Club créé') + step(ok && !!r.attached, 'Lien ouvert, compte relié')) +
+        ? '<li class="no">✕ Annulée</li>'
+        : step(r.state === 'APPROVED', 'E-mail confirmé, club créé')) +
       '</ul>'
     );
   }
   function requestActions(r) {
     if (r.state === 'PENDING')
-      return '<div class="ad-acts"><button class="ad-btn" id="adApprove">✓ Valider et envoyer l’e-mail</button><button class="ad-btn ghost danger" id="adRefuse">Refuser…</button></div>';
+      return (
+        '<p class="ad-note">Le club est créé quand la personne clique sur le lien reçu à cette adresse. En cas de doute, renvoie l’e-mail pour qu’elle confirme de nouveau, ou annule la demande.</p>' +
+        '<div class="ad-acts"><button class="ad-btn" id="adResend">Renvoyer l’e-mail de confirmation</button><button class="ad-btn ghost danger" id="adRefuse">Annuler la demande…</button></div>'
+      );
     if (r.state === 'REFUSED' && r.reason) return '<p class="ad-note">Motif : ' + esc(r.reason) + '</p>';
     if (r.state === 'APPROVED')
       return (
@@ -3036,7 +3078,7 @@
     state.reqFilter = 'ALL'; // the decided request stays in view with its new state
     return call('admin_decide_club_request', { p_id: r.id, p_approve: approve, p_reason: reason || null }).then(
       function () {
-        if (!approve) toast('Demande refusée');
+        if (!approve) toast('Demande annulée');
         state.platformData.requests = null;
         return call('admin_clubs', {})
           .then(function (list) {
@@ -3118,17 +3160,12 @@
       state.platformData[page] = null;
       render();
     };
-    var approve = doc.getElementById('adApprove');
-    if (approve && selRow)
-      approve.onclick = function () {
-        decideRequest(selRow, true);
-      };
     var refuse = doc.getElementById('adRefuse');
     if (refuse && selRow)
       refuse.onclick = function () {
         formDialog({
-          title: 'Refuser la demande',
-          submit: 'Refuser',
+          title: 'Annuler la demande',
+          submit: 'Annuler la demande',
           fields: [{ id: 'reason', label: 'Motif', optional: true, placeholder: 'Club déjà présent, doublon…' }],
           note: 'Le motif reste visible dans la console, pas pour le demandeur.',
           onSubmit: function (v) {

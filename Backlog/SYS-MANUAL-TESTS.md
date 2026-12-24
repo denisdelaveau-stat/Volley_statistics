@@ -69,15 +69,15 @@ powershell -ExecutionPolicy Bypass -File tests/test_sys/run.ps1
 | 7.2 | iPhone / sans compte | accueil, carte « CLUBS » | le club dans la liste ; en direct, son match en haut avec le score ; « REGARDER » ouvre le match | |
 | 7.3 | iPhone / sans compte | page du club, « 🔔 SUIVRE », lien e-mail, l'ouvrir | retour sur la page du club, équipe « SUIVIE ✓ » ; dans « Supporters », « Annuaire « Clubs » » passe à 1 | |
 
-## 8. Parcours d'un nouveau club (migrations 029 à 033 appliquées ; guide : `aide.html#club`)
+## 8. Parcours d'un nouveau club (migrations 029 à 034 appliquées ; guide : `aide.html#club`)
 
 À faire avec une adresse e-mail neuve (que tu peux lire), sur l'appli de test, en suivant le guide comme un nouveau venu. Prérequis Supabase : les deux « Redirect URLs » (`…/admin.html` et `…/admin.html?bienvenue=1`) ; l'e-mail est celui par défaut de Supabase (anglais, « Sign in »), en attendant le SMTP.
 
 | # | Appareil / rôle | À faire | Attendu | Résultat |
 |---|---|---|---|---|
-| 8.1 | ordinateur / sans compte | `club-request.html` : nom, ville, e-mail, confidentialité, envoyer | « Demande reçue » : un e-mail viendra à la validation, **aucun bouton « Créer mon compte »** | |
-| 8.2 | ordinateur / plateforme | console › Demandes : la demande, « Valider » | message « Demande validée : club créé. E-mail envoyé à … » ; la demande passe à « approuvée » | |
-| 8.3 | boîte mail du demandeur | ouvrir l'e-mail reçu, cliquer le lien | la console s'ouvre sur le wizard, **étape 1 sur 5** (identité), connectée | |
+| 8.1 | ordinateur / sans compte | `club-request.html` : nom, ville, e-mail, confidentialité, envoyer | « Confirme ton adresse e-mail » : un e-mail part, **aucun club n'est encore créé**, aucun bouton « Créer mon compte » | |
+| 8.2 | ordinateur / plateforme | console › Demandes : la demande est « À confirmer » ; aucun bouton « Valider » (seulement « Renvoyer l'e-mail de confirmation » et « Annuler la demande ») | le club n'existe pas encore dans « Clubs » | |
+| 8.3 | boîte mail du demandeur | ouvrir l'e-mail reçu, cliquer le lien | **le club est créé à ce moment** ; la console s'ouvre sur le wizard, **étape 1 sur 5** (identité), connectée ; la demande passe à « Club créé » | |
 | 8.4 | ordinateur / nouveau | étape 1 : nom complet, site ; Continuer | étape 2 ; revenir en arrière garde les valeurs | |
 | 8.5 | ordinateur / nouveau | étape 2 : première équipe et niveau (NON SUIVABLE / PAR LIEN / PUBLIQUE) | étape 3 ; l'équipe apparaît dans la liste | |
 | 8.6 | ordinateur / nouveau | étape 3 : ajouter 2 joueurs l'un après l'autre | numéros 1 et 2 proposés ; la liste se remplit | |
@@ -85,7 +85,7 @@ powershell -ExecutionPolicy Bypass -File tests/test_sys/run.ps1
 | 8.8 | ordinateur / nouveau | étape 5 : un mot de passe (8+), confirmé, Terminer | la console s'ouvre avec le club ; « Ton club est prêt » | |
 | 8.9 | ordinateur / nouveau | se déconnecter, se reconnecter sur `admin.html` avec l'e-mail et le mot de passe | on retrouve son club, et lui seul | |
 | 8.10 | iPhone / sans compte | carte « CLUBS » de l'accueil | le club et son mur d'affiches s'affichent | |
-| 8.11 | ordinateur / plateforme | console › Demandes, une demande validée dont l'e-mail n'est pas ouvert : « Renvoyer l'e-mail » | un nouvel e-mail part | |
+| 8.11 | ordinateur / plateforme | console › Demandes, une demande « À confirmer » : « Renvoyer l'e-mail de confirmation » ; puis console › Clubs, le club : « Suspendre le club », vérifier qu'il disparaît de la carte « CLUBS » de l'iPhone, « Rétablir le club » | un nouvel e-mail part ; le club suspendu est caché, rétabli il revient (s'il est dans l'annuaire) | |
 | 8.12 | tous | relire l'aide en français et en anglais | rien d'inexact, chaque lien s'ouvre | |
 
 À noter si le lien de l'e-mail ne mène pas au wizard : la 2e « Redirect URL » de Supabase, puis la section « Demandes » (l'e-mail est-il parti ? message d'échec ?).

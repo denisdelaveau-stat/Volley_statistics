@@ -34,6 +34,7 @@ const PROBES = [
       "and policyname = 'club_media_public_logo' and qual like '%is_public_club_logo%')",
   ],
   ['027_official_calendar', "to_regclass('public.official_sources') is not null"],
+  ['034_club_auto_registration', "to_regprocedure('public.admin_suspend_club(uuid, boolean)') is not null"],
   [
     '033_club_live_video',
     "(select prosrc from pg_proc where proname = 'club_public_page') like '%''video'', m.video%'",

@@ -1,5 +1,6 @@
-"""Console, « Demandes » (platform, migration 029): the requests received from the public page with a count in the menu;
-the administrator approves (the club is created) or refuses with a reason; a decided request has no buttons."""
+"""Console, « Demandes » (platform, migrations 029 and 034): the requests received from the public page with a count in the
+menu; no approval any more (the club is created when the person clicks the link of the e-mail): the administrator can
+send the e-mail again or cancel a request with a reason, and suspend a club."""
 from admin_support import ADMIN_URI, FAKE_ACCOUNT
 
 UI_LANGUAGE = None
@@ -48,67 +49,53 @@ def test_the_menu_counts_the_requests_waiting_and_the_page_lists_them(browser):
     assert errors == []
 
 
-def test_a_request_is_approved_and_the_club_list_is_read_again(browser):
+def test_a_waiting_request_has_no_approval_button_only_resend_and_cancel(browser):
     page, errors = open_requests(browser)
     page.locator("nav a[data-page=requests]").click()
     page.locator("tr.row", has_text="Volley Club Exemple").click()
-    page.click("#adApprove")
-    page.wait_for_function("document.getElementById('adminToast').textContent.indexOf('Demande validée') >= 0")
-    assert calls(page, "admin_decide_club_request") == [{"p_id": "q1", "p_approve": True, "p_reason": None}]
-    page.locator("tr.row", has_text="Volley Club Exemple").click()
     assert page.locator("#adApprove").count() == 0
+    assert page.locator("#adResend").count() == 1 and page.locator("#adRefuse").count() == 1
+    assert "clique sur le lien" in page.locator("#adDetail, .ad-detail").first.inner_text()
     assert errors == []
 
 
-def test_a_request_is_refused_with_a_reason(browser):
+def test_a_request_is_cancelled_with_a_reason_and_sends_no_e_mail(browser):
     page, errors = open_requests(browser)
     page.locator("nav a[data-page=requests]").click()
     page.locator("tr.row", has_text="Volley Club Exemple").click()
     page.click("#adRefuse")
     page.fill("#adF_reason", "Doublon")
     page.click("#adFormOk")
-    page.wait_for_function("document.getElementById('adminToast').textContent.indexOf('refusée') >= 0")
+    page.wait_for_function("document.getElementById('adminToast').textContent.indexOf('annulée') >= 0")
     assert calls(page, "admin_decide_club_request") == [{"p_id": "q1", "p_approve": False, "p_reason": "Doublon"}]
+    assert page.evaluate("window.__invites.length") == 0
     assert errors == []
 
 
-def test_the_approval_sends_the_e_mail_with_the_link_to_the_console(browser):
-    page, errors = open_requests(browser)
-    page.locator("nav a[data-page=requests]").click()
-    page.locator("tr.row", has_text="Volley Club Exemple").click()
-    page.click("#adApprove")
-    page.wait_for_function("window.__invites.length === 1")
-    email, back = page.evaluate("window.__invites[0]")
-    assert email == "responsable@exemple.fr"
-    assert back.endswith("/admin.html?bienvenue=1"), back
-    assert "E-mail envoyé" in page.locator("#adminToast").inner_text()
-    assert errors == []
-
-
-def test_an_e_mail_that_did_not_leave_can_be_sent_again(browser):
+def test_the_confirmation_e_mail_can_be_sent_again_with_the_link_to_the_console(browser):
     page, errors = open_requests(browser)
     page.evaluate("window.__inviteAnswer = { ok: false, error: 'rate limit' }")
     page.locator("nav a[data-page=requests]").click()
-    page.click("[data-req=APPROVED]")
-    page.locator("tr.row", has_text="AS Exemple").click()
+    page.locator("tr.row", has_text="Volley Club Exemple").click()
     page.click("#adResend")
     page.wait_for_function("document.getElementById('adminToast').textContent.indexOf('pas parti') >= 0")
     page.evaluate("window.__inviteAnswer = null")
     page.click("#adResend")
     page.wait_for_function("window.__invites.length === 2")
-    assert page.evaluate("window.__invites.map(i => i[0])") == ["autre@exemple.fr", "autre@exemple.fr"]
+    email, back = page.evaluate("window.__invites[1]")
+    assert email == "responsable@exemple.fr" and back.endswith("/admin.html?bienvenue=1"), back
     assert errors == []
 
 
-def test_a_refusal_sends_no_e_mail(browser):
-    page, _ = open_requests(browser)
+def test_a_created_club_can_still_be_sent_the_e_mail_again(browser):
+    page, errors = open_requests(browser)
     page.locator("nav a[data-page=requests]").click()
-    page.locator("tr.row", has_text="Volley Club Exemple").click()
-    page.click("#adRefuse")
-    page.fill("#adModal input", "Doublon")
-    page.click("#adModal button[type=submit]")
-    page.wait_for_function("document.getElementById('adminToast').textContent.indexOf('refusée') >= 0")
-    assert page.evaluate("window.__invites.length") == 0
+    page.click("[data-req=APPROVED]")
+    page.locator("tr.row", has_text="AS Exemple").click()
+    page.click("#adResend")
+    page.wait_for_function("window.__invites.length === 1")
+    assert page.evaluate("window.__invites[0][0]") == "autre@exemple.fr"
+    assert errors == []
 
 
 def test_the_list_is_filtered_by_state_with_a_pill_and_the_steps_of_the_request(browser):
@@ -116,25 +103,25 @@ def test_the_list_is_filtered_by_state_with_a_pill_and_the_steps_of_the_request(
     page.locator("nav a[data-page=requests]").click()
     page.wait_for_selector("tr.row")
     chips = page.locator(".ad-fchip").all_inner_texts()
-    assert chips == ["En attente · 1", "Validées · 1", "Refusées · 0", "Toutes · 2"]
-    assert page.locator(".ad-fchip.on").inner_text() == "En attente · 1"
+    assert chips == ["À confirmer · 1", "Clubs créés · 1", "Annulées · 0", "Toutes · 2"]
+    assert page.locator(".ad-fchip.on").inner_text() == "À confirmer · 1"
     assert page.locator("tr.row .ad-ps.w").count() == 1
     page.locator("tr.row").click()
     assert "Demande reçue" in page.locator(".ad-steps").inner_text()
-    assert page.locator(".ad-steps li.ok").count() == 1  # received; not created nor opened yet
-    assert page.locator("#adApprove").inner_text().startswith("✓ Valider et envoyer l’e-mail")
+    assert page.locator(".ad-steps li.ok").count() == 1  # received; the e-mail is not confirmed yet
     page.click("[data-req=APPROVED]")
     page.locator("tr.row").click()
-    assert page.locator(".ad-steps li.ok").count() == 2  # received, club created
+    assert page.locator(".ad-steps li.ok").count() == 2  # received, e-mail confirmed and club created
     assert errors == []
 
 
-def test_a_decided_request_stays_in_view_with_its_new_state(browser):
+def test_a_cancelled_request_stays_in_view_with_its_new_state(browser):
     page, errors = open_requests(browser)
     page.locator("nav a[data-page=requests]").click()
     page.locator("tr.row", has_text="Volley Club Exemple").click()
-    page.click("#adApprove")
-    page.wait_for_function("document.getElementById('adminToast').textContent.indexOf('Demande validée') >= 0")
+    page.click("#adRefuse")
+    page.click("#adFormOk")
+    page.wait_for_function("document.getElementById('adminToast').textContent.indexOf('annulée') >= 0")
     assert page.locator(".ad-fchip.on").inner_text().startswith("Toutes")
-    assert page.locator("tr.row", has_text="Volley Club Exemple").locator(".ad-ps.o").count() == 1
+    assert page.locator("tr.row", has_text="Volley Club Exemple").locator(".ad-ps.b").count() == 1
     assert errors == []
