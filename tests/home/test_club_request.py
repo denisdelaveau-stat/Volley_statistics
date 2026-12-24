@@ -1,6 +1,6 @@
 """The public page « Demande de création de club » (club-request.html, migration 029): the fields are checked before
 anything is sent, the privacy acceptance is required, the hidden field of robots is sent along, the errors of the server
-are explained, and the confirmation asks the person to create the account with the same e-mail."""
+are explained, and the confirmation says the request waits for the approval: an e-mail with the link will come, no account to create."""
 from helpers import ROOT
 
 UI_LANGUAGE = None
@@ -47,7 +47,7 @@ def test_the_fields_and_the_acceptance_are_checked_before_sending(browser):
     assert errors == []
 
 
-def test_a_request_is_sent_and_the_person_is_asked_to_create_the_account(browser):
+def test_a_request_is_sent_and_the_person_waits_for_the_e_mail_of_the_approval(browser):
     page, errors = open_page(browser)
     fill(page)
     page.click("#send")
@@ -55,7 +55,9 @@ def test_a_request_is_sent_and_the_person_is_asked_to_create_the_account(browser
     assert page.evaluate("window.__calls") == [["request_club", {"p_name": "Volley Club Exemple", "p_city": "Nice",
         "p_email": "responsable@exemple.fr", "p_accept": True, "p_trap": ""}]]
     assert "responsable@exemple.fr" in page.locator("#done").inner_text()
-    assert page.locator("#done a.go").get_attribute("href") == "index.html"
+    text = page.locator("#done").inner_text()
+    assert "tu recevras un e-mail" in text and "rien d’autre à faire" in text.lower()
+    assert page.locator("#done a.go").count() == 0, "no account to create at this stage"
     assert errors == []
 
 

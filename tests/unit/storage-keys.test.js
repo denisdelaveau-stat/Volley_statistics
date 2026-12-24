@@ -19,6 +19,7 @@ const ALLOWED = new Set([
   'js/sync-config.js',
   'js/sync-account.js',
   'js/spectator-follow-model.js',
+  'js/admin-wizard.js', // runs on admin.html, which does not load the map
 ]);
 const LITERAL =
   /['"]((?:volley(?:Live|Capture|Spectator|MatchHub|MatchLibrary|Analysis)|volleylive|vl)\.[A-Za-z0-9.]+)['"]/g;

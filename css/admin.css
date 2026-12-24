@@ -1128,3 +1128,114 @@ tr.ad-hdet td {
 .ad-off [aria-invalid='true'] {
   border-color: #d8402f;
 }
+
+/* The wizard that creates a club step by step (UI-ADMIN-35, variant A of 2026-12-24). */
+.wz {
+  color: var(--ad-text);
+  max-width: 640px;
+  margin: 6vh auto;
+  padding: 0 0 18px;
+  border: 1px solid var(--ad-line);
+  border-radius: 16px;
+  background: var(--ad-card);
+  overflow: hidden;
+}
+.wz-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: var(--ad-side);
+  color: var(--ad-mut);
+  font-size: 13px;
+  font-weight: 800;
+}
+.wz-bar {
+  display: flex;
+  gap: 4px;
+  padding: 14px 18px 0;
+}
+.wz-bar i {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--ad-line);
+}
+.wz-bar i.on {
+  background: var(--ad-mut);
+}
+.wz-bar i.cur {
+  background: var(--ad-accent);
+}
+.wz-t {
+  margin: 14px 18px 4px;
+  font-size: 20px;
+}
+.wz-form {
+  padding: 0 18px;
+}
+.wz-p {
+  margin: 8px 0;
+  color: var(--ad-soft);
+}
+.wz-l {
+  display: block;
+  margin: 12px 0 4px;
+  font-weight: 700;
+}
+.wz-h {
+  margin: 4px 0 0;
+  color: var(--ad-mut);
+  font-size: 12px;
+}
+.wz-list {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ad-soft);
+}
+.wz-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 14px 0;
+  font-weight: 700;
+}
+.wz-err {
+  min-height: 18px;
+  margin: 8px 18px 0;
+  color: #d6362f;
+  font-size: 13px;
+}
+.wz-nav {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 18px 0;
+}
+@media (max-width: 800px) {
+  .wz {
+    margin: 0;
+    border-radius: 0;
+    border-width: 0;
+  }
+}
+.wz-nav .ad-btn,
+.wz-form .ad-btn {
+  min-height: 44px;
+}
+.ad-app:has(> .wz) {
+  display: block;
+  background: var(--ad-bg);
+}
+.wz-l,
+.wz-t,
+.wz-check {
+  color: var(--ad-text);
+}
+.wz-nav > span {
+  display: flex;
+  gap: 8px;
+}
+.wz .ad-in {
+  width: 100%;
+}
