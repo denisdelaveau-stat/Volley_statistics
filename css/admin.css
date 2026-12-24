@@ -878,7 +878,11 @@ th.num {
 }
 @media (max-width: 1200px) {
   .ad-split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* a wide table scrolls inside its card instead of widening the page */
+  .ad-card:has(> table) {
+    overflow-x: auto;
   }
   .ad-detail {
     position: static;
@@ -1357,4 +1361,86 @@ tr.ad-hdet td {
 }
 .wz .ad-in {
   width: 100%;
+}
+
+/* Requests (UI-ADMIN-37): state pills, filter chips, steps and actions of the detail. */
+.ad-ps {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ad-ps::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.ad-ps.w {
+  background: #f59e0b29;
+  color: #b87900;
+}
+.ad-ps.o {
+  background: #34d39926;
+  color: #15845b;
+}
+.ad-ps.b {
+  background: #ef444424;
+  color: #c0392b;
+}
+.ad-fchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 12px;
+}
+.ad-fchip {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--ad-line2);
+  background: var(--ad-card);
+  color: var(--ad-soft);
+  font-weight: 700;
+  cursor: pointer;
+}
+.ad-fchip.on {
+  background: var(--ad-nav);
+  border-color: var(--ad-nav);
+  color: #fff;
+}
+.ad-steps {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ad-mut);
+}
+.ad-steps .ok {
+  color: #15845b;
+  font-weight: 700;
+}
+.ad-steps .no {
+  color: #c0392b;
+  font-weight: 700;
+}
+.ad-acts {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.ad-acts .ad-btn {
+  min-height: 44px;
+  text-align: center;
+}
+.ad-acts .ad-btn.danger {
+  color: #c0392b;
+  border-color: #c0392b66;
 }

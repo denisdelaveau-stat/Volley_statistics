@@ -41,8 +41,10 @@ def test_the_menu_counts_the_requests_waiting_and_the_page_lists_them(browser):
     page.wait_for_function("document.querySelector('nav a[data-page=requests] i') && document.querySelector('nav a[data-page=requests] i').textContent === '1'")
     link.click()
     page.wait_for_selector("tr.row")
-    assert page.locator("tr.row").count() == 2
+    assert page.locator("tr.row").count() == 1  # « En attente » is the filter when something waits
     assert "Volley Club Exemple" in page.locator("main").inner_text()
+    page.click("[data-req=ALL]")
+    assert page.locator("tr.row").count() == 2
     assert errors == []
 
 
@@ -87,6 +89,7 @@ def test_an_e_mail_that_did_not_leave_can_be_sent_again(browser):
     page, errors = open_requests(browser)
     page.evaluate("window.__inviteAnswer = { ok: false, error: 'rate limit' }")
     page.locator("nav a[data-page=requests]").click()
+    page.click("[data-req=APPROVED]")
     page.locator("tr.row", has_text="AS Exemple").click()
     page.click("#adResend")
     page.wait_for_function("document.getElementById('adminToast').textContent.indexOf('pas parti') >= 0")
@@ -106,3 +109,32 @@ def test_a_refusal_sends_no_e_mail(browser):
     page.click("#adModal button[type=submit]")
     page.wait_for_function("document.getElementById('adminToast').textContent.indexOf('refusée') >= 0")
     assert page.evaluate("window.__invites.length") == 0
+
+
+def test_the_list_is_filtered_by_state_with_a_pill_and_the_steps_of_the_request(browser):
+    page, errors = open_requests(browser)
+    page.locator("nav a[data-page=requests]").click()
+    page.wait_for_selector("tr.row")
+    chips = page.locator(".ad-fchip").all_inner_texts()
+    assert chips == ["En attente · 1", "Validées · 1", "Refusées · 0", "Toutes · 2"]
+    assert page.locator(".ad-fchip.on").inner_text() == "En attente · 1"
+    assert page.locator("tr.row .ad-ps.w").count() == 1
+    page.locator("tr.row").click()
+    assert "Demande reçue" in page.locator(".ad-steps").inner_text()
+    assert page.locator(".ad-steps li.ok").count() == 1  # received; not created nor opened yet
+    assert page.locator("#adApprove").inner_text().startswith("✓ Valider et envoyer l’e-mail")
+    page.click("[data-req=APPROVED]")
+    page.locator("tr.row").click()
+    assert page.locator(".ad-steps li.ok").count() == 2  # received, club created
+    assert errors == []
+
+
+def test_a_decided_request_stays_in_view_with_its_new_state(browser):
+    page, errors = open_requests(browser)
+    page.locator("nav a[data-page=requests]").click()
+    page.locator("tr.row", has_text="Volley Club Exemple").click()
+    page.click("#adApprove")
+    page.wait_for_function("document.getElementById('adminToast').textContent.indexOf('Demande validée') >= 0")
+    assert page.locator(".ad-fchip.on").inner_text().startswith("Toutes")
+    assert page.locator("tr.row", has_text="Volley Club Exemple").locator(".ad-ps.o").count() == 1
+    assert errors == []

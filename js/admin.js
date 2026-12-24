@@ -2670,9 +2670,18 @@
         col('email', 'E-mail de l’administrateur', function (r) {
           return r.email;
         }),
-        col('state', 'État', function (r) {
-          return REQUEST_STATE[r.state] || r.state;
-        }),
+        col(
+          'state',
+          'État',
+          function (r) {
+            return REQUEST_STATE[r.state] || r.state;
+          },
+          {
+            html: function (r) {
+              return requestPill(r.state);
+            },
+          }
+        ),
         col(
           'createdAt',
           'Reçue le',
@@ -2881,7 +2890,11 @@
         page === 'accounts' ? r.email : page === 'matches' ? (r.title || 'Match').replace(/_vs_/, ' – ') : r.club || ''
       ) +
       '</h2>' +
+      (page === 'requests' ? requestPill(r.state) + requestSteps(r) : '') +
       platformColumns(page)
+        .filter(function (c) {
+          return !(page === 'requests' && c.key === 'state');
+        })
         .map(function (c) {
           var v = c.text ? c.text(r) : c.value(r);
           return (
@@ -2901,9 +2914,72 @@
         : '')
     );
   }
+  var REQUEST_TONE = { PENDING: 'w', APPROVED: 'o', REFUSED: 'b' };
+  function requestPill(st) {
+    return '<span class="ad-ps ' + (REQUEST_TONE[st] || 'w') + '">' + esc(REQUEST_STATE[st] || st) + '</span>';
+  }
+  // The filter of the list of requests: « En attente » when something waits, else everything (UI-ADMIN-37).
+  function requestFilter(rows) {
+    var f = state.reqFilter;
+    if (!f)
+      f = rows.some(function (r) {
+        return r.state === 'PENDING';
+      })
+        ? 'PENDING'
+        : 'ALL';
+    return f;
+  }
+  function requestChips(rows, f) {
+    function n(st) {
+      return rows.filter(function (r) {
+        return st === 'ALL' || r.state === st;
+      }).length;
+    }
+    return (
+      '<div class="ad-fchips" role="group" aria-label="Filtrer par état">' +
+      [
+        ['PENDING', 'En attente'],
+        ['APPROVED', 'Validées'],
+        ['REFUSED', 'Refusées'],
+        ['ALL', 'Toutes'],
+      ]
+        .map(function (c) {
+          return (
+            '<button type="button" class="ad-fchip' +
+            (f === c[0] ? ' on' : '') +
+            '" data-req="' +
+            c[0] +
+            '" aria-pressed="' +
+            (f === c[0]) +
+            '">' +
+            c[1] +
+            ' · ' +
+            n(c[0]) +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div>'
+    );
+  }
+  // What happened to a request, as a short track in the detail.
+  function requestSteps(r) {
+    var ok = r.state !== 'REFUSED';
+    function step(done, label) {
+      return '<li class="' + (done ? 'ok' : '') + '">' + (done ? '✓ ' : '○ ') + label + '</li>';
+    }
+    return (
+      '<ul class="ad-steps">' +
+      step(true, 'Demande reçue') +
+      (r.state === 'REFUSED'
+        ? '<li class="no">✕ Refusée</li>'
+        : step(r.state === 'APPROVED', 'Club créé') + step(ok && !!r.attached, 'Lien ouvert, compte relié')) +
+      '</ul>'
+    );
+  }
   function requestActions(r) {
     if (r.state === 'PENDING')
-      return '<div style="margin-top:14px"><button class="ad-btn sm" id="adApprove">Valider</button> <button class="ad-btn sm ghost" id="adRefuse">Refuser…</button></div>';
+      return '<div class="ad-acts"><button class="ad-btn" id="adApprove">✓ Valider et envoyer l’e-mail</button><button class="ad-btn ghost danger" id="adRefuse">Refuser…</button></div>';
     if (r.state === 'REFUSED' && r.reason) return '<p class="ad-note">Motif : ' + esc(r.reason) + '</p>';
     if (r.state === 'APPROVED')
       return (
@@ -2940,6 +3016,7 @@
     });
   }
   function decideRequest(r, approve, reason) {
+    state.reqFilter = 'ALL'; // the decided request stays in view with its new state
     return call('admin_decide_club_request', { p_id: r.id, p_approve: approve, p_reason: reason || null }).then(
       function () {
         if (!approve) toast('Demande refusée');
@@ -2975,12 +3052,19 @@
       if (!r.id) r.id = (r.userId || '') + ':' + (r.clubId || '') + ':' + i;
       return r;
     });
+    var reqF = page === 'requests' ? requestFilter(rows) : null;
+    var shown =
+      page === 'requests'
+        ? rows.filter(function (r) {
+            return reqF === 'ALL' || r.state === reqF;
+          })
+        : rows;
     var o = {
       page: page,
       file: def.file,
       unit: def.unit,
       selected: state.sel[page],
-      rows: rows,
+      rows: shown,
       columns: platformColumns(page),
       sort:
         page === 'accounts' || page === 'subscriptions' || page === 'matches' || page === 'links' || page === 'requests'
@@ -2997,11 +3081,18 @@
         page === 'requests' ? 'Demandes de création de club reçues du site' : 'Toute la plateforme · lecture seule',
         CSV_BTN + '<button class="ad-btn ghost sm" id="adReload">↻ Actualiser</button>'
       ) +
+      (page === 'requests' ? requestChips(rows, reqF) : '') +
       '<div class="ad-bar">' +
       searchHtml(page, 'Rechercher…') +
       '</div>' +
       listHtml(o);
     renderShell(split(list, platformDetail(page, selRow)));
+    all('[data-req]').forEach(function (b) {
+      b.onclick = function () {
+        state.reqFilter = b.getAttribute('data-req');
+        render();
+      };
+    });
     wireList(o, function (id) {
       state.sel[page] = id;
       render();
