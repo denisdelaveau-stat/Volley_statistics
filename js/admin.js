@@ -423,6 +423,40 @@
   }
 
   // ------------------------------------------------------------------------------------------ shell
+  // Shell of mock-up « B + C » (UI-ADMIN-36, 2026-12-24): a top bar (logo, club / platform switch, who is signed in),
+  // a night-blue menu with icons in two groups, a breadcrumb above the page.
+  var ICONS = {
+    overview: 'M3 11l9-8 9 8M5 10v10h14V10',
+    clubs: 'M4 21V8l8-5 8 5v13M9 21v-6h6v6',
+    'team-list':
+      'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.5 3-6 6-6s6 2.5 6 6M17 11.5a2.5 2.5 0 1 0 0-5M15 14c3 0 6 2 6 5',
+    calendar: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',
+    publication: 'M21 3L10 14M21 3l-7 18-4-7-7-4z',
+    teams: 'M4 4h16v16H4zM4 12h16M12 4v16',
+    players: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6',
+    health: 'M3 12h4l3-8 4 16 3-8h4',
+    requests: 'M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5',
+    accounts: 'M16 11a3 3 0 1 0 0-6M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M18 15c2.5.5 4 2.5 4 6',
+    subscriptions: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4',
+    matches: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9c5 1 12 1 17 0M5 18c3-5 4-10 2-15M19 18c-3-5-4-10-2-15',
+    links: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
+    soon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
+  };
+  var TITLES = {
+    overview: 'Vue d’ensemble',
+    clubs: 'Clubs',
+    'team-list': 'Équipes',
+    calendar: 'Calendrier',
+    publication: 'Publication',
+    teams: 'Composition',
+    players: 'Joueurs',
+    health: 'Santé',
+  };
+  function icon(page) {
+    return (
+      '<svg class="ad-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICONS[page] || ICONS.soon) + '"/></svg>'
+    );
+  }
   function navLink(page, label, count) {
     return (
       '<a data-page="' +
@@ -430,9 +464,52 @@
       '" class="' +
       (state.page === page ? 'on' : '') +
       '">' +
+      icon(page) +
+      '<span>' +
       label +
+      '</span>' +
       (count == null ? '' : '<i>' + count + '</i>') +
       '</a>'
+    );
+  }
+  function soonLink(label, title) {
+    return '<a class="ad-soon" data-soon="1" title="' + title + '">' + icon('soon') + '<span>' + label + '</span></a>';
+  }
+  function onPlatformPage() {
+    return state.page === 'health' || !!PLATFORM[state.page];
+  }
+  function crumbHtml() {
+    var page = PLATFORM[state.page] ? PLATFORM[state.page].title : TITLES[state.page];
+    if (!page) return '';
+    var club = state.clubs.filter(function (c) {
+      return c.id === state.clubId;
+    })[0];
+    var where = onPlatformPage() ? 'Plateforme' : club ? club.name : 'Administration';
+    return '<p class="ad-crumb">' + esc(where) + ' <span aria-hidden="true">/</span> <b>' + esc(page) + '</b></p>';
+  }
+  function whoHtml() {
+    var me = root.VolleyAccount.state ? root.VolleyAccount.state() : {};
+    var email = (me && me.email) || '';
+    var initials = email
+      .split('@')[0]
+      .split(/[._-]+/)
+      .map(function (w) {
+        return w.charAt(0);
+      })
+      .join('')
+      .slice(0, 2)
+      .toUpperCase();
+    if (!initials) initials = '?';
+    return (
+      '<div class="ad-who" title="' +
+      esc(email) +
+      '"><span><b>' +
+      esc(email) +
+      '</b><small>' +
+      (state.platform ? 'Administrateur plateforme' : 'Administrateur du club') +
+      '</small></span><span class="ad-av" aria-hidden="true">' +
+      esc(initials) +
+      '</span></div>'
     );
   }
   function renderShell(inner) {
@@ -453,11 +530,21 @@
       })
       .join('');
     var pd = state.platformData;
+    var plat = onPlatformPage();
     $app.innerHTML =
-      '<aside class="ad-side"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div><button type="button" class="ad-burger" id="adMenu" aria-expanded="false" aria-controls="adNav" aria-label="Menu">☰</button><small class="ad-mut">Administration' +
-      (state.platform ? ' · plateforme' : '') +
-      '</small>' +
-      '<nav id="adNav">' +
+      '<header class="ad-top"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div>' +
+      '<div class="ad-space" role="group" aria-label="Espace">' +
+      (clubs ? '<select id="adClub" class="' + (plat ? '' : 'on') + '" aria-label="Club">' + clubs + '</select>' : '') +
+      (state.platform
+        ? '<button type="button" id="adPlat" class="' + (plat ? 'on' : '') + '">Plateforme</button>'
+        : '') +
+      '</div>' +
+      whoHtml() +
+      '<button class="ad-btn ghost sm" id="adOut">Se déconnecter</button>' +
+      '<button type="button" class="ad-burger" id="adMenu" aria-expanded="false" aria-controls="adNav" aria-label="Menu">☰</button>' +
+      '</header>' +
+      '<aside class="ad-side"><nav id="adNav">' +
+      '<small class="ad-nav-h">CLUB</small>' +
       navLink('overview', 'Vue d’ensemble') +
       navLink('clubs', 'Clubs', state.clubs.length) +
       (d
@@ -469,9 +556,10 @@
           navLink('teams', 'Composition') +
           navLink('players', 'Joueurs', d.players.length)
         : '') +
-      '<a class="ad-soon" data-soon="1" title="Bientôt : ajout et retrait des coachs et marqueurs">Coachs &amp; marqueurs</a><a class="ad-soon" data-soon="1" title="Bientôt : membres et invitations du club">Membres &amp; invitations</a>' +
+      soonLink('Coachs &amp; marqueurs', 'Bientôt : ajout et retrait des coachs et marqueurs') +
+      soonLink('Membres &amp; invitations', 'Bientôt : membres et invitations du club') +
       (state.platform
-        ? '<small class="ad-mut" style="margin:12px 12px 2px">PLATEFORME</small>' +
+        ? '<small class="ad-nav-h">PLATEFORME</small>' +
           navLink(
             'health',
             'Santé' + (pd.health && pd.health.alerts.length ? ' <b class="ad-hdot" title="À regarder"></b>' : '')
@@ -489,18 +577,31 @@
           navLink('subscriptions', 'Abonnés', pd.subscriptions ? pd.subscriptions.length : null) +
           navLink('matches', 'Matchs', pd.matches ? pd.matches.length : null) +
           navLink('links', 'Liens partagés', pd.links ? pd.links.length : null)
-        : '<a class="ad-soon" data-soon="1" title="Réservé aux administrateurs de la plateforme">Matchs</a>') +
+        : soonLink('Matchs', 'Réservé aux administrateurs de la plateforme')) +
       '</nav>' +
       '<div class="ad-me">' +
-      (clubs ? '<select id="adClub" class="ad-in" aria-label="Club">' + clubs + '</select>' : '') +
-      '<button class="ad-btn ghost sm" id="adOut">Se déconnecter</button><a class="ad-mut" href="index.html">← Retour à l’appli</a> <a class="ad-mut" href="aide.html#club" target="_blank" rel="noopener">Aide : créer mon club</a> <a class="ad-mut" href="#" id="adWizard">Création guidée</a></div></aside>' +
+      '<a href="index.html">← Retour à l’appli</a><a href="aide.html#club" target="_blank" rel="noopener">Aide : créer mon club</a><a href="#" id="adWizard">Création guidée</a></div></aside>' +
       '<main>' +
+      crumbHtml() +
       inner +
       '</main>';
     var sel = doc.getElementById('adClub');
-    if (sel)
+    if (sel) {
       sel.onchange = function (e) {
+        if (onPlatformPage()) state.page = 'overview';
+        if (e.target.value === state.clubId) return render();
         selectClub(e.target.value);
+      };
+      // On a platform page, a click on the only club comes back to it (a change event would never fire).
+      if (onPlatformPage() && state.clubs.length === 1)
+        sel.onclick = function () {
+          go('overview');
+        };
+    }
+    var platBtn = doc.getElementById('adPlat');
+    if (platBtn)
+      platBtn.onclick = function () {
+        if (!onPlatformPage()) go('requests');
       };
     doc.getElementById('adOut').onclick = function () {
       root.VolleyAccount.signOut().then(start);
@@ -723,9 +824,11 @@
       return m.status === 'LIVE';
     });
     var total = x.sources ? x.sources.total : null;
-    function tile(n, label, page) {
+    function tile(n, label, page, on) {
       return (
-        '<button class="ad-tile"' +
+        '<button class="ad-tile' +
+        (on ? ' on' : '') +
+        '"' +
         (page ? ' data-go="' + page + '"' : '') +
         '><b>' +
         (n == null ? '—' : n) +
@@ -795,7 +898,7 @@
         tile(d ? d.players.length : null, 'joueurs', 'players') +
         tile(total, 'abonnés') +
         tile(x.matches ? matches.length : null, 'matchs') +
-        tile(x.matches ? live.length : null, 'en direct') +
+        tile(x.matches ? live.length : null, 'en direct', null, live.length > 0) +
         '</div><div class="ad-grid2">' +
         '<div class="ad-box" id="adChannels"><h3>D’où viennent les abonnés</h3>' +
         channels +
@@ -2569,9 +2672,18 @@
         col('email', 'E-mail de l’administrateur', function (r) {
           return r.email;
         }),
-        col('state', 'État', function (r) {
-          return REQUEST_STATE[r.state] || r.state;
-        }),
+        col(
+          'state',
+          'État',
+          function (r) {
+            return REQUEST_STATE[r.state] || r.state;
+          },
+          {
+            html: function (r) {
+              return requestPill(r.state);
+            },
+          }
+        ),
         col(
           'createdAt',
           'Reçue le',
@@ -2593,9 +2705,24 @@
         col('name', 'Nom', function (r) {
           return r.name;
         }),
-        col('canCreate', 'Peut créer un club', function (r) {
-          return r.canCreateClub ? 'Oui' : 'Non';
-        }),
+        col(
+          'canCreate',
+          'Peut créer un club',
+          function (r) {
+            return r.canCreateClub ? 'Oui' : 'Non';
+          },
+          {
+            html: function (r) {
+              return (
+                '<span class="ad-ps ' +
+                (r.canCreateClub ? 'o' : 'n') +
+                '">' +
+                (r.canCreateClub ? 'Oui' : 'Non') +
+                '</span>'
+              );
+            },
+          }
+        ),
         col('roles', 'Rôles', function (r) {
           return (
             (r.platform ? 'Plateforme ' : '') +
@@ -2780,7 +2907,11 @@
         page === 'accounts' ? r.email : page === 'matches' ? (r.title || 'Match').replace(/_vs_/, ' – ') : r.club || ''
       ) +
       '</h2>' +
+      (page === 'requests' ? requestPill(r.state) + requestSteps(r) : '') +
       platformColumns(page)
+        .filter(function (c) {
+          return !(page === 'requests' && c.key === 'state');
+        })
         .map(function (c) {
           var v = c.text ? c.text(r) : c.value(r);
           return (
@@ -2800,9 +2931,72 @@
         : '')
     );
   }
+  var REQUEST_TONE = { PENDING: 'w', APPROVED: 'o', REFUSED: 'b' };
+  function requestPill(st) {
+    return '<span class="ad-ps ' + (REQUEST_TONE[st] || 'w') + '">' + esc(REQUEST_STATE[st] || st) + '</span>';
+  }
+  // The filter of the list of requests: « En attente » when something waits, else everything (UI-ADMIN-37).
+  function requestFilter(rows) {
+    var f = state.reqFilter;
+    if (!f)
+      f = rows.some(function (r) {
+        return r.state === 'PENDING';
+      })
+        ? 'PENDING'
+        : 'ALL';
+    return f;
+  }
+  function requestChips(rows, f) {
+    function n(st) {
+      return rows.filter(function (r) {
+        return st === 'ALL' || r.state === st;
+      }).length;
+    }
+    return (
+      '<div class="ad-fchips" role="group" aria-label="Filtrer par état">' +
+      [
+        ['PENDING', 'En attente'],
+        ['APPROVED', 'Validées'],
+        ['REFUSED', 'Refusées'],
+        ['ALL', 'Toutes'],
+      ]
+        .map(function (c) {
+          return (
+            '<button type="button" class="ad-fchip' +
+            (f === c[0] ? ' on' : '') +
+            '" data-req="' +
+            c[0] +
+            '" aria-pressed="' +
+            (f === c[0]) +
+            '">' +
+            c[1] +
+            ' · ' +
+            n(c[0]) +
+            '</button>'
+          );
+        })
+        .join('') +
+      '</div>'
+    );
+  }
+  // What happened to a request, as a short track in the detail.
+  function requestSteps(r) {
+    var ok = r.state !== 'REFUSED';
+    function step(done, label) {
+      return '<li class="' + (done ? 'ok' : '') + '">' + (done ? '✓ ' : '○ ') + label + '</li>';
+    }
+    return (
+      '<ul class="ad-steps">' +
+      step(true, 'Demande reçue') +
+      (r.state === 'REFUSED'
+        ? '<li class="no">✕ Refusée</li>'
+        : step(r.state === 'APPROVED', 'Club créé') + step(ok && !!r.attached, 'Lien ouvert, compte relié')) +
+      '</ul>'
+    );
+  }
   function requestActions(r) {
     if (r.state === 'PENDING')
-      return '<div style="margin-top:14px"><button class="ad-btn sm" id="adApprove">Valider</button> <button class="ad-btn sm ghost" id="adRefuse">Refuser…</button></div>';
+      return '<div class="ad-acts"><button class="ad-btn" id="adApprove">✓ Valider et envoyer l’e-mail</button><button class="ad-btn ghost danger" id="adRefuse">Refuser…</button></div>';
     if (r.state === 'REFUSED' && r.reason) return '<p class="ad-note">Motif : ' + esc(r.reason) + '</p>';
     if (r.state === 'APPROVED')
       return (
@@ -2839,6 +3033,7 @@
     });
   }
   function decideRequest(r, approve, reason) {
+    state.reqFilter = 'ALL'; // the decided request stays in view with its new state
     return call('admin_decide_club_request', { p_id: r.id, p_approve: approve, p_reason: reason || null }).then(
       function () {
         if (!approve) toast('Demande refusée');
@@ -2874,12 +3069,19 @@
       if (!r.id) r.id = (r.userId || '') + ':' + (r.clubId || '') + ':' + i;
       return r;
     });
+    var reqF = page === 'requests' ? requestFilter(rows) : null;
+    var shown =
+      page === 'requests'
+        ? rows.filter(function (r) {
+            return reqF === 'ALL' || r.state === reqF;
+          })
+        : rows;
     var o = {
       page: page,
       file: def.file,
       unit: def.unit,
       selected: state.sel[page],
-      rows: rows,
+      rows: shown,
       columns: platformColumns(page),
       sort:
         page === 'accounts' || page === 'subscriptions' || page === 'matches' || page === 'links' || page === 'requests'
@@ -2896,11 +3098,18 @@
         page === 'requests' ? 'Demandes de création de club reçues du site' : 'Toute la plateforme · lecture seule',
         CSV_BTN + '<button class="ad-btn ghost sm" id="adReload">↻ Actualiser</button>'
       ) +
+      (page === 'requests' ? requestChips(rows, reqF) : '') +
       '<div class="ad-bar">' +
       searchHtml(page, 'Rechercher…') +
       '</div>' +
       listHtml(o);
     renderShell(split(list, platformDetail(page, selRow)));
+    all('[data-req]').forEach(function (b) {
+      b.onclick = function () {
+        state.reqFilter = b.getAttribute('data-req');
+        render();
+      };
+    });
     wireList(o, function (id) {
       state.sel[page] = id;
       render();

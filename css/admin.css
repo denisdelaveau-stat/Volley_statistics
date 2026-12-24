@@ -15,6 +15,8 @@
   --ad-soft: #cfe0f7;
   --ad-mut: #9db3d3;
   --ad-accent: #12d6f2;
+  --ad-nav: #0b1f3f;
+  --ad-nav2: #10284d;
 }
 /* Light theme: follows the system setting (FS-SPEC-ADMIN NFR-02). */
 @media (prefers-color-scheme: light) {
@@ -55,16 +57,125 @@ select {
 }
 .ad-app {
   display: grid;
-  grid-template-columns: 250px 1fr;
+  grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: 'top top' 'side main';
   min-height: 100vh;
 }
+/* Shell « B + C » (UI-ADMIN-36): night-blue top bar and menu in both themes, the page in the theme of the system. */
+.ad-top {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 20px;
+  background: var(--ad-nav);
+  color: #fff;
+  border-bottom: 1px solid #ffffff14;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+.ad-space {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  margin-left: auto;
+  border-radius: 10px;
+  background: #ffffff14;
+}
+.ad-space select,
+.ad-space button {
+  min-height: 36px;
+  max-width: 240px;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #c8d6ee;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ad-space select option {
+  color: #0d1b33;
+}
+.ad-space .on {
+  background: #fff;
+  color: #0b1f3f;
+}
+.ad-who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  text-align: right;
+  line-height: 1.25;
+}
+.ad-who span:first-child {
+  display: grid;
+  min-width: 0;
+}
+.ad-who b {
+  font-size: 13px;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ad-who small {
+  font-size: 12px;
+  color: #9fb6da;
+}
+.ad-av {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #fbbf24;
+  color: #0b1f3f;
+  font-weight: 800;
+  font-size: 13px;
+}
+.ad-top .ad-btn.ghost {
+  border-color: #ffffff33;
+  color: #dbe7fa;
+}
 .ad-side {
-  background: var(--ad-side);
-  border-right: 1px solid var(--ad-line);
-  padding: 20px 16px;
+  grid-area: side;
+  background: var(--ad-nav2);
+  color: #cfe0f7;
+  padding: 14px 10px;
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+.ad-ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ad-nav-h {
+  margin: 12px 12px 2px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #8fb0e0;
+}
+.ad-crumb {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ad-mut);
+}
+.ad-crumb b {
+  color: var(--ad-text);
 }
 .ad-logo {
   display: flex;
@@ -87,18 +198,25 @@ select {
 }
 .ad-side nav {
   display: grid;
-  gap: 4px;
-  margin: 18px 0;
+  gap: 2px;
 }
 .ad-side nav a {
-  padding: 10px 12px;
-  border-radius: 10px;
-  color: var(--ad-soft);
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  color: #cfe0f7;
+  font-weight: 600;
   cursor: pointer;
 }
+.ad-side nav a:hover {
+  background: #ffffff12;
+}
 .ad-side nav a.on {
-  background: #12d6f222;
-  color: #12d6f2;
+  background: #ffffff1f;
+  color: #fff;
   font-weight: 800;
 }
 .ad-side nav a.ad-soon {
@@ -108,11 +226,17 @@ select {
 .ad-me {
   margin-top: auto;
   display: grid;
-  gap: 8px;
+  gap: 6px;
+  padding: 14px 12px 4px;
   font-size: 13px;
+  border-top: 1px solid #ffffff1a;
+}
+.ad-me a {
+  color: #9fb6da;
 }
 .ad-app main {
-  padding: 26px 30px;
+  grid-area: main;
+  padding: 22px 30px;
   min-width: 0;
 }
 h1 {
@@ -182,10 +306,13 @@ th {
   text-align: left;
   color: var(--ad-mut);
   font-size: 12px;
-  letter-spacing: 0.08em;
+  font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 10px 12px;
   border-bottom: 1px solid var(--ad-line);
+  background: color-mix(in srgb, var(--ad-card) 70%, var(--ad-bg));
+  white-space: nowrap;
 }
 td {
   padding: 11px 12px;
@@ -417,6 +544,8 @@ tr.row:hover td {
 @media (max-width: 800px) {
   .ad-app {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'top' 'side' 'main';
+    grid-template-rows: auto auto 1fr;
     align-content: start;
   }
   .ad-burger {
@@ -425,61 +554,56 @@ tr.row:hover td {
     justify-content: center;
     min-width: 44px;
     min-height: 44px;
-    margin-left: auto;
     border-radius: 10px;
-    border: 1px solid var(--ad-line);
+    border: 1px solid #ffffff33;
     background: transparent;
-    color: var(--ad-soft);
+    color: #fff;
     font-size: 22px;
     cursor: pointer;
   }
-  /* Narrow window: the menu becomes a bar above the page (never hidden: every screen stays reachable). */
-  .ad-side {
-    flex-direction: row;
+  /* Narrow window: the bar wraps, the menu folds behind the ☰ button (never hidden: every screen stays reachable). */
+  .ad-top {
     flex-wrap: wrap;
-    align-items: center;
-    border-right: 0;
-    border-bottom: 1px solid var(--ad-line);
-    padding: 10px 12px;
-  }
-  .ad-side > small,
-  .ad-side nav a.ad-soon,
-  .ad-side nav small {
-    display: none;
-  }
-  /* Menu folded behind the ☰ button: opened, a column with the count on the right, as on the iPad. */
-  .ad-side nav {
-    order: 3;
-    width: 100%;
-    display: none;
-    margin: 4px 0 0;
-  }
-  .ad-side.open nav {
-    display: grid;
-  }
-  .ad-side.open nav a.ad-soon,
-  .ad-side.open nav small {
-    display: flex;
-  }
-  .ad-side nav a {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    min-height: 44px;
     padding: 8px 12px;
+    gap: 8px;
   }
-  .ad-side nav a i {
-    float: none;
-    margin-left: 6px;
-  }
-  .ad-me {
-    order: 4;
-    width: 100%;
+  .ad-who span:first-child,
+  .ad-top #adOut {
     display: none;
   }
+  .ad-space {
+    order: 5;
+    width: 100%;
+    margin: 0;
+  }
+  .ad-space select {
+    flex: 1;
+    max-width: none;
+  }
+  .ad-who {
+    margin-left: auto;
+  }
+  .ad-side {
+    padding: 0 10px;
+  }
+  .ad-side nav,
+  .ad-me {
+    display: none;
+  }
+  .ad-side.open {
+    padding: 8px 10px 12px;
+  }
+  .ad-side.open nav,
   .ad-side.open .ad-me {
     display: grid;
-    margin: 8px 0 0;
+  }
+  .ad-side nav a {
+    min-height: 44px;
+  }
+  .ad-me a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
   }
   .ad-app main {
     min-width: 0;
@@ -493,14 +617,12 @@ tr.row:hover td {
   display: block;
 }
 /* Console C1 (Backlog/ADMIN-CONSOLE.md, mock-up C with the overview of B): list and detail side by side, overview. */
-.ad-side nav a.on {
-  color: var(--ad-accent);
-}
 .ad-side nav a i {
-  float: right;
+  margin-left: auto;
   font-style: normal;
-  color: var(--ad-mut);
-  font-weight: 600;
+  color: #9fb6da;
+  font-weight: 700;
+  font-size: 12px;
 }
 .ad-split {
   display: grid;
@@ -689,24 +811,34 @@ th.num {
   margin: 18px 0;
 }
 .ad-tile {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 2px;
   background: var(--ad-card);
   border: 1px solid var(--ad-line);
-  border-radius: 14px;
-  padding: 14px;
+  border-radius: 12px;
+  padding: 14px 16px;
   text-align: left;
   color: inherit;
   cursor: pointer;
 }
 .ad-tile:hover {
   border-color: var(--ad-accent);
+  box-shadow: 0 2px 10px #0b1f3f14;
 }
 .ad-tile b {
   display: block;
-  font-size: 28px;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.15;
 }
 .ad-tile span {
   color: var(--ad-mut);
   font-size: 13px;
+  font-weight: 500;
+}
+.ad-tile.on b {
+  color: #15845b;
 }
 .ad-grid2 {
   display: grid;
@@ -722,6 +854,7 @@ th.num {
 .ad-box h3 {
   margin: 0 0 10px;
   font-size: 14px;
+  font-weight: 800;
 }
 .ad-chan {
   display: grid;
@@ -733,9 +866,9 @@ th.num {
 }
 .ad-chan i {
   display: block;
-  height: 9px;
+  height: 8px;
   border-radius: 5px;
-  background: #ffd24a;
+  background: var(--ad-accent);
   min-width: 2px;
 }
 .ad-chan b {
@@ -759,8 +892,9 @@ th.num {
 }
 @media (max-width: 1200px) {
   .ad-split {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+
   .ad-detail {
     position: static;
     max-height: none;
@@ -1238,4 +1372,94 @@ tr.ad-hdet td {
 }
 .wz .ad-in {
   width: 100%;
+}
+
+/* Requests (UI-ADMIN-37): state pills, filter chips, steps and actions of the detail. */
+.ad-ps {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ad-ps::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.ad-ps.w {
+  background: #f59e0b29;
+  color: #b87900;
+}
+.ad-ps.o {
+  background: #34d39926;
+  color: #15845b;
+}
+.ad-ps.b {
+  background: #ef444424;
+  color: #c0392b;
+}
+.ad-fchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 12px;
+}
+.ad-fchip {
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--ad-line2);
+  background: var(--ad-card);
+  color: var(--ad-soft);
+  font-weight: 700;
+  cursor: pointer;
+}
+.ad-fchip.on {
+  background: var(--ad-nav);
+  border-color: var(--ad-nav);
+  color: #fff;
+}
+.ad-steps {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--ad-mut);
+}
+.ad-steps .ok {
+  color: #15845b;
+  font-weight: 700;
+}
+.ad-steps .no {
+  color: #c0392b;
+  font-weight: 700;
+}
+.ad-acts {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+.ad-acts .ad-btn {
+  min-height: 44px;
+  text-align: center;
+}
+.ad-ps.n {
+  background: #8a99b22e;
+  color: var(--ad-mut);
+}
+/* a wide table scrolls inside its card instead of overflowing it or widening the page */
+.ad-card:has(> table) {
+  overflow-x: auto;
+}
+.ad-acts .ad-btn.danger {
+  color: #c0392b;
+  border-color: #c0392b66;
 }
