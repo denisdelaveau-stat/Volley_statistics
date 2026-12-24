@@ -78,9 +78,9 @@ select public.set_club_directory((select v::uuid from t_ids where k = 'club'), t
 reset role;
 insert into public.clubs (kind, name, created_by, city) values ('CLUB', 'Club Auto 34', '34343434-0000-0000-0000-000000000003', null);
 insert into public.club_members (club_id, user_id, role)
-  select id, '34343434-0000-0000-0000-000000000003', 'ADMIN' from public.clubs where created_by = '34343434-0000-0000-0000-000000000003';
+  select id, '34343434-0000-0000-0000-000000000003', 'ADMIN' from public.clubs where created_by = '34343434-0000-0000-0000-000000000003' and kind = 'CLUB';
 do $$ begin perform tests.act_as('34343434-0000-0000-0000-000000000003'); end $$;
-select throws_ok($$ select public.set_club_directory((select id from public.clubs where created_by = '34343434-0000-0000-0000-000000000003'), true, 'nice') $$,
+select throws_ok($$ select public.set_club_directory((select id from public.clubs where created_by = '34343434-0000-0000-0000-000000000003' and kind = 'CLUB'), true, 'nice') $$,
   'CLUB_NAME_TAKEN', 'the same name and city cannot be listed twice');
 
 select * from finish();
