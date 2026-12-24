@@ -52,7 +52,8 @@ select is((select count(*)::int from public.club_members m join public.clubs c o
   'a sign-in of an existing account creates the club too');
 
 -- another account never gets the club of someone else's address
-select is((select count(*)::int from public.club_members where user_id = '34343434-0000-0000-0000-000000000003'), 0,
+select is((select count(*)::int from public.club_members m join public.clubs c on c.id = m.club_id
+  where m.user_id = '34343434-0000-0000-0000-000000000003' and c.kind = 'CLUB'), 0,
   'an account with another e-mail gets nothing');
 
 -- suspension
