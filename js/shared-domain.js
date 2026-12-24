@@ -52,6 +52,7 @@
     clubs: 'volleyLive.clubs.v1',
     activeClub: 'volleyLive.activeClub.v1',
     reset: 'volleyLive.reset.v1',
+    wizard: 'volleyLive.wizard.v1',
     outbox: 'volleyLive.outbox.v1',
     serverMatches: 'volleyLive.serverMatches.v1',
     shareToken: 'volleyLive.shareToken.v1',

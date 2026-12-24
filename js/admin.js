@@ -493,7 +493,7 @@
       '</nav>' +
       '<div class="ad-me">' +
       (clubs ? '<select id="adClub" class="ad-in" aria-label="Club">' + clubs + '</select>' : '') +
-      '<button class="ad-btn ghost sm" id="adOut">Se déconnecter</button><a class="ad-mut" href="index.html">← Retour à l’appli</a> <a class="ad-mut" href="aide.html#club" target="_blank" rel="noopener">Aide : créer mon club</a></div></aside>' +
+      '<button class="ad-btn ghost sm" id="adOut">Se déconnecter</button><a class="ad-mut" href="index.html">← Retour à l’appli</a> <a class="ad-mut" href="aide.html#club" target="_blank" rel="noopener">Aide : créer mon club</a> <a class="ad-mut" href="#" id="adWizard">Création guidée</a></div></aside>' +
       '<main>' +
       inner +
       '</main>';
@@ -504,6 +504,13 @@
       };
     doc.getElementById('adOut').onclick = function () {
       root.VolleyAccount.signOut().then(start);
+    };
+    var wizardLink = doc.getElementById('adWizard');
+    wizardLink.onclick = function (e) {
+      e.preventDefault();
+      if (root.VolleyAdminWizard) root.VolleyAdminWizard.reopen(wizardContext());
+      state.page = 'wizard';
+      render();
     };
     var burger = doc.getElementById('adMenu');
     burger.onclick = function () {
@@ -2802,20 +2809,48 @@
         '<p class="ad-note">' +
         (r.attached
           ? 'Club créé : le compte de cette adresse l’administre.'
-          : 'Club créé. Dès que cette adresse aura un compte confirmé, il en sera l’administrateur.') +
-        '</p>'
+          : 'Club créé. Un e-mail avec le lien de création est parti ; dès que la personne l’ouvre, elle administre le club.') +
+        '</p>' +
+        (r.attached
+          ? ''
+          : '<div style="margin-top:10px"><button class="ad-btn sm ghost" id="adResend">Renvoyer l’e-mail</button></div>')
       );
     return '';
+  }
+  // The e-mail of the approval: the link opens the console on the first step of the club wizard (2026-12-24).
+  function sendInvite(r, prefix) {
+    var back =
+      location.href
+        .split('#')[0]
+        .split('?')[0]
+        .replace(/[^/]*$/, '') + 'admin.html?bienvenue=1';
+    return root.VolleyAccount.sendInviteLink(r.email, back).then(function (res) {
+      var head = prefix ? prefix + ' ' : '';
+      if (res && res.ok) toast(head + 'E-mail envoyé à ' + r.email);
+      else
+        toast(
+          head +
+            'L’e-mail n’est pas parti (' +
+            ((res && res.error) || 'erreur') +
+            ') : réessaie avec « Renvoyer l’e-mail ».',
+          true
+        );
+      return res;
+    });
   }
   function decideRequest(r, approve, reason) {
     return call('admin_decide_club_request', { p_id: r.id, p_approve: approve, p_reason: reason || null }).then(
       function () {
-        toast(approve ? 'Demande validée : club créé' : 'Demande refusée');
+        if (!approve) toast('Demande refusée');
         state.platformData.requests = null;
-        return call('admin_clubs', {}).then(function (list) {
-          state.clubs = list || state.clubs;
-          render();
-        });
+        return call('admin_clubs', {})
+          .then(function (list) {
+            state.clubs = list || state.clubs;
+            render();
+          })
+          .then(function () {
+            return approve ? sendInvite(r, 'Demande validée : club créé.') : null;
+          });
       },
       fail
     );
@@ -2891,6 +2926,11 @@
             return decideRequest(selRow, false, v.reason);
           },
         });
+      };
+    var resend = doc.getElementById('adResend');
+    if (resend && selRow)
+      resend.onclick = function () {
+        sendInvite(selRow);
       };
     var grant = doc.getElementById('adGrant');
     if (grant && selRow)
@@ -3084,6 +3124,38 @@
     });
   }
 
+  // ------------------------------------------------------------------------------------------ wizard (UI-ADMIN-35)
+  function wizardContext() {
+    return {
+      app: $app,
+      state: state,
+      esc: esc,
+      call: call,
+      toast: toast,
+      fail: fail,
+      load: load,
+      client: client,
+      levels: LEVELS,
+      positions: POSITIONS,
+      nextFreeNumber: nextFreeNumber,
+      storage: root.localStorage,
+      done: function (finished) {
+        state.page = 'overview';
+        if (finished) toast('Ton club est prêt.');
+        return load();
+      },
+    };
+  }
+  function renderWizard() {
+    root.VolleyAdminWizard.open(wizardContext());
+  }
+  // A club with no team yet, that nobody has set up and nobody left for later, opens the wizard by itself.
+  function wizardWanted() {
+    var W = root.VolleyAdminWizard;
+    if (!W || !state.data || state.platform || (state.data.teams || []).length) return false;
+    var ctx = wizardContext();
+    return !W.finished(ctx) && !W.postponed(ctx);
+  }
   function render() {
     if (state.page === 'health') {
       if (state.platform) return renderHealth();
@@ -3093,6 +3165,8 @@
       if (state.platform) return renderPlatform(state.page);
       state.page = 'overview';
     }
+    if (state.page === 'wizard' && state.data && root.VolleyAdminWizard) return renderWizard();
+    if (state.page === 'wizard') state.page = 'overview';
     if (!state.data) {
       if (state.page === 'overview' || state.page === 'clubs')
         return renderShell(headHtml('Administration', 'Aucun club ouvert.'));
@@ -3128,36 +3202,66 @@
     };
   }
 
+  // The link of the e-mail of the approval comes back with the tokens in the address (implicit flow, it works on any
+  // device): they are read first, then removed from the address.
+  function takeLinkSession() {
+    var h = String(root.location.hash || '');
+    if (h.indexOf('access_token=') < 0) return Promise.resolve();
+    var p = new root.URLSearchParams(h.replace(/^#/, ''));
+    root.history.replaceState(null, '', root.location.pathname + root.location.search);
+    var c = client();
+    if (!c || !c.auth || !c.auth.setSession) return Promise.resolve();
+    return Promise.resolve(
+      c.auth.setSession({ access_token: p.get('access_token'), refresh_token: p.get('refresh_token') })
+    ).then(
+      function () {},
+      function () {}
+    );
+  }
   function start() {
     var acc = root.VolleyAccount;
     if (!acc.configured()) return renderLogin('Le serveur n’est pas configuré sur cet appareil.');
-    acc.ready().then(function () {
-      if (!acc.signedIn()) return renderLogin();
-      Promise.all([call('admin_clubs', {}), soft(call('admin_me', {}))]).then(
-        function (r) {
-          state.clubs = r[0] || [];
-          state.platform = !!(r[1] && r[1].platform);
-          state.platformData = {};
-          state.page = 'overview';
-          if (!state.clubs.length && !state.platform) {
-            $app.innerHTML =
-              '<div class="ad-login ad-card"><h1>Administration</h1><p class="ad-mut">Aucun club à administrer avec ce compte.</p><button class="ad-btn" id="adNewClub">Créer mon club</button> <a class="ad-btn ghost" href="index.html">Retour à l’appli</a></div>';
-            doc.getElementById('adNewClub').onclick = createClub;
-            return;
+    var welcome = /[?&]bienvenue=1\b/.test(root.location.search);
+    takeLinkSession()
+      .then(function () {
+        return acc.ready();
+      })
+      .then(function () {
+        if (!acc.signedIn()) return renderLogin();
+        Promise.all([call('admin_clubs', {}), soft(call('admin_me', {}))]).then(
+          function (r) {
+            state.clubs = r[0] || [];
+            state.platform = !!(r[1] && r[1].platform);
+            state.platformData = {};
+            state.page = 'overview';
+            if (!state.clubs.length && !state.platform) {
+              $app.innerHTML =
+                '<div class="ad-login ad-card"><h1>Administration</h1><p class="ad-mut">Aucun club à administrer avec ce compte.</p><button class="ad-btn" id="adNewClub">Créer mon club</button> <a class="ad-btn ghost" href="index.html">Retour à l’appli</a></div>';
+              doc.getElementById('adNewClub').onclick = createClub;
+              return;
+            }
+            state.clubId = state.clubs.length ? state.clubs[0].id : null;
+            if (!state.clubId) state.page = 'accounts';
+            if (welcome && state.clubId) {
+              state.page = 'wizard';
+              root.history.replaceState(null, '', root.location.pathname);
+            }
+            load().then(function () {
+              if (state.page === 'overview' && wizardWanted()) {
+                state.page = 'wizard';
+                render();
+              }
+            });
+            if (state.platform) {
+              loadHealth(); // the dot of « Santé » in the menu
+              loadPlatform('requests'); // the count of the requests waiting
+            }
+          },
+          function (e) {
+            renderLogin(errorText(e));
           }
-          state.clubId = state.clubs.length ? state.clubs[0].id : null;
-          if (!state.clubId) state.page = 'accounts';
-          load();
-          if (state.platform) {
-            loadHealth(); // the dot of « Santé » in the menu
-            loadPlatform('requests'); // the count of the requests waiting
-          }
-        },
-        function (e) {
-          renderLogin(errorText(e));
-        }
-      );
-    });
+        );
+      });
   }
 
   doc.addEventListener('keydown', function (e) {

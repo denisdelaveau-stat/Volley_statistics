@@ -221,6 +221,25 @@
         }
       );
     },
+    // The link of the approval of a club request, sent by the platform administrator to the person's address (decision
+    // of 2026-12-24). A client of its own, implicit flow and no storage: the link carries the tokens, so it works on the
+    // device of the person and never touches the session of the administrator. Resolves { ok } or { ok: false, error }.
+    sendInviteLink: function (email, redirectTo) {
+      if (!configured() || !root.supabase || !root.supabase.createClient) return NO;
+      var c = root.supabase.createClient(config().url, config().key, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, flowType: 'implicit' },
+      });
+      return Promise.resolve(
+        c.auth.signInWithOtp({ email: email, options: { emailRedirectTo: redirectTo, shouldCreateUser: true } })
+      ).then(
+        function (r) {
+          return r && r.error ? { ok: false, error: r.error.message || String(r.error) } : { ok: true };
+        },
+        function (e) {
+          return { ok: false, error: (e && e.message) || 'NETWORK' };
+        }
+      );
+    },
     // « Mot de passe oublié ? »: Supabase sends a reset link to the address; it opens redirectTo on this device, signed
     // in and in recovery. Resolves { ok } or { ok: false, error }. An unknown address is not revealed (Supabase answers
     // ok as well).

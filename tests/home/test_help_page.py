@@ -1,4 +1,4 @@
-"""The help page (aide.html) and its club guide: nine steps in French and in English, the language switch keeps the
+"""The help page (aide.html) and its club guide: six steps in French and in English, the language switch keeps the
 page visible, the contents links exist, no placeholder is left, it fits the phone, and the places that link to it."""
 import re
 from helpers import ROOT
@@ -16,12 +16,12 @@ def open_page(browser):
     return page, errors
 
 
-def test_the_guide_has_nine_steps_in_french_and_english(browser):
+def test_the_guide_has_six_steps_in_french_and_english(browser):
     page, errors = open_page(browser)
-    assert page.locator("ol.steps > li:visible").count() == 9
+    assert page.locator("ol.steps > li:visible").count() == 6
     page.click("[data-lang=en]")
     assert page.locator("html").evaluate("e => getComputedStyle(e).display") != "none"
-    assert page.locator("ol.steps > li:visible").count() == 9
+    assert page.locator("ol.steps > li:visible").count() == 6
     assert "Create my club" in page.locator("main").inner_text()
     assert errors == []
 

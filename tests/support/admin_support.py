@@ -14,6 +14,7 @@ FAKE_ACCOUNT = """
     { id: 'p3', name: 'Clara Laurent', memberships: [] }
   ];
   window.__rpcLog = [];
+  window.__invites = [];
   function ok(data) { return Promise.resolve({ data: data, error: null }); }
   function ko(code) { return Promise.resolve({ data: null, error: { message: code } }); }
   var rpc = {
@@ -39,6 +40,7 @@ FAKE_ACCOUNT = """
     signedIn: function () { return true; },
     signOut: function () { return Promise.resolve(); },
     signIn: function () { return Promise.resolve({ ok: true }); },
+    sendInviteLink: function (email, back) { window.__invites.push([email, back]); return Promise.resolve(window.__inviteAnswer || { ok: true }); },
     client: function () { return { rpc: function (name, args) { window.__rpcLog.push([name, args]); return rpc[name](args); } }; }
   };
 })();

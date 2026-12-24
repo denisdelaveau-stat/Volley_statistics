@@ -27,6 +27,7 @@
   button.go, a.go { display: inline-block; margin-top: 16px; min-height: 44px; border: 0; border-radius: 12px; padding: 10px 18px; background: #22d3ee; color: #02182f; font: inherit; font-weight: 900; text-decoration: none; }
   button.go:disabled { opacity: .6; }
   .help { margin: 14px 0 0; font-size: 14px; }
+  .wait { padding: 10px 12px; border: 1px solid #2e6b45; border-radius: 10px; background: #12351f; color: #bfe6cc; }
   .err { color: #ff8a8a; font-weight: 700; min-height: 1.4em; margin: 10px 0 0; }
   .trap { position: absolute; left: -5000px; width: 1px; height: 1px; overflow: hidden; }
   #done { display: none; }
@@ -65,9 +66,10 @@
 
   <section id="done">
     <h2 style="font-size:20px;margin:0 0 8px"><span lang="fr">Demande reçue</span><span lang="en">Request received</span></h2>
-    <p lang="fr">Merci. Nous la regardons et nous validons ton club. <b>Crée dès maintenant ton compte</b> avec l’adresse <b class="mail"></b> : dès la validation, tu administreras ton club.</p>
-    <p lang="en">Thank you. We will review it and approve your club. <b>Create your account now</b> with the address <b class="mail"></b>: as soon as it is approved, you will administer your club.</p>
-    <a class="go" href="index.html"><span lang="fr">Créer mon compte</span><span lang="en">Create my account</span></a>
+    <p lang="fr">Merci. Nous allons examiner ta demande. Dès qu’elle est validée, tu recevras un e-mail à l’adresse <b class="mail"></b> avec le lien pour créer ton club.</p>
+    <p class="wait" lang="fr">Tu n’as rien d’autre à faire pour l’instant. Rien reçu après quelques jours ? Regarde tes courriers indésirables.</p>
+    <p lang="en">Thank you. We will review your request. As soon as it is approved, you will receive an e-mail at <b class="mail"></b> with the link to create your club.</p>
+    <p class="wait" lang="en">You have nothing else to do for now. Nothing after a few days? Check your junk mail.</p>
     <p class="help"><a href="aide.html#club"><span lang="fr">Voir le guide pas à pas</span><span lang="en">See the step-by-step guide</span></a></p>
   </section>
 </main>

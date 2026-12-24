@@ -68,3 +68,41 @@ def test_a_request_is_refused_with_a_reason(browser):
     page.wait_for_function("document.getElementById('adminToast').textContent.indexOf('refusée') >= 0")
     assert calls(page, "admin_decide_club_request") == [{"p_id": "q1", "p_approve": False, "p_reason": "Doublon"}]
     assert errors == []
+
+
+def test_the_approval_sends_the_e_mail_with_the_link_to_the_console(browser):
+    page, errors = open_requests(browser)
+    page.locator("nav a[data-page=requests]").click()
+    page.locator("tr.row", has_text="Volley Club Exemple").click()
+    page.click("#adApprove")
+    page.wait_for_function("window.__invites.length === 1")
+    email, back = page.evaluate("window.__invites[0]")
+    assert email == "responsable@exemple.fr"
+    assert back.endswith("/admin.html?bienvenue=1"), back
+    assert "E-mail envoyé" in page.locator("#adminToast").inner_text()
+    assert errors == []
+
+
+def test_an_e_mail_that_did_not_leave_can_be_sent_again(browser):
+    page, errors = open_requests(browser)
+    page.evaluate("window.__inviteAnswer = { ok: false, error: 'rate limit' }")
+    page.locator("nav a[data-page=requests]").click()
+    page.locator("tr.row", has_text="AS Exemple").click()
+    page.click("#adResend")
+    page.wait_for_function("document.getElementById('adminToast').textContent.indexOf('pas parti') >= 0")
+    page.evaluate("window.__inviteAnswer = null")
+    page.click("#adResend")
+    page.wait_for_function("window.__invites.length === 2")
+    assert page.evaluate("window.__invites.map(i => i[0])") == ["autre@exemple.fr", "autre@exemple.fr"]
+    assert errors == []
+
+
+def test_a_refusal_sends_no_e_mail(browser):
+    page, _ = open_requests(browser)
+    page.locator("nav a[data-page=requests]").click()
+    page.locator("tr.row", has_text="Volley Club Exemple").click()
+    page.click("#adRefuse")
+    page.fill("#adModal input", "Doublon")
+    page.click("#adModal button[type=submit]")
+    page.wait_for_function("document.getElementById('adminToast').textContent.indexOf('refusée') >= 0")
+    assert page.evaluate("window.__invites.length") == 0
