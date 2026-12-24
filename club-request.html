@@ -65,11 +65,13 @@
   </section>
 
   <section id="done">
-    <h2 style="font-size:20px;margin:0 0 8px"><span lang="fr">Demande reçue</span><span lang="en">Request received</span></h2>
-    <p lang="fr">Merci. Nous allons examiner ta demande. Dès qu’elle est validée, tu recevras un e-mail à l’adresse <b class="mail"></b> avec le lien pour créer ton club.</p>
-    <p class="wait" lang="fr">Tu n’as rien d’autre à faire pour l’instant. Rien reçu après quelques jours ? Regarde tes courriers indésirables.</p>
-    <p lang="en">Thank you. We will review your request. As soon as it is approved, you will receive an e-mail at <b class="mail"></b> with the link to create your club.</p>
-    <p class="wait" lang="en">You have nothing else to do for now. Nothing after a few days? Check your junk mail.</p>
+    <h2 style="font-size:20px;margin:0 0 8px"><span lang="fr">Confirme ton adresse e-mail</span><span lang="en">Confirm your e-mail address</span></h2>
+    <p lang="fr">Merci. Un e-mail part à l’adresse <b class="mail"></b>. Ouvre-le et clique sur le lien : ton club est créé à ce moment-là et l’assistant s’ouvre.</p>
+    <p class="wait" lang="fr">Rien reçu au bout de quelques minutes ? Regarde tes courriers indésirables, puis demande un nouvel e-mail.</p>
+    <p lang="en">Thank you. An e-mail is on its way to <b class="mail"></b>. Open it and click the link: your club is created at that moment and the assistant opens.</p>
+    <p class="wait" lang="en">Nothing after a few minutes? Check your junk mail, then ask for a new e-mail.</p>
+    <p class="err" id="mailErr" role="alert"></p>
+    <button class="go" id="resend" type="button"><span lang="fr">Renvoyer l’e-mail</span><span lang="en">Send the e-mail again</span></button>
     <p class="help"><a href="aide.html#club"><span lang="fr">Voir le guide pas à pas</span><span lang="en">See the step-by-step guide</span></a></p>
   </section>
 </main>
@@ -85,6 +87,7 @@
         PRIVACY_REQUIRED: 'Accepte la politique de confidentialité pour envoyer ta demande.',
         INVALID_REQUEST: 'Vérifie le nom, la ville et l’adresse e-mail.',
         TOO_MANY: 'Trop de demandes pour le moment : réessaie plus tard.',
+        mail: 'Ta demande est enregistrée, mais l’e-mail n’est pas parti. Demande un nouvel e-mail dans quelques minutes.',
         other: 'La demande n’a pas pu être envoyée. Réessaie dans un instant.'
       },
       en: {
@@ -93,6 +96,7 @@
         PRIVACY_REQUIRED: 'Accept the privacy policy to send your request.',
         INVALID_REQUEST: 'Check the name, the city and the e-mail address.',
         TOO_MANY: 'Too many requests right now: try again later.',
+        mail: 'Your request is saved, but the e-mail did not leave. Ask for a new e-mail in a few minutes.',
         other: 'The request could not be sent. Try again in a moment.'
       }
     };
@@ -116,6 +120,21 @@
     });
 
     var form = document.getElementById('form'), err = document.getElementById('err'), send = document.getElementById('send');
+    var mailTo = '', mailErr = document.getElementById('mailErr'), resend = document.getElementById('resend');
+    // The proof of the address (UI-ADMIN-31): a link sent to it; the club is created when the person signs in with it.
+    function sendLink() {
+      var cfg = window.VolleySyncConfig;
+      mailErr.textContent = '';
+      resend.disabled = true;
+      var back = location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '') + 'admin.html?bienvenue=1';
+      var c = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, flowType: 'implicit' } });
+      Promise.resolve(c.auth.signInWithOtp({ email: mailTo, options: { emailRedirectTo: back, shouldCreateUser: true } })).then(function (r) {
+        if (r && r.error) mailErr.textContent = MSG[lang].mail;
+      }, function () { mailErr.textContent = MSG[lang].mail; }).then(function () {
+        setTimeout(function () { resend.disabled = false; }, 30000);
+      });
+    }
+    resend.addEventListener('click', sendLink);
     var EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -142,6 +161,8 @@
         }
         document.querySelectorAll('.mail').forEach(function (m) { m.textContent = v.email; });
         document.body.classList.add('sent');
+        mailTo = v.email;
+        sendLink();
       }, function () { err.textContent = MSG[lang].other; send.disabled = false; });
     });
   })();
