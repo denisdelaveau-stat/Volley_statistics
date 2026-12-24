@@ -1,20 +1,21 @@
 /* VolleyLive visual theme: window.VolleyTheme. Loaded in <head> right after js/shared-domain.js, so the stored theme
    is applied before the page is painted (no flash of the default theme).
    - THEMES: 'night' (« NUIT », default, no attribute), 'carbon' (« CARBONE », dark: black, graphite, champagne),
-     'light' (« CLAIR », light: grey, cobalt; formerly « CIMENT ») and 'intense' (« INTENSE », high contrast: white,
-     black). Styles: css/themes.css, keyed on html[data-theme]; the light themes also carry html[data-tone="light"].
-   - A stored legacy id ('cement', 'ciment') becomes 'light' and is saved back; an unknown id falls back to 'night'.
+     and 'light' (« CLAIR », light: grey, cobalt; formerly « CIMENT »). Styles: css/themes.css, keyed on
+     html[data-theme]; the light theme also carries html[data-tone="light"].
+   - A stored legacy id ('cement', 'ciment', and the removed 'intense') becomes 'light' and is saved back; an unknown id
+     falls back to 'night'.
    - current(): the stored theme; set(id): applies and stores it (returns false for an unknown id).
    Spec: docs/specs/SYS-DESIGN.md (themes), docs/specs/UI-HOME.md (Settings). */
 (function () {
   'use strict';
-  var THEMES = ['night', 'carbon', 'light', 'intense'],
-    LEGACY = { cement: 'light', ciment: 'light' },
-    LIGHT = ['light', 'intense'],
+  var THEMES = ['night', 'carbon', 'light'],
+    LEGACY = { cement: 'light', ciment: 'light', intense: 'light' },
+    LIGHT = ['light'],
     DEFAULT = 'night',
     KEY = window.VolleyDomain.STORAGE.theme,
     // Browser UI color (status bar) per theme; Nuit keeps the colour each page declares.
-    BAR_COLORS = { carbon: '#0a0b0d', light: '#dde1e6', intense: '#ffffff' },
+    BAR_COLORS = { carbon: '#0a0b0d', light: '#dde1e6' },
     barMeta = document.querySelector('meta[name="theme-color"]'),
     NIGHT_BAR = barMeta ? barMeta.getAttribute('content') : null;
 

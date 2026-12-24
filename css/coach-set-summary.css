@@ -36,7 +36,7 @@
   outline-offset: 3px;
 }
 
-/* Light themes (Clair, Intense): the light red label and the dark text on the dark green / red fills of Nuit would not be readable. */
+/* Light theme (Clair): the light red label and the dark text on the dark green / red fills of Nuit would not be readable. */
 html[data-tone='light'] .ss-view {
   --ss-own-errors: var(--coach-red);
   --ss-dot-ink: #fff;

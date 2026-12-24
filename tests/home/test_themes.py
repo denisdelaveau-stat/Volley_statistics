@@ -30,7 +30,7 @@ def test_theme_is_chosen_in_settings_stored_and_applied_on_load(browser):
     page, errors = open_home(browser)
     assert theme_attribute(page) is None
     page.locator("#homeSettings").click()
-    assert page.locator('[data-setting-theme]').count() == 4
+    assert page.locator('[data-setting-theme]').count() == 3
     assert page.locator('[data-setting-theme="night"]').get_attribute("aria-pressed") == "true"
 
     page.locator('[data-setting-theme="carbon"]').click()
@@ -254,32 +254,26 @@ def test_themes_restyle_the_new_match_wizard(browser):
         page.close()
 
 
-def test_intense_theme_and_migration_of_ciment(browser):
+def test_three_themes_and_migration_of_ciment_and_intense(browser):
     page, errors = open_home(browser)
     page.locator("#homeSettings").click()
     labels = page.locator("[data-setting-theme] strong, [data-setting-theme] b").all_inner_texts() or page.locator(
         "[data-setting-theme]"
     ).all_inner_texts()
     text = " ".join(labels)
-    for name in ("NUIT", "CARBONE", "CLAIR", "INTENSE"):
+    for name in ("NUIT", "CARBONE", "CLAIR"):
         assert name in text
+    assert "INTENSE" not in text
+    assert page.locator("[data-setting-theme]").count() == 3
     assert "CIMENT" not in page.locator("#settingsScreen").inner_text()
-    page.locator('[data-setting-theme="intense"]').click()
-    assert theme_attribute(page) == "intense"
-    assert page.evaluate("document.documentElement.getAttribute('data-tone')") == "light"
-    assert page.locator("#settingsScreen").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(255, 255, 255)"
-    chosen = page.locator('[data-setting-theme="intense"]')
-    assert chosen.evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(0, 0, 0)"
-    assert chosen.evaluate("e => getComputedStyle(e).color") == "rgb(255, 255, 255)"
-    assert page.locator('meta[name="theme-color"]').get_attribute("content") == "#ffffff"
-    # Four buttons on one row from 720 px, 2 x 2 below.
+    # Three buttons on one row from 720 px, one column below.
     tops = page.locator("[data-setting-theme]").evaluate_all("l => l.map(e => Math.round(e.getBoundingClientRect().top))")
-    assert len(set(tops)) == 2
+    assert len(set(tops)) == 3
     page.set_viewport_size({"width": 820, "height": 1180})
     tops = page.locator("[data-setting-theme]").evaluate_all("l => l.map(e => Math.round(e.getBoundingClientRect().top))")
     assert len(set(tops)) == 1
-    # A stored « ciment » (or the former id « cement ») becomes CLAIR, saved back.
-    for legacy in ("ciment", "cement"):
+    # A stored « ciment », « cement » or the removed « intense » becomes CLAIR, saved back.
+    for legacy in ("ciment", "cement", "intense"):
         page.evaluate(f"localStorage.setItem('{THEME_KEY}', JSON.stringify('{legacy}'))")
         page.reload()
         page.wait_for_timeout(150)

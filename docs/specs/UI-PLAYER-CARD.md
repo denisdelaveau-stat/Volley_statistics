@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` |
 | Status | Current |
-| Version | 1.35 |
+| Version | 1.36 |
 | Applies to | Volley Horizon v1.28.0, build 246 and later |
-| Last review | 2026-12-21 |
+| Last review | 2026-12-24 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer`: model, catalogue, tiers), `js/shared-player-ui.js` (`VolleyPlayerUI`: role vocabulary, chip, card, counter strip, indicator tile, table, attack panels), `js/shared-score-gap.js` (`VolleyScoreGap`), `css/player-card.css` (role palette, blocks), `js/coach-sheet.js`, `js/coach-sheet-tabs.js` and `css/coach-sheet.css` (the player sheet), `settings.js` (tiers setting). Baseline measured on v1.28.0 build 226 (inventory `docs/VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). |
 | Related specs | UI-COACH-LIVE, UI-COACH-ROSTER, UI-COACH-MATRIX, UI-COACH-SET-SUMMARY, UI-COACH-OPP, UI-COACH-HOME, UI-HOME, SYS-DATA, UI-CAPTURE, UI-SUBS, UI-SETLINEUP, UI-TEAMS, UI-REPORTS-GENERATION, UI-SPECTATOR-RANKING, UI-SPECTATOR-TIMELINE, DOM-STATS, DOM-THRESHOLDS, SYS-ARCH, SYS-DESIGN, SYS-I18N, SYS-PWA, SYS-QA; drafts UI-COACH-DUEL-NEXT, UI-SPECTATOR-FOLLOW |
 
@@ -251,7 +251,7 @@ An indicator is one figure of the catalogue of 4.14 (attack efficiency, receptio
 | `UI-PLAYER-CARD-88` | The model has Node unit tests on the test match: counts per scope, a substitute, the libero, missing contacts, determinism. | SYS-QA |
 | `UI-PLAYER-CARD-89` | A consistency test checks that, for every player of the test match, LIVE COURT, the sheet, « Joueurs », the Synthèse table, the report table, the exported sheet and the Spectator ranking show the model's values. | Inventory: 4 calculations |
 | `UI-PLAYER-CARD-90` | A size test measures every interactive element of the family: at least 44 × 44 px, text at least 11 px for labels and 13 px for names and values, on iPad landscape, iPad portrait, iPad mini landscape and iPhone. | SYS-DESIGN-04; UI-COACH-OPP-21 |
-| `UI-PLAYER-CARD-91` | Visual baselines freeze each variant in the four themes (Nuit, Carbone, Clair, Intense), after `tests/coach/test_matrix_baseline.py`; colours and sizes are compared exactly, except the height of a tile whose text wraps with the fonts of the machine (a tolerance of 3 px). | SYS-DESIGN-09 |
+| `UI-PLAYER-CARD-91` | Visual baselines freeze each variant in the three themes (Nuit, Carbone, Clair), after `tests/coach/test_matrix_baseline.py`; colours and sizes are compared exactly, except the height of a tile whose text wraps with the fonts of the machine (a tolerance of 3 px). | SYS-DESIGN-09 |
 | `UI-PLAYER-CARD-92` | The family is keyboard-operable in reading order and honours `prefers-reduced-motion`. | SYS-DESIGN-06 |
 | `UI-PLAYER-CARD-93` | Opening the sheet and switching a tab render within 100 ms on the test match in the browser tests (threshold to confirm). | Performance budget |
 | `UI-PLAYER-CARD-94` | The new files are in the `sw.js` precache and tracked by git, and the build counter is bumped. | SYS-PWA |
@@ -672,3 +672,4 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | 1.32 | 2026-12-11 | The setter has no set quality: his indicator is the attack on his sets (`-40`, `-106`, `-176` retired); the defence tile reads « en jeu n / total · fautes n ». |
 | 1.34 | 2026-12-19 | Audit: money time starts at 10 in the deciding set of the match format, set 3 in a best-of-3 match (`-164`); the iPhone size test of `-90` left with the settings card on 2026-12-09; the header follows the history (1.30 to 1.32 of 2026-12-10 and 2026-12-11 came from two branches, 1.33 is older than them). |
 | 1.35 | 2026-12-21 | Audit lot F: `-114` the former key `volleyLive.playerTiers.v1` is no longer deleted at each load, only never read. |
+| 1.36 | 2026-12-24 | Intense theme removed (`-91`). |

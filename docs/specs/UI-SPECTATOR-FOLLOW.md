@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-FOLLOW` |
 | Status | Current |
-| Version | 2.1 |
+| Version | 2.2 |
 | Applies to | Volley Horizon v1.28.0 and later (branch `spectator-view`) |
-| Last review | 2026-12-21 |
+| Last review | 2026-12-24 |
 | Source of truth | `js/spectator-follow.js` (tab, board, card of the player, alerts), `js/spectator-follow-model.js` (followed players, stored value), `js/spectator-follow-stats.js` (tiles, points of the set, highlights), `js/spectator-follow-form.js` (form label), `js/spectator-follow-alerts.js` (alert rules), `css/spectator-follow.css`; official wording in UI-SPECTATOR-14 |
 | Related specs | Current: [UI-SPECTATOR](UI-SPECTATOR.md) (shell, set selection), [UI-SPECTATOR-SCORE](UI-SPECTATOR-SCORE.md), [UI-SPECTATOR-TIMELINE](UI-SPECTATOR-TIMELINE.md) (effects, event identity), [UI-SPECTATOR-GRAPH](UI-SPECTATOR-GRAPH.md), [UI-SPECTATOR-RANKING](UI-SPECTATOR-RANKING.md), [DOM-STATS](DOM-STATS.md), [DOM-THRESHOLDS](DOM-THRESHOLDS.md), [SYS-DESIGN](SYS-DESIGN.md), [SYS-I18N](SYS-I18N.md), [SYS-DATA](SYS-DATA.md), [SYS-JSON](SYS-JSON.md), [SYS-SEC](SYS-SEC.md). Also: [SYS-SHARE](SYS-SHARE.md) (server, share links), [UI-COACH-ROSTER](UI-COACH-ROSTER.md) (roster screen and player cards with momentum), [UI-SPECTATOR](UI-SPECTATOR.md) `-16` (« Ce qui compte maintenant »). Archived: [UI-COACH-COMPARE](../archive/superseded-specs/UI-COACH-COMPARE.md) (position-specific indicators, momentum source data), [UI-SPECTATOR-VIDEO](../../Backlog/future-specs/UI-SPECTATOR-VIDEO.md) (full video, after 1.0); UI-COACH-GRID (abandoned, `docs/archive/superseded-specs/`); the target synchronization SYS-SYNC was deleted on 2026-12-20 |
 
@@ -235,8 +235,8 @@ today (UI-SPECTATOR-03).
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-SPECTATOR-FOLLOW-103` | Every colour of the tab (card background, border, slot colours, form fills, strips) is a `--sp-*` token with a value in each of the themes « Nuit », « Carbone », « Clair » and « Intense »; the hex values quoted in this spec are the « Nuit » values (card `#111f31`, slate border). | SYS-DESIGN-09, -10, O16 |
-| `UI-SPECTATOR-FOLLOW-104` | Text contrast is at least 4.5 : 1 in every state and every theme (7 : 1 in « Intense »), including slot-coloured text on the card. | SYS-DESIGN-03, -10 |
+| `UI-SPECTATOR-FOLLOW-103` | Every colour of the tab (card background, border, slot colours, form fills, strips) is a `--sp-*` token with a value in each of the themes « Nuit », « Carbone » and « Clair »; the hex values quoted in this spec are the « Nuit » values (card `#111f31`, slate border). | SYS-DESIGN-09, -10, O16 |
+| `UI-SPECTATOR-FOLLOW-104` | Text contrast is at least 4.5 : 1 in every state and every theme, including slot-coloured text on the card. | SYS-DESIGN-03 |
 | `UI-SPECTATOR-FOLLOW-105` | Colours that carry a meaning (status, slot, form) are always completed by a text, a symbol or a position. | SYS-DESIGN-08 |
 | `UI-SPECTATOR-FOLLOW-106` | The follow tab never shows coach decision tools: staff reference lines, targets, thresholds, « Duel de poste », bench comparisons, substitution hints, trend arrows and the green, blue and red trend colours. | Product decision (principle 1) |
 | `UI-SPECTATOR-FOLLOW-107` | The follow tab never shows errors, blocked attacks, efficiency percentages, sample-size warnings, raw momentum or indicator-level data, nor any ranking or comparison between players (the RANKING tab keeps its own content). | Product decision, UI-SPECTATOR-RANKING |
@@ -546,7 +546,7 @@ Minimum test fixtures:
 12. A stale feed and a reconnection after five minutes.
 13. Rotation (landscape ↔ portrait) with a selected player and an active add mode.
 14. Match not started, finished.
-15. The four themes (« Nuit », « Carbone », « Clair », « Intense ») on the iPad mini in landscape.
+15. The three themes (« Nuit », « Carbone », « Clair ») on the iPad mini in landscape.
 
 ## 10. History
 
@@ -557,6 +557,7 @@ Minimum test fixtures:
 | 1.2 | 2026-12-14 | First slice built (note at the top): tab, followed players, roster, star, limit, undo; official wording in UI-SPECTATOR-14. |
 | 2.0 | 2026-12-15 | Seven slices built: the spec leaves `Backlog/` for `docs/specs/` (status Current); obsolete notes and implementation sequence removed; traceability on the real tests, with the rows not built (club publication, availability, kick-off time, stale feed). |
 | 2.1 | 2026-12-21 | Audit lot D: the requirements not built (`-57`, `-80`, `-89`, `-90`, `-92` to `-96`, `-100` to `-102`) are retired from release 1.0 and kept in `Backlog/APRES-1.0.md` §3; their text stays here for the day they are taken up.; the alerts of a followed player use no push service, the Web Push of SYS-SHARE-42 and -49 announces only the start and the result of a match (`-74`, O17, contradiction with SYS-SEC removed) |
+| 2.2 | 2026-12-24 | Intense theme removed (`-103`, `-104`). |
 
 ### Impact on official specs
 

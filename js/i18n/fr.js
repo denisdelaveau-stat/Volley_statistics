@@ -4,12 +4,7 @@ window.VolleyI18nMessages = window.VolleyI18nMessages || {};
 window.VolleyI18nMessages.fr = {
   // Settings
   'settings.title': 'Réglages',
-  'settings.subtitle': 'Format de match par défaut et langue.',
-  'settings.matchFormat': 'Format du match',
-  'settings.format2': '2 SETS GAGNANTS',
-  'settings.format2Detail': 'au meilleur des 3 · 3e set en 15 points',
-  'settings.format3': '3 SETS GAGNANTS',
-  'settings.format3Detail': 'au meilleur des 5 · 5e set en 15 points',
+  'settings.subtitle': 'Langue, thème et rôle.',
   'settings.language': 'Langue',
   'settings.theme': 'Thème',
   'settings.splash': 'Écran de démarrage',
@@ -21,8 +16,6 @@ window.VolleyI18nMessages.fr = {
   'settings.theme.carbonDetail': 'noir · graphite · champagne',
   'settings.theme.light': 'CLAIR',
   'settings.theme.lightDetail': 'gris · cobalt',
-  'settings.theme.intense': 'INTENSE',
-  'settings.theme.intenseDetail': 'blanc · noir · contraste max',
   'settings.gamepad': 'Manette',
   'settings.gamepadSetup': '🎮 CONFIGURER LA MANETTE',
   'settings.gamepadSetupDetail': 'boutons et retour haptique',

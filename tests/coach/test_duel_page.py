@@ -155,7 +155,7 @@ def test_the_names_follow_the_shortcuts_once_the_cards_are_scrolled_away(browser
     page.close()
 
 
-@pytest.mark.parametrize("theme", ["night", "carbon", "light", "intense"])
+@pytest.mark.parametrize("theme", ["night", "carbon", "light"])
 def test_the_two_players_keep_their_own_colour_in_every_theme(browser, theme):
     page, errors = _launch(browser, period="match")
     page.evaluate("t => window.VolleyTheme.set(t)", theme)
@@ -163,7 +163,7 @@ def test_the_two_players_keep_their_own_colour_in_every_theme(browser, theme):
     colour = "e => getComputedStyle(e).backgroundColor"
     a = page.locator(".duel-left .duel-letter").evaluate(colour)
     b = page.locator(".duel-right .duel-letter").evaluate(colour)
-    light = theme in ("light", "intense")
+    light = theme in ("light")
     assert a == ("rgb(11, 31, 58)" if light else "rgb(244, 248, 255)"), (theme, a)
     assert b == ("rgb(224, 0, 122)" if light else "rgb(255, 46, 166)"), (theme, b)
     # The bars and the letters of the tiles use the same pair.

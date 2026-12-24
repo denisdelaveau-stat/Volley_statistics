@@ -455,7 +455,7 @@ h2 {
 }
 /* Storage quota of the club in the « Saisie » card (UI-WIZARD-13, mock-up A): amber from 80 %, red when full. The
    colours are mixed with the text colour of the theme, so they stay light on the dark cards (Nuit, Carbone) and dark on
-   the light ones (Clair, Intense). */
+   the light ones (Clair). */
 .su-quota {
   display: flex;
   flex-direction: column;
@@ -1504,11 +1504,11 @@ h2 {
 }
 /* Settings > Theme (settings.js) */
 .su-theme .su-format {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: 1fr;
 }
 @media (min-width: 720px) {
   .su-theme .su-format {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 /* Settings > Recommended capture orientation (settings.js) */

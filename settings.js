@@ -1,4 +1,4 @@
-/* VolleyLive Settings controller: default match format, interface language, visual theme (js/shared-theme.js),
+/* VolleyLive Settings controller: interface language, visual theme (js/shared-theme.js),
    gamepad setup and recommended capture orientation per mode (js/orientation-advice.js, js/orientation-matrix.js).
    Spec: docs/specs/UI-HOME.md (Settings) */
 (function () {
@@ -243,11 +243,6 @@
     var h =
       (window.VolleyAccountUi ? window.VolleyAccountUi.cardHtml() : '') +
       '<div class="su-card"><label class="field-label">' +
-      esc(t('settings.matchFormat')) +
-      '</label><div class="su-format">' +
-      choice('data-setting-format', 2, CFG.setsToWin === 2, t('settings.format2'), t('settings.format2Detail')) +
-      choice('data-setting-format', 3, CFG.setsToWin === 3, t('settings.format3'), t('settings.format3Detail')) +
-      '</div></div><div class="su-card"><label class="field-label">' +
       esc(t('settings.language')) +
       '</label><div class="su-format">' +
       i18n.SUPPORTED.map(function (code) {
@@ -282,8 +277,7 @@
     $('homeSettings').focus();
   });
   $('settingsBody').addEventListener('click', function (e) {
-    var format = e.target.closest('[data-setting-format]'),
-      lang = e.target.closest('[data-setting-language]'),
+    var lang = e.target.closest('[data-setting-language]'),
       gamepad = e.target.closest('[data-setting-gamepad]'),
       orientation = e.target.closest('[data-setting-orientation]'),
       orientationAll = e.target.closest('[data-setting-orientation-all]'),
@@ -301,9 +295,6 @@
       renderSettings();
     } else if (gamepad) {
       if (window.VolleyGamepad) window.VolleyGamepad.openSetup();
-    } else if (format) {
-      CFG.setsToWin = +format.dataset.settingFormat;
-      renderSettings();
     } else if (lang) {
       language = lang.dataset.settingLanguage;
       renderSettings();

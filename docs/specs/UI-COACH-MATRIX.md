@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-MATRIX` |
 | Status | Current |
-| Version | 1.3 |
+| Version | 1.4 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-08 |
+| Last review | 2026-12-24 |
 | Source of truth | `js/coach-matrix.js` (`renderMatrix`, `matrixModel`), `css/coach-matrix.css`, `coach.js` (controls), `js/coach-nav.js` (tab), `js/coach-home.js` (card) |
 | Related specs | UI-COACH (shell, tabs), UI-COACH-HOME (card), UI-COACH-LIVE (on-court rule, outcome of an action), UI-SPECTATOR (GRAPH order and visible rallies), SYS-DESIGN |
 
@@ -17,8 +17,7 @@ who scored and who made a fault. The coach sees at a glance who is involved and 
 Change request REQ5, validated on the iPad on 2026-12-01 (baseline below).
 
 Reference rendering (validated): [Nuit](../img/coach/rallye_matrix_night.png),
-[Carbone](../img/coach/rallye_matrix_carbon.png), [Clair](../img/coach/rallye_matrix_light.png),
-[Intense](../img/coach/rallye_matrix_intense.png).
+[Carbone](../img/coach/rallye_matrix_carbon.png), [Clair](../img/coach/rallye_matrix_light.png).
 
 ## 2. Scope
 
@@ -49,7 +48,7 @@ Reference rendering (validated): [Nuit](../img/coach/rallye_matrix_night.png),
 | `UI-COACH-MATRIX-10` | The five states of the legend are toggles (40 px high, accent outline when on): with one or more chosen, only the cells of those states keep their colour and band, the others turn neutral (outline only); with none chosen, every cell is coloured. Rows and columns are unchanged. | REQ5 |
 | `UI-COACH-MATRIX-11` | A tap on a cell opens a pop-up: the player (bubble, name, position), « Rallye n · Pn · score », the state of the cell and the row, the actions of the player in that rally, and « Ouvrir la fiche › », which opens the player sheet; the totals are in the sheet (UI-PLAYER-CARD-72, -83). « ✕ », the backdrop or Escape close it; the focus goes back to the cell. | REQ5; UI-PLAYER-CARD |
 | `UI-COACH-MATRIX-12` | The legend fits one line in iPad landscape with short labels: « Point », « Faute », « Touché », « Pas touché », « Hors terrain », « Avant », « Arrière », « 1 2 3 : ordre des touches »; the pop-up says « Point marqué », « Faute », « Touché », « Pas touché », « Pas sur le terrain ». | REQ5 |
-| `UI-COACH-MATRIX-13` | Colour hierarchy: the events (point, fault, touch) stand out more than « Pas touché ». Dark themes: bright events on a dark grey « Pas touché » (#34465e, Carbone #3a3f47); light themes (Clair, Intense): deep events (#0a8a5c, #d32f2f, #1f5fc4, at least 3:1 on the page) on a very light grey (#d5dbe2). « Hors terrain » is drawn with a 1 px border, visible in every theme. On Carbone the band of « Pas touché » is dark grey (#272b31), not black, so it stays visible on the black page. | REQ5 colour review |
+| `UI-COACH-MATRIX-13` | Colour hierarchy: the events (point, fault, touch) stand out more than « Pas touché ». Dark themes: bright events on a dark grey « Pas touché » (#34465e, Carbone #3a3f47); light theme (Clair): deep events (#0a8a5c, #d32f2f, #1f5fc4, at least 3:1 on the page) on a very light grey (#d5dbe2). « Hors terrain » is drawn with a 1 px border, visible in every theme. On Carbone the band of « Pas touché » is dark grey (#272b31), not black, so it stays visible on the black page. | REQ5 colour review |
 | `UI-COACH-MATRIX-08` | The table scrolls sideways inside its own box with the player column kept visible; the page never scrolls sideways (iPad landscape and portrait); cells are 30 px. | SYS-DESIGN-05 |
 
 ## 5. States, errors and edge cases
@@ -98,3 +97,4 @@ and the spectator `spectator.order*`, `spectator.visibleRallies`, `spectator.who
 | 1.1 | 2026-12-01 | Validated on the iPad: colour review (`-13`), reference images and the font-independent baseline `tests/visual_baselines/rallye_matrix_v1.json`. |
 | 1.2 | 2026-12-06 | Heading layout of the other Coach View pages: no top bar, compact title (`-01`). |
 | 1.3 | 2026-12-08 | Only the players who played have a row (`-02`); « Chrono » / « Inverse » (`-05`); the player list and the subtitle are removed and every filter is on the title line like « Analyse des rotations » (`-09`). The baseline `rallye_matrix_v1.json` lost the row of the player who did not play. |
+| 1.4 | 2026-12-24 | Intense theme removed (`-13`). |
