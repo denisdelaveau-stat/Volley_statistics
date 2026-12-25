@@ -65,11 +65,21 @@ def test_16_login_form_wrong_password_and_account_without_club(device):
     assert nobody.errors == []
 
 
+def open_club(p, club_id):
+    """The console is drawn; the club is chosen in the top bar when the account has more than one (UI-ADMIN-50)."""
+    p.wait_for_selector("nav a[data-page=overview]", timeout=15000)
+    if p.locator("#adClub").count():
+        p.select_option("#adClub", club_id)
+
+
 @needs_database
 def test_16_login_and_the_club_of_the_admin(club, device):
     dev = admin_page(device, "alice")
-    dev.page.wait_for_selector("#adClub", timeout=15000)  # 16.4
-    assert club["club"] in [o.get_attribute("value") for o in dev.page.locator("#adClub option").all()]
+    open_club(dev.page, club["club"])  # 16.4
+    if dev.page.locator("#adClub").count():
+        assert club["club"] in [o.get_attribute("value") for o in dev.page.locator("#adClub option").all()]
+    else:  # only one club: no choice in the top bar (UI-ADMIN-50), « Mon club » in the menu
+        assert dev.page.locator("nav a[data-page=clubs]").inner_text().strip() == "Mon club"
     dev.page.locator("#adOut").click()  # 16.18
     dev.page.wait_for_selector("#adForm", timeout=10000)
 
@@ -78,8 +88,7 @@ def test_16_login_and_the_club_of_the_admin(club, device):
 def test_16_players_teams_memberships(club, device, run_id):
     dev = admin_page(device, "alice")
     p = dev.page
-    p.wait_for_selector("#adClub", timeout=15000)
-    p.select_option("#adClub", club["club"])
+    open_club(p, club["club"])
     team = f"E2E équipe {run_id}"
     p.locator("nav a[data-page=teams]").click()
     p.wait_for_selector("#adNewTeam", timeout=20000)  # the data of the club is loaded and the teams page drawn
@@ -100,7 +109,7 @@ def test_16_players_teams_memberships(club, device, run_id):
     except Exception:
         toasts = p.evaluate("() => window.__toasts")
         raise AssertionError(
-            f"the team was not drawn; server: {seen}; messages: {toasts}; club: {p.input_value('#adClub')!r} (expected {club['club']!r})"
+            f"the team was not drawn; server: {seen}; messages: {toasts}; club: {p.input_value('#adClub') if p.locator('#adClub').count() else 'seul club'!r} (expected {club['club']!r})"
         )
     ask(dev, team)
     create(p, dev, "#adAddTeam, #adNewTeam")  # 16.6
@@ -159,8 +168,7 @@ def test_16_players_teams_memberships(club, device, run_id):
     p.fill("#adQ", player)
     row_with(p, player, other, team)  # 16.12: one player in the two teams
     p.reload()  # 16.17: the data comes from the server
-    p.wait_for_selector("#adClub", timeout=15000)
-    p.select_option("#adClub", club["club"])
+    open_club(p, club["club"])
     p.locator("nav a[data-page=players]").click()  # the console opens on its overview (UI-ADMIN-11)
     p.fill("#adQ", player)
     row_with(p, player, "#12")
@@ -186,7 +194,7 @@ def test_16_rights_of_the_other_accounts(club, device):
 @needs_database
 def test_16_19_narrow_window_keeps_the_list_usable(club, device):
     dev = admin_page(device, "alice")
-    dev.page.wait_for_selector("#adClub", timeout=15000)
+    open_club(dev.page, club["club"])
     dev.page.set_viewport_size({"width": 760, "height": 900})
     dev.page.wait_for_timeout(400)
     # The menu is folded behind the ☰ button above the page: every screen stays reachable, the list keeps its search.

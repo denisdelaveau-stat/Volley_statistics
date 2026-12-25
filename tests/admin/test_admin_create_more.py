@@ -71,16 +71,22 @@ def test_a_player_is_created_in_a_team_with_a_free_number_and_his_sheet_opens(br
 def test_the_club_identity_is_saved_and_a_bad_address_is_refused(browser):
     page, errors = open_console(browser, "clubs")
     page.locator("tr.row").first.click()
-    page.fill("#adFull", "Olympique Antibes Juan-les-Pins Volley")
-    page.fill("#adSite", "www.exemple.fr")
-    page.click("#adIdSave")
-    toast_has(page, "http")
-    assert calls(page, "admin_set_club_identity") == []
-    page.fill("#adSite", "https://exemple.fr")
-    page.click("#adIdSave")
+    # one line a piece of information, « Modifier » opens a small window (UI-ADMIN-51)
+    assert page.locator(".ad-idrow").count() == 2
+    page.click("[data-id-edit=full]")
+    page.fill("#adF_v", "Olympique Antibes Juan-les-Pins Volley")
+    page.click("#adFormOk")
     toast_has(page, "Enregistré")
-    assert calls(page, "admin_set_club_identity") == [{"p_club": "c1", "p_full_name": "Olympique Antibes Juan-les-Pins Volley",
-                                                       "p_website": "https://exemple.fr"}]
+    assert calls(page, "admin_set_club_identity")[-1]["p_full_name"] == "Olympique Antibes Juan-les-Pins Volley"
+    page.click("[data-id-edit=site]")
+    page.fill("#adF_v", "www.exemple.fr")
+    page.click("#adFormOk")
+    assert "http" in page.locator("#adFormErr").inner_text()
+    assert len(calls(page, "admin_set_club_identity")) == 1
+    page.fill("#adF_v", "https://exemple.fr")
+    page.click("#adFormOk")
+    toast_has(page, "Enregistré")
+    assert calls(page, "admin_set_club_identity")[-1]["p_website"] == "https://exemple.fr"
     assert errors == []
 
 
