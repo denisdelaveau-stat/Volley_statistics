@@ -142,6 +142,7 @@ var ASSETS = [
   'aide.html',
   'club-request.html',
   'connexion.html',
+  'rejoindre.html',
   'css/admin.css',
   'js/admin-media.js',
   'js/admin-calendar.js',

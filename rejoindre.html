@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061529">
+<title>Volley Horizon · Rejoindre un club</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: linear-gradient(180deg, #0c2747, #061529 320px); background-color: #061529; color: #e8f3fb;
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 14px) 18px 40px; }
+  header { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+  header a.back { border: 1px solid #1b4f7a; border-radius: 10px; padding: 6px 11px; color: inherit; text-decoration: none; font-weight: 900; }
+  header h1 { margin: 0; font-size: 17px; letter-spacing: .03em; }
+  .langs { margin-left: auto; display: flex; gap: 6px; }
+  .langs button { border: 1px solid #1b4f7a; border-radius: 999px; padding: 5px 10px; background: transparent; color: inherit; font: inherit; font-size: 12px; font-weight: 900; min-height: 32px; }
+  .langs button[aria-pressed="true"] { background: #22d3ee; border-color: #22d3ee; color: #02182f; }
+  p { color: #cfe0ee; margin: 0 0 12px; }
+  label.f { display: block; margin: 14px 0 4px; font-weight: 800; font-size: 14px; }
+  input[type="text"], input[type="email"] { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid #1b4f7a; background: #0a2038; color: inherit; padding: 8px 12px; font: inherit; }
+  input:focus-visible { outline: 2px solid #22d3ee; }
+  .chk { display: flex; gap: 8px; align-items: flex-start; margin: 16px 0 0; font-size: 14px; }
+  .chk input { width: 22px; height: 22px; margin-top: 2px; }
+  a { color: #22d3ee; }
+  button.go, a.go { display: inline-block; margin-top: 16px; min-height: 44px; border: 0; border-radius: 12px; padding: 10px 18px; background: #22d3ee; color: #02182f; font: inherit; font-weight: 900; text-decoration: none; }
+  button.go:disabled { opacity: .6; }
+  .help { margin: 14px 0 0; font-size: 14px; }
+  .wait { padding: 10px 12px; border: 1px solid #2e6b45; border-radius: 10px; background: #12351f; color: #bfe6cc; }
+  .err { color: #ff8a8a; font-weight: 700; min-height: 1.4em; margin: 10px 0 0; }
+  .trap { position: absolute; left: -5000px; width: 1px; height: 1px; overflow: hidden; }
+  #done { display: none; }
+  body.sent #ask { display: none; }
+  body.sent #done { display: block; }
+  body [lang="en"] { display: none; }
+  body.en [lang="fr"] { display: none; }
+  body.en [lang="en"] { display: revert; }
+
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 16px; }
+  .tabs button { min-height: 44px; border: 1px solid #1b4f7a; border-radius: 12px; background: transparent; color: inherit; font: inherit; font-weight: 900; }
+  .tabs button[aria-selected="true"] { background: #22d3ee; border-color: #22d3ee; color: #02182f; }
+  input[type="password"] { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid #1b4f7a; background: #0a2038; color: inherit; padding: 8px 12px; font: inherit; }
+  .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 6px; }
+  .kinds button { text-align: left; vertical-align: top; display: flex; flex-direction: column; justify-content: flex-start; border: 1px solid #1b4f7a; border-radius: 14px; padding: 12px; background: #0a2038; color: inherit; font: inherit; min-height: 44px; }
+  .kinds button[aria-pressed="true"] { border-color: #22d3ee; box-shadow: 0 0 0 2px #22d3ee inset; }
+  .kinds b { display: block; font-size: 16px; }
+  .kinds button > span { display: block; margin-top: 4px; font-size: 13px; color: #cfe0ee; }
+  .kinds b span, .kinds button > span span { font-size: inherit; }
+  .link { background: none; border: 0; color: #22d3ee; font: inherit; text-decoration: underline; padding: 10px 0; min-height: 44px; }
+  .note { padding: 10px 12px; border: 1px solid #2e6b45; border-radius: 10px; background: #12351f; color: #bfe6cc; margin-top: 12px; }
+  [hidden] { display: none !important; }
+  .club { padding: 14px; border: 1px solid #1b4f7a; border-radius: 14px; background: #0a2038; margin: 0 0 14px; }
+  .club b { display: block; font-size: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="back" href="index.html" aria-label="Retour à l’application">‹</a>
+    <h1><span lang="fr">REJOINDRE UN CLUB</span><span lang="en">JOIN A CLUB</span></h1>
+    <div class="langs"><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </header>
+  <div class="club" id="club" hidden><b id="clubName"></b><span id="clubRole"></span></div>
+  <p class="err" id="state" role="alert"></p>
+
+  <section id="paneMe" hidden>
+    <p><span lang="fr">Vous êtes connecté avec</span><span lang="en">You are signed in as</span> <b id="meEmail"></b></p>
+    <button class="go" id="join" type="button"><span lang="fr">Rejoindre le club</span><span lang="en">Join the club</span></button>
+    <p class="help"><button type="button" class="link" id="other"><span lang="fr">Utiliser un autre compte</span><span lang="en">Use another account</span></button></p>
+  </section>
+
+  <section id="paneOut" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabIn" aria-selected="true"><span lang="fr">J’ai un compte</span><span lang="en">I have an account</span></button>
+      <button type="button" role="tab" id="tabUp" aria-selected="false"><span lang="fr">Créer un compte</span><span lang="en">Create an account</span></button>
+    </div>
+    <form id="form" novalidate>
+      <label class="f" for="email"><span lang="fr">Adresse e-mail</span><span lang="en">E-mail address</span></label>
+      <input type="email" id="email" maxlength="200" autocomplete="username" inputmode="email">
+      <label class="f" for="pass"><span lang="fr">Mot de passe</span><span lang="en">Password</span></label>
+      <input type="password" id="pass" maxlength="200" autocomplete="current-password">
+      <div id="upOnly" hidden>
+        <label class="chk"><input type="checkbox" id="age"><span><span lang="fr">J’ai 15 ans ou plus.</span><span lang="en">I am 15 or older.</span></span></label>
+        <label class="chk"><input type="checkbox" id="priv"><span lang="fr">J’ai lu la <a href="privacy.html" target="_blank" rel="noopener">politique de confidentialité</a> et je l’accepte.</span><span lang="en">I have read the <a href="privacy.html?lang=en" target="_blank" rel="noopener">privacy policy</a> and I accept it.</span></label>
+      </div>
+      <p class="err" id="err" role="alert"></p>
+      <button class="go" id="go" type="submit"><span id="goIn"><span lang="fr">Se connecter et rejoindre</span><span lang="en">Sign in and join</span></span><span id="goUp" hidden><span lang="fr">Créer mon compte et rejoindre</span><span lang="en">Create my account and join</span></span></button>
+      <p class="help" id="linkRow"><button type="button" class="link" id="byLink"><span lang="fr">Recevoir un lien de connexion par e-mail</span><span lang="en">Get a sign-in link by e-mail</span></button></p>
+      <p class="note" id="note" role="status" hidden></p>
+    </form>
+  </section>
+</main>
+
+<script src="vendor/supabase/supabase.js"></script>
+<script src="js/sync-config.js"></script>
+<script src="js/sync-account.js"></script>
+<script>
+  // « Rejoindre un club » (UI-ADMIN-47): the page of an invitation link made in the console (UI-ADMIN-46). It reads the
+  // club and the role of the link, lets the person sign in or create an account, then accepts the invitation and opens
+  // the application. The token is kept on this device until it is used, so that a sign-in link by e-mail comes back here.
+  (function () {
+    var lang = 'fr', KEY = 'volleyLive.invite.v1', up = false, info = null;
+    var ROLE = { fr: { COACH: 'comme coach', SCORER: 'comme marqueur' }, en: { COACH: 'as a coach', SCORER: 'as a scorer' } };
+    var MSG = {
+      fr: {
+        none: 'Ce lien d’invitation est incomplet : demandez un nouveau lien à l’administrateur du club.',
+        NOT_FOUND: 'Ce lien d’invitation n’existe pas : demandez un nouveau lien à l’administrateur du club.',
+        USED: 'Ce lien a déjà servi : demandez un nouveau lien à l’administrateur du club.',
+        REVOKED: 'Cette invitation a été annulée par le club.',
+        EXPIRED: 'Ce lien a expiré (7 jours) : demandez un nouveau lien à l’administrateur du club.',
+        email: 'Indiquez une adresse e-mail valide.', pass: 'Indiquez votre mot de passe.', short: 'Le mot de passe doit avoir au moins 8 caractères.',
+        age: 'Cochez « 15 ans ou plus » pour créer un compte.', priv: 'Acceptez la politique de confidentialité pour créer un compte.',
+        bad: 'Adresse e-mail ou mot de passe incorrect.', other: 'La demande n’a pas pu aboutir. Réessayez dans un instant.',
+        sent: 'Un e-mail vous a été envoyé : ouvrez son lien sur cet appareil pour rejoindre le club.',
+        confirm: 'Compte créé. Ouvrez le lien de l’e-mail de confirmation sur cet appareil, puis revenez sur ce lien d’invitation.',
+        joined: 'Vous avez rejoint le club.'
+      },
+      en: {
+        none: 'This invitation link is incomplete: ask the club administrator for a new link.',
+        NOT_FOUND: 'This invitation link does not exist: ask the club administrator for a new link.',
+        USED: 'This link has already been used: ask the club administrator for a new link.',
+        REVOKED: 'This invitation was cancelled by the club.',
+        EXPIRED: 'This link has expired (7 days): ask the club administrator for a new link.',
+        email: 'Enter a valid e-mail address.', pass: 'Enter your password.', short: 'The password must have at least 8 characters.',
+        age: 'Tick “15 or older” to create an account.', priv: 'Accept the privacy policy to create an account.',
+        bad: 'Wrong e-mail address or password.', other: 'The request failed. Try again in a moment.',
+        sent: 'An e-mail has been sent to you: open its link on this device to join the club.',
+        confirm: 'Account created. Open the link of the confirmation e-mail on this device, then come back to this invitation link.',
+        joined: 'You joined the club.'
+      }
+    };
+    var EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+    function $(id) { return document.getElementById(id); }
+    var A = window.VolleyAccount;
+    function set(l) {
+      lang = l;
+      document.body.classList.toggle('en', l === 'en');
+      document.documentElement.lang = l;
+      document.title = 'Volley Horizon · ' + (l === 'en' ? 'Join a club' : 'Rejoindre un club');
+      document.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === l)); });
+      if (info) $('clubRole').textContent = ROLE[lang][info.role] || '';
+    }
+    try { lang = JSON.parse(localStorage.getItem('volleyLive.language.v1') || '"fr"') === 'en' ? 'en' : 'fr'; } catch (e) {}
+    if (/[?&]lang=en\b/.test(location.search)) lang = 'en';
+    set(lang);
+    document.querySelector('.langs').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-lang]');
+      if (b) set(b.getAttribute('data-lang'));
+    });
+    var token = location.hash.replace(/^#/, '');
+    try {
+      if (token) localStorage.setItem(KEY, token);
+      else token = localStorage.getItem(KEY) || '';
+    } catch (e) {}
+    function base() { return location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, ''); }
+    function stop(code) {
+      $('state').textContent = MSG[lang][code] || MSG[lang].other;
+      $('paneMe').hidden = true;
+      $('paneOut').hidden = true;
+    }
+    function client() { return A && A.client && A.client(); }
+    function signedIn() { return A && A.state && A.state().status === 'SIGNED_IN'; }
+    function show() {
+      if (signedIn()) {
+        $('meEmail').textContent = A.state().email || '';
+        $('paneMe').hidden = false;
+        $('paneOut').hidden = true;
+      } else {
+        $('paneMe').hidden = true;
+        $('paneOut').hidden = false;
+      }
+    }
+    function join() {
+      var c = client();
+      if (!c) return stop('other');
+      $('join').disabled = true;
+      Promise.resolve(c.rpc('accept_invitation', { p_token: token })).then(function (r) {
+        if (r && r.error) {
+          $('join').disabled = false;
+          return stop(String(r.error.message || '').indexOf('NOT_FOUND') === 0 ? 'USED' : 'other');
+        }
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        try { if (A.setActiveClub && r && r.data) A.setActiveClub(r.data); } catch (e) {}
+        $('state').textContent = '';
+        $('note').textContent = MSG[lang].joined;
+        location.href = base() + 'index.html';
+      }, function () { $('join').disabled = false; stop('other'); });
+    }
+    $('join').addEventListener('click', join);
+    $('other').addEventListener('click', function () {
+      A.signOut().then(show);
+    });
+    function tab(u) {
+      up = u;
+      $('tabIn').setAttribute('aria-selected', String(!u));
+      $('tabUp').setAttribute('aria-selected', String(u));
+      $('upOnly').hidden = !u;
+      $('goIn').hidden = u;
+      $('goUp').hidden = !u;
+      $('linkRow').hidden = u;
+      $('pass').setAttribute('autocomplete', u ? 'new-password' : 'current-password');
+      $('err').textContent = '';
+    }
+    $('tabIn').addEventListener('click', function () { tab(false); });
+    $('tabUp').addEventListener('click', function () { tab(true); });
+    $('form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var em = $('email').value.trim(), pw = $('pass').value, err = $('err');
+      err.textContent = '';
+      if (!EMAIL.test(em)) { err.textContent = MSG[lang].email; return; }
+      if (!up && !pw) { err.textContent = MSG[lang].pass; return; }
+      if (up && pw.length < 8) { err.textContent = MSG[lang].short; return; }
+      if (up && !$('age').checked) { err.textContent = MSG[lang].age; return; }
+      if (up && !$('priv').checked) { err.textContent = MSG[lang].priv; return; }
+      $('go').disabled = true;
+      (up ? A.signUp(em, pw) : A.signIn(em, pw)).then(function (r) {
+        if (r && r.ok && !r.needsConfirmation) return join();
+        $('go').disabled = false;
+        if (r && r.ok) { $('note').textContent = MSG[lang].confirm; $('note').hidden = false; return; }
+        err.textContent = MSG[lang][up ? 'other' : 'bad'];
+      });
+    });
+    $('byLink').addEventListener('click', function () {
+      var em = $('email').value.trim(), err = $('err');
+      err.textContent = '';
+      if (!EMAIL.test(em)) { err.textContent = MSG[lang].email; return; }
+      A.sendLink(em, base() + 'rejoindre.html').then(function (r) {
+        if (r && r.ok) { $('note').textContent = MSG[lang].sent; $('note').hidden = false; } else err.textContent = MSG[lang].other;
+      });
+    });
+    if (!token) return stop('none');
+    var c = client();
+    if (!c) return stop('other');
+    Promise.resolve(c.rpc('invitation_info', { p_token: token })).then(function (r) {
+      if (r && r.error) return stop(String(r.error.message || '').indexOf('NOT_FOUND') === 0 ? 'NOT_FOUND' : 'other');
+      info = (r && r.data) || {};
+      if (info.state && info.state !== 'VALID') return stop(info.state);
+      $('clubName').textContent = info.club || '';
+      $('clubRole').textContent = ROLE[lang][info.role] || '';
+      $('club').hidden = false;
+      return (A.ready ? A.ready() : Promise.resolve()).then(show);
+    }, function () { stop('other'); });
+  })();
+</script>
+</body>
+</html>

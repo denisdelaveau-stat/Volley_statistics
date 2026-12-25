@@ -21,6 +21,7 @@
     NUMBER_TAKEN: 'Ce numéro est déjà pris dans cette équipe.',
     NAME_TAKEN: 'Une équipe du club porte déjà ce nom.',
     NOT_FOUND: 'Élément introuvable ou accès refusé.',
+    LAST_ADMIN: 'Le club doit garder au moins un administrateur.',
     INVALID_REQUEST: 'Valeur non valide.',
     UNAUTHENTICATED: 'Connectez-vous.',
     CITY_NEEDED: 'Indiquez la ville du club pour apparaître dans l’annuaire.',
@@ -443,11 +444,15 @@
     subscriptions: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4',
     matches: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9c5 1 12 1 17 0M5 18c3-5 4-10 2-15M19 18c-3-5-4-10-2-15',
     links: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
+    members: 'M16 11a3 3 0 1 0 0-6M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M18 15c2.5.5 4 2.5 4 6',
+    'club-matches': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9c5 1 12 1 17 0M5 18c3-5 4-10 2-15M19 18c-3-5-4-10-2-15',
     soon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
   };
   var TITLES = {
     overview: 'Vue d’ensemble',
     clubs: 'Clubs',
+    members: 'Membres',
+    'club-matches': 'Matchs',
     'team-list': 'Équipes',
     calendar: 'Calendrier',
     publication: 'Publication',
@@ -474,9 +479,6 @@
       (count == null ? '' : '<i>' + count + '</i>') +
       '</a>'
     );
-  }
-  function soonLink(label, title) {
-    return '<a class="ad-soon" data-soon="1" title="' + title + '">' + icon('soon') + '<span>' + label + '</span></a>';
   }
   function onPlatformPage() {
     return state.page === 'health' || !!PLATFORM[state.page];
@@ -560,8 +562,8 @@
           navLink('teams', 'Composition') +
           navLink('players', 'Joueurs', d.players.length)
         : '') +
-      soonLink('Coachs &amp; marqueurs', 'Bientôt : ajout et retrait des coachs et marqueurs') +
-      soonLink('Membres &amp; invitations', 'Bientôt : membres et invitations du club') +
+      (d ? navLink('members', 'Membres', membersCount()) : '') +
+      (d ? navLink('club-matches', 'Matchs', clubMatchCount()) : '') +
       (state.platform
         ? '<small class="ad-nav-h">PLATEFORME</small>' +
           navLink(
@@ -581,7 +583,7 @@
           navLink('subscriptions', 'Abonnés', pd.subscriptions ? pd.subscriptions.length : null) +
           navLink('matches', 'Matchs', pd.matches ? pd.matches.length : null) +
           navLink('links', 'Liens partagés', pd.links ? pd.links.length : null)
-        : soonLink('Matchs', 'Réservé aux administrateurs de la plateforme')) +
+        : '') +
       '</nav>' +
       '<div class="ad-me">' +
       '<a href="index.html">← Retour à l’appli</a><a href="aide.html#club" target="_blank" rel="noopener">Aide : créer mon club</a><a href="#" id="adWizard">Création guidée</a></div></aside>' +
@@ -3501,7 +3503,469 @@
     else if (state.page === 'calendar') renderCalendar();
     else if (state.page === 'publication' && state.extra.pub) renderPublication();
     else if (state.page === 'clubs') renderClubs();
+    else if (state.page === 'members') renderMembers();
+    else if (state.page === 'club-matches') renderClubMatches();
     else renderOverview();
+  }
+
+  // ------------------------------------------------------------------------------------------ members (UI-ADMIN-46)
+  // Variant A (product owner, 2026-12-25): the members of the club with their role, changed on the spot; the pending
+  // invitations; « + Inviter un coach ou un marqueur » makes a single-use link (7 days) to give to the person, who opens
+  // rejoindre.html (UI-ADMIN-47). The role ADMIN is never given by a link.
+  var ROLE_LABEL = { ADMIN: 'Administrateur', COACH: 'Coach', SCORER: 'Marqueur' };
+  function membersOf() {
+    return state.members && state.members.club === state.clubId ? state.members : null;
+  }
+  function membersCount() {
+    var m = membersOf();
+    return m && m.data ? m.data.members.length : null;
+  }
+  function loadMembers() {
+    var club = state.clubId;
+    if (!club) return Promise.resolve();
+    return call('admin_club_members', { p_club: club }).then(
+      function (data) {
+        if (club !== state.clubId) return;
+        state.members = { club: club, data: data || { members: [], invitations: [] } };
+        if (state.page === 'members') render();
+      },
+      function () {
+        if (club !== state.clubId) return;
+        state.members = { club: club, error: true };
+        if (state.page === 'members') render();
+      }
+    );
+  }
+  function inviteUrl(token) {
+    return (
+      root.location.href
+        .split('#')[0]
+        .split('?')[0]
+        .replace(/[^/]*$/, '') +
+      'rejoindre.html#' +
+      token
+    );
+  }
+  function memberRow(m) {
+    var role = m.me
+      ? '<span class="ad-pill">' + esc(ROLE_LABEL[m.role] || m.role) + '</span>'
+      : '<select class="ad-in sm" data-member-role="' +
+        esc(m.user_id) +
+        '" aria-label="Rôle de ' +
+        esc(m.email) +
+        '">' +
+        ['ADMIN', 'COACH', 'SCORER']
+          .map(function (r) {
+            return '<option value="' + r + '"' + (r === m.role ? ' selected' : '') + '>' + ROLE_LABEL[r] + '</option>';
+          })
+          .join('') +
+        '</select>';
+    return (
+      '<tr><td><b>' +
+      esc(m.email) +
+      '</b>' +
+      (m.me ? ' <span class="ad-mut">· vous</span>' : '') +
+      '</td><td>' +
+      role +
+      '</td><td>' +
+      esc(day(m.since)) +
+      '</td><td class="ad-r">' +
+      (m.me
+        ? ''
+        : '<button class="ad-btn ghost sm danger" data-member-remove="' + esc(m.user_id) + '">Retirer</button>') +
+      '</td></tr>'
+    );
+  }
+  function renderMembers() {
+    var m = membersOf();
+    if (!m) loadMembers();
+    var body;
+    if (!m) body = '<div class="ad-card ad-ph">Chargement…</div>';
+    else if (m.error) body = '<div class="ad-card"><p class="ad-note">Réservé aux administrateurs du club.</p></div>';
+    else {
+      var inv = m.data.invitations;
+      body =
+        '<div class="ad-card ad-members"><table><thead><tr><th>Membre</th><th>Rôle</th><th>Depuis</th><th></th></tr></thead><tbody>' +
+        m.data.members.map(memberRow).join('') +
+        '</tbody></table></div>' +
+        '<div class="ad-card ad-members"><h2>Invitations en attente <span class="ad-mut">· ' +
+        inv.length +
+        '</span></h2>' +
+        (inv.length
+          ? '<table><tbody>' +
+            inv
+              .map(function (i) {
+                return (
+                  '<tr><td><span class="ad-pill">' +
+                  esc(ROLE_LABEL[i.role] || i.role) +
+                  '</span></td><td class="ad-mut">créée le ' +
+                  esc(day(i.created_at)) +
+                  ' · expire le ' +
+                  esc(day(i.expires_at)) +
+                  '</td><td class="ad-r"><button class="ad-btn ghost sm" data-invite-revoke="' +
+                  esc(i.id) +
+                  '">Annuler l’invitation</button></td></tr>'
+                );
+              })
+              .join('') +
+            '</tbody></table>'
+          : '<p class="ad-note">Aucune invitation en attente.</p>') +
+        '</div>';
+    }
+    renderShell(
+      headHtml(
+        'Membres',
+        'Les personnes qui ont un compte dans le club, et leur rôle.',
+        m && m.data ? '<button class="ad-btn sm" id="adInvite">+ Inviter un coach ou un marqueur</button>' : ''
+      ) + body
+    );
+    var invite = doc.getElementById('adInvite');
+    if (invite) invite.onclick = inviteMember;
+    all('[data-member-role]').forEach(function (sel) {
+      sel.onchange = function () {
+        call('set_member', {
+          p_club: state.clubId,
+          p_user: sel.getAttribute('data-member-role'),
+          p_role: sel.value,
+        }).then(
+          function () {
+            toast('Rôle changé');
+            return loadMembers();
+          },
+          function (e) {
+            toast(errorText(e), true);
+            return loadMembers();
+          }
+        );
+      };
+    });
+    all('[data-member-remove]').forEach(function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-member-remove');
+        var who = (
+          m.data.members.filter(function (x) {
+            return x.user_id === id;
+          })[0] || {}
+        ).email;
+        formDialog({
+          title: 'Retirer du club',
+          submit: 'Retirer',
+          fields: [],
+          note:
+            '« ' + (who || '') + ' » ne fera plus partie du club. Son compte et ses matchs déjà enregistrés restent.',
+          onSubmit: function () {
+            return call('remove_member', { p_club: state.clubId, p_user: id }).then(function () {
+              toast('Membre retiré');
+              return loadMembers();
+            });
+          },
+        });
+      };
+    });
+    all('[data-invite-revoke]').forEach(function (b) {
+      b.onclick = function () {
+        call('revoke_invitation', { p_id: b.getAttribute('data-invite-revoke') }).then(function () {
+          toast('Invitation annulée');
+          return loadMembers();
+        }, fail);
+      };
+    });
+  }
+  function inviteMember() {
+    formDialog({
+      title: 'Inviter dans le club',
+      submit: 'Créer le lien',
+      fields: [
+        {
+          id: 'role',
+          label: 'Rôle',
+          options: [
+            { value: 'COACH', label: 'Coach : Vue coach, équipes, joueurs, saisie' },
+            { value: 'SCORER', label: 'Marqueur : saisie des matchs' },
+          ],
+        },
+      ],
+      note: 'Le lien est à usage unique et valable 7 jours. La personne se connecte ou crée son compte, puis rejoint le club.',
+      onSubmit: function (v) {
+        return call('create_invitation', { p_club: state.clubId, p_role: v.role }).then(function (token) {
+          loadMembers();
+          setTimeout(function () {
+            linkDialog(inviteUrl(token), v.role);
+          }, 0);
+        });
+      },
+    });
+  }
+  function linkDialog(url, role) {
+    var club = (
+      state.clubs.filter(function (k) {
+        return k.id === state.clubId;
+      })[0] || {}
+    ).name;
+    var box = doc.createElement('div');
+    box.id = 'adModal';
+    box.className = 'ad-modal';
+    var mail =
+      'mailto:?subject=' +
+      encodeURIComponent('Invitation : ' + (club || 'club') + ' sur Volley Horizon') +
+      '&body=' +
+      encodeURIComponent(
+        'Bonjour,\n\nVous êtes invité à rejoindre ' +
+          (club || 'le club') +
+          ' comme ' +
+          (ROLE_LABEL[role] || role).toLowerCase() +
+          ' sur Volley Horizon. Ouvrez ce lien (valable 7 jours, à usage unique) :\n' +
+          url +
+          '\n'
+      );
+    box.innerHTML =
+      '<div class="ad-card ad-modal-card" role="dialog" aria-modal="true" aria-labelledby="adLinkT"><h2 id="adLinkT">Lien d’invitation · ' +
+      esc(ROLE_LABEL[role] || role) +
+      '</h2><input class="ad-in" id="adInviteLink" readonly value="' +
+      esc(url) +
+      '"><div class="ad-note">Envoyez-le à la personne : il ne sera plus affiché ensuite. À usage unique, valable 7 jours.</div>' +
+      '<div class="ad-bar"><a class="ad-btn ghost" id="adInviteMail" href="' +
+      esc(mail) +
+      '">E-mail</a><button type="button" class="ad-btn" id="adInviteCopy">Copier le lien</button><button type="button" class="ad-btn ghost" id="adInviteClose">Fermer</button></div></div>';
+    doc.body.appendChild(box);
+    var input = doc.getElementById('adInviteLink');
+    input.select();
+    doc.getElementById('adInviteClose').onclick = function () {
+      box.remove();
+    };
+    doc.getElementById('adInviteCopy').onclick = function () {
+      var done = function () {
+        toast('Lien copié');
+      };
+      if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText)
+        root.navigator.clipboard.writeText(url).then(done, function () {
+          input.select();
+        });
+      else {
+        input.select();
+        try {
+          doc.execCommand('copy');
+          done();
+        } catch (e) {
+          /* the link stays selected */
+        }
+      }
+    };
+  }
+
+  // ------------------------------------------------------------------------------------------ matches (UI-ADMIN-48)
+  // Variant A (product owner, 2026-12-25): the matches of the club in a list like the others (search, team, state,
+  // sort, CSV), the quota of the club above it, « Supprimer » after typing SUPPRIMER (delete_match), never on a live match.
+  var MATCH_STATE = { LIVE: 'En direct', ENDED: 'Terminé', SCHEDULED: 'Pas commencé' };
+  function clubMatchesOf() {
+    return state.matchList && state.matchList.club === state.clubId ? state.matchList : null;
+  }
+  function clubMatchCount() {
+    var m = clubMatchesOf();
+    return m && m.rows ? m.rows.length : null;
+  }
+  function loadClubMatches() {
+    var club = state.clubId;
+    if (!club) return Promise.resolve();
+    return Promise.all([call('club_match_list', { p_club: club }), soft(call('club_storage', { p_club: club }))]).then(
+      function (r) {
+        if (club !== state.clubId) return;
+        state.matchList = { club: club, rows: r[0] || [], storage: r[1] };
+        if (state.page === 'club-matches') render();
+      },
+      function () {
+        if (club !== state.clubId) return;
+        state.matchList = { club: club, error: true };
+        if (state.page === 'club-matches') render();
+      }
+    );
+  }
+  function matchScore(m) {
+    var r = m.result;
+    return r && r.sets && r.sets.length ? r.setsA + '-' + r.setsB : '';
+  }
+  function renderClubMatches() {
+    var m = clubMatchesOf();
+    if (!m) loadClubMatches();
+    state.mf = state.mf || { team: '', status: '' };
+    if (!m || m.error) {
+      renderShell(
+        headHtml('Matchs', 'Les matchs enregistrés par le club.') +
+          '<div class="ad-card ad-ph">' +
+          (m ? 'Les matchs n’ont pas pu être lus.' : 'Chargement…') +
+          '</div>'
+      );
+      return;
+    }
+    var teams = [];
+    m.rows.forEach(function (r) {
+      if (r.team && teams.indexOf(r.team) < 0) teams.push(r.team);
+    });
+    teams.sort();
+    var rows = m.rows.filter(function (r) {
+      return (!state.mf.team || r.team === state.mf.team) && (!state.mf.status || r.status === state.mf.status);
+    });
+    var o = {
+      page: 'club-matches',
+      file: 'matchs.csv',
+      unit: ['match', 'matchs'],
+      attr: 'match',
+      sort: { key: 'date', dir: 'desc' },
+      hint: 'un match en direct ne se supprime pas',
+      empty: 'Aucun match enregistré.',
+      rows: rows,
+      columns: [
+        {
+          key: 'date',
+          label: 'Date',
+          value: function (r) {
+            return r.created_at;
+          },
+          text: function (r) {
+            return day(r.created_at);
+          },
+        },
+        {
+          key: 'team',
+          label: 'Équipe',
+          value: function (r) {
+            return r.team || '';
+          },
+        },
+        {
+          key: 'title',
+          label: 'Match',
+          value: function (r) {
+            return r.title || '';
+          },
+        },
+        {
+          key: 'status',
+          label: 'État',
+          value: function (r) {
+            return MATCH_STATE[r.status] || r.status;
+          },
+          html: function (r) {
+            return (
+              '<span class="ad-ps ' +
+              (r.status === 'LIVE' ? 'b' : r.status === 'ENDED' ? '' : 'w') +
+              '">' +
+              esc(MATCH_STATE[r.status] || r.status) +
+              '</span>'
+            );
+          },
+        },
+        {
+          key: 'score',
+          label: 'Score',
+          value: matchScore,
+        },
+        {
+          key: 'act',
+          label: '',
+          value: function () {
+            return '';
+          },
+          html: function (r) {
+            return r.status === 'LIVE'
+              ? ''
+              : '<button class="ad-btn ghost sm danger" data-match-delete="' + esc(r.id) + '">Supprimer</button>';
+          },
+        },
+      ],
+    };
+    var st = m.storage;
+    var quota =
+      st && st.quota
+        ? '<div class="ad-quota-line"><span class="ad-mut">' +
+          st.used +
+          ' / ' +
+          st.quota +
+          ' matchs</span><span class="ad-qbar"><i style="width:' +
+          Math.min(100, Math.round((100 * st.used) / st.quota)) +
+          '%"></i></span></div>'
+        : '';
+    var sel = function (id, label, opts, cur) {
+      return (
+        '<select class="ad-in" id="' +
+        id +
+        '" aria-label="' +
+        esc(label) +
+        '"><option value="">' +
+        esc(label) +
+        '</option>' +
+        opts
+          .map(function (op) {
+            return (
+              '<option value="' + esc(op[0]) + '"' + (op[0] === cur ? ' selected' : '') + '>' + esc(op[1]) + '</option>'
+            );
+          })
+          .join('') +
+        '</select>'
+      );
+    };
+    renderShell(
+      headHtml('Matchs', 'Les matchs enregistrés par le club.', CSV_BTN) +
+        quota +
+        '<div class="ad-bar">' +
+        searchHtml('club-matches', 'Rechercher un match ou une équipe…') +
+        sel(
+          'adMatchTeam',
+          'Toutes les équipes',
+          teams.map(function (n) {
+            return [n, n];
+          }),
+          state.mf.team
+        ) +
+        sel(
+          'adMatchState',
+          'Tous les états',
+          [
+            ['LIVE', 'En direct'],
+            ['ENDED', 'Terminé'],
+            ['SCHEDULED', 'Pas commencé'],
+          ],
+          state.mf.status
+        ) +
+        '</div>' +
+        listHtml(o)
+    );
+    wireList(o, function () {});
+    doc.getElementById('adMatchTeam').onchange = function (e) {
+      state.mf.team = e.target.value;
+      render();
+    };
+    doc.getElementById('adMatchState').onchange = function (e) {
+      state.mf.status = e.target.value;
+      render();
+    };
+    all('[data-match-delete]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var id = b.getAttribute('data-match-delete');
+        var r = m.rows.filter(function (x) {
+          return x.id === id;
+        })[0];
+        formDialog({
+          title: 'Supprimer le match',
+          submit: 'Supprimer',
+          fields: [{ id: 'word', label: 'Tapez SUPPRIMER pour confirmer' }],
+          note:
+            '« ' +
+            ((r && r.title) || 'Match') +
+            ' » disparaît pour de bon : ses points, son résumé et ses liens de partage avec lui.',
+          check: function (v) {
+            return v.word.toUpperCase() === 'SUPPRIMER' ? '' : 'Tapez SUPPRIMER pour confirmer.';
+          },
+          onSubmit: function () {
+            return call('delete_match', { p_match_id: id }).then(function () {
+              toast('Match supprimé');
+              return loadClubMatches();
+            });
+          },
+        });
+      };
+    });
   }
 
   // ------------------------------------------------------------------------------------------ sign-in and start
