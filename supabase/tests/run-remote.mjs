@@ -38,6 +38,7 @@ const PROBES = [
   ['036_admin_delete_club', "to_regprocedure('public.admin_delete_club(uuid)') is not null"],
   ['037_club_members_list', "to_regprocedure('public.admin_club_members(uuid)') is not null"],
   ['038_club_match_list', "to_regprocedure('public.club_match_list(uuid)') is not null"],
+  ['039_platform_stats', "to_regprocedure('public.admin_platform_stats(integer)') is not null"],
   [
     '035_club_request_dedupe',
     "exists (select 1 from pg_proc where proname = 'attach_club_requests' and prosrc like '%btrim(c.name)%')",

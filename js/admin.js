@@ -446,6 +446,7 @@
     links: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
     members: 'M16 11a3 3 0 1 0 0-6M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M18 15c2.5.5 4 2.5 4 6',
     'club-matches': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9c5 1 12 1 17 0M5 18c3-5 4-10 2-15M19 18c-3-5-4-10-2-15',
+    stats: 'M4 20V11M10 20V5M16 20v-8M21 20H3',
     soon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
   };
   var TITLES = {
@@ -459,6 +460,7 @@
     teams: 'Composition',
     players: 'Joueurs',
     health: 'Santé',
+    stats: 'Statistiques',
   };
   function icon(page) {
     return (
@@ -481,7 +483,7 @@
     );
   }
   function onPlatformPage() {
-    return state.page === 'health' || !!PLATFORM[state.page];
+    return state.page === 'health' || state.page === 'stats' || !!PLATFORM[state.page];
   }
   function crumbHtml() {
     var page = PLATFORM[state.page] ? PLATFORM[state.page].title : TITLES[state.page];
@@ -566,6 +568,7 @@
       (d ? navLink('club-matches', 'Matchs', clubMatchCount()) : '') +
       (state.platform
         ? '<small class="ad-nav-h">PLATEFORME</small>' +
+          navLink('stats', 'Statistiques') +
           navLink(
             'health',
             'Santé' + (pd.health && pd.health.alerts.length ? ' <b class="ad-hdot" title="À regarder"></b>' : '')
@@ -3449,6 +3452,245 @@
     });
   }
 
+  // ---------------------------------------------------------------------------------- statistics (UI-ADMIN-49)
+  var STATS = [
+    { key: 'clubs', label: 'clubs', title: 'Clubs' },
+    { key: 'players', label: 'joueurs', title: 'Joueurs' },
+    { key: 'accounts', label: 'comptes', title: 'Comptes' },
+    { key: 'matches', label: 'matchs', title: 'Matchs' },
+  ];
+  var STATS_DAYS = [7, 30, 90];
+  function statsDay(iso, long) {
+    var p = String(iso).split('-');
+    return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('fr-FR', {
+      day: 'numeric',
+      month: long ? 'long' : 'short',
+    });
+  }
+  // A round step for the four grid lines: 1, 2 or 5 times a power of ten.
+  function statsStep(top) {
+    var raw = Math.max(1, top / 4),
+      p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+    var m = raw / p;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+  }
+  // The total day after day as one line (one series, one axis), with a dot on today, drawn at the width of its box
+  // so the letters keep their size; the hover layer is wired after.
+  function statsChart(days, vals, w) {
+    var h = 240,
+      pl = 40,
+      pr = 12,
+      pt = 10,
+      pb = 26,
+      n = vals.length;
+    var top = Math.max.apply(null, vals.concat([1]));
+    var step = statsStep(top);
+    top = step * 4;
+    function x(i) {
+      return pl + ((w - pl - pr) * i) / Math.max(1, n - 1);
+    }
+    function y(v) {
+      return pt + (h - pt - pb) * (1 - v / top);
+    }
+    var grid = '';
+    for (var k = 0; k <= 4; k++) {
+      grid +=
+        '<line x1="' +
+        pl +
+        '" x2="' +
+        (w - pr) +
+        '" y1="' +
+        y(step * k) +
+        '" y2="' +
+        y(step * k) +
+        '" class="ad-sgrid"/><text x="' +
+        (pl - 8) +
+        '" y="' +
+        (y(step * k) + 4) +
+        '" text-anchor="end">' +
+        step * k +
+        '</text>';
+    }
+    [0, Math.floor((n - 1) / 2), n - 1].forEach(function (i, j) {
+      grid +=
+        '<text x="' +
+        x(i) +
+        '" y="' +
+        (h - 6) +
+        '" text-anchor="' +
+        ['start', 'middle', 'end'][j] +
+        '">' +
+        statsDay(days[i]) +
+        '</text>';
+    });
+    var path = vals
+      .map(function (v, i) {
+        return (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1);
+      })
+      .join('');
+    return (
+      '<svg viewBox="0 0 ' +
+      w +
+      ' ' +
+      h +
+      '" id="adStatsSvg" role="img" aria-label="Total jour après jour">' +
+      grid +
+      '<path d="' +
+      path +
+      '" class="ad-sline"/><circle cx="' +
+      x(n - 1) +
+      '" cy="' +
+      y(vals[n - 1]) +
+      '" r="4" class="ad-sdot"/><line class="ad-scross" y1="' +
+      pt +
+      '" y2="' +
+      (h - pb) +
+      '" visibility="hidden"/><circle class="ad-sdot ad-shover" r="4" visibility="hidden"/><rect x="' +
+      pl +
+      '" y="0" width="' +
+      (w - pl - pr) +
+      '" height="' +
+      h +
+      '" class="ad-shit"/></svg><div class="ad-stip" id="adStatsTip" hidden></div>'
+    );
+  }
+  function wireStatsHover(days, vals, w) {
+    var svg = doc.getElementById('adStatsSvg');
+    if (!svg) return;
+    var box = svg.parentNode,
+      tip = doc.getElementById('adStatsTip'),
+      cross = svg.querySelector('.ad-scross'),
+      dot = svg.querySelector('.ad-shover'),
+      hit = svg.querySelector('.ad-shit'),
+      n = vals.length,
+      pl = 40,
+      span = w - 40 - 12;
+    var top = statsStep(Math.max.apply(null, vals.concat([1]))) * 4;
+    hit.addEventListener('mousemove', function (e) {
+      var r = svg.getBoundingClientRect();
+      var sx = ((e.clientX - r.left) * w) / r.width;
+      var i = Math.max(0, Math.min(n - 1, Math.round(((sx - pl) / span) * (n - 1))));
+      var cx = pl + (span * i) / Math.max(1, n - 1),
+        cy = 10 + 204 * (1 - vals[i] / top);
+      cross.setAttribute('x1', cx);
+      cross.setAttribute('x2', cx);
+      cross.setAttribute('visibility', 'visible');
+      dot.setAttribute('cx', cx);
+      dot.setAttribute('cy', cy);
+      dot.setAttribute('visibility', 'visible');
+      tip.textContent = statsDay(days[i], true) + ' : ' + vals[i];
+      tip.hidden = false;
+      var b = box.getBoundingClientRect();
+      tip.style.left = Math.min(e.clientX - b.left + 12, b.width - 150) + 'px';
+      tip.style.top = e.clientY - b.top - 34 + 'px';
+    });
+    hit.addEventListener('mouseleave', function () {
+      tip.hidden = true;
+      cross.setAttribute('visibility', 'hidden');
+      dot.setAttribute('visibility', 'hidden');
+    });
+  }
+  function renderStats() {
+    var days = state.statsDays || 30;
+    var key = state.statsKey || 'clubs';
+    var cache = state.platformData.stats || {};
+    var st = cache[days];
+    var seg =
+      '<div class="ad-seg ad-sseg" role="radiogroup" aria-label="Période" id="adStatsDays">' +
+      STATS_DAYS.map(function (d) {
+        return (
+          '<button role="radio" data-days="' + d + '" aria-checked="' + (d === days) + '">' + d + ' jours</button>'
+        );
+      }).join('') +
+      '</div>';
+    if (!st) {
+      renderShell(headHtml('Statistiques', 'Toute la plateforme · chargement…') + seg);
+      wireStatsDays();
+      soft(call('admin_platform_stats', { p_days: days })).then(function (r) {
+        cache[days] = r || { unavailable: true };
+        state.platformData.stats = cache;
+        if (state.page === 'stats') render();
+      });
+      return;
+    }
+    if (st.unavailable || !st.days) {
+      renderShell(
+        headHtml('Statistiques', 'Statistiques indisponibles : le serveur ne répond pas ou n’a pas la migration 039.') +
+          seg
+      );
+      wireStatsDays();
+      return;
+    }
+    var def = STATS.filter(function (m) {
+      return m.key === key;
+    })[0];
+    var tiles = STATS.map(function (m) {
+      var v = st[m.key] || [];
+      var now = v[v.length - 1] || 0;
+      var gain = now - (v[0] || 0);
+      return (
+        '<button class="ad-tile ad-stile' +
+        (m.key === key ? ' sel' : '') +
+        '" data-stat="' +
+        m.key +
+        '" aria-pressed="' +
+        (m.key === key) +
+        '"><span>' +
+        m.label +
+        ' · <em>+' +
+        gain +
+        ' en ' +
+        days +
+        ' j</em></span><b>' +
+        now +
+        '</b></button>'
+      );
+    }).join('');
+    // The first value is the day before the period: it only gives the gain, the curve starts the day after.
+    var shownDays = st.days.slice(1),
+      shownVals = (st[key] || []).slice(1);
+    var rows = shownDays
+      .map(function (d, i) {
+        return '<tr><td>' + statsDay(d, true) + '</td><td>' + shownVals[i] + '</td></tr>';
+      })
+      .reverse()
+      .join('');
+    renderShell(
+      headHtml('Statistiques', 'Toute la plateforme · comptés d’après leur date de création') +
+        seg +
+        '<div class="ad-tiles ad-stiles">' +
+        tiles +
+        '</div><div class="ad-box ad-schart" id="adStatsChart"><h3>' +
+        def.title +
+        ' : total jour après jour</h3>' +
+        '<div id="adStatsPlot"></div>' +
+        '<details class="ad-stable"><summary>Voir les chiffres</summary><table><thead><tr><th>Jour</th><th>' +
+        def.title +
+        '</th></tr></thead><tbody>' +
+        rows +
+        '</tbody></table></details></div>'
+    );
+    wireStatsDays();
+    all('[data-stat]').forEach(function (b) {
+      b.onclick = function () {
+        state.statsKey = b.getAttribute('data-stat');
+        render();
+      };
+    });
+    var plot = doc.getElementById('adStatsPlot');
+    var pw = Math.max(280, Math.round(plot.clientWidth || 760));
+    plot.innerHTML = statsChart(shownDays, shownVals, pw);
+    wireStatsHover(shownDays, shownVals, pw);
+  }
+  function wireStatsDays() {
+    all('#adStatsDays [data-days]').forEach(function (b) {
+      b.onclick = function () {
+        state.statsDays = +b.getAttribute('data-days');
+        render();
+      };
+    });
+  }
+
   // ------------------------------------------------------------------------------------------ wizard (UI-ADMIN-35)
   function wizardContext() {
     return {
@@ -3482,6 +3724,10 @@
     return !W.finished(ctx) && !W.postponed(ctx);
   }
   function render() {
+    if (state.page === 'stats') {
+      if (state.platform) return renderStats();
+      state.page = 'overview';
+    }
     if (state.page === 'health') {
       if (state.platform) return renderHealth();
       state.page = 'overview';

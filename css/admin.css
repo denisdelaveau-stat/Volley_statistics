@@ -1684,3 +1684,95 @@ tr.ad-hdet td {
   height: 100%;
   background: #12d6f2;
 }
+/* « Statistiques » of the platform (UI-ADMIN-49, variant B): the tiles choose the curve, one line, one axis. */
+.ad-sseg {
+  display: inline-flex;
+  margin: 4px 0 0;
+}
+.ad-sseg button {
+  flex: none;
+  padding: 8px 14px;
+}
+.ad-stiles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ad-stile.sel {
+  border: 2px solid var(--ad-accent);
+  padding: 13px 15px;
+}
+.ad-stile em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--ad-soft);
+}
+.ad-schart {
+  position: relative;
+}
+#adStatsPlot {
+  position: relative;
+}
+.ad-schart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ad-schart text {
+  font-size: 12px;
+  fill: var(--ad-mut);
+}
+.ad-sgrid {
+  stroke: var(--ad-row);
+}
+.ad-sline {
+  fill: none;
+  stroke: var(--ad-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.ad-sdot {
+  fill: var(--ad-accent);
+  stroke: var(--ad-card);
+  stroke-width: 2;
+}
+.ad-scross {
+  stroke: var(--ad-mut);
+  stroke-dasharray: 3 3;
+}
+.ad-shit {
+  fill: transparent;
+}
+.ad-stip {
+  position: absolute;
+  pointer-events: none;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: var(--ad-text);
+  color: var(--ad-bg);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ad-stable {
+  margin-top: 8px;
+  font-size: 14px;
+}
+.ad-stable summary {
+  cursor: pointer;
+  color: var(--ad-accent);
+  font-weight: 700;
+}
+.ad-stable table {
+  margin-top: 6px;
+  border-collapse: collapse;
+}
+.ad-stable td,
+.ad-stable th {
+  padding: 4px 18px 4px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--ad-row);
+}
+@media (max-width: 760px) {
+  .ad-stiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
