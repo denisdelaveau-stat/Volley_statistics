@@ -57,7 +57,7 @@ def test_16_login_form_wrong_password_and_account_without_club(device):
     dev = device("pc")
     dev.page.goto(ADMIN_URI)
     dev.page.wait_for_selector("#adForm", timeout=15000)  # 16.2
-    assert "Administration" in dev.page.inner_text("body")
+    assert "Connexion à la console" in dev.page.inner_text("body")  # sign-in screen A (UI-ADMIN-39)
     bad = admin_page(device, "samir", password="wrong-password-1")
     bad.page.wait_for_selector("text=E-mail ou mot de passe incorrect.", timeout=15000)  # 16.3
     nobody = admin_page(device, "samir")  # 16.15: a supporter (or any account without a club to manage)
