@@ -18,15 +18,33 @@ const data = {
 
 test('the file is read with « ; », « , » or a tab, quotes and headers without accents', () => {
   const semi = A.parsePlayersCsv('\uFEFFNom Prénom;Poste;Numéro\r\nDupont Léa;Passeur;4\r\n\r\n');
-  assert.deepEqual(semi.rows.map((r) => [r.line, r.name, r.pos, r.number]), [[2, 'Dupont Léa', 'setter', 4]]);
+  assert.deepEqual(
+    semi.rows.map((r) => [r.line, r.name, r.pos, r.number]),
+    [[2, 'Dupont Léa', 'setter', 4]]
+  );
   const comma = A.parsePlayersCsv('numero,nom,poste\n7,"Roux, Jade",Libéro\n');
-  assert.deepEqual(comma.rows.map((r) => [r.name, r.pos, r.number]), [['Roux, Jade', 'libero', 7]]);
+  assert.deepEqual(
+    comma.rows.map((r) => [r.name, r.pos, r.number]),
+    [['Roux, Jade', 'libero', 7]]
+  );
   const tab = A.parsePlayersCsv('Name\tPosition\tNumber\nAmy  Lee\tOutside hitter\t#12\n');
-  assert.deepEqual(tab.rows.map((r) => [r.name, r.pos, r.number]), [['Amy Lee', 'oh', 12]]);
+  assert.deepEqual(
+    tab.rows.map((r) => [r.name, r.pos, r.number]),
+    [['Amy Lee', 'oh', 12]]
+  );
 });
 
 test('positions in French, in English or as codes of the console', () => {
-  const words = { R4: 'oh', Po: 'opp', C: 'mb', Pa: 'setter', L: 'libero', Centrale: 'mb', Pointue: 'opp', setter: 'setter' };
+  const words = {
+    R4: 'oh',
+    Po: 'opp',
+    C: 'mb',
+    Pa: 'setter',
+    L: 'libero',
+    Centrale: 'mb',
+    Pointue: 'opp',
+    setter: 'setter',
+  };
   for (const [w, k] of Object.entries(words)) assert.equal(A.positionOf(w), k, w);
   assert.equal(A.positionOf('Ailier'), '');
 });
