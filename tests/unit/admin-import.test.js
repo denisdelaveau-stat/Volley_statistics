@@ -93,3 +93,23 @@ test('a number held in the team by a player who is not in the line is refused', 
   const other = A.planImport(data, 't2', A.parsePlayersCsv('Nom;Poste;Numéro\nDupont Léa;Passeur;3\n').rows);
   assert.equal(other[0].status, 'new');
 });
+
+test('a file without a line of headers is read as Nom Prénom, Poste, Numéro from its first line', () => {
+  const csv =
+    'Samuel Caille, Central, 10\nElissey Mirochkin, Réceptionneur Attaquant, 01\nKyrsan Mirochkin, Libero, 12\n';
+  const r = A.parsePlayersCsv(csv);
+  assert.deepEqual(
+    r.rows.map((x) => [x.line, x.name, x.pos, x.number]),
+    [
+      [1, 'Samuel Caille', 'mb', 10],
+      [2, 'Elissey Mirochkin', 'oh', 1],
+      [3, 'Kyrsan Mirochkin', 'libero', 12],
+    ]
+  );
+  // A first line that is neither headers nor a player is still refused.
+  assert.match(
+    A.parsePlayersCsv('Liste des joueurs\nSamuel Caille, Central, 10\n').error,
+    /avec ou sans ligne d’en-têtes/
+  );
+  assert.match(A.parsePlayersCsv('Samuel Caille, Ailier, 10\n').error, /Nom Prénom, Poste, Numéro/);
+});

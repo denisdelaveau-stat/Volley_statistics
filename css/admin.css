@@ -35,6 +35,7 @@
     --ad-soft: #223555;
     --ad-mut: #5b6f8f;
     --ad-accent: #0a8fa8;
+    --ad-chip: #e9edf3; /* the player cards of Composition: a very light grey (UI-ADMIN-54) */
   }
 }
 * {
@@ -343,30 +344,50 @@ tr.row:hover td {
   font-weight: 800;
   border: 1px solid;
 }
-.p-Pa {
-  color: #ffd24a;
-  border-color: #ffd24a66;
-  background: #ffd24a14;
+/* Colours of the positions, those of the application (css/player-card.css --role-*): base, light surface, text
+   (UI-ADMIN-54). Dark theme: the base on a faint tint; light theme: solid surface, dark text, readable for the libero. */
+.p-R4 {
+  --rc: #eb6f7a;
+  --rs: #ffd1d6;
+  --rt: #50141b;
 }
 .p-Po {
-  color: #7cc4ff;
-  border-color: #7cc4ff66;
-  background: #7cc4ff14;
-}
-.p-R4 {
-  color: #ff8a9a;
-  border-color: #ff8a9a66;
-  background: #ff8a9a14;
+  --rc: #4fa8e8;
+  --rs: #cfeafa;
+  --rt: #0a3555;
 }
 .p-C {
-  color: #6fe3a3;
-  border-color: #6fe3a366;
-  background: #6fe3a314;
+  --rc: #63c985;
+  --rs: #c9f0d6;
+  --rt: #123d24;
+}
+.p-Pa {
+  --rc: #f2c94c;
+  --rs: #fff0a8;
+  --rt: #4a3600;
 }
 .p-L {
-  color: #cfd6e0;
-  border-color: #cfd6e066;
-  background: #cfd6e014;
+  --rc: #9aa5b1;
+  --rs: #dce1e6;
+  --rt: #26313d;
+}
+.ad-pill[class*='p-'] {
+  color: var(--rc);
+  border-color: color-mix(in srgb, var(--rc) 45%, transparent);
+  background: color-mix(in srgb, var(--rc) 10%, transparent);
+}
+/* Composition: the number in the colour of the position, as the player token of the application. */
+.ad-chip[class*='p-'] .ad-num {
+  background: var(--rc);
+  border-color: var(--rc);
+  color: var(--rt);
+}
+@media (prefers-color-scheme: light) {
+  .ad-pill[class*='p-'] {
+    color: var(--rt);
+    border-color: var(--rc);
+    background: var(--rs);
+  }
 }
 .ad-chipteam {
   display: inline-block;
@@ -434,7 +455,7 @@ tr.row:hover td {
   display: flex;
   align-items: center;
   gap: 10px;
-  background: var(--ad-field);
+  background: var(--ad-chip, var(--ad-field));
   border: 1px solid var(--ad-line);
   border-radius: 12px;
   padding: 7px 9px;

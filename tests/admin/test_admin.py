@@ -58,3 +58,23 @@ def test_teams_board_drag_a_player_into_a_team_takes_the_first_free_number(brows
     page.wait_for_function("document.querySelectorAll('.ad-drop[data-team=\"t2\"] .ad-chip').length === 0")
     assert not errors
     page.close()
+
+
+def test_the_cards_of_composition_carry_the_colour_of_the_position(browser):
+    # UI-ADMIN-54: the number in the colour of the position (as the player token of the application), on a light grey
+    # card; the position labels are solid and readable in the light theme (the libero too).
+    page = browser.new_page(viewport={"width": 1280, "height": 860}, color_scheme="light")
+    page.route("**/js/sync-account.js", lambda r: r.fulfill(content_type="text/javascript", body=FAKE_ACCOUNT))
+    page.goto(ADMIN_URI)
+    page.wait_for_selector("nav a")
+    page.locator("nav a[data-page=teams]").click()
+    chip = page.locator('.ad-drop[data-team="t1"] .ad-chip', has_text="Inès Dubois")
+    assert "p-Po" in chip.get_attribute("class")
+    num = chip.locator(".ad-num").evaluate("e => getComputedStyle(e).backgroundColor")
+    assert num == "rgb(79, 168, 232)"  # --role-opp of the application
+    card = chip.evaluate("e => getComputedStyle(e).backgroundColor")
+    column = page.locator('.ad-col').first.evaluate("e => getComputedStyle(e).backgroundColor")
+    assert card != column and card != "rgb(255, 255, 255)"  # never white on white
+    pill = chip.locator(".ad-pill").evaluate("e => getComputedStyle(e).color")
+    assert pill == "rgb(10, 53, 85)"  # dark text on the light surface
+    page.close()
