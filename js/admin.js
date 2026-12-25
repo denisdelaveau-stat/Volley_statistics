@@ -25,11 +25,11 @@
     UNAUTHENTICATED: 'Connectez-vous.',
     CITY_NEEDED: 'Indiquez la ville du club pour apparaître dans l’annuaire.',
     PERSONAL: 'Un club personnel n’apparaît jamais dans l’annuaire.',
-    CLUB_NAME_TAKEN: 'Un club de cette ville porte déjà ce nom dans l’annuaire. Précise le nom ou contacte-nous.',
+    CLUB_NAME_TAKEN: 'Un club de cette ville porte déjà ce nom dans l’annuaire. Précisez le nom ou contactez-nous.',
     SUSPENDED: 'Ce club est suspendu : il ne peut pas apparaître dans l’annuaire.',
     FORBIDDEN:
-      'Ton compte n’est pas autorisé à créer un club. Demande l’autorisation à l’administrateur de la plateforme.',
-    TOO_SOON: 'Une lecture vient d’être faite ou demandée : réessaie dans 10 minutes.',
+      'Votre compte n’est pas autorisé à créer un club. Demandez l’autorisation à l’administrateur de la plateforme.',
+    TOO_SOON: 'Une lecture vient d’être faite ou demandée : réessayez dans 10 minutes.',
   };
 
   // ------------------------------------------------------------------------------------------ model (pure)
@@ -1058,7 +1058,7 @@
       submit: 'Suspendre',
       fields: [],
       note:
-        'Le club disparaît de l’annuaire et de toutes les pages publiques. Son administrateur ne peut plus l’y remettre tant que tu ne l’as pas rétabli. ' +
+        'Le club disparaît de l’annuaire et de toutes les pages publiques. Son administrateur ne peut plus l’y remettre tant que vous ne l’avez pas rétabli. ' +
         (c ? '« ' + c.name + ' »' : ''),
       onSubmit: function () {
         go2();
@@ -1241,11 +1241,11 @@
         { id: 'site', label: 'Lien du site web', optional: true, placeholder: 'https://…' },
       ],
       privacy: true,
-      note: 'Le club n’apparaît pas dans l’annuaire public tant que tu ne l’as pas décidé, dans sa fiche.',
+      note: 'Le club n’apparaît pas dans l’annuaire public tant que vous ne l’avez pas décidé, dans sa fiche.',
       check: function (v) {
-        if (!v.name) return 'Indique le nom du club.';
+        if (!v.name) return 'Indiquez le nom du club.';
         if (v.site && !SITE.test(v.site)) return 'Le lien doit commencer par http:// ou https://.';
-        if (!v.privacy) return 'Accepte la politique de confidentialité pour créer le club.';
+        if (!v.privacy) return 'Acceptez la politique de confidentialité pour créer le club.';
         return '';
       },
       onSubmit: function (v) {
@@ -1276,13 +1276,13 @@
       fields: [{ id: 'name', label: 'Nom de l’équipe', placeholder: 'Prénationale M' }],
       note: 'La photo de l’équipe (facultative, avec l’accord des personnes) et ses joueurs s’ajoutent dans sa fiche, juste après.',
       check: function (v) {
-        return v.name ? '' : 'Indique le nom de l’équipe.';
+        return v.name ? '' : 'Indiquez le nom de l’équipe.';
       },
       onSubmit: function (v) {
         return call('admin_create_team', { p_club: state.clubId, p_name: v.name }).then(function (id) {
           state.sel['team-list'] = id;
           state.page = 'team-list';
-          toast('Équipe créée : ajoute sa photo, puis ses joueurs dans « Composition ».');
+          toast('Équipe créée : ajoutez sa photo, puis ses joueurs dans « Composition ».');
           return load();
         });
       },
@@ -2044,7 +2044,7 @@
     if (confirmBtn)
       confirmBtn.onclick = function () {
         var name = doc.getElementById('adOffTeam').value;
-        if (!name) return toast('Choisis ton équipe dans la liste.', true);
+        if (!name) return toast('Choisissez votre équipe dans la liste.', true);
         call('confirm_official_team', { p_team: teamId, p_name: name }).then(function () {
           toast('Équipe confirmée : import au prochain passage');
           return load();
@@ -2463,7 +2463,7 @@
       ],
       note: 'Le numéro est proposé automatiquement (modifiable dans la fiche). La photo du joueur, facultative et avec son accord, s’ajoute dans la fiche, juste après.',
       check: function (v) {
-        return v.name ? '' : 'Indique le nom du joueur.';
+        return v.name ? '' : 'Indiquez le nom du joueur.';
       },
       onSubmit: function (v) {
         return call('admin_create_player', { p_club: state.clubId, p_name: v.name }).then(function (id) {
@@ -2541,15 +2541,13 @@
       esc(p.name) +
       '</h2><button class="ad-btn ghost sm" id="adClose">Fermer ✕</button></div>' +
       '<p class="ad-mut">Identité du joueur : une seule fiche, quel que soit le nombre d’équipes.</p>' +
-      '<label class="ad-mut" for="adName">Nom</label><input class="ad-in" id="adName" value="' +
+      '<div class="ad-line"><label class="ad-mut" for="adName">Nom</label><input class="ad-in" id="adName" value="' +
       esc(p.name) +
-      '" style="width:100%;margin:4px 0 6px">' +
-      '<button class="ad-btn ghost sm" id="adRenamePlayer">Renommer</button>' +
-      '<label class="ad-mut" for="adLicence" style="display:block;margin-top:10px">Numéro de licence (visible des administrateurs du club seulement)</label>' +
-      '<input class="ad-in" id="adLicence" maxlength="30" value="' +
+      '"><button class="ad-btn ghost sm" id="adRenamePlayer">Renommer</button></div>' +
+      '<div class="ad-line"><label class="ad-mut" for="adLicence">Licence</label><input class="ad-in" id="adLicence" maxlength="30" value="' +
       esc((state.extra && state.extra.licences && state.extra.licences[p.id]) || '') +
-      '" style="width:100%;margin:4px 0 6px">' +
-      '<button class="ad-btn ghost sm" id="adSaveLicence">Enregistrer la licence</button>' +
+      '"><button class="ad-btn ghost sm" id="adSaveLicence" title="Enregistrer la licence">Enregistrer</button></div>' +
+      '<p class="ad-mut ad-hint">Numéro de licence : visible des administrateurs du club seulement.</p>' +
       '<h3>Photo · carte MVP</h3>' +
       mediaBlock('PLAYER', p.id, p.photo_path, p.photo_consent_at) +
       '<h3>Appartenances</h3>' +
@@ -3036,7 +3034,7 @@
   function requestActions(r) {
     if (r.state === 'PENDING')
       return (
-        '<p class="ad-note">Le club est créé quand la personne clique sur le lien reçu à cette adresse. En cas de doute, renvoie l’e-mail pour qu’elle confirme de nouveau, ou annule la demande.</p>' +
+        '<p class="ad-note">Le club est créé quand la personne clique sur le lien reçu à cette adresse. En cas de doute, renvoyez l’e-mail pour qu’elle confirme de nouveau, ou annulez la demande.</p>' +
         '<div class="ad-acts"><button class="ad-btn" id="adResend">Renvoyer l’e-mail de confirmation</button><button class="ad-btn ghost danger" id="adRefuse">Annuler la demande…</button></div>'
       );
     if (r.state === 'REFUSED' && r.reason) return '<p class="ad-note">Motif : ' + esc(r.reason) + '</p>';
@@ -3068,7 +3066,7 @@
           head +
             'L’e-mail n’est pas parti (' +
             ((res && res.error) || 'erreur') +
-            ') : réessaie avec « Renvoyer l’e-mail ».',
+            ') : réessayez avec « Renvoyer l’e-mail ».',
           true
         );
       return res;
@@ -3387,7 +3385,7 @@
       storage: root.localStorage,
       done: function (finished) {
         state.page = 'overview';
-        if (finished) toast('Ton club est prêt.');
+        if (finished) toast('Votre club est prêt.');
         return load();
       },
     };
@@ -3441,15 +3439,15 @@
       pw: 'Connexion à la console',
       link: 'Connexion à la console',
       forgot: 'Mot de passe oublié',
-      sent: 'Regarde ta boîte e-mail',
+      sent: 'Regardez votre boîte e-mail',
       newpw: 'Nouveau mot de passe',
     }[mode];
     var sub = {
-      pw: 'Gère ton club, tes équipes et tes joueurs.',
-      link: 'Pas besoin de mot de passe : un lien t’ouvre la console.',
-      forgot: 'On t’envoie un lien pour en choisir un nouveau.',
+      pw: 'Gérez votre club, vos équipes et vos joueurs.',
+      link: 'Pas besoin de mot de passe : un lien vous ouvre la console.',
+      forgot: 'On vous envoie un lien pour en choisir un nouveau.',
       sent: '',
-      newpw: 'Choisis-le pour les prochaines connexions (8 caractères au moins).',
+      newpw: 'Choisissez-le pour les prochaines connexions (8 caractères au moins).',
     }[mode];
     function field(id, label, type, value, extra) {
       return (
@@ -3500,13 +3498,13 @@
       body =
         '<p class="ad-lnote" role="status">Lien envoyé à <b>' +
         esc(email) +
-        '</b>. Ouvre-le sur cet appareil. Rien reçu ? Regarde tes courriers indésirables.</p>' +
+        '</b>. Ouvrez-le sur cet appareil. Rien reçu ? Regardez vos courriers indésirables.</p>' +
         '<button class="ad-btn" type="button" id="adAgain">Renvoyer le lien</button><div class="ad-llinks"><button type="button" class="ad-lnk" id="adBack">Changer d’adresse</button></div>';
     else
       body =
         '<form id="adForm">' +
         field('adNew', 'Nouveau mot de passe', 'password', '', 'autocomplete="new-password"') +
-        field('adNew2', 'Confirme-le', 'password', '', 'autocomplete="new-password"') +
+        field('adNew2', 'Confirmez-le', 'password', '', 'autocomplete="new-password"') +
         '<button class="ad-btn" type="submit">Enregistrer et entrer</button></form><div class="ad-llinks"><button type="button" class="ad-lnk" id="adCancelPw">Plus tard</button></div>';
     $app.innerHTML =
       '<div class="ad-login ad-lw"><div class="ad-lcard"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div><h1>' +
@@ -3553,7 +3551,11 @@
         if (mode === 'pw')
           return acc.signIn(mail, doc.getElementById('adPass').value).then(function (r) {
             if (r && r.ok === false)
-              return go2('pw', 'E-mail ou mot de passe incorrect. Tu peux aussi recevoir un lien par e-mail.', mail);
+              return go2(
+                'pw',
+                'E-mail ou mot de passe incorrect. Vous pouvez aussi recevoir un lien par e-mail.',
+                mail
+              );
             start();
           });
         if (mode === 'link' || mode === 'forgot')
@@ -3568,15 +3570,15 @@
         if (p.length < 8) return go2('newpw', 'Au moins 8 caractères.');
         acc.updatePassword(p).then(function (r) {
           if (r && r.ok) return start();
-          go2('newpw', 'Impossible d’enregistrer ce mot de passe. Réessaie.');
+          go2('newpw', 'Impossible d’enregistrer ce mot de passe. Réessayez.');
         });
       };
   }
   function sendError(r) {
     var e = String((r && r.error) || '');
     return /rate|limit|seconds/i.test(e)
-      ? 'Trop d’e-mails envoyés pour l’instant. Réessaie dans quelques minutes.'
-      : 'L’e-mail n’est pas parti. Vérifie l’adresse et réessaie.';
+      ? 'Trop d’e-mails envoyés pour l’instant. Réessayez dans quelques minutes.'
+      : 'L’e-mail n’est pas parti. Vérifiez l’adresse et réessayez.';
   }
 
   // The link of the e-mail of the approval comes back with the tokens in the address (implicit flow, it works on any

@@ -78,9 +78,9 @@
       club = ctx.state.data.club;
     return {
       body:
-        '<p class="wz-p">Ton club est créé : <b>' +
+        '<p class="wz-p">Votre club est créé : <b>' +
         esc(club.name) +
-        '</b>. Complète son identité (tu pourras la changer plus tard dans la console).</p>' +
+        '</b>. Complétez son identité (vous pourrez la changer plus tard dans la console).</p>' +
         field(
           'Nom complet (facultatif)',
           '<input class="ad-in" id="wzFull" value="' + esc(id.fullName || '') + '" placeholder="Association sportive…">'
@@ -106,7 +106,7 @@
       teams = ctx.state.data.teams || [];
     return {
       body:
-        '<p class="wz-p">Crée ta première équipe. Tu pourras en ajouter d’autres, avec leur photo, dans la console.</p>' +
+        '<p class="wz-p">Créez votre première équipe. Vous pourrez en ajouter d’autres, avec leur photo, dans la console.</p>' +
         (teams.length
           ? '<ul class="wz-list">' +
             teams
@@ -134,7 +134,7 @@
         ),
       next: function () {
         var name = $(ctx, 'wzTeam').value.trim();
-        if (!name) return teams.length ? Promise.resolve() : Promise.reject('Indique le nom de l’équipe.');
+        if (!name) return teams.length ? Promise.resolve() : Promise.reject('Indiquez le nom de l’équipe.');
         return ctx.call('admin_create_team', { p_club: ctx.state.clubId, p_name: name }).then(function (id) {
           return ctx.call('set_team_visibility', { p_team: id, p_level: $(ctx, 'wzLevel').value });
         });
@@ -158,10 +158,10 @@
         return m.team_id === team;
       });
     });
-    if (!teams.length) return { body: '<p class="wz-p">Crée d’abord une équipe (étape précédente).</p>', next: null };
+    if (!teams.length) return { body: '<p class="wz-p">Créez d’abord une équipe (étape précédente).</p>', next: null };
     return {
       body:
-        '<p class="wz-p">Ajoute tes joueurs, l’un après l’autre. Le numéro est proposé automatiquement ; la photo et la licence se saisissent ensuite dans la console.</p>' +
+        '<p class="wz-p">Ajoutez vos joueurs, l’un après l’autre. Le numéro est proposé automatiquement ; la photo et la licence se saisissent ensuite dans la console.</p>' +
         field(
           'Équipe',
           '<select class="ad-in" id="wzPTeam">' +
@@ -208,7 +208,7 @@
         $(ctx, 'wzAddPlayer').onclick = function () {
           var name = $(ctx, 'wzPName').value.trim(),
             t = $(ctx, 'wzPTeam').value;
-          if (!name) return ctx.toast('Indique le nom du joueur.', true);
+          if (!name) return ctx.toast('Indiquez le nom du joueur.', true);
           write(ctx, 'team', t);
           ctx
             .call('admin_create_player', { p_club: ctx.state.clubId, p_name: name })
@@ -244,7 +244,7 @@
       dir = ctx.state.extra.dir || {};
     return {
       body:
-        '<p class="wz-p">L’annuaire des clubs permet aux supporters de trouver ton club et de suivre ses équipes publiques. C’est ton choix, tu peux le changer à tout moment.</p>' +
+        '<p class="wz-p">L’annuaire des clubs permet aux supporters de trouver votre club et de suivre ses équipes publiques. C’est votre choix, vous pouvez le changer à tout moment.</p>' +
         field('Ville', '<input class="ad-in" id="wzCity" value="' + esc(dir.city || '') + '">') +
         '<label class="wz-check"><input type="checkbox" id="wzListed"' +
         (dir.listed ? ' checked' : '') +
@@ -252,7 +252,7 @@
       next: function () {
         var listed = $(ctx, 'wzListed').checked,
           city = $(ctx, 'wzCity').value.trim();
-        if (listed && !city) return Promise.reject('Indique la ville pour apparaître dans l’annuaire.');
+        if (listed && !city) return Promise.reject('Indiquez la ville pour apparaître dans l’annuaire.');
         return ctx.call('set_club_directory', { p_club: ctx.state.clubId, p_listed: listed, p_city: city || null });
       },
     };
@@ -264,7 +264,7 @@
       dir = ctx.state.extra.dir || {};
     return {
       body:
-        '<p class="wz-p">Voici ton club.</p><ul class="wz-list"><li><b>' +
+        '<p class="wz-p">Voici votre club.</p><ul class="wz-list"><li><b>' +
         esc(data.club.name) +
         '</b>' +
         (dir.city ? ' · ' + esc(dir.city) : '') +
@@ -275,13 +275,13 @@
         ' joueur(s)</li><li>' +
         (dir.listed ? 'Dans l’annuaire des clubs' : 'Hors de l’annuaire des clubs') +
         '</li></ul>' +
-        '<p class="wz-p">Choisis un <b>mot de passe</b> pour te reconnecter à la console quand tu veux.</p>' +
+        '<p class="wz-p">Choisissez un <b>mot de passe</b> pour vous reconnecter à la console quand vous voulez.</p>' +
         field(
           'Mot de passe (8 caractères au moins)',
           '<input class="ad-in" id="wzPass" type="password" autocomplete="new-password">'
         ) +
         field(
-          'Confirme le mot de passe',
+          'Confirmez le mot de passe',
           '<input class="ad-in" id="wzPass2" type="password" autocomplete="new-password">'
         ),
       last: true,

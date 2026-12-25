@@ -135,7 +135,7 @@ def test_forgot_password_sends_the_reset_e_mail_to_the_typed_address(browser):
     page, errors = open_app(browser)
     page.locator("#homeSettings").click()
     page.locator("[data-account-forgot]").click()
-    assert "Saisis ton adresse" in page.locator("#accMsg").inner_text()
+    assert "Saisissez votre adresse" in page.locator("#accMsg").inner_text()
     page.fill("#accEmail", "coach@club.fr")
     page.locator("[data-account-forgot]").click()
     page.wait_for_function("document.getElementById('accMsg').textContent.indexOf('E-mail envoyé') >= 0")
