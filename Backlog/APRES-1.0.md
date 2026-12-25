@@ -38,7 +38,7 @@ reprise ici repasse dans `Backlog/`, avec ses maquettes et sa spec, avant d'êtr
 
 ## 4. Clubs et administration
 
-- Console C2 : membres du club par rôle, invitation, changement de rôle, retrait (jamais le dernier admin) ; coach et
+- Console C2 (membres, invitation, rôle, retrait : construits le 2026-12-25, UI-ADMIN-46/-47) ; reste : coach et
   marqueur rattachés à leurs équipes, droits vérifiés par la base ; écrans coach et marqueur limités par le rôle. Les
   fonctions existent en base (SYS-SHARE-33 à -37). Décisions du 2026-12-18 : notre modèle de données, pas de match
   créé dans la console, le club ne voit jamais qui est abonné, ordinateur seulement, pas d'année de naissance ni de

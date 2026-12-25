@@ -893,6 +893,7 @@ th.num {
   display: grid;
   gap: 8px;
   width: min(480px, 100%);
+  padding: 22px 24px;
 }
 .ad-err {
   min-height: 1.2em;
@@ -1625,4 +1626,46 @@ tr.ad-hdet td {
 .ad-hint {
   margin: 0 0 6px;
   font-size: 12px;
+}
+/* members (UI-ADMIN-46) */
+.ad-members {
+  margin-top: 14px;
+  padding: 6px 16px 10px;
+}
+.ad-members h2 {
+  font-size: 16px;
+  margin: 10px 0 6px;
+}
+.ad-members table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.ad-members th {
+  text-align: left;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ad-mut);
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--ad-line);
+}
+.ad-members td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--ad-line);
+  vertical-align: middle;
+}
+.ad-members tr:last-child td {
+  border-bottom: 0;
+}
+.ad-members .ad-r {
+  text-align: right;
+}
+.ad-members select.ad-in {
+  width: auto;
+  min-height: 36px;
+  padding: 4px 8px;
+}
+#adInviteLink {
+  width: 100%;
+  margin: 8px 0 4px;
 }
