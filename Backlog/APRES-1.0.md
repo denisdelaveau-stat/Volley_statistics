@@ -27,6 +27,7 @@ reprise ici repasse dans `Backlog/`, avec ses maquettes et sa spec, avant d'êtr
   [UI-SPECTATOR-VIDEO](future-specs/UI-SPECTATOR-VIDEO.md).
 - Suivre un joueur, rôle « proche » validé par le club, accord parental (S6 de l'accueil des spectateurs), avec les
   écrans parents et consentements de la console.
+- « Ceci est moi » (2026-12-25) : un joueur de 15 ans et plus relie son compte de spectateur à sa fiche joueur du club (validé par un administrateur du club). Pas de nouveau rôle ni de droit de gestion : il voit sa carte, ses statistiques et ses matchs. Les moins de 15 ans restent sans compte (accord parental, S6). Décision du 2026-12-25 : pas de profil « Joueur » comme rôle de compte (rôles actuels : administrateur plateforme, ADMIN, COACH, SCORER de club, spectateur).
 - Suivi d'un joueur, ce qui attend la publication par le club : joueurs publiés ou masqués (un nouveau joueur masqué
   jusqu'à sa publication), délai de publication, tuiles publiées, effectif adverse, données projetées sans erreurs ;
   joueur indisponible, heure du coup d'envoi, bandeau « Connexion perdue » et reprise du flux (UI-SPECTATOR-FOLLOW-57,
