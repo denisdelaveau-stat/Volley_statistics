@@ -29,8 +29,8 @@ grant all on t_ids to anon, authenticated;
 
 do $$ begin perform tests.act_as('afafafaf-0000-0000-0000-000000000001'); end $$;
 insert into t_ids select 'club', public.create_club('Quota Volley 15')::text;
-select is((select match_quota from public.clubs where id = (select v::uuid from t_ids where k = 'club')), 200,
-  'a new club may keep 200 matches');
+select is((select match_quota from public.clubs where id = (select v::uuid from t_ids where k = 'club')), 100,
+  'a new club may keep 100 matches (default lowered by migration 040)');
 
 -- The platform lowers the quota to 2 for the test.
 do $$ begin perform tests.act_as('afafafaf-0000-0000-0000-000000000003'); end $$;

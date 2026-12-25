@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-SERVER` |
 | Status | Current |
-| Version | 1.12 |
+| Version | 1.13 |
 | Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-22 |
+| Last review | 2026-12-25 |
 | Source of truth | `supabase/migrations/001_core.sql` to `018_notification_claim.sql`, `supabase/functions/notify-match-start/`, `supabase/tests/database/` (pgTAP), `supabase/apply-remote.mjs`, `supabase/tests/run-remote.mjs` |
 | Related specs | SYS-SHARE (product rules: accounts, clubs, links, supporters, notifications), SYS-SEC, SYS-JSON, SYS-QA (TEST_SYS) |
 
@@ -92,7 +92,7 @@ carries them.
 | `012_invite_kit` | Channel of the first subscription, invitation by a supporter (SYS-SHARE-45, -46) |
 | `013_directory_and_final_result` | Team levels, club directory, `public_match`, final result notification (SYS-SHARE-47 to -49) |
 | `014_admin_console` | Lists and settings for the platform administrator (SYS-SHARE-50) |
-| `015_club_quota` | Storage quota per club: `clubs.match_quota` (200), `club_storage`, `create_match` refuses a new match beyond it, `admin_set_club_quota` (SYS-SHARE-27) |
+| `015_club_quota` | Storage quota per club: `clubs.match_quota` (200, then 100 since migration 040), `club_storage`, `create_match` refuses a new match beyond it, `admin_set_club_quota` (SYS-SHARE-27) |
 | `016_video_consent_version` | Version of the filming authorization text kept with the video: `matches.video_consent_version`, `set_match_video(…, p_consent_version)` (UI-SPECTATOR-VIDEO-24) |
 | `017_health` | Monitoring: `sync_rejections`, `report_sync_rejection`, `health_report`, `admin_health` (`-20`, UI-ADMIN-18) |
 | `018_notification_claim` | `claim_notification`: the sender marks a notification sent and gets its recipients in one statement; `notification_content` (internal); `notification_targets` built on it (SYS-SHARE-42) |
@@ -164,3 +164,4 @@ the user as is.
 | 1.10 | 2026-12-22 | Migration 024 (publication controls and log) and its pgTAP file (`-26`); pgTAP files 001 to 025. |
 | 1.11 | 2026-12-22 | Migration 025 (follow a club without a team) and its pgTAP file (`-27`); pgTAP files 001 to 025. |
 | 1.12 | 2026-12-22 | Migration 026: the public logo policy of 023 checked through a security definer function (a guest read failed, `-25`); pgTAP files 001 to 026. |
+| 1.13 | 2026-12-25 | Migration 040: default storage quota of a club 100 matches (was 200), and its pgTAP file. |
