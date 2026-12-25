@@ -483,6 +483,7 @@
   }
   function crumbHtml() {
     var page = PLATFORM[state.page] ? PLATFORM[state.page].title : TITLES[state.page];
+    if (state.page === 'clubs' && singleClub()) page = 'Mon club';
     if (!page) return '';
     var club = state.clubs.filter(function (c) {
       return c.id === state.clubId;
@@ -549,7 +550,7 @@
       '<aside class="ad-side"><nav id="adNav">' +
       '<small class="ad-nav-h">CLUB</small>' +
       navLink('overview', 'Vue d’ensemble') +
-      navLink('clubs', 'Clubs', state.clubs.length) +
+      (singleClub() ? navLink('clubs', 'Mon club') : navLink('clubs', 'Clubs', state.clubs.length)) +
       (d
         ? navLink('team-list', 'Équipes', d.teams.length) +
           navLink('calendar', 'Calendrier', state.extra.planned ? calendarCount() : null) +
@@ -930,8 +931,25 @@
       });
     });
   }
+  // An administrator of one club who is not the platform administrator has no list of clubs to choose from: the sheet of
+  // the club takes the whole page, without the search (UI-ADMIN-43).
+  function singleClub() {
+    return !state.platform && state.clubs.length === 1;
+  }
   function renderClubs() {
     askDirs();
+    if (singleClub()) {
+      renderShell(
+        '<div class="ad-full">' +
+          headHtml('Mon club', '', '<button class="ad-btn sm" id="adNewClub">+ Nouveau club</button>') +
+          '<section class="ad-detail ad-detail-full" id="adDetail">' +
+          clubDetail() +
+          '</section></div>'
+      );
+      wireClubDetail();
+      doc.getElementById('adNewClub').onclick = createClub;
+      return;
+    }
     var o = {
       page: 'clubs',
       file: 'clubs.csv',
@@ -2398,18 +2416,25 @@
     renderShell(
       '<h1>Composition des équipes</h1><div class="ad-mut">Glissez un joueur du club sur une équipe pour l’y ajouter ; cliquez sur un joueur pour régler son poste et son numéro.</div>' +
         '<div class="ad-bar"><button class="ad-btn" id="adNewTeam">+ Nouvelle équipe</button><button class="ad-btn ghost" id="adNew">+ Nouveau joueur</button></div>' +
-        '<div class="ad-board">' +
-        cols +
-        '<section class="ad-col ad-card ad-pool"><header><b>Joueurs du club</b><span class="ad-mut">' +
+        // The players of the club: a section of its own above the teams, folded by default (UI-ADMIN-44).
+        '<details class="ad-card ad-pool" id="adPoolBox"' +
+        (state.poolOpen ? ' open' : '') +
+        '><summary><b>Joueurs du club</b><span class="ad-mut">' +
         d.players.length +
-        '</span></header>' +
+        '</span><span class="ad-mut ad-pool-hint">Ouvrez pour glisser un joueur sur une équipe</span></summary>' +
         '<input class="ad-in" id="adQ" placeholder="Rechercher…" value="' +
         esc(state.filter.q) +
-        '" style="margin:8px">' +
+        '">' +
         '<div class="ad-drop pool">' +
         (pool || '<div class="ad-empty">Aucun joueur</div>') +
-        '</div></section></div>'
+        '</div></details>' +
+        '<div class="ad-board">' +
+        (cols || '<p class="ad-note">Aucune équipe.</p>') +
+        '</div>'
     );
+    doc.getElementById('adPoolBox').ontoggle = function (e) {
+      state.poolOpen = e.target.open;
+    };
     doc.getElementById('adNew').onclick = newPlayer;
     doc.getElementById('adNewTeam').onclick = newTeam;
     doc.getElementById('adQ').oninput = function (e) {

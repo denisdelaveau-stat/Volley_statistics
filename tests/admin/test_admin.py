@@ -45,6 +45,9 @@ def test_teams_board_drag_a_player_into_a_team_takes_the_first_free_number(brows
     page, errors = open_admin(browser)
     page.locator("nav a[data-page=teams]").click()
     page.wait_for_selector(".ad-board")
+    # the players of the club are folded above the teams (UI-ADMIN-44): open them to drag one
+    assert page.locator(".ad-pool .ad-chip").first.is_hidden()
+    page.locator("#adPoolBox summary").click()
     assert page.locator('.ad-drop[data-team="t2"] .ad-chip').count() == 0
     page.locator(".ad-pool .ad-chip", has_text="Léa Martin").drag_to(page.locator('.ad-drop[data-team="t2"]'))
     page.wait_for_selector('.ad-drop[data-team="t2"] .ad-chip')

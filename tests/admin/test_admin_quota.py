@@ -24,7 +24,10 @@ def open_clubs(browser, platform=True):
     page.goto(ADMIN_URI)
     page.wait_for_selector(".ad-tile")
     page.locator("nav a[data-page=clubs]").click()
-    page.locator("tr.row").first.click()
+    if platform:
+        page.locator("tr.row").first.click()
+    else:  # one club and no platform right: its sheet fills the page, no list (UI-ADMIN-43)
+        page.wait_for_selector("#adDetail h2")
     return page, errors
 
 
