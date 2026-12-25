@@ -290,7 +290,9 @@ def main():
         notes += n
     units = sorted(x for x in picked if x.endswith(".js"))
     pys = sorted(x for x in picked if not x.endswith(".js"))
-    js = [f for f in files if f.endswith(".js") and not f.startswith("tests/") and (ROOT / f).exists()]
+    # Same scope as the CI (npm run lint, prettier --check .): the tests and tools too, not only the application.
+    js = [f for f in files if f.endswith((".js", ".mjs", ".cjs")) and (ROOT / f).exists()]
+    pretty = [f for f in files if (ROOT / f).exists()]
     print("Fichiers modifiés :", ", ".join(files) or "aucun")
     print(f"Tests unitaires ({len(units)}) :", ", ".join(units) or "aucun")
     print(f"Tests pytest ({len(pys)}) :", ", ".join(pys) or "aucun")
@@ -301,12 +303,13 @@ def main():
     code = 0
     if js:
         code |= subprocess.run(["npx", "eslint", "--no-warn-ignored", "--max-warnings", "0", *js], cwd=ROOT, shell=sys.platform == "win32").returncode
-        code |= subprocess.run(["npx", "prettier", "--check", *js], cwd=ROOT, shell=sys.platform == "win32").returncode
+    if pretty:
+        # Every changed file Prettier formats; .prettierignore and unknown types are skipped as in the CI.
+        code |= subprocess.run(["npx", "prettier", "--check", "--ignore-unknown", *pretty], cwd=ROOT, shell=sys.platform == "win32").returncode
     css = [f for f in files if f.endswith(".css") and not f.startswith(("site/", "docs/", "tests/")) and (ROOT / f).exists()]
     if css:
         # No new duplicate selector or !important (audit lot C, point 5; baseline in tools/css-baseline.json).
         code |= subprocess.run(["node", "tools/check_css.mjs", *css], cwd=ROOT).returncode
-        code |= subprocess.run(["npx", "prettier", "--check", *css], cwd=ROOT, shell=sys.platform == "win32").returncode
     if units:
         code |= subprocess.run(["node", "--test", *units], cwd=ROOT).returncode
     if pys:
