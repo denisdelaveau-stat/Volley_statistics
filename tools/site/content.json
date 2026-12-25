@@ -828,8 +828,8 @@
   "en": "Do I need an account?"
  },
  "faq.03": {
-  "fr": "Pour saisir et synchroniser, oui. Pour suivre un match par un lien, non. Un supporter qui veut choisir ses équipes crée un compte gratuit en deux minutes.",
-  "en": "To record and synchronize, yes. To follow a match through a link, no. A supporter who wants to pick teams creates a free account in two minutes."
+  "fr": "Pour saisir et synchroniser, oui. Pour suivre un match par un lien, non. Un supporter qui veut choisir ses équipes crée un compte en deux minutes.",
+  "en": "To record and synchronize, yes. To follow a match through a link, no. A supporter who wants to pick teams creates an account in two minutes."
  },
  "faq.04": {
   "fr": "Que se passe-t-il sans réseau ?",
@@ -970,5 +970,97 @@
  "faq.93": {
   "fr": "Aide : créer mon club",
   "en": "Help: create my club"
+ },
+ "roles.01": {
+  "fr": "QUI PEUT FAIRE QUOI",
+  "en": "WHO CAN DO WHAT"
+ },
+ "roles.02": {
+  "fr": "Les droits de chaque profil",
+  "en": "The rights of each profile"
+ },
+ "roles.03": {
+  "fr": "Chaque personne ne voit et ne fait que ce que son rôle permet. Le serveur le vérifie à chaque demande.",
+  "en": "Everyone sees and does only what their role allows. The server checks it on every request."
+ },
+ "roles.h0": {
+  "fr": "Action",
+  "en": "Action"
+ },
+ "roles.h1": {
+  "fr": "Spectateur",
+  "en": "Spectator"
+ },
+ "roles.h2": {
+  "fr": "Marqueur",
+  "en": "Scorer"
+ },
+ "roles.h3": {
+  "fr": "Coach",
+  "en": "Coach"
+ },
+ "roles.h4": {
+  "fr": "Administrateur du club",
+  "en": "Club administrator"
+ },
+ "roles.r01": {
+  "fr": "Suivre un match en direct par un lien, sans compte",
+  "en": "Follow a live match from a link, no account"
+ },
+ "roles.r02": {
+  "fr": "Suivre un club, choisir ses équipes, être prévenu du début des matchs",
+  "en": "Follow a club, pick its teams, be told when matches start"
+ },
+ "roles.r03": {
+  "fr": "Saisir un match et annuler le dernier point",
+  "en": "Record a match and undo the last point"
+ },
+ "roles.r04": {
+  "fr": "Créer et retirer le lien de partage d’un match",
+  "en": "Create and remove the share link of a match"
+ },
+ "roles.r05": {
+  "fr": "Vue coach : statistiques, rotations, fiches joueur",
+  "en": "Coach View: statistics, rotations, player sheets"
+ },
+ "roles.r06": {
+  "fr": "Créer un match, composer l’équipe, gérer équipes et joueurs",
+  "en": "Create a match, set the line-up, manage teams and players"
+ },
+ "roles.r07": {
+  "fr": "Corriger un point déjà envoyé",
+  "en": "Correct a point already sent"
+ },
+ "roles.r08": {
+  "fr": "Bilans de match et de saison, exports",
+  "en": "Match and season reports, exports"
+ },
+ "roles.r09": {
+  "fr": "Créer le lien du club et le lien d’abonnement, rendre une équipe suivable",
+  "en": "Create the club link and the subscription link, make a team followable"
+ },
+ "roles.r10": {
+  "fr": "Supprimer un match",
+  "en": "Delete a match"
+ },
+ "roles.r11": {
+  "fr": "Inviter ou retirer des membres, changer leur rôle, régler le club (console d’administration)",
+  "en": "Invite or remove members, change their role, set up the club (administration console)"
+ },
+ "roles.yes": {
+  "fr": "Oui",
+  "en": "Yes"
+ },
+ "roles.no": {
+  "fr": "Non",
+  "en": "No"
+ },
+ "roles.note": {
+  "fr": "Un spectateur suit un match par un lien sans compte ; pour suivre un club, il crée un compte. Le marqueur ne voit pas la Vue coach.",
+  "en": "A spectator follows a match from a link without an account; to follow a club, they create one. The scorer does not see the Coach View."
+ },
+ "roles.h4s": {
+  "fr": "Admin du club",
+  "en": "Club admin"
  }
 }
