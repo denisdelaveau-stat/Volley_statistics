@@ -113,6 +113,7 @@ def test_16_players_teams_memberships(club, device, run_id):
     p.wait_for_selector("#adDrawer.on", timeout=10000)
     p.locator("#adClose").click()
     p.locator("nav a[data-page=teams]").click()
+    p.locator("#adPoolBox summary").click()  # the players of the club are folded by default (UI-ADMIN-44)
     p.locator(".ad-pool .ad-chip", has_text=player).drag_to(drop)  # 16.8
     chip = drop.locator(".ad-chip", has_text=player)
     chip.wait_for(timeout=10000)

@@ -391,16 +391,16 @@ tr.row:hover td {
 }
 /* teams board */
 .ad-board {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 14px;
-  align-items: flex-start;
-  overflow-x: auto;
+  align-items: start;
   padding-bottom: 12px;
 }
 .ad-col {
-  flex: 0 0 270px;
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 .ad-col header {
   display: flex;
@@ -456,7 +456,47 @@ tr.row:hover td {
   font-size: 15px;
 }
 .ad-pool {
-  flex-basis: 300px;
+  margin: 0 0 14px;
+}
+.ad-pool summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  cursor: pointer;
+  min-height: 44px;
+}
+.ad-pool summary::-webkit-details-marker {
+  display: none;
+}
+.ad-pool summary::before {
+  content: '▸';
+  font-size: 18px;
+  line-height: 1;
+  color: var(--ad-mut);
+  transition: transform 0.15s;
+}
+.ad-pool[open] summary::before {
+  transform: rotate(90deg);
+}
+.ad-pool[open] summary {
+  border-bottom: 1px solid var(--ad-line);
+}
+.ad-pool-hint {
+  margin-left: auto;
+  font-size: 13px;
+}
+.ad-pool[open] .ad-pool-hint {
+  display: none;
+}
+.ad-pool .ad-in {
+  margin: 10px 12px 0;
+  width: calc(100% - 24px);
+  max-width: 360px;
+}
+.ad-drop.pool {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  min-height: 0;
 }
 /* drawer */
 #adDrawer {
@@ -733,6 +773,14 @@ tr.row:hover td {
   padding: 20px;
   max-height: calc(100vh - 32px);
   overflow: auto;
+}
+.ad-full {
+  max-width: 900px;
+}
+.ad-detail-full {
+  position: static;
+  max-height: none;
+  overflow: visible;
 }
 .ad-detail .ad-ph {
   color: var(--ad-mut);
