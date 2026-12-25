@@ -1,5 +1,5 @@
-// Themes (css/themes.css, js/shared-theme.js): every text / background pair of Carbone and Clair meets WCAG AA, of
-// Intense WCAG AAA (SYS-DESIGN-03, -09, -10); the theme module accepts the four known themes and migrates « ciment ».
+// Themes (css/themes.css, js/shared-theme.js): every text / background pair of Carbone and Clair meets WCAG AA;
+// the theme module accepts the three known themes and migrates « ciment » and the removed « intense » (SYS-DESIGN-03, -09).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -44,7 +44,6 @@ const ACTION_TEXT = {
 for (const [theme, min] of [
   ['carbon', 4.5],
   ['light', 4.5],
-  ['intense', 7],
 ]) {
   test(`${theme}: text pairs meet WCAG ${min === 7 ? 'AAA (7:1)' : 'AA (4.5:1)'}`, () => {
     const t = tokens(theme);
@@ -81,7 +80,6 @@ function coachTokens(theme) {
 for (const [theme, min] of [
   ['carbon', 4.5],
   ['light', 4.5],
-  ['intense', 7],
 ]) {
   test(`${theme}: Coach View status colours read on its panels`, () => {
     const surface = tokens(theme)['th-surface'];
@@ -93,7 +91,7 @@ for (const [theme, min] of [
   });
 }
 
-test('the theme module accepts night, carbon, light and intense, stores the choice and migrates ciment', () => {
+test('the theme module accepts night, carbon and light, stores the choice and migrates ciment and intense', () => {
   const stored = {};
   const attributes = {};
   const context = loadBrowserScriptsWith(
@@ -121,7 +119,7 @@ test('the theme module accepts night, carbon, light and intense, stores the choi
     'js/shared-theme.js'
   );
   const theme = context.VolleyTheme;
-  assert.deepEqual([...theme.THEMES], ['night', 'carbon', 'light', 'intense']);
+  assert.deepEqual([...theme.THEMES], ['night', 'carbon', 'light']);
   assert.equal(theme.current(), 'night');
   assert.equal(attributes['data-theme'], undefined);
   assert.equal(theme.set('carbon'), true);
@@ -129,30 +127,17 @@ test('the theme module accepts night, carbon, light and intense, stores the choi
   assert.equal(theme.current(), 'carbon');
   assert.equal(theme.set('neon'), false);
   assert.equal(theme.current(), 'carbon');
-  assert.equal(theme.set('intense'), true);
-  assert.equal(attributes['data-theme'], 'intense');
+  assert.equal(theme.set('intense'), false);
+  assert.equal(theme.set('light'), true);
+  assert.equal(attributes['data-theme'], 'light');
   assert.equal(attributes['data-tone'], 'light');
   assert.equal(theme.set('night'), true);
   assert.equal(attributes['data-theme'], undefined);
   assert.equal(attributes['data-tone'], undefined);
-  // A stored « ciment » / « cement » becomes « light » and is saved back.
-  for (const legacy of ['ciment', 'cement']) {
+  // A stored « ciment » / « cement » / « intense » (removed theme) becomes « light » and is saved back.
+  for (const legacy of ['ciment', 'cement', 'intense']) {
     stored['volleyLive.theme.v1'] = JSON.stringify(legacy);
     assert.equal(theme.current(), 'light');
     assert.equal(stored['volleyLive.theme.v1'], JSON.stringify('light'));
   }
-});
-
-test('intense: status and role fills carry white text at 7:1, no gradient', () => {
-  const t = tokens('intense');
-  for (const name of ['rt-status-positive', 'rt-status-error', 'role-oh', 'role-opp', 'role-mb', 'role-setter']) {
-    assert.match(t[name], /^#[0-9a-f]{6}$/, `${name} is a plain colour`);
-    if (name.indexOf('status') > 0 || name === 'role-oh' || name === 'role-opp')
-      assert.ok(
-        contrast('#ffffff', t[name]) >= 7,
-        `white on ${name} ${t[name]} = ${contrast('#ffffff', t[name]).toFixed(2)}:1`
-      );
-  }
-  assert.equal(t['rt-status-neutral'], '#ffffff');
-  assert.equal(t['th-shadow'], 'none');
 });

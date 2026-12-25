@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-LIVE` |
 | Status | Current |
-| Version | 1.15 |
+| Version | 1.16 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-10 |
+| Last review | 2026-12-24 |
 | Source of truth | `js/coach-live.js`, `coach-live-config.js` (`window.VolleyCoachConfig`), `coach.css` |
 | Related specs | DOM-THRESHOLDS, UI-COACH (shell), UI-COACH-ROSTER (entry to PLAYER FOCUS), DOM-STATS-09 to -14 (statuses), DOM-ROTATION, SYS-I18N-08 (terms kept in English) |
 
@@ -49,7 +49,7 @@ player; PLAYER FOCUS details one player skill by skill.
 | `UI-COACH-LIVE-11` | Without intermediate contacts (Capture v1) or contacts in the document, curves and block values show NA with the reason (« Contacts intermédiaires absents de cet export Capture v1 », « Aucune action de ce type sur la période »). | Transparency |
 | `UI-COACH-LIVE-13` | The curve of a panel plots the same measure as its value (good reception %, controlled defence %; attack and block efficiency) and (line, points, area) takes the colour of its value, never the skill identity colour; the block curve is the secondary block efficiency (DOM-THRESHOLDS-13). The area is the colour at 20 % fill-opacity, not color-mix(), so it never turns black on Safari. | REQ6 |
 | `UI-COACH-LIVE-14` | Each tile's trend arrow is the trend of its own skill by the rule of DOM-STATS-13, not the trend of the player's main skill. | REQ6 |
-| `UI-COACH-LIVE-15` | In « 5 derniers », a « neutre » (continue, −) is blue for every skill — an average reception, a dig of poor quality — and a point (✓) green, in every theme (deeper blue on Clair and Intense); the legend reads « ● Bon » green, « ● Neutre » blue, « ● Erreur » red. | REQ6, coach decision |
+| `UI-COACH-LIVE-15` | In « 5 derniers », a « neutre » (continue, −) is blue for every skill — an average reception, a dig of poor quality — and a point (✓) green, in every theme (deeper blue on Clair); the legend reads « ● Bon » green, « ● Neutre » blue, « ● Erreur » red. | REQ6, coach decision |
 | `UI-COACH-LIVE-16` | In PLAYER FOCUS the player card border and the alert zone take the status colour (green « Bon », orange « À surveiller », red « Difficulté »); the tinted backgrounds are a colour layer with opacity, not color-mix(). « Bon » is green only with 5 or more actions of the main skill; below, the card stays grey. Number (26 px) and name (18 px) are compact; the name stays on one line, cut with « … » if very long. The card has the same size for every player: the alert zone (48 px, two lines at most) is always there, empty and invisible without an alert. | REQ6 |
 | `UI-COACH-LIVE-17` | The player status uses, for an attacker (main skill attack), the attack efficiency limits of his position (DOM-THRESHOLDS-05): « Difficulté » below the orange limit, « À surveiller » below the green limit; the other rules of `-04` are unchanged. | REQ6 |
 | `UI-COACH-LIVE-12` | Product names (LIVE COURT, PLAYER FOCUS), statistic codes and HOME / AWAY stay in English in both languages. | SYS-I18N-08 |
@@ -110,3 +110,4 @@ colour only. Texts: `coach.live.*` keys.
 | 1.13 | 2026-12-10 | Third figure of the cards is the main indicator, no « ≈ » (`-03`, `-09`); « Match terminé » under the mini court (`-09`); card status follows the tile (DOM-STATS-12). |
 | 1.14 | 2026-12-10 | Message of a curve without action reworded (`-11`). |
 | 1.15 | 2026-12-10 | Grey card below the sample, score on its own line in portrait (`-03`); thresholds note retired (`-06`); good receptions (`-10`, `-13`). |
+| 1.16 | 2026-12-24 | Intense theme removed (`-15`). |

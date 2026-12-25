@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-LIBRARY` |
 | Status | Current |
-| Version | 1.27 |
+| Version | 1.28 |
 | Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-21 |
+| Last review | 2026-12-24 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchHub`), `match-hub.css`, `index.html` (`#matchLibraryScreen`, `#matchInfoDialog`, `#matchHubDuplicate`) |
 | Related specs | UI-HOME (entries), UI-COACH, UI-SPECTATOR, UI-REPORTS, UI-HUB (saved matches), SYS-JSON, SYS-SEC, SYS-DATA |
 
@@ -119,7 +119,7 @@ Texts: `library.*` keys.
 | `UI-LIBRARY-18` | `tests/library/test_match_library.py::test_each_mode_of_analyse_et_consultation_offers_its_own_actions` |
 | `UI-LIBRARY-19` | `tests/library/test_match_library.py::test_the_reference_match_is_a_match_of_the_library_like_any_other`, `::test_the_older_reference_copy_is_removed_and_a_changed_demo_match_replaces_the_stored_one`; `tests/unit/demo-revision.test.js` |
 | `UI-LIBRARY-16` | `tests/home/test_role.py::test_watch_matches_opens_the_library_with_the_spectator_view_only_and_goes_back_home` |
-| `UI-LIBRARY-17` | Manual: on the iPad, in Nuit, Carbone, Clair and Intense, check the accent of the library and the court icon |
+| `UI-LIBRARY-17` | Manual: on the iPad, in Nuit, Carbone and Clair, check the accent of the library and the court icon |
 | `UI-LIBRARY-15` | Manual review: `match-hub.js` `emit()` dispatches a `CustomEvent` only |
 | `UI-LIBRARY-20` | `tests/library/test_server_matches.py::test_server_matches_appear_in_the_one_list_with_a_cloud_mark`, `::test_signed_out_there_is_no_server_list_and_no_refresh_button`, `::test_opening_a_server_match_downloads_a_copy_kept_on_the_device`, `::test_a_match_already_on_the_device_is_not_listed_twice`, `::test_refresh_offline_keeps_the_last_list_and_says_so`; `tests/unit/sync-document.test.js` |
 | `UI-LIBRARY-21` | `tests/library/test_share_links.py` (button, list of working links, creation shown once, revocation with confirmation, phone); `tests/home/test_navigation_visual.py::test_match_library_rows_and_fixed_actions_fit_phone_and_tablet` (the four buttons of the bar are at least 48 px); `tests/test_sys/test_share.py::test_4_the_coach_shares_a_server_match_and_sees_the_active_link` (TEST_SYS, real server) |
@@ -169,3 +169,4 @@ Texts: `library.*` keys.
 | 1.25 | 2026-12-19 | Room of the device (audit D4, mock-up C chosen by the product owner): budget of the library (`-32`), banner from 80 % (`-33`), sheet to export then delete or choose the matches (`-34`). |
 | 1.26 | 2026-12-21 | Audit lot F: `-19` the demonstration match carries its revision (`demoRev`); a copy with the current revision is neither downloaded nor compared at each opening. |
 | 1.27 | 2026-12-21 | Audit lot G: the source of the file in the details is translated (`-08`). |
+| 1.28 | 2026-12-24 | Intense theme removed (`-17`). |

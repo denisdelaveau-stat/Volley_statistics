@@ -50,7 +50,7 @@ def start_player_match(browser, zone="p2", first="reception"):
     return page, errors
 
 
-def test_the_wizard_opens_on_the_entry_choice_with_full_and_the_settings_format(browser):
+def test_the_wizard_opens_on_the_entry_choice_with_full_and_the_last_format(browser):
     page, errors = open_entry(browser)
     assert page.locator("#setupScreen").get_attribute("data-setup-step") == "-1"
     assert page.locator('[data-entry-mode="FULL"]').get_attribute("aria-checked") == "true"

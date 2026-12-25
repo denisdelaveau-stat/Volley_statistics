@@ -1,6 +1,6 @@
 """Player blocks baseline (docs/specs/UI-PLAYER-CARD.md -91), after tests/coach/test_matrix_baseline.py.
 
-Frozen in tests/visual_baselines/player_card_v1.json, for each theme (Nuit, Carbone, Clair, Intense): the chip of each
+Frozen in tests/visual_baselines/player_card_v1.json, for each theme (Nuit, Carbone, Clair): the chip of each
 role in its four sizes, the « compact » card of LIVE COURT, the « header » card, the indicator tiles and the section
 heads of the player sheet — their size and their computed colours. Colours and sizes do not depend on fonts, except the height of a
 tile whose text wraps (a tolerance of 3 px, `close`), so it gives the same result on Windows and on the Linux CI. When a change is wanted, regenerate it with:
@@ -13,7 +13,7 @@ import os
 from helpers import APP_URI, ROOT
 
 BASELINE = ROOT / "tests" / "visual_baselines" / "player_card_v1.json"
-THEMES = ("night", "carbon", "light", "intense")
+THEMES = ("night", "carbon", "light")
 V2_FIXTURE = json.loads((ROOT / "statistics/data/match_record_reference.json").read_text(encoding="utf-8"))
 SNAPSHOT = """() => {
   const css = e => getComputedStyle(e);

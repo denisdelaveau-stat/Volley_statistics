@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.29 |
+| Version | 1.30 |
 | Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-23 |
+| Last review | 2026-12-24 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
 | Related specs | UI-HUB, UI-TEAMS, UI-LIBRARY, UI-COACH, UI-SPECTATOR, UI-REPORTS, UI-CAPTURE (gamepad, orientation), SYS-I18N (language), SYS-DESIGN-09 (themes), SYS-PWA (install hint), DOM-MATCH-05 (format) |
 
@@ -18,7 +18,7 @@ it, the navigation between screens, and Settings.
 ## 2. Scope
 
 - In scope: Home, the PRÉPARATION & SAISIE and ANALYSE & CONSULTATION workspaces, screen switching and back paths,
-  Settings (match format, language, theme, gamepad setup, recommended capture orientation).
+  Settings (language, theme, gamepad setup, recommended capture orientation).
 - Out of scope: the screens opened from the workspaces (their own UI-* specs).
 
 ## 3. Definitions
@@ -34,7 +34,7 @@ it, the navigation between screens, and Settings.
 | `UI-HOME-01` | Home shows, over the official artwork shown in every theme (a coach in front of a holographic Coach View in a gym during a match, in one file `images/home/home-scene.jpg` at 2:3; portrait: the picture fills the whole page, only cropped at the sides, never stretched, the brand above the cards and all the cards visible in the foreground at the bottom, over the court; landscape: the picture at full height on the left, not resized, the brand and the cards on the right; the brand stays light with a dark halo for legibility, only the cards follow the theme), the brand « Volley Horizon », (the cards shown depend on the role, `-17`) a compact write card « MODIFIABLE · PRÉPARATION & SAISIE », a compact read card « LECTURE SEULE · ANALYSE & CONSULTATION », the « RÉGLAGES » card — without tagline or explanation lines under the titles — and the build label « Version `<VERSION>` · build `<n>` » (the branch only in its tooltip), stamped at each commit by `tools/stamp_build.py` (`n` = commits of the branch, merged commits included). | Product |
 | `UI-HOME-02` | PRÉPARATION & SAISIE offers, in this order, « SAISIE DE MATCH » (UI-HUB) and « GESTION DES ÉQUIPES » (UI-TEAMS), and reminds that score, service, rotation and events can only be changed in Match Capture. | SYS-ARCH-07 |
 | `UI-HOME-03` | ANALYSE & CONSULTATION offers, in this order, « BIBLIOTHÈQUE DE MATCHS », « VUE COACH », « VUE SPECTATEUR » and « RAPPORTS DE MATCH », and reminds that nothing can be changed from these views. Coach View, Spectator View and reports are always reached through a match chosen in the Match Library, which then offers only the action of the card chosen (UI-LIBRARY-18). | SYS-ARCH-07 |
-| `UI-HOME-04` | In the Nuit theme, write navigation is cyan and read navigation violet; in Carbone, Clair and Intense, the write card carries the theme accent and the read card stays neutral (SYS-DESIGN-09). Red, green and yellow are not used for navigation. | SYS-DESIGN |
+| `UI-HOME-04` | In the Nuit theme, write navigation is cyan and read navigation violet; in Carbone and Clair, the write card carries the theme accent and the read card stays neutral (SYS-DESIGN-09). Red, green and yellow are not used for navigation. | SYS-DESIGN |
 | `UI-HOME-05` | No Advanced Statistics entry or route exists (removed in v1.25.0). | Product decision |
 
 ### 4.2 Navigation
@@ -49,10 +49,10 @@ it, the navigation between screens, and Settings.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-HOME-09` | « Réglages » sets the default match format: « 2 SETS GAGNANTS » (best of 3, third set to 15) or « 3 SETS GAGNANTS » (best of 5, fifth set to 15); it is the format proposed on the entry screen of New Match, where it can be changed for the match (UI-WIZARD-10). | DOM-MATCH-05 |
+| `UI-HOME-09` | « Réglages » has no match format (removed on 2026-12-24, product owner): the format is chosen at the start of the match, on the entry screen of New Match (UI-WIZARD-10), which proposes the last choice (« 3 SETS GAGNANTS » at first). | DOM-MATCH-05 |
 | `UI-HOME-10` | « Réglages » sets the language, Français or English (SYS-I18N-02). | SYS-I18N |
 | `UI-HOME-11` | « ENREGISTRER » saves and shows « Réglages enregistrés. » (and reloads when the language changed); « ← ACCUEIL » returns without saving. The capture input modes are not set here (UI-CAPTURE-11). | Product |
-| `UI-HOME-12` | « Thème » offers « NUIT » (default), « CARBONE », « CLAIR » and « INTENSE » (EN: NIGHT, CARBON, LIGHT, INTENSE) with their subtitles (« bleu nuit · cyan », « noir · graphite · champagne », « gris · cobalt », « blanc · noir · contraste max »), four on one row from 720 px, two by two below (SYS-DESIGN-09, -10); the chosen theme applies at once, is stored on the device and is restored before the page is painted; a stored « ciment » becomes « CLAIR ». | SYS-DESIGN-09 |
+| `UI-HOME-12` | « Thème » offers « NUIT » (default), « CARBONE » and « CLAIR » (EN: NIGHT, CARBON, LIGHT) with their subtitles (« bleu nuit · cyan », « noir · graphite · champagne », « gris · cobalt »), three on one row from 720 px, one column below (SYS-DESIGN-09); the chosen theme applies at once, is stored on the device and is restored before the page is painted; a stored « ciment » or « intense » (removed theme) becomes « CLAIR ». | SYS-DESIGN-09 |
 | `UI-HOME-13` | « Manette » opens the gamepad setup: the VALIDATE, BACK and UNDO bindings (learned by pressing a controller button) and haptics, in the interface language; the panel keeps the keyboard focus and Escape closes it (SYS-DESIGN-12); the controller drives FOCUS only (UI-CAPTURE-21). The capture screen has no setup button of its own. | UI-CAPTURE-11 |
 | `UI-HOME-14` | « Orientation conseillée pour la saisie » recognises the device from its screen size (or names the closest known one) and shows, for each input mode, the smallest input-button size in portrait and in landscape and the advised orientation (bigger buttons; « Indifférent » below 4 px of difference); « Voir tous les appareils » shows the full matrix. Data: `js/orientation-matrix.js`, generated by `tools/orientation_matrix.py`. | UI-CAPTURE |
 | `UI-HOME-15` | Settings shows the card « Reconnaissance vocale (SPEECH) »: the recognition test and the two controller buttons of the voice capture (UI-CAPTURE-VOICE-17). | UI-CAPTURE-VOICE-17 |
@@ -107,7 +107,7 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | `UI-HOME-08` | `tests/home/test_home.py::test_match_capture_continue_summary_uses_current_official_match` |
 | `UI-HOME-09` | `tests/setup/test_rotation_setup.py::test_settings_and_new_match_sequence` |
 | `UI-HOME-10`, `-11` | `tests/shared/test_i18n.py::test_french_by_default_and_english_from_settings`; `tests/capture/test_runtime_input.py::test_settings_screen_does_not_offer_runtime_mode` |
-| `UI-HOME-12` | `tests/home/test_themes.py::test_theme_is_chosen_in_settings_stored_and_applied_on_load`, `::test_unknown_stored_theme_falls_back_to_night`, `::test_intense_theme_and_migration_of_ciment`; `tests/unit/themes.test.js` |
+| `UI-HOME-12` | `tests/home/test_themes.py::test_theme_is_chosen_in_settings_stored_and_applied_on_load`, `::test_unknown_stored_theme_falls_back_to_night`, `::test_three_themes_and_migration_of_ciment_and_intense`; `tests/unit/themes.test.js` |
 | `UI-HOME-13` | `tests/capture/test_runtime_input.py::test_gamepad_setup_is_opened_from_settings_not_from_capture`; `tests/unit/i18n.test.js` (gamepad keys in both languages) |
 | `UI-HOME-21` | `tests/home/test_splash.py::test_splash_plays_once_per_session_and_leaves_the_home_usable`; `tests/test_sys/test_launch_layout.py::test_14_1_to_14_3_the_animation_starts_dark_dawns_shows_the_slogan_without_artefact` (Chromium and WebKit: dark start, no white, dawn, slogan, no pink line), `::test_14_4_and_14_10_a_tap_or_a_click_skips_to_the_home`, `::test_14_6_english_slogan`, `::test_14_7_reduced_motion_goes_straight_home`, `::test_14_9_ipad_portrait_and_landscape_fill_the_screen` |
 | `UI-HOME-14` | `tests/capture/test_runtime_input.py::test_settings_recommends_an_orientation_for_the_detected_device`; `tests/unit/orientation-advice.test.js` |
@@ -158,3 +158,4 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.27 | 2026-12-23 | Passe 1.0 saisie (S01): the publishable key ships with the build, the server fields of the account card are no longer shown (`-19`). |
 | 1.28 | 2026-12-23 | Passe 1.0 saisie (S09): the write card kicker reads « MODIFIABLE » (`-01`). |
 | 1.29 | 2026-12-23 | Passe 1.0 saisie (S04): « Confidentialité » and the version move to the top of Settings (`-25`). |
+| 1.30 | 2026-12-24 | Match format removed from Settings (`-09`); theme « Intense » removed, three themes (`-04`, `-12`). |

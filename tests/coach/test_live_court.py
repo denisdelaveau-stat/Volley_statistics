@@ -227,7 +227,7 @@ def test_player_focus_continue_colour_by_skill(browser):
     page, errors = _open_with_raw(browser, fixture)
     page.locator('[data-live-player="12"]').click()
     colour = "e => getComputedStyle(e).color"
-    for theme, blue in (("night", "rgb(59, 130, 246)"), ("carbon", "rgb(59, 130, 246)"), ("light", "rgb(31, 95, 196)"), ("intense", "rgb(31, 95, 196)")):
+    for theme, blue in (("night", "rgb(59, 130, 246)"), ("carbon", "rgb(59, 130, 246)"), ("light", "rgb(31, 95, 196)")):
         page.evaluate("t => { window.VolleyTheme.set(t); window.VolleyCoach.render(); }", theme)
         page.wait_for_timeout(100)
         good = page.locator(".focus-player-card").evaluate("e => getComputedStyle(e).getPropertyValue('--live-good').trim()")
