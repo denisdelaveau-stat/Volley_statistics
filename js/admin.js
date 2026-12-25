@@ -455,9 +455,9 @@
     return root.VolleyAccount.client();
   }
   // Logo and photos of the MVP card (js/admin-media.js): the block of a target, then its previews and its buttons.
-  function mediaBlock(kind, id, path, consentAt) {
+  function mediaBlock(kind, id, path, consentAt, head) {
     var m = root.VolleyAdminMedia;
-    return m ? m.block({ kind: kind, id: id, path: path, consentAt: consentAt, esc: esc }) : '';
+    return m ? m.block({ kind: kind, id: id, path: path, consentAt: consentAt, esc: esc, head: head }) : '';
   }
   function mediaWire(scope, after) {
     var m = root.VolleyAdminMedia;
@@ -1167,33 +1167,31 @@
     wireClubDetail();
     doc.getElementById('adNewClub').onclick = createClub;
   }
+  // Variant C of 2026-12-25, one block under the other (UI-ADMIN-53): the club (logo, name, figures, then one line a
+  // piece of information: full name, web site, city, directory), then its teams with their level.
   function clubDetail() {
     var d = state.data,
       x = state.extra;
     if (!d) return '<div class="ad-ph">Choisissez un club.</div>';
     var dir = x.dir;
     var dirHtml;
-    if (!dir) dirHtml = '<p class="ad-note">Réservé aux membres du club (coach ou admin).</p>';
+    if (!dir) dirHtml = '<p class="ad-note">Annuaire : réservé aux membres du club (coach ou admin).</p>';
     else if (dir.personal) dirHtml = '<p class="ad-note">Un club personnel n’apparaît jamais dans l’annuaire.</p>';
     else
       dirHtml =
-        '<div class="ad-kv"><label for="adCity">Ville du club</label></div>' +
-        '<input class="ad-in" id="adCity" value="' +
-        esc(dir.city || '') +
-        '" maxlength="80" style="width:100%;margin:2px 0 8px">' +
-        '<div class="ad-kv"><span>Apparaître dans l’annuaire</span><button class="ad-switch" role="switch" id="adListed" aria-checked="' +
+        '<div class="ad-idrow" data-id="city"><span class="ad-mut">Ville</span><span class="ad-idv">' +
+        (dir.city ? esc(dir.city) : '<i class="ad-mut">Non renseignée</i>') +
+        '</span><button class="ad-btn ghost sm" id="adCityEdit">Modifier</button></div>' +
+        '<div class="ad-idrow" data-id="listed"><span class="ad-mut">Annuaire</span><span class="ad-idv ad-mut">' +
+        (dir.listed ? 'Visible, avec ses équipes publiques' : 'Le club n’apparaît pas dans l’annuaire') +
+        '</span><button class="ad-switch" role="switch" id="adListed" aria-checked="' +
         (dir.listed ? 'true' : 'false') +
-        '" aria-label="Apparaître dans l’annuaire"></button></div>' +
-        '<p class="ad-note">' +
-        (dir.listed
-          ? 'Le club apparaît dans l’annuaire, avec ses équipes publiques.'
-          : 'Le club n’apparaît pas dans l’annuaire.') +
-        '</p>';
+        '" aria-label="Apparaître dans l’annuaire « Clubs »"></button></div>';
     var teams = d.teams
       .map(function (t) {
         var f = followOf(t.id);
         return (
-          '<div class="ad-kv"><button class="ad-x" style="color:inherit;font-size:14px;padding:0" data-go="team-list" data-sel="' +
+          '<div class="ad-idrow"><button class="ad-x ad-teamlink" data-go="team-list" data-sel="' +
           esc(t.id) +
           '">' +
           esc(t.name) +
@@ -1203,7 +1201,7 @@
         );
       })
       .join('');
-    return (
+    var head =
       '<h2>' +
       esc(d.club.name) +
       '</h2><div class="ad-mut">' +
@@ -1211,17 +1209,19 @@
       ' · ' +
       plural(d.players.length, 'joueur', 'joueurs') +
       (x.sources ? ' · ' + plural(x.sources.total, 'abonné', 'abonnés') : '') +
-      '</div>' +
-      suspendHtml(x.dir) +
+      '</div>';
+    return (
+      '<div class="ad-cblock">' +
+      mediaBlock('CLUB', d.club.id, d.club.logo_path, null, head) +
       identityHtml(x.identity) +
-      quotaHtml(x.storage) +
-      '<div class="ad-lbl">Logo du club · carte MVP</div>' +
-      mediaBlock('CLUB', d.club.id, d.club.logo_path) +
-      '<div class="ad-lbl">Annuaire « Clubs »</div>' +
       dirHtml +
-      '<div class="ad-lbl">Équipes</div>' +
-      (teams || '<p class="ad-note">Aucune équipe.</p>') +
-      '<div style="margin-top:14px"><button class="ad-btn sm" id="adNewTeam">+ Nouvelle équipe</button> <button class="ad-btn sm ghost" id="adNewPlayer">+ Nouveau joueur</button></div>'
+      suspendHtml(x.dir) +
+      quotaHtml(x.storage) +
+      '</div><div class="ad-cblock"><div class="ad-lbl">Équipes (' +
+      d.teams.length +
+      ')</div>' +
+      (teams || '<p class="ad-note">Aucune équipe : créez-la dans « Équipes ».</p>') +
+      '</div>'
     );
   }
   // Platform administrator only: suspend a club (hidden from every public page) or restore it (migration 034).
@@ -1313,7 +1313,6 @@
     if (!id) return '';
     var site = id.website || '';
     return (
-      '<div class="ad-lbl">Identité du club</div>' +
       '<div class="ad-idrow" data-id="full"><span class="ad-mut">Nom complet</span><span class="ad-idv">' +
       (id.fullName ? esc(id.fullName) : '<i class="ad-mut">Non renseigné</i>') +
       '</span><button class="ad-btn ghost sm" data-id-edit="full">Modifier</button></div>' +
@@ -1360,10 +1359,13 @@
       },
     });
   }
-  function saveDirectory(listed) {
-    var city = (doc.getElementById('adCity') || {}).value || '';
-    if (listed && !city.trim()) return toast(ERRORS.CITY_NEEDED, true);
-    call('set_club_directory', { p_club: state.clubId, p_listed: !!listed, p_city: city.trim() || null }).then(
+  function saveDirectory(listed, city) {
+    if (city == null) city = (state.extra.dir && state.extra.dir.city) || '';
+    if (listed && !city.trim()) {
+      toast(ERRORS.CITY_NEEDED, true);
+      return Promise.resolve();
+    }
+    return call('set_club_directory', { p_club: state.clubId, p_listed: !!listed, p_city: city.trim() || null }).then(
       function () {
         state.dirsAsked[state.clubId] = false;
         toast('Enregistré');
@@ -1372,6 +1374,28 @@
       fail
     );
   }
+  // « Modifier » of the city: a small window; a listed club cannot clear it (ERRORS.CITY_NEEDED).
+  function editCity() {
+    var dir = state.extra.dir || {};
+    formDialog({
+      title: 'Ville du club',
+      submit: 'Enregistrer',
+      fields: [{ id: 'v', label: 'Ville', value: dir.city || '', placeholder: 'Antibes' }],
+      check: function (v) {
+        if (v.v.length > 80) return 'La ville tient en 80 caractères au plus.';
+        return dir.listed && !v.v ? ERRORS.CITY_NEEDED : '';
+      },
+      onSubmit: function (v) {
+        return call('set_club_directory', { p_club: state.clubId, p_listed: !!dir.listed, p_city: v.v || null }).then(
+          function () {
+            state.dirsAsked[state.clubId] = false;
+            toast('Enregistré');
+            return load();
+          }
+        );
+      },
+    });
+  }
   function wireClubDetail() {
     mediaWire(doc.getElementById('adDetail'));
     var sw = doc.getElementById('adListed');
@@ -1379,15 +1403,8 @@
       sw.onclick = function () {
         saveDirectory(sw.getAttribute('aria-checked') !== 'true');
       };
-    var city = doc.getElementById('adCity');
-    if (city)
-      city.onchange = function () {
-        if (state.extra.dir && state.extra.dir.listed) saveDirectory(true);
-      };
-    var nt = doc.getElementById('adNewTeam');
-    if (nt) nt.onclick = newTeam;
-    var np = doc.getElementById('adNewPlayer');
-    if (np) np.onclick = newPlayer;
+    var city = doc.getElementById('adCityEdit');
+    if (city) city.onclick = editCity;
     all('[data-id-edit]', doc).forEach(function (b) {
       b.onclick = function () {
         editIdentity(b.getAttribute('data-id-edit'));

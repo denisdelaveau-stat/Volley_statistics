@@ -72,7 +72,7 @@ def test_the_club_identity_is_saved_and_a_bad_address_is_refused(browser):
     page, errors = open_console(browser, "clubs")
     page.locator("tr.row").first.click()
     # one line a piece of information, « Modifier » opens a small window (UI-ADMIN-51)
-    assert page.locator(".ad-idrow").count() == 2
+    assert page.locator(".ad-idrow[data-id=full]").count() == 1 and page.locator(".ad-idrow[data-id=site]").count() == 1
     page.click("[data-id-edit=full]")
     page.fill("#adF_v", "Olympique Antibes Juan-les-Pins Volley")
     page.click("#adFormOk")

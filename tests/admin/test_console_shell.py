@@ -123,3 +123,20 @@ def test_the_live_tile_is_green_only_while_a_match_is_live(browser):
     page.wait_for_selector(".ad-tile")
     assert page.locator(".ad-tile.on").count() == 0
     page.close()
+
+
+def test_my_club_is_the_club_then_its_teams_one_under_the_other(browser):
+    # « Mon club », variant C stacked (UI-ADMIN-53): logo, name and figures with one line a piece of information, then
+    # the teams with their level; no creation buttons (they are on « Équipes » and « Joueurs »).
+    page, errors = open_console(browser, platform=False)
+    page.locator("nav a[data-page=clubs]").click()
+    page.wait_for_selector(".ad-detail-full .ad-cblock")
+    blocks = page.locator(".ad-detail-full .ad-cblock")
+    assert blocks.count() == 2
+    first, second = blocks.nth(0).bounding_box(), blocks.nth(1).bounding_box()
+    assert second["y"] >= first["y"] + first["height"]  # under, not beside
+    assert blocks.nth(0).locator(".ad-media[data-media-kind=CLUB] .ad-media-head h2").count() == 1
+    assert "Équipes (2)" in blocks.nth(1).text_content()  # shown in capitals by the CSS
+    assert page.locator("#adDetail #adNewTeam, #adDetail #adNewPlayer").count() == 0
+    assert errors == []
+    page.close()

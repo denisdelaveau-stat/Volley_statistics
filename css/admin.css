@@ -805,6 +805,50 @@ tr.row:hover td {
   position: static;
   max-height: none;
   overflow: visible;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+/* Club sheet (UI-ADMIN-53): the club, then its teams; two cards on « Mon club », one card with a line between them in
+   the detail column of « Clubs ». */
+.ad-detail-full .ad-cblock {
+  background: var(--ad-card);
+  border: 1px solid var(--ad-line);
+  border-radius: 16px;
+  padding: 14px 20px;
+}
+.ad-detail:not(.ad-detail-full) .ad-cblock + .ad-cblock {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ad-line);
+}
+.ad-cblock > .ad-media {
+  margin: 0 0 4px;
+  padding: 0 0 8px;
+  align-items: center;
+}
+.ad-cblock .ad-idrow:last-child {
+  border-bottom: 0;
+}
+.ad-cblock > .ad-lbl:first-child {
+  margin-top: 0;
+}
+.ad-media-head h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.ad-media-head {
+  margin-bottom: 4px;
+}
+.ad-teamlink {
+  flex: 1;
+  padding: 0;
+  color: inherit;
+  font-size: 14px;
+  text-align: left;
 }
 .ad-detail .ad-ph {
   color: var(--ad-mut);
@@ -1842,7 +1886,7 @@ tr.ad-hdet td {
   padding: 8px 0;
   border-bottom: 1px solid var(--ad-row);
 }
-.ad-idrow > .ad-mut {
+.ad-idrow > .ad-mut:first-child {
   flex: none;
   width: 130px;
 }
@@ -1857,7 +1901,7 @@ tr.ad-hdet td {
   color: var(--ad-accent);
 }
 @media (max-width: 760px) {
-  .ad-idrow > .ad-mut {
+  .ad-idrow > .ad-mut:first-child {
     width: 92px;
   }
 }
