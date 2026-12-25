@@ -53,6 +53,8 @@ reprise ici repasse dans `Backlog/`, avec ses maquettes et sa spec, avant d'êtr
   `VolleyI18n` (audit lot G, reporté après la 1.0 le 2026-12-21).
 - Carte MVP : le dégradé de la carte prend les couleurs du club (couleurs saisies dans la console avec le logo) ; aujourd’hui le bleu Volley Horizon (UI-COACH-MVP-64, décision D6 du 2026-12-22).
 
+- Mode payant (décision du 2026-12-25) : la 1.0 est gratuite, sans notion de compte payant. Passage à un mode payant à la saison suivante si l'appli fonctionne et qu'assez de clubs l'utilisent (seuil à fixer). À préparer alors : formules et prix (par club ? par équipe ?), ce qui reste gratuit (suivre un match par un lien), paiement et facturation, les conditions générales, la TVA, et le quota de 200 matchs par club comme levier naturel. Ne rien promettre de « gratuit » dans les textes publics en attendant (retiré du site le 2026-12-25).
+
 ## 5. Imports
 
 - Import DataVolley / Hudl : brouillon [SYS-PROVIDER](future-specs/SYS-PROVIDER.md) ; il apporterait les
@@ -63,6 +65,8 @@ reprise ici repasse dans `Backlog/`, avec ses maquettes et sa spec, avant d'êtr
 
 ## 6. Technique
 
+- Langues (2026-12-25) : ajouter l'espagnol, l'allemand, l'italien, le polonais et le grec, pour viser tous les pays européens (aujourd'hui : français et anglais). À prévoir : un dictionnaire par langue (`js/i18n/`), les pages publiques (demande de club, connexion, confidentialité, aide), le site de présentation (une page par langue), les e-mails Supabase, le choix de la langue dans les réglages, et un test qui vérifie qu'aucune clé ne manque. Les textes juridiques (confidentialité, autorisation de filmer) demandent une relecture par pays.
+- Langue par défaut selon le pays (2026-12-25) : à la première visite, proposer la bonne langue. Première piste : la langue du navigateur (`navigator.languages`), qui ne demande aucune donnée personnelle ; le pays déduit de l'adresse IP ne servirait qu'en second choix (service tiers, donc à décider avec la politique de confidentialité). Toujours proposer, jamais imposer : un bandeau « Continuer en … ? », le choix mémorisé, et un sélecteur de langue visible sur le site, la page Connexion et l'application. Anglais en dernier recours.
 - Découper `match-hub.js`, `runtime-input.js`, `js/admin.js` ; ranger les JS et CSS de la racine.
 - Charger à la demande les modules coach et voix, un seul dictionnaire chargé.
 - Content-Security-Policy.
