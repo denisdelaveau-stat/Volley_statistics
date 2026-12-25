@@ -355,7 +355,7 @@ def test_settings_choose_the_controller_buttons_for_talk_and_undo(browser):
     page.evaluate(CONNECT_PAD)
     page.wait_for_timeout(60)
     page.locator('[data-voice-pad-change="talk"]').click()
-    assert "appuie sur un bouton" in page.locator('[data-voice-pad-button="talk"]').inner_text()
+    assert "appuyez sur un bouton" in page.locator('[data-voice-pad-button="talk"]').inner_text()
     hold(page, 5, True)
     hold(page, 5, False)
     assert page.locator('[data-voice-pad-button="talk"]').inner_text() == "R1"
