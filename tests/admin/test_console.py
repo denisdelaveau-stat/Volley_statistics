@@ -192,12 +192,18 @@ def test_the_club_needs_a_city_to_be_listed(browser):
     detail.locator("#adListed").click()
     assert "ville" in page.locator(".ad-toast").inner_text()
     assert calls(page, "set_club_directory") == []
-    detail.locator("#adCity").fill("Biot")
+    # The city has its own line and « Modifier » (UI-ADMIN-53).
+    detail.locator("#adCityEdit").click()
+    page.fill("#adF_v", "Biot")
+    page.click("#adFormOk")
+    page.wait_for_function("window.__rpcLog.filter(c => c[0] === 'set_club_directory').length === 1")
+    assert calls(page, "set_club_directory")[-1] == {"p_club": "c1", "p_listed": False, "p_city": "Biot"}
+    page.wait_for_function("document.querySelector('#adDetail [data-id=city]').textContent.indexOf('Biot') >= 0")
     detail.locator("#adListed").click()
     page.wait_for_timeout(300)
     assert calls(page, "set_club_directory")[-1] == {"p_club": "c1", "p_listed": True, "p_city": "Biot"}
     assert page.locator("#adListed").get_attribute("aria-checked") == "true"
-    assert "Le club apparaît dans l’annuaire" in page.locator("#adDetail").inner_text()
+    assert "Visible, avec ses équipes publiques" in page.locator("#adDetail").inner_text()
     # Choosing another club makes it the active club.
     page.locator("tr.row", has_text="Antibes Volley").click()
     page.wait_for_timeout(300)

@@ -131,7 +131,9 @@
       o.kind.toLowerCase() +
       '">' +
       prev +
-      '</div><div class="ad-media-side"><p class="ad-media-status">' +
+      '</div><div class="ad-media-side">' +
+      (o.head ? '<div class="ad-media-head">' + o.head + '</div>' : '') +
+      '<p class="ad-media-status">' +
       status +
       // The advice stays behind « ? »: on hover, or a click (UI-ADMIN-05).
       ' ' +
