@@ -35,6 +35,7 @@ const PROBES = [
   ],
   ['027_official_calendar', "to_regclass('public.official_sources') is not null"],
   ['034_club_auto_registration', "to_regprocedure('public.admin_suspend_club(uuid, boolean)') is not null"],
+  ['036_admin_delete_club', "to_regprocedure('public.admin_delete_club(uuid)') is not null"],
   [
     '033_club_live_video',
     "(select prosrc from pg_proc where proname = 'club_public_page') like '%''video'', m.video%'",

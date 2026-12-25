@@ -26,6 +26,7 @@
     CITY_NEEDED: 'Indiquez la ville du club pour apparaître dans l’annuaire.',
     PERSONAL: 'Un club personnel n’apparaît jamais dans l’annuaire.',
     CLUB_NAME_TAKEN: 'Un club de cette ville porte déjà ce nom dans l’annuaire. Précise le nom ou contacte-nous.',
+    NOT_SUSPENDED: 'Suspendez d’abord le club : seul un club suspendu peut être supprimé.',
     SUSPENDED: 'Ce club est suspendu : il ne peut pas apparaître dans l’annuaire.',
     FORBIDDEN:
       'Ton compte n’est pas autorisé à créer un club. Demande l’autorisation à l’administrateur de la plateforme.',
@@ -940,7 +941,13 @@
       hint: 'le club choisi devient le club actif',
       rows: state.clubs.map(function (c) {
         var dir = state.dirs[c.id];
-        return { id: c.id, name: c.name, city: dir ? dir.city : null, listed: dir ? dir.listed : null };
+        return {
+          id: c.id,
+          name: c.name,
+          city: dir ? dir.city : null,
+          listed: dir ? dir.listed : null,
+          status: dir ? (dir.suspended ? 'Suspendu' : 'Validé') : null,
+        };
       }),
       columns: [
         {
@@ -955,6 +962,18 @@
           label: 'Ville',
           value: function (r) {
             return r.city;
+          },
+        },
+        {
+          key: 'status',
+          label: 'Statut',
+          value: function (r) {
+            return r.status;
+          },
+          html: function (r) {
+            return r.status
+              ? '<span class="ad-ps ' + (r.status === 'Suspendu' ? 'b' : 'o') + '">' + esc(r.status) + '</span>'
+              : '';
           },
         },
         {
@@ -1038,8 +1057,8 @@
   function suspendHtml(dir) {
     if (!state.platform || !dir || dir.personal) return '';
     return dir.suspended
-      ? '<p class="ad-note"><span class="ad-ps b">Suspendu</span> Le club est caché de toutes les pages publiques.</p><div style="margin:6px 0 10px"><button class="ad-btn sm" id="adSuspend" data-suspend="0">Rétablir le club</button></div>'
-      : '<div style="margin:8px 0 10px"><button class="ad-btn sm ghost danger" id="adSuspend" data-suspend="1">Suspendre le club</button></div>';
+      ? '<p class="ad-note"><span class="ad-ps b">Suspendu</span> Le club est caché de toutes les pages publiques.</p><div style="margin:6px 0 10px"><button class="ad-btn sm" id="adSuspend" data-suspend="0">Rétablir le club</button> <button class="ad-btn sm ghost danger" id="adDeleteClub">Supprimer définitivement…</button></div>'
+      : '<p class="ad-note"><span class="ad-ps o">Validé</span> Le club est actif.</p><div style="margin:6px 0 10px"><button class="ad-btn sm ghost danger" id="adSuspend" data-suspend="1">Suspendre le club</button></div>';
   }
   function suspendClub(on) {
     var c = state.clubs.filter(function (k) {
@@ -1063,6 +1082,39 @@
       onSubmit: function () {
         go2();
         return Promise.resolve();
+      },
+    });
+  }
+  // Platform administrator only, a suspended club only (migration 036): the name must be typed to confirm.
+  function deleteClub() {
+    var c = state.clubs.filter(function (k) {
+      return k.id === state.clubId;
+    })[0];
+    if (!c) return;
+    formDialog({
+      title: 'Supprimer le club',
+      submit: 'Supprimer définitivement',
+      fields: [{ id: 'name', label: 'Tapez le nom du club pour confirmer', placeholder: c.name }],
+      note:
+        'Le club « ' +
+        c.name +
+        ' » est effacé de la base avec ses équipes, ses joueurs, ses membres, ses matchs et ses liens. Cette action est définitive.',
+      check: function (v) {
+        return v.name === c.name ? '' : 'Le nom saisi ne correspond pas.';
+      },
+      onSubmit: function () {
+        return call('admin_delete_club', { p_club: c.id }).then(function () {
+          return call('admin_clubs', {}).then(function (list) {
+            delete state.dirsAsked[c.id];
+            delete state.dirs[c.id];
+            state.clubs = list || [];
+            state.clubId = state.clubs.length ? state.clubs[0].id : null;
+            state.data = null;
+            state.extra = {};
+            toast('Club supprimé');
+            return load();
+          });
+        });
       },
     });
   }
@@ -1141,6 +1193,8 @@
     if (ids) ids.onclick = saveIdentity;
     var qs = doc.getElementById('adQuotaSave');
     if (qs) qs.onclick = saveQuota;
+    var del = doc.getElementById('adDeleteClub');
+    if (del) del.onclick = deleteClub;
     var susp = doc.getElementById('adSuspend');
     if (susp)
       susp.onclick = function () {
