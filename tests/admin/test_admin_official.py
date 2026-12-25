@@ -81,7 +81,7 @@ def test_link_confirm_the_team_update_then_remove(browser):
     assert sent["p_season"] == "2026/2027" and sent["p_pool"] == "PMA"
     assert sent["p_url"].startswith("https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php?saison=2026%2F2027")
     assert "Lecture en attente" in page.locator(".ad-off").inner_text()
-    assert "Rien n’est public avant ta confirmation" in page.locator(".ad-off").inner_text()
+    assert "Rien n’est public avant votre confirmation" in page.locator(".ad-off").inner_text()
 
     set_state(page, state="TO_CONFIRM", poolLabel="PMA - CHAMPIONNAT PRE NATIONAL MASCULIN POULE A",
               teams=["VB Estuaire", "AS Biot Volley", "Les Mouettes"])

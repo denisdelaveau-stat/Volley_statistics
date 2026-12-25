@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-HOME` |
 | Status | Current |
-| Version | 1.15 |
+| Version | 1.16 |
 | Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-21 |
+| Last review | 2026-12-24 |
 | Source of truth | `js/coach-home.js` (`renderHome`, card builders), `css/coach-home.css`, `coach.js` (default view, `[data-home-open]`, scroll position), `index.html` (« ⌂ » tab) |
 | Related specs | UI-COACH (shell, tabs), UI-COACH-LIVE, UI-COACH-ROTATIONS, UI-COACH-ROSTER (« Équipe », Backlog), UI-COACH-OPP, UI-COACH-SET-SUMMARY, UI-COACH-INSIGHTS (« Alertes » card), SYS-DESIGN |
 
@@ -49,7 +49,7 @@ Concept mockup (illustrative data): [home screen](../img/coach/home_mockup.png).
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-COACH-HOME-07` | A card shows, top to bottom: the attention marker (top right, when not neutral), the preview frame, the title (17 px, at most two lines) and the status line only when it carries live value. | Product |
-| `UI-COACH-HOME-08` | The thumbnail presents the feature of its page, not the match in progress (product owner, 2026-12-10): a static image of the real page in miniature, in the current theme (`images/coach-home/<theme>/<page>.jpg`, 560 × 420 px, one set per theme: Nuit, Carbone, Clair, Intense), taken in iPad landscape on the demo match by `tools/coach_home_snapshots.py`, without the alert pop-up, the section shortcuts or the focus outline. It shows the top of the page on its whole width, except « Alertes » and « Rallye Matrix », shown closer so that they stay readable. Its values are those of the demo match. The images are regenerated when a page changes its look. | Recognition; REQ3 |
+| `UI-COACH-HOME-08` | The thumbnail presents the feature of its page, not the match in progress (product owner, 2026-12-10): a static image of the real page in miniature, in the current theme (`images/coach-home/<theme>/<page>.jpg`, 560 × 420 px, one set per theme: Nuit, Carbone, Clair), taken in iPad landscape on the demo match by `tools/coach_home_snapshots.py`, without the alert pop-up, the section shortcuts or the focus outline. It shows the top of the page on its whole width, except « Alertes » and « Rallye Matrix », shown closer so that they stay readable. Its values are those of the demo match. The images are regenerated when a page changes its look. | Recognition; REQ3 |
 | `UI-COACH-HOME-09` | Every thumbnail frame has the same 4:3 ratio, the image filling it from its top left corner. | Visual consistency; REQ3 |
 | `UI-COACH-HOME-10` | The attention state of a card (`-12`) is computed live with the functions of its page (`metrics`, `status`, `rotationMetrics`, `summaryModelFor`, `insightsModel`, `attackHomeModel`); nothing is computed twice. | Single source of truth |
 | `UI-COACH-HOME-11` | Live values appear only in the header and the status lines, never in the thumbnails. | REQ3 |
@@ -105,7 +105,7 @@ keys and the page titles (SYS-I18N).
 | `UI-COACH-HOME-04`, `-15` | `tests/coach/test_coach_home.py::test_home_opens_first_with_one_card_per_page_and_attention_states`, `::test_home_layout_on_a_replay_on_a_phone_and_without_match` |
 | `UI-COACH-HOME-05`, `-10`, `-16` | `tests/coach/test_coach_home.py::test_card_values_equal_the_page_one_tap_opens_it_and_the_scroll_is_kept` |
 | `UI-COACH-HOME-05`, `-08` | `tests/coach/test_coach_home.py::test_thumbnails_are_snapshots_of_their_page_in_the_current_theme` |
-| `UI-COACH-HOME-06`, `-08`, `-09`, `-14`, `-17` | Manual: on the iPad, in Nuit, Carbone, Clair and Intense, check each preview against its page, the focus ring with a keyboard, and the pressed feedback |
+| `UI-COACH-HOME-06`, `-08`, `-09`, `-14`, `-17` | Manual: on the iPad, in Nuit, Carbone and Clair, check each preview against its page, the focus ring with a keyboard, and the pressed feedback |
 
 ## 10. History
 
@@ -127,3 +127,4 @@ keys and the page titles (SYS-I18N).
 | 1.13 | 2026-12-10 | The thumbnails present the features, not the current match (`-08`). |
 | 1.14 | 2026-12-10 | Thumbnails taken on the demo match, « Alertes » and « Rallye Matrix » zoomed (`-08`). |
 | 1.15 | 2026-12-21 | Audit lot F: `-18` the keys of the removed configuration are never read (no longer deleted at each load). |
+| 1.16 | 2026-12-24 | Intense theme removed (`-08`, manual checks). |

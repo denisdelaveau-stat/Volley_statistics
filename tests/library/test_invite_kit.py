@@ -105,7 +105,7 @@ def test_the_poster_comes_in_a4_or_a3_and_prints_alone(browser):
     page, errors = open_kit(browser)
     tab(page, "poster")
     poster = kit(page).locator("[data-kit-poster]")
-    assert "Suis nos matchs en direct" in poster.inner_text()
+    assert "Suivez nos matchs en direct" in poster.inner_text()
     assert "ANTIBES VOLLEY" in poster.inner_text(), "the name of the club, never the name of the sheet"
     assert "15 ans ou plus" in poster.inner_text()
     assert poster.locator("svg.kit-qr").get_attribute("data-kit-url").endswith("&src=poster")
@@ -129,7 +129,7 @@ def test_the_instagram_picture_is_a_square_with_its_caption(browser):
     kit(page).locator("[data-kit-caption]").click()
     page.wait_for_timeout(200)
     caption = page.evaluate("window.__copied")[-1]
-    assert caption.startswith("Suis les matchs de Antibes Volley en direct") and caption.endswith("&src=insta")
+    assert caption.startswith("Suivez les matchs de Antibes Volley en direct") and caption.endswith("&src=insta")
     with page.expect_download() as info:
         kit(page).locator("[data-kit-save-insta]").click()
     assert info.value.suggested_filename.endswith("-instagram.png")
@@ -143,7 +143,7 @@ def test_without_the_name_of_the_club_the_kit_goes_without_it(browser):
     tab(page, "insta")
     kit(page).locator("[data-kit-caption]").click()
     page.wait_for_timeout(200)
-    assert page.evaluate("window.__copied")[-1].startswith("Suis nos matchs en direct")
+    assert page.evaluate("window.__copied")[-1].startswith("Suivez nos matchs en direct")
     assert errors == []
 
 

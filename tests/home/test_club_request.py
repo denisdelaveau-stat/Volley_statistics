@@ -62,7 +62,7 @@ def test_a_request_sends_the_link_of_confirmation_and_creates_nothing_by_itself(
     assert calls[1][0] == "otp" and calls[1][1]["email"] == "responsable@exemple.fr"
     assert calls[1][1]["options"]["emailRedirectTo"].endswith("/admin.html?bienvenue=1")
     text = page.locator("#done").inner_text()
-    assert "responsable@exemple.fr" in text and "ton club est créé à ce moment-là" in text
+    assert "responsable@exemple.fr" in text and "votre club est créé à ce moment-là" in text
     assert page.locator("#done a.go").count() == 0, "no account to create at this stage"
     assert errors == []
 

@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-SET-SUMMARY` |
 | Status | Current |
-| Version | 1.9 |
+| Version | 1.10 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-22 |
+| Last review | 2026-12-24 |
 | Source of truth | `js/coach-set-summary-model.js` (`window.VolleySetSummary`: metrics, rules, thresholds), `js/coach-set-summary.js` (data mapping, rendering), `css/coach-set-summary.css`, `coach.js` (`openSetSummary`, navigation), `js/index-capture-tools.js` (`autoOpenSetSummary`), `js/shared-domain.js` (`VolleyDomain.timeouts`) |
 | Related specs | UI-COACH (shell, data source), UI-CAPTURE-15 (end of set), SYS-DATA (timeouts key), SYS-JSON (match file), UI-SETLINEUP, UI-REPORTS, DOM-MATCH (set winner), DOM-ROTATION, DOM-STATS, SYS-DESIGN-09 (themes) |
 
@@ -100,7 +100,7 @@ Visual reference: [card, part 1](../img/set-summary/end_set_card1.jpg),
 | `UI-COACH-SET-SUMMARY-20` | « Joueurs » lists every player with at least one event in the set (points desc, then jersey asc) with a « n affichés » chip: a 34 px jersey bubble in the role colour of the shared palette (SYS-DESIGN-02) with a 3 px white border, the role (S, OH, MB, OPP, L), points in the accent colour, errors (red from 3), receptions « n · ✓a Ob ✕c » or « NA ». A row (44 px at least) opens the player sheet by click, Enter or Space (UI-PLAYER-CARD-73). | SYS-DESIGN-02; UI-PLAYER-CARD |
 | `UI-COACH-SET-SUMMARY-21` | « À retenir pour le set N+1 · pistes, pas certitudes » (« À retenir de ce set » after the last set of the match) numbers the first three leads that fire, in this order: (1) direct errors ≥ 40 % of the points of A, type = largest of attack, serve, reception (ties: attack, then serve); (2) weakest rotation with net ≤ −2; (3) targeted receiver share ≥ 40 % of the recorded receptions (« #n prend p % des réceptions »); (4) run of A ≥ 4; (5) best scorer ≥ 40 % of our points without the errors of A; (6) always, the best scorer and their points. Each text states the fact, then « Piste : » and a lead. | Product decision |
 | `UI-COACH-SET-SUMMARY-22` | On every render the page checks that the causes, the rotations and the serving teams add up to the score and that the score agrees with the recorded score. Nothing is shown when they do; otherwise a « Données incohérentes » warning at the foot, the values staying visible. | Data integrity; UI-COACH-20 |
-| `UI-COACH-SET-SUMMARY-23` | Points of ours are green and points of A are red everywhere on the card (chart areas, run marks, momentum, cause bars); A is always the black « A » badge. The card follows the Nuit, Carbone, Clair and Intense themes through the Coach View colours. | SYS-DESIGN-08, -09 |
+| `UI-COACH-SET-SUMMARY-23` | Points of ours are green and points of A are red everywhere on the card (chart areas, run marks, momentum, cause bars); A is always the black « A » badge. The card follows the Nuit, Carbone and Clair themes through the Coach View colours. | SYS-DESIGN-08, -09 |
 | `UI-COACH-SET-SUMMARY-24` | Up to 780 px the banner puts the set and timeout lines under the score, the KPIs go 2 × 2 and the findings stack. Up to 520 px « Retour » becomes an icon « ‹ » (44 px), cause cards, award cards and actions stack, the momentum counts move under the circles, the SO / BP text of a rotation wraps under its bar and the Fautes and Réceptions columns are hidden (D3). No horizontal page scroll from 320 px; chips and circles scroll inside their own row. | SYS-DESIGN-05 |
 
 ## 5. States, errors and edge cases
@@ -186,3 +186,4 @@ The fixtures of `tests/unit/set-summary.test.js` are the two demonstration sets 
 | 1.7 | 2026-12-10 | HOME / AWAY (`-03`, `-12`, `-13`, `-16`, `-17`); rotation bars of « Rotations » (`-19`); title of the leads after the last set (`-21`); no check line when the data adds up (`-22`); « NA »; shortcuts to the sections (`-11`). |
 | 1.8 | 2026-12-11 | « Qui est ciblé »: the share is of the recorded receptions and the line says so (`-18`, `-21`). |
 | 1.9 | 2026-12-22 | Last set opened by the capture: « MVP du match ▶ » before the match report (`-05`, UI-COACH-MVP-01). |
+| 1.10 | 2026-12-24 | Intense theme removed (`-23`). |

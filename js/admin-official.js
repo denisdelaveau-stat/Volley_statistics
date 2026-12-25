@@ -20,10 +20,10 @@
     TEAM_NOT_FOUND: 'l’équipe choisie n’est plus sur la page',
   };
   var URL_ERRORS = {
-    NOT_A_URL: 'Colle l’adresse complète de la page (elle commence par https://).',
+    NOT_A_URL: 'Collez l’adresse complète de la page (elle commence par https://).',
     NOT_FFVOLLEY: 'Seules les pages du site FFVolley (www.ffvbbeach.org) sont acceptées.',
     NOT_A_CALENDAR:
-      'Ce n’est pas une page de calendrier : ouvre le calendrier de la poule sur le site FFVolley, puis copie son adresse.',
+      'Ce n’est pas une page de calendrier : ouvrez le calendrier de la poule sur le site FFVolley, puis copiez son adresse.',
   };
 
   function errorText(code) {
@@ -51,7 +51,7 @@
       'inputmode="url" autocomplete="off" placeholder="https://www.ffvbbeach.org/ffvbapp/resu/vbspo_calendrier.php?…" value="' +
       esc(value || '') +
       '"></label><p class="ad-off-err" id="adOffErr" role="alert"></p>' +
-      '<p class="ad-note">Colle l’adresse du calendrier de la poule sur le site FFVolley : les matchs de l’équipe et le classement arrivent tout seuls, une fois par semaine (le dimanche soir).</p>' +
+      '<p class="ad-note">Collez l’adresse du calendrier de la poule sur le site FFVolley : les matchs de l’équipe et le classement arrivent tout seuls, une fois par semaine (le dimanche soir).</p>' +
       '<div class="ad-off-actions"><button class="ad-btn sm" id="adOffSave">Vérifier le lien</button></div>'
     );
   }
@@ -64,7 +64,7 @@
     if (s.state === 'PENDING')
       body =
         tag('wait', 'Lecture en attente', esc) +
-        '<p class="ad-note">Le lien est enregistré. Le serveur lit la page dans l’heure qui suit, puis te propose les équipes de la poule. Rien n’est public avant ta confirmation.</p>';
+        '<p class="ad-note">Le lien est enregistré. Le serveur lit la page dans l’heure qui suit, puis vous propose les équipes de la poule. Rien n’est public avant votre confirmation.</p>';
     else if (s.state === 'ERROR')
       body =
         tag('bad', 'Lien illisible', esc) +

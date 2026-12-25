@@ -88,7 +88,7 @@ def test_a_guest_gets_a_link_by_e_mail_and_the_request_waits_on_the_device(brows
     btn.click()
     sheet = page.locator("#notifySheet")
     assert sheet.is_visible()
-    assert "Connecte-toi pour être prévenu des matchs de HOME" in sheet.inner_text()
+    assert "Connectez-vous pour être prévenu des matchs de HOME" in sheet.inner_text()
     assert sheet.locator("a[href='privacy.html']").count() == 1
     go = sheet.locator("[data-notify=link]")
     assert go.is_disabled()
@@ -102,7 +102,7 @@ def test_a_guest_gets_a_link_by_e_mail_and_the_request_waits_on_the_device(brows
     assert len(otp) == 1 and otp[0]["email"] == "camille@exemple.fr"
     assert otp[0]["options"]["emailRedirectTo"].endswith("/spectator.html")
     assert otp[0]["options"]["shouldCreateUser"] is True
-    assert "Regarde tes e-mails" in sheet.inner_text() and "camille@exemple.fr" in sheet.inner_text()
+    assert "Regardez vos e-mails" in sheet.inner_text() and "camille@exemple.fr" in sheet.inner_text()
     pending = json.loads(page.evaluate("localStorage.getItem('volleySpectator.notifyPending.v1')"))
     assert pending["token"] == TOKEN and pending["hash"].startswith("#share=" + TOKEN + "&p=ihnbrgiidyrejisvcysj&k=")
     cfg = json.loads(page.evaluate("localStorage.getItem('volleyLive.syncConfig.v1')"))
@@ -124,7 +124,7 @@ def test_back_from_the_e_mail_link_the_team_is_followed_without_a_second_tap(bro
     sent = calls(page, "notify_from_share")
     assert len(sent) == 1 and sent[0]["account"] and sent[0]["args"] == {"p_token": TOKEN, "p_match_id": None}
     toast = page.locator("#notifyToast")
-    assert toast.is_visible() and "tu seras prévenu au début des matchs de HOME" in toast.inner_text()
+    assert toast.is_visible() and "vous serez prévenu au début des matchs de HOME" in toast.inner_text()
     page.wait_for_timeout(300)
     assert page.locator("#notifyTeam").inner_text() == "🔔 PRÉVENU ✓"
     assert page.evaluate("localStorage.getItem('volleySpectator.notifyPending.v1')") is None
@@ -151,7 +151,7 @@ def test_later_keeps_the_guest_and_follows_nothing(browser):
     page.click("#notifyTeam")
     page.click("[data-notify=later]")
     assert page.locator("#notifySheet").is_hidden()
-    assert "Tu continues en invité" in page.locator("#notifyToast").inner_text()
+    assert "Vous continuez en invité" in page.locator("#notifyToast").inner_text()
     assert calls(page, "notify_from_share") == [] and page.evaluate("window.__otp") == []
     assert errors == []
 

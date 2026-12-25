@@ -2,7 +2,7 @@
    Spec: docs/specs/UI-PLAYER-CARD.md.
 
    The role palette is declared here, once, for index.html and spectator.html (UI-PLAYER-CARD-23, SYS-DESIGN-02); it is
-   the theme « Nuit », and css/themes.css overrides it for Carbone, Clair and Intense. No other stylesheet declares a
+   the theme « Nuit », and css/themes.css overrides it for Carbone and Clair. No other stylesheet declares a
    --role-<name> colour: a test (tests/unit/player-ui.test.js) fails when one does.
    Loaded after css/index-theme.css (index.html) or before spectator.css (spectator.html), and before css/themes.css. */
 

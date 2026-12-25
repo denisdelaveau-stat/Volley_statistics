@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MATCH = ROOT / "statistics" / "data" / "match_demo_v4.json"
 OUT = ROOT / "images" / "coach-home"
 PAGES = ["overview", "insights", "live-court", "rotations", "roster", "ranking", "matrix", "set-summary"]
-THEMES = ["night", "carbon", "light", "intense"]  # js/shared-theme.js
+THEMES = ["night", "carbon", "light"]  # js/shared-theme.js
 ZOOM = {"insights": 700, "matrix": 640}  # width of the part shown, in page pixels
 # Live court fills the height it is given; the other pages are laid out whole so the clip never meets the fold.
 HEIGHT = {"live-court": 900}

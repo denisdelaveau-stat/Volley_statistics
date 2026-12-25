@@ -29,7 +29,7 @@ See SYS-DATA (active match, history).
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-HUB-01` | « SAISIE DE MATCH » shows « Crée un match ou reprends celui en cours », the card « NOUVEAU MATCH » (« Crée et démarre un match ») and, with a match in progress, the card « REPRENDRE LA SAISIE ». No « ACCÈS EN ÉCRITURE » kicker and no « MODE ÉCRITURE » note (passe 1.0, S09). | Product |
+| `UI-HUB-01` | « SAISIE DE MATCH » shows « Créez un match ou reprenez celui en cours », the card « NOUVEAU MATCH » (« Créez et démarrez un match ») and, with a match in progress, the card « REPRENDRE LA SAISIE ». No « ACCÈS EN ÉCRITURE » kicker and no « MODE ÉCRITURE » note (passe 1.0, S09). | Product |
 | `UI-HUB-02` | With an active match, « REPRENDRE LA SAISIE » summarises it (teams, current set, last save: « Enregistré à l’instant », « Enregistré il y a N min », « Enregistré à HH:MM » or « Enregistré le date à HH:MM ») and opens the capture; without one the card is not shown (passe 1.0, S22). | Product |
 | `UI-HUB-03` | « NOUVEAU MATCH » opens the wizard directly when no match is in progress. | UI-WIZARD |
 | `UI-HUB-04` | When a match is in progress, « NOUVEAU MATCH » opens « Match déjà en cours » (« Un match est déjà en cours : nom… ») with « Continuer le match en cours », « Enregistrer et en démarrer un autre », « Abandonner et en démarrer un autre » and « Annuler », and the reminder that Volley Horizon keeps one editable match at a time. | SYS-DATA-03 |

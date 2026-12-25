@@ -31,7 +31,7 @@ workspace PRÉPARATION & SAISIE.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-TEAMS-01` | The overview shows, in this order: the title « GESTION DES ÉQUIPES » (« DES ÉQUIPES » in cyan) with « Crée, organise et réutilise tes effectifs. », the « NOUVELLE ÉQUIPE » card, « ÉQUIPES ENREGISTRÉES » with its counter and the sentence « Ces équipes restent sur cet appareil. Les équipes de ton club se gèrent dans la console du club. » (passe 1.0 S27 T9; merging both lists is after 1.0), and « IMPORTER UNE ÉQUIPE » (CSV, first row « Numéro, Nom, Poste », translated in English). | Product |
+| `UI-TEAMS-01` | The overview shows, in this order: the title « GESTION DES ÉQUIPES » (« DES ÉQUIPES » in cyan) with « Créez, organisez et réutilisez vos effectifs. », the « NOUVELLE ÉQUIPE » card, « ÉQUIPES ENREGISTRÉES » with its counter and the sentence « Ces équipes restent sur cet appareil. Les équipes de votre club se gèrent dans la console du club. » (passe 1.0 S27 T9; merging both lists is after 1.0), and « IMPORTER UNE ÉQUIPE » (CSV, first row « Numéro, Nom, Poste », translated in English). | Product |
 | `UI-TEAMS-02` | A registered team opens for editing by click, Enter, Space or ✎; × deletes it after confirmation (« Supprimer l’équipe enregistrée « nom » ? »). | Product |
 | `UI-TEAMS-03` | One back button, at the top: « ‹ PRÉPARATION » on the overview returns to PRÉPARATION & SAISIE (UI-HOME-07); « ‹ ÉQUIPES » in the editor returns to the overview without saving (passe 1.0 S27 T1). | UI-HOME; passe 1.0 S27 |
 

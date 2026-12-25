@@ -12,6 +12,13 @@ STUB = """
   rpc.club_directory_settings = function () { return ok({ listed: false, city: 'Nice', personal: false, slug: 'club-atlantique', suspended: window.__susp }); };
   rpc.admin_suspend_club = function (a) { window.__susp = a.p_suspend; return ok(null); };
   rpc.set_club_directory = function () { return ko(window.__listError || 'SUSPENDED'); };
+  window.__deleted = null;
+  rpc.admin_delete_club = function (a) {
+    if (!window.__susp) return ko('NOT_SUSPENDED');
+    window.__deleted = a.p_club; return ok(null);
+  };
+  var clubsBefore = rpc.admin_clubs;
+  rpc.admin_clubs = function () { return window.__deleted ? ok([]) : clubsBefore(); };
 """
 
 
@@ -61,4 +68,46 @@ def test_listing_errors_are_explained(browser):
     page.evaluate("window.__listError = 'CLUB_NAME_TAKEN'")
     page.click("#adListed")
     page.wait_for_function("document.getElementById('adminToast').textContent.indexOf('porte déjà ce nom') >= 0")
+    page.close()
+
+
+def test_the_status_of_the_club_is_shown_in_the_list_and_in_the_detail(browser):
+    page, errors = open_console(browser, platform=True)
+    page.wait_for_selector("tr.row .ad-ps")
+    assert page.locator("tr.row .ad-ps").first.inner_text() == "Validé"
+    assert "Validé" in page.locator("#adDetail, .ad-detail").first.inner_text()
+    assert page.locator("#adDeleteClub").count() == 0  # only a suspended club can be deleted
+    page.click("#adSuspend")
+    page.click("#adFormOk")
+    page.wait_for_selector("#adSuspend[data-suspend='0']")
+    assert page.locator("tr.row .ad-ps").first.inner_text() == "Suspendu"
+    assert errors == []
+    page.close()
+
+
+def test_a_suspended_club_is_deleted_for_good_after_typing_its_name(browser):
+    page, errors = open_console(browser, platform=True)
+    page.wait_for_selector("#adSuspend")
+    page.click("#adSuspend")
+    page.click("#adFormOk")
+    page.wait_for_selector("#adDeleteClub")
+    page.click("#adDeleteClub")
+    assert "définitive" in page.locator("#adModal").inner_text()
+    page.fill("#adF_name", "pas le bon nom")
+    page.click("#adFormOk")
+    assert "ne correspond pas" in page.locator("#adFormErr").inner_text()
+    assert page.evaluate("window.__deleted") is None
+    name = page.locator("#adF_name").get_attribute("placeholder")
+    page.fill("#adF_name", name)
+    page.click("#adFormOk")
+    page.wait_for_function("document.getElementById('adminToast').textContent.indexOf('supprimé') >= 0")
+    assert page.evaluate("window.__deleted")
+    assert errors == []
+    page.close()
+
+
+def test_a_club_administrator_cannot_delete_a_club(browser):
+    page, errors = open_console(browser, platform=False)
+    assert page.locator("#adDeleteClub").count() == 0
+    assert errors == []
     page.close()

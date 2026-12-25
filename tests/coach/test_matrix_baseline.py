@@ -15,7 +15,7 @@ from helpers import ROOT
 from coach_support import open_matrix
 
 BASELINE = ROOT / "tests" / "visual_baselines" / "rallye_matrix_v1.json"
-THEMES = ("night", "carbon", "light", "intense")
+THEMES = ("night", "carbon", "light")
 SNAPSHOT = """() => {
   const css = (el, pseudo) => getComputedStyle(el, pseudo || null);
   const cells = [...document.querySelectorAll('.mx-table tbody tr')].map(tr => ({

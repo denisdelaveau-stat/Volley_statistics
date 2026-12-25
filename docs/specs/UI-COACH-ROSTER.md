@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-ROSTER` |
 | Status | Current |
-| Version | 2.9 |
+| Version | 2.10 |
 | Applies to | Volley Horizon v1.28.0 (builds 310 to 313) |
-| Last review | 2026-12-11 |
+| Last review | 2026-12-24 |
 | Source of truth | `js/coach-roster.js` (page, selection, launches), `js/coach-roster-model.js` (entries, momentum), `css/coach-roster.css`, `js/coach-nav.js` (tab), `js/coach-home.js` (card), `coach.js` (dispatch, state reset) |
 | Related specs | UI-COACH (shell, tabs), UI-COACH-HOME (card), UI-PLAYER-CARD (player model, sheet), DOM-STATS (trends) and UI-COACH-DUEL (destination of the launch) |
 
@@ -120,7 +120,7 @@ the card is much larger than 44 px. Texts: `coach.roster.*` keys (French and Eng
 | `UI-COACH-ROSTER-17` | `tests/coach/test_roster_signals.py::test_contrasted_signals_mark_the_card_its_name_and_the_legend` |
 | `UI-COACH-ROSTER-18` | `tests/coach/test_roster_signals.py::test_a_selected_player_who_becomes_unavailable_is_removed_with_a_notice` |
 | `UI-COACH-ROSTER-19` | `tests/coach/test_roster_signals.py::test_compare_on_the_sheet_returns_to_the_roster_with_this_player_and_the_momentum_band_is_shown` |
-| `UI-COACH-ROSTER-05` (themes), `-08` (legend), `-12` (panel on the iPad) | Manual: on the iPad, in Nuit, Carbone, Clair and Intense, check the band colours, the legend and the sticky panel in landscape and portrait |
+| `UI-COACH-ROSTER-05` (themes), `-08` (legend), `-12` (panel on the iPad) | Manual: on the iPad, in Nuit, Carbone and Clair, check the band colours, the legend and the sticky panel in landscape and portrait |
 | `UI-COACH-ROSTER-63` | `tests/coach/test_team_sheet.py::test_positions_and_sets_without_any_player_figure` |
 
 ## 10. History
@@ -138,3 +138,4 @@ the card is much larger than 44 px. Texts: `coach.roster.*` keys (French and Eng
 | 2.7 | 2026-12-10 | Colours say the level, arrows the momentum (`-05`, `-08`, `-17`); « NA » (`-02`, `-07`); button « Fiche par poste » (`-63`). |
 | 2.8 | 2026-12-10 | « Analyser » and the Analysis page removed (`-15` retired); selection of two players at most (`-10` to `-12`). |
 | 2.9 | 2026-12-11 | The Duel needs two selected players (`-12`, `-14`). |
+| 2.10 | 2026-12-24 | Intense theme removed (manual checks). |

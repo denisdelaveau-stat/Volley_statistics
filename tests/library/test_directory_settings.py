@@ -74,7 +74,7 @@ def test_the_club_appears_in_the_directory_only_with_a_city(browser):
     assert switch.get_attribute("aria-checked") == "false"
     switch.click()
     page.wait_for_timeout(300)
-    assert "Indique la ville du club" in sheet.inner_text()
+    assert "Indiquez la ville du club" in sheet.inner_text()
     assert page.evaluate("window.__dirCalls") == [], "nothing sent without a city"
     sheet.locator("[data-dir-city]").fill("Biot")
     sheet.locator("[data-dir-listed]").click()

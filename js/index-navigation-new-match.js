@@ -989,6 +989,7 @@
       renderSetup();
     } else if (t.dataset.setsToWin) {
       S.setsToWin = +t.dataset.setsToWin === 2 ? 2 : 3;
+      settingsPut({ setsToWin: S.setsToWin }); // the next match starts on the last choice
       renderSetup();
     } else if (t.dataset.focusPlayer) {
       S.focus = t.dataset.focusPlayer;

@@ -201,7 +201,7 @@ def test_row_band_is_a_darker_shade_of_the_cell_in_every_theme(browser):
         "c => { const sum = s => s.match(/[0-9]+/g).slice(0, 3).map(Number).reduce((a, b) => a + b, 0);"
         " return [sum(getComputedStyle(c).backgroundColor), sum(getComputedStyle(c, '::before').backgroundColor)]; }"
     )
-    for theme in ("night", "carbon", "light", "intense"):
+    for theme in ("night", "carbon", "light"):
         page.evaluate("t => { window.VolleyTheme.set(t); window.VolleyCoach.render(); }", theme)
         page.wait_for_timeout(100)
         for state in ("s-point", "s-fault", "s-idle"):
@@ -233,14 +233,14 @@ def test_touch_order_and_impossible_sequences(browser):
 
 def test_colour_hierarchy_and_off_court_cells_visible_in_every_theme(browser):
     # Colour review: the events stand out more than « Pas touché » (dark themes), the events reach 3:1 on the light
-    # themes, and « Hors terrain » keeps its outline in every theme (Intense removes shadows).
+    # themes, and « Hors terrain » keeps its outline in every theme.
     page, errors = open_matrix(browser)
     lum = (
         "c => { const v = getComputedStyle(c).backgroundColor.match(/[0-9.]+/g).slice(0, 3).map(Number).map(x => {"
         " x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });"
         " return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; }"
     )
-    for theme in ("night", "carbon", "light", "intense"):
+    for theme in ("night", "carbon", "light"):
         page.evaluate("t => { window.VolleyTheme.set(t); window.VolleyCoach.render(); }", theme)
         page.wait_for_timeout(100)
         idle = page.locator(".mx-table .mx-cell.s-idle").first.evaluate(lum)
@@ -248,7 +248,7 @@ def test_colour_hierarchy_and_off_court_cells_visible_in_every_theme(browser):
         if theme in ("night", "carbon"):
             assert point > idle * 2, theme
         else:
-            page_lum = 1.0 if theme == "intense" else 0.86
+            page_lum = 0.86
             assert (page_lum + 0.05) / (point + 0.05) >= 3, theme
         off = page.locator(".mx-table .mx-cell.s-off").first.evaluate(
             "c => [getComputedStyle(c).borderTopWidth, getComputedStyle(c).borderTopColor]"

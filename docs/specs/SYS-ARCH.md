@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-ARCH` |
 | Status | Current |
-| Version | 1.19 |
+| Version | 1.20 |
 | Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-23 |
+| Last review | 2026-12-24 |
 | Source of truth | `index.html`, `spectator.html`, `admin.html`, `privacy.html`, `js/`, `vendor/`, `statistics/adapter.js`, `eslint.config.js` (global namespaces) |
 | Related specs | SYS-DATA (storage), SYS-JSON (match document), SYS-I18N, SYS-PWA, SYS-SEC, SYS-QA, SYS-SHARE, SYS-SERVER, every DOM-* and UI-* spec |
 
@@ -85,7 +85,7 @@ The lists below are the `<script>` tags of each page, in order.
 |---|---|---|---|
 | `VolleyDom` | `js/shared-dom.js` | `esc()` for HTML; `holdFocus()` keeps the keyboard in a dialog built of plain elements | SYS-SEC, SYS-DESIGN-12 |
 | `VolleyDomain` | `js/shared-domain.js` | Storage keys, `readStored()`, `pct()`, `parseHash()`, `hhmm()`, role maps, `court`, `lineup` | SYS-DATA, DOM-ROTATION, DOM-LINEUP |
-| `VolleyTheme` | `js/shared-theme.js` | Visual theme (NUIT, CARBONE, CLAIR, INTENSE), applied before the first paint | SYS-DESIGN, UI-HOME |
+| `VolleyTheme` | `js/shared-theme.js` | Visual theme (NUIT, CARBONE, CLAIR), applied before the first paint | SYS-DESIGN, UI-HOME |
 | `VolleyRole` | `js/shared-role.js` | Role chosen in Settings (home cards) | UI-HOME |
 | `VolleyI18nMessages`, `VolleyI18n` | `js/i18n/*.js`, `js/shared-i18n.js` | Translations | SYS-I18N |
 | `VolleyStatsAdapter` | `statistics/adapter.js` | Validation, migration, Coach / Spectator data | SYS-JSON |
@@ -190,3 +190,4 @@ parsed (SYS-I18N). Accessibility rules are specified per screen (UI-*) and globa
 | 1.17 | 2026-12-21 | Audit lot G: `VolleyDom.holdFocus` (focus of the dialogs built of plain elements, SYS-DESIGN-12). |
 | 1.18 | 2026-12-23 | Passe 1.0 saisie (S02): the TEST mode is removed, `js/shared-testmode.js` and `css/test-mode.css` with it; `UI-TEST-MODE` archived. |
 | 1.19 | 2026-12-23 | Passe 1.0 saisie (S07): `VolleyGamepad` keeps the physical controller only, the touch GAMEPAD mode is removed. |
+| 1.20 | 2026-12-24 | Themes: Intense removed. |

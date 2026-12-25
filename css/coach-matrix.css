@@ -259,7 +259,7 @@ button.mx-cell:focus-visible {
   outline-offset: 1px;
 }
 /* Colour hierarchy (REQ5 colour review): the events (point, fault, touch) stand out, « Pas touché » — the most
-   frequent cell — stays discreet. Dark themes: bright events on a dark grey; light themes (Clair, Intense): deep
+   frequent cell — stays discreet. Dark themes: bright events on a dark grey; light theme (Clair): deep
    events (contrast >= 3:1 on the page) on a very light grey. --band is the darker shade of the row band. */
 .mx-cell.s-point {
   background: #22d39a;
@@ -297,7 +297,7 @@ html[data-tone='light'] .mx-cell.s-idle {
   background: #d5dbe2;
   --band: #97a2b0;
 }
-/* Drawn with a border, not a shadow: the Intense theme removes every shadow. */
+/* Drawn with a border, not a shadow. */
 .mx-cell.s-off {
   border: 1px solid color-mix(in srgb, var(--coach-muted) 45%, transparent);
 }

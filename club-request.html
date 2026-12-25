@@ -47,8 +47,8 @@
   </header>
 
   <section id="ask">
-    <p lang="fr">Tu gères un club de volley ? Demande sa création : nous la validons, puis tu saisis toi-même les informations de ton club, ses équipes et ses joueurs.</p>
-    <p lang="en">You run a volleyball club? Ask for it to be created: we approve it, then you enter your club, its teams and its players yourself.</p>
+    <p lang="fr">Vous gérez un club de volley ? Demandez sa création : un e-mail de confirmation vous est envoyé, puis vous saisissez vous-même les informations de votre club, ses équipes et ses joueurs.</p>
+    <p lang="en">You run a volleyball club? Ask for it to be created: a confirmation e-mail is sent to you, then you enter your club, its teams and its players yourself.</p>
     <form id="form" novalidate>
       <label class="f" for="name"><span lang="fr">Nom du club</span><span lang="en">Club name</span></label>
       <input type="text" id="name" maxlength="120" autocomplete="organization">
@@ -65,9 +65,9 @@
   </section>
 
   <section id="done">
-    <h2 style="font-size:20px;margin:0 0 8px"><span lang="fr">Confirme ton adresse e-mail</span><span lang="en">Confirm your e-mail address</span></h2>
-    <p lang="fr">Merci. Un e-mail part à l’adresse <b class="mail"></b>. Ouvre-le et clique sur le lien : ton club est créé à ce moment-là et l’assistant s’ouvre.</p>
-    <p class="wait" lang="fr">Rien reçu au bout de quelques minutes ? Regarde tes courriers indésirables, puis demande un nouvel e-mail.</p>
+    <h2 style="font-size:20px;margin:0 0 8px"><span lang="fr">Confirmez votre adresse e-mail</span><span lang="en">Confirm your e-mail address</span></h2>
+    <p lang="fr">Merci. Un e-mail part à l’adresse <b class="mail"></b>. Ouvrez-le et cliquez sur le lien : votre club est créé à ce moment-là et l’assistant s’ouvre.</p>
+    <p class="wait" lang="fr">Rien reçu au bout de quelques minutes ? Regardez vos courriers indésirables, puis demandez un nouvel e-mail.</p>
     <p lang="en">Thank you. An e-mail is on its way to <b class="mail"></b>. Open it and click the link: your club is created at that moment and the assistant opens.</p>
     <p class="wait" lang="en">Nothing after a few minutes? Check your junk mail, then ask for a new e-mail.</p>
     <p class="err" id="mailErr" role="alert"></p>
@@ -82,13 +82,13 @@
     var lang = 'fr';
     var MSG = {
       fr: {
-        name: 'Indique le nom du club.', city: 'Indique la ville.', email: 'Indique une adresse e-mail valide.',
-        privacy: 'Accepte la politique de confidentialité pour envoyer ta demande.',
-        PRIVACY_REQUIRED: 'Accepte la politique de confidentialité pour envoyer ta demande.',
-        INVALID_REQUEST: 'Vérifie le nom, la ville et l’adresse e-mail.',
-        TOO_MANY: 'Trop de demandes pour le moment : réessaie plus tard.',
-        mail: 'Ta demande est enregistrée, mais l’e-mail n’est pas parti. Demande un nouvel e-mail dans quelques minutes.',
-        other: 'La demande n’a pas pu être envoyée. Réessaie dans un instant.'
+        name: 'Indiquez le nom du club.', city: 'Indiquez la ville.', email: 'Indiquez une adresse e-mail valide.',
+        privacy: 'Acceptez la politique de confidentialité pour envoyer votre demande.',
+        PRIVACY_REQUIRED: 'Acceptez la politique de confidentialité pour envoyer votre demande.',
+        INVALID_REQUEST: 'Vérifiez le nom, la ville et l’adresse e-mail.',
+        TOO_MANY: 'Trop de demandes pour le moment : réessayez plus tard.',
+        mail: 'Votre demande est enregistrée, mais l’e-mail n’est pas parti. Demandez un nouvel e-mail dans quelques minutes.',
+        other: 'La demande n’a pas pu être envoyée. Réessayez dans un instant.'
       },
       en: {
         name: 'Enter the club name.', city: 'Enter the city.', email: 'Enter a valid e-mail address.',

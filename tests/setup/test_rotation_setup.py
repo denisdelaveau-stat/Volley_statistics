@@ -53,15 +53,16 @@ def test_settings_and_new_match_sequence(browser):
     page.reload()
 
     page.click("#homeSettings")
-    page.click('[data-setting-format="2"]')
+    assert page.locator("[data-setting-format]").count() == 0
     assert page.locator("#settingsLevel").count() == 0
     page.click("#settingsSave")
     page.click("#settingsBack")
 
     page.click("#homeSetupCapture"); page.click("#setupMatchCapture")
     page.click("#homeNew")
+    page.click('[data-sets-to-win="2"]')  # the format is chosen here, not in Settings
     page.click("#suNext")  # « Que vas-tu saisir ? » : COMPLET by default
-    assert page.locator("#suTitle").inner_text() == "Sélectionne ton équipe"
+    assert page.locator("#suTitle").inner_text() == "Sélectionnez votre équipe"
     # Step indicator from the mode on (passe 1.0, S17): COMPLET has four steps.
     assert page.locator(".su-steps span").all_inner_texts() == ["1 MODE", "2 MATCH", "3 ÉQUIPE", "4 ROTATION"]
     assert page.locator("#suS1").get_attribute("class") == "on"

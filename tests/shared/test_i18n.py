@@ -32,10 +32,9 @@ def test_french_by_default_and_english_from_settings(browser):
     open_settings(page)
     assert page.locator("#settingsScreen h2").inner_text() == "Settings"
     assert page.locator("#settingsSave").inner_text() == "SAVE SETTINGS"
-    assert "Match format" in page.locator("#settingsBody").inner_text()
+    assert "Match format" not in page.locator("#settingsBody").inner_text()
     assert page.locator('[data-setting-language="en"]').get_attribute("aria-pressed") == "true"
 
-    page.click('[data-setting-format="2"]')
     page.click("#settingsSave")
     assert page.locator("#settingsMsg").inner_text() == "Settings saved."
     assert not errors
