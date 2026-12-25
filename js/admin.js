@@ -336,10 +336,17 @@
         if (at >= 0) col[f] = at;
       }
     });
-    if (col.name == null || col.pos == null || col.number == null)
-      return { error: 'Colonnes attendues sur la première ligne : Nom Prénom, Poste, Numéro.' };
+    var start = first + 1;
+    if (col.name == null || col.pos == null || col.number == null) {
+      // No line of headers: the columns are Nom Prénom, Poste, Numéro in that order, when the first line reads so.
+      var cells0 = csvLine(head, sep);
+      if (cells0.length < 3 || !positionOf(cells0[1]) || !/^#?\d{1,2}$/.test(cells0[2]))
+        return { error: 'Colonnes attendues : Nom Prénom, Poste, Numéro (avec ou sans ligne d’en-têtes).' };
+      col = { name: 0, pos: 1, number: 2 };
+      start = first;
+    }
     var rows = [];
-    for (var j = first + 1; j < lines.length; j++) {
+    for (var j = start; j < lines.length; j++) {
       if (!lines[j].trim()) continue;
       var cells = csvLine(lines[j], sep),
         name = (cells[col.name] || '').replace(/^'(?=[=+\-@])/, '').replace(/\s+/g, ' '),
@@ -2550,7 +2557,9 @@
   function chip(p, teamId) {
     var m = teamId ? membership(p, teamId) : null;
     return (
-      '<div class="ad-chip" draggable="true" data-player="' +
+      '<div class="ad-chip' +
+      (m ? ' p-' + position(m.position).code : '') +
+      '" draggable="true" data-player="' +
       esc(p.id) +
       '">' +
       '<span class="ad-num">' +
@@ -2764,7 +2773,7 @@
         '</select><label class="ad-lbl" for="adImpFile">Fichier CSV</label>' +
         '<label class="ad-impdrop" id="adImpDrop">Déposez le fichier ici ou <u>choisissez-le</u>' +
         '<input type="file" id="adImpFile" accept=".csv,.txt,text/csv"></label>' +
-        '<div class="ad-note">Colonnes : Nom Prénom, Poste, Numéro (une ligne par joueur). <a href="#" id="adImpModel">Télécharger un modèle</a></div>' +
+        '<div class="ad-note">Colonnes : Nom Prénom, Poste, Numéro, dans cet ordre ou sous des en-têtes (une ligne par joueur). <a href="#" id="adImpModel">Télécharger un modèle</a></div>' +
         '<p class="ad-err" id="adFormErr" role="alert">' +
         esc(message || '') +
         '</p><div class="ad-bar"><button type="button" class="ad-btn ghost" id="adFormNo">Annuler</button></div></div>';
