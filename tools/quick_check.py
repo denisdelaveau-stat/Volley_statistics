@@ -10,6 +10,7 @@ By file:
   - css/**/*.css: no new duplicate selector or !important (tools/check_css.mjs) and Prettier;
   - docs/**/*.md: the spec rules (tests/unit/specs.test.js) and Prettier; Backlog/*.md: Prettier;
   - *.html of the app: the i18n keys;
+  - tests/**/*.js: ESLint and Prettier, as the CI;
   - tests/**/*.py and tools/*.py: Python compiles it.
 Silent when everything passes. On a failure it prints the first lines of each failed check on stderr and exits 2, so
 Claude Code shows them to Claude right after the edit. Never changes a file."""
@@ -45,8 +46,11 @@ def checks_for(rel):
             ("prettier", ["npx", "prettier", "--check", rel]),
             ("i18n", ["node", "--test", "tests/unit/i18n.test.js"]),
         ]
-    if p.suffix == ".js":  # a unit test
-        return [("prettier", ["npx", "prettier", "--check", rel])]
+    if p.suffix == ".js":  # a unit test: linted and formatted as the CI does (npm run lint, prettier --check .)
+        return [
+            ("eslint", ["npx", "eslint", "--no-warn-ignored", "--max-warnings", "0", rel]),
+            ("prettier", ["npx", "prettier", "--check", rel]),
+        ]
     if p.suffix == ".css" and rel.startswith("css/"):
         return [("css", ["node", "tools/check_css.mjs", rel]), ("prettier", ["npx", "prettier", "--check", rel])]
     if p.suffix == ".md" and rel.startswith("docs/"):

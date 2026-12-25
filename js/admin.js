@@ -232,8 +232,178 @@
     return out;
   }
 
+  // ------------------------------------------------------------------------------------------ CSV import (UI-ADMIN-52)
+  // Same reading as the roster import of the application (team-management.js): « , » « ; » or tab, quotes, headers
+  // with or without accents; positions in French, in English or as the codes of the console.
+  function plainKey(s) {
+    return String(s || '')
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]/g, '');
+  }
+  // Same person when the names match without case, accents and extra spaces.
+  function nameKey(s) {
+    return String(s || '')
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\s+/g, ' ');
+  }
+  var POSITION_WORDS = {
+    oh: 'oh',
+    r4: 'oh',
+    ra: 'oh',
+    outside: 'oh',
+    outsidehitter: 'oh',
+    receptionneur: 'oh',
+    receptionneuse: 'oh',
+    receptionneurattaquant: 'oh',
+    receptionneuseattaquante: 'oh',
+    attaquant: 'oh',
+    attaquante: 'oh',
+    opp: 'opp',
+    po: 'opp',
+    opposite: 'opp',
+    pointu: 'opp',
+    pointue: 'opp',
+    mb: 'mb',
+    c: 'mb',
+    middle: 'mb',
+    middleblocker: 'mb',
+    central: 'mb',
+    centrale: 'mb',
+    setter: 'setter',
+    set: 'setter',
+    pa: 'setter',
+    passeur: 'setter',
+    passeuse: 'setter',
+    libero: 'libero',
+    lib: 'libero',
+    l: 'libero',
+  };
+  function positionOf(word) {
+    return POSITION_WORDS[plainKey(word)] || '';
+  }
+  var HEADERS = {
+    name: ['nomprenom', 'prenomnom', 'nom', 'name', 'joueur', 'joueuse', 'player'],
+    pos: ['poste', 'position', 'role'],
+    number: ['numero', 'number', 'num', 'no', 'n', 'maillot'],
+  };
+  function csvLine(line, sep) {
+    var out = [],
+      cell = '',
+      quoted = false;
+    for (var i = 0; i < line.length; i++) {
+      var c = line.charAt(i);
+      if (c === '"') {
+        if (quoted && line.charAt(i + 1) === '"') {
+          cell += '"';
+          i++;
+        } else quoted = !quoted;
+      } else if (c === sep && !quoted) {
+        out.push(cell.trim());
+        cell = '';
+      } else cell += c;
+    }
+    out.push(cell.trim());
+    return out;
+  }
+  // { rows: [{ line, name, pos, posText, number, numberText }] } or { error }.
+  function parsePlayersCsv(text) {
+    var lines = String(text || '')
+      .replace(/^\uFEFF/, '')
+      .replace(/\r\n?/g, '\n')
+      .split('\n');
+    var first = -1;
+    for (var k = 0; k < lines.length; k++)
+      if (lines[k].trim()) {
+        first = k;
+        break;
+      }
+    if (first < 0) return { error: 'Le fichier est vide.' };
+    var head = lines[first],
+      sep = [';', ',', '\t'].sort(function (a, b) {
+        return head.split(b).length - head.split(a).length;
+      })[0],
+      keys = csvLine(head, sep).map(plainKey),
+      col = {};
+    Object.keys(HEADERS).forEach(function (f) {
+      for (var i = 0; i < HEADERS[f].length && col[f] == null; i++) {
+        var at = keys.indexOf(HEADERS[f][i]);
+        if (at >= 0) col[f] = at;
+      }
+    });
+    if (col.name == null || col.pos == null || col.number == null)
+      return { error: 'Colonnes attendues sur la première ligne : Nom Prénom, Poste, Numéro.' };
+    var rows = [];
+    for (var j = first + 1; j < lines.length; j++) {
+      if (!lines[j].trim()) continue;
+      var cells = csvLine(lines[j], sep),
+        name = (cells[col.name] || '').replace(/^'(?=[=+\-@])/, '').replace(/\s+/g, ' '),
+        posText = cells[col.pos] || '',
+        numberText = (cells[col.number] || '').replace(/^#/, '');
+      rows.push({
+        line: j + 1,
+        name: name,
+        pos: positionOf(posText),
+        posText: posText,
+        number: /^\d{1,2}$/.test(numberText) ? +numberText : null,
+        numberText: numberText,
+      });
+    }
+    if (!rows.length) return { error: 'Aucun joueur sous la ligne des colonnes.' };
+    return { rows: rows };
+  }
+  // What each line will do in the team: status new (player created), known (player of the club added to the team),
+  // update (already in the team: position and number set), same (nothing to change) or error (line ignored).
+  function planImport(data, teamId, rows) {
+    var byName = {},
+      holder = {},
+      seenName = {},
+      seenNumber = {};
+    data.players.forEach(function (p) {
+      byName[nameKey(p.name)] = p;
+      var m = membership(p, teamId);
+      if (m) holder[m.number] = p;
+    });
+    return rows.map(function (r) {
+      var out = {
+        line: r.line,
+        name: r.name,
+        pos: r.pos,
+        posText: r.posText,
+        number: r.number,
+        numberText: r.numberText,
+      };
+      var key = nameKey(r.name),
+        p = byName[key] || null,
+        m = p ? membership(p, teamId) : null,
+        h = r.number == null ? null : holder[r.number];
+      if (!r.name) out.error = 'Nom manquant';
+      else if (r.name.length > 80) out.error = 'Nom trop long';
+      else if (!r.pos) out.error = r.posText ? 'Poste inconnu « ' + r.posText + ' »' : 'Poste manquant';
+      else if (r.number == null)
+        out.error = r.numberText ? 'Numéro non valide « ' + r.numberText + ' »' : 'Numéro manquant';
+      else if (seenName[key]) out.error = 'Déjà en ligne ' + seenName[key];
+      else if (seenNumber[r.number]) out.error = 'N° ' + r.number + ' déjà pris (ligne ' + seenNumber[r.number] + ')';
+      else if (h && h !== p) out.error = 'N° ' + r.number + ' déjà pris par ' + h.name;
+      if (out.error) return out;
+      seenName[key] = r.line;
+      seenNumber[r.number] = r.line;
+      out.playerId = p ? p.id : null;
+      out.status = !p ? 'new' : !m ? 'known' : m.position === r.pos && m.number === r.number ? 'same' : 'update';
+      return out;
+    });
+  }
+
   var model = {
     POSITIONS: POSITIONS,
+    parsePlayersCsv: parsePlayersCsv,
+    planImport: planImport,
+    positionOf: positionOf,
     CHANNELS: CHANNELS,
     LEVELS: LEVELS,
     position: position,
@@ -2283,7 +2453,9 @@
       headHtml(
         'Joueurs',
         'Un joueur, plusieurs équipes : le poste et le numéro se règlent par équipe.',
-        CSV_BTN + '<button class="ad-btn sm" id="adNew">+ Nouveau joueur</button>'
+        CSV_BTN +
+          '<button class="ad-btn ghost sm" id="adImport" title="Importer des joueurs depuis un fichier CSV">⬆ Importer CSV</button>' +
+          '<button class="ad-btn sm" id="adNew">+ Nouveau joueur</button>'
       ) +
       '<div class="ad-bar"><input class="ad-in" id="adQ" placeholder="Rechercher un joueur ou une équipe…" value="' +
       esc(state.filter.q) +
@@ -2325,6 +2497,7 @@
       renderPlayers();
     };
     doc.getElementById('adNew').onclick = newPlayer;
+    doc.getElementById('adImport').onclick = importPlayers;
     var csvCols = [
       {
         label: 'Joueur',
@@ -2526,6 +2699,213 @@
       toast('Joueur ajouté à l’équipe (n° ' + n + ')');
       return load();
     }, fail);
+  }
+
+  // « ⬆ Importer CSV » (variant A, UI-ADMIN-52): a team and a file (Nom Prénom, Poste, Numéro), then the preview of each
+  // line; nothing is saved before « Importer ». A name already in the club is the same player (never a double).
+  var IMPORT_STATUS = {
+    new: ['new', 'Nouveau joueur'],
+    known: ['known', 'Déjà au club : ajouté à l’équipe'],
+    update: ['warn', 'Déjà dans l’équipe : poste et n° mis à jour'],
+    same: ['known', 'Déjà dans l’équipe, inchangé'],
+  };
+  var IMPORT_MODEL = '\uFEFFNom Prénom;Poste;Numéro\r\nDupont Léa;Passeur;4\r\nMartin Chloé;Central;9\r\n';
+  function importPlayers() {
+    var teams = state.data.teams;
+    if (!teams.length)
+      return toast('Créez d’abord une équipe : le poste et le numéro appartiennent à une équipe.', true);
+    var old = doc.getElementById('adModal');
+    if (old) old.remove();
+    var box = doc.createElement('div');
+    box.id = 'adModal';
+    box.className = 'ad-modal';
+    doc.body.appendChild(box);
+    var pick = {
+      team: state.filter.teamId && teamById(state.data, state.filter.teamId) ? state.filter.teamId : teams[0].id,
+    };
+    function close() {
+      box.remove();
+    }
+    box.onclick = function (e) {
+      if (e.target === box) close();
+    };
+    function step1(message) {
+      box.innerHTML =
+        '<div class="ad-card ad-modal-card" role="dialog" aria-modal="true" aria-labelledby="adImpT"><h2 id="adImpT">Importer des joueurs</h2>' +
+        '<label class="ad-lbl" for="adImpTeam">Équipe</label><select class="ad-in" id="adImpTeam">' +
+        teams
+          .map(function (t) {
+            return (
+              '<option value="' +
+              esc(t.id) +
+              '"' +
+              (t.id === pick.team ? ' selected' : '') +
+              '>' +
+              esc(t.name) +
+              '</option>'
+            );
+          })
+          .join('') +
+        '</select><label class="ad-lbl" for="adImpFile">Fichier CSV</label>' +
+        '<label class="ad-impdrop" id="adImpDrop">Déposez le fichier ici ou <u>choisissez-le</u>' +
+        '<input type="file" id="adImpFile" accept=".csv,.txt,text/csv"></label>' +
+        '<div class="ad-note">Colonnes : Nom Prénom, Poste, Numéro (une ligne par joueur). <a href="#" id="adImpModel">Télécharger un modèle</a></div>' +
+        '<p class="ad-err" id="adFormErr" role="alert">' +
+        esc(message || '') +
+        '</p><div class="ad-bar"><button type="button" class="ad-btn ghost" id="adFormNo">Annuler</button></div></div>';
+      doc.getElementById('adFormNo').onclick = close;
+      doc.getElementById('adImpTeam').onchange = function (e) {
+        pick.team = e.target.value;
+      };
+      doc.getElementById('adImpModel').onclick = function (e) {
+        e.preventDefault();
+        download('modele-joueurs.csv', IMPORT_MODEL);
+      };
+      var drop = doc.getElementById('adImpDrop');
+      drop.ondragover = function (e) {
+        e.preventDefault();
+        drop.classList.add('on');
+      };
+      drop.ondragleave = function () {
+        drop.classList.remove('on');
+      };
+      drop.ondrop = function (e) {
+        e.preventDefault();
+        drop.classList.remove('on');
+        if (e.dataTransfer.files[0]) read(e.dataTransfer.files[0]);
+      };
+      doc.getElementById('adImpFile').onchange = function (e) {
+        if (e.target.files[0]) read(e.target.files[0]);
+      };
+      doc.getElementById('adImpTeam').focus();
+    }
+    function read(file) {
+      if (file.size > 1024 * 1024) return step1('Fichier trop gros (1 Mo au plus).');
+      var reader = new FileReader();
+      reader.onload = function () {
+        var parsed = parsePlayersCsv(reader.result);
+        if (parsed.error) return step1(parsed.error);
+        pick.file = file.name;
+        pick.plan = planImport(state.data, pick.team, parsed.rows);
+        step2();
+      };
+      reader.onerror = function () {
+        step1('Le fichier n’a pas pu être lu.');
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+    function step2() {
+      var plan = pick.plan,
+        good = plan.filter(function (r) {
+          return !r.error && r.status !== 'same';
+        }),
+        bad = plan.filter(function (r) {
+          return r.error;
+        }),
+        team = teamById(state.data, pick.team);
+      box.innerHTML =
+        '<div class="ad-card ad-modal-card wide" role="dialog" aria-modal="true" aria-labelledby="adImpT"><h2 id="adImpT">Aperçu : ' +
+        plural(plan.length, 'ligne', 'lignes') +
+        '</h2><div class="ad-mut">' +
+        esc(pick.file) +
+        ' → ' +
+        esc(team.name) +
+        '</div><div class="ad-imp-scroll"><table class="ad-imp"><thead><tr><th>Ligne</th><th>Nom Prénom</th><th>Poste</th><th>N°</th><th>Résultat</th></tr></thead><tbody>' +
+        plan
+          .map(function (r) {
+            var st = r.error ? ['err', r.error] : IMPORT_STATUS[r.status];
+            return (
+              '<tr' +
+              (r.error ? ' class="bad"' : '') +
+              '><td>' +
+              r.line +
+              '</td><td>' +
+              esc(r.name) +
+              '</td><td>' +
+              esc(r.pos ? position(r.pos).label : r.posText) +
+              '</td><td>' +
+              esc(r.number != null ? r.number : r.numberText) +
+              '</td><td><span class="ad-imp-t ' +
+              st[0] +
+              '">' +
+              esc(st[1]) +
+              '</span></td></tr>'
+            );
+          })
+          .join('') +
+        '</tbody></table></div><div class="ad-imp-sum"><span>✔ ' +
+        good.length +
+        ' à importer</span>' +
+        (bad.length ? '<span>✖ ' + plural(bad.length, 'ligne ignorée', 'lignes ignorées') + '</span>' : '') +
+        '</div><p class="ad-err" id="adFormErr" role="alert"></p><div class="ad-bar"><button type="button" class="ad-btn ghost" id="adImpBack">Retour</button>' +
+        '<button type="button" class="ad-btn" id="adFormOk"' +
+        (good.length ? '' : ' disabled') +
+        '>' +
+        (good.length ? 'Importer ' + plural(good.length, 'joueur', 'joueurs') : 'Rien à importer') +
+        '</button></div></div>';
+      doc.getElementById('adImpBack').onclick = function () {
+        step1();
+      };
+      var ok = doc.getElementById('adFormOk');
+      ok.onclick = function () {
+        ok.disabled = true;
+        ok.textContent = 'Import en cours…';
+        var doneCount = 0;
+        var chain = good.reduce(function (p, r) {
+          return p.then(function () {
+            var id = r.playerId
+              ? Promise.resolve(r.playerId)
+              : call('admin_create_player', { p_club: state.clubId, p_name: r.name });
+            return id
+              .then(function (pid) {
+                return call('admin_set_membership', {
+                  p_team: pick.team,
+                  p_player: pid,
+                  p_position: r.pos,
+                  p_number: r.number,
+                });
+              })
+              .then(
+                function () {
+                  doneCount++;
+                },
+                function (e) {
+                  return Promise.reject({ line: r.line, error: e });
+                }
+              );
+          });
+        }, Promise.resolve());
+        chain.then(
+          function () {
+            close();
+            toast(
+              plural(doneCount, 'joueur importé', 'joueurs importés') +
+                ' dans ' +
+                team.name +
+                (bad.length ? ' · ' + plural(bad.length, 'ligne ignorée', 'lignes ignorées') : '')
+            );
+            state.page = 'players';
+            return load();
+          },
+          function (e) {
+            close();
+            toast(
+              'Import arrêté à la ligne ' +
+                e.line +
+                ' (' +
+                errorText(e.error) +
+                ') : ' +
+                doneCount +
+                ' importé(s) avant.',
+              true
+            );
+            return load();
+          }
+        );
+      };
+      ok.focus();
+    }
+    step1();
   }
 
   // « + Nouveau joueur »: name, position and team (the position and the number belong to a team); the sheet of the

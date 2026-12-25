@@ -839,6 +839,18 @@ th.num {
 .ad-head h1 {
   flex: 1;
 }
+/* A phone: the buttons of a page go under its title when they do not fit beside it. */
+@media (max-width: 600px) {
+  .ad-head {
+    flex-wrap: wrap;
+  }
+  .ad-head h1 {
+    flex-basis: 100%;
+  }
+  .ad-head .ad-btn {
+    white-space: nowrap;
+  }
+}
 .ad-lvl {
   display: inline-block;
   border-radius: 999px;
@@ -1792,4 +1804,98 @@ tr.ad-hdet td {
   .ad-idrow > .ad-mut {
     width: 92px;
   }
+}
+
+/* « ⬆ Importer CSV » of the players page (UI-ADMIN-52). */
+.ad-modal-card.wide {
+  width: min(760px, 100%);
+}
+.ad-impdrop {
+  position: relative;
+  display: block;
+  padding: 18px;
+  border: 2px dashed var(--ad-line2);
+  border-radius: 10px;
+  color: var(--ad-mut);
+  text-align: center;
+  cursor: pointer;
+}
+.ad-impdrop.on,
+.ad-impdrop:hover {
+  border-color: var(--ad-accent);
+  color: var(--ad-text);
+}
+.ad-impdrop u {
+  color: var(--ad-accent);
+}
+/* The browser's own button speaks the language of the browser: the label of the box opens the file chooser. */
+.ad-impdrop input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.ad-impdrop:focus-within {
+  border-color: var(--ad-accent);
+}
+.ad-modal-card .ad-note a {
+  color: var(--ad-accent);
+}
+.ad-imp-scroll {
+  max-height: 52vh;
+  overflow: auto;
+  border: 1px solid var(--ad-line);
+  border-radius: 10px;
+}
+.ad-imp {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.ad-imp th {
+  position: sticky;
+  top: 0;
+  background: var(--ad-card);
+  color: var(--ad-mut);
+  font-weight: 600;
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--ad-line);
+}
+.ad-imp td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--ad-row);
+}
+.ad-imp tr.bad td {
+  background: #e5484d12;
+}
+.ad-imp-t {
+  display: inline-block;
+  border-radius: 6px;
+  padding: 1px 8px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.ad-imp-t.new {
+  color: #1a9b55;
+  background: #1a9b5518;
+}
+.ad-imp-t.known {
+  color: var(--ad-accent);
+  background: var(--ad-sel);
+}
+.ad-imp-t.warn {
+  color: #c98a1a;
+  background: #f0a52a1c;
+}
+.ad-imp-t.err {
+  color: #e5484d;
+  background: #e5484d18;
+}
+.ad-imp-sum {
+  display: flex;
+  gap: 16px;
+  font-size: 14px;
+  font-weight: 700;
 }
