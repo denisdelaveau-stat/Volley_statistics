@@ -1070,3 +1070,111 @@ h2 em {
   font-size: 14px;
   font-weight: 700;
 }
+
+.rtab {
+  overflow-x: auto;
+  margin-top: 26px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  text-align: left;
+}
+.rtab table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+}
+.rtab th,
+.rtab td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  vertical-align: middle;
+}
+.rtab thead th {
+  background: var(--bg2);
+  color: var(--tx);
+  font-weight: 800;
+  text-align: center;
+}
+.rtab thead th:first-child,
+.rtab tbody th {
+  text-align: left;
+}
+.rtab tbody th {
+  font-weight: 600;
+  color: var(--tx);
+}
+.rtab tbody tr:last-child th,
+.rtab tbody tr:last-child td {
+  border-bottom: 0;
+}
+.rtab td {
+  position: relative;
+  text-align: center;
+  width: 17%;
+}
+.rtab td.y span {
+  color: var(--gr);
+  font-weight: 900;
+  font-size: 18px;
+}
+.rtab td.n span {
+  color: var(--mut);
+}
+.rtab td small {
+  display: block;
+  color: var(--mut);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.rtab .sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.rnote {
+  margin: 14px 0 0;
+  color: var(--mut);
+  font-size: 14px;
+}
+
+.rtab .sm {
+  display: none;
+}
+@media (max-width: 700px) {
+  .rtab table {
+    min-width: 0;
+    table-layout: fixed;
+  }
+  .rtab th,
+  .rtab td {
+    padding: 8px 4px;
+    font-size: 13px;
+  }
+  .rtab thead th {
+    font-size: 10px;
+    letter-spacing: -0.2px;
+    line-height: 1.2;
+    padding: 10px 2px;
+  }
+  .rtab thead th:first-child,
+  .rtab tbody th {
+    width: 34%;
+    padding-left: 10px;
+  }
+  .rtab td {
+    width: auto;
+  }
+  .rtab .lg {
+    display: none;
+  }
+  .rtab .sm {
+    display: inline;
+  }
+  .rtab td small {
+    font-size: 10px;
+  }
+}
