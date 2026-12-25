@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061529">
+<title>Volley Horizon · Connexion</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: linear-gradient(180deg, #0c2747, #061529 320px); background-color: #061529; color: #e8f3fb;
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 14px) 18px 40px; }
+  header { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
+  header a.back { border: 1px solid #1b4f7a; border-radius: 10px; padding: 6px 11px; color: inherit; text-decoration: none; font-weight: 900; }
+  header h1 { margin: 0; font-size: 17px; letter-spacing: .03em; }
+  .langs { margin-left: auto; display: flex; gap: 6px; }
+  .langs button { border: 1px solid #1b4f7a; border-radius: 999px; padding: 5px 10px; background: transparent; color: inherit; font: inherit; font-size: 12px; font-weight: 900; min-height: 32px; }
+  .langs button[aria-pressed="true"] { background: #22d3ee; border-color: #22d3ee; color: #02182f; }
+  p { color: #cfe0ee; margin: 0 0 12px; }
+  label.f { display: block; margin: 14px 0 4px; font-weight: 800; font-size: 14px; }
+  input[type="text"], input[type="email"] { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid #1b4f7a; background: #0a2038; color: inherit; padding: 8px 12px; font: inherit; }
+  input:focus-visible { outline: 2px solid #22d3ee; }
+  .chk { display: flex; gap: 8px; align-items: flex-start; margin: 16px 0 0; font-size: 14px; }
+  .chk input { width: 22px; height: 22px; margin-top: 2px; }
+  a { color: #22d3ee; }
+  button.go, a.go { display: inline-block; margin-top: 16px; min-height: 44px; border: 0; border-radius: 12px; padding: 10px 18px; background: #22d3ee; color: #02182f; font: inherit; font-weight: 900; text-decoration: none; }
+  button.go:disabled { opacity: .6; }
+  .help { margin: 14px 0 0; font-size: 14px; }
+  .wait { padding: 10px 12px; border: 1px solid #2e6b45; border-radius: 10px; background: #12351f; color: #bfe6cc; }
+  .err { color: #ff8a8a; font-weight: 700; min-height: 1.4em; margin: 10px 0 0; }
+  .trap { position: absolute; left: -5000px; width: 1px; height: 1px; overflow: hidden; }
+  #done { display: none; }
+  body.sent #ask { display: none; }
+  body.sent #done { display: block; }
+  body [lang="en"] { display: none; }
+  body.en [lang="fr"] { display: none; }
+  body.en [lang="en"] { display: revert; }
+
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 16px; }
+  .tabs button { min-height: 44px; border: 1px solid #1b4f7a; border-radius: 12px; background: transparent; color: inherit; font: inherit; font-weight: 900; }
+  .tabs button[aria-selected="true"] { background: #22d3ee; border-color: #22d3ee; color: #02182f; }
+  input[type="password"] { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid #1b4f7a; background: #0a2038; color: inherit; padding: 8px 12px; font: inherit; }
+  .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 6px; }
+  .kinds button { text-align: left; vertical-align: top; display: flex; flex-direction: column; justify-content: flex-start; border: 1px solid #1b4f7a; border-radius: 14px; padding: 12px; background: #0a2038; color: inherit; font: inherit; min-height: 44px; }
+  .kinds button[aria-pressed="true"] { border-color: #22d3ee; box-shadow: 0 0 0 2px #22d3ee inset; }
+  .kinds b { display: block; font-size: 16px; }
+  .kinds button > span { display: block; margin-top: 4px; font-size: 13px; color: #cfe0ee; }
+  .kinds b span, .kinds button > span span { font-size: inherit; }
+  .link { background: none; border: 0; color: #22d3ee; font: inherit; text-decoration: underline; padding: 10px 0; min-height: 44px; }
+  .note { padding: 10px 12px; border: 1px solid #2e6b45; border-radius: 10px; background: #12351f; color: #bfe6cc; margin-top: 12px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a class="back" href="site/index.html" aria-label="Retour au site">‹</a>
+    <h1><span lang="fr">CONNEXION</span><span lang="en">SIGN IN</span></h1>
+    <div class="langs"><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </header>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tabIn" aria-selected="true"><span lang="fr">Se connecter</span><span lang="en">Sign in</span></button>
+    <button type="button" role="tab" id="tabUp" aria-selected="false"><span lang="fr">S’inscrire</span><span lang="en">Sign up</span></button>
+  </div>
+
+  <section id="paneIn">
+    <form id="formIn" novalidate>
+      <label class="f" for="inEmail"><span lang="fr">Adresse e-mail</span><span lang="en">E-mail address</span></label>
+      <input type="email" id="inEmail" maxlength="200" autocomplete="username" inputmode="email">
+      <label class="f" for="inPass"><span lang="fr">Mot de passe</span><span lang="en">Password</span></label>
+      <input type="password" id="inPass" maxlength="200" autocomplete="current-password">
+      <p class="err" id="inErr" role="alert"></p>
+      <button class="go" id="inGo" type="submit"><span lang="fr">Se connecter</span><span lang="en">Sign in</span></button>
+      <p class="help"><button type="button" class="link" id="inLink"><span lang="fr">Recevoir un lien par e-mail</span><span lang="en">Get a link by e-mail</span></button> · <button type="button" class="link" id="inForgot"><span lang="fr">Mot de passe oublié ?</span><span lang="en">Forgot your password?</span></button></p>
+      <p class="note" id="inNote" role="status" hidden></p>
+    </form>
+  </section>
+
+  <section id="paneUp" hidden>
+    <p><span lang="fr">Vous créez un compte : vous êtes…</span><span lang="en">You are creating an account: you are…</span></p>
+    <div class="kinds">
+      <button type="button" id="kClub" aria-pressed="false"><b><span lang="fr">Un club</span><span lang="en">A club</span></b><span><span lang="fr">Je gère un club, ses équipes et ses matchs.</span><span lang="en">I manage a club, its teams and matches.</span></span></button>
+      <button type="button" id="kSolo" aria-pressed="false"><b><span lang="fr">Un particulier</span><span lang="en">An individual</span></b><span><span lang="fr">Je suis des équipes ou je saisis mes propres matchs.</span><span lang="en">I follow teams or enter my own matches.</span></span></button>
+    </div>
+    <form id="formSolo" novalidate hidden>
+      <label class="f" for="upEmail"><span lang="fr">Adresse e-mail</span><span lang="en">E-mail address</span></label>
+      <input type="email" id="upEmail" maxlength="200" autocomplete="email" inputmode="email">
+      <label class="f" for="upPass"><span lang="fr">Mot de passe (8 caractères minimum)</span><span lang="en">Password (8 characters minimum)</span></label>
+      <input type="password" id="upPass" maxlength="200" autocomplete="new-password">
+      <label class="chk"><input type="checkbox" id="upAge"><span><span lang="fr">J’ai 15 ans ou plus.</span><span lang="en">I am 15 or older.</span></span></label>
+      <label class="chk"><input type="checkbox" id="upPriv"><span lang="fr">J’ai lu la <a href="privacy.html" target="_blank" rel="noopener">politique de confidentialité</a> et je l’accepte.</span><span lang="en">I have read the <a href="privacy.html?lang=en" target="_blank" rel="noopener">privacy policy</a> and I accept it.</span></label>
+      <p class="err" id="upErr" role="alert"></p>
+      <button class="go" id="upGo" type="submit"><span lang="fr">Créer mon compte</span><span lang="en">Create my account</span></button>
+      <p class="note" id="upNote" role="status" hidden></p>
+    </form>
+    <p id="clubGo" hidden><a class="go" href="club-request.html"><span lang="fr">Faire ma demande de club</span><span lang="en">Request my club</span></a></p>
+  </section>
+</main>
+
+<script src="vendor/supabase/supabase.js"></script>
+<script src="js/sync-config.js"></script>
+<script src="js/sync-account.js"></script>
+<script>
+  (function () {
+    var lang = 'fr';
+    var MSG = {
+      fr: {
+        email: 'Indiquez une adresse e-mail valide.', pass: 'Indiquez votre mot de passe.', short: 'Le mot de passe doit avoir au moins 8 caractères.',
+        age: 'Cochez « 15 ans ou plus » pour créer un compte.', priv: 'Acceptez la politique de confidentialité pour créer un compte.',
+        bad: 'Adresse e-mail ou mot de passe incorrect.', other: 'La demande n’a pas pu aboutir. Réessayez dans un instant.',
+        sent: 'Un e-mail vous a été envoyé : ouvrez le lien qu’il contient.', confirm: 'Compte créé. Un e-mail de confirmation vous a été envoyé : ouvrez son lien pour terminer.'
+      },
+      en: {
+        email: 'Enter a valid e-mail address.', pass: 'Enter your password.', short: 'The password must have at least 8 characters.',
+        age: 'Tick “15 or older” to create an account.', priv: 'Accept the privacy policy to create an account.',
+        bad: 'Wrong e-mail address or password.', other: 'The request failed. Try again in a moment.',
+        sent: 'An e-mail has been sent to you: open the link it contains.', confirm: 'Account created. A confirmation e-mail has been sent to you: open its link to finish.'
+      }
+    };
+    var EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+    function $(id) { return document.getElementById(id); }
+    function set(l) {
+      lang = l;
+      document.body.classList.toggle('en', l === 'en');
+      document.documentElement.lang = l;
+      document.title = 'Volley Horizon · ' + (l === 'en' ? 'Sign in' : 'Connexion');
+      document.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === l)); });
+    }
+    try { lang = JSON.parse(localStorage.getItem('volleyLive.language.v1') || '"fr"') === 'en' ? 'en' : 'fr'; } catch (e) {}
+    if (/[?&]lang=en\b/.test(location.search)) lang = 'en';
+    set(lang);
+    document.querySelector('.langs').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-lang]');
+      if (b) set(b.getAttribute('data-lang'));
+    });
+    function base() { return location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, ''); }
+    function tab(up) {
+      $('tabIn').setAttribute('aria-selected', String(!up));
+      $('tabUp').setAttribute('aria-selected', String(up));
+      $('paneIn').hidden = up;
+      $('paneUp').hidden = !up;
+    }
+    $('tabIn').addEventListener('click', function () { tab(false); });
+    $('tabUp').addEventListener('click', function () { tab(true); });
+    if (/[?&]inscription\b/.test(location.search)) tab(true);
+    function kind(club) {
+      $('kClub').setAttribute('aria-pressed', String(club));
+      $('kSolo').setAttribute('aria-pressed', String(!club));
+      $('clubGo').hidden = !club;
+      $('formSolo').hidden = club;
+    }
+    $('kClub').addEventListener('click', function () { kind(true); });
+    $('kSolo').addEventListener('click', function () { kind(false); });
+
+    // After a sign-in: a person who manages a club goes to the console, the others to the application.
+    function arrive() {
+      var A = window.VolleyAccount, c = A && A.client && A.client();
+      if (!c) { location.href = base() + 'index.html'; return; }
+      Promise.resolve(c.rpc('admin_clubs')).then(function (r) {
+        var list = r && !r.error && Array.isArray(r.data) ? r.data : [];
+        location.href = base() + (list.length ? 'admin.html' : 'index.html');
+      }, function () { location.href = base() + 'index.html'; });
+    }
+    $('formIn').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var em = $('inEmail').value.trim(), pw = $('inPass').value, err = $('inErr');
+      err.textContent = '';
+      if (!EMAIL.test(em)) { err.textContent = MSG[lang].email; return; }
+      if (!pw) { err.textContent = MSG[lang].pass; return; }
+      $('inGo').disabled = true;
+      window.VolleyAccount.signIn(em, pw).then(function (r) {
+        if (r && r.ok && !r.needsConfirmation) { arrive(); return; }
+        err.textContent = MSG[lang][r && r.ok ? 'other' : 'bad'];
+        $('inGo').disabled = false;
+      });
+    });
+    $('inLink').addEventListener('click', function () {
+      var em = $('inEmail').value.trim(), err = $('inErr');
+      err.textContent = '';
+      if (!EMAIL.test(em)) { err.textContent = MSG[lang].email; return; }
+      window.VolleyAccount.sendLink(em, base() + 'connexion.html').then(function (r) {
+        if (r && r.ok) { $('inNote').textContent = MSG[lang].sent; $('inNote').hidden = false; } else err.textContent = MSG[lang].other;
+      });
+    });
+    $('inForgot').addEventListener('click', function () {
+      var em = $('inEmail').value.trim(), err = $('inErr');
+      err.textContent = '';
+      if (!EMAIL.test(em)) { err.textContent = MSG[lang].email; return; }
+      window.VolleyAccount.resetPassword(em, base() + 'index.html').then(function (r) {
+        if (r && r.ok) { $('inNote').textContent = MSG[lang].sent; $('inNote').hidden = false; } else err.textContent = MSG[lang].other;
+      });
+    });
+    $('formSolo').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var em = $('upEmail').value.trim(), pw = $('upPass').value, err = $('upErr');
+      err.textContent = '';
+      if (!EMAIL.test(em)) { err.textContent = MSG[lang].email; return; }
+      if (pw.length < 8) { err.textContent = MSG[lang].short; return; }
+      if (!$('upAge').checked) { err.textContent = MSG[lang].age; return; }
+      if (!$('upPriv').checked) { err.textContent = MSG[lang].priv; return; }
+      $('upGo').disabled = true;
+      window.VolleyAccount.signUp(em, pw).then(function (r) {
+        if (r && r.ok && !r.needsConfirmation) { arrive(); return; }
+        if (r && r.ok) { $('upNote').textContent = MSG[lang].confirm; $('upNote').hidden = false; return; }
+        err.textContent = MSG[lang].other;
+        $('upGo').disabled = false;
+      });
+    });
+    // The link of a "sign in by e-mail" opens this page signed in.
+    if (window.VolleyAccount && window.VolleyAccount.ready) window.VolleyAccount.ready().then(function () {
+      if (window.VolleyAccount.state && window.VolleyAccount.state().status === 'SIGNED_IN' && !window.VolleyAccount.state().recovery) arrive();
+    });
+  })();
+</script>
+</body>
+</html>

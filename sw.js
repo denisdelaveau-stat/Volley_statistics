@@ -141,6 +141,7 @@ var ASSETS = [
   'privacy.html',
   'aide.html',
   'club-request.html',
+  'connexion.html',
   'css/admin.css',
   'js/admin-media.js',
   'js/admin-calendar.js',
