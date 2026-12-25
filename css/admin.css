@@ -219,10 +219,6 @@ select {
   color: #fff;
   font-weight: 800;
 }
-.ad-side nav a.ad-soon {
-  opacity: 0.45;
-  cursor: default;
-}
 .ad-me {
   margin-top: auto;
   display: grid;
@@ -1668,4 +1664,23 @@ tr.ad-hdet td {
 #adInviteLink {
   width: 100%;
   margin: 8px 0 4px;
+}
+/* matches of the club (UI-ADMIN-48) */
+.ad-quota-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px 0 0;
+}
+.ad-qbar {
+  width: 260px;
+  height: 8px;
+  border-radius: 9px;
+  background: var(--ad-line);
+  overflow: hidden;
+}
+.ad-qbar i {
+  display: block;
+  height: 100%;
+  background: #12d6f2;
 }

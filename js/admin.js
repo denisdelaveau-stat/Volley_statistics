@@ -444,12 +444,15 @@
     subscriptions: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4',
     matches: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9c5 1 12 1 17 0M5 18c3-5 4-10 2-15M19 18c-3-5-4-10-2-15',
     links: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
+    members: 'M16 11a3 3 0 1 0 0-6M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M18 15c2.5.5 4 2.5 4 6',
+    'club-matches': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9c5 1 12 1 17 0M5 18c3-5 4-10 2-15M19 18c-3-5-4-10-2-15',
     soon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
   };
   var TITLES = {
     overview: 'Vue d’ensemble',
     clubs: 'Clubs',
     members: 'Membres',
+    'club-matches': 'Matchs',
     'team-list': 'Équipes',
     calendar: 'Calendrier',
     publication: 'Publication',
@@ -476,9 +479,6 @@
       (count == null ? '' : '<i>' + count + '</i>') +
       '</a>'
     );
-  }
-  function soonLink(label, title) {
-    return '<a class="ad-soon" data-soon="1" title="' + title + '">' + icon('soon') + '<span>' + label + '</span></a>';
   }
   function onPlatformPage() {
     return state.page === 'health' || !!PLATFORM[state.page];
@@ -563,6 +563,7 @@
           navLink('players', 'Joueurs', d.players.length)
         : '') +
       (d ? navLink('members', 'Membres', membersCount()) : '') +
+      (d ? navLink('club-matches', 'Matchs', clubMatchCount()) : '') +
       (state.platform
         ? '<small class="ad-nav-h">PLATEFORME</small>' +
           navLink(
@@ -582,7 +583,7 @@
           navLink('subscriptions', 'Abonnés', pd.subscriptions ? pd.subscriptions.length : null) +
           navLink('matches', 'Matchs', pd.matches ? pd.matches.length : null) +
           navLink('links', 'Liens partagés', pd.links ? pd.links.length : null)
-        : soonLink('Matchs', 'Réservé aux administrateurs de la plateforme')) +
+        : '') +
       '</nav>' +
       '<div class="ad-me">' +
       '<a href="index.html">← Retour à l’appli</a><a href="aide.html#club" target="_blank" rel="noopener">Aide : créer mon club</a><a href="#" id="adWizard">Création guidée</a></div></aside>' +
@@ -3503,6 +3504,7 @@
     else if (state.page === 'publication' && state.extra.pub) renderPublication();
     else if (state.page === 'clubs') renderClubs();
     else if (state.page === 'members') renderMembers();
+    else if (state.page === 'club-matches') renderClubMatches();
     else renderOverview();
   }
 
@@ -3749,6 +3751,221 @@
         }
       }
     };
+  }
+
+  // ------------------------------------------------------------------------------------------ matches (UI-ADMIN-48)
+  // Variant A (product owner, 2026-12-25): the matches of the club in a list like the others (search, team, state,
+  // sort, CSV), the quota of the club above it, « Supprimer » after typing SUPPRIMER (delete_match), never on a live match.
+  var MATCH_STATE = { LIVE: 'En direct', ENDED: 'Terminé', SCHEDULED: 'Pas commencé' };
+  function clubMatchesOf() {
+    return state.matchList && state.matchList.club === state.clubId ? state.matchList : null;
+  }
+  function clubMatchCount() {
+    var m = clubMatchesOf();
+    return m && m.rows ? m.rows.length : null;
+  }
+  function loadClubMatches() {
+    var club = state.clubId;
+    if (!club) return Promise.resolve();
+    return Promise.all([call('club_match_list', { p_club: club }), soft(call('club_storage', { p_club: club }))]).then(
+      function (r) {
+        if (club !== state.clubId) return;
+        state.matchList = { club: club, rows: r[0] || [], storage: r[1] };
+        if (state.page === 'club-matches') render();
+      },
+      function () {
+        if (club !== state.clubId) return;
+        state.matchList = { club: club, error: true };
+        if (state.page === 'club-matches') render();
+      }
+    );
+  }
+  function matchScore(m) {
+    var r = m.result;
+    return r && r.sets && r.sets.length ? r.setsA + '-' + r.setsB : '';
+  }
+  function renderClubMatches() {
+    var m = clubMatchesOf();
+    if (!m) loadClubMatches();
+    state.mf = state.mf || { team: '', status: '' };
+    if (!m || m.error) {
+      renderShell(
+        headHtml('Matchs', 'Les matchs enregistrés par le club.') +
+          '<div class="ad-card ad-ph">' +
+          (m ? 'Les matchs n’ont pas pu être lus.' : 'Chargement…') +
+          '</div>'
+      );
+      return;
+    }
+    var teams = [];
+    m.rows.forEach(function (r) {
+      if (r.team && teams.indexOf(r.team) < 0) teams.push(r.team);
+    });
+    teams.sort();
+    var rows = m.rows.filter(function (r) {
+      return (!state.mf.team || r.team === state.mf.team) && (!state.mf.status || r.status === state.mf.status);
+    });
+    var o = {
+      page: 'club-matches',
+      file: 'matchs.csv',
+      unit: ['match', 'matchs'],
+      attr: 'match',
+      sort: { key: 'date', dir: 'desc' },
+      hint: 'un match en direct ne se supprime pas',
+      empty: 'Aucun match enregistré.',
+      rows: rows,
+      columns: [
+        {
+          key: 'date',
+          label: 'Date',
+          value: function (r) {
+            return r.created_at;
+          },
+          text: function (r) {
+            return day(r.created_at);
+          },
+        },
+        {
+          key: 'team',
+          label: 'Équipe',
+          value: function (r) {
+            return r.team || '';
+          },
+        },
+        {
+          key: 'title',
+          label: 'Match',
+          value: function (r) {
+            return r.title || '';
+          },
+        },
+        {
+          key: 'status',
+          label: 'État',
+          value: function (r) {
+            return MATCH_STATE[r.status] || r.status;
+          },
+          html: function (r) {
+            return (
+              '<span class="ad-ps ' +
+              (r.status === 'LIVE' ? 'b' : r.status === 'ENDED' ? '' : 'w') +
+              '">' +
+              esc(MATCH_STATE[r.status] || r.status) +
+              '</span>'
+            );
+          },
+        },
+        {
+          key: 'score',
+          label: 'Score',
+          value: matchScore,
+        },
+        {
+          key: 'act',
+          label: '',
+          value: function () {
+            return '';
+          },
+          html: function (r) {
+            return r.status === 'LIVE'
+              ? ''
+              : '<button class="ad-btn ghost sm danger" data-match-delete="' + esc(r.id) + '">Supprimer</button>';
+          },
+        },
+      ],
+    };
+    var st = m.storage;
+    var quota =
+      st && st.quota
+        ? '<div class="ad-quota-line"><span class="ad-mut">' +
+          st.used +
+          ' / ' +
+          st.quota +
+          ' matchs</span><span class="ad-qbar"><i style="width:' +
+          Math.min(100, Math.round((100 * st.used) / st.quota)) +
+          '%"></i></span></div>'
+        : '';
+    var sel = function (id, label, opts, cur) {
+      return (
+        '<select class="ad-in" id="' +
+        id +
+        '" aria-label="' +
+        esc(label) +
+        '"><option value="">' +
+        esc(label) +
+        '</option>' +
+        opts
+          .map(function (op) {
+            return (
+              '<option value="' + esc(op[0]) + '"' + (op[0] === cur ? ' selected' : '') + '>' + esc(op[1]) + '</option>'
+            );
+          })
+          .join('') +
+        '</select>'
+      );
+    };
+    renderShell(
+      headHtml('Matchs', 'Les matchs enregistrés par le club.', CSV_BTN) +
+        quota +
+        '<div class="ad-bar">' +
+        searchHtml('club-matches', 'Rechercher un match ou une équipe…') +
+        sel(
+          'adMatchTeam',
+          'Toutes les équipes',
+          teams.map(function (n) {
+            return [n, n];
+          }),
+          state.mf.team
+        ) +
+        sel(
+          'adMatchState',
+          'Tous les états',
+          [
+            ['LIVE', 'En direct'],
+            ['ENDED', 'Terminé'],
+            ['SCHEDULED', 'Pas commencé'],
+          ],
+          state.mf.status
+        ) +
+        '</div>' +
+        listHtml(o)
+    );
+    wireList(o, function () {});
+    doc.getElementById('adMatchTeam').onchange = function (e) {
+      state.mf.team = e.target.value;
+      render();
+    };
+    doc.getElementById('adMatchState').onchange = function (e) {
+      state.mf.status = e.target.value;
+      render();
+    };
+    all('[data-match-delete]').forEach(function (b) {
+      b.onclick = function (e) {
+        e.stopPropagation();
+        var id = b.getAttribute('data-match-delete');
+        var r = m.rows.filter(function (x) {
+          return x.id === id;
+        })[0];
+        formDialog({
+          title: 'Supprimer le match',
+          submit: 'Supprimer',
+          fields: [{ id: 'word', label: 'Tapez SUPPRIMER pour confirmer' }],
+          note:
+            '« ' +
+            ((r && r.title) || 'Match') +
+            ' » disparaît pour de bon : ses points, son résumé et ses liens de partage avec lui.',
+          check: function (v) {
+            return v.word.toUpperCase() === 'SUPPRIMER' ? '' : 'Tapez SUPPRIMER pour confirmer.';
+          },
+          onSubmit: function () {
+            return call('delete_match', { p_match_id: id }).then(function () {
+              toast('Match supprimé');
+              return loadClubMatches();
+            });
+          },
+        });
+      };
+    });
   }
 
   // ------------------------------------------------------------------------------------------ sign-in and start
