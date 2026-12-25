@@ -542,7 +542,10 @@
     $app.innerHTML =
       '<header class="ad-top"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div>' +
       '<div class="ad-space" role="group" aria-label="Espace">' +
-      (clubs ? '<select id="adClub" class="' + (plat ? '' : 'on') + '" aria-label="Club">' + clubs + '</select>' : '') +
+      // one club and no platform: nothing to choose, the breadcrumb names the club (UI-ADMIN-50)
+      (clubs && !singleClub()
+        ? '<select id="adClub" class="' + (plat ? '' : 'on') + '" aria-label="Club">' + clubs + '</select>'
+        : '') +
       (state.platform
         ? '<button type="button" id="adPlat" class="' + (plat ? 'on' : '') + '">Plateforme</button>'
         : '') +
@@ -846,28 +849,6 @@
         '</span></button>'
       );
     }
-    var channels = '<p class="ad-note">Réservé aux membres du club (coach ou admin).</p>';
-    if (x.sources) {
-      var max = 1;
-      (x.sources.sources || []).forEach(function (s) {
-        max = Math.max(max, s.n);
-      });
-      channels = (x.sources.sources || [])
-        .map(function (s) {
-          return (
-            '<div class="ad-chan" data-channel="' +
-            esc(s.source) +
-            '"><span>' +
-            esc(channelLabel(s.source)) +
-            '</span><i style="width:' +
-            Math.round((100 * s.n) / max) +
-            '%"></i><b>' +
-            s.n +
-            '</b></div>'
-          );
-        })
-        .join('');
-    }
     var top = (x.follow || [])
       .slice()
       .sort(function (a, b) {
@@ -909,9 +890,6 @@
         tile(x.matches ? matches.length : null, 'matchs') +
         tile(x.matches ? live.length : null, 'en direct', null, live.length > 0) +
         '</div><div class="ad-grid2">' +
-        '<div class="ad-box" id="adChannels"><h3>D’où viennent les abonnés</h3>' +
-        channels +
-        '</div>' +
         '<div class="ad-box" id="adAttention"><h3>Points d’attention</h3>' +
         (warn || '<p class="ad-note">Rien à signaler.</p>') +
         '</div>' +
@@ -1160,29 +1138,57 @@
       return load();
     }, fail);
   }
+  // One line a piece of information, « Modifier » opens a small window (UI-ADMIN-51, variant A of 2026-12-25).
   function identityHtml(id) {
     if (!id) return '';
+    var site = id.website || '';
     return (
       '<div class="ad-lbl">Identité du club</div>' +
-      '<div class="ad-kv"><label for="adFull">Nom complet</label></div><input class="ad-in" id="adFull" value="' +
-      esc(id.fullName || '') +
-      '">' +
-      '<div class="ad-kv"><label for="adSite">Lien du site web</label></div><input class="ad-in" id="adSite" placeholder="https://…" value="' +
-      esc(id.website || '') +
-      '"><div style="margin-top:8px"><button class="ad-btn sm" id="adIdSave">Enregistrer</button></div>'
+      '<div class="ad-idrow" data-id="full"><span class="ad-mut">Nom complet</span><span class="ad-idv">' +
+      (id.fullName ? esc(id.fullName) : '<i class="ad-mut">Non renseigné</i>') +
+      '</span><button class="ad-btn ghost sm" data-id-edit="full">Modifier</button></div>' +
+      '<div class="ad-idrow" data-id="site"><span class="ad-mut">Site web</span><span class="ad-idv">' +
+      (site
+        ? '<a href="' +
+          esc(site) +
+          '" target="_blank" rel="noopener">' +
+          esc(site.replace(/^https?:\/\//, '').replace(/\/$/, '')) +
+          ' ↗</a>'
+        : '<i class="ad-mut">Non renseigné</i>') +
+      '</span><button class="ad-btn ghost sm" data-id-edit="site">Modifier</button></div>'
     );
   }
-  function saveIdentity() {
-    var site = doc.getElementById('adSite').value.trim();
-    if (site && !SITE.test(site)) return toast('Le lien doit commencer par http:// ou https://.', true);
-    call('admin_set_club_identity', {
-      p_club: state.clubId,
-      p_full_name: doc.getElementById('adFull').value.trim(),
-      p_website: site,
-    }).then(function () {
-      toast('Enregistré');
-      return load();
-    }, fail);
+  function editIdentity(which) {
+    var id = state.extra.identity || {};
+    var full = which === 'full';
+    formDialog({
+      title: full ? 'Nom complet du club' : 'Site web du club',
+      submit: 'Enregistrer',
+      fields: [
+        full
+          ? {
+              id: 'v',
+              label: 'Nom complet',
+              optional: true,
+              value: id.fullName || '',
+              placeholder: 'Olympique Antibes Juan-les-Pins Volley',
+            }
+          : { id: 'v', label: 'Lien du site web', optional: true, value: id.website || '', placeholder: 'https://…' },
+      ],
+      check: function (v) {
+        return !full && v.v && !SITE.test(v.v) ? 'Le lien doit commencer par http:// ou https://.' : '';
+      },
+      onSubmit: function (v) {
+        return call('admin_set_club_identity', {
+          p_club: state.clubId,
+          p_full_name: full ? v.v : id.fullName || '',
+          p_website: full ? id.website || '' : v.v,
+        }).then(function () {
+          toast('Enregistré');
+          return load();
+        });
+      },
+    });
   }
   function saveDirectory(listed) {
     var city = (doc.getElementById('adCity') || {}).value || '';
@@ -1212,8 +1218,11 @@
     if (nt) nt.onclick = newTeam;
     var np = doc.getElementById('adNewPlayer');
     if (np) np.onclick = newPlayer;
-    var ids = doc.getElementById('adIdSave');
-    if (ids) ids.onclick = saveIdentity;
+    all('[data-id-edit]', doc).forEach(function (b) {
+      b.onclick = function () {
+        editIdentity(b.getAttribute('data-id-edit'));
+      };
+    });
     var qs = doc.getElementById('adQuotaSave');
     if (qs) qs.onclick = saveQuota;
     var del = doc.getElementById('adDeleteClub');
@@ -1262,6 +1271,7 @@
                 f.id +
                 '" autocomplete="off"' +
                 (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') +
+                (f.value ? ' value="' + esc(f.value) + '"' : '') +
                 '>') +
             (f.hint ? '<div class="ad-note">' + esc(f.hint) + '</div>' : '')
           );

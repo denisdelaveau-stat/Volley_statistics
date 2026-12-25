@@ -37,6 +37,7 @@ def test_a_club_administrator_sees_no_platform_switch_nor_platform_group(browser
     page, errors = open_console(browser, platform=False)
     assert "Administrateur du club" in page.locator(".ad-who").inner_text()
     assert page.locator("#adPlat").count() == 0
+    assert page.locator("#adClub").count() == 0  # one club: nothing to choose in the top bar (UI-ADMIN-50)
     assert page.locator("nav a[data-page=requests]").count() == 0
     assert errors == []
     page.close()

@@ -135,8 +135,7 @@ def test_the_console_opens_on_the_overview(browser):
     page, errors = open_console(browser)
     tiles = page.locator(".ad-tile").all_inner_texts()
     assert [t.split("\n")[0] for t in tiles] == ["3", "3", "95", "2", "1"], tiles
-    assert "QR au bord du terrain" in page.locator("#adChannels").inner_text()
-    assert page.locator('#adChannels [data-channel="directory"]').inner_text().endswith("7")
+    assert page.locator("#adChannels").count() == 0  # « D’où viennent les abonnés » removed (2026-12-25)
     attention = page.locator("#adAttention").inner_text()
     assert "1 joueur sans équipe" in attention
     assert "Équipe « Biot M13 » : aucun joueur" in attention

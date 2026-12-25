@@ -96,6 +96,10 @@ select {
   font-weight: 700;
   cursor: pointer;
 }
+.ad-space:empty {
+  padding: 0;
+  background: none;
+}
 .ad-space select option {
   color: #0d1b33;
 }
@@ -984,6 +988,10 @@ th.num {
   grid-template-columns: 1fr 1fr;
   gap: 14px;
 }
+/* an odd box at the end takes the whole row */
+.ad-grid2 > .ad-box:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
 .ad-box {
   background: var(--ad-card);
   border: 1px solid var(--ad-line);
@@ -994,24 +1002,6 @@ th.num {
   margin: 0 0 10px;
   font-size: 14px;
   font-weight: 800;
-}
-.ad-chan {
-  display: grid;
-  grid-template-columns: 190px 1fr 36px;
-  gap: 10px;
-  align-items: center;
-  font-size: 13px;
-  margin: 6px 0;
-}
-.ad-chan i {
-  display: block;
-  height: 8px;
-  border-radius: 5px;
-  background: var(--ad-accent);
-  min-width: 2px;
-}
-.ad-chan b {
-  text-align: right;
 }
 .ad-warn {
   display: block;
@@ -1774,5 +1764,32 @@ tr.ad-hdet td {
 @media (max-width: 760px) {
   .ad-stiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* « Identité du club » (UI-ADMIN-51, variant A): one line a piece of information, « Modifier » at the end. */
+.ad-idrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ad-row);
+}
+.ad-idrow > .ad-mut {
+  flex: none;
+  width: 130px;
+}
+.ad-idv {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ad-idv a {
+  color: var(--ad-accent);
+}
+@media (max-width: 760px) {
+  .ad-idrow > .ad-mut {
+    width: 92px;
   }
 }
