@@ -36,6 +36,7 @@ def test_the_licence_is_shown_set_and_cleared_in_the_player_sheet(browser):
     page, errors = open_players(browser)
     page.locator("tr.row", has_text="Inès Dubois").click()
     assert page.locator("#adLicence").input_value() == "A123456"
+    page.keyboard.press("Escape")  # the sheet is a window over the list (UI-ADMIN-16)
     page.locator("tr.row", has_text="Clara Laurent").click()
     assert page.locator("#adLicence").input_value() == ""
     page.fill("#adLicence", "B987")

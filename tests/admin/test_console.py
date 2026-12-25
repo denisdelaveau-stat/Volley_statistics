@@ -206,19 +206,27 @@ def test_the_club_needs_a_city_to_be_listed(browser):
     assert errors == []
 
 
-def test_players_detail_beside_the_list_and_the_arrows(browser):
+def test_players_list_full_width_and_the_sheet_opens_in_a_window(browser):
     page, errors = open_console(browser)
     go(page, "players")
-    assert "Choisissez un joueur" in page.locator("#adDetail").inner_text()
+    # No detail column: the list takes the whole width, no sheet until a player is chosen (UI-ADMIN-16).
+    assert page.locator("#adDetail").count() == 0
+    assert page.locator("#adDrawer.on").count() == 0
     page.locator("tr.row", has_text="Clara Laurent").click()
-    assert page.locator("#adDetail #adDrawer.on h2").inner_text() == "Clara Laurent"
+    assert page.locator("#adDrawer.on.pop h2").inner_text() == "Clara Laurent"
+    assert page.locator("#adDrawer").get_attribute("aria-modal") == "true"
+    assert page.locator("#adSheetBack").is_visible()
     assert page.locator("tr.row.sel").inner_text().startswith("CL")
     page.keyboard.press("ArrowDown")
-    assert page.locator("#adDetail #adDrawer.on h2").inner_text() == "Inès Dubois"
+    assert page.locator("#adDrawer.on.pop h2").inner_text() == "Inès Dubois"
     assert page.evaluate("document.activeElement.getAttribute('data-player')") == "p2"
     page.keyboard.press("Escape")
     assert page.locator("#adDrawer.on").count() == 0
-    assert page.locator("#adDetail .ad-ph").is_visible()
+    assert page.locator("#adSheetBack").count() == 0
+    # A click on the dark backdrop closes it too.
+    page.locator("tr.row", has_text="Léa Martin").click()
+    page.mouse.click(10, 10)
+    assert page.locator("#adDrawer.on").count() == 0
     # Sorting by the number of teams, most first.
     page.locator("th[data-sort=teams]").click()
     page.locator("th[data-sort=teams]").click()
