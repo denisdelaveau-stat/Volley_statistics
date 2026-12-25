@@ -2474,10 +2474,8 @@
       '<p class="ad-mut">' +
       plural(rows.length, 'joueur', 'joueurs') +
       ' · ↑ ↓ pour passer d’un joueur à l’autre.</p>';
-    renderShell(split(list, '<div class="ad-ph">Choisissez un joueur : ses équipes, son poste, son numéro.</div>'));
-    var detail = doc.getElementById('adDetail');
-    detail.insertBefore(doc.getElementById('adDrawer'), detail.firstChild);
-    detail.querySelector('.ad-ph').style.display = state.drawer ? 'none' : '';
+    // The list takes the whole width; a click opens the sheet of the player in a window over the page (UI-ADMIN-16).
+    renderShell('<section class="ad-list">' + list + '</section>');
     if (state.drawer) fillDrawer(state.drawer);
     root.VolleyAdminMedia && root.VolleyAdminMedia.hydrate(doc.getElementById('adRows'), client);
     doc.getElementById('adQ').oninput = function (e) {
@@ -2960,7 +2958,8 @@
   }
 
   // ------------------------------------------------------------------------------------------ player sheet
-  // On « Joueurs » the sheet is the detail column; on « Composition » it slides over the board.
+  // On « Joueurs » the sheet is a window over the list (with a dark backdrop that closes it); on « Composition » it
+  // slides over the board.
   function openDrawer(playerId) {
     state.drawer = playerId;
     if (state.page === 'players') renderPlayers();
@@ -3014,6 +3013,9 @@
       '<div class="ad-dhead"><h2>' +
       esc(p.name) +
       '</h2><button class="ad-btn ghost sm" id="adClose">Fermer ✕</button></div>' +
+      // The photo first (UI-ADMIN-05), then the identity, the teams.
+      '<h3>Photo · carte MVP</h3>' +
+      mediaBlock('PLAYER', p.id, p.photo_path, p.photo_consent_at) +
       '<p class="ad-mut">Identité du joueur : une seule fiche, quel que soit le nombre d’équipes.</p>' +
       '<div class="ad-line"><label class="ad-mut" for="adName">Nom</label><input class="ad-in" id="adName" value="' +
       esc(p.name) +
@@ -3022,8 +3024,6 @@
       esc((state.extra && state.extra.licences && state.extra.licences[p.id]) || '') +
       '"><button class="ad-btn ghost sm" id="adSaveLicence" title="Enregistrer la licence">Enregistrer</button></div>' +
       '<p class="ad-mut ad-hint">Numéro de licence : visible des administrateurs du club seulement.</p>' +
-      '<h3>Photo · carte MVP</h3>' +
-      mediaBlock('PLAYER', p.id, p.photo_path, p.photo_consent_at) +
       '<h3>Appartenances</h3>' +
       (ms || '<p class="ad-mut">Ce joueur n’est dans aucune équipe.</p>') +
       (free.length
@@ -3037,6 +3037,16 @@
         : '') +
       '<div class="ad-dfoot"><button class="ad-btn ghost danger" id="adDelPlayer">Supprimer le joueur</button></div>';
     el.classList.add('on');
+    var pop = state.page === 'players';
+    el.classList.toggle('pop', pop);
+    if (pop) {
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-modal', 'true');
+    } else {
+      el.removeAttribute('role');
+      el.removeAttribute('aria-modal');
+    }
+    sheetBackdrop(pop);
     mediaWire(el, function () {
       reopenDrawer(playerId);
     });
@@ -3115,12 +3125,27 @@
   function reopenDrawer(playerId) {
     if (state.drawer === playerId) fillDrawer(playerId);
   }
+  function sheetBackdrop(show) {
+    var back = doc.getElementById('adSheetBack');
+    if (!show) {
+      if (back) back.remove();
+      return;
+    }
+    if (back) return;
+    back = doc.createElement('div');
+    back.id = 'adSheetBack';
+    back.className = 'ad-sheetback';
+    back.onclick = closeDrawer;
+    doc.body.appendChild(back);
+  }
   function closeDrawer() {
+    var was = state.drawer;
     state.drawer = null;
     var el = doc.getElementById('adDrawer');
-    if (el) el.classList.remove('on');
-    var ph = doc.querySelector('#adDetail .ad-ph');
-    if (ph) ph.style.display = '';
+    if (el) el.classList.remove('on', 'pop');
+    sheetBackdrop(false);
+    var row = was && doc.querySelector('tr.row[data-row="' + was + '"]');
+    if (row) row.focus();
     all('tr.row.sel').forEach(function (r) {
       r.classList.remove('sel');
     });
@@ -4823,6 +4848,31 @@
       });
   }
 
+  // « ? » of a help text (UI-ADMIN-05): shown on hover, or opened and closed by a click (touch screens, keyboard).
+  doc.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.ad-help-btn');
+    all('.ad-help.open', doc).forEach(function (h) {
+      if (!btn || h !== btn.parentNode) {
+        h.classList.remove('open');
+        h.firstChild.setAttribute('aria-expanded', 'false');
+      }
+    });
+    if (!btn) return;
+    e.preventDefault();
+    var open = btn.parentNode.classList.toggle('open');
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) keepInside(btn.nextSibling, btn.closest('#adDrawer, .ad-card') || doc.body);
+  });
+  // A narrow screen: the bubble is moved sideways so that it stays inside its window.
+  function keepInside(tip, box) {
+    tip.style.transform = '';
+    var r = tip.getBoundingClientRect(),
+      b = box.getBoundingClientRect(),
+      dx = 0;
+    if (r.left < b.left + 8) dx = b.left + 8 - r.left;
+    else if (r.right > b.right - 8) dx = b.right - 8 - r.right;
+    if (dx) tip.style.transform = 'translateX(' + Math.round(dx) + 'px)';
+  }
   doc.addEventListener('keydown', function (e) {
     var form = doc.getElementById('adModal');
     if (e.key === 'Escape' && form) form.remove();

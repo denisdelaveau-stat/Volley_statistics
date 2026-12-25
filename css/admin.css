@@ -516,6 +516,30 @@ tr.row:hover td {
 #adDrawer.on {
   transform: none;
 }
+/* « Joueurs »: the sheet is a window in the middle of the screen over a dark backdrop (UI-ADMIN-16). */
+#adDrawer.pop {
+  top: 50%;
+  left: 50%;
+  right: auto;
+  bottom: auto;
+  width: min(560px, calc(100% - 32px));
+  max-height: calc(100vh - 48px);
+  border: 1px solid var(--ad-line2);
+  border-radius: 16px;
+  box-shadow: 0 20px 60px #0006;
+  transform: translate(-50%, -50%);
+  transition: none;
+  z-index: 60;
+}
+#adDrawer.pop:not(.on) {
+  display: none;
+}
+.ad-sheetback {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(0, 0, 0, 0.55);
+}
 .ad-dhead {
   display: flex;
   justify-content: space-between;
@@ -786,19 +810,6 @@ tr.row:hover td {
   color: var(--ad-mut);
   text-align: center;
   padding: 40px 10px;
-}
-.ad-detail #adDrawer {
-  position: static;
-  transform: none;
-  transition: none;
-  width: auto;
-  background: none;
-  border: 0;
-  padding: 0;
-  overflow: visible;
-}
-.ad-detail #adDrawer:not(.on) {
-  display: none;
 }
 .ad-detail h2 {
   margin: 0 0 2px;
@@ -1153,6 +1164,51 @@ tr.ad-hdet td {
   margin: 0 0 6px;
   font-size: 13px;
   font-weight: 700;
+}
+/* « ? » of a help text: the advice on hover, or after a click (UI-ADMIN-05). */
+.ad-help {
+  position: relative;
+  display: inline-block;
+  vertical-align: middle;
+}
+.ad-help-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--ad-line2);
+  border-radius: 50%;
+  background: var(--ad-card);
+  color: var(--ad-accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 20px;
+  cursor: pointer;
+}
+.ad-help-btn:hover,
+.ad-help.open .ad-help-btn {
+  border-color: var(--ad-accent);
+}
+.ad-help-tip {
+  display: none;
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  right: -8px;
+  width: min(260px, 78vw);
+  padding: 10px 12px;
+  border: 1px solid var(--ad-line2);
+  border-radius: 10px;
+  background: var(--ad-card);
+  color: var(--ad-soft);
+  box-shadow: 0 8px 24px #0004;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.ad-help:hover .ad-help-tip,
+.ad-help.open .ad-help-tip {
+  display: block;
 }
 .ad-media-agree {
   display: flex;

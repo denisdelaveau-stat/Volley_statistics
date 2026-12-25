@@ -93,6 +93,15 @@
   var urls = {}; // signed URLs already asked, by path (valid one hour)
 
   // The block of one target. o: { kind, id, path, consentAt, esc }.
+  // « ? » that shows a text on hover or after a click (the click is handled by admin.js).
+  function help(text, esc) {
+    return (
+      '<span class="ad-help"><button type="button" class="ad-help-btn" aria-expanded="false" aria-label="Aide">?</button>' +
+      '<span class="ad-help-tip" role="tooltip">' +
+      esc(text) +
+      '</span></span>'
+    );
+  }
   function block(o) {
     var k = KINDS[o.kind],
       esc = o.esc,
@@ -106,9 +115,11 @@
     var agree = k.consent
       ? '<label class="ad-media-agree"' +
         (later ? ' hidden' : '') +
-        '><input type="checkbox" data-media-agree> <span>' +
+        '><input type="checkbox" data-media-agree aria-label="' +
         esc(k.agree) +
-        '</span></label>'
+        '"> <span>Consentement</span> ' +
+        help(k.agree, esc) +
+        '</label>'
       : '';
     var accept = TYPES.join(',') + (k.svg ? ',image/svg+xml,.svg' : '');
     return (
@@ -120,10 +131,11 @@
       o.kind.toLowerCase() +
       '">' +
       prev +
-      '</div><div class="ad-media-side"><p class="ad-note">' +
-      esc(k.hint) +
-      '</p><p class="ad-media-status">' +
+      '</div><div class="ad-media-side"><p class="ad-media-status">' +
       status +
+      // The advice stays behind « ? »: on hover, or a click (UI-ADMIN-05).
+      ' ' +
+      help(k.hint, esc) +
       '</p>' +
       agree +
       '<div class="ad-media-btns">' +

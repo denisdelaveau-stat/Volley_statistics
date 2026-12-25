@@ -53,7 +53,7 @@ reprise ici repasse dans `Backlog/`, avec ses maquettes et sa spec, avant d'êtr
   `VolleyI18n` (audit lot G, reporté après la 1.0 le 2026-12-21).
 - Carte MVP : le dégradé de la carte prend les couleurs du club (couleurs saisies dans la console avec le logo) ; aujourd’hui le bleu Volley Horizon (UI-COACH-MVP-64, décision D6 du 2026-12-22).
 
-- Mode payant (décision du 2026-12-25) : la 1.0 est gratuite, sans notion de compte payant. Passage à un mode payant à la saison suivante si l'appli fonctionne et qu'assez de clubs l'utilisent (seuil à fixer). À préparer alors : formules et prix (par club ? par équipe ?), ce qui reste gratuit (suivre un match par un lien), paiement et facturation, les conditions générales, la TVA, et le quota de 200 matchs par club comme levier naturel. Ne rien promettre de « gratuit » dans les textes publics en attendant (retiré du site le 2026-12-25).
+- Mode payant (décision du 2026-12-25) : la 1.0 est gratuite, sans notion de compte payant. Passage à un mode payant à la saison suivante si l'appli fonctionne et qu'assez de clubs l'utilisent (seuil à fixer). À préparer alors : formules et prix (par club ? par équipe ?), ce qui reste gratuit (suivre un match par un lien), paiement et facturation, les conditions générales, la TVA, et le quota de 100 matchs par club comme levier naturel. Ne rien promettre de « gratuit » dans les textes publics en attendant (retiré du site le 2026-12-25).
 
 ## 5. Imports
 

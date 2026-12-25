@@ -119,7 +119,8 @@ def test_a_team_photo_is_set_in_the_team_detail_and_marked_in_the_list(browser):
     page.locator("tr.row", has_text="U18 F").click()
     box = page.locator(".ad-media[data-media-kind=TEAM]")
     assert "1080 px de large au minimum" in box.inner_text()
-    assert "Les joueurs sur la photo" in box.inner_text()
+    assert "Consentement" in box.inner_text()  # the full sentence is behind « ? » (UI-ADMIN-05)
+    assert "Les joueurs sur la photo" in box.locator(".ad-help-tip").last.text_content()
     box.locator("[data-media-agree]").check()
     box.locator("input[type=file]").set_input_files(png(900, 600))
     page.wait_for_selector(".ad-toast.on.bad")
@@ -127,5 +128,31 @@ def test_a_team_photo_is_set_in_the_team_detail_and_marked_in_the_list(browser):
     box.locator("input[type=file]").set_input_files(png(1200, 800))
     page.wait_for_selector(".ad-media[data-media-kind=TEAM] [data-media-del]")
     assert page.locator("tr.row", has_text="U18 F").locator("td").last.inner_text() == "✓"
+    assert not errors
+    page.close()
+
+
+def test_the_player_sheet_starts_with_the_photo_and_hides_the_advice_behind_a_question_mark(browser):
+    page, errors = open_console(browser)
+    page.locator("nav a[data-page=players]").click()
+    page.locator("tr.row", has_text="Clara Laurent").click()
+    sheet = page.locator("#adDrawer.on")
+    assert sheet.locator("h3").first.inner_text() == "Photo · carte MVP"
+    tip = sheet.locator(".ad-help-tip").first
+    page.mouse.move(5, 5)  # the pointer of the click may rest where the window opens
+    assert not tip.is_visible()  # « Un PNG déjà détouré… » only on demand
+    sheet.locator(".ad-help-btn").first.hover()
+    assert tip.is_visible() and "détouré" in tip.inner_text()
+    page.mouse.move(5, 5)
+    sheet.locator(".ad-help-btn").first.click()  # a click keeps it open (touch screens)
+    assert tip.is_visible()
+    assert sheet.locator(".ad-help-btn").first.get_attribute("aria-expanded") == "true"
+    sheet.locator("h2").click()
+    assert not tip.is_visible()
+    consent = sheet.locator(".ad-media-agree")
+    assert "Consentement" in consent.inner_text() and "accepte" not in consent.inner_text()
+    assert "accepte l’usage de sa photo" in consent.locator("[data-media-agree]").get_attribute("aria-label")
+    consent.locator(".ad-help-btn").click()
+    assert not consent.locator("[data-media-agree]").is_checked()  # the « ? » never ticks the box
     assert not errors
     page.close()
