@@ -178,7 +178,7 @@ def test_the_share_sheet_sets_and_removes_the_twitch_channel_of_the_recorded_mat
     assert "non valide" in sheet.locator(".share-video-msg").inner_text()
     sheet.locator("[data-share-video-input]").fill("https://www.twitch.tv/Club_44")
     sheet.locator("[data-share-video-save]").click()
-    assert "Coche la confirmation" in sheet.locator(".share-video-msg").inner_text()
+    assert "Cochez la confirmation" in sheet.locator(".share-video-msg").inner_text()
     assert stored_video(page) is None
     sheet.locator("[data-share-video-consent]").check()
     sheet.locator("[data-share-video-save]").click()

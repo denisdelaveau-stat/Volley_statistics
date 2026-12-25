@@ -64,13 +64,13 @@ aligned with the application on 2026-12-22 (decisions D1 to D6 of the product ow
 | `UI-COACH-MVP-21` | « Autre joueur » (shown when the match has a roster) opens the team list, sorted by number, with a search field « Nom ou numéro »; picking a player checks « Autre joueur » with his number and name; « Annuler » or Escape closes the list. | brief §3.3 |
 | `UI-COACH-MVP-22` | « Confirmer le MVP » saves `match.mvp` (through `VolleyCapture.setMvp`) and closes the dialog; « Passer » closes it and saves nothing; « Pas de MVP » saves `NONE`. Saving twice keeps one decision. A later change keeps the first `decidedAt` and sets `updatedAt`. | P6, brief §5 |
 | `UI-COACH-MVP-23` | Choosing the MVP never changes the score, the sets, the events or the statistics; the match status stays `completed`. | brief §5 |
-| `UI-COACH-MVP-24` | When the save fails, the dialog stays open with « Le MVP n'a pas pu être enregistré. Le match est intact ; réessaie. ». | brief §8 |
+| `UI-COACH-MVP-24` | When the save fails, the dialog stays open with « Le MVP n'a pas pu être enregistré. Le match est intact ; réessayez. ». | brief §8 |
 
 ### 4.4 Layout
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-COACH-MVP-30` | iPad (landscape and portrait): a modal dialog up to 1180 × 820 px, header (title, « Suggéré d'après les statistiques du match. La décision finale est la tienne. » or « La décision est la tienne. » without ranking, score and set scores), body that scrolls, footer « ‹ Retour », the choice, « Passer », « Confirmer le MVP ». Colours follow the theme (Nuit by default: the Coach View blues). | D5, SYS-DESIGN |
+| `UI-COACH-MVP-30` | iPad (landscape and portrait): a modal dialog up to 1180 × 820 px, header (title, « Suggéré d'après les statistiques du match. La décision finale est la vôtre. » or « La décision est la vôtre. » without ranking, score and set scores), body that scrolls, footer « ‹ Retour », the choice, « Passer », « Confirmer le MVP ». Colours follow the theme (Nuit by default: the Coach View blues). | D5, SYS-DESIGN |
 | `UI-COACH-MVP-31` | Phone (≤ 700 px): full screen, one column, the choice on its own line above the buttons; no horizontal scroll at 390 px. | iPhone 13 |
 
 ### 4.5 Report and history (slice M2, variants 1B, 2B, 3C of 2026-12-22)

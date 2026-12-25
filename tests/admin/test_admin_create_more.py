@@ -42,7 +42,7 @@ def test_a_team_is_created_from_its_name(browser):
     page, errors = open_console(browser, "team-list")
     page.click("#adNewTeam")
     page.click("#adFormOk")
-    assert "Indique le nom de l’équipe" in page.locator("#adFormErr").inner_text()
+    assert "Indiquez le nom de l’équipe" in page.locator("#adFormErr").inner_text()
     assert calls(page, "admin_create_team") == []
     page.fill("#adF_name", "Prénationale M")
     page.click("#adFormOk")
@@ -56,7 +56,7 @@ def test_a_player_is_created_in_a_team_with_a_free_number_and_his_sheet_opens(br
     page, errors = open_console(browser, "players")
     page.click("#adNew")
     page.click("#adFormOk")
-    assert "Indique le nom du joueur" in page.locator("#adFormErr").inner_text()
+    assert "Indiquez le nom du joueur" in page.locator("#adFormErr").inner_text()
     page.fill("#adF_name", "Martin Léo")
     page.select_option("#adF_team", index=1)
     page.click("#adFormOk")

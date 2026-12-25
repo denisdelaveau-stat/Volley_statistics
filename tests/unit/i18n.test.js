@@ -117,16 +117,16 @@ test('both dictionaries have the same keys, no empty text and the same placehold
   }
 });
 
-// SYS-I18N-11 (passe 1.0, S08): the French texts say « tu », never « vous ».
-test('the French texts use tu, not vous', () => {
+// SYS-I18N-11 (product owner, 2026-12-25): the French texts say « vous », never « tu ».
+test('the French texts use vous, not tu', () => {
   const { VolleyI18nMessages: M } = load();
-  const formal =
-    /\b(vous|votre|vos)\b|-vous\b|\b(Créez|Choisissez|Sélectionnez|Touchez|Appuyez|Saisissez|Vérifiez|Ajoutez|Utilisez|Suivez|Scannez|Dites|Maintenez|Réessayez|Cochez|Soyez)\b/i;
-  const found = Object.entries(M.fr).filter(([, v]) => formal.test(v));
+  const informal =
+    /(?<!\p{L})(tu|toi|ton|ta|tes)(?!\p{L})|-tu(?!\p{L})|-toi(?!\p{L})|(?<!\p{L})t’\p{L}|(?<![\p{L}’])(Crée|Choisis|Sélectionne|Touche|Appuie|Saisis|Vérifie|Ajoute|Utilise|Suis|Scanne|Réessaie|Coche|Sois|Ouvre|Regarde|Indique|Confirme|Demande|Renseigne|Nomme|Reviens|Mets|Libère|Prépare|Consulte|Importe|Fais)(?!\p{L})/u;
+  const found = Object.entries(M.fr).filter(([, v]) => informal.test(v));
   assert.deepEqual(
     found.map(([k]) => k),
     [],
-    'texts with vous'
+    'texts with tu'
   );
 });
 

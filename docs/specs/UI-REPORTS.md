@@ -30,7 +30,7 @@ generated on the device and available offline.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-REPORTS-01` | « RAPPORTS DE MATCH » shows the selected match (name, state, « LECTURE SEULE », event count) or « Sélectionne un match pour préparer ses rapports. », with « Rapport de match (HTML interactif) », « Rapport PDF (impression) », « Fiche joueur » and « Exporter la fiche joueur » (UI-REPORTS-GENERATION-23), « Exporter les événements (HTML) », « Exporter les événements CSV », « Exporter le JSON officiel » and « Les exports sont générés localement et restent disponibles hors ligne. ». | Product |
+| `UI-REPORTS-01` | « RAPPORTS DE MATCH » shows the selected match (name, state, « LECTURE SEULE », event count) or « Sélectionnez un match pour préparer ses rapports. », with « Rapport de match (HTML interactif) », « Rapport PDF (impression) », « Fiche joueur » and « Exporter la fiche joueur » (UI-REPORTS-GENERATION-23), « Exporter les événements (HTML) », « Exporter les événements CSV », « Exporter le JSON officiel » and « Les exports sont générés localement et restent disponibles hors ligne. ». | Product |
 | `UI-REPORTS-02` | The HTML report is one standalone file in the interface language: « LECTURE SEULE » and state, match name, date, result, event count, then one row per event (number, set, player, action, result, score) and « Généré localement par Volley Horizon version. ». | Product |
 | `UI-REPORTS-03` | The CSV has the header `Sequence,Set,Player,Action,Result,HomeScore,AwayScore` (kept in English for spreadsheets), one line per event, every cell quoted, CRLF line endings. | Interoperability |
 | `UI-REPORTS-04` | « Exporter le fichier du match (JSON) » writes the stored document unchanged (Capture v1 or unified v2.1). | SYS-JSON-03 |
@@ -81,4 +81,4 @@ Native `<dialog>`; the report HTML declares its language (`<html lang>`). Texts:
 | 1.0 | 2026-11-28 | First version; replaces the reports part of `docs/archive/superseded-specs/VolleyLive_Match_Library_Specification.md`; documents the detailed report and its missing entry. |
 | 1.1 | 2026-11-29 | `-01`: the full match report, its PDF and the player page join the dialog (UI-REPORTS-GENERATION); the simple report is now « Exporter les événements (HTML) ». |
 | 1.2 | 2026-12-21 | Audit lot D: `-08` reports for COMPLET matches only (SCORE and JOUEUR open in the Spectator View); `-05` the saved file carries the timeouts and uses the share sheet on iPhone and iPad. |
-| 1.3 | 2026-12-23 | Passe 1.0 saisie (S08, S09): « Sélectionne », « Exporter le fichier du match (JSON) » (`-01`, `-04`). |
+| 1.3 | 2026-12-23 | Passe 1.0 saisie (S08, S09): « Sélectionnez », « Exporter le fichier du match (JSON) » (`-01`, `-04`). |
