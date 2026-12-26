@@ -77,82 +77,17 @@ def test_the_club_logo_is_set_in_the_club_detail_without_consent(browser):
     page.close()
 
 
-def test_a_player_photo_needs_the_consent_and_its_size_and_shows_in_the_list(browser):
+def test_the_console_has_no_photo_of_a_player_or_a_team(browser):
+    # Product owner 2026-12-26: no photo of the players nor of the teams in the console (the club logo stays).
     page, errors = open_console(browser)
     page.locator("nav a[data-page=players]").click()
-    page.wait_for_selector("tr.row")
-    assert page.locator("thead th").nth(2).inner_text().strip().upper() == "PHOTO"
-    page.locator("tr.row", has_text="Léa Martin").click()
-    box = page.locator("#adDrawer .ad-media[data-media-kind=PLAYER]")
-    assert "1000 px de haut au minimum" in box.inner_text()
-    assert box.locator("input[type=file]").is_disabled()  # nothing can be sent before the consent
-    assert "ad-media-pick off" in box.locator(".ad-media-pick").get_attribute("class")
-    box.locator("[data-media-agree]").check()
-    assert not box.locator("input[type=file]").is_disabled()
-    box.locator("input[type=file]").set_input_files(png(300, 400))
-    page.wait_for_selector(".ad-toast.on.bad")
-    assert page.locator("#adminToast").inner_text() == "Image trop petite : 1000 px de haut au minimum."
-    assert page.evaluate("Object.keys(window.__files).length") == 0
-    box.locator("input[type=file]").set_input_files(png(800, 1200))
-    page.wait_for_selector("#adDrawer .ad-media [data-media-del]")
-    assert "Consentement donné le 22/12/2026" in page.locator("#adDrawer .ad-media").inner_text()
-    # A new photo needs a new consent: « Remplacer » opens the box, hidden while the photo is there.
-    box = page.locator("#adDrawer .ad-media")
-    assert not box.locator("[data-media-agree]").is_visible() and not box.locator(".ad-media-pick").is_visible()
-    box.locator("[data-media-replace]").click()
-    assert box.locator("[data-media-agree]").is_visible() and box.locator("input[type=file]").is_disabled()
-    row = page.locator("tr.row", has_text="Léa Martin")
-    assert row.locator("td").nth(2).inner_text() == "✓"
-    page.wait_for_selector("tr.row .ad-av.photo")
-    # Deleted: the record is cleared, then the file.
-    page.locator("#adDrawer [data-media-del]").click()
-    page.wait_for_function("window.__removed.length === 1")
-    assert page.evaluate("window.__removed")[0].startswith("c1/player-p1-")
-    assert "Aucune photo" in page.locator("#adDrawer .ad-media").inner_text()
-    assert not errors
-    page.close()
-
-
-def test_a_team_photo_is_set_in_the_team_detail_and_marked_in_the_list(browser):
-    page, errors = open_console(browser)
-    page.locator("nav a[data-page=team-list]").click()
-    page.locator("tr.row", has_text="U18 F").click()
-    box = page.locator(".ad-media[data-media-kind=TEAM]")
-    assert "1080 px de large au minimum" in box.inner_text()
-    assert "Consentement" in box.inner_text()  # the full sentence is behind « ? » (UI-ADMIN-05)
-    assert "Les joueurs sur la photo" in box.locator(".ad-help-tip").last.text_content()
-    box.locator("[data-media-agree]").check()
-    box.locator("input[type=file]").set_input_files(png(900, 600))
-    page.wait_for_selector(".ad-toast.on.bad")
-    assert "1080 px de large" in page.locator("#adminToast").inner_text()
-    box.locator("input[type=file]").set_input_files(png(1200, 800))
-    page.wait_for_selector(".ad-media[data-media-kind=TEAM] [data-media-del]")
-    assert page.locator("tr.row", has_text="U18 F").locator("td").last.inner_text() == "✓"
-    assert not errors
-    page.close()
-
-
-def test_the_player_sheet_starts_with_the_photo_and_hides_the_advice_behind_a_question_mark(browser):
-    page, errors = open_console(browser)
-    page.locator("nav a[data-page=players]").click()
+    assert "Photo" not in page.locator("thead").inner_text()
     page.locator("tr.row", has_text="Clara Laurent").click()
-    sheet = page.locator("#adDrawer.on")
-    assert sheet.locator("h3").first.inner_text() == "Photo · carte MVP"
-    tip = sheet.locator(".ad-help-tip").first
-    page.mouse.move(5, 5)  # the pointer of the click may rest where the window opens
-    assert not tip.is_visible()  # « Un PNG déjà détouré… » only on demand
-    sheet.locator(".ad-help-btn").first.hover()
-    assert tip.is_visible() and "détouré" in tip.inner_text()
-    page.mouse.move(5, 5)
-    sheet.locator(".ad-help-btn").first.click()  # a click keeps it open (touch screens)
-    assert tip.is_visible()
-    assert sheet.locator(".ad-help-btn").first.get_attribute("aria-expanded") == "true"
-    sheet.locator("h2").click()
-    assert not tip.is_visible()
-    consent = sheet.locator(".ad-media-agree")
-    assert "Consentement" in consent.inner_text() and "accepte" not in consent.inner_text()
-    assert "accepte l’usage de sa photo" in consent.locator("[data-media-agree]").get_attribute("aria-label")
-    consent.locator(".ad-help-btn").click()
-    assert not consent.locator("[data-media-agree]").is_checked()  # the « ? » never ticks the box
+    assert page.locator("#adDrawer .ad-media").count() == 0
+    page.keyboard.press("Escape")
+    page.locator("nav a[data-page=team-list]").click()
+    assert "Photo" not in page.locator("thead").inner_text()
+    page.locator("tr.row", has_text="U18 F").click()
+    assert page.locator(".ad-media[data-media-kind=TEAM]").count() == 0
     assert not errors
     page.close()

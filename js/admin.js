@@ -481,9 +481,6 @@
       },
     });
   }
-  function photoMark(path) {
-    return path ? '<span class="ad-ok" title="Photo enregistrée">✓</span>' : '<span class="ad-mut">À renseigner</span>';
-  }
   function call(name, args) {
     return Promise.resolve().then(function () {
       var c = client();
@@ -569,6 +566,13 @@
     });
   }
 
+  // The class of the colour of a position (UI-ADMIN-54): ' p-R4' … ; '' when the player has no team.
+  function posClass(posKey) {
+    return posKey ? ' p-' + position(posKey).code : '';
+  }
+  function firstPos(p) {
+    return p.memberships.length ? p.memberships[0].position : '';
+  }
   function pill(posKey, number) {
     var p = position(posKey);
     return (
@@ -629,7 +633,7 @@
   var TITLES = {
     overview: 'Vue d’ensemble',
     clubs: 'Clubs',
-    members: 'Membres',
+    members: 'Staff',
     'club-matches': 'Matchs',
     'team-list': 'Équipes',
     calendar: 'Calendrier',
@@ -664,7 +668,7 @@
   }
   function crumbHtml() {
     var page = PLATFORM[state.page] ? PLATFORM[state.page].title : TITLES[state.page];
-    if (state.page === 'clubs' && singleClub()) page = 'Mon club';
+    if (state.page === 'clubs' && singleClub()) page = 'Club';
     if (!page) return '';
     var club = state.clubs.filter(function (c) {
       return c.id === state.clubId;
@@ -734,7 +738,8 @@
       '<aside class="ad-side"><nav id="adNav">' +
       '<small class="ad-nav-h">CLUB</small>' +
       navLink('overview', 'Vue d’ensemble') +
-      (singleClub() ? navLink('clubs', 'Mon club') : navLink('clubs', 'Clubs', state.clubs.length)) +
+      (singleClub() ? navLink('clubs', 'Club') : navLink('clubs', 'Clubs', state.clubs.length)) +
+      (d ? navLink('members', 'Staff', membersCount()) : '') + // UI-ADMIN-55: the staff right under the club
       (d
         ? navLink('team-list', 'Équipes', d.teams.length) +
           navLink('calendar', 'Calendrier', state.extra.planned ? calendarCount() : null) +
@@ -744,7 +749,6 @@
           navLink('teams', 'Composition') +
           navLink('players', 'Joueurs', d.players.length)
         : '') +
-      (d ? navLink('members', 'Membres', membersCount()) : '') +
       (d ? navLink('club-matches', 'Matchs', clubMatchCount()) : '') +
       (state.platform
         ? '<small class="ad-nav-h">PLATEFORME</small>' +
@@ -1101,7 +1105,7 @@
     if (singleClub()) {
       renderShell(
         '<div class="ad-full">' +
-          headHtml('Mon club', '', '<button class="ad-btn sm" id="adNewClub">+ Nouveau club</button>') +
+          headHtml('Club', '', '<button class="ad-btn sm" id="adNewClub">+ Nouveau club</button>') +
           '<section class="ad-detail ad-detail-full" id="adDetail">' +
           clubDetail() +
           '</section></div>'
@@ -1587,7 +1591,6 @@
           level: levelOf(f),
           players: playersOfTeam(d, t.id).length,
           followers: f ? f.followers : null,
-          photo: t.photo_path || null,
         };
       }),
       columns: [
@@ -1625,16 +1628,6 @@
           num: true,
           value: function (r) {
             return r.followers;
-          },
-        },
-        {
-          key: 'photo',
-          label: 'Photo',
-          value: function (r) {
-            return r.photo ? 'Oui' : null;
-          },
-          html: function (r) {
-            return photoMark(r.photo);
           },
         },
       ],
@@ -2266,7 +2259,17 @@
     var roster = playersOfTeam(d, t.id)
       .map(function (p) {
         var m = membership(p, t.id);
-        return '<div class="ad-kv"><span>#' + m.number + ' ' + esc(p.name) + '</span>' + pill(m.position) + '</div>';
+        return (
+          '<div class="ad-kv ad-rost"><span class="ad-num sm' +
+          posClass(m.position) +
+          '">' +
+          m.number +
+          '</span><span class="ad-rname">' +
+          esc(p.name) +
+          '</span>' +
+          pill(m.position) +
+          '</div>'
+        );
       })
       .join('');
     return (
@@ -2279,8 +2282,6 @@
       seg +
       nextMatchHtml(t.id) +
       officialHtml(t.id) +
-      '<div class="ad-lbl">Photo de l’équipe · carte MVP « Toute l’équipe »</div>' +
-      mediaBlock('TEAM', t.id, t.photo_path, t.photo_consent_at) +
       '<div class="ad-lbl">Effectif</div>' +
       (roster || '<p class="ad-note">Aucun joueur. Ajoutez-en dans « Composition ».</p>') +
       '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="ad-btn ghost sm" data-go="teams">Composition ›</button>' +
@@ -2359,7 +2360,6 @@
         state.sel.calendar = null;
         go('calendar');
       };
-    mediaWire(doc.getElementById('adDetail'));
     all('[data-ad-level]').forEach(function (b) {
       b.onclick = function () {
         if (b.getAttribute('aria-checked') === 'true') return;
@@ -2459,16 +2459,14 @@
           esc(p.id) +
           '" data-player="' +
           esc(p.id) +
-          '"><td><span class="ad-av"' +
-          (p.photo_path ? ' data-media-bg="' + esc(p.photo_path) + '"' : '') +
-          '>' +
+          '"><td><span class="ad-av' +
+          posClass(firstPos(p)) +
+          '">' +
           esc(initials(p.name)) +
           '</span><b>' +
           esc(p.name) +
           '</b></td><td>' +
           (ms || '<span class="ad-mut">sans équipe</span>') +
-          '</td><td>' +
-          photoMark(p.photo_path) +
           '</td></tr>'
         );
       })
@@ -2492,8 +2490,8 @@
       '<div class="ad-card"><table><thead><tr>' +
       th('name', 'Joueur') +
       th('teams', 'Équipes · poste · numéro') +
-      '<th>Photo</th></tr></thead><tbody id="adRows">' +
-      (body || '<tr><td colspan="3" class="ad-mut" style="padding:24px">Aucun joueur.</td></tr>') +
+      '</tr></thead><tbody id="adRows">' +
+      (body || '<tr><td colspan="2" class="ad-mut" style="padding:24px">Aucun joueur.</td></tr>') +
       '</tbody></table></div>' +
       '<p class="ad-mut">' +
       plural(rows.length, 'joueur', 'joueurs') +
@@ -2501,7 +2499,6 @@
     // The list takes the whole width; a click opens the sheet of the player in a window over the page (UI-ADMIN-16).
     renderShell('<section class="ad-list">' + list + '</section>');
     if (state.drawer) fillDrawer(state.drawer);
-    root.VolleyAdminMedia && root.VolleyAdminMedia.hydrate(doc.getElementById('adRows'), client);
     doc.getElementById('adQ').oninput = function (e) {
       state.filter.q = e.target.value;
       var keep = e.target.selectionStart;
@@ -2558,7 +2555,7 @@
     var m = teamId ? membership(p, teamId) : null;
     return (
       '<div class="ad-chip' +
-      (m ? ' p-' + position(m.position).code : '') +
+      posClass(m ? m.position : firstPos(p)) +
       '" draggable="true" data-player="' +
       esc(p.id) +
       '">' +
@@ -3010,9 +3007,13 @@
         return (
           '<div class="ad-mem" data-team="' +
           esc(m.team_id) +
-          '"><span class="ad-chipteam">' +
+          '"><span class="ad-memteam"><span class="ad-num sm' +
+          posClass(m.position) +
+          '">' +
+          m.number +
+          '</span><span class="ad-chipteam">' +
           esc(t ? t.name : '?') +
-          '</span>' +
+          '</span></span>' +
           '<select class="ad-in" data-field="position">' +
           POSITIONS.map(function (o) {
             return (
@@ -3039,9 +3040,7 @@
       '<div class="ad-dhead"><h2>' +
       esc(p.name) +
       '</h2><button class="ad-btn ghost sm" id="adClose">Fermer ✕</button></div>' +
-      // The photo first (UI-ADMIN-05), then the identity, the teams.
-      '<h3>Photo · carte MVP</h3>' +
-      mediaBlock('PLAYER', p.id, p.photo_path, p.photo_consent_at) +
+      // No photo of the player in the console (product owner 2026-12-26): the identity, then the teams.
       '<p class="ad-mut">Identité du joueur : une seule fiche, quel que soit le nombre d’équipes.</p>' +
       '<div class="ad-line"><label class="ad-mut" for="adName">Nom</label><input class="ad-in" id="adName" value="' +
       esc(p.name) +
@@ -3073,9 +3072,6 @@
       el.removeAttribute('aria-modal');
     }
     sheetBackdrop(pop);
-    mediaWire(el, function () {
-      reopenDrawer(playerId);
-    });
     doc.getElementById('adClose').onclick = closeDrawer;
     doc.getElementById('adRenamePlayer').onclick = function () {
       call('admin_rename_player', { p_player: playerId, p_name: doc.getElementById('adName').value }).then(function () {
@@ -4301,7 +4297,7 @@
     }
     renderShell(
       headHtml(
-        'Membres',
+        'Staff',
         'Les personnes qui ont un compte dans le club, et leur rôle.',
         m && m.data ? '<button class="ad-btn sm" id="adInvite">+ Inviter un coach ou un marqueur</button>' : ''
       ) + body

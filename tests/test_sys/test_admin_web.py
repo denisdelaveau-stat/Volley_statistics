@@ -78,8 +78,8 @@ def test_16_login_and_the_club_of_the_admin(club, device):
     open_club(dev.page, club["club"])  # 16.4
     if dev.page.locator("#adClub").count():
         assert club["club"] in [o.get_attribute("value") for o in dev.page.locator("#adClub option").all()]
-    else:  # only one club: no choice in the top bar (UI-ADMIN-50), « Mon club » in the menu
-        assert dev.page.locator("nav a[data-page=clubs]").inner_text().strip() == "Mon club"
+    else:  # only one club: no choice in the top bar (UI-ADMIN-50), « Club » in the menu
+        assert dev.page.locator("nav a[data-page=clubs]").inner_text().strip() == "Club"
     dev.page.locator("#adOut").click()  # 16.18
     dev.page.wait_for_selector("#adForm", timeout=10000)
 
