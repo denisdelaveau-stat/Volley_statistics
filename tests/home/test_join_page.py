@@ -96,3 +96,68 @@ def test_creating_an_account_needs_the_age_and_the_privacy_acceptance(browser):
     page.wait_for_selector("#note:not([hidden])")
     assert "confirmation" in page.locator("#note").inner_text()
     assert errors == []
+
+
+# Staff invitation (UI-ADMIN-58, migration 042): rejoindre.html?invite=<token>, the person greeted by her first name,
+# the address of the invitation filled in; back from the e-mail signed in, the page joins by itself; another account is
+# told to use the invited address.
+def staff_stub(accept_error=None, role="ADMIN"):
+    info = "{ club: 'Club Alpha Volley', role: '%s', state: 'VALID', first_name: 'Julie', email: 'julie@exemple.fr' }" % role
+    accept = ("{ data: null, error: { message: '%s' } }" % accept_error) if accept_error else "{ data: 'c9', error: null }"
+    return ("window.__calls = []; window.__session = null;"
+            " window.__cbs = [];"
+            " window.supabase = { createClient: function () { return {"
+            " rpc: function (n, a) { window.__calls.push([n, a]);"
+            "   if (n === 'invitation_info') return Promise.resolve({ data: " + info + ", error: null });"
+            "   return Promise.resolve(" + accept + "); },"
+            " auth: {"
+            " getSession: function () { return Promise.resolve({ data: { session: window.__session } }); },"
+            " onAuthStateChange: function (cb) { window.__cbs.push(cb); return { data: { subscription: { unsubscribe: function () {} } } }; },"
+            " setSession: function (t) { window.__calls.push(['setSession', t]); window.__session = { user: { id: 'u5', email: 'julie@exemple.fr' } };"
+            "   window.__cbs.forEach(function (cb) { cb('SIGNED_IN', window.__session); }); return Promise.resolve({ data: { session: window.__session }, error: null }); },"
+            " signInWithPassword: function (a) { window.__session = { user: { id: 'u6', email: a.email } }; return Promise.resolve({ data: { session: window.__session }, error: null }); },"
+            " signOut: function () { window.__session = null; return Promise.resolve({ error: null }); },"
+            " signInWithOtp: function () { return Promise.resolve({ error: null }); } } }; } };")
+
+
+def open_staff(browser, suffix, **kw):
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.add_init_script("localStorage.setItem('volleyLive.syncConfig.v1', JSON.stringify({ url: 'https://x.supabase.co', key: 'sb_publishable_test' }));")
+    page.route("**/vendor/supabase/supabase.js", lambda r: r.fulfill(content_type="text/javascript", body=staff_stub(**kw)))
+    page.route("**/index.html*", lambda r: r.fulfill(content_type="text/html", body="<title>app</title>"))
+    page.route("**/admin.html*", lambda r: r.fulfill(content_type="text/html", body="<title>console</title>"))
+    page.goto(PAGE + suffix)
+    return page, errors
+
+
+def test_a_staff_link_greets_the_person_and_fills_her_address(browser):
+    page, errors = open_staff(browser, "?invite=abc123")
+    page.wait_for_selector("#club:not([hidden])")
+    assert "Bonjour Julie" in page.locator("#club").inner_text()
+    assert "comme administrateur" in page.locator("#club").inner_text()
+    assert page.input_value("#email") == "julie@exemple.fr"
+    calls = page.evaluate("window.__calls")
+    assert calls[0] == ["invitation_info", {"p_token": "abc123"}]
+    assert errors == []
+    page.close()
+
+
+def test_back_from_the_e_mail_the_invitation_is_accepted_by_itself(browser):
+    page, errors = open_staff(browser, "?invite=abc123#access_token=AT&refresh_token=RT&type=magiclink")
+    page.wait_for_url("**/admin.html")  # an administrator lands in the console
+    assert errors == []
+    page.close()
+
+
+def test_another_account_is_told_to_use_the_invited_address(browser):
+    page, errors = open_staff(browser, "?invite=abc123", accept_error="WRONG_ACCOUNT", role="COACH")
+    page.wait_for_selector("#paneOut:not([hidden])")
+    page.fill("#email", "autre@exemple.fr")
+    page.fill("#pass", "secret-du-test")
+    page.click("#go")
+    page.wait_for_function("document.getElementById('state').textContent.indexOf('autre adresse') >= 0")
+    assert page.url.endswith("rejoindre.html?invite=abc123")
+    assert errors == []
+    page.close()

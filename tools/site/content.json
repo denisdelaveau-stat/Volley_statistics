@@ -1024,8 +1024,12 @@
   "en": "Coach View: statistics, rotations, player sheets"
  },
  "roles.r06": {
-  "fr": "Créer un match, composer l’équipe, gérer équipes et joueurs",
-  "en": "Create a match, set the line-up, manage teams and players"
+  "fr": "Créer un match, composer l’équipe, changer un joueur d’équipe (poste, numéro)",
+  "en": "Create a match, set the line-up, move a player to a team (position, number)"
+ },
+ "roles.r12": {
+  "fr": "Créer, renommer ou supprimer une équipe ou un joueur",
+  "en": "Create, rename or delete a team or a player"
  },
  "roles.r07": {
   "fr": "Corriger un point déjà envoyé",
