@@ -271,7 +271,8 @@ FAKE_MEDIA = """() => {
 }"""
 
 
-def test_m4b_the_card_takes_the_club_logo_and_the_player_photo_from_the_server_and_keeps_them_offline(browser):
+def test_m4b_the_card_takes_the_club_logo_from_the_server_never_a_photo_and_keeps_it_offline(browser):
+    # No photo of a player or a team since 2026-12-26 (product owner): only the logo of the club.
     page, errors = open_finished(browser, club="c1")
     page.evaluate(FAKE_MEDIA)
     page.evaluate("VolleyCoach.openSetSummary(3, 'capture')")
@@ -293,17 +294,16 @@ def test_m4b_the_card_takes_the_club_logo_and_the_player_photo_from_the_server_a
     )
     px = page.evaluate(probe)
     assert px["logo"][0] > 200 and px["logo"][1] < 60, px  # the logo top left, in place of the team name
-    assert px["photo"][1] > 120 and px["photo"][0] < 80, px  # the player photo on the right
-    assert px["left"][1] < px["left"][2], px  # faded: the left keeps the club blue
+    assert not (px["photo"][1] > 120 and px["photo"][0] < 80), px  # no player photo on the right, even if one is stored
     # Offline (signed out, no answer): the last paths and the device copies still give the images.
     page.evaluate("window.__online = false")
     got = page.evaluate(
         """() => VolleyMvpMedia.load(VolleyStatsAdapter.fromLocalStorage(localStorage), { type: 'PLAYER', number: 9 })
-             .then(r => [!!r.logo, !!r.photo, r.photo && r.photo.naturalHeight])"""
+             .then(r => [!!r.logo, 'photo' in r])"""
     )
-    assert got == [True, True, 1000]
+    assert got == [True, False]
     assert page.evaluate("window.__asked.length") == 1
     # No club on the match (local only): nothing asked, the card stays as in M4a.
-    none = page.evaluate("() => VolleyMvpMedia.load({ match: { team: { name: 'X' } } }, { type: 'TEAM' }).then(r => [r.logo, r.photo])")
-    assert none == [None, None]
+    none = page.evaluate("() => VolleyMvpMedia.load({ match: { team: { name: 'X' } } }, { type: 'TEAM' }).then(r => [r.logo, 'photo' in r])")
+    assert none == [None, False]
     assert errors == []

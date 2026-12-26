@@ -1,8 +1,8 @@
--- pgTAP: migration 019 (club logo, team and player photos for the MVP card): only the administrator of the club sets
+-- pgTAP: migration 019 with 041 (club logo for the MVP card; no photo of a team or a player since 041): only the administrator of the club sets
 -- them, a photo needs the consent, a path outside the folder of the club is refused, members read the media of a team
 -- by its name, and the files of the bucket are private to the club.
 begin;
-select plan(16);
+select plan(14);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
@@ -39,34 +39,28 @@ reset role;
 select is((select count(*)::int from storage.buckets where id = 'club-media' and not public), 1, 'the bucket is private');
 do $$ begin perform tests.act_as('19191919-0000-0000-0000-000000000001'); end $$;
 
--- The logo needs no consent; a photo does.
+-- The logo needs no consent. Since 041 no photo of a player or a team is taken (NO_PHOTO).
 select lives_ok(format('select public.admin_set_media(%L, %L, %L)', 'CLUB', (select v from t_ids where k = 'club'),
   (select v from t_ids where k = 'club') || '/logo.png'), 'the club administrator sets the logo');
-select throws_ok(format('select public.admin_set_media(%L, %L, %L)', 'PLAYER', (select v from t_ids where k = 'player'),
-  (select v from t_ids where k = 'club') || '/player-1.png'), 'P0001', 'CONSENT_NEEDED', 'a player photo without consent is refused');
-select lives_ok(format('select public.admin_set_media(%L, %L, %L, true)', 'PLAYER', (select v from t_ids where k = 'player'),
-  (select v from t_ids where k = 'club') || '/player-1.png'), 'with the consent it is saved');
-reset role;
-select isnt((select photo_consent_at from public.players where id = (select v::uuid from t_ids where k = 'player')), null,
-  'the date of the consent is kept');
-do $$ begin perform tests.act_as('19191919-0000-0000-0000-000000000001'); end $$;
-select lives_ok(format('select public.admin_set_media(%L, %L, %L, true)', 'TEAM', (select v from t_ids where k = 'team'),
-  (select v from t_ids where k = 'club') || '/team-1.jpg'), 'a team photo with consent');
+select throws_ok(format('select public.admin_set_media(%L, %L, %L, true)', 'PLAYER', (select v from t_ids where k = 'player'),
+  (select v from t_ids where k = 'club') || '/player-1.png'), 'P0001', 'NO_PHOTO', 'a player photo is refused (041)');
 select throws_ok(format('select public.admin_set_media(%L, %L, %L, true)', 'TEAM', (select v from t_ids where k = 'team'),
-  gen_random_uuid()::text || '/team-1.jpg'), 'P0001', 'INVALID_REQUEST', 'a path in the folder of another club is refused');
+  (select v from t_ids where k = 'club') || '/team-1.jpg'), 'P0001', 'NO_PHOTO', 'a team photo is refused (041)');
+select throws_ok(format('select public.admin_set_media(%L, %L, %L)', 'CLUB', (select v from t_ids where k = 'club'),
+  gen_random_uuid()::text || '/logo.png'), 'P0001', 'INVALID_REQUEST', 'a path in the folder of another club is refused');
 select throws_ok(format('select public.admin_set_media(%L, %L, %L)', 'BALL', (select v from t_ids where k = 'team'), null),
   'P0001', 'INVALID_REQUEST', 'an unknown kind is refused');
 
--- The console reads the media with the club.
+-- The console reads the logo with the club.
 select is((public.admin_club((select v::uuid from t_ids where k = 'club')) -> 'club' ->> 'logo_path'),
   (select v from t_ids where k = 'club') || '/logo.png', 'admin_club gives the logo');
 
--- The coach reads the media of his team, by its name, the photos by number; he cannot set them.
+-- The coach reads the logo for his team, never a photo; he cannot set the media.
 do $$ begin perform tests.act_as('19191919-0000-0000-0000-000000000002'); end $$;
-select is((public.team_media((select v::uuid from t_ids where k = 'club'), 'U18 F') -> 'players' ->> '9'),
-  (select v from t_ids where k = 'club') || '/player-1.png', 'a coach reads the photo of #9');
-select is((public.team_media((select v::uuid from t_ids where k = 'club'), 'U18 F') ->> 'team'),
-  (select v from t_ids where k = 'club') || '/team-1.jpg', 'and the team photo');
+select is((public.team_media((select v::uuid from t_ids where k = 'club'), 'U18 F') ->> 'logo'),
+  (select v from t_ids where k = 'club') || '/logo.png', 'a coach reads the logo');
+select is((public.team_media((select v::uuid from t_ids where k = 'club'), 'U18 F') -> 'players'), '{}'::jsonb,
+  'and no photo (041)');
 select throws_ok(format('select public.admin_set_media(%L, %L, null)', 'CLUB', (select v from t_ids where k = 'club')),
   'P0001', 'NOT_FOUND', 'a coach does not set the media');
 
@@ -78,13 +72,13 @@ do $$ begin perform tests.act_as_anon(); end $$;
 select throws_ok(format('select public.team_media(%L, %L)', (select v from t_ids where k = 'club'), 'U18 F'),
   '42501', null, 'a visitor cannot even call it');
 
--- Removing the photo removes the consent and gives back the old path (for the console to delete the file).
+-- Removing the logo gives back the old path (for the console to delete the file).
 do $$ begin perform tests.act_as('19191919-0000-0000-0000-000000000001'); end $$;
-select is(public.admin_set_media('PLAYER', (select v::uuid from t_ids where k = 'player'), null),
-  (select v from t_ids where k = 'club') || '/player-1.png', 'the old path is returned');
+select is(public.admin_set_media('CLUB', (select v::uuid from t_ids where k = 'club'), null),
+  (select v from t_ids where k = 'club') || '/logo.png', 'the old path is returned');
 reset role;
-select is((select photo_consent_at from public.players where id = (select v::uuid from t_ids where k = 'player')), null,
-  'and the consent is cleared with the photo');
+select is((select logo_path from public.clubs where id = (select v::uuid from t_ids where k = 'club')), null,
+  'and the logo is cleared');
 
 select * from finish();
 rollback;

@@ -106,7 +106,7 @@
       teams = ctx.state.data.teams || [];
     return {
       body:
-        '<p class="wz-p">Créez votre première équipe. Vous pourrez en ajouter d’autres, avec leur photo, dans la console.</p>' +
+        '<p class="wz-p">Créez votre première équipe. Vous pourrez en ajouter d’autres dans la console.</p>' +
         (teams.length
           ? '<ul class="wz-list">' +
             teams
@@ -161,7 +161,7 @@
     if (!teams.length) return { body: '<p class="wz-p">Créez d’abord une équipe (étape précédente).</p>', next: null };
     return {
       body:
-        '<p class="wz-p">Ajoutez vos joueurs, l’un après l’autre. Le numéro est proposé automatiquement ; la photo et la licence se saisissent ensuite dans la console.</p>' +
+        '<p class="wz-p">Ajoutez vos joueurs, l’un après l’autre. Le numéro est proposé automatiquement ; la licence se saisit ensuite dans la console.</p>' +
         field(
           'Équipe',
           '<select class="ad-in" id="wzPTeam">' +

@@ -936,8 +936,8 @@
   "en": "The club is managed from a computer"
  },
  "week.64": {
-  "fr": "Le responsable du club ouvre la console d’administration : vue d’ensemble, d’où viennent les abonnés, équipes les plus suivies, points d’attention. Il gère les équipes, les joueurs, la composition, le calendrier des matchs, la publication des pages et les médias (logo, photos).",
-  "en": "The club manager opens the administration console: overview, where the subscribers come from, most followed teams, points to check. They manage teams, players, line-ups, the match calendar, what the public pages show and the media (logo, photos)."
+  "fr": "Le responsable du club ouvre la console d’administration : vue d’ensemble, d’où viennent les abonnés, équipes les plus suivies, points d’attention. Il gère les équipes, les joueurs, la composition, le calendrier des matchs, la publication des pages et le logo du club.",
+  "en": "The club manager opens the administration console: overview, where the subscribers come from, most followed teams, points to check. They manage teams, players, line-ups, the match calendar, what the public pages show and the club logo."
  },
  "week.65": {
   "fr": "Équipes, joueurs, composition, calendrier",

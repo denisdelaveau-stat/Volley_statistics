@@ -461,10 +461,10 @@
   function client() {
     return root.VolleyAccount.client();
   }
-  // Logo and photos of the MVP card (js/admin-media.js): the block of a target, then its previews and its buttons.
-  function mediaBlock(kind, id, path, consentAt, head) {
+  // Logo of the club for the MVP card (js/admin-media.js): the block, then its preview and its buttons.
+  function mediaBlock(kind, id, path, head) {
     var m = root.VolleyAdminMedia;
-    return m ? m.block({ kind: kind, id: id, path: path, consentAt: consentAt, esc: esc, head: head }) : '';
+    return m ? m.block({ kind: kind, id: id, path: path, esc: esc, head: head }) : '';
   }
   function mediaWire(scope, after) {
     var m = root.VolleyAdminMedia;
@@ -1223,7 +1223,7 @@
       '</div>';
     return (
       '<div class="ad-cblock">' +
-      mediaBlock('CLUB', d.club.id, d.club.logo_path, null, head) +
+      mediaBlock('CLUB', d.club.id, d.club.logo_path, head) +
       identityHtml(x.identity) +
       dirHtml +
       suspendHtml(x.dir) +
@@ -1553,13 +1553,13 @@
       },
     });
   }
-  // « + Nouvelle équipe »: the name, then the sheet of the team opens (photo with consent, players in « Composition »).
+  // « + Nouvelle équipe »: the name, then the sheet of the team opens (players in « Composition »).
   function newTeam() {
     formDialog({
       title: 'Nouvelle équipe',
       submit: 'Créer l’équipe',
       fields: [{ id: 'name', label: 'Nom de l’équipe', placeholder: 'Prénationale M' }],
-      note: 'La photo de l’équipe (facultative, avec l’accord des personnes) et ses joueurs s’ajoutent dans sa fiche, juste après.',
+      note: 'Ses joueurs s’ajoutent ensuite dans « Composition ».',
       check: function (v) {
         return v.name ? '' : 'Indiquez le nom de l’équipe.';
       },
@@ -1567,7 +1567,7 @@
         return call('admin_create_team', { p_club: state.clubId, p_name: v.name }).then(function (id) {
           state.sel['team-list'] = id;
           state.page = 'team-list';
-          toast('Équipe créée : ajoutez sa photo, puis ses joueurs dans « Composition ».');
+          toast('Équipe créée : ajoutez ses joueurs dans « Composition ».');
           return load();
         });
       },
@@ -2236,7 +2236,7 @@
     var d = state.data;
     var t = id ? teamById(d, id) : null;
     if (!t)
-      return '<div class="ad-ph">Choisissez une équipe dans la liste pour voir et régler son niveau de visibilité, son effectif et sa photo.</div>';
+      return '<div class="ad-ph">Choisissez une équipe dans la liste pour voir et régler son niveau de visibilité et son effectif.</div>';
     var f = followOf(t.id);
     var lv = levelOf(f);
     var seg = f
@@ -2930,7 +2930,7 @@
   }
 
   // « + Nouveau joueur »: name, position and team (the position and the number belong to a team); the sheet of the
-  // player opens afterwards (photo with consent, other teams, number).
+  // player opens afterwards (other teams, number).
   function newPlayer() {
     var teams = state.data.teams;
     formDialog({
@@ -2956,7 +2956,7 @@
           }),
         },
       ],
-      note: 'Le numéro est proposé automatiquement (modifiable dans la fiche). La photo du joueur, facultative et avec son accord, s’ajoute dans la fiche, juste après.',
+      note: 'Le numéro est proposé automatiquement (modifiable dans la fiche).',
       check: function (v) {
         return v.name ? '' : 'Indiquez le nom du joueur.';
       },
