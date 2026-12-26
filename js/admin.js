@@ -754,16 +754,16 @@
       navLink('overview', 'Vue d’ensemble') +
       (singleClub() ? navLink('clubs', 'Club') : navLink('clubs', 'Clubs', state.clubs.length)) +
       (d ? navLink('members', 'Staff', membersCount()) : '') + // UI-ADMIN-55: the staff right under the club
+      // Order of the product owner, 2026-12-26 (UI-ADMIN-55): Club, Staff, Équipes, Joueurs, Composition, Matchs,
+      // Calendrier, Publication.
       (d
         ? navLink('team-list', 'Équipes', d.teams.length) +
-          navLink('calendar', 'Calendrier', state.extra.planned ? calendarCount() : null) +
-          (state.extra.pub
-            ? navLink('publication', 'Publication', pub().pending(state.extra.pub.results) || null)
-            : '') +
+          navLink('players', 'Joueurs', d.players.length) +
           navLink('teams', 'Composition') +
-          navLink('players', 'Joueurs', d.players.length)
+          navLink('club-matches', 'Matchs', clubMatchCount()) +
+          navLink('calendar', 'Calendrier', state.extra.planned ? calendarCount() : null) +
+          (state.extra.pub ? navLink('publication', 'Publication', pub().pending(state.extra.pub.results) || null) : '')
         : '') +
-      (d ? navLink('club-matches', 'Matchs', clubMatchCount()) : '') +
       (state.platform
         ? '<small class="ad-nav-h">PLATEFORME</small>' +
           navLink('stats', 'Statistiques') +
@@ -1214,20 +1214,6 @@
         '</span><button class="ad-switch" role="switch" id="adListed" aria-checked="' +
         (dir.listed ? 'true' : 'false') +
         '" aria-label="Apparaître dans l’annuaire « Clubs »"></button></div>';
-    var teams = d.teams
-      .map(function (t) {
-        var f = followOf(t.id);
-        return (
-          '<div class="ad-idrow"><button class="ad-x ad-teamlink" data-go="team-list" data-sel="' +
-          esc(t.id) +
-          '">' +
-          esc(t.name) +
-          '</button>' +
-          lvlPill(levelOf(f)) +
-          '</div>'
-        );
-      })
-      .join('');
     var head =
       '<h2>' +
       esc(d.club.name) +
@@ -1244,11 +1230,7 @@
       dirHtml +
       suspendHtml(x.dir) +
       quotaHtml(x.storage) +
-      '</div><div class="ad-cblock"><div class="ad-lbl">Équipes (' +
-      d.teams.length +
-      ')</div>' +
-      (teams || '<p class="ad-note">Aucune équipe : créez-la dans « Équipes ».</p>') +
-      '</div>'
+      '</div>' // no list of the teams here (product owner 2026-12-26): they are on « Équipes »
     );
   }
   // Platform administrator only: suspend a club (hidden from every public page) or restore it (migration 034).
@@ -2465,7 +2447,8 @@
         var ms = p.memberships
           .map(function (m) {
             var t = teamById(d, m.team_id);
-            return '<span class="ad-chipteam">' + esc(t ? t.name : '?') + '</span> ' + pill(m.position, m.number);
+            // Position and number only, no team name (product owner 2026-12-26); the team is in the tooltip.
+            return '<span title="' + esc(t ? t.name : '') + '">' + pill(m.position, m.number) + '</span>';
           })
           .join(' ');
         return (
@@ -2505,7 +2488,7 @@
       '</select></div>' +
       '<div class="ad-card"><table><thead><tr>' +
       th('name', 'Joueur') +
-      th('teams', 'Équipes · poste · numéro') +
+      th('teams', 'Poste · numéro') +
       '</tr></thead><tbody id="adRows">' +
       (body || '<tr><td colspan="2" class="ad-mut" style="padding:24px">Aucun joueur.</td></tr>') +
       '</tbody></table></div>' +
