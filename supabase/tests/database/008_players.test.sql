@@ -51,10 +51,10 @@ select is((select count(*)::int from jsonb_array_elements(public.admin_clubs()))
 insert into t_ids select 'team2', public.admin_create_team('c1c1c1c1-0000-0000-0000-000000000001', 'U15 F')::text;
 select lives_ok($$select public.admin_set_membership((select v::uuid from t_ids where k = 'team2'), (select v::uuid from t_ids where k = 'p1'), 'oh', 9)$$, 'one player in two teams, with his own number in each');
 
--- a coach reads nothing and writes nothing
+-- a coach creates nothing; since 042 he reads the console of his club (UI-ADMIN-59)
 do $$ begin perform tests.act_as('eeeeeeee-0000-0000-0000-000000000002'); end $$;
 select throws_ok($$select public.admin_create_player('c1c1c1c1-0000-0000-0000-000000000001', 'Hack')$$, 'P0001', 'NOT_FOUND', 'a coach cannot create a player');
-select throws_ok($$select public.admin_club('c1c1c1c1-0000-0000-0000-000000000001')$$, 'P0001', 'NOT_FOUND', 'a coach cannot read the administration view');
+select lives_ok($$select public.admin_club('c1c1c1c1-0000-0000-0000-000000000001')$$, 'a coach reads the administration view (042)');
 select throws_ok($$select count(*) from public.players$$, '42501', null, 'no direct read of the players table');
 
 -- the admin of another club sees nothing of club 1

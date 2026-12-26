@@ -65,7 +65,7 @@ select is(public.accept_invitation((select j ->> 'token' from inv42b)), '4242424
   'the invited address accepts (whatever the capitals)');
 reset role;
 select is((select role || ' ' || first_name || ' ' || last_name from public.club_members
-           where user_id = '42424242-0000-0000-0000-000000000005'), 'ADMIN Julie Bernard', 'she joins as administrator with her name');
+           where club_id = '42424242-1111-0000-0000-000000000001' and user_id = '42424242-0000-0000-0000-000000000005'), 'ADMIN Julie Bernard', 'she joins as administrator with her name');
 
 -- a coach: reads, moves a player, creates nothing
 do $$ begin perform tests.act_as('42424242-0000-0000-0000-000000000002'); end $$;
