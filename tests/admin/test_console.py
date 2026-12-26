@@ -163,9 +163,10 @@ def test_teams_sort_select_and_change_the_level(browser):
     page.locator("th[data-sort=followers]").click()
     assert names() == ["Biot U15", "Biot Seniors F", "Biot M13"]
     assert page.locator("th[data-sort=followers]").get_attribute("aria-sort") == "descending"
-    assert "Choisissez une équipe" in page.locator("#adDetail").inner_text()
+    assert page.locator("#adDetail").count() == 0  # UI-ADMIN-61: the list alone by default
     page.locator("tr.row", has_text="Biot Seniors F").click()
     detail = page.locator("#adDetail")
+    assert page.locator("tr.row").count() == 0  # the team opens full page
     assert "37 abonnés" in detail.inner_text()
     assert detail.locator('[data-ad-level="LINK"]').get_attribute("aria-checked") == "true"
     assert detail.locator(".ad-rost", has_text="Inès Dubois").locator(".ad-num.p-R4").inner_text() == "9"  # UI-ADMIN-54
@@ -173,7 +174,11 @@ def test_teams_sort_select_and_change_the_level(browser):
     page.wait_for_timeout(300)
     assert calls(page, "set_team_visibility")[-1] == {"p_team": "t2", "p_level": "PUBLIC"}
     assert page.locator('#adDetail [data-ad-level="PUBLIC"]').get_attribute("aria-checked") == "true"
+    page.locator("#adTeamsBack").click()  # « ← Équipes » goes back to the list
     assert "PUBLIQUE" in page.locator("tr.row", has_text="Biot Seniors F").inner_text()
+    page.locator("tr.row", has_text="Biot M13").click()
+    page.locator("nav a[data-page=team-list]").click()  # so does the menu
+    assert page.locator("tr.row").count() == 3
     # Search keeps the focus in the field.
     page.locator("#adQ").fill("u15")
     assert names() == ["Biot U15"]

@@ -105,6 +105,19 @@
     })[0];
     return (c && c.role) || 'ADMIN';
   }
+  // A coach or a scorer to whom no team is given sees nothing but a message (UI-ADMIN-60).
+  function noTeams() {
+    var d = state.data;
+    return !!(d && d.scope === 'TEAMS' && !d.teams.length);
+  }
+  function renderNoTeams() {
+    state.page = 'overview';
+    renderShell(
+      headHtml('Vue d’ensemble', esc(state.data.club.name)) +
+        '<div class="ad-card ad-noteams"><p><b>Aucune équipe ne vous est confiée pour l’instant.</b></p>' +
+        '<p class="ad-mut">Demandez à l’administrateur du club de vous confier vos équipes : elles apparaîtront ici, avec leurs joueurs et leurs matchs.</p></div>'
+    );
+  }
   function isAdmin() {
     return myRole() === 'ADMIN';
   }
@@ -773,7 +786,7 @@
       (d && isAdmin() ? navLink('members', 'Staff', membersCount()) : '') + // UI-ADMIN-55: right under the club
       // Order of the product owner, 2026-12-26 (UI-ADMIN-55): Club, Staff, Équipes, Joueurs, Composition, Matchs,
       // Calendrier, Publication.
-      (d
+      (d && !noTeams()
         ? navLink('team-list', 'Équipes', d.teams.length) +
           navLink('players', 'Joueurs', d.players.length) +
           navLink('teams', 'Composition') +
@@ -868,6 +881,7 @@
     if (state.page === 'players' && page !== 'players') closeDrawer();
     state.page = page;
     if (selId) state.sel[page] = selId;
+    else if (page === 'team-list') state.sel[page] = null; // the menu opens the list of the teams (UI-ADMIN-61)
     render();
   }
   function selectClub(id) {
@@ -1462,6 +1476,37 @@
       '</h2>' +
       o.fields
         .map(function (f) {
+          if (f.checks)
+            return (
+              '<div class="ad-lbl" id="adF_' +
+              f.id +
+              '_l">' +
+              esc(f.label) +
+              '</div><div class="ad-checks" id="adF_' +
+              f.id +
+              '" role="group" aria-labelledby="adF_' +
+              f.id +
+              '_l">' +
+              (f.checks.length
+                ? f.checks
+                    .map(function (c) {
+                      return (
+                        '<label class="ad-chk"><input type="checkbox" name="' +
+                        f.id +
+                        '" value="' +
+                        esc(c.value) +
+                        '"' +
+                        (c.checked ? ' checked' : '') +
+                        '> ' +
+                        esc(c.label) +
+                        '</label>'
+                      );
+                    })
+                    .join('')
+                : '<p class="ad-note">' + esc(f.empty || '') + '</p>') +
+              '</div>' +
+              (f.hint ? '<div class="ad-note">' + esc(f.hint) + '</div>' : '')
+            );
           return (
             '<label class="ad-lbl" for="adF_' +
             f.id +
@@ -1515,7 +1560,13 @@
       e.preventDefault();
       var v = {};
       o.fields.forEach(function (f) {
-        v[f.id] = form.elements[f.id].value.trim();
+        if (f.checks)
+          v[f.id] = Array.prototype.slice
+            .call(form.querySelectorAll('input[name="' + f.id + '"]:checked'))
+            .map(function (c) {
+              return c.value;
+            });
+        else v[f.id] = form.elements[f.id].value.trim();
       });
       if (o.privacy) v.privacy = form.elements.privacy.checked;
       var bad = o.check && o.check(v);
@@ -1529,7 +1580,8 @@
         err.textContent = errorText(e2);
       });
     };
-    if (o.fields[0]) form.elements[o.fields[0].id].focus();
+    if (o.onRender) o.onRender(form);
+    if (o.fields[0] && !o.fields[0].checks) form.elements[o.fields[0].id].focus();
   }
   var SITE = /^https?:\/\/\S+$/;
   // « + Nouveau club »: the server checks the right (admin_create_club); the slug of the address is made by the server.
@@ -1660,13 +1712,29 @@
       searchHtml('team-list', 'Rechercher une équipe…') +
       '</div>' +
       listHtml(o);
-    renderShell(split(list, teamDetail(state.sel['team-list'])));
+    // UI-ADMIN-61 (product owner, 2026-12-26): the list alone; a team opens full page, with « ← Équipes » to go back.
+    var selId = state.sel['team-list'];
+    if (selId && teamById(d, selId)) {
+      renderShell(
+        '<div class="ad-full"><button type="button" class="ad-btn ghost sm ad-backlist" id="adTeamsBack">← Équipes</button>' +
+          '<section class="ad-detail ad-teamfull" id="adDetail">' +
+          teamDetail(selId) +
+          '</section></div>'
+      );
+      doc.getElementById('adTeamsBack').onclick = function () {
+        state.sel['team-list'] = null;
+        render();
+      };
+      wireTeamDetail(selId);
+      return;
+    }
+    renderShell(list);
     wireList(o, function (id) {
       state.sel['team-list'] = id;
       render();
+      root.scrollTo(0, 0);
     });
     doc.getElementById('adNewTeam').onclick = newTeam;
-    wireTeamDetail(state.sel['team-list']);
   }
   // ------------------------------------------------------------------------------------------ calendar (P1)
   // The planned matches of the club (public pages P1, variants B + C of 2026-12-22): a page with the list and the form
@@ -4187,7 +4255,7 @@
   // A club with no team yet, that nobody has set up and nobody left for later, opens the wizard by itself.
   function wizardWanted() {
     var W = root.VolleyAdminWizard;
-    if (!W || !state.data || state.platform || (state.data.teams || []).length) return false;
+    if (!W || !state.data || state.platform || !isAdmin() || (state.data.teams || []).length) return false; // an administrator only
     var ctx = wizardContext();
     return !W.finished(ctx) && !W.postponed(ctx);
   }
@@ -4204,13 +4272,14 @@
       if (state.platform) return renderPlatform(state.page);
       state.page = 'overview';
     }
-    if (state.page === 'wizard' && state.data && root.VolleyAdminWizard) return renderWizard();
+    if (state.page === 'wizard' && state.data && root.VolleyAdminWizard && isAdmin()) return renderWizard();
     if (state.page === 'wizard') state.page = 'overview';
     if (!state.data) {
       if (state.page === 'overview' || state.page === 'clubs')
         return renderShell(headHtml('Administration', 'Aucun club ouvert.'));
       return;
     }
+    if (noTeams() && state.page !== 'clubs') return renderNoTeams();
     if (state.page === 'teams') renderTeams();
     else if (state.page === 'players') renderPlayers();
     else if (state.page === 'team-list') renderTeamList();
@@ -4277,6 +4346,43 @@
       '</td>'
     );
   }
+  // The teams of a coach or a scorer (UI-ADMIN-60): he sees and manages only them; an administrator sees every team.
+  function teamNames(ids) {
+    var d = state.data;
+    return (ids || [])
+      .map(function (id) {
+        var t = d ? teamById(d, id) : null;
+        return t ? t.name : '';
+      })
+      .filter(Boolean);
+  }
+  function teamsCell(x, editable) {
+    var body;
+    if (x.role === 'ADMIN') body = '<span class="ad-mut">Toutes</span>';
+    else {
+      var names = teamNames(x.teams);
+      body = names.length
+        ? names
+            .map(function (n) {
+              return '<span class="ad-team">' + esc(n) + '</span>';
+            })
+            .join('')
+        : '<span class="ad-noteam">Aucune équipe : ne voit rien</span>';
+      if (editable)
+        body +=
+          ' <button class="ad-btn ghost sm" data-member-teams="' +
+          esc(x.user_id) +
+          '" aria-label="Modifier les équipes de ' +
+          esc(fullName(x) || x.email) +
+          '">Modifier</button>';
+    }
+    return '<td class="ad-teams">' + body + '</td>';
+  }
+  function teamChecks(selected) {
+    return ((state.data && state.data.teams) || []).map(function (t) {
+      return { value: t.id, label: t.name, checked: (selected || []).indexOf(t.id) >= 0 };
+    });
+  }
   function memberRow(m) {
     var role = m.me
       ? '<span class="ad-pill">' + esc(ROLE_LABEL[m.role] || m.role) + '</span>'
@@ -4296,7 +4402,9 @@
       personCell(m, m.me) +
       '<td>' +
       role +
-      '</td><td class="ad-mut">depuis le ' +
+      '</td>' +
+      teamsCell(m, !m.me) +
+      '<td class="ad-mut">depuis le ' +
       esc(day(m.since)) +
       '</td><td class="ad-r">' +
       (m.me
@@ -4311,7 +4419,9 @@
       personCell(i, false) +
       '<td><span class="ad-pill">' +
       esc(ROLE_LABEL[i.role] || i.role) +
-      '</span></td><td><span class="ad-pill ad-wait">En attente</span> <span class="ad-mut">expire le ' +
+      '</span></td>' +
+      teamsCell(i, false) +
+      '<td><span class="ad-pill ad-wait">En attente</span> <span class="ad-mut">expire le ' +
       esc(day(i.expires_at)) +
       '</span></td><td class="ad-r">' +
       (i.email ? '<button class="ad-btn ghost sm" data-invite-resend="' + esc(i.id) + '">Renvoyer</button> ' : '') +
@@ -4331,7 +4441,7 @@
     else {
       var inv = m.data.invitations;
       body =
-        '<div class="ad-card ad-members"><table><thead><tr><th>Personne</th><th>Rôle</th><th>État</th><th></th></tr></thead><tbody>' +
+        '<div class="ad-card ad-members"><table><thead><tr><th>Personne</th><th>Rôle</th><th>Équipes</th><th>État</th><th></th></tr></thead><tbody>' +
         m.data.members.map(memberRow).join('') +
         inv.map(inviteRow).join('') +
         '</tbody></table></div>';
@@ -4399,6 +4509,34 @@
           loadMembers();
           linkDialog(inviteUrl(r.token), inv ? inv.role : '', { name: inv ? fullName(inv) : '' });
         }, fail);
+      };
+    });
+    all('[data-member-teams]').forEach(function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-member-teams');
+        var who =
+          m.data.members.filter(function (x) {
+            return x.user_id === id;
+          })[0] || {};
+        formDialog({
+          title: 'Équipes de ' + (fullName(who) || who.email || ''),
+          submit: 'Enregistrer',
+          fields: [
+            {
+              id: 'teams',
+              label: 'Équipes confiées',
+              checks: teamChecks(who.teams),
+              empty: 'Le club n’a pas encore d’équipe.',
+            },
+          ],
+          note: 'Cette personne ne verra et ne gérera que ces équipes, et les joueurs qui n’ont pas d’équipe.',
+          onSubmit: function (v) {
+            return call('set_staff_teams', { p_club: state.clubId, p_user: id, p_teams: v.teams }).then(function () {
+              toast('Équipes enregistrées');
+              return loadMembers();
+            });
+          },
+        });
       };
     });
     all('[data-member-role]').forEach(function (sel) {
@@ -4485,8 +4623,29 @@
             { value: 'ADMIN', label: 'Administrateur : accès à tout, y compris le staff' },
           ],
         },
+        {
+          id: 'teams',
+          label: 'Équipes confiées',
+          checks: teamChecks([]),
+          empty: 'Le club n’a pas encore d’équipe : vous les confierez ensuite.',
+          hint: 'Un coach ou un marqueur ne voit que ces équipes. Un administrateur les voit toutes.',
+        },
       ],
       note: 'Elle reçoit un e-mail pour rejoindre le staff. Le lien est valable 7 jours et ne sert qu’avec cette adresse.',
+      onRender: function (form) {
+        // The teams are asked for a coach or a scorer only (UI-ADMIN-60).
+        var role = form.elements.role;
+        var group = form.querySelector('#adF_teams');
+        function sync() {
+          var admin = role.value === 'ADMIN';
+          group.hidden = admin;
+          form.querySelector('#adF_teams_l').hidden = admin;
+          if (group.nextElementSibling && group.nextElementSibling.classList.contains('ad-note'))
+            group.nextElementSibling.hidden = admin;
+        }
+        role.onchange = sync;
+        sync();
+      },
       check: function (v) {
         if (!v.first || !v.last) return 'Le prénom et le nom sont demandés.';
         if (!EMAIL_RE.test(v.email)) return 'Adresse e-mail non valide.';
@@ -4499,6 +4658,7 @@
           p_first_name: v.first,
           p_last_name: v.last,
           p_email: v.email,
+          p_teams: v.role === 'ADMIN' ? [] : v.teams,
         }).then(function (r) {
           loadMembers();
           return sendStaffMail(v.email.toLowerCase(), r.token).then(function (res) {
