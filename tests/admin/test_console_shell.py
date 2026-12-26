@@ -140,3 +140,25 @@ def test_my_club_is_the_club_then_its_teams_one_under_the_other(browser):
     assert page.locator("#adDetail #adNewTeam, #adDetail #adNewPlayer").count() == 0
     assert errors == []
     page.close()
+
+
+def test_the_top_bar_shows_the_logo_and_the_name_of_the_club(browser):
+    # UI-ADMIN-56 (product owner 2026-12-26): the club next to Volley Horizon, its initials without a logo.
+    page, errors = open_console(browser, platform=False)
+    assert page.locator(".ad-top .ad-clubname").inner_text() == "Club Atlantique"
+    assert page.locator(".ad-top .ad-clublogo").inner_text() == "CA"
+    assert float(page.eval_on_selector(".ad-clubname", "e => parseFloat(getComputedStyle(e).fontSize)")) >= 18
+    page.close()
+    # With a logo: the picture of the bucket in place of the initials.
+    page = browser.new_page(viewport={"width": 1280, "height": 860})
+    body = FAKE_ACCOUNT.replace("var club = { id: 'c1', name: 'Club Atlantique' };",
+                                "var club = { id: 'c1', name: 'Club Atlantique', logo_path: 'c1/logo.png' };")
+    page.route("**/js/sync-account.js", lambda r: r.fulfill(content_type="text/javascript", body=body))
+    page.goto(ADMIN_URI)
+    page.wait_for_selector(".ad-top .ad-clublogo img[data-media-src='c1/logo.png']", state="attached")
+    page.close()
+    # On a phone the club takes the place of Volley Horizon.
+    page, errors2 = open_console(browser, platform=False, width=390, height=844)
+    assert page.locator(".ad-top .ad-logo").is_hidden() and page.locator(".ad-top .ad-clubname").is_visible()
+    assert errors == [] and errors2 == []
+    page.close()

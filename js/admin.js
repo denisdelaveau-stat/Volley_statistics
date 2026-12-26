@@ -720,8 +720,22 @@
       .join('');
     var pd = state.platformData;
     var plat = onPlatformPage();
+    // The logo and the name of the club, next to Volley Horizon (UI-ADMIN-56; on a phone they take its place).
+    var shown = !plat && d && d.club ? d.club : null;
+    var clubHead = shown
+      ? '<div class="ad-clubid"><span class="ad-clublogo">' +
+        (shown.logo_path
+          ? '<img alt="" data-media-src="' + esc(shown.logo_path) + '">'
+          : '<span aria-hidden="true">' + esc(initials(shown.name)) + '</span>') +
+        '</span>' +
+        (singleClub() ? '<b class="ad-clubname">' + esc(shown.name) + '</b>' : '') +
+        '</div>'
+      : '';
     $app.innerHTML =
-      '<header class="ad-top"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div>' +
+      '<header class="ad-top' +
+      (shown ? ' has-club' : '') +
+      '"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div>' +
+      clubHead +
       '<div class="ad-space" role="group" aria-label="Espace">' +
       // one club and no platform: nothing to choose, the breadcrumb names the club (UI-ADMIN-50)
       (clubs && !singleClub()
@@ -778,6 +792,8 @@
       crumbHtml() +
       inner +
       '</main>';
+    var top = $app.querySelector('.ad-top');
+    if (shown && shown.logo_path && root.VolleyAdminMedia) root.VolleyAdminMedia.hydrate(top, client);
     var sel = doc.getElementById('adClub');
     if (sel) {
       sel.onchange = function (e) {

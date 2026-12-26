@@ -198,6 +198,40 @@ select {
 .ad-logo b span {
   color: #fbbf24;
 }
+/* The club next to Volley Horizon (UI-ADMIN-56): its logo, else its initials, and its name. */
+.ad-clubid {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-left: 14px;
+  border-left: 1px solid #ffffff2e;
+}
+.ad-clublogo {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #0b1d33;
+  font-weight: 900;
+  font-size: 13px;
+}
+.ad-clublogo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ad-clubname {
+  font-size: 19px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .ad-mut {
   color: var(--ad-mut);
 }
@@ -748,6 +782,18 @@ tr.row:hover td {
     flex-wrap: wrap;
     padding: 8px 12px;
     gap: 8px;
+  }
+  /* On a phone the club takes the place of Volley Horizon. */
+  .ad-top.has-club .ad-logo {
+    display: none;
+  }
+  .ad-top.has-club .ad-clubid {
+    padding-left: 0;
+    border-left: 0;
+    flex: 1;
+  }
+  .ad-clubname {
+    font-size: 17px;
   }
   .ad-who span:first-child,
   .ad-top #adOut {
