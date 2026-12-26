@@ -96,6 +96,21 @@
       return true;
     });
   }
+  // The role of the account in the club shown (UI-ADMIN-59, migration 042): ADMIN does everything, COACH changes the
+  // memberships of the players (team, position, number), SCORER reads. The platform administrator is ADMIN.
+  function myRole() {
+    if (state.platform) return 'ADMIN';
+    var c = (state.clubs || []).filter(function (x) {
+      return x.id === state.clubId;
+    })[0];
+    return (c && c.role) || 'ADMIN';
+  }
+  function isAdmin() {
+    return myRole() === 'ADMIN';
+  }
+  function canRoster() {
+    return myRole() !== 'SCORER';
+  }
   function initials(name) {
     var w = String(name).trim().split(/\s+/);
     return ((w[0] || '?')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase();
@@ -695,7 +710,9 @@
       '"><span><b>' +
       esc(email) +
       '</b><small>' +
-      (state.platform ? 'Administrateur plateforme' : 'Administrateur du club') +
+      (state.platform
+        ? 'Administrateur plateforme'
+        : { ADMIN: 'Administrateur du club', COACH: 'Coach du club', SCORER: 'Marqueur du club' }[myRole()]) +
       '</small></span><span class="ad-av" aria-hidden="true">' +
       esc(initials) +
       '</span></div>'
@@ -753,7 +770,7 @@
       '<small class="ad-nav-h">CLUB</small>' +
       navLink('overview', 'Vue d’ensemble') +
       (singleClub() ? navLink('clubs', 'Club') : navLink('clubs', 'Clubs', state.clubs.length)) +
-      (d ? navLink('members', 'Staff', membersCount()) : '') + // UI-ADMIN-55: the staff right under the club
+      (d && isAdmin() ? navLink('members', 'Staff', membersCount()) : '') + // UI-ADMIN-55: right under the club
       // Order of the product owner, 2026-12-26 (UI-ADMIN-55): Club, Staff, Équipes, Joueurs, Composition, Matchs,
       // Calendrier, Publication.
       (d
@@ -792,6 +809,9 @@
       crumbHtml() +
       inner +
       '</main>';
+    // What the role may not do is hidden (css/admin.css); the server refuses it anyway (migration 042).
+    doc.body.classList.toggle('ad-notadmin', !isAdmin());
+    doc.body.classList.toggle('ad-readonly', !canRoster());
     var top = $app.querySelector('.ad-top');
     if (shown && shown.logo_path && root.VolleyAdminMedia) root.VolleyAdminMedia.hydrate(top, client);
     var sel = doc.getElementById('adClub');
@@ -2678,6 +2698,7 @@
         openDrawer(c.getAttribute('data-player'));
       };
       c.ondragstart = function (e) {
+        if (!canRoster()) return e.preventDefault(); // a scorer reads only (UI-ADMIN-59)
         state.dragId = c.getAttribute('data-player');
         if (e.dataTransfer) e.dataTransfer.setData('text/plain', state.dragId);
       };
@@ -3013,7 +3034,9 @@
           '</span><span class="ad-chipteam">' +
           esc(t ? t.name : '?') +
           '</span></span>' +
-          '<select class="ad-in" data-field="position">' +
+          '<select class="ad-in" data-field="position"' +
+          (canRoster() ? '' : ' disabled') +
+          '>' +
           POSITIONS.map(function (o) {
             return (
               '<option value="' +
@@ -3028,7 +3051,9 @@
           '</select>' +
           '<input class="ad-in" data-field="number" type="number" min="0" max="99" value="' +
           m.number +
-          '">' +
+          '"' +
+          (canRoster() ? '' : ' disabled') +
+          '>' +
           '<button class="ad-btn ghost sm" data-drop="' +
           esc(m.team_id) +
           '" title="Retirer de l’équipe">✕</button></div>'
@@ -3043,11 +3068,16 @@
       '<p class="ad-mut">Identité du joueur : une seule fiche, quel que soit le nombre d’équipes.</p>' +
       '<div class="ad-line"><label class="ad-mut" for="adName">Nom</label><input class="ad-in" id="adName" value="' +
       esc(p.name) +
-      '"><button class="ad-btn ghost sm" id="adRenamePlayer">Renommer</button></div>' +
-      '<div class="ad-line"><label class="ad-mut" for="adLicence">Licence</label><input class="ad-in" id="adLicence" maxlength="30" value="' +
-      esc((state.extra && state.extra.licences && state.extra.licences[p.id]) || '') +
-      '"><button class="ad-btn ghost sm" id="adSaveLicence" title="Enregistrer la licence">Enregistrer</button></div>' +
-      '<p class="ad-mut ad-hint">Numéro de licence : visible des administrateurs du club seulement.</p>' +
+      '"' +
+      (isAdmin() ? '' : ' readonly') +
+      '><button class="ad-btn ghost sm" id="adRenamePlayer">Renommer</button></div>' +
+      // The licence is read and written by the administrators only (UI-ADMIN-32, -59).
+      (isAdmin()
+        ? '<div class="ad-line"><label class="ad-mut" for="adLicence">Licence</label><input class="ad-in" id="adLicence" maxlength="30" value="' +
+          esc((state.extra && state.extra.licences && state.extra.licences[p.id]) || '') +
+          '"><button class="ad-btn ghost sm" id="adSaveLicence" title="Enregistrer la licence">Enregistrer</button></div>' +
+          '<p class="ad-mut ad-hint">Numéro de licence : visible des administrateurs du club seulement.</p>'
+        : '') +
       '<h3>Appartenances</h3>' +
       (ms || '<p class="ad-mut">Ce joueur n’est dans aucune équipe.</p>') +
       (free.length
@@ -3080,17 +3110,19 @@
         });
       }, fail);
     };
-    doc.getElementById('adSaveLicence').onclick = function () {
-      call('admin_set_player_licence', { p_player: playerId, p_licence: doc.getElementById('adLicence').value }).then(
-        function () {
-          toast('Licence enregistrée');
-          return load().then(function () {
-            reopenDrawer(playerId);
-          });
-        },
-        fail
-      );
-    };
+    var saveLic = doc.getElementById('adSaveLicence');
+    if (saveLic)
+      saveLic.onclick = function () {
+        call('admin_set_player_licence', { p_player: playerId, p_licence: doc.getElementById('adLicence').value }).then(
+          function () {
+            toast('Licence enregistrée');
+            return load().then(function () {
+              reopenDrawer(playerId);
+            });
+          },
+          fail
+        );
+      };
     doc.getElementById('adDelPlayer').onclick = function () {
       if (root.confirm('Supprimer « ' + p.name + ' » et toutes ses appartenances ?'))
         call('admin_delete_player', { p_player: playerId }).then(function () {
@@ -4224,8 +4256,25 @@
         .split('#')[0]
         .split('?')[0]
         .replace(/[^/]*$/, '') +
-      'rejoindre.html#' +
+      'rejoindre.html?invite=' +
       token
+    );
+  }
+  // One list for the staff and the pending invitations (variant B, UI-ADMIN-57): the name (else the address), the
+  // address below, the role, the state, the actions.
+  function fullName(x) {
+    return [x.first_name, x.last_name].filter(Boolean).join(' ');
+  }
+  function personCell(x, me) {
+    var name = fullName(x);
+    return (
+      '<td class="ad-person"><b>' +
+      esc(name || x.email || '') +
+      '</b>' +
+      (me ? ' <span class="ad-mut">· vous</span>' : '') +
+      (name && x.email ? '<span class="ad-mut ad-email">' + esc(x.email) + '</span>' : '') +
+      (me && !name ? ' <button class="ad-btn ghost sm" id="adMyName">Indiquer mon nom</button>' : '') +
+      '</td>'
     );
   }
   function memberRow(m) {
@@ -4234,7 +4283,7 @@
       : '<select class="ad-in sm" data-member-role="' +
         esc(m.user_id) +
         '" aria-label="Rôle de ' +
-        esc(m.email) +
+        esc(fullName(m) || m.email) +
         '">' +
         ['ADMIN', 'COACH', 'SCORER']
           .map(function (r) {
@@ -4243,19 +4292,34 @@
           .join('') +
         '</select>';
     return (
-      '<tr><td><b>' +
-      esc(m.email) +
-      '</b>' +
-      (m.me ? ' <span class="ad-mut">· vous</span>' : '') +
-      '</td><td>' +
+      '<tr>' +
+      personCell(m, m.me) +
+      '<td>' +
       role +
-      '</td><td>' +
+      '</td><td class="ad-mut">depuis le ' +
       esc(day(m.since)) +
       '</td><td class="ad-r">' +
       (m.me
         ? ''
         : '<button class="ad-btn ghost sm danger" data-member-remove="' + esc(m.user_id) + '">Retirer</button>') +
       '</td></tr>'
+    );
+  }
+  function inviteRow(i) {
+    return (
+      '<tr class="ad-pending">' +
+      personCell(i, false) +
+      '<td><span class="ad-pill">' +
+      esc(ROLE_LABEL[i.role] || i.role) +
+      '</span></td><td><span class="ad-pill ad-wait">En attente</span> <span class="ad-mut">expire le ' +
+      esc(day(i.expires_at)) +
+      '</span></td><td class="ad-r">' +
+      (i.email ? '<button class="ad-btn ghost sm" data-invite-resend="' + esc(i.id) + '">Renvoyer</button> ' : '') +
+      '<button class="ad-btn ghost sm" data-invite-link="' +
+      esc(i.id) +
+      '">Copier le lien</button> <button class="ad-btn ghost sm" data-invite-revoke="' +
+      esc(i.id) +
+      '">Annuler</button></td></tr>'
     );
   }
   function renderMembers() {
@@ -4267,42 +4331,76 @@
     else {
       var inv = m.data.invitations;
       body =
-        '<div class="ad-card ad-members"><table><thead><tr><th>Membre</th><th>Rôle</th><th>Depuis</th><th></th></tr></thead><tbody>' +
+        '<div class="ad-card ad-members"><table><thead><tr><th>Personne</th><th>Rôle</th><th>État</th><th></th></tr></thead><tbody>' +
         m.data.members.map(memberRow).join('') +
-        '</tbody></table></div>' +
-        '<div class="ad-card ad-members"><h2>Invitations en attente <span class="ad-mut">· ' +
-        inv.length +
-        '</span></h2>' +
-        (inv.length
-          ? '<table><tbody>' +
-            inv
-              .map(function (i) {
-                return (
-                  '<tr><td><span class="ad-pill">' +
-                  esc(ROLE_LABEL[i.role] || i.role) +
-                  '</span></td><td class="ad-mut">créée le ' +
-                  esc(day(i.created_at)) +
-                  ' · expire le ' +
-                  esc(day(i.expires_at)) +
-                  '</td><td class="ad-r"><button class="ad-btn ghost sm" data-invite-revoke="' +
-                  esc(i.id) +
-                  '">Annuler l’invitation</button></td></tr>'
-                );
-              })
-              .join('') +
-            '</tbody></table>'
-          : '<p class="ad-note">Aucune invitation en attente.</p>') +
-        '</div>';
+        inv.map(inviteRow).join('') +
+        '</tbody></table></div>';
     }
     renderShell(
       headHtml(
         'Staff',
-        'Les personnes qui ont un compte dans le club, et leur rôle.',
-        m && m.data ? '<button class="ad-btn sm" id="adInvite">+ Inviter un coach ou un marqueur</button>' : ''
+        m && m.data
+          ? plural(m.data.members.length, 'membre', 'membres') +
+              (m.data.invitations.length
+                ? ' · ' + plural(m.data.invitations.length, 'invitation en attente', 'invitations en attente')
+                : '')
+          : 'Les personnes qui gèrent le club avec vous, et leur rôle.',
+        m && m.data ? '<button class="ad-btn sm" id="adInvite">+ Inviter une personne</button>' : ''
       ) + body
     );
     var invite = doc.getElementById('adInvite');
     if (invite) invite.onclick = inviteMember;
+    var myName = doc.getElementById('adMyName');
+    if (myName)
+      myName.onclick = function () {
+        var me = m.data.members.filter(function (x) {
+          return x.me;
+        })[0];
+        formDialog({
+          title: 'Votre nom dans le staff',
+          submit: 'Enregistrer',
+          fields: [
+            { id: 'first', label: 'Prénom' },
+            { id: 'last', label: 'Nom' },
+          ],
+          check: function (v) {
+            return v.first && v.last ? '' : 'Le prénom et le nom sont demandés.';
+          },
+          onSubmit: function (v) {
+            return call('set_member_name', {
+              p_club: state.clubId,
+              p_user: me.user_id,
+              p_first_name: v.first,
+              p_last_name: v.last,
+            }).then(function () {
+              toast('Nom enregistré');
+              return loadMembers();
+            });
+          },
+        });
+      };
+    all('[data-invite-resend]').forEach(function (b) {
+      b.onclick = function () {
+        call('renew_staff_invitation', { p_id: b.getAttribute('data-invite-resend') }).then(function (r) {
+          return sendStaffMail(r.email, r.token).then(function (res) {
+            toast(res.ok ? 'E-mail renvoyé à ' + r.email : mailError(res), !res.ok);
+            return loadMembers();
+          });
+        }, fail);
+      };
+    });
+    all('[data-invite-link]').forEach(function (b) {
+      b.onclick = function () {
+        var id = b.getAttribute('data-invite-link');
+        var inv = m.data.invitations.filter(function (x) {
+          return x.id === id;
+        })[0];
+        call('renew_staff_invitation', { p_id: id }).then(function (r) {
+          loadMembers();
+          linkDialog(inviteUrl(r.token), inv ? inv.role : '', { name: inv ? fullName(inv) : '' });
+        }, fail);
+      };
+    });
     all('[data-member-role]').forEach(function (sel) {
       sel.onchange = function () {
         call('set_member', {
@@ -4324,11 +4422,11 @@
     all('[data-member-remove]').forEach(function (b) {
       b.onclick = function () {
         var id = b.getAttribute('data-member-remove');
-        var who = (
+        var who =
           m.data.members.filter(function (x) {
             return x.user_id === id;
-          })[0] || {}
-        ).email;
+          })[0] || {};
+        who = fullName(who) || who.email;
         formDialog({
           title: 'Retirer du club',
           submit: 'Retirer',
@@ -4353,32 +4451,73 @@
       };
     });
   }
+  var EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+  // The e-mail of the invitation: a sign-in link to the address, which opens rejoindre.html?invite=<token> signed in
+  // (implicit flow, any device); the page then accepts the invitation by itself (UI-ADMIN-58).
+  function sendStaffMail(email, token) {
+    var acc = root.VolleyAccount;
+    if (!acc || !acc.sendInviteLink) return Promise.resolve({ ok: false, error: 'NOT_CONFIGURED' });
+    return acc.sendInviteLink(email, inviteUrl(token)).then(function (r) {
+      return r || { ok: false };
+    });
+  }
+  function mailError(res) {
+    return /rate|limit|seconds/i.test(String((res && res.error) || ''))
+      ? 'Trop d’e-mails envoyés pour l’instant : copiez le lien et envoyez-le vous-même.'
+      : 'L’e-mail automatique n’est pas parti : copiez le lien et envoyez-le vous-même.';
+  }
+  // « + Inviter une personne » (UI-ADMIN-58): first name, last name, address and role; the invitation is accepted only
+  // by an account with that address.
   function inviteMember() {
     formDialog({
-      title: 'Inviter dans le club',
-      submit: 'Créer le lien',
+      title: 'Inviter une personne',
+      submit: 'Envoyer l’invitation',
       fields: [
+        { id: 'first', label: 'Prénom' },
+        { id: 'last', label: 'Nom' },
+        { id: 'email', label: 'Adresse e-mail', placeholder: 'prenom.nom@exemple.fr' },
         {
           id: 'role',
           label: 'Rôle',
           options: [
-            { value: 'COACH', label: 'Coach : Vue coach, équipes, joueurs, saisie' },
-            { value: 'SCORER', label: 'Marqueur : saisie des matchs' },
+            { value: 'COACH', label: 'Coach : change un joueur d’équipe, règle numéro et poste' },
+            { value: 'SCORER', label: 'Marqueur : consulte les équipes et les joueurs' },
+            { value: 'ADMIN', label: 'Administrateur : accès à tout, y compris le staff' },
           ],
         },
       ],
-      note: 'Le lien est à usage unique et valable 7 jours. La personne se connecte ou crée son compte, puis rejoint le club.',
+      note: 'Elle reçoit un e-mail pour rejoindre le staff. Le lien est valable 7 jours et ne sert qu’avec cette adresse.',
+      check: function (v) {
+        if (!v.first || !v.last) return 'Le prénom et le nom sont demandés.';
+        if (!EMAIL_RE.test(v.email)) return 'Adresse e-mail non valide.';
+        return '';
+      },
       onSubmit: function (v) {
-        return call('create_invitation', { p_club: state.clubId, p_role: v.role }).then(function (token) {
+        return call('create_staff_invitation', {
+          p_club: state.clubId,
+          p_role: v.role,
+          p_first_name: v.first,
+          p_last_name: v.last,
+          p_email: v.email,
+        }).then(function (r) {
           loadMembers();
-          setTimeout(function () {
-            linkDialog(inviteUrl(token), v.role);
-          }, 0);
+          return sendStaffMail(v.email.toLowerCase(), r.token).then(function (res) {
+            setTimeout(function () {
+              linkDialog(inviteUrl(r.token), v.role, {
+                name: v.first + ' ' + v.last,
+                email: v.email.toLowerCase(),
+                sent: !!(res && res.ok),
+                why: res && res.ok ? '' : mailError(res),
+              });
+            }, 0);
+          });
         });
       },
     });
   }
-  function linkDialog(url, role) {
+  // info: { name, email, sent, why } after an invitation by e-mail (UI-ADMIN-58).
+  function linkDialog(url, role, info) {
+    info = info || {};
     var club = (
       state.clubs.filter(function (k) {
         return k.id === state.clubId;
@@ -4403,9 +4542,23 @@
     box.innerHTML =
       '<div class="ad-card ad-modal-card" role="dialog" aria-modal="true" aria-labelledby="adLinkT"><h2 id="adLinkT">Lien d’invitation · ' +
       esc(ROLE_LABEL[role] || role) +
-      '</h2><input class="ad-in" id="adInviteLink" readonly value="' +
+      '</h2>' +
+      (info.email
+        ? info.sent
+          ? '<p class="ad-ok-box" id="adInviteSent">✓ Un e-mail part vers <b>' +
+            esc(info.email) +
+            '</b>. ' +
+            esc(info.name || '') +
+            ' apparaît dans le staff avec la mention « En attente ».</p>'
+          : '<p class="ad-err" id="adInviteSent">' + esc(info.why) + '</p>'
+        : '') +
+      '<input class="ad-in" id="adInviteLink" readonly value="' +
       esc(url) +
-      '"><div class="ad-note">Envoyez-le à la personne : il ne sera plus affiché ensuite. À usage unique, valable 7 jours.</div>' +
+      '"><div class="ad-note">' +
+      (info.email
+        ? 'Vous pouvez aussi envoyer ce lien vous-même. Valable 7 jours, il ne sert qu’avec cette adresse.'
+        : 'Envoyez-le à la personne : il ne sera plus affiché ensuite. Valable 7 jours ; un nouveau lien remplace l’ancien.') +
+      '</div>' +
       '<div class="ad-bar"><a class="ad-btn ghost" id="adInviteMail" href="' +
       esc(mail) +
       '">E-mail</a><button type="button" class="ad-btn" id="adInviteCopy">Copier le lien</button><button type="button" class="ad-btn ghost" id="adInviteClose">Fermer</button></div></div>';

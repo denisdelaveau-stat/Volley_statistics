@@ -99,9 +99,15 @@
   // « Rejoindre un club » (UI-ADMIN-47): the page of an invitation link made in the console (UI-ADMIN-46). It reads the
   // club and the role of the link, lets the person sign in or create an account, then accepts the invitation and opens
   // the application. The token is kept on this device until it is used, so that a sign-in link by e-mail comes back here.
+  // Staff invitation (UI-ADMIN-58, migration 042): the link is rejoindre.html?invite=<token>; the e-mail of the console
+  // brings it back signed in (tokens in the hash, implicit flow) and the page then joins by itself. An invitation with an
+  // address is accepted only by the account of that address (WRONG_ACCOUNT).
   (function () {
     var lang = 'fr', KEY = 'volleyLive.invite.v1', up = false, info = null;
-    var ROLE = { fr: { COACH: 'comme coach', SCORER: 'comme marqueur' }, en: { COACH: 'as a coach', SCORER: 'as a scorer' } };
+    var ROLE = {
+      fr: { ADMIN: 'comme administrateur', COACH: 'comme coach', SCORER: 'comme marqueur' },
+      en: { ADMIN: 'as an administrator', COACH: 'as a coach', SCORER: 'as a scorer' }
+    };
     var MSG = {
       fr: {
         none: 'Ce lien d’invitation est incomplet : demandez un nouveau lien à l’administrateur du club.',
@@ -114,7 +120,9 @@
         bad: 'Adresse e-mail ou mot de passe incorrect.', other: 'La demande n’a pas pu aboutir. Réessayez dans un instant.',
         sent: 'Un e-mail vous a été envoyé : ouvrez son lien sur cet appareil pour rejoindre le club.',
         confirm: 'Compte créé. Ouvrez le lien de l’e-mail de confirmation sur cet appareil, puis revenez sur ce lien d’invitation.',
-        joined: 'Vous avez rejoint le club.'
+        joined: 'Vous avez rejoint le club.',
+        WRONG_ACCOUNT: 'Cette invitation est réservée à une autre adresse e-mail : connectez-vous avec l’adresse qui l’a reçue.',
+        hello: 'Bonjour '
       },
       en: {
         none: 'This invitation link is incomplete: ask the club administrator for a new link.',
@@ -127,7 +135,9 @@
         bad: 'Wrong e-mail address or password.', other: 'The request failed. Try again in a moment.',
         sent: 'An e-mail has been sent to you: open its link on this device to join the club.',
         confirm: 'Account created. Open the link of the confirmation e-mail on this device, then come back to this invitation link.',
-        joined: 'You joined the club.'
+        joined: 'You joined the club.',
+        WRONG_ACCOUNT: 'This invitation is for another e-mail address: sign in with the address that received it.',
+        hello: 'Hello '
       }
     };
     var EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -148,7 +158,9 @@
       var b = e.target.closest('[data-lang]');
       if (b) set(b.getAttribute('data-lang'));
     });
-    var token = location.hash.replace(/^#/, '');
+    var fromMail = location.hash.indexOf('access_token=') >= 0;
+    var q = /[?&]invite=([0-9a-f]+)/i.exec(location.search);
+    var token = q ? q[1] : fromMail ? '' : location.hash.replace(/^#/, '');
     try {
       if (token) localStorage.setItem(KEY, token);
       else token = localStorage.getItem(KEY) || '';
@@ -160,6 +172,21 @@
       $('paneOut').hidden = true;
     }
     function client() { return A && A.client && A.client(); }
+    // The tokens of the e-mail link are read first, then removed from the address.
+    function session() {
+      if (!fromMail) return Promise.resolve();
+      var p = new URLSearchParams(location.hash.replace(/^#/, ''));
+      history.replaceState(null, '', location.pathname + location.search);
+      var c = client();
+      if (!c || !c.auth || !c.auth.setSession) return Promise.resolve();
+      return Promise.resolve(c.auth.setSession({ access_token: p.get('access_token'), refresh_token: p.get('refresh_token') }))
+        .then(function () { return signedSoon(30); }, function () {});
+    }
+    // The account state follows the new session a moment later: wait for it, 3 s at most.
+    function signedSoon(n) {
+      if (signedIn() || n <= 0) return Promise.resolve();
+      return new Promise(function (res) { setTimeout(res, 100); }).then(function () { return signedSoon(n - 1); });
+    }
     function signedIn() { return A && A.state && A.state().status === 'SIGNED_IN'; }
     function show() {
       if (signedIn()) {
@@ -178,13 +205,18 @@
       Promise.resolve(c.rpc('accept_invitation', { p_token: token })).then(function (r) {
         if (r && r.error) {
           $('join').disabled = false;
-          return stop(String(r.error.message || '').indexOf('NOT_FOUND') === 0 ? 'USED' : 'other');
+          var code = String(r.error.message || '');
+          if (code.indexOf('WRONG_ACCOUNT') === 0) {
+            $('state').textContent = MSG[lang].WRONG_ACCOUNT;
+            return;
+          }
+          return stop(code.indexOf('NOT_FOUND') === 0 ? 'USED' : 'other');
         }
         try { localStorage.removeItem(KEY); } catch (e) {}
         try { if (A.setActiveClub && r && r.data) A.setActiveClub(r.data); } catch (e) {}
         $('state').textContent = '';
         $('note').textContent = MSG[lang].joined;
-        location.href = base() + 'index.html';
+        location.href = base() + (info && info.role === 'ADMIN' ? 'admin.html' : 'index.html');
       }, function () { $('join').disabled = false; stop('other'); });
     }
     $('join').addEventListener('click', join);
@@ -236,10 +268,17 @@
       if (r && r.error) return stop(String(r.error.message || '').indexOf('NOT_FOUND') === 0 ? 'NOT_FOUND' : 'other');
       info = (r && r.data) || {};
       if (info.state && info.state !== 'VALID') return stop(info.state);
-      $('clubName').textContent = info.club || '';
+      $('clubName').textContent = (info.first_name ? MSG[lang].hello + info.first_name + ' · ' : '') + (info.club || '');
       $('clubRole').textContent = ROLE[lang][info.role] || '';
       $('club').hidden = false;
-      return (A.ready ? A.ready() : Promise.resolve()).then(show);
+      if (info.email && !$('email').value) $('email').value = info.email;
+      return session()
+        .then(function () { return A.ready ? A.ready() : null; })
+        .then(function () {
+          show();
+          // Back from the e-mail of the console, signed in: the invitation is accepted at once.
+          if (fromMail && signedIn()) join();
+        });
     }, function () { stop('other'); });
   })();
 </script>

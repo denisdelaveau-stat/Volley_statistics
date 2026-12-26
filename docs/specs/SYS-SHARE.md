@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SHARE` |
 | Status | Current |
-| Version | 1.6 |
+| Version | 1.7 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-26 |
 | Source of truth | `supabase/migrations/` (001 to 026: tables, functions, row-level security), `supabase/functions/` (notifications), `js/sync-*.js` (account, outbox, capture bridge, library, share links, Spectator View by link) |
@@ -81,7 +81,7 @@ matches can be pushed to an account later. Base features work without an account
 | `SYS-SHARE-34` | The personal environment is private to its owner: no other account can read it, it has no members until it is converted (`-35`), and its matches are shared only by share link (`-08`) or by file (`-32`). | Profile types decision |
 | `SYS-SHARE-35` | A person can hold both an individual profile and club profiles with the same account. An individual profile can become a club: the owner converts the personal environment into a club, keeps all its matches, becomes its `ADMIN` and can then invite members; the conversion is explicit and is never turned back. | Profile types decision |
 | `SYS-SHARE-36` | Only an account to which the platform administrator has granted the right can create a club or convert its personal environment into one (`-35`); every other account can join a club only by invitation. The platform administrator is not a club role: they grant and withdraw that right, and have no access to the matches of a club or of a personal environment through the application; any other access is audited. | Club creation decision |
-| `SYS-SHARE-37` | A person joins a club by an invitation link made by the club `ADMIN`: single use, valid 7 days by default, giving the role `COACH` or `SCORER` (never `ADMIN`, set by the admin), and accepted by a signed-in account; the link can be revoked before use. | Invitation decision (proposed values) |
+| `SYS-SHARE-37` | A person joins a club by an invitation made by the club `ADMIN`: single use, valid 7 days by default, and accepted by a signed-in account; the link can be revoked before use. Since 2026-12-26 (migration 042, UI-ADMIN-58) the invitation names the person (first name, name), her e-mail address and her role (`COACH`, `SCORER` or `ADMIN`): it is sent by e-mail and accepted only by an account with that address; an invitation as `ADMIN` promotes an existing member, any other keeps his role. | Invitation decision (proposed values) |
 | `SYS-SHARE-38` | One link per club: its holder, with no account, sees the matches of the club that are live now, and opens them as in `-08`; a match that has ended leaves the list. The club `COACH` or `ADMIN` creates and revokes it. | Club link decision | Built (slice A3c): `UI-LIBRARY-22` creates and revokes it, `UI-SPECTATOR-11` shows the list then one match; a match that has ended less than 30 minutes ago can still be opened by a viewer who is watching it (final score), though it no longer appears in the list.
 | `SYS-SHARE-39` | The person who records a match (`SCORER`, `COACH` or `ADMIN` of the club) can create and revoke the share links of that match, from the library and from the capture screen (`UI-LIBRARY-21`, `UI-CAPTURE-25`). A link is valid one month, its token is shown once and only its hash is stored, and it carries the project and the public key so that a device without configuration can read the match. The club link (`-38`) stays reserved to `COACH` and `ADMIN`. The `SCORER` still does not read the events of the match. Built (slice A3a, migration `004`). | Product owner, 2026-12-12 |
 | `SYS-SHARE-40` | **Supporter account and club subscription** (built, slice D1, 2026-12-12; verified on the test server by TEST_SYS, 2026-12-13). A person can create an account with no club role. It has no right on any club and reads like a link holder (`-08`). It subscribes to a club through a **subscription link** that the club distributes (made and revoked by the club `COACH` or `ADMIN`, like the club link `-38`; there is no open search of clubs). Once subscribed, the supporter sees the list of the followable teams of that club (`-41`) and ticks those to follow; a library section « Matchs en direct de mes équipes » lists the live matches of the ticked teams and opens them in the Spectator View (`UI-SPECTATOR-10` states). The supporter can untick a team or leave the club at any time. A spectator can still follow a single match with a link and no account (`-09`). | Product owner, 2026-12-12 |
@@ -170,7 +170,8 @@ includes `CORRECTION` (SYS-JSON); `clientSequence` and `serverSequence` are defi
 | Spectator View of the match, live or finished (no private notes, no correction reasons) | Yes, the one match of the link | Yes | Yes | Yes |
 | Capture a match (the one writer, `-07`), undo its last action | No | Yes | Yes | Yes |
 | Coach View: statistics, rotations, player sheets | No | No | Yes | Yes |
-| Create a match, set the line-up, manage teams and players | No | No | Yes | Yes |
+| Create a match, set the line-up, move a player to a team (position, number) | No | No | Yes | Yes |
+| Create, rename or delete a team or a player (decision 2026-12-26, migration 042) | No | No | No | Yes |
 | Correct an event already sent to the server | No | No | Yes | Yes |
 | Reports, season, export | No | No | Yes | Yes |
 | Create and revoke the share links of a match (`-39`) | No | Yes | Yes | Yes |
@@ -285,3 +286,4 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | 1.4 | 2026-12-25 | §6.4: the table of rights is shown on the public site (« Qui peut faire quoi », four profiles). |
 | 1.5 | 2026-12-25 | `-27`: default quota lowered to 100 matches per club (migration 040); a quota set by the platform is kept. |
 | 1.6 | 2026-12-26 | `-26`: no photo of a player or a team any more, the logo of the club only (privacy page version 7, migration 041). |
+| 1.7 | 2026-12-26 | `-37`: invitation by name, address and role, accepted by that address only; §6.4: only the `ADMIN` creates, renames or deletes a team or a player, a `COACH` moves players (migration 042). |

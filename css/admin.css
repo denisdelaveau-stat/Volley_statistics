@@ -2053,3 +2053,92 @@ tr.ad-hdet td {
   gap: 8px;
   min-width: 0;
 }
+
+/* Rights of the staff (UI-ADMIN-59, migration 042): a coach or a scorer creates, renames and deletes nothing; a
+   scorer changes no membership either. The server refuses it anyway. */
+.ad-notadmin #adNewClub,
+.ad-notadmin #adNewTeam,
+.ad-notadmin #adNew,
+.ad-notadmin #adImport,
+.ad-notadmin #adRenameTeam,
+.ad-notadmin #adDeleteTeam,
+.ad-notadmin [data-delete],
+.ad-notadmin #adRenamePlayer,
+.ad-notadmin #adDelPlayer,
+.ad-notadmin #adCityEdit,
+.ad-notadmin #adListed,
+.ad-notadmin [data-id-edit],
+.ad-notadmin .ad-media-btns,
+.ad-notadmin #adWizard,
+.ad-readonly [data-drop],
+.ad-readonly [data-remove],
+.ad-readonly .ad-add {
+  display: none;
+}
+
+/* Staff, one list (variant B, UI-ADMIN-57): the name, the address below; a pending invitation on a faint row. */
+.ad-person .ad-email {
+  display: block;
+  font-size: 13px;
+}
+.ad-pending td {
+  background: var(--ad-row);
+}
+.ad-pill.ad-wait {
+  background: transparent;
+  border: 1px dashed var(--ad-mut);
+  color: var(--ad-mut);
+}
+.ad-ok-box {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #e9f8ef;
+  border: 1px solid #bfe8cf;
+  color: #145a32;
+  font-size: 14px;
+}
+/* On a phone the staff list is one card a person (variant B, UI-ADMIN-57): name and address, then role and state,
+   then the actions; nothing scrolls sideways. */
+@media (max-width: 700px) {
+  .ad-members thead {
+    display: none;
+  }
+  .ad-members table,
+  .ad-members tbody,
+  .ad-members tr {
+    display: block;
+    width: 100%;
+  }
+  .ad-members tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--ad-line);
+  }
+  .ad-members tr:last-child {
+    border-bottom: 0;
+  }
+  .ad-members td {
+    display: inline-block;
+    padding: 3px 8px 3px 0;
+    border: 0;
+  }
+  .ad-members td.ad-person {
+    display: block;
+  }
+  .ad-members td.ad-r {
+    display: block;
+    text-align: left;
+    padding-top: 6px;
+  }
+  .ad-members td.ad-r:empty {
+    display: none;
+  }
+  .ad-members tr.ad-pending {
+    background: var(--ad-row);
+    border-radius: 10px;
+    padding-left: 10px;
+  }
+  .ad-members tr.ad-pending td {
+    background: transparent;
+  }
+}

@@ -22,15 +22,19 @@ def test_every_local_file_the_site_links_exists():
 
 
 def test_the_rights_table_lists_the_four_profiles_in_both_languages():
-    """« Qui peut faire quoi » (2026-12-25): the four profiles of SYS-SHARE §6.4 and never the platform administrator."""
+    """« Qui peut faire quoi » (2026-12-25): the four profiles of SYS-SHARE §6.4 and never the platform administrator;
+    since 2026-12-26 only the administrator creates, renames or deletes a team or a player."""
     for page, who in (("site/index.html", "Administrateur du club"), ("site/en/index.html", "Club administrator")):
         html = (ROOT / page).read_text(encoding="utf-8")
         table = re.search(r'<div class="rtab">.*?</div>', html, re.S).group(0)
         heads = re.findall(r"<th scope=\"col\">(.*?)</th>", table, re.S)
         assert len(heads) == 5 and who in heads[4]
         rows = re.findall(r"<tr><th scope=\"row\">", table)
-        assert len(rows) == 11
-        assert table.count('class="y') + table.count('class="n') == 11 * 4
+        assert len(rows) == 12  # 2026-12-26: creating a team or a player is the administrator's (migration 042)
+        assert table.count('class="y') + table.count('class="n') == 12 * 4
         assert "plateforme" not in table.lower() and "platform" not in table.lower()
         # a scorer never reaches the Coach View, only an administrator deletes a match
         assert 'class="y' not in re.findall(r"<tr>(.*?)</tr>", table, re.S)[5].split("</th>")[1].split("</td>")[1]
+        trs = re.findall(r"<tr>(.*?)</tr>", table, re.S)
+        create = [t for t in trs if "Créer, renommer" in t or "Create, rename" in t][0]
+        assert create.count('class="y') == 1  # the club administrator only

@@ -1,6 +1,8 @@
-"""Console: « Staff » (was « Membres ») of a club (UI-ADMIN-46, variant A of 2026-12-25, migration 037): the members with their role,
-changed on the spot, removed after a confirmation (never oneself), the pending invitations, cancelled on a click, and
-« + Inviter un coach ou un marqueur » that makes a single-use link to rejoindre.html, against in-memory stand-ins."""
+"""Console: « Staff » of a club (UI-ADMIN-46, -57 to -59; variant B of 2026-12-26, migrations 037 and 042): one list of
+the members (name, address, role changed on the spot, removed after a confirmation, never oneself) and of the pending
+invitations (« En attente », sent again, link copied, cancelled); « + Inviter une personne » asks the first name, the
+name, the address and the role, sends the e-mail and shows the link; the rights of a coach and a scorer; against
+in-memory stand-ins."""
 from admin_support import ADMIN_URI, FAKE_ACCOUNT
 
 UI_LANGUAGE = None
@@ -9,17 +11,22 @@ TEST_ROLE = None
 STUBS = """
   var members = [
     { user_id: 'u1', email: 'marie@exemple.fr', role: 'ADMIN', since: '2026-12-24T10:00:00Z', me: true },
-    { user_id: 'u2', email: 'paul@exemple.fr', role: 'COACH', since: '2026-12-25T10:00:00Z', me: false }
+    { user_id: 'u2', email: 'paul@exemple.fr', role: 'COACH', first_name: 'Paul', last_name: 'Martin', since: '2026-12-25T10:00:00Z', me: false }
   ];
-  var invitations = [{ id: 'i1', role: 'SCORER', created_at: '2026-12-25T10:00:00Z', expires_at: '2027-01-01T10:00:00Z' }];
+  var invitations = [{ id: 'i1', role: 'SCORER', first_name: 'Léo', last_name: 'Petit', email: 'leo@exemple.fr',
+                       created_at: '2026-12-25T10:00:00Z', expires_at: '2027-01-01T10:00:00Z' }];
+  window.__mails = [];
   rpc.admin_club_members = function () { return ok({ members: JSON.parse(JSON.stringify(members)), invitations: invitations.slice() }); };
   rpc.set_member = function (a) { members.forEach(function (m) { if (m.user_id === a.p_user) m.role = a.p_role; }); return ok(null); };
   rpc.remove_member = function (a) { members = members.filter(function (m) { return m.user_id !== a.p_user; }); return ok(null); };
   rpc.revoke_invitation = function (a) { invitations = invitations.filter(function (i) { return i.id !== a.p_id; }); return ok(null); };
-  rpc.create_invitation = function (a) {
-    invitations.unshift({ id: 'i2', role: a.p_role, created_at: '2026-12-25T11:00:00Z', expires_at: '2027-01-01T11:00:00Z' });
-    return ok('tok123');
+  rpc.create_staff_invitation = function (a) {
+    invitations.unshift({ id: 'i2', role: a.p_role, first_name: a.p_first_name, last_name: a.p_last_name,
+                          email: a.p_email.toLowerCase(), created_at: '2026-12-25T11:00:00Z', expires_at: '2027-01-01T11:00:00Z' });
+    return ok({ id: 'i2', token: 'tok123' });
   };
+  rpc.renew_staff_invitation = function (a) { return ok({ id: a.p_id, token: 'tok456', email: 'leo@exemple.fr' }); };
+  rpc.set_member_name = function (a) { members.forEach(function (m) { if (m.user_id === a.p_user) { m.first_name = a.p_first_name; m.last_name = a.p_last_name; } }); return ok(null); };
 """
 
 
@@ -43,8 +50,13 @@ def calls(page, name):
 def test_the_members_and_the_pending_invitations_are_listed(browser):
     page, errors = open_members(browser)
     text = page.locator("main").inner_text()
-    assert "marie@exemple.fr" in text and "vous" in text and "paul@exemple.fr" in text
-    assert "Invitations en attente" in text and "Marqueur" in text
+    assert "marie@exemple.fr" in text and "vous" in text and "Paul Martin" in text and "paul@exemple.fr" in text
+    # one list (variant B): the pending invitation in the same table, « En attente »
+    assert page.locator(".ad-members table").count() == 1
+    pending = page.locator("tr.ad-pending")
+    assert pending.count() == 1 and "Léo Petit" in pending.inner_text() and "En attente" in pending.inner_text()
+    assert "Marqueur" in pending.inner_text()
+    assert "2 membres · 1 invitation en attente" in text
     # oneself: no role to change, no « Retirer »
     assert page.locator('[data-member-role="u1"]').count() == 0 and page.locator('[data-member-remove="u1"]').count() == 0
     assert page.locator('[data-member-role="u2"]').input_value() == "COACH"
@@ -57,28 +69,129 @@ def test_a_role_is_changed_on_the_spot_and_a_member_removed_after_a_confirmation
     page.wait_for_selector(".ad-toast.on")
     assert calls(page, "set_member")[-1] == {"p_club": "c1", "p_user": "u2", "p_role": "SCORER"}
     page.click('[data-member-remove="u2"]')
-    assert "paul@exemple.fr" in page.locator("#adModal").inner_text()
+    assert "Paul Martin" in page.locator("#adModal").inner_text()  # the name when known
     page.click("#adFormOk")
     page.wait_for_function("!document.querySelector('[data-member-remove=\"u2\"]')")
     assert calls(page, "remove_member") == [{"p_club": "c1", "p_user": "u2"}]
     assert errors == []
 
 
-def test_an_invitation_makes_a_single_use_link_and_can_be_cancelled(browser):
+def test_an_invitation_by_name_address_and_role_sends_the_e_mail_and_shows_the_link(browser):
     page, errors = open_members(browser)
+    page.evaluate("""() => { window.VolleyAccount.sendInviteLink = (e, url) => { window.__mails.push([e, url]); return Promise.resolve({ ok: true }); }; }""")
     page.click("#adInvite")
-    page.select_option("#adF_role", "COACH")
+    assert page.locator("#adF_role option").all_inner_texts()[2].startswith("Administrateur")
+    page.fill("#adF_first", "Julie")
+    page.fill("#adF_last", "Bernard")
+    page.fill("#adF_email", "pas-une-adresse")
+    page.select_option("#adF_role", "ADMIN")
+    page.click("#adFormOk")
+    assert "non valide" in page.locator("#adFormErr").inner_text()
+    page.fill("#adF_email", "Julie@Exemple.fr")
     page.click("#adFormOk")
     page.wait_for_selector("#adInviteLink")
-    assert page.locator("#adInviteLink").input_value().endswith("rejoindre.html#tok123")
-    assert calls(page, "create_invitation") == [{"p_club": "c1", "p_role": "COACH"}]
-    assert "mailto:" in page.locator("#adInviteMail").get_attribute("href")
+    assert calls(page, "create_staff_invitation") == [{"p_club": "c1", "p_role": "ADMIN", "p_first_name": "Julie",
+                                                      "p_last_name": "Bernard", "p_email": "Julie@Exemple.fr"}]
+    mails = page.evaluate("window.__mails")
+    assert mails[0][0] == "julie@exemple.fr" and mails[0][1].endswith("rejoindre.html?invite=tok123")
+    assert "julie@exemple.fr" in page.locator("#adInviteSent").inner_text()
+    assert page.locator("#adInviteLink").input_value().endswith("rejoindre.html?invite=tok123")
     page.click("#adInviteClose")
-    page.wait_for_function("document.querySelectorAll('[data-invite-revoke]').length === 2")
-    page.click('[data-invite-revoke="i1"]')
-    page.wait_for_function("document.querySelectorAll('[data-invite-revoke]').length === 1")
-    assert calls(page, "revoke_invitation") == [{"p_id": "i1"}]
+    page.wait_for_function("document.querySelectorAll('tr.ad-pending').length === 2")
     assert errors == []
+    page.close()
+
+
+def test_without_the_e_mail_the_link_stays_to_copy(browser):
+    page, errors = open_members(browser)
+    page.evaluate("""() => { window.VolleyAccount.sendInviteLink = () => Promise.resolve({ ok: false, error: 'SMTP' }); }""")
+    page.click("#adInvite")
+    page.fill("#adF_first", "Julie")
+    page.fill("#adF_last", "Bernard")
+    page.fill("#adF_email", "julie@exemple.fr")
+    page.click("#adFormOk")
+    page.wait_for_selector("#adInviteLink")
+    assert "copiez le lien" in page.locator("#adInviteSent").inner_text()
+    assert errors == []
+    page.close()
+
+
+def test_a_pending_invitation_is_sent_again_its_link_copied_or_cancelled(browser):
+    page, errors = open_members(browser)
+    page.evaluate("""() => { window.VolleyAccount.sendInviteLink = (e, url) => { window.__mails.push([e, url]); return Promise.resolve({ ok: true }); }; }""")
+    page.click('[data-invite-resend="i1"]')
+    page.wait_for_selector(".ad-toast.on")
+    assert page.evaluate("window.__mails")[0] == ["leo@exemple.fr", page.evaluate("location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '')") + "rejoindre.html?invite=tok456"]
+    page.click('[data-invite-link="i1"]')
+    page.wait_for_selector("#adInviteLink")
+    assert page.locator("#adInviteLink").input_value().endswith("?invite=tok456")
+    page.click("#adInviteClose")
+    page.click('[data-invite-revoke="i1"]')
+    page.wait_for_function("document.querySelectorAll('tr.ad-pending').length === 0")
+    assert calls(page, "revoke_invitation") == [{"p_id": "i1"}]
+    assert calls(page, "renew_staff_invitation") == [{"p_id": "i1"}, {"p_id": "i1"}]
+    assert errors == []
+    page.close()
+
+
+def test_the_creator_gives_his_name(browser):
+    page, errors = open_members(browser)
+    page.click("#adMyName")
+    page.fill("#adF_first", "Marie")
+    page.fill("#adF_last", "Durand")
+    page.click("#adFormOk")
+    page.wait_for_function("document.querySelector('main').innerText.indexOf('Marie Durand') >= 0")
+    assert calls(page, "set_member_name") == [{"p_club": "c1", "p_user": "u1", "p_first_name": "Marie", "p_last_name": "Durand"}]
+    assert errors == []
+    page.close()
+
+
+ROLE_STUB = """
+  rpc.admin_clubs = function () { return ok([{ id: 'c1', name: 'Club Atlantique', role: '%s' }]); };
+"""
+
+
+def open_as(browser, role, width=1280):
+    page = browser.new_page(viewport={"width": width, "height": 860})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    body = FAKE_ACCOUNT.replace("  window.VolleyAccount = {", STUBS + ROLE_STUB % role + "  window.VolleyAccount = {")
+    page.route("**/js/sync-account.js", lambda r: r.fulfill(content_type="text/javascript", body=body))
+    page.goto(ADMIN_URI)
+    page.wait_for_selector(".ad-tile")
+    return page, errors
+
+
+def test_a_coach_moves_players_but_creates_nothing(browser):
+    # UI-ADMIN-59: a coach changes team, position and number; no creation, renaming, deletion, staff nor licence.
+    page, errors = open_as(browser, "COACH")
+    assert "Coach du club" in page.locator(".ad-who").inner_text()
+    assert page.locator("nav a[data-page=members]").count() == 0
+    page.locator("nav a[data-page=players]").click()
+    assert page.locator("#adNew").is_hidden() and page.locator("#adImport").is_hidden()
+    page.locator("tr.row", has_text="Léa Martin").click()
+    assert page.locator("#adRenamePlayer").is_hidden() and page.locator("#adDelPlayer").is_hidden()
+    assert page.locator("#adLicence").count() == 0
+    assert page.locator("#adDrawer [data-field=number]").first.is_enabled()
+    assert page.locator("#adDrawer [data-drop]").first.is_visible()
+    page.keyboard.press("Escape")
+    page.locator("nav a[data-page=team-list]").click()
+    page.locator("tr.row").first.click()
+    assert page.locator("#adNewTeam").is_hidden() and page.locator("#adRenameTeam").is_hidden()
+    assert errors == []
+    page.close()
+
+
+def test_a_scorer_reads_only(browser):
+    page, errors = open_as(browser, "SCORER")
+    assert "Marqueur du club" in page.locator(".ad-who").inner_text()
+    page.locator("nav a[data-page=players]").click()
+    page.locator("tr.row", has_text="Léa Martin").click()
+    assert page.locator("#adDrawer [data-field=number]").first.is_disabled()
+    assert page.locator("#adDrawer [data-drop]").first.is_hidden()
+    assert page.locator("#adDrawer .ad-add").count() == 0 or page.locator("#adDrawer .ad-add").is_hidden()
+    assert errors == []
+    page.close()
 
 
 def test_the_menu_shows_club_then_staff_then_the_teams(browser):
