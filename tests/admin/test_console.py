@@ -168,7 +168,7 @@ def test_teams_sort_select_and_change_the_level(browser):
     detail = page.locator("#adDetail")
     assert "37 abonnés" in detail.inner_text()
     assert detail.locator('[data-ad-level="LINK"]').get_attribute("aria-checked") == "true"
-    assert "#9 Inès Dubois" in detail.inner_text()
+    assert detail.locator(".ad-rost", has_text="Inès Dubois").locator(".ad-num.p-R4").inner_text() == "9"  # UI-ADMIN-54
     detail.locator('[data-ad-level="PUBLIC"]').click()
     page.wait_for_timeout(300)
     assert calls(page, "set_team_visibility")[-1] == {"p_team": "t2", "p_level": "PUBLIC"}
@@ -248,7 +248,7 @@ def test_csv_holds_the_rows_shown_for_excel(browser):
         page.locator("#adCsv").click()
     data = open(info.value.path(), "rb").read().decode("utf-8")
     assert data.startswith("﻿")
-    assert data.splitlines() == ["﻿Équipe;Niveau;Joueurs;Abonnés;Photo", "Biot Seniors F;PAR LIEN;1;37;"]
+    assert data.splitlines() == ["﻿Équipe;Niveau;Joueurs;Abonnés", "Biot Seniors F;PAR LIEN;1;37"]
     go(page, "players")
     with page.expect_download() as info:
         page.locator("#adCsv").click()

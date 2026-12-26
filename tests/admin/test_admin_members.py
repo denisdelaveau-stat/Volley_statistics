@@ -1,4 +1,4 @@
-"""Console: « Membres » of a club (UI-ADMIN-46, variant A of 2026-12-25, migration 037): the members with their role,
+"""Console: « Staff » (was « Membres ») of a club (UI-ADMIN-46, variant A of 2026-12-25, migration 037): the members with their role,
 changed on the spot, removed after a confirmation (never oneself), the pending invitations, cancelled on a click, and
 « + Inviter un coach ou un marqueur » that makes a single-use link to rejoindre.html, against in-memory stand-ins."""
 from admin_support import ADMIN_URI, FAKE_ACCOUNT
@@ -79,3 +79,15 @@ def test_an_invitation_makes_a_single_use_link_and_can_be_cancelled(browser):
     page.wait_for_function("document.querySelectorAll('[data-invite-revoke]').length === 1")
     assert calls(page, "revoke_invitation") == [{"p_id": "i1"}]
     assert errors == []
+
+
+def test_the_menu_shows_club_then_staff_then_the_teams(browser):
+    # Product owner 2026-12-26 (UI-ADMIN-55): « Club » replaces « Mon club », « Staff » replaces « Membres », right under it.
+    page, errors = open_members(browser)
+    pages = page.eval_on_selector_all("nav a[data-page]", "els => els.map(e => e.dataset.page)")
+    assert pages.index("members") == pages.index("clubs") + 1 and pages.index("team-list") == pages.index("members") + 1
+    assert page.locator("nav a[data-page=clubs]").inner_text().strip() == "Club"
+    assert page.locator("nav a[data-page=members]").inner_text().startswith("Staff")
+    assert "Staff" in page.locator("main h1").first.inner_text()
+    assert errors == []
+    page.close()
