@@ -8,6 +8,7 @@
   var t = window.VolleyI18n.t,
     esc = window.VolleyDom.esc;
   var bubbleOpen = false;
+  var teamSeen = false; // the notice of a team that is not given is closed by a tap (UI-ADMIN-60)
 
   function tone(s) {
     if (s.check || s.state === 'CONFLICT' || s.state === 'OFFLINE') return 'bad';
@@ -22,6 +23,8 @@
       return { tone: 'bad', text: t('capture.sync.offline', { n: s.pending }), hint: t('capture.sync.offlineHint') };
     if (s.state === 'DEGRADED')
       return { tone: 'warn', text: t('capture.sync.retry', { n: s.pending }), hint: t('capture.sync.retryHint') };
+    if (s.teamNotGiven && !teamSeen)
+      return { tone: 'warn', text: t('capture.sync.teamNotGiven'), hint: t('capture.sync.teamNotGivenHint') };
     return null;
   }
   function detail(s) {
@@ -119,6 +122,8 @@
       return openShare();
     }
     var hit = e.target.closest && e.target.closest('#syncDot,#syncBanner');
+    if (hit && hit.id === 'syncBanner' && window.VolleySyncStatus && window.VolleySyncStatus.teamNotGiven)
+      teamSeen = true;
     if (hit) {
       bubbleOpen = !bubbleOpen;
       return render();

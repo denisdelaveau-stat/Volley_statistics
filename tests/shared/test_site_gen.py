@@ -30,8 +30,8 @@ def test_the_rights_table_lists_the_four_profiles_in_both_languages():
         heads = re.findall(r"<th scope=\"col\">(.*?)</th>", table, re.S)
         assert len(heads) == 5 and who in heads[4]
         rows = re.findall(r"<tr><th scope=\"row\">", table)
-        assert len(rows) == 12  # 2026-12-26: creating a team or a player is the administrator's (migration 042)
-        assert table.count('class="y') + table.count('class="n') == 12 * 4
+        assert len(rows) == 13  # 2026-12-26: creating a team or a player, and seeing every team, are the administrator's
+        assert table.count('class="y') + table.count('class="n') == 13 * 4
         assert "plateforme" not in table.lower() and "platform" not in table.lower()
         # a scorer never reaches the Coach View, only an administrator deletes a match
         assert 'class="y' not in re.findall(r"<tr>(.*?)</tr>", table, re.S)[5].split("</th>")[1].split("</td>")[1]

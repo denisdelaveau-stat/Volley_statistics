@@ -1031,6 +1031,10 @@
   "fr": "Créer, renommer ou supprimer une équipe ou un joueur",
   "en": "Create, rename or delete a team or a player"
  },
+ "roles.r13": {
+  "fr": "Voir toutes les équipes du club (un coach ou un marqueur ne voit que celles qui lui sont confiées)",
+  "en": "See every team of the club (a coach or a scorer sees only those given to them)"
+ },
  "roles.r07": {
   "fr": "Corriger un point déjà envoyé",
   "en": "Correct a point already sent"

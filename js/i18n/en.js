@@ -195,6 +195,8 @@ window.VolleyI18nMessages.en = {
   'capture.sync.retryHint': 'The server is slow to answer',
   'capture.sync.conflict': 'CONFLICT: ANOTHER DEVICE IS SCORING THIS MATCH',
   'capture.sync.check': 'TO CHECK: AN EVENT WAS REFUSED',
+  'capture.sync.teamNotGiven': 'TEAM NOT GIVEN TO YOU: THE MATCH STAYS WITHOUT TEAM',
+  'capture.sync.teamNotGivenHint': 'Ask the administrator of the club to give you this team',
   'capture.sync.checkHint': 'Tap',
   'capture.sync.tap': 'Tap',
   'library.serverRefresh': '☁ REFRESH FROM SERVER',
