@@ -17,7 +17,11 @@ window.__shareCalls = []; window.__calls = []; window.__stored = []; window.__of
       window.__calls.push(name);
       if (window.__offline) return Promise.reject(new TypeError('Failed to fetch'));
       if (name === 'create_share_link') { window.__shareCalls.push(args.p_match_id); return Promise.resolve({ data: 'd4'.repeat(24) }); }
-      if (name === 'register_match_team') { window.__teams = (window.__teams || []).concat([args]); return Promise.resolve({ data: 'team-1' }); }
+      if (name === 'register_match_team') {
+        window.__teams = (window.__teams || []).concat([args]);
+        if (window.__teamRefused) return Promise.resolve({ error: { message: 'TEAM_NOT_GIVEN' } });
+        return Promise.resolve({ data: 'team-1' });
+      }
       if (name === 'create_match') { window.__created.push(args.p_id); return Promise.resolve({ data: args.p_id }); }
       if (!args || !args.p_events) return Promise.resolve({ data: [] });
       var acks = [];
@@ -34,10 +38,10 @@ window.__shareCalls = []; window.__calls = []; window.__stored = []; window.__of
 """
 
 
-def start_synchronized_match(browser):
+def start_synchronized_match(browser, extra=""):
     # The init script that builds the fake server must run after the supabase stub: open_wizard registers the stub first.
     page, errors = open_wizard(browser, signed_in=True)
-    page.add_init_script(SERVER)
+    page.add_init_script(SERVER + extra)
     match = finish_wizard(page)  # reloads into the capture screen with the init scripts in place
     # The match is on the server (MATCH_CREATED, MATCH_STARTED), nothing waits in the outbox and the capture screen shows
     # its dot: a state, not a fixed time, which a busy machine could overrun.
@@ -252,4 +256,21 @@ def test_the_team_of_the_match_is_told_to_the_server_once(browser):
     add_event(page, "e2")
     assert len(page.evaluate("window.__teams")) == 1, "not at every flush"
     assert page.evaluate("window.VolleySyncCapture.outbox().teamRegistered") is True
+    assert errors == []
+
+
+def test_a_team_that_is_not_given_is_told_once_and_the_notice_closes(browser):
+    # Migration 044 (UI-ADMIN-60): the server refuses a team that is not given to the coach; the capture goes on, the
+    # banner says so until it is tapped, and the team is not asked again.
+    page, errors, match = start_synchronized_match(browser, "window.__teamRefused = true;")
+    page.wait_for_function("window.VolleySyncCapture.outbox().teamNotGiven === true", timeout=10000)
+    banner = page.locator("#syncBanner")
+    page.wait_for_function("!!document.querySelector('#syncBanner')")
+    assert "ÉQUIPE NON CONFIÉE" in banner.inner_text() and "administrateur" in banner.text_content()
+    banner.click(force=True)
+    assert page.locator("#syncBanner").count() == 0
+    add_event(page, "e1")
+    page.wait_for_timeout(500)
+    assert len(page.evaluate("window.__teams")) == 1, "not asked again"
+    assert page.evaluate("window.__stored.some(e => e.eventId === 'e1')") is True, "the capture goes on"
     assert errors == []

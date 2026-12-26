@@ -56,6 +56,11 @@ select throws_ok($$select public.ingest_events('22222222-0000-0000-0000-00000000
 select is((select count(*)::int from public.match_events), 0, 'a scorer does not read the events');
 select lives_ok($$select public.create_share_link('22222222-0000-0000-0000-00000000000c')$$, 'a scorer can create a match link (migration 004)');
 
+-- 044: a coach reads the matches of the teams given to him.
+reset role;
+insert into public.club_teams (id, club_id, name) select '22222222-1111-0000-0000-00000000000c', id, 'Équipe X' from t_club where name = 'X';
+update public.matches set team_id = '22222222-1111-0000-0000-00000000000c' where id = '22222222-0000-0000-0000-00000000000c';
+insert into public.club_staff_teams (club_id, user_id, team_id) select id, '00000000-aaaa-0000-0000-000000000004', '22222222-1111-0000-0000-00000000000c' from t_club where name = 'X';
 do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000004'); end $$;
 select is((select count(*)::int from public.match_events), 1, 'a coach reads the events');
 select throws_ok($$select public.delete_match('22222222-0000-0000-0000-00000000000c')$$, 'P0001', 'NOT_FOUND', 'a coach cannot delete a match');

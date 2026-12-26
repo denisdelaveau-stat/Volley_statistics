@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SHARE` |
 | Status | Current |
-| Version | 1.7 |
+| Version | 1.8 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-26 |
 | Source of truth | `supabase/migrations/` (001 to 026: tables, functions, row-level security), `supabase/functions/` (notifications), `js/sync-*.js` (account, outbox, capture bridge, library, share links, Spectator View by link) |
@@ -172,6 +172,7 @@ includes `CORRECTION` (SYS-JSON); `clientSequence` and `serverSequence` are defi
 | Coach View: statistics, rotations, player sheets | No | No | Yes | Yes |
 | Create a match, set the line-up, move a player to a team (position, number) | No | No | Yes | Yes |
 | Create, rename or delete a team or a player (decision 2026-12-26, migration 042) | No | No | No | Yes |
+| See every team of the club, its players and its matches (a coach or a scorer sees only the teams given to him and the matches he recorded, migrations 043 and 044) | No | No | No | Yes |
 | Correct an event already sent to the server | No | No | Yes | Yes |
 | Reports, season, export | No | No | Yes | Yes |
 | Create and revoke the share links of a match (`-39`) | No | Yes | Yes | Yes |
@@ -287,3 +288,4 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | 1.5 | 2026-12-25 | `-27`: default quota lowered to 100 matches per club (migration 040); a quota set by the platform is kept. |
 | 1.6 | 2026-12-26 | `-26`: no photo of a player or a team any more, the logo of the club only (privacy page version 7, migration 041). |
 | 1.7 | 2026-12-26 | `-37`: invitation by name, address and role, accepted by that address only; §6.4: only the `ADMIN` creates, renames or deletes a team or a player, a `COACH` moves players (migration 042). |
+| 1.8 | 2026-12-26 | §6.4: a coach or a scorer sees only the teams given to him and the matches he recorded (migrations 043, 044); row added to « Qui peut faire quoi ». |

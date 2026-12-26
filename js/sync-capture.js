@@ -50,6 +50,7 @@
       check: rejected,
       active: true,
       lastSyncAt: o.lastSyncAt || null,
+      teamNotGiven: !!o.teamNotGiven,
     };
   }
   function emit(o) {
@@ -76,6 +77,13 @@
         if (r && !r.error) {
           outbox.teamRegistered = true;
           save(outbox);
+        } else if (r && r.error && /TEAM_NOT_GIVEN/.test(r.error.message || '')) {
+          // A coach or a scorer named a team that is not given to him (migration 044, UI-ADMIN-60): the match stays
+          // without team; the capture says so once, nothing is tried again.
+          outbox.teamRegistered = true;
+          outbox.teamNotGiven = true;
+          save(outbox);
+          emit(outbox);
         }
       },
       function () {

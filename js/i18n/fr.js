@@ -198,6 +198,8 @@ window.VolleyI18nMessages.fr = {
   'capture.sync.retryHint': 'Le serveur répond lentement',
   'capture.sync.conflict': 'CONFLIT : UN AUTRE APPAREIL SAISIT CE MATCH',
   'capture.sync.check': 'À VÉRIFIER : UN ÉVÉNEMENT A ÉTÉ REFUSÉ',
+  'capture.sync.teamNotGiven': 'ÉQUIPE NON CONFIÉE : LE MATCH RESTE SANS ÉQUIPE',
+  'capture.sync.teamNotGivenHint': 'Demandez à l’administrateur du club de vous confier cette équipe',
   'capture.sync.checkHint': 'Appuyer',
   'capture.sync.tap': 'Appuyer',
   'library.serverRefresh': '☁ ACTUALISER LE SERVEUR',

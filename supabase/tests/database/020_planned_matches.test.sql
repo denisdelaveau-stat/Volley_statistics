@@ -35,6 +35,8 @@ select public.set_member((select v::uuid from t_ids where k = 'club'), '20202020
 insert into t_ids select 'team', public.admin_create_team((select v::uuid from t_ids where k = 'club'), 'Seniors F')::text;
 select public.set_staff_teams((select v::uuid from t_ids where k = 'club'), '20202020-0000-0000-0000-000000000002',
   array[(select v::uuid from t_ids where k = 'team')]); -- 043: the coach is given the team
+select public.set_staff_teams((select v::uuid from t_ids where k = 'club'), '20202020-0000-0000-0000-000000000003',
+  array[(select v::uuid from t_ids where k = 'team')]); -- 044: and the scorer
 do $$ begin perform tests.act_as('20202020-0000-0000-0000-000000000004'); end $$;
 insert into t_ids select 'other_club', public.create_club('Autre Volley 20')::text;
 insert into t_ids select 'other_team', public.admin_create_team((select v::uuid from t_ids where k = 'other_club'), 'U18 F')::text;
