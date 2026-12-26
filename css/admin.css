@@ -871,6 +871,15 @@ tr.row:hover td {
 .ad-full {
   max-width: 900px;
 }
+/* A team full page (UI-ADMIN-61): the sheet of the team in one card under « ← Équipes ». */
+.ad-detail.ad-teamfull {
+  position: static;
+  max-height: none;
+  overflow: visible;
+}
+.ad-backlist {
+  margin-bottom: 12px;
+}
 .ad-detail-full {
   position: static;
   max-height: none;
@@ -1795,6 +1804,37 @@ tr.ad-hdet td {
   min-height: 36px;
   padding: 4px 8px;
 }
+/* The teams of a coach or a scorer (UI-ADMIN-60). */
+.ad-members .ad-team {
+  display: inline-block;
+  padding: 2px 9px;
+  margin: 2px 4px 2px 0;
+  border-radius: 999px;
+  background: var(--ad-row);
+  border: 1px solid var(--ad-line);
+  font-size: 12px;
+  font-weight: 700;
+}
+.ad-noteam {
+  color: #e0a100;
+  font-size: 13px;
+}
+.ad-checks {
+  display: grid;
+  margin: 2px 0 4px;
+}
+.ad-checks .ad-chk {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-top: 1px solid var(--ad-line);
+  font-size: 15px;
+}
+.ad-checks .ad-chk input {
+  width: 20px;
+  height: 20px;
+}
 #adInviteLink {
   width: 100%;
   margin: 8px 0 4px;
@@ -2122,7 +2162,8 @@ tr.ad-hdet td {
     padding: 3px 8px 3px 0;
     border: 0;
   }
-  .ad-members td.ad-person {
+  .ad-members td.ad-person,
+  .ad-members td.ad-teams {
     display: block;
   }
   .ad-members td.ad-r {
@@ -2141,4 +2182,16 @@ tr.ad-hdet td {
   .ad-members tr.ad-pending td {
     background: transparent;
   }
+}
+/* A coach or a scorer without team (UI-ADMIN-60). */
+.ad-noteams {
+  margin-top: 14px;
+  padding: 18px 20px;
+  max-width: 640px;
+}
+.ad-noteams p {
+  margin: 0 0 6px;
+}
+.ad-modal [hidden] {
+  display: none; /* beats .ad-checks and .ad-lbl (two classes) */
 }

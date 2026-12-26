@@ -11,9 +11,10 @@ TEST_ROLE = None
 STUBS = """
   var members = [
     { user_id: 'u1', email: 'marie@exemple.fr', role: 'ADMIN', since: '2026-12-24T10:00:00Z', me: true },
-    { user_id: 'u2', email: 'paul@exemple.fr', role: 'COACH', first_name: 'Paul', last_name: 'Martin', since: '2026-12-25T10:00:00Z', me: false }
+    { user_id: 'u2', email: 'paul@exemple.fr', role: 'COACH', first_name: 'Paul', last_name: 'Martin', since: '2026-12-25T10:00:00Z', me: false, teams: ['t1'] },
+    { user_id: 'u3', email: 'zoe@exemple.fr', role: 'SCORER', first_name: 'Zoé', last_name: 'Roux', since: '2026-12-25T12:00:00Z', me: false, teams: [] }
   ];
-  var invitations = [{ id: 'i1', role: 'SCORER', first_name: 'Léo', last_name: 'Petit', email: 'leo@exemple.fr',
+  var invitations = [{ id: 'i1', role: 'SCORER', first_name: 'Léo', last_name: 'Petit', email: 'leo@exemple.fr', teams: ['t2'],
                        created_at: '2026-12-25T10:00:00Z', expires_at: '2027-01-01T10:00:00Z' }];
   window.__mails = [];
   rpc.admin_club_members = function () { return ok({ members: JSON.parse(JSON.stringify(members)), invitations: invitations.slice() }); };
@@ -26,6 +27,7 @@ STUBS = """
     return ok({ id: 'i2', token: 'tok123' });
   };
   rpc.renew_staff_invitation = function (a) { return ok({ id: a.p_id, token: 'tok456', email: 'leo@exemple.fr' }); };
+  rpc.set_staff_teams = function (a) { members.forEach(function (m) { if (m.user_id === a.p_user) m.teams = a.p_teams; }); return ok(null); };
   rpc.set_member_name = function (a) { members.forEach(function (m) { if (m.user_id === a.p_user) { m.first_name = a.p_first_name; m.last_name = a.p_last_name; } }); return ok(null); };
 """
 
@@ -56,7 +58,7 @@ def test_the_members_and_the_pending_invitations_are_listed(browser):
     pending = page.locator("tr.ad-pending")
     assert pending.count() == 1 and "Léo Petit" in pending.inner_text() and "En attente" in pending.inner_text()
     assert "Marqueur" in pending.inner_text()
-    assert "2 membres · 1 invitation en attente" in text
+    assert "3 membres · 1 invitation en attente" in text
     # oneself: no role to change, no « Retirer »
     assert page.locator('[data-member-role="u1"]').count() == 0 and page.locator('[data-member-remove="u1"]').count() == 0
     assert page.locator('[data-member-role="u2"]').input_value() == "COACH"
@@ -84,20 +86,63 @@ def test_an_invitation_by_name_address_and_role_sends_the_e_mail_and_shows_the_l
     page.fill("#adF_first", "Julie")
     page.fill("#adF_last", "Bernard")
     page.fill("#adF_email", "pas-une-adresse")
+    assert page.locator("#adF_teams").is_visible()  # UI-ADMIN-60: the teams of a coach (the first role)
     page.select_option("#adF_role", "ADMIN")
+    assert page.locator("#adF_teams").is_hidden()  # an administrator sees every team
     page.click("#adFormOk")
     assert "non valide" in page.locator("#adFormErr").inner_text()
     page.fill("#adF_email", "Julie@Exemple.fr")
     page.click("#adFormOk")
     page.wait_for_selector("#adInviteLink")
     assert calls(page, "create_staff_invitation") == [{"p_club": "c1", "p_role": "ADMIN", "p_first_name": "Julie",
-                                                      "p_last_name": "Bernard", "p_email": "Julie@Exemple.fr"}]
+                                                      "p_last_name": "Bernard", "p_email": "Julie@Exemple.fr", "p_teams": []}]
     mails = page.evaluate("window.__mails")
     assert mails[0][0] == "julie@exemple.fr" and mails[0][1].endswith("rejoindre.html?invite=tok123")
     assert "julie@exemple.fr" in page.locator("#adInviteSent").inner_text()
     assert page.locator("#adInviteLink").input_value().endswith("rejoindre.html?invite=tok123")
     page.click("#adInviteClose")
     page.wait_for_function("document.querySelectorAll('tr.ad-pending').length === 2")
+    assert errors == []
+    page.close()
+
+
+def test_the_teams_of_a_coach_are_shown_and_changed_in_the_staff_list(browser):
+    # UI-ADMIN-60 (variant A, product owner 2026-12-26): a column « Équipes »; « Toutes » for an administrator, « Aucune
+    # équipe » for a member without team; « Modifier » opens the check boxes of the teams of the club.
+    page, errors = open_members(browser)
+    assert "équipes" in page.locator(".ad-members thead").inner_text().lower()
+    me = page.locator(".ad-members tr", has_text="marie@exemple.fr")
+    assert "Toutes" in me.locator("td.ad-teams").inner_text()
+    paul = page.locator(".ad-members tr", has_text="Paul Martin")
+    assert paul.locator(".ad-team").all_inner_texts() == ["U18 F"]
+    assert "Aucune équipe" in page.locator(".ad-members tr", has_text="Zoé Roux").inner_text()
+    assert page.locator("tr.ad-pending .ad-team").all_inner_texts() == ["Seniors F"]
+    page.click('[data-member-teams="u3"]')
+    assert page.locator("#adF_teams input").count() == 2
+    page.locator("#adF_teams label", has_text="Seniors F").click()
+    page.click("#adFormOk")
+    page.wait_for_function("document.querySelector('[data-member-teams=\"u3\"]').parentNode.innerText.indexOf('Seniors F') >= 0")
+    assert calls(page, "set_staff_teams") == [{"p_club": "c1", "p_user": "u3", "p_teams": ["t2"]}]
+    # an invitation of a coach carries the teams checked
+    page.evaluate("""() => { window.VolleyAccount.sendInviteLink = () => Promise.resolve({ ok: true }); }""")
+    page.click("#adInvite")
+    page.fill("#adF_first", "Jo")
+    page.fill("#adF_last", "Coach")
+    page.fill("#adF_email", "jo@exemple.fr")
+    page.locator("#adF_teams label", has_text="U18 F").click()
+    page.click("#adFormOk")
+    page.wait_for_selector("#adInviteLink")
+    assert calls(page, "create_staff_invitation")[-1]["p_teams"] == ["t1"]
+    assert errors == []
+    page.close()
+
+
+def test_a_coach_without_team_sees_nothing_but_a_message(browser):
+    page, errors = open_as(browser, "COACH", stub="  rpc.admin_club = function () { return ok({ club: { id: 'c1', name: 'Club Atlantique' }, scope: 'TEAMS', teams: [], players: [] }); };\n")
+    assert "Aucune équipe ne vous est confiée" in page.locator("main").inner_text()
+    assert page.locator("nav a[data-page=team-list]").count() == 0 and page.locator("nav a[data-page=players]").count() == 0
+    page.locator("nav a[data-page=clubs]").click()  # the club stays readable
+    assert "Aucune équipe ne vous est confiée" not in page.locator("main").inner_text()
     assert errors == []
     page.close()
 
@@ -151,14 +196,14 @@ ROLE_STUB = """
 """
 
 
-def open_as(browser, role, width=1280):
+def open_as(browser, role, width=1280, stub=""):
     page = browser.new_page(viewport={"width": width, "height": 860})
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    body = FAKE_ACCOUNT.replace("  window.VolleyAccount = {", STUBS + ROLE_STUB % role + "  window.VolleyAccount = {")
+    body = FAKE_ACCOUNT.replace("  window.VolleyAccount = {", STUBS + ROLE_STUB % role + stub + "  window.VolleyAccount = {")
     page.route("**/js/sync-account.js", lambda r: r.fulfill(content_type="text/javascript", body=body))
     page.goto(ADMIN_URI)
-    page.wait_for_selector(".ad-tile")
+    page.wait_for_selector(".ad-tile, .ad-noteams")
     return page, errors
 
 

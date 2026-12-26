@@ -66,6 +66,9 @@ select is(public.accept_invitation((select j ->> 'token' from inv42b)), '4242424
 reset role;
 select is((select role || ' ' || first_name || ' ' || last_name from public.club_members
            where club_id = '42424242-1111-0000-0000-000000000001' and user_id = '42424242-0000-0000-0000-000000000005'), 'ADMIN Julie Bernard', 'she joins as administrator with her name');
+insert into public.club_staff_teams (club_id, user_id, team_id) values -- 043: the coach is given both teams
+  ('42424242-1111-0000-0000-000000000001', '42424242-0000-0000-0000-000000000002', '42424242-2222-0000-0000-000000000001'),
+  ('42424242-1111-0000-0000-000000000001', '42424242-0000-0000-0000-000000000002', '42424242-2222-0000-0000-000000000002');
 
 -- a coach: reads, moves a player, creates nothing
 do $$ begin perform tests.act_as('42424242-0000-0000-0000-000000000002'); end $$;
