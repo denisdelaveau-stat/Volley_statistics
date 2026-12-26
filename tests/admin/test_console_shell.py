@@ -125,18 +125,39 @@ def test_the_live_tile_is_green_only_while_a_match_is_live(browser):
     page.close()
 
 
-def test_my_club_is_the_club_then_its_teams_one_under_the_other(browser):
-    # « Mon club », variant C stacked (UI-ADMIN-53): logo, name and figures with one line a piece of information, then
-    # the teams with their level; no creation buttons (they are on « Équipes » and « Joueurs »).
+def test_the_club_page_is_one_block_without_the_teams(browser):
+    # « Club », variant C (UI-ADMIN-53): logo, name and figures with one line a piece of information; no list of the
+    # teams since 2026-12-26 (product owner) and no creation buttons (they are on « Équipes » and « Joueurs »).
     page, errors = open_console(browser, platform=False)
     page.locator("nav a[data-page=clubs]").click()
     page.wait_for_selector(".ad-detail-full .ad-cblock")
     blocks = page.locator(".ad-detail-full .ad-cblock")
-    assert blocks.count() == 2
-    first, second = blocks.nth(0).bounding_box(), blocks.nth(1).bounding_box()
-    assert second["y"] >= first["y"] + first["height"]  # under, not beside
+    assert blocks.count() == 1
     assert blocks.nth(0).locator(".ad-media[data-media-kind=CLUB] .ad-media-head h2").count() == 1
-    assert "Équipes (2)" in blocks.nth(1).text_content()  # shown in capitals by the CSS
+    assert "Équipes (" not in page.locator(".ad-detail-full").text_content()
+    assert page.locator(".ad-teamlink").count() == 0
     assert page.locator("#adDetail #adNewTeam, #adDetail #adNewPlayer").count() == 0
     assert errors == []
+    page.close()
+
+
+def test_the_top_bar_shows_the_logo_and_the_name_of_the_club(browser):
+    # UI-ADMIN-56 (product owner 2026-12-26): the club next to Volley Horizon, its initials without a logo.
+    page, errors = open_console(browser, platform=False)
+    assert page.locator(".ad-top .ad-clubname").inner_text() == "Club Atlantique"
+    assert page.locator(".ad-top .ad-clublogo").inner_text() == "CA"
+    assert float(page.eval_on_selector(".ad-clubname", "e => parseFloat(getComputedStyle(e).fontSize)")) >= 18
+    page.close()
+    # With a logo: the picture of the bucket in place of the initials.
+    page = browser.new_page(viewport={"width": 1280, "height": 860})
+    body = FAKE_ACCOUNT.replace("var club = { id: 'c1', name: 'Club Atlantique' };",
+                                "var club = { id: 'c1', name: 'Club Atlantique', logo_path: 'c1/logo.png' };")
+    page.route("**/js/sync-account.js", lambda r: r.fulfill(content_type="text/javascript", body=body))
+    page.goto(ADMIN_URI)
+    page.wait_for_selector(".ad-top .ad-clublogo img[data-media-src='c1/logo.png']", state="attached")
+    page.close()
+    # On a phone the club takes the place of Volley Horizon.
+    page, errors2 = open_console(browser, platform=False, width=390, height=844)
+    assert page.locator(".ad-top .ad-logo").is_hidden() and page.locator(".ad-top .ad-clubname").is_visible()
+    assert errors == [] and errors2 == []
     page.close()

@@ -198,6 +198,40 @@ select {
 .ad-logo b span {
   color: #fbbf24;
 }
+/* The club next to Volley Horizon (UI-ADMIN-56): its logo, else its initials, and its name. */
+.ad-clubid {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding-left: 14px;
+  border-left: 1px solid #ffffff2e;
+}
+.ad-clublogo {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 50%;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #0b1d33;
+  font-weight: 900;
+  font-size: 13px;
+}
+.ad-clublogo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ad-clubname {
+  font-size: 19px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .ad-mut {
   color: var(--ad-mut);
 }
@@ -749,6 +783,18 @@ tr.row:hover td {
     padding: 8px 12px;
     gap: 8px;
   }
+  /* On a phone the club takes the place of Volley Horizon. */
+  .ad-top.has-club .ad-logo {
+    display: none;
+  }
+  .ad-top.has-club .ad-clubid {
+    padding-left: 0;
+    border-left: 0;
+    flex: 1;
+  }
+  .ad-clubname {
+    font-size: 17px;
+  }
   .ad-who span:first-child,
   .ad-top #adOut {
     display: none;
@@ -1210,17 +1256,6 @@ tr.ad-hdet td {
   background: var(--ad-row);
   color: var(--ad-mut);
 }
-.ad-media-team {
-  width: 132px;
-  height: 76px;
-}
-.ad-media-team img {
-  object-fit: cover;
-}
-.ad-media-player {
-  width: 72px;
-  height: 96px;
-}
 .ad-media-side {
   flex: 1;
   min-width: 0;
@@ -1278,20 +1313,6 @@ tr.ad-hdet td {
 .ad-help.open .ad-help-tip {
   display: block;
 }
-.ad-media-agree {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-  margin: 0 0 8px;
-  font-size: 13px;
-  cursor: pointer;
-}
-.ad-media-agree input {
-  width: 18px;
-  height: 18px;
-  margin-top: 1px;
-  flex: none;
-}
 .ad-media-btns {
   display: flex;
   gap: 8px;
@@ -1299,19 +1320,6 @@ tr.ad-hdet td {
 }
 .ad-media-pick {
   cursor: pointer;
-}
-.ad-media [hidden] {
-  display: none;
-}
-.ad-media-pick.off {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-.ad-av.photo {
-  background-size: cover;
-  background-position: center 20%;
-  color: transparent;
-  box-shadow: 0 0 0 2px #d8b25a;
 }
 .ad-ok {
   color: #1a9b55;

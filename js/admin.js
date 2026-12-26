@@ -461,10 +461,10 @@
   function client() {
     return root.VolleyAccount.client();
   }
-  // Logo and photos of the MVP card (js/admin-media.js): the block of a target, then its previews and its buttons.
-  function mediaBlock(kind, id, path, consentAt, head) {
+  // Logo of the club for the MVP card (js/admin-media.js): the block, then its preview and its buttons.
+  function mediaBlock(kind, id, path, head) {
     var m = root.VolleyAdminMedia;
-    return m ? m.block({ kind: kind, id: id, path: path, consentAt: consentAt, esc: esc, head: head }) : '';
+    return m ? m.block({ kind: kind, id: id, path: path, esc: esc, head: head }) : '';
   }
   function mediaWire(scope, after) {
     var m = root.VolleyAdminMedia;
@@ -720,8 +720,22 @@
       .join('');
     var pd = state.platformData;
     var plat = onPlatformPage();
+    // The logo and the name of the club, next to Volley Horizon (UI-ADMIN-56; on a phone they take its place).
+    var shown = !plat && d && d.club ? d.club : null;
+    var clubHead = shown
+      ? '<div class="ad-clubid"><span class="ad-clublogo">' +
+        (shown.logo_path
+          ? '<img alt="" data-media-src="' + esc(shown.logo_path) + '">'
+          : '<span aria-hidden="true">' + esc(initials(shown.name)) + '</span>') +
+        '</span>' +
+        (singleClub() ? '<b class="ad-clubname">' + esc(shown.name) + '</b>' : '') +
+        '</div>'
+      : '';
     $app.innerHTML =
-      '<header class="ad-top"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div>' +
+      '<header class="ad-top' +
+      (shown ? ' has-club' : '') +
+      '"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div>' +
+      clubHead +
       '<div class="ad-space" role="group" aria-label="Espace">' +
       // one club and no platform: nothing to choose, the breadcrumb names the club (UI-ADMIN-50)
       (clubs && !singleClub()
@@ -740,16 +754,16 @@
       navLink('overview', 'Vue d’ensemble') +
       (singleClub() ? navLink('clubs', 'Club') : navLink('clubs', 'Clubs', state.clubs.length)) +
       (d ? navLink('members', 'Staff', membersCount()) : '') + // UI-ADMIN-55: the staff right under the club
+      // Order of the product owner, 2026-12-26 (UI-ADMIN-55): Club, Staff, Équipes, Joueurs, Composition, Matchs,
+      // Calendrier, Publication.
       (d
         ? navLink('team-list', 'Équipes', d.teams.length) +
-          navLink('calendar', 'Calendrier', state.extra.planned ? calendarCount() : null) +
-          (state.extra.pub
-            ? navLink('publication', 'Publication', pub().pending(state.extra.pub.results) || null)
-            : '') +
+          navLink('players', 'Joueurs', d.players.length) +
           navLink('teams', 'Composition') +
-          navLink('players', 'Joueurs', d.players.length)
+          navLink('club-matches', 'Matchs', clubMatchCount()) +
+          navLink('calendar', 'Calendrier', state.extra.planned ? calendarCount() : null) +
+          (state.extra.pub ? navLink('publication', 'Publication', pub().pending(state.extra.pub.results) || null) : '')
         : '') +
-      (d ? navLink('club-matches', 'Matchs', clubMatchCount()) : '') +
       (state.platform
         ? '<small class="ad-nav-h">PLATEFORME</small>' +
           navLink('stats', 'Statistiques') +
@@ -778,6 +792,8 @@
       crumbHtml() +
       inner +
       '</main>';
+    var top = $app.querySelector('.ad-top');
+    if (shown && shown.logo_path && root.VolleyAdminMedia) root.VolleyAdminMedia.hydrate(top, client);
     var sel = doc.getElementById('adClub');
     if (sel) {
       sel.onchange = function (e) {
@@ -1198,20 +1214,6 @@
         '</span><button class="ad-switch" role="switch" id="adListed" aria-checked="' +
         (dir.listed ? 'true' : 'false') +
         '" aria-label="Apparaître dans l’annuaire « Clubs »"></button></div>';
-    var teams = d.teams
-      .map(function (t) {
-        var f = followOf(t.id);
-        return (
-          '<div class="ad-idrow"><button class="ad-x ad-teamlink" data-go="team-list" data-sel="' +
-          esc(t.id) +
-          '">' +
-          esc(t.name) +
-          '</button>' +
-          lvlPill(levelOf(f)) +
-          '</div>'
-        );
-      })
-      .join('');
     var head =
       '<h2>' +
       esc(d.club.name) +
@@ -1223,16 +1225,12 @@
       '</div>';
     return (
       '<div class="ad-cblock">' +
-      mediaBlock('CLUB', d.club.id, d.club.logo_path, null, head) +
+      mediaBlock('CLUB', d.club.id, d.club.logo_path, head) +
       identityHtml(x.identity) +
       dirHtml +
       suspendHtml(x.dir) +
       quotaHtml(x.storage) +
-      '</div><div class="ad-cblock"><div class="ad-lbl">Équipes (' +
-      d.teams.length +
-      ')</div>' +
-      (teams || '<p class="ad-note">Aucune équipe : créez-la dans « Équipes ».</p>') +
-      '</div>'
+      '</div>' // no list of the teams here (product owner 2026-12-26): they are on « Équipes »
     );
   }
   // Platform administrator only: suspend a club (hidden from every public page) or restore it (migration 034).
@@ -1553,13 +1551,13 @@
       },
     });
   }
-  // « + Nouvelle équipe »: the name, then the sheet of the team opens (photo with consent, players in « Composition »).
+  // « + Nouvelle équipe »: the name, then the sheet of the team opens (players in « Composition »).
   function newTeam() {
     formDialog({
       title: 'Nouvelle équipe',
       submit: 'Créer l’équipe',
       fields: [{ id: 'name', label: 'Nom de l’équipe', placeholder: 'Prénationale M' }],
-      note: 'La photo de l’équipe (facultative, avec l’accord des personnes) et ses joueurs s’ajoutent dans sa fiche, juste après.',
+      note: 'Ses joueurs s’ajoutent ensuite dans « Composition ».',
       check: function (v) {
         return v.name ? '' : 'Indiquez le nom de l’équipe.';
       },
@@ -1567,7 +1565,7 @@
         return call('admin_create_team', { p_club: state.clubId, p_name: v.name }).then(function (id) {
           state.sel['team-list'] = id;
           state.page = 'team-list';
-          toast('Équipe créée : ajoutez sa photo, puis ses joueurs dans « Composition ».');
+          toast('Équipe créée : ajoutez ses joueurs dans « Composition ».');
           return load();
         });
       },
@@ -2236,7 +2234,7 @@
     var d = state.data;
     var t = id ? teamById(d, id) : null;
     if (!t)
-      return '<div class="ad-ph">Choisissez une équipe dans la liste pour voir et régler son niveau de visibilité, son effectif et sa photo.</div>';
+      return '<div class="ad-ph">Choisissez une équipe dans la liste pour voir et régler son niveau de visibilité et son effectif.</div>';
     var f = followOf(t.id);
     var lv = levelOf(f);
     var seg = f
@@ -2449,7 +2447,8 @@
         var ms = p.memberships
           .map(function (m) {
             var t = teamById(d, m.team_id);
-            return '<span class="ad-chipteam">' + esc(t ? t.name : '?') + '</span> ' + pill(m.position, m.number);
+            // Position and number only, no team name (product owner 2026-12-26); the team is in the tooltip.
+            return '<span title="' + esc(t ? t.name : '') + '">' + pill(m.position, m.number) + '</span>';
           })
           .join(' ');
         return (
@@ -2489,7 +2488,7 @@
       '</select></div>' +
       '<div class="ad-card"><table><thead><tr>' +
       th('name', 'Joueur') +
-      th('teams', 'Équipes · poste · numéro') +
+      th('teams', 'Poste · numéro') +
       '</tr></thead><tbody id="adRows">' +
       (body || '<tr><td colspan="2" class="ad-mut" style="padding:24px">Aucun joueur.</td></tr>') +
       '</tbody></table></div>' +
@@ -2930,7 +2929,7 @@
   }
 
   // « + Nouveau joueur »: name, position and team (the position and the number belong to a team); the sheet of the
-  // player opens afterwards (photo with consent, other teams, number).
+  // player opens afterwards (other teams, number).
   function newPlayer() {
     var teams = state.data.teams;
     formDialog({
@@ -2956,7 +2955,7 @@
           }),
         },
       ],
-      note: 'Le numéro est proposé automatiquement (modifiable dans la fiche). La photo du joueur, facultative et avec son accord, s’ajoute dans la fiche, juste après.',
+      note: 'Le numéro est proposé automatiquement (modifiable dans la fiche).',
       check: function (v) {
         return v.name ? '' : 'Indiquez le nom du joueur.';
       },

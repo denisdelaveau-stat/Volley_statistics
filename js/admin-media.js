@@ -1,8 +1,8 @@
-/* Volley Horizon administration: the logo of the club, the photo of a team and the photo of a player, used by the MVP
- * card (UI-COACH-MVP M4b, variant A of 2026-12-22: in the existing sheets of the console). The files go to the private
- * storage bucket « club-media » under the folder of the club (supabase/migrations/019_club_media.sql); the server
- * function admin_set_media records the path and, for a photo, the date of the consent. Pure checks at the top (tested in
- * Node), page helpers below. French only, like the console.
+/* Volley Horizon administration: the logo of the club, used by the MVP card (UI-COACH-MVP M4b, variant A of
+ * 2026-12-22: in the sheet of the club). No photo of a team or a player since 2026-12-26 (product owner; migration 041).
+ * The file goes to the private storage bucket « club-media » under the folder of the club
+ * (supabase/migrations/019_club_media.sql); the server function admin_set_media records the path. Pure checks at the
+ * top (tested in Node), page helpers below. French only, like the console.
  * Spec: docs/specs/UI-ADMIN.md. */
 (function (root, factory) {
   var api = factory(root);
@@ -14,45 +14,21 @@
   var BUCKET = 'club-media';
   var MAX_BYTES = 5 * 1024 * 1024;
   var TYPES = ['image/png', 'image/jpeg', 'image/webp'];
-  // What each kind needs: the smallest size, the consent, the texts of the block.
+  // What each kind needs: the smallest size, the texts of the block (the logo of the club only).
   var KINDS = {
     CLUB: {
       minW: 200,
       minH: 200,
-      consent: false,
       prefix: 'logo',
       svg: true,
       hint: 'PNG ou SVG, fond transparent gardé. Toutes les équipes du club l’utilisent ; il remplace le nom du club sur la carte MVP.',
       size: '200 px au minimum',
     },
-    TEAM: {
-      minW: 1080,
-      minH: 0,
-      consent: true,
-      prefix: 'team',
-      svg: false,
-      hint: 'Photo de l’équipe pour la carte MVP « Toute l’équipe ».',
-      size: '1080 px de large au minimum · JPEG ou PNG',
-      agree:
-        'Les joueurs sur la photo (ou leurs parents s’ils ont moins de 15 ans) acceptent son usage sur la carte MVP.',
-    },
-    PLAYER: {
-      minW: 0,
-      minH: 1000,
-      consent: true,
-      prefix: 'player',
-      svg: false,
-      hint: 'Un PNG déjà détouré (fond transparent) donne le meilleur rendu ; une photo normale est fondue dans le dégradé.',
-      size: '1000 px de haut au minimum',
-      agree: 'Le joueur (ou ses parents s’il a moins de 15 ans) accepte l’usage de sa photo sur la carte MVP.',
-    },
   };
   var ERRORS = {
-    TYPE: 'Format non accepté : PNG, JPEG ou WebP (SVG pour le logo).',
+    TYPE: 'Format non accepté : PNG, JPEG, WebP ou SVG.',
     HEAVY: 'Fichier trop lourd : 5 Mo au maximum.',
     SMALL: 'Image trop petite',
-    CONSENT: 'Cochez d’abord la case de consentement.',
-    CONSENT_NEEDED: 'Le consentement est obligatoire pour une photo.',
     UPLOAD: 'L’envoi du fichier a échoué. Réessayez.',
   };
 
@@ -80,19 +56,10 @@
     if (code === 'SMALL') return ERRORS.SMALL + ' : ' + KINDS[kind].size + '.';
     return ERRORS[code] || ERRORS.UPLOAD;
   }
-  function day(iso) {
-    var d = new Date(iso);
-    if (isNaN(d)) return '';
-    var p = function (n) {
-      return (n < 10 ? '0' : '') + n;
-    };
-    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
-  }
 
   // ------------------------------------------------------------------------------------------ page
   var urls = {}; // signed URLs already asked, by path (valid one hour)
 
-  // The block of one target. o: { kind, id, path, consentAt, esc }.
   // « ? » that shows a text on hover or after a click (the click is handled by admin.js).
   function help(text, esc) {
     return (
@@ -102,25 +69,13 @@
       '</span></span>'
     );
   }
+  // The block of the logo. o: { kind, id, path, esc, head }.
   function block(o) {
     var k = KINDS[o.kind],
       esc = o.esc,
       has = !!o.path;
-    var prev = has
-      ? '<img alt="" data-media-src="' + esc(o.path) + '">'
-      : '<span>' + (o.kind === 'CLUB' ? 'Aucun logo' : 'Aucune photo') + '</span>';
-    var status = has ? (k.consent ? 'Consentement donné le ' + esc(day(o.consentAt)) : 'Logo enregistré') : esc(k.size);
-    // A photo already there: « Remplacer » first opens the consent for the new photo (hidden until then).
-    var later = has && k.consent;
-    var agree = k.consent
-      ? '<label class="ad-media-agree"' +
-        (later ? ' hidden' : '') +
-        '><input type="checkbox" data-media-agree aria-label="' +
-        esc(k.agree) +
-        '"> <span>Consentement</span> ' +
-        help(k.agree, esc) +
-        '</label>'
-      : '';
+    var prev = has ? '<img alt="" data-media-src="' + esc(o.path) + '">' : '<span>Aucun logo</span>';
+    var status = has ? 'Logo enregistré' : esc(k.size);
     var accept = TYPES.join(',') + (k.svg ? ',image/svg+xml,.svg' : '');
     return (
       '<div class="ad-media" data-media-kind="' +
@@ -139,46 +94,25 @@
       ' ' +
       help(k.hint, esc) +
       '</p>' +
-      agree +
       '<div class="ad-media-btns">' +
-      (later ? '<button class="ad-btn ghost sm" data-media-replace>Remplacer</button>' : '') +
-      '<label class="ad-btn ghost sm ad-media-pick' +
-      (k.consent ? ' off' : '') +
-      '"' +
-      (later ? ' hidden' : '') +
-      '>' +
-      (later
-        ? 'Choisir la nouvelle photo'
-        : has
-          ? 'Remplacer'
-          : o.kind === 'CLUB'
-            ? 'Ajouter le logo'
-            : 'Ajouter une photo') +
+      '<label class="ad-btn ghost sm ad-media-pick">' +
+      (has ? 'Remplacer' : 'Ajouter le logo') +
       '<input type="file" hidden accept="' +
       accept +
-      '"' +
-      (k.consent ? ' disabled' : '') +
-      '></label>' +
+      '"></label>' +
       (has ? '<button class="ad-btn ghost sm danger" data-media-del>Supprimer</button>' : '') +
       '</div></div></div>'
     );
   }
 
-  // Signed URLs for the previews and the avatars drawn by the page ([data-media-src] on an img, [data-media-bg] on a
-  // box).
+  // Signed URLs for the previews drawn by the page ([data-media-src] on an img).
   function hydrate(scope, client) {
     var c = client();
     if (!c || !c.storage) return;
-    var nodes = scope.querySelectorAll('[data-media-src],[data-media-bg]');
+    var nodes = scope.querySelectorAll('[data-media-src]');
     Array.prototype.forEach.call(nodes, function (el) {
-      var p = el.getAttribute('data-media-src') || el.getAttribute('data-media-bg');
-      signed(c, p).then(function (url) {
-        if (!url) return;
-        if (el.hasAttribute('data-media-src')) el.src = url;
-        else {
-          el.style.backgroundImage = 'url("' + url.replace(/"/g, '%22') + '")';
-          el.classList.add('photo');
-        }
+      signed(c, el.getAttribute('data-media-src')).then(function (url) {
+        if (url) el.src = url;
       });
     });
   }
@@ -238,24 +172,8 @@
       var kind = box.getAttribute('data-media-kind'),
         id = box.getAttribute('data-media-id');
       var input = box.querySelector('input[type=file]'),
-        agree = box.querySelector('[data-media-agree]'),
-        pick = box.querySelector('.ad-media-pick'),
-        del = box.querySelector('[data-media-del]'),
-        replace = box.querySelector('[data-media-replace]');
-      if (replace)
-        replace.onclick = function () {
-          replace.hidden = true;
-          agree.parentNode.hidden = false;
-          pick.hidden = false;
-          agree.focus();
-        };
-      if (agree)
-        agree.onchange = function () {
-          input.disabled = !agree.checked;
-          pick.classList.toggle('off', !agree.checked);
-        };
+        del = box.querySelector('[data-media-del]');
       var send = function (file) {
-        if (KINDS[kind].consent && !(agree && agree.checked)) return ctx.toast(message('CONSENT'), true);
         upload(ctx, kind, id, file).then(
           function () {
             ctx.toast('Enregistré');
@@ -285,8 +203,7 @@
       };
       if (del)
         del.onclick = function () {
-          var what = kind === 'CLUB' ? 'le logo du club' : 'cette photo';
-          if (!root.confirm('Supprimer ' + what + ' ? Le fichier est effacé du serveur.')) return;
+          if (!root.confirm('Supprimer le logo du club ? Le fichier est effacé du serveur.')) return;
           ctx.call('admin_set_media', { p_kind: kind, p_id: id, p_path: null, p_consent: false }).then(function (old) {
             return removeFile(ctx, old).then(function () {
               ctx.toast('Supprimé');
@@ -307,7 +224,7 @@
             p_kind: kind,
             p_id: id,
             p_path: p,
-            p_consent: !!KINDS[kind].consent,
+            p_consent: false,
           });
         })
         .then(
@@ -340,7 +257,6 @@
     checkSize: checkSize,
     path: path,
     message: message,
-    day: day,
     block: block,
     hydrate: hydrate,
     wire: wire,

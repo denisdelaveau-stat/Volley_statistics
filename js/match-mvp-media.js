@@ -1,10 +1,10 @@
-/* VolleyLive — the logo of the club and the photo of the MVP (a player, or the whole team) for the MVP card
-   (UI-COACH-MVP M4b). They are set in the web console and kept in the private bucket « club-media » of the server
+/* VolleyLive — the logo of the club for the MVP card (UI-COACH-MVP M4b; no photo of a player or a team since
+   2026-12-26, product owner: only the logos of the clubs). They are set in the web console and kept in the private bucket « club-media » of the server
    (supabase/migrations/019_club_media.sql). The match knows its club (capture.clubId) and its team name: team_media
    gives the paths, the files are downloaded once and kept on the device (IndexedDB), so the card is drawn offline too.
    Nothing here is shown anywhere but on the card the coach makes. Spec: docs/specs/UI-COACH-MVP.md.
 
-     VolleyMvpMedia.load(raw, mvp) -> Promise of { logo, photo } (HTMLImageElement or null), never rejected;
+     VolleyMvpMedia.load(raw, mvp) -> Promise of { logo } (HTMLImageElement or null), never rejected;
                                       at most TIMEOUT ms, then the card is drawn without what is missing */
 (function () {
   'use strict';
@@ -142,20 +142,11 @@
       .then(image);
   }
 
-  // The paths needed for one decision: the logo, and the photo of the player (by number) or of the team.
-  function pick(paths, mvp) {
-    if (!paths) return { logo: null, photo: null };
-    var photo = null;
-    if (mvp.type === 'PLAYER') photo = (paths.players || {})[String(mvp.number)] || null;
-    else if (mvp.type === 'TEAM') photo = paths.team || null;
-    return { logo: paths.logo || null, photo: photo };
-  }
-
   function load(raw, mvp) {
     var m = raw && raw.match && typeof raw.match === 'object' ? raw.match : raw;
     var clubId = m && m.capture && m.capture.clubId,
       team = m && m.team && m.team.name;
-    var none = { logo: null, photo: null };
+    var none = { logo: null };
     if (!clubId || !team || !mvp) return Promise.resolve(none);
     var key = clubId + '|' + team,
       c = client();
@@ -163,14 +154,15 @@
       .then(function (paths) {
         if (paths) writePaths(key, paths);
         else paths = readPaths()[key] || null; // offline: the last answer
-        var want = pick(paths, mvp);
-        if (!want.logo && !want.photo) return none;
-        return openDb().then(function (db) {
-          return Promise.all([file(db, c, want.logo), file(db, c, want.photo)]);
-        });
-      })
-      .then(function (r) {
-        return r && r.length ? { logo: r[0], photo: r[1] } : none;
+        var logo = paths && paths.logo;
+        if (!logo) return none;
+        return openDb()
+          .then(function (db) {
+            return file(db, c, logo);
+          })
+          .then(function (img) {
+            return { logo: img || null };
+          });
       })
       .catch(function () {
         return none;
@@ -183,5 +175,5 @@
     return Promise.race([work, late]);
   }
 
-  window.VolleyMvpMedia = { load: load, pick: pick, BUCKET: BUCKET };
+  window.VolleyMvpMedia = { load: load, BUCKET: BUCKET };
 })();

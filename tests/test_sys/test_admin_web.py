@@ -166,7 +166,11 @@ def test_16_players_teams_memberships(club, device, run_id):
     p.wait_for_selector("text=Ce numéro est déjà pris dans cette équipe.", timeout=10000)  # 16.11
     p.locator("#adClose").click()
     p.fill("#adQ", player)
-    row_with(p, player, other, team)  # 16.12: one player in the two teams
+    # 16.12: one player in the two teams (two « poste · numéro » pills; the team names are in their tooltips since
+    # 2026-12-26, UI-ADMIN-04)
+    row = row_with(p, player)
+    row.locator("[title='%s']" % other).wait_for(timeout=30000)
+    row.locator("[title='%s']" % team).wait_for(timeout=30000)
     p.reload()  # 16.17: the data comes from the server
     open_club(p, club["club"])
     p.locator("nav a[data-page=players]").click()  # the console opens on its overview (UI-ADMIN-11)

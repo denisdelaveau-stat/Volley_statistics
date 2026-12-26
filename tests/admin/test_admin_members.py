@@ -82,10 +82,13 @@ def test_an_invitation_makes_a_single_use_link_and_can_be_cancelled(browser):
 
 
 def test_the_menu_shows_club_then_staff_then_the_teams(browser):
-    # Product owner 2026-12-26 (UI-ADMIN-55): « Club » replaces « Mon club », « Staff » replaces « Membres », right under it.
+    # Product owner 2026-12-26 (UI-ADMIN-55): « Club » replaces « Mon club », « Staff » replaces « Membres », and the
+    # order Club, Staff, Équipes, Joueurs, Composition, Matchs, Calendrier, Publication.
     page, errors = open_members(browser)
     pages = page.eval_on_selector_all("nav a[data-page]", "els => els.map(e => e.dataset.page)")
-    assert pages.index("members") == pages.index("clubs") + 1 and pages.index("team-list") == pages.index("members") + 1
+    club = ["clubs", "members", "team-list", "players", "teams", "club-matches", "calendar", "publication"]
+    assert [p for p in pages if p in club] == [p for p in club if p in pages]
+    assert pages.index("members") == pages.index("clubs") + 1
     assert page.locator("nav a[data-page=clubs]").inner_text().strip() == "Club"
     assert page.locator("nav a[data-page=members]").inner_text().startswith("Staff")
     assert "Staff" in page.locator("main h1").first.inner_text()
