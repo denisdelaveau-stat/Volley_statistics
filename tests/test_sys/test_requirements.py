@@ -239,6 +239,11 @@ def test_share_24_the_active_club_is_chosen_in_the_settings_and_filters_the_libr
     assert chloe.rpc("accept_invitation", {"p_token": token}) == club["club"]
     chloe.page.reload()
     chloe.page.wait_for_function("!!window.VolleyAccount.userId()")
+    # Since 044 a coach reads the matches of the teams given to him (UI-ADMIN-60): Alice gives her the team of the match.
+    team = alice.rest(f"matches?select=team_id&id=eq.{match_id}")[0]["team_id"]
+    assert team, "the live match has its team"
+    assert alice.rpc("set_staff_teams", {"p_club": club["club"], "p_user": chloe.page.evaluate("window.VolleyAccount.userId()"),
+                                         "p_teams": [team]}) is None
     clubs = chloe.page.evaluate("window.VolleyAccount.clubs()")
     assert {c["kind"] for c in clubs} == {"PERSONAL", "CLUB"}
     personal = next(c["id"] for c in clubs if c["kind"] == "PERSONAL")
