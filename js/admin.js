@@ -2605,7 +2605,7 @@
       '</select><select class="ad-in" id="adPos">' +
       posOpts +
       '</select></div>' +
-      '<div class="ad-card"><table><thead><tr>' +
+      '<div class="ad-card ad-pgrid"><table><thead><tr>' +
       th('name', 'Joueur') +
       th('teams', 'Poste · numéro') +
       '</tr></thead><tbody id="adRows">' +

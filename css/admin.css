@@ -2268,3 +2268,61 @@ tr.ad-hdet td {
   vertical-align: -3px;
   fill: #ffd24a;
 }
+
+/* The list of the players: 1, 2 or 3 players per line according to the width (UI-ADMIN-66). The markup stays a
+   table (sort headers, rows, keyboard); only its layout is a grid. */
+.ad-pgrid table,
+.ad-pgrid thead,
+.ad-pgrid tbody {
+  display: block;
+}
+.ad-pgrid thead tr {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--ad-line);
+  background: color-mix(in srgb, var(--ad-card) 70%, var(--ad-bg));
+}
+.ad-pgrid th {
+  border: 0;
+  background: none;
+}
+.ad-pgrid tbody {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+}
+.ad-pgrid tr.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+  border-bottom: 1px solid var(--ad-row);
+}
+.ad-pgrid tr.row td {
+  border: 0;
+  padding: 8px 12px;
+}
+.ad-pgrid tr.row td:first-child {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ad-pgrid tr.row td:first-child b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ad-pgrid tr.row td:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.ad-pgrid tbody tr:not(.row) {
+  grid-column: 1 / -1;
+}
+.ad-pgrid .ad-av {
+  flex: none;
+  margin-right: 0;
+}

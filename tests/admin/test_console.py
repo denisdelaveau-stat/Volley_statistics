@@ -245,6 +245,18 @@ def test_players_list_full_width_and_the_sheet_opens_in_a_window(browser):
     assert errors == []
 
 
+def test_players_are_listed_on_one_two_or_three_columns_by_the_width(browser):
+    # UI-ADMIN-66: the list of the players fills the width, 1 to 3 players per line (a column is at least 270 px)
+    page, errors = open_console(browser)
+    go(page, "players")
+    ys = lambda: [round(b["y"]) for b in page.evaluate("[...document.querySelectorAll('tr.row')].map(r => r.getBoundingClientRect().toJSON())")]
+    assert len(set(ys())) == 1, "three players on one line on a wide screen"
+    page.set_viewport_size({"width": 390, "height": 800})
+    assert len(set(ys())) == 3, "one player per line on a phone"
+    assert page.locator("th[data-sort=name]").is_visible() and page.locator("th[data-sort=teams]").is_visible()
+    assert errors == []
+
+
 def test_csv_holds_the_rows_shown_for_excel(browser):
     page, errors = open_console(browser)
     go(page, "team-list")
