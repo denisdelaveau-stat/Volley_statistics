@@ -76,13 +76,16 @@ def test_14_1_to_14_3_the_animation_starts_dark_dawns_shows_the_slogan_without_a
     assert page.evaluate("getComputedStyle(document.documentElement).backgroundColor") == "rgb(1, 3, 10)", "14.1: no white"
     at(600)
     night_at = page.evaluate("performance.now()")
+    if night_at >= 1500:
+        # The load of the page ended too late to see the night sky (CI under load, 2026-12-27: WebKit past the 8.2 s of
+        # the animation, both screenshots the same): the animation cannot be followed in this run.
+        context.close()
+        pytest.skip(f"page loaded {night_at:.0f} ms after its start: the animation was already past its night sky")
     night = mean_light(page.screenshot())
-    # The night sky is only checked when the screenshot came early enough (the load of the page can end later).
-    if night_at < 1500:
-        assert night < 40, ("14.2: night sky first", night)
+    assert night < 40, ("14.2: night sky first", night)
     at(5400)
     dawn = mean_light(page.screenshot())
-    assert dawn > min(night, 40) + 5, ("14.2: the dawn lights the screen", night, dawn)
+    assert dawn > night + 5, ("14.2: the dawn lights the screen", night, dawn)
     at(6300)
     words = page.locator("#vhSplash .slogan span").all_inner_texts()
     shot = page.screenshot()

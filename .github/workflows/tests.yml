@@ -64,7 +64,7 @@ jobs:
       # full table as an artifact; under the floor the job fails (SYS-QA-20).
       - name: JavaScript coverage
         run: |
-          python tools/js_coverage.py coverage-js --report coverage-js/report.md --min 0 | tee coverage.txt
+          python tools/js_coverage.py coverage-js --report coverage-js/report.md --min 90 | tee coverage.txt
           status=${PIPESTATUS[0]}
           { echo '```'; cat coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           exit $status
