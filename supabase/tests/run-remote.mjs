@@ -25,6 +25,7 @@ const PROBES = [
     '049_security_pass',
     "(select prosrc from pg_proc where proname = 'set_member') like '%update public.club_members set role%'",
   ],
+  ['041_no_photos', "(select prosrc from pg_proc where proname = 'admin_set_media') like '%NO_PHOTO%'"],
   ['019_club_media', "to_regprocedure('public.media_club(text)') is not null"],
   ['020_planned_matches', "to_regclass('public.planned_matches') is not null"],
   ['021_match_summaries', "to_regprocedure('public.refresh_match_summary(uuid)') is not null"],

@@ -539,7 +539,7 @@ Une évolution de la structure est toujours une **nouvelle migration numérotée
 | `038_club_match_list.sql` | Liste des matchs du club dans la console. | 5 |
 | `039_platform_stats.sql` | Statistiques de la plateforme. | 6 |
 | `040_match_quota_100.sql` | Quota de 100 matchs. | 2 |
-| `041_no_photos.sql` | Plus aucune photo d'équipe ou de joueur ; logo seulement. | aucune |
+| `041_no_photos.sql` | Plus aucune photo d'équipe ou de joueur ; logo seulement. | 4 |
 | `042_staff.sql` | Staff : invitation nominative par e-mail, rôle Administrateur possible. | 26 |
 | `043_staff_teams.sql` | Équipes d'un coach ou d'un marqueur. | 26 |
 | `044_staff_teams_app.sql` | L'appli suit les équipes du staff (lecture des matchs). | 18 |
@@ -549,7 +549,7 @@ Une évolution de la structure est toujours une **nouvelle migration numérotée
 | `048_club_followers.sql` | Abonnés du club pour ses administrateurs. | 7 |
 | `049_security_pass.sql` | Passe de sécurité de l'audit : un coach ne prend ni ne lie un match qu'il ne voit pas ; `set_member` change seulement un rôle ; plus d'invitation sans adresse ; adresse confirmée exigée. | 14 |
 
-Total : 674 vérifications dans 48 fichiers ; la migration 041 n'a pas encore les siennes (lot D de l'audit).
+Total : 678 vérifications dans 49 fichiers, une par migration de 001 à 049.
 
 ## 10. Sécurité : ce qu'il ne faut jamais faire
 

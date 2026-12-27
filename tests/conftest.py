@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "support"))
 from helpers import CHROMIUM
+import js_coverage
 
 BLANK_URI = (Path(__file__).resolve().parent / "support" / "blank.html").as_uri()
 LANGUAGE_KEY = "volleyLive.language.v1"
@@ -73,6 +74,8 @@ class LanguageBrowser:
         page = self._browser.new_page(*args, **kwargs)
         page.add_init_script(LOCAL_MODE_SCRIPT)
         self._opened.append(page)
+        if js_coverage.enabled():
+            _measure(page)
         if (not self._language or self._language == "fr") and not self._role:
             return page
         goto, reload = page.goto, page.reload
@@ -102,6 +105,18 @@ class LanguageBrowser:
         context = self._browser.new_context(*args, **kwargs)
         context.add_init_script(LOCAL_MODE_SCRIPT)
         self._opened.append(context)
+        if js_coverage.enabled():
+            new_page_of_context, close_context = context.new_page, context.close
+
+            def measured_page(*a, **k):
+                return _measure(new_page_of_context(*a, **k))
+
+            def close_measured(*a, **k):
+                for page in context.pages:
+                    js_coverage.forget(page)
+                return close_context(*a, **k)
+
+            context.new_page, context.close = measured_page, close_measured
         return context
 
     def close_opened(self):
@@ -109,6 +124,8 @@ class LanguageBrowser:
         open would keep its context, its app and its timers alive until the end."""
         for item in reversed(self._opened):
             try:
+                if js_coverage.enabled() and hasattr(item, "goto"):
+                    js_coverage.forget(item)
                 item.close()
             except Exception:  # already closed by the test, or the browser is gone
                 pass
@@ -116,6 +133,32 @@ class LanguageBrowser:
 
     def __getattr__(self, name):
         return getattr(self._browser, name)
+
+
+def _measure(page):
+    """JavaScript coverage (VH_COVERAGE, tests/support/js_coverage.py): started before the first load, taken before
+    each navigation, reload and close, so what a page ran is kept when it leaves its document."""
+    js_coverage.start(page)
+    goto, reload, close = page.goto, page.reload, page.close
+
+    def goto_measured(*a, **k):
+        js_coverage.collect(page)
+        return goto(*a, **k)
+
+    def reload_measured(*a, **k):
+        js_coverage.collect(page)
+        return reload(*a, **k)
+
+    def close_measured(*a, **k):
+        js_coverage.forget(page)
+        return close(*a, **k)
+
+    page.goto, page.reload, page.close = goto_measured, reload_measured, close_measured
+    return page
+
+
+def pytest_sessionfinish(session):
+    js_coverage.dump(getattr(session.config, "workerinput", {}).get("workerid", "main"))
 
 
 @pytest.fixture

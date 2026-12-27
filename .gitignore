@@ -14,3 +14,4 @@ AVANCEMENT.md
 
 # Folders built for Cloudflare Pages (tools/build_public.py).
 dist/
+coverage-js/

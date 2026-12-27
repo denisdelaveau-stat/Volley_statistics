@@ -21,6 +21,12 @@ remplacement ») et le cas « stockage plein » d'UI-SUBS. `python tools/spec_fr
 Couverture JavaScript des tests navigateur (Chromium) dans la CI, avec rapport et seuil ; pgTAP pour la migration
 041 ; stabiliser la suite de nuit (2 échecs sur 5 au 27/12).
 
+Fait le 27/12 : la couverture est mesurée dans la CI (`tools/js_coverage.py`, SYS-QA-20 ; rapport dans le résumé du
+run et en artefact, plancher dans `tests.yml`) ; `041_no_photos.test.sql` (4 vérifications : chaque migration de 001 à
+049 a maintenant ses tests) ; les deux nuits rouges : le 25/12, un test resté sur l'ancien titre de la console (corrigé le jour même), le
+24/12, la page spectateur dans WebKit qui manque son événement « load » sous la charge (mesurée maintenant une fois
+dessinée).
+
 ## E — Console découpée
 `js/admin.js` (5 459 lignes) en un fichier par page ; une seule fonction `esc` (aujourd'hui 4) ; tests unitaires des
 parties pures. Aucun changement visible attendu, vérifié par captures (`--only console`).

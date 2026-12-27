@@ -184,7 +184,10 @@ def test_13_main_screens_fit_every_device_language_and_theme(engine, kind, langu
             page.wait_for_timeout(400)
         over = page.evaluate("document.scrollingElement.scrollWidth - window.innerWidth")
         assert over <= 1, (name, kind, language, theme, screen, over)
-    page.goto(SPECTATOR_URI)
+    # The layout is measured once the page is drawn, not at its « load » event: in WebKit the spectator page, which
+    # also opens the server, missed the load event of 30 s twice under the load of the nightly run (2026-12-24).
+    page.goto(SPECTATOR_URI, wait_until="domcontentloaded")
+    page.wait_for_selector("body *", timeout=15000)
     page.wait_for_timeout(500)
     assert page.evaluate("document.scrollingElement.scrollWidth - window.innerWidth") <= 1, (kind, "spectator")
     # WebKit refuses a fetch of a local file from a file:// page (the demo match of the spectator page); served over
