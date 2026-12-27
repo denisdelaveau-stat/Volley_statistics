@@ -28,7 +28,7 @@ do $$ begin perform tests.act_as('47474747-0000-0000-0000-000000000002'); end $$
 select is(public.invitation_preview('tok47') ->> 'club', 'Club Choix 47', 'the preview names the club');
 select is(public.invitation_preview('tok47') ->> 'invited_by', 'Marie Durand', 'and who invited');
 select is(public.invitation_preview('tok47') -> 'teams', '["U18 F"]'::jsonb, 'and the teams given');
-select is((select count(*)::int from public.club_members where club_id = '47474747-1111-0000-0000-000000000001'), 1, 'reading it does not join the club');
+select is((select count(*)::int from public.club_members where club_id = '47474747-1111-0000-0000-000000000001'), 0, 'reading it does not join the club (a non-member sees no member)');
 do $$ begin perform tests.act_as('47474747-0000-0000-0000-000000000003'); end $$;
 select throws_ok($$ select public.invitation_preview('tok47') $$, 'P0001', 'WRONG_ACCOUNT', 'another address reads nothing');
 select throws_ok($$ select public.decline_invitation('tok47') $$, 'P0001', 'WRONG_ACCOUNT', 'and cannot refuse it');
