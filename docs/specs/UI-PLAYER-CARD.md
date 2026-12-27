@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `UI-PLAYER-CARD` |
 | Status | Current |
-| Version | 1.36 |
+| Version | 1.37 |
 | Applies to | Volley Horizon v1.28.0, build 246 and later |
-| Last review | 2026-12-24 |
-| Source of truth | `js/shared-player-model.js` (`VolleyPlayer`: model, catalogue, tiers), `js/shared-player-ui.js` (`VolleyPlayerUI`: role vocabulary, chip, card, counter strip, indicator tile, table, attack panels), `js/shared-score-gap.js` (`VolleyScoreGap`), `css/player-card.css` (role palette, blocks), `js/coach-sheet.js`, `js/coach-sheet-tabs.js` and `css/coach-sheet.css` (the player sheet), `settings.js` (tiers setting). Baseline measured on v1.28.0 build 226 (inventory `docs/VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). |
+| Last review | 2026-12-27 |
+| Source of truth | `js/shared-player-model.js` (`VolleyPlayer`: model, catalogue, tiers), `js/shared-player-ui.js` (`VolleyPlayerUI`: role vocabulary, chip, card, counter strip, indicator tile, table, attack panels), `js/shared-score-gap.js` (`VolleyScoreGap`), `css/player-card.css` (role palette, blocks), `js/coach-sheet.js`, `js/coach-sheet-tabs.js` and `css/coach-sheet.css` (the player sheet), `settings.js` (tiers setting). Baseline measured on v1.28.0 build 226 (inventory `docs/archive/legacy/VolleyLive_Interfaces_Joueur_Inventaire_v3.docx`). |
 | Related specs | UI-COACH-LIVE, UI-COACH-ROSTER, UI-COACH-MATRIX, UI-COACH-SET-SUMMARY, UI-COACH-OPP, UI-COACH-HOME, UI-HOME, SYS-DATA, UI-CAPTURE, UI-SUBS, UI-SETLINEUP, UI-TEAMS, UI-REPORTS-GENERATION, UI-SPECTATOR-RANKING, UI-SPECTATOR-TIMELINE, DOM-STATS, DOM-THRESHOLDS, SYS-ARCH, SYS-DESIGN, SYS-I18N, SYS-PWA, SYS-QA; drafts UI-COACH-DUEL-NEXT, UI-SPECTATOR-FOLLOW |
 
 ## 1. Purpose
@@ -673,3 +673,4 @@ Every requirement is verified by the tests below, by a manual check, or is marke
 | 1.34 | 2026-12-19 | Audit: money time starts at 10 in the deciding set of the match format, set 3 in a best-of-3 match (`-164`); the iPhone size test of `-90` left with the settings card on 2026-12-09; the header follows the history (1.30 to 1.32 of 2026-12-10 and 2026-12-11 came from two branches, 1.33 is older than them). |
 | 1.35 | 2026-12-21 | Audit lot F: `-114` the former key `volleyLive.playerTiers.v1` is no longer deleted at each load, only never read. |
 | 1.36 | 2026-12-24 | Intense theme removed (`-91`). |
+| 1.37 | 2026-12-27 | Audit lot F: the source inventory VolleyLive_Interfaces_Joueur_Inventaire_v3.docx moved to docs/archive/legacy/; dead classes pc-k1-grid, pc-k2-grid, pc-k3-grid removed from css/player-card.css (no visible change). |

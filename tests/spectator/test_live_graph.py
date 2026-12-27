@@ -1,4 +1,4 @@
-"""Acceptance tests for update 10 / Volley Live Capture v1.17.0."""
+"""Acceptance tests for update 10 / Volley Live Capture v1.17.0 (docs/archive/legacy/update 10.docx)."""
 from __future__ import annotations
 
 import json

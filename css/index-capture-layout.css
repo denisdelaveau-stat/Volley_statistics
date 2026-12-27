@@ -1,21 +1,6 @@
 /* v1.1.4 layout: UNDO alone and centred; file buttons at the bottom of the page
    Spec: docs/specs/UI-CAPTURE.md. */
 
-.file-tools-row {
-  display: flex;
-  gap: 10px;
-}
-.file-tools-row button {
-  flex: 1;
-  min-height: 52px;
-  border: 2px solid transparent;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 800;
-  touch-action: manipulation;
-  cursor: pointer;
-}
-
 /* v1.2.0 detail level */
 .su-select {
   width: 100%;

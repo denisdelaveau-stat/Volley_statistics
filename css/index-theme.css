@@ -590,33 +590,6 @@ h2 {
   gap: 6px;
 }
 
-.team-player-row {
-  padding: 12px 0;
-  border-top: 1px solid var(--ix-text, #eef0f3);
-}
-.team-player-row:first-child {
-  border-top: 0;
-}
-
-.team-role-row {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-  margin-top: 8px;
-}
-.team-role-row button {
-  min-height: 40px;
-  border: 2px solid var(--rc, #cbd5e1);
-  background: var(--rb, #fff);
-  color: var(--rt, #334155);
-  border-radius: 9px;
-  font-size: 12px;
-  font-weight: 900;
-}
-.team-role-row button.sel {
-  background: var(--rc);
-  color: var(--rt, #17202a);
-}
 .role-opp {
   --rc: var(--role-opp);
   --rb: var(--role-opp-surface);
@@ -1139,13 +1112,6 @@ h2 {
     min-height: 58px;
   }
 
-  .team-role-row {
-    gap: 4px;
-  }
-  .team-role-row button {
-    font-size: 11px;
-  }
-
   .rotation-circle,
   .roster-ball {
     width: 48px;
@@ -1166,42 +1132,6 @@ h2 {
 }
 /* ---- COURT LAYOUT (capture, player step) ---- */
 
-.bench-row .touch small {
-  font-size: 12px;
-}
-
-.bench-row {
-  display: flex;
-  justify-content: center;
-  align-items: stretch;
-  gap: 8px;
-}
-.bench-row .touch {
-  flex: 0 0 82px;
-  width: 82px;
-  min-height: 44px;
-  padding: 4px 7px;
-  font-size: 17px;
-  line-height: 1;
-  background: #f8fafc;
-  border-style: dashed;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-.bench-row .touch small {
-  font-size: 11px;
-  line-height: 1.05;
-  max-width: 100%;
-}
-
-@media (max-height: 480px) and (orientation: landscape) {
-  .bench-row .touch {
-    min-height: 44px;
-  }
-}
 /* ---- live court: server / libero ---- */
 
 .role-opp {
@@ -1228,10 +1158,6 @@ h2 {
   --rc: var(--role-libero);
   --rb: var(--role-libero-surface);
   --rt: var(--role-libero-text);
-}
-.bench-row .touch[class*='role-'] {
-  border: 3px solid var(--rc);
-  background: var(--rb);
 }
 .touch .rl {
   display: block;
@@ -1441,52 +1367,11 @@ h2 {
   visibility: visible;
 }
 /* v1.6.4 compact BENCH controls: narrower, shorter and centred as a pair. */
-.bench-row {
-  display: flex;
-  justify-content: center;
-  align-items: stretch;
-  gap: 8px;
-}
-.bench-row .touch {
-  flex: 0 0 82px;
-  width: 82px;
-  height: 44px;
-  min-height: 44px;
-  max-height: 44px;
-  overflow: hidden;
-  font-size: 17px;
-  line-height: 1;
-  padding: 3px 7px;
-}
-.bench-row .touch small {
-  display: none;
-}
-.bench-row .touch .rl {
-  font-size: 11px;
-  margin-top: 1px;
-}
-.bench-row .touch .tag {
-  display: none;
-}
 
 @media (max-width: 360px) {
   .board .digit-box {
     min-width: 54px;
     font-size: 36px;
-  }
-  .bench-row {
-    gap: 6px;
-  }
-  .bench-row .touch {
-    flex-basis: 76px;
-    width: 76px;
-  }
-}
-@media (max-height: 480px) and (orientation: landscape) {
-  .bench-row .touch {
-    height: 44px;
-    min-height: 44px;
-    max-height: 44px;
   }
 }
 #homeInstall {
