@@ -1885,7 +1885,10 @@ tr.ad-hdet td {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 10px 0 0;
+  margin: 10px 0 12px;
+}
+.ad-quota-line .ad-mut {
+  white-space: nowrap;
 }
 .ad-qbar {
   width: 260px;

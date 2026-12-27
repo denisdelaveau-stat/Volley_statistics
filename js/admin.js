@@ -724,7 +724,6 @@
     'team-list':
       'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.5 3-6 6-6s6 2.5 6 6M17 11.5a2.5 2.5 0 1 0 0-5M15 14c3 0 6 2 6 5',
     calendar: 'M3 5h18v16H3zM3 10h18M8 3v4M16 3v4',
-    publication: 'M21 3L10 14M21 3l-7 18-4-7-7-4z',
     teams: 'M4 4h16v16H4zM4 12h16M12 4v16',
     players: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6',
     health: 'M3 12h4l3-8 4 16 3-8h4',
@@ -745,7 +744,6 @@
     'club-matches': 'Matchs',
     'team-list': 'Équipes',
     calendar: 'Calendrier',
-    publication: 'Publication',
     teams: 'Composition',
     players: 'Joueurs',
     health: 'Santé',
@@ -865,14 +863,13 @@
       (singleClub() ? navLink('clubs', 'Club') : navLink('clubs', 'Clubs', state.clubs.length)) +
       (d && isAdmin() ? navLink('members', 'Staff', membersCount()) : '') + // UI-ADMIN-55: right under the club
       // Order of the product owner, 2026-12-26 (UI-ADMIN-55): Club, Staff, Équipes, Joueurs, Composition, Matchs,
-      // Calendrier, Publication.
+      // Calendrier.
       (d && !noTeams()
         ? navLink('team-list', 'Équipes', d.teams.length) +
           navLink('players', 'Joueurs', d.players.length) +
           navLink('teams', 'Composition') +
-          navLink('club-matches', 'Matchs', clubMatchCount()) +
-          navLink('calendar', 'Calendrier', state.extra.planned ? calendarCount() : null) +
-          (state.extra.pub ? navLink('publication', 'Publication', pub().pending(state.extra.pub.results) || null) : '')
+          navLink('club-matches', 'Matchs', matchBadge()) +
+          navLink('calendar', 'Calendrier', state.extra.planned ? calendarCount() : null)
         : '') +
       (state.platform
         ? '<small class="ad-nav-h">PLATEFORME</small>' +
@@ -2015,11 +2012,9 @@
       (lines.length ? logLines(lines) : '<p class="ad-note">Aucun changement.</p>')
     );
   }
-  function renderPublication() {
-    var x = state.extra.pub,
-      P = pub(),
-      tab = state.pubTab || 'results';
-    var rule =
+  function pubRuleHtml(x) {
+    var P = pub();
+    return (
       '<div class="ad-card ad-prule"><b>Résultats des matchs finis</b>' +
       '<div class="ad-seg" role="radiogroup" aria-label="Règle des résultats" id="adPubRule">' +
       P.POLICIES.map(function (o) {
@@ -2035,156 +2030,66 @@
       }).join('') +
       '</div><span class="ad-mut">' +
       (P.pending(x.results) ? plural(P.pending(x.results), 'en attente', 'en attente') : 'Rien en attente') +
-      '</span></div>';
-    var tabs =
-      '<div class="ad-ptabs" role="tablist"><button class="ad-btn sm' +
-      (tab === 'results' ? '' : ' ghost') +
-      '" role="tab" aria-selected="' +
-      (tab === 'results') +
-      '" data-pub-tab="results">Résultats de la saison</button><button class="ad-btn sm' +
-      (tab === 'log' ? '' : ' ghost') +
-      '" role="tab" aria-selected="' +
-      (tab === 'log') +
-      '" data-pub-tab="log">Journal</button></div>';
-    var o, body;
-    if (tab === 'log') {
-      o = {
-        page: 'publication-log',
-        file: 'journal-publication.csv',
-        unit: ['ligne', 'lignes'],
-        hint: 'gardé 12 mois',
-        sort: { key: 'at', dir: 'desc' },
-        empty: 'Aucun changement.',
-        rows: (x.log || []).map(function (l) {
-          return Object.assign({ id: String(l.id) }, l);
-        }),
-        columns: [
-          {
-            key: 'at',
-            label: 'Date',
-            value: function (l) {
-              return l.at;
-            },
-            text: function (l) {
-              return cal().when(l.at);
-            },
-          },
-          {
-            key: 'author',
-            label: 'Auteur',
-            value: function (l) {
-              return l.author;
-            },
-          },
-          {
-            key: 'object',
-            label: 'Objet',
-            value: function (l) {
-              return l.object;
-            },
-          },
-          {
-            key: 'action',
-            label: 'Action',
-            value: function (l) {
-              return P.actionText(l.action);
-            },
-          },
-          {
-            key: 'change',
-            label: 'Avant → après',
-            value: function (l) {
-              return P.changeText(l);
-            },
-          },
-        ],
-      };
-      body = listHtml(o);
-    } else {
-      o = {
-        page: 'publication',
-        file: 'publication.csv',
-        unit: ['résultat', 'résultats'],
-        attr: 'pub-row',
-        selected: state.sel.publication,
-        sort: { key: 'date', dir: 'desc' },
-        empty: 'Aucun match fini cette saison.',
-        rows: (x.results || []).map(function (r) {
-          return Object.assign({ id: r.matchId }, r);
-        }),
-        columns: [
-          {
-            key: 'date',
-            label: 'Date',
-            value: function (r) {
-              return r.endedAt;
-            },
-            text: function (r) {
-              return cal().when(r.endedAt);
-            },
-          },
-          {
-            key: 'team',
-            label: 'Équipe',
-            value: function (r) {
-              return r.team || '';
-            },
-          },
-          {
-            key: 'opponent',
-            label: 'Adversaire',
-            value: function (r) {
-              return r.opponent || '';
-            },
-          },
-          {
-            key: 'score',
-            label: 'Score',
-            value: function (r) {
-              return r.setsA + '–' + r.setsB;
-            },
-          },
-          {
-            key: 'mvp',
-            label: 'MVP',
-            value: function (r) {
-              return P.mvpText(r.mvp);
-            },
-            html: function (r) {
-              return r.mvpHidden ? '<s class="ad-mut">' + esc(P.mvpText(r.mvp)) + '</s>' : esc(P.mvpText(r.mvp));
-            },
-          },
-          {
-            key: 'state',
-            label: 'Page publique',
-            value: function (r) {
-              return P.stateOf(r).label;
-            },
-            html: function (r) {
-              return pubTag(r);
-            },
-          },
-        ],
-      };
-      body = split(listHtml(o), resultSheet(resultById(state.sel.publication)));
-    }
-    renderShell(
-      headHtml('Publication', esc(state.data.club.name) + ' · ce que la page publique montre', CSV_BTN) +
-        rule +
-        tabs +
-        body
+      '</span></div>'
     );
-    wireList(o, function (id) {
-      if (tab === 'log') return;
-      state.sel.publication = id;
-      render();
-    });
-    all('[data-pub-tab]').forEach(function (b) {
-      b.onclick = function () {
-        state.pubTab = b.getAttribute('data-pub-tab');
-        render();
-      };
-    });
+  }
+  function pubLogOptions(x) {
+    var P = pub(),
+      o;
+    o = {
+      page: 'publication-log',
+      file: 'journal-publication.csv',
+      unit: ['ligne', 'lignes'],
+      hint: 'gardé 12 mois',
+      sort: { key: 'at', dir: 'desc' },
+      empty: 'Aucun changement.',
+      rows: (x.log || []).map(function (l) {
+        return Object.assign({ id: String(l.id) }, l);
+      }),
+      columns: [
+        {
+          key: 'at',
+          label: 'Date',
+          value: function (l) {
+            return l.at;
+          },
+          text: function (l) {
+            return cal().when(l.at);
+          },
+        },
+        {
+          key: 'author',
+          label: 'Auteur',
+          value: function (l) {
+            return l.author;
+          },
+        },
+        {
+          key: 'object',
+          label: 'Objet',
+          value: function (l) {
+            return l.object;
+          },
+        },
+        {
+          key: 'action',
+          label: 'Action',
+          value: function (l) {
+            return P.actionText(l.action);
+          },
+        },
+        {
+          key: 'change',
+          label: 'Avant → après',
+          value: function (l) {
+            return P.changeText(l);
+          },
+        },
+      ],
+    };
+    return o;
+  }
+  function wirePub(x) {
     all('#adPubRule [role=radio]').forEach(function (b) {
       b.onclick = function () {
         var v = b.getAttribute('data-value');
@@ -2199,7 +2104,7 @@
       b.onclick = function () {
         b.disabled = true;
         call('set_result_publication', {
-          p_match: state.sel.publication,
+          p_match: state.sel['club-matches'],
           p_action: b.getAttribute('data-pub-act'),
         }).then(
           function () {
@@ -4368,7 +4273,6 @@
     else if (state.page === 'players') renderPlayers();
     else if (state.page === 'team-list') renderTeamList();
     else if (state.page === 'calendar') renderCalendar();
-    else if (state.page === 'publication' && state.extra.pub) renderPublication();
     else if (state.page === 'clubs') renderClubs();
     else if (state.page === 'members') renderMembers();
     else if (state.page === 'club-matches') renderClubMatches();
@@ -4954,6 +4858,11 @@
   function clubMatchesOf() {
     return state.matchList && state.matchList.club === state.clubId ? state.matchList : null;
   }
+  // The badge of « Matchs »: the results waiting for the club's agreement when there are some, else the matches.
+  function matchBadge() {
+    var n = state.extra.pub ? pub().pending(state.extra.pub.results) : 0;
+    return n || clubMatchCount();
+  }
   function clubMatchCount() {
     var m = clubMatchesOf();
     return m && m.rows ? m.rows.length : null;
@@ -4978,6 +4887,38 @@
     var r = m.result;
     return r && r.sets && r.sets.length ? r.setsA + '-' + r.setsB : '';
   }
+  function wireMatchTabs() {
+    all('[data-pub-tab]').forEach(function (b) {
+      b.onclick = function () {
+        state.mTab = b.getAttribute('data-pub-tab');
+        render();
+      };
+    });
+  }
+  // The sheet of a match (variant A of 2026-12-27): its public page when finished, then « Supprimer… ».
+  function matchSheet(m, pubOf) {
+    var id = state.sel['club-matches'];
+    var r = m.rows.filter(function (x) {
+      return x.id === id;
+    })[0];
+    if (!r) return '<div class="ad-ph">Choisissez un match.</div>';
+    var pr = pubOf(r);
+    var del =
+      r.status === 'LIVE'
+        ? '<p class="ad-note">Un match en direct ne se supprime pas.</p>'
+        : '<div class="ad-pacts"><button class="ad-btn ghost sm danger" data-match-delete="' +
+          esc(r.id) +
+          '">Supprimer…</button></div>';
+    if (pr) return resultSheet(pr) + del;
+    return (
+      '<h2>' +
+      esc(r.title || 'Match') +
+      '</h2><div class="ad-mut">' +
+      esc([day(r.created_at), r.team, MATCH_STATE[r.status] || r.status].filter(Boolean).join(' · ')) +
+      '</div>' +
+      del
+    );
+  }
   function renderClubMatches() {
     var m = clubMatchesOf();
     if (!m) loadClubMatches();
@@ -4996,11 +4937,23 @@
       if (r.team && teams.indexOf(r.team) < 0) teams.push(r.team);
     });
     teams.sort();
+    var X = state.extra.pub,
+      P = X ? pub() : null,
+      tab = X && state.mTab === 'log' ? 'log' : 'matches';
+    var pubOf = function (r) {
+      return X ? resultById(r.id) : null;
+    };
     var rows = m.rows.filter(function (r) {
-      return (!state.mf.team || r.team === state.mf.team) && (!state.mf.status || r.status === state.mf.status);
+      var pr = pubOf(r);
+      return (
+        (!state.mf.team || r.team === state.mf.team) &&
+        (!state.mf.status ||
+          (state.mf.status === 'PENDING' ? !!pr && pr.state === 'PENDING' : r.status === state.mf.status))
+      );
     });
     var o = {
       page: 'club-matches',
+      selected: X ? state.sel['club-matches'] : undefined,
       file: 'matchs.csv',
       unit: ['match', 'matchs'],
       attr: 'match',
@@ -5054,19 +5007,45 @@
           label: 'Score',
           value: matchScore,
         },
-        {
-          key: 'act',
-          label: '',
-          value: function () {
-            return '';
-          },
-          html: function (r) {
-            return r.status === 'LIVE'
-              ? ''
-              : '<button class="ad-btn ghost sm danger" data-match-delete="' + esc(r.id) + '">Supprimer</button>';
-          },
-        },
-      ],
+      ]
+        .concat(
+          X
+            ? [
+                {
+                  key: 'pub',
+                  label: 'Page publique',
+                  value: function (r) {
+                    var pr = pubOf(r);
+                    return pr ? P.stateOf(pr).label : '';
+                  },
+                  html: function (r) {
+                    var pr = pubOf(r);
+                    return pr ? pubTag(pr) : '';
+                  },
+                },
+              ]
+            : []
+        )
+        .concat(
+          X
+            ? []
+            : [
+                {
+                  key: 'act',
+                  label: '',
+                  value: function () {
+                    return '';
+                  },
+                  html: function (r) {
+                    return r.status === 'LIVE'
+                      ? ''
+                      : '<button class="ad-btn ghost sm danger" data-match-delete="' +
+                          esc(r.id) +
+                          '">Supprimer</button>';
+                  },
+                },
+              ]
+        ),
     };
     var st = m.storage;
     var quota =
@@ -5098,9 +5077,36 @@
         '</select>'
       );
     };
+    var tabs = X
+      ? '<div class="ad-ptabs" role="tablist"><button class="ad-btn sm' +
+        (tab === 'matches' ? '' : ' ghost') +
+        '" role="tab" aria-selected="' +
+        (tab === 'matches') +
+        '" data-pub-tab="matches">Matchs</button><button class="ad-btn sm' +
+        (tab === 'log' ? '' : ' ghost') +
+        '" role="tab" aria-selected="' +
+        (tab === 'log') +
+        '" data-pub-tab="log">Journal de publication</button></div>'
+      : '';
+    var logO = tab === 'log' ? pubLogOptions(X) : null;
+    if (logO) {
+      renderShell(
+        headHtml('Matchs', 'Les matchs enregistrés par le club.', CSV_BTN) +
+          (X ? pubRuleHtml(X) : '') +
+          quota +
+          tabs +
+          listHtml(logO)
+      );
+      wireList(logO, function () {});
+      wirePub(X);
+      wireMatchTabs();
+      return;
+    }
     renderShell(
       headHtml('Matchs', 'Les matchs enregistrés par le club.', CSV_BTN) +
+        (X ? pubRuleHtml(X) : '') +
         quota +
+        tabs +
         '<div class="ad-bar">' +
         searchHtml('club-matches', 'Rechercher un match ou une équipe…') +
         sel(
@@ -5118,13 +5124,21 @@
             ['LIVE', 'En direct'],
             ['ENDED', 'Terminé'],
             ['SCHEDULED', 'Pas commencé'],
-          ],
+          ].concat(X ? [['PENDING', 'À publier']] : []),
           state.mf.status
         ) +
         '</div>' +
-        listHtml(o)
+        (X ? split(listHtml(o), matchSheet(m, pubOf)) : listHtml(o))
     );
-    wireList(o, function () {});
+    wireList(o, function (id) {
+      if (!X) return;
+      state.sel['club-matches'] = id;
+      render();
+    });
+    if (X) {
+      wirePub(X);
+      wireMatchTabs();
+    }
     doc.getElementById('adMatchTeam').onchange = function (e) {
       state.mf.team = e.target.value;
       render();
@@ -5154,6 +5168,7 @@
           onSubmit: function () {
             return call('delete_match', { p_match_id: id }).then(function () {
               toast('Match supprimé');
+              if (state.sel['club-matches'] === id) state.sel['club-matches'] = null;
               return loadClubMatches();
             });
           },

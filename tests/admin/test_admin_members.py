@@ -319,10 +319,10 @@ def test_a_scorer_reads_only(browser):
 
 def test_the_menu_shows_club_then_staff_then_the_teams(browser):
     # Product owner 2026-12-26 (UI-ADMIN-55): « Club » replaces « Mon club », « Staff » replaces « Membres », and the
-    # order Club, Staff, Équipes, Joueurs, Composition, Matchs, Calendrier, Publication.
+    # order Club, Staff, Équipes, Joueurs, Composition, Matchs, Calendrier.
     page, errors = open_members(browser)
     pages = page.eval_on_selector_all("nav a[data-page]", "els => els.map(e => e.dataset.page)")
-    club = ["clubs", "members", "team-list", "players", "teams", "club-matches", "calendar", "publication"]
+    club = ["clubs", "members", "team-list", "players", "teams", "club-matches", "calendar"]
     assert [p for p in pages if p in club] == [p for p in club if p in pages]
     assert pages.index("members") == pages.index("clubs") + 1
     assert page.locator("nav a[data-page=clubs]").inner_text().strip() == "Club"
