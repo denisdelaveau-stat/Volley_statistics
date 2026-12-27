@@ -14,7 +14,9 @@ Rule of the product owner: no visual change is committed before he has seen it. 
   `git worktree add <scratchpad>/wt_before origin/main` (remove it at the end with `git worktree remove`, never `rm`).
 
 ## 2. Screenshots
-Choose `--only` from the screens the change touches (all four when a shared stylesheet changes):
+Choose `--only` from the screens the change touches: `home`, `coach`, `capture`, `spectator`, `console` (all of them
+when a shared stylesheet changes). `console` takes every page of the club console, the sheet of a match and the
+invitation window, in light and dark, on the data of `CONSOLE_STUBS`: no capture script to write by hand.
 ```
 python .claude/skills/before-after/shots.py <scratchpad>/wt_before <scratchpad>/ba/before --only <areas>
 python .claude/skills/before-after/shots.py .                      <scratchpad>/ba/after  --only <areas>

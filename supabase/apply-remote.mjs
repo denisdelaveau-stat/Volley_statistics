@@ -6,6 +6,10 @@
 //   PowerShell:  $env:SUPABASE_DB_URL = "postgresql://postgres.<ref>:<password>@<pooler-host>:5432/postgres"
 //   then:        node supabase/apply-remote.mjs          (lists what is missing, changes nothing)
 //                node supabase/apply-remote.mjs --yes    (applies each missing migration in its own transaction)
+//                node supabase/apply-remote.mjs --yes --baseline
+//                  (the CI, SYS-FACTORY-52: the migrations up to the number in supabase/applied-baseline.txt were applied
+//                  by hand in the SQL editor of the TEST project, so a missing one of them is only recorded, never run;
+//                  the later ones are applied)
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +31,9 @@ if (!/^postgres(ql)?:\/\//.test(url)) {
   process.exit(2);
 }
 const apply = process.argv.includes('--yes');
+const baseline = process.argv.includes('--baseline')
+  ? readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'applied-baseline.txt'), 'utf8').trim()
+  : '';
 const dir = join(dirname(fileURLToPath(import.meta.url)), 'migrations');
 const files = readdirSync(dir)
   .filter((f) => /^\d+_.+\.sql$/.test(f))
@@ -36,6 +43,10 @@ const client = new pg.Client({ connectionString: url, ssl: { rejectUnauthorized:
 await client.connect();
 let code = 0;
 try {
+  await client.query('create schema if not exists supabase_migrations');
+  await client.query(
+    'create table if not exists supabase_migrations.schema_migrations (version text primary key, statements text[], name text)'
+  );
   const done = new Set(
     (await client.query('select version from supabase_migrations.schema_migrations')).rows.map((r) => r.version)
   );
@@ -49,6 +60,14 @@ try {
       const version = f.split('_')[0],
         name = f.slice(version.length + 1, -'.sql'.length),
         sql = readFileSync(join(dir, f), 'utf8');
+      if (baseline && version <= baseline) {
+        await client.query(
+          'insert into supabase_migrations.schema_migrations (version, name, statements) values ($1, $2, $3)',
+          [version, name, []]
+        );
+        console.log('Recorded ' + f + ' (applied by hand before the baseline ' + baseline + ', not run again)');
+        continue;
+      }
       try {
         await client.query('begin');
         await client.query(sql);
