@@ -19,6 +19,9 @@ STUBS = """
   window.__mails = [];
   var transfer = null;
   rpc.admin_club_members = function () { return ok({ members: JSON.parse(JSON.stringify(members)), invitations: invitations.slice(), owner_id: 'u1', transfer: transfer }); };
+  rpc.admin_club_followers = function () { return ok([
+    { user_id: 'f1', name: 'Sam', email: 'sam@exemple.fr', since: '2026-12-26T10:00:00Z', all_teams: true, teams: [] },
+    { user_id: 'f2', name: null, email: 'lea@exemple.fr', since: '2026-12-27T10:00:00Z', all_teams: false, teams: ['U18 F', 'Seniors F'] }]); };
   rpc.propose_club_transfer = function (a) { transfer = { to: a.p_to, from: 'u1', to_me: false }; return ok(null); };
   rpc.cancel_club_transfer = function () { transfer = null; return ok(null); };
   rpc.leave_staff = function () { return ok(null); };
@@ -58,7 +61,7 @@ def test_the_members_and_the_pending_invitations_are_listed(browser):
     text = page.locator("main").inner_text()
     assert "marie@exemple.fr" in text and "vous" in text and "Paul Martin" in text and "paul@exemple.fr" in text
     # one list (variant B): the pending invitation in the same table, « En attente »
-    assert page.locator(".ad-members table").count() == 1
+    assert page.locator(".ad-members:not(.ad-followers) table").count() == 1
     pending = page.locator("tr.ad-pending")
     assert pending.count() == 1 and "Léo Petit" in pending.inner_text() and "En attente" in pending.inner_text()
     assert "Marqueur" in pending.inner_text()
@@ -187,7 +190,7 @@ def test_the_teams_of_a_coach_are_shown_and_changed_in_the_staff_list(browser):
     # UI-ADMIN-60 (variant A, product owner 2026-12-26): a column « Équipes »; « Toutes » for an administrator, « Aucune
     # équipe » for a member without team; « Modifier » opens the check boxes of the teams of the club.
     page, errors = open_members(browser)
-    assert "équipes" in page.locator(".ad-members thead").inner_text().lower()
+    assert "équipes" in page.locator(".ad-members:not(.ad-followers) thead").inner_text().lower()
     me = page.locator(".ad-members tr", has_text="marie@exemple.fr")
     assert "Toutes" in me.locator("td.ad-teams").inner_text()
     paul = page.locator(".ad-members tr", has_text="Paul Martin")
@@ -376,5 +379,19 @@ def test_the_staff_is_grouped_by_role_with_the_main_administrator_first(browser)
     assert [t.split("\n")[0].split(" ")[0] for t in titles] == ["ADMINISTRATEURS", "COACHS", "MARQUEURS"][: len(titles)]
     first = page.locator(".ad-members tbody tr").nth(1)
     assert first.locator(".ad-crown").count() == 1, "the main administrator is first under « Administrateurs »"
+    assert errors == []
+    page.close()
+
+
+def test_the_staff_page_lists_the_people_who_follow_the_club(browser):
+    # Product owner 2026-12-27 (UI-ADMIN-70, migration 048): a section « Abonnés » with the name, the address, what they follow.
+    page, errors = open_as(browser, "ADMIN")
+    page.locator("nav a[data-page=members]").click()
+    page.wait_for_selector("#adFollowers")
+    rows = page.locator("#adFollowers tr.ad-fol")
+    assert rows.count() == 2
+    assert "Abonnés · 2" in page.locator("#adFollowers h2").inner_text()
+    assert "Sam" in rows.nth(0).inner_text() and "sam@exemple.fr" in rows.nth(0).inner_text() and "Tout le club" in rows.nth(0).inner_text()
+    assert "U18 F, Seniors F" in rows.nth(1).inner_text() and "—" in rows.nth(1).inner_text()
     assert errors == []
     page.close()
