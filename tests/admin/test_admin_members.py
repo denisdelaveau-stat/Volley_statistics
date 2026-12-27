@@ -97,14 +97,13 @@ def test_an_invitation_by_name_address_and_role_sends_the_e_mail_and_shows_the_l
     assert "non valide" in page.locator("#adFormErr").inner_text()
     page.fill("#adF_email", "Julie@Exemple.fr")
     page.click("#adFormOk")
-    page.wait_for_selector("#adInviteLink")
+    page.wait_for_selector(".ad-toast.on")
     assert calls(page, "create_staff_invitation") == [{"p_club": "c1", "p_role": "ADMIN", "p_first_name": "Julie",
                                                       "p_last_name": "Bernard", "p_email": "Julie@Exemple.fr", "p_teams": []}]
     mails = page.evaluate("window.__mails")
     assert mails[0][0] == "julie@exemple.fr" and mails[0][1].endswith("rejoindre.html?invite=tok123")
-    assert "julie@exemple.fr" in page.locator("#adInviteSent").inner_text()
-    assert page.locator("#adInviteLink").input_value().endswith("rejoindre.html?invite=tok123")
-    page.click("#adInviteClose")
+    assert "Invitation envoyée à julie@exemple.fr" in page.locator(".ad-toast.on").inner_text()
+    assert page.locator("#adInviteLink").count() == 0, "no link shown: the e-mail only"
     page.wait_for_function("document.querySelectorAll('tr.ad-pending').length === 2")
     assert errors == []
     page.close()
@@ -209,7 +208,7 @@ def test_the_teams_of_a_coach_are_shown_and_changed_in_the_staff_list(browser):
     page.fill("#adF_email", "jo@exemple.fr")
     page.locator("#adF_teams label", has_text="U18 F").click()
     page.click("#adFormOk")
-    page.wait_for_selector("#adInviteLink")
+    page.wait_for_selector(".ad-toast.on")
     assert calls(page, "create_staff_invitation")[-1]["p_teams"] == ["t1"]
     assert errors == []
     page.close()
@@ -225,7 +224,7 @@ def test_a_coach_without_team_sees_nothing_but_a_message(browser):
     page.close()
 
 
-def test_without_the_e_mail_the_link_stays_to_copy(browser):
+def test_without_the_e_mail_the_person_is_told_and_no_link_is_shown(browser):
     page, errors = open_members(browser)
     page.evaluate("""() => { window.VolleyAccount.sendInviteLink = () => Promise.resolve({ ok: false, error: 'SMTP' }); }""")
     page.click("#adInvite")
@@ -233,26 +232,24 @@ def test_without_the_e_mail_the_link_stays_to_copy(browser):
     page.fill("#adF_last", "Bernard")
     page.fill("#adF_email", "julie@exemple.fr")
     page.click("#adFormOk")
-    page.wait_for_selector("#adInviteLink")
-    assert "copiez le lien" in page.locator("#adInviteSent").inner_text()
+    page.wait_for_selector(".ad-toast.on")
+    assert "Renvoyer" in page.locator(".ad-toast.on").inner_text()
+    assert page.locator("#adInviteLink").count() == 0
     assert errors == []
     page.close()
 
 
-def test_a_pending_invitation_is_sent_again_its_link_copied_or_cancelled(browser):
+def test_a_pending_invitation_is_sent_again_or_cancelled(browser):
     page, errors = open_members(browser)
     page.evaluate("""() => { window.VolleyAccount.sendInviteLink = (e, url) => { window.__mails.push([e, url]); return Promise.resolve({ ok: true }); }; }""")
     page.click('[data-invite-resend="i1"]')
     page.wait_for_selector(".ad-toast.on")
     assert page.evaluate("window.__mails")[0] == ["leo@exemple.fr", page.evaluate("location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, '')") + "rejoindre.html?invite=tok456"]
-    page.click('[data-invite-link="i1"]')
-    page.wait_for_selector("#adInviteLink")
-    assert page.locator("#adInviteLink").input_value().endswith("?invite=tok456")
-    page.click("#adInviteClose")
+    assert page.locator("[data-invite-link]").count() == 0, "no « Copier le lien »"
     page.click('[data-invite-revoke="i1"]')
     page.wait_for_function("document.querySelectorAll('tr.ad-pending').length === 0")
     assert calls(page, "revoke_invitation") == [{"p_id": "i1"}]
-    assert calls(page, "renew_staff_invitation") == [{"p_id": "i1"}, {"p_id": "i1"}]
+    assert calls(page, "renew_staff_invitation") == [{"p_id": "i1"}]
     assert errors == []
     page.close()
 
@@ -328,5 +325,22 @@ def test_the_menu_shows_club_then_staff_then_the_teams(browser):
     assert page.locator("nav a[data-page=clubs]").inner_text().strip() == "Club"
     assert page.locator("nav a[data-page=members]").inner_text().startswith("Staff")
     assert "Staff" in page.locator("main h1").first.inner_text()
+    assert errors == []
+    page.close()
+
+
+def test_the_overview_points_at_the_invitations_waiting(browser):
+    page = browser.new_page(viewport={"width": 1280, "height": 860})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.route("**/js/sync-account.js", lambda r: r.fulfill(content_type="text/javascript",
+               body=FAKE_ACCOUNT.replace("  window.VolleyAccount = {", STUBS + "  window.VolleyAccount = {")))
+    page.goto(ADMIN_URI)
+    page.wait_for_selector(".ad-tile")
+    page.wait_for_function("document.querySelector('#adAttention').innerText.indexOf('invitation') >= 0")
+    warn = page.locator("#adAttention [data-go=members]")
+    assert warn.inner_text().endswith("invitation en attente de réponse")
+    warn.click()
+    page.wait_for_selector(".ad-members table")
     assert errors == []
     page.close()

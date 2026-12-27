@@ -1876,10 +1876,6 @@ tr.ad-hdet td {
   width: 20px;
   height: 20px;
 }
-#adInviteLink {
-  width: 100%;
-  margin: 8px 0 4px;
-}
 /* matches of the club (UI-ADMIN-48) */
 .ad-quota-line {
   display: flex;

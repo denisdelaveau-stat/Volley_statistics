@@ -289,6 +289,12 @@
       if (!playersOfTeam(data, t.id).length)
         out.push({ text: 'Équipe « ' + t.name + ' » : aucun joueur', page: 'team-list' });
     });
+    var invites = (extra && extra.invites) || 0;
+    if (invites)
+      out.push({
+        text: invites + (invites > 1 ? ' invitations en attente de réponse' : ' invitation en attente de réponse'),
+        page: 'members',
+      });
     var follow = (extra && extra.follow) || null;
     if (follow) {
       var none = follow.filter(function (f) {
@@ -1167,7 +1173,10 @@
         );
       })
       .join('');
-    var warn = attention(d, x)
+    // The pending invitations come from the Staff list, read once (an administrator only: the others get an error).
+    if (isAdmin() && !membersOf()) loadMembers();
+    var mem = membersOf();
+    var warn = attention(d, Object.assign({}, x, { invites: mem && mem.data ? mem.data.invitations.length : 0 }))
       .map(function (w) {
         return '<button class="ad-warn" data-go="' + w.page + '">⚠ ' + esc(w.text) + '</button>';
       })
@@ -4298,7 +4307,7 @@
       function (data) {
         if (club !== state.clubId) return;
         state.members = { club: club, data: data || { members: [], invitations: [] } };
-        if (state.page === 'members') render();
+        if (state.page === 'members' || state.page === 'overview') render();
       },
       function () {
         if (club !== state.clubId) return;
@@ -4425,9 +4434,7 @@
       esc(day(i.expires_at)) +
       '</span></td><td class="ad-r">' +
       (i.email ? '<button class="ad-btn ghost sm" data-invite-resend="' + esc(i.id) + '">Renvoyer</button> ' : '') +
-      '<button class="ad-btn ghost sm" data-invite-link="' +
-      esc(i.id) +
-      '">Copier le lien</button> <button class="ad-btn ghost sm" data-invite-revoke="' +
+      '<button class="ad-btn ghost sm" data-invite-revoke="' +
       esc(i.id) +
       '">Annuler</button></td></tr>'
     );
@@ -4602,18 +4609,6 @@
         }, fail);
       };
     });
-    all('[data-invite-link]').forEach(function (b) {
-      b.onclick = function () {
-        var id = b.getAttribute('data-invite-link');
-        var inv = m.data.invitations.filter(function (x) {
-          return x.id === id;
-        })[0];
-        call('renew_staff_invitation', { p_id: id }).then(function (r) {
-          loadMembers();
-          linkDialog(inviteUrl(r.token), inv ? inv.role : '', { name: inv ? fullName(inv) : '' });
-        }, fail);
-      };
-    });
     all('[data-member-teams]').forEach(function (b) {
       b.onclick = function () {
         var id = b.getAttribute('data-member-teams');
@@ -4704,8 +4699,8 @@
   }
   function mailError(res) {
     return /rate|limit|seconds/i.test(String((res && res.error) || ''))
-      ? 'Trop d’e-mails envoyés pour l’instant : copiez le lien et envoyez-le vous-même.'
-      : 'L’e-mail automatique n’est pas parti : copiez le lien et envoyez-le vous-même.';
+      ? 'Trop d’e-mails envoyés pour l’instant : réessayez dans quelques minutes avec « Renvoyer ».'
+      : 'L’e-mail n’est pas parti : réessayez avec « Renvoyer » dans la liste.';
   }
   // « + Inviter une personne » (UI-ADMIN-58): first name, last name, address and role; the invitation is accepted only
   // by an account with that address.
@@ -4765,92 +4760,13 @@
         }).then(function (r) {
           loadMembers();
           return sendStaffMail(v.email.toLowerCase(), r.token).then(function (res) {
-            setTimeout(function () {
-              linkDialog(inviteUrl(r.token), v.role, {
-                name: v.first + ' ' + v.last,
-                email: v.email.toLowerCase(),
-                sent: !!(res && res.ok),
-                why: res && res.ok ? '' : mailError(res),
-              });
-            }, 0);
+            if (res && res.ok) toast('Invitation envoyée à ' + v.email.toLowerCase());
+            else toast(mailError(res), true);
           });
         });
       },
     });
   }
-  // info: { name, email, sent, why } after an invitation by e-mail (UI-ADMIN-58).
-  function linkDialog(url, role, info) {
-    info = info || {};
-    var club = (
-      state.clubs.filter(function (k) {
-        return k.id === state.clubId;
-      })[0] || {}
-    ).name;
-    var box = doc.createElement('div');
-    box.id = 'adModal';
-    box.className = 'ad-modal';
-    var mail =
-      'mailto:?subject=' +
-      encodeURIComponent('Invitation : ' + (club || 'club') + ' sur Volley Horizon') +
-      '&body=' +
-      encodeURIComponent(
-        'Bonjour,\n\nVous êtes invité à rejoindre ' +
-          (club || 'le club') +
-          ' comme ' +
-          (ROLE_LABEL[role] || role).toLowerCase() +
-          ' sur Volley Horizon. Ouvrez ce lien (valable 7 jours, à usage unique) :\n' +
-          url +
-          '\n'
-      );
-    box.innerHTML =
-      '<div class="ad-card ad-modal-card" role="dialog" aria-modal="true" aria-labelledby="adLinkT"><h2 id="adLinkT">Lien d’invitation · ' +
-      esc(ROLE_LABEL[role] || role) +
-      '</h2>' +
-      (info.email
-        ? info.sent
-          ? '<p class="ad-ok-box" id="adInviteSent">✓ Un e-mail part vers <b>' +
-            esc(info.email) +
-            '</b>. ' +
-            esc(info.name || '') +
-            ' apparaît dans le staff avec la mention « En attente ».</p>'
-          : '<p class="ad-err" id="adInviteSent">' + esc(info.why) + '</p>'
-        : '') +
-      '<input class="ad-in" id="adInviteLink" readonly value="' +
-      esc(url) +
-      '"><div class="ad-note">' +
-      (info.email
-        ? 'Vous pouvez aussi envoyer ce lien vous-même. Valable 7 jours, il ne sert qu’avec cette adresse.'
-        : 'Envoyez-le à la personne : il ne sera plus affiché ensuite. Valable 7 jours ; un nouveau lien remplace l’ancien.') +
-      '</div>' +
-      '<div class="ad-bar"><a class="ad-btn ghost" id="adInviteMail" href="' +
-      esc(mail) +
-      '">E-mail</a><button type="button" class="ad-btn" id="adInviteCopy">Copier le lien</button><button type="button" class="ad-btn ghost" id="adInviteClose">Fermer</button></div></div>';
-    doc.body.appendChild(box);
-    var input = doc.getElementById('adInviteLink');
-    input.select();
-    doc.getElementById('adInviteClose').onclick = function () {
-      box.remove();
-    };
-    doc.getElementById('adInviteCopy').onclick = function () {
-      var done = function () {
-        toast('Lien copié');
-      };
-      if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText)
-        root.navigator.clipboard.writeText(url).then(done, function () {
-          input.select();
-        });
-      else {
-        input.select();
-        try {
-          doc.execCommand('copy');
-          done();
-        } catch (e) {
-          /* the link stays selected */
-        }
-      }
-    };
-  }
-
   // ------------------------------------------------------------------------------------------ matches (UI-ADMIN-48)
   // Variant A (product owner, 2026-12-25): the matches of the club in a list like the others (search, team, state,
   // sort, CSV), the quota of the club above it, « Supprimer » after typing SUPPRIMER (delete_match), never on a live match.
