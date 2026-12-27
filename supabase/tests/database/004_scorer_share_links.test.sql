@@ -27,7 +27,9 @@ do $$ begin perform tests.act_as('00000000-bbbb-0000-0000-000000000001'); end $$
 select public.grant_club_creation('00000000-bbbb-0000-0000-000000000002', true);
 do $$ begin perform tests.act_as('00000000-bbbb-0000-0000-000000000002'); end $$;
 insert into t_club select public.create_club('Club X4');
-select public.set_member((select id from t_club), '00000000-bbbb-0000-0000-000000000003', 'SCORER');
+reset role; -- the staff joins by an invitation (049: set_member only changes a role)
+insert into public.club_members (club_id, user_id, role) values ((select id from t_club), '00000000-bbbb-0000-0000-000000000003', 'SCORER');
+do $$ begin perform tests.act_as('00000000-bbbb-0000-0000-000000000002'); end $$;
 select public.create_match('44444444-0000-0000-0000-00000000000c', (select id from t_club), 'Match X4');
 insert into t_club_link select public.create_club_link((select id from t_club));
 

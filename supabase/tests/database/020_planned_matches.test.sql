@@ -30,8 +30,12 @@ grant all on t_ids to anon, authenticated;
 
 do $$ begin perform tests.act_as('20202020-0000-0000-0000-000000000001'); end $$;
 insert into t_ids select 'club', public.create_club('Calendrier Volley 20')::text;
-select public.set_member((select v::uuid from t_ids where k = 'club'), '20202020-0000-0000-0000-000000000002', 'COACH');
-select public.set_member((select v::uuid from t_ids where k = 'club'), '20202020-0000-0000-0000-000000000003', 'SCORER');
+reset role; -- the staff joins by an invitation (049: set_member only changes a role)
+insert into public.club_members (club_id, user_id, role) values ((select v::uuid from t_ids where k = 'club'), '20202020-0000-0000-0000-000000000002', 'COACH');
+do $$ begin perform tests.act_as('20202020-0000-0000-0000-000000000001'); end $$;
+reset role; -- the staff joins by an invitation (049: set_member only changes a role)
+insert into public.club_members (club_id, user_id, role) values ((select v::uuid from t_ids where k = 'club'), '20202020-0000-0000-0000-000000000003', 'SCORER');
+do $$ begin perform tests.act_as('20202020-0000-0000-0000-000000000001'); end $$;
 insert into t_ids select 'team', public.admin_create_team((select v::uuid from t_ids where k = 'club'), 'Seniors F')::text;
 select public.set_staff_teams((select v::uuid from t_ids where k = 'club'), '20202020-0000-0000-0000-000000000002',
   array[(select v::uuid from t_ids where k = 'team')]); -- 043: the coach is given the team
@@ -87,6 +91,9 @@ select is(jsonb_array_length(public.team_planned_matches((select v::uuid from t_
 do $$ begin perform tests.act_as('20202020-0000-0000-0000-000000000002'); end $$;
 insert into t_ids select 'm1', public.create_match(gen_random_uuid(), (select v::uuid from t_ids where k = 'club'), 'Seniors F – Les Mouettes')::text;
 insert into t_ids select 'm2', public.create_match(gen_random_uuid(), (select v::uuid from t_ids where k = 'club'), 'Autre')::text;
+-- 049: the scorer links a match he sees, that is a match of his team: the coach names the team first.
+select public.register_match_team((select v::uuid from t_ids where k = 'm1'), 'Seniors F');
+select public.register_match_team((select v::uuid from t_ids where k = 'm2'), 'Seniors F');
 do $$ begin perform tests.act_as('20202020-0000-0000-0000-000000000003'); end $$;
 select lives_ok(format('select public.link_planned_match(%L, %L)', (select v from t_ids where k = 'p1'), (select v from t_ids where k = 'm1')),
   'the scorer links the captured match');

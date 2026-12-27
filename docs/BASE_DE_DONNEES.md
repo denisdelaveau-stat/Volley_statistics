@@ -5,11 +5,11 @@
 | Version | 2.0 |
 | Date | 2026-12-27 |
 | Projet Supabase | `volleylive-test` (PostgreSQL 17, Francfort) |
-| Source | `supabase/migrations/001` à `048` |
+| Source | `supabase/migrations/001` à `049` |
 | Version PDF | `docs/VolleyHorizon_Base_de_donnees.pdf` (version 1.0, migrations 001 à 007 seulement) |
 | Spec | [`docs/specs/SYS-SERVER.md`](specs/SYS-SERVER.md) : exigences, et chaque migration résumée (§6) |
 
-Ce document décrit la base de données Supabase (PostgreSQL) de Volley Horizon : ses tables, ses règles d'accès, ses fonctions et les grands flux. Il est la référence de la structure ; il est écrit d'après les migrations `001` à `048` du dossier `supabase/migrations/`, qui font foi en cas de différence. La section 4 décrit d'abord les tables du socle (001 à 007), puis les colonnes ajoutées et les tables créées par les migrations 008 à 048.
+Ce document décrit la base de données Supabase (PostgreSQL) de Volley Horizon : ses tables, ses règles d'accès, ses fonctions et les grands flux. Il est la référence de la structure ; il est écrit d'après les migrations `001` à `049` du dossier `supabase/migrations/`, qui font foi en cas de différence. La section 4 décrit d'abord les tables du socle (001 à 007), puis les colonnes ajoutées et les tables créées par les migrations 008 à 049.
 
 ## 1. Vue d'ensemble
 
@@ -326,8 +326,8 @@ Rôles d'un compte dans un club : `ADMIN`, `COACH`, `SCORER` (table `club_member
 
 Ce tableau est celui du socle (001 à 007). Les migrations suivantes le complètent :
 
-- **Staff (042 à 047).** Un ADMIN invite par e-mail un administrateur, un coach ou un marqueur ; seul le compte de cette adresse accepte ou refuse l'invitation. Le club a un administrateur principal (`owner_id`), qui ne peut être retiré sans passation.
-- **Équipes du staff (043, 044).** Un coach ou un marqueur ne voit que ses équipes, leurs joueurs, les joueurs sans équipe, les matchs de ses équipes et ceux qu'il a enregistrés ; un ADMIN voit tout le club. Le coach modifie l'équipe, le numéro et le poste des joueurs ; le marqueur lit seulement.
+- **Staff (042 à 047, 049).** Un ADMIN invite par e-mail un administrateur, un coach ou un marqueur ; seul le compte de cette adresse, confirmée, accepte ou refuse l'invitation. Personne n'entre dans le staff sans invitation : `set_member` change seulement le rôle d'un membre, et l'invitation sans adresse de 002 est fermée (049). Le club a un administrateur principal (`owner_id`), qui ne peut être retiré sans passation.
+- **Équipes du staff (043, 044).** Un coach ou un marqueur ne voit que ses équipes, leurs joueurs, les joueurs sans équipe, les matchs de ses équipes et ceux qu'il a enregistrés, et ne peut nommer l'équipe ni lier le match prévu que d'un match qu'il voit (049) ; un ADMIN voit tout le club. Le coach modifie l'équipe, le numéro et le poste des joueurs ; le marqueur lit seulement.
 - **Console (014, 037, 038, 048).** L'administrateur de la plateforme lit et gère tous les clubs. Les ADMIN du club lisent le staff et les invitations, les matchs, et les abonnés du club (nom affiché et adresse e-mail) ; les compteurs de suiveurs restent anonymes pour les coachs.
 - **Lecteurs publics (010, 023).** Un joueur n'apparaît que par son prénom et son numéro ; le numéro de licence n'est jamais public.
 
@@ -547,8 +547,9 @@ Une évolution de la structure est toujours une **nouvelle migration numérotée
 | `046_invitation_welcome.sql` | Page d'accueil après une invitation acceptée. | 9 |
 | `047_invitation_decision.sql` | Accepter ou refuser une invitation. | 12 |
 | `048_club_followers.sql` | Abonnés du club pour ses administrateurs. | 7 |
+| `049_security_pass.sql` | Passe de sécurité de l'audit : un coach ne prend ni ne lie un match qu'il ne voit pas ; `set_member` change seulement un rôle ; plus d'invitation sans adresse ; adresse confirmée exigée. | 14 |
 
-Total : 660 vérifications dans 47 fichiers ; la migration 041 n'a pas encore les siennes (lot D de l'audit).
+Total : 674 vérifications dans 48 fichiers ; la migration 041 n'a pas encore les siennes (lot D de l'audit).
 
 ## 10. Sécurité : ce qu'il ne faut jamais faire
 

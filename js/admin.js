@@ -1444,7 +1444,8 @@
   // One line a piece of information, « Modifier » opens a small window (UI-ADMIN-51, variant A of 2026-12-25).
   function identityHtml(id) {
     if (!id) return '';
-    var site = id.website || '';
+    // Only an http(s) address becomes a link (the base checks it too, 028): never a « javascript: » href.
+    var site = /^https?:\/\/\S+$/.test(id.website || '') ? id.website : '';
     return (
       '<div class="ad-idrow" data-id="full"><span class="ad-mut">Nom complet</span><span class="ad-idv">' +
       (id.fullName ? esc(id.fullName) : '<i class="ad-mut">Non renseigné</i>') +

@@ -39,8 +39,15 @@ select lives_ok($$select public.grant_club_creation('00000000-aaaa-0000-0000-000
 
 do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000002'); end $$;
 insert into t_club select 'X', public.create_club('Club X');
-select lives_ok($$select public.set_member((select id from t_club where name = 'X'), '00000000-aaaa-0000-0000-000000000003', 'SCORER')$$, 'the club admin adds a scorer');
-select lives_ok($$select public.set_member((select id from t_club where name = 'X'), '00000000-aaaa-0000-0000-000000000004', 'COACH')$$, 'and a second coach');
+select throws_ok($$select public.set_member((select id from t_club where name = 'X'), '00000000-aaaa-0000-0000-000000000003', 'SCORER')$$, 'P0001', 'NOT_FOUND',
+  'the club admin cannot add an account without an invitation (049)');
+-- the members join by an invitation in the app (042); here they are written directly
+reset role;
+insert into public.club_members (club_id, user_id, role) values
+  ((select id from t_club where name = 'X'), '00000000-aaaa-0000-0000-000000000003', 'SCORER'),
+  ((select id from t_club where name = 'X'), '00000000-aaaa-0000-0000-000000000004', 'SCORER');
+do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000002'); end $$;
+select lives_ok($$select public.set_member((select id from t_club where name = 'X'), '00000000-aaaa-0000-0000-000000000004', 'COACH')$$, 'the club admin changes the role of a member');
 select lives_ok($$select public.create_match('22222222-0000-0000-0000-00000000000c', (select id from t_club where name = 'X'), 'Match X')$$, 'the coach creates a match');
 do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000001'); end $$;
 select is((select count(*)::int from public.matches), 0, 'the platform administrator reads no match of a club');
@@ -68,22 +75,20 @@ select throws_ok($$select public.delete_match('22222222-0000-0000-0000-000000000
 do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000006'); end $$;
 select is((select count(*)::int from public.matches) + (select count(*)::int from public.clubs where kind = 'CLUB'), 0, 'a coach of another club sees nothing of club X');
 
--- invitation links (SYS-SHARE-37)
-create temp table t_inv (token text);
-grant all on t_inv to anon, authenticated;
+-- invitation links of 002 (SYS-SHARE-37): replaced by the invitation by e-mail (042); 049 closes the old way
 do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000002'); end $$;
-insert into t_inv select public.create_invitation((select id from t_club where name = 'X'), 'COACH');
-select throws_ok($$select public.create_invitation((select id from t_club where name = 'X'), 'ADMIN')$$, 'P0001', 'INVALID_REQUEST',
-  'an invitation cannot give the admin role');
-do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000003'); end $$;
-select throws_ok($$select public.create_invitation((select id from t_club where name = 'X'), 'COACH')$$, 'P0001', 'NOT_FOUND',
-  'a scorer cannot invite');
+select throws_ok($$select public.create_invitation((select id from t_club where name = 'X'), 'COACH')$$, '42501', null,
+  'the invitation without an address can no longer be made (049)');
+reset role;
+insert into public.club_invitations (club_id, role, token_hash, created_by) values
+  ((select id from t_club where name = 'X'), 'COACH', public.token_hash('legacy-002'), '00000000-aaaa-0000-0000-000000000002');
 do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000005'); end $$;
-select lives_ok($$select public.accept_invitation((select token from t_inv))$$, 'an outsider joins by the link');
+select throws_ok($$select public.accept_invitation('legacy-002')$$, 'P0001', 'WRONG_ACCOUNT',
+  'an old invitation without an address is not accepted (049)');
 select is((select count(*)::int from public.club_members where club_id = (select id from t_club where name = 'X')
-  and user_id = '00000000-aaaa-0000-0000-000000000005' and role = 'COACH'), 1, 'with the role of the invitation');
-do $$ begin perform tests.act_as('00000000-aaaa-0000-0000-000000000006'); end $$;
-select throws_ok($$select public.accept_invitation((select token from t_inv))$$, 'P0001', 'NOT_FOUND', 'an invitation is single use');
+  and user_id = '00000000-aaaa-0000-0000-000000000005'), 0, 'the outsider did not join');
+select throws_ok($$select public.invitation_preview('legacy-002')$$, 'P0001', 'WRONG_ACCOUNT', 'nor reads its offer');
+select throws_ok($$select public.decline_invitation('legacy-002')$$, 'P0001', 'WRONG_ACCOUNT', 'nor refuses it');
 
 select * from finish();
 rollback;

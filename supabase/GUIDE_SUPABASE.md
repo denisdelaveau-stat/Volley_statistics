@@ -477,7 +477,7 @@ vérifie d'abord que la publication existe).
 | `create_club(nom)` | crée un club (compte ayant ce droit) |
 | `convert_personal_club()` | transforme l'environnement personnel en club (compte ayant le droit de créer un club) |
 | `set_member(club, compte, rôle)` / `remove_member(club, compte)` | l'ADMIN gère les membres ; le dernier ADMIN ne peut pas être retiré |
-| `create_invitation(club, rôle)` / `accept_invitation(jeton)` / `revoke_invitation(id)` | invitation par lien |
+| `create_staff_invitation(club, rôle, prénom, nom, adresse, équipes)` / `accept_invitation(jeton)` / `revoke_invitation(id)` | invitation par e-mail (`create_invitation` sans adresse est fermée depuis 049) |
 
 Ces fonctions ne sont pas encore utilisées par l'application (tranche B).
 

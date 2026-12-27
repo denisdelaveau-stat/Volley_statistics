@@ -23,8 +23,12 @@ insert into public.club_members (club_id, user_id, role) values
   ('37373737-1111-0000-0000-000000000001', '37373737-0000-0000-0000-000000000002', 'COACH');
 
 do $$ begin perform tests.act_as('37373737-0000-0000-0000-000000000001'); end $$;
-create temp table tok37 as select public.create_invitation('37373737-1111-0000-0000-000000000001', 'SCORER') as t;
+reset role; -- an invitation by e-mail (042); the token is known here
+insert into public.club_invitations (club_id, role, token_hash, created_by, email) values
+  ('37373737-1111-0000-0000-000000000001', 'SCORER', public.token_hash('tok-037'), '37373737-0000-0000-0000-000000000001', 'new37@test.local');
+create temp table tok37 as select 'tok-037'::text as t;
 grant select on tok37 to authenticated, anon;
+do $$ begin perform tests.act_as('37373737-0000-0000-0000-000000000001'); end $$;
 select is(jsonb_array_length(public.admin_club_members('37373737-1111-0000-0000-000000000001') -> 'members'), 2,
   'the administrator reads the two members');
 select is(public.admin_club_members('37373737-1111-0000-0000-000000000001') -> 'members' -> 0 ->> 'role', 'ADMIN',

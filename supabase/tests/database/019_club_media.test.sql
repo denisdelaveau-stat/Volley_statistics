@@ -29,7 +29,9 @@ grant all on t_ids to anon, authenticated;
 
 do $$ begin perform tests.act_as('19191919-0000-0000-0000-000000000001'); end $$;
 insert into t_ids select 'club', public.create_club('Médias Volley 19')::text;
-select public.set_member((select v::uuid from t_ids where k = 'club'), '19191919-0000-0000-0000-000000000002', 'COACH');
+reset role; -- the staff joins by an invitation (049: set_member only changes a role)
+insert into public.club_members (club_id, user_id, role) values ((select v::uuid from t_ids where k = 'club'), '19191919-0000-0000-0000-000000000002', 'COACH');
+do $$ begin perform tests.act_as('19191919-0000-0000-0000-000000000001'); end $$;
 insert into t_ids select 'team', public.admin_create_team((select v::uuid from t_ids where k = 'club'), 'U18 F')::text;
 insert into t_ids select 'player', public.admin_create_player((select v::uuid from t_ids where k = 'club'), 'Lina H.')::text;
 select public.admin_set_membership((select v::uuid from t_ids where k = 'team'), (select v::uuid from t_ids where k = 'player'), 'opp', 9);
