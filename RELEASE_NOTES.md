@@ -1,4 +1,50 @@
-# Volley Horizon v1.29.0 — modes de saisie, serveur et partage
+# Volley Horizon v1.30.0 — pages publiques des clubs, staff et console
+
+## Nouveautés
+
+- **Pages publiques des clubs** : chaque club du répertoire a sa page, avec une adresse stable (le QR code imprimé
+  reste valable). On y voit les matchs à venir, les résultats de la saison avec le MVP, les matchs en direct (avec
+  l'indication d'une vidéo) et le prochain match de chaque équipe. Un bouton « Suivre le club » abonne à toutes ses
+  équipes.
+- **Calendrier et publication** : le club prévoit ses matchs dans la console. Il choisit si un résultat est publié à
+  la fin du match ou après accord d'un administrateur, et il peut retirer un résultat ou son MVP. Un journal garde
+  chaque changement.
+- **MVP du match** : après le dernier set, le coach choisit le MVP parmi les joueurs proposés d'après les chiffres du
+  match, un autre joueur ou toute l'équipe. Une carte MVP au logo du club se partage en deux formats (fil et story),
+  et le MVP figure dans les résultats de la page du club.
+- **Animations dans la Vue spectateur** : une animation plein écran sur un point gagnant de l'équipe (attaque, contre,
+  ace), à la balle de set et à la fin d'un set ou du match, avec les cases « Son » et « Anim. ».
+- **Création d'un club en ligne** : depuis le site, une page « Connexion » et une demande de club. Le club est créé
+  dès que l'adresse e-mail est confirmée, et la personne en devient l'administrateur principal.
+- **Console d'administration** :
+  - « Mon club » : la fiche du club, puis ses équipes ;
+  - « Joueurs » : import d'un fichier CSV, couleurs des postes ;
+  - « Composition » et fiche d'équipe : une seule carte joueur partout ;
+  - « Matchs » : tous les matchs du club, avec le filtre « À publier » et le journal de publication ;
+  - « Statistiques » et « Santé » pour la plateforme ;
+  - plus aucune photo de joueur ni d'équipe, seul le logo du club reste.
+- **Staff du club** :
+  - invitation par e-mail d'un administrateur, d'un coach ou d'un marqueur ;
+  - la personne invitée accepte ou refuse, puis voit une page d'accueil ;
+  - un coach ou un marqueur est rattaché à ses équipes et ne voit que leurs matchs ;
+  - le club a un administrateur principal ;
+  - la carte « Abonnés » donne le nom et l'adresse des personnes qui suivent le club.
+- **Calendrier officiel FFVolley** : préparé (lecture une fois par semaine), mais pas encore activé, en attendant
+  l'accord de la fédération.
+- **Place sur le serveur** : un club garde jusqu'à 100 matchs ; la console prévient à partir de 80 %.
+- **Textes** : l'application dit « vous » partout ; page de confidentialité et autorisation de filmer en version 2.
+- Mot de passe oublié, Vue spectateur installable comme une appli.
+
+## Qualité
+
+- Audits du 19 et du 27 décembre 2026 (`docs/archive/`) : corrections, tests plus rapides (de 17 à environ
+  6 minutes), une suite de bout en bout sur le serveur de test.
+- Les nouvelles migrations sont appliquées au serveur de test par l'intégration continue ; un contrôle de l'état du
+  service tourne chaque nuit.
+
+---
+
+# Volley Horizon v1.29.0 (version précédente) — modes de saisie, serveur et partage
 
 VolleyLive s'appelle désormais **Volley Horizon**. Les matchs déjà enregistrés et les fichiers exportés restent lisibles.
 
@@ -27,51 +73,3 @@ VolleyLive s'appelle désormais **Volley Horizon**. Les matchs déjà enregistr�
 - Après une mise à jour, une bulle « Nouvelle version prête · Recharger » apparaît, jamais pendant une saisie.
 
 ---
-
-# VolleyLive v1.28.0 (version précédente) — saisie runtime FOCUS, SPEED+ et FLOW
-
-## Nouveautés
-
-- Trois modes de saisie partageant le même contrôleur métier :
-  - **FOCUS** : Joueur → Action → Résultat, une décision par écran ;
-  - **SPEED+** : terrain toujours visible et panneau contextuel ;
-  - **FLOW** : Joueur, Action et Résultat visibles simultanément.
-- Le mode se change **directement pendant la capture**, depuis les onglets FOCUS / SPEED+ / FLOW ou le menu de capture.
-- Le mode n’est pas proposé dans SETTINGS et n’altère pas le format du match.
-- Un changement de mode conserve le match, le score, l’historique, l’auteur et l’action déjà sélectionnés.
-- Résultat enregistré immédiatement, sans bouton Valider.
-- Bouton adversaire générique **A**, disponible dans les trois modes sans créer de joueur local.
-- Grille d’actions fixe : SERVICE, RÉCEPTION, PASSE / ATTAQUE, BLOCK, DÉFENSE / RELANCE.
-- Actions préférentielles mises en évidence selon le poste, sans déplacement, présélection ni blocage.
-- Annulation atomique du dernier événement et de son impact sur le score.
-- Protection contre le double tap et identifiant d’événement idempotent.
-
-## Événement runtime
-
-Les événements conservent les propriétés historiques utilisées par VolleyLive et ajoutent les champs canoniques :
-
-- `eventId`, `setNumber`, `authorSide` ;
-- `playerId`, `playerNumber`, `playerRole` ;
-- `actionCode`, `status` ;
-- `scoreBefore`, `scoreAfter` ;
-- `inputMode`, `schemaVersion`.
-
-Les trois modes produisent les mêmes données métier ; seule la propriété technique `inputMode` varie.
-
-## Ergonomie et accessibilité
-
-- Cibles tactiles de 64 px ou plus sur les commandes principales.
-- Rôles identifiés par libellé et couleur pastel.
-- Résultats POSITIF / NEUTRE / ERREUR identifiés par texte, symbole et couleur.
-- FLOW passe en pile verticale sur écran étroit.
-- SPEED+ utilise un terrain compact sans filet.
-- FOCUS est la valeur initiale sur téléphone ; SPEED+ sur largeur supérieure, puis le choix utilisateur est mémorisé dans une préférence runtime séparée.
-- Option de feedback haptique et activation/désactivation de la mise en avant par poste depuis le menu de capture.
-
-## Validation
-
-- 13 tests d’acceptation dédiés aux trois modes et au changement runtime.
-- 127 tests approuvés réussis sur la capture runtime, Coach View, Match Library, Spectator View, rapports, format JSON, PWA et navigation.
-- Contrôles syntaxiques JavaScript réussis.
-- Captures vérifiées en 390 × 844, 820 × 1000 et 1180 × 820.
-- Aucun débordement horizontal aux trois largeurs validées.
