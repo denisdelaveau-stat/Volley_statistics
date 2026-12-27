@@ -22,7 +22,7 @@ Couverture JavaScript des tests navigateur (Chromium) dans la CI, avec rapport e
 041 ; stabiliser la suite de nuit (2 échecs sur 5 au 27/12).
 
 Fait le 27/12 : la couverture est mesurée dans la CI (`tools/js_coverage.py`, SYS-QA-20 ; rapport dans le résumé du
-run et en artefact, plancher dans `tests.yml`) ; `041_no_photos.test.sql` (4 vérifications : chaque migration de 001 à
+run et en artefact ; première mesure 92,4 % des lignes de code, plancher 90 % dans `tests.yml`) ; `041_no_photos.test.sql` (4 vérifications : chaque migration de 001 à
 049 a maintenant ses tests) ; les deux nuits rouges : le 25/12, un test resté sur l'ancien titre de la console (corrigé le jour même), le
 24/12, la page spectateur dans WebKit qui manque son événement « load » sous la charge (mesurée maintenant une fois
 dessinée).
