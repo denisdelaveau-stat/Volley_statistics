@@ -36,8 +36,8 @@ def test_the_site_folder_is_the_site_and_links_the_privacy_page_of_the_app(tmp_p
 
 def test_a_file_over_the_cloudflare_limit_stops_the_build_and_is_named(tmp_path):
     run = build(tmp_path)
-    model = ROOT / "models" / "vosk-model-small-fr-0.22.tar.gz"
-    if model.stat().st_size > 25 * 1024 * 1024:
+    model = ROOT / "models" / "vosk-model-small-fr-0.22.tar.gz"  # only there once fetched (tools/fetch_voice_model.py)
+    if model.is_file() and model.stat().st_size > 25 * 1024 * 1024:
         assert run.returncode == 1 and "vosk-model-small-fr-0.22.tar.gz" in run.stderr
     else:
         assert run.returncode == 0, run.stderr

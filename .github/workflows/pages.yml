@@ -35,6 +35,8 @@ jobs:
           mkdir _site
           git archive HEAD | tar -x -C _site
           touch _site/.nojekyll
+          # The voice model is not in the repository: it is served from the site's own origin (SYS-ARCH-01).
+          python3 tools/fetch_voice_model.py --dest _site/models
           BUILD="$(git rev-list --count HEAD)"
           python3 tools/stamp_build.py --ci "$BUILD" --root _site
           echo "Build $BUILD"

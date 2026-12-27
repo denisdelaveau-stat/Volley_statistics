@@ -8,7 +8,8 @@ déployé sur Cloudflare. Choix : deux projets Pages, le site sur `volleyhorizon
 
 - **Hébergement actuel :** GitHub Pages, gardé jusqu'au contrôle sur Cloudflare.
 - **Limite de taille :** Cloudflare Pages refuse un fichier de plus de 25 Mo. L'archive du modèle vocal
-  (`models/vosk-model-small-fr-0.22.tar.gz`, 40 Mo) doit donc être hébergée ailleurs (traité dans un second temps, voir
+  (`models/vosk-model-small-fr-0.22.tar.gz`, 40 Mo, hors du dépôt depuis le 27/12 : release GitHub `voice-model-fr-0.22`,
+  `tools/fetch_voice_model.py`) doit donc être hébergée ailleurs (traité dans un second temps, voir
   [APRES-1.0.md](APRES-1.0.md)) ; le script s'arrête et la nomme s'il la trouve dans le dossier à publier, d'où
   `--exclude models`.
 - **Dossier publié :** le site est à la racine du dépôt, ce qui correspond à l'option B du guide. Publier la racine

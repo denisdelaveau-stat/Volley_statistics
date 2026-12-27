@@ -13,7 +13,7 @@ python3 serve_local.py
 - `index.html`: Home, setup, live capture, Match Hub and Match Library, Coach View. `spectator.html`: Spectator View (a shared match, a club link, the followed teams). `admin.html`: administration console (club, teams, players, matches, staff; platform screens). `connexion.html`: sign in and sign up; `club-request.html`: request for a new club; `rejoindre.html`: accept or refuse a staff invitation; `aide.html`: help and club guide; `privacy.html`: privacy notice.
 - `js/`: application modules (shared helpers and domain, capture, charts, Coach and Spectator views). Root `*.js` files are page controllers.
 - `statistics/`: shared data adapter (validation and conversions) and reference fixtures.
-- `vendor/`: the bundled libraries (`supabase/`, `qrcode/`, `vosk/`); `models/`: the French speech model of the voice capture (Vosk, 42 MB, downloaded by the app on demand).
+- `vendor/`: the bundled libraries (`supabase/`, `qrcode/`, `vosk/`); `models/`: the French speech model of the voice capture (Vosk, 42 MB, downloaded by the app on demand); it is not in the repository: `python tools/fetch_voice_model.py` fetches it from the release `voice-model-fr-0.22`, and the Pages deployment does the same.
 - `supabase/`: the server (database migrations, the `notify-match-start` function, pgTAP tests, the official calendar job and the health check) and its guides (`supabase/README.md`, `supabase/GUIDE_SUPABASE.md`); `docs/specs/SYS-SERVER.md` specifies it and `docs/BASE_DE_DONNEES.md` describes the database.
 - `site/`: the public site, copied to the site repository on each merge to `main` (`web-sync.yml`).
 - `docs/specs/SYS-ARCH.md`: module map, load order and shared contracts; `docs/specs/SYS-DATA.md`: storage. Start there.
