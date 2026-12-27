@@ -258,17 +258,6 @@ select {
   color: #fff;
   font-weight: 800;
 }
-.ad-me {
-  margin-top: auto;
-  display: grid;
-  gap: 6px;
-  padding: 14px 12px 4px;
-  font-size: 13px;
-  border-top: 1px solid #ffffff1a;
-}
-.ad-me a {
-  color: #9fb6da;
-}
 .ad-app main {
   grid-area: main;
   padding: 22px 30px;
@@ -823,24 +812,17 @@ tr.row:hover td {
   .ad-side {
     padding: 0 10px;
   }
-  .ad-side nav,
-  .ad-me {
+  .ad-side nav {
     display: none;
   }
   .ad-side.open {
     padding: 8px 10px 12px;
   }
-  .ad-side.open nav,
-  .ad-side.open .ad-me {
+  .ad-side.open nav {
     display: grid;
   }
   .ad-side nav a {
     min-height: 44px;
-  }
-  .ad-me a {
-    min-height: 44px;
-    display: flex;
-    align-items: center;
   }
   .ad-app main {
     min-width: 0;

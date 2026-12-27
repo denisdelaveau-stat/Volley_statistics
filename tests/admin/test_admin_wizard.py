@@ -113,8 +113,7 @@ def test_later_leaves_the_wizard_and_it_does_not_come_back_by_itself(browser):
     page.reload()
     page.wait_for_selector(".ad-tile")
     assert page.locator(".wz").count() == 0
-    page.click("#adWizard")
-    page.wait_for_selector(".wz")
+    assert page.locator("#adWizard").count() == 0
     assert errors == []
 
 

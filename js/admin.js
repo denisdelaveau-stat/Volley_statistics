@@ -896,8 +896,7 @@
           navLink('links', 'Liens partagés', pd.links ? pd.links.length : null)
         : '') +
       '</nav>' +
-      '<div class="ad-me">' +
-      '<a href="index.html">← Retour à l’appli</a><a href="aide.html#club" target="_blank" rel="noopener">Aide : créer mon club</a><a href="#" id="adWizard">Création guidée</a></div></aside>' +
+      '</aside>' +
       '<main>' +
       crumbHtml() +
       inner +
@@ -927,13 +926,6 @@
       };
     doc.getElementById('adOut').onclick = function () {
       root.VolleyAccount.signOut().then(start);
-    };
-    var wizardLink = doc.getElementById('adWizard');
-    wizardLink.onclick = function (e) {
-      e.preventDefault();
-      if (root.VolleyAdminWizard) root.VolleyAdminWizard.reopen(wizardContext());
-      state.page = 'wizard';
-      render();
     };
     var burger = doc.getElementById('adMenu');
     burger.onclick = function () {

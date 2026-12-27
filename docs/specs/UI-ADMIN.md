@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-ADMIN` |
 | Status | Current |
-| Version | 3.25 |
+| Version | 3.26 |
 | Applies to | Volley Horizon v1.29.0 (console C1, built 2026-12-18) |
 | Last review | 2026-12-27 |
 | Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`); server: `supabase/migrations/008_players.sql` (functions `admin_*`), `014_admin_console.sql` (platform reads), `019_club_media.sql` (logo and photos); `js/admin-media.js` (`window.VolleyAdminMedia`) |
@@ -37,7 +37,7 @@ bulk preparation; the capture of a match stays in the application.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-ADMIN-01` | **Separate page.** The page `admin.html` is distinct from the application, installed in its cache (works from the cache, reads and writes need the network), and offers a « Retour à l'appli » link. | Product decision |
+| `UI-ADMIN-01` | **Separate page.** The page `admin.html` is distinct from the application, installed in its cache (works from the cache, reads and writes need the network), and has no link back to the application in its menu (removed 2026-12-27). | Product decision |
 | `UI-ADMIN-02` | **Sign-in.** Without a session the page shows a form (e-mail, password); a wrong answer shows « E-mail ou mot de passe incorrect. » ; without configuration it says so. The page never asks for or stores a secret other than through the account of the application. | SYS-SEC |
 | `UI-ADMIN-03` | **Club.** The administered clubs are listed by the server (`admin_clubs`); the first one is opened, a selector changes the club; an account without a club sees « Aucun club à administrer ». | SYS-SERVER |
 | `UI-ADMIN-04` | **Players list.** The page lists the players of the club, each with the position and the number of each of his memberships (column « Poste · numéro »; no team name since 2026-12-26, product owner: the team shows in the tooltip and in the sheet); a search filters on the name or on a team name, two selectors on the team and on the position; the count is shown. | Product decision |
@@ -245,3 +245,4 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | 3.23 | 2026-12-27 | Welcome page after an invitation is accepted (`-65`, migration 046). |
 | 3.24 | 2026-12-27 | Players list on 1, 2 or 3 columns by the width (`-66`). |
 | 3.25 | 2026-12-27 | Player cards like Composition on the page Joueurs (`-67`). |
+| 3.26 | 2026-12-27 | Menu foot links removed: « Retour à l’appli », « Aide : créer mon club », « Création guidée » (`-01`). |
