@@ -344,3 +344,23 @@ def test_the_overview_points_at_the_invitations_waiting(browser):
     page.wait_for_selector(".ad-members table")
     assert errors == []
     page.close()
+
+
+def test_a_refused_invitation_shows_refusee_and_can_be_sent_again(browser):
+    page = browser.new_page(viewport={"width": 1280, "height": 860})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    stub = STUBS + "  invitations.forEach(function (i) { i.declined_at = '2026-12-27T10:00:00Z'; });\n"
+    page.route("**/js/sync-account.js", lambda r: r.fulfill(content_type="text/javascript",
+               body=FAKE_ACCOUNT.replace("  window.VolleyAccount = {", stub + "  window.VolleyAccount = {")))
+    page.goto(ADMIN_URI)
+    page.wait_for_selector(".ad-tile")
+    page.wait_for_function("document.querySelector('#adAttention').innerText.indexOf('refusée') >= 0")
+    assert "invitation en attente" not in page.locator("#adAttention").inner_text()
+    page.locator("nav a[data-page=members]").click()
+    page.wait_for_selector(".ad-members table")
+    assert page.locator("tr.ad-pending .ad-refused").inner_text() == "Refusée"
+    assert "1 refusée" in page.locator("main").inner_text()
+    assert page.locator("[data-invite-resend]").count() == 1
+    assert errors == []
+    page.close()

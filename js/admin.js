@@ -295,6 +295,12 @@
         text: invites + (invites > 1 ? ' invitations en attente de réponse' : ' invitation en attente de réponse'),
         page: 'members',
       });
+    var declined = (extra && extra.refused) || 0;
+    if (declined)
+      out.push({
+        text: declined + (declined > 1 ? ' invitations refusées' : ' invitation refusée'),
+        page: 'members',
+      });
     var follow = (extra && extra.follow) || null;
     if (follow) {
       var none = follow.filter(function (f) {
@@ -1176,7 +1182,13 @@
     // The pending invitations come from the Staff list, read once (an administrator only: the others get an error).
     if (isAdmin() && !membersOf()) loadMembers();
     var mem = membersOf();
-    var warn = attention(d, Object.assign({}, x, { invites: mem && mem.data ? mem.data.invitations.length : 0 }))
+    var warn = attention(
+      d,
+      Object.assign({}, x, {
+        invites: mem && mem.data ? waiting(mem.data).length : 0,
+        refused: mem && mem.data ? refused(mem.data).length : 0,
+      })
+    )
       .map(function (w) {
         return '<button class="ad-warn" data-go="' + w.page + '">⚠ ' + esc(w.text) + '</button>';
       })
@@ -4422,6 +4434,17 @@
       '</td></tr>'
     );
   }
+  // The invitations waiting for an answer, and those the person refused (migration 047).
+  function waiting(d) {
+    return d.invitations.filter(function (i) {
+      return !i.declined_at;
+    });
+  }
+  function refused(d) {
+    return d.invitations.filter(function (i) {
+      return !!i.declined_at;
+    });
+  }
   function inviteRow(i) {
     return (
       '<tr class="ad-pending">' +
@@ -4430,9 +4453,15 @@
       esc(ROLE_LABEL[i.role] || i.role) +
       '</span></td>' +
       teamsCell(i, false) +
-      '<td><span class="ad-pill ad-wait">En attente</span> <span class="ad-mut">expire le ' +
-      esc(day(i.expires_at)) +
-      '</span></td><td class="ad-r">' +
+      '<td>' +
+      (i.declined_at
+        ? '<span class="ad-pill ad-refused">Refusée</span> <span class="ad-mut">le ' +
+          esc(day(i.declined_at)) +
+          '</span>'
+        : '<span class="ad-pill ad-wait">En attente</span> <span class="ad-mut">expire le ' +
+          esc(day(i.expires_at)) +
+          '</span>') +
+      '</td><td class="ad-r">' +
       (i.email ? '<button class="ad-btn ghost sm" data-invite-resend="' + esc(i.id) + '">Renvoyer</button> ' : '') +
       '<button class="ad-btn ghost sm" data-invite-revoke="' +
       esc(i.id) +
@@ -4560,9 +4589,10 @@
         'Staff',
         m && m.data
           ? plural(m.data.members.length, 'membre', 'membres') +
-              (m.data.invitations.length
-                ? ' · ' + plural(m.data.invitations.length, 'invitation en attente', 'invitations en attente')
-                : '')
+              (waiting(m.data).length
+                ? ' · ' + plural(waiting(m.data).length, 'invitation en attente', 'invitations en attente')
+                : '') +
+              (refused(m.data).length ? ' · ' + plural(refused(m.data).length, 'refusée', 'refusées') : '')
           : 'Les personnes qui gèrent le club avec vous, et leur rôle.',
         m && m.data ? '<button class="ad-btn sm" id="adInvite">+ Inviter une personne</button>' : ''
       ) + body

@@ -74,6 +74,7 @@
   body.welcomed header h1 { visibility: hidden; }
   .small { font-size: 12px; color: #8fb3d1; margin: 10px 0 0; text-align: center; }
   button.go.wide { display: block; width: 100%; margin-top: 12px; }
+  button.go.ghost { background: transparent; color: #e8f1ff; border: 1px solid #5f7f9f; }
 </style>
 </head>
 <body>
@@ -123,6 +124,7 @@
       <div class="wcard"><h4 id="wNoT"></h4><ul class="no" id="wNo"></ul></div>
     </div>
     <button class="go wide" id="wGo" type="button"></button>
+    <button class="go wide ghost" id="wRefuse" type="button" hidden></button>
     <p class="small" id="wHelp"></p>
   </section>
 </main>
@@ -156,6 +158,8 @@
         sent: 'Un e-mail vous a été envoyé : ouvrez son lien sur cet appareil pour rejoindre le club.',
         confirm: 'Compte créé. Ouvrez le lien de l’e-mail de confirmation sur cet appareil, puis revenez sur ce lien d’invitation.',
         joined: 'Vous avez rejoint le club.',
+        DECLINED: 'Cette invitation a été refusée : demandez à l’administrateur du club de vous la renvoyer.',
+        refused: 'Invitation refusée. L’administrateur du club le verra dans son Staff.',
         WRONG_ACCOUNT: 'Cette invitation est réservée à une autre adresse e-mail : connectez-vous avec l’adresse qui l’a reçue.',
         hello: 'Bonjour '
       },
@@ -171,6 +175,8 @@
         sent: 'An e-mail has been sent to you: open its link on this device to join the club.',
         confirm: 'Account created. Open the link of the confirmation e-mail on this device, then come back to this invitation link.',
         joined: 'You joined the club.',
+        DECLINED: 'This invitation was declined: ask the club administrator to send it again.',
+        refused: 'Invitation declined. The club administrator will see it in the Staff list.',
         WRONG_ACCOUNT: 'This invitation is for another e-mail address: sign in with the address that received it.',
         hello: 'Hello '
       }
@@ -178,7 +184,7 @@
     // The welcome after the invitation is accepted (UI-ADMIN-65): the club, the role, the teams, what the role allows.
     var W = {
       fr: {
-        title: 'Bienvenue ', by: 'Vous avez été invité par ', roleT: 'Votre rôle', teamsAll: 'Vous voyez toutes les équipes du club.',
+        title: 'Bienvenue ', ask: 'Bonjour ', accept: 'Accepter l’invitation', refuse: 'Refuser', by: 'Vous avez été invité par ', roleT: 'Votre rôle', teamsAll: 'Vous voyez toutes les équipes du club.',
         noTeam: 'Aucune équipe ne vous est confiée pour l’instant : demandez à l’administrateur du club de vous en confier.',
         canT: 'Vous pouvez', noT: 'Pas vous', goApp: 'Ouvrir l’application', goAdmin: 'Ouvrir la console du club',
         help: 'Un doute ? Contactez l’administrateur du club.',
@@ -195,7 +201,7 @@
         }
       },
       en: {
-        title: 'Welcome ', by: 'You were invited by ', roleT: 'Your role', teamsAll: 'You see every team of the club.',
+        title: 'Welcome ', ask: 'Hello ', accept: 'Accept the invitation', refuse: 'Decline', by: 'You were invited by ', roleT: 'Your role', teamsAll: 'You see every team of the club.',
         noTeam: 'No team is given to you yet: ask the club administrator to give you some.',
         canT: 'You can', noT: 'Not you', goApp: 'Open the app', goAdmin: 'Open the club console',
         help: 'Not sure? Contact the club administrator.',
@@ -212,7 +218,7 @@
         }
       }
     };
-    var welcome = null;
+    var welcome = null, choice = false;
     function fill(id, items) {
       var ul = $(id);
       ul.textContent = '';
@@ -224,7 +230,7 @@
       $('wBadge').textContent = String(w.club || '').split(/\s+/).slice(0, 2).map(function (x) { return x.charAt(0); }).join('').toUpperCase();
       $('wClub').textContent = w.club || '';
       $('wCity').textContent = w.city || '';
-      $('wTitle').textContent = t.title + (w.first_name || '') + (w.first_name ? ' !' : '!');
+      $('wTitle').textContent = (choice ? t.ask : t.title) + (w.first_name || '') + (w.first_name ? ' !' : '!');
       $('wBy').textContent = w.invited_by ? t.by + w.invited_by + '.' : '';
       $('wBy').hidden = !w.invited_by;
       $('wRoleT').textContent = t.roleT;
@@ -240,16 +246,21 @@
       $('wNoT').textContent = t.noT;
       fill('wCan', t.can[role] || []);
       fill('wNo', t.no[role] || []);
-      $('wGo').textContent = role === 'ADMIN' ? t.goAdmin : t.goApp;
+      $('wGo').textContent = choice ? t.accept : role === 'ADMIN' ? t.goAdmin : t.goApp;
+      $('wRefuse').textContent = t.refuse;
+      $('wRefuse').hidden = !choice;
       $('wHelp').textContent = t.help;
     }
-    function showWelcome(w) {
+    function showWelcome(w, asChoice) {
       welcome = w;
+      choice = !!asChoice;
+      $('wGo').disabled = false;
       document.body.classList.add('welcomed');
       ['club', 'state', 'paneMe', 'paneOut'].forEach(function (id) { $(id).hidden = true; });
       $('welcome').hidden = false;
       renderWelcome();
-      $('wGo').onclick = function () { location.href = base() + (w.role === 'ADMIN' ? 'admin.html' : 'index.html'); };
+      $('wGo').onclick = asChoice ? accept : function () { location.href = base() + (w.role === 'ADMIN' ? 'admin.html' : 'index.html'); };
+      $('wRefuse').onclick = refuse;
     }
     var EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
     function $(id) { return document.getElementById(id); }
@@ -279,6 +290,8 @@
     } catch (e) {}
     function base() { return location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, ''); }
     function stop(code) {
+      $('welcome').hidden = true;
+      $('state').hidden = false;
       $('state').textContent = MSG[lang][code] || MSG[lang].other;
       $('paneMe').hidden = true;
       $('paneOut').hidden = true;
@@ -310,19 +323,43 @@
         $('paneOut').hidden = false;
       }
     }
+    // Signed in: the person first sees what the invitation offers, then accepts or declines (migration 047).
     function join() {
       var c = client();
       if (!c) return stop('other');
       $('join').disabled = true;
+      Promise.resolve(c.rpc('invitation_preview', { p_token: token })).then(function (r) {
+        $('join').disabled = false;
+        if (r && r.error) return fail(r.error);
+        if (r && r.data && typeof r.data === 'object' && r.data.role) showWelcome(r.data, true);
+        else stop('other');
+      }, function () { $('join').disabled = false; stop('other'); });
+    }
+    function fail(e) {
+      var code = String((e && e.message) || '');
+      if (code.indexOf('WRONG_ACCOUNT') === 0) return stop('WRONG_ACCOUNT');
+      stop(code.indexOf('NOT_FOUND') === 0 ? 'USED' : 'other');
+    }
+    function refuse() {
+      var c = client();
+      if (!c) return stop('other');
+      $('wRefuse').disabled = true;
+      Promise.resolve(c.rpc('decline_invitation', { p_token: token })).then(function (r) {
+        $('wRefuse').disabled = false;
+        if (r && r.error) return fail(r.error);
+        try { localStorage.removeItem(KEY); } catch (e) {}
+        stop('refused');
+        $('state').style.color = '#cfe6ff';
+      }, function () { $('wRefuse').disabled = false; stop('other'); });
+    }
+    function accept() {
+      var c = client();
+      if (!c) return stop('other');
+      $('wGo').disabled = true;
       Promise.resolve(c.rpc('accept_invitation', { p_token: token })).then(function (r) {
         if (r && r.error) {
-          $('join').disabled = false;
-          var code = String(r.error.message || '');
-          if (code.indexOf('WRONG_ACCOUNT') === 0) {
-            $('state').textContent = MSG[lang].WRONG_ACCOUNT;
-            return;
-          }
-          return stop(code.indexOf('NOT_FOUND') === 0 ? 'USED' : 'other');
+          $('wGo').disabled = false;
+          return fail(r.error);
         }
         try { localStorage.removeItem(KEY); } catch (e) {}
         try { if (A.setActiveClub && r && r.data) A.setActiveClub(r.data); } catch (e) {}

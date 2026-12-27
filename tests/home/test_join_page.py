@@ -14,6 +14,7 @@ def stub(state, signed):
             " rpc: function (n, a) { window.__calls.push([n, a]);"
             "   if (n === 'invitation_info') return Promise.resolve(window.__state === 'MISSING' ? { data: null, error: { message: 'NOT_FOUND' } }"
             "     : { data: { club: 'Club Alpha Volley', role: 'COACH', state: window.__state }, error: null });"
+            "   if (n === 'invitation_preview') return Promise.resolve({ data: { club: 'Club Alpha Volley', role: 'COACH', first_name: null, invited_by: null, teams: [] }, error: null });"
             "   return Promise.resolve({ data: 'c9', error: null }); },"
             " auth: {"
             " getSession: function () { return Promise.resolve({ data: { session: window.__session } }); },"
@@ -23,6 +24,13 @@ def stub(state, signed):
             " signOut: function () { window.__session = null; return Promise.resolve({ error: null }); },"
             " signInWithOtp: function (a) { window.__calls.push(['otp', a]); return Promise.resolve({ error: null }); } } }; } };"
             % (state, "{ user: { id: 'u1', email: 'marie@exemple.fr' } }" if signed else "null"))
+
+
+def accept(page):
+    """The person first sees what the invitation offers (migration 047), then accepts."""
+    page.wait_for_selector("#welcome:not([hidden])")
+    assert page.locator("#wRefuse").is_visible()
+    page.click("#wGo")
 
 
 def open_page(browser, state="VALID", signed=False, token="tok123"):
@@ -66,6 +74,7 @@ def test_a_signed_in_account_joins_and_opens_the_application(browser):
     page.wait_for_selector("#paneMe:not([hidden])")
     assert "marie@exemple.fr" in page.locator("#paneMe").inner_text()
     page.click("#join")
+    accept(page)
     page.wait_for_url("**/index.html")
     assert errors == []
 
@@ -76,6 +85,7 @@ def test_signing_in_then_joins(browser):
     page.fill("#email", "paul@exemple.fr")
     page.fill("#pass", "secret-du-test")
     page.click("#go")
+    accept(page)
     page.wait_for_url("**/index.html")
     assert errors == []
 
@@ -110,6 +120,8 @@ def staff_stub(accept_error=None, role="ADMIN", welcome=None):
             " rpc: function (n, a) { window.__calls.push([n, a]);"
             "   if (n === 'invitation_info') return Promise.resolve({ data: " + info + ", error: null });"
             + ("   if (n === 'invitation_welcome') return Promise.resolve({ data: " + welcome + ", error: null });" if welcome else "") +
+            "   if (n === 'invitation_preview') return Promise.resolve(" + (accept if accept_error else "{ data: " + (welcome or "{ club: 'Club Alpha Volley', role: '" + role + "', first_name: 'Julie', invited_by: 'Marie Durand', teams: [] }") + ", error: null }") + ");"
+            "   if (n === 'decline_invitation') return Promise.resolve({ data: null, error: null });"
             "   return Promise.resolve(" + accept + "); },"
             " auth: {"
             " getSession: function () { return Promise.resolve({ data: { session: window.__session } }); },"
@@ -147,6 +159,7 @@ def test_a_staff_link_greets_the_person_and_fills_her_address(browser):
 
 def test_back_from_the_e_mail_the_invitation_is_accepted_by_itself(browser):
     page, errors = open_staff(browser, "?invite=abc123#access_token=AT&refresh_token=RT&type=magiclink")
+    accept(page)
     page.wait_for_url("**/admin.html")  # an administrator lands in the console
     assert errors == []
     page.close()
@@ -173,7 +186,8 @@ WELCOME_COACH = ("{ club: 'Club Atlantique', city: 'Antibes', role: 'COACH', fir
 def test_the_person_who_accepted_lands_on_a_welcome_with_her_club_role_and_teams(browser):
     page, errors = open_staff(browser, "?invite=abc123#access_token=AT&refresh_token=RT&type=magiclink", role="COACH",
                               welcome=WELCOME_COACH)
-    page.wait_for_selector("#welcome:not([hidden])")
+    accept(page)
+    page.wait_for_function("document.getElementById('wRefuse').hidden")
     text = page.locator("#welcome").inner_text()
     assert "Club Atlantique" in text and "Antibes" in text and "Bienvenue Julie !" in text
     assert "invité par Marie Durand" in text and "Coach" in text
@@ -192,7 +206,8 @@ def test_the_welcome_of_an_administrator_leads_to_the_console_and_speaks_english
     admin = ("{ club: 'Club Atlantique', city: null, role: 'ADMIN', first_name: 'Julie', invited_by: null, teams: null }")
     page, errors = open_staff(browser, "?invite=abc123&lang=en#access_token=AT&refresh_token=RT&type=magiclink",
                               welcome=admin)
-    page.wait_for_selector("#welcome:not([hidden])")
+    accept(page)
+    page.wait_for_function("document.getElementById('wRefuse').hidden")
     text = page.locator("#welcome").inner_text()
     assert "Welcome Julie !" in text and "Administrator" in text and "You see every team of the club." in text
     assert "invited by" not in text, "no inviter line when nobody is named"
@@ -210,7 +225,27 @@ def test_a_coach_without_team_is_told_to_ask_the_administrator(browser):
     none = "{ club: 'Club Atlantique', city: 'Antibes', role: 'COACH', first_name: 'Julie', invited_by: 'Marie Durand', teams: [] }"
     page, errors = open_staff(browser, "?invite=abc123#access_token=AT&refresh_token=RT&type=magiclink", role="COACH",
                               welcome=none)
-    page.wait_for_selector("#welcome:not([hidden])")
+    accept(page)
+    page.wait_for_function("document.getElementById('wRefuse').hidden")
     assert "Aucune équipe ne vous est confiée" in page.locator("#wNoTeam").inner_text()
+    assert errors == []
+    page.close()
+
+
+def test_the_invited_person_sees_the_offer_then_can_refuse(browser):
+    page, errors = open_staff(browser, "?invite=abc123#access_token=AT&refresh_token=RT&type=magiclink", role="COACH",
+                              welcome=WELCOME_COACH)
+    page.wait_for_selector("#welcome:not([hidden])")
+    text = page.locator("#welcome").inner_text()
+    assert "Bonjour Julie !" in text and "invité par Marie Durand" in text and "Coach" in text
+    assert page.locator("#wGo").inner_text() == "Accepter l’invitation"
+    assert page.locator("#wRefuse").inner_text() == "Refuser"
+    names = page.evaluate("window.__calls.map(c => c[0])")
+    assert "accept_invitation" not in names, "nothing is joined before the answer"
+    page.click("#wRefuse")
+    page.wait_for_function("document.getElementById('state').textContent.indexOf('refusée') >= 0")
+    names = page.evaluate("window.__calls.map(c => c[0])")
+    assert "decline_invitation" in names and "accept_invitation" not in names
+    assert page.locator("#welcome").is_hidden()
     assert errors == []
     page.close()

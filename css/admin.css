@@ -2172,6 +2172,11 @@ tr.ad-hdet td {
   border: 1px dashed var(--ad-mut);
   color: var(--ad-mut);
 }
+.ad-pill.ad-refused {
+  background: transparent;
+  border: 1px solid #e5484d;
+  color: #e5484d;
+}
 .ad-ok-box {
   margin: 0 0 12px;
   padding: 10px 12px;
