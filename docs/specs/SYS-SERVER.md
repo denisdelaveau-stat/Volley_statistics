@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SERVER` |
 | Status | Current |
-| Version | 1.18 |
+| Version | 1.19 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-27 |
 | Source of truth | `supabase/migrations/001_core.sql` to `018_notification_claim.sql`, `supabase/functions/notify-match-start/`, `supabase/tests/database/` (pgTAP), `supabase/apply-remote.mjs`, `supabase/tests/run-remote.mjs` |
@@ -65,6 +65,7 @@ carries them.
 | `SYS-SERVER-29` | **Teams of the staff** (UI-ADMIN-60, product owner 2026-12-26). `club_staff_teams` (club, member, team; gone with the member or the team) holds the teams given to a coach or a scorer; `set_staff_teams` (administrators) replaces them, a team of another club is refused (`INVALID_REQUEST`); `create_staff_invitation` takes `p_teams` (kept on `club_invitations.team_ids`, none for an administrator) and `accept_invitation` gives them. `sees_team` (administrator, platform administrator, or a member given the team) and `sees_player` (administrator, a player without team, or one of his teams seen) filter `admin_club` (with `scope` ALL or TEAMS; the memberships of the other teams are left out), `club_match_list` and `club_planned_matches`, and guard `admin_set_membership`, `admin_remove_membership`, `save_planned_match` and `delete_planned_match` (`NOT_FOUND`). The functions of the app (`team_planned_matches`, `link_planned_match`, `team_follow_counts`) are unchanged until the second lot. | SYS-SERVER-28 |
 | `SYS-SERVER-30` | **Teams of the staff in the app** (second lot of UI-ADMIN-60). The policies `matches_select` and `match_events_select` (`sees_match`) give a coach or a scorer the matches of his teams and those he recorded, an administrator every match of the club (a scorer still reads no event); `club_match_list` follows the same rule. `register_match_team`: an administrator names any team (created when new), a coach or a scorer only one of his teams, else `TEAM_NOT_GIVEN` and the match keeps no team. `team_planned_matches` and `link_planned_match` keep to his teams. | SYS-SERVER-29 |
 | `SYS-SERVER-31` | **Main administrator** (UI-ADMIN-63, product owner 2026-12-27). `clubs.owner_id` is the main administrator of the club (its creator at first; the oldest administrator for a club that existed; a trigger sets it on creation and on conversion of a personal environment). `propose_club_transfer` (main administrator only, to another administrator of the Staff), `accept_club_transfer` (the person offered only) and `cancel_club_transfer` (the offerer withdraws, the person offered declines) move the responsibility through one pending offer per club (`club_owner_transfers`); nothing changes before the answer. `set_member` and `remove_member` refuse the main administrator (`OWNER_PROTECTED`); `leave_staff` lets any member leave, except the main administrator (`OWNER_MUST_TRANSFER`) and the last administrator (`LAST_ADMIN`); `claim_club_owner` lets an administrator take a club left without main administrator. `admin_club_members` gives `owner` per member, `owner_id` and `transfer`. | UI-ADMIN-63 |
+| `SYS-SERVER-32` | **Welcome of a new member** (UI-ADMIN-65). `invitation_welcome(club)`, for a member of a club only (`NOT_FOUND` otherwise), returns the club name and city, his role and first name, the name of the person who invited him (never an address; null when not invited) and, for a coach or a scorer, the names of his teams (null for an administrator). | UI-ADMIN-65 |
 
 ## 5. States, errors and edge cases
 
@@ -112,6 +113,7 @@ carries them.
 | `043_staff_teams` | Table `club_staff_teams`, column `club_invitations.team_ids`; `sees_team`, `sees_player`, `club_team_ids`, `set_staff_teams`; `create_staff_invitation` with `p_teams` (old signature dropped); `admin_club`, `admin_set_membership`, `admin_remove_membership`, `club_match_list`, `save_planned_match`, `delete_planned_match`, `club_planned_matches`, `accept_invitation`, `admin_club_members` replaced (SYS-SERVER-29). |
 | `044_staff_teams_app` | `sees_match`; policies `matches_select`, `match_events_select` replaced; `club_match_list`, `register_match_team`, `team_planned_matches`, `link_planned_match` replaced (SYS-SERVER-30). |
 | `045_club_owner` | Column `clubs.owner_id`, trigger `clubs_set_owner`, table `club_owner_transfers`; `propose_club_transfer`, `cancel_club_transfer`, `accept_club_transfer`, `claim_club_owner`, `leave_staff`; `set_member`, `remove_member`, `admin_club_members` replaced (`-31`). |
+| `046_invitation_welcome` | `invitation_welcome` (`-32`). |
 | `041_no_photos` | No photo of a team or a player: paths and consents cleared, `admin_set_media` takes the logo only (`NO_PHOTO`), `team_media` gives the logo only (SYS-SERVER-21). |
 
 A second device rebuilds the capture document from the events (`js/sync-document.js`): the last match object, the
@@ -155,6 +157,7 @@ the user as is.
 | `SYS-SERVER-29` | pgTAP `043_staff_teams.test.sql` (26 checks: teams given, team of another club refused, listed in the staff; the administrator sees every team and match; a coach reads his team, its players and the player without team, not the membership of another team; adds a player without team, cannot take a player of another team, put one in or take one out of a team not his; reads the matches of his team only, not the planned matches of another, cannot plan or delete them, plans one of his team; cannot give himself a team; a scorer sees his team, a coach without team none; an invitation keeps the teams of the club and gives them when accepted; a deleted team leaves the staff); `020`, `038` and `042` give the team to their coach |
 | `SYS-SERVER-30` | pgTAP `044_staff_teams_app.test.sql` (18 checks: the administrator reads every match and event and still creates a team by naming it; a coach reads the matches and events of his team and his own match, the console list too, names his team, not another nor a new name, sees the planned matches of his team only and cannot link another; a scorer reads the matches of his team, no event, links a planned match of his team; a coach without team reads no match; a refused name changes and creates nothing); `002` and `020` give the team to their coach and scorer |
 | `SYS-SERVER-31` | pgTAP `045_club_owner.test.sql` (26 checks: the creator is the main administrator; the offer is made only by him, only to an administrator, accepted only by the person offered; nothing changes before; he cannot be removed, demoted or leave; the offer is declined; a member leaves; a club without main administrator is claimed once) |
+| `SYS-SERVER-32` | pgTAP `046_invitation_welcome.test.sql` (9 checks: club, city, role, inviter by name, teams of a coach, first name; an administrator gets no list nor inviter; an outsider reads nothing) |
 
 ## 10. History
 
@@ -183,3 +186,4 @@ the user as is.
 | 1.16 | 2026-12-26 | Migration 043: a coach or a scorer attached to his teams (`-29`), and its pgTAP file. |
 | 1.17 | 2026-12-26 | Migration 044: the app follows the teams of the staff (`-30`), and its pgTAP file. |
 | 1.18 | 2026-12-27 | Migration 045: main administrator, transfer with acceptance, leaving the Staff (`-31`), and its pgTAP file. |
+| 1.19 | 2026-12-27 | Migration 046: welcome of a new member (`-32`), and its pgTAP file. |
