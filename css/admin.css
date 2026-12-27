@@ -1837,6 +1837,14 @@ tr.ad-hdet td {
 .ad-members tr:last-child td {
   border-bottom: 0;
 }
+.ad-members tr.ad-sec td {
+  padding: 14px 8px 6px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ad-mut);
+}
 .ad-members .ad-r {
   text-align: right;
 }
@@ -2172,6 +2180,11 @@ tr.ad-hdet td {
   border: 1px dashed var(--ad-mut);
   color: var(--ad-mut);
 }
+.ad-pill.ad-refused {
+  background: transparent;
+  border: 1px solid #e5484d;
+  color: #e5484d;
+}
 .ad-ok-box {
   margin: 0 0 12px;
   padding: 10px 12px;
@@ -2204,6 +2217,10 @@ tr.ad-hdet td {
     display: inline-block;
     padding: 3px 8px 3px 0;
     border: 0;
+  }
+  .ad-members tr.ad-sec td {
+    display: block;
+    padding: 4px 0;
   }
   .ad-members td.ad-person,
   .ad-members td.ad-teams {

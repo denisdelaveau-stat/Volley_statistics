@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SERVER` |
 | Status | Current |
-| Version | 1.19 |
+| Version | 1.20 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-27 |
 | Source of truth | `supabase/migrations/001_core.sql` to `018_notification_claim.sql`, `supabase/functions/notify-match-start/`, `supabase/tests/database/` (pgTAP), `supabase/apply-remote.mjs`, `supabase/tests/run-remote.mjs` |
@@ -66,6 +66,7 @@ carries them.
 | `SYS-SERVER-30` | **Teams of the staff in the app** (second lot of UI-ADMIN-60). The policies `matches_select` and `match_events_select` (`sees_match`) give a coach or a scorer the matches of his teams and those he recorded, an administrator every match of the club (a scorer still reads no event); `club_match_list` follows the same rule. `register_match_team`: an administrator names any team (created when new), a coach or a scorer only one of his teams, else `TEAM_NOT_GIVEN` and the match keeps no team. `team_planned_matches` and `link_planned_match` keep to his teams. | SYS-SERVER-29 |
 | `SYS-SERVER-31` | **Main administrator** (UI-ADMIN-63, product owner 2026-12-27). `clubs.owner_id` is the main administrator of the club (its creator at first; the oldest administrator for a club that existed; a trigger sets it on creation and on conversion of a personal environment). `propose_club_transfer` (main administrator only, to another administrator of the Staff), `accept_club_transfer` (the person offered only) and `cancel_club_transfer` (the offerer withdraws, the person offered declines) move the responsibility through one pending offer per club (`club_owner_transfers`); nothing changes before the answer. `set_member` and `remove_member` refuse the main administrator (`OWNER_PROTECTED`); `leave_staff` lets any member leave, except the main administrator (`OWNER_MUST_TRANSFER`) and the last administrator (`LAST_ADMIN`); `claim_club_owner` lets an administrator take a club left without main administrator. `admin_club_members` gives `owner` per member, `owner_id` and `transfer`. | UI-ADMIN-63 |
 | `SYS-SERVER-32` | **Welcome of a new member** (UI-ADMIN-65). `invitation_welcome(club)`, for a member of a club only (`NOT_FOUND` otherwise), returns the club name and city, his role and first name, the name of the person who invited him (never an address; null when not invited) and, for a coach or a scorer, the names of his teams (null for an administrator). | UI-ADMIN-65 |
+| `SYS-SERVER-33` | **Answer to an invitation** (UI-ADMIN-68, migration 047). `invitation_preview(token)` gives the club, city, role, first name, inviter and team names of a valid invitation to the account of its address (`WRONG_ACCOUNT` for another, `NOT_FOUND` when used, cancelled, refused or expired) and joins nothing. `decline_invitation(token)` records `declined_at`; a refused invitation cannot be accepted (`accept_invitation` ignores it), `invitation_info` says `DECLINED`, `admin_club_members` returns `declined_at`, and `renew_staff_invitation` (« Renvoyer ») makes it pending again. | UI-ADMIN-68 |
 
 ## 5. States, errors and edge cases
 
@@ -158,6 +159,7 @@ the user as is.
 | `SYS-SERVER-30` | pgTAP `044_staff_teams_app.test.sql` (18 checks: the administrator reads every match and event and still creates a team by naming it; a coach reads the matches and events of his team and his own match, the console list too, names his team, not another nor a new name, sees the planned matches of his team only and cannot link another; a scorer reads the matches of his team, no event, links a planned match of his team; a coach without team reads no match; a refused name changes and creates nothing); `002` and `020` give the team to their coach and scorer |
 | `SYS-SERVER-31` | pgTAP `045_club_owner.test.sql` (26 checks: the creator is the main administrator; the offer is made only by him, only to an administrator, accepted only by the person offered; nothing changes before; he cannot be removed, demoted or leave; the offer is declined; a member leaves; a club without main administrator is claimed once) |
 | `SYS-SERVER-32` | pgTAP `046_invitation_welcome.test.sql` (9 checks: club, city, role, inviter by name, teams of a coach, first name; an administrator gets no list nor inviter; an outsider reads nothing) |
+| `SYS-SERVER-33` | pgTAP `047_invitation_decision.test.sql` (12 checks: preview, nothing joined, another address refused, refusal, a refused invitation not accepted, state DECLINED, shown in the Staff list, sent again then accepted); `tests/test_sys/test_invitations.py` (end to end on the test project) |
 
 ## 10. History
 
@@ -187,3 +189,4 @@ the user as is.
 | 1.17 | 2026-12-26 | Migration 044: the app follows the teams of the staff (`-30`), and its pgTAP file. |
 | 1.18 | 2026-12-27 | Migration 045: main administrator, transfer with acceptance, leaving the Staff (`-31`), and its pgTAP file. |
 | 1.19 | 2026-12-27 | Migration 046: welcome of a new member (`-32`), and its pgTAP file. |
+| 1.20 | 2026-12-27 | Migration 047: answer to an invitation (`-33`), and its pgTAP file. |

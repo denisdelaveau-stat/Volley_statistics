@@ -136,7 +136,7 @@ def test_the_main_administrator_is_marked_and_transmits_the_responsibility(brows
     page, errors = open_as(browser, "ADMIN")
     page.locator("nav a[data-page=members]").click()
     page.wait_for_selector(".ad-members table")
-    rows = page.locator(".ad-members tbody tr")
+    rows = page.locator(".ad-members tbody tr:not(.ad-sec)")
     assert rows.nth(0).locator(".ad-crown").count() == 1 and page.locator(".ad-crown").count() == 1
     assert "principal" in rows.nth(0).inner_text()
     assert page.locator('[data-member-remove="u1"]').count() == 0 and page.locator("#adLeave").count() == 0
@@ -342,5 +342,39 @@ def test_the_overview_points_at_the_invitations_waiting(browser):
     assert warn.inner_text().endswith("invitation en attente de réponse")
     warn.click()
     page.wait_for_selector(".ad-members table")
+    assert errors == []
+    page.close()
+
+
+def test_a_refused_invitation_shows_refusee_and_can_be_sent_again(browser):
+    page = browser.new_page(viewport={"width": 1280, "height": 860})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    stub = STUBS + "  invitations.forEach(function (i) { i.declined_at = '2026-12-27T10:00:00Z'; });\n"
+    page.route("**/js/sync-account.js", lambda r: r.fulfill(content_type="text/javascript",
+               body=FAKE_ACCOUNT.replace("  window.VolleyAccount = {", stub + "  window.VolleyAccount = {")))
+    page.goto(ADMIN_URI)
+    page.wait_for_selector(".ad-tile")
+    page.wait_for_function("document.querySelector('#adAttention').innerText.indexOf('refusée') >= 0")
+    assert "invitation en attente" not in page.locator("#adAttention").inner_text()
+    page.locator("nav a[data-page=members]").click()
+    page.wait_for_selector(".ad-members table")
+    assert page.locator("tr.ad-pending .ad-refused").inner_text() == "Refusée"
+    assert "1 refusée" in page.locator("main").inner_text()
+    assert page.locator("[data-invite-resend]").count() == 1
+    assert errors == []
+    page.close()
+
+
+def test_the_staff_is_grouped_by_role_with_the_main_administrator_first(browser):
+    # Product owner 2026-12-27: sections Administrateurs, Coachs, Marqueurs; the main administrator opens the first one;
+    # the invitations stand in the section of their role.
+    page, errors = open_as(browser, "ADMIN")
+    page.locator("nav a[data-page=members]").click()
+    page.wait_for_selector(".ad-members table")
+    titles = page.locator("tr.ad-sec").all_inner_texts()
+    assert [t.split("\n")[0].split(" ")[0] for t in titles] == ["ADMINISTRATEURS", "COACHS", "MARQUEURS"][: len(titles)]
+    first = page.locator(".ad-members tbody tr").nth(1)
+    assert first.locator(".ad-crown").count() == 1, "the main administrator is first under « Administrateurs »"
     assert errors == []
     page.close()
