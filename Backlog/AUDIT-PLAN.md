@@ -31,6 +31,14 @@ dessinée).
 `js/admin.js` (5 459 lignes) en un fichier par page ; une seule fonction `esc` (aujourd'hui 4) ; tests unitaires des
 parties pures. Aucun changement visible attendu, vérifié par captures (`--only console`).
 
+Fait le 27/12 : `js/admin.js` (5 460 lignes) devient un noyau de 1 520 lignes (modèle, état, appels au serveur, cadre,
+listes, connexion) et six fichiers de pages `js/admin-page-*.js` (club, calendrier et publication, joueurs et
+composition, plateforme, staff, matchs), installés sur le noyau `K`. Le code des pages est inchangé ; un appel vers une
+autre page passe par `K`. Un seul `esc` : `VolleyDom.esc` (`js/match-mvp.js` n'a plus sa copie). Vérifié par les 107
+tests de la console, `tests/unit/admin-pages.test.js` (chaque nom lu sur `K` est fourni) et les captures de la console
+(79 écrans sur 80 identiques, le dernier à 11 pixels d'anticrénelage près). Les parties pures restent testées par
+`admin-model.test.js` ; la couverture mesurée (lot D) suit le reste.
+
 ## F — Ménage
 Ranger `docs/` (20 fichiers en vrac, anciennes captures `docs/screens_*`), sortir les gros binaires (modèle Vosk
 41 Mo, .docx, PDF en double avec `site/downloads/`), classes CSS mortes confirmées par captures, stash et note périmée.

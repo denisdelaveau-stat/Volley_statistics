@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-ARCH` |
 | Status | Current |
-| Version | 1.21 |
+| Version | 1.22 |
 | Applies to | Volley Horizon v1.30.0 |
 | Last review | 2026-12-27 |
 | Source of truth | `index.html`, `spectator.html`, `admin.html`, `connexion.html`, `club-request.html`, `rejoindre.html`, `aide.html`, `privacy.html`, `js/`, `vendor/`, `statistics/adapter.js`, `eslint.config.js` (global namespaces) |
@@ -76,7 +76,7 @@ against the pages.
 
 `spectator.html`, in the head: `js/shared-dom.js`, `js/shared-domain.js`, `js/shared-theme.js`, `js/shared-role.js`; in the body: `js/i18n/fr.js`, `js/i18n/en.js`, `js/shared-i18n.js`, `js/shared-player-ui.js`, `VolleyI18n.apply()` (inline), `statistics/adapter.js`, `js/shared-player-model.js`, `coach-live-config.js`, `spectator-live-config.js`, `js/spectator-core.js`, `js/spectator-live-score.js`, `js/shared-ranking.js`, `js/spectator-ranking.js`, `js/spectator-follow-model.js`, `js/coach-roster-model.js`, `js/spectator-follow-form.js`, `js/spectator-follow-alerts.js`, `js/spectator-follow-stats.js`, `js/spectator-follow.js`, `js/spectator-timeline.js`, `js/spectator-graph.js`, `js/spectator-celebrations.js`, `js/spectator-effects.js`, `js/spectator-wmn.js`, `js/spectator-wmn-view.js`, `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-account.js`, `js/sync-document.js`, `js/sync-share-view.js`, `js/spectator-share.js`, `js/spectator-club-page.js`, `js/spectator-team-page.js`, `js/spectator-clubs.js`, `vendor/qrcode/qrcode.js`, `js/invite-kit.js`, `js/spectator-page-share.js`, `js/spectator-mvp.js`, `spectator.js`, `js/shared-video.js`, `js/spectator-video.js`, `js/spectator-video-share.js`, `js/sync-library.js`, `js/push-config.js`, `js/push.js`, `js/index-pwa.js`, `js/spectator-notify.js`.
 
-`admin.html`: `js/shared-dom.js`, `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-account.js`, `js/admin-media.js`, `js/admin-calendar.js`, `js/ffv-parser.js`, `js/admin-official.js`, `js/admin-wizard.js`, `js/admin-publication.js`, `js/admin.js`.
+`admin.html`: `js/shared-dom.js`, `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-account.js`, `js/admin-media.js`, `js/admin-calendar.js`, `js/ffv-parser.js`, `js/admin-official.js`, `js/admin-wizard.js`, `js/admin-publication.js`, `js/admin-page-clubs.js`, `js/admin-page-calendar.js`, `js/admin-page-players.js`, `js/admin-page-platform.js`, `js/admin-page-staff.js`, `js/admin-page-matches.js`, `js/admin.js`.
 
 `connexion.html`: `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-account.js`.
 
@@ -150,6 +150,7 @@ against the pages.
 | `VolleySpectatorMvp` | `js/spectator-mvp.js` | MVP announced in the Spectator View | UI-COACH-MVP |
 | `VolleyClubPage`, `VolleyTeamPage`, `VolleyPageShare` | `js/spectator-club-page.js`, `js/spectator-team-page.js`, `js/spectator-page-share.js` | Public club and team pages, their sharing | UI-SPECTATOR, SYS-SHARE |
 | `VolleyAdmin` | `js/admin.js` | Admin console | UI-ADMIN |
+| `VolleyAdminPages` | `js/admin-page-clubs.js`, `js/admin-page-calendar.js`, `js/admin-page-players.js`, `js/admin-page-platform.js`, `js/admin-page-staff.js`, `js/admin-page-matches.js` | Pages of the console (one file per group of pages), installed by `js/admin.js` with its kernel (state, server calls, shared helpers); a page reads another page's names on the kernel at call time | UI-ADMIN |
 | (none) | `js/splash.js`, `js/index-pwa.js`, `js/index-capture-tools.js` | Launch animation; offline cache and install hint; capture screen controller (members of `VolleyCapture`, 7.3) | UI-HOME, SYS-PWA, UI-CAPTURE |
 | `VolleyAdminMedia`, `VolleyAdminCalendar`, `VolleyAdminOfficial`, `VolleyAdminWizard`, `VolleyAdminPublication` | `js/admin-media.js`, `js/admin-calendar.js`, `js/admin-official.js`, `js/admin-wizard.js`, `js/admin-publication.js` | Console parts: club logo, calendar, official page of a team, club creation wizard, publication | UI-ADMIN, SYS-OFFICIAL |
 | `VolleyFfv` | `js/ffv-parser.js` | Reader of an official FFVolley calendar page (pure; also run by `supabase/official-sync.mjs`) | SYS-OFFICIAL |
@@ -179,7 +180,7 @@ parsed (SYS-I18N). Accessibility rules are specified per screen (UI-*) and globa
 | `SYS-ARCH-08` | `tests/capture/test_history_delete.py::test_delete_rolls_back_sideout_rotation`, `::test_deleted_state_persists_after_reload` |
 | `SYS-ARCH-09` | `tests/unit/` (rules loaded in a Node `vm` context without DOM: `tests/unit/load-browser-scripts.js`) |
 | `SYS-ARCH-10` | `tests/unit/court-consistency.test.js` « rotation engine and adapter give the same players on court at every event » |
-| `SYS-ARCH-11` | `tests/unit/storage-keys.test.js` (every literal key is in the map and in an allowed module); `tests/unit/storage.test.js` « returns the stored value »; `tests/unit/shared-domain.test.js` |
+| `SYS-ARCH-11` | `tests/unit/storage-keys.test.js` (every literal key is in the map and in an allowed module); `tests/unit/storage.test.js` « returns the stored value »; `tests/unit/shared-domain.test.js`; `tests/unit/admin-pages.test.js` (one escaping, the pages of the console on their kernel) |
 
 ## 10. History
 
@@ -207,3 +208,4 @@ parsed (SYS-I18N). Accessibility rules are specified per screen (UI-*) and globa
 | 1.19 | 2026-12-23 | Passe 1.0 saisie (S07): `VolleyGamepad` keeps the physical controller only, the touch GAMEPAD mode is removed. |
 | 1.20 | 2026-12-24 | Themes: Intense removed. |
 | 1.21 | 2026-12-27 | Lot C review (audit 2026-12-27): eight pages in -02 (connexion, club-request, rejoindre, aide); 7.1 regenerated from the pages (console parts, MVP, club and team pages, planned match) and checked by tests/unit/arch-load-order.test.js; 7.2 names the modules added since (MVP, celebrations, club pages, console parts, FFVolley reader). |
+| 1.22 | 2026-12-27 | Audit lot E: load order of admin.html with the six js/admin-page-*.js before js/admin.js (7.1); namespace row VolleyAdminPages (7.2); -11 holds: js/match-mvp.js no longer keeps its own copy of esc. |
