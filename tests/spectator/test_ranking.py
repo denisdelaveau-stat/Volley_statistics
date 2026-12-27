@@ -54,6 +54,12 @@ def test_ranking_filters_and_values_are_derived_from_official_json(browser):
     assert page.locator(".ranking-row").count() == 1
     assert page.locator(".ranking-player b").inner_text() == "Alex"
     assert page.locator(".ranking-value b").inner_text() == "2"
+    # UI-SPECTATOR-RANKING-06: on the Service card the points are aces, on Defence balls kept in play.
+    assert "0 ace" in page.locator(".ranking-row").first.inner_text()
+    page.locator("#rankingCategory").select_option("defence")
+    page.locator("#rankingView").select_option("highlight")
+    assert "en jeu" in page.locator("#rankingCards").inner_text()
+    assert " pts" not in page.locator("#rankingCards").inner_text()
     assert not errors
     page.close()
 

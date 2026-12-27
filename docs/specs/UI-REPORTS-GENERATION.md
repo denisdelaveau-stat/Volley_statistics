@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-REPORTS-GENERATION` |
 | Status | Current |
-| Version | 1.4 |
+| Version | 1.5 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-10 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/report-model.js` (`window.VolleyReportModel`: model, metric registry, invariants, SHA-256), `js/report-html.js` (`window.VolleyReportHtml`: HTML document, print style, embedded script, file names), `js/report.js` (`window.VolleyReportBuild`: load, validate, normalise), `match-hub.js` (« Rapports de match » buttons), `index.html` (`#matchReportDialog`) |
 | Related specs | UI-REPORTS (dialog and simple exports), a dedicated PDF engine (bookmarks, fonts, worker: not planned, dropped 2026-12-20), UI-COACH-SET-SUMMARY (metrics and lead rules), UI-COACH-OPP (attack efficiency), SYS-SUMMARY (draft), DOM-STATS, SYS-JSON, SYS-SEC |
 
@@ -56,7 +56,7 @@ View.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-REPORTS-GENERATION-11` | One `.html` file: style, script and the escaped model embedded; content rendered at generation, readable without JavaScript, default state = the printed content. Sections: cover (teams, sets won, set scores, date, « match non terminé » when partial), contents, 1 Points clés, 2 Indicateurs (cards of the chosen scope and a table by set), 3 Origine des points (bars by cause with a legend and a text alternative), 4 Rotations (strip and table), 5 Joueurs (comparison table), 6 Fiches joueurs, 7 Remplacements et temps morts, Annexe (definitions, data quality, generation). | Progressive enhancement |
+| `UI-REPORTS-GENERATION-11` | One `.html` file: style, script and the escaped model embedded; content rendered at generation, readable without JavaScript, default state = the printed content. Sections: cover (teams, sets won, set scores, date, « match non terminé » when partial, and the MVP block when an MVP was chosen: UI-COACH-MVP-40), contents, 1 Points clés, 2 Indicateurs (cards of the chosen scope and a table by set), 3 Origine des points (bars by cause with a legend and a text alternative), 4 Rotations (strip and table), 5 Joueurs (comparison table), 6 Fiches joueurs, 7 Remplacements et temps morts, Annexe (definitions, data quality, generation). | Progressive enhancement |
 | `UI-REPORTS-GENERATION-12` | Interaction (vanilla JavaScript): Match / Set n scope (polite live region), « Aller à un joueur » with `#player-n` links, a timeline dot highlights its table row, position filter and sort of the players table with totals of the visible rows, light / dark theme (remembered), collapsible sections, « Imprimer / PDF ». | Product |
 | `UI-REPORTS-GENERATION-13` | No network request, external URL, remote font or image, `eval` or inline event attribute; a CSP meta forbids network access; the embedded JSON escapes `<`, `>`, `&`, U+2028, U+2029; every text from the match is escaped. | SYS-SEC |
 | `UI-REPORTS-GENERATION-14` | Keyboard operable, visible focus, labelled controls, controls 44 px high, from 320 px to the iPad; about 60 KB for a two-set match (budget 3 MB). | SYS-DESIGN |
@@ -137,3 +137,4 @@ the end-of-set leads `summary.sug*`, actions `action.*`.
 | 1.2 | 2026-11-29 | Phase 1 implemented; moved to `docs/specs/` as Current. Decisions: content defined here (the « End-of-Match Report » companion spec does not exist); PDF by Method A; model fields instead of generic block types; the dedicated PDF engine, bookmarks, fonts and metadata, worker, generation log, progress and the end-of-capture prompt move to UI-REPORTS-GENERATION-NEXT. Open questions answered: Method A first (1), bookmarks later (2), tagged PDF later (3), on the device (4), app language (5), downloaded only (6), Coach View formula and sample 5 (7), current registry on re-generation (8). |
 | 1.3 | 2026-12-05 | `-21`: « Exporter la fiche » of the player sheet, with the custom tiers note (`VolleyReportBuild.html` option `note`). |
 | 1.4 | 2026-12-10 | Good receptions on three levels (`-05`). |
+| 1.5 | 2026-12-27 | Lot C2 review (audit 2026-12-27), against the diff of report-html.js, report.js, report-model.js, match-hub.js and index.html since 2026-12-10: -11, the cover carries the MVP block (UI-COACH-MVP-40, built 2026-12-22); the brand Volley Horizon in the header, footer and file names (VolleyHorizon_Report_…); reports for COMPLET matches only is UI-REPORTS-08. |

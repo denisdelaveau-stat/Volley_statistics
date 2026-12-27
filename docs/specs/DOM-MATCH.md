@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `DOM-MATCH` |
 | Status | Current |
-| Version | 1.1 |
+| Version | 1.2 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-18 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/index-match-rules.js` (`window.VolleySets`), `js/index-capture-tools.js` (`commit()`, `renderSets()`) |
 | Related specs | DOM-ROTATION (serving team), UI-CAPTURE (end-of-set box, lock), UI-SETLINEUP (next set), SYS-DATA (events) |
 
@@ -119,3 +119,4 @@ Not applicable (rules only). The texts that show the result are specified in UI-
 |---|---|---|
 | 1.0 | 2026-11-27 | First version; replaces the scoring sections of `docs/archive/superseded-specs/FUNCTIONAL_SPEC.md` (v1.6.x). |
 | 1.1 | 2026-12-18 | Match format chosen in New Match (`-05`); serve or reception confirmed at each set in SCORE and JOUEUR (`-11`, `-12`); entry mode of a match (`-13`). |
+| 1.2 | 2026-12-27 | Lot C2 review (audit 2026-12-27), against the diff of js/index-capture-tools.js since 2026-12-18: MVP decision and button (UI-COACH-MVP), capture header with the team names and « PRÉPARER LE SET » (UI-CAPTURE), events and chart data written together (UI-CAPTURE, SYS-DATA). The set and match rules are unchanged. No requirement changes. |

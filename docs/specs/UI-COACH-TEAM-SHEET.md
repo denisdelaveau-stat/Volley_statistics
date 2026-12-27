@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-TEAM-SHEET` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-10 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/coach-team.js` (page), `js/shared-player-model.js` (`VolleyPlayer.group`), `css/coach-team.css`, `js/coach-roster.js` (button), `coach.js` (dispatch, state reset) |
 | Related specs | UI-COACH-ROSTER (way in), UI-PLAYER-CARD (figures and drawings of the sheet), DOM-THRESHOLDS (limits), UI-COACH (shell) |
 
@@ -37,6 +37,7 @@ without any figure of one player.
 | `UI-COACH-TEAM-SHEET-05` | « Passeurs »: the distribution by position after a good reception, after a poor reception and in transition, each with the balls and the efficiency of these attacks. | UI-PLAYER-CARD-170 |
 | `UI-COACH-TEAM-SHEET-06` | « Libéros »: good receptions and controlled defence, and the good receptions by rotation on the libero limits. | DOM-THRESHOLDS-03, -07 |
 | `UI-COACH-TEAM-SHEET-07` | Colours take the attack limits of the position; the whole team has no limit and stays grey, as does a sample under 3. A missing value is « NA ». | DOM-THRESHOLDS; UI-COACH-18, -19 |
+| `UI-COACH-TEAM-SHEET-08` | On « ÉQUIPE », the page ends with « 🏅 Palmarès MVP » of the team, as UI-COACH-MVP-41 describes; no other position shows it. | UI-COACH-MVP-41 |
 
 ## 5. States, errors and edge cases
 
@@ -65,9 +66,11 @@ The choices are buttons with `aria-pressed`; every value is written, colour only
 |---|---|
 | `UI-COACH-TEAM-SHEET-01` to `-06` | `tests/coach/test_team_sheet.py::test_positions_and_sets_without_any_player_figure` |
 | `UI-COACH-TEAM-SHEET-07` | Manual: « ÉQUIPE » is grey; a position with 3 attacks or more takes its colours |
+| `UI-COACH-TEAM-SHEET-08` | `tests/coach/test_match_mvp.py::test_m2_report_cover_match_details_palmares_and_player_sheet` |
 
 ## 10. History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-12-10 | First version. |
+| 1.1 | 2026-12-27 | Lot C2 review (audit 2026-12-27), against the diff of coach.js, coach-roster.js, coach-team.js and shared-player-model.js since 2026-12-10: -08, the page ÉQUIPE ends with the MVP palmarès (UI-COACH-MVP-41); the serve grades and the K1 change of the player model belong to DOM-STATS-10 and UI-PLAYER-CARD, the single-player duel removal to UI-COACH-DUEL-11. |

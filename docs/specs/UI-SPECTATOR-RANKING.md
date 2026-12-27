@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-RANKING` |
 | Status | Current |
-| Version | 1.3 |
+| Version | 1.4 |
 | Applies to | Volley Horizon v1.28.0 (implementation last changed in v1.26.x) |
-| Last review | 2026-12-10 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer.stats`: counts of each skill, UI-PLAYER-CARD-54), `js/shared-ranking.js` (`VolleyRanking`: categories, figures, orders, cards), `js/spectator-ranking.js` (`renderRanking`), `spectator.html` (`[data-panel="ranking"]`), `css/ranking.css` |
 | Related specs | UI-COACH-RANKING (the same ranking for the coach), UI-SPECTATOR (shell, set selector), DOM-STATS-19 (ranking metrics), SYS-I18N-08 (labels kept in English) |
 
@@ -33,7 +33,7 @@ from the loaded match document of the selected set.
 | `UI-SPECTATOR-RANKING-03` | Only HOME players are ranked: v2.1 players of our team; Capture v1 roster by jersey number. Opponent actions and actions without a known HOME player are ignored; voided events are excluded. | Product |
 | `UI-SPECTATOR-RANKING-04` | Actions map to categories after upper-casing and folding accents: attack (A, ATTACK, ATTAQUE, SPIKE), block (B, BLOCK, CONTRE), defence (D, DEFENCE, DEFENSE, DIG), reception (R, RECEPTION, RECEIVE), service (SV, SERVICE, SERVE); other actions are ignored. Cards are always ordered Attack, Block, Defence, Reception, Service. | Product |
 | `UI-SPECTATOR-RANKING-05` | Outcomes: point (POINT, KILL, ACE, WIN, WINNER, POSITIVE, SUCCESS), error (ERROR, FAULT, OUT, NET, NEGATIVE, FAIL), neutral (NEUTRAL, CONTINUE, CONTINUOUS, IN_PLAY, PLAY, ZERO); neutral and unclassified actions count in the total only. | DOM-STATS-19 |
-| `UI-SPECTATOR-RANKING-06` | Each row shows the rank (« #1 »…, gold, silver and bronze for the first three as decoration only, none when the main value is 0 or less), the name (« Joueur n » when missing), « #number · role », the main value of the view and its detail: Highlight points (« p pts · e err », « 1 pt » in the singular), Lowlight errors (« e erreurs · p pts »), Delta points − errors (« p pts − e err »). Sorting follows DOM-STATS-19; ties get distinct ranks. | DOM-STATS-19 |
+| `UI-SPECTATOR-RANKING-06` | Each row shows the rank (« #1 »…, gold, silver and bronze for the first three as decoration only, none when the main value is 0 or less), the name (« Joueur n » when missing), « #number · role », the main value of the view and its detail: Highlight points (« p pts · e err », « 1 pt » in the singular), Lowlight errors (« e erreurs · p pts »), Delta points − errors (« p pts − e err »). The unit follows the category (DOM-STATS-05, -10): on « Service » the points are the aces (« 1 ace », « n aces »), on « Reception » the good receptions (« n bonnes »), on « Defence » the balls kept in play (« n en jeu »); « pts » only on Attack and Block. Sorting follows DOM-STATS-19; ties get distinct ranks. | DOM-STATS-19 |
 | `UI-SPECTATOR-RANKING-07` | The summary counts the ranked players and the eligible actions of the category (or of all five): « n joueur(s) · m action(s) ». | Product |
 | `UI-SPECTATOR-RANKING-08` | A category without eligible action shows an empty card (grey « 0 », « NA », « 0 action »); with All and no action, five empty cards and « 0 joueur · 0 action »; the same without archive. No demonstration value is ever shown. | Product |
 | `UI-SPECTATOR-RANKING-09` | The note explains the views (« Highlight : points marqués. Lowlight : erreurs. Delta : points marqués − erreurs. Les actions neutres restent comptées dans le total. »). | Transparency |
@@ -79,3 +79,4 @@ rank is text. View and category names stay in English (SYS-I18N-08). Texts: `spe
 | 1.1 | 2026-12-05 | The figures come from the player model (`VolleyPlayer.stats`: ✓, ✕ and actions of each skill for the set or the match) and each row shows the shared chip (UI-PLAYER-CARD-54, -78); the categories and the three orders are unchanged. |
 | 1.2 | 2026-12-10 | The ranking module and its styles are shared with the Coach View (UI-COACH-RANKING); no change of the screen. |
 | 1.3 | 2026-12-10 | No medal for a value of 0 or less, singular « pt » and « erreur » (`-06`). |
+| 1.4 | 2026-12-27 | Lot C2 review (audit 2026-12-27), against the diff of shared-ranking.js and spectator.html since 2026-12-10: -06 gives the unit of each category (aces on Service, good receptions, balls in play on Defence), built on 2026-12-11 with the serve grades and not written here; new check in test_ranking_filters_and_values_are_derived_from_official_json. |

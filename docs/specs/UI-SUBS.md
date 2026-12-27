@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-SUBS` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-11-27 |
+| Last review | 2026-12-27 |
 | Source of truth | `runtime-input.js` (`subsHtml`, `liberoSwapBlock`, `liberoUnableStep`, `substitute`, `changeLibero`), `runtime-input.css` |
 | Related specs | DOM-SUBS (substitution rules), DOM-LIBERO (libero rules), UI-CAPTURE (entry « ⇄ Remplacement »), SYS-DATA |
 
@@ -29,7 +29,7 @@ libero unable to play. It only offers what the FIVB rules allow and explains eve
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `UI-SUBS-01` | The sheet title is « Remplacement »; its subtitle gives the set, the count of regular substitutions out of 6 (« Set 1 · 0/6 remplacements ») and the exceptional ones, and « règle 15 FIVB ». | DOM-SUBS-01 |
-| `UI-SUBS-02` | During a rally, or once the set is over, the sheet shows why no change is possible (« Set terminé : passez au set suivant pour effectuer un remplacement. ») and offers nothing. | DOM-SUBS-10, DOM-LIBERO-06 |
+| `UI-SUBS-02` | During a rally, or once the set is over, the sheet shows why no change is possible (« Set terminé : passez au set suivant pour faire un remplacement. ») and offers nothing. | DOM-SUBS-10, DOM-LIBERO-06 |
 | `UI-SUBS-03` | Step 1, « Joueur qui sort »: the six players on court by zone; the player replaced by the libero is marked « remplacé par le libéro »; a player without any allowed substitute is shown disabled with « aucun remplaçant autorisé ». | DOM-SUBS-02 |
 | `UI-SUBS-04` | Step 2, « Sort : #N — joueur qui entre »: only the allowed substitutes; when only an exceptional substitution is possible, a warning says so and lists the exceptional candidates; the refused players are listed in « Joueurs non autorisés (n) » with their reason. « ← Changer le joueur qui sort » goes back. | DOM-SUBS-07, DOM-SUBS-12 |
 | `UI-SUBS-05` | Choosing the player entering records the substitution at once (rules checked again), closes the sheet and confirms « ⇄ #in remplace #out » (or « (exceptionnel) »). | DOM-SUBS-11 |
@@ -43,6 +43,7 @@ libero unable to play. It only offers what the FIVB rules allow and explains eve
 | Situation | Behaviour |
 |---|---|
 | Rules changed between display and tap | The change is checked again and refused with its reason (`UI-SUBS-05`). |
+| The substitution cannot be written (full storage) | Nothing is recorded: the sheet stays open with « Enregistrement impossible : plus de place sur l’appareil », the match keeps its previous substitutions (`UI-SUBS-05`). |
 | No libero declared | No libero block. |
 | Second libero absent | Only « Libéro #N indisponible… » in the libero block. |
 
@@ -67,7 +68,7 @@ focus; refusals are text, not colour only. Texts: `subs.*` keys.
 |---|---|
 | `UI-SUBS-01`, `-03`, `-04` | `tests/capture/test_substitutions.py::test_the_sheet_applies_fivb_rule_15` |
 | `UI-SUBS-02` | `tests/capture/test_substitutions.py::test_no_substitution_during_a_rally`; set over: manual (DOM-SUBS-10) |
-| `UI-SUBS-05` | `tests/capture/test_substitutions.py::test_substitution_is_recorded_and_the_court_updates` |
+| `UI-SUBS-05` | `tests/capture/test_substitutions.py::test_substitution_is_recorded_and_the_court_updates`; full storage: `tests/capture/test_storage_full.py::test_a_refused_substitution_keeps_the_sheet_and_the_previous_line_up` |
 | `UI-SUBS-06` | `tests/capture/test_libero_swap.py::test_second_libero_replaces_the_acting_one_between_rallies` |
 | `UI-SUBS-07`, `-08` | `tests/capture/test_libero_redesignation.py::test_single_libero_unable_a_bench_player_is_re_designated`, `::test_second_libero_takes_over_and_the_unable_one_never_comes_back` |
 | `UI-SUBS-09` | `tests/capture/test_libero_swap.py::test_second_libero_replaces_the_acting_one_between_rallies` (« FERMER »); focus: manual (keyboard) |
@@ -77,3 +78,4 @@ focus; refusals are text, not colour only. Texts: `subs.*` keys.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-27 | First version (the sheet had no dedicated spec). |
+| 1.1 | 2026-12-27 | Reviewed against runtime-input.js since 2026-11-27 (FOCUS layout, gamepad, voice, entry modes): sheet, steps and libero blocks unchanged; -02 quotes « faire un remplacement » as the app; full-storage case added to §5 (lot B-3, recordSubstitution) and traced to test_storage_full. |

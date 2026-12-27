@@ -12,11 +12,10 @@ Fait le 27/12 (C1) : l'alerte `tools/spec_freshness.py` (rappel du pre-push, ét
 20 specs relues contre le diff de leurs sources, dont SYS-ARCH (huit pages, ordre de chargement vérifié par
 `tests/unit/arch-load-order.test.js`), SYS-QA et SYS-SEC (SYS-SEC-13).
 
-Reste (C2) : 13 specs dont le code a beaucoup changé, à relire exigence par exigence contre le diff de leurs sources
-(`python tools/spec_freshness.py` donne la liste et les commits) : DOM-MATCH, DOM-STATS, SYS-OFFICIAL,
-UI-COACH-INSIGHTS, UI-COACH-RANKING, UI-COACH-ROTATIONS, UI-COACH-TEAM-SHEET, UI-COACH, UI-REPORTS-GENERATION,
-UI-SPECTATOR-GRAPH, UI-SPECTATOR-RANKING, UI-SPECTATOR-SCORE, UI-SUBS (dans UI-SUBS-02, « effectuer » est devenu
-« faire » dans le code).
+Fait le 27/12 (C2) : les 13 specs relues exigence par exigence. Écarts corrigés : UI-SPECTATOR-RANKING-06 (unité par
+catégorie : aces, « bonnes », « en jeu », « pts » seulement en attaque et au bloc, test ajouté), UI-COACH-TEAM-SHEET-08
+(palmarès MVP sur « ÉQUIPE »), UI-REPORTS-GENERATION-11 (bloc MVP sur la couverture), UI-SUBS-02 (« faire un
+remplacement ») et le cas « stockage plein » d'UI-SUBS. `python tools/spec_freshness.py` : aucune spec en retard.
 
 ## D — Couverture mesurée
 Couverture JavaScript des tests navigateur (Chromium) dans la CI, avec rapport et seuil ; pgTAP pour la migration
