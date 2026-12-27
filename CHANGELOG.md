@@ -1,5 +1,47 @@
 # Changelog
 
+## v1.30.0 — 2026-12-27
+
+Pull requests #28 to #107, migrations 008 to 048 of the server.
+
+### Public pages of the clubs
+- A listed club has a public page at a stable address (short names of the club and the team, kept on rename): matches
+  to come (planned in the console), results of the season with the MVP, live matches with a video flag, next match of
+  each team, « Suivre le club » (all its public teams). Club directory, full name and web site of the club.
+- Publication controls: results published at the end or after the approval of an administrator, a result or its MVP
+  withdrawn, a log of every change.
+- Official FFVolley calendar and standings, read once a week by a server job; reading off until the federation
+  consents (`SYS-OFFICIAL`).
+
+### Match MVP and spectator animations
+- After the last set the coach chooses the MVP (suggestions from the figures, any player, the whole team or none);
+  MVP card in two formats with the club logo.
+- Spectator View: full-screen animations for a KILL, BLOCK or ACE of our team and for set point, set and match
+  results, with « Son » and « Anim. » check boxes; the Spectator View installs as an app.
+
+### Clubs, console and staff
+- Club request from the public site (« Connexion » page): the club is created when the e-mail is confirmed; one
+  request per club; a suspended club can be deleted by the platform administrator.
+- Console shell (top bar, menu Club then Staff), « Mon club », players (CSV import, position colours, licence number),
+  one player card on Joueurs, Composition and the team sheet, « Matchs » with the publication filter and log,
+  platform « Statistiques » and « Santé » (nightly health alert).
+- No photo of a player or a team anywhere; only the club logo stays.
+- Staff: invitation by e-mail only (first name, last name, address, role), accepted only by the account of that
+  address, accept or refuse, welcome page; coaches and scorers attached to their teams and reading only their
+  matches; main administrator of the club; card « Abonnés » (display name and e-mail of the followers).
+- Storage quota: 100 matches per club, warning from 80 %.
+
+### Privacy and texts
+- Public readers get a player by first name and number only; privacy page v2, filming authorization v2 with its
+  version kept on the server; the French interface says « vous » everywhere.
+
+### Quality and process
+- Audits of 2026-12-19 and 2026-12-27 (`docs/archive/`); acceptance tests from 17 to about 6 minutes; TEST_SYS
+  end-to-end suite on the server test project; quarantine of unstable tests.
+- Software factory: skills and subagents, targeted tests in the pre-push hook, progress board; build number stamped
+  at deployment (`pages.yml`); the CI applies new migrations to the TEST project (`apply-remote.mjs --baseline`);
+  `tools/spec_bump.py`, `tools/after_merge.py`.
+
 ## v1.29.0 — 2026-12-19
 
 The product is named **Volley Horizon** (formerly VolleyLive). Data stays compatible: the storage keys and the

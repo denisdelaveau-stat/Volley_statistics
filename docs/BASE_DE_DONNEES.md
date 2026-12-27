@@ -2,14 +2,14 @@
 
 | | |
 |---|---|
-| Version | 1.0 |
-| Date | 2026-12-12 |
+| Version | 2.0 |
+| Date | 2026-12-27 |
 | Projet Supabase | `volleylive-test` (PostgreSQL 17, Francfort) |
-| Source | `supabase/migrations/001` à `007` |
-| Version PDF | `docs/VolleyHorizon_Base_de_donnees.pdf` |
-| Spec | [`docs/specs/SYS-SERVER.md`](specs/SYS-SERVER.md) : exigences, et migrations 008 à 014 résumées (§6) |
+| Source | `supabase/migrations/001` à `048` |
+| Version PDF | `docs/VolleyHorizon_Base_de_donnees.pdf` (version 1.0, migrations 001 à 007 seulement) |
+| Spec | [`docs/specs/SYS-SERVER.md`](specs/SYS-SERVER.md) : exigences, et chaque migration résumée (§6) |
 
-Ce document décrit la base de données Supabase (PostgreSQL) de Volley Horizon : ses tables, ses règles d'accès, ses fonctions et les grands flux. Il est la référence de la structure ; il est écrit d'après les migrations `001` à `007` du dossier `supabase/migrations/`, qui font foi en cas de différence.
+Ce document décrit la base de données Supabase (PostgreSQL) de Volley Horizon : ses tables, ses règles d'accès, ses fonctions et les grands flux. Il est la référence de la structure ; il est écrit d'après les migrations `001` à `048` du dossier `supabase/migrations/`, qui font foi en cas de différence. La section 4 décrit d'abord les tables du socle (001 à 007), puis les colonnes ajoutées et les tables créées par les migrations 008 à 048.
 
 ## 1. Vue d'ensemble
 
@@ -46,6 +46,21 @@ erDiagram
   matches ||--o{ match_events : "match_id"
   matches ||--o{ share_links : "match_id (scope MATCH)"
   matches ||--o| match_notifications : "match_id"
+  clubs ||--o{ players : "club_id"
+  club_teams ||--o{ team_memberships : "team_id"
+  players ||--o{ team_memberships : "player_id"
+  club_members ||--o{ club_staff_teams : "club_id, user_id"
+  club_teams ||--o{ club_staff_teams : "team_id"
+  clubs ||--o| club_owner_transfers : "club_id"
+  clubs ||--o{ planned_matches : "club_id"
+  club_teams ||--o{ planned_matches : "team_id"
+  matches |o--o| planned_matches : "match_id"
+  matches ||--o| match_summaries : "match_id"
+  clubs ||--o{ publication_log : "club_id"
+  club_teams ||--o| official_sources : "team_id"
+  official_sources ||--o{ official_standings : "source_id"
+  clubs |o--o{ club_requests : "club_id"
+  clubs ||--o{ sync_rejections : "club_id"
 ```
 
 Les clés étrangères vers `auth.users` (comptes gérés par Supabase Auth) sont indiquées pour les tables principales ; `clubs.created_by`, `matches.owner_id`, `share_links.created_by` et `club_invitations.created_by/used_by` y renvoient aussi.
@@ -242,6 +257,55 @@ File d'attente : une ligne par match à notifier.
 
 **Accès.** Aucun accès direct ; l'insertion réveille la fonction d'envoi (webhook).
 
+### Colonnes ajoutées aux tables du socle (migrations 008 à 048)
+
+| Table | Colonnes | Mig. | Rôle |
+|---|---|---|---|
+| `clubs` | `listed`, `city` | 013 | le club paraît dans le répertoire public quand son ADMIN le décide, avec sa ville |
+| `clubs` | `match_quota` | 015, 040 | nombre de matchs gardés sur le serveur (100 par défaut) |
+| `clubs` | `logo_path` | 019 | logo du club dans le bucket privé `club-media` |
+| `clubs` | `slug` | 022 | nom court de l'adresse publique, gardé quand le club est renommé |
+| `clubs` | `results_policy` | 024 | `AUTO` (résultat publié à la fin) ou après accord d'un ADMIN |
+| `clubs` | `full_name`, `website`, `privacy_accepted_at` | 028 | identité du club, acceptation de la politique de confidentialité |
+| `clubs` | `suspended_at` | 034 | club suspendu par l'administrateur de la plateforme (avant suppression, 036) |
+| `clubs` | `owner_id` | 045 | administrateur principal |
+| `club_members` | `first_name`, `last_name` | 042 | nom de la personne du staff |
+| `club_invitations` | `first_name`, `last_name`, `email`, rôle `ADMIN` permis | 042 | invitation nominative, acceptée seulement par le compte de cette adresse |
+| `club_invitations` | `team_ids` | 043 | équipes données d'avance à un coach ou un marqueur |
+| `club_invitations` | `declined_at` | 047 | invitation refusée (« Refusée » dans la liste du staff) |
+| `club_teams` | `is_public` | 013 | équipe visible sur les pages publiques |
+| `club_teams` | `slug` | 022 | nom court de l'adresse publique, unique dans le club |
+| `club_teams`, `players` | `photo_path`, `photo_consent_at` | 019, 041 | vidés et plus utilisés depuis 041 (aucune photo) |
+| `players` | `licence_number` | 030 | lu par les administrateurs du club seulement, jamais public |
+| `matches` | `video`, `video_set_at`, `video_set_by` | 009 | chaîne Twitch du match |
+| `matches` | `video_consent_version` | 016 | version du texte d'autorisation de filmer cochée |
+| `club_subscriptions` | `source` | 012 | canal du premier abonnement (qr, affiche, insta, invitation, notification) |
+| `club_subscriptions` | `all_teams` | 025 | suit tout le club, y compris les équipes rendues publiques plus tard |
+| `team_follows` | `notify_start`, `notify_end` | 013 | choix des notifications par équipe suivie |
+| `match_notifications` | `kind` | 013 | `START` ou `END` (résultat final) |
+| `match_summaries` | `state`, `mvp_hidden` | 024 | résultat publié, en attente ou retiré ; MVP retiré |
+| `planned_matches` | `source_id`, `official_code`, `time_tbc`, `official_sets_for/against` | 027 | lien avec le calendrier officiel FFVolley |
+
+### Tables ajoutées (migrations 008 à 048)
+
+Comme pour le socle, aucune table n'est écrite par un client : toutes les écritures passent par des fonctions.
+
+| Table | Contenu | Clés et liens | Mig. |
+|---|---|---|---|
+| `players` | joueur d'un club (nom, numéro de licence) | `id` ; → clubs | 008, 030 |
+| `team_memberships` | appartenance d'un joueur à une équipe, avec son poste et son numéro (une valeur courante, sans historique) | (`team_id`, `player_id`) ; numéro unique dans l'équipe | 008 |
+| `sync_rejections` | envois refusés par le serveur (code, club, compte), lus par le rapport de santé | `id` ; → clubs, auth.users | 017 |
+| `planned_matches` | match prévu : date, adversaire, domicile, salle, compétition, état (`SCHEDULED`, `POSTPONED`, `CANCELLED`), match enregistré lié | `id` ; → clubs, club_teams, matches | 020, 027 |
+| `match_summaries` | résumé public d'un match fini : date, adversaire, sets, points de chaque set, MVP sous forme publique | `match_id` ; → matches, clubs | 021, 024 |
+| `publication_log` | journal de publication : qui, quand, quel match, avant et après | `id` ; → clubs, matches | 024 |
+| `official_sources` | page officielle FFVolley d'une équipe : adresse, saison, poule, état de la lecture | `id` ; une par équipe | 027 |
+| `official_standings` | classement de la poule lu sur la page officielle | (`source_id`, `position`) | 027 |
+| `club_requests` | demande de création de club : nom, ville, adresse e-mail, état ; le club est créé quand l'adresse est confirmée (034) | `id` ; → clubs | 029, 034, 035 |
+| `club_staff_teams` | équipes d'un coach ou d'un marqueur | (`user_id`, `team_id`) ; → club_members, club_teams | 043 |
+| `club_owner_transfers` | passation en cours de l'administrateur principal | `club_id` ; → club_members | 045 |
+
+Le bucket de stockage privé `club-media` (019) ne garde plus que le logo des clubs (041) ; le logo d'un club du répertoire est lisible par tous (023, 026).
+
 ## 5. Rôles et droits
 
 Rôles d'un compte dans un club : `ADMIN`, `COACH`, `SCORER` (table `club_members`). Un **visiteur** n'a pas de compte (il possède un lien) ; un **supporter** a un compte sans rôle de club.
@@ -260,9 +324,16 @@ Rôles d'un compte dans un club : `ADMIN`, `COACH`, `SCORER` (table `club_member
 | Supprimer un match, gérer les membres | - | - | - | - | oui |
 | S'abonner, cocher, être notifié | - | oui | - | - | - |
 
+Ce tableau est celui du socle (001 à 007). Les migrations suivantes le complètent :
+
+- **Staff (042 à 047).** Un ADMIN invite par e-mail un administrateur, un coach ou un marqueur ; seul le compte de cette adresse accepte ou refuse l'invitation. Le club a un administrateur principal (`owner_id`), qui ne peut être retiré sans passation.
+- **Équipes du staff (043, 044).** Un coach ou un marqueur ne voit que ses équipes, leurs joueurs, les joueurs sans équipe, les matchs de ses équipes et ceux qu'il a enregistrés ; un ADMIN voit tout le club. Le coach modifie l'équipe, le numéro et le poste des joueurs ; le marqueur lit seulement.
+- **Console (014, 037, 038, 048).** L'administrateur de la plateforme lit et gère tous les clubs. Les ADMIN du club lisent le staff et les invitations, les matchs, et les abonnés du club (nom affiché et adresse e-mail) ; les compteurs de suiveurs restent anonymes pour les coachs.
+- **Lecteurs publics (010, 023).** Un joueur n'apparaît que par son prénom et son numéro ; le numéro de licence n'est jamais public.
+
 ## 6. Catalogue des fonctions
 
-Toutes sont `security definer` avec un `search_path` vide. « Visiteur » = appelable sans compte (rôle `anon`) ; « connecté » = rôle `authenticated` avec un compte non anonyme ; « service » = `service_role`, utilisé seulement par l'Edge Function.
+Les tableaux ci-dessous décrivent les fonctions du socle (001 à 007). Les fonctions des migrations 008 à 048 (environ 150) sont résumées par migration dans la section 9 et dans [`SYS-SERVER`](specs/SYS-SERVER.md) §6 ; l'en-tête de chaque fichier de migration les détaille. Toutes sont `security definer` avec un `search_path` vide. « Visiteur » = appelable sans compte (rôle `anon`) ; « connecté » = rôle `authenticated` avec un compte non anonyme ; « service » = `service_role`, utilisé seulement par l'Edge Function.
 
 ### Comptes et clubs
 
@@ -411,10 +482,20 @@ La clé privée VAPID reste dans les secrets de la fonction. Un appareil disparu
 | `EVENT_ID_PAYLOAD_MISMATCH` | même `event_id` avec un contenu différent |
 | `EVENTS_ARE_APPEND_ONLY` | tentative de modifier ou supprimer un événement |
 | `LAST_ADMIN` | retirer le dernier ADMIN d'un club |
+| `QUOTA_REACHED` | le club garde déjà son nombre maximum de matchs (015) |
+| `WRONG_ACCOUNT` | l'invitation est destinée à une autre adresse e-mail (042) |
+| `ALREADY_MEMBER` | le compte fait déjà partie du staff du club (042) |
+| `OWNER_PROTECTED / OWNER_MUST_TRANSFER` | l'administrateur principal ne peut être retiré, ou doit d'abord passer la main (045) |
+| `NUMBER_TAKEN` | numéro déjà pris dans l'équipe (008) |
+| `NO_PHOTO` | photo d'équipe ou de joueur refusée ; seul le logo du club est permis (041) |
+| `CONSENT_REQUIRED / PRIVACY_REQUIRED` | autorisation de filmer ou politique de confidentialité non acceptée |
+| `SUSPENDED / NOT_SUSPENDED` | club suspendu, ou suppression d'un club qui n'est pas suspendu (034, 036) |
+
+D'autres codes plus rares (`TOO_MANY`, `NAME_TAKEN`, `CITY_NEEDED`, …) sont décrits dans l'en-tête de leur migration.
 
 ## 9. Migrations et tests
 
-Une évolution de la structure est toujours une **nouvelle migration numérotée**, relue avant d'être appliquée (`npx.cmd supabase db push --remote`). Les tests pgTAP (`supabase/tests/database/`) se lancent avec `node supabase/tests/run-remote.mjs`.
+Une évolution de la structure est toujours une **nouvelle migration numérotée** avec ses vérifications pgTAP (`supabase/tests/database/`). Sur le projet de test, l'intégration continue (`test-sys-db.yml`) applique les migrations manquantes (`node supabase/apply-remote.mjs --yes --baseline`) puis lance les vérifications (`node supabase/tests/run-remote.mjs`) à chaque pull request. En production, les migrations sont appliquées à la main, dans l'ordre, dans l'éditeur SQL de Supabase.
 
 | Migration | Contenu | Vérifications pgTAP |
 |---|---|---|
@@ -425,8 +506,49 @@ Une évolution de la structure est toujours une **nouvelle migration numérotée
 | `005_publication_filter.sql` | Filtre de publication des lecteurs publics, dernier score dans la liste du club, match terminé depuis moins de 30 minutes. | 14 |
 | `006_supporters.sql` | Équipes, abonnements, suivi d'équipes, lecteur du supporter, lien d'abonnement. | 23 |
 | `007_match_start_notifications.sql` | Appareils de notification, file d'attente, déclencheur au démarrage, fonctions de l'émetteur. | 14 |
+| `008_players.sql` | Joueurs et appartenances aux équipes (poste, numéro), fonctions de la console. | 19 |
+| `009_match_video.sql` | Chaîne Twitch du match, posée par le staff ou un spectateur de confiance. | 21 |
+| `010_privacy.sql` | Confidentialité : prénom et numéro seulement pour les lecteurs publics. | 22 |
+| `011_notify_from_share.sql` | « Être prévenu » depuis la Vue spectateur : abonnement et suivi de l'équipe. | 16 |
+| `012_invite_kit.sql` | Kit d'invitation : canal du premier abonnement, invitation par un supporter. | 18 |
+| `013_directory_and_final_result.sql` | Répertoire des clubs, équipes publiques, notification du résultat final, choix par équipe. | 30 |
+| `014_admin_console.sql` | Console d'administration : administrateur de la plateforme, clubs, équipes, joueurs. | 22 |
+| `015_club_quota.sql` | Quota de matchs par club (`QUOTA_REACHED`). | 12 |
+| `016_video_consent_version.sql` | Version du texte d'autorisation de filmer. | 8 |
+| `017_health.sql` | Surveillance : envois refusés et rapport de santé. | 16 |
+| `018_notification_claim.sql` | Notification réservée avant l'envoi (jamais deux fois). | 9 |
+| `019_club_media.sql` | Logo du club (bucket privé `club-media`). | 14 |
+| `020_planned_matches.sql` | Matchs prévus (calendrier du club), liés au match enregistré. | 18 |
+| `021_match_summaries.sql` | Résumé public d'un match fini, avec le MVP. | 15 |
+| `022_public_addresses.sql` | Adresses publiques stables du club et des équipes. | 17 |
+| `023_club_page_v2.sql` | Page publique du club : logo, matchs à venir, résultats. | 14 |
+| `024_publication_controls.sql` | Contrôle de la publication des résultats et journal. | 19 |
+| `025_follow_club.sql` | Suivre tout le club. | 10 |
+| `026_public_logo_policy.sql` | Correction de 023 : logo lisible par un visiteur. | 6 |
+| `027_official_calendar.sql` | Calendrier et classement officiels FFVolley. | 25 |
+| `028_club_identity.sql` | Identité du club : nom complet, site web. | 10 |
+| `029_club_requests.sql` | Demande de création de club. | 12 |
+| `030_player_licence.sql` | Numéro de licence d'un joueur (administrateurs seulement). | 7 |
+| `031_official_weekly.sql` | Lecture officielle une fois par semaine. | 5 |
+| `032_club_public_identity.sql` | Nom complet et site web sur la page publique du club. | 5 |
+| `033_club_live_video.sql` | Indication d'une vidéo pour les matchs en direct du club. | 3 |
+| `034_club_auto_registration.sql` | Création automatique du club à la confirmation de l'e-mail, suspension. | 12 |
+| `035_club_request_dedupe.sql` | Une seule création de club pour plusieurs demandes identiques. | 4 |
+| `036_admin_delete_club.sql` | Suppression d'un club suspendu. | 6 |
+| `037_club_members_list.sql` | Membres et invitations dans la console. | 9 |
+| `038_club_match_list.sql` | Liste des matchs du club dans la console. | 5 |
+| `039_platform_stats.sql` | Statistiques de la plateforme. | 6 |
+| `040_match_quota_100.sql` | Quota de 100 matchs. | 2 |
+| `041_no_photos.sql` | Plus aucune photo d'équipe ou de joueur ; logo seulement. | aucune |
+| `042_staff.sql` | Staff : invitation nominative par e-mail, rôle Administrateur possible. | 26 |
+| `043_staff_teams.sql` | Équipes d'un coach ou d'un marqueur. | 26 |
+| `044_staff_teams_app.sql` | L'appli suit les équipes du staff (lecture des matchs). | 18 |
+| `045_club_owner.sql` | Administrateur principal et passation. | 26 |
+| `046_invitation_welcome.sql` | Page d'accueil après une invitation acceptée. | 9 |
+| `047_invitation_decision.sql` | Accepter ou refuser une invitation. | 12 |
+| `048_club_followers.sql` | Abonnés du club pour ses administrateurs. | 7 |
 
-Total : 119 vérifications.
+Total : 660 vérifications dans 47 fichiers ; la migration 041 n'a pas encore les siennes (lot D de l'audit).
 
 ## 10. Sécurité : ce qu'il ne faut jamais faire
 
@@ -438,4 +560,4 @@ Total : 119 vérifications.
 
 ## 11. Évolutions prévues
 
-Les tâches restantes sont dans `Backlog/APRES-1.0.md` (dont la mise à jour de ce document pour les migrations 008 à 014).
+Les tâches restantes sont dans `Backlog/APRES-1.0.md` et `Backlog/RELEASE-1.0.md`. La version PDF est à refaire d'après ce document.
