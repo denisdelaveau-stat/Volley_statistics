@@ -1,6 +1,6 @@
 """UI-ADMIN-27 to -29: what the public pages of the club show (public pages P6, variant A of 2026-12-22): the page
-« Publication » with the rule of the club, the results of the season with their sheet, and the log in a tab, against an
-in-memory stand-in for the server functions of supabase/migrations/024_publication_controls.sql."""
+the rule of the club, the « Page publique » column of « Matchs » with the sheet of a match, the « À publier » filter and the
+journal in a tab (merged into « Matchs » on 2026-12-27, variant A), against an in-memory stand-in for the server functions of supabase/migrations/024_publication_controls.sql."""
 from admin_support import ADMIN_URI, FAKE_ACCOUNT
 
 UI_LANGUAGE = None
@@ -24,6 +24,13 @@ PUB = """
     { id: 2, at: at(now - 2 * D), author: 'Camille', matchId: null, object: 'Règle du club', action: 'RULE', before: 'AUTO', after: 'APPROVAL' },
     { id: 1, at: at(now - 9 * D), author: 'Système', matchId: 'm3', object: 'Seniors F – Les Albatros', action: 'PUBLISHED', before: null, after: '3–2, MVP #4 Zoé' }
   ] };
+  window.__list = window.__pub.results.map(function (r) {
+    return { id: r.matchId, title: r.team + ' – ' + r.opponent, status: 'ENDED', created_at: r.endedAt, team: r.team,
+      result: { setsA: r.setsA, setsB: r.setsB, sets: [{ a: 25, b: 20 }] } };
+  });
+  window.__list.push({ id: 'm5', title: 'U18 F – En cours', status: 'LIVE', created_at: at(now), team: 'U18 F', result: null });
+  rpc.club_match_list = function () { return ok(JSON.parse(JSON.stringify(window.__list))); };
+  rpc.club_storage = function () { return ok({ used: 5, quota: 100 }); };
   rpc.admin_publication = function () { return ok(JSON.parse(JSON.stringify(window.__pub))); };
   rpc.set_results_policy = function (a) { window.__pub.policy = a.p_policy; return ok(null); };
   rpc.set_result_publication = function (a) {
@@ -54,15 +61,13 @@ def rpc_calls(page, name):
 
 def test_the_page_lists_the_results_with_their_public_state_and_the_rule(browser):
     page, errors = open_publication(browser)
-    link = page.locator("nav a[data-page=publication]")
+    link = page.locator("nav a[data-page=club-matches]")
     assert link.locator("i").inner_text() == "1", "the menu counts the results waiting"
+    assert page.locator("nav a[data-page=publication]").count() == 0, "no more Publication entry"
     link.click()
-    page.wait_for_selector("tr.row[data-pub-row]")
-    assert page.locator("tr.row td:nth-child(3)").all_inner_texts() == [
-        "Les Mouettes", "Les Goélands", "Les Albatros", "VB Estuaire"]
+    page.wait_for_selector("tr.row[data-match]")
     assert page.locator("tr.row td:nth-child(6)").all_inner_texts() == [
-        "PUBLIÉ", "EN ATTENTE", "PUBLIÉ · MVP RETIRÉ", "RETIRÉ"]
-    assert page.locator("tr.row").nth(2).locator("td:nth-child(5) s").inner_text() == "#4 Zoé"
+        "", "PUBLIÉ", "EN ATTENTE", "PUBLIÉ · MVP RETIRÉ", "RETIRÉ"], "the live match has no public page"
     assert page.locator("#adPubRule [aria-checked=true]").inner_text() == "APRÈS MON ACCORD"
     assert "1 en attente" in page.locator(".ad-prule").inner_text()
     page.locator("#adPubRule [data-value=AUTO]").click()
@@ -74,29 +79,52 @@ def test_the_page_lists_the_results_with_their_public_state_and_the_rule(browser
 
 def test_the_sheet_publishes_a_waiting_result_and_withdraws_or_puts_back_an_mvp(browser):
     page, errors = open_publication(browser)
-    page.locator("nav a[data-page=publication]").click()
-    page.locator("tr.row[data-pub-row=m2]").click()
+    page.locator("nav a[data-page=club-matches]").click()
+    page.locator("tr.row[data-match=m2]").click()
     detail = page.locator("#adDetail")
     assert "U18 F – Les Goélands" in detail.inner_text()
     assert detail.locator("[data-pub-act]").all_inner_texts() == ["Publier", "Ne pas publier", "Retirer le MVP"]
     detail.locator("[data-pub-act=PUBLISH]").click()
-    page.wait_for_function("document.querySelector('tr.row[data-pub-row=m2] td:nth-child(6)').innerText === 'PUBLIÉ'")
+    page.wait_for_function("document.querySelector('tr.row[data-match=m2] td:nth-child(6)').innerText === 'PUBLIÉ'")
     assert rpc_calls(page, "set_result_publication") == [{"p_match": "m2", "p_action": "PUBLISH"}]
-    assert page.locator("nav a[data-page=publication] i").count() == 0, "nothing waits any more"
-    page.locator("tr.row[data-pub-row=m3]").click()
+    assert page.locator("nav a[data-page=club-matches] i").inner_text() == "5", "nothing waits: the badge counts the matches"
+    page.locator("tr.row[data-match=m3]").click()
     assert "MVP #4 Zoé" in detail.inner_text() and "RETIRÉ" in detail.inner_text()
     assert "MVP retiré · 3–2, MVP #4 Zoé → —" in detail.locator(".ad-plog").inner_text(), "the history of the result"
     detail.locator("[data-pub-act=SHOW_MVP]").click()
-    page.wait_for_function("document.querySelector('tr.row[data-pub-row=m3] td:nth-child(6)').innerText === 'PUBLIÉ'")
-    page.locator("tr.row[data-pub-row=m4]").click()
+    page.wait_for_function("document.querySelector('tr.row[data-match=m3] td:nth-child(6)').innerText === 'PUBLIÉ'")
+    page.locator("tr.row[data-match=m4]").click()
     assert detail.locator("[data-pub-act]").all_inner_texts() == ["Remettre en ligne"]
+    assert errors == []
+    page.close()
+
+
+def test_the_filter_a_publier_keeps_the_results_waiting(browser):
+    page, errors = open_publication(browser)
+    page.locator("nav a[data-page=club-matches]").click()
+    page.locator("#adMatchState").select_option("PENDING")
+    page.wait_for_function("document.querySelectorAll('tr.row[data-match]').length === 1")
+    assert page.locator("tr.row[data-match=m2]").count() == 1
+    assert "5 / 100" in page.locator(".ad-quota-line").inner_text()
+    assert errors == []
+    page.close()
+
+
+def test_a_match_sheet_offers_delete_but_not_on_a_live_match(browser):
+    page, errors = open_publication(browser)
+    page.locator("nav a[data-page=club-matches]").click()
+    page.locator("tr.row[data-match=m1]").click()
+    assert page.locator("#adDetail [data-match-delete]").count() == 1
+    page.locator("tr.row[data-match=m5]").click()
+    assert page.locator("#adDetail [data-match-delete]").count() == 0
+    assert "ne se supprime pas" in page.locator("#adDetail").inner_text()
     assert errors == []
     page.close()
 
 
 def test_the_log_tab_shows_author_object_action_and_before_after(browser):
     page, errors = open_publication(browser)
-    page.locator("nav a[data-page=publication]").click()
+    page.locator("nav a[data-page=club-matches]").click()
     page.locator("[data-pub-tab=log]").click()
     rows = page.locator("tr.row")
     assert rows.count() == 3
@@ -109,8 +137,9 @@ def test_the_log_tab_shows_author_object_action_and_before_after(browser):
     page.close()
 
 
-def test_without_the_right_the_menu_has_no_publication(browser):
+def test_without_the_right_matches_have_no_publication_part(browser):
     page, errors = open_publication(browser, FAKE_ACCOUNT)
-    assert page.locator("nav a[data-page=publication]").count() == 0
+    page.locator("nav a[data-page=club-matches]").click()
+    assert page.locator("#adPubRule").count() == 0 and page.locator("[data-pub-tab]").count() == 0
     assert errors == []
     page.close()

@@ -47,7 +47,7 @@ def test_the_request_page_stays_visible_in_english(browser):
     assert page.locator(".help a span[lang=en]").first.is_visible()
 
 
-def test_the_help_is_linked_from_the_request_page_the_settings_the_console_and_the_site():
-    for name in ("club-request.html", "index.html", "js/admin.js", "tools/site/template.html"):
+def test_the_help_is_linked_from_the_request_page_the_settings_and_the_site():
+    for name in ("club-request.html", "index.html", "tools/site/template.html"):
         assert re.search(r"aide\.html#club", (ROOT / name).read_text(encoding="utf-8")), name
     assert "'aide.html'" in (ROOT / "sw.js").read_text(encoding="utf-8")

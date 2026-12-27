@@ -156,4 +156,6 @@ test('console C1: levels and points of attention', () => {
     ['Club dans l’annuaire sans équipe publique']
   );
   assert.deepEqual(texts({ follow: null, dir: null }), ['1 joueur sans équipe', 'Équipe « M13 » : aucun joueur']);
+  assert.deepEqual(texts({ invites: 2 }).slice(-1), ['2 invitations en attente de réponse']);
+  assert.deepEqual(texts({ invites: 1 }).slice(-1), ['1 invitation en attente de réponse']);
 });
