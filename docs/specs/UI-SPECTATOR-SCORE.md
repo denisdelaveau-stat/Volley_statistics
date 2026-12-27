@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-SCORE` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-11-28 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/spectator-live-score.js` (`statusLabel`, `renderScoreboard`, `computeMomentum`, `momentumView`, `renderMomentum`), `spectator-live-config.js`, `spectator.html` (`[data-panel="live-score"]`), `spectator.css` |
 | Related specs | UI-SPECTATOR (shell), DOM-STATS-18 (momentum), DOM-MATCH (sets), SYS-DESIGN |
 
@@ -81,3 +81,4 @@ rules of SYS-DESIGN. Texts: `spectator.*` keys.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-28 | First version; replaces `docs/archive/superseded-specs/VolleyLive_Live_Header_Momentum_Spec.md`, `docs/archive/superseded-specs/LIVE_HEADER_MOMENTUM_v1.19.0.md` and `docs/archive/superseded-specs/LIVE_SCORE_MOMENTUM_PLACEMENT_v1.19.1.md`. |
+| 1.1 | 2026-12-27 | Lot C2 review (audit 2026-12-27), against the diff of its sources since 2026-11-28: spectator-live-score.js only gained the thin iPad header score (UI-SPECTATOR-FOLLOW-83); spectator.css changed no rule of the score card or the momentum card; the header sound button became the « Son » and « Anim. » check boxes (UI-SPECTATOR-CELEBRATIONS). No requirement changes. |

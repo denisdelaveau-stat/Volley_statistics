@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-RANKING` |
 | Status | Current |
-| Version | 1.3 |
+| Version | 1.4 |
 | Applies to | Volley Horizon v1.28.0, build 342 and later |
-| Last review | 2026-12-11 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/coach-ranking.js` (page), `js/shared-ranking.js` (`VolleyRanking`: figures, orders, cards), `css/ranking.css`, `js/coach-nav.js` (tab), `js/coach-home.js` (card), `coach.js` (dispatch, state reset) |
 | Related specs | UI-SPECTATOR-RANKING (the same ranking for the spectator), DOM-STATS-19 (orders), UI-PLAYER-CARD (player model, chip, sheet), UI-COACH (shell), UI-COACH-HOME |
 
@@ -81,3 +81,4 @@ Rows are buttons with a visible focus ring; the lists are labelled; the rank is 
 | 1.1 | 2026-12-10 | French title and categories in the Coach View (`-01`, `-03`); « 1 pt » and no medal for 0 (UI-SPECTATOR-RANKING-06). |
 | 1.2 | 2026-12-11 | Serve: aces and serve % (`-04`). |
 | 1.3 | 2026-12-11 | Units of the rows by category (`-04`). |
+| 1.4 | 2026-12-27 | Lot C2 review (audit 2026-12-27), against the diff of its sources since 2026-12-11: shared-ranking.js takes the shared esc; coach-nav.js no longer deletes the keys of the removed configurator; coach.js as in UI-COACH-INSIGHTS 2.9. No requirement changes. |

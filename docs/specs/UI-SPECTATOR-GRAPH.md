@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-GRAPH` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-11-28 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/spectator-graph.js` (`renderValueRows`, `deltaChartMarkup`, `renderGraphs`, `updateSetSelector`), `js/spectator-core.js` (rally model), `spectator.js` (scroll, « Dernier point »), `spectator.html` (`[data-panel="live-graph"]`), `spectator.css` |
 | Related specs | UI-SPECTATOR (shell), UI-SPECTATOR-TIMELINE (shared order and window), DOM-STATS-15 to -17 |
 
@@ -77,3 +77,4 @@ motion respected. Texts: `spectator.*` keys.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-28 | First version; replaces `docs/archive/superseded-specs/VolleyLive_Score_Fault_Evolution_View_Specification_v1.0.md`, `docs/archive/superseded-specs/SCORE_FAULT_EVOLUTION_VIEW_v1.18.0.md` and `docs/archive/superseded-specs/LIVE_GRAPH_UPDATE_v1.17.0.md`. |
+| 1.1 | 2026-12-27 | Lot C2 review (audit 2026-12-27), against the diff of its sources since 2026-11-28: spectator-graph.js unchanged but for its spec comment; spectator.css changed no rule of the graphs (What Matters Now, follow, overlays, club pages, compact iPad top); spectator.html and spectator.js gained the tabs and parts of other specs (FOLLOW, MVP, share link, What Matters Now). No requirement changes. |

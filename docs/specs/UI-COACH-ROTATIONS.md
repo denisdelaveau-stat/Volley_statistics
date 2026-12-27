@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-ROTATIONS` |
 | Status | Current |
-| Version | 2.2 |
+| Version | 2.3 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-10 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/coach-rotations.js` (`rotationMetrics`, `renderRotations`, `chartBlock`, `matrixHTML`), `js/coach-core.js` (`rotationTo`, `courtHTML`, `sharedHeading`), `js/coach-nav.js` (page class), `coach.css` |
 | Related specs | UI-COACH (shell, period), UI-COACH-HOME, DOM-ROTATION, DOM-LINEUP, DOM-LIBERO-04, DOM-STATS |
 
@@ -97,3 +97,4 @@ decision of the product owner.
 | 2.0 | 2026-12-06 | Page reworked with the product owner: renamed « Rotations », no top bar, title and selectors on one line (-01); court and five indicators sharing the screen, attack split in SO and BP, status colours (-03, -04); comparison in consolidated and detail modes with bars diverging from 0 and four colours (-05, -07); cards of the best and weakest rotation and the button to the players retired (-06); new overview table with its « % » / « Nombres » views (-08, -09). |
 | 2.1 | 2026-12-06 | Yellow more vivid and orange more orange so that the two tiers differ clearly (section 3, `-07`, `-08`); the « Nombres » view writes the attack as « 2/5/0 » with a legend under the table (`-09`). |
 | 2.2 | 2026-12-10 | « Bonnes réceptions » on its own limits (section 3, `-04`, `-08`, `-09`); « NA »; the bars are shared with « Synthèse » (`-05`, `-07`). |
+| 2.3 | 2026-12-27 | Lot C2 review (audit 2026-12-27), against the diff of its sources since 2026-12-10: coach-rotations.js unchanged but for its spec comment; coach-core.js takes the shared helpers and the serve tally of the player model (DOM-STATS-05), lost the TEST mode and gained the highlight of the section shortcuts (UI-COACH-21); coach.css lost dead classes and raised small texts to 11 px (SYS-DESIGN). No requirement changes. |

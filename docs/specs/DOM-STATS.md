@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `DOM-STATS` |
 | Status | Current |
-| Version | 1.5 |
+| Version | 1.6 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-11 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/coach-core.js` (`metrics`, `status`, `pct`), `js/coach-live.js` (`livePlayerStats`, `skillEfficiency`), `coach-live-config.js`, `js/spectator-live-score.js` (`computeMomentum`), `spectator-live-config.js`, `js/spectator-ranking.js`, `js/spectator-core.js` (rally model), `js/index-match-rules.js` (`VolleyStats`) |
 | Related specs | DOM-THRESHOLDS (colours by position), DOM-MATCH, DOM-ROTATION, UI-COACH, UI-COACH-ROTATIONS, UI-COACH-ROSTER, UI-COACH-LIVE, UI-SPECTATOR-SCORE, UI-SPECTATOR-GRAPH, UI-SPECTATOR-RANKING, UI-REPORTS |
 
@@ -120,3 +120,4 @@ Not applicable (rules only). Texts: `coach.*`, `spectator.*`, `stats.*` keys (SY
 | 1.3 | 2026-12-10 | Reception figures on the good receptions only, with their own limits (`-04`, `-07`, `-10`). |
 | 1.4 | 2026-12-11 | Serve graded on four levels: figure (aces + good) / serves, limits 40 / 25 (`-05`, `-07`, `-10`, `-19`). |
 | 1.5 | 2026-12-11 | Setter: main figure is the attack on his sets; defence = balls kept in play (`-09`, `-10`); ranking units (`-19`). |
+| 1.6 | 2026-12-27 | Lot C2 review (audit 2026-12-27), against the diff of its sources since 2026-12-11: no formula changed; spectator-core.js gained the What Matters Now data, the match rules and the first names of the overlays, spectator-live-score.js the iPad header score, the configs the MVP limits and the What Matters Now settings (their own specs); the TEST mode left coach-core.js. No requirement changes. |

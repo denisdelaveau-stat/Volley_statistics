@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH` |
 | Status | Current |
-| Version | 1.21 |
+| Version | 1.22 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-18 |
+| Last review | 2026-12-27 |
 | Source of truth | `coach.js` (`window.VolleyCoach`), `js/coach-core.js` (data loading, rally model, shared cards, empty states), `js/coach-overview.js`, `js/coach-overview-model.js`, `css/coach-overview.css`, `coach.css`, `index.html` (`#coachScreen`) |
 | Related specs | UI-COACH-HOME, UI-COACH-ROTATIONS, UI-COACH-ROSTER, UI-COACH-LIVE, UI-COACH-SET-SUMMARY, UI-LIBRARY (entry), DOM-STATS (indicators), SYS-JSON (data), SYS-ARCH-07 (read only) |
 
@@ -136,3 +136,4 @@ targets at least 44 px (except the compact selectors of the title line and of th
 | 1.19 | 2026-12-11 | « Vue coach » rebuilt as a one-pager on one iPad screen: score and headline, story of the set, where the points come from, five figures, two cards (`-09`, `-11`, `-13`, `-16`, `-22` to `-24`; `-12` and `-14` retired); section shortcuts 28 px with the current one highlighted (`-21`). |
 | 1.20 | 2026-12-11 | « Vue coach »: the best scorer counts attack, serve and block points only (`-13`). |
 | 1.21 | 2026-12-18 | The Coach View needs a match entered in COMPLET; SCORE and JOUEUR show a message instead (`-25`). |
+| 1.22 | 2026-12-27 | Lot C2 review (audit 2026-12-27), against the diff of its sources since 2026-12-18: coach.js keeps the Rallye Matrix pop-up focus inside it and opens the MVP from the last Synthèse (UI-COACH-MVP); coach-core.js takes the shared helpers and lost the TEST mode; index.html gained the MVP and planned-match scripts, the storage banner and the capture header (other specs); coach.css lost dead classes. No requirement changes. |

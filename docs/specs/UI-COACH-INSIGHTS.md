@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-INSIGHTS` |
 | Status | Current |
-| Version | 2.8 |
+| Version | 2.9 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-10 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/coach-insights-model.js` (`window.VolleyCoachInsights`: rule engine, detectors, thresholds, « since » windows), `js/coach-insights.js` (data mapping, « Alertes » page), `css/coach-insights.css`, `js/coach-home.js` (« Alertes » card), `coach.js` (« Ouvrir la vue ») |
 | Related specs | UI-COACH-HOME, UI-COACH-SET-SUMMARY (timeouts, rally model), UI-COACH-ROTATIONS, DOM-SUBS, DOM-STATS |
 
@@ -135,3 +135,4 @@ buttons are 44 px high. Texts: `coachInsights.*` keys, returned by the engine as
 | 2.6 | 2026-12-05 | Players named in an insight open the player sheet (UI-PLAYER-CARD-75). |
 | 2.7 | 2026-12-06 | The page « Équipe » is « Rotations » (`-19`; UI-COACH-ROTATIONS 2.0). |
 | 2.8 | 2026-12-10 | « Alertes » is a tab with the shared heading (`-18`); pop-up of the active alerts on every page (`-21`, `-22`); AWAY and « bonnes réceptions » in the texts (`-05` to `-07`). |
+| 2.9 | 2026-12-27 | Lot C2 review (audit 2026-12-27), against the diff of its sources since 2026-12-10: the insights modules only take the shared pct and a format change; coach.js gained the COMPLET-only notice (UI-COACH-25), the MVP from the last Synthèse (UI-COACH-MVP) and the focus hold of the Rallye Matrix pop-up. No requirement changes. |
