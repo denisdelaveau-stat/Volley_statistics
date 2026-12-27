@@ -1,12 +1,13 @@
 """tools/spec_bump.py (SYS-FACTORY-53): the next version, the history row at the end, today's review date, and a
 requirement and its traceability row after the last of their kind; on a copy of a real spec."""
+import importlib.util
 import shutil
-import sys
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
-import spec_bump  # noqa: E402
+from helpers import ROOT
+
+_spec = importlib.util.spec_from_file_location("spec_bump", ROOT / "tools" / "spec_bump.py")
+spec_bump = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(spec_bump)
 
 UI_LANGUAGE = None
 TEST_ROLE = None
