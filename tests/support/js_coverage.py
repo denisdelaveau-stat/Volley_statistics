@@ -10,7 +10,8 @@ import base64
 import json
 import os
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 
 import numpy as np
 
@@ -31,7 +32,7 @@ def _relative(url):
     if not url.startswith("file:"):
         return None
     try:
-        path = Path(unquote(urlparse(url).path).lstrip("/")).resolve()
+        path = Path(url2pathname(urlparse(url).path)).resolve()
         relative = path.relative_to(ROOT).as_posix()
     except (ValueError, OSError):
         return None
@@ -59,7 +60,15 @@ def start(page):
 
 
 def collect(page):
-    """Adds what the page ran since the last collect; harmless on a page that is not measured."""
+    """Adds what the page ran since the last collect; harmless on a page that is not measured. A failure of the
+    measure never fails the test: the coverage of that page is only lost."""
+    try:
+        _collect(page)
+    except Exception:
+        _sessions.pop(id(page), None)
+
+
+def _collect(page):
     session = _sessions.get(id(page))
     if session is None:
         return

@@ -43,3 +43,11 @@ def test_the_app_files_leave_out_tests_libraries_data_and_the_service_worker():
     files = js_coverage.app_files()
     assert "runtime-input.js" in files and "js/admin.js" in files
     assert not [f for f in files if f.startswith(("tests/", "vendor/", "js/i18n/", "tools/")) or f == "sw.js"]
+
+
+def test_a_page_script_url_gives_its_path_in_the_repository_on_any_system():
+    import js_coverage as page_coverage  # tests/support, on the path through tests/conftest.py
+
+    assert page_coverage._relative((ROOT / "js" / "shared-dom.js").as_uri()) == "js/shared-dom.js"
+    assert page_coverage._relative((ROOT / "tests" / "support" / "blank.html").as_uri()) is None
+    assert page_coverage._relative("https://example.org/a.js") is None
