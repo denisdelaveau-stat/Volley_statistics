@@ -159,7 +159,7 @@ the user as is.
 | `SYS-SERVER-30` | pgTAP `044_staff_teams_app.test.sql` (18 checks: the administrator reads every match and event and still creates a team by naming it; a coach reads the matches and events of his team and his own match, the console list too, names his team, not another nor a new name, sees the planned matches of his team only and cannot link another; a scorer reads the matches of his team, no event, links a planned match of his team; a coach without team reads no match; a refused name changes and creates nothing); `002` and `020` give the team to their coach and scorer |
 | `SYS-SERVER-31` | pgTAP `045_club_owner.test.sql` (26 checks: the creator is the main administrator; the offer is made only by him, only to an administrator, accepted only by the person offered; nothing changes before; he cannot be removed, demoted or leave; the offer is declined; a member leaves; a club without main administrator is claimed once) |
 | `SYS-SERVER-32` | pgTAP `046_invitation_welcome.test.sql` (9 checks: club, city, role, inviter by name, teams of a coach, first name; an administrator gets no list nor inviter; an outsider reads nothing) |
-| `SYS-SERVER-33` | pgTAP `047_invitation_decision.test.sql` (12 checks: preview, nothing joined, another address refused, refusal, a refused invitation not accepted, state DECLINED, shown in the Staff list, sent again then accepted) |
+| `SYS-SERVER-33` | pgTAP `047_invitation_decision.test.sql` (12 checks: preview, nothing joined, another address refused, refusal, a refused invitation not accepted, state DECLINED, shown in the Staff list, sent again then accepted); `tests/test_sys/test_invitations.py` (end to end on the test project) |
 
 ## 10. History
 

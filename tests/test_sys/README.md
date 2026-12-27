@@ -72,6 +72,7 @@ Le script demande la **clé publique** une fois par terminal. Pour les 8 essais 
 | | 16.4, 16.18 | `test_admin_web.py::test_16_login_and_the_club_of_the_admin` (base requise) |
 | | 16.5 à 16.14, 16.17 | `test_admin_web.py::test_16_players_teams_memberships` (base requise) |
 | | 16.16, 16.20 | `test_admin_web.py::test_16_rights_of_the_other_accounts` (base requise) |
+| 20. Invitations du staff | inviter, lire l'offre, refuser, renvoyer, accepter ; un coach ne peut pas inviter | `test_invitations.py::test_20_…` (base requise) |
 | | 16.19 | `test_admin_web.py::test_16_19_…` (base requise) |
 
 Ce qui reste à faire à la main (vrai iPhone installé, vraie notification) est dans `Backlog/SYS-MANUAL-TESTS.md`.
