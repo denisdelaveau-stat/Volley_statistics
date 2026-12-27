@@ -90,7 +90,7 @@ def test_16_players_teams_memberships(club, device, run_id):
     p = dev.page
     open_club(p, club["club"])
     team = f"E2E équipe {run_id}"
-    p.locator("nav a[data-page=teams]").click()
+    p.locator("nav a[data-page=team-list]").click()
     p.wait_for_selector("#adNewTeam", timeout=20000)  # the data of the club is loaded and the teams page drawn
     # Keep every answer of the server to the administration calls and every message shown (the toast fades in 2.4 s),
     # so that a failure says what the server answered.
@@ -102,7 +102,7 @@ def test_16_players_teams_memberships(club, device, run_id):
     )
     ask(dev, team)
     create(p, dev, "#adNewTeam")  # 16.5
-    p.locator("nav a[data-page=teams]").click()  # the new team opens its sheet on the list: back to the board
+    p.locator("nav a[data-page=teams]").click()  # the new team opens its sheet on the list: to the board (Composition)
     drop = team_column(p, team).locator(".ad-drop")
     try:
         drop.wait_for(timeout=30000)
@@ -111,6 +111,7 @@ def test_16_players_teams_memberships(club, device, run_id):
         raise AssertionError(
             f"the team was not drawn; server: {seen}; messages: {toasts}; club: {p.input_value('#adClub') if p.locator('#adClub').count() else 'seul club'!r} (expected {club['club']!r})"
         )
+    p.locator("nav a[data-page=team-list]").click()  # the creation is on the page Équipes (UI-ADMIN-64)
     ask(dev, team)
     create(p, dev, "#adAddTeam, #adNewTeam")  # 16.6
     p.wait_for_selector("#adFormErr:text('Une équipe du club porte déjà ce nom.')", timeout=10000)  # the window keeps the message
@@ -140,7 +141,7 @@ def test_16_players_teams_memberships(club, device, run_id):
     p.locator("#adClose").click()  # the open sheet of the player would catch the drag of the next step
     p.locator("#adDrawer.on").wait_for(state="detached", timeout=10000)
     other = f"E2E autre {run_id}"  # 16.11 and 16.12: a second team with another player numbered 12
-    p.locator("nav a[data-page=teams]").click()
+    p.locator("nav a[data-page=team-list]").click()
     ask(dev, other)
     create(p, dev, "#adAddTeam, #adNewTeam")
     p.locator("nav a[data-page=teams]").click()  # the new team opens its sheet on the list: back to the board
@@ -181,9 +182,10 @@ def test_16_players_teams_memberships(club, device, run_id):
     p.locator("#adDelPlayer").click()  # 16.14 (confirmed by the dialog handler)
     p.fill("#adQ", player)
     rows_count(p, 0)
-    p.locator("nav a[data-page=teams]").click()
-    team_column(p, team).locator("[data-delete]").click()
-    team_column(p, team).wait_for(state="detached", timeout=30000)
+    p.locator("nav a[data-page=team-list]").click()  # renaming and deleting a team are on the page Équipes (UI-ADMIN-64)
+    p.locator("tr.row", has_text=team).click()
+    p.locator("#adDeleteTeam").click()  # confirmed by the dialog handler
+    p.locator("tr.row", has_text=team).wait_for(state="detached", timeout=30000)
 
 
 @needs_database

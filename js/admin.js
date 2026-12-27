@@ -22,6 +22,9 @@
     NAME_TAKEN: 'Une équipe du club porte déjà ce nom.',
     NOT_FOUND: 'Élément introuvable ou accès refusé.',
     LAST_ADMIN: 'Le club doit garder au moins un administrateur.',
+    OWNER_PROTECTED:
+      'L’administrateur principal ne peut ni changer de rôle ni être retiré : il transmet d’abord sa responsabilité.',
+    OWNER_MUST_TRANSFER: 'Transmettez d’abord la responsabilité d’administrateur principal à un autre administrateur.',
     INVALID_REQUEST: 'Valeur non valide.',
     UNAUTHENTICATED: 'Connectez-vous.',
     CITY_NEEDED: 'Indiquez la ville du club pour apparaître dans l’annuaire.',
@@ -70,6 +73,28 @@
       .sort(function (a, b) {
         return membership(a, teamId).number - membership(b, teamId).number;
       });
+  }
+  // Order of the players of a team on the page « Composition » (UI-ADMIN-64): by number (default), name or position
+  // (the order of the positions of the court, then the number).
+  var COMPO_SORTS = [
+    { key: 'number', label: 'Numéro' },
+    { key: 'name', label: 'Nom' },
+    { key: 'position', label: 'Poste' },
+  ];
+  function sortRoster(list, teamId, key) {
+    var posIndex = function (p) {
+      var k = membership(p, teamId).position;
+      for (var i = 0; i < POSITIONS.length; i++) if (POSITIONS[i].key === k) return i;
+      return POSITIONS.length;
+    };
+    var num = function (p) {
+      return membership(p, teamId).number;
+    };
+    return list.slice().sort(function (a, b) {
+      if (key === 'name') return String(a.name).localeCompare(String(b.name), 'fr') || num(a) - num(b);
+      if (key === 'position') return posIndex(a) - posIndex(b) || num(a) - num(b);
+      return num(a) - num(b);
+    });
   }
   function filterPlayers(data, f) {
     var q = String((f && f.q) || '')
@@ -1464,6 +1489,68 @@
       };
   }
   // A small form in a window (name, optional fields); onSubmit returns a promise, an error stays in the window.
+  function fieldHtml(f) {
+    if (f.checks)
+      return (
+        '<div class="ad-lbl" id="adF_' +
+        f.id +
+        '_l">' +
+        esc(f.label) +
+        '</div><div class="ad-checks" id="adF_' +
+        f.id +
+        '" role="group" aria-labelledby="adF_' +
+        f.id +
+        '_l">' +
+        (f.checks.length
+          ? f.checks
+              .map(function (c) {
+                return (
+                  '<label class="ad-chk"><input type="checkbox" name="' +
+                  f.id +
+                  '" value="' +
+                  esc(c.value) +
+                  '"' +
+                  (c.checked ? ' checked' : '') +
+                  '> ' +
+                  esc(c.label) +
+                  '</label>'
+                );
+              })
+              .join('')
+          : '<p class="ad-note">' + esc(f.empty || '') + '</p>') +
+        '</div>' +
+        (f.hint ? '<div class="ad-note">' + esc(f.hint) + '</div>' : '')
+      );
+    return (
+      '<label class="ad-lbl" for="adF_' +
+      f.id +
+      '">' +
+      esc(f.label) +
+      (f.optional ? ' <span class="ad-mut">(facultatif)</span>' : '') +
+      '</label>' +
+      (f.options
+        ? '<select class="ad-in" id="adF_' +
+          f.id +
+          '" name="' +
+          f.id +
+          '">' +
+          f.options
+            .map(function (op) {
+              return '<option value="' + esc(op.value) + '">' + esc(op.label) + '</option>';
+            })
+            .join('') +
+          '</select>'
+        : '<input class="ad-in" id="adF_' +
+          f.id +
+          '" name="' +
+          f.id +
+          '" autocomplete="off"' +
+          (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') +
+          (f.value ? ' value="' + esc(f.value) + '"' : '') +
+          '>') +
+      (f.hint ? '<div class="ad-note">' + esc(f.hint) + '</div>' : '')
+    );
+  }
   function formDialog(o) {
     var old = doc.getElementById('adModal');
     if (old) old.remove();
@@ -1474,77 +1561,20 @@
       '<form class="ad-card ad-modal-card" role="dialog" aria-modal="true" aria-labelledby="adFormT" novalidate><h2 id="adFormT">' +
       esc(o.title) +
       '</h2>' +
+      '<div class="ad-modal-body">' +
       o.fields
         .map(function (f) {
-          if (f.checks)
-            return (
-              '<div class="ad-lbl" id="adF_' +
-              f.id +
-              '_l">' +
-              esc(f.label) +
-              '</div><div class="ad-checks" id="adF_' +
-              f.id +
-              '" role="group" aria-labelledby="adF_' +
-              f.id +
-              '_l">' +
-              (f.checks.length
-                ? f.checks
-                    .map(function (c) {
-                      return (
-                        '<label class="ad-chk"><input type="checkbox" name="' +
-                        f.id +
-                        '" value="' +
-                        esc(c.value) +
-                        '"' +
-                        (c.checked ? ' checked' : '') +
-                        '> ' +
-                        esc(c.label) +
-                        '</label>'
-                      );
-                    })
-                    .join('')
-                : '<p class="ad-note">' + esc(f.empty || '') + '</p>') +
-              '</div>' +
-              (f.hint ? '<div class="ad-note">' + esc(f.hint) + '</div>' : '')
-            );
-          return (
-            '<label class="ad-lbl" for="adF_' +
-            f.id +
-            '">' +
-            esc(f.label) +
-            (f.optional ? ' <span class="ad-mut">(facultatif)</span>' : '') +
-            '</label>' +
-            (f.options
-              ? '<select class="ad-in" id="adF_' +
-                f.id +
-                '" name="' +
-                f.id +
-                '">' +
-                f.options
-                  .map(function (op) {
-                    return '<option value="' + esc(op.value) + '">' + esc(op.label) + '</option>';
-                  })
-                  .join('') +
-                '</select>'
-              : '<input class="ad-in" id="adF_' +
-                f.id +
-                '" name="' +
-                f.id +
-                '" autocomplete="off"' +
-                (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') +
-                (f.value ? ' value="' + esc(f.value) + '"' : '') +
-                '>') +
-            (f.hint ? '<div class="ad-note">' + esc(f.hint) + '</div>' : '')
-          );
+          return '<div class="ad-fld' + (f.half ? ' half' : '') + '">' + fieldHtml(f) + '</div>';
         })
         .join('') +
       (o.note ? '<div class="ad-note">' + esc(o.note) + '</div>' : '') +
       (o.privacy
         ? '<label class="ad-chk"><input type="checkbox" id="adF_privacy" name="privacy"> J’ai lu la <a href="privacy.html" target="_blank" rel="noopener">politique de confidentialité</a> et je l’accepte.</label>'
         : '') +
-      '<p class="ad-err" id="adFormErr" role="alert"></p><div class="ad-bar"><button type="button" class="ad-btn ghost" id="adFormNo">Annuler</button><button type="submit" class="ad-btn" id="adFormOk">' +
+      '<p class="ad-err" id="adFormErr" role="alert"></p></div><div class="ad-bar ad-modal-bar"><button type="button" class="ad-btn ghost" id="adFormNo">Annuler</button><button type="submit" class="ad-btn" id="adFormOk">' +
       esc(o.submit) +
       '</button></div></form>';
+
     doc.body.appendChild(box);
     var form = box.firstChild,
       err = doc.getElementById('adFormErr'),
@@ -1552,8 +1582,9 @@
     function close() {
       box.remove();
     }
-    box.onclick = function (e) {
-      if (e.target === box) close();
+    // A tap beside the window does not close it (a form being filled is lost): Annuler or Escape does.
+    form.onkeydown = function (e) {
+      if (e.key === 'Escape') close();
     };
     doc.getElementById('adFormNo').onclick = close;
     form.onsubmit = function (e) {
@@ -2574,7 +2605,7 @@
       '</select><select class="ad-in" id="adPos">' +
       posOpts +
       '</select></div>' +
-      '<div class="ad-card"><table><thead><tr>' +
+      '<div class="ad-card ad-pgrid"><table><thead><tr>' +
       th('name', 'Joueur') +
       th('teams', 'Poste · numéro') +
       '</tr></thead><tbody id="adRows">' +
@@ -2675,7 +2706,7 @@
     var q = String(state.filter.q || '').toLowerCase();
     var cols = d.teams
       .map(function (t) {
-        var pl = playersOfTeam(d, t.id);
+        var pl = sortRoster(playersOfTeam(d, t.id), t.id, state.compoSort);
         return (
           '<section class="ad-col ad-card" data-team="' +
           esc(t.id) +
@@ -2683,12 +2714,7 @@
           esc(t.name) +
           '</b><span class="ad-mut">' +
           pl.length +
-          '</span><span class="sp"></span><button class="ad-btn ghost sm" data-rename="' +
-          esc(t.id) +
-          '">Renommer</button>' +
-          '<button class="ad-btn ghost sm" data-delete="' +
-          esc(t.id) +
-          '" title="Supprimer l’équipe">🗑</button></header>' +
+          '</span></header>' +
           '<div class="ad-drop" data-team="' +
           esc(t.id) +
           '">' +
@@ -2711,7 +2737,20 @@
       .join('');
     renderShell(
       '<h1>Composition des équipes</h1><div class="ad-mut">Glissez un joueur du club sur une équipe pour l’y ajouter ; cliquez sur un joueur pour régler son poste et son numéro.</div>' +
-        '<div class="ad-bar"><button class="ad-btn" id="adNewTeam">+ Nouvelle équipe</button><button class="ad-btn ghost" id="adNew">+ Nouveau joueur</button></div>' +
+        // The order of the players in every team (UI-ADMIN-64): number, name or position.
+        '<div class="ad-bar ad-sortbar"><span class="ad-mut">Trier les joueurs par</span><div class="ad-seg" role="radiogroup" aria-label="Ordre des joueurs" id="adCompoSort">' +
+        COMPO_SORTS.map(function (x) {
+          return (
+            '<button role="radio" data-compo-sort="' +
+            x.key +
+            '" aria-checked="' +
+            (x.key === (state.compoSort || 'number')) +
+            '">' +
+            x.label +
+            '</button>'
+          );
+        }).join('') +
+        '</div></div>' +
         // The players of the club: a section of its own above the teams, folded by default (UI-ADMIN-44).
         '<details class="ad-card ad-pool" id="adPoolBox"' +
         (state.poolOpen ? ' open' : '') +
@@ -2731,8 +2770,12 @@
     doc.getElementById('adPoolBox').ontoggle = function (e) {
       state.poolOpen = e.target.open;
     };
-    doc.getElementById('adNew').onclick = newPlayer;
-    doc.getElementById('adNewTeam').onclick = newTeam;
+    all('[data-compo-sort]').forEach(function (b) {
+      b.onclick = function () {
+        state.compoSort = b.getAttribute('data-compo-sort');
+        renderTeams();
+      };
+    });
     doc.getElementById('adQ').oninput = function (e) {
       state.filter.q = e.target.value;
       var keep = e.target.selectionStart;
@@ -2741,16 +2784,6 @@
       el.focus();
       el.setSelectionRange(keep, keep);
     };
-    all('[data-rename]').forEach(function (b) {
-      b.onclick = function () {
-        renameTeam(b.getAttribute('data-rename'));
-      };
-    });
-    all('[data-delete]').forEach(function (b) {
-      b.onclick = function () {
-        deleteTeam(b.getAttribute('data-delete'));
-      };
-    });
     all('[data-remove]').forEach(function (b) {
       b.onclick = function (e) {
         e.stopPropagation();
@@ -4334,12 +4367,16 @@
   function fullName(x) {
     return [x.first_name, x.last_name].filter(Boolean).join(' ');
   }
-  function personCell(x, me) {
+  // The crown that marks the main administrator of the club (UI-ADMIN-63).
+  var CROWN =
+    '<svg class="ad-crown" viewBox="0 0 24 24" role="img" aria-label="Administrateur principal"><title>Administrateur principal</title><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8zm2.4 12h13.2v2H5.4v-2z"/></svg>';
+  function personCell(x, me, owner) {
     var name = fullName(x);
     return (
       '<td class="ad-person"><b>' +
       esc(name || x.email || '') +
       '</b>' +
+      (owner ? ' ' + CROWN : '') +
       (me ? ' <span class="ad-mut">· vous</span>' : '') +
       (name && x.email ? '<span class="ad-mut ad-email">' + esc(x.email) + '</span>' : '') +
       (me && !name ? ' <button class="ad-btn ghost sm" id="adMyName">Indiquer mon nom</button>' : '') +
@@ -4384,22 +4421,26 @@
     });
   }
   function memberRow(m) {
-    var role = m.me
-      ? '<span class="ad-pill">' + esc(ROLE_LABEL[m.role] || m.role) + '</span>'
-      : '<select class="ad-in sm" data-member-role="' +
-        esc(m.user_id) +
-        '" aria-label="Rôle de ' +
-        esc(fullName(m) || m.email) +
-        '">' +
-        ['ADMIN', 'COACH', 'SCORER']
-          .map(function (r) {
-            return '<option value="' + r + '"' + (r === m.role ? ' selected' : '') + '>' + ROLE_LABEL[r] + '</option>';
-          })
-          .join('') +
-        '</select>';
+    var role = m.owner
+      ? '<span class="ad-pill ad-owner">' + esc(ROLE_LABEL.ADMIN) + ' principal</span>'
+      : m.me
+        ? '<span class="ad-pill">' + esc(ROLE_LABEL[m.role] || m.role) + '</span>'
+        : '<select class="ad-in sm" data-member-role="' +
+          esc(m.user_id) +
+          '" aria-label="Rôle de ' +
+          esc(fullName(m) || m.email) +
+          '">' +
+          ['ADMIN', 'COACH', 'SCORER']
+            .map(function (r) {
+              return (
+                '<option value="' + r + '"' + (r === m.role ? ' selected' : '') + '>' + ROLE_LABEL[r] + '</option>'
+              );
+            })
+            .join('') +
+          '</select>';
     return (
       '<tr>' +
-      personCell(m, m.me) +
+      personCell(m, m.me, m.owner) +
       '<td>' +
       role +
       '</td>' +
@@ -4408,8 +4449,12 @@
       esc(day(m.since)) +
       '</td><td class="ad-r">' +
       (m.me
-        ? ''
-        : '<button class="ad-btn ghost sm danger" data-member-remove="' + esc(m.user_id) + '">Retirer</button>') +
+        ? m.owner
+          ? '<button class="ad-btn ghost sm" id="adTransfer">Transmettre…</button>'
+          : '<button class="ad-btn ghost sm danger" id="adLeave">Quitter le club</button>'
+        : m.owner
+          ? ''
+          : '<button class="ad-btn ghost sm danger" data-member-remove="' + esc(m.user_id) + '">Retirer</button>') +
       '</td></tr>'
     );
   }
@@ -4432,6 +4477,107 @@
       '">Annuler</button></td></tr>'
     );
   }
+  // The main administrator (UI-ADMIN-63): the offer waiting for an answer, or the club without one.
+  function transferBanner(d) {
+    var by = {};
+    d.members.forEach(function (x) {
+      by[x.user_id] = fullName(x) || x.email;
+    });
+    var meM = d.members.filter(function (x) {
+      return x.me;
+    })[0];
+    var t = d.transfer;
+    if (t && t.to_me)
+      return (
+        '<div class="ad-card ad-transfer" id="adTransferBox"><p><b>' +
+        esc(by[t.from] || 'L’administrateur principal') +
+        '</b> vous propose de devenir administrateur principal du club : la responsabilité du club, de son staff et de sa suppression.</p><div class="ad-bar"><button class="ad-btn" id="adTransferYes">Accepter</button><button class="ad-btn ghost" id="adTransferNo">Refuser</button></div></div>'
+      );
+    if (t && meM && meM.owner)
+      return (
+        '<div class="ad-card ad-transfer" id="adTransferBox"><p>Vous avez proposé la responsabilité d’administrateur principal à <b>' +
+        esc(by[t.to] || '') +
+        '</b>. Elle ne change qu’une fois acceptée.</p><div class="ad-bar"><button class="ad-btn ghost" id="adTransferNo">Annuler la proposition</button></div></div>'
+      );
+    if (!d.owner_id)
+      return '<div class="ad-card ad-transfer" id="adTransferBox"><p>Ce club n’a plus d’administrateur principal.</p><div class="ad-bar"><button class="ad-btn" id="adClaim">Devenir administrateur principal</button></div></div>';
+    return '';
+  }
+  function transferActions(d) {
+    function reload() {
+      return loadMembers();
+    }
+    var yes = doc.getElementById('adTransferYes');
+    if (yes)
+      yes.onclick = function () {
+        call('accept_club_transfer', { p_club: state.clubId }).then(function () {
+          toast('Vous êtes l’administrateur principal');
+          return reload();
+        }, fail);
+      };
+    var no = doc.getElementById('adTransferNo');
+    if (no)
+      no.onclick = function () {
+        call('cancel_club_transfer', { p_club: state.clubId }).then(reload, fail);
+      };
+    var claim = doc.getElementById('adClaim');
+    if (claim)
+      claim.onclick = function () {
+        call('claim_club_owner', { p_club: state.clubId }).then(reload, fail);
+      };
+    var tr = doc.getElementById('adTransfer');
+    if (tr)
+      tr.onclick = function () {
+        var admins = d.members.filter(function (x) {
+          return x.role === 'ADMIN' && !x.me;
+        });
+        if (!admins.length)
+          return formDialog({
+            title: 'Transmettre la responsabilité',
+            submit: 'Compris',
+            fields: [],
+            note: 'Nommez d’abord un autre administrateur : changez le rôle d’une personne du staff en « Administrateur », puis revenez ici.',
+            onSubmit: function () {
+              return Promise.resolve();
+            },
+          });
+        formDialog({
+          title: 'Transmettre la responsabilité',
+          submit: 'Proposer',
+          fields: [
+            {
+              id: 'to',
+              label: 'Nouvel administrateur principal',
+              options: admins.map(function (x) {
+                return { value: x.user_id, label: fullName(x) || x.email };
+              }),
+            },
+          ],
+          note: 'Cette personne doit accepter. Tant qu’elle n’a pas accepté, vous restez administrateur principal. Ensuite vous restez administrateur, ou vous quittez le club.',
+          onSubmit: function (v) {
+            return call('propose_club_transfer', { p_club: state.clubId, p_to: v.to }).then(function () {
+              toast('Proposition envoyée');
+              return reload();
+            });
+          },
+        });
+      };
+    var lv = doc.getElementById('adLeave');
+    if (lv)
+      lv.onclick = function () {
+        formDialog({
+          title: 'Quitter le club',
+          submit: 'Quitter le club',
+          fields: [],
+          note: 'Vous ne ferez plus partie du staff de ce club. Votre compte et les matchs que vous avez enregistrés restent.',
+          onSubmit: function () {
+            return call('leave_staff', { p_club: state.clubId }).then(function () {
+              root.location.href = 'admin.html';
+            });
+          },
+        });
+      };
+  }
   function renderMembers() {
     var m = membersOf();
     if (!m) loadMembers();
@@ -4441,6 +4587,7 @@
     else {
       var inv = m.data.invitations;
       body =
+        transferBanner(m.data) +
         '<div class="ad-card ad-members"><table><thead><tr><th>Personne</th><th>Rôle</th><th>Équipes</th><th>État</th><th></th></tr></thead><tbody>' +
         m.data.members.map(memberRow).join('') +
         inv.map(inviteRow).join('') +
@@ -4460,6 +4607,7 @@
     );
     var invite = doc.getElementById('adInvite');
     if (invite) invite.onclick = inviteMember;
+    if (m && m.data) transferActions(m.data);
     var myName = doc.getElementById('adMyName');
     if (myName)
       myName.onclick = function () {
@@ -4611,16 +4759,16 @@
       title: 'Inviter une personne',
       submit: 'Envoyer l’invitation',
       fields: [
-        { id: 'first', label: 'Prénom' },
-        { id: 'last', label: 'Nom' },
+        { id: 'first', label: 'Prénom', half: true },
+        { id: 'last', label: 'Nom', half: true },
         { id: 'email', label: 'Adresse e-mail', placeholder: 'prenom.nom@exemple.fr' },
         {
           id: 'role',
           label: 'Rôle',
           options: [
-            { value: 'COACH', label: 'Coach : change un joueur d’équipe, règle numéro et poste' },
-            { value: 'SCORER', label: 'Marqueur : consulte les équipes et les joueurs' },
-            { value: 'ADMIN', label: 'Administrateur : accès à tout, y compris le staff' },
+            { value: 'COACH', label: 'Coach : équipes, numéros et postes' },
+            { value: 'SCORER', label: 'Marqueur : consultation' },
+            { value: 'ADMIN', label: 'Administrateur : accès à tout' },
           ],
         },
         {
@@ -4628,7 +4776,7 @@
           label: 'Équipes confiées',
           checks: teamChecks([]),
           empty: 'Le club n’a pas encore d’équipe : vous les confierez ensuite.',
-          hint: 'Un coach ou un marqueur ne voit que ces équipes. Un administrateur les voit toutes.',
+          hint: 'Un coach ou un marqueur ne voit que ces équipes.',
         },
       ],
       note: 'Elle reçoit un e-mail pour rejoindre le staff. Le lien est valable 7 jours et ne sert qu’avec cette adresse.',

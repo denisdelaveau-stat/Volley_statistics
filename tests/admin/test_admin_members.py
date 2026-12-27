@@ -10,14 +10,18 @@ TEST_ROLE = None
 
 STUBS = """
   var members = [
-    { user_id: 'u1', email: 'marie@exemple.fr', role: 'ADMIN', since: '2026-12-24T10:00:00Z', me: true },
+    { user_id: 'u1', email: 'marie@exemple.fr', role: 'ADMIN', since: '2026-12-24T10:00:00Z', me: true, owner: true },
     { user_id: 'u2', email: 'paul@exemple.fr', role: 'COACH', first_name: 'Paul', last_name: 'Martin', since: '2026-12-25T10:00:00Z', me: false, teams: ['t1'] },
     { user_id: 'u3', email: 'zoe@exemple.fr', role: 'SCORER', first_name: 'Zoé', last_name: 'Roux', since: '2026-12-25T12:00:00Z', me: false, teams: [] }
   ];
   var invitations = [{ id: 'i1', role: 'SCORER', first_name: 'Léo', last_name: 'Petit', email: 'leo@exemple.fr', teams: ['t2'],
                        created_at: '2026-12-25T10:00:00Z', expires_at: '2027-01-01T10:00:00Z' }];
   window.__mails = [];
-  rpc.admin_club_members = function () { return ok({ members: JSON.parse(JSON.stringify(members)), invitations: invitations.slice() }); };
+  var transfer = null;
+  rpc.admin_club_members = function () { return ok({ members: JSON.parse(JSON.stringify(members)), invitations: invitations.slice(), owner_id: 'u1', transfer: transfer }); };
+  rpc.propose_club_transfer = function (a) { transfer = { to: a.p_to, from: 'u1', to_me: false }; return ok(null); };
+  rpc.cancel_club_transfer = function () { transfer = null; return ok(null); };
+  rpc.leave_staff = function () { return ok(null); };
   rpc.set_member = function (a) { members.forEach(function (m) { if (m.user_id === a.p_user) m.role = a.p_role; }); return ok(null); };
   rpc.remove_member = function (a) { members = members.filter(function (m) { return m.user_id !== a.p_user; }); return ok(null); };
   rpc.revoke_invitation = function (a) { invitations = invitations.filter(function (i) { return i.id !== a.p_id; }); return ok(null); };
@@ -104,6 +108,80 @@ def test_an_invitation_by_name_address_and_role_sends_the_e_mail_and_shows_the_l
     page.wait_for_function("document.querySelectorAll('tr.ad-pending').length === 2")
     assert errors == []
     page.close()
+
+
+def test_the_invitation_window_fits_a_short_screen_and_closes_only_on_cancel(browser):
+    # UI-ADMIN-62: the button stays in view, the fields scroll, a tap beside the window keeps it open
+    page, errors = open_members(browser)
+    page.set_viewport_size({"width": 1024, "height": 420})
+    page.click("#adInvite")
+    ok = page.locator("#adFormOk").bounding_box()
+    assert ok and ok["y"] + ok["height"] <= 420, "the Envoyer button is inside the screen"
+    card = page.locator(".ad-modal-card").bounding_box()
+    assert card["y"] >= 0 and card["y"] + card["height"] <= 420
+    first, last = page.locator("#adF_first").bounding_box(), page.locator("#adF_last").bounding_box()
+    assert abs(first["y"] - last["y"]) < 2, "first name and name share a line"
+    page.mouse.click(5, 5)
+    assert page.locator("#adModal").count() == 1, "a tap beside the window does not close it"
+    page.keyboard.press("Escape")
+    assert page.locator("#adModal").count() == 0
+    page.click("#adInvite")
+    page.click("#adFormNo")
+    assert page.locator("#adModal").count() == 0
+    assert errors == []
+
+
+def test_the_main_administrator_is_marked_and_transmits_the_responsibility(browser):
+    # UI-ADMIN-63: a crown marks the main administrator, who cannot be removed; he offers the responsibility to
+    # another administrator, who must accept; the offer is cancelled before
+    page, errors = open_as(browser, "ADMIN")
+    page.locator("nav a[data-page=members]").click()
+    page.wait_for_selector(".ad-members table")
+    rows = page.locator(".ad-members tbody tr")
+    assert rows.nth(0).locator(".ad-crown").count() == 1 and page.locator(".ad-crown").count() == 1
+    assert "principal" in rows.nth(0).inner_text()
+    assert page.locator('[data-member-remove="u1"]').count() == 0 and page.locator("#adLeave").count() == 0
+    page.click("#adTransfer")
+    assert "Nommez d" in page.locator("#adModal").inner_text(), "no other administrator yet"
+    page.click("#adFormOk")
+    page.select_option('[data-member-role="u2"]', "ADMIN")
+    page.wait_for_selector(".ad-toast.on")
+    page.click("#adTransfer")
+    assert page.locator("#adF_to option").all_inner_texts() == ["Paul Martin"]
+    page.click("#adFormOk")
+    page.wait_for_selector("#adTransferBox")
+    assert calls(page, "propose_club_transfer") == [{"p_club": "c1", "p_to": "u2"}]
+    assert "Paul Martin" in page.locator("#adTransferBox").inner_text()
+    page.click("#adTransferNo")
+    page.wait_for_function("!document.querySelector('#adTransferBox')")
+    assert len(calls(page, "cancel_club_transfer")) == 1
+    assert errors == []
+
+
+def test_the_person_offered_the_responsibility_accepts_or_refuses_and_a_member_may_leave(browser):
+    stub = """
+  members = [
+    { user_id: 'u1', email: 'marie@exemple.fr', role: 'ADMIN', since: '2026-12-24T10:00:00Z', me: false, owner: true, first_name: 'Marie', last_name: 'Durand' },
+    { user_id: 'u2', email: 'paul@exemple.fr', role: 'ADMIN', since: '2026-12-25T10:00:00Z', me: true, first_name: 'Paul', last_name: 'Martin' }
+  ];
+  transfer = { to: 'u2', from: 'u1', to_me: true };
+  rpc.accept_club_transfer = function () { return ok(null); };
+  rpc.leave_staff = function () { sessionStorage.setItem('left', '1'); return ok(null); };
+"""
+    page, errors = open_as(browser, "ADMIN", stub=stub)
+    page.locator("nav a[data-page=members]").click()
+    page.wait_for_selector("#adTransferBox")
+    assert "Marie Durand" in page.locator("#adTransferBox").inner_text() and page.locator("#adTransferYes").is_visible()
+    assert page.locator(".ad-crown").count() == 1 and page.locator("#adTransfer").count() == 0
+    page.click("#adTransferYes")
+    page.wait_for_selector(".ad-toast.on")
+    assert calls(page, "accept_club_transfer") == [{"p_club": "c1"}]
+    # not the main administrator: he may leave the club
+    page.click("#adLeave")
+    assert "Quitter le club" in page.locator("#adModal").inner_text()
+    page.click("#adFormOk")
+    page.wait_for_function("sessionStorage.getItem('left') === '1'")  # the console then reloads
+    assert errors == []
 
 
 def test_the_teams_of_a_coach_are_shown_and_changed_in_the_staff_list(browser):

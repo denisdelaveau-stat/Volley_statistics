@@ -101,7 +101,7 @@ def test_creating_an_account_needs_the_age_and_the_privacy_acceptance(browser):
 # Staff invitation (UI-ADMIN-58, migration 042): rejoindre.html?invite=<token>, the person greeted by her first name,
 # the address of the invitation filled in; back from the e-mail signed in, the page joins by itself; another account is
 # told to use the invited address.
-def staff_stub(accept_error=None, role="ADMIN"):
+def staff_stub(accept_error=None, role="ADMIN", welcome=None):
     info = "{ club: 'Club Alpha Volley', role: '%s', state: 'VALID', first_name: 'Julie', email: 'julie@exemple.fr' }" % role
     accept = ("{ data: null, error: { message: '%s' } }" % accept_error) if accept_error else "{ data: 'c9', error: null }"
     return ("window.__calls = []; window.__session = null;"
@@ -109,6 +109,7 @@ def staff_stub(accept_error=None, role="ADMIN"):
             " window.supabase = { createClient: function () { return {"
             " rpc: function (n, a) { window.__calls.push([n, a]);"
             "   if (n === 'invitation_info') return Promise.resolve({ data: " + info + ", error: null });"
+            + ("   if (n === 'invitation_welcome') return Promise.resolve({ data: " + welcome + ", error: null });" if welcome else "") +
             "   return Promise.resolve(" + accept + "); },"
             " auth: {"
             " getSession: function () { return Promise.resolve({ data: { session: window.__session } }); },"
@@ -159,5 +160,57 @@ def test_another_account_is_told_to_use_the_invited_address(browser):
     page.click("#go")
     page.wait_for_function("document.getElementById('state').textContent.indexOf('autre adresse') >= 0")
     assert page.url.endswith("rejoindre.html?invite=abc123")
+    assert errors == []
+    page.close()
+
+
+# The welcome after the acceptance (UI-ADMIN-65, migration 046): the club, the role, the person who invited, the teams, what
+# the role allows, one button to the application (the console for an administrator).
+WELCOME_COACH = ("{ club: 'Club Atlantique', city: 'Antibes', role: 'COACH', first_name: 'Julie', invited_by: 'Marie Durand',"
+                 " teams: ['Seniors F', 'U18 F'] }")
+
+
+def test_the_person_who_accepted_lands_on_a_welcome_with_her_club_role_and_teams(browser):
+    page, errors = open_staff(browser, "?invite=abc123#access_token=AT&refresh_token=RT&type=magiclink", role="COACH",
+                              welcome=WELCOME_COACH)
+    page.wait_for_selector("#welcome:not([hidden])")
+    text = page.locator("#welcome").inner_text()
+    assert "Club Atlantique" in text and "Antibes" in text and "Bienvenue Julie !" in text
+    assert "invité par Marie Durand" in text and "Coach" in text
+    assert page.locator("#wTeams .chip").all_inner_texts() == ["Seniors F", "U18 F"]
+    assert "Créer, renommer ou supprimer une équipe" in page.locator("#wNo").inner_text()
+    assert "Ouvrir l’application" in page.locator("#wGo").inner_text()
+    assert "/index.html" not in page.url, "the page stays until the person decides"
+    assert page.locator("#club").is_hidden() and page.locator("#paneOut").is_hidden()
+    page.click("#wGo")
+    page.wait_for_url("**/index.html")
+    assert errors == []
+    page.close()
+
+
+def test_the_welcome_of_an_administrator_leads_to_the_console_and_speaks_english_on_request(browser):
+    admin = ("{ club: 'Club Atlantique', city: null, role: 'ADMIN', first_name: 'Julie', invited_by: null, teams: null }")
+    page, errors = open_staff(browser, "?invite=abc123&lang=en#access_token=AT&refresh_token=RT&type=magiclink",
+                              welcome=admin)
+    page.wait_for_selector("#welcome:not([hidden])")
+    text = page.locator("#welcome").inner_text()
+    assert "Welcome Julie !" in text and "Administrator" in text and "You see every team of the club." in text
+    assert "invited by" not in text, "no inviter line when nobody is named"
+    assert page.locator("#wTeams .chip").count() == 0
+    assert "Open the club console" in page.locator("#wGo").inner_text()
+    page.click('[data-lang="fr"]')
+    assert "Ouvrir la console du club" in page.locator("#wGo").inner_text()
+    page.click("#wGo")
+    page.wait_for_url("**/admin.html")
+    assert errors == []
+    page.close()
+
+
+def test_a_coach_without_team_is_told_to_ask_the_administrator(browser):
+    none = "{ club: 'Club Atlantique', city: 'Antibes', role: 'COACH', first_name: 'Julie', invited_by: 'Marie Durand', teams: [] }"
+    page, errors = open_staff(browser, "?invite=abc123#access_token=AT&refresh_token=RT&type=magiclink", role="COACH",
+                              welcome=none)
+    page.wait_for_selector("#welcome:not([hidden])")
+    assert "Aucune équipe ne vous est confiée" in page.locator("#wNoTeam").inner_text()
     assert errors == []
     page.close()

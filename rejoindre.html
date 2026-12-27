@@ -52,6 +52,28 @@
   [hidden] { display: none !important; }
   .club { padding: 14px; border: 1px solid #1b4f7a; border-radius: 14px; background: #0a2038; margin: 0 0 14px; }
   .club b { display: block; font-size: 18px; }
+  /* The welcome after the invitation is accepted (UI-ADMIN-65). */
+  .wcard { background: #0a2038; border: 1px solid #1b4f7a; border-radius: 14px; padding: 12px 14px; margin: 0 0 12px; }
+  .wcard h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #8fb3d1; }
+  .wclub { display: flex; align-items: center; gap: 12px; }
+  .wbadge { flex: none; width: 52px; height: 52px; border-radius: 50%; background: #123a63; border: 2px solid #22d3ee; display: grid; place-items: center; font-weight: 900; font-size: 18px; }
+  .wclub b { display: block; font-size: 18px; }
+  #welcome h2 { margin: 6px 0 4px; font-size: 24px; line-height: 1.15; }
+  .pill { display: inline-block; border-radius: 999px; padding: 4px 12px; background: #ffd24a; color: #1a1300; font-weight: 900; font-size: 13px; }
+  .pill.coach { background: #22d3ee; color: #02182f; }
+  .pill.scorer { background: #b8c7d6; color: #0b1622; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { border: 1px solid #22d3ee; border-radius: 999px; padding: 3px 11px; font-size: 13px; font-weight: 800; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .two .wcard { margin: 0; }
+  ul.ok, ul.no { list-style: none; padding: 0; margin: 0; }
+  ul.ok li, ul.no li { padding: 4px 0 4px 22px; position: relative; font-size: 14px; }
+  ul.ok li::before { content: "✓"; position: absolute; left: 2px; color: #4ade80; font-weight: 900; }
+  ul.no li::before { content: "–"; position: absolute; left: 4px; color: #8fb3d1; font-weight: 900; }
+  ul.no li { color: #9fb8cc; }
+  body.welcomed header h1 { visibility: hidden; }
+  .small { font-size: 12px; color: #8fb3d1; margin: 10px 0 0; text-align: center; }
+  button.go.wide { display: block; width: 100%; margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -89,6 +111,19 @@
       <p class="help" id="linkRow"><button type="button" class="link" id="byLink"><span lang="fr">Recevoir un lien de connexion par e-mail</span><span lang="en">Get a sign-in link by e-mail</span></button></p>
       <p class="note" id="note" role="status" hidden></p>
     </form>
+  </section>
+
+  <section id="welcome" hidden>
+    <div class="wcard wclub"><div class="wbadge" id="wBadge"></div><div><b id="wClub"></b><span id="wCity" class="small" style="text-align:left;margin:0"></span></div></div>
+    <h2 id="wTitle"></h2>
+    <p id="wBy"></p>
+    <div class="wcard"><h4 id="wRoleT"></h4><span class="pill" id="wPill"></span><div class="chips" id="wTeams"></div><p class="small" id="wNoTeam" style="text-align:left" hidden></p></div>
+    <div class="two">
+      <div class="wcard"><h4 id="wCanT"></h4><ul class="ok" id="wCan"></ul></div>
+      <div class="wcard"><h4 id="wNoT"></h4><ul class="no" id="wNo"></ul></div>
+    </div>
+    <button class="go wide" id="wGo" type="button"></button>
+    <p class="small" id="wHelp"></p>
   </section>
 </main>
 
@@ -140,6 +175,82 @@
         hello: 'Hello '
       }
     };
+    // The welcome after the invitation is accepted (UI-ADMIN-65): the club, the role, the teams, what the role allows.
+    var W = {
+      fr: {
+        title: 'Bienvenue ', by: 'Vous avez été invité par ', roleT: 'Votre rôle', teamsAll: 'Vous voyez toutes les équipes du club.',
+        noTeam: 'Aucune équipe ne vous est confiée pour l’instant : demandez à l’administrateur du club de vous en confier.',
+        canT: 'Vous pouvez', noT: 'Pas vous', goApp: 'Ouvrir l’application', goAdmin: 'Ouvrir la console du club',
+        help: 'Un doute ? Contactez l’administrateur du club.',
+        role: { ADMIN: 'Administrateur', COACH: 'Coach', SCORER: 'Marqueur' },
+        can: {
+          ADMIN: ['Gérer les équipes, les joueurs et les compositions', 'Inviter le staff et choisir ses équipes', 'Publier le club et ses matchs'],
+          COACH: ['Voir vos équipes et leurs joueurs', 'Changer un joueur d’équipe, régler son numéro et son poste', 'Saisir et suivre les matchs de vos équipes'],
+          SCORER: ['Saisir les matchs de vos équipes', 'Consulter les équipes et les joueurs']
+        },
+        no: {
+          ADMIN: ['Retirer ou rétrograder l’administrateur principal'],
+          COACH: ['Créer, renommer ou supprimer une équipe', 'Inviter du monde dans le staff'],
+          SCORER: ['Modifier les équipes ou les joueurs', 'Inviter du monde dans le staff']
+        }
+      },
+      en: {
+        title: 'Welcome ', by: 'You were invited by ', roleT: 'Your role', teamsAll: 'You see every team of the club.',
+        noTeam: 'No team is given to you yet: ask the club administrator to give you some.',
+        canT: 'You can', noT: 'Not you', goApp: 'Open the app', goAdmin: 'Open the club console',
+        help: 'Not sure? Contact the club administrator.',
+        role: { ADMIN: 'Administrator', COACH: 'Coach', SCORER: 'Scorer' },
+        can: {
+          ADMIN: ['Manage the teams, the players and the line-ups', 'Invite the staff and choose their teams', 'Publish the club and its matches'],
+          COACH: ['See your teams and their players', 'Move a player to another team, set the number and the position', 'Record and follow the matches of your teams'],
+          SCORER: ['Record the matches of your teams', 'Read the teams and the players']
+        },
+        no: {
+          ADMIN: ['Remove or demote the main administrator'],
+          COACH: ['Create, rename or delete a team', 'Invite people to the staff'],
+          SCORER: ['Change the teams or the players', 'Invite people to the staff']
+        }
+      }
+    };
+    var welcome = null;
+    function fill(id, items) {
+      var ul = $(id);
+      ul.textContent = '';
+      items.forEach(function (t) { var li = document.createElement('li'); li.textContent = t; ul.appendChild(li); });
+    }
+    function renderWelcome() {
+      if (!welcome) return;
+      var w = welcome, t = W[lang], role = w.role;
+      $('wBadge').textContent = String(w.club || '').split(/\s+/).slice(0, 2).map(function (x) { return x.charAt(0); }).join('').toUpperCase();
+      $('wClub').textContent = w.club || '';
+      $('wCity').textContent = w.city || '';
+      $('wTitle').textContent = t.title + (w.first_name || '') + (w.first_name ? ' !' : '!');
+      $('wBy').textContent = w.invited_by ? t.by + w.invited_by + '.' : '';
+      $('wBy').hidden = !w.invited_by;
+      $('wRoleT').textContent = t.roleT;
+      $('wPill').textContent = t.role[role] || role;
+      $('wPill').className = 'pill ' + String(role).toLowerCase();
+      var chips = $('wTeams');
+      chips.textContent = '';
+      var names = w.teams;
+      if (names) names.forEach(function (n) { var s = document.createElement('span'); s.className = 'chip'; s.textContent = n; chips.appendChild(s); });
+      $('wNoTeam').textContent = names ? (names.length === 0 ? t.noTeam : '') : t.teamsAll;
+      $('wNoTeam').hidden = names ? names.length !== 0 : false;
+      $('wCanT').textContent = t.canT;
+      $('wNoT').textContent = t.noT;
+      fill('wCan', t.can[role] || []);
+      fill('wNo', t.no[role] || []);
+      $('wGo').textContent = role === 'ADMIN' ? t.goAdmin : t.goApp;
+      $('wHelp').textContent = t.help;
+    }
+    function showWelcome(w) {
+      welcome = w;
+      document.body.classList.add('welcomed');
+      ['club', 'state', 'paneMe', 'paneOut'].forEach(function (id) { $(id).hidden = true; });
+      $('welcome').hidden = false;
+      renderWelcome();
+      $('wGo').onclick = function () { location.href = base() + (w.role === 'ADMIN' ? 'admin.html' : 'index.html'); };
+    }
     var EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
     function $(id) { return document.getElementById(id); }
     var A = window.VolleyAccount;
@@ -150,6 +261,7 @@
       document.title = 'Volley Horizon · ' + (l === 'en' ? 'Join a club' : 'Rejoindre un club');
       document.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === l)); });
       if (info) $('clubRole').textContent = ROLE[lang][info.role] || '';
+      renderWelcome();
     }
     try { lang = JSON.parse(localStorage.getItem('volleyLive.language.v1') || '"fr"') === 'en' ? 'en' : 'fr'; } catch (e) {}
     if (/[?&]lang=en\b/.test(location.search)) lang = 'en';
@@ -216,7 +328,12 @@
         try { if (A.setActiveClub && r && r.data) A.setActiveClub(r.data); } catch (e) {}
         $('state').textContent = '';
         $('note').textContent = MSG[lang].joined;
-        location.href = base() + (info && info.role === 'ADMIN' ? 'admin.html' : 'index.html');
+        function leave() { location.href = base() + (info && info.role === 'ADMIN' ? 'admin.html' : 'index.html'); }
+        // The welcome page tells the person where she arrived; without an answer of the server, straight to the app.
+        Promise.resolve(c.rpc('invitation_welcome', { p_club: r.data })).then(function (w) {
+          if (w && w.data && typeof w.data === 'object' && w.data.role) showWelcome(w.data);
+          else leave();
+        }, leave);
       }, function () { $('join').disabled = false; stop('other'); });
     }
     $('join').addEventListener('click', join);

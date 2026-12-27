@@ -41,6 +41,27 @@ def test_players_list_search_and_drawer_change_position_and_number(browser):
     page.close()
 
 
+def test_composition_has_no_creation_or_deletion_and_orders_the_players(browser):
+    # UI-ADMIN-64: creating, renaming and deleting a team or a player is done on the pages Équipes and Joueurs; the
+    # Composition orders the players of every team by number (default), name or position
+    page, errors = open_admin(browser)
+    page.locator("nav a[data-page=teams]").click()
+    page.wait_for_selector(".ad-board")
+    for sel in ("#adNewTeam", "#adNew", "[data-rename]", "[data-delete]"):
+        assert page.locator(sel).count() == 0, sel
+    names = lambda: [t.split("\n")[0] for t in page.locator('.ad-drop[data-team="t1"] .ad-chip b').all_inner_texts()]
+    assert names() == ["Inès Dubois", "Léa Martin"], "by number: 1 then 3"
+    page.click('[data-compo-sort="position"]')
+    assert names() == ["Léa Martin", "Inès Dubois"], "receiver-attacker before opposite"
+    assert page.locator('[data-compo-sort="position"]').get_attribute("aria-checked") == "true"
+    page.click('[data-compo-sort="name"]')
+    assert names() == ["Inès Dubois", "Léa Martin"], "alphabetical"
+    page.click('[data-compo-sort="number"]')
+    assert names() == ["Inès Dubois", "Léa Martin"]
+    assert errors == []
+    page.close()
+
+
 def test_teams_board_drag_a_player_into_a_team_takes_the_first_free_number(browser):
     page, errors = open_admin(browser)
     page.locator("nav a[data-page=teams]").click()
