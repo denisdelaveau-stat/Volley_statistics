@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SERVER` |
 | Status | Current |
-| Version | 1.22 |
+| Version | 1.23 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-27 |
 | Source of truth | `supabase/migrations/001_core.sql` to `018_notification_claim.sql`, `supabase/functions/notify-match-start/`, `supabase/tests/database/` (pgTAP), `supabase/apply-remote.mjs`, `supabase/tests/run-remote.mjs` |
@@ -150,7 +150,7 @@ the user as is.
 | `SYS-SERVER-18` | pgTAP files 001 to 026, one per migration, green on the test project (`tests/test_sys/test_database.py::test_0b_every_pgtap_check_passes_on_the_test_project`) |
 | `SYS-SERVER-19` | pgTAP 007 and 013 (queue, recipients, kinds); `tests/test_sys/test_notifications.py::test_12_one_notification_only_for_the_followed_team_and_the_switch_on` (base); delivery by the push service: by hand (SYS-MANUAL-TESTS §3, §6), not yet installed on the test project |
 | `SYS-SERVER-20` | pgTAP `017_health.test.sql` (16 checks: reports kept as code only, unknown code as OTHER, 50 a day, visitors and club admins refused, the alerts and the rows named, DB_SIZE from the limit); `tests/unit/sync-client.test.js` (a set-aside event reported once, again after a new refusal, a failed report harmless); `tests/admin/test_console.py` (screen « Santé ») |
-| `SYS-SERVER-21` | pgTAP `019_club_media.test.sql` (14 checks with 041: private bucket, logo set, player and team photos refused, path of another club and unknown kind refused, the console and a coach read the logo and no photo, a coach cannot write, outsiders and visitors refused, old path returned and logo cleared); `tests/admin/test_admin_media.py`; `tests/coach/test_match_mvp.py::test_m4b_the_card_takes_the_club_logo_from_the_server_never_a_photo_and_keeps_it_offline` |
+| `SYS-SERVER-21` | pgTAP `041_no_photos.test.sql` (4 checks: no photo or consent left, no function writes a photo path, a photo refused first); pgTAP `019_club_media.test.sql` (14 checks with 041: private bucket, logo set, player and team photos refused, path of another club and unknown kind refused, the console and a coach read the logo and no photo, a coach cannot write, outsiders and visitors refused, old path returned and logo cleared); `tests/admin/test_admin_media.py`; `tests/coach/test_match_mvp.py::test_m4b_the_card_takes_the_club_logo_from_the_server_never_a_photo_and_keeps_it_offline` |
 | `SYS-SERVER-22` | pgTAP `020_planned_matches.test.sql` (18 checks: the administrator and the coach plan and change, trimmed opponent, list by date with team names, empty opponent, unknown state and team of another club refused, the scorer reads but does not plan nor reads the console list, cancelled and far matches left out, link once, again harmless, another match refused, a linked match no longer offered, outsiders and visitors refused); `tests/admin/test_admin_calendar.py`; `tests/setup/test_planned_match.py` |
 | `SYS-SERVER-23` | pgTAP `021_match_summaries.test.sql` (15 checks: no summary during the match, the end keeps opponent, sets and points, the MVP chosen after the end with the first name only, changed to the whole team then to none, incomplete or unknown MVP not shown, the table and the rebuild closed to the accounts, nothing while the club is not listed, the public result of a public team without the match in progress, nothing for a team by link, home and competition from the linked planned match) |
 | `SYS-SERVER-24` | pgTAP `022_public_addresses.test.sql` (17 checks: address from the name, « -2 » for a second club or team, the same team address in another club, fallback, length, kept on rename, console settings, nothing for an unlisted club, read back by slug in any case and by the older id, public team only, club page with the slugs) |
@@ -197,3 +197,4 @@ the user as is.
 | 1.20 | 2026-12-27 | Migration 047: answer to an invitation (`-33`), and its pgTAP file. |
 | 1.21 | 2026-12-27 | Migration 048: people who follow the club (`-34`), and its pgTAP file. |
 | 1.22 | 2026-12-27 | Security pass of the audit (lot G, migration 049): SYS-SERVER-35; a coach or a scorer only names the team of, or links, a match he sees; set_member changes a role only; no invitation without a confirmed address. |
+| 1.23 | 2026-12-27 | Audit lot D: migration 041 has its own pgTAP file (041_no_photos.test.sql, 4 checks) and a probe in run-remote.mjs; traced on -21. |

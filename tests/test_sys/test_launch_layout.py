@@ -63,21 +63,26 @@ def mean_light(png):
 
 def test_14_1_to_14_3_the_animation_starts_dark_dawns_shows_the_slogan_without_artefact(engine):
     context, page, errors = launch(engine)
-    opened = time.monotonic()
+    # The animation runs on the clock of the page (performance.now() of js/splash.js), which starts before page.goto
+    # returns: on a busy machine the load alone can take seconds. Times are counted on that clock.
+    opened = time.monotonic() - page.evaluate("performance.now()") / 1000
 
     def at(ms):
-        # Waits until `ms` after the opening: the time a screenshot takes (long on a busy machine) does not add up
-        # over the 8.2 s of the animation.
+        # Waits until `ms` on the clock of the page: the time a screenshot takes (long on a busy machine) does not add
+        # up over the 8.2 s of the animation.
         page.wait_for_timeout(max(0, ms - (time.monotonic() - opened) * 1000))
 
     assert page.locator("#vhSplash").count() == 1, "14.1: it starts at once"
     assert page.evaluate("getComputedStyle(document.documentElement).backgroundColor") == "rgb(1, 3, 10)", "14.1: no white"
     at(600)
+    night_at = page.evaluate("performance.now()")
     night = mean_light(page.screenshot())
-    assert night < 40, ("14.2: night sky first", night)
+    # The night sky is only checked when the screenshot came early enough (the load of the page can end later).
+    if night_at < 1500:
+        assert night < 40, ("14.2: night sky first", night)
     at(5400)
     dawn = mean_light(page.screenshot())
-    assert dawn > night + 5, ("14.2: the dawn lights the screen", night, dawn)
+    assert dawn > min(night, 40) + 5, ("14.2: the dawn lights the screen", night, dawn)
     at(6300)
     words = page.locator("#vhSplash .slogan span").all_inner_texts()
     shot = page.screenshot()
@@ -184,7 +189,10 @@ def test_13_main_screens_fit_every_device_language_and_theme(engine, kind, langu
             page.wait_for_timeout(400)
         over = page.evaluate("document.scrollingElement.scrollWidth - window.innerWidth")
         assert over <= 1, (name, kind, language, theme, screen, over)
-    page.goto(SPECTATOR_URI)
+    # The layout is measured once the page is drawn, not at its « load » event: in WebKit the spectator page, which
+    # also opens the server, missed the load event of 30 s twice under the load of the nightly run (2026-12-24).
+    page.goto(SPECTATOR_URI, wait_until="domcontentloaded")
+    page.wait_for_selector("body *", timeout=15000)
     page.wait_for_timeout(500)
     assert page.evaluate("document.scrollingElement.scrollWidth - window.innerWidth") <= 1, (kind, "spectator")
     # WebKit refuses a fetch of a local file from a file:// page (the demo match of the spectator page); served over

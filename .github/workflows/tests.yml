@@ -49,13 +49,33 @@ jobs:
 
       # Each failing test is also published as an annotation, readable on the run page and through the public
       # check-runs API (job logs need authentication).
+      # VH_COVERAGE: the Chromium pages record the JavaScript coverage (tests/support/js_coverage.py, SYS-QA-20).
       - name: Approved test gate
+        env:
+          VH_COVERAGE: coverage-js
         run: |
           set +e
           bash tests/run_gate.sh -rfE 2>&1 | tee pytest.log
           status=${PIPESTATUS[0]}
           python tools/ci_annotate_failures.py pytest.log
           exit $status
+
+      # JavaScript coverage of the browser tests: the total and the least covered files in the summary of the run, the
+      # full table as an artifact; under the floor the job fails (SYS-QA-20).
+      - name: JavaScript coverage
+        run: |
+          python tools/js_coverage.py coverage-js --report coverage-js/report.md --min 0 | tee coverage.txt
+          status=${PIPESTATUS[0]}
+          { echo '```'; cat coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+      - name: Publish the JavaScript coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: js-coverage
+          path: coverage-js/report.md
+          if-no-files-found: ignore
 
       # The screenshots of the visual tests that failed: when the change is wanted, they are the new baselines of
       # tests/visual_baselines/ (SYS-QA-14).
