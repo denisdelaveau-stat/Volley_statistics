@@ -1845,6 +1845,9 @@ tr.ad-hdet td {
   text-transform: uppercase;
   color: var(--ad-mut);
 }
+.ad-followers {
+  margin-top: 16px;
+}
 .ad-members .ad-r {
   text-align: right;
 }

@@ -4601,6 +4601,57 @@
         });
       };
   }
+  // The people who follow the club (product owner 2026-12-27, migration 048): name, e-mail, what they follow.
+  function followersOf() {
+    return state.followers && state.followers.club === state.clubId ? state.followers : null;
+  }
+  function loadFollowers() {
+    var club = state.clubId;
+    if (!club) return Promise.resolve();
+    state.followers = { club: club, loading: true };
+    return call('admin_club_followers', { p_club: club }).then(
+      function (rows) {
+        if (club !== state.clubId) return;
+        state.followers = { club: club, rows: rows || [] };
+        if (state.page === 'members') render();
+      },
+      function () {
+        if (club !== state.clubId) return;
+        state.followers = { club: club, error: true };
+      }
+    );
+  }
+  function followersHtml() {
+    var f = followersOf();
+    if (!f) {
+      loadFollowers();
+      return '';
+    }
+    if (f.loading || f.error) return '';
+    return (
+      '<div class="ad-card ad-members ad-followers" id="adFollowers"><h2>Abonnés · ' +
+      f.rows.length +
+      '</h2><table><thead><tr><th>Nom</th><th>Adresse e-mail</th><th>Suit</th><th>Depuis</th></tr></thead><tbody>' +
+      (f.rows.length
+        ? f.rows
+            .map(function (x) {
+              return (
+                '<tr class="ad-fol"><td>' +
+                esc(x.name || '—') +
+                '</td><td class="ad-mut">' +
+                esc(x.email || '') +
+                '</td><td>' +
+                (x.all_teams ? 'Tout le club' : esc((x.teams || []).join(', ') || '—')) +
+                '</td><td class="ad-mut">' +
+                esc(day(x.since)) +
+                '</td></tr>'
+              );
+            })
+            .join('')
+        : '<tr><td colspan="4" class="ad-mut">Personne ne suit encore le club.</td></tr>') +
+      '</tbody></table></div>'
+    );
+  }
   function renderMembers() {
     var m = membersOf();
     if (!m) loadMembers();
@@ -4612,7 +4663,8 @@
         transferBanner(m.data) +
         '<div class="ad-card ad-members"><table><thead><tr><th>Personne</th><th>Rôle</th><th>Équipes</th><th>État</th><th></th></tr></thead><tbody>' +
         staffSections(m.data) +
-        '</tbody></table></div>';
+        '</tbody></table></div>' +
+        followersHtml();
     }
     renderShell(
       headHtml(
