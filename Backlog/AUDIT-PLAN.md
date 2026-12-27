@@ -44,5 +44,15 @@ Ranger `docs/` (20 fichiers en vrac, anciennes captures `docs/screens_*`), sorti
 41 Mo, .docx, PDF en double avec `site/downloads/`), classes CSS mortes confirmées par captures, stash et note périmée.
 Réécrire l'historique Git : seulement sur décision du product owner.
 
+Fait le 27/12 : `docs/` rangé (anciennes captures `screens_v*`, `.docx`, images et PDF de 2025, 12 images que rien ne
+cite : vers `docs/archive/legacy/`; la validation visuelle vers `docs/archive/visual-validation/`); les deux guides PDF
+en un seul exemplaire, `site/downloads/`; les résultats de tests v1.26 à v1.28 vers `docs/archive/test-results/`;
+13 classes CSS mortes retirées (40 règles, 234 lignes), vérifié par captures (203 écrans sur 204 identiques, le dernier
+à 4 pixels d'anticrénelage près); le stash « Espace club » et la note du 24/12 supprimés.
+Gardés, sur décision à prendre : le modèle Vosk (41 Mo) reste dans `models/` tant que le site est servi par GitHub
+Pages (le même domaine que l'application l'exige, SYS-ARCH-01) ; il sortira avec le passage à Cloudflare Pages
+(`Backlog/CLOUDFLARE-PAGES.md`, limite de 25 Mo par fichier). Sortir un fichier de l'arbre n'allège pas le dépôt
+(168 Mo de packs) : seule une réécriture de l'historique le ferait, sur votre décision.
+
 ## G — Sécurité
 Passe de l'agent `reviewer` sur les 153 affectations `innerHTML` et sur les fonctions serveur des migrations 041 à 048.

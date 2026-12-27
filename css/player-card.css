@@ -169,16 +169,12 @@ button.pc-chip:focus-visible {
 }
 
 @container (max-width: 700px) {
-  .pc-k1-grid,
-  .pc-ind-grid,
-  .pc-k2-grid {
+  .pc-ind-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @container (max-width: 540px) {
-  .pc-k1-grid,
-  .pc-ind-grid,
-  .pc-k3-grid {
+  .pc-ind-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }

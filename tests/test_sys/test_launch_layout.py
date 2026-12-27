@@ -155,8 +155,10 @@ def test_14_11_14_14_names_of_the_product():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     assert "<title>Volley Horizon</title>" in html
     assert html.count('rel="apple-touch-startup-image"') == 14, "14.1: iOS launch images (no white flash)"
-    for f in ("VolleyHorizon_Guide_Utilisateur_FR.pdf", "VolleyHorizon_User_Guide_EN.pdf", "VolleyHorizon_Base_de_donnees.pdf"):
-        assert (ROOT / "docs" / f).exists(), f
+    # The user guides are published from site/downloads/ (one copy, audit lot F); the database guide stays in docs/.
+    for f in ("VolleyHorizon_Guide_Utilisateur_FR.pdf", "VolleyHorizon_User_Guide_EN.pdf"):
+        assert (ROOT / "site" / "downloads" / f).exists(), f
+    assert (ROOT / "docs" / "VolleyHorizon_Base_de_donnees.pdf").exists()
 
 
 # ---- 13: layout of the main screens: nothing wider than the screen, in both languages and both themes

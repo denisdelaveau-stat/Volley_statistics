@@ -1,4 +1,4 @@
-"""v1.16.1 layout acceptance rules from `time line2.docx`."""
+"""v1.16.1 layout acceptance rules from `docs/archive/legacy/time line2.docx`."""
 from __future__ import annotations
 
 from spectator_support import archive_v2, open_spectator

@@ -913,13 +913,6 @@ tr.row:hover td {
 .ad-media-head {
   margin-bottom: 4px;
 }
-.ad-teamlink {
-  flex: 1;
-  padding: 0;
-  color: inherit;
-  font-size: 14px;
-  text-align: left;
-}
 .ad-detail .ad-ph {
   color: var(--ad-mut);
   text-align: center;
@@ -1370,10 +1363,6 @@ tr.ad-hdet td {
 }
 .ad-media-pick {
   cursor: pointer;
-}
-.ad-ok {
-  color: #1a9b55;
-  font-weight: 800;
 }
 
 /* Calendar of the planned matches (public pages P1, UI-ADMIN-24 to -26). */
@@ -2187,15 +2176,6 @@ tr.ad-hdet td {
   background: transparent;
   border: 1px solid #e5484d;
   color: #e5484d;
-}
-.ad-ok-box {
-  margin: 0 0 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #e9f8ef;
-  border: 1px solid #bfe8cf;
-  color: #145a32;
-  font-size: 14px;
 }
 /* On a phone the staff list is one card a person (variant B, UI-ADMIN-57): name and address, then role and state,
    then the actions; nothing scrolls sideways. */

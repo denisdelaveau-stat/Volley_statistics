@@ -1,13 +1,6 @@
 /* Advanced: fixed six-row combined action/result grid.
    Spec: docs/specs/UI-CAPTURE.md. */
 
-.vlc-action-row {
-  display: grid;
-  grid-template-columns: minmax(104px, 1.4fr) repeat(3, minmax(58px, 1fr));
-  gap: 6px;
-  align-items: stretch;
-}
-
 /* v1.6.6 UI refinement: compact spacing, semantic colours and readable minimum controls. */
 #capturePanel .capture-head {
   margin-bottom: 6px;
@@ -16,46 +9,6 @@
   margin-top: 0;
 }
 
-.bench-row {
-  gap: 6px;
-}
-.bench-row .touch {
-  flex: 0 0 66px;
-  width: 66px;
-  height: 36px;
-  min-height: 36px;
-  max-height: 36px;
-  padding: 2px 5px;
-  font-size: 14px;
-}
-.bench-row .touch .rl {
-  font-size: 11px;
-}
-
-@media (max-width: 360px) {
-  .bench-row .touch {
-    flex-basis: 62px;
-    width: 62px;
-  }
-}
-@media (max-height: 480px) and (orientation: landscape) {
-  .bench-row .touch {
-    height: 36px;
-    min-height: 36px;
-    max-height: 36px;
-  }
-}
-@media (max-width: 430px) {
-  .vlc-action-row {
-    grid-template-columns: minmax(88px, 1.25fr) repeat(3, minmax(50px, 1fr));
-    gap: 4px;
-  }
-}
-@media (max-height: 480px) and (orientation: landscape) {
-  .vlc-action-row {
-    grid-template-columns: minmax(96px, 1.3fr) repeat(3, 1fr);
-  }
-}
 /* v1.6.7 UI 6 refinements, corrected in v1.6.8. */
 .history-toggle {
   margin: 10px 0 0;
