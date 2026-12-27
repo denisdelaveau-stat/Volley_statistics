@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `DOM-SUBS` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-11-27 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/index-substitution-rules.js` (`window.VolleySubstitutions`) |
 | Related specs | UI-SUBS (sheet), DOM-LINEUP (starters of a set), DOM-LIBERO (libero changes), DOM-ROTATION (court after a substitution), UI-REPORTS |
 
@@ -86,7 +86,7 @@ Not applicable (rules only). Reasons: `subs.refuse*` keys (SYS-I18N).
 | `DOM-SUBS-06` | `tests/unit/set-lineup.test.js` « substitutions: the starters are those of the set » |
 | `DOM-SUBS-07`, `-08` | `tests/unit/substitution-rules.test.js` « 15.7: … » (both tests) |
 | `DOM-SUBS-09` | `tests/unit/substitution-rules.test.js` « 15.9.1: … » |
-| `DOM-SUBS-10` | `tests/unit/substitution-rules.test.js` « 15.11.1.1: … »; `tests/capture/test_substitutions.py::test_no_substitution_during_a_rally`; set over: manual (win a set, open « ⇄ Remplacement »: « Set terminé : passez au set suivant pour effectuer un remplacement. » is shown and no player is offered) |
+| `DOM-SUBS-10` | `tests/unit/substitution-rules.test.js` « 15.11.1.1: … »; `tests/capture/test_substitutions.py::test_no_substitution_during_a_rally`; set over: manual (win a set, open « ⇄ Remplacement »: « Set terminé : passez au set suivant pour faire un remplacement. » is shown and no player is offered) |
 | `DOM-SUBS-11` | `tests/unit/substitution-rules.test.js` « build records the substitution… »; `tests/capture/test_substitutions.py::test_substitution_is_recorded_and_the_court_updates`, `::test_undo_removes_the_substitution` |
 | `DOM-SUBS-12` | `tests/capture/test_substitutions.py::test_the_sheet_applies_fivb_rule_15` |
 
@@ -95,3 +95,4 @@ Not applicable (rules only). Reasons: `subs.refuse*` keys (SYS-I18N).
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-27 | First version; replaces the section "Substitution rules" of `docs/ARCHITECTURE.md`. |
+| 1.1 | 2026-12-27 | Lot C review (audit 2026-12-27): js/index-substitution-rules.js unchanged since this spec was written; the quoted set-over message follows the current text (« pour faire un remplacement »). |

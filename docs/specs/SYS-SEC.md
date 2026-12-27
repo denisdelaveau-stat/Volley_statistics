@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `SYS-SEC` |
 | Status | Current |
-| Version | 1.3 |
+| Version | 1.4 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-19 |
-| Source of truth | `js/shared-dom.js` (`VolleyDom.esc`), `statistics/adapter.js` (`validate`), `match-hub.js` (import, `safeName`), `js/index-navigation-new-match.js` (`fileName`), `js/shared-domain.js` (`readStored`) |
+| Last review | 2026-12-27 |
+| Source of truth | `js/shared-dom.js` (`VolleyDom.esc`), `statistics/adapter.js` (`validate`), `match-hub.js` (import, `safeName`), `js/index-navigation-new-match.js` (`fileName`), `js/shared-domain.js` (`readStored`), `js/admin.js` (club sheet), `js/spectator-clubs.js` (club page) |
 | Related specs | SYS-JSON (validation rules), SYS-DATA, SYS-I18N-09, UI-LIBRARY (import), UI-TEAMS (CSV import) |
 
 ## 1. Purpose
@@ -41,6 +41,7 @@ imported document is checked before use, and a damaged or unexpected value never
 | `SYS-SEC-10` | A share, supporter or notification link may carry a project and a publishable key for a device never set up; only the project of the build (`js/sync-config.js`, `window.VolleySyncHome`) is accepted. A link naming another project neither configures the device nor reads anything (audit D1, 2026-12-19). | Phishing |
 | `SYS-SEC-11` | A malformed value in a link (a lone « % ») is ignored; the rest of the link still works and no module stops. | Robustness |
 | `SYS-SEC-12` | The CSV export of the admin console prefixes with « ' » a text cell that starts with `=`, `+`, `-`, `@`, a tab or a return, so that a spreadsheet shows it as text; a plain number (`-3`, `+2,5 %`) stays a number. | CSV injection (OWASP) |
+| `SYS-SEC-13` | A web address that comes from data (the web site of a club) becomes a link only when it starts with `http://` or `https://`; any other value (`javascript:` …) is shown as not given, in the console club sheet and on the public club page, even though the base refuses it (migration 028). | OWASP XSS; audit of 2026-12-27, lot G |
 
 ## 5. States, errors and edge cases
 
@@ -77,6 +78,7 @@ Not applicable. Refusal reasons are translated (`adapter.*`, `library.*` keys).
 | `SYS-SEC-10` | `tests/library/test_supporter.py::test_a_link_to_another_server_is_not_taken_as_the_configuration`; `tests/spectator/test_share_link.py::test_a_link_to_another_server_reads_nothing` |
 | `SYS-SEC-11` | `tests/spectator/test_share_link.py::test_a_lone_percent_in_the_link_is_ignored_and_the_match_still_opens`; `tests/library/test_supporter.py::test_a_lone_percent_in_the_link_does_not_stop_the_supporter_module` |
 | `SYS-SEC-12` | `tests/unit/admin-model.test.js` « console C1: a name that starts like a formula is exported as text, a number stays a number » |
+| `SYS-SEC-13` | `tests/admin/test_admin_create_more.py::test_a_web_address_that_is_not_http_is_never_a_link`, `tests/spectator/test_club_identity.py::test_an_address_that_is_not_http_is_never_a_link` |
 
 ## 10. History
 
@@ -86,3 +88,4 @@ Not applicable. Refusal reasons are translated (`adapter.*`, `library.*` keys).
 | 1.1 | 2026-11-30 | `-03`: the self-hosted speech engine and the microphone rule of the voice capture. |
 | 1.2 | 2026-12-17 | `-03` corrected: the server of the configuration (account, share link), the push service and the Twitch player after consent are the network exchanges; no script from another origin. |
 | 1.3 | 2026-12-19 | Audit: links accept only the project of the build (`-10`), a malformed link value is ignored (`-11`), the admin CSV export neutralises formulas (`-12`). |
+| 1.4 | 2026-12-27 | Lot C review (audit 2026-12-27): SYS-SEC-13, a web address from data becomes a link only when it starts with http(s) (console club sheet, club page); the reviewer pass of lot G found no other injection in the 158 innerHTML writes. |

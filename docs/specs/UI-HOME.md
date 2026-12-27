@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.30 |
-| Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-24 |
+| Version | 1.31 |
+| Applies to | Volley Horizon v1.30.0 |
+| Last review | 2026-12-27 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
 | Related specs | UI-HUB, UI-TEAMS, UI-LIBRARY, UI-COACH, UI-SPECTATOR, UI-REPORTS, UI-CAPTURE (gamepad, orientation), SYS-I18N (language), SYS-DESIGN-09 (themes), SYS-PWA (install hint), DOM-MATCH-05 (format) |
 
@@ -159,3 +159,4 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.28 | 2026-12-23 | Passe 1.0 saisie (S09): the write card kicker reads « MODIFIABLE » (`-01`). |
 | 1.29 | 2026-12-23 | Passe 1.0 saisie (S04): « Confidentialité » and the version move to the top of Settings (`-25`). |
 | 1.30 | 2026-12-24 | Match format removed from Settings (`-09`); theme « Intense » removed, three themes (`-04`, `-12`). |
+| 1.31 | 2026-12-27 | Lot C review (audit 2026-12-27): only the French texts of index.html in « vous », the Settings subtitle « Langue, thème et rôle ». No requirement changes. |

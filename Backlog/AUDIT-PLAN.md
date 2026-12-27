@@ -8,8 +8,15 @@ chaîne habituelle (skill `audit-lot`). Fait : lot A (process).
 remis à jour (migrations 041 à 048).
 
 ## C — Relecture des specs en retard
-Les 33 specs dont une source a changé après la date « Last review » (liste dans le rapport) ; une alerte automatique
-dans `tests/unit/specs.test.js` (ou un outil) quand une source change après la relecture.
+Fait le 27/12 (C1) : l'alerte `tools/spec_freshness.py` (rappel du pre-push, étape 1 de go-spec, SYS-FACTORY-57) ;
+20 specs relues contre le diff de leurs sources, dont SYS-ARCH (huit pages, ordre de chargement vérifié par
+`tests/unit/arch-load-order.test.js`), SYS-QA et SYS-SEC (SYS-SEC-13).
+
+Reste (C2) : 13 specs dont le code a beaucoup changé, à relire exigence par exigence contre le diff de leurs sources
+(`python tools/spec_freshness.py` donne la liste et les commits) : DOM-MATCH, DOM-STATS, SYS-OFFICIAL,
+UI-COACH-INSIGHTS, UI-COACH-RANKING, UI-COACH-ROTATIONS, UI-COACH-TEAM-SHEET, UI-COACH, UI-REPORTS-GENERATION,
+UI-SPECTATOR-GRAPH, UI-SPECTATOR-RANKING, UI-SPECTATOR-SCORE, UI-SUBS (dans UI-SUBS-02, « effectuer » est devenu
+« faire » dans le code).
 
 ## D — Couverture mesurée
 Couverture JavaScript des tests navigateur (Chromium) dans la CI, avec rapport et seuil ; pgTAP pour la migration

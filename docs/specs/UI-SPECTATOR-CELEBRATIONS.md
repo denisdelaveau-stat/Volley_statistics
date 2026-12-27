@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-CELEBRATIONS` |
 | Status | Current |
-| Version | 1.1 |
-| Applies to | Volley Horizon v1.29.0 and later (slices C1 and C2) |
-| Last review | 2026-12-22 |
+| Version | 1.2 |
+| Applies to | Volley Horizon v1.30.0 and later (slices C1 and C2) |
+| Last review | 2026-12-27 |
 | Source of truth | `js/spectator-celebrations.js` (`show`, `cancel`, `badgeText`, the « Animations » check box), `css/spectator-celebrations.css`, `js/spectator-effects.js` (`qualify`, `resultOf`, `handleUpdate`, `playEffect`, the « Son » check box), `sounds/*.wav`, `tools/generate_effect_sounds.py`, `spectator.html` (`#soundCheck`, `#animCheck`), `js/spectator-core.js` (`player.firstName`) |
 | Related specs | UI-SPECTATOR (shell, header), UI-SPECTATOR-TIMELINE (FAULT card cue, sounds, deduplication), UI-SPECTATOR-VIDEO (layout E), SYS-SHARE (first name and number only in public views), SYS-DATA (device keys), SYS-I18N, SYS-DESIGN |
 
@@ -121,3 +121,4 @@ input with its own name (« Son », « Animations »). Touch targets are 44 px w
 |---|---|---|
 | 1.0 | 2026-12-21 | Slice C1 built: overlay layer, KILL / BLOCK / ACE in the manga panel look (variant B, no onomatopoeia) for every player of our team, « Anim. » check box and sound icon; from the draft aligned the same day (now `Backlog/UI-SPECTATOR-CELEBRATIONS.md` for slice C2). |
 | 1.1 | 2026-12-22 | Slice C2 built: SET POINT, SET GAGNÉ, SET PERDU, VICTOIRE and the new MATCH PERDU (look A, red defeats, green victories, `-20` to `-25`), one sound per result, ranks between overlays; « Son » becomes a check box (`-40`); the draft in `Backlog/` is removed. |
+| 1.2 | 2026-12-27 | Lot C review (audit 2026-12-27): spectator.html lost the TEST mode files. No requirement changes. |

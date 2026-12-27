@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-FACTORY` |
 | Status | Draft |
-| Version | 1.18 |
+| Version | 1.19 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-27 |
 | Source of truth | `.claude/skills/`, `.claude/agents/`, `.claude/settings.json`, `.mcp.json`; also: `.githooks/`, `tools/targeted_tests.py`, `tools/quick_check.py`, `tests/quarantine.txt`, `tools/stamp_build.py`, `tests/run_gate.sh` |
@@ -105,6 +105,7 @@ Supabase after release 1.0.
 | `SYS-FACTORY-54` | **One command after a merge** (lot A, 2026-12-27). `tools/after_merge.py [branch]` fetches, puts the local `main` on `origin/main` (fast-forward only) and deletes the branch locally and on GitHub only when `origin/main` contains it; never touches `main` on GitHub, never forces. | Product owner |
 | `SYS-FACTORY-55` | **Skill `migration`** (lot A, 2026-12-27). Numbering, writing from the newest definitions, rights first, pgTAP per rule and refusal, specs with `spec_bump.py`, application to the TEST project by the CI (`-52`), production by hand after the merge. | Product owner |
 | `SYS-FACTORY-56` | **Console captures in before-after** (lot A, 2026-12-27). `shots.py --only console` captures every page of the club console, the sheet of a match and the invitation window, in light and dark, on the in-memory data `CONSOLE_STUBS`: no capture script written by hand for a change of the console. | Product owner |
+| `SYS-FACTORY-57` | **Spec freshness** (lot C of the audit of 2026-12-27). `tools/spec_freshness.py` reads the `Source of truth` of each spec and lists the specs whose sources really changed after their `Last review` (build stamps, blanks and line endings left out), with the commits since. With `--since REF` it lists the specs whose sources the branch changed and that the branch did not touch: the pre-push hook prints it as a reminder, never a stop, and the go-spec skill starts from it. A spec is marked reviewed only after the diff of its sources was read. | Audit of 2026-12-27, lot C |
 
 ## 5. States, errors and edge cases
 
@@ -170,6 +171,7 @@ the tooling (skills, agents, comments): English, like the code.
 | `SYS-FACTORY-54` | Manual: used after the merge of the pull request of lot A |
 | `SYS-FACTORY-55` | Manual: `.claude/skills/migration/SKILL.md`, followed for the next migration |
 | `SYS-FACTORY-56` | Manual: `python .claude/skills/before-after/shots.py . <out> --only console` (40 captures, 2026-12-27) |
+| `SYS-FACTORY-57` | `tests/shared/test_spec_freshness.py`; Manual: the reminder printed by `.githooks/pre-push` |
 
 ## 10. History
 
@@ -194,3 +196,4 @@ the tooling (skills, agents, comments): English, like the code.
 | 1.16 | 2026-12-24 | Build number stamped at deployment by the Pages workflow, no pre-commit stamp (`-51`); `-11` no longer reads a build. |
 | 1.17 | 2026-12-25 | The push gate lints and formats the changed tests and tools as the CI does (`-42`); ESLint on a JavaScript test after each edit (`-40`). |
 | 1.18 | 2026-12-27 | Lot A of the audit of 2026-12-27: the CI applies the migrations to the TEST project (`-52`), `tools/spec_bump.py` (`-53`), `tools/after_merge.py` (`-54`), skill `migration` (`-55`), console captures in before-after (`-56`). |
+| 1.19 | 2026-12-27 | SYS-FACTORY-57: tools/spec_freshness.py, the alert when a source of a spec changes after its review (pre-push reminder, go-spec step 1); lot C of the audit of 2026-12-27. |

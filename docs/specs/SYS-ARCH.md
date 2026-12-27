@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `SYS-ARCH` |
 | Status | Current |
-| Version | 1.20 |
-| Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-24 |
-| Source of truth | `index.html`, `spectator.html`, `admin.html`, `privacy.html`, `js/`, `vendor/`, `statistics/adapter.js`, `eslint.config.js` (global namespaces) |
+| Version | 1.21 |
+| Applies to | Volley Horizon v1.30.0 |
+| Last review | 2026-12-27 |
+| Source of truth | `index.html`, `spectator.html`, `admin.html`, `connexion.html`, `club-request.html`, `rejoindre.html`, `aide.html`, `privacy.html`, `js/`, `vendor/`, `statistics/adapter.js`, `eslint.config.js` (global namespaces) |
 | Related specs | SYS-DATA (storage), SYS-JSON (match document), SYS-I18N, SYS-PWA, SYS-SEC, SYS-QA, SYS-SHARE, SYS-SERVER, every DOM-* and UI-* spec |
 
 ## 1. Purpose
@@ -35,7 +35,7 @@ and the rules every module follows. A developer reads this first.
 | ID | Requirement | Rule / source |
 |---|---|---|
 | `SYS-ARCH-01` | The application is static files (HTML, CSS, classic JavaScript) with no build step. Its only third-party code is bundled, unmodified, in `vendor/` and served with the app: `vendor/supabase/supabase.js` (supabase-js, MIT: account, synchronisation and sharing, SYS-SHARE), `vendor/qrcode/qrcode.js` (MIT: QR codes of the invitation kit, UI-LIBRARY) and `vendor/vosk/vosk.js` (vosk-browser 0.0.8, Apache 2.0) with `models/vosk-model-small-fr-0.22.tar.gz`, loaded only when SPEECH is used (UI-CAPTURE-VOICE). No script is loaded from another site. Every screen except the server features works from a web server or from `file://` (SPEECH needs a web server: microphone and cache). Node.js is only used by the development tooling. | Product decision |
-| `SYS-ARCH-02` | It has four pages: `index.html` (Home, navigation, Settings, Team Management, New Match wizard, capture, Match Hub, Match Library, reports, Coach View), `spectator.html` (Spectator View), `admin.html` (admin console, UI-ADMIN) and `privacy.html` (privacy notice, static, with only an inline language switch). | Product decision |
+| `SYS-ARCH-02` | It has eight pages: `index.html` (Home, navigation, Settings, Team Management, New Match wizard, capture, Match Hub, Match Library, reports, Coach View), `spectator.html` (Spectator View, club and team pages), `admin.html` (admin console, UI-ADMIN), `connexion.html` (sign in and sign up), `club-request.html` (request for a club), `rejoindre.html` (answer to a staff invitation), `aide.html` (help and club guide) and `privacy.html` (privacy notice, static, with only an inline language switch). | Product decision |
 | `SYS-ARCH-03` | Each page loads its scripts in a fixed order (section 7.1); a module only uses at load time the namespaces of the modules loaded before it. A call to a module loaded later goes through a deferred wrapper. | Classic scripts |
 | `SYS-ARCH-04` | A namespace read as a bare name is declared in `eslint.config.js`; ESLint (`no-undef`, zero warnings) rejects any other global. The other namespaces (section 7.2) are read through `window.` and checked for presence by their callers. | Maintainability |
 | `SYS-ARCH-05` | The Coach View and Spectator View modules share one private namespace each (`window.VolleyCoachParts`, `window.VolleySpectatorParts`) and expose one public API (`window.VolleyCoach`, `window.VolleySpectator`). | Maintainability |
@@ -69,15 +69,22 @@ Match Library writes the selected document for the Coach View (`sessionStorage`)
 
 ### 7.1 Load order
 
-The lists below are the `<script>` tags of each page, in order.
+The lists below are the `<script>` tags of each page, in order; `tests/unit/arch-load-order.test.js` checks them
+against the pages.
 
-`index.html`, in the head: `js/splash.js`, `js/shared-dom.js`, `js/shared-domain.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/i18n/fr.js`, `js/i18n/en.js`, `js/shared-i18n.js`, `js/shared-player-ui.js`, `js/shared-score-gap.js`, `statistics/adapter.js`, `js/shared-player-model.js`. After the markup and `VolleyI18n.apply()`: `js/index-match-rules.js`, `js/entry-mode.js`, `js/index-rotation.js`, `js/index-substitution-rules.js`, `js/index-capture-engine.js`, `js/index-report.js`, `js/report-model.js`, `js/report-html.js`, `js/report.js`, `js/index-set-lineup.js`, `js/index-set-start.js`, `js/index-capture-tools.js`, `js/index-navigation-new-match.js`, `team-management.js`, `js/orientation-matrix.js`, `js/orientation-advice.js`, `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-outbox.js`, `js/sync-client.js`, `js/sync-account.js`, `js/sync-account-ui.js`, `js/sync-document.js`, `js/sync-library.js`, `js/sync-capture.js`, `js/sync-capture-ui.js`, `js/shared-video.js`, `vendor/qrcode/qrcode.js`, `js/invite-kit.js`, `js/sync-share.js`, `js/push-config.js`, `js/push.js`, `js/supporter.js`, `settings.js`, `js/index-pwa.js`, `js/update-prompt.js`, `coach-live-config.js`, `js/coach-core.js`, `js/coach-rotations.js`, `js/coach-overview-model.js`, `js/coach-overview.js`, `js/coach-roster-model.js`, `js/coach-roster.js`, `js/coach-duel-model.js`, `js/coach-duel.js`, `js/shared-ranking.js`, `js/coach-ranking.js`, `js/coach-team.js`, `js/coach-live.js`, `js/coach-sheet.js`, `js/coach-sheet-tabs.js`, `js/coach-matrix.js`, `js/coach-set-summary-model.js`, `js/coach-set-summary.js`, `js/coach-attack-model.js`, `js/coach-home.js`, `js/coach-nav.js`, `js/coach-insights-model.js`, `js/coach-insights.js`, `coach.js`, `js/library-storage.js`, `match-hub.js`, `runtime-input.js`, `js/gamepad-input.js`, `js/voice-command.js`, `js/voice-engine.js`, `js/voice-capture.js`, `js/voice-test.js` (`vendor/vosk/vosk.js` is loaded by `js/voice-engine.js` only when SPEECH is used).
+`index.html`, in the head: `js/splash.js`, `js/shared-dom.js`, `js/shared-domain.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/i18n/fr.js`, `js/i18n/en.js`, `js/shared-i18n.js`, `js/shared-player-ui.js`, `js/shared-score-gap.js`, `statistics/adapter.js`, `js/shared-player-model.js`; in the body: `VolleyI18n.apply()` (inline), `js/index-match-rules.js`, `js/entry-mode.js`, `js/index-rotation.js`, `js/index-substitution-rules.js`, `js/index-capture-engine.js`, `js/index-report.js`, `js/report-model.js`, `js/report-html.js`, `js/report.js`, `js/index-set-lineup.js`, `js/index-set-start.js`, `js/index-capture-tools.js`, `js/planned-match.js`, `js/index-navigation-new-match.js`, `team-management.js`, `js/orientation-matrix.js`, `js/orientation-advice.js`, `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-outbox.js`, `js/sync-client.js`, `js/sync-account.js`, `js/sync-account-ui.js`, `js/sync-document.js`, `js/sync-library.js`, `js/sync-capture.js`, `js/sync-capture-ui.js`, `js/shared-video.js`, `vendor/qrcode/qrcode.js`, `js/invite-kit.js`, `js/sync-share.js`, `js/push-config.js`, `js/push.js`, `js/supporter.js`, `settings.js`, `js/index-pwa.js`, `js/update-prompt.js`, `coach-live-config.js`, `js/coach-core.js`, `js/coach-rotations.js`, `js/coach-overview-model.js`, `js/coach-overview.js`, `js/coach-roster-model.js`, `js/coach-roster.js`, `js/coach-duel-model.js`, `js/coach-duel.js`, `js/shared-ranking.js`, `js/coach-ranking.js`, `js/coach-team.js`, `js/coach-live.js`, `js/coach-sheet.js`, `js/coach-sheet-tabs.js`, `js/coach-matrix.js`, `js/coach-set-summary-model.js`, `js/coach-set-summary.js`, `js/match-mvp-model.js`, `js/match-mvp-media.js`, `js/match-mvp-card.js`, `js/match-mvp.js`, `js/coach-mvp-history.js`, `js/coach-attack-model.js`, `js/coach-home.js`, `js/coach-nav.js`, `js/coach-insights-model.js`, `js/coach-insights.js`, `coach.js`, `js/library-storage.js`, `match-hub.js`, `runtime-input.js`, `js/gamepad-input.js`, `js/voice-command.js`, `js/voice-engine.js`, `js/voice-capture.js`, `js/voice-test.js` (`vendor/vosk/vosk.js` is loaded by `js/voice-engine.js` only when SPEECH is used).
 
-`spectator.html`, in the head: `js/shared-dom.js`, `js/shared-domain.js`, `js/shared-theme.js`, `js/shared-role.js`. In the body: `js/i18n/fr.js`, `js/i18n/en.js`, `js/shared-i18n.js`, `js/shared-player-ui.js`, `VolleyI18n.apply()`, then `statistics/adapter.js`, `js/shared-player-model.js`, `coach-live-config.js`, `spectator-live-config.js`, `js/spectator-core.js`, `js/spectator-live-score.js`, `js/shared-ranking.js`, `js/spectator-ranking.js`, `js/spectator-follow-model.js`, `js/coach-roster-model.js`, `js/spectator-follow-form.js`, `js/spectator-follow-alerts.js`, `js/spectator-follow-stats.js`, `js/spectator-follow.js`, `js/spectator-timeline.js`, `js/spectator-graph.js`, `js/spectator-effects.js`, `js/spectator-wmn.js`, `js/spectator-wmn-view.js`, `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-account.js`, `js/sync-document.js`, `js/sync-share-view.js`, `js/spectator-share.js`, `js/spectator-clubs.js`, `spectator.js`, `js/shared-video.js`, `js/spectator-video.js`, `js/spectator-video-share.js`, `js/sync-library.js`, `js/push-config.js`, `js/push.js`, `js/index-pwa.js`, `js/spectator-notify.js`.
+`spectator.html`, in the head: `js/shared-dom.js`, `js/shared-domain.js`, `js/shared-theme.js`, `js/shared-role.js`; in the body: `js/i18n/fr.js`, `js/i18n/en.js`, `js/shared-i18n.js`, `js/shared-player-ui.js`, `VolleyI18n.apply()` (inline), `statistics/adapter.js`, `js/shared-player-model.js`, `coach-live-config.js`, `spectator-live-config.js`, `js/spectator-core.js`, `js/spectator-live-score.js`, `js/shared-ranking.js`, `js/spectator-ranking.js`, `js/spectator-follow-model.js`, `js/coach-roster-model.js`, `js/spectator-follow-form.js`, `js/spectator-follow-alerts.js`, `js/spectator-follow-stats.js`, `js/spectator-follow.js`, `js/spectator-timeline.js`, `js/spectator-graph.js`, `js/spectator-celebrations.js`, `js/spectator-effects.js`, `js/spectator-wmn.js`, `js/spectator-wmn-view.js`, `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-account.js`, `js/sync-document.js`, `js/sync-share-view.js`, `js/spectator-share.js`, `js/spectator-club-page.js`, `js/spectator-team-page.js`, `js/spectator-clubs.js`, `vendor/qrcode/qrcode.js`, `js/invite-kit.js`, `js/spectator-page-share.js`, `js/spectator-mvp.js`, `spectator.js`, `js/shared-video.js`, `js/spectator-video.js`, `js/spectator-video-share.js`, `js/sync-library.js`, `js/push-config.js`, `js/push.js`, `js/index-pwa.js`, `js/spectator-notify.js`.
 
-`admin.html`: `js/shared-dom.js`, `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-account.js`, `js/admin.js`.
+`admin.html`: `js/shared-dom.js`, `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-account.js`, `js/admin-media.js`, `js/admin-calendar.js`, `js/ffv-parser.js`, `js/admin-official.js`, `js/admin-wizard.js`, `js/admin-publication.js`, `js/admin.js`.
 
-`privacy.html`: no script file (one inline language switch).
+`connexion.html`: `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-account.js`.
+
+`rejoindre.html`: `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-account.js`.
+
+`club-request.html`: `vendor/supabase/supabase.js`, `js/sync-config.js`.
+
+`aide.html` and `privacy.html`: no script file (inline scripts only).
 
 ### 7.2 Namespaces
 
@@ -103,6 +110,7 @@ The lists below are the `<script>` tags of each page, in order.
 | `VolleyReportModel`, `VolleyReportHtml`, `VolleyReportBuild` | `js/report-model.js`, `js/report-html.js`, `js/report.js` | Full match report: model, HTML / print, generation | UI-REPORTS-GENERATION |
 | `VolleySetLineup` | `js/index-set-lineup.js` | Set line-up sheet | UI-SETLINEUP |
 | `VolleySetStart` | `js/index-set-start.js` | Set start (serving team) of the SCORE and JOUEUR modes | UI-CAPTURE |
+| `VolleyPlannedMatch` | `js/planned-match.js` | Planned match offered in New Match, linked to the server match | UI-WIZARD, SYS-SERVER |
 | `VolleyShell` | `js/index-navigation-new-match.js` | Screen navigation helpers, JSON file save | UI-HOME, UI-WIZARD |
 | `VolleyTeams` | `team-management.js` | Team Management | UI-TEAMS |
 | `VolleyOrientationMatrix`, `VolleyOrientation` | `js/orientation-matrix.js`, `js/orientation-advice.js` | Screen orientation per screen and the advice to turn the device | UI-HOME, UI-CAPTURE |
@@ -125,6 +133,7 @@ The lists below are the `<script>` tags of each page, in order.
 | `VolleySetSummary` | `js/coach-set-summary-model.js` | Set summary model | UI-COACH-SET-SUMMARY |
 | `VolleyAttackShare` | `js/coach-attack-model.js` | Attack distribution of the tab « Attaque » | UI-PLAYER-CARD |
 | `VolleyCoachInsights` | `js/coach-insights-model.js` | Insights model | UI-COACH-INSIGHTS |
+| `VolleyMvpModel`, `VolleyMvpMedia`, `VolleyMvpCard`, `VolleyMvp`, `VolleyMvpHistory` | `js/match-mvp-model.js`, `js/match-mvp-media.js`, `js/match-mvp-card.js`, `js/match-mvp.js`, `js/coach-mvp-history.js` | Match MVP: candidates and decision, club logo, card, dialog, history | UI-COACH-MVP |
 | `VolleyMatchHub` | `match-hub.js` | Match Hub and Match Library | UI-HUB, UI-LIBRARY |
 | `VolleyLibraryStorage` | `js/library-storage.js` | Room of the device kept by the Match Library | UI-LIBRARY |
 | `VolleyGamepad` | `js/gamepad-input.js` | Physical controller (FOCUS, SPEECH) and its setup | UI-CAPTURE |
@@ -137,7 +146,13 @@ The lists below are the `<script>` tags of each page, in order.
 | `VolleySpectatorClubs` | `js/spectator-clubs.js` | Directory « Clubs » of the Spectator View | UI-SPECTATOR, SYS-SHARE |
 | `VolleySpectatorVideoShare` | `js/spectator-video-share.js` | Video of a shared match | UI-SPECTATOR-VIDEO |
 | `VolleySpectatorNotify` | `js/spectator-notify.js` | « 🔔 ÊTRE PRÉVENU »: follow the team of a shared match | UI-SPECTATOR, SYS-SHARE |
+| `VolleySpectatorCelebrations` | `js/spectator-celebrations.js` | Action and result overlays | UI-SPECTATOR-CELEBRATIONS |
+| `VolleySpectatorMvp` | `js/spectator-mvp.js` | MVP announced in the Spectator View | UI-COACH-MVP |
+| `VolleyClubPage`, `VolleyTeamPage`, `VolleyPageShare` | `js/spectator-club-page.js`, `js/spectator-team-page.js`, `js/spectator-page-share.js` | Public club and team pages, their sharing | UI-SPECTATOR, SYS-SHARE |
 | `VolleyAdmin` | `js/admin.js` | Admin console | UI-ADMIN |
+| (none) | `js/splash.js`, `js/index-pwa.js`, `js/index-capture-tools.js` | Launch animation; offline cache and install hint; capture screen controller (members of `VolleyCapture`, 7.3) | UI-HOME, SYS-PWA, UI-CAPTURE |
+| `VolleyAdminMedia`, `VolleyAdminCalendar`, `VolleyAdminOfficial`, `VolleyAdminWizard`, `VolleyAdminPublication` | `js/admin-media.js`, `js/admin-calendar.js`, `js/admin-official.js`, `js/admin-wizard.js`, `js/admin-publication.js` | Console parts: club logo, calendar, official page of a team, club creation wizard, publication | UI-ADMIN, SYS-OFFICIAL |
+| `VolleyFfv` | `js/ffv-parser.js` | Reader of an official FFVolley calendar page (pure; also run by `supabase/official-sync.mjs`) | SYS-OFFICIAL |
 
 ### 7.3 Capture contract (`window.VolleyCapture`)
 
@@ -158,7 +173,7 @@ parsed (SYS-I18N). Accessibility rules are specified per screen (UI-*) and globa
 | Requirement | Verified by |
 |---|---|
 | `SYS-ARCH-01`, `-02` | Every browser test opens `index.html`, `spectator.html` or `admin.html` from `file://` (for example `tests/home/test_home.py::test_home_workspace_navigation_and_back_paths`); `tests/capture/test_capture_regressions.py::test_pwa_cache_version_and_shell_assets` |
-| `SYS-ARCH-03`, `-04` | CI steps « JavaScript syntax » and « ESLint (no warnings allowed) » (`.github/workflows/tests.yml`); browser tests fail on any page error |
+| `SYS-ARCH-03`, `-04` | CI steps « JavaScript syntax » and « ESLint (no warnings allowed) » (`.github/workflows/tests.yml`); browser tests fail on any page error; `tests/unit/arch-load-order.test.js` (section 7.1 is the order of the `<script>` tags of every page, every module of `js/` is loaded and named in 7.2) |
 | `SYS-ARCH-05`, `-06` | ESLint globals (`eslint.config.js`); `tests/capture/test_runtime_input.py::test_same_sequence_produces_same_canonical_event_across_modes` (contract used end to end) |
 | `SYS-ARCH-07` | `tests/library/test_match_library.py::test_selected_match_actions_keep_coach_spectator_and_reports_routes`; `tests/library/test_match_hub_save.py::test_successful_save_archives_then_clears_the_current_match` |
 | `SYS-ARCH-08` | `tests/capture/test_history_delete.py::test_delete_rolls_back_sideout_rotation`, `::test_deleted_state_persists_after_reload` |
@@ -191,3 +206,4 @@ parsed (SYS-I18N). Accessibility rules are specified per screen (UI-*) and globa
 | 1.18 | 2026-12-23 | Passe 1.0 saisie (S02): the TEST mode is removed, `js/shared-testmode.js` and `css/test-mode.css` with it; `UI-TEST-MODE` archived. |
 | 1.19 | 2026-12-23 | Passe 1.0 saisie (S07): `VolleyGamepad` keeps the physical controller only, the touch GAMEPAD mode is removed. |
 | 1.20 | 2026-12-24 | Themes: Intense removed. |
+| 1.21 | 2026-12-27 | Lot C review (audit 2026-12-27): eight pages in -02 (connexion, club-request, rejoindre, aide); 7.1 regenerated from the pages (console parts, MVP, club and team pages, planned match) and checked by tests/unit/arch-load-order.test.js; 7.2 names the modules added since (MVP, celebrations, club pages, console parts, FFVolley reader). |

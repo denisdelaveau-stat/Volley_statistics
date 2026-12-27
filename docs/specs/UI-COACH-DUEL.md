@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-DUEL` |
 | Status | Current |
-| Version | 4.2 (promoted from the draft 2.1 of `Backlog/`; the part not built stays in `Backlog/future-specs/UI-COACH-DUEL-NEXT.md`) |
+| Version | 4.3 |
 | Applies to | Volley Horizon v1.28.0 and later (builds 294 to 346) |
-| Last review | 2026-12-19 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/coach-duel.js` (page, pair, picker, sections, detail panel), `js/coach-duel-model.js` (difference, moments of the score, setting by role), `css/coach-duel.css`; the launch is `launch()` of `js/coach-roster.js`. The indicator cards are those of `UI-PLAYER-CARD` 4.15 (player model `VolleyPlayer`, components `VolleyPlayerUI`). |
 | Related specs | [UI-PLAYER-CARD](UI-PLAYER-CARD.md) (4.15: the indicator cards, `-125` to `-138`), [UI-COACH-ROSTER](UI-COACH-ROSTER.md) (selection and launch), [DOM-STATS](DOM-STATS.md), [DOM-THRESHOLDS](DOM-THRESHOLDS.md), [UI-COACH](UI-COACH.md) |
 
@@ -188,3 +188,4 @@ region; colour is never the only signal (the letters A and B tell the players ap
 | 4.0 | 2026-12-10 | New page, validated section by section by the product owner: compact header with names that stay on top, one grid of indicators, attack by rotation and phase, zones and pressure, distribution, reception, service, moments of the score, match (`-160` to `-170`); player colours per theme; letter of the higher player instead of chevrons; no K1 / K2 / K3. The shortcut from the Analysis page is gone with that page. |
 | 4.1 | 2026-12-11 | No default partner (`-11`); service on four grades (`-168`); the rates of the attack detail panel are shares of the attempts again (they showed the counts written as percentages). |
 | 4.2 | 2026-12-19 | Audit: the end of the set starts at 10 in the deciding set of the match format, set 3 in a best-of-3 match (`-169`); the header version follows the history. |
+| 4.3 | 2026-12-27 | Lot C review (audit 2026-12-27): spec comments in the modules and the Intense theme removed from a comment. No requirement changes. |

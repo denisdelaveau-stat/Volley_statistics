@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-PWA` |
 | Status | Current |
-| Version | 1.7 |
-| Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-24 |
+| Version | 1.8 |
+| Applies to | Volley Horizon v1.30.0 |
+| Last review | 2026-12-27 |
 | Source of truth | `sw.js`, `manifest.webmanifest`, `spectator.webmanifest`, `js/index-pwa.js`, `icons/`, `VERSION`, `tools/bump_version.py` |
 | Related specs | SYS-ARCH (files), SYS-DATA (storage durability), UI-HOME (install hint), SYS-DESIGN (icons), UI-SPECTATOR-19 (installable Spectator View), SYS-SHARE-42 and -49 (notifications) |
 
@@ -88,3 +88,4 @@ The install hint is a Home-screen text translated like the others (`home.install
 | 1.5 | 2026-12-19 | `-01`, `-05` the Spectator View registers the service worker and has its own manifest (audit lot A-2); `-02` each file of `ASSETS` once (a duplicate blocked every install since 2026-12-14). |
 | 1.6 | 2026-12-21 | Audit lot D: `-10` the service worker shows push notifications (built, no push service deployed for 1.0); `-01` `admin.html` and `privacy.html` are precached without registering the worker. |
 | 1.7 | 2026-12-24 | The build number of the cache name is stamped at deployment (the repository holds `-bdev`). |
+| 1.8 | 2026-12-27 | Lot C review (audit 2026-12-27): version 1.30.0 and connexion.html, rejoindre.html added to ASSETS, as SYS-PWA-02 asks. No requirement changes. |

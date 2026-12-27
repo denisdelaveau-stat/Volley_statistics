@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-QA` |
 | Status | Current |
-| Version | 1.15 |
-| Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-22 |
+| Version | 1.16 |
+| Applies to | Volley Horizon v1.30.0 |
+| Last review | 2026-12-27 |
 | Source of truth | `.github/workflows/tests.yml`, `.github/workflows/test-sys-db.yml`, `.github/workflows/test-sys-nightly.yml`, `tests/run_gate.sh`, `pytest.ini`, `.githooks/pre-push`, `tools/targeted_tests.py`, `tools/check_css.mjs`, `tests/conftest.py`, `tests/support/`, `tests/unit/`, `package.json`, `eslint.config.js`, `.prettierrc.json`, `tools/ci_annotate_failures.py`, `tests/test_sys/` |
 | Related specs | SYS-ARCH, SYS-I18N (test language), SYS-SHARE, SYS-SERVER (TEST_SYS), every spec (section 9) |
 
@@ -35,8 +35,8 @@ continuous integration runs, and what "done" means for a change.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `SYS-QA-01` | Browser tests are organised by screen: `tests/capture/`, `setup/`, `teams/`, `home/`, `library/`, `coach/`, `spectator/`, `shared/`, and `test_sys/` for TEST_SYS (`SYS-QA-15`); a file is named after the feature it tests (`test_<feature>.py`). | Maintainability |
-| `SYS-QA-02` | Code shared by tests lives in helper modules, never in a test file: `tests/support/` (`helpers.py` with `page_errors()` and `calls()`, `capture_support.py`, `spectator_support.py`, `capture_v1.py`, `visual.py`, `account_support.py` (the supabase-js stand-in), `setup_support.py` (new match wizard), `coach_support.py` (opening the Coach View), `library_support.py` (fake server of the library, supporters, share links, club kit), `video_support.py`) and `tests/test_sys/sys_support.py` for TEST_SYS. No test file imports another test file or a `conftest.py`, and none changes `sys.path`; `conftest.py` files hold fixtures only. | Maintainability; audit lot E |
+| `SYS-QA-01` | Browser tests are organised by screen: `tests/capture/`, `setup/`, `teams/`, `home/`, `library/`, `coach/`, `spectator/`, `admin/` (the console), `shared/`, and `test_sys/` for TEST_SYS (`SYS-QA-15`); a file is named after the feature it tests (`test_<feature>.py`). | Maintainability |
+| `SYS-QA-02` | Code shared by tests lives in helper modules, never in a test file: `tests/support/` (`helpers.py` with `page_errors()` and `calls()`, `capture_support.py`, `spectator_support.py`, `capture_v1.py`, `visual.py`, `account_support.py` (the supabase-js stand-in), `setup_support.py` (new match wizard), `coach_support.py` (opening the Coach View), `library_support.py` (fake server of the library, supporters, share links, club kit), `video_support.py`, `admin_support.py` (the console and its fake server), `clubs_support.py` (club fixtures of the public pages)) and `tests/test_sys/sys_support.py` for TEST_SYS. No test file imports another test file or a `conftest.py`, and none changes `sys.path`; `conftest.py` files hold fixtures only. | Maintainability; audit lot E |
 | `SYS-QA-03` | Unit tests (`tests/unit/*.test.js`, `node:test`) cover the pure modules (rules, adapter, storage, translations, specifications) in a Node `vm` context without DOM (`load-browser-scripts.js`). | SYS-ARCH-09 |
 | `SYS-QA-04` | Each browser test module declares the interface language of its assertions (`UI_LANGUAGE = "en"`; French when omitted; `None` for the language tests); the language is written like the test's own data, never from an init script. | SYS-I18N |
 | `SYS-QA-05` | A browser test fails on any page error (`pageerror`) it collects. | Robustness |
@@ -46,7 +46,7 @@ continuous integration runs, and what "done" means for a change.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `SYS-QA-07` | On every push to `main` and every pull request, the CI runs in order: JavaScript syntax check, ESLint with zero warnings, Prettier check (JavaScript and CSS), the CSS guard (`npm run lint:css`, `tools/check_css.mjs`: no new duplicate selector and no new `!important` per file against `tools/css-baseline.json`, whose counts may only go down), unit tests, and the gate; any failure fails the run. | Quality gate |
+| `SYS-QA-07` | On every push to `main` and every pull request, the CI runs in order: JavaScript syntax check, ESLint with zero warnings, Prettier check (JavaScript and CSS), the CSS guard (`npm run lint:css`, `tools/check_css.mjs`: no new duplicate selector and no new `!important` per file against `tools/css-baseline.json`, whose counts may only go down), unit tests, and the gate; any failure fails the run. On every pull request and every push to `main`, the workflow `test-sys-db.yml` also applies the missing migrations to the Supabase test project and runs the pgTAP checks (SYS-FACTORY-52). | Quality gate |
 | `SYS-QA-08` | Every failing browser test is published as an annotation with its first error lines (`tools/ci_annotate_failures.py`), readable on the run page and through the public check-runs API. | Diagnosability |
 | `SYS-QA-09` | The CI uses current runtimes (Node.js 24 LTS, Python 3.12, GitHub actions running on Node 24). | Maintenance |
 
@@ -138,3 +138,4 @@ spec).
 | 1.13 | 2026-12-21 | Audit lot D: the specification checker also refuses a requirement ID that does not exist, a dead link, a module without a valid `Spec:` header, a header that differs from the last line of the history and a « Not built » in a Current specification (`SYS-QA-11`); no source manifest any more, git holds the files and their hashes (`SYS-QA-10`). |
 | 1.14 | 2026-12-21 | Audit lot E, the rest: helpers shared by tests moved to helper modules, no test file imports another or a `conftest.py` (`SYS-QA-02`); the targeted tests follow helpers through other helpers (`SYS-QA-19`); the fixed waits of `tests/test_sys/test_supporters.py` become waits on the state of the server or of the page (`wait_until`). |
 | 1.15 | 2026-12-22 | Push gate made lighter: `--quick` and the rerun of failed tests alone with a quarantine (`-19`, details in `SYS-FACTORY-41`, `-42`). |
+| 1.16 | 2026-12-27 | Lot C review (audit 2026-12-27): admin/ folder in -01; admin_support.py and clubs_support.py in -02; -07 says the database workflow applies the missing migrations and runs pgTAP (SYS-FACTORY-52). |

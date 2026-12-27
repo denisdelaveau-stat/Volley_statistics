@@ -67,7 +67,7 @@ production écrit les siens dans la copie publiée seulement, avec les variables
 ## 2. Serveur de production (A4)
 
 - [ ] **toi** : projet Supabase de production sur un forfait payant (sauvegardes quotidiennes).
-- [ ] **moi** : migrations 001 à 026 appliquées en production ; fonction `notify-match-start` à jour (résultat final) ; tests pgTAP verts en production.
+- [ ] **moi** : migrations 001 à 049 appliquées en production ; fonction `notify-match-start` à jour (résultat final) ; tests pgTAP verts en production.
 - [ ] **toi + moi** : une restauration de sauvegarde essayée une fois, notée (SYS-SHARE-27, SYS-SERVER-16).
 - [ ] **toi** : confirmation d'email activée en production (désactivée sur le projet de test).
 - [ ] **toi** : en production, adresses de retour de l'appli (« Redirect URLs ») et serveur SMTP pour les liens e-mail

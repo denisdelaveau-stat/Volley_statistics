@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-VIDEO` |
 | Status | Current |
-| Version | 1.4 |
+| Version | 1.5 |
 | Applies to | Volley Horizon v1.28.0, branch `spectator_v2` |
-| Last review | 2026-12-21 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/shared-video.js` (`normalizeChannel`, `channelOf`, `createDelay`, `playerUrl`), `js/spectator-video.js`, `css/spectator-video.css`, `js/spectator-wmn-view.js` (`playerName`, `refreshWmnText`), `js/sync-share.js` (section « VIDÉO EN DIRECT », `sendVideo`), `js/spectator-video-share.js`, `js/sync-share-view.js` (`video` of the answer), `supabase/migrations/009_match_video.sql` |
 | Related specs | UI-SPECTATOR (shell), UI-SPECTATOR-SCORE, UI-SPECTATOR-TIMELINE, UI-SPECTATOR-GRAPH, UI-SPECTATOR-16 (What Matters Now), UI-LIBRARY (share sheet, `-21`), SYS-SEC, SYS-I18N. Full target with later phases: `Backlog/future-specs/UI-SPECTATOR-VIDEO.md` (draft) |
 
@@ -128,3 +128,4 @@ Every control is a button of at least 44 px high (the pills 32 px, with an `aria
 | 1.2 | 2026-12-17 | Trusted spectator (`-18`): the channel kept on the server, last change wins (`-19`, migration 009); « ＋ VIDÉO » and the invitation (`-20`), the sheet (`-21`), changing or removing from the delay sheet (`-22`), errors (`-23`); `-04` amended. |
 | 1.3 | 2026-12-21 | Audit lot D: What Matters Now is specified by UI-SPECTATOR-16 (its draft was removed). |
 | 1.4 | 2026-12-21 | One filming authorization text for the staff and the trusted spectator, version 2, kept by the server (`-02`, `-21`, new `-24`, migration 016). |
+| 1.5 | 2026-12-27 | Lot C review (audit 2026-12-27): only paths of the backlog in comments. No requirement changes. |

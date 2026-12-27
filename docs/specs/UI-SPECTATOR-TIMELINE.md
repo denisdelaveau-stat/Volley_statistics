@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-TIMELINE` |
 | Status | Current |
-| Version | 1.5 |
+| Version | 1.6 |
 | Applies to | Volley Horizon v1.28.0 (timeline geometry last changed in v1.26.1) |
-| Last review | 2026-12-22 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/spectator-timeline.js` (`visibleRows`, `renderRow`, `eventCard`), `js/spectator-core.js` (`modelV2`, `modelV1`, `terminalV2`), `spectator.js` (`render`), `spectator.html` (`[data-panel="live-timeline"]`, `#soundToggle`), `spectator.css`, `js/spectator-effects.js`, `css/spectator-effects.css`, `sounds/` |
 | Related specs | UI-SPECTATOR (shell, set selector), DOM-STATS-15 (SO / BP), SYS-JSON, SYS-DESIGN-02 (role colours) |
 
@@ -138,3 +138,4 @@ least 44 px; contrast at least 4.5:1. Texts: `spectator.*` keys.
 | 1.3 | 2026-12-17 | Reference only: the narrow layout of the video view is UI-SPECTATOR-VIDEO-16. |
 | 1.4 | 2026-12-21 | KILL, ACE and BLOCK show the action overlay of UI-SPECTATOR-CELEBRATIONS for every player of our team instead of the card cue; FAULT keeps its card cue for Activity Focus players; « SON ON / OFF » becomes a speaker icon (`-17`, `-18`, `-20` to `-22`). |
 | 1.5 | 2026-12-22 | The sound switch becomes the « Son » check box (`-20`); the result sounds are UI-SPECTATOR-CELEBRATIONS-25. |
+| 1.6 | 2026-12-27 | Lot C review (audit 2026-12-27): the TEST mode files left spectator.html; the app grid is hidden behind the club pages. No requirement changes. |
