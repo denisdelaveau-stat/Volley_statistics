@@ -4,14 +4,14 @@
 |---|---|
 | Spec ID | `SYS-SERVER` |
 | Status | Current |
-| Version | 1.21 |
+| Version | 1.22 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-27 |
 | Source of truth | `supabase/migrations/001_core.sql` to `018_notification_claim.sql`, `supabase/functions/notify-match-start/`, `supabase/tests/database/` (pgTAP), `supabase/apply-remote.mjs`, `supabase/tests/run-remote.mjs` |
 | Related specs | SYS-SHARE (product rules: accounts, clubs, links, supporters, notifications), SYS-SEC, SYS-JSON, SYS-QA (TEST_SYS) |
 
-The table-by-table description in French is `docs/BASE_DE_DONNEES.md` (migrations 001 to 007; the later ones are
-summarized in §6 and §10 below). The requirement numbers come from the draft extracted from SYS-SYNC 1.4.4 on
+The table-by-table description in French is `docs/BASE_DE_DONNEES.md` (migrations 001 to 049; each one is also
+summarized in §6 below). The requirement numbers come from the draft extracted from SYS-SYNC 1.4.4 on
 2026-12-11; those not built (`-02`, `-04`, `-07` to `-11`) described a custom server replaced by Supabase and were dropped on
 2026-12-20 (git history); `-16`, backups, is tracked in `Backlog/RELEASE-1.0.md`.
 
@@ -68,6 +68,7 @@ carries them.
 | `SYS-SERVER-32` | **Welcome of a new member** (UI-ADMIN-65). `invitation_welcome(club)`, for a member of a club only (`NOT_FOUND` otherwise), returns the club name and city, his role and first name, the name of the person who invited him (never an address; null when not invited) and, for a coach or a scorer, the names of his teams (null for an administrator). | UI-ADMIN-65 |
 | `SYS-SERVER-33` | **Answer to an invitation** (UI-ADMIN-68, migration 047). `invitation_preview(token)` gives the club, city, role, first name, inviter and team names of a valid invitation to the account of its address (`WRONG_ACCOUNT` for another, `NOT_FOUND` when used, cancelled, refused or expired) and joins nothing. `decline_invitation(token)` records `declined_at`; a refused invitation cannot be accepted (`accept_invitation` ignores it), `invitation_info` says `DECLINED`, `admin_club_members` returns `declined_at`, and `renew_staff_invitation` (« Renvoyer ») makes it pending again. | UI-ADMIN-68 |
 | `SYS-SERVER-34` | **People who follow the club** (UI-ADMIN-70, migration 048). `admin_club_followers(club)`, for the administrator of a club only (`NOT_FOUND` otherwise), lists every account that follows the whole club or at least one of its teams: display name, e-mail, first follow date, whole club or team names. Read only. | UI-ADMIN-70 |
+| `SYS-SERVER-35` | **Security pass** (audit of 2026-12-27, lot G, migration 049). `register_match_team` and `link_planned_match` refuse (`NOT_FOUND`) a match the caller does not see (`sees_match`): a coach or a scorer cannot move a match of another team into his own, nor take a match without team recorded by someone else. `set_member` only changes the role of a member (`NOT_FOUND` for an account outside the staff): a person joins the staff only by accepting an invitation sent to his address. `create_invitation` of 002 (no address) is revoked, and `invitation_preview`, `decline_invitation` and `accept_invitation` answer `WRONG_ACCOUNT` to an invitation without an address or to an account whose address is not confirmed (`auth.users.email_confirmed_at`). | Audit of 2026-12-27, lot G (reviewer pass) |
 
 ## 5. States, errors and edge cases
 
@@ -116,6 +117,7 @@ carries them.
 | `044_staff_teams_app` | `sees_match`; policies `matches_select`, `match_events_select` replaced; `club_match_list`, `register_match_team`, `team_planned_matches`, `link_planned_match` replaced (SYS-SERVER-30). |
 | `045_club_owner` | Column `clubs.owner_id`, trigger `clubs_set_owner`, table `club_owner_transfers`; `propose_club_transfer`, `cancel_club_transfer`, `accept_club_transfer`, `claim_club_owner`, `leave_staff`; `set_member`, `remove_member`, `admin_club_members` replaced (`-31`). |
 | `046_invitation_welcome` | `invitation_welcome` (`-32`). |
+| `049_security_pass` | Security pass of the audit of 2026-12-27: `register_match_team` and `link_planned_match` need `sees_match`; `set_member` changes a role only; `create_invitation` (002) revoked; `invitation_preview`, `decline_invitation`, `accept_invitation` need a confirmed address and an invitation with an address (`-35`). |
 | `041_no_photos` | No photo of a team or a player: paths and consents cleared, `admin_set_media` takes the logo only (`NO_PHOTO`), `team_media` gives the logo only (SYS-SERVER-21). |
 
 A second device rebuilds the capture document from the events (`js/sync-document.js`): the last match object, the
@@ -162,6 +164,7 @@ the user as is.
 | `SYS-SERVER-32` | pgTAP `046_invitation_welcome.test.sql` (9 checks: club, city, role, inviter by name, teams of a coach, first name; an administrator gets no list nor inviter; an outsider reads nothing) |
 | `SYS-SERVER-33` | pgTAP `047_invitation_decision.test.sql` (12 checks: preview, nothing joined, another address refused, refusal, a refused invitation not accepted, state DECLINED, shown in the Staff list, sent again then accepted); `tests/test_sys/test_invitations.py` (end to end on the test project) |
 | `SYS-SERVER-34` | pgTAP `048_club_followers.test.sql` (7 checks: the list, the display name, the whole club, a team, who follows nothing, a coach and an outsider read nothing) |
+| `SYS-SERVER-35` | pgTAP `049_security_pass.test.sql` (14 checks: a match of another team or without team refused, the match stays in its team, a planned match linked only to a match seen, set_member adds nobody but changes a role, create_invitation closed, an unconfirmed address reads, refuses and accepts nothing, once confirmed it accepts with the role); pgTAP 002 (an old invitation without an address is refused) |
 
 ## 10. History
 
@@ -193,3 +196,4 @@ the user as is.
 | 1.19 | 2026-12-27 | Migration 046: welcome of a new member (`-32`), and its pgTAP file. |
 | 1.20 | 2026-12-27 | Migration 047: answer to an invitation (`-33`), and its pgTAP file. |
 | 1.21 | 2026-12-27 | Migration 048: people who follow the club (`-34`), and its pgTAP file. |
+| 1.22 | 2026-12-27 | Security pass of the audit (lot G, migration 049): SYS-SERVER-35; a coach or a scorer only names the team of, or links, a match he sees; set_member changes a role only; no invitation without a confirmed address. |

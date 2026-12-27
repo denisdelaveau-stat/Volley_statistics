@@ -63,7 +63,9 @@ select is((select payload -> 'match' -> 'team' -> 'roster' -> 0 ->> 'name' from 
 -- ------------------------------------------------------------------ 2. deleting an account
 -- A makes a real club, B joins it as COACH and records a match there.
 insert into t_ids select 'club', public.create_club('Volley Club 10')::text;
-select public.set_member((select v::uuid from t_ids where k = 'club'), 'ffffffff-0000-0000-0000-000000000002', 'COACH');
+reset role; -- the staff joins by an invitation (049: set_member only changes a role)
+insert into public.club_members (club_id, user_id, role) values ((select v::uuid from t_ids where k = 'club'), 'ffffffff-0000-0000-0000-000000000002', 'COACH');
+do $$ begin perform tests.act_as('ffffffff-0000-0000-0000-000000000001'); end $$;
 do $$ begin perform tests.act_as('ffffffff-0000-0000-0000-000000000002'); end $$;
 select public.create_match('10101010-0000-0000-0000-00000000000b', (select v::uuid from t_ids where k = 'club'), 'Club match');
 

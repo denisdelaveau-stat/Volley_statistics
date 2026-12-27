@@ -7,7 +7,7 @@ import uuid
 
 import pytest
 
-from sys_support import VIEWPORTS, finish_wizard, needs_database, needs_server, open_spectator
+from sys_support import VIEWPORTS, account_email, finish_wizard, needs_database, needs_server, open_spectator
 
 pytestmark = needs_server
 STATE = "(document.getElementById('shareState') || {}).innerText || ''"
@@ -234,8 +234,10 @@ def test_share_24_the_active_club_is_chosen_in_the_settings_and_filters_the_libr
     """SYS-SHARE-24: an account in two clubs picks the active one; the library and the new matches follow it."""
     alice, match_id = club["phone"], club["match"]
     chloe = device("iphone", "chloe")
-    token = alice.rpc("create_invitation", {"p_club": club["club"], "p_role": "COACH"})
-    assert isinstance(token, str), token
+    made = alice.rpc("create_staff_invitation", {"p_club": club["club"], "p_role": "COACH", "p_first_name": "Chloé",
+                                                  "p_last_name": "Martin", "p_email": account_email("chloe")})
+    assert isinstance(made, dict) and made.get("token"), made
+    token = made["token"]
     assert chloe.rpc("accept_invitation", {"p_token": token}) == club["club"]
     chloe.page.reload()
     chloe.page.wait_for_function("!!window.VolleyAccount.userId()")

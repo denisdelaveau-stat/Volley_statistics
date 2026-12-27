@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from sys_support import finish_wizard, needs_database, needs_server
+from sys_support import account_email, finish_wizard, needs_database, needs_server
 
 pytestmark = needs_server
 
@@ -69,8 +69,10 @@ def test_3_accounts_are_isolated_bruno_never_sees_alices_matches(live_match, dev
 @needs_database
 def test_7_a_scorer_reads_neither_events_nor_links_but_sees_the_club(club, device):
     alice, match_id = club["phone"], club["match"]
-    token = alice.rpc("create_invitation", {"p_club": club["club"], "p_role": "SCORER"})
-    assert isinstance(token, str), token
+    made = alice.rpc("create_staff_invitation", {"p_club": club["club"], "p_role": "SCORER", "p_first_name": "Chloé",
+                                                  "p_last_name": "Martin", "p_email": account_email("chloe")})
+    assert isinstance(made, dict) and made.get("token"), made
+    token = made["token"]
     chloe = device("iphone", "chloe")
     assert chloe.rpc("accept_invitation", {"p_token": token}) == club["club"]
     assert club["club"] in [c["id"] for c in chloe.rest("clubs?select=id")], "7: the SCORER is a member"
