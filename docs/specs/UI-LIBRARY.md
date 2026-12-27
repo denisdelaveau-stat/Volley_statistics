@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-LIBRARY` |
 | Status | Current |
-| Version | 1.28 |
-| Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-24 |
+| Version | 1.29 |
+| Applies to | Volley Horizon v1.30.0 |
+| Last review | 2026-12-27 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchHub`), `match-hub.css`, `index.html` (`#matchLibraryScreen`, `#matchInfoDialog`, `#matchHubDuplicate`) |
 | Related specs | UI-HOME (entries), UI-COACH, UI-SPECTATOR, UI-REPORTS, UI-HUB (saved matches), SYS-JSON, SYS-SEC, SYS-DATA |
 
@@ -170,3 +170,4 @@ Texts: `library.*` keys.
 | 1.26 | 2026-12-21 | Audit lot F: `-19` the demonstration match carries its revision (`demoRev`); a copy with the current revision is neither downloaded nor compared at each opening. |
 | 1.27 | 2026-12-21 | Audit lot G: the source of the file in the details is translated (`-08`). |
 | 1.28 | 2026-12-24 | Intense theme removed (`-17`). |
+| 1.29 | 2026-12-27 | Lot C review (audit 2026-12-27): only the French texts of index.html in « vous », the Settings subtitle « Langue, thème et rôle ». No requirement changes. |

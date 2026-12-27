@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `DOM-LINEUP` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-11-27 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/shared-domain.js` (`VolleyDomain.lineup`), `statistics/adapter.js` (`lineupForSetV1`) |
 | Related specs | UI-WIZARD (set 1 line-up), UI-SETLINEUP (line-up of later sets), DOM-ROTATION, DOM-LIBERO, DOM-SUBS, SYS-DATA |
 
@@ -98,3 +98,4 @@ Not applicable (rules only).
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-27 | First version; replaces the section "Starting line-up per set" of `docs/ARCHITECTURE.md`. |
+| 1.1 | 2026-12-27 | Lot C review (audit 2026-12-27): VolleyDomain.lineup and lineupForSetV1 unchanged; the other changes of shared-domain.js are storage keys (SYS-DATA). No requirement changes. |

@@ -17,6 +17,8 @@ while read -r LOCAL_REF LOCAL_SHA REMOTE_REF REMOTE_SHA; do
   fi
   echo "pre-push : tests ciblés de $BASE..$LOCAL_SHA"
   "$PY" "$TOP/tools/targeted_tests.py" --quick --range "$BASE" "$LOCAL_SHA" </dev/null || STATUS=1
+  # Reminder, never a stop (SYS-FACTORY-57): the specs whose sources the branch changed and that it did not touch.
+  "$PY" "$TOP/tools/spec_freshness.py" --since "$BASE" </dev/null || true
 done
 if [ "$STATUS" -ne 0 ]; then
   echo "pre-push : un test ciblé échoue, push arrêté (corriger, ou git push --no-verify en urgence)."

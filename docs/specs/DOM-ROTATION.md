@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `DOM-ROTATION` |
 | Status | Current |
-| Version | 1.2 |
-| Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-21 |
+| Version | 1.3 |
+| Applies to | Volley Horizon v1.30.0 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/index-rotation.js` (`window.VolleyRotation`), `js/shared-domain.js` (`court`), `statistics/adapter.js` (Spectator matrix), `js/entry-mode.js` (`firstServer`, `focusZone`) |
 | Related specs | DOM-LINEUP (start of each set), DOM-LIBERO (libero on court), DOM-SUBS (substitutions), DOM-MATCH (first serve), UI-CAPTURE (set start sheet, `UI-CAPTURE-28`), UI-WIZARD (entry modes) |
 
@@ -93,3 +93,4 @@ Not applicable (rules only).
 | 1.0 | 2026-11-27 | First version; replaces the rotation part of "Rotation and libero rules" in `docs/ARCHITECTURE.md`. |
 | 1.1 | 2026-12-21 | Audit lot D: `-09` set start chosen in SCORE and JOUEUR (`match.setStarts`), `-10` zone of the followed player in JOUEUR; the adapter gap noted in §5. |
 | 1.2 | 2026-12-21 | Audit lot F: `statistics/adapter.js` follows `-09` (set start in SCORE and JOUEUR, service when the first rally is unknown); the known gap of §5 is closed. |
+| 1.3 | 2026-12-27 | Lot C review (audit 2026-12-27): the only change since the last review is storage keys in shared-domain.js (SYS-DATA). No requirement changes. |

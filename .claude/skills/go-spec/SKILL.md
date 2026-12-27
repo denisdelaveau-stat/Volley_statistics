@@ -8,8 +8,10 @@ allowed-tools: Bash(node --test tests/unit/specs.test.js), Bash(npx prettier:*),
 
 Step 2 of the automatic chain (SYS-FACTORY-18). Edits spec files only; the commit is go-build's.
 
-1. `git diff --name-only` (and `git diff --name-only origin/main...` for the branch): find the specs the change
-   touches. Each spec's header names its `Source of truth`; `docs/specs/` lists them all.
+1. `python tools/spec_freshness.py --since origin/main` (SYS-FACTORY-57) lists the specs whose sources the branch
+   changed and that it did not touch; each spec's header names its `Source of truth`. A spec listed there is read
+   against the change; « no requirement changes » is written only after reading the diff of its sources.
+   `python tools/spec_freshness.py` alone lists every spec whose sources really changed after its `Last review`.
 2. For each spec touched:
    - add or rewrite the requirement rows (`SYS-XXX-NN`, never reuse a number), in English;
    - trace every new requirement in the acceptance section (a test file or « Manual: ... »);

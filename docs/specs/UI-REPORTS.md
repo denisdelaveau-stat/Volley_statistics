@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-REPORTS` |
 | Status | Current |
-| Version | 1.3 |
-| Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-23 |
+| Version | 1.4 |
+| Applies to | Volley Horizon v1.30.0 |
+| Last review | 2026-12-27 |
 | Source of truth | `match-hub.js` (`reportHtml`, `reportCsv`, `download`), `index.html` (`#matchReportDialog`), `js/index-report.js` (`window.VolleyReport`), `js/index-match-rules.js` (`VolleyStats`), `js/index-navigation-new-match.js` (`saveMatchJson`) |
 | Related specs | UI-REPORTS-GENERATION (full match report), UI-LIBRARY (entry), UI-HUB (save before a new match), UI-COACH-25 and UI-LIBRARY-31 (COMPLET only), DOM-STATS-20, SYS-JSON-03, SYS-SEC-08 |
 
@@ -82,3 +82,4 @@ Native `<dialog>`; the report HTML declares its language (`<html lang>`). Texts:
 | 1.1 | 2026-11-29 | `-01`: the full match report, its PDF and the player page join the dialog (UI-REPORTS-GENERATION); the simple report is now « Exporter les événements (HTML) ». |
 | 1.2 | 2026-12-21 | Audit lot D: `-08` reports for COMPLET matches only (SCORE and JOUEUR open in the Spectator View); `-05` the saved file carries the timeouts and uses the share sheet on iPhone and iPad. |
 | 1.3 | 2026-12-23 | Passe 1.0 saisie (S08, S09): « Sélectionnez », « Exporter le fichier du match (JSON) » (`-01`, `-04`). |
+| 1.4 | 2026-12-27 | Lot C review (audit 2026-12-27): the French texts of index.html in « vous », the Settings subtitle « Langue, thème et rôle »; New Match keeps the last match format for the next match (settingsPut). No requirement changes. |

@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-I18N` |
 | Status | Current |
-| Version | 1.4 |
+| Version | 1.5 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-25 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/shared-i18n.js` (`window.VolleyI18n`), `js/i18n/fr.js`, `js/i18n/en.js` (`window.VolleyI18nMessages`), `settings.js` (language choice) |
 | Related specs | UI-HOME (Settings), SYS-ARCH (load order), SYS-QA (test language), every UI-* spec (texts) |
 
@@ -95,3 +95,4 @@ language of their assertions (`UI_LANGUAGE`, SYS-QA).
 | 1.2 | 2026-12-21 | Audit lot G: the controller panel, the source labels of the match library, the CSV hint of team management and the back link of `privacy.html` go through the dictionaries; the admin console stays French until after 1.0 (section 5). |
 | 1.3 | 2026-12-23 | Passe 1.0 saisie (S08): French texts say « tu » everywhere (`-11`). |
 | 1.4 | 2026-12-25 | French texts say « vous » everywhere, no longer « tu » (`-11`). |
+| 1.5 | 2026-12-27 | Lot C review (audit 2026-12-27): two keys added (capture.sync.teamNotGiven, -Hint) in both languages. No requirement changes. |

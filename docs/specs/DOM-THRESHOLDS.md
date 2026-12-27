@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `DOM-THRESHOLDS` |
 | Status | Current |
-| Version | 1.6 |
+| Version | 1.7 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-11 |
+| Last review | 2026-12-27 |
 | Source of truth | `coach-live-config.js` (`performanceThresholds`), `js/coach-live.js` (`performance`, `receptionGrade`, `setsPlayed`, `gradeValue`, `sampleOf`) |
 | Related specs | DOM-STATS (indicators), UI-COACH-LIVE (PLAYER FOCUS display), DOM-LIBERO, DOM-ROTATION (players on court) |
 
@@ -111,3 +111,4 @@ position and the green / red limits. Texts: `coach.live.perf*`, `coach.live.coun
 | 1.4 | 2026-12-10 | Reception on three levels, one indicator « bonnes réceptions » (`-03`, `-07`). |
 | 1.5 | 2026-12-11 | Serve limits 40 / 25 on (aces + good) / serves, replacing 5 / −10 on aces minus errors (`-14`); the capture records the reception levels (`-03`). |
 | 1.6 | 2026-12-11 | Defence counts the balls kept in play (`-04`); limits to revise. |
+| 1.7 | 2026-12-27 | Lot C review (audit 2026-12-27): coach-live-config.js only gained the MVP limits, specified in UI-COACH-MVP; the spec comments of coach-live.js. No requirement changes. |

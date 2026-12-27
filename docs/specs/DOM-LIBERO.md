@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `DOM-LIBERO` |
 | Status | Current |
-| Version | 1.0 |
+| Version | 1.1 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-11-27 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/index-rotation.js` (replay), `js/index-substitution-rules.js` (`liberos`, `liberoSwap`, `liberoUnable`, `unableLiberos`), `statistics/adapter.js` (Spectator matrix) |
 | Related specs | DOM-ROTATION, DOM-LINEUP (acting libero per set), DOM-SUBS, UI-SUBS (sheet), UI-SETLINEUP |
 
@@ -123,3 +123,4 @@ Not applicable (rules only). Messages: `subs.*` keys (SYS-I18N).
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-11-27 | First version; replaces the libero part of "Rotation and libero rules" in `docs/ARCHITECTURE.md`. |
+| 1.1 | 2026-12-27 | Lot C review (audit 2026-12-27): js/index-substitution-rules.js unchanged since this spec was written; index-rotation.js changed only for the entry modes (DOM-ROTATION); adapter.js changes are shared helpers and formatting. No requirement changes. |

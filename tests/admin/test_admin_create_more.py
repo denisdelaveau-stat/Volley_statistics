@@ -90,6 +90,25 @@ def test_the_club_identity_is_saved_and_a_bad_address_is_refused(browser):
     assert errors == []
 
 
+def test_a_web_address_that_is_not_http_is_never_a_link(browser):
+    """SYS-SEC-13: the base refuses it (028), and the console still never makes a « javascript: » link of it."""
+    page = browser.new_page(viewport={"width": 1280, "height": 860})
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    stubs = STUBS.replace("window.__ident = { fullName: null, website: null };",
+                          "window.__ident = { fullName: null, website: 'javascript:alert(1)' };")
+    page.route("**/js/sync-account.js", lambda r: r.fulfill(content_type="text/javascript",
+               body=FAKE_ACCOUNT.replace("  window.VolleyAccount = {", stubs + "  window.VolleyAccount = {")))
+    page.goto(ADMIN_URI)
+    page.wait_for_selector(".ad-tile")
+    page.locator("nav a[data-page=clubs]").click()
+    page.locator("tr.row").first.click()
+    page.wait_for_selector(".ad-idrow[data-id=site]")
+    assert page.locator(".ad-idrow[data-id=site] a").count() == 0
+    assert "Non renseigné" in page.locator(".ad-idrow[data-id=site]").inner_text()
+    assert errors == []
+
+
 def test_the_right_to_create_a_club_is_granted_then_withdrawn(browser):
     page, errors = open_console(browser, "accounts")
     page.locator("tr.row", has_text="responsable@exemple.fr").click()

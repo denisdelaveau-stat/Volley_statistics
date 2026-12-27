@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-HUB` |
 | Status | Current |
-| Version | 1.2 |
-| Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-23 |
+| Version | 1.3 |
+| Applies to | Volley Horizon v1.30.0 |
+| Last review | 2026-12-27 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchHub`), `match-hub.css`, `index.html` (`#matchHubScreen`, `#matchHubDecision`) |
 | Related specs | UI-HOME (entry « SAISIE DE MATCH »), UI-WIZARD, UI-CAPTURE, UI-LIBRARY (history, room of the device `UI-LIBRARY-32` to `-34`), UI-REPORTS-05 (saved file), SYS-DATA-03 (one active match) |
 
@@ -78,3 +78,4 @@ Texts: `hub.*` keys.
 | 1.0 | 2026-11-28 | First version; replaces `docs/archive/superseded-specs/VolleyLive_Match_Hub_Implementation_Specification.md` and `docs/archive/superseded-specs/MATCH_HUB_v1.21.0.md`. |
 | 1.1 | 2026-12-21 | Audit lot D: reviewed against `match-hub.js` (whose other changes since 1.0 belong to the Match Library, UI-LIBRARY); the saved record carries the timeouts and the entry mode; a full storage first trims the history, then opens the sheet to free room (UI-LIBRARY-32, -34). |
 | 1.2 | 2026-12-23 | Passe 1.0 saisie: simpler texts, no « MODE ÉCRITURE » note (S09); « REPRENDRE LA SAISIE » hidden without a match in progress (S22) (`-01`, `-02`). |
+| 1.3 | 2026-12-27 | Lot C review (audit 2026-12-27): only the French texts of index.html in « vous », the Settings subtitle « Langue, thème et rôle ». No requirement changes. |

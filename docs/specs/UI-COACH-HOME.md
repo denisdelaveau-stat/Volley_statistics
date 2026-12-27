@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-HOME` |
 | Status | Current |
-| Version | 1.16 |
-| Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-24 |
+| Version | 1.17 |
+| Applies to | Volley Horizon v1.30.0 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/coach-home.js` (`renderHome`, card builders), `css/coach-home.css`, `coach.js` (default view, `[data-home-open]`, scroll position), `index.html` (« ⌂ » tab) |
 | Related specs | UI-COACH (shell, tabs), UI-COACH-LIVE, UI-COACH-ROTATIONS, UI-COACH-ROSTER (« Équipe », Backlog), UI-COACH-OPP, UI-COACH-SET-SUMMARY, UI-COACH-INSIGHTS (« Alertes » card), SYS-DESIGN |
 
@@ -128,3 +128,4 @@ keys and the page titles (SYS-I18N).
 | 1.14 | 2026-12-10 | Thumbnails taken on the demo match, « Alertes » and « Rallye Matrix » zoomed (`-08`). |
 | 1.15 | 2026-12-21 | Audit lot F: `-18` the keys of the removed configuration are never read (no longer deleted at each load). |
 | 1.16 | 2026-12-24 | Intense theme removed (`-08`, manual checks). |
+| 1.17 | 2026-12-27 | Lot C review (audit 2026-12-27): only the French texts of index.html in « vous », the Settings subtitle « Langue, thème et rôle ». No requirement changes. |

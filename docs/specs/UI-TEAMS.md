@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-TEAMS` |
 | Status | Current |
-| Version | 1.4 |
-| Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-23 |
+| Version | 1.5 |
+| Applies to | Volley Horizon v1.30.0 |
+| Last review | 2026-12-27 |
 | Source of truth | `team-management.js` (`window.VolleyTeams`), `team-management.css`, `index.html` (`#teamsScreen`) |
 | Related specs | UI-WIZARD (uses the teams), UI-HOME (entry), SYS-DATA 6.6 (team library), DOM-LIBERO-01 (libero position) |
 
@@ -96,3 +96,4 @@ with the keyboard. Texts: `teams.*` keys.
 | 1.2 | 2026-12-21 | Audit lot D: the server model of section 6 is built (migration 008, UI-ADMIN); the local rosters of this screen stay separate. |
 | 1.3 | 2026-12-21 | Audit lot G: the CSV hint of the import card is translated (`-01`). |
 | 1.4 | 2026-12-23 | Passe 1.0 saisie L5 (S27): note on where the teams live (`-01`), one back button (`-03`), « + AJOUTER » and examples (`-04`), fixed bottom bar (`-07`), errors under the fields (`-08`), position in words (`-06`), changing a player (`-13`). |
+| 1.5 | 2026-12-27 | Lot C review (audit 2026-12-27): only the French texts of index.html in « vous », the Settings subtitle « Langue, thème et rôle ». No requirement changes. |
