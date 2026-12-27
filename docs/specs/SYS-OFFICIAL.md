@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `SYS-OFFICIAL` |
 | Status | Current |
-| Version | 1.4 |
+| Version | 1.5 |
 | Applies to | Volley Horizon v1.29.0+ |
 | Last review | 2026-12-27 |
-| Source of truth | `supabase/migrations/027_official_calendar.sql`, `js/ffv-parser.js` (`window.VolleyFfv`), `supabase/official-sync-core.mjs`, `supabase/official-sync.mjs`, `.github/workflows/official-sync.yml`, `js/admin-official.js` and `js/admin.js` (console), `js/spectator-team-page.js` and `js/spectator-clubs.js` (public team page), `css/spectator-clubs.css`, `css/admin.css` |
+| Source of truth | `supabase/migrations/027_official_calendar.sql`, `js/ffv-parser.js` (`window.VolleyFfv`), `supabase/official-sync-core.mjs`, `supabase/official-sync.mjs`, `.github/workflows/official-sync.yml`, `js/admin-official.js` and `js/admin-page-calendar.js` (console), `js/spectator-team-page.js` and `js/spectator-clubs.js` (public team page), `css/spectator-clubs.css`, `css/admin.css` |
 | Related specs | SYS-SERVER (database, migrations), UI-ADMIN (console, calendar of the club), UI-SPECTATOR (club and team pages, UI-SPECTATOR-22), SYS-SEC, SYS-I18N |
 
 Prepared from the external « Official Competition Sync » v1.2 and decided by the product owner on 2026-12-23 (D1–D8,
@@ -123,3 +123,4 @@ French and English (SYS-I18N); the smallest text is 11 px; the console field err
 | 1.2 | 2026-12-23 | -13 short pool name, -14 names in capitals and small letters, -15 official results in the results (choices 1 A, 2 A, 3 B). |
 | 1.3 | 2026-12-23 | Reading once a week on Sunday evening (6 days, standings stale after 8 days), first reading by hand (-05, -11, migration 031). |
 | 1.4 | 2026-12-27 | Lot C2 review (audit 2026-12-27), against the diff of its sources since 2026-12-23: js/admin-official.js only says « vous »; no line of js/admin.js or css/admin.css about the official page changed (the console changes of that period are UI-ADMIN). No requirement changes. |
+| 1.5 | 2026-12-27 | Audit lot E: the official page of a team moved from js/admin.js to js/admin-page-calendar.js, code unchanged. |

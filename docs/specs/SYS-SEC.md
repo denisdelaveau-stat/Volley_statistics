@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `SYS-SEC` |
 | Status | Current |
-| Version | 1.4 |
+| Version | 1.5 |
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-27 |
-| Source of truth | `js/shared-dom.js` (`VolleyDom.esc`), `statistics/adapter.js` (`validate`), `match-hub.js` (import, `safeName`), `js/index-navigation-new-match.js` (`fileName`), `js/shared-domain.js` (`readStored`), `js/admin.js` (club sheet), `js/spectator-clubs.js` (club page) |
+| Source of truth | `js/shared-dom.js` (`VolleyDom.esc`), `statistics/adapter.js` (`validate`), `match-hub.js` (import, `safeName`), `js/index-navigation-new-match.js` (`fileName`), `js/shared-domain.js` (`readStored`), `js/admin-page-clubs.js` (club sheet), `js/spectator-clubs.js` (club page) |
 | Related specs | SYS-JSON (validation rules), SYS-DATA, SYS-I18N-09, UI-LIBRARY (import), UI-TEAMS (CSV import) |
 
 ## 1. Purpose
@@ -89,3 +89,4 @@ Not applicable. Refusal reasons are translated (`adapter.*`, `library.*` keys).
 | 1.2 | 2026-12-17 | `-03` corrected: the server of the configuration (account, share link), the push service and the Twitch player after consent are the network exchanges; no script from another origin. |
 | 1.3 | 2026-12-19 | Audit: links accept only the project of the build (`-10`), a malformed link value is ignored (`-11`), the admin CSV export neutralises formulas (`-12`). |
 | 1.4 | 2026-12-27 | Lot C review (audit 2026-12-27): SYS-SEC-13, a web address from data becomes a link only when it starts with http(s) (console club sheet, club page); the reviewer pass of lot G found no other injection in the 158 innerHTML writes. |
+| 1.5 | 2026-12-27 | Audit lot E: one HTML escaping left, VolleyDom.esc (js/match-mvp.js no longer has its own); the club sheet moved to js/admin-page-clubs.js. |

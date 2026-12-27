@@ -13,11 +13,8 @@
   var dialog = null,
     state = null;
 
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
+  // HTML escaping of js/shared-dom.js (SYS-SEC, SYS-ARCH-11), loaded first by index.html.
+  var esc = window.VolleyDom.esc;
   function roleText(position) {
     var code = ROLE[String(position || '').toLowerCase()];
     return code ? t('player.roleLong.' + code) : '';

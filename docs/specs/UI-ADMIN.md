@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `UI-ADMIN` |
 | Status | Current |
-| Version | 3.33 |
+| Version | 3.34 |
 | Applies to | Volley Horizon v1.30.0 (console C1, built 2026-12-18) |
 | Last review | 2026-12-27 |
-| Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`); server: `supabase/migrations/008_players.sql` (functions `admin_*`), `014_admin_console.sql` (platform reads), `019_club_media.sql` (logo and photos); `js/admin-media.js` (`window.VolleyAdminMedia`) |
+| Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`: model, kernel, shell, lists, sign-in) and its pages `js/admin-page-clubs.js`, `js/admin-page-calendar.js`, `js/admin-page-players.js`, `js/admin-page-platform.js`, `js/admin-page-staff.js`, `js/admin-page-matches.js` (`window.VolleyAdminPages`); server: `supabase/migrations/008_players.sql` (functions `admin_*`), `014_admin_console.sql` (platform reads), `019_club_media.sql` (logo and photos); `js/admin-media.js` (`window.VolleyAdminMedia`) |
 | Related specs | [SYS-SERVER](SYS-SERVER.md) (migration 008, player model), [UI-TEAMS](UI-TEAMS.md), [SYS-SEC](SYS-SEC.md), [SYS-PWA](SYS-PWA.md); next steps: [`Backlog/APRES-1.0.md`](../../Backlog/APRES-1.0.md) §4 (slices C2 to C5 of the external spec FS-SPEC-ADMIN-001, aligned) |
 
 ## 1. Purpose
@@ -259,3 +259,4 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | 3.31 | 2026-12-27 | Staff list in sections by role, main administrator first (`-69`). |
 | 3.32 | 2026-12-27 | « Abonnés » card under the Staff list (`-70`, migration 048). |
 | 3.33 | 2026-12-27 | UI-ADMIN-30: the team sheet opens for its players (no photo since 041). |
+| 3.34 | 2026-12-27 | Audit lot E: js/admin.js split into its kernel (model, state, server calls, shell, lists, sign-in) and six page files js/admin-page-*.js installed on it; no visible change (console screenshots: 79 of 80 identical, 1 with anti-aliasing noise); one HTML escaping (VolleyDom.esc). |

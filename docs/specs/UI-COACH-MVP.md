@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-MVP` |
 | Status | Current |
-| Version | 1.6 |
+| Version | 1.7 |
 | Applies to | Volley Horizon v1.29.0, slices M1 to M4 |
-| Last review | 2026-12-26 |
+| Last review | 2026-12-27 |
 | Source of truth | `js/match-mvp-model.js` (`window.VolleyMvpModel`: candidates, ranking, decision), `js/match-mvp.js` (`window.VolleyMvp`: dialog), `css/match-mvp.css`, `js/index-capture-tools.js` (`VolleyCapture.setMvp`, automatic opening, « MVP » button), `js/coach-set-summary.js` and `coach.js` (« MVP du match ▶ »), `coach-live-config.js` (`mvp` limits); M2: `js/report.js` and `js/report-html.js` (cover), `match-hub.js` (`mvpEntries`, match details, library copy), `js/coach-mvp-history.js` (`window.VolleyMvpHistory`), `js/coach-team.js`, `js/coach-sheet.js`; M3: `js/spectator-mvp.js` (`window.VolleySpectatorMvp`), `js/spectator-celebrations.js` (effect `MVP`), `js/spectator-effects.js` (sound), `spectator.js`, `css/spectator-celebrations.css`; M4: `js/match-mvp-card.js` (`window.VolleyMvpCard`), `js/match-mvp-media.js` (`window.VolleyMvpMedia`) |
 | Related specs | UI-CAPTURE-17 (end of match), UI-COACH-SET-SUMMARY-05 (last set), DOM-MATCH-13 (entry modes), DOM-STATS-09 and -10 (efficiencies), UI-PLAYER-CARD (player model), UI-REPORTS, SYS-DATA, SYS-JSON, SYS-I18N, SYS-DESIGN |
 
@@ -173,3 +173,4 @@ mark). Touch targets at least 44 px (cards 48 px, buttons 48 px, list rows 52 px
 | 1.4 | 2026-12-22 | Slice M4b: club logo and player or team photo on the card, from the console, kept on the device (`-63` to `-65`). |
 | 1.5 | 2026-12-23 | Passe 1.0 saisie L5 (S26): focus on the title, grey disabled button, « — » instead of NA (`-20`); card preview in « MVP enregistré », « Partager la carte » (`-60`). |
 | 1.6 | 2026-12-26 | No photo on the card any more, the logo of the club only (`-63` to `-65`, migration 041). |
+| 1.7 | 2026-12-27 | Audit lot E: js/match-mvp.js uses VolleyDom.esc instead of its own copy of the escaping; no visible change. |
