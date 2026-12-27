@@ -4445,6 +4445,38 @@
       return !!i.declined_at;
     });
   }
+  // The staff by role (product owner 2026-12-27): Administrateurs (the main administrator first), Coachs, Marqueurs; in each
+  // section the members by name, then the invitations of that role.
+  var STAFF_SECTIONS = [
+    ['ADMIN', 'Administrateurs'],
+    ['COACH', 'Coachs'],
+    ['SCORER', 'Marqueurs'],
+  ];
+  function staffSections(d) {
+    return STAFF_SECTIONS.map(function (sec) {
+      var people = d.members
+        .filter(function (x) {
+          return x.role === sec[0];
+        })
+        .sort(function (a, b) {
+          if (!!a.owner !== !!b.owner) return a.owner ? -1 : 1;
+          return nameKey(fullName(a) || a.email).localeCompare(nameKey(fullName(b) || b.email));
+        });
+      var inv = d.invitations.filter(function (i) {
+        return i.role === sec[0];
+      });
+      if (!people.length && !inv.length) return '';
+      return (
+        '<tr class="ad-sec"><td colspan="5">' +
+        sec[1] +
+        ' <span class="ad-mut">' +
+        (people.length + inv.length) +
+        '</span></td></tr>' +
+        people.map(memberRow).join('') +
+        inv.map(inviteRow).join('')
+      );
+    }).join('');
+  }
   function inviteRow(i) {
     return (
       '<tr class="ad-pending">' +
@@ -4576,12 +4608,10 @@
     if (!m) body = '<div class="ad-card ad-ph">Chargement…</div>';
     else if (m.error) body = '<div class="ad-card"><p class="ad-note">Réservé aux administrateurs du club.</p></div>';
     else {
-      var inv = m.data.invitations;
       body =
         transferBanner(m.data) +
         '<div class="ad-card ad-members"><table><thead><tr><th>Personne</th><th>Rôle</th><th>Équipes</th><th>État</th><th></th></tr></thead><tbody>' +
-        m.data.members.map(memberRow).join('') +
-        inv.map(inviteRow).join('') +
+        staffSections(m.data) +
         '</tbody></table></div>';
     }
     renderShell(
