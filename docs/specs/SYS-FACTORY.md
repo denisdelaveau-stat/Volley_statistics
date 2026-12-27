@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-FACTORY` |
 | Status | Draft |
-| Version | 1.17 |
+| Version | 1.18 |
 | Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-25 |
+| Last review | 2026-12-27 |
 | Source of truth | `.claude/skills/`, `.claude/agents/`, `.claude/settings.json`, `.mcp.json`; also: `.githooks/`, `tools/targeted_tests.py`, `tools/quick_check.py`, `tests/quarantine.txt`, `tools/stamp_build.py`, `tests/run_gate.sh` |
 | Related specs | `SYS-QA` (tests, gate, CI, targeted tests), `SYS-SEC` (secrets), `SYS-SERVER` (Supabase), `SYS-DESIGN` (before/after of visual changes) |
 
@@ -100,6 +100,11 @@ Supabase after release 1.0.
 | `SYS-FACTORY-50` | **The clock of a task survives a block** (product owner, 2026-12-22: « les temps c'est n'importe quoi »: P3 showed 2 min worked after more than an hour, and the correction factor had fallen to ×0.10). `block` keeps the time of the current run in `spent`; `start` after it opens a new run; the time worked shown on the board and recorded at `done` is `spent` plus the current run. The history polluted by the reset clocks was cleared on 2026-12-22. Under 10 minutes worked, the pace is not measured yet: after a declared progress the time left is the share of the corrected estimate still to do (« reste 37 min ? » then « 0 min » for a mock-up nearly done). | Product owner, 2026-12-22 |
 | `SYS-FACTORY-51` | **Build number stamped at deployment** (product owner, 2026-12-24, after the merge conflicts on `index.html` and `sw.js`). A commit no longer stamps anything (no pre-commit hook): the files of the repository carry the neutral build « dev » (`Version <v> · build dev`, cache `volley-horizon-v<v>-bdev`), so two branches never touch the same lines. The workflow `.github/workflows/pages.yml` publishes the tracked files on GitHub Pages after each push to `main`, with `tools/stamp_build.py --ci <number of commits of main>` applied to the copy it publishes: the label of Settings shows the real build and the cache name changes at each deployment, so installed phones update. Prerequisite, once: Settings > Pages > Source = « GitHub Actions ». | Conflicts of 2026-12-21 to 2026-12-24 |
 | `SYS-FACTORY-44` | **Work in parallel**: while a push, a test run or screenshots run in the background, Claude goes on with work that does not touch the working tree; the before and after screenshots run at the same time; a wide diff is reviewed by `reviewer` while the tests run; a long or verbose run goes to `test-runner`. A short task stays in the main session (`-24`). | Reflection on the factory, 2026-12-22 |
+| `SYS-FACTORY-52` | **The CI applies the migrations to the TEST project** (lot A of the audit, 2026-12-27). Before its checks, the job « TEST_SYS database » runs `node supabase/apply-remote.mjs --yes --baseline` on the TEST project: each missing migration is applied in its own transaction; those up to the number of `supabase/applied-baseline.txt` (048), applied by hand in the SQL editor, are only recorded. The product owner applies nothing on the TEST project any more; production stays by hand. | Product owner |
+| `SYS-FACTORY-53` | **One command for a spec** (lot A, 2026-12-27). `tools/spec_bump.py <SPEC> "<change>"` sets the next version, adds the history row at the end of the table and sets « Last review » to today; `--req` and `--trace` (repeatable) add requirements and their traceability rows after the last of their kind; `--dry-run` writes nothing. go-spec uses it instead of hand edits. | Product owner |
+| `SYS-FACTORY-54` | **One command after a merge** (lot A, 2026-12-27). `tools/after_merge.py [branch]` fetches, puts the local `main` on `origin/main` (fast-forward only) and deletes the branch locally and on GitHub only when `origin/main` contains it; never touches `main` on GitHub, never forces. | Product owner |
+| `SYS-FACTORY-55` | **Skill `migration`** (lot A, 2026-12-27). Numbering, writing from the newest definitions, rights first, pgTAP per rule and refusal, specs with `spec_bump.py`, application to the TEST project by the CI (`-52`), production by hand after the merge. | Product owner |
+| `SYS-FACTORY-56` | **Console captures in before-after** (lot A, 2026-12-27). `shots.py --only console` captures every page of the club console, the sheet of a match and the invitation window, in light and dark, on the in-memory data `CONSOLE_STUBS`: no capture script written by hand for a change of the console. | Product owner |
 
 ## 5. States, errors and edge cases
 
@@ -160,6 +165,11 @@ the tooling (skills, agents, comments): English, like the code.
 | `SYS-FACTORY-51` | `tests/shared/test_stamp_build.py` (the repository keeps « dev », the tool stamps a copy and refuses a bad build, the workflow stamps what it publishes); `tests/home/test_home.py` (the label) |
 | `SYS-FACTORY-44` | Manual: during a push the next task goes on; before and after screenshots taken at the same time |
 | `SYS-FACTORY-30`, `-31`, `-33` | Manual: `/mcp` lists the servers connected; GO CLI works with the GitHub server off (fallback); a write attempt through the Supabase server is refused |
+| `SYS-FACTORY-52` | `.github/workflows/test-sys-db.yml`; Manual: the first pull request with a migration 049 shows « Applied 049_… » in the job log |
+| `SYS-FACTORY-53` | `tests/shared/test_spec_bump.py` |
+| `SYS-FACTORY-54` | Manual: used after the merge of the pull request of lot A |
+| `SYS-FACTORY-55` | Manual: `.claude/skills/migration/SKILL.md`, followed for the next migration |
+| `SYS-FACTORY-56` | Manual: `python .claude/skills/before-after/shots.py . <out> --only console` (40 captures, 2026-12-27) |
 
 ## 10. History
 
@@ -183,3 +193,4 @@ the tooling (skills, agents, comments): English, like the code.
 | 1.15 | 2026-12-22 | Correction factor floor lowered to 0.2 (`-46`); the push gate runs the text-size test for any stylesheet (`-42`). |
 | 1.16 | 2026-12-24 | Build number stamped at deployment by the Pages workflow, no pre-commit stamp (`-51`); `-11` no longer reads a build. |
 | 1.17 | 2026-12-25 | The push gate lints and formats the changed tests and tools as the CI does (`-42`); ESLint on a JavaScript test after each edit (`-40`). |
+| 1.18 | 2026-12-27 | Lot A of the audit of 2026-12-27: the CI applies the migrations to the TEST project (`-52`), `tools/spec_bump.py` (`-53`), `tools/after_merge.py` (`-54`), skill `migration` (`-55`), console captures in before-after (`-56`). |

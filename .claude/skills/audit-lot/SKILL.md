@@ -10,7 +10,7 @@ argument-hint: "<lot, e.g. A3>"
 Starting a lot is the product owner's choice: only on their request.
 
 1. Read `Backlog/AUDIT-PLAN.md` and the lot `$ARGUMENTS` (none given: list the lots left and ask which one).
-   The source of each point is `docs/archive/AUDIT-2026-12-19.md`.
+   The source of each point is the report named at the top of the plan (`docs/archive/AUDIT-2026-12-27.md` for the plan of 2026-12-27).
 2. `git fetch origin`, then a new branch from `origin/main`, named in snake_case after the lot (`audit_lot_a3`).
    Uncommitted work of another task: set it aside first and name it in the report.
 3. Do the work, point by point. A point that needs a decision of the product owner: lettered proposals, wait.

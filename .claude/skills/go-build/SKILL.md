@@ -35,8 +35,8 @@ exploration or a set of lettered proposals waiting for a choice. After the push 
   (`.githooks/pre-push`) runs `tools/targeted_tests.py --quick` (SYS-FACTORY-42): the unit tests and the browser
   tests named after the changed files, 1 to 2 minutes; the CI runs the whole suite after the push.
 - Board (SYS-FACTORY-45): `python tools/progress_board.py start push_<build> "Push <branch> (build <n>)" --log <log>`;
-  the board closes the row at the end of the log. Same for the CI watcher (`start ci_<build> ... --estimate 12`,
-  then `done` or `block` when it ends). At each step of a task, `progress <id> <pct>` (SYS-FACTORY-47); a row that
+  the board closes the row at the end of the log. No row for the CI watcher: its result is reported in the
+  conversation (lot A of the audit of 2026-12-27, less noise on the board). At each step of a task, `progress <id> <pct>` (SYS-FACTORY-47); a row that
   another one replaces is removed at once.
 - Rule (SYS-FACTORY-49): the board is up to date at all times, for every request and not only the push: rows added
   before the work starts, steps declared, rows closed at the end. The reminder of the `UserPromptSubmit` hook gives its state.
@@ -55,7 +55,7 @@ exploration or a set of lettered proposals waiting for a choice. After the push 
   `tests/quarantine.txt` (node id, date, reason; 7 days at most) in the commit and say so. Never `--no-verify`.
 
 ## 4. Report
-Branch, commit, the result of the hook (passed / skipped), and « tu peux ouvrir la PR » when the branch
+Branch, commit, the result of the hook (passed / skipped), and « vous pouvez ouvrir la PR » when the branch
 has none. Never open or merge the pull request unless asked, never push to `main`.
 
 ## 5. Watch the CI (SYS-FACTORY-19)

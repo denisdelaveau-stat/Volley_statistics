@@ -13,7 +13,8 @@ Step 2 of the automatic chain (SYS-FACTORY-18). Edits spec files only; the commi
 2. For each spec touched:
    - add or rewrite the requirement rows (`SYS-XXX-NN`, never reuse a number), in English;
    - trace every new requirement in the acceptance section (a test file or « Manual: ... »);
-   - add a history row; the header `Version` equals the last history row; `Last review` = today;
+   - add a history row; the header `Version` equals the last history row; `Last review` = today: do all three with
+     `python tools/spec_bump.py <SPEC> "<change>" [--req ID TEXT SOURCE] [--trace ID TESTS]` (SYS-FACTORY-53), never by hand;
    - a built item leaves `Backlog/` (`Backlog/` holds everything still to do: release 1.0 in `Backlog/RELEASE-1.0.md`, after 1.0 in `Backlog/APRES-1.0.md`, drafts in `Backlog/future-specs/`).
 3. `node --test tests/unit/specs.test.js` (numbering, traceability, versions) and
    `npx prettier --check docs/` (`--write` on the files you changed only).

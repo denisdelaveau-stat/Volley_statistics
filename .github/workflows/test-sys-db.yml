@@ -1,6 +1,6 @@
 name: TEST_SYS database
 
-# The 8 TEST_SYS checks that need the database itself (platform administrator, notification queue, pgTAP), on the
+# The TEST_SYS checks that need the database itself (platform administrator, notification queue, pgTAP), on the
 # Supabase TEST project. They read two repository secrets, set once by the owner in Settings → Secrets and variables →
 # Actions, never written to a file nor printed:
 #   SUPABASE_DB_URL  the connection string of the TEST project (as for pgTAP)
@@ -63,7 +63,14 @@ jobs:
           pip install pytest pytest-timeout playwright numpy pillow python-docx jsonschema
           python -m playwright install --with-deps chromium webkit
 
-      - name: The 8 database checks
+      # SYS-FACTORY-52: the migrations of the branch are applied to the TEST project before the checks (each in its own
+      # transaction; those up to supabase/applied-baseline.txt were applied by hand and are only recorded). Never production:
+      # SUPABASE_DB_URL is the TEST project.
+      - name: Apply the missing migrations to the test project
+        if: steps.secrets.outputs.ready == 'true'
+        run: node supabase/apply-remote.mjs --yes --baseline
+
+      - name: The database checks
         if: steps.secrets.outputs.ready == 'true'
         run: |
           set +e
