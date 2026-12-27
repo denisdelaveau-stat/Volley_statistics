@@ -22,6 +22,9 @@
     NAME_TAKEN: 'Une équipe du club porte déjà ce nom.',
     NOT_FOUND: 'Élément introuvable ou accès refusé.',
     LAST_ADMIN: 'Le club doit garder au moins un administrateur.',
+    OWNER_PROTECTED:
+      'L’administrateur principal ne peut ni changer de rôle ni être retiré : il transmet d’abord sa responsabilité.',
+    OWNER_MUST_TRANSFER: 'Transmettez d’abord la responsabilité d’administrateur principal à un autre administrateur.',
     INVALID_REQUEST: 'Valeur non valide.',
     UNAUTHENTICATED: 'Connectez-vous.',
     CITY_NEEDED: 'Indiquez la ville du club pour apparaître dans l’annuaire.',
@@ -70,6 +73,28 @@
       .sort(function (a, b) {
         return membership(a, teamId).number - membership(b, teamId).number;
       });
+  }
+  // Order of the players of a team on the page « Composition » (UI-ADMIN-64): by number (default), name or position
+  // (the order of the positions of the court, then the number).
+  var COMPO_SORTS = [
+    { key: 'number', label: 'Numéro' },
+    { key: 'name', label: 'Nom' },
+    { key: 'position', label: 'Poste' },
+  ];
+  function sortRoster(list, teamId, key) {
+    var posIndex = function (p) {
+      var k = membership(p, teamId).position;
+      for (var i = 0; i < POSITIONS.length; i++) if (POSITIONS[i].key === k) return i;
+      return POSITIONS.length;
+    };
+    var num = function (p) {
+      return membership(p, teamId).number;
+    };
+    return list.slice().sort(function (a, b) {
+      if (key === 'name') return String(a.name).localeCompare(String(b.name), 'fr') || num(a) - num(b);
+      if (key === 'position') return posIndex(a) - posIndex(b) || num(a) - num(b);
+      return num(a) - num(b);
+    });
   }
   function filterPlayers(data, f) {
     var q = String((f && f.q) || '')
@@ -2681,7 +2706,7 @@
     var q = String(state.filter.q || '').toLowerCase();
     var cols = d.teams
       .map(function (t) {
-        var pl = playersOfTeam(d, t.id);
+        var pl = sortRoster(playersOfTeam(d, t.id), t.id, state.compoSort);
         return (
           '<section class="ad-col ad-card" data-team="' +
           esc(t.id) +
@@ -2689,12 +2714,7 @@
           esc(t.name) +
           '</b><span class="ad-mut">' +
           pl.length +
-          '</span><span class="sp"></span><button class="ad-btn ghost sm" data-rename="' +
-          esc(t.id) +
-          '">Renommer</button>' +
-          '<button class="ad-btn ghost sm" data-delete="' +
-          esc(t.id) +
-          '" title="Supprimer l’équipe">🗑</button></header>' +
+          '</span></header>' +
           '<div class="ad-drop" data-team="' +
           esc(t.id) +
           '">' +
@@ -2717,7 +2737,20 @@
       .join('');
     renderShell(
       '<h1>Composition des équipes</h1><div class="ad-mut">Glissez un joueur du club sur une équipe pour l’y ajouter ; cliquez sur un joueur pour régler son poste et son numéro.</div>' +
-        '<div class="ad-bar"><button class="ad-btn" id="adNewTeam">+ Nouvelle équipe</button><button class="ad-btn ghost" id="adNew">+ Nouveau joueur</button></div>' +
+        // The order of the players in every team (UI-ADMIN-64): number, name or position.
+        '<div class="ad-bar ad-sortbar"><span class="ad-mut">Trier les joueurs par</span><div class="ad-seg" role="radiogroup" aria-label="Ordre des joueurs" id="adCompoSort">' +
+        COMPO_SORTS.map(function (x) {
+          return (
+            '<button role="radio" data-compo-sort="' +
+            x.key +
+            '" aria-checked="' +
+            (x.key === (state.compoSort || 'number')) +
+            '">' +
+            x.label +
+            '</button>'
+          );
+        }).join('') +
+        '</div></div>' +
         // The players of the club: a section of its own above the teams, folded by default (UI-ADMIN-44).
         '<details class="ad-card ad-pool" id="adPoolBox"' +
         (state.poolOpen ? ' open' : '') +
@@ -2737,8 +2770,12 @@
     doc.getElementById('adPoolBox').ontoggle = function (e) {
       state.poolOpen = e.target.open;
     };
-    doc.getElementById('adNew').onclick = newPlayer;
-    doc.getElementById('adNewTeam').onclick = newTeam;
+    all('[data-compo-sort]').forEach(function (b) {
+      b.onclick = function () {
+        state.compoSort = b.getAttribute('data-compo-sort');
+        renderTeams();
+      };
+    });
     doc.getElementById('adQ').oninput = function (e) {
       state.filter.q = e.target.value;
       var keep = e.target.selectionStart;
@@ -2747,16 +2784,6 @@
       el.focus();
       el.setSelectionRange(keep, keep);
     };
-    all('[data-rename]').forEach(function (b) {
-      b.onclick = function () {
-        renameTeam(b.getAttribute('data-rename'));
-      };
-    });
-    all('[data-delete]').forEach(function (b) {
-      b.onclick = function () {
-        deleteTeam(b.getAttribute('data-delete'));
-      };
-    });
     all('[data-remove]').forEach(function (b) {
       b.onclick = function (e) {
         e.stopPropagation();
@@ -4340,12 +4367,16 @@
   function fullName(x) {
     return [x.first_name, x.last_name].filter(Boolean).join(' ');
   }
-  function personCell(x, me) {
+  // The crown that marks the main administrator of the club (UI-ADMIN-63).
+  var CROWN =
+    '<svg class="ad-crown" viewBox="0 0 24 24" role="img" aria-label="Administrateur principal"><title>Administrateur principal</title><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8zm2.4 12h13.2v2H5.4v-2z"/></svg>';
+  function personCell(x, me, owner) {
     var name = fullName(x);
     return (
       '<td class="ad-person"><b>' +
       esc(name || x.email || '') +
       '</b>' +
+      (owner ? ' ' + CROWN : '') +
       (me ? ' <span class="ad-mut">· vous</span>' : '') +
       (name && x.email ? '<span class="ad-mut ad-email">' + esc(x.email) + '</span>' : '') +
       (me && !name ? ' <button class="ad-btn ghost sm" id="adMyName">Indiquer mon nom</button>' : '') +
@@ -4390,22 +4421,26 @@
     });
   }
   function memberRow(m) {
-    var role = m.me
-      ? '<span class="ad-pill">' + esc(ROLE_LABEL[m.role] || m.role) + '</span>'
-      : '<select class="ad-in sm" data-member-role="' +
-        esc(m.user_id) +
-        '" aria-label="Rôle de ' +
-        esc(fullName(m) || m.email) +
-        '">' +
-        ['ADMIN', 'COACH', 'SCORER']
-          .map(function (r) {
-            return '<option value="' + r + '"' + (r === m.role ? ' selected' : '') + '>' + ROLE_LABEL[r] + '</option>';
-          })
-          .join('') +
-        '</select>';
+    var role = m.owner
+      ? '<span class="ad-pill ad-owner">' + esc(ROLE_LABEL.ADMIN) + ' principal</span>'
+      : m.me
+        ? '<span class="ad-pill">' + esc(ROLE_LABEL[m.role] || m.role) + '</span>'
+        : '<select class="ad-in sm" data-member-role="' +
+          esc(m.user_id) +
+          '" aria-label="Rôle de ' +
+          esc(fullName(m) || m.email) +
+          '">' +
+          ['ADMIN', 'COACH', 'SCORER']
+            .map(function (r) {
+              return (
+                '<option value="' + r + '"' + (r === m.role ? ' selected' : '') + '>' + ROLE_LABEL[r] + '</option>'
+              );
+            })
+            .join('') +
+          '</select>';
     return (
       '<tr>' +
-      personCell(m, m.me) +
+      personCell(m, m.me, m.owner) +
       '<td>' +
       role +
       '</td>' +
@@ -4414,8 +4449,12 @@
       esc(day(m.since)) +
       '</td><td class="ad-r">' +
       (m.me
-        ? ''
-        : '<button class="ad-btn ghost sm danger" data-member-remove="' + esc(m.user_id) + '">Retirer</button>') +
+        ? m.owner
+          ? '<button class="ad-btn ghost sm" id="adTransfer">Transmettre…</button>'
+          : '<button class="ad-btn ghost sm danger" id="adLeave">Quitter le club</button>'
+        : m.owner
+          ? ''
+          : '<button class="ad-btn ghost sm danger" data-member-remove="' + esc(m.user_id) + '">Retirer</button>') +
       '</td></tr>'
     );
   }
@@ -4438,6 +4477,107 @@
       '">Annuler</button></td></tr>'
     );
   }
+  // The main administrator (UI-ADMIN-63): the offer waiting for an answer, or the club without one.
+  function transferBanner(d) {
+    var by = {};
+    d.members.forEach(function (x) {
+      by[x.user_id] = fullName(x) || x.email;
+    });
+    var meM = d.members.filter(function (x) {
+      return x.me;
+    })[0];
+    var t = d.transfer;
+    if (t && t.to_me)
+      return (
+        '<div class="ad-card ad-transfer" id="adTransferBox"><p><b>' +
+        esc(by[t.from] || 'L’administrateur principal') +
+        '</b> vous propose de devenir administrateur principal du club : la responsabilité du club, de son staff et de sa suppression.</p><div class="ad-bar"><button class="ad-btn" id="adTransferYes">Accepter</button><button class="ad-btn ghost" id="adTransferNo">Refuser</button></div></div>'
+      );
+    if (t && meM && meM.owner)
+      return (
+        '<div class="ad-card ad-transfer" id="adTransferBox"><p>Vous avez proposé la responsabilité d’administrateur principal à <b>' +
+        esc(by[t.to] || '') +
+        '</b>. Elle ne change qu’une fois acceptée.</p><div class="ad-bar"><button class="ad-btn ghost" id="adTransferNo">Annuler la proposition</button></div></div>'
+      );
+    if (!d.owner_id)
+      return '<div class="ad-card ad-transfer" id="adTransferBox"><p>Ce club n’a plus d’administrateur principal.</p><div class="ad-bar"><button class="ad-btn" id="adClaim">Devenir administrateur principal</button></div></div>';
+    return '';
+  }
+  function transferActions(d) {
+    function reload() {
+      return loadMembers();
+    }
+    var yes = doc.getElementById('adTransferYes');
+    if (yes)
+      yes.onclick = function () {
+        call('accept_club_transfer', { p_club: state.clubId }).then(function () {
+          toast('Vous êtes l’administrateur principal');
+          return reload();
+        }, fail);
+      };
+    var no = doc.getElementById('adTransferNo');
+    if (no)
+      no.onclick = function () {
+        call('cancel_club_transfer', { p_club: state.clubId }).then(reload, fail);
+      };
+    var claim = doc.getElementById('adClaim');
+    if (claim)
+      claim.onclick = function () {
+        call('claim_club_owner', { p_club: state.clubId }).then(reload, fail);
+      };
+    var tr = doc.getElementById('adTransfer');
+    if (tr)
+      tr.onclick = function () {
+        var admins = d.members.filter(function (x) {
+          return x.role === 'ADMIN' && !x.me;
+        });
+        if (!admins.length)
+          return formDialog({
+            title: 'Transmettre la responsabilité',
+            submit: 'Compris',
+            fields: [],
+            note: 'Nommez d’abord un autre administrateur : changez le rôle d’une personne du staff en « Administrateur », puis revenez ici.',
+            onSubmit: function () {
+              return Promise.resolve();
+            },
+          });
+        formDialog({
+          title: 'Transmettre la responsabilité',
+          submit: 'Proposer',
+          fields: [
+            {
+              id: 'to',
+              label: 'Nouvel administrateur principal',
+              options: admins.map(function (x) {
+                return { value: x.user_id, label: fullName(x) || x.email };
+              }),
+            },
+          ],
+          note: 'Cette personne doit accepter. Tant qu’elle n’a pas accepté, vous restez administrateur principal. Ensuite vous restez administrateur, ou vous quittez le club.',
+          onSubmit: function (v) {
+            return call('propose_club_transfer', { p_club: state.clubId, p_to: v.to }).then(function () {
+              toast('Proposition envoyée');
+              return reload();
+            });
+          },
+        });
+      };
+    var lv = doc.getElementById('adLeave');
+    if (lv)
+      lv.onclick = function () {
+        formDialog({
+          title: 'Quitter le club',
+          submit: 'Quitter le club',
+          fields: [],
+          note: 'Vous ne ferez plus partie du staff de ce club. Votre compte et les matchs que vous avez enregistrés restent.',
+          onSubmit: function () {
+            return call('leave_staff', { p_club: state.clubId }).then(function () {
+              root.location.href = 'admin.html';
+            });
+          },
+        });
+      };
+  }
   function renderMembers() {
     var m = membersOf();
     if (!m) loadMembers();
@@ -4447,6 +4587,7 @@
     else {
       var inv = m.data.invitations;
       body =
+        transferBanner(m.data) +
         '<div class="ad-card ad-members"><table><thead><tr><th>Personne</th><th>Rôle</th><th>Équipes</th><th>État</th><th></th></tr></thead><tbody>' +
         m.data.members.map(memberRow).join('') +
         inv.map(inviteRow).join('') +
@@ -4466,6 +4607,7 @@
     );
     var invite = doc.getElementById('adInvite');
     if (invite) invite.onclick = inviteMember;
+    if (m && m.data) transferActions(m.data);
     var myName = doc.getElementById('adMyName');
     if (myName)
       myName.onclick = function () {

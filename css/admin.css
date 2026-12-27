@@ -2245,3 +2245,26 @@ tr.ad-hdet td {
 .ad-modal [hidden] {
   display: none; /* beats .ad-checks and .ad-lbl (two classes) */
 }
+
+/* The main administrator and the offer of the responsibility (UI-ADMIN-63). */
+.ad-pill.ad-owner {
+  background: #ffd24a;
+  color: #1a1300;
+}
+.ad-transfer {
+  margin: 0 0 12px;
+  padding: 12px 16px;
+}
+.ad-transfer p {
+  margin: 0 0 8px;
+}
+.ad-transfer .ad-bar {
+  margin: 0;
+}
+.ad-crown {
+  width: 18px;
+  height: 18px;
+  margin-left: 4px;
+  vertical-align: -3px;
+  fill: #ffd24a;
+}
