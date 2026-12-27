@@ -96,6 +96,31 @@
       return num(a) - num(b);
     });
   }
+  // The same order for the players of the club (the pool above the teams): by the number or the position of the first
+  // team (a player without team last), or by name; the name settles the ties.
+  function sortPool(list, key) {
+    var first = function (p) {
+      return p.memberships.length ? orderedMemberships(p)[0] : null;
+    };
+    var posIndex = function (p) {
+      var m = first(p);
+      if (!m) return POSITIONS.length + 1;
+      for (var i = 0; i < POSITIONS.length; i++) if (POSITIONS[i].key === m.position) return i;
+      return POSITIONS.length;
+    };
+    var num = function (p) {
+      var m = first(p);
+      return m ? m.number : 1e9;
+    };
+    var byName = function (a, b) {
+      return String(a.name).localeCompare(String(b.name), 'fr');
+    };
+    return list.slice().sort(function (a, b) {
+      if (key === 'name') return byName(a, b);
+      if (key === 'position') return posIndex(a) - posIndex(b) || num(a) - num(b) || byName(a, b);
+      return num(a) - num(b) || byName(a, b);
+    });
+  }
   function filterPlayers(data, f) {
     var q = String((f && f.q) || '')
       .trim()
@@ -623,8 +648,38 @@
   function posClass(posKey) {
     return posKey ? ' p-' + position(posKey).code : '';
   }
+  // The teams of a player in the order of the teams of the club, so that « his first team » does not depend on the order
+  // the server answers (UI-ADMIN-67).
+  function orderedMemberships(p) {
+    var teams = state.data ? state.data.teams : [];
+    var at = function (m) {
+      for (var i = 0; i < teams.length; i++) if (teams[i].id === m.team_id) return i;
+      return teams.length;
+    };
+    return p.memberships.slice().sort(function (a, b) {
+      return at(a) - at(b);
+    });
+  }
   function firstPos(p) {
-    return p.memberships.length ? p.memberships[0].position : '';
+    return p.memberships.length ? orderedMemberships(p)[0].position : '';
+  }
+  // The positions of a player, one pill per different position, and the number of his first team: what the cards of
+  // the pages Joueurs and Composition (club pool) show (UI-ADMIN-67).
+  function posPills(p) {
+    var seen = {};
+    return orderedMemberships(p)
+      .filter(function (m) {
+        if (seen[m.position]) return false;
+        seen[m.position] = true;
+        return true;
+      })
+      .map(function (m) {
+        return pill(m.position);
+      })
+      .join(' ');
+  }
+  function firstNumber(p) {
+    return p.memberships.length ? esc(String(orderedMemberships(p)[0].number)) : '–';
   }
   function pill(posKey, number) {
     var p = position(posKey);
@@ -2563,24 +2618,32 @@
     }
     var body = rows
       .map(function (p) {
-        var ms = p.memberships
+        // The position only, one pill per different position (UI-ADMIN-67); the number is in the round badge, the teams
+        // and their numbers in the sheet of the player.
+        var teamsOf = p.memberships
           .map(function (m) {
             var t = teamById(d, m.team_id);
-            // Position and number only, no team name (product owner 2026-12-26); the team is in the tooltip.
-            return '<span title="' + esc(t ? t.name : '') + '">' + pill(m.position, m.number) + '</span>';
+            return t ? t.name : '';
           })
-          .join(' ');
+          .filter(Boolean)
+          .join(', ');
+        var ms = posPills(p);
         return (
           '<tr class="row' +
           (state.drawer === p.id ? ' sel' : '') +
+          '" title="' +
+          esc(teamsOf) +
           '" tabindex="0" data-row="' +
           esc(p.id) +
           '" data-player="' +
           esc(p.id) +
           '"><td><span class="ad-av' +
+          (p.memberships.length ? '' : ' ad-none') +
           posClass(firstPos(p)) +
+          '" title="' +
+          (p.memberships.length ? 'Numéro dans l’équipe' : '') +
           '">' +
-          esc(initials(p.name)) +
+          firstNumber(p) +
           '</span><b>' +
           esc(p.name) +
           '</b></td><td>' +
@@ -2678,17 +2741,11 @@
       esc(p.id) +
       '">' +
       '<span class="ad-num">' +
-      (m ? m.number : esc(initials(p.name))) +
+      (m ? m.number : firstNumber(p)) +
       '</span><div><b>' +
       esc(p.name) +
-      '</b><br>' +
-      (m
-        ? pill(m.position)
-        : '<span class="ad-mut">' +
-          p.memberships.length +
-          ' équipe' +
-          (p.memberships.length > 1 ? 's' : '') +
-          '</span>') +
+      '</b>' +
+      (m ? pill(m.position) : posPills(p) || '<span class="ad-mut">sans équipe</span>') +
       '</div>' +
       (m
         ? '<button class="ad-x" title="Retirer de l’équipe" data-remove="' +
@@ -2727,10 +2784,12 @@
         );
       })
       .join('');
-    var pool = d.players
-      .filter(function (p) {
+    var pool = sortPool(
+      d.players.filter(function (p) {
         return !q || p.name.toLowerCase().indexOf(q) >= 0;
-      })
+      }),
+      state.compoSort
+    )
       .map(function (p) {
         return chip(p, null);
       })
@@ -2738,7 +2797,7 @@
     renderShell(
       '<h1>Composition des équipes</h1><div class="ad-mut">Glissez un joueur du club sur une équipe pour l’y ajouter ; cliquez sur un joueur pour régler son poste et son numéro.</div>' +
         // The order of the players in every team (UI-ADMIN-64): number, name or position.
-        '<div class="ad-bar ad-sortbar"><span class="ad-mut">Trier les joueurs par</span><div class="ad-seg" role="radiogroup" aria-label="Ordre des joueurs" id="adCompoSort">' +
+        '<div class="ad-bar ad-sortbar"><div class="ad-seg" role="radiogroup" aria-label="Ordre des joueurs" id="adCompoSort">' +
         COMPO_SORTS.map(function (x) {
           return (
             '<button role="radio" data-compo-sort="' +

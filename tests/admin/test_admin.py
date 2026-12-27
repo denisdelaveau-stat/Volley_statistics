@@ -31,7 +31,7 @@ def test_players_list_search_and_drawer_change_position_and_number(browser):
     page.locator("#adDrawer [data-field=number]").fill("12")
     page.locator("#adDrawer [data-field=number]").dispatch_event("change")
     page.wait_for_function("document.querySelector('#adDrawer [data-field=number]').value === '12'")
-    assert "L · #12" in page.locator("tr.row").inner_text()
+    assert page.locator("tr.row").inner_text().replace("\n", " ").startswith("12 ") and "L" in page.locator("tr.row .ad-pill").all_inner_texts()  # the number in the badge, the position in the pill (UI-ADMIN-67)
     # a number already used in the team is refused with a message and nothing changes
     page.locator("#adDrawer [data-field=number]").fill("1")
     page.locator("#adDrawer [data-field=number]").dispatch_event("change")
@@ -58,6 +58,13 @@ def test_composition_has_no_creation_or_deletion_and_orders_the_players(browser)
     assert names() == ["Inès Dubois", "Léa Martin"], "alphabetical"
     page.click('[data-compo-sort="number"]')
     assert names() == ["Inès Dubois", "Léa Martin"]
+    # the same order for the players of the club above the teams (the player without team comes last)
+    pool = lambda: page.locator(".ad-pool .ad-chip b").all_text_contents()  # the pool is folded: text, not inner text
+    assert pool() == ["Inès Dubois", "Léa Martin", "Clara Laurent"], "by number"
+    page.click('[data-compo-sort="name"]')
+    assert pool() == ["Clara Laurent", "Inès Dubois", "Léa Martin"], "by name"
+    page.click('[data-compo-sort="position"]')
+    assert pool() == ["Léa Martin", "Inès Dubois", "Clara Laurent"], "by position"
     assert errors == []
     page.close()
 

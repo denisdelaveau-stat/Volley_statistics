@@ -227,7 +227,7 @@ def test_players_list_full_width_and_the_sheet_opens_in_a_window(browser):
     assert page.locator("#adDrawer.on.pop h2").inner_text() == "Clara Laurent"
     assert page.locator("#adDrawer").get_attribute("aria-modal") == "true"
     assert page.locator("#adSheetBack").is_visible()
-    assert page.locator("tr.row.sel").inner_text().startswith("CL")
+    assert page.locator("tr.row.sel").inner_text().startswith("–")  # no team: no number (UI-ADMIN-67)
     page.keyboard.press("ArrowDown")
     assert page.locator("#adDrawer.on.pop h2").inner_text() == "Inès Dubois"
     assert page.evaluate("document.activeElement.getAttribute('data-player')") == "p2"
@@ -241,7 +241,7 @@ def test_players_list_full_width_and_the_sheet_opens_in_a_window(browser):
     # Sorting by the number of teams, most first.
     page.locator("th[data-sort=teams]").click()
     page.locator("th[data-sort=teams]").click()
-    assert page.locator("tr.row").first.inner_text().startswith("ID")
+    assert page.locator("tr.row").first.inner_text().startswith("4")  # the number of the first team of Inès Dubois
     assert errors == []
 
 
@@ -251,6 +251,11 @@ def test_players_are_listed_on_one_two_or_three_columns_by_the_width(browser):
     go(page, "players")
     ys = lambda: [round(b["y"]) for b in page.evaluate("[...document.querySelectorAll('tr.row')].map(r => r.getBoundingClientRect().toJSON())")]
     assert len(set(ys())) == 1, "three players on one line on a wide screen"
+    # UI-ADMIN-67: a card like the ones of Composition: number, name and position on one line, a rounded border
+    first = page.locator("tr.row", has_text="Inès Dubois")
+    assert abs(first.locator("b").bounding_box()["y"] - first.locator(".ad-pill").first.bounding_box()["y"]) < 12
+    assert "#" not in first.inner_text(), "the position only, the number is in the round badge"
+    assert first.evaluate("e => getComputedStyle(e).borderTopLeftRadius") == "12px"
     page.set_viewport_size({"width": 390, "height": 800})
     assert len(set(ys())) == 3, "one player per line on a phone"
     assert page.locator("th[data-sort=name]").is_visible() and page.locator("th[data-sort=teams]").is_visible()

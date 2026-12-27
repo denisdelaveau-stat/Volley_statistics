@@ -504,7 +504,16 @@ tr.row:hover td {
 .ad-chip > div {
   flex: 1;
   min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   line-height: 1.25;
+}
+.ad-chip > div > b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ad-x {
   background: none;
@@ -2124,14 +2133,17 @@ tr.ad-hdet td {
 
 /* Small number of a player: the roster of a team and the teams of the sheet (UI-ADMIN-54). */
 .ad-num.sm {
-  width: 26px;
-  height: 26px;
-  font-size: 12px;
-  border-width: 1px;
+  width: 34px;
+  height: 34px;
 }
 .ad-rost {
   align-items: center;
   gap: 10px;
+  margin: 0 0 6px;
+  padding: 7px 9px;
+  background: var(--ad-chip, var(--ad-field));
+  border: 1px solid var(--ad-line);
+  border-radius: 12px;
 }
 .ad-rname {
   flex: 1;
@@ -2269,8 +2281,8 @@ tr.ad-hdet td {
   fill: #ffd24a;
 }
 
-/* The list of the players: 1, 2 or 3 players per line according to the width (UI-ADMIN-66). The markup stays a
-   table (sort headers, rows, keyboard); only its layout is a grid. */
+/* The list of the players: the cards of Composition (very light grey, number, name, position on one line), 1, 2 or 3
+   per line according to the width (UI-ADMIN-66, -67). The markup stays a table (sort headers, rows, arrow keys). */
 .ad-pgrid table,
 .ad-pgrid thead,
 .ad-pgrid tbody {
@@ -2289,17 +2301,31 @@ tr.ad-hdet td {
 .ad-pgrid tbody {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+  gap: 8px;
+  padding: 12px;
 }
 .ad-pgrid tr.row {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 10px;
   min-width: 0;
-  border-bottom: 1px solid var(--ad-row);
+  padding: 7px 9px;
+  background: var(--ad-chip, var(--ad-field));
+  border: 1px solid var(--ad-line);
+  border-radius: 12px;
 }
-.ad-pgrid tr.row td {
+.ad-pgrid tr.row:hover {
+  border-color: #12d6f2;
+}
+.ad-pgrid tr.row.sel {
+  background: var(--ad-sel);
+}
+.ad-pgrid tr.row td,
+.ad-pgrid tr.row:hover td,
+.ad-pgrid tr.row.sel td {
+  padding: 0;
   border: 0;
-  padding: 8px 12px;
+  background: none;
 }
 .ad-pgrid tr.row td:first-child {
   flex: 1;
@@ -2308,12 +2334,17 @@ tr.ad-hdet td {
   align-items: center;
   gap: 10px;
 }
+.ad-pgrid tr.row .ad-av {
+  flex: none;
+  margin-right: 0;
+}
 .ad-pgrid tr.row td:first-child b {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .ad-pgrid tr.row td:last-child {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -2322,7 +2353,12 @@ tr.ad-hdet td {
 .ad-pgrid tbody tr:not(.row) {
   grid-column: 1 / -1;
 }
-.ad-pgrid .ad-av {
-  flex: none;
-  margin-right: 0;
+
+.ad-av.ad-none {
+  background: var(--ad-field);
+  border: 2px solid var(--ad-line2);
+  color: var(--ad-text);
+}
+.ad-chip > div .ad-mut {
+  white-space: nowrap;
 }

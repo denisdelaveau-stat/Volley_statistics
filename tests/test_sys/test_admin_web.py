@@ -1,6 +1,9 @@
 """Manual plan part 16 automated: the web administration page against the real server (players, teams, memberships,
 rights of each account). Needs SUPABASE_DB_URL for the fictional platform administrator « paul »."""
+import re
+
 import pytest
+from playwright.sync_api import expect
 
 from sys_support import CREATED, PASSWORD, ROOT, account_email, needs_database, needs_server
 
@@ -37,6 +40,13 @@ def create(p, dev, selector):
 def rows_count(p, n, timeout=30000):
     # The list is drawn again after each answer of the remote server: wait for the expected number of rows, never a pause.
     p.wait_for_function("n => document.querySelectorAll('tr.row').length === n", arg=n, timeout=timeout)
+
+
+def row_with_number(p, name, number, timeout=30000):
+    # The number of the player is in the round badge of his card (UI-ADMIN-67), the position in the pill.
+    loc = p.locator("tr.row").filter(has_text=name).filter(has=p.locator(".ad-av", has_text=re.compile(r"^%s$" % number)))
+    loc.first.wait_for(timeout=timeout)
+    return loc.first
 
 
 def row_with(p, *texts, timeout=30000):
@@ -137,7 +147,7 @@ def test_16_players_teams_memberships(club, device, run_id):
     p.locator("#adDrawer [data-field=number]").first.fill("12")  # 16.10
     p.locator("#adDrawer [data-field=number]").first.dispatch_event("change")
     p.wait_for_selector("text=Enregistré", timeout=10000)
-    row_with(p, player, "#12")  # « Enregistré » comes before the list is drawn again with the server data
+    row_with_number(p, player, "12")  # « Enregistré » comes before the list is drawn again with the server data
     p.locator("#adClose").click()  # the open sheet of the player would catch the drag of the next step
     p.locator("#adDrawer.on").wait_for(state="detached", timeout=10000)
     other = f"E2E autre {run_id}"  # 16.11 and 16.12: a second team with another player numbered 12
@@ -167,18 +177,18 @@ def test_16_players_teams_memberships(club, device, run_id):
     p.wait_for_selector("text=Ce numéro est déjà pris dans cette équipe.", timeout=10000)  # 16.11
     p.locator("#adClose").click()
     p.fill("#adQ", player)
-    # 16.12: one player in the two teams (two « poste · numéro » pills; the team names are in their tooltips since
-    # 2026-12-26, UI-ADMIN-04)
+    # 16.12: one player in the two teams (the names of the two teams are in the tooltip of his card, UI-ADMIN-67)
     row = row_with(p, player)
-    row.locator("[title='%s']" % other).wait_for(timeout=30000)
-    row.locator("[title='%s']" % team).wait_for(timeout=30000)
+    expect(row).to_have_attribute("title", re.compile(re.escape(other)), timeout=30000)
+    expect(row).to_have_attribute("title", re.compile(re.escape(team)), timeout=30000)
     p.reload()  # 16.17: the data comes from the server
     open_club(p, club["club"])
     p.locator("nav a[data-page=players]").click()  # the console opens on its overview (UI-ADMIN-11)
     p.fill("#adQ", player)
-    row_with(p, player, "#12")
+    row_with(p, player)  # the card shows the number of one of the two teams: the sheet holds both
     rows_count(p, 1)
     p.locator("tr.row").click()
+    p.wait_for_function("[...document.querySelectorAll('#adDrawer [data-field=number]')].some(i => i.value === '12')", timeout=30000)
     p.locator("#adDelPlayer").click()  # 16.14 (confirmed by the dialog handler)
     p.fill("#adQ", player)
     rows_count(p, 0)
