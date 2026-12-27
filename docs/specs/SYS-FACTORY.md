@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-FACTORY` |
 | Status | Draft |
-| Version | 1.19 |
+| Version | 1.20 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-27 |
 | Source of truth | `.claude/skills/`, `.claude/agents/`, `.claude/settings.json`, `.mcp.json`; also: `.githooks/`, `tools/targeted_tests.py`, `tools/quick_check.py`, `tests/quarantine.txt`, `tools/stamp_build.py`, `tests/run_gate.sh` |
@@ -197,3 +197,4 @@ the tooling (skills, agents, comments): English, like the code.
 | 1.17 | 2026-12-25 | The push gate lints and formats the changed tests and tools as the CI does (`-42`); ESLint on a JavaScript test after each edit (`-40`). |
 | 1.18 | 2026-12-27 | Lot A of the audit of 2026-12-27: the CI applies the migrations to the TEST project (`-52`), `tools/spec_bump.py` (`-53`), `tools/after_merge.py` (`-54`), skill `migration` (`-55`), console captures in before-after (`-56`). |
 | 1.19 | 2026-12-27 | SYS-FACTORY-57: tools/spec_freshness.py, the alert when a source of a spec changes after its review (pre-push reminder, go-spec step 1); lot C of the audit of 2026-12-27. |
+| 1.20 | 2026-12-27 | pages.yml also fetches the voice model into the published copy (tools/fetch_voice_model.py, SYS-ARCH-01); the build number stamping (-51) is unchanged. |

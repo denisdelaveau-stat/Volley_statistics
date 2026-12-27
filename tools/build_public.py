@@ -13,8 +13,8 @@ Cloudflare project): only the copy in dist/app changes, never the repository. On
 secret or service key must never reach a browser); both or none are needed.
 
 Cloudflare Pages refuses a file over 25 MiB: the build stops and names it. The French voice model
-(models/vosk-model-small-fr-0.22.tar.gz, 40 MB) is over the limit; it has to be hosted elsewhere (modelUrl in
-js/voice-engine.js) and left out with --exclude models. Check: every file listed by sw.js must exist in dist/app.
+(models/vosk-model-small-fr-0.22.tar.gz, 40 MB, not in the repository: tools/fetch_voice_model.py) is over the limit
+when it was fetched; it has to be hosted elsewhere (modelUrl in js/voice-engine.js) and left out with --exclude models. Check: every file listed by sw.js must exist in dist/app.
 """
 import argparse
 import os

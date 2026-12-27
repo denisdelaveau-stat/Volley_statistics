@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `UI-CAPTURE-VOICE` |
 | Status | Current |
-| Version | 1.13 |
+| Version | 1.14 |
 | Applies to | Volley Horizon v1.28.0+ |
-| Last review | 2026-12-23 |
-| Source of truth | `js/voice-command.js` (`window.VolleyVoiceCommand`: grammar, word list, normalisation, confidence decision), `js/voice-engine.js` (`window.VolleyVoiceEngine`: Vosk engine, model download and cache, microphone per press), `vendor/vosk/vosk.js` (vosk-browser 0.0.8), `models/vosk-model-small-fr-0.22.tar.gz` (Vosk French small model), `js/voice-capture.js`, `js/voice-test.js` (Settings: recognition test, controller buttons) (`window.VolleyVoiceCapture`: push-to-talk, recognition, states, messages, local log), `runtime-input.js` (mode SPEECH, `VLRuntimeInput.recordVoice`, shared result card), `runtime-input.css` (`.voice-*`) |
+| Last review | 2026-12-27 |
+| Source of truth | `js/voice-command.js` (`window.VolleyVoiceCommand`: grammar, word list, normalisation, confidence decision), `js/voice-engine.js` (`window.VolleyVoiceEngine`: Vosk engine, model download and cache, microphone per press), `vendor/vosk/vosk.js` (vosk-browser 0.0.8), `models/vosk-model-small-fr-0.22.tar.gz` (Vosk French small model, fetched from the release `voice-model-fr-0.22` by `tools/fetch_voice_model.py`), `js/voice-capture.js`, `js/voice-test.js` (Settings: recognition test, controller buttons) (`window.VolleyVoiceCapture`: push-to-talk, recognition, states, messages, local log), `runtime-input.js` (mode SPEECH, `VLRuntimeInput.recordVoice`, shared result card), `runtime-input.css` (`.voice-*`) |
 | Related specs | UI-CAPTURE (input modes, event, Undo), UI-CAPTURE-21 (controller and its result card), DOM-MATCH, SYS-DATA, SYS-I18N, SYS-SEC |
 
 ## 1. Purpose
@@ -126,3 +126,4 @@ region, errors in an alert region; texts `voice.*` (fr / en, SYS-I18N).
 | 1.11 | 2026-11-30 | Settings: recognition test of 35 words and choice of the two controller buttons (`-17`). |
 | 1.12 | 2026-12-11 | Words of the serve and reception grades (section 3, `-03`, `-05`). |
 | 1.13 | 2026-12-23 | Passe 1.0 saisie (S07): SPEECH is the third tab, GAMEPAD removed (`-01`). |
+| 1.14 | 2026-12-27 | The model file is fetched from the release voice-model-fr-0.22 (tools/fetch_voice_model.py), same path models/ for the app: no change of behaviour. |

@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-ARCH` |
 | Status | Current |
-| Version | 1.22 |
+| Version | 1.23 |
 | Applies to | Volley Horizon v1.30.0 |
 | Last review | 2026-12-27 |
 | Source of truth | `index.html`, `spectator.html`, `admin.html`, `connexion.html`, `club-request.html`, `rejoindre.html`, `aide.html`, `privacy.html`, `js/`, `vendor/`, `statistics/adapter.js`, `eslint.config.js` (global namespaces) |
@@ -34,7 +34,7 @@ and the rules every module follows. A developer reads this first.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `SYS-ARCH-01` | The application is static files (HTML, CSS, classic JavaScript) with no build step. Its only third-party code is bundled, unmodified, in `vendor/` and served with the app: `vendor/supabase/supabase.js` (supabase-js, MIT: account, synchronisation and sharing, SYS-SHARE), `vendor/qrcode/qrcode.js` (MIT: QR codes of the invitation kit, UI-LIBRARY) and `vendor/vosk/vosk.js` (vosk-browser 0.0.8, Apache 2.0) with `models/vosk-model-small-fr-0.22.tar.gz`, loaded only when SPEECH is used (UI-CAPTURE-VOICE). No script is loaded from another site. Every screen except the server features works from a web server or from `file://` (SPEECH needs a web server: microphone and cache). Node.js is only used by the development tooling. | Product decision |
+| `SYS-ARCH-01` | The application is static files (HTML, CSS, classic JavaScript) with no build step. Its only third-party code is bundled, unmodified, in `vendor/` and served with the app: `vendor/supabase/supabase.js` (supabase-js, MIT: account, synchronisation and sharing, SYS-SHARE), `vendor/qrcode/qrcode.js` (MIT: QR codes of the invitation kit, UI-LIBRARY) and `vendor/vosk/vosk.js` (vosk-browser 0.0.8, Apache 2.0) with `models/vosk-model-small-fr-0.22.tar.gz`, loaded only when SPEECH is used (UI-CAPTURE-VOICE); the model is not kept in the repository but in the GitHub release `voice-model-fr-0.22`: `tools/fetch_voice_model.py` puts it in `models/` (checked by its SHA-256), the Pages deployment runs it so that the site serves it from its own origin. No script is loaded from another site. Every screen except the server features works from a web server or from `file://` (SPEECH needs a web server: microphone and cache). Node.js is only used by the development tooling. | Product decision |
 | `SYS-ARCH-02` | It has eight pages: `index.html` (Home, navigation, Settings, Team Management, New Match wizard, capture, Match Hub, Match Library, reports, Coach View), `spectator.html` (Spectator View, club and team pages), `admin.html` (admin console, UI-ADMIN), `connexion.html` (sign in and sign up), `club-request.html` (request for a club), `rejoindre.html` (answer to a staff invitation), `aide.html` (help and club guide) and `privacy.html` (privacy notice, static, with only an inline language switch). | Product decision |
 | `SYS-ARCH-03` | Each page loads its scripts in a fixed order (section 7.1); a module only uses at load time the namespaces of the modules loaded before it. A call to a module loaded later goes through a deferred wrapper. | Classic scripts |
 | `SYS-ARCH-04` | A namespace read as a bare name is declared in `eslint.config.js`; ESLint (`no-undef`, zero warnings) rejects any other global. The other namespaces (section 7.2) are read through `window.` and checked for presence by their callers. | Maintainability |
@@ -181,6 +181,7 @@ parsed (SYS-I18N). Accessibility rules are specified per screen (UI-*) and globa
 | `SYS-ARCH-09` | `tests/unit/` (rules loaded in a Node `vm` context without DOM: `tests/unit/load-browser-scripts.js`) |
 | `SYS-ARCH-10` | `tests/unit/court-consistency.test.js` « rotation engine and adapter give the same players on court at every event » |
 | `SYS-ARCH-11` | `tests/unit/storage-keys.test.js` (every literal key is in the map and in an allowed module); `tests/unit/storage.test.js` « returns the stored value »; `tests/unit/shared-domain.test.js`; `tests/unit/admin-pages.test.js` (one escaping, the pages of the console on their kernel) |
+| `SYS-ARCH-01` | `tests/shared/test_fetch_voice_model.py` |
 
 ## 10. History
 
@@ -209,3 +210,4 @@ parsed (SYS-I18N). Accessibility rules are specified per screen (UI-*) and globa
 | 1.20 | 2026-12-24 | Themes: Intense removed. |
 | 1.21 | 2026-12-27 | Lot C review (audit 2026-12-27): eight pages in -02 (connexion, club-request, rejoindre, aide); 7.1 regenerated from the pages (console parts, MVP, club and team pages, planned match) and checked by tests/unit/arch-load-order.test.js; 7.2 names the modules added since (MVP, celebrations, club pages, console parts, FFVolley reader). |
 | 1.22 | 2026-12-27 | Audit lot E: load order of admin.html with the six js/admin-page-*.js before js/admin.js (7.1); namespace row VolleyAdminPages (7.2); -11 holds: js/match-mvp.js no longer keeps its own copy of esc. |
+| 1.23 | 2026-12-27 | -01: the voice model leaves the repository for the GitHub release voice-model-fr-0.22; tools/fetch_voice_model.py fetches and checks it, the Pages deployment serves it from the same origin. |
