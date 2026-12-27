@@ -106,6 +106,27 @@ def test_an_invitation_by_name_address_and_role_sends_the_e_mail_and_shows_the_l
     page.close()
 
 
+def test_the_invitation_window_fits_a_short_screen_and_closes_only_on_cancel(browser):
+    # UI-ADMIN-62: the button stays in view, the fields scroll, a tap beside the window keeps it open
+    page, errors = open_members(browser)
+    page.set_viewport_size({"width": 1024, "height": 420})
+    page.click("#adInvite")
+    ok = page.locator("#adFormOk").bounding_box()
+    assert ok and ok["y"] + ok["height"] <= 420, "the Envoyer button is inside the screen"
+    card = page.locator(".ad-modal-card").bounding_box()
+    assert card["y"] >= 0 and card["y"] + card["height"] <= 420
+    first, last = page.locator("#adF_first").bounding_box(), page.locator("#adF_last").bounding_box()
+    assert abs(first["y"] - last["y"]) < 2, "first name and name share a line"
+    page.mouse.click(5, 5)
+    assert page.locator("#adModal").count() == 1, "a tap beside the window does not close it"
+    page.keyboard.press("Escape")
+    assert page.locator("#adModal").count() == 0
+    page.click("#adInvite")
+    page.click("#adFormNo")
+    assert page.locator("#adModal").count() == 0
+    assert errors == []
+
+
 def test_the_teams_of_a_coach_are_shown_and_changed_in_the_staff_list(browser):
     # UI-ADMIN-60 (variant A, product owner 2026-12-26): a column « Équipes »; « Toutes » for an administrator, « Aucune
     # équipe » for a member without team; « Modifier » opens the check boxes of the teams of the club.

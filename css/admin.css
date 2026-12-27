@@ -1036,10 +1036,60 @@ th.num {
   background: rgba(0, 0, 0, 0.55);
 }
 .ad-modal-card {
-  display: grid;
-  gap: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
   width: min(480px, 100%);
-  padding: 22px 24px;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: hidden;
+}
+.ad-modal-card > h2 {
+  margin: 0;
+  padding: 16px 20px 6px;
+  font-size: 18px;
+}
+/* The fields scroll, the title and the button bar stay in view (UI-ADMIN-62). */
+.ad-modal-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 12px;
+  align-content: start;
+  min-height: 0;
+  padding: 0 20px 8px;
+  overflow-y: auto;
+}
+.ad-modal-body > * {
+  grid-column: 1 / -1;
+}
+.ad-modal-body > .ad-fld {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.ad-modal-body .ad-fld > .ad-in {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.ad-modal-body > .ad-fld.half {
+  grid-column: auto;
+}
+.ad-modal-body .ad-lbl {
+  margin: 10px 0 4px;
+}
+.ad-modal-bar {
+  margin: 0;
+  padding: 10px 20px;
+  border-top: 1px solid var(--ad-line);
+  justify-content: flex-end;
+}
+.ad-modal-body .ad-checks {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 12px;
+}
+.ad-modal-body .ad-checks .ad-chk {
+  min-height: 44px;
 }
 .ad-err {
   min-height: 1.2em;

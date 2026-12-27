@@ -1464,6 +1464,68 @@
       };
   }
   // A small form in a window (name, optional fields); onSubmit returns a promise, an error stays in the window.
+  function fieldHtml(f) {
+    if (f.checks)
+      return (
+        '<div class="ad-lbl" id="adF_' +
+        f.id +
+        '_l">' +
+        esc(f.label) +
+        '</div><div class="ad-checks" id="adF_' +
+        f.id +
+        '" role="group" aria-labelledby="adF_' +
+        f.id +
+        '_l">' +
+        (f.checks.length
+          ? f.checks
+              .map(function (c) {
+                return (
+                  '<label class="ad-chk"><input type="checkbox" name="' +
+                  f.id +
+                  '" value="' +
+                  esc(c.value) +
+                  '"' +
+                  (c.checked ? ' checked' : '') +
+                  '> ' +
+                  esc(c.label) +
+                  '</label>'
+                );
+              })
+              .join('')
+          : '<p class="ad-note">' + esc(f.empty || '') + '</p>') +
+        '</div>' +
+        (f.hint ? '<div class="ad-note">' + esc(f.hint) + '</div>' : '')
+      );
+    return (
+      '<label class="ad-lbl" for="adF_' +
+      f.id +
+      '">' +
+      esc(f.label) +
+      (f.optional ? ' <span class="ad-mut">(facultatif)</span>' : '') +
+      '</label>' +
+      (f.options
+        ? '<select class="ad-in" id="adF_' +
+          f.id +
+          '" name="' +
+          f.id +
+          '">' +
+          f.options
+            .map(function (op) {
+              return '<option value="' + esc(op.value) + '">' + esc(op.label) + '</option>';
+            })
+            .join('') +
+          '</select>'
+        : '<input class="ad-in" id="adF_' +
+          f.id +
+          '" name="' +
+          f.id +
+          '" autocomplete="off"' +
+          (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') +
+          (f.value ? ' value="' + esc(f.value) + '"' : '') +
+          '>') +
+      (f.hint ? '<div class="ad-note">' + esc(f.hint) + '</div>' : '')
+    );
+  }
   function formDialog(o) {
     var old = doc.getElementById('adModal');
     if (old) old.remove();
@@ -1474,77 +1536,20 @@
       '<form class="ad-card ad-modal-card" role="dialog" aria-modal="true" aria-labelledby="adFormT" novalidate><h2 id="adFormT">' +
       esc(o.title) +
       '</h2>' +
+      '<div class="ad-modal-body">' +
       o.fields
         .map(function (f) {
-          if (f.checks)
-            return (
-              '<div class="ad-lbl" id="adF_' +
-              f.id +
-              '_l">' +
-              esc(f.label) +
-              '</div><div class="ad-checks" id="adF_' +
-              f.id +
-              '" role="group" aria-labelledby="adF_' +
-              f.id +
-              '_l">' +
-              (f.checks.length
-                ? f.checks
-                    .map(function (c) {
-                      return (
-                        '<label class="ad-chk"><input type="checkbox" name="' +
-                        f.id +
-                        '" value="' +
-                        esc(c.value) +
-                        '"' +
-                        (c.checked ? ' checked' : '') +
-                        '> ' +
-                        esc(c.label) +
-                        '</label>'
-                      );
-                    })
-                    .join('')
-                : '<p class="ad-note">' + esc(f.empty || '') + '</p>') +
-              '</div>' +
-              (f.hint ? '<div class="ad-note">' + esc(f.hint) + '</div>' : '')
-            );
-          return (
-            '<label class="ad-lbl" for="adF_' +
-            f.id +
-            '">' +
-            esc(f.label) +
-            (f.optional ? ' <span class="ad-mut">(facultatif)</span>' : '') +
-            '</label>' +
-            (f.options
-              ? '<select class="ad-in" id="adF_' +
-                f.id +
-                '" name="' +
-                f.id +
-                '">' +
-                f.options
-                  .map(function (op) {
-                    return '<option value="' + esc(op.value) + '">' + esc(op.label) + '</option>';
-                  })
-                  .join('') +
-                '</select>'
-              : '<input class="ad-in" id="adF_' +
-                f.id +
-                '" name="' +
-                f.id +
-                '" autocomplete="off"' +
-                (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : '') +
-                (f.value ? ' value="' + esc(f.value) + '"' : '') +
-                '>') +
-            (f.hint ? '<div class="ad-note">' + esc(f.hint) + '</div>' : '')
-          );
+          return '<div class="ad-fld' + (f.half ? ' half' : '') + '">' + fieldHtml(f) + '</div>';
         })
         .join('') +
       (o.note ? '<div class="ad-note">' + esc(o.note) + '</div>' : '') +
       (o.privacy
         ? '<label class="ad-chk"><input type="checkbox" id="adF_privacy" name="privacy"> J’ai lu la <a href="privacy.html" target="_blank" rel="noopener">politique de confidentialité</a> et je l’accepte.</label>'
         : '') +
-      '<p class="ad-err" id="adFormErr" role="alert"></p><div class="ad-bar"><button type="button" class="ad-btn ghost" id="adFormNo">Annuler</button><button type="submit" class="ad-btn" id="adFormOk">' +
+      '<p class="ad-err" id="adFormErr" role="alert"></p></div><div class="ad-bar ad-modal-bar"><button type="button" class="ad-btn ghost" id="adFormNo">Annuler</button><button type="submit" class="ad-btn" id="adFormOk">' +
       esc(o.submit) +
       '</button></div></form>';
+
     doc.body.appendChild(box);
     var form = box.firstChild,
       err = doc.getElementById('adFormErr'),
@@ -1552,8 +1557,9 @@
     function close() {
       box.remove();
     }
-    box.onclick = function (e) {
-      if (e.target === box) close();
+    // A tap beside the window does not close it (a form being filled is lost): Annuler or Escape does.
+    form.onkeydown = function (e) {
+      if (e.key === 'Escape') close();
     };
     doc.getElementById('adFormNo').onclick = close;
     form.onsubmit = function (e) {
@@ -4611,16 +4617,16 @@
       title: 'Inviter une personne',
       submit: 'Envoyer l’invitation',
       fields: [
-        { id: 'first', label: 'Prénom' },
-        { id: 'last', label: 'Nom' },
+        { id: 'first', label: 'Prénom', half: true },
+        { id: 'last', label: 'Nom', half: true },
         { id: 'email', label: 'Adresse e-mail', placeholder: 'prenom.nom@exemple.fr' },
         {
           id: 'role',
           label: 'Rôle',
           options: [
-            { value: 'COACH', label: 'Coach : change un joueur d’équipe, règle numéro et poste' },
-            { value: 'SCORER', label: 'Marqueur : consulte les équipes et les joueurs' },
-            { value: 'ADMIN', label: 'Administrateur : accès à tout, y compris le staff' },
+            { value: 'COACH', label: 'Coach : équipes, numéros et postes' },
+            { value: 'SCORER', label: 'Marqueur : consultation' },
+            { value: 'ADMIN', label: 'Administrateur : accès à tout' },
           ],
         },
         {
@@ -4628,7 +4634,7 @@
           label: 'Équipes confiées',
           checks: teamChecks([]),
           empty: 'Le club n’a pas encore d’équipe : vous les confierez ensuite.',
-          hint: 'Un coach ou un marqueur ne voit que ces équipes. Un administrateur les voit toutes.',
+          hint: 'Un coach ou un marqueur ne voit que ces équipes.',
         },
       ],
       note: 'Elle reçoit un e-mail pour rejoindre le staff. Le lien est valable 7 jours et ne sert qu’avec cette adresse.',
