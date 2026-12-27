@@ -185,9 +185,10 @@ def test_16_players_teams_memberships(club, device, run_id):
     open_club(p, club["club"])
     p.locator("nav a[data-page=players]").click()  # the console opens on its overview (UI-ADMIN-11)
     p.fill("#adQ", player)
-    row_with_number(p, player, "12")
+    row_with(p, player)  # the card shows the number of one of the two teams: the sheet holds both
     rows_count(p, 1)
     p.locator("tr.row").click()
+    p.wait_for_function("[...document.querySelectorAll('#adDrawer [data-field=number]')].some(i => i.value === '12')", timeout=30000)
     p.locator("#adDelPlayer").click()  # 16.14 (confirmed by the dialog handler)
     p.fill("#adQ", player)
     rows_count(p, 0)

@@ -100,7 +100,7 @@
   // team (a player without team last), or by name; the name settles the ties.
   function sortPool(list, key) {
     var first = function (p) {
-      return p.memberships.length ? p.memberships[0] : null;
+      return p.memberships.length ? orderedMemberships(p)[0] : null;
     };
     var posIndex = function (p) {
       var m = first(p);
@@ -648,14 +648,26 @@
   function posClass(posKey) {
     return posKey ? ' p-' + position(posKey).code : '';
   }
+  // The teams of a player in the order of the teams of the club, so that « his first team » does not depend on the order
+  // the server answers (UI-ADMIN-67).
+  function orderedMemberships(p) {
+    var teams = state.data ? state.data.teams : [];
+    var at = function (m) {
+      for (var i = 0; i < teams.length; i++) if (teams[i].id === m.team_id) return i;
+      return teams.length;
+    };
+    return p.memberships.slice().sort(function (a, b) {
+      return at(a) - at(b);
+    });
+  }
   function firstPos(p) {
-    return p.memberships.length ? p.memberships[0].position : '';
+    return p.memberships.length ? orderedMemberships(p)[0].position : '';
   }
   // The positions of a player, one pill per different position, and the number of his first team: what the cards of
   // the pages Joueurs and Composition (club pool) show (UI-ADMIN-67).
   function posPills(p) {
     var seen = {};
-    return p.memberships
+    return orderedMemberships(p)
       .filter(function (m) {
         if (seen[m.position]) return false;
         seen[m.position] = true;
@@ -667,7 +679,7 @@
       .join(' ');
   }
   function firstNumber(p) {
-    return p.memberships.length ? esc(String(p.memberships[0].number)) : '–';
+    return p.memberships.length ? esc(String(orderedMemberships(p)[0].number)) : '–';
   }
   function pill(posKey, number) {
     var p = position(posKey);
