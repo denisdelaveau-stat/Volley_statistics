@@ -26,7 +26,7 @@ def test_header_tabs_and_set_bar_stay_visible_when_the_page_scrolls(browser):
         page, errors = open_spectator(browser, long_set(), viewport)
         page.locator("#windowSize").select_option("all")
         page.wait_for_timeout(200)
-        before = {sel: page.locator(sel).bounding_box() for sel in (".spectator-brand", ".spectator-nav", "#evolutionSet")}
+        before = {sel: page.locator(sel).bounding_box() for sel in (".spectator-nav", "#infoCheck", "#evolutionSet")}
         assert page.evaluate("document.documentElement.scrollHeight > window.innerHeight + 300"), name
         page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
         page.wait_for_timeout(150)

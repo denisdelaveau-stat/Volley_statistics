@@ -1313,7 +1313,6 @@ window.VolleyI18nMessages.en = {
   'spectator.rankingSource': 'Ranking computed from the actions entered during the match.',
   'spectator.archiveUnavailable': 'Archive unavailable',
   'spectator.backToMain': 'Back to the main page',
-  'spectator.brandLabel': 'Volley Horizon, back to the main page',
   'spectator.navLabel': 'Spectator navigation',
   'spectator.setNavLabel': 'Set navigation',
   'spectator.selectSet': 'Select a set',

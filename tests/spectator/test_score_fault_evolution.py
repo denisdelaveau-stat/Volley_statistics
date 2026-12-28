@@ -228,7 +228,7 @@ def test_visual_regression_score_fault_evolution_three_viewports(browser, tmp_pa
         page.close()
 
 
-def test_phone_graph_fits_five_rallies_and_keeps_its_labels_at_the_left(browser):
+def test_phone_graph_fits_five_rallies_and_keeps_its_labels_and_legends_in_place(browser):
     # UI-SPECTATOR-GRAPH-07 (2026-12-28): on an iPhone 13 the five latest rallies fit the screen; with more rallies the
     # board scrolls and the labels (HOME, AWAY, the axis words) stay at the left edge.
     page, errors = open_spectator(browser, evolution_fixture(), {"width": 390, "height": 844})
@@ -239,12 +239,14 @@ def test_phone_graph_fits_five_rallies_and_keeps_its_labels_at_the_left(browser)
     left = board.bounding_box()["x"]
     page.locator("#graphWindowSize").select_option("all")
     page.wait_for_timeout(200)
-    titles = [page.locator(sel).bounding_box() for sel in ("#scoreGraphTitle", "#faultGraphTitle")]
+    # The titles, « Points joués », the Side-out / Break legend and the fault caption do not move with the curves
+    # (user requests 2026-12-28) and stay on screen.
+    fixed = ("#scoreGraphTitle", "#faultGraphTitle", "#scoreChart .axis-title", "#faultChart .axis-title", ".score-legend", ".fault-explanation")
+    titles = [page.locator(sel).bounding_box() for sel in fixed]
     board.evaluate("e => { e.scrollLeft = e.scrollWidth; }")
     page.wait_for_timeout(100)
     assert board.evaluate("e => e.scrollLeft") > 50
-    # The two titles do not move with the curves (user request 2026-12-28) and stay on screen.
-    for sel, before in zip(("#scoreGraphTitle", "#faultGraphTitle"), titles):
+    for sel, before in zip(fixed, titles):
         now = page.locator(sel).bounding_box()
         assert abs(now["x"] - before["x"]) < 1, (sel, before, now)
         assert now["x"] >= 0 and now["x"] + now["width"] <= 390

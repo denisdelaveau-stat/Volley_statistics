@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-FOLLOW` |
 | Status | Current |
-| Version | 2.2 |
+| Version | 2.3 |
 | Applies to | Volley Horizon v1.28.0 and later (branch `spectator-view`) |
-| Last review | 2026-12-24 |
+| Last review | 2026-12-28 |
 | Source of truth | `js/spectator-follow.js` (tab, board, card of the player, alerts), `js/spectator-follow-model.js` (followed players, stored value), `js/spectator-follow-stats.js` (tiles, points of the set, highlights), `js/spectator-follow-form.js` (form label), `js/spectator-follow-alerts.js` (alert rules), `css/spectator-follow.css`; official wording in UI-SPECTATOR-14 |
 | Related specs | Current: [UI-SPECTATOR](UI-SPECTATOR.md) (shell, set selection), [UI-SPECTATOR-SCORE](UI-SPECTATOR-SCORE.md), [UI-SPECTATOR-TIMELINE](UI-SPECTATOR-TIMELINE.md) (effects, event identity), [UI-SPECTATOR-GRAPH](UI-SPECTATOR-GRAPH.md), [UI-SPECTATOR-RANKING](UI-SPECTATOR-RANKING.md), [DOM-STATS](DOM-STATS.md), [DOM-THRESHOLDS](DOM-THRESHOLDS.md), [SYS-DESIGN](SYS-DESIGN.md), [SYS-I18N](SYS-I18N.md), [SYS-DATA](SYS-DATA.md), [SYS-JSON](SYS-JSON.md), [SYS-SEC](SYS-SEC.md). Also: [SYS-SHARE](SYS-SHARE.md) (server, share links), [UI-COACH-ROSTER](UI-COACH-ROSTER.md) (roster screen and player cards with momentum), [UI-SPECTATOR](UI-SPECTATOR.md) `-16` (« Ce qui compte maintenant »). Archived: [UI-COACH-COMPARE](../archive/superseded-specs/UI-COACH-COMPARE.md) (position-specific indicators, momentum source data), [UI-SPECTATOR-VIDEO](../../Backlog/future-specs/UI-SPECTATOR-VIDEO.md) (full video, after 1.0); UI-COACH-GRID (abandoned, `docs/archive/superseded-specs/`); the target synchronization SYS-SYNC was deleted on 2026-12-20 |
 
@@ -200,7 +200,7 @@ today (UI-SPECTATOR-03).
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-SPECTATOR-FOLLOW-83` | The header outside the grid is the shell header of UI-SPECTATOR (Volley Horizon, « VUE SPECTATEUR », `{HOME} {score} – {score} {AWAY}`, the set and live status of UI-SPECTATOR-06 and UI-SPECTATOR-SCORE-02); the tab defines no header text of its own. | UI-SPECTATOR, UI-SPECTATOR-SCORE-02, O18 |
+| `UI-SPECTATOR-FOLLOW-83` | The header outside the grid is the shell header of UI-SPECTATOR (no logo nor name since 2026-12-28, « VUE SPECTATEUR », `{HOME} {score} – {score} {AWAY}`, the set and live status of UI-SPECTATOR-06 and UI-SPECTATOR-SCORE-02); the tab defines no header text of its own. | UI-SPECTATOR, UI-SPECTATOR-SCORE-02, O18 |
 | `UI-SPECTATOR-FOLLOW-84` | « DONNÉES DE DÉMONSTRATION » appears only when the document is a fixture (`match.status: "TEST_FIXTURE"`), never for real data. | SYS-JSON-12, UI-SPECTATOR-RANKING-08 |
 | `UI-SPECTATOR-FOLLOW-85` | The top strip shows « MES JOUEURS » (title, bold) and the caption « Touchez l’étoile d’une carte pour suivre un joueur » (secondary, 12 pt) on the left, and the alert switch « Alertes moments forts » (44 pt high) on the right. | Product decision |
 | `UI-SPECTATOR-FOLLOW-86` | The caption changes in add mode (« Touchez l’étoile d’un joueur », `-25`) and, once three players are followed, reads « Vous suivez 3 joueurs. ». | Product decision |
@@ -558,6 +558,7 @@ Minimum test fixtures:
 | 2.0 | 2026-12-15 | Seven slices built: the spec leaves `Backlog/` for `docs/specs/` (status Current); obsolete notes and implementation sequence removed; traceability on the real tests, with the rows not built (club publication, availability, kick-off time, stale feed). |
 | 2.1 | 2026-12-21 | Audit lot D: the requirements not built (`-57`, `-80`, `-89`, `-90`, `-92` to `-96`, `-100` to `-102`) are retired from release 1.0 and kept in `Backlog/APRES-1.0.md` §3; their text stays here for the day they are taken up.; the alerts of a followed player use no push service, the Web Push of SYS-SHARE-42 and -49 announces only the start and the result of a match (`-74`, O17, contradiction with SYS-SEC removed) |
 | 2.2 | 2026-12-24 | Intense theme removed (`-103`, `-104`). |
+| 2.3 | 2026-12-28 | -83: the shell header has no logo nor name. |
 
 ### Impact on official specs
 
