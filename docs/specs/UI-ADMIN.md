@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-ADMIN` |
 | Status | Current |
-| Version | 3.34 |
+| Version | 3.35 |
 | Applies to | Volley Horizon v1.30.0 (console C1, built 2026-12-18) |
-| Last review | 2026-12-27 |
+| Last review | 2026-12-28 |
 | Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`: model, kernel, shell, lists, sign-in) and its pages `js/admin-page-clubs.js`, `js/admin-page-calendar.js`, `js/admin-page-players.js`, `js/admin-page-platform.js`, `js/admin-page-staff.js`, `js/admin-page-matches.js` (`window.VolleyAdminPages`); server: `supabase/migrations/008_players.sql` (functions `admin_*`), `014_admin_console.sql` (platform reads), `019_club_media.sql` (logo and photos); `js/admin-media.js` (`window.VolleyAdminMedia`) |
 | Related specs | [SYS-SERVER](SYS-SERVER.md) (migration 008, player model), [UI-TEAMS](UI-TEAMS.md), [SYS-SEC](SYS-SEC.md), [SYS-PWA](SYS-PWA.md); next steps: [`Backlog/APRES-1.0.md`](../../Backlog/APRES-1.0.md) §4 (slices C2 to C5 of the external spec FS-SPEC-ADMIN-001, aligned) |
 
@@ -105,6 +105,7 @@ bulk preparation; the capture of a match stays in the application.
 | `UI-ADMIN-66` | **Players list on columns** (product owner 2026-12-27). The list of the players of the page « Joueurs » fills the width with 1, 2 or 3 players per line according to the room (a column is at least 270 px wide: 3 on a computer, 2 on an iPad in landscape, 1 on an iPad in portrait and on a phone). Each player is the card of `-67`; the sort headers (« Joueur », « Poste · numéro »), the click and the arrow keys are unchanged. | UI-ADMIN-16 |
 | `UI-ADMIN-61` | **Page « Équipes »: the list, then the team full page** (product owner 2026-12-26). By default the page shows the list of the teams alone, with its search and CSV; a click on a team opens its sheet (level, next match, official competition, roster, Composition, Renommer, Supprimer) on the whole page with « ← Équipes » above it, which goes back to the list; the menu « Équipes » also opens the list. | UI-ADMIN-38 |
 | `UI-ADMIN-31` | **Request to create a club, automatic** (migrations 029 and 034, variant B decided on 2026-12-24, Backlog/CLUB-REQUEST.md). Public page `club-request.html` (entry « Connexion » of the site menu, then « S’inscrire » › « Un club » (`-42`), and « Aide : créer mon club »; French and English; no account): club name, city, e-mail of the club administrator, acceptance of the privacy policy; a hidden field catches robots; the fields are checked before sending; the server limits the rate (3 a day per e-mail, 200 an hour, 1000 a day). **No approval by the platform administrator.** After the request the page sends a link by e-mail to the address (`signInWithOtp`, implicit flow, to `admin.html?bienvenue=1`) and shows « Confirmez votre adresse e-mail » with « Renvoyer l’e-mail » (a failure to send is said, the request is kept). The request creates nothing: the club is created **when the person signs in with that address** (a new account confirming it, or an existing one signing in), and the account becomes its `ADMIN`; an address that was never confirmed creates nothing and nobody can take a club in the name of someone else’s address. Several requests of one address for the same club (same name and city, case ignored) give one club, not one per request (migration 035). Console, platform section: « Demandes » (count of the requests to confirm in the menu, list and detail): « À confirmer » with « Renvoyer l’e-mail de confirmation » and « Annuler la demande… » (short reason kept in the console), « Clubs créés », « Annulées ». The e-mail is sent through the mailer of the Supabase project: a service of sending (SMTP) is needed before the launch. No e-mail is sent to the platform administrator in version 1.0. | SYS-SHARE-35, -36 |
+| `UI-ADMIN-64` | **Staff sections** (product owner 2026-12-28). The titles Administrateurs, Coachs and Marqueurs of the Staff list are bands: a background, a 2 px accent rule above, 13 px title in full text colour, and the number of people in a pill; on a phone they keep the same band. | product owner request |
 
 ## 5. States, errors and edge cases
 
@@ -200,6 +201,7 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | `UI-ADMIN-52` | `tests/unit/admin-import.test.js` (separators, quotes, headers or none, positions, refusals, the status of each line); `tests/admin/test_admin_import.py` (preview without saving, import of new and known players, columns missing and model, number taken) |
 | `UI-ADMIN-31` | `tests/home/test_club_request.py` (fields and acceptance checked, request sent, server refusal explained, language and phone); `tests/admin/test_admin_requests.py` (count in the menu, approve, refuse with a reason); `supabase/tests/database/029_club_requests.test.sql` (guest asks, robot stores nothing, rate, platform administrator only, account linked at approval and at e-mail confirmation) |; `tests/admin/test_admin_requests.py` (no approval button, resend with the link to the console, cancel with a reason and no e-mail, filters, steps); `supabase/tests/database/034_club_auto_registration.test.sql` (request creates nothing, first sign-in creates the club and its ADMIN, unconfirmed address creates nothing); `supabase/tests/database/035_club_request_dedupe.test.sql` (three requests for one club give one club, another club of the address keeps its own)
 | `UI-ADMIN-04` to `-07` (real server) | `tests/test_sys/test_admin_web.py::test_16_players_teams_memberships`, `::test_16_19_narrow_window_keeps_the_list_usable` (TEST_SYS, same condition) |
+| `UI-ADMIN-64` | tests/admin/test_admin_members.py::test_the_staff_section_titles_stand_out_as_a_band_with_a_count |
 
 ## 10. History
 
@@ -260,3 +262,4 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | 3.32 | 2026-12-27 | « Abonnés » card under the Staff list (`-70`, migration 048). |
 | 3.33 | 2026-12-27 | UI-ADMIN-30: the team sheet opens for its players (no photo since 041). |
 | 3.34 | 2026-12-27 | Audit lot E: js/admin.js split into its kernel (model, state, server calls, shell, lists, sign-in) and six page files js/admin-page-*.js installed on it; no visible change (console screenshots: 79 of 80 identical, 1 with anti-aliasing noise); one HTML escaping (VolleyDom.esc). |
+| 3.35 | 2026-12-28 | Staff section titles are bands with a rule and a count pill |
