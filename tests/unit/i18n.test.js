@@ -13,7 +13,7 @@ const DYNAMIC_PREFIXES = [
   'coach.ov.',
   'spectator.follow.role.',
   'spectator.follow.tile.',
-  'spectator.follow.form.',
+  'spectator.follow.moment.', // what a highlight is, on the card of the player (js/spectator-follow.js)
   'spectator.follow.hl.',
   'spectator.wmn.type.', // type label of an insight (js/spectator-wmn-view.js)
   'attackShare.mixPoint',

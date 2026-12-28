@@ -77,7 +77,6 @@ module.exports = [
       'js/entry-mode.js',
       'js/spectator-follow-model.js',
       'js/spectator-follow-stats.js',
-      'js/spectator-follow-form.js',
       'js/spectator-follow-alerts.js',
       'js/spectator-wmn.js',
       'js/shared-video.js',

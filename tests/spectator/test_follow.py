@@ -1,9 +1,11 @@
-"""SPECTATOR VIEW FOLLOW tab (UI-SPECTATOR-FOLLOW): the followed players row, the star, the limit of three, undo,
-persistence on the device, the touch targets. The fixture is the ranking one with two more players."""
+"""SPECTATOR VIEW SUIVRE tab, variant A « fiche joueur » (UI-SPECTATOR-FOLLOW, 2026-12-28): the followed players as
+chips, the list of the team, the star, the limit of three, undo, persistence on the device, the card of one player
+(successes only), its highlights, the alerts, the touch targets. The fixture is the ranking one with two more players."""
 from __future__ import annotations
 
 import json
 
+from helpers import ROOT
 from spectator_support import archive_v2, open_spectator, ranking_fixture
 
 KEY = "volleySpectator.follow.v1"
@@ -18,38 +20,31 @@ def fixture():
     return data
 
 
-def follow_tab(browser, viewport=None):
-    page, errors = open_spectator(browser, fixture(), viewport or {"width": 390, "height": 844})
+def follow_tab(browser, viewport=None, data=None):
+    page, errors = open_spectator(browser, data or fixture(), viewport or {"width": 390, "height": 844})
     page.locator('[data-tab="follow"]').click()
-    page.wait_for_selector(".follow-card")
+    page.wait_for_selector(".follow-chips")
     return page, errors
 
 
-def star(page, number):
-    return page.locator(f'[data-follow-star="HOME:{number}"]').first
+def follow(page, number):
+    """Chooses the player in the drop box: it is followed and its card is shown."""
+    page.locator("#followPick").select_option(f"HOME:{number}")
 
 
-def test_the_tab_lists_the_home_roster_by_jersey_number_with_public_positions(browser):
-    page, errors = follow_tab(browser)
-    assert page.evaluate("location.hash") == "#follow"
-    assert page.locator('[data-tab="follow"]').get_attribute("aria-selected") == "true"
-    numbers = page.locator(".follow-card .num").all_inner_texts()
-    assert numbers == ["3", "7", "8", "9", "12"]
-    cards = page.locator(".follow-card").all_inner_texts()
-    assert any("Pointu" in c for c in cards) and any("Libéro" in c for c in cards)
-    assert not errors
-    page.close()
+def unfollow(page, number):
+    """The player is shown (its chip), then the « Suivi » button of the card."""
+    page.locator(f'.follow-chip [data-follow-open="HOME:{number}"]').click()
+    page.locator(".follow-cta").click()
 
 
 def test_following_is_limited_to_three_and_the_fourth_is_refused_with_a_message(browser):
     page, errors = follow_tab(browser)
     for n in (7, 8, 9):
-        star(page, n).click()
-    assert page.locator(".follow-chip:not(.add)").count() == 3
-    assert page.locator(".follow-chip.add").count() == 0, "no empty slot when three are followed"
-    star(page, 12).click()
-    assert "déjà 3 joueurs" in page.locator(".follow-toast").inner_text()
-    assert page.locator(".follow-chip:not(.add)").count() == 3
+        follow(page, n)
+    assert page.locator(".follow-chip").count() == 3
+    assert page.locator("#followPick").count() == 0, "no drop box when three are followed"
+    assert "Vous suivez 3 joueurs." in page.locator(".follow-caption").inner_text()
     assert not errors
     page.close()
 
@@ -57,42 +52,27 @@ def test_following_is_limited_to_three_and_the_fourth_is_refused_with_a_message(
 def test_slots_keep_their_colour_and_an_unfollow_can_be_undone(browser):
     page, _ = follow_tab(browser)
     for n in (7, 8, 9):
-        star(page, n).click()
-    colours = page.evaluate("[...document.querySelectorAll('.follow-chip:not(.add)')].map(c => c.style.getPropertyValue('--slot'))")
+        follow(page, n)
+    colours = page.evaluate("[...document.querySelectorAll('.follow-chip')].map(c => c.style.getPropertyValue('--slot'))")
     assert colours == ["#21e4df", "#b497f5", "#ffd15b"]
-    star(page, 8).click()
+    unfollow(page, 8)
     assert "Joueur retiré" in page.locator(".follow-toast").inner_text()
-    assert page.locator(".follow-chip:not(.add)").count() == 2
+    assert page.locator(".follow-chip").count() == 2
     page.locator("[data-follow-undo]").click()
-    colours = page.evaluate("[...document.querySelectorAll('.follow-chip:not(.add)')].map(c => c.style.getPropertyValue('--slot'))")
+    colours = page.evaluate("[...document.querySelectorAll('.follow-chip')].map(c => c.style.getPropertyValue('--slot'))")
     assert colours == ["#21e4df", "#b497f5", "#ffd15b"], "back in the same slot"
-    page.close()
-
-
-def test_the_add_slot_starts_a_mode_where_the_next_star_follows_and_ends_it(browser):
-    page, _ = follow_tab(browser)
-    page.locator("[data-follow-add]").click()
-    assert "étoile" in page.locator(".follow-caption").inner_text()
-    assert page.locator(".follow-card.pulse").count() == 5
-    # The stars pulse without end: Playwright clicks only an element that does not move, which took about 8 seconds of
-    # retries. The animation is paused (the star stays visible, and the click still checks that it receives it).
-    page.add_style_tag(content=".follow-star { animation-play-state: paused !important; }")
-    star(page, 7).click()
-    assert "étoile d’un joueur" not in page.locator(".follow-caption").inner_text(), "the add mode ended"
-    assert page.locator(".follow-card.pulse").count() == 0
     page.close()
 
 
 def test_the_choice_stays_on_the_device_and_survives_a_reload(browser):
     page, _ = follow_tab(browser)
-    star(page, 7).click()
-    page.locator('[data-follow-open="HOME:7"]').first.click()
+    follow(page, 7)
     stored = json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))
     assert [f["number"] for f in stored["followed"]] == ["7"]
     assert stored["selected"] == {"team": "HOME", "number": "7"}
     page.reload()
-    page.wait_for_selector(".follow-card")
-    assert page.locator(".follow-chip:not(.add)").count() == 1
+    page.wait_for_selector(".follow-chips")
+    assert page.locator(".follow-chip").count() == 1
     assert "ALEX" in page.locator(".follow-banner").inner_text().upper()
     page.close()
 
@@ -102,24 +82,17 @@ def test_an_unreadable_stored_value_gives_the_empty_default_without_an_error(bro
     page.evaluate(f"localStorage.setItem('{KEY}', '{{not json')")
     page.reload()
     page.locator('[data-tab="follow"]').click()
-    page.wait_for_selector(".follow-card")
-    assert page.locator(".follow-chip:not(.add)").count() == 0
+    page.wait_for_selector(".follow-chips")
+    assert page.locator(".follow-chip").count() == 0
     assert not errors
-    page.close()
-
-
-def test_the_opponent_roster_is_not_offered_when_it_is_not_published(browser):
-    page, _ = follow_tab(browser)
-    assert page.locator('[data-follow-team="AWAY"]').is_disabled()
-    assert "adverse" in page.locator(".follow-note").inner_text()
     page.close()
 
 
 def test_every_touch_target_is_at_least_44_px_on_a_phone(browser):
     page, _ = follow_tab(browser)
-    star(page, 7).click()
+    follow(page, 7)
     small = page.evaluate(
-        """() => [...document.querySelectorAll('.follow-star, .follow-chip, .follow-seg button, .follow-body')]
+        """() => [...document.querySelectorAll('.follow-pick-select, .follow-chip, .follow-seg button, .follow-body, .follow-cta, .follow-btn, .follow-more')]
           .map(e => { const r = e.getBoundingClientRect(); return [e.className, Math.round(r.width), Math.round(r.height)]; })
           .filter(([, w, h]) => w < 44 || h < 44)"""
     )
@@ -128,14 +101,18 @@ def test_every_touch_target_is_at_least_44_px_on_a_phone(browser):
     page.close()
 
 
-def test_the_detail_card_shows_the_tiles_the_chart_and_the_highlights_and_the_scope_toggle(browser):
+def test_the_card_shows_the_successes_the_highlights_and_the_scope_toggle_and_nothing_else(browser):
+    # -36, -39, -40, -106, -107: banner, Match / Set n, counts of successes, « Ses moments forts »; no form, no chart, no
+    # team switch, no percentage.
     page, errors = follow_tab(browser)
-    page.locator('[data-follow-open="HOME:7"]').first.click()
+    follow(page, 7)
     page.wait_for_selector(".follow-banner")
-    assert page.locator(".follow-cta").count() == 1, "a player not followed offers « Suivre »"
-    assert page.locator(".follow-tile").count() >= 1
-    assert "Points" in page.locator(".follow-tiles").inner_text()
-    assert page.locator(".follow-label", has_text="Moments forts").count() == 1
+    assert page.locator(".follow-cta").inner_text().strip().endswith("Suivi"), "the player chosen is followed"
+    assert "Points marqués" in page.locator(".follow-tiles").inner_text()
+    assert page.locator(".follow-label", has_text="Ses moments forts").count() == 1
+    for gone in (".follow-chart", ".follow-pill", ".follow-form", "[data-follow-team]", "[data-follow-form-info]", ".follow-roster", ".follow-list"):
+        assert page.locator(gone).count() == 0, gone
+    assert "%" not in page.locator(".follow-card-a").inner_text()
     page.locator('[data-follow-scope="set"]').click()
     assert page.locator('[data-follow-scope="set"]').get_attribute("aria-pressed") == "true"
     assert json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))["scope"] == "set"
@@ -143,37 +120,131 @@ def test_the_detail_card_shows_the_tiles_the_chart_and_the_highlights_and_the_sc
     page.close()
 
 
-FORMS = {"En forme", "Dans son rythme", "Dans le match", "Prend ses marques"}
-
-
-def test_every_home_card_carries_a_form_band_with_one_of_the_four_words(browser):
+def test_the_players_are_chosen_in_a_drop_box_by_jersey_number_and_only_the_free_ones_are_offered(browser):
+    # -24 to -26, -118: no player button on the page, one drop box « + Suivre un joueur » with the HOME players by jersey
+    # number and public position; choosing one follows it and shows its card; a player followed is not offered again;
+    # the drop box leaves when three are followed.
     page, errors = follow_tab(browser)
-    bands = [b.strip().lstrip("↗→●◔ ").strip() for b in page.locator(".follow-card .follow-form").all_inner_texts()]
-    assert len(bands) == 5
-    assert set(bands) <= FORMS, bands
+    assert page.evaluate("location.hash") == "#follow"
+    assert page.locator('[data-tab="follow"]').inner_text().strip() == "SUIVRE"
+    assert page.locator("button[data-follow-open], [data-follow-star], .follow-row, .follow-list").count() == 0
+    assert "Choisissez un joueur" in page.locator(".follow-pick").inner_text()
+    options = page.locator("#followPick option").all_inner_texts()
+    assert [o.split()[0] for o in options] == ["+", "#3", "#7", "#8", "#9", "#12"], options
+    assert any("Pointu" in o for o in options) and any("Libéro" in o for o in options)
+    follow(page, 7)
+    assert "ALEX" in page.locator(".follow-banner .name").inner_text().upper(), "the player chosen is shown"
+    assert "#7" not in " ".join(page.locator("#followPick option").all_inner_texts())
+    page.locator('.follow-chip [data-follow-open="HOME:7"]').click()
+    assert "ALEX" in page.locator(".follow-banner .name").inner_text().upper()
     assert not errors
     page.close()
 
 
-def test_form_bands_use_no_red_green_or_blue_and_the_icon_is_decorative(browser):
-    page, _ = follow_tab(browser)
-    colours = page.evaluate(
-        "[...document.querySelectorAll('.follow-form')].map(e => getComputedStyle(e).backgroundColor)"
-    )
-    allowed = {"rgb(42, 58, 82)", "rgb(33, 228, 223)"}
-    assert set(colours) <= allowed, colours
-    assert page.locator(".follow-form [aria-hidden='true']").count() == page.locator(".follow-form").count()
+def test_a_match_with_only_the_score_has_no_follow_tab_and_a_focus_match_follows_its_player(browser):
+    # -123 (2026-12-28): SCORE: the tab is absent (and the timeline takes its place when it was open); PLAYER (one player
+    # followed, match.focus.player): that player is followed and shown by default, with no drop box and no « Suivi » button;
+    # FULL: the drop box.
+    score = fixture()
+    score["match"]["detailLevel"] = "basic"
+    page, errors = open_spectator(browser, score, {"width": 390, "height": 844})
+    assert page.locator('[data-tab="follow"]').is_hidden()
+    assert page.locator(".spectator-nav.four-tabs").count() == 1
+    page.evaluate("location.hash = '#follow'; location.reload()")
+    page.wait_for_timeout(300)
+    assert page.locator('[data-tab="live-timeline"]').get_attribute("aria-selected") == "true"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth") and not errors
+    page.close()
+    focus = fixture()
+    focus["match"]["entryMode"] = "PLAYER"
+    focus["match"]["focus"] = {"player": 7}
+    page, errors = follow_tab(browser, data=focus)
+    assert "ALEX" in page.locator(".follow-banner .name").inner_text().upper()
+    assert page.locator(".follow-chip").count() == 1
+    assert page.locator("#followPick").count() == 0 and page.locator(".follow-cta").count() == 0
+    stored = json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))
+    assert [f["number"] for f in stored["followed"]] == ["7"] and stored["selected"]["number"] == "7"
+    assert not errors
+    page.close()
+    page, errors = follow_tab(browser)
+    assert page.locator('[data-tab="follow"]').is_visible() and page.locator("#followPick").is_visible()
     page.close()
 
 
-def test_the_banner_shows_the_form_and_the_info_button_explains_it(browser):
-    page, _ = follow_tab(browser)
-    page.locator('[data-follow-open="HOME:7"]').first.click()
-    assert page.locator(".follow-banner .follow-pill").count() == 1
-    assert page.locator(".follow-explain").count() == 0
-    page.locator("[data-follow-form-info]").click()
-    text = page.locator(".follow-explain").inner_text()
-    assert "allure du set en cours" in text and "Prend ses marques" in text
+def test_the_libero_card_shows_no_total_of_receptions(browser):
+    # -41 (2026-12-28): with the good receptions, a total would give the reception rate an opponent could read.
+    page, errors = follow_tab(browser)
+    follow(page, 3)
+    labels = page.locator(".follow-tile span").all_inner_texts()
+    assert labels == ["Défenses réussies", "Bonnes réceptions"], labels
+    assert not errors
+    page.close()
+
+
+def test_the_demo_match_lists_the_highlights_with_good_digs_newest_first_and_see_all(browser):
+    # -49 (2026-12-28): « Ses moments forts » of the player, newest first, with the good digs; five, then « Voir tout (n) ».
+    demo = json.loads((ROOT / "statistics" / "data" / "match_demo_v4.json").read_text(encoding="utf-8"))
+    page, errors = open_spectator(browser, demo, {"width": 390, "height": 844})
+    page.locator('[data-tab="follow"]').click()
+    follow(page, 4)
+    feed = page.locator(".follow-feed li")
+    assert feed.count() == 5
+    more = page.locator("[data-follow-more]")
+    total = int(more.inner_text().split("(")[1].rstrip(")"))
+    assert total > 5
+    sets = [int(t.split()[1]) for t in page.locator(".follow-feed .when").all_inner_texts()]
+    assert sets == sorted(sets, reverse=True), "newest first"
+    more.click()
+    assert feed.count() == total
+    assert "Belle défense" in page.locator(".follow-feed").inner_text()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert not errors
+    page.close()
+
+
+IPAD_MINI_LANDSCAPE = {"width": 1133, "height": 744}
+IPAD_MINI_PORTRAIT = {"width": 744, "height": 1133}
+
+
+def card(browser, viewport):
+    page, errors = open_spectator(browser, fixture(), viewport)
+    page.locator('[data-tab="follow"]').click()
+    follow(page, 7)
+    page.wait_for_selector(".follow-banner")
+    return page, errors
+
+
+def test_on_a_tablet_the_figures_are_left_and_the_highlights_right_on_a_phone_one_column(browser):
+    box = "s => { const r = document.querySelector(s).getBoundingClientRect(); return {x: r.x, y: r.y, b: r.bottom}; }"
+    for viewport in (IPAD_MINI_LANDSCAPE, IPAD_MINI_PORTRAIT, {"width": 1440, "height": 900}):
+        page, errors = card(browser, viewport)
+        fig, mom = page.evaluate(box, ".follow-figures"), page.evaluate(box, ".follow-moments")
+        assert mom["x"] > fig["x"] + 100, (viewport, fig, mom)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert not errors
+        page.close()
+    for viewport in ({"width": 390, "height": 844}, {"width": 360, "height": 740}):
+        page, errors = card(browser, viewport)
+        fig, mom = page.evaluate(box, ".follow-figures"), page.evaluate(box, ".follow-moments")
+        assert mom["y"] >= fig["b"] - 1 and abs(mom["x"] - fig["x"]) < 2, (viewport, fig, mom)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert not errors
+        page.close()
+
+
+def test_ipad_mini_landscape_shows_the_thin_top_line_under_the_tabs(browser):
+    # -83 (UI-SPECTATOR-15, -28): the tabs, then one thin line (score, set, live status, switches) under them.
+    page, errors = card(browser, IPAD_MINI_LANDSCAPE)
+    nav = page.evaluate("document.querySelector('.spectator-nav').getBoundingClientRect().toJSON()")
+    assert nav["top"] <= 10, ("the tabs come first", nav)
+    top = page.evaluate(
+        """() => ['#headerMatchScore', '.spectator-livebar', '#soundToggle'].map(s => {
+          const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; })"""
+    )
+    assert all(t >= nav["bottom"] - 1 and bottom <= nav["bottom"] + 48 for t, bottom in top), ("one thin line under the tabs", top)
+    assert "HOME" in page.locator("#headerMatchScore").inner_text() and "Sets" in page.locator("#headerMatchScore").inner_text()
+    assert page.evaluate("document.querySelector('.follow-banner').getBoundingClientRect().bottom") <= 744
+    assert not errors
     page.close()
 
 
@@ -228,7 +299,7 @@ def test_alerts_are_off_by_default_and_the_first_activation_explains_what_is_sen
 
 def test_a_followed_player_ace_raises_one_banner_after_the_hold_and_a_tap_opens_the_player(browser):
     page, errors = follow_tab(browser)
-    star(page, 7).click()
+    follow(page, 7)
     page.locator("[data-follow-alerts]").click()
     page.locator("[data-follow-alerts-inapp]").click()
     page.clock.install()
@@ -257,24 +328,9 @@ def test_nothing_is_raised_for_a_player_not_followed_or_while_the_switch_is_off(
     page.close()
 
 
-def test_the_caption_follows_the_state_and_the_bottom_strip_holds_team_and_form(browser):
-    page, errors = follow_tab(browser)
-    caption = page.locator(".follow-caption")
-    assert "Touchez l’étoile d’une carte" in caption.inner_text()
-    for n in (7, 8, 9):
-        star(page, n).click()
-    assert "Vous suivez 3 joueurs." in caption.inner_text()
-    strip = page.locator(".follow-strip")
-    assert strip.locator("[data-follow-team]").count() == 2
-    assert strip.locator("[data-follow-form-info]").count() == 1
-    assert "Mises à jour en direct" in page.locator(".follow-foot").inner_text()
-    assert not errors
-    page.close()
-
-
 def test_a_player_not_known_to_have_been_in_the_match_shows_dashes_not_zeros(browser):
     page, _ = follow_tab(browser)
-    page.locator('[data-follow-open="HOME:3"]').first.click()  # the libero of the fixture has no action and no line-up
+    follow(page, 3)  # the libero of the fixture has no action and no line-up
     values = page.locator(".follow-tile b").all_inner_texts()
     assert values and set(values) == {"–"}, values
     page.close()
@@ -285,7 +341,7 @@ def test_the_demonstration_label_appears_only_for_a_fixture(browser):
     data["match"]["status"] = "TEST_FIXTURE"
     page, _ = open_spectator(browser, data, {"width": 390, "height": 844})
     page.locator('[data-tab="follow"]').click()
-    page.wait_for_selector(".follow-card")
+    page.wait_for_selector(".follow-chips")
     assert "DONNÉES DE DÉMONSTRATION" in page.locator(".follow-demo").inner_text()
     page.close()
     page, _ = follow_tab(browser)
@@ -295,7 +351,7 @@ def test_the_demonstration_label_appears_only_for_a_fixture(browser):
 
 def test_a_new_highlight_carries_the_tag_for_60_seconds_and_history_never_does(browser):
     page, errors = follow_tab(browser)
-    page.locator('[data-follow-open="HOME:7"]').first.click()
+    follow(page, 7)
     assert page.locator(".follow-new").count() == 0, "what the player already had is not new"
     page.clock.install()
     push(page, with_ace_of_seven())
@@ -308,159 +364,10 @@ def test_a_new_highlight_carries_the_tag_for_60_seconds_and_history_never_does(b
     page.close()
 
 
-# ------------------------------------------------------------------ the board on a tablet (UI-SPECTATOR-FOLLOW-11 to -16)
-IPAD_MINI_LANDSCAPE = {"width": 1133, "height": 744}
-IPAD_MINI_PORTRAIT = {"width": 744, "height": 1133}
-
-BOARD = """() => {
-  const box = (s) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect();
-    return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) }; };
-  const roster = document.querySelector('.follow-roster');
-  const cards = [...document.querySelectorAll('.follow-roster .follow-card')].map(c => c.getBoundingClientRect());
-  const tops = [...new Set(cards.map(c => Math.round(c.top)))];
-  return {
-    main: box('.follow-main'), side: box('.follow-side'), roster: box('.follow-roster'),
-    columns: cards.filter(c => Math.round(c.top) === tops[0]).length,
-    square: cards.every(c => Math.abs(c.width - c.height) <= 1),
-    width: cards.length ? Math.round(cards[0].width) : 0,
-    visibleRows: roster ? Math.round(roster.clientHeight / (cards[0].height + 8)) : 0,
-    scrolls: roster ? roster.scrollHeight > roster.clientHeight + 1 : false,
-    clipped: [...document.querySelectorAll('.follow-form')].filter(f => f.scrollWidth > f.clientWidth + 1).length,
-    smallText: [...document.querySelectorAll('.follow-roster .follow-card *')].filter(e => e.offsetParent && e.children.length === 0
-      && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 11).length,
-    overlap: cards.some((a, i) => cards.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)),
-    hscroll: document.documentElement.scrollWidth > innerWidth,
-  };
-}"""
-
-
-def large_squad():
-    data = fixture()
-    data["players"] += [
-        {"playerId": f"x{n}", "teamId": "home", "number": n, "name": f"Extra{n}", "role": "OH"} for n in range(20, 30)
-    ]
-    return data
-
-
-def board(browser, viewport, data=None, select=True):
-    page, errors = open_spectator(browser, data or fixture(), viewport)
-    page.locator('[data-tab="follow"]').click()
-    page.wait_for_selector(".follow-card")
-    if select:
-        page.locator('[data-follow-open="HOME:7"]').first.click()
-        page.wait_for_selector(".follow-banner")
-    return page, errors, page.evaluate(BOARD)
-
-
-def test_landscape_tablet_puts_the_roster_left_3_wide_and_the_card_of_the_player_right(browser):
-    # -11, -13: roster 3 x 4 square cards on the left, the card of the player on the right; nothing overlaps or is cut.
-    page, errors, b = board(browser, IPAD_MINI_LANDSCAPE)
-    assert b["side"]["x"] < b["main"]["x"] and b["side"]["y"] == b["main"]["y"], b
-    assert b["columns"] == 3 and b["square"] and b["width"] >= 98, b
-    assert b["main"]["w"] > 1.8 * b["side"]["w"], "the card of the player is about twice the roster"
-    assert not b["overlap"] and b["clipped"] == 0 and b["smallText"] == 0 and not b["hscroll"], {
-        k: b[k] for k in ("overlap", "clipped", "smallText", "hscroll", "width")
-    }
-    assert not errors
-    page.close()
-
-
-def test_portrait_tablet_puts_the_roster_6_wide_above_the_card_of_the_player(browser):
-    # -12: roster 6 x 2 square cards above the card of the player.
-    page, errors, b = board(browser, IPAD_MINI_PORTRAIT)
-    assert b["side"]["y"] < b["main"]["y"] and b["side"]["x"] == b["main"]["x"], b
-    assert b["columns"] == 5, "five players: one row, six places"
-    assert b["square"] and b["width"] >= 98 and not b["overlap"] and b["clipped"] == 0 and b["smallText"] == 0, b
-    assert not b["hscroll"] and not errors
-    page.close()
-
-
-def test_a_squad_larger_than_12_scrolls_inside_the_roster_and_the_card_stays(browser):
-    # -14: capacity 12 cards (4 rows of 3 in landscape, 2 rows of 6 in portrait); beyond, the roster scrolls in place.
-    for viewport, rows, cols in ((IPAD_MINI_LANDSCAPE, 4, 3), (IPAD_MINI_PORTRAIT, 2, 6)):
-        page, errors, b = board(browser, viewport, large_squad())
-        assert b["columns"] == cols and b["visibleRows"] == rows and b["scrolls"], (viewport, b)
-        main_before = page.evaluate("document.querySelector('.follow-main').getBoundingClientRect().top")
-        page.evaluate("document.querySelector('.follow-roster').scrollTop = 1000")
-        assert page.evaluate("document.querySelector('.follow-main').getBoundingClientRect().top") == main_before
-        assert page.locator('[data-follow-open="HOME:29"]').first.is_visible(), "the last player is reached by scrolling"
-        assert not errors
-        page.close()
-
-
-def test_on_a_tablet_the_card_shows_the_status_as_a_dot_and_an_empty_card_invites_to_pick(browser):
-    # -32: status dot by the number (words kept for screen readers); with no player selected the right column invites.
-    page, errors, b = board(browser, IPAD_MINI_LANDSCAPE, select=False)
-    assert page.locator(".follow-pick").is_visible()
-    assert page.locator(".follow-pick").inner_text() == "Touchez un joueur pour voir sa fiche."
-    dot = page.locator('.follow-card:has([data-follow-open="HOME:7"]) .follow-dot')
-    if dot.count():  # only when the document carries the line-up of the last rally
-        assert dot.inner_text() in ("●", "○")
-        words = page.locator('.follow-card:has([data-follow-open="HOME:7"]) .follow-stt').bounding_box()
-        assert words["width"] <= 1 and words["height"] <= 1, "the words are kept for screen readers only"
-    page.close()
-    page, _ = follow_tab(browser)  # phone: no invitation and no dot, the roster cards keep their words
-    assert not page.locator(".follow-pick").is_visible()
-    assert page.locator(".follow-dot:visible").count() == 0
-    page.close()
-
-
-def test_the_phone_keeps_one_column_card_of_the_player_first_then_the_roster(browser):
-    # -15: below 648 px, one column, the card of the player above the roster, no horizontal scrolling from 360 px.
-    for viewport in ({"width": 390, "height": 844}, {"width": 360, "height": 740}):
-        page, errors, b = board(browser, viewport)
-        assert b["main"]["y"] < b["side"]["y"] and b["main"]["x"] == b["side"]["x"], (viewport, b)
-        assert b["columns"] == 2 and not b["hscroll"] and b["clipped"] == 0, (viewport, b)
-        assert not errors
-        page.close()
-
-
-def test_a_narrow_tablet_window_keeps_the_form_words_whole(browser):
-    # A split view on an iPad (660 px) and a landscape window under the iPad mini (1000 px): every card keeps the whole
-    # form word at 11 px at least, and the roster still shows 12 cards.
-    for viewport in ({"width": 660, "height": 900}, {"width": 1000, "height": 700}):
-        page, errors, b = board(browser, viewport, large_squad())
-        assert b["square"] and b["clipped"] == 0 and b["smallText"] == 0 and not b["overlap"], (viewport, b)
-        assert b["visibleRows"] * b["columns"] >= 12, ("capacity of 12 cards", viewport, b)
-        assert not b["hscroll"] and not errors
-        page.close()
-
-
-def test_ipad_mini_landscape_fits_the_whole_follow_grid_under_a_thin_top_line(browser):
-    # Variant B (-83, -85, -11, -13): the tabs, then one thin line (score, set, live status, switches) under them, no
-    # logo nor name (UI-SPECTATOR-28); the alert switch joins « MES JOUEURS »; the 12 cards (about 100 pt) and the card
-    # of the player end on the screen.
-    page, errors, b = board(browser, IPAD_MINI_LANDSCAPE, large_squad())
-    nav = page.evaluate("document.querySelector('.spectator-nav').getBoundingClientRect().toJSON()")
-    assert nav["top"] <= 10, ("the tabs come first", nav)
-    top = page.evaluate(
-        """() => ['#headerMatchScore', '.spectator-livebar', '#soundToggle'].map(s => {
-          const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; })"""
-    )
-    assert all(t >= nav["bottom"] - 1 and bottom <= nav["bottom"] + 48 for t, bottom in top), ("one thin line under the tabs", top)
-    assert "HOME" in page.locator("#headerMatchScore").inner_text() and "Sets" in page.locator("#headerMatchScore").inner_text()
-    nav_bottom = top[0][1]
-    alert = page.evaluate("document.querySelector('.follow-alertbar').getBoundingClientRect().toJSON()")
-    caption = page.evaluate("document.querySelector('.follow-caption').getBoundingClientRect().toJSON()")
-    assert alert["top"] < caption["bottom"] and alert["bottom"] > caption["top"], "the switch is on the top strip"
-    assert alert["top"] > nav_bottom
-    bottom = page.evaluate("Math.max(...['.follow-side', '.follow-main'].map(s => document.querySelector(s).getBoundingClientRect().bottom))")
-    assert bottom <= 744, ("the grid ends on the screen", bottom)
-    assert b["columns"] == 3 and b["visibleRows"] == 4 and 98 <= b["width"] <= 120, b
-    assert b["clipped"] == 0 and b["smallText"] == 0 and not b["overlap"], {k: b[k] for k in ("clipped", "smallText", "overlap", "width")}
-    cut = page.evaluate(
-        """() => [...document.querySelectorAll('.follow-roster .follow-card .nm, .follow-roster .follow-card small:not(.follow-stt)')]
-          .filter(e => e.scrollWidth > e.clientWidth + 1).map(e => e.textContent)"""
-    )
-    assert cut == [], ("names and positions are whole", cut)
-    assert not errors
-    page.close()
-
-
 def test_the_thin_top_line_is_only_for_a_landscape_tablet(browser):
     # Phone and portrait: the tabs, then the set bar and the switches; the header score is not shown.
     for viewport in ({"width": 390, "height": 844}, IPAD_MINI_PORTRAIT):
-        page, errors, _ = board(browser, viewport)
+        page, errors = card(browser, viewport)
         assert not page.locator("#headerMatchScore").is_visible()
         nav = page.evaluate("document.querySelector('.spectator-nav').getBoundingClientRect().bottom")
         bar = page.evaluate("document.querySelector('.spectator-livebar').getBoundingClientRect().top")

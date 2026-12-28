@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR` |
 | Status | Current |
-| Version | 1.33 |
+| Version | 1.34 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-28 |
 | Source of truth | `spectator.html`, `spectator.webmanifest`, `spectator.js` (`window.VolleySpectator`), `js/spectator-core.js` (state, view models), `js/spectator-graph.js` (`updateSetSelector`), `js/spectator-wmn.js` and `js/spectator-wmn-view.js` (What Matters Now), `spectator.css` |
@@ -99,10 +99,10 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | `UI-SPECTATOR-10` | `tests/spectator/test_share_link.py`, `tests/unit/sync-share-view.test.js` |
 | `UI-SPECTATOR-12` | `tests/spectator/test_supporter_link.py` |
 | `UI-SPECTATOR-13` | `tests/spectator/test_brand.py` |
-| `UI-SPECTATOR-15` | `tests/spectator/test_follow.py::test_ipad_mini_landscape_fits_the_whole_follow_grid_under_a_thin_top_line`, `::test_the_thin_top_line_is_only_for_a_landscape_tablet` |
+| `UI-SPECTATOR-15` | `tests/spectator/test_follow.py::test_ipad_mini_landscape_shows_the_thin_top_line_under_the_tabs`, `::test_the_thin_top_line_is_only_for_a_landscape_tablet` |
 | `UI-SPECTATOR-16` | `tests/unit/spectator-wmn.test.js` (detectors of phases 1 and 2, relevance, priority, lifetimes, cooldown, replacement, dismissal, replay); `tests/spectator/test_wmn.py` (player to watch on the reference match opening FOLLOW, switch kept on the device, unreadable value, brand and switches on one line on a phone, line and banner, place on every tab, nothing to say, match over, « Pourquoi ? », « Voir le contexte › », dismissal after a rebuild, new point without moving the page, correction, English, iPhone 13 and 360 px, iPad landscape) |
 | `UI-SPECTATOR-11` | `tests/spectator/test_club_link.py`, `tests/unit/sync-share-view.test.js` (list, states, match from the list) |
-| `UI-SPECTATOR-14` | `tests/spectator/test_follow.py` (roster, limit of three, slot colours, undo, add mode, persistence, unreadable value, opponent roster, 44 px targets); `tests/unit/spectator-follow-model.test.js` (the rules); `tests/unit/spectator-follow-stats.test.js` (tiles, points of the set, highlights); `tests/unit/spectator-follow-form.test.js` (four words, damping, set reset); `tests/unit/spectator-follow-alerts.test.js` (hold, 20 s grouping, history, deduplication); `test_follow.py` form bands, colours, explanation; `test_follow.py` detail card and scope toggle; `tests/spectator/test_ranking.py::test_archive_tabs_are_renamed_and_ranking_is_available` (five tabs) |
+| `UI-SPECTATOR-14` | `tests/spectator/test_follow.py` (drop box of the team, entry modes, limit of three, slot colours, undo, persistence, unreadable value, 44 px targets, card of the player, highlights); `tests/unit/spectator-follow-model.test.js` (the rules); `tests/unit/spectator-follow-stats.test.js` (tiles, highlights); `tests/unit/spectator-follow-alerts.test.js` (hold, 20 s grouping, history, deduplication); `test_follow.py` card of the player and scope toggle; `tests/spectator/test_ranking.py::test_archive_tabs_are_renamed_and_ranking_is_available` (five tabs) |
 | `UI-SPECTATOR-17` | `tests/spectator/test_notify.py` (no button when not followable, link by e-mail and waiting request, back from the e-mail link, password, « Plus tard », invitation once per match, at the end of a set, after 3 minutes, no button for a supporter, iPhone 13); `tests/spectator/test_share_link.py` (reads only); `tests/test_sys/test_notify_from_share.py` (real server) |
 | `UI-SPECTATOR-18` | `tests/spectator/test_clubs.py` (live matches first then clubs A → Z, search without accents, a live match without an account and back, club page, stable address of a club and of a team, older address with the id, unknown address, guest follow and waiting request, back from the e-mail link, signed-in follow, public match link, device without a server, iPhone 13) |
 | `UI-SPECTATOR-20` | `tests/spectator/test_clubs.py` (share the club: QR code, address, copy, system share, poster, close; share a team: its address; buttons and sheet fit the iPhone 13) |
@@ -114,7 +114,7 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | `UI-SPECTATOR-25` | `tests/spectator/test_club_identity.py` (full name and button with `target` and `rel`, nothing when empty, a non-http address is no link); `supabase/tests/database/032_club_public_identity.test.sql` (listed club gives both, a club without them gives null, an unlisted club has no page) |
 | `UI-SPECTATOR-26` | `tests/spectator/test_club_live.py` (tab first with a card per match, video button only with a channel, stickers and order on the wall, nothing without a live match, fits the phone); `supabase/tests/database/033_club_live_video.test.sql` (video false without channel, true with one, never the channel) |
 | `UI-SPECTATOR-27` | `tests/spectator/test_frozen_top.py` (iPhone 13, iPad portrait and landscape, computer); `tests/spectator/test_video.py::test_not_now_gives_the_usual_view_and_the_video_switch_brings_it_back`; `tests/spectator/test_video_share.py` |
-| `UI-SPECTATOR-28` | tests/spectator/test_wmn.py::test_the_tabs_come_first_and_the_switches_hold_on_one_line_on_a_phone; tests/spectator/test_follow.py::test_ipad_mini_landscape_fits_the_whole_follow_grid_under_a_thin_top_line, ::test_the_compact_top_leaves_no_gap_on_a_large_screen_with_little_content; tests/spectator/test_brand.py |
+| `UI-SPECTATOR-28` | tests/spectator/test_wmn.py::test_the_tabs_come_first_and_the_switches_hold_on_one_line_on_a_phone; tests/spectator/test_follow.py::test_ipad_mini_landscape_shows_the_thin_top_line_under_the_tabs, ::test_the_compact_top_leaves_no_gap_on_a_large_screen_with_little_content; tests/spectator/test_brand.py |
 
 ## 10. History
 
@@ -154,3 +154,4 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | 1.31 | 2026-12-28 | Header, tabs and set bar frozen at the top (new -27); Volley Horizon logo (-13); « Info » check box replaces REPÈRES ON (-16); tab CLASSEMENT in French (-02). |
 | 1.32 | 2026-12-28 | Tabs first, then the set bar and the Info / Son / Anim. check boxes on one line (new -28); no logo nor name on the match page (-13, -15, -27). |
 | 1.33 | 2026-12-28 | -28: with a shared match open, « Matchs du club » and the share state take their own line under the set bar on a phone. |
+| 1.34 | 2026-12-28 | -14: the tab is named SUIVRE and shows the variant A « fiche joueur » (UI-SPECTATOR-FOLLOW-116 to -122). |
