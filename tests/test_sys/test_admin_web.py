@@ -91,7 +91,7 @@ def test_16_login_and_the_club_of_the_admin(club, device):
     else:  # only one club: no choice in the top bar (UI-ADMIN-50), « Club » in the menu
         assert dev.page.locator("nav a[data-page=clubs]").inner_text().strip() == "Club"
     dev.page.locator("#adOut").click()  # 16.18
-    dev.page.wait_for_selector("#adForm", timeout=10000)
+    dev.page.wait_for_selector("#adForm", timeout=20000)  # the sign-out goes through the server, slow at times
 
 
 @needs_database

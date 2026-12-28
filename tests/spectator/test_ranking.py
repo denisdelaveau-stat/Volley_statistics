@@ -19,9 +19,29 @@ def test_archive_tabs_are_renamed_and_ranking_is_available(browser):
     assert page.locator('[data-tab="live-timeline"]').get_attribute("aria-selected") == "true"
     page.locator('[data-tab="ranking"]').click()
     assert page.locator('[data-panel="ranking"]').is_visible()
+    # Every word of the tab is French in French (UI-SPECTATOR-RANKING-11); the tab keeps its name.
+    assert page.locator("#rankingTitle").inner_text() == "Classement de l’équipe"
+    assert page.locator("#rankingView option").all_inner_texts() == ["Points marqués", "Erreurs", "Bilan"]
+    assert page.locator("#rankingCategory option").all_inner_texts() == ["Toutes", "Attaque", "Bloc", "Défense", "Réception", "Service"]
+    assert page.locator(".ranking-card").count() == 5
+    assert page.locator(".ranking-card h3").all_inner_texts() == ["Attaque", "Bloc", "Défense", "Réception", "Service"]
+    assert page.locator("#rankingModeTitle").inner_text() == "Points marqués"
+    assert "JSON" not in page.locator('[data-panel="ranking"]').inner_text()
+    assert not errors
+    page.close()
+
+
+def test_ranking_in_english_keeps_the_product_terms(browser):
+    page, errors = open_spectator(browser, ranking_fixture())
+    page.evaluate("localStorage.setItem('volleyLive.language.v1', JSON.stringify('en'))")
+    page.reload()
+    page.locator('[data-tab="ranking"]').click()
+    assert page.locator("#rankingTitle").inner_text() == "Roster Ranking"
     assert page.locator("#rankingView option").all_inner_texts() == ["Highlight", "Lowlight", "Delta"]
     assert page.locator("#rankingCategory option").all_inner_texts() == ["All", "Attack", "Block", "Defence", "Reception", "Service"]
-    assert page.locator(".ranking-card").count() == 5
+    assert page.locator(".ranking-card h3").first.inner_text() == "Attack"
+    page.locator("#rankingView").select_option("delta")
+    assert page.locator("#rankingModeTitle").inner_text() == "Delta"
     assert not errors
     page.close()
 
@@ -44,7 +64,7 @@ def test_ranking_filters_and_values_are_derived_from_official_json(browser):
     assert rows.nth(0).locator(".ranking-value b").inner_text() == "1"
 
     page.locator("#rankingView").select_option("delta")
-    assert page.locator("#rankingModeTitle").inner_text() == "Delta"
+    assert page.locator("#rankingModeTitle").inner_text() == "Bilan"
     assert rows.nth(0).locator(".ranking-player b").inner_text() == "Alex"
     assert rows.nth(0).locator(".ranking-value b").inner_text() == "2"
     assert rows.nth(1).locator(".ranking-value b").inner_text() == "0"
@@ -68,7 +88,7 @@ def test_ranking_empty_state_is_gray_zero_na_and_has_no_demo_values(browser):
     page, errors = open_spectator(browser, archive_v2([]), {"width": 390, "height": 844})
     page.locator('[data-tab="ranking"]').click()
     assert page.locator(".ranking-card.empty-ranking").count() == 5
-    assert page.locator(".ranking-empty strong").all_inner_texts() == ["NA"] * 5
+    assert page.locator(".ranking-empty strong").all_inner_texts() == ["Non disponible"] * 5
     assert page.locator(".ranking-empty span").all_inner_texts() == ["0"] * 5
     assert page.locator("#rankingSummary").inner_text() == "0 joueur · 0 action"
     color = page.locator(".ranking-empty strong").first.evaluate("e => getComputedStyle(e).color")
