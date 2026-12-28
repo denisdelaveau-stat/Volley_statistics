@@ -11,6 +11,7 @@
   var busy = false,
     message = '',
     ageChecked = false,
+    unfolded = false, // the card is folded to one line (variant A, 2026-12-28); the user unfolds it
     pwOpen = false; // « CHANGER DE MOT DE PASSE » opened by the user (the reset link opens it by itself)
   // The active club (SYS-SHARE-24): the clubs are read once the account is signed in, then kept in the account module.
   function clubPicker() {
@@ -49,9 +50,8 @@
   function $(id) {
     return document.getElementById(id);
   }
-  function innerHtml() {
-    var s = A.state(),
-      h = '<label class="field-label">' + esc(t('settings.account')) + '</label>';
+  function bodyHtml(s) {
+    var h = s.status === 'UNCONFIGURED' ? '<label class="field-label">' + esc(t('settings.account')) + '</label>' : '';
     if (s.status === 'UNCONFIGURED')
       return (
         h +
@@ -207,6 +207,27 @@
   function msgHtml() {
     return '<p class="acc-msg" id="accMsg" role="status" aria-live="polite">' + esc(message) + '</p>';
   }
+  // The card is one line: « Compte · Non connecté / e-mail · Se connecter › / Gérer ›». It unfolds by itself when it has
+  // something to say (a message, the reset link, the password box, a request running), never when not configured.
+  function innerHtml() {
+    var s = A.state();
+    if (s.status === 'UNCONFIGURED') return bodyHtml(s);
+    var shown = unfolded || !!message || !!s.recovery || pwOpen || busy,
+      signed = s.status === 'SIGNED_IN';
+    return (
+      '<button type="button" class="acc-fold" data-account-fold aria-expanded="' +
+      shown +
+      '"><span class="acc-fold-text"><span class="field-label">' +
+      esc(t('settings.account')) +
+      '</span><b>' +
+      esc(signed ? s.email : t('settings.account.out')) +
+      '</b></span><span class="acc-fold-go">' +
+      esc(t(signed ? 'settings.account.manage' : 'settings.account.open')) +
+      (shown ? ' ⌃' : ' ›') +
+      '</span></button>' +
+      (shown ? '<div class="acc-body">' + bodyHtml(s) + '</div>' : '')
+    );
+  }
   function cardHtml() {
     return '<div class="su-card su-account" id="accountCard">' + innerHtml() + '</div>';
   }
@@ -265,6 +286,7 @@
     redraw();
     A[kind](email, password).then(function (r) {
       busy = false;
+      if (r.ok && !r.needsConfirmation) unfolded = false;
       message = r.ok
         ? r.needsConfirmation
           ? t('settings.account.confirm')
@@ -335,10 +357,21 @@
     var el =
       e.target.closest &&
       e.target.closest(
-        '[data-account-in],[data-account-up],[data-account-out],[data-account-cfg],[data-account-delete],[data-account-link],' +
+        '[data-account-fold],[data-account-in],[data-account-up],[data-account-out],[data-account-cfg],[data-account-delete],[data-account-link],' +
           '[data-account-forgot],[data-account-pw],[data-account-pw-save],[data-account-pw-cancel]'
       );
     if (!el || el.disabled) return;
+    if (el.hasAttribute('data-account-fold')) {
+      // Closing also drops the message and the password box, which kept the card open.
+      var wasShown = el.getAttribute('aria-expanded') === 'true';
+      unfolded = !wasShown;
+      if (wasShown) {
+        message = '';
+        pwOpen = false;
+      }
+      redraw();
+      return;
+    }
     if (el.hasAttribute('data-account-forgot')) return forgot();
     if (el.hasAttribute('data-account-pw-save')) return savePassword();
     if (el.hasAttribute('data-account-pw') || el.hasAttribute('data-account-pw-cancel')) {
@@ -354,7 +387,11 @@
     else if (el.hasAttribute('data-account-link')) sendLink();
     else if (el.hasAttribute('data-account-in')) run('signIn');
     else if (el.hasAttribute('data-account-up')) run('signUp');
-    else A.signOut().then(redraw);
+    else
+      A.signOut().then(function () {
+        unfolded = false;
+        redraw();
+      });
   });
   // « Supprimer mon compte » (mock-up A): a sheet shows what is erased and what the clubs keep, then the word
   // SUPPRIMER typed enables the final button. The last admin of a club with other members is sent to the club page.

@@ -1,5 +1,6 @@
 """Privacy (migration 010, mock-ups 1A, 2A, 3 and 4): the « 15 ans ou plus » box of the sign-up, « Supprimer mon compte »
 with the word SUPPRIMER, « Supprimer du serveur » of a match, and the Confidentialité page. A stub replaces supabase-js."""
+from account_support import unfold_account
 from helpers import APP_URI
 
 STUB = """
@@ -68,6 +69,7 @@ def open_app(browser, signed_in=False, width=390, height=844):
 def test_sign_up_needs_the_15_or_older_box_and_sign_in_does_not(browser):
     page, errors = open_app(browser)
     page.locator("#homeSettings").click()
+    unfold_account(page)
     card = page.locator("#accountCard")
     assert "J’ai 15 ans ou plus" in card.inner_text()
     assert card.locator("a.acc-link").get_attribute("href") == "privacy.html"
@@ -91,6 +93,7 @@ def test_sign_up_needs_the_15_or_older_box_and_sign_in_does_not(browser):
 def test_delete_my_account_shows_the_preview_and_needs_the_word(browser):
     page, errors = open_app(browser, signed_in=True)
     page.locator("#homeSettings").click()
+    unfold_account(page)
     page.locator("[data-account-delete]").click()
     sheet = page.locator("#accDeleteSheet")
     sheet.locator("#accDeleteWord").wait_for()
@@ -116,6 +119,7 @@ def test_delete_my_account_shows_the_preview_and_needs_the_word(browser):
 def test_cancel_keeps_the_account(browser):
     page, errors = open_app(browser, signed_in=True)
     page.locator("#homeSettings").click()
+    unfold_account(page)
     page.locator("[data-account-delete]").click()
     page.locator("#accDeleteWord").wait_for()
     page.locator("#accDeleteSheet [data-delete-close]").click()
@@ -129,6 +133,7 @@ def test_the_last_admin_of_a_club_is_sent_to_the_club_page(browser):
     page, errors = open_app(browser, signed_in=True)
     page.evaluate("window.__preview = { blockingClubs: [{ id: 'club-1', name: 'US Horizon' }], erasedMatches: 0, keptMatches: 3 }")
     page.locator("#homeSettings").click()
+    unfold_account(page)
     page.locator("[data-account-delete]").click()
     sheet = page.locator("#accDeleteSheet")
     sheet.locator(".acc-delete-warn").wait_for()
@@ -142,6 +147,7 @@ def test_the_last_admin_of_a_club_is_sent_to_the_club_page(browser):
 def test_delete_sheet_fits_the_iphone_13(browser):
     page, errors = open_app(browser, signed_in=True)
     page.locator("#homeSettings").click()
+    unfold_account(page)
     page.locator("[data-account-delete]").click()
     page.locator("#accDeleteWord").wait_for()
     box = page.locator("#accDeleteSheet").bounding_box()

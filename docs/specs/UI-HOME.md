@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.32 |
+| Version | 1.33 |
 | Applies to | Volley Horizon v1.30.0 |
 | Last review | 2026-12-28 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
@@ -71,6 +71,7 @@ it, the navigation between screens, and Settings.
 | `UI-HOME-28` | **Setting « Écran de démarrage »** (product owner, 2026-12-19, mock-up A). After « Thème », a card « Écran de démarrage » holds one box « Afficher l’animation au lancement » (« « Voir plus loin » · une touche pour la passer »), ticked by default. The change is stored at once, like the theme (`volleyLive.splash.v1`: `on` / `off`); unticked, the animation of `-21` never plays, even when forced by `?splash`. | Product owner |
 | `UI-HOME-29` | **Forgotten password** (product owner, 2026-12-19, mock-up A). Signed out, a link « Mot de passe oublié ? » under « SE CONNECTER » / « CRÉER UN COMPTE » needs the typed e-mail (« Saisissez votre adresse e-mail. »), not the « 15 ans ou plus » box, and asks the server for a reset e-mail; the card says « E-mail envoyé à {e-mail}. Ouvrez le lien sur cet appareil pour choisir un nouveau mot de passe. » or the reason of a refusal. The link opens this page on this device, signed in and in recovery (event `PASSWORD_RECOVERY`, or a link used within an hour of the request, key `volleyLive.reset.v1`): Settings open by themselves on a box « NOUVEAU MOT DE PASSE » (« Vous êtes connecté par le lien reçu. Choisissez votre nouveau mot de passe. »), with the new password, its confirmation, « ENREGISTRER » and « ANNULER ». Fewer than 8 characters or two different entries are refused with a message and the typed values stay; saved, the card says « Mot de passe enregistré. » and the box closes. « ANNULER » keeps the account signed in with its password unchanged. Signed in, « CHANGER DE MOT DE PASSE » opens the same box. | SYS-SHARE-29 |
 | `UI-HOME-30` | **Settings buttons at the top** (product owner 2026-12-28). On the Settings page the two buttons « ← ACCUEIL » and « ENREGISTRER » sit right under the title, above the cards, not at the bottom of the page; the « Réglages enregistrés. » message is shown under them. | User request 2026-12-28 |
+| `UI-HOME-31` | **Folded account card** (product owner 2026-12-28, variant A). The card « Compte » of Settings is one line (about 56 px): « Compte », « Non connecté » or the e-mail address, and « Se connecter ›» or « Gérer ›»; a tap unfolds it (the sign-in form or the account), a second tap folds it. It unfolds by itself when it has something to say (a message, the reset link, the password box, a request running) and folds again after a successful sign-in or a sign-out. When the server is not configured the key form stays open. | User request 2026-12-28 |
 
 ## 5. States, errors and edge cases
 
@@ -125,6 +126,7 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | `UI-HOME-29` | `tests/home/test_account.py::test_forgot_password_sends_the_reset_e_mail_to_the_typed_address`, `::test_back_from_the_reset_link_settings_open_on_the_new_password`, `::test_signed_in_the_password_can_be_changed_or_the_box_cancelled`; `tests/unit/sync-account.test.js` « forgot password » |
 | `UI-HOME-16` | `tests/coach/test_player_sheet.py::test_the_sheet_lists_the_indicators_of_the_position_in_one_list` (no card in Réglages, no tier on the sheet) |
 | `UI-HOME-30` | tests/home/test_role.py::test_the_settings_buttons_are_at_the_top_of_the_page |
+| `UI-HOME-31` | tests/home/test_account.py::test_the_account_card_is_one_line_until_it_is_opened |
 
 ## 10. History
 
@@ -163,3 +165,4 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.30 | 2026-12-24 | Match format removed from Settings (`-09`); theme « Intense » removed, three themes (`-04`, `-12`). |
 | 1.31 | 2026-12-27 | Lot C review (audit 2026-12-27): only the French texts of index.html in « vous », the Settings subtitle « Langue, thème et rôle ». No requirement changes. |
 | 1.32 | 2026-12-28 | Settings: « ← ACCUEIL » and « ENREGISTRER » at the top of the page |
+| 1.33 | 2026-12-28 | Settings: the card Compte is folded to one line (variant A, UI-HOME-31) |

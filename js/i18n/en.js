@@ -93,6 +93,8 @@ window.VolleyI18nMessages.en = {
   'settings.adminOpen': 'WEB ADMINISTRATION',
   'settings.adminDetail': 'clubs, teams, players, numbers',
   'settings.account': 'Account',
+  'settings.account.open': 'Sign in',
+  'settings.account.manage': 'Manage',
   'settings.account.out': 'Not signed in',
   'settings.account.outHint':
     'Without an account, matches stay on this device. With an account, they can be synchronized and found on another device.',

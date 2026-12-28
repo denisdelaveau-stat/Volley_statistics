@@ -1,7 +1,7 @@
 """Account card of Settings and account pill of Home (js/sync-account-ui.js, slice A2). A stub replaces supabase-js."""
 import json
 
-from account_support import STUB
+from account_support import STUB, unfold_account, unfold_when_folded
 from helpers import APP_URI
 
 
@@ -33,6 +33,7 @@ def test_without_configuration_the_card_says_matches_stay_local(browser):
 def test_unconfigured_card_saves_the_public_key_and_refuses_a_secret_one(browser):
     page, errors = open_app(browser, configured=False)
     page.locator("#homeSettings").click()
+    unfold_account(page)
     page.locator("[data-account-cfg]").click()
     assert "Saisis" in page.locator("#accMsg").inner_text()
     page.fill("#accCfgKey", "sb_secret_abc")
@@ -45,6 +46,7 @@ def test_unconfigured_card_saves_the_public_key_and_refuses_a_secret_one(browser
     stored = json.loads(page.evaluate("localStorage.getItem('volleyLive.syncConfig.v1')"))
     assert stored["key"] == "sb_publishable_test" and stored["url"].startswith("https://")
     page.locator("#homeSettings").click()
+    unfold_account(page)
     assert page.locator("[data-account-in]").count() == 1
     assert errors == []
 
@@ -52,6 +54,7 @@ def test_unconfigured_card_saves_the_public_key_and_refuses_a_secret_one(browser
 def test_signed_out_card_asks_for_credentials_and_refuses_empty_ones(browser):
     page, errors = open_app(browser)
     page.locator("#homeSettings").click()
+    unfold_account(page)
     assert "Non connecté" in page.locator("#accountCard").inner_text()
     assert page.locator("#homeAccountPill").is_hidden()
     page.locator("[data-account-in]").click()
@@ -62,6 +65,7 @@ def test_signed_out_card_asks_for_credentials_and_refuses_empty_ones(browser):
 def test_sign_in_shows_the_account_and_the_home_pill_then_sign_out_hides_them(browser):
     page, errors = open_app(browser)
     page.locator("#homeSettings").click()
+    unfold_account(page)
     page.fill("#accEmail", "coach@exemple.com")
     page.fill("#accPassword", "wrong-pass")
     page.locator("[data-account-in]").click()
@@ -70,7 +74,7 @@ def test_sign_in_shows_the_account_and_the_home_pill_then_sign_out_hides_them(br
     assert page.locator("#accEmail").input_value() == "coach@exemple.com"
     page.fill("#accPassword", "good-password")
     page.locator("[data-account-in]").click()
-    page.wait_for_timeout(200)
+    unfold_when_folded(page)
     assert page.locator("[data-account-email]").inner_text() == "coach@exemple.com"
     assert "PROFIL INDIVIDUEL" in page.locator("#accountCard").inner_text()
     page.locator("#settingsBack").click()
@@ -78,6 +82,7 @@ def test_sign_in_shows_the_account_and_the_home_pill_then_sign_out_hides_them(br
     assert "coach@exemple.com" in page.locator("#homeAccountPill").get_attribute("title")
     page.locator("#homeAccountPill").click()
     assert page.locator("#settingsScreen").is_visible()
+    unfold_account(page)
     page.locator("[data-account-out]").click()
     page.wait_for_timeout(150)
     assert "Non connecté" in page.locator("#accountCard").inner_text()
@@ -88,6 +93,7 @@ def test_sign_in_shows_the_account_and_the_home_pill_then_sign_out_hides_them(br
 def test_sign_up_with_confirmation_tells_the_user_to_confirm_the_e_mail(browser):
     page, errors = open_app(browser)
     page.locator("#homeSettings").click()
+    unfold_account(page)
     page.fill("#accEmail", "new@exemple.com")
     page.fill("#accPassword", "good-password")
     page.locator("#accAge").check()
@@ -102,6 +108,7 @@ def test_card_fits_a_phone_and_an_ipad_without_horizontal_scroll(browser):
     for width, height in ((390, 844), (820, 1180)):
         page, errors = open_app(browser, width=width, height=height)
         page.locator("#homeSettings").click()
+        unfold_account(page)
         overflow = page.locator("#accountCard").evaluate("e => e.scrollWidth - e.clientWidth")
         assert overflow <= 0
         assert errors == []
@@ -111,6 +118,7 @@ def test_card_fits_a_phone_and_an_ipad_without_horizontal_scroll(browser):
 def test_a_link_by_e_mail_needs_the_box_and_an_address_then_says_where_it_went(browser):
     page, errors = open_app(browser)
     page.locator("#homeSettings").click()
+    unfold_account(page)
     link = page.locator("[data-account-link]")
     assert link.inner_text() == "RECEVOIR UN LIEN PAR E-MAIL"
     assert link.is_disabled()
@@ -134,6 +142,7 @@ def test_a_link_by_e_mail_needs_the_box_and_an_address_then_says_where_it_went(b
 def test_forgot_password_sends_the_reset_e_mail_to_the_typed_address(browser):
     page, errors = open_app(browser)
     page.locator("#homeSettings").click()
+    unfold_account(page)
     page.locator("[data-account-forgot]").click()
     assert "Saisissez votre adresse" in page.locator("#accMsg").inner_text()
     page.fill("#accEmail", "coach@club.fr")
@@ -172,9 +181,11 @@ def test_back_from_the_reset_link_settings_open_on_the_new_password(browser):
 def test_signed_in_the_password_can_be_changed_or_the_box_cancelled(browser):
     page, errors = open_app(browser)
     page.locator("#homeSettings").click()
+    unfold_account(page)
     page.fill("#accEmail", "coach@club.fr")
     page.fill("#accPassword", "password1")
     page.locator("[data-account-in]").click()
+    unfold_when_folded(page)
     page.locator("[data-account-pw]").wait_for(state="visible")
     page.locator("[data-account-pw]").click()
     assert page.locator("#accNewPw").is_visible()
@@ -183,3 +194,29 @@ def test_signed_in_the_password_can_be_changed_or_the_box_cancelled(browser):
     assert page.locator("[data-account-pw]").is_visible()
     assert page.evaluate("window.__newPassword") is None
     assert errors == []
+
+
+def test_the_account_card_is_one_line_until_it_is_opened(browser):
+    # UI-HOME-31 (variant A, 2026-12-28): folded to one line; a tap shows the form; it opens by itself when it has a message
+    page, errors = open_app(browser)
+    page.locator("#homeSettings").click()
+    card = page.locator("#accountCard")
+    assert card.bounding_box()["height"] < 90, "one line, not a quarter of the page"
+    assert "Non connecté" in card.inner_text() and "Se connecter" in card.inner_text()
+    assert page.locator("#accEmail").count() == 0
+    page.locator("[data-account-fold]").click()
+    assert page.locator("#accEmail").is_visible() and page.locator("[data-account-fold]").get_attribute("aria-expanded") == "true"
+    page.locator("[data-account-in]").click()  # empty fields: the message keeps the card open
+    page.wait_for_timeout(150)
+    assert page.locator("#accMsg").inner_text() != ""
+    page.fill("#accEmail", "coach@exemple.com")
+    page.fill("#accPassword", "good-password")
+    page.locator("[data-account-in]").click()
+    page.wait_for_timeout(250)
+    assert page.locator("#accEmail").count() == 0, "folded again once signed in"
+    assert "coach@exemple.com" in card.inner_text() and "Gérer" in card.inner_text()
+    assert card.bounding_box()["height"] < 90
+    page.locator("[data-account-fold]").click()
+    assert "PROFIL INDIVIDUEL" in card.inner_text()
+    assert errors == []
+    page.close()
