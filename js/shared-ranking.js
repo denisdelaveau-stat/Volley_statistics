@@ -73,7 +73,8 @@
     if (v == null) return 'NA';
     return row.rate !== undefined ? Math.round(v) + ' %' : signedPercent(v);
   }
-  function rows(data, category, mode) {
+  // `publicOnly` (spectator): the order never depends on the errors.
+  function rows(data, category, mode, publicOnly) {
     return (data.rows[category] || [])
       .map(function (row) {
         row.delta = row.points - row.errors;
@@ -89,7 +90,9 @@
             a.first - b.first
           );
         if (mode === 'highlight')
-          return b.points - a.points || a.errors - b.errors || b.total - a.total || a.first - b.first;
+          return (
+            b.points - a.points || (publicOnly ? 0 : a.errors - b.errors) || b.total - a.total || a.first - b.first
+          );
         if (mode === 'lowlight')
           return b.errors - a.errors || b.points - a.points || b.total - a.total || a.first - b.first;
         return (
@@ -129,7 +132,9 @@
             })
           : mode === 'delta'
             ? points(row.points, category) + ' − ' + row.errors + ' err'
-            : points(row.points, category) + ' · ' + row.errors + ' err',
+            : options.publicOnly
+              ? points(row.points, category)
+              : points(row.points, category) + ' · ' + row.errors + ' err',
       extra = options.attempts
         ? '<small class="ranking-extra">' +
           esc(t('ranking.attempts', { n: row.total })) +
@@ -173,7 +178,7 @@
   // else « NA »).
   function card(category, data, mode, options) {
     options = options || {};
-    var list = rows(data, category.key, mode),
+    var list = rows(data, category.key, mode, options.publicOnly),
       title = '<h3>' + (options.title != null ? esc(options.title) : category.title) + (options.tool || '') + '</h3>';
     if (!list.length)
       return (

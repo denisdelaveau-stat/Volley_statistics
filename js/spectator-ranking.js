@@ -10,7 +10,8 @@
     R = window.VolleyRanking;
 
   function renderRanking() {
-    var mode = $('rankingView').value,
+    // One public view (UI-SPECTATOR-RANKING-12, 2026-12-28): the points scored, never the errors of a player.
+    var mode = 'highlight',
       categoryValue = $('rankingCategory').value,
       coach = null;
     try {
@@ -38,6 +39,7 @@
         return R.card(category, source, mode, {
           title: t('spectator.rankingCat.' + category.key),
           empty: t('spectator.rankingNotAvailable'),
+          publicOnly: true,
         });
       })
       .join('');

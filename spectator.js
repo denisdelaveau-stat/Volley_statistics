@@ -164,7 +164,6 @@
         render();
       });
     });
-    $('rankingView').addEventListener('change', renderRanking);
     $('rankingCategory').addEventListener('change', renderRanking);
     $('evolutionSet').addEventListener('change', function () {
       if (!st.raw) return;
