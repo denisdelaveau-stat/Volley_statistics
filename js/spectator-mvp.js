@@ -68,7 +68,8 @@
     el.id = 'spectatorMvp';
     el.className = 'spectator-mvp';
     el.hidden = true;
-    nav.insertAdjacentElement('afterend', el);
+    // Under the frozen top block (UI-SPECTATOR-27): the strip scrolls with the page.
+    (nav.closest('.spectator-top') || nav).insertAdjacentElement('afterend', el);
     return el;
   }
   function renderStrip(d) {

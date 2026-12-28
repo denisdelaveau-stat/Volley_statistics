@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-GRAPH` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.3 |
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-28 |
 | Source of truth | `js/spectator-graph.js` (`renderValueRows`, `deltaChartMarkup`, `renderGraphs`, `updateSetSelector`), `js/spectator-core.js` (rally model), `spectator.js` (scroll, « Dernier point »), `spectator.html` (`[data-panel="live-graph"]`), `spectator.css` |
@@ -34,7 +34,7 @@ rows and two charts of the HOME − AWAY difference.
 | `UI-SPECTATOR-GRAPH-04` | Both panels render the same rally list: cells and chart points of a rally share its key and line up within one CSS pixel; curves use uniform colours. | Product (v1.18.0) |
 | `UI-SPECTATOR-GRAPH-05` | Every cell has an accessible name (« HOME 12, Side-out, rallye 8 », « AWAY, 3 fautes cumulées, 1 nouvelle faute sur ce rallye, rallye 8 »), every chart a summary (« Évolution du score, Set n. HOME a, AWAY b. Delta plus d. ») and each point a title (« Rallye n · delta d »). | Accessibility |
 | `UI-SPECTATOR-GRAPH-06` | Without rally, « Aucun rallye disponible » and « Les axes restent disponibles sans point de données fabriqué. ». | UI-SPECTATOR-05 |
-| `UI-SPECTATOR-GRAPH-07` | The board scrolls horizontally when it shows more rallies than the screen holds (its width comes from the label column, the rally width and the number of rallies shown; on a phone, 5 rallies fit with no scroll, labels 70 px and rallies 50 px at ≤ 480 px); on a phone (≤ 600 px) the row labels and the chart labels stay at the left while the rallies scroll; scrolling away from the latest rally of the live set shows « Dernier point », which scrolls back; new data does not force the scroll position. | Product |
+| `UI-SPECTATOR-GRAPH-07` | The board scrolls horizontally when it shows more rallies than the screen holds (its width comes from the label column, the rally width and the number of rallies shown; on a phone, 5 rallies fit with no scroll, labels 70 px and rallies 50 px at ≤ 480 px); on a phone (≤ 600 px) the row labels, the chart labels and the titles « Évolution du score » / « Évolution des fautes » stay at the left while the rallies scroll; scrolling away from the latest rally of the live set shows « Dernier point », which scrolls back; new data does not force the scroll position. | Product |
 | `UI-SPECTATOR-GRAPH-08` | Selecting a set rebuilds score and faults for that set at once; a correction or undo rebuilds the whole set without stale points. | UI-SPECTATOR-04 |
 
 ## 5. States, errors and edge cases
@@ -79,3 +79,4 @@ motion respected. Texts: `spectator.*` keys.
 | 1.0 | 2026-11-28 | First version; replaces `docs/archive/superseded-specs/VolleyLive_Score_Fault_Evolution_View_Specification_v1.0.md`, `docs/archive/superseded-specs/SCORE_FAULT_EVOLUTION_VIEW_v1.18.0.md` and `docs/archive/superseded-specs/LIVE_GRAPH_UPDATE_v1.17.0.md`. |
 | 1.1 | 2026-12-27 | Lot C2 review (audit 2026-12-27), against the diff of its sources since 2026-11-28: spectator-graph.js unchanged but for its spec comment; spectator.css changed no rule of the graphs (What Matters Now, follow, overlays, club pages, compact iPad top); spectator.html and spectator.js gained the tabs and parts of other specs (FOLLOW, MVP, share link, What Matters Now). No requirement changes. |
 | 1.2 | 2026-12-28 | Phone: 5 rallies fit, width from CSS variables, labels sticky at the left at ≤ 600 px, 70/50 px at ≤ 480 px (GRAPH-07). |
+| 1.3 | 2026-12-28 | Phone: the two titles stay at the left while the curves scroll (GRAPH-07). |

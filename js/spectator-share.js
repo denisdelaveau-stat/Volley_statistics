@@ -147,7 +147,8 @@
     if (!bar) {
       bar = document.createElement('div');
       bar.id = 'shareBanner';
-      head.insertAdjacentElement('afterend', bar);
+      // Under the frozen top block (UI-SPECTATOR-27): the banner scrolls with the page.
+      (head.closest('.spectator-top') || head).insertAdjacentElement('afterend', bar);
     }
     bar.className = 'share-banner share-' + b.tone;
     bar.textContent = b.text;

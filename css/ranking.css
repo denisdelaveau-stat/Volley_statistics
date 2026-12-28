@@ -258,11 +258,28 @@
   }
 }
 @media (max-width: 480px) {
+  /* Phone: a compact header (user request 2026-12-28): no « VUE SPECTATEUR » line, a smaller title, « Vue » and
+     « Catégorie » side by side. */
   .ranking-heading {
-    padding: 13px;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+  .ranking-panel .ranking-heading > div > p {
+    display: none;
+  }
+  .ranking-heading h1 {
+    margin-top: 0;
+    font-size: 20px;
+  }
+  .ranking-heading > div > span {
+    margin-top: 2px;
+    font-size: 12px;
   }
   .ranking-filters {
-    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .ranking-filters label {
+    gap: 3px;
   }
   .ranking-section {
     padding: 10px;

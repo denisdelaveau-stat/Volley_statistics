@@ -37,6 +37,17 @@ a {
   min-height: 100vh;
   padding: 0 16px 16px;
 }
+/* Header, tabs and set bar frozen at the top while the page scrolls, as the tab bar of the Coach View
+   (UI-SPECTATOR-27, user request 2026-12-28). Opaque, so the content passes under it. */
+.spectator-top {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  /* See-through and blurred: at the top of the page it blends with the page gradient; over the content it hides it. */
+  background: color-mix(in srgb, var(--vl-bg-page, #0a1628) 72%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
 .spectator-header {
   min-height: 84px;
   display: grid;
@@ -586,6 +597,9 @@ a {
   position: relative;
   z-index: 1;
 }
+.rally-no {
+  display: none;
+}
 .rally-caption {
   position: absolute;
   left: 50%;
@@ -740,6 +754,11 @@ a {
     min-height: 44px; /* touch target, SYS-DESIGN */
     font-size: 12px;
   }
+  /* As high as the « Plus anciennes | Plus récentes » box (44 px buttons + its border), so « Nombre d’actions » sits on
+     the line of « En haut » (user request 2026-12-28). */
+  .timeline-panel .timeline-filterbar .window-size {
+    height: 46px;
+  }
   .timeline-panel .timeline-board {
     overflow-x: hidden;
   }
@@ -846,6 +865,13 @@ a {
     width: 56px;
     height: 18px;
     font-size: 11px;
+  }
+  /* The number alone: « Rallye 12 » would wrap (user request 2026-12-28). */
+  .timeline-panel .rally-full {
+    display: none;
+  }
+  .timeline-panel .rally-no {
+    display: inline;
   }
   .timeline-panel .event-first {
     display: block;
@@ -1362,6 +1388,15 @@ a {
     z-index: 2;
     background: var(--sp-panel, #04223f);
   }
+  /* The titles « Évolution du score » and « Évolution des fautes » stay in place while the curves scroll (user
+     request 2026-12-28): as wide as the screen at most, held at the left of the scroll area. */
+  .evolution-panel > .evolution-heading {
+    position: sticky;
+    left: 10px;
+    z-index: 2;
+    width: max-content;
+    max-width: calc(100vw - 72px);
+  }
 }
 @media (max-width: 480px) {
   :root {
@@ -1433,14 +1468,13 @@ a {
   font-size: 22px;
   letter-spacing: 0.5px;
 }
+/* The Volley Horizon logo (icons/icon-192.png) beside the name, as in the admin console (user request 2026-12-28). */
 .brand-ball {
   width: 30px;
   height: 30px;
-  fill: none;
-  stroke: var(--vl-accent);
-  stroke-width: 2.1;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+  flex: 0 0 auto;
+  border-radius: 26%;
+  object-fit: cover;
 }
 .brand-wordmark {
   display: flex;
@@ -1973,8 +2007,9 @@ a {
   }
 }
 @media (max-width: 480px) {
+  /* Each tab at least as wide as its name (« CLASSEMENT », user request 2026-12-28), the rest shared. */
   .spectator-nav {
-    grid-template-columns: 36px repeat(5, minmax(0, 1fr));
+    grid-template-columns: 36px repeat(5, minmax(max-content, 1fr));
   }
   .spectator-nav button {
     padding: 2px;
@@ -2135,6 +2170,16 @@ a {
     display: contents;
   }
   .spectator-app > :not(.spectator-header):not(.spectator-livebar) {
+    grid-column: 1 / -1;
+  }
+  /* The frozen top block keeps the one-line header of this layout: the same columns as the page. */
+  .spectator-top {
+    display: grid;
+    grid-template-columns: inherit;
+    column-gap: inherit;
+    align-items: center;
+  }
+  .spectator-top > .spectator-nav {
     grid-column: 1 / -1;
   }
   .spectator-brand {

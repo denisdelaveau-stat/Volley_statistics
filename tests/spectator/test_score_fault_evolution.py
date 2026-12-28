@@ -239,8 +239,15 @@ def test_phone_graph_fits_five_rallies_and_keeps_its_labels_at_the_left(browser)
     left = board.bounding_box()["x"]
     page.locator("#graphWindowSize").select_option("all")
     page.wait_for_timeout(200)
+    titles = [page.locator(sel).bounding_box() for sel in ("#scoreGraphTitle", "#faultGraphTitle")]
     board.evaluate("e => { e.scrollLeft = e.scrollWidth; }")
     page.wait_for_timeout(100)
+    assert board.evaluate("e => e.scrollLeft") > 50
+    # The two titles do not move with the curves (user request 2026-12-28) and stay on screen.
+    for sel, before in zip(("#scoreGraphTitle", "#faultGraphTitle"), titles):
+        now = page.locator(sel).bounding_box()
+        assert abs(now["x"] - before["x"]) < 1, (sel, before, now)
+        assert now["x"] >= 0 and now["x"] + now["width"] <= 390
     for label in (page.locator("#scoreRows .row-label").first, page.locator(".chart-y-labels").first):
         box = label.bounding_box()
         assert left - 1 <= box["x"] <= left + 12

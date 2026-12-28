@@ -33,13 +33,14 @@
       return true;
     }
   }
+  // The « Info » check box, beside « Son » and « Anim. » (user request 2026-12-28; was the button « REPÈRES ON »).
   function renderToggle() {
-    var button = $('wmnToggle');
-    if (!button) return;
+    var box = $('wmnToggle'),
+      label = $('infoCheck');
+    if (!box) return;
     var on = enabled();
-    button.textContent = t(on ? 'spectator.wmn.toggleOn' : 'spectator.wmn.toggleOff');
-    button.setAttribute('aria-pressed', on ? 'true' : 'false');
-    button.classList.toggle('off', !on);
+    box.checked = on;
+    if (label) label.title = t(on ? 'spectator.wmn.infoOn' : 'spectator.wmn.infoOff');
   }
 
   function now() {
@@ -239,9 +240,9 @@
     card.dataset.bound = '1';
     var toggle = $('wmnToggle');
     if (toggle)
-      toggle.addEventListener('click', function () {
+      toggle.addEventListener('change', function () {
         try {
-          localStorage.setItem(ENABLED_KEY, enabled() ? 'false' : 'true');
+          localStorage.setItem(ENABLED_KEY, toggle.checked ? 'true' : 'false');
         } catch (e) {}
         renderToggle();
         update(); // switched on again: starts from the current points, nothing held meanwhile is shown late

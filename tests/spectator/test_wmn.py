@@ -177,21 +177,22 @@ def test_ipad_landscape_card_spans_the_width_under_the_thin_top_line(browser):
 
 
 def test_the_insights_switch_turns_every_insight_off_and_is_kept_on_the_device(browser):
-    # Variant A of the switch (-72, -73, -76): « REPÈRES ON / OFF » beside « SON ON », on by default.
+    # The « Info » check box beside « Son » and « Anim. » (user request 2026-12-28), checked by default.
     page, errors = open_spectator(browser, archive_v2(rows(MOMENTUM)))
     toggle = page.locator("#wmnToggle")
-    assert toggle.inner_text() == "REPÈRES ON" and toggle.get_attribute("aria-pressed") == "true"
+    assert page.locator("#infoCheck").inner_text() == "Info" and toggle.is_checked()
+    assert page.locator("#infoCheck").get_attribute("title") == "Infos en direct affichées"
     assert not card(page)["hidden"]
-    toggle.click()
-    assert toggle.inner_text() == "REPÈRES OFF" and toggle.get_attribute("aria-pressed") == "false"
+    page.click("#infoCheck")
+    assert not toggle.is_checked() and page.locator("#infoCheck").get_attribute("title") == "Infos en direct masquées"
     assert card(page)["hidden"]
     assert page.evaluate("localStorage.getItem('volleySpectator.insights.enabled')") == "false"
     page.reload()
     page.wait_for_timeout(100)
-    assert page.locator("#wmnToggle").inner_text() == "REPÈRES OFF" and card(page)["hidden"]
+    assert not page.locator("#wmnToggle").is_checked() and card(page)["hidden"]
     page.evaluate("d => window.VolleySpectator.setArchive(d)", archive_v2(rows(SET_POINT)))
     assert card(page)["hidden"], "switched off: not even a set point"
-    page.locator("#wmnToggle").click()
+    page.click("#infoCheck")
     assert card(page)["type"] == "CRITICAL_SCORE", "switched on again: from the current points"
     assert errors == []
     page.close()
@@ -202,23 +203,27 @@ def test_an_unreadable_switch_value_reads_as_on(browser):
     page.evaluate("localStorage.setItem('volleySpectator.insights.enabled', '{oops')")
     page.reload()
     page.wait_for_timeout(100)
-    assert page.locator("#wmnToggle").inner_text() == "REPÈRES ON" and not card(page)["hidden"]
+    assert page.locator("#wmnToggle").is_checked() and not card(page)["hidden"]
     page.close()
 
 
 def test_the_brand_and_the_switches_hold_on_one_line_on_a_phone(browser):
-    # « REPÈRES ON », then the « Son » and « Anim. » check boxes, 44 px each (UI-SPECTATOR-CELEBRATIONS-40).
+    # The « Info », « Son » and « Anim. » check boxes, 44 px each (UI-SPECTATOR-CELEBRATIONS-40, -16).
+    # The brand shows the Volley Horizon logo (user request 2026-12-28).
     for viewport in [IPHONE_13, {"width": 360, "height": 740}]:
         page, errors = open_spectator(browser, archive_v2(rows(MOMENTUM)), viewport=viewport)
-        for _ in range(2):  # ON, then OFF (the longer words)
+        assert page.locator(".spectator-brand img.brand-logo").get_attribute("src") == "icons/icon-192.png"
+        assert page.evaluate("document.querySelector('.spectator-brand img').naturalWidth") > 0
+        for _ in range(2):  # checked, then not checked
             brand, wmn, sound, anim = page.evaluate(
-                """() => ['.spectator-brand', '#wmnToggle', '#soundCheck', '#animCheck'].map(s => document.querySelector(s).getBoundingClientRect().toJSON())"""
+                """() => ['.spectator-brand', '#infoCheck', '#soundCheck', '#animCheck'].map(s => document.querySelector(s).getBoundingClientRect().toJSON())"""
             )
             assert brand["right"] <= wmn["left"] - 4 and wmn["right"] <= sound["left"], (viewport, brand, wmn)
             assert sound["right"] <= anim["left"] and anim["right"] <= viewport["width"], (viewport, sound, anim)
-            assert wmn["height"] >= 36 and sound["width"] >= 44 and anim["width"] >= 44
+            assert wmn["width"] >= 44 and sound["width"] >= 44 and anim["width"] >= 44
+            assert abs(wmn["height"] - sound["height"]) < 1
             assert wmn["top"] == sound["top"] == anim["top"] or abs(wmn["top"] - anim["top"]) < 6
-            page.click("#wmnToggle")
+            page.click("#infoCheck")
             page.click("#soundCheck")
             page.click("#animCheck")
         page.close()

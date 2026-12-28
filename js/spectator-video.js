@@ -163,7 +163,8 @@
       '</div><div class="video-wmn" id="videoWmn"></div></div></div>' +
       '<div class="video-panels" id="videoPanels"></div>' +
       '<div class="video-delay-sheet" id="videoDelaySheet" role="dialog" aria-labelledby="videoDelayTitle" hidden></div>';
-    header.insertAdjacentElement('afterend', stage);
+    // After the frozen top block (UI-SPECTATOR-27), not inside it: the video scrolls with the page.
+    (header.closest('.spectator-top') || header).insertAdjacentElement('afterend', stage);
     frame = stage.querySelector('#videoFrame');
     stage.addEventListener('click', onClick);
   }

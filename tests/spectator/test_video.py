@@ -49,10 +49,13 @@ def test_not_now_gives_the_usual_view_and_the_video_switch_brings_it_back(browse
     assert page.locator("#videoStage").is_hidden()
     assert page.locator(".spectator-nav").is_visible()
     # The set bar and the panels are back in their place, in the page order.
+    # The set bar is back at the end of the frozen top block (UI-SPECTATOR-27), before the insight line and the tabs.
+    top = page.evaluate("[...document.querySelector('.spectator-top').children].map(e => e.className).join(' | ')")
+    assert top.split(' | ')[-1] == 'spectator-livebar', top
     order = page.evaluate(
         "() => [...document.querySelector('#spectatorApp').children].map(e => e.id || e.className || e.tagName).join(' ')"
     )
-    assert order.index("spectator-livebar") < order.index("wmnCard") < order.index("MAIN")
+    assert order.index("spectator-top") < order.index("wmnCard") < order.index("MAIN")
     # The switch is at the end of the set bar while the video is off, next to the delay pill while it is on.
     assert page.locator(".spectator-livebar #videoToggle").inner_text() == "▶ VIDÉO"
     page.click("#videoToggle")

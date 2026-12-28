@@ -49,7 +49,8 @@ def test_a_trusted_spectator_sees_the_button_and_the_invitation_and_adds_the_vid
     assert page.locator("#videoAdd").inner_text() == "＋ VIDÉO"
     invite = page.locator("#videoInvite")
     assert invite.is_visible() and "Vous filmez ce match sur Twitch ?" in invite.inner_text()
-    assert page.evaluate("document.querySelector('#videoInvite').previousElementSibling.classList.contains('spectator-livebar')")
+    # Right under the frozen top block that holds the set bar (UI-SPECTATOR-27).
+    assert page.evaluate("document.querySelector('#videoInvite').previousElementSibling.classList.contains('spectator-top')")
     page.click("#videoInviteGo")
     sheet = page.locator("#videoShareSheet")
     assert sheet.is_visible()
