@@ -250,6 +250,10 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
+  /* The spectator tab has one filter only (the Category): the full width. */
+  .ranking-panel .ranking-filters {
+    grid-template-columns: 1fr;
+  }
   .ranking-filters label {
     min-width: 0;
   }
@@ -258,8 +262,7 @@
   }
 }
 @media (max-width: 480px) {
-  /* Phone: a compact header (user request 2026-12-28): no « VUE SPECTATEUR » line, a smaller title, « Vue » and
-     « Catégorie » side by side. */
+  /* Phone: a compact header (user request 2026-12-28): no « VUE SPECTATEUR » line, a smaller title, the « Catégorie » list. */
   .ranking-heading {
     gap: 10px;
     padding: 10px 12px;
