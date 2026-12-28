@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-GRAPH` |
 | Status | Current |
-| Version | 1.4 |
+| Version | 1.5 |
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-28 |
 | Source of truth | `js/spectator-graph.js` (`renderValueRows`, `deltaChartMarkup`, `renderGraphs`, `updateSetSelector`), `js/spectator-core.js` (rally model), `spectator.js` (scroll, « Dernier point »), `spectator.html` (`[data-panel="live-graph"]`), `spectator.css` |
@@ -36,6 +36,7 @@ rows and two charts of the HOME − AWAY difference.
 | `UI-SPECTATOR-GRAPH-06` | Without rally, « Aucun rallye disponible » and « Les axes restent disponibles sans point de données fabriqué. ». | UI-SPECTATOR-05 |
 | `UI-SPECTATOR-GRAPH-07` | The board scrolls horizontally when it shows more rallies than the screen holds (its width comes from the label column, the rally width and the number of rallies shown; on a phone, 5 rallies fit with no scroll, labels 70 px and rallies 50 px at ≤ 480 px); on a phone (≤ 600 px) the row labels, the chart labels and the titles « Évolution du score » / « Évolution des fautes » stay at the left while the rallies scroll, and « Points joués », the legend Side-out / Break and the fault caption stay in place under the visible part of the curves (2026-12-28); scrolling away from the latest rally of the live set shows « Dernier point », which scrolls back; new data does not force the scroll position. | Product |
 | `UI-SPECTATOR-GRAPH-08` | Selecting a set rebuilds score and faults for that set at once; a correction or undo rebuilds the whole set without stale points. | UI-SPECTATOR-04 |
+| `UI-SPECTATOR-GRAPH-09` | **Money time**, as on the coach's charts (UI-PLAYER-CARD-164): on the two charts, a gold bar marks the rally where a team reaches 20 points (10 in the deciding set: set 5, or set 3 in a best-of-3 match), and the zone from it to the end of the set is hatched gold and labelled « MONEY TIME », drawn behind the curve. The rally is looked for in the whole set: when the chart shows only the end of it, the whole chart is hatched with no bar. A set that stays under the limit has none. | User request 2026-12-28 |
 
 ## 5. States, errors and edge cases
 
@@ -70,6 +71,7 @@ motion respected. Texts: `spectator.*` keys.
 | `UI-SPECTATOR-GRAPH-04` | `tests/spectator/test_score_fault_evolution.py::test_exact_alignment_within_one_css_pixel_and_uniform_curve_colors`, `::test_visual_regression_score_fault_evolution_three_viewports` |
 | `UI-SPECTATOR-GRAPH-05`, `-06` | `tests/spectator/test_score_fault_evolution.py::test_empty_one_rally_accessibility_keyboard_touch_and_reduced_motion`; `tests/spectator/test_live_graph.py::test_live_graph_has_empty_state_and_basic_does_not_invent_actions` |
 | `UI-SPECTATOR-GRAPH-07` | `tests/spectator/test_score_fault_evolution.py::test_history_browse_return_live_and_live_replay_data_parity`, `::test_phone_graph_fits_five_rallies_and_keeps_its_labels_and_legends_in_place`; `tests/spectator/test_live_graph.py::test_responsive_internal_scrolling_accessibility_and_offline_cache` |
+| `UI-SPECTATOR-GRAPH-09` | `tests/spectator/test_live_graph.py::test_money_time_marks_the_last_five_points_of_the_set_on_both_charts_as_on_the_coach_side` |
 | `UI-SPECTATOR-GRAPH-08` | `tests/spectator/test_score_fault_evolution.py::test_set_selection_resets_score_and_faults_and_filters_atomically`, `::test_undo_rebuilds_without_stale_points_and_missing_classification_is_neutral` |
 
 ## 10. History
@@ -81,3 +83,4 @@ motion respected. Texts: `spectator.*` keys.
 | 1.2 | 2026-12-28 | Phone: 5 rallies fit, width from CSS variables, labels sticky at the left at ≤ 600 px, 70/50 px at ≤ 480 px (GRAPH-07). |
 | 1.3 | 2026-12-28 | Phone: the two titles stay at the left while the curves scroll (GRAPH-07). |
 | 1.4 | 2026-12-28 | -07: « Points joués », the legend and the fault caption stay in place while the curves scroll on a phone. |
+| 1.5 | 2026-12-28 | Money time on the two charts, as on the coach side (-09). |

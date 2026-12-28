@@ -2456,3 +2456,49 @@ a {
 .hdr-check[hidden] {
   display: none;
 }
+
+/* « Money time » on the two charts of GRAPH, as on the coach's score-gap charts (UI-SPECTATOR-GRAPH, -126 of the follow tab). */
+.sp-money-zone {
+  fill: rgba(245, 179, 1, 0.1);
+}
+.sp-money-hatch {
+  stroke: rgba(245, 179, 1, 0.45);
+  stroke-width: 2;
+}
+.sp-money-line {
+  stroke: #f5b301;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.sp-money-label {
+  fill: #f5b301;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.06em;
+}
+
+/* « Money time » on the TIMELINE (variant B of 2026-12-28): the rallies from the one where a team reaches 20 are hatched
+   gold, a gold bar and the label « MONEY TIME » at the rally that opens it (under it when the newest rally is first). */
+.tl-row.money {
+  background: repeating-linear-gradient(135deg, rgba(245, 179, 1, 0.12) 0 4px, rgba(245, 179, 1, 0.02) 4px 8px);
+}
+.tl-row.money-start {
+  box-shadow: inset 0 2px 0 #f5b301;
+}
+.tl-row.money-start::before {
+  content: attr(data-money-label);
+  position: absolute;
+  top: 2px;
+  right: 8px;
+  color: #f5b301;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.06em;
+}
+.tl-row.money-start.newest-first {
+  box-shadow: inset 0 -2px 0 #f5b301;
+}
+.tl-row.money-start.newest-first::before {
+  top: auto;
+  bottom: 2px;
+}
