@@ -23,7 +23,7 @@ def fixture():
 def follow_tab(browser, viewport=None, data=None):
     page, errors = open_spectator(browser, data or fixture(), viewport or {"width": 390, "height": 844})
     page.locator('[data-tab="follow"]').click()
-    page.wait_for_selector(".follow-chips")
+    page.wait_for_selector(".follow-chips", state="attached")
     return page, errors
 
 
@@ -32,35 +32,38 @@ def follow(page, number):
     page.locator("#followPick").select_option(f"HOME:{number}")
 
 
-def unfollow(page, number):
-    """The player is shown (its chip), then the « Suivi » button of the card."""
-    page.locator(f'.follow-chip [data-follow-open="HOME:{number}"]').click()
-    page.locator(".follow-cta").click()
-
-
-def test_following_is_limited_to_three_and_the_fourth_is_refused_with_a_message(browser):
+def test_only_one_player_is_followed_and_choosing_another_replaces_it(browser):
+    # -124 (2026-12-28): one player at most; the drop box keeps every HOME player and shows the one followed; choosing
+    # another replaces the first (no chip, no limit message); the empty choice stops following.
     page, errors = follow_tab(browser)
-    for n in (7, 8, 9):
-        follow(page, n)
-    assert page.locator(".follow-chip").count() == 3
-    assert page.locator("#followPick").count() == 0, "no drop box when three are followed"
-    assert "Vous suivez 3 joueurs." in page.locator(".follow-caption").inner_text()
+    follow(page, 7)
+    follow(page, 8)
+    stored = json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))
+    assert [f["number"] for f in stored["followed"]] == ["8"] and stored["selected"]["number"] == "8"
+    assert page.locator(".follow-chip, .follow-caption").count() == 0
+    assert page.locator("#followPick").input_value() == "HOME:8"
+    assert page.locator("#followPick option").count() == 6, "every player stays in the list"
+    assert "ALEX" not in page.locator("#followPick option:checked").inner_text().upper()
+    page.locator("#followPick").select_option("")
+    stored = json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))
+    assert stored["followed"] == [] and page.locator(".follow-figures").count() == 0
     assert not errors
     page.close()
 
 
-def test_slots_keep_their_colour_and_an_unfollow_can_be_undone(browser):
-    page, _ = follow_tab(browser)
-    for n in (7, 8, 9):
-        follow(page, n)
-    colours = page.evaluate("[...document.querySelectorAll('.follow-chip')].map(c => c.style.getPropertyValue('--slot'))")
-    assert colours == ["#21e4df", "#b497f5", "#ffd15b"]
-    unfollow(page, 8)
-    assert "Joueur retiré" in page.locator(".follow-toast").inner_text()
-    assert page.locator(".follow-chip").count() == 2
-    page.locator("[data-follow-undo]").click()
-    colours = page.evaluate("[...document.querySelectorAll('.follow-chip')].map(c => c.style.getPropertyValue('--slot'))")
-    assert colours == ["#21e4df", "#b497f5", "#ffd15b"], "back in the same slot"
+def test_an_old_save_with_three_followed_players_keeps_only_the_selected_one(browser):
+    page, errors = follow_tab(browser)
+    follow(page, 7)
+    saved = json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))
+    for n, slot in (("8", 1), ("9", 2)):
+        saved["followed"].append({"team": "HOME", "number": n, "name": "X", "playerId": None, "slot": slot})
+    saved["selected"] = {"team": "HOME", "number": "8"}
+    page.evaluate("(v) => localStorage.setItem('%s', JSON.stringify(v))" % KEY, saved)
+    page.reload()
+    page.wait_for_selector(".follow-figures")
+    stored = json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))
+    assert [f["number"] for f in stored["followed"]] == ["8"]
+    assert not errors
     page.close()
 
 
@@ -71,9 +74,8 @@ def test_the_choice_stays_on_the_device_and_survives_a_reload(browser):
     assert [f["number"] for f in stored["followed"]] == ["7"]
     assert stored["selected"] == {"team": "HOME", "number": "7"}
     page.reload()
-    page.wait_for_selector(".follow-chips")
-    assert page.locator(".follow-chip").count() == 1
-    assert "ALEX" in page.locator(".follow-banner").inner_text().upper()
+    page.wait_for_selector(".follow-chips", state="attached")
+    assert page.locator("#followPick").input_value() == "HOME:7" and "ALEX" in page.locator("#followPick option:checked").inner_text().upper()
     page.close()
 
 
@@ -82,8 +84,8 @@ def test_an_unreadable_stored_value_gives_the_empty_default_without_an_error(bro
     page.evaluate(f"localStorage.setItem('{KEY}', '{{not json')")
     page.reload()
     page.locator('[data-tab="follow"]').click()
-    page.wait_for_selector(".follow-chips")
-    assert page.locator(".follow-chip").count() == 0
+    page.wait_for_selector(".follow-chips", state="attached")
+    assert page.locator(".follow-figures").count() == 0
     assert not errors
     page.close()
 
@@ -102,12 +104,13 @@ def test_every_touch_target_is_at_least_44_px_on_a_phone(browser):
 
 
 def test_the_card_shows_the_successes_the_highlights_and_the_scope_toggle_and_nothing_else(browser):
-    # -36, -39, -40, -106, -107: banner, Match / Set n, counts of successes, « Ses moments forts »; no form, no chart, no
+    # -36, -39, -40, -106, -107, -125: no card of the player (the drop box names it), Match / Set n, counts of successes, « Ses moments forts »; no form, no chart, no
     # team switch, no percentage.
     page, errors = follow_tab(browser)
     follow(page, 7)
-    page.wait_for_selector(".follow-banner")
-    assert page.locator(".follow-cta").inner_text().strip().endswith("Suivi"), "the player chosen is followed"
+    page.wait_for_selector(".follow-figures")
+    assert "#7" in page.locator("#followPick option:checked").inner_text().upper(), "the player is named in the drop box, no card of the player"
+    assert page.locator(".follow-banner, .follow-cta, .follow-card-a .name").count() == 0
     assert "Points marqués" in page.locator(".follow-tiles").inner_text()
     assert page.locator(".follow-label", has_text="Ses moments forts").count() == 1
     for gone in (".follow-chart", ".follow-pill", ".follow-form", "[data-follow-team]", "[data-follow-form-info]", ".follow-roster", ".follow-list"):
@@ -120,10 +123,10 @@ def test_the_card_shows_the_successes_the_highlights_and_the_scope_toggle_and_no
     page.close()
 
 
-def test_the_players_are_chosen_in_a_drop_box_by_jersey_number_and_only_the_free_ones_are_offered(browser):
+def test_the_players_are_chosen_in_a_drop_box_by_jersey_number(browser):
     # -24 to -26, -118: no player button on the page, one drop box « + Suivre un joueur » with the HOME players by jersey
-    # number and public position; choosing one follows it and shows its card; a player followed is not offered again;
-    # the drop box leaves when three are followed.
+    # number and public position; choosing one follows it and shows its card; 
+    # the player followed stays in the list.
     page, errors = follow_tab(browser)
     assert page.evaluate("location.hash") == "#follow"
     assert page.locator('[data-tab="follow"]').inner_text().strip() == "SUIVRE"
@@ -133,10 +136,8 @@ def test_the_players_are_chosen_in_a_drop_box_by_jersey_number_and_only_the_free
     assert [o.split()[0] for o in options] == ["+", "#3", "#7", "#8", "#9", "#12"], options
     assert any("Pointu" in o for o in options) and any("Libéro" in o for o in options)
     follow(page, 7)
-    assert "ALEX" in page.locator(".follow-banner .name").inner_text().upper(), "the player chosen is shown"
-    assert "#7" not in " ".join(page.locator("#followPick option").all_inner_texts())
-    page.locator('.follow-chip [data-follow-open="HOME:7"]').click()
-    assert "ALEX" in page.locator(".follow-banner .name").inner_text().upper()
+    assert "ALEX" in page.locator("#followPick option:checked").inner_text().upper(), "the player chosen is shown in the drop box"
+    assert "#7" in " ".join(page.locator("#followPick option").all_inner_texts()), "the player followed stays in the list"
     assert not errors
     page.close()
 
@@ -159,9 +160,8 @@ def test_a_match_with_only_the_score_has_no_follow_tab_and_a_focus_match_follows
     focus["match"]["entryMode"] = "PLAYER"
     focus["match"]["focus"] = {"player": 7}
     page, errors = follow_tab(browser, data=focus)
-    assert "ALEX" in page.locator(".follow-banner .name").inner_text().upper()
-    assert page.locator(".follow-chip").count() == 1
-    assert page.locator("#followPick").count() == 0 and page.locator(".follow-cta").count() == 0
+    assert "ALEX" in page.locator(".follow-pick-fixed").inner_text().upper() and page.locator("#followPick").count() == 0
+    assert page.locator(".follow-figures").is_visible()
     stored = json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))
     assert [f["number"] for f in stored["followed"]] == ["7"] and stored["selected"]["number"] == "7"
     assert not errors
@@ -210,7 +210,7 @@ def card(browser, viewport):
     page, errors = open_spectator(browser, fixture(), viewport)
     page.locator('[data-tab="follow"]').click()
     follow(page, 7)
-    page.wait_for_selector(".follow-banner")
+    page.wait_for_selector(".follow-figures")
     return page, errors
 
 
@@ -243,7 +243,7 @@ def test_ipad_mini_landscape_shows_the_thin_top_line_under_the_tabs(browser):
     )
     assert all(t >= nav["bottom"] - 1 and bottom <= nav["bottom"] + 48 for t, bottom in top), ("one thin line under the tabs", top)
     assert "HOME" in page.locator("#headerMatchScore").inner_text() and "Sets" in page.locator("#headerMatchScore").inner_text()
-    assert page.evaluate("document.querySelector('.follow-banner').getBoundingClientRect().bottom") <= 744
+    assert page.evaluate("document.querySelector('.follow-pick-select').getBoundingClientRect().bottom") <= 744
     assert not errors
     page.close()
 
@@ -341,7 +341,7 @@ def test_the_demonstration_label_appears_only_for_a_fixture(browser):
     data["match"]["status"] = "TEST_FIXTURE"
     page, _ = open_spectator(browser, data, {"width": 390, "height": 844})
     page.locator('[data-tab="follow"]').click()
-    page.wait_for_selector(".follow-chips")
+    page.wait_for_selector(".follow-chips", state="attached")
     assert "DONNÉES DE DÉMONSTRATION" in page.locator(".follow-demo").inner_text()
     page.close()
     page, _ = follow_tab(browser)

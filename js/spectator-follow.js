@@ -1,4 +1,4 @@
-/* SUIVRE tab of the Spectator View, variant A « fiche joueur » (2026-12-28): the followed players (up to three) as
+/* SUIVRE tab of the Spectator View, variant A « fiche joueur » (2026-12-28): the followed player (one) as
  * chips, one player card at a time (4 counts of successes and the player's highlights), the list of the team opened by
  * « + Suivre » to follow a player. The rules are in js/spectator-follow-model.js; what is followed is kept
  * on the device only (UI-SPECTATOR-FOLLOW-03, -29). Spec: docs/specs/UI-SPECTATOR-FOLLOW.md. */
@@ -73,6 +73,20 @@
       var back = document.querySelector('[data-tab="live-timeline"]');
       if (back) back.click();
     }
+  }
+  // One player followed at most: older saves with several keep the selected one (or the first).
+  function keepOne() {
+    var s = load();
+    if (s.followed.length < 2) return;
+    var keep =
+      s.followed.filter(function (f) {
+        return s.selected && s.selected.team === f.team && s.selected.number === f.number;
+      })[0] || s.followed[0];
+    s.followed.slice().forEach(function (f) {
+      if (f !== keep) s = M.unfollow(s, f.team, f).state;
+    });
+    S = s;
+    save();
   }
   // A match entered for one player: that player is followed and shown by default (nobody else has data).
   function followFocus(R) {
@@ -269,67 +283,43 @@
       '</button></div>'
     );
   }
-  function slotStyle(slot) {
-    return slot == null ? '' : ' style="--slot:' + M.SLOT_COLORS[slot] + '"';
-  }
   function key(team, p) {
     return team + ':' + p.number;
   }
 
-  // The followed players as chips (number in the slot colour, first name); a tap opens the card of the player (-17).
-  function chipsHtml(R) {
-    var s = load(),
-      html = '';
-    s.followed.forEach(function (f) {
-      if (focusNumber() && f.number !== focusNumber()) return;
-      var p = (R[f.team] || []).filter(function (x) {
-          return x.number === f.number;
-        })[0] || { number: f.number, name: f.name, position: '' },
-        sel = s.selected && s.selected.team === f.team && s.selected.number === f.number;
-      html +=
-        '<div class="follow-chip' +
-        (sel ? ' selected' : '') +
-        '"' +
-        slotStyle(f.slot) +
-        '><button type="button" class="follow-body" data-follow-open="' +
-        esc(key(f.team, p)) +
-        '" aria-pressed="' +
-        !!sel +
-        '" aria-label="' +
-        esc(t('spectator.follow.open', { name: p.name })) +
-        '"><span class="n">' +
-        esc(p.number) +
-        '</span><b>' +
-        esc(firstName(p.name)) +
-        '</b></button></div>';
-    });
-    return html;
+  // « #n Name · position · status », the line of a player in the drop box.
+  function optionText(R, p) {
+    var stt = statusLabel(status(R.coach, 'HOME', p));
+    return '#' + p.number + ' ' + p.name + ' · ' + [roleLabel(p.position), stt].filter(Boolean).join(' · ');
   }
-  function firstName(name) {
-    return String(name).split(' ')[0];
-  }
-  // The drop box « + Suivre un joueur »: the HOME players not followed yet, by jersey number; shown only when there is
-  // a place (three at most) and a player to choose (UI-SPECTATOR-FOLLOW-118). Choosing one follows it and shows its card.
+  // The drop box (one player followed at most, UI-SPECTATOR-FOLLOW-124): every HOME player by jersey number, the followed one
+  // chosen; only for a whole-team entry. Choosing another player replaces the followed one.
   function pickHtml(R) {
     var s = load(),
-      free = (R.HOME || []).filter(function (p) {
-        return !M.find(s, 'HOME', p);
-      });
-    if (entryMode() !== 'FULL' || s.followed.length >= M.MAX || !free.length) return '';
+      cur = s.followed[0],
+      list = R.HOME || [];
+    if (entryMode() === 'PLAYER' && cur) {
+      var fp = list.filter(function (p) {
+        return p.number === cur.number;
+      })[0];
+      return fp ? '<div class="follow-pick-select follow-pick-fixed">' + esc(optionText(R, fp)) + '</div>' : '';
+    }
+    if (entryMode() !== 'FULL' || !list.length) return '';
     return (
       '<select class="follow-pick-select" id="followPick" data-follow-pick aria-label="' +
       esc(t('spectator.follow.add')) +
       '"><option value="">' +
       esc(t('spectator.follow.add')) +
       '</option>' +
-      free
+      list
         .map(function (p) {
-          var stt = statusLabel(status(R.coach, 'HOME', p));
           return (
             '<option value="' +
             esc(key('HOME', p)) +
-            '">' +
-            esc('#' + p.number + ' ' + p.name + ' · ' + [roleLabel(p.position), stt].filter(Boolean).join(' · ')) +
+            '"' +
+            (cur && cur.team === 'HOME' && cur.number === p.number ? ' selected' : '') +
+            '>' +
+            esc(optionText(R, p)) +
             '</option>'
           );
         })
@@ -337,7 +327,7 @@
       '</select>'
     );
   }
-  // The card of the selected player: ghost number, name, position and status, the star that follows or unfollows.
+  // The card of the selected player: the figures and the highlights (the name, position and status are in the drop box).
   function bannerHtml(R) {
     var s = load();
     if (!s.selected) return '';
@@ -345,43 +335,7 @@
       return x.number === s.selected.number;
     })[0];
     if (!p) return '';
-    var f = M.find(s, s.selected.team, p),
-      stt = statusLabel(status(R.coach, s.selected.team, p)),
-      k = key(s.selected.team, p);
-    return (
-      '<div class="follow-card-a"><section class="follow-banner"' +
-      slotStyle(f ? f.slot : null) +
-      '><span class="ghost" aria-hidden="true">' +
-      esc(p.number) +
-      '</span><div class="name">' +
-      esc(p.name) +
-      '</div><div class="meta">' +
-      esc(roleLabel(p.position)) +
-      '</div>' +
-      (stt
-        ? '<div class="follow-stt' +
-          (status(R.coach, s.selected.team, p) === 'ON' ? ' on' : '') +
-          '">' +
-          esc(stt) +
-          '</div>'
-        : '') +
-      (focusNumber()
-        ? ''
-        : '<button type="button" class="follow-cta' +
-          (f ? ' on' : '') +
-          '" data-follow-star="' +
-          esc(k) +
-          '" aria-pressed="' +
-          !!f +
-          '" aria-label="' +
-          esc(t(f ? 'spectator.follow.unfollowAria' : 'spectator.follow.followAria', { name: p.name })) +
-          '">' +
-          (f ? '★ ' + esc(t('spectator.follow.following')) : '☆ ' + esc(t('spectator.follow.follow'))) +
-          '</button>') +
-      '</section>' +
-      detailHtml(R, s.selected.team, p) +
-      '</div>'
-    );
+    return '<div class="follow-card-a">' + detailHtml(R, s.selected.team, p) + '</div>';
   }
   // The set shown: the live one, else the last one played.
   function shownSet(coach) {
@@ -520,6 +474,7 @@
       return;
     }
     followFocus(R);
+    keepOne();
     // A followed player that is no longer on a roster known now leaves the row (UI-SPECTATOR-FOLLOW-28).
     var pruned = M.prune(load(), { HOME: R.HOME.length ? R.HOME : null, AWAY: R.AWAY });
     if (pruned.removed.length) {
@@ -529,16 +484,13 @@
     }
     observeAlerts(R);
     var card = bannerHtml(R),
-      full = entryMode() === 'FULL' && load().followed.length >= M.MAX,
       pick = pickHtml(R);
     root.innerHTML =
       '<div class="follow-top"><div class="follow-chips">' +
-      chipsHtml(R) +
       pick +
       '</div>' +
       (isFixture() ? '<span class="follow-demo">' + esc(t('spectator.follow.demo')) + '</span>' : '') +
       '</div>' +
-      (full ? '<p class="follow-caption">' + esc(t('spectator.follow.captionFull', { n: M.MAX })) + '</p>' : '') +
       (card ||
         '<p class="follow-pick">' +
           esc(t(pick || focusNumber() ? 'spectator.follow.pick' : 'spectator.follow.noPlayers')) +
@@ -617,16 +569,16 @@
     var known = M.find(load(), who.team, who.p);
     if (known) {
       var r = M.unfollow(load(), who.team, who.p);
-      S = r.state;
+      S = M.select(r.state, who.team, null);
       save();
       say(t('spectator.follow.removed'), r.undo, 5000);
       return;
     }
-    var f = M.follow(load(), who.team, who.p);
-    if (f.result === 'FULL') {
-      say(t('spectator.follow.full'), null, 3000);
-      return;
-    }
+    var base = load();
+    base.followed.slice().forEach(function (o) {
+      base = M.unfollow(base, o.team, o).state;
+    });
+    var f = M.follow(base, who.team, who.p);
     S = f.state;
     // A player followed from the drop box is also the one shown (-25).
     S = M.select(S, who.team, who.p.number);
@@ -638,11 +590,10 @@
     bound = true;
     root.addEventListener('click', function (e) {
       var el = e.target.closest(
-        '[data-follow-star],[data-follow-open],[data-follow-more],[data-follow-undo],[data-follow-scope],[data-follow-alerts],[data-follow-alerts-system],[data-follow-alerts-inapp],[data-follow-alerts-cancel]'
+        '[data-follow-open],[data-follow-more],[data-follow-undo],[data-follow-scope],[data-follow-alerts],[data-follow-alerts-system],[data-follow-alerts-inapp],[data-follow-alerts-cancel]'
       );
       if (!el || el.disabled) return;
-      if (el.hasAttribute('data-follow-star')) toggleStar(el.getAttribute('data-follow-star'));
-      else if (el.hasAttribute('data-follow-open')) {
+      if (el.hasAttribute('data-follow-open')) {
         var who = player(rosters(), el.getAttribute('data-follow-open'));
         if (who.p) {
           S = M.select(load(), who.team, who.p.number);
@@ -677,6 +628,7 @@
       } else if (el.hasAttribute('data-follow-undo')) {
         if (toast && toast.undo) {
           S = M.undo(load(), toast.undo);
+          S = M.select(S, toast.undo.team, toast.undo.player.number);
           save();
         }
         toast = null;
@@ -686,8 +638,14 @@
     // The drop box: choosing a player follows it and shows its card.
     root.addEventListener('change', function (e) {
       var sel = e.target.closest('[data-follow-pick]');
-      if (!sel || !sel.value) return;
-      toggleStar(sel.value);
+      if (!sel) return;
+      if (!sel.value) {
+        var cur = load().followed[0];
+        if (cur) S = M.unfollow(load(), cur.team, cur).state;
+        S.selected = null;
+        save();
+        toast = null;
+      } else toggleStar(sel.value);
       render();
     });
   }
@@ -696,7 +654,8 @@
   // « Voir le contexte › » of a player insight of What Matters Now (UI-SPECTATOR-NOW-43): FOLLOW on that HOME player.
   P.openFollowPlayer = function (number) {
     var who = player(rosters(), 'HOME:' + number);
-    if (who.p) {
+    if (who.p && !M.find(load(), who.team, who.p)) toggleStar('HOME:' + number);
+    else if (who.p) {
       S = M.select(load(), who.team, who.p.number);
       save();
     }

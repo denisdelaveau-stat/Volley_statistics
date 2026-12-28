@@ -323,6 +323,9 @@ def test_the_club_page_v2_fits_an_iphone_13_and_shows_the_scoreboard_on_an_ipad(
     for sel in ('[data-clubs-tab="up"]', "[data-clubs-share]", "[data-clubs-back]"):
         box = screen(page).locator(sel).bounding_box()
         assert box["height"] >= 44
+    # UI-SPECTATOR-29: the back button is a labelled pill, not a bare chevron
+    back = screen(page).locator("[data-clubs-back]")
+    assert back.inner_text().strip().upper() == "‹ CLUBS" and back.bounding_box()["width"] >= 70
     page.close()
     page, errors = open_v2(browser, {"width": 1024, "height": 768})
     assert screen(page).locator(".cp-board").is_visible()

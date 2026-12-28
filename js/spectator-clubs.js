@@ -234,7 +234,9 @@
     var top =
       '<header class="clubs-head clubs-head-club"><button type="button" class="clubs-back" data-clubs-back aria-label="' +
       esc(t('spectator.clubs.back')) +
-      '">‹</button><span class="cp-logo" data-cp-logo aria-hidden="true"><i>' +
+      '">' +
+      esc(t('spectator.clubs.back')) +
+      '</button><span class="cp-logo" data-cp-logo aria-hidden="true"><i>' +
       esc(CP.initials(d.name)) +
       '</i></span><div class="cp-id"><h1>' +
       esc(d.name) +
@@ -410,7 +412,9 @@
     el.innerHTML =
       '<header class="clubs-head clubs-head-club tp-head"><button type="button" class="clubs-back" data-clubs-up aria-label="' +
       esc(t('teamPage.back')) +
-      '">‹</button><span class="cp-logo" data-cp-logo aria-hidden="true"><i>' +
+      '">‹ ' +
+      esc(t('teamPage.backShort')) +
+      '</button><span class="cp-logo" data-cp-logo aria-hidden="true"><i>' +
       esc(window.VolleyClubPage.initials(d.name)) +
       '</i></span><div class="cp-id"><h1>' +
       esc(team.name) +
