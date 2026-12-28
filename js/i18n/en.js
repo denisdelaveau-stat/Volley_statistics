@@ -1395,6 +1395,7 @@ window.VolleyI18nMessages.en = {
   'spectator.clubs.followed': '🔔 FOLLOWED ✓',
   'spectator.clubs.watch': 'WATCH',
   'spectator.clubs.otherTeams': 'The other teams of the club are seen with a club link only.',
+  'spectator.clubs.home': '‹ HOME',
   'spectator.clubs.back': '‹ CLUBS',
   'kit.open': '🎁 INVITATION KIT',
   'kit.title': 'INVITATION KIT',

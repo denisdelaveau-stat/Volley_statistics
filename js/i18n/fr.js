@@ -1408,6 +1408,7 @@ window.VolleyI18nMessages.fr = {
   'spectator.clubs.followed': '🔔 SUIVIE ✓',
   'spectator.clubs.watch': 'REGARDER',
   'spectator.clubs.otherTeams': 'Les autres équipes du club ne se voient qu’avec un lien du club.',
+  'spectator.clubs.home': '‹ ACCUEIL',
   'spectator.clubs.back': '‹ CLUBS',
   'kit.open': '🎁 KIT D’INVITATION',
   'kit.title': 'KIT D’INVITATION',

@@ -187,6 +187,11 @@ def test_without_a_server_on_the_device_the_directory_says_so(browser):
 def test_the_directory_fits_an_iphone_13(browser):
     page, errors = open_directory(browser)
     assert page.evaluate("document.documentElement.scrollWidth <= 390")
+    # UI-SPECTATOR-30: the directory has a way back to the home of the application, at the top
+    home = screen(page).locator("a.clubs-home")
+    assert home.get_attribute("href") == "index.html" and home.inner_text().strip().upper() == "‹ ACCUEIL"
+    box = home.bounding_box()
+    assert box["y"] < 60 and box["height"] >= 44
     screen(page).locator('[data-clubs-club="%s"]' % BIOT).click()
     page.wait_for_timeout(400)
     teams_tab(page)
