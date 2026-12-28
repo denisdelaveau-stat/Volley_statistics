@@ -97,6 +97,13 @@ def test_connectors_shrink_without_overlap_and_cards_keep_internal_geometry(brow
     for name, viewport in VIEWPORTS.items():
         page, errors = open_spectator(browser, compact_fixture(), viewport)
         page.wait_for_timeout(250)
+        if viewport["width"] <= 600:
+            # Phone layout (UI-SPECTATOR-TIMELINE-16): no connectors or lead bars, the board fits the screen.
+            assert page.locator(".timeline-connector:visible, .delta-bar:visible").count() == 0
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+            assert not errors
+            page.close()
+            continue
         rows = rows_geometry(page)
         widths[name] = rows[0]["awayConnector"]["width"]
         for row in rows:
@@ -130,7 +137,8 @@ def test_connectors_shrink_without_overlap_and_cards_keep_internal_geometry(brow
 
 
 def test_badges_are_readable_accessible_and_mobile_content_can_be_reached(browser):
-    page, errors = open_spectator(browser, compact_fixture(), VIEWPORTS["390x844"])
+    # The lead bars live above 600 px (a phone shows the lead in the score pill, UI-SPECTATOR-TIMELINE-16).
+    page, errors = open_spectator(browser, compact_fixture(), VIEWPORTS["844x390"])
     page.wait_for_timeout(250)
     badges = page.locator(".delta-badge")
     assert badges.count() == 4
@@ -143,13 +151,18 @@ def test_badges_are_readable_accessible_and_mobile_content_can_be_reached(browse
     assert page.locator(".delta-bar.away").first.get_attribute("aria-label")
     assert page.locator(".delta-bar.home").first.get_attribute("aria-label")
 
+    assert not errors
+    page.close()
+
+    # On the iPhone 13 the whole row is on screen without scrolling: the HOME card and the AWAY marker.
+    page, errors = open_spectator(browser, compact_fixture(), VIEWPORTS["390x844"])
+    page.wait_for_timeout(250)
     board = page.locator(".timeline-board")
     dimensions = board.evaluate("e => ({client:e.clientWidth,scroll:e.scrollWidth})")
-    assert dimensions["scroll"] > dimensions["client"]
-    board.evaluate("e => e.scrollLeft = 0")
+    assert dimensions["scroll"] <= dimensions["client"]
     assert page.locator(".event-card.home").first.is_visible()
-    board.evaluate("e => e.scrollLeft = e.scrollWidth")
-    assert page.locator(".away-marker").first.is_visible()
+    marker = page.locator(".away-marker").first.bounding_box()
+    assert marker["x"] + marker["width"] <= 390
     assert not errors
     page.close()
 
