@@ -395,3 +395,16 @@ def test_the_staff_page_lists_the_people_who_follow_the_club(browser):
     assert "U18 F, Seniors F" in rows.nth(1).inner_text() and "—" in rows.nth(1).inner_text()
     assert errors == []
     page.close()
+
+
+def test_the_staff_section_titles_stand_out_as_a_band_with_a_count(browser):
+    # UI-ADMIN-71: Administrateurs / Coachs / Marqueurs are bands (background, rule above), not grey small text
+    page, errors = open_members(browser)
+    css = page.evaluate("""() => { const td = document.querySelector('tr.ad-sec td'); const s = getComputedStyle(td);
+        const c = getComputedStyle(td.querySelector('.ad-mut'));
+        return [s.backgroundColor, s.borderTopWidth, s.fontSize, c.borderRadius, td.getBoundingClientRect().height]; }""")
+    assert css[0] != "rgba(0, 0, 0, 0)", "the band has a background"
+    assert css[1] == "2px" and css[2] == "13px" and css[4] >= 36
+    assert css[3] != "0px", "the count is a pill"
+    assert errors == []
+    page.close()
