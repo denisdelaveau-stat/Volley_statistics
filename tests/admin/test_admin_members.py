@@ -383,11 +383,18 @@ def test_the_staff_is_grouped_by_role_with_the_main_administrator_first(browser)
     page.close()
 
 
-def test_the_staff_page_lists_the_people_who_follow_the_club(browser):
-    # Product owner 2026-12-27 (UI-ADMIN-70, migration 048): a section « Abonnés » with the name, the address, what they follow.
+def test_the_followers_have_their_own_page_apart_from_the_staff(browser):
+    # Product owner 2026-12-27 (UI-ADMIN-70, migration 048), moved on 2026-12-28 (UI-ADMIN-72): the page « Abonnés » with the
+    # name, the address, what they follow; the Staff page shows only the staff.
     page, errors = open_as(browser, "ADMIN")
     page.locator("nav a[data-page=members]").click()
+    page.wait_for_selector(".ad-members")
+    assert page.locator("#adFollowers").count() == 0, "no followers in the Staff page"
+    nav = page.locator("nav#adNav a").all_inner_texts()
+    assert any(t.strip().startswith("Abonnés") for t in nav) and nav.index(next(t for t in nav if t.strip().startswith("Abonnés"))) == nav.index(next(t for t in nav if t.strip().startswith("Staff"))) + 1
+    page.locator("nav a[data-page=followers]").click()
     page.wait_for_selector("#adFollowers")
+    assert "Abonnés" in page.locator(".ad-head, h1").first.inner_text()
     rows = page.locator("#adFollowers tr.ad-fol")
     assert rows.count() == 2
     assert "Abonnés · 2" in page.locator("#adFollowers h2").inner_text()

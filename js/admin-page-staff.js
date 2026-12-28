@@ -1,4 +1,4 @@
-/* Volley Horizon administration (UI-ADMIN): the page « Staff » (members, invitations, followers).
+/* Volley Horizon administration (UI-ADMIN): the page « Staff » (members, invitations) and the page « Abonnés » (followers).
  * Page code of the console, moved out of js/admin.js (audit lot E). admin.html loads it before js/admin.js, which
  * installs it with its kernel K: the state of the page, the calls to the server and the helpers shared by every
  * page. A name of another page is read on K when it is called; the names other files read are put on K at the end.
@@ -336,21 +336,28 @@
         function (rows) {
           if (club !== state.clubId) return;
           state.followers = { club: club, rows: rows || [] };
-          if (state.page === 'members') render();
+          if (state.page === 'followers') render();
         },
         function () {
           if (club !== state.clubId) return;
           state.followers = { club: club, error: true };
+          if (state.page === 'followers') render();
         }
       );
     }
-    function followersHtml() {
+    function followersCount() {
+      var f = followersOf();
+      return f && f.rows ? f.rows.length : null;
+    }
+    // The page « Abonnés » (product owner 2026-12-28): the people who follow the club, apart from the Staff.
+    function followersBody() {
       var f = followersOf();
       if (!f) {
         loadFollowers();
-        return '';
+        return '<div class="ad-card ad-ph">Chargement…</div>';
       }
-      if (f.loading || f.error) return '';
+      if (f.loading) return '<div class="ad-card ad-ph">Chargement…</div>';
+      if (f.error) return '<div class="ad-card"><p class="ad-note">Réservé aux administrateurs du club.</p></div>';
       return (
         '<div class="ad-card ad-members ad-followers" id="adFollowers"><h2>Abonnés · ' +
         f.rows.length +
@@ -375,6 +382,18 @@
         '</tbody></table></div>'
       );
     }
+    function renderFollowers() {
+      var f = followersOf();
+      renderShell(
+        headHtml(
+          'Abonnés',
+          f && f.rows
+            ? plural(f.rows.length, 'personne suit le club', 'personnes suivent le club')
+            : 'Les personnes qui suivent le club ou ses équipes.',
+          ''
+        ) + followersBody()
+      );
+    }
     function renderMembers() {
       var m = membersOf();
       if (!m) loadMembers();
@@ -386,8 +405,7 @@
           transferBanner(m.data) +
           '<div class="ad-card ad-members"><table><thead><tr><th>Personne</th><th>Rôle</th><th>Équipes</th><th>État</th><th></th></tr></thead><tbody>' +
           staffSections(m.data) +
-          '</tbody></table></div>' +
-          followersHtml();
+          '</tbody></table></div>';
       }
       renderShell(
         headHtml(
@@ -608,6 +626,8 @@
     K.membersOf = membersOf;
     K.refused = refused;
     K.renderMembers = renderMembers;
+    K.renderFollowers = renderFollowers;
+    K.followersCount = followersCount;
     K.waiting = waiting;
   });
 })(typeof globalThis !== 'undefined' ? globalThis : this);

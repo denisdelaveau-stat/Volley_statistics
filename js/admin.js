@@ -742,6 +742,7 @@
     subscriptions: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4',
     matches: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9c5 1 12 1 17 0M5 18c3-5 4-10 2-15M19 18c-3-5-4-10-2-15',
     links: 'M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1',
+    followers: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4',
     members: 'M16 11a3 3 0 1 0 0-6M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M18 15c2.5.5 4 2.5 4 6',
     'club-matches': 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9c5 1 12 1 17 0M5 18c3-5 4-10 2-15M19 18c-3-5-4-10-2-15',
     stats: 'M4 20V11M10 20V5M16 20v-8M21 20H3',
@@ -751,6 +752,7 @@
     overview: 'Vue d’ensemble',
     clubs: 'Clubs',
     members: 'Staff',
+    followers: 'Abonnés',
     'club-matches': 'Matchs',
     'team-list': 'Équipes',
     calendar: 'Calendrier',
@@ -872,6 +874,7 @@
       navLink('overview', 'Vue d’ensemble') +
       (K.singleClub() ? navLink('clubs', 'Club') : navLink('clubs', 'Clubs', state.clubs.length)) +
       (d && isAdmin() ? navLink('members', 'Staff', K.membersCount()) : '') + // UI-ADMIN-55: right under the club
+      (d && isAdmin() ? navLink('followers', 'Abonnés', K.followersCount()) : '') +
       // Order of the product owner, 2026-12-26 (UI-ADMIN-55): Club, Staff, Équipes, Joueurs, Composition, Matchs,
       // Calendrier.
       (d && !noTeams()
@@ -1196,6 +1199,7 @@
     else if (state.page === 'calendar') K.renderCalendar();
     else if (state.page === 'clubs') K.renderClubs();
     else if (state.page === 'members') K.renderMembers();
+    else if (state.page === 'followers') K.renderFollowers();
     else if (state.page === 'club-matches') K.renderClubMatches();
     else K.renderOverview();
   }
