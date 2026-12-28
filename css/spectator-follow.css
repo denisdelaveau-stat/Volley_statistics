@@ -29,7 +29,6 @@
 .follow-body:focus-visible,
 .follow-pick-select:focus-visible,
 .follow-seg button:focus-visible,
-.follow-cta:focus-visible,
 .follow-more:focus-visible,
 .follow-btn:focus-visible,
 .follow-toast button:focus-visible {
@@ -137,85 +136,15 @@
 }
 
 /* ----------------------------------------------------------------------------------------------- card of the player */
+.follow-pick-fixed {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+}
 .follow-card-a {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-}
-.follow-banner {
-  position: relative;
-  overflow: hidden;
-  padding: 16px;
-  min-height: 104px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: linear-gradient(135deg, #123552, var(--panel) 60%);
-}
-.follow-banner .ghost {
-  position: absolute;
-  right: -6px;
-  top: -26px;
-  font-size: 140px;
-  font-weight: 900;
-  font-style: italic;
-  line-height: 1;
-  opacity: 0.16;
-  color: var(--slot, #cfe0ee);
-  pointer-events: none;
-}
-.follow-banner .name {
-  position: relative;
-  padding-right: 110px;
-  font-size: 24px;
-  font-weight: 900;
-  line-height: 1.1;
-  text-transform: uppercase;
-}
-.follow-banner .meta {
-  position: relative;
-  margin-top: 2px;
-  font-size: 14px;
-  color: var(--muted);
-}
-.follow-stt {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  font-size: 12px;
-  font-weight: 800;
-  color: var(--muted);
-}
-.follow-stt.on {
-  color: #7cf0a6;
-}
-.follow-stt.on::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.follow-cta {
-  appearance: none;
-  position: absolute;
-  right: 12px;
-  top: 12px;
-  border: 1px solid var(--cyan);
-  border-radius: 10px;
-  background: rgba(7, 18, 31, 0.6);
-  color: var(--cyan);
-  font: inherit;
-  font-weight: 800;
-  font-size: 14px;
-  min-height: 44px;
-  padding: 0 14px;
-  cursor: pointer;
-}
-.follow-cta.on {
-  border-color: var(--slot, var(--cyan));
-  color: var(--slot, var(--cyan));
 }
 .follow-figures {
   display: flex;
@@ -336,15 +265,12 @@
     column-gap: 22px;
     align-items: start;
   }
-  .follow-card-a > .follow-banner {
-    grid-column: 1;
-  }
   .follow-card-a > .follow-figures {
     grid-column: 1;
   }
   .follow-card-a > .follow-moments {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1;
   }
   .follow-tiles {
     grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));

@@ -262,6 +262,6 @@ def test_a_player_to_watch_from_the_reference_match_opens_follow_on_that_player(
     number = c["message"].split(" ")[0][1:]
     page.click("[data-wmn-open]")
     assert page.locator('[data-tab="follow"]').get_attribute("aria-selected") == "true"
-    assert page.locator(".follow-banner, .follow-main").first.inner_text().find(number) >= 0
+    assert page.locator("#followPick option:checked").inner_text().find("#" + number) >= 0
     assert errors == []
     page.close()
