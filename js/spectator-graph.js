@@ -387,6 +387,7 @@
   P.faultCellAria = faultCellAria;
   P.renderValueRows = renderValueRows;
   P.deltaChartMarkup = deltaChartMarkup;
+  P.moneyStartOrdinal = moneyStartOrdinal;
   P.updateSetSelector = updateSetSelector;
   P.renderGraphs = renderGraphs;
 })();

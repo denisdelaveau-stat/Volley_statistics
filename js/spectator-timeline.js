@@ -109,8 +109,13 @@
     var homeScoreClass = r.winner === 'HOME' ? ' score-accent ' + accent : '';
     var awayEvent = r.event && r.event.side === 'AWAY' ? eventCard(r.event) : '';
     var homeEvent = r.event && r.event.side === 'HOME' ? eventCard(r.event) : '';
+    // Money time (as the GRAPH and the coach's charts): the rallies from the one where a team reaches 20 (10 in the deciding set).
+    var moneyStart = P.moneyStartOrdinal ? P.moneyStartOrdinal() : 0,
+      money = moneyStart && r.rally >= moneyStart;
     return (
       '<div class="tl-row ' +
+      (money ? 'money ' : '') +
+      (money && r.rally === moneyStart ? 'money-start ' : '') +
       (isLast ? 'is-last ' : '') +
       (r.invalid ? 'invalid-row ' : '') +
       (order === 'newestFirst' ? 'newest-first' : '') +
@@ -124,7 +129,9 @@
       accent +
       '" data-valid="' +
       !r.invalid +
-      '">' +
+      '"' +
+      (money && r.rally === moneyStart ? ' data-money-label="' + esc(t('player.impact.moneyTime')) + '"' : '') +
+      '>' +
       '<div class="timeline-side home"><div class="event-slot home-slot ' +
       (homeEvent ? 'has-event' : '') +
       '">' +

@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-TIMELINE` |
 | Status | Current |
-| Version | 1.8 |
+| Version | 1.9 |
 | Applies to | Volley Horizon v1.28.0 (timeline geometry last changed in v1.26.1) |
 | Last review | 2026-12-28 |
 | Source of truth | `js/spectator-timeline.js` (`visibleRows`, `renderRow`, `eventCard`), `js/spectator-core.js` (`modelV2`, `modelV1`, `terminalV2`), `spectator.js` (`render`), `spectator.html` (`[data-panel="live-timeline"]`, `#soundToggle`), `spectator.css`, `js/spectator-effects.js`, `css/spectator-effects.css`, `sounds/` |
@@ -74,6 +74,7 @@ lead. It holds no statistics, no score card and no momentum card.
 | `UI-SPECTATOR-TIMELINE-20` | The header check box « Son » (44 × 36 px, the box over the word, checked by default, named « Son », title « Son activé » / « Son coupé », « Sound » in English) is a master audio switch; visual effects stay on when sound is off. The choice is stored on the device (`volleylive.spectator.soundEnabled`, default ON). | Effects spec §2.8–2.9, §6; UI-SPECTATOR-CELEBRATIONS-40 |
 | `UI-SPECTATOR-TIMELINE-21` | Events are deduplicated by event id: every id of the archive is marked processed before the next update is compared, so a repeated event, a reconnect or a correction never replays an effect. Several new faults in one update play in timeline order, 250 ms apart; several actions in one update show only the last overlay (UI-SPECTATOR-CELEBRATIONS-30). | Effects spec §7 |
 | `UI-SPECTATOR-TIMELINE-22` | With reduced motion, the FAULT card does not move; the colour ring and the labelled badge still show it. | Effects spec §2.10, SYS-DESIGN-06 |
+| `UI-SPECTATOR-TIMELINE-23` | **Money time** on the TIMELINE (variant B of 2026-12-28, as UI-SPECTATOR-GRAPH-09 and UI-PLAYER-CARD-164): the rows from the rally where a team reaches 20 points (10 in the deciding set) are hatched gold; the row that opens it carries a gold bar and the label « MONEY TIME » (under it when the newest rally is first). A set that stays under the limit has none. | User request 2026-12-28 |
 
 ## 5. States, errors and edge cases
 
@@ -127,6 +128,7 @@ least 44 px; contrast at least 4.5:1. Texts: `spectator.*` keys.
 | `UI-SPECTATOR-TIMELINE-15` | `tests/spectator/test_timeline.py::test_return_home_invalid_archive_tablet_and_accessibility` |
 | `UI-SPECTATOR-TIMELINE-16` | `tests/spectator/test_timeline_layout.py::test_phone_portrait_timeline_fits_without_sideways_scroll_and_shows_the_first_name`, `::test_iphone_rally_number_alone_and_filter_boxes_aligned`; `tests/spectator/test_timeline_alignment.py::test_alignment_and_internal_scrolling_hold_at_three_viewports`, `::test_visual_baselines_desktop_tablet_and_mobile` |
 | `UI-SPECTATOR-TIMELINE-17` to `-22` | `tests/spectator/test_effects.py::test_live_points_show_the_overlay_and_faults_their_card_cue` (A01–A04, A09), `::test_every_player_of_our_team_gets_the_overlay_never_the_opponent` (A05–A07, A14), `::test_sound_off_keeps_the_visual_and_is_remembered` (A08), `::test_duplicates_and_reconnects_never_replay` (A10–A11), `::test_one_overlay_at_a_time_and_a_screen_reader_message`, `::test_refused_audio_does_not_block_the_visual` (A13) |
+| `UI-SPECTATOR-TIMELINE-23` | tests/spectator/test_live_graph.py::test_money_time_hatches_the_timeline_rows_from_the_rally_that_reaches_20_with_a_label |
 
 ## 10. History
 
@@ -141,3 +143,4 @@ least 44 px; contrast at least 4.5:1. Texts: `spectator.*` keys.
 | 1.6 | 2026-12-27 | Lot C review (audit 2026-12-27): the TEST mode files left spectator.html; the app grid is hidden behind the club pages. No requirement changes. |
 | 1.7 | 2026-12-28 | Phone (≤ 600 px): the timeline fits the screen in three columns with the first name, no sideways scroll (TIMELINE-16, variant A of 2026-12-28). |
 | 1.8 | 2026-12-28 | Phone: rally number alone, « Nombre d'actions » 46 px aligned on « En haut » (TIMELINE-16). |
+| 1.9 | 2026-12-28 | Money time on the rows, as on the GRAPH (variant B) |
