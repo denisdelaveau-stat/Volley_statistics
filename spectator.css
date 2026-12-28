@@ -39,6 +39,68 @@ a {
 }
 /* Header, tabs and set bar frozen at the top while the page scrolls, as the tab bar of the Coach View
    (UI-SPECTATOR-27, user request 2026-12-28). Opaque, so the content passes under it. */
+/* Phone, portrait and narrow screens: the tabs on the first line, then the set bar and the switches side by side; the
+   switches go under the set bar when the line is too short (user request 2026-12-28). */
+@media (max-width: 1099px), (orientation: portrait) {
+  .spectator-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 8px;
+  }
+  .spectator-top > .spectator-nav {
+    flex: 0 0 100%;
+  }
+  .spectator-top > .spectator-livebar {
+    order: 2;
+    flex: 0 1 auto;
+    justify-content: flex-start;
+    margin: 0;
+  }
+  /* The header gives its items to this line: the switches at the right of the set bar, then, on a line of their own
+     when a shared match is open, « ‹ Matchs du club » at the left and the share state at the right. */
+  .spectator-top > .spectator-header {
+    display: contents;
+  }
+  .spectator-top .header-toggles {
+    order: 3;
+  }
+  .spectator-top .club-back,
+  .spectator-top .share-state {
+    position: static;
+    order: 4;
+    margin: 0 0 6px;
+  }
+  .spectator-top .share-state {
+    margin-left: auto;
+  }
+}
+@media (max-width: 480px) {
+  .spectator-top > .spectator-livebar {
+    gap: 6px;
+  }
+  /* The list already says « Set n »: the word « Set » before it is dropped (its text only, the label stays). */
+  .spectator-top > .spectator-livebar label {
+    font-size: 0;
+    gap: 0;
+  }
+  .spectator-top > .spectator-livebar select {
+    font-size: 13px;
+    min-width: 0;
+    width: 86px;
+    padding-right: 26px;
+    padding-left: 8px;
+  }
+  .spectator-top > .spectator-livebar .live-set-status {
+    padding: 5px 8px;
+  }
+}
+/* No logo nor name any more: the switches are an ordinary item at the right of the thin header line. */
+.spectator-app .header-toggles {
+  position: static;
+  transform: none;
+  margin-left: auto;
+}
 .spectator-top {
   position: sticky;
   top: 0;
@@ -57,15 +119,6 @@ a {
   border-bottom: 1px solid var(--sp-line, #0a4168);
   background: var(--sp-panel, linear-gradient(180deg, rgba(3, 31, 59, 0.96), rgba(2, 19, 39, 0.94)));
   padding: 10px max(16px, 3vw);
-}
-.spectator-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--sp-text, #fff);
-  text-decoration: none;
-  font-size: 25px;
-  white-space: nowrap;
 }
 
 .replay-status {
@@ -1273,9 +1326,6 @@ a {
   .spectator-header {
     grid-template-columns: 1fr auto minmax(300px, 420px) auto;
   }
-  .spectator-brand {
-    font-size: 20px;
-  }
 
   .scoreboard {
     grid-column: 2/4;
@@ -1316,9 +1366,6 @@ a {
   .spectator-header {
     grid-template-columns: 1fr auto;
     gap: 8px;
-  }
-  .spectator-brand {
-    font-size: 18px;
   }
   .scoreboard {
     grid-column: 1/-1;
@@ -1397,6 +1444,28 @@ a {
     width: max-content;
     max-width: calc(100vw - 72px);
   }
+  /* « Points joués », the legend Side-out / Break and the fault caption stay under the visible part of the curves while
+     they scroll (user request 2026-12-28): the scroll area is a size container, 100cqw is its visible width; each one
+     is held at its own place from the left, so it does not move when the scroll starts. */
+  .evolution-scroll {
+    container-type: inline-size;
+  }
+  .evolution-chart .axis-title {
+    position: sticky;
+    left: calc(var(--label-column-width) + 17px);
+    width: calc(100cqw - var(--label-column-width) - 34px);
+  }
+  .evolution-panel > .score-legend {
+    position: sticky;
+    left: 19px;
+    box-sizing: border-box;
+    width: calc(100cqw - 38px);
+  }
+  .evolution-panel > .fault-explanation {
+    position: sticky;
+    left: calc(var(--label-column-width) + 7px);
+    width: calc(100cqw - var(--label-column-width) - 26px);
+  }
 }
 @media (max-width: 480px) {
   :root {
@@ -1452,40 +1521,21 @@ a {
   padding: 0 16px 16px;
 }
 .spectator-header {
-  min-height: 56px;
+  min-height: 40px;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 8px 0;
+  padding: 2px 0;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: flex-end;
   gap: 0;
   border-bottom: 0;
   background: transparent;
 }
-.spectator-brand {
-  gap: 10px;
-  font-size: 22px;
-  letter-spacing: 0.5px;
-}
-/* The Volley Horizon logo (icons/icon-192.png) beside the name, as in the admin console (user request 2026-12-28). */
-.brand-ball {
-  width: 30px;
-  height: 30px;
-  flex: 0 0 auto;
-  border-radius: 26%;
-  object-fit: cover;
-}
-.brand-wordmark {
-  display: flex;
-}
-.brand-wordmark strong:last-child {
-  color: var(--vl-accent);
-}
 .spectator-nav {
   max-width: 1180px;
   height: 54px;
-  margin: 0 auto 10px;
+  margin: 8px auto 0;
   grid-template-columns: 54px repeat(5, minmax(110px, 1fr));
   border: 1px solid var(--sp-line, #173a5f);
   border-radius: 12px;
@@ -1904,9 +1954,6 @@ a {
   .spectator-header {
     grid-template-columns: none;
   }
-  .spectator-brand {
-    font-size: 22px;
-  }
   .spectator-nav {
     grid-template-columns: 42px repeat(5, minmax(0, 1fr));
   }
@@ -2151,7 +2198,7 @@ a {
 }
 
 /* ------------------------------------------------- iPad in landscape: compact top (variant B, UI-SPECTATOR-FOLLOW-83)
-   One thin line (brand, score of the match, set, live status, sound) above the tabs, so that every tab gains the
+   The tabs, then one thin line (score of the match, set, live status, Info / Son / Anim.), so that every tab gains the
    height of the old set bar; the FOLLOW grid then fits the screen of an iPad mini. Phone and portrait are unchanged. */
 .header-match-score {
   display: none;
@@ -2181,20 +2228,11 @@ a {
   }
   .spectator-top > .spectator-nav {
     grid-column: 1 / -1;
-  }
-  .spectator-brand {
-    grid-column: 1;
     grid-row: 1;
-    min-height: 44px;
-    font-size: 17px;
-  }
-  .spectator-brand .brand-ball {
-    width: 22px;
-    height: 22px;
   }
   .header-match-score {
     grid-column: 3;
-    grid-row: 1;
+    grid-row: 2;
     display: inline-flex;
     align-items: baseline;
     gap: 6px;
@@ -2216,15 +2254,15 @@ a {
   }
   #shareState {
     grid-column: 4;
-    grid-row: 1;
+    grid-row: 2;
   }
   #clubBack {
     grid-column: 5;
-    grid-row: 1;
+    grid-row: 2;
   }
   .spectator-livebar {
     grid-column: 6;
-    grid-row: 1;
+    grid-row: 2;
     min-height: 0;
     margin: 0;
     padding: 0;
@@ -2234,13 +2272,13 @@ a {
   }
   .spectator-app .header-toggles {
     grid-column: 7;
-    grid-row: 1;
+    grid-row: 2;
     position: static;
     transform: none;
   }
   .spectator-nav {
     height: 44px;
-    margin: 4px 0 8px;
+    margin: 8px 0 4px;
   }
 }
 

@@ -1,9 +1,9 @@
-"""UI-SPECTATOR-13: the wordmark of the Spectator page and of the club list is « VOLLEY HORIZON »."""
+"""UI-SPECTATOR-13: the match page has no logo nor name (2026-12-28); the club list keeps « VOLLEY HORIZON »."""
 from helpers import ROOT
 
 
-def test_spectator_wordmark_and_club_list_header_use_the_product_name():
+def test_the_match_page_has_no_wordmark_and_the_club_list_header_uses_the_product_name():
     page = (ROOT / "spectator.html").read_text(encoding="utf-8")
-    assert "<strong>VOLLEY</strong><strong>HORIZON</strong>" in page
+    assert "brand-wordmark" not in page and "brand-logo" not in page and "spectator-brand" not in page
     share = (ROOT / "js" / "spectator-share.js").read_text(encoding="utf-8")
     assert "VOLLEY<span>HORIZON</span>" in share and "FORESIGHT" not in share.upper()

@@ -1324,7 +1324,6 @@ window.VolleyI18nMessages.fr = {
   'spectator.rankingSource': 'Classement calculé à partir des actions saisies pendant le match.',
   'spectator.archiveUnavailable': 'Archive indisponible',
   'spectator.backToMain': 'Retour à la page principale',
-  'spectator.brandLabel': 'Volley Horizon, retour à la page principale',
   'spectator.navLabel': 'Navigation spectateur',
   'spectator.setNavLabel': 'Navigation entre les sets',
   'spectator.selectSet': 'Sélectionner un set',

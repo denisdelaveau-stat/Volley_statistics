@@ -427,16 +427,19 @@ def test_a_narrow_tablet_window_keeps_the_form_words_whole(browser):
 
 
 def test_ipad_mini_landscape_fits_the_whole_follow_grid_under_a_thin_top_line(browser):
-    # Variant B (-83, -85, -11, -13): one thin line (brand, score, set, live status, sound) above the tabs; the alert
-    # switch joins « MES JOUEURS »; the 12 cards (about 100 pt) and the card of the player end on the screen.
+    # Variant B (-83, -85, -11, -13): the tabs, then one thin line (score, set, live status, switches) under them, no
+    # logo nor name (UI-SPECTATOR-28); the alert switch joins « MES JOUEURS »; the 12 cards (about 100 pt) and the card
+    # of the player end on the screen.
     page, errors, b = board(browser, IPAD_MINI_LANDSCAPE, large_squad())
+    nav = page.evaluate("document.querySelector('.spectator-nav').getBoundingClientRect().toJSON()")
+    assert nav["top"] <= 10, ("the tabs come first", nav)
     top = page.evaluate(
-        """() => ['.spectator-brand', '#headerMatchScore', '.spectator-livebar', '#soundToggle'].map(s => {
+        """() => ['#headerMatchScore', '.spectator-livebar', '#soundToggle'].map(s => {
           const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; })"""
     )
-    assert all(t >= 0 and bottom <= 48 for t, bottom in top), ("one thin line", top)
+    assert all(t >= nav["bottom"] - 1 and bottom <= nav["bottom"] + 48 for t, bottom in top), ("one thin line under the tabs", top)
     assert "HOME" in page.locator("#headerMatchScore").inner_text() and "Sets" in page.locator("#headerMatchScore").inner_text()
-    nav_bottom = page.evaluate("document.querySelector('.spectator-nav').getBoundingClientRect().bottom")
+    nav_bottom = top[0][1]
     alert = page.evaluate("document.querySelector('.follow-alertbar').getBoundingClientRect().toJSON()")
     caption = page.evaluate("document.querySelector('.follow-caption').getBoundingClientRect().toJSON()")
     assert alert["top"] < caption["bottom"] and alert["bottom"] > caption["top"], "the switch is on the top strip"
@@ -455,7 +458,7 @@ def test_ipad_mini_landscape_fits_the_whole_follow_grid_under_a_thin_top_line(br
 
 
 def test_the_thin_top_line_is_only_for_a_landscape_tablet(browser):
-    # Phone and portrait keep the brand row, the tabs and the set bar of before; the header score is not shown.
+    # Phone and portrait: the tabs, then the set bar and the switches; the header score is not shown.
     for viewport in ({"width": 390, "height": 844}, IPAD_MINI_PORTRAIT):
         page, errors, _ = board(browser, viewport)
         assert not page.locator("#headerMatchScore").is_visible()
@@ -471,8 +474,8 @@ def test_the_compact_top_leaves_no_gap_on_a_large_screen_with_little_content(bro
     page, errors = open_spectator(browser, archive_v2([(0, 1, "HOME", "HOME")]), {"width": 1536, "height": 1024})
     page.click('[data-tab="ranking"]')
     top = page.evaluate(
-        """() => ['.spectator-brand', '.spectator-nav', 'main'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top))"""
+        """() => ['.spectator-nav', '#soundToggle', 'main'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top))"""
     )
-    assert top[0] <= 4 and top[1] <= 56 and top[2] <= 110, top
+    assert top[0] <= 10 and top[1] <= 64 and top[2] <= 112, top
     assert not errors
     page.close()

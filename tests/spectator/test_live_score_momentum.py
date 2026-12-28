@@ -263,7 +263,7 @@ def test_live_score_visual_baselines_and_no_duplicate_score(browser, tmp_path):
         page, errors = open_spectator(browser, data, viewport)
         select_live_score(page)
         assert_live_score_structure(page)
-        assert page.locator(".spectator-brand").is_visible()
+        assert page.locator(".spectator-nav").is_visible() and page.locator(".spectator-brand").count() == 0
         assert page.locator(".team-crest").count() == 2
         assert page.locator("#headerHome").inner_text() == "6"
         assert page.locator("#headerAway").inner_text() == "2"

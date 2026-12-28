@@ -207,25 +207,28 @@ def test_an_unreadable_switch_value_reads_as_on(browser):
     page.close()
 
 
-def test_the_brand_and_the_switches_hold_on_one_line_on_a_phone(browser):
-    # The « Info », « Son » and « Anim. » check boxes, 44 px each (UI-SPECTATOR-CELEBRATIONS-40, -16).
-    # The brand shows the Volley Horizon logo (user request 2026-12-28).
+def test_the_tabs_come_first_and_the_switches_hold_on_one_line_on_a_phone(browser):
+    # The « Info », « Son » and « Anim. » check boxes, 44 px each (UI-SPECTATOR-CELEBRATIONS-40, -16), under the tabs;
+    # no logo nor name; on an iPhone 13 they share the line of the set list (UI-SPECTATOR-28, user request 2026-12-28).
     for viewport in [IPHONE_13, {"width": 360, "height": 740}]:
         page, errors = open_spectator(browser, archive_v2(rows(MOMENTUM)), viewport=viewport)
-        assert page.locator(".spectator-brand img.brand-logo").get_attribute("src") == "icons/icon-192.png"
-        assert page.evaluate("document.querySelector('.spectator-brand img').naturalWidth") > 0
+        assert page.locator(".spectator-brand, .brand-logo").count() == 0
         for _ in range(2):  # checked, then not checked
-            brand, wmn, sound, anim = page.evaluate(
-                """() => ['.spectator-brand', '#infoCheck', '#soundCheck', '#animCheck'].map(s => document.querySelector(s).getBoundingClientRect().toJSON())"""
+            nav, setlist, wmn, sound, anim = page.evaluate(
+                """() => ['.spectator-nav', '#evolutionSet', '#infoCheck', '#soundCheck', '#animCheck'].map(s => document.querySelector(s).getBoundingClientRect().toJSON())"""
             )
-            assert brand["right"] <= wmn["left"] - 4 and wmn["right"] <= sound["left"], (viewport, brand, wmn)
+            assert wmn["top"] >= nav["bottom"] - 1 and setlist["top"] >= nav["bottom"] - 1, (viewport, nav, wmn)
+            assert setlist["right"] <= wmn["left"] - 4 and wmn["right"] <= sound["left"], (viewport, setlist, wmn)
             assert sound["right"] <= anim["left"] and anim["right"] <= viewport["width"], (viewport, sound, anim)
+            if viewport is IPHONE_13:
+                assert wmn["top"] < setlist["bottom"] and wmn["bottom"] > setlist["top"], ("one line", setlist, wmn)
             assert wmn["width"] >= 44 and sound["width"] >= 44 and anim["width"] >= 44
             assert abs(wmn["height"] - sound["height"]) < 1
             assert wmn["top"] == sound["top"] == anim["top"] or abs(wmn["top"] - anim["top"]) < 6
             page.click("#infoCheck")
             page.click("#soundCheck")
             page.click("#animCheck")
+        assert not errors
         page.close()
 
 
