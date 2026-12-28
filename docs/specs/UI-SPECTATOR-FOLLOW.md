@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-FOLLOW` |
 | Status | Current |
-| Version | 2.8 |
+| Version | 2.9 |
 | Applies to | Volley Horizon v1.28.0 and later (branch `spectator-view`) |
 | Last review | 2026-12-28 |
 | Source of truth | `js/spectator-follow.js` (tab, chips, team list, card of the player, alerts), `js/spectator-follow-model.js` (followed players, stored value), `js/spectator-follow-stats.js` (tiles, points of the set, highlights), `js/spectator-follow-alerts.js` (alert rules), `css/spectator-follow.css`; official wording in UI-SPECTATOR-14 |
@@ -181,7 +181,7 @@ today (UI-SPECTATOR-03).
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-SPECTATOR-FOLLOW-69` | A global switch « Alertes moments forts » (bell icon, accessible on/off state) in the top strip is off by default; the spectator opts in. | Product decision |
+| `UI-SPECTATOR-FOLLOW-69` | A global switch « Alertes moments forts » is off by default; the spectator opts in. Since 2026-12-28 (`-126`) it is the check box « Alertes » of the header, after « Info »; no bar at the bottom of the tab. | Product decision |
 | `UI-SPECTATOR-FOLLOW-70` | Alerts concern followed players only. | Product decision |
 | `UI-SPECTATOR-FOLLOW-71` | On the first activation the app explains what is sent and asks for notification permission if system notifications are wanted; if refused, in-app banners still work. | Product decision |
 | `UI-SPECTATOR-FOLLOW-72` | Default alert events: `ACE`, `BLOCK`, `SET_WINNING_POINT`, `MATCH_WINNING_POINT`, `SERVICE_RUN`; `KILL` appears in the feed but raises no alert by default (too frequent); the club can change the list (`-92`). | Product decision (O5) |
@@ -258,6 +258,7 @@ today (UI-SPECTATOR-03).
 | `UI-SPECTATOR-FOLLOW-123` | **Entry modes.** The tab depends on how the match was entered (`match.entryMode`, or `detailLevel` « basic » for the score only): SCORE (the score only): no player data, the tab is absent and the four others share the bar; if it was open, the timeline takes its place. PLAYER (one player followed, `match.focus.player`): that player is followed and shown by default, alone, with no drop box and no « Suivi » button. FULL (the whole team, and any older match): the drop box of `-118`. | User request 2026-12-28 |
 | `UI-SPECTATOR-FOLLOW-124` | **One player.** Only one player is followed (product owner 2026-12-28): the drop box keeps every HOME player and shows the followed one; choosing another replaces it, the empty choice  stops following and hides the figures; there are no chips and no limit message. A save with several players keeps the selected one. | User request 2026-12-28 |
 | `UI-SPECTATOR-FOLLOW-125` | **No card of the player** (product owner 2026-12-28). The tab shows no banner, ghost number, name or « Suivi » button: the drop box already gives « #n Name · position · status ». Below it come the figures (Match / Set toggle, tiles) and « Ses moments forts ». In the PLAYER entry, where there is no drop box, the same line is shown as a fixed label. « Voir le contexte » of What Matters Now follows that player (replacing the one followed) and opens the tab. | User request 2026-12-28 |
+| `UI-SPECTATOR-FOLLOW-126` | **Alerts next to Info** (product owner 2026-12-28). The switch of the alerts is the check box « Alertes » of the header, after « Info » and before « Son » and « Anim. », on every tab (hidden for a score-only match, which has no player data). The first activation shows the explanation sheet of the SUIVRE tab, which is then shown; the box stays unchecked until the choice is made. The bar « Alertes moments forts · désactivées » at the bottom of the tab is removed. | User request 2026-12-28 |
 
 ## 5. States, errors and edge cases
 
@@ -542,6 +543,7 @@ The built requirements are covered by `tests/spectator/test_follow.py` and the N
 | `UI-SPECTATOR-FOLLOW-123` | tests/spectator/test_follow.py::test_a_match_with_only_the_score_has_no_follow_tab_and_a_focus_match_follows_its_player |
 | `UI-SPECTATOR-FOLLOW-124` | tests/spectator/test_follow.py::test_only_one_player_is_followed_and_choosing_another_replaces_it, ::test_an_old_save_with_three_followed_players_keeps_only_the_selected_one |
 | `UI-SPECTATOR-FOLLOW-125` | tests/spectator/test_follow.py::test_the_card_shows_the_successes_the_highlights_and_the_scope_toggle_and_nothing_else, ::test_a_match_with_only_the_score_has_no_follow_tab_and_a_focus_match_follows_its_player; tests/spectator/test_wmn.py::test_a_player_to_watch_from_the_reference_match_opens_follow_on_that_player |
+| `UI-SPECTATOR-FOLLOW-126` | tests/spectator/test_follow.py::test_alerts_are_off_by_default_and_the_first_activation_explains_what_is_sent, ::test_the_alerts_switch_is_next_to_info_and_opens_the_explanation_from_any_tab |
 
 ### Acceptance criteria and fixtures
 
@@ -584,6 +586,7 @@ Minimum test fixtures:
 | 2.6 | 2026-12-28 | The team is chosen in a drop box (FULL entry) instead of a list of buttons (-118; -24 to -26 retired); new -123: SCORE entry has no tab, PLAYER entry follows its player by default. |
 | 2.7 | 2026-12-28 | One player followed at most, chosen in the drop box (-124); chips and the limit of three retired |
 | 2.8 | 2026-12-28 | No card of the player on the tab: the drop box names the player (-125); card -119 retired |
+| 2.9 | 2026-12-28 | The alerts switch is the header check box « Alertes » next to Info (-126) |
 
 ### Impact on official specs
 

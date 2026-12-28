@@ -2449,3 +2449,6 @@ a {
     grid-template-columns: 36px repeat(4, minmax(max-content, 1fr));
   }
 }
+.hdr-check[hidden] {
+  display: none;
+}

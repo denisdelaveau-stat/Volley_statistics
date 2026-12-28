@@ -1638,9 +1638,8 @@ window.VolleyI18nMessages.fr = {
   'spectator.follow.footer': 'Statistiques publiées par le club · Mises à jour en direct',
   'spectator.follow.demo': 'DONNÉES DE DÉMONSTRATION',
   'spectator.follow.new': 'NOUVEAU',
+  'spectator.follow.alert.short': 'Alertes',
   'spectator.follow.alert.title': 'Alertes moments forts',
-  'spectator.follow.alert.on': 'Alertes moments forts · activées',
-  'spectator.follow.alert.off': 'Alertes moments forts · désactivées',
   'spectator.follow.alert.explain':
     'Vous recevrez une alerte quand un joueur que vous suivez réussit un ace, un bloc, un point de set ou de match. Rien n’est envoyé pour les autres joueurs.',
   'spectator.follow.alert.askSystem': 'Voulez-vous aussi une notification quand l’application est en arrière-plan ?',
