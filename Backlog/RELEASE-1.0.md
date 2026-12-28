@@ -77,6 +77,17 @@ production écrit les siens dans la copie publiée seulement, avec les variables
       sans doute absents. Script `supabase/setup-push.mjs` écrit le 2026-12-28 (clés VAPID, secrets, clé publique, déploiement et webhook en
       une commande, guide §5.6) : **toi** le lancer sur le projet de test (jeton d'accès + `VAPID_SUBJECT`), **moi**
       commiter `js/push-config.js` ; ensuite SYS-MANUAL-TESTS §3 et §6.
+      **État au 2026-12-28 (décidé de reporter) :** `js/push-config.js` est toujours vide ; deux essais de l'utilisateur
+      n'ont rien écrit (causes probables : `--yes` oublié, ou variables `$env:` non définies dans la fenêtre). Reprise,
+      dans PowerShell depuis `d:\Git\Volley_statistics` :
+      1. jeton d'accès Supabase (Account › Access Tokens), à révoquer ensuite ;
+      2. `$env:SUPABASE_ACCESS_TOKEN = "sbp_…"` et `$env:VAPID_SUBJECT = "mailto:…"` ;
+      3. `node supabase/setup-push.mjs` (aperçu, ne change rien), puis `node supabase/setup-push.mjs --yes`
+         (`--new-keys` seulement pour remplacer une paire existante) ;
+      4. **toi** : coller la sortie des deux commandes (jamais le jeton ni une clé privée) ; **moi** : commiter
+         `js/push-config.js` sur une branche, ouvrir la PR ;
+      5. après la fusion et le déploiement : vrai test « Me notifier » sur PC, iPhone et iPad, un clic ouvre le match
+         (SYS-MANUAL-TESTS §3 et §6, ligne « vraie notification » plus bas).
 - [ ] **moi** : la clé publique (« publishable ») du serveur de production dans `js/sync-config.js`, pour que
       l'annuaire « Clubs » marche sur un appareil qui n'a jamais ouvert de lien (annuaire « CLUBS », SYS-SHARE-47).
 - [ ] **toi** : contrôle de santé de nuit sur la production : secret GitHub `HEALTH_DB_URL` (adresse « Session pooler » de la
