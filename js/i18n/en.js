@@ -1622,9 +1622,8 @@ window.VolleyI18nMessages.en = {
   'spectator.follow.footer': 'Statistics published by the club · Updated live',
   'spectator.follow.demo': 'DEMONSTRATION DATA',
   'spectator.follow.new': 'NEW',
+  'spectator.follow.alert.short': 'Alerts',
   'spectator.follow.alert.title': 'Highlight alerts',
-  'spectator.follow.alert.on': 'Highlight alerts · on',
-  'spectator.follow.alert.off': 'Highlight alerts · off',
   'spectator.follow.alert.explain':
     'You will get an alert when a player you follow scores an ace, a block, a set point or a match point. Nothing is sent for the other players.',
   'spectator.follow.alert.askSystem': 'Do you also want a notification when the app is in the background?',

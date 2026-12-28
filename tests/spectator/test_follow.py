@@ -278,21 +278,42 @@ def push(page, data):
 
 
 def test_alerts_are_off_by_default_and_the_first_activation_explains_what_is_sent(browser):
+    # -126 (2026-12-28): the switch « Alertes » is in the header with Info, Son and Anim.; no bar at the bottom of the tab
     page, errors = follow_tab(browser)
-    bar = page.locator(".follow-alertbar")
-    assert "désactivées" in bar.inner_text()
-    assert page.locator("[data-follow-alerts]").get_attribute("aria-checked") == "false"
-    page.locator("[data-follow-alerts]").click()
+    assert page.locator(".follow-alertbar, [data-follow-alerts]").count() == 0
+    box = page.locator("#alertsToggle")
+    assert page.locator("#alertsCheck").is_visible() and "Alertes" in page.locator("#alertsCheck").inner_text()
+    assert not box.is_checked()
+    box.click(force=True)
     sheet = page.locator(".follow-sheet")
     assert "ace, un bloc, un point de set ou de match" in sheet.inner_text()
+    assert not box.is_checked(), "still off until the choice is made"
     page.locator("[data-follow-alerts-inapp]").click()
     assert page.locator(".follow-sheet").count() == 0
-    assert page.locator("[data-follow-alerts]").get_attribute("aria-checked") == "true"
+    assert box.is_checked()
     stored = json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))["alerts"]
     assert stored == {"on": True, "system": False, "seen": True}
-    page.locator("[data-follow-alerts]").click()  # off again: no second explanation
+    box.click(force=True)  # off again: no second explanation
     assert page.locator(".follow-sheet").count() == 0
-    assert page.locator("[data-follow-alerts]").get_attribute("aria-checked") == "false"
+    assert not box.is_checked()
+    assert not errors
+    page.close()
+
+
+def test_the_alerts_switch_is_next_to_info_and_opens_the_explanation_from_any_tab(browser):
+    page, errors = open_spectator(browser, fixture(), {"width": 390, "height": 844})
+    assert page.locator('[data-tab="live-timeline"]').get_attribute("aria-selected") == "true"
+    info, alerts = page.locator("#infoCheck").bounding_box(), page.locator("#alertsCheck").bounding_box()
+    assert abs(info["y"] - alerts["y"]) < 4 and alerts["x"] > info["x"], "same line, next to Info"
+    page.locator("#alertsToggle").click(force=True)
+    assert page.locator('[data-tab="follow"]').get_attribute("aria-selected") == "true", "the sheet lives in the tab"
+    assert page.locator(".follow-sheet").is_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    score = fixture()
+    score["match"]["detailLevel"] = "basic"
+    page.close()
+    page, errors = open_spectator(browser, score, {"width": 390, "height": 844})
+    assert page.locator("#alertsCheck").is_hidden(), "no player data, no alerts"
     assert not errors
     page.close()
 
@@ -300,7 +321,7 @@ def test_alerts_are_off_by_default_and_the_first_activation_explains_what_is_sen
 def test_a_followed_player_ace_raises_one_banner_after_the_hold_and_a_tap_opens_the_player(browser):
     page, errors = follow_tab(browser)
     follow(page, 7)
-    page.locator("[data-follow-alerts]").click()
+    page.locator("#alertsToggle").click(force=True)
     page.locator("[data-follow-alerts-inapp]").click()
     page.clock.install()
     push(page, with_ace_of_seven())
@@ -319,7 +340,7 @@ def test_a_followed_player_ace_raises_one_banner_after_the_hold_and_a_tap_opens_
 
 def test_nothing_is_raised_for_a_player_not_followed_or_while_the_switch_is_off(browser):
     page, _ = follow_tab(browser)
-    page.locator("[data-follow-alerts]").click()
+    page.locator("#alertsToggle").click(force=True)
     page.locator("[data-follow-alerts-inapp]").click()  # on, but nobody is followed
     page.clock.install()
     push(page, with_ace_of_seven())

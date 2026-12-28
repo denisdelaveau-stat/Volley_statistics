@@ -249,22 +249,6 @@
     alertEngine.observe(alertItems(R), Date.now(), alertsOn(), String(m));
     tickAlerts();
   }
-  function alertBarHtml() {
-    if (!AL) return '';
-    var on = alertsOn();
-    return (
-      '<div class="follow-alertbar"><span>' +
-      (on ? '🔔 ' : '🔕 ') +
-      esc(t(on ? 'spectator.follow.alert.on' : 'spectator.follow.alert.off')) +
-      '</span><button type="button" class="follow-switch' +
-      (on ? ' on' : '') +
-      '" role="switch" aria-checked="' +
-      on +
-      '" aria-label="' +
-      esc(t('spectator.follow.alert.title')) +
-      '" data-follow-alerts></button></div>'
-    );
-  }
   function alertSheetHtml() {
     if (!sheetOpen) return '';
     return (
@@ -465,6 +449,7 @@
     bind(root);
     var R = rosters();
     showTab(!st.raw || entryMode() !== 'SCORE');
+    syncAlertToggle(!st.raw || entryMode() !== 'SCORE');
     if (!st.raw || !R.coach) {
       root.innerHTML = '<p class="follow-empty">' + esc(t('spectator.follow.noMatch')) + '</p>';
       return;
@@ -506,7 +491,6 @@
           (toast.undo ? '<button type="button" data-follow-undo>' + esc(t('spectator.follow.undo')) + '</button>' : '')
         : '') +
       '</div>' +
-      alertBarHtml() +
       '<p class="follow-foot">' +
       esc(t('spectator.follow.footer')) +
       '</p>';
@@ -526,7 +510,7 @@
         },
         {
           back: function () {
-            return root.querySelector('[data-follow-alerts]');
+            return document.getElementById('alertsToggle');
           },
         }
       );
@@ -585,12 +569,38 @@
     save();
     toast = null;
   }
+  // The switch of the alerts sits in the header with Info, Sound and Animations (2026-12-28): the first activation opens the
+  // explanation sheet, which lives in the SUIVRE tab, so the tab is shown.
+  function syncAlertToggle(show) {
+    var box = document.getElementById('alertsToggle'),
+      label = document.getElementById('alertsCheck');
+    if (!box || !label) return;
+    label.hidden = !show || !AL;
+    box.checked = alertsOn();
+  }
+  function bindAlertToggle() {
+    var box = document.getElementById('alertsToggle');
+    if (!box) return;
+    box.addEventListener('change', function () {
+      var al = load().alerts || {};
+      if (al.on) S = M.setAlerts(load(), { on: false });
+      else if (al.seen) S = M.setAlerts(load(), { on: true });
+      else sheetOpen = true;
+      save();
+      if (sheetOpen) {
+        var tab = document.querySelector('[data-tab="follow"]');
+        if (tab) tab.click();
+      }
+      render();
+    });
+  }
   function bind(root) {
     if (bound) return;
     bound = true;
+    bindAlertToggle();
     root.addEventListener('click', function (e) {
       var el = e.target.closest(
-        '[data-follow-open],[data-follow-more],[data-follow-undo],[data-follow-scope],[data-follow-alerts],[data-follow-alerts-system],[data-follow-alerts-inapp],[data-follow-alerts-cancel]'
+        '[data-follow-open],[data-follow-more],[data-follow-undo],[data-follow-scope],[data-follow-alerts-system],[data-follow-alerts-inapp],[data-follow-alerts-cancel]'
       );
       if (!el || el.disabled) return;
       if (el.hasAttribute('data-follow-open')) {
@@ -602,12 +612,6 @@
         }
       } else if (el.hasAttribute('data-follow-more')) {
         showAll = !showAll;
-      } else if (el.hasAttribute('data-follow-alerts')) {
-        var al = load().alerts || {};
-        if (al.on) S = M.setAlerts(load(), { on: false });
-        else if (al.seen) S = M.setAlerts(load(), { on: true });
-        else sheetOpen = true;
-        save();
       } else if (el.hasAttribute('data-follow-alerts-system') || el.hasAttribute('data-follow-alerts-inapp')) {
         var wantSystem = el.hasAttribute('data-follow-alerts-system');
         S = M.setAlerts(load(), { on: true, system: wantSystem, seen: true });

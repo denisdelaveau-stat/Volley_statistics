@@ -207,6 +207,17 @@ def test_an_unreadable_switch_value_reads_as_on(browser):
     page.close()
 
 
+def test_a_phone_shows_only_direct_in_the_status_chip_so_the_four_switches_hold_on_the_line(browser):
+    # Variant B of 2026-12-28 (UI-SPECTATOR-FOLLOW-126): « DIRECT · SET 2 » is cut to « DIRECT » under 480 px (the list says the set).
+    page, errors = open_spectator(browser, archive_v2(rows(MOMENTUM)), viewport=IPHONE_13)
+    assert page.locator("#liveSetStatus").inner_text().strip() in ("DIRECT", "REPLAY")
+    assert "SET" in page.locator("#liveSetStatus").text_content()
+    alerts, setlist = page.locator("#alertsCheck").bounding_box(), page.locator("#evolutionSet").bounding_box()
+    assert alerts["y"] < setlist["y"] + setlist["height"], "the four switches share the line of the set list"
+    assert not errors
+    page.close()
+
+
 def test_the_tabs_come_first_and_the_switches_hold_on_one_line_on_a_phone(browser):
     # The « Info », « Son » and « Anim. » check boxes, 44 px each (UI-SPECTATOR-CELEBRATIONS-40, -16), under the tabs;
     # no logo nor name; on an iPhone 13 they share the line of the set list (UI-SPECTATOR-28, user request 2026-12-28).

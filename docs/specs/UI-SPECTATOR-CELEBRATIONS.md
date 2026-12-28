@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-CELEBRATIONS` |
 | Status | Current |
-| Version | 1.4 |
+| Version | 1.5 |
 | Applies to | Volley Horizon v1.30.0 and later (slices C1 and C2) |
 | Last review | 2026-12-28 |
 | Source of truth | `js/spectator-celebrations.js` (`show`, `cancel`, `badgeText`, the « Animations » check box), `css/spectator-celebrations.css`, `js/spectator-effects.js` (`qualify`, `resultOf`, `handleUpdate`, `playEffect`, the « Son » check box), `sounds/*.wav`, `tools/generate_effect_sounds.py`, `spectator.html` (`#soundCheck`, `#animCheck`), `js/spectator-core.js` (`player.firstName`) |
@@ -124,3 +124,4 @@ input with its own name (« Son », « Animations »). Touch targets are 44 px w
 | 1.2 | 2026-12-27 | Lot C review (audit 2026-12-27): spectator.html lost the TEST mode files. No requirement changes. |
 | 1.3 | 2026-12-28 | -40: the check boxes follow the « Info » check box (was REPÈRES ON). |
 | 1.4 | 2026-12-28 | -40: the check boxes under the tabs, no brand before them. |
+| 1.5 | 2026-12-28 | Header check boxes: « Alertes » added after « Info » (see UI-SPECTATOR-FOLLOW-126) |
