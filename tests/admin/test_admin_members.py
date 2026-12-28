@@ -398,7 +398,7 @@ def test_the_staff_page_lists_the_people_who_follow_the_club(browser):
 
 
 def test_the_staff_section_titles_stand_out_as_a_band_with_a_count(browser):
-    # UI-ADMIN-64: Administrateurs / Coachs / Marqueurs are bands (background, rule above), not grey small text
+    # UI-ADMIN-71: Administrateurs / Coachs / Marqueurs are bands (background, rule above), not grey small text
     page, errors = open_members(browser)
     css = page.evaluate("""() => { const td = document.querySelector('tr.ad-sec td'); const s = getComputedStyle(td);
         const c = getComputedStyle(td.querySelector('.ad-mut'));
