@@ -554,7 +554,8 @@ body.video-on .live-card-grid {
   overflow: hidden;
 }
 /* Only the number (in the circle) and the action: no player name in this narrow column. */
-.video-panels .event-name {
+.video-panels .event-name,
+.video-panels .event-first {
   display: none;
 }
 .video-panels .home-action {

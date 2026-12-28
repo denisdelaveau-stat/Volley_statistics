@@ -48,6 +48,8 @@
     }
     var p = e.player,
       name = (p && p.name) || t('spectator.playerHome'),
+      // On a phone the card shows the first name only (UI-SPECTATOR-TIMELINE-16, SYS-SHARE-26).
+      first = (p && p.name ? String(p.name).trim().split(/\s+/)[0] : '') || name,
       number = p && p.number != null ? p.number : '—';
     var playerRole = (p && p.role) || '—',
       outcome = ['point', 'error', 'neutral'].indexOf(e.outcome) >= 0 ? e.outcome : 'neutral';
@@ -69,6 +71,8 @@
       '</small></div>' +
       '<div class="event-copy"><div class="event-name">' +
       esc(name) +
+      '</div><div class="event-first">' +
+      esc(first) +
       '</div>' +
       (label ? '<div class="home-action ' + outcome + '">' + esc(label) + '</div>' : '') +
       '</div></article>'

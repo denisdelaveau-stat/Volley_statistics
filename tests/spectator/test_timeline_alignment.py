@@ -77,6 +77,14 @@ def test_alignment_and_internal_scrolling_hold_at_three_viewports(browser):
         page, errors = open_spectator(browser, alignment_fixture(), viewport)
         page.wait_for_timeout(250)
         expected_gap = 0
+        if viewport["width"] <= 600:
+            # Phone: no connectors or lead bars, the board fits the screen (UI-SPECTATOR-TIMELINE-16).
+            sizes = page.locator(".timeline-board").evaluate("e => ({client:e.clientWidth,scroll:e.scrollWidth})")
+            assert sizes["scroll"] <= sizes["client"], name
+            assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), name
+            assert not errors, name
+            page.close()
+            continue
         for row in geometry(page):
             assert abs(row["awayConnector"]["width"] - row["homeConnector"]["width"]) < 1, name
             if row["marker"]:

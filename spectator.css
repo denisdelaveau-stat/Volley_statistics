@@ -510,6 +510,10 @@ a {
   overflow: visible;
   text-overflow: clip;
 }
+/* The first name of the card, shown instead of the full name on a phone only (UI-SPECTATOR-TIMELINE-16). */
+.event-first {
+  display: none;
+}
 .home-action {
   display: inline-flex;
   align-items: center;
@@ -720,6 +724,139 @@ a {
     min-width: 1100px;
   }
 }
+
+/* Phone (600 px and less, variant A of 2026-12-28): the board fits the screen, no sideways scroll. Each row reads
+   « HOME card | score | AWAY marker »; the card shows the number and the first name above the action, no lead bars or
+   connectors (the score pill says the lead). Same geometry as the timeline of the video view (UI-SPECTATOR-VIDEO-16). */
+@media (max-width: 600px) {
+  .timeline-panel .timeline-filterbar {
+    min-height: 0;
+    gap: 8px;
+    padding: 0 0 8px;
+  }
+  .timeline-panel .segment button,
+  .timeline-panel .timeline-filterbar select {
+    width: 96px;
+    min-height: 44px; /* touch target, SYS-DESIGN */
+    font-size: 12px;
+  }
+  .timeline-panel .timeline-board {
+    overflow-x: hidden;
+  }
+  .timeline-panel .timeline-title,
+  .timeline-panel .timeline-list,
+  .timeline-panel .timeline-footer {
+    width: auto;
+    min-width: 0;
+  }
+  .timeline-panel .timeline-title {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+    padding: 8px;
+  }
+  .timeline-panel .timeline-title > div {
+    width: auto;
+  }
+  .timeline-panel .timeline-title > strong {
+    width: auto;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .timeline-panel .timeline-title h1 {
+    font-size: 15px;
+  }
+  .timeline-panel .timeline-list {
+    padding: 6px 8px 10px;
+  }
+  .timeline-panel .tl-row {
+    grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr);
+    column-gap: 4px;
+    min-height: 74px;
+  }
+  .timeline-panel .timeline-connector,
+  .timeline-panel .delta-lane {
+    display: none;
+  }
+  .timeline-panel .event-slot,
+  .timeline-panel .event-card {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .timeline-panel .event-slot {
+    min-height: 56px;
+  }
+  .timeline-panel .event-card {
+    min-height: 54px;
+    flex-direction: row;
+    justify-content: center;
+    gap: 6px;
+    padding: 6px;
+    align-items: center;
+  }
+  .timeline-panel .avatar {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    border-width: 2px;
+  }
+  .timeline-panel .avatar strong {
+    font-size: 13px;
+  }
+  .timeline-panel .avatar small {
+    display: none;
+  }
+  .timeline-panel .event-copy {
+    flex: 0 1 auto;
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+  /* The full name gives way to the first name (.event-first, below). */
+  .timeline-panel .event-name {
+    display: none;
+  }
+  .timeline-panel .home-action {
+    margin-top: 3px;
+    padding: 2px 4px;
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .timeline-panel .away-marker {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    border-width: 2px;
+    font-size: 15px;
+  }
+  .timeline-panel .score-node {
+    height: 38px;
+  }
+  /* The spine joins the shorter rows and stops at the title. */
+  .timeline-panel .score-node::before {
+    top: -18px;
+    bottom: -18px;
+  }
+  .timeline-panel .score-pill {
+    height: 36px;
+    grid-template-columns: 1fr 10px 1fr;
+    font-size: 15px;
+  }
+  .timeline-panel .rally-caption {
+    width: 56px;
+    height: 18px;
+    font-size: 11px;
+  }
+  .timeline-panel .event-first {
+    display: block;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 900;
+    line-height: 1.15;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
 .fatal a {
   min-height: 48px;
   display: inline-flex;
@@ -839,13 +976,18 @@ a {
   outline-offset: -3px;
 }
 .evolution-canvas {
-  width: max(100%, var(--evolution-min-width, 100%));
-  min-width: var(--evolution-min-width, 100%);
+  /* The labels plus the visible rallies at their smallest width, plus the padding (UI-SPECTATOR-GRAPH-07). */
+  --evolution-min-width: calc(
+    var(--label-column-width) + var(--visible-rally-count, 5) * var(--rally-min-width) + 20px
+  );
+  width: max(100%, var(--evolution-min-width));
+  min-width: var(--evolution-min-width);
   padding: 10px;
 }
 .evolution-panel {
   min-width: 0;
-  overflow: hidden;
+  /* clip, not hidden: the labels of the rows stay sticky in .evolution-scroll (hidden would hold them). */
+  overflow: clip;
   border: 1px solid var(--sp-line, #116697);
   border-radius: 9px;
   background: var(--sp-panel, linear-gradient(180deg, rgba(4, 36, 66, 0.94), rgba(2, 20, 42, 0.98)));
@@ -1210,10 +1352,21 @@ a {
     gap: 12px;
   }
 }
+@media (max-width: 600px) {
+  /* Phone: when more rallies than the screen holds are shown, the labels stay at the left while the rallies
+     scroll (.chart-y-labels stays the box of its absolutely placed labels). Wider screens keep plain labels. */
+  .row-label,
+  .chart-y-labels {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--sp-panel, #04223f);
+  }
+}
 @media (max-width: 480px) {
   :root {
-    --label-column-width: 86px;
-    --rally-min-width: 52px;
+    --label-column-width: 70px;
+    --rally-min-width: 50px;
   }
   .evolution-toolbar {
     display: grid;
