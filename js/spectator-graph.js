@@ -101,6 +101,68 @@
       })
       .join('');
   }
+  // « Money time » (as the coach's score-gap charts, UI-PLAYER-CARD-164): the last 5 points of the set, from the rally where
+  // a team reaches 20 (10 in the deciding set). The rally is looked for in the whole set, the chart may show only the end.
+  function moneyStartOrdinal() {
+    var rules = st.model.rules || { setsToWin: 3, setPoints: 25, decidingSetPoints: 15 },
+      deciding = st.model.currentSet === (rules.setsToWin === 2 ? 3 : 5),
+      start = (deciding ? rules.decidingSetPoints : rules.setPoints) - 5,
+      first = st.model.rallies.find(function (item) {
+        return Math.max(num(item.homeScore, 0), num(item.awayScore, 0)) >= start;
+      });
+    return first ? num(first.rallyOrdinal, 0) : 0;
+  }
+  function moneyMarkup(items, x, width, top, plotH, chartKind) {
+    var startOrd = moneyStartOrdinal(),
+      idx = [];
+    items.forEach(function (item, i) {
+      if (startOrd && num(item.rallyOrdinal, 0) >= startOrd) idx.push(i);
+    });
+    if (!idx.length) return '';
+    var newestFirst = items.length > 1 && num(items[0].rallyOrdinal, 0) > num(items[items.length - 1].rallyOrdinal, 0),
+      entry = newestFirst ? idx[idx.length - 1] : idx[0],
+      // The bar is where the money time starts; when the chart begins after it, the whole chart is in it, with no bar.
+      entering = num(items[entry].rallyOrdinal, 0) === startOrd,
+      edge = entering ? x(entry) : newestFirst ? width : 0,
+      from = newestFirst ? 0 : edge,
+      to = newestFirst ? (entering ? edge : width) : width,
+      id = 'spMoneyHatch' + chartKind,
+      labelX = newestFirst ? to - 6 : from + 6;
+    return (
+      '<defs><pattern id="' +
+      id +
+      '" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="sp-money-hatch" x1="0" y1="0" x2="0" y2="8"></line></pattern></defs>' +
+      '<g class="sp-money"><rect class="sp-money-zone" x="' +
+      from +
+      '" y="' +
+      top +
+      '" width="' +
+      (to - from).toFixed(2) +
+      '" height="' +
+      plotH +
+      '"></rect><rect x="' +
+      from +
+      '" y="' +
+      top +
+      '" width="' +
+      (to - from).toFixed(2) +
+      '" height="' +
+      plotH +
+      '" fill="url(#' +
+      id +
+      ')"></rect>' +
+      (entering ? svgLine(x(entry), top, x(entry), top + plotH, 'sp-money-line') : '') +
+      '<text class="sp-money-label" x="' +
+      labelX +
+      '" y="' +
+      (top + 13) +
+      '" text-anchor="' +
+      (newestFirst ? 'end' : 'start') +
+      '">' +
+      esc(t('player.impact.moneyTime')) +
+      '</text></g>'
+    );
+  }
   function deltaChartMarkup(items, valueKey, chartKind, labels, accessibleLabel, measuredWidth) {
     var n = items.length,
       width = Math.max(100, measuredWidth || n * 100),
@@ -122,7 +184,7 @@
     var x = function (i) {
       return i * columnWidth + columnWidth / 2;
     };
-    var markup = '';
+    var markup = moneyMarkup(items, x, width, top, plotH, chartKind);
     for (var tick = -magnitude; tick <= magnitude; tick++) {
       markup += svgLine(0, y(tick), width, y(tick), tick === 0 ? 'graph-zero' : 'graph-grid horizontal');
     }

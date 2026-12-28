@@ -202,3 +202,29 @@ def test_update10_visual_baselines_at_three_viewports(browser, tmp_path):
         assert not errors, name
         page.close()
 
+
+
+def test_money_time_marks_the_last_five_points_of_the_set_on_both_charts_as_on_the_coach_side(browser):
+    # Product owner 2026-12-28 (UI-SPECTATOR-GRAPH-MONEY, as UI-PLAYER-CARD-164): a hatched gold zone and a bar from the rally
+    # where a team reaches 20; nothing for a set that stays under it.
+    rows = [(max(0, i // 4), i, "HOME", "HOME") for i in range(1, 31)]
+    page, errors = open_spectator(browser, archive_v2(rows), {"width": 1280, "height": 900})
+    page.locator('[data-tab="live-graph"]').click()
+    page.wait_for_selector(".delta-line-chart")
+    assert page.locator(".sp-money").count() == 2, "score chart and faults chart"
+    assert "MONEY TIME" in page.locator(".sp-money-label").first.text_content().upper()
+    assert page.locator(".score-delta-chart .sp-money-line").count() == 0, "the last 5 rallies are all in it: no bar, the whole chart"
+    page.locator("#graphWindowSize").select_option("all")
+    page.wait_for_selector(".score-delta-chart .sp-money-line", state="attached")
+    line = page.locator(".score-delta-chart .sp-money-line").first
+    assert float(line.get_attribute("x1")) > 0, "the bar is where the money time starts"
+    assert page.locator(".score-delta-chart .sp-money-zone").first.is_visible()
+    page.locator('[data-graph-order="newestFirst"]').click()
+    assert page.locator(".score-delta-chart .sp-money-line").count() == 1, "the zone follows the order of the rallies"
+    page.close()
+    short, errors2 = open_spectator(browser, update10_fixture(), {"width": 1280, "height": 900})
+    short.locator('[data-tab="live-graph"]').click()
+    short.wait_for_selector(".delta-line-chart")
+    assert short.locator(".sp-money").count() == 0, "a set that stays under 20 has no money time"
+    assert not errors and not errors2
+    short.close()
