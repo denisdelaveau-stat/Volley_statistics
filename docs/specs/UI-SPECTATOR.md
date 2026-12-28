@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR` |
 | Status | Current |
-| Version | 1.32 |
+| Version | 1.33 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-28 |
 | Source of truth | `spectator.html`, `spectator.webmanifest`, `spectator.js` (`window.VolleySpectator`), `js/spectator-core.js` (state, view models), `js/spectator-graph.js` (`updateSetSelector`), `js/spectator-wmn.js` and `js/spectator-wmn-view.js` (What Matters Now), `spectator.css` |
@@ -153,3 +153,4 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | 1.30 | 2026-12-23 | `-26`: live matches on the club page, sticker on the poster and tab « EN DIRECT » (migration 033). |
 | 1.31 | 2026-12-28 | Header, tabs and set bar frozen at the top (new -27); Volley Horizon logo (-13); « Info » check box replaces REPÈRES ON (-16); tab CLASSEMENT in French (-02). |
 | 1.32 | 2026-12-28 | Tabs first, then the set bar and the Info / Son / Anim. check boxes on one line (new -28); no logo nor name on the match page (-13, -15, -27). |
+| 1.33 | 2026-12-28 | -28: with a shared match open, « Matchs du club » and the share state take their own line under the set bar on a phone. |
