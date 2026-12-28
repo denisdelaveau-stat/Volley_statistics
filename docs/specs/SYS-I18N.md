@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-I18N` |
 | Status | Current |
-| Version | 1.5 |
+| Version | 1.6 |
 | Applies to | Volley Horizon v1.28.0 |
-| Last review | 2026-12-27 |
+| Last review | 2026-12-28 |
 | Source of truth | `js/shared-i18n.js` (`window.VolleyI18n`), `js/i18n/fr.js`, `js/i18n/en.js` (`window.VolleyI18nMessages`), `settings.js` (language choice) |
 | Related specs | UI-HOME (Settings), SYS-ARCH (load order), SYS-QA (test language), every UI-* spec (texts) |
 
@@ -37,7 +37,7 @@ rules every screen follows so that no text is left untranslated.
 | `SYS-I18N-05` | A key missing in English falls back to French; a key missing everywhere shows the key itself and is reported once in the console. | Robustness |
 | `SYS-I18N-06` | Each page translates its static text once its markup is parsed and before its app scripts render (`VolleyI18n.apply()`), so that static text never overwrites what a script has rendered. | SYS-ARCH-03 |
 | `SYS-I18N-07` | `<html lang>` follows the chosen language. | Accessibility |
-| `SYS-I18N-08` | Product names (Volley Horizon, LIVE COURT, PLAYER FOCUS), statistic codes (PTS, ERR, EFF, SO, BP, KILL…), HOME / AWAY and the Spectator View tab and ranking labels already in English (SCORES, TIMELINE, GRAPH, RANKING, FOLLOW, Highlight, Lowlight, Delta) stay the same in both languages. | Decision of 2026-11-27 |
+| `SYS-I18N-08` | Product names (Volley Horizon, LIVE COURT, PLAYER FOCUS), statistic codes (PTS, ERR, EFF, SO, BP, KILL…), HOME / AWAY and the Spectator View tab names (SCORES, TIMELINE, GRAPH, RANKING, FOLLOW) stay the same in both languages. The ranking view names (Highlight, Lowlight, Delta) stay in English in the coach view; the Spectator View RANKING tab is French in French (UI-SPECTATOR-RANKING-11). | Decision of 2026-11-27; spectator ranking in French, user decision 2026-12-28 |
 | `SYS-I18N-09` | Text inserted as HTML is escaped (`VolleyDom.esc(t(…))`) like any other value. | SYS-SEC |
 | `SYS-I18N-10` | Dates and times use the chosen language (`Intl` / `toLocaleTimeString` with `VolleyI18n.lang()`). | Product rule |
 | `SYS-I18N-11` | The French texts address the user with « vous » everywhere, never « tu » (product owner, 2026-12-25; it replaces the « tu » rule of passe 1.0, S08). | Product owner, 2026-12-25 |
@@ -81,7 +81,7 @@ language of their assertions (`UI_LANGUAGE`, SYS-QA).
 | `SYS-I18N-03`, `-04` | `tests/unit/i18n.test.js` « both dictionaries have the same keys, no empty text and the same placeholders », « every key used in the code exists, and every key is used » |
 | `SYS-I18N-05` | `tests/unit/i18n.test.js` « placeholders are replaced, missing keys fall back to the key and are reported once », « a key missing in English falls back to French » |
 | `SYS-I18N-06` | `tests/spectator/test_ranking.py` and the other Spectator visual baselines (French text identical after translation); `tests/capture/test_set_lineup.py::test_next_set_line_up_is_prefilled_changed_and_used_for_that_set` (French texts rendered by scripts) |
-| `SYS-I18N-08` | `tests/coach/test_live_court.py::test_good_watch_difficulty_and_alert_strips` (codes and HOME/AWAY in English mode); manual check of the Spectator tabs in French |
+| `SYS-I18N-08` | `tests/coach/test_live_court.py::test_good_watch_difficulty_and_alert_strips` (codes and HOME/AWAY in English mode); manual check of the Spectator tabs in French; `tests/spectator/test_ranking.py::test_ranking_in_english_keeps_the_product_terms` |
 | `SYS-I18N-09` | `tests/shared/test_html_escaping.py::test_capture_screen_escapes_names` |
 | `SYS-I18N-10` | Manual: Match Library dates and times shown in the chosen language |
 | `SYS-I18N-11` | `tests/unit/i18n.test.js` « the French texts use vous, not tu » |
@@ -96,3 +96,4 @@ language of their assertions (`UI_LANGUAGE`, SYS-QA).
 | 1.3 | 2026-12-23 | Passe 1.0 saisie (S08): French texts say « tu » everywhere (`-11`). |
 | 1.4 | 2026-12-25 | French texts say « vous » everywhere, no longer « tu » (`-11`). |
 | 1.5 | 2026-12-27 | Lot C review (audit 2026-12-27): two keys added (capture.sync.teamNotGiven, -Hint) in both languages. No requirement changes. |
+| 1.6 | 2026-12-28 | SYS-I18N-08: the Spectator View RANKING tab is French in French; the coach keeps Highlight / Lowlight / Delta. |

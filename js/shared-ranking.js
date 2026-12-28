@@ -169,18 +169,21 @@
     );
   }
   // options: button (a row is a button with the attributes it returns for its player), attempts (attempts and efficiency under the figures), tool (markup
-  // at the right of the title).
+  // at the right of the title), title (the category name shown, else category.title), empty (the word of an empty card,
+  // else « NA »).
   function card(category, data, mode, options) {
     options = options || {};
     var list = rows(data, category.key, mode),
-      title = '<h3>' + category.title + (options.tool || '') + '</h3>';
+      title = '<h3>' + (options.title != null ? esc(options.title) : category.title) + (options.tool || '') + '</h3>';
     if (!list.length)
       return (
         '<article class="ranking-card empty-ranking" data-category="' +
         category.key +
         '">' +
         title +
-        '<div class="ranking-empty"><span>0</span><strong>NA</strong><small>' +
+        '<div class="ranking-empty"><span>0</span><strong>' +
+        esc(options.empty || 'NA') +
+        '</strong><small>' +
         esc(t('spectator.zeroAction')) +
         '</small></div></article>'
       );

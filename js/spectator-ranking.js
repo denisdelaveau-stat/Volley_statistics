@@ -5,6 +5,7 @@
   'use strict';
   var P = window.VolleySpectatorParts,
     st = P.state;
+  var t = window.VolleyI18n.t;
   var $ = P.$,
     R = window.VolleyRanking;
 
@@ -27,13 +28,17 @@
               return category.key === categoryValue;
             }),
       summary = R.summary(source, categories);
-    $('rankingModeTitle').textContent = mode === 'highlight' ? 'Highlight' : mode === 'lowlight' ? 'Lowlight' : 'Delta';
+    // In French every word of the tab is French (UI-SPECTATOR-RANKING-11); in English the product terms stay.
+    $('rankingModeTitle').textContent = t('spectator.rankingMode.' + mode);
     $('rankingSummary').textContent = summary.text;
     $('rankingSection').className = 'ranking-section mode-' + mode + (summary.actions ? '' : ' is-empty');
     $('rankingCards').classList.toggle('single-category', categoryValue !== 'all');
     $('rankingCards').innerHTML = categories
       .map(function (category) {
-        return R.card(category, source, mode);
+        return R.card(category, source, mode, {
+          title: t('spectator.rankingCat.' + category.key),
+          empty: t('spectator.rankingNotAvailable'),
+        });
       })
       .join('');
   }

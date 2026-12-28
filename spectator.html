@@ -154,35 +154,35 @@
     <section class="spectator-panel ranking-panel" data-panel="ranking" hidden aria-labelledby="rankingTitle">
       <header class="ranking-heading">
         <div>
-          <p>SPECTATOR VIEW</p>
-          <h1 id="rankingTitle">Roster Ranking</h1>
-          <span data-i18n="spectator.rankingSource">Classement calculé uniquement depuis le JSON officiel chargé.</span>
+          <p data-i18n="spectator.rankingKicker">VUE SPECTATEUR</p>
+          <h1 id="rankingTitle" data-i18n="spectator.rankingTitle">Classement de l’équipe</h1>
+          <span data-i18n="spectator.rankingSource">Classement calculé à partir des actions saisies pendant le match.</span>
         </div>
         <div class="ranking-filters" aria-label="Filtres du classement" data-i18n-attr="aria-label:spectator.rankingFilters">
           <label><span data-i18n="spectator.view">Vue</span>
             <select id="rankingView">
-              <option value="highlight">Highlight</option>
-              <option value="lowlight">Lowlight</option>
-              <option value="delta">Delta</option>
+              <option value="highlight" data-i18n="spectator.rankingMode.highlight">Points marqués</option>
+              <option value="lowlight" data-i18n="spectator.rankingMode.lowlight">Erreurs</option>
+              <option value="delta" data-i18n="spectator.rankingMode.delta">Bilan</option>
             </select>
           </label>
           <label><span data-i18n="spectator.category">Catégorie</span>
             <select id="rankingCategory">
-              <option value="all">All</option>
-              <option value="attack">Attack</option>
-              <option value="block">Block</option>
-              <option value="defence">Defence</option>
-              <option value="reception">Reception</option>
-              <option value="service">Service</option>
+              <option value="all" data-i18n="spectator.rankingAll">Toutes</option>
+              <option value="attack" data-i18n="spectator.rankingCat.attack">Attaque</option>
+              <option value="block" data-i18n="spectator.rankingCat.block">Bloc</option>
+              <option value="defence" data-i18n="spectator.rankingCat.defence">Défense</option>
+              <option value="reception" data-i18n="spectator.rankingCat.reception">Réception</option>
+              <option value="service" data-i18n="spectator.rankingCat.service">Service</option>
             </select>
           </label>
         </div>
       </header>
       <section id="rankingSection" class="ranking-section" aria-live="polite">
-        <div class="ranking-section-title"><h2 id="rankingModeTitle">Highlight</h2><p id="rankingSummary">0 joueur · 0 action</p></div>
+        <div class="ranking-section-title"><h2 id="rankingModeTitle">Points marqués</h2><p id="rankingSummary">0 joueur · 0 action</p></div>
         <div id="rankingCards" class="ranking-cards"></div>
       </section>
-      <p class="ranking-note"><b>Highlight</b><span data-i18n="spectator.noteHighlight"> : points marqués.</span> <b>Lowlight</b><span data-i18n="spectator.noteLowlight"> : erreurs.</span> <b>Delta</b><span data-i18n="spectator.noteDelta"> : points marqués − erreurs. Les actions neutres restent comptées dans le total.</span></p>
+      <p class="ranking-note"><b data-i18n="spectator.rankingMode.highlight">Points marqués</b><span data-i18n="spectator.noteHighlight"> : actions gagnantes.</span> <b data-i18n="spectator.rankingMode.lowlight">Erreurs</b><span data-i18n="spectator.noteLowlight"> : fautes.</span> <b data-i18n="spectator.rankingMode.delta">Bilan</b><span data-i18n="spectator.noteDelta"> : points marqués − erreurs. Les actions neutres restent comptées dans le total.</span></p>
     </section>
     <section class="spectator-panel follow-panel" data-panel="follow" hidden aria-label="FOLLOW">
       <div id="followRoot" class="follow-root"></div>
