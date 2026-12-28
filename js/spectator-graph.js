@@ -214,11 +214,24 @@
     select.disabled = !st.model.availableSets.length;
     var atLive = st.model.currentSet == null || st.model.currentSet === st.model.liveSet;
     $('returnToLive').hidden = atLive || st.model.noMatch;
-    $('liveSetStatus').textContent = st.model.noMatch
-      ? t('spectator.noMatchUpper')
-      : atLive
-        ? t('spectator.liveSet', { set: st.model.liveSet })
-        : t('spectator.replaySet', { set: st.model.currentSet });
+    // « DIRECT · SET 2 »: the part after the dot has its own span, which a phone hides (the list already says the set).
+    var statusText = st.model.noMatch
+        ? t('spectator.noMatchUpper')
+        : atLive
+          ? t('spectator.liveSet', { set: st.model.liveSet })
+          : t('spectator.replaySet', { set: st.model.currentSet }),
+      cut = statusText.indexOf(' · '),
+      statusEl = $('liveSetStatus');
+    // One inner span, so the chip (a flex box) keeps a single item and the text stays « DIRECT · SET 2 ».
+    var inner = document.createElement('span');
+    inner.appendChild(document.createTextNode(cut < 0 ? statusText : statusText.slice(0, cut)));
+    if (cut >= 0) {
+      var rest = document.createElement('span');
+      rest.className = 'live-set-rest';
+      rest.textContent = statusText.slice(cut);
+      inner.appendChild(rest);
+    }
+    statusEl.replaceChildren(inner);
     $('liveSetStatus').classList.toggle('is-replay', !atLive && !st.model.noMatch);
   }
   function renderGraphs(v) {

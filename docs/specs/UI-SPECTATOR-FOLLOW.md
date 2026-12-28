@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-FOLLOW` |
 | Status | Current |
-| Version | 2.9 |
+| Version | 2.10 |
 | Applies to | Volley Horizon v1.28.0 and later (branch `spectator-view`) |
 | Last review | 2026-12-28 |
 | Source of truth | `js/spectator-follow.js` (tab, chips, team list, card of the player, alerts), `js/spectator-follow-model.js` (followed players, stored value), `js/spectator-follow-stats.js` (tiles, points of the set, highlights), `js/spectator-follow-alerts.js` (alert rules), `css/spectator-follow.css`; official wording in UI-SPECTATOR-14 |
@@ -259,6 +259,7 @@ today (UI-SPECTATOR-03).
 | `UI-SPECTATOR-FOLLOW-124` | **One player.** Only one player is followed (product owner 2026-12-28): the drop box keeps every HOME player and shows the followed one; choosing another replaces it, the empty choice  stops following and hides the figures; there are no chips and no limit message. A save with several players keeps the selected one. | User request 2026-12-28 |
 | `UI-SPECTATOR-FOLLOW-125` | **No card of the player** (product owner 2026-12-28). The tab shows no banner, ghost number, name or « Suivi » button: the drop box already gives « #n Name · position · status ». Below it come the figures (Match / Set toggle, tiles) and « Ses moments forts ». In the PLAYER entry, where there is no drop box, the same line is shown as a fixed label. « Voir le contexte » of What Matters Now follows that player (replacing the one followed) and opens the tab. | User request 2026-12-28 |
 | `UI-SPECTATOR-FOLLOW-126` | **Alerts next to Info** (product owner 2026-12-28). The switch of the alerts is the check box « Alertes » of the header, after « Info » and before « Son » and « Anim. », on every tab (hidden for a score-only match, which has no player data). The first activation shows the explanation sheet of the SUIVRE tab, which is then shown; the box stays unchecked until the choice is made. The bar « Alertes moments forts · désactivées » at the bottom of the tab is removed. | User request 2026-12-28 |
+| `UI-SPECTATOR-FOLLOW-127` | **Short chip on a phone** (product owner, variant B, 2026-12-28). Under 480 px the chip « DIRECT · SET 2 » shows only « DIRECT » (« REPLAY »); the set stays in the list. The four header switches then hold on the line of the set list on an iPhone 13. | User choice 2026-12-28 |
 
 ## 5. States, errors and edge cases
 
@@ -544,6 +545,7 @@ The built requirements are covered by `tests/spectator/test_follow.py` and the N
 | `UI-SPECTATOR-FOLLOW-124` | tests/spectator/test_follow.py::test_only_one_player_is_followed_and_choosing_another_replaces_it, ::test_an_old_save_with_three_followed_players_keeps_only_the_selected_one |
 | `UI-SPECTATOR-FOLLOW-125` | tests/spectator/test_follow.py::test_the_card_shows_the_successes_the_highlights_and_the_scope_toggle_and_nothing_else, ::test_a_match_with_only_the_score_has_no_follow_tab_and_a_focus_match_follows_its_player; tests/spectator/test_wmn.py::test_a_player_to_watch_from_the_reference_match_opens_follow_on_that_player |
 | `UI-SPECTATOR-FOLLOW-126` | tests/spectator/test_follow.py::test_alerts_are_off_by_default_and_the_first_activation_explains_what_is_sent, ::test_the_alerts_switch_is_next_to_info_and_opens_the_explanation_from_any_tab |
+| `UI-SPECTATOR-FOLLOW-127` | tests/spectator/test_wmn.py::test_a_phone_shows_only_direct_in_the_status_chip_so_the_four_switches_hold_on_the_line |
 
 ### Acceptance criteria and fixtures
 
@@ -587,6 +589,7 @@ Minimum test fixtures:
 | 2.7 | 2026-12-28 | One player followed at most, chosen in the drop box (-124); chips and the limit of three retired |
 | 2.8 | 2026-12-28 | No card of the player on the tab: the drop box names the player (-125); card -119 retired |
 | 2.9 | 2026-12-28 | The alerts switch is the header check box « Alertes » next to Info (-126) |
+| 2.10 | 2026-12-28 | On a phone the status chip is cut to DIRECT / REPLAY so the four switches stay on one line (-127) |
 
 ### Impact on official specs
 

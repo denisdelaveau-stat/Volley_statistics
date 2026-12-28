@@ -94,6 +94,10 @@ a {
   .spectator-top > .spectator-livebar .live-set-status {
     padding: 5px 8px;
   }
+  /* A phone keeps only « DIRECT » / « REPLAY »: the four switches then stay on the line of the list. */
+  .spectator-top > .spectator-livebar .live-set-rest {
+    display: none;
+  }
 }
 /* No logo nor name any more: the switches are an ordinary item at the right of the thin header line. */
 .spectator-app .header-toggles {
