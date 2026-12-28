@@ -94,6 +94,8 @@ window.VolleyI18nMessages.fr = {
   'settings.adminOpen': 'ADMINISTRATION WEB',
   'settings.adminDetail': 'clubs, équipes, joueurs, numéros',
   'settings.account': 'Compte',
+  'settings.account.open': 'Se connecter',
+  'settings.account.manage': 'Gérer',
   'settings.account.out': 'Non connecté',
   'settings.account.outHint':
     'Sans compte, les matchs restent sur cet appareil. Avec un compte, ils peuvent être synchronisés et retrouvés sur un autre appareil.',
@@ -1408,6 +1410,7 @@ window.VolleyI18nMessages.fr = {
   'spectator.clubs.followed': '🔔 SUIVIE ✓',
   'spectator.clubs.watch': 'REGARDER',
   'spectator.clubs.otherTeams': 'Les autres équipes du club ne se voient qu’avec un lien du club.',
+  'spectator.clubs.home': '‹ ACCUEIL',
   'spectator.clubs.back': '‹ CLUBS',
   'kit.open': '🎁 KIT D’INVITATION',
   'kit.title': 'KIT D’INVITATION',

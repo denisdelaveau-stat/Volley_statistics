@@ -570,3 +570,38 @@
 .su-account .su-btn[hidden] {
   display: none;
 }
+
+/* The card folded to one line (variant A, product owner 2026-12-28). */
+.su-account .acc-fold {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+.su-account .acc-fold-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.su-account .acc-fold-text .field-label {
+  margin: 0;
+}
+.su-account .acc-fold-text b {
+  overflow-wrap: anywhere;
+}
+.su-account .acc-fold-go {
+  flex: none;
+  font-weight: 900;
+  color: var(--ix-accent, #12d6f2);
+}
+.su-account .acc-body {
+  margin-top: 8px;
+}

@@ -74,3 +74,16 @@ def test_watch_matches_opens_the_library_with_the_spectator_view_only_and_goes_b
     assert page.locator("#libraryOpenCoach").is_visible() and page.locator("#libraryOpenReports").is_visible()
     assert errors == []
     page.close()
+
+
+def test_the_settings_buttons_are_at_the_top_of_the_page(browser):
+    # UI-HOME-30: « ← ACCUEIL » and « ENREGISTRER » come right under the title, before the long list of cards
+    page, errors = open_empty(browser)
+    page.locator("#homeSettings").click()
+    back, save = page.locator("#settingsBack").bounding_box(), page.locator("#settingsSave").bounding_box()
+    body = page.locator("#settingsBody").bounding_box()
+    assert back["y"] < 140 and save["y"] < 140, (back, save)
+    assert back["y"] + back["height"] <= body["y"] and save["y"] + save["height"] <= body["y"], "above the cards"
+    assert back["height"] >= 44 and save["height"] >= 44
+    assert errors == []
+    page.close()

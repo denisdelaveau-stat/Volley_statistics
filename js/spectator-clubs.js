@@ -88,7 +88,11 @@
       '<header class="clubs-head">' +
       (back
         ? '<button type="button" class="clubs-back" data-clubs-back>‹ ' + esc(title) + '</button>'
-        : '<b>VOLLEY<span>HORIZON</span> · ' + esc(title) + '</b>') +
+        : '<a class="clubs-back clubs-home" href="index.html">' +
+          esc(t('spectator.clubs.home')) +
+          '</a><b>VOLLEY<span>HORIZON</span> · ' +
+          esc(title) +
+          '</b>') +
       (share
         ? '<button type="button" class="clubs-share" data-clubs-share>' + esc(t('pageShare.button')) + '</button>'
         : '') +

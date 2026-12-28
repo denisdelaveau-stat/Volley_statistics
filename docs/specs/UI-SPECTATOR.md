@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR` |
 | Status | Current |
-| Version | 1.35 |
+| Version | 1.36 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-28 |
 | Source of truth | `spectator.html`, `spectator.webmanifest`, `spectator.js` (`window.VolleySpectator`), `js/spectator-core.js` (state, view models), `js/spectator-graph.js` (`updateSetSelector`), `js/spectator-wmn.js` and `js/spectator-wmn-view.js` (What Matters Now), `spectator.css` |
@@ -59,6 +59,7 @@ fault evolution, ranking, followed players. This spec covers what all five tabs 
 | `UI-SPECTATOR-27` | **Frozen top.** The tabs, the header (« Info », « Son », « Anim. ») and the set bar stay at the top of the screen while the page scrolls, on every device, as the tab bar of the Coach View: one block, see-through and blurred so the content passes under it. The video, the match MVP strip, the share banner and the video invitation come after it and scroll with the page. On a wide landscape screen the block keeps the one-line header of UI-SPECTATOR-15. | User request 2026-12-28 |
 | `UI-SPECTATOR-28` | **Tabs first** (user request 2026-12-28). The tabs are the first line of the page; under them, the set list with « DIRECT · SET n » and, at the right, the « Info », « Son », « Anim. » check boxes, on one line on an iPhone 13 (390 px; the word « Set » before the list is dropped below 480 px, the list already reads « Set n »), the check boxes going to the next line when it is too short (320 px). On a wide landscape screen the thin line of -15 comes under the tabs. No logo nor name. | User request 2026-12-28 |
 | `UI-SPECTATOR-29` | **Back on the club page** (product owner 2026-12-28). The back button of a club page reads « ‹ CLUBS » and that of a team page « ‹ CLUB »: a bordered pill, 44 px high, at the left of the head, not a bare chevron. | User request 2026-12-28 |
+| `UI-SPECTATOR-30` | **Back from the directory** (product owner 2026-12-28). The directory « CLUBS » (no club open) shows at its top left a pill « ‹ ACCUEIL » (« ‹ HOME » in English), 44 px high, a link to the home of the application; the club page keeps its « ‹ CLUBS » (). | User request 2026-12-28 |
 
 ## 5. States, errors and edge cases
 
@@ -117,6 +118,7 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | `UI-SPECTATOR-27` | `tests/spectator/test_frozen_top.py` (iPhone 13, iPad portrait and landscape, computer); `tests/spectator/test_video.py::test_not_now_gives_the_usual_view_and_the_video_switch_brings_it_back`; `tests/spectator/test_video_share.py` |
 | `UI-SPECTATOR-28` | tests/spectator/test_wmn.py::test_the_tabs_come_first_and_the_switches_hold_on_one_line_on_a_phone; tests/spectator/test_follow.py::test_ipad_mini_landscape_shows_the_thin_top_line_under_the_tabs, ::test_the_compact_top_leaves_no_gap_on_a_large_screen_with_little_content; tests/spectator/test_brand.py |
 | `UI-SPECTATOR-29` | tests/spectator/test_clubs.py::test_the_club_page_v2_fits_an_iphone_13_and_shows_the_scoreboard_on_an_ipad |
+| `UI-SPECTATOR-30` | tests/spectator/test_clubs.py::test_the_directory_fits_an_iphone_13 |
 
 ## 10. History
 
@@ -158,3 +160,4 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | 1.33 | 2026-12-28 | -28: with a shared match open, « Matchs du club » and the share state take their own line under the set bar on a phone. |
 | 1.34 | 2026-12-28 | -14: the tab is named SUIVRE and shows the variant A « fiche joueur » (UI-SPECTATOR-FOLLOW-116 to -122). |
 | 1.35 | 2026-12-28 | Club page and team page: the back button is a visible pill « ‹ CLUBS » / « ‹ CLUB » |
+| 1.36 | 2026-12-28 | Directory CLUBS: a « ‹ ACCUEIL » button at the top leads back to the home |

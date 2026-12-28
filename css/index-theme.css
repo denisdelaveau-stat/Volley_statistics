@@ -1515,6 +1515,10 @@ a.home-zone-clubs {
 }
 
 /* Settings « Écran de démarrage » (js/splash.js): one box, on by default. */
+/* The Settings buttons are at the top of the page (product owner 2026-12-28). */
+#settingsScreen .screen-actions {
+  margin: 0 auto 12px;
+}
 #settingsScreen .su-card > label.su-check {
   display: flex;
   gap: 12px;

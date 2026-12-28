@@ -24,3 +24,16 @@ window.__stub = { createClient: function () { return {
 }; } };
 Object.defineProperty(window, 'supabase', { get: function () { return __stub; }, set: function () {}, configurable: true });
 """
+
+
+def unfold_account(page):
+    """The card « Compte » is folded to one line (UI-HOME-31): a tap on it shows the form or the account."""
+    fold = page.locator("[data-account-fold]")
+    if fold.count() and fold.get_attribute("aria-expanded") == "false":
+        fold.click()
+
+
+def unfold_when_folded(page):
+    """After a sign-in the card folds by itself once the request ends: wait for it, then open it again."""
+    page.wait_for_selector('[data-account-fold][aria-expanded="false"]')
+    page.locator("[data-account-fold]").click()
