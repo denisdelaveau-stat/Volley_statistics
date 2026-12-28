@@ -74,9 +74,9 @@ production écrit les siens dans la copie publiée seulement, avec les variables
       (guide §5.9) ; modèle « Magic Link » en français.
 - [ ] **toi + moi** : **notifications jamais installées sur le serveur de test** (constat du 2026-12-18) : la fonction
       `notify-match-start` n'existe pas (`NOT_FOUND`), `js/push-config.js` n'a pas de clé publique, secrets et webhook
-      sans doute absents. À faire plus tard (décision du 2026-12-18) : script `supabase/setup-push.mjs` (clés VAPID,
-      clé publique dans `push-config.js`, secrets par l'API, déploiement par `supabase/deploy-function.mjs`), puis le
-      webhook à la main (guide §5.6) ; ensuite SYS-MANUAL-TESTS §3 et §6.
+      sans doute absents. Script `supabase/setup-push.mjs` écrit le 2026-12-28 (clés VAPID, secrets, clé publique, déploiement et webhook en
+      une commande, guide §5.6) : **toi** le lancer sur le projet de test (jeton d'accès + `VAPID_SUBJECT`), **moi**
+      commiter `js/push-config.js` ; ensuite SYS-MANUAL-TESTS §3 et §6.
 - [ ] **moi** : la clé publique (« publishable ») du serveur de production dans `js/sync-config.js`, pour que
       l'annuaire « Clubs » marche sur un appareil qui n'a jamais ouvert de lien (annuaire « CLUBS », SYS-SHARE-47).
 - [ ] **toi** : contrôle de santé de nuit sur la production : secret GitHub `HEALTH_DB_URL` (adresse « Session pooler » de la

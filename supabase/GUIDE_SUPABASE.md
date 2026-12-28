@@ -529,6 +529,25 @@ l'équipe. Elle est envoyée par la fonction `notify-match-start` (`supabase/fun
 de données sur la table `match_notifications` (une ligne par match, créée une seule fois). **La clé privée n'est jamais
 dans le dépôt ni dans le chat : tu la tapes toi-même.**
 
+**En une commande (depuis le 2026-12-28, `supabase/setup-push.mjs`)** : le script fait la paire de clés, pose les
+secrets, écrit la clé publique dans `js/push-config.js`, déploie la fonction et crée le webhook. Aucune clé ne passe
+par le chat ni par un fichier du dépôt, sauf la clé publique.
+
+1. Une seule fois par projet : tableau de bord › Database › Webhooks › « Enable webhooks » (sinon le script s'arrête
+   avant tout changement et le dit).
+2. Dans ton terminal PowerShell (les valeurs, c'est toi qui les tapes) :
+   ```
+   $env:SUPABASE_ACCESS_TOKEN = "sbp_…"      # Account › Access Tokens ; à révoquer après
+   $env:VAPID_SUBJECT = "mailto:ton-adresse"
+   node supabase/setup-push.mjs              # dit ce qu'il ferait, ne change rien
+   node supabase/setup-push.mjs --yes        # le fait
+   ```
+   Projet de test par défaut ; pour un autre projet, `$env:SUPABASE_PROJECT_REF = "…"`. Relancer est sans danger
+   (un nouveau `WEBHOOK_SECRET` à chaque fois ; les clés VAPID sont gardées, `--new-keys` pour en refaire).
+3. Commiter `js/push-config.js` (la clé publique) : je m'en occupe.
+
+Ancienne méthode, à la main (si le script ne peut pas servir) :
+
 1. Appliquer la migration : `npx.cmd supabase db push --remote`.
 2. Générer la paire de clés : `npx.cmd web-push generate-vapid-keys`. Garder la clé **privée** pour l'étape 3.
    Coller la clé **publique** dans `js/push-config.js` (`vapidPublicKey`), c'est la seule des deux qui entre dans le dépôt.
