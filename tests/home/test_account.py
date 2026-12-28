@@ -115,28 +115,22 @@ def test_card_fits_a_phone_and_an_ipad_without_horizontal_scroll(browser):
         page.close()
 
 
-def test_a_link_by_e_mail_needs_the_box_and_an_address_then_says_where_it_went(browser):
+def test_the_account_card_has_no_link_by_e_mail_button_only_the_password_form(browser):
+    # UI-HOME-26 (2026-12-28): the card of Settings has no « RECEVOIR UN LIEN PAR E-MAIL » (the link stays in the sheet of
+    # the spectator who follows a team); e-mail, the 15-year box, the password, then the two buttons
     page, errors = open_app(browser)
     page.locator("#homeSettings").click()
     unfold_account(page)
-    link = page.locator("[data-account-link]")
-    assert link.inner_text() == "RECEVOIR UN LIEN PAR E-MAIL"
-    assert link.is_disabled()
-    # The link comes first, the password under it.
-    order = page.evaluate("[...document.querySelectorAll('#accEmail, #accAge, [data-account-link], #accPassword, [data-account-in]')].map(e => e.id || e.getAttribute('data-account-link') !== null && 'link' || 'in')")
-    assert order == ["accEmail", "accAge", "link", "accPassword", "in"]
+    assert page.locator("[data-account-link]").count() == 0
+    assert "LIEN PAR E-MAIL" not in page.locator("#accountCard").inner_text().upper()
+    order = page.evaluate("[...document.querySelectorAll('#accEmail, #accAge, #accPassword, [data-account-in], [data-account-up]')].map(e => e.id || (e.hasAttribute('data-account-in') ? 'in' : 'up'))")
+    assert order == ["accEmail", "accAge", "accPassword", "in", "up"]
+    assert page.locator("[data-account-up]").is_disabled(), "creating an account needs the box"
     page.locator("#accAge").check()
-    assert link.is_enabled()
-    link.click()
-    assert "adresse e-mail" in page.locator("#accMsg").inner_text()
-    page.fill("#accEmail", "fan@exemple.com")
-    page.locator("[data-account-link]").click()
-    page.wait_for_timeout(150)
-    otp = page.evaluate("window.__otp")
-    assert len(otp) == 1 and otp[0]["email"] == "fan@exemple.com"
-    assert otp[0]["options"]["emailRedirectTo"].endswith("/index.html")
-    assert "Lien envoyé à fan@exemple.com" in page.locator("#accMsg").inner_text()
+    assert page.locator("[data-account-up]").is_enabled()
+    assert page.evaluate("window.__otp") is None
     assert errors == []
+    page.close()
 
 
 def test_forgot_password_sends_the_reset_e_mail_to_the_typed_address(browser):
