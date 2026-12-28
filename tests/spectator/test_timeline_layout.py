@@ -62,16 +62,25 @@ def test_home_card_is_content_sized_with_balanced_side_padding(browser):
     page.close()
 
 
-def test_android_portrait_keeps_page_stable_and_timeline_scrollable(browser):
-    page, errors = open_spectator(browser, layout_fixture(), viewport={"width": 412, "height": 915})
+def test_phone_portrait_timeline_fits_without_sideways_scroll_and_shows_the_first_name(browser):
+    # UI-SPECTATOR-TIMELINE-16 (variant A of 2026-12-28): on a phone the board fits the screen, HOME card | score | AWAY.
+    data = layout_fixture()
+    data["players"][0]["name"] = "Tristan Martin-Lefebvre"
+    page, errors = open_spectator(browser, data, viewport={"width": 412, "height": 915})
     page.wait_for_timeout(250)
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     board = page.locator(".timeline-board")
     dimensions = board.evaluate("e => ({client:e.clientWidth, scroll:e.scrollWidth})")
-    assert dimensions["scroll"] > dimensions["client"]
-    assert page.locator(".event-card.home").first.bounding_box()["x"] <= 60
-    board.evaluate("e => e.scrollLeft = e.scrollWidth")
-    assert page.locator(".away-marker").first.bounding_box()["x"] < 412
+    assert dimensions["scroll"] <= dimensions["client"]
+    card = page.locator(".event-card.home").first
+    assert card.bounding_box()["x"] >= 0
+    assert card.locator(".event-first").inner_text() == "Tristan"
+    assert not card.locator(".event-name").is_visible()
+    marker = page.locator(".away-marker").first.bounding_box()
+    assert marker["x"] + marker["width"] <= 412
+    title = page.locator(".timeline-title").bounding_box()
+    assert title["x"] >= 0 and title["x"] + title["width"] <= 412
+    assert page.locator(".timeline-connector:visible, .delta-bar:visible").count() == 0
     for selector in ("[data-order=oldestFirst]", "[data-order=newestFirst]", "#windowSize"):
         assert page.locator(selector).bounding_box()["height"] >= 44
     assert not errors

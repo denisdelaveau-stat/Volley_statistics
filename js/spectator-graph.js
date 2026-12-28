@@ -249,7 +249,6 @@
     }
     var rows = v.rows;
     $('evolutionCanvas').style.setProperty('--visible-rally-count', rows.length);
-    $('evolutionCanvas').style.setProperty('--evolution-min-width', 96 + rows.length * 58 + 'px');
     $('scoreRows').innerHTML = renderValueRows(rows, 'score');
     $('faultRows').innerHTML = renderValueRows(rows, 'fault');
     var finalItem = st.model.rallies[st.model.rallies.length - 1];

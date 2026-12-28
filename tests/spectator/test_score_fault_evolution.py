@@ -226,3 +226,24 @@ def test_visual_regression_score_fault_evolution_three_viewports(browser, tmp_pa
         check_baseline(actual, baseline, 3.5, name, (viewport["width"], viewport["height"]))
         assert not errors
         page.close()
+
+
+def test_phone_graph_fits_five_rallies_and_keeps_its_labels_at_the_left(browser):
+    # UI-SPECTATOR-GRAPH-07 (2026-12-28): on an iPhone 13 the five latest rallies fit the screen; with more rallies the
+    # board scrolls and the labels (HOME, AWAY, the axis words) stay at the left edge.
+    page, errors = open_spectator(browser, evolution_fixture(), {"width": 390, "height": 844})
+    page.locator('.spectator-nav button[data-tab="live-graph"]').click()
+    board = page.locator(".evolution-scroll")
+    sizes = board.evaluate("e => ({client: e.clientWidth, scroll: e.scrollWidth})")
+    assert sizes["scroll"] <= sizes["client"]
+    left = board.bounding_box()["x"]
+    page.locator("#graphWindowSize").select_option("all")
+    page.wait_for_timeout(200)
+    board.evaluate("e => { e.scrollLeft = e.scrollWidth; }")
+    page.wait_for_timeout(100)
+    for label in (page.locator("#scoreRows .row-label").first, page.locator(".chart-y-labels").first):
+        box = label.bounding_box()
+        assert left - 1 <= box["x"] <= left + 12
+    assert page.locator("#scoreRows .row-label").first.inner_text().strip() == "HOME"
+    assert not errors
+    page.close()
