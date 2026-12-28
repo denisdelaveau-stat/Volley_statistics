@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_archive_tabs_are_renamed_and_ranking_is_available(browser):
     page, errors = open_spectator(browser, ranking_fixture())
     labels = page.locator(".spectator-nav [data-tab]").all_inner_texts()
-    assert labels == ["SCORES", "TIMELINE", "GRAPH", "RANKING", "FOLLOW"]
+    assert labels == ["SCORES", "TIMELINE", "GRAPH", "CLASSEMENT", "FOLLOW"]  # French name (user request 2026-12-28)
     assert page.locator('[data-tab="live-timeline"]').get_attribute("aria-selected") == "true"
     page.locator('[data-tab="ranking"]').click()
     assert page.locator('[data-panel="ranking"]').is_visible()
@@ -36,6 +36,7 @@ def test_ranking_in_english_keeps_the_product_terms(browser):
     page.evaluate("localStorage.setItem('volleyLive.language.v1', JSON.stringify('en'))")
     page.reload()
     page.locator('[data-tab="ranking"]').click()
+    assert page.locator('[data-tab="ranking"]').inner_text() == "RANKING"
     assert page.locator("#rankingTitle").inner_text() == "Roster Ranking"
     assert page.locator("#rankingView option").all_inner_texts() == ["Highlight", "Lowlight", "Delta"]
     assert page.locator("#rankingCategory option").all_inner_texts() == ["All", "Attack", "Block", "Defence", "Reception", "Service"]

@@ -136,8 +136,11 @@
       '<div class="delta-lane home">' +
       (side === 'home' ? delta : '') +
       '</div></div>' +
-      '<div class="score-node"><div class="rally-caption"><span>' +
+      // A phone shows the number alone (.rally-no): « Rallye 12 » does not fit on one line (UI-SPECTATOR-TIMELINE-16).
+      '<div class="score-node"><div class="rally-caption"><span class="rally-full">' +
       esc(t('spectator.rallyN', { n: r.rally })) +
+      '</span><span class="rally-no">' +
+      esc(String(r.rally)) +
       '</span></div>' +
       '<div class="score-pill ' +
       (isLast ? 'latest' : '') +

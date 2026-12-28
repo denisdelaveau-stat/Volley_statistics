@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-I18N` |
 | Status | Current |
-| Version | 1.6 |
+| Version | 1.7 |
 | Applies to | Volley Horizon v1.28.0 |
 | Last review | 2026-12-28 |
 | Source of truth | `js/shared-i18n.js` (`window.VolleyI18n`), `js/i18n/fr.js`, `js/i18n/en.js` (`window.VolleyI18nMessages`), `settings.js` (language choice) |
@@ -37,7 +37,7 @@ rules every screen follows so that no text is left untranslated.
 | `SYS-I18N-05` | A key missing in English falls back to French; a key missing everywhere shows the key itself and is reported once in the console. | Robustness |
 | `SYS-I18N-06` | Each page translates its static text once its markup is parsed and before its app scripts render (`VolleyI18n.apply()`), so that static text never overwrites what a script has rendered. | SYS-ARCH-03 |
 | `SYS-I18N-07` | `<html lang>` follows the chosen language. | Accessibility |
-| `SYS-I18N-08` | Product names (Volley Horizon, LIVE COURT, PLAYER FOCUS), statistic codes (PTS, ERR, EFF, SO, BP, KILL…), HOME / AWAY and the Spectator View tab names (SCORES, TIMELINE, GRAPH, RANKING, FOLLOW) stay the same in both languages. The ranking view names (Highlight, Lowlight, Delta) stay in English in the coach view; the Spectator View RANKING tab is French in French (UI-SPECTATOR-RANKING-11). | Decision of 2026-11-27; spectator ranking in French, user decision 2026-12-28 |
+| `SYS-I18N-08` | Product names (Volley Horizon, LIVE COURT, PLAYER FOCUS), statistic codes (PTS, ERR, EFF, SO, BP, KILL…), HOME / AWAY and the Spectator View tab names (SCORES, TIMELINE, GRAPH, FOLLOW) stay the same in both languages; the ranking tab reads CLASSEMENT in French and RANKING in English (2026-12-28). The ranking view names (Highlight, Lowlight, Delta) stay in English in the coach view; the Spectator View RANKING tab is French in French (UI-SPECTATOR-RANKING-11). | Decision of 2026-11-27; spectator ranking in French, user decision 2026-12-28 |
 | `SYS-I18N-09` | Text inserted as HTML is escaped (`VolleyDom.esc(t(…))`) like any other value. | SYS-SEC |
 | `SYS-I18N-10` | Dates and times use the chosen language (`Intl` / `toLocaleTimeString` with `VolleyI18n.lang()`). | Product rule |
 | `SYS-I18N-11` | The French texts address the user with « vous » everywhere, never « tu » (product owner, 2026-12-25; it replaces the « tu » rule of passe 1.0, S08). | Product owner, 2026-12-25 |
@@ -97,3 +97,4 @@ language of their assertions (`UI_LANGUAGE`, SYS-QA).
 | 1.4 | 2026-12-25 | French texts say « vous » everywhere, no longer « tu » (`-11`). |
 | 1.5 | 2026-12-27 | Lot C review (audit 2026-12-27): two keys added (capture.sync.teamNotGiven, -Hint) in both languages. No requirement changes. |
 | 1.6 | 2026-12-28 | SYS-I18N-08: the Spectator View RANKING tab is French in French; the coach keeps Highlight / Lowlight / Delta. |
+| 1.7 | 2026-12-28 | SYS-I18N-08: the ranking tab reads CLASSEMENT in French. |

@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-RANKING` |
 | Status | Current |
-| Version | 1.5 |
+| Version | 1.6 |
 | Applies to | Volley Horizon v1.28.0 (implementation last changed in v1.26.x) |
 | Last review | 2026-12-28 |
 | Source of truth | `js/shared-player-model.js` (`VolleyPlayer.stats`: counts of each skill, UI-PLAYER-CARD-54), `js/shared-ranking.js` (`VolleyRanking`: categories, figures, orders, cards), `js/spectator-ranking.js` (`renderRanking`), `spectator.html` (`[data-panel="ranking"]`), `css/ranking.css` |
@@ -38,7 +38,7 @@ from the loaded match document of the selected set.
 | `UI-SPECTATOR-RANKING-08` | A category without eligible action shows an empty card (grey « 0 », « Non disponible », « 0 action »; « NA » in English); with All and no action, five empty cards and « 0 joueur · 0 action »; the same without archive. No demonstration value is ever shown. | Product |
 | `UI-SPECTATOR-RANKING-09` | The note explains the views (« Points marqués : actions gagnantes. Erreurs : fautes. Bilan : points marqués − erreurs. Les actions neutres restent comptées dans le total. »). | Transparency |
 | `UI-SPECTATOR-RANKING-10` | Two card columns for All, one centred column (max 720 px) for one category; heading and filters stack at ≤ 780 px, filters in one column at ≤ 480 px; no horizontal overflow at 390, 768 and 1536 px. | SYS-DESIGN-05 |
-| `UI-SPECTATOR-RANKING-11` | In French every word of the RANKING tab is French: « VUE SPECTATEUR », « Classement de l’équipe », the views Points marqués / Erreurs / Bilan, the categories Attaque, Bloc, Défense, Réception, Service, « Toutes », « Non disponible » and the note; in English they are SPECTATOR VIEW, Roster Ranking, Highlight / Lowlight / Delta, All, Attack… and NA. The tab keeps its name RANKING; the coach ranking is unchanged. | User decision 2026-12-28 (variant A) |
+| `UI-SPECTATOR-RANKING-11` | In French every word of the RANKING tab is French: « VUE SPECTATEUR », « Classement de l’équipe », the views Points marqués / Erreurs / Bilan, the categories Attaque, Bloc, Défense, Réception, Service, « Toutes », « Non disponible » and the note; in English they are SPECTATOR VIEW, Roster Ranking, Highlight / Lowlight / Delta, All, Attack… and NA. The tab is named CLASSEMENT in French and RANKING in English (user request 2026-12-28); the coach ranking is unchanged. On a phone (≤ 480 px) the header is compact: no « VUE SPECTATEUR » line, a 20 px title, « Vue » and « Catégorie » side by side. | User decision 2026-12-28 (variant A) |
 
 ## 5. States, errors and edge cases
 
@@ -83,3 +83,4 @@ rank is text. View and category names are French in French and English in Englis
 | 1.3 | 2026-12-10 | No medal for a value of 0 or less, singular « pt » and « erreur » (`-06`). |
 | 1.4 | 2026-12-27 | Lot C2 review (audit 2026-12-27), against the diff of shared-ranking.js and spectator.html since 2026-12-10: -06 gives the unit of each category (aces on Service, good receptions, balls in play on Defence), built on 2026-12-11 with the serve grades and not written here; new check in test_ranking_filters_and_values_are_derived_from_official_json. |
 | 1.5 | 2026-12-28 | RANKING tab in French (variant A of 2026-12-28): title, views, categories, Toutes, Non disponible, note; English keeps the product terms (RANKING-01, -08, -09, new -11). |
+| 1.6 | 2026-12-28 | Tab CLASSEMENT in French; compact phone header (-11). |

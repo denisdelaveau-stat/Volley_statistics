@@ -115,7 +115,9 @@
         }
       });
     }
-    if (invite && bar && invite.previousElementSibling !== bar) bar.insertAdjacentElement('afterend', invite);
+    // Under the frozen top block (UI-SPECTATOR-27), right after it: the invitation scrolls with the page.
+    var after = bar && (bar.closest('.spectator-top') || bar);
+    if (invite && after && invite.previousElementSibling !== after) after.insertAdjacentElement('afterend', invite);
     if (invite) invite.hidden = !(may && none && live() && !inviteOff());
     // The sheet of the delay pill (only shown with the video on).
     var delay = document.getElementById('videoDelaySheet'),

@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-CELEBRATIONS` |
 | Status | Current |
-| Version | 1.2 |
+| Version | 1.3 |
 | Applies to | Volley Horizon v1.30.0 and later (slices C1 and C2) |
-| Last review | 2026-12-27 |
+| Last review | 2026-12-28 |
 | Source of truth | `js/spectator-celebrations.js` (`show`, `cancel`, `badgeText`, the « Animations » check box), `css/spectator-celebrations.css`, `js/spectator-effects.js` (`qualify`, `resultOf`, `handleUpdate`, `playEffect`, the « Son » check box), `sounds/*.wav`, `tools/generate_effect_sounds.py`, `spectator.html` (`#soundCheck`, `#animCheck`), `js/spectator-core.js` (`player.firstName`) |
 | Related specs | UI-SPECTATOR (shell, header), UI-SPECTATOR-TIMELINE (FAULT card cue, sounds, deduplication), UI-SPECTATOR-VIDEO (layout E), SYS-SHARE (first name and number only in public views), SYS-DATA (device keys), SYS-I18N, SYS-DESIGN |
 
@@ -62,7 +62,7 @@ red » and « no match lost » of the external brief); a short sound per result 
 | `UI-SPECTATOR-CELEBRATIONS-31` | Deduplication by event id (UI-SPECTATOR-TIMELINE-21): every id of the archive is marked processed before the next update, so nothing plays on first load, reload, reconnect, history or correction. Results are also keyed (`set:<n>:end`, `match:end`, `set:<n>:point:<side>:<score>`) and play once per key; they are computed on the live set even while the viewer replays an earlier set. | External brief §7 |
 | `UI-SPECTATOR-CELEBRATIONS-32` | Nothing waits: an overlay starts when its update is read, or not at all. | External brief §6 (freshness) |
 | `UI-SPECTATOR-CELEBRATIONS-33` | Only on live updates of the view; never on an ended match opened later, a report or an archive. | External brief §2 |
-| `UI-SPECTATOR-CELEBRATIONS-40` | Two check boxes in the header after « REPÈRES ON », each 44 × 36 px (the box over its word), checked by default: « Son » (named « Son », title « Son activé » / « Son coupé », `volleylive.spectator.soundEnabled`) and « Anim. » (named « Animations », title « Animations activées » / « Animations coupées », `volleySpectator.animations.enabled`), both stored on the device (`true` / `false`). « Anim. » unchecked: no overlay, the sounds follow « Son ». On a phone the brand, « REPÈRES ON » and both check boxes hold on one line (390 and 360 px, with the wider Linux fonts too). | Decisions of 2026-12-21 and 2026-12-22 |
+| `UI-SPECTATOR-CELEBRATIONS-40` | Two check boxes in the header after the « Info » check box (UI-SPECTATOR-16), each 44 × 36 px (the box over its word), checked by default: « Son » (named « Son », title « Son activé » / « Son coupé », `volleylive.spectator.soundEnabled`) and « Anim. » (named « Animations », title « Animations activées » / « Animations coupées », `volleySpectator.animations.enabled`), both stored on the device (`true` / `false`). « Anim. » unchecked: no overlay, the sounds follow « Son ». On a phone the brand, « REPÈRES ON » and both check boxes hold on one line (390 and 360 px, with the wider Linux fonts too). | Decisions of 2026-12-21 and 2026-12-22 |
 | `UI-SPECTATOR-CELEBRATIONS-41` | `prefers-reduced-motion: reduce`: the band, the title and the caption are shown still for 1 s, without slide, streaks or jolt. | SYS-DESIGN-06 |
 | `UI-SPECTATOR-CELEBRATIONS-42` | One polite live-region message per overlay (`#celebrationLive`): « Kill de Sam, numéro 12 », « Block du numéro 5 » without a first name, « Balle de set pour HOME », « Set gagné par HOME », « Set perdu par HOME », « Victoire de HOME », « Match perdu par HOME »; the decorative layer is hidden from assistive technology and takes no focus. | External brief §9 |
 | `UI-SPECTATOR-CELEBRATIONS-43` | Titles, messages and labels come from SYS-I18N (`spectator.celebration.*`, `spectator.anim*`, `spectator.sound*`) in French and English. | SYS-I18N |
@@ -122,3 +122,4 @@ input with its own name (« Son », « Animations »). Touch targets are 44 px w
 | 1.0 | 2026-12-21 | Slice C1 built: overlay layer, KILL / BLOCK / ACE in the manga panel look (variant B, no onomatopoeia) for every player of our team, « Anim. » check box and sound icon; from the draft aligned the same day (now `Backlog/UI-SPECTATOR-CELEBRATIONS.md` for slice C2). |
 | 1.1 | 2026-12-22 | Slice C2 built: SET POINT, SET GAGNÉ, SET PERDU, VICTOIRE and the new MATCH PERDU (look A, red defeats, green victories, `-20` to `-25`), one sound per result, ranks between overlays; « Son » becomes a check box (`-40`); the draft in `Backlog/` is removed. |
 | 1.2 | 2026-12-27 | Lot C review (audit 2026-12-27): spectator.html lost the TEST mode files. No requirement changes. |
+| 1.3 | 2026-12-28 | -40: the check boxes follow the « Info » check box (was REPÈRES ON). |
