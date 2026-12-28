@@ -16,11 +16,11 @@ const ctx = loadBrowserScripts(
 const V = ctx.VolleyPlayer;
 const coach = ctx.VolleyStatsAdapter.toCoachData(fixture('statistics/data/match_record_reference.json'));
 
-test('tiles by position: attackers get four, the setter three without assists, the libero three', () => {
+test('tiles by position: attackers and the setter get four, the libero two with no total of receptions', () => {
   const ids = (role) => S.tiles(V, coach, 16, role, { kind: 'match' }).map((t) => t.id);
   assert.deepEqual(ids('OPP'), ['points', 'attacks', 'blocks', 'aces']);
   assert.deepEqual(ids('S'), ['points', 'assists', 'blocks', 'aces']);
-  assert.deepEqual(ids('L'), ['defences', 'receptions', 'goodReceptions']);
+  assert.deepEqual(ids('L'), ['defences', 'goodReceptions']);
 });
 
 test('tiles are counting figures that agree with the player model, never a percentage', () => {
@@ -38,23 +38,6 @@ test('the scope narrows the figures: the sets add up to the match', () => {
     0
   );
   assert.equal(sum, S.tiles(V, coach, 16, 'OH', { kind: 'match' }).find((x) => x.id === 'points').value);
-});
-
-test('the points of a set never decrease, step up only when the player scores and end on the total of the tile', () => {
-  const p = S.setPoints(V, coach, 16, 1);
-  assert.equal(p.rallies, p.points.length);
-  p.points.forEach((x, i) => {
-    if (i) assert.ok(x.total >= p.points[i - 1].total && x.total - p.points[i - 1].total <= 2);
-  });
-  assert.equal(p.total, S.tiles(V, coach, 16, 'OH', { kind: 'set', set: 1 }).find((x) => x.id === 'points').value);
-  if (p.total) assert.ok(p.last >= 1 && p.last <= p.rallies);
-});
-
-test('a player who did not score in the set has a flat line at 0 and no last point', () => {
-  const p = S.setPoints(V, coach, 9999, 1);
-  assert.equal(p.total, 0);
-  assert.equal(p.last, null);
-  assert.ok(p.points.every((x) => x.total === 0));
 });
 
 test('highlights are positive only, newest first, with the score after the point', () => {
@@ -102,4 +85,18 @@ test('assists: sets followed by a scoring attack of another player in the same r
     0
   );
   assert.equal(sets, total, 'the sets add up to the match');
+});
+
+test('the card adds the good digs of the player (DIG), the alerts do not', () => {
+  const without = S.highlights(V, coach, 16, true);
+  const withDigs = S.highlights(V, coach, 16, true, { digs: true });
+  assert.ok(without.every((x) => x.type !== 'DIG'));
+  const digs = withDigs.filter((x) => x.type === 'DIG');
+  assert.equal(withDigs.length - without.length, digs.length);
+  // A good dig is a defence graded positive; a defence that only keeps the ball in play is not a highlight.
+  const good = coach.rallies
+    .flatMap((r) => r.actions || [])
+    .filter((e) => e.action === 'defense' && String(e.player) === '16' && V.outcome(e) === 'positive').length;
+  assert.equal(digs.length, good);
+  digs.forEach((x) => assert.ok(Number.isInteger(x.scoreA) && Number.isInteger(x.scoreB)));
 });

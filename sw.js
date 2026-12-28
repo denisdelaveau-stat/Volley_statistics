@@ -160,7 +160,6 @@ var ASSETS = [
   'js/spectator-live-score.js',
   'js/spectator-ranking.js',
   'js/spectator-follow-model.js',
-  'js/spectator-follow-form.js',
   'js/spectator-follow-alerts.js',
   'js/spectator-follow-stats.js',
   'js/spectator-follow.js',

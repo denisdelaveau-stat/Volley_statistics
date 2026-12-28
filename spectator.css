@@ -2431,3 +2431,21 @@ a {
     font-size: 15px;
   }
 }
+
+/* A match entered with the score only has no SUIVRE tab (UI-SPECTATOR-FOLLOW-123): four tabs share the bar. */
+.spectator-nav [hidden] {
+  display: none;
+}
+.spectator-nav.four-tabs {
+  grid-template-columns: 54px repeat(4, minmax(110px, 1fr));
+}
+@media (max-width: 780px) {
+  .spectator-nav.four-tabs {
+    grid-template-columns: 42px repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .spectator-nav.four-tabs {
+    grid-template-columns: 36px repeat(4, minmax(max-content, 1fr));
+  }
+}

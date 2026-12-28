@@ -20,11 +20,12 @@
   function num(v) {
     return typeof v === 'number' && isFinite(v) ? v : null;
   }
-  // The tiles of a position (UI-SPECTATOR-FOLLOW-41): ids in the order shown. « Passes décisives » of the setter is not
+  // The tiles of a position (UI-SPECTATOR-FOLLOW-41): ids in the order shown, successes only. The libero has no total
+  // of receptions: with the good ones it would give the reception rate, a weakness an opponent could read (2026-12-28). « Passes décisives » of the setter is not
   // defined yet (O14), so it is not offered. scope = { kind: 'match' } or { kind: 'set', set: n }.
   function tileIds(roleCode) {
     return roleCode === 'L'
-      ? ['defences', 'receptions', 'goodReceptions']
+      ? ['defences', 'goodReceptions']
       : roleCode === 'S'
         ? ['points', 'assists', 'blocks', 'aces']
         : ['points', 'attacks', 'blocks', 'aces'];
@@ -71,7 +72,6 @@
         blocks: c('blockImpact', 'ok'),
         aces: c('serveEffectiveness', 'aces'),
         defences: c('defenceQuality', 'ok'),
-        receptions: c('receptionQuality', 'n'),
         goodReceptions: c('receptionQuality', 'ok'),
         assists: assists(V, coach, number, scope),
       },
@@ -84,31 +84,13 @@
         return { id: id, value: all[id] };
       });
   }
-  // The points of the player in one set, rally after rally (UI-SPECTATOR-FOLLOW-44): the X axis is the rally of the set
-  // (every rally of the team), the line never decreases. Returns { set, rallies, total, last, points: [{ n, total }] }.
-  function setPoints(V, coach, number, set) {
-    var rallies = ((coach && coach.rallies) || []).filter(function (r) {
-        return (+r.set || 1) === set;
-      }),
-      total = 0,
-      last = null,
-      points = rallies.map(function (r, i) {
-        var scored = (r.actions || []).filter(function (e) {
-          return mineOf(V, e, number) && POINT_ACTIONS.indexOf(e.action) >= 0;
-        }).length;
-        if (scored) {
-          total += scored;
-          last = i + 1;
-        }
-        return { n: i + 1, total: total };
-      });
-    return { set: set, rallies: rallies.length, total: total, last: last, points: points };
-  }
   // Highlights of the player, newest first (UI-SPECTATOR-FOLLOW-49, -52): a point scored by the player as an attack
   // (KILL), a block (BLOCK) or a serve (ACE), and the point that ends a set (SET_WINNING_POINT) or the match
   // (MATCH_WINNING_POINT) when it is theirs. The series of serve points is not built yet.
   // Each item: { id, type, set, scoreA, scoreB } with the score after the point, HOME first.
-  function highlights(V, coach, number, finished) {
+  // opts.digs adds the good digs of the player (DIG, « Belle défense »), on the card only: the alerts keep the points.
+  function highlights(V, coach, number, finished, opts) {
+    var digs = !!(opts && opts.digs);
     var rallies = (coach && coach.rallies) || [],
       lastOfSet = {},
       sets = [];
@@ -134,10 +116,20 @@
         scoring = (r.actions || []).filter(function (e) {
           return mineOf(V, e, number) && POINT_ACTIONS.indexOf(e.action) >= 0;
         });
-      if (!scoring.length) return;
+      var dug = digs
+        ? (r.actions || []).filter(function (e) {
+            return (
+              own(e) && e.action === 'defense' && String(e.player) === String(number) && V.outcome(e) === 'positive'
+            );
+          })
+        : [];
+      if (!scoring.length && !dug.length) return;
       var base = { set: k, scoreA: num(r.scoreA), scoreB: num(r.scoreB), _rally: i },
-        isSetEnd = lastOfSet[k] === i && endedSet[k] === 'team1',
+        isSetEnd = scoring.length > 0 && lastOfSet[k] === i && endedSet[k] === 'team1',
         isMatchEnd = isSetEnd && k === lastSet && matchWinner === 'team1';
+      dug.forEach(function (e, j) {
+        out.push(Object.assign({ id: (r.rallyId || 's' + k + '-' + i) + '-dig' + j, type: 'DIG' }, base));
+      });
       scoring.forEach(function (e, j) {
         var type = e.action === 'attack' ? 'KILL' : e.action === 'block' ? 'BLOCK' : 'ACE';
         out.push(Object.assign({ id: (r.rallyId || 's' + k + '-' + i) + '-' + j, type: type }, base));
@@ -194,5 +186,5 @@
     return out.reverse();
   }
 
-  return { tiles: tiles, tileIds: tileIds, known: known, setPoints: setPoints, highlights: highlights };
+  return { tiles: tiles, tileIds: tileIds, known: known, highlights: highlights };
 });

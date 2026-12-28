@@ -84,7 +84,7 @@
     "important": 3
   },
   "css/spectator-follow.css": {
-    "duplicates": 4,
+    "duplicates": 0,
     "important": 0
   },
   "css/spectator-notify.css": {
@@ -116,7 +116,7 @@
     "important": 10
   },
   "spectator.css": {
-    "duplicates": 10,
+    "duplicates": 9,
     "important": 13
   },
   "team-management.css": {
