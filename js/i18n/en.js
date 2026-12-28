@@ -118,7 +118,6 @@ window.VolleyI18nMessages.en = {
   'settings.account.error': 'Failed: {message}',
   'settings.account.sendLink': 'GET A LINK BY E-MAIL',
   'settings.account.needEmail': 'Type your e-mail address.',
-  'settings.account.linkSent': 'Link sent to {email}. Open it on this device to sign in.',
   'settings.account.forgot': 'Forgot your password?',
   'settings.account.forgotSent': 'E-mail sent to {email}. Open the link on this device to choose a new password.',
   'settings.account.pwChange': 'CHANGE PASSWORD',

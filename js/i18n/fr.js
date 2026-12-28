@@ -119,7 +119,6 @@ window.VolleyI18nMessages.fr = {
   'settings.account.error': 'Échec : {message}',
   'settings.account.sendLink': 'RECEVOIR UN LIEN PAR E-MAIL',
   'settings.account.needEmail': 'Saisissez votre adresse e-mail.',
-  'settings.account.linkSent': 'Lien envoyé à {email}. Ouvrez-le sur cet appareil pour vous connecter.',
   'settings.account.forgot': 'Mot de passe oublié ?',
   'settings.account.forgotSent':
     'E-mail envoyé à {email}. Ouvrez le lien sur cet appareil pour choisir un nouveau mot de passe.',
