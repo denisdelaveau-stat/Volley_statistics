@@ -21,6 +21,12 @@ returns jsonb language sql as $$
   select jsonb_build_object('eventId', p_id, 'eventType', p_type, 'schemaVersion', '3.0.0', 'correlationId', 'c-' || p_id,
     'provenance', 'LIVE_CAPTURE', 'clientSequence', p_n, 'payload', p_payload)
 $$;
+create function tests.add_follower(p_user uuid, p_team uuid) returns void language plpgsql security definer as $$
+begin
+  insert into auth.users (id, aud, role, email) values (p_user, 'authenticated', 'authenticated', 'f' || p_user || '@test.local')
+    on conflict do nothing;
+  insert into public.team_follows (user_id, team_id) values (p_user, p_team) on conflict do nothing;
+end $$;
 grant execute on all functions in schema tests to anon, authenticated;
 
 insert into auth.users (id, aud, role, email) values
@@ -67,7 +73,9 @@ do $$ begin perform tests.act_as_anon(); end $$;
 select is((select array_agg(name)::text from storage.objects where bucket_id = 'club-media' and name like (select v from t_ids where k = 'club') || '/%'),
   '{' || (select v from t_ids where k = 'club') || '/logo.png}', 'listed: the visitor reads the logo and nothing else');
 reset role;
+do $$ begin perform tests.add_follower('23232323-0000-0000-0000-0000000000f1', (select v::uuid from t_ids where k = 'sen')); perform tests.act_as('23232323-0000-0000-0000-0000000000f1'); end $$;
 create temp table t_page as select public.club_public_page((select v::uuid from t_ids where k = 'club')) as p;
+reset role;
 select is((select p ->> 'logo' from t_page), (select v from t_ids where k = 'club') || '/logo.png', 'the page gives the logo path');
 select is((select jsonb_array_length(p -> 'upcoming') from t_page), 3, 'to come: three of the public team, not the far one, not the team by link');
 select is((select array_agg(e ->> 'status' order by e ->> 'startsAt')::text from t_page, jsonb_array_elements(p -> 'upcoming') e),

@@ -17,6 +17,12 @@ begin
   perform set_config('request.jwt.claims', json_build_object('role', 'anon', 'is_anonymous', true)::text, true);
   perform set_config('role', 'anon', true);
 end $$;
+create function tests.add_follower(p_user uuid, p_team uuid) returns void language plpgsql security definer as $$
+begin
+  insert into auth.users (id, aud, role, email) values (p_user, 'authenticated', 'authenticated', 'f' || p_user || '@test.local')
+    on conflict do nothing;
+  insert into public.team_follows (user_id, team_id) values (p_user, p_team) on conflict do nothing;
+end $$;
 grant execute on all functions in schema tests to anon, authenticated;
 
 insert into auth.users (id, aud, role, email) values
@@ -96,7 +102,7 @@ select is(public.official_apply((select (v::jsonb ->> 'id')::uuid from t_ids whe
 select is((select competition || ' ' || official_sets_for || '-' || official_sets_against from public.planned_matches
   where official_code = 'PMAA046'), 'Pré-Nationale M · Poule A 3-1', 'the short pool name and the official score are kept');
 
-do $$ begin perform tests.act_as_anon(); end $$;
+do $$ begin perform tests.add_follower('27272727-0000-0000-0000-0000000000f1', (select v::uuid from t_ids where k = 'team')); perform tests.act_as('27272727-0000-0000-0000-0000000000f1'); end $$;
 select is((select array_agg(r ->> 'team' order by (r ->> 'position')::int)::text
   from jsonb_array_elements(public.team_public_standings((select v::uuid from t_ids where k = 'team')) -> 'rows') r),
   '{"VB Estuaire","Officiel Atlantique","Les Mouettes"}', 'a visitor reads the standings in the official order');

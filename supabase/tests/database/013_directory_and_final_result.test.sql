@@ -95,14 +95,16 @@ select throws_ok(format('select public.set_club_directory(%L, true, %L)', (selec
 do $$ begin perform tests.act_as_anon(); end $$;
 select is(tests.dir_club((select v::uuid from t_ids where k = 'club')) ->> 'city', 'Biot', 'the club is in the directory');
 select is((tests.dir_club((select v::uuid from t_ids where k = 'club')) ->> 'publicTeams')::int, 1, 'with one public team');
-select is(jsonb_array_length(tests.dir_club((select v::uuid from t_ids where k = 'club')) -> 'live'), 1,
-  'only the live match of the public team');
-select is(tests.dir_club((select v::uuid from t_ids where k = 'club')) -> 'live' -> 0 -> 'score' ->> 'a', '25', 'with its score');
+select is(jsonb_array_length(tests.dir_club((select v::uuid from t_ids where k = 'club')) -> 'live'), 0,
+  'a visitor who follows nothing sees none of its live matches (050)');
+select throws_ok($$select public.public_match('acacacac-0000-0000-0000-00000000000a')$$, 'P0001', 'FOLLOW_REQUIRED',
+  'nor opens a match by its id without following its team (050)');
 select is(jsonb_array_length(public.club_public_page((select v::uuid from t_ids where k = 'club')) -> 'teams'), 1,
   'the page shows the public team only');
 select is((public.club_public_page((select v::uuid from t_ids where k = 'club')) -> 'teams' -> 0 ->> 'followed')::boolean, false,
   'a visitor follows nothing');
-select is(public.public_match('acacacac-0000-0000-0000-00000000000a') ->> 'status', 'LIVE', 'the public match is watched without link');
+select is(public.club_public_page((select v::uuid from t_ids where k = 'club')) -> 'teams' -> 0 -> 'live', 'null'::jsonb,
+  'the public page gives no live match to a visitor (050)');
 select is(public.public_notify_target('acacacac-0000-0000-0000-00000000000a') ->> 'team', 'Biot U15',
   'the public match names its team, to follow it');
 select throws_ok($$select public.public_match('acacacac-0000-0000-0000-00000000000b')$$, 'P0001', 'NOT_FOUND',

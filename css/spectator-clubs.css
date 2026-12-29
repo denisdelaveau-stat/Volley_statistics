@@ -1392,3 +1392,25 @@
   background: #6441a5;
   color: #fff;
 }
+
+/* The matches of a club are for those who follow it (migration 050): one card with the button, in place of the matches. */
+.cp-lock {
+  margin: 12px 0;
+  padding: 16px 14px;
+  border: 1px dashed #f5b301;
+  border-radius: 14px;
+  background: rgba(245, 179, 1, 0.07);
+  text-align: center;
+}
+.cp-lock b {
+  display: block;
+  color: #f5b301;
+  font-size: 15px;
+}
+.cp-lock p {
+  margin: 6px 0 12px;
+  font-size: 13px;
+}
+.cp-lock .clubs-follow {
+  min-height: 44px;
+}

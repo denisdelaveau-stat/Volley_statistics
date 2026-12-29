@@ -32,6 +32,12 @@ create function tests.play(p_match uuid, p_dev text, p_opp text, p_mvp jsonb) re
     tests.ev(1, p_dev || '1', 'MATCH_CREATED', tests.def(p_opp, p_mvp)), tests.ev(2, p_dev || '2', 'MATCH_STARTED'),
     tests.ev(3, p_dev || '3', 'ACTION_RECORDED', '{"set":1,"scoreA":25,"scoreB":18}'), tests.ev(4, p_dev || '4', 'MATCH_ENDED')));
 $$;
+create function tests.add_follower(p_user uuid, p_team uuid) returns void language plpgsql security definer as $$
+begin
+  insert into auth.users (id, aud, role, email) values (p_user, 'authenticated', 'authenticated', 'f' || p_user || '@test.local')
+    on conflict do nothing;
+  insert into public.team_follows (user_id, team_id) values (p_user, p_team) on conflict do nothing;
+end $$;
 grant execute on all functions in schema tests to anon, authenticated;
 
 insert into auth.users (id, aud, role, email) values
@@ -71,7 +77,7 @@ select is((select jsonb_build_object('author', author, 'action', action, 'before
   'the change of rule is logged with the name of the ADMIN');
 select is((select state from public.match_summaries where match_id = '24242424-aaaa-0000-0000-00000000000b'), 'PENDING',
   'after approval: the new result waits');
-do $$ begin perform tests.act_as_anon(); end $$;
+do $$ begin perform tests.add_follower('24242424-0000-0000-0000-0000000000f1', (select v::uuid from t_ids where k = 'sen')); perform tests.act_as('24242424-0000-0000-0000-0000000000f1'); end $$;
 select is((select jsonb_agg(r ->> 'opponent') from jsonb_array_elements(public.team_public_results((select v::uuid from t_ids where k = 'sen'))) r),
   '["Les Mouettes"]'::jsonb, 'a waiting result is not on the team page');
 select is(jsonb_array_length(public.club_public_page((select v::uuid from t_ids where k = 'club')) -> 'results'), 1,
@@ -80,14 +86,14 @@ select is(jsonb_array_length(public.club_public_page((select v::uuid from t_ids 
 -- The ADMIN publishes it.
 do $$ begin perform tests.act_as('24242424-0000-0000-0000-000000000001'); end $$;
 select public.set_result_publication('24242424-aaaa-0000-0000-00000000000b', 'PUBLISH');
-do $$ begin perform tests.act_as_anon(); end $$;
+do $$ begin perform tests.add_follower('24242424-0000-0000-0000-0000000000f1', (select v::uuid from t_ids where k = 'sen')); perform tests.act_as('24242424-0000-0000-0000-0000000000f1'); end $$;
 select is(jsonb_array_length(public.team_public_results((select v::uuid from t_ids where k = 'sen'))), 2,
   'published, the result is on the team page');
 
 -- Only the MVP withdrawn: the result stays, its MVP is gone (as if not decided); the console still sees it.
 do $$ begin perform tests.act_as('24242424-0000-0000-0000-000000000001'); end $$;
 select public.set_result_publication('24242424-aaaa-0000-0000-00000000000a', 'HIDE_MVP');
-do $$ begin perform tests.act_as_anon(); end $$;
+do $$ begin perform tests.add_follower('24242424-0000-0000-0000-0000000000f1', (select v::uuid from t_ids where k = 'sen')); perform tests.act_as('24242424-0000-0000-0000-0000000000f1'); end $$;
 select is((select r -> 'mvp' from jsonb_array_elements(public.team_public_results((select v::uuid from t_ids where k = 'sen'))) r
   where r ->> 'opponent' = 'Les Mouettes'), 'null'::jsonb, 'a withdrawn MVP is not shown');
 select is((select r -> 'mvp' from jsonb_array_elements(public.club_public_page((select v::uuid from t_ids where k = 'club')) -> 'results') r
@@ -100,7 +106,7 @@ select is((select jsonb_build_object('mvp', r -> 'mvp' ->> 'name', 'hidden', r -
 
 -- The result withdrawn: gone from the pages; put back with its MVP.
 select public.set_result_publication('24242424-aaaa-0000-0000-00000000000b', 'HIDE');
-do $$ begin perform tests.act_as_anon(); end $$;
+do $$ begin perform tests.add_follower('24242424-0000-0000-0000-0000000000f1', (select v::uuid from t_ids where k = 'sen')); perform tests.act_as('24242424-0000-0000-0000-0000000000f1'); end $$;
 select is((select jsonb_agg(r ->> 'opponent') from jsonb_array_elements(public.team_public_results((select v::uuid from t_ids where k = 'sen'))) r),
   '["Les Mouettes"]'::jsonb, 'a withdrawn result is not on the pages');
 do $$ begin perform tests.act_as('24242424-0000-0000-0000-000000000001'); end $$;

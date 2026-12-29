@@ -465,3 +465,37 @@ def test_signed_in_follow_the_club_is_one_tap_and_marks_every_team(browser):
     assert screen(page).locator("[data-clubs-follow-club]").inner_text() == "🔔 CLUB SUIVI ✓", "read back signed in"
     assert errors == []
 
+
+
+def test_a_visitor_who_does_not_follow_sees_the_teams_but_a_card_in_place_of_the_matches(browser):
+    # Product owner 2026-12-29 (UI-SPECTATOR-30, migration 050): the server gives no match to an account that follows
+    # nothing; the club page lists the teams and shows the card « Suivez le club pour voir ses matchs », and so does a team.
+    from clubs_support import PAGE
+    locked = json.loads(json.dumps(PAGE))
+    for t in locked["teams"]:
+        t.update(live=None, locked=True, followed=False)
+    locked.update(matchesLocked=True, upcoming=[], results=[], next=None)
+    page = browser.new_page(viewport=IPHONE_13)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(SERVER)
+    page.add_init_script("window.__page = %s;" % json.dumps(locked))
+    page.add_init_script("localStorage.setItem('volleyLive.syncConfig.v1', %s);" % json.dumps(CONFIG))
+    page.goto(SPECTATOR_URI + "#clubs&c=as-biot-volley")
+    page.wait_for_timeout(900)
+    teams_tab(page)
+    assert "Biot U15" in screen(page).inner_text() and "Biot Seniors F" in screen(page).inner_text(), "the teams stay listed"
+    assert screen(page).locator(".cp-lock").count() == 1
+    assert "Suivez le club pour voir ses matchs" in screen(page).locator(".cp-lock").inner_text()
+    assert screen(page).locator(".clubs-live-in").count() == 0
+    for tab in ("up", "res"):
+        screen(page).locator('[data-clubs-tab="%s"]' % tab).click()
+        assert screen(page).locator(".cp-lock").count() == 1, tab
+    screen(page).locator('[data-clubs-tab="teams"]').click()
+    screen(page).locator('[data-clubs-team="t-u15"]').click()
+    page.wait_for_timeout(400)
+    assert "Suivez l’équipe pour voir ses matchs" in screen(page).locator(".cp-lock").inner_text()
+    assert not calls(page, "team_public_results"), "the results of a locked team are not even asked"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert not errors
+    page.close()

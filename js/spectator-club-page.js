@@ -90,7 +90,7 @@
         '"><div class="cp-k">' +
         esc(team.name) +
         '</div><div class="cp-none">' +
-        esc(t('clubPage.teamNoNext')) +
+        esc(team.locked ? t('clubPage.teamLocked') : t('clubPage.teamNoNext')) +
         '</div>' +
         liveTab(team, t, esc) +
         ribbon(team, t, esc, lead) +
@@ -201,7 +201,11 @@
           '<div class="cp-count">' +
           esc(countdown(days, t)) +
           '</div>'
-        : '<div class="cp-k">' + esc(d.name) + '</div><div class="cp-none">' + esc(t('clubPage.noNext')) + '</div>') +
+        : '<div class="cp-k">' +
+          esc(d.name) +
+          '</div><div class="cp-none">' +
+          esc(d.matchesLocked ? t('clubPage.locked') : t('clubPage.noNext')) +
+          '</div>') +
       '</div><div class="cp-base" aria-hidden="true"></div><div class="cp-name" aria-hidden="true">' +
       esc(String(d.name || '').toUpperCase()) +
       '</div></section>'
@@ -328,7 +332,12 @@
   }
   function teamNext(team, t, esc, lang) {
     var n = team.next;
-    if (!n) return '<small class="clubs-idle">' + esc(t('clubPage.teamNoNext')) + '</small>';
+    if (!n)
+      return (
+        '<small class="clubs-idle">' +
+        esc(team.locked ? t('clubPage.teamLocked') : t('clubPage.teamNoNext')) +
+        '</small>'
+      );
     var w = when(n.startsAt, lang);
     return (
       '<small class="clubs-idle">' +
