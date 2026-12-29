@@ -87,3 +87,12 @@ def test_the_settings_buttons_are_at_the_top_of_the_page(browser):
     assert back["height"] >= 44 and save["height"] >= 44
     assert errors == []
     page.close()
+
+
+def test_the_scorer_role_is_called_scoreur_in_french_and_scorer_in_english():
+    # Product owner 2026-12-29 (UI-HOME-18): « SAISIE » becomes « SCOREUR »; the detail keeps « préparation & saisie ».
+    from helpers import ROOT
+    fr = (ROOT / "js" / "i18n" / "fr.js").read_text(encoding="utf-8")
+    en = (ROOT / "js" / "i18n" / "en.js").read_text(encoding="utf-8")
+    assert "'settings.role.scorer': 'SCOREUR'" in fr and "'settings.role.scorerDetail': 'préparation & saisie'" in fr
+    assert "'settings.role.scorer': 'SCORER'" in en

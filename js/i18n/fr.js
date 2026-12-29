@@ -229,7 +229,7 @@ window.VolleyI18nMessages.fr = {
   'wizard.captureDestination': 'Destination : mon environnement personnel',
   'wizard.captureFixed': 'Le choix est définitif pour ce match.',
   'wizard.errorClub': 'Environnement personnel introuvable : connectez-vous une première fois avec du réseau.',
-  'settings.role.scorer': 'SAISIE',
+  'settings.role.scorer': 'SCOREUR',
   'settings.role.scorerDetail': 'préparation & saisie',
   'settings.role.coach': 'COACH',
   'settings.role.coachDetail': 'analyse & consultation',
