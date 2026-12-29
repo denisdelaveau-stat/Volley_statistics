@@ -27,6 +27,12 @@ create function tests.def(p_mvp jsonb) returns jsonb language sql as $$
     'opponent', jsonb_build_object('name', '  Les Mouettes '), 'mvp', p_mvp)))
 $$;
 create function tests.results(p_team uuid) returns jsonb language sql as $$ select public.team_public_results(p_team) $$;
+create function tests.add_follower(p_user uuid, p_team uuid) returns void language plpgsql security definer as $$
+begin
+  insert into auth.users (id, aud, role, email) values (p_user, 'authenticated', 'authenticated', 'f' || p_user || '@test.local')
+    on conflict do nothing;
+  insert into public.team_follows (user_id, team_id) values (p_user, p_team) on conflict do nothing;
+end $$;
 grant execute on all functions in schema tests to anon, authenticated;
 
 -- A admin of the club « Atlantique 21 » (Seniors F public, U18 by link).
@@ -112,7 +118,7 @@ select throws_ok(format('select tests.results(%L)', (select v from t_ids where k
 -- Listed club: anyone reads the results of the public team, the ended match only.
 do $$ begin perform tests.act_as('21212121-0000-0000-0000-000000000001'); end $$;
 select public.set_club_directory((select v::uuid from t_ids where k = 'club'), true, 'Nantes');
-do $$ begin perform tests.act_as_anon(); end $$;
+do $$ begin perform tests.add_follower('21212121-0000-0000-0000-0000000000f1', (select v::uuid from t_ids where k = 'sen')); perform tests.act_as('21212121-0000-0000-0000-0000000000f1'); end $$;
 select is(jsonb_array_length(tests.results((select v::uuid from t_ids where k = 'sen'))), 1,
   'one result: the match in progress is left out');
 select is(((tests.results((select v::uuid from t_ids where k = 'sen')) -> 0) - 'endedAt') - 'matchId',
@@ -127,7 +133,7 @@ reset role;
 insert into public.planned_matches (club_id, team_id, starts_at, opponent, home, competition, match_id)
 values ((select v::uuid from t_ids where k = 'club'), (select v::uuid from t_ids where k = 'sen'), now() - interval '3 hours',
   'Les Mouettes', false, 'Régionale 2', '21212121-aaaa-0000-0000-00000000000a');
-do $$ begin perform tests.act_as_anon(); end $$;
+do $$ begin perform tests.add_follower('21212121-0000-0000-0000-0000000000f1', (select v::uuid from t_ids where k = 'sen')); perform tests.act_as('21212121-0000-0000-0000-0000000000f1'); end $$;
 select is(tests.results((select v::uuid from t_ids where k = 'sen')) -> 0 ->> 'competition', 'Régionale 2',
   'the competition of the linked planned match');
 select is(tests.results((select v::uuid from t_ids where k = 'sen')) -> 0 ->> 'home', 'false', 'played away');

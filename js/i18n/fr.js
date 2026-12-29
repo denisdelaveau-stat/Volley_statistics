@@ -1405,6 +1405,10 @@ window.VolleyI18nMessages.fr = {
   'spectator.clubs.unavailable':
     'L’annuaire n’est pas disponible sur cet appareil : ouvrez un lien de club ou de match.',
   'spectator.clubs.pageGone': 'Ce club n’est plus dans l’annuaire.',
+  'spectator.clubs.lockClub': 'Suivez le club pour voir ses matchs',
+  'spectator.clubs.lockTeam': 'Suivez l’équipe pour voir ses matchs',
+  'spectator.clubs.lockText':
+    'Le direct, les matchs à venir et les résultats apparaissent dès que vous suivez. Suivre demande un compte.',
   'spectator.clubs.follow': '🔔 SUIVRE',
   'spectator.clubs.followed': '🔔 SUIVIE ✓',
   'spectator.clubs.watch': 'REGARDER',
@@ -1460,6 +1464,8 @@ window.VolleyI18nMessages.fr = {
   'clubPage.mvpTeam': '🏅 MVP Toute l’équipe',
   'clubPage.mvpNone': 'Pas de MVP attribué',
   'clubPage.teamNext': 'Prochain : {when} · {place}',
+  'clubPage.teamLocked': 'Matchs réservés aux abonnés.',
+  'clubPage.locked': 'Matchs réservés aux abonnés',
   'clubPage.teamNoNext': 'Pas de match prévu.',
   'clubPage.publicTeams': '{n} équipes publiques',
   'clubPage.publicTeam': '1 équipe publique',

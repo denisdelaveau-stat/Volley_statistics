@@ -207,6 +207,21 @@
     });
     return out;
   }
+  // The matches of a public club are for the accounts that follow it (migration 050, UI-SPECTATOR-30): without the follow
+  // the page gives a card with the button, in place of the matches. « team » is a team id, empty for the whole club.
+  function lockCard(team) {
+    return (
+      '<div class="cp-lock" role="status"><b>🔒 ' +
+      esc(t(team ? 'spectator.clubs.lockTeam' : 'spectator.clubs.lockClub')) +
+      '</b><p>' +
+      esc(t('spectator.clubs.lockText')) +
+      '</p><button type="button" class="clubs-follow cp-follow-lock"' +
+      (team ? ' data-clubs-follow="' + esc(team) + '"' : ' data-clubs-follow-club') +
+      '>' +
+      esc(t(team ? 'spectator.clubs.follow' : 'clubPage.followClub')) +
+      '</button></div>'
+    );
+  }
   function drawPage() {
     var p = state.page,
       el = screen();
@@ -280,11 +295,13 @@
       return showLogo(d);
     }
     if (tab === 'up') {
-      el.innerHTML = top + '<div class="cp-body">' + CP.upcoming(d, t, esc, lang) + '</div>';
+      el.innerHTML =
+        top + '<div class="cp-body">' + (d.matchesLocked ? lockCard('') : CP.upcoming(d, t, esc, lang)) + '</div>';
       return showLogo(d);
     }
     if (tab === 'res') {
-      el.innerHTML = top + '<div class="cp-body">' + CP.results(d, t, esc, lang) + '</div>';
+      el.innerHTML =
+        top + '<div class="cp-body">' + (d.matchesLocked ? lockCard('') : CP.results(d, t, esc, lang)) + '</div>';
       return showLogo(d);
     }
     el.innerHTML =
@@ -333,7 +350,9 @@
           );
         })
         .join('') +
-      '</ul><p class="clubs-note">' +
+      '</ul>' +
+      (d.matchesLocked ? lockCard('') : '') +
+      '<p class="clubs-note">' +
       esc(t('spectator.clubs.otherTeams')) +
       '</p><p class="clubs-msg" role="status" aria-live="polite">' +
       esc(state.message || '') +
@@ -410,7 +429,7 @@
           : null,
       },
       el = screen();
-    if (!p.results || !(team.id in p.results)) loadResults(p, team.id);
+    if (!team.locked && (!p.results || !(team.id in p.results))) loadResults(p, team.id);
     if (team.standings && (!p.standings || !(team.id in p.standings))) loadStandings(p, team.id);
     if (tab === 'rank' && !team.standings) tab = 'wall';
     el.innerHTML =
@@ -436,11 +455,13 @@
       esc(t(team.followed ? 'spectator.clubs.followed' : 'spectator.clubs.follow')) +
       '</button></header>' +
       TP.tabs(tab, t, esc, !!team.standings) +
-      (tab === 'cal'
-        ? '<div class="cp-body tp-cal">' + TP.calendar(v, t, esc, lang) + '</div>'
-        : tab === 'rank'
-          ? '<div class="cp-body tp-cal">' + TP.standings(v, t, esc, lang) + '</div>'
-          : TP.wall(v, Date.now(), t, esc, lang)) +
+      (tab === 'rank'
+        ? '<div class="cp-body tp-cal">' + TP.standings(v, t, esc, lang) + '</div>'
+        : team.locked
+          ? '<div class="cp-body">' + lockCard(team.id) + '</div>'
+          : tab === 'cal'
+            ? '<div class="cp-body tp-cal">' + TP.calendar(v, t, esc, lang) + '</div>'
+            : TP.wall(v, Date.now(), t, esc, lang)) +
       (d.slug && team.slug && window.VolleyPageShare
         ? '<div class="cp-acts"><button type="button" class="clubs-share" data-clubs-share-team="' +
           esc(team.id) +

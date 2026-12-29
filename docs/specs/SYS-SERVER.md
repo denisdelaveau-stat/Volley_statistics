@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-SERVER` |
 | Status | Current |
-| Version | 1.24 |
+| Version | 1.25 |
 | Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-28 |
+| Last review | 2026-12-29 |
 | Source of truth | `supabase/migrations/001_core.sql` to `018_notification_claim.sql`, `supabase/functions/notify-match-start/`, `supabase/tests/database/` (pgTAP), `supabase/apply-remote.mjs`, `supabase/tests/run-remote.mjs` |
 | Related specs | SYS-SHARE (product rules: accounts, clubs, links, supporters, notifications), SYS-SEC, SYS-JSON, SYS-QA (TEST_SYS) |
 
@@ -70,6 +70,7 @@ carries them.
 | `SYS-SERVER-34` | **People who follow the club** (UI-ADMIN-70, migration 048). `admin_club_followers(club)`, for the administrator of a club only (`NOT_FOUND` otherwise), lists every account that follows the whole club or at least one of its teams: display name, e-mail, first follow date, whole club or team names. Read only. | UI-ADMIN-70 |
 | `SYS-SERVER-35` | **Security pass** (audit of 2026-12-27, lot G, migration 049). `register_match_team` and `link_planned_match` refuse (`NOT_FOUND`) a match the caller does not see (`sees_match`): a coach or a scorer cannot move a match of another team into his own, nor take a match without team recorded by someone else. `set_member` only changes the role of a member (`NOT_FOUND` for an account outside the staff): a person joins the staff only by accepting an invitation sent to his address. `create_invitation` of 002 (no address) is revoked, and `invitation_preview`, `decline_invitation` and `accept_invitation` answer `WRONG_ACCOUNT` to an invitation without an address or to an account whose address is not confirmed (`auth.users.email_confirmed_at`). | Audit of 2026-12-27, lot G (reviewer pass) |
 | `SYS-SERVER-36` | One command sets up the Web Push notifications of a project without the Supabase CLI: it makes a VAPID key pair (kept when js/push-config.js already has a public key, unless --new-keys), sets the function secrets VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT and a new random WEBHOOK_SECRET through the Management API, writes the public key into js/push-config.js, deploys notify-match-start and puts the database webhook on INSERT of match_notifications with the same secret. Without --yes it changes nothing; it stops before any change when the database webhooks are not enabled; the private key and the webhook secret are never printed or written to a file. The access token and the subject are typed by the user in the terminal. | Backlog/RELEASE-1.0 (decision 2026-12-18), user request 2026-12-28 |
+| `SYS-SERVER-37` | **Matches for the followers** (product owner 2026-12-29, migration 050). club_directory, club_public_page, team_public_results and public_match return a live match, a match to come or a result of a public team only to the signed-in account that follows that team (following a club follows all its public teams, 025); the teams and the clubs stay listed for everyone. The page tells « matchesLocked » (no public team followed) and, for each team, « locked »; team_public_results and public_match answer FOLLOW_REQUIRED. A share link (shared_match, shared_club_live) is not touched. | User request 2026-12-29 |
 
 ## 5. States, errors and edge cases
 
@@ -167,6 +168,7 @@ the user as is.
 | `SYS-SERVER-34` | pgTAP `048_club_followers.test.sql` (7 checks: the list, the display name, the whole club, a team, who follows nothing, a coach and an outsider read nothing) |
 | `SYS-SERVER-35` | pgTAP `049_security_pass.test.sql` (14 checks: a match of another team or without team refused, the match stays in its team, a planned match linked only to a match seen, set_member adds nobody but changes a role, create_invitation closed, an unconfirmed address reads, refuses and accepts nothing, once confirmed it accepts with the role); pgTAP 002 (an old invitation without an address is refused) |
 | `SYS-SERVER-36` | `tests/unit/setup-push.test.js` (key pair, push-config, webhook SQL, subject); manual run on the TEST project |
+| `SYS-SERVER-37` | pgTAP supabase/tests/database/050_follow_gate.test.sql (17 checks: visitor, account that follows nothing, follower of a team, follower of the club) |
 
 ## 10. History
 
@@ -201,3 +203,4 @@ the user as is.
 | 1.22 | 2026-12-27 | Security pass of the audit (lot G, migration 049): SYS-SERVER-35; a coach or a scorer only names the team of, or links, a match he sees; set_member changes a role only; no invitation without a confirmed address. |
 | 1.23 | 2026-12-27 | Audit lot D: migration 041 has its own pgTAP file (041_no_photos.test.sql, 4 checks) and a probe in run-remote.mjs; traced on -21. |
 | 1.24 | 2026-12-28 | Web Push setup in one command: supabase/setup-push.mjs (SYS-SERVER-36). |
+| 1.25 | 2026-12-29 | Migration 050: the matches of a public club only for the account that follows it |
