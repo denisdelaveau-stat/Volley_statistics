@@ -9,12 +9,14 @@ window.__stub = { createClient: function () { return {
     getSession: async function () { return { data: { session: window.__session } }; },
     onAuthStateChange: function (fn) { window.__authHandler = fn; },
     signInWithPassword: async function (c) {
+      if (c.password === 'unconfirmed') return { error: { message: 'Email not confirmed' } };
       if (c.password === 'wrong-pass') return { error: { message: 'Invalid login credentials' } };
       window.__session = { user: { id: 'u1', email: c.email } };
       window.__authHandler && window.__authHandler('SIGNED_IN', window.__session);
       return { data: { session: window.__session } };
     },
     signUp: async function (c) { return { data: { user: { id: 'u2' }, session: null } }; },
+    resend: async function (o) { window.__resent = (window.__resent || []).concat([o]); return {}; },
     resetPasswordForEmail: async function (email, o) { window.__reset = (window.__reset || []).concat([[email, o.redirectTo]]); return { data: {} }; },
     updateUser: async function (u) { window.__newPassword = u.password; return { data: { user: { id: 'u1' } } }; },
     signInWithOtp: async function (o) { window.__otp = (window.__otp || []).concat([o]); return { data: {} }; },

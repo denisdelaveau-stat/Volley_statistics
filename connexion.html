@@ -47,6 +47,8 @@
   .kinds b { display: block; font-size: 16px; }
   .kinds button > span { display: block; margin-top: 4px; font-size: 13px; color: #cfe0ee; }
   .kinds b span, .kinds button > span span { font-size: inherit; }
+  h2 { font-size: 22px; line-height: 1.2; margin: 0 0 10px; }
+  #cfEmail { overflow-wrap: anywhere; color: #e8f3fb; }
   .link { background: none; border: 0; color: #22d3ee; font: inherit; text-decoration: underline; padding: 10px 0; min-height: 44px; }
   .note { padding: 10px 12px; border: 1px solid #2e6b45; border-radius: 10px; background: #12351f; color: #bfe6cc; margin-top: 12px; }
   [hidden] { display: none !important; }
@@ -66,6 +68,7 @@
 
   <section id="paneIn">
     <form id="formIn" novalidate>
+      <p class="note" id="inNote" role="status" hidden></p>
       <label class="f" for="inEmail"><span lang="fr">Adresse e-mail</span><span lang="en">E-mail address</span></label>
       <input type="email" id="inEmail" maxlength="200" autocomplete="username" inputmode="email">
       <label class="f" for="inPass"><span lang="fr">Mot de passe</span><span lang="en">Password</span></label>
@@ -73,8 +76,18 @@
       <p class="err" id="inErr" role="alert"></p>
       <button class="go" id="inGo" type="submit"><span lang="fr">Se connecter</span><span lang="en">Sign in</span></button>
       <p class="help"><button type="button" class="link" id="inLink"><span lang="fr">Recevoir un lien par e-mail</span><span lang="en">Get a link by e-mail</span></button> · <button type="button" class="link" id="inForgot"><span lang="fr">Mot de passe oublié ?</span><span lang="en">Forgot your password?</span></button></p>
-      <p class="note" id="inNote" role="status" hidden></p>
     </form>
+  </section>
+
+  <section id="paneConf" hidden>
+    <h2><span lang="fr">Confirmez votre adresse</span><span lang="en">Confirm your address</span></h2>
+    <p><span lang="fr">Nous avons envoyé un e-mail à</span><span lang="en">We have sent an e-mail to</span> <b id="cfEmail"></b>.</p>
+    <p><span lang="fr">Ouvrez le lien qu’il contient pour activer votre compte. Vous ne pouvez pas vous connecter avant.</span><span lang="en">Open the link it contains to activate your account. You cannot sign in before.</span></p>
+    <p class="help"><span lang="fr">Rien reçu ? Regardez dans les indésirables et vérifiez l’adresse ci-dessus.</span><span lang="en">Nothing received? Check your spam folder and the address above.</span></p>
+    <button class="go" id="cfAgain" type="button"><span lang="fr">Renvoyer l’e-mail</span><span lang="en">Send the e-mail again</span></button>
+    <p class="err" id="cfErr" role="alert"></p>
+    <p class="note" id="cfNote" role="status" hidden></p>
+    <p class="help"><button type="button" class="link" id="cfFix"><span lang="fr">Corriger l’adresse</span><span lang="en">Correct the address</span></button> · <button type="button" class="link" id="cfIn"><span lang="fr">J’ai confirmé, me connecter</span><span lang="en">I have confirmed, sign in</span></button></p>
   </section>
 
   <section id="paneUp" hidden>
@@ -92,7 +105,6 @@
       <label class="chk"><input type="checkbox" id="upPriv"><span lang="fr">J’ai lu la <a href="privacy.html" target="_blank" rel="noopener">politique de confidentialité</a> et je l’accepte.</span><span lang="en">I have read the <a href="privacy.html?lang=en" target="_blank" rel="noopener">privacy policy</a> and I accept it.</span></label>
       <p class="err" id="upErr" role="alert"></p>
       <button class="go" id="upGo" type="submit"><span lang="fr">Créer mon compte</span><span lang="en">Create my account</span></button>
-      <p class="note" id="upNote" role="status" hidden></p>
     </form>
     <p id="clubGo" hidden><a class="go" href="club-request.html"><span lang="fr">Faire ma demande de club</span><span lang="en">Request my club</span></a></p>
   </section>
@@ -109,13 +121,13 @@
         email: 'Indiquez une adresse e-mail valide.', pass: 'Indiquez votre mot de passe.', short: 'Le mot de passe doit avoir au moins 8 caractères.',
         age: 'Cochez « 15 ans ou plus » pour créer un compte.', priv: 'Acceptez la politique de confidentialité pour créer un compte.',
         bad: 'Adresse e-mail ou mot de passe incorrect.', other: 'La demande n’a pas pu aboutir. Réessayez dans un instant.',
-        sent: 'Un e-mail vous a été envoyé : ouvrez le lien qu’il contient.', confirm: 'Compte créé. Un e-mail de confirmation vous a été envoyé : ouvrez son lien pour terminer.'
+        sent: 'Un e-mail vous a été envoyé : ouvrez le lien qu’il contient.', again: 'E-mail renvoyé.', confirmed: 'Votre adresse est confirmée. Connectez-vous.', expired: 'Ce lien n’est plus valable. Connectez-vous : si votre adresse reste à confirmer, un bouton permet de renvoyer l’e-mail.'
       },
       en: {
         email: 'Enter a valid e-mail address.', pass: 'Enter your password.', short: 'The password must have at least 8 characters.',
         age: 'Tick “15 or older” to create an account.', priv: 'Accept the privacy policy to create an account.',
         bad: 'Wrong e-mail address or password.', other: 'The request failed. Try again in a moment.',
-        sent: 'An e-mail has been sent to you: open the link it contains.', confirm: 'Account created. A confirmation e-mail has been sent to you: open its link to finish.'
+        sent: 'An e-mail has been sent to you: open the link it contains.', again: 'E-mail sent again.', confirmed: 'Your address is confirmed. Sign in.', expired: 'This link is no longer valid. Sign in: if your address is still to be confirmed, a button sends the e-mail again.'
       }
     };
     var EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -135,7 +147,27 @@
       if (b) set(b.getAttribute('data-lang'));
     });
     function base() { return location.href.split('#')[0].split('?')[0].replace(/[^/]*$/, ''); }
+    // The address the link comes back with: « ?code=… » (confirmed) or an error (link expired or already used).
+    var back = location.search + location.hash;
+    function toConfirm(email) {
+      $('cfEmail').textContent = email;
+      $('cfErr').textContent = '';
+      $('cfNote').hidden = true;
+      $('paneIn').hidden = $('paneUp').hidden = true;
+      $('paneConf').hidden = false;
+    }
+    $('cfAgain').addEventListener('click', function () {
+      $('cfAgain').disabled = true;
+      $('cfErr').textContent = '';
+      window.VolleyAccount.resendConfirmation($('cfEmail').textContent).then(function (r) {
+        if (r && r.ok) { $('cfNote').textContent = MSG[lang].again; $('cfNote').hidden = false; } else $('cfErr').textContent = MSG[lang].other;
+        setTimeout(function () { $('cfAgain').disabled = false; }, r && r.ok ? 30000 : 0);
+      });
+    });
+    $('cfFix').addEventListener('click', function () { $('upGo').disabled = false; tab(true); kind(false); $('upEmail').focus(); });
+    $('cfIn').addEventListener('click', function () { $('inEmail').value = $('cfEmail').textContent; tab(false); $('inPass').focus(); });
     function tab(up) {
+      $('paneConf').hidden = true;
       $('tabIn').setAttribute('aria-selected', String(!up));
       $('tabUp').setAttribute('aria-selected', String(up));
       $('paneIn').hidden = up;
@@ -171,8 +203,9 @@
       $('inGo').disabled = true;
       window.VolleyAccount.signIn(em, pw).then(function (r) {
         if (r && r.ok && !r.needsConfirmation) { arrive(); return; }
-        err.textContent = MSG[lang][r && r.ok ? 'other' : 'bad'];
         $('inGo').disabled = false;
+        if (r && r.error === window.VolleyAccount.UNCONFIRMED) { toConfirm(em); return; }
+        err.textContent = MSG[lang][r && r.ok ? 'other' : 'bad'];
       });
     });
     $('inLink').addEventListener('click', function () {
@@ -202,14 +235,17 @@
       $('upGo').disabled = true;
       window.VolleyAccount.signUp(em, pw).then(function (r) {
         if (r && r.ok && !r.needsConfirmation) { arrive(); return; }
-        if (r && r.ok) { $('upNote').textContent = MSG[lang].confirm; $('upNote').hidden = false; return; }
+        if (r && r.ok) { toConfirm(em); return; }
         err.textContent = MSG[lang].other;
         $('upGo').disabled = false;
       });
     });
     // The link of a "sign in by e-mail" opens this page signed in.
     if (window.VolleyAccount && window.VolleyAccount.ready) window.VolleyAccount.ready().then(function () {
-      if (window.VolleyAccount.state && window.VolleyAccount.state().status === 'SIGNED_IN' && !window.VolleyAccount.state().recovery) arrive();
+      if (window.VolleyAccount.state && window.VolleyAccount.state().status === 'SIGNED_IN' && !window.VolleyAccount.state().recovery) { arrive(); return; }
+      // Opened on another device or browser: the address is confirmed, the person signs in here.
+      var bad = /[?&#]error/.test(back);
+      if (bad || /[?&]code=/.test(back)) { $('inNote').textContent = MSG[lang][bad ? 'expired' : 'confirmed']; $('inNote').hidden = false; }
     });
   })();
 </script>

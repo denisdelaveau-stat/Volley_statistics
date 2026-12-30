@@ -1,6 +1,6 @@
 """Manual plan part 7b (the club link) and the single steps of parts 0b, 1, 4, 5, 8 and 10 not covered elsewhere."""
 from sys_support import (
-    APP_URI, CREATED, PASSWORD, SPECTATOR_URI, VIEWPORTS, account_email, needs_server, open_spectator,
+    APP_URI, CREATED, PASSWORD, SPECTATOR_URI, VIEWPORTS, account_email, ensure_account, needs_server, open_spectator,
     share_state, subscribe,
 )
 
@@ -18,7 +18,8 @@ def test_0b_the_app_comes_configured_and_settings_signs_in(device):
     p.fill("#accEmail", account_email("olivia"))  # 0b.5 (a new account: « CRÉER UN COMPTE »)
     p.fill("#accPassword", PASSWORD)
     p.locator("#accAge").check()  # « J'ai 15 ans ou plus » (UI-HOME-23)
-    p.locator("[data-account-up]").click()
+    ensure_account("olivia")  # « Confirm email » on: the account exists already, confirmed; the card signs in
+    p.locator("[data-account-in]" if account_email("olivia") in CREATED else "[data-account-up]").click()
     CREATED.add(account_email("olivia"))
     p.wait_for_selector("[data-account-email]", timeout=15000)
     assert p.locator("[data-account-email]").inner_text() == account_email("olivia")

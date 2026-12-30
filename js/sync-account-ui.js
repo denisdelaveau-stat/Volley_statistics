@@ -11,6 +11,7 @@
   var busy = false,
     message = '',
     ageChecked = false,
+    toConfirm = '', // the address of a sign-up not confirmed yet: « RENVOYER L’E-MAIL » is offered
     unfolded = false, // the card is folded to one line (variant A, 2026-12-28); the user unfolds it
     pwOpen = false; // « CHANGER DE MOT DE PASSE » opened by the user (the reset link opens it by itself)
   // The active club (SYS-SHARE-24): the clubs are read once the account is signed in, then kept in the account module.
@@ -127,7 +128,14 @@
       '>' +
       esc(t('settings.account.forgot')) +
       '</button>' +
-      msgHtml()
+      msgHtml() +
+      (toConfirm
+        ? '<div class="su-format acc-resend"><button type="button" class="su-btn" data-account-resend' +
+          (busy ? ' disabled' : '') +
+          '>' +
+          esc(t('settings.account.resend')) +
+          '</button>'
+        : '')
     );
   }
   // « NOUVEAU MOT DE PASSE » (mock-up A): opened by the reset link (recovery) or by « CHANGER DE MOT DE PASSE ».
@@ -285,11 +293,28 @@
       if (r.ok && !r.needsConfirmation) unfolded = false;
       message = r.ok
         ? r.needsConfirmation
-          ? t('settings.account.confirm')
+          ? t('settings.account.confirm', { email: email })
           : ''
-        : t('settings.account.error', { message: r.error });
+        : r.error === A.UNCONFIRMED
+          ? t('settings.account.unconfirmed')
+          : t('settings.account.error', { message: r.error });
+      toConfirm = r.needsConfirmation || r.error === A.UNCONFIRMED ? email : '';
       redraw();
       pill();
+    });
+  }
+  // The confirmation e-mail again, to the address just used.
+  function resend() {
+    var email = toConfirm;
+    busy = true;
+    message = t('settings.account.working');
+    redraw();
+    A.resendConfirmation(email).then(function (r) {
+      busy = false;
+      message = r.ok
+        ? t('settings.account.resent', { email: email })
+        : t('settings.account.error', { message: r.error });
+      redraw();
     });
   }
   // Saves the server address and the PUBLIC key on this device, then reloads: the configuration is read at start.
@@ -332,7 +357,7 @@
       e.target.closest &&
       e.target.closest(
         '[data-account-fold],[data-account-in],[data-account-up],[data-account-out],[data-account-cfg],[data-account-delete],' +
-          '[data-account-forgot],[data-account-pw],[data-account-pw-save],[data-account-pw-cancel]'
+          '[data-account-forgot],[data-account-resend],[data-account-pw],[data-account-pw-save],[data-account-pw-cancel]'
       );
     if (!el || el.disabled) return;
     if (el.hasAttribute('data-account-fold')) {
@@ -360,6 +385,7 @@
     else if (el.hasAttribute('data-account-cfg')) saveConfig();
     else if (el.hasAttribute('data-account-in')) run('signIn');
     else if (el.hasAttribute('data-account-up')) run('signUp');
+    else if (el.hasAttribute('data-account-resend')) resend();
     else
       A.signOut().then(function () {
         unfolded = false;

@@ -214,3 +214,20 @@ def test_the_account_card_is_one_line_until_it_is_opened(browser):
     assert "PROFIL INDIVIDUEL" in card.inner_text()
     assert errors == []
     page.close()
+
+
+def test_an_address_not_confirmed_is_not_signed_in_and_the_card_sends_the_e_mail_again(browser):
+    page, errors = open_app(browser)
+    page.locator("#homeSettings").click()
+    unfold_account(page)
+    page.fill("#accEmail", "paul@exemple.fr")
+    page.fill("#accPassword", "unconfirmed")
+    page.locator("[data-account-in]").click()
+    page.wait_for_selector("[data-account-resend]")
+    assert "Adresse à confirmer" in page.locator("#accMsg").inner_text()
+    page.locator("[data-account-resend]").click()
+    page.wait_for_function("(window.__resent || []).length === 1")
+    assert page.evaluate("window.__resent[0].email") == "paul@exemple.fr"
+    page.wait_for_function("/renvoyé à paul@exemple.fr/.test(document.getElementById('accMsg').innerText)")
+    assert page.evaluate("VolleyRole.current()") == "spectator"
+    assert errors == []

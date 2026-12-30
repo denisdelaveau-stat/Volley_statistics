@@ -134,10 +134,27 @@
       : Promise.resolve(state());
     return readyPromise;
   }
+  // The address must be confirmed from the e-mail before the first sign-in (product owner, 2026-12-30): the server refuses
+  // it (« Confirm email » of Supabase), the screens get one code to explain it and offer to send the e-mail again.
+  var UNCONFIRMED = 'EMAIL_NOT_CONFIRMED';
+  function errorOf(e) {
+    if (e.code === 'email_not_confirmed' || /email not confirmed/i.test(e.message || '')) return UNCONFIRMED;
+    return e.message || String(e);
+  }
+  // The page « Connexion » receives the link of the confirmation e-mail, whatever the screen of the sign-up.
+  function confirmPage() {
+    var l = root.location;
+    return l && l.href
+      ? l.href
+          .split('#')[0]
+          .split('?')[0]
+          .replace(/[^/]*$/, '') + 'connexion.html'
+      : undefined;
+  }
   function answer(promise) {
     return Promise.resolve(promise).then(
       function (r) {
-        if (r && r.error) return { ok: false, error: r.error.message || String(r.error) };
+        if (r && r.error) return { ok: false, error: errorOf(r.error) };
         if (r && r.data && r.data.session) session = r.data.session;
         notify();
         // With "Confirm email" on, a sign-up returns a user and no session: the account exists but is not signed in.
@@ -217,9 +234,27 @@
         });
       };
     },
-    signUp: function (email, password) {
+    // redirectTo: the page the link of the confirmation e-mail opens (« Connexion » by default).
+    signUp: function (email, password, redirectTo) {
+      var c = need(),
+        options = { emailRedirectTo: redirectTo || confirmPage() };
+      return c ? answer(c.auth.signUp({ email: email, password: password, options: options })) : NO;
+    },
+    UNCONFIRMED: UNCONFIRMED,
+    // Sends the confirmation e-mail again. Resolves { ok } or { ok: false, error }.
+    resendConfirmation: function (email, redirectTo) {
       var c = need();
-      return c ? answer(c.auth.signUp({ email: email, password: password })) : NO;
+      if (!c) return NO;
+      return Promise.resolve(
+        c.auth.resend({ type: 'signup', email: email, options: { emailRedirectTo: redirectTo || confirmPage() } })
+      ).then(
+        function (r) {
+          return r && r.error ? { ok: false, error: errorOf(r.error) } : { ok: true };
+        },
+        function (e) {
+          return { ok: false, error: (e && e.message) || 'NETWORK' };
+        }
+      );
     },
     // Sign-in by a link sent by e-mail (no password, S2). A new address creates the account. redirectTo: the page the
     // link opens, on this device. Resolves { ok } or { ok: false, error }.

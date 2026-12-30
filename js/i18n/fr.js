@@ -115,7 +115,12 @@ window.VolleyI18nMessages.fr = {
   'settings.account.personal': 'ENVIRONNEMENT PERSONNEL',
   'settings.account.working': 'Un instant…',
   'settings.account.need': 'Saisissez une adresse e-mail et un mot de passe.',
-  'settings.account.confirm': 'Compte créé. Confirmez votre adresse e-mail, puis connectez-vous.',
+  'settings.account.confirm':
+    'Confirmez votre adresse : ouvrez le lien envoyé à {email}. Vous ne pouvez pas vous connecter avant.',
+  'settings.account.unconfirmed':
+    'Adresse à confirmer : ouvrez le lien de l’e-mail reçu à l’inscription, puis connectez-vous.',
+  'settings.account.resend': 'RENVOYER L’E-MAIL',
+  'settings.account.resent': 'E-mail renvoyé à {email}. Regardez aussi dans les indésirables.',
   'settings.account.error': 'Échec : {message}',
   'settings.account.sendLink': 'RECEVOIR UN LIEN PAR E-MAIL',
   'settings.account.needEmail': 'Saisissez votre adresse e-mail.',

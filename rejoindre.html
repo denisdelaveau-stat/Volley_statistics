@@ -154,6 +154,7 @@
         EXPIRED: 'Ce lien a expiré (7 jours) : demandez un nouveau lien à l’administrateur du club.',
         email: 'Indiquez une adresse e-mail valide.', pass: 'Indiquez votre mot de passe.', short: 'Le mot de passe doit avoir au moins 8 caractères.',
         age: 'Cochez « 15 ans ou plus » pour créer un compte.', priv: 'Acceptez la politique de confidentialité pour créer un compte.',
+        unconf: 'Adresse à confirmer : ouvrez le lien de l’e-mail reçu à l’inscription, puis connectez-vous.',
         bad: 'Adresse e-mail ou mot de passe incorrect.', other: 'La demande n’a pas pu aboutir. Réessayez dans un instant.',
         sent: 'Un e-mail vous a été envoyé : ouvrez son lien sur cet appareil pour rejoindre le club.',
         confirm: 'Compte créé. Ouvrez le lien de l’e-mail de confirmation sur cet appareil, puis revenez sur ce lien d’invitation.',
@@ -171,6 +172,7 @@
         EXPIRED: 'This link has expired (7 days): ask the club administrator for a new link.',
         email: 'Enter a valid e-mail address.', pass: 'Enter your password.', short: 'The password must have at least 8 characters.',
         age: 'Tick “15 or older” to create an account.', priv: 'Accept the privacy policy to create an account.',
+        unconf: 'Address to confirm: open the link of the e-mail you received when you signed up, then sign in.',
         bad: 'Wrong e-mail address or password.', other: 'The request failed. Try again in a moment.',
         sent: 'An e-mail has been sent to you: open its link on this device to join the club.',
         confirm: 'Account created. Open the link of the confirmation e-mail on this device, then come back to this invitation link.',
@@ -400,11 +402,11 @@
       if (up && !$('age').checked) { err.textContent = MSG[lang].age; return; }
       if (up && !$('priv').checked) { err.textContent = MSG[lang].priv; return; }
       $('go').disabled = true;
-      (up ? A.signUp(em, pw) : A.signIn(em, pw)).then(function (r) {
+      (up ? A.signUp(em, pw, base() + 'rejoindre.html') : A.signIn(em, pw)).then(function (r) {
         if (r && r.ok && !r.needsConfirmation) return join();
         $('go').disabled = false;
         if (r && r.ok) { $('note').textContent = MSG[lang].confirm; $('note').hidden = false; return; }
-        err.textContent = MSG[lang][up ? 'other' : 'bad'];
+        err.textContent = MSG[lang][up ? 'other' : r && r.error === A.UNCONFIRMED ? 'unconf' : 'bad'];
       });
     });
     $('byLink').addEventListener('click', function () {

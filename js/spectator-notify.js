@@ -357,7 +357,10 @@
         if (!sheet) return;
         if (!r.ok) {
           sheet.busy = false;
-          sheet.message = t('settings.account.error', { message: r.error });
+          sheet.message =
+            r.error === A().UNCONFIRMED
+              ? t('settings.account.unconfirmed')
+              : t('settings.account.error', { message: r.error });
           return draw();
         }
         follow(null);

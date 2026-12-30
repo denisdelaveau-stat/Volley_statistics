@@ -336,11 +336,14 @@
     A[kind](email, password).then(function (r) {
       view.busy = false;
       if (!r.ok) {
-        view.message = t('settings.account.error', { message: r.error });
+        view.message =
+          r.error === A.UNCONFIRMED
+            ? t('settings.account.unconfirmed')
+            : t('settings.account.error', { message: r.error });
         return draw();
       }
       if (r.needsConfirmation) {
-        view.message = t('settings.account.confirm');
+        view.message = t('settings.account.confirm', { email: email });
         return draw();
       }
       accept();
