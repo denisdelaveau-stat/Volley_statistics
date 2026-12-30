@@ -1332,7 +1332,9 @@
             if (r && r.ok === false)
               return go2(
                 'pw',
-                'E-mail ou mot de passe incorrect. Vous pouvez aussi recevoir un lien par e-mail.',
+                r.error === acc.UNCONFIRMED
+                  ? 'Adresse à confirmer : ouvrez le lien de l’e-mail reçu à l’inscription, puis connectez-vous.'
+                  : 'E-mail ou mot de passe incorrect. Vous pouvez aussi recevoir un lien par e-mail.',
                 mail
               );
             start();

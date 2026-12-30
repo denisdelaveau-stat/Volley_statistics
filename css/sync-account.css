@@ -539,6 +539,10 @@
   margin-bottom: 8px;
 }
 /* « Mot de passe oublié ? » and « NOUVEAU MOT DE PASSE » (mock-up A). */
+.su-format.acc-resend {
+  grid-template-columns: 1fr;
+  margin-top: 10px;
+}
 .su-account .acc-forgot {
   display: inline-block;
   margin: 6px 0 0;

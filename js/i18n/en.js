@@ -114,7 +114,11 @@ window.VolleyI18nMessages.en = {
   'settings.account.personal': 'PERSONAL ENVIRONMENT',
   'settings.account.working': 'One moment…',
   'settings.account.need': 'Enter an e-mail address and a password.',
-  'settings.account.confirm': 'Account created. Confirm your e-mail address, then sign in.',
+  'settings.account.confirm': 'Confirm your address: open the link sent to {email}. You cannot sign in before.',
+  'settings.account.unconfirmed':
+    'Address to confirm: open the link of the e-mail you received when you signed up, then sign in.',
+  'settings.account.resend': 'SEND THE E-MAIL AGAIN',
+  'settings.account.resent': 'E-mail sent again to {email}. Check your spam folder too.',
   'settings.account.error': 'Failed: {message}',
   'settings.account.sendLink': 'GET A LINK BY E-MAIL',
   'settings.account.needEmail': 'Type your e-mail address.',

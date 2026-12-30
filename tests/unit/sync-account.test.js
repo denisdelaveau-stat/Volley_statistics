@@ -305,3 +305,23 @@ test('forgot password: an error of the server is passed on; cancelling keeps the
     error: 'UNCONFIGURED',
   });
 });
+
+test('an address not confirmed: one code whatever the wording, no session; the e-mail can be sent again', async () => {
+  for (const error of [{ code: 'email_not_confirmed', message: 'x' }, { message: 'Email not confirmed' }]) {
+    const A = load({ url: 'u', key: 'k' });
+    A.use(() => fakeClient({ signIn: { error } }));
+    assert.deepEqual(await A.signIn('a@x.fr', 'password1'), { ok: false, error: A.UNCONFIRMED });
+    assert.equal(A.state().status, 'SIGNED_OUT');
+  }
+  const A = load({ url: 'u', key: 'k' });
+  const c = fakeClient();
+  let asked = null;
+  c.auth.resend = async (o) => ((asked = o), {});
+  A.use(() => c);
+  assert.deepEqual(await A.resendConfirmation('a@x.fr', 'https://x/connexion.html'), { ok: true });
+  assert.deepEqual(asked, {
+    type: 'signup',
+    email: 'a@x.fr',
+    options: { emailRedirectTo: 'https://x/connexion.html' },
+  });
+});

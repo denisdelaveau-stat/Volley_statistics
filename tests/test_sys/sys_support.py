@@ -7,6 +7,8 @@ import re
 import secrets
 import subprocess
 import sys
+import urllib.request
+from functools import lru_cache
 from pathlib import Path
 
 import pytest
@@ -68,6 +70,7 @@ class Device:
     def sign_in(self, who):
         """Signs in as one of the run's fictional accounts, creating it the first time it is used."""
         email = account_email(who)
+        ensure_account(who)
         call = "signIn" if email in CREATED else "signUp"
         for attempt in range(6):  # the auth server limits sign-ups per minute: wait and try again
             ok = self.page.evaluate(
@@ -293,6 +296,29 @@ def db(*args):
     return r.stdout
 
 
+@lru_cache(maxsize=1)
+def confirmation_required():
+    """« Confirm email » of the project: on, a sign-up signs nobody in before the link of the e-mail (SYS-SHARE-51)."""
+    request = urllib.request.Request(URL + "/auth/v1/settings", headers={"apikey": KEY})
+    with urllib.request.urlopen(request, timeout=20) as answer:
+        return not json.load(answer)["mailer_autoconfirm"]
+
+
+def add_account(who, confirmed=True):
+    """The account written in the database: no e-mail leaves for an address that does not exist."""
+    r = subprocess.run(
+        ["node", str(Path(__file__).parent / "db.mjs"), "account-add" + ("" if confirmed else "-unconfirmed"), account_email(who)],
+        capture_output=True, text=True, timeout=60, env={**os.environ, "TEST_SYS_PASSWORD": PASSWORD},
+    )
+    assert r.returncode == 0, r.stderr
+    CREATED.add(account_email(who))
+
+
+def ensure_account(who):
+    if account_email(who) not in CREATED and confirmation_required():
+        add_account(who)
+
+
 def platform_admin(action, who="paul"):
     db("admin-" + action, account_email(who))
 
@@ -314,6 +340,7 @@ def supporter_sign_in(dev, who):
     """Fills the supporter form of the link (creates the account the first time) and waits for « Mes équipes ». The
     auth server limits sign-ups and sign-ins per period: on « rate limit » the form is sent again after 15 s, as
     Device.sign_in does."""
+    ensure_account(who)
     new = account_email(who) not in CREATED
     for attempt in range(6):
         dev.page.fill("#supEmail", account_email(who))

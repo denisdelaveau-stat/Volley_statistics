@@ -16,8 +16,9 @@ def stub(clubs):
             " getSession: function () { return Promise.resolve({ data: { session: null } }); },"
             " onAuthStateChange: function () { return { data: { subscription: { unsubscribe: function () {} } } }; },"
             " signInWithPassword: function (a) { window.__calls.push(['signIn', a]); return Promise.resolve(a.password === 'bon-mot-de-passe'"
-            " ? { data: { session: { user: { id: 'u1', email: a.email } } }, error: null } : { data: {}, error: { message: 'Invalid login' } }); },"
+            " ? { data: { session: { user: { id: 'u1', email: a.email } } }, error: null } : { data: {}, error: { message: a.password === 'pas-confirme' ? 'Email not confirmed' : 'Invalid login' } }); },"
             " signUp: function (a) { window.__calls.push(['signUp', a]); return Promise.resolve({ data: { user: { id: 'u2' }, session: null }, error: null }); },"
+            " resend: function (a) { window.__calls.push(['resend', a]); return Promise.resolve({ error: null }); },"
             " signInWithOtp: function (a) { window.__calls.push(['otp', a]); return Promise.resolve({ error: null }); },"
             " resetPasswordForEmail: function (e, o) { window.__calls.push(['reset', e]); return Promise.resolve({ error: null }); } } }; } };" % clubs)
 
@@ -103,7 +104,41 @@ def test_signing_up_as_an_individual_needs_the_age_and_the_privacy_acceptance(br
     assert "confidentialité" in page.locator("#upErr").inner_text()
     page.check("#upPriv")
     page.click("#upGo")
-    page.wait_for_selector("#upNote", state="visible")
-    calls = page.evaluate("window.__calls")
-    assert ["signUp", {"email": "paul@exemple.fr", "password": "un-mot-de-passe"}] in calls
+    page.wait_for_selector("#paneConf", state="visible")
+    assert page.locator("#cfEmail").inner_text() == "paul@exemple.fr"
+    assert "avant" in page.locator("#paneConf").inner_text() and page.url == PAGE, "not signed in before the confirmation"
+    sent = [c[1] for c in page.evaluate("window.__calls") if c[0] == "signUp"]
+    assert (sent[0]["email"], sent[0]["password"]) == ("paul@exemple.fr", "un-mot-de-passe")
+    assert sent[0]["options"]["emailRedirectTo"].endswith("/connexion.html")
+    # The address had a typing error: back to the form, which can be sent again.
+    page.click("#cfFix")
+    assert page.locator("#formSolo").is_visible() and page.locator("#upGo").is_enabled()
+    assert errors == []
+
+
+def test_an_address_not_confirmed_is_not_signed_in_and_the_e_mail_is_sent_again(browser):
+    page, errors = open_page(browser)
+    page.fill("#inEmail", "paul@exemple.fr")
+    page.fill("#inPass", "pas-confirme")
+    page.click("#inGo")
+    page.wait_for_selector("#paneConf", state="visible")
+    assert "incorrect" not in page.locator("main").inner_text(), "the password is right: only the address is missing"
+    page.click("#cfAgain")
+    page.wait_for_selector("#cfNote", state="visible")
+    again = [c[1] for c in page.evaluate("window.__calls") if c[0] == "resend"]
+    assert again[0]["type"] == "signup" and again[0]["email"] == "paul@exemple.fr"
+    assert page.locator("#cfAgain").is_disabled(), "one e-mail at a time"
+    page.click("#cfIn")
+    assert page.locator("#inEmail").input_value() == "paul@exemple.fr"
+    assert errors == []
+
+
+def test_the_link_opened_on_another_device_says_what_to_do(browser):
+    page, errors = open_page(browser)
+    page.goto(PAGE + "?code=abc")
+    page.wait_for_selector("#inNote", state="visible")
+    assert "confirmée" in page.locator("#inNote").inner_text()
+    page.goto(PAGE + "?error=access_denied&error_code=otp_expired")
+    page.wait_for_selector("#inNote", state="visible")
+    assert "plus valable" in page.locator("#inNote").inner_text()
     assert errors == []

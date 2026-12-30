@@ -2,6 +2,8 @@
 // YOUR environment ($env:SUPABASE_DB_URL, as for pgTAP), never stored, never printed.
 //   node tests/test_sys/db.mjs admin-add    sys-<run>-paul@example.com   makes a fictional account platform administrator
 //   node tests/test_sys/db.mjs admin-remove sys-<run>-paul@example.com   takes it back (always done at the end of the test)
+//   node tests/test_sys/db.mjs account-add  sys-<run>-paul@example.com   creates a fictional account, address confirmed (no
+//        e-mail is sent), with the password of $TEST_SYS_PASSWORD; account-add-unconfirmed: the address not confirmed
 //   node tests/test_sys/db.mjs notification <match uuid>                  prints { queued, endpoints } as JSON
 //   node tests/test_sys/db.mjs cleanup [<run>] [--yes]                    the fictional accounts of TEST_SYS (all of
 //        them, or those of one run: the 6 hex digits after « sys- »), the clubs they alone are in, with their
@@ -18,12 +20,12 @@ const rest = process.argv.slice(3);
 const yes = rest.includes('--yes');
 const runArg = rest.find((a) => a !== '--yes');
 const ok =
-  (['admin-add', 'admin-remove'].includes(action) && E2E.test(arg || '')) ||
+  (['admin-add', 'admin-remove', 'account-add', 'account-add-unconfirmed'].includes(action) && E2E.test(arg || '')) ||
   (action === 'notification' && UUID.test(arg || '')) ||
   (action === 'cleanup' && (!runArg || RUN.test(runArg)));
 if (!ok) {
   console.error(
-    'usage: admin-add|admin-remove sys-<run>-<name>@example.com | notification <match uuid> | cleanup [<run>] [--yes]'
+    'usage: admin-add|admin-remove|account-add|account-add-unconfirmed sys-<run>-<name>@example.com | notification <match uuid> | cleanup [<run>] [--yes]'
   );
   process.exit(2);
 }
@@ -45,6 +47,7 @@ try {
       'delete from public.platform_admins where user_id = (select id from auth.users where email = $1)',
       [arg]
     );
+  else if (action.startsWith('account-add')) await addAccount(arg, action === 'account-add');
   else if (action === 'cleanup') await cleanup(runArg ? `^sys-${runArg}[0-9a-f]{4}-[a-z]+@example\\.com$` : E2E.source);
   else {
     // The devices a notification of this match goes to, whether or not it was already sent (same join as
@@ -65,6 +68,35 @@ try {
   }
 } finally {
   await client.end();
+}
+
+// The rows the sign-up of Supabase writes: the account and its « email » identity. The empty tokens are needed: the auth
+// server does not read a null one.
+async function addAccount(email, confirmed) {
+  const password = process.env.TEST_SYS_PASSWORD;
+  if (!password) throw new Error('TEST_SYS_PASSWORD is not set.');
+  await client.query('begin');
+  try {
+    const { rows } = await client.query(
+      `insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+         raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+         confirmation_token, recovery_token, email_change_token_new, email_change)
+       values ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', $1,
+         extensions.crypt($2, extensions.gen_salt('bf')), case when $3::boolean then now() end,
+         '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '')
+       returning id`,
+      [email, password, confirmed]
+    );
+    await client.query(
+      `insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+       values ($1::text, $1::uuid, jsonb_build_object('sub', $1::text, 'email', $2::text), 'email', now(), now(), now())`,
+      [rows[0].id, email]
+    );
+    await client.query('commit');
+  } catch (e) {
+    await client.query('rollback');
+    throw e;
+  }
 }
 
 // One transaction: the fictional accounts, then the clubs created by them (or by an account already gone) that no
