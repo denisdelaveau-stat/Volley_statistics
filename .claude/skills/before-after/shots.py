@@ -1,4 +1,4 @@
-"""Screenshots of the screens of the Volley Horizon checkout at ROOT into OUT (skill before-after, SYS-FACTORY-14).
+"""Screenshots of the screens of the VollEYes checkout at ROOT into OUT (skill before-after, SYS-FACTORY-14).
 
     python shots.py ROOT OUT [--theme night] [--only home,coach,capture,spectator,console]
 

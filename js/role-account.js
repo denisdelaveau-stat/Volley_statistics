@@ -1,4 +1,4 @@
-/* VolleyHorizon role given by the account (product owner, 2026-12-30): the user does not choose the role.
+/* VollEYes role given by the account (product owner, 2026-12-30): the user does not choose the role.
      not signed in            -> SPECTATOR  (the public clubs, no match, no entry)
      signed in, no staff role -> PERSON     (follows clubs and teams, enters a score or one player in focus mode)
      staff of a club          -> the highest of ADMIN, COACH, SCORER in the clubs of kind CLUB

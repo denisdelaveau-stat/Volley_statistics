@@ -302,9 +302,6 @@ h2 {
   color: var(--ix-text, #fff);
   letter-spacing: -0.04em;
 }
-.home-brand h1 span {
-  color: var(--ix-watch, #fbbf24);
-}
 .home-brand p {
   margin: 3px 0 0;
   font-size: 11px;

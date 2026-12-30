@@ -176,7 +176,7 @@ def test_the_confirmation_link_opens_a_page_that_says_the_account_is_active(brow
     page.goto(PAGE + "?valide=1&code=abc")
     page.wait_for_selector("#paneDone", state="visible")
     text = page.locator("main").inner_text()
-    assert "Votre e‑mail est validé" in text and "Votre compte Volley Horizon particulier est validé" in text
+    assert "Votre e‑mail est validé" in text and "Votre compte VollEYes particulier est validé" in text
     assert not page.locator("#paneIn").is_visible() and not page.locator(".tabs").is_visible()
     page.goto(PAGE + "?code=abc")  # an e-mail that carries no page (« Site URL » of Supabase)
     page.wait_for_selector("#paneDone", state="visible")

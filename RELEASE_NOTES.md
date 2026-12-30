@@ -1,4 +1,4 @@
-# Volley Horizon v1.30.0 — pages publiques des clubs, staff et console
+# VollEYes v1.30.0 — pages publiques des clubs, staff et console
 
 ## Nouveautés
 

@@ -1,4 +1,4 @@
-/* Volley Horizon Spectator View: action overlays (js/spectator-celebrations.js).
+/* VollEYes Spectator View: action overlays (js/spectator-celebrations.js).
    Spec: docs/specs/UI-SPECTATOR-CELEBRATIONS.md.
    The layer is fixed under the score header, never takes a click and clips its own effects; only transform, opacity
    and background position move, so nothing under it is laid out again. Durations scale every keyframe. */

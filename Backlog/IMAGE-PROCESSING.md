@@ -4,7 +4,7 @@
 | ------- | ----------------------------------------------------------------------------------------------------------- |
 | Statut  | **Spec externe reçue, non traitée** : ni alignée sur notre modèle, ni découpée en tranches, ni construite    |
 | Date    | 2026-12-23 (reçue)                                                                                          |
-| Source  | « Volley Horizon — Image Processing Specification », version 1.0, proposée pour implémentation              |
+| Source  | « VollEYes — Image Processing Specification », version 1.0, proposée pour implémentation              |
 | Portée  | Photos de joueurs, logos de club et d'équipe ; backend Supabase (PostgreSQL, Storage, Edge Functions)       |
 | À faire | La classer (1.0 ou après), l'aligner sur l'existant comme les pages publiques, puis décider des tranches          |
 
@@ -16,7 +16,7 @@ contenu n'est ni modifié ni commenté.
 ## 1. Objective
 
 Automatically remove backgrounds from uploaded player photos and club/team logos **once per new image upload**, persist
-both the original and processed versions, and reuse the processed asset throughout Volley Horizon without repeat AI
+both the original and processed versions, and reuse the processed asset throughout VollEYes without repeat AI
 inference on page views.
 
 ## 2. Scope

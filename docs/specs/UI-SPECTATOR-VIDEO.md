@@ -5,7 +5,7 @@
 | Spec ID | `UI-SPECTATOR-VIDEO` |
 | Status | Current |
 | Version | 1.6 |
-| Applies to | Volley Horizon v1.28.0, branch `spectator_v2` |
+| Applies to | VollEYes v1.28.0, branch `spectator_v2` |
 | Last review | 2026-12-28 |
 | Source of truth | `js/shared-video.js` (`normalizeChannel`, `channelOf`, `createDelay`, `playerUrl`), `js/spectator-video.js`, `css/spectator-video.css`, `js/spectator-wmn-view.js` (`playerName`, `refreshWmnText`), `js/sync-share.js` (section « VIDÉO EN DIRECT », `sendVideo`), `js/spectator-video-share.js`, `js/sync-share-view.js` (`video` of the answer), `supabase/migrations/009_match_video.sql` |
 | Related specs | UI-SPECTATOR (shell), UI-SPECTATOR-SCORE, UI-SPECTATOR-TIMELINE, UI-SPECTATOR-GRAPH, UI-SPECTATOR-16 (What Matters Now), UI-LIBRARY (share sheet, `-21`), SYS-SEC, SYS-I18N. Full target with later phases: `Backlog/future-specs/UI-SPECTATOR-VIDEO.md` (draft) |
@@ -14,7 +14,7 @@
 
 A club films a match on its Twitch channel. The spectators watch the video inside the Spectator View, where it is the
 main element of the page, and open the match data on demand. Twitch only delivers the video; the score, the events
-and the statistics always come from the Volley Horizon match data, and the Spectator View works fully without video.
+and the statistics always come from the VollEYes match data, and the Spectator View works fully without video.
 
 ## 2. Scope
 
@@ -43,7 +43,7 @@ and the statistics always come from the Volley Horizon match data, and the Spect
 | `UI-SPECTATOR-VIDEO-04` | Only the device that records the match can set its video; on another device the section says « La vidéo se règle sur l’appareil qui enregistre ce match. ». Removing the video deletes `match.video` only; no match data or event changes. Since 1.2 the scorer's change is also written on the server (`-19`), where a trusted spectator may change it (`-18`); the last change wins. | SYS-SEC |
 | `UI-SPECTATOR-VIDEO-05` | Without a channel in the match, nothing of this spec shows and the Spectator View is unchanged. | Optionality |
 | `UI-SPECTATOR-VIDEO-06` | Nothing is requested from Twitch before the spectator accepts the notice « La vidéo est fournie par Twitch. En l’affichant, votre appareil communique avec Twitch. » with « AFFICHER LA VIDÉO »; the choice is kept on the device (`volleySpectator.video.consent`). « Pas maintenant » switches the video off for the browser session. | SYS-SEC-03 (privacy) |
-| `UI-SPECTATOR-VIDEO-07` | The player is the official video-only Twitch embed, an `iframe` on `https://player.twitch.tv/?channel=<name>&parent=<host of the page>&autoplay=false` with a descriptive title and full screen allowed; no sound starts without a user action and nothing of Volley Horizon is placed over the player. | Twitch embed rules; WCAG 2.2 1.4.2 |
+| `UI-SPECTATOR-VIDEO-07` | The player is the official video-only Twitch embed, an `iframe` on `https://player.twitch.tv/?channel=<name>&parent=<host of the page>&autoplay=false` with a descriptive title and full screen allowed; no sound starts without a user action and nothing of VollEYes is placed over the player. | Twitch embed rules; WCAG 2.2 1.4.2 |
 | `UI-SPECTATOR-VIDEO-08` | When the page has no web host (opened from a file), Twitch refuses the embed: the state is `ERROR`, the frame says « La vidéo ne peut pas s’afficher ici » with « Ouvrir sur Twitch ↗ » (`https://www.twitch.tv/<name>`, new tab, `noopener noreferrer`), and the score is shown without delay. | Twitch `parent` rule |
 | `UI-SPECTATOR-VIDEO-09` | Layout E, video mode: the tabs bar is hidden; in order come the score line (teams, points, set and sets), the video, a row with the delay pill and the switch « ✕ VIDÉO », the card « DERNIER POINT » (winning team, action and player number for a HOME point, score), then the switches TIMELINE, MOMENTUM and GRAPH. | Mock-ups 2026-12-16, variant E |
 | `UI-SPECTATOR-VIDEO-10` | The panels are closed at the start; each switch opens or closes its panel under the video (several may be open): TIMELINE is the timeline, MOMENTUM the « MOMENTUM ACTUEL » card alone, GRAPH the score and fault evolution; the set bar comes with the open panels. The choice lasts for the browser session (`volleySpectator.video.panels`). | Variant E |

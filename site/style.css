@@ -66,6 +66,11 @@ header.nav {
   height: 34px;
   border-radius: 9px;
 }
+.brand .word {
+  width: auto;
+  height: 24px;
+  border-radius: 0;
+}
 .brand b span {
   color: var(--cy);
 }

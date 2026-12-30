@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#061529">
-<title>Volley Horizon · Connexion</title>
+<title>VollEYes · Connexion</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -94,7 +94,7 @@
 
   <section id="paneDone" hidden>
     <h2><span lang="fr">✓ Votre e‑mail est validé</span><span lang="en">✓ Your e‑mail is confirmed</span></h2>
-    <p><span lang="fr">Votre compte Volley Horizon particulier est validé.</span><span lang="en">Your Volley Horizon individual account is active.</span></p>
+    <p><span lang="fr">Votre compte VollEYes particulier est validé.</span><span lang="en">Your VollEYes individual account is active.</span></p>
     <p id="doneBack"><span lang="fr">Retournez dans l’application : elle se connecte toute seule à votre compte.</span><span lang="en">Go back to the application: it signs in to your account by itself.</span></p>
     <a class="go" id="doneGo" hidden href="index.html"><span lang="fr">Ouvrir l’application</span><span lang="en">Open the application</span></a>
   </section>
@@ -154,7 +154,7 @@
       lang = l;
       document.body.classList.toggle('en', l === 'en');
       document.documentElement.lang = l;
-      document.title = 'Volley Horizon · ' + (l === 'en' ? 'Sign in' : 'Connexion');
+      document.title = 'VollEYes · ' + (l === 'en' ? 'Sign in' : 'Connexion');
       document.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === l)); });
     }
     try { lang = JSON.parse(localStorage.getItem('volleyLive.language.v1') || '"fr"') === 'en' ? 'en' : 'fr'; } catch (e) {}

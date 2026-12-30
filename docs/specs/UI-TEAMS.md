@@ -5,7 +5,7 @@
 | Spec ID | `UI-TEAMS` |
 | Status | Current |
 | Version | 1.5 |
-| Applies to | Volley Horizon v1.30.0 |
+| Applies to | VollEYes v1.30.0 |
 | Last review | 2026-12-27 |
 | Source of truth | `team-management.js` (`window.VolleyTeams`), `team-management.css`, `index.html` (`#teamsScreen`) |
 | Related specs | UI-WIZARD (uses the teams), UI-HOME (entry), SYS-DATA 6.6 (team library), DOM-LIBERO-01 (libero position) |
@@ -39,7 +39,7 @@ workspace PRÉPARATION & SAISIE.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-TEAMS-04` | Team name required (80 characters at most); a player needs a number 1–99 unique in the team, a name (80 characters at most) and a position; « + AJOUTER » (full width under the fields) or Enter adds the player only when the three fields are valid. Examples in the empty fields: « ex. Volley Club Horizon », « N° », « Nom du joueur » (passe 1.0 S27 T2, T4, T8). | Data integrity; passe 1.0 S27 |
+| `UI-TEAMS-04` | Team name required (80 characters at most); a player needs a number 1–99 unique in the team, a name (80 characters at most) and a position; « + AJOUTER » (full width under the fields) or Enter adds the player only when the three fields are valid. Examples in the empty fields: « ex. Volley Club Atlantique », « N° », « Nom du joueur » (passe 1.0 S27 T2, T4, T8). | Data integrity; passe 1.0 S27 |
 | `UI-TEAMS-05` | A team holds 40 players at most; × removes a player. | Product |
 | `UI-TEAMS-06` | The roster sorts by NUMÉRO, NOM or POSTE; choosing the active key again reverses the order. Each row shows the number, the name with the position in words under it (« Passeur », « Réceptionneur-attaquant », « Central », « Pointu », « Libéro »; passe 1.0 S27 T6), the position pill and ×. | Product; passe 1.0 S27 |
 | `UI-TEAMS-13` | Touching a player row (or Enter, Space) fills the form with that player and outlines the row in green; the button becomes « ✓ ENREGISTRER » and changes that player (the number may change if it stays unique); then the form empties and the button is « + AJOUTER » again (passe 1.0 S27 T7). | Passe 1.0 S27 |

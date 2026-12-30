@@ -21,11 +21,7 @@
   sp.id = 'vhSplash';
   sp.setAttribute('aria-hidden', 'true');
   sp.innerHTML = '<canvas></canvas>' + '<div class="slogan"></div>';
-  var lang = 'fr';
-  try {
-    lang = JSON.parse(localStorage.getItem('volleyLive.language.v1')) === 'en' ? 'en' : 'fr';
-  } catch (e) {}
-  var text = lang === 'en' ? 'See further' : 'Voir plus loin';
+  var text = 'See Beyond the Score'; // the signature of the brand, the same in both languages
   sp.querySelector('.slogan').innerHTML = text
     .split(' ')
     .map(function (w) {

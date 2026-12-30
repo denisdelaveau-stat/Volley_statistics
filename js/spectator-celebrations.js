@@ -1,4 +1,4 @@
-/* Volley Horizon Spectator View: broadcast-style overlays for the actions of our team (KILL, BLOCK, ACE) and for the
+/* VollEYes Spectator View: broadcast-style overlays for the actions of our team (KILL, BLOCK, ACE) and for the
    results (SET POINT, SET GAGNÉ, SET PERDU, VICTOIRE, MATCH PERDU).
    Spec: docs/specs/UI-SPECTATOR-CELEBRATIONS.md, slices C1 and C2.
    - One layer under the score header, over the content, centred, never takes a click (pointer-events: none) and is

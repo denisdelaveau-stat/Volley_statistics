@@ -142,7 +142,7 @@ def test_the_club_page_is_one_block_without_the_teams(browser):
 
 
 def test_the_top_bar_shows_the_logo_and_the_name_of_the_club(browser):
-    # UI-ADMIN-56 (product owner 2026-12-26): the club next to Volley Horizon, its initials without a logo.
+    # UI-ADMIN-56 (product owner 2026-12-26): the club next to VollEYes, its initials without a logo.
     page, errors = open_console(browser, platform=False)
     assert page.locator(".ad-top .ad-clubname").inner_text() == "Club Atlantique"
     assert page.locator(".ad-top .ad-clublogo").inner_text() == "CA"
@@ -156,7 +156,7 @@ def test_the_top_bar_shows_the_logo_and_the_name_of_the_club(browser):
     page.goto(ADMIN_URI)
     page.wait_for_selector(".ad-top .ad-clublogo img[data-media-src='c1/logo.png']", state="attached")
     page.close()
-    # On a phone the club takes the place of Volley Horizon.
+    # On a phone the club takes the place of VollEYes.
     page, errors2 = open_console(browser, platform=False, width=390, height=844)
     assert page.locator(".ad-top .ad-logo").is_hidden() and page.locator(".ad-top .ad-clubname").is_visible()
     assert errors == [] and errors2 == []

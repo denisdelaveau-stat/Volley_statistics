@@ -1,7 +1,7 @@
 {
   "name": "volley-horizon",
   "private": true,
-  "description": "Development tooling for Volley Horizon (formatting, lint and unit tests). The app itself has no build step.",
+  "description": "Development tooling for VollEYes (formatting, lint and unit tests). The app itself has no build step.",
   "scripts": {
     "lint": "eslint . --max-warnings 0",
     "lint:css": "node tools/check_css.mjs",

@@ -5,7 +5,7 @@
 | Spec ID | `UI-COACH` |
 | Status | Current |
 | Version | 1.22 |
-| Applies to | Volley Horizon v1.28.0 |
+| Applies to | VollEYes v1.28.0 |
 | Last review | 2026-12-27 |
 | Source of truth | `coach.js` (`window.VolleyCoach`), `js/coach-core.js` (data loading, rally model, shared cards, empty states), `js/coach-overview.js`, `js/coach-overview-model.js`, `css/coach-overview.css`, `coach.css`, `index.html` (`#coachScreen`) |
 | Related specs | UI-COACH-HOME, UI-COACH-ROTATIONS, UI-COACH-ROSTER, UI-COACH-LIVE, UI-COACH-SET-SUMMARY, UI-LIBRARY (entry), DOM-STATS (indicators), SYS-JSON (data), SYS-ARCH-07 (read only) |

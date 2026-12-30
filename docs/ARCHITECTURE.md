@@ -1,4 +1,4 @@
-# Volley Horizon — Architecture
+# VollEYes — Architecture
 
 The architecture is specified in [`docs/specs/SYS-ARCH.md`](specs/SYS-ARCH.md) (modules, load order, shared
 contracts) and [`docs/specs/SYS-DATA.md`](specs/SYS-DATA.md) (storage). All specifications, with their index and

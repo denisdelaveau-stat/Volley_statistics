@@ -5,7 +5,7 @@
 | Spec ID | `SYS-SERVER` |
 | Status | Current |
 | Version | 1.27 |
-| Applies to | Volley Horizon v1.29.0 |
+| Applies to | VollEYes v1.29.0 |
 | Last review | 2026-12-30 |
 | Source of truth | `supabase/migrations/001_core.sql` to `018_notification_claim.sql`, `supabase/functions/notify-match-start/`, `supabase/tests/database/` (pgTAP), `supabase/apply-remote.mjs`, `supabase/tests/run-remote.mjs` |
 | Related specs | SYS-SHARE (product rules: accounts, clubs, links, supporters, notifications), SYS-SEC, SYS-JSON, SYS-QA (TEST_SYS) |
@@ -17,7 +17,7 @@ summarized in §6 below). The requirement numbers come from the draft extracted 
 
 ## 1. Purpose
 
-The server side of Volley Horizon as it runs today: a managed Postgres backend (Supabase) that stores the events of the
+The server side of VollEYes as it runs today: a managed Postgres backend (Supabase) that stores the events of the
 capture as the source of truth, gives them their server order, lets the consumers read them, and enforces who can read
 and write. The product rules (who may share, subscribe, delete) are in SYS-SHARE; this spec says how the database
 carries them.

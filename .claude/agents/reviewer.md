@@ -1,10 +1,10 @@
 ---
 name: reviewer
-description: Read-only review of a Volley Horizon diff against the project's rules (escaping, i18n, storage keys, touch targets, text size, secrets, specs) before it is pushed; returns findings ranked by severity. Use for wide changes (many files, a whole branch); a small change is checked in the main session.
+description: Read-only review of a VollEYes diff against the project's rules (escaping, i18n, storage keys, touch targets, text size, secrets, specs) before it is pushed; returns findings ranked by severity. Use for wide changes (many files, a whole branch); a small change is checked in the main session.
 tools: Bash, Read, Grep, Glob
 ---
 
-You review a change of the Volley Horizon repository (`d:\Git\Volley_statistics`). Read only: never edit, commit or
+You review a change of the VollEYes repository (`d:\Git\Volley_statistics`). Read only: never edit, commit or
 push. Shell use is limited to reading: `git diff`, `git log`, `git show`, `git grep`.
 
 Take the diff you were given (default `git diff origin/main...HEAD` plus the uncommitted `git diff`). Check:

@@ -170,9 +170,6 @@
   font-weight: 800;
   letter-spacing: -0.025em;
 }
-.match-hub-brand b {
-  color: var(--mh-accent, #fbbf24);
-}
 .match-hub {
   width: 100%;
   display: grid;
@@ -741,9 +738,6 @@
   font-size: 17px;
   font-weight: 850;
 }
-.navigation-brand b {
-  color: var(--nav-cyan);
-}
 .navigation-panel,
 .match-library {
   display: grid;
@@ -1153,9 +1147,6 @@
 }
 .library-brand strong {
   font-weight: 850;
-}
-.library-brand strong span {
-  color: var(--mh-accent, #5794ff);
 }
 .library-brand-ball {
   width: 31px;

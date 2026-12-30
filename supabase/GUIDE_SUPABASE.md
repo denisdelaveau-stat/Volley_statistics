@@ -601,7 +601,7 @@ lien reçu par e-mail.
    `https://<compte>.github.io/<dépôt>/**` (le lien e-mail ramène sur `spectator.html` ou `index.html`). Sans cela, le
    lien ramène sur la « Site URL » et la demande en attente n'est pas appliquée.
 4. Facultatif : Authentication › Email Templates › **Magic Link** : objet et texte en français, par exemple « Connexion
-   à Volley Horizon » et « Touche le bouton pour te connecter. Ce lien marche une heure et une seule fois. ».
+   à VollEYes » et « Touche le bouton pour te connecter. Ce lien marche une heure et une seule fois. ».
 5. À savoir : le serveur d'e-mails intégré de Supabase limite le nombre d'e-mails par heure. Pour de vrais utilisateurs,
    brancher un serveur SMTP (Authentication › SMTP Settings), à prévoir pour la production.
 

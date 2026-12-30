@@ -5,7 +5,7 @@
 | Spec ID | `UI-SETLINEUP` |
 | Status | Current |
 | Version | 1.1 |
-| Applies to | Volley Horizon v1.28.0 |
+| Applies to | VollEYes v1.28.0 |
 | Last review | 2026-12-23 |
 | Source of truth | `js/index-set-lineup.js` (`window.VolleySetLineup`), `runtime-input.css` (`.set-lineup-*`), `js/index-capture-tools.js` (« PRÉPARER LE SET N ») |
 | Related specs | DOM-LINEUP, DOM-LIBERO, UI-CAPTURE (end of set), UI-WIZARD (set 1 line-up) |

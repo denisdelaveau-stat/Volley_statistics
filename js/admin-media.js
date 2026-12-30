@@ -1,4 +1,4 @@
-/* Volley Horizon administration: the logo of the club, used by the MVP card (UI-COACH-MVP M4b, variant A of
+/* VollEYes administration: the logo of the club, used by the MVP card (UI-COACH-MVP M4b, variant A of
  * 2026-12-22: in the sheet of the club). No photo of a team or a player since 2026-12-26 (product owner; migration 041).
  * The file goes to the private storage bucket « club-media » under the folder of the club
  * (supabase/migrations/019_club_media.sql); the server function admin_set_media records the path. Pure checks at the

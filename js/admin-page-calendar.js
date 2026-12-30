@@ -1,4 +1,4 @@
-/* Volley Horizon administration (UI-ADMIN): the pages « Calendrier », « Publication » and the official page of a team.
+/* VollEYes administration (UI-ADMIN): the pages « Calendrier », « Publication » and the official page of a team.
  * Page code of the console, moved out of js/admin.js (audit lot E). admin.html loads it before js/admin.js, which
  * installs it with its kernel K: the state of the page, the calls to the server and the helpers shared by every
  * page. A name of another page is read on K when it is called; the names other files read are put on K at the end.

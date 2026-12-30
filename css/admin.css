@@ -1,4 +1,4 @@
-/* Volley Horizon administration page (UI-ADMIN). Same night-blue look as the other pages; French only.
+/* VollEYes administration page (UI-ADMIN). Same night-blue look as the other pages; French only.
    Spec: docs/specs/UI-ADMIN.md. */
 :root {
   color-scheme: dark;
@@ -195,10 +195,19 @@ select {
   border-radius: 9px;
   background: url(../icons/icon-192.png) center/cover;
 }
-.ad-logo b span {
-  color: #fbbf24;
+.brand-logo {
+  display: block;
+  height: 24px;
+  width: auto;
 }
-/* The club next to Volley Horizon (UI-ADMIN-56): its logo, else its initials, and its name. */
+/* The top bar is dark in both schemes; the sign-in card and the wizard are light in the light one. */
+@media (prefers-color-scheme: light) {
+  .ad-lcard .brand-logo,
+  .wz .brand-logo {
+    content: url(../images/brand/volleyes-light.svg);
+  }
+}
+/* The club next to VollEYes (UI-ADMIN-56): its logo, else its initials, and its name. */
 .ad-clubid {
   display: flex;
   align-items: center;
@@ -781,7 +790,7 @@ tr.row:hover td {
     padding: 8px 12px;
     gap: 8px;
   }
-  /* On a phone the club takes the place of Volley Horizon. */
+  /* On a phone the club takes the place of VollEYes. */
   .ad-top.has-club .ad-logo {
     display: none;
   }

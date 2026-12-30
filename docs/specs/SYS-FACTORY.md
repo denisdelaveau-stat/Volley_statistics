@@ -5,14 +5,14 @@
 | Spec ID | `SYS-FACTORY` |
 | Status | Draft |
 | Version | 1.20 |
-| Applies to | Volley Horizon v1.29.0 |
+| Applies to | VollEYes v1.29.0 |
 | Last review | 2026-12-27 |
 | Source of truth | `.claude/skills/`, `.claude/agents/`, `.claude/settings.json`, `.mcp.json`; also: `.githooks/`, `tools/targeted_tests.py`, `tools/quick_check.py`, `tests/quarantine.txt`, `tools/stamp_build.py`, `tests/run_gate.sh` |
 | Related specs | `SYS-QA` (tests, gate, CI, targeted tests), `SYS-SEC` (secrets), `SYS-SERVER` (Supabase), `SYS-DESIGN` (before/after of visual changes) |
 
 ## 1. Purpose
 
-The product owner and Claude Code build Volley Horizon with a fixed routine: keyword commands (GO TEST, GO BUILD,
+The product owner and Claude Code build VollEYes with a fixed routine: keyword commands (GO TEST, GO BUILD,
 GO SPEC, GO PUSH, GO CLI, GO WEB, TEST_SYS), one branch and one pull request per change, specifications kept in step
 with the code, before/after screenshots before any visual change. Today the routine lives in Claude's memory and is
 rebuilt in each session (scripts rewritten, rules recalled). This spec turns it into versioned tooling in the

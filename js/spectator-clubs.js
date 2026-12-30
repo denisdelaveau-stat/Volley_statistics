@@ -59,7 +59,9 @@
       var f = document.createElement('p');
       f.className = 'clubs-foot';
       f.innerHTML =
-        '<b>Volley <span>Horizon</span></b> · <a href="index.html">' + esc(t('spectator.clubs.openApp')) + '</a>';
+        '<img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"> · <a href="index.html">' +
+        esc(t('spectator.clubs.openApp')) +
+        '</a>';
       el.appendChild(f);
     }).observe(el, { childList: true });
     // The dots under the wall follow the sideways scroll (W07).
@@ -90,7 +92,7 @@
         ? '<button type="button" class="clubs-back" data-clubs-back>‹ ' + esc(title) + '</button>'
         : '<a class="clubs-back clubs-home" href="index.html">' +
           esc(t('spectator.clubs.home')) +
-          '</a><b>VOLLEY<span>HORIZON</span> · ' +
+          '</a><b><img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"> · ' +
           esc(title) +
           '</b>') +
       (share

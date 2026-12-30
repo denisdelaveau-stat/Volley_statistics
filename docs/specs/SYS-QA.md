@@ -5,14 +5,14 @@
 | Spec ID | `SYS-QA` |
 | Status | Current |
 | Version | 1.18 |
-| Applies to | Volley Horizon v1.30.0 |
+| Applies to | VollEYes v1.30.0 |
 | Last review | 2026-12-27 |
 | Source of truth | `.github/workflows/tests.yml`, `.github/workflows/test-sys-db.yml`, `.github/workflows/test-sys-nightly.yml`, `tests/run_gate.sh`, `pytest.ini`, `.githooks/pre-push`, `tools/targeted_tests.py`, `tools/check_css.mjs`, `tests/conftest.py`, `tests/support/`, `tests/unit/`, `package.json`, `eslint.config.js`, `.prettierrc.json`, `tools/ci_annotate_failures.py`, `tests/test_sys/` |
 | Related specs | SYS-ARCH, SYS-I18N (test language), SYS-SHARE, SYS-SERVER (TEST_SYS), every spec (section 9) |
 
 ## 1. Purpose
 
-Defines how Volley Horizon is verified before a change is accepted: the kinds of tests, how they are organised, what the
+Defines how VollEYes is verified before a change is accepted: the kinds of tests, how they are organised, what the
 continuous integration runs, and what "done" means for a change.
 
 ## 2. Scope

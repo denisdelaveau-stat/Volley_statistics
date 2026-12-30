@@ -1,6 +1,6 @@
 ---
 name: migration
-description: Write a Supabase migration of Volley Horizon end to end — the SQL file, its pgTAP checks, the specs, and its application to the TEST project by the CI. Use whenever a change needs a new table, column, function or policy on the server.
+description: Write a Supabase migration of VollEYes end to end — the SQL file, its pgTAP checks, the specs, and its application to the TEST project by the CI. Use whenever a change needs a new table, column, function or policy on the server.
 ---
 
 # Migration (SYS-FACTORY-55)

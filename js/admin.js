@@ -1,4 +1,4 @@
-/* Volley Horizon administration (UI-ADMIN): clubs, teams, players and their memberships (position and number per team).
+/* VollEYes administration (UI-ADMIN): clubs, teams, players and their memberships (position and number per team).
  * Pure model functions at the top (tested in Node, tests/unit/admin-model.test.js), page below. Every read and write is a
  * function of the server (supabase/migrations/008_players.sql): the rules (who may do what) are enforced there, the page
  * only displays the answer. French only in this first version.
@@ -843,7 +843,7 @@
       .join('');
     var pd = state.platformData;
     var plat = onPlatformPage();
-    // The logo and the name of the club, next to Volley Horizon (UI-ADMIN-56; on a phone they take its place).
+    // The logo and the name of the club, next to VollEYes (UI-ADMIN-56; on a phone they take its place).
     var shown = !plat && d && d.club ? d.club : null;
     var clubHead = shown
       ? '<div class="ad-clubid"><span class="ad-clublogo">' +
@@ -857,7 +857,7 @@
     $app.innerHTML =
       '<header class="ad-top' +
       (shown ? ' has-club' : '') +
-      '"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div>' +
+      '"><div class="ad-logo"><i></i><img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"></div>' +
       clubHead +
       '<div class="ad-space" role="group" aria-label="Espace">' +
       // one club and no platform: nothing to choose, the breadcrumb names the club (UI-ADMIN-50)
@@ -1289,7 +1289,7 @@
         field('adNew2', 'Confirmez-le', 'password', '', 'autocomplete="new-password"') +
         '<button class="ad-btn" type="submit">Enregistrer et entrer</button></form><div class="ad-llinks"><button type="button" class="ad-lnk" id="adCancelPw">Plus tard</button></div>';
     $app.innerHTML =
-      '<div class="ad-login ad-lw"><div class="ad-lcard"><div class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></div><h1>' +
+      '<div class="ad-login ad-lw"><div class="ad-lcard"><div class="ad-logo"><i></i><img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"></div><h1>' +
       title +
       '</h1>' +
       (sub ? '<p class="ad-mut">' + sub + '</p>' : '') +

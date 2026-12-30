@@ -1071,10 +1071,6 @@
   white-space: nowrap;
   font-size: clamp(18px, 2vw, 26px);
 }
-.live-insight-brand em {
-  color: var(--live-cyan);
-  font-style: normal;
-}
 .live-logo {
   width: 40px;
   height: 40px;
@@ -2057,9 +2053,6 @@ html[data-tone='light'] .focus-legend .neutral {
   border-color: var(--cv-line, #6f7d89) !important;
   color: var(--cv-muted, #b8c0c9) !important;
   box-shadow: none !important;
-}
-.live-header-empty .live-insight-brand em {
-  color: var(--cv-muted, #9ca8b3);
 }
 
 .focus-curve {
