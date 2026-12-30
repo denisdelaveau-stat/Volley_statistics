@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SHARE` |
 | Status | Current |
-| Version | 1.11 |
+| Version | 1.12 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-30 |
 | Source of truth | `supabase/migrations/` (001 to 026: tables, functions, row-level security), `supabase/functions/` (notifications), `js/sync-*.js` (account, outbox, capture bridge, library, share links, Spectator View by link) |
@@ -115,6 +115,7 @@ matches can be pushed to an account later. Base features work without an account
 | `SYS-SHARE-22` | The capture and the consumers compute the match state with the same derivation module, extracted from the capture engine first (phase P0). | Shared rules |
 | `SYS-SHARE-51` | **No sign-in before the address is confirmed** (product owner 2026-12-30: no account can be activated with an address that does not exist). A sign-up creates the account but signs nobody in: the link of the confirmation e-mail activates it. The refusal is made by the server (option « Confirm email » of Supabase, to be on in production with an SMTP server); the screens explain it. « Connexion », after a sign-up or a sign-in too early: « Confirmez votre adresse » with the address, « Renvoyer l’e-mail » (one every 30 seconds), « Corriger l’adresse »; the link opens « Connexion » and signs in, or says that the address is confirmed when it is opened on another device, or that it is no longer valid. The account card of Settings offers « RENVOYER L’E-MAIL »; the invitation page, the sign-in sheets of the Spectator View and the console say that the address is to be confirmed, not that the password is wrong. | Product owner |
 | `SYS-SHARE-52` | **The waiting is shown** (product owner 2026-12-30). As long as the address of a sign-up made on the device is not confirmed, the account card of Settings reads « En attente de validation (e-mail) » with the address, folded or not, and offers « RENVOYER L’E-MAIL »; the pill of the home reads « E-MAIL À VALIDER »; « Connexion » has the same title. It stays after a reload and goes at the first sign-in. | Product owner |
+| `SYS-SHARE-53` | **After the confirmation** (product owner 2026-12-30). The link of the confirmation e-mail opens `connexion.html?valide=1`, which only says « Votre e-mail est validé », « Votre compte Volley Horizon particulier est validé », with « Ouvrir l'application »; an expired link never says it. A link without a page (the « Site URL » of Supabase) that opens the console is led to « Connexion », or to the application when the signed-in account has no club. The page of the sign-up, not told when the link is opened in another browser, tries the sign-in again when the person comes back to it, with what they typed, kept in the memory of the page only. | Product owner |
 
 ## 5. States, errors and edge cases
 
@@ -256,6 +257,7 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | `SYS-SHARE-50` | pgTAP 014 (22 checks: nobody else reads the platform lists or changes a club, a visitor cannot call them, the platform reads a club it is not member of and sets its level and directory, accounts with subscriptions, follows, roles and the platform mark, subscriptions with channel and teams, matches, links with state and author, never a token); `tests/admin/test_console.py` |
 | `SYS-SHARE-51` | tests/test_sys/test_confirmation.py::test_an_account_not_confirmed_is_refused_and_a_confirmed_one_signs_in, tests/home/test_connexion_page.py::test_an_address_not_confirmed_is_not_signed_in_and_the_e_mail_is_sent_again, tests/home/test_connexion_page.py::test_the_link_opened_on_another_device_says_what_to_do, tests/home/test_account.py::test_an_address_not_confirmed_is_not_signed_in_and_the_card_sends_the_e_mail_again, tests/unit/sync-account.test.js |
 | `SYS-SHARE-52` | tests/home/test_account.py::test_a_sign_up_waits_for_the_validation_by_e_mail_until_the_sign_in |
+| `SYS-SHARE-53` | tests/home/test_connexion_page.py::test_the_confirmation_link_opens_a_page_that_says_the_account_is_active, tests/home/test_connexion_page.py::test_an_expired_confirmation_link_never_says_that_the_account_is_active, tests/home/test_connexion_page.py::test_confirmed_in_another_browser_the_waiting_screen_leads_to_the_application, tests/admin/test_admin_login.py::test_a_confirmation_link_that_opens_the_console_leads_to_the_right_page, tests/admin/test_admin_login.py::test_without_a_link_the_console_keeps_its_own_screens, tests/unit/sync-account.test.js |
 
 ## 10. History
 
@@ -296,3 +298,4 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | 1.9 | 2026-12-27 | SYS-SHARE-37: no invitation without an address, a confirmed address, no member added without an invitation (migration 049, SYS-SERVER-35). |
 | 1.10 | 2026-12-30 | SYS-SHARE-51: the address is confirmed from the e-mail before the first sign-in |
 | 1.11 | 2026-12-30 | SYS-SHARE-52: the app says that the account waits for the validation by e-mail |
+| 1.12 | 2026-12-30 | SYS-SHARE-53: the confirmation link opens « Votre e-mail est validé »; the app signs in when the person comes back |

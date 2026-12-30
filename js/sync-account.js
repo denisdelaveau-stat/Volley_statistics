@@ -50,12 +50,14 @@
   }
   function notify() {
     // Signed in by the link of the e-mail: nothing waits any more.
-    if (signedIn())
+    if (signedIn()) {
+      held = null;
       try {
         root.localStorage.removeItem(PENDING);
       } catch (e) {
         /* nothing kept */
       }
+    }
     var s = state();
     listeners.slice().forEach(function (fn) {
       fn(s);
@@ -148,14 +150,14 @@
     if (e.code === 'email_not_confirmed' || /email not confirmed/i.test(e.message || '')) return UNCONFIRMED;
     return e.message || String(e);
   }
-  // The page « Connexion » receives the link of the confirmation e-mail, whatever the screen of the sign-up.
+  // The page « Connexion » (« ?valide=1 »: it says that the account is active) receives the link of the confirmation e-mail, whatever the screen of the sign-up.
   function confirmPage() {
     var l = root.location;
     return l && l.href
       ? l.href
           .split('#')[0]
           .split('?')[0]
-          .replace(/[^/]*$/, '') + 'connexion.html'
+          .replace(/[^/]*$/, '') + 'connexion.html?valide=1'
       : undefined;
   }
   // The address of a sign-up not confirmed yet, kept on the device: the screens say « En attente de validation (e-mail) »
@@ -179,10 +181,32 @@
     if (waits) notify();
     return r;
   }
-  function answerFor(email, promise) {
+  function answerFor(email, password, promise) {
     return answer(promise).then(function (r) {
+      held = r.needsConfirmation || r.error === UNCONFIRMED ? { email: email, password: password } : null;
       return keepPending(email, r);
     });
+  }
+  // The link of the e-mail often opens in another browser than the application (mail application, installed application):
+  // the address is confirmed there and this page is not told. When the person comes back to it, the sign-in is tried
+  // again with what they typed, kept in the memory of the page only, never on the device (SYS-SHARE-53).
+  var held = null,
+    trying = false;
+  function retryHeld() {
+    var c = client;
+    if (!held || trying || !c || signedIn() || (root.document && root.document.visibilityState === 'hidden')) return NO;
+    var h = held;
+    trying = true;
+    return answer(c.auth.signInWithPassword({ email: h.email, password: h.password })).then(function (r) {
+      trying = false;
+      // Another refusal (wrong password of an existing account): not asked again. No network: the next return will do.
+      if (held === h && (r.ok || /invalid/i.test(r.error))) held = null;
+      return r;
+    });
+  }
+  if (root.document && root.document.addEventListener) {
+    root.document.addEventListener('visibilitychange', retryHeld);
+    if (root.addEventListener) root.addEventListener('focus', retryHeld);
   }
   function answer(promise) {
     return Promise.resolve(promise).then(
@@ -271,10 +295,11 @@
     signUp: function (email, password, redirectTo) {
       var c = need(),
         options = { emailRedirectTo: redirectTo || confirmPage() };
-      return c ? answerFor(email, c.auth.signUp({ email: email, password: password, options: options })) : NO;
+      return c ? answerFor(email, password, c.auth.signUp({ email: email, password: password, options: options })) : NO;
     },
     UNCONFIRMED: UNCONFIRMED,
     pendingEmail: pendingEmail,
+    retryHeld: retryHeld,
     // Sends the confirmation e-mail again. Resolves { ok } or { ok: false, error }.
     resendConfirmation: function (email, redirectTo) {
       var c = need();
@@ -372,7 +397,7 @@
     },
     signIn: function (email, password) {
       var c = need();
-      return c ? answerFor(email, c.auth.signInWithPassword({ email: email, password: password })) : NO;
+      return c ? answerFor(email, password, c.auth.signInWithPassword({ email: email, password: password })) : NO;
     },
     signOut: function () {
       var c = need();

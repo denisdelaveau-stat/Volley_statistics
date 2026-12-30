@@ -109,7 +109,7 @@ def test_signing_up_as_an_individual_needs_the_age_and_the_privacy_acceptance(br
     assert "avant" in page.locator("#paneConf").inner_text() and page.url == PAGE, "not signed in before the confirmation"
     sent = [c[1] for c in page.evaluate("window.__calls") if c[0] == "signUp"]
     assert (sent[0]["email"], sent[0]["password"]) == ("paul@exemple.fr", "un-mot-de-passe")
-    assert sent[0]["options"]["emailRedirectTo"].endswith("/connexion.html")
+    assert sent[0]["options"]["emailRedirectTo"].endswith("/connexion.html?valide=1")
     # The address had a typing error: back to the form, which can be sent again.
     page.click("#cfFix")
     assert page.locator("#formSolo").is_visible() and page.locator("#upGo").is_enabled()
@@ -141,4 +141,42 @@ def test_the_link_opened_on_another_device_says_what_to_do(browser):
     page.goto(PAGE + "?error=access_denied&error_code=otp_expired")
     page.wait_for_selector("#inNote", state="visible")
     assert "plus valable" in page.locator("#inNote").inner_text()
+    assert errors == []
+
+
+def test_confirmed_in_another_browser_the_waiting_screen_leads_to_the_application(browser):
+    page, errors = open_page(browser)
+    page.fill("#inEmail", "paul@exemple.fr")
+    page.fill("#inPass", "pas-confirme")
+    page.click("#inGo")
+    page.wait_for_selector("#paneConf", state="visible")
+    stored = page.evaluate("JSON.stringify(localStorage) + JSON.stringify(sessionStorage)")
+    assert "pas-confirme" not in stored, "the password is never kept on the device"
+    # The link of the e-mail has been opened elsewhere; the person comes back to this page.
+    page.evaluate("""() => { VolleyAccount.client().auth.signInWithPassword = function () {
+      return Promise.resolve({ data: { session: { user: { id: 'u1', email: 'paul@exemple.fr' } } }, error: null }); };
+      document.dispatchEvent(new Event('visibilitychange')); }""")
+    page.wait_for_url("**/index.html")
+    assert errors == []
+
+
+def test_the_confirmation_link_opens_a_page_that_says_the_account_is_active(browser):
+    page, errors = open_page(browser, clubs="[{ id: 'c1', name: 'Club Alpha Volley' }]")
+    page.goto(PAGE + "?valide=1&code=abc")
+    page.wait_for_selector("#paneDone", state="visible")
+    text = page.locator("main").inner_text()
+    assert "Votre e‑mail est validé" in text and "Votre compte Volley Horizon particulier est validé" in text
+    assert not page.locator("#paneIn").is_visible() and not page.locator(".tabs").is_visible()
+    page.wait_for_function("location.search === ''")
+    page.click("#doneGo")
+    page.wait_for_url("**/index.html")
+    assert errors == []
+
+
+def test_an_expired_confirmation_link_never_says_that_the_account_is_active(browser):
+    page, errors = open_page(browser)
+    page.goto(PAGE + "?valide=1#error=access_denied&error_code=otp_expired")
+    page.wait_for_selector("#inNote", state="visible")
+    assert "plus valable" in page.locator("#inNote").inner_text()
+    assert not page.locator("#paneDone").is_visible()
     assert errors == []

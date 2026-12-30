@@ -1378,8 +1378,15 @@
       function () {}
     );
   }
+  // The link of an e-mail can come back here although it was not asked from the console (Supabase leads to its « Site
+  // URL » when a link carries no page): what it carries is read once, before the account removes it (SYS-SHARE-53).
+  var linkBack = /[?&](code|error)=|#(.*&)?error=/.test(root.location.search + root.location.hash)
+    ? root.location.search + root.location.hash
+    : '';
   function start() {
-    var acc = root.VolleyAccount;
+    var acc = root.VolleyAccount,
+      back = linkBack;
+    linkBack = '';
     if (!acc.configured()) return renderLogin('Le serveur n’est pas configuré sur cet appareil.');
     var welcome = /[?&]bienvenue=1\b/.test(root.location.search);
     takeLinkSession()
@@ -1387,6 +1394,8 @@
         return acc.ready();
       })
       .then(function () {
+        // « Connexion » tells what the link did (address confirmed, link expired), then leads to the right place.
+        if (!acc.signedIn() && back) return root.location.replace('connexion.html' + back);
         if (!acc.signedIn()) return renderLogin();
         if (acc.state && acc.state().recovery) return renderLogin('', 'newpw');
         Promise.all([call('admin_clubs', {}), soft(call('admin_me', {}))]).then(
@@ -1396,6 +1405,7 @@
             state.platformData = {};
             state.page = 'overview';
             if (!state.clubs.length && !state.platform) {
+              if (back && !welcome) return root.location.replace('index.html');
               $app.innerHTML =
                 '<div class="ad-login ad-card"><h1>Administration</h1><p class="ad-mut">Aucun club à administrer avec ce compte.</p><button class="ad-btn" id="adNewClub">Créer mon club</button> <a class="ad-btn ghost" href="index.html">Retour à l’appli</a></div>';
               doc.getElementById('adNewClub').onclick = K.createClub;

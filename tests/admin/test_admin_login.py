@@ -115,3 +115,38 @@ def test_the_sign_in_card_fits_a_phone_with_large_touch_targets(browser):
     for sel in ("#adEmail", "#adPass", "#adForm button[type=submit]", "#adTabLink"):
         assert page.locator(sel).bounding_box()["height"] >= 40
     page.close()
+
+
+def open_with_link(browser, back, signed_in, clubs="[]"):
+    """The console opened by the link of an e-mail that carried no page (Supabase then leads to its « Site URL »)."""
+    page = browser.new_page()
+    body = """window.VolleyAccount = { configured: function () { return true; }, ready: function () { return Promise.resolve(); },
+      state: function () { return {}; }, signedIn: function () { return %s; }, onChange: function () {},
+      client: function () { return { rpc: function (n) { return Promise.resolve({ data: n === 'admin_clubs' ? %s : null, error: null }); } }; } };""" % (
+        "true" if signed_in else "false", clubs)
+    page.route("**/js/sync-account.js", lambda r: r.fulfill(content_type="text/javascript", body=body))
+    for name in ("connexion", "index"):
+        page.route("**/%s.html*" % name, lambda r, n=name: r.fulfill(content_type="text/html", body="<title>%s</title>" % n))
+    page.goto(ADMIN_URI + back)
+    return page
+
+
+def test_a_confirmation_link_that_opens_the_console_leads_to_the_right_page(browser):
+    page = open_with_link(browser, "?code=abc", signed_in=False)
+    page.wait_for_url("**/connexion.html?code=abc")
+    page.close()
+    page = open_with_link(browser, "#error=access_denied&error_code=otp_expired", signed_in=False)
+    page.wait_for_url("**/connexion.html#error=access_denied&error_code=otp_expired")
+    page.close()
+    page = open_with_link(browser, "?code=abc", signed_in=True)
+    page.wait_for_url("**/index.html")
+    page.close()
+
+
+def test_without_a_link_the_console_keeps_its_own_screens(browser):
+    page = open_with_link(browser, "", signed_in=False)
+    page.wait_for_selector(".ad-lcard")
+    page.close()
+    page = open_with_link(browser, "", signed_in=True)
+    page.wait_for_selector("#adNewClub")
+    page.close()
