@@ -117,6 +117,8 @@
           col('name', 'Nom', function (r) {
             return r.name;
           }),
+          col('roles', 'Rôle', accountRole),
+          col('confirmed', 'Statut', accountStatus, { html: accountPill }),
           col(
             'canCreate',
             'Peut créer un club',
@@ -135,16 +137,6 @@
               },
             }
           ),
-          col('roles', 'Rôles', function (r) {
-            return (
-              (r.platform ? 'Plateforme ' : '') +
-              r.roles
-                .map(function (x) {
-                  return (ROLE[x.role] || x.role) + ' · ' + x.club;
-                })
-                .join(', ')
-            );
-          }),
           col(
             'subscriptions',
             'Abonnements',
@@ -304,6 +296,80 @@
         ),
       ];
     }
+    // Whether the address of an account is confirmed (UI-ADMIN-73); unknown while the server has not migration 051.
+    function accountState(r) {
+      return r.confirmedAt === undefined ? '' : r.confirmedAt ? 'OK' : 'WAIT';
+    }
+    function accountStatus(r) {
+      return { OK: 'Validé', WAIT: 'E-mail à valider' }[accountState(r)] || '';
+    }
+    // Always filled: an account without a role in a club is a « Particulier », as in the application (js/role-account.js).
+    function accountRole(r) {
+      var list = r.roles.map(function (x) {
+        return (ROLE[x.role] || x.role) + ' · ' + x.club;
+      });
+      if (r.platform) list.unshift('Administrateur général');
+      return list.join(', ') || 'Particulier';
+    }
+    function accountPill(r) {
+      var st = accountState(r);
+      return st ? '<span class="ad-ps ' + (st === 'OK' ? 'o' : 'w') + '">' + accountStatus(r) + '</span>' : '';
+    }
+    function accountActions(r) {
+      return (
+        (accountState(r) === 'WAIT'
+          ? '<p class="ad-note">La personne n’a pas encore ouvert le lien reçu à cette adresse : elle ne peut pas se connecter.</p>'
+          : '') +
+        '<div class="ad-acts"><button class="ad-btn" id="adGrant">' +
+        (r.canCreateClub ? 'Retirer le droit de créer un club' : 'Autoriser à créer un club') +
+        '</button>' +
+        (r.platform
+          ? '</div><p class="ad-note">Compte administrateur de la plateforme : il ne se supprime pas ici.</p>'
+          : '<button class="ad-btn ghost danger" id="adDelAccount">Supprimer le compte…</button></div>') +
+        '<p class="ad-err" id="adAccountErr" role="alert"></p>'
+      );
+    }
+    function count(n, one, many) {
+      return n + ' ' + (n > 1 ? many : one);
+    }
+    // The server is asked first what the deletion does; the word SUPPRIMER is typed before the final button.
+    function deleteAccount(r) {
+      call('admin_account_deletion_preview', { p_user: r.id }).then(function (p) {
+        if (p.blockingClubs.length) {
+          doc.getElementById('adAccountErr').textContent =
+            'Ce compte est le seul administrateur de ' +
+            p.blockingClubs
+              .map(function (c) {
+                return '« ' + c.name + ' »';
+              })
+              .join(', ') +
+            ' : nommez un autre administrateur, ou supprimez d’abord le club.';
+          return;
+        }
+        K.formDialog({
+          title: 'Supprimer ' + r.email,
+          submit: 'Supprimer définitivement',
+          fields: [{ id: 'word', label: 'Tapez SUPPRIMER pour confirmer', placeholder: 'SUPPRIMER' }],
+          note:
+            'Sont effacés : le compte, ses rôles, ses abonnements et son espace personnel (' +
+            count(p.erasedMatches, 'match', 'matchs') +
+            ').' +
+            (p.keptMatches ? ' Restent au club : ' + count(p.keptMatches, 'match saisi', 'matchs saisis') + '.' : '') +
+            ' C’est définitif.',
+          check: function (v) {
+            return v.word.toUpperCase() === 'SUPPRIMER' ? '' : 'Tapez SUPPRIMER pour confirmer.';
+          },
+          onSubmit: function () {
+            return call('admin_delete_account', { p_user: r.id }).then(function () {
+              toast('Compte supprimé');
+              state.sel.accounts = null;
+              state.platformData.accounts = null;
+              render();
+            });
+          },
+        });
+      }, fail);
+    }
     function loadPlatform(page) {
       var def = PLATFORM[page];
       return soft(call(def.rpc, {})).then(function (rows) {
@@ -330,6 +396,7 @@
           })
           .map(function (c) {
             var v = c.text ? c.text(r) : c.value(r);
+            if (c.key === 'confirmed' && r.confirmedAt) v += ' le ' + day(r.confirmedAt);
             return (
               '<div class="ad-kv"><span class="ad-mut">' +
               esc(c.label) +
@@ -340,11 +407,7 @@
           })
           .join('') +
         (page === 'requests' ? requestActions(r) : '') +
-        (page === 'accounts'
-          ? '<div style="margin-top:14px"><button class="ad-btn sm" id="adGrant">' +
-            (r.canCreateClub ? 'Retirer le droit de créer un club' : 'Autoriser à créer un club') +
-            '</button></div>'
-          : '')
+        (page === 'accounts' ? accountActions(r) : '')
       );
     }
     var REQUEST_TONE = { PENDING: 'w', APPROVED: 'o', REFUSED: 'b' };
@@ -361,6 +424,37 @@
           ? 'PENDING'
           : 'ALL';
       return f;
+    }
+    // The filter of the accounts, by the state of their address.
+    function accountChips(rows, f) {
+      return (
+        '<div class="ad-fchips" role="group" aria-label="Filtrer par statut">' +
+        [
+          ['ALL', 'Tous'],
+          ['WAIT', 'E-mail à valider'],
+          ['OK', 'Validés'],
+        ]
+          .map(function (c) {
+            var n = rows.filter(function (r) {
+              return c[0] === 'ALL' || accountState(r) === c[0];
+            }).length;
+            return (
+              '<button type="button" class="ad-fchip' +
+              (f === c[0] ? ' on' : '') +
+              '" data-account="' +
+              c[0] +
+              '" aria-pressed="' +
+              (f === c[0]) +
+              '">' +
+              c[1] +
+              ' · ' +
+              n +
+              '</button>'
+            );
+          })
+          .join('') +
+        '</div>'
+      );
     }
     function requestChips(rows, f) {
       function n(st) {
@@ -488,12 +582,15 @@
         return r;
       });
       var reqF = page === 'requests' ? requestFilter(rows) : null;
+      var accF = page === 'accounts' ? state.accountFilter || 'ALL' : null;
       var shown =
         page === 'requests'
           ? rows.filter(function (r) {
               return reqF === 'ALL' || r.state === reqF;
             })
-          : rows;
+          : rows.filter(function (r) {
+              return !accF || accF === 'ALL' || accountState(r) === accF;
+            });
       var o = {
         page: page,
         file: def.file,
@@ -517,10 +614,15 @@
       var list =
         headHtml(
           def.title,
-          page === 'requests' ? 'Demandes de création de club reçues du site' : 'Toute la plateforme · lecture seule',
+          page === 'requests'
+            ? 'Demandes de création de club reçues du site'
+            : page === 'accounts'
+              ? 'Toute la plateforme'
+              : 'Toute la plateforme · lecture seule',
           CSV_BTN + '<button class="ad-btn ghost sm" id="adReload">↻ Actualiser</button>'
         ) +
         (page === 'requests' ? requestChips(rows, reqF) : '') +
+        (page === 'accounts' ? accountChips(rows, accF) : '') +
         '<div class="ad-bar">' +
         searchHtml(page, 'Rechercher…') +
         '</div>' +
@@ -529,6 +631,12 @@
       all('[data-req]').forEach(function (b) {
         b.onclick = function () {
           state.reqFilter = b.getAttribute('data-req');
+          render();
+        };
+      });
+      all('[data-account]').forEach(function (b) {
+        b.onclick = function () {
+          state.accountFilter = b.getAttribute('data-account');
           render();
         };
       });
@@ -557,6 +665,11 @@
       if (resend && selRow)
         resend.onclick = function () {
           sendInvite(selRow);
+        };
+      var del = doc.getElementById('adDelAccount');
+      if (del && selRow)
+        del.onclick = function () {
+          deleteAccount(selRow);
         };
       var grant = doc.getElementById('adGrant');
       if (grant && selRow)

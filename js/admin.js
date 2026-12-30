@@ -30,6 +30,9 @@
     CITY_NEEDED: 'Indiquez la ville du club pour apparaître dans l’annuaire.',
     PERSONAL: 'Un club personnel n’apparaît jamais dans l’annuaire.',
     CLUB_NAME_TAKEN: 'Un club de cette ville porte déjà ce nom dans l’annuaire. Précisez le nom ou contactez-nous.',
+    ONLY_ADMIN:
+      'Ce compte est le seul administrateur d’un club : nommez un autre administrateur, ou supprimez d’abord le club.',
+    PLATFORM_ACCOUNT: 'Un compte administrateur de la plateforme ne se supprime pas ici.',
     NOT_SUSPENDED: 'Suspendez d’abord le club : seul un club suspendu peut être supprimé.',
     SUSPENDED: 'Ce club est suspendu : il ne peut pas apparaître dans l’annuaire.',
     FORBIDDEN:

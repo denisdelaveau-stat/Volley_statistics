@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-ADMIN` |
 | Status | Current |
-| Version | 3.37 |
+| Version | 3.38 |
 | Applies to | Volley Horizon v1.30.0 (console C1, built 2026-12-18) |
 | Last review | 2026-12-30 |
 | Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`: model, kernel, shell, lists, sign-in) and its pages `js/admin-page-clubs.js`, `js/admin-page-calendar.js`, `js/admin-page-players.js`, `js/admin-page-platform.js`, `js/admin-page-staff.js`, `js/admin-page-matches.js` (`window.VolleyAdminPages`); server: `supabase/migrations/008_players.sql` (functions `admin_*`), `014_admin_console.sql` (platform reads), `019_club_media.sql` (logo and photos); `js/admin-media.js` (`window.VolleyAdminMedia`) |
@@ -107,6 +107,7 @@ bulk preparation; the capture of a match stays in the application.
 | `UI-ADMIN-31` | **Request to create a club, automatic** (migrations 029 and 034, variant B decided on 2026-12-24, Backlog/CLUB-REQUEST.md). Public page `club-request.html` (entry « Connexion » of the site menu, then « S’inscrire » › « Un club » (`-42`), and « Aide : créer mon club »; French and English; no account): club name, city, e-mail of the club administrator, acceptance of the privacy policy; a hidden field catches robots; the fields are checked before sending; the server limits the rate (3 a day per e-mail, 200 an hour, 1000 a day). **No approval by the platform administrator.** After the request the page sends a link by e-mail to the address (`signInWithOtp`, implicit flow, to `admin.html?bienvenue=1`) and shows « Confirmez votre adresse e-mail » with « Renvoyer l’e-mail » (a failure to send is said, the request is kept). The request creates nothing: the club is created **when the person signs in with that address** (a new account confirming it, or an existing one signing in), and the account becomes its `ADMIN`; an address that was never confirmed creates nothing and nobody can take a club in the name of someone else’s address. Several requests of one address for the same club (same name and city, case ignored) give one club, not one per request (migration 035). Console, platform section: « Demandes » (count of the requests to confirm in the menu, list and detail): « À confirmer » with « Renvoyer l’e-mail de confirmation » and « Annuler la demande… » (short reason kept in the console), « Clubs créés », « Annulées ». The e-mail is sent through the mailer of the Supabase project: a service of sending (SMTP) is needed before the launch. No e-mail is sent to the platform administrator in version 1.0. | SYS-SHARE-35, -36 |
 | `UI-ADMIN-71` | **Staff sections** (product owner 2026-12-28). The titles Administrateurs, Coachs and Marqueurs of the Staff list are bands: a background, a 2 px accent rule above, 13 px title in full text colour, and the number of people in a pill; on a phone they keep the same band. | product owner request |
 | `UI-ADMIN-72` | **Page « Abonnés »** (product owner 2026-12-28). The followers of the club are no longer under the Staff: the menu of the club has an entry « Abonnés » right under « Staff » (administrators only, with the count once loaded), opening a page « Abonnés » with the card of `-70`. The Staff page lists only the staff and its invitations. | User request 2026-12-28 |
+| `UI-ADMIN-73` | **Accounts: role, state and deletion** (product owner 2026-12-30). In Plateforme › Comptes the role is always filled (« Particulier » without a role in a club, « Administrateur général » for the platform). « Statut » says « E-mail à valider » or « Validé » (with the date in the detail), with filters Tous / E-mail à valider / Validés. « Supprimer le compte… » asks the server what the deletion does, shows it, and needs the word SUPPRIMER; not offered for a platform administrator; the only administrator of a club is refused with the name of the club. | Product owner |
 
 ## 5. States, errors and edge cases
 
@@ -204,6 +205,7 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | `UI-ADMIN-04` to `-07` (real server) | `tests/test_sys/test_admin_web.py::test_16_players_teams_memberships`, `::test_16_19_narrow_window_keeps_the_list_usable` (TEST_SYS, same condition) |
 | `UI-ADMIN-71` | tests/admin/test_admin_members.py::test_the_staff_section_titles_stand_out_as_a_band_with_a_count |
 | `UI-ADMIN-72` | tests/admin/test_admin_members.py::test_the_followers_have_their_own_page_apart_from_the_staff |
+| `UI-ADMIN-73` | tests/admin/test_console.py::test_the_accounts_show_whether_the_address_is_confirmed_and_filter_on_it, tests/admin/test_console.py::test_an_account_is_deleted_after_the_word_and_never_the_only_administrator_of_a_club, pgTAP 051 |
 
 ## 10. History
 
@@ -267,3 +269,4 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | 3.35 | 2026-12-28 | Staff section titles are bands with a rule and a count pill |
 | 3.36 | 2026-12-28 | Followers on their own page « Abonnés », out of the Staff page (-72) |
 | 3.37 | 2026-12-30 | Menu: the page « Staff » is called « Effectif » (product owner 2026-12-30) |
+| 3.38 | 2026-12-30 | UI-ADMIN-73: role, state of the address and deletion in « Comptes » |
