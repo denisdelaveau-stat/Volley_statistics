@@ -70,7 +70,12 @@ class LanguageBrowser:
             stored = self._store_if_missing(page, LANGUAGE_KEY, self._language) or stored
         return stored
 
+    # The pages carry a Content-Security-Policy that refuses eval (SYS-SEC-14), and Playwright evaluates the string
+    # conditions of wait_for_function with eval in the page: the functional tests drive the page with the policy
+    # bypassed; tests/shared/test_csp.py opens every page with the real policy (bypass_csp=False) and fails on any
+    # violation.
     def new_page(self, *args, **kwargs):
+        kwargs.setdefault("bypass_csp", True)
         page = self._browser.new_page(*args, **kwargs)
         page.add_init_script(LOCAL_MODE_SCRIPT)
         self._opened.append(page)
@@ -102,6 +107,7 @@ class LanguageBrowser:
         return page
 
     def new_context(self, *args, **kwargs):
+        kwargs.setdefault("bypass_csp", True)
         context = self._browser.new_context(*args, **kwargs)
         context.add_init_script(LOCAL_MODE_SCRIPT)
         self._opened.append(context)
@@ -182,3 +188,32 @@ def _visual_baseline_differences():
     found = take_failures()
     if found:
         pytest.fail("Visual baselines differ:\n" + "\n".join(found), pytrace=False)
+
+# CI shards (SYS-QA-21): « --shard I/N » keeps the test files whose rank, in a stable order, is I modulo N, so that N
+# runners share the suite without a test running twice or being left out. Whole files stay together (their fixtures).
+def pytest_addoption(parser):
+    parser.addoption("--shard", default=None, help="I/N: run only the I-th of N shares of the test files (0-based)")
+
+
+def pytest_collection_modifyitems(config, items):
+    shard = config.getoption("--shard")
+    if not shard:
+        return
+    index, count = (int(x) for x in shard.split("/"))
+    files = sorted({item.nodeid.split("::")[0] for item in items})
+    sizes = {}
+    for item in items:
+        f = item.nodeid.split("::")[0]
+        sizes[f] = sizes.get(f, 0) + 1
+    # Greedy balance by number of tests: the largest file first, to the share with the fewest tests.
+    load = [0] * count
+    owner = {}
+    for f in sorted(files, key=lambda f: (-sizes[f], f)):
+        k = load.index(min(load))
+        owner[f] = k
+        load[k] += sizes[f]
+    kept = [item for item in items if owner[item.nodeid.split("::")[0]] == index]
+    dropped = [item for item in items if owner[item.nodeid.split("::")[0]] != index]
+    if dropped:
+        config.hook.pytest_deselected(items=dropped)
+    items[:] = kept

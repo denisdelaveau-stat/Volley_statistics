@@ -5,16 +5,27 @@ on:
     branches: [main]
   pull_request:
 
-jobs:
-  test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v7
+# Least privilege (SYS-SEC-20): the jobs only read the repository.
+permissions:
+  contents: read
 
-      - uses: actions/setup-node@v7
+# A newer push of the same pull request cancels the run of the older one (main runs every merge to the end).
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Lint, format and unit tests: one minute, the cheap errors first.
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "24"
+          cache: npm
 
       - name: JavaScript syntax
         run: |
@@ -37,33 +48,105 @@ jobs:
       - name: Unit tests (node:test)
         run: npm run test:unit
 
-      - uses: actions/setup-python@v7
+      - name: Dependencies without known vulnerability (SYS-SEC-21)
+        run: npm audit --audit-level=moderate
+
+  # The browser suite in three shares run at the same time (SYS-QA-21): each runner takes a third of the test files.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: .github/workflows/tests.yml
 
       - name: Install test dependencies
         run: |
           python -m pip install --upgrade pip
           pip install pytest pytest-xdist pytest-timeout playwright numpy pillow python-docx jsonschema
-          python -m playwright install --with-deps chromium webkit
+          echo "PW_VERSION=$(python -c 'import importlib.metadata as m; print(m.version("playwright"))')" >> "$GITHUB_ENV"
+
+      # The browsers are kept between runs for the same Playwright version; only their system libraries are installed.
+      - name: Browsers from the cache
+        id: browsers
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ env.PW_VERSION }}
+
+      - name: Install the browsers
+        run: |
+          if [ "${{ steps.browsers.outputs.cache-hit }}" = "true" ]; then
+            python -m playwright install-deps chromium webkit
+          else
+            python -m playwright install --with-deps chromium webkit
+          fi
 
       # Each failing test is also published as an annotation, readable on the run page and through the public
       # check-runs API (job logs need authentication).
       # VH_COVERAGE: the Chromium pages record the JavaScript coverage (tests/support/js_coverage.py, SYS-QA-20).
-      - name: Approved test gate
+      - name: Approved test gate (share ${{ matrix.shard }} of 3)
         env:
           VH_COVERAGE: coverage-js
         run: |
           set +e
-          bash tests/run_gate.sh -rfE 2>&1 | tee pytest.log
+          bash tests/run_gate.sh -rfE --shard ${{ matrix.shard }}/3 2>&1 | tee pytest.log
           status=${PIPESTATUS[0]}
           python tools/ci_annotate_failures.py pytest.log
           exit $status
 
-      # JavaScript coverage of the browser tests: the total and the least covered files in the summary of the run, the
-      # full table as an artifact; under the floor the job fails (SYS-QA-20).
+      - name: Keep the coverage of this share
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: coverage-${{ matrix.shard }}
+          path: coverage-js/
+          if-no-files-found: ignore
+          retention-days: 3
+
+      # The screenshots of the visual tests that failed: when the change is wanted, they are the new baselines of
+      # tests/visual_baselines/ (SYS-QA-14).
+      - name: Publish the screenshots of the failing visual tests
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: visual-actual-${{ matrix.shard }}
+          path: tests/_visual_actual/
+          if-no-files-found: ignore
+
+  # JavaScript coverage of the whole suite: the three shares merged, the total and the least covered files in the
+  # summary of the run, the full table as an artifact; under the floor the job fails (SYS-QA-20).
+  coverage:
+    needs: browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - name: Install the report tool
+        run: pip install numpy
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: coverage-*
+          path: shares
+
       - name: JavaScript coverage
         run: |
+          mkdir -p coverage-js
+          for d in shares/*; do for f in "$d"/*.json; do [ -f "$f" ] && cp "$f" "coverage-js/$(basename "$d")-$(basename "$f")"; done; done
           python tools/js_coverage.py coverage-js --report coverage-js/report.md --min 90 | tee coverage.txt
           status=${PIPESTATUS[0]}
           { echo '```'; cat coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
@@ -71,18 +154,8 @@ jobs:
 
       - name: Publish the JavaScript coverage report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: js-coverage
           path: coverage-js/report.md
-          if-no-files-found: ignore
-
-      # The screenshots of the visual tests that failed: when the change is wanted, they are the new baselines of
-      # tests/visual_baselines/ (SYS-QA-14).
-      - name: Publish the screenshots of the failing visual tests
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: visual-actual
-          path: tests/_visual_actual/
           if-no-files-found: ignore

@@ -27,21 +27,28 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-      - name: Copy the tracked files and stamp the build number
+      # Only the files of the application and the public site are published (SYS-SEC-22): never docs/, tests/,
+      # tools/, supabase/, Backlog/ or the configuration of the factory (tools/build_public.py chooses them).
+      - name: Build the public folders and stamp the build number
         run: |
+          python3 tools/build_public.py --out dist
           mkdir _site
-          git archive HEAD | tar -x -C _site
+          cp -R dist/app/. _site/
+          cp -R dist/site _site/site
           touch _site/.nojekyll
           # The voice model is not in the repository: it is served from the site's own origin (SYS-ARCH-01).
           python3 tools/fetch_voice_model.py --dest _site/models
           BUILD="$(git rev-list --count HEAD)"
+          cp VERSION _site/VERSION
           python3 tools/stamp_build.py --ci "$BUILD" --root _site
+          rm _site/VERSION
           echo "Build $BUILD"
-      - uses: actions/upload-pages-artifact@v3
+          test -f _site/index.html && test -f _site/sw.js && test ! -e _site/docs && test ! -e _site/tests
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: _site
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4

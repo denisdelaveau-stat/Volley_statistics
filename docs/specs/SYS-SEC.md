@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-SEC` |
 | Status | Current |
-| Version | 1.5 |
+| Version | 1.6 |
 | Applies to | VollEYes v1.28.0 |
-| Last review | 2026-12-27 |
+| Last review | 2026-12-31 |
 | Source of truth | `js/shared-dom.js` (`VolleyDom.esc`), `statistics/adapter.js` (`validate`), `match-hub.js` (import, `safeName`), `js/index-navigation-new-match.js` (`fileName`), `js/shared-domain.js` (`readStored`), `js/admin-page-clubs.js` (club sheet), `js/spectator-clubs.js` (club page) |
 | Related specs | SYS-JSON (validation rules), SYS-DATA, SYS-I18N-09, UI-LIBRARY (import), UI-TEAMS (CSV import) |
 
@@ -42,6 +42,11 @@ imported document is checked before use, and a damaged or unexpected value never
 | `SYS-SEC-11` | A malformed value in a link (a lone « % ») is ignored; the rest of the link still works and no module stops. | Robustness |
 | `SYS-SEC-12` | The CSV export of the admin console prefixes with « ' » a text cell that starts with `=`, `+`, `-`, `@`, a tab or a return, so that a spreadsheet shows it as text; a plain number (`-3`, `+2,5 %`) stays a number. | CSV injection (OWASP) |
 | `SYS-SEC-13` | A web address that comes from data (the web site of a club) becomes a link only when it starts with `http://` or `https://`; any other value (`javascript:` …) is shown as not given, in the console club sheet and on the public club page, even though the base refuses it (migration 028). | OWASP XSS; audit of 2026-12-27, lot G |
+| `SYS-SEC-14` | **Content-Security-Policy on every page** (application and site): scripts come only from the site (`script-src 'self'`, plus `'wasm-unsafe-eval'` for the voice engine): no inline script, no inline handler, no eval; `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`; the only outside frame is the Twitch player and the only outside connection the Supabase project. The page scripts live in `js/page-*.js`, `js/i18n-apply.js`, `site/site*.js`. | OWASP, product owner 2026-12-31 |
+| `SYS-SEC-15` | **Isolation of the data** (product owner 2026-12-31: « un club ne peut en aucun cas voir les données d'un autre club »; « un particulier ne peut voir que ses données, les données publiques ou celles des clubs qu'il suit »): the administrator of a club reads no row of another club, no function taking a club answers about another club, a supporter reads nothing of a club he does not follow, a person reads no row of another person. Tested on every table and every function that takes a club, so a new one is covered without a change of the test. | Product owner |
+| `SYS-SEC-16` | **Surface without an account**: a visitor has no right on any table or view and can call only the reviewed public functions (`invitation_info`, `is_public_club_logo`, `public_address`, `request_club`, `share_notify_target`, `shared_club_live`, `shared_club_match`, `shared_match`, `signup_confirmed`, `subscription_club`, `team_public_results`, `team_public_standings`); the only one that writes, `request_club`, is capped (3 a day per address, 200 an hour, 1000 a day). A new one fails the tests until it is reviewed and added. | OWASP API Security |
+| `SYS-SEC-17` | **Static guards of the rights**: every table of the migrations enables row level security, every `security definer` function sets its `search_path`, no migration grants a table to `anon`. | Supabase security advisor |
+| `SYS-SEC-18` | **Supply chain**: every GitHub Action is pinned to a full commit, every workflow declares its token rights and none uses `pull_request_target`; dependencies locked and audited in the CI (`npm audit --audit-level=moderate`), updated weekly by Dependabot (`.github/dependabot.yml`); CodeQL on every change and every week (`.github/workflows/codeql.yml`); `SECURITY.md` gives the private way to report a flaw. | OpenSSF Scorecard |
 
 ## 5. States, errors and edge cases
 
@@ -79,6 +84,11 @@ Not applicable. Refusal reasons are translated (`adapter.*`, `library.*` keys).
 | `SYS-SEC-11` | `tests/spectator/test_share_link.py::test_a_lone_percent_in_the_link_is_ignored_and_the_match_still_opens`; `tests/library/test_supporter.py::test_a_lone_percent_in_the_link_does_not_stop_the_supporter_module` |
 | `SYS-SEC-12` | `tests/unit/admin-model.test.js` « console C1: a name that starts like a formula is exported as text, a number stays a number » |
 | `SYS-SEC-13` | `tests/admin/test_admin_create_more.py::test_a_web_address_that_is_not_http_is_never_a_link`, `tests/spectator/test_club_identity.py::test_an_address_that_is_not_http_is_never_a_link` |
+| `SYS-SEC-14` | `tests/shared/test_csp.py` (every page under its enforced policy, voice engine kept, injected script refused); `tests/unit/security-guards.test.js` « every page has a strict Content-Security-Policy », « no page runs an inline script or an inline event handler » |
+| `SYS-SEC-15` | `supabase/tests/database/zz_isolation.test.sql` (assertions 1-8, CI job TEST_SYS database) |
+| `SYS-SEC-16` | `supabase/tests/database/zz_isolation.test.sql` (assertions 9-10); `tests/unit/security-guards.test.js` « a visitor without an account can call only the reviewed functions », « no migration gives a visitor a right on a table » |
+| `SYS-SEC-17` | `tests/unit/security-guards.test.js` « every table of the migrations has row level security enabled », « every security definer function fixes its search path » |
+| `SYS-SEC-18` | `tests/unit/security-guards.test.js` « every GitHub action is pinned… », « every workflow declares its token rights… »; CI job `lint` (`npm audit`) |
 
 ## 10. History
 
@@ -90,3 +100,4 @@ Not applicable. Refusal reasons are translated (`adapter.*`, `library.*` keys).
 | 1.3 | 2026-12-19 | Audit: links accept only the project of the build (`-10`), a malformed link value is ignored (`-11`), the admin CSV export neutralises formulas (`-12`). |
 | 1.4 | 2026-12-27 | Lot C review (audit 2026-12-27): SYS-SEC-13, a web address from data becomes a link only when it starts with http(s) (console club sheet, club page); the reviewer pass of lot G found no other injection in the 158 innerHTML writes. |
 | 1.5 | 2026-12-27 | Audit lot E: one HTML escaping left, VolleyDom.esc (js/match-mvp.js no longer has its own); the club sheet moved to js/admin-page-clubs.js. |
+| 1.6 | 2026-12-31 | Security pass of 2026-12-31 (product owner: « le facteur cyber sécurité est capital »): Content-Security-Policy on every page (`-14`), isolation of clubs and people tested on the database (`-15`), reviewed surface without an account (`-16`), static guards of the rights (`-17`), supply chain (`-18`). |

@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-QA` |
 | Status | Current |
-| Version | 1.18 |
+| Version | 1.19 |
 | Applies to | VollEYes v1.30.0 |
-| Last review | 2026-12-27 |
+| Last review | 2026-12-31 |
 | Source of truth | `.github/workflows/tests.yml`, `.github/workflows/test-sys-db.yml`, `.github/workflows/test-sys-nightly.yml`, `tests/run_gate.sh`, `pytest.ini`, `.githooks/pre-push`, `tools/targeted_tests.py`, `tools/check_css.mjs`, `tests/conftest.py`, `tests/support/`, `tests/unit/`, `package.json`, `eslint.config.js`, `.prettierrc.json`, `tools/ci_annotate_failures.py`, `tests/test_sys/` |
 | Related specs | SYS-ARCH, SYS-I18N (test language), SYS-SHARE, SYS-SERVER (TEST_SYS), every spec (section 9) |
 
@@ -65,6 +65,7 @@ continuous integration runs, and what "done" means for a change.
 | `SYS-QA-18` | **TEST_SYS every night**: the workflow `test-sys-nightly.yml` runs the whole TEST_SYS suite (`SYS-QA-15`) at 03:00 UTC on the default branch, one test after the other, with the secrets `TEST_SYS_KEY` and `SUPABASE_DB_URL`; without them it says so and stops without failing, with them a skipped check counts as a failure. It shares its concurrency group with the database job (`test-sys-db.yml`, the checks marked `db` on every pull request): one run at a time on the test project. | Server regressions caught without a manual run |
 | `SYS-QA-19` | **Targeted tests before a push** (`tools/targeted_tests.py`, run by `.githooks/pre-push` on the commits pushed). For each file changed: a test file runs itself and the test files that import it; `tests/conftest.py` runs the whole suite; a helper module (`tests/support/`, `tests/test_sys/sys_support.py`) runs the files that import it, also through another helper; a script or style sheet runs its unit tests, the test files that name it, the test file named after it in any folder (`sync-capture` → `tests/setup/test_sync_capture.py`), and the tests of its screen folder (only the matching files when there are some; the whole folder for `match-hub` and `runtime-input`, which the whole screen depends on); a page runs the test files that open it; the specifications run `tests/unit/specs.test.js`. The changed scripts get ESLint and Prettier, the changed style sheets the CSS guard and Prettier; the pytest files run in parallel (`SYS-QA-16`). The pre-push hook passes `--quick` (`SYS-FACTORY-42`): of the browser tests it keeps only the files named after the changed file, never a whole folder or the whole suite; a failed test is rerun alone and may sit in a 7-day quarantine (`SYS-FACTORY-41`). The CI still runs everything. | Fast feedback without losing coverage |
 | `SYS-QA-20` | **JavaScript coverage measured**: in the CI the Chromium pages of the browser tests record their V8 block coverage (`tests/support/js_coverage.py`, on when `VH_COVERAGE` names a folder); `tools/js_coverage.py` counts the lines of code of each file of the app (comments, blank lines, tests, libraries, i18n dictionaries and the service worker left out; a file no test loads counts at 0 %), writes the total and the ten least covered files in the summary of the run, the full table as the artifact `js-coverage`, and fails the job under the floor set in `.github/workflows/tests.yml`: 90 % (first measure 92.4 % on 2026-12-27; a line counts as run when any of its code ran). | Audit 2026-12-27 lot D |
+| `SYS-QA-21` | **CI in parallel**: the job `lint` (syntax, ESLint, Prettier, CSS guard, unit tests, `npm audit`) and three browser shards (`pytest --shard I/3`, whole files kept together, balanced by test count) run at the same time; the job `coverage` merges their JavaScript coverage and applies the 90 % floor; older runs of a pull request are cancelled. | Factory speed |
 
 ## 5. States, errors and edge cases
 
@@ -119,6 +120,7 @@ spec).
 | `SYS-QA-18` | `.github/workflows/test-sys-nightly.yml` (each nightly run once on `main`) |
 | `SYS-QA-19` | `python tools/targeted_tests.py --list` (manual review of what a change selects); each push (`.githooks/pre-push`) |
 | `SYS-QA-20` | `tests/shared/test_js_coverage_tool.py`; each run of the CI (step « JavaScript coverage ») |
+| `SYS-QA-21` | `.github/workflows/tests.yml`; `tests/conftest.py` (`--shard`) |
 
 ## 10. History
 
@@ -143,3 +145,4 @@ spec).
 | 1.16 | 2026-12-27 | Lot C review (audit 2026-12-27): admin/ folder in -01; admin_support.py and clubs_support.py in -02; -07 says the database workflow applies the missing migrations and runs pgTAP (SYS-FACTORY-52). |
 | 1.17 | 2026-12-27 | Audit lot D: JavaScript coverage of the browser tests measured in the CI with a floor (SYS-QA-20); the WebKit layout check of TEST_SYS measures the spectator page once drawn, not at its load event (nightly failures of 2026-12-24). |
 | 1.18 | 2026-12-27 | SYS-QA-20: floor of the JavaScript coverage set at 90 % after the first measure of the CI (92.4 %, 42 627 of 46 149 lines of code). |
+| 1.19 | 2026-12-31 | Browser tests of the CI in three parallel shards with cached browsers, coverage merged after them (`-21`). |

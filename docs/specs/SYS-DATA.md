@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.34 |
+| Version | 1.35 |
 | Applies to | VollEYes v1.29.0 |
-| Last review | 2026-12-30 |
+| Last review | 2026-12-31 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
 | Related specs | SYS-ARCH, SYS-JSON (exported and imported documents), DOM-MATCH, DOM-LINEUP, DOM-SUBS, DOM-LIBERO, UI-* |
 
@@ -88,6 +88,7 @@ SYS-SHARE and SYS-SERVER.
 | `reset` = `volleyLive.reset.v1` | local | `js/sync-account.js` | time (ms) of the last « Mot de passe oublié ? » request; a link used within an hour opens the new password (UI-HOME-29); removed once the password is saved or the box cancelled |
 | `pendingEmail` = `volleyLive.pendingEmail.v1` | local | `js/sync-account.js` | The address of a sign-up not confirmed yet, for « En attente de validation (e-mail) » (SYS-SHARE-52); removed at the sign-in |
 | `pendingToken` = `volleyLive.pendingToken.v1` | local | `js/sync-account.js` | { email, token }: the random token of the waiting sign-up, asked to the server (SYS-SHARE-54); removed at the sign-in. Beside it, IndexedDB `vh-pending-signup`: the password of the sign-up, encrypted, a day at most |
+| `invite` = `volleyLive.invite.v1` | local | `rejoindre.html` (`js/page-join.js`) | The token of an invitation link (UI-ADMIN-47), kept while the person signs in or creates an account; removed once the invitation is accepted or refused. |
 | `playerTiers` = `volleyLive.playerTiers.v1` | none | Retired on 2026-12-09 (UI-PLAYER-CARD-114) | The key is no longer written nor read; a copy left on a device changes nothing |
 | `spectatorSound` = `volleylive.spectator.soundEnabled` | local | Spectator View | `true` / `false`: « Son » check box of the live effects and results, default ON (UI-SPECTATOR-TIMELINE-20) |
 | `spectatorAnimations` = `volleySpectator.animations.enabled` | local | Spectator View | `true` / `false`: « Anim. » check box of the action overlays, checked by default (UI-SPECTATOR-CELEBRATIONS-40) |
@@ -216,3 +217,4 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.32 | 2026-12-24 | `theme`: `intense` removed, migrated to `light`. |
 | 1.33 | 2026-12-30 | Key pendingEmail (SYS-SHARE-52) |
 | 1.34 | 2026-12-30 | Key pendingToken (SYS-SHARE-54) |
+| 1.35 | 2026-12-31 | Key invite of the invitation page, now in the map (it was used by an inline script the check did not see). |

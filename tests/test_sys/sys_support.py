@@ -30,10 +30,12 @@ URL = os.environ.get("TEST_SYS_URL") or "https://%s.supabase.co" % re.search(
 ).group(1)
 
 
+# bypass_csp: the waits use wait_for_function, which Playwright evaluates with eval, refused by the pages' policy
+# (SYS-SEC-14); tests/shared/test_csp.py checks the real policy.
 VIEWPORTS = {
-    "iphone": {"viewport": {"width": 390, "height": 844}, "has_touch": True, "is_mobile": True},
-    "ipad": {"viewport": {"width": 1024, "height": 768}, "has_touch": True},
-    "pc": {"viewport": {"width": 1366, "height": 800}},
+    "iphone": {"viewport": {"width": 390, "height": 844}, "has_touch": True, "is_mobile": True, "bypass_csp": True},
+    "ipad": {"viewport": {"width": 1024, "height": 768}, "has_touch": True, "bypass_csp": True},
+    "pc": {"viewport": {"width": 1366, "height": 800}, "bypass_csp": True},
 }
 
 

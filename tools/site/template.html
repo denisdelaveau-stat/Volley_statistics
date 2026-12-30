@@ -2,6 +2,7 @@
 <html lang="{{lang}}">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>
 {{head.01}}
@@ -10,7 +11,7 @@
 <meta property="og:title" content="{{head.03}}">
 <meta property="og:description" content="{{head.04}}">
 <meta name="theme-color" content="#07142b">
-<script>document.documentElement.className="js"</script>
+<script src="{{root}}site-early.js"></script>
 <link rel="icon" href="{{root}}img/icon-192.png">
 <link rel="stylesheet" href="{{root}}style.css">
 </head>
@@ -1369,6 +1370,6 @@ FAQ
 </span>
 </div>
 </footer>
-<script>var io=new IntersectionObserver(function(a){a.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}})},{threshold:.12});document.querySelectorAll(".rv").forEach(function(n,i){n.classList.add("d"+(i%3+1));io.observe(n)});var vt=document.querySelectorAll("[data-vc]"),vp=document.querySelectorAll("[data-pane]"),vi=0,vb=document.querySelector(".vc-bar i"),vm;function vs(n){vi=n;vt.forEach(function(b,k){b.classList.toggle("on",k==n)});vp.forEach(function(p,k){p.classList.toggle("on",k==n)});if(vb){vb.style.transition="none";vb.style.width="0";void vb.offsetWidth;vb.style.transition="width 6s linear";vb.style.width="100%"}}function va(){vm=setTimeout(function(){vs((vi+1)%vt.length);va()},6000)}vt.forEach(function(b,k){b.addEventListener("click",function(){clearTimeout(vm);vs(k);if(vb)vb.style.width="0"})});if(vt.length){var vo=new IntersectionObserver(function(a){if(a[0].isIntersecting){vs(vi);va();vo.disconnect()}},{threshold:.35});vo.observe(document.getElementById("coach"))};</script>
+<script src="{{root}}site.js"></script>
 </body>
 </html>
