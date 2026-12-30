@@ -1,4 +1,4 @@
-/* Volley Horizon console — the official FFVolley page of a team (slice CO4; server: migration 027). Pure rendering:
+/* VollEYes console — the official FFVolley page of a team (slice CO4; server: migration 027). Pure rendering:
    the console (js/admin.js) wires the buttons. Spec: docs/specs/SYS-OFFICIAL.md.
 
      VolleyAdminOfficial.block(source, esc, now) -> the HTML of the « Compétition officielle (FFVolley) » block

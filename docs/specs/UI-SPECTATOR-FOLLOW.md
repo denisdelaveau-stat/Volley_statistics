@@ -5,7 +5,7 @@
 | Spec ID | `UI-SPECTATOR-FOLLOW` |
 | Status | Current |
 | Version | 2.10 |
-| Applies to | Volley Horizon v1.28.0 and later (branch `spectator-view`) |
+| Applies to | VollEYes v1.28.0 and later (branch `spectator-view`) |
 | Last review | 2026-12-28 |
 | Source of truth | `js/spectator-follow.js` (tab, chips, team list, card of the player, alerts), `js/spectator-follow-model.js` (followed players, stored value), `js/spectator-follow-stats.js` (tiles, points of the set, highlights), `js/spectator-follow-alerts.js` (alert rules), `css/spectator-follow.css`; official wording in UI-SPECTATOR-14 |
 | Related specs | Current: [UI-SPECTATOR](UI-SPECTATOR.md) (shell, set selection), [UI-SPECTATOR-SCORE](UI-SPECTATOR-SCORE.md), [UI-SPECTATOR-TIMELINE](UI-SPECTATOR-TIMELINE.md) (effects, event identity), [UI-SPECTATOR-GRAPH](UI-SPECTATOR-GRAPH.md), [UI-SPECTATOR-RANKING](UI-SPECTATOR-RANKING.md), [DOM-STATS](DOM-STATS.md), [DOM-THRESHOLDS](DOM-THRESHOLDS.md), [SYS-DESIGN](SYS-DESIGN.md), [SYS-I18N](SYS-I18N.md), [SYS-DATA](SYS-DATA.md), [SYS-JSON](SYS-JSON.md), [SYS-SEC](SYS-SEC.md). Also: [SYS-SHARE](SYS-SHARE.md) (server, share links), [UI-COACH-ROSTER](UI-COACH-ROSTER.md) (roster screen and player cards with momentum), [UI-SPECTATOR](UI-SPECTATOR.md) `-16` (« Ce qui compte maintenant »). Archived: [UI-COACH-COMPARE](../archive/superseded-specs/UI-COACH-COMPARE.md) (position-specific indicators, momentum source data), [UI-SPECTATOR-VIDEO](../../Backlog/future-specs/UI-SPECTATOR-VIDEO.md) (full video, after 1.0); UI-COACH-GRID (abandoned, `docs/archive/superseded-specs/`); the target synchronization SYS-SYNC was deleted on 2026-12-20 |
@@ -405,7 +405,7 @@ The selected set is not stored (UI-SPECTATOR-07). The key is read with `VolleyDo
 
 ### 6.5 Source independence
 
-The public projection is produced from the canonical Volley Horizon event model whichever source feeds it (manual capture,
+The public projection is produced from the canonical VollEYes event model whichever source feeds it (manual capture,
 DVW import, live provider adapter, SYS-SYNC). If a source cannot supply an event type, the dependent tile or highlight
 is omitted or shown as unavailable (`-09`, `-43`); nothing is estimated.
 
@@ -418,7 +418,7 @@ hash `#follow`); module `js/spectator-follow.js` (planned names, to confirm at i
 ### 7.1 Landscape template (matrix 9 × 6 modules = 18 × 12 cells)
 
 ```text
-┌──────────────── header (outside the grid): Volley Horizon | VUE SPECTATEUR · score · set status ─────────────┐
+┌──────────────── header (outside the grid): VollEYes | VUE SPECTATEUR · score · set status ─────────────┐
 │ TOP STRIP (1 cell)   MES JOUEURS · caption                                   [ Alertes moments forts ◉ ] │
 ├──────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │ FOLLOWED ROW (1 module row)   [ slot 1  3×1 ] [ slot 2  3×1 ] [ slot 3  3×1 ]                            │
@@ -484,7 +484,7 @@ translations are written with the keys at implementation. Time stamps use the ch
 
 | Area | French string |
 |---|---|
-| Header | `VOLLEY HORIZON` (UI-SPECTATOR-13), `VUE SPECTATEUR` (status texts of the shell, `-83`; « DONNÉES DE DÉMONSTRATION » for a fixture, `-84`) |
+| Header | `VollEYes` (UI-SPECTATOR-13), `VUE SPECTATEUR` (status texts of the shell, `-83`; « DONNÉES DE DÉMONSTRATION » for a fixture, `-84`) |
 | Top strip | `MES JOUEURS`, `Touchez l’étoile d’une carte pour suivre un joueur`, `Touchez l’étoile d’un joueur`, `Vous suivez 3 joueurs.`, `Alertes moments forts` |
 | Followed row | `+ Suivre un joueur`, `Sur le terrain`, `Banc`, `Indisponible` |
 | Follow feedback | `Vous suivez déjà 3 joueurs. Retirez-en un pour en ajouter.`, `Joueur retiré · Annuler`, `Ce joueur n’est plus disponible au suivi.` |

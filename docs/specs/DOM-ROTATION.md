@@ -5,7 +5,7 @@
 | Spec ID | `DOM-ROTATION` |
 | Status | Current |
 | Version | 1.3 |
-| Applies to | Volley Horizon v1.30.0 |
+| Applies to | VollEYes v1.30.0 |
 | Last review | 2026-12-27 |
 | Source of truth | `js/index-rotation.js` (`window.VolleyRotation`), `js/shared-domain.js` (`court`), `statistics/adapter.js` (Spectator matrix), `js/entry-mode.js` (`firstServer`, `focusZone`) |
 | Related specs | DOM-LINEUP (start of each set), DOM-LIBERO (libero on court), DOM-SUBS (substitutions), DOM-MATCH (first serve), UI-CAPTURE (set start sheet, `UI-CAPTURE-28`), UI-WIZARD (entry modes) |

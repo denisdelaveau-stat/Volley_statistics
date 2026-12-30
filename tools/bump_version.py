@@ -1,4 +1,4 @@
-"""Bump the Volley Horizon release version everywhere it is used at runtime.
+"""Bump the VollEYes release version everywhere it is used at runtime.
 
 Usage: python tools/bump_version.py 1.29.0
 
@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 # (file, pattern, replacement template) — each pattern must match exactly once.
 TARGETS = [
     ("sw.js", r"var CACHE = 'volley-horizon-v[^']*';", "var CACHE = 'volley-horizon-v{v}-bdev';"),
-    ("sw.js", r"^/\* Volley Horizon v[\d.]+", "/* Volley Horizon v{v}"),
-    ("README.md", r"^# Volley Horizon v[\d.]+", "# Volley Horizon v{v}"),
+    ("sw.js", r"^/\* VollEYes v[\d.]+", "/* VollEYes v{v}"),
+    ("README.md", r"^# VollEYes v[\d.]+", "# VollEYes v{v}"),
 ]
 
 

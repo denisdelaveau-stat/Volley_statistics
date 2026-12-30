@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { runInThisContext } from 'node:vm';
 
 export const LIMITS = { bytes: 1024 * 1024, timeoutMs: 15000, pauseMs: 2000 };
-export const USER_AGENT = 'VolleyHorizon-calendar/1.0';
+export const USER_AGENT = 'VollEYes-calendar/1.0';
 
 export function loadParser(file) {
   if (!globalThis.VolleyFfv) runInThisContext(readFileSync(file, 'utf8'), { filename: file });

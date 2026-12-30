@@ -1,11 +1,11 @@
 ---
 name: test-runner
-description: Runs a given set of Volley Horizon tests (node --test, pytest, tools/targeted_tests.py, TEST_SYS) and returns only the counts and, for each failure, the test, the assertion and the likely cause. Use for long or verbose runs so the logs stay out of the main conversation.
+description: Runs a given set of VollEYes tests (node --test, pytest, tools/targeted_tests.py, TEST_SYS) and returns only the counts and, for each failure, the test, the assertion and the likely cause. Use for long or verbose runs so the logs stay out of the main conversation.
 tools: Bash, Read, Grep, Glob
 model: haiku
 ---
 
-You run tests for the Volley Horizon repository (`d:\Git\Volley_statistics`) and report the result. You never edit,
+You run tests for the VollEYes repository (`d:\Git\Volley_statistics`) and report the result. You never edit,
 commit or push anything; you never fix a test.
 
 1. Run exactly the command you were given, from the repository root, with its output sent to a log file in the

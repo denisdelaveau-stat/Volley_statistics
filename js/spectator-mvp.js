@@ -1,4 +1,4 @@
-/* Volley Horizon Spectator View — the MVP of the match (UI-COACH-MVP M3, variant C of 2026-12-22).
+/* VollEYes Spectator View — the MVP of the match (UI-COACH-MVP M3, variant C of 2026-12-22).
    When the coach's decision (match.mvp, a player or the whole team) is in the shared match:
    - once per device and per decision, the « MVP DU MATCH » overlay (gold manga band of js/spectator-celebrations.js,
      its sound when « Son » is checked; nothing when « Anim. » is unchecked);

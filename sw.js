@@ -1,4 +1,4 @@
-/* Volley Horizon v1.30.0 - offline service worker.
+/* VollEYes v1.30.0 - offline service worker.
    Bump CACHE when any file changes so installed phones pick up the new version.
    Spec: docs/specs/SYS-PWA.md. */
 var CACHE = 'volley-horizon-v1.30.0-bdev';
@@ -7,6 +7,9 @@ var ASSETS = [
   'index.html',
   'manifest.webmanifest',
   'images/home/home-scene.jpg',
+  'images/brand/volleyes.svg',
+  'images/brand/volleyes-light.svg',
+  'images/brand/signature.svg',
   'images/splash/logo-before.png',
   'css/splash.css',
   'js/splash.js',

@@ -1,4 +1,4 @@
-/* Volley Horizon: the planned match in the New Match screen (public pages P1, variant 2 of 2026-12-22). The club plans
+/* VollEYes: the planned match in the New Match screen (public pages P1, variant 2 of 2026-12-22). The club plans
  * its matches in the console (js/admin-calendar.js, migration 020); when a signed-in member starts a match of a team of
  * the club, the planned match of the day is already chosen (opponent, then competition, place and gym kept in the match),
  * with « Autre match prévu » and « Match non prévu ». Pure helpers at the top (tested in Node), the card and the server

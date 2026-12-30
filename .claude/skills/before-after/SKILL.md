@@ -1,6 +1,6 @@
 ---
 name: before-after
-description: Before/after screenshots of a visual change of Volley Horizon (main against the working branch) on iPhone 13, iPad and computer, compared pixel by pixel, shown side by side in one private page for the product owner to validate. Use before committing any change of CSS, layout or visible text, or when the user asks for « avant/après ».
+description: Before/after screenshots of a visual change of VollEYes (main against the working branch) on iPhone 13, iPad and computer, compared pixel by pixel, shown side by side in one private page for the product owner to validate. Use before committing any change of CSS, layout or visible text, or when the user asks for « avant/après ».
 argument-hint: "[--only home,coach,capture,spectator] [title]"
 ---
 

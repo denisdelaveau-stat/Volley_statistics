@@ -6,8 +6,8 @@ Le parcours voulu par le propriétaire :
 
 1. **Site vitrine** : une entrée du menu « Demande de création de club ».
 2. **Formulaire** : nom du club, ville, e-mail de l'administrateur du club (+ acceptation de la confidentialité).
-3. **Notification** : un e-mail prévient l'administrateur de Volley Horizon.
-4. **Confirmation de l'adresse** (depuis le 2026-12-24, plus de validation par l'administrateur) : la page envoie un lien à l'adresse ; le club est **créé au clic** sur ce lien, ce qui prouve que l'adresse existe et est celle du demandeur. L'administrateur de Volley Horizon peut renvoyer l'e-mail, annuler une demande, ou suspendre un club en cas de doute (Plateforme › Demandes, Clubs). Un club n'est jamais public de lui-même : il apparaît dans l'annuaire quand son administrateur le décide ; deux clubs ne peuvent pas être listés sous le même nom et la même ville.
+3. **Notification** : un e-mail prévient l'administrateur de VollEYes.
+4. **Confirmation de l'adresse** (depuis le 2026-12-24, plus de validation par l'administrateur) : la page envoie un lien à l'adresse ; le club est **créé au clic** sur ce lien, ce qui prouve que l'adresse existe et est celle du demandeur. L'administrateur de VollEYes peut renvoyer l'e-mail, annuler une demande, ou suspendre un club en cas de doute (Plateforme › Demandes, Clubs). Un club n'est jamais public de lui-même : il apparaît dans l'annuaire quand son administrateur le décide ; deux clubs ne peuvent pas être listés sous le même nom et la même ville.
 5. **Ensuite** : l'administrateur du club saisit toutes les informations de son club, crée ses équipes et ses joueurs (console, migration 028).
 
 ## Conception proposée (sans clé de service dans le navigateur)
@@ -31,10 +31,10 @@ Spécifications à écrire : SYS-SHARE (règle 36 : l'autorisation devient une v
 
 ## Lancement : courriel aux clubs (décidé le 2026-12-23)
 
-Quand Volley Horizon sera en production, le propriétaire écrira à tous les clubs : la procédure pour créer un club, et la présentation de Volley Horizon.
+Quand VollEYes sera en production, le propriétaire écrira à tous les clubs : la procédure pour créer un club, et la présentation de VollEYes.
 
 À préparer avant l'envoi :
-- une **adresse courte et stable** pour la demande de création (par exemple `volleyhorizon.fr/demande`), qui ne change plus ;
+- une **adresse courte et stable** pour la demande de création (par exemple `volleyes.fr/demande`), qui ne change plus ;
 - le **texte de la procédure** en trois étapes : demander, créer son compte avec l'e-mail donné, saisir son club, ses équipes et ses joueurs ;
 - le **courriel** (objet, présentation, lien, désinscription), écrit à la demande du propriétaire, une fois la production prête ;
 - une **page de demande qui tient une rafale** : plusieurs dizaines de demandes le même jour (limite d'appels, liste de la console triée par date) ;

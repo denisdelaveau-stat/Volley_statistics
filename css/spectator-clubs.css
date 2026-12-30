@@ -19,9 +19,6 @@
   font-size: 15px;
   letter-spacing: 0.5px;
 }
-.clubs-head b span {
-  color: #14d8f5;
-}
 .clubs-back {
   min-height: 44px;
   padding: 0;
@@ -851,9 +848,6 @@
   color: #8aa4bf;
   font-size: 13px;
   text-align: center;
-}
-.clubs-foot span {
-  color: #14d8f5;
 }
 .clubs-foot a {
   color: inherit;

@@ -5,7 +5,7 @@
 | Spec ID | `UI-SPECTATOR-SCORE` |
 | Status | Current |
 | Version | 1.1 |
-| Applies to | Volley Horizon v1.28.0 |
+| Applies to | VollEYes v1.28.0 |
 | Last review | 2026-12-27 |
 | Source of truth | `js/spectator-live-score.js` (`statusLabel`, `renderScoreboard`, `computeMomentum`, `momentumView`, `renderMomentum`), `spectator-live-config.js`, `spectator.html` (`[data-panel="live-score"]`), `spectator.css` |
 | Related specs | UI-SPECTATOR (shell), DOM-STATS-18 (momentum), DOM-MATCH (sets), SYS-DESIGN |

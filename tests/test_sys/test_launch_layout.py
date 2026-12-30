@@ -89,7 +89,7 @@ def test_14_1_to_14_3_the_animation_starts_dark_dawns_shows_the_slogan_without_a
     at(6300)
     words = page.locator("#vhSplash .slogan span").all_inner_texts()
     shot = page.screenshot()
-    assert " ".join(words).upper() == "VOIR PLUS LOIN", words
+    assert " ".join(words).upper() == "SEE BEYOND THE SCORE", words
     rows, cols = pink_lines(shot)
     assert rows == [] and cols == [], ("14.3: no pink line", engine[0], rows[:5], cols[:5])
     page.wait_for_selector("#vhSplash", state="detached", timeout=6000)
@@ -114,7 +114,7 @@ def test_14_4_and_14_10_a_tap_or_a_click_skips_to_the_home(engine):
 
 def test_14_6_english_slogan(engine):
     context, page, _ = launch(engine, language="en")
-    assert " ".join(page.locator("#vhSplash .slogan span").all_inner_texts()).upper() == "SEE FURTHER"
+    assert " ".join(page.locator("#vhSplash .slogan span").all_inner_texts()).upper() == "SEE BEYOND THE SCORE"
     context.close()
 
 
@@ -150,13 +150,13 @@ def test_14_9_ipad_portrait_and_landscape_fill_the_screen(engine):
 
 def test_14_11_14_14_names_of_the_product():
     manifest = json.loads((ROOT / "manifest.webmanifest").read_text(encoding="utf-8"))
-    assert manifest["short_name"] == "Horizon" and manifest["name"] == "Volley Horizon"
+    assert manifest["short_name"] == "VollEYes" and manifest["name"] == "VollEYes"
     assert manifest["background_color"] == "#01030a"
     html = (ROOT / "index.html").read_text(encoding="utf-8")
-    assert "<title>Volley Horizon</title>" in html
+    assert "<title>VollEYes</title>" in html
     assert html.count('rel="apple-touch-startup-image"') == 14, "14.1: iOS launch images (no white flash)"
     # The user guides are published from site/downloads/ (one copy, audit lot F); the database guide stays in docs/.
-    for f in ("VolleyHorizon_Guide_Utilisateur_FR.pdf", "VolleyHorizon_User_Guide_EN.pdf"):
+    for f in ("VollEYes_Guide_Utilisateur_FR.pdf", "VollEYes_User_Guide_EN.pdf"):
         assert (ROOT / "site" / "downloads" / f).exists(), f
     assert (ROOT / "docs" / "VolleyHorizon_Base_de_donnees.pdf").exists()
 

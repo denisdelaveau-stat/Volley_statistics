@@ -21,7 +21,7 @@ powershell -ExecutionPolicy Bypass -File tests/test_sys/run.ps1
 
 | # | Appareil / rôle | À faire | Attendu | Résultat |
 |---|---|---|---|---|
-| 2.1 | iPhone / tous | supprimer l'icône de l'écran d'accueil, rouvrir le site dans Safari, Partager, « Sur l'écran d'accueil » | « Horizon » sous l'icône | |
+| 2.1 | iPhone / tous | supprimer l'icône de l'écran d'accueil, rouvrir le site dans Safari, Partager, « Sur l'écran d'accueil » | « VollEYes » sous l'icône | |
 | 2.2 | iPhone / tous | fermer complètement l'appli, l'ouvrir depuis l'icône | animation tout de suite, fond nuit, **pas de flash blanc**, aucun trait rose | |
 | 2.3 | iPhone / tous | Réglages iOS, Accessibilité, « Réduire les animations » activé, relancer l'appli | pas d'animation, accueil direct | |
 | 2.4 | iPad / tous | même installation, portrait puis paysage | animation correcte, pas d'écran blanc | |

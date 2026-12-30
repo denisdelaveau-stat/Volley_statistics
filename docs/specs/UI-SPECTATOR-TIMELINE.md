@@ -5,7 +5,7 @@
 | Spec ID | `UI-SPECTATOR-TIMELINE` |
 | Status | Current |
 | Version | 1.9 |
-| Applies to | Volley Horizon v1.28.0 (timeline geometry last changed in v1.26.1) |
+| Applies to | VollEYes v1.28.0 (timeline geometry last changed in v1.26.1) |
 | Last review | 2026-12-28 |
 | Source of truth | `js/spectator-timeline.js` (`visibleRows`, `renderRow`, `eventCard`), `js/spectator-core.js` (`modelV2`, `modelV1`, `terminalV2`), `spectator.js` (`render`), `spectator.html` (`[data-panel="live-timeline"]`, `#soundToggle`), `spectator.css`, `js/spectator-effects.js`, `css/spectator-effects.css`, `sounds/` |
 | Related specs | UI-SPECTATOR (shell, set selector), DOM-STATS-15 (SO / BP), SYS-JSON, SYS-DESIGN-02 (role colours) |

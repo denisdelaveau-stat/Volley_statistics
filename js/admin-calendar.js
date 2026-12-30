@@ -1,4 +1,4 @@
-/* Volley Horizon administration: the planned matches of the club (public pages P1, variants B + C of 2026-12-22: a page
+/* VollEYes administration: the planned matches of the club (public pages P1, variants B + C of 2026-12-22: a page
  * « Calendrier » in the menu and the next match in the team sheet). The server keeps them in planned_matches
  * (supabase/migrations/020_planned_matches.sql). Dates are shown and typed in the time of the club (Europe/Paris), whatever
  * the time zone of the computer. Pure helpers, tested in Node; the page itself is drawn by js/admin.js. French only, like

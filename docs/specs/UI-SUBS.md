@@ -5,7 +5,7 @@
 | Spec ID | `UI-SUBS` |
 | Status | Current |
 | Version | 1.1 |
-| Applies to | Volley Horizon v1.28.0 |
+| Applies to | VollEYes v1.28.0 |
 | Last review | 2026-12-27 |
 | Source of truth | `runtime-input.js` (`subsHtml`, `liberoSwapBlock`, `liberoUnableStep`, `substitute`, `changeLibero`), `runtime-input.css` |
 | Related specs | DOM-SUBS (substitution rules), DOM-LIBERO (libero rules), UI-CAPTURE (entry « ⇄ Remplacement »), SYS-DATA |

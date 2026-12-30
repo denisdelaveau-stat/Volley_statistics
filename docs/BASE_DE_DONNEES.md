@@ -1,4 +1,4 @@
-# Volley Horizon : base de données Supabase, structure et règles
+# VollEYes : base de données Supabase, structure et règles
 
 | | |
 |---|---|
@@ -9,7 +9,7 @@
 | Version PDF | `docs/VolleyHorizon_Base_de_donnees.pdf` (version 1.0, migrations 001 à 007 seulement) |
 | Spec | [`docs/specs/SYS-SERVER.md`](specs/SYS-SERVER.md) : exigences, et chaque migration résumée (§6) |
 
-Ce document décrit la base de données Supabase (PostgreSQL) de Volley Horizon : ses tables, ses règles d'accès, ses fonctions et les grands flux. Il est la référence de la structure ; il est écrit d'après les migrations `001` à `049` du dossier `supabase/migrations/`, qui font foi en cas de différence. La section 4 décrit d'abord les tables du socle (001 à 007), puis les colonnes ajoutées et les tables créées par les migrations 008 à 049.
+Ce document décrit la base de données Supabase (PostgreSQL) de VollEYes : ses tables, ses règles d'accès, ses fonctions et les grands flux. Il est la référence de la structure ; il est écrit d'après les migrations `001` à `049` du dossier `supabase/migrations/`, qui font foi en cas de différence. La section 4 décrit d'abord les tables du socle (001 à 007), puis les colonnes ajoutées et les tables créées par les migrations 008 à 049.
 
 ## 1. Vue d'ensemble
 

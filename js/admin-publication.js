@@ -1,4 +1,4 @@
-/* Volley Horizon administration: what the public pages of the club show (public pages P6, variant A of 2026-12-22: a page
+/* VollEYes administration: what the public pages of the club show (public pages P6, variant A of 2026-12-22: a page
  * « Publication » with the results of the season and the log in a tab). The server keeps the rule of the club, the state
  * of each result and the log (supabase/migrations/024_publication_controls.sql). Pure helpers, tested in Node; the page
  * itself is drawn by js/admin.js. French only, like the console.

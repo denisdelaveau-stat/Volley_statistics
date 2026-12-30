@@ -1,4 +1,4 @@
-/* Volley Horizon console — the wizard that creates a club step by step (variant A of 2026-12-24). Spec: docs/specs/UI-ADMIN.md (UI-ADMIN-35).
+/* VollEYes console — the wizard that creates a club step by step (variant A of 2026-12-24). Spec: docs/specs/UI-ADMIN.md (UI-ADMIN-35).
    Opened by the link of the e-mail of the approval (« admin.html?bienvenue=1 ») and while a club has no team yet.
    The console (js/admin.js) gives the wizard what it needs; every step is saved when it is validated, so the person
    can leave and come back to the last step left.
@@ -305,7 +305,7 @@
       esc = ctx.esc,
       s = [stepIdentity, stepTeam, stepPlayers, stepDirectory, stepRecap][n - 1](ctx);
     ctx.app.innerHTML =
-      '<div class="wz"><div class="wz-top"><span class="ad-logo"><i></i><b>Volley <span>Horizon</span></b></span><span>Étape ' +
+      '<div class="wz"><div class="wz-top"><span class="ad-logo"><i></i><img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"></span><span>Étape ' +
       n +
       ' sur ' +
       STEPS.length +

@@ -4,15 +4,15 @@
 |---|---|
 | Spec ID | `SYS-PWA` |
 | Status | Current |
-| Version | 1.8 |
-| Applies to | Volley Horizon v1.30.0 |
-| Last review | 2026-12-27 |
+| Version | 1.9 |
+| Applies to | VollEYes v1.30.0 |
+| Last review | 2026-12-31 |
 | Source of truth | `sw.js`, `manifest.webmanifest`, `spectator.webmanifest`, `js/index-pwa.js`, `icons/`, `VERSION`, `tools/bump_version.py` |
 | Related specs | SYS-ARCH (files), SYS-DATA (storage durability), UI-HOME (install hint), SYS-DESIGN (icons), UI-SPECTATOR-19 (installable Spectator View), SYS-SHARE-42 and -49 (notifications) |
 
 ## 1. Purpose
 
-Defines how Volley Horizon works without network once loaded, how it is installed on a phone or tablet Home screen, and
+Defines how VollEYes works without network once loaded, how it is installed on a phone or tablet Home screen, and
 how an installed copy receives a new version.
 
 ## 2. Scope
@@ -34,7 +34,7 @@ how an installed copy receives a new version.
 | `SYS-PWA-02` | The app shell list contains every page, script, stylesheet, icon and reference file the application loads; a new file is added to `ASSETS` in the same change. Each file appears once and exists: `Cache.addAll()` rejects the whole install for a duplicate request or a missing file, and then no device can install or update the application. | Offline use |
 | `SYS-PWA-03` | Once cached, every GET request is answered from the cache first, then from the network; a successful same-origin answer is added to the cache, except the speech engine and model (`vendor/vosk/`, `models/`), which `js/voice-engine.js` keeps in its own cache; without network, a page request falls back to `index.html`. | Offline use |
 | `SYS-PWA-04` | A release changes `VERSION` (`tools/bump_version.py`), hence the cache name; on activation the new service worker deletes every older cache — except the speech model cache `volleylive-voice-model-v1`, kept across versions (UI-CAPTURE-VOICE-15) — and takes control of the open pages (`skipWaiting`, `clients.claim`). Between two releases, a changed `sw.js` reinstalls and refreshes the files of `ASSETS` in the same cache. The install reads every file from the server, bypassing the browser HTTP cache (`cache: "reload"`), so a new version is never installed with files of the previous one. | Updates |
-| `SYS-PWA-05` | The manifest declares the name « Volley Horizon », short name « Horizon », start URL `./index.html`, standalone display, any orientation, theme `#071a34` and background `#01030a`, and the 192 and 512 px icons. `spectator.html` links its own manifest, `spectator.webmanifest`: name « Volley Horizon · Spectateur », short name « Horizon », identifier and start URL `./spectator.html`, standalone display, any orientation, theme and background `#0A1628`, the same icons; both pages carry the Apple Home-screen tags (`apple-mobile-web-app-capable`, title « Horizon », `apple-touch-icon.png`). | Installability |
+| `SYS-PWA-05` | The manifest declares the name « VollEYes », short name « VollEYes », start URL `./index.html`, standalone display, any orientation, theme `#071a34` and background `#01030a`, and the 192 and 512 px icons. `spectator.html` links its own manifest, `spectator.webmanifest`: name « VollEYes · Spectateur », short name « Horizon », identifier and start URL `./spectator.html`, standalone display, any orientation, theme and background `#0A1628`, the same icons; both pages carry the Apple Home-screen tags (`apple-mobile-web-app-capable`, title « Horizon », `apple-touch-icon.png`). | Installability |
 | `SYS-PWA-06` | Icons are square, opaque and borderless; the Home-screen artwork (`apple-touch-icon.png` and the manifest icons) comes from the supplied master. | SYS-DESIGN |
 | `SYS-PWA-07` | On iPhone and iPad, when the application is not installed, the Home screen shows how to add it to the Home screen. | iOS has no install prompt |
 | `SYS-PWA-08` | The application asks the browser for persistent storage so that the recorded matches are not evicted. | Data durability |
@@ -89,3 +89,4 @@ The install hint is a Home-screen text translated like the others (`home.install
 | 1.6 | 2026-12-21 | Audit lot D: `-10` the service worker shows push notifications (built, no push service deployed for 1.0); `-01` `admin.html` and `privacy.html` are precached without registering the worker. |
 | 1.7 | 2026-12-24 | The build number of the cache name is stamped at deployment (the repository holds `-bdev`). |
 | 1.8 | 2026-12-27 | Lot C review (audit 2026-12-27): version 1.30.0 and connexion.html, rejoindre.html added to ASSETS, as SYS-PWA-02 asks. No requirement changes. |
+| 1.9 | 2026-12-31 | Name and short name « VollEYes » (`-05`); the three files of images/brand/ are precached. |

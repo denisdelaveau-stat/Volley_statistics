@@ -5,16 +5,16 @@
 | Spec ID | `UI-COACH-MVP` |
 | Status | Current |
 | Version | 1.7 |
-| Applies to | Volley Horizon v1.29.0, slices M1 to M4 |
+| Applies to | VollEYes v1.29.0, slices M1 to M4 |
 | Last review | 2026-12-27 |
 | Source of truth | `js/match-mvp-model.js` (`window.VolleyMvpModel`: candidates, ranking, decision), `js/match-mvp.js` (`window.VolleyMvp`: dialog), `css/match-mvp.css`, `js/index-capture-tools.js` (`VolleyCapture.setMvp`, automatic opening, « MVP » button), `js/coach-set-summary.js` and `coach.js` (« MVP du match ▶ »), `coach-live-config.js` (`mvp` limits); M2: `js/report.js` and `js/report-html.js` (cover), `match-hub.js` (`mvpEntries`, match details, library copy), `js/coach-mvp-history.js` (`window.VolleyMvpHistory`), `js/coach-team.js`, `js/coach-sheet.js`; M3: `js/spectator-mvp.js` (`window.VolleySpectatorMvp`), `js/spectator-celebrations.js` (effect `MVP`), `js/spectator-effects.js` (sound), `spectator.js`, `css/spectator-celebrations.css`; M4: `js/match-mvp-card.js` (`window.VolleyMvpCard`), `js/match-mvp-media.js` (`window.VolleyMvpMedia`) |
 | Related specs | UI-CAPTURE-17 (end of match), UI-COACH-SET-SUMMARY-05 (last set), DOM-MATCH-13 (entry modes), DOM-STATS-09 and -10 (efficiencies), UI-PLAYER-CARD (player model), UI-REPORTS, SYS-DATA, SYS-JSON, SYS-I18N, SYS-DESIGN |
 
 ## 1. Purpose
 
-After the last set, the coach chooses the match MVP. Volley Horizon suggests candidates from the match figures, but
+After the last set, the coach chooses the match MVP. VollEYes suggests candidates from the match figures, but
 the coach always decides: a suggested player, any other player of the team, the entire team, or no MVP. The choice is
-saved in the match and syncs with it. Built from the external brief « Volley Horizon — Post-Match MVP Selection v1.0 »,
+saved in the match and syncs with it. Built from the external brief « VollEYes — Post-Match MVP Selection v1.0 »,
 aligned with the application on 2026-12-22 (decisions D1 to D6 of the product owner, recorded in the requirements below).
 
 ## 2. Scope

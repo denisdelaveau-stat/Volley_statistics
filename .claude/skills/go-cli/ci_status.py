@@ -1,4 +1,4 @@
-"""CI status of a branch or a commit of Volley Horizon, read from the GitHub API (SYS-FACTORY-12).
+"""CI status of a branch or a commit of VollEYes, read from the GitHub API (SYS-FACTORY-12).
 
     python .claude/skills/go-cli/ci_status.py [branch|sha]          (default: the current branch)
     python .claude/skills/go-cli/ci_status.py [branch|sha] --wait   watch until every run is finished (SYS-FACTORY-19)

@@ -5,14 +5,14 @@
 | Spec ID | `SYS-DATA` |
 | Status | Current |
 | Version | 1.34 |
-| Applies to | Volley Horizon v1.29.0 |
+| Applies to | VollEYes v1.29.0 |
 | Last review | 2026-12-30 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
 | Related specs | SYS-ARCH, SYS-JSON (exported and imported documents), DOM-MATCH, DOM-LINEUP, DOM-SUBS, DOM-LIBERO, UI-* |
 
 ## 1. Purpose
 
-Specifies everything Volley Horizon keeps in the browser: the storage keys, who writes and reads them, and the format of
+Specifies everything VollEYes keeps in the browser: the storage keys, who writes and reads them, and the format of
 the active match (Capture v1). Without an account nothing is sent to a server; what an account sends is specified by
 SYS-SHARE and SYS-SERVER.
 

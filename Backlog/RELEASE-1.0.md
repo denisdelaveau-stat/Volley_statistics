@@ -22,16 +22,16 @@ Qui : **toi** = action à faire par toi (compte, argent, appareil, décision) ; 
 
 ## 1. Nom et marque
 
-- [ ] **toi** : recherche de marque « Volley Horizon » (INPI, EUIPO), classes 9 et 41 au moins.
+- [ ] **toi** : recherche de marque « VollEYes » (INPI, EUIPO), classes 9 et 41 au moins.
 - [ ] **toi** : dépôt de la marque si la recherche est libre.
-- [ ] **toi** : réservation des domaines `volleyhorizon.fr` et `volleyhorizon.com` (libres le 2026-12-13 ; `.app` laissé),
+- [ ] **toi** : réservation des domaines `volleyes.fr` et `volleyes.com` (libres le 2026-12-13 ; `.app` laissé),
   chez un vendeur qui propose le `.fr` ; le `.com` sera redirigé vers le `.fr`.
 - [ ] **moi** : site et appli sur le domaine choisi (adresse du site, `parent` Twitch, liens de partage).
 
 ## 1 bis. Hébergement (décidé le 2026-12-23)
 
-Cloudflare Pages à la place de GitHub Pages, deux projets reliés au dépôt : le site vitrine sur `volleyhorizon.fr`
-(dossier `dist/site`) et l'appli sur `app.volleyhorizon.fr` (dossier `dist/app`). Le guide est dans
+Cloudflare Pages à la place de GitHub Pages, deux projets reliés au dépôt : le site vitrine sur `volleyes.fr`
+(dossier `dist/site`) et l'appli sur `app.volleyes.fr` (dossier `dist/app`). Le guide est dans
 [CLOUDFLARE-PAGES.md](CLOUDFLARE-PAGES.md) ; le script `tools/build_public.py` fabrique les deux dossiers sans rien
 publier du côté développement.
 
@@ -55,10 +55,10 @@ production écrit les siens dans la copie publiée seulement, avec les variables
 « publishable » (`sb_publishable_…`) : une clé secrète est refusée avant toute construction.
 
 - [ ] **toi** : compte Cloudflare ; deux projets Pages reliés au dépôt GitHub, branche de production `production`
-  (commande de build `python tools/build_public.py --exclude models --app-url https://app.volleyhorizon.fr`, dossier de
+  (commande de build `python tools/build_public.py --exclude models --app-url https://app.volleyes.fr`, dossier de
   sortie `dist/app` pour l'appli et `dist/site` pour le site, variables `VOLLEY_SUPABASE_PROJECT` et
   `VOLLEY_SUPABASE_KEY` dans le projet de l'appli) ; les domaines ajoutés dans chaque projet.
-- [ ] **moi** : une fois le domaine actif, remplacer `github.io` par `app.volleyhorizon.fr` (paramètre `parent` de Twitch,
+- [ ] **moi** : une fois le domaine actif, remplacer `github.io` par `app.volleyes.fr` (paramètre `parent` de Twitch,
   liens de partage, page de confidentialité du site) ; **toi** : adresses de retour de l'authentification du projet de
   production (« Redirect URLs »).
 - [ ] **toi + moi** : essai sur l'adresse `pages.dev` avant de basculer le domaine ; GitHub Pages reste en place jusqu'au
@@ -106,7 +106,7 @@ production écrit les siens dans la copie publiée seulement, avec les variables
 
 ## 5. Vrais appareils ([SYS-MANUAL-TESTS](SYS-MANUAL-TESTS.md))
 
-- [ ] **toi** : iPhone, appli ajoutée à l'écran d'accueil : icône « Horizon », lancement sans flash blanc,
+- [ ] **toi** : iPhone, appli ajoutée à l'écran d'accueil : icône « VollEYes », lancement sans flash blanc,
       « Réduire les animations » respecté (2.1 à 2.3).
 - [ ] **toi** : iPad, même chose en portrait et paysage (2.4).
 - [ ] **toi** : Vue coach sur iPad : les boutons de set, de période et de poste (28 px de haut) se touchent-ils bien

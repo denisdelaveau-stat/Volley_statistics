@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#061529">
-<title>Volley Horizon · Rejoindre un club</title>
+<title>VollEYes · Rejoindre un club</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -271,7 +271,7 @@
       lang = l;
       document.body.classList.toggle('en', l === 'en');
       document.documentElement.lang = l;
-      document.title = 'Volley Horizon · ' + (l === 'en' ? 'Join a club' : 'Rejoindre un club');
+      document.title = 'VollEYes · ' + (l === 'en' ? 'Join a club' : 'Rejoindre un club');
       document.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === l)); });
       if (info) $('clubRole').textContent = ROLE[lang][info.role] || '';
       renderWelcome();

@@ -57,7 +57,7 @@ def test_spectator_registers_the_worker_and_reopens_offline(browser, server):
     assert page.evaluate("navigator.serviceWorker.ready.then(r => r.scope)") == server
     context.set_offline(True)
     page.reload()
-    assert page.title() == "Volley Horizon · Spectateur"
+    assert page.title() == "VollEYes · Spectateur"
     assert page.locator("body").inner_text().strip() != ""
     context.close()
     assert errors == []

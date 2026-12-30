@@ -67,9 +67,6 @@
   letter-spacing: -0.025em;
   white-space: nowrap;
 }
-.tm-brand b {
-  color: var(--tm-cyan);
-}
 .tm-spacer {
   width: 84px;
 }

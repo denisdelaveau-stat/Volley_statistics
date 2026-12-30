@@ -1,4 +1,4 @@
-# Volley Horizon v1.30.0
+# VollEYes v1.30.0
 
 Offline-first volleyball capture, coach, spectator, library and reporting application. It is a progressive web app made of classic browser scripts: there is no build step.
 

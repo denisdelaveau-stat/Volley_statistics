@@ -5,7 +5,7 @@
 | Spec ID | `UI-WIZARD` |
 | Status | Current |
 | Version | 1.9 |
-| Applies to | Volley Horizon v1.28.0 |
+| Applies to | VollEYes v1.28.0 |
 | Last review | 2026-12-25 |
 | Source of truth | `js/index-navigation-new-match.js` (NEW MATCH part), `index.html` (`#setupScreen`), `css/index-theme.css` |
 | Related specs | UI-HUB (entry), UI-TEAMS (teams), DOM-LINEUP (set 1 line-up), DOM-MATCH (format, first serve), UI-CAPTURE (next screen), SYS-DATA |

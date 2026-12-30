@@ -1,10 +1,10 @@
-# Volley Horizon sur Cloudflare Pages : guide gardé pour plus tard
+# VollEYes sur Cloudflare Pages : guide gardé pour plus tard
 
 **Statut :** décidé le 2026-12-23 pour la 1.0 (voir « 1 bis » de [RELEASE-1.0.md](RELEASE-1.0.md)). Rien n'est
-déployé sur Cloudflare. Choix : deux projets Pages, le site sur `volleyhorizon.fr` et l'appli sur
-`app.volleyhorizon.fr` ; domaines `.fr` et `.com`. Le script `tools/build_public.py` fabrique `dist/app` et `dist/site`.
+déployé sur Cloudflare. Choix : deux projets Pages, le site sur `volleyes.fr` et l'appli sur
+`app.volleyes.fr` ; domaines `.fr` et `.com`. Le script `tools/build_public.py` fabrique `dist/app` et `dist/site`.
 
-## Ce qui concerne Volley Horizon (à lire avant le guide)
+## Ce qui concerne VollEYes (à lire avant le guide)
 
 - **Hébergement actuel :** GitHub Pages, gardé jusqu'au contrôle sur Cloudflare.
 - **Limite de taille :** Cloudflare Pages refuse un fichier de plus de 25 Mo. L'archive du modèle vocal
@@ -31,7 +31,7 @@ Le guide reçu suit, tel quel (en anglais).
 
 ---
 
-# Volley Horizon — Cloudflare Pages deployment guide
+# VollEYes — Cloudflare Pages deployment guide
 
 **Version:** 1.0  
 **Date:** 2026-12-23  
@@ -46,12 +46,12 @@ Le guide reçu suit, tel quel (en anglais).
 - **Federation data:** a server-side, rate-limited, centrally cached scheduled synchronization only if the source's terms and reuse permissions allow it. A weekly schedule is a product preference, not legal authorization.
 - **Public pages:** club/team pages can be generated dynamically by browser JavaScript from URLs and Supabase data. No separate HTML file is needed per team.
 
-> **Platform note (December 2026):** Cloudflare's current documentation recommends **Workers Static Assets / Workers Builds for new static sites**. Pages remains supported and is the subject of this guide because Volley Horizon has selected it. Re-evaluate Workers when planning a substantial platform migration.
+> **Platform note (December 2026):** Cloudflare's current documentation recommends **Workers Static Assets / Workers Builds for new static sites**. Pages remains supported and is the subject of this guide because VollEYes has selected it. Re-evaluate Workers when planning a substantial platform migration.
 
 ## 2. Prerequisites
 
 1. Cloudflare account: <https://dash.cloudflare.com/>.
-2. GitHub account and access to the Volley Horizon source repository.
+2. GitHub account and access to the VollEYes source repository.
 3. A working website containing an entry-point `index.html`.
 4. Existing Supabase development project, with project URL and **publishable** API key.
 5. Optional: a domain registered with a domain registrar.
@@ -114,7 +114,7 @@ If it is not yet under Git, create a **private** repository on GitHub, then from
 ```bash
 git init
 git add .
-git commit -m "Prepare Volley Horizon website for deployment"
+git commit -m "Prepare VollEYes website for deployment"
 git branch -M main
 git remote add origin https://github.com/YOUR_ACCOUNT/YOUR_REPOSITORY.git
 git push -u origin main
@@ -141,7 +141,7 @@ node_modules/
 2. Open **Workers & Pages**.
 3. Choose **Create application**. Select the option to continue to **Cloudflare Pages** (the interface may prioritize Workers).
 4. Select **Import an existing Git repository**.
-5. Choose **GitHub**, authorize access, and select the Volley Horizon repository.
+5. Choose **GitHub**, authorize access, and select the VollEYes repository.
 6. Choose **Begin setup**.
 7. Configure:
 
@@ -182,7 +182,7 @@ Check these URLs on the assigned `pages.dev` domain:
 
 The frontend can contain a Supabase **project URL** and **publishable key**. These are public identifiers, **not authorization controls**. Access is controlled by SQL grants, RLS policies and authentication.
 
-Example (adapt the import to the library version already used by Volley Horizon):
+Example (adapt the import to the library version already used by VollEYes):
 
 ```js
 // Public browser configuration only; not secret credentials.

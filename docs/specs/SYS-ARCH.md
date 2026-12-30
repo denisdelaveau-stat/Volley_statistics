@@ -5,14 +5,14 @@
 | Spec ID | `SYS-ARCH` |
 | Status | Current |
 | Version | 1.23 |
-| Applies to | Volley Horizon v1.30.0 |
+| Applies to | VollEYes v1.30.0 |
 | Last review | 2026-12-27 |
 | Source of truth | `index.html`, `spectator.html`, `admin.html`, `connexion.html`, `club-request.html`, `rejoindre.html`, `aide.html`, `privacy.html`, `js/`, `vendor/`, `statistics/adapter.js`, `eslint.config.js` (global namespaces) |
 | Related specs | SYS-DATA (storage), SYS-JSON (match document), SYS-I18N, SYS-PWA, SYS-SEC, SYS-QA, SYS-SHARE, SYS-SERVER, every DOM-* and UI-* spec |
 
 ## 1. Purpose
 
-Describes how Volley Horizon is built: the pages, the modules and their load order, the shared contracts between modules
+Describes how VollEYes is built: the pages, the modules and their load order, the shared contracts between modules
 and the rules every module follows. A developer reads this first.
 
 ## 2. Scope

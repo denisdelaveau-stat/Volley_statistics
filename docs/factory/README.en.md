@@ -1,4 +1,4 @@
-# Volley Horizon software factory
+# VollEYes software factory
 
 [Version française](README.fr.md) · Specification: [SYS-FACTORY](../specs/SYS-FACTORY.md) · Last update: 2026-12-21
 

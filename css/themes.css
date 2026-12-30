@@ -140,9 +140,6 @@ html[data-theme] .home-brand {
 html[data-theme] .home-brand h1 {
   color: var(--th-text);
 }
-html[data-theme] .home-brand h1 span {
-  color: var(--th-accent);
-}
 html[data-theme] .home-brand p {
   color: var(--th-muted);
 }
@@ -840,18 +837,14 @@ a,
 html[data-tone='light'] #homeScreen .home-brand h1 {
   color: #ffffff;
 }
-html[data-theme='light'] #homeScreen .home-brand h1 span {
-  color: #9db8ff;
-}
-html[data-theme='carbon'] #homeScreen .home-brand h1 span {
-  color: #f3dca0;
-}
 
 /* ------------------------------------------------------------------ Home artwork (every theme, Nuit included)
    The official picture, untouched: in portrait its full width from the top of the screen, the brand centred just above the net, the
    cards on the floor and the floor colour below the picture; in landscape its full height on the left. */
 html:is([data-theme], :not([data-theme])) #homeScreen {
   background:
+    linear-gradient(rgba(2, 12, 58, 0.93), rgba(2, 12, 58, 0.69) 115px, rgba(2, 12, 58, 0) 190px) top / 100% 190px
+      no-repeat,
     url('../images/home/home-scene.jpg') 58% top / cover no-repeat,
     #032653 !important;
 }
@@ -894,6 +887,8 @@ html:is([data-theme], :not([data-theme])) #homeScreen::before {
 }
 #homeScreen .home-brand {
   order: 0;
+  position: relative;
+  text-shadow: none; /* the logo is a picture: no halo */
 }
 #homeScreen .home-spacer {
   order: 1;
@@ -903,4 +898,38 @@ html:is([data-theme], :not([data-theme])) #homeScreen::before {
 }
 #homeScreen .home-actions {
   order: 2;
+}
+
+/* ------------------------------------------------------------------ Brand
+   The VollEYes logo (images/brand/): white and orange on a dark ground, night blue and orange with a sharp cut on a
+   light one. The home keeps the dark version in every theme: its artwork is dark. */
+.brand-logo {
+  display: inline-block;
+  height: 1.15em;
+  width: auto;
+  vertical-align: -0.16em;
+}
+html[data-tone='light'] body .brand-logo {
+  content: url('../images/brand/volleyes-light.svg');
+}
+#homeScreen .home-brand h1 {
+  line-height: 0;
+}
+/* The pages of the clubs stay dark in every theme too. */
+html[data-tone='light'] body :is(.clubs-head, .clubs-foot, .club-head) .brand-logo {
+  content: url('../images/brand/volleyes.svg');
+}
+html body #homeScreen .home-brand .brand-logo {
+  content: url('../images/brand/volleyes.svg');
+  height: auto;
+  width: 250px;
+  max-width: 78%;
+}
+#homeScreen .home-brand p {
+  margin: 10px 0 0;
+  line-height: 0;
+}
+#homeScreen .brand-signature {
+  width: 158px;
+  height: auto;
 }

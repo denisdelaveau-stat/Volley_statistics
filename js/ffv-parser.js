@@ -1,4 +1,4 @@
-/* Volley Horizon — reader of an official FFVolley calendar page (pure: no DOM, no network, no storage).
+/* VollEYes — reader of an official FFVolley calendar page (pure: no DOM, no network, no storage).
    Spec: docs/specs/SYS-OFFICIAL.md (slice CO2).
 
    The page « vbspo_calendrier.php » of www.ffvbbeach.org is server HTML in windows-1252 with, on the same page, the

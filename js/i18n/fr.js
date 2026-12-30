@@ -1,4 +1,4 @@
-/* Volley Horizon French dictionary (default language). Keys are grouped by screen; js/i18n/en.js must have the same keys
+/* VollEYes French dictionary (default language). Keys are grouped by screen; js/i18n/en.js must have the same keys
    (checked by tests/unit/i18n.test.js). Placeholders such as {count} must be kept as they are. */
 window.VolleyI18nMessages = window.VolleyI18nMessages || {};
 window.VolleyI18nMessages.fr = {
@@ -9,7 +9,7 @@ window.VolleyI18nMessages.fr = {
   'settings.theme': 'Thème',
   'settings.splash': 'Écran de démarrage',
   'settings.splashShow': 'Afficher l’animation au lancement',
-  'settings.splashDetail': '« Voir plus loin » · une touche pour la passer',
+  'settings.splashDetail': '« See Beyond the Score » · une touche pour la passer',
   'settings.theme.night': 'NUIT',
   'settings.theme.nightDetail': 'bleu nuit · cyan',
   'settings.theme.carbon': 'CARBONE',
@@ -279,7 +279,7 @@ window.VolleyI18nMessages.fr = {
   'nav.backToSetup': 'Retour à Préparation et saisie',
   'teams.libraryLabel': 'Bibliothèque d’équipes',
   'teams.backList': 'ÉQUIPES',
-  'teams.namePlaceholder': 'ex. Volley Club Horizon',
+  'teams.namePlaceholder': 'ex. Volley Club Atlantique',
   'teams.playerNamePlaceholder': 'Nom du joueur',
   'teams.addButton': '+ AJOUTER',
   'teams.pos.setter': 'Passeur',
@@ -608,7 +608,7 @@ window.VolleyI18nMessages.fr = {
   'hub.discardStart': 'Abandonner et en démarrer un autre',
   'common.cancel': 'Annuler',
   'hub.decisionNote':
-    'Volley Horizon garde un seul match modifiable à la fois. Enregistrez ou abandonnez le match en cours avant d’en démarrer un autre.',
+    'VollEYes garde un seul match modifiable à la fois. Enregistrez ou abandonnez le match en cours avant d’en démarrer un autre.',
   'library.duplicateTitle': 'Match déjà présent',
   'library.openExisting': 'Ouvrir l’existant',
   'library.importCopy': 'Importer comme copie',
@@ -639,7 +639,7 @@ window.VolleyI18nMessages.fr = {
   'library.emptyLive': 'Aucun match en cours.',
   'library.emptyFinished': 'Aucun match terminé.',
   'library.emptyAll': 'Aucun match pour l’instant.',
-  'library.emptyAllHint': 'Importez un match Volley Horizon (JSON) pour commencer.',
+  'library.emptyAllHint': 'Importez un match VollEYes (JSON) pour commencer.',
   'library.emptyFilterHint': 'Choisissez un autre filtre.',
   'library.dateUnknown': 'date inconnue',
   'library.detailsFor': 'Détails du match {home} contre {away}',
@@ -664,7 +664,7 @@ window.VolleyI18nMessages.fr = {
   'hub.decisionText':
     'Un match est déjà en cours : {name}. Continuez-le, enregistrez-le avant d’en démarrer un autre, ou annulez.',
   'library.errorUnsafe': 'Les clés d’objet non sûres sont interdites.',
-  'library.errorStructure': 'Structure JSON Volley Horizon non prise en charge.',
+  'library.errorStructure': 'Structure JSON VollEYes non prise en charge.',
   'library.errorTeams': 'Champs d’équipe obligatoires manquants.',
   'library.importFailed': 'Échec de l’import : {reason}',
   'library.errorInvalidFile': 'fichier de match invalide.',
@@ -680,7 +680,7 @@ window.VolleyI18nMessages.fr = {
   'reports.readOnly': 'LECTURE SEULE',
   'reports.eventsCount': '{count} événements',
   'reports.colSet': 'Set',
-  'reports.generatedBy': 'Généré localement par Volley Horizon {version}.',
+  'reports.generatedBy': 'Généré localement par VollEYes {version}.',
   'hub.saveFailed': 'Échec de l’enregistrement, le match en cours est conservé : {reason}.',
   'library.importedCopy': 'Match importé comme copie en lecture seule.',
   'stats.noDetail': 'Sans détail d’action',
@@ -726,7 +726,7 @@ window.VolleyI18nMessages.fr = {
   'report.out': 'Sort',
   'report.actionLog': 'Journal des actions',
   'report.time': 'Heure',
-  'report.footer': 'Généré par Volley Horizon le {date}. Fichier autonome, aucune connexion nécessaire.',
+  'report.footer': 'Généré par VollEYes le {date}. Fichier autonome, aucune connexion nécessaire.',
   // Coach View: shell, shared parts, overview, rotations (dynamic)
   'coach.currentSetup': 'Organisation actuelle',
   'coach.fullOnlyTitle': 'Vue coach',
@@ -1571,7 +1571,7 @@ window.VolleyI18nMessages.fr = {
   'supporter.push.label': 'Me notifier quand un match commence (cet appareil)',
   'supporter.push.notConfigured': 'Les notifications ne sont pas encore disponibles.',
   'supporter.push.needsInstall':
-    'Sur iPhone et iPad, ajoute d’abord Volley Horizon à l’écran d’accueil (Partager, « Sur l’écran d’accueil »), puis ouvre-la depuis l’icône.',
+    'Sur iPhone et iPad, ajoute d’abord VollEYes à l’écran d’accueil (Partager, « Sur l’écran d’accueil »), puis ouvre-la depuis l’icône.',
   'supporter.push.unsupported': 'Ce navigateur ne sait pas recevoir de notifications.',
   'supporter.push.denied': 'Notifications refusées : autorisez-les dans les réglages de l’appareil.',
   'supporter.leaveConfirm': 'Quitter ? Vos équipes suivies seront retirées.',
@@ -1775,7 +1775,7 @@ window.VolleyI18nMessages.fr = {
   'adapter.eventsArray': 'events doit être un tableau.',
   'adapter.fixtureLineups': 'Les compositions de départ de la fixture sont déduites et non confirmées par le coach.',
   'adapter.formatCapture': 'format doit valoir "volley-live-capture".',
-  'adapter.captureVersion': 'Cette version attend un export de saisie Volley Horizon, version 1.',
+  'adapter.captureVersion': 'Cette version attend un export de saisie VollEYes, version 1.',
   'adapter.rosterRequired': 'match.team.roster est obligatoire.',
   'adapter.unknownFormat':
     'Format non reconnu : utilisez un document volley-live v2.1 (ou un export Capture v1 à migrer).',
@@ -2059,7 +2059,7 @@ window.VolleyI18nMessages.fr = {
   // Coach View — profiles (UI-COACH-PROFILES)
   'fullReport.title': 'Rapport de fin de match',
   'fullReport.playerTitle': 'Fiche joueur {player}',
-  'fullReport.runningHead': 'Volley Horizon · Rapport de fin de match',
+  'fullReport.runningHead': 'VollEYes · Rapport de fin de match',
   'fullReport.pageOf': 'Page',
   'fullReport.readOnly': 'LECTURE SEULE',
   'fullReport.partial': 'match non terminé',
@@ -2165,7 +2165,7 @@ window.VolleyI18nMessages.fr = {
   'fullReport.dqRallyEnds': 'Échanges terminés',
   'fullReport.dqOpponent': 'Échanges avec une action adverse',
   'fullReport.generation': 'Génération',
-  'fullReport.generationLine': 'Rapport {id} · généré le {time} · Volley Horizon {version}',
+  'fullReport.generationLine': 'Rapport {id} · généré le {time} · VollEYes {version}',
   'fullReport.hashLine': 'Empreinte des événements (SHA-256) : {hash} · réglages : {settings}',
   'fullReport.privacy': 'Ce fichier contient des noms de joueurs et leurs performances : partagez-le avec soin.',
   'fullReport.err_noMatch': 'Aucun match sélectionné.',
@@ -2202,7 +2202,7 @@ window.VolleyI18nMessages.fr = {
   'voice.err_extra': 'COMMANDE TROP LONGUE : numéro · action · résultat',
   'voice.err_lowConfidence': 'NON RECONNU — maintiens pour réessayer',
   'voice.err_permission':
-    'MICRO REFUSÉ : autorisez le micro pour Volley Horizon dans les réglages de l’iPad, ou utilisez un autre mode.',
+    'MICRO REFUSÉ : autorisez le micro pour VollEYes dans les réglages de l’iPad, ou utilisez un autre mode.',
   'voice.err_service': 'SERVICE VOCAL INDISPONIBLE — réessaie ou utilise un autre mode',
   'voice.err_unsupported': 'Saisie vocale indisponible sur ce navigateur : utilisez FOCUS ou POKER.',
   'voice.err_notRecorded': 'ACTION NON ENREGISTRÉE',

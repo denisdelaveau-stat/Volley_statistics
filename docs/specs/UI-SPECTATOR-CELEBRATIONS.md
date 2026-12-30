@@ -5,7 +5,7 @@
 | Spec ID | `UI-SPECTATOR-CELEBRATIONS` |
 | Status | Current |
 | Version | 1.5 |
-| Applies to | Volley Horizon v1.30.0 and later (slices C1 and C2) |
+| Applies to | VollEYes v1.30.0 and later (slices C1 and C2) |
 | Last review | 2026-12-28 |
 | Source of truth | `js/spectator-celebrations.js` (`show`, `cancel`, `badgeText`, the « Animations » check box), `css/spectator-celebrations.css`, `js/spectator-effects.js` (`qualify`, `resultOf`, `handleUpdate`, `playEffect`, the « Son » check box), `sounds/*.wav`, `tools/generate_effect_sounds.py`, `spectator.html` (`#soundCheck`, `#animCheck`), `js/spectator-core.js` (`player.firstName`) |
 | Related specs | UI-SPECTATOR (shell, header), UI-SPECTATOR-TIMELINE (FAULT card cue, sounds, deduplication), UI-SPECTATOR-VIDEO (layout E), SYS-SHARE (first name and number only in public views), SYS-DATA (device keys), SYS-I18N, SYS-DESIGN |
@@ -14,7 +14,7 @@
 
 When our team wins a point with a recorded KILL, BLOCK or ACE, the Spectator View shows a large broadcast-style overlay
 in the manner of a Japanese sports manga, so that a parent or a supporter following the match sees the action at a
-glance. Aligned on 2026-12-21 from the external brief « Volley Horizon — Spectator Action Animations v1.1 »; the look is
+glance. Aligned on 2026-12-21 from the external brief « VollEYes — Spectator Action Animations v1.1 »; the look is
 an original manga panel (no copy of an existing series: no drawing, character or logo taken from one).
 
 ## 2. Scope
