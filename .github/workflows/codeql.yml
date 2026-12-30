@@ -1,6 +1,6 @@
 name: CodeQL
 
-# Static security analysis (SYS-SEC-23): the JavaScript of the app, the Python tools and the workflows, on every pull
+# Static security analysis (SYS-SEC-18): the JavaScript of the app, the Python tools and the workflows, on every pull
 # request, every merge and each week. Findings appear under Security › Code scanning.
 on:
   push:

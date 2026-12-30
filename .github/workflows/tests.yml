@@ -4,8 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The nightly non-regression run calls the same jobs (nightly.yml, SYS-QA-22).
+  workflow_call:
 
-# Least privilege (SYS-SEC-20): the jobs only read the repository.
+# Least privilege (SYS-SEC-18): the jobs only read the repository.
 permissions:
   contents: read
 
@@ -45,11 +47,26 @@ jobs:
       - name: CSS (no new duplicate selector or !important)
         run: npm run lint:css
 
+      # The results also go to a JUnit file, read by the report of the nightly run (SYS-QA-22).
       - name: Unit tests (node:test)
-        run: npm run test:unit
+        run: |
+          mkdir -p junit
+          node --test --test-reporter=spec --test-reporter-destination=stdout \
+            --test-reporter=junit --test-reporter-destination=junit/unit.xml "tests/unit/*.test.js"
 
-      - name: Dependencies without known vulnerability (SYS-SEC-21)
-        run: npm audit --audit-level=moderate
+      - name: Dependencies without known vulnerability (SYS-SEC-18)
+        run: |
+          npm audit --json > junit/npm-audit.json || true
+          npm audit --audit-level=moderate
+
+      - name: Keep the results of the unit tests
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: junit-unit
+          path: junit/
+          if-no-files-found: ignore
+          retention-days: 7
 
   # The browser suite in three shares run at the same time (SYS-QA-21): each runner takes a third of the test files.
   browser:
@@ -98,10 +115,23 @@ jobs:
           VH_COVERAGE: coverage-js
         run: |
           set +e
-          bash tests/run_gate.sh -rfE --shard ${{ matrix.shard }}/3 2>&1 | tee pytest.log
+          bash tests/run_gate.sh -rfE --shard ${{ matrix.shard }}/3 --junitxml=junit/browser-${{ matrix.shard }}.xml 2>&1 | tee pytest.log
           status=${PIPESTATUS[0]}
           python tools/ci_annotate_failures.py pytest.log
+          # Each failure is run again alone: the report tells a real failure from an unstable test (SYS-QA-22).
+          if [ "$status" != 0 ]; then
+            python -m pytest -q --lf --junitxml=junit/rerun-${{ matrix.shard }}.xml > rerun.log 2>&1 || true
+          fi
           exit $status
+
+      - name: Keep the results of this share
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: junit-browser-${{ matrix.shard }}
+          path: junit/
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Keep the coverage of this share
         if: always()

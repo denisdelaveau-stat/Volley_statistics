@@ -1,4 +1,4 @@
-# Dependency updates (SYS-SEC-21): a pull request each week when a tool of the factory or an action has a new version;
+# Dependency updates (SYS-SEC-18): a pull request each week when a tool of the factory or an action has a new version;
 # security fixes come at once. Every update goes through the CI like any other change, and the product owner merges it.
 version: 2
 updates:

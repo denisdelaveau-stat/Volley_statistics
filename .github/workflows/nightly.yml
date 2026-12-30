@@ -1,0 +1,79 @@
+name: Nightly Non Regression
+
+# Every night the whole suite of main (lint, unit tests, the browser suite in three shares, the database checks on the
+# TEST project), then one HTML report with every test, its time and the problems to handle, sent by mail (SYS-QA-22).
+# The mail reads five repository secrets, set once by the owner in Settings → Secrets and variables → Actions, never
+# written to a file nor printed:
+#   SMTP_HOST, SMTP_PORT   the mail server (for example smtp.mail.yahoo.com and 465)
+#   SMTP_USER              the sending address
+#   SMTP_PASSWORD          an application password of that address (never the password of the account)
+#   MAIL_TO                the address that receives the report
+# Without them the report is still kept with the run (artifact « nightly-report »), and the job says so.
+# GitHub runs a scheduled workflow from the default branch only: it starts once this file is on main.
+
+on:
+  schedule:
+    - cron: "30 2 * * *" # 02:30 UTC: 03:30 in Paris in winter, 04:30 in summer
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  tests:
+    uses: ./.github/workflows/tests.yml
+
+  database:
+    uses: ./.github/workflows/test-sys-db.yml
+    secrets: inherit
+
+  report:
+    needs: [tests, database]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: junit-*
+          path: results
+
+      - name: Build the report
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python tools/nightly_report.py --junit results --audit results/junit-unit/npm-audit.json \
+            --out report.html --commit "$GITHUB_SHA" --run-url "$RUN_URL" \
+            --step "Tests (lint, unitaires, navigateur, couverture)=${{ needs.tests.result }}" \
+            --step "Base de données (TEST_SYS, pgTAP)=${{ needs.database.result }}"
+
+      - name: Keep the report with the run
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: nightly-report
+          path: report.html
+          retention-days: 30
+
+      - name: Send the report by mail
+        env:
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+        run: |
+          if [ -z "$SMTP_PASSWORD" ] || [ -z "$MAIL_TO" ]; then
+            echo "::notice::SMTP_* or MAIL_TO is not set as a repository secret: the report is kept with the run, not sent."
+            exit 0
+          fi
+          python tools/send_report.py report.html
