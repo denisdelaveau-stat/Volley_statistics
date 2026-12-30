@@ -82,7 +82,7 @@ def test_sign_up_needs_the_15_or_older_box_and_sign_in_does_not(browser):
     page.locator("[data-account-up]").click()
     page.wait_for_timeout(150)
     assert page.evaluate("window.__signUp") == "new@exemple.com"
-    assert "Confirme" in page.locator("#accMsg").inner_text()
+    assert "En attente de validation" in page.locator("#accountCard").inner_text()
     # The box stays ticked after the card redraws, and unticking it greys the button again.
     assert page.locator("#accAge").is_checked()
     page.locator("#accAge").uncheck()
