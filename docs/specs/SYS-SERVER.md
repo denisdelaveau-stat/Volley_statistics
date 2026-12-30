@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SERVER` |
 | Status | Current |
-| Version | 1.26 |
+| Version | 1.27 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-30 |
 | Source of truth | `supabase/migrations/001_core.sql` to `018_notification_claim.sql`, `supabase/functions/notify-match-start/`, `supabase/tests/database/` (pgTAP), `supabase/apply-remote.mjs`, `supabase/tests/run-remote.mjs` |
@@ -72,6 +72,7 @@ carries them.
 | `SYS-SERVER-36` | One command sets up the Web Push notifications of a project without the Supabase CLI: it makes a VAPID key pair (kept when js/push-config.js already has a public key, unless --new-keys), sets the function secrets VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT and a new random WEBHOOK_SECRET through the Management API, writes the public key into js/push-config.js, deploys notify-match-start and puts the database webhook on INSERT of match_notifications with the same secret. Without --yes it changes nothing; it stops before any change when the database webhooks are not enabled; the private key and the webhook secret are never printed or written to a file. The access token and the subject are typed by the user in the terminal. | Backlog/RELEASE-1.0 (decision 2026-12-18), user request 2026-12-28 |
 | `SYS-SERVER-37` | **Matches for the followers** (product owner 2026-12-29, migration 050). club_directory, club_public_page, team_public_results and public_match return a live match, a match to come or a result of a public team only to the signed-in account that follows that team (following a club follows all its public teams, 025); the teams and the clubs stay listed for everyone. The page tells « matchesLocked » (no public team followed) and, for each team, « locked »; team_public_results and public_match answer FOLLOW_REQUIRED. A share link (shared_match, shared_club_live) is not touched. | User request 2026-12-29 |
 | `SYS-SERVER-38` | **Accounts of the platform** (migration 051, product owner 2026-12-30). `admin_accounts` returns `confirmedAt` (null while the address is not confirmed). `admin_delete_account` (platform administrator only, preview in `admin_account_deletion_preview`) erases the account and its personal space; its matches in a club are handed to an administrator of the club. Refused: one's own account and any platform administrator (`PLATFORM_ACCOUNT`), the only administrator of a club, alone in it or not (`ONLY_ADMIN`): a club is never erased with an account. | UI-ADMIN-73 |
+| `SYS-SERVER-39` | **Confirmation told to the device** (migration 052, product owner 2026-12-30). `signup_confirmed(token)` answers a visitor whether the sign-up made with this random token of 64 hexadecimal characters is confirmed, for 7 days. An address is never accepted: nobody learns whether an address has an account. | SYS-SHARE-54 |
 
 ## 5. States, errors and edge cases
 
@@ -171,6 +172,7 @@ the user as is.
 | `SYS-SERVER-36` | `tests/unit/setup-push.test.js` (key pair, push-config, webhook SQL, subject); manual run on the TEST project |
 | `SYS-SERVER-37` | pgTAP supabase/tests/database/050_follow_gate.test.sql (17 checks: visitor, account that follows nothing, follower of a team, follower of the club) |
 | `SYS-SERVER-38` | pgTAP `supabase/tests/database/051_account_status.test.sql` (18 checks: rights, status, refusals, preview, matches kept and erased) |
+| `SYS-SERVER-39` | pgTAP `supabase/tests/database/052_signup_confirmed.test.sql` (7 checks) |
 
 ## 10. History
 
@@ -207,3 +209,4 @@ the user as is.
 | 1.24 | 2026-12-28 | Web Push setup in one command: supabase/setup-push.mjs (SYS-SERVER-36). |
 | 1.25 | 2026-12-29 | Migration 050: the matches of a public club only for the account that follows it |
 | 1.26 | 2026-12-30 | Migration 051: the state of the address of an account, and its deletion by the platform administrator |
+| 1.27 | 2026-12-30 | Migration 052: the device of a sign-up learns that the address is confirmed |

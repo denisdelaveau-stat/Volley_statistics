@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-ADMIN` |
 | Status | Current |
-| Version | 3.38 |
+| Version | 3.39 |
 | Applies to | Volley Horizon v1.30.0 (console C1, built 2026-12-18) |
 | Last review | 2026-12-30 |
 | Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`: model, kernel, shell, lists, sign-in) and its pages `js/admin-page-clubs.js`, `js/admin-page-calendar.js`, `js/admin-page-players.js`, `js/admin-page-platform.js`, `js/admin-page-staff.js`, `js/admin-page-matches.js` (`window.VolleyAdminPages`); server: `supabase/migrations/008_players.sql` (functions `admin_*`), `014_admin_console.sql` (platform reads), `019_club_media.sql` (logo and photos); `js/admin-media.js` (`window.VolleyAdminMedia`) |
@@ -39,7 +39,7 @@ bulk preparation; the capture of a match stays in the application.
 |---|---|---|
 | `UI-ADMIN-01` | **Separate page.** The page `admin.html` is distinct from the application, installed in its cache (works from the cache, reads and writes need the network), and has no link back to the application in its menu (removed 2026-12-27). | Product decision |
 | `UI-ADMIN-02` | **Sign-in.** Without a session the page shows a form (e-mail, password); a wrong answer shows « E-mail ou mot de passe incorrect. » ; without configuration it says so. The page never asks for or stores a secret other than through the account of the application. | SYS-SEC |
-| `UI-ADMIN-03` | **Club.** The administered clubs are listed by the server (`admin_clubs`); the first one is opened, a selector changes the club; an account without a club sees « Aucun club à administrer ». | SYS-SERVER |
+| `UI-ADMIN-03` | **Club.** The administered clubs are listed by the server (`admin_clubs`); the first one is opened, a selector changes the club; an account without a club is led to the application (`-74`). | SYS-SERVER |
 | `UI-ADMIN-04` | **Players list.** The page lists the players of the club, each with the position and the number of each of his memberships (column « Poste · numéro »; no team name since 2026-12-26, product owner: the team shows in the tooltip and in the sheet); a search filters on the name or on a team name, two selectors on the team and on the position; the count is shown. | Product decision |
 | `UI-ADMIN-05` | **Player sheet.** A click on a player opens a side sheet. It has no photo of the player (product owner 2026-12-26; the « ? » of the advice now serves only the logo of the club: it shows on hover or after a click, a click elsewhere closes it). It holds rename, memberships (team, position, number, each saved on change), removal from a team, addition to a team not yet joined, deletion of the player after confirmation. After a save the sheet is drawn again with the answer of the server only if it is still open on that player: a sheet closed in the meantime stays closed. | Product decision |
 | `UI-ADMIN-06` | **Board of the teams.** One column per team lists its players by number; a column « Joueurs du club » lists every player, with a search. Teams are created, renamed and deleted (confirmation; the players stay in the club). | Product decision |
@@ -108,6 +108,7 @@ bulk preparation; the capture of a match stays in the application.
 | `UI-ADMIN-71` | **Staff sections** (product owner 2026-12-28). The titles Administrateurs, Coachs and Marqueurs of the Staff list are bands: a background, a 2 px accent rule above, 13 px title in full text colour, and the number of people in a pill; on a phone they keep the same band. | product owner request |
 | `UI-ADMIN-72` | **Page « Abonnés »** (product owner 2026-12-28). The followers of the club are no longer under the Staff: the menu of the club has an entry « Abonnés » right under « Staff » (administrators only, with the count once loaded), opening a page « Abonnés » with the card of `-70`. The Staff page lists only the staff and its invitations. | User request 2026-12-28 |
 | `UI-ADMIN-73` | **Accounts: role, state and deletion** (product owner 2026-12-30). In Plateforme › Comptes the role is always filled (« Particulier » without a role in a club, « Administrateur général » for the platform). « Statut » says « E-mail à valider » or « Validé » (with the date in the detail), with filters Tous / E-mail à valider / Validés. « Supprimer le compte… » asks the server what the deletion does, shows it, and needs the word SUPPRIMER; not offered for a platform administrator; the only administrator of a club is refused with the name of the club. | Product owner |
+| `UI-ADMIN-74` | **Never for a particulier** (product owner 2026-12-30). An account that manages no club and is not the platform administrator is led to the application at once, without a screen in between, however the console was opened (address, sign-in, link of an e-mail). Only a person allowed to create a club, or who comes from the invitation of a club request (`?bienvenue=1`), sees « Créer mon club ». | Product owner |
 
 ## 5. States, errors and edge cases
 
@@ -206,6 +207,7 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | `UI-ADMIN-71` | tests/admin/test_admin_members.py::test_the_staff_section_titles_stand_out_as_a_band_with_a_count |
 | `UI-ADMIN-72` | tests/admin/test_admin_members.py::test_the_followers_have_their_own_page_apart_from_the_staff |
 | `UI-ADMIN-73` | tests/admin/test_console.py::test_the_accounts_show_whether_the_address_is_confirmed_and_filter_on_it, tests/admin/test_console.py::test_an_account_is_deleted_after_the_word_and_never_the_only_administrator_of_a_club, pgTAP 051 |
+| `UI-ADMIN-74` | tests/admin/test_admin_login.py::test_the_console_never_shows_itself_to_a_person_without_a_club, tests/admin/test_admin_login.py::test_a_confirmation_link_that_opens_the_console_leads_to_the_confirmation_page |
 
 ## 10. History
 
@@ -270,3 +272,4 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | 3.36 | 2026-12-28 | Followers on their own page « Abonnés », out of the Staff page (-72) |
 | 3.37 | 2026-12-30 | Menu: the page « Staff » is called « Effectif » (product owner 2026-12-30) |
 | 3.38 | 2026-12-30 | UI-ADMIN-73: role, state of the address and deletion in « Comptes » |
+| 3.39 | 2026-12-30 | UI-ADMIN-74: the console never shows itself to a person without a club |

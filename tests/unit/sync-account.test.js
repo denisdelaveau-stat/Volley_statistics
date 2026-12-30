@@ -359,3 +359,49 @@ test('an existing account with another password: the sign-in is not tried again 
   await A.retryHeld();
   assert.equal(tries, 1);
 });
+
+test('a sign-up sends a random token; the server confirms by it: signed in with what was typed, or the password asked', async () => {
+  const kept = {};
+  globalThis.localStorage = {
+    getItem: (k) => (k in kept ? kept[k] : null),
+    setItem: (k, v) => (kept[k] = String(v)),
+    removeItem: (k) => delete kept[k],
+  };
+  try {
+    const make = (over) => {
+      const c = fakeClient(over);
+      c.data = false;
+      c.asked = [];
+      c.rpc = async (name, a) => (c.asked.push([name, a.p_token]), { data: c.data });
+      const signUp = c.auth.signUp;
+      c.auth.signUp = (o) => ((c.sent = o), signUp(o));
+      return c;
+    };
+    const A = load({ url: 'u', key: 'k' });
+    const c = make();
+    A.use(() => c);
+    await A.signUp(' a@x.fr ', 'password1');
+    const token = c.sent.options.data.signup_token;
+    assert.match(token, /^[0-9a-f]{64}$/);
+    assert.ok(!JSON.stringify(kept).includes('password1'), 'the password is never kept');
+    assert.equal(await A.checkPending(), false);
+    assert.equal(A.pendingConfirmed(), false);
+    // The application is opened again: the password is gone, the token is kept.
+    const B = load({ url: 'u', key: 'k' });
+    const d = make();
+    d.data = true;
+    B.use(() => d);
+    await B.ready();
+    assert.equal(await B.checkPending(), true);
+    assert.deepEqual(d.asked[0], ['signup_confirmed', token]);
+    assert.equal(B.pendingConfirmed(), true, 'the password is asked');
+    assert.equal(B.signedIn(), false);
+    // The page of the sign-up, still open: signed in by itself.
+    c.data = true;
+    await A.checkPending();
+    assert.equal(A.signedIn(), true);
+    assert.deepEqual(Object.keys(kept), [], 'nothing left on the device');
+  } finally {
+    delete globalThis.localStorage;
+  }
+});

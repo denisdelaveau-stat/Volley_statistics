@@ -15,11 +15,13 @@ def test_0b_the_app_comes_configured_and_settings_signs_in(device):
     # 0b.4: the build ships the server (js/sync-config.js, S01): no server form, the sign-in is offered at once
     p.wait_for_selector("#accEmail", timeout=10000)
     assert p.locator("#accCfgUrl").count() == 0, "0b.4: the server is built in, nothing to set up"
-    p.fill("#accEmail", account_email("olivia"))  # 0b.5 (a new account: « CRÉER UN COMPTE »)
+    p.fill("#accEmail", account_email("olivia"))  # 0b.5
     p.fill("#accPassword", PASSWORD)
-    p.locator("#accAge").check()  # « J'ai 15 ans ou plus » (UI-HOME-23)
     ensure_account("olivia")  # « Confirm email » on: the account exists already, confirmed; the card signs in
-    p.locator("[data-account-in]" if account_email("olivia") in CREATED else "[data-account-up]").click()
+    if account_email("olivia") not in CREATED:  # « Confirm email » off: the sign-up page is tested apart
+        p.evaluate("([e, w]) => VolleyAccount.signUp(e, w)", [account_email("olivia"), PASSWORD])
+    else:
+        p.locator("[data-account-in]").click()
     CREATED.add(account_email("olivia"))
     p.wait_for_selector("[data-account-email]", timeout=15000)
     assert p.locator("[data-account-email]").inner_text() == account_email("olivia")

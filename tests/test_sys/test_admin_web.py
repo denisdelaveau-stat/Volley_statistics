@@ -71,7 +71,7 @@ def test_16_login_form_wrong_password_and_account_without_club(device):
     bad = admin_page(device, "samir", password="wrong-password-1")
     bad.page.wait_for_selector("text=E-mail ou mot de passe incorrect.", timeout=15000)  # 16.3
     nobody = admin_page(device, "samir")  # 16.15: a supporter (or any account without a club to manage)
-    nobody.page.wait_for_selector("text=Aucun club à administrer avec ce compte.", timeout=15000)
+    nobody.page.wait_for_url("**/index.html", timeout=15000)  # never the console (UI-ADMIN-74)
     assert nobody.errors == []
 
 
@@ -201,7 +201,7 @@ def test_16_players_teams_memberships(club, device, run_id):
 @needs_database
 def test_16_rights_of_the_other_accounts(club, device):
     bruno = admin_page(device, "bruno")  # 16.16: no club of his own, never Alice's
-    bruno.page.wait_for_selector("text=Aucun club à administrer avec ce compte.", timeout=15000)
+    bruno.page.wait_for_url("**/index.html", timeout=15000)  # UI-ADMIN-74
     paul = admin_page(device, "paul")  # 16.20: the platform administrator sees every club
     paul.page.wait_for_selector("#adClub", timeout=15000)
     assert club["club"] in [o.get_attribute("value") for o in paul.page.locator("#adClub option").all()]

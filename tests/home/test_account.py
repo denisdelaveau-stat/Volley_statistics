@@ -90,17 +90,16 @@ def test_sign_in_shows_the_account_and_the_home_pill_then_sign_out_hides_them(br
     assert errors == []
 
 
-def test_sign_up_with_confirmation_tells_the_user_to_confirm_the_e_mail(browser):
+def test_create_an_account_opens_the_choice_of_the_type_of_account(browser):
+    """UI-HOME-33: the card creates no account by itself; « Connexion » asks who the person is first."""
     page, errors = open_app(browser)
     page.locator("#homeSettings").click()
     unfold_account(page)
-    page.fill("#accEmail", "new@exemple.com")
-    page.fill("#accPassword", "good-password")
-    page.locator("#accAge").check()
     page.locator("[data-account-up]").click()
-    page.wait_for_timeout(150)
-    assert "En attente de validation" in page.locator("#accountCard").inner_text()
-    assert page.locator("#homeAccountPill").is_hidden()
+    page.wait_for_selector("#formKind", state="visible")
+    assert "connexion.html" in page.url and page.locator("#paneIn").is_hidden()
+    page.locator("header a.back").click()
+    page.wait_for_url("**/index.html")
     assert errors == []
 
 
@@ -117,16 +116,14 @@ def test_card_fits_a_phone_and_an_ipad_without_horizontal_scroll(browser):
 
 def test_the_account_card_has_no_link_by_e_mail_button_only_the_password_form(browser):
     # UI-HOME-26 (2026-12-28): the card of Settings has no « RECEVOIR UN LIEN PAR E-MAIL » (the link stays in the sheet of
-    # the spectator who follows a team); e-mail, the 15-year box, the password, then the two buttons
+    # the spectator who follows a team); e-mail, password, then the two buttons (the 15-year box is in « Connexion »)
     page, errors = open_app(browser)
     page.locator("#homeSettings").click()
     unfold_account(page)
     assert page.locator("[data-account-link]").count() == 0
     assert "LIEN PAR E-MAIL" not in page.locator("#accountCard").inner_text().upper()
-    order = page.evaluate("[...document.querySelectorAll('#accEmail, #accAge, #accPassword, [data-account-in], [data-account-up]')].map(e => e.id || (e.hasAttribute('data-account-in') ? 'in' : 'up'))")
-    assert order == ["accEmail", "accAge", "accPassword", "in", "up"]
-    assert page.locator("[data-account-up]").is_disabled(), "creating an account needs the box"
-    page.locator("#accAge").check()
+    order = page.evaluate("[...document.querySelectorAll('#accEmail, #accPassword, [data-account-in], [data-account-up]')].map(e => e.id || (e.hasAttribute('data-account-in') ? 'in' : 'up'))")
+    assert order == ["accEmail", "accPassword", "in", "up"]
     assert page.locator("[data-account-up]").is_enabled()
     assert page.evaluate("window.__otp") is None
     assert errors == []
@@ -238,10 +235,7 @@ def test_a_sign_up_waits_for_the_validation_by_e_mail_until_the_sign_in(browser)
     page, errors = open_app(browser)
     page.locator("#homeSettings").click()
     unfold_account(page)
-    page.fill("#accEmail", "paul@exemple.fr")
-    page.fill("#accPassword", "motdepasse")
-    page.locator("#accAge").check()
-    page.locator("[data-account-up]").click()
+    page.evaluate("VolleyAccount.signUp('paul@exemple.fr', 'motdepasse')")
     page.wait_for_selector("[data-account-resend]")
     page.reload()
     page.wait_for_function("/E-MAIL À VALIDER/.test(document.getElementById('homeAccountPill').innerText)")
@@ -254,3 +248,90 @@ def test_a_sign_up_waits_for_the_validation_by_e_mail_until_the_sign_in(browser)
     page.wait_for_function("!/attente/.test(document.querySelector('[data-account-fold]').innerText)")
     assert page.evaluate("localStorage.getItem('volleyLive.pendingEmail.v1')") is None
     assert errors == []
+
+
+CONFIRMED_ELSEWHERE = """() => { const c = VolleyAccount.client(); window.__confirmed = false;
+  c.rpc = async (n) => ({ data: n === 'signup_confirmed' ? window.__confirmed : null }); }"""
+
+
+def test_the_application_follows_the_confirmation_made_on_another_device(browser):
+    """SYS-SHARE-54: nothing to do in the application, no reload and no return to the page."""
+    page, errors = open_app(browser)
+    page.evaluate(CONFIRMED_ELSEWHERE)
+    page.evaluate("VolleyAccount.signUp('paul@exemple.fr', 'motdepasse')")
+    page.wait_for_function("/E-MAIL À VALIDER/.test(document.getElementById('homeAccountPill').innerText)")
+    page.evaluate("window.__confirmed = true")
+    page.wait_for_function("VolleyAccount.signedIn() && !/VALID/.test(document.getElementById('homeAccountPill').innerText)", timeout=9000)
+    assert errors == []
+
+
+def sign_up_then_confirm_while_the_application_is_closed(browser, before_reload=None):
+    page, errors = open_app(browser)
+    page.evaluate("VolleyAccount.signUp('paul@exemple.fr', 'motdepasse')")
+    page.wait_for_function("/E-MAIL À VALIDER/.test(document.getElementById('homeAccountPill').innerText)")
+    if before_reload:
+        page.evaluate(before_reload)
+    page.reload()
+    page.evaluate(CONFIRMED_ELSEWHERE)
+    page.evaluate("window.__confirmed = true")
+    return page, errors
+
+
+def test_opened_again_after_the_confirmation_the_application_is_signed_in(browser):
+    """Product owner, 2026-12-30: the account is asked in the app, confirmed from the e-mail, then the app is signed in."""
+    page, errors = sign_up_then_confirm_while_the_application_is_closed(browser)
+    page.wait_for_function("VolleyAccount.signedIn()", timeout=9000)
+    page.wait_for_function("!/VALID/.test(document.getElementById('homeAccountPill').innerText)")
+    assert page.evaluate("Object.keys(localStorage).filter(k => /pending/.test(k)).length") == 0
+    left = """() => new Promise(done => { const o = indexedDB.open('vh-pending-signup', 1);
+      o.onsuccess = () => { const r = o.result.transaction('one').objectStore('one').count(); r.onsuccess = () => { o.result.close(); done(r.result); }; }; })"""
+    assert page.evaluate(left) == 0, "the password does not stay on the device"
+    assert errors == []
+
+
+def test_the_waiting_password_is_never_readable_on_the_device(browser):
+    page, errors = open_app(browser)
+    page.evaluate("VolleyAccount.signUp('paul@exemple.fr', 'motdepasse')")
+    kept = page.evaluate("""() => new Promise(done => { const o = indexedDB.open('vh-pending-signup', 1);
+      o.onsuccess = () => { const r = o.result.transaction('one').objectStore('one').get('pending'); r.onsuccess = () => { o.result.close();
+        done([r.result.key.extractable, new TextDecoder().decode(r.result.data), JSON.stringify(localStorage)]); }; }; })""")
+    assert kept[0] is False and "motdepasse" not in kept[1] and "motdepasse" not in kept[2]
+    assert errors == []
+
+
+def test_without_the_kept_password_the_application_asks_only_for_it(browser):
+    page, errors = sign_up_then_confirm_while_the_application_is_closed(
+        browser, "new Promise(d => { indexedDB.deleteDatabase('vh-pending-signup').onsuccess = d; })")
+    page.wait_for_function("/E-MAIL VALIDÉ/.test(document.getElementById('homeAccountPill').innerText)", timeout=9000)
+    page.locator("#homeSettings").click()
+    unfold_account(page)
+    assert "E‑mail validé" in page.locator("[data-account-fold]").inner_text()
+    assert page.input_value("#accEmail") == "paul@exemple.fr" and page.locator("[data-account-resend]").count() == 0
+    page.fill("#accPassword", "motdepasse")
+    page.locator("[data-account-in]").click()
+    page.wait_for_function("VolleyAccount.signedIn()")
+    assert errors == []
+
+
+def test_the_whole_way_from_the_application_to_the_signed_in_application(browser):
+    """The account is created from the app, confirmed on another device, and the app is signed in: nothing typed twice."""
+    page, errors = open_app(browser)
+    page.locator("#homeSettings").click()
+    unfold_account(page)
+    page.locator("[data-account-up]").click()
+    page.wait_for_selector("#formKind", state="visible")
+    page.check("#kSolo")
+    page.click("#kindGo")
+    page.fill("#upEmail", "paul@exemple.fr")
+    page.fill("#upPass", "motdepasse")
+    page.check("#upAge")
+    page.check("#upPriv")
+    page.click("#upGo")
+    page.wait_for_selector("#paneConf", state="visible")
+    page.locator("header a.back").click()  # back to the app before the e-mail is opened
+    page.wait_for_function("/E-MAIL À VALIDER/.test((document.getElementById('homeAccountPill') || {}).innerText)")
+    page.evaluate(CONFIRMED_ELSEWHERE)
+    page.evaluate("window.__confirmed = true")
+    page.wait_for_function("VolleyAccount.signedIn()", timeout=9000)
+    assert page.evaluate("VolleyAccount.state().email") == "paul@exemple.fr"
+    assert "admin.html" not in page.url and errors == []

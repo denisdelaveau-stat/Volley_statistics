@@ -53,7 +53,9 @@
     if (signedIn()) {
       held = null;
       try {
+        if (root.localStorage.getItem(PENDING)) forgetHeld();
         root.localStorage.removeItem(PENDING);
+        root.localStorage.removeItem(TOKEN);
       } catch (e) {
         /* nothing kept */
       }
@@ -134,6 +136,8 @@
             session = (r && r.data && r.data.session) || null;
             dropCode();
             notify();
+            checkPending(); // a sign-up of an earlier visit
+            watch();
             return state();
           },
           function () {
@@ -150,7 +154,8 @@
     if (e.code === 'email_not_confirmed' || /email not confirmed/i.test(e.message || '')) return UNCONFIRMED;
     return e.message || String(e);
   }
-  // The page « Connexion » (« ?valide=1 »: it says that the account is active) receives the link of the confirmation e-mail, whatever the screen of the sign-up.
+  // The page « Connexion » (« ?valide=1 »: it says that the account is active) receives the link of the confirmation
+  // e-mail, whatever the screen of the sign-up.
   function confirmPage() {
     var l = root.location;
     return l && l.href
@@ -178,35 +183,181 @@
     } catch (e) {
       /* nothing kept: the message of the moment is still shown */
     }
-    if (waits) notify();
+    if (waits) {
+      confirmed = false;
+      notify();
+      watch();
+    }
     return r;
   }
   function answerFor(email, password, promise) {
     return answer(promise).then(function (r) {
-      held = r.needsConfirmation || r.error === UNCONFIRMED ? { email: email, password: password } : null;
-      return keepPending(email, r);
+      var waits = r.needsConfirmation || r.error === UNCONFIRMED;
+      held = waits ? { email: email, password: password } : null;
+      keepPending(email, r);
+      return waits
+        ? keepHeld(held).then(function () {
+            return r;
+          })
+        : r;
     });
   }
-  // The link of the e-mail often opens in another browser than the application (mail application, installed application):
-  // the address is confirmed there and this page is not told. When the person comes back to it, the sign-in is tried
-  // again with what they typed, kept in the memory of the page only, never on the device (SYS-SHARE-53).
-  var held = null,
+  // The link of the e-mail often opens in another browser or on another device than the application: the address is
+  // confirmed there and this page is not told. The device made a random token at the sign-up and asks the server about
+  // it (signup_confirmed, migration 052) every 5 seconds while the page is shown (SYS-SHARE-54). Once confirmed, the
+  // sign-in is done with what the person typed at the sign-up: nothing to type again, even when the application was
+  // closed meanwhile. The password waits encrypted on this device only (AES-GCM, a key that no script can read out,
+  // IndexedDB), a day at most, and is erased at the sign-in; without it the screens ask for it.
+  var TOKEN = 'volleyLive.pendingToken.v1',
+    WATCH_MS = 5000,
+    confirmed = false,
+    timer = null,
+    held = null,
     trying = false;
+  var VAULT = 'vh-pending-signup',
+    VAULT_MS = 24 * 3600 * 1000;
+  function vault(mode, act) {
+    return new Promise(function (resolve, reject) {
+      if (!root.indexedDB || !root.crypto || !root.crypto.subtle) return resolve(null);
+      var open = root.indexedDB.open(VAULT, 1);
+      open.onupgradeneeded = function () {
+        open.result.createObjectStore('one');
+      };
+      open.onerror = reject;
+      open.onsuccess = function () {
+        var db = open.result,
+          tx = db.transaction('one', mode),
+          rq = act(tx.objectStore('one'));
+        tx.oncomplete = function () {
+          db.close();
+          resolve(rq.result);
+        };
+        tx.onerror = tx.onabort = function () {
+          db.close();
+          reject(tx.error);
+        };
+      };
+    }).catch(function () {
+      return null; // private browsing: the memory of the page is enough while it stays open
+    });
+  }
+  function keepHeld(h) {
+    if (!root.indexedDB || !root.crypto || !root.crypto.subtle) return Promise.resolve(null);
+    var iv = root.crypto.getRandomValues(new Uint8Array(12)),
+      key;
+    return root.crypto.subtle
+      .generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])
+      .then(function (k) {
+        key = k;
+        return root.crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new root.TextEncoder().encode(h.password));
+      })
+      .then(function (data) {
+        if (held !== h) return null; // signed in, or another sign-up, meanwhile
+        return vault('readwrite', function (s) {
+          return s.put({ email: h.email, key: key, iv: iv, data: data, at: Date.now() }, 'pending');
+        });
+      })
+      .catch(function () {
+        return null;
+      });
+  }
+  function forgetHeld() {
+    held = null;
+    return vault('readwrite', function (s) {
+      return s.delete('pending');
+    });
+  }
+  // What was typed at the sign-up, read again after a reload.
+  function loadHeld() {
+    if (held) return Promise.resolve(held);
+    return vault('readonly', function (s) {
+      return s.get('pending');
+    }).then(function (o) {
+      if (!o) return null;
+      if (String(o.email).trim() !== pendingEmail() || Date.now() - o.at > VAULT_MS) return forgetHeld();
+      return root.crypto.subtle.decrypt({ name: 'AES-GCM', iv: o.iv }, o.key, o.data).then(
+        function (d) {
+          held = { email: o.email, password: new root.TextDecoder().decode(d) };
+          return held;
+        },
+        function () {
+          return forgetHeld();
+        }
+      );
+    });
+  }
+  function newToken(email) {
+    var bytes = root.crypto.getRandomValues(new Uint8Array(32)),
+      token = Array.prototype.map
+        .call(bytes, function (b) {
+          return (b < 16 ? '0' : '') + b.toString(16);
+        })
+        .join('');
+    try {
+      root.localStorage.setItem(TOKEN, JSON.stringify({ email: String(email).trim(), token: token }));
+    } catch (e) {
+      /* nothing kept: the return to the page still tries the sign-in */
+    }
+    return token;
+  }
+  function pendingToken() {
+    var email = pendingEmail(),
+      o = email && readJson(TOKEN);
+    return o && o.email === email ? o.token : '';
+  }
+  function hidden() {
+    return !!(root.document && root.document.visibilityState === 'hidden');
+  }
+  function checkPending() {
+    var c = client,
+      token = pendingToken();
+    if (!c || !c.rpc || !token || confirmed) return Promise.resolve(confirmed);
+    return Promise.resolve(c.rpc('signup_confirmed', { p_token: token })).then(
+      function (r) {
+        if (!r || r.data !== true || signedIn() || pendingToken() !== token) return false;
+        confirmed = true;
+        return loadHeld()
+          .then(retryHeld)
+          .then(function () {
+            if (!signedIn()) notify();
+            return true;
+          });
+      },
+      function () {
+        return false;
+      }
+    );
+  }
+  // One check at a time, only while something waits; nothing is asked while the page is hidden.
+  function watch() {
+    if (timer || !root.document || confirmed || !pendingToken()) return;
+    timer = root.setTimeout(function () {
+      (hidden() ? Promise.resolve() : checkPending()).then(function () {
+        timer = null;
+        watch();
+      });
+    }, WATCH_MS);
+  }
   function retryHeld() {
     var c = client;
-    if (!held || trying || !c || signedIn() || (root.document && root.document.visibilityState === 'hidden')) return NO;
+    if (!held || trying || !c || signedIn() || hidden()) return NO;
     var h = held;
     trying = true;
     return answer(c.auth.signInWithPassword({ email: h.email, password: h.password })).then(function (r) {
       trying = false;
       // Another refusal (wrong password of an existing account): not asked again. No network: the next return will do.
-      if (held === h && (r.ok || /invalid/i.test(r.error))) held = null;
+      if (held === h && (r.ok || /invalid/i.test(r.error))) forgetHeld();
       return r;
     });
   }
   if (root.document && root.document.addEventListener) {
-    root.document.addEventListener('visibilitychange', retryHeld);
-    if (root.addEventListener) root.addEventListener('focus', retryHeld);
+    var back = function () {
+      if (hidden()) return;
+      if (pendingToken()) checkPending();
+      else retryHeld();
+    };
+    root.document.addEventListener('visibilitychange', back);
+    if (root.addEventListener) root.addEventListener('focus', back);
   }
   function answer(promise) {
     return Promise.resolve(promise).then(
@@ -295,10 +446,16 @@
     signUp: function (email, password, redirectTo) {
       var c = need(),
         options = { emailRedirectTo: redirectTo || confirmPage() };
+      if (c) options.data = { signup_token: newToken(email) };
       return c ? answerFor(email, password, c.auth.signUp({ email: email, password: password, options: options })) : NO;
     },
     UNCONFIRMED: UNCONFIRMED,
     pendingEmail: pendingEmail,
+    // True when the address of the waiting sign-up has been confirmed and only the password is missing.
+    pendingConfirmed: function () {
+      return confirmed && !!pendingEmail();
+    },
+    checkPending: checkPending,
     retryHeld: retryHeld,
     // Sends the confirmation e-mail again. Resolves { ok } or { ok: false, error }.
     resendConfirmation: function (email, redirectTo) {

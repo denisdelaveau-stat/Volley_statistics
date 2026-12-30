@@ -66,27 +66,13 @@ def open_app(browser, signed_in=False, width=390, height=844):
     return page, errors
 
 
-def test_sign_up_needs_the_15_or_older_box_and_sign_in_does_not(browser):
+def test_the_account_card_leaves_the_15_or_older_box_to_the_sign_up_page(browser):
+    # The box and the privacy acceptance are asked by « Connexion » (tests/home/test_connexion_page.py).
     page, errors = open_app(browser)
     page.locator("#homeSettings").click()
     unfold_account(page)
-    card = page.locator("#accountCard")
-    assert "J’ai 15 ans ou plus" in card.inner_text()
-    assert card.locator("a.acc-link").get_attribute("href") == "privacy.html"
-    assert page.locator("[data-account-up]").is_disabled()
-    assert page.locator("[data-account-in]").is_enabled()
-    page.fill("#accEmail", "new@exemple.com")
-    page.fill("#accPassword", "good-password")
-    page.locator("#accAge").check()
-    assert page.locator("[data-account-up]").is_enabled()
-    page.locator("[data-account-up]").click()
-    page.wait_for_timeout(150)
-    assert page.evaluate("window.__signUp") == "new@exemple.com"
-    assert "En attente de validation" in page.locator("#accountCard").inner_text()
-    # The box stays ticked after the card redraws, and unticking it greys the button again.
-    assert page.locator("#accAge").is_checked()
-    page.locator("#accAge").uncheck()
-    assert page.locator("[data-account-up]").is_disabled()
+    assert page.locator("#accAge").count() == 0
+    assert page.locator("[data-account-up]").is_enabled() and page.locator("[data-account-in]").is_enabled()
     assert errors == []
 
 
