@@ -96,6 +96,8 @@ window.VolleyI18nMessages.en = {
   'settings.account.open': 'Sign in',
   'settings.account.manage': 'Manage',
   'settings.account.out': 'Not signed in',
+  'settings.account.waiting': 'Waiting for confirmation (e‑mail)',
+  'settings.account.waitingHint': 'Open the link sent to {email} to activate your account.',
   'settings.account.outHint':
     'Without an account, matches stay on this device. With an account, they can be synchronized and found on another device.',
   'settings.account.unconfigured':
@@ -184,6 +186,7 @@ window.VolleyI18nMessages.en = {
   'home.help': 'Help',
   'home.account.title': 'Signed in: {email}',
   'home.account.label': 'SIGNED IN',
+  'home.account.waiting': 'E-MAIL TO CONFIRM',
   'home.sync.ok': 'UP TO DATE',
   'home.sync.pending': '{n} PENDING',
   'home.sync.offline': 'OFFLINE · {n}',

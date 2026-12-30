@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.32 |
+| Version | 1.33 |
 | Applies to | Volley Horizon v1.29.0 |
-| Last review | 2026-12-24 |
+| Last review | 2026-12-30 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
 | Related specs | SYS-ARCH, SYS-JSON (exported and imported documents), DOM-MATCH, DOM-LINEUP, DOM-SUBS, DOM-LIBERO, UI-* |
 
@@ -86,6 +86,7 @@ SYS-SHARE and SYS-SERVER.
 | `theme` = `volleyLive.theme.v1` | local | Settings | `night`, `carbon` or `light`; a stored `cement` / `ciment` / `intense` is migrated to `light`; any other value means `night` (SYS-DESIGN-09) |
 | `splash` = `volleyLive.splash.v1` | local | Settings, `js/splash.js` | `on` or `off`; absent means `on`: the launch animation plays (UI-HOME-21, -28) |
 | `reset` = `volleyLive.reset.v1` | local | `js/sync-account.js` | time (ms) of the last « Mot de passe oublié ? » request; a link used within an hour opens the new password (UI-HOME-29); removed once the password is saved or the box cancelled |
+| `pendingEmail` = `volleyLive.pendingEmail.v1` | local | `js/sync-account.js` | The address of a sign-up not confirmed yet, for « En attente de validation (e-mail) » (SYS-SHARE-52); removed at the sign-in |
 | `playerTiers` = `volleyLive.playerTiers.v1` | none | Retired on 2026-12-09 (UI-PLAYER-CARD-114) | The key is no longer written nor read; a copy left on a device changes nothing |
 | `spectatorSound` = `volleylive.spectator.soundEnabled` | local | Spectator View | `true` / `false`: « Son » check box of the live effects and results, default ON (UI-SPECTATOR-TIMELINE-20) |
 | `spectatorAnimations` = `volleySpectator.animations.enabled` | local | Spectator View | `true` / `false`: « Anim. » check box of the action overlays, checked by default (UI-SPECTATOR-CELEBRATIONS-40) |
@@ -212,3 +213,4 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.30 | 2026-12-23 | The `testMode` key is removed with the TEST mode (passe 1.0 saisie, S02). |
 | 1.31 | 2026-12-23 | Passe 1.0 saisie (S07): `runtimeMode` no longer takes GAMEPAD (a stored one opens the default mode); `gamepadConfig` is for the physical controller. |
 | 1.32 | 2026-12-24 | `theme`: `intense` removed, migrated to `light`. |
+| 1.33 | 2026-12-30 | Key pendingEmail (SYS-SHARE-52) |

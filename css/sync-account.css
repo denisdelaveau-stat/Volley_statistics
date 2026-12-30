@@ -59,6 +59,12 @@
   letter-spacing: 0.04em;
   cursor: pointer;
 }
+/* « E-MAIL À VALIDER » is longer: under the name of the app on a phone, not over it. */
+@media (max-width: 600px) {
+  #homeScreen .home-account-pill.waits {
+    top: calc(env(safe-area-inset-top, 0px) + 58px);
+  }
+}
 #homeScreen .home-account-pill[hidden] {
   display: none;
 }
@@ -598,7 +604,8 @@
 .su-account .acc-fold-text .field-label {
   margin: 0;
 }
-.su-account .acc-fold-text b {
+.su-account .acc-fold-text b,
+.su-account .acc-fold-text small {
   overflow-wrap: anywhere;
 }
 .su-account .acc-fold-go {

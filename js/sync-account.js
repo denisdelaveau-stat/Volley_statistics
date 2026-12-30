@@ -49,6 +49,13 @@
     return client;
   }
   function notify() {
+    // Signed in by the link of the e-mail: nothing waits any more.
+    if (signedIn())
+      try {
+        root.localStorage.removeItem(PENDING);
+      } catch (e) {
+        /* nothing kept */
+      }
     var s = state();
     listeners.slice().forEach(function (fn) {
       fn(s);
@@ -151,6 +158,32 @@
           .replace(/[^/]*$/, '') + 'connexion.html'
       : undefined;
   }
+  // The address of a sign-up not confirmed yet, kept on the device: the screens say « En attente de validation (e-mail) »
+  // until the account is signed in (product owner, 2026-12-30).
+  var PENDING = 'volleyLive.pendingEmail.v1';
+  function pendingEmail() {
+    try {
+      return signedIn() ? '' : root.localStorage.getItem(PENDING) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+  function keepPending(email, r) {
+    var waits = r.needsConfirmation || r.error === UNCONFIRMED;
+    try {
+      if (waits) root.localStorage.setItem(PENDING, String(email).trim());
+      else if (r.ok) root.localStorage.removeItem(PENDING);
+    } catch (e) {
+      /* nothing kept: the message of the moment is still shown */
+    }
+    if (waits) notify();
+    return r;
+  }
+  function answerFor(email, promise) {
+    return answer(promise).then(function (r) {
+      return keepPending(email, r);
+    });
+  }
   function answer(promise) {
     return Promise.resolve(promise).then(
       function (r) {
@@ -238,9 +271,10 @@
     signUp: function (email, password, redirectTo) {
       var c = need(),
         options = { emailRedirectTo: redirectTo || confirmPage() };
-      return c ? answer(c.auth.signUp({ email: email, password: password, options: options })) : NO;
+      return c ? answerFor(email, c.auth.signUp({ email: email, password: password, options: options })) : NO;
     },
     UNCONFIRMED: UNCONFIRMED,
+    pendingEmail: pendingEmail,
     // Sends the confirmation e-mail again. Resolves { ok } or { ok: false, error }.
     resendConfirmation: function (email, redirectTo) {
       var c = need();
@@ -338,7 +372,7 @@
     },
     signIn: function (email, password) {
       var c = need();
-      return c ? answer(c.auth.signInWithPassword({ email: email, password: password })) : NO;
+      return c ? answerFor(email, c.auth.signInWithPassword({ email: email, password: password })) : NO;
     },
     signOut: function () {
       var c = need();
