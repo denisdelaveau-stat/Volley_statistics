@@ -751,7 +751,7 @@
   var TITLES = {
     overview: 'Vue d’ensemble',
     clubs: 'Clubs',
-    members: 'Staff',
+    members: 'Effectif',
     followers: 'Abonnés',
     'club-matches': 'Matchs',
     'team-list': 'Équipes',
@@ -873,7 +873,7 @@
       '<small class="ad-nav-h">CLUB</small>' +
       navLink('overview', 'Vue d’ensemble') +
       (K.singleClub() ? navLink('clubs', 'Club') : navLink('clubs', 'Clubs', state.clubs.length)) +
-      (d && isAdmin() ? navLink('members', 'Staff', K.membersCount()) : '') + // UI-ADMIN-55: right under the club
+      (d && isAdmin() ? navLink('members', 'Effectif', K.membersCount()) : '') + // UI-ADMIN-55: right under the club
       (d && isAdmin() ? navLink('followers', 'Abonnés', K.followersCount()) : '') +
       // Order of the product owner, 2026-12-26 (UI-ADMIN-55): Club, Staff, Équipes, Joueurs, Composition, Matchs,
       // Calendrier.

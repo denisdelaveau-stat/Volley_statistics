@@ -409,7 +409,7 @@
       }
       renderShell(
         headHtml(
-          'Staff',
+          'Effectif',
           m && m.data
             ? plural(m.data.members.length, 'membre', 'membres') +
                 (waiting(m.data).length

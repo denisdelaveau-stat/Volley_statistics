@@ -25,6 +25,7 @@ def open_wizard(browser, configured=True, signed_in=False, init=None):
     page.evaluate(LIBRARY)
     page.reload()
     page.wait_for_timeout(250)
+    page.evaluate("VolleyRole.set('admin')")  # the staff of a club: the account of the stub has no club (js/role-account.js)
     page.click("#homeSetupCapture")
     page.click("#setupMatchCapture")
     page.click("#homeNew")

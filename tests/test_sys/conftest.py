@@ -53,12 +53,19 @@ def device(_chromium):
     def make(kind, who=None, role="admin", configured=True, hash=""):
         context = _chromium.new_context(**VIEWPORTS[kind])
         contexts.append(context)
+        if role:
+            # The accounts of the run have no club: the app makes them PARTICULIER (js/role-account.js, UI-HOME-32). The
+            # device keeps the role the test needs, whatever the account answers; role=None leaves the app decide.
+            context.add_init_script(
+                "document.addEventListener('volleylive:role', e => { if (e.detail !== '%s') window.VolleyRole.set('%s'); });"
+                % (role, role)
+            )
         page = context.new_page()
         page.goto(APP_URI)
         page.evaluate(
             "([cfg, role]) => { localStorage.clear(); sessionStorage.clear();"
             " if (cfg) localStorage.setItem('volleyLive.syncConfig.v1', JSON.stringify(cfg));"
-            " localStorage.setItem('volleyLive.role.v1', JSON.stringify(role)); sessionStorage.setItem('vhSplashShown', '1'); }",
+            " if (role) localStorage.setItem('volleyLive.role.v1', JSON.stringify(role)); sessionStorage.setItem('vhSplashShown', '1'); }",
             [{"url": URL, "key": KEY} if configured else None, role],
         )
         if hash:  # a new document, as when the link is opened from a message (a hash change alone does not reload)

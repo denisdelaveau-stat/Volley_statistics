@@ -3,6 +3,7 @@ UI-CAPTURE-27, UI-LIBRARY-31; Backlog/RELEASE-1.0.md §2).
 - SCORE: the phone records two points with the team buttons (authors T and A, no action); the server keeps them and the
   entry mode; the PC opens it in the Spectator View, then lists it with « SCORE » and « serveur » and the Spectator View only.
 - JOUEUR: a point of the tile T (another player of our team: an action, no player number) reaches the server as it is."""
+import pytest
 from sys_support import APP_URI, needs_server
 
 pytestmark = needs_server
@@ -111,3 +112,22 @@ def test_a_team_point_of_the_player_mode_reaches_the_server(device, run_id):
         phone.page.goto(APP_URI)
         phone.page.evaluate("window.VolleyAccount.ready()")
         phone.rpc("delete_match", {"p_match_id": match_id})
+
+
+@pytest.mark.db  # run on every pull request too (test-sys-db.yml), not only at night
+def test_an_account_with_no_club_is_a_particulier_and_enters_a_score_or_a_player_only(device):
+    """UI-HOME-32 on the real server: the role comes from the clubs of the account, the personal club does not count."""
+    p = device("iphone", role=None).page
+    p.wait_for_function("window.VolleyRole.current() === 'spectator'")
+    assert not p.locator("#homeSetupCapture").is_visible()
+    phone = device("iphone", "nour", role=None)
+    p = phone.page
+    p.wait_for_function("window.VolleyRole.current() === 'person'")
+    phone.seed_team()
+    p.wait_for_function("window.VolleyRole.current() === 'person'")
+    assert not p.locator("#homeInsights").is_visible()
+    p.click("#homeSetupCapture")
+    p.click("#setupMatchCapture")
+    p.click("#homeNew")
+    modes = p.locator("[data-entry-mode]").evaluate_all("b => b.map(x => x.dataset.entryMode)")
+    assert modes == ["SCORE", "PLAYER"]

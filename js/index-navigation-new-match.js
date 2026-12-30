@@ -562,12 +562,20 @@
       PLAYER: 'wizard.entryPLAYERDetail',
       FULL: 'wizard.entryFULLDetail',
     };
+  // A person (a signed-in account with no staff role, js/role-account.js) enters a score or one player; the whole match
+  // (presence, rotation, every action) is for the staff of a club.
+  function personRole() {
+    return !!(window.VolleyRole && window.VolleyRole.current() === 'person');
+  }
+  function entryModes() {
+    return personRole() ? ['SCORE', 'PLAYER'] : ['SCORE', 'PLAYER', 'FULL'];
+  }
   function entryHtml() {
     return (
       '<div class="su-card su-entry" role="radiogroup" aria-label="' +
       esc(i18n.t('wizard.entryTitle')) +
       '">' +
-      ['SCORE', 'PLAYER', 'FULL']
+      entryModes()
         .map(function (m) {
           var on = S.entry === m;
           return (
@@ -879,7 +887,7 @@
   function openSetup() {
     S = {
       step: -1,
-      entry: 'FULL',
+      entry: personRole() ? 'SCORE' : 'FULL',
       setsToWin: settingsGet().setsToWin,
       focus: null,
       focusZone: null,

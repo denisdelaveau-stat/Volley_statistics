@@ -1,14 +1,15 @@
 /* VolleyLive role: window.VolleyRole. Who is using the app: SCORER (prepares and captures matches), COACH (analyses and
-   consults them), SPECTATOR (watches matches) or ADMIN (all the roles at once: every card of the home). The role chooses the cards of the home screen (css/index-theme.css, keyed
+   consults them), SPECTATOR (watches matches), PERSON (an account with no club: a score or one player) or ADMIN (all the
+   roles at once: every card of the home). The account gives it (js/role-account.js), the user never does. It chooses the cards of the home screen (css/index-theme.css, keyed
    on html[data-role]); it grants nothing by itself: every screen is still reachable from a link, the home only offers what
    the role needs. Loaded in <head> right after js/shared-domain.js, like the theme, so the home never flashes.
-     VolleyRole.ROLES -> ['scorer', 'coach', 'spectator', 'admin']   VolleyRole.DEFAULT -> 'coach'
+     VolleyRole.ROLES -> ['scorer', 'coach', 'spectator', 'admin', 'person']   VolleyRole.DEFAULT -> 'coach'
      VolleyRole.current() -> the stored role (the default when none or unknown)   VolleyRole.set(id) -> false for an unknown id
      « volleylive:role » is sent on document when the role changes
    Spec: docs/specs/UI-HOME.md (Settings, role). */
 (function () {
   'use strict';
-  var ROLES = ['scorer', 'coach', 'spectator', 'admin'],
+  var ROLES = ['scorer', 'coach', 'spectator', 'admin', 'person'],
     DEFAULT = 'coach',
     KEY = window.VolleyDomain.STORAGE.role;
 
