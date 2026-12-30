@@ -99,3 +99,52 @@ def test_refresh_offline_keeps_the_last_list_and_says_so(browser):
     assert "indisponible" in page.locator("#matchLibraryStatus").inner_text()
     assert rows(page).count() == 2
     assert errors == []
+
+
+def left_by_another_account(user):
+    """The device as another account left it: a copy of the server, a match entered here, the list of its club."""
+    def row(match_id, source):
+        return {"id": match_id, "sourceName": "x", "sourceType": source, "raw": {
+            "format": "volley-live-capture", "version": 1, "events": [], "chartData": [],
+            "match": {"id": match_id, "status": "completed", "team": {"name": "Mine"}, "opponent": {"name": "Other"}}}}
+    return """([rows, user]) => {
+      localStorage.setItem('volleyMatchHub.history.v1', JSON.stringify(rows));
+      localStorage.setItem('volleyLive.serverMatches.v1', JSON.stringify({ userId: user, clubId: null, matches: [] })); }""", [
+        [row("copy_1", "server"), row("local_1", "finished")], user]
+
+
+def kept(page):
+    page.reload()
+    page.wait_for_timeout(500)
+    return [r["id"] for r in page.evaluate("JSON.parse(localStorage.getItem('volleyMatchHub.history.v1') || '[]')")]
+
+
+def test_signed_out_from_another_page_the_copies_leave_at_the_next_start(browser):
+    # The console and « Connexion » sign out too: the application was not there to see it.
+    page, errors = open_library(browser, signed_in=False)
+    page.evaluate(*left_by_another_account("someone-else"))
+    assert kept(page) == ["local_1"]
+    assert page.evaluate("localStorage.getItem('volleyLive.serverMatches.v1')") is None
+    assert errors == []
+
+
+def test_offline_with_a_session_waiting_the_copies_stay(browser):
+    page, errors = open_library(browser, signed_in=False)
+    page.evaluate(*left_by_another_account("u1"))
+    page.evaluate("localStorage.setItem('sb-x-auth-token', JSON.stringify({ refresh_token: 'r', user: { id: 'u1' } }))")
+    assert kept(page) == ["copy_1", "local_1"]
+    assert errors == []
+
+
+def test_another_account_never_finds_the_copies_of_the_previous_one(browser):
+    page, errors = open_library(browser)
+    page.evaluate(*left_by_another_account("someone-else"))
+    assert kept(page) == ["local_1"]
+    assert errors == []
+
+
+def test_the_same_account_keeps_its_copies(browser):
+    page, errors = open_library(browser)
+    page.evaluate(*left_by_another_account(page.evaluate("VolleyAccount.userId()")))
+    assert kept(page) == ["copy_1", "local_1"]
+    assert errors == []

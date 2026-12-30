@@ -1834,15 +1834,24 @@
     state.selected = state.selected && state.selected.sourceType === 'server' ? null : state.selected;
     render();
   }
+  // The sign-out also happens out of this page (the console, « Connexion », a deleted account), or the device passes from
+  // one account to another: at the start and at every change, the copies of an account that is not the signed-in one leave
+  // the device. A session waiting for the network is not a sign-out.
+  function dropForeignCopies() {
+    var A = window.VolleyAccount;
+    if (!A || !A.configured()) return;
+    var list = storageGet(KSRV, null),
+      copies = readHistory().some(function (row) {
+        return row.sourceType === 'server';
+      });
+    if (!list && !copies) return;
+    if (A.signedIn() ? list && list.userId !== A.userId() : !A.sessionKept()) forgetServerCopies();
+  }
   function watchSignOut() {
-    var A = window.VolleyAccount,
-      was = !!(A && A.signedIn && A.signedIn());
+    var A = window.VolleyAccount;
     if (!A || !A.onChange) return;
-    A.onChange(function (st) {
-      var now = st.status === 'SIGNED_IN';
-      if (was && !now && st.status === 'SIGNED_OUT') forgetServerCopies();
-      was = now;
-    });
+    A.onChange(dropForeignCopies);
+    Promise.resolve(A.ready()).then(dropForeignCopies);
   }
   function init() {
     var hub = $('matchHub');
