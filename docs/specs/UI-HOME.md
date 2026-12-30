@@ -129,7 +129,7 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | `UI-HOME-30` | tests/home/test_role.py::test_the_settings_buttons_are_at_the_top_of_the_page |
 | `UI-HOME-31` | tests/home/test_account.py::test_the_account_card_is_one_line_until_it_is_opened |
 | `UI-HOME-18` | tests/home/test_role.py::test_the_scorer_role_is_called_scoreur_in_french_and_scorer_in_english |
-| `UI-HOME-32` | tests/unit/role-account.test.js, tests/home/test_role.py::test_the_settings_show_the_given_role_and_its_possibilities_without_any_choice, tests/home/test_role.py::test_an_individual_enters_a_score_or_one_player_but_not_the_full_capture, tests/home/test_role.py::test_the_account_gives_the_role_and_the_open_settings_follow_it, tests/home/test_role.py::test_without_network_an_expired_session_keeps_the_role_until_a_real_sign_out |
+| `UI-HOME-32` | tests/unit/role-account.test.js, tests/home/test_role.py::test_the_settings_show_the_given_role_and_its_possibilities_without_any_choice, tests/home/test_role.py::test_an_individual_enters_a_score_or_one_player_but_not_the_full_capture, tests/home/test_role.py::test_the_account_gives_the_role_and_the_open_settings_follow_it, tests/home/test_role.py::test_without_network_an_expired_session_keeps_the_role_until_a_real_sign_out, tests/test_sys/test_score_entry.py::test_an_account_with_no_club_is_a_particulier_and_enters_a_score_or_a_player_only |
 
 ## 10. History
 
