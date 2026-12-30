@@ -58,6 +58,21 @@
   function signedIn() {
     return !!(session && session.user && !session.user.is_anonymous);
   }
+  // Without network, an expired session cannot be renewed: supabase-js answers « no session » but keeps it on the device
+  // (it removes it on a sign-out, or when the server refuses it). True then: the person has not signed out.
+  function sessionKept() {
+    try {
+      for (var i = 0; i < root.localStorage.length; i++) {
+        var k = root.localStorage.key(i);
+        if (!/^sb-.+-auth-token$/.test(k)) continue;
+        var s = JSON.parse(root.localStorage.getItem(k));
+        if (s && s.refresh_token && s.user && !s.user.is_anonymous) return true;
+      }
+    } catch (e) {
+      /* unreadable storage: no session */
+    }
+    return false;
+  }
   function state() {
     if (!configured()) return { status: 'UNCONFIGURED', email: null };
     if (!signedIn()) return { status: 'SIGNED_OUT', email: null };
@@ -190,6 +205,7 @@
     ready: ready,
     client: getClient,
     signedIn: signedIn,
+    sessionKept: sessionKept,
     userId: function () {
       return signedIn() ? session.user.id : null;
     },

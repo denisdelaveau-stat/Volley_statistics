@@ -206,24 +206,71 @@
       '</small></span></label></div>'
     );
   }
-  // Role (js/shared-role.js): applied and stored as soon as it is chosen, like the theme.
+  // Role (js/role-account.js): given by the account, never chosen here. The card shows the role and what it allows.
+  function roleCaps(id) {
+    var yes = true,
+      no = false;
+    if (id === 'spectator')
+      return [
+        [yes, t('settings.cap.publicClubs')],
+        [no, t('settings.cap.clubMatches')],
+        [no, t('settings.cap.score')],
+      ];
+    if (id === 'person')
+      return [
+        [yes, t('settings.cap.publicClubs')],
+        [yes, t('settings.cap.clubMatches')],
+        [yes, t('settings.cap.score')],
+        [no, t('settings.cap.fullCapture')],
+      ];
+    if (id === 'scorer')
+      return [
+        [yes, t('settings.cap.capture')],
+        [no, t('settings.cap.analysis')],
+        [no, t('settings.cap.admin')],
+      ];
+    if (id === 'coach')
+      return [
+        [yes, t('settings.cap.analysis')],
+        [no, t('settings.cap.capture')],
+        [no, t('settings.cap.admin')],
+      ];
+    return [
+      [yes, t('settings.cap.capture')],
+      [yes, t('settings.cap.analysis')],
+      [yes, t('settings.cap.admin')],
+    ];
+  }
   function roleCard() {
     var role = window.VolleyRole;
     if (!role) return '';
+    var id = role.current();
     return (
       '<div class="su-card su-role"><label class="field-label">' +
       esc(t('settings.role')) +
-      '</label><div class="su-format">' +
-      role.ROLES.map(function (id) {
-        return choice(
-          'data-setting-role',
-          id,
-          role.current() === id,
-          t('settings.role.' + id),
-          t('settings.role.' + id + 'Detail')
-        );
-      }).join('') +
-      '</div></div>'
+      '</label><div class="su-role-chip" data-setting-role-chip="' +
+      esc(id) +
+      '"><b>' +
+      esc(t('settings.role.' + id)) +
+      '</b><small>' +
+      esc(t('settings.role.' + id + 'Detail')) +
+      '</small></div><ul class="su-caps">' +
+      roleCaps(id)
+        .map(function (c) {
+          return (
+            '<li class="' +
+            (c[0] ? 'yes' : 'no') +
+            '"><span aria-hidden="true">' +
+            (c[0] ? '✓' : '✕') +
+            '</span> ' +
+            esc(c[1]) +
+            '</li>'
+          );
+        })
+        .join('') +
+      '</ul>' +
+      (id === 'spectator' ? '<p class="su-role-note">' + esc(t('settings.role.signInNote')) + '</p>' : '') +
+      '</div>'
     );
   }
   // Administration web page (UI-ADMIN): offered to the role ADMIN.
@@ -249,8 +296,10 @@
         return choice('data-setting-language', code, language === code, t('language.' + code));
       }).join('') +
       '</div></div>' +
+      '<div id="settingsRole">' +
       roleCard() +
       adminCard() +
+      '</div>' +
       themeCard() +
       splashCard() +
       '<div class="su-card"><label class="field-label">' +
@@ -265,6 +314,10 @@
     $('settingsBody').innerHTML = h;
     $('settingsMsg').textContent = '';
   }
+  // The account answered (sign-in, sign-out, clubs read): only these two cards change, a form being filled stays.
+  document.addEventListener('volleylive:role', function () {
+    if ($('settingsRole')) $('settingsRole').innerHTML = roleCard() + adminCard();
+  });
   $('homeSettings').addEventListener('click', function () {
     CFG = settingsGet();
     language = i18n.lang();
@@ -281,11 +334,8 @@
       gamepad = e.target.closest('[data-setting-gamepad]'),
       orientation = e.target.closest('[data-setting-orientation]'),
       orientationAll = e.target.closest('[data-setting-orientation-all]'),
-      theme = e.target.closest('[data-setting-theme]'),
-      role = e.target.closest('[data-setting-role]');
-    if (role) {
-      if (window.VolleyRole.set(role.dataset.settingRole)) renderSettings();
-    } else if (theme) {
+      theme = e.target.closest('[data-setting-theme]');
+    if (theme) {
       if (window.VolleyTheme.set(theme.dataset.settingTheme)) renderSettings();
     } else if (orientation) {
       orientationView = orientationView === 'closed' ? 'device' : 'closed';

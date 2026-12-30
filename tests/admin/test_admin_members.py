@@ -326,8 +326,8 @@ def test_the_menu_shows_club_then_staff_then_the_teams(browser):
     assert [p for p in pages if p in club] == [p for p in club if p in pages]
     assert pages.index("members") == pages.index("clubs") + 1
     assert page.locator("nav a[data-page=clubs]").inner_text().strip() == "Club"
-    assert page.locator("nav a[data-page=members]").inner_text().startswith("Staff")
-    assert "Staff" in page.locator("main h1").first.inner_text()
+    assert page.locator("nav a[data-page=members]").inner_text().startswith("Effectif")
+    assert "Effectif" in page.locator("main h1").first.inner_text()
     assert errors == []
     page.close()
 
@@ -391,7 +391,7 @@ def test_the_followers_have_their_own_page_apart_from_the_staff(browser):
     page.wait_for_selector(".ad-members")
     assert page.locator("#adFollowers").count() == 0, "no followers in the Staff page"
     nav = page.locator("nav#adNav a").all_inner_texts()
-    assert any(t.strip().startswith("Abonnés") for t in nav) and nav.index(next(t for t in nav if t.strip().startswith("Abonnés"))) == nav.index(next(t for t in nav if t.strip().startswith("Staff"))) + 1
+    assert any(t.strip().startswith("Abonnés") for t in nav) and nav.index(next(t for t in nav if t.strip().startswith("Abonnés"))) == nav.index(next(t for t in nav if t.strip().startswith("Effectif"))) + 1
     page.locator("nav a[data-page=followers]").click()
     page.wait_for_selector("#adFollowers")
     assert "Abonnés" in page.locator(".ad-head, h1").first.inner_text()

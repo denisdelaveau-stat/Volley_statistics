@@ -1495,7 +1495,8 @@ html[data-role='scorer'] #homeClubs,
 html[data-role='coach'] #homeSetupCapture,
 html[data-role='coach'] #homeWatch,
 html[data-role='spectator'] #homeSetupCapture,
-html[data-role='spectator'] #homeInsights {
+html[data-role='spectator'] #homeInsights,
+html[data-role='person'] #homeInsights {
   display: none !important;
 }
 a.su-btn {
@@ -1607,4 +1608,36 @@ a.home-zone-clubs {
   color: inherit;
   font-size: 15px;
   touch-action: manipulation;
+}
+
+/* Role card (read only): the role chip and what it allows (UI-HOME-18). */
+#settingsRole {
+  display: contents;
+}
+.su-role-chip {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--ix-accent, #3b82f6);
+  border-radius: 10px;
+}
+.su-role-chip small {
+  opacity: 0.75;
+  font-size: 12px;
+}
+.su-caps {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.su-caps li.no {
+  opacity: 0.6;
+}
+.su-role-note {
+  margin: 10px 0 0;
+  font-size: 13px;
+  opacity: 0.8;
 }

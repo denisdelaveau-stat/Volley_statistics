@@ -34,7 +34,7 @@ function load(stored = {}) {
 
 test('the four roles, COACH by default, applied on the document', () => {
   const { role, attributes } = load();
-  assert.deepEqual([...role.ROLES], ['scorer', 'coach', 'spectator', 'admin']);
+  assert.deepEqual([...role.ROLES], ['scorer', 'coach', 'spectator', 'admin', 'person']);
   assert.equal(role.DEFAULT, 'coach');
   assert.equal(role.current(), 'coach');
   assert.equal(attributes['data-role'], 'coach', 'applied as soon as the module loads');

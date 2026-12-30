@@ -33,6 +33,7 @@ def open_new_match(browser, extra=""):
     page.evaluate(LIBRARY)
     page.reload()
     page.wait_for_timeout(250)
+    page.evaluate("VolleyRole.set('admin')")  # the staff of a club (js/role-account.js)
     page.click("#homeSetupCapture")
     page.click("#setupMatchCapture")
     page.click("#homeNew")
