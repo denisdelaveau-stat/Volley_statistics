@@ -90,6 +90,12 @@
     <p class="help"><button type="button" class="link" id="cfFix"><span lang="fr">Corriger l’adresse</span><span lang="en">Correct the address</span></button> · <button type="button" class="link" id="cfIn"><span lang="fr">J’ai confirmé, me connecter</span><span lang="en">I have confirmed, sign in</span></button></p>
   </section>
 
+  <section id="paneDone" hidden>
+    <h2><span lang="fr">✓ Votre e‑mail est validé</span><span lang="en">✓ Your e‑mail is confirmed</span></h2>
+    <p><span lang="fr">Votre compte Volley Horizon particulier est validé.</span><span lang="en">Your Volley Horizon individual account is active.</span></p>
+    <a class="go" id="doneGo" href="index.html"><span lang="fr">Ouvrir l’application</span><span lang="en">Open the application</span></a>
+  </section>
+
   <section id="paneUp" hidden>
     <p><span lang="fr">Vous créez un compte : vous êtes…</span><span lang="en">You are creating an account: you are…</span></p>
     <div class="kinds">
@@ -240,8 +246,19 @@
         $('upGo').disabled = false;
       });
     });
+    // Confirmed from the e-mail in another browser: back on the waiting screen, the account signs in by itself.
+    if (window.VolleyAccount && window.VolleyAccount.onChange) window.VolleyAccount.onChange(function (s) {
+      if (s.status === 'SIGNED_IN' && !$('paneConf').hidden) arrive();
+    });
+    // The link of the confirmation e-mail (« ?valide=1 », js/sync-account.js): the page only says that it is done.
+    var done = /[?&]valide=1\b/.test(back) && /[?&#](code|access_token)=/.test(back) && !/[?&#]error/.test(back);
+    if (done) {
+      document.querySelector('.tabs').hidden = $('paneIn').hidden = $('paneUp').hidden = true;
+      $('paneDone').hidden = false;
+    }
     // The link of a "sign in by e-mail" opens this page signed in.
     if (window.VolleyAccount && window.VolleyAccount.ready) window.VolleyAccount.ready().then(function () {
+      if (done) { history.replaceState(null, '', location.pathname); return; }
       if (window.VolleyAccount.state && window.VolleyAccount.state().status === 'SIGNED_IN' && !window.VolleyAccount.state().recovery) { arrive(); return; }
       // Opened on another device or browser: the address is confirmed, the person signs in here.
       var bad = /[?&#]error/.test(back);

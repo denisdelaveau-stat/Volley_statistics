@@ -336,12 +336,15 @@ Menu **Authentication** (icône cadenas) → **Sign In / Providers** (rubrique *
 | Allow new users to sign up | **activé** | sinon personne ne peut créer de compte |
 | Allow manual linking | désactivé | inutile |
 | Allow anonymous sign-ins | **désactivé** | le spectateur par lien n'utilise pas de session : il passe par la fonction `shared_match()` |
-| **Confirm email** | **désactivé** | sinon chaque compte de test attend un e-mail de confirmation avant de se connecter |
+| **Confirm email** | **activé** (depuis le 2026-12-30) | un compte ne sert qu'une fois son adresse confirmée par le lien de l'e-mail (SYS-SHARE-51) ; demande un SMTP personnalisé |
 
-Puis **Save changes**. Après rechargement de la page, l'interrupteur « Confirm email » doit rester gris.
+Puis **Save changes**. Après rechargement de la page, l'interrupteur « Confirm email » doit rester activé.
 
-> Avant de passer en vrai (tranche A4) : réactiver la confirmation par e-mail ou la remplacer par une autre protection
-> contre les inscriptions en masse, et configurer un vrai envoi d'e-mails.
+Puis **URL Configuration** › **Site URL** : `https://<compte>.github.io/<dépôt>/connexion.html`. C'est la page ouverte par
+un lien qui n'en précise aucune : jamais `admin.html`, un particulier arriverait sur la console.
+
+> Les e-mails en français sont dans `supabase/email-templates/` (à coller dans Authentication › Emails › Templates). Les
+> comptes des tests TEST_SYS sont créés déjà confirmés par `tests/test_sys/db.mjs account-add`.
 
 ### Étape 12 — Récupérer la clé publique (tableau de bord)
 
@@ -815,8 +818,8 @@ Règles :
 tapent à la racine du dépôt, dans PowerShell, avec `npx.cmd`.
 
 1. **Créer le projet** (tableau de bord, étape 2) : nom, mot de passe généré et noté, région Frankfurt.
-2. **Réglages d'authentification** (étape 11) : inscription activée, anonyme désactivé, « Confirm email » désactivé pour
-   un projet de test (à traiter avant la production).
+2. **Réglages d'authentification** (étape 11) : inscription activée, anonyme désactivé, SMTP personnalisé, « Confirm email »
+   activé, Site URL sur `connexion.html`.
 3. **Se connecter à la CLI** (une fois par machine) : `npx.cmd supabase login`.
 4. **Lier le dépôt au nouveau projet** : `npx.cmd supabase link --project-ref <ref>`.
 5. **Vérifier ce qui sera envoyé** : `npx.cmd supabase db push --dry-run --remote`.
@@ -879,7 +882,7 @@ localStorage.setItem('volleyLive.syncConfig.v1', JSON.stringify({url:'https://<r
 | `postgresql://… n'est pas reconnu comme nom d'applet de commande` | l'adresse a été tapée seule, sans `$env:SUPABASE_DB_URL = "` devant | taper la ligne complète, entre guillemets |
 | `SQL error: permission denied for table t_token` | table temporaire de test lue par un rôle sans droit | `grant all … to anon, authenticated` dans le test (corrigé) |
 | `not ok 1 … have: 3 want: 2` et `not ok 33 … have: 110 want: 0` | le test comptait toutes les lignes alors que la base contient des données d'essai | comptages limités aux données du test (corrigé) |
-| le compte créé ne peut pas se connecter | « Confirm email » activé | le désactiver (étape 11) |
+| le compte créé ne peut pas se connecter | adresse pas encore confirmée | ouvrir le lien de l'e-mail, ou le renvoyer depuis Réglages › Compte |
 | la page de mesure affiche une ligne rouge à l'inscription | URL ou clé mal recopiée | recopier la clé `sb_publishable_…` en entier |
 | l'application reste en mode local alors qu'un compte existe | clé non posée sur l'appareil | étape 16 |
 | `permission denied` en appelant une fonction depuis l'application | droit `execute` manquant | vérifier le `grant execute` de la fonction dans la migration |

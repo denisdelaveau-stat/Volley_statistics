@@ -325,3 +325,37 @@ test('an address not confirmed: one code whatever the wording, no session; the e
     options: { emailRedirectTo: 'https://x/connexion.html' },
   });
 });
+
+test('confirmed in another browser: back on the page, the sign-in is tried again with what was typed, in memory only', async () => {
+  const A = load({ url: 'u', key: 'k' });
+  const over = { signIn: { error: { message: 'Email not confirmed' } } };
+  const c = fakeClient(over);
+  let tries = 0;
+  const signIn = c.auth.signInWithPassword;
+  c.auth.signInWithPassword = (o) => (tries++, signIn(o));
+  A.use(() => c);
+  await A.retryHeld();
+  assert.equal(tries, 0, 'nothing waits');
+  await A.signUp('a@x.fr', 'password1');
+  assert.equal((await A.retryHeld()).error, A.UNCONFIRMED);
+  assert.equal(A.signedIn(), false);
+  over.signIn = null; // the link of the e-mail has been opened
+  await A.retryHeld();
+  assert.equal(A.signedIn(), true);
+  await A.signOut();
+  await A.retryHeld();
+  assert.equal(tries, 2, 'never again after the sign-in');
+});
+
+test('an existing account with another password: the sign-in is not tried again and again', async () => {
+  const A = load({ url: 'u', key: 'k' });
+  const c = fakeClient({ signIn: { error: { message: 'Invalid login credentials' } } });
+  let tries = 0;
+  const signIn = c.auth.signInWithPassword;
+  c.auth.signInWithPassword = (o) => (tries++, signIn(o));
+  A.use(() => c);
+  await A.signUp('a@x.fr', 'password1');
+  await A.retryHeld();
+  await A.retryHeld();
+  assert.equal(tries, 1);
+});
