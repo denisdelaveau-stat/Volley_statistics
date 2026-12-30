@@ -78,20 +78,31 @@ def test_the_link_by_e_mail_and_the_reset_need_an_address(browser):
     assert errors == []
 
 
-def test_signing_up_as_a_club_leads_to_the_club_request(browser):
+def test_the_sign_up_asks_the_type_of_account_first(browser):
     page, errors = open_page(browser)
+    page.route("**/club-request.html*", lambda r: r.fulfill(content_type="text/html", body="<title>club</title>"))
     page.click("#tabUp")
-    assert page.locator("#formSolo").is_hidden()
-    page.click("#kClub")
-    assert page.locator("#clubGo a").get_attribute("href") == "club-request.html"
-    assert page.locator("#clubGo").is_visible()
+    assert page.locator("#kindGo").is_disabled() and page.locator("#formSolo").is_hidden()
+    names = [t.split("\n")[0] for t in page.locator(".kind").all_inner_texts()]
+    assert [n.split(" Bientôt")[0] for n in names] == ["Un particulier", "Un joueur", "Staff d’un club", "Un club"]
+    assert page.locator("#kPlayer").is_disabled(), "the player account comes with the validation by the club"
+    page.check("#kStaff")
+    page.click("#kindGo")
+    assert "administrateur de votre club" in page.locator("#staffInfo").inner_text()
+    page.click("#staffInfo [data-kinds]")
+    assert page.locator("#formKind").is_visible()
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.check("#kClub")
+    page.click("#kindGo")
+    page.wait_for_url("**/club-request.html")
     assert errors == []
 
 
 def test_signing_up_as_an_individual_needs_the_age_and_the_privacy_acceptance(browser):
     page, errors = open_page(browser)
     page.click("#tabUp")
-    page.click("#kSolo")
+    page.check("#kSolo")
+    page.click("#kindGo")
     page.fill("#upEmail", "paul@exemple.fr")
     page.fill("#upPass", "court")
     page.click("#upGo")
@@ -106,7 +117,7 @@ def test_signing_up_as_an_individual_needs_the_age_and_the_privacy_acceptance(br
     page.click("#upGo")
     page.wait_for_selector("#paneConf", state="visible")
     assert page.locator("#cfEmail").inner_text() == "paul@exemple.fr"
-    assert "avant" in page.locator("#paneConf").inner_text() and page.url == PAGE, "not signed in before the confirmation"
+    assert "se connecte toute seule" in page.locator("#paneConf").inner_text() and page.url == PAGE, "not signed in before the confirmation"
     sent = [c[1] for c in page.evaluate("window.__calls") if c[0] == "signUp"]
     assert (sent[0]["email"], sent[0]["password"]) == ("paul@exemple.fr", "un-mot-de-passe")
     assert sent[0]["options"]["emailRedirectTo"].endswith("/connexion.html?valide=1")
@@ -135,7 +146,7 @@ def test_an_address_not_confirmed_is_not_signed_in_and_the_e_mail_is_sent_again(
 
 def test_the_link_opened_on_another_device_says_what_to_do(browser):
     page, errors = open_page(browser)
-    page.goto(PAGE + "?code=abc")
+    page.goto(PAGE + "?lien&code=abc")
     page.wait_for_selector("#inNote", state="visible")
     assert "confirmée" in page.locator("#inNote").inner_text()
     page.goto(PAGE + "?error=access_denied&error_code=otp_expired")
@@ -167,9 +178,11 @@ def test_the_confirmation_link_opens_a_page_that_says_the_account_is_active(brow
     text = page.locator("main").inner_text()
     assert "Votre e‑mail est validé" in text and "Votre compte Volley Horizon particulier est validé" in text
     assert not page.locator("#paneIn").is_visible() and not page.locator(".tabs").is_visible()
+    page.goto(PAGE + "?code=abc")  # an e-mail that carries no page (« Site URL » of Supabase)
+    page.wait_for_selector("#paneDone", state="visible")
     page.wait_for_function("location.search === ''")
-    page.click("#doneGo")
-    page.wait_for_url("**/index.html")
+    # Opened in another browser than the sign-up: the application signs in by itself, nothing to do here.
+    assert "Retournez dans l’application" in page.locator("#paneDone").inner_text() and page.locator("#doneGo").is_hidden()
     assert errors == []
 
 

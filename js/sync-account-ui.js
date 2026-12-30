@@ -10,7 +10,6 @@
   if (!A) return;
   var busy = false,
     message = '',
-    ageChecked = false,
     unfolded = false, // the card is folded to one line (variant A, 2026-12-28); the user unfolds it
     pwOpen = false; // « CHANGER DE MOT DE PASSE » opened by the user (the reset link opens it by itself)
   // The active club (SYS-SHARE-24): the clubs are read once the account is signed in, then kept in the account module.
@@ -104,26 +103,22 @@
       '<p class="su-hint">' +
       esc(
         A.pendingEmail()
-          ? t('settings.account.waitingHint', { email: A.pendingEmail() })
+          ? t(A.pendingConfirmed() ? 'settings.account.confirmedHint' : 'settings.account.waitingHint', {
+              email: A.pendingEmail(),
+            })
           : t('settings.account.outHint')
       ) +
       '</p><input type="email" id="accEmail" class="acc-input" autocomplete="username" placeholder="' +
       esc(t('settings.account.email')) +
-      '"><label class="acc-age"><input type="checkbox" id="accAge"' +
-      (ageChecked ? ' checked' : '') +
-      '><span>' +
-      esc(t('settings.account.age')) +
-      ' ' +
-      privacyLink() +
-      '.</span></label><input type="password" id="accPassword" class="acc-input" autocomplete="current-password" placeholder="' +
+      '" value="' +
+      esc(A.pendingConfirmed() ? A.pendingEmail() : '') +
+      '"><input type="password" id="accPassword" class="acc-input" autocomplete="current-password" placeholder="' +
       esc(t('settings.account.password')) +
       '"><div class="su-format"><button type="button" class="su-btn" data-account-in' +
       (busy ? ' disabled' : '') +
       '>' +
       esc(t('settings.account.signIn')) +
-      '</button><button type="button" class="su-btn" data-account-up' +
-      (busy || !ageChecked ? ' disabled' : '') +
-      '>' +
+      '</button><button type="button" class="su-btn" data-account-up>' +
       esc(t('settings.account.signUp')) +
       '</button></div><button type="button" class="acc-forgot" data-account-forgot' +
       (busy ? ' disabled' : '') +
@@ -131,7 +126,7 @@
       esc(t('settings.account.forgot')) +
       '</button>' +
       msgHtml() +
-      (A.pendingEmail()
+      (A.pendingEmail() && !A.pendingConfirmed()
         ? '<div class="su-format acc-resend"><button type="button" class="su-btn" data-account-resend' +
           (busy ? ' disabled' : '') +
           '>' +
@@ -213,6 +208,9 @@
   function msgHtml() {
     return '<p class="acc-msg" id="accMsg" role="status" aria-live="polite">' + esc(message) + '</p>';
   }
+  function waitingTitle() {
+    return A.pendingConfirmed() ? 'settings.account.confirmed' : 'settings.account.waiting';
+  }
   // The card is one line: « Compte · Non connecté / e-mail · Se connecter › / Gérer ›». It unfolds by itself when it has
   // something to say (a message, the reset link, the password box, a request running), never when not configured.
   function innerHtml() {
@@ -227,7 +225,7 @@
       '"><span class="acc-fold-text"><span class="field-label">' +
       esc(t('settings.account')) +
       '</span><b>' +
-      esc(signed ? s.email : waits ? t('settings.account.waiting') : t('settings.account.out')) +
+      esc(signed ? s.email : waits ? t(waitingTitle()) : t('settings.account.out')) +
       '</b>' +
       (waits ? '<small>' + esc(waits) + '</small>' : '') +
       '</span><span class="acc-fold-go">' +
@@ -252,7 +250,7 @@
     card.innerHTML = innerHtml();
     if ($('accNewPassword')) $('accNewPassword').value = pw1;
     if ($('accNewPassword2')) $('accNewPassword2').value = pw2;
-    if ($('accEmail')) $('accEmail').value = email;
+    if ($('accEmail') && email) $('accEmail').value = email;
     if ($('accCfgUrl') && cfgUrl !== null) $('accCfgUrl').value = cfgUrl;
     if ($('accCfgKey')) $('accCfgKey').value = cfgKey;
   }
@@ -274,7 +272,9 @@
       dot = el.querySelector('.acc-dot'),
       waits = A.pendingEmail(),
       shown = waits
-        ? { text: t('home.account.waiting'), tone: 'warn' }
+        ? A.pendingConfirmed()
+          ? { text: t('home.account.confirmed'), tone: 'ok' }
+          : { text: t('home.account.waiting'), tone: 'warn' }
         : st && st.active
           ? syncLabel(st)
           : { text: t('home.account.label'), tone: 'ok' };
@@ -283,19 +283,16 @@
     el.hidden = s.status !== 'SIGNED_IN' && !waits;
     el.classList.toggle('waits', !!waits);
     el.title = waits
-      ? t('settings.account.waitingHint', { email: waits })
+      ? t(A.pendingConfirmed() ? 'settings.account.confirmedHint' : 'settings.account.waitingHint', { email: waits })
       : s.email
         ? t('home.account.title', { email: s.email })
         : '';
     el.setAttribute('aria-label', el.title);
   }
-  function run(kind) {
+  // The sign-in. « CRÉER UN COMPTE » opens « Connexion » instead, which asks the type of account first (UI-HOME-33).
+  function signIn() {
     var email = ($('accEmail') && $('accEmail').value.trim()) || '',
       password = ($('accPassword') && $('accPassword').value) || '';
-    if (kind === 'signUp' && !ageChecked) {
-      message = t('settings.account.ageNeed');
-      return redraw();
-    }
     if (!email || !password) {
       message = t('settings.account.need');
       return redraw();
@@ -303,7 +300,7 @@
     busy = true;
     message = t('settings.account.working');
     redraw();
-    A[kind](email, password).then(function (r) {
+    A.signIn(email, password).then(function (r) {
       busy = false;
       if (r.ok && !r.needsConfirmation) unfolded = false;
       message = r.ok
@@ -353,14 +350,6 @@
     window.location.reload();
   }
   document.addEventListener('change', function (e) {
-    if (e.target && e.target.id === 'accAge') {
-      ageChecked = !!e.target.checked;
-      ['[data-account-up]'].forEach(function (sel) {
-        var b = document.querySelector(sel);
-        if (b) b.disabled = busy || !ageChecked;
-      });
-      return;
-    }
     var el = e.target.closest && e.target.closest('[data-account-club]');
     if (el && A.setActiveClub(el.value)) window.dispatchEvent(new CustomEvent('volleylive:club-changed'));
   });
@@ -395,8 +384,8 @@
     }
     if (el.hasAttribute('data-account-delete')) openDelete();
     else if (el.hasAttribute('data-account-cfg')) saveConfig();
-    else if (el.hasAttribute('data-account-in')) run('signIn');
-    else if (el.hasAttribute('data-account-up')) run('signUp');
+    else if (el.hasAttribute('data-account-in')) signIn();
+    else if (el.hasAttribute('data-account-up')) window.location.href = 'connexion.html?inscription&app';
     else if (el.hasAttribute('data-account-resend')) resend();
     else
       A.signOut().then(function () {

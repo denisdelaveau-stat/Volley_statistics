@@ -21,6 +21,8 @@ const files = readdirSync(dir)
 // The recent migrations, each with one object it creates: a test file of a migration not applied on the project
 // fails with an error that does not say so (« permission denied for table clubs » for 026, CI 2026-12-23).
 const PROBES = [
+  ['051_account_status', "to_regprocedure('public.admin_delete_account(uuid)') is not null"],
+  ['052_signup_confirmed', "to_regprocedure('public.signup_confirmed(text)') is not null"],
   [
     '049_security_pass',
     "(select prosrc from pg_proc where proname = 'set_member') like '%update public.club_members set role%'",

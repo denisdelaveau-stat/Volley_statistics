@@ -30,6 +30,9 @@
     CITY_NEEDED: 'Indiquez la ville du club pour apparaître dans l’annuaire.',
     PERSONAL: 'Un club personnel n’apparaît jamais dans l’annuaire.',
     CLUB_NAME_TAKEN: 'Un club de cette ville porte déjà ce nom dans l’annuaire. Précisez le nom ou contactez-nous.',
+    ONLY_ADMIN:
+      'Ce compte est le seul administrateur d’un club : nommez un autre administrateur, ou supprimez d’abord le club.',
+    PLATFORM_ACCOUNT: 'Un compte administrateur de la plateforme ne se supprime pas ici.',
     NOT_SUSPENDED: 'Suspendez d’abord le club : seul un club suspendu peut être supprimé.',
     SUSPENDED: 'Ce club est suspendu : il ne peut pas apparaître dans l’annuaire.',
     FORBIDDEN:
@@ -1208,7 +1211,7 @@
   // Sign-in screen « A » (UI-ADMIN-39, 2026-12-24): one card with two modes (password | link by e-mail), « mot de passe
   // oublié », the confirmation of a link sent, and the choice of a new password after a reset link.
   function loginBack() {
-    return String(root.location.href).split('#')[0].split('?')[0];
+    return String(root.location.href).split('#')[0].split('?')[0] + '?console';
   }
   function renderLogin(message, mode, email) {
     mode = mode || 'pw';
@@ -1378,15 +1381,39 @@
       function () {}
     );
   }
-  // The link of an e-mail can come back here although it was not asked from the console (Supabase leads to its « Site
-  // URL » when a link carries no page): what it carries is read once, before the account removes it (SYS-SHARE-53).
-  var linkBack = /[?&](code|error)=|#(.*&)?error=/.test(root.location.search + root.location.hash)
-    ? root.location.search + root.location.hash
-    : '';
+  // The link of an e-mail can open the console although the console did not ask for it: the page is written in the e-mail
+  // when it is sent, and Supabase puts its « Site URL » when it gets none. Only the links asked here (« ?console ») and
+  // the invitation of a club (« ?bienvenue=1 ») are taken: any other one goes to « Connexion », which says that the
+  // address is confirmed, even when an administrator is signed in on this device (SYS-SHARE-53).
+  function foreignLink() {
+    var q = root.location.search,
+      back = q + root.location.hash;
+    if (!/[?&](code|error)=|#(.*&)?error=/.test(back) || /[?&](console|bienvenue=1)\b/.test(q)) return '';
+    return 'connexion.html' + (q ? q + '&valide=1' : '?valide=1') + root.location.hash;
+  }
+  function canCreateClub() {
+    return Promise.resolve()
+      .then(function () {
+        return client().from('profiles').select('can_create_club').eq('id', root.VolleyAccount.userId()).limit(1);
+      })
+      .then(
+        function (r) {
+          return !!(r && r.data && r.data[0] && r.data[0].can_create_club);
+        },
+        function () {
+          return false;
+        }
+      );
+  }
+  function noClubYet() {
+    $app.innerHTML =
+      '<div class="ad-login ad-card"><h1>Administration</h1><p class="ad-mut">Aucun club à administrer avec ce compte.</p><button class="ad-btn" id="adNewClub">Créer mon club</button> <a class="ad-btn ghost" href="index.html">Retour à l’appli</a></div>';
+    doc.getElementById('adNewClub').onclick = K.createClub;
+  }
   function start() {
     var acc = root.VolleyAccount,
-      back = linkBack;
-    linkBack = '';
+      foreign = foreignLink();
+    if (foreign) return root.location.replace(foreign);
     if (!acc.configured()) return renderLogin('Le serveur n’est pas configuré sur cet appareil.');
     var welcome = /[?&]bienvenue=1\b/.test(root.location.search);
     takeLinkSession()
@@ -1394,8 +1421,6 @@
         return acc.ready();
       })
       .then(function () {
-        // « Connexion » tells what the link did (address confirmed, link expired), then leads to the right place.
-        if (!acc.signedIn() && back) return root.location.replace('connexion.html' + back);
         if (!acc.signedIn()) return renderLogin();
         if (acc.state && acc.state().recovery) return renderLogin('', 'newpw');
         Promise.all([call('admin_clubs', {}), soft(call('admin_me', {}))]).then(
@@ -1405,11 +1430,12 @@
             state.platformData = {};
             state.page = 'overview';
             if (!state.clubs.length && !state.platform) {
-              if (back && !welcome) return root.location.replace('index.html');
-              $app.innerHTML =
-                '<div class="ad-login ad-card"><h1>Administration</h1><p class="ad-mut">Aucun club à administrer avec ce compte.</p><button class="ad-btn" id="adNewClub">Créer mon club</button> <a class="ad-btn ghost" href="index.html">Retour à l’appli</a></div>';
-              doc.getElementById('adNewClub').onclick = K.createClub;
-              return;
+              // The console never shows itself to a person without a club: straight to the application (UI-ADMIN-74). Only
+              // who asked for a club, or was allowed to create one, stays.
+              return (welcome ? Promise.resolve(true) : canCreateClub()).then(function (can) {
+                if (can) noClubYet();
+                else root.location.replace('index.html');
+              });
             }
             state.clubId = state.clubs.length ? state.clubs[0].id : null;
             if (!state.clubId) state.page = 'accounts';

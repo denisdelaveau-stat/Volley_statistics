@@ -41,12 +41,14 @@
   .tabs button { min-height: 44px; border: 1px solid #1b4f7a; border-radius: 12px; background: transparent; color: inherit; font: inherit; font-weight: 900; }
   .tabs button[aria-selected="true"] { background: #22d3ee; border-color: #22d3ee; color: #02182f; }
   input[type="password"] { width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid #1b4f7a; background: #0a2038; color: inherit; padding: 8px 12px; font: inherit; }
-  .kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 6px; }
-  .kinds button { text-align: left; vertical-align: top; display: flex; flex-direction: column; justify-content: flex-start; border: 1px solid #1b4f7a; border-radius: 14px; padding: 12px; background: #0a2038; color: inherit; font: inherit; min-height: 44px; }
-  .kinds button[aria-pressed="true"] { border-color: #22d3ee; box-shadow: 0 0 0 2px #22d3ee inset; }
-  .kinds b { display: block; font-size: 16px; }
-  .kinds button > span { display: block; margin-top: 4px; font-size: 13px; color: #cfe0ee; }
-  .kinds b span, .kinds button > span span { font-size: inherit; }
+  .kind { display: flex; gap: 12px; align-items: flex-start; border: 1px solid #1b4f7a; border-radius: 14px; padding: 12px; margin: 0 0 10px; background: #0a2038; cursor: pointer; }
+  .kind input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; accent-color: #22d3ee; }
+  .kind:has(input:checked) { border-color: #22d3ee; box-shadow: 0 0 0 2px #22d3ee inset; }
+  .kind b { display: block; font-size: 16px; }
+  .kind small { display: block; margin-top: 2px; font-size: 14px; color: #cfe0ee; }
+  .kind.off { cursor: default; border-style: dashed; }
+  .kind.off b, .kind.off small { color: #9db4c8; }
+  .kind em { margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #ffd24a; color: #02182f; font-style: normal; font-size: 12px; }
   h2 { font-size: 22px; line-height: 1.2; margin: 0 0 10px; }
   #cfEmail { overflow-wrap: anywhere; color: #e8f3fb; }
   .link { background: none; border: 0; color: #22d3ee; font: inherit; text-decoration: underline; padding: 10px 0; min-height: 44px; }
@@ -82,7 +84,7 @@
   <section id="paneConf" hidden>
     <h2><span lang="fr">En attente de validation (e‑mail)</span><span lang="en">Waiting for confirmation (e‑mail)</span></h2>
     <p><span lang="fr">Nous avons envoyé un e-mail à</span><span lang="en">We have sent an e-mail to</span> <b id="cfEmail"></b>.</p>
-    <p><span lang="fr">Ouvrez le lien qu’il contient pour activer votre compte. Vous ne pouvez pas vous connecter avant.</span><span lang="en">Open the link it contains to activate your account. You cannot sign in before.</span></p>
+    <p><span lang="fr">Touchez le bouton de cet e‑mail : votre compte est validé et l’application se connecte toute seule.</span><span lang="en">Tap the button of this e‑mail: your account is confirmed and the application signs in by itself.</span></p>
     <p class="help"><span lang="fr">Rien reçu ? Regardez dans les indésirables et vérifiez l’adresse ci-dessus.</span><span lang="en">Nothing received? Check your spam folder and the address above.</span></p>
     <button class="go" id="cfAgain" type="button"><span lang="fr">Renvoyer l’e-mail</span><span lang="en">Send the e-mail again</span></button>
     <p class="err" id="cfErr" role="alert"></p>
@@ -93,16 +95,26 @@
   <section id="paneDone" hidden>
     <h2><span lang="fr">✓ Votre e‑mail est validé</span><span lang="en">✓ Your e‑mail is confirmed</span></h2>
     <p><span lang="fr">Votre compte Volley Horizon particulier est validé.</span><span lang="en">Your Volley Horizon individual account is active.</span></p>
-    <a class="go" id="doneGo" href="index.html"><span lang="fr">Ouvrir l’application</span><span lang="en">Open the application</span></a>
+    <p id="doneBack"><span lang="fr">Retournez dans l’application : elle se connecte toute seule à votre compte.</span><span lang="en">Go back to the application: it signs in to your account by itself.</span></p>
+    <a class="go" id="doneGo" hidden href="index.html"><span lang="fr">Ouvrir l’application</span><span lang="en">Open the application</span></a>
   </section>
 
   <section id="paneUp" hidden>
-    <p><span lang="fr">Vous créez un compte : vous êtes…</span><span lang="en">You are creating an account: you are…</span></p>
-    <div class="kinds">
-      <button type="button" id="kClub" aria-pressed="false"><b><span lang="fr">Un club</span><span lang="en">A club</span></b><span><span lang="fr">Je gère un club, ses équipes et ses matchs.</span><span lang="en">I manage a club, its teams and matches.</span></span></button>
-      <button type="button" id="kSolo" aria-pressed="false"><b><span lang="fr">Un particulier</span><span lang="en">An individual</span></b><span><span lang="fr">Je suis des équipes ou je saisis mes propres matchs.</span><span lang="en">I follow teams or enter my own matches.</span></span></button>
+    <form id="formKind" novalidate>
+      <h2><span lang="fr">Vous créez un compte : vous êtes…</span><span lang="en">You are creating an account: you are…</span></h2>
+      <label class="kind"><input type="radio" name="kind" id="kSolo" value="solo"><span><b><span lang="fr">Un particulier</span><span lang="en">An individual</span></b><small><span lang="fr">Je suis des équipes, je saisis un score. Compte prêt dès l’e‑mail validé.</span><span lang="en">I follow teams, I enter a score. Ready once the e‑mail is confirmed.</span></small></span></label>
+      <label class="kind off"><input type="radio" name="kind" id="kPlayer" value="player" disabled><span><b><span lang="fr">Un joueur</span><span lang="en">A player</span> <em><span lang="fr">Bientôt</span><span lang="en">Soon</span></em></b><small><span lang="fr">Mes stats et mes rapports de match. Mon club valide ma demande.</span><span lang="en">My stats and match reports. My club approves my request.</span></small></span></label>
+      <label class="kind"><input type="radio" name="kind" id="kStaff" value="staff"><span><b><span lang="fr">Staff d’un club</span><span lang="en">Staff of a club</span></b><small><span lang="fr">Coach ou scoreur. Mon club m’envoie une invitation par e‑mail.</span><span lang="en">Coach or scorer. My club sends me an invitation by e‑mail.</span></small></span></label>
+      <label class="kind"><input type="radio" name="kind" id="kClub" value="club"><span><b><span lang="fr">Un club</span><span lang="en">A club</span></b><small><span lang="fr">J’administre un club, ses équipes et ses matchs. Demande de club.</span><span lang="en">I manage a club, its teams and matches. Club request.</span></small></span></label>
+      <button class="go" id="kindGo" type="submit" disabled><span lang="fr">Continuer</span><span lang="en">Continue</span></button>
+    </form>
+    <div id="staffInfo" hidden>
+      <h2><span lang="fr">Staff d’un club</span><span lang="en">Staff of a club</span></h2>
+      <p><span lang="fr">Demandez à l’administrateur de votre club de vous inviter, dans la console, page « Effectif ». Vous recevez un e‑mail : son lien crée votre compte avec le bon rôle.</span><span lang="en">Ask the administrator of your club to invite you. You receive an e‑mail: its link creates your account with the right role.</span></p>
+      <p class="help"><button type="button" class="link" data-kinds><span lang="fr">‹ Changer de type de compte</span><span lang="en">‹ Change the type of account</span></button></p>
     </div>
     <form id="formSolo" novalidate hidden>
+      <h2><span lang="fr">Compte particulier</span><span lang="en">Individual account</span></h2>
       <label class="f" for="upEmail"><span lang="fr">Adresse e-mail</span><span lang="en">E-mail address</span></label>
       <input type="email" id="upEmail" maxlength="200" autocomplete="email" inputmode="email">
       <label class="f" for="upPass"><span lang="fr">Mot de passe (8 caractères minimum)</span><span lang="en">Password (8 characters minimum)</span></label>
@@ -111,8 +123,8 @@
       <label class="chk"><input type="checkbox" id="upPriv"><span lang="fr">J’ai lu la <a href="privacy.html" target="_blank" rel="noopener">politique de confidentialité</a> et je l’accepte.</span><span lang="en">I have read the <a href="privacy.html?lang=en" target="_blank" rel="noopener">privacy policy</a> and I accept it.</span></label>
       <p class="err" id="upErr" role="alert"></p>
       <button class="go" id="upGo" type="submit"><span lang="fr">Créer mon compte</span><span lang="en">Create my account</span></button>
+      <p class="help"><button type="button" class="link" data-kinds><span lang="fr">‹ Changer de type de compte</span><span lang="en">‹ Change the type of account</span></button></p>
     </form>
-    <p id="clubGo" hidden><a class="go" href="club-request.html"><span lang="fr">Faire ma demande de club</span><span lang="en">Request my club</span></a></p>
   </section>
 </main>
 
@@ -170,7 +182,7 @@
         setTimeout(function () { $('cfAgain').disabled = false; }, r && r.ok ? 30000 : 0);
       });
     });
-    $('cfFix').addEventListener('click', function () { $('upGo').disabled = false; tab(true); kind(false); $('upEmail').focus(); });
+    $('cfFix').addEventListener('click', function () { $('upGo').disabled = false; tab(true); kind('solo'); $('upEmail').focus(); });
     $('cfIn').addEventListener('click', function () { $('inEmail').value = $('cfEmail').textContent; tab(false); $('inPass').focus(); });
     function tab(up) {
       $('paneConf').hidden = true;
@@ -181,15 +193,31 @@
     }
     $('tabIn').addEventListener('click', function () { tab(false); });
     $('tabUp').addEventListener('click', function () { tab(true); });
-    if (/[?&]inscription\b/.test(location.search)) tab(true);
-    function kind(club) {
-      $('kClub').setAttribute('aria-pressed', String(club));
-      $('kSolo').setAttribute('aria-pressed', String(!club));
-      $('clubGo').hidden = !club;
-      $('formSolo').hidden = club;
+    // The sign-up: the type of account first (a list), then what this type needs. '' shows the list.
+    function kind(k) {
+      $('formKind').hidden = !!k;
+      $('staffInfo').hidden = k !== 'staff';
+      $('formSolo').hidden = k !== 'solo';
     }
-    $('kClub').addEventListener('click', function () { kind(true); });
-    $('kSolo').addEventListener('click', function () { kind(false); });
+    document.querySelectorAll('input[name="kind"]').forEach(function (r) {
+      r.addEventListener('change', function () { $('kindGo').disabled = false; });
+    });
+    $('formKind').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var r = document.querySelector('input[name="kind"]:checked');
+      if (!r) return;
+      if (r.value === 'club') { location.href = base() + 'club-request.html'; return; }
+      kind(r.value);
+      if (r.value === 'solo') $('upEmail').focus();
+    });
+    document.querySelectorAll('[data-kinds]').forEach(function (b) { b.addEventListener('click', function () { kind(''); }); });
+    if (/[?&]inscription\b/.test(location.search)) tab(true);
+    // Opened from the application (js/sync-account-ui.js): « ‹ » goes back to it.
+    if (/[?&]app\b/.test(location.search)) {
+      var home = document.querySelector('header a.back');
+      home.href = 'index.html';
+      home.setAttribute('aria-label', lang === 'en' ? 'Back to the application' : 'Retour à l’application');
+    }
 
     // After a sign-in: a person who manages a club goes to the console, the others to the application.
     function arrive() {
@@ -218,7 +246,7 @@
       var em = $('inEmail').value.trim(), err = $('inErr');
       err.textContent = '';
       if (!EMAIL.test(em)) { err.textContent = MSG[lang].email; return; }
-      window.VolleyAccount.sendLink(em, base() + 'connexion.html').then(function (r) {
+      window.VolleyAccount.sendLink(em, base() + 'connexion.html?lien').then(function (r) {
         if (r && r.ok) { $('inNote').textContent = MSG[lang].sent; $('inNote').hidden = false; } else err.textContent = MSG[lang].other;
       });
     });
@@ -248,17 +276,31 @@
     });
     // Confirmed from the e-mail in another browser: back on the waiting screen, the account signs in by itself.
     if (window.VolleyAccount && window.VolleyAccount.onChange) window.VolleyAccount.onChange(function (s) {
-      if (s.status === 'SIGNED_IN' && !$('paneConf').hidden) arrive();
+      if ($('paneConf').hidden) return;
+      if (s.status === 'SIGNED_IN') arrive();
+      else if (window.VolleyAccount.pendingConfirmed()) {
+        $('cfIn').click();
+        $('inNote').textContent = MSG[lang].confirmed;
+        $('inNote').hidden = false;
+      }
     });
-    // The link of the confirmation e-mail (« ?valide=1 », js/sync-account.js): the page only says that it is done.
-    var done = /[?&]valide=1\b/.test(back) && /[?&#](code|access_token)=/.test(back) && !/[?&#]error/.test(back);
+    // The link of a confirmation e-mail: the page only says that it is done, whoever is signed in on this device. The
+    // links of « Recevoir un lien par e-mail » (« ?lien ») sign in and go on.
+    var done = !/[?&]lien\b/.test(back) && /[?&#](code|access_token)=/.test(back) && !/[?&#]error/.test(back);
     if (done) {
       document.querySelector('.tabs').hidden = $('paneIn').hidden = $('paneUp').hidden = true;
       $('paneDone').hidden = false;
     }
     // The link of a "sign in by e-mail" opens this page signed in.
     if (window.VolleyAccount && window.VolleyAccount.ready) window.VolleyAccount.ready().then(function () {
-      if (done) { history.replaceState(null, '', location.pathname); return; }
+      if (done) {
+        history.replaceState(null, '', location.pathname);
+        // The browser of the sign-up: signed in here. Any other one: the application of the sign-up is told by the server.
+        var here = window.VolleyAccount.signedIn();
+        $('doneGo').hidden = !here;
+        $('doneBack').hidden = here;
+        return;
+      }
       if (window.VolleyAccount.state && window.VolleyAccount.state().status === 'SIGNED_IN' && !window.VolleyAccount.state().recovery) { arrive(); return; }
       // Opened on another device or browser: the address is confirmed, the person signs in here.
       var bad = /[?&#]error/.test(back);

@@ -57,7 +57,7 @@ def test_the_link_mode_sends_the_link_back_to_the_console_and_confirms(browser):
     page.wait_for_selector(".ad-lnote")
     assert "camille@exemple.fr" in page.locator(".ad-lnote").inner_text()
     sent = [c for c in calls(page) if c[0] == "sendLink"][0]
-    assert sent[1] == "camille@exemple.fr" and sent[2].endswith("/admin.html")
+    assert sent[1] == "camille@exemple.fr" and sent[2].endswith("/admin.html?console")
     page.click("#adAgain")
     page.wait_for_function("window.__calls.filter(c => c[0] === 'sendLink').length === 2")
     page.click("#adBack")
@@ -117,13 +117,14 @@ def test_the_sign_in_card_fits_a_phone_with_large_touch_targets(browser):
     page.close()
 
 
-def open_with_link(browser, back, signed_in, clubs="[]"):
+def open_with_link(browser, back, signed_in, clubs="[]", allowed=False):
     """The console opened by the link of an e-mail that carried no page (Supabase then leads to its « Site URL »)."""
     page = browser.new_page()
     body = """window.VolleyAccount = { configured: function () { return true; }, ready: function () { return Promise.resolve(); },
-      state: function () { return {}; }, signedIn: function () { return %s; }, onChange: function () {},
-      client: function () { return { rpc: function (n) { return Promise.resolve({ data: n === 'admin_clubs' ? %s : null, error: null }); } }; } };""" % (
-        "true" if signed_in else "false", clubs)
+      state: function () { return {}; }, signedIn: function () { return %s; }, onChange: function () {}, userId: function () { return 'u1'; },
+      client: function () { return { from: function () { return { select: function () { return { eq: function () { return { limit: function () {
+          return Promise.resolve({ data: [{ can_create_club: %s }] }); } }; } }; } }; }, rpc: function (n) { return Promise.resolve({ data: n === 'admin_clubs' ? %s : null, error: null }); } }; } };""" % (
+        "true" if signed_in else "false", "true" if allowed else "false", clubs)
     page.route("**/js/sync-account.js", lambda r: r.fulfill(content_type="text/javascript", body=body))
     for name in ("connexion", "index"):
         page.route("**/%s.html*" % name, lambda r, n=name: r.fulfill(content_type="text/html", body="<title>%s</title>" % n))
@@ -131,22 +132,34 @@ def open_with_link(browser, back, signed_in, clubs="[]"):
     return page
 
 
-def test_a_confirmation_link_that_opens_the_console_leads_to_the_right_page(browser):
-    page = open_with_link(browser, "?code=abc", signed_in=False)
-    page.wait_for_url("**/connexion.html?code=abc")
-    page.close()
+def test_a_confirmation_link_that_opens_the_console_leads_to_the_confirmation_page(browser):
+    # Whoever is signed in on this device, the administrator of a club too: the console never answers a confirmation.
+    for signed_in, clubs in ((False, "[]"), (True, "[]"), (True, "[{ id: 'c1', name: 'Club Alpha Volley' }]")):
+        page = open_with_link(browser, "?code=abc", signed_in, clubs)
+        page.wait_for_url("**/connexion.html?code=abc&valide=1")
+        page.close()
     page = open_with_link(browser, "#error=access_denied&error_code=otp_expired", signed_in=False)
-    page.wait_for_url("**/connexion.html#error=access_denied&error_code=otp_expired")
-    page.close()
-    page = open_with_link(browser, "?code=abc", signed_in=True)
-    page.wait_for_url("**/index.html")
+    page.wait_for_url("**/connexion.html?valide=1#error=access_denied&error_code=otp_expired")
     page.close()
 
 
-def test_without_a_link_the_console_keeps_its_own_screens(browser):
+def test_a_link_asked_from_the_console_opens_the_console(browser):
+    page = open_with_link(browser, "?console&code=abc", True, "[{ id: 'c1', name: 'Club Alpha Volley' }]")
+    page.wait_for_selector("nav")
+    page.close()
+
+
+def test_the_console_never_shows_itself_to_a_person_without_a_club(browser):
+    """Product owner, 2026-12-30: « en aucun cas un particulier ne doit être redirigé vers le site d'administration »."""
+    for back in ("", "?console&code=abc"):
+        page = open_with_link(browser, back, signed_in=True)
+        page.wait_for_url("**/index.html")
+        page.close()
+    # Not signed in, the sign-in screen; allowed to create a club or invited to, the first step.
     page = open_with_link(browser, "", signed_in=False)
     page.wait_for_selector(".ad-lcard")
     page.close()
-    page = open_with_link(browser, "", signed_in=True)
-    page.wait_for_selector("#adNewClub")
-    page.close()
+    for back, allowed in (("", True), ("?bienvenue=1", False)):
+        page = open_with_link(browser, back, True, allowed=allowed)
+        page.wait_for_selector("#adNewClub")
+        page.close()

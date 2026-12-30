@@ -49,13 +49,19 @@ STUB = """
       follow.forEach(function (f) { if (f.id === a.p_team) { f.followable = a.p_level !== 'NONE'; f.public = a.p_level === 'PUBLIC'; } });
       return ok(null);
     },
+    admin_account_deletion_preview: function (a) {
+      return ok({ blockingClubs: a.p_user === 'u1' ? [{ id: 'c1', name: 'AS Biot Volley' }] : [], erasedMatches: 2, keptMatches: 1 });
+    },
+    admin_delete_account: function (a) { window.__deleted = a.p_user; return ok({}); },
     admin_accounts: function () {
       return ok([
-        { id: 'u1', email: 'camille@exemple.fr', name: 'Camille', createdAt: '2026-12-10T10:00:00Z', lastSignIn: '2026-12-18T09:00:00Z',
+        { id: 'u1', email: 'camille@exemple.fr', name: 'Camille', createdAt: '2026-12-10T10:00:00Z', lastSignIn: '2026-12-18T09:00:00Z', confirmedAt: '2026-12-10T10:05:00Z',
           canCreateClub: true, platform: false, roles: [{ clubId: 'c1', club: 'AS Biot Volley', role: 'ADMIN' }], subscriptions: 0, follows: 0, devices: 1 },
-        { id: 'u2', email: 'fan@exemple.fr', name: 'fan', createdAt: '2026-12-12T10:00:00Z', lastSignIn: null,
-          canCreateClub: false, platform: false, roles: [], subscriptions: 1, follows: 2, devices: 0 }
-      ]);
+        { id: 'u2', email: 'fan@exemple.fr', name: 'fan', createdAt: '2026-12-12T10:00:00Z', lastSignIn: null, confirmedAt: null,
+          canCreateClub: false, platform: false, roles: [], subscriptions: 1, follows: 2, devices: 0 },
+        { id: 'u3', email: 'plateforme@exemple.fr', name: 'P', createdAt: '2026-12-01T10:00:00Z', lastSignIn: null, confirmedAt: '2026-12-01T10:00:00Z',
+          canCreateClub: true, platform: true, roles: [], subscriptions: 0, follows: 0, devices: 0 }
+      ].filter(function (x) { return x.id !== window.__deleted; }));
     },
     admin_subscriptions: function () {
       return ok([{ userId: 'u2', email: 'fan@exemple.fr', clubId: 'c1', club: 'AS Biot Volley', source: 'qr',
@@ -286,7 +292,7 @@ def test_the_platform_sees_every_account_subscription_match_and_link(browser):
     go(page, "accounts")
     page.wait_for_selector("tr.row")
     rows = page.locator("tr.row")
-    assert rows.count() == 2
+    assert rows.count() == 3
     assert rows.first.inner_text().startswith("fan@exemple.fr"), "the newest account first"
     assert "Admin · AS Biot Volley" in page.locator("tr.row", has_text="camille").inner_text()
     page.locator("tr.row", has_text="camille").click()
@@ -361,4 +367,44 @@ def test_the_light_theme_follows_the_system(browser):
     assert page.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(243, 246, 251)"
     dark, _ = open_console(browser, scheme="dark")
     assert dark.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(6, 20, 43)"
+    assert errors == []
+
+
+def test_the_accounts_show_whether_the_address_is_confirmed_and_filter_on_it(browser):
+    page, errors = open_console(browser, platform=True)
+    go(page, "accounts")
+    page.wait_for_selector("tr.row")
+    waiting = page.locator("tr.row", has_text="fan@exemple.fr")
+    assert waiting.locator(".ad-ps.w").inner_text() == "E-mail à valider"
+    assert page.locator("tr.row", has_text="camille@exemple.fr").locator(".ad-ps.o").first.inner_text() == "Validé"
+    assert "Particulier" in waiting.inner_text(), "the role is always filled"
+    assert "Administrateur général" in page.locator("tr.row", has_text="plateforme@exemple.fr").inner_text()
+    page.click("[data-account=WAIT]")
+    assert page.locator("tr.row").count() == 1 and "fan@exemple.fr" in page.locator("tr.row").inner_text()
+    page.click("[data-account=OK]")
+    assert page.locator("tr.row").count() == 2
+    assert errors == []
+
+
+def test_an_account_is_deleted_after_the_word_and_never_the_only_administrator_of_a_club(browser):
+    page, errors = open_console(browser, platform=True)
+    go(page, "accounts")
+    page.locator("tr.row", has_text="camille@exemple.fr").click()
+    page.click("#adDelAccount")
+    page.wait_for_function("document.getElementById('adAccountErr').textContent.indexOf('AS Biot Volley') >= 0")
+    assert page.locator("#adModal").count() == 0
+    page.locator("tr.row", has_text="plateforme@exemple.fr").click()
+    assert page.locator("#adDelAccount").count() == 0, "a platform administrator is not deleted here"
+    page.locator("tr.row", has_text="fan@exemple.fr").click()
+    page.click("#adDelAccount")
+    page.wait_for_selector("#adModal")
+    text = page.locator("#adModal").inner_text()
+    assert "fan@exemple.fr" in text and "2 matchs" in text and "1 match saisi" in text
+    page.click("#adFormOk")
+    assert "SUPPRIMER" in page.locator("#adFormErr").inner_text() and calls(page, "admin_delete_account") == []
+    page.fill("#adF_word", "supprimer")
+    page.click("#adFormOk")
+    page.wait_for_function("!document.querySelector('#adModal') && document.querySelectorAll('tr.row').length === 2")
+    assert calls(page, "admin_delete_account") == [{"p_user": "u2"}]
+    assert "fan@exemple.fr" not in page.locator("table").inner_text()
     assert errors == []
