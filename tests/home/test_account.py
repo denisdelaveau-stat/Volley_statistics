@@ -99,7 +99,7 @@ def test_sign_up_with_confirmation_tells_the_user_to_confirm_the_e_mail(browser)
     page.locator("#accAge").check()
     page.locator("[data-account-up]").click()
     page.wait_for_timeout(150)
-    assert "Confirme" in page.locator("#accMsg").inner_text()
+    assert "En attente de validation" in page.locator("#accountCard").inner_text()
     assert page.locator("#homeAccountPill").is_hidden()
     assert errors == []
 
@@ -230,4 +230,27 @@ def test_an_address_not_confirmed_is_not_signed_in_and_the_card_sends_the_e_mail
     assert page.evaluate("window.__resent[0].email") == "paul@exemple.fr"
     page.wait_for_function("/renvoyé à paul@exemple.fr/.test(document.getElementById('accMsg').innerText)")
     assert page.evaluate("VolleyRole.current()") == "spectator"
+    assert errors == []
+
+
+def test_a_sign_up_waits_for_the_validation_by_e_mail_until_the_sign_in(browser):
+    """Product owner, 2026-12-30: the app says it as long as the address is not confirmed, after a reload too."""
+    page, errors = open_app(browser)
+    page.locator("#homeSettings").click()
+    unfold_account(page)
+    page.fill("#accEmail", "paul@exemple.fr")
+    page.fill("#accPassword", "motdepasse")
+    page.locator("#accAge").check()
+    page.locator("[data-account-up]").click()
+    page.wait_for_selector("[data-account-resend]")
+    page.reload()
+    page.wait_for_function("/E-MAIL À VALIDER/.test(document.getElementById('homeAccountPill').innerText)")
+    assert page.locator("#homeAccountPill").is_visible()
+    page.locator("#homeSettings").click()
+    fold = page.locator("[data-account-fold]").inner_text()
+    assert "En attente de validation (e‑mail)" in fold and "paul@exemple.fr" in fold
+    # The link of the e-mail signs in: nothing waits any more.
+    page.evaluate("VolleyAccount.signIn('paul@exemple.fr', 'motdepasse')")
+    page.wait_for_function("!/attente/.test(document.querySelector('[data-account-fold]').innerText)")
+    assert page.evaluate("localStorage.getItem('volleyLive.pendingEmail.v1')") is None
     assert errors == []

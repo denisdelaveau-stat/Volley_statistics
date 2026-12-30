@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SHARE` |
 | Status | Current |
-| Version | 1.10 |
+| Version | 1.11 |
 | Applies to | Volley Horizon v1.29.0 |
 | Last review | 2026-12-30 |
 | Source of truth | `supabase/migrations/` (001 to 026: tables, functions, row-level security), `supabase/functions/` (notifications), `js/sync-*.js` (account, outbox, capture bridge, library, share links, Spectator View by link) |
@@ -114,6 +114,7 @@ matches can be pushed to an account later. Base features work without an account
 | `SYS-SHARE-21` | Hosting: a managed Postgres backend (Supabase), EU region: project `volleylive-dev`, Frankfurt, created 2026-12-11, with authentication, row-level security and realtime; validated by a spike (phase P1) before commitment (SYS-SERVER §6.2). Alternatives considered: Firebase, a self-hosted Python server. | D8 |
 | `SYS-SHARE-22` | The capture and the consumers compute the match state with the same derivation module, extracted from the capture engine first (phase P0). | Shared rules |
 | `SYS-SHARE-51` | **No sign-in before the address is confirmed** (product owner 2026-12-30: no account can be activated with an address that does not exist). A sign-up creates the account but signs nobody in: the link of the confirmation e-mail activates it. The refusal is made by the server (option « Confirm email » of Supabase, to be on in production with an SMTP server); the screens explain it. « Connexion », after a sign-up or a sign-in too early: « Confirmez votre adresse » with the address, « Renvoyer l’e-mail » (one every 30 seconds), « Corriger l’adresse »; the link opens « Connexion » and signs in, or says that the address is confirmed when it is opened on another device, or that it is no longer valid. The account card of Settings offers « RENVOYER L’E-MAIL »; the invitation page, the sign-in sheets of the Spectator View and the console say that the address is to be confirmed, not that the password is wrong. | Product owner |
+| `SYS-SHARE-52` | **The waiting is shown** (product owner 2026-12-30). As long as the address of a sign-up made on the device is not confirmed, the account card of Settings reads « En attente de validation (e-mail) » with the address, folded or not, and offers « RENVOYER L’E-MAIL »; the pill of the home reads « E-MAIL À VALIDER »; « Connexion » has the same title. It stays after a reload and goes at the first sign-in. | Product owner |
 
 ## 5. States, errors and edge cases
 
@@ -254,6 +255,7 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | `SYS-SHARE-49` | pgTAP 013 (preferences, one `END` row per match, recipients with `notify_end`, result `3–1` and its sets); `tests/library/test_directory_settings.py::test_a_follower_chooses_the_start_and_the_final_result_per_team`; delivery by the push service: by hand (SYS-MANUAL-TESTS §6) |
 | `SYS-SHARE-50` | pgTAP 014 (22 checks: nobody else reads the platform lists or changes a club, a visitor cannot call them, the platform reads a club it is not member of and sets its level and directory, accounts with subscriptions, follows, roles and the platform mark, subscriptions with channel and teams, matches, links with state and author, never a token); `tests/admin/test_console.py` |
 | `SYS-SHARE-51` | tests/test_sys/test_confirmation.py::test_an_account_not_confirmed_is_refused_and_a_confirmed_one_signs_in, tests/home/test_connexion_page.py::test_an_address_not_confirmed_is_not_signed_in_and_the_e_mail_is_sent_again, tests/home/test_connexion_page.py::test_the_link_opened_on_another_device_says_what_to_do, tests/home/test_account.py::test_an_address_not_confirmed_is_not_signed_in_and_the_card_sends_the_e_mail_again, tests/unit/sync-account.test.js |
+| `SYS-SHARE-52` | tests/home/test_account.py::test_a_sign_up_waits_for_the_validation_by_e_mail_until_the_sign_in |
 
 ## 10. History
 
@@ -293,3 +295,4 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | 1.8 | 2026-12-26 | §6.4: a coach or a scorer sees only the teams given to him and the matches he recorded (migrations 043, 044); row added to « Qui peut faire quoi ». |
 | 1.9 | 2026-12-27 | SYS-SHARE-37: no invitation without an address, a confirmed address, no member added without an invitation (migration 049, SYS-SERVER-35). |
 | 1.10 | 2026-12-30 | SYS-SHARE-51: the address is confirmed from the e-mail before the first sign-in |
+| 1.11 | 2026-12-30 | SYS-SHARE-52: the app says that the account waits for the validation by e-mail |

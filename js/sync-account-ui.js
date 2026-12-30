@@ -11,7 +11,6 @@
   var busy = false,
     message = '',
     ageChecked = false,
-    toConfirm = '', // the address of a sign-up not confirmed yet: « RENVOYER L’E-MAIL » is offered
     unfolded = false, // the card is folded to one line (variant A, 2026-12-28); the user unfolds it
     pwOpen = false; // « CHANGER DE MOT DE PASSE » opened by the user (the reset link opens it by itself)
   // The active club (SYS-SHARE-24): the clubs are read once the account is signed in, then kept in the account module.
@@ -101,10 +100,13 @@
     }
     return (
       h +
-      '<div class="acc-title">' +
-      esc(t('settings.account.out')) +
-      '</div><p class="su-hint">' +
-      esc(t('settings.account.outHint')) +
+      (A.pendingEmail() ? '' : '<div class="acc-title">' + esc(t('settings.account.out')) + '</div>') +
+      '<p class="su-hint">' +
+      esc(
+        A.pendingEmail()
+          ? t('settings.account.waitingHint', { email: A.pendingEmail() })
+          : t('settings.account.outHint')
+      ) +
       '</p><input type="email" id="accEmail" class="acc-input" autocomplete="username" placeholder="' +
       esc(t('settings.account.email')) +
       '"><label class="acc-age"><input type="checkbox" id="accAge"' +
@@ -129,7 +131,7 @@
       esc(t('settings.account.forgot')) +
       '</button>' +
       msgHtml() +
-      (toConfirm
+      (A.pendingEmail()
         ? '<div class="su-format acc-resend"><button type="button" class="su-btn" data-account-resend' +
           (busy ? ' disabled' : '') +
           '>' +
@@ -217,15 +219,18 @@
     var s = A.state();
     if (s.status === 'UNCONFIGURED') return bodyHtml(s);
     var shown = unfolded || !!message || !!s.recovery || pwOpen || busy,
-      signed = s.status === 'SIGNED_IN';
+      signed = s.status === 'SIGNED_IN',
+      waits = !signed && A.pendingEmail();
     return (
       '<button type="button" class="acc-fold" data-account-fold aria-expanded="' +
       shown +
       '"><span class="acc-fold-text"><span class="field-label">' +
       esc(t('settings.account')) +
       '</span><b>' +
-      esc(signed ? s.email : t('settings.account.out')) +
-      '</b></span><span class="acc-fold-go">' +
+      esc(signed ? s.email : waits ? t('settings.account.waiting') : t('settings.account.out')) +
+      '</b>' +
+      (waits ? '<small>' + esc(waits) + '</small>' : '') +
+      '</span><span class="acc-fold-go">' +
       esc(t(signed ? 'settings.account.manage' : 'settings.account.open')) +
       (shown ? ' ⌃' : ' ›') +
       '</span></button>' +
@@ -267,11 +272,21 @@
     if (!el) return;
     var label = el.querySelector('[data-pill-label]'),
       dot = el.querySelector('.acc-dot'),
-      shown = st && st.active ? syncLabel(st) : { text: t('home.account.label'), tone: 'ok' };
+      waits = A.pendingEmail(),
+      shown = waits
+        ? { text: t('home.account.waiting'), tone: 'warn' }
+        : st && st.active
+          ? syncLabel(st)
+          : { text: t('home.account.label'), tone: 'ok' };
     if (label) label.textContent = shown.text;
     if (dot) dot.setAttribute('data-tone', shown.tone);
-    el.hidden = s.status !== 'SIGNED_IN';
-    el.title = s.email ? t('home.account.title', { email: s.email }) : '';
+    el.hidden = s.status !== 'SIGNED_IN' && !waits;
+    el.classList.toggle('waits', !!waits);
+    el.title = waits
+      ? t('settings.account.waitingHint', { email: waits })
+      : s.email
+        ? t('home.account.title', { email: s.email })
+        : '';
     el.setAttribute('aria-label', el.title);
   }
   function run(kind) {
@@ -292,20 +307,17 @@
       busy = false;
       if (r.ok && !r.needsConfirmation) unfolded = false;
       message = r.ok
-        ? r.needsConfirmation
-          ? t('settings.account.confirm', { email: email })
-          : ''
+        ? ''
         : r.error === A.UNCONFIRMED
           ? t('settings.account.unconfirmed')
           : t('settings.account.error', { message: r.error });
-      toConfirm = r.needsConfirmation || r.error === A.UNCONFIRMED ? email : '';
       redraw();
       pill();
     });
   }
   // The confirmation e-mail again, to the address just used.
   function resend() {
-    var email = toConfirm;
+    var email = A.pendingEmail();
     busy = true;
     message = t('settings.account.working');
     redraw();

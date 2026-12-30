@@ -97,6 +97,8 @@ window.VolleyI18nMessages.fr = {
   'settings.account.open': 'Se connecter',
   'settings.account.manage': 'Gérer',
   'settings.account.out': 'Non connecté',
+  'settings.account.waiting': 'En attente de validation (e‑mail)',
+  'settings.account.waitingHint': 'Ouvrez le lien envoyé à {email} pour activer votre compte.',
   'settings.account.outHint':
     'Sans compte, les matchs restent sur cet appareil. Avec un compte, ils peuvent être synchronisés et retrouvés sur un autre appareil.',
   'settings.account.unconfigured':
@@ -188,6 +190,7 @@ window.VolleyI18nMessages.fr = {
   'home.help': 'Aide',
   'home.account.title': 'Compte connecté : {email}',
   'home.account.label': 'CONNECTÉ',
+  'home.account.waiting': 'E-MAIL À VALIDER',
   'home.sync.ok': 'À JOUR',
   'home.sync.pending': '{n} EN ATTENTE',
   'home.sync.offline': 'HORS LIGNE · {n}',
