@@ -2182,3 +2182,63 @@ html[data-theme='light'] .library-entry-full {
 .update-bubble strong {
   color: var(--mh-accent, #12d7f2);
 }
+
+/* Coloured tiles of the cards of the home, « Préparation & saisie » and « Analyse » (UI-HOME-35, product owner
+   2026-12-31, variant B): a drawn white pictogram on a glossy gradient, one colour per function, the same in every
+   theme. The id raises the weight above the themed frames of css/themes.css without !important. */
+#homeScreen .icon-tile,
+#setupCaptureScreen .icon-tile,
+#insightsScreen .icon-tile {
+  border: 0;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 6px 14px rgba(0, 0, 0, 0.35);
+}
+.icon-tile svg {
+  width: 27px;
+  height: 27px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.25));
+}
+#homeScreen .tile-cyan,
+#setupCaptureScreen .tile-cyan,
+#insightsScreen .tile-cyan {
+  background: linear-gradient(145deg, #1fe3ff, #0a6fd6);
+}
+#homeScreen .tile-violet,
+#setupCaptureScreen .tile-violet,
+#insightsScreen .tile-violet {
+  background: linear-gradient(145deg, #9d7bff, #4b2fd0);
+}
+#homeScreen .tile-gold,
+#setupCaptureScreen .tile-gold,
+#insightsScreen .tile-gold {
+  background: linear-gradient(145deg, #ffd257, #e08a00);
+}
+#homeScreen .tile-green,
+#setupCaptureScreen .tile-green,
+#insightsScreen .tile-green {
+  background: linear-gradient(145deg, #4be3a4, #0d8f6a);
+}
+#homeScreen .tile-grey,
+#setupCaptureScreen .tile-grey,
+#insightsScreen .tile-grey {
+  background: linear-gradient(145deg, #8da2bd, #3c4d66);
+}
+#homeScreen .tile-blue,
+#setupCaptureScreen .tile-blue,
+#insightsScreen .tile-blue {
+  background: linear-gradient(145deg, #6aa8ff, #1f4fc4);
+}
+#homeScreen .tile-teal,
+#setupCaptureScreen .tile-teal,
+#insightsScreen .tile-teal {
+  background: linear-gradient(145deg, #3ee0d0, #0b7d86);
+}
