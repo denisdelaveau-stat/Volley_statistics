@@ -43,16 +43,18 @@ def test_a_club_administrator_sees_no_platform_switch_nor_platform_group(browser
     page.close()
 
 
-def test_the_switch_opens_the_platform_and_the_club_selector_comes_back(browser):
+def test_the_switch_opens_the_platform_and_the_menu_comes_back_to_the_club(browser):
+    # No club selector in the top bar (product owner 2026-12-31): a club is opened from the page Clubs.
     page, errors = open_console(browser, platform=True)
-    assert page.locator("#adClub.on").count() == 1
+    assert page.locator("#adClub").count() == 0
+    assert page.locator(".ad-top .ad-clubname").inner_text() == "Club Atlantique"
     page.locator("#adPlat").click()
     page.wait_for_selector("nav a[data-page=requests].on")
     assert page.locator("#adPlat.on").count() == 1
-    assert page.locator("#adClub.on").count() == 0
-    page.locator("#adClub").click()  # only one club: a click comes back to it
+    assert page.locator(".ad-top .ad-clubid").count() == 0  # a platform page names no club
+    page.locator("nav a[data-page=overview]").click()
     page.wait_for_selector("nav a[data-page=overview].on")
-    assert page.locator("#adClub.on").count() == 1
+    assert page.locator("#adPlat.on").count() == 0
     assert errors == []
     page.close()
 
@@ -78,7 +80,7 @@ def test_the_menu_has_two_groups_with_an_icon_on_every_entry(browser):
 def test_on_a_phone_the_menu_is_folded_and_the_switch_stays_reachable(browser):
     page, _ = open_console(browser, platform=True, width=390, height=844)
     assert not page.locator("#adNav").is_visible()
-    assert page.locator("#adClub").is_visible() and page.locator("#adPlat").is_visible()
+    assert page.locator("#adPlat").is_visible() and page.locator(".ad-top .ad-clubname").is_visible()
     page.locator("#adMenu").click()
     assert page.locator("#adNav").is_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
@@ -146,6 +148,7 @@ def test_the_top_bar_shows_the_logo_and_the_name_of_the_club(browser):
     page, errors = open_console(browser, platform=False)
     assert page.locator(".ad-top .ad-clubname").inner_text() == "Club Atlantique"
     assert page.locator(".ad-top .ad-clublogo").inner_text() == "CA"
+    assert page.locator(".ad-top .ad-clubid").get_attribute("title") == "Club Atlantique"
     assert float(page.eval_on_selector(".ad-clubname", "e => parseFloat(getComputedStyle(e).fontSize)")) >= 18
     page.close()
     # With a logo: the picture of the bucket in place of the initials.

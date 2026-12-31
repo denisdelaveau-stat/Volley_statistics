@@ -70,6 +70,11 @@ test('filterPlayers searches names and team names, and filters by team and posit
 test('initials and error messages', () => {
   assert.equal(A.initials('Léa Martin'), 'LM');
   assert.equal(A.initials('Inès'), 'I');
+  // Letters and digits only (product owner 2026-12-31: « C( » was unreadable).
+  assert.equal(A.initials('Club (test)'), 'CT');
+  assert.equal(A.initials('  AS Biot Volley '), 'AV');
+  assert.equal(A.initials('(—)'), '?');
+  assert.equal(A.initials('Élan 06'), 'É0');
   assert.match(A.errorText({ message: 'NUMBER_TAKEN' }), /numéro/);
   assert.match(A.errorText({ message: 'boom' }), /erreur/);
 });
