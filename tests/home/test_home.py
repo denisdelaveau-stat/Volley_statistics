@@ -104,3 +104,23 @@ def test_home_workspaces_library_and_landscape_are_responsive_with_touch_targets
             assert page.locator(selector).evaluate("e => e.getBoundingClientRect().height") >= 44
         assert not errors
         page.close()
+
+
+def test_the_cards_show_a_coloured_tile_with_a_drawn_pictogram(browser):
+    # UI-HOME-35 (product owner, 2026-12-31, variant B): one colour per function, a drawn pictogram, no glyph.
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.goto(APP_URI)
+    tiles = page.evaluate("""() => [...document.querySelectorAll('.icon-tile')].map(t => ({
+        id: t.parentElement.id, svg: !!t.querySelector('svg path, svg circle, svg rect'), text: t.textContent.trim(),
+        tile: [...t.classList].find(c => c.startsWith('tile-')) }))""")
+    ids = {t["id"]: t["tile"] for t in tiles}
+    assert ids == {"homeSetupCapture": "tile-cyan", "homeInsights": "tile-violet", "homeWatch": "tile-gold",
+                   "homeClubs": "tile-green", "homeSettings": "tile-grey", "setupMatchCapture": "tile-cyan",
+                   "setupTeamManagement": "tile-blue", "insightsMatchLibrary": "tile-blue",
+                   "insightsCoach": "tile-violet", "insightsSpectator": "tile-gold", "insightsReports": "tile-teal"}
+    assert all(t["svg"] and t["text"] == "" for t in tiles)
+    bg = page.evaluate("getComputedStyle(document.querySelector('#homeWatch .icon-tile')).backgroundImage")
+    assert "linear-gradient" in bg
+    page.evaluate("VolleyTheme.set('light')")
+    assert "linear-gradient" in page.evaluate("getComputedStyle(document.querySelector('#homeSettings .icon-tile')).backgroundImage"), \
+        "the themed frame of the settings icon does not cover the tile"

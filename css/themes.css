@@ -183,7 +183,7 @@ html[data-theme] #homeScreen .home-settings {
   color: var(--th-text) !important;
   box-shadow: var(--th-shadow) !important;
 }
-html[data-theme] .home-menu-card .home-menu-icon {
+html[data-theme] .home-menu-card .home-menu-icon:not(.icon-tile) {
   border-color: var(--th-line) !important;
   background: var(--th-surface-2) !important;
   color: var(--th-text) !important;
