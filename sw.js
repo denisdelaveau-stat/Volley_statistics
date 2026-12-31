@@ -10,7 +10,7 @@ var ASSETS = [
   'images/brand/volleyes.svg',
   'images/brand/volleyes-light.svg',
   'images/brand/signature.svg',
-  'images/splash/logo-before.png',
+  'images/splash/eye.webp',
   'css/splash.css',
   'js/splash.js',
   'images/coach-home/night/overview.jpg',
