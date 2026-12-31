@@ -115,19 +115,26 @@ class Device:
             p.click("#homeSetupCapture")
             p.click("#setupMatchCapture")
             p.click("#homeNew")
+            p.wait_for_timeout(300)  # the hub of a match in progress opens after the click
             if p.locator("#matchHubDecision").is_visible():  # a match is in progress: save it and start the new one
                 p.click("#matchHubSaveStart")
             p.click("#suNext")  # « Que vas-tu saisir ? » : COMPLET by default
             p.select_option("#suTeamSelect", team)
             p.fill("#suOpp", opponent)
-            p.wait_for_timeout(600)  # club_storage is read when the screen opens
-            if sync_btn.is_enabled():
+            try:  # club_storage is read when the screen opens; the card may be drawn again meanwhile
+                p.wait_for_function(
+                    "() => { const b = document.querySelector('[data-capture-mode=\"synchronized\"]');"
+                    " return !!b && !b.disabled; }", timeout=6000)
                 break
+            except Exception:
+                pass
             assert not p.locator(".su-quota.full").count(), (
                 "club quota full on the test project: " + p.locator(".su-quota").inner_text())
-            p.goto(APP_URI)  # opened before the session: open the wizard again
+            p.goto(APP_URI)  # opened before the session, or another screen: open the wizard again
             p.wait_for_timeout(800)
-        assert sync_btn.is_enabled(), "synchronised capture disabled: still signed out after three tries"
+        else:
+            raise AssertionError("synchronised capture not available after three tries; the screen says: "
+                                 + p.locator("body").inner_text()[:400].replace("\n", " | "))
         sync_btn.click()  # 1.1: the scorer chooses « synchronisé »
         assert p.locator('[data-capture-mode="synchronized"]').get_attribute("aria-pressed") == "true"
         try:

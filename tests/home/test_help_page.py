@@ -1,7 +1,7 @@
 """The help page (aide.html) and its club guide: six steps in French and in English, the language switch keeps the
 page visible, the contents links exist, no placeholder is left, it fits the phone, and the places that link to it."""
 import re
-from helpers import ROOT
+from helpers import ROOT, choose_page_language
 
 UI_LANGUAGE = None
 TEST_ROLE = None
@@ -19,7 +19,7 @@ def open_page(browser):
 def test_the_guide_has_six_steps_in_french_and_english(browser):
     page, errors = open_page(browser)
     assert page.locator("ol.steps > li:visible").count() == 6
-    page.click("[data-lang=en]")
+    choose_page_language(page, "en")
     assert page.locator("html").evaluate("e => getComputedStyle(e).display") != "none"
     assert page.locator("ol.steps > li:visible").count() == 6
     assert "Create my club" in page.locator("main").inner_text()
@@ -36,7 +36,7 @@ def test_the_contents_links_exist_and_nothing_is_left_to_complete(browser):
 def test_the_page_fits_the_phone_in_both_languages(browser):
     page, _ = open_page(browser)
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
-    page.click("[data-lang=en]")
+    choose_page_language(page, "en")
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
 
 
