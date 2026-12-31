@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.41 |
+| Version | 1.42 |
 | Applies to | VollEYes v1.30.0 |
 | Last review | 2026-12-31 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
@@ -74,6 +74,7 @@ it, the navigation between screens, and Settings.
 | `UI-HOME-31` | **Folded account card** (product owner 2026-12-28, variant A). The card « Compte » of Settings is one line (about 56 px): « Compte », « Non connecté » or the e-mail address, and « Se connecter ›» or « Gérer ›»; a tap unfolds it (the sign-in form or the account), a second tap folds it. It unfolds by itself when it has something to say (a message, the reset link, the password box, a request running) and folds again after a successful sign-in or a sign-out. When the server is not configured the key form stays open. | User request 2026-12-28 |
 | `UI-HOME-32` | **Role given, not chosen** (product owner 2026-12-30, variant A, `js/role-account.js`). The user never picks the role. Not signed in: SPECTATOR (public clubs only, no match of a club, no score entry). Signed in with no staff role: INDIVIDUAL (« PARTICULIER »; public clubs, the matches of the followed clubs and teams, a score or one player in focus mode, not the full capture, no « Insights » card; the wizard offers SCORE and PLAYER only). Signed in with a staff role: the highest of ADMIN, COACH, SCORER over the clubs of kind CLUB (the personal club is ignored). Without network an expired session cannot be renewed: while it is still on the device the known role stays (a scorer keeps the capture in a gym); only a real sign-out, or a session the server refuses, gives SPECTATOR. Settings shows the role as a chip with a ✓/✕ list of what it allows, and no button. | Product owner |
 | `UI-HOME-33` | **Type of account** (variant B, product owner 2026-12-30). « CRÉER UN COMPTE » of the account card opens the sign-up of « Connexion » (back arrow to the application), which asks first who the person is, in a list: « Un particulier » (e-mail, password, age, privacy), « Un joueur » (« Bientôt », not selectable until the club can validate a player), « Staff d’un club » (explains the invitation by the club), « Un club » (the club request). | Product owner |
+| `UI-HOME-34` | **Sign in from the home** (product owner 2026-12-31, variant C: « connexion est caché dans Réglages, ce qui peut être déroutant pour de nouveaux arrivants »). Signed out, with the server configured, the home shows two buttons side by side above « RÉGLAGES »: « SE CONNECTER » (filled, accent colour) opens Settings on the unfolded account card with the e-mail field focused, « CRÉER UN COMPTE » (outlined) opens the sign-up of « Connexion » like the account card (`-33`). Hidden when signed in and while an address waits for its confirmation (the pill of `-20` says it). | Product owner |
 
 ## 5. States, errors and edge cases
 
@@ -132,6 +133,7 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | `UI-HOME-18` | tests/home/test_role.py::test_the_scorer_role_is_called_scoreur_in_french_and_scorer_in_english |
 | `UI-HOME-32` | tests/unit/role-account.test.js, tests/home/test_role.py::test_the_settings_show_the_given_role_and_its_possibilities_without_any_choice, tests/home/test_role.py::test_an_individual_enters_a_score_or_one_player_but_not_the_full_capture, tests/home/test_role.py::test_the_account_gives_the_role_and_the_open_settings_follow_it, tests/home/test_role.py::test_without_network_an_expired_session_keeps_the_role_until_a_real_sign_out, tests/test_sys/test_score_entry.py::test_an_account_with_no_club_is_a_particulier_and_enters_a_score_or_a_player_only |
 | `UI-HOME-33` | tests/home/test_account.py::test_create_an_account_opens_the_choice_of_the_type_of_account, tests/home/test_connexion_page.py::test_the_sign_up_asks_the_type_of_account_first |
+| `UI-HOME-34` | tests/home/test_account.py::test_signed_out_the_home_offers_sign_in_and_sign_up_above_the_settings, tests/home/test_account.py::test_signed_in_or_without_a_server_the_home_has_no_sign_in_buttons |
 
 ## 10. History
 
@@ -179,3 +181,4 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.39 | 2026-12-31 | Launch animation: the eye of the official logo opens (UI-HOME-21), replacing the dawn on the ball |
 | 1.40 | 2026-12-31 | Portrait home: the brand lowered to the bottom of the net (UI-HOME-01) |
 | 1.41 | 2026-12-31 | Launch animation back to the dawn on the ball, with the ball of the official logo (UI-HOME-21) |
+| 1.42 | 2026-12-31 | UI-HOME-34: « SE CONNECTER » and « CRÉER UN COMPTE » on the home when signed out |

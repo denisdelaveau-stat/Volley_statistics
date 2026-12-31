@@ -614,3 +614,32 @@
 .su-account .acc-body {
   margin-top: 8px;
 }
+
+/* UI-HOME-34: « SE CONNECTER » and « CRÉER UN COMPTE » on the home, signed out, above « RÉGLAGES ». */
+#homeScreen .home-signin {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+#homeScreen .home-signin[hidden] {
+  display: none;
+}
+#homeScreen .home-signin button {
+  min-height: 56px;
+  padding: 8px 10px;
+  border: 2px solid var(--th-accent, #11d9f6);
+  border-radius: 16px;
+  font: inherit;
+  font-weight: 900;
+  font-size: 15px;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+#homeScreen .home-signin .home-signin-in {
+  background: var(--th-accent, #11d9f6);
+  color: var(--th-accent-ink, #04223a);
+}
+#homeScreen .home-signin .home-signin-up {
+  background: var(--th-surface, rgba(4, 20, 40, 0.78));
+  color: var(--th-text, #fff);
+}
