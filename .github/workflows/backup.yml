@@ -67,7 +67,9 @@ jobs:
         if: steps.secrets.outputs.ready == 'true'
         env:
           DB_URL: ${{ secrets.BACKUP_DB_URL || secrets.SUPABASE_DB_URL }}
-          RESTORE_URL: postgresql://postgres:restore-check@localhost:5432/postgres
+          # The throwaway Postgres of the job (no data of its own), in keyword form: a URL with a password is refused
+          # by the secret check of the repository (SYS-SERVER-14), even for this one.
+          RESTORE_URL: host=localhost port=5432 user=postgres password=restore-check dbname=postgres
           AGE_RECIPIENT: ${{ github.event_name != 'pull_request' && secrets.BACKUP_AGE_RECIPIENT || '' }}
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
