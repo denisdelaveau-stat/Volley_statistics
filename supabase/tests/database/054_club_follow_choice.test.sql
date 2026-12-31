@@ -45,6 +45,7 @@ select public.set_team_visibility((select v::uuid from t_ids where k = 'sm'), 'P
 select public.set_team_visibility((select v::uuid from t_ids where k = 'u18'), 'LINK');
 select public.set_team_visibility((select v::uuid from t_ids where k = 'nt'), 'PUBLIC');
 
+reset role;
 create function tests.followed() returns text[] language sql security definer set search_path = public as $$
   select coalesce(array_agg(t.name order by t.name), '{}') from public.team_follows f join public.club_teams t on t.id = f.team_id
   where f.user_id = '54545454-0000-0000-0000-000000000002'
