@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-COACH-MATRIX` |
 | Status | Current |
-| Version | 1.4 |
+| Version | 1.5 |
 | Applies to | VollEYes v1.28.0 |
-| Last review | 2026-12-24 |
+| Last review | 2026-12-31 |
 | Source of truth | `js/coach-matrix.js` (`renderMatrix`, `matrixModel`), `css/coach-matrix.css`, `coach.js` (controls), `js/coach-nav.js` (tab), `js/coach-home.js` (card) |
 | Related specs | UI-COACH (shell, tabs), UI-COACH-HOME (card), UI-COACH-LIVE (on-court rule, outcome of an action), UI-SPECTATOR (GRAPH order and visible rallies), SYS-DESIGN |
 
@@ -44,7 +44,7 @@ Reference rendering (validated): [Nuit](../img/coach/rallye_matrix_night.png),
 | `UI-COACH-MATRIX-05` | « Chrono » (default, oldest first) / « Inverse » (newest first) sets the column order; the window list 5, 10 or « Tout le set » (default) keeps the most recent rallies of the set, as on the spectator GRAPH view. | REQ5; UI-SPECTATOR |
 | `UI-COACH-MATRIX-06` | Rows are sorted by touches on the visible rallies, most first, then by points, then by jersey number; the order follows every change of window, order or set. | REQ5 |
 | `UI-COACH-MATRIX-07` | The current set is shown by default; « SET n » buttons (when the match has more than one set) show another set. | Product |
-| `UI-COACH-MATRIX-09` | Filter: position buttons « Tous », S, OH, MB, OPP, L limit the rows shown; the ranking of the rows is kept. There is no player list: a player has his sheet (`-02`). All the filters (set, order, window, position) are on **one line** with the title, built like the selectors of « Analyse des rotations » (segmented groups, 28 px, rounded cells, cyan selection; the positions take the free width) with no subtitle; they wrap under 700 px. | REQ5; Product (2026-12-08) |
+| `UI-COACH-MATRIX-09` | Filter: position buttons « Tous », S, OH, MB, OPP, L limit the rows shown; the ranking of the rows is kept. There is no player list: a player has his sheet (`-02`). All the filters (set, order, window, position) are on **one line** with the title, built like the selectors of « Analyse des rotations » (segmented groups, 28 px, rounded cells, cyan selection; the positions take the free width) with no subtitle; they wrap under 700 px, and go to a second line under the title when they do not fit next to it (longer words of another language, iPad portrait) instead of shrinking under their text. | REQ5; Product (2026-12-08) |
 | `UI-COACH-MATRIX-10` | The five states of the legend are toggles (40 px high, accent outline when on): with one or more chosen, only the cells of those states keep their colour and band, the others turn neutral (outline only); with none chosen, every cell is coloured. Rows and columns are unchanged. | REQ5 |
 | `UI-COACH-MATRIX-11` | A tap on a cell opens a pop-up: the player (bubble, name, position), « Rallye n · Pn · score », the state of the cell and the row, the actions of the player in that rally, and « Ouvrir la fiche › », which opens the player sheet; the totals are in the sheet (UI-PLAYER-CARD-72, -83). « ✕ », the backdrop or Escape close it; the focus goes back to the cell. | REQ5; UI-PLAYER-CARD |
 | `UI-COACH-MATRIX-12` | The legend fits one line in iPad landscape with short labels: « Point », « Faute », « Touché », « Pas touché », « Hors terrain », « Avant », « Arrière », « 1 2 3 : ordre des touches »; the pop-up says « Point marqué », « Faute », « Touché », « Pas touché », « Pas sur le terrain ». | REQ5 |
@@ -98,3 +98,4 @@ and the spectator `spectator.order*`, `spectator.visibleRallies`, `spectator.who
 | 1.2 | 2026-12-06 | Heading layout of the other Coach View pages: no top bar, compact title (`-01`). |
 | 1.3 | 2026-12-08 | Only the players who played have a row (`-02`); « Chrono » / « Inverse » (`-05`); the player list and the subtitle are removed and every filter is on the title line like « Analyse des rotations » (`-09`). The baseline `rallye_matrix_v1.json` lost the row of the player who did not play. |
 | 1.4 | 2026-12-24 | Intense theme removed (`-13`). |
+| 1.5 | 2026-12-31 | Filters go to a second line when they do not fit next to the title (UI-COACH-MATRIX-09) |

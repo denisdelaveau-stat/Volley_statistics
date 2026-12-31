@@ -6,7 +6,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { loadBrowserScriptsWith, ROOT } = require('./load-browser-scripts');
 
-const DICTIONARIES = ['js/i18n/fr.js', 'js/i18n/en.js'];
+const CODES = ['fr', 'en', 'de', 'it', 'es', 'pl', 'el', 'tr', 'nl'];
+const DICTIONARIES = CODES.map((code) => 'js/i18n/' + code + '.js');
 // Keys built at run time from a prefix (t('language.' + code)): every key with these prefixes counts as used.
 // coachInsights.: titles and facts of the insights, returned as keys by the engine (js/coach-insights-model.js).
 const DYNAMIC_PREFIXES = [
@@ -108,14 +109,63 @@ function usedKeys() {
   return { keys, literals };
 }
 
-test('both dictionaries have the same keys, no empty text and the same placeholders', () => {
+function tags(text) {
+  return (text.match(/<\/?[a-z][^>]*>/g) || []).join('');
+}
+test('the 9 dictionaries have the same keys, no empty text, the same placeholders and the same tags', () => {
   const { VolleyI18nMessages: M } = load();
-  const fr = M.fr,
-    en = M.en;
-  assert.deepEqual(Object.keys(en).sort(), Object.keys(fr).sort(), 'same keys in fr and en');
-  for (const key of Object.keys(fr)) {
-    assert.ok(String(fr[key]).trim() && String(en[key]).trim(), 'empty text for ' + key);
-    assert.equal(placeholders(en[key]), placeholders(fr[key]), 'placeholders of ' + key);
+  const fr = M.fr;
+  for (const code of CODES) {
+    const d = M[code];
+    assert.ok(d, 'dictionary ' + code);
+    assert.deepEqual(Object.keys(d).sort(), Object.keys(fr).sort(), 'same keys in fr and ' + code);
+    for (const key of Object.keys(fr)) {
+      assert.ok(String(d[key]).trim(), 'empty text for ' + code + ' ' + key);
+      assert.equal(placeholders(d[key]), placeholders(fr[key]), 'placeholders of ' + code + ' ' + key);
+      assert.equal(tags(d[key]), tags(fr[key]), 'tags of ' + code + ' ' + key);
+    }
+  }
+});
+
+// SYS-I18N: a page loads fr and en; the dictionary of another language is written after js/shared-i18n.js.
+test('the dictionary of a language loaded on demand is written while the page is parsed', () => {
+  function written(stored, deviceLanguages, readyState) {
+    const out = [];
+    loadBrowserScriptsWith(
+      {
+        document: {
+          documentElement: {},
+          readyState,
+          querySelectorAll: () => [],
+          addEventListener() {},
+          write: (h) => out.push(h),
+        },
+        localStorage: memoryStorage(stored === undefined ? {} : { 'volleyLive.language.v1': JSON.stringify(stored) }),
+        navigator: { languages: deviceLanguages, language: deviceLanguages[0] },
+      },
+      'js/shared-domain.js',
+      'js/i18n/fr.js',
+      'js/i18n/en.js',
+      'js/shared-i18n.js'
+    );
+    return out;
+  }
+  assert.deepEqual(written('de', ['fr-FR'], 'loading'), ['<script src="js/i18n/de.js"></script>']);
+  assert.deepEqual(written(undefined, ['el-GR'], 'loading'), ['<script src="js/i18n/el.js"></script>']);
+  assert.deepEqual(written('fr', ['de-DE'], 'loading'), []);
+  assert.deepEqual(written('en', ['de-DE'], 'loading'), []);
+  assert.deepEqual(written('de', ['fr-FR'], 'complete'), []); // too late to write: English, then French
+  for (const code of CODES.slice(2)) {
+    assert.ok(fs.existsSync(path.join(ROOT, 'js/i18n', code + '.js')), code);
+    assert.match(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8'), new RegExp("'js/i18n/" + code + ".js'"), code);
+  }
+});
+
+test('index.html and spectator.html load fr and en only, before js/shared-i18n.js', () => {
+  for (const page of ['index.html', 'spectator.html']) {
+    const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
+    const scripts = [...html.matchAll(/<script src="(js\/(?:i18n\/\w+|shared-i18n)\.js)"/g)].map((m) => m[1]);
+    assert.deepEqual(scripts, ['js/i18n/fr.js', 'js/i18n/en.js', 'js/shared-i18n.js'], page);
   }
 });
 
@@ -151,8 +201,11 @@ test('the choice of Settings, else the language of the device, else English; unk
   assert.equal(load('xx').VolleyI18n.lang(), 'fr');
   assert.equal(load('fr', ['en-US']).VolleyI18n.lang(), 'fr');
   assert.equal(load(undefined, ['en-GB', 'fr-FR']).VolleyI18n.lang(), 'en');
-  assert.equal(load(undefined, ['de-AT', 'FR-ch']).VolleyI18n.lang(), 'fr'); // first language the app has
-  assert.equal(load(undefined, ['de-DE']).VolleyI18n.lang(), 'en'); // a language the app does not have yet
+  assert.equal(load(undefined, ['ja-JP', 'FR-ch']).VolleyI18n.lang(), 'fr'); // first language the app has
+  assert.equal(load(undefined, ['de-AT', 'fr-FR']).VolleyI18n.lang(), 'de');
+  assert.equal(load(undefined, ['el-GR']).VolleyI18n.lang(), 'el');
+  assert.equal(load(undefined, ['ja-JP']).VolleyI18n.lang(), 'en'); // a language the app does not have
+  assert.equal(load('tr').VolleyI18n.t('settings.title'), load('tr').VolleyI18nMessages.tr['settings.title']);
   assert.equal(load(undefined, []).VolleyI18n.lang(), 'en');
   assert.equal(load('en').VolleyI18n.t('settings.title'), 'Settings');
   assert.equal(load().VolleyI18n.t('settings.title'), 'Réglages');
@@ -198,14 +251,14 @@ test('a key missing in another language falls back to English, then to French', 
     'js/shared-i18n.js'
   );
   assert.equal(de.VolleyI18n.lang(), 'de');
-  assert.deepEqual(JSON.parse(JSON.stringify(de.VolleyI18n.SUPPORTED)), ['fr', 'en', 'de']);
+  assert.deepEqual(JSON.parse(JSON.stringify(de.VolleyI18n.SUPPORTED)), CODES);
   assert.equal(de.VolleyI18n.t('settings.title'), 'Einstellungen');
   assert.equal(de.VolleyI18n.t('settings.save'), 'SAVE SETTINGS');
   de.VolleyI18nMessages.fr['test.only'] = 'Seulement en français';
   assert.equal(de.VolleyI18n.t('test.only'), 'Seulement en français');
 });
 
-test('the 9 languages of the product, each with its own name and a flag; only the loaded ones are offered', () => {
+test('the 9 languages of the product, each with its own name and a flag, all offered', () => {
   const i18n = load().VolleyI18n;
   assert.deepEqual(JSON.parse(JSON.stringify(i18n.LANGUAGES.map((l) => l.code))), [
     'fr',
@@ -218,7 +271,7 @@ test('the 9 languages of the product, each with its own name and a flag; only th
     'tr',
     'nl',
   ]);
-  assert.deepEqual(JSON.parse(JSON.stringify(i18n.SUPPORTED)), ['fr', 'en']);
+  assert.deepEqual(JSON.parse(JSON.stringify(i18n.SUPPORTED)), CODES);
   for (const { code, name } of i18n.LANGUAGES) {
     assert.ok(name, code);
     assert.match(

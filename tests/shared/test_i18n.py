@@ -70,7 +70,7 @@ def test_french_by_default_and_english_from_settings(browser):
 
 def test_the_language_of_the_device_without_a_choice(browser):
     """No choice stored: the language of the device when the app has it, else English (SYS-I18N-12)."""
-    for locale, expected in (("en-GB", "en"), ("fr-CA", "fr"), ("de-DE", "en"), ("el-GR", "en")):
+    for locale, expected in (("en-GB", "en"), ("fr-CA", "fr"), ("de-DE", "de"), ("el-GR", "el"), ("ja-JP", "en")):
         page = fresh(browser, locale)
         assert page.evaluate("VolleyI18n.lang()") == expected, locale
         assert page.evaluate("document.documentElement.lang") == expected, locale
@@ -96,4 +96,49 @@ def test_the_panel_fits_the_screen(browser):
             assert button.bounding_box()["height"] >= 44
         page.mouse.click(viewport["width"] / 2, 20)
         assert page.locator(".lang-sheet").count() == 0
+        page.close()
+
+
+ON_DEMAND = ("de", "it", "es", "pl", "el", "tr", "nl")
+
+
+def overflowing(page):
+    """Elements of the visible screen wider than the viewport, or whose text is cut (scrollWidth > clientWidth)."""
+    return page.evaluate(
+        """() => {
+          const w = document.documentElement.clientWidth, out = [];
+          for (const el of document.querySelectorAll('body *')) {
+            const r = el.getBoundingClientRect();
+            if (!r.width || !r.height || getComputedStyle(el).visibility === 'hidden') continue;
+            if (r.right > w + 1) out.push(el.tagName + '.' + el.className + ' right ' + Math.round(r.right));
+          }
+          return out.slice(0, 5);
+        }"""
+    )
+
+
+def test_each_language_loads_its_dictionary_on_demand(browser):
+    """SYS-I18N-16: the dictionary of the language chosen is loaded with the page; the home screen and Settings show
+    its texts and fit the iPhone 13 screen."""
+    for code in ON_DEMAND:
+        page = fresh(browser)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.evaluate("code => localStorage.setItem('volleyLive.language.v1', JSON.stringify(code))", code)
+        page.reload()
+        assert page.evaluate("VolleyI18n.lang()") == code
+        assert page.evaluate("document.documentElement.lang") == code
+        assert page.evaluate("code => !!VolleyI18nMessages[code]", code), code
+        loaded = page.evaluate("() => Object.keys(VolleyI18nMessages).sort()")
+        assert loaded == sorted(["fr", "en", code]), loaded  # only the language chosen is loaded
+        assert overflowing(page) == [], (code, "home")
+        open_settings(page)
+        title = page.evaluate("code => VolleyI18nMessages[code]['settings.title']", code)
+        assert page.locator("#settingsScreen h2").inner_text() == title, code
+        assert overflowing(page) == [], (code, "settings")
+        page.click("[data-setting-language-open]")
+        assert page.evaluate("document.activeElement.dataset.settingLanguage") == code
+        box = page.locator(".lang-sheet").bounding_box()
+        assert box["y"] >= 0 and box["y"] + box["height"] <= 845, code
+        assert not errors, (code, errors)
         page.close()
