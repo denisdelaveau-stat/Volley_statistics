@@ -1,6 +1,7 @@
 // The sign-in and sign-up page (connexion.html), moved out of the page for the Content-Security-Policy (SYS-SEC-14).
 // Spec: docs/specs/SYS-SHARE.md, UI-ADMIN, SYS-SEC.
 (function () {
+  var I = window.VolleyPageI18n;
   var lang = 'fr';
   var MSG = {
     fr: {
@@ -38,17 +39,14 @@
   }
   function set(l) {
     lang = l;
-    document.body.classList.toggle('en', l === 'en');
-    document.documentElement.lang = l;
-    document.title = 'VollEYes · ' + (l === 'en' ? 'Sign in' : 'Connexion');
+    I.apply(l);
+    document.title = 'VollEYes · ' + (l === 'fr' ? 'Connexion' : I.t('Sign in'));
     document.querySelectorAll('[data-lang]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === l));
     });
   }
-  try {
-    lang = JSON.parse(localStorage.getItem('volleyLive.language.v1') || '"fr"') === 'en' ? 'en' : 'fr';
-  } catch (e) {}
-  if (/[?&]lang=en\b/.test(location.search)) lang = 'en';
+  lang = I.lang();
+  I.fill(MSG);
   set(lang);
   document.querySelector('.langs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-lang]');
@@ -141,7 +139,7 @@
   if (/[?&]app\b/.test(location.search)) {
     var home = document.querySelector('header a.back');
     home.href = 'index.html';
-    home.setAttribute('aria-label', lang === 'en' ? 'Back to the application' : 'Retour à l’application');
+    home.setAttribute('aria-label', lang === 'fr' ? 'Retour à l’application' : I.t('Back to the application'));
   }
 
   // After a sign-in: a person who manages a club goes to the console, the others to the application.

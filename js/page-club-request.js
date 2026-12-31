@@ -2,6 +2,7 @@
 // Spec: docs/specs/UI-ADMIN.md, SYS-SEC.
 // so that the Content-Security-Policy allows only scripts of the site, SYS-SEC-14).
 (function () {
+  var I = window.VolleyPageI18n;
   var lang = 'fr';
   var MSG = {
     fr: {
@@ -29,17 +30,14 @@
   };
   function set(l) {
     lang = l;
-    document.body.classList.toggle('en', l === 'en');
-    document.documentElement.lang = l;
-    document.title = 'VollEYes · ' + (l === 'en' ? 'Club creation request' : 'Demande de création de club');
+    I.apply(l);
+    document.title = 'VollEYes · ' + (l === 'fr' ? 'Demande de création de club' : I.t('Club creation request'));
     document.querySelectorAll('[data-lang]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === l));
     });
   }
-  try {
-    lang = JSON.parse(localStorage.getItem('volleyLive.language.v1') || '"fr"') === 'en' ? 'en' : 'fr';
-  } catch (e) {}
-  if (/[?&]lang=en\b/.test(location.search)) lang = 'en';
+  lang = I.lang();
+  I.fill(MSG);
   set(lang);
   document.querySelector('.langs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-lang]');

@@ -25,6 +25,7 @@ const ALLOWED = new Set([
   'js/page-connexion.js',
   'js/page-join.js',
   'js/page-legal.js',
+  'js/page-i18n.js',
 ]);
 const LITERAL =
   /['"]((?:volley(?:Live|Capture|Spectator|MatchHub|MatchLibrary|Analysis)|volleylive|vl)\.[A-Za-z0-9.]+)['"]/g;
