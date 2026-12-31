@@ -79,16 +79,15 @@
   letter-spacing: -0.02em;
   white-space: nowrap;
 }
-.coach-ball {
+.coach-brand .brand-icon {
+  display: block;
   width: 35px;
   height: 35px;
-  border: 2px solid var(--coach-cyan);
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: var(--coach-cyan);
-  font-size: 21px;
-  line-height: 1;
+  border-radius: 10px;
+}
+.coach-brand .brand-logo {
+  display: block;
+  height: 22px;
 }
 .coach-brand span {
   color: var(--coach-cyan);
@@ -884,7 +883,7 @@
   .coach-brand {
     font-size: 17px;
   }
-  .coach-ball {
+  .coach-brand .brand-icon {
     width: 31px;
     height: 31px;
   }
@@ -1071,15 +1070,11 @@
   white-space: nowrap;
   font-size: clamp(18px, 2vw, 26px);
 }
-.live-logo {
+.live-insight-brand .brand-icon {
+  display: block;
   width: 40px;
   height: 40px;
-  display: grid;
-  place-items: center;
-  border: 3px solid var(--live-cyan);
-  border-radius: 50%;
-  color: var(--live-cyan);
-  box-shadow: 0 0 18px rgba(17, 217, 246, 0.35);
+  border-radius: 11px;
 }
 .live-mode-pill {
   min-height: 28px;
@@ -1952,7 +1947,7 @@ html[data-tone='light'] .focus-legend .neutral {
   .live-insight-brand b {
     font-size: 18px;
   }
-  .live-logo {
+  .live-insight-brand .brand-icon {
     width: 34px;
     height: 34px;
   }
@@ -2047,8 +2042,7 @@ html[data-tone='light'] .focus-legend .neutral {
   --skill-color: var(--live-muted);
 }
 
-.live-phase.empty,
-.live-header-empty .live-logo {
+.live-phase.empty {
   background: var(--cv-surface-2, #44515e) !important;
   border-color: var(--cv-line, #6f7d89) !important;
   color: var(--cv-muted, #b8c0c9) !important;
