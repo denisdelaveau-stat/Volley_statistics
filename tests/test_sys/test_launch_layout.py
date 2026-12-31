@@ -114,6 +114,11 @@ def test_14_4_and_14_10_a_tap_or_a_click_skips_to_the_home(engine):
     for kind in ("iphone", "pc"):
         context, page, errors = launch(engine, kind)
         page.wait_for_timeout(500)
+        if page.locator("#vhSplash").count() == 0 and page.evaluate("performance.now()") > 6000:
+            # The load of the page took longer than the animation itself (pre-push 2026-12-31, machine busy with 44
+            # tests at once): there is nothing left to tap, the skip cannot be tested in this run.
+            context.close()
+            pytest.skip(f"page loaded after the end of the animation ({kind})")
         page.locator("#vhSplash").click()
         # 10 s: under load (CI 2026-12-31, Chromium) the skip came after 4 s; the animation alone lasts 8.2 s, so the
         # click is still what is tested.
