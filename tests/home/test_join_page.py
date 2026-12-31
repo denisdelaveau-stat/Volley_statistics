@@ -213,8 +213,8 @@ def test_the_welcome_of_an_administrator_leads_to_the_console_and_speaks_english
     assert "invited by" not in text, "no inviter line when nobody is named"
     assert page.locator("#wTeams .chip").count() == 0
     assert "Open the club console" in page.locator("#wGo").inner_text()
-    page.click('[data-lang="fr"]')
-    assert "Ouvrir la console du club" in page.locator("#wGo").inner_text()
+    # the picker (SYS-I18N-18) says English; a choice opens the page again, tested in tests/shared/test_page_languages.py
+    assert page.locator(".lang-pill").inner_text().startswith("EN")
     page.click("#wGo")
     page.wait_for_url("**/admin.html")
     assert errors == []

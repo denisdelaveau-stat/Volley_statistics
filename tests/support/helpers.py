@@ -125,3 +125,11 @@ def page_errors(page) -> list:
 def calls(page, name) -> list:
     """The calls to the fake server function `name` recorded by the page's stub in window.__calls."""
     return page.evaluate("n => (window.__calls || []).filter(c => c.name === n)", name)
+
+
+def choose_page_language(page, code):
+    """The picker of the public pages (SYS-I18N-18): the pill, then the language; the page opens again in it."""
+    page.click(".lang-pill")
+    with page.expect_navigation():
+        page.click('[data-page-lang="%s"]' % code)
+    page.wait_for_function("c => document.documentElement.lang === c", arg=code)

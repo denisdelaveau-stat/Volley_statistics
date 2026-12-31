@@ -2,7 +2,7 @@
 anything is sent, the privacy acceptance is required, the hidden field of robots is sent along, the errors of the server
 are explained, and the page sends the link of confirmation to the address itself: the club is created only when the
 person clicks it (migration 034), no approval, no account to create."""
-from helpers import ROOT
+from helpers import ROOT, choose_page_language
 
 UI_LANGUAGE = None
 TEST_ROLE = None
@@ -92,7 +92,7 @@ def test_a_refusal_of_the_server_is_explained_and_the_form_stays(browser):
 
 def test_the_page_follows_the_language_and_fits_the_phone(browser):
     page, errors = open_page(browser)
-    page.click("[data-lang=en]")
+    choose_page_language(page, "en")
     assert "Club name" in page.locator("body").inner_text()
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
     assert errors == []

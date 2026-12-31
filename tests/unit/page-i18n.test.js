@@ -83,6 +83,8 @@ test('the language: ?lang=, then the stored choice, then the device, then Englis
         documentElement: {},
         body: null,
         querySelectorAll: () => [],
+        querySelector: () => null,
+        addEventListener: () => {},
       },
     };
     w.window = w;

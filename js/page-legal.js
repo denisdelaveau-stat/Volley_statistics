@@ -10,14 +10,7 @@
       .querySelector('a.back')
       .setAttribute('aria-label', lang === 'fr' ? 'Retour à l’application' : I.t('Back to the app'));
     document.title = 'VollEYes · ' + (lang === 'fr' ? TITLE.fr : I.t(TITLE.en));
-    document.querySelectorAll('[data-lang]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
-    });
   }
   var lang = I.lang();
   set(lang);
-  document.querySelector('.langs').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-lang]');
-    if (b) set(b.getAttribute('data-lang'));
-  });
 })();

@@ -216,9 +216,6 @@
     lang = l;
     I.apply(l);
     document.title = 'VollEYes · ' + (l === 'fr' ? 'Rejoindre un club' : I.t('Join a club'));
-    document.querySelectorAll('[data-lang]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === l));
-    });
     if (info) $('clubRole').textContent = ROLE[lang][info.role] || '';
     renderWelcome();
   }
@@ -227,10 +224,6 @@
   I.fill(W);
   I.fill(MSG);
   set(lang);
-  document.querySelector('.langs').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-lang]');
-    if (b) set(b.getAttribute('data-lang'));
-  });
   var fromMail = location.hash.indexOf('access_token=') >= 0;
   var q = /[?&]invite=([0-9a-f]+)/i.exec(location.search);
   var token = q ? q[1] : fromMail ? '' : location.hash.replace(/^#/, '');

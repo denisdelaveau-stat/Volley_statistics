@@ -1,7 +1,7 @@
 """Privacy (migration 010, mock-ups 1A, 2A, 3 and 4): the « 15 ans ou plus » box of the sign-up, « Supprimer mon compte »
 with the word SUPPRIMER, « Supprimer du serveur » of a match, and the Confidentialité page. A stub replaces supabase-js."""
 from account_support import unfold_account
-from helpers import APP_URI
+from helpers import APP_URI, choose_page_language
 
 STUB = """
 window.__session = null;
@@ -192,7 +192,7 @@ def test_home_links_the_privacy_page_in_both_languages(browser):
     assert "Prénom" in page.locator("main").inner_text() or "prénom" in page.locator("main").inner_text()
     assert "[À COMPLÉTER]" in page.locator("main").inner_text()
     assert "CE QUE VOIT L’ÉDITEUR" in page.locator("main").inner_text().upper()  # SYS-SHARE-50
-    page.locator("[data-lang=en]").click()
+    choose_page_language(page, "en")
     assert "WHO IS RESPONSIBLE" in page.locator("main").inner_text().upper()
     assert "WHAT THE PUBLISHER SEES" in page.locator("main").inner_text().upper()
     assert page.evaluate("document.documentElement.scrollWidth") <= 390

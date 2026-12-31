@@ -79,13 +79,14 @@
   button.go.wide { display: block; width: 100%; margin-top: 12px; }
   button.go.ghost { background: transparent; color: #e8f1ff; border: 1px solid #5f7f9f; }
 </style>
+<link rel="stylesheet" href="css/page-langs.css">
 </head>
 <body>
 <main>
   <header>
     <a class="back" href="index.html" aria-label="Retour à l’application">‹</a>
     <h1><span lang="fr">REJOINDRE UN CLUB</span><span lang="en">JOIN A CLUB</span></h1>
-    <div class="langs"><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+    <div class="langs"></div>
   </header>
   <div class="club" id="club" hidden><b id="clubName"></b><span id="clubRole"></span></div>
   <p class="err" id="state" role="alert"></p>

@@ -32,17 +32,10 @@
     lang = l;
     I.apply(l);
     document.title = 'VollEYes · ' + (l === 'fr' ? 'Demande de création de club' : I.t('Club creation request'));
-    document.querySelectorAll('[data-lang]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === l));
-    });
   }
   lang = I.lang();
   I.fill(MSG);
   set(lang);
-  document.querySelector('.langs').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-lang]');
-    if (b) set(b.getAttribute('data-lang'));
-  });
 
   var form = document.getElementById('form'),
     err = document.getElementById('err'),

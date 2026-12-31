@@ -85,6 +85,148 @@
     if (lang !== 'fr' && lang !== 'en' && messages.en && !messages[lang]) messages[lang] = deep(messages.en);
     return messages;
   }
+  // ------------------------------------------------------------------ the picker (variant A, 2026-12-31)
+  // In place of the FR / EN buttons of `.langs`: one pill « flag + code ▾ » that opens a menu of the 9 languages, each
+  // named in its own language with its flag (no `lang` attribute on them: the pages hide the
+  // `lang` blocks of the other language) (drawn as in js/shared-i18n.js, which these pages do not load). A choice is
+  // stored for the app too and the page opens again in that language (its scripts read the language once).
+  var NAMES = {
+    fr: 'Français',
+    en: 'English',
+    de: 'Deutsch',
+    it: 'Italiano',
+    es: 'Español',
+    pl: 'Polski',
+    el: 'Ελληνικά',
+    tr: 'Türkçe',
+    nl: 'Nederlands',
+  };
+  function bands(colours, vertical) {
+    var n = colours.length;
+    return colours
+      .map(function (c, i) {
+        return vertical
+          ? '<rect x="' + i + '" width="1" height="' + (n * 2) / 3 + '" fill="' + c + '"/>'
+          : '<rect y="' + i + '" width="' + (n * 3) / 2 + '" height="1" fill="' + c + '"/>';
+      })
+      .join('');
+  }
+  var FLAG = {
+    fr: ['0 0 3 2', bands(['#0055a4', '#fff', '#ef4135'], true)],
+    en: [
+      '0 0 60 30',
+      '<rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff" stroke-width="6"/>' +
+        '<path d="M0 0l60 30M60 0L0 30" stroke="#c8102e" stroke-width="2.4"/>' +
+        '<path d="M30 0v30M0 15h60" stroke="#fff" stroke-width="10"/>' +
+        '<path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/>',
+    ],
+    de: ['0 0 4.5 3', bands(['#000', '#dd0000', '#ffce00'])],
+    it: ['0 0 3 2', bands(['#009246', '#fff', '#ce2b37'], true)],
+    es: ['0 0 3 2', '<rect width="3" height="2" fill="#aa151b"/><rect y=".5" width="3" height="1" fill="#f1bf00"/>'],
+    pl: ['0 0 3 2', '<rect width="3" height="2" fill="#dc143c"/><rect width="3" height="1" fill="#fff"/>'],
+    el: [
+      '0 0 27 18',
+      '<rect width="27" height="18" fill="#0d5eaf"/><path d="M0 3h27M0 9h27M0 15h27" stroke="#fff" stroke-width="2"/>' +
+        '<rect width="10" height="10" fill="#0d5eaf"/><path d="M5 0v10M0 5h10" stroke="#fff" stroke-width="2"/>',
+    ],
+    tr: [
+      '0 0 30 20',
+      '<rect width="30" height="20" fill="#e30a17"/><circle cx="11" cy="10" r="5" fill="#fff"/>' +
+        '<circle cx="12.25" cy="10" r="4" fill="#e30a17"/><path fill="#fff" d="M15.6 10l3.9-1.3-2.4 3.3V8l2.4 3.3z"/>',
+    ],
+    nl: ['0 0 4.5 3', bands(['#ae1c28', '#fff', '#21468b'])],
+  };
+  function flag(code) {
+    return (
+      '<svg class="lang-flag" viewBox="' +
+      FLAG[code][0] +
+      '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+      FLAG[code][1] +
+      '</svg>'
+    );
+  }
+  // The address of this page in another language: ?lang= replaced, the rest of the query and the hash kept.
+  function addressIn(code) {
+    var q = location.search
+      .replace(/^\?/, '')
+      .split('&')
+      .filter(function (x) {
+        return x && !/^lang=/.test(x);
+      });
+    q.push('lang=' + code);
+    return location.pathname + '?' + q.join('&') + location.hash;
+  }
+  function choose(code) {
+    try {
+      localStorage.setItem('volleyLive.language.v1', JSON.stringify(code));
+    } catch (e) {
+      /* the address keeps the choice for this page */
+    }
+    if (code === lang) return close();
+    location.assign(addressIn(code));
+  }
+  var box = null;
+  function close() {
+    if (!box) return;
+    var pill = box.querySelector('.lang-pill'),
+      menu = box.querySelector('.lang-menu');
+    menu.hidden = true;
+    pill.setAttribute('aria-expanded', 'false');
+  }
+  function open() {
+    var pill = box.querySelector('.lang-pill'),
+      menu = box.querySelector('.lang-menu'),
+      sel = menu.querySelector('[aria-current="true"]');
+    menu.hidden = false;
+    pill.setAttribute('aria-expanded', 'true');
+    if (sel) sel.focus();
+  }
+  function picker() {
+    box = document.querySelector('.langs');
+    if (!box) return;
+    box.classList.add('lang-picker');
+    box.innerHTML =
+      '<button type="button" class="lang-pill" aria-haspopup="true" aria-expanded="false" aria-label="' +
+      NAMES[lang] +
+      '">' +
+      flag(lang) +
+      '<span>' +
+      lang.toUpperCase() +
+      '</span><span class="lang-caret" aria-hidden="true">▾</span></button><div class="lang-menu" hidden>' +
+      CODES.map(function (c) {
+        return (
+          '<button type="button" class="lang-item" data-page-lang="' +
+          c +
+          '"' +
+          (c === lang ? ' aria-current="true"' : '') +
+          '>' +
+          flag(c) +
+          '<span>' +
+          NAMES[c] +
+          '</span></button>'
+        );
+      }).join('') +
+      '</div>';
+    box.addEventListener('click', function (e) {
+      var item = e.target.closest('[data-page-lang]');
+      if (item) return choose(item.getAttribute('data-page-lang'));
+      if (e.target.closest('.lang-pill')) {
+        if (box.querySelector('.lang-menu').hidden) open();
+        else close();
+      }
+    });
+    document.addEventListener('click', function (e) {
+      if (!box.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape' || box.querySelector('.lang-menu').hidden) return;
+      close();
+      box.querySelector('.lang-pill').focus();
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', picker);
+  else picker();
+
   window.VolleyPageI18n = {
     CODES: CODES,
     lang: function () {
