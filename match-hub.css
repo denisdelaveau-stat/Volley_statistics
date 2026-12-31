@@ -1148,15 +1148,12 @@
 .library-brand strong {
   font-weight: 850;
 }
-.library-brand-ball {
+/* The official icon (SYS-PWA-06), the same file as the home screen and the console. */
+.library-brand .brand-icon {
+  display: block;
   width: 31px;
   height: 31px;
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--mh-text, #5794ff);
-  border-radius: 50%;
-  color: var(--mh-muted, #7f6cff);
-  font-size: 18px;
+  border-radius: 9px;
 }
 #matchLibraryScreen .library-offline {
   justify-self: end;
@@ -1665,10 +1662,6 @@ html:not([data-theme]) #matchLibraryScreen .library-open-primary:disabled {
   background: rgba(18, 215, 242, 0.28);
   color: rgba(200, 222, 245, 0.55);
   box-shadow: none;
-}
-html:not([data-theme]) #matchLibraryScreen .library-brand-ball {
-  border-color: #12d7f2;
-  color: #12d7f2;
 }
 
 /* « VOIR MATCHS » (role SPECTATOR): only the Spectator view is offered, as the main action of the bar. */
