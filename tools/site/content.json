@@ -615,6 +615,194 @@
   "fr": "Touchez un onglet pour explorer · captures d&#x27;un match de démonstration",
   "en": "Tap a tab to explore · screenshots of a demonstration match"
  },
+ "console.01": {
+  "fr": "CONSOLE DU CLUB",
+  "en": "CLUB CONSOLE"
+ },
+ "console.02": {
+  "fr": "Votre club, <em>100&nbsp;% autonome</em>",
+  "en": "Your club, <em>100% autonomous</em>"
+ },
+ "console.03": {
+  "fr": "Inscrivez votre club en ligne, puis gérez tout vous-même : une console web pour le bureau, des rôles pour le staff, sans demander à personne.",
+  "en": "Register your club online, then run everything yourself: a web console for the board, roles for the staff, no one to ask."
+ },
+ "console.04": {
+  "fr": "La page Effectif de la console : administrateurs, coachs et marqueurs du club, leurs équipes et les invitations en attente",
+  "en": "The Staff page of the console: the club's administrators, coaches and scorers, their teams and pending invitations"
+ },
+ "console.05": {
+  "fr": "Le club et son identité",
+  "en": "The club and its identity"
+ },
+ "console.06": {
+  "fr": "Nom, logo, ville, page publique et annuaire : réglés par vous.",
+  "en": "Name, logo, city, public page and directory: set by you."
+ },
+ "console.07": {
+  "fr": "Le staff invité par e-mail",
+  "en": "Staff invited by e-mail"
+ },
+ "console.08": {
+  "fr": "Un lien personnel, valable 7 jours, pour cette adresse seulement. Retirer un membre prend un clic.",
+  "en": "A personal link, valid for 7 days, for that address only. Removing a member takes one click."
+ },
+ "console.09": {
+  "fr": "Équipes et joueurs",
+  "en": "Teams and players"
+ },
+ "console.10": {
+  "fr": "Créer, composer, numéros et postes ; import d’un fichier de joueurs.",
+  "en": "Create, assign, numbers and positions; import a file of players."
+ },
+ "console.11": {
+  "fr": "Calendrier et publication",
+  "en": "Calendar and publication"
+ },
+ "console.12": {
+  "fr": "Les matchs à venir, et les résultats publiés quand vous le décidez.",
+  "en": "Upcoming matches, and results published when you decide."
+ },
+ "console.13": {
+  "fr": "ADMINISTRATEUR",
+  "en": "ADMINISTRATOR"
+ },
+ "console.14": {
+  "fr": "Le bureau du club",
+  "en": "The club board"
+ },
+ "console.15": {
+  "fr": "Ordinateur · console web",
+  "en": "Computer · web console"
+ },
+ "console.16": {
+  "fr": "Tout le club, toutes les équipes",
+  "en": "The whole club, every team"
+ },
+ "console.17": {
+  "fr": "Invite, retire, change les rôles",
+  "en": "Invites, removes, changes roles"
+ },
+ "console.18": {
+  "fr": "Publie, supprime un match",
+  "en": "Publishes, deletes a match"
+ },
+ "console.19": {
+  "fr": "COACH",
+  "en": "COACH"
+ },
+ "console.20": {
+  "fr": "L’entraîneur",
+  "en": "The coach"
+ },
+ "console.21": {
+  "fr": "iPad · Vue coach",
+  "en": "iPad · Coach View"
+ },
+ "console.22": {
+  "fr": "Ses équipes seulement",
+  "en": "Their own teams only"
+ },
+ "console.23": {
+  "fr": "Composition, numéros, postes",
+  "en": "Line-up, numbers, positions"
+ },
+ "console.24": {
+  "fr": "Statistiques, rotations, fiches joueur",
+  "en": "Statistics, rotations, player cards"
+ },
+ "console.25": {
+  "fr": "MARQUEUR",
+  "en": "SCORER"
+ },
+ "console.26": {
+  "fr": "La table de marque",
+  "en": "The scorer’s table"
+ },
+ "console.27": {
+  "fr": "iPhone · saisie du match",
+  "en": "iPhone · match recording"
+ },
+ "console.28": {
+  "fr": "Les équipes qui lui sont confiées",
+  "en": "The teams entrusted to them"
+ },
+ "console.29": {
+  "fr": "Saisit le match point par point",
+  "en": "Records the match point by point"
+ },
+ "console.30": {
+  "fr": "Ne voit pas la Vue coach",
+  "en": "Does not see the Coach View"
+ },
+ "console.31": {
+  "fr": "Inviter une personne : son rôle et les équipes qui lui sont confiées",
+  "en": "Inviting a person: their role and the teams entrusted to them"
+ },
+ "console.32": {
+  "fr": "Inviter en 30 secondes",
+  "en": "Invite in 30 seconds"
+ },
+ "console.33": {
+  "fr": "Nom, adresse, rôle et équipes confiées : un coach ou un marqueur ne voit que ces équipes.",
+  "en": "Name, address, role and entrusted teams: a coach or a scorer sees only those teams."
+ },
+ "console.34": {
+  "fr": "Chaque club ne voit que ses données : le serveur le vérifie à chaque demande.",
+  "en": "Each club sees only its own data: the server checks it on every request."
+ },
+ "fan.01": {
+  "fr": "LE COMPTE PARTICULIER",
+  "en": "THE PERSONAL ACCOUNT"
+ },
+ "fan.02": {
+  "fr": "Supporter, parent ou joueur : <em>votre volley</em>",
+  "en": "Fan, parent or player: <em>your volleyball</em>"
+ },
+ "fan.03": {
+  "fr": "Un compte particulier, sans club à gérer. Vous suivez vos clubs et vous gardez vos propres matchs.",
+  "en": "A personal account, with no club to run. You follow your clubs and keep your own matches."
+ },
+ "fan.04": {
+  "fr": "Mes équipes : choisir les équipes suivies d’un club et être prévenu du début des matchs",
+  "en": "My teams: choosing the followed teams of a club and being told when a match starts"
+ },
+ "fan.05": {
+  "fr": "Suivre les clubs auxquels vous êtes abonné",
+  "en": "Follow the clubs you subscribe to"
+ },
+ "fan.06": {
+  "fr": "Abonnez-vous à un club de l’annuaire et cochez les équipes qui vous intéressent.",
+  "en": "Subscribe to a club in the directory and tick the teams you care about."
+ },
+ "fan.07": {
+  "fr": "Une alerte au début de chaque match, sur votre appareil.",
+  "en": "An alert when each match starts, on your device."
+ },
+ "fan.08": {
+  "fr": "Les matchs en direct, les résultats et le classement du club.",
+  "en": "Live matches, results and the club’s standings."
+ },
+ "fan.09": {
+  "fr": "Partager un match : un lien à envoyer, valable jusqu’à une date, que vous pouvez retirer",
+  "en": "Sharing a match: a link to send, valid until a date, which you can withdraw"
+ },
+ "fan.10": {
+  "fr": "Vos matchs, privés, partagés à vos amis",
+  "en": "Your matches, private, shared with your friends"
+ },
+ "fan.11": {
+  "fr": "Saisissez un match depuis la tribune : il est gardé sur le serveur, dans votre espace personnel.",
+  "en": "Record a match from the stands: it is kept on the server, in your personal space."
+ },
+ "fan.12": {
+  "fr": "Personne d’autre ne le voit, ni un club, ni les autres comptes.",
+  "en": "No one else sees it, neither a club nor the other accounts."
+ },
+ "fan.13": {
+  "fr": "Un lien pour le partager à vos amis, que vous retirez quand vous voulez.",
+  "en": "A link to share it with your friends, which you withdraw whenever you like."
+ },
  "week.01": {
   "fr": "DE BOUT EN BOUT",
   "en": "END TO END"
