@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SEC` |
 | Status | Current |
-| Version | 1.7 |
+| Version | 1.8 |
 | Applies to | VollEYes v1.28.0 |
 | Last review | 2026-12-31 |
 | Source of truth | `js/shared-dom.js` (`VolleyDom.esc`), `statistics/adapter.js` (`validate`), `match-hub.js` (import, `safeName`), `js/index-navigation-new-match.js` (`fileName`), `js/shared-domain.js` (`readStored`), `js/admin-page-clubs.js` (club sheet), `js/spectator-clubs.js` (club page) |
@@ -74,7 +74,7 @@ Not applicable. Refusal reasons are translated (`adapter.*`, `library.*` keys).
 |---|---|
 | `SYS-SEC-01` | `tests/shared/test_html_escaping.py::test_capture_screen_escapes_names`, `::test_coach_view_escapes_names`, `::test_match_library_escapes_imported_names`, `::test_spectator_view_escapes_names` |
 | `SYS-SEC-02` | Manual review: search the sources for `eval(`, `new Function`, `setTimeout('` (none) |
-| `SYS-SEC-03` | Manual review: no `<script src="http`; the network calls are the supabase-js client (`js/sync-*.js`, `js/supporter.js`, `js/spectator-*.js`), the push subscription (`js/push.js`) and the service worker cache (`sw.js`); the Twitch frame only after consent (`tests/spectator/test_video.py`) |
+| `SYS-SEC-03` | `tests/shared/test_csp.py` and the CSP guard of `tests/unit/security-guards.test.js` (`script-src 'self'` on every page: a script of another origin is refused); manual review of the network calls: the network calls are the supabase-js client (`js/sync-*.js`, `js/supporter.js`, `js/spectator-*.js`), the push subscription (`js/push.js`) and the service worker cache (`sw.js`); the Twitch frame only after consent (`tests/spectator/test_video.py`) |
 | `SYS-SEC-04`, `-05` | `tests/library/test_match_library.py::test_import_validation_duplicate_and_read_only_metadata_remain_available`; `tests/unit/adapter.test.js` « rejects malformed documents with a reason » |
 | `SYS-SEC-06` | `tests/library/test_match_library.py::test_selected_match_actions_keep_coach_spectator_and_reports_routes` |
 | `SYS-SEC-07` | `tests/unit/storage.test.js` « returns the fallback for corrupted JSON and reports the key » |
@@ -102,3 +102,4 @@ Not applicable. Refusal reasons are translated (`adapter.*`, `library.*` keys).
 | 1.5 | 2026-12-27 | Audit lot E: one HTML escaping left, VolleyDom.esc (js/match-mvp.js no longer has its own); the club sheet moved to js/admin-page-clubs.js. |
 | 1.6 | 2026-12-31 | Security pass of 2026-12-31 (product owner: « le facteur cyber sécurité est capital »): Content-Security-Policy on every page (`-14`), isolation of clubs and people tested on the database (`-15`), reviewed surface without an account (`-16`), static guards of the rights (`-17`), supply chain (`-18`). |
 | 1.7 | 2026-12-31 | Migration 053: ten functions executable by anon without a grant (default privileges) closed; the list of the reviewed visitor functions is 16 (`-16`). |
+| 1.8 | 2026-12-31 | SYS-SEC-03 verified by the CSP tests instead of a manual review of the script tags. |
