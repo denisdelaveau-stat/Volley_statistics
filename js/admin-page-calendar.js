@@ -6,6 +6,7 @@
 (function (scope) {
   'use strict';
   (scope.VolleyAdminPages = scope.VolleyAdminPages || []).push(function (K) {
+    var tx = K.tx; // the texts in French, translated (js/admin-i18n.js)
     var CSV_BTN = K.CSV_BTN,
       LEVELS = K.LEVELS,
       all = K.all,
@@ -48,13 +49,15 @@
       return '<span class="ad-st ' + esc(key) + '">' + esc(cal().stateLabel(key)) + '</span>';
     }
     function placeText(home) {
-      return home ? 'DOM' : 'EXT';
+      return home ? tx('DOM') : tx('EXT');
     }
     function nextMatchHtml(teamId) {
       if (!state.extra.planned || !cal()) return '';
       var n = cal().nextOf(state.extra.planned, teamId, Date.now());
       return (
-        '<div class="ad-lbl">Prochain match</div>' +
+        '<div class="ad-lbl">' +
+        tx('Prochain match') +
+        '</div>' +
         (n.next
           ? '<div class="ad-ev"><b>' +
             esc(cal().when(n.next.startsAt)) +
@@ -67,10 +70,10 @@
             '<small>' +
             esc([n.next.venue, n.next.competition].filter(Boolean).join(' · ')) +
             '</small></div>'
-          : '<p class="ad-note">Aucun match prévu.</p>') +
-        '<button class="ad-btn ghost sm" id="adTeamCalendar">Calendrier de l’équipe (' +
-        n.count +
-        ') ›</button>'
+          : '<p class="ad-note">' + tx('Aucun match prévu.') + '</p>') +
+        '<button class="ad-btn ghost sm" id="adTeamCalendar">' +
+        tx('Calendrier de l’équipe ({n}) ›', { n: n.count }) +
+        '</button>'
       );
     }
     function plannedById(id) {
@@ -116,45 +119,71 @@
             esc((p.team || '') + ' – ' + p.opponent) +
             '</h2><div class="ad-mut">' +
             esc(cal().when(p.startsAt)) +
-            (p.matchId ? ' · saisi' : ' · pas encore commencé') +
-            '</div><div class="ad-lbl">Match prévu</div>'
-          : '<h2>Prévoir un match</h2><div class="ad-mut">Heure du club (France)</div><div class="ad-lbl">Nouveau match</div>') +
+            (p.matchId ? ' ' + tx('· saisi') : ' ' + tx('· pas encore commencé')) +
+            '</div><div class="ad-lbl">' +
+            tx('Match prévu') +
+            '</div>'
+          : '<h2>' +
+            tx('Prévoir un match') +
+            '</h2><div class="ad-mut">' +
+            tx('Heure du club (France)') +
+            '</div><div class="ad-lbl">' +
+            tx('Nouveau match') +
+            '</div>') +
         '<form class="ad-form" id="adCalForm">' +
-        '<label class="full">Équipe<select class="ad-in" name="team">' +
+        '<label class="full">' +
+        tx('Équipe') +
+        '<select class="ad-in" name="team">' +
         teams +
         '</select></label>' +
         '<label>Date<input class="ad-in" type="date" name="date" value="' +
         esc(f.date) +
         '"></label>' +
-        '<label>Heure<input class="ad-in" type="time" name="time" value="' +
+        '<label>' +
+        tx('Heure') +
+        '<input class="ad-in" type="time" name="time" value="' +
         esc(f.time) +
         '"></label>' +
-        '<label class="full">Adversaire<input class="ad-in" name="opponent" maxlength="80" value="' +
+        '<label class="full">' +
+        tx('Adversaire') +
+        '<input class="ad-in" name="opponent" maxlength="80" value="' +
         esc(p ? p.opponent : '') +
         '"></label>' +
-        '<label>Lieu' +
+        '<label>' +
+        tx('Lieu') +
         segHtml(
           'home',
           [
-            { key: 'true', label: 'DOMICILE' },
-            { key: 'false', label: 'EXTÉRIEUR' },
+            { key: 'true', label: tx('DOMICILE') },
+            { key: 'false', label: tx('EXTÉRIEUR') },
           ],
           p && !p.home ? 'false' : 'true'
         ) +
         '</label>' +
-        '<label>Compétition<input class="ad-in" name="competition" maxlength="80" value="' +
+        '<label>' +
+        tx('Compétition') +
+        '<input class="ad-in" name="competition" maxlength="80" value="' +
         esc((p && p.competition) || '') +
         '"></label>' +
-        '<label class="full">Salle (affichée en public)<input class="ad-in" name="venue" maxlength="120" value="' +
+        '<label class="full">' +
+        tx('Salle (affichée en public)') +
+        '<input class="ad-in" name="venue" maxlength="120" value="' +
         esc((p && p.venue) || '') +
         '"></label>' +
-        '<label class="full">État' +
+        '<label class="full">' +
+        tx('État') +
         segHtml('status', cal().STATES, p ? p.status : 'SCHEDULED') +
         '</label>' +
         '<p class="ad-err full" id="adCalErr" role="alert"></p>' +
-        '<div class="ad-form-btns full"><button class="ad-btn sm" type="submit">Enregistrer</button>' +
-        '<button class="ad-btn ghost sm" type="button" id="adCalCancel">Annuler</button>' +
-        (p ? '<button class="ad-btn ghost sm danger" type="button" id="adCalDelete">Supprimer</button>' : '') +
+        '<div class="ad-form-btns full"><button class="ad-btn sm" type="submit">' +
+        tx('Enregistrer') +
+        '</button>' +
+        '<button class="ad-btn ghost sm" type="button" id="adCalCancel">' +
+        tx('Annuler') +
+        '</button>' +
+        (p
+          ? '<button class="ad-btn ghost sm danger" type="button" id="adCalDelete">' + tx('Supprimer') + '</button>'
+          : '') +
         '</div></form>'
       );
     }
@@ -193,7 +222,7 @@
       );
     }
     function resultSheet(r) {
-      if (!r) return '<div class="ad-ph">Choisissez un résultat.</div>';
+      if (!r) return '<div class="ad-ph">' + tx('Choisissez un résultat.') + '</div>';
       var P = pub(),
         lines = (state.extra.pub.log || []).filter(function (l) {
           return l.matchId === r.matchId;
@@ -201,21 +230,27 @@
       var st = P.stateOf(r);
       return (
         '<h2>' +
-        esc((r.team || '?') + ' – ' + (r.opponent || 'adversaire')) +
+        esc((r.team || '?') + ' – ' + (r.opponent || tx('adversaire'))) +
         '</h2><div class="ad-mut">' +
         esc([cal().when(r.endedAt), r.setsA + '–' + r.setsB, P.setsText(r)].filter(Boolean).join(' · ')) +
         '</div>' +
-        (r.public ? '' : '<p class="ad-note">Équipe non publique : ce résultat n’apparaît sur aucune page.</p>') +
-        '<div class="ad-lbl">Page publique</div><div class="ad-kv"><span>Résultat</span><span class="ad-pub ' +
+        (r.public
+          ? ''
+          : '<p class="ad-note">' + tx('Équipe non publique : ce résultat n’apparaît sur aucune page.') + '</p>') +
+        '<div class="ad-lbl">' +
+        tx('Page publique') +
+        '</div><div class="ad-kv"><span>' +
+        tx('Résultat') +
+        '</span><span class="ad-pub ' +
         (r.state === 'PUBLISHED' ? 'pub' : st.key) +
         '">' +
-        esc(r.state === 'PUBLISHED' ? 'PUBLIÉ' : st.label) +
+        esc(r.state === 'PUBLISHED' ? tx('PUBLIÉ') : st.label) +
         '</span></div>' +
         (r.mvp && (r.mvp.type === 'PLAYER' || r.mvp.type === 'TEAM')
           ? '<div class="ad-kv"><span>MVP ' +
             esc(P.mvpText(r.mvp)) +
             '</span><span class="ad-pub ' +
-            (r.mvpHidden ? 'off">RETIRÉ' : 'pub">AFFICHÉ') +
+            (r.mvpHidden ? 'off">' + tx('RETIRÉ') : 'pub">' + tx('AFFICHÉ')) +
             '</span></div>'
           : '') +
         '<div class="ad-pacts">' +
@@ -232,15 +267,21 @@
             );
           })
           .join('') +
-        '</div><div class="ad-lbl">Historique</div>' +
-        (lines.length ? logLines(lines) : '<p class="ad-note">Aucun changement.</p>')
+        '</div><div class="ad-lbl">' +
+        tx('Historique') +
+        '</div>' +
+        (lines.length ? logLines(lines) : '<p class="ad-note">' + tx('Aucun changement.') + '</p>')
       );
     }
     function pubRuleHtml(x) {
       var P = pub();
       return (
-        '<div class="ad-card ad-prule"><b>Résultats des matchs finis</b>' +
-        '<div class="ad-seg" role="radiogroup" aria-label="Règle des résultats" id="adPubRule">' +
+        '<div class="ad-card ad-prule"><b>' +
+        tx('Résultats des matchs finis') +
+        '</b>' +
+        '<div class="ad-seg" role="radiogroup" aria-label="' +
+        tx('Règle des résultats') +
+        '" id="adPubRule">' +
         P.POLICIES.map(function (o) {
           return (
             '<button type="button" role="radio" data-value="' +
@@ -253,7 +294,9 @@
           );
         }).join('') +
         '</div><span class="ad-mut">' +
-        (P.pending(x.results) ? plural(P.pending(x.results), 'en attente', 'en attente') : 'Rien en attente') +
+        (P.pending(x.results)
+          ? plural(P.pending(x.results), tx('en attente'), tx('en attente'))
+          : tx('Rien en attente')) +
         '</span></div>'
       );
     }
@@ -263,10 +306,10 @@
       o = {
         page: 'publication-log',
         file: 'journal-publication.csv',
-        unit: ['ligne', 'lignes'],
-        hint: 'gardé 12 mois',
+        unit: [tx('ligne'), tx('lignes')],
+        hint: tx('gardé 12 mois'),
         sort: { key: 'at', dir: 'desc' },
-        empty: 'Aucun changement.',
+        empty: tx('Aucun changement.'),
         rows: (x.log || []).map(function (l) {
           return Object.assign({ id: String(l.id) }, l);
         }),
@@ -283,28 +326,28 @@
           },
           {
             key: 'author',
-            label: 'Auteur',
+            label: tx('Auteur'),
             value: function (l) {
               return l.author;
             },
           },
           {
             key: 'object',
-            label: 'Objet',
+            label: tx('Objet'),
             value: function (l) {
               return l.object;
             },
           },
           {
             key: 'action',
-            label: 'Action',
+            label: tx('Action'),
             value: function (l) {
               return P.actionText(l.action);
             },
           },
           {
             key: 'change',
-            label: 'Avant → après',
+            label: tx('Avant → après'),
             value: function (l) {
               return P.changeText(l);
             },
@@ -319,7 +362,7 @@
           var v = b.getAttribute('data-value');
           if (v === x.policy) return;
           call('set_results_policy', { p_club: state.clubId, p_policy: v }).then(function () {
-            toast('Enregistré');
+            toast(tx('Enregistré'));
             return load();
           }, fail);
         };
@@ -332,7 +375,7 @@
             p_action: b.getAttribute('data-pub-act'),
           }).then(
             function () {
-              toast('Enregistré');
+              toast(tx('Enregistré'));
               return load();
             },
             function (e) {
@@ -351,11 +394,15 @@
       var o = {
         page: 'calendar',
         file: 'calendrier.csv',
-        unit: ['match', 'matchs'],
+        unit: [tx('match'), tx('matchs')],
         attr: 'planned-row',
         selected: state.sel.calendar,
         sort: { key: 'date', dir: state.cal.view === 'past' ? 'desc' : 'asc' },
-        empty: all ? 'Aucun match ' + (state.cal.view === 'past' ? 'passé.' : 'à venir.') : 'Calendrier indisponible.',
+        empty: all
+          ? state.cal.view === 'past'
+            ? tx('Aucun match passé.')
+            : tx('Aucun match à venir.')
+          : tx('Calendrier indisponible.'),
         rows: rows,
         columns: [
           {
@@ -370,14 +417,14 @@
           },
           {
             key: 'team',
-            label: 'Équipe',
+            label: tx('Équipe'),
             value: function (r) {
               return r.team || '';
             },
           },
           {
             key: 'opponent',
-            label: 'Adversaire',
+            label: tx('Adversaire'),
             value: function (r) {
               return r.opponent;
             },
@@ -390,14 +437,14 @@
           },
           {
             key: 'competition',
-            label: 'Compétition',
+            label: tx('Compétition'),
             value: function (r) {
               return r.competition || '';
             },
           },
           {
             key: 'status',
-            label: 'État',
+            label: tx('État'),
             value: function (r) {
               return r.status;
             },
@@ -411,7 +458,9 @@
         ],
       };
       var teams =
-        '<option value="">Toutes les équipes</option>' +
+        '<option value="">' +
+        tx('Toutes les équipes') +
+        '</option>' +
         d.teams
           .map(function (t) {
             return (
@@ -427,26 +476,34 @@
           .join('');
       var list =
         headHtml(
-          'Calendrier',
-          esc(d.club.name) + ' · heure du club (France)',
-          CSV_BTN + '<button class="ad-btn sm" id="adCalNew">+ Prévoir un match</button>'
+          tx('Calendrier'),
+          esc(d.club.name) + ' · ' + tx('heure du club (France)'),
+          CSV_BTN + '<button class="ad-btn sm" id="adCalNew">' + tx('+ Prévoir un match') + '</button>'
         ) +
         '<div class="ad-bar">' +
-        searchHtml('calendar', 'Rechercher un adversaire…') +
-        '<select class="ad-in ad-cal-team" id="adCalTeam" aria-label="Équipe">' +
+        searchHtml('calendar', tx('Rechercher un adversaire…')) +
+        '<select class="ad-in ad-cal-team" id="adCalTeam" aria-label="' +
+        tx('Équipe') +
+        '">' +
         teams +
-        '</select><select class="ad-in ad-cal-view" id="adCalView" aria-label="Période"><option value="upcoming"' +
+        '</select><select class="ad-in ad-cal-view" id="adCalView" aria-label="' +
+        tx('Période') +
+        '"><option value="upcoming"' +
         (state.cal.view !== 'past' ? ' selected' : '') +
-        '>À venir</option><option value="past"' +
+        '>' +
+        tx('À venir') +
+        '</option><option value="past"' +
         (state.cal.view === 'past' ? ' selected' : '') +
-        '>Passés</option></select></div>' +
+        '>' +
+        tx('Passés') +
+        '</option></select></div>' +
         listHtml(o);
       var sel = state.sel.calendar;
       var p = sel && sel !== 'new' ? plannedById(sel) : null;
       var detail =
         sel === 'new' || p
           ? calendarForm(p)
-          : '<div class="ad-ph">Choisissez un match, ou « + Prévoir un match ».</div>';
+          : '<div class="ad-ph">' + tx('Choisissez un match, ou « + Prévoir un match ».') + '</div>';
       renderShell(split(list, detail));
       wireList(o, function (id) {
         state.sel.calendar = id;
@@ -505,7 +562,7 @@
           p_competition: v.competition,
           p_status: seg('status') || 'SCHEDULED',
         }).then(function (id) {
-          toast('Enregistré');
+          toast(tx('Enregistré'));
           state.sel.calendar = id || null;
           return load();
         }, fail);
@@ -517,10 +574,17 @@
       var del = doc.getElementById('adCalDelete');
       if (del)
         del.onclick = function () {
-          if (!root.confirm('Supprimer le match contre « ' + p.opponent + ' » du ' + cal().when(p.startsAt) + ' ?'))
+          if (
+            !root.confirm(
+              tx('Supprimer le match contre « {opponent} » du {when} ?', {
+                opponent: p.opponent,
+                when: cal().when(p.startsAt),
+              })
+            )
+          )
             return;
           call('delete_planned_match', { p_id: p.id }).then(function () {
-            toast('Supprimé');
+            toast(tx('Supprimé'));
             state.sel.calendar = null;
             return load();
           }, fail);
@@ -531,11 +595,17 @@
       var d = state.data;
       var t = id ? teamById(d, id) : null;
       if (!t)
-        return '<div class="ad-ph">Choisissez une équipe dans la liste pour voir et régler son niveau de visibilité et son effectif.</div>';
+        return (
+          '<div class="ad-ph">' +
+          tx('Choisissez une équipe dans la liste pour voir et régler son niveau de visibilité et son effectif.') +
+          '</div>'
+        );
       var f = followOf(t.id);
       var lv = levelOf(f);
       var seg = f
-        ? '<div class="ad-seg" role="radiogroup" aria-label="Niveau de l’équipe">' +
+        ? '<div class="ad-seg" role="radiogroup" aria-label="' +
+          tx('Niveau de l’équipe') +
+          '">' +
           LEVELS.map(function (l) {
             return (
               '<button role="radio" data-ad-level="' +
@@ -550,7 +620,7 @@
           '</div><p class="ad-note">' +
           esc(level(lv).note) +
           '</p>'
-        : '<p class="ad-note">Réservé aux membres du club (coach ou admin).</p>';
+        : '<p class="ad-note">' + tx('Réservé aux membres du club (coach ou admin).') + '</p>';
       var roster = playersOfTeam(d, t.id)
         .map(function (p) {
           var m = membership(p, t.id);
@@ -571,16 +641,26 @@
         '<h2>' +
         esc(t.name) +
         '</h2><div class="ad-mut">' +
-        plural(playersOfTeam(d, t.id).length, 'joueur', 'joueurs') +
-        (f ? ' · ' + plural(f.followers, 'abonné', 'abonnés') : '') +
-        '</div><div class="ad-lbl">Niveau</div>' +
+        plural(playersOfTeam(d, t.id).length, tx('joueur'), tx('joueurs')) +
+        (f ? ' · ' + plural(f.followers, tx('abonné'), tx('abonnés')) : '') +
+        '</div><div class="ad-lbl">' +
+        tx('Niveau') +
+        '</div>' +
         seg +
         nextMatchHtml(t.id) +
         officialHtml(t.id) +
-        '<div class="ad-lbl">Effectif</div>' +
-        (roster || '<p class="ad-note">Aucun joueur. Ajoutez-en dans « Composition ».</p>') +
-        '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="ad-btn ghost sm" data-go="teams">Composition ›</button>' +
-        '<button class="ad-btn ghost sm" id="adRenameTeam">Renommer</button><button class="ad-btn ghost sm danger" id="adDeleteTeam">Supprimer</button></div>'
+        '<div class="ad-lbl">' +
+        tx('Effectif') +
+        '</div>' +
+        (roster || '<p class="ad-note">' + tx('Aucun joueur. Ajoutez-en dans « Composition ».') + '</p>') +
+        '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="ad-btn ghost sm" data-go="teams">' +
+        tx('Composition ›') +
+        '</button>' +
+        '<button class="ad-btn ghost sm" id="adRenameTeam">' +
+        tx('Renommer') +
+        '</button><button class="ad-btn ghost sm danger" id="adDeleteTeam">' +
+        tx('Supprimer') +
+        '</button></div>'
       );
     }
     // ------------------------------------------------------------------------------------------ official page (CO4)
@@ -613,7 +693,7 @@
             p_season: checked.season,
             p_pool: checked.pool,
           }).then(function () {
-            toast('Lien enregistré');
+            toast(tx('Lien enregistré'));
             return load();
           }, fail);
         };
@@ -621,9 +701,9 @@
       if (confirmBtn)
         confirmBtn.onclick = function () {
           var name = doc.getElementById('adOffTeam').value;
-          if (!name) return toast('Choisissez votre équipe dans la liste.', true);
+          if (!name) return toast(tx('Choisissez votre équipe dans la liste.'), true);
           call('confirm_official_team', { p_team: teamId, p_name: name }).then(function () {
-            toast('Équipe confirmée : import au prochain passage');
+            toast(tx('Équipe confirmée : import au prochain passage'));
             return load();
           }, fail);
         };
@@ -631,16 +711,17 @@
       if (sync)
         sync.onclick = function () {
           call('request_official_sync', { p_team: teamId }).then(function () {
-            toast('Mise à jour demandée');
+            toast(tx('Mise à jour demandée'));
             return load();
           }, fail);
         };
       var remove = doc.getElementById('adOffRemove');
       if (remove)
         remove.onclick = function () {
-          if (!root.confirm('Retirer le lien officiel ? Les matchs déjà importés restent dans le calendrier.')) return;
+          if (!root.confirm(tx('Retirer le lien officiel ? Les matchs déjà importés restent dans le calendrier.')))
+            return;
           call('remove_official_source', { p_team: teamId }).then(function () {
-            toast('Lien retiré');
+            toast(tx('Lien retiré'));
             return load();
           }, fail);
         };
@@ -659,7 +740,7 @@
         b.onclick = function () {
           if (b.getAttribute('aria-checked') === 'true') return;
           call('set_team_visibility', { p_team: id, p_level: b.getAttribute('data-ad-level') }).then(function () {
-            toast('Enregistré');
+            toast(tx('Enregistré'));
             return load();
           }, fail);
         };
@@ -676,12 +757,16 @@
         };
     }
     function renameTeam(id) {
-      var name = root.prompt('Nouveau nom de l’équipe', teamById(state.data, id).name);
+      var name = root.prompt(tx('Nouveau nom de l’équipe'), teamById(state.data, id).name);
       if (name && name.trim()) call('admin_rename_team', { p_team: id, p_name: name }).then(load, fail);
     }
     function deleteTeam(id) {
       if (
-        root.confirm('Supprimer l’équipe « ' + teamById(state.data, id).name + ' » ? Les joueurs restent dans le club.')
+        root.confirm(
+          tx('Supprimer l’équipe « {name} » ? Les joueurs restent dans le club.', {
+            name: teamById(state.data, id).name,
+          })
+        )
       )
         call('admin_delete_team', { p_team: id }).then(function () {
           if (state.sel['team-list'] === id) state.sel['team-list'] = null;

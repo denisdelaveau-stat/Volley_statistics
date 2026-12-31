@@ -8,8 +8,13 @@
 */
 (function (root) {
   'use strict';
+  // The texts in French, translated by tx() (js/admin-i18n.js, SYS-I18N-19).
+  var I18N = (typeof globalThis !== 'undefined' ? globalThis : {}).VolleyAdminI18n;
+  function tx(french, params) {
+    return I18N ? I18N.t(french, params) : french;
+  }
 
-  var STEPS = ['Identité du club', 'Première équipe', 'Joueurs', 'Annuaire', 'Récapitulatif'];
+  var STEPS = [tx('Identité du club'), tx('Première équipe'), tx('Joueurs'), tx('Annuaire'), tx('Récapitulatif')];
   var SITE = /^https?:\/\/\S+$/;
 
   // One key for the whole wizard: { <club id>: { step, team, later, done } }. admin.html does not load the map of the
@@ -78,20 +83,29 @@
       club = ctx.state.data.club;
     return {
       body:
-        '<p class="wz-p">Votre club est créé : <b>' +
-        esc(club.name) +
-        '</b>. Complétez son identité (vous pourrez la changer plus tard dans la console).</p>' +
+        '<p class="wz-p">' +
+        tx(
+          'Votre club est créé : {name}. Complétez son identité (vous pourrez la changer plus tard dans la console).',
+          {
+            name: '<b>' + esc(club.name) + '</b>',
+          }
+        ) +
+        '</p>' +
         field(
-          'Nom complet (facultatif)',
-          '<input class="ad-in" id="wzFull" value="' + esc(id.fullName || '') + '" placeholder="Association sportive…">'
+          tx('Nom complet (facultatif)'),
+          '<input class="ad-in" id="wzFull" value="' +
+            esc(id.fullName || '') +
+            '" placeholder="' +
+            tx('Association sportive…') +
+            '">'
         ) +
         field(
-          'Site internet (facultatif)',
+          tx('Site internet (facultatif)'),
           '<input class="ad-in" id="wzSite" placeholder="https://…" value="' + esc(id.website || '') + '">'
         ),
       next: function () {
         var site = $(ctx, 'wzSite').value.trim();
-        if (site && !SITE.test(site)) return Promise.reject('Le lien doit commencer par http:// ou https://.');
+        if (site && !SITE.test(site)) return Promise.reject(tx('Le lien doit commencer par http:// ou https://.'));
         return ctx.call('admin_set_club_identity', {
           p_club: ctx.state.clubId,
           p_full_name: $(ctx, 'wzFull').value.trim(),
@@ -106,7 +120,9 @@
       teams = ctx.state.data.teams || [];
     return {
       body:
-        '<p class="wz-p">Créez votre première équipe. Vous pourrez en ajouter d’autres dans la console.</p>' +
+        '<p class="wz-p">' +
+        tx('Créez votre première équipe. Vous pourrez en ajouter d’autres dans la console.') +
+        '</p>' +
         (teams.length
           ? '<ul class="wz-list">' +
             teams
@@ -117,11 +133,11 @@
             '</ul>'
           : '') +
         field(
-          teams.length ? 'Une autre équipe (facultatif)' : 'Nom de l’équipe',
-          '<input class="ad-in" id="wzTeam" placeholder="Prénationale M">'
+          teams.length ? tx('Une autre équipe (facultatif)') : tx('Nom de l’équipe'),
+          '<input class="ad-in" id="wzTeam" placeholder="' + tx('Prénationale M') + '">'
         ) +
         field(
-          'Qui peut la suivre ?',
+          tx('Qui peut la suivre ?'),
           '<select class="ad-in" id="wzLevel">' +
             options(
               ctx.levels.map(function (l) {
@@ -134,7 +150,7 @@
         ),
       next: function () {
         var name = $(ctx, 'wzTeam').value.trim();
-        if (!name) return teams.length ? Promise.resolve() : Promise.reject('Indiquez le nom de l’équipe.');
+        if (!name) return teams.length ? Promise.resolve() : Promise.reject(tx('Indiquez le nom de l’équipe.'));
         return ctx.call('admin_create_team', { p_club: ctx.state.clubId, p_name: name }).then(function (id) {
           return ctx.call('set_team_visibility', { p_team: id, p_level: $(ctx, 'wzLevel').value });
         });
@@ -158,12 +174,17 @@
         return m.team_id === team;
       });
     });
-    if (!teams.length) return { body: '<p class="wz-p">Créez d’abord une équipe (étape précédente).</p>', next: null };
+    if (!teams.length)
+      return { body: '<p class="wz-p">' + tx('Créez d’abord une équipe (étape précédente).') + '</p>', next: null };
     return {
       body:
-        '<p class="wz-p">Ajoutez vos joueurs, l’un après l’autre. Le numéro est proposé automatiquement ; la licence se saisit ensuite dans la console.</p>' +
+        '<p class="wz-p">' +
+        tx(
+          'Ajoutez vos joueurs, l’un après l’autre. Le numéro est proposé automatiquement ; la licence se saisit ensuite dans la console.'
+        ) +
+        '</p>' +
         field(
-          'Équipe',
+          tx('Équipe'),
           '<select class="ad-in" id="wzPTeam">' +
             options(
               teams.map(function (t) {
@@ -186,9 +207,9 @@
               .join('') +
             '</ul>'
           : '') +
-        field('Nom Prénom', '<input class="ad-in" id="wzPName" placeholder="Dupont Léa">') +
+        field(tx('Nom Prénom'), '<input class="ad-in" id="wzPName" placeholder="' + tx('Dupont Léa') + '">') +
         field(
-          'Poste',
+          tx('Poste'),
           '<select class="ad-in" id="wzPos">' +
             options(
               ctx.positions.map(function (p) {
@@ -199,7 +220,9 @@
             ) +
             '</select>'
         ) +
-        '<p><button class="ad-btn sm" id="wzAddPlayer" type="button">+ Ajouter ce joueur</button></p>',
+        '<p><button class="ad-btn sm" id="wzAddPlayer" type="button">' +
+        tx('+ Ajouter ce joueur') +
+        '</button></p>',
       wire: function () {
         $(ctx, 'wzPTeam').onchange = function () {
           write(ctx, 'team', this.value);
@@ -208,7 +231,7 @@
         $(ctx, 'wzAddPlayer').onclick = function () {
           var name = $(ctx, 'wzPName').value.trim(),
             t = $(ctx, 'wzPTeam').value;
-          if (!name) return ctx.toast('Indiquez le nom du joueur.', true);
+          if (!name) return ctx.toast(tx('Indiquez le nom du joueur.'), true);
           write(ctx, 'team', t);
           ctx
             .call('admin_create_player', { p_club: ctx.state.clubId, p_name: name })
@@ -244,15 +267,21 @@
       dir = ctx.state.extra.dir || {};
     return {
       body:
-        '<p class="wz-p">L’annuaire des clubs permet aux supporters de trouver votre club et de suivre ses équipes publiques. C’est votre choix, vous pouvez le changer à tout moment.</p>' +
-        field('Ville', '<input class="ad-in" id="wzCity" value="' + esc(dir.city || '') + '">') +
+        '<p class="wz-p">' +
+        tx(
+          'L’annuaire des clubs permet aux supporters de trouver votre club et de suivre ses équipes publiques. C’est votre choix, vous pouvez le changer à tout moment.'
+        ) +
+        '</p>' +
+        field(tx('Ville'), '<input class="ad-in" id="wzCity" value="' + esc(dir.city || '') + '">') +
         '<label class="wz-check"><input type="checkbox" id="wzListed"' +
         (dir.listed ? ' checked' : '') +
-        '> Apparaître dans l’annuaire des clubs</label>',
+        '> ' +
+        tx('Apparaître dans l’annuaire des clubs') +
+        '</label>',
       next: function () {
         var listed = $(ctx, 'wzListed').checked,
           city = $(ctx, 'wzCity').value.trim();
-        if (listed && !city) return Promise.reject('Indiquez la ville pour apparaître dans l’annuaire.');
+        if (listed && !city) return Promise.reject(tx('Indiquez la ville pour apparaître dans l’annuaire.'));
         return ctx.call('set_club_directory', { p_club: ctx.state.clubId, p_listed: listed, p_city: city || null });
       },
     };
@@ -264,36 +293,43 @@
       dir = ctx.state.extra.dir || {};
     return {
       body:
-        '<p class="wz-p">Voici votre club.</p><ul class="wz-list"><li><b>' +
+        '<p class="wz-p">' +
+        tx('Voici votre club.') +
+        '</p><ul class="wz-list"><li><b>' +
         esc(data.club.name) +
         '</b>' +
         (dir.city ? ' · ' + esc(dir.city) : '') +
         '</li><li>' +
-        (data.teams || []).length +
-        ' équipe(s), ' +
-        (data.players || []).length +
-        ' joueur(s)</li><li>' +
-        (dir.listed ? 'Dans l’annuaire des clubs' : 'Hors de l’annuaire des clubs') +
+        tx('{teams} équipe(s), {players} joueur(s)', {
+          teams: (data.teams || []).length,
+          players: (data.players || []).length,
+        }) +
+        '</li><li>' +
+        (dir.listed ? tx('Dans l’annuaire des clubs') : tx('Hors de l’annuaire des clubs')) +
         '</li></ul>' +
-        '<p class="wz-p">Choisissez un <b>mot de passe</b> pour vous reconnecter à la console quand vous voulez.</p>' +
+        '<p class="wz-p">' +
+        tx('Choisissez un {password} pour vous reconnecter à la console quand vous voulez.', {
+          password: '<b>' + tx('mot de passe') + '</b>',
+        }) +
+        '</p>' +
         field(
-          'Mot de passe (8 caractères au moins)',
+          tx('Mot de passe (8 caractères au moins)'),
           '<input class="ad-in" id="wzPass" type="password" autocomplete="new-password">'
         ) +
         field(
-          'Confirmez le mot de passe',
+          tx('Confirmez le mot de passe'),
           '<input class="ad-in" id="wzPass2" type="password" autocomplete="new-password">'
         ),
       last: true,
       next: function () {
         var a = $(ctx, 'wzPass').value,
           b = $(ctx, 'wzPass2').value;
-        if (a.length < 8) return Promise.reject('Le mot de passe doit faire 8 caractères au moins.');
-        if (a !== b) return Promise.reject('Les deux mots de passe ne sont pas identiques.');
+        if (a.length < 8) return Promise.reject(tx('Le mot de passe doit faire 8 caractères au moins.'));
+        if (a !== b) return Promise.reject(tx('Les deux mots de passe ne sont pas identiques.'));
         var c = ctx.client();
-        if (!c || !c.auth || !c.auth.updateUser) return Promise.reject('Le serveur n’est pas joignable.');
+        if (!c || !c.auth || !c.auth.updateUser) return Promise.reject(tx('Le serveur n’est pas joignable.'));
         return Promise.resolve(c.auth.updateUser({ password: a })).then(function (r) {
-          if (r && r.error) return Promise.reject(r.error.message || 'Mot de passe refusé.');
+          if (r && r.error) return Promise.reject(r.error.message || tx('Mot de passe refusé.'));
         });
       },
     };
@@ -305,10 +341,8 @@
       esc = ctx.esc,
       s = [stepIdentity, stepTeam, stepPlayers, stepDirectory, stepRecap][n - 1](ctx);
     ctx.app.innerHTML =
-      '<div class="wz"><div class="wz-top"><span class="ad-logo"><i></i><img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"></span><span>Étape ' +
-      n +
-      ' sur ' +
-      STEPS.length +
+      '<div class="wz"><div class="wz-top"><span class="ad-logo"><i></i><img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"></span><span>' +
+      tx('Étape {n} sur {total}', { n: n, total: STEPS.length }) +
       '</span></div><div class="wz-bar">' +
       STEPS.map(function (_, i) {
         return '<i class="' + (i + 1 < n ? 'on' : i + 1 === n ? 'cur' : '') + '"></i>';
@@ -317,16 +351,20 @@
       esc(STEPS[n - 1]) +
       '</h1><div class="wz-form">' +
       s.body +
-      '</div><p class="wz-err" id="wzErr" role="alert"></p><div class="wz-nav"><button class="ad-btn ghost" id="wzLater" type="button">Plus tard</button><span>' +
-      (n > 1 ? '<button class="ad-btn ghost" id="wzBack" type="button">← Retour</button> ' : '') +
+      '</div><p class="wz-err" id="wzErr" role="alert"></p><div class="wz-nav"><button class="ad-btn ghost" id="wzLater" type="button">' +
+      tx('Plus tard') +
+      '</button><span>' +
+      (n > 1 ? '<button class="ad-btn ghost" id="wzBack" type="button">' + tx('← Retour') + '</button> ' : '') +
       (s.next
-        ? '<button class="ad-btn" id="wzNext" type="button">' + (s.last ? 'Terminer' : 'Continuer →') + '</button>'
+        ? '<button class="ad-btn" id="wzNext" type="button">' +
+          (s.last ? tx('Terminer') : tx('Continuer →')) +
+          '</button>'
         : '') +
       '</span></div></div>';
     if (s.wire) s.wire();
     var err = $(ctx, 'wzErr');
     function say(m) {
-      err.textContent = typeof m === 'string' ? m : (m && m.message) || 'Erreur';
+      err.textContent = typeof m === 'string' ? m : (m && m.message) || tx('Erreur');
     }
     $(ctx, 'wzLater').onclick = function () {
       write(ctx, 'later', '1');

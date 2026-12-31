@@ -6,6 +6,7 @@
 (function (scope) {
   'use strict';
   (scope.VolleyAdminPages = scope.VolleyAdminPages || []).push(function (K) {
+    var tx = K.tx; // the texts in French, translated (js/admin-i18n.js)
     var all = K.all,
       call = K.call,
       day = K.day,
@@ -27,7 +28,7 @@
     // Variant A (product owner, 2026-12-25): the members of the club with their role, changed on the spot; the pending
     // invitations; « + Inviter un coach ou un marqueur » makes a single-use link (7 days) to give to the person, who opens
     // rejoindre.html (UI-ADMIN-47). The role ADMIN is never given by a link.
-    var ROLE_LABEL = { ADMIN: 'Administrateur', COACH: 'Coach', SCORER: 'Marqueur' };
+    var ROLE_LABEL = { ADMIN: tx('Administrateur'), COACH: tx('Coach'), SCORER: tx('Marqueur') };
     function membersOf() {
       return state.members && state.members.club === state.clubId ? state.members : null;
     }
@@ -68,7 +69,11 @@
     }
     // The crown that marks the main administrator of the club (UI-ADMIN-63).
     var CROWN =
-      '<svg class="ad-crown" viewBox="0 0 24 24" role="img" aria-label="Administrateur principal"><title>Administrateur principal</title><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8zm2.4 12h13.2v2H5.4v-2z"/></svg>';
+      '<svg class="ad-crown" viewBox="0 0 24 24" role="img" aria-label="' +
+      tx('Administrateur principal') +
+      '"><title>' +
+      tx('Administrateur principal') +
+      '</title><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8zm2.4 12h13.2v2H5.4v-2z"/></svg>';
     function personCell(x, me, owner) {
       var name = fullName(x);
       return (
@@ -76,9 +81,9 @@
         esc(name || x.email || '') +
         '</b>' +
         (owner ? ' ' + CROWN : '') +
-        (me ? ' <span class="ad-mut">· vous</span>' : '') +
+        (me ? ' <span class="ad-mut">' + tx('· vous') + '</span>' : '') +
         (name && x.email ? '<span class="ad-mut ad-email">' + esc(x.email) + '</span>' : '') +
-        (me && !name ? ' <button class="ad-btn ghost sm" id="adMyName">Indiquer mon nom</button>' : '') +
+        (me && !name ? ' <button class="ad-btn ghost sm" id="adMyName">' + tx('Indiquer mon nom') + '</button>' : '') +
         '</td>'
       );
     }
@@ -94,7 +99,7 @@
     }
     function teamsCell(x, editable) {
       var body;
-      if (x.role === 'ADMIN') body = '<span class="ad-mut">Toutes</span>';
+      if (x.role === 'ADMIN') body = '<span class="ad-mut">' + tx('Toutes') + '</span>';
       else {
         var names = teamNames(x.teams);
         body = names.length
@@ -103,14 +108,16 @@
                 return '<span class="ad-team">' + esc(n) + '</span>';
               })
               .join('')
-          : '<span class="ad-noteam">Aucune équipe : ne voit rien</span>';
+          : '<span class="ad-noteam">' + tx('Aucune équipe : ne voit rien') + '</span>';
         if (editable)
           body +=
             ' <button class="ad-btn ghost sm" data-member-teams="' +
             esc(x.user_id) +
-            '" aria-label="Modifier les équipes de ' +
-            esc(fullName(x) || x.email) +
-            '">Modifier</button>';
+            '" aria-label="' +
+            tx('Modifier les équipes de {name}', { name: esc(fullName(x) || x.email) }) +
+            '">' +
+            tx('Modifier') +
+            '</button>';
       }
       return '<td class="ad-teams">' + body + '</td>';
     }
@@ -121,13 +128,13 @@
     }
     function memberRow(m) {
       var role = m.owner
-        ? '<span class="ad-pill ad-owner">' + esc(ROLE_LABEL.ADMIN) + ' principal</span>'
+        ? '<span class="ad-pill ad-owner">' + esc(tx('{role} principal', { role: ROLE_LABEL.ADMIN })) + '</span>'
         : m.me
           ? '<span class="ad-pill">' + esc(ROLE_LABEL[m.role] || m.role) + '</span>'
           : '<select class="ad-in sm" data-member-role="' +
             esc(m.user_id) +
-            '" aria-label="Rôle de ' +
-            esc(fullName(m) || m.email) +
+            '" aria-label="' +
+            tx('Rôle de {name}', { name: esc(fullName(m) || m.email) }) +
             '">' +
             ['ADMIN', 'COACH', 'SCORER']
               .map(function (r) {
@@ -144,16 +151,20 @@
         role +
         '</td>' +
         teamsCell(m, !m.me) +
-        '<td class="ad-mut">depuis le ' +
-        esc(day(m.since)) +
+        '<td class="ad-mut">' +
+        tx('depuis le {date}', { date: esc(day(m.since)) }) +
         '</td><td class="ad-r">' +
         (m.me
           ? m.owner
-            ? '<button class="ad-btn ghost sm" id="adTransfer">Transmettre…</button>'
-            : '<button class="ad-btn ghost sm danger" id="adLeave">Quitter le club</button>'
+            ? '<button class="ad-btn ghost sm" id="adTransfer">' + tx('Transmettre…') + '</button>'
+            : '<button class="ad-btn ghost sm danger" id="adLeave">' + tx('Quitter le club') + '</button>'
           : m.owner
             ? ''
-            : '<button class="ad-btn ghost sm danger" data-member-remove="' + esc(m.user_id) + '">Retirer</button>') +
+            : '<button class="ad-btn ghost sm danger" data-member-remove="' +
+              esc(m.user_id) +
+              '">' +
+              tx('Retirer') +
+              '</button>') +
         '</td></tr>'
       );
     }
@@ -171,9 +182,9 @@
     // The staff by role (product owner 2026-12-27): Administrateurs (the main administrator first), Coachs, Marqueurs; in each
     // section the members by name, then the invitations of that role.
     var STAFF_SECTIONS = [
-      ['ADMIN', 'Administrateurs'],
-      ['COACH', 'Coachs'],
-      ['SCORER', 'Marqueurs'],
+      ['ADMIN', tx('Administrateurs')],
+      ['COACH', tx('Coachs')],
+      ['SCORER', tx('Marqueurs')],
     ];
     function staffSections(d) {
       return STAFF_SECTIONS.map(function (sec) {
@@ -210,17 +221,25 @@
         teamsCell(i, false) +
         '<td>' +
         (i.declined_at
-          ? '<span class="ad-pill ad-refused">Refusée</span> <span class="ad-mut">le ' +
-            esc(day(i.declined_at)) +
+          ? '<span class="ad-pill ad-refused">' +
+            tx('Refusée') +
+            '</span> <span class="ad-mut">' +
+            tx('le {date}', { date: esc(day(i.declined_at)) }) +
             '</span>'
-          : '<span class="ad-pill ad-wait">En attente</span> <span class="ad-mut">expire le ' +
-            esc(day(i.expires_at)) +
+          : '<span class="ad-pill ad-wait">' +
+            tx('En attente') +
+            '</span> <span class="ad-mut">' +
+            tx('expire le {date}', { date: esc(day(i.expires_at)) }) +
             '</span>') +
         '</td><td class="ad-r">' +
-        (i.email ? '<button class="ad-btn ghost sm" data-invite-resend="' + esc(i.id) + '">Renvoyer</button> ' : '') +
+        (i.email
+          ? '<button class="ad-btn ghost sm" data-invite-resend="' + esc(i.id) + '">' + tx('Renvoyer') + '</button> '
+          : '') +
         '<button class="ad-btn ghost sm" data-invite-revoke="' +
         esc(i.id) +
-        '">Annuler</button></td></tr>'
+        '">' +
+        tx('Annuler') +
+        '</button></td></tr>'
       );
     }
     // The main administrator (UI-ADMIN-63): the offer waiting for an answer, or the club without one.
@@ -235,18 +254,38 @@
       var t = d.transfer;
       if (t && t.to_me)
         return (
-          '<div class="ad-card ad-transfer" id="adTransferBox"><p><b>' +
-          esc(by[t.from] || 'L’administrateur principal') +
-          '</b> vous propose de devenir administrateur principal du club : la responsabilité du club, de son staff et de sa suppression.</p><div class="ad-bar"><button class="ad-btn" id="adTransferYes">Accepter</button><button class="ad-btn ghost" id="adTransferNo">Refuser</button></div></div>'
+          '<div class="ad-card ad-transfer" id="adTransferBox"><p>' +
+          tx(
+            '{name} vous propose de devenir administrateur principal du club : la responsabilité du club, de son staff et de sa suppression.',
+            { name: '<b>' + esc(by[t.from] || tx('L’administrateur principal')) + '</b>' }
+          ) +
+          '</p><div class="ad-bar"><button class="ad-btn" id="adTransferYes">' +
+          tx('Accepter') +
+          '</button><button class="ad-btn ghost" id="adTransferNo">' +
+          tx('Refuser') +
+          '</button></div></div>'
         );
       if (t && meM && meM.owner)
         return (
-          '<div class="ad-card ad-transfer" id="adTransferBox"><p>Vous avez proposé la responsabilité d’administrateur principal à <b>' +
-          esc(by[t.to] || '') +
-          '</b>. Elle ne change qu’une fois acceptée.</p><div class="ad-bar"><button class="ad-btn ghost" id="adTransferNo">Annuler la proposition</button></div></div>'
+          '<div class="ad-card ad-transfer" id="adTransferBox"><p>' +
+          tx(
+            'Vous avez proposé la responsabilité d’administrateur principal à {name}. Elle ne change qu’une fois acceptée.',
+            {
+              name: '<b>' + esc(by[t.to] || '') + '</b>',
+            }
+          ) +
+          '</p><div class="ad-bar"><button class="ad-btn ghost" id="adTransferNo">' +
+          tx('Annuler la proposition') +
+          '</button></div></div>'
         );
       if (!d.owner_id)
-        return '<div class="ad-card ad-transfer" id="adTransferBox"><p>Ce club n’a plus d’administrateur principal.</p><div class="ad-bar"><button class="ad-btn" id="adClaim">Devenir administrateur principal</button></div></div>';
+        return (
+          '<div class="ad-card ad-transfer" id="adTransferBox"><p>' +
+          tx('Ce club n’a plus d’administrateur principal.') +
+          '</p><div class="ad-bar"><button class="ad-btn" id="adClaim">' +
+          tx('Devenir administrateur principal') +
+          '</button></div></div>'
+        );
       return '';
     }
     function transferActions(d) {
@@ -257,7 +296,7 @@
       if (yes)
         yes.onclick = function () {
           call('accept_club_transfer', { p_club: state.clubId }).then(function () {
-            toast('Vous êtes l’administrateur principal');
+            toast(tx('Vous êtes l’administrateur principal'));
             return reload();
           }, fail);
         };
@@ -279,30 +318,34 @@
           });
           if (!admins.length)
             return K.formDialog({
-              title: 'Transmettre la responsabilité',
-              submit: 'Compris',
+              title: tx('Transmettre la responsabilité'),
+              submit: tx('Compris'),
               fields: [],
-              note: 'Nommez d’abord un autre administrateur : changez le rôle d’une personne du staff en « Administrateur », puis revenez ici.',
+              note: tx(
+                'Nommez d’abord un autre administrateur : changez le rôle d’une personne du staff en « Administrateur », puis revenez ici.'
+              ),
               onSubmit: function () {
                 return Promise.resolve();
               },
             });
           K.formDialog({
-            title: 'Transmettre la responsabilité',
-            submit: 'Proposer',
+            title: tx('Transmettre la responsabilité'),
+            submit: tx('Proposer'),
             fields: [
               {
                 id: 'to',
-                label: 'Nouvel administrateur principal',
+                label: tx('Nouvel administrateur principal'),
                 options: admins.map(function (x) {
                   return { value: x.user_id, label: fullName(x) || x.email };
                 }),
               },
             ],
-            note: 'Cette personne doit accepter. Tant qu’elle n’a pas accepté, vous restez administrateur principal. Ensuite vous restez administrateur, ou vous quittez le club.',
+            note: tx(
+              'Cette personne doit accepter. Tant qu’elle n’a pas accepté, vous restez administrateur principal. Ensuite vous restez administrateur, ou vous quittez le club.'
+            ),
             onSubmit: function (v) {
               return call('propose_club_transfer', { p_club: state.clubId, p_to: v.to }).then(function () {
-                toast('Proposition envoyée');
+                toast(tx('Proposition envoyée'));
                 return reload();
               });
             },
@@ -312,10 +355,12 @@
       if (lv)
         lv.onclick = function () {
           K.formDialog({
-            title: 'Quitter le club',
-            submit: 'Quitter le club',
+            title: tx('Quitter le club'),
+            submit: tx('Quitter le club'),
             fields: [],
-            note: 'Vous ne ferez plus partie du staff de ce club. Votre compte et les matchs que vous avez enregistrés restent.',
+            note: tx(
+              'Vous ne ferez plus partie du staff de ce club. Votre compte et les matchs que vous avez enregistrés restent.'
+            ),
             onSubmit: function () {
               return call('leave_staff', { p_club: state.clubId }).then(function () {
                 root.location.href = 'admin.html';
@@ -354,14 +399,25 @@
       var f = followersOf();
       if (!f) {
         loadFollowers();
-        return '<div class="ad-card ad-ph">Chargement…</div>';
+        return '<div class="ad-card ad-ph">' + tx('Chargement…') + '</div>';
       }
-      if (f.loading) return '<div class="ad-card ad-ph">Chargement…</div>';
-      if (f.error) return '<div class="ad-card"><p class="ad-note">Réservé aux administrateurs du club.</p></div>';
+      if (f.loading) return '<div class="ad-card ad-ph">' + tx('Chargement…') + '</div>';
+      if (f.error)
+        return '<div class="ad-card"><p class="ad-note">' + tx('Réservé aux administrateurs du club.') + '</p></div>';
       return (
-        '<div class="ad-card ad-members ad-followers" id="adFollowers"><h2>Abonnés · ' +
+        '<div class="ad-card ad-members ad-followers" id="adFollowers"><h2>' +
+        tx('Abonnés') +
+        ' · ' +
         f.rows.length +
-        '</h2><table><thead><tr><th>Nom</th><th>Adresse e-mail</th><th>Suit</th><th>Depuis</th></tr></thead><tbody>' +
+        '</h2><table><thead><tr><th>' +
+        tx('Nom') +
+        '</th><th>' +
+        tx('Adresse e-mail') +
+        '</th><th>' +
+        tx('Suit') +
+        '</th><th>' +
+        tx('Depuis') +
+        '</th></tr></thead><tbody>' +
         (f.rows.length
           ? f.rows
               .map(function (x) {
@@ -371,14 +427,14 @@
                   '</td><td class="ad-mut">' +
                   esc(x.email || '') +
                   '</td><td>' +
-                  (x.all_teams ? 'Tout le club' : esc((x.teams || []).join(', ') || '—')) +
+                  (x.all_teams ? tx('Tout le club') : esc((x.teams || []).join(', ') || '—')) +
                   '</td><td class="ad-mut">' +
                   esc(day(x.since)) +
                   '</td></tr>'
                 );
               })
               .join('')
-          : '<tr><td colspan="4" class="ad-mut">Personne ne suit encore le club.</td></tr>') +
+          : '<tr><td colspan="4" class="ad-mut">' + tx('Personne ne suit encore le club.') + '</td></tr>') +
         '</tbody></table></div>'
       );
     }
@@ -386,10 +442,10 @@
       var f = followersOf();
       renderShell(
         headHtml(
-          'Abonnés',
+          tx('Abonnés'),
           f && f.rows
-            ? plural(f.rows.length, 'personne suit le club', 'personnes suivent le club')
-            : 'Les personnes qui suivent le club ou ses équipes.',
+            ? plural(f.rows.length, tx('personne suit le club'), tx('personnes suivent le club'))
+            : tx('Les personnes qui suivent le club ou ses équipes.'),
           ''
         ) + followersBody()
       );
@@ -398,26 +454,35 @@
       var m = membersOf();
       if (!m) loadMembers();
       var body;
-      if (!m) body = '<div class="ad-card ad-ph">Chargement…</div>';
-      else if (m.error) body = '<div class="ad-card"><p class="ad-note">Réservé aux administrateurs du club.</p></div>';
+      if (!m) body = '<div class="ad-card ad-ph">' + tx('Chargement…') + '</div>';
+      else if (m.error)
+        body = '<div class="ad-card"><p class="ad-note">' + tx('Réservé aux administrateurs du club.') + '</p></div>';
       else {
         body =
           transferBanner(m.data) +
-          '<div class="ad-card ad-members"><table><thead><tr><th>Personne</th><th>Rôle</th><th>Équipes</th><th>État</th><th></th></tr></thead><tbody>' +
+          '<div class="ad-card ad-members"><table><thead><tr><th>' +
+          tx('Personne') +
+          '</th><th>' +
+          tx('Rôle') +
+          '</th><th>' +
+          tx('Équipes') +
+          '</th><th>' +
+          tx('État') +
+          '</th><th></th></tr></thead><tbody>' +
           staffSections(m.data) +
           '</tbody></table></div>';
       }
       renderShell(
         headHtml(
-          'Effectif',
+          tx('Effectif'),
           m && m.data
-            ? plural(m.data.members.length, 'membre', 'membres') +
+            ? plural(m.data.members.length, tx('membre'), tx('membres')) +
                 (waiting(m.data).length
-                  ? ' · ' + plural(waiting(m.data).length, 'invitation en attente', 'invitations en attente')
+                  ? ' · ' + plural(waiting(m.data).length, tx('invitation en attente'), tx('invitations en attente'))
                   : '') +
-                (refused(m.data).length ? ' · ' + plural(refused(m.data).length, 'refusée', 'refusées') : '')
-            : 'Les personnes qui gèrent le club avec vous, et leur rôle.',
-          m && m.data ? '<button class="ad-btn sm" id="adInvite">+ Inviter une personne</button>' : ''
+                (refused(m.data).length ? ' · ' + plural(refused(m.data).length, tx('refusée'), tx('refusées')) : '')
+            : tx('Les personnes qui gèrent le club avec vous, et leur rôle.'),
+          m && m.data ? '<button class="ad-btn sm" id="adInvite">' + tx('+ Inviter une personne') + '</button>' : ''
         ) + body
       );
       var invite = doc.getElementById('adInvite');
@@ -430,14 +495,14 @@
             return x.me;
           })[0];
           K.formDialog({
-            title: 'Votre nom dans le staff',
-            submit: 'Enregistrer',
+            title: tx('Votre nom dans le staff'),
+            submit: tx('Enregistrer'),
             fields: [
-              { id: 'first', label: 'Prénom' },
-              { id: 'last', label: 'Nom' },
+              { id: 'first', label: tx('Prénom') },
+              { id: 'last', label: tx('Nom') },
             ],
             check: function (v) {
-              return v.first && v.last ? '' : 'Le prénom et le nom sont demandés.';
+              return v.first && v.last ? '' : tx('Le prénom et le nom sont demandés.');
             },
             onSubmit: function (v) {
               return call('set_member_name', {
@@ -446,7 +511,7 @@
                 p_first_name: v.first,
                 p_last_name: v.last,
               }).then(function () {
-                toast('Nom enregistré');
+                toast(tx('Nom enregistré'));
                 return loadMembers();
               });
             },
@@ -456,7 +521,7 @@
         b.onclick = function () {
           call('renew_staff_invitation', { p_id: b.getAttribute('data-invite-resend') }).then(function (r) {
             return sendStaffMail(r.email, r.token).then(function (res) {
-              toast(res.ok ? 'E-mail renvoyé à ' + r.email : mailError(res), !res.ok);
+              toast(res.ok ? tx('E-mail renvoyé à {email}', { email: r.email }) : mailError(res), !res.ok);
               return loadMembers();
             });
           }, fail);
@@ -470,20 +535,20 @@
               return x.user_id === id;
             })[0] || {};
           K.formDialog({
-            title: 'Équipes de ' + (fullName(who) || who.email || ''),
-            submit: 'Enregistrer',
+            title: tx('Équipes de {name}', { name: fullName(who) || who.email || '' }),
+            submit: tx('Enregistrer'),
             fields: [
               {
                 id: 'teams',
-                label: 'Équipes confiées',
+                label: tx('Équipes confiées'),
                 checks: teamChecks(who.teams),
-                empty: 'Le club n’a pas encore d’équipe.',
+                empty: tx('Le club n’a pas encore d’équipe.'),
               },
             ],
-            note: 'Cette personne ne verra et ne gérera que ces équipes, et les joueurs qui n’ont pas d’équipe.',
+            note: tx('Cette personne ne verra et ne gérera que ces équipes, et les joueurs qui n’ont pas d’équipe.'),
             onSubmit: function (v) {
               return call('set_staff_teams', { p_club: state.clubId, p_user: id, p_teams: v.teams }).then(function () {
-                toast('Équipes enregistrées');
+                toast(tx('Équipes enregistrées'));
                 return loadMembers();
               });
             },
@@ -498,7 +563,7 @@
             p_role: sel.value,
           }).then(
             function () {
-              toast('Rôle changé');
+              toast(tx('Rôle changé'));
               return loadMembers();
             },
             function (e) {
@@ -517,14 +582,15 @@
             })[0] || {};
           who = fullName(who) || who.email;
           K.formDialog({
-            title: 'Retirer du club',
-            submit: 'Retirer',
+            title: tx('Retirer du club'),
+            submit: tx('Retirer'),
             fields: [],
-            note:
-              '« ' + (who || '') + ' » ne fera plus partie du club. Son compte et ses matchs déjà enregistrés restent.',
+            note: tx('« {name} » ne fera plus partie du club. Son compte et ses matchs déjà enregistrés restent.', {
+              name: who || '',
+            }),
             onSubmit: function () {
               return call('remove_member', { p_club: state.clubId, p_user: id }).then(function () {
-                toast('Membre retiré');
+                toast(tx('Membre retiré'));
                 return loadMembers();
               });
             },
@@ -534,7 +600,7 @@
       all('[data-invite-revoke]').forEach(function (b) {
         b.onclick = function () {
           call('revoke_invitation', { p_id: b.getAttribute('data-invite-revoke') }).then(function () {
-            toast('Invitation annulée');
+            toast(tx('Invitation annulée'));
             return loadMembers();
           }, fail);
         };
@@ -552,37 +618,39 @@
     }
     function mailError(res) {
       return /rate|limit|seconds/i.test(String((res && res.error) || ''))
-        ? 'Trop d’e-mails envoyés pour l’instant : réessayez dans quelques minutes avec « Renvoyer ».'
-        : 'L’e-mail n’est pas parti : réessayez avec « Renvoyer » dans la liste.';
+        ? tx('Trop d’e-mails envoyés pour l’instant : réessayez dans quelques minutes avec « Renvoyer ».')
+        : tx('L’e-mail n’est pas parti : réessayez avec « Renvoyer » dans la liste.');
     }
     // « + Inviter une personne » (UI-ADMIN-58): first name, last name, address and role; the invitation is accepted only
     // by an account with that address.
     function inviteMember() {
       K.formDialog({
-        title: 'Inviter une personne',
-        submit: 'Envoyer l’invitation',
+        title: tx('Inviter une personne'),
+        submit: tx('Envoyer l’invitation'),
         fields: [
-          { id: 'first', label: 'Prénom', half: true },
-          { id: 'last', label: 'Nom', half: true },
-          { id: 'email', label: 'Adresse e-mail', placeholder: 'prenom.nom@exemple.fr' },
+          { id: 'first', label: tx('Prénom'), half: true },
+          { id: 'last', label: tx('Nom'), half: true },
+          { id: 'email', label: tx('Adresse e-mail'), placeholder: tx('prenom.nom@exemple.fr') },
           {
             id: 'role',
-            label: 'Rôle',
+            label: tx('Rôle'),
             options: [
-              { value: 'COACH', label: 'Coach : équipes, numéros et postes' },
-              { value: 'SCORER', label: 'Marqueur : consultation' },
-              { value: 'ADMIN', label: 'Administrateur : accès à tout' },
+              { value: 'COACH', label: tx('Coach : équipes, numéros et postes') },
+              { value: 'SCORER', label: tx('Marqueur : consultation') },
+              { value: 'ADMIN', label: tx('Administrateur : accès à tout') },
             ],
           },
           {
             id: 'teams',
-            label: 'Équipes confiées',
+            label: tx('Équipes confiées'),
             checks: teamChecks([]),
-            empty: 'Le club n’a pas encore d’équipe : vous les confierez ensuite.',
-            hint: 'Un coach ou un marqueur ne voit que ces équipes.',
+            empty: tx('Le club n’a pas encore d’équipe : vous les confierez ensuite.'),
+            hint: tx('Un coach ou un marqueur ne voit que ces équipes.'),
           },
         ],
-        note: 'Elle reçoit un e-mail pour rejoindre le staff. Le lien est valable 7 jours et ne sert qu’avec cette adresse.',
+        note: tx(
+          'Elle reçoit un e-mail pour rejoindre le staff. Le lien est valable 7 jours et ne sert qu’avec cette adresse.'
+        ),
         onRender: function (form) {
           // The teams are asked for a coach or a scorer only (UI-ADMIN-60).
           var role = form.elements.role;
@@ -598,8 +666,8 @@
           sync();
         },
         check: function (v) {
-          if (!v.first || !v.last) return 'Le prénom et le nom sont demandés.';
-          if (!EMAIL_RE.test(v.email)) return 'Adresse e-mail non valide.';
+          if (!v.first || !v.last) return tx('Le prénom et le nom sont demandés.');
+          if (!EMAIL_RE.test(v.email)) return tx('Adresse e-mail non valide.');
           return '';
         },
         onSubmit: function (v) {
@@ -613,7 +681,7 @@
           }).then(function (r) {
             loadMembers();
             return sendStaffMail(v.email.toLowerCase(), r.token).then(function (res) {
-              if (res && res.ok) toast('Invitation envoyée à ' + v.email.toLowerCase());
+              if (res && res.ok) toast(tx('Invitation envoyée à {email}', { email: v.email.toLowerCase() }));
               else toast(mailError(res), true);
             });
           });

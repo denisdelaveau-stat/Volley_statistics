@@ -68,6 +68,7 @@ module.exports = [
       'js/sync-library.js',
       'js/sync-share-view.js',
       'js/admin.js',
+      'js/admin-i18n.js',
       'js/admin-media.js',
       'js/admin-calendar.js',
       'js/role-account.js',

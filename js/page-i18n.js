@@ -7,6 +7,7 @@
      device, else English (as the app, SYS-I18N-12).
    - apply(code): shows the page in that language (the page script calls it from its own set()).
    - t(english): the translation of an English text of a page script, or the text itself.
+   - mount(el): draws the language picker in `el` (the console draws its top bar again with each page).
    - fill(messages): adds messages[lang] (translated from messages.en, nested objects and lists included) to an
      object { fr: {…}, en: {…} }.
    Loaded before the script of the page. Spec: docs/specs/SYS-I18N.md. */
@@ -184,8 +185,10 @@
     pill.setAttribute('aria-expanded', 'true');
     if (sel) sel.focus();
   }
-  function picker() {
-    box = document.querySelector('.langs');
+  // el: the `.langs` box of the page, or one the console draws again with each page (mount(el)).
+  var listening = false;
+  function picker(el) {
+    box = el && el.nodeType === 1 ? el : document.querySelector('.langs');
     if (!box) return;
     box.classList.add('lang-picker');
     box.innerHTML =
@@ -218,16 +221,21 @@
         else close();
       }
     });
+    if (listening) return;
+    listening = true;
     document.addEventListener('click', function (e) {
-      if (!box.contains(e.target)) close();
+      if (box && !box.contains(e.target)) close();
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape' || box.querySelector('.lang-menu').hidden) return;
+      if (!box || e.key !== 'Escape' || box.querySelector('.lang-menu').hidden) return;
       close();
       box.querySelector('.lang-pill').focus();
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', picker);
+  if (document.readyState === 'loading')
+    document.addEventListener('DOMContentLoaded', function () {
+      picker();
+    });
   else picker();
 
   window.VolleyPageI18n = {
@@ -238,5 +246,6 @@
     apply: apply,
     t: t,
     fill: fill,
+    mount: picker,
   };
 })();

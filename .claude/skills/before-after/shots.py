@@ -128,7 +128,7 @@ def main():
                     cpre = f"{scheme}-{dev}-console"
                     page = browser.new_page(locale="fr-FR", viewport=vp, color_scheme=scheme)
                     page.route("**/js/sync-account.js", lambda rt: rt.fulfill(content_type="text/javascript", body=body))
-                    page.goto(admin_support.ADMIN_URI)
+                    page.goto(admin_support.ADMIN_URI + (f"?lang={args.lang}" if args.lang else ""))
                     page.wait_for_selector(".ad-tile")
                     for pg in CONSOLE_PAGES:
                         if page.evaluate(go, pg):

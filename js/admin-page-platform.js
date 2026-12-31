@@ -6,6 +6,7 @@
 (function (scope) {
   'use strict';
   (scope.VolleyAdminPages = scope.VolleyAdminPages || []).push(function (K) {
+    var tx = K.tx; // the texts in French, translated (js/admin-i18n.js)
     var CSV_BTN = K.CSV_BTN,
       all = K.all,
       call = K.call,
@@ -28,25 +29,40 @@
 
     // ------------------------------------------------------------------------------------------ platform (014)
     var PLATFORM = {
-      requests: { rpc: 'admin_club_requests', title: 'Demandes', unit: ['demande', 'demandes'], file: 'demandes.csv' },
-      accounts: { rpc: 'admin_accounts', title: 'Comptes', unit: ['compte', 'comptes'], file: 'comptes.csv' },
+      requests: {
+        rpc: 'admin_club_requests',
+        title: tx('Demandes'),
+        unit: [tx('demande'), tx('demandes')],
+        file: 'demandes.csv',
+      },
+      accounts: {
+        rpc: 'admin_accounts',
+        title: tx('Comptes'),
+        unit: [tx('compte'), tx('comptes')],
+        file: 'comptes.csv',
+      },
       subscriptions: {
         rpc: 'admin_subscriptions',
-        title: 'Abonnés',
-        unit: ['abonnement', 'abonnements'],
+        title: tx('Abonnés'),
+        unit: [tx('abonnement'), tx('abonnements')],
         file: 'abonnes.csv',
       },
-      matches: { rpc: 'admin_all_matches', title: 'Matchs', unit: ['match', 'matchs'], file: 'matchs.csv' },
-      links: { rpc: 'admin_share_links', title: 'Liens partagés', unit: ['lien', 'liens'], file: 'liens.csv' },
+      matches: { rpc: 'admin_all_matches', title: tx('Matchs'), unit: [tx('match'), tx('matchs')], file: 'matchs.csv' },
+      links: {
+        rpc: 'admin_share_links',
+        title: tx('Liens partagés'),
+        unit: [tx('lien'), tx('liens')],
+        file: 'liens.csv',
+      },
     };
-    var ROLE = { ADMIN: 'Admin', COACH: 'Coach', SCORER: 'Marqueur' };
-    var STATUS = { SCHEDULED: 'Prévu', LIVE: 'En direct', ENDED: 'Terminé' };
-    var LINK_STATE = { ACTIVE: 'Actif', EXPIRED: 'Expiré', REVOKED: 'Révoqué' };
+    var ROLE = { ADMIN: tx('Admin'), COACH: tx('Coach'), SCORER: tx('Marqueur') };
+    var STATUS = { SCHEDULED: tx('Prévu'), LIVE: tx('En direct'), ENDED: tx('Terminé') };
+    var LINK_STATE = { ACTIVE: tx('Actif'), EXPIRED: tx('Expiré'), REVOKED: tx('Révoqué') };
     var SCOPE = {
-      MATCH: 'Match',
-      CLUB_LIVE: 'Club (direct)',
-      CLUB_SUBSCRIBE: 'Abonnement',
-      CLUB_INVITE: 'Invitation',
+      MATCH: tx('Match'),
+      CLUB_LIVE: tx('Club (direct)'),
+      CLUB_SUBSCRIBE: tx('Abonnement'),
+      CLUB_INVITE: tx('Invitation'),
     };
     function col(key, label, value, extra) {
       var c = { key: key, label: label, value: value };
@@ -68,25 +84,25 @@
           ')'
         );
       }
-      if (m.score && m.score.a != null) return 'Set ' + m.score.set + ' · ' + m.score.a + '–' + m.score.b;
+      if (m.score && m.score.a != null) return tx('Set {n}', { n: m.score.set }) + ' · ' + m.score.a + '–' + m.score.b;
       return '';
     }
-    var REQUEST_STATE = { PENDING: 'À confirmer', APPROVED: 'Club créé', REFUSED: 'Annulée' };
+    var REQUEST_STATE = { PENDING: tx('À confirmer'), APPROVED: tx('Club créé'), REFUSED: tx('Annulée') };
     function platformColumns(page) {
       if (page === 'requests')
         return [
-          col('name', 'Club', function (r) {
+          col('name', tx('Club'), function (r) {
             return r.name;
           }),
-          col('city', 'Ville', function (r) {
+          col('city', tx('Ville'), function (r) {
             return r.city;
           }),
-          col('email', 'E-mail de l’administrateur', function (r) {
+          col('email', tx('E-mail de l’administrateur'), function (r) {
             return r.email;
           }),
           col(
             'state',
-            'État',
+            tx('État'),
             function (r) {
               return REQUEST_STATE[r.state] || r.state;
             },
@@ -98,7 +114,7 @@
           ),
           col(
             'createdAt',
-            'Reçue le',
+            tx('Reçue le'),
             function (r) {
               return r.createdAt;
             },
@@ -114,16 +130,16 @@
           col('email', 'E-mail', function (r) {
             return r.email;
           }),
-          col('name', 'Nom', function (r) {
+          col('name', tx('Nom'), function (r) {
             return r.name;
           }),
-          col('roles', 'Rôle', accountRole),
-          col('confirmed', 'Statut', accountStatus, { html: accountPill }),
+          col('roles', tx('Rôle'), accountRole),
+          col('confirmed', tx('Statut'), accountStatus, { html: accountPill }),
           col(
             'canCreate',
-            'Peut créer un club',
+            tx('Peut créer un club'),
             function (r) {
-              return r.canCreateClub ? 'Oui' : 'Non';
+              return r.canCreateClub ? tx('Oui') : tx('Non');
             },
             {
               html: function (r) {
@@ -131,7 +147,7 @@
                   '<span class="ad-ps ' +
                   (r.canCreateClub ? 'o' : 'n') +
                   '">' +
-                  (r.canCreateClub ? 'Oui' : 'Non') +
+                  (r.canCreateClub ? tx('Oui') : tx('Non')) +
                   '</span>'
                 );
               },
@@ -139,7 +155,7 @@
           ),
           col(
             'subscriptions',
-            'Abonnements',
+            tx('Abonnements'),
             function (r) {
               return r.subscriptions;
             },
@@ -147,7 +163,7 @@
           ),
           col(
             'follows',
-            'Équipes suivies',
+            tx('Équipes suivies'),
             function (r) {
               return r.follows;
             },
@@ -155,7 +171,7 @@
           ),
           col(
             'devices',
-            'Appareils',
+            tx('Appareils'),
             function (r) {
               return r.devices;
             },
@@ -163,7 +179,7 @@
           ),
           col(
             'createdAt',
-            'Créé le',
+            tx('Créé le'),
             function (r) {
               return r.createdAt;
             },
@@ -175,7 +191,7 @@
           ),
           col(
             'lastSignIn',
-            'Dernière connexion',
+            tx('Dernière connexion'),
             function (r) {
               return r.lastSignIn;
             },
@@ -191,18 +207,18 @@
           col('email', 'E-mail', function (r) {
             return r.email;
           }),
-          col('club', 'Club', function (r) {
+          col('club', tx('Club'), function (r) {
             return r.club;
           }),
-          col('source', 'Canal', function (r) {
+          col('source', tx('Canal'), function (r) {
             return channelLabel(r.source);
           }),
-          col('teams', 'Équipes suivies', function (r) {
+          col('teams', tx('Équipes suivies'), function (r) {
             return (r.teams || []).join(', ');
           }),
           col(
             'createdAt',
-            'Abonné le',
+            tx('Abonné le'),
             function (r) {
               return r.createdAt;
             },
@@ -227,37 +243,37 @@
               },
             }
           ),
-          col('club', 'Club', function (r) {
+          col('club', tx('Club'), function (r) {
             return r.club;
           }),
-          col('team', 'Équipe', function (r) {
+          col('team', tx('Équipe'), function (r) {
             return r.team;
           }),
-          col('title', 'Match', function (r) {
+          col('title', tx('Match'), function (r) {
             return (r.title || '').replace(/_vs_/, ' – ');
           }),
-          col('status', 'État', function (r) {
+          col('status', tx('État'), function (r) {
             return STATUS[r.status] || r.status;
           }),
-          col('result', 'Score', function (r) {
+          col('result', tx('Score'), function (r) {
             return resultText(r);
           }),
           col(
             'events',
-            'Évènements',
+            tx('Évènements'),
             function (r) {
               return r.events;
             },
             { num: true }
           ),
-          col('owner', 'Saisi par', function (r) {
+          col('owner', tx('Saisi par'), function (r) {
             return r.owner;
           }),
         ];
       return [
         col(
           'createdAt',
-          'Créé le',
+          tx('Créé le'),
           function (r) {
             return r.createdAt;
           },
@@ -267,24 +283,24 @@
             },
           }
         ),
-        col('scope', 'Type', function (r) {
+        col('scope', tx('Type'), function (r) {
           return SCOPE[r.scope] || r.scope;
         }),
-        col('club', 'Club', function (r) {
+        col('club', tx('Club'), function (r) {
           return r.club;
         }),
-        col('match', 'Match', function (r) {
+        col('match', tx('Match'), function (r) {
           return (r.match || '').replace(/_vs_/, ' – ');
         }),
-        col('author', 'Créé par', function (r) {
+        col('author', tx('Créé par'), function (r) {
           return r.author;
         }),
-        col('state', 'État', function (r) {
+        col('state', tx('État'), function (r) {
           return LINK_STATE[r.state] || r.state;
         }),
         col(
           'expiresAt',
-          'Expire le',
+          tx('Expire le'),
           function (r) {
             return r.expiresAt;
           },
@@ -301,15 +317,15 @@
       return r.confirmedAt === undefined ? '' : r.confirmedAt ? 'OK' : 'WAIT';
     }
     function accountStatus(r) {
-      return { OK: 'Validé', WAIT: 'E-mail à valider' }[accountState(r)] || '';
+      return { OK: tx('Validé'), WAIT: tx('E-mail à valider') }[accountState(r)] || '';
     }
     // Always filled: an account without a role in a club is a « Particulier », as in the application (js/role-account.js).
     function accountRole(r) {
       var list = r.roles.map(function (x) {
         return (ROLE[x.role] || x.role) + ' · ' + x.club;
       });
-      if (r.platform) list.unshift('Administrateur général');
-      return list.join(', ') || 'Particulier';
+      if (r.platform) list.unshift(tx('Administrateur général'));
+      return list.join(', ') || tx('Particulier');
     }
     function accountPill(r) {
       var st = accountState(r);
@@ -318,50 +334,66 @@
     function accountActions(r) {
       return (
         (accountState(r) === 'WAIT'
-          ? '<p class="ad-note">La personne n’a pas encore ouvert le lien reçu à cette adresse : elle ne peut pas se connecter.</p>'
+          ? '<p class="ad-note">' +
+            tx('La personne n’a pas encore ouvert le lien reçu à cette adresse : elle ne peut pas se connecter.') +
+            '</p>'
           : '') +
         '<div class="ad-acts"><button class="ad-btn" id="adGrant">' +
-        (r.canCreateClub ? 'Retirer le droit de créer un club' : 'Autoriser à créer un club') +
+        (r.canCreateClub ? tx('Retirer le droit de créer un club') : tx('Autoriser à créer un club')) +
         '</button>' +
         (r.platform
-          ? '</div><p class="ad-note">Compte administrateur de la plateforme : il ne se supprime pas ici.</p>'
-          : '<button class="ad-btn ghost danger" id="adDelAccount">Supprimer le compte…</button></div>') +
+          ? '</div><p class="ad-note">' +
+            tx('Compte administrateur de la plateforme : il ne se supprime pas ici.') +
+            '</p>'
+          : '<button class="ad-btn ghost danger" id="adDelAccount">' + tx('Supprimer le compte…') + '</button></div>') +
         '<p class="ad-err" id="adAccountErr" role="alert"></p>'
       );
     }
-    function count(n, one, many) {
-      return n + ' ' + (n > 1 ? many : one);
-    }
+    var count = K.plural;
     // The server is asked first what the deletion does; the word SUPPRIMER is typed before the final button.
     function deleteAccount(r) {
       call('admin_account_deletion_preview', { p_user: r.id }).then(function (p) {
         if (p.blockingClubs.length) {
-          doc.getElementById('adAccountErr').textContent =
-            'Ce compte est le seul administrateur de ' +
-            p.blockingClubs
-              .map(function (c) {
-                return '« ' + c.name + ' »';
-              })
-              .join(', ') +
-            ' : nommez un autre administrateur, ou supprimez d’abord le club.';
+          doc.getElementById('adAccountErr').textContent = tx(
+            'Ce compte est le seul administrateur de {clubs} : nommez un autre administrateur, ou supprimez d’abord le club.',
+            {
+              clubs: p.blockingClubs
+                .map(function (c) {
+                  return '« ' + c.name + ' »';
+                })
+                .join(', '),
+            }
+          );
           return;
         }
         K.formDialog({
-          title: 'Supprimer ' + r.email,
-          submit: 'Supprimer définitivement',
-          fields: [{ id: 'word', label: 'Tapez SUPPRIMER pour confirmer', placeholder: 'SUPPRIMER' }],
+          title: tx('Supprimer {email}', { email: r.email }),
+          submit: tx('Supprimer définitivement'),
+          fields: [
+            {
+              id: 'word',
+              label: tx('Tapez {word} pour confirmer', { word: K.deleteWord() }),
+              placeholder: K.deleteWord(),
+            },
+          ],
           note:
-            'Sont effacés : le compte, ses rôles, ses abonnements et son espace personnel (' +
-            count(p.erasedMatches, 'match', 'matchs') +
-            ').' +
-            (p.keptMatches ? ' Restent au club : ' + count(p.keptMatches, 'match saisi', 'matchs saisis') + '.' : '') +
-            ' C’est définitif.',
+            tx('Sont effacés : le compte, ses rôles, ses abonnements et son espace personnel ({matches}).', {
+              matches: count(p.erasedMatches, tx('match'), tx('matchs')),
+            }) +
+            (p.keptMatches
+              ? ' ' +
+                tx('Restent au club : {matches}.', {
+                  matches: count(p.keptMatches, tx('match saisi'), tx('matchs saisis')),
+                })
+              : '') +
+            ' ' +
+            tx('C’est définitif.'),
           check: function (v) {
-            return v.word.toUpperCase() === 'SUPPRIMER' ? '' : 'Tapez SUPPRIMER pour confirmer.';
+            return K.isDeleteWord(v.word) ? '' : tx('Tapez {word} pour confirmer.', { word: K.deleteWord() });
           },
           onSubmit: function () {
             return call('admin_delete_account', { p_user: r.id }).then(function () {
-              toast('Compte supprimé');
+              toast(tx('Compte supprimé'));
               state.sel.accounts = null;
               state.platformData.accounts = null;
               render();
@@ -378,14 +410,14 @@
       });
     }
     function platformDetail(page, r) {
-      if (!r) return '<div class="ad-ph">Choisissez une ligne pour voir le détail.</div>';
+      if (!r) return '<div class="ad-ph">' + tx('Choisissez une ligne pour voir le détail.') + '</div>';
       return (
         '<h2>' +
         esc(
           page === 'accounts'
             ? r.email
             : page === 'matches'
-              ? (r.title || 'Match').replace(/_vs_/, ' – ')
+              ? (r.title || tx('Match')).replace(/_vs_/, ' – ')
               : r.club || ''
         ) +
         '</h2>' +
@@ -428,11 +460,13 @@
     // The filter of the accounts, by the state of their address.
     function accountChips(rows, f) {
       return (
-        '<div class="ad-fchips" role="group" aria-label="Filtrer par statut">' +
+        '<div class="ad-fchips" role="group" aria-label="' +
+        tx('Filtrer par statut') +
+        '">' +
         [
-          ['ALL', 'Tous'],
-          ['WAIT', 'E-mail à valider'],
-          ['OK', 'Validés'],
+          ['ALL', tx('Tous')],
+          ['WAIT', tx('E-mail à valider')],
+          ['OK', tx('Validés')],
         ]
           .map(function (c) {
             var n = rows.filter(function (r) {
@@ -463,12 +497,14 @@
         }).length;
       }
       return (
-        '<div class="ad-fchips" role="group" aria-label="Filtrer par état">' +
+        '<div class="ad-fchips" role="group" aria-label="' +
+        tx('Filtrer par état') +
+        '">' +
         [
-          ['PENDING', 'À confirmer'],
-          ['APPROVED', 'Clubs créés'],
-          ['REFUSED', 'Annulées'],
-          ['ALL', 'Toutes'],
+          ['PENDING', tx('À confirmer')],
+          ['APPROVED', tx('Clubs créés')],
+          ['REFUSED', tx('Annulées')],
+          ['ALL', tx('Toutes')],
         ]
           .map(function (c) {
             return (
@@ -496,30 +532,43 @@
       }
       return (
         '<ul class="ad-steps">' +
-        step(true, 'Demande reçue') +
+        step(true, tx('Demande reçue')) +
         (r.state === 'REFUSED'
-          ? '<li class="no">✕ Annulée</li>'
-          : step(r.state === 'APPROVED', 'E-mail confirmé, club créé')) +
+          ? '<li class="no">' + tx('✕ Annulée') + '</li>'
+          : step(r.state === 'APPROVED', tx('E-mail confirmé, club créé'))) +
         '</ul>'
       );
     }
     function requestActions(r) {
       if (r.state === 'PENDING')
         return (
-          '<p class="ad-note">Le club est créé quand la personne clique sur le lien reçu à cette adresse. En cas de doute, renvoyez l’e-mail pour qu’elle confirme de nouveau, ou annulez la demande.</p>' +
-          '<div class="ad-acts"><button class="ad-btn" id="adResend">Renvoyer l’e-mail de confirmation</button><button class="ad-btn ghost danger" id="adRefuse">Annuler la demande…</button></div>'
+          '<p class="ad-note">' +
+          tx(
+            'Le club est créé quand la personne clique sur le lien reçu à cette adresse. En cas de doute, renvoyez l’e-mail pour qu’elle confirme de nouveau, ou annulez la demande.'
+          ) +
+          '</p>' +
+          '<div class="ad-acts"><button class="ad-btn" id="adResend">' +
+          tx('Renvoyer l’e-mail de confirmation') +
+          '</button><button class="ad-btn ghost danger" id="adRefuse">' +
+          tx('Annuler la demande…') +
+          '</button></div>'
         );
-      if (r.state === 'REFUSED' && r.reason) return '<p class="ad-note">Motif : ' + esc(r.reason) + '</p>';
+      if (r.state === 'REFUSED' && r.reason)
+        return '<p class="ad-note">' + tx('Motif : {reason}', { reason: esc(r.reason) }) + '</p>';
       if (r.state === 'APPROVED')
         return (
           '<p class="ad-note">' +
           (r.attached
-            ? 'Club créé : le compte de cette adresse l’administre.'
-            : 'Club créé. Un e-mail avec le lien de création est parti ; dès que la personne l’ouvre, elle administre le club.') +
+            ? tx('Club créé : le compte de cette adresse l’administre.')
+            : tx(
+                'Club créé. Un e-mail avec le lien de création est parti ; dès que la personne l’ouvre, elle administre le club.'
+              )) +
           '</p>' +
           (r.attached
             ? ''
-            : '<div style="margin-top:10px"><button class="ad-btn sm ghost" id="adResend">Renvoyer l’e-mail</button></div>')
+            : '<div style="margin-top:10px"><button class="ad-btn sm ghost" id="adResend">' +
+              tx('Renvoyer l’e-mail') +
+              '</button></div>')
         );
       return '';
     }
@@ -532,13 +581,13 @@
           .replace(/[^/]*$/, '') + 'admin.html?bienvenue=1';
       return root.VolleyAccount.sendInviteLink(r.email, back).then(function (res) {
         var head = prefix ? prefix + ' ' : '';
-        if (res && res.ok) toast(head + 'E-mail envoyé à ' + r.email);
+        if (res && res.ok) toast(head + tx('E-mail envoyé à {email}', { email: r.email }));
         else
           toast(
             head +
-              'L’e-mail n’est pas parti (' +
-              ((res && res.error) || 'erreur') +
-              ') : réessayez avec « Renvoyer l’e-mail ».',
+              tx('L’e-mail n’est pas parti ({error}) : réessayez avec « Renvoyer l’e-mail ».', {
+                error: (res && res.error) || tx('erreur'),
+              }),
             true
           );
         return res;
@@ -548,7 +597,7 @@
       state.reqFilter = 'ALL'; // the decided request stays in view with its new state
       return call('admin_decide_club_request', { p_id: r.id, p_approve: approve, p_reason: reason || null }).then(
         function () {
-          if (!approve) toast('Demande annulée');
+          if (!approve) toast(tx('Demande annulée'));
           state.platformData.requests = null;
           return call('admin_clubs', {})
             .then(function (list) {
@@ -556,7 +605,7 @@
               render();
             })
             .then(function () {
-              return approve ? sendInvite(r, 'Demande validée : club créé.') : null;
+              return approve ? sendInvite(r, tx('Demande validée : club créé.')) : null;
             });
         },
         fail
@@ -564,7 +613,7 @@
     }
     function grantClubCreation(r) {
       call('grant_club_creation', { p_user: r.id, p_allowed: !r.canCreateClub }).then(function () {
-        toast(r.canCreateClub ? 'Droit retiré' : 'Droit accordé');
+        toast(r.canCreateClub ? tx('Droit retiré') : tx('Droit accordé'));
         state.platformData.accounts = null;
         render();
       }, fail);
@@ -573,7 +622,7 @@
       var def = PLATFORM[page];
       var rows = state.platformData[page];
       if (!rows) {
-        renderShell(headHtml(def.title, 'Chargement…'));
+        renderShell(headHtml(def.title, tx('Chargement…')));
         loadPlatform(page);
         return;
       }
@@ -606,7 +655,7 @@
           page === 'requests'
             ? { key: 'createdAt', dir: 'desc' }
             : null,
-        empty: 'Aucune ligne.',
+        empty: tx('Aucune ligne.'),
       };
       var selRow = rows.filter(function (r) {
         return r.id === state.sel[page];
@@ -615,16 +664,16 @@
         headHtml(
           def.title,
           page === 'requests'
-            ? 'Demandes de création de club reçues du site'
+            ? tx('Demandes de création de club reçues du site')
             : page === 'accounts'
-              ? 'Toute la plateforme'
-              : 'Toute la plateforme · lecture seule',
-          CSV_BTN + '<button class="ad-btn ghost sm" id="adReload">↻ Actualiser</button>'
+              ? tx('Toute la plateforme')
+              : tx('Toute la plateforme · lecture seule'),
+          CSV_BTN + '<button class="ad-btn ghost sm" id="adReload">' + tx('↻ Actualiser') + '</button>'
         ) +
         (page === 'requests' ? requestChips(rows, reqF) : '') +
         (page === 'accounts' ? accountChips(rows, accF) : '') +
         '<div class="ad-bar">' +
-        searchHtml(page, 'Rechercher…') +
+        searchHtml(page, tx('Rechercher…')) +
         '</div>' +
         listHtml(o);
       renderShell(split(list, platformDetail(page, selRow)));
@@ -652,10 +701,12 @@
       if (refuse && selRow)
         refuse.onclick = function () {
           K.formDialog({
-            title: 'Annuler la demande',
-            submit: 'Annuler la demande',
-            fields: [{ id: 'reason', label: 'Motif', optional: true, placeholder: 'Club déjà présent, doublon…' }],
-            note: 'Le motif reste visible dans la console, pas pour le demandeur.',
+            title: tx('Annuler la demande'),
+            submit: tx('Annuler la demande'),
+            fields: [
+              { id: 'reason', label: tx('Motif'), optional: true, placeholder: tx('Club déjà présent, doublon…') },
+            ],
+            note: tx('Le motif reste visible dans la console, pas pour le demandeur.'),
             onSubmit: function (v) {
               return decideRequest(selRow, false, v.reason);
             },
@@ -683,15 +734,20 @@
     // its detail under it. The same alerts fail the nightly check (supabase/health-check.mjs).
     function mb(bytes) {
       return bytes >= 1024 * 1024 * 1024
-        ? (bytes / 1024 / 1024 / 1024).toFixed(1).replace('.', ',') + ' Go'
-        : Math.round(bytes / 1024 / 1024) + ' Mo';
+        ? tx('{n} Go', {
+            n: (bytes / 1024 / 1024 / 1024).toLocaleString(K.locale(), {
+              minimumFractionDigits: 1,
+              maximumFractionDigits: 1,
+            }),
+          })
+        : tx('{n} Mo', { n: Math.round(bytes / 1024 / 1024) });
     }
     function hhmm(iso) {
       var d = new Date(iso);
-      return isNaN(d) ? '' : d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      return isNaN(d) ? '' : d.toLocaleTimeString(K.locale(), { hour: '2-digit', minute: '2-digit' });
     }
     function matchName(t) {
-      return (t || 'Match').replace(/_vs_/, ' – ');
+      return (t || tx('Match')).replace(/_vs_/, ' – ');
     }
     function healthChecks(h) {
       var on = function (code) {
@@ -701,7 +757,7 @@
       return [
         {
           id: 'DB_SIZE',
-          label: 'Taille de la base',
+          label: tx('Taille de la base'),
           value:
             mb(h.db.bytes) +
             ' / ' +
@@ -709,63 +765,70 @@
             ' (' +
             Math.round((100 * h.db.bytes) / h.db.limitBytes) +
             ' %)',
-          limit: '80 % du forfait',
+          limit: tx('80 % du forfait'),
           alert: on('DB_SIZE'),
-          detail: ['Supprimer de vieux matchs ou passer à un forfait plus grand.'],
+          detail: [tx('Supprimer de vieux matchs ou passer à un forfait plus grand.')],
         },
         {
           id: 'CLUB_QUOTA',
-          label: 'Clubs proches du quota',
+          label: tx('Clubs proches du quota'),
           value: String(h.clubsNearQuota.length),
-          limit: '≥ 80 % du quota',
+          limit: tx('≥ 80 % du quota'),
           alert: on('CLUB_QUOTA'),
           detail: h.clubsNearQuota.map(function (c) {
             return (
               esc(c.club) +
               ' : ' +
-              c.used +
-              ' / ' +
-              c.quota +
-              ' matchs (' +
-              Math.round((100 * c.used) / c.quota) +
-              ' %)'
+              tx('{used} / {quota} matchs ({pct} %)', {
+                used: c.used,
+                quota: c.quota,
+                pct: Math.round((100 * c.used) / c.quota),
+              })
             );
           }),
         },
         {
           id: 'NOTIFICATION_STUCK',
-          label: 'Notifications bloquées',
+          label: tx('Notifications bloquées'),
           value: String(h.stuckNotifications.length),
-          limit: 'en attente depuis 10 min',
+          limit: tx('en attente depuis 10 min'),
           alert: on('NOTIFICATION_STUCK'),
           detail: h.stuckNotifications.map(function (n) {
-            return esc(matchName(n.title)) + ' (' + esc(n.club) + ') : en attente depuis ' + hhmm(n.queuedAt);
+            return (
+              esc(matchName(n.title)) +
+              ' (' +
+              esc(n.club) +
+              ') : ' +
+              tx('en attente depuis {time}', { time: hhmm(n.queuedAt) })
+            );
           }),
         },
         {
           id: 'LIVE_SILENT',
-          label: 'Directs sans nouvelles',
+          label: tx('Directs sans nouvelles'),
           value: String(h.silentLive.length),
-          limit: 'rien depuis 2 h',
+          limit: tx('rien depuis 2 h'),
           alert: on('LIVE_SILENT'),
           detail: h.silentLive.map(function (m) {
             return (
               esc(matchName(m.title)) +
               ' (' +
               esc(m.club) +
-              ') : dernier point à ' +
-              hhmm(m.lastEventAt) +
+              ') : ' +
+              tx('dernier point à {time}', { time: hhmm(m.lastEventAt) }) +
               ' · <button class="ad-link" data-go="matches" data-sel="' +
               esc(m.matchId) +
-              '">ouvrir le match ›</button>'
+              '">' +
+              tx('ouvrir le match ›') +
+              '</button>'
             );
           }),
         },
         {
           id: 'SYNC_REJECTED',
-          label: 'Refus de synchro',
-          value: rej.lastDay + ' en 24 h · ' + rej.total + ' en 7 jours',
-          limit: 'au moins 1 en 24 h',
+          label: tx('Refus de synchro'),
+          value: tx('{day} en 24 h · {week} en 7 jours', { day: rej.lastDay, week: rej.total }),
+          limit: tx('au moins 1 en 24 h'),
           alert: on('SYNC_REJECTED'),
           detail: rej.byCode.length
             ? [
@@ -779,7 +842,7 @@
                   return (
                     esc(r.code) +
                     ' · ' +
-                    esc(r.title ? matchName(r.title) : 'match non créé') +
+                    esc(r.title ? matchName(r.title) : tx('match non créé')) +
                     (r.club ? ' (' + esc(r.club) + ')' : '') +
                     ' · ' +
                     day(r.at) +
@@ -795,16 +858,16 @@
     function renderHealth() {
       var h = state.platformData.health;
       if (!h) {
-        renderShell(headHtml('Santé du service', 'Chargement…'));
+        renderShell(headHtml(tx('Santé du service'), tx('Chargement…')));
         loadHealth();
         return;
       }
       if (h.unavailable) {
         renderShell(
           headHtml(
-            'Santé du service',
-            'Rapport indisponible : le serveur ne répond pas ou n’a pas la migration 017.',
-            '<button class="ad-btn ghost sm" id="adReload">↻ Actualiser</button>'
+            tx('Santé du service'),
+            tx('Rapport indisponible : le serveur ne répond pas ou n’a pas la migration 017.'),
+            '<button class="ad-btn ghost sm" id="adReload">' + tx('↻ Actualiser') + '</button>'
           )
         );
         doc.getElementById('adReload').onclick = function () {
@@ -826,7 +889,7 @@
             '</td><td class="ad-mut">' +
             c.limit +
             '</td><td><span class="ad-state ' +
-            (c.alert ? 'warn">À REGARDER' : 'ok">OK') +
+            (c.alert ? 'warn">' + tx('À REGARDER') : 'ok">OK') +
             '</span></td></tr>' +
             (c.alert && c.detail.length
               ? '<tr class="ad-hdet"><td colspan="4">' + c.detail.join('<br>') + '</td></tr>'
@@ -838,23 +901,35 @@
       var n = h.alerts.length;
       renderShell(
         headHtml(
-          'Santé du service',
-          'Contrôlé à ' +
-            hhmm(h.checkedAt) +
+          tx('Santé du service'),
+          tx('Contrôlé à {time}', { time: hhmm(h.checkedAt) }) +
             ' · ' +
-            (n ? n + (n > 1 ? ' points à regarder' : ' point à regarder') : 'rien à signaler') +
-            ' · le contrôle de nuit envoie un e-mail quand un seuil est franchi',
-          '<button class="ad-btn ghost sm" id="adReload">↻ Actualiser</button>'
+            (n
+              ? n > 1
+                ? tx('{n} points à regarder', { n: n })
+                : tx('{n} point à regarder', { n: n })
+              : tx('rien à signaler')) +
+            ' · ' +
+            tx('le contrôle de nuit envoie un e-mail quand un seuil est franchi'),
+          '<button class="ad-btn ghost sm" id="adReload">' + tx('↻ Actualiser') + '</button>'
         ) +
-          '<div class="ad-box ad-health"><table><thead><tr><th>Contrôle</th><th>Valeur</th><th>Seuil</th><th>État</th></tr></thead><tbody>' +
+          '<div class="ad-box ad-health"><table><thead><tr><th>' +
+          tx('Contrôle') +
+          '</th><th>' +
+          tx('Valeur') +
+          '</th><th>' +
+          tx('Seuil') +
+          '</th><th>' +
+          tx('État') +
+          '</th></tr></thead><tbody>' +
           rows +
           '</tbody></table></div>' +
-          '<p class="ad-mut ad-hfoot">Points reçus (24 h) : ' +
-          (a.events24h || 0) +
-          ' · notifications envoyées (7 j) : ' +
-          (a.notificationsSent7d || 0) +
-          ' · en direct : ' +
-          (a.live || 0) +
+          '<p class="ad-mut ad-hfoot">' +
+          tx('Points reçus (24 h) : {events} · notifications envoyées (7 j) : {sent} · en direct : {live}', {
+            events: a.events24h || 0,
+            sent: a.notificationsSent7d || 0,
+            live: a.live || 0,
+          }) +
           '</p>'
       );
       doc.getElementById('adReload').onclick = function () {
@@ -872,15 +947,15 @@
 
     // ---------------------------------------------------------------------------------- statistics (UI-ADMIN-49)
     var STATS = [
-      { key: 'clubs', label: 'clubs', title: 'Clubs' },
-      { key: 'players', label: 'joueurs', title: 'Joueurs' },
-      { key: 'accounts', label: 'comptes', title: 'Comptes' },
-      { key: 'matches', label: 'matchs', title: 'Matchs' },
+      { key: 'clubs', label: tx('clubs'), title: tx('Clubs') },
+      { key: 'players', label: tx('joueurs'), title: tx('Joueurs') },
+      { key: 'accounts', label: tx('comptes'), title: tx('Comptes') },
+      { key: 'matches', label: tx('matchs'), title: tx('Matchs') },
     ];
     var STATS_DAYS = [7, 30, 90];
     function statsDay(iso, long) {
       var p = String(iso).split('-');
-      return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('fr-FR', {
+      return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString(K.locale(), {
         day: 'numeric',
         month: long ? 'long' : 'short',
       });
@@ -951,7 +1026,9 @@
         w +
         ' ' +
         h +
-        '" id="adStatsSvg" role="img" aria-label="Total jour après jour">' +
+        '" id="adStatsSvg" role="img" aria-label="' +
+        tx('Total jour après jour') +
+        '">' +
         grid +
         '<path d="' +
         path +
@@ -1014,15 +1091,23 @@
       var cache = state.platformData.stats || {};
       var st = cache[days];
       var seg =
-        '<div class="ad-seg ad-sseg" role="radiogroup" aria-label="Période" id="adStatsDays">' +
+        '<div class="ad-seg ad-sseg" role="radiogroup" aria-label="' +
+        tx('Période') +
+        '" id="adStatsDays">' +
         STATS_DAYS.map(function (d) {
           return (
-            '<button role="radio" data-days="' + d + '" aria-checked="' + (d === days) + '">' + d + ' jours</button>'
+            '<button role="radio" data-days="' +
+            d +
+            '" aria-checked="' +
+            (d === days) +
+            '">' +
+            tx('{n} jours', { n: d }) +
+            '</button>'
           );
         }).join('') +
         '</div>';
       if (!st) {
-        renderShell(headHtml('Statistiques', 'Toute la plateforme · chargement…') + seg);
+        renderShell(headHtml(tx('Statistiques'), tx('Toute la plateforme · chargement…')) + seg);
         wireStatsDays();
         soft(call('admin_platform_stats', { p_days: days })).then(function (r) {
           cache[days] = r || { unavailable: true };
@@ -1034,8 +1119,8 @@
       if (st.unavailable || !st.days) {
         renderShell(
           headHtml(
-            'Statistiques',
-            'Statistiques indisponibles : le serveur ne répond pas ou n’a pas la migration 039.'
+            tx('Statistiques'),
+            tx('Statistiques indisponibles : le serveur ne répond pas ou n’a pas la migration 039.')
           ) + seg
         );
         wireStatsDays();
@@ -1057,11 +1142,9 @@
           (m.key === key) +
           '"><span>' +
           m.label +
-          ' · <em>+' +
-          gain +
-          ' en ' +
-          days +
-          ' j</em></span><b>' +
+          ' · <em>' +
+          tx('+{gain} en {days} j', { gain: gain, days: days }) +
+          '</em></span><b>' +
           now +
           '</b></button>'
         );
@@ -1076,15 +1159,19 @@
         .reverse()
         .join('');
       renderShell(
-        headHtml('Statistiques', 'Toute la plateforme · comptés d’après leur date de création') +
+        headHtml(tx('Statistiques'), tx('Toute la plateforme · comptés d’après leur date de création')) +
           seg +
           '<div class="ad-tiles ad-stiles">' +
           tiles +
           '</div><div class="ad-box ad-schart" id="adStatsChart"><h3>' +
-          def.title +
-          ' : total jour après jour</h3>' +
+          tx('{title} : total jour après jour', { title: def.title }) +
+          '</h3>' +
           '<div id="adStatsPlot"></div>' +
-          '<details class="ad-stable"><summary>Voir les chiffres</summary><table><thead><tr><th>Jour</th><th>' +
+          '<details class="ad-stable"><summary>' +
+          tx('Voir les chiffres') +
+          '</summary><table><thead><tr><th>' +
+          tx('Jour') +
+          '</th><th>' +
           def.title +
           '</th></tr></thead><tbody>' +
           rows +

@@ -6,6 +6,7 @@
 (function (scope) {
   'use strict';
   (scope.VolleyAdminPages = scope.VolleyAdminPages || []).push(function (K) {
+    var tx = K.tx; // the texts in French, translated (js/admin-i18n.js)
     var CSV_BTN = K.CSV_BTN,
       ERRORS = K.ERRORS,
       all = K.all,
@@ -97,28 +98,37 @@
         .map(function (m) {
           return (
             '<div class="ad-kv"><span>' +
-            esc((m.title || 'Match').replace(/_vs_/, ' – ')) +
-            '</span><span class="ad-live">● DIRECT</span></div>'
+            esc((m.title || tx('Match')).replace(/_vs_/, ' – ')) +
+            '</span><span class="ad-live">' +
+            tx('● DIRECT') +
+            '</span></div>'
           );
         })
         .join('');
       renderShell(
-        headHtml('Vue d’ensemble', esc(d ? d.club.name : '')) +
+        headHtml(tx('Vue d’ensemble'), esc(d ? d.club.name : '')) +
           '<div class="ad-tiles">' +
-          tile(d ? d.teams.length : null, 'équipes', 'team-list') +
-          tile(d ? d.players.length : null, 'joueurs', 'players') +
-          tile(total, 'abonnés') +
-          tile(x.matches ? matches.length : null, 'matchs') +
-          tile(x.matches ? live.length : null, 'en direct', null, live.length > 0) +
+          tile(d ? d.teams.length : null, tx('équipes'), 'team-list') +
+          tile(d ? d.players.length : null, tx('joueurs'), 'players') +
+          tile(total, tx('abonnés')) +
+          tile(x.matches ? matches.length : null, tx('matchs')) +
+          tile(x.matches ? live.length : null, tx('en direct'), null, live.length > 0) +
           '</div><div class="ad-grid2">' +
-          '<div class="ad-box" id="adAttention"><h3>Points d’attention</h3>' +
-          (warn || '<p class="ad-note">Rien à signaler.</p>') +
+          '<div class="ad-box" id="adAttention"><h3>' +
+          tx('Points d’attention') +
+          '</h3>' +
+          (warn || '<p class="ad-note">' + tx('Rien à signaler.') + '</p>') +
           '</div>' +
-          '<div class="ad-box"><h3>Équipes les plus suivies</h3>' +
-          (top || '<p class="ad-note">' + (x.follow ? 'Aucune équipe.' : 'Réservé aux membres du club.') + '</p>') +
+          '<div class="ad-box"><h3>' +
+          tx('Équipes les plus suivies') +
+          '</h3>' +
+          (top ||
+            '<p class="ad-note">' + (x.follow ? tx('Aucune équipe.') : tx('Réservé aux membres du club.')) + '</p>') +
           '</div>' +
-          '<div class="ad-box"><h3>En direct</h3>' +
-          (liveHtml || '<p class="ad-note">Aucun match en direct.</p>') +
+          '<div class="ad-box"><h3>' +
+          tx('En direct') +
+          '</h3>' +
+          (liveHtml || '<p class="ad-note">' + tx('Aucun match en direct.') + '</p>') +
           '</div></div>'
       );
     }
@@ -145,7 +155,7 @@
       if (singleClub()) {
         renderShell(
           '<div class="ad-full">' +
-            headHtml('Club', '', '<button class="ad-btn sm" id="adNewClub">+ Nouveau club</button>') +
+            headHtml(tx('Club'), '', '<button class="ad-btn sm" id="adNewClub">' + tx('+ Nouveau club') + '</button>') +
             '<section class="ad-detail ad-detail-full" id="adDetail">' +
             clubDetail() +
             '</section></div>'
@@ -157,10 +167,10 @@
       var o = {
         page: 'clubs',
         file: 'clubs.csv',
-        unit: ['club', 'clubs'],
+        unit: [tx('club'), tx('clubs')],
         attr: 'club',
         selected: state.clubId,
-        hint: 'le club choisi devient le club actif',
+        hint: tx('le club choisi devient le club actif'),
         rows: state.clubs.map(function (c) {
           var dir = state.dirs[c.id];
           return {
@@ -168,49 +178,53 @@
             name: c.name,
             city: dir ? dir.city : null,
             listed: dir ? dir.listed : null,
-            status: dir ? (dir.suspended ? 'Suspendu' : 'Validé') : null,
+            status: dir ? (dir.suspended ? tx('Suspendu') : tx('Validé')) : null,
           };
         }),
         columns: [
           {
             key: 'name',
-            label: 'Club',
+            label: tx('Club'),
             value: function (r) {
               return r.name;
             },
           },
           {
             key: 'city',
-            label: 'Ville',
+            label: tx('Ville'),
             value: function (r) {
               return r.city;
             },
           },
           {
             key: 'status',
-            label: 'Statut',
+            label: tx('Statut'),
             value: function (r) {
               return r.status;
             },
             html: function (r) {
               return r.status
-                ? '<span class="ad-ps ' + (r.status === 'Suspendu' ? 'b' : 'o') + '">' + esc(r.status) + '</span>'
+                ? '<span class="ad-ps ' + (r.status === tx('Suspendu') ? 'b' : 'o') + '">' + esc(r.status) + '</span>'
                 : '';
             },
           },
           {
             key: 'listed',
-            label: 'Annuaire',
+            label: tx('Annuaire'),
             value: function (r) {
-              return r.listed == null ? null : r.listed ? 'Oui' : 'Non';
+              return r.listed == null ? null : r.listed ? tx('Oui') : tx('Non');
             },
           },
         ],
       };
       var list =
-        headHtml('Clubs', '', CSV_BTN + '<button class="ad-btn sm" id="adNewClub">+ Nouveau club</button>') +
+        headHtml(
+          tx('Clubs'),
+          '',
+          CSV_BTN + '<button class="ad-btn sm" id="adNewClub">' + tx('+ Nouveau club') + '</button>'
+        ) +
         '<div class="ad-bar">' +
-        searchHtml('clubs', 'Rechercher un club ou une ville…') +
+        searchHtml('clubs', tx('Rechercher un club ou une ville…')) +
         '</div>' +
         listHtml(o);
       renderShell(split(list, clubDetail()));
@@ -223,29 +237,39 @@
     function clubDetail() {
       var d = state.data,
         x = state.extra;
-      if (!d) return '<div class="ad-ph">Choisissez un club.</div>';
+      if (!d) return '<div class="ad-ph">' + tx('Choisissez un club.') + '</div>';
       var dir = x.dir;
       var dirHtml;
-      if (!dir) dirHtml = '<p class="ad-note">Annuaire : réservé aux membres du club (coach ou admin).</p>';
-      else if (dir.personal) dirHtml = '<p class="ad-note">Un club personnel n’apparaît jamais dans l’annuaire.</p>';
+      if (!dir)
+        dirHtml = '<p class="ad-note">' + tx('Annuaire : réservé aux membres du club (coach ou admin).') + '</p>';
+      else if (dir.personal)
+        dirHtml = '<p class="ad-note">' + tx('Un club personnel n’apparaît jamais dans l’annuaire.') + '</p>';
       else
         dirHtml =
-          '<div class="ad-idrow" data-id="city"><span class="ad-mut">Ville</span><span class="ad-idv">' +
-          (dir.city ? esc(dir.city) : '<i class="ad-mut">Non renseignée</i>') +
-          '</span><button class="ad-btn ghost sm" id="adCityEdit">Modifier</button></div>' +
-          '<div class="ad-idrow" data-id="listed"><span class="ad-mut">Annuaire</span><span class="ad-idv ad-mut">' +
-          (dir.listed ? 'Visible, avec ses équipes publiques' : 'Le club n’apparaît pas dans l’annuaire') +
+          '<div class="ad-idrow" data-id="city"><span class="ad-mut">' +
+          tx('Ville') +
+          '</span><span class="ad-idv">' +
+          (dir.city ? esc(dir.city) : '<i class="ad-mut">' + tx('Non renseignée') + '</i>') +
+          '</span><button class="ad-btn ghost sm" id="adCityEdit">' +
+          tx('Modifier') +
+          '</button></div>' +
+          '<div class="ad-idrow" data-id="listed"><span class="ad-mut">' +
+          tx('Annuaire') +
+          '</span><span class="ad-idv ad-mut">' +
+          (dir.listed ? tx('Visible, avec ses équipes publiques') : tx('Le club n’apparaît pas dans l’annuaire')) +
           '</span><button class="ad-switch" role="switch" id="adListed" aria-checked="' +
           (dir.listed ? 'true' : 'false') +
-          '" aria-label="Apparaître dans l’annuaire « Clubs »"></button></div>';
+          '" aria-label="' +
+          tx('Apparaître dans l’annuaire « Clubs »') +
+          '"></button></div>';
       var head =
         '<h2>' +
         esc(d.club.name) +
         '</h2><div class="ad-mut">' +
-        plural(d.teams.length, 'équipe', 'équipes') +
+        plural(d.teams.length, tx('équipe'), tx('équipes')) +
         ' · ' +
-        plural(d.players.length, 'joueur', 'joueurs') +
-        (x.sources ? ' · ' + plural(x.sources.total, 'abonné', 'abonnés') : '') +
+        plural(d.players.length, tx('joueur'), tx('joueurs')) +
+        (x.sources ? ' · ' + plural(x.sources.total, tx('abonné'), tx('abonnés')) : '') +
         '</div>';
       return (
         '<div class="ad-cblock">' +
@@ -261,8 +285,22 @@
     function suspendHtml(dir) {
       if (!state.platform || !dir || dir.personal) return '';
       return dir.suspended
-        ? '<p class="ad-note"><span class="ad-ps b">Suspendu</span> Le club est caché de toutes les pages publiques.</p><div style="margin:6px 0 10px"><button class="ad-btn sm" id="adSuspend" data-suspend="0">Rétablir le club</button> <button class="ad-btn sm ghost danger" id="adDeleteClub">Supprimer définitivement…</button></div>'
-        : '<p class="ad-note"><span class="ad-ps o">Validé</span> Le club est actif.</p><div style="margin:6px 0 10px"><button class="ad-btn sm ghost danger" id="adSuspend" data-suspend="1">Suspendre le club</button></div>';
+        ? '<p class="ad-note"><span class="ad-ps b">' +
+            tx('Suspendu') +
+            '</span> ' +
+            tx('Le club est caché de toutes les pages publiques.') +
+            '</p><div style="margin:6px 0 10px"><button class="ad-btn sm" id="adSuspend" data-suspend="0">' +
+            tx('Rétablir le club') +
+            '</button> <button class="ad-btn sm ghost danger" id="adDeleteClub">' +
+            tx('Supprimer définitivement…') +
+            '</button></div>'
+        : '<p class="ad-note"><span class="ad-ps o">' +
+            tx('Validé') +
+            '</span> ' +
+            tx('Le club est actif.') +
+            '</p><div style="margin:6px 0 10px"><button class="ad-btn sm ghost danger" id="adSuspend" data-suspend="1">' +
+            tx('Suspendre le club') +
+            '</button></div>';
     }
     function suspendClub(on) {
       var c = state.clubs.filter(function (k) {
@@ -271,17 +309,20 @@
       var go2 = function () {
         call('admin_suspend_club', { p_club: state.clubId, p_suspend: on }).then(function () {
           state.dirsAsked[state.clubId] = false;
-          toast(on ? 'Club suspendu' : 'Club rétabli');
+          toast(on ? tx('Club suspendu') : tx('Club rétabli'));
           return load();
         }, fail);
       };
       if (!on) return go2();
       formDialog({
-        title: 'Suspendre le club',
-        submit: 'Suspendre',
+        title: tx('Suspendre le club'),
+        submit: tx('Suspendre'),
         fields: [],
         note:
-          'Le club disparaît de l’annuaire et de toutes les pages publiques. Son administrateur ne peut plus l’y remettre tant que vous ne l’avez pas rétabli. ' +
+          tx(
+            'Le club disparaît de l’annuaire et de toutes les pages publiques. Son administrateur ne peut plus l’y remettre tant que vous ne l’avez pas rétabli.'
+          ) +
+          ' ' +
           (c ? '« ' + c.name + ' »' : ''),
         onSubmit: function () {
           go2();
@@ -296,15 +337,15 @@
       })[0];
       if (!c) return;
       formDialog({
-        title: 'Supprimer le club',
-        submit: 'Supprimer définitivement',
-        fields: [{ id: 'name', label: 'Tapez le nom du club pour confirmer', placeholder: c.name }],
-        note:
-          'Le club « ' +
-          c.name +
-          ' » est effacé de la base avec ses équipes, ses joueurs, ses membres, ses matchs et ses liens. Cette action est définitive.',
+        title: tx('Supprimer le club'),
+        submit: tx('Supprimer définitivement'),
+        fields: [{ id: 'name', label: tx('Tapez le nom du club pour confirmer'), placeholder: c.name }],
+        note: tx(
+          'Le club « {name} » est effacé de la base avec ses équipes, ses joueurs, ses membres, ses matchs et ses liens. Cette action est définitive.',
+          { name: c.name }
+        ),
         check: function (v) {
-          return v.name === c.name ? '' : 'Le nom saisi ne correspond pas.';
+          return v.name === c.name ? '' : tx('Le nom saisi ne correspond pas.');
         },
         onSubmit: function () {
           return call('admin_delete_club', { p_club: c.id }).then(function () {
@@ -315,7 +356,7 @@
               state.clubId = state.clubs.length ? state.clubs[0].id : null;
               state.data = null;
               state.extra = {};
-              toast('Club supprimé');
+              toast(tx('Club supprimé'));
               return load();
             });
           });
@@ -326,18 +367,24 @@
     function quotaHtml(st) {
       if (!state.platform || !st) return '';
       return (
-        '<div class="ad-lbl">Stockage des matchs</div><div class="ad-mut">' +
+        '<div class="ad-lbl">' +
+        tx('Stockage des matchs') +
+        '</div><div class="ad-mut">' +
         esc(st.used + ' / ' + st.quota + ' matchs (' + Math.round((100 * st.used) / st.quota) + ' %)') +
-        '</div><div class="ad-kv"><label for="adQuota">Quota de matchs</label></div><input class="ad-in" id="adQuota" type="number" min="1" max="100000" value="' +
+        '</div><div class="ad-kv"><label for="adQuota">' +
+        tx('Quota de matchs') +
+        '</label></div><input class="ad-in" id="adQuota" type="number" min="1" max="100000" value="' +
         esc(st.quota) +
-        '"><div style="margin-top:8px"><button class="ad-btn sm" id="adQuotaSave">Enregistrer le quota</button></div>'
+        '"><div style="margin-top:8px"><button class="ad-btn sm" id="adQuotaSave">' +
+        tx('Enregistrer le quota') +
+        '</button></div>'
       );
     }
     function saveQuota() {
       var n = parseInt(doc.getElementById('adQuota').value, 10);
-      if (!(n >= 1 && n <= 100000)) return toast('Le quota doit être un nombre de 1 à 100 000.', true);
+      if (!(n >= 1 && n <= 100000)) return toast(tx('Le quota doit être un nombre de 1 à 100 000.'), true);
       call('admin_set_club_quota', { p_club: state.clubId, p_quota: n }).then(function () {
-        toast('Quota enregistré');
+        toast(tx('Quota enregistré'));
         return load();
       }, fail);
     }
@@ -347,39 +394,53 @@
       // Only an http(s) address becomes a link (the base checks it too, 028): never a « javascript: » href.
       var site = /^https?:\/\/\S+$/.test(id.website || '') ? id.website : '';
       return (
-        '<div class="ad-idrow" data-id="full"><span class="ad-mut">Nom complet</span><span class="ad-idv">' +
-        (id.fullName ? esc(id.fullName) : '<i class="ad-mut">Non renseigné</i>') +
-        '</span><button class="ad-btn ghost sm" data-id-edit="full">Modifier</button></div>' +
-        '<div class="ad-idrow" data-id="site"><span class="ad-mut">Site web</span><span class="ad-idv">' +
+        '<div class="ad-idrow" data-id="full"><span class="ad-mut">' +
+        tx('Nom complet') +
+        '</span><span class="ad-idv">' +
+        (id.fullName ? esc(id.fullName) : '<i class="ad-mut">' + tx('Non renseigné') + '</i>') +
+        '</span><button class="ad-btn ghost sm" data-id-edit="full">' +
+        tx('Modifier') +
+        '</button></div>' +
+        '<div class="ad-idrow" data-id="site"><span class="ad-mut">' +
+        tx('Site web') +
+        '</span><span class="ad-idv">' +
         (site
           ? '<a href="' +
             esc(site) +
             '" target="_blank" rel="noopener">' +
             esc(site.replace(/^https?:\/\//, '').replace(/\/$/, '')) +
             ' ↗</a>'
-          : '<i class="ad-mut">Non renseigné</i>') +
-        '</span><button class="ad-btn ghost sm" data-id-edit="site">Modifier</button></div>'
+          : '<i class="ad-mut">' + tx('Non renseigné') + '</i>') +
+        '</span><button class="ad-btn ghost sm" data-id-edit="site">' +
+        tx('Modifier') +
+        '</button></div>'
       );
     }
     function editIdentity(which) {
       var id = state.extra.identity || {};
       var full = which === 'full';
       formDialog({
-        title: full ? 'Nom complet du club' : 'Site web du club',
-        submit: 'Enregistrer',
+        title: full ? tx('Nom complet du club') : tx('Site web du club'),
+        submit: tx('Enregistrer'),
         fields: [
           full
             ? {
                 id: 'v',
-                label: 'Nom complet',
+                label: tx('Nom complet'),
                 optional: true,
                 value: id.fullName || '',
-                placeholder: 'Olympique Antibes Juan-les-Pins Volley',
+                placeholder: tx('Olympique Antibes Juan-les-Pins Volley'),
               }
-            : { id: 'v', label: 'Lien du site web', optional: true, value: id.website || '', placeholder: 'https://…' },
+            : {
+                id: 'v',
+                label: tx('Lien du site web'),
+                optional: true,
+                value: id.website || '',
+                placeholder: 'https://…',
+              },
         ],
         check: function (v) {
-          return !full && v.v && !SITE.test(v.v) ? 'Le lien doit commencer par http:// ou https://.' : '';
+          return !full && v.v && !SITE.test(v.v) ? tx('Le lien doit commencer par http:// ou https://.') : '';
         },
         onSubmit: function (v) {
           return call('admin_set_club_identity', {
@@ -387,7 +448,7 @@
             p_full_name: full ? v.v : id.fullName || '',
             p_website: full ? id.website || '' : v.v,
           }).then(function () {
-            toast('Enregistré');
+            toast(tx('Enregistré'));
             return load();
           });
         },
@@ -402,7 +463,7 @@
       return call('set_club_directory', { p_club: state.clubId, p_listed: !!listed, p_city: city.trim() || null }).then(
         function () {
           state.dirsAsked[state.clubId] = false;
-          toast('Enregistré');
+          toast(tx('Enregistré'));
           return load();
         },
         fail
@@ -412,18 +473,18 @@
     function editCity() {
       var dir = state.extra.dir || {};
       formDialog({
-        title: 'Ville du club',
-        submit: 'Enregistrer',
-        fields: [{ id: 'v', label: 'Ville', value: dir.city || '', placeholder: 'Antibes' }],
+        title: tx('Ville du club'),
+        submit: tx('Enregistrer'),
+        fields: [{ id: 'v', label: tx('Ville'), value: dir.city || '', placeholder: tx('Antibes') }],
         check: function (v) {
-          if (v.v.length > 80) return 'La ville tient en 80 caractères au plus.';
+          if (v.v.length > 80) return tx('La ville tient en 80 caractères au plus.');
           return dir.listed && !v.v ? ERRORS.CITY_NEEDED : '';
         },
         onSubmit: function (v) {
           return call('set_club_directory', { p_club: state.clubId, p_listed: !!dir.listed, p_city: v.v || null }).then(
             function () {
               state.dirsAsked[state.clubId] = false;
-              toast('Enregistré');
+              toast(tx('Enregistré'));
               return load();
             }
           );
@@ -492,7 +553,7 @@
         f.id +
         '">' +
         esc(f.label) +
-        (f.optional ? ' <span class="ad-mut">(facultatif)</span>' : '') +
+        (f.optional ? ' <span class="ad-mut">' + tx('(facultatif)') + '</span>' : '') +
         '</label>' +
         (f.options
           ? '<select class="ad-in" id="adF_' +
@@ -535,9 +596,16 @@
           .join('') +
         (o.note ? '<div class="ad-note">' + esc(o.note) + '</div>' : '') +
         (o.privacy
-          ? '<label class="ad-chk"><input type="checkbox" id="adF_privacy" name="privacy"> J’ai lu la <a href="privacy.html" target="_blank" rel="noopener">politique de confidentialité</a> et je l’accepte.</label>'
+          ? '<label class="ad-chk"><input type="checkbox" id="adF_privacy" name="privacy"> ' +
+            tx('J’ai lu la {policy} et je l’accepte.', {
+              policy:
+                '<a href="privacy.html" target="_blank" rel="noopener">' + tx('politique de confidentialité') + '</a>',
+            }) +
+            '</label>'
           : '') +
-        '<p class="ad-err" id="adFormErr" role="alert"></p></div><div class="ad-bar ad-modal-bar"><button type="button" class="ad-btn ghost" id="adFormNo">Annuler</button><button type="submit" class="ad-btn" id="adFormOk">' +
+        '<p class="ad-err" id="adFormErr" role="alert"></p></div><div class="ad-bar ad-modal-bar"><button type="button" class="ad-btn ghost" id="adFormNo">' +
+        tx('Annuler') +
+        '</button><button type="submit" class="ad-btn" id="adFormOk">' +
         esc(o.submit) +
         '</button></div></form>';
 
@@ -584,20 +652,25 @@
     // « + Nouveau club »: the server checks the right (admin_create_club); the slug of the address is made by the server.
     function createClub() {
       formDialog({
-        title: 'Nouveau club',
-        submit: 'Créer le club',
+        title: tx('Nouveau club'),
+        submit: tx('Créer le club'),
         fields: [
-          { id: 'name', label: 'Nom du club', placeholder: 'OAJLP Volley' },
-          { id: 'full', label: 'Nom complet', optional: true, placeholder: 'Olympique Antibes Juan-les-Pins Volley' },
-          { id: 'city', label: 'Ville', optional: true, placeholder: 'Antibes' },
-          { id: 'site', label: 'Lien du site web', optional: true, placeholder: 'https://…' },
+          { id: 'name', label: tx('Nom du club'), placeholder: tx('OAJLP Volley') },
+          {
+            id: 'full',
+            label: tx('Nom complet'),
+            optional: true,
+            placeholder: tx('Olympique Antibes Juan-les-Pins Volley'),
+          },
+          { id: 'city', label: tx('Ville'), optional: true, placeholder: tx('Antibes') },
+          { id: 'site', label: tx('Lien du site web'), optional: true, placeholder: 'https://…' },
         ],
         privacy: true,
-        note: 'Le club n’apparaît pas dans l’annuaire public tant que vous ne l’avez pas décidé, dans sa fiche.',
+        note: tx('Le club n’apparaît pas dans l’annuaire public tant que vous ne l’avez pas décidé, dans sa fiche.'),
         check: function (v) {
-          if (!v.name) return 'Indiquez le nom du club.';
-          if (v.site && !SITE.test(v.site)) return 'Le lien doit commencer par http:// ou https://.';
-          if (!v.privacy) return 'Acceptez la politique de confidentialité pour créer le club.';
+          if (!v.name) return tx('Indiquez le nom du club.');
+          if (v.site && !SITE.test(v.site)) return tx('Le lien doit commencer par http:// ou https://.');
+          if (!v.privacy) return tx('Acceptez la politique de confidentialité pour créer le club.');
           return '';
         },
         onSubmit: function (v) {
@@ -613,7 +686,7 @@
               state.clubId = id;
               state.page = 'clubs';
               state.data = null;
-              toast('Club créé');
+              toast(tx('Club créé'));
               return load();
             });
           });
@@ -623,18 +696,18 @@
     // « + Nouvelle équipe »: the name, then the sheet of the team opens (players in « Composition »).
     function newTeam() {
       formDialog({
-        title: 'Nouvelle équipe',
-        submit: 'Créer l’équipe',
-        fields: [{ id: 'name', label: 'Nom de l’équipe', placeholder: 'Prénationale M' }],
-        note: 'Ses joueurs s’ajoutent ensuite dans « Composition ».',
+        title: tx('Nouvelle équipe'),
+        submit: tx('Créer l’équipe'),
+        fields: [{ id: 'name', label: tx('Nom de l’équipe'), placeholder: tx('Prénationale M') }],
+        note: tx('Ses joueurs s’ajoutent ensuite dans « Composition ».'),
         check: function (v) {
-          return v.name ? '' : 'Indiquez le nom de l’équipe.';
+          return v.name ? '' : tx('Indiquez le nom de l’équipe.');
         },
         onSubmit: function (v) {
           return call('admin_create_team', { p_club: state.clubId, p_name: v.name }).then(function (id) {
             state.sel['team-list'] = id;
             state.page = 'team-list';
-            toast('Équipe créée : ajoutez ses joueurs dans « Composition ».');
+            toast(tx('Équipe créée : ajoutez ses joueurs dans « Composition ».'));
             return load();
           });
         },
@@ -647,7 +720,7 @@
       var o = {
         page: 'team-list',
         file: 'equipes.csv',
-        unit: ['équipe', 'équipes'],
+        unit: [tx('équipe'), tx('équipes')],
         attr: 'team-row',
         selected: state.sel['team-list'],
         rows: d.teams.map(function (t) {
@@ -663,14 +736,14 @@
         columns: [
           {
             key: 'name',
-            label: 'Équipe',
+            label: tx('Équipe'),
             value: function (r) {
               return r.name;
             },
           },
           {
             key: 'level',
-            label: 'Niveau',
+            label: tx('Niveau'),
             value: function (r) {
               return r.level ? ['NONE', 'LINK', 'PUBLIC'].indexOf(r.level) : null;
             },
@@ -678,12 +751,12 @@
               return r.level ? level(r.level).label : '';
             },
             html: function (r) {
-              return r.level ? lvlPill(r.level) : '<span class="ad-mut">À renseigner</span>';
+              return r.level ? lvlPill(r.level) : '<span class="ad-mut">' + tx('À renseigner') + '</span>';
             },
           },
           {
             key: 'players',
-            label: 'Joueurs',
+            label: tx('Joueurs'),
             num: true,
             value: function (r) {
               return r.players;
@@ -691,7 +764,7 @@
           },
           {
             key: 'followers',
-            label: 'Abonnés',
+            label: tx('Abonnés'),
             num: true,
             value: function (r) {
               return r.followers;
@@ -701,19 +774,21 @@
       };
       var list =
         headHtml(
-          'Équipes',
+          tx('Équipes'),
           esc(d.club.name),
-          CSV_BTN + '<button class="ad-btn sm" id="adNewTeam">+ Nouvelle équipe</button>'
+          CSV_BTN + '<button class="ad-btn sm" id="adNewTeam">' + tx('+ Nouvelle équipe') + '</button>'
         ) +
         '<div class="ad-bar">' +
-        searchHtml('team-list', 'Rechercher une équipe…') +
+        searchHtml('team-list', tx('Rechercher une équipe…')) +
         '</div>' +
         listHtml(o);
       // UI-ADMIN-61 (product owner, 2026-12-26): the list alone; a team opens full page, with « ← Équipes » to go back.
       var selId = state.sel['team-list'];
       if (selId && teamById(d, selId)) {
         renderShell(
-          '<div class="ad-full"><button type="button" class="ad-btn ghost sm ad-backlist" id="adTeamsBack">← Équipes</button>' +
+          '<div class="ad-full"><button type="button" class="ad-btn ghost sm ad-backlist" id="adTeamsBack">' +
+            tx('← Équipes') +
+            '</button>' +
             '<section class="ad-detail ad-teamfull" id="adDetail">' +
             K.teamDetail(selId) +
             '</section></div>'

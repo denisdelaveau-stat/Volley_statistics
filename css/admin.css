@@ -669,6 +669,7 @@ tr.row:hover td {
 }
 /* Sign-in screen A (UI-ADMIN-39): a card on the night-blue background. */
 .ad-login.ad-lw {
+  position: relative;
   max-width: none;
   margin: 0;
   padding: 28px 16px;
@@ -2364,4 +2365,30 @@ tr.ad-hdet td {
 }
 .ad-chip > div .ad-mut {
   white-space: nowrap;
+}
+/* The language picker (css/page-langs.css, SYS-I18N-19): in the night-blue top bar, and at the top right of the
+   sign-in screen; its menu is night blue, so its text is white on every theme. */
+.ad-top .langs.lang-picker .lang-pill {
+  min-height: 36px; /* the height of the other buttons of the bar: the bar keeps its height */
+  border-color: #ffffff33;
+  color: #dbe7fa;
+}
+.ad-app .langs.lang-picker .lang-menu {
+  color: #fff;
+}
+.ad-lw > .langs {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  color: #fff;
+}
+/* A phone or an iPad in portrait: the flag alone in the top bar, so that the name of the club keeps its room (the
+   menu names the languages). */
+@media (max-width: 1000px) {
+  .ad-top .langs.lang-picker .lang-pill > span:not(.lang-caret) {
+    display: none;
+  }
+  .ad-top .langs.lang-picker .lang-pill {
+    padding: 0 10px;
+  }
 }

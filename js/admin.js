@@ -1,7 +1,7 @@
 /* VollEYes administration (UI-ADMIN): clubs, teams, players and their memberships (position and number per team).
  * Pure model functions at the top (tested in Node, tests/unit/admin-model.test.js), page below. Every read and write is a
  * function of the server (supabase/migrations/008_players.sql): the rules (who may do what) are enforced there, the page
- * only displays the answer. French only in this first version.
+ * only displays the answer. Texts in French, translated by tx() (js/admin-i18n.js).
  * Spec: docs/specs/UI-ADMIN.md. */
 (function (root, factory) {
   var api = factory(root);
@@ -9,35 +9,63 @@
   root.VolleyAdmin = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
+  // The texts of the console are written in French and translated by tx() (js/admin-i18n.js, SYS-I18N-19).
+  var I18N = root.VolleyAdminI18n || (typeof require === 'function' ? require('./admin-i18n.js') : null);
+  function tx(french, params) {
+    return I18N ? I18N.t(french, params) : french;
+  }
+  function locale() {
+    return I18N ? I18N.locale() : 'fr-FR';
+  }
+  // The word typed to confirm a deletion: SUPPRIMER or its translation, both accepted.
+  function deleteWord() {
+    return tx('SUPPRIMER');
+  }
+  // Compared without case nor accents (a Greek tonos, the dot of the Turkish İ).
+  function isDeleteWord(value) {
+    var plain = function (s) {
+      return String(s || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toUpperCase();
+    };
+    var w = plain(value);
+    return w === 'SUPPRIMER' || w === plain(deleteWord());
+  }
 
   var POSITIONS = [
-    { key: 'oh', code: 'R4', label: 'Réceptionneur-attaquant' },
-    { key: 'opp', code: 'Po', label: 'Pointu' },
-    { key: 'mb', code: 'C', label: 'Central' },
-    { key: 'setter', code: 'Pa', label: 'Passeur' },
-    { key: 'libero', code: 'L', label: 'Libéro' },
+    { key: 'oh', code: 'R4', label: tx('Réceptionneur-attaquant') },
+    { key: 'opp', code: 'Po', label: tx('Pointu') },
+    { key: 'mb', code: 'C', label: tx('Central') },
+    { key: 'setter', code: 'Pa', label: tx('Passeur') },
+    { key: 'libero', code: 'L', label: tx('Libéro') },
   ];
   var ERRORS = {
-    NUMBER_TAKEN: 'Ce numéro est déjà pris dans cette équipe.',
-    NAME_TAKEN: 'Une équipe du club porte déjà ce nom.',
-    NOT_FOUND: 'Élément introuvable ou accès refusé.',
-    LAST_ADMIN: 'Le club doit garder au moins un administrateur.',
-    OWNER_PROTECTED:
-      'L’administrateur principal ne peut ni changer de rôle ni être retiré : il transmet d’abord sa responsabilité.',
-    OWNER_MUST_TRANSFER: 'Transmettez d’abord la responsabilité d’administrateur principal à un autre administrateur.',
-    INVALID_REQUEST: 'Valeur non valide.',
-    UNAUTHENTICATED: 'Connectez-vous.',
-    CITY_NEEDED: 'Indiquez la ville du club pour apparaître dans l’annuaire.',
-    PERSONAL: 'Un club personnel n’apparaît jamais dans l’annuaire.',
-    CLUB_NAME_TAKEN: 'Un club de cette ville porte déjà ce nom dans l’annuaire. Précisez le nom ou contactez-nous.',
-    ONLY_ADMIN:
-      'Ce compte est le seul administrateur d’un club : nommez un autre administrateur, ou supprimez d’abord le club.',
-    PLATFORM_ACCOUNT: 'Un compte administrateur de la plateforme ne se supprime pas ici.',
-    NOT_SUSPENDED: 'Suspendez d’abord le club : seul un club suspendu peut être supprimé.',
-    SUSPENDED: 'Ce club est suspendu : il ne peut pas apparaître dans l’annuaire.',
-    FORBIDDEN:
-      'Votre compte n’est pas autorisé à créer un club. Demandez l’autorisation à l’administrateur de la plateforme.',
-    TOO_SOON: 'Une lecture vient d’être faite ou demandée : réessayez dans 10 minutes.',
+    NUMBER_TAKEN: tx('Ce numéro est déjà pris dans cette équipe.'),
+    NAME_TAKEN: tx('Une équipe du club porte déjà ce nom.'),
+    NOT_FOUND: tx('Élément introuvable ou accès refusé.'),
+    LAST_ADMIN: tx('Le club doit garder au moins un administrateur.'),
+    OWNER_PROTECTED: tx(
+      'L’administrateur principal ne peut ni changer de rôle ni être retiré : il transmet d’abord sa responsabilité.'
+    ),
+    OWNER_MUST_TRANSFER: tx(
+      'Transmettez d’abord la responsabilité d’administrateur principal à un autre administrateur.'
+    ),
+    INVALID_REQUEST: tx('Valeur non valide.'),
+    UNAUTHENTICATED: tx('Connectez-vous.'),
+    CITY_NEEDED: tx('Indiquez la ville du club pour apparaître dans l’annuaire.'),
+    PERSONAL: tx('Un club personnel n’apparaît jamais dans l’annuaire.'),
+    CLUB_NAME_TAKEN: tx('Un club de cette ville porte déjà ce nom dans l’annuaire. Précisez le nom ou contactez-nous.'),
+    ONLY_ADMIN: tx(
+      'Ce compte est le seul administrateur d’un club : nommez un autre administrateur, ou supprimez d’abord le club.'
+    ),
+    PLATFORM_ACCOUNT: tx('Un compte administrateur de la plateforme ne se supprime pas ici.'),
+    NOT_SUSPENDED: tx('Suspendez d’abord le club : seul un club suspendu peut être supprimé.'),
+    SUSPENDED: tx('Ce club est suspendu : il ne peut pas apparaître dans l’annuaire.'),
+    FORBIDDEN: tx(
+      'Votre compte n’est pas autorisé à créer un club. Demandez l’autorisation à l’administrateur de la plateforme.'
+    ),
+    TOO_SOON: tx('Une lecture vient d’être faite ou demandée : réessayez dans 10 minutes.'),
   };
 
   // ------------------------------------------------------------------------------------------ model (pure)
@@ -80,9 +108,9 @@
   // Order of the players of a team on the page « Composition » (UI-ADMIN-64): by number (default), name or position
   // (the order of the positions of the court, then the number).
   var COMPO_SORTS = [
-    { key: 'number', label: 'Numéro' },
-    { key: 'name', label: 'Nom' },
-    { key: 'position', label: 'Poste' },
+    { key: 'number', label: tx('Numéro') },
+    { key: 'name', label: tx('Nom') },
+    { key: 'position', label: tx('Poste') },
   ];
   function sortRoster(list, teamId, key) {
     var posIndex = function (p) {
@@ -166,9 +194,15 @@
   function renderNoTeams() {
     state.page = 'overview';
     renderShell(
-      headHtml('Vue d’ensemble', esc(state.data.club.name)) +
-        '<div class="ad-card ad-noteams"><p><b>Aucune équipe ne vous est confiée pour l’instant.</b></p>' +
-        '<p class="ad-mut">Demandez à l’administrateur du club de vous confier vos équipes : elles apparaîtront ici, avec leurs joueurs et leurs matchs.</p></div>'
+      headHtml(tx('Vue d’ensemble'), esc(state.data.club.name)) +
+        '<div class="ad-card ad-noteams"><p><b>' +
+        tx('Aucune équipe ne vous est confiée pour l’instant.') +
+        '</b></p>' +
+        '<p class="ad-mut">' +
+        tx(
+          'Demandez à l’administrateur du club de vous confier vos équipes : elles apparaîtront ici, avec leurs joueurs et leurs matchs.'
+        ) +
+        '</p></div>'
     );
   }
   function isAdmin() {
@@ -187,32 +221,36 @@
   function errorText(error) {
     var text = String((error && (error.message || error.details)) || '');
     for (var k in ERRORS) if (text.indexOf(k) === 0) return ERRORS[k];
-    return 'Une erreur est survenue. Réessayez.';
+    return tx('Une erreur est survenue. Réessayez.');
   }
 
   // ------------------------------------------------------------------------------------------ console C1 (pure)
   // Channels of the subscribers (SYS-SHARE-45, -48), in the order of subscription_sources.
   var CHANNELS = [
-    { key: 'qr', label: 'QR au bord du terrain' },
-    { key: 'poster', label: 'Affiche' },
-    { key: 'insta', label: 'Instagram' },
-    { key: 'invite', label: 'Invitation d’un supporter' },
-    { key: 'notify', label: '« Être prévenu » en direct' },
-    { key: 'directory', label: 'Annuaire « Clubs »' },
-    { key: 'link', label: 'Lien copié / autre' },
+    { key: 'qr', label: tx('QR au bord du terrain') },
+    { key: 'poster', label: tx('Affiche') },
+    { key: 'insta', label: tx('Instagram') },
+    { key: 'invite', label: tx('Invitation d’un supporter') },
+    { key: 'notify', label: tx('« Être prévenu » en direct') },
+    { key: 'directory', label: tx('Annuaire « Clubs »') },
+    { key: 'link', label: tx('Lien copié / autre') },
   ];
   // Levels of a team (SYS-SHARE-47).
   var LEVELS = [
     {
       key: 'NONE',
-      label: 'NON SUIVABLE',
-      note: 'Personne ne peut suivre cette équipe ; elle n’est pas dans l’annuaire.',
+      label: tx('NON SUIVABLE'),
+      note: tx('Personne ne peut suivre cette équipe ; elle n’est pas dans l’annuaire.'),
     },
-    { key: 'LINK', label: 'PAR LIEN', note: 'Suivable avec le lien d’abonnement du club ; pas dans l’annuaire.' },
+    {
+      key: 'LINK',
+      label: tx('PAR LIEN'),
+      note: tx('Suivable avec le lien d’abonnement du club ; pas dans l’annuaire.'),
+    },
     {
       key: 'PUBLIC',
-      label: 'PUBLIQUE',
-      note: 'Suivable, et visible dans l’annuaire « Clubs » quand le club y apparaît.',
+      label: tx('PUBLIQUE'),
+      note: tx('Suivable, et visible dans l’annuaire « Clubs » quand le club y apparaît.'),
     },
   ];
   function levelOf(follow) {
@@ -290,21 +328,30 @@
       return !p.memberships.length;
     }).length;
     if (alone)
-      out.push({ text: alone + (alone > 1 ? ' joueurs sans équipe' : ' joueur sans équipe'), page: 'players' });
+      out.push({
+        text: alone > 1 ? tx('{n} joueurs sans équipe', { n: alone }) : tx('{n} joueur sans équipe', { n: alone }),
+        page: 'players',
+      });
     data.teams.forEach(function (t) {
       if (!playersOfTeam(data, t.id).length)
-        out.push({ text: 'Équipe « ' + t.name + ' » : aucun joueur', page: 'team-list' });
+        out.push({ text: tx('Équipe « {name} » : aucun joueur', { name: t.name }), page: 'team-list' });
     });
     var invites = (extra && extra.invites) || 0;
     if (invites)
       out.push({
-        text: invites + (invites > 1 ? ' invitations en attente de réponse' : ' invitation en attente de réponse'),
+        text:
+          invites > 1
+            ? tx('{n} invitations en attente de réponse', { n: invites })
+            : tx('{n} invitation en attente de réponse', { n: invites }),
         page: 'members',
       });
     var declined = (extra && extra.refused) || 0;
     if (declined)
       out.push({
-        text: declined + (declined > 1 ? ' invitations refusées' : ' invitation refusée'),
+        text:
+          declined > 1
+            ? tx('{n} invitations refusées', { n: declined })
+            : tx('{n} invitation refusée', { n: declined }),
         page: 'members',
       });
     var follow = (extra && extra.follow) || null;
@@ -317,13 +364,17 @@
       }).length;
       if (none)
         out.push({
-          text: none + (none > 1 ? ' équipes non suivables' : ' équipe non suivable') + ' : aucun abonné possible',
+          text:
+            none > 1
+              ? tx('{n} équipes non suivables : aucun abonné possible', { n: none })
+              : tx('{n} équipe non suivable : aucun abonné possible', { n: none }),
           page: 'team-list',
         });
       var dir = extra.dir;
-      if (dir && dir.listed && !pub) out.push({ text: 'Club dans l’annuaire sans équipe publique', page: 'team-list' });
+      if (dir && dir.listed && !pub)
+        out.push({ text: tx('Club dans l’annuaire sans équipe publique'), page: 'team-list' });
       if (dir && !dir.listed && !dir.personal && pub)
-        out.push({ text: 'Équipes publiques, mais le club n’est pas dans l’annuaire', page: 'clubs' });
+        out.push({ text: tx('Équipes publiques, mais le club n’est pas dans l’annuaire'), page: 'clubs' });
     }
     return out;
   }
@@ -337,7 +388,7 @@
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^a-z0-9]/g, '');
+      .replace(/[^\p{L}\p{N}]/gu, '');
   }
   // Same person when the names match without case, accents and extra spaces.
   function nameKey(s) {
@@ -388,6 +439,14 @@
     pos: ['poste', 'position', 'role'],
     number: ['numero', 'number', 'num', 'no', 'n', 'maillot'],
   };
+  // The words of the language of the console are read too (SYS-I18N-19).
+  HEADERS.name.push(plainKey(tx('Nom Prénom')), plainKey(tx('Nom')), plainKey(tx('Joueur')));
+  HEADERS.pos.push(plainKey(tx('Poste')));
+  HEADERS.number.push(plainKey(tx('Numéro')));
+  POSITIONS.forEach(function (p) {
+    var word = plainKey(p.label);
+    if (word && !POSITION_WORDS[word]) POSITION_WORDS[word] = p.key;
+  });
   function csvLine(line, sep) {
     var out = [],
       cell = '',
@@ -419,7 +478,7 @@
         first = k;
         break;
       }
-    if (first < 0) return { error: 'Le fichier est vide.' };
+    if (first < 0) return { error: tx('Le fichier est vide.') };
     var head = lines[first],
       sep = [';', ',', '\t'].sort(function (a, b) {
         return head.split(b).length - head.split(a).length;
@@ -437,7 +496,7 @@
       // No line of headers: the columns are Nom Prénom, Poste, Numéro in that order, when the first line reads so.
       var cells0 = csvLine(head, sep);
       if (cells0.length < 3 || !positionOf(cells0[1]) || !/^#?\d{1,2}$/.test(cells0[2]))
-        return { error: 'Colonnes attendues : Nom Prénom, Poste, Numéro (avec ou sans ligne d’en-têtes).' };
+        return { error: tx('Colonnes attendues : Nom Prénom, Poste, Numéro (avec ou sans ligne d’en-têtes).') };
       col = { name: 0, pos: 1, number: 2 };
       start = first;
     }
@@ -457,7 +516,7 @@
         numberText: numberText,
       });
     }
-    if (!rows.length) return { error: 'Aucun joueur sous la ligne des colonnes.' };
+    if (!rows.length) return { error: tx('Aucun joueur sous la ligne des colonnes.') };
     return { rows: rows };
   }
   // What each line will do in the team: status new (player created), known (player of the club added to the team),
@@ -485,14 +544,16 @@
         p = byName[key] || null,
         m = p ? membership(p, teamId) : null,
         h = r.number == null ? null : holder[r.number];
-      if (!r.name) out.error = 'Nom manquant';
-      else if (r.name.length > 80) out.error = 'Nom trop long';
-      else if (!r.pos) out.error = r.posText ? 'Poste inconnu « ' + r.posText + ' »' : 'Poste manquant';
+      if (!r.name) out.error = tx('Nom manquant');
+      else if (r.name.length > 80) out.error = tx('Nom trop long');
+      else if (!r.pos)
+        out.error = r.posText ? tx('Poste inconnu « {text} »', { text: r.posText }) : tx('Poste manquant');
       else if (r.number == null)
-        out.error = r.numberText ? 'Numéro non valide « ' + r.numberText + ' »' : 'Numéro manquant';
-      else if (seenName[key]) out.error = 'Déjà en ligne ' + seenName[key];
-      else if (seenNumber[r.number]) out.error = 'N° ' + r.number + ' déjà pris (ligne ' + seenNumber[r.number] + ')';
-      else if (h && h !== p) out.error = 'N° ' + r.number + ' déjà pris par ' + h.name;
+        out.error = r.numberText ? tx('Numéro non valide « {text} »', { text: r.numberText }) : tx('Numéro manquant');
+      else if (seenName[key]) out.error = tx('Déjà en ligne {line}', { line: seenName[key] });
+      else if (seenNumber[r.number])
+        out.error = tx('N° {n} déjà pris (ligne {line})', { n: r.number, line: seenNumber[r.number] });
+      else if (h && h !== p) out.error = tx('N° {n} déjà pris par {name}', { n: r.number, name: h.name });
       if (out.error) return out;
       seenName[key] = r.line;
       seenNumber[r.number] = r.line;
@@ -719,13 +780,15 @@
     for (var i = 0; i < f.length; i++) if (f[i].id === teamId) return f[i];
     return null;
   }
+  // French puts 0 in the singular, the other languages of the console in the plural.
   function plural(n, one, many) {
-    return n + ' ' + (n > 1 ? many : one);
+    var several = locale() === 'fr-FR' ? n > 1 : n !== 1;
+    return n + ' ' + (several ? many : one);
   }
   function day(iso) {
     if (!iso) return '';
     var d = new Date(iso);
-    return isNaN(d) ? '' : d.toLocaleDateString('fr-FR');
+    return isNaN(d) ? '' : d.toLocaleDateString(locale());
   }
   function all(sel, el) {
     return Array.prototype.slice.call((el || $app).querySelectorAll(sel));
@@ -755,17 +818,17 @@
     soon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2',
   };
   var TITLES = {
-    overview: 'Vue d’ensemble',
-    clubs: 'Clubs',
-    members: 'Effectif',
-    followers: 'Abonnés',
-    'club-matches': 'Matchs',
-    'team-list': 'Équipes',
-    calendar: 'Calendrier',
-    teams: 'Composition',
-    players: 'Joueurs',
-    health: 'Santé',
-    stats: 'Statistiques',
+    overview: tx('Vue d’ensemble'),
+    clubs: tx('Clubs'),
+    members: tx('Effectif'),
+    followers: tx('Abonnés'),
+    'club-matches': tx('Matchs'),
+    'team-list': tx('Équipes'),
+    calendar: tx('Calendrier'),
+    teams: tx('Composition'),
+    players: tx('Joueurs'),
+    health: tx('Santé'),
+    stats: tx('Statistiques'),
   };
   function icon(page) {
     return (
@@ -792,12 +855,12 @@
   }
   function crumbHtml() {
     var page = K.PLATFORM[state.page] ? K.PLATFORM[state.page].title : TITLES[state.page];
-    if (state.page === 'clubs' && K.singleClub()) page = 'Club';
+    if (state.page === 'clubs' && K.singleClub()) page = tx('Club');
     if (!page) return '';
     var club = state.clubs.filter(function (c) {
       return c.id === state.clubId;
     })[0];
-    var where = onPlatformPage() ? 'Plateforme' : club ? club.name : 'Administration';
+    var where = onPlatformPage() ? tx('Plateforme') : club ? club.name : tx('Administration');
     return '<p class="ad-crumb">' + esc(where) + ' <span aria-hidden="true">/</span> <b>' + esc(page) + '</b></p>';
   }
   function whoHtml() {
@@ -820,12 +883,20 @@
       esc(email) +
       '</b><small>' +
       (state.platform
-        ? 'Administrateur plateforme'
-        : { ADMIN: 'Administrateur du club', COACH: 'Coach du club', SCORER: 'Marqueur du club' }[myRole()]) +
+        ? tx('Administrateur plateforme')
+        : { ADMIN: tx('Administrateur du club'), COACH: tx('Coach du club'), SCORER: tx('Marqueur du club') }[
+            myRole()
+          ]) +
       '</small></span><span class="ad-av" aria-hidden="true">' +
       esc(initials) +
       '</span></div>'
     );
+  }
+  // The language picker of the public pages (js/page-i18n.js), in the top bar and on the sign-in screen: a choice opens
+  // the console again in that language (SYS-I18N-19).
+  function mountLanguages() {
+    var box = $app.querySelector('.langs');
+    if (box && root.VolleyPageI18n && root.VolleyPageI18n.mount) root.VolleyPageI18n.mount(box);
   }
   function renderShell(inner) {
     var drawer = doc.getElementById('adDrawer');
@@ -852,50 +923,62 @@
       (shown ? ' has-club' : '') +
       '"><div class="ad-logo"><i></i><img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"></div>' +
       clubHead +
-      '<div class="ad-space" role="group" aria-label="Espace">' +
+      '<div class="ad-space" role="group" aria-label="' +
+      tx('Espace') +
+      '">' +
       (state.platform
-        ? '<button type="button" id="adPlat" class="' + (plat ? 'on' : '') + '">Plateforme</button>'
+        ? '<button type="button" id="adPlat" class="' + (plat ? 'on' : '') + '">' + tx('Plateforme') + '</button>'
         : '') +
       '</div>' +
+      '<div class="langs"></div>' +
       whoHtml() +
-      '<button class="ad-btn ghost sm" id="adOut">Se déconnecter</button>' +
-      '<button type="button" class="ad-burger" id="adMenu" aria-expanded="false" aria-controls="adNav" aria-label="Menu">☰</button>' +
+      '<button class="ad-btn ghost sm" id="adOut">' +
+      tx('Se déconnecter') +
+      '</button>' +
+      '<button type="button" class="ad-burger" id="adMenu" aria-expanded="false" aria-controls="adNav" aria-label="' +
+      tx('Menu') +
+      '">☰</button>' +
       '</header>' +
       '<aside class="ad-side"><nav id="adNav">' +
-      '<small class="ad-nav-h">CLUB</small>' +
-      navLink('overview', 'Vue d’ensemble') +
-      (K.singleClub() ? navLink('clubs', 'Club') : navLink('clubs', 'Clubs', state.clubs.length)) +
-      (d && isAdmin() ? navLink('members', 'Effectif', K.membersCount()) : '') + // UI-ADMIN-55: right under the club
-      (d && isAdmin() ? navLink('followers', 'Abonnés', K.followersCount()) : '') +
+      '<small class="ad-nav-h">' +
+      tx('CLUB') +
+      '</small>' +
+      navLink('overview', tx('Vue d’ensemble')) +
+      (K.singleClub() ? navLink('clubs', tx('Club')) : navLink('clubs', tx('Clubs'), state.clubs.length)) +
+      (d && isAdmin() ? navLink('members', tx('Effectif'), K.membersCount()) : '') + // UI-ADMIN-55: right under the club
+      (d && isAdmin() ? navLink('followers', tx('Abonnés'), K.followersCount()) : '') +
       // Order of the product owner, 2026-12-26 (UI-ADMIN-55): Club, Staff, Équipes, Joueurs, Composition, Matchs,
       // Calendrier.
       (d && !noTeams()
-        ? navLink('team-list', 'Équipes', d.teams.length) +
-          navLink('players', 'Joueurs', d.players.length) +
-          navLink('teams', 'Composition') +
-          navLink('club-matches', 'Matchs', K.matchBadge()) +
-          navLink('calendar', 'Calendrier', state.extra.planned ? K.calendarCount() : null)
+        ? navLink('team-list', tx('Équipes'), d.teams.length) +
+          navLink('players', tx('Joueurs'), d.players.length) +
+          navLink('teams', tx('Composition')) +
+          navLink('club-matches', tx('Matchs'), K.matchBadge()) +
+          navLink('calendar', tx('Calendrier'), state.extra.planned ? K.calendarCount() : null)
         : '') +
       (state.platform
-        ? '<small class="ad-nav-h">PLATEFORME</small>' +
-          navLink('stats', 'Statistiques') +
+        ? '<small class="ad-nav-h">' +
+          tx('PLATEFORME') +
+          '</small>' +
+          navLink('stats', tx('Statistiques')) +
           navLink(
             'health',
-            'Santé' + (pd.health && pd.health.alerts.length ? ' <b class="ad-hdot" title="À regarder"></b>' : '')
+            tx('Santé') +
+              (pd.health && pd.health.alerts.length ? ' <b class="ad-hdot" title="' + tx('À regarder') + '"></b>' : '')
           ) +
           navLink(
             'requests',
-            'Demandes',
+            tx('Demandes'),
             pd.requests
               ? pd.requests.filter(function (q) {
                   return q.state === 'PENDING';
                 }).length || null
               : null
           ) +
-          navLink('accounts', 'Comptes', pd.accounts ? pd.accounts.length : null) +
-          navLink('subscriptions', 'Abonnés', pd.subscriptions ? pd.subscriptions.length : null) +
-          navLink('matches', 'Matchs', pd.matches ? pd.matches.length : null) +
-          navLink('links', 'Liens partagés', pd.links ? pd.links.length : null)
+          navLink('accounts', tx('Comptes'), pd.accounts ? pd.accounts.length : null) +
+          navLink('subscriptions', tx('Abonnés'), pd.subscriptions ? pd.subscriptions.length : null) +
+          navLink('matches', tx('Matchs'), pd.matches ? pd.matches.length : null) +
+          navLink('links', tx('Liens partagés'), pd.links ? pd.links.length : null)
         : '') +
       '</nav>' +
       '</aside>' +
@@ -904,6 +987,7 @@
       inner +
       '</main>';
     // What the role may not do is hidden (css/admin.css); the server refuses it anyway (migration 042).
+    mountLanguages();
     doc.body.classList.toggle('ad-notadmin', !isAdmin());
     doc.body.classList.toggle('ad-readonly', !canRoster());
     var top = $app.querySelector('.ad-top');
@@ -1020,7 +1104,7 @@
         '<tr><td colspan="' +
           o.columns.length +
           '" class="ad-mut" style="padding:24px">' +
-          esc(o.empty || 'Aucune ligne.') +
+          esc(o.empty || tx('Aucune ligne.')) +
           '</td></tr>') +
       '</tbody></table></div><p class="ad-mut">' +
       plural(rows.length, o.unit[0], o.unit[1]) +
@@ -1034,7 +1118,9 @@
       esc(placeholder) +
       '" value="' +
       esc(state.q[page] || '') +
-      '" aria-label="Rechercher">'
+      '" aria-label="' +
+      tx('Rechercher') +
+      '">'
     );
   }
   // Sorting, search, CSV, click, Enter and the arrows of a list drawn by listHtml.
@@ -1117,7 +1203,12 @@
       (sub ? '<div class="ad-mut">' + sub + '</div>' : '')
     );
   }
-  var CSV_BTN = '<button class="ad-btn ghost sm" id="adCsv" title="Exporter les lignes affichées">⬇ CSV</button>';
+  var CSV_BTN =
+    '<button class="ad-btn ghost sm" id="adCsv" title="' +
+    tx('Exporter les lignes affichées') +
+    '">' +
+    tx('⬇ CSV') +
+    '</button>';
 
   // ------------------------------------------------------------------------------------------ wizard (UI-ADMIN-35)
   function wizardContext() {
@@ -1136,7 +1227,7 @@
       storage: root.localStorage,
       done: function (finished) {
         state.page = 'overview';
-        if (finished) toast('Votre club est prêt.');
+        if (finished) toast(tx('Votre club est prêt.'));
         return load();
       },
     };
@@ -1168,7 +1259,7 @@
     if (state.page === 'wizard') state.page = 'overview';
     if (!state.data) {
       if (state.page === 'overview' || state.page === 'clubs')
-        return renderShell(headHtml('Administration', 'Aucun club ouvert.'));
+        return renderShell(headHtml(tx('Administration'), tx('Aucun club ouvert.')));
       return;
     }
     if (noTeams() && state.page !== 'clubs') return renderNoTeams();
@@ -1194,18 +1285,18 @@
     email = email || '';
     var acc = root.VolleyAccount;
     var title = {
-      pw: 'Connexion à la console',
-      link: 'Connexion à la console',
-      forgot: 'Mot de passe oublié',
-      sent: 'Regardez votre boîte e-mail',
-      newpw: 'Nouveau mot de passe',
+      pw: tx('Connexion à la console'),
+      link: tx('Connexion à la console'),
+      forgot: tx('Mot de passe oublié'),
+      sent: tx('Regardez votre boîte e-mail'),
+      newpw: tx('Nouveau mot de passe'),
     }[mode];
     var sub = {
-      pw: 'Gérez votre club, vos équipes et vos joueurs.',
-      link: 'Pas besoin de mot de passe : un lien vous ouvre la console.',
-      forgot: 'On vous envoie un lien pour en choisir un nouveau.',
+      pw: tx('Gérez votre club, vos équipes et vos joueurs.'),
+      link: tx('Pas besoin de mot de passe : un lien vous ouvre la console.'),
+      forgot: tx('On vous envoie un lien pour en choisir un nouveau.'),
       sent: '',
-      newpw: 'Choisissez-le pour les prochaines connexions (8 caractères au moins).',
+      newpw: tx('Choisissez-le pour les prochaines connexions (8 caractères au moins).'),
     }[mode];
     function field(id, label, type, value, extra) {
       return (
@@ -1228,44 +1319,70 @@
           (mode === 'pw' ? 'on' : '') +
           '" aria-selected="' +
           (mode === 'pw') +
-          '">Mot de passe</button><button type="button" role="tab" id="adTabLink" class="' +
+          '">' +
+          tx('Mot de passe') +
+          '</button><button type="button" role="tab" id="adTabLink" class="' +
           (mode === 'link' ? 'on' : '') +
           '" aria-selected="' +
           (mode === 'link') +
-          '">Lien par e-mail</button></div>'
+          '">' +
+          tx('Lien par e-mail') +
+          '</button></div>'
         : '';
     var body;
     if (mode === 'pw')
       body =
         '<form id="adForm">' +
-        field('adEmail', 'Adresse e-mail', 'email', email, 'autocomplete="username"') +
-        field('adPass', 'Mot de passe', 'password', '', 'autocomplete="current-password"') +
-        '<button class="ad-btn" type="submit">Se connecter</button></form>' +
-        '<div class="ad-llinks"><button type="button" class="ad-lnk" id="adForgot">Mot de passe oublié ?</button><a class="ad-lnk" href="club-request.html">Demander la création de mon club</a></div>';
+        field('adEmail', tx('Adresse e-mail'), 'email', email, 'autocomplete="username"') +
+        field('adPass', tx('Mot de passe'), 'password', '', 'autocomplete="current-password"') +
+        '<button class="ad-btn" type="submit">' +
+        tx('Se connecter') +
+        '</button></form>' +
+        '<div class="ad-llinks"><button type="button" class="ad-lnk" id="adForgot">' +
+        tx('Mot de passe oublié ?') +
+        '</button><a class="ad-lnk" href="club-request.html">' +
+        tx('Demander la création de mon club') +
+        '</a></div>';
     else if (mode === 'link')
       body =
         '<form id="adForm">' +
-        field('adEmail', 'Adresse e-mail', 'email', email, 'autocomplete="username"') +
-        '<button class="ad-btn" type="submit">Recevoir un lien</button></form>';
+        field('adEmail', tx('Adresse e-mail'), 'email', email, 'autocomplete="username"') +
+        '<button class="ad-btn" type="submit">' +
+        tx('Recevoir un lien') +
+        '</button></form>';
     else if (mode === 'forgot')
       body =
         '<form id="adForm">' +
-        field('adEmail', 'Adresse e-mail', 'email', email, 'autocomplete="username"') +
-        '<button class="ad-btn" type="submit">Envoyer le lien</button></form><div class="ad-llinks"><button type="button" class="ad-lnk" id="adBack">← Retour</button></div>';
+        field('adEmail', tx('Adresse e-mail'), 'email', email, 'autocomplete="username"') +
+        '<button class="ad-btn" type="submit">' +
+        tx('Envoyer le lien') +
+        '</button></form><div class="ad-llinks"><button type="button" class="ad-lnk" id="adBack">' +
+        tx('← Retour') +
+        '</button></div>';
     else if (mode === 'sent')
       body =
-        '<p class="ad-lnote" role="status">Lien envoyé à <b>' +
-        esc(email) +
-        '</b>. Ouvrez-le sur cet appareil. Rien reçu ? Regardez vos courriers indésirables.</p>' +
-        '<button class="ad-btn" type="button" id="adAgain">Renvoyer le lien</button><div class="ad-llinks"><button type="button" class="ad-lnk" id="adBack">Changer d’adresse</button></div>';
+        '<p class="ad-lnote" role="status">' +
+        tx('Lien envoyé à {email}. Ouvrez-le sur cet appareil. Rien reçu ? Regardez vos courriers indésirables.', {
+          email: '<b>' + esc(email) + '</b>',
+        }) +
+        '</p>' +
+        '<button class="ad-btn" type="button" id="adAgain">' +
+        tx('Renvoyer le lien') +
+        '</button><div class="ad-llinks"><button type="button" class="ad-lnk" id="adBack">' +
+        tx('Changer d’adresse') +
+        '</button></div>';
     else
       body =
         '<form id="adForm">' +
-        field('adNew', 'Nouveau mot de passe', 'password', '', 'autocomplete="new-password"') +
-        field('adNew2', 'Confirmez-le', 'password', '', 'autocomplete="new-password"') +
-        '<button class="ad-btn" type="submit">Enregistrer et entrer</button></form><div class="ad-llinks"><button type="button" class="ad-lnk" id="adCancelPw">Plus tard</button></div>';
+        field('adNew', tx('Nouveau mot de passe'), 'password', '', 'autocomplete="new-password"') +
+        field('adNew2', tx('Confirmez-le'), 'password', '', 'autocomplete="new-password"') +
+        '<button class="ad-btn" type="submit">' +
+        tx('Enregistrer et entrer') +
+        '</button></form><div class="ad-llinks"><button type="button" class="ad-lnk" id="adCancelPw">' +
+        tx('Plus tard') +
+        '</button></div>';
     $app.innerHTML =
-      '<div class="ad-login ad-lw"><div class="ad-lcard"><div class="ad-logo"><i></i><img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"></div><h1>' +
+      '<div class="ad-login ad-lw"><div class="langs"></div><div class="ad-lcard"><div class="ad-logo"><i></i><img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"></div><h1>' +
       title +
       '</h1>' +
       (sub ? '<p class="ad-mut">' + sub + '</p>' : '') +
@@ -1273,6 +1390,7 @@
       body +
       (message ? '<p class="ad-lerr" role="alert">' + esc(message) + '</p>' : '') +
       '</div></div>';
+    mountLanguages();
     function go2(m, msg, mail) {
       renderLogin(msg, m, mail != null ? mail : (doc.getElementById('adEmail') || {}).value || email);
     }
@@ -1312,8 +1430,8 @@
               return go2(
                 'pw',
                 r.error === acc.UNCONFIRMED
-                  ? 'Adresse à confirmer : ouvrez le lien de l’e-mail reçu à l’inscription, puis connectez-vous.'
-                  : 'E-mail ou mot de passe incorrect. Vous pouvez aussi recevoir un lien par e-mail.',
+                  ? tx('Adresse à confirmer : ouvrez le lien de l’e-mail reçu à l’inscription, puis connectez-vous.')
+                  : tx('E-mail ou mot de passe incorrect. Vous pouvez aussi recevoir un lien par e-mail.'),
                 mail
               );
             start();
@@ -1326,19 +1444,20 @@
             }
           );
         var p = doc.getElementById('adNew').value;
-        if (p !== doc.getElementById('adNew2').value) return go2('newpw', 'Les deux mots de passe sont différents.');
-        if (p.length < 8) return go2('newpw', 'Au moins 8 caractères.');
+        if (p !== doc.getElementById('adNew2').value)
+          return go2('newpw', tx('Les deux mots de passe sont différents.'));
+        if (p.length < 8) return go2('newpw', tx('Au moins 8 caractères.'));
         acc.updatePassword(p).then(function (r) {
           if (r && r.ok) return start();
-          go2('newpw', 'Impossible d’enregistrer ce mot de passe. Réessayez.');
+          go2('newpw', tx('Impossible d’enregistrer ce mot de passe. Réessayez.'));
         });
       };
   }
   function sendError(r) {
     var e = String((r && r.error) || '');
     return /rate|limit|seconds/i.test(e)
-      ? 'Trop d’e-mails envoyés pour l’instant. Réessayez dans quelques minutes.'
-      : 'L’e-mail n’est pas parti. Vérifiez l’adresse et réessayez.';
+      ? tx('Trop d’e-mails envoyés pour l’instant. Réessayez dans quelques minutes.')
+      : tx('L’e-mail n’est pas parti. Vérifiez l’adresse et réessayez.');
   }
 
   // The link of the e-mail of the approval comes back with the tokens in the address (implicit flow, it works on any
@@ -1383,14 +1502,22 @@
   }
   function noClubYet() {
     $app.innerHTML =
-      '<div class="ad-login ad-card"><h1>Administration</h1><p class="ad-mut">Aucun club à administrer avec ce compte.</p><button class="ad-btn" id="adNewClub">Créer mon club</button> <a class="ad-btn ghost" href="index.html">Retour à l’appli</a></div>';
+      '<div class="ad-login ad-card"><h1>' +
+      tx('Administration') +
+      '</h1><p class="ad-mut">' +
+      tx('Aucun club à administrer avec ce compte.') +
+      '</p><button class="ad-btn" id="adNewClub">' +
+      tx('Créer mon club') +
+      '</button> <a class="ad-btn ghost" href="index.html">' +
+      tx('Retour à l’appli') +
+      '</a></div>';
     doc.getElementById('adNewClub').onclick = K.createClub;
   }
   function start() {
     var acc = root.VolleyAccount,
       foreign = foreignLink();
     if (foreign) return root.location.replace(foreign);
-    if (!acc.configured()) return renderLogin('Le serveur n’est pas configuré sur cet appareil.');
+    if (!acc.configured()) return renderLogin(tx('Le serveur n’est pas configuré sur cet appareil.'));
     var welcome = /[?&]bienvenue=1\b/.test(root.location.search);
     takeLinkSession()
       .then(function () {
@@ -1482,6 +1609,7 @@
     channelLabel: channelLabel,
     day: day,
     defaultPosition: defaultPosition,
+    deleteWord: deleteWord,
     doc: doc,
     download: download,
     errorText: errorText,
@@ -1494,6 +1622,7 @@
     go: go,
     headHtml: headHtml,
     isAdmin: isAdmin,
+    isDeleteWord: isDeleteWord,
     level: level,
     levelOf: levelOf,
     listHtml: listHtml,
@@ -1526,6 +1655,8 @@
     teamById: teamById,
     toCsv: toCsv,
     toast: toast,
+    tx: tx,
+    locale: locale,
     wireList: wireList,
   };
   (root.VolleyAdminPages || []).forEach(function (install) {
