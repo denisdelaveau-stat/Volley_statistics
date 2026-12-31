@@ -165,9 +165,10 @@ reset role;
 select is(
   (select array_agg(p.proname::text order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
     where n.nspname = 'public' and has_function_privilege('anon', p.oid, 'execute')),
-  array['invitation_info', 'is_public_club_logo', 'public_address', 'request_club', 'share_notify_target',
-        'shared_club_live', 'shared_club_match', 'shared_match', 'signup_confirmed', 'subscription_club',
-        'team_public_results', 'team_public_standings']::text[],
+  array['club_directory', 'club_public_page', 'invitation_info', 'is_public_club_logo', 'public_address',
+        'public_match', 'public_notify_target', 'request_club', 'share_notify_target', 'shared_club_live',
+        'shared_club_match', 'shared_match', 'signup_confirmed', 'subscription_club', 'team_public_results',
+        'team_public_standings']::text[],
   'a visitor can call only the reviewed public functions');
 select is(
   (select array_agg(c.relname::text order by c.relname) from pg_class c join pg_namespace n on n.oid = c.relnamespace

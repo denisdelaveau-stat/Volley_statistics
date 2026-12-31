@@ -21,9 +21,13 @@ const allSql = migrations.map(([, s]) => s).join('\n');
 // The functions a visitor without an account may call, each one reviewed (sizes capped, nothing private returned,
 // rate limited when it writes). The pgTAP test zz_isolation checks the same list on the real database.
 const ANON_FUNCTIONS = [
+  'club_directory',
+  'club_public_page',
   'invitation_info',
   'is_public_club_logo',
   'public_address',
+  'public_match',
+  'public_notify_target',
   'request_club',
   'share_notify_target',
   'shared_club_live',
@@ -79,11 +83,14 @@ test('every security definer function fixes its search path', () => {
 test('a visitor without an account can call only the reviewed functions', () => {
   const state = new Map();
   for (const [, s] of migrations) {
-    const re =
-      /(grant|revoke)\s+execute\s+on\s+function\s+(?:public\.)?([a-z_0-9]+)\s*\([^)]*\)\s+(to|from)\s+([^;]+);/gi;
-    for (const m of s.matchAll(re)) {
+    // One grant may name several functions (« grant execute on function a(uuid), b() to anon »).
+    for (const m of s.matchAll(
+      /\b(grant|revoke)\s+(?:all|execute)\s+on\s+function\s+([\s\S]*?)\s+(to|from)\s+([^;]+);/gi
+    )) {
       const roles = m[4].split(',').map((r) => r.trim().toLowerCase());
-      if (roles.includes('anon') || roles.includes('public')) state.set(m[2].toLowerCase(), m[1].toLowerCase());
+      if (!roles.includes('anon') && !roles.includes('public')) continue;
+      for (const f of m[2].matchAll(/(?:public\.)?([a-z_0-9]+)\s*\([^)]*\)/gi))
+        state.set(f[1].toLowerCase(), m[1].toLowerCase());
     }
   }
   const granted = [...state]
