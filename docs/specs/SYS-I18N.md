@@ -1,12 +1,12 @@
-# SYS-I18N — Interface language (French / English)
+# SYS-I18N — Interface language (9 languages)
 
 | Field | Value |
 |---|---|
 | Spec ID | `SYS-I18N` |
 | Status | Current |
-| Version | 1.7 |
+| Version | 1.8 |
 | Applies to | VollEYes v1.28.0 |
-| Last review | 2026-12-28 |
+| Last review | 2026-12-31 |
 | Source of truth | `js/shared-i18n.js` (`window.VolleyI18n`), `js/i18n/fr.js`, `js/i18n/en.js` (`window.VolleyI18nMessages`), `settings.js` (language choice) |
 | Related specs | UI-HOME (Settings), SYS-ARCH (load order), SYS-QA (test language), every UI-* spec (texts) |
 
@@ -30,23 +30,27 @@ rules every screen follows so that no text is left untranslated.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `SYS-I18N-01` | The interface is available in French and English; French is the default language. | Product decision |
-| `SYS-I18N-02` | The language is chosen in Settings and stored (`volleyLive.language.v1`); saving another language reloads the page so that every screen is rendered again. Only `fr` and `en` are accepted. | Product decision |
+| `SYS-I18N-01` | The product has 9 languages, in this order: French, English, German, Italian, Spanish, Polish, Greek, Turkish, Dutch (`VolleyI18n.LANGUAGES`, product owner 2026-12-31). A language is offered only once its dictionary is loaded (`VolleyI18n.SUPPORTED`; French and English today, the 7 others come with their translations). French is the language of the texts written in the HTML. | Product decision |
+| `SYS-I18N-02` | The language is chosen in Settings and stored (`volleyLive.language.v1`); saving another language reloads the page so that every screen is rendered again. Only the languages offered are accepted (`SYS-I18N-01`). | Product decision |
 | `SYS-I18N-03` | Every interface text comes from the dictionaries: scripts call `VolleyI18n.t('key', params)`, static HTML uses `data-i18n="key"` (text) and `data-i18n-attr="aria-label:key;title:key"` (attributes). | Maintainability |
 | `SYS-I18N-04` | Both dictionaries have the same keys and the same placeholders, and no empty text; every key used by the code exists and every key is used. | Completeness |
-| `SYS-I18N-05` | A key missing in English falls back to French; a key missing everywhere shows the key itself and is reported once in the console. | Robustness |
+| `SYS-I18N-05` | A key missing in a language falls back to English, then to French (a key missing in English falls back to French); a key missing everywhere shows the key itself and is reported once in the console. | Robustness |
 | `SYS-I18N-06` | Each page translates its static text once its markup is parsed and before its app scripts render (`VolleyI18n.apply()`), so that static text never overwrites what a script has rendered. | SYS-ARCH-03 |
 | `SYS-I18N-07` | `<html lang>` follows the chosen language. | Accessibility |
 | `SYS-I18N-08` | Product names (VollEYes, LIVE COURT, PLAYER FOCUS), statistic codes (PTS, ERR, EFF, SO, BP, KILL…), HOME / AWAY and the Spectator View tab names (SCORES, TIMELINE, GRAPH, FOLLOW) stay the same in both languages; the ranking tab reads CLASSEMENT in French and RANKING in English (2026-12-28). The ranking view names (Highlight, Lowlight, Delta) stay in English in the coach view; the Spectator View RANKING tab is French in French (UI-SPECTATOR-RANKING-11). | Decision of 2026-11-27; spectator ranking in French, user decision 2026-12-28 |
 | `SYS-I18N-09` | Text inserted as HTML is escaped (`VolleyDom.esc(t(…))`) like any other value. | SYS-SEC |
 | `SYS-I18N-10` | Dates and times use the chosen language (`Intl` / `toLocaleTimeString` with `VolleyI18n.lang()`). | Product rule |
 | `SYS-I18N-11` | The French texts address the user with « vous » everywhere, never « tu » (product owner, 2026-12-25; it replaces the « tu » rule of passe 1.0, S08). | Product owner, 2026-12-25 |
+| `SYS-I18N-12` | Without a language chosen in Settings, the app follows the language of the device: the first language of `navigator.languages` that the app offers (« de-AT » counts as « de »), else English. A choice made in Settings wins over the device. The tests run on a French device unless they name another one. | Product owner, 2026-12-31 |
+| `SYS-I18N-13` | **Choice of the language, variant C** (product owner, 2026-12-31): the card « Langue » of Settings shows the language chosen, with its flag and its own name, and a button « Changer » (at least 44 px high). « Changer » opens a panel at the bottom of the screen (`role="dialog"`), « Choisir la langue », with one line per language offered: its flag, its own name (with its `lang`), and, under it, its name in the language of the interface (« anglais »), or a check mark for the language chosen. A tap chooses and closes the panel; the dim background, « ✕ » and Escape close it; the focus goes to the language chosen when it opens and back to « Changer » when it closes. The panel stays inside the screen (iPhone 13, iPad). « ENREGISTRER » applies the choice (`SYS-I18N-02`). | Product owner |
+| `SYS-I18N-14` | The flags are drawn inline (`VolleyI18n.flag(code)`: an SVG without image file nor `id`, `aria-hidden`); English is shown with the flag of the United Kingdom. | Product owner (« des petits drapeaux, comme ça se fait en général ») |
+| `SYS-I18N-15` | **Public site, variant E** (product owner, 2026-12-31): the header has a button « FR ▾ » (flag and code; the flag is left out on a phone) that opens the list of the languages that have a page, each with its flag, its own name and its code, the current one marked (`aria-current`); the footer lists the same languages with their flags. Escape or a click outside closes the list; a language keeps the section being read (the `#fragment`). Generated by `tools/site_gen.py` (`LANGUAGES`, `FLAGS`). | Product owner |
 
 ## 5. States, errors and edge cases
 
 | Situation | Behaviour |
 |---|---|
-| Stored language unknown or unreadable | French (`SYS-I18N-01`). |
+| Stored language unknown or unreadable | The language of the device, else English (`SYS-I18N-12`). |
 | Key missing | Fallback of `SYS-I18N-05`; the unit test fails before release. |
 | `statistics/adapter.js` in Node (no dictionaries) | Returns the key instead of the text. |
 | Admin console (`admin.html`, UI-ADMIN) | French only: its translation is after release 1.0 (`Backlog/APRES-1.0.md` §4, decision of 2026-12-21). |
@@ -77,14 +81,18 @@ language of their assertions (`UI_LANGUAGE`, SYS-QA).
 
 | Requirement | Verified by |
 |---|---|
-| `SYS-I18N-01`, `-02`, `-07` | `tests/shared/test_i18n.py::test_french_by_default_and_english_from_settings`; `tests/unit/i18n.test.js` « French by default, English when chosen, unknown choices ignored », « setLanguage stores supported languages only » |
+| `SYS-I18N-01`, `-02`, `-07` | `tests/shared/test_i18n.py::test_french_by_default_and_english_from_settings`; `tests/unit/i18n.test.js` « the choice of Settings, else the language of the device, else English; unknown choices ignored », « the 9 languages of the product, each with its own name and a flag; only the loaded ones are offered », « setLanguage stores supported languages only » |
 | `SYS-I18N-03`, `-04` | `tests/unit/i18n.test.js` « both dictionaries have the same keys, no empty text and the same placeholders », « every key used in the code exists, and every key is used » |
-| `SYS-I18N-05` | `tests/unit/i18n.test.js` « placeholders are replaced, missing keys fall back to the key and are reported once », « a key missing in English falls back to French » |
+| `SYS-I18N-05` | `tests/unit/i18n.test.js` « placeholders are replaced, missing keys fall back to the key and are reported once », « a key missing in English falls back to French », « a key missing in another language falls back to English, then to French » |
 | `SYS-I18N-06` | `tests/spectator/test_ranking.py` and the other Spectator visual baselines (French text identical after translation); `tests/capture/test_set_lineup.py::test_next_set_line_up_is_prefilled_changed_and_used_for_that_set` (French texts rendered by scripts) |
 | `SYS-I18N-08` | `tests/coach/test_live_court.py::test_good_watch_difficulty_and_alert_strips` (codes and HOME/AWAY in English mode); manual check of the Spectator tabs in French; `tests/spectator/test_ranking.py::test_ranking_in_english_keeps_the_product_terms` |
 | `SYS-I18N-09` | `tests/shared/test_html_escaping.py::test_capture_screen_escapes_names` |
 | `SYS-I18N-10` | Manual: Match Library dates and times shown in the chosen language |
 | `SYS-I18N-11` | `tests/unit/i18n.test.js` « the French texts use vous, not tu » |
+| `SYS-I18N-12` | `tests/shared/test_i18n.py::test_the_language_of_the_device_without_a_choice`; `tests/unit/i18n.test.js` « the choice of Settings, else the language of the device, else English; unknown choices ignored » |
+| `SYS-I18N-13` | `tests/shared/test_i18n.py::test_french_by_default_and_english_from_settings`, `::test_the_panel_fits_the_screen` |
+| `SYS-I18N-14` | `tests/unit/i18n.test.js` « the 9 languages of the product, each with its own name and a flag; only the loaded ones are offered » |
+| `SYS-I18N-15` | `tests/shared/test_site_gen.py::test_the_choice_of_language_variant_e`; manual: the menu opens and closes (before/after of 2026-12-31) |
 
 ## 10. History
 
@@ -98,3 +106,4 @@ language of their assertions (`UI_LANGUAGE`, SYS-QA).
 | 1.5 | 2026-12-27 | Lot C review (audit 2026-12-27): two keys added (capture.sync.teamNotGiven, -Hint) in both languages. No requirement changes. |
 | 1.6 | 2026-12-28 | SYS-I18N-08: the Spectator View RANKING tab is French in French; the coach keeps Highlight / Lowlight / Delta. |
 | 1.7 | 2026-12-28 | SYS-I18N-08: the ranking tab reads CLASSEMENT in French. |
+| 1.8 | 2026-12-31 | 9 languages, device language (else English), choice variant C with flags (SYS-I18N-01, -02, -05, -12 to -14) |

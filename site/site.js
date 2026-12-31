@@ -61,3 +61,33 @@ if (vt.length) {
   );
   vo.observe(document.getElementById('coach'));
 }
+// Choice of language (variant E, SYS-I18N-15): the menu « FR ▾ » of the header opens and closes; a language keeps the
+// section the visitor is reading (the #fragment of the address).
+var lb = document.querySelector('.langsel .lang'),
+  lm = document.getElementById('langMenu');
+function lshow(open) {
+  if (!lb || !lm) return;
+  lm.hidden = !open;
+  lb.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
+if (lb && lm) {
+  lb.addEventListener('click', function (e) {
+    e.stopPropagation();
+    lshow(lm.hidden);
+    if (!lm.hidden) lm.querySelector('[aria-current]').focus();
+  });
+  document.addEventListener('click', function (e) {
+    if (!lm.hidden && !lm.contains(e.target)) lshow(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !lm.hidden) {
+      lshow(false);
+      lb.focus();
+    }
+  });
+}
+document.querySelectorAll('[data-lang-link]').forEach(function (a) {
+  a.addEventListener('click', function () {
+    if (location.hash) a.href = a.href.split('#')[0] + location.hash;
+  });
+});

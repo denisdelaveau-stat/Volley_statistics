@@ -15,6 +15,7 @@
     settings = shell.screens.settings;
   var CFG = settingsGet(),
     language = i18n.lang(),
+    languageSheet = false, // the panel « Choisir la langue » is open (SYS-I18N-13)
     orientationView = 'closed'; // 'closed', 'device' or 'all'
   // Visible names of the capture modes (runtime-input.js keeps the internal identifiers).
   var MODE_LABELS = { FOCUS: 'FOCUS', FLOW: 'POKER', SPEECH: t('runtime.modeSpeech') };
@@ -286,16 +287,71 @@
       '</small></a></div></div>'
     );
   }
+  function languageOf(code) {
+    return i18n.LANGUAGES.filter(function (l) {
+      return l.code === code;
+    })[0];
+  }
+  // Variant C of the product owner (2026-12-31): the language chosen, with its flag, and « Changer », which opens a
+  // panel at the bottom of the screen with every language of the app, each in its own language and, under it, in the
+  // language of the interface (for whoever does not read the Greek alphabet, for example).
+  function languageCard() {
+    var chosen = languageOf(language);
+    return (
+      '<div class="su-card su-lang"><label class="field-label">' +
+      esc(t('settings.language')) +
+      '</label><div class="lang-current"><strong lang="' +
+      esc(language) +
+      '">' +
+      i18n.flag(language) +
+      esc(chosen.name) +
+      '</strong><button type="button" class="lang-change" data-setting-language-open aria-haspopup="dialog">' +
+      esc(t('language.change')) +
+      '</button></div></div>'
+    );
+  }
+  function languageSheetHtml() {
+    if (!languageSheet) return '';
+    return (
+      '<div class="lang-dim" data-setting-language-close></div>' +
+      '<div class="lang-sheet" role="dialog" aria-modal="true" aria-labelledby="langSheetTitle">' +
+      '<div class="lang-sheet-head"><h3 id="langSheetTitle">' +
+      esc(t('language.choose')) +
+      '</h3><button type="button" class="lang-sheet-close" data-setting-language-close aria-label="' +
+      esc(t('language.close')) +
+      '">✕</button></div><ul class="lang-list">' +
+      i18n.SUPPORTED.map(function (code) {
+        var on = code === language,
+          own = languageOf(code).name,
+          name = t('language.name.' + code);
+        return (
+          '<li><button type="button" data-setting-language="' +
+          esc(code) +
+          '" aria-pressed="' +
+          on +
+          '"' +
+          (on ? ' class="on"' : '') +
+          '><span class="lang-native" lang="' +
+          esc(code) +
+          '">' +
+          i18n.flag(code) +
+          esc(own) +
+          '</span>' +
+          (on
+            ? '<b class="lang-check" aria-hidden="true">✓</b>'
+            : name.toLowerCase() === own.toLowerCase()
+              ? ''
+              : '<small>' + esc(name) + '</small>') +
+          '</button></li>'
+        );
+      }).join('') +
+      '</ul></div>'
+    );
+  }
   function renderSettings() {
     var h =
       (window.VolleyAccountUi ? window.VolleyAccountUi.cardHtml() : '') +
-      '<div class="su-card"><label class="field-label">' +
-      esc(t('settings.language')) +
-      '</label><div class="su-format">' +
-      i18n.SUPPORTED.map(function (code) {
-        return choice('data-setting-language', code, language === code, t('language.' + code));
-      }).join('') +
-      '</div></div>' +
+      languageCard() +
       '<div id="settingsRole">' +
       roleCard() +
       adminCard() +
@@ -310,8 +366,13 @@
       esc(t('settings.gamepadSetupDetail')) +
       '</small></button></div></div>' +
       (window.VolleyVoicePad ? window.VolleyVoicePad.cardHtml() : '') +
-      orientationCard();
+      orientationCard() +
+      languageSheetHtml();
     $('settingsBody').innerHTML = h;
+    if (languageSheet) {
+      var sel = document.querySelector('.lang-list button.on') || document.querySelector('.lang-list button');
+      if (sel) sel.focus();
+    }
     $('settingsMsg').textContent = '';
   }
   // The account answered (sign-in, sign-out, clubs read): only these two cards change, a form being filled stays.
@@ -321,6 +382,7 @@
   $('homeSettings').addEventListener('click', function () {
     CFG = settingsGet();
     language = i18n.lang();
+    languageSheet = false;
     orientationView = 'closed';
     renderSettings();
     show(settings);
@@ -331,11 +393,18 @@
   });
   $('settingsBody').addEventListener('click', function (e) {
     var lang = e.target.closest('[data-setting-language]'),
+      langOpen = e.target.closest('[data-setting-language-open]'),
+      langClose = e.target.closest('[data-setting-language-close]'),
       gamepad = e.target.closest('[data-setting-gamepad]'),
       orientation = e.target.closest('[data-setting-orientation]'),
       orientationAll = e.target.closest('[data-setting-orientation-all]'),
       theme = e.target.closest('[data-setting-theme]');
-    if (theme) {
+    if (langOpen) {
+      languageSheet = true;
+      renderSettings();
+    } else if (langClose) {
+      closeLanguageSheet();
+    } else if (theme) {
       if (window.VolleyTheme.set(theme.dataset.settingTheme)) renderSettings();
     } else if (orientation) {
       orientationView = orientationView === 'closed' ? 'device' : 'closed';
@@ -347,8 +416,18 @@
       if (window.VolleyGamepad) window.VolleyGamepad.openSetup();
     } else if (lang) {
       language = lang.dataset.settingLanguage;
-      renderSettings();
+      closeLanguageSheet();
     }
+  });
+  // Closes the panel of languages and gives the focus back to « Changer ».
+  function closeLanguageSheet() {
+    languageSheet = false;
+    renderSettings();
+    var change = document.querySelector('[data-setting-language-open]');
+    if (change) change.focus();
+  }
+  document.addEventListener('keydown', function (e) {
+    if (languageSheet && e.key === 'Escape') closeLanguageSheet();
   });
   $('settingsBody').addEventListener('change', function (e) {
     if (!e.target.hasAttribute('data-setting-splash')) return;

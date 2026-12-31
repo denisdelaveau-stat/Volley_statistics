@@ -54,13 +54,15 @@ function memoryStorage(values) {
     },
   };
 }
-function load(storedLanguage) {
+function load(storedLanguage, deviceLanguages) {
   const storage = memoryStorage(
     storedLanguage === undefined ? {} : { 'volleyLive.language.v1': JSON.stringify(storedLanguage) }
   );
   const document = { documentElement: {}, readyState: 'complete', querySelectorAll: () => [] };
   return loadBrowserScriptsWith(
-    { document, localStorage: storage },
+    deviceLanguages
+      ? { document, localStorage: storage, navigator: { languages: deviceLanguages, language: deviceLanguages[0] } }
+      : { document, localStorage: storage },
     'js/shared-domain.js',
     ...DICTIONARIES,
     'js/shared-i18n.js'
@@ -143,10 +145,15 @@ test('every key used in the code exists, and every key is used', () => {
   assert.deepEqual(orphans, [], 'keys defined but never used');
 });
 
-test('French by default, English when chosen, unknown choices ignored', () => {
-  assert.equal(load().VolleyI18n.lang(), 'fr');
+test('the choice of Settings, else the language of the device, else English; unknown choices ignored', () => {
+  assert.equal(load().VolleyI18n.lang(), 'fr'); // the loader gives a French device
   assert.equal(load('en').VolleyI18n.lang(), 'en');
-  assert.equal(load('de').VolleyI18n.lang(), 'fr');
+  assert.equal(load('xx').VolleyI18n.lang(), 'fr');
+  assert.equal(load('fr', ['en-US']).VolleyI18n.lang(), 'fr');
+  assert.equal(load(undefined, ['en-GB', 'fr-FR']).VolleyI18n.lang(), 'en');
+  assert.equal(load(undefined, ['de-AT', 'FR-ch']).VolleyI18n.lang(), 'fr'); // first language the app has
+  assert.equal(load(undefined, ['de-DE']).VolleyI18n.lang(), 'en'); // a language the app does not have yet
+  assert.equal(load(undefined, []).VolleyI18n.lang(), 'en');
   assert.equal(load('en').VolleyI18n.t('settings.title'), 'Settings');
   assert.equal(load().VolleyI18n.t('settings.title'), 'Réglages');
 });
@@ -172,6 +179,57 @@ test('a key missing in English falls back to French', () => {
   const ctx = load('en');
   ctx.VolleyI18nMessages.fr['test.only'] = 'Seulement en français';
   assert.equal(ctx.VolleyI18n.t('test.only'), 'Seulement en français');
+});
+
+test('a key missing in another language falls back to English, then to French', () => {
+  const ctx = load();
+  ctx.VolleyI18nMessages.de = { 'settings.title': 'Einstellungen' };
+  const de = loadBrowserScriptsWith(
+    {
+      document: { documentElement: {}, readyState: 'complete', querySelectorAll: () => [] },
+      localStorage: memoryStorage({ 'volleyLive.language.v1': '"de"' }),
+      VolleyI18nMessages: {
+        fr: ctx.VolleyI18nMessages.fr,
+        en: ctx.VolleyI18nMessages.en,
+        de: { 'settings.title': 'Einstellungen' },
+      },
+    },
+    'js/shared-domain.js',
+    'js/shared-i18n.js'
+  );
+  assert.equal(de.VolleyI18n.lang(), 'de');
+  assert.deepEqual(JSON.parse(JSON.stringify(de.VolleyI18n.SUPPORTED)), ['fr', 'en', 'de']);
+  assert.equal(de.VolleyI18n.t('settings.title'), 'Einstellungen');
+  assert.equal(de.VolleyI18n.t('settings.save'), 'SAVE SETTINGS');
+  de.VolleyI18nMessages.fr['test.only'] = 'Seulement en français';
+  assert.equal(de.VolleyI18n.t('test.only'), 'Seulement en français');
+});
+
+test('the 9 languages of the product, each with its own name and a flag; only the loaded ones are offered', () => {
+  const i18n = load().VolleyI18n;
+  assert.deepEqual(JSON.parse(JSON.stringify(i18n.LANGUAGES.map((l) => l.code))), [
+    'fr',
+    'en',
+    'de',
+    'it',
+    'es',
+    'pl',
+    'el',
+    'tr',
+    'nl',
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(i18n.SUPPORTED)), ['fr', 'en']);
+  for (const { code, name } of i18n.LANGUAGES) {
+    assert.ok(name, code);
+    assert.match(
+      i18n.flag(code),
+      /^<svg class="lang-flag" viewBox="[\d. ]+"[^>]*aria-hidden="true"[^>]*>.+<\/svg>$/,
+      code
+    );
+    assert.doesNotMatch(i18n.flag(code), /\sid=/, code); // inline, drawn several times on one page
+    assert.ok(i18n.t('language.name.' + code) !== 'language.name.' + code, code);
+  }
+  assert.equal(i18n.flag('xx'), '');
 });
 
 test('setLanguage stores supported languages only', () => {

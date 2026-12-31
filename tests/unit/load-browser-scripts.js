@@ -11,7 +11,8 @@ function loadBrowserScripts(...files) {
 
 // Same as loadBrowserScripts, with extra globals (for example a fake document or localStorage).
 function loadBrowserScriptsWith(globals, ...files) {
-  const context = vm.createContext({ console, ...globals });
+  // A French device, as in the browser tests (SYS-I18N-12), unless the test gives its own navigator.
+  const context = vm.createContext({ console, navigator: { languages: ['fr-FR'], language: 'fr-FR' }, ...globals });
   context.window = context;
   for (const file of files) {
     const source = fs.readFileSync(path.join(ROOT, file), 'utf8');

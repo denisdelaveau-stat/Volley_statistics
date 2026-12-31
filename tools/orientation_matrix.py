@@ -52,7 +52,7 @@ MEASURE = """(selector) => {
 def measure(browser, mode, viewport):
     class Pages:
         def new_page(self, viewport):
-            return browser.new_page(viewport=viewport, has_touch=True)
+            return browser.new_page(locale="fr-FR", viewport=viewport, has_touch=True)
 
     page, errors = open_runtime(Pages(), mode, viewport)
     page.wait_for_timeout(200)

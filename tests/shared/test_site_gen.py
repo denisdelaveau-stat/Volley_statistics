@@ -38,3 +38,20 @@ def test_the_rights_table_lists_the_four_profiles_in_both_languages():
         trs = re.findall(r"<tr>(.*?)</tr>", table, re.S)
         create = [t for t in trs if "Créer, renommer" in t or "Create, rename" in t][0]
         assert create.count('class="y') == 1  # the club administrator only
+
+
+def test_the_choice_of_language_variant_e():
+    """Header « FR ▾ » with the list of the languages that have a page, each with its flag; all of them in the footer
+    (product owner, 2026-12-31, variant E)."""
+    for page, lang, other, href in (("site/index.html", "fr", "en", "en/index.html"),
+                                    ("site/en/index.html", "en", "fr", "../index.html")):
+        html = (ROOT / page).read_text(encoding="utf-8")
+        menu = re.search(r'<div class="langsel">.*?</ul></div>', html, re.S).group(0)
+        assert 'aria-expanded="false"' in menu and 'aria-controls="langMenu"' in menu and " hidden " in menu
+        assert ">%s<span aria-hidden=\"true\"> ▾</span>" % lang.upper() in menu
+        assert menu.count('class="lang-flag"') == 3  # the button and the two languages
+        assert re.search(r'hreflang="%s" lang="%s" data-lang-link aria-current="page"' % (lang, lang), menu)
+        assert 'href="%s" hreflang="%s"' % (href, other) in menu
+        foot = re.search(r'<nav class="langfoot".*?</nav>', html, re.S).group(0)
+        assert "Français" in foot and "English" in foot and foot.count('class="lang-flag"') == 2
+        assert 'class="lang" href=' not in html  # the old single link is gone

@@ -31,7 +31,7 @@ def launch(engine, kind="iphone", language=None, reduced=False):
     options = dict(VIEWPORTS[kind])
     if name == "webkit":
         options.pop("is_mobile", None) if kind == "pc" else None
-    context = browser.new_context(reduced_motion="reduce" if reduced else "no-preference", **options)
+    context = browser.new_context(locale="fr-FR", reduced_motion="reduce" if reduced else "no-preference", **options)
     context.add_init_script(NOT_A_ROBOT)
     if language:
         context.add_init_script(f"localStorage.setItem('volleyLive.language.v1', JSON.stringify('{language}'));")
@@ -148,7 +148,7 @@ def test_14_8_no_sound(engine):
 def test_14_9_ipad_portrait_and_landscape_fill_the_screen(engine):
     for size in ({"width": 820, "height": 1180}, {"width": 1180, "height": 820}):
         name, browser = engine
-        context = browser.new_context(viewport=size, has_touch=True)
+        context = browser.new_context(locale="fr-FR", viewport=size, has_touch=True)
         context.add_init_script(NOT_A_ROBOT)
         page = context.new_page()
         page.goto(APP_URI)
@@ -188,7 +188,7 @@ def test_13_main_screens_fit_every_device_language_and_theme(engine, kind, langu
     options = dict(VIEWPORTS[kind])
     if name == "webkit" and kind != "iphone":
         options.pop("is_mobile", None)
-    context = browser.new_context(**options)
+    context = browser.new_context(locale="fr-FR", **options)
     context.add_init_script(
         f"localStorage.setItem('volleyLive.language.v1', JSON.stringify('{language}'));"
         f"localStorage.setItem('volleyLive.theme.v1', JSON.stringify('{theme}'));"

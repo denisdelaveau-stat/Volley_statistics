@@ -6,6 +6,9 @@ Sources (edit these, never the generated pages):
                               {{lang}}  fr or en
                               {{root}}  '' for the French page, '../' for the English page (site/en/)
                               {{key}}   a text of tools/site/content.json, in the language of the page
+                              {{langmenu}}, {{langfoot}}  the choice of language (variant E, SYS-I18N-15): the menu
+                                        « FR ▾ » of the header and every language in the footer, each with its flag;
+                                        only the languages that have a page are listed
 - tools/site/content.json   { key: { "fr": ..., "en": ... } }, HTML text (entities allowed), in the order of the page.
 - site/style.css, site/img/, site/downloads/: plain files, used as they are.
 
@@ -24,6 +27,74 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools" / "site"
 PAGES = {"fr": ROOT / "site" / "index.html", "en": ROOT / "site" / "en" / "index.html"}
 PREFIX = {"fr": "", "en": "../"}
+# The 9 languages of the product, in their order and in their own language (SYS-I18N-01); same flags as the app.
+LANGUAGES = [("fr", "Français"), ("en", "English"), ("de", "Deutsch"), ("it", "Italiano"), ("es", "Español"),
+             ("pl", "Polski"), ("el", "Ελληνικά"), ("tr", "Türkçe"), ("nl", "Nederlands")]
+
+
+def _bands(colours: list[str], vertical: bool = False) -> str:
+    n = len(colours)
+    if vertical:
+        return "".join('<rect x="%d" width="1" height="%g" fill="%s"/>' % (i, n * 2 / 3, c) for i, c in enumerate(colours))
+    return "".join('<rect y="%d" width="%g" height="1" fill="%s"/>' % (i, n * 3 / 2, c) for i, c in enumerate(colours))
+
+
+FLAGS = {
+    "fr": ("0 0 3 2", _bands(["#0055a4", "#fff", "#ef4135"], True)),
+    "en": ("0 0 60 30", '<rect width="60" height="30" fill="#012169"/><path d="M0 0l60 30M60 0L0 30" stroke="#fff"'
+           ' stroke-width="6"/><path d="M0 0l60 30M60 0L0 30" stroke="#c8102e" stroke-width="2.4"/><path d="M30 0v30M0'
+           ' 15h60" stroke="#fff" stroke-width="10"/><path d="M30 0v30M0 15h60" stroke="#c8102e" stroke-width="6"/>'),
+    "de": ("0 0 4.5 3", _bands(["#000", "#dd0000", "#ffce00"])),
+    "it": ("0 0 3 2", _bands(["#009246", "#fff", "#ce2b37"], True)),
+    "es": ("0 0 3 2", '<rect width="3" height="2" fill="#aa151b"/><rect y=".5" width="3" height="1" fill="#f1bf00"/>'),
+    "pl": ("0 0 3 2", '<rect width="3" height="2" fill="#dc143c"/><rect width="3" height="1" fill="#fff"/>'),
+    "el": ("0 0 27 18", '<rect width="27" height="18" fill="#0d5eaf"/><path d="M0 3h27M0 9h27M0 15h27" stroke="#fff"'
+           ' stroke-width="2"/><rect width="10" height="10" fill="#0d5eaf"/><path d="M5 0v10M0 5h10" stroke="#fff"'
+           ' stroke-width="2"/>'),
+    "tr": ("0 0 30 20", '<rect width="30" height="20" fill="#e30a17"/><circle cx="11" cy="10" r="5" fill="#fff"/>'
+           '<circle cx="12.25" cy="10" r="4" fill="#e30a17"/><path fill="#fff" d="M15.6 10l3.9-1.3-2.4 3.3V8l2.4'
+           ' 3.3z"/>'),
+    "nl": ("0 0 4.5 3", _bands(["#ae1c28", "#fff", "#21468b"])),
+}
+
+
+def flag(code: str) -> str:
+    box, body = FLAGS[code]
+    return ('<svg class="lang-flag" viewBox="%s" preserveAspectRatio="none" aria-hidden="true" focusable="false">%s'
+            "</svg>" % (box, body))
+
+
+def page_of(target: str, lang: str) -> str:
+    """Address of the page in `target` seen from the page in `lang`."""
+    return PREFIX[lang] + ("index.html" if target == "fr" else target + "/index.html")
+
+
+def language_choice(lang: str, content: dict) -> tuple[str, str]:
+    """The menu of the header and the list of the footer (variant E of the product owner, 2026-12-31)."""
+    offered = [(code, name) for code, name in LANGUAGES if code in PAGES]
+    label, choose = content["head.09"][lang], content["head.10"][lang]
+    items = "".join(
+        '<li><a href="%s" hreflang="%s" lang="%s" data-lang-link%s>%s<span>%s</span><small>%s</small></a></li>'
+        % (page_of(code, lang), code, code, ' aria-current="page"' if code == lang else "", flag(code), name,
+           code.upper())
+        for code, name in offered
+    )
+    current = dict(LANGUAGES)[lang]
+    menu = (
+        '<div class="langsel"><button type="button" class="lang" aria-haspopup="true" aria-expanded="false"'
+        ' aria-controls="langMenu" aria-label="%s : %s">%s%s<span aria-hidden="true"> ▾</span></button>'
+        '<ul class="langmenu" id="langMenu" hidden aria-label="%s">%s</ul></div>'
+        % (choose, current, flag(lang), lang.upper(), label, items)
+    )
+    foot = '<nav class="langfoot" aria-label="%s">%s</nav>' % (
+        label,
+        "".join(
+            '<a href="%s" hreflang="%s" lang="%s" data-lang-link%s>%s%s</a>'
+            % (page_of(code, lang), code, code, ' aria-current="page"' if code == lang else "", flag(code), name)
+            for code, name in offered
+        ),
+    )
+    return menu, foot
 PLACEHOLDER = re.compile(r"\{\{([\w.-]+)\}\}")
 
 
@@ -36,6 +107,7 @@ def load() -> tuple[str, dict]:
 def render(lang: str, template: str, content: dict) -> str:
     page = "".join(template.splitlines())  # CRLF or LF: git may check the template out either way
     missing: list[str] = []
+    menu, foot = language_choice(lang, content)
 
     def fill(match: re.Match) -> str:
         key = match.group(1)
@@ -43,6 +115,10 @@ def render(lang: str, template: str, content: dict) -> str:
             return lang
         if key == "root":
             return PREFIX[lang]
+        if key == "langmenu":
+            return menu
+        if key == "langfoot":
+            return foot
         if key not in content or lang not in content[key]:
             missing.append(key)
             return ""
@@ -55,7 +131,7 @@ def render(lang: str, template: str, content: dict) -> str:
 
 
 def unused(template: str, content: dict) -> list[str]:
-    used = set(PLACEHOLDER.findall(template))
+    used = set(PLACEHOLDER.findall(template)) | {"head.09", "head.10"}  # the labels of the choice of language
     return [k for k in content if k not in used]
 
 
