@@ -2,7 +2,7 @@
 
 Every night at 01:30 UTC the workflow `.github/workflows/backup.yml` runs `tools/backup/backup.sh` (SYS-SEC-19):
 
-1. counts the rows of every table, then dumps the schemas `public`, `auth` (accounts) and `storage` (the list of
+1. counts the rows of every table and dumps, in one snapshot of the database, the schemas `public`, `auth` (accounts) and `storage` (the list of
    files; the files themselves are not in it) in the custom format of `pg_dump`;
 2. **restores the dump** into an empty Postgres 17 and compares the row counts: a backup that does not restore fails
    the run, and the failure shows in the Actions tab and in the nightly report;

@@ -7,7 +7,7 @@
 #   AGE_RECIPIENT          the public key the dump is encrypted for (age1…); the private key stays with the owner
 #   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET   the bucket (EU jurisdiction)
 #   KEEP_DAYS              backups older than this are deleted (default 30)
-# Steps: dump (schemas public, auth, storage; custom format), row counts of every table before and after, restore
+# Steps: dump (schemas public, auth, storage; custom format) and row counts of every table in one snapshot, restore
 # into RESTORE_URL and compare the counts (a backup that does not restore fails the run), then encrypt and upload
 # with a manifest of the counts (table names and numbers only), and delete what is older than KEEP_DAYS.
 # Without the encryption key or the bucket, the dump and the restore check still run, nothing leaves the runner.
@@ -20,21 +20,35 @@ day=$(date -u +%Y/%m/%d)
 
 counts() {
   # One line per table: « schema.table count ». Only public and auth.users: the tables that hold the data.
-  psql "$1" -X -At -v ON_ERROR_STOP=1 <<'SQL'
+  # $2 (optional): a snapshot id, so the counts see the database exactly as the dump does.
+  {
+    if [ -n "${2:-}" ]; then
+      echo "begin isolation level repeatable read read only;"
+      echo "set transaction snapshot '$2';"
+    fi
+    cat <<'SQL'
 select format('select %L || '' '' || count(*) from %I.%I;', n.nspname || '.' || c.relname, n.nspname, c.relname)
 from pg_class c join pg_namespace n on n.oid = c.relnamespace
 where c.relkind in ('r', 'p') and (n.nspname = 'public' or (n.nspname = 'auth' and c.relname in ('users', 'identities')))
 order by 1
 \gexec
 SQL
+  } | psql "$1" -X -At -q -v ON_ERROR_STOP=1
 }
 
+# One snapshot for the counts and the dump: a session holds it open while both read the same state of the database,
+# so a write made meanwhile (a test of the CI, a match being scored) cannot make the check differ.
+coproc HOLD { psql "$DB_URL" -X -At -q -v ON_ERROR_STOP=1; }
+echo "begin isolation level repeatable read read only; select pg_export_snapshot();" >&"${HOLD[1]}"
+read -r snapshot <&"${HOLD[0]}"
 echo "backup: counting the rows of the source"
-counts "$DB_URL" | sort > "$work/before.txt"
+counts "$DB_URL" "$snapshot" | sort > "$work/before.txt"
 echo "backup: dumping ($(wc -l < "$work/before.txt") tables counted)"
-pg_dump "$DB_URL" --format=custom --no-owner --no-privileges --schema=public --schema=auth --schema=storage \
-  --file="$work/db.pgc"
-counts "$DB_URL" | sort > "$work/after.txt"
+pg_dump "$DB_URL" --snapshot="$snapshot" --format=custom --no-owner --no-privileges \
+  --schema=public --schema=auth --schema=storage --file="$work/db.pgc"
+echo "commit;" >&"${HOLD[1]}"
+exec {HOLD[1]}>&-
+wait "$HOLD_PID" || true
 size=$(stat -c %s "$work/db.pgc")
 echo "backup: dump of $((size / 1024)) KB"
 
@@ -58,8 +72,8 @@ errors=$(grep -c "^pg_restore: error" "$work/restore.log" || true)
 grep -o "TOC entry [0-9]*; [0-9]* [0-9]* [A-Z ]* [a-z_]* [a-z_\"]*" "$work/restore.log" | sed 's/^/backup: not restored: /' | sort -u | head -40 || true
 counts "$RESTORE_URL" | sort > "$work/restored.txt"
 
-# Every table of the source is restored with its rows: equal to the count before or after the dump, or between.
-python3 - "$work/before.txt" "$work/after.txt" "$work/restored.txt" <<'PY'
+# Every table of the source is restored with exactly its rows in the snapshot of the dump.
+python3 - "$work/before.txt" "$work/restored.txt" <<'PY'
 import sys
 def read(p):
     out = {}
@@ -68,12 +82,11 @@ def read(p):
         if name:
             out[name] = int(n)
     return out
-before, after, restored = (read(p) for p in sys.argv[1:4])
+before, restored = (read(p) for p in sys.argv[1:3])
 bad = []
 for table, n in sorted(before.items()):
-    low, high = sorted((n, after.get(table, n)))
     got = restored.get(table)
-    if got is None or not (low <= got <= high):
+    if got != n:
         bad.append("%s: %s rows restored, %s expected" % (table, got, n))
 print("backup: restore check, %d tables, %d rows" % (len(before), sum(before.values())))
 if bad:

@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SEC` |
 | Status | Current |
-| Version | 1.9 |
+| Version | 1.10 |
 | Applies to | VollEYes v1.28.0 |
 | Last review | 2026-12-31 |
 | Source of truth | `js/shared-dom.js` (`VolleyDom.esc`), `statistics/adapter.js` (`validate`), `match-hub.js` (import, `safeName`), `js/index-navigation-new-match.js` (`fileName`), `js/shared-domain.js` (`readStored`), `js/admin-page-clubs.js` (club sheet), `js/spectator-clubs.js` (club page) |
@@ -47,7 +47,7 @@ imported document is checked before use, and a damaged or unexpected value never
 | `SYS-SEC-16` | **Surface without an account**: a visitor has no right on any table or view and can call only the 16 reviewed public functions (`club_directory`, `club_public_page`, `invitation_info`, `is_public_club_logo`, `public_address`, `public_match`, `public_notify_target`, `request_club`, `share_notify_target`, `shared_club_live`, `shared_club_match`, `shared_match`, `signup_confirmed`, `subscription_club`, `team_public_results`, `team_public_standings`); the only one that writes, `request_club`, is capped (3 a day per address, 200 an hour, 1000 a day). A new one fails the tests until it is reviewed and added; migration 053 removed the right of anon on every other function (the default privileges of the project grant each new function to anon). | OWASP API Security |
 | `SYS-SEC-17` | **Static guards of the rights**: every table of the migrations enables row level security, every `security definer` function sets its `search_path`, no migration grants a table to `anon`. | Supabase security advisor |
 | `SYS-SEC-18` | **Supply chain**: every GitHub Action is pinned to a full commit, every workflow declares its token rights and none uses `pull_request_target`; dependencies locked and audited in the CI (`npm audit --audit-level=moderate`), updated weekly by Dependabot (`.github/dependabot.yml`); CodeQL on every change and every week (`.github/workflows/codeql.yml`); `SECURITY.md` gives the private way to report a flaw. | OpenSSF Scorecard |
-| `SYS-SEC-19` | **Backup of the database** (product owner 2026-12-31: « mets en place la sauvegarde de la base », Cloudflare R2 in the EU, 30 days): every night `.github/workflows/backup.yml` dumps the schemas `public`, `auth` and `storage`, restores the dump into an empty Postgres and compares the row count of every table (a backup that does not restore fails the run), encrypts it with age for the owner's public key (the private key never enters the repository nor the CI), stores it with a manifest of counts on R2 in the EU jurisdiction and deletes the backups older than 30 days (and a lifecycle rule of the bucket does the same). A pull request runs the dump and the check only and stores nothing. Setup and restoration: `docs/BACKUP.md`. | Product owner, RGPD art. 32 |
+| `SYS-SEC-19` | **Backup of the database** (product owner 2026-12-31: « mets en place la sauvegarde de la base », Cloudflare R2 in the EU, 30 days): every night `.github/workflows/backup.yml` dumps the schemas `public`, `auth` and `storage`, restores the dump into an empty Postgres and compares the row count of every table, read in the same snapshot as the dump, which must be equal (a backup that does not restore fails the run), encrypts it with age for the owner's public key (the private key never enters the repository nor the CI), stores it with a manifest of counts on R2 in the EU jurisdiction and deletes the backups older than 30 days (and a lifecycle rule of the bucket does the same). A pull request runs the dump and the check only and stores nothing. Setup and restoration: `docs/BACKUP.md`. | Product owner, RGPD art. 32 |
 
 ## 5. States, errors and edge cases
 
@@ -106,3 +106,4 @@ Not applicable. Refusal reasons are translated (`adapter.*`, `library.*` keys).
 | 1.7 | 2026-12-31 | Migration 053: ten functions executable by anon without a grant (default privileges) closed; the list of the reviewed visitor functions is 16 (`-16`). |
 | 1.8 | 2026-12-31 | SYS-SEC-03 verified by the CSP tests instead of a manual review of the script tags. |
 | 1.9 | 2026-12-31 | Nightly backup of the database, checked by a restore, encrypted, on Cloudflare R2 (EU), kept 30 days (`-19`). |
+| 1.10 | 2026-12-31 | The counts and the dump of the backup read one snapshot, the restored counts must be equal |
