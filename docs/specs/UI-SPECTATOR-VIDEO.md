@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-VIDEO` |
 | Status | Current |
-| Version | 1.6 |
+| Version | 1.7 |
 | Applies to | VollEYes v1.28.0, branch `spectator_v2` |
-| Last review | 2026-12-28 |
+| Last review | 2026-12-31 |
 | Source of truth | `js/shared-video.js` (`normalizeChannel`, `channelOf`, `createDelay`, `playerUrl`), `js/spectator-video.js`, `css/spectator-video.css`, `js/spectator-wmn-view.js` (`playerName`, `refreshWmnText`), `js/sync-share.js` (section « VIDÉO EN DIRECT », `sendVideo`), `js/spectator-video-share.js`, `js/sync-share-view.js` (`video` of the answer), `supabase/migrations/009_match_video.sql` |
 | Related specs | UI-SPECTATOR (shell), UI-SPECTATOR-SCORE, UI-SPECTATOR-TIMELINE, UI-SPECTATOR-GRAPH, UI-SPECTATOR-16 (What Matters Now), UI-LIBRARY (share sheet, `-21`), SYS-SEC, SYS-I18N. Full target with later phases: `Backlog/future-specs/UI-SPECTATOR-VIDEO.md` (draft) |
 
@@ -39,7 +39,7 @@ and the statistics always come from the VollEYes match data, and the Spectator V
 |---|---|---|
 | `UI-SPECTATOR-VIDEO-01` | The channel is stored in the match object as `match.video = { provider: 'TWITCH', channel, consentConfirmedAt, consentTextVersion }` and travels to the spectators with the match (MATCH_CREATED / MATCH_UPDATED), so it works with a match link and a club link, needs no server change, and can be set or changed at any time, even during the match. | Decision 2026-12-16 |
 | `UI-SPECTATOR-VIDEO-02` | The share sheet of a match (UI-LIBRARY-21, from the library or from the capture menu) has a section « VIDÉO EN DIRECT (FACULTATIF) » with « La vue Spectateur fonctionne sans vidéo. », the field « Nom ou adresse de la chaîne Twitch », the confirmation « Le club qui reçoit le match et les personnes filmées (les parents pour les mineurs) ont accepté que ce match soit filmé et diffusé. » (text version 2, `-24`), « ENREGISTRER LA VIDÉO » and, once saved, « Retirer la vidéo ». | Decision 2026-12-16 |
-| `UI-SPECTATOR-VIDEO-03` | The field accepts a channel name, `twitch.tv/<name>` or `https://(www.|m.)twitch.tv/<name>`, saved as the lower-case channel name; anything else is refused with « Nom ou adresse de chaîne Twitch non valide. Exemple : volleyliveclub » and nothing is saved. Without the confirmation ticked, nothing is saved (« Cochez la confirmation pour enregistrer la vidéo. »). | Product decision |
+| `UI-SPECTATOR-VIDEO-03` | The field accepts a channel name, `twitch.tv/<name>` or `https://(www.|m.)twitch.tv/<name>`, saved as the lower-case channel name; anything else is refused with « Nom ou adresse de chaîne Twitch non valide. Exemple : volleyesclub » and nothing is saved. Without the confirmation ticked, nothing is saved (« Cochez la confirmation pour enregistrer la vidéo. »). | Product decision |
 | `UI-SPECTATOR-VIDEO-04` | Only the device that records the match can set its video; on another device the section says « La vidéo se règle sur l’appareil qui enregistre ce match. ». Removing the video deletes `match.video` only; no match data or event changes. Since 1.2 the scorer's change is also written on the server (`-19`), where a trusted spectator may change it (`-18`); the last change wins. | SYS-SEC |
 | `UI-SPECTATOR-VIDEO-05` | Without a channel in the match, nothing of this spec shows and the Spectator View is unchanged. | Optionality |
 | `UI-SPECTATOR-VIDEO-06` | Nothing is requested from Twitch before the spectator accepts the notice « La vidéo est fournie par Twitch. En l’affichant, votre appareil communique avec Twitch. » with « AFFICHER LA VIDÉO »; the choice is kept on the device (`volleySpectator.video.consent`). « Pas maintenant » switches the video off for the browser session. | SYS-SEC-03 (privacy) |
@@ -130,3 +130,4 @@ Every control is a button of at least 44 px high (the pills 32 px, with an `aria
 | 1.4 | 2026-12-21 | One filming authorization text for the staff and the trusted spectator, version 2, kept by the server (`-02`, `-21`, new `-24`, migration 016). |
 | 1.5 | 2026-12-27 | Lot C review (audit 2026-12-27): only paths of the backlog in comments. No requirement changes. |
 | 1.6 | 2026-12-28 | Video view keeps no name: the new first-name line of the timeline card is hidden there too (VIDEO-16 unchanged). |
+| 1.7 | 2026-12-31 | Twitch example channel « volleyesclub » (was volleyliveclub), after the VollEYes rename (UI-SPECTATOR-VIDEO-03) |

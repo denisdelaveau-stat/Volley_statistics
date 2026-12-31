@@ -174,7 +174,7 @@ def test_14_11_14_14_names_of_the_product():
     # The user guides are published from site/downloads/ (one copy, audit lot F); the database guide stays in docs/.
     for f in ("VollEYes_Guide_Utilisateur_FR.pdf", "VollEYes_User_Guide_EN.pdf"):
         assert (ROOT / "site" / "downloads" / f).exists(), f
-    assert (ROOT / "docs" / "VolleyHorizon_Base_de_donnees.pdf").exists()
+    assert (ROOT / "docs" / "VollEYes_Base_de_donnees.pdf").exists()
 
 
 # ---- 13: layout of the main screens: nothing wider than the screen, in both languages and both themes
