@@ -1055,3 +1055,11 @@ html body #homeScreen .home-brand .brand-logo {
   width: 158px;
   height: auto;
 }
+/* In portrait the photograph of the net runs behind the logo and the white signature: a dense dark halo, tight on
+   the letters, keeps them readable (variant A, product owner, 2026-12-31). Landscape keeps its plain blue ground. */
+@media (max-aspect-ratio: 1/1) {
+  #homeScreen .home-brand :is(.brand-logo, .brand-signature) {
+    filter: drop-shadow(0 0 2px rgba(2, 12, 34, 1)) drop-shadow(0 1px 6px rgba(2, 12, 34, 0.95))
+      drop-shadow(0 0 14px rgba(2, 12, 34, 0.8));
+  }
+}

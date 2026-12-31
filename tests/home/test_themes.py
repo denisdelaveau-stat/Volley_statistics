@@ -281,3 +281,16 @@ def test_three_themes_and_migration_of_ciment_and_intense(browser):
         assert page.evaluate(f"JSON.parse(localStorage.getItem('{THEME_KEY}'))") == "light"
     assert errors == []
     page.close()
+
+
+def test_in_portrait_the_logo_and_signature_have_a_dark_halo_over_the_photograph(browser):
+    """UI-HOME-36: the net of the photograph runs behind the brand in portrait; landscape keeps a plain ground."""
+    page, errors = open_home(browser)
+    for selector in (".home-brand .brand-logo", ".home-brand .brand-signature"):
+        halo = page.locator(selector).evaluate("e => getComputedStyle(e).filter")
+        assert halo.count("drop-shadow") == 3, halo
+    page.set_viewport_size({"width": 844, "height": 390})
+    page.wait_for_timeout(100)
+    assert page.locator(".home-brand .brand-signature").evaluate("e => getComputedStyle(e).filter") == "none"
+    assert errors == []
+    page.close()
