@@ -9,7 +9,9 @@
    - language: the choice made in Settings (VolleyDomain.STORAGE.language); without one, the language of the device
      when the app has it, else English.
    - LANGUAGES: the 9 languages of the product, in the order of the list, with their own name and flag; SUPPORTED: the
-     ones whose dictionary is loaded, the only ones offered.
+     ones the app has, the only ones offered: fr and en always loaded by the page, the others (ON_DEMAND) loaded on
+     demand: while the page is parsed, the dictionary of the current language is written right after this script
+     (same origin, so the CSP allows it), and runs before the scripts of the page.
    Spec: docs/specs/SYS-I18N.md. */
 (function () {
   'use strict';
@@ -61,11 +63,13 @@
     { code: 'tr', name: 'Türkçe' },
     { code: 'nl', name: 'Nederlands' },
   ];
-  var messages = window.VolleyI18nMessages || {},
+  // Dictionaries js/i18n/<code>.js that the page does not load itself: only the one of the current language is loaded.
+  var ON_DEMAND = ['de', 'it', 'es', 'pl', 'el', 'tr', 'nl'];
+  var messages = (window.VolleyI18nMessages = window.VolleyI18nMessages || {}),
     SUPPORTED = LANGUAGES.map(function (l) {
       return l.code;
     }).filter(function (code) {
-      return !!messages[code];
+      return !!messages[code] || ON_DEMAND.indexOf(code) > -1;
     }),
     DEFAULT = 'fr', // the language of the texts written in the HTML, and the last fallback
     FALLBACK = 'en', // the language of a device the app does not speak
@@ -92,6 +96,10 @@
     return supported(stored) ? stored : deviceLanguage();
   }
   var current = lang();
+  // The dictionary of a language loaded on demand; when it cannot load (offline, never cached), t() falls back to
+  // English, then French.
+  if (!messages[current] && ON_DEMAND.indexOf(current) > -1 && document.readyState === 'loading' && document.write)
+    document.write('<script src="js/i18n/' + current + '.js"></script>');
 
   function flag(code) {
     var f = FLAG[code];
@@ -153,6 +161,7 @@
 
   window.VolleyI18n = {
     SUPPORTED: SUPPORTED,
+    ON_DEMAND: ON_DEMAND,
     LANGUAGES: LANGUAGES,
     DEFAULT: DEFAULT,
     FALLBACK: FALLBACK,
