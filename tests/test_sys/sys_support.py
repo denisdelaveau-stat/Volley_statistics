@@ -107,6 +107,8 @@ class Device:
         if p.evaluate("!!localStorage.getItem('volleyCapture.match.v1')"):  # a match is open: back to the home
             p.goto(APP_URI)
             p.wait_for_timeout(500)
+        # the session comes back asynchronously after a reload; the wizard renders "synchronised" disabled until then
+        p.wait_for_function("() => !!(window.VolleyAccount && window.VolleyAccount.signedIn())", timeout=20000)
         p.click("#homeSetupCapture")
         p.click("#setupMatchCapture")
         p.click("#homeNew")
@@ -115,7 +117,9 @@ class Device:
         p.click("#suNext")  # « Que vas-tu saisir ? » : COMPLET by default
         p.select_option("#suTeamSelect", team)
         p.fill("#suOpp", opponent)
-        p.click('[data-capture-mode="synchronized"]')  # 1.1: the scorer chooses « synchronisé »
+        sync_btn = p.locator('[data-capture-mode="synchronized"]')
+        assert sync_btn.is_enabled(), "synchronised capture disabled: signed out or club quota full on the test project"
+        sync_btn.click()  # 1.1: the scorer chooses « synchronisé »
         assert p.locator('[data-capture-mode="synchronized"]').get_attribute("aria-pressed") == "true"
         try:
             match = finish_wizard(p)

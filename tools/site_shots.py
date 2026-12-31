@@ -65,6 +65,7 @@ def main():
     args = ap.parse_args()
     out, only = Path(args.out), set(filter(None, args.only.split(",")))
 
+    import account_support
     import conftest
     import library_support as lib
     import spectator_support as spec
@@ -181,6 +182,57 @@ def main():
                 page.reload()
                 page.wait_for_timeout(1500)
                 save(page.screenshot(animations="disabled"), o / "26_spectator_video.jpg", (780, 1688))
+                page.close()
+
+            # Pictures of the user guides only (tools/guide_pdf.py): the home of each profile, the given role, the
+            # account card, the type of account at the sign-up, the entry modes of an individual.
+            for role, name in (("spectator", "guide_home_visitor"), ("person", "guide_home_individual"), ("admin", "guide_home_admin")):
+                if want(name):
+                    page = browser(role=None).new_page(viewport=IPHONE)
+                    page.add_init_script(account_support.STUB)
+                    if role != "spectator":  # an individual and an administrator are signed in: no sign-in buttons
+                        page.add_init_script("window.__session = { user: { id: 'u1', email: 'demo@example.org' } };")
+                    page.goto(conftest.BLANK_URI.replace("tests/support/blank.html", "index.html"))
+                    page.evaluate("localStorage.clear(); sessionStorage.clear()")
+                    page.evaluate("localStorage.setItem('volleyLive.syncConfig.v1', JSON.stringify({url: 'https://x.supabase.co', key: 'sb_publishable_test'}))")
+                    page.reload()
+                    page.evaluate(f"VolleyRole.set('{role}')")
+                    page.wait_for_timeout(900)
+                    save(page.screenshot(animations="disabled"), o / f"{name}.jpg", (780, 1688))
+                    if role == "person" and want("guide_settings_role"):
+                        page.locator("#homeSettings").click()
+                        page.wait_for_timeout(500)
+                        save(page.locator(".su-role").screenshot(animations="disabled"), o / "guide_settings_role.jpg")
+                    if role == "spectator" and want("guide_settings_account"):
+                        page.locator("#homeSettings").click()
+                        page.wait_for_timeout(400)
+                        page.locator("[data-account-fold]").click()
+                        page.wait_for_timeout(300)
+                        save(page.locator("#accountCard").screenshot(animations="disabled"), o / "guide_settings_account.jpg")
+                    if role == "person" and want("guide_entry_modes"):
+                        page.goto(conftest.BLANK_URI.replace("tests/support/blank.html", "index.html"))
+                        page.evaluate("VolleyRole.set('person')")
+                        page.click("#homeSetupCapture")
+                        page.click("#setupMatchCapture")
+                        page.click("#homeNew")
+                        page.wait_for_timeout(600)
+                        save(page.screenshot(animations="disabled"), o / "guide_entry_modes.jpg", (780, 1688))
+                    page.close()
+            if want("guide_signup_types"):
+                page = browser(role=None).new_page(viewport=IPHONE)
+                page.add_init_script("localStorage.setItem('volleyLive.syncConfig.v1', %s);" % json.dumps(CONFIG))
+                page.route("**/vendor/supabase/supabase.js", lambda r: r.fulfill(content_type="text/javascript", body=(
+                    "window.supabase = { createClient: function () { return { rpc: function () { return Promise.resolve({ data: [] }); },"
+                    " auth: { getSession: function () { return Promise.resolve({ data: { session: null } }); },"
+                    " onAuthStateChange: function () { return { data: { subscription: { unsubscribe: function () {} } } }; } } }; } };")))
+                page.goto((ROOT / "connexion.html").as_uri() + ("" if lang == "fr" else "?lang=en"))
+                page.wait_for_timeout(500)
+                if lang != "fr" and page.locator("[data-lang=en], #langEn, button:has-text('EN')").count():
+                    page.locator("[data-lang=en], #langEn, button:has-text('EN')").first.click()
+                page.click("#tabUp")
+                page.check("#kSolo")
+                page.wait_for_timeout(400)
+                save(page.screenshot(animations="disabled"), o / "guide_signup_types.jpg", (780, 1688))
                 page.close()
 
             if any(want(n) for n in ("29_admin_console", "30_console_members", "31_console_invite")):

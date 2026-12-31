@@ -37,8 +37,9 @@ pre { background: #f2f4f8; padding: 8px; font-size: 8.4pt; white-space: pre-wrap
 """
 
 
-def main():
-    text = SRC.read_text(encoding="utf-8")
+def render(src: Path, out: Path, footer: str, lang: str = "fr", extra_css: str = "", logo: bool = True):
+    """Markdown file -> PDF (A4). Relative image paths are read from the folder of the Markdown file."""
+    text = src.read_text(encoding="utf-8")
     blocks = []
 
     def keep(m):
@@ -48,15 +49,21 @@ def main():
         return f"\n\nMERMAIDBLOCK{len(blocks) - 1}\n\n"
 
     text = re.sub(r"```mermaid\n(.*?)```", keep, text, flags=re.S)
-    body = markdown.markdown(text, extensions=["tables", "fenced_code"])
+    body = markdown.markdown(text, extensions=["tables", "fenced_code", "md_in_html"])
     for i, b in enumerate(blocks):
         body = body.replace(f"<p>MERMAIDBLOCK{i}</p>", f'<div class="mermaid">{html.escape(b)}</div>')
-    logo = (ROOT / "images" / "brand" / "volleyes-light.svg").as_uri()
-    page_html = f"""<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><style>{CSS}</style>
-<script src="{MERMAID}"></script></head><body><div class="brand"><img src="{logo}" alt="VollEYes"></div>{body}
-<script>mermaid.initialize({{ startOnLoad: false, theme: 'neutral' }});
-mermaid.run().then(() => {{ document.body.dataset.ready = '1'; }});</script></body></html>"""
-    tmp = ROOT / "docs" / ".db_pdf.html"
+    brand = ""
+    if logo:
+        brand = f'<div class="brand"><img src="{(ROOT / "images" / "brand" / "volleyes-light.svg").as_uri()}" alt="VollEYes"></div>'
+    script = ""
+    if blocks:
+        script = (f'<script src="{MERMAID}"></script><script>mermaid.initialize({{ startOnLoad: false, theme: \'neutral\' }});'
+                  "mermaid.run().then(() => { document.body.dataset.ready = '1'; });</script>")
+    else:
+        script = "<script>document.body.dataset.ready = '1';</script>"
+    page_html = f"""<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><style>{CSS}{extra_css}</style></head>
+<body>{brand}{body}{script}</body></html>"""
+    tmp = src.parent / ".pdf_render.html"
     tmp.write_text(page_html, encoding="utf-8")
     try:
         with sync_playwright() as p:
@@ -64,15 +71,20 @@ mermaid.run().then(() => {{ document.body.dataset.ready = '1'; }});</script></bo
             page = browser.new_page()
             page.goto(tmp.as_uri())
             page.wait_for_selector("body[data-ready='1']", timeout=30000)
-            page.pdf(path=str(OUT), format="A4", print_background=True, display_header_footer=True,
+            page.wait_for_load_state("load")
+            page.pdf(path=str(out), format="A4", print_background=True, display_header_footer=True,
                      header_template="<span></span>",
                      footer_template="<div style='font:8px Arial;width:100%;text-align:center;color:#6b7a90'>"
-                                     "VollEYes · Base de données · <span class='pageNumber'></span>/<span class='totalPages'></span></div>",
+                                     f"{html.escape(footer)} · <span class='pageNumber'></span>/<span class='totalPages'></span></div>",
                      margin={"top": "16mm", "bottom": "18mm", "left": "14mm", "right": "14mm"})
             browser.close()
     finally:
         tmp.unlink(missing_ok=True)
-    print(OUT.relative_to(ROOT), OUT.stat().st_size // 1024, "Ko")
+    print(out.relative_to(ROOT), out.stat().st_size // 1024, "Ko")
+
+
+def main():
+    render(SRC, OUT, "VollEYes · Base de données")
 
 
 if __name__ == "__main__":
