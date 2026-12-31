@@ -31,7 +31,8 @@ def test_the_dump_is_restored_and_checked_before_it_is_encrypted_and_stored():
 
 def test_the_backups_are_kept_thirty_days_in_the_eu():
     assert 'KEEP_DAYS: "30"' in FLOW and "${KEEP_DAYS:-30}" in SCRIPT
-    assert ".eu.r2.cloudflarestorage.com" in SCRIPT
+    # The endpoint is the EU jurisdiction of R2 (a regular expression on the line, not a substring test).
+    assert re.search(r'^endpoint="https://\$\{R2_ACCOUNT_ID\}\.eu\.r2\.cloudflarestorage\.com"$', SCRIPT, re.M)
 
 
 def test_a_pull_request_never_stores_a_backup_and_the_secrets_stay_secrets():

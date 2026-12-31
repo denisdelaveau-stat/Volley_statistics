@@ -46,12 +46,16 @@ do $$ begin
   if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
   if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin; end if;
 end $$;
+-- pg_restore --schema restores the objects of a schema, not the schema itself: auth has to exist first.
+create schema if not exists auth;
 create schema if not exists extensions;
 create extension if not exists pgcrypto with schema extensions;
 SQL
 pg_restore --dbname="$RESTORE_URL" --no-owner --no-privileges --schema=auth --schema=public "$work/db.pgc" \
   > "$work/restore.log" 2>&1 || true
 errors=$(grep -c "^pg_restore: error" "$work/restore.log" || true)
+# The objects that failed, by name only (never the messages: a failed COPY can quote a row, and the log is public).
+grep -o "TOC entry [0-9]*; [0-9]* [0-9]* [A-Z ]* [a-z_]* [a-z_\"]*" "$work/restore.log" | sed 's/^/backup: not restored: /' | sort -u | head -40 || true
 counts "$RESTORE_URL" | sort > "$work/restored.txt"
 
 # Every table of the source is restored with its rows: equal to the count before or after the dump, or between.
