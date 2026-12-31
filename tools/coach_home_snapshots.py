@@ -33,7 +33,7 @@ def main() -> None:
     data = json.loads(MATCH.read_text(encoding="utf-8"))
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch()
-        page = browser.new_page(viewport={"width": 1180, "height": 820}, device_scale_factor=2)
+        page = browser.new_page(locale="fr-FR", viewport={"width": 1180, "height": 820}, device_scale_factor=2)
         errors: list[str] = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto((ROOT / "index.html").as_uri())

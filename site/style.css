@@ -119,12 +119,85 @@ header.nav {
   padding: 8px 16px;
   font-size: 15px;
 }
+/* Choice of language, variant E (SYS-I18N-15): « FR ▾ » in the header opens the list of the languages, each with its
+   flag; the footer lists them all. */
+.lang-flag {
+  width: 20px;
+  height: 14px;
+  flex: none;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #ffffff40;
+  margin-right: 8px;
+}
+.langsel {
+  position: relative;
+}
 .lang {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font: inherit;
   font-size: 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 4px 10px;
+  background: transparent;
   color: var(--mut) !important;
+  cursor: pointer;
+}
+.langmenu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 30;
+  width: 230px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #0d2245;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 12px 30px #0009;
+}
+.langmenu a {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--tx, #e8f0fb);
+  text-decoration: none;
+  font-size: 15px;
+}
+.langmenu a span {
+  flex: 1;
+}
+.langmenu a small {
+  color: var(--mut);
+  font-size: 12px;
+}
+.langmenu a:hover,
+.langmenu a:focus-visible,
+.langmenu a[aria-current] {
+  background: #12305c;
+}
+.langmenu a[aria-current] {
+  font-weight: 700;
+}
+.langfoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  width: 100%;
+}
+.langfoot a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+.langfoot a[aria-current] {
+  font-weight: 700;
+  color: #fff;
 }
 .hero {
   padding: 70px 0 40px;
@@ -416,7 +489,7 @@ footer a {
   .step:nth-child(even) .txt {
     order: 0;
   }
-  .nav nav a:not(.btn):not(.lang) {
+  .nav nav > a:not(.btn) {
     display: none;
   }
   .devices {
@@ -444,6 +517,13 @@ footer a {
   }
   .nav .wrap {
     gap: 10px;
+  }
+  /* the flag of the menu button gives its room to the logo on a phone; the list keeps its flags */
+  .langsel .lang .lang-flag {
+    display: none;
+  }
+  .langsel .lang {
+    padding: 4px 8px;
   }
 }
 

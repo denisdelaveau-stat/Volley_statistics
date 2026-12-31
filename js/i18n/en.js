@@ -35,9 +35,19 @@ window.VolleyI18nMessages.en = {
   'settings.saved': 'Settings saved.',
   'settings.back': '← HOME',
   'settings.save': 'SAVE SETTINGS',
-  // Language names are shown in their own language.
-  'language.fr': 'Français',
-  'language.en': 'English',
+  // Language choice (Settings): the name of each language in the language of the interface, under its own name.
+  'language.name.fr': 'French',
+  'language.name.en': 'English',
+  'language.name.de': 'German',
+  'language.name.it': 'Italian',
+  'language.name.es': 'Spanish',
+  'language.name.pl': 'Polish',
+  'language.name.el': 'Greek',
+  'language.name.tr': 'Turkish',
+  'language.name.nl': 'Dutch',
+  'language.change': 'Change',
+  'language.choose': 'Choose the language',
+  'language.close': 'Close',
   // Home, navigation, Team Management, New Match wizard (static)
   'teams.titleLead': 'TEAM',
   'teams.titleAccent': 'MANAGEMENT',

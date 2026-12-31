@@ -77,7 +77,7 @@ def main() -> int:
     names = list(MATCHES) if args.match == "all" else [args.match]
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_page()
+        page = browser.new_page(locale="fr-FR", locale="fr-FR")
         page.goto((ROOT / "spectator.html").as_uri())
         page.wait_for_function("window.VolleySpectatorParts && window.VolleyWmn")
         for name in names:

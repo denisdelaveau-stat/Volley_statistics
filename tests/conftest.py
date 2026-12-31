@@ -23,6 +23,23 @@ LOCAL_MODE_SCRIPT = (
 )
 
 
+def french_device(browser):
+    """Without a language chosen in Settings, the app follows the language of the device (SYS-I18N-12), and Playwright
+    reports « en-US »: every page and context of the tests gets a French device unless the test names another locale."""
+    new_context, new_page = browser.new_context, browser.new_page
+
+    def context_in_french(*args, **kwargs):
+        kwargs.setdefault("locale", "fr-FR")
+        return new_context(*args, **kwargs)
+
+    def page_in_french(*args, **kwargs):
+        kwargs.setdefault("locale", "fr-FR")
+        return new_page(*args, **kwargs)
+
+    browser.new_context, browser.new_page = context_in_french, page_in_french
+    return browser
+
+
 @pytest.fixture(scope="session")
 def _playwright():
     with sync_playwright() as playwright:
@@ -33,7 +50,7 @@ def _playwright():
 def _chromium(_playwright):
     executable_path = CHROMIUM if CHROMIUM and Path(CHROMIUM).exists() else None
     instance = _playwright.chromium.launch(executable_path=executable_path, headless=True)
-    yield instance
+    yield french_device(instance)
     instance.close()
 
 

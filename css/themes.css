@@ -235,6 +235,126 @@ html:not([data-theme]) #settingsScreen {
   background: var(--th-accent);
   color: var(--th-accent-ink);
 }
+/* Language choice, variant C (SYS-I18N-13): the language chosen and « Changer », which opens a panel at the bottom of
+   the screen with every language, each with its flag, its own name and its name in the language of the interface. */
+.lang-flag {
+  width: 24px;
+  height: 16px;
+  flex: none;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+  margin-right: 10px;
+}
+:root #settingsScreen .lang-current {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+:root #settingsScreen .lang-current strong {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+}
+:root #settingsScreen .lang-change {
+  min-height: 48px;
+  padding: 0 18px;
+  border: 2px solid var(--th-accent);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--th-text);
+  font-size: 16px;
+  font-weight: 800;
+  touch-action: manipulation;
+}
+:root #settingsScreen .lang-dim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.55);
+}
+:root #settingsScreen .lang-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 61;
+  max-width: 560px;
+  max-height: 85vh;
+  margin: 0 auto;
+  overflow-y: auto;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  border: 1px solid var(--th-line-strong);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background: var(--th-surface);
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.5);
+}
+:root #settingsScreen .lang-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+:root #settingsScreen .lang-sheet-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--th-muted);
+}
+:root #settingsScreen .lang-sheet-close {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--th-text);
+  font-size: 20px;
+}
+:root #settingsScreen .lang-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--th-line-strong);
+  border-radius: 12px;
+  overflow: hidden;
+}
+:root #settingsScreen .lang-list li + li {
+  border-top: 1px solid var(--th-line);
+}
+:root #settingsScreen .lang-list button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 0;
+  background: var(--th-surface-2);
+  color: var(--th-text);
+  font-size: 17px;
+  font-weight: 600;
+  text-align: left;
+  touch-action: manipulation;
+}
+:root #settingsScreen .lang-list button.on {
+  font-weight: 800;
+  box-shadow: inset 4px 0 0 var(--th-accent);
+}
+:root #settingsScreen .lang-native {
+  display: flex;
+  align-items: center;
+}
+:root #settingsScreen .lang-list small {
+  font-size: 14px;
+  color: var(--th-muted);
+}
+:root #settingsScreen .lang-check {
+  color: var(--th-accent);
+  font-size: 18px;
+}
 :root #settingsScreen .su-link {
   color: var(--th-accent);
 }

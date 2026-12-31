@@ -78,7 +78,7 @@ def main():
         for dev, vp in DEVICES.items():
             pre = f"{args.theme}-{dev}"
             if "home" in only:
-                page = browser.new_page(viewport=vp)
+                page = browser.new_page(locale="fr-FR", viewport=vp)
                 page.goto(helpers.APP_URI)
                 page.evaluate("() => { localStorage.clear(); localStorage.setItem('volleyLive.role.v1', JSON.stringify('admin')); }")
                 page.reload()
@@ -114,7 +114,7 @@ def main():
                 go = "pg => { const a = document.querySelector('nav a[data-page=' + pg + ']'); if (a) a.click(); return !!a; }"
                 for scheme in ("light", "dark"):
                     cpre = f"{scheme}-{dev}-console"
-                    page = browser.new_page(viewport=vp, color_scheme=scheme)
+                    page = browser.new_page(locale="fr-FR", viewport=vp, color_scheme=scheme)
                     page.route("**/js/sync-account.js", lambda rt: rt.fulfill(content_type="text/javascript", body=body))
                     page.goto(admin_support.ADMIN_URI)
                     page.wait_for_selector(".ad-tile")

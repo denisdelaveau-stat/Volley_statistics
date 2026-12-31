@@ -32,12 +32,12 @@
   "en": "Who it is for"
  },
  "head.09": {
-  "fr": "en/index.html",
-  "en": "../index.html"
+  "fr": "Langue",
+  "en": "Language"
  },
  "head.10": {
-  "fr": "EN",
-  "en": "FR"
+  "fr": "Choisir la langue",
+  "en": "Choose the language"
  },
  "top.01": {
   "fr": "EN DIRECT",
