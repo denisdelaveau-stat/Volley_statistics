@@ -336,3 +336,38 @@ def test_the_whole_way_from_the_application_to_the_signed_in_application(browser
     page.wait_for_function("VolleyAccount.signedIn()", timeout=9000)
     assert page.evaluate("VolleyAccount.state().email") == "paul@exemple.fr"
     assert "admin.html" not in page.url and errors == []
+
+
+def test_signed_out_the_home_offers_sign_in_and_sign_up_above_the_settings(browser):
+    # UI-HOME-34 (product owner, 2026-12-31, variant C): a newcomer does not look for the account in the Settings.
+    page, errors = open_app(browser)
+    box = page.locator("#homeSignIn")
+    assert box.is_visible()
+    assert page.locator("#homeSignInBtn").inner_text() == "SE CONNECTER"
+    assert page.locator("#homeSignUpBtn").inner_text() == "CRÉER UN COMPTE"
+    assert box.bounding_box()["y"] < page.locator("#homeSettings").bounding_box()["y"], "above « RÉGLAGES »"
+    assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
+    page.locator("#homeSignInBtn").click()
+    assert page.locator("#settingsScreen").is_visible()
+    assert page.locator("#accEmail").is_visible(), "the account card opens unfolded"
+    assert page.evaluate("document.activeElement.id") == "accEmail"
+    page.goto(APP_URI)
+    page.route("**/connexion.html*", lambda r: r.fulfill(content_type="text/html", body="<title>connexion</title>"))
+    page.locator("#homeSignUpBtn").click()
+    page.wait_for_url("**/connexion.html?inscription&app")
+    assert errors == []
+
+
+def test_signed_in_or_without_a_server_the_home_has_no_sign_in_buttons(browser):
+    page, errors = open_app(browser, configured=False)
+    assert page.locator("#homeSignIn").is_hidden()
+    page.close()
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.add_init_script(STUB)
+    page.add_init_script("window.__session = { user: { id: 'u1', email: 'coach@exemple.com' } };")
+    page.goto(APP_URI)
+    page.evaluate("localStorage.setItem('volleyLive.syncConfig.v1', JSON.stringify({url: 'https://x.supabase.co', key: 'sb_publishable_test'}))")
+    page.reload()
+    page.wait_for_timeout(400)
+    assert page.locator("#homeAccountPill").is_visible()
+    assert page.locator("#homeSignIn").is_hidden()

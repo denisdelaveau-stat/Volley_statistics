@@ -288,6 +288,10 @@
         ? t('home.account.title', { email: s.email })
         : '';
     el.setAttribute('aria-label', el.title);
+    // Signed out, the home offers « SE CONNECTER » and « CRÉER UN COMPTE » above « RÉGLAGES » (UI-HOME-34): a newcomer
+    // does not look for the account in the Settings. Not while an address waits for its confirmation (the pill says it).
+    var box = $('homeSignIn');
+    if (box) box.hidden = s.status === 'SIGNED_IN' || !!waits || !A.configured();
   }
   // The sign-in. « CRÉER UN COMPTE » opens « Connexion » instead, which asks the type of account first (UI-HOME-33).
   function signIn() {
@@ -535,6 +539,22 @@
   A.onChange(function (s) {
     if (s.status === 'SIGNED_IN') loadClubs();
   });
+  // « SE CONNECTER » of the home opens the Settings on the unfolded account card, the e-mail field focused.
+  var homeIn = $('homeSignInBtn');
+  if (homeIn)
+    homeIn.addEventListener('click', function () {
+      unfolded = true;
+      var b = $('homeSettings');
+      if (b) b.click();
+      redraw();
+      var mail = $('accEmail');
+      if (mail) mail.focus();
+    });
+  var homeUp = $('homeSignUpBtn');
+  if (homeUp)
+    homeUp.addEventListener('click', function () {
+      window.location.href = 'connexion.html?inscription&app';
+    });
   var open = $('homeAccountPill');
   if (open)
     open.addEventListener('click', function () {
