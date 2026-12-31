@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.43 |
+| Version | 1.44 |
 | Applies to | VollEYes v1.30.0 |
 | Last review | 2026-12-31 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
@@ -76,6 +76,7 @@ it, the navigation between screens, and Settings.
 | `UI-HOME-33` | **Type of account** (variant B, product owner 2026-12-30). « CRÉER UN COMPTE » of the account card opens the sign-up of « Connexion » (back arrow to the application), which asks first who the person is, in a list: « Un particulier » (e-mail, password, age, privacy), « Un joueur » (« Bientôt », not selectable until the club can validate a player), « Staff d’un club » (explains the invitation by the club), « Un club » (the club request). | Product owner |
 | `UI-HOME-34` | **Sign in from the home** (product owner 2026-12-31, variant C: « connexion est caché dans Réglages, ce qui peut être déroutant pour de nouveaux arrivants »). Signed out, with the server configured, the home shows two buttons side by side above « RÉGLAGES »: « SE CONNECTER » (filled, accent colour) opens Settings on the unfolded account card with the e-mail field focused, « CRÉER UN COMPTE » (outlined) opens the sign-up of « Connexion » like the account card (`-33`). Hidden when signed in and while an address waits for its confirmation (the pill of `-20` says it). | Product owner |
 | `UI-HOME-35` | **Coloured tiles of the cards** (product owner 2026-12-31, variant B). The icon of each card of the home, of « Préparation & saisie » and of « Analyse & consultation » is a drawn white pictogram (inline SVG) on a glossy gradient tile, one colour per function, the same in every theme: cyan for the capture (board and pen), violet for the analysis (chart), gold for watching (eye with a ball), green for the clubs (crest), grey for the Settings (gear), blue for the teams and the match library, teal for the reports. | Product owner |
+| `UI-HOME-36` | **Readable signature on the photograph** (variant A, product owner 2026-12-31). In portrait, where the photograph of the net runs behind the brand, the VollEYes logo and the signature « See Beyond the Score » carry a dense dark halo tight on the letters; in landscape and on a computer they sit on the plain blue ground without it. | Product owner |
 
 ## 5. States, errors and edge cases
 
@@ -136,6 +137,7 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | `UI-HOME-33` | tests/home/test_account.py::test_create_an_account_opens_the_choice_of_the_type_of_account, tests/home/test_connexion_page.py::test_the_sign_up_asks_the_type_of_account_first |
 | `UI-HOME-34` | tests/home/test_account.py::test_signed_out_the_home_offers_sign_in_and_sign_up_above_the_settings, tests/home/test_account.py::test_signed_in_or_without_a_server_the_home_has_no_sign_in_buttons |
 | `UI-HOME-35` | tests/home/test_home.py::test_the_cards_show_a_coloured_tile_with_a_drawn_pictogram |
+| `UI-HOME-36` | tests/home/test_themes.py::test_in_portrait_the_logo_and_signature_have_a_dark_halo_over_the_photograph |
 
 ## 10. History
 
@@ -185,3 +187,4 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.41 | 2026-12-31 | Launch animation back to the dawn on the ball, with the ball of the official logo (UI-HOME-21) |
 | 1.42 | 2026-12-31 | UI-HOME-34: « SE CONNECTER » and « CRÉER UN COMPTE » on the home when signed out |
 | 1.43 | 2026-12-31 | UI-HOME-35: coloured tiles with drawn pictograms on the cards |
+| 1.44 | 2026-12-31 | Home: a dark halo on the logo and the signature in portrait (variant A, UI-HOME-36) |
