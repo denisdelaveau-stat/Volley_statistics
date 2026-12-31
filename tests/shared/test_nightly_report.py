@@ -3,14 +3,22 @@ the verdict, the problems to handle (a real failure, an unstable test that passe
 a slow test, an expired quarantine, a vulnerable dependency), every test with its time, the text escaped; the mail has
 the subject « Nightly Non Regression » and is not sent without its secrets."""
 import datetime as dt
+import importlib.util
 import json
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
-import nightly_report  # noqa: E402
-import send_report  # noqa: E402
+
+
+def _tool(name):
+    spec = importlib.util.spec_from_file_location(name + "_tool", ROOT / "tools" / (name + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+nightly_report = _tool("nightly_report")
+send_report = _tool("send_report")
 
 UNIT = """<?xml version="1.0"?><testsuites>
 <testcase name="adds" time="0.01" classname="test" file="D:\\repo\\tests\\unit\\a.test.js"/>
