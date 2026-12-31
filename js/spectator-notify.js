@@ -126,8 +126,9 @@
     var acc = A(),
       clubId = (token && token.p_club) || (!(token && token.p_team) && isPublic() && target ? target.clubId : null),
       teamId = clubId ? null : (token && token.p_team) || (isPublic() && target ? target.teamId : null),
+      // The club of a club page: the teams chosen in the sheet (null: the whole club and its future teams, 054).
       args = clubId
-        ? { p_club: clubId }
+        ? { p_club: clubId, p_teams: token && token.p_club ? token.p_teams || null : (target && target.choice) || null }
         : teamId
           ? { p_team: teamId }
           : token || { p_token: link.token, p_match_id: matchArg() };
@@ -137,7 +138,7 @@
       draw();
     }
     return Promise.resolve(
-      acc.client().rpc(clubId ? 'follow_public_club' : teamId ? 'follow_public_team' : 'notify_from_share', args)
+      acc.client().rpc(clubId ? 'set_club_follow' : teamId ? 'follow_public_team' : 'notify_from_share', args)
     ).then(
       function (r) {
         if (r && r.error) {
@@ -154,7 +155,9 @@
         try {
           window.dispatchEvent(
             clubId
-              ? new CustomEvent('volley:club-followed', { detail: { clubId: d.clubId || clubId } })
+              ? new CustomEvent('volley:club-followed', {
+                  detail: { clubId: d.clubId || clubId, all: !args.p_teams, teams: args.p_teams || null },
+                })
               : new CustomEvent('volley:team-followed', { detail: { teamId: d.teamId || teamId } })
           );
         } catch (e) {
@@ -209,6 +212,7 @@
           token: link.token,
           teamId: isPublic() && target ? target.teamId || null : null,
           clubId: isPublic() && target ? target.clubId || null : null,
+          teams: isPublic() && target && target.clubId ? target.choice || null : null,
           matchId: matchArg(),
         })
       );
@@ -243,7 +247,7 @@
       dropPending();
       follow(
         p.clubId
-          ? { p_club: p.clubId }
+          ? { p_club: p.clubId, p_teams: p.teams || null }
           : p.teamId
             ? { p_team: p.teamId }
             : { p_token: p.token, p_match_id: p.matchId || null }
@@ -275,9 +279,25 @@
       }
       if (what === 'link' || what === 'resend') return sendLink();
       if (what === 'signin') return signIn();
+      if (what === 'choose') return choose();
+      if (what === 'leave') return leave();
     });
     d.addEventListener('change', function (e) {
-      if (e.target.id !== 'notifyAge') return;
+      var el = e.target;
+      if (sheet && sheet.pick && target && target.teams && el.hasAttribute('data-notify-all')) {
+        sheet.pick.all = el.checked;
+        if (el.checked)
+          target.teams.forEach(function (x) {
+            sheet.pick.ids[x.id] = true;
+          });
+        return syncPick();
+      }
+      if (sheet && sheet.pick && el.hasAttribute('data-notify-pick')) {
+        sheet.pick.ids[el.getAttribute('data-notify-pick')] = el.checked;
+        if (!el.checked) sheet.pick.all = false;
+        return syncPick();
+      }
+      if (el.id !== 'notifyAge') return;
       keep();
       draw();
     });
@@ -366,13 +386,141 @@
         follow(null);
       });
   }
+  // ------------------------------------------------------------------ the teams of a club (club page, 054)
+  // « Toutes les équipes (et les futures) » or one box per public team; the count names the button.
+  function picked() {
+    return (target.teams || [])
+      .filter(function (x) {
+        return sheet.pick.ids[x.id];
+      })
+      .map(function (x) {
+        return x.id;
+      });
+  }
+  function chooseLabel() {
+    var n = picked().length;
+    if (target.followed) {
+      if (sheet.pick.all) return t('clubPage.follow.saveAll');
+      return n === 1 ? t('clubPage.follow.saveOne') : t('clubPage.follow.saveN', { n: n });
+    }
+    if (sheet.pick.all) return t('clubPage.followClub');
+    return n === 1 ? t('clubPage.follow.goOne') : t('clubPage.follow.goN', { n: n });
+  }
+  // The boxes change without drawing the sheet again (the focus stays on the box touched).
+  function syncPick() {
+    var d = document.getElementById('notifySheet'),
+      all = d && d.querySelector('[data-notify-all]'),
+      go = d && d.querySelector('[data-notify="choose"]');
+    if (!d) return;
+    if (all) all.checked = !!sheet.pick.all;
+    Array.prototype.forEach.call(d.querySelectorAll('[data-notify-pick]'), function (b) {
+      b.checked = !!sheet.pick.ids[b.getAttribute('data-notify-pick')];
+    });
+    if (go) {
+      go.textContent = chooseLabel();
+      go.disabled = !!sheet.busy || (!sheet.pick.all && !picked().length);
+    }
+  }
+  function choose() {
+    if (!sheet.pick.all && !picked().length) return;
+    target.choice = sheet.pick.all ? null : picked();
+    if (signedIn()) return follow(null);
+    sheet.mode = 'signin';
+    sheet.message = '';
+    draw();
+  }
+  // « NE PLUS SUIVRE LE CLUB »: the subscription and every team of the club (leave_club, 006).
+  function leave() {
+    var club = target.club,
+      clubId = target.clubId;
+    sheet.busy = true;
+    sheet.message = t('spectator.notify.working');
+    draw();
+    return Promise.resolve(A().client().rpc('leave_club', { p_club: clubId })).then(
+      function (r) {
+        if (r && r.error) {
+          if (!sheet) return false;
+          sheet.busy = false;
+          sheet.message = t('spectator.notify.failed');
+          draw();
+          return false;
+        }
+        if (target) target.followed = false;
+        try {
+          window.dispatchEvent(new CustomEvent('volley:club-left', { detail: { clubId: clubId } }));
+        } catch (e) {
+          /* the club page shows it at its next read */
+        }
+        closeSheet();
+        showToast({ text: t('clubPage.follow.left', { club: club }), tone: 'info' });
+        return true;
+      },
+      function () {
+        if (!sheet) return false;
+        sheet.busy = false;
+        sheet.message = t('spectator.notify.failed');
+        draw();
+        return false;
+      }
+    );
+  }
+  function drawTeams() {
+    var pk = sheet.pick,
+      off = sheet.busy ? ' disabled' : '';
+    return (
+      '<h3 id="notifySheetTitle">' +
+      esc(
+        target.followed
+          ? t('clubPage.follow.manageTitle', { club: target.club })
+          : t('clubPage.follow.title', { club: target.club })
+      ) +
+      '</h3><p>' +
+      esc(target.followed ? t('clubPage.follow.manageText') : t('clubPage.follow.text')) +
+      '</p><div class="notify-teams"><label class="notify-pick notify-pick-all"><input type="checkbox" data-notify-all' +
+      (pk.all ? ' checked' : '') +
+      off +
+      '><span>' +
+      esc(t('clubPage.follow.all')) +
+      '</span></label>' +
+      (target.teams || [])
+        .map(function (x) {
+          return (
+            '<label class="notify-pick"><input type="checkbox" data-notify-pick="' +
+            esc(x.id) +
+            '"' +
+            (pk.ids[x.id] ? ' checked' : '') +
+            off +
+            '><span>' +
+            esc(x.name) +
+            '</span></label>'
+          );
+        })
+        .join('') +
+      '</div><button type="button" class="notify-primary notify-wide" data-notify="choose"' +
+      (sheet.busy || (!pk.all && !picked().length) ? ' disabled' : '') +
+      '>' +
+      esc(chooseLabel()) +
+      '</button>' +
+      (target.followed
+        ? '<button type="button" class="notify-secondary notify-wide notify-leave" data-notify="leave"' +
+          off +
+          '>' +
+          esc(t('clubPage.follow.leave')) +
+          '</button>'
+        : '') +
+      '<button type="button" class="notify-later" data-notify="close">' +
+      esc(t('common.close')) +
+      '</button>'
+    );
+  }
   function draw() {
     if (!sheet || !target) return closeSheet();
     var d = dialog(),
       team = esc(target.team),
       h = '<div class="notify-inner"><div class="notify-grip" aria-hidden="true"></div>',
       off = sheet.busy ? ' disabled' : '';
-    if (sheet.mode === 'prompt')
+    if (sheet.mode === 'teams') h += drawTeams();
+    else if (sheet.mode === 'prompt')
       h +=
         '<h3 id="notifySheetTitle">' +
         esc(t('spectator.notify.promptTitle', { team: target.team })) +
@@ -558,11 +706,28 @@
       target = team;
       ask();
     },
-    // The whole club of a club page (P7): { clubId, club }; the sheets name the club.
+    // The club of a club page (P7, 054): { clubId, club, teams: [{ id, name, followed }], followed, all }. The sheet
+    // chooses the teams first: « Toutes les équipes (et les futures) » ticked when the club is not followed yet;
+    // followed, it shows the teams followed now and « NE PLUS SUIVRE LE CLUB ».
     followClub: function (club) {
       if (!club || !club.clubId || !isPublic()) return;
-      target = { clubId: club.clubId, team: club.club, club: club.club, followed: false };
-      ask();
+      var teams = club.teams || [],
+        all = club.followed ? !!club.all : true,
+        ids = {};
+      teams.forEach(function (x) {
+        if (all || x.followed) ids[x.id] = true;
+      });
+      target = { clubId: club.clubId, team: club.club, club: club.club, followed: !!club.followed, teams: teams };
+      sheet = {
+        mode: 'teams',
+        email: '',
+        age: false,
+        password: '',
+        message: '',
+        busy: false,
+        pick: { all: all, ids: ids },
+      };
+      draw();
     },
   };
   // The first read of the match may come before this file is loaded.

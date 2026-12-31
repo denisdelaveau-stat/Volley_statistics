@@ -52,8 +52,12 @@ window.__dir = %s; window.__page = %s; window.__down = false;
         if (window.__down) return Promise.reject(new TypeError('Failed to fetch'));
         if (name === 'club_directory') return Promise.resolve({ data: window.__dir });
         if (name === 'club_public_page') return Promise.resolve({ data: window.__page });
-        if (name === 'follow_public_club') { window.__clubFollowed = true;
-          return Promise.resolve({ data: { clubId: args.p_club, club: 'AS Biot Volley', followed: true } }); }
+        if (name === 'set_club_follow') { window.__clubFollowed = !args.p_teams;
+          window.__page.teams.forEach(function (t) { t.followed = !args.p_teams || args.p_teams.indexOf(t.id) >= 0; });
+          return Promise.resolve({ data: { clubId: args.p_club, club: 'AS Biot Volley', followed: true, all: !args.p_teams } }); }
+        if (name === 'leave_club') { window.__clubFollowed = false;
+          window.__page.teams.forEach(function (t) { t.followed = false; });
+          return Promise.resolve({ data: null }); }
         if (name === 'club_followed') return Promise.resolve({ data: !!window.__clubFollowed });
         if (name === 'team_public_results') return Promise.resolve({ data: (window.__results || {})[args.p_team] || [] });
         if (name === 'team_public_standings') return Promise.resolve({ data: (window.__standings || {})[args.p_team] || null });

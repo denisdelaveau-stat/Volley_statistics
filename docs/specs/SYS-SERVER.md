@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SERVER` |
 | Status | Current |
-| Version | 1.28 |
+| Version | 1.29 |
 | Applies to | VollEYes v1.29.0 |
 | Last review | 2026-12-31 |
 | Source of truth | `supabase/migrations/001_core.sql` to `018_notification_claim.sql`, `supabase/functions/notify-match-start/`, `supabase/tests/database/` (pgTAP), `supabase/apply-remote.mjs`, `supabase/tests/run-remote.mjs` |
@@ -74,6 +74,7 @@ carries them.
 | `SYS-SERVER-38` | **Accounts of the platform** (migration 051, product owner 2026-12-30). `admin_accounts` returns `confirmedAt` (null while the address is not confirmed). `admin_delete_account` (platform administrator only, preview in `admin_account_deletion_preview`) erases the account and its personal space; its matches in a club are handed to an administrator of the club. Refused: one's own account and any platform administrator (`PLATFORM_ACCOUNT`), the only administrator of a club, alone in it or not (`ONLY_ADMIN`): a club is never erased with an account. | UI-ADMIN-73 |
 | `SYS-SERVER-39` | **Confirmation told to the device** (migration 052, product owner 2026-12-30). `signup_confirmed(token)` answers a visitor whether the sign-up made with this random token of 64 hexadecimal characters is confirmed, for 7 days. An address is never accepted: nobody learns whether an address has an account. | SYS-SHARE-54 |
 | `SYS-SERVER-40` | **Visitor rights** (migration 053, 2026-12-31): every function of the schema public that `anon` can execute and is not one of the 16 reviewed public functions (SYS-SEC-16) loses the right of `anon` and `PUBLIC`; a right that signed-in accounts held only through `PUBLIC` is granted to `authenticated` first. Generic and idempotent. | SYS-SEC-16 |
+| `SYS-SERVER-41` | **Follow a club by choosing its teams** (migration 054, product owner 2026-12-31). `set_club_follow(p_club, p_teams)` (signed in, listed club): `p_teams` null follows the whole club as `follow_public_club` (`all_teams`, also the teams made public later); a list follows only the public teams of this club found in it (`all_teams` false, no future team) and drops the follows of the other teams of the club; an id of another club or of a team by link is ignored; no team of the club left gives `NO_TEAM`. Stopping is `leave_club` (006). | UI-SPECTATOR-23 |
 
 ## 5. States, errors and edge cases
 
@@ -123,6 +124,7 @@ carries them.
 | `045_club_owner` | Column `clubs.owner_id`, trigger `clubs_set_owner`, table `club_owner_transfers`; `propose_club_transfer`, `cancel_club_transfer`, `accept_club_transfer`, `claim_club_owner`, `leave_staff`; `set_member`, `remove_member`, `admin_club_members` replaced (`-31`). |
 | `046_invitation_welcome` | `invitation_welcome` (`-32`). |
 | `049_security_pass` | Security pass of the audit of 2026-12-27: `register_match_team` and `link_planned_match` need `sees_match`; `set_member` changes a role only; `create_invitation` (002) revoked; `invitation_preview`, `decline_invitation`, `accept_invitation` need a confirmed address and an invitation with an address (`-35`). |
+| `054_club_follow_choice` | `set_club_follow(p_club, p_teams)` (authenticated): the whole club (`p_teams` null) or the chosen public teams only (`-41`). |
 | `041_no_photos` | No photo of a team or a player: paths and consents cleared, `admin_set_media` takes the logo only (`NO_PHOTO`), `team_media` gives the logo only (SYS-SERVER-21). |
 
 A second device rebuilds the capture document from the events (`js/sync-document.js`): the last match object, the
@@ -175,6 +177,7 @@ the user as is.
 | `SYS-SERVER-38` | pgTAP `supabase/tests/database/051_account_status.test.sql` (18 checks: rights, status, refusals, preview, matches kept and erased) |
 | `SYS-SERVER-39` | pgTAP `supabase/tests/database/052_signup_confirmed.test.sql` (7 checks) |
 | `SYS-SERVER-40` | pgTAP `supabase/tests/database/zz_isolation.test.sql` (check 9: the functions a visitor can execute) |
+| `SYS-SERVER-41` | pgTAP `054_club_follow_choice.test.sql` (12 checks: guest and unlisted club refused, a choice follows only the public team of this club, a choice is not the whole club, no team and empty choice refused, the whole club then back to a choice drops the other team and no future team, leaving drops everything) |
 
 ## 10. History
 
@@ -213,3 +216,4 @@ the user as is.
 | 1.26 | 2026-12-30 | Migration 051: the state of the address of an account, and its deletion by the platform administrator |
 | 1.27 | 2026-12-30 | Migration 052: the device of a sign-up learns that the address is confirmed |
 | 1.28 | 2026-12-31 | Migration 053: no function open to visitors outside the reviewed list (`-40`). |
+| 1.29 | 2026-12-31 | Migration 054: set_club_follow, follow a club with the chosen teams (-41). |

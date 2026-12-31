@@ -53,17 +53,7 @@
     el.id = 'clubsScreen';
     el.className = 'clubs-screen';
     document.body.appendChild(el);
-    // The small foot of every club screen (W09), put back after each redraw.
-    new MutationObserver(function () {
-      if (el.lastElementChild && el.lastElementChild.className === 'clubs-foot') return;
-      var f = document.createElement('p');
-      f.className = 'clubs-foot';
-      f.innerHTML =
-        '<img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"> · <a href="index.html">' +
-        esc(t('spectator.clubs.openApp')) +
-        '</a>';
-      el.appendChild(f);
-    }).observe(el, { childList: true });
+    // No foot « VollEYes · Ouvrir l’appli » under the club screens (product owner, 2026-12-31).
     // The dots under the wall follow the sideways scroll (W07).
     el.addEventListener(
       'scroll',
@@ -224,6 +214,22 @@
       '</button></div>'
     );
   }
+  // The club is followed when the whole club is (all_teams, 025) or at least one of its teams (054): the button
+  // « 🔔 CLUB SUIVI ✓ » says which, and opens the sheet that changes the teams or stops following.
+  function followedTeams(p) {
+    return ((p.data && p.data.teams) || []).filter(function (x) {
+      return x.followed;
+    }).length;
+  }
+  function followed(p) {
+    return signedIn() && (!!p.clubFollowed || followedTeams(p) > 0);
+  }
+  function followLabel(p) {
+    var n = followedTeams(p);
+    if (!followed(p)) return t('clubPage.followClub');
+    if (p.clubFollowed) return t('clubPage.followedAll');
+    return n === 1 ? t('clubPage.followedOne') : t('clubPage.followedN', { n: n });
+  }
   function drawPage() {
     var p = state.page,
       el = screen();
@@ -271,39 +277,29 @@
       badge() +
       '</header>' +
       CP.hall(d, Date.now(), t, esc, lang, p.wallAll, leaders(p)) +
-      '<div class="cp-acts"><button type="button" class="clubs-follow cp-follow-club' +
-      (p.clubFollowed ? ' on' : '') +
-      '" data-clubs-follow-club aria-pressed="' +
-      !!p.clubFollowed +
-      '"' +
-      (p.clubFollowed ? ' disabled' : '') +
-      '>' +
-      esc(p.clubFollowed ? t('clubPage.clubFollowed') : t('clubPage.followClub')) +
-      '</button>' +
-      (d.slug && window.VolleyPageShare
-        ? '<button type="button" class="clubs-share" data-clubs-share>' + esc(t('pageShare.button')) + '</button>'
-        : '') +
-      (/^https?:\/\/\S+$/.test(d.website || '')
-        ? '<a class="clubs-share cp-site" href="' +
-          esc(d.website) +
-          '" target="_blank" rel="noopener noreferrer">🌐 ' +
-          esc(t('clubPage.site')) +
-          '</a>'
-        : '') +
-      '</div>' +
+      // Not followed yet (matches locked): the card « 🔒 Suivez le club… » with its button, in place of the button alone
+      // (product owner, 2026-12-31).
+      (d.matchesLocked
+        ? lockCard('')
+        : '<div class="cp-acts"><button type="button" class="clubs-follow cp-follow-club' +
+          (followed(p) ? ' on' : '') +
+          '" data-clubs-follow-club aria-pressed="' +
+          followed(p) +
+          '">' +
+          esc(followLabel(p)) +
+          // No « ↗ PARTAGER » nor « 🌐 SITE DU CLUB » on the club page (product owner, 2026-12-31).
+          '</button></div>') +
       CP.tabs(tab, t, esc, liveTeams.length);
     if (tab === 'live') {
       el.innerHTML = top + '<div class="cp-body">' + clubLiveCards(liveTeams) + '</div>';
       return showLogo(d);
     }
     if (tab === 'up') {
-      el.innerHTML =
-        top + '<div class="cp-body">' + (d.matchesLocked ? lockCard('') : CP.upcoming(d, t, esc, lang)) + '</div>';
+      el.innerHTML = top + '<div class="cp-body">' + (d.matchesLocked ? '' : CP.upcoming(d, t, esc, lang)) + '</div>';
       return showLogo(d);
     }
     if (tab === 'res') {
-      el.innerHTML =
-        top + '<div class="cp-body">' + (d.matchesLocked ? lockCard('') : CP.results(d, t, esc, lang)) + '</div>';
+      el.innerHTML = top + '<div class="cp-body">' + (d.matchesLocked ? '' : CP.results(d, t, esc, lang)) + '</div>';
       return showLogo(d);
     }
     el.innerHTML =
@@ -318,17 +314,8 @@
             esc(t('teamPage.open', { team: team.name })) +
             '">' +
             esc(team.name) +
-            ' <i aria-hidden="true">›</i></button><button type="button" class="clubs-follow' +
-            (team.followed ? ' on' : '') +
-            '" data-clubs-follow="' +
-            esc(team.id) +
-            '" aria-pressed="' +
-            !!team.followed +
-            '"' +
-            (team.followed ? ' disabled' : '') +
-            '>' +
-            esc(t(team.followed ? 'spectator.clubs.followed' : 'spectator.clubs.follow')) +
-            '</button>' +
+            ' <i aria-hidden="true">›</i></button>' +
+            // No « 🔔 SUIVRE » per team on the club page (product owner, 2026-12-31): the team page has it.
             (d.slug && team.slug && window.VolleyPageShare
               ? '<button type="button" class="clubs-team-share" data-clubs-share-team="' +
                 esc(team.id) +
@@ -353,7 +340,6 @@
         })
         .join('') +
       '</ul>' +
-      (d.matchesLocked ? lockCard('') : '') +
       '<p class="clubs-note">' +
       esc(t('spectator.clubs.otherTeams')) +
       '</p><p class="clubs-msg" role="status" aria-live="polite">' +
@@ -626,7 +612,15 @@
     var N = window.VolleySpectatorNotify,
       d = state.page && state.page.data;
     if (!d || !N || !N.followClub) return;
-    N.followClub({ clubId: d.clubId || state.page.id, club: d.name });
+    N.followClub({
+      clubId: d.clubId || state.page.id,
+      club: d.name,
+      teams: (d.teams || []).map(function (x) {
+        return { id: x.id, name: x.name, followed: !!x.followed };
+      }),
+      followed: followed(state.page),
+      all: !!state.page.clubFollowed,
+    });
   }
   var ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   // The stable address of the page in the bar: the slug of the club, and of the team asked for, when there is one.
@@ -748,16 +742,30 @@
       if (state.page) loadPage();
       else drawList(!!document.querySelector('#clubsScreen [data-clubs-body]'));
     });
-  // The whole club followed (P7): the button and every public team show it.
-  window.addEventListener('volley:club-followed', function () {
+  // The club followed (P7, 054): the whole club or the teams chosen in the sheet; the page is read again for its matches.
+  window.addEventListener('volley:club-followed', function (e) {
+    var p = state && state.page,
+      d = p && p.data,
+      x = (e && e.detail) || {};
+    if (!d) return;
+    p.clubFollowed = !!x.all;
+    (d.teams || []).forEach(function (team) {
+      team.followed = !!x.all || (x.teams || []).indexOf(team.id) >= 0;
+    });
+    drawPage();
+    loadPage();
+  });
+  // « NE PLUS SUIVRE LE CLUB »: no team followed, the matches locked again.
+  window.addEventListener('volley:club-left', function () {
     var p = state && state.page,
       d = p && p.data;
     if (!d) return;
-    p.clubFollowed = true;
-    (d.teams || []).forEach(function (x) {
-      x.followed = true;
+    p.clubFollowed = false;
+    (d.teams || []).forEach(function (team) {
+      team.followed = false;
     });
     drawPage();
+    loadPage();
   });
   // A team followed from the page (js/spectator-notify.js), at once or after signing in.
   window.addEventListener('volley:team-followed', function (e) {

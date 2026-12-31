@@ -1038,7 +1038,7 @@ html[data-tone='light'] body .brand-logo {
   line-height: 0;
 }
 /* The pages of the clubs stay dark in every theme too. */
-html[data-tone='light'] body :is(.clubs-head, .clubs-foot, .club-head) .brand-logo {
+html[data-tone='light'] body :is(.clubs-head, .club-head) .brand-logo {
   content: url('../images/brand/volleyes.svg');
 }
 html body #homeScreen .home-brand .brand-logo {
