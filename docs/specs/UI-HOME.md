@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-HOME` |
 | Status | Current |
-| Version | 1.39 |
+| Version | 1.40 |
 | Applies to | VollEYes v1.30.0 |
 | Last review | 2026-12-31 |
 | Source of truth | `index.html` (`#homeScreen`, `#setupCaptureScreen`, `#insightsScreen`, `#settingsScreen`), `js/index-navigation-new-match.js` (`VolleyShell`), `settings.js`, `js/shared-theme.js`, `js/shared-role.js`, `js/orientation-advice.js`, `match-hub.js` (`displayScreen`), `match-hub.css` |
@@ -31,7 +31,7 @@ it, the navigation between screens, and Settings.
 
 | ID | Requirement | Rule / source |
 |---|---|---|
-| `UI-HOME-01` | Home shows, over the official artwork shown in every theme (a coach in front of a holographic Coach View in a gym during a match, in one file `images/home/home-scene.jpg` at 2:3; portrait: the picture fills the whole page, only cropped at the sides, never stretched, the brand above the cards and all the cards visible in the foreground at the bottom, over the court; landscape: the picture at full height on the left, not resized, the brand and the cards on the right; the brand stays light with a dark halo for legibility, only the cards follow the theme), the brand « VollEYes », (the cards shown depend on the role, `-17`) a compact write card « MODIFIABLE · PRÉPARATION & SAISIE », a compact read card « LECTURE SEULE · ANALYSE & CONSULTATION », the « RÉGLAGES » card — without tagline or explanation lines under the titles — and the build label « Version `<VERSION>` · build `<n>` » (the branch only in its tooltip), stamped at each commit by `tools/stamp_build.py` (`n` = commits of the branch, merged commits included). | Product |
+| `UI-HOME-01` | Home shows, over the official artwork shown in every theme (a coach in front of a holographic Coach View in a gym during a match, in one file `images/home/home-scene.jpg` at 2:3; portrait: the picture fills the whole page, only cropped at the sides, never stretched, the brand above the cards, lowered to the bottom of the net so that it does not hide the head of the coach nor the virtual screen (product owner, 2026-12-31), and all the cards visible in the foreground at the bottom, over the court; landscape: the picture at full height on the left, not resized, the brand and the cards on the right; the brand stays light with a dark halo for legibility, only the cards follow the theme), the brand « VollEYes », (the cards shown depend on the role, `-17`) a compact write card « MODIFIABLE · PRÉPARATION & SAISIE », a compact read card « LECTURE SEULE · ANALYSE & CONSULTATION », the « RÉGLAGES » card — without tagline or explanation lines under the titles — and the build label « Version `<VERSION>` · build `<n>` » (the branch only in its tooltip), stamped at each commit by `tools/stamp_build.py` (`n` = commits of the branch, merged commits included). | Product |
 | `UI-HOME-02` | PRÉPARATION & SAISIE offers, in this order, « SAISIE DE MATCH » (UI-HUB) and « GESTION DES ÉQUIPES » (UI-TEAMS), and reminds that score, service, rotation and events can only be changed in Match Capture. | SYS-ARCH-07 |
 | `UI-HOME-03` | ANALYSE & CONSULTATION offers, in this order, « BIBLIOTHÈQUE DE MATCHS », « VUE COACH », « VUE SPECTATEUR » and « RAPPORTS DE MATCH », and reminds that nothing can be changed from these views. Coach View, Spectator View and reports are always reached through a match chosen in the Match Library, which then offers only the action of the card chosen (UI-LIBRARY-18). | SYS-ARCH-07 |
 | `UI-HOME-04` | In the Nuit theme, write navigation is cyan and read navigation violet; in Carbone and Clair, the write card carries the theme accent and the read card stays neutral (SYS-DESIGN-09). Red, green and yellow are not used for navigation. | SYS-DESIGN |
@@ -177,3 +177,4 @@ layouts validated at 390 × 844, 844 × 390 and 768 × 1024 without horizontal o
 | 1.37 | 2026-12-30 | UI-HOME-33: « Créer un compte » asks the type of account; -23: the age box leaves the card |
 | 1.38 | 2026-12-31 | Product renamed « VollEYes » (product owner, 2026-12-30: « Volley Horizon » already used): the logo of images/brand/ (white and orange, Barlow Semi Condensed italic) and the signature « See Beyond the Score » on the home, the top of the picture darkened behind them; the launch animation shows the signature (`-21`, `-28`). |
 | 1.39 | 2026-12-31 | Launch animation: the eye of the official logo opens (UI-HOME-21), replacing the dawn on the ball |
+| 1.40 | 2026-12-31 | Portrait home: the brand lowered to the bottom of the net (UI-HOME-01) |
