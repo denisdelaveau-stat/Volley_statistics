@@ -7,6 +7,7 @@
 // brings it back signed in (tokens in the hash, implicit flow) and the page then joins by itself. An invitation with an
 // address is accepted only by the account of that address (WRONG_ACCOUNT).
 (function () {
+  var I = window.VolleyPageI18n;
   var lang = 'fr',
     KEY = 'volleyLive.invite.v1',
     up = false,
@@ -213,19 +214,18 @@
   var A = window.VolleyAccount;
   function set(l) {
     lang = l;
-    document.body.classList.toggle('en', l === 'en');
-    document.documentElement.lang = l;
-    document.title = 'VollEYes · ' + (l === 'en' ? 'Join a club' : 'Rejoindre un club');
+    I.apply(l);
+    document.title = 'VollEYes · ' + (l === 'fr' ? 'Rejoindre un club' : I.t('Join a club'));
     document.querySelectorAll('[data-lang]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === l));
     });
     if (info) $('clubRole').textContent = ROLE[lang][info.role] || '';
     renderWelcome();
   }
-  try {
-    lang = JSON.parse(localStorage.getItem('volleyLive.language.v1') || '"fr"') === 'en' ? 'en' : 'fr';
-  } catch (e) {}
-  if (/[?&]lang=en\b/.test(location.search)) lang = 'en';
+  lang = I.lang();
+  I.fill(ROLE);
+  I.fill(W);
+  I.fill(MSG);
   set(lang);
   document.querySelector('.langs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-lang]');
