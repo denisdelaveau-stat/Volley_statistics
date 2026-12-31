@@ -60,6 +60,7 @@
     shareToken: 'volleyLive.shareToken.v1',
     shareCopy: 'volleyLive.shareCopy.v1',
     subscribe: 'volleyLive.subscribe.v1',
+    invite: 'volleyLive.invite.v1', // js/page-join.js (rejoindre.html, without the map) keeps it as a literal
     spectatorFollow: 'volleySpectator.follow.v1',
     notifyPending: 'volleySpectator.notifyPending.v1',
     notifyPrompted: 'volleySpectator.notifyPrompted.v1',

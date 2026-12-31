@@ -1,0 +1,63 @@
+// Reveal animations and the rotating views of the public site (moved out of the page for the Content-Security-Policy, SYS-SEC-14).
+var io = new IntersectionObserver(
+  function (a) {
+    a.forEach(function (x) {
+      if (x.isIntersecting) {
+        x.target.classList.add('in');
+        io.unobserve(x.target);
+      }
+    });
+  },
+  { threshold: 0.12 }
+);
+document.querySelectorAll('.rv').forEach(function (n, i) {
+  n.classList.add('d' + ((i % 3) + 1));
+  io.observe(n);
+});
+var vt = document.querySelectorAll('[data-vc]'),
+  vp = document.querySelectorAll('[data-pane]'),
+  vi = 0,
+  vb = document.querySelector('.vc-bar i'),
+  vm;
+function vs(n) {
+  vi = n;
+  vt.forEach(function (b, k) {
+    b.classList.toggle('on', k == n);
+  });
+  vp.forEach(function (p, k) {
+    p.classList.toggle('on', k == n);
+  });
+  if (vb) {
+    vb.style.transition = 'none';
+    vb.style.width = '0';
+    void vb.offsetWidth;
+    vb.style.transition = 'width 6s linear';
+    vb.style.width = '100%';
+  }
+}
+function va() {
+  vm = setTimeout(function () {
+    vs((vi + 1) % vt.length);
+    va();
+  }, 6000);
+}
+vt.forEach(function (b, k) {
+  b.addEventListener('click', function () {
+    clearTimeout(vm);
+    vs(k);
+    if (vb) vb.style.width = '0';
+  });
+});
+if (vt.length) {
+  var vo = new IntersectionObserver(
+    function (a) {
+      if (a[0].isIntersecting) {
+        vs(vi);
+        va();
+        vo.disconnect();
+      }
+    },
+    { threshold: 0.35 }
+  );
+  vo.observe(document.getElementById('coach'));
+}

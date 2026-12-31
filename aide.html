@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.supabase.co; font-src 'self'; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co; media-src 'self' blob: data:; frame-src https://player.twitch.tv; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#061529">
 <title>VollEYes · Aide</title>
@@ -128,28 +129,6 @@
     </ul>
   </section>
 </main>
-<script>
-  (function () {
-    function set(lang) {
-      document.body.classList.toggle('en', lang === 'en');
-      document.documentElement.lang = lang;
-      document.querySelector('a.back').setAttribute('aria-label', lang === 'en' ? 'Back to the app' : 'Retour à l’application');
-      document.title = 'VollEYes · ' + (lang === 'en' ? 'Help' : 'Aide');
-      document.querySelectorAll('[data-lang]').forEach(function (b) {
-        b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
-      });
-    }
-    var lang = 'fr';
-    try {
-      lang = JSON.parse(localStorage.getItem('volleyLive.language.v1') || '"fr"') === 'en' ? 'en' : 'fr';
-    } catch (e) {}
-    if (/[?&]lang=en\b/.test(location.search)) lang = 'en';
-    set(lang);
-    document.querySelector('.langs').addEventListener('click', function (e) {
-      var b = e.target.closest('[data-lang]');
-      if (b) set(b.getAttribute('data-lang'));
-    });
-  })();
-</script>
+<script src="js/page-legal.js" data-title-en="Help" data-title-fr="Aide"></script>
 </body>
 </html>

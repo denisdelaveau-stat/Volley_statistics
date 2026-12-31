@@ -1,0 +1,21 @@
+# Dependency updates (SYS-SEC-18): a pull request each week when a tool of the factory or an action has a new version;
+# security fixes come at once. Every update goes through the CI like any other change, and the product owner merges it.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      dev-tools:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]

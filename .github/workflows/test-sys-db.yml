@@ -12,6 +12,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Called by the nightly non-regression run (nightly.yml, SYS-QA-22), with the secrets of the repository.
+  workflow_call:
 
 # One run at a time: the checks share the test project.
 concurrency:
@@ -39,10 +41,10 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         if: steps.secrets.outputs.ready == 'true'
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         if: steps.secrets.outputs.ready == 'true'
         with:
           node-version: "24"
@@ -51,7 +53,7 @@ jobs:
         if: steps.secrets.outputs.ready == 'true'
         run: npm ci
 
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         if: steps.secrets.outputs.ready == 'true'
         with:
           python-version: "3.12"

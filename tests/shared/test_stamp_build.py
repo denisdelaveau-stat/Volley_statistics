@@ -45,5 +45,8 @@ def test_the_tool_stamps_twice_and_refuses_a_bad_build(tmp_path):
 
 
 def test_the_deployment_workflow_stamps_the_files_it_publishes():
+    # It publishes only the public folders of tools/build_public.py (no docs, tests or tools on the site), then stamps.
     flow = (ROOT / ".github" / "workflows" / "pages.yml").read_text(encoding="utf-8")
-    assert "tools/stamp_build.py --ci" in flow and "git archive HEAD" in flow and "deploy-pages" in flow
+    assert "tools/build_public.py --out dist" in flow and "deploy-pages" in flow
+    assert flow.index("tools/build_public.py") < flow.index("tools/stamp_build.py --ci")
+    assert "test ! -e _site/docs && test ! -e _site/tests" in flow

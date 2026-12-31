@@ -20,6 +20,11 @@ const ALLOWED = new Set([
   'js/sync-account.js',
   'js/spectator-follow-model.js',
   'js/admin-wizard.js', // runs on admin.html, which does not load the map
+  // The scripts of the standalone pages (moved out of them for the CSP, SYS-SEC-14), which do not load the map.
+  'js/page-club-request.js',
+  'js/page-connexion.js',
+  'js/page-join.js',
+  'js/page-legal.js',
 ]);
 const LITERAL =
   /['"]((?:volley(?:Live|Capture|Spectator|MatchHub|MatchLibrary|Analysis)|volleylive|vl)\.[A-Za-z0-9.]+)['"]/g;
