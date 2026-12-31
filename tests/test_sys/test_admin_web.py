@@ -205,7 +205,7 @@ def test_16_rights_of_the_other_accounts(club, device):
     paul = admin_page(device, "paul")  # 16.20: the platform administrator sees every club
     paul.page.wait_for_selector("nav a[data-page=clubs]", timeout=15000)
     paul.page.locator("nav a[data-page=clubs]").click()
-    assert paul.page.locator("tr.row[data-row='%s']" % club["club"]).count() == 1
+    paul.page.wait_for_selector("tr.row[data-row='%s']" % club["club"], timeout=15000)  # the list is drawn after a reply
 
 
 @needs_database
