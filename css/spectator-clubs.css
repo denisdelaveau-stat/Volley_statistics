@@ -843,16 +843,6 @@
 .tp-dots i.on {
   background: #24324f;
 }
-.clubs-foot {
-  margin: 24px 16px 0;
-  color: #8aa4bf;
-  font-size: 13px;
-  text-align: center;
-}
-.clubs-foot a {
-  color: inherit;
-  text-decoration: underline;
-}
 .tp-sheet th,
 .tp-sheet td {
   padding: 4px 5px;
@@ -1161,15 +1151,6 @@
   color: #cfe0f5;
   font-size: 13px;
   line-height: 1.25;
-}
-.cp-site {
-  display: inline-flex;
-  align-items: center;
-  margin-left: 0;
-  text-decoration: none;
-}
-.cp-acts .clubs-share + .cp-site {
-  margin-left: 0;
 }
 
 /* The wall of the club (variant B): one poster per team, a grid of 2 columns on a phone, 3 from 700 px. */
