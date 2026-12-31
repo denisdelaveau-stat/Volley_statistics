@@ -1183,3 +1183,215 @@ h2 em {
     font-size: 10px;
   }
 }
+/* Console du club (product owner 2026-12-31, variant A + the invitation): the club runs itself, three roles. */
+.cc-two {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 44px;
+  align-items: center;
+  text-align: left;
+}
+.cc-browser {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #2d4d86;
+  background: #0b1f3f;
+  box-shadow: 0 30px 70px #000a;
+}
+.cc-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 9px 12px;
+  border-bottom: 1px solid #ffffff14;
+}
+.cc-bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ffffff30;
+}
+.cc-bar span {
+  margin-left: 12px;
+  font-size: 12px;
+  color: var(--mut);
+  background: #ffffff10;
+  border-radius: 6px;
+  padding: 2px 10px;
+}
+.cc-browser img,
+.cc-invite img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cc-pts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+}
+.cc-pts li {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 12px;
+}
+.cc-ic {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #12d6f21c;
+  display: grid;
+  place-items: center;
+  color: var(--cy);
+}
+.cc-pts b {
+  display: block;
+  font-size: 17px;
+}
+.cc-pts span:not(.cc-ic) {
+  color: var(--mut);
+  font-size: 15px;
+}
+.cc-roles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+  margin-top: 44px;
+  text-align: left;
+}
+.cc-role {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+}
+.cc-chip {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 8px;
+  color: #04203a;
+}
+.cc-ad {
+  background: #fbbf24;
+}
+.cc-co {
+  background: var(--cy);
+}
+.cc-sc {
+  background: var(--gr);
+}
+.cc-role h3 {
+  margin: 0 0 4px;
+  font-size: 19px;
+}
+.cc-dev {
+  font-size: 13px;
+  color: var(--mut);
+  margin: 0 0 10px;
+}
+.cc-role ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 15px;
+}
+.cc-invite {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 32px;
+  align-items: center;
+  margin-top: 44px;
+  text-align: left;
+}
+.cc-invite img {
+  border-radius: 14px;
+  border: 1px solid #2d4d86;
+  box-shadow: 0 20px 50px #000a;
+}
+.cc-invite h3 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+.cc-invite p {
+  margin: 0 0 12px;
+  color: var(--mut);
+}
+.cc-lock svg {
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+}
+.cc-invite .cc-lock {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid #3ddc9766;
+  background: #3ddc9712;
+  color: #bff5dc;
+  font-weight: 700;
+}
+@media (max-width: 900px) {
+  .cc-two,
+  .cc-roles,
+  .cc-invite {
+    grid-template-columns: 1fr;
+  }
+  .cc-invite img {
+    max-width: 340px;
+  }
+}
+/* The personal account (product owner 2026-12-31): follow the clubs, private matches shared by a link. */
+#fan {
+  border-top: 1px solid var(--line);
+}
+.fan-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  text-align: left;
+}
+.fan-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 22px;
+  display: grid;
+  grid-template-rows: 260px auto 1fr;
+  gap: 14px;
+}
+.fan-card img {
+  width: 100%;
+  height: 260px;
+  object-fit: contain;
+  object-position: center top;
+}
+.fan-card h3 {
+  margin: 0;
+  font-size: 20px;
+}
+.fan-card ul {
+  margin: 0;
+  padding-left: 18px;
+  color: #cfe0f7;
+  font-size: 15px;
+}
+.fan-card li {
+  margin: 4px 0;
+}
+@media (max-width: 900px) {
+  .fan-grid {
+    grid-template-columns: 1fr;
+  }
+  .fan-card {
+    grid-template-rows: auto;
+  }
+  .fan-card img {
+    height: auto;
+    max-height: 260px;
+  }
+}

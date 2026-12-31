@@ -221,7 +221,8 @@ def test_an_address_not_confirmed_is_not_signed_in_and_the_card_sends_the_e_mail
     page.fill("#accPassword", "unconfirmed")
     page.locator("[data-account-in]").click()
     page.wait_for_selector("[data-account-resend]")
-    assert "Adresse à confirmer" in page.locator("#accMsg").inner_text()
+    # The message follows the button: under load it still read « Un instant… » (CI of PR #147).
+    page.wait_for_function("document.getElementById('accMsg').textContent.indexOf('Adresse à confirmer') >= 0")
     page.locator("[data-account-resend]").click()
     page.wait_for_function("(window.__resent || []).length === 1")
     assert page.evaluate("window.__resent[0].email") == "paul@exemple.fr"
