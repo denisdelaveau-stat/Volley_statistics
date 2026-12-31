@@ -1,4 +1,4 @@
-"""Launch animation: night sky, the eye of the logo opens, name and slogan, then the home screen."""
+"""Launch animation: night sky, ball, dawn, slogan, then the home screen."""
 from helpers import APP_URI
 
 
