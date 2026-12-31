@@ -156,7 +156,10 @@
     q.push('lang=' + code);
     return location.pathname + '?' + q.join('&') + location.hash;
   }
-  function choose(code) {
+  // `i` is the place of the language in CODES (read from the menu as a number): only a constant code builds the address.
+  function choose(i) {
+    var code = CODES[i];
+    if (!code) return;
     try {
       localStorage.setItem('volleyLive.language.v1', JSON.stringify(code));
     } catch (e) {
@@ -209,7 +212,7 @@
       '</div>';
     box.addEventListener('click', function (e) {
       var item = e.target.closest('[data-page-lang]');
-      if (item) return choose(item.getAttribute('data-page-lang'));
+      if (item) return choose(CODES.indexOf(item.getAttribute('data-page-lang')));
       if (e.target.closest('.lang-pill')) {
         if (box.querySelector('.lang-menu').hidden) open();
         else close();
