@@ -18,3 +18,8 @@ coverage-js/
 
 # The voice model, fetched by tools/fetch_voice_model.py (GitHub release voice-model-fr-0.22).
 models/*.tar.gz
+
+# Database backups and their key (docs/BACKUP.md): never in the repository.
+*.pgc
+*.pgc.age
+volleyes-backup.key

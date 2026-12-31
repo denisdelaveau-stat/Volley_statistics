@@ -1,0 +1,79 @@
+name: Database backup
+
+# Every night a backup of the database, checked by a restore, encrypted and stored on Cloudflare R2 in the EU, kept
+# 30 days (SYS-SEC-19, tools/backup/backup.sh, docs/BACKUP.md). It reads repository secrets, set once by the owner in
+# Settings → Secrets and variables → Actions, never written to a file nor printed:
+#   BACKUP_DB_URL          the project to back up (falls back to SUPABASE_DB_URL, the TEST project, until production)
+#   BACKUP_AGE_RECIPIENT   the public key of the backups (age1…); the private key stays with the owner, offline
+#   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET
+# A pull request that changes the backup runs the dump and the restore check only: nothing is stored.
+# GitHub runs a scheduled workflow from the default branch only: it starts once this file is on main.
+
+on:
+  schedule:
+    - cron: "30 1 * * *" # 01:30 UTC, before the nightly tests
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - tools/backup/**
+      - .github/workflows/backup.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      restore:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: restore-check
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Secrets present?
+        id: secrets
+        env:
+          DB: ${{ secrets.BACKUP_DB_URL || secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$DB" ]; then
+            echo "::notice::Neither BACKUP_DB_URL nor SUPABASE_DB_URL is set: no backup."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The client of Postgres 17 (it dumps any older server) and age for the encryption.
+      - name: Install pg_dump 17 and age
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common age > /dev/null
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y > /dev/null
+          sudo apt-get install -y -qq postgresql-client-17 > /dev/null
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: Back up, check by a restore, encrypt and store
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          DB_URL: ${{ secrets.BACKUP_DB_URL || secrets.SUPABASE_DB_URL }}
+          # The throwaway Postgres of the job (no data of its own), in keyword form: a URL with a password is refused
+          # by the secret check of the repository (SYS-SERVER-14), even for this one.
+          RESTORE_URL: host=localhost port=5432 user=postgres password=restore-check dbname=postgres
+          AGE_RECIPIENT: ${{ github.event_name != 'pull_request' && secrets.BACKUP_AGE_RECIPIENT || '' }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          KEEP_DAYS: "30"
+        run: bash tools/backup/backup.sh
