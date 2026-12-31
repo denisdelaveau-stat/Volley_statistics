@@ -2,14 +2,14 @@
 
 | | |
 |---|---|
-| Version | 2.0 |
-| Date | 2026-12-27 |
+| Version | 2.1 |
+| Date | 2026-12-31 |
 | Projet Supabase | `volleylive-test` (PostgreSQL 17, Francfort) |
-| Source | `supabase/migrations/001` à `049` |
-| Version PDF | `docs/VolleyHorizon_Base_de_donnees.pdf` (version 1.0, migrations 001 à 007 seulement) |
+| Source | `supabase/migrations/001` à `053` |
+| Version PDF | `docs/VollEYes_Base_de_donnees.pdf` (même version que ce document) |
 | Spec | [`docs/specs/SYS-SERVER.md`](specs/SYS-SERVER.md) : exigences, et chaque migration résumée (§6) |
 
-Ce document décrit la base de données Supabase (PostgreSQL) de VollEYes : ses tables, ses règles d'accès, ses fonctions et les grands flux. Il est la référence de la structure ; il est écrit d'après les migrations `001` à `049` du dossier `supabase/migrations/`, qui font foi en cas de différence. La section 4 décrit d'abord les tables du socle (001 à 007), puis les colonnes ajoutées et les tables créées par les migrations 008 à 049.
+Ce document décrit la base de données Supabase (PostgreSQL) de VollEYes : ses tables, ses règles d'accès, ses fonctions et les grands flux. Il est la référence de la structure ; il est écrit d'après les migrations `001` à `053` du dossier `supabase/migrations/`, qui font foi en cas de différence. La section 4 décrit d'abord les tables du socle (001 à 007), puis les colonnes ajoutées et les tables créées par les migrations 008 à 053 (050 à 053 n'ajoutent ni table ni colonne).
 
 ## 1. Vue d'ensemble
 
@@ -328,6 +328,9 @@ Ce tableau est celui du socle (001 à 007). Les migrations suivantes le complèt
 
 - **Staff (042 à 047, 049).** Un ADMIN invite par e-mail un administrateur, un coach ou un marqueur ; seul le compte de cette adresse, confirmée, accepte ou refuse l'invitation. Personne n'entre dans le staff sans invitation : `set_member` change seulement le rôle d'un membre, et l'invitation sans adresse de 002 est fermée (049). Le club a un administrateur principal (`owner_id`), qui ne peut être retiré sans passation.
 - **Équipes du staff (043, 044).** Un coach ou un marqueur ne voit que ses équipes, leurs joueurs, les joueurs sans équipe, les matchs de ses équipes et ceux qu'il a enregistrés, et ne peut nommer l'équipe ni lier le match prévu que d'un match qu'il voit (049) ; un ADMIN voit tout le club. Le coach modifie l'équipe, le numéro et le poste des joueurs ; le marqueur lit seulement.
+- **Pages publiques réservées aux suiveurs (050).** Le répertoire, la liste des clubs publics et de leurs équipes publiques restent ouverts à tous ; les matchs en direct, les matchs à venir et les résultats d'une équipe ne sont rendus qu'au compte connecté qui suit cette équipe (suivre le club suit toutes ses équipes publiques). Un lien de partage n'est pas concerné : le lien est l'invitation.
+- **Comptes vus par la plateforme (051, 052).** L'administrateur de la plateforme voit si l'adresse d'un compte est confirmée et peut supprimer un compte, avec les règles de `delete_my_account` ; un vrai club n'est jamais effacé avec un compte, ni son propre compte ni celui d'un autre administrateur de la plateforme. L'appareil d'une inscription apprend que l'adresse est confirmée par un jeton aléatoire, jamais par l'adresse, valable 7 jours.
+- **Visiteur limité aux fonctions publiques revues (053).** Un visiteur sans compte n'exécute que la liste des fonctions publiques revues ; toute autre fonction du schéma `public` perd le droit `anon` et `PUBLIC`, sans rien changer pour les comptes connectés.
 - **Console (014, 037, 038, 048).** L'administrateur de la plateforme lit et gère tous les clubs. Les ADMIN du club lisent le staff et les invitations, les matchs, et les abonnés du club (nom affiché et adresse e-mail) ; les compteurs de suiveurs restent anonymes pour les coachs.
 - **Lecteurs publics (010, 023).** Un joueur n'apparaît que par son prénom et son numéro ; le numéro de licence n'est jamais public.
 
@@ -548,8 +551,12 @@ Une évolution de la structure est toujours une **nouvelle migration numérotée
 | `047_invitation_decision.sql` | Accepter ou refuser une invitation. | 12 |
 | `048_club_followers.sql` | Abonnés du club pour ses administrateurs. | 7 |
 | `049_security_pass.sql` | Passe de sécurité de l'audit : un coach ne prend ni ne lie un match qu'il ne voit pas ; `set_member` change seulement un rôle ; plus d'invitation sans adresse ; adresse confirmée exigée. | 14 |
+| `050_follow_gate.sql` | Matchs et résultats d'un club public montrés seulement au compte qui suit l'équipe. | 17 |
+| `051_account_status.sql` | Adresse confirmée ou non dans la liste des comptes ; suppression d'un compte par la plateforme. | 18 |
+| `052_signup_confirmed.sql` | L'appareil de l'inscription apprend que l'adresse est confirmée (jeton de 7 jours). | 7 |
+| `053_visitor_functions.sql` | Un visiteur n'exécute que les fonctions publiques revues (vérification `zz_isolation`). | 10 |
 
-Total : 678 vérifications dans 49 fichiers, une par migration de 001 à 049.
+Total : 730 vérifications dans 53 fichiers, une par migration de 001 à 053 (celle de 053 est `zz_isolation.test.sql`).
 
 ## 10. Sécurité : ce qu'il ne faut jamais faire
 
@@ -561,4 +568,4 @@ Total : 678 vérifications dans 49 fichiers, une par migration de 001 à 049.
 
 ## 11. Évolutions prévues
 
-Les tâches restantes sont dans `Backlog/APRES-1.0.md` et `Backlog/RELEASE-1.0.md`. La version PDF est à refaire d'après ce document.
+Les tâches restantes sont dans `Backlog/APRES-1.0.md` et `Backlog/RELEASE-1.0.md`. La version PDF (`docs/VollEYes_Base_de_donnees.pdf`) est produite d'après ce document par `tools/db_pdf.py`.
