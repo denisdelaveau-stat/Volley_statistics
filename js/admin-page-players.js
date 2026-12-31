@@ -6,6 +6,7 @@
 (function (scope) {
   'use strict';
   (scope.VolleyAdminPages = scope.VolleyAdminPages || []).push(function (K) {
+    var tx = K.tx; // the texts in French, translated (js/admin-i18n.js)
     var COMPO_SORTS = K.COMPO_SORTS,
       CSV_BTN = K.CSV_BTN,
       POSITIONS = K.POSITIONS,
@@ -64,7 +65,9 @@
       };
       rows = sortRows(rows, [nameCol, teamsCol], sort);
       var teamOpts =
-        '<option value="">Toutes les équipes</option>' +
+        '<option value="">' +
+        tx('Toutes les équipes') +
+        '</option>' +
         d.teams
           .map(function (t) {
             return (
@@ -79,7 +82,9 @@
           })
           .join('');
       var posOpts =
-        '<option value="">Tous les postes</option>' +
+        '<option value="">' +
+        tx('Tous les postes') +
+        '</option>' +
         POSITIONS.map(function (p) {
           return (
             '<option value="' +
@@ -120,26 +125,34 @@
             (p.memberships.length ? '' : ' ad-none') +
             posClass(firstPos(p)) +
             '" title="' +
-            (p.memberships.length ? 'Numéro dans l’équipe' : '') +
+            (p.memberships.length ? tx('Numéro dans l’équipe') : '') +
             '">' +
             firstNumber(p) +
             '</span><b>' +
             esc(p.name) +
             '</b></td><td>' +
-            (ms || '<span class="ad-mut">sans équipe</span>') +
+            (ms || '<span class="ad-mut">' + tx('sans équipe') + '</span>') +
             '</td></tr>'
           );
         })
         .join('');
       var list =
         headHtml(
-          'Joueurs',
-          'Un joueur, plusieurs équipes : le poste et le numéro se règlent par équipe.',
+          tx('Joueurs'),
+          tx('Un joueur, plusieurs équipes : le poste et le numéro se règlent par équipe.'),
           CSV_BTN +
-            '<button class="ad-btn ghost sm" id="adImport" title="Importer des joueurs depuis un fichier CSV">⬆ Importer CSV</button>' +
-            '<button class="ad-btn sm" id="adNew">+ Nouveau joueur</button>'
+            '<button class="ad-btn ghost sm" id="adImport" title="' +
+            tx('Importer des joueurs depuis un fichier CSV') +
+            '">' +
+            tx('⬆ Importer CSV') +
+            '</button>' +
+            '<button class="ad-btn sm" id="adNew">' +
+            tx('+ Nouveau joueur') +
+            '</button>'
         ) +
-        '<div class="ad-bar"><input class="ad-in" id="adQ" placeholder="Rechercher un joueur ou une équipe…" value="' +
+        '<div class="ad-bar"><input class="ad-in" id="adQ" placeholder="' +
+        tx('Rechercher un joueur ou une équipe…') +
+        '" value="' +
         esc(state.filter.q) +
         '">' +
         '<select class="ad-in" id="adTeam">' +
@@ -148,14 +161,16 @@
         posOpts +
         '</select></div>' +
         '<div class="ad-card ad-pgrid"><table><thead><tr>' +
-        th('name', 'Joueur') +
-        th('teams', 'Poste · numéro') +
+        th('name', tx('Joueur')) +
+        th('teams', tx('Poste · numéro')) +
         '</tr></thead><tbody id="adRows">' +
-        (body || '<tr><td colspan="2" class="ad-mut" style="padding:24px">Aucun joueur.</td></tr>') +
+        (body || '<tr><td colspan="2" class="ad-mut" style="padding:24px">' + tx('Aucun joueur.') + '</td></tr>') +
         '</tbody></table></div>' +
         '<p class="ad-mut">' +
-        plural(rows.length, 'joueur', 'joueurs') +
-        ' · ↑ ↓ pour passer d’un joueur à l’autre.</p>';
+        plural(rows.length, tx('joueur'), tx('joueurs')) +
+        ' · ' +
+        tx('↑ ↓ pour passer d’un joueur à l’autre.') +
+        '</p>';
       // The list takes the whole width; a click opens the sheet of the player in a window over the page (UI-ADMIN-16).
       renderShell('<section class="ad-list">' + list + '</section>');
       if (state.drawer) fillDrawer(state.drawer);
@@ -179,7 +194,7 @@
       doc.getElementById('adImport').onclick = importPlayers;
       var csvCols = [
         {
-          label: 'Joueur',
+          label: tx('Joueur'),
           value: function (p) {
             return p.name;
           },
@@ -224,10 +239,12 @@
         '</span><div><b>' +
         esc(p.name) +
         '</b>' +
-        (m ? pill(m.position) : posPills(p) || '<span class="ad-mut">sans équipe</span>') +
+        (m ? pill(m.position) : posPills(p) || '<span class="ad-mut">' + tx('sans équipe') + '</span>') +
         '</div>' +
         (m
-          ? '<button class="ad-x" title="Retirer de l’équipe" data-remove="' +
+          ? '<button class="ad-x" title="' +
+            tx('Retirer de l’équipe') +
+            '" data-remove="' +
             esc(teamId) +
             ':' +
             esc(p.id) +
@@ -258,7 +275,7 @@
               .map(function (p) {
                 return chip(p, t.id);
               })
-              .join('') || '<div class="ad-empty">Glissez un joueur ici</div>') +
+              .join('') || '<div class="ad-empty">' + tx('Glissez un joueur ici') + '</div>') +
             '</div></section>'
           );
         })
@@ -274,9 +291,17 @@
         })
         .join('');
       renderShell(
-        '<h1>Composition des équipes</h1><div class="ad-mut">Glissez un joueur du club sur une équipe pour l’y ajouter ; cliquez sur un joueur pour régler son poste et son numéro.</div>' +
+        '<h1>' +
+          tx('Composition des équipes') +
+          '</h1><div class="ad-mut">' +
+          tx(
+            'Glissez un joueur du club sur une équipe pour l’y ajouter ; cliquez sur un joueur pour régler son poste et son numéro.'
+          ) +
+          '</div>' +
           // The order of the players in every team (UI-ADMIN-64): number, name or position.
-          '<div class="ad-bar ad-sortbar"><div class="ad-seg" role="radiogroup" aria-label="Ordre des joueurs" id="adCompoSort">' +
+          '<div class="ad-bar ad-sortbar"><div class="ad-seg" role="radiogroup" aria-label="' +
+          tx('Ordre des joueurs') +
+          '" id="adCompoSort">' +
           COMPO_SORTS.map(function (x) {
             return (
               '<button role="radio" data-compo-sort="' +
@@ -292,17 +317,23 @@
           // The players of the club: a section of its own above the teams, folded by default (UI-ADMIN-44).
           '<details class="ad-card ad-pool" id="adPoolBox"' +
           (state.poolOpen ? ' open' : '') +
-          '><summary><b>Joueurs du club</b><span class="ad-mut">' +
+          '><summary><b>' +
+          tx('Joueurs du club') +
+          '</b><span class="ad-mut">' +
           d.players.length +
-          '</span><span class="ad-mut ad-pool-hint">Ouvrez pour glisser un joueur sur une équipe</span></summary>' +
-          '<input class="ad-in" id="adQ" placeholder="Rechercher…" value="' +
+          '</span><span class="ad-mut ad-pool-hint">' +
+          tx('Ouvrez pour glisser un joueur sur une équipe') +
+          '</span></summary>' +
+          '<input class="ad-in" id="adQ" placeholder="' +
+          tx('Rechercher…') +
+          '" value="' +
           esc(state.filter.q) +
           '">' +
           '<div class="ad-drop pool">' +
-          (pool || '<div class="ad-empty">Aucun joueur</div>') +
+          (pool || '<div class="ad-empty">' + tx('Aucun joueur') + '</div>') +
           '</div></details>' +
           '<div class="ad-board">' +
-          (cols || '<p class="ad-note">Aucune équipe.</p>') +
+          (cols || '<p class="ad-note">' + tx('Aucune équipe.') + '</p>') +
           '</div>'
       );
       doc.getElementById('adPoolBox').ontoggle = function (e) {
@@ -327,7 +358,7 @@
           e.stopPropagation();
           var parts = b.getAttribute('data-remove').split(':');
           call('admin_remove_membership', { p_team: parts[0], p_player: parts[1] }).then(function () {
-            toast('Joueur retiré de l’équipe');
+            toast(tx('Joueur retiré de l’équipe'));
             return load();
           }, fail);
         };
@@ -367,16 +398,16 @@
         return x.id === playerId;
       })[0];
       if (!p) return;
-      if (membership(p, teamId)) return toast('Ce joueur est déjà dans cette équipe.', true);
+      if (membership(p, teamId)) return toast(tx('Ce joueur est déjà dans cette équipe.'), true);
       var n = nextFreeNumber(state.data, teamId);
-      if (n == null) return toast('L’équipe est complète.', true);
+      if (n == null) return toast(tx('L’équipe est complète.'), true);
       call('admin_set_membership', {
         p_team: teamId,
         p_player: playerId,
         p_position: defaultPosition(p),
         p_number: n,
       }).then(function () {
-        toast('Joueur ajouté à l’équipe (n° ' + n + ')');
+        toast(tx('Joueur ajouté à l’équipe (n° {n})', { n: n }));
         return load();
       }, fail);
     }
@@ -384,16 +415,16 @@
     // « ⬆ Importer CSV » (variant A, UI-ADMIN-52): a team and a file (Nom Prénom, Poste, Numéro), then the preview of each
     // line; nothing is saved before « Importer ». A name already in the club is the same player (never a double).
     var IMPORT_STATUS = {
-      new: ['new', 'Nouveau joueur'],
-      known: ['known', 'Déjà au club : ajouté à l’équipe'],
-      update: ['warn', 'Déjà dans l’équipe : poste et n° mis à jour'],
-      same: ['known', 'Déjà dans l’équipe, inchangé'],
+      new: ['new', tx('Nouveau joueur')],
+      known: ['known', tx('Déjà au club : ajouté à l’équipe')],
+      update: ['warn', tx('Déjà dans l’équipe : poste et n° mis à jour')],
+      same: ['known', tx('Déjà dans l’équipe, inchangé')],
     };
-    var IMPORT_MODEL = '\uFEFFNom Prénom;Poste;Numéro\r\nDupont Léa;Passeur;4\r\nMartin Chloé;Central;9\r\n';
+    var IMPORT_MODEL = tx('\uFEFFNom Prénom;Poste;Numéro\r\nDupont Léa;Passeur;4\r\nMartin Chloé;Central;9\r\n');
     function importPlayers() {
       var teams = state.data.teams;
       if (!teams.length)
-        return toast('Créez d’abord une équipe : le poste et le numéro appartiennent à une équipe.', true);
+        return toast(tx('Créez d’abord une équipe : le poste et le numéro appartiennent à une équipe.'), true);
       var old = doc.getElementById('adModal');
       if (old) old.remove();
       var box = doc.createElement('div');
@@ -411,8 +442,12 @@
       };
       function step1(message) {
         box.innerHTML =
-          '<div class="ad-card ad-modal-card" role="dialog" aria-modal="true" aria-labelledby="adImpT"><h2 id="adImpT">Importer des joueurs</h2>' +
-          '<label class="ad-lbl" for="adImpTeam">Équipe</label><select class="ad-in" id="adImpTeam">' +
+          '<div class="ad-card ad-modal-card" role="dialog" aria-modal="true" aria-labelledby="adImpT"><h2 id="adImpT">' +
+          tx('Importer des joueurs') +
+          '</h2>' +
+          '<label class="ad-lbl" for="adImpTeam">' +
+          tx('Équipe') +
+          '</label><select class="ad-in" id="adImpTeam">' +
           teams
             .map(function (t) {
               return (
@@ -426,13 +461,22 @@
               );
             })
             .join('') +
-          '</select><label class="ad-lbl" for="adImpFile">Fichier CSV</label>' +
-          '<label class="ad-impdrop" id="adImpDrop">Déposez le fichier ici ou <u>choisissez-le</u>' +
+          '</select><label class="ad-lbl" for="adImpFile">' +
+          tx('Fichier CSV') +
+          '</label>' +
+          '<label class="ad-impdrop" id="adImpDrop">' +
+          tx('Déposez le fichier ici ou {choose}', { choose: '<u>' + tx('choisissez-le') + '</u>' }) +
           '<input type="file" id="adImpFile" accept=".csv,.txt,text/csv"></label>' +
-          '<div class="ad-note">Colonnes : Nom Prénom, Poste, Numéro, dans cet ordre ou sous des en-têtes (une ligne par joueur). <a href="#" id="adImpModel">Télécharger un modèle</a></div>' +
+          '<div class="ad-note">' +
+          tx('Colonnes : Nom Prénom, Poste, Numéro, dans cet ordre ou sous des en-têtes (une ligne par joueur).') +
+          ' <a href="#" id="adImpModel">' +
+          tx('Télécharger un modèle') +
+          '</a></div>' +
           '<p class="ad-err" id="adFormErr" role="alert">' +
           esc(message || '') +
-          '</p><div class="ad-bar"><button type="button" class="ad-btn ghost" id="adFormNo">Annuler</button></div></div>';
+          '</p><div class="ad-bar"><button type="button" class="ad-btn ghost" id="adFormNo">' +
+          tx('Annuler') +
+          '</button></div></div>';
         doc.getElementById('adFormNo').onclick = close;
         doc.getElementById('adImpTeam').onchange = function (e) {
           pick.team = e.target.value;
@@ -460,7 +504,7 @@
         doc.getElementById('adImpTeam').focus();
       }
       function read(file) {
-        if (file.size > 1024 * 1024) return step1('Fichier trop gros (1 Mo au plus).');
+        if (file.size > 1024 * 1024) return step1(tx('Fichier trop gros (1 Mo au plus).'));
         var reader = new FileReader();
         reader.onload = function () {
           var parsed = parsePlayersCsv(reader.result);
@@ -470,7 +514,7 @@
           step2();
         };
         reader.onerror = function () {
-          step1('Le fichier n’a pas pu être lu.');
+          step1(tx('Le fichier n’a pas pu être lu.'));
         };
         reader.readAsText(file, 'utf-8');
       }
@@ -484,13 +528,21 @@
           }),
           team = teamById(state.data, pick.team);
         box.innerHTML =
-          '<div class="ad-card ad-modal-card wide" role="dialog" aria-modal="true" aria-labelledby="adImpT"><h2 id="adImpT">Aperçu : ' +
-          plural(plan.length, 'ligne', 'lignes') +
+          '<div class="ad-card ad-modal-card wide" role="dialog" aria-modal="true" aria-labelledby="adImpT"><h2 id="adImpT">' +
+          tx('Aperçu : {lines}', { lines: plural(plan.length, tx('ligne'), tx('lignes')) }) +
           '</h2><div class="ad-mut">' +
           esc(pick.file) +
           ' → ' +
           esc(team.name) +
-          '</div><div class="ad-imp-scroll"><table class="ad-imp"><thead><tr><th>Ligne</th><th>Nom Prénom</th><th>Poste</th><th>N°</th><th>Résultat</th></tr></thead><tbody>' +
+          '</div><div class="ad-imp-scroll"><table class="ad-imp"><thead><tr><th>' +
+          tx('Ligne') +
+          '</th><th>' +
+          tx('Nom Prénom') +
+          '</th><th>' +
+          tx('Poste') +
+          '</th><th>N°</th><th>' +
+          tx('Résultat') +
+          '</th></tr></thead><tbody>' +
           plan
             .map(function (r) {
               var st = r.error ? ['err', r.error] : IMPORT_STATUS[r.status];
@@ -514,14 +566,18 @@
             })
             .join('') +
           '</tbody></table></div><div class="ad-imp-sum"><span>✔ ' +
-          good.length +
-          ' à importer</span>' +
-          (bad.length ? '<span>✖ ' + plural(bad.length, 'ligne ignorée', 'lignes ignorées') + '</span>' : '') +
-          '</div><p class="ad-err" id="adFormErr" role="alert"></p><div class="ad-bar"><button type="button" class="ad-btn ghost" id="adImpBack">Retour</button>' +
+          tx('{n} à importer', { n: good.length }) +
+          '</span>' +
+          (bad.length ? '<span>✖ ' + plural(bad.length, tx('ligne ignorée'), tx('lignes ignorées')) + '</span>' : '') +
+          '</div><p class="ad-err" id="adFormErr" role="alert"></p><div class="ad-bar"><button type="button" class="ad-btn ghost" id="adImpBack">' +
+          tx('Retour') +
+          '</button>' +
           '<button type="button" class="ad-btn" id="adFormOk"' +
           (good.length ? '' : ' disabled') +
           '>' +
-          (good.length ? 'Importer ' + plural(good.length, 'joueur', 'joueurs') : 'Rien à importer') +
+          (good.length
+            ? tx('Importer {players}', { players: plural(good.length, tx('joueur'), tx('joueurs')) })
+            : tx('Rien à importer')) +
           '</button></div></div>';
         doc.getElementById('adImpBack').onclick = function () {
           step1();
@@ -529,7 +585,7 @@
         var ok = doc.getElementById('adFormOk');
         ok.onclick = function () {
           ok.disabled = true;
-          ok.textContent = 'Import en cours…';
+          ok.textContent = tx('Import en cours…');
           var doneCount = 0;
           var chain = good.reduce(function (p, r) {
             return p.then(function () {
@@ -559,10 +615,10 @@
             function () {
               close();
               toast(
-                plural(doneCount, 'joueur importé', 'joueurs importés') +
-                  ' dans ' +
-                  team.name +
-                  (bad.length ? ' · ' + plural(bad.length, 'ligne ignorée', 'lignes ignorées') : '')
+                tx('{players} dans {team}', {
+                  players: plural(doneCount, tx('joueur importé'), tx('joueurs importés')),
+                  team: team.name,
+                }) + (bad.length ? ' · ' + plural(bad.length, tx('ligne ignorée'), tx('lignes ignorées')) : '')
               );
               state.page = 'players';
               return load();
@@ -570,13 +626,11 @@
             function (e) {
               close();
               toast(
-                'Import arrêté à la ligne ' +
-                  e.line +
-                  ' (' +
-                  errorText(e.error) +
-                  ') : ' +
-                  doneCount +
-                  ' importé(s) avant.',
+                tx('Import arrêté à la ligne {line} ({error}) : {n} importé(s) avant.', {
+                  line: e.line,
+                  error: errorText(e.error),
+                  n: doneCount,
+                }),
                 true
               );
               return load();
@@ -593,15 +647,15 @@
     function newPlayer() {
       var teams = state.data.teams;
       K.formDialog({
-        title: 'Nouveau joueur',
-        submit: 'Créer le joueur',
+        title: tx('Nouveau joueur'),
+        submit: tx('Créer le joueur'),
         fields: [
-          { id: 'name', label: 'Nom Prénom', placeholder: 'Dupont Léa' },
+          { id: 'name', label: tx('Nom Prénom'), placeholder: tx('Dupont Léa') },
           {
             id: 'team',
-            label: 'Équipe',
+            label: tx('Équipe'),
             optional: true,
-            options: [{ value: '', label: '— aucune pour l’instant —' }].concat(
+            options: [{ value: '', label: tx('— aucune pour l’instant —') }].concat(
               teams.map(function (t) {
                 return { value: t.id, label: t.name };
               })
@@ -609,15 +663,15 @@
           },
           {
             id: 'pos',
-            label: 'Poste',
+            label: tx('Poste'),
             options: POSITIONS.map(function (p) {
               return { value: p.key, label: p.label };
             }),
           },
         ],
-        note: 'Le numéro est proposé automatiquement (modifiable dans la fiche).',
+        note: tx('Le numéro est proposé automatiquement (modifiable dans la fiche).'),
         check: function (v) {
-          return v.name ? '' : 'Indiquez le nom du joueur.';
+          return v.name ? '' : tx('Indiquez le nom du joueur.');
         },
         onSubmit: function (v) {
           return call('admin_create_player', { p_club: state.clubId, p_name: v.name }).then(function (id) {
@@ -695,30 +749,50 @@
             '>' +
             '<button class="ad-btn ghost sm" data-drop="' +
             esc(m.team_id) +
-            '" title="Retirer de l’équipe">✕</button></div>'
+            '" title="' +
+            tx('Retirer de l’équipe') +
+            '">✕</button></div>'
           );
         })
         .join('');
       el.innerHTML =
         '<div class="ad-dhead"><h2>' +
         esc(p.name) +
-        '</h2><button class="ad-btn ghost sm" id="adClose">Fermer ✕</button></div>' +
+        '</h2><button class="ad-btn ghost sm" id="adClose">' +
+        tx('Fermer ✕') +
+        '</button></div>' +
         // No photo of the player in the console (product owner 2026-12-26): the identity, then the teams.
-        '<p class="ad-mut">Identité du joueur : une seule fiche, quel que soit le nombre d’équipes.</p>' +
-        '<div class="ad-line"><label class="ad-mut" for="adName">Nom</label><input class="ad-in" id="adName" value="' +
+        '<p class="ad-mut">' +
+        tx('Identité du joueur : une seule fiche, quel que soit le nombre d’équipes.') +
+        '</p>' +
+        '<div class="ad-line"><label class="ad-mut" for="adName">' +
+        tx('Nom') +
+        '</label><input class="ad-in" id="adName" value="' +
         esc(p.name) +
         '"' +
         (isAdmin() ? '' : ' readonly') +
-        '><button class="ad-btn ghost sm" id="adRenamePlayer">Renommer</button></div>' +
+        '><button class="ad-btn ghost sm" id="adRenamePlayer">' +
+        tx('Renommer') +
+        '</button></div>' +
         // The licence is read and written by the administrators only (UI-ADMIN-32, -59).
         (isAdmin()
-          ? '<div class="ad-line"><label class="ad-mut" for="adLicence">Licence</label><input class="ad-in" id="adLicence" maxlength="30" value="' +
+          ? '<div class="ad-line"><label class="ad-mut" for="adLicence">' +
+            tx('Licence') +
+            '</label><input class="ad-in" id="adLicence" maxlength="30" value="' +
             esc((state.extra && state.extra.licences && state.extra.licences[p.id]) || '') +
-            '"><button class="ad-btn ghost sm" id="adSaveLicence" title="Enregistrer la licence">Enregistrer</button></div>' +
-            '<p class="ad-mut ad-hint">Numéro de licence : visible des administrateurs du club seulement.</p>'
+            '"><button class="ad-btn ghost sm" id="adSaveLicence" title="' +
+            tx('Enregistrer la licence') +
+            '">' +
+            tx('Enregistrer') +
+            '</button></div>' +
+            '<p class="ad-mut ad-hint">' +
+            tx('Numéro de licence : visible des administrateurs du club seulement.') +
+            '</p>'
           : '') +
-        '<h3>Appartenances</h3>' +
-        (ms || '<p class="ad-mut">Ce joueur n’est dans aucune équipe.</p>') +
+        '<h3>' +
+        tx('Appartenances') +
+        '</h3>' +
+        (ms || '<p class="ad-mut">' + tx('Ce joueur n’est dans aucune équipe.') + '</p>') +
         (free.length
           ? '<div class="ad-add"><select class="ad-in" id="adAddTeam">' +
             free
@@ -726,9 +800,13 @@
                 return '<option value="' + esc(t.id) + '">' + esc(t.name) + '</option>';
               })
               .join('') +
-            '</select><button class="ad-btn ghost sm" id="adAdd">+ Ajouter à cette équipe</button></div>'
+            '</select><button class="ad-btn ghost sm" id="adAdd">' +
+            tx('+ Ajouter à cette équipe') +
+            '</button></div>'
           : '') +
-        '<div class="ad-dfoot"><button class="ad-btn ghost danger" id="adDelPlayer">Supprimer le joueur</button></div>';
+        '<div class="ad-dfoot"><button class="ad-btn ghost danger" id="adDelPlayer">' +
+        tx('Supprimer le joueur') +
+        '</button></div>';
       el.classList.add('on');
       var pop = state.page === 'players';
       el.classList.toggle('pop', pop);
@@ -744,7 +822,7 @@
       doc.getElementById('adRenamePlayer').onclick = function () {
         call('admin_rename_player', { p_player: playerId, p_name: doc.getElementById('adName').value }).then(
           function () {
-            toast('Enregistré');
+            toast(tx('Enregistré'));
             return load().then(function () {
               reopenDrawer(playerId);
             });
@@ -759,17 +837,17 @@
             p_player: playerId,
             p_licence: doc.getElementById('adLicence').value,
           }).then(function () {
-            toast('Licence enregistrée');
+            toast(tx('Licence enregistrée'));
             return load().then(function () {
               reopenDrawer(playerId);
             });
           }, fail);
         };
       doc.getElementById('adDelPlayer').onclick = function () {
-        if (root.confirm('Supprimer « ' + p.name + ' » et toutes ses appartenances ?'))
+        if (root.confirm(tx('Supprimer « {name} » et toutes ses appartenances ?', { name: p.name })))
           call('admin_delete_player', { p_player: playerId }).then(function () {
             closeDrawer();
-            toast('Joueur supprimé');
+            toast(tx('Joueur supprimé'));
             return load();
           }, fail);
       };
@@ -791,7 +869,7 @@
             p_number: parseInt(row.querySelector('[data-field=number]').value, 10),
           }).then(
             function () {
-              toast('Enregistré');
+              toast(tx('Enregistré'));
               return load().then(function () {
                 reopenDrawer(playerId);
               });

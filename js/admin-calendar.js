@@ -10,12 +10,19 @@
   root.VolleyAdminCalendar = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
+  // The texts in French, translated by tx() (js/admin-i18n.js, SYS-I18N-19).
+  var I18N =
+    (typeof globalThis !== 'undefined' ? globalThis : {}).VolleyAdminI18n ||
+    (typeof require === 'function' ? require('./admin-i18n.js') : null);
+  function tx(french, params) {
+    return I18N ? I18N.t(french, params) : french;
+  }
 
   var ZONE = 'Europe/Paris';
   var STATES = [
-    { key: 'SCHEDULED', label: 'PRÉVU' },
-    { key: 'POSTPONED', label: 'REPORTÉ' },
-    { key: 'CANCELLED', label: 'ANNULÉ' },
+    { key: 'SCHEDULED', label: tx('PRÉVU') },
+    { key: 'POSTPONED', label: tx('REPORTÉ') },
+    { key: 'CANCELLED', label: tx('ANNULÉ') },
   ];
   // A match stays « à venir » until 3 hours after its start (it may still be played).
   var PAST_AFTER_MS = 3 * 3600 * 1000;
@@ -43,7 +50,15 @@
       });
     return out;
   }
-  var DAYS = { Mon: 'lun.', Tue: 'mar.', Wed: 'mer.', Thu: 'jeu.', Fri: 'ven.', Sat: 'sam.', Sun: 'dim.' };
+  var DAYS = {
+    Mon: tx('lun.'),
+    Tue: tx('mar.'),
+    Wed: tx('mer.'),
+    Thu: tx('jeu.'),
+    Fri: tx('ven.'),
+    Sat: tx('sam.'),
+    Sun: tx('dim.'),
+  };
   // « sam. 10/01 · 14:00 ».
   function when(iso) {
     var ms = Date.parse(iso);
@@ -77,8 +92,8 @@
   }
   // What is wrong in the form, or null: { opponent, date, time }.
   function check(form) {
-    if (!String((form && form.opponent) || '').trim()) return 'Indiquez l’adversaire.';
-    if (!toIso(form.date, form.time)) return 'Indiquez une date et une heure valides.';
+    if (!String((form && form.opponent) || '').trim()) return tx('Indiquez l’adversaire.');
+    if (!toIso(form.date, form.time)) return tx('Indiquez une date et une heure valides.');
     return null;
   }
   function upcoming(row, now) {

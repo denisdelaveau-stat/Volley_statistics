@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-ADMIN` |
 | Status | Current |
-| Version | 3.41 |
+| Version | 3.42 |
 | Applies to | VollEYes v1.30.0 (console C1, built 2026-12-18) |
 | Last review | 2026-12-31 |
 | Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`: model, kernel, shell, lists, sign-in) and its pages `js/admin-page-clubs.js`, `js/admin-page-calendar.js`, `js/admin-page-players.js`, `js/admin-page-platform.js`, `js/admin-page-staff.js`, `js/admin-page-matches.js` (`window.VolleyAdminPages`); server: `supabase/migrations/008_players.sql` (functions `admin_*`), `014_admin_console.sql` (platform reads), `019_club_media.sql` (logo and photos); `js/admin-media.js` (`window.VolleyAdminMedia`) |
@@ -143,7 +143,7 @@ the product, or light when the system asks for it.
 
 ## 8. Accessibility and language
 
-French only in this first version. Labels on the club selector and on the drawer; every action is a button or a link that
+In the 9 languages of the app (SYS-I18N-19): the language pill of the public pages sits in the top bar and on the sign-in screen (flag only below 1000 px). Labels on the club selector and on the drawer; every action is a button or a link that
 the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajouter à cette équipe » button of the sheet).
 
 ## 9. Acceptance and traceability
@@ -275,3 +275,4 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | 3.39 | 2026-12-30 | UI-ADMIN-74: the console never shows itself to a person without a club |
 | 3.40 | 2026-12-31 | The VollEYes logo in the top bar, the sign-in card and the wizard (the night-blue version on the light ones). |
 | 3.41 | 2026-12-31 | No club selector in the top bar: a club is opened from the page Clubs; the club name always shown; initials of letters and digits only |
+| 3.42 | 2026-12-31 | Console in the 9 languages: language pill in the top bar and on the sign-in screen (SYS-I18N-19). |

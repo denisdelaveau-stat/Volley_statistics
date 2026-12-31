@@ -47,8 +47,9 @@ test('the pages install on a kernel without touching the page at load time', () 
   const scope = { VolleyAdminPages: [] };
   pages.forEach((file) => new Function('globalThis', read(file))(scope));
   assert.strictEqual(scope.VolleyAdminPages.length, pages.length);
+  // The texts are translated when a page is installed (tx, js/admin-i18n.js): the only call made on K at that time.
   const K = new Proxy(
-    {},
+    { tx: (french) => french },
     {
       get: (target, name) => (name in target ? target[name] : { name: name }),
       set: (target, name, value) => {

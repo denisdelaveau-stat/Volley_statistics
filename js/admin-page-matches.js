@@ -6,6 +6,7 @@
 (function (scope) {
   'use strict';
   (scope.VolleyAdminPages = scope.VolleyAdminPages || []).push(function (K) {
+    var tx = K.tx; // the texts in French, translated (js/admin-i18n.js)
     var CSV_BTN = K.CSV_BTN,
       all = K.all,
       call = K.call,
@@ -26,7 +27,7 @@
     // ------------------------------------------------------------------------------------------ matches (UI-ADMIN-48)
     // Variant A (product owner, 2026-12-25): the matches of the club in a list like the others (search, team, state,
     // sort, CSV), the quota of the club above it, « Supprimer » after typing SUPPRIMER (delete_match), never on a live match.
-    var MATCH_STATE = { LIVE: 'En direct', ENDED: 'Terminé', SCHEDULED: 'Pas commencé' };
+    var MATCH_STATE = { LIVE: tx('En direct'), ENDED: tx('Terminé'), SCHEDULED: tx('Pas commencé') };
     function clubMatchesOf() {
       return state.matchList && state.matchList.club === state.clubId ? state.matchList : null;
     }
@@ -76,18 +77,20 @@
       var r = m.rows.filter(function (x) {
         return x.id === id;
       })[0];
-      if (!r) return '<div class="ad-ph">Choisissez un match.</div>';
+      if (!r) return '<div class="ad-ph">' + tx('Choisissez un match.') + '</div>';
       var pr = pubOf(r);
       var del =
         r.status === 'LIVE'
-          ? '<p class="ad-note">Un match en direct ne se supprime pas.</p>'
+          ? '<p class="ad-note">' + tx('Un match en direct ne se supprime pas.') + '</p>'
           : '<div class="ad-pacts"><button class="ad-btn ghost sm danger" data-match-delete="' +
             esc(r.id) +
-            '">Supprimer…</button></div>';
+            '">' +
+            tx('Supprimer…') +
+            '</button></div>';
       if (pr) return K.resultSheet(pr) + del;
       return (
         '<h2>' +
-        esc(r.title || 'Match') +
+        esc(r.title || tx('Match')) +
         '</h2><div class="ad-mut">' +
         esc([day(r.created_at), r.team, MATCH_STATE[r.status] || r.status].filter(Boolean).join(' · ')) +
         '</div>' +
@@ -100,9 +103,9 @@
       state.mf = state.mf || { team: '', status: '' };
       if (!m || m.error) {
         renderShell(
-          headHtml('Matchs', 'Les matchs enregistrés par le club.') +
+          headHtml(tx('Matchs'), tx('Les matchs enregistrés par le club.')) +
             '<div class="ad-card ad-ph">' +
-            (m ? 'Les matchs n’ont pas pu être lus.' : 'Chargement…') +
+            (m ? tx('Les matchs n’ont pas pu être lus.') : tx('Chargement…')) +
             '</div>'
         );
         return;
@@ -130,11 +133,11 @@
         page: 'club-matches',
         selected: X ? state.sel['club-matches'] : undefined,
         file: 'matchs.csv',
-        unit: ['match', 'matchs'],
+        unit: [tx('match'), tx('matchs')],
         attr: 'match',
         sort: { key: 'date', dir: 'desc' },
-        hint: 'un match en direct ne se supprime pas',
-        empty: 'Aucun match enregistré.',
+        hint: tx('un match en direct ne se supprime pas'),
+        empty: tx('Aucun match enregistré.'),
         rows: rows,
         columns: [
           {
@@ -149,21 +152,21 @@
           },
           {
             key: 'team',
-            label: 'Équipe',
+            label: tx('Équipe'),
             value: function (r) {
               return r.team || '';
             },
           },
           {
             key: 'title',
-            label: 'Match',
+            label: tx('Match'),
             value: function (r) {
               return r.title || '';
             },
           },
           {
             key: 'status',
-            label: 'État',
+            label: tx('État'),
             value: function (r) {
               return MATCH_STATE[r.status] || r.status;
             },
@@ -179,7 +182,7 @@
           },
           {
             key: 'score',
-            label: 'Score',
+            label: tx('Score'),
             value: matchScore,
           },
         ]
@@ -188,7 +191,7 @@
               ? [
                   {
                     key: 'pub',
-                    label: 'Page publique',
+                    label: tx('Page publique'),
                     value: function (r) {
                       var pr = pubOf(r);
                       return pr ? P.stateOf(pr).label : '';
@@ -216,7 +219,9 @@
                         ? ''
                         : '<button class="ad-btn ghost sm danger" data-match-delete="' +
                             esc(r.id) +
-                            '">Supprimer</button>';
+                            '">' +
+                            tx('Supprimer') +
+                            '</button>';
                     },
                   },
                 ]
@@ -263,16 +268,20 @@
           (tab === 'matches' ? '' : ' ghost') +
           '" role="tab" aria-selected="' +
           (tab === 'matches') +
-          '" data-pub-tab="matches">Matchs</button><button class="ad-btn sm' +
+          '" data-pub-tab="matches">' +
+          tx('Matchs') +
+          '</button><button class="ad-btn sm' +
           (tab === 'log' ? '' : ' ghost') +
           '" role="tab" aria-selected="' +
           (tab === 'log') +
-          '" data-pub-tab="log">Journal de publication</button></div>'
+          '" data-pub-tab="log">' +
+          tx('Journal de publication') +
+          '</button></div>'
         : '';
       var logO = tab === 'log' ? K.pubLogOptions(X) : null;
       if (logO) {
         renderShell(
-          headHtml('Matchs', 'Les matchs enregistrés par le club.', CSV_BTN) +
+          headHtml(tx('Matchs'), tx('Les matchs enregistrés par le club.'), CSV_BTN) +
             (X ? K.pubRuleHtml(X) : '') +
             quota +
             tabs +
@@ -284,15 +293,15 @@
         return;
       }
       renderShell(
-        headHtml('Matchs', 'Les matchs enregistrés par le club.', CSV_BTN) +
+        headHtml(tx('Matchs'), tx('Les matchs enregistrés par le club.'), CSV_BTN) +
           (X ? K.pubRuleHtml(X) : '') +
           quota +
           tabs +
           '<div class="ad-bar">' +
-          searchHtml('club-matches', 'Rechercher un match ou une équipe…') +
+          searchHtml('club-matches', tx('Rechercher un match ou une équipe…')) +
           sel(
             'adMatchTeam',
-            'Toutes les équipes',
+            tx('Toutes les équipes'),
             teams.map(function (n) {
               return [n, n];
             }),
@@ -300,12 +309,12 @@
           ) +
           sel(
             'adMatchState',
-            'Tous les états',
+            tx('Tous les états'),
             [
-              ['LIVE', 'En direct'],
-              ['ENDED', 'Terminé'],
-              ['SCHEDULED', 'Pas commencé'],
-            ].concat(X ? [['PENDING', 'À publier']] : []),
+              ['LIVE', tx('En direct')],
+              ['ENDED', tx('Terminé')],
+              ['SCHEDULED', tx('Pas commencé')],
+            ].concat(X ? [['PENDING', tx('À publier')]] : []),
             state.mf.status
           ) +
           '</div>' +
@@ -336,19 +345,18 @@
             return x.id === id;
           })[0];
           K.formDialog({
-            title: 'Supprimer le match',
-            submit: 'Supprimer',
-            fields: [{ id: 'word', label: 'Tapez SUPPRIMER pour confirmer' }],
-            note:
-              '« ' +
-              ((r && r.title) || 'Match') +
-              ' » disparaît pour de bon : ses points, son résumé et ses liens de partage avec lui.',
+            title: tx('Supprimer le match'),
+            submit: tx('Supprimer'),
+            fields: [{ id: 'word', label: tx('Tapez {word} pour confirmer', { word: K.deleteWord() }) }],
+            note: tx('« {name} » disparaît pour de bon : ses points, son résumé et ses liens de partage avec lui.', {
+              name: (r && r.title) || tx('Match'),
+            }),
             check: function (v) {
-              return v.word.toUpperCase() === 'SUPPRIMER' ? '' : 'Tapez SUPPRIMER pour confirmer.';
+              return K.isDeleteWord(v.word) ? '' : tx('Tapez {word} pour confirmer.', { word: K.deleteWord() });
             },
             onSubmit: function () {
               return call('delete_match', { p_match_id: id }).then(function () {
-                toast('Match supprimé');
+                toast(tx('Match supprimé'));
                 if (state.sel['club-matches'] === id) state.sel['club-matches'] = null;
                 return loadClubMatches();
               });

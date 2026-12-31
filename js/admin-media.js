@@ -10,6 +10,13 @@
   root.VolleyAdminMedia = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
+  // The texts in French, translated by tx() (js/admin-i18n.js, SYS-I18N-19).
+  var I18N =
+    (typeof globalThis !== 'undefined' ? globalThis : {}).VolleyAdminI18n ||
+    (typeof require === 'function' ? require('./admin-i18n.js') : null);
+  function tx(french, params) {
+    return I18N ? I18N.t(french, params) : french;
+  }
 
   var BUCKET = 'club-media';
   var MAX_BYTES = 5 * 1024 * 1024;
@@ -21,15 +28,17 @@
       minH: 200,
       prefix: 'logo',
       svg: true,
-      hint: 'PNG ou SVG, fond transparent gardé. Toutes les équipes du club l’utilisent ; il remplace le nom du club sur la carte MVP.',
-      size: '200 px au minimum',
+      hint: tx(
+        'PNG ou SVG, fond transparent gardé. Toutes les équipes du club l’utilisent ; il remplace le nom du club sur la carte MVP.'
+      ),
+      size: tx('200 px au minimum'),
     },
   };
   var ERRORS = {
-    TYPE: 'Format non accepté : PNG, JPEG, WebP ou SVG.',
-    HEAVY: 'Fichier trop lourd : 5 Mo au maximum.',
-    SMALL: 'Image trop petite',
-    UPLOAD: 'L’envoi du fichier a échoué. Réessayez.',
+    TYPE: tx('Format non accepté : PNG, JPEG, WebP ou SVG.'),
+    HEAVY: tx('Fichier trop lourd : 5 Mo au maximum.'),
+    SMALL: tx('Image trop petite'),
+    UPLOAD: tx('L’envoi du fichier a échoué. Réessayez.'),
   };
 
   // ------------------------------------------------------------------------------------------ model (pure)
@@ -63,7 +72,9 @@
   // « ? » that shows a text on hover or after a click (the click is handled by admin.js).
   function help(text, esc) {
     return (
-      '<span class="ad-help"><button type="button" class="ad-help-btn" aria-expanded="false" aria-label="Aide">?</button>' +
+      '<span class="ad-help"><button type="button" class="ad-help-btn" aria-expanded="false" aria-label="' +
+      tx('Aide') +
+      '">?</button>' +
       '<span class="ad-help-tip" role="tooltip">' +
       esc(text) +
       '</span></span>'
@@ -74,8 +85,8 @@
     var k = KINDS[o.kind],
       esc = o.esc,
       has = !!o.path;
-    var prev = has ? '<img alt="" data-media-src="' + esc(o.path) + '">' : '<span>Aucun logo</span>';
-    var status = has ? 'Logo enregistré' : esc(k.size);
+    var prev = has ? '<img alt="" data-media-src="' + esc(o.path) + '">' : '<span>' + tx('Aucun logo') + '</span>';
+    var status = has ? tx('Logo enregistré') : esc(k.size);
     var accept = TYPES.join(',') + (k.svg ? ',image/svg+xml,.svg' : '');
     return (
       '<div class="ad-media" data-media-kind="' +
@@ -96,11 +107,11 @@
       '</p>' +
       '<div class="ad-media-btns">' +
       '<label class="ad-btn ghost sm ad-media-pick">' +
-      (has ? 'Remplacer' : 'Ajouter le logo') +
+      (has ? tx('Remplacer') : tx('Ajouter le logo')) +
       '<input type="file" hidden accept="' +
       accept +
       '"></label>' +
-      (has ? '<button class="ad-btn ghost sm danger" data-media-del>Supprimer</button>' : '') +
+      (has ? '<button class="ad-btn ghost sm danger" data-media-del>' + tx('Supprimer') + '</button>' : '') +
       '</div></div></div>'
     );
   }
@@ -176,7 +187,7 @@
       var send = function (file) {
         upload(ctx, kind, id, file).then(
           function () {
-            ctx.toast('Enregistré');
+            ctx.toast(tx('Enregistré'));
             return ctx.done();
           },
           function (e) {
@@ -203,10 +214,10 @@
       };
       if (del)
         del.onclick = function () {
-          if (!root.confirm('Supprimer le logo du club ? Le fichier est effacé du serveur.')) return;
+          if (!root.confirm(tx('Supprimer le logo du club ? Le fichier est effacé du serveur.'))) return;
           ctx.call('admin_set_media', { p_kind: kind, p_id: id, p_path: null, p_consent: false }).then(function (old) {
             return removeFile(ctx, old).then(function () {
-              ctx.toast('Supprimé');
+              ctx.toast(tx('Supprimé'));
               return ctx.done();
             });
           }, ctx.fail);
