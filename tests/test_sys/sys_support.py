@@ -125,9 +125,11 @@ class Device:
                 p.wait_for_function(
                     "() => { const b = document.querySelector('[data-capture-mode=\"synchronized\"]');"
                     " return !!b && !b.disabled; }", timeout=6000)
+                ready = True
+            except Exception:  # not there or still disabled: the checks below, then the wizard again
+                ready = False
+            if ready:
                 break
-            except Exception:
-                pass
             assert not p.locator(".su-quota.full").count(), (
                 "club quota full on the test project: " + p.locator(".su-quota").inner_text())
             p.goto(APP_URI)  # opened before the session, or another screen: open the wizard again
