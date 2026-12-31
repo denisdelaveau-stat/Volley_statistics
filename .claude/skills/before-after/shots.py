@@ -1,12 +1,13 @@
 """Screenshots of the screens of the VollEYes checkout at ROOT into OUT (skill before-after, SYS-FACTORY-14).
 
-    python shots.py ROOT OUT [--theme night] [--only home,coach,capture,spectator,console]
+    python shots.py ROOT OUT [--theme night] [--only home,coach,capture,spectator,console] [--lang de]
 
 ROOT is a checkout (the branch, or a worktree of main); its own tests/support helpers open the screens, so both sides
 use the same fixtures. Devices: iPhone 13 (390 x 844), iPad landscape (1180 x 820), iPad portrait (820 x 1180),
 computer (1440 x 900); the Coach View on iPad only (it is not optimised for the iPhone). « console » is the club console
 (admin.html): every page of the menu, the sheet of a match and the invitation window, on the same in-memory data
-(CONSOLE_STUBS below), so a change of the console needs no hand-written capture script."""
+(CONSOLE_STUBS below), so a change of the console needs no hand-written capture script. --lang shows the app in that
+language (stored before each page runs); without it, the French of the fixtures."""
 from __future__ import annotations
 
 import argparse
@@ -56,6 +57,7 @@ def main():
     ap.add_argument("out")
     ap.add_argument("--theme", default="night")
     ap.add_argument("--only", default="home,coach,capture,spectator")
+    ap.add_argument("--lang", default=None)
     args = ap.parse_args()
     root, out = Path(args.root).resolve(), Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -75,6 +77,16 @@ def main():
 
     with sync_playwright() as p:
         browser = p.chromium.launch()
+        if args.lang:  # every page of the run, the fixtures' own pages included, starts in that language
+            new_page = browser.new_page
+            init = "localStorage.setItem('volleyLive.language.v1', JSON.stringify(%r))" % args.lang
+
+            def lang_page(*a, **kw):
+                page = new_page(*a, **kw)
+                page.add_init_script(init)
+                return page
+
+            browser.new_page = lang_page
         for dev, vp in DEVICES.items():
             pre = f"{args.theme}-{dev}"
             if "home" in only:

@@ -421,6 +421,14 @@ html[data-tone='light'] .mx-cell.s-idle {
   border: 1px solid var(--coach-line);
   border-radius: 10px;
 }
+/* When the filters do not fit next to the title (longer words in another language, iPad portrait), they go to a
+   second line instead of shrinking under their text. */
+.rotations-head:has(> .mx-controls) {
+  flex-wrap: wrap;
+}
+.rotations-head > .mx-controls {
+  min-width: min-content;
+}
 /* The positions take the free width (as the rotations do in « Analyse des rotations »). */
 .rotations-head .mx-controls .coach-filter-row[aria-label='Poste'],
 .rotations-head .mx-controls .coach-filter-row:last-of-type {
