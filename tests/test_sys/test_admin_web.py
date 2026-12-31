@@ -76,20 +76,20 @@ def test_16_login_form_wrong_password_and_account_without_club(device):
 
 
 def open_club(p, club_id):
-    """The console is drawn; the club is chosen in the top bar when the account has more than one (UI-ADMIN-50)."""
+    """The console is drawn; with several clubs the club is opened from the page Clubs (UI-ADMIN-50, 2026-12-31)."""
     p.wait_for_selector("nav a[data-page=overview]", timeout=15000)
-    if p.locator("#adClub").count():
-        p.select_option("#adClub", club_id)
+    if p.locator("nav a[data-page=clubs]").inner_text().strip() != "Club":
+        p.locator("nav a[data-page=clubs]").click()
+        p.locator("tr.row[data-row='%s']" % club_id).click()
+        p.wait_for_selector("nav a[data-page=clubs].on")
 
 
 @needs_database
 def test_16_login_and_the_club_of_the_admin(club, device):
     dev = admin_page(device, "alice")
     open_club(dev.page, club["club"])  # 16.4
-    if dev.page.locator("#adClub").count():
-        assert club["club"] in [o.get_attribute("value") for o in dev.page.locator("#adClub option").all()]
-    else:  # only one club: no choice in the top bar (UI-ADMIN-50), « Club » in the menu
-        assert dev.page.locator("nav a[data-page=clubs]").inner_text().strip() == "Club"
+    assert dev.page.locator("#adClub").count() == 0  # no club selector in the top bar (UI-ADMIN-50)
+    assert dev.page.locator(".ad-top .ad-clubname").count() == 1
     dev.page.locator("#adOut").click()  # 16.18
     dev.page.wait_for_selector("#adForm", timeout=20000)  # the sign-out goes through the server, slow at times
 
@@ -119,7 +119,7 @@ def test_16_players_teams_memberships(club, device, run_id):
     except Exception:
         toasts = p.evaluate("() => window.__toasts")
         raise AssertionError(
-            f"the team was not drawn; server: {seen}; messages: {toasts}; club: {p.input_value('#adClub') if p.locator('#adClub').count() else 'seul club'!r} (expected {club['club']!r})"
+            f"the team was not drawn; server: {seen}; messages: {toasts}; club: {p.locator('.ad-top .ad-clubname').inner_text() if p.locator('.ad-top .ad-clubname').count() else '?'!r} (expected {club['club']!r})"
         )
     p.locator("nav a[data-page=team-list]").click()  # the creation is on the page Équipes (UI-ADMIN-64)
     ask(dev, team)
@@ -203,8 +203,9 @@ def test_16_rights_of_the_other_accounts(club, device):
     bruno = admin_page(device, "bruno")  # 16.16: no club of his own, never Alice's
     bruno.page.wait_for_url("**/index.html", timeout=15000)  # UI-ADMIN-74
     paul = admin_page(device, "paul")  # 16.20: the platform administrator sees every club
-    paul.page.wait_for_selector("#adClub", timeout=15000)
-    assert club["club"] in [o.get_attribute("value") for o in paul.page.locator("#adClub option").all()]
+    paul.page.wait_for_selector("nav a[data-page=clubs]", timeout=15000)
+    paul.page.locator("nav a[data-page=clubs]").click()
+    paul.page.wait_for_selector("tr.row[data-row='%s']" % club["club"], timeout=15000)  # the list is drawn after a reply
 
 
 @needs_database

@@ -178,7 +178,10 @@
     return myRole() !== 'SCORER';
   }
   function initials(name) {
-    var w = String(name).trim().split(/\s+/);
+    // Letters and digits only: « Club (test) » gives « CT », never « C( » (product owner 2026-12-31).
+    var w = String(name)
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter(Boolean);
     return ((w[0] || '?')[0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase();
   }
   function errorText(error) {
@@ -828,31 +831,21 @@
     var drawer = doc.getElementById('adDrawer');
     if (drawer && drawer.parentNode !== doc.body) doc.body.appendChild(drawer); // kept when the page is drawn again
     var d = state.data;
-    var clubs = state.clubs
-      .map(function (c) {
-        return (
-          '<option value="' +
-          esc(c.id) +
-          '"' +
-          (c.id === state.clubId ? ' selected' : '') +
-          '>' +
-          esc(c.name) +
-          '</option>'
-        );
-      })
-      .join('');
     var pd = state.platformData;
     var plat = onPlatformPage();
-    // The logo and the name of the club, next to VollEYes (UI-ADMIN-56; on a phone they take its place).
+    // The logo and the name of the club, next to VollEYes (UI-ADMIN-56; on a phone they take its place). No club
+    // selector: a club is opened from the page Clubs (product owner 2026-12-31), so the name is always written.
     var shown = !plat && d && d.club ? d.club : null;
     var clubHead = shown
-      ? '<div class="ad-clubid"><span class="ad-clublogo">' +
+      ? '<div class="ad-clubid" title="' +
+        esc(shown.name) +
+        '"><span class="ad-clublogo">' +
         (shown.logo_path
           ? '<img alt="" data-media-src="' + esc(shown.logo_path) + '">'
           : '<span aria-hidden="true">' + esc(initials(shown.name)) + '</span>') +
-        '</span>' +
-        (K.singleClub() ? '<b class="ad-clubname">' + esc(shown.name) + '</b>' : '') +
-        '</div>'
+        '</span><b class="ad-clubname">' +
+        esc(shown.name) +
+        '</b></div>'
       : '';
     $app.innerHTML =
       '<header class="ad-top' +
@@ -860,10 +853,6 @@
       '"><div class="ad-logo"><i></i><img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"></div>' +
       clubHead +
       '<div class="ad-space" role="group" aria-label="Espace">' +
-      // one club and no platform: nothing to choose, the breadcrumb names the club (UI-ADMIN-50)
-      (clubs && !K.singleClub()
-        ? '<select id="adClub" class="' + (plat ? '' : 'on') + '" aria-label="Club">' + clubs + '</select>'
-        : '') +
       (state.platform
         ? '<button type="button" id="adPlat" class="' + (plat ? 'on' : '') + '">Plateforme</button>'
         : '') +
@@ -919,19 +908,6 @@
     doc.body.classList.toggle('ad-readonly', !canRoster());
     var top = $app.querySelector('.ad-top');
     if (shown && shown.logo_path && root.VolleyAdminMedia) root.VolleyAdminMedia.hydrate(top, client);
-    var sel = doc.getElementById('adClub');
-    if (sel) {
-      sel.onchange = function (e) {
-        if (onPlatformPage()) state.page = 'overview';
-        if (e.target.value === state.clubId) return render();
-        selectClub(e.target.value);
-      };
-      // On a platform page, a click on the only club comes back to it (a change event would never fire).
-      if (onPlatformPage() && state.clubs.length === 1)
-        sel.onclick = function () {
-          go('overview');
-        };
-    }
     var platBtn = doc.getElementById('adPlat');
     if (platBtn)
       platBtn.onclick = function () {

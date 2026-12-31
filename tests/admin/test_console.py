@@ -218,7 +218,7 @@ def test_the_club_needs_a_city_to_be_listed(browser):
     # Choosing another club makes it the active club.
     page.locator("tr.row", has_text="Antibes Volley").click()
     page.wait_for_timeout(300)
-    assert page.locator("#adClub").input_value() == "c2"
+    assert page.locator(".ad-top .ad-clubname").inner_text() == "Antibes Volley"  # the active club, no selector
     assert "Antibes Volley" in page.locator("#adDetail h2").inner_text()
     assert errors == []
 
