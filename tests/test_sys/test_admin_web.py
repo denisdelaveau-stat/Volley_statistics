@@ -16,6 +16,10 @@ def admin_page(device, who, password=None):
     dev = device("pc")
     p = dev.page
     dev.answer = ""
+    dev.calls = {}  # every call to the server of this page: its status, « no answer » until it has one
+    p.on("request", lambda r: dev.calls.__setitem__(r, "no answer") if "/rest/v1/" in r.url or "/auth/v1/" in r.url else None)
+    p.on("response", lambda r: dev.calls.__setitem__(r.request, r.status) if r.request in dev.calls else None)
+    p.on("requestfailed", lambda r: dev.calls.__setitem__(r, f"failed: {r.failure}") if r in dev.calls else None)
     p.on("dialog", lambda d: d.accept(dev.answer) if d.type == "prompt" else d.accept())
     p.goto(ADMIN_URI)
     p.wait_for_selector("#adForm", timeout=15000)
@@ -23,6 +27,18 @@ def admin_page(device, who, password=None):
     p.fill("#adPass", password or PASSWORD)
     p.locator("#adForm button[type=submit]").click()
     return dev
+
+
+def console_drawn(dev, selector="nav a[data-page=overview]"):
+    """The console is drawn once the server has answered its ten calls or so: on a slow day of the test project one of
+    them takes more than 15 s (PR 177). When it is still not drawn, the failure says what was missing."""
+    try:
+        dev.page.wait_for_selector(selector, timeout=45000)
+    except Exception:
+        late = [f"{r.url.split('/v1/')[-1].split('?')[0]}: {a}" for r, a in dev.calls.items() if not (isinstance(a, int) and a < 400)]
+        raise AssertionError(
+            f"the console was not drawn; server: {late or 'every call answered'}; page: {dev.page.inner_text('body')[:300]!r}"
+        )
 
 
 def ask(dev, answer):
@@ -74,9 +90,10 @@ def test_16_login_form_wrong_password_and_account_without_club(device):
     assert nobody.errors == []
 
 
-def open_club(p, club_id):
+def open_club(dev, club_id):
     """The console is drawn; with several clubs the club is opened from the page Clubs (UI-ADMIN-50, 2026-12-31)."""
-    p.wait_for_selector("nav a[data-page=overview]", timeout=15000)
+    console_drawn(dev)
+    p = dev.page
     if p.locator("nav a[data-page=clubs]").inner_text().strip() != "Club":
         p.locator("nav a[data-page=clubs]").click()
         p.locator("tr.row[data-row='%s']" % club_id).click()
@@ -86,7 +103,7 @@ def open_club(p, club_id):
 @needs_database
 def test_16_login_and_the_club_of_the_admin(club, device):
     dev = admin_page(device, "alice")
-    open_club(dev.page, club["club"])  # 16.4
+    open_club(dev, club["club"])  # 16.4
     assert dev.page.locator("#adClub").count() == 0  # no club selector in the top bar (UI-ADMIN-50)
     assert dev.page.locator(".ad-top .ad-clubname").count() == 1
     dev.page.locator("#adOut").click()  # 16.18
@@ -97,7 +114,7 @@ def test_16_login_and_the_club_of_the_admin(club, device):
 def test_16_players_teams_memberships(club, device, run_id):
     dev = admin_page(device, "alice")
     p = dev.page
-    open_club(p, club["club"])
+    open_club(dev, club["club"])
     team = f"E2E équipe {run_id}"
     p.locator("nav a[data-page=team-list]").click()
     p.wait_for_selector("#adNewTeam", timeout=20000)  # the data of the club is loaded and the teams page drawn
@@ -181,7 +198,7 @@ def test_16_players_teams_memberships(club, device, run_id):
     expect(row).to_have_attribute("title", re.compile(re.escape(other)), timeout=30000)
     expect(row).to_have_attribute("title", re.compile(re.escape(team)), timeout=30000)
     p.reload()  # 16.17: the data comes from the server
-    open_club(p, club["club"])
+    open_club(dev, club["club"])
     p.locator("nav a[data-page=players]").click()  # the console opens on its overview (UI-ADMIN-11)
     p.fill("#adQ", player)
     row_with(p, player)  # the card shows the number of one of the two teams: the sheet holds both
@@ -202,7 +219,7 @@ def test_16_rights_of_the_other_accounts(club, device):
     bruno = admin_page(device, "bruno")  # 16.16: no club of his own, never Alice's
     bruno.page.wait_for_url("**/index.html", timeout=15000)  # UI-ADMIN-74
     paul = admin_page(device, "paul")  # 16.20: the platform administrator sees every club
-    paul.page.wait_for_selector("nav a[data-page=clubs]", timeout=15000)
+    console_drawn(paul, "nav a[data-page=clubs]")
     paul.page.locator("nav a[data-page=clubs]").click()
     paul.page.wait_for_selector("tr.row[data-row='%s']" % club["club"], timeout=15000)  # the list is drawn after a reply
 
@@ -210,7 +227,7 @@ def test_16_rights_of_the_other_accounts(club, device):
 @needs_database
 def test_16_19_narrow_window_keeps_the_list_usable(club, device):
     dev = admin_page(device, "alice")
-    open_club(dev.page, club["club"])
+    open_club(dev, club["club"])
     dev.page.set_viewport_size({"width": 760, "height": 900})
     dev.page.wait_for_timeout(400)
     # The menu is folded behind the ☰ button above the page: every screen stays reachable, the list keeps its search.
