@@ -134,7 +134,7 @@ is niet meer geldig’: vraag een nieuwe.
 
 ### Via de gids ‘CLUBS’
 
-De kaart **CLUBS** van het startscherm (‘ZONDER ACCOUNT’) opent de gids van openbare clubs: zoek op naam of op
+De kaart **CLUBS** van het startscherm opent de gids van openbare clubs: zoek op naam of op
 plaats. Elke club heeft zijn pagina, en elk team zijn eigen: een sporthalmuur met het scorebord, de affiche van de
 volgende wedstrijd en de MVP-kaarten van de laatste wedstrijden. Om de live wedstrijden, komende wedstrijden en uitslagen
 van een team te zien, log je in en tik je op **VOLGEN**: wie de club volgt, volgt al zijn openbare teams.

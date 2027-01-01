@@ -131,7 +131,7 @@ one.
 
 ### Through the « CLUBS » directory
 
-The **CLUBS** card of the home (« NO ACCOUNT ») opens the directory of public clubs: search by name or by town. Each
+The **CLUBS** card of the home opens the directory of public clubs: search by name or by town. Each
 club has its page, and each team its own: a gym wall with the scoreboard, the poster of the next match and the MVP
 cards of the last matches. To see the live matches, upcoming matches and results of a team, sign in and tap
 **FOLLOW**: following the club follows all its public teams.

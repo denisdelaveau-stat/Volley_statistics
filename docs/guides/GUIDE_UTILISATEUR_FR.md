@@ -133,7 +133,7 @@ demandez-en un nouveau.
 
 ### Par l’annuaire « CLUBS »
 
-La carte **CLUBS** de l’accueil (« SANS COMPTE ») ouvre l’annuaire des clubs publics : cherchez par nom ou par ville.
+La carte **CLUBS** de l’accueil ouvre l’annuaire des clubs publics : cherchez par nom ou par ville.
 Chaque club a sa page, et chaque équipe la sienne : un mur de gymnase avec le tableau de score, l’affiche du prochain
 match et les cartes MVP des derniers matchs. Pour voir les matchs en direct, à venir et les résultats d’une équipe,
 connectez-vous et touchez **Suivre** : suivre le club suit toutes ses équipes publiques.
