@@ -26,6 +26,19 @@ def test_home_separates_write_and_read_workspaces_and_keeps_settings():
     assert not (ROOT / "statistics/index.html").exists()
 
 
+def test_the_cards_have_no_tag_and_nothing_covers_the_top_of_the_picture(browser):
+    # Product owner, 2027-01-01: no « MODIFIABLE », « LECTURE SEULE », « SANS COMPTE » on the cards; no dark band over the
+    # coach and the virtual screen.
+    page = browser.new_page(viewport={"width": 390, "height": 844})
+    page.goto(APP_URI)
+    page.wait_for_selector("#homeClubs")
+    text = page.locator("#homeScreen").inner_text()
+    assert not [tag for tag in ("MODIFIABLE", "LECTURE SEULE", "SANS COMPTE", "READ ONLY", "NO ACCOUNT") if tag in text], text
+    image = page.evaluate("getComputedStyle(document.getElementById('homeScreen')).backgroundImage")
+    assert "home-scene.jpg" in image and "gradient" not in image
+    page.close()
+
+
 def test_home_workspace_navigation_and_back_paths(browser):
     page, errors = open_empty(browser)
     assert "images/home/home-scene.jpg" in page.locator("#homeScreen").evaluate("e => getComputedStyle(e).backgroundImage")

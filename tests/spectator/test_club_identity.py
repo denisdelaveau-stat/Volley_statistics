@@ -27,7 +27,9 @@ def open_club(browser, **identity):
 def test_the_full_name_is_shown_and_no_site_button(browser):
     # Product owner, 2026-12-31: no « 🌐 SITE DU CLUB » on the club page, even when the club gave its site.
     page, errors = open_club(browser, fullName="Association Sportive de Biot Volley", website="https://exemple.fr/club")
-    assert "Association Sportive de Biot Volley" in screen(page).locator(".cp-id").inner_text()
+    # In the head, hidden on an iPhone in portrait (2027-01-01), shown on an iPad.
+    assert "Association Sportive de Biot Volley" in screen(page).locator(".cp-id").text_content()
+    assert screen(page).locator(".cp-full").is_hidden()
     assert screen(page).locator("a.cp-site").count() == 0
     assert screen(page).locator('a[href="https://exemple.fr/club"]').count() == 0
     assert page.evaluate("document.documentElement.scrollWidth") <= 390

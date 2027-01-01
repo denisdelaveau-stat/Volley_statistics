@@ -302,7 +302,10 @@ def test_the_club_page_v2_shows_the_hall_with_the_next_match_and_the_logo(browse
     assert "À domicile · Salle Océane" in text and "dans 3 j" in text
     assert "Annulé VB" not in text, "the next match skips a cancelled one"
     assert screen(page).locator(".cp-board").is_hidden(), "no scoreboard on a phone"
-    assert "2 équipes publiques" in screen(page).locator(".cp-id").inner_text()
+    # iPhone in portrait (2027-01-01): the head keeps the back button only; the name and the city are on the band.
+    assert "2 équipes publiques" in screen(page).locator(".cp-id").text_content()
+    assert screen(page).locator(".cp-id small").is_hidden() and screen(page).locator("[data-cp-logo]").is_hidden()
+    assert screen(page).locator(".cp-name").inner_text().split("\n") == ["AS BIOT VOLLEY", "BIOT"]
     assert calls(page, "download")[0]["args"] == {"bucket": "club-media", "path": BIOT + "/logo.png"}
     assert screen(page).locator("[data-cp-logo] img").count() == 1
     assert "Prochain :" in screen(page).locator(".clubs-team").nth(1).inner_text()
