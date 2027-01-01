@@ -2,15 +2,20 @@
 picture it shows exists, and its PDF is in site/downloads (tools/guide_pdf.py)."""
 from __future__ import annotations
 
+import ast
 import re
-import sys
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
-from guide_pdf import GUIDES  # noqa: E402
+# GUIDES of tools/guide_pdf.py, read from its source: importing it needs « markdown » and Playwright, which the test
+# jobs do not install.
+GUIDES = next(
+    ast.literal_eval(node.value)
+    for node in ast.parse((ROOT / "tools" / "guide_pdf.py").read_text(encoding="utf-8")).body
+    if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "GUIDES"
+)
 
 GUIDES_DIR = ROOT / "docs" / "guides"
 
