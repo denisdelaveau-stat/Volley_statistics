@@ -1,9 +1,12 @@
 """Words and dates of the 9 languages on the screens of the site pictures (SYS-I18N-25): the team wall writes its dates
 and its countdown in the language, and a long word stays inside its poster or its button."""
+import json
+
 import pytest
 from coach_support import open_coach
 from spectator.test_clubs import open_team
 
+LANGUAGE_KEY = "volleyLive.language.v1"  # as in tests/conftest.py
 # The first letters of the countdown and the months of the wall, never the French ones in another language.
 DAYS = {"fr": "J-3", "en": "D-3", "de": "T-3", "it": "G-3", "es": "D-3", "pl": "D-3", "el": "Η-3", "tr": "G-3", "nl": "D-3"}
 OVERFLOW = """sel => [...document.querySelectorAll(sel)].filter(e => e.offsetParent).filter(e => {
@@ -12,9 +15,24 @@ OVERFLOW = """sel => [...document.querySelectorAll(sel)].filter(e => e.offsetPar
   return t.left < b.left - 0.5 || t.right > b.right + 0.5; }).map(e => e.textContent)"""
 
 
+def in_language(browser_in, language):
+    """The language is written at each document start, like the configuration open_team writes there: written only
+    before the load, it was lost now and then on the Linux CI (see LanguageBrowser)."""
+    browser = browser_in(language, None)
+    new_page = browser.new_page
+
+    def with_language(**options):
+        page = new_page(**options)
+        page.add_init_script("localStorage.setItem(%s, %s)" % (json.dumps(LANGUAGE_KEY), json.dumps(json.dumps(language))))
+        return page
+
+    browser.new_page = with_language
+    return browser
+
+
 @pytest.mark.parametrize("language", list(DAYS))
 def test_the_team_wall_speaks_the_language_and_fits(browser_in, language):
-    page, errors = open_team(browser_in(language, None), {"width": 1000, "height": 695})
+    page, errors = open_team(in_language(browser_in, language), {"width": 1000, "height": 695})
     assert DAYS[language] in page.locator(".tp-board").inner_text()
     expected = page.evaluate(
         "l => new Intl.DateTimeFormat(l === 'en' ? 'en-GB' : l, { timeZone: 'Europe/Paris', weekday: 'short' })"
