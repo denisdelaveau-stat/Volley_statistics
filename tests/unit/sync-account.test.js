@@ -90,6 +90,40 @@ test('sign out returns to SIGNED_OUT; the personal club is read through the data
   assert.equal(await A.personalClubId(), null);
 });
 
+test('sign out: every device on the server, then always this one, even if the server fails or never answers', async (t) => {
+  for (const server of ['ok', 'error', 'silent']) {
+    const calls = [];
+    const A = load({ url: 'u', key: 'k' });
+    A.use(() => {
+      const c = fakeClient({ session: { access_token: 'tok', user: { id: 'u1', email: 'a@x.fr' } } });
+      c.auth.admin = {
+        signOut: (token, scope) => {
+          calls.push(token + ':' + scope);
+          if (server === 'error') return Promise.reject(new Error('502'));
+          return server === 'silent' ? new Promise(() => {}) : Promise.resolve({ error: null });
+        },
+      };
+      c.auth.signOut = (o) => {
+        calls.push(o && o.scope);
+        return server === 'silent' ? new Promise(() => {}) : Promise.resolve({ error: null });
+      };
+      return c;
+    });
+    await A.ready();
+    assert.equal(A.state().status, 'SIGNED_IN');
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    const out = A.signOut();
+    for (let i = 0; i < 5; i++) {
+      await new Promise((r) => setImmediate(r));
+      t.mock.timers.tick(3000);
+    }
+    assert.deepEqual(await out, { ok: true }, server);
+    t.mock.timers.reset();
+    assert.deepEqual(calls, ['tok:global', 'local'], server);
+    assert.equal(A.state().status, 'SIGNED_OUT', server);
+  }
+});
+
 // ---- SYS-SHARE-24: several clubs, one role in each, one active club
 function memoryStorage() {
   const m = new Map();

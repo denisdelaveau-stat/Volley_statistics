@@ -998,7 +998,10 @@
         if (!onPlatformPage()) go('requests');
       };
     doc.getElementById('adOut').onclick = function () {
-      root.VolleyAccount.signOut().then(start);
+      // A new page (UI-ADMIN-75): no data of the club stays in memory, no late answer draws the console over the sign-in screen.
+      root.VolleyAccount.signOut().then(function () {
+        root.location.reload();
+      });
     };
     var burger = doc.getElementById('adMenu');
     burger.onclick = function () {

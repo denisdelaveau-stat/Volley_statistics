@@ -139,6 +139,27 @@ def go(page, name):
     page.wait_for_timeout(150)
 
 
+def test_the_sign_out_leaves_nothing_of_the_club_in_the_page(browser):
+    """UI-ADMIN-75: the page is loaded again, so that no late answer draws the console over the sign-in screen."""
+    page, errors = open_console(browser)
+    page.evaluate(
+        """() => {
+          window.__before = true;
+          VolleyAccount.signOut = function () { sessionStorage.setItem('out', '1'); return Promise.resolve({ ok: true }); };
+        }"""
+    )
+    page.unroute("**/js/sync-account.js")
+    signed_out = STUB.replace("signedIn: function () { return true; }", "signedIn: function () { return !sessionStorage.getItem('out'); }")
+    assert signed_out != STUB
+    page.route("**/js/sync-account.js", lambda route: route.fulfill(content_type="text/javascript", body=signed_out))
+    page.locator("#adOut").click()
+    page.wait_for_selector("#adForm")
+    assert page.evaluate("window.__before") is None
+    assert page.locator(".ad-top").count() == 0
+    assert errors == []
+    page.context.close()
+
+
 def test_the_console_opens_on_the_overview(browser):
     page, errors = open_console(browser)
     tiles = page.locator(".ad-tile").all_inner_texts()
