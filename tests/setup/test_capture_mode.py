@@ -84,3 +84,17 @@ def test_when_the_club_is_full_the_match_is_local_and_the_card_says_what_to_do(b
     assert page.input_value("#suOpp") == "Nice"
     assert finish_wizard(page)["capture"] == {"mode": "local"}
     assert errors == []
+
+
+def test_the_quota_arrives_while_the_opponent_is_typed(browser):
+    """The screen is drawn again with the warning: the field keeps its text, its focus and its cursor."""
+    stub = storage_stub(164).replace("return Promise.resolve({ data:", "return new Promise(ok => { window.__quota = () => ok({ data:").replace("} });", "} }); });", 1)
+    page, errors = open_wizard(browser, signed_in=True, init=stub)
+    page.fill("#suOpp", "")
+    page.locator("#suOpp").press_sequentially("Le ")
+    page.wait_for_function("!!window.__quota")
+    page.evaluate("window.__quota()")
+    page.locator(".su-quota").wait_for()
+    page.keyboard.type("Cannet")
+    assert page.input_value("#suOpp") == "Le Cannet"
+    assert errors == []

@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-WIZARD` |
 | Status | Current |
-| Version | 1.11 |
+| Version | 1.12 |
 | Applies to | VollEYes v1.28.0 |
 | Last review | 2027-01-01 |
 | Source of truth | `js/index-navigation-new-match.js` (NEW MATCH part), `index.html` (`#setupScreen`), `css/index-theme.css` |
@@ -104,3 +104,4 @@ Setter zone tabs use `role="tab"` and `aria-selected`; messages are shown in `#s
 | 1.9 | 2026-12-25 | Examples of `-13` with the quota of 100 matches (SYS-SHARE-27). |
 | 1.10 | 2027-01-01 | The wizard in the common frame: « ‹ RETOUR » at the top left, one button at the bottom, steps and choices in the colours of the theme (`-01`, `-10`). |
 | 1.11 | 2027-01-01 | Sharing the match live on the page of a club (SL2) |
+| 1.12 | 2027-01-01 | An answer of the server never disturbs the typing: the choice of sharing is added to the screen, the quota and the planned matches keep the field, its text and its cursor (found by TEST_SYS on PR 178) |

@@ -287,8 +287,23 @@
       if (shown) keepTyped();
       var today = pm.ofDay(list, Date.now());
       if (today && !S.opp.trim()) choosePlanned(today);
-      if (shown) renderSetup();
+      if (shown) redrawTyped();
     });
+  }
+  // An answer of the server draws the screen again while the person types: the field keeps its focus and its cursor.
+  function redrawTyped() {
+    var el = document.activeElement,
+      id = el && $('suBody').contains(el) ? el.id : '',
+      from = id && el.selectionStart,
+      to = id && el.selectionEnd,
+      typed = id && el.value;
+    if (!(id === 'suOpp' && S.planned.chosen)) keepTyped();
+    renderSetup();
+    el = id && $(id);
+    if (!el) return;
+    if (id === 'suOpp' && !S.planned.chosen) el.value = typed; // with the space being typed at its end
+    el.focus();
+    if (typeof from === 'number' && el.setSelectionRange) el.setSelectionRange(from, to);
   }
   function keepTyped() {
     S.opp = (($('suOpp') && $('suOpp').value) || S.opp).trim();
@@ -486,11 +501,7 @@
         if (opened !== S || !d || !(+d.quota > 0)) return;
         S.storage = { used: +d.used || 0, quota: +d.quota };
         if (quotaFull()) S.mode = 'local';
-        if ($('suCapture')) {
-          S.opp = (($('suOpp') && $('suOpp').value) || S.opp).trim();
-          S.name = readName();
-          renderSetup();
-        }
+        if ($('suCapture') && quotaBlock()) redrawTyped();
       })
       .catch(function () {
         /* unknown: nothing shown, the server keeps the last word */
@@ -507,10 +518,9 @@
       // Nothing to choose: only a person (no role in a club) is told how to share a live; the staff keeps its screen.
       if (opened !== S || !list || (!list.length && !personRole())) return;
       S.live = { teams: list, on: false, teamId: '' };
-      if (!$('suCapture')) return;
-      S.opp = (($('suOpp') && $('suOpp').value) || S.opp).trim();
-      S.name = readName();
-      renderSetup();
+      // Added to the screen without drawing it again: the name of the opponent may be under way.
+      if ($('suCapture') && live())
+        $('suCapture').insertAdjacentHTML('afterend', window.VolleySupporterLive.card(S.live));
     });
   }
   function matchReady() {

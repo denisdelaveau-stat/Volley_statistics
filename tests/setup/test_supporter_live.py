@@ -4,7 +4,7 @@ import json
 
 import pytest
 from setup_support import open_wizard
-from test_sync_capture import SERVER
+from sync_server_support import SERVER
 
 BIOT = {"teamId": "t-biot", "team": "Biot Seniors F", "clubId": "c-biot", "club": "AS Biot Volley"}
 NICE = {"teamId": "t-nice", "team": "Antibes U18", "clubId": "c-nice", "club": "Nice VB"}
@@ -64,7 +64,9 @@ def start_match(page):
     page.click("#suNext")
     page.click('[data-first="reception"]')
     page.click("#suNext")
-    page.wait_for_function("!!(window.VolleyCapture && window.VolleyCapture.match)")
+    page.wait_for_function(  # the capture is drawn and fitted to the screen
+        "!!(window.VolleyCapture && window.VolleyCapture.match) && document.documentElement.classList.contains('runtime-fit')"
+    )
     return page.evaluate("JSON.parse(localStorage.getItem('volleyCapture.match.v1'))")
 
 
@@ -105,6 +107,30 @@ def test_the_team_is_proposed_only_without_doubt_and_is_needed_to_go_on(browser)
     page, _ = wizard(browser, [BIOT, {**NICE, "team": "Nice U15"}])
     page.click('[data-live-choice="1"]')
     assert page.input_value("#suLiveTeam") == "" and page.locator("#suNext").is_disabled()
+    assert errors == []
+
+
+def test_the_answer_of_the_server_never_disturbs_the_typing(browser):
+    page, errors = wizard(browser, [BIOT])
+    page.evaluate(
+        """() => { window.__late = null; const real = VolleyAccount.client().rpc;
+          VolleyAccount.client().rpc = function (name) {
+            return name === 'supporter_broadcast_teams' ? new Promise((ok) => { window.__late = () => ok({ data: window.__live.teams }); }) : real.apply(this, arguments); }; }"""
+    )
+    page.click("#suBack")
+    page.click("#suBack")
+    page.click("#homeNew")
+    page.click("#suNext")
+    page.select_option("#suTeamSelect", "Antibes U18")
+    page.fill("#suOpp", "")
+    page.locator("#suOpp").press_sequentially("Can")
+    page.evaluate("window.__field = document.getElementById('suOpp')")
+    page.wait_for_function("!!window.__late")
+    page.evaluate("window.__late()")
+    page.wait_for_selector("#suLive")
+    page.keyboard.type("nes")
+    assert page.input_value("#suOpp") == "Cannes"
+    assert page.evaluate("window.__field === document.getElementById('suOpp')"), "the field is the same one"
     assert errors == []
 
 
@@ -226,7 +252,7 @@ def test_the_staff_takes_over_the_club_hides_then_shows_again(browser):
     ],
 )
 def test_a_refusal_is_explained_and_the_match_goes_on(browser, code, text, again):
-    page, errors, _ = live_match(browser, f"if (!sessionStorage.getItem('ok')) window.__live.answer = '{code}';")
+    page, errors, _ = live_match(browser, f"window.__live.answer = '{code}';")
     page.wait_for_selector("#liveBanner[data-tone=info]")
     assert text in page.locator("#liveBanner").inner_text()
     assert page.locator('[data-live-do="start"]').count() == (1 if again else 0)
@@ -242,7 +268,10 @@ def test_a_refusal_is_explained_and_the_match_goes_on(browser, code, text, again
 
 
 def test_without_network_the_live_waits_and_starts_by_itself(browser):
-    page, errors, _ = live_match(browser, "window.__live.offline = !!sessionStorage.getItem('seen'); sessionStorage.setItem('seen', '1');")
+    page, errors = wizard(browser, [BIOT], "window.__live.offline = window.name === 'offline';")
+    page.click('[data-live-choice="1"]')
+    page.evaluate("window.name = 'offline'")  # kept by the reload; the storage is never read at the start of a document
+    start_match(page)
     page.wait_for_function("window.__live.log.some(c => c[0].startsWith('start'))")
     assert "en attente du réseau" in page.locator("#liveBanner[data-tone=wait]").inner_text()
     page.evaluate(
