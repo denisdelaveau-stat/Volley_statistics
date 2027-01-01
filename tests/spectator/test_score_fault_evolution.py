@@ -5,7 +5,6 @@ import copy
 import json
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageStat
 
 from helpers import compact_css
 from spectator_support import V2_FIXTURE, archive_v2, evolution_fixture, open_spectator, two_set_fixture

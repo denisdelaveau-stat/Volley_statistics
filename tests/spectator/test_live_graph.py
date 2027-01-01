@@ -4,7 +4,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageStat
 
 from spectator_support import V2_FIXTURE, archive_v2, open_spectator
 from visual import check_baseline, visual_baselines_or_skip

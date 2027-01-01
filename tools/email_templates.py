@@ -23,136 +23,136 @@ TEXTS = {
         "title": "VollEYes · Votre lien de connexion",
         "fr": None,  # the French text keeps its list (FR_MAGIC below)
         "en": ("Your VollEYes access link",
-               ["You get this e-mail because an access link to <b>VollEYes</b> was requested for this address: either "
-                "<b>a club invited you</b> to join its staff (coach, scorer or administrator), or <b>you asked</b> to "
-                "sign in.",
+               [("You get this e-mail because an access link to <b>VollEYes</b> was requested for this address: either "
+                 "<b>a club invited you</b> to join its staff (coach, scorer or administrator), or <b>you asked</b> to "
+                 "sign in."),
                 "Tap the button: if a club invited you, the next page shows the club, your role and what you can do.",
                 "Open it on the device you want to use; it works once and expires shortly."],
                "Open VollEYes", "Not expecting this e-mail? Ignore it: nothing happens without the link."),
         "de": ("Ihr Zugangslink zu VollEYes",
-               ["Sie erhalten diese E-Mail, weil für diese Adresse ein Zugangslink zu <b>VollEYes</b> angefordert wurde: "
-                "Entweder <b>hat ein Verein Sie eingeladen</b>, seinem Staff beizutreten (Coach, Scorer oder "
-                "Administrator), oder <b>Sie wollten sich anmelden</b>.",
-                "Tippen Sie auf die Taste: Wenn ein Verein Sie eingeladen hat, zeigt die nächste Seite den Verein, Ihre "
-                "Rolle und was Sie tun können.",
+               [("Sie erhalten diese E-Mail, weil für diese Adresse ein Zugangslink zu <b>VollEYes</b> angefordert wurde: "
+                 "Entweder <b>hat ein Verein Sie eingeladen</b>, seinem Staff beizutreten (Coach, Scorer oder "
+                 "Administrator), oder <b>Sie wollten sich anmelden</b>."),
+                ("Tippen Sie auf die Taste: Wenn ein Verein Sie eingeladen hat, zeigt die nächste Seite den Verein, Ihre "
+                 "Rolle und was Sie tun können."),
                 "Öffnen Sie den Link auf dem Gerät, das Sie nutzen möchten. Er gilt nur einmal und läuft bald ab."],
                "VollEYes öffnen", "Sie haben diese E-Mail nicht erwartet? Ignorieren Sie sie: Ohne den Link geschieht nichts."),
         "it": ("Il tuo link di accesso a VollEYes",
-               ["Ricevi questa e-mail perché è stato richiesto un link di accesso a <b>VollEYes</b> per questo "
-                "indirizzo: <b>un club ti ha invitato</b> a entrare nel suo staff (allenatore, segnapunti o "
-                "amministratore), oppure <b>hai chiesto</b> di accedere.",
-                "Tocca il pulsante: se un club ti ha invitato, la pagina successiva mostra il club, il tuo ruolo e "
-                "quello che puoi fare.",
+               [("Ricevi questa e-mail perché è stato richiesto un link di accesso a <b>VollEYes</b> per questo "
+                 "indirizzo: <b>un club ti ha invitato</b> a entrare nel suo staff (allenatore, segnapunti o "
+                 "amministratore), oppure <b>hai chiesto</b> di accedere."),
+                ("Tocca il pulsante: se un club ti ha invitato, la pagina successiva mostra il club, il tuo ruolo e "
+                 "quello che puoi fare."),
                 "Apri il link sul dispositivo che vuoi usare. Vale una sola volta e scade presto."],
                "Apri VollEYes", "Non aspettavi questa e-mail? Ignorala: senza il link non succede niente."),
         "es": ("Su enlace de acceso a VollEYes",
-               ["Recibe este correo porque se ha pedido un enlace de acceso a <b>VollEYes</b> para esta dirección: o "
-                "bien <b>un club le ha invitado</b> a unirse a su staff (entrenador, anotador o administrador), o bien "
-                "<b>usted ha pedido</b> iniciar sesión.",
-                "Toque el botón: si un club le ha invitado, la página siguiente muestra el club, su rol y lo que puede "
-                "hacer.",
+               [("Recibe este correo porque se ha pedido un enlace de acceso a <b>VollEYes</b> para esta dirección: o "
+                 "bien <b>un club le ha invitado</b> a unirse a su staff (entrenador, anotador o administrador), o bien "
+                 "<b>usted ha pedido</b> iniciar sesión."),
+                ("Toque el botón: si un club le ha invitado, la página siguiente muestra el club, su rol y lo que puede "
+                 "hacer."),
                 "Abra el enlace en el dispositivo que quiera usar. Solo sirve una vez y caduca pronto."],
                "Abrir VollEYes", "¿No esperaba este correo? Ignórelo: sin el enlace no ocurre nada."),
         "pl": ("Twój link dostępu do VollEYes",
-               ["Otrzymujesz tę wiadomość, ponieważ dla tego adresu poproszono o link dostępu do <b>VollEYes</b>: "
-                "<b>klub zaprosił cię</b> do swojego sztabu (trener, protokolant lub administrator) albo <b>chciałeś "
-                "się zalogować</b>.",
-                "Dotknij przycisku: jeśli zaprosił cię klub, następna strona pokaże klub, twoją rolę i to, co możesz "
-                "robić.",
+               [("Otrzymujesz tę wiadomość, ponieważ dla tego adresu poproszono o link dostępu do <b>VollEYes</b>: "
+                 "<b>klub zaprosił cię</b> do swojego sztabu (trener, protokolant lub administrator) albo <b>chciałeś "
+                 "się zalogować</b>."),
+                ("Dotknij przycisku: jeśli zaprosił cię klub, następna strona pokaże klub, twoją rolę i to, co możesz "
+                 "robić."),
                 "Otwórz link na urządzeniu, którego chcesz używać. Działa tylko raz i wkrótce wygasa."],
                "Otwórz VollEYes", "Nie spodziewałeś się tej wiadomości? Zignoruj ją: bez linku nic się nie stanie."),
         "el": ("Ο σύνδεσμος πρόσβασής σας στο VollEYes",
-               ["Λαμβάνετε αυτό το e-mail επειδή ζητήθηκε σύνδεσμος πρόσβασης στο <b>VollEYes</b> για αυτή τη διεύθυνση: "
-                "είτε <b>σας προσκάλεσε ένας σύλλογος</b> στα στελέχη του (προπονητής, σημειωτής ή διαχειριστής), είτε "
-                "<b>ζητήσατε</b> να συνδεθείτε.",
-                "Πατήστε το κουμπί: αν σας προσκάλεσε σύλλογος, η επόμενη σελίδα δείχνει τον σύλλογο, τον ρόλο σας και "
-                "τι μπορείτε να κάνετε.",
+               [("Λαμβάνετε αυτό το e-mail επειδή ζητήθηκε σύνδεσμος πρόσβασης στο <b>VollEYes</b> για αυτή τη διεύθυνση: "
+                 "είτε <b>σας προσκάλεσε ένας σύλλογος</b> στα στελέχη του (προπονητής, σημειωτής ή διαχειριστής), είτε "
+                 "<b>ζητήσατε</b> να συνδεθείτε."),
+                ("Πατήστε το κουμπί: αν σας προσκάλεσε σύλλογος, η επόμενη σελίδα δείχνει τον σύλλογο, τον ρόλο σας και "
+                 "τι μπορείτε να κάνετε."),
                 "Ανοίξτε τον σύνδεσμο στη συσκευή που θέλετε να χρησιμοποιείτε. Ισχύει μία φορά και λήγει σύντομα."],
                "Άνοιγμα του VollEYes", "Δεν περιμένατε αυτό το e-mail; Αγνοήστε το: χωρίς τον σύνδεσμο δεν γίνεται τίποτα."),
         "tr": ("VollEYes erişim bağlantınız",
-               ["Bu e-postayı, bu adres için bir <b>VollEYes</b> erişim bağlantısı istendiği için alıyorsunuz: ya "
-                "<b>bir kulüp sizi</b> kadrosuna (antrenör, skor görevlisi veya yönetici) <b>davet etti</b> ya da "
-                "<b>giriş yapmak istediniz</b>.",
-                "Düğmeye dokunun: sizi bir kulüp davet ettiyse, sonraki sayfa kulübü, rolünüzü ve neler "
-                "yapabileceğinizi gösterir.",
-                "Bağlantıyı kullanmak istediğiniz cihazda açın. Yalnızca bir kez çalışır ve kısa sürede geçerliliğini "
-                "yitirir."],
+               [("Bu e-postayı, bu adres için bir <b>VollEYes</b> erişim bağlantısı istendiği için alıyorsunuz: ya "
+                 "<b>bir kulüp sizi</b> kadrosuna (antrenör, skor görevlisi veya yönetici) <b>davet etti</b> ya da "
+                 "<b>giriş yapmak istediniz</b>."),
+                ("Düğmeye dokunun: sizi bir kulüp davet ettiyse, sonraki sayfa kulübü, rolünüzü ve neler "
+                 "yapabileceğinizi gösterir."),
+                ("Bağlantıyı kullanmak istediğiniz cihazda açın. Yalnızca bir kez çalışır ve kısa sürede geçerliliğini "
+                 "yitirir.")],
                "VollEYes’i aç", "Bu e-postayı beklemiyor muydunuz? Dikkate almayın: bağlantı olmadan hiçbir şey olmaz."),
         "nl": ("Je toegangslink voor VollEYes",
-               ["Je krijgt deze e-mail omdat er voor dit adres een toegangslink voor <b>VollEYes</b> is aangevraagd: "
-                "<b>een club heeft je uitgenodigd</b> voor zijn staf (coach, scorer of beheerder), of <b>je wilde "
-                "inloggen</b>.",
-                "Tik op de knop: als een club je heeft uitgenodigd, toont de volgende pagina de club, je rol en wat je "
-                "kunt doen.",
+               [("Je krijgt deze e-mail omdat er voor dit adres een toegangslink voor <b>VollEYes</b> is aangevraagd: "
+                 "<b>een club heeft je uitgenodigd</b> voor zijn staf (coach, scorer of beheerder), of <b>je wilde "
+                 "inloggen</b>."),
+                ("Tik op de knop: als een club je heeft uitgenodigd, toont de volgende pagina de club, je rol en wat je "
+                 "kunt doen."),
                 "Open de link op het apparaat dat je wilt gebruiken. Hij werkt maar één keer en verloopt snel."],
                "VollEYes openen", "Had je deze e-mail niet verwacht? Negeer hem: zonder de link gebeurt er niets."),
     },
     "confirm-signup": {
         "title": "VollEYes · Confirmez votre adresse e-mail",
         "fr": ("Confirmez votre adresse e-mail",
-               ["Bienvenue sur <b>VollEYes</b> ! Un compte vient d’être créé avec cette adresse. Cliquez sur le bouton "
-                "pour le confirmer.",
+               [("Bienvenue sur <b>VollEYes</b> ! Un compte vient d’être créé avec cette adresse. Cliquez sur le bouton "
+                 "pour le confirmer."),
                 "Ouvrez le lien sur l’appareil que vous voulez utiliser."],
                "Confirmer mon adresse", "Vous n’avez pas créé de compte ? Ignorez ce message."),
         "en": ("Confirm your e-mail address",
-               ["Welcome to <b>VollEYes</b>! An account was just created with this address. Tap the button to confirm "
-                "it, on the device you want to use."],
+               [("Welcome to <b>VollEYes</b>! An account was just created with this address. Tap the button to confirm "
+                 "it, on the device you want to use.")],
                "Confirm my address", "Did not create an account? Ignore this e-mail."),
         "de": ("Bestätigen Sie Ihre E-Mail-Adresse",
-               ["Willkommen bei <b>VollEYes</b>! Mit dieser Adresse wurde gerade ein Konto erstellt. Tippen Sie auf die "
-                "Taste, um es zu bestätigen.",
+               [("Willkommen bei <b>VollEYes</b>! Mit dieser Adresse wurde gerade ein Konto erstellt. Tippen Sie auf die "
+                 "Taste, um es zu bestätigen."),
                 "Öffnen Sie den Link auf dem Gerät, das Sie nutzen möchten."],
                "Meine Adresse bestätigen", "Sie haben kein Konto erstellt? Ignorieren Sie diese E-Mail."),
         "it": ("Conferma il tuo indirizzo e-mail",
-               ["Benvenuto su <b>VollEYes</b>! È appena stato creato un account con questo indirizzo. Tocca il pulsante "
-                "per confermarlo.",
+               [("Benvenuto su <b>VollEYes</b>! È appena stato creato un account con questo indirizzo. Tocca il pulsante "
+                 "per confermarlo."),
                 "Apri il link sul dispositivo che vuoi usare."],
                "Conferma il mio indirizzo", "Non hai creato un account? Ignora questa e-mail."),
         "es": ("Confirme su dirección de correo",
-               ["¡Bienvenido a <b>VollEYes</b>! Se acaba de crear una cuenta con esta dirección. Toque el botón para "
-                "confirmarla.",
+               [("¡Bienvenido a <b>VollEYes</b>! Se acaba de crear una cuenta con esta dirección. Toque el botón para "
+                 "confirmarla."),
                 "Abra el enlace en el dispositivo que quiera usar."],
                "Confirmar mi dirección", "¿No ha creado ninguna cuenta? Ignore este correo."),
         "pl": ("Potwierdź swój adres e-mail",
-               ["Witaj w <b>VollEYes</b>! Z tym adresem zostało właśnie utworzone konto. Dotknij przycisku, aby je "
-                "potwierdzić.",
+               [("Witaj w <b>VollEYes</b>! Z tym adresem zostało właśnie utworzone konto. Dotknij przycisku, aby je "
+                 "potwierdzić."),
                 "Otwórz link na urządzeniu, którego chcesz używać."],
                "Potwierdź mój adres", "Nie tworzyłeś konta? Zignoruj tę wiadomość."),
         "el": ("Επιβεβαιώστε τη διεύθυνση e-mail σας",
-               ["Καλώς ήρθατε στο <b>VollEYes</b>! Μόλις δημιουργήθηκε λογαριασμός με αυτή τη διεύθυνση. Πατήστε το "
-                "κουμπί για να τον επιβεβαιώσετε.",
+               [("Καλώς ήρθατε στο <b>VollEYes</b>! Μόλις δημιουργήθηκε λογαριασμός με αυτή τη διεύθυνση. Πατήστε το "
+                 "κουμπί για να τον επιβεβαιώσετε."),
                 "Ανοίξτε τον σύνδεσμο στη συσκευή που θέλετε να χρησιμοποιείτε."],
                "Επιβεβαίωση της διεύθυνσής μου", "Δεν δημιουργήσατε λογαριασμό; Αγνοήστε αυτό το e-mail."),
         "tr": ("E-posta adresinizi onaylayın",
-               ["<b>VollEYes</b>’e hoş geldiniz! Bu adresle az önce bir hesap oluşturuldu. Onaylamak için düğmeye "
-                "dokunun.",
+               [("<b>VollEYes</b>’e hoş geldiniz! Bu adresle az önce bir hesap oluşturuldu. Onaylamak için düğmeye "
+                 "dokunun."),
                 "Bağlantıyı kullanmak istediğiniz cihazda açın."],
                "Adresimi onayla", "Hesap oluşturmadınız mı? Bu e-postayı dikkate almayın."),
         "nl": ("Bevestig je e-mailadres",
-               ["Welkom bij <b>VollEYes</b>! Er is zojuist een account aangemaakt met dit adres. Tik op de knop om het "
-                "te bevestigen.",
+               [("Welkom bij <b>VollEYes</b>! Er is zojuist een account aangemaakt met dit adres. Tik op de knop om het "
+                 "te bevestigen."),
                 "Open de link op het apparaat dat je wilt gebruiken."],
                "Mijn adres bevestigen", "Heb je geen account aangemaakt? Negeer deze e-mail."),
     },
     "recovery": {
         "title": "VollEYes · Nouveau mot de passe",
         "fr": ("Choisissez un nouveau mot de passe",
-               ["Vous avez demandé à réinitialiser votre mot de passe <b>VollEYes</b>. Cliquez sur le bouton pour en "
-                "choisir un nouveau.",
+               [("Vous avez demandé à réinitialiser votre mot de passe <b>VollEYes</b>. Cliquez sur le bouton pour en "
+                 "choisir un nouveau."),
                 "Le lien ne sert qu’une fois et expire rapidement."],
                "Choisir un mot de passe", "Vous n’avez rien demandé ? Ignorez ce message : votre mot de passe reste le même."),
         "en": ("Choose a new password",
-               ["You asked to reset your <b>VollEYes</b> password. Tap the button to choose a new one. The link works "
-                "once and expires shortly."],
+               [("You asked to reset your <b>VollEYes</b> password. Tap the button to choose a new one. The link works "
+                 "once and expires shortly.")],
                "Choose a password", "Did not ask for this? Ignore it: your password stays the same."),
         "de": ("Wählen Sie ein neues Passwort",
-               ["Sie möchten Ihr <b>VollEYes</b>-Passwort zurücksetzen. Tippen Sie auf die Taste, um ein neues zu "
-                "wählen.",
+               [("Sie möchten Ihr <b>VollEYes</b>-Passwort zurücksetzen. Tippen Sie auf die Taste, um ein neues zu "
+                 "wählen."),
                 "Der Link gilt nur einmal und läuft bald ab."],
                "Passwort wählen", "Sie haben nichts angefordert? Ignorieren Sie die E-Mail: Ihr Passwort bleibt gleich."),
         "it": ("Scegli una nuova password",
-               ["Hai chiesto di reimpostare la tua password di <b>VollEYes</b>. Tocca il pulsante per sceglierne una "
-                "nuova.",
+               [("Hai chiesto di reimpostare la tua password di <b>VollEYes</b>. Tocca il pulsante per sceglierne una "
+                 "nuova."),
                 "Il link vale una sola volta e scade presto."],
                "Scegli una password", "Non hai chiesto niente? Ignora questa e-mail: la tua password resta la stessa."),
         "es": ("Elija una nueva contraseña",
@@ -172,8 +172,8 @@ TEXTS = {
                 "Bağlantı yalnızca bir kez çalışır ve kısa sürede geçerliliğini yitirir."],
                "Şifre seç", "Bir şey istemediniz mi? Bu e-postayı dikkate almayın: şifreniz aynı kalır."),
         "nl": ("Kies een nieuw wachtwoord",
-               ["Je hebt gevraagd je <b>VollEYes</b>-wachtwoord opnieuw in te stellen. Tik op de knop om een nieuw te "
-                "kiezen.",
+               [("Je hebt gevraagd je <b>VollEYes</b>-wachtwoord opnieuw in te stellen. Tik op de knop om een nieuw te "
+                 "kiezen."),
                 "De link werkt maar één keer en verloopt snel."],
                "Wachtwoord kiezen", "Niets aangevraagd? Negeer deze e-mail: je wachtwoord blijft hetzelfde."),
     },
@@ -199,9 +199,9 @@ FR_MAGIC = (
     'fait sans ce lien.</p>\n'
 )
 FR_MAGIC_SHORT = ("Votre lien d’accès à VollEYes",
-                  ["Un lien d’accès à <b>VollEYes</b> a été demandé pour cette adresse : <b>un club vous a invité</b> à "
-                   "rejoindre son staff, ou <b>vous avez demandé</b> à vous connecter. Ouvrez le lien sur l’appareil que "
-                   "vous voulez utiliser ; il ne sert qu’une fois."],
+                  [("Un lien d’accès à <b>VollEYes</b> a été demandé pour cette adresse : <b>un club vous a invité</b> à "
+                    "rejoindre son staff, ou <b>vous avez demandé</b> à vous connecter. Ouvrez le lien sur l’appareil que "
+                    "vous voulez utiliser ; il ne sert qu’une fois.")],
                   "Ouvrir VollEYes", "Vous n’attendiez pas ce message ? Ignorez-le : rien ne sera fait sans ce lien.")
 
 ORDER = ["de", "it", "es", "pl", "el", "tr", "nl"]

@@ -2,7 +2,6 @@
 rights of each account). Needs SUPABASE_DB_URL for the fictional platform administrator « paul »."""
 import re
 
-import pytest
 from playwright.sync_api import expect
 
 from sys_support import CREATED, PASSWORD, ROOT, account_email, needs_database, needs_server

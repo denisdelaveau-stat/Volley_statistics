@@ -1,8 +1,6 @@
 """Coach View consistency fixes: rotation KPI counts, skill value colours in PLAYER FOCUS, no horizontal overflow on
 iPhone 13 (portrait and landscape), brand and source badge never overlap."""
-import json
 
-from helpers import APP_URI, ROOT
 from coach_support import open_coach
 
 

@@ -504,7 +504,8 @@
   }
   document.addEventListener('click', function (e) {
     var card = e.target.closest && e.target.closest('[data-sup-match]');
-    if (card) window.location.href = 'spectator.html#supporter=' + card.getAttribute('data-sup-match');
+    if (card)
+      window.location.href = 'spectator.html#supporter=' + encodeURIComponent(card.getAttribute('data-sup-match'));
     var open = e.target.closest && e.target.closest('#libraryMyTeams');
     if (open) showTeams('');
   });

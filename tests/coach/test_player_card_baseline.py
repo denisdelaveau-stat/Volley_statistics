@@ -92,6 +92,7 @@ def test_player_blocks_match_the_baseline_in_every_theme(browser):
     expected = json.loads(BASELINE.read_text(encoding="utf-8"))
     for theme in THEMES:
         for part in ("chips", "court", "header", "pill", "k1", "k2", "heads", "tabs"):
-            assert close(current[theme][part], expected[theme][part]), (theme, part)
+            same = close(current[theme][part], expected[theme][part])
+            assert same, (theme, part)
     # The role colours follow the theme (UI-PLAYER-CARD-23): the setter chip is not the same in Nuit and in Clair.
     assert current["night"]["chips"][0][3] != current["light"]["chips"][0][3]

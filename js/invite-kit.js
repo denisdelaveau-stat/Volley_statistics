@@ -191,6 +191,7 @@
   }
 
   // ------------------------------------------------------------------------------------------------ the poster
+  var SIZES = ['A4', 'A3'];
   function posterHtml() {
     return (
       '<div class="kit-poster kit-' +
@@ -266,21 +267,19 @@
         '</div><div class="kit-sizes" role="radiogroup" aria-label="' +
         esc(t('kit.size')) +
         '">' +
-        ['A4', 'A3']
-          .map(function (s) {
-            return (
-              '<button type="button" role="radio" aria-checked="' +
-              (kit.size === s) +
-              '" class="kit-size' +
-              (kit.size === s ? ' on' : '') +
-              '" data-kit-size="' +
-              s +
-              '">' +
-              s +
-              '</button>'
-            );
-          })
-          .join('') +
+        SIZES.map(function (s) {
+          return (
+            '<button type="button" role="radio" aria-checked="' +
+            (kit.size === s) +
+            '" class="kit-size' +
+            (kit.size === s ? ' on' : '') +
+            '" data-kit-size="' +
+            s +
+            '">' +
+            s +
+            '</button>'
+          );
+        }).join('') +
         '</div><div class="share-actions"><button type="button" class="mh-primary" data-kit-print>' +
         esc(t('kit.print')) +
         '</button></div>'
@@ -358,12 +357,17 @@
   function onClick(e) {
     var el = e.target.closest && e.target.closest('button');
     if (!el || !kit) return;
+    // The tab and the size read back from the button are kept only when they are one of ours (they go into the HTML).
     if (el.hasAttribute('data-kit-tab')) {
-      kit.tab = el.getAttribute('data-kit-tab');
+      var tab = el.getAttribute('data-kit-tab');
+      if (kit.tabs.indexOf(tab) < 0) return;
+      kit.tab = tab;
       kit.message = '';
       draw();
     } else if (el.hasAttribute('data-kit-size')) {
-      kit.size = el.getAttribute('data-kit-size');
+      var size = el.getAttribute('data-kit-size');
+      if (SIZES.indexOf(size) < 0) return;
+      kit.size = size;
       draw();
     } else if (el.hasAttribute('data-kit-copy')) copyText(urlFor('link'));
     else if (el.hasAttribute('data-kit-send'))

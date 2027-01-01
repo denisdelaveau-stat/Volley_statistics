@@ -1,7 +1,7 @@
 """Supporters (slice D1): landing page of a subscription link, « Mes équipes », live matches of the ticked teams."""
 from account_support import STUB
-from helpers import APP_URI
-from library_support import LINK, TOKEN, calls, open_app
+from helpers import APP_URI, calls
+from library_support import LINK, TOKEN, open_app
 from library_support import SUPPORTERS as SERVER
 
 

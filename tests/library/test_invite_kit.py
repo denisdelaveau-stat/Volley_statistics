@@ -1,7 +1,8 @@
 """Invitation kit (onboarding slice S3): QR, poster, Instagram picture, counts per channel, a supporter invites."""
 import re
 
-from library_support import CLUB, LINK, TOKEN, calls, open_app, open_library
+from helpers import calls
+from library_support import CLUB, LINK, TOKEN, open_app, open_library
 
 SUB_TOKEN = "f6" * 24
 INVITE_TOKEN = "a7" * 24

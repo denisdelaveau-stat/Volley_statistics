@@ -3,13 +3,10 @@ short version of Backlog/future-specs/UI-SPECTATOR-VIDEO.md). The page is served
 from a file) and the Twitch player is a local stand-in: nothing is requested from the real Twitch."""
 from __future__ import annotations
 
-import copy
-import mimetypes
-import os
 
 from helpers import ROOT
 from spectator_support import archive_v1, evolution_fixture
-from video_support import COMPUTER, HOST, IPHONE_13, IPHONE_13_LANDSCAPE, SHOTS, open_video, serve, shot, with_video
+from video_support import COMPUTER, IPHONE_13, IPHONE_13_LANDSCAPE, open_video, shot, with_video
 
 
 def box(page, selector):

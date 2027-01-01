@@ -454,8 +454,8 @@
         },
       });
     }
-    function saveDirectory(listed, city) {
-      if (city == null) city = (state.extra.dir && state.extra.dir.city) || '';
+    function saveDirectory(listed) {
+      var city = (state.extra.dir && state.extra.dir.city) || '';
       if (listed && !city.trim()) {
         toast(ERRORS.CITY_NEEDED, true);
         return Promise.resolve();

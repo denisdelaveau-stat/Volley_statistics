@@ -7,7 +7,6 @@ import json
 import re
 from pathlib import Path
 
-from helpers import APP_URI
 from capture_v1 import capture_v1
 from coach_support import open_replay as _open
 

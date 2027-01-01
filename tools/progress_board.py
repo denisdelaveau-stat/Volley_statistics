@@ -320,7 +320,7 @@ def daemon():
         if alive(int(PID.read_text())):
             return 0
     except (OSError, ValueError):
-        pass
+        pass  # no PID file yet, or an unreadable one: start a new watcher
     flags = 0x00000008 | 0x00000200 if os.name == "nt" else 0  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
     proc = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "watch"], cwd=ROOT, creationflags=flags,
                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,

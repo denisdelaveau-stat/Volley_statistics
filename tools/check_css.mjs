@@ -41,7 +41,13 @@ for (const r of results) {
   };
 }
 
-const baseline = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : {};
+// Read at once, without checking first that the file exists: it could change between the check and the read.
+let baseline = {};
+try {
+  baseline = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
+} catch (e) {
+  if (e.code !== 'ENOENT') throw e;
+}
 let failed = false;
 for (const file of update ? [] : Object.keys(counts).sort()) {
   const now = counts[file];

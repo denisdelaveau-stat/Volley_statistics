@@ -36,7 +36,8 @@ def serve(page, twitch_requests):
         path = route.request.url[len(HOST):].split("?")[0].split("#")[0] or "index.html"
         file = ROOT / path
         if not file.is_file():
-            return route.fulfill(status=404, body="")
+            route.fulfill(status=404, body="")
+            return
         route.fulfill(body=file.read_bytes(), content_type=mimetypes.guess_type(str(file))[0] or "text/plain")
 
     def twitch(route):

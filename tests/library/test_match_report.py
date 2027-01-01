@@ -1,8 +1,8 @@
 """Match report generation (UI-REPORTS-GENERATION) from « Rapports de match »: interactive HTML report built from one
 model, readable without network, PDF through the browser print, player page alone, error when nothing is recorded."""
-import json
+from pathlib import Path
 
-from helpers import APP_URI, ROOT
+from helpers import APP_URI
 from capture_v1 import capture_v1
 
 V1 = capture_v1()
@@ -34,7 +34,7 @@ def test_full_report_pdf_and_player_page(browser):
     with page.expect_download() as download:
         page.locator("#matchReportFull").click()
     assert download.value.suggested_filename == "VollEYes_Report_2015-01-25_Braslovce_vs_Nova_KBM_Branik.html"
-    html = open(download.value.path(), encoding="utf-8").read()
+    html = Path(download.value.path()).read_text(encoding="utf-8")
     # Open the file alone: content without network, scope toggle, player link.
     report = browser.new_page(viewport={"width": 1180, "height": 820})
     requests = []
@@ -62,7 +62,7 @@ def test_full_report_pdf_and_player_page(browser):
     with page.expect_download() as download:
         page.locator("#matchReportPlayerBtn").click()
     assert download.value.suggested_filename == "VollEYes_Player_2015-01-25_15_ANJA_HRIBERNIK_97.html"
-    player = open(download.value.path(), encoding="utf-8").read()
+    player = Path(download.value.path()).read_text(encoding="utf-8")
     assert 'id="player-15"' in player and 'id="player-9"' not in player and "MARKOVIČ" not in player.upper()
     assert errors == []
     page.close()

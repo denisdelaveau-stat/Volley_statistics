@@ -1,6 +1,6 @@
 """Fake server of the Match Library tests: matches of the server, supporters, share links, the club kit."""
 from account_support import STUB
-from helpers import APP_URI, calls, page_errors  # noqa: F401 (calls is used through this module)
+from helpers import APP_URI, page_errors
 
 
 SERVER_MATCHES = """

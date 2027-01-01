@@ -155,19 +155,19 @@ def build(junit_dir: Path, audit: Path | None, commit: str, run_url: str, steps:
     color = "#1b7f3b" if green else "#b3261e"
     verdict = "VERT : aucune régression" if green else "ROUGE : %d échec(s) à traiter" % (len(real) + len(failed_steps))
     out = ['<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Nightly Non Regression</title>',
-           '<style>body{font:14px/1.45 -apple-system,Segoe UI,Arial,sans-serif;color:#1d2433;margin:0;padding:16px;'
-           'background:#f5f6f8}h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 8px}'
-           'table{border-collapse:collapse;width:100%;background:#fff;margin-bottom:8px}'
-           'th,td{border:1px solid #d9dce3;padding:4px 8px;text-align:left;vertical-align:top}'
-           'th{background:#eef0f4}td.n{text-align:right;white-space:nowrap}.ok{color:#1b7f3b}.ko{color:#b3261e}'
-           '.sk{color:#8a6d00}pre{white-space:pre-wrap;margin:0;font:12px Consolas,monospace}</style></head><body>',
+           ('<style>body{font:14px/1.45 -apple-system,Segoe UI,Arial,sans-serif;color:#1d2433;margin:0;padding:16px;'
+            'background:#f5f6f8}h1{font-size:20px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 8px}'
+            'table{border-collapse:collapse;width:100%;background:#fff;margin-bottom:8px}'
+            'th,td{border:1px solid #d9dce3;padding:4px 8px;text-align:left;vertical-align:top}'
+            'th{background:#eef0f4}td.n{text-align:right;white-space:nowrap}.ok{color:#1b7f3b}.ko{color:#b3261e}'
+            '.sk{color:#8a6d00}pre{white-space:pre-wrap;margin:0;font:12px Consolas,monospace}</style></head><body>'),
            '<h1>Nightly Non Regression</h1>',
            '<p style="font-size:16px;font-weight:700;color:%s">%s</p>' % (color, esc(verdict)),
            '<p>%s · commit <code>%s</code>%s</p>' % (esc(today.isoformat()), esc(commit[:7]),
                                                     ' · <a href="%s">le run sur GitHub</a>' % esc(run_url) if run_url
                                                     else ''),
-           '<h2>Résumé</h2><table><tr><th>Partie</th><th>Tests</th><th>Réussis</th><th>Échecs</th><th>Ignorés</th>'
-           '<th>Temps cumulé</th></tr>']
+           ('<h2>Résumé</h2><table><tr><th>Partie</th><th>Tests</th><th>Réussis</th><th>Échecs</th><th>Ignorés</th>'
+            '<th>Temps cumulé</th></tr>')]
     for name, _, cases in parts:
         out.append('<tr><td>%s</td><td class="n">%d</td><td class="n ok">%d</td><td class="n ko">%d</td>'
                    '<td class="n sk">%d</td><td class="n">%s</td></tr>' % (

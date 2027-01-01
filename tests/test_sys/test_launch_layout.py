@@ -18,6 +18,7 @@ def engine(request, _playwright, _chromium):
     if request.param == "chromium":
         yield "chromium", _chromium
         return
+    browser = None
     try:
         browser = _playwright.webkit.launch(headless=True)
     except Exception as error:  # not installed: python -m playwright install webkit

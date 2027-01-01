@@ -467,9 +467,6 @@ def check(out, src):
         zones = lv[r['lineupVersionId']]['zones']
         if len(set(zones.values())) != 6:
             errs.append('%s duplicate player' % r['rallyId'])
-        oncourt = set(r['onCourtPlayerIds'])
-        for e in out['events']:
-            pass
     rally_of = {r['rallyId']: r for r in out['rallies']}
     for e in out['events']:
         if e['eventType'] != 'ACTION' or e['teamId'] != US or not e.get('playerId'):

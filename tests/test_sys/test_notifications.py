@@ -1,7 +1,6 @@
 """Manual plan part 12 automated on the server side: the start of a match queues ONE notification, sent only to the
 devices of supporters who follow its team and kept the switch on. Needs SUPABASE_DB_URL (the queue is not readable
 by any account). The browser side (the notification shown, the click that opens the match) is tests/unit/sw-push."""
-import pytest
 
 from sys_support import needs_database, needs_server, notification, subscribe
 

@@ -1,5 +1,4 @@
 """Synchronized capture (slice A2): the local journal feeds the outbox; a fake server stands in for Supabase."""
-import json
 from setup_support import finish_wizard, open_wizard
 
 SERVER = """
