@@ -50,7 +50,12 @@ window.__dir = %s; window.__page = %s; window.__down = false;
       rpc: function (name, args) {
         window.__calls.push({ name: name, args: args || null, account: account });
         if (window.__down) return Promise.reject(new TypeError('Failed to fetch'));
-        if (name === 'club_directory') return Promise.resolve({ data: window.__dir });
+        // As the real server (050): the matches are for a signed-in account that follows; a visitor gets none.
+        var member = account && !!window.__session;
+        if (name === 'club_directory') return Promise.resolve({ data: member ? window.__dir
+          : window.__dir.map(function (c) { return Object.assign({}, c, { live: [] }); }) });
+        if (!member && (name === 'public_match' || name === 'team_public_results'))
+          return Promise.resolve({ data: null, error: { message: 'FOLLOW_REQUIRED' } });
         if (name === 'club_public_page') return Promise.resolve({ data: window.__page });
         if (name === 'set_club_follow') { window.__clubFollowed = !args.p_teams;
           window.__page.teams.forEach(function (t) { t.followed = !args.p_teams || args.p_teams.indexOf(t.id) >= 0; });

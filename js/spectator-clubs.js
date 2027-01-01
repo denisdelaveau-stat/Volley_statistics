@@ -78,7 +78,7 @@
   var LOGO = '<div class="app-bar-logo"><img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"></div>';
   // The frame of the directory is the one of the screens opened from the home (css/app-screen.css, SYS-DESIGN-13): the
   // bar, the title, one large card.
-  function frame(content) {
+  function frame(content, first) {
     return (
       '<header class="app-bar"><a class="app-back clubs-home" href="index.html">' +
       esc(t('spectator.clubs.home')) +
@@ -91,7 +91,9 @@
       esc(t('spectator.clubs.subtitle')) +
       '</p></div>' +
       badge() +
-      '</div><div class="app-panel">' +
+      '</div>' +
+      (first || '') +
+      '<div class="app-panel">' +
       content +
       '</div>'
     );
@@ -137,7 +139,13 @@
       '</small></span><i aria-hidden="true">›</i></button></li>'
     );
   }
-  // « MES CLUBS », above the search (product owner, 2027-01-01): signed in, the clubs of the directory with at least one
+  // The pictogram of « MES CLUBS »: the crest of a club with a heart.
+  var MINE_ICON =
+    '<span class="clubs-mine-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false">' +
+    '<path d="M12 2.8l7.8 2.9v6c0 4.7-3.3 8.3-7.8 9.5-4.5-1.2-7.8-4.8-7.8-9.5v-6z"/>' +
+    '<path class="full" d="M12 15.8c-2.6-1.7-4-3.1-4-4.8a2.1 2.1 0 0 1 4-1 2.1 2.1 0 0 1 4 1c0 1.7-1.4 3.1-4 4.8z"/>' +
+    '</svg></span>';
+  // « MES CLUBS », a large card of its own above the search (product owner, 2027-01-01): signed in, the clubs of the directory with at least one
   // followed team, with the names of these teams. Nothing signed out or without a follow.
   function mineHtml() {
     var subs = {};
@@ -159,7 +167,8 @@
         return clubRow(c, '🔔 ' + subs[c.clubId].join(' · '));
       });
     return rows.length
-      ? '<h3 class="clubs-sub">' +
+      ? '<h3 class="clubs-mine-title">' +
+          MINE_ICON +
           esc(t('spectator.clubs.mine')) +
           '</h3><ul class="clubs-list">' +
           rows.join('') +
@@ -230,9 +239,7 @@
       return;
     }
     el.innerHTML = frame(
-      '<div data-clubs-mine>' +
-        mineHtml() +
-        '</div><input type="search" class="clubs-search" data-clubs-search autocomplete="off" placeholder="' +
+      '<input type="search" class="clubs-search" data-clubs-search autocomplete="off" placeholder="' +
         esc(t('spectator.clubs.search')) +
         '" aria-label="' +
         esc(t('spectator.clubs.search')) +
@@ -240,7 +247,8 @@
         esc(state.query) +
         '"><div data-clubs-body>' +
         body +
-        '</div>'
+        '</div>',
+      '<div class="app-panel clubs-mine" data-clubs-mine>' + mineHtml() + '</div>'
     );
   }
   // The teams that lead their official standings (a fresh snapshot, the team marked first): their poster gets a strip.
@@ -560,7 +568,7 @@
   function loadResults(p, id) {
     p.results = p.results || {};
     p.results[id] = null;
-    Promise.resolve(state.client.rpc('team_public_results', { p_team: id })).then(
+    ask('team_public_results', { p_team: id }).then(
       function (r) {
         if (!state || state.page !== p) return;
         p.results[id] = r && !r.error && Array.isArray(r.data) ? r.data : [];
@@ -642,10 +650,19 @@
     else drawList(false);
   }
 
+  // The server gives the matches of a public team to the accounts that follow it (050): signed in, they are asked with
+  // the account; a visitor asks without one.
+  function ask(name, args) {
+    var acc = A(),
+      plain = state.client;
+    return Promise.resolve(acc ? acc.ready() : null).then(function () {
+      return (signedIn() ? acc.client() : plain).rpc(name, args);
+    });
+  }
   function loadList() {
     if (!state || !state.client) return Promise.resolve();
     loadMine();
-    return Promise.resolve(state.client.rpc('club_directory')).then(
+    return ask('club_directory').then(
       function (r) {
         if (!state) return;
         if (r && r.error) state.message = t('spectator.clubs.failed');
@@ -663,31 +680,25 @@
     );
   }
   function loadPage() {
-    var p = state.page,
-      acc = A();
-    // Signed in, the page is asked with the account: it says which teams are already followed.
-    return Promise.resolve(acc ? acc.ready() : null)
-      .then(function () {
-        var ask = signedIn() ? acc.client() : state.client;
-        return ask.rpc('club_public_page', { p_club: p.id });
-      })
-      .then(
-        function (r) {
-          if (!state || state.page !== p) return;
-          if (r && r.error) p.failed = true;
-          else {
-            p.data = r.data;
-            showAddress(p);
-            if (signedIn()) loadClubFollowed(p);
-          }
-          drawPage();
-        },
-        function () {
-          if (!state || state.page !== p) return;
-          state.message = t('spectator.clubs.failed');
-          drawPage();
+    var p = state.page;
+    // Signed in, the answer also says which teams are already followed.
+    return ask('club_public_page', { p_club: p.id }).then(
+      function (r) {
+        if (!state || state.page !== p) return;
+        if (r && r.error) p.failed = true;
+        else {
+          p.data = r.data;
+          showAddress(p);
+          if (signedIn()) loadClubFollowed(p);
         }
-      );
+        drawPage();
+      },
+      function () {
+        if (!state || state.page !== p) return;
+        state.message = t('spectator.clubs.failed');
+        drawPage();
+      }
+    );
   }
   // Signed in: whether the account follows the whole club (P7, 025).
   function loadClubFollowed(p) {
@@ -837,7 +848,7 @@
       if (state.page) loadPage();
       else {
         drawList(!!document.querySelector('#clubsScreen [data-clubs-body]'));
-        loadMine();
+        loadList();
       }
     });
   // The club followed (P7, 054): the whole club or the teams chosen in the sheet; the page is read again for its matches.

@@ -39,6 +39,7 @@ def open_team(browser, viewport=IPHONE_13, standings=STANDINGS, flag=True, offic
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.add_init_script(SERVER)
+    page.add_init_script("window.__session = { user: { id: 'u1', email: 'fan@x.fr' } };")  # the results are for the followers (050)
     page.add_init_script("window.__page = %s; window.__results = %s; window.__standings = %s;"
                          % (json.dumps(page_data), json.dumps(results or team_results()), json.dumps(standings)))
     page.add_init_script("localStorage.setItem('volleyLive.syncConfig.v1', %s);" % json.dumps(CONFIG))

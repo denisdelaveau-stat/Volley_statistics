@@ -349,14 +349,19 @@
   }
 
   // ---- the directory « Clubs » and the matches of public teams (slice S4) ----
-  // A match of a public team, read without link (function public_match). fromDirectory: a way back to the directory.
+  // A match of a public team, read without link (function public_match), with the account when signed in: the server gives
+  // it to the accounts that follow the team (050). fromDirectory: a way back to the directory.
   function followPublic(matchId, fromDirectory) {
     var View = window.VolleyShareView,
+      A = window.VolleyAccount,
       api = api_();
     running = View.create({
       token: matchId,
       call: function (after) {
-        return client.rpc('public_match', { p_match_id: matchId, p_after: after });
+        return Promise.resolve(A ? A.ready() : null).then(function () {
+          var reader = A && A.signedIn() ? A.client() : client;
+          return reader.rpc('public_match', { p_match_id: matchId, p_after: after });
+        });
       },
       now: function () {
         return Date.now();
