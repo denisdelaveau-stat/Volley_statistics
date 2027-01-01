@@ -135,7 +135,7 @@ Ein widerrufener oder abgelaufener Link zeigt „Dieser Link ist nicht mehr gül
 
 ### Über das Verzeichnis „VEREINE“
 
-Die Karte **VEREINE** des Startbildschirms („OHNE KONTO“) öffnet das Verzeichnis der öffentlichen Vereine: Suche
+Die Karte **VEREINE** des Startbildschirms öffnet das Verzeichnis der öffentlichen Vereine: Suche
 nach Name oder Ort. Jeder Verein hat seine Seite und jedes Team seine eigene: eine Hallenwand mit der Anzeigetafel,
 dem Plakat des nächsten Spiels und den MVP-Karten der letzten Spiele. Um die Live-Spiele, die kommenden Spiele und die
 Ergebnisse eines Teams zu sehen, melden Sie sich an und tippen Sie auf **FOLGEN**: Wer dem Verein folgt, folgt allen

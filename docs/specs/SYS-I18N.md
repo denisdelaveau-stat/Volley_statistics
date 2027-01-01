@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-I18N` |
 | Status | Current |
-| Version | 1.18 |
+| Version | 1.19 |
 | Applies to | VollEYes v1.28.0 |
 | Last review | 2027-01-01 |
 | Source of truth | `js/shared-i18n.js` (`window.VolleyI18n`), `js/i18n/<code>.js`, one per language (`window.VolleyI18nMessages`), `settings.js` (language choice) |
@@ -135,3 +135,4 @@ language of their assertions (`UI_LANGUAGE`, SYS-QA).
 | 1.16 | 2027-01-01 | SYS-I18N-22: the privacy policy (version 8) names the language kept in the account. |
 | 1.17 | 2027-01-01 | Console: the tab name and the label of the player drawer follow the language |
 | 1.18 | 2027-01-01 | Screenshots in each language, the English one when missing |
+| 1.19 | 2027-01-01 | Home screenshots retaken in the 9 languages (cards without a tag); guides and PDFs updated |

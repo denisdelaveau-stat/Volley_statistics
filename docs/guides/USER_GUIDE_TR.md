@@ -132,7 +132,7 @@ canlı maçlarının listesini gösterir: takip etmek için bir maça dokunun. �
 
 ### “KULÜPLER” rehberiyle
 
-Ana sayfadaki **KULÜPLER** kartı (“HESAPSIZ”) herkese açık kulüplerin rehberini açar: ada veya şehre göre arayın. Her
+Ana sayfadaki **KULÜPLER** kartı herkese açık kulüplerin rehberini açar: ada veya şehre göre arayın. Her
 kulübün kendi sayfası, her takımın da kendi sayfası vardır: skor tabelası, sıradaki maçın afişi ve son maçların MVP
 kartlarıyla bir salon duvarı. Bir takımın canlı maçlarını, gelecek maçlarını ve sonuçlarını görmek için giriş yapın ve
 **TAKİP**’e dokunun: kulübü takip etmek, onun herkese açık tüm takımlarını takip etmek demektir.

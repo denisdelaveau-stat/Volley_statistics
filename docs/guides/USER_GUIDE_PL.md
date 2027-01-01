@@ -133,7 +133,7 @@ poproś o nowy.
 
 ### Przez katalog „KLUBY”
 
-Karta **KLUBY** na ekranie startowym („BEZ KONTA”) otwiera katalog klubów publicznych: szukaj po nazwie lub po
+Karta **KLUBY** na ekranie startowym otwiera katalog klubów publicznych: szukaj po nazwie lub po
 mieście. Każdy klub ma swoją stronę, a każda drużyna własną: ścianę hali z tablicą wyników, plakatem najbliższego meczu
 i kartami MVP z ostatnich meczów. Aby zobaczyć mecze na żywo, nadchodzące mecze i wyniki drużyny, zaloguj się i
 dotknij **OBSERWUJ**: obserwowanie klubu oznacza obserwowanie wszystkich jego publicznych drużyn.
