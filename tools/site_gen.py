@@ -1,19 +1,21 @@
-"""Generator of the public site: site/index.html (French) and site/en/index.html (English).
+"""Generator of the public site: site/index.html (French) and site/<code>/index.html for the 8 other languages.
 
 Sources (edit these, never the generated pages):
 - tools/site/template.html  the page, one tag or text per line; the lines are joined with nothing, so a line keeps its
                             spaces exactly. Placeholders:
-                              {{lang}}  fr or en
-                              {{root}}  '' for the French page, '../' for the English page (site/en/)
+                              {{lang}}  the code of the language (fr, en, de, it, es, pl, el, tr, nl)
+                              {{root}}  '' for the French page, '../' for the others (site/<code>/)
+                              {{img}}   the folder of the screenshots: fr, en, or en for the 7 languages that
+                                        have no screenshots of their own yet (IMAGES)
                               {{key}}   a text of tools/site/content.json, in the language of the page
                               {{langmenu}}, {{langfoot}}  the choice of language (variant E, SYS-I18N-15): the menu
                                         « FR ▾ » of the header and every language in the footer, each with its flag;
                                         only the languages that have a page are listed
-- tools/site/content.json   { key: { "fr": ..., "en": ... } }, HTML text (entities allowed), in the order of the page.
+- tools/site/content.json   { key: { "fr": ..., "en": ..., "de": ... } } (the 9 languages), HTML text (entities allowed), in the order of the page.
 - site/style.css, site/img/, site/downloads/: plain files, used as they are.
 
 Usage:
-  python tools/site_gen.py           write the two pages
+  python tools/site_gen.py           write the nine pages
   python tools/site_gen.py --check   exit 1 when a committed page differs from what the sources give
 """
 from __future__ import annotations
@@ -25,11 +27,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "tools" / "site"
-PAGES = {"fr": ROOT / "site" / "index.html", "en": ROOT / "site" / "en" / "index.html"}
-PREFIX = {"fr": "", "en": "../"}
 # The 9 languages of the product, in their order and in their own language (SYS-I18N-01); same flags as the app.
 LANGUAGES = [("fr", "Français"), ("en", "English"), ("de", "Deutsch"), ("it", "Italiano"), ("es", "Español"),
              ("pl", "Polski"), ("el", "Ελληνικά"), ("tr", "Türkçe"), ("nl", "Nederlands")]
+PAGES = {code: ROOT / "site" / ("index.html" if code == "fr" else code + "/index.html") for code, _ in LANGUAGES}
+PREFIX = {code: "" if code == "fr" else "../" for code, _ in LANGUAGES}
+# Screenshots of the app (site/img/<folder>/): French and English have their own; the others show the English ones.
+IMAGES = {code: code if code in ("fr", "en") else "en" for code, _ in LANGUAGES}
 
 
 def _bands(colours: list[str], vertical: bool = False) -> str:
@@ -115,6 +119,8 @@ def render(lang: str, template: str, content: dict) -> str:
             return lang
         if key == "root":
             return PREFIX[lang]
+        if key == "img":
+            return IMAGES[lang]
         if key == "langmenu":
             return menu
         if key == "langfoot":
@@ -151,13 +157,14 @@ def main(argv: list[str]) -> int:
         if check:
             differs.append(str(path.relative_to(ROOT)))
         else:
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(page, encoding="utf-8", newline="")
             print("site_gen: wrote " + str(path.relative_to(ROOT)))
     if differs:
         print("site_gen: generated pages out of date (run python tools/site_gen.py): " + ", ".join(differs))
         return 1
     if check:
-        print("site_gen: the two pages match their sources")
+        print("site_gen: the %d pages match their sources" % len(PAGES))
     return 0
 
 
