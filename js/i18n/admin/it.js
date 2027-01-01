@@ -795,4 +795,5 @@ window.VolleyAdminMessages.it = {
   'Créer mon club': 'Crea la mia società',
   'Retour à l’appli': 'Torna all’app',
   'Le serveur n’est pas configuré sur cet appareil.': 'Il server non è configurato su questo dispositivo.',
+  'Fiche joueur': 'Scheda giocatore',
 };

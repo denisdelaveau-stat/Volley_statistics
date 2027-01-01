@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-I18N` |
 | Status | Current |
-| Version | 1.16 |
+| Version | 1.17 |
 | Applies to | VollEYes v1.28.0 |
 | Last review | 2027-01-01 |
 | Source of truth | `js/shared-i18n.js` (`window.VolleyI18n`), `js/i18n/<code>.js`, one per language (`window.VolleyI18nMessages`), `settings.js` (language choice) |
@@ -108,6 +108,7 @@ language of their assertions (`UI_LANGUAGE`, SYS-QA).
 | `SYS-I18N-20` | `tests/shared/test_site_gen.py::test_every_language_has_its_page_with_every_text` (every key in the 9 languages, same tags, no « gratuit », `lang`, `?lang=` links), `::test_the_committed_site_is_what_the_generator_gives`; `tests/shared/test_csp.py` (the 9 pages); before/after of 2027-01-01 (FR/EN unchanged at the pixel, 7 languages on iPhone 13 and computer) |
 | `SYS-I18N-21` | `tests/shared/test_guides.py` (9 guides; each translation with the headings, pictures and tables of the English guide; every picture and PDF exists; no « gratuit » / « free »); PDF pages checked by eye (de, el, tr) on 2027-01-01 |
 | `SYS-I18N-22` | `tests/shared/test_email_templates.py` (files match the generator; one branch per language, each with its two buttons; French then English without a language); `tests/unit/sync-account.test.js` « language of the e-mails: kept in the account … », « … nothing written without a language, nor during a password reset » |
+| `SYS-I18N-19` | tests/admin/test_console.py::test_the_tab_name_and_the_player_drawer_follow_the_language (title and drawer label in French and German) |
 
 ## 10. History
 
@@ -130,3 +131,4 @@ language of their assertions (`UI_LANGUAGE`, SYS-QA).
 | 1.14 | 2027-01-01 | User guides in the 9 languages (SYS-I18N-21); the site links the guide of its language (SYS-I18N-20). |
 | 1.15 | 2027-01-01 | Sign-in e-mails in the 9 languages (SYS-I18N-22). |
 | 1.16 | 2027-01-01 | SYS-I18N-22: the privacy policy (version 8) names the language kept in the account. |
+| 1.17 | 2027-01-01 | Console: the tab name and the label of the player drawer follow the language |
