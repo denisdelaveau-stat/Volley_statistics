@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR` |
 | Status | Current |
-| Version | 1.42 |
+| Version | 1.44 |
 | Applies to | VollEYes v1.29.0 |
 | Last review | 2027-01-01 |
 | Source of truth | `spectator.html`, `spectator.webmanifest`, `spectator.js` (`window.VolleySpectator`), `js/spectator-core.js` (state, view models), `js/spectator-graph.js` (`updateSetSelector`), `js/spectator-wmn.js` and `js/spectator-wmn-view.js` (What Matters Now), `spectator.css` |
@@ -62,6 +62,7 @@ fault evolution, ranking, followed players. This spec covers what all five tabs 
 | `UI-SPECTATOR-30` | **Back from the directory** (product owner 2026-12-28). The directory « CLUBS » (no club open) shows at its top left the button « ‹ ACCUEIL » (« ‹ HOME » in English) of the common frame (SYS-DESIGN-13), a link to the home of the application; the club page keeps its « ‹ CLUBS » (). | User request 2026-12-28 |
 | `UI-SPECTATOR-31` | **Matches for the followers** (variant A, product owner 2026-12-29, migration 050). A visitor, or an account that follows nothing, sees the directory, the club page and its public teams, but no match: the club page shows the card « Suivez le club pour voir ses matchs » (with « SUIVRE LE CLUB ») once, at the top under the hall in place of the button (since 2026-12-31, `-23`), and the tabs « À VENIR » and « RÉSULTATS » stay empty, the team rows and the posters say « Matchs réservés aux abonnés », and the team page shows « Suivez l’équipe pour voir ses matchs » (the results of a locked team are not asked). Following needs an account (the sign-in sheet of SYS-SHARE-48); a share link still opens its match. | User request 2026-12-29 |
 | `UI-SPECTATOR-32` | **Light club page on a phone** (product owner 2027-01-01). In portrait under 700 px the head of the club page shows only the back button and the signed-in mark; the logo, the name, the full name and the number of teams are not shown there (the name stays for screen readers). The blue band of the wall carries the name and, under it, the city. In the list of teams, a followed team (each team when the whole club is followed) has a bell and the line of its next match; another team shows its name alone, never « Pas de match prévu ». A live match keeps its card on every team. | Product owner |
+| `UI-SPECTATOR-33` | **My clubs** (product owner 2027-01-01). Signed in, the directory « CLUBS » opens with the section « MES CLUBS », above the search: the clubs of the directory followed as a whole or with at least one followed team, each with « 🔔 » and the names of its followed teams; a tap opens the club. The search does not filter it. Signed out, or without any follow, the section is not shown. The list comes from the account (`my_subscriptions`), never from another one. | User request 2027-01-01 |
 
 ## 5. States, errors and edge cases
 
@@ -123,6 +124,7 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | `UI-SPECTATOR-30` | tests/spectator/test_clubs.py::test_the_directory_fits_an_iphone_13 |
 | `UI-SPECTATOR-31` | tests/spectator/test_clubs.py::test_a_visitor_who_does_not_follow_sees_the_teams_but_a_card_in_place_of_the_matches |
 | `UI-SPECTATOR-32` | tests/spectator/test_club_wall.py::test_signed_in_the_wall_shows_the_posters_of_the_followed_teams_only, tests/spectator/test_clubs.py, tests/spectator/test_club_identity.py |
+| `UI-SPECTATOR-33` | `tests/spectator/test_clubs.py::test_my_clubs_lists_the_followed_clubs_above_the_search`, `::test_signed_out_there_is_no_my_clubs_section` |
 
 ## 10. History
 
@@ -171,3 +173,5 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | 1.40 | 2027-01-01 | -24: the wall shows the followed teams only; a single « Pas d’équipe suivie » poster otherwise (product owner, 2027-01-01). |
 | 1.41 | 2027-01-01 | Club page: light head on a phone in portrait, city on the band, bell on the followed teams |
 | 1.42 | 2027-01-01 | The directory « CLUBS » in the common frame, with its subtitle, and in the theme chosen in Settings (`-29`, `-30`, SYS-DESIGN-13). |
+| 1.43 | 2027-01-01 | The pages of a club and of a team in the colours of the match library, with the VollEYes logo, their head frozen (`-29`, SYS-DESIGN-13). |
+| 1.44 | 2027-01-01 | Section « MES CLUBS » at the top of the directory (`-33`). |

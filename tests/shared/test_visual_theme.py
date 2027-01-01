@@ -13,7 +13,7 @@ def test_saturated_role_palette_and_coach_setup_background(browser):
     assert page.locator('#setupScreen').get_attribute('data-setup-step') == '0'
     background = page.locator('#setupScreen').evaluate("e => getComputedStyle(e).backgroundImage")
     assert 'gradient' in background
-    assert 'rgb(6, 26, 51)' in background or 'rgb(7, 31, 59)' in background
+    assert 'rgb(3, 26, 51)' in background  # the ground of the common frame (SYS-DESIGN-13)
     page.select_option('#suTeamSelect', 'Saturated Club')
     page.fill('#suOpp', 'Rivals')
     page.click('#suNext')
@@ -36,9 +36,9 @@ def test_theme_css_preserves_orange_courts_and_coloured_actions():
         p.read_text(encoding='utf-8') for p in sorted((root / 'css').glob('index-*.css'))))
     for snippet in (
         # Nuit colours, kept as the fallback of the theme tokens (SYS-DESIGN-09).
-        '#setupScreen .su-card{background:var(--ix-surface,rgba(10,43,75,.9))',
+        '#setupScreen .su-card{background:var(--as-card)',
         '#setupScreen .rotation-picker{background:var(--ix-surface,#102f50)',
-        '#setupScreen .su-card input[type=text],#setupScreen .su-select{background:var(--ix-surface-2,#123b60)',
+        '#setupScreen .su-card input[type=text],#setupScreen .su-select{background:var(--ix-surface-2,#0a3157)',
         '.roster-court{position:relative',
         '.setup-orange-court{position:relative',
     ):

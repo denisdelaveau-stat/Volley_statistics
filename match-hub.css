@@ -136,15 +136,15 @@
 .match-hub-card {
   position: relative;
   width: 100%;
-  min-height: 80px;
+  min-height: 88px;
   margin: 0;
   border: 1px solid var(--as-line-soft) !important;
   border-radius: 12px !important;
   padding: 13px 14px !important;
   display: grid !important;
-  grid-template-columns: 54px minmax(0, 1fr) 28px;
+  grid-template-columns: 50px minmax(0, 1fr) 23px;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   background: var(--as-card) !important;
   color: var(--mh-text, #fff) !important;
   box-shadow: none !important;
@@ -159,20 +159,20 @@
   filter: brightness(0.96);
 }
 .match-hub-card .mh-icon {
-  width: 50px;
-  height: 50px;
+  width: 46px;
+  height: 46px;
   display: grid;
   place-items: center;
   color: var(--mh-text, #fff);
 }
 .match-hub-card .mh-icon svg {
   display: block;
-  width: 48px;
-  height: 48px;
+  width: 30px;
+  height: 30px;
   overflow: visible;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.2;
+  stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -183,32 +183,27 @@
 .match-hub-card .mh-title {
   display: block;
   color: var(--mh-text, #fff);
-  font-size: clamp(18px, 5vw, 22px);
-  font-weight: 850;
-  line-height: 1.08;
-  letter-spacing: 0.012em;
+  font-size: clamp(17px, 4.8vw, 21px);
+  font-weight: 900;
+  line-height: 1.1;
 }
 .match-hub-card .mh-subtitle {
   display: block;
   margin-top: 5px;
-  color: var(--mh-text, #d8e9f8);
-  font-size: clamp(13px, 3.7vw, 16px);
+  color: var(--as-muted);
+  font-size: clamp(11px, 3.2vw, 14px);
   font-weight: 500;
   line-height: 1.24;
   letter-spacing: 0;
 }
 .match-hub-card .mh-chevron {
-  font-size: 34px;
+  font-size: 31px;
   line-height: 1;
   color: var(--mh-text, #fff);
   text-align: right;
 }
 .match-hub-card.mh-new {
-  min-height: 84px;
   border-color: var(--as-accent) !important;
-}
-.match-hub-card.mh-new .mh-subtitle {
-  color: var(--mh-text, #fff);
 }
 .match-hub-card.mh-continue[hidden] {
   display: none !important; /* .match-hub-card forces display: grid !important */
@@ -1794,6 +1789,8 @@ html[data-theme='light'] .library-entry-full {
    theme. The id raises the weight above the themed frames of css/themes.css without !important. */
 #homeScreen .icon-tile,
 #setupCaptureScreen .icon-tile,
+#matchHubScreen .icon-tile,
+#teamsScreen .icon-tile,
 #insightsScreen .icon-tile {
   border: 0;
   border-radius: 14px;
@@ -1815,6 +1812,8 @@ html[data-theme='light'] .library-entry-full {
 }
 #homeScreen .tile-cyan,
 #setupCaptureScreen .tile-cyan,
+#matchHubScreen .tile-cyan,
+#teamsScreen .tile-cyan,
 #insightsScreen .tile-cyan {
   background: linear-gradient(145deg, #1fe3ff, #0a6fd6);
 }
@@ -1840,6 +1839,8 @@ html[data-theme='light'] .library-entry-full {
 }
 #homeScreen .tile-blue,
 #setupCaptureScreen .tile-blue,
+#matchHubScreen .tile-blue,
+#teamsScreen .tile-blue,
 #insightsScreen .tile-blue {
   background: linear-gradient(145deg, #6aa8ff, #1f4fc4);
 }
@@ -1851,12 +1852,6 @@ html[data-theme='light'] .library-entry-full {
 
 /* A phone on its side: the large card of the library scrolls as a whole, so that the matches stay within reach. */
 @media (max-height: 560px) and (orientation: landscape) {
-  #matchLibraryScreen .app-head p {
-    display: none;
-  }
-  #matchLibraryScreen .app-head h2 {
-    font-size: 25px;
-  }
   #matchLibraryScreen .library-panel {
     overflow: auto;
     margin-bottom: 6px;

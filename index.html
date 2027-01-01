@@ -34,10 +34,13 @@
 <link rel="stylesheet" href="css/index-capture-layout.css">
 </head><body>
 <div id="setupScreen" class="app-overlay" hidden>
-  <div class="screen-head"><h2 id="suTitle" data-i18n="wizard.title">Nouveau match</h2><p class="screen-sub" id="suSub"></p></div>
+  <header class="app-bar"><button type="button" class="app-back" id="suBack">‹ <span data-i18n="common.back">RETOUR</span></button><div class="app-bar-logo"><img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"></div></header>
+  <header class="app-head"><div><h2 id="suTitle" data-i18n="wizard.title">Nouveau match</h2><p id="suSub"></p></div></header>
+  <div class="app-panel">
   <div class="su-steps" aria-label="Étapes" data-i18n-attr="aria-label:wizard.stepsLabel"></div>
   <div class="screen-body" id="suBody"></div><div class="su-msg" id="suMsg"></div>
-  <div class="screen-actions"><button type="button" class="btn-back" id="suBack" data-i18n="common.back">← RETOUR</button><button type="button" class="btn-next" id="suNext" data-i18n="common.next">SUIVANT →</button></div>
+  </div>
+  <div class="screen-actions"><button type="button" class="btn-next" id="suNext" data-i18n="wizard.next">SUIVANT</button></div>
 </div>
 <div id="teamsScreen" class="app-overlay team-management-screen" hidden aria-labelledby="teamsTitle">
   <div class="team-management-shell">
@@ -46,12 +49,12 @@
       <header class="app-head"><div><h2 id="teamsTitle"><span data-i18n="teams.titleLead">GESTION</span> <span data-i18n="teams.titleAccent">DES ÉQUIPES</span></h2><p data-i18n="teams.subtitle">Créez, organisez et réutilisez vos effectifs.</p></div></header>
       <div class="app-panel">
       <section class="tm-overview" id="teamOverview" aria-label="Bibliothèque d’équipes" data-i18n-attr="aria-label:teams.libraryLabel">
-        <button type="button" class="tm-new-card" id="teamNew"><span class="tm-action-icon" aria-hidden="true">＋</span><span><strong data-i18n="teams.newTeam">NOUVELLE ÉQUIPE</strong><small data-i18n="teams.newTeamHint">Créez une équipe et ajoutez ses joueurs</small></span><span class="tm-chevron" aria-hidden="true">›</span></button>
+        <button type="button" class="tm-new-card" id="teamNew"><span class="tm-action-icon icon-tile tile-cyan" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 5v14M5 12h14"/></svg></span><span><strong data-i18n="teams.newTeam">NOUVELLE ÉQUIPE</strong><small data-i18n="teams.newTeamHint">Créez une équipe et ajoutez ses joueurs</small></span><span class="tm-chevron" aria-hidden="true">›</span></button>
         <div class="tm-section-head"><h3 data-i18n="teams.registered">ÉQUIPES ENREGISTRÉES</h3><span class="tm-count" id="teamCount">0 TEAMS</span></div>
         <p class="tm-local-note" data-i18n="teams.localNote">Ces équipes restent sur cet appareil. Les équipes de votre club se gèrent dans la console du club.</p>
         <div class="tm-team-list" id="teamsBody"></div>
         <div class="tm-section-head"><h3 data-i18n="teams.importTitle">IMPORTER UNE ÉQUIPE</h3><span class="tm-count">CSV</span></div>
-        <button type="button" class="tm-import-card" id="teamImport"><span class="tm-import-icon" aria-hidden="true">⇧</span><span><strong data-i18n="teams.import">Importer une équipe</strong><small data-i18n="teams.csvColumns">Numéro, Nom, Poste</small></span><span class="tm-chevron" aria-hidden="true">›</span></button>
+        <button type="button" class="tm-import-card" id="teamImport"><span class="tm-import-icon icon-tile tile-blue" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 16V4.5M7.5 9 12 4.5 16.5 9M5 15v4.5h14V15"/></svg></span><span><strong data-i18n="teams.import">Importer une équipe</strong><small data-i18n="teams.csvColumns">Numéro, Nom, Poste</small></span><span class="tm-chevron" aria-hidden="true">›</span></button>
         <input type="file" id="teamCsvFile" accept=".csv,text/csv" hidden>
         <p class="tm-file-note" data-i18n="teams.csvNote">La première ligne doit contenir Numéro, Nom et Poste. Les joueurs importés sont vérifiés avant l’enregistrement de l’équipe.</p>
       </section>
@@ -69,8 +72,7 @@
 </div>
 <div id="settingsScreen" class="app-overlay" hidden>
   <header class="app-bar"><button type="button" class="app-back" id="settingsBack" aria-label="Retour à l’accueil" data-i18n-attr="aria-label:nav.backHome">‹ <span data-i18n="nav.home">ACCUEIL</span></button><div class="app-bar-logo"><img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"></div></header>
-  <header class="app-head"><div><h2 data-i18n="settings.title">Réglages</h2><p data-i18n="settings.subtitle">Langue, thème et rôle.</p></div><button type="button" class="app-act primary" id="settingsSave" data-i18n="settings.save">ENREGISTRER</button></header>
-  <div class="su-msg" id="settingsMsg"></div>
+  <header class="app-head"><div><h2 data-i18n="settings.title">Réglages</h2><p data-i18n="settings.subtitle">Langue, thème et rôle.</p><div class="su-msg" id="settingsMsg"></div></div><button type="button" class="app-act primary" id="settingsSave" data-i18n="settings.save">ENREGISTRER</button></header>
   <div class="app-panel">
   <div class="settings-about"><a class="settings-privacy" id="homePrivacy" href="privacy.html" data-i18n="home.privacy">Confidentialité</a><a class="settings-privacy" id="homeHelp" href="aide.html#club" data-i18n="home.help">Aide</a><div class="home-version" id="appVersion">Version 1.29.0 · build dev</div></div>
   <div class="screen-body" id="settingsBody"></div>
@@ -126,8 +128,8 @@
     <section class="match-hub" id="matchHub" aria-labelledby="matchHubTitle" aria-busy="true">
       <header class="app-head"><div><h2 id="matchHubTitle" data-i18n="nav.matchCapture">SAISIE DE MATCH</h2><p><span data-i18n="hub.subtitle">Créez un match ou reprenez celui en cours</span> <span class="mh-offline" id="matchHubOffline" hidden data-i18n="common.offline">HORS LIGNE</span></p></div></header>
       <div class="app-panel match-hub-panel">
-      <button type="button" class="home-btn match-hub-card mh-new" id="homeNew" aria-label="Démarrer un nouveau match" data-i18n-attr="aria-label:hub.newMatchLabel"><span class="mh-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="32" rx="2"/><path d="M14 8v32M34 8v32M14 24h20M24 8v6M24 34v6"/><circle cx="24" cy="24" r="7"/><path d="M24 20v8M20 24h8"/></svg></span><span class="mh-copy"><span class="mh-title" data-i18n="hub.newMatch">NOUVEAU MATCH</span><span class="mh-subtitle" data-i18n="hub.newMatchHint">Créez et démarrez un match</span></span><span class="mh-chevron" aria-hidden="true">›</span></button>
-      <button type="button" class="home-btn match-hub-card mh-continue" id="homeContinue" aria-disabled="true" disabled><span class="mh-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="m20 16 12 8-12 8Z"/></svg></span><span class="mh-copy"><span class="mh-title" data-i18n="hub.continue">REPRENDRE LA SAISIE</span><span class="mh-subtitle" id="homeContinueInfo" data-i18n="hub.noActive">Aucun match en cours</span></span><span class="mh-chevron" aria-hidden="true">›</span><span class="mh-summary" id="matchHubActiveSummary" hidden><span class="mh-live" data-i18n="common.live">EN DIRECT</span><span class="mh-teams" id="matchHubTeams"></span><strong class="mh-score" id="matchHubScore"></strong><span class="mh-meta" id="matchHubMeta"></span></span></button>
+      <button type="button" class="home-btn match-hub-card mh-new" id="homeNew" aria-label="Démarrer un nouveau match" data-i18n-attr="aria-label:hub.newMatchLabel"><span class="mh-icon icon-tile tile-cyan" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="4" y="8" width="40" height="32" rx="2"/><path d="M14 8v32M34 8v32M14 24h20M24 8v6M24 34v6"/><circle cx="24" cy="24" r="7"/><path d="M24 20v8M20 24h8"/></svg></span><span class="mh-copy"><span class="mh-title" data-i18n="hub.newMatch">NOUVEAU MATCH</span><span class="mh-subtitle" data-i18n="hub.newMatchHint">Créez et démarrez un match</span></span><span class="mh-chevron" aria-hidden="true">›</span></button>
+      <button type="button" class="home-btn match-hub-card mh-continue" id="homeContinue" aria-disabled="true" disabled><span class="mh-icon icon-tile tile-blue" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="m20 16 12 8-12 8Z"/></svg></span><span class="mh-copy"><span class="mh-title" data-i18n="hub.continue">REPRENDRE LA SAISIE</span><span class="mh-subtitle" id="homeContinueInfo" data-i18n="hub.noActive">Aucun match en cours</span></span><span class="mh-chevron" aria-hidden="true">›</span><span class="mh-summary" id="matchHubActiveSummary" hidden><span class="mh-live" data-i18n="common.live">EN DIRECT</span><span class="mh-teams" id="matchHubTeams"></span><strong class="mh-score" id="matchHubScore"></strong><span class="mh-meta" id="matchHubMeta"></span></span></button>
       <p class="mh-status" id="matchHubStatus" role="status" aria-live="polite"></p><button type="button" class="mh-retry" id="matchHubRetry" hidden data-i18n="common.retry">Réessayer</button>
       </div>
     </section>

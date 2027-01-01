@@ -60,7 +60,7 @@ def test_the_wizard_opens_on_the_entry_choice_with_full_and_the_last_format(brow
     assert page.locator(".su-steps span").all_inner_texts() == ["1 MODE", "2 MATCH", "3 DÉBUT"]
     page.click('[data-entry-mode="FULL"]')
     page.click("#suNext")
-    assert page.locator("#suTitle").inner_text() == "Sélectionnez votre équipe"
+    assert page.locator("#suTitle").text_content() == "Sélectionnez votre équipe"
     assert page.locator("#suSub").inner_text() == "Mode COMPLET · 3 sets gagnants"
     page.click("#suBack")
     assert page.locator("#setupScreen").get_attribute("data-setup-step") == "-1"
@@ -71,7 +71,7 @@ def test_score_needs_no_player_and_two_buttons_give_the_points(browser):
     page, errors = open_entry(browser)
     page.click('[data-sets-to-win="2"]')
     to_team_step(page, "SCORE")
-    assert page.locator("#suTitle").inner_text() == "Début du match"
+    assert page.locator("#suTitle").text_content() == "Début du match"
     assert page.locator("#suNext").is_disabled()
     page.click('[data-first="service"]')
     page.click("#suNext")

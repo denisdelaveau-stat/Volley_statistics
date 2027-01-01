@@ -55,6 +55,36 @@ def test_the_directory_shows_the_live_matches_first_then_the_clubs_a_to_z(browse
     assert errors == []
 
 
+def test_my_clubs_lists_the_followed_clubs_above_the_search(browser):
+    """UI-SPECTATOR-33: signed in, the clubs with at least one followed team come first, above the search."""
+    page, errors = open_directory(browser, session=True)
+    mine = screen(page).locator("[data-clubs-mine]")
+    assert mine.locator("h3").inner_text() == "MES CLUBS"
+    assert mine.locator(".clubs-club b").all_inner_texts() == ["AS Biot Volley"]
+    assert mine.locator("small").inner_text() == "🔔 Biot Seniors F", "only the followed team is named"
+    search = screen(page).locator("[data-clubs-search]")
+    assert mine.bounding_box()["y"] + mine.bounding_box()["height"] <= search.bounding_box()["y"]
+    search.fill("cannes")  # the search filters the whole list, not « MES CLUBS »
+    assert mine.locator(".clubs-club").count() == 1
+    assert screen(page).locator("[data-clubs-body] .clubs-club b").all_inner_texts() == ["Cannes Volley Club"]
+    asked = calls(page, "my_subscriptions")
+    assert asked and all(c["account"] for c in asked), "read with the account"
+    # The club is opened from there; no team followed any more: the section goes away.
+    mine.locator(".clubs-club").click()
+    page.locator(".clubs-head-club").wait_for()
+    page.evaluate("window.__page.teams.forEach((t) => { t.followed = false; })")
+    page.locator("[data-clubs-back]").click()
+    page.wait_for_function("!document.querySelector('[data-clubs-mine]').innerHTML")
+    assert errors == []
+
+
+def test_signed_out_there_is_no_my_clubs_section(browser):
+    page, errors = open_directory(browser)
+    assert screen(page).locator("[data-clubs-mine]").inner_html() == ""
+    assert calls(page, "my_subscriptions") == []
+    assert errors == []
+
+
 def test_the_search_finds_a_club_by_name_or_city_without_accents(browser):
     page, errors = open_directory(browser)
     search = screen(page).locator("[data-clubs-search]")
