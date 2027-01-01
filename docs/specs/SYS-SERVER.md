@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-SERVER` |
 | Status | Current |
-| Version | 1.29 |
+| Version | 1.30 |
 | Applies to | VollEYes v1.29.0 |
-| Last review | 2026-12-31 |
+| Last review | 2027-01-01 |
 | Source of truth | `supabase/migrations/001_core.sql` to `018_notification_claim.sql`, `supabase/functions/notify-match-start/`, `supabase/tests/database/` (pgTAP), `supabase/apply-remote.mjs`, `supabase/tests/run-remote.mjs` |
 | Related specs | SYS-SHARE (product rules: accounts, clubs, links, supporters, notifications), SYS-SEC, SYS-JSON, SYS-QA (TEST_SYS) |
 
@@ -75,6 +75,7 @@ carries them.
 | `SYS-SERVER-39` | **Confirmation told to the device** (migration 052, product owner 2026-12-30). `signup_confirmed(token)` answers a visitor whether the sign-up made with this random token of 64 hexadecimal characters is confirmed, for 7 days. An address is never accepted: nobody learns whether an address has an account. | SYS-SHARE-54 |
 | `SYS-SERVER-40` | **Visitor rights** (migration 053, 2026-12-31): every function of the schema public that `anon` can execute and is not one of the 16 reviewed public functions (SYS-SEC-16) loses the right of `anon` and `PUBLIC`; a right that signed-in accounts held only through `PUBLIC` is granted to `authenticated` first. Generic and idempotent. | SYS-SEC-16 |
 | `SYS-SERVER-41` | **Follow a club by choosing its teams** (migration 054, product owner 2026-12-31). `set_club_follow(p_club, p_teams)` (signed in, listed club): `p_teams` null follows the whole club as `follow_public_club` (`all_teams`, also the teams made public later); a list follows only the public teams of this club found in it (`all_teams` false, no future team) and drops the follows of the other teams of the club; an id of another club or of a team by link is ignored; no team of the club left gives `NO_TEAM`. Stopping is `leave_club` (006). | UI-SPECTATOR-23 |
+| `SYS-SERVER-42` | **Live of a supporter** (migration 055, product owner 2026-12-31, Backlog/SUPPORTER-LIVE.md). An account that follows a public team of a listed club shares the score of a match of its own space on the page of that club (`start_supporter_broadcast`, `stop_supporter_broadcast`, `my_supporter_broadcast`, `supporter_broadcast_teams`), only when the club accepts it (`set_supporter_lives`, refused by default). **Score alone**: the server rebuilds the events from checked numbers; no player, note, title or text of the supporter leaves, except the name of the opponent (one line, 60 characters). The live of the staff always goes first. Limits: one live per team, one per account, 10 a day, no longer shown after 6 hours or 5000 events; a match shared with a club does not move to another one. The administrator of the club reads the lives of the last 30 days with the address of the account (`club_supporter_broadcasts`), hides, puts back, validates or ignores a result (`moderate_supporter_broadcast`; no result stays without validation, and one of the staff or of the federation on the same day goes first) and blocks an account that shared a live with the club (`block_supporter`; the account gets the same answer as for a club that refuses). The publication log tells each step without naming the supporter. `club_directory`, `club_public_page`, `team_public_results`, `public_match`, `supporter_match` and `my_live_matches` return `certified: true` for what the staff entered and `byIndividual: true` for a supporter's match. The two tables are closed to every account. Screens: lots SL2 to SL4. | Product owner 2026-12-31 |
 
 ## 5. States, errors and edge cases
 
@@ -178,6 +179,7 @@ the user as is.
 | `SYS-SERVER-39` | pgTAP `supabase/tests/database/052_signup_confirmed.test.sql` (7 checks) |
 | `SYS-SERVER-40` | pgTAP `supabase/tests/database/zz_isolation.test.sql` (check 9: the functions a visitor can execute) |
 | `SYS-SERVER-41` | pgTAP `054_club_follow_choice.test.sql` (12 checks: guest and unlisted club refused, a choice follows only the public team of this club, a choice is not the whole club, no team and empty choice refused, the whole club then back to a choice drops the other team and no future team, leaving drops everything) |
+| `SYS-SERVER-42` | pgTAP `supabase/tests/database/055_supporter_live.test.sql` (67 checks: refusals, score alone, isolation, staff first, hide and block, result validated, limits, account deleted) |
 
 ## 10. History
 
@@ -217,3 +219,4 @@ the user as is.
 | 1.27 | 2026-12-30 | Migration 052: the device of a sign-up learns that the address is confirmed |
 | 1.28 | 2026-12-31 | Migration 053: no function open to visitors outside the reviewed list (`-40`). |
 | 1.29 | 2026-12-31 | Migration 054: set_club_follow, follow a club with the chosen teams (-41). |
+| 1.30 | 2027-01-01 | Migration 055: the live of a supporter on the page of a club (`-42`) and its pgTAP file. |

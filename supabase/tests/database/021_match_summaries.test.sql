@@ -122,7 +122,7 @@ do $$ begin perform tests.add_follower('21212121-0000-0000-0000-0000000000f1', (
 select is(jsonb_array_length(tests.results((select v::uuid from t_ids where k = 'sen'))), 1,
   'one result: the match in progress is left out');
 select is(((tests.results((select v::uuid from t_ids where k = 'sen')) -> 0) - 'endedAt') - 'matchId',
-  '{"home": null, "competition": null, "opponent": "Les Mouettes", "setsA": 3, "setsB": 1, "won": true, "mvp": {"type": "NONE"},
+  '{"home": null, "competition": null, "opponent": "Les Mouettes", "setsA": 3, "setsB": 1, "won": true, "certified": true, "mvp": {"type": "NONE"},
     "sets": [{"a": 25, "b": 18}, {"a": 21, "b": 25}, {"a": 25, "b": 19}, {"a": 25, "b": 22}]}'::jsonb,
   'the public result: opponent, sets, won, MVP');
 select throws_ok(format('select tests.results(%L)', (select v from t_ids where k = 'u18')), 'P0001', 'NOT_FOUND',

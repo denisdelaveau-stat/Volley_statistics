@@ -1,6 +1,6 @@
 # Direct d'un supporter sur la page du club (à construire)
 
-**État : spécifié le 2026-12-31 ; les 6 décisions sont prises (recommandations retenues par le propriétaire le même jour : 1C, 2A, 3A, 4B, 5A, 6 pas en 1.0). Prochaine étape : maquettes lettrées de SL2 à SL4, puis le lot SL1.** Demande du propriétaire, 2026-12-31 :
+**État : SL1 (serveur, migration 055, SYS-SERVER-42) construit le 2027-01-01. Décisions : 1C, 2A, 3A, 4B, 5A, 6 pas en 1.0. Maquettes SL2 et SL4 validées (réglage à deux valeurs : Acceptés / Refusés), pastille A. Prochaine étape : SL2. Avant d'appliquer la 055 en production : la politique de confidentialité dit que l'administrateur du club voit l'adresse e-mail du compte (SL5).** Demande du propriétaire, 2026-12-31 :
 « un particulier peut saisir les scores et les partager sur le site du club s'il n'y a pas de scoreur officiel » ;
 « un particulier peut partager le score en live sur le site du club, le match est alors mentionné comme partagé par un
 particulier » ; « les matchs partagés saisis par un scorer du staff sont "certifiés", comme sur Insta par exemple, avec
@@ -67,7 +67,7 @@ score en direct sur la page du club**. Les abonnés du club le voient alors comm
   (en cours, masqué, terminé) ; boutons « Masquer » et « Bloquer ce compte pour le club ».
 - **Journal de publication** (SYS-SERVER-26) : chaque direct de supporter y est noté.
 
-## Serveur (migration 054 ou suivante)
+## Serveur (migration 055 ; le comportement construit est dans SYS-SERVER-42)
 
 - Une table `supporter_broadcasts` : `match_id` (le match du supporter), `club_id`, `team_id`, `owner_id`, `state`
   (`LIVE`, `HIDDEN`, `ENDED`, `PENDING`), dates. RLS : le supporter voit ses lignes ; l'administrateur du club voit les
@@ -109,7 +109,7 @@ score en direct sur la page du club**. Les abonnés du club le voient alors comm
 
 | Lot | Contenu |
 |---|---|
-| SL1 | Migration : table, fonctions, réglage du club, pgTAP, isolation |
+| SL1 (construit) | Migration 055 : table, fonctions, réglage du club, pgTAP, isolation |
 | SL2 | Saisie : « Diffuser sur la page d'un club », choix de l'équipe, arrêt, message si un direct officiel prend la place |
 | SL3 | Page du club : pastille « Certifié » des matchs du staff ; mention « Partagé par un particulier », score seul |
 | SL4 | Console : réglage, liste des directs des supporters, masquer, bloquer, journal |

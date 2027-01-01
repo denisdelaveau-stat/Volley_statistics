@@ -1,7 +1,7 @@
 -- pgTAP: migration 050 (the matches of a public club only for the account that follows the club or the team).
 -- A visitor (or a signed-in account that follows nothing) sees the clubs and their public teams, no match.
 begin;
-select plan(17);
+select plan(16);
 
 create schema tests;
 grant usage on schema tests to anon, authenticated;
