@@ -43,9 +43,9 @@ brauchen. Die Rolle steht in den **EINSTELLUNGEN**, Karte „Rolle“, mit dem, 
 | Vereinsadministrator | legt den Verein an oder wird als Administrator eingeladen | leitet den ganzen Verein über die Konsole |
 
 <div class="shots three" markdown="1">
-<figure><img src="img/en/guide_home_visitor.jpg" alt=""><figcaption>Startbildschirm eines Besuchers.</figcaption></figure>
-<figure><img src="img/en/guide_home_individual.jpg" alt=""><figcaption>Startbildschirm einer Privatperson.</figcaption></figure>
-<figure><img src="img/en/guide_home_admin.jpg" alt=""><figcaption>Startbildschirm eines Vereinsadministrators.</figcaption></figure>
+<figure><img src="img/de/guide_home_visitor.jpg" alt=""><figcaption>Startbildschirm eines Besuchers.</figcaption></figure>
+<figure><img src="img/de/guide_home_individual.jpg" alt=""><figcaption>Startbildschirm einer Privatperson.</figcaption></figure>
+<figure><img src="img/de/guide_home_admin.jpg" alt=""><figcaption>Startbildschirm eines Vereinsadministrators.</figcaption></figure>
 </div>
 
 ### Wer darf was
@@ -97,8 +97,8 @@ wiedergefunden, und Sie können Vereinen folgen. Der Server ist in die App integ
    bestätigt ist, auch wenn Sie den Link auf einem anderen Gerät geöffnet haben.
 
 <div class="shots two" markdown="1">
-<figure><img src="img/en/guide_signup_types.jpg" alt=""><figcaption>„Registrieren“: die Art des Kontos.</figcaption></figure>
-<figure><img src="img/en/guide_settings_account.jpg" alt=""><figcaption>Einstellungen, Karte „Konto“ geöffnet.</figcaption></figure>
+<figure><img src="img/de/guide_signup_types.jpg" alt=""><figcaption>„Registrieren“: die Art des Kontos.</figcaption></figure>
+<figure><img src="img/de/guide_settings_account.jpg" alt=""><figcaption>Einstellungen, Karte „Konto“ geöffnet.</figcaption></figure>
 </div>
 
 ### Einem Verein als Coach, Scorer oder Administrator beitreten
@@ -119,7 +119,7 @@ Adresse angenommen) und tippen Sie dann auf „Dem Verein beitreten“ oder „A
   LÖSCHEN zur Bestätigung.
 
 <div class="shots one" markdown="1">
-<figure><img src="img/en/guide_settings_role.jpg" alt=""><figcaption>Einstellungen, Karte „Rolle“ einer Privatperson: was sie erlaubt.</figcaption></figure>
+<figure><img src="img/de/guide_settings_role.jpg" alt=""><figcaption>Einstellungen, Karte „Rolle“ einer Privatperson: was sie erlaubt.</figcaption></figure>
 </div>
 
 ## 3. Spiele verfolgen
@@ -142,9 +142,9 @@ Ergebnisse eines Teams zu sehen, melden Sie sich an und tippen Sie auf **FOLGEN*
 seinen öffentlichen Teams.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/20b_club_list_phone.jpg" alt=""><figcaption>Das Vereinsverzeichnis.</figcaption></figure>
+<figure><img src="../../site/img/de/20b_club_list_phone.jpg" alt=""><figcaption>Das Vereinsverzeichnis.</figcaption></figure>
 <figure><img src="../../site/img/en/27_team_wall.jpg" alt=""><figcaption>Die Wand eines Teams.</figcaption></figure>
-<figure><img src="../../site/img/en/24b_live_matches_phone.jpg" alt=""><figcaption>Live-Spiele meiner Teams.</figcaption></figure>
+<figure><img src="../../site/img/de/24b_live_matches_phone.jpg" alt=""><figcaption>Live-Spiele meiner Teams.</figcaption></figure>
 </div>
 
 ### Meine Teams und der Beginn der Spiele
@@ -170,9 +170,9 @@ auf Twitch überträgt, erscheint das Video über dem Spielstand, sobald Sie zus
 Sekunden („Spielstand −6 s“), um keinen Punkt vor dem Video zu zeigen.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/25_spectator_scores.jpg" alt=""><figcaption>SCORES und Momentum.</figcaption></figure>
+<figure><img src="../../site/img/de/25_spectator_scores.jpg" alt=""><figcaption>SCORES und Momentum.</figcaption></figure>
 <figure><img src="../../site/img/en/26_spectator_video.jpg" alt=""><figcaption>Mit dem Video des Spiels.</figcaption></figure>
-<figure><img src="../../site/img/en/how-3.jpg" alt=""><figcaption>TIMELINE: der Verlauf des Satzes.</figcaption></figure>
+<figure><img src="../../site/img/de/how-3.jpg" alt=""><figcaption>TIMELINE: der Verlauf des Satzes.</figcaption></figure>
 </div>
 
 | Anzeige | Bedeutung |
@@ -199,7 +199,7 @@ Sekunden („Spielstand −6 s“), um keinen Punkt vor dem Video zu zeigen.
    Punkt.
 
 <div class="shots three" markdown="1">
-<figure><img src="img/en/guide_entry_modes.jpg" alt=""><figcaption>Privatperson: SPIELSTAND oder SPIELER.</figcaption></figure>
+<figure><img src="img/de/guide_entry_modes.jpg" alt=""><figcaption>Privatperson: SPIELSTAND oder SPIELER.</figcaption></figure>
 <figure><img src="../../site/img/en/06_wizard_where.jpg" alt=""><figcaption>„Wo soll dieses Spiel gespeichert werden?“</figcaption></figure>
 <figure><img src="../../site/img/en/07_capture_synced.jpg" alt=""><figcaption>Erfassung im Modus Focus.</figcaption></figure>
 </div>
@@ -225,7 +225,7 @@ die anderen Konten, außer den Personen, denen sie einen Link schickt.
 
 <div class="shots two" markdown="1">
 <figure><img src="../../site/img/en/09_capture_offline.jpg" alt=""><figcaption>Offline: Die Punkte warten.</figcaption></figure>
-<figure><img src="../../site/img/en/11_share_created.jpg" alt=""><figcaption>Link erstellt, nur einmal angezeigt.</figcaption></figure>
+<figure><img src="../../site/img/de/11_share_created.jpg" alt=""><figcaption>Link erstellt, nur einmal angezeigt.</figcaption></figure>
 </div>
 
 ## 5. Als Coach analysieren
@@ -254,7 +254,7 @@ In der Bibliothek erstellt **Vereinslink** den Link der Liste der Live-Spiele de
 einmal angezeigt; Widerrufen beendet ihn.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/15_library_pad.jpg" alt=""><figcaption>Die Bibliothek auf dem iPad.</figcaption></figure>
+<figure><img src="../../site/img/de/15_library_pad.jpg" alt=""><figcaption>Die Bibliothek auf dem iPad.</figcaption></figure>
 <figure><img src="../../site/img/en/coach_overview.jpg" alt=""><figcaption>Coach-Ansicht: Übersicht.</figcaption></figure>
 <figure><img src="../../site/img/en/17_supporters_sheet.jpg" alt=""><figcaption>Unterstützer des Vereins.</figcaption></figure>
 </div>
@@ -297,8 +297,8 @@ E-Mail, die 7 Tage gilt, nur für diese Adresse. Die Rolle eines Mitglieds wird 
 aus dem Verein. Der Verein behält immer mindestens einen Administrator.
 
 <div class="shots two" markdown="1">
-<figure><img src="../../site/img/en/30_console_members.jpg" alt=""><figcaption>Konsole: der Staff des Vereins.</figcaption></figure>
-<figure><img src="../../site/img/en/31_console_invite.jpg" alt=""><figcaption>Eine Person einladen.</figcaption></figure>
+<figure><img src="../../site/img/de/30_console_members.jpg" alt=""><figcaption>Konsole: der Staff des Vereins.</figcaption></figure>
+<figure><img src="../../site/img/de/31_console_invite.jpg" alt=""><figcaption>Eine Person einladen.</figcaption></figure>
 </div>
 
 ### Was die anderen sehen

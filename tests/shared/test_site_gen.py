@@ -24,6 +24,16 @@ def test_every_local_file_the_site_links_exists():
             assert (base / ref).resolve().exists(), "%s links a missing file: %s" % (page, ref)
 
 
+def test_each_language_shows_its_own_screenshots_else_the_english_ones():
+    # SYS-I18N-23: img/<code>/<name> when site/img/<code>/<name> exists, else img/en/<name>.
+    for code, page in PAGES.items():
+        html = (ROOT / page).read_text(encoding="utf-8")
+        for folder, name in re.findall(r'img/([a-z]{2})/([\w.-]+)"', html):
+            assert folder in (code, "en"), (page, folder, name)
+            if folder == "en" and code != "en":
+                assert not (ROOT / "site" / "img" / code / name).exists(), (page, name, "has its own picture")
+
+
 def test_the_rights_table_lists_the_four_profiles_in_both_languages():
     """« Qui peut faire quoi » (2026-12-25): the four profiles of SYS-SHARE §6.4 and never the platform administrator;
     since 2026-12-26 only the administrator creates, renames or deletes a team or a player."""
