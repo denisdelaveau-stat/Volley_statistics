@@ -143,7 +143,7 @@ seinen öffentlichen Teams.
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/de/20b_club_list_phone.jpg" alt=""><figcaption>Das Vereinsverzeichnis.</figcaption></figure>
-<figure><img src="../../site/img/en/27_team_wall.jpg" alt=""><figcaption>Die Wand eines Teams.</figcaption></figure>
+<figure><img src="../../site/img/de/27_team_wall.jpg" alt=""><figcaption>Die Wand eines Teams.</figcaption></figure>
 <figure><img src="../../site/img/de/24b_live_matches_phone.jpg" alt=""><figcaption>Live-Spiele meiner Teams.</figcaption></figure>
 </div>
 
@@ -171,7 +171,7 @@ Sekunden („Spielstand −6 s“), um keinen Punkt vor dem Video zu zeigen.
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/de/25_spectator_scores.jpg" alt=""><figcaption>SCORES und Momentum.</figcaption></figure>
-<figure><img src="../../site/img/en/26_spectator_video.jpg" alt=""><figcaption>Mit dem Video des Spiels.</figcaption></figure>
+<figure><img src="../../site/img/de/26_spectator_video.jpg" alt=""><figcaption>Mit dem Video des Spiels.</figcaption></figure>
 <figure><img src="../../site/img/de/how-3.jpg" alt=""><figcaption>TIMELINE: der Verlauf des Satzes.</figcaption></figure>
 </div>
 
@@ -200,8 +200,8 @@ Sekunden („Spielstand −6 s“), um keinen Punkt vor dem Video zu zeigen.
 
 <div class="shots three" markdown="1">
 <figure><img src="img/de/guide_entry_modes.jpg" alt=""><figcaption>Privatperson: SPIELSTAND oder SPIELER.</figcaption></figure>
-<figure><img src="../../site/img/en/06_wizard_where.jpg" alt=""><figcaption>„Wo soll dieses Spiel gespeichert werden?“</figcaption></figure>
-<figure><img src="../../site/img/en/07_capture_synced.jpg" alt=""><figcaption>Erfassung im Modus Focus.</figcaption></figure>
+<figure><img src="../../site/img/de/06_wizard_where.jpg" alt=""><figcaption>„Wo soll dieses Spiel gespeichert werden?“</figcaption></figure>
+<figure><img src="../../site/img/de/07_capture_synced.jpg" alt=""><figcaption>Erfassung im Modus Focus.</figcaption></figure>
 </div>
 
 ### Wissen, ob alles gesendet ist
@@ -224,7 +224,7 @@ Eine Privatperson behält ihre Spiele in ihrem persönlichen Bereich: Niemand so
 die anderen Konten, außer den Personen, denen sie einen Link schickt.
 
 <div class="shots two" markdown="1">
-<figure><img src="../../site/img/en/09_capture_offline.jpg" alt=""><figcaption>Offline: Die Punkte warten.</figcaption></figure>
+<figure><img src="../../site/img/de/09_capture_offline.jpg" alt=""><figcaption>Offline: Die Punkte warten.</figcaption></figure>
 <figure><img src="../../site/img/de/11_share_created.jpg" alt=""><figcaption>Link erstellt, nur einmal angezeigt.</figcaption></figure>
 </div>
 
@@ -255,8 +255,8 @@ einmal angezeigt; Widerrufen beendet ihn.
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/de/15_library_pad.jpg" alt=""><figcaption>Die Bibliothek auf dem iPad.</figcaption></figure>
-<figure><img src="../../site/img/en/coach_overview.jpg" alt=""><figcaption>Coach-Ansicht: Übersicht.</figcaption></figure>
-<figure><img src="../../site/img/en/17_supporters_sheet.jpg" alt=""><figcaption>Unterstützer des Vereins.</figcaption></figure>
+<figure><img src="../../site/img/de/coach_overview.jpg" alt=""><figcaption>Coach-Ansicht: Übersicht.</figcaption></figure>
+<figure><img src="../../site/img/de/17_supporters_sheet.jpg" alt=""><figcaption>Unterstützer des Vereins.</figcaption></figure>
 </div>
 
 ## 6. Den Verein leiten

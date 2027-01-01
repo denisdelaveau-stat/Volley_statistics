@@ -144,7 +144,7 @@
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/el/20b_club_list_phone.jpg" alt=""><figcaption>Ο κατάλογος συλλόγων.</figcaption></figure>
-<figure><img src="../../site/img/en/27_team_wall.jpg" alt=""><figcaption>Ο τοίχος μιας ομάδας.</figcaption></figure>
+<figure><img src="../../site/img/el/27_team_wall.jpg" alt=""><figcaption>Ο τοίχος μιας ομάδας.</figcaption></figure>
 <figure><img src="../../site/img/el/24b_live_matches_phone.jpg" alt=""><figcaption>Ζωντανοί αγώνες των ομάδων μου.</figcaption></figure>
 </div>
 
@@ -172,7 +172,7 @@ Twitch, το βίντεο εμφανίζεται πάνω από το σκορ �
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/el/25_spectator_scores.jpg" alt=""><figcaption>SCORES και momentum.</figcaption></figure>
-<figure><img src="../../site/img/en/26_spectator_video.jpg" alt=""><figcaption>Με το βίντεο του αγώνα.</figcaption></figure>
+<figure><img src="../../site/img/el/26_spectator_video.jpg" alt=""><figcaption>Με το βίντεο του αγώνα.</figcaption></figure>
 <figure><img src="../../site/img/el/how-3.jpg" alt=""><figcaption>TIMELINE: η εξέλιξη του σετ.</figcaption></figure>
 </div>
 
@@ -200,8 +200,8 @@ Twitch, το βίντεο εμφανίζεται πάνω από το σκορ �
 
 <div class="shots three" markdown="1">
 <figure><img src="img/el/guide_entry_modes.jpg" alt=""><figcaption>Ιδιώτης: ΣΚΟΡ ή ΠΑΙΚΤΗΣ.</figcaption></figure>
-<figure><img src="../../site/img/en/06_wizard_where.jpg" alt=""><figcaption>« Πού να αποθηκευτεί αυτός ο αγώνας; »</figcaption></figure>
-<figure><img src="../../site/img/en/07_capture_synced.jpg" alt=""><figcaption>Καταγραφή, λειτουργία Focus.</figcaption></figure>
+<figure><img src="../../site/img/el/06_wizard_where.jpg" alt=""><figcaption>« Πού να αποθηκευτεί αυτός ο αγώνας; »</figcaption></figure>
+<figure><img src="../../site/img/el/07_capture_synced.jpg" alt=""><figcaption>Καταγραφή, λειτουργία Focus.</figcaption></figure>
 </div>
 
 ### Πώς ξέρετε ότι όλα στάλθηκαν
@@ -224,7 +224,7 @@ Twitch, το βίντεο εμφανίζεται πάνω από το σκορ �
 λογαριασμοί, εκτός από τα άτομα στα οποία στέλνει σύνδεσμο.
 
 <div class="shots two" markdown="1">
-<figure><img src="../../site/img/en/09_capture_offline.jpg" alt=""><figcaption>Εκτός σύνδεσης: οι πόντοι περιμένουν.</figcaption></figure>
+<figure><img src="../../site/img/el/09_capture_offline.jpg" alt=""><figcaption>Εκτός σύνδεσης: οι πόντοι περιμένουν.</figcaption></figure>
 <figure><img src="../../site/img/el/11_share_created.jpg" alt=""><figcaption>Ο σύνδεσμος δημιουργήθηκε, εμφανίζεται μόνο μία φορά.</figcaption></figure>
 </div>
 
@@ -255,8 +255,8 @@ Twitch, το βίντεο εμφανίζεται πάνω από το σκορ �
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/el/15_library_pad.jpg" alt=""><figcaption>Η βιβλιοθήκη σε iPad.</figcaption></figure>
-<figure><img src="../../site/img/en/coach_overview.jpg" alt=""><figcaption>Προβολή προπονητή: επισκόπηση.</figcaption></figure>
-<figure><img src="../../site/img/en/17_supporters_sheet.jpg" alt=""><figcaption>Υποστηρικτές του συλλόγου.</figcaption></figure>
+<figure><img src="../../site/img/el/coach_overview.jpg" alt=""><figcaption>Προβολή προπονητή: επισκόπηση.</figcaption></figure>
+<figure><img src="../../site/img/el/17_supporters_sheet.jpg" alt=""><figcaption>Υποστηρικτές του συλλόγου.</figcaption></figure>
 </div>
 
 ## 6. Διοίκηση του συλλόγου

@@ -1128,6 +1128,8 @@ window.VolleyI18nMessages.fr = {
   // Coach View: LIVE COURT and PLAYER FOCUS (dynamic)
   'coach.live.last12': '12 DERNIERS RALLYES',
   'coach.live.now': 'Actuel',
+  'coach.live.rotation': 'Rotation',
+  'coach.live.phase': 'Phase',
   'coach.live.rotate': 'Tournez l’appareil',
   'coach.live.landscape': 'Live court est optimisé pour le mode paysage.',
   'coach.live.backToCoach': 'Retour à Vue coach',
@@ -1470,6 +1472,7 @@ window.VolleyI18nMessages.fr = {
   'clubPage.today': 'aujourd’hui',
   'clubPage.inDays': 'dans {n} j',
   'clubPage.boardToday': 'JOUR J',
+  'clubPage.boardDays': 'J-{n}',
   'clubPage.leader': '★ LEADER',
   'clubPage.wallAll': 'Voir toutes les équipes ({n})',
   'clubPage.wallLess': 'Réduire',

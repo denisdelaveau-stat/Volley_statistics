@@ -140,7 +140,7 @@ dotknij **OBSERWUJ**: obserwowanie klubu oznacza obserwowanie wszystkich jego pu
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/pl/20b_club_list_phone.jpg" alt=""><figcaption>Katalog klubów.</figcaption></figure>
-<figure><img src="../../site/img/en/27_team_wall.jpg" alt=""><figcaption>Ściana drużyny.</figcaption></figure>
+<figure><img src="../../site/img/pl/27_team_wall.jpg" alt=""><figcaption>Ściana drużyny.</figcaption></figure>
 <figure><img src="../../site/img/pl/24b_live_matches_phone.jpg" alt=""><figcaption>Mecze na żywo moich drużyn.</figcaption></figure>
 </div>
 
@@ -167,7 +167,7 @@ punktu przed wideo.
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/pl/25_spectator_scores.jpg" alt=""><figcaption>SCORES i momentum.</figcaption></figure>
-<figure><img src="../../site/img/en/26_spectator_video.jpg" alt=""><figcaption>Z wideo meczu.</figcaption></figure>
+<figure><img src="../../site/img/pl/26_spectator_video.jpg" alt=""><figcaption>Z wideo meczu.</figcaption></figure>
 <figure><img src="../../site/img/pl/how-3.jpg" alt=""><figcaption>TIMELINE: przebieg seta.</figcaption></figure>
 </div>
 
@@ -194,8 +194,8 @@ punktu przed wideo.
 
 <div class="shots three" markdown="1">
 <figure><img src="img/pl/guide_entry_modes.jpg" alt=""><figcaption>Osoba prywatna: WYNIK lub ZAWODNIK.</figcaption></figure>
-<figure><img src="../../site/img/en/06_wizard_where.jpg" alt=""><figcaption>„Gdzie zapisać ten mecz?”</figcaption></figure>
-<figure><img src="../../site/img/en/07_capture_synced.jpg" alt=""><figcaption>Zapis w trybie Focus.</figcaption></figure>
+<figure><img src="../../site/img/pl/06_wizard_where.jpg" alt=""><figcaption>„Gdzie zapisać ten mecz?”</figcaption></figure>
+<figure><img src="../../site/img/pl/07_capture_synced.jpg" alt=""><figcaption>Zapis w trybie Focus.</figcaption></figure>
 </div>
 
 ### Jak sprawdzić, czy wszystko zostało wysłane
@@ -217,7 +217,7 @@ Osoba prywatna trzyma swoje mecze w swojej przestrzeni osobistej: nikt inny ich 
 poza osobami, którym wyśle link.
 
 <div class="shots two" markdown="1">
-<figure><img src="../../site/img/en/09_capture_offline.jpg" alt=""><figcaption>Offline: punkty czekają.</figcaption></figure>
+<figure><img src="../../site/img/pl/09_capture_offline.jpg" alt=""><figcaption>Offline: punkty czekają.</figcaption></figure>
 <figure><img src="../../site/img/pl/11_share_created.jpg" alt=""><figcaption>Link utworzony, pokazany tylko raz.</figcaption></figure>
 </div>
 
@@ -246,8 +246,8 @@ obserwowania i link subskrypcji do wysłania kibicom. Link jest pokazywany tylko
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/pl/15_library_pad.jpg" alt=""><figcaption>Biblioteka na iPadzie.</figcaption></figure>
-<figure><img src="../../site/img/en/coach_overview.jpg" alt=""><figcaption>Widok trenera: przegląd.</figcaption></figure>
-<figure><img src="../../site/img/en/17_supporters_sheet.jpg" alt=""><figcaption>Kibice klubu.</figcaption></figure>
+<figure><img src="../../site/img/pl/coach_overview.jpg" alt=""><figcaption>Widok trenera: przegląd.</figcaption></figure>
+<figure><img src="../../site/img/pl/17_supporters_sheet.jpg" alt=""><figcaption>Kibice klubu.</figcaption></figure>
 </div>
 
 ## 6. Prowadzenie klubu

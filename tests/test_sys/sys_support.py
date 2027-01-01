@@ -139,10 +139,11 @@ class Device:
                                  + p.locator("body").inner_text()[:400].replace("\n", " | "))
         sync_btn.click()  # 1.1: the scorer chooses « synchronisé »
         assert p.locator('[data-capture-mode="synchronized"]').get_attribute("aria-pressed") == "true"
+        stopped = ""
         try:
             match = finish_wizard(p)
-        except Exception:  # the app reloads into the capture screen while the helper reads the storage
-            match = None
+        except Exception as error:  # the app reloads into the capture screen while the helper reads the storage
+            match, stopped = None, str(error)[:600]  # said below when the match never comes
         for _ in range(30):  # the final step waits for the server and the app then reloads: read until it is stable
             if match:
                 break
@@ -153,7 +154,11 @@ class Device:
                 match = None
         assert match, "the match was not created; screen says: " + p.evaluate(
             "[...document.querySelectorAll('[role=status],[role=alert],.error,.su-error,#suCapture')].map(e => e.innerText).join(' | ')"
-        )
+        ) + p.evaluate(
+            "() => { const s = document.querySelector('[data-setup-step]'), n = document.querySelector('#suNext'),"
+            " m = document.querySelector('#suMsg'); return '\\nstep ' + (s && s.dataset.setupStep) + ', next disabled '"
+            " + (n && n.disabled) + ', message: ' + (m && m.textContent); }"
+        ) + "\nthe helper stopped on: " + (stopped or "nothing")
         assert match["capture"]["mode"] == "synchronized", match["capture"]
         self.wait_synced()
         return match

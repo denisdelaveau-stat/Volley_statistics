@@ -186,11 +186,15 @@
       (empty ? 'metric-na' : '') +
       '">' +
       (empty ? 'NA' : esc(cur.rotation.toUpperCase())) +
-      '</strong><small>Rotation</small></div><div class="live-phase ' +
+      '</strong><small>' +
+      esc(t('coach.live.rotation')) +
+      '</small></div><div class="live-phase ' +
       (empty ? 'empty' : cur.serving === 'B' ? 'receive' : 'serve') +
       '"><strong>' +
       phase +
-      '</strong><small>Phase</small></div>' +
+      '</strong><small>' +
+      esc(t('coach.live.phase')) +
+      '</small></div>' +
       (includeMetrics
         ? '<div class="live-rates"><span>SO<strong>' +
           formatRate(so) +
