@@ -3,7 +3,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageStat
 
 from spectator_support import archive_v2, open_spectator
 from visual import check_baseline, visual_baselines_or_skip

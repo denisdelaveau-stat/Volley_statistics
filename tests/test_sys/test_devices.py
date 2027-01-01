@@ -1,7 +1,6 @@
 """Manual plan parts 1, 3, 6.3, 7 and 8 automated (fresh fictional accounts at every run): phone records, pad follows, accounts stay isolated, rights hold."""
 import json
 
-import pytest
 
 from sys_support import account_email, finish_wizard, needs_database, needs_server
 

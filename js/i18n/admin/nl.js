@@ -791,4 +791,5 @@ window.VolleyAdminMessages.nl = {
   'Créer mon club': 'Mijn club aanmaken',
   'Retour à l’appli': 'Terug naar de app',
   'Le serveur n’est pas configuré sur cet appareil.': 'De server is niet ingesteld op dit apparaat.',
+  'Fiche joueur': 'Spelersprofiel',
 };

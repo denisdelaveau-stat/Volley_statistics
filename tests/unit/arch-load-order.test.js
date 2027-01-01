@@ -41,7 +41,7 @@ test('every module of js/ is loaded by a page and named in SYS-ARCH 7.2', () => 
   const cited = [...namespaces.matchAll(/`([^`]+\.js)`/g)].map((m) => m[1]);
   const patterns = cited
     .filter((c) => c.includes('*'))
-    .map((c) => new RegExp('^' + c.replace(/[.]/g, '\\.').replace('*', '[^/]+') + '$'));
+    .map((c) => new RegExp('^' + c.replace(/[\\.]/g, '\\$&').replace(/\*/g, '[^/]+') + '$'));
   const files = fs
     .readdirSync(path.join(ROOT, 'js'))
     .filter((f) => f.endsWith('.js'))

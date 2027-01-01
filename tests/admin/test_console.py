@@ -1,6 +1,8 @@
 """Administration console, slice C1 (docs/specs/UI-ADMIN.md, mock-up C with the overview of B): overview, lists with sort,
 search and CSV, detail beside the list, directory and team levels, platform screens. The server is a stand-in; the server
 rules are in supabase/tests/database/014_admin_console.test.sql."""
+from pathlib import Path
+
 from helpers import ROOT
 
 UI_LANGUAGE = None
@@ -113,7 +115,7 @@ STUB = """
 """
 
 
-def open_console(browser, platform=False, scheme="dark"):
+def open_console(browser, platform=False, scheme="dark", query=""):
     context = browser.new_context(viewport={"width": 1440, "height": 900}, color_scheme=scheme, accept_downloads=True)
     page = context.new_page()
     errors = []
@@ -122,7 +124,7 @@ def open_console(browser, platform=False, scheme="dark"):
     if platform:
         page.add_init_script("window.__platform = true;")
     page.route("**/js/sync-account.js", lambda route: route.fulfill(content_type="text/javascript", body=STUB))
-    page.goto(ADMIN_URI)
+    page.goto(ADMIN_URI + query)
     page.wait_for_selector(".ad-tile")
     page.wait_for_timeout(200)
     return page, errors
@@ -157,6 +159,19 @@ def test_the_console_opens_on_the_overview(browser):
     page.locator(".ad-tile", has_text="équipes").click()
     assert page.locator("nav a.on").inner_text().startswith("Équipes")
     assert errors == []
+
+
+def test_the_tab_name_and_the_player_drawer_follow_the_language(browser):
+    # SYS-I18N-19: written in French in admin.html, translated when the console starts.
+    page, errors = open_console(browser)
+    assert page.title() == "VollEYes · Administration"
+    assert page.locator("#adDrawer").get_attribute("aria-label") == "Fiche joueur"
+    page.context.close()
+    page, errors = open_console(browser, query="?lang=de")
+    assert page.title() == "VollEYes · Verwaltung"
+    assert page.locator("#adDrawer").get_attribute("aria-label") == "Spielerprofil"
+    assert errors == []
+    page.context.close()
 
 
 def test_teams_sort_select_and_change_the_level(browser):
@@ -274,13 +289,13 @@ def test_csv_holds_the_rows_shown_for_excel(browser):
     page.locator("#adQ").fill("biot s")
     with page.expect_download() as info:
         page.locator("#adCsv").click()
-    data = open(info.value.path(), "rb").read().decode("utf-8")
+    data = Path(info.value.path()).read_bytes().decode("utf-8")
     assert data.startswith("﻿")
     assert data.splitlines() == ["﻿Équipe;Niveau;Joueurs;Abonnés", "Biot Seniors F;PAR LIEN;1;37"]
     go(page, "players")
     with page.expect_download() as info:
         page.locator("#adCsv").click()
-    lines = open(info.value.path(), "rb").read().decode("utf-8").splitlines()
+    lines = Path(info.value.path()).read_bytes().decode("utf-8").splitlines()
     assert lines[0] == "﻿Joueur;Biot U15;Biot Seniors F;Biot M13"
     assert "Inès Dubois;#4 R4;#9 R4;" in lines
     assert errors == []

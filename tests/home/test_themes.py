@@ -1,6 +1,5 @@
 """Visual themes (js/shared-theme.js, css/themes.css): chosen in Settings, stored, applied on load to Home, Settings,
 the capture screen and the Coach View; Nuit (default) leaves the base styles untouched."""
-import json
 from pathlib import Path
 
 from helpers import APP_URI

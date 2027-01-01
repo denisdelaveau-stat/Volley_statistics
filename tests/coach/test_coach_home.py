@@ -1,7 +1,6 @@
 """Coach View visual home screen (UI-COACH-HOME): the Coach View opens on it, one card per page in a fixed order,
 3 / 2 / 1 columns, attention states with a symbol and a text, previews equal to their page, one tap to open a page,
 scroll position kept, replay and empty variants."""
-import json
 
 from helpers import APP_URI, ROOT
 from capture_v1 import capture_v1

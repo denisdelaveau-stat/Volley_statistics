@@ -1,9 +1,7 @@
 """Spectator View opened by a share link, without an account (slice A3b): live read, states, invalid link."""
 import json
 
-from spectator_support import LIVE_MATCH as MATCH
 from spectator_support import SHARE_LINK as LINK
-from spectator_support import SHARE_TOKEN as TOKEN
 from spectator_support import SPECTATOR_URI
 from spectator_support import live_point as point
 from spectator_support import live_rows as rows

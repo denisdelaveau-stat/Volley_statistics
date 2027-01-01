@@ -797,4 +797,5 @@ window.VolleyAdminMessages.el = {
   'Créer mon club': 'Δημιουργία του συλλόγου μου',
   'Retour à l’appli': 'Επιστροφή στην εφαρμογή',
   'Le serveur n’est pas configuré sur cet appareil.': 'Ο διακομιστής δεν έχει ρυθμιστεί σε αυτή τη συσκευή.',
+  'Fiche joueur': 'Καρτέλα παίκτη',
 };

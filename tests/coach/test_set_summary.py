@@ -1,8 +1,7 @@
 """Coach View « Synthèse » (UI-COACH-SET-SUMMARY, « Temps mort » and « Fin de set » merged by REQ4): automatic opening at the end of a set, navigation, colours,
 scrubber, set switch, integrity footer and layout without horizontal scroll."""
-import json
 
-from helpers import APP_URI, ROOT
+from helpers import APP_URI
 from capture_v1 import capture_v1
 
 V1 = capture_v1(upto_set=2)  # the reference match stopped at the end of set 2 (25–16, 25–14)

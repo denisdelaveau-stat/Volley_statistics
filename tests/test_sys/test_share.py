@@ -2,7 +2,7 @@
 the end of the match, a revoked or forged link. Fresh fictional accounts at every run."""
 import pytest
 
-from sys_support import VIEWPORTS, create_match_link, needs_server, open_spectator, server_row, share_state
+from sys_support import VIEWPORTS, create_match_link, needs_server, open_spectator, server_row
 
 pytestmark = needs_server
 

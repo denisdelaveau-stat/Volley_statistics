@@ -97,8 +97,6 @@ def open_reference(browser, viewport=None):
     """The Coach View opened on the single reference match (statistics/data/match_record_reference.json, SYS-QA-13).
 
     It is the unified document, so it holds the intermediate contacts: the curves, the trends and the momentum exist."""
-    import json
-
     raw = json.loads((ROOT / "statistics/data/match_record_reference.json").read_text(encoding="utf-8"))
     page = browser.new_page(viewport=viewport or {"width": 1180, "height": 820})
     errors = []

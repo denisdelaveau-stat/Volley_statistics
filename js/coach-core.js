@@ -494,7 +494,7 @@
       '</div><div class="sample">' +
       sample +
       '</div>' +
-      (demoOnly() ? auditBadge('DÉMO') : '') +
+      (demoOnly() ? auditBadge() : '') +
       '</article>'
     );
   }
@@ -523,7 +523,7 @@
       kind = 'lineup';
     return (
       '<section class="coach-card coach-court-card' +
-      auditClass(kind) +
+      auditClass() +
       '"' +
       auditAttr(kind) +
       '>' +
@@ -534,7 +534,7 @@
           '</h2><span class="coach-chip">' +
           esc(title) +
           '</span></div>') +
-      (demoOnly() ? auditBadge('POSITION DE DÉMONSTRATION') : '') +
+      (demoOnly() ? auditBadge() : '') +
       // Each chip opens the player sheet (UI-PLAYER-CARD-74); ‹ › of the sheet move through these six players.
       '<div class="coach-court" role="group" aria-label="' +
       esc(t('coach.courtLabel')) +

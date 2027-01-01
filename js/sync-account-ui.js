@@ -338,7 +338,7 @@
       message = t('settings.account.cfgNeed');
       return redraw();
     }
-    if (/^sb_secret_|service_role/i.test(key)) {
+    if (/^sb_secret_/i.test(key) || /service_role/i.test(key)) {
       message = t('settings.account.cfgSecret');
       return redraw();
     }

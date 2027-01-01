@@ -1,8 +1,7 @@
 """Coach View « Rallye Matrix » (UI-COACH-MATRIX, REQ5): one row per player, one column per rally, a coloured cell
 for what the player did; order and visible rallies as on the spectator GRAPH; players sorted by touches."""
-import json
 
-from helpers import APP_URI, ROOT
+from helpers import APP_URI
 from coach_support import V1, open_matrix
 
 NOW = 41  # the latest rally of the set in progress

@@ -1,7 +1,7 @@
 """Role (Settings, js/shared-role.js): SCORER, COACH, SPECTATOR or ADMIN chooses the cards of the home; « VOIR MATCHS »
 opens the match library for the Spectator view only."""
 from account_support import STUB
-from helpers import APP_URI, base_match
+from helpers import APP_URI
 
 UI_LANGUAGE = "en"  # assertions below use the English interface
 TEST_ROLE = None  # these tests choose their role themselves: the default of the app is COACH

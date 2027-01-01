@@ -5,7 +5,6 @@ import copy
 from pathlib import Path
 
 import pytest
-from PIL import Image, ImageChops, ImageStat
 
 from spectator_support import SPECTATOR_URI, archive_v2, open_spectator
 from visual import check_baseline, visual_baselines_or_skip

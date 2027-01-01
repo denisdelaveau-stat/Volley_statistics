@@ -1,9 +1,7 @@
 """Coach View « Alertes » (UI-COACH-INSIGHTS, phases 1 and 2): active insights with their facts, the home card and
 its attention, « since the timeout / the substitution » windows, history of the set, capture coverage note, link to
 the view concerned, and the empty variant."""
-import json
 
-from helpers import APP_URI, ROOT
 from coach_support import V1
 from coach_support import open_coach_events as open_coach
 

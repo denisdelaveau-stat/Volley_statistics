@@ -787,4 +787,5 @@ window.VolleyAdminMessages.pl = {
   'Créer mon club': 'Utwórz mój klub',
   'Retour à l’appli': 'Wróć do aplikacji',
   'Le serveur n’est pas configuré sur cet appareil.': 'Serwer nie jest skonfigurowany na tym urządzeniu.',
+  'Fiche joueur': 'Karta zawodnika',
 };

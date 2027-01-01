@@ -497,7 +497,7 @@
     var allowed = phase === 'S' ? ['p6', 'p5'] : ['p6', 'p5', 'p1'];
     function zoneOf(player) {
       return ZONES.find(function (z) {
-        return player != null && String(lineup[z]) === String(player);
+        return String(lineup[z]) === String(player); // called with a player only (liberoFor != null)
       });
     }
     if (liberoFor != null) return allowed.indexOf(zoneOf(liberoFor)) > -1 ? liberoFor : null;

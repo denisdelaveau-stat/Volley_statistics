@@ -1513,9 +1513,16 @@
       '</a></div>';
     doc.getElementById('adNewClub').onclick = K.createClub;
   }
+  // The name of the tab and the label of the player drawer, written in French in admin.html (SYS-I18N-19).
+  function translatePage() {
+    doc.title = 'VollEYes · ' + tx('Administration');
+    var drawer = doc.getElementById('adDrawer');
+    if (drawer) drawer.setAttribute('aria-label', tx('Fiche joueur'));
+  }
   function start() {
     var acc = root.VolleyAccount,
       foreign = foreignLink();
+    translatePage();
     if (foreign) return root.location.replace(foreign);
     if (!acc.configured()) return renderLogin(tx('Le serveur n’est pas configuré sur cet appareil.'));
     var welcome = /[?&]bienvenue=1\b/.test(root.location.search);

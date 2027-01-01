@@ -787,4 +787,5 @@ window.VolleyAdminMessages.en = {
   'Créer mon club': 'Create my club',
   'Retour à l’appli': 'Back to the app',
   'Le serveur n’est pas configuré sur cet appareil.': 'The server is not set up on this device.',
+  'Fiche joueur': 'Player sheet',
 };

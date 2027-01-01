@@ -787,4 +787,5 @@ window.VolleyAdminMessages.tr = {
   'Créer mon club': 'Kulübümü oluştur',
   'Retour à l’appli': 'Uygulamaya dön',
   'Le serveur n’est pas configuré sur cet appareil.': 'Sunucu bu cihazda yapılandırılmamış.',
+  'Fiche joueur': 'Oyuncu profili',
 };

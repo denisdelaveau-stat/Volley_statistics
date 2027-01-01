@@ -4,7 +4,7 @@ from __future__ import annotations
 import copy
 import json
 from pathlib import Path
-from PIL import Image, ImageChops, ImageStat
+from PIL import Image
 
 from helpers import APP_URI
 from spectator_support import SPECTATOR_URI, V2_FIXTURE, archive_v1, archive_v2, open_spectator

@@ -137,7 +137,7 @@
   // ---------------------------------------------------------------- visual
   function animateCard(eventId, action) {
     var list = document.getElementById('timelineList'),
-      card = list && list.querySelector('[data-event-id="' + String(eventId).replace(/"/g, '\\"') + '"]');
+      card = list && list.querySelector('[data-event-id="' + String(eventId).replace(/["\\]/g, '\\$&') + '"]');
     if (!card) return false;
     var classes = ['vl-effect', 'vl-effect-' + action.toLowerCase()];
     var old = card.querySelector('.vl-effect-badge');

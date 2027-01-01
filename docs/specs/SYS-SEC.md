@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-SEC` |
 | Status | Current |
-| Version | 1.10 |
+| Version | 1.11 |
 | Applies to | VollEYes v1.28.0 |
-| Last review | 2026-12-31 |
+| Last review | 2027-01-01 |
 | Source of truth | `js/shared-dom.js` (`VolleyDom.esc`), `statistics/adapter.js` (`validate`), `match-hub.js` (import, `safeName`), `js/index-navigation-new-match.js` (`fileName`), `js/shared-domain.js` (`readStored`), `js/admin-page-clubs.js` (club sheet), `js/spectator-clubs.js` (club page) |
 | Related specs | SYS-JSON (validation rules), SYS-DATA, SYS-I18N-09, UI-LIBRARY (import), UI-TEAMS (CSV import) |
 
@@ -107,3 +107,4 @@ Not applicable. Refusal reasons are translated (`adapter.*`, `library.*` keys).
 | 1.8 | 2026-12-31 | SYS-SEC-03 verified by the CSP tests instead of a manual review of the script tags. |
 | 1.9 | 2026-12-31 | Nightly backup of the database, checked by a restore, encrypted, on Cloudflare R2 (EU), kept 30 days (`-19`). |
 | 1.10 | 2026-12-31 | The counts and the dump of the backup read one snapshot, the restored counts must be equal |
+| 1.11 | 2027-01-01 | CodeQL cleanup: invite kit tab and size kept only from their lists, match id encoded in the supporter link, selector escaping, secret-key test split |
