@@ -63,6 +63,11 @@
     });
   }
   function render() {
+    draw();
+    // The banner of the live on the page of a club sits under this one (js/supporter-live.js).
+    if (window.VolleySupporterLive) window.VolleySupporterLive.render();
+  }
+  function draw() {
     // The « Partager » line of the options panel only exists for a synchronized match.
     var onShare = window.VolleySyncStatus && window.VolleySyncStatus.active;
     document.querySelectorAll('[data-runtime-share]').forEach(function (b) {

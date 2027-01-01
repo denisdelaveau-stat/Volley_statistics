@@ -68,6 +68,7 @@ var ASSETS = [
   'js/sync-library.js',
   'js/sync-capture.js',
   'js/sync-capture-ui.js',
+  'js/supporter-live.js',
   'vendor/qrcode/qrcode.js',
   'js/invite-kit.js',
   'css/invite-kit.css',

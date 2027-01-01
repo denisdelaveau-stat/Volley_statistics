@@ -1434,8 +1434,9 @@ html.runtime-fit.runtime-capture-active #capturePanel > .capture-head {
   margin-bottom: var(--rt-fit-gap);
 }
 html.runtime-fit.runtime-capture-active #capturePanel > .steps {
-  height: calc(100vh - var(--rt-fit-head) - var(--rt-fit-gap) - var(--rt-fit-bottom));
-  height: calc(100dvh - var(--rt-fit-head) - var(--rt-fit-gap) - var(--rt-fit-bottom));
+  /* --rt-live-banner: the banner of the live on the page of a club, when there is one (js/supporter-live.js) */
+  height: calc(100vh - var(--rt-fit-head) - var(--rt-fit-gap) - var(--rt-fit-bottom) - var(--rt-live-banner, 0px));
+  height: calc(100dvh - var(--rt-fit-head) - var(--rt-fit-gap) - var(--rt-fit-bottom) - var(--rt-live-banner, 0px));
   min-height: 0;
   gap: 0;
 }

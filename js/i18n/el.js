@@ -244,6 +244,47 @@ window.VolleyI18nMessages.el = {
   'wizard.captureNeedAccount': 'Για συγχρονισμό, συνδεθείτε από τις Ρυθμίσεις.',
   'wizard.captureDestination': 'Προορισμός: ο προσωπικός μου χώρος',
   'wizard.captureFixed': 'Η επιλογή είναι οριστική για αυτόν τον αγώνα.',
+  'supporterLive.title': 'Κοινοποίηση του αγώνα',
+  'supporterLive.private': 'ΙΔΙΩΤΙΚΟΣ',
+  'supporterLive.privateDetail': 'στον προσωπικό σας χώρο· τον κοινοποιείτε με σύνδεσμο',
+  'supporterLive.club': 'ΖΩΝΤΑΝΑ ΣΤΗ ΣΕΛΙΔΑ ΕΝΟΣ ΣΥΛΛΟΓΟΥ',
+  'supporterLive.clubDetail':
+    'μόνο το σκορ· το βλέπουν όσοι ακολουθούν την ομάδα, με την ένδειξη «Κοινοποιήθηκε από ιδιώτη»',
+  'supporterLive.team': 'Ομάδα',
+  'supporterLive.chooseTeam': 'Επιλέξτε την ομάδα',
+  'supporterLive.teamHint':
+    'Μόνο οι δημόσιες ομάδες που ακολουθείτε, σε συλλόγους που δέχονται ζωντανά σκορ από φιλάθλους.',
+  'supporterLive.none':
+    'Για να μοιραστείτε εδώ, ακολουθήστε μια ομάδα συλλόγου που δέχεται ζωντανά σκορ από φιλάθλους.',
+  'supporterLive.waiting': 'Ζωντανά στη σελίδα {club}: αναμονή δικτύου',
+  'supporterLive.on': 'Ζωντανά στη σελίδα {club}',
+  'supporterLive.stop': 'Διακοπή',
+  'supporterLive.stopped': 'Το ζωντανό σκορ σταμάτησε',
+  'supporterLive.goesOn': 'Η καταγραφή συνεχίζεται στον προσωπικό σας χώρο.',
+  'supporterLive.resume': 'Συνέχεια',
+  'supporterLive.retry': 'Δοκιμάστε ξανά',
+  'supporterLive.stopFailed': 'Χωρίς δίκτυο: το ζωντανό σκορ συνεχίζεται. Δοκιμάστε ξανά.',
+  'supporterLive.official': 'Ο σύλλογος μεταδίδει ο ίδιος αυτόν τον αγώνα',
+  'supporterLive.officialDetail':
+    'Η σελίδα του συλλόγου δείχνει το πιστοποιημένο ζωντανό σκορ του. Η καταγραφή συνεχίζεται στον προσωπικό σας χώρο.',
+  'supporterLive.hidden': 'Ο σύλλογος έκρυψε αυτό το ζωντανό σκορ',
+  'supporterLive.notShown': 'Η σελίδα {club} δεν δείχνει αυτό το ζωντανό σκορ προς το παρόν',
+  'supporterLive.refused.CLUB_REFUSES': 'Αυτός ο σύλλογος δεν δέχεται ζωντανά σκορ από φιλάθλους',
+  'supporterLive.refusedDetail.CLUB_REFUSES':
+    'Ο αγώνας σας παραμένει ιδιωτικός. Μπορείτε να τον κοινοποιήσετε με σύνδεσμο.',
+  'supporterLive.refused.TEAM_BUSY': 'Ένας φίλαθλος κοινοποιεί ήδη αυτόν τον αγώνα',
+  'supporterLive.refusedDetail.TEAM_BUSY':
+    'Ένα μόνο ζωντανό σκορ φιλάθλου ανά ομάδα: ο αγώνας σας παραμένει ιδιωτικός.',
+  'supporterLive.refused.FOLLOW_REQUIRED': 'Ακολουθήστε την ομάδα για ζωντανή κοινοποίηση',
+  'supporterLive.refusedDetail.FOLLOW_REQUIRED':
+    'Μόνο όσοι ακολουθούν μια ομάδα μπορούν να την κοινοποιήσουν ζωντανά. Ο αγώνας σας παραμένει ιδιωτικός.',
+  'supporterLive.refused.ALREADY_LIVE': 'Κοινοποιείτε ήδη άλλον αγώνα',
+  'supporterLive.refusedDetail.ALREADY_LIVE': 'Ένα ζωντανό σκορ τη φορά: σταματήστε το άλλο και δοκιμάστε ξανά.',
+  'supporterLive.refused.DAILY_LIMIT': 'Φτάσατε τα 10 ζωντανά σκορ σε 24 ώρες',
+  'supporterLive.refusedDetail.DAILY_LIMIT':
+    'Ο αγώνας σας παραμένει ιδιωτικός. Μπορείτε να τον κοινοποιήσετε με σύνδεσμο.',
+  'supporterLive.refused.OTHER': 'Αυτός ο αγώνας δεν μπορεί να κοινοποιηθεί ζωντανά',
+  'supporterLive.refusedDetail.OTHER': 'Ο αγώνας σας παραμένει ιδιωτικός. Μπορείτε να τον κοινοποιήσετε με σύνδεσμο.',
   'wizard.errorClub': 'Ο προσωπικός χώρος δεν βρέθηκε: συνδεθείτε μία φορά με σύνδεση δικτύου.',
   'settings.role.scorer': 'ΣΗΜΕΙΩΤΗΣ',
   'settings.role.scorerDetail': 'προετοιμασία & καταγραφή',

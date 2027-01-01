@@ -22,6 +22,7 @@ const DYNAMIC_PREFIXES = [
   'supporters.source.', // channel of a subscription (js/sync-share.js, slice S3)
   'kit.tab.', // tabs of the invitation kit (js/invite-kit.js)
   'supporters.level.', // three levels of a team (js/sync-share.js, slice S4)
+  'supporterLive.', // live of a supporter on the page of a club: choices and refusals (js/supporter-live.js, SL2)
   'supporter.pref.', // notification choices of a followed team (js/supporter.js, slice S5)
   'mvp.group.',
   'mvpCard.',
