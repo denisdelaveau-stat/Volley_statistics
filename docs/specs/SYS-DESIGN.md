@@ -82,7 +82,7 @@ See `SYS-DESIGN-03`, `-04`, `-06`, `-08`, `-11`, `-12`. Every button shown as a 
 | `SYS-DESIGN-09`, `-10` | `tests/unit/themes.test.js` (WCAG AA pairs of Carbone and Clair, Coach View status colours, accepted themes); `tests/home/test_themes.py::test_theme_is_chosen_in_settings_stored_and_applied_on_load`, `::test_themes_restyle_the_capture_screen_and_keep_role_meaning`, `::test_themes_restyle_the_coach_view_and_night_keeps_its_colours`, `::test_themes_restyle_setup_insights_match_hub_and_library`, `::test_night_settings_are_dark`, `::test_themes_restyle_team_management`, `::test_themes_restyle_the_new_match_wizard`, `::test_spectator_page_follows_the_stored_theme`, `::test_unknown_stored_theme_falls_back_to_night` |
 | `SYS-DESIGN-11` | `tests/unit/font-size.test.js` « no font-size below 11 px in the application » |
 | `SYS-DESIGN-12` | `tests/shared/test_focus_hold.py::test_hold_focus_cycles_tab_closes_on_escape_and_gives_focus_back` |
-| `SYS-DESIGN-13` | `tests/shared/test_common_frame.py::test_the_logo_and_the_back_button_never_move`; `::test_the_club_page_has_the_same_back_button` |
+| `SYS-DESIGN-13` | `tests/shared/test_common_frame.py::test_the_logo_and_the_back_button_never_move`; `::test_the_club_page_has_the_same_back_button`; `::test_the_place_of_the_logo_is_kept_while_its_file_loads` |
 
 ## 10. History
 

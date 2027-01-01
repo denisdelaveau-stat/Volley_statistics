@@ -86,3 +86,12 @@ def test_the_cards_of_the_home_have_one_height(browser, viewport):
     heights = {round(cards.nth(i).bounding_box()["height"]) for i in range(5)}
     assert heights == {68}
     assert errors == []
+
+
+def test_the_place_of_the_logo_is_kept_while_its_file_loads(browser):
+    page, errors = open_home(browser, IPHONE_13)
+    page.locator("#homeSettings").click()
+    loaded = page.evaluate(FRAME)["logo"]
+    page.add_style_tag(content="html body .app-bar-logo .brand-logo { content: url('not-there.svg') !important; }")
+    assert page.evaluate(FRAME)["logo"] == loaded
+    assert errors == []

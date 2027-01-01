@@ -84,8 +84,10 @@ a.app-back {
   margin-left: auto;
   line-height: 0;
 }
+/* The width is set too: the logo of the theme Clair is a file of its own, and its place must not move while it loads. */
 .app-bar-logo .brand-logo {
   display: block;
+  width: 108px;
   height: 24px;
 }
 
