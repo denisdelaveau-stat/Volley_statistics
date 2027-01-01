@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-FACTORY` |
 | Status | Draft |
-| Version | 1.21 |
+| Version | 1.22 |
 | Applies to | VollEYes v1.29.0 |
-| Last review | 2026-12-31 |
+| Last review | 2027-01-01 |
 | Source of truth | `.claude/skills/`, `.claude/agents/`, `.claude/settings.json`, `.mcp.json`; also: `.githooks/`, `tools/targeted_tests.py`, `tools/quick_check.py`, `tests/quarantine.txt`, `tools/stamp_build.py`, `tests/run_gate.sh` |
 | Related specs | `SYS-QA` (tests, gate, CI, targeted tests), `SYS-SEC` (secrets), `SYS-SERVER` (Supabase), `SYS-DESIGN` (before/after of visual changes) |
 
@@ -106,6 +106,7 @@ Supabase after release 1.0.
 | `SYS-FACTORY-55` | **Skill `migration`** (lot A, 2026-12-27). Numbering, writing from the newest definitions, rights first, pgTAP per rule and refusal, specs with `spec_bump.py`, application to the TEST project by the CI (`-52`), production by hand after the merge. | Product owner |
 | `SYS-FACTORY-56` | **Console captures in before-after** (lot A, 2026-12-27). `shots.py --only console` captures every page of the club console, the sheet of a match and the invitation window, in light and dark, on the in-memory data `CONSOLE_STUBS`: no capture script written by hand for a change of the console. | Product owner |
 | `SYS-FACTORY-57` | **Spec freshness** (lot C of the audit of 2026-12-27). `tools/spec_freshness.py` reads the `Source of truth` of each spec and lists the specs whose sources really changed after their `Last review` (build stamps, blanks and line endings left out), with the commits since. With `--since REF` it lists the specs whose sources the branch changed and that the branch did not touch: the pre-push hook prints it as a reminder, never a stop, and the go-spec skill starts from it. A spec is marked reviewed only after the diff of its sources was read. | Audit of 2026-12-27, lot C |
+| `SYS-FACTORY-58` | The CI installs the Playwright browsers and their system libraries with tools/ci_install_browsers.sh: each try is cut after a time limit (120 s for the libraries alone, 300 s with the browsers) and started again up to 3 times, the apt locks left by a cut try are cleared, and the man-db index is not rebuilt; the step itself stops after 12 minutes. A hang of apt on a slow mirror no longer holds a share for the whole job timeout. | tests.yml, test-sys-db.yml, test-sys-nightly.yml |
 
 ## 5. States, errors and edge cases
 
@@ -172,6 +173,7 @@ the tooling (skills, agents, comments): English, like the code.
 | `SYS-FACTORY-55` | Manual: `.claude/skills/migration/SKILL.md`, followed for the next migration |
 | `SYS-FACTORY-56` | Manual: `python .claude/skills/before-after/shots.py . <out> --only console` (40 captures, 2026-12-27) |
 | `SYS-FACTORY-57` | `tests/shared/test_spec_freshness.py`; Manual: the reminder printed by `.githooks/pre-push` |
+| `SYS-FACTORY-58` | The CI run of the branch (GO CLI): step « Install the browsers » of each share |
 
 ## 10. History
 
@@ -199,3 +201,4 @@ the tooling (skills, agents, comments): English, like the code.
 | 1.19 | 2026-12-27 | SYS-FACTORY-57: tools/spec_freshness.py, the alert when a source of a spec changes after its review (pre-push reminder, go-spec step 1); lot C of the audit of 2026-12-27. |
 | 1.20 | 2026-12-27 | pages.yml also fetches the voice model into the published copy (tools/fetch_voice_model.py, SYS-ARCH-01); the build number stamping (-51) is unchanged. |
 | 1.21 | 2026-12-31 | pages.yml publishes only the public folders of tools/build_public.py (`-51`). |
+| 1.22 | 2027-01-01 | Browser install on CI: each try cut after a time limit and retried (apt hangs) |
