@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SHARE` |
 | Status | Current |
-| Version | 1.14 |
+| Version | 1.16 |
 | Applies to | VollEYes v1.29.0 |
 | Last review | 2027-01-01 |
 | Source of truth | `supabase/migrations/` (001 to 026: tables, functions, row-level security), `supabase/functions/` (notifications), `js/sync-*.js` (account, outbox, capture bridge, library, share links, Spectator View by link) |
@@ -117,6 +117,7 @@ matches can be pushed to an account later. Base features work without an account
 | `SYS-SHARE-52` | **The waiting is shown** (product owner 2026-12-30). As long as the address of a sign-up made on the device is not confirmed, the account card of Settings reads « En attente de validation (e-mail) » with the address, folded or not, and offers « RENVOYER L’E-MAIL »; the pill of the home reads « E-MAIL À VALIDER »; « Connexion » has the same title. It stays after a reload and goes at the first sign-in. | Product owner |
 | `SYS-SHARE-53` | **After the confirmation** (product owner 2026-12-30). The link of the confirmation e-mail opens `connexion.html?valide=1`, which only says « Votre e-mail est validé », « Votre compte VollEYes particulier est validé », with « Ouvrir l'application »; an expired link never says it. The page is written in the e-mail when it is sent: a link that opens the console (an old e-mail, or the « Site URL » of Supabase) is led to this page, even when an administrator is signed in on the device; the console only takes the links it asked for (`?console`) and the invitation of a club (`?bienvenue=1`). The page of the sign-up, not told when the link is opened in another browser, signs in by itself (`-54`). | Product owner |
 | `SYS-SHARE-54` | **The application follows the confirmation** (product owner 2026-12-30). While a sign-up waits and the page is shown, the device asks the server every 5 seconds (SYS-SERVER-39). Once the address is confirmed, on whatever device, the application signs in by itself, also when it was left or closed meanwhile: nothing to type again. The password typed at the sign-up waits on this device only, encrypted (AES-GCM, key not extractable, IndexedDB `vh-pending-signup`), a day at most, and is erased at the sign-in. Without it the app reads « E-mail validé : connectez-vous », the address filled, and asks only the password. | Product owner |
+| `SYS-SHARE-55` | Signing out ends the sessions of the account on every device through the server, then always removes the session stored on this device, in 4 s at most, even when the server does not answer or answers an error. | Defect found by the CI, 2027-01-01 |
 
 ## 5. States, errors and edge cases
 
@@ -260,6 +261,7 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | `SYS-SHARE-52` | tests/home/test_account.py::test_a_sign_up_waits_for_the_validation_by_e_mail_until_the_sign_in |
 | `SYS-SHARE-53` | tests/home/test_connexion_page.py::test_the_confirmation_link_opens_a_page_that_says_the_account_is_active, tests/home/test_connexion_page.py::test_an_expired_confirmation_link_never_says_that_the_account_is_active, tests/home/test_connexion_page.py::test_confirmed_in_another_browser_the_waiting_screen_leads_to_the_application, tests/admin/test_admin_login.py::test_a_confirmation_link_that_opens_the_console_leads_to_the_confirmation_page, tests/admin/test_admin_login.py::test_a_link_asked_from_the_console_opens_the_console, tests/unit/sync-account.test.js |
 | `SYS-SHARE-54` | tests/home/test_account.py::test_the_application_follows_the_confirmation_made_on_another_device, tests/home/test_account.py::test_opened_again_after_the_confirmation_the_application_is_signed_in, tests/home/test_account.py::test_the_waiting_password_is_never_readable_on_the_device, tests/home/test_account.py::test_without_the_kept_password_the_application_asks_only_for_it, tests/home/test_account.py::test_the_whole_way_from_the_application_to_the_signed_in_application, tests/unit/sync-account.test.js |
+| `SYS-SHARE-55` | `tests/unit/sync-account.test.js` (server fine, in error, silent); TEST_SYS 16 |
 
 ## 10. History
 
@@ -303,3 +305,5 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | 1.12 | 2026-12-30 | SYS-SHARE-53: the confirmation link opens « Votre e-mail est validé »; the app signs in when the person comes back |
 | 1.13 | 2026-12-30 | SYS-SHARE-54: the app follows the confirmation by itself; -53: the console only takes its own links |
 | 1.14 | 2027-01-01 | -26: privacy page version 8 (2027-01-01): the language chosen in the app is kept with the account, for the e-mails (SYS-I18N-22). |
+| 1.15 | 2027-01-01 | -26: privacy page version 9 (2027-01-01): new part « Direct d'un supporter » (what the followers and the administrators of the club see, SYS-SERVER-42); the sentence saying that a club only sees numbers is corrected (SYS-SERVER-34). |
+| 1.16 | 2027-01-01 | Sign-out: the session is always removed from the device, even when the server is slow or answers an error (found by TEST_SYS 16 on PR 177) |

@@ -35,6 +35,17 @@
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' },
     });
   }
+  // Waits for a promise, at most the given time; its failure does not matter.
+  function within(ms, promise) {
+    return new Promise(function (resolve) {
+      var timer = setTimeout(resolve, ms);
+      function end() {
+        clearTimeout(timer);
+        resolve();
+      }
+      Promise.resolve(promise).then(end, end);
+    });
+  }
   function getClient() {
     if (client) return client;
     if (!configured()) return null;
@@ -591,12 +602,25 @@
     signOut: function () {
       var c = need();
       if (!c) return NO;
-      return Promise.resolve(c.auth.signOut()).then(function () {
-        session = null;
-        recovery = false;
-        notify();
-        return { ok: true };
-      });
+      // Every device of the account is signed out on the server, then the session is always removed from this one: a slow
+      // server or an error must neither block the button nor leave the session stored (SYS-SHARE-55). The removal comes
+      // second and on its own, so that a late answer never removes the session of the next person who signs in.
+      return within(
+        3000,
+        Promise.resolve(c.auth.getSession()).then(function (r) {
+          var s = r && r.data && r.data.session;
+          return s && c.auth.admin ? c.auth.admin.signOut(s.access_token, 'global') : null;
+        })
+      )
+        .then(function () {
+          return within(1000, c.auth.signOut({ scope: 'local' }));
+        })
+        .then(function () {
+          session = null;
+          recovery = false;
+          notify();
+          return { ok: true };
+        });
     },
     // The personal environment created by the sign-up trigger (kind PERSONAL, SYS-SHARE-33/-34). Cached per account so
     // that a synchronized match can be created without network once it has been read one time.
