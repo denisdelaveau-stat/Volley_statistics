@@ -133,7 +133,7 @@ non è più valido »: chiedine uno nuovo.
 
 ### Tramite l’elenco « CLUB »
 
-La scheda **CLUB** della home (« SENZA ACCOUNT ») apre l’elenco dei club pubblici: cerca per nome o per città. Ogni
+La scheda **CLUB** della home apre l’elenco dei club pubblici: cerca per nome o per città. Ogni
 club ha la sua pagina e ogni squadra la propria: una parete da palestra con il tabellone, la locandina della prossima
 partita e le schede MVP delle ultime partite. Per vedere le partite in diretta, le prossime partite e i risultati di
 una squadra, accedi e tocca **SEGUI**: seguire il club significa seguire tutte le sue squadre pubbliche.

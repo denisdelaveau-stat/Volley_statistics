@@ -135,7 +135,7 @@ es válido »: pida uno nuevo.
 
 ### Mediante el directorio « CLUBES »
 
-La tarjeta **CLUBES** del inicio (« SIN CUENTA ») abre el directorio de clubes públicos: busque por nombre o por
+La tarjeta **CLUBES** del inicio abre el directorio de clubes públicos: busque por nombre o por
 ciudad. Cada club tiene su página, y cada equipo la suya: una pared de pabellón con el marcador, el cartel del próximo
 partido y las tarjetas MVP de los últimos partidos. Para ver los partidos en directo, los próximos partidos y los
 resultados de un equipo, inicie sesión y toque **SEGUIR**: seguir el club es seguir todos sus equipos públicos.
