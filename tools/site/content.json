@@ -1,1262 +1,3577 @@
 {
  "head.01": {
   "fr": "VollEYes : toujours un coup d’avance au bord du terrain",
-  "en": "VollEYes: always one step ahead courtside"
+  "en": "VollEYes: always one step ahead courtside",
+  "de": "VollEYes: am Spielfeldrand immer einen Schritt voraus",
+  "it": "VollEYes: sempre un passo avanti a bordo campo",
+  "es": "VollEYes: siempre un paso por delante a pie de pista",
+  "pl": "VollEYes: zawsze o krok do przodu przy boisku",
+  "el": "VollEYes: πάντα ένα βήμα μπροστά δίπλα στο γήπεδο",
+  "tr": "VollEYes: saha kenarında her zaman bir adım önde",
+  "nl": "VollEYes: langs het veld altijd een stap vooruit"
  },
  "head.02": {
   "fr": "Saisissez le match au bord du terrain, analysez-le comme coach, faites-le suivre en direct par les supporters. Fonctionne hors ligne.",
-  "en": "Score the match courtside, analyse it as a coach, let supporters follow it live. Works offline."
+  "en": "Score the match courtside, analyse it as a coach, let supporters follow it live. Works offline.",
+  "de": "Das Spiel am Spielfeldrand erfassen, es als Trainer analysieren, die Fans live mitverfolgen lassen. Funktioniert offline.",
+  "it": "Registra la partita a bordo campo, analizzala da allenatore, falla seguire in diretta ai tifosi. Funziona offline.",
+  "es": "Anota el partido a pie de pista, analízalo como entrenador, deja que la afición lo siga en directo. Funciona sin conexión.",
+  "pl": "Zapisuj mecz przy boisku, analizuj go jako trener, pozwól kibicom śledzić go na żywo. Działa offline.",
+  "el": "Καταγράψτε τον αγώνα δίπλα στο γήπεδο, αναλύστε τον ως προπονητής, αφήστε τους φιλάθλους να τον παρακολουθούν ζωντανά. Λειτουργεί χωρίς σύνδεση.",
+  "tr": "Maçı saha kenarında kaydedin, antrenör olarak analiz edin, taraftarların canlı izlemesini sağlayın. Çevrimdışı çalışır.",
+  "nl": "Registreer de wedstrijd langs het veld, analyseer hem als coach, laat supporters hem live volgen. Werkt offline."
  },
  "head.03": {
   "fr": "VollEYes : toujours un coup d’avance au bord du terrain",
-  "en": "VollEYes: always one step ahead courtside"
+  "en": "VollEYes: always one step ahead courtside",
+  "de": "VollEYes: am Spielfeldrand immer einen Schritt voraus",
+  "it": "VollEYes: sempre un passo avanti a bordo campo",
+  "es": "VollEYes: siempre un paso por delante a pie de pista",
+  "pl": "VollEYes: zawsze o krok do przodu przy boisku",
+  "el": "VollEYes: πάντα ένα βήμα μπροστά δίπλα στο γήπεδο",
+  "tr": "VollEYes: saha kenarında her zaman bir adım önde",
+  "nl": "VollEYes: langs het veld altijd een stap vooruit"
  },
  "head.04": {
   "fr": "Saisissez le match au bord du terrain, analysez-le comme coach, faites-le suivre en direct par les supporters. Fonctionne hors ligne.",
-  "en": "Score the match courtside, analyse it as a coach, let supporters follow it live. Works offline."
+  "en": "Score the match courtside, analyse it as a coach, let supporters follow it live. Works offline.",
+  "de": "Das Spiel am Spielfeldrand erfassen, es als Trainer analysieren, die Fans live mitverfolgen lassen. Funktioniert offline.",
+  "it": "Registra la partita a bordo campo, analizzala da allenatore, falla seguire in diretta ai tifosi. Funziona offline.",
+  "es": "Anota el partido a pie de pista, analízalo como entrenador, deja que la afición lo siga en directo. Funciona sin conexión.",
+  "pl": "Zapisuj mecz przy boisku, analizuj go jako trener, pozwól kibicom śledzić go na żywo. Działa offline.",
+  "el": "Καταγράψτε τον αγώνα δίπλα στο γήπεδο, αναλύστε τον ως προπονητής, αφήστε τους φιλάθλους να τον παρακολουθούν ζωντανά. Λειτουργεί χωρίς σύνδεση.",
+  "tr": "Maçı saha kenarında kaydedin, antrenör olarak analiz edin, taraftarların canlı izlemesini sağlayın. Çevrimdışı çalışır.",
+  "nl": "Registreer de wedstrijd langs het veld, analyseer hem als coach, laat supporters hem live volgen. Werkt offline."
  },
  "head.05": {
   "fr": "Comment ça marche",
-  "en": "How it works"
+  "en": "How it works",
+  "de": "So funktioniert es",
+  "it": "Come funziona",
+  "es": "Cómo funciona",
+  "pl": "Jak to działa",
+  "el": "Πώς λειτουργεί",
+  "tr": "Nasıl çalışır",
+  "nl": "Hoe het werkt"
  },
  "head.06": {
   "fr": "Vue coach",
-  "en": "Coach View"
+  "en": "Coach View",
+  "de": "Coach-Ansicht",
+  "it": "Vista coach",
+  "es": "Vista del entrenador",
+  "pl": "Widok trenera",
+  "el": "Προβολή προπονητή",
+  "tr": "Antrenör Görünümü",
+  "nl": "Coachweergave"
  },
  "head.07": {
   "fr": "Fonctions",
-  "en": "Features"
+  "en": "Features",
+  "de": "Funktionen",
+  "it": "Funzioni",
+  "es": "Funciones",
+  "pl": "Funkcje",
+  "el": "Λειτουργίες",
+  "tr": "Özellikler",
+  "nl": "Functies"
  },
  "head.08": {
   "fr": "Pour qui",
-  "en": "Who it is for"
+  "en": "Who it is for",
+  "de": "Für wen",
+  "it": "Per chi",
+  "es": "Para quién",
+  "pl": "Dla kogo",
+  "el": "Για ποιον",
+  "tr": "Kimin için",
+  "nl": "Voor wie"
  },
  "head.09": {
   "fr": "Langue",
-  "en": "Language"
+  "en": "Language",
+  "de": "Sprache",
+  "it": "Lingua",
+  "es": "Idioma",
+  "pl": "Język",
+  "el": "Γλώσσα",
+  "tr": "Dil",
+  "nl": "Taal"
  },
  "head.10": {
   "fr": "Choisir la langue",
-  "en": "Choose the language"
+  "en": "Choose the language",
+  "de": "Sprache wählen",
+  "it": "Scegli la lingua",
+  "es": "Elegir el idioma",
+  "pl": "Wybierz język",
+  "el": "Επιλογή γλώσσας",
+  "tr": "Dili seçin",
+  "nl": "Kies de taal"
  },
  "top.01": {
   "fr": "EN DIRECT",
-  "en": "LIVE"
+  "en": "LIVE",
+  "de": "LIVE",
+  "it": "LIVE",
+  "es": "LIVE",
+  "pl": "LIVE",
+  "el": "LIVE",
+  "tr": "LIVE",
+  "nl": "LIVE"
  },
  "top.02": {
   "fr": "Volley-ball · iPhone, iPad, navigateur",
-  "en": "Volleyball · iPhone, iPad, browser"
+  "en": "Volleyball · iPhone, iPad, browser",
+  "de": "Volleyball · iPhone, iPad, Browser",
+  "it": "Pallavolo · iPhone, iPad, browser",
+  "es": "Voleibol · iPhone, iPad, navegador",
+  "pl": "Siatkówka · iPhone, iPad, przeglądarka",
+  "el": "Βόλεϊ · iPhone, iPad, πρόγραμμα περιήγησης",
+  "tr": "Voleybol · iPhone, iPad, tarayıcı",
+  "nl": "Volleybal · iPhone, iPad, browser"
  },
  "top.03": {
   "fr": "Toujours ",
-  "en": "Always "
+  "en": "Always ",
+  "de": "Immer ",
+  "it": "Sempre ",
+  "es": "Siempre ",
+  "pl": "Zawsze ",
+  "el": "Πάντα ",
+  "tr": "Her zaman ",
+  "nl": "Altijd "
  },
  "top.04": {
   "fr": "un coup d’avance.",
-  "en": "one step ahead."
+  "en": "one step ahead.",
+  "de": "einen Schritt voraus.",
+  "it": "un passo avanti.",
+  "es": "un paso por delante.",
+  "pl": "o krok do przodu.",
+  "el": "ένα βήμα μπροστά.",
+  "tr": "bir adım önde.",
+  "nl": "een stap vooruit."
  },
  "top.05": {
   "fr": "Saisissez le match au bord du terrain, analysez-le comme coach, laissez les supporters le suivre en direct. Même sans réseau, rien n’est perdu.",
-  "en": "Score the match courtside, analyse it as a coach, let supporters follow it live. Even with no network, nothing is lost."
+  "en": "Score the match courtside, analyse it as a coach, let supporters follow it live. Even with no network, nothing is lost.",
+  "de": "Das Spiel am Spielfeldrand erfassen, es als Trainer analysieren, die Fans live mitverfolgen lassen. Auch ohne Netz geht nichts verloren.",
+  "it": "Registra la partita a bordo campo, analizzala da allenatore, falla seguire in diretta ai tifosi. Anche senza rete, non si perde nulla.",
+  "es": "Anota el partido a pie de pista, analízalo como entrenador, deja que la afición lo siga en directo. Incluso sin red, no se pierde nada.",
+  "pl": "Zapisuj mecz przy boisku, analizuj go jako trener, pozwól kibicom śledzić go na żywo. Nawet bez sieci nic nie ginie.",
+  "el": "Καταγράψτε τον αγώνα δίπλα στο γήπεδο, αναλύστε τον ως προπονητής, αφήστε τους φιλάθλους να τον παρακολουθούν ζωντανά. Ακόμη και χωρίς δίκτυο, τίποτα δεν χάνεται.",
+  "tr": "Maçı saha kenarında kaydedin, antrenör olarak analiz edin, taraftarların canlı izlemesini sağlayın. Ağ olmasa bile hiçbir şey kaybolmaz.",
+  "nl": "Registreer de wedstrijd langs het veld, analyseer hem als coach, laat supporters hem live volgen. Zelfs zonder netwerk gaat er niets verloren."
  },
  "top.07": {
   "fr": "Rien à installer : l’appli s’ouvre dans le navigateur et peut s’ajouter à l’écran d’accueil.",
-  "en": "Nothing to install: the app opens in the browser and can be added to the home screen."
+  "en": "Nothing to install: the app opens in the browser and can be added to the home screen.",
+  "de": "Nichts zu installieren: Die App öffnet sich im Browser und lässt sich zum Home-Bildschirm hinzufügen.",
+  "it": "Niente da installare: l'app si apre nel browser e si può aggiungere alla schermata Home.",
+  "es": "Nada que instalar: la app se abre en el navegador y se puede añadir a la pantalla de inicio.",
+  "pl": "Nic do instalowania: aplikacja otwiera się w przeglądarce i można ją dodać do ekranu początkowego.",
+  "el": "Τίποτα για εγκατάσταση: η εφαρμογή ανοίγει στο πρόγραμμα περιήγησης και μπορεί να προστεθεί στην αρχική οθόνη.",
+  "tr": "Kurulacak bir şey yok: uygulama tarayıcıda açılır ve ana ekrana eklenebilir.",
+  "nl": "Niets te installeren: de app opent in de browser en kan aan het beginscherm worden toegevoegd."
  },
  "top.08": {
   "fr": "✓ Tout est envoyé",
-  "en": "✓ Everything sent"
+  "en": "✓ Everything sent",
+  "de": "✓ Alles gesendet",
+  "it": "✓ Tutto inviato",
+  "es": "✓ Todo enviado",
+  "pl": "✓ Wszystko wysłane",
+  "el": "✓ Όλα στάλθηκαν",
+  "tr": "✓ Her şey gönderildi",
+  "nl": "✓ Alles verzonden"
  },
  "top.09": {
   "fr": "Synchronisé avec l’iPad",
-  "en": "Synced with the iPad"
+  "en": "Synced with the iPad",
+  "de": "Mit dem iPad synchronisiert",
+  "it": "Sincronizzato con l'iPad",
+  "es": "Sincronizado con el iPad",
+  "pl": "Zsynchronizowane z iPadem",
+  "el": "Συγχρονισμένο με το iPad",
+  "tr": "iPad ile eşitlendi",
+  "nl": "Gesynchroniseerd met de iPad"
  },
  "top.10": {
   "fr": "🔔 Match commencé",
-  "en": "🔔 Match started"
+  "en": "🔔 Match started",
+  "de": "🔔 Spiel begonnen",
+  "it": "🔔 Partita iniziata",
+  "es": "🔔 Partido empezado",
+  "pl": "🔔 Mecz się rozpoczął",
+  "el": "🔔 Ο αγώνας ξεκίνησε",
+  "tr": "🔔 Maç başladı",
+  "nl": "🔔 Wedstrijd begonnen"
  },
  "top.11": {
   "fr": "📶 Hors ligne ? Aucun souci",
-  "en": "📶 Offline? No problem"
+  "en": "📶 Offline? No problem",
+  "de": "📶 Offline? Kein Problem",
+  "it": "📶 Offline? Nessun problema",
+  "es": "📶 ¿Sin conexión? Ningún problema",
+  "pl": "📶 Offline? Żaden problem",
+  "el": "📶 Χωρίς σύνδεση; Κανένα πρόβλημα",
+  "tr": "📶 Çevrimdışı mı? Sorun değil",
+  "nl": "📶 Offline? Geen probleem"
  },
  "top.12": {
   "fr": "12 points en attente, envoi auto",
-  "en": "12 points waiting, auto send"
+  "en": "12 points waiting, auto send",
+  "de": "12 Punkte warten, automatischer Versand",
+  "it": "12 punti in attesa, invio automatico",
+  "es": "12 puntos en espera, envío automático",
+  "pl": "12 punktów czeka, wysyłka automatyczna",
+  "el": "12 πόντοι σε αναμονή, αυτόματη αποστολή",
+  "tr": "12 sayı bekliyor, otomatik gönderim",
+  "nl": "12 punten in de wachtrij, automatisch verzonden"
  },
  "top.13": {
   "fr": "Saisie ultra rapide",
-  "en": "Lightning-fast scoring"
+  "en": "Lightning-fast scoring",
+  "de": "Blitzschnelle Erfassung",
+  "it": "Registrazione rapidissima",
+  "es": "Anotación ultrarrápida",
+  "pl": "Błyskawiczny zapis",
+  "el": "Αστραπιαία καταγραφή",
+  "tr": "Şimşek hızında kayıt",
+  "nl": "Bliksemsnel registreren"
  },
  "top.14": {
   "fr": "Mode hors ligne",
-  "en": "Offline mode"
+  "en": "Offline mode",
+  "de": "Offline-Modus",
+  "it": "Modalità offline",
+  "es": "Modo sin conexión",
+  "pl": "Tryb offline",
+  "el": "Λειτουργία χωρίς σύνδεση",
+  "tr": "Çevrimdışı mod",
+  "nl": "Offlinemodus"
  },
  "top.15": {
   "fr": "Vue coach",
-  "en": "Coach View"
+  "en": "Coach View",
+  "de": "Coach-Ansicht",
+  "it": "Vista coach",
+  "es": "Vista del entrenador",
+  "pl": "Widok trenera",
+  "el": "Προβολή προπονητή",
+  "tr": "Antrenör Görünümü",
+  "nl": "Coachweergave"
  },
  "top.16": {
   "fr": "Suivi en direct",
-  "en": "Live following"
+  "en": "Live following",
+  "de": "Live mitverfolgen",
+  "it": "Diretta",
+  "es": "Seguimiento en directo",
+  "pl": "Śledzenie na żywo",
+  "el": "Ζωντανή παρακολούθηση",
+  "tr": "Canlı takip",
+  "nl": "Live volgen"
  },
  "top.17": {
   "fr": "Lien en 2 touches",
-  "en": "Link in 2 taps"
+  "en": "Link in 2 taps",
+  "de": "Link in 2 Tippern",
+  "it": "Link in 2 tocchi",
+  "es": "Enlace en 2 toques",
+  "pl": "Link w 2 dotknięciach",
+  "el": "Σύνδεσμος σε 2 αγγίγματα",
+  "tr": "2 dokunuşta bağlantı",
+  "nl": "Link in 2 tikken"
  },
  "top.18": {
   "fr": "MVP du match",
-  "en": "Match MVP"
+  "en": "Match MVP",
+  "de": "MVP des Spiels",
+  "it": "MVP della partita",
+  "es": "MVP del partido",
+  "pl": "MVP meczu",
+  "el": "MVP του αγώνα",
+  "tr": "Maçın MVP'si",
+  "nl": "MVP van de wedstrijd"
  },
  "top.19": {
   "fr": "Mur du club",
-  "en": "Club wall"
+  "en": "Club wall",
+  "de": "Vereinswand",
+  "it": "Bacheca del club",
+  "es": "Muro del club",
+  "pl": "Ściana klubu",
+  "el": "Τοίχος του συλλόγου",
+  "tr": "Kulüp duvarı",
+  "nl": "Clubmuur"
  },
  "top.20": {
   "fr": "Classement des joueurs",
-  "en": "Player ranking"
+  "en": "Player ranking",
+  "de": "Spielerrangliste",
+  "it": "Classifica giocatori",
+  "es": "Ranking de jugadores",
+  "pl": "Ranking zawodników",
+  "el": "Κατάταξη παικτών",
+  "tr": "Oyuncu sıralaması",
+  "nl": "Spelersranglijst"
  },
  "top.21": {
   "fr": "Bilan par set",
-  "en": "Set summary"
+  "en": "Set summary",
+  "de": "Satzbilanz",
+  "it": "Bilancio del set",
+  "es": "Resumen del set",
+  "pl": "Podsumowanie seta",
+  "el": "Απολογισμός σετ",
+  "tr": "Set özeti",
+  "nl": "Setoverzicht"
  },
  "top.22": {
   "fr": "Saisie ultra rapide",
-  "en": "Lightning-fast scoring"
+  "en": "Lightning-fast scoring",
+  "de": "Blitzschnelle Erfassung",
+  "it": "Registrazione rapidissima",
+  "es": "Anotación ultrarrápida",
+  "pl": "Błyskawiczny zapis",
+  "el": "Αστραπιαία καταγραφή",
+  "tr": "Şimşek hızında kayıt",
+  "nl": "Bliksemsnel registreren"
  },
  "top.23": {
   "fr": "Mode hors ligne",
-  "en": "Offline mode"
+  "en": "Offline mode",
+  "de": "Offline-Modus",
+  "it": "Modalità offline",
+  "es": "Modo sin conexión",
+  "pl": "Tryb offline",
+  "el": "Λειτουργία χωρίς σύνδεση",
+  "tr": "Çevrimdışı mod",
+  "nl": "Offlinemodus"
  },
  "top.24": {
   "fr": "Vue coach",
-  "en": "Coach View"
+  "en": "Coach View",
+  "de": "Coach-Ansicht",
+  "it": "Vista coach",
+  "es": "Vista del entrenador",
+  "pl": "Widok trenera",
+  "el": "Προβολή προπονητή",
+  "tr": "Antrenör Görünümü",
+  "nl": "Coachweergave"
  },
  "top.25": {
   "fr": "Suivi en direct",
-  "en": "Live following"
+  "en": "Live following",
+  "de": "Live mitverfolgen",
+  "it": "Diretta",
+  "es": "Seguimiento en directo",
+  "pl": "Śledzenie na żywo",
+  "el": "Ζωντανή παρακολούθηση",
+  "tr": "Canlı takip",
+  "nl": "Live volgen"
  },
  "top.26": {
   "fr": "Lien en 2 touches",
-  "en": "Link in 2 taps"
+  "en": "Link in 2 taps",
+  "de": "Link in 2 Tippern",
+  "it": "Link in 2 tocchi",
+  "es": "Enlace en 2 toques",
+  "pl": "Link w 2 dotknięciach",
+  "el": "Σύνδεσμος σε 2 αγγίγματα",
+  "tr": "2 dokunuşta bağlantı",
+  "nl": "Link in 2 tikken"
  },
  "top.27": {
   "fr": "MVP du match",
-  "en": "Match MVP"
+  "en": "Match MVP",
+  "de": "MVP des Spiels",
+  "it": "MVP della partita",
+  "es": "MVP del partido",
+  "pl": "MVP meczu",
+  "el": "MVP του αγώνα",
+  "tr": "Maçın MVP'si",
+  "nl": "MVP van de wedstrijd"
  },
  "top.28": {
   "fr": "Mur du club",
-  "en": "Club wall"
+  "en": "Club wall",
+  "de": "Vereinswand",
+  "it": "Bacheca del club",
+  "es": "Muro del club",
+  "pl": "Ściana klubu",
+  "el": "Τοίχος του συλλόγου",
+  "tr": "Kulüp duvarı",
+  "nl": "Clubmuur"
  },
  "top.29": {
   "fr": "Classement des joueurs",
-  "en": "Player ranking"
+  "en": "Player ranking",
+  "de": "Spielerrangliste",
+  "it": "Classifica giocatori",
+  "es": "Ranking de jugadores",
+  "pl": "Ranking zawodników",
+  "el": "Κατάταξη παικτών",
+  "tr": "Oyuncu sıralaması",
+  "nl": "Spelersranglijst"
  },
  "top.30": {
   "fr": "Bilan par set",
-  "en": "Set summary"
+  "en": "Set summary",
+  "de": "Satzbilanz",
+  "it": "Bilancio del set",
+  "es": "Resumen del set",
+  "pl": "Podsumowanie seta",
+  "el": "Απολογισμός σετ",
+  "tr": "Set özeti",
+  "nl": "Setoverzicht"
  },
  "top.31": {
   "fr": "LE PROBLÈME",
-  "en": "THE PROBLEM"
+  "en": "THE PROBLEM",
+  "de": "DAS PROBLEM",
+  "it": "IL PROBLEMA",
+  "es": "EL PROBLEMA",
+  "pl": "PROBLEM",
+  "el": "ΤΟ ΠΡΟΒΛΗΜΑ",
+  "tr": "SORUN",
+  "nl": "HET PROBLEEM"
  },
  "top.32": {
   "fr": "Le carnet, le tableur, le « on vous envoie ça demain »",
-  "en": "The notebook, the spreadsheet, the “we’ll send it tomorrow”"
+  "en": "The notebook, the spreadsheet, the “we’ll send it tomorrow”",
+  "de": "Das Notizbuch, die Tabelle, das „schicken wir morgen“",
+  "it": "Il quaderno, il foglio di calcolo, il « lo mandiamo domani »",
+  "es": "La libreta, la hoja de cálculo, el « lo mandamos mañana »",
+  "pl": "Zeszyt, arkusz kalkulacyjny, „wyślemy jutro”",
+  "el": "Το τετράδιο, το υπολογιστικό φύλλο, το «θα το στείλουμε αύριο»",
+  "tr": "Defter, tablo, “yarın göndeririz”",
+  "nl": "Het schriftje, het rekenblad, het “we sturen het morgen”"
  },
  "top.33": {
   "fr": "Sans VollEYes",
-  "en": "Without VollEYes"
+  "en": "Without VollEYes",
+  "de": "Ohne VollEYes",
+  "it": "Senza VollEYes",
+  "es": "Sin VollEYes",
+  "pl": "Bez VollEYes",
+  "el": "Χωρίς το VollEYes",
+  "tr": "VollEYes olmadan",
+  "nl": "Zonder VollEYes"
  },
  "top.34": {
   "fr": "Des points notés à la main, perdus ou illisibles",
-  "en": "Points jotted by hand, lost or unreadable"
+  "en": "Points jotted by hand, lost or unreadable",
+  "de": "Punkte von Hand notiert, verloren oder unleserlich",
+  "it": "Punti annotati a mano, persi o illeggibili",
+  "es": "Puntos apuntados a mano, perdidos o ilegibles",
+  "pl": "Punkty zapisane ręcznie, zgubione lub nieczytelne",
+  "el": "Πόντοι σημειωμένοι με το χέρι, χαμένοι ή δυσανάγνωστοι",
+  "tr": "Elle not edilen, kaybolan ya da okunmayan sayılar",
+  "nl": "Punten met de hand genoteerd, kwijt of onleesbaar"
  },
  "top.35": {
   "fr": "Des parents qui demandent le score toutes les 2 minutes",
-  "en": "Parents asking for the score every 2 minutes"
+  "en": "Parents asking for the score every 2 minutes",
+  "de": "Eltern, die alle 2 Minuten nach dem Spielstand fragen",
+  "it": "Genitori che chiedono il punteggio ogni 2 minuti",
+  "es": "Padres que preguntan el marcador cada 2 minutos",
+  "pl": "Rodzice pytający o wynik co 2 minuty",
+  "el": "Γονείς που ρωτούν το σκορ κάθε 2 λεπτά",
+  "tr": "Her 2 dakikada skoru soran veliler",
+  "nl": "Ouders die elke 2 minuten naar de stand vragen"
  },
  "top.36": {
   "fr": "Un coach qui analyse le lendemain, trop tard",
-  "en": "A coach analysing the next day, too late"
+  "en": "A coach analysing the next day, too late",
+  "de": "Ein Trainer, der am nächsten Tag analysiert, zu spät",
+  "it": "Un allenatore che analizza il giorno dopo, troppo tardi",
+  "es": "Un entrenador que analiza al día siguiente, demasiado tarde",
+  "pl": "Trener, który analizuje następnego dnia, za późno",
+  "el": "Ένας προπονητής που αναλύει την επόμενη μέρα, πολύ αργά",
+  "tr": "Ertesi gün analiz eden, geç kalan bir antrenör",
+  "nl": "Een coach die de dag erna analyseert, te laat"
  },
  "top.37": {
   "fr": "Le réseau de la salle coupe : la saisie s’arrête",
-  "en": "The gym network drops: scoring stops"
+  "en": "The gym network drops: scoring stops",
+  "de": "Das Netz in der Halle fällt aus: Die Erfassung stoppt",
+  "it": "La rete della palestra cade: la registrazione si ferma",
+  "es": "La red del pabellón se cae: la anotación se detiene",
+  "pl": "Sieć w hali pada: zapis się zatrzymuje",
+  "el": "Το δίκτυο του γηπέδου πέφτει: η καταγραφή σταματά",
+  "tr": "Salonun ağı kopuyor: kayıt duruyor",
+  "nl": "Het netwerk in de zaal valt weg: de registratie stopt"
  },
  "top.38": {
   "fr": "Avec VollEYes",
-  "en": "With VollEYes"
+  "en": "With VollEYes",
+  "de": "Mit VollEYes",
+  "it": "Con VollEYes",
+  "es": "Con VollEYes",
+  "pl": "Z VollEYes",
+  "el": "Με το VollEYes",
+  "tr": "VollEYes ile",
+  "nl": "Met VollEYes"
  },
  "top.39": {
   "fr": "Chaque point saisi en une touche, même sans réseau",
-  "en": "Every point in one tap, even with no network"
+  "en": "Every point in one tap, even with no network",
+  "de": "Jeder Punkt mit einem Tipp, auch ohne Netz",
+  "it": "Ogni punto con un tocco, anche senza rete",
+  "es": "Cada punto con un toque, incluso sin red",
+  "pl": "Każdy punkt jednym dotknięciem, nawet bez sieci",
+  "el": "Κάθε πόντος με ένα άγγιγμα, ακόμη και χωρίς δίκτυο",
+  "tr": "Her sayı tek dokunuşla, ağ olmasa bile",
+  "nl": "Elk punt met één tik, zelfs zonder netwerk"
  },
  "top.40": {
   "fr": "Un lien : tout le monde suit le score en direct",
-  "en": "One link: everyone follows the score live"
+  "en": "One link: everyone follows the score live",
+  "de": "Ein Link: Alle verfolgen den Spielstand live",
+  "it": "Un link: tutti seguono il punteggio in diretta",
+  "es": "Un enlace: todos siguen el marcador en directo",
+  "pl": "Jeden link: wszyscy śledzą wynik na żywo",
+  "el": "Ένας σύνδεσμος: όλοι παρακολουθούν το σκορ ζωντανά",
+  "tr": "Tek bağlantı: herkes skoru canlı izler",
+  "nl": "Eén link: iedereen volgt de stand live"
  },
  "top.41": {
   "fr": "Le coach analyse pendant le match, sur l’iPad",
-  "en": "The coach analyses during the match, on the iPad"
+  "en": "The coach analyses during the match, on the iPad",
+  "de": "Der Trainer analysiert während des Spiels, auf dem iPad",
+  "it": "L'allenatore analizza durante la partita, sull'iPad",
+  "es": "El entrenador analiza durante el partido, en el iPad",
+  "pl": "Trener analizuje w trakcie meczu, na iPadzie",
+  "el": "Ο προπονητής αναλύει κατά τη διάρκεια του αγώνα, στο iPad",
+  "tr": "Antrenör maç sırasında, iPad'de analiz eder",
+  "nl": "De coach analyseert tijdens de wedstrijd, op de iPad"
  },
  "top.42": {
   "fr": "Rien n’est perdu : tout part au retour du réseau",
-  "en": "Nothing is lost: it all leaves when the network returns"
+  "en": "Nothing is lost: it all leaves when the network returns",
+  "de": "Nichts geht verloren: Alles wird gesendet, sobald das Netz zurück ist",
+  "it": "Non si perde nulla: tutto parte quando torna la rete",
+  "es": "No se pierde nada: todo sale cuando vuelve la red",
+  "pl": "Nic nie ginie: wszystko wychodzi, gdy wraca sieć",
+  "el": "Τίποτα δεν χάνεται: όλα φεύγουν όταν επιστρέψει το δίκτυο",
+  "tr": "Hiçbir şey kaybolmaz: ağ geri gelince her şey gönderilir",
+  "nl": "Niets gaat verloren: alles gaat weg zodra het netwerk terug is"
  },
  "top.43": {
   "fr": "rôles : saisie, coach, spectateur",
-  "en": "roles: recording, coach, spectator"
+  "en": "roles: recording, coach, spectator",
+  "de": "Rollen: Erfassung, Trainer, Zuschauer",
+  "it": "ruoli: registrazione, allenatore, spettatore",
+  "es": "roles: anotación, entrenador, espectador",
+  "pl": "role: zapis, trener, widz",
+  "el": "ρόλοι: καταγραφή, προπονητής, θεατής",
+  "tr": "rol: kayıt, antrenör, izleyici",
+  "nl": "rollen: registratie, coach, toeschouwer"
  },
  "top.44": {
   "fr": "1 à 2 s",
-  "en": "1 to 2 s"
+  "en": "1 to 2 s",
+  "de": "1 bis 2 s",
+  "it": "1-2 s",
+  "es": "1 a 2 s",
+  "pl": "1–2 s",
+  "el": "1 έως 2 δ",
+  "tr": "1-2 sn",
+  "nl": "1 à 2 s"
  },
  "top.45": {
   "fr": "pour qu’un point arrive chez un spectateur",
-  "en": "for a point to reach a spectator"
+  "en": "for a point to reach a spectator",
+  "de": "bis ein Punkt bei einem Zuschauer ankommt",
+  "it": "perché un punto arrivi a uno spettatore",
+  "es": "para que un punto llegue a un espectador",
+  "pl": "aż punkt dotrze do widza",
+  "el": "για να φτάσει ένας πόντος σε έναν θεατή",
+  "tr": "bir sayının izleyiciye ulaşması için",
+  "nl": "voordat een punt bij een toeschouwer is"
  },
  "top.46": {
   "fr": "installation pour suivre un match par lien",
-  "en": "installation to follow a match by link"
+  "en": "installation to follow a match by link",
+  "de": "Installation, um ein Spiel per Link zu verfolgen",
+  "it": "installazioni per seguire una partita tramite link",
+  "es": "instalaciones para seguir un partido con un enlace",
+  "pl": "instalacji, by śledzić mecz przez link",
+  "el": "εγκαταστάσεις για να παρακολουθήσετε έναν αγώνα μέσω συνδέσμου",
+  "tr": "kurulum, bağlantıyla bir maçı izlemek için",
+  "nl": "installaties om een wedstrijd via een link te volgen"
  },
  "top.47": {
   "fr": "100 %",
-  "en": "100%"
+  "en": "100%",
+  "de": "100 %",
+  "it": "100 %",
+  "es": "100 %",
+  "pl": "100%",
+  "el": "100 %",
+  "tr": "%100",
+  "nl": "100%"
  },
  "top.48": {
   "fr": "de la saisie possible hors ligne",
-  "en": "of recording works offline"
+  "en": "of recording works offline",
+  "de": "der Erfassung funktioniert offline",
+  "it": "della registrazione funziona offline",
+  "es": "de la anotación funciona sin conexión",
+  "pl": "zapisu działa offline",
+  "el": "της καταγραφής λειτουργεί χωρίς σύνδεση",
+  "tr": "kaydın tamamı çevrimdışı çalışır",
+  "nl": "van de registratie werkt offline"
  },
  "how.01": {
   "fr": "Comment ça marche",
-  "en": "How it works"
+  "en": "How it works",
+  "de": "So funktioniert es",
+  "it": "Come funziona",
+  "es": "Cómo funciona",
+  "pl": "Jak to działa",
+  "el": "Πώς λειτουργεί",
+  "tr": "Nasıl çalışır",
+  "nl": "Hoe het werkt"
  },
  "how.02": {
   "fr": "Comment ça marche",
-  "en": "How it works"
+  "en": "How it works",
+  "de": "So funktioniert es",
+  "it": "Come funziona",
+  "es": "Cómo funciona",
+  "pl": "Jak to działa",
+  "el": "Πώς λειτουργεί",
+  "tr": "Nasıl çalışır",
+  "nl": "Hoe het werkt"
  },
  "how.03": {
   "fr": "Un point saisi au bord du terrain arrive partout en 1 à 2 secondes.",
-  "en": "A point scored courtside reaches everyone in 1 to 2 seconds."
+  "en": "A point scored courtside reaches everyone in 1 to 2 seconds.",
+  "de": "Ein am Spielfeldrand erfasster Punkt erreicht alle in 1 bis 2 Sekunden.",
+  "it": "Un punto registrato a bordo campo arriva a tutti in 1-2 secondi.",
+  "es": "Un punto anotado a pie de pista llega a todos en 1 a 2 segundos.",
+  "pl": "Punkt zapisany przy boisku dociera do wszystkich w 1–2 sekundy.",
+  "el": "Ένας πόντος που καταγράφεται δίπλα στο γήπεδο φτάνει σε όλους σε 1 έως 2 δευτερόλεπτα.",
+  "tr": "Saha kenarında kaydedilen bir sayı 1-2 saniyede herkese ulaşır.",
+  "nl": "Een punt dat langs het veld wordt geregistreerd, bereikt iedereen in 1 à 2 seconden."
  },
  "how.04": {
   "fr": "1 à 2 s",
-  "en": "1 to 2 s"
+  "en": "1 to 2 s",
+  "de": "1 bis 2 s",
+  "it": "1-2 s",
+  "es": "1 a 2 s",
+  "pl": "1–2 s",
+  "el": "1 έως 2 δ",
+  "tr": "1-2 sn",
+  "nl": "1 à 2 s"
  },
  "how.05": {
   "fr": "La saisie",
-  "en": "The scorer"
+  "en": "The scorer",
+  "de": "Der Scorer",
+  "it": "Il segnapunti",
+  "es": "El anotador",
+  "pl": "Protokolant",
+  "el": "Ο σημειωτής",
+  "tr": "Skor görevlisi",
+  "nl": "De scorer"
  },
  "how.06": {
   "fr": "iPhone · au bord du terrain",
-  "en": "iPhone · courtside"
+  "en": "iPhone · courtside",
+  "de": "iPhone · am Spielfeldrand",
+  "it": "iPhone · a bordo campo",
+  "es": "iPhone · a pie de pista",
+  "pl": "iPhone · przy boisku",
+  "el": "iPhone · δίπλα στο γήπεδο",
+  "tr": "iPhone · saha kenarında",
+  "nl": "iPhone · langs het veld"
  },
  "how.07": {
   "fr": "Un point = une touche",
-  "en": "One point = one tap"
+  "en": "One point = one tap",
+  "de": "Ein Punkt = ein Tipp",
+  "it": "Un punto = un tocco",
+  "es": "Un punto = un toque",
+  "pl": "Jeden punkt = jedno dotknięcie",
+  "el": "Ένας πόντος = ένα άγγιγμα",
+  "tr": "Bir sayı = bir dokunuş",
+  "nl": "Eén punt = één tik"
  },
  "how.08": {
   "fr": "Tactile",
-  "en": "Touch"
+  "en": "Touch",
+  "de": "Berührung",
+  "it": "Tocco",
+  "es": "Táctil",
+  "pl": "Dotyk",
+  "el": "Αφή",
+  "tr": "Dokunma",
+  "nl": "Aanraken"
  },
  "how.09": {
   "fr": "Voix",
-  "en": "Voice"
+  "en": "Voice",
+  "de": "Stimme",
+  "it": "Voce",
+  "es": "Voz",
+  "pl": "Głos",
+  "el": "Φωνή",
+  "tr": "Ses",
+  "nl": "Spraak"
  },
  "how.10": {
   "fr": "Manette",
-  "en": "Gamepad"
+  "en": "Gamepad",
+  "de": "Gamepad",
+  "it": "Gamepad",
+  "es": "Mando",
+  "pl": "Pad",
+  "el": "Χειριστήριο",
+  "tr": "Oyun kumandası",
+  "nl": "Gamepad"
  },
  "how.11": {
   "fr": "Plus de réseau ?",
-  "en": "No network?"
+  "en": "No network?",
+  "de": "Kein Netz?",
+  "it": "Niente rete?",
+  "es": "¿Sin red?",
+  "pl": "Brak sieci?",
+  "el": "Χωρίς δίκτυο;",
+  "tr": "Ağ yok mu?",
+  "nl": "Geen netwerk?"
  },
  "how.12": {
   "fr": "Les points attendent dans l’appareil",
-  "en": "Points wait in the device"
+  "en": "Points wait in the device",
+  "de": "Die Punkte warten im Gerät",
+  "it": "I punti aspettano nel dispositivo",
+  "es": "Los puntos esperan en el dispositivo",
+  "pl": "Punkty czekają w urządzeniu",
+  "el": "Οι πόντοι περιμένουν στη συσκευή",
+  "tr": "Sayılar cihazda bekler",
+  "nl": "De punten wachten in het toestel"
  },
  "how.13": {
   "fr": "Serveur en temps réel",
-  "en": "Real-time server"
+  "en": "Real-time server",
+  "de": "Echtzeit-Server",
+  "it": "Server in tempo reale",
+  "es": "Servidor en tiempo real",
+  "pl": "Serwer w czasie rzeczywistym",
+  "el": "Διακομιστής σε πραγματικό χρόνο",
+  "tr": "Gerçek zamanlı sunucu",
+  "nl": "Realtime server"
  },
  "how.14": {
   "fr": "Synchronisation",
-  "en": "Synchronization"
+  "en": "Synchronization",
+  "de": "Synchronisierung",
+  "it": "Sincronizzazione",
+  "es": "Sincronización",
+  "pl": "Synchronizacja",
+  "el": "Συγχρονισμός",
+  "tr": "Eşitleme",
+  "nl": "Synchronisatie"
  },
  "how.15": {
   "fr": "Droits par rôle",
-  "en": "Rights by role"
+  "en": "Rights by role",
+  "de": "Rechte nach Rolle",
+  "it": "Diritti per ruolo",
+  "es": "Derechos por rol",
+  "pl": "Uprawnienia według roli",
+  "el": "Δικαιώματα ανά ρόλο",
+  "tr": "Role göre yetkiler",
+  "nl": "Rechten per rol"
  },
  "how.16": {
   "fr": "Le coach",
-  "en": "The coach"
+  "en": "The coach",
+  "de": "Der Trainer",
+  "it": "L'allenatore",
+  "es": "El entrenador",
+  "pl": "Trener",
+  "el": "Ο προπονητής",
+  "tr": "Antrenör",
+  "nl": "De coach"
  },
  "how.17": {
   "fr": "iPad · Vue coach",
-  "en": "iPad · Coach View"
+  "en": "iPad · Coach View",
+  "de": "iPad · Coach-Ansicht",
+  "it": "iPad · Vista coach",
+  "es": "iPad · Vista del entrenador",
+  "pl": "iPad · Widok trenera",
+  "el": "iPad · Προβολή προπονητή",
+  "tr": "iPad · Antrenör Görünümü",
+  "nl": "iPad · Coachweergave"
  },
  "how.18": {
   "fr": "Il analyse pendant le match",
-  "en": "Analyses during the match"
+  "en": "Analyses during the match",
+  "de": "Analysiert während des Spiels",
+  "it": "Analizza durante la partita",
+  "es": "Analiza durante el partido",
+  "pl": "Analizuje w trakcie meczu",
+  "el": "Αναλύει κατά τη διάρκεια του αγώνα",
+  "tr": "Maç sırasında analiz eder",
+  "nl": "Analyseert tijdens de wedstrijd"
  },
  "how.19": {
   "fr": "EN DIRECT",
-  "en": "LIVE"
+  "en": "LIVE",
+  "de": "LIVE",
+  "it": "LIVE",
+  "es": "LIVE",
+  "pl": "LIVE",
+  "el": "LIVE",
+  "tr": "LIVE",
+  "nl": "LIVE"
  },
  "how.20": {
   "fr": "Les supporters",
-  "en": "The supporters"
+  "en": "The supporters",
+  "de": "Die Fans",
+  "it": "I tifosi",
+  "es": "La afición",
+  "pl": "Kibice",
+  "el": "Οι φίλαθλοι",
+  "tr": "Taraftarlar",
+  "nl": "De supporters"
  },
  "how.21": {
   "fr": "Un lien ou un abonnement",
-  "en": "A link or a subscription"
+  "en": "A link or a subscription",
+  "de": "Ein Link oder ein Abonnement",
+  "it": "Un link o un abbonamento",
+  "es": "Un enlace o una suscripción",
+  "pl": "Link lub subskrypcja",
+  "el": "Ένας σύνδεσμος ή μια συνδρομή",
+  "tr": "Bir bağlantı ya da bir abonelik",
+  "nl": "Een link of een abonnement"
  },
  "how.22": {
   "fr": "Notification au début du match",
-  "en": "Notification when a match starts"
+  "en": "Notification when a match starts",
+  "de": "Benachrichtigung bei Spielbeginn",
+  "it": "Notifica all'inizio di una partita",
+  "es": "Notificación al empezar un partido",
+  "pl": "Powiadomienie, gdy mecz się zaczyna",
+  "el": "Ειδοποίηση όταν ξεκινά ένας αγώνας",
+  "tr": "Maç başladığında bildirim",
+  "nl": "Melding wanneer een wedstrijd begint"
  },
  "how.23": {
   "fr": "Vos données protégées : droits par rôle · liens révocables · notes privées jamais publiées",
-  "en": "Your data protected: rights by role · revocable links · private notes never published"
+  "en": "Your data protected: rights by role · revocable links · private notes never published",
+  "de": "Ihre Daten geschützt: Rechte nach Rolle · widerrufbare Links · private Notizen werden nie veröffentlicht",
+  "it": "I tuoi dati protetti: diritti per ruolo · link revocabili · note private mai pubblicate",
+  "es": "Tus datos protegidos: derechos por rol · enlaces revocables · notas privadas nunca publicadas",
+  "pl": "Twoje dane chronione: uprawnienia według roli · odwoływalne linki · prywatne notatki nigdy niepublikowane",
+  "el": "Τα δεδομένα σας προστατευμένα: δικαιώματα ανά ρόλο · ανακλήσιμοι σύνδεσμοι · ιδιωτικές σημειώσεις που δεν δημοσιεύονται ποτέ",
+  "tr": "Verileriniz korunur: role göre yetkiler · geri alınabilir bağlantılar · asla yayımlanmayan özel notlar",
+  "nl": "Uw gegevens beschermd: rechten per rol · intrekbare links · privénotities nooit gepubliceerd"
  },
  "how.24": {
   "fr": "Télécharger le schéma (PNG)",
-  "en": "Download the diagram (PNG)"
+  "en": "Download the diagram (PNG)",
+  "de": "Das Schema herunterladen (PNG)",
+  "it": "Scarica lo schema (PNG)",
+  "es": "Descargar el esquema (PNG)",
+  "pl": "Pobierz schemat (PNG)",
+  "el": "Λήψη του διαγράμματος (PNG)",
+  "tr": "Şemayı indirin (PNG)",
+  "nl": "Het schema downloaden (PNG)"
  },
  "coach.01": {
   "fr": "LA VALEUR AJOUTÉE",
-  "en": "THE ADDED VALUE"
+  "en": "THE ADDED VALUE",
+  "de": "DER MEHRWERT",
+  "it": "IL VALORE AGGIUNTO",
+  "es": "EL VALOR AÑADIDO",
+  "pl": "WARTOŚĆ DODANA",
+  "el": "Η ΠΡΟΣΤΙΘΕΜΕΝΗ ΑΞΙΑ",
+  "tr": "KATMA DEĞER",
+  "nl": "DE MEERWAARDE"
  },
  "coach.02": {
   "fr": "La Vue coach : le match ",
-  "en": "The Coach View: the match, "
+  "en": "The Coach View: the match, ",
+  "de": "Die Coach-Ansicht: das Spiel, ",
+  "it": "La Vista coach: la partita, ",
+  "es": "La Vista del entrenador: el partido, ",
+  "pl": "Widok trenera: mecz ",
+  "el": "Η Προβολή προπονητή: ο αγώνας, ",
+  "tr": "Antrenör Görünümü: maç, ",
+  "nl": "De Coachweergave: de wedstrijd, "
  },
  "coach.03": {
   "fr": "raconté",
-  "en": "told"
+  "en": "told",
+  "de": "erzählt",
+  "it": "raccontata",
+  "es": "contado",
+  "pl": "opowiedziany",
+  "el": "όπως εξελίσσεται",
+  "tr": "oynandığı gibi",
+  "nl": "verteld"
  },
  "coach.04": {
   "fr": " pendant qu'il se joue",
-  "en": " as it is played"
+  "en": " as it is played",
+  "de": ", wie es gespielt wird",
+  "it": " mentre si gioca",
+  "es": " mientras se juega",
+  "pl": " tak, jak jest grany",
+  "el": ", πόντο προς πόντο",
+  "tr": " anlatılıyor",
+  "nl": " zoals hij gespeeld wordt"
  },
  "coach.05": {
   "fr": "Pas des tableaux de chiffres : des réponses. Où le set bascule, quelle rotation vous coûte des points, qui cibler, qui sortir. Ci-dessous, un vrai match rejoué (équipes et noms fictifs).",
-  "en": "Not tables of numbers: answers. Where the set turns, which rotation costs you points, who to target, who to take off. Below, a real match replayed (fictional teams and names)."
+  "en": "Not tables of numbers: answers. Where the set turns, which rotation costs you points, who to target, who to take off. Below, a real match replayed (fictional teams and names).",
+  "de": "Keine Zahlentabellen, sondern Antworten. Wo der Satz kippt, welche Rotation Sie Punkte kostet, wen Sie anspielen, wen Sie auswechseln. Unten ein echtes Spiel zum Nachspielen (Mannschaften und Namen erfunden).",
+  "it": "Non tabelle di numeri: risposte. Dove gira il set, quale rotazione ti costa punti, chi mettere in difficoltà, chi far uscire. Qui sotto una vera partita rigiocata (squadre e nomi inventati).",
+  "es": "No tablas de números: respuestas. Dónde cambia el set, qué rotación te cuesta puntos, a quién apuntar, a quién cambiar. Abajo, un partido real reproducido (equipos y nombres ficticios).",
+  "pl": "Nie tabele liczb, tylko odpowiedzi. Gdzie set się odwraca, która rotacja kosztuje cię punkty, kogo atakować zagrywką, kogo zmienić. Poniżej prawdziwy mecz odtworzony (drużyny i nazwiska fikcyjne).",
+  "el": "Όχι πίνακες αριθμών: απαντήσεις. Πού γυρίζει το σετ, ποια περιστροφή σάς κοστίζει πόντους, ποιον να στοχεύσετε, ποιον να αλλάξετε. Παρακάτω, ένας πραγματικός αγώνας σε αναπαραγωγή (ομάδες και ονόματα φανταστικά).",
+  "tr": "Sayı tabloları değil, yanıtlar. Setin nerede döndüğü, hangi rotasyonun size sayı kaybettirdiği, kimi hedef alacağınız, kimi oyundan alacağınız. Aşağıda yeniden oynatılan gerçek bir maç (takımlar ve isimler kurgusal).",
+  "nl": "Geen tabellen vol cijfers: antwoorden. Waar de set kantelt, welke rotatie u punten kost, wie u moet viseren, wie u moet wisselen. Hieronder een echte wedstrijd nagespeeld (teams en namen verzonnen)."
  },
  "coach.06": {
   "fr": "Vue coach",
-  "en": "Coach view"
+  "en": "Coach view",
+  "de": "Coach-Ansicht",
+  "it": "Vista coach",
+  "es": "Vista del entrenador",
+  "pl": "Widok trenera",
+  "el": "Προβολή προπονητή",
+  "tr": "Antrenör Görünümü",
+  "nl": "Coachweergave"
  },
  "coach.07": {
   "fr": "Alertes",
-  "en": "Alerts"
+  "en": "Alerts",
+  "de": "Hinweise",
+  "it": "Avvisi",
+  "es": "Alertas",
+  "pl": "Alerty",
+  "el": "Ειδοποιήσεις",
+  "tr": "Uyarılar",
+  "nl": "Waarschuwingen"
  },
  "coach.08": {
   "fr": "Synthèse",
-  "en": "Summary"
+  "en": "Summary",
+  "de": "Bilanz",
+  "it": "Bilancio",
+  "es": "Resumen",
+  "pl": "Podsumowanie",
+  "el": "Απολογισμός",
+  "tr": "Özet",
+  "nl": "Overzicht"
  },
  "coach.09": {
   "fr": "Équipe",
-  "en": "Roster"
+  "en": "Roster",
+  "de": "Kader",
+  "it": "Rosa",
+  "es": "Plantilla",
+  "pl": "Skład",
+  "el": "Ρόστερ",
+  "tr": "Kadro",
+  "nl": "Selectie"
  },
  "coach.10": {
   "fr": "Fiche joueuse",
-  "en": "Player sheet"
+  "en": "Player sheet",
+  "de": "Spielerblatt",
+  "it": "Scheda giocatore",
+  "es": "Ficha del jugador",
+  "pl": "Karta zawodnika",
+  "el": "Καρτέλα παίκτη",
+  "tr": "Oyuncu kartı",
+  "nl": "Spelersfiche"
  },
  "coach.11": {
   "fr": "Rallye Matrix",
-  "en": "Rally Matrix"
+  "en": "Rally Matrix",
+  "de": "Ballwechsel-Matrix",
+  "it": "Matrice degli scambi",
+  "es": "Matriz de jugadas",
+  "pl": "Macierz akcji",
+  "el": "Πίνακας φάσεων",
+  "tr": "Ralli matrisi",
+  "nl": "Rallymatrix"
  },
  "coach.12": {
   "fr": "Classement",
-  "en": "Ranking"
+  "en": "Ranking",
+  "de": "Rangliste",
+  "it": "Classifica",
+  "es": "Ranking",
+  "pl": "Ranking",
+  "el": "Κατάταξη",
+  "tr": "Sıralama",
+  "nl": "Ranglijst"
  },
  "coach.13": {
   "fr": "Le set en un seul écran",
-  "en": "The set on one screen"
+  "en": "The set on one screen",
+  "de": "Der Satz auf einem Bildschirm",
+  "it": "Il set in una schermata",
+  "es": "El set en una pantalla",
+  "pl": "Set na jednym ekranie",
+  "el": "Το σετ σε μία οθόνη",
+  "tr": "Set tek ekranda",
+  "nl": "De set op één scherm"
  },
  "coach.14": {
   "fr": "L&#x27;écart point par point, l&#x27;origine de vos points, le side-out, le break point. Et deux cartes qui disent quoi faire.",
-  "en": "The gap point by point, where your points come from, side-out, break point. And two cards that say what to do."
+  "en": "The gap point by point, where your points come from, side-out, break point. And two cards that say what to do.",
+  "de": "Der Abstand Punkt für Punkt, woher Ihre Punkte kommen, Side-out, Breakpoint. Und zwei Karten, die sagen, was zu tun ist.",
+  "it": "Il distacco punto per punto, da dove vengono i tuoi punti, cambio palla, break point. E due schede che dicono cosa fare.",
+  "es": "La diferencia punto a punto, de dónde vienen tus puntos, side-out, break point. Y dos tarjetas que dicen qué hacer.",
+  "pl": "Różnica punkt po punkcie, skąd biorą się twoje punkty, side-out, break point. I dwie karty, które mówią, co robić.",
+  "el": "Η διαφορά πόντο προς πόντο, από πού έρχονται οι πόντοι σας, side-out, break point. Και δύο κάρτες που λένε τι να κάνετε.",
+  "tr": "Sayı sayı fark, sayılarınızın nereden geldiği, side-out, break point. Ve ne yapılacağını söyleyen iki kart.",
+  "nl": "Het verschil punt per punt, waar uw punten vandaan komen, side-out, breakpoint. En twee kaarten die zeggen wat u moet doen."
  },
  "coach.15": {
   "fr": "Set gagné 25-22 : « le break point et le service font la différence »",
-  "en": "Set won 25-22: “break point and serve make the difference”"
+  "en": "Set won 25-22: “break point and serve make the difference”",
+  "de": "Satz 25-22 gewonnen: „Breakpoint und Aufschlag machen den Unterschied“",
+  "it": "Set vinto 25-22: « break point e servizio fanno la differenza »",
+  "es": "Set ganado 25-22: « el break point y el saque marcan la diferencia »",
+  "pl": "Set wygrany 25-22: „break point i zagrywka robią różnicę”",
+  "el": "Σετ που κερδήθηκε 25-22: «το break point και το σερβίς κάνουν τη διαφορά»",
+  "tr": "Set 25-22 kazanıldı: “break point ve servis farkı yaratıyor”",
+  "nl": "Set gewonnen met 25-22: “breakpoint en service maken het verschil”"
  },
  "coach.16": {
   "fr": "À corriger : la rotation P5, 2 rallyes gagnés sur 9",
-  "en": "To fix: rotation P5, 2 rallies won out of 9"
+  "en": "To fix: rotation P5, 2 rallies won out of 9",
+  "de": "Zu korrigieren: Rotation P5, 2 von 9 Ballwechseln gewonnen",
+  "it": "Da correggere: rotazione P5, 2 scambi vinti su 9",
+  "es": "A corregir: rotación P5, 2 jugadas ganadas de 9",
+  "pl": "Do poprawy: rotacja P5, 2 wygrane akcje z 9",
+  "el": "Προς διόρθωση: περιστροφή P5, 2 φάσεις κερδισμένες στις 9",
+  "tr": "Düzeltilecek: P5 rotasyonu, 9 rallinin 2'si kazanıldı",
+  "nl": "Te verbeteren: rotatie P5, 2 van 9 rally's gewonnen"
  },
  "coach.17": {
   "fr": "À exploiter : la joueuse #9, la plus efficace du set",
-  "en": "To use: player #9, the most efficient of the set"
+  "en": "To use: player #9, the most efficient of the set",
+  "de": "Zu nutzen: Spieler Nr. 9, der effizienteste des Satzes",
+  "it": "Da sfruttare: giocatore n. 9, il più efficace del set",
+  "es": "A aprovechar: jugador n.º 9, el más eficaz del set",
+  "pl": "Do wykorzystania: zawodnik nr 9, najskuteczniejszy w secie",
+  "el": "Προς αξιοποίηση: παίκτης αρ. 9, ο πιο αποτελεσματικός του σετ",
+  "tr": "Değerlendirilecek: 9 numaralı oyuncu, setin en verimlisi",
+  "nl": "Te benutten: speler nr. 9, de efficiëntste van de set"
  },
  "coach.18": {
   "fr": "Le set en un seul écran",
-  "en": "The set on one screen"
+  "en": "The set on one screen",
+  "de": "Der Satz auf einem Bildschirm",
+  "it": "Il set in una schermata",
+  "es": "El set en una pantalla",
+  "pl": "Set na jednym ekranie",
+  "el": "Το σετ σε μία οθόνη",
+  "tr": "Set tek ekranda",
+  "nl": "De set op één scherm"
  },
  "coach.19": {
   "fr": "Le terrain, en direct",
-  "en": "The court, live"
+  "en": "The court, live",
+  "de": "Das Spielfeld, live",
+  "it": "Il campo, in diretta",
+  "es": "La pista, en directo",
+  "pl": "Boisko, na żywo",
+  "el": "Το γήπεδο, ζωντανά",
+  "tr": "Saha, canlı",
+  "nl": "Het veld, live"
  },
  "coach.20": {
   "fr": "Les six joueuses sur le terrain, chacune avec ses points, ses erreurs et son efficacité, colorées bon, à surveiller ou en difficulté.",
-  "en": "The six players on court, each with points, errors and efficiency, coloured good, watch or difficulty."
+  "en": "The six players on court, each with points, errors and efficiency, coloured good, watch or difficulty.",
+  "de": "Die sechs Spieler auf dem Feld, jeder mit Punkten, Fehlern und Effizienz, gefärbt nach gut, beobachten oder Schwierigkeit.",
+  "it": "I sei giocatori in campo, ciascuno con punti, errori ed efficacia, colorati bene, da seguire o in difficoltà.",
+  "es": "Los seis jugadores en pista, cada uno con puntos, errores y eficacia, en color según bien, a vigilar o dificultad.",
+  "pl": "Sześciu zawodników na boisku, każdy z punktami, błędami i skutecznością, w kolorach: dobrze, do obserwacji, trudność.",
+  "el": "Οι έξι παίκτες στο γήπεδο, ο καθένας με πόντους, λάθη και αποτελεσματικότητα, χρωματισμένοι: καλά, προσοχή ή δυσκολία.",
+  "tr": "Sahadaki altı oyuncu, her biri sayıları, hataları ve verimiyle; iyi, dikkat ya da zorluk renkleriyle.",
+  "nl": "De zes spelers op het veld, elk met punten, fouten en efficiëntie, gekleurd als goed, opletten of moeite."
  },
  "coach.21": {
   "fr": "Rotation, phase de service, side-out et break point",
-  "en": "Rotation, serve phase, side-out and break point"
+  "en": "Rotation, serve phase, side-out and break point",
+  "de": "Rotation, Aufschlagphase, Side-out und Breakpoint",
+  "it": "Rotazione, fase di servizio, cambio palla e break point",
+  "es": "Rotación, fase de saque, side-out y break point",
+  "pl": "Rotacja, faza zagrywki, side-out i break point",
+  "el": "Περιστροφή, φάση σερβίς, side-out και break point",
+  "tr": "Rotasyon, servis evresi, side-out ve break point",
+  "nl": "Rotatie, servicefase, side-out en breakpoint"
  },
  "coach.22": {
   "fr": "Les 12 derniers rallyes en un coup d&#x27;œil",
-  "en": "The last 12 rallies at a glance"
+  "en": "The last 12 rallies at a glance",
+  "de": "Die letzten 12 Ballwechsel auf einen Blick",
+  "it": "Gli ultimi 12 scambi a colpo d'occhio",
+  "es": "Las últimas 12 jugadas de un vistazo",
+  "pl": "Ostatnie 12 akcji w jednym spojrzeniu",
+  "el": "Οι τελευταίες 12 φάσεις με μια ματιά",
+  "tr": "Son 12 ralli bir bakışta",
+  "nl": "De laatste 12 rally's in één oogopslag"
  },
  "coach.23": {
   "fr": "Réception, défense, attaque, bloc par joueuse",
-  "en": "Reception, defence, attack, block per player"
+  "en": "Reception, defence, attack, block per player",
+  "de": "Annahme, Abwehr, Angriff, Block pro Spieler",
+  "it": "Ricezione, difesa, attacco, muro per giocatore",
+  "es": "Recepción, defensa, ataque, bloqueo por jugador",
+  "pl": "Przyjęcie, obrona, atak, blok na zawodnika",
+  "el": "Υποδοχή, άμυνα, επίθεση, μπλοκ ανά παίκτη",
+  "tr": "Oyuncu başına manşet, savunma, hücum, blok",
+  "nl": "Receptie, verdediging, aanval, blok per speler"
  },
  "coach.24": {
   "fr": "Le terrain, en direct",
-  "en": "The court, live"
+  "en": "The court, live",
+  "de": "Das Spielfeld, live",
+  "it": "Il campo, in diretta",
+  "es": "La pista, en directo",
+  "pl": "Boisko, na żywo",
+  "el": "Το γήπεδο, ζωντανά",
+  "tr": "Saha, canlı",
+  "nl": "Het veld, live"
  },
  "coach.25": {
   "fr": "Quelle rotation vous coûte des points ?",
-  "en": "Which rotation costs you points?"
+  "en": "Which rotation costs you points?",
+  "de": "Welche Rotation kostet Sie Punkte?",
+  "it": "Quale rotazione ti costa punti?",
+  "es": "¿Qué rotación te cuesta puntos?",
+  "pl": "Która rotacja kosztuje cię punkty?",
+  "el": "Ποια περιστροφή σάς κοστίζει πόντους;",
+  "tr": "Hangi rotasyon size sayı kaybettiriyor?",
+  "nl": "Welke rotatie kost u punten?"
  },
  "coach.26": {
   "fr": "Pour chaque rotation P1 à P6 : side-out, break point, attaque et bonnes réceptions. La faiblesse saute aux yeux.",
-  "en": "For each rotation P1 to P6: side-out, break point, attack and good receptions. The weakness jumps out."
+  "en": "For each rotation P1 to P6: side-out, break point, attack and good receptions. The weakness jumps out.",
+  "de": "Für jede Rotation P1 bis P6: Side-out, Breakpoint, Angriff und gute Annahmen. Die Schwäche springt ins Auge.",
+  "it": "Per ogni rotazione da P1 a P6: cambio palla, break point, attacco e ricezioni buone. Il punto debole salta all'occhio.",
+  "es": "Para cada rotación de P1 a P6: side-out, break point, ataque y recepciones buenas. El punto débil salta a la vista.",
+  "pl": "Dla każdej rotacji od P1 do P6: side-out, break point, atak i dobre przyjęcia. Słabość od razu rzuca się w oczy.",
+  "el": "Για κάθε περιστροφή από P1 έως P6: side-out, break point, επίθεση και καλές υποδοχές. Η αδυναμία φαίνεται αμέσως.",
+  "tr": "P1'den P6'ya her rotasyon için: side-out, break point, hücum ve iyi manşetler. Zayıf nokta hemen göze çarpar.",
+  "nl": "Voor elke rotatie van P1 tot P6: side-out, breakpoint, aanval en goede recepties. De zwakte springt eruit."
  },
  "coach.27": {
   "fr": "P5 : −5 rallyes, la rotation à travailler",
-  "en": "P5: −5 rallies, the rotation to work on"
+  "en": "P5: −5 rallies, the rotation to work on",
+  "de": "P5: −5 Ballwechsel, die Rotation zum Üben",
+  "it": "P5: −5 scambi, la rotazione da lavorare",
+  "es": "P5: −5 jugadas, la rotación a trabajar",
+  "pl": "P5: −5 akcji, rotacja do przepracowania",
+  "el": "P5: −5 φάσεις, η περιστροφή για δουλειά",
+  "tr": "P5: −5 ralli, çalışılacak rotasyon",
+  "nl": "P5: −5 rally's, de rotatie om aan te werken"
  },
  "coach.28": {
   "fr": "Comparaison consolidée ou détail",
-  "en": "Consolidated comparison or detail"
+  "en": "Consolidated comparison or detail",
+  "de": "Zusammengefasster Vergleich oder Detail",
+  "it": "Confronto consolidato o dettaglio",
+  "es": "Comparación consolidada o detalle",
+  "pl": "Porównanie zbiorcze lub szczegół",
+  "el": "Συγκεντρωτική σύγκριση ή λεπτομέρεια",
+  "tr": "Toplu karşılaştırma ya da ayrıntı",
+  "nl": "Samengevatte vergelijking of detail"
  },
  "coach.29": {
   "fr": "Vue sur le set, le match ou les 10 derniers rallyes",
-  "en": "View on the set, the match or the last 10 rallies"
+  "en": "View on the set, the match or the last 10 rallies",
+  "de": "Ansicht über den Satz, das Spiel oder die letzten 10 Ballwechsel",
+  "it": "Vista sul set, sulla partita o sugli ultimi 10 scambi",
+  "es": "Vista del set, del partido o de las últimas 10 jugadas",
+  "pl": "Widok seta, meczu lub ostatnich 10 akcji",
+  "el": "Προβολή για το σετ, τον αγώνα ή τις τελευταίες 10 φάσεις",
+  "tr": "Set, maç ya da son 10 ralli üzerinden görünüm",
+  "nl": "Weergave over de set, de wedstrijd of de laatste 10 rally's"
  },
  "coach.30": {
   "fr": "Quelle rotation vous coûte des points ?",
-  "en": "Which rotation costs you points?"
+  "en": "Which rotation costs you points?",
+  "de": "Welche Rotation kostet Sie Punkte?",
+  "it": "Quale rotazione ti costa punti?",
+  "es": "¿Qué rotación te cuesta puntos?",
+  "pl": "Która rotacja kosztuje cię punkty?",
+  "el": "Ποια περιστροφή σάς κοστίζει πόντους;",
+  "tr": "Hangi rotasyon size sayı kaybettiriyor?",
+  "nl": "Welke rotatie kost u punten?"
  },
  "coach.31": {
   "fr": "Les alertes, avant que le set bascule",
-  "en": "Alerts, before the set turns"
+  "en": "Alerts, before the set turns",
+  "de": "Hinweise, bevor der Satz kippt",
+  "it": "Avvisi, prima che il set giri",
+  "es": "Alertas, antes de que cambie el set",
+  "pl": "Alerty, zanim set się odwróci",
+  "el": "Ειδοποιήσεις, πριν γυρίσει το σετ",
+  "tr": "Uyarılar, set dönmeden önce",
+  "nl": "Waarschuwingen, voordat de set kantelt"
  },
  "coach.32": {
   "fr": "Le service adverse cible la joueuse #8 : 6 des 9 derniers services. L&#x27;appli le signale, avec les faits, jamais des suppositions.",
-  "en": "The opponent’s serve targets player #8: 6 of the last 9 serves. The app flags it, with the facts, never guesses."
+  "en": "The opponent’s serve targets player #8: 6 of the last 9 serves. The app flags it, with the facts, never guesses.",
+  "de": "Der Aufschlag des Gegners zielt auf Spieler Nr. 8: 6 der letzten 9 Aufschläge. Die App meldet es, mit den Fakten, ohne zu raten.",
+  "it": "Il servizio avversario punta il giocatore n. 8: 6 degli ultimi 9 servizi. L'app lo segnala, con i fatti, senza mai tirare a indovinare.",
+  "es": "El saque rival apunta al jugador n.º 8: 6 de los últimos 9 saques. La app lo avisa, con los hechos, sin adivinar nunca.",
+  "pl": "Zagrywka rywala celuje w zawodnika nr 8: 6 z ostatnich 9 zagrywek. Aplikacja to sygnalizuje, na podstawie faktów, nigdy nie zgaduje.",
+  "el": "Το σερβίς του αντιπάλου στοχεύει τον παίκτη αρ. 8: 6 από τα τελευταία 9 σερβίς. Η εφαρμογή το επισημαίνει, με τα γεγονότα, χωρίς ποτέ να μαντεύει.",
+  "tr": "Rakibin servisi 8 numaralı oyuncuyu hedef alıyor: son 9 servisin 6'sı. Uygulama bunu gerçeklerle bildirir, asla tahmin yürütmez.",
+  "nl": "De service van de tegenstander viseert speler nr. 8: 6 van de laatste 9 services. De app meldt het, met de feiten, zonder ooit te gokken."
  },
  "coach.33": {
   "fr": "Service ciblé, rotation à surveiller",
-  "en": "Targeted serve, rotation to watch"
+  "en": "Targeted serve, rotation to watch",
+  "de": "Gezielter Aufschlag, Rotation im Blick behalten",
+  "it": "Servizio mirato, rotazione da tenere d'occhio",
+  "es": "Saque dirigido, rotación a vigilar",
+  "pl": "Zagrywka celowana, rotacja do obserwacji",
+  "el": "Στοχευμένο σερβίς, περιστροφή υπό παρακολούθηση",
+  "tr": "Hedefli servis, izlenecek rotasyon",
+  "nl": "Gerichte service, rotatie om in de gaten te houden"
  },
  "coach.34": {
   "fr": "Séries de points adverses détectées",
-  "en": "Opponent runs of points detected"
+  "en": "Opponent runs of points detected",
+  "de": "Punkteserien des Gegners erkannt",
+  "it": "Serie di punti avversarie rilevate",
+  "es": "Rachas de puntos rivales detectadas",
+  "pl": "Wykryte serie punktów rywala",
+  "el": "Εντοπισμένα σερί πόντων του αντιπάλου",
+  "tr": "Rakibin sayı serileri tespit edildi",
+  "nl": "Puntenreeksen van de tegenstander herkend"
  },
  "coach.35": {
   "fr": "Historique des alertes du set",
-  "en": "History of the set’s alerts"
+  "en": "History of the set’s alerts",
+  "de": "Verlauf der Hinweise des Satzes",
+  "it": "Storico degli avvisi del set",
+  "es": "Historial de las alertas del set",
+  "pl": "Historia alertów seta",
+  "el": "Ιστορικό των ειδοποιήσεων του σετ",
+  "tr": "Setin uyarı geçmişi",
+  "nl": "Geschiedenis van de waarschuwingen van de set"
  },
  "coach.36": {
   "fr": "Les alertes, avant que le set bascule",
-  "en": "Alerts, before the set turns"
+  "en": "Alerts, before the set turns",
+  "de": "Hinweise, bevor der Satz kippt",
+  "it": "Avvisi, prima che il set giri",
+  "es": "Alertas, antes de que cambie el set",
+  "pl": "Alerty, zanim set się odwróci",
+  "el": "Ειδοποιήσεις, πριν γυρίσει το σετ",
+  "tr": "Uyarılar, set dönmeden önce",
+  "nl": "Waarschuwingen, voordat de set kantelt"
  },
  "coach.37": {
   "fr": "La causerie de fin de set, prête",
-  "en": "The end-of-set talk, ready"
+  "en": "The end-of-set talk, ready",
+  "de": "Die Ansprache am Satzende, fertig",
+  "it": "Il discorso di fine set, pronto",
+  "es": "La charla de final de set, lista",
+  "pl": "Odprawa po secie, gotowa",
+  "el": "Η ομιλία στο τέλος του σετ, έτοιμη",
+  "tr": "Set sonu konuşması, hazır",
+  "nl": "De bespreking na de set, klaar"
  },
  "coach.38": {
   "fr": "Écart de score rallye par rallye, séries adverses de 3-0 et 4-0, side-out, break point, fautes directes et série maximale.",
-  "en": "Score gap rally by rally, opponent runs of 3-0 and 4-0, side-out, break point, direct faults and longest run."
+  "en": "Score gap rally by rally, opponent runs of 3-0 and 4-0, side-out, break point, direct faults and longest run.",
+  "de": "Abstand Ballwechsel für Ballwechsel, Serien des Gegners von 3-0 und 4-0, Side-out, Breakpoint, direkte Fehler und längste Serie.",
+  "it": "Distacco scambio per scambio, serie avversarie di 3-0 e 4-0, cambio palla, break point, falli diretti e serie più lunga.",
+  "es": "Diferencia jugada a jugada, rachas rivales de 3-0 y 4-0, side-out, break point, errores directos y racha más larga.",
+  "pl": "Różnica akcja po akcji, serie rywala 3-0 i 4-0, side-out, break point, błędy bezpośrednie i najdłuższa seria.",
+  "el": "Διαφορά φάση προς φάση, σερί του αντιπάλου 3-0 και 4-0, side-out, break point, άμεσα λάθη και μεγαλύτερο σερί.",
+  "tr": "Ralli ralli fark, rakibin 3-0 ve 4-0 serileri, side-out, break point, doğrudan hatalar ve en uzun seri.",
+  "nl": "Verschil rally per rally, reeksen van de tegenstander van 3-0 en 4-0, side-out, breakpoint, directe fouten en langste reeks."
  },
  "coach.39": {
   "fr": "Score, écart, causes, constats",
-  "en": "Score, gap, causes, findings"
+  "en": "Score, gap, causes, findings",
+  "de": "Spielstand, Abstand, Ursachen, Erkenntnisse",
+  "it": "Punteggio, distacco, cause, constatazioni",
+  "es": "Marcador, diferencia, causas, conclusiones",
+  "pl": "Wynik, różnica, przyczyny, wnioski",
+  "el": "Σκορ, διαφορά, αιτίες, διαπιστώσεις",
+  "tr": "Skor, fark, nedenler, tespitler",
+  "nl": "Stand, verschil, oorzaken, vaststellingen"
  },
  "coach.40": {
   "fr": "Rotations, joueuses, pistes de travail",
-  "en": "Rotations, players, work areas"
+  "en": "Rotations, players, work areas",
+  "de": "Rotationen, Spieler, Arbeitsbereiche",
+  "it": "Rotazioni, giocatori, aree di lavoro",
+  "es": "Rotaciones, jugadores, áreas de trabajo",
+  "pl": "Rotacje, zawodnicy, obszary do pracy",
+  "el": "Περιστροφές, παίκτες, τομείς δουλειάς",
+  "tr": "Rotasyonlar, oyuncular, çalışma alanları",
+  "nl": "Rotaties, spelers, werkpunten"
  },
  "coach.41": {
   "fr": "À chaque fin de set, le bilan est déjà écrit",
-  "en": "At every set end, the review is already written"
+  "en": "At every set end, the review is already written",
+  "de": "Am Ende jedes Satzes ist die Bilanz schon geschrieben",
+  "it": "A ogni fine set, il bilancio è già scritto",
+  "es": "Al final de cada set, el resumen ya está escrito",
+  "pl": "Po każdym secie podsumowanie jest już napisane",
+  "el": "Στο τέλος κάθε σετ, ο απολογισμός είναι ήδη γραμμένος",
+  "tr": "Her set sonunda özet zaten yazılmış",
+  "nl": "Na elke set is het overzicht al geschreven"
  },
  "coach.42": {
   "fr": "La causerie de fin de set, prête",
-  "en": "The end-of-set talk, ready"
+  "en": "The end-of-set talk, ready",
+  "de": "Die Ansprache am Satzende, fertig",
+  "it": "Il discorso di fine set, pronto",
+  "es": "La charla de final de set, lista",
+  "pl": "Odprawa po secie, gotowa",
+  "el": "Η ομιλία στο τέλος του σετ, έτοιμη",
+  "tr": "Set sonu konuşması, hazır",
+  "nl": "De bespreking na de set, klaar"
  },
  "coach.43": {
   "fr": "Chaque joueuse, d&#x27;un coup d&#x27;œil",
-  "en": "Every player at a glance"
+  "en": "Every player at a glance",
+  "de": "Alle Spieler auf einen Blick",
+  "it": "Tutti i giocatori a colpo d'occhio",
+  "es": "Todos los jugadores de un vistazo",
+  "pl": "Wszyscy zawodnicy w jednym spojrzeniu",
+  "el": "Όλοι οι παίκτες με μια ματιά",
+  "tr": "Tüm oyuncular bir bakışta",
+  "nl": "Alle spelers in één oogopslag"
  },
  "coach.44": {
   "fr": "Niveau bon, à surveiller ou difficulté, et tendance en hausse ou en baisse, par fondamental : attaque, réception, défense, service.",
-  "en": "Level good, watch or difficulty, and trend rising or falling, per skill: attack, reception, defence, serve."
+  "en": "Level good, watch or difficulty, and trend rising or falling, per skill: attack, reception, defence, serve.",
+  "de": "Niveau gut, beobachten oder Schwierigkeit, und Tendenz steigend oder fallend, pro Element: Angriff, Annahme, Abwehr, Aufschlag.",
+  "it": "Livello bene, da seguire o in difficoltà, e tendenza in crescita o in calo, per fondamentale: attacco, ricezione, difesa, servizio.",
+  "es": "Nivel bien, a vigilar o dificultad, y tendencia al alza o a la baja, por fundamento: ataque, recepción, defensa, saque.",
+  "pl": "Poziom dobrze, do obserwacji lub trudność, i trend rosnący lub malejący, dla każdego elementu: atak, przyjęcie, obrona, zagrywka.",
+  "el": "Επίπεδο καλά, προσοχή ή δυσκολία, και τάση ανοδική ή καθοδική, ανά στοιχείο: επίθεση, υποδοχή, άμυνα, σερβίς.",
+  "tr": "Beceri başına iyi, dikkat ya da zorluk seviyesi ve yükselen ya da düşen eğilim: hücum, manşet, savunma, servis.",
+  "nl": "Niveau goed, opletten of moeite, en trend stijgend of dalend, per onderdeel: aanval, receptie, verdediging, service."
  },
  "coach.45": {
   "fr": "Filtre par poste",
-  "en": "Filter by position"
+  "en": "Filter by position",
+  "de": "Nach Position filtern",
+  "it": "Filtro per ruolo",
+  "es": "Filtrar por puesto",
+  "pl": "Filtr według pozycji",
+  "el": "Φίλτρο ανά θέση",
+  "tr": "Mevkiye göre filtre",
+  "nl": "Filteren op positie"
  },
  "coach.46": {
   "fr": "Tendance du match visible sur chaque carte",
-  "en": "Match trend shown on each card"
+  "en": "Match trend shown on each card",
+  "de": "Tendenz des Spiels auf jeder Karte",
+  "it": "Tendenza della partita su ogni scheda",
+  "es": "Tendencia del partido en cada tarjeta",
+  "pl": "Trend meczu na każdej karcie",
+  "el": "Τάση του αγώνα σε κάθε κάρτα",
+  "tr": "Her kartta maçın eğilimi",
+  "nl": "Trend van de wedstrijd op elke kaart"
  },
  "coach.47": {
   "fr": "Fiche joueuse et duel entre deux joueuses du même poste",
-  "en": "Player sheet and duel between two players of the same position"
+  "en": "Player sheet and duel between two players of the same position",
+  "de": "Spielerblatt und Duell zweier Spieler derselben Position",
+  "it": "Scheda giocatore e duello tra due giocatori dello stesso ruolo",
+  "es": "Ficha del jugador y duelo entre dos jugadores del mismo puesto",
+  "pl": "Karta zawodnika i pojedynek dwóch zawodników na tej samej pozycji",
+  "el": "Καρτέλα παίκτη και μονομαχία δύο παικτών της ίδιας θέσης",
+  "tr": "Oyuncu kartı ve aynı mevkideki iki oyuncunun düellosu",
+  "nl": "Spelersfiche en duel tussen twee spelers op dezelfde positie"
  },
  "coach.48": {
   "fr": "Chaque joueuse, d&#x27;un coup d&#x27;œil",
-  "en": "Every player at a glance"
+  "en": "Every player at a glance",
+  "de": "Alle Spieler auf einen Blick",
+  "it": "Tutti i giocatori a colpo d'occhio",
+  "es": "Todos los jugadores de un vistazo",
+  "pl": "Wszyscy zawodnicy w jednym spojrzeniu",
+  "el": "Όλοι οι παίκτες με μια ματιά",
+  "tr": "Tüm oyuncular bir bakışta",
+  "nl": "Alle spelers in één oogopslag"
  },
  "coach.49": {
   "fr": "Toute la joueuse, sur une page",
-  "en": "The whole player, on one page"
+  "en": "The whole player, on one page",
+  "de": "Der ganze Spieler auf einer Seite",
+  "it": "Tutto il giocatore, su una pagina",
+  "es": "Todo el jugador, en una página",
+  "pl": "Cały zawodnik na jednej stronie",
+  "el": "Όλος ο παίκτης, σε μία σελίδα",
+  "tr": "Oyuncunun tamamı, tek sayfada",
+  "nl": "De hele speler, op één pagina"
  },
  "coach.50": {
   "fr": "Attaque, réception, défense, service, bloc, implication : chaque fondamental avec sa courbe, sa couleur de niveau et sa tendance, sur le set, le match ou les 10 derniers rallyes.",
-  "en": "Attack, reception, defence, serve, block, involvement: each skill with its curve, its level colour and its trend, over the set, the match or the last 10 rallies."
+  "en": "Attack, reception, defence, serve, block, involvement: each skill with its curve, its level colour and its trend, over the set, the match or the last 10 rallies.",
+  "de": "Angriff, Annahme, Abwehr, Aufschlag, Block, Beteiligung: jedes Element mit seiner Kurve, seiner Niveaufarbe und seiner Tendenz, über den Satz, das Spiel oder die letzten 10 Ballwechsel.",
+  "it": "Attacco, ricezione, difesa, servizio, muro, coinvolgimento: ogni fondamentale con la sua curva, il colore del livello e la tendenza, sul set, sulla partita o sugli ultimi 10 scambi.",
+  "es": "Ataque, recepción, defensa, saque, bloqueo, implicación: cada fundamento con su curva, su color de nivel y su tendencia, en el set, el partido o las últimas 10 jugadas.",
+  "pl": "Atak, przyjęcie, obrona, zagrywka, blok, zaangażowanie: każdy element z krzywą, kolorem poziomu i trendem, w secie, w meczu lub w ostatnich 10 akcjach.",
+  "el": "Επίθεση, υποδοχή, άμυνα, σερβίς, μπλοκ, συμμετοχή: κάθε στοιχείο με την καμπύλη του, το χρώμα επιπέδου και την τάση του, για το σετ, τον αγώνα ή τις τελευταίες 10 φάσεις.",
+  "tr": "Hücum, manşet, savunma, servis, blok, katılım: her beceri eğrisiyle, seviye rengiyle ve eğilimiyle; set, maç ya da son 10 ralli üzerinden.",
+  "nl": "Aanval, receptie, verdediging, service, blok, betrokkenheid: elk onderdeel met zijn curve, zijn niveaukleur en zijn trend, over de set, de wedstrijd of de laatste 10 rally's."
  },
  "coach.51": {
   "fr": "Position sur le terrain et momentum du match",
-  "en": "Court position and match momentum"
+  "en": "Court position and match momentum",
+  "de": "Position auf dem Feld und Momentum des Spiels",
+  "it": "Posizione in campo e momentum della partita",
+  "es": "Posición en pista y momentum del partido",
+  "pl": "Pozycja na boisku i momentum meczu",
+  "el": "Θέση στο γήπεδο και momentum του αγώνα",
+  "tr": "Sahadaki konum ve maçın momentumu",
+  "nl": "Positie op het veld en momentum van de wedstrijd"
  },
  "coach.52": {
   "fr": "Onglets Attaque, Réception, Service, Impact, Match",
-  "en": "Tabs Attack, Reception, Serve, Impact, Match"
+  "en": "Tabs Attack, Reception, Serve, Impact, Match",
+  "de": "Reiter Angriff, Annahme, Aufschlag, Wirkung, Spiel",
+  "it": "Schede Attacco, Ricezione, Servizio, Impatto, Partita",
+  "es": "Pestañas Ataque, Recepción, Saque, Impacto, Partido",
+  "pl": "Zakładki Atak, Przyjęcie, Zagrywka, Wpływ, Mecz",
+  "el": "Καρτέλες Επίθεση, Υποδοχή, Σερβίς, Επίδραση, Αγώνας",
+  "tr": "Hücum, Manşet, Servis, Etki, Maç sekmeleri",
+  "nl": "Tabbladen Aanval, Receptie, Service, Impact, Wedstrijd"
  },
  "coach.53": {
   "fr": "Comparer avec une autre joueuse, exporter la fiche",
-  "en": "Compare with another player, export the sheet"
+  "en": "Compare with another player, export the sheet",
+  "de": "Mit einem anderen Spieler vergleichen, das Blatt exportieren",
+  "it": "Confrontare con un altro giocatore, esportare la scheda",
+  "es": "Comparar con otro jugador, exportar la ficha",
+  "pl": "Porównanie z innym zawodnikiem, eksport karty",
+  "el": "Σύγκριση με άλλον παίκτη, εξαγωγή της καρτέλας",
+  "tr": "Başka bir oyuncuyla karşılaştırma, kartı dışa aktarma",
+  "nl": "Vergelijken met een andere speler, de fiche exporteren"
  },
  "coach.54": {
   "fr": "Toute la joueuse, sur une page",
-  "en": "The whole player, on one page"
+  "en": "The whole player, on one page",
+  "de": "Der ganze Spieler auf einer Seite",
+  "it": "Tutto il giocatore, su una pagina",
+  "es": "Todo el jugador, en una página",
+  "pl": "Cały zawodnik na jednej stronie",
+  "el": "Όλος ο παίκτης, σε μία σελίδα",
+  "tr": "Oyuncunun tamamı, tek sayfada",
+  "nl": "De hele speler, op één pagina"
  },
  "coach.55": {
   "fr": "Deux joueuses du même poste, face à face",
-  "en": "Two players of the same position, face to face"
+  "en": "Two players of the same position, face to face",
+  "de": "Zwei Spieler derselben Position, Auge in Auge",
+  "it": "Due giocatori dello stesso ruolo, faccia a faccia",
+  "es": "Dos jugadores del mismo puesto, cara a cara",
+  "pl": "Dwóch zawodników na tej samej pozycji, twarzą w twarz",
+  "el": "Δύο παίκτες της ίδιας θέσης, πρόσωπο με πρόσωπο",
+  "tr": "Aynı mevkideki iki oyuncu, karşı karşıya",
+  "nl": "Twee spelers op dezelfde positie, oog in oog"
  },
  "coach.56": {
   "fr": "Les deux courbes sur le même graphique : trait plein pour A, tirets pour B. On voit qui tient mieux sa réception ou son attaque, rallye après rallye.",
-  "en": "Both curves on the same chart: solid line for A, dashes for B. You see who holds reception or attack better, rally after rally."
+  "en": "Both curves on the same chart: solid line for A, dashes for B. You see who holds reception or attack better, rally after rally.",
+  "de": "Beide Kurven im selben Diagramm: durchgezogene Linie für A, gestrichelt für B. Sie sehen, wer Annahme oder Angriff besser hält, Ballwechsel für Ballwechsel.",
+  "it": "Le due curve sullo stesso grafico: linea continua per A, tratteggio per B. Vedi chi tiene meglio la ricezione o l'attacco, scambio dopo scambio.",
+  "es": "Las dos curvas en el mismo gráfico: línea continua para A, discontinua para B. Ves quién sostiene mejor la recepción o el ataque, jugada tras jugada.",
+  "pl": "Obie krzywe na tym samym wykresie: linia ciągła dla A, przerywana dla B. Widzisz, kto lepiej trzyma przyjęcie lub atak, akcja po akcji.",
+  "el": "Οι δύο καμπύλες στο ίδιο γράφημα: συνεχής γραμμή για τον A, διακεκομμένη για τον B. Βλέπετε ποιος κρατά καλύτερα την υποδοχή ή την επίθεση, φάση με τη φάση.",
+  "tr": "İki eğri aynı grafikte: A için düz çizgi, B için kesikli. Manşeti ya da hücumu kimin daha iyi tuttuğunu ralli ralli görürsünüz.",
+  "nl": "Beide curves op dezelfde grafiek: volle lijn voor A, streepjes voor B. U ziet wie de receptie of de aanval beter volhoudt, rally na rally."
  },
  "coach.57": {
   "fr": "Indicateurs, attaque, zones, réception, service, moments",
-  "en": "Indicators, attack, zones, reception, serve, moments"
+  "en": "Indicators, attack, zones, reception, serve, moments",
+  "de": "Kennzahlen, Angriff, Zonen, Annahme, Aufschlag, Momente",
+  "it": "Indicatori, attacco, zone, ricezione, servizio, momenti",
+  "es": "Indicadores, ataque, zonas, recepción, saque, momentos",
+  "pl": "Wskaźniki, atak, strefy, przyjęcie, zagrywka, momenty",
+  "el": "Δείκτες, επίθεση, ζώνες, υποδοχή, σερβίς, στιγμές",
+  "tr": "Göstergeler, hücum, bölgeler, manşet, servis, anlar",
+  "nl": "Indicatoren, aanval, zones, receptie, service, momenten"
  },
  "coach.58": {
   "fr": "Seuils du poste identiques pour les deux",
-  "en": "Same position thresholds for both"
+  "en": "Same position thresholds for both",
+  "de": "Gleiche Positionsschwellen für beide",
+  "it": "Stesse soglie di ruolo per entrambi",
+  "es": "Mismos umbrales de puesto para ambos",
+  "pl": "Te same progi pozycji dla obu",
+  "el": "Ίδια όρια θέσης και για τους δύο",
+  "tr": "İkisi için de aynı mevki eşikleri",
+  "nl": "Dezelfde positiedrempels voor beiden"
  },
  "coach.59": {
   "fr": "Des faits côte à côte, pas de verdict",
-  "en": "Facts side by side, no verdict"
+  "en": "Facts side by side, no verdict",
+  "de": "Fakten nebeneinander, kein Urteil",
+  "it": "Fatti affiancati, nessun verdetto",
+  "es": "Hechos lado a lado, sin veredicto",
+  "pl": "Fakty obok siebie, bez werdyktu",
+  "el": "Γεγονότα δίπλα-δίπλα, χωρίς ετυμηγορία",
+  "tr": "Yan yana gerçekler, hüküm yok",
+  "nl": "Feiten naast elkaar, geen oordeel"
  },
  "coach.60": {
   "fr": "Deux joueuses du même poste, face à face",
-  "en": "Two players of the same position, face to face"
+  "en": "Two players of the same position, face to face",
+  "de": "Zwei Spieler derselben Position, Auge in Auge",
+  "it": "Due giocatori dello stesso ruolo, faccia a faccia",
+  "es": "Dos jugadores del mismo puesto, cara a cara",
+  "pl": "Dwóch zawodników na tej samej pozycji, twarzą w twarz",
+  "el": "Δύο παίκτες της ίδιας θέσης, πρόσωπο με πρόσωπο",
+  "tr": "Aynı mevkideki iki oyuncu, karşı karşıya",
+  "nl": "Twee spelers op dezelfde positie, oog in oog"
  },
  "coach.61": {
   "fr": "Chaque rallye, chaque touche",
-  "en": "Every rally, every touch"
+  "en": "Every rally, every touch",
+  "de": "Jeder Ballwechsel, jede Berührung",
+  "it": "Ogni scambio, ogni tocco",
+  "es": "Cada jugada, cada toque",
+  "pl": "Każda akcja, każde dotknięcie",
+  "el": "Κάθε φάση, κάθε άγγιγμα",
+  "tr": "Her ralli, her dokunuş",
+  "nl": "Elke rally, elke aanraking"
  },
  "coach.62": {
   "fr": "Une grille qui montre, rallye après rallye, qui a touché la balle et ce qui s&#x27;est passé : point, faute, touche, hors terrain.",
-  "en": "A grid that shows, rally after rally, who touched the ball and what happened: point, fault, touch, out of court."
+  "en": "A grid that shows, rally after rally, who touched the ball and what happened: point, fault, touch, out of court.",
+  "de": "Ein Raster, das Ballwechsel für Ballwechsel zeigt, wer den Ball berührt hat und was passiert ist: Punkt, Fehler, Berührung, Aus.",
+  "it": "Una griglia che mostra, scambio dopo scambio, chi ha toccato la palla e cosa è successo: punto, fallo, tocco, fuori campo.",
+  "es": "Una cuadrícula que muestra, jugada tras jugada, quién tocó el balón y qué pasó: punto, error, toque, fuera.",
+  "pl": "Siatka, która pokazuje, akcja po akcji, kto dotknął piłki i co się stało: punkt, błąd, dotknięcie, aut.",
+  "el": "Ένα πλέγμα που δείχνει, φάση με τη φάση, ποιος άγγιξε την μπάλα και τι έγινε: πόντος, λάθος, άγγιγμα, άουτ.",
+  "tr": "Ralli ralli, topa kimin dokunduğunu ve ne olduğunu gösteren bir tablo: sayı, hata, dokunuş, dışarı.",
+  "nl": "Een raster dat rally na rally toont wie de bal raakte en wat er gebeurde: punt, fout, aanraking, uit."
  },
  "coach.63": {
   "fr": "Ordre des touches, avant et arrière",
-  "en": "Order of touches, front and back"
+  "en": "Order of touches, front and back",
+  "de": "Reihenfolge der Berührungen, vorn und hinten",
+  "it": "Ordine dei tocchi, avanti e dietro",
+  "es": "Orden de los toques, delante y detrás",
+  "pl": "Kolejność dotknięć, przód i tył",
+  "el": "Σειρά αγγιγμάτων, μπροστά και πίσω",
+  "tr": "Dokunuşların sırası, ön ve arka",
+  "nl": "Volgorde van de aanrakingen, voor en achter"
  },
  "coach.64": {
   "fr": "Filtre par poste",
-  "en": "Filter by position"
+  "en": "Filter by position",
+  "de": "Nach Position filtern",
+  "it": "Filtro per ruolo",
+  "es": "Filtrar por puesto",
+  "pl": "Filtr według pozycji",
+  "el": "Φίλτρο ανά θέση",
+  "tr": "Mevkiye göre filtre",
+  "nl": "Filteren op positie"
  },
  "coach.65": {
   "fr": "Lecture chronologique ou inversée",
-  "en": "Chronological or reversed reading"
+  "en": "Chronological or reversed reading",
+  "de": "Chronologische oder umgekehrte Lesart",
+  "it": "Lettura cronologica o inversa",
+  "es": "Lectura cronológica o inversa",
+  "pl": "Odczyt chronologiczny lub odwrócony",
+  "el": "Χρονολογική ή αντίστροφη ανάγνωση",
+  "tr": "Kronolojik ya da ters okuma",
+  "nl": "Chronologisch of omgekeerd lezen"
  },
  "coach.66": {
   "fr": "Chaque rallye, chaque touche",
-  "en": "Every rally, every touch"
+  "en": "Every rally, every touch",
+  "de": "Jeder Ballwechsel, jede Berührung",
+  "it": "Ogni scambio, ogni tocco",
+  "es": "Cada jugada, cada toque",
+  "pl": "Każda akcja, każde dotknięcie",
+  "el": "Κάθε φάση, κάθε άγγιγμα",
+  "tr": "Her ralli, her dokunuş",
+  "nl": "Elke rally, elke aanraking"
  },
  "coach.67": {
   "fr": "Qui fait la différence ?",
-  "en": "Who makes the difference?"
+  "en": "Who makes the difference?",
+  "de": "Wer macht den Unterschied?",
+  "it": "Chi fa la differenza?",
+  "es": "¿Quién marca la diferencia?",
+  "pl": "Kto robi różnicę?",
+  "el": "Ποιος κάνει τη διαφορά;",
+  "tr": "Farkı kim yaratıyor?",
+  "nl": "Wie maakt het verschil?"
  },
  "coach.68": {
   "fr": "Le classement des joueuses par catégorie : attaque, bloc, service, réception. Par set ou sur tout le match, avec l&#x27;efficacité.",
-  "en": "The ranking of players by category: attack, block, serve, reception. By set or over the whole match, with efficiency."
+  "en": "The ranking of players by category: attack, block, serve, reception. By set or over the whole match, with efficiency.",
+  "de": "Die Rangliste der Spieler nach Kategorie: Angriff, Block, Aufschlag, Annahme. Pro Satz oder über das ganze Spiel, mit der Effizienz.",
+  "it": "La classifica dei giocatori per categoria: attacco, muro, servizio, ricezione. Per set o su tutta la partita, con l'efficacia.",
+  "es": "El ranking de jugadores por categoría: ataque, bloqueo, saque, recepción. Por set o en todo el partido, con la eficacia.",
+  "pl": "Ranking zawodników według kategorii: atak, blok, zagrywka, przyjęcie. Na set lub na cały mecz, ze skutecznością.",
+  "el": "Η κατάταξη των παικτών ανά κατηγορία: επίθεση, μπλοκ, σερβίς, υποδοχή. Ανά σετ ή σε όλο τον αγώνα, με την αποτελεσματικότητα.",
+  "tr": "Kategoriye göre oyuncu sıralaması: hücum, blok, servis, manşet. Set başına ya da tüm maç boyunca, verimle birlikte.",
+  "nl": "De ranglijst van de spelers per categorie: aanval, blok, service, receptie. Per set of over de hele wedstrijd, met de efficiëntie."
  },
  "coach.69": {
   "fr": "Meilleures attaquantes et meilleures bloqueuses",
-  "en": "Best attackers and best blockers"
+  "en": "Best attackers and best blockers",
+  "de": "Beste Angreifer und beste Blocker",
+  "it": "Migliori attaccanti e migliori muri",
+  "es": "Mejores atacantes y mejores bloqueadores",
+  "pl": "Najlepsi atakujący i najlepsi blokujący",
+  "el": "Καλύτεροι επιθετικοί και καλύτεροι μπλοκέρ",
+  "tr": "En iyi hücumcular ve en iyi blokçular",
+  "nl": "Beste aanvallers en beste blokkers"
  },
  "coach.70": {
   "fr": "Par set ou sur le match",
-  "en": "By set or over the match"
+  "en": "By set or over the match",
+  "de": "Pro Satz oder über das Spiel",
+  "it": "Per set o sulla partita",
+  "es": "Por set o en el partido",
+  "pl": "Na set lub na mecz",
+  "el": "Ανά σετ ή στον αγώνα",
+  "tr": "Set başına ya da maç boyunca",
+  "nl": "Per set of over de wedstrijd"
  },
  "coach.71": {
   "fr": "Un clic ouvre la fiche de la joueuse",
-  "en": "One click opens the player sheet"
+  "en": "One click opens the player sheet",
+  "de": "Ein Klick öffnet das Spielerblatt",
+  "it": "Un clic apre la scheda giocatore",
+  "es": "Un clic abre la ficha del jugador",
+  "pl": "Jedno kliknięcie otwiera kartę zawodnika",
+  "el": "Ένα κλικ ανοίγει την καρτέλα του παίκτη",
+  "tr": "Bir tıklama oyuncu kartını açar",
+  "nl": "Eén klik opent de spelersfiche"
  },
  "coach.72": {
   "fr": "Qui fait la différence ?",
-  "en": "Who makes the difference?"
+  "en": "Who makes the difference?",
+  "de": "Wer macht den Unterschied?",
+  "it": "Chi fa la differenza?",
+  "es": "¿Quién marca la diferencia?",
+  "pl": "Kto robi różnicę?",
+  "el": "Ποιος κάνει τη διαφορά;",
+  "tr": "Farkı kim yaratıyor?",
+  "nl": "Wie maakt het verschil?"
  },
  "coach.73": {
   "fr": "Touchez un onglet pour explorer · captures d&#x27;un match de démonstration",
-  "en": "Tap a tab to explore · screenshots of a demonstration match"
+  "en": "Tap a tab to explore · screenshots of a demonstration match",
+  "de": "Tippen Sie auf einen Reiter, um zu erkunden · Bildschirmfotos eines Vorführspiels",
+  "it": "Tocca una scheda per esplorare · schermate di una partita dimostrativa",
+  "es": "Toca una pestaña para explorar · capturas de un partido de demostración",
+  "pl": "Dotknij zakładki, aby odkrywać · zrzuty ekranu meczu pokazowego",
+  "el": "Αγγίξτε μια καρτέλα για εξερεύνηση · στιγμιότυπα ενός αγώνα επίδειξης",
+  "tr": "Keşfetmek için bir sekmeye dokunun · bir gösteri maçının ekran görüntüleri",
+  "nl": "Tik op een tabblad om te verkennen · schermafbeeldingen van een demonstratiewedstrijd"
  },
  "console.01": {
   "fr": "CONSOLE DU CLUB",
-  "en": "CLUB CONSOLE"
+  "en": "CLUB CONSOLE",
+  "de": "VEREINSKONSOLE",
+  "it": "CONSOLE DEL CLUB",
+  "es": "CONSOLA DEL CLUB",
+  "pl": "KONSOLA KLUBU",
+  "el": "ΚΟΝΣΟΛΑ ΣΥΛΛΟΓΟΥ",
+  "tr": "KULÜP KONSOLU",
+  "nl": "CLUBCONSOLE"
  },
  "console.02": {
   "fr": "Votre club, <em>100&nbsp;% autonome</em>",
-  "en": "Your club, <em>100% autonomous</em>"
+  "en": "Your club, <em>100% autonomous</em>",
+  "de": "Ihr Verein, <em>100 % eigenständig</em>",
+  "it": "La tua società, <em>100 % autonoma</em>",
+  "es": "Tu club, <em>100 % autónomo</em>",
+  "pl": "Twój klub, <em>w 100% samodzielny</em>",
+  "el": "Ο σύλλογός σας, <em>100 % αυτόνομος</em>",
+  "tr": "Kulübünüz, <em>%100 bağımsız</em>",
+  "nl": "Uw club, <em>100% zelfstandig</em>"
  },
  "console.03": {
   "fr": "Inscrivez votre club en ligne, puis gérez tout vous-même : une console web pour le bureau, des rôles pour le staff, sans demander à personne.",
-  "en": "Register your club online, then run everything yourself: a web console for the board, roles for the staff, no one to ask."
+  "en": "Register your club online, then run everything yourself: a web console for the board, roles for the staff, no one to ask.",
+  "de": "Melden Sie Ihren Verein online an und verwalten Sie dann alles selbst: eine Web-Konsole für den Vorstand, Rollen für das Team, niemanden fragen.",
+  "it": "Iscrivi la tua società online, poi gestisci tutto da solo: una console web per la dirigenza, ruoli per lo staff, nessuno a cui chiedere.",
+  "es": "Registra tu club en línea y luego gestiónalo todo tú: una consola web para la directiva, roles para el equipo técnico, sin pedir nada a nadie.",
+  "pl": "Zarejestruj klub online, a potem zarządzaj wszystkim sam: konsola internetowa dla zarządu, role dla sztabu, nikogo nie trzeba prosić.",
+  "el": "Εγγράψτε τον σύλλογό σας online και μετά διαχειριστείτε τα πάντα μόνοι σας: μια διαδικτυακή κονσόλα για τη διοίκηση, ρόλοι για το επιτελείο, χωρίς να χρειάζεται να ρωτήσετε κανέναν.",
+  "tr": "Kulübünüzü çevrimiçi kaydedin, sonra her şeyi kendiniz yönetin: yönetim kurulu için bir web konsolu, ekip için roller, kimseye sormanız gerekmez.",
+  "nl": "Registreer uw club online en beheer daarna alles zelf: een webconsole voor het bestuur, rollen voor de staf, niemand om iets te vragen."
  },
  "console.04": {
   "fr": "La page Effectif de la console : administrateurs, coachs et marqueurs du club, leurs équipes et les invitations en attente",
-  "en": "The Staff page of the console: the club's administrators, coaches and scorers, their teams and pending invitations"
+  "en": "The Staff page of the console: the club's administrators, coaches and scorers, their teams and pending invitations",
+  "de": "Die Seite Team der Konsole: die Administratoren, Trainer und Scorer des Vereins, ihre Mannschaften und die offenen Einladungen",
+  "it": "La pagina Staff della console: amministratori, allenatori e segnapunti della società, le loro squadre e gli inviti in attesa",
+  "es": "La página Equipo técnico de la consola: los administradores, entrenadores y anotadores del club, sus equipos y las invitaciones pendientes",
+  "pl": "Strona Sztab w konsoli: administratorzy, trenerzy i protokolanci klubu, ich drużyny i oczekujące zaproszenia",
+  "el": "Η σελίδα Επιτελείο της κονσόλας: οι διαχειριστές, οι προπονητές και οι σημειωτές του συλλόγου, οι ομάδες τους και οι εκκρεμείς προσκλήσεις",
+  "tr": "Konsolun Ekip sayfası: kulübün yöneticileri, antrenörleri ve skor görevlileri, takımları ve bekleyen davetler",
+  "nl": "De pagina Staf van de console: de beheerders, coaches en scorers van de club, hun teams en de openstaande uitnodigingen"
  },
  "console.05": {
   "fr": "Le club et son identité",
-  "en": "The club and its identity"
+  "en": "The club and its identity",
+  "de": "Der Verein und seine Identität",
+  "it": "La società e la sua identità",
+  "es": "El club y su identidad",
+  "pl": "Klub i jego tożsamość",
+  "el": "Ο σύλλογος και η ταυτότητά του",
+  "tr": "Kulüp ve kimliği",
+  "nl": "De club en zijn identiteit"
  },
  "console.06": {
   "fr": "Nom, logo, ville, page publique et annuaire : réglés par vous.",
-  "en": "Name, logo, city, public page and directory: set by you."
+  "en": "Name, logo, city, public page and directory: set by you.",
+  "de": "Name, Logo, Stadt, öffentliche Seite und Verzeichnis: von Ihnen festgelegt.",
+  "it": "Nome, logo, città, pagina pubblica e directory: li decidi tu.",
+  "es": "Nombre, escudo, ciudad, página pública y directorio: los decides tú.",
+  "pl": "Nazwa, logo, miasto, strona publiczna i katalog: ustalasz je ty.",
+  "el": "Όνομα, λογότυπο, πόλη, δημόσια σελίδα και κατάλογος: τα ορίζετε εσείς.",
+  "tr": "Ad, logo, şehir, herkese açık sayfa ve dizin: hepsini siz belirlersiniz.",
+  "nl": "Naam, logo, stad, openbare pagina en gids: door u ingesteld."
  },
  "console.07": {
   "fr": "Le staff invité par e-mail",
-  "en": "Staff invited by e-mail"
+  "en": "Staff invited by e-mail",
+  "de": "Team per E-Mail eingeladen",
+  "it": "Staff invitato per e-mail",
+  "es": "Equipo técnico invitado por correo",
+  "pl": "Sztab zapraszany e-mailem",
+  "el": "Επιτελείο προσκεκλημένο μέσω e-mail",
+  "tr": "E-postayla davet edilen ekip",
+  "nl": "Staf uitgenodigd per e-mail"
  },
  "console.08": {
   "fr": "Un lien personnel, valable 7 jours, pour cette adresse seulement. Retirer un membre prend un clic.",
-  "en": "A personal link, valid for 7 days, for that address only. Removing a member takes one click."
+  "en": "A personal link, valid for 7 days, for that address only. Removing a member takes one click.",
+  "de": "Ein persönlicher Link, 7 Tage gültig, nur für diese Adresse. Ein Mitglied entfernen dauert einen Klick.",
+  "it": "Un link personale, valido 7 giorni, solo per quell'indirizzo. Rimuovere un membro richiede un clic.",
+  "es": "Un enlace personal, válido 7 días, solo para esa dirección. Retirar a un miembro lleva un clic.",
+  "pl": "Osobisty link, ważny 7 dni, tylko dla tego adresu. Usunięcie członka to jedno kliknięcie.",
+  "el": "Ένας προσωπικός σύνδεσμος, έγκυρος για 7 ημέρες, μόνο για εκείνη τη διεύθυνση. Η αφαίρεση μέλους θέλει ένα κλικ.",
+  "tr": "Yalnızca o adres için, 7 gün geçerli kişisel bir bağlantı. Bir üyeyi çıkarmak tek tıklama.",
+  "nl": "Een persoonlijke link, 7 dagen geldig, alleen voor dat adres. Een lid verwijderen kost één klik."
  },
  "console.09": {
   "fr": "Équipes et joueurs",
-  "en": "Teams and players"
+  "en": "Teams and players",
+  "de": "Mannschaften und Spieler",
+  "it": "Squadre e giocatori",
+  "es": "Equipos y jugadores",
+  "pl": "Drużyny i zawodnicy",
+  "el": "Ομάδες και παίκτες",
+  "tr": "Takımlar ve oyuncular",
+  "nl": "Teams en spelers"
  },
  "console.10": {
   "fr": "Créer, composer, numéros et postes ; import d’un fichier de joueurs.",
-  "en": "Create, assign, numbers and positions; import a file of players."
+  "en": "Create, assign, numbers and positions; import a file of players.",
+  "de": "Anlegen, zuordnen, Nummern und Positionen; eine Spielerdatei importieren.",
+  "it": "Creare, assegnare, numeri e ruoli; importare un file di giocatori.",
+  "es": "Crear, asignar, dorsales y puestos; importar un archivo de jugadores.",
+  "pl": "Tworzenie, przypisywanie, numery i pozycje; import pliku zawodników.",
+  "el": "Δημιουργία, ανάθεση, αριθμοί και θέσεις· εισαγωγή αρχείου παικτών.",
+  "tr": "Oluşturma, atama, numaralar ve mevkiler; oyuncu dosyası içe aktarma.",
+  "nl": "Aanmaken, toewijzen, nummers en posities; een spelersbestand importeren."
  },
  "console.11": {
   "fr": "Calendrier et publication",
-  "en": "Calendar and publication"
+  "en": "Calendar and publication",
+  "de": "Kalender und Veröffentlichung",
+  "it": "Calendario e pubblicazione",
+  "es": "Calendario y publicación",
+  "pl": "Kalendarz i publikacja",
+  "el": "Ημερολόγιο και δημοσίευση",
+  "tr": "Takvim ve yayın",
+  "nl": "Kalender en publicatie"
  },
  "console.12": {
   "fr": "Les matchs à venir, et les résultats publiés quand vous le décidez.",
-  "en": "Upcoming matches, and results published when you decide."
+  "en": "Upcoming matches, and results published when you decide.",
+  "de": "Kommende Spiele und Ergebnisse, veröffentlicht, wann Sie entscheiden.",
+  "it": "Le prossime partite, e i risultati pubblicati quando decidi tu.",
+  "es": "Los próximos partidos, y los resultados publicados cuando tú decides.",
+  "pl": "Nadchodzące mecze i wyniki publikowane, kiedy zdecydujesz.",
+  "el": "Οι επόμενοι αγώνες και τα αποτελέσματα, δημοσιευμένα όταν αποφασίσετε.",
+  "tr": "Yaklaşan maçlar ve sizin karar verdiğiniz anda yayımlanan sonuçlar.",
+  "nl": "De komende wedstrijden, en de uitslagen gepubliceerd wanneer u beslist."
  },
  "console.13": {
   "fr": "ADMINISTRATEUR",
-  "en": "ADMINISTRATOR"
+  "en": "ADMINISTRATOR",
+  "de": "ADMINISTRATOR",
+  "it": "AMMINISTRATORE",
+  "es": "ADMINISTRADOR",
+  "pl": "ADMINISTRATOR",
+  "el": "ΔΙΑΧΕΙΡΙΣΤΗΣ",
+  "tr": "YÖNETİCİ",
+  "nl": "BEHEERDER"
  },
  "console.14": {
   "fr": "Le bureau du club",
-  "en": "The club board"
+  "en": "The club board",
+  "de": "Der Vereinsvorstand",
+  "it": "La dirigenza della società",
+  "es": "La directiva del club",
+  "pl": "Zarząd klubu",
+  "el": "Η διοίκηση του συλλόγου",
+  "tr": "Kulüp yönetimi",
+  "nl": "Het clubbestuur"
  },
  "console.15": {
   "fr": "Ordinateur · console web",
-  "en": "Computer · web console"
+  "en": "Computer · web console",
+  "de": "Computer · Web-Konsole",
+  "it": "Computer · console web",
+  "es": "Ordenador · consola web",
+  "pl": "Komputer · konsola internetowa",
+  "el": "Υπολογιστής · διαδικτυακή κονσόλα",
+  "tr": "Bilgisayar · web konsolu",
+  "nl": "Computer · webconsole"
  },
  "console.16": {
   "fr": "Tout le club, toutes les équipes",
-  "en": "The whole club, every team"
+  "en": "The whole club, every team",
+  "de": "Der ganze Verein, alle Mannschaften",
+  "it": "Tutta la società, tutte le squadre",
+  "es": "Todo el club, todos los equipos",
+  "pl": "Cały klub, wszystkie drużyny",
+  "el": "Όλος ο σύλλογος, όλες οι ομάδες",
+  "tr": "Tüm kulüp, tüm takımlar",
+  "nl": "De hele club, alle teams"
  },
  "console.17": {
   "fr": "Invite, retire, change les rôles",
-  "en": "Invites, removes, changes roles"
+  "en": "Invites, removes, changes roles",
+  "de": "Lädt ein, entfernt, ändert Rollen",
+  "it": "Invita, rimuove, cambia i ruoli",
+  "es": "Invita, retira, cambia los roles",
+  "pl": "Zaprasza, usuwa, zmienia role",
+  "el": "Προσκαλεί, αφαιρεί, αλλάζει ρόλους",
+  "tr": "Davet eder, çıkarır, rolleri değiştirir",
+  "nl": "Nodigt uit, verwijdert, wijzigt rollen"
  },
  "console.18": {
   "fr": "Publie, supprime un match",
-  "en": "Publishes, deletes a match"
+  "en": "Publishes, deletes a match",
+  "de": "Veröffentlicht, löscht ein Spiel",
+  "it": "Pubblica, elimina una partita",
+  "es": "Publica, elimina un partido",
+  "pl": "Publikuje, usuwa mecz",
+  "el": "Δημοσιεύει, διαγράφει έναν αγώνα",
+  "tr": "Maç yayımlar, siler",
+  "nl": "Publiceert, verwijdert een wedstrijd"
  },
  "console.19": {
   "fr": "COACH",
-  "en": "COACH"
+  "en": "COACH",
+  "de": "TRAINER",
+  "it": "ALLENATORE",
+  "es": "ENTRENADOR",
+  "pl": "TRENER",
+  "el": "ΠΡΟΠΟΝΗΤΗΣ",
+  "tr": "ANTRENÖR",
+  "nl": "COACH"
  },
  "console.20": {
   "fr": "L’entraîneur",
-  "en": "The coach"
+  "en": "The coach",
+  "de": "Der Trainer",
+  "it": "L'allenatore",
+  "es": "El entrenador",
+  "pl": "Trener",
+  "el": "Ο προπονητής",
+  "tr": "Antrenör",
+  "nl": "De coach"
  },
  "console.21": {
   "fr": "iPad · Vue coach",
-  "en": "iPad · Coach View"
+  "en": "iPad · Coach View",
+  "de": "iPad · Coach-Ansicht",
+  "it": "iPad · Vista coach",
+  "es": "iPad · Vista del entrenador",
+  "pl": "iPad · Widok trenera",
+  "el": "iPad · Προβολή προπονητή",
+  "tr": "iPad · Antrenör Görünümü",
+  "nl": "iPad · Coachweergave"
  },
  "console.22": {
   "fr": "Ses équipes seulement",
-  "en": "Their own teams only"
+  "en": "Their own teams only",
+  "de": "Nur die eigenen Mannschaften",
+  "it": "Solo le proprie squadre",
+  "es": "Solo sus propios equipos",
+  "pl": "Tylko własne drużyny",
+  "el": "Μόνο τις δικές του ομάδες",
+  "tr": "Yalnızca kendi takımları",
+  "nl": "Alleen de eigen teams"
  },
  "console.23": {
   "fr": "Composition, numéros, postes",
-  "en": "Line-up, numbers, positions"
+  "en": "Line-up, numbers, positions",
+  "de": "Aufstellung, Nummern, Positionen",
+  "it": "Formazione, numeri, ruoli",
+  "es": "Alineación, dorsales, puestos",
+  "pl": "Skład, numery, pozycje",
+  "el": "Σύνθεση, αριθμοί, θέσεις",
+  "tr": "Kadro dizilişi, numaralar, mevkiler",
+  "nl": "Opstelling, nummers, posities"
  },
  "console.24": {
   "fr": "Statistiques, rotations, fiches joueur",
-  "en": "Statistics, rotations, player cards"
+  "en": "Statistics, rotations, player cards",
+  "de": "Statistiken, Rotationen, Spielerkarten",
+  "it": "Statistiche, rotazioni, schede giocatore",
+  "es": "Estadísticas, rotaciones, fichas de jugadores",
+  "pl": "Statystyki, rotacje, karty zawodników",
+  "el": "Στατιστικά, περιστροφές, κάρτες παικτών",
+  "tr": "İstatistikler, rotasyonlar, oyuncu kartları",
+  "nl": "Statistieken, rotaties, spelerskaarten"
  },
  "console.25": {
   "fr": "MARQUEUR",
-  "en": "SCORER"
+  "en": "SCORER",
+  "de": "SCORER",
+  "it": "SEGNAPUNTI",
+  "es": "ANOTADOR",
+  "pl": "PROTOKOLANT",
+  "el": "ΣΗΜΕΙΩΤΗΣ",
+  "tr": "SKOR GÖREVLİSİ",
+  "nl": "SCORER"
  },
  "console.26": {
   "fr": "La table de marque",
-  "en": "The scorer’s table"
+  "en": "The scorer’s table",
+  "de": "Der Scorertisch",
+  "it": "Il tavolo del segnapunti",
+  "es": "La mesa del anotador",
+  "pl": "Stolik protokolanta",
+  "el": "Το τραπέζι του σημειωτή",
+  "tr": "Skor masası",
+  "nl": "De scorerstafel"
  },
  "console.27": {
   "fr": "iPhone · saisie du match",
-  "en": "iPhone · match recording"
+  "en": "iPhone · match recording",
+  "de": "iPhone · Spielerfassung",
+  "it": "iPhone · registrazione della partita",
+  "es": "iPhone · anotación del partido",
+  "pl": "iPhone · zapis meczu",
+  "el": "iPhone · καταγραφή του αγώνα",
+  "tr": "iPhone · maç kaydı",
+  "nl": "iPhone · registratie van de wedstrijd"
  },
  "console.28": {
   "fr": "Les équipes qui lui sont confiées",
-  "en": "The teams entrusted to them"
+  "en": "The teams entrusted to them",
+  "de": "Die ihm anvertrauten Mannschaften",
+  "it": "Le squadre che gli sono affidate",
+  "es": "Los equipos que se le confían",
+  "pl": "Powierzone mu drużyny",
+  "el": "Οι ομάδες που του έχουν ανατεθεί",
+  "tr": "Kendisine emanet edilen takımlar",
+  "nl": "De teams die hem zijn toevertrouwd"
  },
  "console.29": {
   "fr": "Saisit le match point par point",
-  "en": "Records the match point by point"
+  "en": "Records the match point by point",
+  "de": "Erfasst das Spiel Punkt für Punkt",
+  "it": "Registra la partita punto per punto",
+  "es": "Anota el partido punto a punto",
+  "pl": "Zapisuje mecz punkt po punkcie",
+  "el": "Καταγράφει τον αγώνα πόντο προς πόντο",
+  "tr": "Maçı sayı sayı kaydeder",
+  "nl": "Registreert de wedstrijd punt per punt"
  },
  "console.30": {
   "fr": "Ne voit pas la Vue coach",
-  "en": "Does not see the Coach View"
+  "en": "Does not see the Coach View",
+  "de": "Sieht die Coach-Ansicht nicht",
+  "it": "Non vede la Vista coach",
+  "es": "No ve la Vista del entrenador",
+  "pl": "Nie widzi Widoku trenera",
+  "el": "Δεν βλέπει την Προβολή προπονητή",
+  "tr": "Antrenör Görünümünü görmez",
+  "nl": "Ziet de Coachweergave niet"
  },
  "console.31": {
   "fr": "Inviter une personne : son rôle et les équipes qui lui sont confiées",
-  "en": "Inviting a person: their role and the teams entrusted to them"
+  "en": "Inviting a person: their role and the teams entrusted to them",
+  "de": "Eine Person einladen: ihre Rolle und die ihr anvertrauten Mannschaften",
+  "it": "Invitare una persona: il suo ruolo e le squadre che le sono affidate",
+  "es": "Invitar a una persona: su rol y los equipos que se le confían",
+  "pl": "Zaproszenie osoby: jej rola i powierzone jej drużyny",
+  "el": "Πρόσκληση ατόμου: ο ρόλος του και οι ομάδες που του ανατίθενται",
+  "tr": "Bir kişiyi davet etmek: rolü ve kendisine emanet edilen takımlar",
+  "nl": "Iemand uitnodigen: zijn rol en de teams die hem worden toevertrouwd"
  },
  "console.32": {
   "fr": "Inviter en 30 secondes",
-  "en": "Invite in 30 seconds"
+  "en": "Invite in 30 seconds",
+  "de": "Einladen in 30 Sekunden",
+  "it": "Invitare in 30 secondi",
+  "es": "Invitar en 30 segundos",
+  "pl": "Zaproszenie w 30 sekund",
+  "el": "Πρόσκληση σε 30 δευτερόλεπτα",
+  "tr": "30 saniyede davet",
+  "nl": "Uitnodigen in 30 seconden"
  },
  "console.33": {
   "fr": "Nom, adresse, rôle et équipes confiées : un coach ou un marqueur ne voit que ces équipes.",
-  "en": "Name, address, role and entrusted teams: a coach or a scorer sees only those teams."
+  "en": "Name, address, role and entrusted teams: a coach or a scorer sees only those teams.",
+  "de": "Name, Adresse, Rolle und anvertraute Mannschaften: Ein Trainer oder Scorer sieht nur diese Mannschaften.",
+  "it": "Nome, indirizzo, ruolo e squadre affidate: un allenatore o un segnapunti vede solo quelle squadre.",
+  "es": "Nombre, dirección, rol y equipos confiados: un entrenador o un anotador solo ve esos equipos.",
+  "pl": "Imię, adres, rola i powierzone drużyny: trener lub protokolant widzi tylko te drużyny.",
+  "el": "Όνομα, διεύθυνση, ρόλος και ανατεθειμένες ομάδες: ένας προπονητής ή ένας σημειωτής βλέπει μόνο αυτές τις ομάδες.",
+  "tr": "Ad, adres, rol ve emanet edilen takımlar: bir antrenör ya da skor görevlisi yalnızca bu takımları görür.",
+  "nl": "Naam, adres, rol en toevertrouwde teams: een coach of scorer ziet alleen die teams."
  },
  "console.34": {
   "fr": "Chaque club ne voit que ses données : le serveur le vérifie à chaque demande.",
-  "en": "Each club sees only its own data: the server checks it on every request."
+  "en": "Each club sees only its own data: the server checks it on every request.",
+  "de": "Jeder Verein sieht nur seine eigenen Daten: Der Server prüft das bei jeder Anfrage.",
+  "it": "Ogni società vede solo i propri dati: il server lo verifica a ogni richiesta.",
+  "es": "Cada club solo ve sus propios datos: el servidor lo comprueba en cada petición.",
+  "pl": "Każdy klub widzi tylko swoje dane: serwer sprawdza to przy każdym żądaniu.",
+  "el": "Κάθε σύλλογος βλέπει μόνο τα δικά του δεδομένα: ο διακομιστής το ελέγχει σε κάθε αίτημα.",
+  "tr": "Her kulüp yalnızca kendi verilerini görür: sunucu bunu her istekte denetler.",
+  "nl": "Elke club ziet alleen zijn eigen gegevens: de server controleert het bij elk verzoek."
  },
  "fan.01": {
   "fr": "LE COMPTE PARTICULIER",
-  "en": "THE PERSONAL ACCOUNT"
+  "en": "THE PERSONAL ACCOUNT",
+  "de": "DAS PERSÖNLICHE KONTO",
+  "it": "L'ACCOUNT PERSONALE",
+  "es": "LA CUENTA PERSONAL",
+  "pl": "KONTO OSOBISTE",
+  "el": "Ο ΠΡΟΣΩΠΙΚΟΣ ΛΟΓΑΡΙΑΣΜΟΣ",
+  "tr": "KİŞİSEL HESAP",
+  "nl": "HET PERSOONLIJKE ACCOUNT"
  },
  "fan.02": {
   "fr": "Supporter, parent ou joueur : <em>votre volley</em>",
-  "en": "Fan, parent or player: <em>your volleyball</em>"
+  "en": "Fan, parent or player: <em>your volleyball</em>",
+  "de": "Fan, Elternteil oder Spieler: <em>Ihr Volleyball</em>",
+  "it": "Tifoso, genitore o giocatore: <em>la tua pallavolo</em>",
+  "es": "Aficionado, padre o jugador: <em>tu voleibol</em>",
+  "pl": "Kibic, rodzic lub zawodnik: <em>twoja siatkówka</em>",
+  "el": "Φίλαθλος, γονέας ή παίκτης: <em>το βόλεϊ σας</em>",
+  "tr": "Taraftar, veli ya da oyuncu: <em>sizin voleybolunuz</em>",
+  "nl": "Supporter, ouder of speler: <em>uw volleybal</em>"
  },
  "fan.03": {
   "fr": "Un compte particulier, sans club à gérer. Vous suivez vos clubs et vous gardez vos propres matchs.",
-  "en": "A personal account, with no club to run. You follow your clubs and keep your own matches."
+  "en": "A personal account, with no club to run. You follow your clubs and keep your own matches.",
+  "de": "Ein persönliches Konto, ohne einen Verein zu führen. Sie folgen Ihren Vereinen und behalten Ihre eigenen Spiele.",
+  "it": "Un account personale, senza una società da gestire. Segui le tue società e conservi le tue partite.",
+  "es": "Una cuenta personal, sin club que gestionar. Sigues a tus clubes y guardas tus propios partidos.",
+  "pl": "Konto osobiste, bez klubu do prowadzenia. Obserwujesz swoje kluby i zachowujesz własne mecze.",
+  "el": "Ένας προσωπικός λογαριασμός, χωρίς σύλλογο για διαχείριση. Ακολουθείτε τους συλλόγους σας και κρατάτε τους δικούς σας αγώνες.",
+  "tr": "Yönetilecek bir kulüp olmadan kişisel bir hesap. Kulüplerinizi takip eder, kendi maçlarınızı saklarsınız.",
+  "nl": "Een persoonlijk account, zonder club om te beheren. U volgt uw clubs en bewaart uw eigen wedstrijden."
  },
  "fan.04": {
   "fr": "Mes équipes : choisir les équipes suivies d’un club et être prévenu du début des matchs",
-  "en": "My teams: choosing the followed teams of a club and being told when a match starts"
+  "en": "My teams: choosing the followed teams of a club and being told when a match starts",
+  "de": "Meine Mannschaften: die verfolgten Mannschaften eines Vereins wählen und bei Spielbeginn benachrichtigt werden",
+  "it": "Le mie squadre: scegliere le squadre seguite di una società ed essere avvisati quando inizia una partita",
+  "es": "Mis equipos: elegir los equipos seguidos de un club y recibir un aviso cuando empieza un partido",
+  "pl": "Moje drużyny: wybór obserwowanych drużyn klubu i powiadomienie, gdy mecz się zaczyna",
+  "el": "Οι ομάδες μου: επιλογή των ομάδων ενός συλλόγου που ακολουθείτε και ειδοποίηση όταν ξεκινά ένας αγώνας",
+  "tr": "Takımlarım: bir kulübün takip edilen takımlarını seçmek ve bir maç başladığında haberdar olmak",
+  "nl": "Mijn teams: de gevolgde teams van een club kiezen en een melding krijgen wanneer een wedstrijd begint"
  },
  "fan.05": {
   "fr": "Suivre les clubs auxquels vous êtes abonné",
-  "en": "Follow the clubs you subscribe to"
+  "en": "Follow the clubs you subscribe to",
+  "de": "Folgen Sie den Vereinen, die Sie abonnieren",
+  "it": "Segui le società a cui ti abboni",
+  "es": "Sigue a los clubes a los que te suscribes",
+  "pl": "Obserwuj kluby, które subskrybujesz",
+  "el": "Ακολουθήστε τους συλλόγους στους οποίους εγγράφεστε",
+  "tr": "Abone olduğunuz kulüpleri takip edin",
+  "nl": "Volg de clubs waarop u geabonneerd bent"
  },
  "fan.06": {
   "fr": "Abonnez-vous à un club de l’annuaire et cochez les équipes qui vous intéressent.",
-  "en": "Subscribe to a club in the directory and tick the teams you care about."
+  "en": "Subscribe to a club in the directory and tick the teams you care about.",
+  "de": "Abonnieren Sie einen Verein im Verzeichnis und haken Sie die Mannschaften an, die Sie interessieren.",
+  "it": "Abbonati a una società nella directory e spunta le squadre che ti interessano.",
+  "es": "Suscríbete a un club en el directorio y marca los equipos que te interesan.",
+  "pl": "Zasubskrybuj klub w katalogu i zaznacz drużyny, które cię interesują.",
+  "el": "Εγγραφείτε σε έναν σύλλογο από τον κατάλογο και επιλέξτε τις ομάδες που σας ενδιαφέρουν.",
+  "tr": "Dizinde bir kulübe abone olun ve ilgilendiğiniz takımları işaretleyin.",
+  "nl": "Abonneer u op een club in de gids en vink de teams aan die u interesseren."
  },
  "fan.07": {
   "fr": "Une alerte au début de chaque match, sur votre appareil.",
-  "en": "An alert when each match starts, on your device."
+  "en": "An alert when each match starts, on your device.",
+  "de": "Eine Benachrichtigung bei jedem Spielbeginn, auf Ihrem Gerät.",
+  "it": "Un avviso all'inizio di ogni partita, sul tuo dispositivo.",
+  "es": "Un aviso al empezar cada partido, en tu dispositivo.",
+  "pl": "Powiadomienie na początku każdego meczu, na twoim urządzeniu.",
+  "el": "Μια ειδοποίηση όταν ξεκινά κάθε αγώνας, στη συσκευή σας.",
+  "tr": "Her maç başladığında cihazınızda bir uyarı.",
+  "nl": "Een melding bij de start van elke wedstrijd, op uw toestel."
  },
  "fan.08": {
   "fr": "Les matchs en direct, les résultats et le classement du club.",
-  "en": "Live matches, results and the club’s standings."
+  "en": "Live matches, results and the club’s standings.",
+  "de": "Live-Spiele, Ergebnisse und die Tabelle des Vereins.",
+  "it": "Le partite in diretta, i risultati e la classifica della società.",
+  "es": "Los partidos en directo, los resultados y la clasificación del club.",
+  "pl": "Mecze na żywo, wyniki i tabela klubu.",
+  "el": "Οι ζωντανοί αγώνες, τα αποτελέσματα και η βαθμολογία του συλλόγου.",
+  "tr": "Canlı maçlar, sonuçlar ve kulübün puan durumu.",
+  "nl": "De live wedstrijden, de uitslagen en de stand van de club."
  },
  "fan.09": {
   "fr": "Partager un match : un lien à envoyer, valable jusqu’à une date, que vous pouvez retirer",
-  "en": "Sharing a match: a link to send, valid until a date, which you can withdraw"
+  "en": "Sharing a match: a link to send, valid until a date, which you can withdraw",
+  "de": "Ein Spiel teilen: ein Link zum Versenden, gültig bis zu einem Datum, den Sie zurückziehen können",
+  "it": "Condividere una partita: un link da inviare, valido fino a una data, che puoi ritirare",
+  "es": "Compartir un partido: un enlace para enviar, válido hasta una fecha, que puedes retirar",
+  "pl": "Udostępnianie meczu: link do wysłania, ważny do określonej daty, który możesz wycofać",
+  "el": "Κοινοποίηση αγώνα: ένας σύνδεσμος για αποστολή, έγκυρος έως μια ημερομηνία, που μπορείτε να ανακαλέσετε",
+  "tr": "Bir maçı paylaşmak: gönderilecek, bir tarihe kadar geçerli ve geri alabileceğiniz bir bağlantı",
+  "nl": "Een wedstrijd delen: een link om te versturen, geldig tot een datum, die u kunt intrekken"
  },
  "fan.10": {
   "fr": "Vos matchs, privés, partagés à vos amis",
-  "en": "Your matches, private, shared with your friends"
+  "en": "Your matches, private, shared with your friends",
+  "de": "Ihre Spiele, privat, mit Ihren Freunden geteilt",
+  "it": "Le tue partite, private, condivise con i tuoi amici",
+  "es": "Tus partidos, privados, compartidos con tus amigos",
+  "pl": "Twoje mecze, prywatne, udostępnione znajomym",
+  "el": "Οι αγώνες σας, ιδιωτικοί, κοινοποιημένοι στους φίλους σας",
+  "tr": "Maçlarınız, özel, arkadaşlarınızla paylaşılan",
+  "nl": "Uw wedstrijden, privé, gedeeld met uw vrienden"
  },
  "fan.11": {
   "fr": "Saisissez un match depuis la tribune : il est gardé sur le serveur, dans votre espace personnel.",
-  "en": "Record a match from the stands: it is kept on the server, in your personal space."
+  "en": "Record a match from the stands: it is kept on the server, in your personal space.",
+  "de": "Erfassen Sie ein Spiel von der Tribüne: Es wird auf dem Server gespeichert, in Ihrem persönlichen Bereich.",
+  "it": "Registra una partita dalla tribuna: viene conservata sul server, nel tuo spazio personale.",
+  "es": "Anota un partido desde la grada: se guarda en el servidor, en tu espacio personal.",
+  "pl": "Zapisz mecz z trybun: jest przechowywany na serwerze, w twojej przestrzeni osobistej.",
+  "el": "Καταγράψτε έναν αγώνα από την κερκίδα: φυλάσσεται στον διακομιστή, στον προσωπικό σας χώρο.",
+  "tr": "Tribünden bir maç kaydedin: sunucuda, kişisel alanınızda saklanır.",
+  "nl": "Registreer een wedstrijd vanaf de tribune: hij wordt op de server bewaard, in uw persoonlijke ruimte."
  },
  "fan.12": {
   "fr": "Personne d’autre ne le voit, ni un club, ni les autres comptes.",
-  "en": "No one else sees it, neither a club nor the other accounts."
+  "en": "No one else sees it, neither a club nor the other accounts.",
+  "de": "Niemand sonst sieht es, weder ein Verein noch die anderen Konten.",
+  "it": "Nessun altro la vede, né una società né gli altri account.",
+  "es": "Nadie más lo ve, ni un club ni las demás cuentas.",
+  "pl": "Nikt inny go nie widzi, ani klub, ani inne konta.",
+  "el": "Κανείς άλλος δεν τον βλέπει, ούτε σύλλογος ούτε οι άλλοι λογαριασμοί.",
+  "tr": "Başka hiç kimse görmez, ne bir kulüp ne de diğer hesaplar.",
+  "nl": "Niemand anders ziet hem, geen club en geen andere accounts."
  },
  "fan.13": {
   "fr": "Un lien pour le partager à vos amis, que vous retirez quand vous voulez.",
-  "en": "A link to share it with your friends, which you withdraw whenever you like."
+  "en": "A link to share it with your friends, which you withdraw whenever you like.",
+  "de": "Ein Link, um es mit Ihren Freunden zu teilen, den Sie jederzeit zurückziehen.",
+  "it": "Un link per condividerla con i tuoi amici, che ritiri quando vuoi.",
+  "es": "Un enlace para compartirlo con tus amigos, que retiras cuando quieras.",
+  "pl": "Link, by udostępnić go znajomym, który wycofujesz, kiedy chcesz.",
+  "el": "Ένας σύνδεσμος για να τον μοιραστείτε με τους φίλους σας, που τον ανακαλείτε όποτε θέλετε.",
+  "tr": "Arkadaşlarınızla paylaşmak için, istediğiniz zaman geri aldığınız bir bağlantı.",
+  "nl": "Een link om hem met uw vrienden te delen, die u intrekt wanneer u wilt."
  },
  "week.01": {
   "fr": "DE BOUT EN BOUT",
-  "en": "END TO END"
+  "en": "END TO END",
+  "de": "VON ANFANG BIS ENDE",
+  "it": "DALL'INIZIO ALLA FINE",
+  "es": "DE PRINCIPIO A FIN",
+  "pl": "OD POCZĄTKU DO KOŃCA",
+  "el": "ΑΠΟ ΤΗΝ ΑΡΧΗ ΩΣ ΤΟ ΤΕΛΟΣ",
+  "tr": "BAŞTAN SONA",
+  "nl": "VAN BEGIN TOT EIND"
  },
  "week.02": {
   "fr": "Un match, de bout en bout",
-  "en": "A match, end to end"
+  "en": "A match, end to end",
+  "de": "Ein Spiel, von Anfang bis Ende",
+  "it": "Una partita, dall'inizio alla fine",
+  "es": "Un partido, de principio a fin",
+  "pl": "Mecz, od początku do końca",
+  "el": "Ένας αγώνας, από την αρχή ως το τέλος",
+  "tr": "Bir maç, baştan sona",
+  "nl": "Een wedstrijd, van begin tot eind"
  },
  "week.03": {
   "fr": "De la composition de départ à la notification du supporter : tout ce qui se passe autour d’une rencontre.",
-  "en": "From the starting line-up to the supporter’s notification: everything around a game."
+  "en": "From the starting line-up to the supporter’s notification: everything around a game.",
+  "de": "Von der Startaufstellung bis zur Benachrichtigung des Fans: alles rund um ein Spiel.",
+  "it": "Dalla formazione iniziale alla notifica del tifoso: tutto quello che ruota intorno a una partita.",
+  "es": "De la alineación inicial a la notificación del aficionado: todo lo que rodea a un partido.",
+  "pl": "Od wyjściowego składu do powiadomienia kibica: wszystko wokół meczu.",
+  "el": "Από την αρχική σύνθεση ως την ειδοποίηση του φιλάθλου: όλα όσα αφορούν έναν αγώνα.",
+  "tr": "Başlangıç dizilişinden taraftarın bildirimine kadar: bir maçın etrafındaki her şey.",
+  "nl": "Van de basisopstelling tot de melding van de supporter: alles rond een wedstrijd."
  },
  "week.04": {
   "fr": "1 · AVANT LE MATCH",
-  "en": "1 · BEFORE THE MATCH"
+  "en": "1 · BEFORE THE MATCH",
+  "de": "1 · VOR DEM SPIEL",
+  "it": "1 · PRIMA DELLA PARTITA",
+  "es": "1 · ANTES DEL PARTIDO",
+  "pl": "1 · PRZED MECZEM",
+  "el": "1 · ΠΡΙΝ ΤΟΝ ΑΓΩΝΑ",
+  "tr": "1 · MAÇTAN ÖNCE",
+  "nl": "1 · VOOR DE WEDSTRIJD"
  },
  "week.05": {
   "fr": "Préparez les équipes et choisissez où enregistrer",
-  "en": "Prepare the teams and choose where to save"
+  "en": "Prepare the teams and choose where to save",
+  "de": "Die Mannschaften vorbereiten und den Speicherort wählen",
+  "it": "Preparare le squadre e scegliere dove salvare",
+  "es": "Preparar los equipos y elegir dónde guardar",
+  "pl": "Przygotuj drużyny i wybierz, gdzie zapisać",
+  "el": "Προετοιμάστε τις ομάδες και επιλέξτε πού θα αποθηκευτεί",
+  "tr": "Takımları hazırlayın ve nereye kaydedileceğini seçin",
+  "nl": "De teams voorbereiden en kiezen waar u opslaat"
  },
  "week.06": {
   "fr": "Composez l’équipe, la rotation de départ et le premier service. Rien à configurer : le serveur est déjà intégré. Choisissez si le match reste sur l’appareil ou s’il est synchronisé, visible sur vos autres appareils.",
-  "en": "Set up the team, the starting rotation and the first serve. Nothing to configure: the server is built in. Choose whether the match stays on the device or is synchronized, visible on your other devices."
+  "en": "Set up the team, the starting rotation and the first serve. Nothing to configure: the server is built in. Choose whether the match stays on the device or is synchronized, visible on your other devices.",
+  "de": "Mannschaft, Startrotation und ersten Aufschlag festlegen. Nichts zu konfigurieren: Der Server ist eingebaut. Wählen Sie, ob das Spiel auf dem Gerät bleibt oder synchronisiert wird, sichtbar auf Ihren anderen Geräten.",
+  "it": "Imposta la squadra, la rotazione iniziale e il primo servizio. Niente da configurare: il server è integrato. Scegli se la partita resta sul dispositivo o viene sincronizzata, visibile sugli altri tuoi dispositivi.",
+  "es": "Configura el equipo, la rotación inicial y el primer saque. Nada que configurar: el servidor está integrado. Elige si el partido se queda en el dispositivo o se sincroniza, visible en tus otros dispositivos.",
+  "pl": "Ustaw drużynę, rotację wyjściową i pierwszą zagrywkę. Nic do konfigurowania: serwer jest wbudowany. Wybierz, czy mecz zostaje na urządzeniu, czy jest synchronizowany, widoczny na twoich innych urządzeniach.",
+  "el": "Ορίστε την ομάδα, την αρχική περιστροφή και το πρώτο σερβίς. Τίποτα για ρύθμιση: ο διακομιστής είναι ενσωματωμένος. Επιλέξτε αν ο αγώνας μένει στη συσκευή ή συγχρονίζεται, ορατός στις άλλες συσκευές σας.",
+  "tr": "Takımı, başlangıç rotasyonunu ve ilk servisi belirleyin. Yapılandırılacak bir şey yok: sunucu yerleşik. Maçın cihazda mı kalacağını yoksa eşitlenip diğer cihazlarınızda mı görüneceğini seçin.",
+  "nl": "Stel het team, de beginrotatie en de eerste service in. Niets te configureren: de server is ingebouwd. Kies of de wedstrijd op het toestel blijft of wordt gesynchroniseerd, zichtbaar op uw andere toestellen."
  },
  "week.07": {
   "fr": "Équipes, joueurs, rotations",
-  "en": "Teams, players, rotations"
+  "en": "Teams, players, rotations",
+  "de": "Mannschaften, Spieler, Rotationen",
+  "it": "Squadre, giocatori, rotazioni",
+  "es": "Equipos, jugadores, rotaciones",
+  "pl": "Drużyny, zawodnicy, rotacje",
+  "el": "Ομάδες, παίκτες, περιστροφές",
+  "tr": "Takımlar, oyuncular, rotasyonlar",
+  "nl": "Teams, spelers, rotaties"
  },
  "week.08": {
   "fr": "Mode local ou synchronisé (choix définitif par match)",
-  "en": "Local or synchronized mode (final choice per match)"
+  "en": "Local or synchronized mode (final choice per match)",
+  "de": "Lokaler oder synchronisierter Modus (endgültige Wahl pro Spiel)",
+  "it": "Modalità locale o sincronizzata (scelta definitiva per partita)",
+  "es": "Modo local o sincronizado (elección definitiva por partido)",
+  "pl": "Tryb lokalny lub synchronizowany (wybór ostateczny dla meczu)",
+  "el": "Τοπική ή συγχρονισμένη λειτουργία (οριστική επιλογή ανά αγώνα)",
+  "tr": "Yerel ya da eşitlenmiş mod (maç başına kesin seçim)",
+  "nl": "Lokale of gesynchroniseerde modus (definitieve keuze per wedstrijd)"
  },
  "week.09": {
   "fr": "Score, un joueur ou le match complet, en 2 ou 3 sets gagnants",
-  "en": "Score, one player or the full match, best of 3 or best of 5"
+  "en": "Score, one player or the full match, best of 3 or best of 5",
+  "de": "Erfassung eines Spielers oder des ganzen Spiels, auf 2 oder 3 Gewinnsätze",
+  "it": "Registrazione di un giocatore o della partita intera, al meglio dei 3 o dei 5 set",
+  "es": "Anotación de un jugador o del partido completo, al mejor de 3 o de 5 sets",
+  "pl": "Zapis jednego zawodnika lub całego meczu, do 2 lub 3 wygranych setów",
+  "el": "Καταγραφή ενός παίκτη ή ολόκληρου του αγώνα, στα 2 ή στα 3 νικηφόρα σετ",
+  "tr": "Tek bir oyuncunun ya da tüm maçın kaydı, 2 ya da 3 kazanılmış sete",
+  "nl": "Registratie van één speler of van de hele wedstrijd, best of 3 of best of 5"
  },
  "week.10": {
   "fr": "Préparez les équipes et choisissez où enregistrer",
-  "en": "Prepare the teams and choose where to save"
+  "en": "Prepare the teams and choose where to save",
+  "de": "Die Mannschaften vorbereiten und den Speicherort wählen",
+  "it": "Preparare le squadre e scegliere dove salvare",
+  "es": "Preparar los equipos y elegir dónde guardar",
+  "pl": "Przygotuj drużyny i wybierz, gdzie zapisać",
+  "el": "Προετοιμάστε τις ομάδες και επιλέξτε πού θα αποθηκευτεί",
+  "tr": "Takımları hazırlayın ve nereye kaydedileceğini seçin",
+  "nl": "De teams voorbereiden en kiezen waar u opslaat"
  },
  "week.11": {
   "fr": "2 · PENDANT LE MATCH",
-  "en": "2 · DURING THE MATCH"
+  "en": "2 · DURING THE MATCH",
+  "de": "2 · WÄHREND DES SPIELS",
+  "it": "2 · DURANTE LA PARTITA",
+  "es": "2 · DURANTE EL PARTIDO",
+  "pl": "2 · W TRAKCIE MECZU",
+  "el": "2 · ΚΑΤΑ ΤΗ ΔΙΑΡΚΕΙΑ ΤΟΥ ΑΓΩΝΑ",
+  "tr": "2 · MAÇ SIRASINDA",
+  "nl": "2 · TIJDENS DE WEDSTRIJD"
  },
  "week.12": {
   "fr": "Saisissez, même sans réseau",
-  "en": "Record, even with no network"
+  "en": "Record, even with no network",
+  "de": "Erfassen, auch ohne Netz",
+  "it": "Registrare, anche senza rete",
+  "es": "Anotar, incluso sin red",
+  "pl": "Zapisuj, nawet bez sieci",
+  "el": "Καταγραφή, ακόμη και χωρίς δίκτυο",
+  "tr": "Ağ olmasa bile kaydedin",
+  "nl": "Registreren, zelfs zonder netwerk"
  },
  "week.13": {
   "fr": "Un point vert indique que tout est envoyé. Si le réseau coupe, un bandeau compte les points en attente : ils partent tout seuls au retour du réseau, même après la fermeture de l’appli.",
-  "en": "A green dot shows everything is sent. If the network drops, a banner counts the points waiting: they leave by themselves when the network returns, even after the app was closed."
+  "en": "A green dot shows everything is sent. If the network drops, a banner counts the points waiting: they leave by themselves when the network returns, even after the app was closed.",
+  "de": "Ein grüner Punkt zeigt, dass alles gesendet ist. Fällt das Netz aus, zählt ein Banner die wartenden Punkte: Sie gehen von selbst los, sobald das Netz zurück ist, auch nachdem die App geschlossen wurde.",
+  "it": "Un punto verde indica che tutto è inviato. Se la rete cade, un banner conta i punti in attesa: partono da soli quando torna la rete, anche dopo che l'app è stata chiusa.",
+  "es": "Un punto verde indica que todo está enviado. Si la red se cae, un aviso cuenta los puntos en espera: salen solos cuando vuelve la red, incluso después de cerrar la app.",
+  "pl": "Zielona kropka pokazuje, że wszystko jest wysłane. Gdy sieć pada, baner liczy czekające punkty: wychodzą same, gdy sieć wraca, nawet po zamknięciu aplikacji.",
+  "el": "Μια πράσινη κουκκίδα δείχνει ότι όλα στάλθηκαν. Αν πέσει το δίκτυο, ένα banner μετρά τους πόντους σε αναμονή: φεύγουν μόνοι τους όταν επιστρέψει το δίκτυο, ακόμη και αφού κλείσει η εφαρμογή.",
+  "tr": "Yeşil bir nokta her şeyin gönderildiğini gösterir. Ağ koparsa bir şerit bekleyen sayıları sayar: ağ geri geldiğinde, uygulama kapatılmış olsa bile kendiliğinden gönderilirler.",
+  "nl": "Een groene stip toont dat alles verzonden is. Valt het netwerk weg, dan telt een banner de wachtende punten: ze vertrekken vanzelf zodra het netwerk terug is, zelfs nadat de app is gesloten."
  },
  "week.14": {
   "fr": "Trois modes de saisie : Focus, Poker et Voix, et une manette physique en option",
-  "en": "Three input modes: Focus, Poker and Voice, and an optional physical gamepad"
+  "en": "Three input modes: Focus, Poker and Voice, and an optional physical gamepad",
+  "de": "Drei Eingabemodi: Fokus, Poker und Stimme, dazu optional ein physisches Gamepad",
+  "it": "Tre modalità di inserimento: Focus, Poker e Voce, e un gamepad fisico opzionale",
+  "es": "Tres modos de entrada: Focus, Poker y Voz, y un mando físico opcional",
+  "pl": "Trzy tryby wprowadzania: Focus, Poker i Głos, oraz opcjonalny fizyczny pad",
+  "el": "Τρεις τρόποι εισαγωγής: Focus, Poker και Φωνή, και προαιρετικά ένα φυσικό χειριστήριο",
+  "tr": "Üç giriş modu: Focus, Poker ve Ses, ayrıca isteğe bağlı fiziksel bir oyun kumandası",
+  "nl": "Drie invoermodi: Focus, Poker en Spraak, en optioneel een fysieke gamepad"
  },
  "week.15": {
   "fr": "Annulation du dernier point",
-  "en": "Undo the last point"
+  "en": "Undo the last point",
+  "de": "Den letzten Punkt zurücknehmen",
+  "it": "Annullare l'ultimo punto",
+  "es": "Deshacer el último punto",
+  "pl": "Cofnij ostatni punkt",
+  "el": "Αναίρεση του τελευταίου πόντου",
+  "tr": "Son sayıyı geri alma",
+  "nl": "Het laatste punt ongedaan maken"
  },
  "week.16": {
   "fr": "Aucun ralentissement hors ligne",
-  "en": "No slowdown offline"
+  "en": "No slowdown offline",
+  "de": "Keine Verlangsamung offline",
+  "it": "Nessun rallentamento offline",
+  "es": "Sin ralentización sin conexión",
+  "pl": "Bez spowolnienia offline",
+  "el": "Καμία επιβράδυνση χωρίς σύνδεση",
+  "tr": "Çevrimdışıyken yavaşlama yok",
+  "nl": "Geen vertraging offline"
  },
  "week.17": {
   "fr": "Saisissez, même sans réseau",
-  "en": "Record, even with no network"
+  "en": "Record, even with no network",
+  "de": "Erfassen, auch ohne Netz",
+  "it": "Registrare, anche senza rete",
+  "es": "Anotar, incluso sin red",
+  "pl": "Zapisuj, nawet bez sieci",
+  "el": "Καταγραφή, ακόμη και χωρίς δίκτυο",
+  "tr": "Ağ olmasa bile kaydedin",
+  "nl": "Registreren, zelfs zonder netwerk"
  },
  "who.01": {
   "fr": "UN BANC, TROIS RÔLES",
-  "en": "ONE BENCH, THREE ROLES"
+  "en": "ONE BENCH, THREE ROLES",
+  "de": "EINE BANK, DREI ROLLEN",
+  "it": "UNA PANCHINA, TRE RUOLI",
+  "es": "UN BANQUILLO, TRES ROLES",
+  "pl": "JEDNA ŁAWKA, TRZY ROLE",
+  "el": "ΕΝΑΣ ΠΑΓΚΟΣ, ΤΡΕΙΣ ΡΟΛΟΙ",
+  "tr": "TEK BANK, ÜÇ ROL",
+  "nl": "EÉN BANK, DRIE ROLLEN"
  },
  "who.02": {
   "fr": "Qui est sur votre banc ?",
-  "en": "Who is on your bench?"
+  "en": "Who is on your bench?",
+  "de": "Wer sitzt auf Ihrer Bank?",
+  "it": "Chi c'è sulla tua panchina?",
+  "es": "¿Quién está en tu banquillo?",
+  "pl": "Kto siedzi na twojej ławce?",
+  "el": "Ποιος είναι στον πάγκο σας;",
+  "tr": "Bankınızda kim var?",
+  "nl": "Wie zit er op uw bank?"
  },
  "who.03": {
   "fr": "Trois rôles, trois appareils. Chacun ne voit et ne fait que ce qui le concerne.",
-  "en": "Three roles, three devices. Everyone sees and does only what concerns them."
+  "en": "Three roles, three devices. Everyone sees and does only what concerns them.",
+  "de": "Drei Rollen, drei Geräte. Jeder sieht und tut nur, was ihn betrifft.",
+  "it": "Tre ruoli, tre dispositivi. Ognuno vede e fa solo ciò che lo riguarda.",
+  "es": "Tres roles, tres dispositivos. Cada uno ve y hace solo lo que le concierne.",
+  "pl": "Trzy role, trzy urządzenia. Każdy widzi i robi tylko to, co go dotyczy.",
+  "el": "Τρεις ρόλοι, τρεις συσκευές. Ο καθένας βλέπει και κάνει μόνο ό,τι τον αφορά.",
+  "tr": "Üç rol, üç cihaz. Herkes yalnızca kendisini ilgilendireni görür ve yapar.",
+  "nl": "Drie rollen, drie toestellen. Iedereen ziet en doet alleen wat hem aangaat."
  },
  "who.04": {
   "fr": "SAISIE · IPHONE",
-  "en": "RECORDING · IPHONE"
+  "en": "RECORDING · IPHONE",
+  "de": "ERFASSUNG · IPHONE",
+  "it": "REGISTRAZIONE · IPHONE",
+  "es": "ANOTACIÓN · IPHONE",
+  "pl": "ZAPIS · IPHONE",
+  "el": "ΚΑΤΑΓΡΑΦΗ · IPHONE",
+  "tr": "KAYIT · IPHONE",
+  "nl": "REGISTRATIE · IPHONE"
  },
  "who.05": {
   "fr": "La personne qui saisit",
-  "en": "The person who records"
+  "en": "The person who records",
+  "de": "Wer erfasst",
+  "it": "Chi registra",
+  "es": "Quien anota",
+  "pl": "Osoba, która zapisuje",
+  "el": "Αυτός που καταγράφει",
+  "tr": "Kaydı tutan kişi",
+  "nl": "Wie registreert"
  },
  "who.06": {
   "fr": "Saisit le match au bord du terrain",
-  "en": "Scores the match courtside"
+  "en": "Scores the match courtside",
+  "de": "Erfasst das Spiel am Spielfeldrand",
+  "it": "Registra la partita a bordo campo",
+  "es": "Anota el partido a pie de pista",
+  "pl": "Zapisuje mecz przy boisku",
+  "el": "Καταγράφει τον αγώνα δίπλα στο γήπεδο",
+  "tr": "Maçı saha kenarında kaydeder",
+  "nl": "Registreert de wedstrijd langs het veld"
  },
  "who.07": {
   "fr": "Partage le lien du match",
-  "en": "Shares the match link"
+  "en": "Shares the match link",
+  "de": "Teilt den Link zum Spiel",
+  "it": "Condivide il link della partita",
+  "es": "Comparte el enlace del partido",
+  "pl": "Udostępnia link do meczu",
+  "el": "Μοιράζεται τον σύνδεσμο του αγώνα",
+  "tr": "Maçın bağlantısını paylaşır",
+  "nl": "Deelt de link van de wedstrijd"
  },
  "who.08": {
   "fr": "Fonctionne hors ligne",
-  "en": "Works offline"
+  "en": "Works offline",
+  "de": "Funktioniert offline",
+  "it": "Funziona offline",
+  "es": "Funciona sin conexión",
+  "pl": "Działa offline",
+  "el": "Λειτουργεί χωρίς σύνδεση",
+  "tr": "Çevrimdışı çalışır",
+  "nl": "Werkt offline"
  },
  "who.09": {
   "fr": "Le coach et le responsable",
-  "en": "The coach and the manager"
+  "en": "The coach and the manager",
+  "de": "Der Trainer und der Verantwortliche",
+  "it": "L'allenatore e il responsabile",
+  "es": "El entrenador y el responsable",
+  "pl": "Trener i kierownik",
+  "el": "Ο προπονητής και ο υπεύθυνος",
+  "tr": "Antrenör ve sorumlu",
+  "nl": "De coach en de verantwoordelijke"
  },
  "who.10": {
   "fr": "Analyse tous les matchs en Vue coach",
-  "en": "Analyses every match in the Coach View"
+  "en": "Analyses every match in the Coach View",
+  "de": "Analysiert jedes Spiel in der Coach-Ansicht",
+  "it": "Analizza ogni partita nella Vista coach",
+  "es": "Analiza cada partido en la Vista del entrenador",
+  "pl": "Analizuje każdy mecz w Widoku trenera",
+  "el": "Αναλύει κάθε αγώνα στην Προβολή προπονητή",
+  "tr": "Her maçı Antrenör Görünümünde analiz eder",
+  "nl": "Analyseert elke wedstrijd in de Coachweergave"
  },
  "who.11": {
   "fr": "Crée le lien et la page publique du club, gère les supporters",
-  "en": "Creates the club link and public page, manages supporters"
+  "en": "Creates the club link and public page, manages supporters",
+  "de": "Erstellt den Vereinslink und die öffentliche Seite, verwaltet die Fans",
+  "it": "Crea il link e la pagina pubblica della società, gestisce i tifosi",
+  "es": "Crea el enlace y la página pública del club, gestiona la afición",
+  "pl": "Tworzy link i stronę publiczną klubu, zarządza kibicami",
+  "el": "Δημιουργεί τον σύνδεσμο και τη δημόσια σελίδα του συλλόγου, διαχειρίζεται τους φιλάθλους",
+  "tr": "Kulübün bağlantısını ve herkese açık sayfasını oluşturur, taraftarları yönetir",
+  "nl": "Maakt de clublink en de openbare pagina, beheert de supporters"
  },
  "who.12": {
   "fr": "Choisit les équipes suivables",
-  "en": "Chooses the followable teams"
+  "en": "Chooses the followable teams",
+  "de": "Wählt die verfolgbaren Mannschaften",
+  "it": "Sceglie le squadre seguibili",
+  "es": "Elige los equipos que se pueden seguir",
+  "pl": "Wybiera drużyny do obserwowania",
+  "el": "Επιλέγει τις ομάδες που μπορούν να ακολουθηθούν",
+  "tr": "Takip edilebilir takımları seçer",
+  "nl": "Kiest de volgbare teams"
  },
  "who.13": {
   "fr": "Gère joueurs et équipes sur la page d’administration",
-  "en": "Manages players and teams on the administration page"
+  "en": "Manages players and teams on the administration page",
+  "de": "Verwaltet Spieler und Mannschaften auf der Verwaltungsseite",
+  "it": "Gestisce giocatori e squadre nella pagina di amministrazione",
+  "es": "Gestiona jugadores y equipos en la página de administración",
+  "pl": "Zarządza zawodnikami i drużynami na stronie administracji",
+  "el": "Διαχειρίζεται παίκτες και ομάδες στη σελίδα διαχείρισης",
+  "tr": "Oyuncuları ve takımları yönetim sayfasında yönetir",
+  "nl": "Beheert spelers en teams op de beheerpagina"
  },
  "who.14": {
   "fr": "SPECTATEUR · TOUT APPAREIL",
-  "en": "SPECTATOR · ANY DEVICE"
+  "en": "SPECTATOR · ANY DEVICE",
+  "de": "ZUSCHAUER · JEDES GERÄT",
+  "it": "SPETTATORE · QUALSIASI DISPOSITIVO",
+  "es": "ESPECTADOR · CUALQUIER DISPOSITIVO",
+  "pl": "WIDZ · DOWOLNE URZĄDZENIE",
+  "el": "ΘΕΑΤΗΣ · ΟΠΟΙΑΔΗΠΟΤΕ ΣΥΣΚΕΥΗ",
+  "tr": "İZLEYİCİ · HER CİHAZ",
+  "nl": "TOESCHOUWER · ELK TOESTEL"
  },
  "who.15": {
   "fr": "Parents, supporters, autres clubs",
-  "en": "Parents, supporters, other clubs"
+  "en": "Parents, supporters, other clubs",
+  "de": "Eltern, Fans, andere Vereine",
+  "it": "Genitori, tifosi, altre società",
+  "es": "Padres, afición, otros clubes",
+  "pl": "Rodzice, kibice, inne kluby",
+  "el": "Γονείς, φίλαθλοι, άλλοι σύλλογοι",
+  "tr": "Veliler, taraftarlar, diğer kulüpler",
+  "nl": "Ouders, supporters, andere clubs"
  },
  "who.16": {
   "fr": "Suit un match par un simple lien, sans compte",
-  "en": "Follows a match through a simple link, no account"
+  "en": "Follows a match through a simple link, no account",
+  "de": "Verfolgt ein Spiel über einen einfachen Link, ohne Konto",
+  "it": "Segue una partita tramite un semplice link, senza account",
+  "es": "Sigue un partido con un simple enlace, sin cuenta",
+  "pl": "Śledzi mecz przez zwykły link, bez konta",
+  "el": "Παρακολουθεί έναν αγώνα μέσω ενός απλού συνδέσμου, χωρίς λογαριασμό",
+  "tr": "Bir maçı hesap olmadan, basit bir bağlantıyla izler",
+  "nl": "Volgt een wedstrijd via een eenvoudige link, zonder account"
  },
  "who.17": {
   "fr": "Ou s’abonne au club et suit ses équipes",
-  "en": "Or subscribes to the club and follows its teams"
+  "en": "Or subscribes to the club and follows its teams",
+  "de": "Oder abonniert den Verein und folgt seinen Mannschaften",
+  "it": "Oppure si abbona alla società e ne segue le squadre",
+  "es": "O se suscribe al club y sigue a sus equipos",
+  "pl": "Albo subskrybuje klub i obserwuje jego drużyny",
+  "el": "Ή εγγράφεται στον σύλλογο και ακολουθεί τις ομάδες του",
+  "tr": "Ya da kulübe abone olur ve takımlarını takip eder",
+  "nl": "Of abonneert zich op de club en volgt zijn teams"
  },
  "who.18": {
   "fr": "Reçoit une notification au début du match",
-  "en": "Gets a notification when a match starts"
+  "en": "Gets a notification when a match starts",
+  "de": "Erhält eine Benachrichtigung bei Spielbeginn",
+  "it": "Riceve una notifica quando inizia una partita",
+  "es": "Recibe una notificación cuando empieza un partido",
+  "pl": "Dostaje powiadomienie, gdy mecz się zaczyna",
+  "el": "Λαμβάνει ειδοποίηση όταν ξεκινά ένας αγώνας",
+  "tr": "Bir maç başladığında bildirim alır",
+  "nl": "Krijgt een melding wanneer een wedstrijd begint"
  },
  "who.22": {
   "fr": "Chronologie du match",
-  "en": "Match timeline"
+  "en": "Match timeline",
+  "de": "Zeitleiste des Spiels",
+  "it": "Cronologia della partita",
+  "es": "Cronología del partido",
+  "pl": "Oś czasu meczu",
+  "el": "Χρονολόγιο του αγώνα",
+  "tr": "Maçın zaman çizelgesi",
+  "nl": "Tijdlijn van de wedstrijd"
  },
  "who.24": {
   "fr": "Graphe en direct",
-  "en": "Live graph"
+  "en": "Live graph",
+  "de": "Live-Grafik",
+  "it": "Grafico in diretta",
+  "es": "Gráfico en directo",
+  "pl": "Wykres na żywo",
+  "el": "Ζωντανό γράφημα",
+  "tr": "Canlı grafik",
+  "nl": "Live grafiek"
  },
  "who.27": {
   "fr": "Classement des joueurs",
-  "en": "Player ranking"
+  "en": "Player ranking",
+  "de": "Spielerrangliste",
+  "it": "Classifica giocatori",
+  "es": "Ranking de jugadores",
+  "pl": "Ranking zawodników",
+  "el": "Κατάταξη παικτών",
+  "tr": "Oyuncu sıralaması",
+  "nl": "Spelersranglijst"
  },
  "who.29": {
   "fr": "Matrice et duels",
-  "en": "Matrix and duels"
+  "en": "Matrix and duels",
+  "de": "Matrix und Duelle",
+  "it": "Matrice e duelli",
+  "es": "Matriz y duelos",
+  "pl": "Macierz i pojedynki",
+  "el": "Πίνακας και μονομαχίες",
+  "tr": "Matris ve düellolar",
+  "nl": "Matrix en duels"
  },
  "who.31": {
   "fr": "Bilan par set",
-  "en": "Set summary"
+  "en": "Set summary",
+  "de": "Satzbilanz",
+  "it": "Bilancio del set",
+  "es": "Resumen del set",
+  "pl": "Podsumowanie seta",
+  "el": "Απολογισμός σετ",
+  "tr": "Set özeti",
+  "nl": "Setoverzicht"
  },
  "security.01": {
   "fr": "CONFIANCE",
-  "en": "TRUST"
+  "en": "TRUST",
+  "de": "VERTRAUEN",
+  "it": "FIDUCIA",
+  "es": "CONFIANZA",
+  "pl": "ZAUFANIE",
+  "el": "ΕΜΠΙΣΤΟΣΥΝΗ",
+  "tr": "GÜVEN",
+  "nl": "VERTROUWEN"
  },
  "security.02": {
   "fr": "Vos données, sous votre contrôle",
-  "en": "Your data, under your control"
+  "en": "Your data, under your control",
+  "de": "Ihre Daten, unter Ihrer Kontrolle",
+  "it": "I tuoi dati, sotto il tuo controllo",
+  "es": "Tus datos, bajo tu control",
+  "pl": "Twoje dane pod twoją kontrolą",
+  "el": "Τα δεδομένα σας, υπό τον έλεγχό σας",
+  "tr": "Verileriniz, sizin denetiminizde",
+  "nl": "Uw gegevens, onder uw controle"
  },
  "security.03": {
   "fr": "La sécurité est dans la base elle-même, pas seulement dans l’appli.",
-  "en": "Security lives in the database itself, not only in the app."
+  "en": "Security lives in the database itself, not only in the app.",
+  "de": "Die Sicherheit steckt in der Datenbank selbst, nicht nur in der App.",
+  "it": "La sicurezza sta nel database stesso, non solo nell'app.",
+  "es": "La seguridad está en la propia base de datos, no solo en la app.",
+  "pl": "Bezpieczeństwo jest w samej bazie danych, nie tylko w aplikacji.",
+  "el": "Η ασφάλεια βρίσκεται στην ίδια τη βάση δεδομένων, όχι μόνο στην εφαρμογή.",
+  "tr": "Güvenlik yalnızca uygulamada değil, veritabanının kendisinde.",
+  "nl": "De beveiliging zit in de database zelf, niet alleen in de app."
  },
  "security.04": {
   "fr": "Droits par rôle",
-  "en": "Rights by role"
+  "en": "Rights by role",
+  "de": "Rechte nach Rolle",
+  "it": "Diritti per ruolo",
+  "es": "Derechos por rol",
+  "pl": "Uprawnienia według roli",
+  "el": "Δικαιώματα ανά ρόλο",
+  "tr": "Role göre yetkiler",
+  "nl": "Rechten per rol"
  },
  "security.05": {
   "fr": "Saisie, coach, administrateur : chaque compte ne fait que ce que son rôle permet.",
-  "en": "Recording, coach, administrator: each account does only what its role allows."
+  "en": "Recording, coach, administrator: each account does only what its role allows.",
+  "de": "Erfassung, Trainer, Administrator: Jedes Konto tut nur, was seine Rolle erlaubt.",
+  "it": "Registrazione, allenatore, amministratore: ogni account fa solo ciò che il suo ruolo consente.",
+  "es": "Anotación, entrenador, administrador: cada cuenta hace solo lo que su rol permite.",
+  "pl": "Zapis, trener, administrator: każde konto robi tylko to, na co pozwala jego rola.",
+  "el": "Καταγραφή, προπονητής, διαχειριστής: κάθε λογαριασμός κάνει μόνο ό,τι επιτρέπει ο ρόλος του.",
+  "tr": "Kayıt, antrenör, yönetici: her hesap yalnızca rolünün izin verdiğini yapar.",
+  "nl": "Registratie, coach, beheerder: elk account doet alleen wat zijn rol toestaat."
  },
  "security.06": {
   "fr": "Liens à jeton secret",
-  "en": "Secret-token links"
+  "en": "Secret-token links",
+  "de": "Links mit geheimem Schlüssel",
+  "it": "Link a chiave segreta",
+  "es": "Enlaces con clave secreta",
+  "pl": "Linki z tajnym kluczem",
+  "el": "Σύνδεσμοι με μυστικό κλειδί",
+  "tr": "Gizli anahtarlı bağlantılar",
+  "nl": "Links met geheime sleutel"
  },
  "security.07": {
   "fr": "Le jeton n’est montré qu’une fois et n’est jamais stocké en clair. Un lien révoqué s’arrête aussitôt.",
-  "en": "The token is shown once and never stored in clear. A revoked link stops at once."
+  "en": "The token is shown once and never stored in clear. A revoked link stops at once.",
+  "de": "Der Schlüssel wird einmal angezeigt und nie im Klartext gespeichert. Ein widerrufener Link endet sofort.",
+  "it": "La chiave viene mostrata una volta e mai conservata in chiaro. Un link revocato si ferma subito.",
+  "es": "La clave se muestra una vez y nunca se guarda en claro. Un enlace revocado se detiene al instante.",
+  "pl": "Klucz jest pokazywany raz i nigdy nie jest przechowywany jawnie. Odwołany link przestaje działać od razu.",
+  "el": "Το κλειδί εμφανίζεται μία φορά και δεν αποθηκεύεται ποτέ σε απλό κείμενο. Ένας ανακληθείς σύνδεσμος σταματά αμέσως.",
+  "tr": "Anahtar bir kez gösterilir ve asla açık olarak saklanmaz. Geri alınan bir bağlantı anında durur.",
+  "nl": "De sleutel wordt één keer getoond en nooit leesbaar bewaard. Een ingetrokken link stopt meteen."
  },
  "security.08": {
   "fr": "Publication filtrée",
-  "en": "Filtered publication"
+  "en": "Filtered publication",
+  "de": "Gefilterte Veröffentlichung",
+  "it": "Pubblicazione filtrata",
+  "es": "Publicación filtrada",
+  "pl": "Filtrowana publikacja",
+  "el": "Φιλτραρισμένη δημοσίευση",
+  "tr": "Filtrelenmiş yayın",
+  "nl": "Gefilterde publicatie"
  },
  "security.09": {
   "fr": "Notes privées, raisons de correction et diagnostics ne sont jamais montrés aux spectateurs.",
-  "en": "Private notes, correction reasons and diagnostics are never shown to spectators."
+  "en": "Private notes, correction reasons and diagnostics are never shown to spectators.",
+  "de": "Private Notizen, Korrekturgründe und Diagnosen werden Zuschauern nie gezeigt.",
+  "it": "Note private, motivi di correzione e diagnostica non vengono mai mostrati agli spettatori.",
+  "es": "Las notas privadas, los motivos de corrección y los diagnósticos nunca se muestran a los espectadores.",
+  "pl": "Prywatne notatki, powody korekt i diagnostyka nigdy nie są pokazywane widzom.",
+  "el": "Οι ιδιωτικές σημειώσεις, οι λόγοι διόρθωσης και τα διαγνωστικά δεν εμφανίζονται ποτέ στους θεατές.",
+  "tr": "Özel notlar, düzeltme nedenleri ve tanılamalar izleyicilere asla gösterilmez.",
+  "nl": "Privénotities, redenen van correcties en diagnoses worden nooit aan toeschouwers getoond."
  },
  "security.10": {
   "fr": "Vie privée des supporters",
-  "en": "Supporter privacy"
+  "en": "Supporter privacy",
+  "de": "Privatsphäre der Fans",
+  "it": "Riservatezza dei tifosi",
+  "es": "Privacidad de la afición",
+  "pl": "Prywatność kibiców",
+  "el": "Ιδιωτικότητα των φιλάθλων",
+  "tr": "Taraftarların gizliliği",
+  "nl": "Privacy van supporters"
  },
  "security.11": {
   "fr": "Le club voit combien de personnes suivent une équipe, jamais lesquelles.",
-  "en": "The club sees how many people follow a team, never which ones."
+  "en": "The club sees how many people follow a team, never which ones.",
+  "de": "Der Verein sieht, wie viele Personen einer Mannschaft folgen, nie welche.",
+  "it": "La società vede quante persone seguono una squadra, mai quali.",
+  "es": "El club ve cuántas personas siguen a un equipo, nunca quiénes.",
+  "pl": "Klub widzi, ile osób obserwuje drużynę, nigdy kto.",
+  "el": "Ο σύλλογος βλέπει πόσα άτομα ακολουθούν μια ομάδα, ποτέ ποια.",
+  "tr": "Kulüp bir takımı kaç kişinin takip ettiğini görür, kimlerin olduğunu asla.",
+  "nl": "De club ziet hoeveel mensen een team volgen, nooit wie."
  },
  "faq.01": {
   "fr": "Questions fréquentes",
-  "en": "Frequently asked questions"
+  "en": "Frequently asked questions",
+  "de": "Häufige Fragen",
+  "it": "Domande frequenti",
+  "es": "Preguntas frecuentes",
+  "pl": "Najczęstsze pytania",
+  "el": "Συχνές ερωτήσεις",
+  "tr": "Sık sorulan sorular",
+  "nl": "Veelgestelde vragen"
  },
  "faq.02": {
   "fr": "Faut-il un compte ?",
-  "en": "Do I need an account?"
+  "en": "Do I need an account?",
+  "de": "Brauche ich ein Konto?",
+  "it": "Serve un account?",
+  "es": "¿Necesito una cuenta?",
+  "pl": "Czy potrzebuję konta?",
+  "el": "Χρειάζομαι λογαριασμό;",
+  "tr": "Bir hesaba ihtiyacım var mı?",
+  "nl": "Heb ik een account nodig?"
  },
  "faq.03": {
   "fr": "Pour saisir et synchroniser, oui. Pour suivre un match par un lien, non. Un supporter qui veut choisir ses équipes crée un compte en deux minutes.",
-  "en": "To record and synchronize, yes. To follow a match through a link, no. A supporter who wants to pick teams creates an account in two minutes."
+  "en": "To record and synchronize, yes. To follow a match through a link, no. A supporter who wants to pick teams creates an account in two minutes.",
+  "de": "Zum Erfassen und Synchronisieren ja. Um ein Spiel über einen Link zu verfolgen, nein. Ein Fan, der Mannschaften auswählen möchte, legt in zwei Minuten ein Konto an.",
+  "it": "Per registrare e sincronizzare, sì. Per seguire una partita tramite link, no. Un tifoso che vuole scegliere le squadre crea un account in due minuti.",
+  "es": "Para anotar y sincronizar, sí. Para seguir un partido con un enlace, no. Un aficionado que quiere elegir equipos crea una cuenta en dos minutos.",
+  "pl": "Do zapisu i synchronizacji tak. Do śledzenia meczu przez link nie. Kibic, który chce wybrać drużyny, zakłada konto w dwie minuty.",
+  "el": "Για καταγραφή και συγχρονισμό, ναι. Για να παρακολουθήσετε έναν αγώνα μέσω συνδέσμου, όχι. Ένας φίλαθλος που θέλει να επιλέξει ομάδες δημιουργεί λογαριασμό σε δύο λεπτά.",
+  "tr": "Kaydetmek ve eşitlemek için evet. Bir maçı bağlantıyla izlemek için hayır. Takım seçmek isteyen bir taraftar iki dakikada hesap oluşturur.",
+  "nl": "Om te registreren en te synchroniseren: ja. Om een wedstrijd via een link te volgen: nee. Een supporter die teams wil kiezen, maakt in twee minuten een account aan."
  },
  "faq.04": {
   "fr": "Que se passe-t-il sans réseau ?",
-  "en": "What happens with no network?"
+  "en": "What happens with no network?",
+  "de": "Was passiert ohne Netz?",
+  "it": "Cosa succede senza rete?",
+  "es": "¿Qué pasa sin red?",
+  "pl": "Co się dzieje bez sieci?",
+  "el": "Τι γίνεται χωρίς δίκτυο;",
+  "tr": "Ağ olmadığında ne olur?",
+  "nl": "Wat gebeurt er zonder netwerk?"
  },
  "faq.05": {
   "fr": "La saisie continue. Les points sont gardés dans l’appareil, comptés dans un bandeau, puis envoyés automatiquement au retour du réseau.",
-  "en": "Recording goes on. Points are kept in the device, counted in a banner, then sent automatically when the network returns."
+  "en": "Recording goes on. Points are kept in the device, counted in a banner, then sent automatically when the network returns.",
+  "de": "Die Erfassung läuft weiter. Die Punkte werden im Gerät aufbewahrt, in einem Banner gezählt und automatisch gesendet, sobald das Netz zurück ist.",
+  "it": "La registrazione continua. I punti restano nel dispositivo, contati in un banner, poi inviati automaticamente quando torna la rete.",
+  "es": "La anotación continúa. Los puntos se guardan en el dispositivo, contados en un aviso, y se envían automáticamente cuando vuelve la red.",
+  "pl": "Zapis trwa dalej. Punkty są przechowywane w urządzeniu, liczone na banerze, a potem wysyłane automatycznie, gdy sieć wraca.",
+  "el": "Η καταγραφή συνεχίζεται. Οι πόντοι φυλάσσονται στη συσκευή, μετριούνται σε ένα banner και στέλνονται αυτόματα όταν επιστρέψει το δίκτυο.",
+  "tr": "Kayıt devam eder. Sayılar cihazda saklanır, bir şeritte sayılır, ağ geri geldiğinde otomatik olarak gönderilir.",
+  "nl": "De registratie gaat door. De punten worden in het toestel bewaard, in een banner geteld en automatisch verzonden zodra het netwerk terug is."
  },
  "faq.06": {
   "fr": "Sur quels appareils ça fonctionne ?",
-  "en": "Which devices does it work on?"
+  "en": "Which devices does it work on?",
+  "de": "Auf welchen Geräten funktioniert es?",
+  "it": "Su quali dispositivi funziona?",
+  "es": "¿En qué dispositivos funciona?",
+  "pl": "Na jakich urządzeniach to działa?",
+  "el": "Σε ποιες συσκευές λειτουργεί;",
+  "tr": "Hangi cihazlarda çalışır?",
+  "nl": "Op welke toestellen werkt het?"
  },
  "faq.07": {
   "fr": "iPhone, iPad, ordinateur et téléphone Android, dans le navigateur. Les notifications sur iPhone et iPad demandent d’ajouter l’appli à l’écran d’accueil (iOS 16.4 ou plus).",
-  "en": "iPhone, iPad, computer and Android phone, in the browser. Notifications on iPhone and iPad need the app added to the home screen (iOS 16.4 or later)."
+  "en": "iPhone, iPad, computer and Android phone, in the browser. Notifications on iPhone and iPad need the app added to the home screen (iOS 16.4 or later).",
+  "de": "iPhone, iPad, Computer und Android-Telefon, im Browser. Benachrichtigungen auf iPhone und iPad erfordern, dass die App zum Home-Bildschirm hinzugefügt wird (iOS 16.4 oder neuer).",
+  "it": "iPhone, iPad, computer e telefono Android, nel browser. Le notifiche su iPhone e iPad richiedono l'app aggiunta alla schermata Home (iOS 16.4 o successivo).",
+  "es": "iPhone, iPad, ordenador y teléfono Android, en el navegador. Las notificaciones en iPhone y iPad requieren añadir la app a la pantalla de inicio (iOS 16.4 o posterior).",
+  "pl": "iPhone, iPad, komputer i telefon z Androidem, w przeglądarce. Powiadomienia na iPhonie i iPadzie wymagają dodania aplikacji do ekranu początkowego (iOS 16.4 lub nowszy).",
+  "el": "iPhone, iPad, υπολογιστή και τηλέφωνο Android, στο πρόγραμμα περιήγησης. Οι ειδοποιήσεις σε iPhone και iPad απαιτούν να προστεθεί η εφαρμογή στην αρχική οθόνη (iOS 16.4 ή νεότερο).",
+  "tr": "iPhone, iPad, bilgisayar ve Android telefonda, tarayıcıda. iPhone ve iPad'de bildirimler, uygulamanın ana ekrana eklenmesini gerektirir (iOS 16.4 veya üstü).",
+  "nl": "iPhone, iPad, computer en Android-telefoon, in de browser. Meldingen op iPhone en iPad vereisen dat de app aan het beginscherm is toegevoegd (iOS 16.4 of later)."
  },
  "faq.08": {
   "fr": "Qui peut voir mes matchs ?",
-  "en": "Who can see my matches?"
+  "en": "Who can see my matches?",
+  "de": "Wer kann meine Spiele sehen?",
+  "it": "Chi può vedere le mie partite?",
+  "es": "¿Quién puede ver mis partidos?",
+  "pl": "Kto może zobaczyć moje mecze?",
+  "el": "Ποιος μπορεί να δει τους αγώνες μου;",
+  "tr": "Maçlarımı kim görebilir?",
+  "nl": "Wie kan mijn wedstrijden zien?"
  },
  "faq.09": {
   "fr": "Les membres du club selon leur rôle, et seulement les personnes à qui vous donnez un lien. Vous pouvez révoquer un lien à tout moment.",
-  "en": "Club members according to their role, and only the people you give a link to. You can revoke a link at any time."
+  "en": "Club members according to their role, and only the people you give a link to. You can revoke a link at any time.",
+  "de": "Die Vereinsmitglieder je nach ihrer Rolle und nur die Personen, denen Sie einen Link geben. Sie können einen Link jederzeit widerrufen.",
+  "it": "I membri della società secondo il loro ruolo, e solo le persone a cui dai un link. Puoi revocare un link in qualsiasi momento.",
+  "es": "Los miembros del club según su rol, y solo las personas a las que das un enlace. Puedes revocar un enlace en cualquier momento.",
+  "pl": "Członkowie klubu zgodnie ze swoją rolą i tylko osoby, którym dasz link. Możesz odwołać link w dowolnej chwili.",
+  "el": "Τα μέλη του συλλόγου ανάλογα με τον ρόλο τους, και μόνο τα άτομα στα οποία δίνετε έναν σύνδεσμο. Μπορείτε να ανακαλέσετε έναν σύνδεσμο ανά πάσα στιγμή.",
+  "tr": "Kulüp üyeleri rollerine göre ve yalnızca bağlantı verdiğiniz kişiler. Bir bağlantıyı istediğiniz zaman geri alabilirsiniz.",
+  "nl": "De clubleden volgens hun rol, en alleen de mensen aan wie u een link geeft. U kunt een link op elk moment intrekken."
  },
  "faq.10": {
   "fr": "Puis-je garder un match uniquement sur mon appareil ?",
-  "en": "Can I keep a match on my device only?"
+  "en": "Can I keep a match on my device only?",
+  "de": "Kann ich ein Spiel nur auf meinem Gerät behalten?",
+  "it": "Posso tenere una partita solo sul mio dispositivo?",
+  "es": "¿Puedo guardar un partido solo en mi dispositivo?",
+  "pl": "Czy mogę zachować mecz tylko na swoim urządzeniu?",
+  "el": "Μπορώ να κρατήσω έναν αγώνα μόνο στη συσκευή μου;",
+  "tr": "Bir maçı yalnızca cihazımda tutabilir miyim?",
+  "nl": "Kan ik een wedstrijd alleen op mijn toestel bewaren?"
  },
  "faq.11": {
   "fr": "Oui : choisissez « Local » à la création. Le match ne quitte jamais l’appareil.",
-  "en": "Yes: choose “Local” when creating it. The match never leaves the device."
+  "en": "Yes: choose “Local” when creating it. The match never leaves the device.",
+  "de": "Ja: Wählen Sie beim Anlegen „Lokal“. Das Spiel verlässt das Gerät nie.",
+  "it": "Sì: scegli « Locale » al momento della creazione. La partita non lascia mai il dispositivo.",
+  "es": "Sí: elige « Local » al crearlo. El partido nunca sale del dispositivo.",
+  "pl": "Tak: wybierz „Lokalny” przy tworzeniu. Mecz nigdy nie opuszcza urządzenia.",
+  "el": "Ναι: επιλέξτε «Τοπικά» κατά τη δημιουργία. Ο αγώνας δεν φεύγει ποτέ από τη συσκευή.",
+  "tr": "Evet: oluştururken “Yerel” seçin. Maç cihazdan hiç çıkmaz.",
+  "nl": "Ja: kies “Lokaal” bij het aanmaken. De wedstrijd verlaat het toestel nooit."
  },
  "faq.12": {
   "fr": "Comment sont créées les équipes suivables ?",
-  "en": "How are followable teams created?"
+  "en": "How are followable teams created?",
+  "de": "Wie entstehen die verfolgbaren Mannschaften?",
+  "it": "Come nascono le squadre seguibili?",
+  "es": "¿Cómo se crean los equipos que se pueden seguir?",
+  "pl": "Jak powstają drużyny do obserwowania?",
+  "el": "Πώς δημιουργούνται οι ομάδες που μπορούν να ακολουθηθούν;",
+  "tr": "Takip edilebilir takımlar nasıl oluşur?",
+  "nl": "Hoe ontstaan de volgbare teams?"
  },
  "faq.13": {
   "fr": "À partir du nom d’équipe de chaque match synchronisé. Le responsable du club décide lesquelles les supporters peuvent suivre.",
-  "en": "From the team name of each synchronized match. The club manager decides which ones supporters may follow."
+  "en": "From the team name of each synchronized match. The club manager decides which ones supporters may follow.",
+  "de": "Aus dem Mannschaftsnamen jedes synchronisierten Spiels. Der Verantwortliche des Vereins entscheidet, welche die Fans verfolgen dürfen.",
+  "it": "Dal nome della squadra di ogni partita sincronizzata. Il responsabile della società decide quali possono seguire i tifosi.",
+  "es": "A partir del nombre del equipo de cada partido sincronizado. El responsable del club decide cuáles puede seguir la afición.",
+  "pl": "Z nazwy drużyny każdego synchronizowanego meczu. Kierownik klubu decyduje, które z nich mogą obserwować kibice.",
+  "el": "Από το όνομα της ομάδας κάθε συγχρονισμένου αγώνα. Ο υπεύθυνος του συλλόγου αποφασίζει ποιες μπορούν να ακολουθούν οι φίλαθλοι.",
+  "tr": "Her eşitlenmiş maçın takım adından. Taraftarların hangilerini takip edebileceğine kulüp sorumlusu karar verir.",
+  "nl": "Uit de teamnaam van elke gesynchroniseerde wedstrijd. De verantwoordelijke van de club beslist welke de supporters mogen volgen."
  },
  "faq.14": {
   "fr": "C’EST À VOUS DE JOUER",
-  "en": "YOUR TURN TO PLAY"
+  "en": "YOUR TURN TO PLAY",
+  "de": "SIE SIND DRAN",
+  "it": "TOCCA A TE",
+  "es": "TE TOCA",
+  "pl": "TWOJA KOLEJ",
+  "el": "ΣΕΙΡΑ ΣΑΣ",
+  "tr": "SIRA SİZDE",
+  "nl": "UW BEURT"
  },
  "faq.15": {
   "fr": "Votre prochain match mérite ",
-  "en": "Your next match deserves "
+  "en": "Your next match deserves ",
+  "de": "Ihr nächstes Spiel verdient ",
+  "it": "La tua prossima partita merita ",
+  "es": "Tu próximo partido merece ",
+  "pl": "Twój następny mecz zasługuje ",
+  "el": "Ο επόμενος αγώνας σας αξίζει ",
+  "tr": "Bir sonraki maçınız ",
+  "nl": "Uw volgende wedstrijd verdient "
  },
  "faq.16": {
   "fr": "mieux qu’un carnet",
-  "en": "better than a notebook"
+  "en": "better than a notebook",
+  "de": "mehr als ein Notizbuch",
+  "it": "più di un quaderno",
+  "es": "algo mejor que una libreta",
+  "pl": "na coś lepszego niż zeszyt",
+  "el": "κάτι καλύτερο από ένα τετράδιο",
+  "tr": "bir defterden fazlasını hak ediyor",
+  "nl": "beter dan een schriftje"
  },
  "faq.17": {
   "fr": "Ouvrez l’appli, créez votre compte, lancez la saisie. Les guides expliquent chaque rôle pas à pas.",
-  "en": "Open the app, create your account, start recording. The guides explain each role step by step."
+  "en": "Open the app, create your account, start recording. The guides explain each role step by step.",
+  "de": "Öffnen Sie die App, legen Sie Ihr Konto an, beginnen Sie mit der Erfassung. Die Anleitungen erklären jede Rolle Schritt für Schritt.",
+  "it": "Apri l'app, crea il tuo account, inizia a registrare. Le guide spiegano ogni ruolo passo dopo passo.",
+  "es": "Abre la app, crea tu cuenta, empieza a anotar. Las guías explican cada rol paso a paso.",
+  "pl": "Otwórz aplikację, załóż konto, zacznij zapisywać. Przewodniki wyjaśniają każdą rolę krok po kroku.",
+  "el": "Ανοίξτε την εφαρμογή, δημιουργήστε τον λογαριασμό σας, ξεκινήστε την καταγραφή. Οι οδηγοί εξηγούν κάθε ρόλο βήμα προς βήμα.",
+  "tr": "Uygulamayı açın, hesabınızı oluşturun, kayda başlayın. Kılavuzlar her rolü adım adım açıklar.",
+  "nl": "Open de app, maak uw account aan, begin met registreren. De handleidingen leggen elke rol stap voor stap uit."
  },
  "faq.18": {
   "fr": "© 2026 VollEYes · See Beyond the Score",
-  "en": "© 2026 VollEYes · See Beyond the Score"
+  "en": "© 2026 VollEYes · See Beyond the Score",
+  "de": "© 2026 VollEYes · See Beyond the Score",
+  "it": "© 2026 VollEYes · See Beyond the Score",
+  "es": "© 2026 VollEYes · See Beyond the Score",
+  "pl": "© 2026 VollEYes · See Beyond the Score",
+  "el": "© 2026 VollEYes · See Beyond the Score",
+  "tr": "© 2026 VollEYes · See Beyond the Score",
+  "nl": "© 2026 VollEYes · See Beyond the Score"
  },
  "faq.19": {
   "fr": "Fonctions",
-  "en": "Features"
+  "en": "Features",
+  "de": "Funktionen",
+  "it": "Funzioni",
+  "es": "Funciones",
+  "pl": "Funkcje",
+  "el": "Λειτουργίες",
+  "tr": "Özellikler",
+  "nl": "Functies"
  },
  "faq.20": {
   "fr": "Confidentialité",
-  "en": "Privacy"
+  "en": "Privacy",
+  "de": "Datenschutz",
+  "it": "Privacy",
+  "es": "Privacidad",
+  "pl": "Prywatność",
+  "el": "Απόρρητο",
+  "tr": "Gizlilik",
+  "nl": "Privacy"
  },
  "week.55": {
   "fr": "3 · LA PAGE DU CLUB",
-  "en": "3 · THE CLUB PAGE"
+  "en": "3 · THE CLUB PAGE",
+  "de": "3 · DIE VEREINSSEITE",
+  "it": "3 · LA PAGINA DELLA SOCIETÀ",
+  "es": "3 · LA PÁGINA DEL CLUB",
+  "pl": "3 · STRONA KLUBU",
+  "el": "3 · Η ΣΕΛΙΔΑ ΤΟΥ ΣΥΛΛΟΓΟΥ",
+  "tr": "3 · KULÜP SAYFASI",
+  "nl": "3 · DE CLUBPAGINA"
  },
  "week.56": {
   "fr": "Une page web pour le club et chaque équipe",
-  "en": "A web page for the club and for each team"
+  "en": "A web page for the club and for each team",
+  "de": "Eine Webseite für den Verein und für jede Mannschaft",
+  "it": "Una pagina web per la società e per ogni squadra",
+  "es": "Una página web para el club y para cada equipo",
+  "pl": "Strona internetowa dla klubu i dla każdej drużyny",
+  "el": "Μια ιστοσελίδα για τον σύλλογο και για κάθε ομάδα",
+  "tr": "Kulüp ve her takım için bir web sayfası",
+  "nl": "Een webpagina voor de club en voor elk team"
  },
  "week.57": {
   "fr": "Chaque club a sa page publique, et chaque équipe la sienne : un mur de gymnase avec le tableau de score, l’affiche du prochain match et les cartes MVP des derniers matchs. Le calendrier liste les matchs à venir et les résultats. Rien à installer : un lien, un QR code ou l’annuaire « CLUBS » suffit.",
-  "en": "Each club has its public page, and each team its own: a gym wall with the scoreboard, the poster of the next match and the MVP cards of the last matches. The calendar lists the matches to come and the results. Nothing to install: a link, a QR code or the « CLUBS » directory is enough."
+  "en": "Each club has its public page, and each team its own: a gym wall with the scoreboard, the poster of the next match and the MVP cards of the last matches. The calendar lists the matches to come and the results. Nothing to install: a link, a QR code or the « CLUBS » directory is enough.",
+  "de": "Jeder Verein hat seine öffentliche Seite und jede Mannschaft ihre eigene: eine Hallenwand mit der Anzeigetafel, dem Plakat des nächsten Spiels und den MVP-Karten der letzten Spiele. Der Kalender listet die kommenden Spiele und die Ergebnisse. Nichts zu installieren: Ein Link, ein QR-Code oder das Verzeichnis „VEREINE“ genügt.",
+  "it": "Ogni società ha la sua pagina pubblica, e ogni squadra la propria: una bacheca da palestra con il tabellone, la locandina della prossima partita e le schede MVP delle ultime partite. Il calendario elenca le partite in programma e i risultati. Niente da installare: basta un link, un codice QR o la directory « CLUB ».",
+  "es": "Cada club tiene su página pública, y cada equipo la suya: un muro de pabellón con el marcador, el cartel del próximo partido y las tarjetas MVP de los últimos partidos. El calendario muestra los próximos partidos y los resultados. Nada que instalar: basta un enlace, un código QR o el directorio « CLUBES ».",
+  "pl": "Każdy klub ma swoją stronę publiczną, a każda drużyna własną: ścianę hali z tablicą wyników, plakatem następnego meczu i kartami MVP ostatnich meczów. Kalendarz pokazuje nadchodzące mecze i wyniki. Nic do instalowania: wystarczy link, kod QR lub katalog „KLUBY”.",
+  "el": "Κάθε σύλλογος έχει τη δημόσια σελίδα του, και κάθε ομάδα τη δική της: έναν τοίχο γηπέδου με τον πίνακα αποτελεσμάτων, την αφίσα του επόμενου αγώνα και τις κάρτες MVP των τελευταίων αγώνων. Το ημερολόγιο δείχνει τους επόμενους αγώνες και τα αποτελέσματα. Τίποτα για εγκατάσταση: αρκεί ένας σύνδεσμος, ένας κωδικός QR ή ο κατάλογος «ΣΥΛΛΟΓΟΙ».",
+  "tr": "Her kulübün herkese açık bir sayfası, her takımın da kendi sayfası var: skorbordlu bir salon duvarı, bir sonraki maçın afişi ve son maçların MVP kartları. Takvim yaklaşan maçları ve sonuçları listeler. Kurulacak bir şey yok: bir bağlantı, bir QR kod ya da “KULÜPLER” dizini yeterli.",
+  "nl": "Elke club heeft zijn openbare pagina, en elk team de zijne: een zaalmuur met het scorebord, de affiche van de volgende wedstrijd en de MVP-kaarten van de laatste wedstrijden. De kalender toont de komende wedstrijden en de uitslagen. Niets te installeren: een link, een QR-code of de gids “CLUBS” volstaat."
  },
  "week.58": {
   "fr": "Page du club : équipes, matchs à venir, résultats",
-  "en": "Club page: teams, matches to come, results"
+  "en": "Club page: teams, matches to come, results",
+  "de": "Vereinsseite: Mannschaften, kommende Spiele, Ergebnisse",
+  "it": "Pagina della società: squadre, prossime partite, risultati",
+  "es": "Página del club: equipos, próximos partidos, resultados",
+  "pl": "Strona klubu: drużyny, nadchodzące mecze, wyniki",
+  "el": "Σελίδα συλλόγου: ομάδες, επόμενοι αγώνες, αποτελέσματα",
+  "tr": "Kulüp sayfası: takımlar, yaklaşan maçlar, sonuçlar",
+  "nl": "Clubpagina: teams, komende wedstrijden, uitslagen"
  },
  "week.59": {
   "fr": "Page d’équipe : mur, affiche du prochain match, MVP",
-  "en": "Team page: wall, next match poster, MVP"
+  "en": "Team page: wall, next match poster, MVP",
+  "de": "Mannschaftsseite: Wand, Plakat des nächsten Spiels, MVP",
+  "it": "Pagina della squadra: bacheca, locandina della prossima partita, MVP",
+  "es": "Página del equipo: muro, cartel del próximo partido, MVP",
+  "pl": "Strona drużyny: ściana, plakat następnego meczu, MVP",
+  "el": "Σελίδα ομάδας: τοίχος, αφίσα του επόμενου αγώνα, MVP",
+  "tr": "Takım sayfası: duvar, bir sonraki maçın afişi, MVP",
+  "nl": "Teampagina: muur, affiche van de volgende wedstrijd, MVP"
  },
  "week.60": {
   "fr": "« Suivre le club » et « Partager » en un geste",
-  "en": "« Follow the club » and « Share » in one tap"
+  "en": "« Follow the club » and « Share » in one tap",
+  "de": "„Dem Verein folgen“ und „Teilen“ mit einem Tipp",
+  "it": "« Segui la società » e « Condividi » con un tocco",
+  "es": "« Seguir al club » y « Compartir » con un toque",
+  "pl": "„Obserwuj klub” i „Udostępnij” jednym dotknięciem",
+  "el": "«Ακολουθήστε τον σύλλογο» και «Κοινοποίηση» με ένα άγγιγμα",
+  "tr": "Tek dokunuşla “Kulübü takip et” ve “Paylaş”",
+  "nl": "“De club volgen” en “Delen” met één tik"
  },
  "week.61": {
   "fr": "Une page web pour le club et chaque équipe",
-  "en": "A web page for the club and for each team"
+  "en": "A web page for the club and for each team",
+  "de": "Eine Webseite für den Verein und für jede Mannschaft",
+  "it": "Una pagina web per la società e per ogni squadra",
+  "es": "Una página web para el club y para cada equipo",
+  "pl": "Strona internetowa dla klubu i dla każdej drużyny",
+  "el": "Μια ιστοσελίδα για τον σύλλογο και για κάθε ομάδα",
+  "tr": "Kulüp ve her takım için bir web sayfası",
+  "nl": "Een webpagina voor de club en voor elk team"
  },
  "week.62": {
   "fr": "4 · ADMINISTRER",
-  "en": "4 · MANAGE"
+  "en": "4 · MANAGE",
+  "de": "4 · VERWALTEN",
+  "it": "4 · GESTIRE",
+  "es": "4 · GESTIONAR",
+  "pl": "4 · ZARZĄDZANIE",
+  "el": "4 · ΔΙΑΧΕΙΡΙΣΗ",
+  "tr": "4 · YÖNETİM",
+  "nl": "4 · BEHEREN"
  },
  "week.63": {
   "fr": "Le club se gère depuis un ordinateur",
-  "en": "The club is managed from a computer"
+  "en": "The club is managed from a computer",
+  "de": "Der Verein wird am Computer verwaltet",
+  "it": "La società si gestisce dal computer",
+  "es": "El club se gestiona desde un ordenador",
+  "pl": "Klubem zarządza się z komputera",
+  "el": "Ο σύλλογος διαχειρίζεται από υπολογιστή",
+  "tr": "Kulüp bilgisayardan yönetilir",
+  "nl": "De club wordt vanaf een computer beheerd"
  },
  "week.64": {
   "fr": "Le responsable du club ouvre la console d’administration : vue d’ensemble, d’où viennent les abonnés, équipes les plus suivies, points d’attention. Il gère les équipes, les joueurs, la composition, le calendrier des matchs, la publication des pages et le logo du club.",
-  "en": "The club manager opens the administration console: overview, where the subscribers come from, most followed teams, points to check. They manage teams, players, line-ups, the match calendar, what the public pages show and the club logo."
+  "en": "The club manager opens the administration console: overview, where the subscribers come from, most followed teams, points to check. They manage teams, players, line-ups, the match calendar, what the public pages show and the club logo.",
+  "de": "Der Verantwortliche des Vereins öffnet die Verwaltungskonsole: Übersicht, Herkunft der Abonnenten, meistverfolgte Mannschaften, zu prüfende Punkte. Er verwaltet Mannschaften, Spieler, Aufstellungen, den Spielkalender, was die öffentlichen Seiten zeigen, und das Vereinslogo.",
+  "it": "Il responsabile della società apre la console di amministrazione: panoramica, provenienza degli abbonati, squadre più seguite, punti da controllare. Gestisce squadre, giocatori, formazioni, il calendario delle partite, ciò che mostrano le pagine pubbliche e il logo della società.",
+  "es": "El responsable del club abre la consola de administración: resumen, de dónde vienen los suscriptores, equipos más seguidos, puntos a revisar. Gestiona equipos, jugadores, alineaciones, el calendario de partidos, lo que muestran las páginas públicas y el escudo del club.",
+  "pl": "Kierownik klubu otwiera konsolę administracyjną: przegląd, skąd przychodzą subskrybenci, najczęściej obserwowane drużyny, punkty do sprawdzenia. Zarządza drużynami, zawodnikami, składami, kalendarzem meczów, tym, co pokazują strony publiczne, i logo klubu.",
+  "el": "Ο υπεύθυνος του συλλόγου ανοίγει την κονσόλα διαχείρισης: επισκόπηση, από πού έρχονται οι συνδρομητές, οι πιο δημοφιλείς ομάδες, σημεία για έλεγχο. Διαχειρίζεται ομάδες, παίκτες, συνθέσεις, το ημερολόγιο αγώνων, ό,τι δείχνουν οι δημόσιες σελίδες και το λογότυπο του συλλόγου.",
+  "tr": "Kulüp sorumlusu yönetim konsolunu açar: genel bakış, abonelerin nereden geldiği, en çok takip edilen takımlar, kontrol edilecek noktalar. Takımları, oyuncuları, dizilişleri, maç takvimini, herkese açık sayfaların gösterdiklerini ve kulüp logosunu yönetir.",
+  "nl": "De clubverantwoordelijke opent de beheerconsole: overzicht, waar de abonnees vandaan komen, meest gevolgde teams, punten om na te kijken. Hij beheert teams, spelers, opstellingen, de wedstrijdkalender, wat de openbare pagina's tonen en het clublogo."
  },
  "week.65": {
   "fr": "Équipes, joueurs, composition, calendrier",
-  "en": "Teams, players, line-ups, calendar"
+  "en": "Teams, players, line-ups, calendar",
+  "de": "Mannschaften, Spieler, Aufstellungen, Kalender",
+  "it": "Squadre, giocatori, formazioni, calendario",
+  "es": "Equipos, jugadores, alineaciones, calendario",
+  "pl": "Drużyny, zawodnicy, składy, kalendarz",
+  "el": "Ομάδες, παίκτες, συνθέσεις, ημερολόγιο",
+  "tr": "Takımlar, oyuncular, dizilişler, takvim",
+  "nl": "Teams, spelers, opstellingen, kalender"
  },
  "week.66": {
   "fr": "Visibilité de chaque équipe : privée, par lien ou publique",
-  "en": "Visibility of each team: private, by link or public"
+  "en": "Visibility of each team: private, by link or public",
+  "de": "Sichtbarkeit jeder Mannschaft: privat, per Link oder öffentlich",
+  "it": "Visibilità di ogni squadra: privata, tramite link o pubblica",
+  "es": "Visibilidad de cada equipo: privado, con enlace o público",
+  "pl": "Widoczność każdej drużyny: prywatna, przez link lub publiczna",
+  "el": "Ορατότητα κάθε ομάδας: ιδιωτική, μέσω συνδέσμου ή δημόσια",
+  "tr": "Her takımın görünürlüğü: özel, bağlantıyla ya da herkese açık",
+  "nl": "Zichtbaarheid van elk team: privé, via link of openbaar"
  },
  "week.67": {
   "fr": "Écran « Santé » et quota de 100 matchs par club",
-  "en": "« Health » screen and a quota of 100 matches per club"
+  "en": "« Health » screen and a quota of 100 matches per club",
+  "de": "Bildschirm „Zustand“ und ein Kontingent von 100 Spielen pro Verein",
+  "it": "Schermata « Stato » e una quota di 100 partite per società",
+  "es": "Pantalla « Estado » y una cuota de 100 partidos por club",
+  "pl": "Ekran „Stan” i limit 100 meczów na klub",
+  "el": "Οθόνη «Υγεία» και όριο 100 αγώνων ανά σύλλογο",
+  "tr": "“Durum” ekranı ve kulüp başına 100 maçlık kota",
+  "nl": "Scherm “Gezondheid” en een quotum van 100 wedstrijden per club"
  },
  "week.68": {
   "fr": "Le club se gère depuis un ordinateur",
-  "en": "The club is managed from a computer"
+  "en": "The club is managed from a computer",
+  "de": "Der Verein wird am Computer verwaltet",
+  "it": "La società si gestisce dal computer",
+  "es": "El club se gestiona desde un ordenador",
+  "pl": "Klubem zarządza się z komputera",
+  "el": "Ο σύλλογος διαχειρίζεται από υπολογιστή",
+  "tr": "Kulüp bilgisayardan yönetilir",
+  "nl": "De club wordt vanaf een computer beheerd"
  },
  "top.90": {
   "fr": "Ouvrir l’appli",
-  "en": "Open the app"
+  "en": "Open the app",
+  "de": "App öffnen",
+  "it": "Apri l'app",
+  "es": "Abrir la app",
+  "pl": "Otwórz aplikację",
+  "el": "Άνοιγμα της εφαρμογής",
+  "tr": "Uygulamayı aç",
+  "nl": "De app openen"
  },
  "top.91": {
   "fr": "Trouver mon club",
-  "en": "Find my club"
+  "en": "Find my club",
+  "de": "Meinen Verein finden",
+  "it": "Trova la mia società",
+  "es": "Encontrar mi club",
+  "pl": "Znajdź mój klub",
+  "el": "Βρείτε τον σύλλογό μου",
+  "tr": "Kulübümü bul",
+  "nl": "Mijn club vinden"
  },
  "head.92": {
   "fr": "Connexion",
-  "en": "Sign in"
+  "en": "Sign in",
+  "de": "Anmelden",
+  "it": "Accedi",
+  "es": "Iniciar sesión",
+  "pl": "Zaloguj się",
+  "el": "Σύνδεση",
+  "tr": "Giriş yap",
+  "nl": "Aanmelden"
  },
  "faq.93": {
   "fr": "Aide : créer mon club",
-  "en": "Help: create my club"
+  "en": "Help: create my club",
+  "de": "Hilfe: meinen Verein anlegen",
+  "it": "Aiuto: creare la mia società",
+  "es": "Ayuda: crear mi club",
+  "pl": "Pomoc: utwórz mój klub",
+  "el": "Βοήθεια: δημιουργία του συλλόγου μου",
+  "tr": "Yardım: kulübümü oluştur",
+  "nl": "Hulp: mijn club aanmaken"
  },
  "roles.01": {
   "fr": "QUI PEUT FAIRE QUOI",
-  "en": "WHO CAN DO WHAT"
+  "en": "WHO CAN DO WHAT",
+  "de": "WER DARF WAS",
+  "it": "CHI PUÒ FARE COSA",
+  "es": "QUIÉN PUEDE HACER QUÉ",
+  "pl": "KTO MOŻE CO",
+  "el": "ΠΟΙΟΣ ΚΑΝΕΙ ΤΙ",
+  "tr": "KİM NE YAPABİLİR",
+  "nl": "WIE MAG WAT"
  },
  "roles.02": {
   "fr": "Les droits de chaque profil",
-  "en": "The rights of each profile"
+  "en": "The rights of each profile",
+  "de": "Die Rechte jedes Profils",
+  "it": "I diritti di ogni profilo",
+  "es": "Los derechos de cada perfil",
+  "pl": "Uprawnienia każdego profilu",
+  "el": "Τα δικαιώματα κάθε προφίλ",
+  "tr": "Her profilin yetkileri",
+  "nl": "De rechten van elk profiel"
  },
  "roles.03": {
   "fr": "Chaque personne ne voit et ne fait que ce que son rôle permet. Le serveur le vérifie à chaque demande.",
-  "en": "Everyone sees and does only what their role allows. The server checks it on every request."
+  "en": "Everyone sees and does only what their role allows. The server checks it on every request.",
+  "de": "Jeder sieht und tut nur, was seine Rolle erlaubt. Der Server prüft das bei jeder Anfrage.",
+  "it": "Ognuno vede e fa solo ciò che il suo ruolo consente. Il server lo verifica a ogni richiesta.",
+  "es": "Cada uno ve y hace solo lo que su rol permite. El servidor lo comprueba en cada petición.",
+  "pl": "Każdy widzi i robi tylko to, na co pozwala jego rola. Serwer sprawdza to przy każdym żądaniu.",
+  "el": "Ο καθένας βλέπει και κάνει μόνο ό,τι επιτρέπει ο ρόλος του. Ο διακομιστής το ελέγχει σε κάθε αίτημα.",
+  "tr": "Herkes yalnızca rolünün izin verdiğini görür ve yapar. Sunucu bunu her istekte denetler.",
+  "nl": "Iedereen ziet en doet alleen wat zijn rol toestaat. De server controleert het bij elk verzoek."
  },
  "roles.h0": {
   "fr": "Action",
-  "en": "Action"
+  "en": "Action",
+  "de": "Aktion",
+  "it": "Azione",
+  "es": "Acción",
+  "pl": "Działanie",
+  "el": "Ενέργεια",
+  "tr": "İşlem",
+  "nl": "Actie"
  },
  "roles.h1": {
   "fr": "Spectateur",
-  "en": "Spectator"
+  "en": "Spectator",
+  "de": "Zuschauer",
+  "it": "Spettatore",
+  "es": "Espectador",
+  "pl": "Widz",
+  "el": "Θεατής",
+  "tr": "İzleyici",
+  "nl": "Toeschouwer"
  },
  "roles.h2": {
   "fr": "Marqueur",
-  "en": "Scorer"
+  "en": "Scorer",
+  "de": "Scorer",
+  "it": "Segnapunti",
+  "es": "Anotador",
+  "pl": "Protokolant",
+  "el": "Σημειωτής",
+  "tr": "Skor görevlisi",
+  "nl": "Scorer"
  },
  "roles.h3": {
   "fr": "Coach",
-  "en": "Coach"
+  "en": "Coach",
+  "de": "Trainer",
+  "it": "Allenatore",
+  "es": "Entrenador",
+  "pl": "Trener",
+  "el": "Προπονητής",
+  "tr": "Antrenör",
+  "nl": "Coach"
  },
  "roles.h4": {
   "fr": "Administrateur du club",
-  "en": "Club administrator"
+  "en": "Club administrator",
+  "de": "Vereinsadministrator",
+  "it": "Amministratore della società",
+  "es": "Administrador del club",
+  "pl": "Administrator klubu",
+  "el": "Διαχειριστής συλλόγου",
+  "tr": "Kulüp yöneticisi",
+  "nl": "Clubbeheerder"
  },
  "roles.r01": {
   "fr": "Suivre un match en direct par un lien, sans compte",
-  "en": "Follow a live match from a link, no account"
+  "en": "Follow a live match from a link, no account",
+  "de": "Ein Live-Spiel über einen Link verfolgen, ohne Konto",
+  "it": "Seguire una partita in diretta tramite link, senza account",
+  "es": "Seguir un partido en directo con un enlace, sin cuenta",
+  "pl": "Śledzić mecz na żywo przez link, bez konta",
+  "el": "Παρακολούθηση ζωντανού αγώνα μέσω συνδέσμου, χωρίς λογαριασμό",
+  "tr": "Canlı bir maçı hesap olmadan bağlantıyla izlemek",
+  "nl": "Een live wedstrijd via een link volgen, zonder account"
  },
  "roles.r02": {
   "fr": "Suivre un club, choisir ses équipes, être prévenu du début des matchs",
-  "en": "Follow a club, pick its teams, be told when matches start"
+  "en": "Follow a club, pick its teams, be told when matches start",
+  "de": "Einem Verein folgen, seine Mannschaften wählen, bei Spielbeginn benachrichtigt werden",
+  "it": "Seguire una società, sceglierne le squadre, essere avvisati all'inizio delle partite",
+  "es": "Seguir a un club, elegir sus equipos, recibir un aviso al empezar los partidos",
+  "pl": "Obserwować klub, wybrać jego drużyny, dostawać powiadomienia o początku meczów",
+  "el": "Ακολούθηση συλλόγου, επιλογή ομάδων, ειδοποίηση όταν ξεκινούν οι αγώνες",
+  "tr": "Bir kulübü takip etmek, takımlarını seçmek, maçlar başladığında haberdar olmak",
+  "nl": "Een club volgen, zijn teams kiezen, een melding krijgen bij de start van wedstrijden"
  },
  "roles.r03": {
   "fr": "Saisir un match et annuler le dernier point",
-  "en": "Record a match and undo the last point"
+  "en": "Record a match and undo the last point",
+  "de": "Ein Spiel erfassen und den letzten Punkt zurücknehmen",
+  "it": "Registrare una partita e annullare l'ultimo punto",
+  "es": "Anotar un partido y deshacer el último punto",
+  "pl": "Zapisywać mecz i cofnąć ostatni punkt",
+  "el": "Καταγραφή αγώνα και αναίρεση του τελευταίου πόντου",
+  "tr": "Bir maçı kaydetmek ve son sayıyı geri almak",
+  "nl": "Een wedstrijd registreren en het laatste punt ongedaan maken"
  },
  "roles.r04": {
   "fr": "Créer et retirer le lien de partage d’un match",
-  "en": "Create and remove the share link of a match"
+  "en": "Create and remove the share link of a match",
+  "de": "Den Teilen-Link eines Spiels erstellen und entfernen",
+  "it": "Creare e rimuovere il link di condivisione di una partita",
+  "es": "Crear y retirar el enlace para compartir un partido",
+  "pl": "Tworzyć i usuwać link do udostępnienia meczu",
+  "el": "Δημιουργία και αφαίρεση του συνδέσμου κοινοποίησης ενός αγώνα",
+  "tr": "Bir maçın paylaşım bağlantısını oluşturmak ve kaldırmak",
+  "nl": "De deellink van een wedstrijd aanmaken en verwijderen"
  },
  "roles.r05": {
   "fr": "Vue coach : statistiques, rotations, fiches joueur",
-  "en": "Coach View: statistics, rotations, player sheets"
+  "en": "Coach View: statistics, rotations, player sheets",
+  "de": "Coach-Ansicht: Statistiken, Rotationen, Spielerblätter",
+  "it": "Vista coach: statistiche, rotazioni, schede giocatore",
+  "es": "Vista del entrenador: estadísticas, rotaciones, fichas de jugadores",
+  "pl": "Widok trenera: statystyki, rotacje, karty zawodników",
+  "el": "Προβολή προπονητή: στατιστικά, περιστροφές, καρτέλες παικτών",
+  "tr": "Antrenör Görünümü: istatistikler, rotasyonlar, oyuncu kartları",
+  "nl": "Coachweergave: statistieken, rotaties, spelersfiches"
  },
  "roles.r06": {
   "fr": "Créer un match, composer l’équipe, changer un joueur d’équipe (poste, numéro)",
-  "en": "Create a match, set the line-up, move a player to a team (position, number)"
+  "en": "Create a match, set the line-up, move a player to a team (position, number)",
+  "de": "Ein Spiel anlegen, die Aufstellung festlegen, einen Spieler einer Mannschaft zuordnen (Position, Nummer)",
+  "it": "Creare una partita, impostare la formazione, assegnare un giocatore a una squadra (ruolo, numero)",
+  "es": "Crear un partido, fijar la alineación, asignar un jugador a un equipo (puesto, dorsal)",
+  "pl": "Utworzyć mecz, ustalić skład, przypisać zawodnika do drużyny (pozycja, numer)",
+  "el": "Δημιουργία αγώνα, ορισμός σύνθεσης, ανάθεση παίκτη σε ομάδα (θέση, αριθμός)",
+  "tr": "Maç oluşturmak, dizilişi belirlemek, bir oyuncuyu bir takıma atamak (mevki, numara)",
+  "nl": "Een wedstrijd aanmaken, de opstelling vastleggen, een speler aan een team toewijzen (positie, nummer)"
  },
  "roles.r12": {
   "fr": "Créer, renommer ou supprimer une équipe ou un joueur",
-  "en": "Create, rename or delete a team or a player"
+  "en": "Create, rename or delete a team or a player",
+  "de": "Eine Mannschaft oder einen Spieler anlegen, umbenennen oder löschen",
+  "it": "Creare, rinominare o eliminare una squadra o un giocatore",
+  "es": "Crear, renombrar o eliminar un equipo o un jugador",
+  "pl": "Utworzyć, zmienić nazwę lub usunąć drużynę albo zawodnika",
+  "el": "Δημιουργία, μετονομασία ή διαγραφή ομάδας ή παίκτη",
+  "tr": "Bir takım ya da oyuncu oluşturmak, yeniden adlandırmak ya da silmek",
+  "nl": "Een team of speler aanmaken, hernoemen of verwijderen"
  },
  "roles.r13": {
   "fr": "Voir toutes les équipes du club (un coach ou un marqueur ne voit que celles qui lui sont confiées)",
-  "en": "See every team of the club (a coach or a scorer sees only those given to them)"
+  "en": "See every team of the club (a coach or a scorer sees only those given to them)",
+  "de": "Alle Mannschaften des Vereins sehen (ein Trainer oder Scorer sieht nur die ihm anvertrauten)",
+  "it": "Vedere tutte le squadre della società (un allenatore o un segnapunti vede solo quelle affidategli)",
+  "es": "Ver todos los equipos del club (un entrenador o un anotador solo ve los que se le confían)",
+  "pl": "Widzieć wszystkie drużyny klubu (trener lub protokolant widzi tylko powierzone mu)",
+  "el": "Προβολή όλων των ομάδων του συλλόγου (ένας προπονητής ή σημειωτής βλέπει μόνο όσες του έχουν ανατεθεί)",
+  "tr": "Kulübün tüm takımlarını görmek (antrenör ya da skor görevlisi yalnızca kendisine emanet edilenleri görür)",
+  "nl": "Alle teams van de club zien (een coach of scorer ziet alleen de teams die hem zijn toevertrouwd)"
  },
  "roles.r07": {
   "fr": "Corriger un point déjà envoyé",
-  "en": "Correct a point already sent"
+  "en": "Correct a point already sent",
+  "de": "Einen bereits gesendeten Punkt korrigieren",
+  "it": "Correggere un punto già inviato",
+  "es": "Corregir un punto ya enviado",
+  "pl": "Poprawić już wysłany punkt",
+  "el": "Διόρθωση πόντου που έχει ήδη σταλεί",
+  "tr": "Önceden gönderilmiş bir sayıyı düzeltmek",
+  "nl": "Een reeds verzonden punt corrigeren"
  },
  "roles.r08": {
   "fr": "Bilans de match et de saison, exports",
-  "en": "Match and season reports, exports"
+  "en": "Match and season reports, exports",
+  "de": "Spiel- und Saisonberichte, Exporte",
+  "it": "Report della partita e della stagione, esportazioni",
+  "es": "Informes del partido y de la temporada, exportaciones",
+  "pl": "Raporty meczu i sezonu, eksporty",
+  "el": "Αναφορές αγώνα και σεζόν, εξαγωγές",
+  "tr": "Maç ve sezon raporları, dışa aktarımlar",
+  "nl": "Wedstrijd- en seizoensrapporten, exports"
  },
  "roles.r09": {
   "fr": "Créer le lien du club et le lien d’abonnement, rendre une équipe suivable",
-  "en": "Create the club link and the subscription link, make a team followable"
+  "en": "Create the club link and the subscription link, make a team followable",
+  "de": "Den Vereinslink und den Abonnement-Link erstellen, eine Mannschaft verfolgbar machen",
+  "it": "Creare il link della società e il link di abbonamento, rendere seguibile una squadra",
+  "es": "Crear el enlace del club y el enlace de suscripción, hacer que un equipo se pueda seguir",
+  "pl": "Utworzyć link klubu i link subskrypcji, udostępnić drużynę do obserwowania",
+  "el": "Δημιουργία του συνδέσμου του συλλόγου και του συνδέσμου συνδρομής, ενεργοποίηση ακολούθησης ομάδας",
+  "tr": "Kulüp bağlantısını ve abonelik bağlantısını oluşturmak, bir takımı takip edilebilir yapmak",
+  "nl": "De clublink en de abonnementslink aanmaken, een team volgbaar maken"
  },
  "roles.r10": {
   "fr": "Supprimer un match",
-  "en": "Delete a match"
+  "en": "Delete a match",
+  "de": "Ein Spiel löschen",
+  "it": "Eliminare una partita",
+  "es": "Eliminar un partido",
+  "pl": "Usunąć mecz",
+  "el": "Διαγραφή αγώνα",
+  "tr": "Bir maçı silmek",
+  "nl": "Een wedstrijd verwijderen"
  },
  "roles.r11": {
   "fr": "Inviter ou retirer des membres, changer leur rôle, régler le club (console d’administration)",
-  "en": "Invite or remove members, change their role, set up the club (administration console)"
+  "en": "Invite or remove members, change their role, set up the club (administration console)",
+  "de": "Mitglieder einladen oder entfernen, ihre Rolle ändern, den Verein einrichten (Verwaltungskonsole)",
+  "it": "Invitare o rimuovere membri, cambiarne il ruolo, configurare la società (console di amministrazione)",
+  "es": "Invitar o retirar miembros, cambiar su rol, configurar el club (consola de administración)",
+  "pl": "Zapraszać lub usuwać członków, zmieniać ich rolę, konfigurować klub (konsola administracyjna)",
+  "el": "Πρόσκληση ή αφαίρεση μελών, αλλαγή ρόλου, ρύθμιση του συλλόγου (κονσόλα διαχείρισης)",
+  "tr": "Üye davet etmek ya da çıkarmak, rollerini değiştirmek, kulübü ayarlamak (yönetim konsolu)",
+  "nl": "Leden uitnodigen of verwijderen, hun rol wijzigen, de club instellen (beheerconsole)"
  },
  "roles.yes": {
   "fr": "Oui",
-  "en": "Yes"
+  "en": "Yes",
+  "de": "Ja",
+  "it": "Sì",
+  "es": "Sí",
+  "pl": "Tak",
+  "el": "Ναι",
+  "tr": "Evet",
+  "nl": "Ja"
  },
  "roles.no": {
   "fr": "Non",
-  "en": "No"
+  "en": "No",
+  "de": "Nein",
+  "it": "No",
+  "es": "No",
+  "pl": "Nie",
+  "el": "Όχι",
+  "tr": "Hayır",
+  "nl": "Nee"
  },
  "roles.note": {
   "fr": "Un spectateur suit un match par un lien sans compte ; pour suivre un club, il crée un compte. Le marqueur ne voit pas la Vue coach.",
-  "en": "A spectator follows a match from a link without an account; to follow a club, they create one. The scorer does not see the Coach View."
+  "en": "A spectator follows a match from a link without an account; to follow a club, they create one. The scorer does not see the Coach View.",
+  "de": "Ein Zuschauer verfolgt ein Spiel über einen Link ohne Konto; um einem Verein zu folgen, legt er eines an. Der Scorer sieht die Coach-Ansicht nicht.",
+  "it": "Uno spettatore segue una partita tramite link senza account; per seguire una società ne crea uno. Il segnapunti non vede la Vista coach.",
+  "es": "Un espectador sigue un partido con un enlace sin cuenta; para seguir a un club, crea una. El anotador no ve la Vista del entrenador.",
+  "pl": "Widz śledzi mecz przez link bez konta; aby obserwować klub, zakłada konto. Protokolant nie widzi Widoku trenera.",
+  "el": "Ένας θεατής παρακολουθεί έναν αγώνα μέσω συνδέσμου χωρίς λογαριασμό· για να ακολουθήσει έναν σύλλογο, δημιουργεί έναν. Ο σημειωτής δεν βλέπει την Προβολή προπονητή.",
+  "tr": "Bir izleyici bir maçı hesap olmadan bağlantıyla izler; bir kulübü takip etmek için hesap oluşturur. Skor görevlisi Antrenör Görünümünü görmez.",
+  "nl": "Een toeschouwer volgt een wedstrijd via een link zonder account; om een club te volgen, maakt hij er een aan. De scorer ziet de Coachweergave niet."
  },
  "roles.h4s": {
   "fr": "Admin du club",
-  "en": "Club admin"
+  "en": "Club admin",
+  "de": "Admin",
+  "it": "Admin società",
+  "es": "Admin del club",
+  "pl": "Admin klubu",
+  "el": "Διαχ.",
+  "tr": "Kulüp yön.",
+  "nl": "Clubbeheer"
+ },
+ "lit.faq": {
+  "fr": "FAQ",
+  "en": "FAQ",
+  "de": "FAQ",
+  "it": "FAQ",
+  "es": "FAQ",
+  "pl": "FAQ",
+  "el": "Ερωτήσεις",
+  "tr": "SSS",
+  "nl": "FAQ"
+ },
+ "lit.notif": {
+  "fr": "Notifications",
+  "en": "Notifications",
+  "de": "Benachrichtigungen",
+  "it": "Notifiche",
+  "es": "Notificaciones",
+  "pl": "Powiadomienia",
+  "el": "Ειδοποιήσεις",
+  "tr": "Bildirimler",
+  "nl": "Meldingen"
+ },
+ "lit.rotations": {
+  "fr": "Rotations",
+  "en": "Rotations",
+  "de": "Rotationen",
+  "it": "Rotazioni",
+  "es": "Rotaciones",
+  "pl": "Rotacje",
+  "el": "Περιστροφές",
+  "tr": "Rotasyonlar",
+  "nl": "Rotaties"
+ },
+ "lit.livecourt": {
+  "fr": "Live court",
+  "en": "Live court",
+  "de": "Live-Feld",
+  "it": "Campo live",
+  "es": "Pista en directo",
+  "pl": "Boisko na żywo",
+  "el": "Γήπεδο live",
+  "tr": "Canlı saha",
+  "nl": "Live veld"
+ },
+ "lit.duel": {
+  "fr": "Duel",
+  "en": "Duel",
+  "de": "Duell",
+  "it": "Duello",
+  "es": "Duelo",
+  "pl": "Pojedynek",
+  "el": "Μονομαχία",
+  "tr": "Düello",
+  "nl": "Duel"
+ },
+ "lit.coachipad": {
+  "fr": "COACH · IPAD",
+  "en": "COACH · IPAD",
+  "de": "TRAINER · IPAD",
+  "it": "ALLENATORE · IPAD",
+  "es": "ENTRENADOR · IPAD",
+  "pl": "TRENER · IPAD",
+  "el": "ΠΡΟΠΟΝΗΤΗΣ · IPAD",
+  "tr": "ANTRENÖR · IPAD",
+  "nl": "COACH · IPAD"
+ },
+ "lit.guide1": {
+  "fr": "Guide utilisateur (PDF, français)",
+  "en": "Guide utilisateur (PDF, français)",
+  "de": "Benutzerhandbuch (PDF, Deutsch)",
+  "it": "Guida utente (PDF, italiano)",
+  "es": "Guía del usuario (PDF, español)",
+  "pl": "Przewodnik użytkownika (PDF, polski)",
+  "el": "Οδηγός χρήσης (PDF, ελληνικά)",
+  "tr": "Kullanım kılavuzu (PDF, Türkçe)",
+  "nl": "Gebruikershandleiding (PDF, Nederlands)"
+ },
+ "lit.guide1pdf": {
+  "fr": "VollEYes_Guide_Utilisateur_FR.pdf",
+  "en": "VollEYes_Guide_Utilisateur_FR.pdf",
+  "de": "VollEYes_User_Guide_DE.pdf",
+  "it": "VollEYes_User_Guide_IT.pdf",
+  "es": "VollEYes_User_Guide_ES.pdf",
+  "pl": "VollEYes_User_Guide_PL.pdf",
+  "el": "VollEYes_User_Guide_EL.pdf",
+  "tr": "VollEYes_User_Guide_TR.pdf",
+  "nl": "VollEYes_User_Guide_NL.pdf"
+ },
+ "lit.guide2": {
+  "fr": "User guide (PDF, English)",
+  "en": "User guide (PDF, English)",
+  "de": "User guide (PDF, English)",
+  "it": "User guide (PDF, English)",
+  "es": "User guide (PDF, English)",
+  "pl": "User guide (PDF, English)",
+  "el": "User guide (PDF, English)",
+  "tr": "User guide (PDF, English)",
+  "nl": "User guide (PDF, English)"
+ },
+ "lit.guide2pdf": {
+  "fr": "VollEYes_User_Guide_EN.pdf",
+  "en": "VollEYes_User_Guide_EN.pdf",
+  "de": "VollEYes_User_Guide_EN.pdf",
+  "it": "VollEYes_User_Guide_EN.pdf",
+  "es": "VollEYes_User_Guide_EN.pdf",
+  "pl": "VollEYes_User_Guide_EN.pdf",
+  "el": "VollEYes_User_Guide_EN.pdf",
+  "tr": "VollEYes_User_Guide_EN.pdf",
+  "nl": "VollEYes_User_Guide_EN.pdf"
  }
 }

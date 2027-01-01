@@ -13,7 +13,7 @@ from helpers import ROOT
 UI_LANGUAGE = None
 TEST_ROLE = None
 PAGES = ["index.html", "spectator.html", "admin.html", "aide.html", "privacy.html", "club-request.html",
-         "connexion.html", "rejoindre.html", "site/index.html", "site/en/index.html"]
+         "connexion.html", "rejoindre.html", "site/index.html"] + ["site/%s/index.html" % c for c in ("en", "de", "it", "es", "pl", "el", "tr", "nl")]
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):

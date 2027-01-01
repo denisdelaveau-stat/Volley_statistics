@@ -1244,6 +1244,8 @@ h2 em {
     letter-spacing: -0.2px;
     line-height: 1.2;
     padding: 10px 2px;
+    hyphens: auto; /* a long word of a language (Προπονητής) breaks inside its column */
+    overflow-wrap: anywhere;
   }
   .rtab thead th:first-child,
   .rtab tbody th {

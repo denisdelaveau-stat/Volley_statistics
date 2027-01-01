@@ -4,7 +4,7 @@
 
 <p class="sub">Suivre, saisir, analyser et gérer les matchs de volley-ball avec VollEYes</p>
 
-<p class="meta">Version du 31 décembre 2026 · application, Vue spectateur et console du club</p>
+<p class="meta">Version du 1er janvier 2027 · application, Vue spectateur et console du club</p>
 
 Ce guide explique, pas à pas, comment utiliser VollEYes selon ce que vous faites : vous suivez des matchs, vous les
 saisissez au bord du terrain, vous les analysez comme coach, ou vous administrez un club. Chaque chapitre se lit seul :
@@ -263,17 +263,17 @@ qu’une fois ; Révoquer l’arrête.
    demandez un nouvel e-mail depuis la page de confirmation.
 3. **Suivez l’assistant** de la console, en 5 étapes : identité du club, première équipe et qui peut la suivre, joueurs,
    annuaire des clubs (facultatif), puis le récapitulatif où vous choisissez votre mot de passe. Chaque étape est
-   enregistrée : « Plus tard » vous laisse revenir par « Création guidée ».
+   enregistrée : « Plus tard » vous mène à la console, dont les pages Clubs, Équipes et Joueurs font la même chose.
 
 ### La console du club
 
 La console s’ouvre sur un ordinateur (une tablette convient aussi) : connectez-vous sur la page « Connexion », vous y
-voyez votre club et lui seul. Elle n’existe qu’en français pour l’instant.
+voyez votre club et lui seul. Elle s’affiche dans la langue de l’application ; la pastille de langue, en haut, la change.
 
 | Page | Ce qu’on y fait |
 |---|---|
 | Vue d’ensemble | équipes, joueurs, abonnés, matchs, matchs en direct et points d’attention |
-| Club | nom, logo, ville, page publique, annuaire, publication des résultats (aussitôt ou après votre accord) |
+| Clubs | nom, logo, ville, page publique, annuaire, publication des résultats (aussitôt ou après votre accord) |
 | Effectif | les administrateurs, coachs et marqueurs, leurs équipes, les invitations en attente |
 | Abonnés | les personnes qui suivent le club (nom affiché et adresse e-mail) |
 | Équipes | créer, renommer, supprimer ; visibilité de chaque équipe : privée, par lien ou publique |
