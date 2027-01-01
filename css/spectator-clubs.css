@@ -140,9 +140,9 @@
 .clubs-team {
   margin: 0 0 8px;
   padding: 6px 8px 6px 14px;
-  border: 1px solid #1f3d5c;
-  border-radius: 14px;
-  background: #0d1d2e;
+  border: 1px solid var(--as-line-soft);
+  border-radius: 12px;
+  background: var(--as-card);
 }
 .clubs-team-row {
   display: flex;
@@ -154,22 +154,22 @@
   flex: none;
   min-height: 40px;
   padding: 0 14px;
-  border: 1.5px solid #f5c518;
+  border: 1.5px solid var(--as-accent);
   border-radius: 999px;
-  background: #f5c518;
-  color: #111;
+  background: var(--as-accent);
+  color: var(--as-accent-ink);
   font: inherit;
   font-size: 12px;
   font-weight: 900;
 }
 .clubs-follow.on {
   background: transparent;
-  color: #f5c518;
+  color: var(--as-accent);
   opacity: 1;
 }
 .clubs-live-in {
   margin: 10px 0 0;
-  background: #13283f;
+  background: var(--as-btn);
 }
 .clubs-idle {
   display: block;
@@ -198,10 +198,10 @@
   min-height: 44px;
   margin-left: auto;
   padding: 0 12px;
-  border: 2px solid #f5c518;
+  border: 2px solid var(--as-accent);
   border-radius: 999px;
   background: transparent;
-  color: #f5c518;
+  color: var(--as-accent);
   font: inherit;
   font-size: 14px;
   font-weight: 900;
@@ -214,9 +214,9 @@
   flex: none;
   width: 44px;
   height: 44px;
-  border: 1px solid #2d4a7a;
+  border: 1px solid var(--as-btn-line);
   border-radius: 50%;
-  background: #1c3157;
+  background: var(--as-btn);
   color: #eaf2ff;
   font-size: 18px;
 }
@@ -297,8 +297,8 @@
 }
 .page-share-main {
   border: 0;
-  background: #f5c518;
-  color: #1a1300;
+  background: var(--as-accent);
+  color: var(--as-accent-ink);
 }
 .page-share-alt {
   border: 1px solid #2d4a7a;
@@ -319,14 +319,16 @@
 
 /* The club page v2 (P4, variant C « le hall du club », js/spectator-club-page.js). UI-SPECTATOR-21. */
 .clubs-head-club {
+  position: sticky;
+  z-index: 6;
+  top: 0;
   justify-content: flex-start;
+  border-bottom: 0;
+  background: var(--as-top);
 }
-/* The back button of every screen (css/app-screen.css); the club pages stay dark in every theme. */
+/* The back button and the logo of every screen (css/app-screen.css), at the same place, frozen with the head. */
 .clubs-head-club .app-back {
   align-self: flex-start;
-  border-color: #2085bc;
-  background: #06213f;
-  color: #fff;
 }
 .cp-logo {
   display: grid;
@@ -370,6 +372,21 @@
 }
 .clubs-head-club .clubs-session {
   margin-left: auto;
+}
+/* 46 px high like the back button, whatever the height of the badge of the club. */
+.clubs-head-club .app-bar-logo {
+  display: grid;
+  align-self: flex-start;
+  align-items: center;
+  height: 46px;
+}
+.clubs-head-club .clubs-session ~ .app-bar-logo {
+  margin-left: 0;
+}
+@media (min-width: 700px) {
+  .tp-head .tp-follow ~ .app-bar-logo {
+    margin-left: 0;
+  }
 }
 /* iPhone in portrait (product owner, 2027-01-01): the head keeps the back button and the signed-in mark; the name and
    the city are on the blue band of the wall (.cp-name). The name stays for screen readers. */
@@ -574,8 +591,9 @@
   display: flex;
   margin: 14px 16px 6px;
   overflow: hidden;
-  border: 1px solid #2c3d66;
+  border: 1px solid var(--as-line);
   border-radius: 12px;
+  background: var(--as-card);
 }
 .cp-tab {
   flex: 1;
@@ -589,8 +607,8 @@
   letter-spacing: 0.06em;
 }
 .cp-tab.on {
-  background: #d8b25a;
-  color: #1a1300;
+  background: var(--as-accent);
+  color: var(--as-accent-ink);
 }
 .cp-body {
   padding: 6px 16px 0;
@@ -607,16 +625,16 @@
   align-items: center;
   margin-bottom: 10px;
   padding: 12px 14px;
-  border: 1px solid #1f3d5c;
-  border-radius: 14px;
-  background: #0d1d2e;
+  border: 1px solid var(--as-line-soft);
+  border-radius: 12px;
+  background: var(--as-card);
 }
 .cp-d {
   grid-row: 1 / 3;
   min-width: 52px;
   padding: 6px 8px;
   border-radius: 10px;
-  background: #13283f;
+  background: var(--as-btn);
   text-align: center;
 }
 .cp-d b {
@@ -669,7 +687,7 @@
   color: #ff8a7a;
 }
 .cp-mvp {
-  color: #d8b25a;
+  color: var(--as-accent);
   font-weight: 700;
 }
 
@@ -688,7 +706,7 @@
   overflow-wrap: anywhere;
 }
 .clubs-team-open i {
-  color: #d8b25a;
+  color: var(--as-accent);
   font-style: normal;
 }
 .tp-head .tp-follow {
@@ -1143,7 +1161,7 @@
 }
 .tp-h {
   margin: 16px 0 8px;
-  color: #d8b25a;
+  color: var(--as-accent);
   font-size: 14px;
   letter-spacing: 0.08em;
 }
@@ -1318,7 +1336,7 @@
   background: #fff;
 }
 .cp-tab-live.on {
-  color: #8c1620;
+  color: var(--as-accent-ink);
 }
 .cp-tab-live:not(.on) {
   color: #ff6b81;
@@ -1337,9 +1355,9 @@
 }
 .cp-livecard {
   padding: 14px;
-  border: 1px solid #1f3d5c;
-  border-radius: 14px;
-  background: #10243a;
+  border: 1px solid var(--as-line-soft);
+  border-radius: 12px;
+  background: var(--as-card);
 }
 .cp-lk {
   color: #8aa4bf;
@@ -1376,8 +1394,8 @@
   padding: 10px;
   border: 0;
   border-radius: 10px;
-  background: #d8b25a;
-  color: #0b1626;
+  background: var(--as-accent);
+  color: var(--as-accent-ink);
   font: inherit;
   font-size: 13px;
   font-weight: 800;
@@ -1391,9 +1409,9 @@
 .cp-lock {
   margin: 12px 0;
   padding: 16px 14px;
-  border: 1px dashed #f5b301;
+  border: 1px dashed var(--as-accent);
   border-radius: 14px;
-  background: rgba(245, 179, 1, 0.07);
+  background: var(--as-card);
   text-align: center;
 }
 .cp-lock b {
@@ -1416,6 +1434,22 @@
 }
 .clubs-directory .app-head h2 {
   letter-spacing: -0.03em;
+}
+/* « MES CLUBS »: the followed clubs above the search. */
+[data-clubs-mine]:not(:empty) {
+  margin-bottom: 14px;
+}
+[data-clubs-mine] .clubs-sub {
+  margin-top: 2px;
+}
+[data-clubs-mine] .clubs-club span {
+  min-width: 0;
+}
+[data-clubs-mine] .clubs-club small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .clubs-directory .clubs-search {
   width: 100%;
@@ -1440,9 +1474,41 @@
   border-radius: 12px;
   background: var(--as-card);
 }
-/* The pages of a club and of a team keep their light text on dark, also in the theme Clair. */
+/* The pages of a club and of a team: ground, cards, tabs and buttons of the match library (SYS-DESIGN-13); the wall and
+   the posters keep their own colours. */
 .clubs-screen:not(.clubs-directory) {
+  background: var(--as-bg);
   color: #dbe7f5;
+}
+/* They keep their light text on dark, also in the theme Clair: the colours of Nuit. */
+html[data-theme='light'] .clubs-screen:not(.clubs-directory) {
+  --as-bg: #031a33;
+  --as-top: #031a33;
+  --as-card: #04203d;
+  --as-line: rgba(32, 133, 188, 0.6);
+  --as-line-soft: rgba(32, 133, 188, 0.48);
+  --as-btn: #06213f;
+  --as-btn-line: #2085bc;
+  --as-text: #fff;
+  --as-accent: #12d7f2;
+  --as-accent-ink: #031a36;
+}
+/* The head of a team page on a phone: back button and logo, then the club badge, the team and « SUIVRE ». */
+@media (max-width: 699px) {
+  .tp-head {
+    flex-wrap: wrap;
+  }
+  .tp-head::after {
+    flex-basis: 100%;
+    order: 1;
+    content: '';
+  }
+  .tp-head :is(.cp-logo, .cp-id, .tp-follow) {
+    order: 2;
+  }
+  .tp-head .cp-id {
+    flex: 1;
+  }
 }
 @media (min-width: 700px) {
   .clubs-head-club {

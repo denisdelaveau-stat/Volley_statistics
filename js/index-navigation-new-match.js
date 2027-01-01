@@ -814,7 +814,7 @@
       });
       h += '</div></div></div>';
       body.innerHTML = h;
-      next.textContent = i18n.t('common.next');
+      next.textContent = i18n.t('wizard.next');
       next.disabled = !!err;
       if (err) msg.textContent = err;
       return;

@@ -2,9 +2,12 @@
    consultation, Voir matchs / Bibliothèque de matchs, Réglages (index.html) and the directory Clubs (spectator.html).
    Variant D2 (product owner, 2027-01-01): the back button top left and the VollEYes logo top right, always at the same
    place and size; the title of the page below; one large card with everything else; colours of the match library.
+   The bar and the title are frozen: only the large card scrolls, under them (product owner, 2027-01-01).
    Loaded after css/themes.css. Spec: docs/specs/SYS-DESIGN.md (SYS-DESIGN-13). */
 :root {
-  --as-bg: #031a33 linear-gradient(180deg, #021326, #031a33 48%, #02162b);
+  --as-bg: #031a33 linear-gradient(180deg, #021326 0 150px, #031a33 48%, #02162b);
+  --as-top: #021326; /* ground of the frozen top: the first colour of --as-bg */
+  --as-bar-gap: 14px;
   --as-panel: rgba(6, 36, 68, 0.72);
   --as-card: #04203d;
   --as-line: rgba(32, 133, 188, 0.6);
@@ -18,6 +21,7 @@
 }
 html[data-theme] {
   --as-bg: var(--th-bg);
+  --as-top: var(--th-bg);
   --as-panel: var(--th-surface);
   --as-card: var(--th-surface-2);
   --as-line: var(--th-line-strong);
@@ -35,10 +39,12 @@ html[data-theme] {
 #matchLibraryScreen,
 #teamsScreen,
 #settingsScreen,
+#setupScreen,
 .clubs-directory {
   --as-side: 12px;
-  padding: max(12px, env(safe-area-inset-top)) max(var(--as-side), env(safe-area-inset-right))
-    max(18px, env(safe-area-inset-bottom)) max(var(--as-side), env(safe-area-inset-left));
+  scroll-padding-top: 160px; /* a field reached with the keyboard is never under the frozen top */
+  padding: 0 max(var(--as-side), env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom))
+    max(var(--as-side), env(safe-area-inset-left));
   background: var(--as-bg);
   color: var(--as-text);
   text-align: left;
@@ -49,11 +55,17 @@ html[data-theme] {
 
 /* The bar: back, logo. Its height never changes, so both stay at the same place from one screen to the next. */
 .app-bar {
+  position: sticky;
+  z-index: 6;
+  top: 0;
+  box-sizing: content-box;
   display: flex;
   align-items: center;
   gap: 12px;
   height: 46px;
-  margin: 0 0 14px;
+  margin: 0;
+  padding: max(12px, env(safe-area-inset-top)) 0 var(--as-bar-gap);
+  background: var(--as-top);
 }
 button.app-back,
 a.app-back {
@@ -93,14 +105,19 @@ a.app-back {
 
 /* The title, aligned with the left edge of the large card, and the action of the screen beside it. */
 .app-head {
+  position: sticky;
+  z-index: 5;
+  top: calc(max(12px, env(safe-area-inset-top)) + 46px + var(--as-bar-gap));
   box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 12px;
   width: 100%;
   max-width: 860px;
-  min-height: 48px;
-  margin: 0 auto 14px;
+  min-height: 62px;
+  margin: 0 auto;
+  padding-bottom: 14px;
+  background: var(--as-top);
 }
 .app-head > div {
   flex: 1;
@@ -170,8 +187,9 @@ a.app-back {
   background: var(--as-panel);
   color: var(--as-text);
 }
-#settingsMsg:empty {
-  display: none;
+.app-head .su-msg {
+  min-height: 0;
+  margin: 5px 0 0;
 }
 .app-panel .screen-body {
   max-width: none;
@@ -183,6 +201,7 @@ a.app-back {
   #matchLibraryScreen,
   #teamsScreen,
   #settingsScreen,
+  #setupScreen,
   .clubs-directory {
     --as-side: 24px;
   }
@@ -191,11 +210,17 @@ a.app-back {
   }
 }
 @media (max-height: 560px) and (orientation: landscape) {
-  .app-bar {
-    margin-bottom: 8px;
+  :root {
+    --as-bar-gap: 6px;
   }
   .app-head {
     min-height: 0;
-    margin-bottom: 8px;
+    padding-bottom: 6px;
+  }
+  .app-head h2 {
+    font-size: 22px;
+  }
+  .app-head p {
+    display: none;
   }
 }

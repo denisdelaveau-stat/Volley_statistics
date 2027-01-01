@@ -210,9 +210,9 @@ html:not([data-theme]) #settingsScreen {
   background: var(--as-card);
 }
 :root #settingsScreen .su-btn {
-  border-color: var(--th-line-strong);
-  background: var(--th-surface-2);
-  color: var(--th-text);
+  border-color: var(--as-line-soft);
+  background: var(--as-btn);
+  color: var(--as-text);
 }
 :root #settingsScreen .su-btn.sel,
 :root #settingsScreen .su-format .su-btn.sel {
@@ -361,11 +361,6 @@ html:not([data-theme]) #settingsScreen {
 :root #settingsScreen .su-matrix-all tr.current th,
 :root #settingsScreen .su-matrix-all tr.current td {
   background: var(--th-surface-2);
-}
-html[data-theme] #setupScreen .btn-back {
-  border: 1px solid var(--th-line-strong);
-  background: var(--th-surface);
-  color: var(--th-text);
 }
 
 /* ------------------------------------------------------------------ Capture: frame */
@@ -877,8 +872,7 @@ span):not(.capture-head *) {
 small,
 th,
 .field-label,
-.su-hint,
-.screen-sub):not(.capture-head *) {
+.su-hint):not(.capture-head *) {
   font-weight: 700;
 }
 h1,

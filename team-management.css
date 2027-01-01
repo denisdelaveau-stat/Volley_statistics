@@ -35,10 +35,10 @@
   width: 100%;
   min-height: 88px;
   display: grid;
-  grid-template-columns: 52px 1fr auto;
+  grid-template-columns: 50px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 13px;
-  padding: 13px 16px;
+  gap: 12px;
+  padding: 13px 14px;
   border: 1px solid var(--as-accent);
   border-radius: 12px;
   background: var(--as-card);
@@ -50,28 +50,23 @@
   transform: scale(0.985);
 }
 .tm-new-card .tm-action-icon {
-  width: 48px;
-  height: 48px;
-  border: 2px solid var(--tv-line, rgba(255, 255, 255, 0.82));
-  border-radius: 12px;
+  width: 46px;
+  height: 46px;
   display: grid;
   place-items: center;
-  font-size: 31px;
-  font-weight: 400;
-  line-height: 1;
 }
 .tm-new-card strong {
   display: block;
-  font-size: 19px;
-  font-weight: 950;
-  letter-spacing: 0.025em;
+  font-size: clamp(17px, 4.8vw, 21px);
+  font-weight: 900;
+  line-height: 1.1;
 }
 .tm-new-card small {
   display: block;
-  margin-top: 3px;
+  margin-top: 5px;
   color: var(--as-muted);
-  font-size: 11px;
-  font-weight: 800;
+  font-size: clamp(11px, 3.2vw, 14px);
+  font-weight: 500;
 }
 .tm-chevron {
   font-size: 32px;
@@ -198,10 +193,10 @@
   width: 100%;
   min-height: 64px;
   display: grid;
-  grid-template-columns: 39px 1fr auto;
+  grid-template-columns: 50px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px;
-  padding: 10px 13px;
+  gap: 12px;
+  padding: 10px 14px;
   border: 1px solid var(--as-line-soft);
   border-radius: 12px;
   background: var(--as-card);
@@ -210,8 +205,10 @@
   cursor: pointer;
 }
 .tm-import-card .tm-import-icon {
-  font-size: 25px;
-  color: var(--tm-cyan);
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
 }
 .tm-import-card strong {
   display: block;

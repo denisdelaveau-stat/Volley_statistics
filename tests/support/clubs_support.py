@@ -58,6 +58,8 @@ window.__dir = %s; window.__page = %s; window.__down = false;
         if (name === 'leave_club') { window.__clubFollowed = false;
           window.__page.teams.forEach(function (t) { t.followed = false; });
           return Promise.resolve({ data: null }); }
+        if (name === 'my_subscriptions') return Promise.resolve({ data: window.__subs || [{ clubId: window.__page.clubId, name: window.__page.name,
+          teams: window.__page.teams.map(function (t) { return { id: t.id, name: t.name, followed: t.followed }; }) }] });
         if (name === 'club_followed') return Promise.resolve({ data: !!window.__clubFollowed });
         if (name === 'team_public_results') return Promise.resolve({ data: (window.__results || {})[args.p_team] || [] });
         if (name === 'team_public_standings') return Promise.resolve({ data: (window.__standings || {})[args.p_team] || null });

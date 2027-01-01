@@ -207,15 +207,6 @@ h2 {
   margin: 0 0 4px;
   font-size: 24px;
 }
-.screen-sub {
-  color: var(--ix-muted, #64748b);
-  font-size: 13px;
-  margin: 0 0 14px;
-}
-.screen-head {
-  max-width: 620px;
-  margin: 0 auto;
-}
 .screen-body {
   max-width: 620px;
   margin: 0 auto;
@@ -234,10 +225,6 @@ h2 {
   font-size: 16px;
   font-weight: 900;
   touch-action: manipulation;
-}
-.btn-back {
-  background: #e5e7eb;
-  color: var(--ix-ink, #17202a);
 }
 .btn-next {
   background: var(--ix-good, #16a34a);
@@ -362,9 +349,10 @@ h2 {
   justify-content: space-between;
   gap: 4px 16px;
   margin: 0 0 12px;
-  padding: 4px 14px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
+  padding: 4px 14px 10px;
+  border: 1px solid var(--as-line-soft);
   border-radius: 12px;
+  background: var(--as-card);
   font-size: 15px;
 }
 .settings-about .settings-privacy {
@@ -887,7 +875,6 @@ h2 {
   display: block;
   font-size: 11px;
   font-weight: 1000;
-  letter-spacing: 0.04em;
 }
 .rotation-picker {
   margin-top: 12px;
@@ -973,50 +960,71 @@ h2 {
 #setupScreen {
   display: flex;
   flex-direction: column;
-  background: var(
-    --ix-panel,
-    radial-gradient(circle at 88% 8%, rgba(0, 214, 255, 0.14), transparent 30%),
-    linear-gradient(160deg, #061a33 0%, #082b4d 52%, #071f3b 100%)
-  );
-  color: var(--ix-text, #fff);
 }
-/* Wizard: RETOUR / SUIVANT / DÉMARRER stay at the bottom of the screen; the page scrolls under them (passe 1.0, S05). */
+/* Wizard: « ‹ RETOUR » is in the bar at the top (SYS-DESIGN-13); SUIVANT / DÉMARRER stays at the bottom of the screen; the page scrolls under them (passe 1.0, S05). */
 #setupScreen .screen-actions {
   position: sticky;
   bottom: 0;
   width: 100%;
+  max-width: 860px;
   margin-top: auto;
   z-index: 3;
   padding: 10px 0 max(10px, env(safe-area-inset-bottom));
-  background: var(--ix-bg, #071f3b);
-  box-shadow: 0 0 0 100vmax var(--ix-bg, #071f3b);
+  background: var(--ix-bg, #02162b);
+  box-shadow: 0 0 0 100vmax var(--ix-bg, #02162b);
   clip-path: inset(0 -100vmax -100vmax);
 }
 #setupScreen > * {
+  flex: none; /* the bar and the title keep their place from one step to the next */
   width: 100%; /* the flex column must not shrink the steps and the cards to their content */
 }
-#setupScreen .screen-head h2 {
-  color: var(--ix-text, #fff);
-  letter-spacing: -0.02em;
+#setupScreen .app-panel {
+  margin-bottom: 14px;
 }
-#setupScreen .screen-sub {
-  color: var(--ix-text, #b9d7ec);
+#setupScreen #suNext {
+  background: var(--as-accent);
+  color: var(--as-accent-ink);
+}
+#setupScreen #suNext:disabled {
+  border: 1px solid var(--as-line-soft);
+  background: var(--as-card);
+  color: var(--as-muted);
+}
+#setupScreen .su-steps {
+  gap: 4px;
+  max-width: none;
 }
 #setupScreen .su-steps span {
-  background: var(--ix-surface, #102f50);
-  color: var(--ix-text, #a9c8de);
-  border: 1px solid var(--ix-line, #2f78aa);
+  flex: 1 1 auto;
+  font-size: clamp(11px, 3vw, 13px);
+  white-space: nowrap;
+  background: var(--as-card);
+  color: var(--as-muted);
+  border: 1px solid var(--as-line-soft);
 }
 #setupScreen .su-steps span.on {
-  background: linear-gradient(135deg, var(--ix-accent, #12c6e8), var(--ix-accent, #62d6ef));
-  border-color: var(--ix-accent, #62d6ef);
-  color: var(--ix-ink, #071f3b);
-  box-shadow: 0 0 18px rgba(18, 198, 232, 0.28);
+  background: var(--as-accent);
+  border-color: var(--as-accent);
+  color: var(--as-accent-ink);
+}
+/* The choices: dark like the cards, the chosen one in the accent colour, as in Réglages (SYS-DESIGN-13). */
+#setupScreen .su-btn {
+  border-color: var(--as-line-soft);
+  background: var(--as-btn);
+  color: var(--as-text);
+}
+#setupScreen .su-btn.sel,
+#setupScreen .setup-rotation-tabs button.active {
+  border-color: var(--as-accent);
+  background: var(--as-accent);
+  color: var(--as-accent-ink);
+}
+#setupScreen .setup-intro {
+  padding-top: 0;
 }
 #setupScreen .su-card {
-  background: var(--ix-surface, rgba(10, 43, 75, 0.9));
-  border-color: var(--ix-line, #2f78aa);
-  box-shadow: 0 10px 26px rgba(0, 8, 24, 0.2);
+  background: var(--as-card);
+  border-color: var(--as-line-soft);
 }
 #setupScreen .setup-intro-title {
   color: var(--ix-text, #fff);
@@ -1030,7 +1038,7 @@ h2 {
 }
 #setupScreen .su-card input[type='text'],
 #setupScreen .su-select {
-  background: var(--ix-surface-2, #123b60);
+  background: var(--ix-surface-2, #0a3157);
   border-color: var(--ix-line, #3c7dab);
   color: var(--ix-text, #fff);
 }
@@ -1038,7 +1046,7 @@ h2 {
   color: var(--ix-muted, #9dbbd0);
 }
 #setupScreen .su-select option {
-  background: var(--ix-surface-2, #123b60);
+  background: var(--ix-surface-2, #0a3157);
   color: var(--ix-text, #fff);
 }
 #setupScreen .rotation-picker {
@@ -1057,6 +1065,9 @@ h2 {
 }
 #setupScreen .su-msg {
   color: var(--ix-text, #fecaca);
+}
+#setupScreen .su-msg:empty {
+  display: none;
 }
 #setupScreen .roster-toolbar .field-label {
   color: var(--ix-text, #c9dff1);
@@ -1093,8 +1104,8 @@ h2 {
   border-color: var(--ix-text, #62a9d2);
 }
 #setupScreen .first-rally-card {
-  background: var(--ix-surface, #102f50);
-  border-color: var(--ix-line, #2f78aa) !important;
+  background: var(--as-card);
+  border-color: var(--as-line-soft) !important;
 }
 @media (max-width: 380px) {
   .home-spacer {
@@ -1610,7 +1621,8 @@ a.home-zone-clubs {
   flex-direction: column;
   gap: 2px;
   padding: 10px 12px;
-  border: 1px solid var(--ix-accent, #3b82f6);
+  border: 1px solid var(--as-line-soft);
+  background: var(--as-btn);
   border-radius: 10px;
 }
 .su-role-chip small {

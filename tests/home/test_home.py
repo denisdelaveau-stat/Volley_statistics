@@ -129,7 +129,8 @@ def test_the_cards_show_a_coloured_tile_with_a_drawn_pictogram(browser):
     ids = {t["id"]: t["tile"] for t in tiles}
     assert ids == {"homeSetupCapture": "tile-cyan", "homeInsights": "tile-violet", "homeWatch": "tile-gold",
                    "homeClubs": "tile-green", "homeSettings": "tile-grey", "setupMatchCapture": "tile-cyan",
-                   "setupTeamManagement": "tile-blue", "insightsMatchLibrary": "tile-blue",
+                   "setupTeamManagement": "tile-blue", "homeNew": "tile-cyan", "homeContinue": "tile-blue",
+                   "teamNew": "tile-cyan", "teamImport": "tile-blue", "insightsMatchLibrary": "tile-blue",
                    "insightsCoach": "tile-violet", "insightsSpectator": "tile-gold", "insightsReports": "tile-teal"}
     assert all(t["svg"] and t["text"] == "" for t in tiles)
     bg = page.evaluate("getComputedStyle(document.querySelector('#homeWatch .icon-tile')).backgroundImage")

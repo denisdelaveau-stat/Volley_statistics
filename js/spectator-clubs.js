@@ -75,13 +75,16 @@
     });
     return el;
   }
+  var LOGO = '<div class="app-bar-logo"><img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"></div>';
   // The frame of the directory is the one of the screens opened from the home (css/app-screen.css, SYS-DESIGN-13): the
   // bar, the title, one large card.
   function frame(content) {
     return (
       '<header class="app-bar"><a class="app-back clubs-home" href="index.html">' +
       esc(t('spectator.clubs.home')) +
-      '</a><div class="app-bar-logo"><img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"></div></header>' +
+      '</a>' +
+      LOGO +
+      '</header>' +
       '<div class="app-head"><div><h2>' +
       esc(t('spectator.clubs.title')) +
       '</h2><p>' +
@@ -123,6 +126,66 @@
       return !q || fold(c.name).indexOf(q) >= 0 || fold(c.city).indexOf(q) >= 0;
     });
   }
+  function clubRow(c, sub) {
+    return (
+      '<li><button type="button" class="clubs-club" data-clubs-club="' +
+      esc(c.clubId) +
+      '"><span><b>' +
+      esc(c.name) +
+      '</b><small>' +
+      esc(sub) +
+      '</small></span><i aria-hidden="true">›</i></button></li>'
+    );
+  }
+  // « MES CLUBS », above the search (product owner, 2027-01-01): signed in, the clubs of the directory with at least one
+  // followed team, with the names of these teams. Nothing signed out or without a follow.
+  function mineHtml() {
+    var subs = {};
+    if (!signedIn()) return '';
+    (state.mine || []).forEach(function (s) {
+      subs[s.clubId] = (s.teams || [])
+        .filter(function (x) {
+          return x.followed;
+        })
+        .map(function (x) {
+          return x.name;
+        });
+    });
+    var rows = (state.clubs || [])
+      .filter(function (c) {
+        return subs[c.clubId] && subs[c.clubId].length;
+      })
+      .map(function (c) {
+        return clubRow(c, '🔔 ' + subs[c.clubId].join(' · '));
+      });
+    return rows.length
+      ? '<h3 class="clubs-sub">' +
+          esc(t('spectator.clubs.mine')) +
+          '</h3><ul class="clubs-list">' +
+          rows.join('') +
+          '</ul>'
+      : '';
+  }
+  function loadMine() {
+    var acc = A(),
+      s = state;
+    if (!s || !s.client || !acc) return;
+    Promise.resolve(acc.ready())
+      .then(function () {
+        return signedIn() ? acc.client().rpc('my_subscriptions') : { data: [] };
+      })
+      .then(
+        function (r) {
+          var box = document.querySelector('#clubsScreen [data-clubs-mine]');
+          if (state !== s || !r || r.error) return;
+          s.mine = Array.isArray(r.data) ? r.data : [];
+          if (!s.page && box) box.innerHTML = mineHtml();
+        },
+        function () {
+          /* without an answer, the section stays as it was */
+        }
+      );
+  }
   // keepSearch: the search field keeps its focus while typing.
   function drawList(keepSearch) {
     var el = screen();
@@ -149,15 +212,7 @@
           ? '<ul class="clubs-list">' +
             clubs
               .map(function (c) {
-                return (
-                  '<li><button type="button" class="clubs-club" data-clubs-club="' +
-                  esc(c.clubId) +
-                  '"><span><b>' +
-                  esc(c.name) +
-                  '</b><small>' +
-                  esc(c.city || '') +
-                  '</small></span><i aria-hidden="true">›</i></button></li>'
-                );
+                return clubRow(c, c.city || '');
               })
               .join('') +
             '</ul>'
@@ -171,10 +226,13 @@
         '</p>';
     if (keepSearch && el.querySelector('[data-clubs-body]')) {
       el.querySelector('[data-clubs-body]').innerHTML = body;
+      el.querySelector('[data-clubs-mine]').innerHTML = mineHtml();
       return;
     }
     el.innerHTML = frame(
-      '<input type="search" class="clubs-search" data-clubs-search autocomplete="off" placeholder="' +
+      '<div data-clubs-mine>' +
+        mineHtml() +
+        '</div><input type="search" class="clubs-search" data-clubs-search autocomplete="off" placeholder="' +
         esc(t('spectator.clubs.search')) +
         '" aria-label="' +
         esc(t('spectator.clubs.search')) +
@@ -252,7 +310,9 @@
       el.innerHTML =
         '<header class="clubs-head clubs-head-club"><button type="button" class="app-back" data-clubs-back>' +
         esc(t('spectator.clubs.back')) +
-        '</button></header>' +
+        '</button>' +
+        LOGO +
+        '</header>' +
         '<p class="clubs-empty">' +
         esc(t(p.failed ? 'spectator.clubs.pageGone' : 'spectator.clubs.loading')) +
         '</p>';
@@ -292,6 +352,7 @@
       ) +
       '</small></div>' +
       badge() +
+      LOGO +
       '</header>' +
       CP.hall(wallData(p, d), Date.now(), t, esc, lang, p.wallAll, leaders(p)) +
       // Not followed yet (matches locked): the card « 🔒 Suivez le club… » with its button, in place of the button alone
@@ -472,7 +533,9 @@
       (team.followed ? ' disabled' : '') +
       '>' +
       esc(t(team.followed ? 'spectator.clubs.followed' : 'spectator.clubs.follow')) +
-      '</button></header>' +
+      '</button>' +
+      LOGO +
+      '</header>' +
       TP.tabs(tab, t, esc, !!team.standings) +
       (tab === 'rank'
         ? '<div class="cp-body tp-cal">' + TP.standings(v, t, esc, lang) + '</div>'
@@ -581,6 +644,7 @@
 
   function loadList() {
     if (!state || !state.client) return Promise.resolve();
+    loadMine();
     return Promise.resolve(state.client.rpc('club_directory')).then(
       function (r) {
         if (!state) return;
@@ -771,7 +835,10 @@
     window.VolleyAccount.onChange(function () {
       if (!state || !state.client || screen().hidden) return;
       if (state.page) loadPage();
-      else drawList(!!document.querySelector('#clubsScreen [data-clubs-body]'));
+      else {
+        drawList(!!document.querySelector('#clubsScreen [data-clubs-body]'));
+        loadMine();
+      }
     });
   // The club followed (P7, 054): the whole club or the teams chosen in the sheet; the page is read again for its matches.
   window.addEventListener('volley:club-followed', function (e) {
@@ -815,6 +882,7 @@
       client: opts.client || null,
       open: opts.open || function () {},
       clubs: null,
+      mine: null,
       page: null,
       query: '',
       message: '',

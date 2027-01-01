@@ -25,7 +25,7 @@ def test_team_management_shell_matches_requested_information_architecture(browse
     page, errors = open_team_management(browser)
     assert " ".join(page.locator("#teamsTitle").inner_text().split()) == "TEAM MANAGEMENT"
     assert page.locator("#teamNew").is_visible()
-    assert page.locator("#teamNew").inner_text().startswith("＋\nNEW TEAM")
+    assert page.locator("#teamNew").inner_text().startswith("NEW TEAM")
     assert page.locator("#teamOverview").inner_text().find("REGISTERED TEAMS") > 0
     assert page.locator("#teamImport").is_visible()
     assert "Number, Name, Position" in page.locator("#teamImport").inner_text()
