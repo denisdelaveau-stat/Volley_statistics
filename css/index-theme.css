@@ -239,13 +239,11 @@ h2 {
   background: #e5e7eb;
   color: var(--ix-ink, #17202a);
 }
-.btn-next,
-.btn-save {
+.btn-next {
   background: var(--ix-good, #16a34a);
   color: var(--ix-text, #fff);
 }
-.btn-next:disabled,
-.btn-save:disabled {
+.btn-next:disabled {
   background: #cbd5e1;
   color: var(--ix-muted, #64748b);
 }
@@ -1513,10 +1511,6 @@ a.home-zone-clubs {
 }
 
 /* Settings « Écran de démarrage » (js/splash.js): one box, on by default. */
-/* The Settings buttons are at the top of the page (product owner 2026-12-28). */
-#settingsScreen .screen-actions {
-  margin: 0 auto 12px;
-}
 #settingsScreen .su-card > label.su-check {
   display: flex;
   gap: 12px;

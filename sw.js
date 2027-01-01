@@ -111,6 +111,7 @@ var ASSETS = [
   'css/index-capture-layout.css',
   'css/index-result-grammar.css',
   'css/themes.css',
+  'css/app-screen.css',
   'js/shared-dom.js',
   'js/shared-domain.js',
   'js/shared-theme.js',

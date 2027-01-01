@@ -34,7 +34,7 @@ window.VolleyI18nMessages.en = {
   'settings.orientationAllHide': 'Hide other devices',
   'settings.saved': 'Settings saved.',
   'settings.back': '← HOME',
-  'settings.save': 'SAVE SETTINGS',
+  'settings.save': 'SAVE',
   // Language choice (Settings): the name of each language in the language of the interface, under its own name.
   'language.name.fr': 'French',
   'language.name.en': 'English',
@@ -1408,6 +1408,7 @@ window.VolleyI18nMessages.en = {
   'supporter.pref.start': 'Start of the match',
   'supporter.pref.end': 'Final result',
   'spectator.clubs.title': 'CLUBS',
+  'spectator.clubs.subtitle': 'Find a club and follow its teams',
   'spectator.clubs.signedIn': 'SIGNED IN',
   'spectator.clubs.search': 'Club name or city',
   'spectator.clubs.liveNow': 'LIVE',

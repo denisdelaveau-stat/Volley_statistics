@@ -27,7 +27,7 @@ def test_french_by_default_and_english_from_settings(browser):
     page.on("pageerror", lambda error: errors.append(str(error)))
     assert page.evaluate("document.documentElement.lang") == "fr"
     open_settings(page)
-    assert page.locator("#settingsScreen h2").inner_text() == "Réglages"
+    assert page.locator("#settingsScreen h2").text_content() == "Réglages"
     # Variant C (SYS-I18N-13): the language chosen and « Changer »; the panel lists the languages of the app.
     assert page.locator(".lang-current strong").inner_text() == "Français"
     assert page.locator(".lang-current .lang-flag").count() == 1
@@ -52,8 +52,8 @@ def test_french_by_default_and_english_from_settings(browser):
     assert page.evaluate("document.documentElement.lang") == "en"
     assert page.evaluate("JSON.parse(localStorage.getItem('volleyLive.language.v1'))") == "en"
     open_settings(page)
-    assert page.locator("#settingsScreen h2").inner_text() == "Settings"
-    assert page.locator("#settingsSave").inner_text() == "SAVE SETTINGS"
+    assert page.locator("#settingsScreen h2").text_content() == "Settings"
+    assert page.locator("#settingsSave").inner_text() == "SAVE"
     assert "Match format" not in page.locator("#settingsBody").inner_text()
     assert page.locator("[data-setting-language-open]").inner_text() == "Change"
     page.click("[data-setting-language-open]")
@@ -134,7 +134,7 @@ def test_each_language_loads_its_dictionary_on_demand(browser):
         assert overflowing(page) == [], (code, "home")
         open_settings(page)
         title = page.evaluate("code => VolleyI18nMessages[code]['settings.title']", code)
-        assert page.locator("#settingsScreen h2").inner_text() == title, code
+        assert page.locator("#settingsScreen h2").text_content() == title, code
         assert overflowing(page) == [], (code, "settings")
         page.click("[data-setting-language-open]")
         assert page.evaluate("document.activeElement.dataset.settingLanguage") == code

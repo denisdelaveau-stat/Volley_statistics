@@ -971,7 +971,7 @@
     load();
     displayScreen($('matchLibraryScreen'));
     renderLibrary();
-    $('matchLibraryList').focus();
+    $('matchLibraryList').focus({ preventScroll: true });
     seedReference();
     refreshServer(true);
     if (window.VolleySupporter) window.VolleySupporter.refresh();

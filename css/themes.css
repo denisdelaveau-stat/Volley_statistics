@@ -190,30 +190,24 @@ html[data-theme] .home-zone-card .home-chevron {
 /* ------------------------------------------------------------------ Settings */
 /* Nuit has no dark Settings in the base styles: the rules below also apply to Nuit with these tokens. */
 html:not([data-theme]) #settingsScreen {
-  --th-bg: #071a34;
-  --th-surface: #0b2647;
-  --th-surface-2: #0f3156;
-  --th-line: #1b4a74;
-  --th-line-strong: #2a6293;
+  --th-bg: #031a33;
+  --th-surface: #04203d;
+  --th-surface-2: #0a3157;
+  --th-line: rgba(32, 133, 188, 0.48);
+  --th-line-strong: #2085bc;
   --th-text: #f5f9ff;
   --th-muted: #a8c5e5;
   --th-accent: #12d7f2;
   --th-accent-ink: #031a36;
   --th-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
-:root #settingsScreen {
-  background: var(--th-bg);
-  color: var(--th-text);
-}
-:root #settingsScreen .screen-sub,
 :root #settingsScreen .field-label,
 :root #settingsScreen .su-hint {
   color: var(--th-muted);
 }
 :root #settingsScreen .su-card {
-  border-color: var(--th-line);
-  background: var(--th-surface);
-  box-shadow: var(--th-shadow);
+  border-color: var(--as-line-soft);
+  background: var(--as-card);
 }
 :root #settingsScreen .su-btn {
   border-color: var(--th-line-strong);
@@ -368,15 +362,10 @@ html:not([data-theme]) #settingsScreen {
 :root #settingsScreen .su-matrix-all tr.current td {
   background: var(--th-surface-2);
 }
-:root #settingsScreen .btn-back,
 html[data-theme] #setupScreen .btn-back {
   border: 1px solid var(--th-line-strong);
   background: var(--th-surface);
   color: var(--th-text);
-}
-:root #settingsScreen .btn-save {
-  background: var(--th-accent);
-  color: var(--th-accent-ink);
 }
 
 /* ------------------------------------------------------------------ Capture: frame */
@@ -738,13 +727,9 @@ html[data-theme] .mh-dialog-actions button.mh-primary {
   color: var(--th-accent-ink);
   box-shadow: none;
 }
-html[data-theme] #matchLibraryScreen .library-filters button.active span {
+html[data-theme] #matchLibraryScreen .library-filters button.active span[id] {
   background: color-mix(in srgb, var(--th-accent-ink) 18%, transparent);
   color: var(--th-accent-ink);
-}
-html[data-theme] .match-hub-card.mh-new {
-  border-color: var(--th-accent) !important;
-  box-shadow: var(--th-shadow) !important;
 }
 
 /* ------------------------------------------------------------------ Gestion des équipes (team-management.css)
@@ -766,23 +751,11 @@ html[data-theme] #teamsScreen {
   --tm-line: var(--th-line-strong);
   --tm-cyan: var(--th-accent);
   --tm-cyan-soft: var(--th-accent);
-  --tm-orange: var(--th-accent);
-  --tm-orange-light: var(--th-accent);
   --tm-text: var(--th-text);
   --tm-muted: var(--th-muted);
   --tm-ink: var(--th-accent-ink);
   background: var(--th-bg) !important;
   color: var(--th-text);
-}
-html[data-theme] #teamsScreen .tm-new-card {
-  border-color: var(--th-accent);
-  background: var(--th-accent);
-  color: var(--th-accent-ink);
-  box-shadow: var(--th-shadow);
-}
-html[data-theme] #teamsScreen .tm-new-card .tm-action-icon {
-  border-color: color-mix(in srgb, var(--th-accent-ink) 45%, transparent);
-  color: var(--th-accent-ink);
 }
 
 /* Coach View « Roster Ranking » (css/ranking.css): the colour tokens of the shared ranking cards. */

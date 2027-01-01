@@ -98,10 +98,10 @@
   min-height: 0;
   margin: 0 0 8px;
   padding: 8px 14px;
-  border: 1px solid #14d8f5;
+  border: 1px solid var(--as-accent, #14d8f5);
   border-radius: 99px;
   background: transparent;
-  color: #14d8f5;
+  color: var(--as-accent, #14d8f5);
   font:
     700 12px/1 system-ui,
     sans-serif;
@@ -272,7 +272,7 @@
   padding: 10px 12px;
   border: 1px solid #35d07f;
   border-radius: 12px;
-  background: rgba(11, 26, 44, 0.85);
+  background: var(--as-card);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -288,7 +288,7 @@
 .library-live-teams .club-sub {
   grid-column: 1 / -1;
   font-size: 12px;
-  color: #8fa6c2;
+  color: var(--as-muted);
 }
 #supporterDialog .share-list {
   margin: 0 0 8px;
@@ -368,7 +368,7 @@
 }
 .su-account .acc-link,
 #supporterDialog .acc-link {
-  color: #22d3ee;
+  color: var(--as-accent, #22d3ee);
   text-decoration: underline;
 }
 .su-account .acc-sep {
@@ -553,7 +553,7 @@
   padding: 6px 0;
   border: 0;
   background: none;
-  color: #22d3ee;
+  color: var(--as-accent, #22d3ee);
   font: inherit;
   font-size: 13px;
   text-decoration: underline;
@@ -609,7 +609,7 @@
 .su-account .acc-fold-go {
   flex: none;
   font-weight: 900;
-  color: var(--ix-accent, #12d6f2);
+  color: var(--as-accent, #12d6f2);
 }
 .su-account .acc-body {
   margin-top: 8px;
@@ -642,4 +642,8 @@
 #homeScreen .home-signin .home-signin-up {
   background: var(--th-surface, rgba(4, 20, 40, 0.78));
   color: var(--th-text, #fff);
+}
+html[data-tone='light'] .library-club-link {
+  border-color: #17763f;
+  color: #17763f;
 }

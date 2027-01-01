@@ -154,18 +154,30 @@ def test_14_8_no_sound(engine):
     context.close()
 
 
+# The clock of the animation (performance.now() of js/splash.js), held by the test: a loaded machine changes nothing.
+HELD_CLOCK = "window.__at = 0; performance.now = () => window.__at;"
+
+
 def test_14_9_ipad_portrait_and_landscape_fill_the_screen(engine):
     for size in ({"width": 820, "height": 1180}, {"width": 1180, "height": 820}):
         name, browser = engine
         context = browser.new_context(locale="fr-FR", viewport=size, has_touch=True)
         context.add_init_script(NOT_A_ROBOT)
+        context.add_init_script(HELD_CLOCK)
         page = context.new_page()
-        # read at once: under load the full « load » comes after the splash is gone (it lasts a few seconds)
-        page.goto(APP_URI, wait_until="domcontentloaded")
+        page.goto(APP_URI)
         box = page.locator("#vhSplash canvas").bounding_box()
         assert box and box["width"] >= size["width"] - 1 and box["height"] >= size["height"] - 1, (size, box)
-        page.wait_for_timeout(5500)
-        assert mean_light(page.screenshot()) > 15, "14.9: no white or black screen at dawn"
+        night = mean_light(page.screenshot())
+        # 5.5 s into the animation. Under load a screenshot can return an older frame: it is read until it changes.
+        page.evaluate("window.__at = 5500")
+        for _ in range(40):
+            page.wait_for_timeout(150)
+            dawn = mean_light(page.screenshot())
+            if dawn > 15:
+                break
+        assert page.locator("#vhSplash").count() == 1, "the animation is still on the screen"
+        assert dawn > 15, ("14.9: no white or black screen at dawn", size, night, dawn)
         context.close()
 
 

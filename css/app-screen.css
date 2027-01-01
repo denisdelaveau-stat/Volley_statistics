@@ -1,0 +1,201 @@
+/* One frame for the screens opened from the home: Préparation & saisie, Saisie de match, Gestion des équipes, Analyse &
+   consultation, Voir matchs / Bibliothèque de matchs, Réglages (index.html) and the directory Clubs (spectator.html).
+   Variant D2 (product owner, 2027-01-01): the back button top left and the VollEYes logo top right, always at the same
+   place and size; the title of the page below; one large card with everything else; colours of the match library.
+   Loaded after css/themes.css. Spec: docs/specs/SYS-DESIGN.md (SYS-DESIGN-13). */
+:root {
+  --as-bg: #031a33 linear-gradient(180deg, #021326, #031a33 48%, #02162b);
+  --as-panel: rgba(6, 36, 68, 0.72);
+  --as-card: #04203d;
+  --as-line: rgba(32, 133, 188, 0.6);
+  --as-line-soft: rgba(32, 133, 188, 0.48);
+  --as-btn: #06213f;
+  --as-btn-line: #2085bc;
+  --as-text: #fff;
+  --as-muted: #a9c5e5;
+  --as-accent: #12d7f2;
+  --as-accent-ink: #031a36;
+}
+html[data-theme] {
+  --as-bg: var(--th-bg);
+  --as-panel: var(--th-surface);
+  --as-card: var(--th-surface-2);
+  --as-line: var(--th-line-strong);
+  --as-line-soft: var(--th-line-strong);
+  --as-btn: var(--th-surface-2);
+  --as-btn-line: var(--th-line-strong);
+  --as-text: var(--th-text);
+  --as-muted: var(--th-muted);
+  --as-accent: var(--th-accent);
+  --as-accent-ink: var(--th-accent-ink);
+}
+#setupCaptureScreen,
+#insightsScreen,
+#matchHubScreen,
+#matchLibraryScreen,
+#teamsScreen,
+#settingsScreen,
+.clubs-directory {
+  --as-side: 12px;
+  padding: max(12px, env(safe-area-inset-top)) max(var(--as-side), env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom)) max(var(--as-side), env(safe-area-inset-left));
+  background: var(--as-bg);
+  color: var(--as-text);
+  text-align: left;
+}
+#matchLibraryScreen {
+  padding-bottom: 0;
+}
+
+/* The bar: back, logo. Its height never changes, so both stay at the same place from one screen to the next. */
+.app-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  margin: 0 0 14px;
+}
+button.app-back,
+a.app-back {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 46px;
+  min-width: 96px;
+  padding: 0 14px;
+  border: 1px solid var(--as-btn-line);
+  border-radius: 12px;
+  background: var(--as-btn);
+  color: var(--as-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.app-bar-logo {
+  flex: none;
+  margin-left: auto;
+  line-height: 0;
+}
+/* The width is set too: the logo of the theme Clair is a file of its own, and its place must not move while it loads. */
+.app-bar-logo .brand-logo {
+  display: block;
+  width: 108px;
+  height: 24px;
+}
+
+/* The title, aligned with the left edge of the large card, and the action of the screen beside it. */
+.app-head {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 860px;
+  min-height: 48px;
+  margin: 0 auto 14px;
+}
+.app-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.app-head h2 {
+  display: block;
+  margin: 0;
+  color: var(--as-text);
+  font-size: clamp(25px, 7vw, 36px);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+.app-head p {
+  margin: 5px 0 0;
+  color: var(--as-muted);
+  font-size: clamp(14px, 3.8vw, 17px);
+  line-height: 1.3;
+}
+.app-act {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: 46%;
+  min-height: 46px;
+  padding: 7px 13px;
+  border: 1px solid var(--as-btn-line);
+  border-radius: 12px;
+  background: var(--as-btn);
+  color: var(--as-text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.app-act.primary {
+  border-color: var(--as-accent);
+  background: var(--as-accent);
+  color: var(--as-accent-ink);
+}
+.app-act svg {
+  display: block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The large card. */
+.app-panel {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 12px;
+  border: 1px solid var(--as-line);
+  border-radius: 18px;
+  background: var(--as-panel);
+  color: var(--as-text);
+}
+#settingsMsg:empty {
+  display: none;
+}
+.app-panel .screen-body {
+  max-width: none;
+}
+@media (min-width: 700px) {
+  #setupCaptureScreen,
+  #insightsScreen,
+  #matchHubScreen,
+  #matchLibraryScreen,
+  #teamsScreen,
+  #settingsScreen,
+  .clubs-directory {
+    --as-side: 24px;
+  }
+  .app-panel {
+    padding: 18px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .app-bar {
+    margin-bottom: 8px;
+  }
+  .app-head {
+    min-height: 0;
+    margin-bottom: 8px;
+  }
+}
