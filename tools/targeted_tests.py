@@ -298,7 +298,8 @@ def main():
     pys = sorted(x for x in picked if not x.endswith(".js"))
     # Same scope as the CI (npm run lint, prettier --check .): the tests and tools too, not only the application.
     js = [f for f in files if f.endswith((".js", ".mjs", ".cjs")) and (ROOT / f).exists()]
-    pretty = [f for f in files if (ROOT / f).exists()]
+    # Pictures and PDF have no format to check, and hundreds of them make the command too long for Windows.
+    pretty = [f for f in files if (ROOT / f).exists() and not f.endswith((".jpg", ".jpeg", ".png", ".webp", ".ico", ".pdf", ".woff2"))]
     print("Fichiers modifiés :", ", ".join(files) or "aucun")
     print(f"Tests unitaires ({len(units)}) :", ", ".join(units) or "aucun")
     print(f"Tests pytest ({len(pys)}) :", ", ".join(pys) or "aucun")
