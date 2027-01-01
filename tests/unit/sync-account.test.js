@@ -405,3 +405,70 @@ test('a sign-up sends a random token; the server confirms by it: signed in with 
     delete globalThis.localStorage;
   }
 });
+
+test('language of the e-mails: kept in the account at sign-up, by a link and when the app speaks another one', async () => {
+  globalThis.VolleyI18n = { lang: () => 'de' };
+  try {
+    const A = load({ url: 'u', key: 'k' });
+    const sent = [];
+    let handler = null;
+    const client = fakeClient();
+    client.auth.onAuthStateChange = (fn) => {
+      handler = fn;
+    };
+    client.auth.signUp = async (o) => {
+      sent.push(['signUp', o.options.data]);
+      return { data: { user: { id: 'u1' }, session: null } };
+    };
+    client.auth.signInWithOtp = async (o) => {
+      sent.push(['otp', o.options.data]);
+      return { data: {} };
+    };
+    client.auth.updateUser = async (u) => {
+      sent.push(['update', u.data]);
+      return { data: {} };
+    };
+    A.use(() => client);
+    await A.signUp('a@x.fr', 'password1');
+    assert.equal(sent[0][1].lang, 'de');
+    assert.ok(sent[0][1].signup_token);
+    await A.sendLink('a@x.fr', 'https://app/');
+    assert.deepEqual(sent[1], ['otp', { lang: 'de' }]);
+    handler('SIGNED_IN', { user: { id: 'u1', email: 'a@x.fr', user_metadata: { lang: 'fr' } } });
+    handler('TOKEN_REFRESHED', { user: { id: 'u1', email: 'a@x.fr', user_metadata: { lang: 'fr' } } });
+    await new Promise((r) => setImmediate(r));
+    assert.deepEqual(
+      sent.filter((s) => s[0] === 'update'),
+      [['update', { lang: 'de' }]],
+      'written once'
+    );
+    handler('SIGNED_IN', { user: { id: 'u2', email: 'b@x.fr', user_metadata: { lang: 'de' } } });
+    assert.equal(sent.filter((s) => s[0] === 'update').length, 1, 'nothing to write when it is already kept');
+  } finally {
+    delete globalThis.VolleyI18n;
+  }
+});
+
+test('language of the e-mails: nothing written without a language, nor during a password reset', async () => {
+  const A = load({ url: 'u', key: 'k' });
+  const sent = [];
+  let handler = null;
+  const client = fakeClient();
+  client.auth.onAuthStateChange = (fn) => {
+    handler = fn;
+  };
+  client.auth.updateUser = async (u) => {
+    sent.push(u);
+    return { data: {} };
+  };
+  A.use(() => client);
+  A.client();
+  handler('SIGNED_IN', { user: { id: 'u1', email: 'a@x.fr' } });
+  globalThis.VolleyI18n = { lang: () => 'it' };
+  try {
+    handler('PASSWORD_RECOVERY', { user: { id: 'u1', email: 'a@x.fr' } });
+    assert.deepEqual(sent, []);
+  } finally {
+    delete globalThis.VolleyI18n;
+  }
+});

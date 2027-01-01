@@ -13,7 +13,8 @@
     session = null,
     listeners = [],
     readyPromise = null,
-    recovery = false;
+    recovery = false,
+    langSent = null;
   // « Mot de passe oublié » (SYS-SHARE): the e-mail link of a reset opens the page signed in, in recovery: the card then
   // asks for a new password. Known by the PASSWORD_RECOVERY event, or by a link used less than an hour after this
   // device asked for it (the key below), in case the event is missed.
@@ -45,8 +46,43 @@
       if (event === 'PASSWORD_RECOVERY') recovery = true;
       if (event === 'SIGNED_OUT') recovery = false;
       notify();
+      keepLang();
     });
     return client;
+  }
+  // Language of the e-mails (SYS-I18N-22): Supabase sends one template per kind of e-mail, and the templates of
+  // supabase/email-templates choose their text with the language kept in the metadata of the account (.Data.lang).
+  // It is written when the account is created (sign-up, link) and brought up to date when a signed-in person uses the
+  // app in another language. Nothing else is stored.
+  function uiLang() {
+    var I = root.VolleyI18n || root.VolleyPageI18n;
+    try {
+      var l = I && I.lang ? I.lang() : null;
+      return typeof l === 'string' && /^[a-z]{2}$/.test(l) ? l : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function withLang(data) {
+    var l = uiLang();
+    if (l) data.lang = l;
+    return data;
+  }
+  function linkOptions(redirectTo) {
+    var o = { emailRedirectTo: redirectTo, shouldCreateUser: true },
+      l = uiLang();
+    if (l) o.data = { lang: l };
+    return o;
+  }
+  function keepLang() {
+    var l = uiLang(),
+      u = session && session.user;
+    if (!l || !u || recovery || !client || !client.auth || typeof client.auth.updateUser !== 'function') return;
+    if ((u.user_metadata || {}).lang === l || langSent === l) return;
+    langSent = l;
+    Promise.resolve(client.auth.updateUser({ data: { lang: l } })).catch(function () {
+      langSent = null; // tried again at the next change of the session
+    });
   }
   function notify() {
     // Signed in by the link of the e-mail: nothing waits any more.
@@ -446,7 +482,7 @@
     signUp: function (email, password, redirectTo) {
       var c = need(),
         options = { emailRedirectTo: redirectTo || confirmPage() };
-      if (c) options.data = { signup_token: newToken(email) };
+      if (c) options.data = withLang({ signup_token: newToken(email) });
       return c ? answerFor(email, password, c.auth.signUp({ email: email, password: password, options: options })) : NO;
     },
     UNCONFIRMED: UNCONFIRMED,
@@ -477,9 +513,7 @@
     sendLink: function (email, redirectTo) {
       var c = need();
       if (!c) return NO;
-      return Promise.resolve(
-        c.auth.signInWithOtp({ email: email, options: { emailRedirectTo: redirectTo, shouldCreateUser: true } })
-      ).then(
+      return Promise.resolve(c.auth.signInWithOtp({ email: email, options: linkOptions(redirectTo) })).then(
         function (r) {
           return r && r.error ? { ok: false, error: r.error.message || String(r.error) } : { ok: true };
         },
@@ -496,9 +530,7 @@
       var c = root.supabase.createClient(config().url, config().key, {
         auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, flowType: 'implicit' },
       });
-      return Promise.resolve(
-        c.auth.signInWithOtp({ email: email, options: { emailRedirectTo: redirectTo, shouldCreateUser: true } })
-      ).then(
+      return Promise.resolve(c.auth.signInWithOtp({ email: email, options: linkOptions(redirectTo) })).then(
         function (r) {
           return r && r.error ? { ok: false, error: r.error.message || String(r.error) } : { ok: true };
         },
