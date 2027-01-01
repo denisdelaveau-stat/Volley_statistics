@@ -119,7 +119,10 @@ def test_14_4_and_14_10_a_tap_or_a_click_skips_to_the_home(engine):
             # tests at once): there is nothing left to tap, the skip cannot be tested in this run.
             context.close()
             pytest.skip(f"page loaded after the end of the animation ({kind})")
-        page.locator("#vhSplash").click()
+        # A tap in the middle of the screen, as a finger does: locator.click() waits for the splash to stop moving,
+        # which it never does while it plays (WebKit, CI 2027-01-01: "element is not stable", then detached at the end).
+        size = page.viewport_size
+        page.mouse.click(size["width"] / 2, size["height"] / 2)
         # 10 s: under load (CI 2026-12-31, Chromium) the skip came after 4 s; the animation alone lasts 8.2 s, so the
         # click is still what is tested.
         page.wait_for_selector("#vhSplash", state="detached", timeout=10000)

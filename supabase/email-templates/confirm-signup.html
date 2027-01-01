@@ -7,6 +7,71 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:14px;overflow:hidden;">
 <tr><td style="background:#061529;padding:18px 24px;color:#ffffff;font-size:18px;font-weight:bold;letter-spacing:.03em;">Voll<span style="color:#f2a900;">EYes</span></td></tr>
 <tr><td style="padding:24px;font-size:16px;line-height:1.5;">
+{{ $l := printf "%v" .Data.lang }}{{ if eq $l "de" }}
+<h1 style="margin:0 0 12px;font-size:22px;">Bestätigen Sie Ihre E-Mail-Adresse</h1><p style="margin:0 0 10px;">Willkommen bei <b>VollEYes</b>! Mit dieser Adresse wurde gerade ein Konto erstellt. Tippen Sie auf die Taste, um es zu bestätigen.</p><p style="margin:0 0 10px;">Öffnen Sie den Link auf dem Gerät, das Sie nutzen möchten.</p>
+<p style="margin:22px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#22d3ee;color:#02182f;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px;">Meine Adresse bestätigen</a></p>
+<p style="margin:0 0 6px;font-size:13px;color:#51657a;">Sie haben kein Konto erstellt? Ignorieren Sie diese E-Mail.</p>
+<hr style="border:0;border-top:1px solid #dbe5ee;margin:22px 0;">
+<h2 style="margin:0 0 8px;font-size:18px;">Confirm your e-mail address</h2><p style="margin:0 0 8px;">Welcome to <b>VollEYes</b>! An account was just created with this address. Tap the button to confirm it, on the device you want to use.</p>
+<p style="margin:18px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e6f7fb;color:#02182f;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:12px;">Confirm my address</a></p>
+<p style="margin:0;font-size:13px;color:#51657a;">Did not create an account? Ignore this e-mail.</p>
+{{ else if eq $l "it" }}
+<h1 style="margin:0 0 12px;font-size:22px;">Conferma il tuo indirizzo e-mail</h1><p style="margin:0 0 10px;">Benvenuto su <b>VollEYes</b>! È appena stato creato un account con questo indirizzo. Tocca il pulsante per confermarlo.</p><p style="margin:0 0 10px;">Apri il link sul dispositivo che vuoi usare.</p>
+<p style="margin:22px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#22d3ee;color:#02182f;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px;">Conferma il mio indirizzo</a></p>
+<p style="margin:0 0 6px;font-size:13px;color:#51657a;">Non hai creato un account? Ignora questa e-mail.</p>
+<hr style="border:0;border-top:1px solid #dbe5ee;margin:22px 0;">
+<h2 style="margin:0 0 8px;font-size:18px;">Confirm your e-mail address</h2><p style="margin:0 0 8px;">Welcome to <b>VollEYes</b>! An account was just created with this address. Tap the button to confirm it, on the device you want to use.</p>
+<p style="margin:18px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e6f7fb;color:#02182f;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:12px;">Confirm my address</a></p>
+<p style="margin:0;font-size:13px;color:#51657a;">Did not create an account? Ignore this e-mail.</p>
+{{ else if eq $l "es" }}
+<h1 style="margin:0 0 12px;font-size:22px;">Confirme su dirección de correo</h1><p style="margin:0 0 10px;">¡Bienvenido a <b>VollEYes</b>! Se acaba de crear una cuenta con esta dirección. Toque el botón para confirmarla.</p><p style="margin:0 0 10px;">Abra el enlace en el dispositivo que quiera usar.</p>
+<p style="margin:22px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#22d3ee;color:#02182f;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px;">Confirmar mi dirección</a></p>
+<p style="margin:0 0 6px;font-size:13px;color:#51657a;">¿No ha creado ninguna cuenta? Ignore este correo.</p>
+<hr style="border:0;border-top:1px solid #dbe5ee;margin:22px 0;">
+<h2 style="margin:0 0 8px;font-size:18px;">Confirm your e-mail address</h2><p style="margin:0 0 8px;">Welcome to <b>VollEYes</b>! An account was just created with this address. Tap the button to confirm it, on the device you want to use.</p>
+<p style="margin:18px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e6f7fb;color:#02182f;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:12px;">Confirm my address</a></p>
+<p style="margin:0;font-size:13px;color:#51657a;">Did not create an account? Ignore this e-mail.</p>
+{{ else if eq $l "pl" }}
+<h1 style="margin:0 0 12px;font-size:22px;">Potwierdź swój adres e-mail</h1><p style="margin:0 0 10px;">Witaj w <b>VollEYes</b>! Z tym adresem zostało właśnie utworzone konto. Dotknij przycisku, aby je potwierdzić.</p><p style="margin:0 0 10px;">Otwórz link na urządzeniu, którego chcesz używać.</p>
+<p style="margin:22px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#22d3ee;color:#02182f;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px;">Potwierdź mój adres</a></p>
+<p style="margin:0 0 6px;font-size:13px;color:#51657a;">Nie tworzyłeś konta? Zignoruj tę wiadomość.</p>
+<hr style="border:0;border-top:1px solid #dbe5ee;margin:22px 0;">
+<h2 style="margin:0 0 8px;font-size:18px;">Confirm your e-mail address</h2><p style="margin:0 0 8px;">Welcome to <b>VollEYes</b>! An account was just created with this address. Tap the button to confirm it, on the device you want to use.</p>
+<p style="margin:18px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e6f7fb;color:#02182f;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:12px;">Confirm my address</a></p>
+<p style="margin:0;font-size:13px;color:#51657a;">Did not create an account? Ignore this e-mail.</p>
+{{ else if eq $l "el" }}
+<h1 style="margin:0 0 12px;font-size:22px;">Επιβεβαιώστε τη διεύθυνση e-mail σας</h1><p style="margin:0 0 10px;">Καλώς ήρθατε στο <b>VollEYes</b>! Μόλις δημιουργήθηκε λογαριασμός με αυτή τη διεύθυνση. Πατήστε το κουμπί για να τον επιβεβαιώσετε.</p><p style="margin:0 0 10px;">Ανοίξτε τον σύνδεσμο στη συσκευή που θέλετε να χρησιμοποιείτε.</p>
+<p style="margin:22px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#22d3ee;color:#02182f;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px;">Επιβεβαίωση της διεύθυνσής μου</a></p>
+<p style="margin:0 0 6px;font-size:13px;color:#51657a;">Δεν δημιουργήσατε λογαριασμό; Αγνοήστε αυτό το e-mail.</p>
+<hr style="border:0;border-top:1px solid #dbe5ee;margin:22px 0;">
+<h2 style="margin:0 0 8px;font-size:18px;">Confirm your e-mail address</h2><p style="margin:0 0 8px;">Welcome to <b>VollEYes</b>! An account was just created with this address. Tap the button to confirm it, on the device you want to use.</p>
+<p style="margin:18px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e6f7fb;color:#02182f;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:12px;">Confirm my address</a></p>
+<p style="margin:0;font-size:13px;color:#51657a;">Did not create an account? Ignore this e-mail.</p>
+{{ else if eq $l "tr" }}
+<h1 style="margin:0 0 12px;font-size:22px;">E-posta adresinizi onaylayın</h1><p style="margin:0 0 10px;"><b>VollEYes</b>’e hoş geldiniz! Bu adresle az önce bir hesap oluşturuldu. Onaylamak için düğmeye dokunun.</p><p style="margin:0 0 10px;">Bağlantıyı kullanmak istediğiniz cihazda açın.</p>
+<p style="margin:22px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#22d3ee;color:#02182f;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px;">Adresimi onayla</a></p>
+<p style="margin:0 0 6px;font-size:13px;color:#51657a;">Hesap oluşturmadınız mı? Bu e-postayı dikkate almayın.</p>
+<hr style="border:0;border-top:1px solid #dbe5ee;margin:22px 0;">
+<h2 style="margin:0 0 8px;font-size:18px;">Confirm your e-mail address</h2><p style="margin:0 0 8px;">Welcome to <b>VollEYes</b>! An account was just created with this address. Tap the button to confirm it, on the device you want to use.</p>
+<p style="margin:18px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e6f7fb;color:#02182f;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:12px;">Confirm my address</a></p>
+<p style="margin:0;font-size:13px;color:#51657a;">Did not create an account? Ignore this e-mail.</p>
+{{ else if eq $l "nl" }}
+<h1 style="margin:0 0 12px;font-size:22px;">Bevestig je e-mailadres</h1><p style="margin:0 0 10px;">Welkom bij <b>VollEYes</b>! Er is zojuist een account aangemaakt met dit adres. Tik op de knop om het te bevestigen.</p><p style="margin:0 0 10px;">Open de link op het apparaat dat je wilt gebruiken.</p>
+<p style="margin:22px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#22d3ee;color:#02182f;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px;">Mijn adres bevestigen</a></p>
+<p style="margin:0 0 6px;font-size:13px;color:#51657a;">Heb je geen account aangemaakt? Negeer deze e-mail.</p>
+<hr style="border:0;border-top:1px solid #dbe5ee;margin:22px 0;">
+<h2 style="margin:0 0 8px;font-size:18px;">Confirm your e-mail address</h2><p style="margin:0 0 8px;">Welcome to <b>VollEYes</b>! An account was just created with this address. Tap the button to confirm it, on the device you want to use.</p>
+<p style="margin:18px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e6f7fb;color:#02182f;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:12px;">Confirm my address</a></p>
+<p style="margin:0;font-size:13px;color:#51657a;">Did not create an account? Ignore this e-mail.</p>
+{{ else if eq $l "en" }}
+<h1 style="margin:0 0 12px;font-size:22px;">Confirm your e-mail address</h1><p style="margin:0 0 10px;">Welcome to <b>VollEYes</b>! An account was just created with this address. Tap the button to confirm it, on the device you want to use.</p>
+<p style="margin:22px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#22d3ee;color:#02182f;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px;">Confirm my address</a></p>
+<p style="margin:0 0 6px;font-size:13px;color:#51657a;">Did not create an account? Ignore this e-mail.</p>
+<hr style="border:0;border-top:1px solid #dbe5ee;margin:22px 0;">
+<h2 style="margin:0 0 8px;font-size:18px;">Confirmez votre adresse e-mail</h2><p style="margin:0 0 8px;">Bienvenue sur <b>VollEYes</b> ! Un compte vient d’être créé avec cette adresse. Cliquez sur le bouton pour le confirmer. Ouvrez le lien sur l’appareil que vous voulez utiliser.</p>
+<p style="margin:18px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e6f7fb;color:#02182f;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:12px;">Confirmer mon adresse</a></p>
+<p style="margin:0;font-size:13px;color:#51657a;">Vous n’avez pas créé de compte ? Ignorez ce message.</p>
+{{ else }}
 <h1 style="margin:0 0 12px;font-size:22px;">Confirmez votre adresse e-mail</h1><p style="margin:0 0 10px;">Bienvenue sur <b>VollEYes</b> ! Un compte vient d’être créé avec cette adresse. Cliquez sur le bouton pour le confirmer.</p><p style="margin:0 0 10px;">Ouvrez le lien sur l’appareil que vous voulez utiliser.</p>
 <p style="margin:22px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#22d3ee;color:#02182f;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px;">Confirmer mon adresse</a></p>
 <p style="margin:0 0 6px;font-size:13px;color:#51657a;">Vous n’avez pas créé de compte ? Ignorez ce message.</p>
@@ -14,6 +79,7 @@
 <h2 style="margin:0 0 8px;font-size:18px;">Confirm your e-mail address</h2><p style="margin:0 0 8px;">Welcome to <b>VollEYes</b>! An account was just created with this address. Tap the button to confirm it, on the device you want to use.</p>
 <p style="margin:18px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e6f7fb;color:#02182f;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:12px;">Confirm my address</a></p>
 <p style="margin:0;font-size:13px;color:#51657a;">Did not create an account? Ignore this e-mail.</p>
+{{ end }}
 </td></tr>
 </table>
 </td></tr></table>

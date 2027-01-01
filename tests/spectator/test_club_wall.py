@@ -11,6 +11,10 @@ UI_LANGUAGE = None
 TEST_ROLE = None
 
 
+# The wall shows the followed teams only (product owner, 2027-01-01): signed in, following the whole club.
+FOLLOWED_CLUB = "window.__session = { user: { id: 'u1', email: 'fan@x.fr' } }; window.__clubFollowed = true;"
+
+
 def eight_teams():
     page = v2_page()
     now = datetime.datetime.now(datetime.timezone.utc)
@@ -36,12 +40,17 @@ def standings(lead, stale=False):
                                        "me": n.startswith("Équipe")} for i, n in enumerate(order)]}
 
 
-def open_wall(browser, viewport=IPHONE_13, st=None):
+def open_wall(browser, viewport=IPHONE_13, st=None, follow=FOLLOWED_CLUB, teams_followed=()):
     page = browser.new_page(viewport=viewport)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.add_init_script(SERVER)
-    page.add_init_script("window.__page = %s; window.__standings = %s;" % (json.dumps(eight_teams()), json.dumps(st or {})))
+    if follow:
+        page.add_init_script(follow)
+    data = eight_teams()
+    for team in data["teams"]:
+        team["followed"] = team["id"] in teams_followed
+    page.add_init_script("window.__page = %s; window.__standings = %s;" % (json.dumps(data), json.dumps(st or {})))
     page.add_init_script("localStorage.setItem('volleyLive.syncConfig.v1', %s);" % json.dumps(CONFIG))
     page.goto(SPECTATOR_URI + "#clubs&c=as-biot-volley")
     page.wait_for_timeout(900)
@@ -91,3 +100,26 @@ def test_a_stale_snapshot_shows_no_tab(browser):
     page.wait_for_timeout(300)
     assert screen(page).locator(".cp-lead").count() == 0
     assert errors == []
+
+
+def test_signed_in_the_wall_shows_the_posters_of_the_followed_teams_only(browser):
+    follow = "window.__session = { user: { id: 'u1', email: 'fan@x.fr' } };"
+    page, errors = open_wall(browser, follow=follow, teams_followed=("t2", "t5"))
+    posters = screen(page).locator(".cp-tposter")
+    assert posters.count() == 2
+    text = " ".join(posters.all_inner_texts())
+    assert "Équipe 2" in text and "Équipe 5" in text and "Équipe 0" not in text
+    assert screen(page).locator("[data-clubs-wall-all]").count() == 0
+    assert errors == []
+
+
+def test_without_a_followed_team_a_single_poster_says_so(browser):
+    for follow in (None, "window.__session = { user: { id: 'u1', email: 'fan@x.fr' } };"):
+        page, errors = open_wall(browser, follow=follow)
+        assert screen(page).locator(".cp-tposter").count() == 0
+        poster = screen(page).locator(".cp-hall .cp-poster")
+        assert poster.count() == 1 and "Pas d’équipe suivie" in poster.inner_text()
+        assert screen(page).locator(".cp-board").count() == 0
+        assert page.evaluate("document.documentElement.scrollWidth") <= 390
+        assert errors == []
+        page.close()

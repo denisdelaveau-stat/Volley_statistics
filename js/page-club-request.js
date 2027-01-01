@@ -56,7 +56,14 @@
     var c = window.supabase.createClient(cfg.url, cfg.key, {
       auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, flowType: 'implicit' },
     });
-    Promise.resolve(c.auth.signInWithOtp({ email: mailTo, options: { emailRedirectTo: back, shouldCreateUser: true } }))
+    // The language of the page goes with the account, for the language of the e-mail (SYS-I18N-22).
+    var lang = window.VolleyPageI18n && window.VolleyPageI18n.lang ? window.VolleyPageI18n.lang() : 'fr';
+    Promise.resolve(
+      c.auth.signInWithOtp({
+        email: mailTo,
+        options: { emailRedirectTo: back, shouldCreateUser: true, data: { lang: lang } },
+      })
+    )
       .then(
         function (r) {
           if (r && r.error) mailErr.textContent = MSG[lang].mail;

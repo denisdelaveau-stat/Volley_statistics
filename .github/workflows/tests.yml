@@ -99,13 +99,10 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ env.PW_VERSION }}
 
+      # Each try is cut after a time limit and started again (apt sometimes hangs on a slow mirror, SYS-FACTORY-58).
       - name: Install the browsers
-        run: |
-          if [ "${{ steps.browsers.outputs.cache-hit }}" = "true" ]; then
-            python -m playwright install-deps chromium webkit
-          else
-            python -m playwright install --with-deps chromium webkit
-          fi
+        timeout-minutes: 12
+        run: bash tools/ci_install_browsers.sh ${{ steps.browsers.outputs.cache-hit == 'true' && 'deps' || 'full' }}
 
       # Each failing test is also published as an annotation, readable on the run page and through the public
       # check-runs API (job logs need authentication).

@@ -11,6 +11,10 @@ UI_LANGUAGE = None
 TEST_ROLE = None
 
 
+# The wall shows the followed teams only (product owner, 2027-01-01): signed in, following the whole club.
+FOLLOWED_CLUB = "window.__session = { user: { id: 'u1', email: 'fan@x.fr' } }; window.__clubFollowed = true;"
+
+
 def eight_teams():
     """Eight public teams, each with a next match a day apart (a test file never imports another test file)."""
     page = v2_page()
@@ -37,6 +41,7 @@ def open_club(browser, lives, viewport=IPHONE_13):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.add_init_script(SERVER)
+    page.add_init_script(FOLLOWED_CLUB)
     page.add_init_script("window.__page = %s; window.__standings = {};" % json.dumps(page_data))
     page.add_init_script("localStorage.setItem('volleyLive.syncConfig.v1', %s);" % json.dumps(CONFIG))
     page.goto(SPECTATOR_URI + "#clubs&c=as-biot-volley")

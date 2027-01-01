@@ -63,7 +63,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install pytest pytest-timeout playwright numpy pillow python-docx jsonschema
-          python -m playwright install --with-deps chromium webkit
+          bash tools/ci_install_browsers.sh full
 
       # SYS-FACTORY-52: the migrations of the branch are applied to the TEST project before the checks (each in its own
       # transaction; those up to supabase/applied-baseline.txt were applied by hand and are only recorded). Never production:

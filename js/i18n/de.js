@@ -1468,6 +1468,7 @@ window.VolleyI18nMessages.de = {
   'clubPage.leader': '★ TABELLENFÜHRER',
   'clubPage.wallAll': 'Alle Teams ansehen ({n})',
   'clubPage.wallLess': 'Weniger anzeigen',
+  'clubPage.noFollowed': 'Kein Team gefolgt',
   'clubPage.noNext': 'Noch kein Spiel geplant.',
   'clubPage.tabTeams': 'TEAMS',
   'clubPage.tabUpcoming': 'KOMMEND',

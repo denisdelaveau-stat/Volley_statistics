@@ -166,9 +166,11 @@
       '</div></section>'
     );
   }
+  // d.noFollow (product owner, 2027-01-01): the wall holds the posters of the followed teams only; with none (or signed
+  // out) a single poster says « Pas d’équipe suivie ».
   function hall(d, now, t, esc, lang, all, lead) {
     if ((d.teams || []).length) return wall(d, now, t, esc, lang, all, lead);
-    var n = d.next,
+    var n = d.noFollow ? null : d.next,
       w = n ? when(n.startsAt, lang) : null,
       days = n ? daysTo(n.startsAt, now) : null;
     return (
@@ -204,7 +206,7 @@
         : '<div class="cp-k">' +
           esc(d.name) +
           '</div><div class="cp-none">' +
-          esc(d.matchesLocked ? t('clubPage.locked') : t('clubPage.noNext')) +
+          esc(d.noFollow ? t('clubPage.noFollowed') : d.matchesLocked ? t('clubPage.locked') : t('clubPage.noNext')) +
           '</div>') +
       '</div><div class="cp-base" aria-hidden="true"></div><div class="cp-name" aria-hidden="true">' +
       esc(String(d.name || '').toUpperCase()) +

@@ -18,7 +18,7 @@ window.__stub = { createClient: function () { return {
     signUp: async function (c) { return { data: { user: { id: 'u2' }, session: null } }; },
     resend: async function (o) { window.__resent = (window.__resent || []).concat([o]); return {}; },
     resetPasswordForEmail: async function (email, o) { window.__reset = (window.__reset || []).concat([[email, o.redirectTo]]); return { data: {} }; },
-    updateUser: async function (u) { window.__newPassword = u.password; return { data: { user: { id: 'u1' } } }; },
+    updateUser: async function (u) { if (u.password) window.__newPassword = u.password; window.__userData = u.data || window.__userData; return { data: { user: { id: 'u1' } } }; },
     signInWithOtp: async function (o) { window.__otp = (window.__otp || []).concat([o]); return { data: {} }; },
     signOut: async function () { window.__session = null; window.__authHandler && window.__authHandler('SIGNED_OUT', null); return {}; }
   },

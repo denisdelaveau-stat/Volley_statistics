@@ -157,6 +157,9 @@ def tests_for(name, py_files, unit_files, quick=False):
             uses = re.compile(rf"^\s*(from|import)\s+{re.escape(path.stem)}\b", re.M)
             picked.update(f.relative_to(ROOT).as_posix() for f in py_files if uses.search(text(f)))
         return picked, notes
+    if name.startswith("supabase/email-templates/") or name == "tools/email_templates.py":
+        picked.add("tests/shared/test_email_templates.py")  # the e-mails of the sign-in in the 9 languages (SYS-I18N-22)
+        return picked, notes
     if name.startswith("supabase/"):
         notes.append(f"{name} : tests de base de données, lancés par le job CI TEST_SYS database (GO CLI après le push)")
         return picked, notes

@@ -7,6 +7,71 @@
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#ffffff;border-radius:14px;overflow:hidden;">
 <tr><td style="background:#061529;padding:18px 24px;color:#ffffff;font-size:18px;font-weight:bold;letter-spacing:.03em;">Voll<span style="color:#f2a900;">EYes</span></td></tr>
 <tr><td style="padding:24px;font-size:16px;line-height:1.5;">
+{{ $l := printf "%v" .Data.lang }}{{ if eq $l "de" }}
+<h1 style="margin:0 0 12px;font-size:22px;">Wählen Sie ein neues Passwort</h1><p style="margin:0 0 10px;">Sie möchten Ihr <b>VollEYes</b>-Passwort zurücksetzen. Tippen Sie auf die Taste, um ein neues zu wählen.</p><p style="margin:0 0 10px;">Der Link gilt nur einmal und läuft bald ab.</p>
+<p style="margin:22px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#22d3ee;color:#02182f;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px;">Passwort wählen</a></p>
+<p style="margin:0 0 6px;font-size:13px;color:#51657a;">Sie haben nichts angefordert? Ignorieren Sie die E-Mail: Ihr Passwort bleibt gleich.</p>
+<hr style="border:0;border-top:1px solid #dbe5ee;margin:22px 0;">
+<h2 style="margin:0 0 8px;font-size:18px;">Choose a new password</h2><p style="margin:0 0 8px;">You asked to reset your <b>VollEYes</b> password. Tap the button to choose a new one. The link works once and expires shortly.</p>
+<p style="margin:18px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e6f7fb;color:#02182f;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:12px;">Choose a password</a></p>
+<p style="margin:0;font-size:13px;color:#51657a;">Did not ask for this? Ignore it: your password stays the same.</p>
+{{ else if eq $l "it" }}
+<h1 style="margin:0 0 12px;font-size:22px;">Scegli una nuova password</h1><p style="margin:0 0 10px;">Hai chiesto di reimpostare la tua password di <b>VollEYes</b>. Tocca il pulsante per sceglierne una nuova.</p><p style="margin:0 0 10px;">Il link vale una sola volta e scade presto.</p>
+<p style="margin:22px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#22d3ee;color:#02182f;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px;">Scegli una password</a></p>
+<p style="margin:0 0 6px;font-size:13px;color:#51657a;">Non hai chiesto niente? Ignora questa e-mail: la tua password resta la stessa.</p>
+<hr style="border:0;border-top:1px solid #dbe5ee;margin:22px 0;">
+<h2 style="margin:0 0 8px;font-size:18px;">Choose a new password</h2><p style="margin:0 0 8px;">You asked to reset your <b>VollEYes</b> password. Tap the button to choose a new one. The link works once and expires shortly.</p>
+<p style="margin:18px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e6f7fb;color:#02182f;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:12px;">Choose a password</a></p>
+<p style="margin:0;font-size:13px;color:#51657a;">Did not ask for this? Ignore it: your password stays the same.</p>
+{{ else if eq $l "es" }}
+<h1 style="margin:0 0 12px;font-size:22px;">Elija una nueva contraseña</h1><p style="margin:0 0 10px;">Ha pedido restablecer su contraseña de <b>VollEYes</b>. Toque el botón para elegir una nueva.</p><p style="margin:0 0 10px;">El enlace solo sirve una vez y caduca pronto.</p>
+<p style="margin:22px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#22d3ee;color:#02182f;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px;">Elegir una contraseña</a></p>
+<p style="margin:0 0 6px;font-size:13px;color:#51657a;">¿No ha pedido nada? Ignore este correo: su contraseña sigue siendo la misma.</p>
+<hr style="border:0;border-top:1px solid #dbe5ee;margin:22px 0;">
+<h2 style="margin:0 0 8px;font-size:18px;">Choose a new password</h2><p style="margin:0 0 8px;">You asked to reset your <b>VollEYes</b> password. Tap the button to choose a new one. The link works once and expires shortly.</p>
+<p style="margin:18px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e6f7fb;color:#02182f;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:12px;">Choose a password</a></p>
+<p style="margin:0;font-size:13px;color:#51657a;">Did not ask for this? Ignore it: your password stays the same.</p>
+{{ else if eq $l "pl" }}
+<h1 style="margin:0 0 12px;font-size:22px;">Ustaw nowe hasło</h1><p style="margin:0 0 10px;">Poprosiłeś o zresetowanie hasła do <b>VollEYes</b>. Dotknij przycisku, aby ustawić nowe.</p><p style="margin:0 0 10px;">Link działa tylko raz i wkrótce wygasa.</p>
+<p style="margin:22px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#22d3ee;color:#02182f;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px;">Ustaw hasło</a></p>
+<p style="margin:0 0 6px;font-size:13px;color:#51657a;">O nic nie prosiłeś? Zignoruj tę wiadomość: twoje hasło się nie zmieni.</p>
+<hr style="border:0;border-top:1px solid #dbe5ee;margin:22px 0;">
+<h2 style="margin:0 0 8px;font-size:18px;">Choose a new password</h2><p style="margin:0 0 8px;">You asked to reset your <b>VollEYes</b> password. Tap the button to choose a new one. The link works once and expires shortly.</p>
+<p style="margin:18px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e6f7fb;color:#02182f;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:12px;">Choose a password</a></p>
+<p style="margin:0;font-size:13px;color:#51657a;">Did not ask for this? Ignore it: your password stays the same.</p>
+{{ else if eq $l "el" }}
+<h1 style="margin:0 0 12px;font-size:22px;">Επιλέξτε νέο κωδικό</h1><p style="margin:0 0 10px;">Ζητήσατε επαναφορά του κωδικού σας στο <b>VollEYes</b>. Πατήστε το κουμπί για να επιλέξετε νέο.</p><p style="margin:0 0 10px;">Ο σύνδεσμος ισχύει μία φορά και λήγει σύντομα.</p>
+<p style="margin:22px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#22d3ee;color:#02182f;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px;">Επιλογή κωδικού</a></p>
+<p style="margin:0 0 6px;font-size:13px;color:#51657a;">Δεν ζητήσατε τίποτα; Αγνοήστε το e-mail: ο κωδικός σας μένει ίδιος.</p>
+<hr style="border:0;border-top:1px solid #dbe5ee;margin:22px 0;">
+<h2 style="margin:0 0 8px;font-size:18px;">Choose a new password</h2><p style="margin:0 0 8px;">You asked to reset your <b>VollEYes</b> password. Tap the button to choose a new one. The link works once and expires shortly.</p>
+<p style="margin:18px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e6f7fb;color:#02182f;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:12px;">Choose a password</a></p>
+<p style="margin:0;font-size:13px;color:#51657a;">Did not ask for this? Ignore it: your password stays the same.</p>
+{{ else if eq $l "tr" }}
+<h1 style="margin:0 0 12px;font-size:22px;">Yeni bir şifre seçin</h1><p style="margin:0 0 10px;"><b>VollEYes</b> şifrenizi sıfırlamak istediniz. Yeni bir şifre seçmek için düğmeye dokunun.</p><p style="margin:0 0 10px;">Bağlantı yalnızca bir kez çalışır ve kısa sürede geçerliliğini yitirir.</p>
+<p style="margin:22px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#22d3ee;color:#02182f;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px;">Şifre seç</a></p>
+<p style="margin:0 0 6px;font-size:13px;color:#51657a;">Bir şey istemediniz mi? Bu e-postayı dikkate almayın: şifreniz aynı kalır.</p>
+<hr style="border:0;border-top:1px solid #dbe5ee;margin:22px 0;">
+<h2 style="margin:0 0 8px;font-size:18px;">Choose a new password</h2><p style="margin:0 0 8px;">You asked to reset your <b>VollEYes</b> password. Tap the button to choose a new one. The link works once and expires shortly.</p>
+<p style="margin:18px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e6f7fb;color:#02182f;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:12px;">Choose a password</a></p>
+<p style="margin:0;font-size:13px;color:#51657a;">Did not ask for this? Ignore it: your password stays the same.</p>
+{{ else if eq $l "nl" }}
+<h1 style="margin:0 0 12px;font-size:22px;">Kies een nieuw wachtwoord</h1><p style="margin:0 0 10px;">Je hebt gevraagd je <b>VollEYes</b>-wachtwoord opnieuw in te stellen. Tik op de knop om een nieuw te kiezen.</p><p style="margin:0 0 10px;">De link werkt maar één keer en verloopt snel.</p>
+<p style="margin:22px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#22d3ee;color:#02182f;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px;">Wachtwoord kiezen</a></p>
+<p style="margin:0 0 6px;font-size:13px;color:#51657a;">Niets aangevraagd? Negeer deze e-mail: je wachtwoord blijft hetzelfde.</p>
+<hr style="border:0;border-top:1px solid #dbe5ee;margin:22px 0;">
+<h2 style="margin:0 0 8px;font-size:18px;">Choose a new password</h2><p style="margin:0 0 8px;">You asked to reset your <b>VollEYes</b> password. Tap the button to choose a new one. The link works once and expires shortly.</p>
+<p style="margin:18px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e6f7fb;color:#02182f;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:12px;">Choose a password</a></p>
+<p style="margin:0;font-size:13px;color:#51657a;">Did not ask for this? Ignore it: your password stays the same.</p>
+{{ else if eq $l "en" }}
+<h1 style="margin:0 0 12px;font-size:22px;">Choose a new password</h1><p style="margin:0 0 10px;">You asked to reset your <b>VollEYes</b> password. Tap the button to choose a new one. The link works once and expires shortly.</p>
+<p style="margin:22px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#22d3ee;color:#02182f;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px;">Choose a password</a></p>
+<p style="margin:0 0 6px;font-size:13px;color:#51657a;">Did not ask for this? Ignore it: your password stays the same.</p>
+<hr style="border:0;border-top:1px solid #dbe5ee;margin:22px 0;">
+<h2 style="margin:0 0 8px;font-size:18px;">Choisissez un nouveau mot de passe</h2><p style="margin:0 0 8px;">Vous avez demandé à réinitialiser votre mot de passe <b>VollEYes</b>. Cliquez sur le bouton pour en choisir un nouveau. Le lien ne sert qu’une fois et expire rapidement.</p>
+<p style="margin:18px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e6f7fb;color:#02182f;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:12px;">Choisir un mot de passe</a></p>
+<p style="margin:0;font-size:13px;color:#51657a;">Vous n’avez rien demandé ? Ignorez ce message : votre mot de passe reste le même.</p>
+{{ else }}
 <h1 style="margin:0 0 12px;font-size:22px;">Choisissez un nouveau mot de passe</h1><p style="margin:0 0 10px;">Vous avez demandé à réinitialiser votre mot de passe <b>VollEYes</b>. Cliquez sur le bouton pour en choisir un nouveau.</p><p style="margin:0 0 10px;">Le lien ne sert qu’une fois et expire rapidement.</p>
 <p style="margin:22px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#22d3ee;color:#02182f;text-decoration:none;font-weight:bold;font-size:16px;padding:14px 26px;border-radius:12px;">Choisir un mot de passe</a></p>
 <p style="margin:0 0 6px;font-size:13px;color:#51657a;">Vous n’avez rien demandé ? Ignorez ce message : votre mot de passe reste le même.</p>
@@ -14,6 +79,7 @@
 <h2 style="margin:0 0 8px;font-size:18px;">Choose a new password</h2><p style="margin:0 0 8px;">You asked to reset your <b>VollEYes</b> password. Tap the button to choose a new one. The link works once and expires shortly.</p>
 <p style="margin:18px 0;text-align:center;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#e6f7fb;color:#02182f;text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:12px;">Choose a password</a></p>
 <p style="margin:0;font-size:13px;color:#51657a;">Did not ask for this? Ignore it: your password stays the same.</p>
+{{ end }}
 </td></tr>
 </table>
 </td></tr></table>

@@ -224,6 +224,19 @@
   function followed(p) {
     return signedIn() && (!!p.clubFollowed || followedTeams(p) > 0);
   }
+  // The wall of the club page shows the followed teams only (product owner, 2027-01-01): all of them when the whole club
+  // is followed; none signed out or without a follow, and then the single poster « Pas d’équipe suivie ».
+  function wallData(p, d) {
+    var all = d.teams || [],
+      mine = !signedIn()
+        ? []
+        : p.clubFollowed
+          ? all
+          : all.filter(function (x) {
+              return x.followed;
+            });
+    return Object.assign({}, d, { teams: mine, noFollow: !mine.length });
+  }
   function followLabel(p) {
     var n = followedTeams(p);
     if (!followed(p)) return t('clubPage.followClub');
@@ -276,7 +289,7 @@
       '</small></div>' +
       badge() +
       '</header>' +
-      CP.hall(d, Date.now(), t, esc, lang, p.wallAll, leaders(p)) +
+      CP.hall(wallData(p, d), Date.now(), t, esc, lang, p.wallAll, leaders(p)) +
       // Not followed yet (matches locked): the card « 🔒 Suivez le club… » with its button, in place of the button alone
       // (product owner, 2026-12-31).
       (d.matchesLocked

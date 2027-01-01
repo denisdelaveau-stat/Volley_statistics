@@ -1448,6 +1448,7 @@ window.VolleyI18nMessages.tr = {
   'clubPage.leader': '★ LİDER',
   'clubPage.wallAll': 'Tüm takımları gör ({n})',
   'clubPage.wallLess': 'Daha az göster',
+  'clubPage.noFollowed': 'Takip edilen takım yok',
   'clubPage.noNext': 'Henüz planlanmış maç yok.',
   'clubPage.tabTeams': 'TAKIMLAR',
   'clubPage.tabUpcoming': 'YAKLAŞAN',
