@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-SHARE` |
 | Status | Current |
-| Version | 1.14 |
+| Version | 1.15 |
 | Applies to | VollEYes v1.29.0 |
 | Last review | 2027-01-01 |
 | Source of truth | `supabase/migrations/` (001 to 026: tables, functions, row-level security), `supabase/functions/` (notifications), `js/sync-*.js` (account, outbox, capture bridge, library, share links, Spectator View by link) |
@@ -303,3 +303,4 @@ browser contexts, fresh fictional accounts at every test. « (base) » marks a t
 | 1.12 | 2026-12-30 | SYS-SHARE-53: the confirmation link opens « Votre e-mail est validé »; the app signs in when the person comes back |
 | 1.13 | 2026-12-30 | SYS-SHARE-54: the app follows the confirmation by itself; -53: the console only takes its own links |
 | 1.14 | 2027-01-01 | -26: privacy page version 8 (2027-01-01): the language chosen in the app is kept with the account, for the e-mails (SYS-I18N-22). |
+| 1.15 | 2027-01-01 | -26: privacy page version 9 (2027-01-01): new part « Direct d'un supporter » (what the followers and the administrators of the club see, SYS-SERVER-42); the sentence saying that a club only sees numbers is corrected (SYS-SERVER-34). |

@@ -49,12 +49,14 @@ dans son navigateur.
 | E-mail, mot de passe (haché) | `auth.users` (Supabase) | Personne dans l'appli ; l'éditeur dans le tableau de bord | Jusqu'à la suppression du compte |
 | Nom affiché | `profiles` | Les membres de ses clubs ; le staff et les supporters de confiance voient qui a changé la vidéo | Idem |
 | Appartenance à un club, rôle | `club_members` | Les membres du club | Idem, ou jusqu'au retrait par l'admin |
-| Abonnements, équipes suivies | `club_subscriptions`, `team_follows` | Le supporter seul ; le club ne voit qu'un **nombre** par équipe | Jusqu'au désabonnement ou à la suppression du compte |
+| Abonnements, équipes suivies | `club_subscriptions`, `team_follows` | Le supporter ; les administrateurs du club voient l'e-mail, le nom affiché et ce qui est suivi (migration 048) | Jusqu'au désabonnement ou à la suppression du compte |
 | Appareil pour les notifications (adresse du service, clés) | `push_subscriptions` | Personne (fonction serveur seulement) | Jusqu'à la désactivation, l'expiration chez le fournisseur ou la suppression du compte |
 | Matchs et leurs événements (score, actions, rosters avec noms et numéros, notes privées) | `matches`, `match_events` | Les membres du club ; les porteurs d'un lien et les supporters **sans les notes privées** (filtre de publication) | **Sans limite**, jusqu'à suppression par le club ou suppression du compte (voir §6) |
 | Joueurs et équipes du club | `players`, `team_memberships`, `club_teams` | L'admin du club | Jusqu'à suppression par l'admin |
 | Liens de partage (empreinte du jeton seulement) | `share_links` | Le staff du club | Lien de match : 1 mois ; lien de club : jusqu'à révocation |
 | Chaîne Twitch du match, qui l'a changée et quand | `matches.video*` | La chaîne : tous les lecteurs ; l'auteur : seulement ceux qui peuvent la changer | Avec le match |
+| Direct d'un supporter : compte, match, équipe, état, heures, résultat validé | `supporter_broadcasts` (055) | Les abonnés de l'équipe : le score seul ; l'administrateur du club : 30 derniers jours, avec l'e-mail du compte | Avec le match ou le compte |
+| Comptes bloqués par un club pour les directs | `supporter_blocks` (055) | L'administrateur du club | Jusqu'à la levée ou la suppression du compte |
 | File des notifications « match commencé » | `match_notifications` | Personne (fonction serveur) | Avec le match |
 
 ### 3.3 Ce que l'appli ne fait pas

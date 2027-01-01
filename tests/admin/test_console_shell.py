@@ -9,7 +9,7 @@ PLATFORM = """
   rpc.admin_me = function () { return ok({ platform: true }); };
   rpc.admin_club_requests = function () { return ok([]); };
 """
-ME = "    state: function () { return { status: 'SIGNED_IN', email: 'denis_delaveau@yahoo.com' }; },\n"
+ME = "    state: function () { return { status: 'SIGNED_IN', email: 'dana_dupont@example.test' }; },\n"
 
 
 def open_console(browser, platform, width=1280, height=860):
@@ -26,7 +26,7 @@ def open_console(browser, platform, width=1280, height=860):
 def test_the_top_bar_shows_who_is_signed_in_and_the_role(browser):
     page, errors = open_console(browser, platform=True)
     who = page.locator(".ad-who")
-    assert "denis_delaveau@yahoo.com" in who.inner_text()
+    assert "dana_dupont@example.test" in who.inner_text()
     assert "Administrateur plateforme" in who.inner_text()
     assert page.locator(".ad-av").inner_text() == "DD"
     assert errors == []
