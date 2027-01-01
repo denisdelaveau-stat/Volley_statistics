@@ -164,15 +164,6 @@ html[data-theme] .home-zone-icon {
 html[data-theme] .home-zone-insights .home-zone-icon {
   color: var(--th-muted);
 }
-html[data-theme] .home-zone-kicker,
-html[data-theme] .home-zone-insights .home-zone-kicker {
-  border-color: var(--th-line-strong);
-  color: var(--th-muted);
-}
-html[data-theme] .home-zone-setup .home-zone-kicker {
-  border-color: var(--th-accent);
-  color: var(--th-accent);
-}
 html[data-theme] .home-zone-copy small {
   color: var(--th-muted);
 }
@@ -962,9 +953,9 @@ html[data-tone='light'] #homeScreen .home-brand h1 {
    The official picture, untouched: in portrait its full width from the top of the screen, the brand centred just above the net, the
    cards on the floor and the floor colour below the picture; in landscape its full height on the left. */
 html:is([data-theme], :not([data-theme])) #homeScreen {
+  /* No dark band over the top of the picture (product owner, 2027-01-01): the coach and the virtual screen are seen
+     entirely; the buttons at the top have their own background. */
   background:
-    linear-gradient(rgba(2, 12, 58, 0.93), rgba(2, 12, 58, 0.69) 115px, rgba(2, 12, 58, 0) 190px) top / 100% 190px
-      no-repeat,
     url('../images/home/home-scene.jpg') 58% top / cover no-repeat,
     #032653 !important;
 }

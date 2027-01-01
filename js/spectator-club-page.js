@@ -161,9 +161,19 @@
           esc(all ? t('clubPage.wallLess') : t('clubPage.wallAll', { n: teams.length })) +
           '</button>'
         : '') +
-      '<div class="cp-base" aria-hidden="true"></div><div class="cp-name" aria-hidden="true">' +
+      '<div class="cp-base" aria-hidden="true"></div>' +
+      nameBand(d, esc) +
+      '</section>'
+    );
+  }
+  // The name of the club on the blue band at the foot of the wall, the city under it (product owner, 2027-01-01: on an
+  // iPhone in portrait the head of the page no longer shows them).
+  function nameBand(d, esc) {
+    return (
+      '<div class="cp-name" aria-hidden="true">' +
       esc(String(d.name || '').toUpperCase()) +
-      '</div></section>'
+      (d.city ? '<small class="cp-city">' + esc(String(d.city).toUpperCase()) + '</small>' : '') +
+      '</div>'
     );
   }
   // d.noFollow (product owner, 2027-01-01): the wall holds the posters of the followed teams only; with none (or signed
@@ -208,9 +218,9 @@
           '</div><div class="cp-none">' +
           esc(d.noFollow ? t('clubPage.noFollowed') : d.matchesLocked ? t('clubPage.locked') : t('clubPage.noNext')) +
           '</div>') +
-      '</div><div class="cp-base" aria-hidden="true"></div><div class="cp-name" aria-hidden="true">' +
-      esc(String(d.name || '').toUpperCase()) +
-      '</div></section>'
+      '</div><div class="cp-base" aria-hidden="true"></div>' +
+      nameBand(d, esc) +
+      '</section>'
     );
   }
   function tabs(on, t, esc, liveCount) {

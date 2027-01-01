@@ -110,6 +110,19 @@ def test_signed_in_the_wall_shows_the_posters_of_the_followed_teams_only(browser
     text = " ".join(posters.all_inner_texts())
     assert "Équipe 2" in text and "Équipe 5" in text and "Équipe 0" not in text
     assert screen(page).locator("[data-clubs-wall-all]").count() == 0
+    # The list under the tabs (2027-01-01): a bell and the line of the next match on the followed teams only; the
+    # others show their name alone (no « Pas de match prévu »).
+    rows = screen(page).locator(".clubs-team")
+    for i in range(rows.count()):
+        row, mine = rows.nth(i), i in (2, 5)
+        assert row.locator(".clubs-team-followed").count() == (1 if mine else 0), i
+        assert row.locator(".clubs-idle").count() == (1 if mine else 0), i
+        assert "Pas de match prévu" not in row.inner_text()
+    assert rows.nth(2).locator(".clubs-team-followed").get_attribute("aria-label") == "Équipe suivie"
+    assert rows.nth(2).bounding_box()["height"] <= 70, "one card, two lines, no taller than 70 px"
+    # iPhone in portrait: nothing of the club in the head, its name and city on the band of the wall.
+    assert screen(page).locator(".clubs-head-club .cp-id").bounding_box()["width"] <= 1
+    assert screen(page).locator(".cp-name .cp-city").count() == 1
     assert errors == []
 
 

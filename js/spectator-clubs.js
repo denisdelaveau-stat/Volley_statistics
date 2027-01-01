@@ -320,6 +320,7 @@
       '<ul class="clubs-teams">' +
       (d.teams || [])
         .map(function (team) {
+          var mine = signedIn() && (p.clubFollowed || team.followed);
           return (
             '<li class="clubs-team"><div class="clubs-team-row"><button type="button" class="clubs-team-open" data-clubs-team="' +
             esc(team.id) +
@@ -328,6 +329,15 @@
             '">' +
             esc(team.name) +
             ' <i aria-hidden="true">›</i></button>' +
+            // A bell on each team the signed-in supporter follows, or on all when the whole club is followed (product
+            // owner, 2027-01-01).
+            (mine
+              ? '<span class="clubs-team-followed" role="img" aria-label="' +
+                esc(t('clubPage.teamFollowed')) +
+                '" title="' +
+                esc(t('clubPage.teamFollowed')) +
+                '">🔔</span>'
+              : '') +
             // No « 🔔 SUIVRE » per team on the club page (product owner, 2026-12-31): the team page has it.
             (d.slug && team.slug && window.VolleyPageShare
               ? '<button type="button" class="clubs-team-share" data-clubs-share-team="' +
@@ -347,7 +357,11 @@
                 ' <i class="clubs-badge">' +
                 esc(t('spectator.clubs.watch')) +
                 '</i></span></button>'
-              : CP.teamNext(team, t, esc, lang)) +
+              : // A followed team only: the line of its next match (product owner, 2027-01-01: one line for the others,
+                // and no « Pas de match prévu », the poster says it).
+                mine && team.next
+                ? CP.teamNext(team, t, esc, lang)
+                : '') +
             '</li>'
           );
         })

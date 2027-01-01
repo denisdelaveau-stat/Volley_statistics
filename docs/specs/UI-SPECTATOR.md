@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR` |
 | Status | Current |
-| Version | 1.40 |
+| Version | 1.41 |
 | Applies to | VollEYes v1.29.0 |
 | Last review | 2027-01-01 |
 | Source of truth | `spectator.html`, `spectator.webmanifest`, `spectator.js` (`window.VolleySpectator`), `js/spectator-core.js` (state, view models), `js/spectator-graph.js` (`updateSetSelector`), `js/spectator-wmn.js` and `js/spectator-wmn-view.js` (What Matters Now), `spectator.css` |
@@ -61,6 +61,7 @@ fault evolution, ranking, followed players. This spec covers what all five tabs 
 | `UI-SPECTATOR-29` | **Back on the club page** (product owner 2026-12-28). The back button of a club page reads « ‹ CLUBS » and that of a team page « ‹ CLUB »: a bordered pill, 44 px high, at the left of the head, not a bare chevron. | User request 2026-12-28 |
 | `UI-SPECTATOR-30` | **Back from the directory** (product owner 2026-12-28). The directory « CLUBS » (no club open) shows at its top left a pill « ‹ ACCUEIL » (« ‹ HOME » in English), 44 px high, a link to the home of the application; the club page keeps its « ‹ CLUBS » (). | User request 2026-12-28 |
 | `UI-SPECTATOR-31` | **Matches for the followers** (variant A, product owner 2026-12-29, migration 050). A visitor, or an account that follows nothing, sees the directory, the club page and its public teams, but no match: the club page shows the card « Suivez le club pour voir ses matchs » (with « SUIVRE LE CLUB ») once, at the top under the hall in place of the button (since 2026-12-31, `-23`), and the tabs « À VENIR » and « RÉSULTATS » stay empty, the team rows and the posters say « Matchs réservés aux abonnés », and the team page shows « Suivez l’équipe pour voir ses matchs » (the results of a locked team are not asked). Following needs an account (the sign-in sheet of SYS-SHARE-48); a share link still opens its match. | User request 2026-12-29 |
+| `UI-SPECTATOR-32` | **Light club page on a phone** (product owner 2027-01-01). In portrait under 700 px the head of the club page shows only the back button and the signed-in mark; the logo, the name, the full name and the number of teams are not shown there (the name stays for screen readers). The blue band of the wall carries the name and, under it, the city. In the list of teams, a followed team (each team when the whole club is followed) has a bell and the line of its next match; another team shows its name alone, never « Pas de match prévu ». A live match keeps its card on every team. | Product owner |
 
 ## 5. States, errors and edge cases
 
@@ -121,6 +122,7 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | `UI-SPECTATOR-29` | tests/spectator/test_clubs.py::test_the_club_page_v2_fits_an_iphone_13_and_shows_the_scoreboard_on_an_ipad |
 | `UI-SPECTATOR-30` | tests/spectator/test_clubs.py::test_the_directory_fits_an_iphone_13 |
 | `UI-SPECTATOR-31` | tests/spectator/test_clubs.py::test_a_visitor_who_does_not_follow_sees_the_teams_but_a_card_in_place_of_the_matches |
+| `UI-SPECTATOR-32` | tests/spectator/test_club_wall.py::test_signed_in_the_wall_shows_the_posters_of_the_followed_teams_only, tests/spectator/test_clubs.py, tests/spectator/test_club_identity.py |
 
 ## 10. History
 
@@ -167,3 +169,4 @@ respected. Texts: `spectator.*` keys; tab names kept in English (SYS-I18N-08).
 | 1.38 | 2026-12-31 | The club pages show the VollEYes logo in their header and foot (`-13`). |
 | 1.39 | 2026-12-31 | Club page (2026-12-31): no PARTAGER, no SITE DU CLUB, no SUIVRE per team, no « Ouvrir l’appli » foot; the lock card at the top; follow the club with a sheet of teams, CLUB SUIVI ✓ changes them or stops (-18, -20, -21, -23, -25, -31). |
 | 1.40 | 2027-01-01 | -24: the wall shows the followed teams only; a single « Pas d’équipe suivie » poster otherwise (product owner, 2027-01-01). |
+| 1.41 | 2027-01-01 | Club page: light head on a phone in portrait, city on the band, bell on the followed teams |

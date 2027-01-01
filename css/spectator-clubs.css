@@ -149,8 +149,8 @@
   font-style: normal;
 }
 .clubs-team {
-  margin: 0 0 10px;
-  padding: 12px 14px;
+  margin: 0 0 8px;
+  padding: 6px 8px 6px 14px;
   border: 1px solid #1f3d5c;
   border-radius: 14px;
   background: #0d1d2e;
@@ -187,6 +187,11 @@
   margin-top: 6px;
   color: #8aa4bf;
   font-size: 12px;
+}
+/* The line of the next match tucked under the name, beside the round share button (product owner, 2027-01-01: the
+   cards of the club page were too tall with their two lines). */
+.clubs-team .clubs-idle {
+  margin: -12px 54px 4px 0;
 }
 .clubs-note,
 .clubs-empty,
@@ -389,6 +394,23 @@
 .clubs-head-club .clubs-session {
   margin-left: auto;
 }
+/* iPhone in portrait (product owner, 2027-01-01): the head keeps the back button and the signed-in mark; the name and
+   the city are on the blue band of the wall (.cp-name). The name stays for screen readers. */
+@media (max-width: 699px) and (orientation: portrait) {
+  .clubs-head-club:not(.tp-head) .cp-logo,
+  .clubs-head-club:not(.tp-head) .cp-id small,
+  .clubs-head-club:not(.tp-head) .cp-full {
+    display: none;
+  }
+  .clubs-head-club:not(.tp-head) .cp-id {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 .cp-hall {
   position: relative;
   overflow: hidden;
@@ -446,6 +468,26 @@
   text-align: center;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+.cp-name:has(.cp-city) {
+  bottom: 7px;
+  line-height: 1.15;
+}
+.cp-city {
+  display: block;
+  overflow: hidden;
+  color: #d8b25a;
+  font-family: system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-overflow: ellipsis;
+}
+.clubs-team-followed {
+  flex: none;
+  margin-right: auto;
+  font-size: 15px;
+  line-height: 1;
 }
 .cp-poster {
   position: absolute;
