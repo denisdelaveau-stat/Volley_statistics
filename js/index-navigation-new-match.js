@@ -287,8 +287,23 @@
       if (shown) keepTyped();
       var today = pm.ofDay(list, Date.now());
       if (today && !S.opp.trim()) choosePlanned(today);
-      if (shown) renderSetup();
+      if (shown) redrawTyped();
     });
+  }
+  // An answer of the server draws the screen again while the person types: the field keeps its focus and its cursor.
+  function redrawTyped() {
+    var el = document.activeElement,
+      id = el && $('suBody').contains(el) ? el.id : '',
+      from = id && el.selectionStart,
+      to = id && el.selectionEnd,
+      typed = id && el.value;
+    if (!(id === 'suOpp' && S.planned.chosen)) keepTyped();
+    renderSetup();
+    el = id && $(id);
+    if (!el) return;
+    if (id === 'suOpp' && !S.planned.chosen) el.value = typed; // with the space being typed at its end
+    el.focus();
+    if (typeof from === 'number' && el.setSelectionRange) el.setSelectionRange(from, to);
   }
   function keepTyped() {
     S.opp = (($('suOpp') && $('suOpp').value) || S.opp).trim();
@@ -486,15 +501,30 @@
         if (opened !== S || !d || !(+d.quota > 0)) return;
         S.storage = { used: +d.used || 0, quota: +d.quota };
         if (quotaFull()) S.mode = 'local';
-        if ($('suCapture')) {
-          S.opp = (($('suOpp') && $('suOpp').value) || S.opp).trim();
-          S.name = readName();
-          renderSetup();
-        }
+        if ($('suCapture') && quotaBlock()) redrawTyped();
       })
       .catch(function () {
         /* unknown: nothing shown, the server keeps the last word */
       });
+  }
+  // « Partage du match » (UI-WIZARD-17, js/supporter-live.js): for a match of the personal space, on the server.
+  function live() {
+    return S.live && S.mode === 'synchronized' && accountIn() && !quotaFull() ? S.live : null;
+  }
+  function loadLive() {
+    var opened = S;
+    if (!window.VolleySupporterLive) return;
+    window.VolleySupporterLive.teams().then(function (list) {
+      // Nothing to choose: only a person (no role in a club) is told how to share a live; the staff keeps its screen.
+      if (opened !== S || !list || (!list.length && !personRole())) return;
+      S.live = { teams: list, on: false, teamId: '' };
+      // Added to the screen without drawing it again: the name of the opponent may be under way.
+      if ($('suCapture') && live())
+        $('suCapture').insertAdjacentHTML('afterend', window.VolleySupporterLive.card(S.live));
+    });
+  }
+  function matchReady() {
+    return !!(S.teamKey && S.opp.trim() && (!live() || !S.live.on || S.live.teamId));
   }
   function quotaBlock() {
     var st = S.storage;
@@ -783,10 +813,11 @@
           '"><div class="su-hint">' +
           esc(i18n.t('wizard.matchNameHint')) +
           '</div></div>' +
-          captureCard();
+          captureCard() +
+          (live() ? window.VolleySupporterLive.card(S.live) : '');
       body.innerHTML = h + '</div>';
       next.textContent = i18n.t('wizard.next'); // SUIVANT at every step but the last (passe 1.0, S16)
-      next.disabled = !S.teamKey || !S.opp.trim();
+      next.disabled = !matchReady();
       return;
     }
     if (S.step === 1) {
@@ -898,6 +929,7 @@
       nameAuto: true,
       mode: accountIn() ? 'synchronized' : 'local',
       storage: null,
+      live: null,
       roster: [],
       sort: 'number',
       setterZone: 'p1',
@@ -908,6 +940,7 @@
     renderSetup();
     show(setup);
     loadStorage();
+    loadLive();
   }
   $('homeNew').addEventListener('click', openSetup);
   $('suBody').addEventListener('click', function (e) {
@@ -918,9 +951,22 @@
     S.mode = b.dataset.captureMode === 'synchronized' ? 'synchronized' : 'local';
     renderSetup();
   });
+  $('suBody').addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-live-choice]');
+    if (!b || b.disabled || !S.live) return;
+    S.opp = (($('suOpp') && $('suOpp').value) || S.opp).trim();
+    S.name = readName();
+    S.live.on = !!b.dataset.liveChoice;
+    if (S.live.on && !S.live.teamId) S.live.teamId = window.VolleySupporterLive.propose(S.live, S.teamName);
+    renderSetup();
+    if (S.live.on) $('suLiveTeam').scrollIntoView({ block: 'center' }); // under the button SUIVANT on a phone
+  });
   $('suBody').addEventListener('change', function (e) {
     var t = e.target;
-    if (t.id === 'suTeamSelect') {
+    if (t.id === 'suLiveTeam') {
+      S.live.teamId = t.value;
+      $('suNext').disabled = !matchReady();
+    } else if (t.id === 'suTeamSelect') {
       loadSetupTeam(t.value);
       renderSetup();
     } else if (t.id === 'rosterSort') {
@@ -944,7 +990,7 @@
         if (nameField) nameField.value = shownName();
       }
       var n = $('suNext');
-      if (n) n.disabled = !S.teamKey || !S.opp.trim();
+      if (n) n.disabled = !matchReady();
     } else if (e.target.id === 'suName') {
       S.name = e.target.value;
       S.nameAuto = false;
@@ -1181,6 +1227,8 @@
           clubId: clubId,
           clientId: deviceId(),
         };
+        var target = live() && window.VolleySupporterLive.chosen(S.live);
+        if (target) m.capture.broadcast = { teamId: target.teamId, team: target.team, club: target.club };
         save();
       });
       return;

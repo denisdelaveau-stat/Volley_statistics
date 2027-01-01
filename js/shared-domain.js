@@ -56,6 +56,7 @@
     pendingToken: 'volleyLive.pendingToken.v1',
     wizard: 'volleyLive.wizard.v1',
     outbox: 'volleyLive.outbox.v1',
+    supporterLive: 'volleyLive.supporterLive.v1',
     serverMatches: 'volleyLive.serverMatches.v1',
     shareToken: 'volleyLive.shareToken.v1',
     shareCopy: 'volleyLive.shareCopy.v1',

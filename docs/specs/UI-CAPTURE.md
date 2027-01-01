@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-CAPTURE` |
 | Status | Current |
-| Version | 1.25 |
+| Version | 1.26 |
 | Applies to | VollEYes v1.29.0+ |
-| Last review | 2026-12-26 |
+| Last review | 2027-01-01 |
 | Source of truth | `runtime-input.js`, `runtime-input.css`, `js/voice-capture.js` (SPEECH), `js/index-capture-tools.js`, `js/index-capture-engine.js`, `index.html` (`#capturePanel`), `css/index-*.css` |
 | Related specs | UI-CAPTURE-VOICE (SPEECH), DOM-MATCH, DOM-ROTATION, DOM-LIBERO, UI-SUBS, UI-SETLINEUP, UI-HUB (entry), SYS-DATA (events), SYS-I18N |
 
@@ -101,6 +101,7 @@ the status column, players on the right).
 | `UI-CAPTURE-27` | **JOUEUR** (UI-WIZARD-12). The three input modes FOCUS, POKER and SPEECH stay available and unchanged; only the player tiles change: the followed player (« #7 · Prénom », then « · P2 » with its rotation zone, or « · position inconnue » when no zone was given), « T » « Équipe » (« autre joueuse ») and « A »; the other tiles stay empty in their place, and the fixed FOCUS layout (`-22`) is not used. The followed player is selected by default and the selection comes back to it after each record and each « Annuler »: the scorer enters the action and the status only. Another player of our team or the opponent: « Changer de joueur », then T or A. SPEECH needs no number (the followed player by default; « équipe », « nous », « team », « us » say T). The zone follows the side-outs as in DOM-ROTATION. There are no « +1 » buttons in JOUEUR. | Product owner, 2026-12-18 |
 | `UI-CAPTURE-28` | **Set start sheet** (SCORE and JOUEUR). « PRÉPARER LE SET N+1 » opens « Set N+1 »: « <notre équipe> commence en <service ou réception> (on alterne à chaque set). Changez si besoin. » with SERVICE and RÉCEPTION, the alternation preselected (DOM-MATCH-12); in JOUEUR, « Position de <joueuse> au début du set (facultatif) » with the six zones (a second tap clears it). « Annuler » closes without starting the set; « DÉMARRER LE SET N+1 » stores the choice in `match.setStarts[N+1]` (and, in JOUEUR, the zone in `match.setLineups[N+1]`) and starts the set. The set summary of the Coach View does not open by itself at the end of a set (UI-COACH-25). | Product owner, 2026-12-18 |
 | `UI-CAPTURE-29` | **Full storage** (audit lot B-3). A point or a substitution that the device cannot write is never lost in silence: the capture shows « Enregistrement impossible : plus de place sur l’appareil » (another failure gives the browser's reason), the score and the journal stay as before, the selection is kept, and a second tap once there is room records the point once. The journal and the chart data are written together or not at all. A refused substitution keeps the sheet open with the reason and the previous line-up. A failure after the point is written never blocks the capture. | Data integrity |
+| `UI-CAPTURE-30` | While a match is shared on the page of a club, a banner under the header says it, with « Arrêter » then « Reprendre ». It also says: no network yet, the staff took over, the club hid the live, the live is not shown, and each refusal of the server with what to do (« Réessayer » when the refusal may end by itself). A stop the server did not receive is never shown as done. The state is read again each minute. The input area leaves the height of the banner: the screen is not higher with it. Entering another match on the device stops the live of the one before. | Product owner, 2026-12-31 (mock-up SL2); 2027-01-01 |
 
 ## 5. States, errors and edge cases
 
@@ -166,6 +167,7 @@ Steps are headings; selected buttons have `aria-pressed`; the options and substi
 | `UI-CAPTURE-27` | `tests/setup/test_entry_modes.py::test_player_selects_the_followed_player_by_default_and_follows_its_zone`, `::test_player_without_a_zone_keeps_it_unknown_and_poker_offers_7_t_a`; `tests/unit/entry-mode.test.js` « PLAYER offers the followed player and T… », « the followed player moves one zone at each side-out… »; on the real server (a point of the tile T: author T, role TEAM, an action, no player number) `tests/test_sys/test_score_entry.py::test_a_team_point_of_the_player_mode_reaches_the_server` |
 | `UI-CAPTURE-28` | `tests/setup/test_entry_modes.py::test_a_new_set_asks_serve_or_reception_with_the_alternation_and_the_zone`; `tests/unit/entry-mode.test.js` « the choice proposed at a set start is the alternation from the previous set » |
 | `UI-CAPTURE-29` | `tests/capture/test_storage_full.py::test_a_refused_point_is_said_kept_selected_then_recorded_once`, `::test_a_failure_after_the_point_is_written_never_blocks_the_capture`, `::test_a_refused_substitution_keeps_the_sheet_and_the_previous_line_up` |
+| `UI-CAPTURE-30` | `tests/setup/test_supporter_live.py` |
 
 ## 10. History
 
@@ -194,3 +196,4 @@ Steps are headings; selected buttons have `aria-pressed`; the options and substi
 | 1.23 | 2026-12-23 | Passe 1.0 saisie: team names, « au service » and « Sets 1–0 · S2 » in the header, logo removed, sync dot beside the sets (S06, `-01`, `-24`); « Annuler » on the right in every mode (S19), tiles and end-of-set card centred (S21) (`-10`). |
 | 1.24 | 2026-12-23 | Passe 1.0 saisie L5 (S26): team names on two lines, « au service » hidden at the end of a set or of the match (`-01`). |
 | 1.25 | 2026-12-26 | `-24`: banner « ÉQUIPE NON CONFIÉE » when the server refuses the team of the match (migration 044). |
+| 1.26 | 2027-01-01 | Banner of the live on the page of a club (SL2) |

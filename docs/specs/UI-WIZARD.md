@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-WIZARD` |
 | Status | Current |
-| Version | 1.10 |
+| Version | 1.12 |
 | Applies to | VollEYes v1.28.0 |
 | Last review | 2027-01-01 |
 | Source of truth | `js/index-navigation-new-match.js` (NEW MATCH part), `index.html` (`#setupScreen`), `css/index-theme.css` |
@@ -45,6 +45,7 @@ See DOM-LINEUP (roles, setter zone).
 | `UI-WIZARD-14` | **Planned match of the day** (public pages P1, variant 2 of 2026-12-22). Signed in, when a team is chosen, the screen reads the planned matches of that team in the active club (`team_planned_matches`, migration 020: from 12 hours ago to 14 days ahead, not cancelled, not yet captured). When one is planned today (day of the device) and no opponent is typed, it is chosen: a « Match prévu » card shows « {adversaire} · aujourd’hui HH:MM » and « Match prévu · Domicile/Extérieur · salle · compétition », and the opponent and the match name are filled. Unknown (offline, no club, server without 020): nothing is shown. | Product owner, 2026-12-22 |
 | `UI-WIZARD-15` | **Another planned match or none.** « Autre match prévu (n) » lists the planned matches of the team with their day and time, then « Match non prévu »; a match chosen in the list fills the opponent. « Match non prévu » clears the opponent it had filled and leaves « Choisir un match prévu (n) ». With no match today, only « Choisir un match prévu (n) » is shown. Touch targets of 44 px at least. | Product owner, 2026-12-22 |
 | `UI-WIZARD-16` | **The match keeps it.** A match started from a planned match keeps `planned` (id, start, home, gym, competition) and, when it has none, its `competition` (MVP card, reports). Synchronized, once the server match exists, the app links it to the planned match (`link_planned_match`, once; « déjà lié » is not tried again). Changing the opponent by hand drops the planned match. | Product owner, 2026-12-22 |
+| `UI-WIZARD-17` | « Partage du match », under « Où enregistrer ce match ? »: PRIVÉ (default) or EN DIRECT SUR LA PAGE D'UN CLUB with the list of the teams the server allows (public teams followed, clubs that accept the lives of supporters). Shown only for a synchronized match of the personal space, and never when the server does not know the function. The team is proposed when it is the only one or has the name of the team of the match; without a team the match cannot go on. With no team allowed, a person sees the option disabled with what to do; the staff sees nothing. | Product owner, 2026-12-31 (mock-up SL2); 2027-01-01 |
 
 ## 5. States, errors and edge cases
 
@@ -85,6 +86,7 @@ Setter zone tabs use `role="tab"` and `aria-selected`; messages are shown in `#s
 | `UI-WIZARD-12` | `tests/setup/test_entry_modes.py::test_player_selects_the_followed_player_by_default_and_follows_its_zone`, `::test_player_without_a_zone_keeps_it_unknown_and_poker_offers_7_t_a` |
 | `UI-WIZARD-13` | `tests/setup/test_capture_mode.py::test_below_80_percent_nothing_is_said`, `::test_from_80_percent_the_card_warns_and_the_match_stays_synchronized`, `::test_when_the_club_is_full_the_match_is_local_and_the_card_says_what_to_do` |
 | `UI-WIZARD-14` to `-16` | `tests/setup/test_planned_match.py` (match of the day chosen and kept, another one then none, server match linked once); `tests/unit/planned-match.test.js` (match of the day, cancelled left out, texts, card and escaping); pgTAP 020 |
+| `UI-WIZARD-17` | `tests/setup/test_supporter_live.py` |
 
 ## 10. History
 
@@ -101,3 +103,5 @@ Setter zone tabs use `role="tab"` and `aria-selected`; messages are shown in `#s
 | 1.8 | 2026-12-24 | The format is prefilled with the last choice, not with a Setting. |
 | 1.9 | 2026-12-25 | Examples of `-13` with the quota of 100 matches (SYS-SHARE-27). |
 | 1.10 | 2027-01-01 | The wizard in the common frame: « ‹ RETOUR » at the top left, one button at the bottom, steps and choices in the colours of the theme (`-01`, `-10`). |
+| 1.11 | 2027-01-01 | Sharing the match live on the page of a club (SL2) |
+| 1.12 | 2027-01-01 | An answer of the server never disturbs the typing: the choice of sharing is added to the screen, the quota and the planned matches keep the field, its text and its cursor (found by TEST_SYS on PR 178) |

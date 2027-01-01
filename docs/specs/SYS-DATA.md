@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-DATA` |
 | Status | Current |
-| Version | 1.35 |
+| Version | 1.36 |
 | Applies to | VollEYes v1.29.0 |
-| Last review | 2026-12-31 |
+| Last review | 2027-01-01 |
 | Source of truth | `js/shared-domain.js` (`STORAGE`, `readStored`), `js/index-navigation-new-match.js` (match creation, team library, settings), `js/index-capture-tools.js` (events, chart data), `runtime-input.js` (preferences, substitutions), `team-management.js`, `match-hub.js` (history, library state) |
 | Related specs | SYS-ARCH, SYS-JSON (exported and imported documents), DOM-MATCH, DOM-LINEUP, DOM-SUBS, DOM-LIBERO, UI-* |
 
@@ -99,6 +99,7 @@ SYS-SHARE and SYS-SERVER.
 | `account` = `volleyLive.account.v1` | local | `js/sync-account.js` | `{userId, clubId}`: the club the account worked in, for a start without network |
 | `clubs` = `volleyLive.clubs.v1`, `activeClub` = `volleyLive.activeClub.v1` | local | `js/sync-account.js` | The clubs of the account and the active one (SYS-SHARE-24) |
 | `outbox` = `volleyLive.outbox.v1` | local | synchronized capture | `{matchId, items, …}`: changes not yet acknowledged by the server (SYS-SHARE, SYS-SERVER) |
+| `supporterLive` = `volleyLive.supporterLive.v1` | local | synchronized capture (`js/supporter-live.js`) | `{matchId, teamId, club, state, …}`: the live of this match on the page of a club, as last known (UI-WIZARD-17) |
 | `serverMatches` = `volleyLive.serverMatches.v1` | local | Match Library | The last list of the server matches, for the signed-in account only |
 | `shareToken` = `volleyLive.shareToken.v1` | session | Spectator View | The share or club link being followed (UI-SPECTATOR-11) |
 | `shareCopy` = `volleyLive.shareCopy.v1` | local | Spectator View | `{id, rows}`: the last read copy of a shared match, shown offline |
@@ -218,3 +219,4 @@ Not applicable. The interface language is stored under `volleyLive.language.v1` 
 | 1.33 | 2026-12-30 | Key pendingEmail (SYS-SHARE-52) |
 | 1.34 | 2026-12-30 | Key pendingToken (SYS-SHARE-54) |
 | 1.35 | 2026-12-31 | Key invite of the invitation page, now in the map (it was used by an inline script the check did not see). |
+| 1.36 | 2027-01-01 | Key `supporterLive` (SL2) |
