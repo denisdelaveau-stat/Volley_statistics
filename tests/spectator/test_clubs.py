@@ -41,7 +41,7 @@ def open_directory(browser, hash_="#clubs", configured=True, session=False, stor
 
 
 def test_the_directory_shows_the_live_matches_first_then_the_clubs_a_to_z(browser):
-    page, errors = open_directory(browser)
+    page, errors = open_directory(browser, session=True)
     assert screen(page).is_visible()
     assert page.locator("#spectatorApp").is_hidden()
     text = screen(page).inner_text()
@@ -49,9 +49,19 @@ def test_the_directory_shows_the_live_matches_first_then_the_clubs_a_to_z(browse
     live = screen(page).locator(".clubs-live")
     assert live.count() == 1
     assert "Biot U15 – Nice" in live.inner_text() and "12 : 9" in live.inner_text() and "AS Biot Volley · Biot" in live.inner_text()
-    names = screen(page).locator(".clubs-club b").all_inner_texts()
+    names = screen(page).locator("[data-clubs-body] .clubs-club b").all_inner_texts()
     assert names == ["Antibes Volley", "AS Biot Volley", "Cannes Volley Club"]
+    assert all(c["account"] for c in calls(page, "club_directory")), "the live matches are for the account that follows (050)"
+    assert errors == []
+
+
+def test_a_visitor_reads_the_directory_without_an_account_then_gets_the_live_matches_once_signed_in(browser):
+    page, errors = open_directory(browser)
+    assert screen(page).locator(".clubs-club").count() == 3 and screen(page).locator(".clubs-live").count() == 0
     assert calls(page, "club_directory")[0]["account"] is False, "read without an account"
+    page.evaluate("VolleyAccount.client().auth.signInWithPassword({ email: 'fan@x.fr', password: 'x' })")
+    screen(page).locator(".clubs-live").wait_for()
+    assert calls(page, "club_directory")[-1]["account"] is True
     assert errors == []
 
 
@@ -60,6 +70,11 @@ def test_my_clubs_lists_the_followed_clubs_above_the_search(browser):
     page, errors = open_directory(browser, session=True)
     mine = screen(page).locator("[data-clubs-mine]")
     assert mine.locator("h3").inner_text() == "MES CLUBS"
+    # A large card of its own, apart from the one of the search and the list, with its pictogram (2027-01-01).
+    panels = screen(page).locator(".app-panel")
+    assert panels.count() == 2 and panels.nth(0).get_attribute("data-clubs-mine") is not None
+    assert panels.nth(1).locator("[data-clubs-search]").count() == 1
+    assert mine.locator(".clubs-mine-icon svg path").count() >= 1
     assert mine.locator(".clubs-club b").all_inner_texts() == ["AS Biot Volley"]
     assert mine.locator("small").inner_text() == "🔔 Biot Seniors F", "only the followed team is named"
     search = screen(page).locator("[data-clubs-search]")
@@ -81,18 +96,19 @@ def test_my_clubs_lists_the_followed_clubs_above_the_search(browser):
 def test_signed_out_there_is_no_my_clubs_section(browser):
     page, errors = open_directory(browser)
     assert screen(page).locator("[data-clubs-mine]").inner_html() == ""
+    assert screen(page).locator("[data-clubs-mine]").is_hidden(), "no empty card"
     assert calls(page, "my_subscriptions") == []
     assert errors == []
 
 
 def test_the_search_finds_a_club_by_name_or_city_without_accents(browser):
-    page, errors = open_directory(browser)
+    page, errors = open_directory(browser, session=True)
     search = screen(page).locator("[data-clubs-search]")
     search.fill("cannes")
-    assert screen(page).locator(".clubs-club b").all_inner_texts() == ["Cannes Volley Club"]
+    assert screen(page).locator("[data-clubs-body] .clubs-club b").all_inner_texts() == ["Cannes Volley Club"]
     assert screen(page).locator(".clubs-live").count() == 0
     search.fill("BIÔT")
-    assert screen(page).locator(".clubs-club b").all_inner_texts() == ["AS Biot Volley"]
+    assert screen(page).locator("[data-clubs-body] .clubs-club b").all_inner_texts() == ["AS Biot Volley"]
     assert screen(page).locator(".clubs-live").count() == 1
     assert page.evaluate("document.activeElement.hasAttribute('data-clubs-search')"), "the field keeps the focus"
     search.fill("zzz")
@@ -100,12 +116,14 @@ def test_the_search_finds_a_club_by_name_or_city_without_accents(browser):
     assert errors == []
 
 
-def test_a_live_match_opens_without_an_account_and_back_returns_to_the_directory(browser):
-    page, errors = open_directory(browser)
+def test_a_live_match_opens_with_the_account_and_back_returns_to_the_directory(browser):
+    page, errors = open_directory(browser, session=True)
     screen(page).locator(".clubs-live").click()
     page.wait_for_timeout(900)
     assert screen(page).is_hidden() and page.locator("#spectatorApp").is_visible()
     assert calls(page, "public_match")[0]["args"]["p_match_id"] == MATCH
+    assert all(c["account"] for c in calls(page, "public_match")), "the server refuses a reader who does not follow (050)"
+    assert "Sam" in page.locator("#spectatorApp").inner_text(), "the match is shown"
     assert calls(page, "public_notify_target")[0]["args"] == {"p_match_id": MATCH}
     assert page.locator("#notifyTeam").is_visible(), "« ÊTRE PRÉVENU » for the public team"
     page.locator("#clubBack").click()
@@ -383,6 +401,7 @@ def open_team(browser, viewport=IPHONE_13, hash_="#clubs&c=as-biot-volley&t=biot
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.add_init_script(SERVER)
+    page.add_init_script("window.__session = { user: { id: 'u1', email: 'fan@x.fr' } };")  # the results are for the followers (050)
     page.add_init_script("window.__page = %s; window.__results = %s;" % (json.dumps(v2_page()), json.dumps(team_results())))
     page.add_init_script("localStorage.setItem('volleyLive.syncConfig.v1', %s);" % json.dumps(CONFIG))
     page.goto(SPECTATOR_URI + hash_)

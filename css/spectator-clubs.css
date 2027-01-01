@@ -1435,12 +1435,50 @@
 .clubs-directory .app-head h2 {
   letter-spacing: -0.03em;
 }
-/* « MES CLUBS »: the followed clubs above the search. */
-[data-clubs-mine]:not(:empty) {
+/* « MES CLUBS »: the followed clubs, a large card of their own above the one of the search. */
+.clubs-directory .clubs-mine {
   margin-bottom: 14px;
+  border-color: var(--as-accent);
 }
-[data-clubs-mine] .clubs-sub {
-  margin-top: 2px;
+.clubs-mine:empty {
+  display: none;
+}
+.clubs-mine-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 12px;
+  color: var(--as-text);
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.clubs-mine-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #4be3a4, #0d8f6a);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  color: #fff;
+}
+.clubs-mine-icon svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.clubs-mine-icon .full {
+  fill: currentColor;
+  stroke: none;
+}
+.clubs-mine .clubs-list li:last-child .clubs-club {
+  margin-bottom: 0;
 }
 [data-clubs-mine] .clubs-club span {
   min-width: 0;
