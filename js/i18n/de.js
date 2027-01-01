@@ -271,7 +271,7 @@ window.VolleyI18nMessages.de = {
   'nav.matchCaptureHint': 'Neues Spiel · Erfassung fortsetzen',
   'nav.teamManagement': 'TEAMVERWALTUNG',
   'nav.teamManagementHint': 'Neues Team · Gespeicherte Teams · Team-CSV importieren',
-  'nav.matchLibrary': 'SPIELBIBLIOTHEK',
+  'nav.matchLibrary': 'SPIEL\u00adBIBLIOTHEK',
   'nav.matchLibraryHint': 'Laufend · Beendet · Importiert · Spiel-JSON importieren',
   'nav.coachView': 'COACH-ANSICHT',
   'nav.coachViewHint': 'Live-Feld · Spielerfokus · Team- und Spieleranalyse',

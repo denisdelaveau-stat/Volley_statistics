@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-I18N` |
 | Status | Current |
-| Version | 1.19 |
+| Version | 1.20 |
 | Applies to | VollEYes v1.28.0 |
 | Last review | 2027-01-01 |
 | Source of truth | `js/shared-i18n.js` (`window.VolleyI18n`), `js/i18n/<code>.js`, one per language (`window.VolleyI18nMessages`), `settings.js` (language choice) |
@@ -53,6 +53,7 @@ rules every screen follows so that no text is left untranslated.
 | `SYS-I18N-21` | **User guides in every language**: `docs/guides/GUIDE_UTILISATEUR_FR.md`, `USER_GUIDE_EN.md` and `USER_GUIDE_<CODE>.md` for de, it, es, pl, el, tr, nl, each turned into `site/downloads/` PDF by `tools/guide_pdf.py` (`GUIDES`). A translation keeps the chapters, headings, pictures and tables of the English guide; it quotes each button and label as the app shows it in that language (dictionaries of `js/i18n/`, `js/i18n/pages/`, `js/i18n/admin/`) and addresses the reader as the app does (Sie, tu, usted, ty, εσείς, siz, je). The pictures are the English ones until they are taken in each language. The console is described in the language of the guide (`SYS-I18N-19`). | Product owner 2026-12-31: « l'app, le site, l'interface d'admin, les user guides dans toutes les langues » |
 | `SYS-I18N-22` | **E-mails of the sign-in in every language**: `tools/email_templates.py` writes the three templates of `supabase/email-templates/` (access link, confirmation of the address, new password), pasted by hand in the dashboard of Supabase. Supabase sends one template per kind, so each holds a branch per language chosen with `.Data.lang`: the text in that language, then the English one (the French one under the English); an account without a language gets the French text then the English one, as before. `js/sync-account.js` keeps the language of the interface in the metadata of the account (`lang`): at sign-up, with a link that creates the account, with the club request (`js/page-club-request.js`), and once when a signed-in person uses the app in another language (never during a password reset). The invitation of a staff member carries the language of the administrator who sends it. The privacy policy says it (version 8 of `privacy.html`, 2027-01-01, in the 9 languages): « la langue choisie dans l’appli (pour vous écrire dans votre langue) ». | Product owner 2027-01-01: « continue avec les mails Supabase » |
 | `SYS-I18N-23` | **Screenshots in every language**: tools/site_shots.py takes the screenshots of the site (site/img/<code>/) and of the guides (docs/guides/img/<code>/, guide_*) in each of the 9 languages, with the locale of the language. The site page of a language and its guide show the picture of their language when it exists, else the English one (tools/site_gen.py own_images; the image paths of USER_GUIDE_<CODE>.md). Pictures no tool takes (the hero scene, how-1, how-2, the architecture, the Coach View) stay English for now. | SYS-I18N-20, SYS-I18N-21 |
+| `SYS-I18N-24` | **Long words on a phone.** At 390 px wide, in the 9 languages: the title of the match library is never under « Importer » (a one-word title carries a soft hyphen, de and nl), each filter of the library is as wide as its name and its count, and each tab of the Spectator View is as wide as its name plus an equal share of the rest, so that the last one does not touch the edge. | Product owner 2027-01-01: « corrige le titre de la bibliothèque et l'onglet grec » |
 
 ## 5. States, errors and edge cases
 
@@ -111,6 +112,7 @@ language of their assertions (`UI_LANGUAGE`, SYS-QA).
 | `SYS-I18N-22` | `tests/shared/test_email_templates.py` (files match the generator; one branch per language, each with its two buttons; French then English without a language); `tests/unit/sync-account.test.js` « language of the e-mails: kept in the account … », « … nothing written without a language, nor during a password reset » |
 | `SYS-I18N-19` | tests/admin/test_console.py::test_the_tab_name_and_the_player_drawer_follow_the_language (title and drawer label in French and German) |
 | `SYS-I18N-23` | tests/shared/test_site_gen.py::test_each_language_shows_its_own_screenshots_else_the_english_ones; tests/shared/test_guides.py::test_a_picture_taken_in_the_language_of_the_guide_is_the_one_shown; before/after of the 7 languages (iPhone 13) |
+| `SYS-I18N-24` | tests/shared/test_long_labels.py (9 languages, iPhone 13) |
 
 ## 10. History
 
@@ -136,3 +138,4 @@ language of their assertions (`UI_LANGUAGE`, SYS-QA).
 | 1.17 | 2027-01-01 | Console: the tab name and the label of the player drawer follow the language |
 | 1.18 | 2027-01-01 | Screenshots in each language, the English one when missing |
 | 1.19 | 2027-01-01 | Home screenshots retaken in the 9 languages (cards without a tag); guides and PDFs updated |
+| 1.20 | 2027-01-01 | Long words on a phone: library title, filters, Spectator tabs |

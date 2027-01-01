@@ -234,3 +234,17 @@ def pytest_collection_modifyitems(config, items):
     if dropped:
         config.hook.pytest_deselected(items=dropped)
     items[:] = kept
+
+
+@pytest.fixture
+def browser_in(_chromium):
+    """browser_in("de"): the browser of a test that goes through several interface languages."""
+    opened = []
+
+    def open_in(language, role="admin"):
+        opened.append(LanguageBrowser(_chromium, language, role))
+        return opened[-1]
+
+    yield open_in
+    for wrapper in opened:
+        wrapper.close_opened()
