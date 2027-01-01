@@ -2,7 +2,6 @@
 « Importer », no count of its filters is cut, and the last tab of the Spectator View does not touch the edge of the bar."""
 import library_support as lib
 import pytest
-from conftest import LanguageBrowser
 from spectator_support import archive_v1, open_spectator
 
 LANGUAGES = ("fr", "en", "de", "it", "es", "pl", "el", "tr", "nl")
@@ -12,10 +11,8 @@ TEXT_BOX = """e => { const r = document.createRange(); r.selectNodeContents(e); 
 
 
 @pytest.fixture(params=LANGUAGES)
-def phone(request, _chromium):
-    wrapper = LanguageBrowser(_chromium, request.param)
-    yield wrapper
-    wrapper.close_opened()
+def phone(request, browser_in):
+    return browser_in(request.param)
 
 
 def test_the_library_title_and_filters_fit(phone):
