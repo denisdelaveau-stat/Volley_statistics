@@ -279,11 +279,13 @@ def test_the_share_buttons_and_sheet_fit_an_iphone_13(browser):
 # P4, variant C (UI-SPECTATOR-21): the club page v2, the hall and the tabs.
 
 
-def open_v2(browser, viewport=IPHONE_13):
+def open_v2(browser, viewport=IPHONE_13, signed_in=False):
     page = browser.new_page(viewport=viewport)
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.add_init_script(SERVER)
+    if signed_in:  # the wall shows the followed teams only (2027-01-01): here Biot Seniors F
+        page.add_init_script("window.__session = { user: { id: 'u1', email: 'fan@x.fr' } };")
     page.add_init_script("window.__page = %s;" % json.dumps(v2_page()))
     page.add_init_script("localStorage.setItem('volleyLive.syncConfig.v1', %s);" % json.dumps(CONFIG))
     page.goto(SPECTATOR_URI + "#clubs&c=as-biot-volley")
@@ -293,7 +295,7 @@ def open_v2(browser, viewport=IPHONE_13):
 
 
 def test_the_club_page_v2_shows_the_hall_with_the_next_match_and_the_logo(browser):
-    page, errors = open_v2(browser)
+    page, errors = open_v2(browser, signed_in=True)
     hall = screen(page).locator(".cp-hall")
     text = hall.inner_text()
     assert "PROCHAIN MATCH" in text and "Biot Seniors F" in text and "Les Mouettes" in text
@@ -334,7 +336,7 @@ def test_the_club_page_v2_fits_an_iphone_13_and_shows_the_scoreboard_on_an_ipad(
     back = screen(page).locator("[data-clubs-back]")
     assert back.inner_text().strip().upper() == "‹ CLUBS" and back.bounding_box()["width"] >= 70
     page.close()
-    page, errors = open_v2(browser, {"width": 1024, "height": 768})
+    page, errors = open_v2(browser, {"width": 1024, "height": 768}, signed_in=True)
     assert screen(page).locator(".cp-board").is_visible()
     assert "J-3" in screen(page).locator(".cp-board").inner_text()
     assert errors == []

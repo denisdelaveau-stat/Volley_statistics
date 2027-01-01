@@ -1455,6 +1455,7 @@ window.VolleyI18nMessages.it = {
   'clubPage.leader': '★ CAPOLISTA',
   'clubPage.wallAll': 'Vedi tutte le squadre ({n})',
   'clubPage.wallLess': 'Mostra meno',
+  'clubPage.noFollowed': 'Nessuna squadra seguita',
   'clubPage.noNext': 'Ancora nessuna partita in programma.',
   'clubPage.tabTeams': 'SQUADRE',
   'clubPage.tabUpcoming': 'IN ARRIVO',

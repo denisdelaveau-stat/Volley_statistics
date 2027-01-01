@@ -1460,6 +1460,7 @@ window.VolleyI18nMessages.en = {
   'clubPage.leader': '★ LEADER',
   'clubPage.wallAll': 'See all teams ({n})',
   'clubPage.wallLess': 'Show fewer',
+  'clubPage.noFollowed': 'No team followed',
   'clubPage.noNext': 'No match planned yet.',
   'clubPage.tabTeams': 'TEAMS',
   'clubPage.tabUpcoming': 'UPCOMING',

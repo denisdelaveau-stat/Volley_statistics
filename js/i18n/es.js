@@ -1455,6 +1455,7 @@ window.VolleyI18nMessages.es = {
   'clubPage.leader': '★ LÍDER',
   'clubPage.wallAll': 'Ver todos los equipos ({n})',
   'clubPage.wallLess': 'Mostrar menos',
+  'clubPage.noFollowed': 'Ningún equipo seguido',
   'clubPage.noNext': 'Aún no hay ningún partido previsto.',
   'clubPage.tabTeams': 'EQUIPOS',
   'clubPage.tabUpcoming': 'PRÓXIMOS',

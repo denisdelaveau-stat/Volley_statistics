@@ -1462,6 +1462,7 @@ window.VolleyI18nMessages.el = {
   'clubPage.leader': '★ ΠΡΩΤΗ ΘΕΣΗ',
   'clubPage.wallAll': 'Όλες οι ομάδες ({n})',
   'clubPage.wallLess': 'Λιγότερα',
+  'clubPage.noFollowed': 'Καμία ομάδα σε παρακολούθηση',
   'clubPage.noNext': 'Δεν έχει προγραμματιστεί ακόμη αγώνας.',
   'clubPage.tabTeams': 'ΟΜΑΔΕΣ',
   'clubPage.tabUpcoming': 'ΕΠΟΜΕΝΟΙ',

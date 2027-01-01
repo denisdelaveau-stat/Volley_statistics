@@ -1460,6 +1460,7 @@ window.VolleyI18nMessages.nl = {
   'clubPage.leader': '★ KOPLOPER',
   'clubPage.wallAll': 'Alle teams bekijken ({n})',
   'clubPage.wallLess': 'Minder tonen',
+  'clubPage.noFollowed': 'Geen team gevolgd',
   'clubPage.noNext': 'Nog geen wedstrijd gepland.',
   'clubPage.tabTeams': 'TEAMS',
   'clubPage.tabUpcoming': 'KOMEND',
