@@ -43,9 +43,9 @@ aparece en **AJUSTES**, tarjeta « Rol », con lo que permite.
 | Administrador del club | crea el club, o es invitado como administrador | dirige todo el club desde la consola |
 
 <div class="shots three" markdown="1">
-<figure><img src="img/en/guide_home_visitor.jpg" alt=""><figcaption>Inicio de un visitante.</figcaption></figure>
-<figure><img src="img/en/guide_home_individual.jpg" alt=""><figcaption>Inicio de un particular.</figcaption></figure>
-<figure><img src="img/en/guide_home_admin.jpg" alt=""><figcaption>Inicio de un administrador del club.</figcaption></figure>
+<figure><img src="img/es/guide_home_visitor.jpg" alt=""><figcaption>Inicio de un visitante.</figcaption></figure>
+<figure><img src="img/es/guide_home_individual.jpg" alt=""><figcaption>Inicio de un particular.</figcaption></figure>
+<figure><img src="img/es/guide_home_admin.jpg" alt=""><figcaption>Inicio de un administrador del club.</figcaption></figure>
 </div>
 
 ### Quién puede hacer qué
@@ -96,8 +96,8 @@ puede seguir clubes. El servidor está integrado en la aplicación: no hay nada 
    confirmada, aunque haya abierto el enlace en otro dispositivo.
 
 <div class="shots two" markdown="1">
-<figure><img src="img/en/guide_signup_types.jpg" alt=""><figcaption>« Registrarse »: el tipo de cuenta.</figcaption></figure>
-<figure><img src="img/en/guide_settings_account.jpg" alt=""><figcaption>Ajustes, tarjeta « Cuenta » abierta.</figcaption></figure>
+<figure><img src="img/es/guide_signup_types.jpg" alt=""><figcaption>« Registrarse »: el tipo de cuenta.</figcaption></figure>
+<figure><img src="img/es/guide_settings_account.jpg" alt=""><figcaption>Ajustes, tarjeta « Cuenta » abierta.</figcaption></figure>
 </div>
 
 ### Unirse a un club como entrenador, anotador o administrador
@@ -119,7 +119,7 @@ correo; su enlace abre la página « Unirse a un club », que indica el club y e
   para confirmar.
 
 <div class="shots one" markdown="1">
-<figure><img src="img/en/guide_settings_role.jpg" alt=""><figcaption>Ajustes, tarjeta « Rol » de un particular: lo que permite.</figcaption></figure>
+<figure><img src="img/es/guide_settings_role.jpg" alt=""><figcaption>Ajustes, tarjeta « Rol » de un particular: lo que permite.</figcaption></figure>
 </div>
 
 ## 3. Seguir partidos
@@ -141,9 +141,9 @@ partido y las tarjetas MVP de los últimos partidos. Para ver los partidos en di
 resultados de un equipo, inicie sesión y toque **SEGUIR**: seguir el club es seguir todos sus equipos públicos.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/20b_club_list_phone.jpg" alt=""><figcaption>El directorio de clubes.</figcaption></figure>
+<figure><img src="../../site/img/es/20b_club_list_phone.jpg" alt=""><figcaption>El directorio de clubes.</figcaption></figure>
 <figure><img src="../../site/img/en/27_team_wall.jpg" alt=""><figcaption>La pared de un equipo.</figcaption></figure>
-<figure><img src="../../site/img/en/24b_live_matches_phone.jpg" alt=""><figcaption>Partidos en directo de mis equipos.</figcaption></figure>
+<figure><img src="../../site/img/es/24b_live_matches_phone.jpg" alt=""><figcaption>Partidos en directo de mis equipos.</figcaption></figure>
 </div>
 
 ### Mis equipos y el inicio de los partidos
@@ -169,9 +169,9 @@ partido en Twitch, el vídeo aparece encima del marcador en cuanto usted lo acep
 (« Marcador −6 s ») para no mostrar un punto antes que el vídeo.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/25_spectator_scores.jpg" alt=""><figcaption>SCORES y momentum.</figcaption></figure>
+<figure><img src="../../site/img/es/25_spectator_scores.jpg" alt=""><figcaption>SCORES y momentum.</figcaption></figure>
 <figure><img src="../../site/img/en/26_spectator_video.jpg" alt=""><figcaption>Con el vídeo del partido.</figcaption></figure>
-<figure><img src="../../site/img/en/how-3.jpg" alt=""><figcaption>TIMELINE: el desarrollo del set.</figcaption></figure>
+<figure><img src="../../site/img/es/how-3.jpg" alt=""><figcaption>TIMELINE: el desarrollo del set.</figcaption></figure>
 </div>
 
 | Indicación | Significado |
@@ -197,7 +197,7 @@ partido en Twitch, el vídeo aparece encima del marcador en cuanto usted lo acep
 4. Registre: Focus, Poker o Voz, con un mando físico si lo desea. « Deshacer » quita el último punto.
 
 <div class="shots three" markdown="1">
-<figure><img src="img/en/guide_entry_modes.jpg" alt=""><figcaption>Particular: MARCADOR o JUGADOR.</figcaption></figure>
+<figure><img src="img/es/guide_entry_modes.jpg" alt=""><figcaption>Particular: MARCADOR o JUGADOR.</figcaption></figure>
 <figure><img src="../../site/img/en/06_wizard_where.jpg" alt=""><figcaption>« ¿Dónde guardar este partido? »</figcaption></figure>
 <figure><img src="../../site/img/en/07_capture_synced.jpg" alt=""><figcaption>Registro, modo Focus.</figcaption></figure>
 </div>
@@ -223,7 +223,7 @@ personas a las que envía un enlace.
 
 <div class="shots two" markdown="1">
 <figure><img src="../../site/img/en/09_capture_offline.jpg" alt=""><figcaption>Sin conexión: los puntos esperan.</figcaption></figure>
-<figure><img src="../../site/img/en/11_share_created.jpg" alt=""><figcaption>Enlace creado, mostrado una sola vez.</figcaption></figure>
+<figure><img src="../../site/img/es/11_share_created.jpg" alt=""><figcaption>Enlace creado, mostrado una sola vez.</figcaption></figure>
 </div>
 
 ## 5. Analizar como entrenador
@@ -252,7 +252,7 @@ En la biblioteca, **Enlace del club** crea el enlace de la lista de partidos en 
 muestra una sola vez; Revocar lo detiene.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/15_library_pad.jpg" alt=""><figcaption>La biblioteca en iPad.</figcaption></figure>
+<figure><img src="../../site/img/es/15_library_pad.jpg" alt=""><figcaption>La biblioteca en iPad.</figcaption></figure>
 <figure><img src="../../site/img/en/coach_overview.jpg" alt=""><figcaption>Vista del entrenador: vista general.</figcaption></figure>
 <figure><img src="../../site/img/en/17_supporters_sheet.jpg" alt=""><figcaption>Aficionados del club.</figcaption></figure>
 </div>
@@ -294,8 +294,8 @@ correo válido durante 7 días, solo para esa dirección. El rol de un miembro s
 del club. El club siempre conserva al menos un administrador.
 
 <div class="shots two" markdown="1">
-<figure><img src="../../site/img/en/30_console_members.jpg" alt=""><figcaption>Consola: el staff del club.</figcaption></figure>
-<figure><img src="../../site/img/en/31_console_invite.jpg" alt=""><figcaption>Invitar a una persona.</figcaption></figure>
+<figure><img src="../../site/img/es/30_console_members.jpg" alt=""><figcaption>Consola: el staff del club.</figcaption></figure>
+<figure><img src="../../site/img/es/31_console_invite.jpg" alt=""><figcaption>Invitar a una persona.</figcaption></figure>
 </div>
 
 ### Lo que ven los demás

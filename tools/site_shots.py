@@ -1,4 +1,4 @@
-"""Screenshots of the app shown on the public site (site/img/<lang>/), taken from the test fixtures in French and English.
+"""Screenshots of the app shown on the public site (site/img/<lang>/), taken from the test fixtures in the 9 languages.
 
     python tools/site_shots.py OUT [--only 01_home,29_admin_console] [--lang fr,en]
 
@@ -20,6 +20,9 @@ sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "tests" / "support"), str(ROOT /
 from PIL import Image  # noqa: E402
 
 IPHONE = {"width": 390, "height": 844}
+# The locale of the browser for each language of the app (dates, numbers, the language of the device).
+LOCALES = {"fr": "fr-FR", "en": "en-GB", "de": "de-DE", "it": "it-IT", "es": "es-ES", "pl": "pl-PL", "el": "el-GR",
+           "tr": "tr-TR", "nl": "nl-NL"}
 DEMO = ROOT / "statistics" / "data" / "match_demo_v4.json"
 
 
@@ -30,7 +33,7 @@ class Scaled:
         self.browser, self.lang = browser, lang
 
     def new_page(self, *args, **kwargs):
-        kwargs.setdefault("locale", "fr-FR" if self.lang == "fr" else "en-GB")
+        kwargs.setdefault("locale", LOCALES.get(self.lang, "en-GB"))
         kwargs.setdefault("device_scale_factor", kwargs.pop("_dpr", 2))
         return self.browser.new_page(*args, **kwargs)
 
@@ -224,10 +227,8 @@ def main():
                     "window.supabase = { createClient: function () { return { rpc: function () { return Promise.resolve({ data: [] }); },"
                     " auth: { getSession: function () { return Promise.resolve({ data: { session: null } }); },"
                     " onAuthStateChange: function () { return { data: { subscription: { unsubscribe: function () {} } } }; } } }; } };")))
-                page.goto((ROOT / "connexion.html").as_uri() + ("" if lang == "fr" else "?lang=en"))
+                page.goto((ROOT / "connexion.html").as_uri() + ("" if lang == "fr" else "?lang=" + lang))
                 page.wait_for_timeout(500)
-                if lang != "fr" and page.locator("[data-lang=en], #langEn, button:has-text('EN')").count():
-                    page.locator("[data-lang=en], #langEn, button:has-text('EN')").first.click()
                 page.click("#tabUp")
                 page.check("#kSolo")
                 page.wait_for_timeout(400)

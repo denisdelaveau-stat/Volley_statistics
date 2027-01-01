@@ -42,9 +42,9 @@ De rol staat in **INSTELLINGEN**, kaart ‘Rol’, met wat hij toestaat.
 | Clubbeheerder | maakt de club aan, of is uitgenodigd als beheerder | leidt de hele club vanuit de console |
 
 <div class="shots three" markdown="1">
-<figure><img src="img/en/guide_home_visitor.jpg" alt=""><figcaption>Startscherm van een bezoeker.</figcaption></figure>
-<figure><img src="img/en/guide_home_individual.jpg" alt=""><figcaption>Startscherm van een particulier.</figcaption></figure>
-<figure><img src="img/en/guide_home_admin.jpg" alt=""><figcaption>Startscherm van een clubbeheerder.</figcaption></figure>
+<figure><img src="img/nl/guide_home_visitor.jpg" alt=""><figcaption>Startscherm van een bezoeker.</figcaption></figure>
+<figure><img src="img/nl/guide_home_individual.jpg" alt=""><figcaption>Startscherm van een particulier.</figcaption></figure>
+<figure><img src="img/nl/guide_home_admin.jpg" alt=""><figcaption>Startscherm van een clubbeheerder.</figcaption></figure>
 </div>
 
 ### Wie mag wat
@@ -95,8 +95,8 @@ je clubs volgen. De server is in de app ingebouwd: er is niets in te stellen.
    de link op een ander apparaat hebt geopend.
 
 <div class="shots two" markdown="1">
-<figure><img src="img/en/guide_signup_types.jpg" alt=""><figcaption>‘Registreren’: het soort account.</figcaption></figure>
-<figure><img src="img/en/guide_settings_account.jpg" alt=""><figcaption>Instellingen, kaart ‘Account’ geopend.</figcaption></figure>
+<figure><img src="img/nl/guide_signup_types.jpg" alt=""><figcaption>‘Registreren’: het soort account.</figcaption></figure>
+<figure><img src="img/nl/guide_settings_account.jpg" alt=""><figcaption>Instellingen, kaart ‘Account’ geopend.</figcaption></figure>
 </div>
 
 ### Lid worden van een club als coach, scorer of beheerder
@@ -118,7 +118,7 @@ club’ of ‘Weigeren’. De uitnodiging is 7 dagen geldig.
   te bevestigen.
 
 <div class="shots one" markdown="1">
-<figure><img src="img/en/guide_settings_role.jpg" alt=""><figcaption>Instellingen, kaart ‘Rol’ van een particulier: wat hij toestaat.</figcaption></figure>
+<figure><img src="img/nl/guide_settings_role.jpg" alt=""><figcaption>Instellingen, kaart ‘Rol’ van een particulier: wat hij toestaat.</figcaption></figure>
 </div>
 
 ## 3. Wedstrijden volgen
@@ -140,9 +140,9 @@ volgende wedstrijd en de MVP-kaarten van de laatste wedstrijden. Om de live weds
 van een team te zien, log je in en tik je op **VOLGEN**: wie de club volgt, volgt al zijn openbare teams.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/20b_club_list_phone.jpg" alt=""><figcaption>De clubgids.</figcaption></figure>
+<figure><img src="../../site/img/nl/20b_club_list_phone.jpg" alt=""><figcaption>De clubgids.</figcaption></figure>
 <figure><img src="../../site/img/en/27_team_wall.jpg" alt=""><figcaption>De muur van een team.</figcaption></figure>
-<figure><img src="../../site/img/en/24b_live_matches_phone.jpg" alt=""><figcaption>Live wedstrijden van mijn teams.</figcaption></figure>
+<figure><img src="../../site/img/nl/24b_live_matches_phone.jpg" alt=""><figcaption>Live wedstrijden van mijn teams.</figcaption></figure>
 </div>
 
 ### Mijn teams en het begin van de wedstrijden
@@ -167,9 +167,9 @@ uitzendt, verschijnt de video boven de stand zodra je instemt; de stand wacht ee
 punt vóór de video te tonen.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/25_spectator_scores.jpg" alt=""><figcaption>SCORES en momentum.</figcaption></figure>
+<figure><img src="../../site/img/nl/25_spectator_scores.jpg" alt=""><figcaption>SCORES en momentum.</figcaption></figure>
 <figure><img src="../../site/img/en/26_spectator_video.jpg" alt=""><figcaption>Met de video van de wedstrijd.</figcaption></figure>
-<figure><img src="../../site/img/en/how-3.jpg" alt=""><figcaption>TIMELINE: het verloop van de set.</figcaption></figure>
+<figure><img src="../../site/img/nl/how-3.jpg" alt=""><figcaption>TIMELINE: het verloop van de set.</figcaption></figure>
 </div>
 
 | Aanduiding | Betekenis |
@@ -194,7 +194,7 @@ punt vóór de video te tonen.
 4. Registreer: Focus, Poker of Stem, eventueel met een fysieke controller. ‘Ongedaan maken’ verwijdert het laatste punt.
 
 <div class="shots three" markdown="1">
-<figure><img src="img/en/guide_entry_modes.jpg" alt=""><figcaption>Particulier: STAND of SPELER.</figcaption></figure>
+<figure><img src="img/nl/guide_entry_modes.jpg" alt=""><figcaption>Particulier: STAND of SPELER.</figcaption></figure>
 <figure><img src="../../site/img/en/06_wizard_where.jpg" alt=""><figcaption>‘Waar deze wedstrijd opslaan?’</figcaption></figure>
 <figure><img src="../../site/img/en/07_capture_synced.jpg" alt=""><figcaption>Registratie, modus Focus.</figcaption></figure>
 </div>
@@ -219,7 +219,7 @@ accounts, behalve de mensen naar wie hij een link stuurt.
 
 <div class="shots two" markdown="1">
 <figure><img src="../../site/img/en/09_capture_offline.jpg" alt=""><figcaption>Offline: de punten wachten.</figcaption></figure>
-<figure><img src="../../site/img/en/11_share_created.jpg" alt=""><figcaption>Link gemaakt, maar één keer getoond.</figcaption></figure>
+<figure><img src="../../site/img/nl/11_share_created.jpg" alt=""><figcaption>Link gemaakt, maar één keer getoond.</figcaption></figure>
 </div>
 
 ## 5. Analyseren als coach
@@ -248,7 +248,7 @@ In de bibliotheek maakt **Clublink** de link van de lijst live wedstrijden van d
 één keer getoond; Intrekken stopt hem.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/15_library_pad.jpg" alt=""><figcaption>De bibliotheek op iPad.</figcaption></figure>
+<figure><img src="../../site/img/nl/15_library_pad.jpg" alt=""><figcaption>De bibliotheek op iPad.</figcaption></figure>
 <figure><img src="../../site/img/en/coach_overview.jpg" alt=""><figcaption>Coachweergave: hoofdscherm.</figcaption></figure>
 <figure><img src="../../site/img/en/17_supporters_sheet.jpg" alt=""><figcaption>Supporters van de club.</figcaption></figure>
 </div>
@@ -290,8 +290,8 @@ alleen voor dat adres. De rol van een lid wijzig je ter plaatse; ‘Verwijderen�
 altijd minstens één beheerder.
 
 <div class="shots two" markdown="1">
-<figure><img src="../../site/img/en/30_console_members.jpg" alt=""><figcaption>Console: de staf van de club.</figcaption></figure>
-<figure><img src="../../site/img/en/31_console_invite.jpg" alt=""><figcaption>Iemand uitnodigen.</figcaption></figure>
+<figure><img src="../../site/img/nl/30_console_members.jpg" alt=""><figcaption>Console: de staf van de club.</figcaption></figure>
+<figure><img src="../../site/img/nl/31_console_invite.jpg" alt=""><figcaption>Iemand uitnodigen.</figcaption></figure>
 </div>
 
 ### Wat de anderen zien

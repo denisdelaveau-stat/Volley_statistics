@@ -43,9 +43,9 @@ Rola jest widoczna w **USTAWIENIACH**, na karcie „Rola”, razem z tym, na co 
 | Administrator klubu | zakłada klub albo zostaje zaproszony jako administrator | prowadzi cały klub z konsoli |
 
 <div class="shots three" markdown="1">
-<figure><img src="img/en/guide_home_visitor.jpg" alt=""><figcaption>Ekran startowy gościa.</figcaption></figure>
-<figure><img src="img/en/guide_home_individual.jpg" alt=""><figcaption>Ekran startowy osoby prywatnej.</figcaption></figure>
-<figure><img src="img/en/guide_home_admin.jpg" alt=""><figcaption>Ekran startowy administratora klubu.</figcaption></figure>
+<figure><img src="img/pl/guide_home_visitor.jpg" alt=""><figcaption>Ekran startowy gościa.</figcaption></figure>
+<figure><img src="img/pl/guide_home_individual.jpg" alt=""><figcaption>Ekran startowy osoby prywatnej.</figcaption></figure>
+<figure><img src="img/pl/guide_home_admin.jpg" alt=""><figcaption>Ekran startowy administratora klubu.</figcaption></figure>
 </div>
 
 ### Kto może co robić
@@ -96,8 +96,8 @@ Serwer jest wbudowany w aplikację: nie trzeba niczego konfigurować.
    jeśli otworzysz link na innym urządzeniu.
 
 <div class="shots two" markdown="1">
-<figure><img src="img/en/guide_signup_types.jpg" alt=""><figcaption>„Zarejestruj się”: rodzaj konta.</figcaption></figure>
-<figure><img src="img/en/guide_settings_account.jpg" alt=""><figcaption>Ustawienia, otwarta karta „Konto”.</figcaption></figure>
+<figure><img src="img/pl/guide_signup_types.jpg" alt=""><figcaption>„Zarejestruj się”: rodzaj konta.</figcaption></figure>
+<figure><img src="img/pl/guide_settings_account.jpg" alt=""><figcaption>Ustawienia, otwarta karta „Konto”.</figcaption></figure>
 </div>
 
 ### Dołączenie do klubu jako trener, protokolant lub administrator
@@ -117,7 +117,7 @@ jest ważne 7 dni.
 - **USUŃ MOJE KONTO**: okno wymienia, co zostanie usunięte, a co zachowa klub; wpisz słowo USUŃ, aby potwierdzić.
 
 <div class="shots one" markdown="1">
-<figure><img src="img/en/guide_settings_role.jpg" alt=""><figcaption>Ustawienia, karta „Rola” osoby prywatnej: na co pozwala.</figcaption></figure>
+<figure><img src="img/pl/guide_settings_role.jpg" alt=""><figcaption>Ustawienia, karta „Rola” osoby prywatnej: na co pozwala.</figcaption></figure>
 </div>
 
 ## 3. Śledzenie meczów
@@ -139,9 +139,9 @@ i kartami MVP z ostatnich meczów. Aby zobaczyć mecze na żywo, nadchodzące me
 dotknij **OBSERWUJ**: obserwowanie klubu oznacza obserwowanie wszystkich jego publicznych drużyn.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/20b_club_list_phone.jpg" alt=""><figcaption>Katalog klubów.</figcaption></figure>
+<figure><img src="../../site/img/pl/20b_club_list_phone.jpg" alt=""><figcaption>Katalog klubów.</figcaption></figure>
 <figure><img src="../../site/img/en/27_team_wall.jpg" alt=""><figcaption>Ściana drużyny.</figcaption></figure>
-<figure><img src="../../site/img/en/24b_live_matches_phone.jpg" alt=""><figcaption>Mecze na żywo moich drużyn.</figcaption></figure>
+<figure><img src="../../site/img/pl/24b_live_matches_phone.jpg" alt=""><figcaption>Mecze na żywo moich drużyn.</figcaption></figure>
 </div>
 
 ### Moje drużyny i początek meczów
@@ -166,9 +166,9 @@ wideo pojawia się nad wynikiem, gdy tylko się zgodzisz; wynik czeka kilka seku
 punktu przed wideo.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/25_spectator_scores.jpg" alt=""><figcaption>SCORES i momentum.</figcaption></figure>
+<figure><img src="../../site/img/pl/25_spectator_scores.jpg" alt=""><figcaption>SCORES i momentum.</figcaption></figure>
 <figure><img src="../../site/img/en/26_spectator_video.jpg" alt=""><figcaption>Z wideo meczu.</figcaption></figure>
-<figure><img src="../../site/img/en/how-3.jpg" alt=""><figcaption>TIMELINE: przebieg seta.</figcaption></figure>
+<figure><img src="../../site/img/pl/how-3.jpg" alt=""><figcaption>TIMELINE: przebieg seta.</figcaption></figure>
 </div>
 
 | Oznaczenie | Znaczenie |
@@ -193,7 +193,7 @@ punktu przed wideo.
 4. Zapisuj: Focus, Poker lub Głos, opcjonalnie z fizycznym kontrolerem. „Cofnij” usuwa ostatni punkt.
 
 <div class="shots three" markdown="1">
-<figure><img src="img/en/guide_entry_modes.jpg" alt=""><figcaption>Osoba prywatna: WYNIK lub ZAWODNIK.</figcaption></figure>
+<figure><img src="img/pl/guide_entry_modes.jpg" alt=""><figcaption>Osoba prywatna: WYNIK lub ZAWODNIK.</figcaption></figure>
 <figure><img src="../../site/img/en/06_wizard_where.jpg" alt=""><figcaption>„Gdzie zapisać ten mecz?”</figcaption></figure>
 <figure><img src="../../site/img/en/07_capture_synced.jpg" alt=""><figcaption>Zapis w trybie Focus.</figcaption></figure>
 </div>
@@ -218,7 +218,7 @@ poza osobami, którym wyśle link.
 
 <div class="shots two" markdown="1">
 <figure><img src="../../site/img/en/09_capture_offline.jpg" alt=""><figcaption>Offline: punkty czekają.</figcaption></figure>
-<figure><img src="../../site/img/en/11_share_created.jpg" alt=""><figcaption>Link utworzony, pokazany tylko raz.</figcaption></figure>
+<figure><img src="../../site/img/pl/11_share_created.jpg" alt=""><figcaption>Link utworzony, pokazany tylko raz.</figcaption></figure>
 </div>
 
 ## 5. Analiza jako trener
@@ -245,7 +245,7 @@ W bibliotece **Link klubu** tworzy link do listy meczów na żywo klubu, a **Kib
 obserwowania i link subskrypcji do wysłania kibicom. Link jest pokazywany tylko raz; Unieważnij go wyłącza.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/15_library_pad.jpg" alt=""><figcaption>Biblioteka na iPadzie.</figcaption></figure>
+<figure><img src="../../site/img/pl/15_library_pad.jpg" alt=""><figcaption>Biblioteka na iPadzie.</figcaption></figure>
 <figure><img src="../../site/img/en/coach_overview.jpg" alt=""><figcaption>Widok trenera: przegląd.</figcaption></figure>
 <figure><img src="../../site/img/en/17_supporters_sheet.jpg" alt=""><figcaption>Kibice klubu.</figcaption></figure>
 </div>
@@ -287,8 +287,8 @@ adresu. Rolę członka zmienia się na miejscu; „Usuń” wyprowadza go z klub
 administratora.
 
 <div class="shots two" markdown="1">
-<figure><img src="../../site/img/en/30_console_members.jpg" alt=""><figcaption>Konsola: sztab klubu.</figcaption></figure>
-<figure><img src="../../site/img/en/31_console_invite.jpg" alt=""><figcaption>Zaproszenie osoby.</figcaption></figure>
+<figure><img src="../../site/img/pl/30_console_members.jpg" alt=""><figcaption>Konsola: sztab klubu.</figcaption></figure>
+<figure><img src="../../site/img/pl/31_console_invite.jpg" alt=""><figcaption>Zaproszenie osoby.</figcaption></figure>
 </div>
 
 ### Co widzą inni

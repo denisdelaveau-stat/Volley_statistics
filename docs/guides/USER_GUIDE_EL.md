@@ -43,9 +43,9 @@
 | Διαχειριστής συλλόγου | δημιουργεί τον σύλλογο ή προσκαλείται ως διαχειριστής | διοικεί όλο τον σύλλογο από την κονσόλα |
 
 <div class="shots three" markdown="1">
-<figure><img src="img/en/guide_home_visitor.jpg" alt=""><figcaption>Αρχική οθόνη επισκέπτη.</figcaption></figure>
-<figure><img src="img/en/guide_home_individual.jpg" alt=""><figcaption>Αρχική οθόνη ιδιώτη.</figcaption></figure>
-<figure><img src="img/en/guide_home_admin.jpg" alt=""><figcaption>Αρχική οθόνη διαχειριστή συλλόγου.</figcaption></figure>
+<figure><img src="img/el/guide_home_visitor.jpg" alt=""><figcaption>Αρχική οθόνη επισκέπτη.</figcaption></figure>
+<figure><img src="img/el/guide_home_individual.jpg" alt=""><figcaption>Αρχική οθόνη ιδιώτη.</figcaption></figure>
+<figure><img src="img/el/guide_home_admin.jpg" alt=""><figcaption>Αρχική οθόνη διαχειριστή συλλόγου.</figcaption></figure>
 </div>
 
 ### Ποιος μπορεί να κάνει τι
@@ -97,8 +97,8 @@
    επιβεβαιώθηκε, ακόμη κι αν ανοίξατε τον σύνδεσμο σε άλλη συσκευή.
 
 <div class="shots two" markdown="1">
-<figure><img src="img/en/guide_signup_types.jpg" alt=""><figcaption>« Εγγραφή »: το είδος του λογαριασμού.</figcaption></figure>
-<figure><img src="img/en/guide_settings_account.jpg" alt=""><figcaption>Ρυθμίσεις, ανοιχτή κάρτα « Λογαριασμός ».</figcaption></figure>
+<figure><img src="img/el/guide_signup_types.jpg" alt=""><figcaption>« Εγγραφή »: το είδος του λογαριασμού.</figcaption></figure>
+<figure><img src="img/el/guide_settings_account.jpg" alt=""><figcaption>Ρυθμίσεις, ανοιχτή κάρτα « Λογαριασμός ».</figcaption></figure>
 </div>
 
 ### Ένταξη σε σύλλογο ως προπονητής, σημειωτής ή διαχειριστής
@@ -120,7 +120,7 @@
   ΔΙΑΓΡΑΦΗ για επιβεβαίωση.
 
 <div class="shots one" markdown="1">
-<figure><img src="img/en/guide_settings_role.jpg" alt=""><figcaption>Ρυθμίσεις, κάρτα « Ρόλος » ενός ιδιώτη: τι επιτρέπει.</figcaption></figure>
+<figure><img src="img/el/guide_settings_role.jpg" alt=""><figcaption>Ρυθμίσεις, κάρτα « Ρόλος » ενός ιδιώτη: τι επιτρέπει.</figcaption></figure>
 </div>
 
 ## 3. Παρακολούθηση αγώνων
@@ -143,9 +143,9 @@
 τις δημόσιες ομάδες του.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/20b_club_list_phone.jpg" alt=""><figcaption>Ο κατάλογος συλλόγων.</figcaption></figure>
+<figure><img src="../../site/img/el/20b_club_list_phone.jpg" alt=""><figcaption>Ο κατάλογος συλλόγων.</figcaption></figure>
 <figure><img src="../../site/img/en/27_team_wall.jpg" alt=""><figcaption>Ο τοίχος μιας ομάδας.</figcaption></figure>
-<figure><img src="../../site/img/en/24b_live_matches_phone.jpg" alt=""><figcaption>Ζωντανοί αγώνες των ομάδων μου.</figcaption></figure>
+<figure><img src="../../site/img/el/24b_live_matches_phone.jpg" alt=""><figcaption>Ζωντανοί αγώνες των ομάδων μου.</figcaption></figure>
 </div>
 
 ### Οι ομάδες μου και η έναρξη των αγώνων
@@ -171,9 +171,9 @@ Twitch, το βίντεο εμφανίζεται πάνω από το σκορ �
 ώστε να μη δείξει έναν πόντο πριν από το βίντεο.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/25_spectator_scores.jpg" alt=""><figcaption>SCORES και momentum.</figcaption></figure>
+<figure><img src="../../site/img/el/25_spectator_scores.jpg" alt=""><figcaption>SCORES και momentum.</figcaption></figure>
 <figure><img src="../../site/img/en/26_spectator_video.jpg" alt=""><figcaption>Με το βίντεο του αγώνα.</figcaption></figure>
-<figure><img src="../../site/img/en/how-3.jpg" alt=""><figcaption>TIMELINE: η εξέλιξη του σετ.</figcaption></figure>
+<figure><img src="../../site/img/el/how-3.jpg" alt=""><figcaption>TIMELINE: η εξέλιξη του σετ.</figcaption></figure>
 </div>
 
 | Ένδειξη | Σημασία |
@@ -199,7 +199,7 @@ Twitch, το βίντεο εμφανίζεται πάνω από το σκορ �
 4. Καταγράψτε: Focus, Poker ή Φωνή, προαιρετικά με φυσικό χειριστήριο. Η « Αναίρεση » αφαιρεί τον τελευταίο πόντο.
 
 <div class="shots three" markdown="1">
-<figure><img src="img/en/guide_entry_modes.jpg" alt=""><figcaption>Ιδιώτης: ΣΚΟΡ ή ΠΑΙΚΤΗΣ.</figcaption></figure>
+<figure><img src="img/el/guide_entry_modes.jpg" alt=""><figcaption>Ιδιώτης: ΣΚΟΡ ή ΠΑΙΚΤΗΣ.</figcaption></figure>
 <figure><img src="../../site/img/en/06_wizard_where.jpg" alt=""><figcaption>« Πού να αποθηκευτεί αυτός ο αγώνας; »</figcaption></figure>
 <figure><img src="../../site/img/en/07_capture_synced.jpg" alt=""><figcaption>Καταγραφή, λειτουργία Focus.</figcaption></figure>
 </div>
@@ -225,7 +225,7 @@ Twitch, το βίντεο εμφανίζεται πάνω από το σκορ �
 
 <div class="shots two" markdown="1">
 <figure><img src="../../site/img/en/09_capture_offline.jpg" alt=""><figcaption>Εκτός σύνδεσης: οι πόντοι περιμένουν.</figcaption></figure>
-<figure><img src="../../site/img/en/11_share_created.jpg" alt=""><figcaption>Ο σύνδεσμος δημιουργήθηκε, εμφανίζεται μόνο μία φορά.</figcaption></figure>
+<figure><img src="../../site/img/el/11_share_created.jpg" alt=""><figcaption>Ο σύνδεσμος δημιουργήθηκε, εμφανίζεται μόνο μία φορά.</figcaption></figure>
 </div>
 
 ## 5. Ανάλυση ως προπονητής
@@ -254,7 +254,7 @@ Twitch, το βίντεο εμφανίζεται πάνω από το σκορ �
 στέλνετε στους υποστηρικτές. Ένας σύνδεσμος εμφανίζεται μόνο μία φορά· η Ανάκληση τον σταματά.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/15_library_pad.jpg" alt=""><figcaption>Η βιβλιοθήκη σε iPad.</figcaption></figure>
+<figure><img src="../../site/img/el/15_library_pad.jpg" alt=""><figcaption>Η βιβλιοθήκη σε iPad.</figcaption></figure>
 <figure><img src="../../site/img/en/coach_overview.jpg" alt=""><figcaption>Προβολή προπονητή: επισκόπηση.</figcaption></figure>
 <figure><img src="../../site/img/en/17_supporters_sheet.jpg" alt=""><figcaption>Υποστηρικτές του συλλόγου.</figcaption></figure>
 </div>
@@ -297,8 +297,8 @@ Twitch, το βίντεο εμφανίζεται πάνω από το σκορ �
 το βγάζει από τον σύλλογο. Ο σύλλογος κρατά πάντα τουλάχιστον έναν διαχειριστή.
 
 <div class="shots two" markdown="1">
-<figure><img src="../../site/img/en/30_console_members.jpg" alt=""><figcaption>Κονσόλα: τα στελέχη του συλλόγου.</figcaption></figure>
-<figure><img src="../../site/img/en/31_console_invite.jpg" alt=""><figcaption>Πρόσκληση ατόμου.</figcaption></figure>
+<figure><img src="../../site/img/el/30_console_members.jpg" alt=""><figcaption>Κονσόλα: τα στελέχη του συλλόγου.</figcaption></figure>
+<figure><img src="../../site/img/el/31_console_invite.jpg" alt=""><figcaption>Πρόσκληση ατόμου.</figcaption></figure>
 </div>
 
 ### Τι βλέπουν οι άλλοι

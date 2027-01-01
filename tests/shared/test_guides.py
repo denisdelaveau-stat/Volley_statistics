@@ -23,7 +23,8 @@ GUIDES_DIR = ROOT / "docs" / "guides"
 def shape(text: str):
     """What a translation must keep: the headings levels, the pictures in order, the rows and columns of each table."""
     heads = [len(m.group(1)) for m in re.finditer(r"^(#{1,3}) ", text, re.M)]
-    imgs = re.findall(r'<img src="([^"]+)"', text)
+    # The same picture, whatever the language it was taken in (img/en/x.jpg or img/de/x.jpg).
+    imgs = [re.sub(r"img/[a-z]{2}/", "img/*/", i) for i in re.findall(r'<img src="([^"]+)"', text)]
     tables, rows = [], []
     for line in text.splitlines() + [""]:
         if line.startswith("|"):
@@ -57,3 +58,12 @@ def test_every_picture_and_the_pdf_exist(lang):
         assert (GUIDES_DIR / img).resolve().is_file(), img
     assert (ROOT / "site" / "downloads" / pdf).is_file(), pdf
     assert not re.search(r"\bgratuit|\bfree\b", text, re.I), "never « gratuit » / « free » in public texts"
+
+
+@pytest.mark.parametrize("lang", [code for code in GUIDES if code != "fr"])
+def test_a_picture_taken_in_the_language_of_the_guide_is_the_one_shown(lang):
+    # SYS-I18N-23: img/<lang>/<name> when that screenshot exists, else the English one.
+    text = (GUIDES_DIR / GUIDES[lang][0]).read_text(encoding="utf-8")
+    for img in re.findall(r'<img src="([^"]+)"', text):
+        own = (GUIDES_DIR / re.sub(r"img/[a-z]{2}/", f"img/{lang}/", img)).resolve()
+        assert f"img/{lang}/" in img or not own.is_file(), (img, "has a picture in its own language")

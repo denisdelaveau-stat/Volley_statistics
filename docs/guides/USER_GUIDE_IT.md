@@ -42,9 +42,9 @@ Non scegli il tuo ruolo: VollEYes lo prende dal tuo account e la home mostra sol
 | Amministratore del club | crea il club, o è invitato come amministratore | gestisce tutto il club dalla console |
 
 <div class="shots three" markdown="1">
-<figure><img src="img/en/guide_home_visitor.jpg" alt=""><figcaption>Home di un visitatore.</figcaption></figure>
-<figure><img src="img/en/guide_home_individual.jpg" alt=""><figcaption>Home di un privato.</figcaption></figure>
-<figure><img src="img/en/guide_home_admin.jpg" alt=""><figcaption>Home di un amministratore del club.</figcaption></figure>
+<figure><img src="img/it/guide_home_visitor.jpg" alt=""><figcaption>Home di un visitatore.</figcaption></figure>
+<figure><img src="img/it/guide_home_individual.jpg" alt=""><figcaption>Home di un privato.</figcaption></figure>
+<figure><img src="img/it/guide_home_admin.jpg" alt=""><figcaption>Home di un amministratore del club.</figcaption></figure>
 </div>
 
 ### Chi può fare cosa
@@ -95,8 +95,8 @@ seguire dei club. Il server è integrato nell’app: non c’è niente da config
    hai aperto il link su un altro dispositivo.
 
 <div class="shots two" markdown="1">
-<figure><img src="img/en/guide_signup_types.jpg" alt=""><figcaption>« Registrati »: il tipo di account.</figcaption></figure>
-<figure><img src="img/en/guide_settings_account.jpg" alt=""><figcaption>Impostazioni, scheda « Account » aperta.</figcaption></figure>
+<figure><img src="img/it/guide_signup_types.jpg" alt=""><figcaption>« Registrati »: il tipo di account.</figcaption></figure>
+<figure><img src="img/it/guide_settings_account.jpg" alt=""><figcaption>Impostazioni, scheda « Account » aperta.</figcaption></figure>
 </div>
 
 ### Entrare in un club come allenatore, segnapunti o amministratore
@@ -117,7 +117,7 @@ account **con quell’indirizzo** (un invito è accettato solo dall’account de
   ELIMINA per confermare.
 
 <div class="shots one" markdown="1">
-<figure><img src="img/en/guide_settings_role.jpg" alt=""><figcaption>Impostazioni, scheda « Ruolo » di un privato: cosa permette.</figcaption></figure>
+<figure><img src="img/it/guide_settings_role.jpg" alt=""><figcaption>Impostazioni, scheda « Ruolo » di un privato: cosa permette.</figcaption></figure>
 </div>
 
 ## 3. Seguire le partite
@@ -139,9 +139,9 @@ partita e le schede MVP delle ultime partite. Per vedere le partite in diretta, 
 una squadra, accedi e tocca **SEGUI**: seguire il club significa seguire tutte le sue squadre pubbliche.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/20b_club_list_phone.jpg" alt=""><figcaption>L’elenco dei club.</figcaption></figure>
+<figure><img src="../../site/img/it/20b_club_list_phone.jpg" alt=""><figcaption>L’elenco dei club.</figcaption></figure>
 <figure><img src="../../site/img/en/27_team_wall.jpg" alt=""><figcaption>La parete di una squadra.</figcaption></figure>
-<figure><img src="../../site/img/en/24b_live_matches_phone.jpg" alt=""><figcaption>Partite in diretta delle mie squadre.</figcaption></figure>
+<figure><img src="../../site/img/it/24b_live_matches_phone.jpg" alt=""><figcaption>Partite in diretta delle mie squadre.</figcaption></figure>
 </div>
 
 ### Le mie squadre e l’inizio delle partite
@@ -167,9 +167,9 @@ partita su Twitch, il video compare sopra il punteggio non appena dai il consens
 (« Punteggio −6 s ») per non mostrare un punto prima del video.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/25_spectator_scores.jpg" alt=""><figcaption>SCORES e momentum.</figcaption></figure>
+<figure><img src="../../site/img/it/25_spectator_scores.jpg" alt=""><figcaption>SCORES e momentum.</figcaption></figure>
 <figure><img src="../../site/img/en/26_spectator_video.jpg" alt=""><figcaption>Con il video della partita.</figcaption></figure>
-<figure><img src="../../site/img/en/how-3.jpg" alt=""><figcaption>TIMELINE: l’andamento del set.</figcaption></figure>
+<figure><img src="../../site/img/it/how-3.jpg" alt=""><figcaption>TIMELINE: l’andamento del set.</figcaption></figure>
 </div>
 
 | Indicazione | Significato |
@@ -195,7 +195,7 @@ partita su Twitch, il video compare sopra il punteggio non appena dai il consens
 4. Registra: Focus, Poker o Voce, con un controller fisico se vuoi. « Annulla » toglie l’ultimo punto.
 
 <div class="shots three" markdown="1">
-<figure><img src="img/en/guide_entry_modes.jpg" alt=""><figcaption>Privato: PUNTEGGIO o GIOCATORE.</figcaption></figure>
+<figure><img src="img/it/guide_entry_modes.jpg" alt=""><figcaption>Privato: PUNTEGGIO o GIOCATORE.</figcaption></figure>
 <figure><img src="../../site/img/en/06_wizard_where.jpg" alt=""><figcaption>« Dove salvare questa partita? »</figcaption></figure>
 <figure><img src="../../site/img/en/07_capture_synced.jpg" alt=""><figcaption>Registrazione, modalità Focus.</figcaption></figure>
 </div>
@@ -220,7 +220,7 @@ le persone a cui manda un link.
 
 <div class="shots two" markdown="1">
 <figure><img src="../../site/img/en/09_capture_offline.jpg" alt=""><figcaption>Offline: i punti aspettano.</figcaption></figure>
-<figure><img src="../../site/img/en/11_share_created.jpg" alt=""><figcaption>Link creato, mostrato una sola volta.</figcaption></figure>
+<figure><img src="../../site/img/it/11_share_created.jpg" alt=""><figcaption>Link creato, mostrato una sola volta.</figcaption></figure>
 </div>
 
 ## 5. Analizzare come allenatore
@@ -248,7 +248,7 @@ Nella libreria, **Link del club** crea il link dell’elenco delle partite in di
 volta; Revoca lo ferma.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/15_library_pad.jpg" alt=""><figcaption>La libreria su iPad.</figcaption></figure>
+<figure><img src="../../site/img/it/15_library_pad.jpg" alt=""><figcaption>La libreria su iPad.</figcaption></figure>
 <figure><img src="../../site/img/en/coach_overview.jpg" alt=""><figcaption>Vista coach: panoramica.</figcaption></figure>
 <figure><img src="../../site/img/en/17_supporters_sheet.jpg" alt=""><figcaption>Tifosi del club.</figcaption></figure>
 </div>
@@ -290,8 +290,8 @@ valida 7 giorni, solo per quell’indirizzo. Il ruolo di un membro si cambia sul
 Il club conserva sempre almeno un amministratore.
 
 <div class="shots two" markdown="1">
-<figure><img src="../../site/img/en/30_console_members.jpg" alt=""><figcaption>Console: lo staff del club.</figcaption></figure>
-<figure><img src="../../site/img/en/31_console_invite.jpg" alt=""><figcaption>Invitare una persona.</figcaption></figure>
+<figure><img src="../../site/img/it/30_console_members.jpg" alt=""><figcaption>Console: lo staff del club.</figcaption></figure>
+<figure><img src="../../site/img/it/31_console_invite.jpg" alt=""><figcaption>Invitare una persona.</figcaption></figure>
 </div>
 
 ### Cosa vedono gli altri

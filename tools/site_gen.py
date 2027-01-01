@@ -5,8 +5,8 @@ Sources (edit these, never the generated pages):
                             spaces exactly. Placeholders:
                               {{lang}}  the code of the language (fr, en, de, it, es, pl, el, tr, nl)
                               {{root}}  '' for the French page, '../' for the others (site/<code>/)
-                              {{img}}   the folder of the screenshots: fr, en, or en for the 7 languages that
-                                        have no screenshots of their own yet (IMAGES)
+                              {{img}}   the folder of the screenshots of the language (site/img/<code>/); a picture
+                                        missing there is taken from site/img/en/ (own_images)
                               {{key}}   a text of tools/site/content.json, in the language of the page
                               {{langmenu}}, {{langfoot}}  the choice of language (variant E, SYS-I18N-15): the menu
                                         « FR ▾ » of the header and every language in the footer, each with its flag;
@@ -32,8 +32,19 @@ LANGUAGES = [("fr", "Français"), ("en", "English"), ("de", "Deutsch"), ("it", "
              ("pl", "Polski"), ("el", "Ελληνικά"), ("tr", "Türkçe"), ("nl", "Nederlands")]
 PAGES = {code: ROOT / "site" / ("index.html" if code == "fr" else code + "/index.html") for code, _ in LANGUAGES}
 PREFIX = {code: "" if code == "fr" else "../" for code, _ in LANGUAGES}
-# Screenshots of the app (site/img/<folder>/): French and English have their own; the others show the English ones.
-IMAGES = {code: code if code in ("fr", "en") else "en" for code, _ in LANGUAGES}
+# Screenshots of the app: site/img/<code>/ for each language; a picture not taken in that language is the English one.
+IMG_DIR = ROOT / "site" / "img"
+IMG_PATH = re.compile(r"img/([a-z]{2})/([\w.-]+)")
+
+
+def own_images(page: str, lang: str) -> str:
+    """img/<lang>/<name> where that file exists, else img/en/<name>."""
+
+    def pick(m: re.Match) -> str:
+        code, name = m.groups()
+        return m.group(0) if code != lang or (IMG_DIR / code / name).exists() else "img/en/" + name
+
+    return IMG_PATH.sub(pick, page)
 
 
 def _bands(colours: list[str], vertical: bool = False) -> str:
@@ -120,7 +131,7 @@ def render(lang: str, template: str, content: dict) -> str:
         if key == "root":
             return PREFIX[lang]
         if key == "img":
-            return IMAGES[lang]
+            return lang
         if key == "langmenu":
             return menu
         if key == "langfoot":
@@ -130,7 +141,7 @@ def render(lang: str, template: str, content: dict) -> str:
             return ""
         return content[key][lang]
 
-    page = PLACEHOLDER.sub(fill, page)
+    page = own_images(PLACEHOLDER.sub(fill, page), lang)
     if missing:
         raise SystemExit("site_gen: no %s text for %s" % (lang, ", ".join(missing)))
     return page

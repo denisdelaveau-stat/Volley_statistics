@@ -137,8 +137,6 @@ def test_a_skill_not_offered_for_the_position_is_listed_with_its_counts(browser)
 
 
 def _title(page):
-    import re
-
     return "#" + re.search(r"#(\d+)", page.locator(".focus-player-card").inner_text()).group(1).zfill(2)
 
 

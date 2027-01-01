@@ -42,9 +42,9 @@ Rolünüzü siz seçmezsiniz: VollEYes onu hesabınızdan alır ve ana sayfa yal
 | Kulüp yöneticisi | kulübü oluşturur ya da yönetici olarak davet edilir | tüm kulübü konsoldan yönetir |
 
 <div class="shots three" markdown="1">
-<figure><img src="img/en/guide_home_visitor.jpg" alt=""><figcaption>Bir ziyaretçinin ana sayfası.</figcaption></figure>
-<figure><img src="img/en/guide_home_individual.jpg" alt=""><figcaption>Bir bireyin ana sayfası.</figcaption></figure>
-<figure><img src="img/en/guide_home_admin.jpg" alt=""><figcaption>Bir kulüp yöneticisinin ana sayfası.</figcaption></figure>
+<figure><img src="img/tr/guide_home_visitor.jpg" alt=""><figcaption>Bir ziyaretçinin ana sayfası.</figcaption></figure>
+<figure><img src="img/tr/guide_home_individual.jpg" alt=""><figcaption>Bir bireyin ana sayfası.</figcaption></figure>
+<figure><img src="img/tr/guide_home_admin.jpg" alt=""><figcaption>Bir kulüp yöneticisinin ana sayfası.</figcaption></figure>
 </div>
 
 ### Kim ne yapabilir
@@ -95,8 +95,8 @@ Sunucu uygulamaya yerleşiktir: ayarlanacak hiçbir şey yoktur.
    adresin onaylandığını kendiliğinden fark eder.
 
 <div class="shots two" markdown="1">
-<figure><img src="img/en/guide_signup_types.jpg" alt=""><figcaption>“Kaydol”: hesap türü.</figcaption></figure>
-<figure><img src="img/en/guide_settings_account.jpg" alt=""><figcaption>Ayarlar, “Hesap” kartı açık.</figcaption></figure>
+<figure><img src="img/tr/guide_signup_types.jpg" alt=""><figcaption>“Kaydol”: hesap türü.</figcaption></figure>
+<figure><img src="img/tr/guide_settings_account.jpg" alt=""><figcaption>Ayarlar, “Hesap” kartı açık.</figcaption></figure>
 </div>
 
 ### Bir kulübe antrenör, skor görevlisi veya yönetici olarak katılma
@@ -116,7 +116,7 @@ dokunun. Davet 7 gün geçerlidir.
   yazın.
 
 <div class="shots one" markdown="1">
-<figure><img src="img/en/guide_settings_role.jpg" alt=""><figcaption>Ayarlar, bir bireyin “Rol” kartı: neye izin verdiği.</figcaption></figure>
+<figure><img src="img/tr/guide_settings_role.jpg" alt=""><figcaption>Ayarlar, bir bireyin “Rol” kartı: neye izin verdiği.</figcaption></figure>
 </div>
 
 ## 3. Maçları takip etme
@@ -138,9 +138,9 @@ kartlarıyla bir salon duvarı. Bir takımın canlı maçlarını, gelecek maçl
 **TAKİP**’e dokunun: kulübü takip etmek, onun herkese açık tüm takımlarını takip etmek demektir.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/20b_club_list_phone.jpg" alt=""><figcaption>Kulüp rehberi.</figcaption></figure>
+<figure><img src="../../site/img/tr/20b_club_list_phone.jpg" alt=""><figcaption>Kulüp rehberi.</figcaption></figure>
 <figure><img src="../../site/img/en/27_team_wall.jpg" alt=""><figcaption>Bir takımın duvarı.</figcaption></figure>
-<figure><img src="../../site/img/en/24b_live_matches_phone.jpg" alt=""><figcaption>Takımlarımın canlı maçları.</figcaption></figure>
+<figure><img src="../../site/img/tr/24b_live_matches_phone.jpg" alt=""><figcaption>Takımlarımın canlı maçları.</figcaption></figure>
 </div>
 
 ### Takımlarım ve maçların başlaması
@@ -165,9 +165,9 @@ siz onay verir vermez video skorun üstünde görünür; skor, videodan önce bi
 (“Skor −6 sn”).
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/25_spectator_scores.jpg" alt=""><figcaption>SCORES ve momentum.</figcaption></figure>
+<figure><img src="../../site/img/tr/25_spectator_scores.jpg" alt=""><figcaption>SCORES ve momentum.</figcaption></figure>
 <figure><img src="../../site/img/en/26_spectator_video.jpg" alt=""><figcaption>Maç videosuyla.</figcaption></figure>
-<figure><img src="../../site/img/en/how-3.jpg" alt=""><figcaption>TIMELINE: setin gidişatı.</figcaption></figure>
+<figure><img src="../../site/img/tr/how-3.jpg" alt=""><figcaption>TIMELINE: setin gidişatı.</figcaption></figure>
 </div>
 
 | Etiket | Anlamı |
@@ -192,7 +192,7 @@ siz onay verir vermez video skorun üstünde görünür; skor, videodan önce bi
 4. Kaydedin: Focus, Poker veya Ses; isterseniz fiziksel bir kumandayla. “Geri al” son sayıyı kaldırır.
 
 <div class="shots three" markdown="1">
-<figure><img src="img/en/guide_entry_modes.jpg" alt=""><figcaption>Birey: SKOR veya OYUNCU.</figcaption></figure>
+<figure><img src="img/tr/guide_entry_modes.jpg" alt=""><figcaption>Birey: SKOR veya OYUNCU.</figcaption></figure>
 <figure><img src="../../site/img/en/06_wizard_where.jpg" alt=""><figcaption>“Bu maç nereye kaydedilsin?”</figcaption></figure>
 <figure><img src="../../site/img/en/07_capture_synced.jpg" alt=""><figcaption>Kayıt, Focus modu.</figcaption></figure>
 </div>
@@ -218,7 +218,7 @@ onları görür.
 
 <div class="shots two" markdown="1">
 <figure><img src="../../site/img/en/09_capture_offline.jpg" alt=""><figcaption>Çevrimdışı: sayılar bekler.</figcaption></figure>
-<figure><img src="../../site/img/en/11_share_created.jpg" alt=""><figcaption>Bağlantı oluşturuldu, yalnızca bir kez gösterilir.</figcaption></figure>
+<figure><img src="../../site/img/tr/11_share_created.jpg" alt=""><figcaption>Bağlantı oluşturuldu, yalnızca bir kez gösterilir.</figcaption></figure>
 </div>
 
 ## 5. Antrenör olarak analiz
@@ -246,7 +246,7 @@ TARAFTARLARI”nı açar: takip edilebilir takımlar ve taraftarlara gönderilec
 bir kez gösterilir; İptal et onu durdurur.
 
 <div class="shots three" markdown="1">
-<figure><img src="../../site/img/en/15_library_pad.jpg" alt=""><figcaption>iPad’de kitaplık.</figcaption></figure>
+<figure><img src="../../site/img/tr/15_library_pad.jpg" alt=""><figcaption>iPad’de kitaplık.</figcaption></figure>
 <figure><img src="../../site/img/en/coach_overview.jpg" alt=""><figcaption>Antrenör Görünümü: genel bakış.</figcaption></figure>
 <figure><img src="../../site/img/en/17_supporters_sheet.jpg" alt=""><figcaption>Kulüp taraftarları.</figcaption></figure>
 </div>
@@ -288,8 +288,8 @@ geçerli bir e-posta alır. Bir üyenin rolü yerinde değiştirilir; “Çıkar
 bir yöneticisi olur.
 
 <div class="shots two" markdown="1">
-<figure><img src="../../site/img/en/30_console_members.jpg" alt=""><figcaption>Konsol: kulübün kadrosu.</figcaption></figure>
-<figure><img src="../../site/img/en/31_console_invite.jpg" alt=""><figcaption>Bir kişiyi davet etme.</figcaption></figure>
+<figure><img src="../../site/img/tr/30_console_members.jpg" alt=""><figcaption>Konsol: kulübün kadrosu.</figcaption></figure>
+<figure><img src="../../site/img/tr/31_console_invite.jpg" alt=""><figcaption>Bir kişiyi davet etme.</figcaption></figure>
 </div>
 
 ### Diğerleri ne görür
