@@ -3529,5 +3529,49 @@
   "el": "ΠΡΟΠΟΝΗΤΗΣ · IPAD",
   "tr": "ANTRENÖR · IPAD",
   "nl": "COACH · IPAD"
+ },
+ "lit.guide1": {
+  "fr": "Guide utilisateur (PDF, français)",
+  "en": "Guide utilisateur (PDF, français)",
+  "de": "Benutzerhandbuch (PDF, Deutsch)",
+  "it": "Guida utente (PDF, italiano)",
+  "es": "Guía del usuario (PDF, español)",
+  "pl": "Przewodnik użytkownika (PDF, polski)",
+  "el": "Οδηγός χρήσης (PDF, ελληνικά)",
+  "tr": "Kullanım kılavuzu (PDF, Türkçe)",
+  "nl": "Gebruikershandleiding (PDF, Nederlands)"
+ },
+ "lit.guide1pdf": {
+  "fr": "VollEYes_Guide_Utilisateur_FR.pdf",
+  "en": "VollEYes_Guide_Utilisateur_FR.pdf",
+  "de": "VollEYes_User_Guide_DE.pdf",
+  "it": "VollEYes_User_Guide_IT.pdf",
+  "es": "VollEYes_User_Guide_ES.pdf",
+  "pl": "VollEYes_User_Guide_PL.pdf",
+  "el": "VollEYes_User_Guide_EL.pdf",
+  "tr": "VollEYes_User_Guide_TR.pdf",
+  "nl": "VollEYes_User_Guide_NL.pdf"
+ },
+ "lit.guide2": {
+  "fr": "User guide (PDF, English)",
+  "en": "User guide (PDF, English)",
+  "de": "User guide (PDF, English)",
+  "it": "User guide (PDF, English)",
+  "es": "User guide (PDF, English)",
+  "pl": "User guide (PDF, English)",
+  "el": "User guide (PDF, English)",
+  "tr": "User guide (PDF, English)",
+  "nl": "User guide (PDF, English)"
+ },
+ "lit.guide2pdf": {
+  "fr": "VollEYes_User_Guide_EN.pdf",
+  "en": "VollEYes_User_Guide_EN.pdf",
+  "de": "VollEYes_User_Guide_EN.pdf",
+  "it": "VollEYes_User_Guide_EN.pdf",
+  "es": "VollEYes_User_Guide_EN.pdf",
+  "pl": "VollEYes_User_Guide_EN.pdf",
+  "el": "VollEYes_User_Guide_EN.pdf",
+  "tr": "VollEYes_User_Guide_EN.pdf",
+  "nl": "VollEYes_User_Guide_EN.pdf"
  }
 }

@@ -163,6 +163,9 @@ def tests_for(name, py_files, unit_files, quick=False):
     if name.startswith("js/i18n/"):
         picked.add("tests/unit/i18n.test.js")
         return picked, notes
+    if name.startswith("docs/guides/") or name == "tools/guide_pdf.py" or name.startswith("site/downloads/"):
+        picked.add("tests/shared/test_guides.py")  # the user guides in the 9 languages and their PDF (SYS-I18N-21)
+        return picked, notes
     if name.startswith("docs/") and path.suffix == ".md":
         picked.add("tests/unit/specs.test.js")
         return picked, notes

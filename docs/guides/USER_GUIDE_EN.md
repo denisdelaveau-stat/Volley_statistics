@@ -4,7 +4,7 @@
 
 <p class="sub">Follow, record, analyse and manage volleyball matches with VollEYes</p>
 
-<p class="meta">Version of 31 December 2026 · app, Spectator View and club console</p>
+<p class="meta">Version of 1 January 2027 · app, Spectator View and club console</p>
 
 This guide shows, step by step, how to use VollEYes for what you do: you follow matches, you record them at the side
 of the court, you analyse them as a coach, or you run a club. Each chapter can be read on its own: go straight to the
@@ -258,31 +258,31 @@ Revoke stops it.
 2. **Confirm the address**: the link of the e-mail creates the club. Nothing received? Look in the spam folder, then
    ask for a new e-mail from the confirmation page.
 3. **Follow the wizard** of the console, in 5 steps: identity of the club, first team and who can follow it, players,
-   club directory (optional), then the summary where you choose your password. Each step is saved: « Later » lets you
-   come back through « Création guidée » (guided setup).
+   club directory (optional), then the summary where you choose your password. Each step is saved: « Later » takes
+   you to the console, whose Clubs, Teams and Players pages do the same.
 
 ### The club console
 
 The console opens on a computer (a tablet works too): sign in on the « Sign in » page, you see your club and only that
-one. It exists in French only for now; the names of its pages are given here in French.
+one. It is shown in the language of the app; the language pill at the top changes it.
 
 | Page | What you do there |
 |---|---|
-| Vue d’ensemble (overview) | teams, players, subscribers, matches, live matches and points to check |
-| Club | name, logo, town, public page, directory, publication of results (at once or after your approval) |
-| Effectif (staff) | the administrators, coaches and scorers, their teams, the pending invitations |
-| Abonnés (subscribers) | the people who follow the club (display name and e-mail address) |
-| Équipes (teams) | create, rename, delete; visibility of each team: private, by link or public |
-| Joueurs (players) | name, licence number (seen only by the administrators), import of a file |
-| Composition (line-ups) | place the players in the teams, with their position and number |
-| Matchs (matches) | the matches of the club, their result, the quota (100 matches per club); delete a match |
-| Calendrier (calendar) | the upcoming matches and the results |
+| Overview | teams, players, subscribers, matches, live matches and points to check |
+| Clubs | name, logo, town, public page, directory, publication of results (at once or after your approval) |
+| Squad | the administrators, coaches and scorers, their teams, the pending invitations |
+| Followers | the people who follow the club (display name and e-mail address) |
+| Teams | create, rename, delete; visibility of each team: private, by link or public |
+| Players | name, licence number (seen only by the administrators), import of a file |
+| Line-up | place the players in the teams, with their position and number |
+| Matches | the matches of the club, their result, the quota (100 matches per club); delete a match |
+| Calendar | the upcoming matches and the results |
 
 ### Invite the staff
 
-In **Effectif**, tap « + Inviter une personne » (invite a person): first name, last name, e-mail address, role
+In **Squad**, tap « + Invite a person »: first name, last name, e-mail address, role
 (administrator, coach or scorer) and the teams given. A coach or a scorer sees only those teams. The person receives
-an e-mail valid for 7 days, for that address only. The role of a member is changed in place; « Retirer » (remove)
+an e-mail valid for 7 days, for that address only. The role of a member is changed in place; « Remove »
 takes them out of the club. The club always keeps at least one administrator.
 
 <div class="shots two" markdown="1">

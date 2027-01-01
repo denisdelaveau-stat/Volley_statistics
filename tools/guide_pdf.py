@@ -1,6 +1,6 @@
-"""PDF of the user guides: docs/guides/GUIDE_UTILISATEUR_FR.md and USER_GUIDE_EN.md -> site/downloads/.
+"""PDF of the user guides: docs/guides/GUIDE_UTILISATEUR_FR.md and USER_GUIDE_<CODE>.md (9 languages) -> site/downloads/.
 
-    python tools/guide_pdf.py [fr|en]
+    python tools/guide_pdf.py [fr en de it es pl el tr nl]
 
 The screenshots are files of docs/guides/img/<lang>/ (taken by tools/site_shots.py, names guide_*) and of site/img/
 (the pictures of the public site). Needs the Python package « markdown » and Playwright (Chromium); PyMuPDF writes the title and author."""
@@ -15,6 +15,14 @@ from db_pdf import ROOT, render  # noqa: E402
 GUIDES = {
     "fr": ("GUIDE_UTILISATEUR_FR.md", "VollEYes_Guide_Utilisateur_FR.pdf", "VollEYes · Guide utilisateur"),
     "en": ("USER_GUIDE_EN.md", "VollEYes_User_Guide_EN.pdf", "VollEYes · User guide"),
+    # The 7 other languages of the app (SYS-I18N-21): translated from the English guide, English screenshots for now.
+    "de": ("USER_GUIDE_DE.md", "VollEYes_User_Guide_DE.pdf", "VollEYes · Benutzerhandbuch"),
+    "it": ("USER_GUIDE_IT.md", "VollEYes_User_Guide_IT.pdf", "VollEYes · Guida utente"),
+    "es": ("USER_GUIDE_ES.md", "VollEYes_User_Guide_ES.pdf", "VollEYes · Guía del usuario"),
+    "pl": ("USER_GUIDE_PL.md", "VollEYes_User_Guide_PL.pdf", "VollEYes · Przewodnik użytkownika"),
+    "el": ("USER_GUIDE_EL.md", "VollEYes_User_Guide_EL.pdf", "VollEYes · Οδηγός χρήσης"),
+    "tr": ("USER_GUIDE_TR.md", "VollEYes_User_Guide_TR.pdf", "VollEYes · Kullanım kılavuzu"),
+    "nl": ("USER_GUIDE_NL.md", "VollEYes_User_Guide_NL.pdf", "VollEYes · Gebruikershandleiding"),
 }
 
 CSS = """
