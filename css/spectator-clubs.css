@@ -14,22 +14,11 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: max(16px, env(safe-area-inset-top)) 16px 12px;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 12px
+    max(12px, env(safe-area-inset-left));
   border-bottom: 1px solid var(--sp-line, #0a4168);
   font-size: 15px;
   letter-spacing: 0.5px;
-}
-.clubs-back {
-  min-height: 44px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: #fff;
-  font: inherit;
-  font-size: 17px;
-  font-weight: 900;
-  text-align: left;
-  overflow-wrap: anywhere;
 }
 .clubs-session {
   flex: none;
@@ -332,24 +321,12 @@
 .clubs-head-club {
   justify-content: flex-start;
 }
-.clubs-head-club .clubs-back,
-.clubs-home {
-  flex: none;
-  padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.1);
-  font-size: 13px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.clubs-home {
-  display: inline-flex;
-  align-items: center;
-  flex: none;
+/* The back button of every screen (css/app-screen.css); the club pages stay dark in every theme. */
+.clubs-head-club .app-back {
+  align-self: flex-start;
+  border-color: #2085bc;
+  background: #06213f;
   color: #fff;
-  text-decoration: none;
 }
 .cp-logo {
   display: grid;
@@ -1430,4 +1407,46 @@
 }
 .cp-lock .clubs-follow {
   min-height: 44px;
+}
+
+/* The directory in the frame of css/app-screen.css: the theme chosen in Settings, the large card gives the margins. */
+.clubs-directory .app-head,
+.clubs-directory .app-panel {
+  letter-spacing: normal;
+}
+.clubs-directory .app-head h2 {
+  letter-spacing: -0.03em;
+}
+.clubs-directory .clubs-search {
+  width: 100%;
+  margin: 0 0 4px;
+  border-color: var(--as-line);
+  background: var(--as-card);
+  color: var(--as-text);
+}
+.clubs-directory :is(.clubs-sub, .clubs-empty, .clubs-msg) {
+  margin-right: 2px;
+  margin-left: 2px;
+}
+.clubs-directory :is(.clubs-sub:not(.clubs-sub-live), .clubs-empty, .clubs-msg),
+.clubs-directory :is(.clubs-live-club, .clubs-live-sub, .clubs-club small, .clubs-club i) {
+  color: var(--as-muted);
+}
+.clubs-directory :is(.clubs-lives, .clubs-list) {
+  padding: 0;
+}
+.clubs-directory :is(.clubs-live, .clubs-club) {
+  border-color: var(--as-line-soft);
+  border-radius: 12px;
+  background: var(--as-card);
+}
+/* The pages of a club and of a team keep their light text on dark, also in the theme Clair. */
+.clubs-screen:not(.clubs-directory) {
+  color: #dbe7f5;
+}
+@media (min-width: 700px) {
+  .clubs-head-club {
+    padding-right: max(24px, env(safe-area-inset-right));
+    padding-left: max(24px, env(safe-area-inset-left));
+  }
 }

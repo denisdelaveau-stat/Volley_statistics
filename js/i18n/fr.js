@@ -1421,6 +1421,7 @@ window.VolleyI18nMessages.fr = {
   'supporter.pref.start': 'Début du match',
   'supporter.pref.end': 'Résultat final',
   'spectator.clubs.title': 'CLUBS',
+  'spectator.clubs.subtitle': 'Cherchez un club et suivez ses équipes',
   'spectator.clubs.signedIn': 'CONNECTÉ',
   'spectator.clubs.search': 'Nom du club ou ville',
   'spectator.clubs.liveNow': 'EN DIRECT',

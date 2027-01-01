@@ -25,5 +25,5 @@ def test_every_page_and_header_uses_the_official_icon():
         assert 'rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png"' in html, page
         assert 'href="icons/apple-touch-icon.png"' in html, page
     app = (ROOT / "index.html").read_text(encoding="utf-8") + (ROOT / "js" / "coach-live.js").read_text(encoding="utf-8")
-    assert app.count('<img class="brand-icon" src="icons/icon-192.png"') == 3, "library, coach and live court headers"
+    assert app.count('<img class="brand-icon" src="icons/icon-192.png"') == 2, "coach and live court headers"
     assert "VOLLEY <span>LIVE</span>" not in app and "library-brand-ball" not in app and "live-logo" not in app

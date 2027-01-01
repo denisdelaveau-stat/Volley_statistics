@@ -7,6 +7,10 @@
     "duplicates": 1,
     "important": 0
   },
+  "css/app-screen.css": {
+    "duplicates": 0,
+    "important": 0
+  },
   "css/coach-duel.css": {
     "duplicates": 2,
     "important": 3
@@ -63,6 +67,10 @@
     "duplicates": 0,
     "important": 0
   },
+  "css/page-langs.css": {
+    "duplicates": 0,
+    "important": 0
+  },
   "css/player-card.css": {
     "duplicates": 3,
     "important": 0
@@ -105,11 +113,11 @@
   },
   "css/themes.css": {
     "duplicates": 0,
-    "important": 56
+    "important": 54
   },
   "match-hub.css": {
-    "duplicates": 12,
-    "important": 57
+    "duplicates": 10,
+    "important": 50
   },
   "runtime-input.css": {
     "duplicates": 4,
@@ -121,6 +129,6 @@
   },
   "team-management.css": {
     "duplicates": 0,
-    "important": 8
+    "important": 3
   }
 }

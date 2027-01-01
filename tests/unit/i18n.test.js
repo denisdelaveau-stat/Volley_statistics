@@ -253,7 +253,7 @@ test('a key missing in another language falls back to English, then to French', 
   assert.equal(de.VolleyI18n.lang(), 'de');
   assert.deepEqual(JSON.parse(JSON.stringify(de.VolleyI18n.SUPPORTED)), CODES);
   assert.equal(de.VolleyI18n.t('settings.title'), 'Einstellungen');
-  assert.equal(de.VolleyI18n.t('settings.save'), 'SAVE SETTINGS');
+  assert.equal(de.VolleyI18n.t('settings.save'), 'SAVE');
   de.VolleyI18nMessages.fr['test.only'] = 'Seulement en français';
   assert.equal(de.VolleyI18n.t('test.only'), 'Seulement en français');
 });

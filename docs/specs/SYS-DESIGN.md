@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-DESIGN` |
 | Status | Current |
-| Version | 1.9 |
+| Version | 1.10 |
 | Applies to | VollEYes v1.29.0 |
-| Last review | 2026-12-24 |
+| Last review | 2027-01-01 |
 | Source of truth | `css/index-theme.css` (role palette `--role-*`), `css/themes.css` and `js/shared-theme.js` (themes), `runtime-input.css`, `coach.css` (`--coach-*`), `team-management.css` (`--tm-*`), `match-hub.css`, `spectator.css` (`--vl-*`), `icons/` |
 | Related specs | SYS-PWA (icons), every UI-* spec (layout of each screen) |
 
@@ -41,6 +41,7 @@ motion, so that the application looks and behaves as one product.
 | `SYS-DESIGN-10` | Withdrawn on 2026-12-24 (product owner): the « Intense » high-contrast theme, its tokens, rules, reference images and baselines are removed. A stored `intense` becomes `light` and is saved back (SYS-DESIGN-09). | Product decision |
 | `SYS-DESIGN-11` | No interface text is smaller than 11 CSS pixels: every `font-size` in pixels of the stylesheets, pages and scripts is at least 11 px (SVG `font-size` attributes, in viewBox units, excepted). | WCAG 2.2 1.4.4; audit lot G |
 | `SYS-DESIGN-12` | A dialog built of plain elements (Spectator follow and video sheets, controller panel, matrix detail of the Coach View) keeps the keyboard inside it with `VolleyDom.holdFocus` (SYS-ARCH): the focus goes to its first control when it opens, Tab and Shift+Tab cycle among its controls, Escape closes it where it has a close action, and the focus returns to the control that opened it (or the one the screen names) when it closes. A full screen is not a dialog: the Home screen carries no `role="dialog"`. | WCAG 2.2 2.1.2, 2.4.3; audit lot G |
+| `SYS-DESIGN-13` | **One frame for the screens opened from the home** (variant D2, product owner 2027-01-01). Préparation & saisie, Saisie de match, Gestion des équipes, Analyse & consultation, Voir matchs / Bibliothèque de matchs, Réglages and the directory Clubs: the back button (« ‹ » and the name of the screen it opens, 46 px high, 12 px corners) at the top left and the VollEYes logo (24 px high) at the top right, at the same place on every screen; below, the title in capitals, aligned with the left edge of one large card (860 px at most) that holds everything else; the action of the screen beside the title (« Importer » outlined, « ENREGISTRER » filled with the accent). Nuit takes the colours of the match library; Carbone and Clair their own tokens. The pages of a club and of a team have the same back button and stay dark in every theme. | Product owner 2027-01-01 |
 
 Known gap (to address in a later change, not a requirement yet): colour and spacing variables are defined per area
 (`--coach-*`, `--tm-*`, `--vl-*`) and the breakpoints vary from one stylesheet to another (360, 380, 430, 480, 520,
@@ -81,6 +82,7 @@ See `SYS-DESIGN-03`, `-04`, `-06`, `-08`, `-11`, `-12`. Every button shown as a 
 | `SYS-DESIGN-09`, `-10` | `tests/unit/themes.test.js` (WCAG AA pairs of Carbone and Clair, Coach View status colours, accepted themes); `tests/home/test_themes.py::test_theme_is_chosen_in_settings_stored_and_applied_on_load`, `::test_themes_restyle_the_capture_screen_and_keep_role_meaning`, `::test_themes_restyle_the_coach_view_and_night_keeps_its_colours`, `::test_themes_restyle_setup_insights_match_hub_and_library`, `::test_night_settings_are_dark`, `::test_themes_restyle_team_management`, `::test_themes_restyle_the_new_match_wizard`, `::test_spectator_page_follows_the_stored_theme`, `::test_unknown_stored_theme_falls_back_to_night` |
 | `SYS-DESIGN-11` | `tests/unit/font-size.test.js` « no font-size below 11 px in the application » |
 | `SYS-DESIGN-12` | `tests/shared/test_focus_hold.py::test_hold_focus_cycles_tab_closes_on_escape_and_gives_focus_back` |
+| `SYS-DESIGN-13` | `tests/shared/test_common_frame.py::test_the_logo_and_the_back_button_never_move`; `::test_the_club_page_has_the_same_back_button` |
 
 ## 10. History
 
@@ -96,3 +98,4 @@ See `SYS-DESIGN-03`, `-04`, `-06`, `-08`, `-11`, `-12`. Every button shown as a 
 | 1.7 | 2026-12-21 | Audit lot D: `-04` names its one exception, the 28 px selectors of the Coach View (UI-COACH section 8), until the check on a real iPad. |
 | 1.8 | 2026-12-21 | Audit lot G: minimum text size 11 px (`-11`); focus held in the dialogs built of plain elements, Home screen no longer a dialog (`-12`); symbol buttons named (section 8). |
 | 1.9 | 2026-12-24 | Theme « Intense » withdrawn (product owner): three themes; a stored `intense` becomes `light` (SYS-DESIGN-09, -10). |
+| 1.10 | 2027-01-01 | One frame for the screens opened from the home, variant D2 (`-13`, css/app-screen.css). |

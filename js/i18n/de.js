@@ -2,7 +2,7 @@
    Loaded on demand by js/shared-i18n.js when de is the language of the interface; translated from js/i18n/en.js. */
 window.VolleyI18nMessages = window.VolleyI18nMessages || {};
 window.VolleyI18nMessages.de = {
-  'settings.title': 'Einstellungen',
+  'settings.title': 'Einstel\u00adlungen',
   'settings.subtitle': 'Sprache, Design und Rolle.',
   'settings.language': 'Sprache',
   'settings.theme': 'Design',
@@ -34,7 +34,7 @@ window.VolleyI18nMessages.de = {
   'settings.orientationAllHide': 'Andere Geräte ausblenden',
   'settings.saved': 'Einstellungen gespeichert.',
   'settings.back': '← START',
-  'settings.save': 'EINSTELLUNGEN SPEICHERN',
+  'settings.save': 'SPEICHERN',
   'language.name.fr': 'Französisch',
   'language.name.en': 'Englisch',
   'language.name.de': 'Deutsch',
@@ -1414,6 +1414,7 @@ window.VolleyI18nMessages.de = {
   'supporter.pref.start': 'Spielbeginn',
   'supporter.pref.end': 'Endergebnis',
   'spectator.clubs.title': 'VEREINE',
+  'spectator.clubs.subtitle': 'Verein suchen und seinen Teams folgen',
   'spectator.clubs.signedIn': 'ANGEMELDET',
   'spectator.clubs.search': 'Name oder Stadt des Vereins',
   'spectator.clubs.liveNow': 'LIVE',

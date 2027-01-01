@@ -75,21 +75,22 @@
     });
     return el;
   }
-  function head(title, back, share) {
+  // The frame of the directory is the one of the screens opened from the home (css/app-screen.css, SYS-DESIGN-13): the
+  // bar, the title, one large card.
+  function frame(content) {
     return (
-      '<header class="clubs-head">' +
-      (back
-        ? '<button type="button" class="clubs-back" data-clubs-back>‹ ' + esc(title) + '</button>'
-        : '<a class="clubs-back clubs-home" href="index.html">' +
-          esc(t('spectator.clubs.home')) +
-          '</a><b><img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"> · ' +
-          esc(title) +
-          '</b>') +
-      (share
-        ? '<button type="button" class="clubs-share" data-clubs-share>' + esc(t('pageShare.button')) + '</button>'
-        : '') +
+      '<header class="app-bar"><a class="app-back clubs-home" href="index.html">' +
+      esc(t('spectator.clubs.home')) +
+      '</a><div class="app-bar-logo"><img class="brand-logo" src="images/brand/volleyes.svg" alt="VollEYes"></div></header>' +
+      '<div class="app-head"><div><h2>' +
+      esc(t('spectator.clubs.title')) +
+      '</h2><p>' +
+      esc(t('spectator.clubs.subtitle')) +
+      '</p></div>' +
       badge() +
-      '</header>'
+      '</div><div class="app-panel">' +
+      content +
+      '</div>'
     );
   }
   function liveCards(clubs) {
@@ -125,9 +126,9 @@
   // keepSearch: the search field keeps its focus while typing.
   function drawList(keepSearch) {
     var el = screen();
+    el.classList.add('clubs-directory');
     if (!state.client) {
-      el.innerHTML =
-        head(t('spectator.clubs.title')) + '<p class="clubs-empty">' + esc(t('spectator.clubs.unavailable')) + '</p>';
+      el.innerHTML = frame('<p class="clubs-empty">' + esc(t('spectator.clubs.unavailable')) + '</p>');
       return;
     }
     var clubs = filtered(),
@@ -172,17 +173,17 @@
       el.querySelector('[data-clubs-body]').innerHTML = body;
       return;
     }
-    el.innerHTML =
-      head(t('spectator.clubs.title')) +
+    el.innerHTML = frame(
       '<input type="search" class="clubs-search" data-clubs-search autocomplete="off" placeholder="' +
-      esc(t('spectator.clubs.search')) +
-      '" aria-label="' +
-      esc(t('spectator.clubs.search')) +
-      '" value="' +
-      esc(state.query) +
-      '"><div data-clubs-body>' +
-      body +
-      '</div>';
+        esc(t('spectator.clubs.search')) +
+        '" aria-label="' +
+        esc(t('spectator.clubs.search')) +
+        '" value="' +
+        esc(state.query) +
+        '"><div data-clubs-body>' +
+        body +
+        '</div>'
+    );
   }
   // The teams that lead their official standings (a fresh snapshot, the team marked first): their poster gets a strip.
   function leaders(p) {
@@ -246,9 +247,12 @@
   function drawPage() {
     var p = state.page,
       el = screen();
+    el.classList.remove('clubs-directory');
     if (!p.data) {
       el.innerHTML =
-        head(p.name || t('spectator.clubs.title'), true) +
+        '<header class="clubs-head clubs-head-club"><button type="button" class="app-back" data-clubs-back>' +
+        esc(t('spectator.clubs.back')) +
+        '</button></header>' +
         '<p class="clubs-empty">' +
         esc(t(p.failed ? 'spectator.clubs.pageGone' : 'spectator.clubs.loading')) +
         '</p>';
@@ -272,7 +276,7 @@
       n = (d.teams || []).length;
     // Variant C (P4): the head with the logo, the hall, « ↗ PARTAGER », then the tabs.
     var top =
-      '<header class="clubs-head clubs-head-club"><button type="button" class="clubs-back" data-clubs-back aria-label="' +
+      '<header class="clubs-head clubs-head-club"><button type="button" class="app-back" data-clubs-back aria-label="' +
       esc(t('spectator.clubs.back')) +
       '">' +
       esc(t('spectator.clubs.back')) +
@@ -448,7 +452,7 @@
     if (team.standings && (!p.standings || !(team.id in p.standings))) loadStandings(p, team.id);
     if (tab === 'rank' && !team.standings) tab = 'wall';
     el.innerHTML =
-      '<header class="clubs-head clubs-head-club tp-head"><button type="button" class="clubs-back" data-clubs-up aria-label="' +
+      '<header class="clubs-head clubs-head-club tp-head"><button type="button" class="app-back" data-clubs-up aria-label="' +
       esc(t('teamPage.back')) +
       '">‹ ' +
       esc(t('teamPage.backShort')) +

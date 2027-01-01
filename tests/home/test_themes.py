@@ -136,7 +136,7 @@ def test_themes_restyle_the_coach_view_and_night_keeps_its_colours(browser):
 def test_night_settings_are_dark(browser):
     page, errors = open_home(browser)
     page.locator("#homeSettings").click()
-    assert page.locator("#settingsScreen").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(7, 26, 52)"
+    assert page.locator("#settingsScreen").evaluate("e => getComputedStyle(e).backgroundColor") == "rgb(3, 26, 51)"
     assert page.locator('[data-setting-theme="night"]').evaluate(
         "e => getComputedStyle(e).backgroundColor"
     ) == "rgb(18, 215, 242)"
@@ -194,7 +194,7 @@ def test_themes_restyle_team_management(browser):
         page.locator("#homeSetupCapture").click()
         page.locator("#setupTeamManagement").click()
         assert page.locator("#teamsScreen").evaluate("e => getComputedStyle(e).backgroundColor") == background
-        assert page.locator("#teamNew").evaluate("e => getComputedStyle(e).backgroundColor") == new_card
+        assert page.locator("#teamNew").evaluate("e => getComputedStyle(e).borderTopColor") == new_card
         assert errors == []
         page.close()
 
