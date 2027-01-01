@@ -325,6 +325,9 @@ h2 {
   grid-template-columns: repeat(2, 1fr);
 }
 .card {
+  /* a long word (« Veröffentlichungsschlüssel ») never widens the page of a phone */
+  hyphens: auto;
+  overflow-wrap: anywhere;
   background: var(--card);
   border: 1px solid var(--line);
   border-radius: 16px;

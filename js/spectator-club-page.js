@@ -16,7 +16,8 @@
   var ZONE = 'Europe/Paris';
 
   function locale(lang) {
-    return lang === 'en' ? 'en-GB' : 'fr-FR';
+    // The 9 languages: the code is a locale of its own, except English (day before month, 24 h).
+    return lang === 'en' ? 'en-GB' : lang || 'fr';
   }
   function parts(iso, lang, opts) {
     var o = { timeZone: ZONE };
@@ -130,7 +131,7 @@
       '<div class="cp-board" aria-hidden="true"><span>' +
       esc(n.team.toUpperCase() + ' · ' + n.opponent.toUpperCase()) +
       '</span><b>' +
-      esc(days <= 0 ? t('clubPage.boardToday') : 'J-' + days) +
+      esc(days <= 0 ? t('clubPage.boardToday') : t('clubPage.boardDays', { n: days })) +
       '</b></div>'
     );
   }
@@ -191,7 +192,7 @@
         ? '<div class="cp-board" aria-hidden="true"><span>' +
           esc(n.team.toUpperCase() + ' · ' + n.opponent.toUpperCase()) +
           '</span><b>' +
-          esc(days <= 0 ? t('clubPage.boardToday') : 'J-' + days) +
+          esc(days <= 0 ? t('clubPage.boardToday') : t('clubPage.boardDays', { n: days })) +
           '</b></div>'
         : '') +
       '<div class="cp-poster">' +

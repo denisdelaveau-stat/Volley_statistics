@@ -141,7 +141,7 @@ van een team te zien, log je in en tik je op **VOLGEN**: wie de club volgt, volg
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/nl/20b_club_list_phone.jpg" alt=""><figcaption>De clubgids.</figcaption></figure>
-<figure><img src="../../site/img/en/27_team_wall.jpg" alt=""><figcaption>De muur van een team.</figcaption></figure>
+<figure><img src="../../site/img/nl/27_team_wall.jpg" alt=""><figcaption>De muur van een team.</figcaption></figure>
 <figure><img src="../../site/img/nl/24b_live_matches_phone.jpg" alt=""><figcaption>Live wedstrijden van mijn teams.</figcaption></figure>
 </div>
 
@@ -168,7 +168,7 @@ punt vóór de video te tonen.
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/nl/25_spectator_scores.jpg" alt=""><figcaption>SCORES en momentum.</figcaption></figure>
-<figure><img src="../../site/img/en/26_spectator_video.jpg" alt=""><figcaption>Met de video van de wedstrijd.</figcaption></figure>
+<figure><img src="../../site/img/nl/26_spectator_video.jpg" alt=""><figcaption>Met de video van de wedstrijd.</figcaption></figure>
 <figure><img src="../../site/img/nl/how-3.jpg" alt=""><figcaption>TIMELINE: het verloop van de set.</figcaption></figure>
 </div>
 
@@ -195,8 +195,8 @@ punt vóór de video te tonen.
 
 <div class="shots three" markdown="1">
 <figure><img src="img/nl/guide_entry_modes.jpg" alt=""><figcaption>Particulier: STAND of SPELER.</figcaption></figure>
-<figure><img src="../../site/img/en/06_wizard_where.jpg" alt=""><figcaption>‘Waar deze wedstrijd opslaan?’</figcaption></figure>
-<figure><img src="../../site/img/en/07_capture_synced.jpg" alt=""><figcaption>Registratie, modus Focus.</figcaption></figure>
+<figure><img src="../../site/img/nl/06_wizard_where.jpg" alt=""><figcaption>‘Waar deze wedstrijd opslaan?’</figcaption></figure>
+<figure><img src="../../site/img/nl/07_capture_synced.jpg" alt=""><figcaption>Registratie, modus Focus.</figcaption></figure>
 </div>
 
 ### Weten of alles verzonden is
@@ -218,7 +218,7 @@ Een particulier houdt zijn wedstrijden in zijn persoonlijke ruimte: niemand ande
 accounts, behalve de mensen naar wie hij een link stuurt.
 
 <div class="shots two" markdown="1">
-<figure><img src="../../site/img/en/09_capture_offline.jpg" alt=""><figcaption>Offline: de punten wachten.</figcaption></figure>
+<figure><img src="../../site/img/nl/09_capture_offline.jpg" alt=""><figcaption>Offline: de punten wachten.</figcaption></figure>
 <figure><img src="../../site/img/nl/11_share_created.jpg" alt=""><figcaption>Link gemaakt, maar één keer getoond.</figcaption></figure>
 </div>
 
@@ -249,8 +249,8 @@ In de bibliotheek maakt **Clublink** de link van de lijst live wedstrijden van d
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/nl/15_library_pad.jpg" alt=""><figcaption>De bibliotheek op iPad.</figcaption></figure>
-<figure><img src="../../site/img/en/coach_overview.jpg" alt=""><figcaption>Coachweergave: hoofdscherm.</figcaption></figure>
-<figure><img src="../../site/img/en/17_supporters_sheet.jpg" alt=""><figcaption>Supporters van de club.</figcaption></figure>
+<figure><img src="../../site/img/nl/coach_overview.jpg" alt=""><figcaption>Coachweergave: hoofdscherm.</figcaption></figure>
+<figure><img src="../../site/img/nl/17_supporters_sheet.jpg" alt=""><figcaption>Supporters van de club.</figcaption></figure>
 </div>
 
 ## 6. De club leiden

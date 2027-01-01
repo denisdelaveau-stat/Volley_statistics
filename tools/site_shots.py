@@ -3,8 +3,8 @@
     python tools/site_shots.py OUT [--only 01_home,29_admin_console] [--lang fr,en]
 
 Writes OUT/<lang>/<name>.jpg at the size the site uses (iPhone 13 at 2x: 780 wide). Compare them with site/img before
-copying them there (skill before-after). Only the screens that show the brand are taken; the Coach View pictures
-come from tools/coach_home_snapshots.py."""
+copying them there (skill before-after). tools/site_shots_screens.py holds the wizard, the capture, the supporters,
+the team wall and the Coach View; the thumbnails of the Coach home come from tools/coach_home_snapshots.py."""
 from __future__ import annotations
 
 import argparse
@@ -70,6 +70,7 @@ def main():
     import account_support
     import conftest
     import library_support as lib
+    import site_shots_screens
     import spectator_support as spec
     import video_support as vid
     from clubs_support import CONFIG, SERVER as CLUBS_SERVER
@@ -137,6 +138,8 @@ def main():
                 page = browser(role=None).new_page(viewport=IPHONE)
                 page.add_init_script(CLUBS_SERVER)
                 page.add_init_script("if (!window.__rows || !window.__rows.length) window.__rows = %s;" % json.dumps(spec.live_rows(2)))
+                # Signed in: the card « Mes clubs » and the live matches are for the account that follows (UI-SPECTATOR-33).
+                page.add_init_script("window.__session = { user: { id: 'u1', email: 'demo@example.org' } };")
                 page.add_init_script("localStorage.setItem('volleyLive.syncConfig.v1', %s);" % json.dumps(CONFIG))
                 page.goto(spec.SPECTATOR_URI + "#clubs")
                 page.wait_for_timeout(1000)
@@ -168,9 +171,11 @@ def main():
                 save(page.screenshot(animations="disabled"), o / "19_spectator_link.jpg", (1000, 760))
                 page.close()
 
+            site_shots_screens.take(want, browser, o, save)
+
             if want("26_spectator_video"):
                 page = browser(role=None).new_page(viewport=IPHONE)
-                still = (out / "video_still.jpg").resolve()
+                still = ROOT / "tools" / "site" / "video_still.jpg"  # shown in place of the Twitch player
                 vid.serve(page, [])
                 b64 = base64.b64encode(still.read_bytes()).decode()
                 page.route("https://player.twitch.tv/**", lambda rt: rt.fulfill(

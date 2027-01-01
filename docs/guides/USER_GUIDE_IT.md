@@ -140,7 +140,7 @@ una squadra, accedi e tocca **SEGUI**: seguire il club significa seguire tutte l
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/it/20b_club_list_phone.jpg" alt=""><figcaption>L’elenco dei club.</figcaption></figure>
-<figure><img src="../../site/img/en/27_team_wall.jpg" alt=""><figcaption>La parete di una squadra.</figcaption></figure>
+<figure><img src="../../site/img/it/27_team_wall.jpg" alt=""><figcaption>La parete di una squadra.</figcaption></figure>
 <figure><img src="../../site/img/it/24b_live_matches_phone.jpg" alt=""><figcaption>Partite in diretta delle mie squadre.</figcaption></figure>
 </div>
 
@@ -168,7 +168,7 @@ partita su Twitch, il video compare sopra il punteggio non appena dai il consens
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/it/25_spectator_scores.jpg" alt=""><figcaption>SCORES e momentum.</figcaption></figure>
-<figure><img src="../../site/img/en/26_spectator_video.jpg" alt=""><figcaption>Con il video della partita.</figcaption></figure>
+<figure><img src="../../site/img/it/26_spectator_video.jpg" alt=""><figcaption>Con il video della partita.</figcaption></figure>
 <figure><img src="../../site/img/it/how-3.jpg" alt=""><figcaption>TIMELINE: l’andamento del set.</figcaption></figure>
 </div>
 
@@ -196,8 +196,8 @@ partita su Twitch, il video compare sopra il punteggio non appena dai il consens
 
 <div class="shots three" markdown="1">
 <figure><img src="img/it/guide_entry_modes.jpg" alt=""><figcaption>Privato: PUNTEGGIO o GIOCATORE.</figcaption></figure>
-<figure><img src="../../site/img/en/06_wizard_where.jpg" alt=""><figcaption>« Dove salvare questa partita? »</figcaption></figure>
-<figure><img src="../../site/img/en/07_capture_synced.jpg" alt=""><figcaption>Registrazione, modalità Focus.</figcaption></figure>
+<figure><img src="../../site/img/it/06_wizard_where.jpg" alt=""><figcaption>« Dove salvare questa partita? »</figcaption></figure>
+<figure><img src="../../site/img/it/07_capture_synced.jpg" alt=""><figcaption>Registrazione, modalità Focus.</figcaption></figure>
 </div>
 
 ### Sapere se tutto è stato inviato
@@ -219,7 +219,7 @@ Un privato tiene le sue partite nel suo spazio personale: nessun altro le vede, 
 le persone a cui manda un link.
 
 <div class="shots two" markdown="1">
-<figure><img src="../../site/img/en/09_capture_offline.jpg" alt=""><figcaption>Offline: i punti aspettano.</figcaption></figure>
+<figure><img src="../../site/img/it/09_capture_offline.jpg" alt=""><figcaption>Offline: i punti aspettano.</figcaption></figure>
 <figure><img src="../../site/img/it/11_share_created.jpg" alt=""><figcaption>Link creato, mostrato una sola volta.</figcaption></figure>
 </div>
 
@@ -249,8 +249,8 @@ volta; Revoca lo ferma.
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/it/15_library_pad.jpg" alt=""><figcaption>La libreria su iPad.</figcaption></figure>
-<figure><img src="../../site/img/en/coach_overview.jpg" alt=""><figcaption>Vista coach: panoramica.</figcaption></figure>
-<figure><img src="../../site/img/en/17_supporters_sheet.jpg" alt=""><figcaption>Tifosi del club.</figcaption></figure>
+<figure><img src="../../site/img/it/coach_overview.jpg" alt=""><figcaption>Vista coach: panoramica.</figcaption></figure>
+<figure><img src="../../site/img/it/17_supporters_sheet.jpg" alt=""><figcaption>Tifosi del club.</figcaption></figure>
 </div>
 
 ## 6. Gestire il club

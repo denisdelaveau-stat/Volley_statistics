@@ -142,7 +142,7 @@ resultados de un equipo, inicie sesión y toque **SEGUIR**: seguir el club es se
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/es/20b_club_list_phone.jpg" alt=""><figcaption>El directorio de clubes.</figcaption></figure>
-<figure><img src="../../site/img/en/27_team_wall.jpg" alt=""><figcaption>La pared de un equipo.</figcaption></figure>
+<figure><img src="../../site/img/es/27_team_wall.jpg" alt=""><figcaption>La pared de un equipo.</figcaption></figure>
 <figure><img src="../../site/img/es/24b_live_matches_phone.jpg" alt=""><figcaption>Partidos en directo de mis equipos.</figcaption></figure>
 </div>
 
@@ -170,7 +170,7 @@ partido en Twitch, el vídeo aparece encima del marcador en cuanto usted lo acep
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/es/25_spectator_scores.jpg" alt=""><figcaption>SCORES y momentum.</figcaption></figure>
-<figure><img src="../../site/img/en/26_spectator_video.jpg" alt=""><figcaption>Con el vídeo del partido.</figcaption></figure>
+<figure><img src="../../site/img/es/26_spectator_video.jpg" alt=""><figcaption>Con el vídeo del partido.</figcaption></figure>
 <figure><img src="../../site/img/es/how-3.jpg" alt=""><figcaption>TIMELINE: el desarrollo del set.</figcaption></figure>
 </div>
 
@@ -198,8 +198,8 @@ partido en Twitch, el vídeo aparece encima del marcador en cuanto usted lo acep
 
 <div class="shots three" markdown="1">
 <figure><img src="img/es/guide_entry_modes.jpg" alt=""><figcaption>Particular: MARCADOR o JUGADOR.</figcaption></figure>
-<figure><img src="../../site/img/en/06_wizard_where.jpg" alt=""><figcaption>« ¿Dónde guardar este partido? »</figcaption></figure>
-<figure><img src="../../site/img/en/07_capture_synced.jpg" alt=""><figcaption>Registro, modo Focus.</figcaption></figure>
+<figure><img src="../../site/img/es/06_wizard_where.jpg" alt=""><figcaption>« ¿Dónde guardar este partido? »</figcaption></figure>
+<figure><img src="../../site/img/es/07_capture_synced.jpg" alt=""><figcaption>Registro, modo Focus.</figcaption></figure>
 </div>
 
 ### Saber si todo se ha enviado
@@ -222,7 +222,7 @@ Un particular guarda sus partidos en su espacio personal: nadie más los ve, ni 
 personas a las que envía un enlace.
 
 <div class="shots two" markdown="1">
-<figure><img src="../../site/img/en/09_capture_offline.jpg" alt=""><figcaption>Sin conexión: los puntos esperan.</figcaption></figure>
+<figure><img src="../../site/img/es/09_capture_offline.jpg" alt=""><figcaption>Sin conexión: los puntos esperan.</figcaption></figure>
 <figure><img src="../../site/img/es/11_share_created.jpg" alt=""><figcaption>Enlace creado, mostrado una sola vez.</figcaption></figure>
 </div>
 
@@ -253,8 +253,8 @@ muestra una sola vez; Revocar lo detiene.
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/es/15_library_pad.jpg" alt=""><figcaption>La biblioteca en iPad.</figcaption></figure>
-<figure><img src="../../site/img/en/coach_overview.jpg" alt=""><figcaption>Vista del entrenador: vista general.</figcaption></figure>
-<figure><img src="../../site/img/en/17_supporters_sheet.jpg" alt=""><figcaption>Aficionados del club.</figcaption></figure>
+<figure><img src="../../site/img/es/coach_overview.jpg" alt=""><figcaption>Vista del entrenador: vista general.</figcaption></figure>
+<figure><img src="../../site/img/es/17_supporters_sheet.jpg" alt=""><figcaption>Aficionados del club.</figcaption></figure>
 </div>
 
 ## 6. Dirigir el club

@@ -206,14 +206,17 @@
         '</div></div>'
       );
     var w = CP.when(n.startsAt, lang),
-      days = CP.daysTo(n.startsAt, now);
+      days = CP.daysTo(n.startsAt, now),
+      where = n.home ? t('teamPage.homeBig') : t('teamPage.awayBig');
     return (
       '<div class="tp-poster" data-tp-next="' +
       esc(n.id) +
       '"><div class="cp-k">' +
       esc(t('clubPage.next')) +
-      '</div><div class="tp-where">' +
-      esc(n.home ? t('teamPage.homeBig') : t('teamPage.awayBig')) +
+      '</div><div class="tp-where' +
+      (/\S{12,}/.test(where) ? ' tp-where-long' : '') +
+      '">' +
+      esc(where) +
       '</div><div class="tp-big">' +
       esc(team.name) +
       '</div><div class="cp-vs">' +
@@ -241,7 +244,7 @@
       '<div class="tp-board" aria-hidden="true"><span>' +
       esc(v.team.name.toUpperCase()) +
       '</span><b>' +
-      esc(days <= 0 ? t('clubPage.boardToday') : 'J-' + days) +
+      esc(days <= 0 ? t('clubPage.boardToday') : t('clubPage.boardDays', { n: days })) +
       '</b><span>' +
       esc(n.opponent.toUpperCase()) +
       '</span><i>00</i><em>' +

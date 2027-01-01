@@ -139,7 +139,7 @@ kartlarıyla bir salon duvarı. Bir takımın canlı maçlarını, gelecek maçl
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/tr/20b_club_list_phone.jpg" alt=""><figcaption>Kulüp rehberi.</figcaption></figure>
-<figure><img src="../../site/img/en/27_team_wall.jpg" alt=""><figcaption>Bir takımın duvarı.</figcaption></figure>
+<figure><img src="../../site/img/tr/27_team_wall.jpg" alt=""><figcaption>Bir takımın duvarı.</figcaption></figure>
 <figure><img src="../../site/img/tr/24b_live_matches_phone.jpg" alt=""><figcaption>Takımlarımın canlı maçları.</figcaption></figure>
 </div>
 
@@ -166,7 +166,7 @@ siz onay verir vermez video skorun üstünde görünür; skor, videodan önce bi
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/tr/25_spectator_scores.jpg" alt=""><figcaption>SCORES ve momentum.</figcaption></figure>
-<figure><img src="../../site/img/en/26_spectator_video.jpg" alt=""><figcaption>Maç videosuyla.</figcaption></figure>
+<figure><img src="../../site/img/tr/26_spectator_video.jpg" alt=""><figcaption>Maç videosuyla.</figcaption></figure>
 <figure><img src="../../site/img/tr/how-3.jpg" alt=""><figcaption>TIMELINE: setin gidişatı.</figcaption></figure>
 </div>
 
@@ -193,8 +193,8 @@ siz onay verir vermez video skorun üstünde görünür; skor, videodan önce bi
 
 <div class="shots three" markdown="1">
 <figure><img src="img/tr/guide_entry_modes.jpg" alt=""><figcaption>Birey: SKOR veya OYUNCU.</figcaption></figure>
-<figure><img src="../../site/img/en/06_wizard_where.jpg" alt=""><figcaption>“Bu maç nereye kaydedilsin?”</figcaption></figure>
-<figure><img src="../../site/img/en/07_capture_synced.jpg" alt=""><figcaption>Kayıt, Focus modu.</figcaption></figure>
+<figure><img src="../../site/img/tr/06_wizard_where.jpg" alt=""><figcaption>“Bu maç nereye kaydedilsin?”</figcaption></figure>
+<figure><img src="../../site/img/tr/07_capture_synced.jpg" alt=""><figcaption>Kayıt, Focus modu.</figcaption></figure>
 </div>
 
 ### Her şeyin gönderildiğini bilmek
@@ -217,7 +217,7 @@ Bir birey maçlarını kişisel alanında tutar: bağlantı gönderdiği kişile
 onları görür.
 
 <div class="shots two" markdown="1">
-<figure><img src="../../site/img/en/09_capture_offline.jpg" alt=""><figcaption>Çevrimdışı: sayılar bekler.</figcaption></figure>
+<figure><img src="../../site/img/tr/09_capture_offline.jpg" alt=""><figcaption>Çevrimdışı: sayılar bekler.</figcaption></figure>
 <figure><img src="../../site/img/tr/11_share_created.jpg" alt=""><figcaption>Bağlantı oluşturuldu, yalnızca bir kez gösterilir.</figcaption></figure>
 </div>
 
@@ -247,8 +247,8 @@ bir kez gösterilir; İptal et onu durdurur.
 
 <div class="shots three" markdown="1">
 <figure><img src="../../site/img/tr/15_library_pad.jpg" alt=""><figcaption>iPad’de kitaplık.</figcaption></figure>
-<figure><img src="../../site/img/en/coach_overview.jpg" alt=""><figcaption>Antrenör Görünümü: genel bakış.</figcaption></figure>
-<figure><img src="../../site/img/en/17_supporters_sheet.jpg" alt=""><figcaption>Kulüp taraftarları.</figcaption></figure>
+<figure><img src="../../site/img/tr/coach_overview.jpg" alt=""><figcaption>Antrenör Görünümü: genel bakış.</figcaption></figure>
+<figure><img src="../../site/img/tr/17_supporters_sheet.jpg" alt=""><figcaption>Kulüp taraftarları.</figcaption></figure>
 </div>
 
 ## 6. Kulübü yönetme

@@ -303,10 +303,10 @@
             m.cls +
             (on ? ' active' : '') +
             '"><i aria-hidden="true">' +
-            m.arrow +
+            (state === 'INSUFFICIENT' ? esc(t(m.word)) : m.arrow) +
             '</i>' +
-            // « NA » is its own sign and word: written once.
-            (m.arrow === t(m.word) ? '' : '<span class="rs-fword"> ' + esc(t(m.word)) + '</span>') +
+            // « NA » (ND, NV, BD … in the other languages) is its own sign and word: written once.
+            (state === 'INSUFFICIENT' ? '' : '<span class="rs-fword"> ' + esc(t(m.word)) + '</span>') +
             '</button>'
           );
         }).join('') +
