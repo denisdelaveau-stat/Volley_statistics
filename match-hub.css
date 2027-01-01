@@ -1608,8 +1608,20 @@
   #matchLibraryScreen .library-heading {
     gap: 8px;
   }
+  /* A title of one long word is cut at its soft hyphen (nl, de) and never runs under « Importer ». */
   #matchLibraryScreen .library-heading h2 {
     font-size: 28px;
+    overflow-wrap: anywhere;
+  }
+  /* Each filter as wide as its name and its count, the rest shared: no count is cut in the 9 languages. */
+  #matchLibraryScreen .library-filters {
+    grid-template-columns: repeat(3, auto);
+  }
+  #matchLibraryScreen .library-filters button {
+    padding: 0 3px;
+  }
+  #matchLibraryScreen .library-filters button span {
+    margin-left: 0;
   }
   #matchLibraryScreen .library-import {
     min-width: 112px;

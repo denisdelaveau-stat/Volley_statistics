@@ -2058,9 +2058,11 @@ a {
   }
 }
 @media (max-width: 480px) {
-  /* Each tab at least as wide as its name (« CLASSEMENT », user request 2026-12-28), the rest shared. */
+  /* Each tab as wide as its name (« CLASSEMENT », user request 2026-12-28) plus an equal share of the rest, so that a
+     long last name (« ΑΚΟΛΟΥΘΩ », « OBSERWUJ ») does not touch the edge. */
   .spectator-nav {
-    grid-template-columns: 36px repeat(5, minmax(max-content, 1fr));
+    grid-template-columns: 36px repeat(5, auto);
+    justify-content: stretch;
   }
   .spectator-nav button {
     padding: 2px;
@@ -2447,7 +2449,8 @@ a {
 }
 @media (max-width: 480px) {
   .spectator-nav.four-tabs {
-    grid-template-columns: 36px repeat(4, minmax(max-content, 1fr));
+    grid-template-columns: 36px repeat(4, auto);
+    justify-content: stretch;
   }
 }
 .hdr-check[hidden] {

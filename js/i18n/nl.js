@@ -268,7 +268,7 @@ window.VolleyI18nMessages.nl = {
   'nav.matchCaptureHint': 'Nieuwe wedstrijd · Registratie voortzetten',
   'nav.teamManagement': 'TEAMBEHEER',
   'nav.teamManagementHint': 'Nieuw team · Opgeslagen teams · Team-CSV importeren',
-  'nav.matchLibrary': 'WEDSTRIJDBIBLIOTHEEK',
+  'nav.matchLibrary': 'WEDSTRIJD\u00adBIBLIOTHEEK',
   'nav.matchLibraryHint': 'Bezig · Afgelopen · Geïmporteerd · Wedstrijd-JSON importeren',
   'nav.coachView': 'COACHWEERGAVE',
   'nav.coachViewHint': 'Live veld · Spelerfocus · Team- en spelersanalyse',
