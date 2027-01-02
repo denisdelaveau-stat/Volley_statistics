@@ -100,3 +100,18 @@ test('the card adds the good digs of the player (DIG), the alerts do not', () =>
   assert.equal(digs.length, good);
   digs.forEach((x) => assert.ok(Number.isInteger(x.scoreA) && Number.isInteger(x.scoreB)));
 });
+
+test('a match entered in the application (Capture v1) gives its rallies, a unified one keeps its own', () => {
+  const coach = S.withRallies(ctx.VolleyStatsAdapter.toCoachData(fixture('capture-v1')));
+  const closed = coach.events.filter((e) => e.winningTeam).length;
+  assert.ok(closed > 100);
+  assert.equal(coach.rallies.length, closed);
+  const players = coach.match.team.roster.map((p) => p.number);
+  const points = players.reduce((n, p) => n + (S.tiles(V, coach, p, 'OPP', { kind: 'match' })[0].value || 0), 0);
+  const own = coach.events.filter(
+    (e) => ['attack', 'block', 'service'].includes(e.action) && e.player !== 'A' && V.outcome(e) === 'positive'
+  ).length;
+  assert.equal(points, own, 'every point of the team is on the card of a player');
+  const v2 = ctx.VolleyStatsAdapter.toCoachData(fixture('statistics/data/match_record_reference.json'));
+  assert.equal(S.withRallies(v2), v2);
+});

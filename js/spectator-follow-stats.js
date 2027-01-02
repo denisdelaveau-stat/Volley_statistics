@@ -17,6 +17,33 @@
   function mineOf(V, e, number) {
     return own(e) && String(e.player) === String(number) && V.outcome(e) === 'positive';
   }
+  // The rallies of a match entered in the application (Capture v1, the format of every live): its events carry no
+  // rally, each one ends with the event that has a winner (UI-SPECTATOR-FOLLOW-09). The line-up is not rebuilt here:
+  // who is on court stays unknown, never guessed. A document that has its rallies keeps them.
+  function withRallies(coach) {
+    if (!coach || coach.rallies) return coach;
+    var bySet = {},
+      out = [];
+    (coach.events || []).forEach(function (e) {
+      var k = +e.set || 1;
+      (bySet[k] = bySet[k] || []).push(e);
+    });
+    Object.keys(bySet)
+      .map(Number)
+      .sort(function (a, b) {
+        return a - b;
+      })
+      .forEach(function (k) {
+        var pending = [];
+        bySet[k].forEach(function (e) {
+          pending.push(e);
+          if (!e.winningTeam) return;
+          out.push({ set: k, actions: pending, winner: e.winningTeam, scoreA: +e.scoreA || 0, scoreB: +e.scoreB || 0 });
+          pending = [];
+        });
+      });
+    return Object.assign({}, coach, { rallies: out });
+  }
   function num(v) {
     return typeof v === 'number' && isFinite(v) ? v : null;
   }
@@ -186,5 +213,5 @@
     return out.reverse();
   }
 
-  return { tiles: tiles, tileIds: tileIds, known: known, highlights: highlights };
+  return { tiles: tiles, tileIds: tileIds, known: known, highlights: highlights, withRallies: withRallies };
 });

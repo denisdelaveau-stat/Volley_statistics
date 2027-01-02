@@ -111,7 +111,7 @@
     var out = { coach: null, HOME: [], AWAY: null };
     if (!st.raw) return out;
     try {
-      out.coach = window.VolleyStatsAdapter.toCoachData(st.raw);
+      out.coach = FS.withRallies(window.VolleyStatsAdapter.toCoachData(st.raw));
     } catch (e) {
       return out;
     }
