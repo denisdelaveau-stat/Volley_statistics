@@ -4,10 +4,10 @@
 |---|---|
 | Spec ID | `UI-ADMIN` |
 | Status | Current |
-| Version | 3.43 |
+| Version | 3.44 |
 | Applies to | VollEYes v1.30.0 (console C1, built 2026-12-18) |
-| Last review | 2027-01-01 |
-| Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`: model, kernel, shell, lists, sign-in) and its pages `js/admin-page-clubs.js`, `js/admin-page-calendar.js`, `js/admin-page-players.js`, `js/admin-page-platform.js`, `js/admin-page-staff.js`, `js/admin-page-matches.js` (`window.VolleyAdminPages`); server: `supabase/migrations/008_players.sql` (functions `admin_*`), `014_admin_console.sql` (platform reads), `019_club_media.sql` (logo and photos); `js/admin-media.js` (`window.VolleyAdminMedia`) |
+| Last review | 2027-01-02 |
+| Source of truth | `admin.html`, `css/admin.css`, `js/admin.js` (`window.VolleyAdmin`: model, kernel, shell, lists, sign-in) and its pages `js/admin-page-clubs.js`, `js/admin-page-calendar.js`, `js/admin-page-players.js`, `js/admin-page-platform.js`, `js/admin-page-staff.js`, `js/admin-page-matches.js`, `js/admin-page-supporters.js` (`window.VolleyAdminPages`); server: `supabase/migrations/008_players.sql` (functions `admin_*`), `014_admin_console.sql` (platform reads), `019_club_media.sql` (logo and photos); `js/admin-media.js` (`window.VolleyAdminMedia`) |
 | Related specs | [SYS-SERVER](SYS-SERVER.md) (migration 008, player model), [UI-TEAMS](UI-TEAMS.md), [SYS-SEC](SYS-SEC.md), [SYS-PWA](SYS-PWA.md); next steps: [`Backlog/APRES-1.0.md`](../../Backlog/APRES-1.0.md) §4 (slices C2 to C5 of the external spec FS-SPEC-ADMIN-001, aligned) |
 
 ## 1. Purpose
@@ -110,6 +110,7 @@ bulk preparation; the capture of a match stays in the application.
 | `UI-ADMIN-73` | **Accounts: role, state and deletion** (product owner 2026-12-30). In Plateforme › Comptes the role is always filled (« Particulier » without a role in a club, « Administrateur général » for the platform). « Statut » says « E-mail à valider » or « Validé » (with the date in the detail), with filters Tous / E-mail à valider / Validés. « Supprimer le compte… » asks the server what the deletion does, shows it, and needs the word SUPPRIMER; not offered for a platform administrator; the only administrator of a club is refused with the name of the club. | Product owner |
 | `UI-ADMIN-74` | **Never for a particulier** (product owner 2026-12-30). An account that manages no club and is not the platform administrator is led to the application at once, without a screen in between, however the console was opened (address, sign-in, link of an e-mail). Only a person allowed to create a club, or who comes from the invitation of a club request (`?bienvenue=1`), sees « Créer mon club ». | Product owner |
 | `UI-ADMIN-75` | Signing out of the console loads the page again: no data of the club stays in memory and no late answer draws the console over the sign-in screen. | Defect found by the CI, 2027-01-01 |
+| `UI-ADMIN-76` | **Tab « Directs des supporters » of « Matchs »** (lot SL4, mock-up validated on 2026-12-31, moved from the former page Publication). For the administrator of the club only, and absent when the server has no migration 055. The rule « ACCEPTÉS / REFUSÉS » (refused by default, saved at once), with a warning when the club accepts but is not in the directory. The lives of the last 30 days, read again when the tab is opened: match, date, score (the points of each set during a live, the sets at the end), address of the account, state (EN DIRECT; EN DIRECT, NON AFFICHÉ; RÉSULTAT À VALIDER; RÉSULTAT PUBLIÉ; RÉSULTAT IGNORÉ; ARRÊTÉ PAR LE SUPPORTER; MASQUÉ; COMPTE BLOQUÉ) and only the buttons the server accepts in that state: hide, put back, publish or ignore the result, withdraw a published one, block the account after a confirmation. The blocked accounts are listed below, with « Débloquer ». The results to validate are counted on the tab and in the badge of « Matchs ». Each step has its words in the log (-29). On a phone each live is a card whose buttons stay on the screen (44 px). | SYS-SERVER-42 |
 
 ## 5. States, errors and edge cases
 
@@ -210,6 +211,7 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | `UI-ADMIN-73` | tests/admin/test_console.py::test_the_accounts_show_whether_the_address_is_confirmed_and_filter_on_it, tests/admin/test_console.py::test_an_account_is_deleted_after_the_word_and_never_the_only_administrator_of_a_club, pgTAP 051 |
 | `UI-ADMIN-74` | tests/admin/test_admin_login.py::test_the_console_never_shows_itself_to_a_person_without_a_club, tests/admin/test_admin_login.py::test_a_confirmation_link_that_opens_the_console_leads_to_the_confirmation_page |
 | `UI-ADMIN-75` | `tests/admin/test_console.py`; TEST_SYS 16 |
+| `UI-ADMIN-76` | tests/admin/test_admin_supporters.py; tests/unit/admin-publication.test.js |
 
 ## 10. History
 
@@ -279,3 +281,4 @@ the keyboard reaches; the drag and drop has a keyboard equivalent (the « + Ajou
 | 3.41 | 2026-12-31 | No club selector in the top bar: a club is opened from the page Clubs; the club name always shown; initials of letters and digits only |
 | 3.42 | 2026-12-31 | Console in the 9 languages: language pill in the top bar and on the sign-in screen (SYS-I18N-19). |
 | 3.43 | 2027-01-01 | Sign-out loads the page again |
+| 3.44 | 2027-01-02 | Live scores of supporters: tab in « Matchs » (-76), lot SL4. |

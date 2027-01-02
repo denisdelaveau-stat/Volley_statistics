@@ -775,6 +775,7 @@
     }
 
     K.calendarCount = calendarCount;
+    K.cal = cal;
     K.pub = pub;
     K.pubLogOptions = pubLogOptions;
     K.pubRuleHtml = pubRuleHtml;

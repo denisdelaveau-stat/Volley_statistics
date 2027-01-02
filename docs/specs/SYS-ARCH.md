@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `SYS-ARCH` |
 | Status | Current |
-| Version | 1.27 |
+| Version | 1.28 |
 | Applies to | VollEYes v1.30.0 |
 | Last review | 2027-01-02 |
 | Source of truth | `index.html`, `spectator.html`, `admin.html`, `connexion.html`, `club-request.html`, `rejoindre.html`, `aide.html`, `privacy.html`, `js/`, `vendor/`, `statistics/adapter.js`, `eslint.config.js` (global namespaces) |
@@ -76,7 +76,7 @@ against the pages.
 
 `spectator.html`, in the head: `js/shared-dom.js`, `js/shared-domain.js`, `js/shared-theme.js`, `js/shared-role.js`; in the body: `js/i18n/fr.js`, `js/i18n/en.js`, `js/shared-i18n.js`, `js/shared-player-ui.js`, `js/shared-match-mark.js`, `js/i18n-apply.js`, `VolleyI18n.apply()` (inline), `statistics/adapter.js`, `js/shared-player-model.js`, `coach-live-config.js`, `spectator-live-config.js`, `js/spectator-core.js`, `js/spectator-live-score.js`, `js/shared-ranking.js`, `js/spectator-ranking.js`, `js/spectator-follow-model.js`, `js/coach-roster-model.js`, `js/spectator-follow-alerts.js`, `js/spectator-follow-stats.js`, `js/spectator-follow.js`, `js/spectator-timeline.js`, `js/spectator-graph.js`, `js/spectator-celebrations.js`, `js/spectator-effects.js`, `js/spectator-wmn.js`, `js/spectator-wmn-view.js`, `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-account.js`, `js/sync-document.js`, `js/sync-share-view.js`, `js/spectator-share.js`, `js/spectator-club-page.js`, `js/spectator-team-page.js`, `js/spectator-clubs.js`, `vendor/qrcode/qrcode.js`, `js/invite-kit.js`, `js/spectator-page-share.js`, `js/spectator-mvp.js`, `spectator.js`, `js/shared-video.js`, `js/spectator-video.js`, `js/spectator-video-share.js`, `js/sync-library.js`, `js/push-config.js`, `js/push.js`, `js/index-pwa.js`, `js/spectator-notify.js`.
 
-`admin.html`: `js/shared-dom.js`, `js/page-i18n.js`, `js/admin-i18n.js`, `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-account.js`, `js/admin-media.js`, `js/admin-calendar.js`, `js/ffv-parser.js`, `js/admin-official.js`, `js/admin-wizard.js`, `js/admin-publication.js`, `js/admin-page-clubs.js`, `js/admin-page-calendar.js`, `js/admin-page-players.js`, `js/admin-page-platform.js`, `js/admin-page-staff.js`, `js/admin-page-matches.js`, `js/admin.js`.
+`admin.html`: `js/shared-dom.js`, `js/page-i18n.js`, `js/admin-i18n.js`, `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-account.js`, `js/admin-media.js`, `js/admin-calendar.js`, `js/ffv-parser.js`, `js/admin-official.js`, `js/admin-wizard.js`, `js/admin-publication.js`, `js/admin-page-clubs.js`, `js/admin-page-calendar.js`, `js/admin-page-players.js`, `js/admin-page-platform.js`, `js/admin-page-staff.js`, `js/admin-page-matches.js`, `js/admin-page-supporters.js`, `js/admin.js`.
 
 `connexion.html`: `vendor/supabase/supabase.js`, `js/sync-config.js`, `js/sync-account.js`, `js/page-i18n.js`, `js/page-connexion.js`.
 
@@ -159,7 +159,7 @@ against the pages.
 | `VolleyAdminI18n`, `VolleyAdminMessages` | `js/admin-i18n.js` | The language of the console and its tables in 8 languages (`js/i18n/admin/`), French text as key | SYS-I18N-19 |
 | `VolleyClubPage`, `VolleyTeamPage`, `VolleyPageShare` | `js/spectator-club-page.js`, `js/spectator-team-page.js`, `js/spectator-page-share.js` | Public club and team pages, their sharing | UI-SPECTATOR, SYS-SHARE |
 | `VolleyAdmin` | `js/admin.js` | Admin console | UI-ADMIN |
-| `VolleyAdminPages` | `js/admin-page-clubs.js`, `js/admin-page-calendar.js`, `js/admin-page-players.js`, `js/admin-page-platform.js`, `js/admin-page-staff.js`, `js/admin-page-matches.js` | Pages of the console (one file per group of pages), installed by `js/admin.js` with its kernel (state, server calls, shared helpers); a page reads another page's names on the kernel at call time | UI-ADMIN |
+| `VolleyAdminPages` | `js/admin-page-clubs.js`, `js/admin-page-calendar.js`, `js/admin-page-players.js`, `js/admin-page-platform.js`, `js/admin-page-staff.js`, `js/admin-page-matches.js`, `js/admin-page-supporters.js` | Pages of the console (one file per group of pages), installed by `js/admin.js` with its kernel (state, server calls, shared helpers); a page reads another page's names on the kernel at call time | UI-ADMIN |
 | (none) | `js/splash.js`, `js/index-pwa.js`, `js/index-capture-tools.js` | Launch animation; offline cache and install hint; capture screen controller (members of `VolleyCapture`, 7.3) | UI-HOME, SYS-PWA, UI-CAPTURE |
 | `VolleyAdminMedia`, `VolleyAdminCalendar`, `VolleyAdminOfficial`, `VolleyAdminWizard`, `VolleyAdminPublication` | `js/admin-media.js`, `js/admin-calendar.js`, `js/admin-official.js`, `js/admin-wizard.js`, `js/admin-publication.js` | Console parts: club logo, calendar, official page of a team, club creation wizard, publication | UI-ADMIN, SYS-OFFICIAL |
 | `VolleyFfv` | `js/ffv-parser.js` | Reader of an official FFVolley calendar page (pure; also run by `supabase/official-sync.mjs`) | SYS-OFFICIAL |
@@ -224,3 +224,4 @@ parsed (SYS-I18N). Accessibility rules are specified per screen (UI-*) and globa
 | 1.25 | 2026-12-31 | admin.html loads js/page-i18n.js and js/admin-i18n.js after js/shared-dom.js (SYS-I18N-19); namespace VolleyAdminI18n. |
 | 1.26 | 2027-01-01 | Module `js/supporter-live.js` (SL2) |
 | 1.27 | 2027-01-02 | `js/shared-match-mark.js` (`VolleyMatchMark`). |
+| 1.28 | 2027-01-02 | js/admin-page-supporters.js (UI-ADMIN-76). |
