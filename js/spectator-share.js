@@ -153,6 +153,28 @@
     bar.className = 'share-banner share-' + b.tone;
     bar.textContent = b.text;
   }
+  // Who entered the match (SYS-SHARE-56): one line under the frozen top, only when the server says it.
+  function paintMark(info) {
+    var Mark = window.VolleyMatchMark,
+      line = document.getElementById('shareMark'),
+      top = document.querySelector('.spectator-top'),
+      html = Mark.certified(info)
+        ? esc(t('matchMark.certified')) + Mark.name(info, t, esc, true)
+        : Mark.note(info, t, esc);
+    if (!html || !top) {
+      if (line) line.remove();
+      return;
+    }
+    if (line && line.dataset.kind === (info.certified ? 'club' : 'individual')) return;
+    if (!line) {
+      line = document.createElement('div');
+      line.id = 'shareMark';
+      line.className = 'mm-line';
+      top.insertAdjacentElement('afterend', line);
+    }
+    line.dataset.kind = info.certified ? 'club' : 'individual';
+    line.innerHTML = html;
+  }
   function invalid() {
     var app = document.getElementById('spectatorApp'),
       fatal = document.getElementById('fatal'),
@@ -208,6 +230,7 @@
       cache: makeCache(matchId || ''),
       onDoc: function (doc, info) {
         knownMatch(matchId || (info && info.matchId));
+        paintMark(info);
         try {
           api.setLive(doc);
         } catch (e) {
@@ -340,7 +363,7 @@
     if (window.VolleySpectatorVideoShare) window.VolleySpectatorVideoShare.setMatch(null);
     shownMatch = null;
     if (window.VolleySpectatorNotify) window.VolleySpectatorNotify.setMatch(null);
-    ['clubBack', 'shareState', 'shareBanner'].forEach(function (id) {
+    ['clubBack', 'shareState', 'shareBanner', 'shareMark'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.remove();
     });
@@ -367,8 +390,9 @@
         return Date.now();
       },
       cache: makeCache('p' + matchId),
-      onDoc: function (doc) {
+      onDoc: function (doc, info) {
         knownMatch(matchId);
+        paintMark(info);
         try {
           api.setLive(doc);
         } catch (e) {
@@ -408,7 +432,7 @@
     shownMatch = null;
     if (window.VolleySpectatorVideoShare) window.VolleySpectatorVideoShare.setMatch(null);
     if (window.VolleySpectatorNotify) window.VolleySpectatorNotify.setMatch(null);
-    ['clubBack', 'shareState', 'shareBanner'].forEach(function (id) {
+    ['clubBack', 'shareState', 'shareBanner', 'shareMark'].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.remove();
     });
@@ -441,8 +465,9 @@
           return Date.now();
         },
         cache: makeCache('s' + found.token),
-        onDoc: function (doc) {
+        onDoc: function (doc, info) {
           knownMatch(found.token);
+          paintMark(info);
           try {
             api.setLive(doc);
           } catch (e) {

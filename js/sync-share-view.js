@@ -31,6 +31,7 @@
       lastGood = null,
       video, // undefined: the server never had one (the match object decides); else { provider, channel } or null
       matchId = null,
+      mark = { certified: false, byIndividual: false }, // who entered the match, as the server says it (055)
       state = { kind: 'RECONNECTING', since: null },
       setT = options.setTimer || setTimeout,
       clearT = options.clearTimer || clearTimeout;
@@ -52,7 +53,15 @@
         if (video) doc.match.video = video;
         else delete doc.match.video;
       }
-      if (doc) options.onDoc(doc, { lastSequence: last, offline: !!offline, ended: ended(), matchId: matchId });
+      if (doc)
+        options.onDoc(doc, {
+          lastSequence: last,
+          offline: !!offline,
+          ended: ended(),
+          matchId: matchId,
+          certified: mark.certified,
+          byIndividual: mark.byIndividual,
+        });
       return !!doc;
     }
     function addRows(list) {
@@ -85,6 +94,7 @@
             added = addRows(data.events),
             videoChanged = false;
           if (data.matchId) matchId = data.matchId;
+          mark = { certified: data.certified === true, byIndividual: data.byIndividual === true };
           if (
             Object.prototype.hasOwnProperty.call(data, 'video') &&
             JSON.stringify(data.video) !== JSON.stringify(video)

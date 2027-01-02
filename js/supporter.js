@@ -448,6 +448,7 @@
                 esc(m.matchId) +
                 '"><span class="club-teams">' +
                 esc(names) +
+                window.VolleyMatchMark.name(m, t, esc) +
                 '</span><span class="club-score">' +
                 (sc && sc.a !== null && sc.a !== undefined ? esc(sc.a) + ' : ' + esc(sc.b) : '') +
                 '</span><span class="club-sub">' +
@@ -456,7 +457,9 @@
                     ? t('spectator.club.set', { set: sc.set, a: sc.a, b: sc.b })
                     : t('spectator.club.started')
                 ) +
-                '</span></button></li>'
+                '</span>' +
+                window.VolleyMatchMark.note(m, t, esc) +
+                '</button></li>'
               );
             })
             .join('') +

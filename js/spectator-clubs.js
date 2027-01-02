@@ -46,6 +46,7 @@
     return sc && sc.set ? t('spectator.club.set', { set: sc.set, a: sc.a, b: sc.b }) : t('spectator.club.started');
   }
 
+  var Mark = window.VolleyMatchMark; // who entered a match: the staff or a supporter
   function screen() {
     var el = document.getElementById('clubsScreen');
     if (el) return el;
@@ -110,13 +111,16 @@
             (c.city ? ' · ' + esc(c.city) : '') +
             '</span><span class="clubs-live-teams">' +
             esc(teams(m.title)) +
+            Mark.name(m, t, esc) +
             '</span><span class="clubs-live-score">' +
             score(m.score) +
             ' <i class="clubs-badge">' +
             esc(t('spectator.clubs.live')) +
             '</i></span><span class="clubs-live-sub">' +
             esc(scoreSub(m.score)) +
-            '</span></button></li>'
+            '</span>' +
+            Mark.note(m, t, esc) +
+            '</button></li>'
         );
       });
     });
@@ -425,11 +429,14 @@
                 esc(team.live.matchId) +
                 '"><span class="clubs-live-teams">' +
                 esc(teams(team.live.title)) +
+                Mark.name(team.live, t, esc) +
                 '</span><span class="clubs-live-score">' +
                 score(team.live.score) +
                 ' <i class="clubs-badge">' +
                 esc(t('spectator.clubs.watch')) +
-                '</i></span></button>'
+                '</i></span>' +
+                Mark.note(team.live, t, esc) +
+                '</button>'
               : // A followed team only: the line of its next match (product owner, 2027-01-01: one line for the others,
                 // and no « Pas de match prévu », the poster says it).
                 mine && team.next
@@ -464,11 +471,14 @@
             esc(t('clubPage.liveTab')) +
             '</b></div><div class="cp-lrow"><span class="cp-lt">👥 ' +
             esc(teams(m.title)) +
+            Mark.name(m, t, esc, true) +
             '</span><span class="cp-ls">🏐 ' +
             score(m.score) +
             '</span></div><div class="cp-lk">' +
             esc(scoreSub(m.score)) +
-            '</div><div class="cp-lbtn"><button type="button" data-clubs-match="' +
+            '</div>' +
+            Mark.note(m, t, esc) +
+            '<div class="cp-lbtn"><button type="button" data-clubs-match="' +
             esc(m.matchId) +
             '">▶ ' +
             esc(t('clubPage.liveWatch')) +
@@ -513,7 +523,13 @@
         // SYS-OFFICIAL (027): only for a team whose official page is confirmed.
         standings: team.standings ? (p.standings && team.id in p.standings ? p.standings[team.id] : false) : undefined,
         live: team.live
-          ? { matchId: team.live.matchId, opponent: opponent(team.live.title), score: team.live.score }
+          ? {
+              matchId: team.live.matchId,
+              opponent: opponent(team.live.title),
+              score: team.live.score,
+              certified: team.live.certified,
+              byIndividual: team.live.byIndividual,
+            }
           : null,
       },
       el = screen();
