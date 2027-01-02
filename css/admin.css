@@ -1556,6 +1556,10 @@ tr.ad-hdet td {
 }
 /* On a phone each live is a card: its buttons stay on the screen, no table to scroll sideways. */
 @media (max-width: 700px) {
+  /* long words (« Veröffentlichungsprotokoll ») do not fit three tabs on one line; the French ones do */
+  :root:not(:lang(fr)) .ad-ptabs {
+    flex-wrap: wrap;
+  }
   .ad-suplist table,
   .ad-suplist tbody,
   .ad-suplist td {

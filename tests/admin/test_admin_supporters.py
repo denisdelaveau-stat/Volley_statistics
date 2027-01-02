@@ -146,6 +146,8 @@ def test_the_tab_fits_an_iphone_in_every_language(browser, lang):
     page.locator("tr[data-sup=b1]").wait_for()
     assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0
     boxes = page.locator("[data-sup-act]").evaluate_all("bs => bs.map(b => b.getBoundingClientRect()).map(r => [r.left, r.right, r.height])")
+    page.add_style_tag(content="* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }")
+    assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0, "a wider font of the device fits too"
     assert len(boxes) == 7 and all(left >= 0 and right <= 390 and height >= 44 for left, right, height in boxes), boxes
     assert errors == []
     page.close()
