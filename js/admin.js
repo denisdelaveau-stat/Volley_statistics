@@ -52,6 +52,8 @@
       'Transmettez d’abord la responsabilité d’administrateur principal à un autre administrateur.'
     ),
     INVALID_REQUEST: tx('Valeur non valide.'),
+    BLOCKED: tx('Ce compte est bloqué : débloquez-le d’abord.'),
+    TEAM_BUSY: tx('Un autre supporter partage déjà un match de cette équipe.'),
     UNAUTHENTICATED: tx('Connectez-vous.'),
     CITY_NEEDED: tx('Indiquez la ville du club pour apparaître dans l’annuaire.'),
     PERSONAL: tx('Un club personnel n’apparaît jamais dans l’annuaire.'),
@@ -701,6 +703,7 @@
       soft(call('club_identity', { p_club: id })),
       soft(call('player_licences', { p_club: id })),
       state.platform ? soft(call('club_storage', { p_club: id })) : Promise.resolve(null),
+      soft(call('club_supporter_broadcasts', { p_club: id })),
     ]).then(function (r) {
       if (mine !== loadSeq) return; // an older answer must never replace a newer one (a slow server answers out of order)
       state.data = r[0];
@@ -715,6 +718,7 @@
         identity: r[8],
         licences: r[9] || {},
         storage: r[10] || null,
+        sup: r[11],
       };
       if (r[3]) state.dirs[id] = r[3];
       render();

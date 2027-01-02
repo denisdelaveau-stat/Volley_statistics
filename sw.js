@@ -172,6 +172,7 @@ var ASSETS = [
   'js/admin-page-platform.js',
   'js/admin-page-staff.js',
   'js/admin-page-matches.js',
+  'js/admin-page-supporters.js',
   'js/admin.js',
   'spectator.css',
   'spectator-live-config.js',

@@ -33,7 +33,7 @@
     }
     // The badge of « Matchs »: the results waiting for the club's agreement when there are some, else the matches.
     function matchBadge() {
-      var n = state.extra.pub ? K.pub().pending(state.extra.pub.results) : 0;
+      var n = (state.extra.pub ? K.pub().pending(state.extra.pub.results) : 0) + K.supportersWaiting();
       return n || clubMatchCount();
     }
     function clubMatchCount() {
@@ -68,6 +68,7 @@
         b.onclick = function () {
           state.mTab = b.getAttribute('data-pub-tab');
           render();
+          if (state.mTab === 'supporters') K.refreshSupporters();
         };
       });
     }
@@ -117,7 +118,8 @@
       teams.sort();
       var X = state.extra.pub,
         P = X ? K.pub() : null,
-        tab = X && state.mTab === 'log' ? 'log' : 'matches';
+        S = X && state.extra.sup, // null for a server without the migration 055: no tab
+        tab = X && (state.mTab === 'log' || (S && state.mTab === 'supporters')) ? state.mTab : 'matches';
       var pubOf = function (r) {
         return X ? K.resultById(r.id) : null;
       };
@@ -276,8 +278,33 @@
           (tab === 'log') +
           '" data-pub-tab="log">' +
           tx('Journal de publication') +
-          '</button></div>'
+          '</button>' +
+          (S
+            ? '<button class="ad-btn sm' +
+              (tab === 'supporters' ? '' : ' ghost') +
+              '" role="tab" aria-selected="' +
+              (tab === 'supporters') +
+              '" data-pub-tab="supporters">' +
+              tx('Directs des supporters') +
+              (K.supportersWaiting() ? ' (' + K.supportersWaiting() + ')' : '') +
+              '</button>'
+            : '') +
+          '</div>'
         : '';
+      if (tab === 'supporters') {
+        var supO = K.supporterListOptions();
+        renderShell(
+          headHtml(tx('Matchs'), tx('Les matchs enregistrés par le club.'), CSV_BTN) +
+            '<div class="ad-suptabs">' +
+            tabs +
+            '</div>' +
+            K.supportersHtml(supO)
+        );
+        wireList(supO, function () {});
+        K.wireSupporters();
+        wireMatchTabs();
+        return;
+      }
       var logO = tab === 'log' ? K.pubLogOptions(X) : null;
       if (logO) {
         renderShell(

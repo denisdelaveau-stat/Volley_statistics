@@ -1512,6 +1512,91 @@ tr.ad-hdet td {
   color: var(--ad-mut);
 }
 
+/* Lives of the supporters (UI-ADMIN-76). */
+.ad-suprule p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+.ad-supacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ad-suptabs {
+  margin-top: 14px;
+}
+.ad-supacts .ad-btn.danger {
+  color: #c0392b;
+  border-color: #c0392b66;
+}
+.ad-suplist td:last-child {
+  min-width: 190px;
+}
+.ad-suplist tr.row {
+  cursor: default;
+}
+.ad-supblocked {
+  margin-top: 16px;
+  padding: 14px 16px;
+}
+.ad-supblocked h2 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.ad-supline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  overflow-wrap: anywhere;
+}
+.ad-supline small {
+  display: block;
+}
+/* On a phone each live is a card: its buttons stay on the screen, no table to scroll sideways. */
+@media (max-width: 700px) {
+  .ad-suplist table,
+  .ad-suplist tbody,
+  .ad-suplist td {
+    display: block;
+  }
+  .ad-suplist thead {
+    display: none;
+  }
+  .ad-suplist tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--ad-row);
+  }
+  .ad-suplist td {
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .ad-suplist td:empty {
+    display: none;
+  }
+  .ad-suplist td:first-child,
+  .ad-suplist td:nth-child(4),
+  .ad-suplist td:last-child {
+    flex: 1 1 100%;
+  }
+  .ad-suplist td:first-child {
+    font-weight: 800;
+  }
+  .ad-supacts {
+    margin-top: 6px;
+  }
+  .ad-supacts .ad-btn,
+  .ad-supline .ad-btn {
+    min-height: 44px;
+  }
+}
+
 /* Official FFVolley page of a team (SYS-OFFICIAL, slice CO4). */
 .ad-off {
   display: grid;
