@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-SPECTATOR-FOLLOW` |
 | Status | Current |
-| Version | 2.10 |
+| Version | 2.11 |
 | Applies to | VollEYes v1.28.0 and later (branch `spectator-view`) |
-| Last review | 2026-12-28 |
+| Last review | 2027-01-02 |
 | Source of truth | `js/spectator-follow.js` (tab, chips, team list, card of the player, alerts), `js/spectator-follow-model.js` (followed players, stored value), `js/spectator-follow-stats.js` (tiles, points of the set, highlights), `js/spectator-follow-alerts.js` (alert rules), `css/spectator-follow.css`; official wording in UI-SPECTATOR-14 |
 | Related specs | Current: [UI-SPECTATOR](UI-SPECTATOR.md) (shell, set selection), [UI-SPECTATOR-SCORE](UI-SPECTATOR-SCORE.md), [UI-SPECTATOR-TIMELINE](UI-SPECTATOR-TIMELINE.md) (effects, event identity), [UI-SPECTATOR-GRAPH](UI-SPECTATOR-GRAPH.md), [UI-SPECTATOR-RANKING](UI-SPECTATOR-RANKING.md), [DOM-STATS](DOM-STATS.md), [DOM-THRESHOLDS](DOM-THRESHOLDS.md), [SYS-DESIGN](SYS-DESIGN.md), [SYS-I18N](SYS-I18N.md), [SYS-DATA](SYS-DATA.md), [SYS-JSON](SYS-JSON.md), [SYS-SEC](SYS-SEC.md). Also: [SYS-SHARE](SYS-SHARE.md) (server, share links), [UI-COACH-ROSTER](UI-COACH-ROSTER.md) (roster screen and player cards with momentum), [UI-SPECTATOR](UI-SPECTATOR.md) `-16` (« Ce qui compte maintenant »). Archived: [UI-COACH-COMPARE](../archive/superseded-specs/UI-COACH-COMPARE.md) (position-specific indicators, momentum source data), [UI-SPECTATOR-VIDEO](../../Backlog/future-specs/UI-SPECTATOR-VIDEO.md) (full video, after 1.0); UI-COACH-GRID (abandoned, `docs/archive/superseded-specs/`); the target synchronization SYS-SYNC was deleted on 2026-12-20 |
 
@@ -508,7 +508,7 @@ The built requirements are covered by `tests/spectator/test_follow.py` and the N
 |---|---|
 | `UI-SPECTATOR-FOLLOW-01`, `-02`, `-04`, `-05`, `-91` | `tests/spectator/test_follow.py::test_the_players_are_chosen_in_a_drop_box_by_jersey_number`; `tests/spectator/test_ranking.py::test_archive_tabs_are_renamed_and_ranking_is_available` (five tabs) |
 | `UI-SPECTATOR-FOLLOW-03` | `tests/spectator/test_follow.py::test_the_choice_stays_on_the_device_and_survives_a_reload`; manual: with the network off and no account, follow a player and reload |
-| `UI-SPECTATOR-FOLLOW-06`, `-07`, `-09` | `tests/unit/spectator-follow-model.test.js` « the public position code comes from the role of the player, nothing is invented »; `tests/spectator/test_follow.py::test_the_players_are_chosen_in_a_drop_box_by_jersey_number` |
+| `UI-SPECTATOR-FOLLOW-06`, `-07`, `-09` | `tests/unit/spectator-follow-stats.test.js` and `tests/spectator/test_follow.py::test_a_match_entered_in_the_application_fills_the_card_of_the_player` (-09, Capture v1); `tests/unit/spectator-follow-model.test.js` « the public position code comes from the role of the player, nothing is invented »; `tests/spectator/test_follow.py::test_the_players_are_chosen_in_a_drop_box_by_jersey_number` |
 | `UI-SPECTATOR-FOLLOW-08` | Manual review: every value from the document goes through `VolleyDom.esc` in `js/spectator-follow.js` |
 | `UI-SPECTATOR-FOLLOW-10` to `-15` | Retired 2026-12-28 (variant A): the roster grid, the form label, the chart and the team switch are removed (`-116` to `-122`). |
 | `UI-SPECTATOR-FOLLOW-16`, `-85` to `-88` | Retired 2026-12-28 (variant A): the roster grid, the form label, the chart and the team switch are removed (`-116` to `-122`). |
@@ -590,6 +590,7 @@ Minimum test fixtures:
 | 2.8 | 2026-12-28 | No card of the player on the tab: the drop box names the player (-125); card -119 retired |
 | 2.9 | 2026-12-28 | The alerts switch is the header check box « Alertes » next to Info (-126) |
 | 2.10 | 2026-12-28 | On a phone the status chip is cut to DIRECT / REPLAY so the four switches stay on one line (-127) |
+| 2.11 | 2027-01-02 | UI-SPECTATOR-FOLLOW-09 corrected in the code: a match entered in the application (Capture v1, every live) now fills the card of the player; it stayed empty. Who is on court stays unknown for it. |
 
 ### Impact on official specs
 

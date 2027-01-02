@@ -407,3 +407,22 @@ def test_the_compact_top_leaves_no_gap_on_a_large_screen_with_little_content(bro
     assert top[0] <= 10 and top[1] <= 64 and top[2] <= 112, top
     assert not errors
     page.close()
+
+
+def test_a_match_entered_in_the_application_fills_the_card_of_the_player(browser):
+    """UI-SPECTATOR-FOLLOW-09: Capture v1, the format of every live, carries no rally; the card is not empty."""
+    kinds = [("attack", "point", 7), ("attack", "error", 7), ("block", "point", 7), ("reception", "neutral", 8), ("service", "point", 8)]
+    events = [{"id": i + 1, "set": 1, "player": p, "action": a, "result": r, "winningTeam": "team2" if r == "error" else "team1",
+               "scoreA": i, "scoreB": 1, "timestamp": f"2026-12-18T12:00:{10 + i}.000Z"} for i, (a, r, p) in enumerate(kinds)]
+    roster = [{"number": n, "name": name, "position": "oh", "present": True, "active": True} for n, name in ((7, "Alex"), (8, "Sam"))]
+    data = {"format": "volley-live-capture", "version": 1, "events": events, "chartData": [],
+            "match": {"id": "m-live", "name": "Biot U15 vs Nice", "status": "finished", "currentSet": 1, "detailLevel": "advanced",
+                      "team": {"name": "Biot U15", "roster": roster}, "opponent": {"name": "Nice"}, "firstRally": {"antibesState": "reception"}}}
+    page, errors = open_spectator(browser, data, {"width": 390, "height": 844})
+    page.locator('[data-tab="follow"]').click()
+    page.locator("#followPick").select_option("HOME:7")
+    page.locator(".follow-figures").wait_for()
+    assert page.locator(".follow-tile b").all_inner_texts() == ["2", "1", "1", "0"]
+    assert page.locator(".follow-feed li").count() == 2
+    assert errors == []
+    page.close()
