@@ -246,6 +246,18 @@ window.VolleyI18nMessages.de = {
   'wizard.captureNeedAccount': 'Zum Synchronisieren melden Sie sich in den Einstellungen an.',
   'wizard.captureDestination': 'Ziel: mein persönlicher Bereich',
   'wizard.captureFixed': 'Die Wahl ist für dieses Spiel endgültig.',
+  'quintesscene.cardTitle': 'Die Highlights im Video',
+  'quintesscene.cardText':
+    'Haben Sie das Spiel gefilmt? Exportieren Sie die Uhrzeit der Highlights ({n}): QuintesScene bereitet damit die Ausschnitte aus Ihrem Video vor.',
+  'quintesscene.export': 'Für QuintesScene exportieren',
+  'quintesscene.discover': 'QuintesScene entdecken',
+  'quintesscene.sheetText':
+    'Die Uhrzeit der Aktionen, um die Highlights aus Ihrem Video zu schneiden. Das Spiel muss live erfasst worden sein.',
+  'quintesscene.who': 'Zu exportierende Aktionen',
+  'quintesscene.team': 'Ganze Mannschaft',
+  'quintesscene.exportN': 'Aktionen exportieren ({n})',
+  'quintesscene.saved': 'Datei bereit: {name}',
+  'quintesscene.noTime': 'Die Uhrzeit der Aktionen dieses Spiels ist nicht gespeichert: nichts zu exportieren.',
   'matchMark.certified': 'Vom Verein zertifiziertes Spiel',
   'matchMark.certifiedWhy': 'Vom Vereinsteam erfasst',
   'matchMark.individual': 'Von einer Privatperson geteilt',

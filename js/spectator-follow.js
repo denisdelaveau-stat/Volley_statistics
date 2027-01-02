@@ -111,7 +111,7 @@
     var out = { coach: null, HOME: [], AWAY: null };
     if (!st.raw) return out;
     try {
-      out.coach = window.VolleyStatsAdapter.toCoachData(st.raw);
+      out.coach = FS.withRallies(window.VolleyStatsAdapter.toCoachData(st.raw));
     } catch (e) {
       return out;
     }
@@ -439,7 +439,8 @@
           '</div>'
         : '') +
       '</div>' +
-      momentsHtml(hl, fresh)
+      momentsHtml(hl, fresh) +
+      window.VolleyQuintesScene.cardHtml(st.raw, p.number, t, esc)
     );
   }
 
@@ -600,10 +601,14 @@
     bindAlertToggle();
     root.addEventListener('click', function (e) {
       var el = e.target.closest(
-        '[data-follow-open],[data-follow-more],[data-follow-undo],[data-follow-scope],[data-follow-alerts-system],[data-follow-alerts-inapp],[data-follow-alerts-cancel]'
+        '[data-follow-open],[data-follow-more],[data-follow-undo],[data-follow-scope],[data-follow-alerts-system],[data-follow-alerts-inapp],[data-follow-alerts-cancel],[data-qs-player]'
       );
       if (!el || el.disabled) return;
-      if (el.hasAttribute('data-follow-open')) {
+      if (el.hasAttribute('data-qs-player')) {
+        var Q = window.VolleyQuintesScene,
+          data = Q.build(st.raw, { player: el.getAttribute('data-qs-player'), successes: true });
+        if (data) toast = { text: t('quintesscene.saved', { name: Q.save(data) }), undo: null };
+      } else if (el.hasAttribute('data-follow-open')) {
         var who = player(rosters(), el.getAttribute('data-follow-open'));
         if (who.p) {
           S = M.select(load(), who.team, who.p.number);

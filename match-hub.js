@@ -737,6 +737,10 @@
         window.VolleySyncLibrary
       );
     }
+    // The times of the actions for QuintesScene (UI-LIBRARY-35): a match entered with its players.
+    var video = $('libraryQuintesScene'),
+      entered = entryOf(state.selected);
+    if (video) video.hidden = !(enabled && state.selected && entered !== 'SCORE');
     // Sharing needs a match that is on the server and an account that can create the link (slice A3a).
     var share = $('libraryShare'),
       A = window.VolleyAccount;
@@ -1543,6 +1547,16 @@
       openReports(sum);
     }
   }
+  // A match of the server is read first, as when it is opened.
+  function exportVideoTimes(sum) {
+    if (sum.sourceType === 'server' && !sum.openedFresh)
+      return downloadServerMatch(sum).then(function (fresh) {
+        if (!fresh) return;
+        fresh.openedFresh = true;
+        exportVideoTimes(fresh);
+      });
+    window.VolleyQuintesScene.openPicker(sum.raw, longName(sum.homeTeam, '') + ' – ' + longName(sum.awayTeam, ''));
+  }
   function moveLibrarySelection(direction) {
     var items = filtered();
     if (!items.length) return;
@@ -1697,6 +1711,9 @@
         if (sum && id && window.VolleyShare)
           window.VolleyShare.open(id, longName(sum.homeTeam, '') + ' – ' + longName(sum.awayTeam, ''));
       });
+    $('libraryQuintesScene').addEventListener('click', function () {
+      if (state.selected) exportVideoTimes(state.selected);
+    });
     document.querySelector('.library-action-bar').addEventListener('click', function (event) {
       var button = event.target.closest('[data-library-open]');
       if (!button || button.disabled || !state.selected) return;

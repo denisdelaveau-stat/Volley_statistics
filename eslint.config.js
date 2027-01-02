@@ -75,6 +75,7 @@ module.exports = [
       'js/admin-publication.js',
       'js/planned-match.js',
       'js/shared-match-mark.js',
+      'js/quintesscene-export.js',
       'js/spectator-club-page.js',
       'js/spectator-team-page.js',
       'js/entry-mode.js',

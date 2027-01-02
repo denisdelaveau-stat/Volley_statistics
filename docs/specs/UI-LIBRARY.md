@@ -4,7 +4,7 @@
 |---|---|
 | Spec ID | `UI-LIBRARY` |
 | Status | Current |
-| Version | 1.32 |
+| Version | 1.33 |
 | Applies to | VollEYes v1.30.0 |
 | Last review | 2027-01-02 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchHub`), `match-hub.css`, `index.html` (`#matchLibraryScreen`, `#matchInfoDialog`, `#matchHubDuplicate`) |
@@ -80,6 +80,7 @@ Reports. It is also the only place where a match JSON is imported. It never modi
 | `UI-LIBRARY-32` | **Room of the device** (audit D4, mock-up C, `js/library-storage.js`). The browser gives the application about 5 MB; the history of the library keeps at most 3.5 MB of it. Beyond, the oldest matches kept on the server (downloaded from it, or captured synchronized) leave the device first; they can be downloaded again. A match kept on this device only is never removed by this budget. | Product owner, 2026-12-19 |
 | `UI-LIBRARY-33` | From 80 % of the room used by the application, a banner « Appareil presque plein » sits above the list with the room used (« 4,1 Mo sur les 5,0 Mo de l’appareil ») and « Libérer de la place › », which opens the sheet of `-34`. | Product owner, 2026-12-19 |
 | `UI-LIBRARY-34` | When saving to the library fails because the device is full, the save throws as before (the current match is never cleared) and the sheet « Plus de place sur l’appareil » opens at the bottom: a bar of the room used, « N matchs · X Mo utilisés sur l’appareil », « Exporter puis supprimer les anciens » (the oldest matches are ticked until the application would use 60 % of the room), « Choisir les matchs à supprimer » (nothing ticked) and « Plus tard ». The list shows each match with its date, its size and « aussi sur le serveur »; neither the current match nor the demonstration match is offered. Exporting saves each match as its own `.json` file that the library can import again (shared in one go on iPhone and iPad, downloaded one by one elsewhere); the matches are deleted only once the export went through. | Product owner, 2026-12-19 |
+| `UI-LIBRARY-35` | **Export for QuintesScene** (mock-up C). For the selected match, « Exporter pour QuintesScene » opens a sheet: the whole team (chosen first) or one player, each with its number of actions, then the export (SYS-JSON-19, all results) and the link to the site. A match of the server is read first. The button is absent for a match entered by the score only; a match without recorded times says so and offers no export. | Product owner 2027-01-02 |
 
 ## 5. States, errors and edge cases
 
@@ -136,6 +137,7 @@ Texts: `library.*` keys.
 | `UI-LIBRARY-32` | `tests/unit/library-storage.test.js` « over the budget, the oldest matches kept on the server leave the device first » |
 | `UI-LIBRARY-33` | `tests/library/test_storage_room.py::test_no_banner_while_the_device_has_room`, `::test_from_80_percent_the_banner_says_the_device_is_almost_full` |
 | `UI-LIBRARY-34` | `tests/library/test_storage_room.py::test_a_failed_save_opens_the_sheet_and_keeps_the_current_match`, `::test_choosing_the_matches_deletes_only_those_from_the_device`, `::test_export_then_delete_downloads_each_oldest_match_as_its_own_file`; `tests/unit/library-storage.test.js` « the oldest matches are proposed until enough room is freed, never the current or the demonstration match » |
+| `UI-LIBRARY-35` | `tests/spectator/test_quintesscene_export.py` |
 
 ## 10. History
 
@@ -174,3 +176,4 @@ Texts: `library.*` keys.
 | 1.30 | 2026-12-30 | UI-LIBRARY-20: the copies of another account leave the device at the start and at a change of account |
 | 1.31 | 2026-12-31 | The wordmark of the top bar is the VollEYes logo (`-25`). |
 | 1.32 | 2027-01-02 | The live matches of the followed teams carry the marks of SYS-SHARE-56. |
+| 1.33 | 2027-01-02 | UI-LIBRARY-35: export of the actions of a match for QuintesScene. |

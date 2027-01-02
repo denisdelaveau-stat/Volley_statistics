@@ -244,6 +244,18 @@ window.VolleyI18nMessages.el = {
   'wizard.captureNeedAccount': 'Για συγχρονισμό, συνδεθείτε από τις Ρυθμίσεις.',
   'wizard.captureDestination': 'Προορισμός: ο προσωπικός μου χώρος',
   'wizard.captureFixed': 'Η επιλογή είναι οριστική για αυτόν τον αγώνα.',
+  'quintesscene.cardTitle': 'Οι καλύτερες στιγμές σε βίντεο',
+  'quintesscene.cardText':
+    'Βιντεοσκοπήσατε τον αγώνα; Εξαγάγετε την ώρα των καλύτερων στιγμών ({n}): το QuintesScene ετοιμάζει με αυτήν τα αποσπάσματα από το βίντεό σας.',
+  'quintesscene.export': 'Εξαγωγή για το QuintesScene',
+  'quintesscene.discover': 'Ανακαλύψτε το QuintesScene',
+  'quintesscene.sheetText':
+    'Η ώρα των ενεργειών, για να κόψετε τις καλύτερες στιγμές από το βίντεό σας. Ο αγώνας πρέπει να έχει καταγραφεί ζωντανά.',
+  'quintesscene.who': 'Ενέργειες προς εξαγωγή',
+  'quintesscene.team': 'Όλη η ομάδα',
+  'quintesscene.exportN': 'Εξαγωγή ενεργειών ({n})',
+  'quintesscene.saved': 'Το αρχείο είναι έτοιμο: {name}',
+  'quintesscene.noTime': 'Η ώρα των ενεργειών αυτού του αγώνα δεν έχει αποθηκευτεί: δεν υπάρχει τίποτα για εξαγωγή.',
   'matchMark.certified': 'Αγώνας πιστοποιημένος από τον σύλλογο',
   'matchMark.certifiedWhy': 'Καταγράφηκε από το επιτελείο του συλλόγου',
   'matchMark.individual': 'Κοινοποιήθηκε από ιδιώτη',

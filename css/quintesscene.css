@@ -1,0 +1,137 @@
+/* Export for QuintesScene: the card of a player in the Spectator View and the sheet of the match library
+   (js/quintesscene-export.js). Spec: docs/specs/UI-SPECTATOR-FOLLOW.md, UI-LIBRARY. */
+/* After « Partager ce match »: cyan, not the green of sharing. */
+.library-action-bar .library-video {
+  border-color: #12d6f2;
+  color: #7fe7fa;
+}
+.qs-card {
+  margin: 18px 0 4px;
+  padding: 14px;
+  border: 1px solid #1c4a72;
+  border-radius: 14px;
+  background: #0a2038;
+  color: #e8f2fc;
+}
+.qs-card h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+.qs-card p {
+  max-width: 70ch;
+  margin: 0 0 12px;
+  color: #b9cde2;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.qs-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: #12d6f2;
+  color: #04121f;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.qs-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  color: #7fe7fa;
+  font-size: 13px;
+  font-weight: 700;
+}
+.qs-go:focus-visible,
+.qs-link:focus-visible,
+.qs-option:focus-within,
+.qs-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+@media (min-width: 700px) {
+  .qs-card .qs-go {
+    width: auto;
+    min-width: 300px;
+    margin: 0 auto;
+  }
+}
+#quintessceneDialog .qs-match {
+  margin: 0 0 6px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+#quintessceneDialog .qs-options {
+  display: grid;
+  gap: 8px;
+  max-height: 40vh;
+  margin: 12px 0;
+  padding: 3px;
+  border: 0;
+  overflow-y: auto;
+}
+#quintessceneDialog .qs-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 6px 12px;
+  border: 1px solid #1c4a72;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#quintessceneDialog .qs-option:has(input:checked) {
+  border-color: #12d6f2;
+  background: #0d2c4a;
+}
+#quintessceneDialog .qs-option input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #12d6f2;
+}
+#quintessceneDialog .qs-option span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#quintessceneDialog .qs-option b {
+  color: #7fe7fa;
+}
+#quintessceneDialog .qs-msg {
+  margin: 0 0 8px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+#quintessceneDialog .qs-msg:empty {
+  display: none;
+}
+#quintessceneDialog .qs-close {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #2d6a98;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+}
+#quintessceneDialog .qs-options legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

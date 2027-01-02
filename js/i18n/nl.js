@@ -243,6 +243,18 @@ window.VolleyI18nMessages.nl = {
   'wizard.captureNeedAccount': 'Log in via Instellingen om te synchroniseren.',
   'wizard.captureDestination': 'Bestemming: mijn persoonlijke omgeving',
   'wizard.captureFixed': 'De keuze is definitief voor deze wedstrijd.',
+  'quintesscene.cardTitle': 'De hoogtepunten op video',
+  'quintesscene.cardText':
+    'Hebt u de wedstrijd gefilmd? Exporteer de tijd van de hoogtepunten ({n}): QuintesScene maakt er de fragmenten uit uw video mee.',
+  'quintesscene.export': 'Exporteren voor QuintesScene',
+  'quintesscene.discover': 'Ontdek QuintesScene',
+  'quintesscene.sheetText':
+    'De tijd van de acties, om de hoogtepunten uit uw video te knippen. De wedstrijd moet live zijn ingevoerd.',
+  'quintesscene.who': 'Te exporteren acties',
+  'quintesscene.team': 'Hele team',
+  'quintesscene.exportN': 'Acties exporteren ({n})',
+  'quintesscene.saved': 'Bestand klaar: {name}',
+  'quintesscene.noTime': 'De tijd van de acties van deze wedstrijd is niet opgeslagen: niets om te exporteren.',
   'matchMark.certified': 'Wedstrijd gecertificeerd door de club',
   'matchMark.certifiedWhy': 'Ingevoerd door de staf van de club',
   'matchMark.individual': 'Gedeeld door een particulier',

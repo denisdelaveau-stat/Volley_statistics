@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `SYS-JSON` |
 | Status | Current |
-| Version | 1.4 |
+| Version | 1.5 |
 | Applies to | VollEYes v1.29.0 (document schema 2.1.0) |
-| Last review | 2026-12-23 |
+| Last review | 2027-01-02 |
 | Source of truth | `docs/volley-live.match.schema.v2.1.json` (normative JSON Schema), `statistics/adapter.js` (`window.VolleyStatsAdapter`), `statistics/data/match_record_reference.json` (the single reference match, SYS-QA-13) |
 | Related specs | SYS-DATA (Capture v1 storage), SYS-SEC (import validation), DOM-LINEUP, DOM-LIBERO, UI-LIBRARY (import), UI-REPORTS (export), UI-COACH, UI-SPECTATOR |
 
@@ -69,6 +69,7 @@ the Coach and Spectator views.
 | `SYS-JSON-16` | A Capture v1 document is migrated in memory for the Coach View, the Spectator View and reports; it is never rewritten in storage. The migrated data is labelled: « Match local v1 migré en mémoire; phase, rotation et présence terrain sont reconstruites… ». | Transparency |
 | `SYS-JSON-17` | The migration rebuilds the rally context with the same rules as the capture: line-up of each set (DOM-LINEUP), rotation and service (DOM-ROTATION), libero replacements and changes (DOM-LIBERO), substitutions. | DOM-ROTATION-08 |
 | `SYS-JSON-18` | Capture v1 maps to v2.1 as follows: roster → `teams` + `players`; event order → `sequenceNumber`; `winningTeam` → rally end and winner; `neutral` / `point` / `error` → `NEUTRAL` / `POINT` / `ERROR`; lower-case action → upper-case `actionType`; `match.subs` → `SUBSTITUTION` events. | Mapping |
+| `SYS-JSON-19` | **File of the times of the actions for QuintesScene** (`volleyes-actions`, version 1), a separate product linked by this file only. It holds `match` (`id`, local `date` of the first action, `team`, `opponent`), `player` (`number`, `name`; null for the whole team), `selection` (`successes` or `all`) and `actions`, oldest first: `id`, `at` (time of day, ISO 8601 UTC, to the millisecond), `set`, `type` (`attack`, `block`, `defense`, `serve`, `reception`, `set`, `other`), `result` (`point`, `neutral`, `error`), `player`, `score` (`team`, `opponent`). The time is that of the entry, not a position in the video. An action without a recorded time, of the opponent, without a player, a substitution and any note are left out. The file is made on the device; nothing is sent. A change of the format raises `version`. | Product owner 2027-01-02 |
 
 ## 5. States, errors and edge cases
 
@@ -119,6 +120,7 @@ Not applicable. Validation messages: `adapter.*` keys (SYS-I18N).
 | `SYS-JSON-16` | `tests/coach/test_coach_views.py::test_coach_navigation_live_data_and_player_detail` (migrated live match) |
 | `SYS-JSON-17` | `tests/unit/court-consistency.test.js` « rotation engine and adapter give the same players on court at every event » |
 | `SYS-JSON-18` | `tests/unit/adapter.test.js` « report data has one column per action of the reference capture », « coach data from a v2 document keeps the explicit context » |
+| `SYS-JSON-19` | `tests/unit/quintesscene-export.test.js` |
 
 ## 10. History
 
@@ -129,3 +131,4 @@ Not applicable. Validation messages: `adapter.*` keys (SYS-I18N).
 | 1.2 | 2026-12-08 | The canonical fixture is the single reference match `match_record_reference.json` (SYS-QA-13). |
 | 1.3 | 2026-12-21 | Audit lot D: the match fields of the entry modes and of the synchronized capture travel unchanged in a Capture v1 (§6). |
 | 1.4 | 2026-12-23 | Passe 1.0 saisie (S09): the export entry reads « Exporter le fichier du match (JSON) » (`-03`). |
+| 1.5 | 2027-01-02 | SYS-JSON-19: file of the times of the actions for QuintesScene. |

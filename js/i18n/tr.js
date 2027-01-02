@@ -241,6 +241,18 @@ window.VolleyI18nMessages.tr = {
   'wizard.captureNeedAccount': "Eşitlemek için Ayarlar'dan giriş yapın.",
   'wizard.captureDestination': 'Hedef: kişisel alanım',
   'wizard.captureFixed': 'Bu maç için seçim kesindir.',
+  'quintesscene.cardTitle': 'Videoda en iyi anları',
+  'quintesscene.cardText':
+    'Maçı filme aldınız mı? En iyi anlarının saatini dışa aktarın ({n}): QuintesScene bununla videonuzdan klipleri hazırlar.',
+  'quintesscene.export': 'QuintesScene için dışa aktar',
+  'quintesscene.discover': 'QuintesScene’i keşfedin',
+  'quintesscene.sheetText':
+    'Videonuzdan en iyi anları kesmek için aksiyonların saati. Maç canlı olarak girilmiş olmalıdır.',
+  'quintesscene.who': 'Dışa aktarılacak aksiyonlar',
+  'quintesscene.team': 'Tüm takım',
+  'quintesscene.exportN': 'Aksiyonları dışa aktar ({n})',
+  'quintesscene.saved': 'Dosya hazır: {name}',
+  'quintesscene.noTime': 'Bu maçın aksiyon saatleri kayıtlı değil: dışa aktarılacak bir şey yok.',
   'matchMark.certified': 'Kulüp onaylı maç',
   'matchMark.certifiedWhy': 'Kulüp ekibi tarafından girildi',
   'matchMark.individual': 'Bir kişi tarafından paylaşıldı',
