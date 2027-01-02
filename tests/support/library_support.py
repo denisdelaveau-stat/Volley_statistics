@@ -67,7 +67,7 @@ SUPPORTERS = """
 window.__calls = [];
 window.__subs = [{ clubId: 'club-1', name: 'Antibes Volley', teams: [
   { id: 't-u18', name: 'Antibes U18', followed: false }, { id: 't-u15', name: 'Antibes U15', followed: true }] }];
-window.__live = [{ matchId: '5b1f0a52-3c1d-4e0b-9a37-2f6d8c1e7a90', title: 'Antibes U15_vs_Nice_2026-12-12', lastSequence: 4, score: { set: 1, a: 9, b: 7 } }];
+window.__live = [{ matchId: '5b1f0a52-3c1d-4e0b-9a37-2f6d8c1e7a90', title: 'Antibes U15_vs_Nice_2026-12-12', lastSequence: 4, score: { set: 1, a: 9, b: 7 }, certified: true }];
 window.__linkOk = true;
 (function () {
   var cc = __stub.createClient;

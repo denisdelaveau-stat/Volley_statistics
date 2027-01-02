@@ -8,10 +8,10 @@
  *   VolleyClubPage.teamNext(team, t, esc, lang), .tabs(on, t, esc), .initials(name)
  * Spec: docs/specs/UI-SPECTATOR.md (UI-SPECTATOR-21). */
 (function (root, factory) {
-  var api = factory();
+  var api = factory(root.VolleyMatchMark || (typeof require === 'function' ? require('./shared-match-mark.js') : null));
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.VolleyClubPage = api;
-})(typeof self !== 'undefined' ? self : this, function () {
+})(typeof self !== 'undefined' ? self : this, function (Mark) {
   'use strict';
   var ZONE = 'Europe/Paris';
 
@@ -78,7 +78,9 @@
   }
   // The red sticker stuck on the poster of a team playing live (UI-SPECTATOR-26).
   function liveTab(team, t, esc) {
-    return team.live ? '<span class="cp-live">' + esc(t('clubPage.liveTab')) + '</span>' : '';
+    return team.live
+      ? '<span class="cp-live">' + esc(t('clubPage.liveTab')) + Mark.icon(team.live, t, esc) + '</span>'
+      : '';
   }
   function teamPoster(d, team, now, t, esc, lang, lead) {
     var n = team.next;
@@ -320,6 +322,7 @@
             dateBox({ day: esc(w.day), month: esc(w.month) }) +
             '<b class="cp-t">' +
             esc(r.team + ' ' + t('clubPage.vs') + ' ' + (r.opponent || t('clubPage.opponent'))) +
+            Mark.name(r, t, esc, true) +
             '</b><span class="' +
             (r.won ? 'cp-win' : 'cp-lose') +
             '">' +
@@ -336,7 +339,9 @@
                 esc(mvp) +
                 '</span>'
               : '') +
-            '</span></li>'
+            '</span>' +
+            Mark.note(r, t, esc) +
+            '</li>'
           );
         })
         .join('') +

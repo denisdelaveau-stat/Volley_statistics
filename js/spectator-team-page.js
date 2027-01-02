@@ -10,11 +10,12 @@
  * Spec: docs/specs/UI-SPECTATOR.md (UI-SPECTATOR-22). */
 (function (root, factory) {
   var api = factory(
-    root.VolleyClubPage || (typeof require === 'function' ? require('./spectator-club-page.js') : null)
+    root.VolleyClubPage || (typeof require === 'function' ? require('./spectator-club-page.js') : null),
+    root.VolleyMatchMark || (typeof require === 'function' ? require('./shared-match-mark.js') : null)
   );
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.VolleyTeamPage = api;
-})(typeof self !== 'undefined' ? self : this, function (CP) {
+})(typeof self !== 'undefined' ? self : this, function (CP, Mark) {
   'use strict';
 
   function place(p, t) {
@@ -187,9 +188,12 @@
         esc(t('clubPage.vs')) +
         '</div><div class="tp-big">' +
         esc(live.opponent || t('clubPage.opponent')) +
+        Mark.name(live, t, esc, true) +
         '</div><div class="cp-date">' +
         esc(scoreText(live.score) || '–') +
-        '</div><button type="button" class="tp-watch" data-clubs-match="' +
+        '</div>' +
+        Mark.note(live, t, esc) +
+        '<button type="button" class="tp-watch" data-clubs-match="' +
         esc(live.matchId) +
         '">' +
         esc(t('spectator.clubs.watch')) +
@@ -336,7 +340,7 @@
     if (s === 'CANCELLED') return ['c', t('clubPage.cancelled')];
     return ['', t('clubPage.scheduled')];
   }
-  function row(cls, attr, w, title, right, sub) {
+  function row(cls, attr, w, title, right, sub, note) {
     return (
       '<li class="cp-ev ' +
       cls +
@@ -352,7 +356,9 @@
       right +
       '<span class="cp-x">' +
       sub +
-      '</span></li>'
+      '</span>' +
+      (note || '') +
+      '</li>'
     );
   }
   function calendar(v, t, esc, lang) {
@@ -365,11 +371,14 @@
         esc(v.live.matchId) +
         '"><span class="cp-d tp-dot" aria-hidden="true"><b>●</b></span><b class="cp-t">' +
         esc(v.live.opponent || t('clubPage.opponent')) +
+        Mark.name(v.live, t, esc) +
         '</b><span class="cp-st l">' +
         esc(t('teamPage.live')) +
         '</span><span class="cp-x">' +
         esc([scoreText(v.live.score), t('spectator.clubs.watch')].filter(Boolean).join(' · ')) +
-        '</span></button></li></ul>';
+        '</span>' +
+        Mark.note(v.live, t, esc) +
+        '</button></li></ul>';
     out += up.length
       ? '<ul class="cp-list">' +
         up
@@ -421,7 +430,7 @@
             '',
             'data-cp-result="' + esc(r.matchId || '') + '"' + (r.official ? ' data-cp-official="1"' : ''),
             { day: esc(w.day), month: esc(w.month) },
-            esc(r.opponent || t('clubPage.opponent')),
+            esc(r.opponent || t('clubPage.opponent')) + Mark.name(r, t, esc, true),
             '<span class="' +
               (r.won ? 'cp-win' : 'cp-lose') +
               '">' +
@@ -437,7 +446,8 @@
                   '">' +
                   esc(mvp) +
                   '</span>'
-                : '')
+                : ''),
+            Mark.note(r, t, esc)
           );
         })
         .join('') +

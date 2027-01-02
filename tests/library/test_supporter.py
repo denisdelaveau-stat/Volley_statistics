@@ -68,6 +68,7 @@ def test_the_library_lists_the_live_matches_of_the_ticked_teams(browser):
     box = page.locator("#libraryLiveTeams")
     assert box.is_visible()
     assert "Nice" in box.inner_text() and "9 : 7" in box.inner_text()
+    assert box.locator(".club-teams .mm-rosette[aria-label='Match certifié par le club']").count() == 1
     assert page.locator("#libraryMyTeams").is_visible()
     page.locator("[data-sup-match]").click()
     page.wait_for_url("**/spectator.html*")  # under load the Spectator View may take longer than 300 ms

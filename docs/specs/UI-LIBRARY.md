@@ -4,9 +4,9 @@
 |---|---|
 | Spec ID | `UI-LIBRARY` |
 | Status | Current |
-| Version | 1.31 |
+| Version | 1.32 |
 | Applies to | VollEYes v1.30.0 |
-| Last review | 2026-12-31 |
+| Last review | 2027-01-02 |
 | Source of truth | `match-hub.js` (`window.VolleyMatchHub`), `match-hub.css`, `index.html` (`#matchLibraryScreen`, `#matchInfoDialog`, `#matchHubDuplicate`) |
 | Related specs | UI-HOME (entries), UI-COACH, UI-SPECTATOR, UI-REPORTS, UI-HUB (saved matches), SYS-JSON, SYS-SEC, SYS-DATA |
 
@@ -173,3 +173,4 @@ Texts: `library.*` keys.
 | 1.29 | 2026-12-27 | Lot C review (audit 2026-12-27): only the French texts of index.html in « vous », the Settings subtitle « Langue, thème et rôle ». No requirement changes. |
 | 1.30 | 2026-12-30 | UI-LIBRARY-20: the copies of another account leave the device at the start and at a change of account |
 | 1.31 | 2026-12-31 | The wordmark of the top bar is the VollEYes logo (`-25`). |
+| 1.32 | 2027-01-02 | The live matches of the followed teams carry the marks of SYS-SHARE-56. |
